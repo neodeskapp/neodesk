@@ -354,7 +354,6 @@ func TestForwardForAnAddressOutsideTheNodesSiteIsRefused(t *testing.T) {
 	if f.Type != wire.TypeForwardOK {
 		t.Fatalf("address in the site: got %s %s", f.Type, f.Body)
 	}
-	if fw.count() != 1 {
-		t.Fatalf("forwarder got %d streams, want 1", fw.count())
-	}
+	// Central acks the forward before it hands the stream on
+	waitFor(t, func() bool { return fw.count() == 1 })
 }
