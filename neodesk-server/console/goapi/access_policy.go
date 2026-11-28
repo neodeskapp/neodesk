@@ -20,22 +20,22 @@ func (c *Client) GetAccessPolicy(ctx context.Context, id string) *Object {
 
 // SaveAccessPolicy calls PUT /api/peers/{id}/access-policy with policy. W
 // or F1, as GetAccessPolicy.
-func (c *Client) SaveAccessPolicy(ctx context.Context, id string, policy any) *Object {
+func (c *Client) SaveAccessPolicy(ctx context.Context, id string, policy any, opts ...CallOption) *Object {
 	safe, e := safeID(id, "peerId")
 	if e != nil {
 		return fail(f1, e)
 	}
-	return c.wrapped(ctx, f1, http.MethodPut, "/peers/"+seg(safe)+"/access-policy", Body(policy))
+	return c.wrapped(ctx, f1, http.MethodPut, "/peers/"+seg(safe)+"/access-policy", append([]CallOption{Body(policy)}, opts...)...)
 }
 
 // DeleteAccessPolicy calls DELETE /api/peers/{id}/access-policy. W or F1,
 // as GetAccessPolicy.
-func (c *Client) DeleteAccessPolicy(ctx context.Context, id string) *Object {
+func (c *Client) DeleteAccessPolicy(ctx context.Context, id string, opts ...CallOption) *Object {
 	safe, e := safeID(id, "peerId")
 	if e != nil {
 		return fail(f1, e)
 	}
-	return c.wrapped(ctx, f1, http.MethodDelete, "/peers/"+seg(safe)+"/access-policy")
+	return c.wrapped(ctx, f1, http.MethodDelete, "/peers/"+seg(safe)+"/access-policy", opts...)
 }
 
 // GetPeerConnectPassword calls GET /api/peers/{id}/connect-password and

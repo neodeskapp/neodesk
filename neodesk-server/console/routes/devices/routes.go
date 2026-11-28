@@ -98,8 +98,10 @@ func Register(d *kit.Deps) {
 	r.Post("/api/devices/bulk-delete", h.bulkDelete, d.RequireAuth, d.RequirePermission("device.delete"))
 
 	r.Get("/api/devices/{id}/access-policy", h.accessPolicy, d.RequireAuth, view)
-	r.Put("/api/devices/{id}/access-policy", h.saveAccessPolicy, d.RequireAuth, edit)
-	r.Delete("/api/devices/{id}/access-policy", h.deleteAccessPolicy, d.RequireAuth, edit)
+	// Who may connect without asking is the organization policy's kind of
+	// right (A279): admin with org.edit, as the account, audited
+	r.Put("/api/devices/{id}/access-policy", h.saveAccessPolicy, d.RequireAuth, d.RequireAdmin, d.RequirePermission("org.edit"))
+	r.Delete("/api/devices/{id}/access-policy", h.deleteAccessPolicy, d.RequireAuth, d.RequireAdmin, d.RequirePermission("org.edit"))
 	r.Get("/api/devices/{id}/connect-password", h.connectPassword, d.RequireAuth, d.RequirePermission("device.connect"))
 	r.Post("/api/devices/{id}/connect-password/answer", h.connectPasswordAnswer, d.RequireAuth, d.RequirePermission("device.connect"))
 
