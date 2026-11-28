@@ -94,7 +94,7 @@ describe('the shared rule vectors', () => {
 			.map((v) => [v.name, v] as const)
 	)('operators: %s', (_, v) => {
 		const who = allowedOperators(v.org_operators, v.access?.allowed_operators ?? []);
-		const listed = who === null || who.some((n) => n.trim().toLowerCase() === v.caller.trim().toLowerCase());
+		const listed = who === null || who.some((n) => n.trim() === v.caller.trim());
 		expect(listed).toBe(v.want === 'allow');
 	});
 
@@ -134,8 +134,12 @@ describe('the sentence on the device page', () => {
 
 	test('schedule and operators together, with the zone when it is not the viewer’s', () => {
 		expect(
-			receiverSentence('unattended', ['Anna'], office({ allowed_operators: ['anna', 'ben'] }), t, 'UTC')
+			receiverSentence('unattended', [' anna'], office({ allowed_operators: ['anna', 'ben'] }), t, 'UTC')
 		).toBe('Staff can connect without asking, Mon to Fri 8:00 to 18:00 (Europe/Berlin time), only anna.');
+		// Usernames compare exactly: 'Anna' is not 'anna', so nobody may
+		expect(receiverSentence('unattended', ['Anna'], access({ allowed_operators: ['anna'] }), t, BERLIN)).toBe(
+			'Someone at the computer must click Allow.'
+		);
 	});
 
 	test('a schedule or lists that let nobody in ask', () => {

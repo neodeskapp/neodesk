@@ -59,7 +59,7 @@
 {#if sentence}
 	<PanelSection title={t('devices.unattended_access')}>
 		{#snippet actions()}
-			{#if may.edit(device)}
+			{#if may.accessPolicy(device)}
 				<Button size="sm" onclick={change}>{t('devices.access_policy_change')}</Button>
 			{/if}
 		{/snippet}

@@ -84,7 +84,8 @@ describe('permission gates per role', () => {
 			'cdap-viewer',
 			'guest-access'
 		]);
-		expect(a.manage).toEqual(['edit', 'groups', 'access-policy', 'issue-token']);
+		// An Operator edits devices but not who may connect without asking
+		expect(a.manage).toEqual(['edit', 'groups', 'issue-token']);
 		expect(a.danger).toEqual([]);
 	});
 
@@ -115,9 +116,11 @@ describe('permission gates per role', () => {
 		expect(panelActions(target, admin).manage).not.toContain('signin');
 	});
 
-	test('Access policy with device.edit, now that the server checks it (A279)', () => {
+	test('Access policy with org.edit, as the organization policy (A279, security review)', () => {
 		expect(panelActions(device(), canFor('admin')).manage).toContain('access-policy');
 		expect(panelActions(device(), canFor('viewer')).manage).not.toContain('access-policy');
+		expect(panelActions(device(), canFor('operator')).manage).not.toContain('access-policy');
+		expect(panelActions(device(), (p) => p === 'org.edit').manage).toEqual(['access-policy']);
 		const target = device({ id: 'rt_1', remote_target: true, device_type: 'rdp' });
 		expect(panelActions(target, canFor('admin')).manage).not.toContain('access-policy');
 	});

@@ -77,12 +77,16 @@ export function unattendedClosed(
 	return access?.unattended_enabled ? null : 'not_enabled';
 }
 
-const name = (s: string) => s.trim().toLowerCase();
+/** A username as the rule compares it: trimmed, the case as it is (no folding) */
+const name = (s: string) => s.trim();
+
+/** A day name as schedules list them, in any case */
+const day = (s: string) => s.trim().toLowerCase();
 
 /**
  * Step 5 as a list: the usernames that may connect without asking, null
  * for everyone. With both lists set only names in both may (compared
- * without case and spaces, shown as the device list writes them).
+ * exactly after trimming spaces, shown as the device list writes them).
  */
 export function allowedOperators(
 	orgOperators: readonly string[],
@@ -119,7 +123,7 @@ function knownZone(zone: string): boolean {
 /** "Mon to Fri", "Mon, Wed and Fri", "every day": the listed days in week order */
 export function daysText(days: readonly string[], t: T): string {
 	// Week positions of the listed days, in week order
-	const at = DAYS.flatMap((d, n) => (days.map(name).includes(d) ? [n] : []));
+	const at = DAYS.flatMap((d, n) => (days.map(day).includes(d) ? [n] : []));
 	if (at.length === DAYS.length) return t('devices.unattended_every_day');
 	const word = (n: number) => t(`days.${DAYS[n] ?? ''}`);
 	// Runs of three or more days in a row read as a range
@@ -152,7 +156,7 @@ export function joinAnd(items: readonly string[], t: T): string {
 export function scheduleText(access: UnattendedAccess, t: T, viewerZone?: string): string | null {
 	const start = clock(access.schedule_start);
 	const end = clock(access.schedule_end);
-	const days = DAYS.filter((d) => access.schedule_days.map(name).includes(d));
+	const days = DAYS.filter((d) => access.schedule_days.map(day).includes(d));
 	if (!start || !end || !days.length || !knownZone(access.schedule_timezone)) return null;
 	const dayWords = daysText(days, t);
 	const when =
