@@ -17,7 +17,8 @@ import (
 // paths below the server's folder (/opt/rustdesk) that are not there, and
 // folders the browser may not see (/etc); nothing of the server's own
 // files is read, since that folder holds its keys. Relative paths are
-// taken from the console's folder.
+// taken from the console's folder. A server admin is refused every read
+// before the path is looked at: only a super admin opens files.
 //
 // The service cases send only what is refused before a command runs: a
 // name outside the allow list or the pattern, an action the list does not

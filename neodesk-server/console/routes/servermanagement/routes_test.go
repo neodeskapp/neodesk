@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -170,7 +171,8 @@ func audits(t *testing.T, db *store.DB) [][4]string {
 }
 
 // Every route needs a session (401) and server.config (403): viewer and
-// global_admin lack it, server_admin and admin have it.
+// global_admin lack it, server_admin and admin have it. Opening a file
+// also needs a super admin (TestOnlySuperAdminsOpenFiles).
 func TestRoutesNeedServerConfig(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newSite(t, db)
@@ -190,6 +192,9 @@ func TestRoutesNeedServerConfig(t *testing.T) {
 				}
 			}
 			for _, role := range []string{"server_admin", "admin"} {
+				if role == "server_admin" && strings.HasPrefix(rt[1], "/api/server-management/files/read") {
+					continue
+				}
 				if rec := s.call(cookies[role], rt[0], rt[1], "{}"); rec.Code == 401 || rec.Code == 403 {
 					t.Errorf("%s %s as %s: %d", rt[0], rt[1], role, rec.Code)
 				}
@@ -202,6 +207,107 @@ func TestRoutesNeedServerConfig(t *testing.T) {
 			t.Errorf("audit entries for the allowed service actions only: %v", got)
 		}
 	})
+}
+
+// The folders the browser reads hold the server's keys and secrets, so
+// only a super admin opens a file, as only a super admin downloads the
+// full backup that holds the same files. A server admin is refused before
+// the path is looked at, whichever way the path names the file (straight,
+// through "..", with a trailing slash, in other letter case, through a
+// link in another folder, or a file that is not there), learns nothing of
+// the content, and every refusal is in the audit log. It still lists the
+// folders: names and sizes, no content.
+func TestOnlySuperAdminsOpenFiles(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := newSite(t, db)
+		server, console := s.root+"/server", s.root+"/console"
+		// The server's and the console's secrets where an install keeps
+		// them (config.Config: KEYS_PATH, DATA_DIR, the console's .env),
+		// with a content that would show in an answer
+		secrets := map[string]string{
+			server + "/id_ed25519":                "private-key-SECRET",
+			server + "/.api_key":                  "api-key-SECRET",
+			server + "/.device_vault_key":         "device-vault-SECRET",
+			server + "/.remote_target_vault_key":  "target-vault-SECRET",
+			server + "/.admin_credentials":        "admin-password-SECRET",
+			server + "/node_control.key":          "node-control-SECRET",
+			server + "/mesh_agent_server.pem":     "mesh-cert-SECRET",
+			server + "/db_v2.sqlite3":             "database-SECRET",
+			console + "/.env":                     "SESSION_SECRET=env-SECRET",
+			console + "/data/.session_secret":     "session-SECRET",
+			s.root + "/home/.ssh/id_ed25519":      "ssh-key-SECRET",
+			s.root + "/tmp/neodesk-backup.tar.gz": "backup-SECRET",
+		}
+		for path, content := range secrets {
+			if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		paths := []string{}
+		for path := range secrets {
+			paths = append(paths, path)
+		}
+		paths = append(paths,
+			server+"/sub/../.api_key", server+"/./id_ed25519", server+"/.api_key/", server+"//.api_key",
+			strings.ToUpper(server)+"/.API_KEY", server+"/no-such-file", "/etc/hostname", "", ".api_key",
+		)
+		// A link inside another root that points at the key
+		if err := os.Symlink(server+"/.api_key", s.root+"/log/innocent.log"); err == nil {
+			paths = append(paths, s.root+"/log/innocent.log")
+		} else if runtime.GOOS != "windows" {
+			t.Fatal(err)
+		}
+
+		for _, role := range []string{"server_admin"} {
+			cookie := s.signIn(role)
+			for _, path := range paths {
+				rec := s.call(cookie, "GET", "/api/server-management/files/read?path="+url.QueryEscape(path), "")
+				if rec.Code != 403 || strings.TrimSpace(rec.Body.String()) != `{"success":false,"error":"`+ReadRefusal+`"}` {
+					t.Errorf("%s reads %q: %d %s", role, path, rec.Code, rec.Body.String())
+				}
+			}
+			rec := s.call(cookie, "GET", "/api/server-management/files?path="+url.QueryEscape(server), "")
+			if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"name":".api_key"`) || strings.Contains(rec.Body.String(), "SECRET") {
+				t.Errorf("%s lists the server folder: %d %s", role, rec.Code, rec.Body.String())
+			}
+		}
+		got := audits(t, db)
+		if len(got) != len(paths) {
+			t.Errorf("%d audit entries for %d refused reads: %v", len(got), len(paths), got)
+		}
+		for i, e := range got {
+			if i < len(paths) && e != [4]string{"3", "server_file_read_refused", "path=" + paths[i], "203.0.113.7"} {
+				t.Errorf("audit entry %d: %v, want the refused read of %q", i, e, paths[i])
+			}
+		}
+
+		for _, role := range []string{"super_admin", "admin"} {
+			cookie := s.signIn(role)
+			for path, content := range secrets {
+				rec := s.call(cookie, "GET", "/api/server-management/files/read?path="+url.QueryEscape(path), "")
+				if rec.Code != 200 || decode(t, rec.Body.String())["content"] != content {
+					t.Errorf("%s reads %s: %d %s", role, path, rec.Code, rec.Body.String())
+				}
+			}
+		}
+	})
+}
+
+// A refused path goes into the audit entry cut to auditedPathBytes, at a
+// character's start.
+func TestClip(t *testing.T) {
+	for _, c := range []struct {
+		text string
+		n    int
+		want string
+	}{{"abc", 5, "abc"}, {"abcdef", 3, "abc"}, {"aé", 2, "a"}, {"aé", 3, "aé"}, {"éé", 1, ""}} {
+		if got := clip(c.text, c.n); got != c.want {
+			t.Errorf("clip(%q, %d) = %q, want %q", c.text, c.n, got, c.want)
+		}
+	}
 }
 
 // The file browser only lists and reads (A194). An admin reads and lists
