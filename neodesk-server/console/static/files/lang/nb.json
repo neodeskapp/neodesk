@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Øktrapport fra relénode ignorert",
     "action_relay_node_legs": "Relénodens forbindelser mellom steder telt",
     "action_relay_node_forwards": "Relénodens videresendte forbindelser telt",
-    "action_relay_node_forward_refused": "Relénodens videresendte forbindelse avvist"
+    "action_relay_node_forward_refused": "Relénodens videresendte forbindelse avvist",
+    "action_server_file_read_refused": "Lesing av serverfil avvist",
+    "action_advanced_config_refused": "Tilgang til konfigurasjonsfil avvist"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

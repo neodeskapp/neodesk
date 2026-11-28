@@ -4,7 +4,9 @@
   A path bar, Up one level and Refresh above the list; a click on a folder
   opens it, a click on a file opens it in a read-only sheet, a link opens
   what it points to. Beside the list, the folders the console may open,
-  each one click away.
+  each one click away. Only a super admin opens files: the folders hold
+  the server's keys and secrets, so the server answers everyone else 403
+  and this page doesn't ask; it says so above the list instead.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -16,8 +18,9 @@
 		type FileEntry
 	} from '#lib/api/serverManagement.ts';
 	import { formatBytes } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { countEntries, entryType, permsText, upFrom } from '#lib/serverarea/management.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -46,6 +49,14 @@
 	let rootsError = $state(false);
 
 	let viewing = $state.raw<{ file: FileContent; requested: string } | null>(null);
+
+	const mayOpenFiles = $derived(session.isSuperAdmin);
+	const superAdminOnly = $derived(
+		tf(
+			'server_mgmt.files_super_admin_only',
+			"Only a super admin can open files here, because these folders hold the server's keys and secrets."
+		)
+	);
 
 	let inflight: AbortController | null = null;
 
@@ -96,6 +107,10 @@
 	/* ── Opening ── */
 
 	async function openFile(path: string) {
+		if (!mayOpenFiles) {
+			toast.info(superAdminOnly);
+			return;
+		}
 		try {
 			const file = await readFile(path);
 			viewing = { file, requested: path };
@@ -192,6 +207,9 @@
 				>{t('actions.refresh')}</Button
 			>
 		</div>
+		{#if !mayOpenFiles}
+			<p class="section-note super-admin-only">{superAdminOnly}</p>
+		{/if}
 		<div class="count" aria-live="polite">
 			{#if !loading && !loadError}<CountLine text={t('server_mgmt.files_count')} values={counts} />{/if}
 		</div>

@@ -2449,7 +2449,9 @@
     "action_relay_node_unknown_session": "تم تجاهل تقرير جلسة من عقدة الترحيل",
     "action_relay_node_legs": "تم عدّ اتصالات عقدة الترحيل بين المواقع",
     "action_relay_node_forwards": "تم عدّ الاتصالات التي مرّرتها عقدة الترحيل",
-    "action_relay_node_forward_refused": "تم رفض اتصال مرّرته عقدة الترحيل"
+    "action_relay_node_forward_refused": "تم رفض اتصال مرّرته عقدة الترحيل",
+    "action_server_file_read_refused": "رُفضت قراءة ملف على الخادم",
+    "action_advanced_config_refused": "رُفض الوصول إلى ملف إعدادات"
   },
   "generator": {
     "title": "مولّد وكيل الدعم",

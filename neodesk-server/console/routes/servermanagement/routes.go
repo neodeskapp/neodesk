@@ -2,7 +2,8 @@
 // page (routes/server-management.routes.js, beta): the runtime and the
 // machine, the file browser, which only lists and reads, and NeoDesk's
 // system services. Every route
-// needs server.config. The work is done by package console/servermgmt.
+// needs server.config; opening a file also needs a super admin (see
+// handlers.read). The work is done by package console/servermgmt.
 package servermanagement
 
 import (

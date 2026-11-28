@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "रिले नोड की सत्र रिपोर्ट अनदेखी की गई",
     "action_relay_node_legs": "रिले नोड के साइट से साइट कनेक्शन गिने गए",
     "action_relay_node_forwards": "रिले नोड के आगे भेजे गए कनेक्शन गिने गए",
-    "action_relay_node_forward_refused": "रिले नोड का आगे भेजा गया कनेक्शन अस्वीकार किया गया"
+    "action_relay_node_forward_refused": "रिले नोड का आगे भेजा गया कनेक्शन अस्वीकार किया गया",
+    "action_server_file_read_refused": "सर्वर फ़ाइल पढ़ना अस्वीकार किया गया",
+    "action_advanced_config_refused": "कॉन्फ़िगरेशन फ़ाइल तक पहुँच अस्वीकार की गई"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

@@ -2442,7 +2442,9 @@
     "action_relay_node_unknown_session": "Sessiemelding van relaynode genegeerd",
     "action_relay_node_legs": "Verbindingen tussen locaties van relaynode geteld",
     "action_relay_node_forwards": "Doorgestuurde verbindingen van relaynode geteld",
-    "action_relay_node_forward_refused": "Doorgestuurde verbinding van relaynode geweigerd"
+    "action_relay_node_forward_refused": "Doorgestuurde verbinding van relaynode geweigerd",
+    "action_server_file_read_refused": "Lezen van serverbestand geweigerd",
+    "action_advanced_config_refused": "Toegang tot configuratiebestand geweigerd"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

@@ -8,7 +8,9 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
+	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -146,8 +148,30 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ReadRefusal is the answer to an account that may not open files.
+const ReadRefusal = "Only a super admin can open files here: the server's folders hold its keys and secrets"
+
+// auditedPathBytes is how much of a refused path the audit entry keeps.
+const auditedPathBytes = 512
+
+// read answers GET /api/server-management/files/read. Only the roles that
+// hold every permission open files, as only they download a full backup
+// (settingsbackup.onlySuperAdmins): the folders the browser reads hold
+// the server's private key, the API key, the vault keys, the session
+// secret, the env files, the databases and the backups of all of them,
+// and the account's home and the temp folder hold whatever else lies
+// there. A server admin with server.config still lists the folders
+// (names, sizes, times), but opening one of these files would lift it
+// above its role (L387). The refusal comes before the path is looked at,
+// so it says nothing of the file, and it goes into the audit log.
 func (h *handlers) read(w http.ResponseWriter, r *http.Request) {
-	preview, err := h.svc.ReadFilePreview(queryText(r, "path", ""))
+	path := queryText(r, "path", "")
+	if !access.IsSuperAdminRole(kit.Access(r).Role) {
+		h.audit(r, "server_file_read_refused", "path="+clip(path, auditedPathBytes))
+		kit.Fail(w, r, http.StatusForbidden, ReadRefusal)
+		return
+	}
+	preview, err := h.svc.ReadFilePreview(path)
 	if err != nil {
 		fail(w, r, http.StatusBadRequest, err, "read_failed")
 		return
@@ -156,6 +180,17 @@ func (h *handlers) read(w http.ResponseWriter, r *http.Request) {
 		Success bool `json:"success"`
 		*servermgmt.Preview
 	}{true, preview})
+}
+
+// clip is text cut to at most n bytes, at the start of a character.
+func clip(text string, n int) string {
+	if len(text) <= n {
+		return text
+	}
+	for n > 0 && !utf8.RuneStart(text[n]) {
+		n--
+	}
+	return text[:n]
 }
 
 // service is one entry of the service list, with the state and status

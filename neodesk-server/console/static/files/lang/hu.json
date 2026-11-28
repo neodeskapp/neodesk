@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Továbbító csomópont munkamenet-jelentése figyelmen kívül hagyva",
     "action_relay_node_legs": "Továbbító csomópont telephelyek közötti kapcsolatai megszámolva",
     "action_relay_node_forwards": "Továbbító csomópont továbbított kapcsolatai megszámolva",
-    "action_relay_node_forward_refused": "Továbbító csomópont továbbított kapcsolata elutasítva"
+    "action_relay_node_forward_refused": "Továbbító csomópont továbbított kapcsolata elutasítva",
+    "action_server_file_read_refused": "Szerverfájl olvasása elutasítva",
+    "action_advanced_config_refused": "Konfigurációs fájl elérése elutasítva"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

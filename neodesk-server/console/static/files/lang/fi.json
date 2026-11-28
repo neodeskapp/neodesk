@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Välityssolmun istuntoilmoitus ohitettu",
     "action_relay_node_legs": "Välityssolmun toimipaikkojen väliset yhteydet laskettu",
     "action_relay_node_forwards": "Välityssolmun välittämät yhteydet laskettu",
-    "action_relay_node_forward_refused": "Välityssolmun välittämä yhteys hylätty"
+    "action_relay_node_forward_refused": "Välityssolmun välittämä yhteys hylätty",
+    "action_server_file_read_refused": "Palvelimen tiedoston luku estetty",
+    "action_advanced_config_refused": "Pääsy asetustiedostoon estetty"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

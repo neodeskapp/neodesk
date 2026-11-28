@@ -2442,7 +2442,9 @@
     "action_relay_node_unknown_session": "Informe de sesión del nodo de retransmisión ignorado",
     "action_relay_node_legs": "Conexiones entre sedes del nodo de retransmisión contadas",
     "action_relay_node_forwards": "Conexiones reenviadas del nodo de retransmisión contadas",
-    "action_relay_node_forward_refused": "Conexión reenviada del nodo de retransmisión rechazada"
+    "action_relay_node_forward_refused": "Conexión reenviada del nodo de retransmisión rechazada",
+    "action_server_file_read_refused": "Lectura de archivo del servidor rechazada",
+    "action_advanced_config_refused": "Acceso a archivo de configuración rechazado"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

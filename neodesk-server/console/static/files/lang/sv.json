@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Sessionsrapport från relänod ignorerad",
     "action_relay_node_legs": "Relänodens anslutningar mellan platser räknade",
     "action_relay_node_forwards": "Relänodens vidarebefordrade anslutningar räknade",
-    "action_relay_node_forward_refused": "Relänodens vidarebefordrade anslutning avvisad"
+    "action_relay_node_forward_refused": "Relänodens vidarebefordrade anslutning avvisad",
+    "action_server_file_read_refused": "Läsning av serverfil nekad",
+    "action_advanced_config_refused": "Åtkomst till konfigurationsfil nekad"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

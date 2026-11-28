@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Đã bỏ qua báo cáo phiên của nút chuyển tiếp",
     "action_relay_node_legs": "Đã đếm kết nối giữa các địa điểm của nút chuyển tiếp",
     "action_relay_node_forwards": "Đã đếm kết nối được nút chuyển tiếp chuyển tiếp",
-    "action_relay_node_forward_refused": "Đã từ chối kết nối được nút chuyển tiếp chuyển tiếp"
+    "action_relay_node_forward_refused": "Đã từ chối kết nối được nút chuyển tiếp chuyển tiếp",
+    "action_server_file_read_refused": "Đã từ chối đọc tệp máy chủ",
+    "action_advanced_config_refused": "Đã từ chối truy cập tệp cấu hình"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

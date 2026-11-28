@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Sessionsrapport fra relay-node ignoreret",
     "action_relay_node_legs": "Relay-nodens forbindelser mellem lokationer talt",
     "action_relay_node_forwards": "Relay-nodens videresendte forbindelser talt",
-    "action_relay_node_forward_refused": "Relay-nodens videresendte forbindelse afvist"
+    "action_relay_node_forward_refused": "Relay-nodens videresendte forbindelse afvist",
+    "action_server_file_read_refused": "Læsning af serverfil afvist",
+    "action_advanced_config_refused": "Adgang til konfigurationsfil afvist"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

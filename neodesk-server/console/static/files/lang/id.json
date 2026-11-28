@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Laporan sesi node relay diabaikan",
     "action_relay_node_legs": "Koneksi antarlokasi node relay dihitung",
     "action_relay_node_forwards": "Koneksi yang diteruskan node relay dihitung",
-    "action_relay_node_forward_refused": "Koneksi yang diteruskan node relay ditolak"
+    "action_relay_node_forward_refused": "Koneksi yang diteruskan node relay ditolak",
+    "action_server_file_read_refused": "Membaca file server ditolak",
+    "action_advanced_config_refused": "Akses ke file konfigurasi ditolak"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

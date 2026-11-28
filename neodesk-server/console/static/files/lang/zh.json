@@ -2442,7 +2442,9 @@
     "action_relay_node_unknown_session": "已忽略中继节点的会话报告",
     "action_relay_node_legs": "已统计中继节点的站点间连接",
     "action_relay_node_forwards": "已统计中继节点转发的连接",
-    "action_relay_node_forward_refused": "已拒绝中继节点转发的连接"
+    "action_relay_node_forward_refused": "已拒绝中继节点转发的连接",
+    "action_server_file_read_refused": "已拒绝读取服务器文件",
+    "action_advanced_config_refused": "已拒绝访问配置文件"
   },
   "generator": {
     "title": "NeoDesk Support Generator",
