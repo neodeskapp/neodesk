@@ -95,6 +95,83 @@ func TestAuditConnEndpoint(t *testing.T) {
 	}
 }
 
+// The NeoDesk and stock RustDesk clients post a connection record with id,
+// uuid, type and peer [id, name] (src/server/connection.rs post_conn_audit),
+// not host_id: the record is stored under the device's ID with the peer
+// and the connection type.
+func TestAuditConnTakesTheClientsFields(t *testing.T) {
+	cfg, cleanup := startTestServer(t, 19906, func(database db.Database) {
+		if err := database.UpsertPeer(&db.Peer{ID: "900100001", UUID: "686f73742d75756964"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	defer cleanup()
+	base := fmt.Sprintf("http://127.0.0.1:%d", cfg.APIPort)
+
+	for _, record := range []map[string]any{
+		{"ip": "198.51.100.7", "action": "new"},
+		{"peer": []any{"900200002", "Front desk"}, "type": 1},
+		{"action": "close"},
+	} {
+		record["id"] = "900100001"
+		record["uuid"] = "aG9zdC11dWlk"
+		record["conn_id"] = 7
+		record["session_id"] = 12345
+		record["nonce"] = "a1b2"
+		body, _ := json.Marshal(record)
+		resp, err := http.Post(base+"/api/audit/conn", "application/json", bytes.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != 200 {
+			t.Fatalf("POST %s: status %d", body, resp.StatusCode)
+		}
+	}
+
+	resp, err := testAuthGet(base + "/api/audit/conn?host_id=900100001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out struct {
+		Data  []map[string]any `json:"data"`
+		Total int              `json:"total"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if out.Total != 3 {
+		t.Fatalf("records of 900100001: %d, want 3 (%v)", out.Total, out.Data)
+	}
+	var authorized map[string]any
+	for _, row := range out.Data {
+		if row["peer_id"] == "900200002" {
+			authorized = row
+		}
+	}
+	if authorized == nil {
+		t.Fatalf("no record names the peer 900200002: %v", out.Data)
+	}
+	if authorized["peer_name"] != "Front desk" || authorized["conn_type"] != float64(1) {
+		t.Errorf("authorized record: %v", authorized)
+	}
+}
+
+// A body that is JSON null is a record without a host, not a crash.
+func TestAuditConnNullBody(t *testing.T) {
+	cfg, cleanup := startTestServer(t, 19907)
+	defer cleanup()
+	resp, err := http.Post(fmt.Sprintf("http://127.0.0.1:%d/api/audit/conn", cfg.APIPort), "application/json", strings.NewReader("null"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 400 {
+		t.Errorf("null body: status %d, want 400", resp.StatusCode)
+	}
+}
+
 func TestAuditConnRequiresHostID(t *testing.T) {
 	cfg, cleanup := startTestServer(t, 19902)
 	defer cleanup()

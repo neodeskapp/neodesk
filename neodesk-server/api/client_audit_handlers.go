@@ -110,6 +110,34 @@ func (s *Server) auditFromKnownDevice(w http.ResponseWriter, hostID string, body
 	return true
 }
 
+// clientConnFields fills in the fields of a connection record the way the
+// NeoDesk and stock RustDesk clients post it: id, type and peer [id, name]
+// stand for host_id, conn_type, peer_id and peer_name (the uuid they send
+// is read by knownClientDevice). A field the body names itself is kept.
+func clientConnFields(body map[string]any) map[string]any {
+	if body == nil {
+		body = map[string]any{}
+	}
+	fill := func(field, from string) {
+		if coerceStr(body[field]) == "" && body[from] != nil {
+			body[field] = body[from]
+		}
+	}
+	fill("host_id", "id")
+	if _, ok := body["conn_type"]; !ok && body["type"] != nil {
+		body["conn_type"] = body["type"]
+	}
+	if peer, ok := body["peer"].([]any); ok {
+		if len(peer) > 0 && coerceStr(body["peer_id"]) == "" {
+			body["peer_id"] = peer[0]
+		}
+		if len(peer) > 1 && coerceStr(body["peer_name"]) == "" {
+			body["peer_name"] = peer[1]
+		}
+	}
+	return body
+}
+
 // handleAuditConnPost records a connection event reported by a RustDesk client.
 // Public endpoint (no auth) — matches the Node.js behaviour.
 func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
@@ -118,6 +146,7 @@ func (s *Server) handleAuditConnPost(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
+	body = clientConnFields(body)
 	hostID := truncStr(coerceStr(body["host_id"]), maxIDLen)
 	if hostID == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "host_id is required"})
