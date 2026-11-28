@@ -539,6 +539,18 @@ func (a *Agent) reportNow(m wire.Message) {
 	}
 }
 
+// controlUpPoll is how often the UDP forwarding waits for the control
+// connection to come up.
+const controlUpPoll = 100 * time.Millisecond
+
+// controlUp reports whether the control connection is up: central
+// welcomed the node and it is online at the hub.
+func (a *Agent) controlUp() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.conn != nil
+}
+
 func (a *Agent) requeue(m wire.Message) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
