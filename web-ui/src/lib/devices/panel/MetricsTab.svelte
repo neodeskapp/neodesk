@@ -209,6 +209,8 @@
 			id: 'when',
 			label: t('device_detail.sessions_col_when'),
 			cell: sWhen,
+			/* The date may take two lines, so the table fits the panel */
+			class: 'dp-when',
 			sortValue: (s) => new Date(s.started_at ?? '')
 		},
 		{
@@ -408,5 +410,8 @@
 		display: block;
 		color: var(--text-muted);
 		font-size: var(--text-sm);
+	}
+	:global(.data-table td.dp-when .time) {
+		white-space: normal;
 	}
 </style>
