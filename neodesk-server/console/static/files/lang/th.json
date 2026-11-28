@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "เพิกเฉยรายงานเซสชันของโหนดรีเลย์",
     "action_relay_node_legs": "นับการเชื่อมต่อระหว่างไซต์ของโหนดรีเลย์แล้ว",
     "action_relay_node_forwards": "นับการเชื่อมต่อที่โหนดรีเลย์ส่งต่อแล้ว",
-    "action_relay_node_forward_refused": "ปฏิเสธการเชื่อมต่อที่โหนดรีเลย์ส่งต่อ"
+    "action_relay_node_forward_refused": "ปฏิเสธการเชื่อมต่อที่โหนดรีเลย์ส่งต่อ",
+    "action_server_file_read_refused": "ปฏิเสธการอ่านไฟล์บนเซิร์ฟเวอร์",
+    "action_advanced_config_refused": "ปฏิเสธการเข้าถึงไฟล์การกำหนดค่า"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

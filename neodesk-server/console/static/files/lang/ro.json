@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Raportul de sesiune al nodului releu a fost ignorat",
     "action_relay_node_legs": "Conexiunile între locații ale nodului releu au fost numărate",
     "action_relay_node_forwards": "Conexiunile redirecționate de nodul releu au fost numărate",
-    "action_relay_node_forward_refused": "Conexiunea redirecționată de nodul releu a fost refuzată"
+    "action_relay_node_forward_refused": "Conexiunea redirecționată de nodul releu a fost refuzată",
+    "action_server_file_read_refused": "Citirea unui fișier de pe server a fost refuzată",
+    "action_advanced_config_refused": "Accesul la un fișier de configurare a fost refuzat"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

@@ -2442,7 +2442,9 @@
     "action_relay_node_unknown_session": "Hlášení relace z přenosového uzlu ignorováno",
     "action_relay_node_legs": "Spojení přenosového uzlu mezi lokalitami sečtena",
     "action_relay_node_forwards": "Přeposlaná spojení přenosového uzlu sečtena",
-    "action_relay_node_forward_refused": "Přeposlané spojení přenosového uzlu odmítnuto"
+    "action_relay_node_forward_refused": "Přeposlané spojení přenosového uzlu odmítnuto",
+    "action_server_file_read_refused": "Čtení souboru na serveru odmítnuto",
+    "action_advanced_config_refused": "Přístup ke konfiguračnímu souboru odmítnut"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

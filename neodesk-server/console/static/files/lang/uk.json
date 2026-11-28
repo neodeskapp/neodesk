@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Звіт про сеанс від вузла ретрансляції проігноровано",
     "action_relay_node_legs": "Підраховано з'єднання вузла ретрансляції між майданчиками",
     "action_relay_node_forwards": "Підраховано з'єднання, переспрямовані вузлом ретрансляції",
-    "action_relay_node_forward_refused": "З'єднання, переспрямоване вузлом ретрансляції, відхилено"
+    "action_relay_node_forward_refused": "З'єднання, переспрямоване вузлом ретрансляції, відхилено",
+    "action_server_file_read_refused": "Читання файлу сервера відхилено",
+    "action_advanced_config_refused": "Доступ до файлу конфігурації відхилено"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

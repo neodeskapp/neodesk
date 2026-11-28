@@ -2448,7 +2448,9 @@
     "action_relay_node_unknown_session": "Röle düğümü oturum bildirimi yok sayıldı",
     "action_relay_node_legs": "Röle düğümünün konumlar arası bağlantıları sayıldı",
     "action_relay_node_forwards": "Röle düğümünün yönlendirdiği bağlantılar sayıldı",
-    "action_relay_node_forward_refused": "Röle düğümünün yönlendirdiği bağlantı reddedildi"
+    "action_relay_node_forward_refused": "Röle düğümünün yönlendirdiği bağlantı reddedildi",
+    "action_server_file_read_refused": "Sunucu dosyası okuma reddedildi",
+    "action_advanced_config_refused": "Yapılandırma dosyasına erişim reddedildi"
   },
   "generator": {
     "title": "NeoDesk Support Generator",
