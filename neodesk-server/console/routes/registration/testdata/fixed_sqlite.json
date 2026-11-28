@@ -112,16 +112,52 @@
   "answer": "{\"success\":false,\"error\":\"Panel access denied: registrations\",\"code\":\"panel_access_denied\"}"
  },
  {
+  "step": "115 GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_viewer\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
   "step": "116 POST /api/help/requests/999/accept",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/acknowledge",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -129,14 +165,25 @@
  {
   "step": "117 POST /api/help/requests/999/resolve",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/resolve",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -198,16 +245,52 @@
   "answer": "{\"success\":false,\"error\":\"Panel access denied: registrations\",\"code\":\"panel_access_denied\"}"
  },
  {
+  "step": "130 GET /api/nd/api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_viewer\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
   "step": "131 POST /api/nd/api/help/requests/999/accept",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/acknowledge",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -215,14 +298,50 @@
  {
   "step": "132 POST /api/nd/api/help/requests/999/resolve",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/resolve",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "149 GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_viewer\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"22\",\"device_id\":\"DEV2\",\"hostname\":\"pc-2\",\"message\":\"vpn\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":null},{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -230,14 +349,25 @@
  {
   "step": "150 POST /api/help/requests/999/accept",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/acknowledge",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -245,14 +375,25 @@
  {
   "step": "151 POST /api/help/requests/999/resolve",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/resolve",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -314,16 +455,52 @@
   "answer": "{\"success\":false,\"error\":\"Panel access denied: registrations\",\"code\":\"panel_access_denied\"}"
  },
  {
+  "step": "164 GET /api/nd/api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_viewer\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"22\",\"device_id\":\"DEV2\",\"hostname\":\"pc-2\",\"message\":\"vpn\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":null},{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
   "step": "165 POST /api/nd/api/help/requests/999/accept",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/acknowledge",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -331,14 +508,25 @@
  {
   "step": "166 POST /api/nd/api/help/requests/999/resolve",
   "bugs": [
-   "C5"
+   "C5",
+   "L603"
   ],
   "status": 404,
   "answer": "{\"success\":false,\"error\":\"not found\"}",
   "calls": [
    {
-    "method": "POST",
-    "url": "/api/help/requests/999/resolve",
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/999",
     "body": ""
    }
   ]
@@ -2629,16 +2817,202 @@
   "rows": "[{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 22 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":null,\"action\":\"help_request_resolved\",\"details\":\"Help request 23 resolved\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"5\",\"action\":\"help_request_accepted\",\"details\":\"Help request 24 accepted by the night shift\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV1 (pc-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV2 (Laptop 100%_off)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV5 (École-PC)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR0 (approve-0)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR1 (approve-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR2 (approve-2)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR3 (approve-3)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR4 (approve-4)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR5 (approve-5)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR6 (approve-6)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR7 (approve-7)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR10 (approve-10)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ1 (): rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr�\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"2\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ2 (): \",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: full, groups: [dg-a, dg-c])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device E1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard, groups: [dg-b])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E2\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1\",\"ip_address\":\"127.0.0.1\"}]"
  },
  {
-  "step": "629 after the accept of 021 GET /api/help/requests",
+  "step": "620 GET /api/help/requests",
   "bugs": [
-   "RG11"
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"requests\":[{\"id\":\"26\",\"device_id\":\"DEV6\",\"hostname\":\"\",\"message\":\"\",\"status\":\"resolved\",\"accepted_by\":\"\",\"resolved_by\":\"demo_helpdesk\",\"created_at\":1795057263040,\"updated_at\":null},{\"id\":\"27\",\"device_id\":\"DEV7\",\"hostname\":\"\",\"message\":\"\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":1795057263040,\"updated_at\":null},{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_admin\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"22\",\"device_id\":\"DEV2\",\"hostname\":\"pc-2\",\"message\":\"vpn\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":null},{\"id\":\"23\",\"device_id\":\"DEV3\",\"hostname\":\"\",\"message\":\"font\",\"status\":\"resolved\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":980985600000,\"updated_at\":981072000500},{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null},{\"id\":\"24\",\"device_id\":\"DEV4\",\"hostname\":\"\",\"message\":\"\",\"status\":\"accepted\",\"accepted_by\":\"e2e_operator\",\"resolved_by\":\"\",\"created_at\":978300000000,\"updated_at\":null}]}",
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
   "calls": [
    {
     "method": "GET",
     "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "621 GET /api/help/requests?status=pending\u0026device_id=DEV1",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?status=pending\u0026device_id=DEV1\u0026limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "622 GET /api/help/requests?status[]=a\u0026status[]=b\u0026device_id[x]=1",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?status=a,b\u0026device_id=%5Bobject+Object%5D\u0026limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "623 GET /api/help/requests?status=\u0026device_id=",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "624 POST /api/help/requests/21/accept",
+  "bugs": [
+   "L603"
+  ],
+  "status": 404,
+  "answer": "{\"success\":false,\"error\":\"not found\"}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/help/requests/21",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "625 the name of the accept at the other mount GET /api/nd/api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "627 resolved GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "629 after the accept of 021 GET /api/help/requests",
+  "bugs": [
+   "RG11",
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[{\"id\":\"25\",\"device_id\":\"DEV5\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":978688800000,\"updated_at\":null}]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -2699,14 +3073,100 @@
  {
   "step": "645 under requests GET /api/help/requests",
   "bugs": [
-   "RG11"
+   "RG11",
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"requests\":[{\"id\":\"21\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"message\":\"printer\",\"status\":\"accepted\",\"accepted_by\":\"e2e_admin\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":983405100000},{\"id\":\"22\",\"device_id\":\"DEV2\",\"hostname\":\"pc-2\",\"message\":\"vpn\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":983404830000,\"updated_at\":null}]}",
+  "answer": "{\"success\":true,\"requests\":[]}",
   "calls": [
    {
     "method": "GET",
     "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "646 requests null GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "647 no list GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
+    "body": ""
+   }
+  ]
+ },
+ {
+  "step": "649 a number GET /api/help/requests",
+  "bugs": [
+   "L603"
+  ],
+  "status": 200,
+  "answer": "{\"success\":true,\"requests\":[]}",
+  "calls": [
+   {
+    "method": "GET",
+    "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -2714,14 +3174,25 @@
  {
   "step": "651 odd entries GET /api/help/requests",
   "bugs": [
-   "RG10"
+   "RG10",
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"requests\":[{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":1795056302160,\"updated_at\":null},{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":1795056302160,\"updated_at\":null}]}",
+  "answer": "{\"success\":true,\"requests\":[]}",
   "calls": [
    {
     "method": "GET",
     "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -2729,14 +3200,25 @@
  {
   "step": "652 odd fields GET /api/help/requests",
   "bugs": [
-   "RG10"
+   "RG10",
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"requests\":[{\"id\":\"39\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"resolved\",\"accepted_by\":\"\",\"resolved_by\":\" apikey:no\",\"created_at\":1795056302317,\"updated_at\":null},{\"id\":\"40\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":1795056302317,\"updated_at\":null},{\"id\":\"38\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675210000,\"updated_at\":null},{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675208123,\"updated_at\":988671609999},{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675207000,\"updated_at\":null},{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"accepted\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675207000,\"updated_at\":null},{\"id\":\"41\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675207000,\"updated_at\":null},{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"resolved\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675206000,\"updated_at\":null},{\"id\":\"36\",\"device_id\":\"\",\"hostname\":\"\",\"message\":5,\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675205000,\"updated_at\":null},{\"id\":\"35\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":[\"acknowledged\"],\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675204000,\"updated_at\":null},{\"id\":\"34\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":5,\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675203000,\"updated_at\":null},{\"id\":\"33\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"toString\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675202000,\"updated_at\":null},{\"id\":\"32\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"__proto__\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675201000,\"updated_at\":null},{\"id\":\"31\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"constructor\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":988675200000,\"updated_at\":null},{\"id\":\"37\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"accepted\",\"accepted_by\":\"APIKEY:no\",\"resolved_by\":\"\",\"created_at\":988675200000,\"updated_at\":null}]}",
+  "answer": "{\"success\":true,\"requests\":[]}",
   "calls": [
    {
     "method": "GET",
     "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -2744,14 +3226,25 @@
  {
   "step": "653 an id without text GET /api/help/requests",
   "bugs": [
-   "RG10"
+   "RG10",
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"requests\":[{\"id\":\"\",\"device_id\":\"\",\"hostname\":\"\",\"message\":\"\",\"status\":\"pending\",\"accepted_by\":\"\",\"resolved_by\":\"\",\"created_at\":1795056302419,\"updated_at\":null}]}",
+  "answer": "{\"success\":true,\"requests\":[]}",
   "calls": [
    {
     "method": "GET",
     "url": "/api/help/requests?limit=200",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/peers?include_deleted=true",
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "url": "/api/remote-targets?org_id=\u0026include_disabled=true",
     "body": ""
    }
   ]
@@ -2761,9 +3254,10 @@
   "bugs": [
    "RG2",
    "RG13",
-   "RG11"
+   "RG11",
+   "L603"
   ],
-  "rows": "[{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 22 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":null,\"action\":\"help_request_resolved\",\"details\":\"Help request 23 resolved\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"5\",\"action\":\"help_request_accepted\",\"details\":\"Help request 24 accepted by the night shift\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV1 (pc-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV2 (Laptop 100%_off)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV5 (École-PC)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR0 (approve-0)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR1 (approve-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR2 (approve-2)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR3 (approve-3)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR4 (approve-4)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR5 (approve-5)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR6 (approve-6)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR7 (approve-7)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR10 (approve-10)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ1 (): rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr�\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"2\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ2 (): \",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: full, groups: [dg-a, dg-c])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device E1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard, groups: [dg-b])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E2\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"5\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 21 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 25 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"}]"
+  "rows": "[{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"6\",\"action\":\"help_request_accepted\",\"details\":\"Help request 22 accepted\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":null,\"action\":\"help_request_resolved\",\"details\":\"Help request 23 resolved\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"5\",\"action\":\"help_request_accepted\",\"details\":\"Help request 24 accepted by the night shift\",\"ip_address\":\"10.9.9.9\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV1 (pc-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV2 (Laptop 100%_off)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device DEV5 (École-PC)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR0 (approve-0)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR1 (approve-1)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR2 (approve-2)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR3 (approve-3)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR4 (approve-4)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR5 (approve-5)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR6 (approve-6)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR7 (approve-7)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_approved\",\"details\":\"Approved registration for device APPR10 (approve-10)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ1 (): rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr�\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"2\",\"action\":\"registration_rejected\",\"details\":\"Rejected registration for device REJ2 (): \",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: full, groups: [dg-a, dg-c])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device E1 (mode: standard)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"4\",\"action\":\"enrollment_approved\",\"details\":\"Approved enrollment for device DEV1 (mode: standard, groups: [dg-b])\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1 (banned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejected\",\"details\":\"Rejected enrollment for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E2\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1 (unbanned)\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"enrollment_rejection_cleared\",\"details\":\"Cleared enrollment rejection for device E1\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 21 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 21 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 25 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_accepted\",\"details\":\"Help request 26 accepted\",\"ip_address\":\"127.0.0.1\"},{\"user_id\":\"1\",\"action\":\"help_request_resolved\",\"details\":\"Help request 26 resolved\",\"ip_address\":\"127.0.0.1\"}]"
  },
  {
   "step": "656 notifications now",

@@ -277,17 +277,11 @@
  {
   "step": "168 GET /api/nd/notifications",
   "bugs": [
-   "RG10"
+   "RG10",
+   "L603"
   ],
   "status": 200,
-  "answer": "{\"success\":true,\"items\":[{\"id\":\"22\",\"title\":\"DEV2\",\"message\":\"vpn\",\"icon\":\"support_agent\",\"link\":\"/help-requests\",\"read\":false,\"created_at\":\"2001-03-02T00:00:00.000Z\",\"kind\":\"help_request\",\"device_id\":\"DEV2\",\"hostname\":\"\",\"status\":\"accepted\"},{\"id\":\"21\",\"title\":\"pc-1\",\"message\":\"printer\",\"icon\":\"support_agent\",\"link\":\"/help-requests\",\"read\":false,\"created_at\":\"2001-03-01T00:00:30.000Z\",\"kind\":\"help_request\",\"device_id\":\"DEV1\",\"hostname\":\"pc-1\",\"status\":\"pending\"},{\"id\":\"23\",\"title\":\"DEV3\",\"message\":\"font\",\"icon\":\"support_agent\",\"link\":\"/help-requests\",\"read\":false,\"created_at\":\"2001-02-01T00:00:00.000Z\",\"kind\":\"help_request\",\"device_id\":\"DEV3\",\"hostname\":\"\",\"status\":\"resolved\"},{\"id\":\"25\",\"title\":\"\",\"message\":\"\",\"icon\":\"support_agent\",\"link\":\"/help-requests\",\"read\":false,\"created_at\":\"2001-01-01T22:00:00.000Z\",\"kind\":\"help_request\",\"device_id\":\"\",\"hostname\":\"\",\"status\":\"__proto__\"},{\"id\":\"24\",\"title\":\"DEV4\",\"message\":\"\",\"icon\":\"support_agent\",\"link\":\"/help-requests\",\"read\":false,\"created_at\":\"2001-01-01T10:00:00.000Z\",\"kind\":\"help_request\",\"device_id\":\"DEV4\",\"hostname\":\"\",\"status\":\"constructor\"}],\"unread_count\":5}",
-  "calls": [
-   {
-    "method": "GET",
-    "url": "/api/help/requests?limit=200",
-    "body": ""
-   }
-  ]
+  "answer": "{\"success\":true,\"items\":[],\"unread_count\":0}"
  },
  {
   "step": "169 GET /api/nd/notifications",
