@@ -8543,7 +8543,7 @@ do_node_uninstall() {
     if [ "$PURGE_MODE" = true ]; then
         rm -rf -- "${NODE_STATE_DIR:?}"
         userdel "$NODE_USER" 2>/dev/null || true
-        print_success "Relay node removed with its key; remove it in the console too (Sites)"
+        print_success "Relay node removed with its key; revoke it in the console too (Sites, Revoke on its row)"
     else
         print_success "Relay node removed; its key stays in $NODE_STATE_DIR (--purge removes it)"
     fi

@@ -5605,7 +5605,7 @@ function Do-RelayNode {
         if (Test-ServerIsService) { Invoke-ServiceControl delete $script:SERVER_SERVICE | Out-Null }
         Get-NetFirewallRule -DisplayName "NeoDesk relay node - *" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
         Get-ChildItem $script:NODE_PATH -ErrorAction SilentlyContinue | Where-Object { $script:PURGE_MODE -or $_.Name -ne "data" } | Remove-Item -Recurse -Force
-        if ($script:PURGE_MODE) { Remove-Item $script:NODE_PATH -Recurse -Force -ErrorAction SilentlyContinue; Print-Success "Relay node removed with its key; remove it in the console too (Sites)" }
+        if ($script:PURGE_MODE) { Remove-Item $script:NODE_PATH -Recurse -Force -ErrorAction SilentlyContinue; Print-Success "Relay node removed with its key; revoke it in the console too (Sites, Revoke on its row)" }
         else { Print-Success "Relay node removed; its key stays in $data (-Purge removes it)" }
         return $true
     }

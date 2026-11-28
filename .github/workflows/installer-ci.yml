@@ -389,7 +389,9 @@ jobs:
           # The server install here uses the same ports: they stay open
           if grep -q '^delete' "$ufw_log"; then fail "the uninstall closed ports the server install uses: $(cat "$ufw_log")"; fi
           [ -s "$state/node.json" ] || fail "the uninstall without --purge removed the key"
-          bash install/install.sh --node --uninstall --purge
+          out=$(bash install/install.sh --node --uninstall --purge 2>&1)
+          # The console has Revoke for a node, no Remove: the hint names it
+          grep -q 'revoke it in the console' <<< "$out" || fail "--purge does not say to revoke the node in the console: $out"
           [ ! -e "$state" ] || fail "--purge left $state"
           if id neodesk-relay-node >/dev/null 2>&1; then fail "--purge left the account"; fi
           [ "$before" = "$(sha256sum /etc/systemd/system/neodesk-server.service /opt/neodesk/marker)" ] || fail "the server install was touched"
