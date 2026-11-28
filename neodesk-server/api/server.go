@@ -483,8 +483,10 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/peers/{id}/linked", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleLinkedPeers)))
 	mux.HandleFunc("POST /api/peers/{id}/wol", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.handleWakeOnLan)))
 	mux.HandleFunc("GET /api/peers/{id}/access-policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetAccessPolicy)))
-	mux.HandleFunc("PUT /api/peers/{id}/access-policy", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.handleSaveAccessPolicy)))
-	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.handleDeleteAccessPolicy)))
+	// Who may connect without asking is the organization policy's kind of
+	// right: an admin-level role with org.edit, as the console asks
+	mux.HandleFunc("PUT /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleSaveAccessPolicy))))
+	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleDeleteAccessPolicy))))
 	mux.HandleFunc("GET /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceView, s.handleGetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))

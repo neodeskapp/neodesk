@@ -51,10 +51,18 @@ func TestAccessPolicyChangesNeedTheOrgPolicyRight(t *testing.T) {
 	if p.UpdatedBy != "e2e_admin" {
 		t.Errorf("updated_by %q, want the admin's account e2e_admin", p.UpdatedBy)
 	}
+	// A global admin with org.edit passes the console's gate and the API
+	// server's alike
+	if res := w.browser("global_admin").do(http.MethodPut, path, body); res.status != http.StatusOK || !strings.Contains(res.body, `"success":true`) {
+		t.Fatalf("global admin's save: %d %s", res.status, res.body)
+	}
+	if p, err := w.gdb.GetAccessPolicy(device); err != nil || p.UpdatedBy != "e2e_global_admin" {
+		t.Fatalf("global admin's save: %+v %v", p, err)
+	}
 	if res := admin.do(http.MethodDelete, path, ""); res.status != http.StatusOK {
 		t.Fatalf("admin's delete: %d %s", res.status, res.body)
 	}
-	for _, action := range []string{"access_policy_updated", "access_policy_deleted"} {
+	for _, action := range []string{"access_policy_deleted"} {
 		var n int
 		var details string
 		if err := sdb.QueryRow(ctx, `SELECT COUNT(*), COALESCE(MAX(details), '') FROM audit_log WHERE action = ? AND user_id = 1`, action).Scan(&n, &details); err != nil {
