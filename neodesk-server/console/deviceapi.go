@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/listen"
 )
 
@@ -19,8 +20,13 @@ import (
 // device policy, joining and quick support. The calls below only the
 // server's API can answer, so the console's port hands them to it, the way
 // the API port answers a caller from outside (listen.ClientAPI in proxy
-// mode: its path list, rate limits per address, body limits, and the
-// client's address under TRUST_PROXY), before the console's pipeline:
+// mode: its path list, rate limits per address and body limits), before
+// the console's pipeline. The client's address is the one the server's API
+// takes (Options.ClientIP): a forwarded address counts only from a proxy
+// in TRUSTED_PROXIES, also when TRUST_PROXY trusts any hop for the
+// console's own pages, so a caller that reaches the console's port without
+// the proxy cannot name a new address for each try at registration or
+// pairing:
 //
 //   - POST /api/devices/register: enrollment. A new device proves its key
 //     with a signed request or carries an enrollment token, rollout token
@@ -85,6 +91,10 @@ func (s *Server) newDeviceAPI() {
 		return
 	}
 	cfg := s.cfg
+	clientIP := s.apiClientIP
+	if clientIP == nil {
+		clientIP = httpx.SocketIP
+	}
 	origin := &url.URL{Scheme: "http", Host: cfg.APIHost}
 	if u, err := url.Parse(cfg.APIURL); err == nil && strings.EqualFold(u.Scheme, "https") {
 		origin.Scheme = "https"
@@ -96,6 +106,7 @@ func (s *Server) newDeviceAPI() {
 		API:         s.apiListener,
 		InsecureAPI: cfg.AllowSelfSignedCerts,
 		TrustProxy:  cfg.TrustProxy,
+		ClientIP:    clientIP,
 	})
 }
 

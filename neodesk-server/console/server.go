@@ -143,6 +143,12 @@ type Options struct {
 	// updaterOptions changes the updater's options before it is built:
 	// tests give it a GitHub and a binary of their own.
 	updaterOptions func(*updater.Options)
+	// ClientIP is the server's rule for a client's address
+	// (config.Config.ClientIP: forwarded headers only from TRUSTED_PROXIES
+	// with TRUST_PROXY on). The NeoDesk app's calls the console's port
+	// hands to the server's API count clients by it (deviceapi.go), as the
+	// API's port does. nil counts every client by its socket's address.
+	ClientIP func(r *http.Request) string
 }
 
 // Server is the console's HTTP server.
@@ -160,6 +166,8 @@ type Server struct {
 	authImport authimport.Options
 	// apiListener is Options.APIListener, for the client API port
 	apiListener http.Handler
+	// apiClientIP is Options.ClientIP
+	apiClientIP func(r *http.Request) string
 	// tokens are the API tokens (package admintoken); tokenRefusals keeps
 	// the audit log of refused tokens to one entry a minute per token
 	tokens        *admintoken.Service
@@ -188,7 +196,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if getenv == nil {
 		getenv = func(string) string { return "" }
 	}
-	s := &Server{cfg: cfg, early: kit.NewRouter(), router: kit.NewRouter(), jobs: jobs.New(), apiListener: opts.APIListener}
+	s := &Server{cfg: cfg, early: kit.NewRouter(), router: kit.NewRouter(), jobs: jobs.New(), apiListener: opts.APIListener, apiClientIP: opts.ClientIP}
 	// lease is the Held check of one job, for the services that take one
 	lease := func(name string) func() bool {
 		return func() bool { return opts.Leases == nil || opts.Leases.Held(name) }

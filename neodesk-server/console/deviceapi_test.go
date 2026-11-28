@@ -2,8 +2,11 @@ package console
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"sync/atomic"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
@@ -11,6 +14,22 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
+
+// serverClientIP is the server's rule for a client's address with
+// TRUST_PROXY on and trusted, the proxies TRUSTED_PROXIES names.
+func serverClientIP(t *testing.T, trusted string) func(*http.Request) string {
+	t.Helper()
+	cfg := config.DefaultConfig()
+	cfg.TrustProxy = true
+	if trusted != "" {
+		nets, err := config.ParseTrustedProxies(trusted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.TrustedProxies = nets
+	}
+	return cfg.ClientIP
+}
 
 // apiCall is a request as the server's API got it.
 type apiCall struct {
@@ -20,7 +39,7 @@ type apiCall struct {
 // TestDeviceCallsOnTheConsolePort: an app installed with API=https://<the
 // console's host> sends its calls to the console's port. The calls only the
 // server's API answers reach it there, without a CSRF token, with their
-// body and with the client's address behind a trusted proxy: enrollment,
+// body and with the client's address behind a proxy in TRUSTED_PROXIES: enrollment,
 // its status, deploy, pairing, the branding, the sealed heartbeat and the
 // sealed audit records. The console's own calls stay with the console: a
 // plain heartbeat, an audit record that is not sealed, other methods.
@@ -33,6 +52,7 @@ func TestDeviceCallsOnTheConsolePort(t *testing.T) {
 			seen <- apiCall{r.Method, r.URL.RequestURI(), string(body), r.RemoteAddr}
 			rw.WriteHeader(http.StatusTeapot)
 		}),
+		options: func(o *Options) { o.ClientIP = serverClientIP(t, "127.0.0.1") },
 	})
 	reached := func() *apiCall {
 		select {
@@ -132,5 +152,41 @@ func TestEnrollmentOnTheConsolePort(t *testing.T) {
 	}
 	if _, ok := branding["company_name"]; !ok {
 		t.Errorf("branding without company_name: %s", got.body)
+	}
+}
+
+// TestDeviceCallsTrustOnlyTheServersProxies: TRUST_PROXY=1 lets the
+// console's pages take X-Forwarded-For from any socket, but the calls the
+// console's port hands to the server's API count the client as the API's
+// port does, by TRUSTED_PROXIES. A caller that reaches the console's port
+// without the proxy and names a new address in X-Forwarded-For for each
+// try is still one address: the API sees its socket, and the per-address
+// limit stops it after 60 calls a minute.
+func TestDeviceCallsTrustOnlyTheServersProxies(t *testing.T) {
+	var calls atomic.Int64
+	var remote atomic.Value
+	w := newWorld(t, setup{
+		trustProxy: "1",
+		listener: http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			remote.Store(r.RemoteAddr)
+			rw.WriteHeader(http.StatusTeapot)
+		}),
+		// The proxy the server trusts is elsewhere; the test's client is not it
+		options: func(o *Options) { o.ClientIP = serverClientIP(t, "192.0.2.10") },
+	})
+	limited := 0
+	for i := 0; i < 61; i++ {
+		got := w.agent().do(http.MethodPost, "/api/pairing/redeem", `{"code":"123456"}`,
+			"Content-Type", "application/json", "X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i+1))
+		if got.status == http.StatusTooManyRequests {
+			limited++
+		}
+	}
+	if limited != 1 || calls.Load() != 60 {
+		t.Errorf("61 calls with a new X-Forwarded-For each: %d reached the API, %d refused, want 60 and 1", calls.Load(), limited)
+	}
+	if host, _, _ := net.SplitHostPort(remote.Load().(string)); host != "127.0.0.1" {
+		t.Errorf("the API saw the client at %q, want the socket's address", remote.Load())
 	}
 }
