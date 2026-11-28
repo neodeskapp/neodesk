@@ -112,7 +112,8 @@ beforeAll(() => {
 			close_note: 'Note (optional)',
 			close_resolve_help: "Also mark the computer's open help request as resolved",
 			reach_none: 'Their chat window is closed.',
-			reach_app: 'The person sees your messages in the NeoDesk app now.'
+			reach_app: 'The person sees your messages in the NeoDesk app now.',
+			ticket_linked: 'Ticket {id}'
 		}
 	} as never);
 });
@@ -170,6 +171,15 @@ describe('Connect', () => {
 	test('gone without the permission', () => {
 		show();
 		expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
+	});
+});
+
+describe('the linked ticket', () => {
+	test('its link opens that ticket on the tickets page', () => {
+		show({ ticket_id: 12 });
+		expect(screen.getByRole('link', { name: 'Ticket 12' }).getAttribute('href')).toMatch(
+			/\/tickets\?ticket=12$/
+		);
 	});
 });
 

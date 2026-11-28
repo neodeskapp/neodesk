@@ -157,7 +157,7 @@
 						><Icon name="dns" />{device.hostname}</span
 					>{/if}
 				<span class="conv-id"><ValueCopy value={conv} /></span>
-				{#if c.ticket_id}<a href={link(`/tickets?id=${c.ticket_id}`)}
+				{#if c.ticket_id}<a href={link(`/tickets?ticket=${c.ticket_id}`)}
 						>{t('chat.ticket_linked', { id: c.ticket_id })}</a
 					>{/if}
 			</p>
