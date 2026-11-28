@@ -2828,3 +2828,37 @@ func TestSendToPeerTCPPunchConn(t *testing.T) {
 		t.Fatalf("expected RequestRelay on punch conn, got %+v", got)
 	}
 }
+
+// TestTCPRequestRelayFollowsTheOrgsAllowedRelays: a relay request over
+// TCP gets the relay the organization's allowed_relay_servers names, as
+// one over UDP does, and not the server's own relay.
+func TestTCPRequestRelayFollowsTheOrgsAllowedRelays(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+	srv.localIP.Store("198.51.100.20")
+	if err := database.CreateOrganization(&db.Organization{ID: "orgrelay", Name: "Relay Org"}); err != nil {
+		t.Fatalf("CreateOrganization: %v", err)
+	}
+	if err := database.SetOrgSetting("orgrelay", "policy_network", `{"allowed_relay_servers":["relay.example.com:21117"]}`); err != nil {
+		t.Fatalf("SetOrgSetting: %v", err)
+	}
+	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "orgrelay", DeviceID: "POLTARGET"}); err != nil {
+		t.Fatalf("AssignDeviceToOrg: %v", err)
+	}
+	srv.peers.Put(&peer.Entry{
+		ID: "POLTARGET", UDPAddr: udpAddr("203.0.113.61", 52000), ConnType: peer.ConnTCP,
+		LastReg: time.Now(), StatusTier: peer.StatusOnline,
+	})
+	srv.peers.Put(&peer.Entry{
+		ID: "POLINIT1", UDPAddr: udpAddr("198.51.100.41", 51000), ConnType: peer.ConnTCP,
+		LastReg: time.Now(), StatusTier: peer.StatusOnline,
+	})
+
+	resp := srv.handleRequestRelayTCP(&pb.RequestRelay{Id: "POLTARGET", Uuid: "policy-tcp-uuid"}, udpAddr("198.51.100.41", 51000), peer.ConnTCP)
+	rr := resp.GetRelayResponse()
+	if rr == nil || rr.RefuseReason != "" {
+		t.Fatalf("expected a RelayResponse, got %+v", resp)
+	}
+	if rr.RelayServer != "relay.example.com:21117" {
+		t.Errorf("relay %q, want the org's allowed relay.example.com:21117", rr.RelayServer)
+	}
+}

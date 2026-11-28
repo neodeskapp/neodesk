@@ -1950,6 +1950,7 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 	// Only applicable when target has a known UDP address for comparison.
 	routeReq := relayRouteRequest{
 		base: relayServer, a: raddr, b: target.UDPAddr, target: target,
+		policyPeers: []string{initiatorID, targetID},
 		initiatorID: initiatorID, targetID: targetID,
 	}
 	route := s.chooseRelay(routeReq)
