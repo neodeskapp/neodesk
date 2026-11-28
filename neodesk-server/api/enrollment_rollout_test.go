@@ -331,16 +331,23 @@ func TestRolloutTokenClosesTheQueuedRequest(t *testing.T) {
 	})
 }
 
-// A rollout token taken out of an installer admits many computers, but
-// naming another computer's queued id with it does not mark that
-// computer's waiting request approved.
-func TestRolloutTokenLeavesAnotherComputersRequest(t *testing.T) {
+// A rollout token taken out of an installer admits many computers, but not
+// one under the id of another computer that waits in Join requests (A280):
+// 409 id_taken, no place of the token taken, the request stays for an
+// admin. The computer whose own request waits still gets in.
+func TestRolloutTokenRefusedUnderAnotherWaitingComputer(t *testing.T) {
 	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
-		_, token := f.rolloutToken(t, 5, f.lab, f.org)
+		id, token := f.rolloutToken(t, 5, f.lab, f.org)
 		queueLikeTheIDServer(t, f.srv, "ROLLQ002", "the-real-machine")
-		if code, resp := f.registerCode(t, "ROLLQ002", token); code != http.StatusOK {
-			t.Fatalf("register: %d %+v", code, resp)
-		}
+		code, resp := f.registerCode(t, "ROLLQ002", token)
+		assertRefusedAsIDTaken(t, f.srv, "ROLLQ002", code, resp)
 		assertRequestLeftForAnAdmin(t, f.srv, "ROLLQ002")
+		if row := f.tokenRow(t, id); row.UseCount != 0 {
+			t.Errorf("the refusal took a place of the rollout token: %d used", row.UseCount)
+		}
+		queueLikeTheIDServer(t, f.srv, "ROLLQ003", "machine-ROLLQ003")
+		if code, resp := f.registerCode(t, "ROLLQ003", token); code != http.StatusOK || resp.Status != "approved" {
+			t.Errorf("the computer whose own request waits: %d %+v", code, resp)
+		}
 	})
 }

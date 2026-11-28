@@ -778,7 +778,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if refusal != "" {
-				s.refuseRolloutToken(w, &req, refusal, clientIP, "managed")
+				s.refuseEnrollmentToken(w, &req, refusal, clientIP, "managed")
 				return
 			}
 			// An invalid token is not silently downgraded to the queue: that
@@ -865,7 +865,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if refusal != "" {
-				s.refuseRolloutToken(w, &req, refusal, clientIP, "locked")
+				s.refuseEnrollmentToken(w, &req, refusal, clientIP, "locked")
 				return
 			}
 		}
@@ -895,9 +895,10 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 // (placeEnrolledDevice) and issues the device credential. A rollout token
 // goes through admitByRolloutToken instead.
 //
-// Returns whether admission succeeded, the issued device token, and for a
-// rollout token that admits no more computers the error code of the
-// refusal (rolloutRefusal); "" otherwise.
+// Returns whether admission succeeded, the issued device token, and the
+// error code of a refusal the answer names: for a rollout token that admits
+// no more computers (rolloutRefusal), and enrollmentIDTaken when another
+// computer waits under the id (anotherComputerWaits); "" otherwise.
 func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, clientIP, mode string) (bool, string, string) {
 	tok, err := s.db.ValidateToken(hashToken(rawToken))
 	if err != nil {
@@ -913,6 +914,9 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 	// is the property that keeps a leaked token from enrolling a second machine.
 	if tok.PeerID != "" && tok.PeerID != req.DeviceID {
 		return false, "", ""
+	}
+	if s.anotherComputerWaits(req, tok) {
+		return false, "", enrollmentIDTaken
 	}
 	if tok.Status == db.TokenStatusPending {
 		_ = s.db.BindTokenToPeer(tok.TokenHash, req.DeviceID)
@@ -951,21 +955,20 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 //
 // Only a request of the same computer is closed: one whose uuids (of its
 // own request and of the ID server's key registration) and key match the
-// registration's (admittedRequestMatches). A token in the hands of someone
-// else, such as a rollout token taken out of an installer, then cannot
-// mark another computer's waiting request as approved by naming its id;
-// that request stays for an admin. A request without a uuid stays too; the
-// ID server closes it once the admitted computer registers its key
-// (signal closeAdmittedPendingEnrollment).
+// registration's (requestQueuedFor). A token registration under the id of
+// another computer that waits is refused before anything is admitted
+// (anotherComputerWaits), so that computer's request stays for an admin.
+// A request that names no uuid or key stays too; the ID server closes it
+// once the admitted computer registers its key (signal
+// closeAdmittedPendingEnrollment).
 func (s *Server) closeAdmittedRequest(req *EnrollmentRequest, clientIP, actor string) {
 	deviceID := req.DeviceID
-	raw, err := s.db.GetConfig(pendingDevicePrefix + deviceID)
-	if err != nil || raw == "" {
+	raw, whose := s.waitingRequest(req)
+	if whose == queuedForNobody {
 		return
 	}
-	var queued pendingDeployEntry
-	if json.Unmarshal([]byte(raw), &queued) != nil || !admittedRequestMatches(queued, req) {
-		log.Printf("[API] %s was admitted by %s; its waiting request names another computer or none, so it stays for an admin", deviceID, actor)
+	if whose != queuedForThisComputer {
+		log.Printf("[API] %s was admitted by %s; its waiting request names no uuid or key, so it stays until the ID server takes the computer's key", deviceID, actor)
 		return
 	}
 	if err := s.db.DeleteConfig(pendingDevicePrefix + deviceID); err != nil {
@@ -999,29 +1002,64 @@ func (s *Server) closeAdmittedRequest(req *EnrollmentRequest, clientIP, actor st
 	}
 }
 
-// admittedRequestMatches reports whether the waiting request queued is the
-// one of the computer whose registration req was admitted: it names at
-// least one uuid, every uuid it names is the registration's, and its key,
-// when it has one, is the registration's.
-func admittedRequestMatches(queued pendingDeployEntry, req *EnrollmentRequest) bool {
+// Whose a waiting join request is, compared with a registration.
+type queuedFor int
+
+const (
+	// queuedForNobody: no request waits under the id
+	queuedForNobody queuedFor = iota
+	// queuedForUnknown: the request names neither a uuid nor a key, so
+	// it can't tell (the ID server's request before the device sent its
+	// key registration)
+	queuedForUnknown
+	// queuedForThisComputer: every uuid and the key the request names are
+	// the registration's
+	queuedForThisComputer
+	// queuedForAnotherComputer: a uuid or the key the request names is not
+	// the registration's
+	queuedForAnotherComputer
+)
+
+// waitingRequest is the join request that waits under req's id, as it
+// stands, and whose it is.
+func (s *Server) waitingRequest(req *EnrollmentRequest) (string, queuedFor) {
+	raw, err := s.db.GetConfig(pendingDevicePrefix + req.DeviceID)
+	if err != nil || raw == "" {
+		return "", queuedForNobody
+	}
+	var queued pendingDeployEntry
+	if json.Unmarshal([]byte(raw), &queued) != nil {
+		return raw, queuedForUnknown
+	}
+	return raw, requestQueuedFor(queued, req)
+}
+
+// requestQueuedFor compares the waiting request queued with the
+// registration req: the uuid of the request the API queued, the uuid of
+// the ID server's key registration and the key, each where the request
+// names one.
+func requestQueuedFor(queued pendingDeployEntry, req *EnrollmentRequest) queuedFor {
+	storedUUID := strings.TrimSpace(queued.UUID)
+	registerUUID := strings.TrimSpace(queued.RegisterUUID)
+	key := strings.TrimSpace(queued.PublicKey)
+	if storedUUID == "" && registerUUID == "" && key == "" {
+		return queuedForUnknown
+	}
 	sent := strings.TrimSpace(req.UUID)
-	if sent == "" || strings.TrimSpace(queued.UUID) == "" && strings.TrimSpace(queued.RegisterUUID) == "" {
-		return false
+	if storedUUID != "" && (sent == "" || !sameDeviceUUID(storedUUID, sent) && !sameRegisteredUUID(storedUUID, sent)) {
+		return queuedForAnotherComputer
 	}
-	if queued.UUID != "" && !sameDeviceUUID(queued.UUID, sent) && !sameRegisteredUUID(queued.UUID, sent) {
-		return false
+	if registerUUID != "" && (sent == "" || !deployUUIDMatches(registerUUID, []byte(sent))) {
+		return queuedForAnotherComputer
 	}
-	if queued.RegisterUUID != "" && !deployUUIDMatches(queued.RegisterUUID, []byte(sent)) {
-		return false
-	}
-	if key := strings.TrimSpace(queued.PublicKey); key != "" {
+	if key != "" {
 		want, err1 := canonicalizeDevicePublicKey(key)
 		got, err2 := canonicalizeDevicePublicKey(req.PublicKey)
 		if err1 != nil || err2 != nil || want != got {
-			return false
+			return queuedForAnotherComputer
 		}
 	}
-	return true
+	return queuedForThisComputer
 }
 
 // handleDeviceRegisterStatus lets the client poll its enrollment status.

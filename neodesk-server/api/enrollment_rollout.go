@@ -27,11 +27,18 @@ const (
 	rolloutTokenUsedUp  = "rollout_token_used_up"
 )
 
-// rolloutRefusalMessages are the messages of those refusals.
+// enrollmentIDTaken is the error code of a token registration under the id
+// of another computer that waits in Join requests (anotherComputerWaits):
+// deploy's ID_TAKEN in the style of the registration's codes.
+const enrollmentIDTaken = "id_taken"
+
+// rolloutRefusalMessages are the messages of those refusals. The NeoDesk
+// app shows the message of a refused registration in its status line.
 var rolloutRefusalMessages = map[string]string{
 	rolloutTokenExpired: "The rollout token has expired",
 	rolloutTokenRevoked: "The rollout token was revoked",
 	rolloutTokenUsedUp:  "All the computers the rollout token allows have joined",
+	enrollmentIDTaken:   "Another computer is already waiting to join with this computer's ID. Ask your IT team to look at Join requests.",
 }
 
 // rolloutRefusal is why the rollout token with this hash admits no more
@@ -61,6 +68,9 @@ func (s *Server) rolloutRefusal(tokenHash string) string {
 // device token. A join that fails after the claim gives the place back.
 // The result is that of admitByEnrollmentToken.
 func (s *Server) admitByRolloutToken(req *EnrollmentRequest, tok *db.DeviceToken, clientIP, mode string) (bool, string, string) {
+	if s.anotherComputerWaits(req, tok) {
+		return false, "", enrollmentIDTaken
+	}
 	claimed, err := s.db.ClaimRolloutJoin(tok.ID)
 	if err != nil {
 		log.Printf("[API] Rollout token %d for %s: %v", tok.ID, req.DeviceID, err)
@@ -97,10 +107,16 @@ func (s *Server) admitByRolloutToken(req *EnrollmentRequest, tok *db.DeviceToken
 	return true, deviceToken, ""
 }
 
-// refuseRolloutToken answers a registration whose rollout token admits no
-// more computers: 403 in the shape of a refused enrollment token, with the
-// refusal's own error code.
-func (s *Server) refuseRolloutToken(w http.ResponseWriter, req *EnrollmentRequest, refusal, clientIP, mode string) {
+// refuseEnrollmentToken answers a registration its token does not admit:
+// 409 when another computer waits under its id (enrollmentIDTaken), as
+// deploy answers, else 403 for a rollout token that admits no more
+// computers; in the shape of a refused enrollment token with the refusal's
+// own error code.
+func (s *Server) refuseEnrollmentToken(w http.ResponseWriter, req *EnrollmentRequest, refusal, clientIP, mode string) {
+	status := http.StatusForbidden
+	if refusal == enrollmentIDTaken {
+		status = http.StatusConflict
+	}
 	resp := EnrollmentResponse{
 		Status:     "rejected",
 		DeviceID:   req.DeviceID,
@@ -109,7 +125,7 @@ func (s *Server) refuseRolloutToken(w http.ResponseWriter, req *EnrollmentReques
 		ServerTime: timeNowUnixMilli(),
 	}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusForbidden)
+	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(resp)
 	if s.auditLog != nil {
 		s.auditLog.Log(audit.ActionPeerRegistrationRejected, clientIP, req.DeviceID, map[string]string{
@@ -118,4 +134,19 @@ func (s *Server) refuseRolloutToken(w http.ResponseWriter, req *EnrollmentReques
 			"mode":   mode,
 		})
 	}
+}
+
+// anotherComputerWaits reports whether another computer waits in Join
+// requests under req's id (A280): its request names a uuid or a key that
+// is not the registration's (requestQueuedFor). The token then admits
+// nothing, so a token in other hands, such as a rollout token taken out of
+// an installer, can't take the id of a computer an admin has yet to decide
+// on, and the request stays for the admin. The computer whose own request
+// waits gets in, and so does one whose request names no uuid or key.
+func (s *Server) anotherComputerWaits(req *EnrollmentRequest, tok *db.DeviceToken) bool {
+	if _, whose := s.waitingRequest(req); whose != queuedForAnotherComputer {
+		return false
+	}
+	log.Printf("[API] Registration of %s with token %d refused: another computer waits in Join requests under this id", req.DeviceID, tok.ID)
+	return true
 }

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
@@ -244,17 +245,45 @@ func TestManagedTokenAdmissionClosesTheQueuedRequest(t *testing.T) {
 	assertRequestClosedBy(t, srv, "BD-QUEUED-TOKEN", "token:test enrollment token")
 }
 
-// A token closes only the waiting request of the computer that registered
-// with it. Someone holding the token who names another computer's queued
-// id leaves that computer's request, its name and address, to an admin,
-// and so does a request the ID server holds no uuid for.
-func TestTokenAdmissionLeavesAnotherComputersRequest(t *testing.T) {
+// assertRefusedAsIDTaken checks a registration answer refused because
+// another computer waits under the id: 409, id_taken, a message the app
+// shows, no device token, and no peer row.
+func assertRefusedAsIDTaken(t *testing.T, srv *Server, device string, code int, resp EnrollmentResponse) {
+	t.Helper()
+	if code != http.StatusConflict || resp.Status != "rejected" || resp.Error != "id_taken" || resp.DeviceToken != "" ||
+		!strings.Contains(resp.Message, "Join requests") {
+		t.Errorf("registration under %s: %d %+v, want 409 id_taken", device, code, resp)
+	}
+	if p, _ := srv.db.GetPeer(device); p != nil {
+		t.Errorf("%s was enrolled under the id of a computer that waits", device)
+	}
+}
+
+// A one-computer token does not admit a registration under the id of
+// another computer that waits in Join requests (A280): 409 id_taken, as
+// deploy answers, the token stays unused, and the waiting request stays for
+// an admin. A request that names no uuid or key can't tell whose it is: the
+// computer gets in, and the request stays until the ID server takes its
+// key.
+func TestTokenRefusedUnderAnotherWaitingComputer(t *testing.T) {
 	srv, token := enrollmentTokenFixture(t, config.EnrollmentModeManaged)
 	queueLikeTheIDServer(t, srv, "BD-OTHER-MACHINE", "the-real-machine")
-	if rec := registerWithToken(t, srv, "BD-OTHER-MACHINE", token); rec.Code != http.StatusOK {
-		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
-	}
+	rec := registerWithToken(t, srv, "BD-OTHER-MACHINE", token)
+	var resp EnrollmentResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &resp)
+	assertRefusedAsIDTaken(t, srv, "BD-OTHER-MACHINE", rec.Code, resp)
 	assertRequestLeftForAnAdmin(t, srv, "BD-OTHER-MACHINE")
+	tok, err := srv.db.ValidateToken(hashToken(token))
+	if err != nil || tok == nil || tok.UseCount != 0 || tok.PeerID != "" {
+		t.Errorf("token after the refusal: %+v %v, want it unused and unbound", tok, err)
+	}
+
+	srv, token = enrollmentTokenFixture(t, config.EnrollmentModeLocked)
+	queueLikeTheIDServer(t, srv, "BD-OTHER-LOCKED", "the-real-machine")
+	rec = registerWithToken(t, srv, "BD-OTHER-LOCKED", token)
+	resp = EnrollmentResponse{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &resp)
+	assertRefusedAsIDTaken(t, srv, "BD-OTHER-LOCKED", rec.Code, resp)
 
 	srv, token = enrollmentTokenFixture(t, config.EnrollmentModeManaged)
 	queueLikeTheIDServer(t, srv, "BD-NO-UUID", "")
@@ -264,33 +293,37 @@ func TestTokenAdmissionLeavesAnotherComputersRequest(t *testing.T) {
 	assertRequestLeftForAnAdmin(t, srv, "BD-NO-UUID")
 }
 
-// The request the API itself queued names the computer's uuid and key; a
-// registration closes it only with both.
-func TestAdmittedRequestMatches(t *testing.T) {
+// A waiting request is this computer's when every uuid and the key it names
+// are the registration's, another computer's when one of them is not, and
+// can't tell without any.
+func TestRequestQueuedFor(t *testing.T) {
 	key := func(b byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{b}, 32)) }
 	queued := func(uuid, register, publicKey string) pendingDeployEntry {
 		e := pendingDeployEntry{RegisterUUID: register}
 		e.UUID, e.PublicKey = uuid, publicKey
 		return e
 	}
+	this, other, unknown := queuedForThisComputer, queuedForAnotherComputer, queuedForUnknown
 	for _, c := range []struct {
 		name   string
 		queued pendingDeployEntry
 		req    EnrollmentRequest
-		want   bool
+		want   queuedFor
 	}{
-		{"key registration of this machine", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, true},
-		{"own request with its key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(1)}, true},
-		{"both uuids", queued("m-1", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, true},
-		{"key registration of another machine", queued("", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, false},
-		{"own request of another machine", queued("m-2", "", ""), EnrollmentRequest{UUID: "m-1"}, false},
-		{"one of two uuids differs", queued("m-1", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, false},
-		{"another key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(2)}, false},
-		{"no key sent", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1"}, false},
-		{"request without a uuid", queued("", "", ""), EnrollmentRequest{UUID: "m-1"}, false},
-		{"registration without a uuid", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{}, false},
+		{"key registration of this machine", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, this},
+		{"own request with its key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(1)}, this},
+		{"own request without a key", queued("m-1", "", ""), EnrollmentRequest{UUID: "m-1", PublicKey: key(1)}, this},
+		{"only its key", queued("", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(1)}, this},
+		{"both uuids", queued("m-1", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, this},
+		{"key registration of another machine", queued("", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, other},
+		{"own request of another machine", queued("m-2", "", ""), EnrollmentRequest{UUID: "m-1"}, other},
+		{"one of two uuids differs", queued("m-1", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, other},
+		{"another key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(2)}, other},
+		{"no key sent", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1"}, other},
+		{"registration without a uuid", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{}, other},
+		{"request without a uuid or key", queued("", "", ""), EnrollmentRequest{UUID: "m-1"}, unknown},
 	} {
-		if got := admittedRequestMatches(c.queued, &c.req); got != c.want {
+		if got := requestQueuedFor(c.queued, &c.req); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}
