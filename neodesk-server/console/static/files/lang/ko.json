@@ -5431,7 +5431,7 @@
     "command_sent": "명령이 성공적으로 전송되었습니다.",
     "command_failed": "명령을 보내지 못했습니다.",
     "devices_title": "CDAP 장치",
-    "devices_subtitle": "맞춤형 장치 애플리케이션 프로토콜을 통해 연결된 장치",
+    "devices_subtitle": "CDAP(Connected Device Access Protocol)로 연결된 장치",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "이름, ID 또는 주소로 검색",

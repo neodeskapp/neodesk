@@ -5437,7 +5437,7 @@
     "command_sent": "Команда успішно надіслана",
     "command_failed": "Не вдалося надіслати команду",
     "devices_title": "Пристрої CDAP",
-    "devices_subtitle": "Пристрої, підключені через Custom Device Application Protocol",
+    "devices_subtitle": "Пристрої, підключені через CDAP (Connected Device Access Protocol)",
     "stat_connected": "Підключено",
     "stat_port": "Порт",
     "search_devices": "Пошук за назвою, ID або адресою",

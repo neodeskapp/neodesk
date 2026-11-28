@@ -5437,7 +5437,7 @@
     "command_sent": "Perintah berhasil dikirim",
     "command_failed": "Gagal mengirim perintah",
     "devices_title": "Perangkat CDAP",
-    "devices_subtitle": "Perangkat yang terhubung melalui Protokol Aplikasi Perangkat Khusus",
+    "devices_subtitle": "Perangkat yang terhubung melalui CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "Cari berdasarkan nama, ID, atau alamat",

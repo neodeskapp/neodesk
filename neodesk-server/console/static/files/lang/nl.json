@@ -5431,7 +5431,7 @@
     "command_sent": "Commando succesvol verzonden",
     "command_failed": "Commando verzenden mislukt",
     "devices_title": "CDAP-apparaten",
-    "devices_subtitle": "Apparaten verbonden via Custom Device Application Protocol",
+    "devices_subtitle": "Apparaten verbonden via CDAP (Connected Device Access Protocol)",
     "stat_connected": "Verbonden",
     "stat_port": "Poort",
     "search_devices": "Zoeken op naam, ID of adres",

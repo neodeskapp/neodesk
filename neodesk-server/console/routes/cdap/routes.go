@@ -1,5 +1,5 @@
 // Package cdap holds the console's routes for the device gateway (CDAP,
-// the Custom Device Automation Protocol): the state of the gateway, its
+// the Connected Device Access Protocol): the state of the gateway, its
 // connected devices with their manifests, widget values and alerts,
 // commands to a device, the link between a gateway device and a peer, and
 // the switch that turns the gateway on or off at the next restart.

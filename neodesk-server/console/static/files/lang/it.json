@@ -5431,7 +5431,7 @@
     "command_sent": "Comando inviato con successo",
     "command_failed": "Impossibile inviare il comando",
     "devices_title": "Dispositivi CDAP",
-    "devices_subtitle": "Dispositivi connessi tramite Custom Device Application Protocol",
+    "devices_subtitle": "Dispositivi connessi tramite CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connesso",
     "stat_port": "Porta",
     "search_devices": "Cerca per nome, ID o indirizzo",

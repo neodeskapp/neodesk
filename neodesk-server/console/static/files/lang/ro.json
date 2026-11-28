@@ -5437,7 +5437,7 @@
     "command_sent": "Comanda trimisă cu succes",
     "command_failed": "Nu s-a putut trimite comanda",
     "devices_title": "CDAP Dispozitive",
-    "devices_subtitle": "Dispozitive conectate prin protocolul de aplicație pentru dispozitiv personalizat",
+    "devices_subtitle": "Dispozitive conectate prin CDAP (Connected Device Access Protocol)",
     "stat_connected": "Conectat",
     "stat_port": "Port",
     "search_devices": "Căutați după nume, ID sau adresă",

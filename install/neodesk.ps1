@@ -27,7 +27,7 @@
       - SSL/TLS certificate configuration
       - PostgreSQL database support
       - SQLite to PostgreSQL migration
-      - CDAP (Custom Device API Protocol) support
+      - CDAP (Connected Device Access Protocol) support
 
 .PARAMETER Auto
     Run installation in automatic mode (non-interactive)

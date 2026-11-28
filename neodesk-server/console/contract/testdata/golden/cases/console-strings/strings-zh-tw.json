@@ -1405,7 +1405,7 @@
       "device_offline_msg": "裝置目前離線。下方數值可能不是最新的。",
       "devices_failed": "無法載入 IoT 裝置（{error}）。",
       "devices_heading": "IoT 裝置",
-      "devices_subtitle": "通過自定義設備應用協議連接的設備",
+      "devices_subtitle": "透過 CDAP (Connected Device Access Protocol) 連線的裝置",
       "devices_title": "CDAP 設備",
       "disable_confirm_message": "伺服器重新啟動後，{count} 個已連線的 IoT 裝置將中斷連線，且沒有裝置能透過閘道連線。在您重新啟用之前，數值、控制項、終端機與視訊串流都將無法使用。",
       "disable_confirm_title": "要關閉 IoT 閘道嗎？",

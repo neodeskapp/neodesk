@@ -5437,7 +5437,7 @@
     "command_sent": "Lệnh đã được gửi thành công",
     "command_failed": "Không gửi được lệnh",
     "devices_title": "Thiết bị CDAP",
-    "devices_subtitle": "Các thiết bị được kết nối thông qua Giao thức ứng dụng thiết bị tùy chỉnh",
+    "devices_subtitle": "Thiết bị được kết nối qua CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "Tìm theo tên, ID hoặc địa chỉ",

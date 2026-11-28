@@ -5438,7 +5438,7 @@
     "command_sent": "تم إرسال الأمر بنجاح",
     "command_failed": "فشل في إرسال الأمر",
     "devices_title": "أجهزة CDAP",
-    "devices_subtitle": "الأجهزة المتصلة عبر بروتوكول تطبيق الجهاز المخصص",
+    "devices_subtitle": "الأجهزة المتصلة عبر CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "البحث بالاسم أو المعرّف أو العنوان",

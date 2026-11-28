@@ -5437,7 +5437,7 @@
     "command_sent": "ส่งคำสั่งเรียบร้อยแล้ว",
     "command_failed": "ไม่สามารถส่งคำสั่งได้",
     "devices_title": "อุปกรณ์ CDAP",
-    "devices_subtitle": "อุปกรณ์ที่เชื่อมต่อผ่าน Custom Device Application Protocol",
+    "devices_subtitle": "อุปกรณ์ที่เชื่อมต่อผ่าน CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "ค้นหาตามชื่อ ID หรือที่อยู่",

@@ -5453,7 +5453,7 @@
     "command_sent": "Commande envoyée",
     "command_failed": "Échec de l'envoi de la commande",
     "devices_title": "Appareils CDAP",
-    "devices_subtitle": "Appareils connectés via le protocole d'application d'appareil personnalisé",
+    "devices_subtitle": "Appareils connectés via CDAP (Connected Device Access Protocol)",
     "stat_connected": "Connecté",
     "stat_port": "Port",
     "search_devices": "Rechercher par nom, ID ou adresse",
