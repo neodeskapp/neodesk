@@ -66,6 +66,15 @@ func (h *Hub) push(ctx context.Context, nodeID, uuid, initiator, target string, 
 		return fmt.Errorf("%w: %s", ErrUnavailable, why)
 	}
 
+	// A uuid central holds a ticket of already names that pair, account
+	// and console session: a push for anyone else is refused, as the
+	// central relay's registry refuses it (all web viewers share the
+	// initiator panel-web-remote, so the pair alone tells them apart not)
+	if h.ticketConflicts(nodeID, uuid, initiator, target, account, session) {
+		h.count(nodeID, func(c *ticketCounts) { c.rejected++ })
+		return fmt.Errorf("%w: uuid has a ticket for another session", ErrRejected)
+	}
+
 	nc := h.conn(nodeID)
 	if nc == nil {
 		return unavailable("not connected")
@@ -107,8 +116,22 @@ func (h *Hub) push(ctx context.Context, nodeID, uuid, initiator, target string, 
 		expires = now.Add(config.RelayPairTimeout)
 	}
 	h.mu.Lock()
+	defer h.mu.Unlock()
 	n := h.state(nodeID)
 	n.pruneLocked(h, now)
+	if old := n.tickets[uuid]; old != nil {
+		// Another push of the same uuid got its ack meanwhile: only the
+		// same session's retry counts, and its answer's secret replaces
+		// the earlier one, as in the central registry
+		if !old.sameSession(initiator, target, account, session) {
+			n.counts.rejected++
+			return fmt.Errorf("%w: uuid has a ticket for another session", ErrRejected)
+		}
+		if secretHash != "" {
+			old.secretHash = secretHash
+		}
+		return nil
+	}
 	tk := &ticket{initiator: initiator, target: target, account: account, session: session, secretHash: secretHash, expires: expires}
 	if leg != nil {
 		tk.leg = leg.Role
@@ -118,8 +141,27 @@ func (h *Hub) push(ctx context.Context, nodeID, uuid, initiator, target string, 
 	}
 	n.tickets[uuid] = tk
 	h.sessions[uuid] = nodeID
-	h.mu.Unlock()
 	return nil
+}
+
+// sameSession reports whether tk is the ticket of that pair, account and
+// console session.
+func (tk *ticket) sameSession(initiator, target string, account int64, session string) bool {
+	return tk.initiator == initiator && tk.target == target && tk.account == account && tk.session == session
+}
+
+// ticketConflicts reports whether central holds an unexpired ticket of
+// uuid on the node for another pair, account or console session.
+func (h *Hub) ticketConflicts(nodeID, uuid, initiator, target string, account int64, session string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	n := h.nodes[nodeID]
+	if n == nil {
+		return false
+	}
+	n.pruneLocked(h, h.cfg.Now())
+	old := n.tickets[uuid]
+	return old != nil && !old.sameSession(initiator, target, account, session)
 }
 
 // RevokeForPeer drops the node's unclaimed tickets involving peer.
