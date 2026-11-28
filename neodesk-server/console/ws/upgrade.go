@@ -233,6 +233,16 @@ func (u *Upgrade) ClientIP() string {
 	return "unknown"
 }
 
+// Secure reports whether the upgrade came over HTTPS as the console's
+// TRUST_PROXY setting reads it (kit.Secure, req.secure). Without
+// Options.Secure it is whether the connection is TLS.
+func (u *Upgrade) Secure() bool {
+	if f := u.reg.opts.Secure; f != nil {
+		return f(u.R)
+	}
+	return u.R.TLS != nil
+}
+
 // SocketAddr is the address of the connection (req.socket.remoteAddress).
 func (u *Upgrade) SocketAddr() string {
 	host, _, err := net.SplitHostPort(u.R.RemoteAddr)

@@ -882,7 +882,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		// API port's handler, the console's client API port when it runs
 		sig.SetAPIProxy(apiSrv.ListenerHandler())
 		unlockStart()
-		stopConsole := withoutConsoleOnError(startConsole(ctx, cfg, database, apiSrv, sig.EventBus(), sig.PanelProofForSession, sig.SetControllerFeatures, sig.SetAPIProxy, requestRestart, clusterRT))
+		stopConsole := withoutConsoleOnError(startConsole(ctx, cfg, database, apiSrv, sig.EventBus(), sig.PanelProofForBrowser, sig.SetControllerFeatures, sig.SetAPIProxy, requestRestart, clusterRT))
 		defer stopConsole()
 
 	default:

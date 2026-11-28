@@ -424,13 +424,14 @@ func (s *Server) allowSignalConnection(clientHost string) bool {
 // because the signal server holds the TCP connection open and forwards the
 // target's response later via tcpPunchConns.
 func (s *Server) handleMessage(msg *pb.RendezvousMessage, raddr net.Addr) *pb.RendezvousMessage {
-	return s.dispatchMessage(msg, raddr, false)
+	return s.dispatchFrom(msg, raddr, nil)
 }
 
-// dispatchMessage is handleMessage for a connection that may be the
-// panel's web client: panel is true when the connection's first frame was
-// the panel proof (see panel_proof.go).
-func (s *Server) dispatchMessage(msg *pb.RendezvousMessage, raddr net.Addr, panel bool) *pb.RendezvousMessage {
+// dispatchFrom is handleMessage for a message that came on the TCP
+// connection from (nil for none): the panel's web client when the
+// connection's first frame was the panel proof (see panel_proof.go), and
+// the only connection a caller secret for this request may go to.
+func (s *Server) dispatchFrom(msg *pb.RendezvousMessage, raddr net.Addr, from *tcpPunchConn) *pb.RendezvousMessage {
 	switch {
 	case msg.GetRegisterPk() != nil:
 		return s.handleRegisterPkTCP(msg.GetRegisterPk(), raddr)
@@ -439,12 +440,12 @@ func (s *Server) dispatchMessage(msg *pb.RendezvousMessage, raddr net.Addr, pane
 		// If target is online, return nil (keep TCP open for later response).
 		// If target is offline/not found, return PunchHoleResponse with failure.
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())
-		return s.punchHoleRequestTCP(msg.GetPunchHoleRequest(), udpAddr, peer.ConnTCP, panel)
+		return s.punchHoleRequestTCP(msg.GetPunchHoleRequest(), udpAddr, peer.ConnTCP, from)
 	case msg.GetRequestRelay() != nil:
 		// TCP relay request: forward to target via UDP AND send immediate
 		// RelayResponse to TCP initiator with signed PK (matching UDP behavior).
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())
-		return s.requestRelayTCP(msg.GetRequestRelay(), udpAddr, peer.ConnTCP, panel)
+		return s.requestRelayTCP(msg.GetRequestRelay(), udpAddr, peer.ConnTCP, from)
 	case msg.GetRelayResponse() != nil:
 		// Target sends RelayResponse to be forwarded to the initiator via TCP.
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())
@@ -1169,7 +1170,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 
 	// Correlate initiator identity (and the account behind the request)
 	// for a later RelayResponse on shared NAT.
-	s.storePendingRelayFor(targetID, raddr, raddr, "", initiatorID, policy.account, policy.consoleSession)
+	s.storePendingRelayFor(targetID, raddr, raddr, "", initiatorID, policy.account, policy.consoleSession, nil)
 
 	// If force relay or always use relay
 	if msg.ForceRelay || connection.AlwaysUseRelay || hairpin || route.ForceRelay ||
@@ -1307,12 +1308,13 @@ func (s *Server) handlePunchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.
 }
 
 func (s *Server) handlePunchHoleRequestTCPWithHint(msg *pb.PunchHoleRequest, raddr *net.UDPAddr, initiatorHint peer.ConnType) *pb.RendezvousMessage {
-	return s.punchHoleRequestTCP(msg, raddr, initiatorHint, false)
+	return s.punchHoleRequestTCP(msg, raddr, initiatorHint, nil)
 }
 
 // punchHoleRequestTCP is handlePunchHoleRequestTCPWithHint; panel is true
 // on the connection of the panel's web client.
-func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAddr, initiatorHint peer.ConnType, panel bool) *pb.RendezvousMessage {
+func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAddr, initiatorHint peer.ConnType, from *tcpPunchConn) *pb.RendezvousMessage {
+	panel := from.isPanel()
 	connection := s.cfg.ConnectionSettings()
 	if raddr == nil {
 		log.Printf("[signal] PunchHoleRequest (TCP): nil address, ignoring")
@@ -1390,7 +1392,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 
 	// Correlate initiator identity for a later RelayResponse on shared NAT,
 	// and the address the target sees for a later PunchHoleSent.
-	s.storePendingRelayFor(targetID, raddr, relayAdvertisedAddr(s, raddr, initiatorID, initiatorHint), "", initiatorID, policy.account, policy.consoleSession)
+	s.storePendingRelayFor(targetID, raddr, relayAdvertisedAddr(s, raddr, initiatorID, initiatorHint), "", initiatorID, policy.account, policy.consoleSession, from)
 
 	// ForceRelay or AlwaysUseRelay: return PunchHoleResponse with SYMMETRIC NAT
 	// type instead of RelayResponse. This tells the client that direct P2P is
@@ -1869,12 +1871,13 @@ func (s *Server) handleRequestRelay(msg *pb.RequestRelay, raddr *net.UDPAddr) {
 // registration type while a new WebSocket session is already handling this
 // request.
 func (s *Server) handleRequestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initiatorHint peer.ConnType) *pb.RendezvousMessage {
-	return s.requestRelayTCP(msg, raddr, initiatorHint, false)
+	return s.requestRelayTCP(msg, raddr, initiatorHint, nil)
 }
 
 // requestRelayTCP is handleRequestRelayTCP; panel is true on the
 // connection of the panel's web client.
-func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initiatorHint peer.ConnType, panel bool) *pb.RendezvousMessage {
+func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initiatorHint peer.ConnType, from *tcpPunchConn) *pb.RendezvousMessage {
+	panel := from.isPanel()
 	if raddr == nil {
 		log.Printf("[signal] RequestRelay (TCP): nil address, ignoring")
 		return nil
@@ -2045,8 +2048,9 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 		RelayServer: relayServer,
 		Union:       &pb.RelayResponse_Pk{Pk: signedPk},
 	}
-	// The caller secret goes only to an initiator on a secure channel
-	if callerSecret != "" && s.secureChannelTo(raddr) {
+	// The caller secret goes only to an initiator on a secure channel:
+	// the connection this request came on, which gets the answer
+	if callerSecret != "" && from.carriesSecret() {
 		setCallerSecret(answer, callerSecret)
 	}
 	return &pb.RendezvousMessage{
@@ -2123,8 +2127,21 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 			return true
 		})
 	}
+	// The pending entry of another target's session is not this one's
+	if pending != nil && targetID != "" && pending.targetID != "" && pending.targetID != targetID {
+		log.Printf("[signal] RelayResponse forward: pending session of %q ignored for target %q", pending.targetID, targetID)
+		pending = nil
+	}
 	if pending != nil {
 		if targetID == "" && pending.targetID != "" {
+			// An answer without an id takes the pending session's target
+			// only from that target itself, checked as an answer that
+			// names it: never anyone's answer for someone else's session
+			if senderID != "" && senderID != pending.targetID ||
+				senderID == "" && !s.relayResponseSourceMatchesTarget(pending.targetID, senderAddr) {
+				log.Printf("[signal] RelayResponse forward: refusing answer without id for the session of %q from %s (peer %q)", pending.targetID, senderAddr, senderID)
+				return
+			}
 			targetID = pending.targetID
 			log.Printf("[signal] RelayResponse forward: resolved empty target id via pending session → %s", targetID)
 		}
@@ -2214,7 +2231,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	}
 	// Only the pending entry of this session names an account: never the
 	// address the device's answer names, which could be anyone's
-	if pending == nil || initiatorID != pending.initiatorID {
+	if pending == nil || initiatorID != pending.initiatorID || targetID != pending.targetID {
 		account, consoleSession = 0, ""
 	}
 	if targetID == "" || initiatorID == "" {
@@ -2294,14 +2311,22 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 		},
 	}
 
-	// The caller secret goes only to an initiator on a secure channel of
-	// this pod; the delivery below strips it on any other transport
-	if callerSecret != "" && s.secureChannelTo(forwardAddr) {
+	// The caller secret goes only to the connection the punch request came
+	// on, when a secret may travel there (the pending entry recorded it),
+	// never to whatever connection holds the address now. Without that
+	// connection the answer goes on without the secret.
+	forwardAddrStr := normalizeAddrKey(forwardAddr.String())
+	if callerSecret != "" && pending != nil && pending.secretConn != nil {
 		setCallerSecret(rr, callerSecret)
+		if err := pending.secretConn.writeProto(initiatorResp); err == nil {
+			log.Printf("[signal] RelayResponse forwarded to %s on the request's own connection (uuid=%q, relay=%s, signedPk=%d bytes)",
+				forwardAddrStr, rr.Uuid, relayServer, len(signedPk))
+			return
+		}
+		clearCallerSecret(rr)
 	}
 
 	// Primary delivery: TCP punch map or WebSocket peer.
-	forwardAddrStr := normalizeAddrKey(forwardAddr.String())
 	if s.forwardToInitiator(forwardAddrStr, initiatorResp) {
 		log.Printf("[signal] RelayResponse forwarded to %s (advertised=%s, uuid=%q, relay=%s, signedPk=%d bytes)",
 			forwardAddrStr, initiatorAddr, rr.Uuid, relayServer, len(signedPk))
@@ -2770,8 +2795,11 @@ func (s *Server) admitSessionErr(tickets relay.Tickets, relayUUID, initiatorID, 
 	defer cancel()
 	// A ticket that names an account gets a one-time caller secret; the
 	// ticket keeps only its hash
+	// The console's web client vouches for an account only with the
+	// console session of its viewer: a guest's bridge names the account
+	// that made the link, but nobody of that account is watching
 	var secret, secretHash string
-	if account > 0 {
+	if account > 0 && (initiatorID != panelWebRemoteInitiatorID || consoleSession != "") {
 		secret, secretHash = mintCallerSecret()
 	}
 	err := tickets.Authorize(ctx, relay.Ticket{

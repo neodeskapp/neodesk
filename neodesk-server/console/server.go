@@ -115,10 +115,10 @@ type Options struct {
 	ServerDB string
 	// SignalProof returns the frame the web client's bridge writes first on
 	// its connection to the signal server of this process, for the bridge
-	// of the account with the id, 0 for a guest
-	// (signal.Server.PanelProofFor). nil: the bridge sends none, and the
-	// signal server treats it as any client.
-	SignalProof func(userID int64, consoleSession string) []byte
+	// of the account with the id, 0 for a guest, and whether the browser's
+	// upgrade came over HTTPS (signal.Server.PanelProofForBrowser). nil:
+	// the bridge sends none, and the signal server treats it as any client.
+	SignalProof func(userID int64, consoleSession string, https bool) []byte
 	// PublicRelay is told the relay the console's settings name after each
 	// save of the public endpoints, so the signal server of this process
 	// gives devices that relay (config.Config.SetPublicRelayServer). nil
@@ -594,6 +594,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			AllowMissing: envvar.SwitchOr(getenv("ND_ALLOW_MISSING_ORIGIN"), false),
 		},
 		ClientIP:  cfg.TrustProxy.ClientIP,
+		Secure:    func(r *http.Request) bool { return cfg.TrustProxy.Scheme(r) == "https" },
 		SessionID: sessions.CookieSessionID,
 	})
 	// A session that ends takes its sockets along (A239)

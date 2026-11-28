@@ -18,7 +18,10 @@ import (
 // after it field panelSessionField with the handle of the account's
 // console session (A239: an account may be signed in on several
 // browsers, and saved sign-in binds its use to the one that opened the
-// relay session). The
+// relay session). Last comes field panelTLSField with 1 when the
+// browser's upgrade came over HTTPS (as the console's TRUST_PROXY setting
+// reads it): a caller secret goes on such a bridge only then, since the
+// bridge passes it on to the browser. The
 // secret stays in memory; it is never logged or written anywhere. A
 // connection whose first frame is the proof, from an address in
 // PANEL_SIGNAL_PROXY_CIDRS, is the panel's web client ("panel-web-remote"):
@@ -36,6 +39,7 @@ const (
 	panelProofField   protowire.Number = 1000
 	panelAccountField protowire.Number = 1001
 	panelSessionField protowire.Number = 1002
+	panelTLSField     protowire.Number = 1003
 )
 
 // panelSessionSize is the length of a console session's handle: 32 hex
@@ -71,6 +75,12 @@ func (s *Server) PanelProofFor(userID int64) []byte { return s.PanelProofForSess
 // console session (its handle); a guest (userID 0) names none, and a
 // handle of another form is left out.
 func (s *Server) PanelProofForSession(userID int64, session string) []byte {
+	return s.PanelProofForBrowser(userID, session, false)
+}
+
+// PanelProofForBrowser is PanelProofForSession that also says whether the
+// browser's upgrade came over HTTPS (tls), which a caller secret needs.
+func (s *Server) PanelProofForBrowser(userID int64, session string, tls bool) []byte {
 	payload := append([]byte(nil), s.panelProof...)
 	if userID > 0 {
 		payload = protowire.AppendTag(payload, panelAccountField, protowire.VarintType)
@@ -79,6 +89,10 @@ func (s *Server) PanelProofForSession(userID int64, session string) []byte {
 			payload = protowire.AppendTag(payload, panelSessionField, protowire.BytesType)
 			payload = protowire.AppendBytes(payload, []byte(session))
 		}
+	}
+	if tls {
+		payload = protowire.AppendTag(payload, panelTLSField, protowire.VarintType)
+		payload = protowire.AppendVarint(payload, 1)
 	}
 	// A frame of up to 63 bytes has a one-byte header (length*4); the
 	// proof with a session is longer and takes the two-byte one
@@ -107,44 +121,82 @@ func isHandle(s string) bool {
 	return true
 }
 
-// readPanelProof reports whether msg is the proof message: no message
-// kind, the proof's bytes compared in constant time, then nothing or the
-// account field, then nothing or the console session's handle. userID is
-// the account's id, 0 for a guest; session is the handle, "" for none.
+// readPanelProof is readPanel without the HTTPS flag.
 func (s *Server) readPanelProof(msg *pb.RendezvousMessage) (userID int64, session string, ok bool) {
+	c, ok := s.readPanel(msg)
+	return c.userID, c.session, ok
+}
+
+// panelClaims is what a panel proof names: the account's id (0 for a
+// guest), its console session's handle ("" for none) and whether the
+// browser's upgrade came over HTTPS.
+type panelClaims struct {
+	userID  int64
+	session string
+	tls     bool
+}
+
+// readPanel reports whether msg is the proof message: no message kind,
+// the proof's bytes compared in constant time, then nothing or the
+// account field, then nothing or the console session's handle, then
+// nothing or the HTTPS flag with 1.
+func (s *Server) readPanel(msg *pb.RendezvousMessage) (panelClaims, bool) {
 	if msg == nil || msg.Union != nil || len(s.panelProof) == 0 {
-		return 0, "", false
+		return panelClaims{}, false
 	}
 	unknown := msg.ProtoReflect().GetUnknown()
 	if len(unknown) < len(s.panelProof) ||
 		subtle.ConstantTimeCompare(unknown[:len(s.panelProof)], s.panelProof) != 1 {
-		return 0, "", false
+		return panelClaims{}, false
 	}
+	var c panelClaims
 	rest := unknown[len(s.panelProof):]
-	if len(rest) == 0 {
-		return 0, "", true
+	next := func() (protowire.Number, protowire.Type, int) {
+		if len(rest) == 0 {
+			return 0, 0, 0
+		}
+		return protowire.ConsumeTag(rest)
 	}
-	num, typ, n := protowire.ConsumeTag(rest)
-	if n < 0 || num != panelAccountField || typ != protowire.VarintType {
-		return 0, "", false
+	num, typ, n := next()
+	if n > 0 && num == panelAccountField {
+		if typ != protowire.VarintType {
+			return panelClaims{}, false
+		}
+		id, m := protowire.ConsumeVarint(rest[n:])
+		if m < 0 || id == 0 || id > math.MaxInt64 {
+			return panelClaims{}, false
+		}
+		c.userID = int64(id)
+		rest = rest[n+m:]
+		num, typ, n = next()
+		if n > 0 && num == panelSessionField {
+			if typ != protowire.BytesType {
+				return panelClaims{}, false
+			}
+			handle, m := protowire.ConsumeBytes(rest[n:])
+			if m < 0 || !isHandle(string(handle)) {
+				return panelClaims{}, false
+			}
+			c.session = string(handle)
+			rest = rest[n+m:]
+			num, typ, n = next()
+		}
 	}
-	id, m := protowire.ConsumeVarint(rest[n:])
-	if m < 0 || id == 0 || id > math.MaxInt64 {
-		return 0, "", false
+	if n > 0 && num == panelTLSField {
+		if typ != protowire.VarintType {
+			return panelClaims{}, false
+		}
+		v, m := protowire.ConsumeVarint(rest[n:])
+		if m < 0 || v != 1 {
+			return panelClaims{}, false
+		}
+		c.tls = true
+		rest = rest[n+m:]
 	}
-	rest = rest[n+m:]
-	if len(rest) == 0 {
-		return int64(id), "", true
+	if n < 0 || len(rest) != 0 {
+		return panelClaims{}, false
 	}
-	num, typ, n = protowire.ConsumeTag(rest)
-	if n < 0 || num != panelSessionField || typ != protowire.BytesType {
-		return 0, "", false
-	}
-	handle, m := protowire.ConsumeBytes(rest[n:])
-	if m < 0 || n+m != len(rest) || !isHandle(string(handle)) {
-		return 0, "", false
-	}
-	return int64(id), string(handle), true
+	return c, true
 }
 
 // panelSourceAllowed reports whether a connection that sent the proof

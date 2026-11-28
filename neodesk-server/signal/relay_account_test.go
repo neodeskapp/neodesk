@@ -65,7 +65,7 @@ func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 	}
 
 	// What the web client's punch request records
-	srv.storePendingRelayFor("TGTSIGNIN1", initiatorAddr, initiatorAddr, "", panelWebRemoteInitiatorID, 42, "console-42")
+	srv.storePendingRelayFor("TGTSIGNIN1", initiatorAddr, initiatorAddr, "", panelWebRemoteInitiatorID, 42, "console-42", nil)
 	if pair := forward("l469-panel-account-uuid"); pair.Account != 42 || pair.ConsoleSession != "console-42" || pair.Target != "TGTSIGNIN1" || pair.Initiator != panelWebRemoteInitiatorID {
 		t.Fatalf("live session %+v, want account 42 to TGTSIGNIN1 from %s", pair, panelWebRemoteInitiatorID)
 	}
@@ -78,8 +78,8 @@ func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 func TestAPendingEntryKeepsNoAccountOfAnEarlierOne(t *testing.T) {
 	srv, _ := newTestSignalServer(t, config.EnrollmentModeOpen)
 	addr := udpAddr("127.0.0.1", 51900)
-	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 42, "console-42")
-	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 0, "")
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 42, "console-42", nil)
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 0, "", nil)
 	p := srv.getPendingRelay("TGTGUEST1", addr)
 	if p == nil || p.account != 0 || p.consoleSession != "" {
 		t.Fatalf("the guest's entry %+v inherited the staff account", p)

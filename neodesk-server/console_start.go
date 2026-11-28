@@ -31,7 +31,8 @@ import (
 // console and everything it started. requestRestart ends the process to
 // be started again; the console calls it only under a supervisor.
 // signalProof returns the panel proof of the signal server in this process
-// for an account (signal.Server.PanelProofFor), which the web client's
+// for an account, its console session and whether the browser came over
+// HTTPS (signal.Server.PanelProofForBrowser), which the web client's
 // bridge presents.
 // While the console runs, the signal server takes the client features of
 // accounts from it through setFeatures (signal.Server.SetControllerFeatures),
@@ -39,7 +40,7 @@ import (
 // API port when it has one (setAPIProxy, signal.Server.SetAPIProxy).
 // rt hands the console the installation's leases and whether it runs
 // clustered; nil runs it alone.
-func startConsole(ctx context.Context, cfg *config.Config, database db.Database, apiSrv *api.Server, bus *events.Bus, signalProof func(userID int64, consoleSession string) []byte, setFeatures func(signal.ControllerFeatures), setAPIProxy func(http.Handler), requestRestart func(), rt *clusterRuntime) (func(), error) {
+func startConsole(ctx context.Context, cfg *config.Config, database db.Database, apiSrv *api.Server, bus *events.Bus, signalProof func(userID int64, consoleSession string, https bool) []byte, setFeatures func(signal.ControllerFeatures), setAPIProxy func(http.Handler), requestRestart func(), rt *clusterRuntime) (func(), error) {
 	// Until the console runs, a computer's chat at the API port answers
 	// "starting" (503); a server that ends up without one answers 404
 	// (L536)

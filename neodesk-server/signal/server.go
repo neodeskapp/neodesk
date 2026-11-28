@@ -44,9 +44,11 @@ type tcpPunchConn struct {
 	createdAt time.Time // M2: track creation time for TTL eviction
 	peerID    string    // set after RegisterPk on this TCP session
 	// panel marks the console's bridge of the browser viewer (a plain
-	// connection from a trusted proxy address with the panel proof), on
-	// which a caller secret may travel like on a secure one
-	panel bool
+	// connection from a trusted proxy address with the panel proof);
+	// panelTLS that the proof says the browser's upgrade came over HTTPS.
+	// A caller secret travels on such a bridge only with both
+	panel    bool
+	panelTLS bool
 }
 
 // pendingUUID tracks a relay session correlation for RelayResponse forwarding.
@@ -69,6 +71,12 @@ type pendingUUID struct {
 	// endpoint (a guest's bridge on a reused port) never inherits them
 	account        int64
 	consoleSession string
+	// secretConn is the connection the punch request came on when a
+	// caller secret may travel on it (carriesSecret), nil otherwise. The
+	// secret of a ticket the target's RelayResponse makes goes to this
+	// connection alone, never to whatever holds the address later. Like
+	// the account it is never inherited, and it stays on this pod
+	secretConn *tcpPunchConn
 }
 
 // pendingPunch tracks a scheduled P2P-first fallback for an initiator that is
@@ -91,8 +99,9 @@ func (pc *tcpPunchConn) writeProto(msg *pb.RendezvousMessage) error {
 	if pc.secure != nil {
 		return pc.secure.WriteMessage(msg)
 	}
-	if !pc.panel {
-		// A caller secret never goes over a plain client connection
+	if !pc.carriesSecret() {
+		// A caller secret never goes over a plain client connection, nor
+		// over the bridge of a browser that came without HTTPS
 		stripCallerSecret(msg)
 	}
 	return codec.WriteRawProto(pc.conn, msg)
@@ -718,7 +727,7 @@ func (s *Server) handleSecureTCPConn(sc *crypto.SecureTCPConn, addrKey string) {
 			log.Printf("[signal] TCP punch conn registered: %s (secure)", addrKey)
 		}
 
-		resp := s.handleMessage(msg, sc.RemoteAddr())
+		resp := s.dispatchFrom(msg, sc.RemoteAddr(), pc)
 		if resp != nil {
 			if err := pc.writeProto(resp); err != nil {
 				log.Printf("[signal] Secure TCP write to %s: %v", addrKey, err)
@@ -745,12 +754,12 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 		}
 	}()
 
-	panel := false
-	if userID, session, ok := s.readPanelProof(firstMsg); ok {
+	if claims, ok := s.readPanel(firstMsg); ok {
 		firstMsg = nil
+		userID, session := claims.userID, claims.session
 		if s.panelSourceAllowed(conn.RemoteAddr()) {
-			panel = true
 			pc.panel = true
+			pc.panelTLS = claims.tls
 			pc := &panelConn{conn: conn, userID: userID, session: session}
 			s.panelConns.Store(addrKey, pc)
 			defer s.panelConns.CompareAndDelete(addrKey, pc)
@@ -776,7 +785,7 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 				log.Printf("[signal] TCP punch conn registered: %s", addrKey)
 			}
 
-			resp := s.dispatchMessage(firstMsg, conn.RemoteAddr(), panel)
+			resp := s.dispatchFrom(firstMsg, conn.RemoteAddr(), pc)
 			if resp != nil {
 				if err := pc.writeProto(resp); err != nil {
 					log.Printf("[signal] TCP write to %s: %v", addrKey, err)
@@ -816,7 +825,7 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 			log.Printf("[signal] TCP punch conn registered: %s", addrKey)
 		}
 
-		resp := s.dispatchMessage(msg, conn.RemoteAddr(), panel)
+		resp := s.dispatchFrom(msg, conn.RemoteAddr(), pc)
 		if resp != nil {
 			if err := pc.writeProto(resp); err != nil {
 				log.Printf("[signal] TCP write to %s: %v", addrKey, err)
@@ -1344,12 +1353,13 @@ func (s *Server) storePendingUUID(targetID string, initiatorAddr *net.UDPAddr, u
 // therefore visible to the target client. They are normally identical for
 // native UDP/TCP clients, but differ for WSS sessions behind a proxy.
 func (s *Server) storePendingRelay(targetID string, correlationAddr, advertisedAddr *net.UDPAddr, uuid, initiatorID string) {
-	s.storePendingRelayFor(targetID, correlationAddr, advertisedAddr, uuid, initiatorID, 0, "")
+	s.storePendingRelayFor(targetID, correlationAddr, advertisedAddr, uuid, initiatorID, 0, "", nil)
 }
 
 // storePendingRelayFor is storePendingRelay for a punch request with the
-// console account behind it and the console session its proof named.
-func (s *Server) storePendingRelayFor(targetID string, correlationAddr, advertisedAddr *net.UDPAddr, uuid, initiatorID string, account int64, consoleSession string) {
+// console account behind it, the console session its proof named and the
+// connection it came on (nil for UDP or WebSocket).
+func (s *Server) storePendingRelayFor(targetID string, correlationAddr, advertisedAddr *net.UDPAddr, uuid, initiatorID string, account int64, consoleSession string, from *tcpPunchConn) {
 	if targetID == "" && uuid == "" {
 		return
 	}
@@ -1363,6 +1373,9 @@ func (s *Server) storePendingRelayFor(targetID string, correlationAddr, advertis
 		createdAt:       time.Now(),
 		account:         account,
 		consoleSession:  consoleSession,
+	}
+	if from.carriesSecret() {
+		entry.secretConn = from
 	}
 	if correlationAddr != nil {
 		entry.correlationAddr = normalizeAddrKey(correlationAddr.String())

@@ -3,7 +3,6 @@ package signal
 import (
 	"crypto/rand"
 	"encoding/base64"
-	"net"
 
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
@@ -125,17 +124,14 @@ func stripCallerSecret(msg *pb.RendezvousMessage) {
 	}
 }
 
-// secureChannelTo reports whether the signal connection at addr is one a
-// caller secret may travel on: this pod's TCP connection that did the
-// secure handshake, or the console's bridge of the browser viewer.
-func (s *Server) secureChannelTo(addr *net.UDPAddr) bool {
-	if s == nil || addr == nil {
-		return false
-	}
-	v, ok := s.tcpPunchConns.Load(normalizeAddrKey(addr.String()))
-	if !ok {
-		return false
-	}
-	pc, ok := v.(*tcpPunchConn)
-	return ok && pc != nil && (pc.secure != nil || pc.panel)
+// carriesSecret reports whether a caller secret may travel on pc: a TCP
+// connection that did the secure handshake, or the console's bridge of a
+// browser whose upgrade came over HTTPS. Signal hands a secret only to the
+// connection the request came on (the answer to it, or the one the
+// pending entry recorded), never to a connection found by its address.
+func (pc *tcpPunchConn) carriesSecret() bool {
+	return pc != nil && (pc.secure != nil || pc.panel && pc.panelTLS)
 }
+
+// isPanel reports whether pc is the console's bridge of the browser viewer.
+func (pc *tcpPunchConn) isPanel() bool { return pc != nil && pc.panel }
