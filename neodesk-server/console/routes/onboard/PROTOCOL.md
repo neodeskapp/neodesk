@@ -21,7 +21,7 @@ after the end (below, "Feedback after the session").
 | `POST /api/support/session/password` | `{password}` | The one-time password for the supporter, kept in memory. |
 | `GET /api/support/session` | none | The session's state; the app polls it every few seconds. |
 | `POST /api/support/session/end` | `{}` | The app closed. |
-| `POST /api/support/session/caller` | `{session}` | Whether a connection that came without the password is a signed-in helper (below). |
+| `POST /api/support/session/caller` | `{session, secret}` | Whether a connection that came without the password is a signed-in helper (below). |
 | `GET /api/support/session/feedback` | none | The feedback form, and whether the session has an answer (below). |
 | `POST /api/support/session/feedback` | `{answers}` | The person's answers to the feedback form (below). |
 
@@ -54,6 +54,11 @@ it to the device, which the device used to reach the relay. The caller
 does not choose what the device sends here: it is the relay session the
 device itself joined.
 
+`secret` is the caller secret of the relay session (below, "The caller
+secret"), which the controller put into its LoginRequest
+(`nd_caller_secret`). The UUID travels in plain text, so it is not proof
+on its own.
+
 ### What the server checks
 
 The server vouches when all of these hold, else it refuses:
@@ -63,6 +68,7 @@ The server vouches when all of these hold, else it refuses:
 | The app's request came over HTTPS, as the console tells it from the connection or a trusted proxy (`TRUST_PROXY`, `X-Forwarded-Proto`) | `not_https` |
 | The quick support session is `allowed` and names its device | `session_state` |
 | The relay session runs, to the session's device, from the console's browser viewer (`panel-web-remote`), for a console account and a signed-in browser session of it | `session_not_open` |
+| The request carries the session's caller secret (checked in constant time, before the claim, so a wrong guess doesn't spend the real caller's claim) | `no_secret`, `wrong_secret` |
 | Both sides met on the relay at most 60 seconds ago | `too_late` |
 | The server has not vouched for this relay session before | `already_used` |
 | The account exists, is not disabled, has Connect to devices (`device.connect`) and the device is in its scope | `no_permission` |
@@ -360,7 +366,7 @@ notes.
 POST /api/nd/unattended/caller
 Authorization: Bearer <device token>
 X-Device-Id: <device id>
-{"session": "<relay uuid>"}
+{"session": "<relay uuid>", "secret": "<caller secret>"}
 ```
 
 The route is on the console and on the API port, like
@@ -378,6 +384,7 @@ The server checks, in this order, and the first that fails refuses:
 |---|---|
 | The request came over HTTPS, as the console tells it from the connection or a trusted proxy (`TRUST_PROXY`, `X-Forwarded-Proto`) | `not_https` |
 | The relay session runs and goes to the token's device | `session_not_open` |
+| The request carries the session's caller secret, compared in constant time with the hash on the ticket, before the claim | `no_secret`, `wrong_secret` |
 | Both sides met on the relay at most 60 seconds ago | `too_late` |
 | Nobody asked about this relay session before; the claim is shared with the quick support check, so one session is vouched once whichever route asks | `already_used` |
 | The relay ticket names an account: the console's browser viewer (`panel-web-remote`) with a console session (`via: console`), or a desktop app signed in with a client session token (`via: desktop`). A guest's bridge and a desktop app that isn't signed in name none | `no_account` |
@@ -386,7 +393,33 @@ The server checks, in this order, and the first that fails refuses:
 
 Signal names the account on the ticket on every path that makes one:
 RequestRelay, and the device's own RelayResponse after a punch that falls
-back to the relay, which carries the account the punch request named.
+back to the relay, which carries the account that punch request named.
+The account comes from the session's own request only: never from an
+older pending entry of the same address, and never from the address a
+device's RelayResponse names.
+
+### The caller secret
+
+A relay UUID travels in plain text (RequestRelay to the device, the
+device's RelayResponse, UDP from signal), and a relay node sees every
+UUID it carries. So when signal issues a ticket that names an account, it
+mints a one-time secret (32 random bytes, base64url) and keeps only its
+SHA-256 on the ticket (in memory, in Valkey for a cluster, on central for
+a relay node's ticket). The secret goes to the initiator only, in the
+`nd_caller_secret` field (1001) of the RelayResponse signal sends it, and
+only over a channel that is authenticated and encrypted: a TCP connection
+that did the secure handshake with the server key, or the console's
+bridge of the browser viewer. UDP, plain TCP and WebSocket connections get
+none, and signal clears any value a device put into its own
+RelayResponse. A retry of an active ticket gets a new secret, and only
+that one counts.
+
+The controller copies the secret into its LoginRequest
+(`nd_caller_secret`, 1001), which travels inside the encrypted peer
+connection; the console's web viewer does (web-ui
+`lib/remote/client`), and the desktop app's change is in hbb_common
+(same field numbers). The device sends it on as `secret`. An older
+controller sends none and gets the Allow prompt.
 
 Vouched:
 

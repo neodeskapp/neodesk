@@ -189,6 +189,8 @@ interface RendezvousAnswer {
 	pk?: Uint8Array | null;
 	natType?: number;
 	id?: string;
+	/** The relay session's caller secret, handed only to this controller (nd_caller_secret) */
+	callerSecret?: string;
 }
 
 interface QualityTier {
@@ -275,6 +277,12 @@ export class RDClient {
 	 * as this viewer's open session (saved sign-in is bound to it)
 	 */
 	relayUUID: string;
+	/**
+	 * The caller secret signal handed this viewer with the relay session; it
+	 * goes into the LoginRequest, so the device can show the server it is
+	 * the session's real caller (UNATTENDED-CONTRACT.md)
+	 */
+	callerSecret: string;
 	fileTransfer: RDFileTransfer;
 	_state: RDClientState;
 	_listeners: Record<string, RDClientListener[]>;
@@ -363,6 +371,7 @@ export class RDClient {
 		this._logins.reset();
 		this._loginOutstanding = false;
 		this.relayUUID = '';
+		this.callerSecret = '';
 		this.fileTransfer = new RDFileTransfer({
 			proto: this.proto,
 			sendMessage: (msg) => this._sendFileTransferMessage(msg),
@@ -577,6 +586,7 @@ export class RDClient {
 			// If we already received a RelayResponse (which has a UUID), skip this step.
 			let relayUUID = rendezvousResponse.uuid || '';
 			let relayServer = rendezvousResponse.relayServer || '';
+			let callerSecret = rendezvousResponse.callerSecret || '';
 
 			if (!relayUUID) {
 				relayUUID =
@@ -619,6 +629,7 @@ export class RDClient {
 				// Use the confirmed UUID and relay server from hbbs
 				relayUUID = relayConfirm.uuid || relayUUID;
 				relayServer = relayConfirm.relayServer || relayServer;
+				callerSecret = relayConfirm.callerSecret || '';
 				if (relayConfirm.pk) {
 					this._peerSignedPk = relayConfirm.pk;
 				}
@@ -628,6 +639,7 @@ export class RDClient {
 			}
 
 			this.relayUUID = relayUUID;
+			this.callerSecret = callerSecret;
 
 			// Step 10: Close rendezvous, connect to relay
 			this.conn.closeRendezvous();
@@ -880,7 +892,8 @@ export class RDClient {
 			imageQuality: this.opts.imageQuality || 'Best',
 			codecAbilities: this._codecAbilities,
 			preferCodec: this._preferCodec,
-			disableKeyboard: this._viewOnlyLocked
+			disableKeyboard: this._viewOnlyLocked,
+			callerSecret: this.callerSecret
 		});
 
 		this._debugRelay(
@@ -1019,7 +1032,8 @@ export class RDClient {
 									relayServer: rr.relayServer || '',
 									uuid: rr.uuid || '',
 									pk: rr.pk || null,
-									id: rr.id || ''
+									id: rr.id || '',
+									callerSecret: rr.ndCallerSecret || ''
 								});
 							}
 							return;
@@ -1094,7 +1108,8 @@ export class RDClient {
 								resolve({
 									uuid: rr.uuid || '',
 									relayServer: rr.relayServer || '',
-									pk: rr.pk || null
+									pk: rr.pk || null,
+									callerSecret: rr.ndCallerSecret || ''
 								});
 							}
 							return;
@@ -2084,6 +2099,7 @@ export class RDClient {
 		this._logins.reset();
 		this._loginOutstanding = false;
 		this.relayUUID = '';
+		this.callerSecret = '';
 		this.conn.close();
 		this._codecFallbackDone = false;
 		if (this._rendezvousDecoder) {
