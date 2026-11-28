@@ -1,7 +1,9 @@
 /**
  * Server management's Files are read-only (A194): an admin can browse the
  * folders and open a file, but nothing offers to create, rename, delete or
- * save, and the panel sends no write.
+ * save, and the panel sends no write. Only a super admin opens files: a
+ * server admin browses the folders and is told so, and the panel never
+ * asks the server for a file's content.
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -16,6 +18,7 @@ import { session } from '../../../src/lib/state/session.svelte.ts';
 import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
 
 let writes: string[] = [];
+let calls: string[] = [];
 
 const ANSWERS: Record<string, unknown> = {
 	'/api/server-management/info': {
@@ -45,11 +48,13 @@ const ANSWERS: Record<string, unknown> = {
 
 beforeEach(() => {
 	writes = [];
+	calls = [];
 	session.isSuperAdmin = true;
 	session.permissions = ['server.config'];
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 		const url = new URL(input, location.origin);
 		const method = init.method ?? 'GET';
+		calls.push(url.pathname);
 		if (method !== 'GET') writes.push(`${method} ${url.pathname}`);
 		const data = ANSWERS[url.pathname] ?? { success: false, error: 'not found' };
 		return {
@@ -92,6 +97,24 @@ describe('server management files', () => {
 		expect(content).toHaveAttribute('readonly');
 		expect(within(sheet).queryByRole('button', { name: 'server_mgmt.file_save' })).toBeNull();
 
+		expect(writes).toEqual([]);
+		expect(screen.queryByText(/Only a super admin can open files here/)).toBeNull();
+	});
+
+	test('a server admin browses the folders but opens no file', async () => {
+		session.isSuperAdmin = false;
+		const user = userEvent.setup();
+		render(FilesPanel);
+		await screen.findByText('note.txt');
+		expect(screen.getByText(/Only a super admin can open files here/, { selector: 'p' })).toBeInTheDocument();
+
+		await user.click(screen.getByText('note.txt'));
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(calls).not.toContain('/api/server-management/files/read');
+
+		// Folders still open
+		await user.click(screen.getByText('logs/'));
+		expect(calls.filter((c) => c === '/api/server-management/files').length).toBeGreaterThan(1);
 		expect(writes).toEqual([]);
 	});
 });

@@ -2,7 +2,8 @@
  * Server management (/server-management?tab=...), once per role: the three
  * views open for roles with server.config and say "no permission" (without
  * asking the server for anything) to the others; the file browser opens a
- * folder and shows a file read-only, with no action that changes one;
+ * folder and shows a file read-only, with no action that changes one (a
+ * server admin is told that only a super admin opens files and asks for none);
  * services and overview render; the old terminal address is not found
  * (A194); axe finds nothing in each view or the file sheet.
  */
@@ -58,7 +59,19 @@ for (const role of ROLES) {
 			await expect(rows.first().getByRole('button', { name: /^Actions for/ })).toHaveCount(0);
 			await expectNoAxeViolations(page);
 			const file = page.locator('.files-table tbody tr.type-file').first();
-			if (await file.count()) {
+			// Only a super admin opens files; the others are told so and the page asks for none
+			const superAdmin = await page.evaluate(async () => {
+				const r = await fetch('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
+				return ((await r.json()) as { isSuperAdmin: boolean }).isSuperAdmin;
+			});
+			if (!superAdmin) {
+				await expect(page.locator('.super-admin-only')).toBeVisible();
+				if (await file.count()) {
+					await file.locator('.row-open').click();
+					await expect(page.getByRole('dialog')).toHaveCount(0);
+				}
+				expect(calls.filter((c) => c.includes('/files/read'))).toEqual([]);
+			} else if (await file.count()) {
 				await file.locator('.row-open').click();
 				const sheet = page.getByRole('dialog');
 				await expect(sheet).toBeVisible();
