@@ -16,6 +16,10 @@
 // start: sites, networks, VPN groups, device pins, one enrollment string
 // per site (out/<site>.join), the server key (data/id_ed25519) and its
 // public half (out/key.pub).
+//
+// With PEER_KEY_DIR set, target and connect keep each id's key in that
+// folder, so a server in managed enrollment accepts the peer again after
+// its first approval.
 package main
 
 import (
@@ -189,9 +193,23 @@ func must(err error) {
 
 // ---- peers ----
 
-func newKey() ed25519.PublicKey {
+// keyFor returns the peer's public key. With PEER_KEY_DIR set it is kept
+// in PEER_KEY_DIR/<id>.pub, so the peer registers with the same key every
+// run, as a real client does (a server in managed enrollment refuses a
+// changed key); else every run makes a new one.
+func keyFor(id string) ed25519.PublicKey {
+	dir := os.Getenv("PEER_KEY_DIR")
+	if dir != "" {
+		if b, err := os.ReadFile(filepath.Join(dir, id+".pub")); err == nil && len(b) == ed25519.PublicKeySize {
+			return b
+		}
+	}
 	pub, _, err := ed25519.GenerateKey(rand.Reader)
 	must(err)
+	if dir != "" {
+		must(os.MkdirAll(dir, 0o700))
+		must(os.WriteFile(filepath.Join(dir, id+".pub"), pub, 0o600))
+	}
 	return pub
 }
 
@@ -202,7 +220,7 @@ func registerPk(id string, pk []byte) *pb.RendezvousMessage {
 // runTarget registers over UDP as a controlled client, heartbeats, and
 // answers every RequestRelay by dialing the named relay and echoing.
 func runTarget(server, id, key string) {
-	pk := newKey()
+	pk := keyFor(id)
 	c, err := net.ListenUDP("udp4", nil)
 	must(err)
 	srv, err := net.ResolveUDPAddr("udp4", server)
@@ -314,7 +332,7 @@ func runConnect(server, id, target, key string, n int) int {
 	if m, err := codec.ReadRawProto(sig, 5*time.Second); err != nil || m.GetKeyExchange() == nil {
 		return fail(fmt.Errorf("want KeyExchange first: %v %v", m, err))
 	}
-	if err := codec.WriteRawProto(sig, registerPk(id, newKey())); err != nil {
+	if err := codec.WriteRawProto(sig, registerPk(id, keyFor(id))); err != nil {
 		return fail(err)
 	}
 	if m, err := codec.ReadRawProto(sig, 5*time.Second); err != nil || m.GetRegisterPkResponse().GetResult() != pb.RegisterPkResponse_OK {
