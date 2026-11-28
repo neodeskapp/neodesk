@@ -95,3 +95,43 @@ func TestSuspendedContractRefusesConnections(t *testing.T) {
 		}
 	})
 }
+
+// TestABillingSessionNamesItsDevice: the session carries the name the
+// console shows for the device, its alias or else its hostname, so the
+// billing list doesn't show a bare ID.
+func TestABillingSessionNamesItsDevice(t *testing.T) {
+	eachDatabase(t, func(t *testing.T, database db.Database) {
+		if err := database.CreateBillingPackage(&db.BillingPackage{ID: "pkg", Name: "Support", IncludedMinutes: 60, Currency: "EUR"}); err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range []struct{ id, hostname, alias string }{
+			{"NAMEDEV1", "pc-0042", "Front desk"},
+			{"NAMEDEV2", "pc-0043", ""},
+		} {
+			if err := database.UpsertPeer(&db.Peer{ID: d.id, Hostname: d.hostname, DisplayName: d.alias}); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.CreateBillingContract(&db.BillingContract{
+				ID: "c-" + d.id, TargetType: db.BillingTargetDevice, TargetKey: d.id,
+				PackageID: "pkg", Status: ContractActive, RemainingMinutes: 60, Currency: "EUR",
+			}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		svc := NewService(database, nil, 1, false)
+		for id, want := range map[string]string{"NAMEDEV1": "Front desk", "NAMEDEV2": "pc-0043"} {
+			uuid := "relay-" + id
+			if err := svc.PrepareRelay(uuid, id, "", ""); err != nil {
+				t.Fatal(err)
+			}
+			svc.ActivateRelay(uuid)
+			sess, err := database.GetBillingSessionByRelayUUID(uuid)
+			if err != nil || sess == nil {
+				t.Fatalf("%s: no session (%v)", id, err)
+			}
+			if sess.DeviceName != want {
+				t.Errorf("%s: device name %q, want %q", id, sess.DeviceName, want)
+			}
+		}
+	})
+}
