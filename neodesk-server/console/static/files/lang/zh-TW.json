@@ -2448,7 +2448,9 @@
     "action_relay_node_forwards": "已統計中繼節點轉送的連線",
     "action_relay_node_forward_refused": "已拒絕中繼節點轉送的連線",
     "action_server_file_read_refused": "已拒絕讀取伺服器檔案",
-    "action_advanced_config_refused": "已拒絕存取設定檔"
+    "action_advanced_config_refused": "已拒絕存取設定檔",
+    "action_access_policy_updated": "訪問策略已變更",
+    "action_access_policy_deleted": "訪問策略已刪除"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

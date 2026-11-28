@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Röle düğümünün yönlendirdiği bağlantılar sayıldı",
     "action_relay_node_forward_refused": "Röle düğümünün yönlendirdiği bağlantı reddedildi",
     "action_server_file_read_refused": "Sunucu dosyası okuma reddedildi",
-    "action_advanced_config_refused": "Yapılandırma dosyasına erişim reddedildi"
+    "action_advanced_config_refused": "Yapılandırma dosyasına erişim reddedildi",
+    "action_access_policy_updated": "Erişim politikası değiştirildi",
+    "action_access_policy_deleted": "Erişim politikası silindi"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

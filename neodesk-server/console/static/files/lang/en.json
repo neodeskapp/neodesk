@@ -2452,7 +2452,9 @@
         "action_relay_node_forwards": "Relay node forwarded connections counted",
         "action_relay_node_forward_refused": "Relay node forwarded connection refused",
         "action_server_file_read_refused": "Server file read refused",
-        "action_advanced_config_refused": "Configuration file access refused"
+        "action_advanced_config_refused": "Configuration file access refused",
+        "action_access_policy_updated": "Access policy changed",
+        "action_access_policy_deleted": "Access policy deleted"
     },
     "generator": {
         "title": "NeoDesk Support Generator",

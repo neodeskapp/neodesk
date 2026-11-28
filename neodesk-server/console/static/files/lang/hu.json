@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Továbbító csomópont továbbított kapcsolatai megszámolva",
     "action_relay_node_forward_refused": "Továbbító csomópont továbbított kapcsolata elutasítva",
     "action_server_file_read_refused": "Szerverfájl olvasása elutasítva",
-    "action_advanced_config_refused": "Konfigurációs fájl elérése elutasítva"
+    "action_advanced_config_refused": "Konfigurációs fájl elérése elutasítva",
+    "action_access_policy_updated": "Hozzáférési szabályzat módosítva",
+    "action_access_policy_deleted": "Hozzáférési szabályzat törölve"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

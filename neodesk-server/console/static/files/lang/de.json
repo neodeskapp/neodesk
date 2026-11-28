@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "Weitergeleitete Verbindungen des Relay-Knotens gezählt",
     "action_relay_node_forward_refused": "Weitergeleitete Verbindung des Relay-Knotens abgewiesen",
     "action_server_file_read_refused": "Lesen einer Serverdatei abgelehnt",
-    "action_advanced_config_refused": "Zugriff auf Konfigurationsdatei abgelehnt"
+    "action_advanced_config_refused": "Zugriff auf Konfigurationsdatei abgelehnt",
+    "action_access_policy_updated": "Zugriffsrichtlinie geändert",
+    "action_access_policy_deleted": "Zugriffsrichtlinie gelöscht"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

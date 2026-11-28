@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Conexiunile redirecționate de nodul releu au fost numărate",
     "action_relay_node_forward_refused": "Conexiunea redirecționată de nodul releu a fost refuzată",
     "action_server_file_read_refused": "Citirea unui fișier de pe server a fost refuzată",
-    "action_advanced_config_refused": "Accesul la un fișier de configurare a fost refuzat"
+    "action_advanced_config_refused": "Accesul la un fișier de configurare a fost refuzat",
+    "action_access_policy_updated": "Politica de acces modificată",
+    "action_access_policy_deleted": "Politica de acces ștearsă"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

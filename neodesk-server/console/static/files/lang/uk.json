@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Підраховано з'єднання, переспрямовані вузлом ретрансляції",
     "action_relay_node_forward_refused": "З'єднання, переспрямоване вузлом ретрансляції, відхилено",
     "action_server_file_read_refused": "Читання файлу сервера відхилено",
-    "action_advanced_config_refused": "Доступ до файлу конфігурації відхилено"
+    "action_advanced_config_refused": "Доступ до файлу конфігурації відхилено",
+    "action_access_policy_updated": "Політику доступу змінено",
+    "action_access_policy_deleted": "Політику доступу видалено"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

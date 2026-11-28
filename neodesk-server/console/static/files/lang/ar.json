@@ -2451,7 +2451,9 @@
     "action_relay_node_forwards": "تم عدّ الاتصالات التي مرّرتها عقدة الترحيل",
     "action_relay_node_forward_refused": "تم رفض اتصال مرّرته عقدة الترحيل",
     "action_server_file_read_refused": "رُفضت قراءة ملف على الخادم",
-    "action_advanced_config_refused": "رُفض الوصول إلى ملف إعدادات"
+    "action_advanced_config_refused": "رُفض الوصول إلى ملف إعدادات",
+    "action_access_policy_updated": "تم تغيير سياسة الوصول",
+    "action_access_policy_deleted": "تم حذف سياسة الوصول"
   },
   "generator": {
     "title": "مولّد وكيل الدعم",

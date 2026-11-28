@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Koneksi yang diteruskan node relay dihitung",
     "action_relay_node_forward_refused": "Koneksi yang diteruskan node relay ditolak",
     "action_server_file_read_refused": "Membaca file server ditolak",
-    "action_advanced_config_refused": "Akses ke file konfigurasi ditolak"
+    "action_advanced_config_refused": "Akses ke file konfigurasi ditolak",
+    "action_access_policy_updated": "Kebijakan akses diubah",
+    "action_access_policy_deleted": "Kebijakan akses dihapus"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

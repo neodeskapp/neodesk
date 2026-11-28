@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "Ligações encaminhadas pelo nó de retransmissão contadas",
     "action_relay_node_forward_refused": "Ligação encaminhada pelo nó de retransmissão recusada",
     "action_server_file_read_refused": "Leitura de arquivo do servidor recusada",
-    "action_advanced_config_refused": "Acesso a arquivo de configuração recusado"
+    "action_advanced_config_refused": "Acesso a arquivo de configuração recusado",
+    "action_access_policy_updated": "Política de acesso alterada",
+    "action_access_policy_deleted": "Política de acesso eliminada"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

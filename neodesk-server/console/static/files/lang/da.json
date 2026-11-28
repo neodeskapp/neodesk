@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Relay-nodens videresendte forbindelser talt",
     "action_relay_node_forward_refused": "Relay-nodens videresendte forbindelse afvist",
     "action_server_file_read_refused": "Læsning af serverfil afvist",
-    "action_advanced_config_refused": "Adgang til konfigurationsfil afvist"
+    "action_advanced_config_refused": "Adgang til konfigurationsfil afvist",
+    "action_access_policy_updated": "Adgangspolitik ændret",
+    "action_access_policy_deleted": "Adgangspolitik slettet"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

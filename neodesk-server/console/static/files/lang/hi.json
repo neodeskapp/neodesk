@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "रिले नोड के आगे भेजे गए कनेक्शन गिने गए",
     "action_relay_node_forward_refused": "रिले नोड का आगे भेजा गया कनेक्शन अस्वीकार किया गया",
     "action_server_file_read_refused": "सर्वर फ़ाइल पढ़ना अस्वीकार किया गया",
-    "action_advanced_config_refused": "कॉन्फ़िगरेशन फ़ाइल तक पहुँच अस्वीकार की गई"
+    "action_advanced_config_refused": "कॉन्फ़िगरेशन फ़ाइल तक पहुँच अस्वीकार की गई",
+    "action_access_policy_updated": "एक्सेस नीति बदली गई",
+    "action_access_policy_deleted": "एक्सेस नीति हटाई गई"
   },
   "generator": {
     "title": "NeoDesk Support Generator",
