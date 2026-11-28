@@ -2636,7 +2636,7 @@
      "help": "The device ID (see devices list)"
     }
    ],
-   "permission": "device.edit",
+   "permission": "org.edit",
    "destructive": true
   },
   {
@@ -2650,7 +2650,7 @@
     }
    ],
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
-   "permission": "device.edit"
+   "permission": "org.edit"
   },
   {
    "name": "devices activity",
