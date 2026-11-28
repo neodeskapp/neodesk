@@ -98,7 +98,8 @@ test.describe('saved sign-in', () => {
 		await expect(panel.getByRole('tablist')).toBeVisible();
 		await panel.getByRole('tab', { name: 'Actions' }).click();
 		await panel.locator('[data-action-key="signin"]').click();
-		const sheet = page.getByRole('dialog', { name: `Saved sign-in for ${deviceId}` });
+		// The sheet names the device by its name, by its ID when it has none
+		const sheet = page.getByRole('dialog', { name: /^Saved sign-in for / });
 		await expect(sheet).toBeVisible();
 		await expect(sheet.getByText('Not saved')).toBeVisible();
 		// The switch is off until someone turns it on

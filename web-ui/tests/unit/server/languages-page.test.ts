@@ -60,7 +60,7 @@ test('it says it only shows the files and where to change your own language', ()
 	render(Page);
 	expect(
 		screen.getByText(
-			/This page only shows the language files; texts are changed in the files on the server\./
+			/This page only shows the language files\. They are built into the console, unless CONSOLE_LANG_DIR or CONSOLE_STATIC_DIR points to a folder of your own\./
 		)
 	).toBeTruthy();
 	expect(screen.getByRole('link', { name: 'Your account › Preferences' }).getAttribute('href')).toBe(
