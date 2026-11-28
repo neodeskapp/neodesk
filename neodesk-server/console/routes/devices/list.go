@@ -257,6 +257,8 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		device.Set("site", siteValue(p.Site))
 		device.Set("site_pin", siteValue(p.Pin))
 		device.Set("site_source", p.Source)
+		// Its organization, whose sites alone take its pin
+		device.Set("site_org", p.Org)
 		// The relay node it comes through, at a site without internet access
 		device.Set("via_node", siteValue(p.ViaNode))
 	}

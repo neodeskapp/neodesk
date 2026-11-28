@@ -210,6 +210,7 @@
 		deviceId={device.id}
 		deviceName={device.display_name || device.hostname || device.id}
 		pinned={device.site_pin?.id ?? ''}
+		org={device.site_org}
 		onclose={() => (pinning = false)}
 	/>
 {/if}

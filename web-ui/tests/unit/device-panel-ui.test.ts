@@ -417,6 +417,50 @@ describe('repeats in what the device reports', () => {
 	});
 });
 
+describe('pinning to a site', () => {
+	const sites = [
+		{ id: 's-north', name: 'North office', org_id: 'org-north', org_name: 'North' },
+		{ id: 's-south', name: 'South office', org_id: 'org-south', org_name: 'South' },
+		{ id: 's-free', name: 'Lab', org_id: '' }
+	];
+
+	/** The site names the pin dialog offers, without "not pinned" */
+	async function offered(device: Record<string, unknown>) {
+		serve(device);
+		routes['GET /api/sites'] = () => ({ success: true, data: { sites } });
+		await openPanel();
+		await userEvent.click(await screen.findByRole('button', { name: /sites\.pin_change/ }));
+		const dialog = await screen.findByRole('dialog', { name: /sites.pin_title/ });
+		const select = await within(dialog).findByRole('combobox');
+		return [...select.querySelectorAll('option')].filter((o) => o.value !== '').map((o) => o.value);
+	}
+
+	test("only the device's organization's sites are offered", async () => {
+		expect(await offered(baseDevice({ site: null, site_source: '', site_org: 'org-north' }))).toEqual([
+			's-north'
+		]);
+	});
+
+	test('a device without an organization gets the sites without one', async () => {
+		expect(await offered(baseDevice({ site: null, site_source: '', site_org: '' }))).toEqual(['s-free']);
+	});
+
+	test("the current pin stays listed even at another organization's site", async () => {
+		const pin = { id: 's-south', name: 'South office' };
+		expect(
+			await offered(baseDevice({ site: null, site_pin: pin, site_source: '', site_org: 'org-north' }))
+		).toEqual(['s-north', 's-south']);
+	});
+
+	test("a server that doesn't name the organization gets every site", async () => {
+		expect(await offered(baseDevice({ site: null, site_source: '' }))).toEqual([
+			's-north',
+			's-south',
+			's-free'
+		]);
+	});
+});
+
 describe('site without internet access', () => {
 	const site = { id: 's-1', name: 'Depot' };
 
