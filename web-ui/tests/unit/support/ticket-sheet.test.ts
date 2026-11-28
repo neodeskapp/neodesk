@@ -90,3 +90,41 @@ describe('a ticket from a computer', () => {
 		expect(screen.queryByText(/agent:900100001/)).toBeNull();
 	});
 });
+
+describe('an internal note', () => {
+	test('the comma after the time sits with the time, not a gap away', async () => {
+		vi.stubGlobal('fetch', async () => {
+			const ticket = {
+				id: 5,
+				title: 'Scanner',
+				status: 'open',
+				priority: 'medium',
+				comments: [
+					{
+						id: 1,
+						author: 'demo',
+						body: 'Driver 3.2',
+						is_internal: true,
+						from: 'staff',
+						created_at: '2026-11-27 10:00:00'
+					}
+				],
+				attachments: []
+			};
+			return new Response(JSON.stringify(ticket), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			});
+		});
+		signIn('operator', ['device.view', 'device.edit']);
+		render(TicketSheet, { ...props, id: 5 });
+		await vi.waitFor(() => expect(screen.queryByText('Driver 3.2')).not.toBeNull());
+		// The head is a row with a gap between its items: a comma of its own there gets a space before it
+		const head = screen.getByText('tickets.internal_label').closest('.comment-head')!;
+		const loose = [...head.childNodes].filter(
+			(n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes(',')
+		);
+		expect(loose).toEqual([]);
+		expect(head.textContent).toMatch(/,\s*tickets\.internal_label/);
+	});
+});
