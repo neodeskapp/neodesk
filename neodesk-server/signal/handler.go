@@ -911,6 +911,9 @@ func (s *Server) processRegisterPk(msg *pb.RegisterPk, addrStr string) *pb.Rende
 		}
 	}
 	s.acceptKey(id)
+	if existingPeer != nil && len(storedUUID) > 0 {
+		s.closeAdmittedPendingEnrollment(id, msg.Uuid, clientHost)
+	}
 
 	uuidBytes, pk := storedUUID, storedPK
 	if len(msg.Uuid) > 0 {
@@ -3720,6 +3723,52 @@ func (s *Server) closePendingEnrollmentInOpenMode(peerID, clientIP string) {
 		s.eventBus.Publish(events.Event{
 			Type: "device_approved",
 			Data: map[string]string{"device_id": peerID},
+		})
+	}
+}
+
+// closeAdmittedPendingEnrollment closes a waiting request the ID server
+// queued for id when the device registered before the API admitted it (by
+// a token or an admission, which made its peer row) and has now registered
+// its key with the uuid of that row. A device with an open request takes no
+// sessions (targetAcceptsInboundSession), and nobody would approve a
+// request for a device that is already admitted. The API closes the
+// request itself when it can tell it is the same computer
+// (api closeAdmittedRequest); what is left here is the request with no
+// uuid of its own, and one whose key registration came from this uuid.
+// A request the API made (it names a uuid) or one another machine's key
+// registration filled stays for an admin. Nothing goes into the approval
+// history: no one decided on this request.
+func (s *Server) closeAdmittedPendingEnrollment(id string, uuid []byte, clientIP string) {
+	key := "pending_device_" + id
+	raw, err := s.db.GetConfig(key)
+	if err != nil || raw == "" {
+		return
+	}
+	var request struct {
+		UUID         string `json:"uuid"`
+		RegisterUUID string `json:"register_uuid"`
+	}
+	if json.Unmarshal([]byte(raw), &request) != nil || request.UUID != "" {
+		return
+	}
+	if request.RegisterUUID != "" && !strings.EqualFold(request.RegisterUUID, fmt.Sprintf("%x", normalizePeerUUIDBytes(uuid))) {
+		return
+	}
+	if err := s.db.DeleteConfig(key); err != nil {
+		log.Printf("[signal] Enrollment: could not close the waiting request of the admitted %s: %v", id, err)
+		return
+	}
+	log.Printf("[signal] Enrollment: %s was admitted and registered its key; its waiting request is closed", id)
+	if s.auditLog != nil {
+		s.auditLog.Log("device_approved", clientIP, id, map[string]string{
+			"device_id": id, "ip": clientIP, "reason": "admitted before its request was decided",
+		})
+	}
+	if s.eventBus != nil {
+		s.eventBus.Publish(events.Event{
+			Type: "device_approved",
+			Data: map[string]string{"device_id": id},
 		})
 	}
 }

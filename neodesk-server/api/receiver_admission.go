@@ -149,6 +149,7 @@ func (s *Server) answerAdmission(w http.ResponseWriter, req *EnrollmentRequest, 
 		}
 		return
 	}
+	s.closeAdmittedRequest(req, clientIP, "quick_support:"+session)
 	resp := s.buildEnrollmentResponse("approved", req.DeviceID, "standard", "")
 	if token, err := s.issueEnrollmentDeviceToken(req.DeviceID); err == nil {
 		resp.DeviceToken = token
