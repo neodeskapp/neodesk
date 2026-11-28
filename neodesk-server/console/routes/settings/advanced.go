@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/advancedconfig"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -51,9 +52,33 @@ func (g *general) listFiles(w http.ResponseWriter, r *http.Request) {
 	kit.OK(w, r, g.files.ListFiles())
 }
 
+// SecretFileRefusal is the answer to an account that may not read or
+// write a file of the editor that holds the server's secrets.
+const SecretFileRefusal = "Only a super admin can open or save this file: it holds the server's secrets"
+
+// refuseSecretFile answers 403 and writes the refusal into the audit log
+// when the file with id holds the server's secrets
+// (advancedconfig.HoldsSecrets) and the account is no super admin, and
+// reports whether it did. Only the roles that hold every permission see
+// these files, as only they download a full backup, which holds them too
+// (settingsbackup.onlySuperAdmins): the session secret and the keys in
+// the env files would lift a server admin above its role (L387). A
+// server admin still lists every file of the editor and opens the others.
+func (g *general) refuseSecretFile(w http.ResponseWriter, r *http.Request, id, verb string) bool {
+	if !g.files.HoldsSecrets(id) || access.IsSuperAdminRole(kit.Access(r).Role) {
+		return false
+	}
+	_ = g.d.LogAction(r, "advanced_config_refused", "Refused to "+verb+" advanced config: "+id)
+	kit.Fail(w, r, http.StatusForbidden, SecretFileRefusal)
+	return true
+}
+
 // readFile answers GET /api/settings/advanced/files/{id}: one file with
 // its content.
 func (g *general) readFile(w http.ResponseWriter, r *http.Request) {
+	if g.refuseSecretFile(w, r, r.PathValue("id"), "read") {
+		return
+	}
 	content, err := g.files.ReadFile(r.PathValue("id"))
 	if err != nil {
 		if refuseFile(w, r, err) {
@@ -85,6 +110,9 @@ type writtenAnswer struct {
 // written.
 func (g *general) writeFile(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	if g.refuseSecretFile(w, r, id, "save") {
+		return
+	}
 	content := jsreq.Prop(jsreq.Body(r), "content")
 	var written *advancedconfig.Written
 	var pending *restart.Public
