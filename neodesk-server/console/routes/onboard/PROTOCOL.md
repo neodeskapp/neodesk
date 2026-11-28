@@ -396,7 +396,10 @@ RequestRelay, and the device's own RelayResponse after a punch that falls
 back to the relay, which carries the account that punch request named.
 The account comes from the session's own request only: never from an
 older pending entry of the same address, and never from the address a
-device's RelayResponse names.
+device's RelayResponse names. A RelayResponse without an id counts for a
+pending session only when it comes from that session's target; on a
+relay node, central refuses a second ticket of the same UUID for another
+account or console session.
 
 ### The caller secret
 
@@ -409,10 +412,17 @@ a relay node's ticket). The secret goes to the initiator only, in the
 `nd_caller_secret` field (1001) of the RelayResponse signal sends it, and
 only over a channel that is authenticated and encrypted: a TCP connection
 that did the secure handshake with the server key, or the console's
-bridge of the browser viewer. UDP, plain TCP and WebSocket connections get
-none, and signal clears any value a device put into its own
-RelayResponse. A retry of an active ticket gets a new secret, and only
-that one counts.
+bridge of a browser whose upgrade came over HTTPS (the bridge's proof
+says so, as the console's TRUST_PROXY setting reads it). UDP, plain TCP
+and WebSocket connections get none, and signal clears any value a device
+put into its own RelayResponse. The secret goes to the connection the
+request came on and to no other: the answer to a RequestRelay, or, for a
+ticket the device's RelayResponse makes, the connection the pending
+entry of the punch recorded; a connection that holds the address later
+gets the answer without it. A guest's bridge names the account that made
+the link but no console session, and its ticket gets no secret, so a
+guest is never vouched for. A retry of an active ticket gets a new
+secret, and only that one counts.
 
 The controller copies the secret into its LoginRequest
 (`nd_caller_secret`, 1001), which travels inside the encrypted peer
