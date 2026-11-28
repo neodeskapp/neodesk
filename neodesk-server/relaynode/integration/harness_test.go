@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
@@ -187,6 +188,7 @@ type server struct {
 	relayPort   int
 	relayPaired uuidLog // uuids the central relay paired
 	billing     *fakeBilling
+	audit       *audit.Logger // the server's event log
 	glue        *central.Glue
 	hubLogs     *logBuf
 	ctx         context.Context
@@ -226,7 +228,7 @@ func newServer(t *testing.T) *server {
 		t: t, dir: dir, db: database, kp: kp, cfg: cfg, ctx: ctx,
 		signalAddr: fmt.Sprintf("127.0.0.1:%d", cfg.SignalPort),
 		relayAddr:  cfg.RelayServers, relayPort: cfg.RelayPort,
-		billing: &fakeBilling{}, hubLogs: &logBuf{},
+		billing: &fakeBilling{}, audit: audit.NewLogger(""), hubLogs: &logBuf{},
 	}
 
 	s.sig = signal.New(cfg, kp, database)
@@ -254,7 +256,7 @@ func newServer(t *testing.T) *server {
 
 	glue, err := central.Start(ctx, central.Config{
 		Addr: "127.0.0.1:0", CertDir: dir, ServerPK: kp.PublicKeyBase64(),
-		DB: database, Billing: s.billing, Signal: s.sig,
+		DB: database, Billing: s.billing, Signal: s.sig, AuditLog: s.audit,
 		Hub:        hub.Config{Logf: s.hubLogs.Logf},
 		ProbeDelay: 50 * time.Millisecond,
 	})

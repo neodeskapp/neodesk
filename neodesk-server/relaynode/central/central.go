@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/hub"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
@@ -41,8 +42,16 @@ type Glue struct {
 	// node that reports one of those as its own address loses it, so no
 	// session meant for the central relay can be routed to it.
 	OwnRelay func(addr string) bool
+	// AuditLog is the server's event log, which the console's Server
+	// events read; nil writes node events to the process log only.
+	AuditLog AuditLog
 
 	probes probes
+}
+
+// AuditLog records server events (audit.Logger).
+type AuditLog interface {
+	Log(action audit.Action, actor, target string, details map[string]string)
 }
 
 // nodeAddr is addr unless it is one of the server's own relay addresses.
@@ -291,8 +300,17 @@ func (g *Glue) RevokeForPeer(peer string) {
 
 // ---- hub.Auditor ----
 
-// Audit logs node security events.
+// Audit records node security events in the server's event log: the
+// node is the target, the address the node connected from the actor.
 func (g *Glue) Audit(event string, fields map[string]string) {
+	if g.AuditLog != nil {
+		actor := fields["remote"]
+		if actor == "" {
+			actor = "relay_node"
+		}
+		g.AuditLog.Log(audit.Action(event), actor, fields["node_id"], fields)
+		return
+	}
 	var b strings.Builder
 	for k, v := range fields {
 		b.WriteString(" ")
