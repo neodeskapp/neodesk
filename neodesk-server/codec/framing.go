@@ -10,6 +10,7 @@ package codec
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -69,12 +70,25 @@ func encodeHeader(payloadLen int) []byte {
 	return buf
 }
 
+// ErrClosedBeforeFrame is in the error of a read whose connection closed
+// before the first byte of a frame: a port check or a peer that hung up
+// between frames. The error is still io.EOF too.
+var ErrClosedBeforeFrame = errors.New("codec: closed before a frame")
+
+type noFrame struct{ err error }
+
+func (e noFrame) Error() string   { return e.err.Error() }
+func (e noFrame) Unwrap() []error { return []error{e.err, ErrClosedBeforeFrame} }
+
 // readHeader reads the variable-length header from a TCP connection and returns
 // the header length and payload length.
 func readHeader(conn net.Conn) (headerLen int, payloadLen int, err error) {
 	// Read first byte to determine header size
 	var first [1]byte
 	if _, err := io.ReadFull(conn, first[:]); err != nil {
+		if errors.Is(err, io.EOF) {
+			err = noFrame{err}
+		}
 		return 0, 0, fmt.Errorf("codec: read first byte: %w", err)
 	}
 
