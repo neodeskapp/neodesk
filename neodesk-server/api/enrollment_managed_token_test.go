@@ -182,3 +182,46 @@ func TestLockedEnrollmentWithoutTokenIsRefused(t *testing.T) {
 		t.Fatalf("status = %d, want 403: %s", rec.Code, rec.Body.String())
 	}
 }
+
+// assertRequestClosedBy checks that the waiting request of device is gone
+// and its approval history names actor.
+func assertRequestClosedBy(t *testing.T, srv *Server, device, actor string) {
+	t.Helper()
+	if pending, _ := srv.db.GetConfig(pendingDevicePrefix + device); pending != "" {
+		t.Errorf("%s still waits for approval after it was admitted: %s", device, pending)
+	}
+	raw, _ := srv.db.GetConfig(enrollmentDecisionPrefix + device)
+	var decision enrollmentDecision
+	if err := json.Unmarshal([]byte(raw), &decision); err != nil {
+		t.Fatalf("approval history of %s: %q: %v", device, raw, err)
+	}
+	if decision.Status != "approved" || decision.Actor != actor || decision.IP != "198.51.100.7" {
+		t.Errorf("approval history of %s: %+v, want approved by %s from the queued address", device, decision, actor)
+	}
+}
+
+// queueLikeTheIDServer puts device into the approval queue as the ID server
+// does when a new device checks in in Managed mode (recordPendingEnrollment).
+func queueLikeTheIDServer(t *testing.T, srv *Server, device string) {
+	t.Helper()
+	entry := `{"device_id":"` + device + `","hostname":"","platform":"","version":"","ip":"198.51.100.7","created_at":"2026-11-28T09:00:00Z"}`
+	if err := srv.db.SetConfig(pendingDevicePrefix+device, entry); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A device the ID server queued when it checked in, before its registration
+// with an enrollment token arrived, leaves the queue once the token admits
+// it: the ID server refuses sessions to a device whose request is still
+// open, so it would be in the organization and still unreachable, and
+// still listed under Join requests.
+func TestManagedTokenAdmissionClosesTheQueuedRequest(t *testing.T) {
+	srv, token := enrollmentTokenFixture(t, config.EnrollmentModeManaged)
+	queueLikeTheIDServer(t, srv, "BD-QUEUED-TOKEN")
+
+	rec := registerWithToken(t, srv, "BD-QUEUED-TOKEN", token)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+	assertRequestClosedBy(t, srv, "BD-QUEUED-TOKEN", "token:test enrollment token")
+}

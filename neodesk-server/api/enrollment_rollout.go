@@ -81,6 +81,7 @@ func (s *Server) admitByRolloutToken(req *EnrollmentRequest, tok *db.DeviceToken
 		return false, "", ""
 	}
 	s.placeEnrolledDevice(tok, req.DeviceID, req.Group)
+	s.closeAdmittedRequest(req.DeviceID, clientIP, "token:"+tok.Name)
 	deviceToken, err := s.issueEnrollmentDeviceToken(req.DeviceID)
 	if err != nil {
 		// The computer is enrolled; it can get its token later with its key

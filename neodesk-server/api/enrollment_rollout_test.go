@@ -317,3 +317,16 @@ func TestRolloutTokenWithDeploy(t *testing.T) {
 		}
 	})
 }
+
+// A computer the ID server queued when it checked in leaves the queue once
+// a rollout token admits it, as with a token of one computer.
+func TestRolloutTokenClosesTheQueuedRequest(t *testing.T) {
+	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
+		id, token := f.rolloutToken(t, 2, f.lab, f.org)
+		queueLikeTheIDServer(t, f.srv, "ROLLQ001")
+		if code, resp := f.registerCode(t, "ROLLQ001", token); code != http.StatusOK || resp.Status != "approved" {
+			t.Fatalf("register: %d %+v", code, resp)
+		}
+		assertRequestClosedBy(t, f.srv, "ROLLQ001", "token:"+f.tokenRow(t, id).Name)
+	})
+}

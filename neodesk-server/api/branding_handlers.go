@@ -923,6 +923,7 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 		return false, "", ""
 	}
 	s.placeEnrolledDevice(tok, req.DeviceID, req.Group)
+	s.closeAdmittedRequest(req.DeviceID, clientIP, "token:"+tok.Name)
 	deviceToken, err := s.issueEnrollmentDeviceToken(req.DeviceID)
 	if err != nil {
 		// The device is enrolled; without a fresh credential it can still prove
@@ -936,6 +937,51 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 		})
 	}
 	return true, deviceToken, ""
+}
+
+// closeAdmittedRequest closes the approval request of a device that an
+// enrollment token, a rollout token or a quick support admission just
+// admitted; actor names it in the approval history. In Managed mode the ID server
+// queues a new device as soon as it checks in, which is usually before its
+// registration with the token arrives, and it refuses sessions to a device
+// whose request is still open (signal targetAcceptsInboundSession). The
+// token or admission is the approval, so the request goes to the approval
+// history with it as who decided, as with a deploy, and the device is
+// reachable at its next key registration.
+func (s *Server) closeAdmittedRequest(deviceID, clientIP, actor string) {
+	raw, err := s.db.GetConfig(pendingDevicePrefix + deviceID)
+	if err != nil || raw == "" {
+		return
+	}
+	if err := s.db.DeleteConfig(pendingDevicePrefix + deviceID); err != nil {
+		log.Printf("[API] Could not close the approval request of %s after its token admitted it: %v", deviceID, err)
+		return
+	}
+	pending := parsePendingEnrollmentMeta(raw)
+	if pending.IP == "" {
+		pending.IP = clientIP
+	}
+	s.storeEnrollmentDecision(enrollmentDecision{
+		DeviceID:   deviceID,
+		UUID:       pending.UUID,
+		Hostname:   pending.Hostname,
+		Platform:   pending.Platform,
+		Version:    pending.Version,
+		DeviceType: pending.DeviceType,
+		BundleID:   pending.BundleID,
+		Tags:       normalizeEnrollmentTags(pending.Tags),
+		IP:         pending.IP,
+		Status:     "approved",
+		DecidedAt:  timeNowISO(),
+		CreatedAt:  pending.CreatedAt,
+		Actor:      actor,
+	})
+	if s.eventBus != nil {
+		s.eventBus.Publish(events.Event{
+			Type: "device_approved",
+			Data: map[string]string{"device_id": deviceID, "sync_mode": "standard"},
+		})
+	}
 }
 
 // handleDeviceRegisterStatus lets the client poll its enrollment status.
