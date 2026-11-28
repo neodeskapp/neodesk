@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
@@ -217,5 +218,29 @@ func TestTheAPIThroughANodeSeesTheComputer(t *testing.T) {
 	}
 	if seen := <-got; !strings.HasPrefix(seen, "10.3.0.") || !strings.HasSuffix(seen, " xff=") {
 		t.Fatalf("API saw %q, want the computer's 10.3.0.x address and no X-Forwarded-For", seen)
+	}
+}
+
+// TestAForwardingNodeStartsWithoutARefusedForward: a node with forwarding
+// opens its UDP forwarding connection only once its control connection is
+// up. Before, it asked first and central refused it as not online, which
+// put a refusal into the node's log and the server event log at every
+// start of every such node.
+func TestAForwardingNodeStartsWithoutARefusedForward(t *testing.T) {
+	s := newServer(t)
+	site := s.site("Site C", "10.3.0.0/16")
+	dir := t.TempDir()
+	first := s.startNode(site, &nodeOpts{forward: true, claim: claimOn("10.3.0"), dataDir: dir})
+	first.stop()
+	// The restart, over a slow control connection: the hub has the node
+	// online only 300 ms after its forward listeners are up
+	proxy := &controlProxy{helloDelay: 300 * time.Millisecond}
+	c := s.startNode(site, &nodeOpts{forward: true, claim: claimOn("10.3.0"), control: proxy, dataDir: dir})
+	time.Sleep(300 * time.Millisecond)
+	if strings.Contains(c.logs.String(), "UDP forwarding:") {
+		t.Fatalf("the node's forwarding failed at its start:\n%s", c.logs.String())
+	}
+	if n := len(s.audit.RecentByAction(audit.Action("relay_node.forward_refused"), 10)); n != 0 {
+		t.Fatalf("%d forward refusals in the server event log at the node's start", n)
 	}
 }

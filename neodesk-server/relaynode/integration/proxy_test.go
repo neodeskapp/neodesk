@@ -23,6 +23,9 @@ import (
 // authorize frames, so the node never acks them.
 type controlProxy struct {
 	dropAuthorize atomic.Bool
+	// helloDelay holds back the node's hello on the control connection,
+	// as a slow link does; the node's other connections pass at once
+	helloDelay time.Duration
 
 	ln      net.Listener
 	mu      sync.Mutex
@@ -99,10 +102,23 @@ func (p *controlProxy) serve(raw net.Conn, hubAddr string, centralCert, nodeCert
 		raw.Close()
 		upRaw.Close()
 	}
-	// node -> hub as it is
+	// node -> hub as it is, the hello after helloDelay
 	go func() {
+		defer closeBoth()
+		f, err := wire.ReadFrame(down)
+		if err != nil {
+			return
+		}
+		if f.Type == wire.TypeHello {
+			time.Sleep(p.helloDelay)
+		}
+		buf := make([]byte, 4+len(f.Body))
+		binary.BigEndian.PutUint32(buf, uint32(len(f.Body)))
+		copy(buf[4:], f.Body)
+		if _, err := up.Write(buf); err != nil {
+			return
+		}
 		io.Copy(up, down)
-		closeBoth()
 	}()
 	// hub -> node frame by frame
 	defer closeBoth()

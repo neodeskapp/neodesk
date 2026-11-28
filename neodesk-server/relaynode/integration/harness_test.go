@@ -359,6 +359,9 @@ type nodeOpts struct {
 	// here are all on loopback, which central refuses)
 	forward bool
 	claim   func(net.Addr) string
+	// dataDir starts the node from an earlier node's data folder (its
+	// key and enrollment): a restart
+	dataDir string
 }
 
 // startNode enrolls a relay node with a token of the site and waits until
@@ -369,7 +372,10 @@ func (s *server) startNode(siteID string, o *nodeOpts) *node {
 	if o == nil {
 		o = &nodeOpts{}
 	}
-	dataDir := t.TempDir()
+	dataDir := o.dataDir
+	if dataDir == "" {
+		dataDir = t.TempDir()
+	}
 	key, _, err := wire.LoadOrGenerateKey(filepath.Join(dataDir, agent.KeyFileName))
 	if err != nil {
 		t.Fatal(err)

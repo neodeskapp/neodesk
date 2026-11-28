@@ -275,12 +275,23 @@ func (f *forwarder) readUDP(ctx context.Context) {
 }
 
 // keepUDPChannel keeps the UDP forwarding connection to central open,
-// reopening it with backoff, and delivers central's datagrams.
+// reopening it with backoff, and delivers central's datagrams. It opens
+// it only while the control connection is up: central takes forwarded
+// traffic only from a node it has online, and refuses (and audits) the
+// rest.
 func (f *forwarder) keepUDPChannel(ctx context.Context) {
 	defer f.wg.Done()
 	a := f.a
 	backoff := a.cfg.BackoffMin
 	for ctx.Err() == nil {
+		if !a.controlUp() {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(controlUpPoll):
+			}
+			continue
+		}
 		opened, err := f.udpSession(ctx)
 		if ctx.Err() != nil {
 			return
