@@ -209,6 +209,24 @@ func (nc *nodeConn) handle(f wire.Frame) {
 		if pe, ok := h.cfg.Events.(ProbeEvents); ok {
 			pe.NodeProbed(nc.nodeID, m.Results)
 		}
+	case wire.TypeLegFailed:
+		var m wire.LegFailed
+		if f.Decode(&m) != nil || m.UUID == "" {
+			return
+		}
+		h.mu.Lock()
+		peer := ""
+		if t := h.state(nc.nodeID).tickets[m.UUID]; t != nil && t.leg == wire.LegDial && !t.live {
+			peer = t.legPeer
+			t.legPeer = "" // one report per ticket
+		}
+		h.mu.Unlock()
+		if peer == "" {
+			return
+		}
+		if le, ok := h.cfg.Events.(LegEvents); ok {
+			le.NodeLegFailed(nc.nodeID, peer)
+		}
 	default:
 		// types of newer nodes
 	}

@@ -2,21 +2,22 @@ package wire
 
 // Message types. N: node to central, C: central to node.
 const (
-	TypeHello     = "hello"     // N
-	TypeWelcome   = "welcome"   // C
-	TypeError     = "error"     // C, then close
-	TypeAuthorize = "authorize" // C
-	TypeAck       = "ack"       // N
-	TypeRevoke    = "revoke"    // C
-	TypeEnd       = "end"       // C
-	TypeStarted   = "started"   // N
-	TypeEnded     = "ended"     // N
-	TypeStats     = "stats"     // N
-	TypeCancel    = "cancel"    // C
-	TypeProbe     = "probe"     // C
-	TypeProbed    = "probed"    // N
-	TypePing      = "ping"      // C
-	TypePong      = "pong"      // N
+	TypeHello     = "hello"      // N
+	TypeWelcome   = "welcome"    // C
+	TypeError     = "error"      // C, then close
+	TypeAuthorize = "authorize"  // C
+	TypeAck       = "ack"        // N
+	TypeRevoke    = "revoke"     // C
+	TypeEnd       = "end"        // C
+	TypeStarted   = "started"    // N
+	TypeEnded     = "ended"      // N
+	TypeStats     = "stats"      // N
+	TypeCancel    = "cancel"     // C
+	TypeProbe     = "probe"      // C
+	TypeProbed    = "probed"     // N
+	TypeLegFailed = "leg_failed" // N
+	TypePing      = "ping"       // C
+	TypePong      = "pong"       // N
 )
 
 // Error codes central sends before it closes.
@@ -194,6 +195,16 @@ type Probed struct {
 }
 
 func (Probed) Type() string { return TypeProbed }
+
+// LegFailed says the node's dial of the other node's leg listener for
+// uuid failed (role dial), so central checks that direction again at once
+// instead of at the next probe round. Central of an older release ignores
+// it.
+type LegFailed struct {
+	UUID string `json:"uuid"`
+}
+
+func (LegFailed) Type() string { return TypeLegFailed }
 
 // Ping asks for a Pong.
 type Ping struct{}

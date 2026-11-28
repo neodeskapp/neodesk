@@ -112,6 +112,9 @@ func (h *Hub) push(ctx context.Context, nodeID, uuid, initiator, target string, 
 	tk := &ticket{initiator: initiator, target: target, account: account, session: session, expires: expires}
 	if leg != nil {
 		tk.leg = leg.Role
+		if leg.Role == wire.LegDial {
+			tk.legPeer = leg.PeerKey
+		}
 	}
 	n.tickets[uuid] = tk
 	h.sessions[uuid] = nodeID

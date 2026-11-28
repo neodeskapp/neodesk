@@ -218,6 +218,7 @@ func (a *Agent) dialLeg(uuid, addr, keyB64 string) {
 	if err != nil {
 		a.cfg.Logf("[node] Leg of UUID %s to %s failed: %v", shortUUID(uuid), addr, err)
 		a.gate.cancel(uuid)
+		a.reportNow(wire.LegFailed{UUID: uuid})
 		if a.srv != nil {
 			a.srv.DropPending(uuid)
 		}

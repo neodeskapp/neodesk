@@ -327,6 +327,7 @@ var (
 	_ hub.Events               = (*Glue)(nil)
 	_ hub.ConnectEvents        = (*Glue)(nil)
 	_ hub.ProbeEvents          = (*Glue)(nil)
+	_ hub.LegEvents            = (*Glue)(nil)
 	_ hub.Auditor              = (*Glue)(nil)
 	_ signal.SiteRouter        = (*Glue)(nil)
 	_ signal.ForwardRouter     = (*Glue)(nil)

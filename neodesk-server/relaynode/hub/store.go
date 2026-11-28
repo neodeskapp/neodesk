@@ -94,6 +94,13 @@ type ProbeEvents interface {
 	NodeProbed(nodeID string, results []wire.ProbeResult)
 }
 
+// LegEvents is optional on Events: the node failed to dial the leg
+// listener of the node with peerKey for a session it held a dial ticket
+// of. Only the hub's own ticket names the peer, never the node's report.
+type LegEvents interface {
+	NodeLegFailed(nodeID, peerKey string)
+}
+
 // Auditor records security events: enrollment, failed authentication,
 // ticket pushes in aggregate, revocation. Fields never hold secrets.
 type Auditor interface {
