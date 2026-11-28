@@ -162,3 +162,37 @@ func TestUnattendedCallerFindsASessionOnARelayNode(t *testing.T) {
 		t.Fatalf("on a relay node: %d %s, want 200 via desktop for account 5", status, body)
 	}
 }
+
+// TestUnattendedCallerRefusesAnUnreadablePolicy: an organization policy
+// that isn't JSON or has an operator list of another shape refuses with
+// 500 instead of counting as "no rule" (security review): a skipped
+// operator list would let every account in.
+func TestUnattendedCallerRefusesAnUnreadablePolicy(t *testing.T) {
+	for name, c := range map[string]struct{ key, value, want string }{
+		"a security group that is no JSON": {"policy_security", `{"allowed_operators":`, "internal"},
+		"operators as text":                {"policy_security", `{"allowed_operators":"anna"}`, "policy_invalid"},
+		"a mode that is no text":           {"policy_connection", `{"mode":3}`, "policy_invalid"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv, database := newInternalServer(t, nil)
+			now := time.Unix(1_800_000_000, 0)
+			srv.now = func() time.Time { return now }
+			srv.signinLiveFn = func(uuid string) (relay.LivePair, bool) {
+				return relay.LivePair{Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "c", Since: now.Add(-time.Second)}, uuid == "u-bad"
+			}
+			if err := database.CreateOrganization(&db.Organization{ID: "org-bad", Name: "Org bad", Slug: "org-bad"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-bad", DeviceID: "PEERAAA1"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.SetOrgSetting("org-bad", c.key, c.value); err != nil {
+				t.Fatal(err)
+			}
+			status, body := asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"u-bad"}`)
+			if status != http.StatusInternalServerError || !strings.Contains(body, c.want) {
+				t.Fatalf("%d %s, want 500 %s", status, body, c.want)
+			}
+		})
+	}
+}

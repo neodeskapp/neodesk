@@ -101,7 +101,20 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
 		return
 	}
-	mode, operators := unattended.OrgInputs(s.orgPoliciesOf(orgID))
+	// An organization policy that can't be read, or has another shape than
+	// the policy check stores, refuses: guessing could let everyone in
+	policies, err := s.orgPoliciesOf(orgID)
+	if err != nil {
+		log.Printf("[unattended] organization policy of %s: %v", device, err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
+		return
+	}
+	mode, operators, err := unattended.OrgInputs(policies)
+	if err != nil {
+		log.Printf("[unattended] organization policy of %s: %v", device, err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "policy_invalid"})
+		return
+	}
 	if operators == nil {
 		operators = []string{}
 	}
