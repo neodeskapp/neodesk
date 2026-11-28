@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"strings"
 	"sync"
 	"time"
 
@@ -342,6 +343,7 @@ func (s *Service) ActivateRelay(relayUUID string) {
 		OperatorID:           meta.OperatorID,
 		OperatorName:         meta.OperatorName,
 		DeviceID:             meta.DeviceID,
+		DeviceName:           s.deviceName(meta.DeviceID),
 		RelayUUID:            relayUUID,
 		Transport:            "rustdesk",
 		Status:               StatusActive,
@@ -546,6 +548,19 @@ func (s *Service) SubmitWorkReport(sessionID, operatorID, summary, category, tic
 	}
 	sess.Status = StatusClosed
 	return s.db.UpdateBillingSession(sess)
+}
+
+// deviceName is the name the console shows for a device: the alias set in
+// the console, else the hostname it reports; "" for an unknown device.
+func (s *Service) deviceName(id string) string {
+	p, err := s.db.GetPeer(id)
+	if err != nil || p == nil {
+		return ""
+	}
+	if name := strings.TrimSpace(p.DisplayName); name != "" {
+		return name
+	}
+	return strings.TrimSpace(p.Hostname)
 }
 
 func roundUpMinutes(seconds, roundMin int) int {
