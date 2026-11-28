@@ -353,8 +353,10 @@
 														ticket.reporter
 													)}{:else}<User user={c.author || null} avatar size="sm" />{/if},</span
 											>
-											<Time value={c.created_at} />{#if c.is_internal}, <span class="internal-label"
-													>{t('tickets.internal_label')}</span
+											<!-- So is the comma after the time of an internal note -->
+											<span class="comment-when"
+												><Time value={c.created_at} />{#if c.is_internal},{/if}</span
+											>{#if c.is_internal}<span class="internal-label">{t('tickets.internal_label')}</span
 												>{/if}
 										</span>
 										<p class="ticket-text">{c.body}</p>
