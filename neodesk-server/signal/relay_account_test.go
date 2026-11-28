@@ -16,9 +16,11 @@ import (
 
 // TestRelayTicketNamesThePanelAccount: the relay ticket of a session the
 // panel's web client opens for a signed-in account names that account,
-// and the session is live under it once both sides claimed the ticket. A
-// saved sign-in is handed out only to the account whose own session is
-// live (L469).
+// as the pending entry of its punch recorded it, and the session is live
+// under it once both sides claimed the ticket. Without such an entry the
+// address a device's RelayResponse names gives no account, also when a
+// signed-in web client sits at that address (security review): the
+// device chooses that address.
 func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 	srv, _ := newTestSignalServer(t, config.EnrollmentModeOpen)
 	initiatorAddr := udpAddr("127.0.0.1", 51857)
@@ -37,24 +39,50 @@ func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 	}()
 	srv.tcpPunchConns.Store(normalizeAddrKey(initiatorAddr.String()), &tcpPunchConn{conn: server, createdAt: time.Now()})
 	srv.panelConns.Store(normalizeAddrKey(initiatorAddr.String()), &panelConn{conn: server, userID: 42})
-
-	const relayUUID = "l469-panel-account-uuid"
-	srv.handleRelayResponseForward(&pb.RendezvousMessage{
-		Union: &pb.RendezvousMessage_RelayResponse{
-			RelayResponse: &pb.RelayResponse{
-				SocketAddr: cryptopkg.EncodeAddr(initiatorAddr),
-				Uuid:       relayUUID,
-				Union:      &pb.RelayResponse_Id{Id: "TGTSIGNIN1"},
+	forward := func(relayUUID string) relay.LivePair {
+		t.Helper()
+		srv.handleRelayResponseForward(&pb.RendezvousMessage{
+			Union: &pb.RendezvousMessage_RelayResponse{
+				RelayResponse: &pb.RelayResponse{
+					SocketAddr: cryptopkg.EncodeAddr(initiatorAddr),
+					Uuid:       relayUUID,
+					Union:      &pb.RelayResponse_Id{Id: "TGTSIGNIN1"},
+				},
 			},
-		},
-	}, targetAddr)
-
-	if !relay.ClaimRelayPair(relayUUID) || !relay.ClaimRelayPair(relayUUID) {
-		t.Fatal("both sides claim the ticket")
+		}, targetAddr)
+		if !relay.ClaimRelayPair(relayUUID) || !relay.ClaimRelayPair(relayUUID) {
+			t.Fatal("both sides claim the ticket")
+		}
+		pair, ok := relay.New(nil).Live(relayUUID)
+		if !ok {
+			t.Fatal("the session is not live")
+		}
+		return pair
 	}
-	pair, ok := relay.New(nil).Live(relayUUID)
-	if !ok || pair.Account != 42 || pair.Target != "TGTSIGNIN1" || pair.Initiator != panelWebRemoteInitiatorID {
-		t.Fatalf("live session %+v %v, want account 42 to TGTSIGNIN1 from %s", pair, ok, panelWebRemoteInitiatorID)
+
+	if pair := forward("panel-account-no-pending"); pair.Account != 0 || pair.Initiator != panelWebRemoteInitiatorID {
+		t.Fatalf("without a pending entry: %+v, want no account", pair)
+	}
+
+	// What the web client's punch request records
+	srv.storePendingRelayFor("TGTSIGNIN1", initiatorAddr, initiatorAddr, "", panelWebRemoteInitiatorID, 42, "console-42")
+	if pair := forward("l469-panel-account-uuid"); pair.Account != 42 || pair.ConsoleSession != "console-42" || pair.Target != "TGTSIGNIN1" || pair.Initiator != panelWebRemoteInitiatorID {
+		t.Fatalf("live session %+v, want account 42 to TGTSIGNIN1 from %s", pair, panelWebRemoteInitiatorID)
+	}
+}
+
+// TestAPendingEntryKeepsNoAccountOfAnEarlierOne: a later punch from the
+// same address without an account (a guest's bridge on a reused loopback
+// port: every web viewer is panel-web-remote) does not inherit the
+// account an earlier entry of that address named (security review).
+func TestAPendingEntryKeepsNoAccountOfAnEarlierOne(t *testing.T) {
+	srv, _ := newTestSignalServer(t, config.EnrollmentModeOpen)
+	addr := udpAddr("127.0.0.1", 51900)
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 42, "console-42")
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 0, "")
+	p := srv.getPendingRelay("TGTGUEST1", addr)
+	if p == nil || p.account != 0 || p.consoleSession != "" {
+		t.Fatalf("the guest's entry %+v inherited the staff account", p)
 	}
 }
 

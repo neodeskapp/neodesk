@@ -2179,7 +2179,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	initiatorID := ""
 	// The account behind the punch request goes on the ticket, as at
 	// RequestRelay: the desktop app's client token, or the web client's
-	// proof (also read from its connection below)
+	// proof, as the pending entry of the punch recorded them
 	var account int64
 	consoleSession := ""
 	if pending != nil {
@@ -2206,8 +2206,10 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 			log.Printf("[signal] RelayResponse forward: resolved initiator %s to peer %s via IP lookup", initiatorAddr, initiatorID)
 		}
 	}
-	if account == 0 || pending == nil || initiatorID != pending.initiatorID {
-		account, consoleSession = s.panelAccount(initiatorAddr), s.panelSession(initiatorAddr)
+	// Only the pending entry of this session names an account: never the
+	// address the device's answer names, which could be anyone's
+	if pending == nil || initiatorID != pending.initiatorID {
+		account, consoleSession = 0, ""
 	}
 	if targetID == "" || initiatorID == "" {
 		log.Printf("[signal] RelayResponse forward: refusing uuid=%q — unresolved pair (initiator=%q target=%q sender=%s)",

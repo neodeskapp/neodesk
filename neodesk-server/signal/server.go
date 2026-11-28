@@ -60,7 +60,9 @@ type pendingUUID struct {
 	// (controllerAccount: the web client's proof or the desktop app's
 	// client token; 0 for none) and consoleSession the console session
 	// the web client's proof named, so a relay ticket the target's
-	// RelayResponse makes later names them like one made at RequestRelay
+	// RelayResponse makes later names them like one made at RequestRelay.
+	// They come from that request only: a later entry for the same
+	// endpoint (a guest's bridge on a reused port) never inherits them
 	account        int64
 	consoleSession string
 }
@@ -1366,9 +1368,6 @@ func (s *Server) storePendingRelayFor(targetID string, correlationAddr, advertis
 			}
 			if entry.targetID == "" {
 				entry.targetID = old.targetID
-			}
-			if entry.account == 0 && entry.initiatorID == old.initiatorID {
-				entry.account, entry.consoleSession = old.account, old.consoleSession
 			}
 			if entry.correlationAddr == "" {
 				entry.correlationAddr = old.correlationAddr
