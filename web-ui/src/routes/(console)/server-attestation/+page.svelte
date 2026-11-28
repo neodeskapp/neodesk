@@ -355,11 +355,6 @@
 								<div class="badge" title={previewTitle}>
 									<span class="badge-brand">{brand || session.appName}</span>
 									<span class="badge-tier">{previewTier}</span>
-									{#if result?.maxConnections}
-										<span class="badge-conn"
-											>{formatNumber(result.maxConnections)} {t('server_attestation.connections_short')}</span
-										>
-									{/if}
 								</div>
 								<p class="hint">{t('server_attestation.badge_hover', { title: previewTitle })}</p>
 							</div>
@@ -476,8 +471,7 @@
 		background: var(--bg);
 		color: var(--text);
 	}
-	.badge-brand,
-	.badge-conn {
+	.badge-brand {
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 	}

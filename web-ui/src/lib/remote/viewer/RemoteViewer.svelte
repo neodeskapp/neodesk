@@ -210,8 +210,8 @@
 				keyboardLockNoted = true;
 				toast.info(
 					tf(
-						'remote_viewer.no_keyboard_lock_keys',
-						'This browser keeps some shortcuts for itself, also in full screen: Ctrl+W, Ctrl+T, Ctrl+N, the Windows key, and Esc leaves full screen. Keys sends the Windows key, Alt+Tab and Ctrl+Alt+Del to the remote computer.'
+						'remote_viewer.no_keyboard_lock',
+						'This browser keeps some shortcuts for itself, also in full screen: Ctrl+W, Ctrl+T, Ctrl+N, the Windows key, and Esc leaves full screen. Keyboard sends the Windows key, Alt+Tab and Ctrl+Alt+Del to the remote computer.'
 					)
 				);
 			}

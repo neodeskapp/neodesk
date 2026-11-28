@@ -81,6 +81,11 @@ export function matches(t: Pick<Target, 'name' | 'host' | 'url'>, query: string)
 	return [t.name, t.host, t.url].some((v) => v.toLowerCase().includes(q));
 }
 
+/** The key of a "{count} checks" sentence: its _one form for a single check */
+export function checksKey(key: string, count: number): string {
+	return count === 1 ? `${key}_one` : key;
+}
+
 /** "4 targets. 1 down. 2 not checked yet. Average response time 12 ms. 3 shown." */
 export function countLine(targets: Target[], searching: boolean, shown: number): Sentence[] {
 	if (!targets.length) return [];

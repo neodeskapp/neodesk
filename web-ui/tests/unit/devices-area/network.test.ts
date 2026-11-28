@@ -4,6 +4,7 @@ import { Target } from '../../../src/lib/api/network.ts';
 import {
 	address,
 	checkLabel,
+	checksKey,
 	cleanHost,
 	countLine,
 	formBody,
@@ -200,5 +201,14 @@ describe('response times', () => {
 		expect(p?.withDay).toBe(true);
 		expect(p?.min).toBeNull();
 		expect(rttPoints([], parseDate)).toBeNull();
+	});
+});
+
+describe('check counts', () => {
+	test('one check takes the _one sentence, every other count the plural one', () => {
+		expect(checksKey('network.rtt_summary', 1)).toBe('network.rtt_summary_one');
+		expect(checksKey('network.history_count', 1)).toBe('network.history_count_one');
+		expect(checksKey('network.rtt_summary', 2)).toBe('network.rtt_summary');
+		expect(checksKey('network.rtt_summary_none', 0)).toBe('network.rtt_summary_none');
 	});
 });

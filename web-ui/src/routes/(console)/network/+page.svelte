@@ -25,6 +25,7 @@
 	import {
 		address,
 		checkLabel,
+		checksKey,
 		countLine,
 		intervalLabel,
 		intervalSeconds,
@@ -483,12 +484,17 @@
 						<States message={t('network.no_history_yet')} />
 					{:else if rtt.min === null}
 						<!-- Nothing to draw: say so instead of an empty plot -->
-						<States message={t('network.rtt_summary_none', { count: rtt.values.length, since: rttSince })} />
+						<States
+							message={t(checksKey('network.rtt_summary_none', rtt.values.length), {
+								count: rtt.values.length,
+								since: rttSince
+							})}
+						/>
 					{:else}
 						<Chart
 							kind="line"
 							label={t('network.rtt_label', { name: rttTarget?.name ?? '' })}
-							summary={t('network.rtt_summary', {
+							summary={t(checksKey('network.rtt_summary', rtt.values.length), {
 								count: rtt.values.length,
 								since: rttSince,
 								down: rtt.down,

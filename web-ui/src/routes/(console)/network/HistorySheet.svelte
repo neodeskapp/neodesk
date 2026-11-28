@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { targetHistory, type HistoryEntry, type Target } from '#lib/api/network.ts';
-	import { address } from '#lib/devices-area/network.ts';
+	import { address, checksKey } from '#lib/devices-area/network.ts';
 	import { parseDate, formatDate } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -103,7 +103,10 @@
 		{:else if !entries.length}
 			<States message={t('network.no_history_yet')} />
 		{:else}
-			<CountLine text={t('network.history_count')} values={{ count: entries.length, down }} />
+			<CountLine
+				text={t(checksKey('network.history_count', entries.length))}
+				values={{ count: entries.length, down }}
+			/>
 			<Table
 				rows={entries}
 				{columns}

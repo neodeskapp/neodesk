@@ -2,7 +2,8 @@
   Translations (/languages, server.config): how complete each language
   file is, and every text of one language next to English (#<code> opens
   that language; Back and the browser's back return to the list). Read
-  only: texts are changed in lang/<code>.json on the server. Old page:
+  only: the language files are built into the console, or read from
+  CONSOLE_LANG_DIR (or CONSOLE_STATIC_DIR/lang) when that is set. Old page:
   views/languages.ejs, public/js/languages.js.
   The one settings template (SettingsPage, full width, no save line: the
   page only shows): it says where your own language is changed (Your
@@ -339,7 +340,7 @@
 		<p class="page-note">
 			{tf(
 				'languages.page_only_shows',
-				'This page only shows the language files; texts are changed in the files on the server. To change the language you see, open'
+				'This page only shows the language files. They are built into the console, unless CONSOLE_LANG_DIR or CONSOLE_STATIC_DIR points to a folder of your own. To change the language you see, open'
 			)}
 			<a href={link('/account#preferences-language')}
 				>{tf('languages.page_own_link', 'Your account › Preferences')}</a
