@@ -60,6 +60,9 @@ type ClientAPIOptions struct {
 	InsecureAPI bool
 	// TrustProxy decides the client's address, as TRUST_PROXY did there.
 	TrustProxy httpx.TrustProxy
+	// ClientIP, when set, is the client's address for the rate limits and
+	// the address the API gets, in place of TrustProxy's rule.
+	ClientIP func(r *http.Request) string
 	// Now is the clock of the rate limiters. nil means time.Now.
 	Now func() time.Time
 	// WriteStall is how long every 64 KB of an answer may take to reach
@@ -97,6 +100,10 @@ func NewClientAPI(opts ClientAPIOptions) *ClientAPI {
 		c.writeStall = clientWriteStall
 	}
 	d := *opts.Deps
+	clientIP := opts.ClientIP
+	if clientIP == nil {
+		clientIP = opts.TrustProxy.ClientIP
+	}
 	d.Early = c.router
 	d.Router = kit.NewRouter()
 	if !opts.Proxy {
@@ -108,7 +115,7 @@ func NewClientAPI(opts ClientAPIOptions) *ClientAPI {
 		register(&d)
 	}
 	if opts.Proxy {
-		c.forward = newAPIForward(opts.APIOrigin, opts.InsecureAPI, opts.TrustProxy.ClientIP)
+		c.forward = newAPIForward(opts.APIOrigin, opts.InsecureAPI, clientIP)
 		c.forward.api = opts.API
 	}
 	var bundle = d.I18n
@@ -143,7 +150,7 @@ func NewClientAPI(opts ClientAPIOptions) *ClientAPI {
 	}
 	// In proxy mode a request still waiting for the server's API when the
 	// port's time is up gets 504, as the forward's own timeout answers
-	stack := limits.WANStack(limits.WANOptions{ClientIP: trust.ClientIP, Now: opts.Now, GatewayTimeout: opts.Proxy})(inner)
+	stack := limits.WANStack(limits.WANOptions{ClientIP: clientIP, Now: opts.Now, GatewayTimeout: opts.Proxy})(inner)
 	c.handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		Served(r)
 		if r.Method == http.MethodConnect {

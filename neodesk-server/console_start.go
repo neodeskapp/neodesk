@@ -89,6 +89,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		Settings:    rt.settingsBus(),
 		KV:          sharedKV,
 		Data:        database,
+		ClientIP:    cfg.ClientIP,
 	})
 	if err != nil {
 		_ = sdb.Close()

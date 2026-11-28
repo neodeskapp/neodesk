@@ -118,6 +118,12 @@ type heartbeatAnswer struct {
 // and asks for system information (sysinfo: true) when it has none or none
 // from the last hour. A heartbeat without the device's uuid, or with
 // another, is answered as one of an unknown device, banned or not.
+//
+// This is the heartbeat of stock RustDesk clients and of the client API
+// port in local mode (RUSTDESK_API_PROXY=false), as the old console had it.
+// A NeoDesk app's sealed heartbeat (neodesk_envelope) never gets here on
+// the console's port: only the server's API opens and answers it, and the
+// port hands it there first (console/deviceapi.go).
 func (h *handlers) heartbeat(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	body := kit.Body(r)
