@@ -392,7 +392,11 @@ func (s *Server) handleConn(conn net.Conn) {
 	// Read the relay request directly — no KeyExchange for relay
 	msg, err := codec.ReadRawProto(conn, config.RelayPairTimeout)
 	if err != nil {
-		log.Printf("[relay] ReadRawProto failed from %s: %v", conn.RemoteAddr(), err)
+		// Closed before the first byte: a port check (health check, nc -z,
+		// load balancer), not a failed client
+		if !errors.Is(err, codec.ErrClosedBeforeFrame) {
+			log.Printf("[relay] ReadRawProto failed from %s: %v", conn.RemoteAddr(), err)
+		}
 		conn.Close()
 		return
 	}
