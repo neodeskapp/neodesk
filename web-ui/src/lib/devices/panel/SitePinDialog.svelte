@@ -1,8 +1,8 @@
 <!--
   Pin a device to a site, or take its pin away so its folder or its
   address decide again. One question, so a small centred dialog. The sites
-  are the ones the account sees; the server refuses a site of another
-  organization than the device's and says so.
+  are the ones the account sees of the device's organization, since the
+  server refuses a site of another organization.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -23,10 +23,12 @@
 		deviceName: string;
 		/** The site the device is pinned to now, "" for none */
 		pinned: string;
+		/** The device's organization, "" for none; undefined from a server that doesn't say */
+		org?: string;
 		onclose: () => void;
 	}
 
-	let { deviceId, deviceName, pinned, onclose }: Props = $props();
+	let { deviceId, deviceName, pinned, org, onclose }: Props = $props();
 
 	let sites = $state.raw<Site[] | null>(null);
 	let loadError = $state<string | null>(null);
@@ -45,7 +47,10 @@
 
 	const options = $derived([
 		{ value: '', label: t('sites.pin_none') },
-		...(sites ?? []).map((s) => ({ value: s.id, label: s.org_name ? `${s.name} (${s.org_name})` : s.name }))
+		/* The current pin stays listed even when it is a site of another organization */
+		...(sites ?? [])
+			.filter((s) => org === undefined || s.org_id === org || s.id === pinned)
+			.map((s) => ({ value: s.id, label: s.org_name ? `${s.name} (${s.org_name})` : s.name }))
 	]);
 
 	const form = createForm({

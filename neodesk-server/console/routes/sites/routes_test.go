@@ -466,6 +466,16 @@ func TestPins(t *testing.T) {
 	if !strings.Contains(detail, `"site":{"id":"`+office.ID+`","name":"Office"},"site_pin":{"id":"`+office.ID+`","name":"Office"},"site_source":"pin"`) {
 		t.Errorf("device detail: %s", detail)
 	}
+	// The detail names the device's organization, whose sites alone take its pin
+	if !strings.Contains(detail, `"site_org":""`) {
+		t.Errorf("device B without an organization: %s", detail)
+	}
+	if err := w.data.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-south", DeviceID: "A"}); err != nil {
+		t.Fatal(err)
+	}
+	if detailA := admin.Do("GET", "/api/devices/A", "").Body; !strings.Contains(detailA, `"site_org":"org-south"`) {
+		t.Errorf("device A of South: %s", detailA)
+	}
 	if l := list(t, admin); names(l.Sites) != "Office,South" || l.Sites[0].Devices != 1 || l.Sites[1].Devices != 0 {
 		t.Errorf("devices at the sites: %+v", l.Sites)
 	}
