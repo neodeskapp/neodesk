@@ -39,6 +39,9 @@ func init() {
 	ends := contract.Roles("signed-out", "admin")
 	// The roles with server.config, and operator for a refusal
 	writers := contract.Roles("server_admin", "super_admin", "admin")
+	// The roles that open and save the editor's files that hold secrets
+	// (advancedconfig.HoldsSecrets): server.config and a super admin role
+	secretWriters := contract.Roles("super_admin", "admin")
 	readers := contract.Roles("operator", "server_admin", "super_admin", "admin")
 	refused := contract.Roles("signed-out", "operator", "global_admin")
 
@@ -343,7 +346,9 @@ func init() {
 		// data/.session_secret: in the first writer's turn the file is new,
 		// so cancelling the transaction cannot undo it (the rollback gets
 		// no backup) and the transaction fails; it is completed. The next
-		// save makes a backup, and cancelling puts it back.
+		// save makes a backup, and cancelling puts it back. The file holds
+		// a secret, so a server admin is refused reading and saving it and
+		// the chain runs for the super admin roles.
 		contract.Case{Name: "advanced-files", Path: "/api/settings/advanced/files", Roles: readers},
 		contract.Case{Name: "advanced-file-unknown", Path: "/api/settings/advanced/files/no-such-file", Roles: few},
 		contract.Case{Name: "advanced-file-missing", Path: "/api/settings/advanced/files/console-env", Roles: admin},
@@ -379,10 +384,16 @@ func init() {
 			Name: "advanced-write-create", Method: "PUT", Path: secretFile,
 			Body:    map[string]any{"content": fileContent},
 			Capture: map[string]string{"tx": "data.restartRequired.id"},
-			Roles:   readers,
+			Roles:   contract.Roles("operator", "super_admin", "admin"),
 		},
-		contract.Case{Name: "advanced-pending", Path: "/api/settings/restart/pending", Roles: writers},
-		contract.Case{Name: "advanced-read-back", Path: secretFile, Roles: writers},
+		contract.Case{
+			Name: "advanced-write-secret-as-server-admin", Method: "PUT", Path: secretFile,
+			Body: map[string]any{"content": fileContent}, Roles: contract.Roles("server_admin"),
+		},
+		contract.Case{Name: "advanced-read-secret-as-server-admin", Path: secretFile, Roles: contract.Roles("server_admin")},
+		contract.Case{Name: "advanced-read-env-as-server-admin", Path: "/api/settings/advanced/files/console-env", Roles: contract.Roles("server_admin")},
+		contract.Case{Name: "advanced-pending", Path: "/api/settings/restart/pending", Roles: secretWriters},
+		contract.Case{Name: "advanced-read-back", Path: secretFile, Roles: secretWriters},
 		contract.Case{
 			Name: "advanced-restart-without-file", Method: "POST", Path: "/api/settings/advanced/restart",
 			Body: map[string]any{}, Roles: writers,
@@ -391,40 +402,40 @@ func init() {
 			Name: "advanced-restart-number-file", Method: "POST", Path: "/api/settings/advanced/restart",
 			Body: map[string]any{"fileId": 7}, Roles: admin,
 		},
-		// Another operator acts on the transaction: admin, in the turns of
-		// the two other writers
+		// Another operator acts on the transaction: admin, in the turn of
+		// the other writer
 		contract.Case{
 			Name: "advanced-confirm-by-another", Method: "POST", Path: "/api/settings/restart/confirm",
-			Body: map[string]any{"id": "{tx}"}, As: "admin", Roles: contract.Roles("server_admin", "super_admin"),
+			Body: map[string]any{"id": "{tx}"}, As: "admin", Roles: contract.Roles("super_admin"),
 		},
 		contract.Case{
 			Name: "advanced-cancel-by-another", Method: "POST", Path: "/api/settings/restart/cancel",
-			Body: map[string]any{"id": "{tx}"}, As: "admin", Roles: contract.Roles("server_admin"),
+			Body: map[string]any{"id": "{tx}"}, As: "admin", Roles: contract.Roles("super_admin"),
 		},
 		contract.Case{
 			Name: "advanced-write-by-another", Method: "PUT", Path: secretFile,
-			Body: map[string]any{"content": fileContent}, As: "admin", Roles: contract.Roles("server_admin"),
+			Body: map[string]any{"content": fileContent}, As: "admin", Roles: contract.Roles("super_admin"),
 		},
 		contract.Case{
 			Name: "advanced-cancel", Method: "POST", Path: "/api/settings/restart/cancel",
-			Body: map[string]any{"id": "{tx}"}, Roles: writers,
+			Body: map[string]any{"id": "{tx}"}, Roles: secretWriters,
 		},
 		contract.Case{Name: "advanced-pending-after-cancel", Path: "/api/settings/restart/pending", Roles: writers},
 		contract.Case{
 			Name: "advanced-complete", Method: "POST", Path: "/api/settings/restart/complete",
-			Body: map[string]any{"id": "{tx}"}, Roles: writers,
+			Body: map[string]any{"id": "{tx}"}, Roles: secretWriters,
 		},
 		contract.Case{
 			Name: "advanced-write-again", Method: "PUT", Path: secretFile,
 			Body:    map[string]any{"content": "contract-throwaway-session-secret-second-01\n"},
 			Capture: map[string]string{"tx2": "data.restartRequired.id"},
-			Roles:   writers,
+			Roles:   secretWriters,
 		},
 		contract.Case{
 			Name: "advanced-cancel-again", Method: "POST", Path: "/api/settings/restart/cancel",
-			Body: map[string]any{"id": "{tx2}"}, Roles: writers,
+			Body: map[string]any{"id": "{tx2}"}, Roles: secretWriters,
 		},
-		contract.Case{Name: "advanced-read-after-cancel", Path: secretFile, Roles: writers},
+		contract.Case{Name: "advanced-read-after-cancel", Path: secretFile, Roles: secretWriters},
 		contract.Case{Name: "advanced-files-after", Path: "/api/settings/advanced/files", Roles: writers},
 		contract.Case{Name: "restart-pending-at-the-end", Path: "/api/settings/restart/pending", Roles: writers},
 		// The caller has no transaction now: the two restart routes refuse

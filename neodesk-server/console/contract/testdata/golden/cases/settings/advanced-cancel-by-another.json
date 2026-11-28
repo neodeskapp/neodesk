@@ -14,7 +14,7 @@
  "answers": [
   {
    "roles": [
-    "server_admin"
+    "super_admin"
    ],
    "status": 404,
    "headers": {

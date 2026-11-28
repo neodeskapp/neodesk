@@ -22,6 +22,12 @@
 //	docker-supervisord       <console>/../docker/supervisord.conf
 //	docker-compose           <console>/../docker-compose.yml
 //
+// The entries marked secret hold the server's secrets: the env files
+// (SESSION_SECRET, PANEL_TRUST_SECRET, the vault keys, the GitHub tokens,
+// the database address), the session secret, and the build settings
+// (NEODESK_GITHUB_TOKEN, NEODESK_CUSTOM_CLIENT_SIGNING_SEED). Only a super
+// admin reads or writes them (HoldsSecrets).
+//
 // Files are read and written up to 512 KiB. A write of a file that exists
 // first copies it to "<path>.bak.<time>", and RestoreBackup copies such a
 // backup back; the managedconfig.KeptBackups newest backups of a file
@@ -129,15 +135,19 @@ type definition struct {
 	// readOnly is a file the editor shows but never writes: the server's
 	// audit log, which a web admin could otherwise rewrite (L404).
 	readOnly bool
+	// secret is a file that holds the server's secrets, the kind a full
+	// backup counts as secret (backup.PartEnv, backup.PartSessionSecret)
+	// and the build's token and signing seed
+	secret bool
 }
 
 // catalog is the fixed list of files, in the order the editor lists them.
 var catalog = []definition{
-	{id: "console-env", category: "console", requiresRestart: "console",
+	{id: "console-env", category: "console", requiresRestart: "console", secret: true,
 		path: func(s *Service) string { return filepath.Join(s.opts.ConsoleDir, ".env") }},
-	{id: "console-env-local", category: "console", requiresRestart: "console", canCreate: true,
+	{id: "console-env-local", category: "console", requiresRestart: "console", canCreate: true, secret: true,
 		path: func(s *Service) string { return filepath.Join(s.opts.ConsoleDir, ".env.local") }},
-	{id: "console-session-secret", category: "console", requiresRestart: "console", canCreate: true,
+	{id: "console-session-secret", category: "console", requiresRestart: "console", canCreate: true, secret: true,
 		path: func(s *Service) string { return filepath.Join(s.opts.DataDir, ".session_secret") }},
 	{id: "go-blocklist", category: "goserver", requiresRestart: "goserver", canCreate: true,
 		path: (*Service).blocklistPath},
@@ -147,7 +157,7 @@ var catalog = []definition{
 		path: func(*Service) string { return "/etc/systemd/system/neodesk-console.service" }},
 	{id: "systemd-server", category: "system", requiresRestart: "systemd", linuxOnly: true,
 		path: func(*Service) string { return "/etc/systemd/system/neodesk-server.service" }},
-	{id: "build-env", category: "system", requiresRestart: "none", canCreate: true, linuxOnly: true,
+	{id: "build-env", category: "system", requiresRestart: "none", canCreate: true, linuxOnly: true, secret: true,
 		path: func(s *Service) string {
 			if p := s.opts.Getenv("NEODESK_BUILD_ENV_FILE"); p != "" {
 				return p
@@ -245,6 +255,14 @@ func exists(p string) bool {
 func (s *Service) RequiresRestart(id string) (string, bool) {
 	def, ok := s.lookup(id)
 	return def.requiresRestart, ok
+}
+
+// HoldsSecrets reports whether the file with id holds the server's
+// secrets, so that only a super admin may read or write it. It is false
+// for an id the editor does not offer here.
+func (s *Service) HoldsSecrets(id string) bool {
+	def, ok := s.lookup(id)
+	return ok && def.secret
 }
 
 func (s *Service) lookup(id any) (definition, bool) {

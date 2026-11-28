@@ -41,7 +41,6 @@
   },
   {
    "roles": [
-    "server_admin",
     "super_admin",
     "admin"
    ],

@@ -412,6 +412,84 @@ func TestAdvancedFileRefusals(t *testing.T) {
 	}
 }
 
+// The editor's files that hold the server's secrets (the env files, the
+// session secret, the build settings) are for super admins only, as the
+// full backup that holds them is: a server admin is refused reading and
+// saving them, nothing is written or registered for a restart, and the
+// refusal is in the audit log. It still lists every file and opens the
+// others; a super admin opens the secret ones.
+func TestSecretFilesAreForSuperAdmins(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		buildEnv := filepath.Join(t.TempDir(), "build.env")
+		s := newSite(t, db, nil, map[string]string{"NEODESK_BUILD_ENV_FILE": buildEnv})
+		secrets := map[string][2]string{
+			"console-env":            {filepath.Join(s.Console, ".env"), "SESSION_SECRET=env-SECRET\n"},
+			"console-env-local":      {filepath.Join(s.Console, ".env.local"), "PANEL_TRUST_SECRET=local-SECRET\n"},
+			"console-session-secret": {filepath.Join(s.DataDir, ".session_secret"), "session-SECRET-0123456789abcdef0123\n"},
+		}
+		// The build settings are offered on Linux only
+		if runtime.GOOS == "linux" {
+			secrets["build-env"] = [2]string{buildEnv, "NEODESK_GITHUB_TOKEN=build-SECRET\n"}
+		}
+		for _, file := range secrets {
+			if err := os.WriteFile(file[0], []byte(file[1]), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.MkdirAll(s.Keys, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(s.Keys, "blocklist.txt"), []byte("203.0.113.9\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		server := s.As("server_admin")
+		refusal := `{"success":false,"error":"` + settings.SecretFileRefusal + `"}`
+		for id, file := range secrets {
+			if res := server.Do("GET", "/api/settings/advanced/files/"+id, ""); res.Status != http.StatusForbidden || res.Body != refusal {
+				t.Errorf("server admin reads %s: %d %s", id, res.Status, res.Body)
+			}
+			if row := lastAudit(t, s.World); !strings.HasPrefix(row, "advanced_config_refused|Refused to read advanced config: "+id+"|") {
+				t.Errorf("audit after the refused read of %s: %s", id, row)
+			}
+			res := server.Do("PUT", "/api/settings/advanced/files/"+id, `{"content":"SESSION_SECRET=chosen-by-server-admin-0123456789\n"}`)
+			if res.Status != http.StatusForbidden || res.Body != refusal {
+				t.Errorf("server admin saves %s: %d %s", id, res.Status, res.Body)
+			}
+			if row := lastAudit(t, s.World); !strings.HasPrefix(row, "advanced_config_refused|Refused to save advanced config: "+id+"|") {
+				t.Errorf("audit after the refused save of %s: %s", id, row)
+			}
+			if content, err := os.ReadFile(file[0]); err != nil || string(content) != file[1] {
+				t.Errorf("%s after the refused save: %q %v", id, content, err)
+			}
+		}
+		if res := server.Do("GET", "/api/settings/restart/pending", ""); res.Body != `{"success":true,"data":null}` {
+			t.Errorf("a refused save registered a restart: %s", res.Body)
+		}
+		if entries, _ := os.ReadDir(s.Console); strings.Contains(fmt.Sprint(entries), ".bak.") {
+			t.Errorf("a refused save left a backup: %v", entries)
+		}
+		res := server.Do("GET", "/api/settings/advanced/files", "")
+		if res.Status != http.StatusOK || !strings.Contains(res.Body, `"id":"console-env"`) || strings.Contains(res.Body, "SECRET") {
+			t.Errorf("server admin lists the files: %d %s", res.Status, res.Body)
+		}
+		res = server.Do("GET", "/api/settings/advanced/files/go-blocklist", "")
+		if res.Status != http.StatusOK || !strings.Contains(res.Body, `"content":"203.0.113.9\n"`) {
+			t.Errorf("server admin reads the blocklist: %d %s", res.Status, res.Body)
+		}
+
+		for _, role := range []string{"super_admin", "admin"} {
+			for id, file := range secrets {
+				res := s.As(role).Do("GET", "/api/settings/advanced/files/"+id, "")
+				data, _ := decode(t, res.Body)["data"].(map[string]any)
+				if res.Status != http.StatusOK || data["content"] != file[1] {
+					t.Errorf("%s reads %s: %d %s", role, id, res.Status, res.Body)
+				}
+			}
+		}
+	})
+}
+
 func TestInfoAndServerInfo(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newSite(t, db, nil, nil)
