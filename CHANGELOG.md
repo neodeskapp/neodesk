@@ -5,206 +5,42 @@
 
 ---
 
-## [3.6.29] — 2026-11-28
+## [3.6.0] — 2026-11-29
+
+First stable release of NeoDesk.
+
+### Added
+- Sites and relay nodes: Devices, Sites sets up sites, their networks
+  and relay nodes. Sessions at a site go through the site's relay node,
+  sessions between two sites go through both sites' nodes, and a relay
+  node can carry the traffic of a site without internet access to the
+  central server.
+- The console runs as several instances on one PostgreSQL database with
+  Valkey, and a Helm chart and Kubernetes manifests deploy it.
+- The support link's page opens NeoDesk Quick Support first when it is
+  installed and follows the session.
+- The support and invite pages carry the NeoDesk logo.
 
 ### Changed
-- _(none yet)_
-
----
-
-## [3.6.28] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.27] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.26] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.25] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.24] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.23] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.22] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.21] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.20] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.19] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.18] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.17] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.16] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.15] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.14] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.13] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.12] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.11] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.10] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.9] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.8] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.7] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.6] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.5] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.4] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.3] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.2] — 2026-11-28
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.1] — 2026-11-28
-
-### Changed
-- _(none yet)_
+- Opening files in Server status, Files and the env files, the session
+  secret and the build settings in Configuration files need a super
+  admin.
+- Help requests show only to accounts that see the device and may
+  answer the support chat.
+- The receiver's calls to the console's port count the caller's address
+  by `TRUSTED_PROXIES`.
+
+### Fixed
+- The build settings editor refuses changes to the build command, the
+  signing seed and the GitHub token.
+- Connection records that clients post are stored.
+- A computer admitted by token is reachable at once, and a token under
+  another waiting computer's ID is refused.
+- The receiver enrolls and gets its policy and branding when its API
+  address is the console.
+- Relay requests over TCP follow the organization's allowed relay
+  servers.
+- Texts in the console found in the docs pass.
 
 ---
 
@@ -644,32 +480,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.0-rc.5]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.4...v3.6.0-rc.5
 [3.6.0-rc.6]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.5...v3.6.0-rc.6
 [3.6.0-rc.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.6...v3.6.0-rc.7
-[3.6.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.1
-[3.6.2]: https://github.com/neodeskapp/neodesk/compare/v3.6.1...v3.6.2
-[3.6.3]: https://github.com/neodeskapp/neodesk/compare/v3.6.2...v3.6.3
-[3.6.4]: https://github.com/neodeskapp/neodesk/compare/v3.6.3...v3.6.4
-[3.6.5]: https://github.com/neodeskapp/neodesk/compare/v3.6.4...v3.6.5
-[3.6.6]: https://github.com/neodeskapp/neodesk/compare/v3.6.5...v3.6.6
-[3.6.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.6...v3.6.7
-[3.6.8]: https://github.com/neodeskapp/neodesk/compare/v3.6.7...v3.6.8
-[3.6.9]: https://github.com/neodeskapp/neodesk/compare/v3.6.8...v3.6.9
-[3.6.10]: https://github.com/neodeskapp/neodesk/compare/v3.6.9...v3.6.10
-[3.6.11]: https://github.com/neodeskapp/neodesk/compare/v3.6.10...v3.6.11
-[3.6.12]: https://github.com/neodeskapp/neodesk/compare/v3.6.11...v3.6.12
-[3.6.13]: https://github.com/neodeskapp/neodesk/compare/v3.6.12...v3.6.13
-[3.6.14]: https://github.com/neodeskapp/neodesk/compare/v3.6.13...v3.6.14
-[3.6.15]: https://github.com/neodeskapp/neodesk/compare/v3.6.14...v3.6.15
-[3.6.16]: https://github.com/neodeskapp/neodesk/compare/v3.6.15...v3.6.16
-[3.6.17]: https://github.com/neodeskapp/neodesk/compare/v3.6.16...v3.6.17
-[3.6.18]: https://github.com/neodeskapp/neodesk/compare/v3.6.17...v3.6.18
-[3.6.19]: https://github.com/neodeskapp/neodesk/compare/v3.6.18...v3.6.19
-[3.6.20]: https://github.com/neodeskapp/neodesk/compare/v3.6.19...v3.6.20
-[3.6.21]: https://github.com/neodeskapp/neodesk/compare/v3.6.20...v3.6.21
-[3.6.22]: https://github.com/neodeskapp/neodesk/compare/v3.6.21...v3.6.22
-[3.6.23]: https://github.com/neodeskapp/neodesk/compare/v3.6.22...v3.6.23
-[3.6.24]: https://github.com/neodeskapp/neodesk/compare/v3.6.23...v3.6.24
-[3.6.25]: https://github.com/neodeskapp/neodesk/compare/v3.6.24...v3.6.25
-[3.6.26]: https://github.com/neodeskapp/neodesk/compare/v3.6.25...v3.6.26
-[3.6.27]: https://github.com/neodeskapp/neodesk/compare/v3.6.26...v3.6.27
-[3.6.28]: https://github.com/neodeskapp/neodesk/compare/v3.6.27...v3.6.28
-[3.6.29]: https://github.com/neodeskapp/neodesk/compare/v3.6.28...v3.6.29
+[3.6.0]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.0
