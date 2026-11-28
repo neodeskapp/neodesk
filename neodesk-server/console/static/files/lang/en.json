@@ -5511,7 +5511,7 @@
         "command_sent": "Command sent successfully",
         "command_failed": "Failed to send command",
         "devices_title": "CDAP Devices",
-        "devices_subtitle": "Connected devices via Custom Device Application Protocol",
+        "devices_subtitle": "Devices connected over CDAP (Connected Device Access Protocol)",
         "stat_connected": "Connected",
         "stat_port": "Port",
         "search_devices": "Search by name, ID or address",

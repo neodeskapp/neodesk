@@ -5431,7 +5431,7 @@
     "command_sent": "Příkaz byl úspěšně odeslán",
     "command_failed": "Nepodařilo se odeslat příkaz",
     "devices_title": "Zařízení CDAP",
-    "devices_subtitle": "Připojená zařízení přes Custom Device Application Protocol",
+    "devices_subtitle": "Zařízení připojená přes CDAP (Connected Device Access Protocol)",
     "stat_connected": "Připojeno",
     "stat_port": "Port",
     "search_devices": "Hledat podle názvu, ID nebo adresy",

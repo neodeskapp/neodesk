@@ -5437,7 +5437,7 @@
     "command_sent": "Komut başarıyla gönderildi",
     "command_failed": "Komut gönderilemedi",
     "devices_title": "CDAP Cihazlar",
-    "devices_subtitle": "Özel Cihaz Uygulama Protokolü aracılığıyla bağlı cihazlar",
+    "devices_subtitle": "CDAP (Connected Device Access Protocol) üzerinden bağlı cihazlar",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "Ada, kimliğe veya adrese göre ara",

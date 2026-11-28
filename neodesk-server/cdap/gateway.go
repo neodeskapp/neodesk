@@ -1,4 +1,4 @@
-// Package cdap implements the Custom Device Automation Protocol (CDAP) gateway.
+// Package cdap implements the Connected Device Access Protocol (CDAP) gateway.
 // CDAP enables non-RustDesk devices (SCADA, IoT, OS agents, custom hardware) to
 // connect to NeoDesk via a WebSocket-based JSON protocol and appear as
 // manageable devices in the admin panel alongside standard RustDesk peers.

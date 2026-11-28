@@ -5453,7 +5453,7 @@
     "command_sent": "命令發送成功",
     "command_failed": "命令發送失敗",
     "devices_title": "CDAP 設備",
-    "devices_subtitle": "通過自定義設備應用協議連接的設備",
+    "devices_subtitle": "透過 CDAP (Connected Device Access Protocol) 連線的裝置",
     "stat_connected": "已連接",
     "stat_port": "端口",
     "search_devices": "依名稱、ID 或位址搜尋",

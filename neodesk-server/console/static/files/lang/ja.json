@@ -5431,7 +5431,7 @@
     "command_sent": "コマンドは正常に送信されました",
     "command_failed": "コマンドの送信に失敗しました",
     "devices_title": "CDAP デバイス",
-    "devices_subtitle": "カスタム デバイス アプリケーション プロトコル経由で接続されたデバイス",
+    "devices_subtitle": "CDAP (Connected Device Access Protocol) で接続されたデバイス",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "名前、ID、アドレスで検索",

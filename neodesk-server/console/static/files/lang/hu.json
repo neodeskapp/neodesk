@@ -5437,7 +5437,7 @@
     "command_sent": "A parancs sikeresen elküldve",
     "command_failed": "Nem sikerült elküldeni a parancsot",
     "devices_title": "CDAP Eszközök",
-    "devices_subtitle": "Egyéni eszközalkalmazási protokollon keresztül csatlakoztatott eszközök",
+    "devices_subtitle": "CDAP-on (Connected Device Access Protocol) keresztül csatlakozó eszközök",
     "stat_connected": "Csatlakoztatva",
     "stat_port": "Port",
     "search_devices": "Keresés név, azonosító vagy cím alapján",

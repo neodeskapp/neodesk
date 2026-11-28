@@ -5437,7 +5437,7 @@
     "command_sent": "Komento lähetetty onnistuneesti",
     "command_failed": "Komennon lähettäminen epäonnistui",
     "devices_title": "CDAP -laitteet",
-    "devices_subtitle": "Yhdistetyt laitteet mukautetun laitteen sovellusprotokollan kautta",
+    "devices_subtitle": "CDAP:n (Connected Device Access Protocol) kautta yhdistetyt laitteet",
     "stat_connected": "Yhdistetty",
     "stat_port": "Portti",
     "search_devices": "Hae nimellä, tunnuksella tai osoitteella",

@@ -1407,7 +1407,7 @@
        "device_offline_msg": "Das Gerät ist offline. Die Werte unten sind möglicherweise veraltet.",
        "devices_failed": "Die IoT-Geräte konnten nicht geladen werden ({error}).",
        "devices_heading": "IoT-Geräte",
-       "devices_subtitle": "Verbundene Geräte über das Custom Device Application Protocol",
+       "devices_subtitle": "Über CDAP (Connected Device Access Protocol) verbundene Geräte",
        "devices_title": "CDAP-Geräte",
        "disable_confirm_message": "Nach dem Neustart des Servers kann sich kein IoT-Gerät mehr über das Gateway verbinden, und die jetzt verbundenen Geräte ({count}) werden getrennt. Werte, Steuerungen, Terminals und Videostreams funktionieren erst wieder, wenn du es einschaltest.",
        "disable_confirm_title": "IoT-Gateway ausschalten?",

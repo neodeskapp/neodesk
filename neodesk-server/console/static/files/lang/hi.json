@@ -5437,7 +5437,7 @@
     "command_sent": "आदेश सफलतापूर्वक भेजा गया",
     "command_failed": "आदेश भेजने में विफल",
     "devices_title": "CDAP उपकरण",
-    "devices_subtitle": "कस्टम डिवाइस एप्लिकेशन प्रोटोकॉल के माध्यम से कनेक्टेड डिवाइस",
+    "devices_subtitle": "CDAP (Connected Device Access Protocol) के ज़रिए जुड़े डिवाइस",
     "stat_connected": "Connected",
     "stat_port": "Port",
     "search_devices": "नाम, ID या पते से खोजें",

@@ -5431,7 +5431,7 @@
     "command_sent": "Befehl erfolgreich gesendet",
     "command_failed": "Befehl konnte nicht gesendet werden",
     "devices_title": "CDAP-Geräte",
-    "devices_subtitle": "Verbundene Geräte über das Custom Device Application Protocol",
+    "devices_subtitle": "Über CDAP (Connected Device Access Protocol) verbundene Geräte",
     "stat_connected": "Verbunden",
     "stat_port": "Port",
     "search_devices": "Nach Name, ID oder Adresse suchen",

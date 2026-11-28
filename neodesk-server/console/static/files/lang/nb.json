@@ -5437,7 +5437,7 @@
     "command_sent": "Kommandoen ble sendt",
     "command_failed": "Kunne ikke sende kommandoen",
     "devices_title": "CDAP-enheter",
-    "devices_subtitle": "Tilkoblede enheter via Custom Device Application Protocol",
+    "devices_subtitle": "Enheter koblet til via CDAP (Connected Device Access Protocol)",
     "stat_connected": "Tilkoblet",
     "stat_port": "Port",
     "search_devices": "Søk etter navn, ID eller adresse",

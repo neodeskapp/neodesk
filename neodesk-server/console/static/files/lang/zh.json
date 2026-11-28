@@ -5431,7 +5431,7 @@
     "command_sent": "命令发送成功",
     "command_failed": "命令发送失败",
     "devices_title": "CDAP 设备",
-    "devices_subtitle": "通过自定义设备应用协议连接的设备",
+    "devices_subtitle": "通过 CDAP (Connected Device Access Protocol) 连接的设备",
     "stat_connected": "已连接",
     "stat_port": "端口",
     "search_devices": "按名称、ID 或地址搜索",

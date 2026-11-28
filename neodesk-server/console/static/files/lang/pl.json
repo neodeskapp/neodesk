@@ -5449,7 +5449,7 @@
     "command_sent": "Polecenie wysłane pomyślnie",
     "command_failed": "Nie udało się wysłać polecenia",
     "devices_title": "Urządzenia CDAP",
-    "devices_subtitle": "Podłączone urządzenia poprzez Custom Device Application Protocol",
+    "devices_subtitle": "Urządzenia połączone przez CDAP (Connected Device Access Protocol)",
     "stat_connected": "Połączone",
     "stat_port": "Port",
     "search_devices": "Szukaj według nazwy, ID lub adresu",
