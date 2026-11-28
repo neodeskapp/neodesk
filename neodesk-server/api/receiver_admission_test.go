@@ -110,7 +110,7 @@ func TestQuickSupportAdmissionIsInProcessOnly(t *testing.T) {
 func TestQuickSupportAdmissionClosesTheQueuedRequest(t *testing.T) {
 	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
 		secret := admission(t, f.srv)
-		queueLikeTheIDServer(t, f.srv, "ADMITQ001")
+		queueLikeTheIDServer(t, f.srv, "ADMITQ001", "machine-ADMITQ001")
 		if got := f.register(t, map[string]any{"device_id": "ADMITQ001", "admission": secret}); got.Status != "approved" {
 			t.Fatalf("register: %+v", got)
 		}

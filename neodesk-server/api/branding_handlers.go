@@ -923,7 +923,7 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 		return false, "", ""
 	}
 	s.placeEnrolledDevice(tok, req.DeviceID, req.Group)
-	s.closeAdmittedRequest(req.DeviceID, clientIP, "token:"+tok.Name)
+	s.closeAdmittedRequest(req, clientIP, "token:"+tok.Name)
 	deviceToken, err := s.issueEnrollmentDeviceToken(req.DeviceID)
 	if err != nil {
 		// The device is enrolled; without a fresh credential it can still prove
@@ -941,16 +941,31 @@ func (s *Server) admitByEnrollmentToken(req *EnrollmentRequest, rawToken, client
 
 // closeAdmittedRequest closes the approval request of a device that an
 // enrollment token, a rollout token or a quick support admission just
-// admitted; actor names it in the approval history. In Managed mode the ID server
-// queues a new device as soon as it checks in, which is usually before its
-// registration with the token arrives, and it refuses sessions to a device
-// whose request is still open (signal targetAcceptsInboundSession). The
-// token or admission is the approval, so the request goes to the approval
-// history with it as who decided, as with a deploy, and the device is
-// reachable at its next key registration.
-func (s *Server) closeAdmittedRequest(deviceID, clientIP, actor string) {
+// admitted; actor names it in the approval history. In Managed mode the ID
+// server queues a new device as soon as it checks in, which is usually
+// before its registration with the token arrives, and it refuses sessions
+// to a device whose request is still open (signal
+// targetAcceptsInboundSession). The token or admission is the approval, so
+// the request goes to the approval history with it as who decided, as with
+// a deploy, and the device is reachable at its next key registration.
+//
+// Only a request of the same computer is closed: one whose uuids (of its
+// own request and of the ID server's key registration) and key match the
+// registration's (admittedRequestMatches). A token in the hands of someone
+// else, such as a rollout token taken out of an installer, then cannot
+// mark another computer's waiting request as approved by naming its id;
+// that request stays for an admin. A request without a uuid stays too; the
+// ID server closes it once the admitted computer registers its key
+// (signal closeAdmittedPendingEnrollment).
+func (s *Server) closeAdmittedRequest(req *EnrollmentRequest, clientIP, actor string) {
+	deviceID := req.DeviceID
 	raw, err := s.db.GetConfig(pendingDevicePrefix + deviceID)
 	if err != nil || raw == "" {
+		return
+	}
+	var queued pendingDeployEntry
+	if json.Unmarshal([]byte(raw), &queued) != nil || !admittedRequestMatches(queued, req) {
+		log.Printf("[API] %s was admitted by %s; its waiting request names another computer or none, so it stays for an admin", deviceID, actor)
 		return
 	}
 	if err := s.db.DeleteConfig(pendingDevicePrefix + deviceID); err != nil {
@@ -982,6 +997,31 @@ func (s *Server) closeAdmittedRequest(deviceID, clientIP, actor string) {
 			Data: map[string]string{"device_id": deviceID, "sync_mode": "standard"},
 		})
 	}
+}
+
+// admittedRequestMatches reports whether the waiting request queued is the
+// one of the computer whose registration req was admitted: it names at
+// least one uuid, every uuid it names is the registration's, and its key,
+// when it has one, is the registration's.
+func admittedRequestMatches(queued pendingDeployEntry, req *EnrollmentRequest) bool {
+	sent := strings.TrimSpace(req.UUID)
+	if sent == "" || strings.TrimSpace(queued.UUID) == "" && strings.TrimSpace(queued.RegisterUUID) == "" {
+		return false
+	}
+	if queued.UUID != "" && !sameDeviceUUID(queued.UUID, sent) && !sameRegisteredUUID(queued.UUID, sent) {
+		return false
+	}
+	if queued.RegisterUUID != "" && !deployUUIDMatches(queued.RegisterUUID, []byte(sent)) {
+		return false
+	}
+	if key := strings.TrimSpace(queued.PublicKey); key != "" {
+		want, err1 := canonicalizeDevicePublicKey(key)
+		got, err2 := canonicalizeDevicePublicKey(req.PublicKey)
+		if err1 != nil || err2 != nil || want != got {
+			return false
+		}
+	}
+	return true
 }
 
 // handleDeviceRegisterStatus lets the client poll its enrollment status.

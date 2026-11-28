@@ -323,10 +323,24 @@ func TestRolloutTokenWithDeploy(t *testing.T) {
 func TestRolloutTokenClosesTheQueuedRequest(t *testing.T) {
 	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
 		id, token := f.rolloutToken(t, 2, f.lab, f.org)
-		queueLikeTheIDServer(t, f.srv, "ROLLQ001")
+		queueLikeTheIDServer(t, f.srv, "ROLLQ001", "machine-ROLLQ001")
 		if code, resp := f.registerCode(t, "ROLLQ001", token); code != http.StatusOK || resp.Status != "approved" {
 			t.Fatalf("register: %d %+v", code, resp)
 		}
 		assertRequestClosedBy(t, f.srv, "ROLLQ001", "token:"+f.tokenRow(t, id).Name)
+	})
+}
+
+// A rollout token taken out of an installer admits many computers, but
+// naming another computer's queued id with it does not mark that
+// computer's waiting request approved.
+func TestRolloutTokenLeavesAnotherComputersRequest(t *testing.T) {
+	placementStores(t, config.EnrollmentModeManaged, func(t *testing.T, f *placementFixture) {
+		_, token := f.rolloutToken(t, 5, f.lab, f.org)
+		queueLikeTheIDServer(t, f.srv, "ROLLQ002", "the-real-machine")
+		if code, resp := f.registerCode(t, "ROLLQ002", token); code != http.StatusOK {
+			t.Fatalf("register: %d %+v", code, resp)
+		}
+		assertRequestLeftForAnAdmin(t, f.srv, "ROLLQ002")
 	})
 }

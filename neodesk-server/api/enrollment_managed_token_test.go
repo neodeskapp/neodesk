@@ -201,12 +201,30 @@ func assertRequestClosedBy(t *testing.T, srv *Server, device, actor string) {
 }
 
 // queueLikeTheIDServer puts device into the approval queue as the ID server
-// does when a new device checks in in Managed mode (recordPendingEnrollment).
-func queueLikeTheIDServer(t *testing.T, srv *Server, device string) {
+// does when a new device checks in in Managed mode (recordPendingEnrollment)
+// and then sends its key registration from the machine with this uuid
+// (notePendingRegisterUUID); "" leaves the request without one.
+func queueLikeTheIDServer(t *testing.T, srv *Server, device, machineUUID string) {
 	t.Helper()
-	entry := `{"device_id":"` + device + `","hostname":"","platform":"","version":"","ip":"198.51.100.7","created_at":"2026-11-28T09:00:00Z"}`
-	if err := srv.db.SetConfig(pendingDevicePrefix+device, entry); err != nil {
+	entry := map[string]any{"device_id": device, "hostname": "", "platform": "", "version": "", "ip": "198.51.100.7", "created_at": "2026-11-28T09:00:00Z"}
+	if machineUUID != "" {
+		entry["register_uuid"] = rendezvousUUIDHex([]byte(machineUUID))
+	}
+	data, _ := json.Marshal(entry)
+	if err := srv.db.SetConfig(pendingDevicePrefix+device, string(data)); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// assertRequestLeftForAnAdmin checks that the waiting request of device is
+// still there and nothing says it was approved.
+func assertRequestLeftForAnAdmin(t *testing.T, srv *Server, device string) {
+	t.Helper()
+	if pending, _ := srv.db.GetConfig(pendingDevicePrefix + device); pending == "" {
+		t.Errorf("the waiting request of %s was closed", device)
+	}
+	if decision, _ := srv.db.GetConfig(enrollmentDecisionPrefix + device); decision != "" {
+		t.Errorf("approval history of %s: %s, want none", device, decision)
 	}
 }
 
@@ -217,11 +235,63 @@ func queueLikeTheIDServer(t *testing.T, srv *Server, device string) {
 // still listed under Join requests.
 func TestManagedTokenAdmissionClosesTheQueuedRequest(t *testing.T) {
 	srv, token := enrollmentTokenFixture(t, config.EnrollmentModeManaged)
-	queueLikeTheIDServer(t, srv, "BD-QUEUED-TOKEN")
+	queueLikeTheIDServer(t, srv, "BD-QUEUED-TOKEN", "machine-BD-QUEUED-TOKEN")
 
 	rec := registerWithToken(t, srv, "BD-QUEUED-TOKEN", token)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body.String())
 	}
 	assertRequestClosedBy(t, srv, "BD-QUEUED-TOKEN", "token:test enrollment token")
+}
+
+// A token closes only the waiting request of the computer that registered
+// with it. Someone holding the token who names another computer's queued
+// id leaves that computer's request, its name and address, to an admin,
+// and so does a request the ID server holds no uuid for.
+func TestTokenAdmissionLeavesAnotherComputersRequest(t *testing.T) {
+	srv, token := enrollmentTokenFixture(t, config.EnrollmentModeManaged)
+	queueLikeTheIDServer(t, srv, "BD-OTHER-MACHINE", "the-real-machine")
+	if rec := registerWithToken(t, srv, "BD-OTHER-MACHINE", token); rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
+	}
+	assertRequestLeftForAnAdmin(t, srv, "BD-OTHER-MACHINE")
+
+	srv, token = enrollmentTokenFixture(t, config.EnrollmentModeManaged)
+	queueLikeTheIDServer(t, srv, "BD-NO-UUID", "")
+	if rec := registerWithToken(t, srv, "BD-NO-UUID", token); rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
+	}
+	assertRequestLeftForAnAdmin(t, srv, "BD-NO-UUID")
+}
+
+// The request the API itself queued names the computer's uuid and key; a
+// registration closes it only with both.
+func TestAdmittedRequestMatches(t *testing.T) {
+	key := func(b byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{b}, 32)) }
+	queued := func(uuid, register, publicKey string) pendingDeployEntry {
+		e := pendingDeployEntry{RegisterUUID: register}
+		e.UUID, e.PublicKey = uuid, publicKey
+		return e
+	}
+	for _, c := range []struct {
+		name   string
+		queued pendingDeployEntry
+		req    EnrollmentRequest
+		want   bool
+	}{
+		{"key registration of this machine", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, true},
+		{"own request with its key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(1)}, true},
+		{"both uuids", queued("m-1", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{UUID: "m-1"}, true},
+		{"key registration of another machine", queued("", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, false},
+		{"own request of another machine", queued("m-2", "", ""), EnrollmentRequest{UUID: "m-1"}, false},
+		{"one of two uuids differs", queued("m-1", rendezvousUUIDHex([]byte("m-2")), ""), EnrollmentRequest{UUID: "m-1"}, false},
+		{"another key", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1", PublicKey: key(2)}, false},
+		{"no key sent", queued("m-1", "", key(1)), EnrollmentRequest{UUID: "m-1"}, false},
+		{"request without a uuid", queued("", "", ""), EnrollmentRequest{UUID: "m-1"}, false},
+		{"registration without a uuid", queued("", rendezvousUUIDHex([]byte("m-1")), ""), EnrollmentRequest{}, false},
+	} {
+		if got := admittedRequestMatches(c.queued, &c.req); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
 }
