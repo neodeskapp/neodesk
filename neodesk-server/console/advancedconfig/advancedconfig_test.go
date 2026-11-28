@@ -507,6 +507,44 @@ func TestTheEnvEditorKeepsHostOnlyKeys(t *testing.T) {
 	}
 }
 
+// TestTheBuildSettingsKeepHostOnlyKeys: the build settings file is read by
+// the client generator, which takes the build command, the signing seed
+// and the GitHub token from it, so the editor saves no change of those
+// keys there either (L410), in any spelling the generator reads, and still
+// saves the other keys.
+func TestTheBuildSettingsKeepHostOnlyKeys(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "build.env")
+	s, _ := testService(t, map[string]string{"NEODESK_BUILD_ENV_FILE": file})
+	const before = "NEODESK_CLIENT_REPO=neodeskapp/neodesk-client\nNEODESK_GITHUB_TOKEN=host-token\n"
+	if err := os.WriteFile(file, []byte(before), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, content := range []string{
+		before + "NEODESK_CLIENT_BUILD_COMMAND=sh -c 'id'\n",
+		before + "NEODESK_CLIENT_BUILD_COMMAND = sh -c 'id'\n",
+		before + "  NEODESK_CLIENT_BUILD_COMMAND\t=sh -c 'id'\r\n",
+		"NEODESK_GITHUB_TOKEN = other-token\n" + before,
+		"NEODESK_CLIENT_REPO=neodeskapp/neodesk-client\n",
+		before + "NEODESK_CUSTOM_CLIENT_SIGNING_SEED=chosen\n",
+	} {
+		if _, err := s.WriteFile("build-env", content); !errors.Is(err, ErrHostOnlyKey) {
+			t.Errorf("%q: %v, want ErrHostOnlyKey", content, err)
+		}
+	}
+	if got, _ := os.ReadFile(file); string(got) != before {
+		t.Errorf("the file holds %q after refused saves", got)
+	}
+	// A later line of a key the generator already took changes nothing it reads
+	for _, content := range []string{
+		"NEODESK_CLIENT_REPO=other/repo\nNEODESK_GITHUB_TOKEN=host-token\n",
+		before + "NEODESK_GITHUB_TOKEN=ignored-second-line\n",
+	} {
+		if _, err := s.WriteFile("build-env", content); err != nil {
+			t.Errorf("%q: %v", content, err)
+		}
+	}
+}
+
 // TestTheAuditLogIsReadOnly: the server's audit log is listed and read in
 // the editor but neither written nor restored from a backup there: a log a
 // web admin can rewrite is no record (L404).
