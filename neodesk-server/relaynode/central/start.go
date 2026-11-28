@@ -24,6 +24,9 @@ type Config struct {
 	DB       db.Database
 	Billing  Billing // optional
 	Signal   *signal.Server
+	// AuditLog is the server's event log; nil writes node events to the
+	// process log only.
+	AuditLog AuditLog
 	// Hub overrides hub settings other than Addr, Cert, ServerPK and the
 	// store, events and auditor (timings, Logf); zero values are the
 	// hub's defaults.
@@ -48,7 +51,7 @@ func Start(ctx context.Context, cfg Config) (*Glue, error) {
 		return nil, fmt.Errorf("control certificate: %w", err)
 	}
 	svc := sites.New(cfg.DB)
-	glue := &Glue{DB: cfg.DB, Sites: svc, Pin: pin, Billing: cfg.Billing, Signal: cfg.Signal}
+	glue := &Glue{DB: cfg.DB, Sites: svc, Pin: pin, Billing: cfg.Billing, Signal: cfg.Signal, AuditLog: cfg.AuditLog}
 	glue.probes.interval, glue.probes.delay = cfg.ProbeInterval, cfg.ProbeDelay
 	if glue.probes.interval <= 0 {
 		glue.probes.interval = DefaultProbeInterval

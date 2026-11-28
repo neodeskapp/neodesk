@@ -719,7 +719,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		}
 		defer relaySrv.Stop()
 
-		relayNodes := startRelayNodeHub(ctx, cfg, kp, database, billingSvc, sig)
+		relayNodes := startRelayNodeHub(ctx, cfg, kp, database, billingSvc, sig, auditLogger)
 		if relayNodes != nil {
 			defer relayNodes.Hub.Stop()
 		}

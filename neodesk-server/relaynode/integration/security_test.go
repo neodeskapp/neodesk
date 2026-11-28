@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
@@ -305,4 +306,30 @@ func TestANodeGetsNoSessionsOutsideItsSite(t *testing.T) {
 	if r, ok := s.glue.NodeForAddr(b.relayAddr, ini.id, lo, tgt.id, lo); !ok || r.Via != "node:"+b.id {
 		t.Fatalf("peers at site B got %+v, %v; want node B", r, ok)
 	}
+}
+
+// TestNodeEventsReachTheServerEventLog: a node joining and being revoked
+// are server events, which the console's Server events tab reads, with
+// the node as the target and the address it joined from as the actor.
+func TestNodeEventsReachTheServerEventLog(t *testing.T) {
+	s := newServer(t)
+	a := s.startNode(s.site("Site A", "10.1.0.0/16"), nil)
+
+	event := func(action string) *audit.Event {
+		for _, e := range s.audit.RecentByAction(audit.Action(action), 10) {
+			if e.Target == a.id {
+				return &e
+			}
+		}
+		return nil
+	}
+	waitFor(t, "the enrollment in the event log", 3*time.Second, func() bool { return event("relay_node.enrolled") != nil })
+	if e := event("relay_node.enrolled"); e.Actor != "127.0.0.1" || e.Details["site_id"] == "" {
+		t.Errorf("enrolled event: actor %q, details %v", e.Actor, e.Details)
+	}
+
+	if err := s.glue.Sites.RevokeNode(a.id); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the revocation in the event log", 3*time.Second, func() bool { return event("relay_node.revoked") != nil })
 }

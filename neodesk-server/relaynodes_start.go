@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
@@ -20,7 +21,7 @@ import (
 // turns on relay node routing in signal. It returns nil when
 // NODE_CONTROL_PORT=0 or the listener can't start: sessions then keep the
 // central relay.
-func startRelayNodeHub(ctx context.Context, cfg *config.Config, kp *crypto.KeyPair, database db.Database, billingSvc *billing.Service, sig *sigServer.Server) *central.Glue {
+func startRelayNodeHub(ctx context.Context, cfg *config.Config, kp *crypto.KeyPair, database db.Database, billingSvc *billing.Service, sig *sigServer.Server, auditLog *audit.Logger) *central.Glue {
 	port, err := hub.ControlPort(os.Getenv)
 	if err != nil {
 		log.Printf("[relay-node] %v; relay nodes are off", err)
@@ -36,6 +37,9 @@ func startRelayNodeHub(ctx context.Context, cfg *config.Config, kp *crypto.KeyPa
 	}
 	if billingSvc != nil {
 		ccfg.Billing = billingSvc
+	}
+	if auditLog != nil {
+		ccfg.AuditLog = auditLog
 	}
 	glue, err := central.Start(ctx, ccfg)
 	if err != nil {
