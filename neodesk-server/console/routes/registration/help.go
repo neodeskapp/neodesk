@@ -4,12 +4,14 @@ import (
 	"context"
 	"math"
 	"net/http"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -172,10 +174,39 @@ func helpRequestID(v any) string {
 	return ""
 }
 
+// helpScope is the device scope of the request's account, nil when it
+// sees every device. The device list is read only for an account that
+// has a limit.
+func (h *handlers) helpScope(r *http.Request) (*access.DeviceScope, error) {
+	ctx := r.Context()
+	return h.d.DeviceGroups.LimitedScope(ctx, kit.User(r), func() []*goapi.Object {
+		return h.d.Backend.GetAllDevices(ctx, goapi.DeviceFilters{IncludeDeleted: true})
+	})
+}
+
+// helpInScope reports whether the request the address names is about a
+// device in the account's scope. An account without a limit needs no
+// look; for one with a limit the API server is asked for the request, and
+// a request it can't give counts as outside.
+func (h *handlers) helpInScope(r *http.Request) (bool, error) {
+	scope, err := h.helpScope(r)
+	if err != nil || scope.Unlimited() {
+		return err == nil, err
+	}
+	resp, err := h.d.GoAPI.Get(r.Context(), "/help/requests/"+url.PathEscape(r.PathValue("id")))
+	if err != nil {
+		return false, nil
+	}
+	device, _ := goapi.Dig(resp.Data(), "device_id").(string)
+	return device != "" && scope.Has(device), nil
+}
+
 // helpRequests answers GET /api/help/requests?status=&device_id=: at
 // most 200 requests of the API server, newest first, with the console's
-// names for the ones the console accepted or resolved. A list the API
-// server refused is empty.
+// names for the ones the console accepted or resolved. An account whose
+// device scope is limited gets only the requests of its devices, as the
+// live help request events reach only the accounts that see the device
+// (statuspush). A list the API server refused is empty.
 func (h *handlers) helpRequests(w http.ResponseWriter, r *http.Request) {
 	filter := goapi.NewObject("limit", float64(200))
 	for _, name := range []string{"status", "device_id"} {
@@ -199,6 +230,11 @@ func (h *handlers) helpRequests(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	scope, err := h.helpScope(r)
+	if err != nil {
+		h.serverError(w, r, "[help] List help requests error:", err)
+		return
+	}
 	now := float64(h.now().UnixMilli())
 	var items []*helpItem
 	for _, entry := range list {
@@ -207,7 +243,7 @@ func (h *handlers) helpRequests(w http.ResponseWriter, r *http.Request) {
 			h.serverError(w, r, "[help] List help requests error:", err)
 			return
 		}
-		if item != nil {
+		if item != nil && scope.Has(jsreq.String(item.obj.Get("device_id"))) {
 			items = append(items, item)
 		}
 	}
@@ -307,10 +343,21 @@ var helpRefusals = map[string]int{
 
 // helpAction asks the API server to accept or resolve a request; 404 or
 // 400 with the reason when the id names no request, 502 with its error
-// when it fails otherwise. The console writes its own audit entry and
+// when it fails otherwise. A request about a device outside the account's
+// scope answers 404 as one that is not there, before the API server is
+// asked to change it. The console writes its own audit entry and
 // remembers the account's name for the list, both under the request's id
 // as the list shows it (helpActionID).
 func (h *handlers) helpAction(w http.ResponseWriter, r *http.Request, action string, call func(context.Context, string) *goapi.Object, fallback string) {
+	inScope, err := h.helpInScope(r)
+	if err != nil {
+		h.serverError(w, r, "[help] Device scope error:", err)
+		return
+	}
+	if !inScope {
+		failure(w, r, http.StatusNotFound, "not found")
+		return
+	}
 	result := call(r.Context(), r.PathValue("id"))
 	if !result.Bool("success") {
 		status := http.StatusBadGateway

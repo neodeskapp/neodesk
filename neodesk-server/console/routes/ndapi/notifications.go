@@ -14,8 +14,9 @@ import (
 )
 
 // The notification bell of the web app: the help requests of the API
-// server, for accounts that may approve them the registrations waiting
-// for approval, and for accounts that may read them the tickets the
+// server, for accounts that may answer the support chat and only those of
+// the devices in their scope, for accounts that may approve them the
+// registrations waiting for approval, and for accounts that may read them the tickets the
 // computers opened and their replies (tickets.Notices), with a read mark
 // per account (notification_reads). These routes take the session, not a
 // token.
@@ -44,6 +45,34 @@ func helpNotification(item *helpItem, read map[string]bool) *goapi.Object {
 		n.Set("status", obj.Get("status"))
 	}
 	return n
+}
+
+// bellHelp are the help requests the account's bell shows: none without
+// chat.support, which the help request routes need too, and of the rest
+// those of the devices in the account's scope, as the live help request
+// events reach only the accounts that see the device (statuspush).
+func (h *handlers) bellHelp(r *http.Request) ([]*helpItem, error) {
+	if !kit.HasPermission(r, "chat.support") {
+		return nil, nil
+	}
+	help, _, err := h.helpList(r.Context(), goapi.NewObject("limit", float64(200)))
+	if err != nil {
+		return nil, err
+	}
+	ctx := r.Context()
+	scope, err := h.d.DeviceGroups.LimitedScope(ctx, kit.User(r), func() []*goapi.Object {
+		return h.d.Backend.GetAllDevices(ctx, goapi.DeviceFilters{IncludeDeleted: true})
+	})
+	if err != nil || scope.Unlimited() {
+		return help, err
+	}
+	var seen []*helpItem
+	for _, item := range help {
+		if scope.Has(jsreq.String(item.obj.Get("device_id"))) {
+			seen = append(seen, item)
+		}
+	}
+	return seen, nil
 }
 
 // registrationNotifications are the registrations waiting for approval,
@@ -114,7 +143,7 @@ func (h *handlers) notifications(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "List notifications error:", err, "Failed to list notifications")
 		return
 	}
-	help, _, err := h.helpList(r.Context(), goapi.NewObject("limit", float64(200)))
+	help, err := h.bellHelp(r)
 	if err != nil {
 		h.serverError(w, r, "List notifications error:", err, "Failed to list notifications")
 		return
@@ -167,10 +196,10 @@ func (h *handlers) markRead(w http.ResponseWriter, r *http.Request) {
 }
 
 // markAllRead answers POST /api/nd/notifications/read-all: every help
-// request of the API server, every registration and every ticket notice
-// the account sees is read for it.
+// request, registration and ticket notice the account's bell shows is
+// read for it.
 func (h *handlers) markAllRead(w http.ResponseWriter, r *http.Request) {
-	help, _, err := h.helpList(r.Context(), goapi.NewObject("limit", float64(200)))
+	help, err := h.bellHelp(r)
 	if err != nil {
 		h.serverError(w, r, "Mark all read error:", err, "Failed to mark all notifications read")
 		return
