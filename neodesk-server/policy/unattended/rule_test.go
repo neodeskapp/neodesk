@@ -97,18 +97,30 @@ func TestFromDB(t *testing.T) {
 	}
 }
 
-// TestOrgInputs reads the mode and the list from the policy answer and
-// skips values of another type.
+// TestOrgInputs reads the mode and the list from the policy answer, and
+// refuses values of another shape instead of skipping them (a skipped
+// operator list would let everyone in).
 func TestOrgInputs(t *testing.T) {
-	mode, ops := OrgInputs(map[string]any{
+	mode, ops, err := OrgInputs(map[string]any{
 		"connection": map[string]any{"mode": "unattended"},
-		"security":   map[string]any{"allowed_operators": []any{"anna", 3, "ben"}},
+		"security":   map[string]any{"allowed_operators": []any{"anna", "ben"}},
 	})
-	if mode != "unattended" || len(ops) != 2 || ops[0] != "anna" || ops[1] != "ben" {
-		t.Errorf("got %q %v", mode, ops)
+	if err != nil || mode != "unattended" || len(ops) != 2 || ops[0] != "anna" || ops[1] != "ben" {
+		t.Errorf("got %q %v %v", mode, ops, err)
 	}
-	mode, ops = OrgInputs(map[string]any{"connection": map[string]any{"mode": 1}, "security": "x"})
-	if mode != "" || len(ops) != 0 {
-		t.Errorf("wrong types: got %q %v", mode, ops)
+	if mode, ops, err := OrgInputs(map[string]any{}); err != nil || mode != "" || ops != nil {
+		t.Errorf("no policies: got %q %v %v", mode, ops, err)
+	}
+	for name, bad := range map[string]map[string]any{
+		"a mode that is no text":          {"connection": map[string]any{"mode": 1}},
+		"a connection group no object":    {"connection": "x"},
+		"a security group no object":      {"security": "x"},
+		"operators that are no list":      {"security": map[string]any{"allowed_operators": "anna"}},
+		"an operator that is no text":     {"security": map[string]any{"allowed_operators": []any{"anna", 3}}},
+		"operators as an object of names": {"security": map[string]any{"allowed_operators": map[string]any{"anna": true}}},
+	} {
+		if _, _, err := OrgInputs(bad); err != ErrMalformedPolicy {
+			t.Errorf("%s: %v, want ErrMalformedPolicy", name, err)
+		}
 	}
 }

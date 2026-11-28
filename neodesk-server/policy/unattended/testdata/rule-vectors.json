@@ -1033,15 +1033,37 @@
       "want": "operator_not_allowed"
     },
     {
-      "name": "org list compares without case and spaces",
+      "name": "org list trims spaces",
       "mode": "unattended",
       "org_operators": [
         " Anna"
       ],
       "access": null,
-      "caller": "ANNA ",
+      "caller": "Anna ",
       "now": "2026-12-01T10:00:00Z",
       "want": "allow"
+    },
+    {
+      "name": "org list compares the case exactly",
+      "mode": "unattended",
+      "org_operators": [
+        "Anna"
+      ],
+      "access": null,
+      "caller": "ANNA",
+      "now": "2026-12-01T10:00:00Z",
+      "want": "operator_not_allowed"
+    },
+    {
+      "name": "org list does not fold the Kelvin sign",
+      "mode": "unattended",
+      "org_operators": [
+        "karen"
+      ],
+      "access": null,
+      "caller": "Karen",
+      "now": "2026-12-01T10:00:00Z",
+      "want": "operator_not_allowed"
     },
     {
       "name": "org list of blanks is everyone",
@@ -1094,7 +1116,7 @@
       "want": "operator_not_allowed"
     },
     {
-      "name": "device list compares without case and spaces",
+      "name": "device list trims spaces",
       "mode": "attended",
       "org_operators": [],
       "access": {
@@ -1105,12 +1127,31 @@
         "schedule_end": "",
         "schedule_timezone": "",
         "allowed_operators": [
-          " Ben "
+          " ben "
         ]
       },
-      "caller": "bEn",
+      "caller": "ben",
       "now": "2026-12-01T10:00:00Z",
       "want": "allow"
+    },
+    {
+      "name": "device list compares the case exactly",
+      "mode": "attended",
+      "org_operators": [],
+      "access": {
+        "unattended_enabled": true,
+        "schedule_enabled": false,
+        "schedule_days": [],
+        "schedule_start": "",
+        "schedule_end": "",
+        "schedule_timezone": "",
+        "allowed_operators": [
+          "Ben"
+        ]
+      },
+      "caller": "ben",
+      "now": "2026-12-01T10:00:00Z",
+      "want": "operator_not_allowed"
     },
     {
       "name": "both lists with the caller",

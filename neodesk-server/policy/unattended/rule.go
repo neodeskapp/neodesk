@@ -8,6 +8,7 @@
 package unattended
 
 import (
+	"errors"
 	"regexp"
 	"strings"
 	"time"
@@ -66,8 +67,8 @@ type Input struct {
 //     day the window started on; start == end is the whole day. An
 //     unknown time zone, a bad time or no days: outside_schedule.
 //  5. operators: the caller is in the organization's list when it has
-//     one, and in the device's list when it has one (trimmed, any case),
-//     else operator_not_allowed.
+//     one, and in the device's list when it has one (the exact username
+//     after trimming spaces, no case folding), else operator_not_allowed.
 //  6. Allow.
 func Evaluate(in Input) string {
 	switch strings.TrimSpace(in.Mode) {
@@ -153,11 +154,13 @@ func InSchedule(a Access, now time.Time) bool {
 }
 
 // listed reports whether caller is in names, or names holds no name.
+// Names compare exactly after trimming spaces: folding case would let
+// "Anna" stand for "anna", and Unicode folding even U+212A for "k".
 func listed(names []string, caller string) bool {
-	caller = strings.ToLower(strings.TrimSpace(caller))
+	caller = strings.TrimSpace(caller)
 	named := false
 	for _, n := range names {
-		n = strings.ToLower(strings.TrimSpace(n))
+		n = strings.TrimSpace(n)
 		if n == "" {
 			continue
 		}
@@ -197,22 +200,46 @@ func FromDB(p *db.AccessPolicy) *Access {
 	}
 }
 
+// ErrMalformedPolicy is an organization policy whose connection mode or
+// allowed operators have another shape than the policy check stores.
+var ErrMalformedPolicy = errors.New("malformed organization policy")
+
 // OrgInputs reads the organization's connection mode and allowed
 // operators from its policies as GET /api/peers/{id}/policy answers them
-// ({"connection": {"mode"}, "security": {"allowed_operators"}}). Values of
-// another type count as missing.
-func OrgInputs(policies map[string]any) (mode string, operators []string) {
-	if connection, ok := policies["connection"].(map[string]any); ok {
-		mode, _ = connection["mode"].(string)
-	}
-	if security, ok := policies["security"].(map[string]any); ok {
-		if list, ok := security["allowed_operators"].([]any); ok {
-			for _, item := range list {
-				if name, ok := item.(string); ok {
-					operators = append(operators, name)
-				}
+// ({"connection": {"mode"}, "security": {"allowed_operators"}}). A missing
+// group or setting is none; a group that is no object, a mode that is no
+// text or an operator list that is no list of texts is ErrMalformedPolicy,
+// which refuses rather than letting everyone in.
+func OrgInputs(policies map[string]any) (mode string, operators []string, err error) {
+	if raw, present := policies["connection"]; present && raw != nil {
+		connection, ok := raw.(map[string]any)
+		if !ok {
+			return "", nil, ErrMalformedPolicy
+		}
+		if m, present := connection["mode"]; present && m != nil {
+			if mode, ok = m.(string); !ok {
+				return "", nil, ErrMalformedPolicy
 			}
 		}
 	}
-	return mode, operators
+	if raw, present := policies["security"]; present && raw != nil {
+		security, ok := raw.(map[string]any)
+		if !ok {
+			return "", nil, ErrMalformedPolicy
+		}
+		if l, present := security["allowed_operators"]; present && l != nil {
+			list, ok := l.([]any)
+			if !ok {
+				return "", nil, ErrMalformedPolicy
+			}
+			for _, item := range list {
+				name, ok := item.(string)
+				if !ok {
+					return "", nil, ErrMalformedPolicy
+				}
+				operators = append(operators, name)
+			}
+		}
+	}
+	return mode, operators, nil
 }
