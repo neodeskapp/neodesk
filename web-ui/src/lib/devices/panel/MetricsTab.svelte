@@ -218,10 +218,9 @@
 			sortValue: (s) => s.username || s.peer_name || s.peer_id
 		},
 		{ id: 'from', label: t('device_detail.sessions_col_from'), cell: sFrom },
+		/* The relay that carried it goes under the transport: a column of its
+		   own made the table wider than the panel */
 		{ id: 'transport', label: t('device_detail.sessions_col_transport'), cell: sTransport },
-		...((sessions.value ?? []).some((s) => s.relay?.kind)
-			? [{ id: 'relay', label: t('sites.col_relay'), cell: sRelay }]
-			: []),
 		{
 			id: 'duration',
 			label: t('device_detail.sessions_col_duration'),
@@ -259,12 +258,11 @@
 {/snippet}
 {#snippet sFrom(s: ConnectionSession)}{#if s.peer_ip}<span class="mono">{s.peer_ip}</span>{:else}<Empty
 		/>{/if}{/snippet}
-{#snippet sTransport(s: ConnectionSession)}{#if s.transport}{transportLabel(s.transport)}{:else}<Empty
-		/>{/if}{/snippet}
-{#snippet sRelay(s: ConnectionSession)}{@const r = relayLabel(s.relay)}{#if r}{t(
-			r.key,
-			r.params
-		)}{:else}<Empty />{/if}{/snippet}
+{#snippet sTransport(s: ConnectionSession)}
+	{@const r = relayLabel(s.relay)}
+	{#if s.transport}{transportLabel(s.transport)}{:else if !r}<Empty />{/if}
+	{#if r}<span class={s.transport ? 'dp-sub' : undefined}>{t(r.key, r.params)}</span>{/if}
+{/snippet}
 {#snippet sDuration(s: ConnectionSession)}{duration(s)}{/snippet}
 
 <PanelSection title={t('device_detail.section_metrics_summary')}>

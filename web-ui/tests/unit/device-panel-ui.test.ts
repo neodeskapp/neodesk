@@ -480,3 +480,41 @@ describe('site without internet access', () => {
 		expect(screen.queryByText('sites.via_node')).toBeNull();
 	});
 });
+
+describe('connection sessions', () => {
+	test('the relay that carried a session goes under its transport, not in a column of its own', async () => {
+		serve(baseDevice());
+		routes[`GET /api/devices/${ID}/connection-sessions`] = () => ({
+			success: true,
+			data: {
+				sessions: [
+					{
+						started_at: '2026-11-28T17:04:00Z',
+						peer_id: '900320013',
+						peer_ip: '172.24.0.4',
+						transport: 'request_relay',
+						duration_seconds: 14,
+						relay: {
+							kind: 'nodes',
+							nodes: [
+								{ id: 'n-1', name: 'branch-1' },
+								{ id: 'n-2', name: 'nw-rack-1' }
+							]
+						}
+					}
+				]
+			}
+		});
+		await openPanel();
+		await userEvent.click(screen.getByRole('tab', { name: 'device_detail.tab_metrics' }));
+		const table = await screen.findByRole('table', { name: 'device_detail.section_connection_sessions' });
+		const headers = within(table)
+			.getAllByRole('columnheader')
+			.map((h) => h.textContent?.trim());
+		expect(headers).not.toContain('sites.col_relay');
+		const transport = within(table)
+			.getByText('device_detail.sessions_transport_relay')
+			.closest('td') as HTMLElement;
+		expect(within(transport).getByText('sites.relay_nodes')).toBeInTheDocument();
+	});
+});
