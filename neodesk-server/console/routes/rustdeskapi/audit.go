@@ -10,6 +10,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/reqquery"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -65,6 +66,29 @@ func textOrEmpty(v any) (string, error) {
 	return str(v)
 }
 
+// connField is body[name], or, where the body has none, the member the
+// NeoDesk and stock RustDesk clients post in its place
+// (src/server/connection.rs post_conn_audit): id for host_id and type for
+// conn_type. peer [id, name] stands for peer_id and peer_name.
+func connField(body middleware.JSONObject, name string) any {
+	v := member(body, name)
+	if v != nil && !isUndefined(v) && v != "" {
+		return v
+	}
+	if from, ok := map[string]string{"host_id": "id", "conn_type": "type"}[name]; ok {
+		if alt := member(body, from); alt != nil && !isUndefined(alt) {
+			return alt
+		}
+	}
+	if peer, ok := member(body, "peer").([]any); ok {
+		at := map[string]int{"peer_id": 0, "peer_name": 1}
+		if i, ok := at[name]; ok && i < len(peer) {
+			return peer[i]
+		}
+	}
+	return v
+}
+
 // reportConnection answers POST /api/audit/conn.
 func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
@@ -72,7 +96,7 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("[API:AUDIT/CONN] Error:", jsbind.Message(err))
 		fail(w, r, http.StatusInternalServerError, msgServerError)
 	}
-	hostID, err := textOrEmpty(member(body, "host_id"))
+	hostID, err := textOrEmpty(connField(body, "host_id"))
 	if err != nil {
 		serverError(err)
 		return
@@ -82,7 +106,7 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	connType := 0.0
-	if f, ok := number(member(body, "conn_type")); ok {
+	if f, ok := number(connField(body, "conn_type")); ok {
 		connType = f
 	}
 	if !connTypes[connType] {
@@ -94,7 +118,7 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		serverError(err)
 		return
 	}
-	peerID, err := textOrEmpty(member(body, "peer_id"))
+	peerID, err := textOrEmpty(connField(body, "peer_id"))
 	if err != nil {
 		serverError(err)
 		return
@@ -109,7 +133,7 @@ func (h *handlers) reportConnection(w http.ResponseWriter, r *http.Request) {
 		jsbind.String(sanitize(hostID, maxIDLen)),
 		jsbind.String(sanitize(hostUUID, maxIDLen)),
 		jsbind.String(sanitize(peerID, maxIDLen)),
-		jsbind.String(sanitize(or(member(body, "peer_name"), ""), maxHostnameLen)),
+		jsbind.String(sanitize(or(connField(body, "peer_name"), ""), maxHostnameLen)),
 		jsbind.String(sanitize(or(member(body, "action"), "connect"), 32)),
 		jsbind.Number(connType+0),
 		jsbind.String(sanitize(or(member(body, "session_id"), ""), 64)),
