@@ -6,9 +6,11 @@ import (
 	"net/http"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
+	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
 
 // Unattended callers (UNATTENDED-CONTRACT.md, A279): a receiver lets a
@@ -32,13 +34,15 @@ const (
 	viaDesktop = "desktop"
 )
 
-// POST /api/unattended/caller with {device_id, session}, in process only:
-// the account behind the live relay session to device_id and how it
-// opened it, once per session and only in the session's first minute, with
-// the device's inputs of the rule:
+// POST /api/unattended/caller with {device_id, session, secret}, in
+// process only: the account behind the live relay session to device_id and
+// how it opened it, once per session and only in the session's first
+// minute, when secret is the caller secret signal handed the initiator
+// (checked before the claim), with the device's inputs of the rule:
 //
 //	200 {account, via, mode, org_operators, access}
-//	409 {error, account?}   session_not_open, too_late, already_used, no_account
+//	409 {error, account?}   session_not_open, no_secret, wrong_secret,
+//	                        too_late, already_used, no_account
 //
 // access is the device's access policy, null without one. account rides
 // along on too_late and already_used when the session names one.
@@ -46,6 +50,7 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 	var body struct {
 		DeviceID string `json:"device_id"`
 		Session  string `json:"session"`
+		Secret   string `json:"secret"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_json"})
@@ -66,6 +71,12 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 	pair, live := s.signinLive(session)
 	if !live || pair.Target != device {
 		refuse("session_not_open", 0)
+		return
+	}
+	// The relay UUID travels in plain text: only the caller secret signal
+	// handed the initiator proves the caller, checked before the claim
+	if bad := relay.CheckCallerSecret(pair, body.Secret); bad != "" {
+		refuse(bad, 0)
 		return
 	}
 	now := s.signinNow()
@@ -135,6 +146,10 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 		"access":        unattended.FromDB(policy),
 	})
 }
+
+// SetClock replaces the clock the caller checks and the saved sign-in
+// read (time.Now when nil). Tests set it to step past the first minute.
+func (s *Server) SetClock(now func() time.Time) { s.now = now }
 
 // relayEndedHook is who hears that the relay ended a session: the console
 // in this process, which writes the end of an unattended session it

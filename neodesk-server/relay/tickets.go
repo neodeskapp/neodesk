@@ -18,7 +18,12 @@ type Ticket struct {
 	Target         string
 	Account        int64
 	ConsoleSession string
-	Expires        time.Time
+	// CallerSecretHash is the hex SHA-256 of the one-time caller secret
+	// signal handed the initiator for this ticket ("" for none). Only the
+	// hash is kept; the caller checks compare a presented secret with it.
+	// A retry of an active ticket replaces it.
+	CallerSecretHash string
+	Expires          time.Time
 }
 
 var (

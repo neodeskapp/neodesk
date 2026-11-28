@@ -28,9 +28,9 @@ type UnattendedPair struct {
 // (session_not_open, too_late, already_used, no_account) and the account
 // the session names when the refusal carries one. The API server answers
 // once per session, shared with CallerAccount.
-func (s *Sessions) UnattendedCaller(ctx context.Context, deviceID, session string) (*UnattendedPair, string, int64, error) {
+func (s *Sessions) UnattendedCaller(ctx context.Context, deviceID, session, secret string) (*UnattendedPair, string, int64, error) {
 	resp, err := s.api.Request(ctx, http.MethodPost, "/unattended/caller",
-		goapi.Body(map[string]string{"device_id": deviceID, "session": session}),
+		goapi.Body(map[string]string{"device_id": deviceID, "session": session, "secret": secret}),
 		goapi.ValidateStatus(func(int) bool { return true }))
 	if err != nil {
 		return nil, "", 0, fmt.Errorf("POST /unattended/caller: %w", err)

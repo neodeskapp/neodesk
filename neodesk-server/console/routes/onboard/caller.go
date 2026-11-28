@@ -82,6 +82,9 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 	sess := appSessionOf(r)
 	var body struct {
 		Session string `json:"session"`
+		// Secret is the caller secret the controller got from signal and
+		// put into its login (UNATTENDED-CONTRACT.md)
+		Secret string `json:"secret"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
 		appFail(w, r, http.StatusBadRequest, "invalid_body", "")
@@ -115,7 +118,7 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	account, refused, err := h.sessions.CallerAccount(ctx, sess.DeviceID, relaySession)
+	account, refused, err := h.sessions.CallerAccount(ctx, sess.DeviceID, relaySession, strings.TrimSpace(body.Secret))
 	if err != nil {
 		h.log.Error("Quick support caller:", err)
 		appFail(w, r, http.StatusInternalServerError, "server_error", "")
@@ -129,8 +132,8 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 	// account did it (L341)
 	refuseAccount := func(why string) {
 		if h.d.Audit != nil {
-			details := "Quick support session " + sess.ID + " of " + sess.CreatedBy + ": the server did not vouch for the caller of relay session " +
-				sessionLabel(relaySession) + " to device " + sess.DeviceID + ": " + why
+			details := "Quick support session " + sess.ID + " of " + auditValue(sess.CreatedBy) + ": the server did not vouch for the caller of relay session " +
+				auditValue(sessionLabel(relaySession)) + " to device " + sess.DeviceID + ": " + auditValue(why)
 			if err := h.d.Audit.WriteAbout(ctx, 0, account, "quick_support_caller_refused", details, kit.ClientIP(r)); err != nil {
 				h.log.Warn("Audit entry quick_support_caller_refused failed:", err)
 			}
@@ -177,8 +180,8 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 	}
 	name := h.personName(ctx, account, acct.Username)
 	if h.d.Audit != nil {
-		details := "Quick support session " + sess.ID + " of " + sess.CreatedBy + ": the server vouched to device " + sess.DeviceID +
-			" that " + name + " (" + acct.Username + ") is the caller of relay session " + sessionLabel(relaySession) +
+		details := "Quick support session " + sess.ID + " of " + auditValue(sess.CreatedBy) + ": the server vouched to device " + sess.DeviceID +
+			" that " + auditValue(name) + " (" + auditValue(acct.Username) + ") is the caller of relay session " + auditValue(sessionLabel(relaySession)) +
 			", so the person may accept by click"
 		if err := h.d.Audit.WriteAbout(ctx, 0, account, "quick_support_caller", details, kit.ClientIP(r)); err != nil {
 			// No proof goes out that the log does not hold

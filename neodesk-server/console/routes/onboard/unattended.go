@@ -53,6 +53,9 @@ func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 	device := kit.Device(r).DeviceID
 	var body struct {
 		Session string `json:"session"`
+		// Secret is the caller secret the controller got from signal and
+		// put into its login (UNATTENDED-CONTRACT.md)
+		Secret string `json:"secret"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
 		appFail(w, r, http.StatusBadRequest, "invalid_body", "")
@@ -72,7 +75,7 @@ func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	pair, refused, account, err := h.sessions.UnattendedCaller(ctx, device, relaySession)
+	pair, refused, account, err := h.sessions.UnattendedCaller(ctx, device, relaySession, strings.TrimSpace(body.Secret))
 	if err != nil {
 		h.log.Error("Unattended caller:", err)
 		appFail(w, r, http.StatusInternalServerError, "server_error", "")
@@ -202,7 +205,20 @@ func (h *handlers) unattendedEnded(v onboard.Vouched, ended time.Time) {
 
 // unattendedDetails is the detail line of an unattended access entry:
 // "Unattended session to device <id> <what>" and key=value fields, which
-// the console's audit log shows in its language.
+// the console's audit log shows in its language. Each field is
+// "key=value"; the value loses ";" and "=" (auditValue), so a display
+// name or a relay session id can't read as another field.
 func unattendedDetails(device, what string, fields ...string) string {
-	return strings.Join(append([]string{"Unattended session to device " + device + " " + what}, fields...), "; ")
+	parts := []string{"Unattended session to device " + auditValue(device) + " " + what}
+	for _, f := range fields {
+		key, value, _ := strings.Cut(f, "=")
+		parts = append(parts, key+"="+auditValue(value))
+	}
+	return strings.Join(parts, "; ")
+}
+
+// auditValue is a value for the detail line of an audit entry: ";" and
+// "=" become "," and ":", line breaks spaces.
+func auditValue(v string) string {
+	return strings.NewReplacer(";", ",", "=", ":", "\r", " ", "\n", " ").Replace(v)
 }

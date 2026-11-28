@@ -183,10 +183,17 @@ func (s *Server) hintedNodeRoute(router SiteRouter, req relayRouteRequest) (Node
 // whose target dials a node already (relayHint) never moves to the
 // central relay.
 func (s *Server) admitRoute(route *RelayRoute, req relayRouteRequest, relayUUID, initiatorID, targetID string, account int64, consoleSession string) string {
+	refuse, _ := s.admitRouteSecret(route, req, relayUUID, initiatorID, targetID, account, consoleSession)
+	return refuse
+}
+
+// admitRouteSecret is admitRoute that also returns the ticket's caller
+// secret (caller_secret.go), "" for none.
+func (s *Server) admitRouteSecret(route *RelayRoute, req relayRouteRequest, relayUUID, initiatorID, targetID string, account int64, consoleSession string) (string, string) {
 	if route.Blocked {
 		log.Printf("[signal] relay for uuid=%s refused: %s -> %s has a peer behind a relay node and no node route",
 			relayUUIDShort(relayUUID), initiatorID, targetID)
-		return refuseRelayUnavailable
+		return refuseRelayUnavailable, ""
 	}
 	refuse := s.admitSessionErr(route.Tickets, relayUUID, initiatorID, targetID, account, consoleSession)
 	if refuse.err != nil && errors.Is(refuse.err, relay.ErrTicketsUnavailable) && route.nodeFallback != nil {
@@ -204,14 +211,14 @@ func (s *Server) admitRoute(route *RelayRoute, req relayRouteRequest, relayUUID,
 		*route = s.chooseRelay(req)
 		if route.Blocked {
 			log.Printf("[signal] relay for uuid=%s refused: a peer behind a relay node can't use the central relay", relayUUIDShort(relayUUID))
-			return refuseRelayUnavailable
+			return refuseRelayUnavailable, ""
 		}
 		refuse = s.admitSessionErr(route.Tickets, relayUUID, initiatorID, targetID, account, consoleSession)
 	}
 	if refuse.reason == "" && relayUUID != "" {
 		s.noteRelayVia(relayUUID, route.Via)
 	}
-	return refuse.reason
+	return refuse.reason, refuse.secret
 }
 
 func isNodeVia(via string) bool {

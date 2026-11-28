@@ -1958,7 +1958,8 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 		initiatorID: initiatorID, targetID: targetID,
 	}
 	route := s.chooseRelay(routeReq)
-	if refuse := s.admitRoute(&route, routeReq, relayUUID, initiatorID, targetID, policy.account, policy.consoleSession); refuse != "" {
+	refuse, callerSecret := s.admitRouteSecret(&route, routeReq, relayUUID, initiatorID, targetID, policy.account, policy.consoleSession)
+	if refuse != "" {
 		return relayRefusedResponse(refuse, relayServer)
 	}
 
@@ -2038,15 +2039,18 @@ func (s *Server) requestRelayTCP(msg *pb.RequestRelay, raddr *net.UDPAddr, initi
 	// answers with a different UUID is correlated through the pending entry
 	// stored above, so both sides still reach hbbr and pair.
 	log.Printf("[signal] RequestRelay (TCP): returning RelayResponse to initiator %s (uuid=%q, relay=%q)", raddr, relayUUIDShort(relayUUID), relayServer)
+	answer := &pb.RelayResponse{
+		SocketAddr:  encodeRelayResponsePeerSocketAddr(target),
+		Uuid:        relayUUID,
+		RelayServer: relayServer,
+		Union:       &pb.RelayResponse_Pk{Pk: signedPk},
+	}
+	// The caller secret goes only to an initiator on a secure channel
+	if callerSecret != "" && s.secureChannelTo(raddr) {
+		setCallerSecret(answer, callerSecret)
+	}
 	return &pb.RendezvousMessage{
-		Union: &pb.RendezvousMessage_RelayResponse{
-			RelayResponse: &pb.RelayResponse{
-				SocketAddr:  encodeRelayResponsePeerSocketAddr(target),
-				Uuid:        relayUUID,
-				RelayServer: relayServer,
-				Union:       &pb.RelayResponse_Pk{Pk: signedPk},
-			},
-		},
+		Union: &pb.RendezvousMessage_RelayResponse{RelayResponse: answer},
 	}
 }
 
@@ -2072,6 +2076,8 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	if rr == nil || len(rr.SocketAddr) == 0 {
 		return
 	}
+	// A secret comes only from signal, never from the device
+	clearCallerSecret(rr)
 
 	initiatorAddr, err := crypto.DecodeAddr(rr.SocketAddr)
 	if err != nil {
@@ -2234,12 +2240,15 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 		route.Addr, route.TargetAddr, route.Tickets, route.Via = fb.Addr, fb.TargetAddr, fb.Tickets, fb.Via
 		route.nodeFallback = nil
 	}
+	callerSecret := ""
 	if route.Tickets.Admitted(rr.Uuid, initiatorID, targetID) {
 		log.Printf("[signal] RelayResponse forward: uuid=%q initiator=%q target=%q was admitted already", rr.Uuid, initiatorID, targetID)
-	} else if refuse := s.admitRoute(&route, routeReq, rr.Uuid, initiatorID, targetID, account, consoleSession); refuse != "" {
+	} else if refuse, secret := s.admitRouteSecret(&route, routeReq, rr.Uuid, initiatorID, targetID, account, consoleSession); refuse != "" {
 		log.Printf("[signal] RelayResponse forward: %s (uuid=%q initiator=%q target=%q) — not forwarding",
 			refuse, rr.Uuid, initiatorID, targetID)
 		return
+	} else {
+		callerSecret = secret
 	}
 
 	var signedPk []byte
@@ -2283,6 +2292,12 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 		Union: &pb.RendezvousMessage_RelayResponse{
 			RelayResponse: rr,
 		},
+	}
+
+	// The caller secret goes only to an initiator on a secure channel of
+	// this pod; the delivery below strips it on any other transport
+	if callerSecret != "" && s.secureChannelTo(forwardAddr) {
+		setCallerSecret(rr, callerSecret)
 	}
 
 	// Primary delivery: TCP punch map or WebSocket peer.
@@ -2718,10 +2733,13 @@ func (s *Server) admitSession(tickets relay.Tickets, relayUUID, initiatorID, tar
 	return s.admitSessionErr(tickets, relayUUID, initiatorID, targetID, account, consoleSession).reason
 }
 
-// admission is admitSession's answer with the ticket store's error.
+// admission is admitSession's answer with the ticket store's error, and
+// the caller secret of a ticket that names an account (caller_secret.go;
+// "" for none), which only the initiator may get, over a secure channel.
 type admission struct {
 	reason string
 	err    error
+	secret string
 }
 
 // admitSessionErr is admitSession that also returns the store's error, so
@@ -2750,13 +2768,20 @@ func (s *Server) admitSessionErr(tickets relay.Tickets, relayUUID, initiatorID, 
 	}
 	ctx, cancel := context.WithTimeout(s.baseContext(), ticketIssueTimeout)
 	defer cancel()
+	// A ticket that names an account gets a one-time caller secret; the
+	// ticket keeps only its hash
+	var secret, secretHash string
+	if account > 0 {
+		secret, secretHash = mintCallerSecret()
+	}
 	err := tickets.Authorize(ctx, relay.Ticket{
 		UUID: relayUUID, Initiator: initiatorID, Target: targetID,
 		Account: max(account, 0), ConsoleSession: consoleSession,
+		CallerSecretHash: secretHash,
 	})
 	switch {
 	case err == nil:
-		return admission{}
+		return admission{secret: secret}
 	case errors.Is(err, relay.ErrTicketsUnavailable):
 		log.Printf("[signal] Relay ticket store unavailable (uuid=%q initiator=%q target=%q): %v",
 			relayUUID, initiatorID, targetID, err)

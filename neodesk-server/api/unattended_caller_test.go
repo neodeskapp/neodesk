@@ -36,11 +36,12 @@ func TestUnattendedCallerNamesTheAccountAndHowItCame(t *testing.T) {
 			"u-nodate":    {Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "console-1"},
 		}
 		p, ok := pairs[uuid]
+		p.CallerSecretHash = relay.CallerSecretHash("secret-of-" + uuid)
 		return p, ok
 	}
 	ask := func(session string) (int, map[string]any) {
 		t.Helper()
-		status, body := asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"`+session+`"}`)
+		status, body := asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"`+session+`","secret":"secret-of-`+session+`"}`)
 		var out map[string]any
 		if err := json.Unmarshal([]byte(body), &out); err != nil {
 			t.Fatalf("%s: %d %s is no JSON", session, status, body)
@@ -102,7 +103,7 @@ func TestUnattendedCallerNamesTheAccountAndHowItCame(t *testing.T) {
 	}
 
 	// One claim per session, whichever route asks first
-	if status, body := asConsole(t, srv, http.MethodPost, "/api/support/caller", `{"device_id":"PEERAAA1","session":"u-quick"}`); status != http.StatusOK {
+	if status, body := asConsole(t, srv, http.MethodPost, "/api/support/caller", `{"device_id":"PEERAAA1","session":"u-quick","secret":"secret-of-u-quick"}`); status != http.StatusOK {
 		t.Fatalf("quick support's claim: %d %s", status, body)
 	}
 	if status, out := ask("u-quick"); status != http.StatusConflict || out["error"] != "already_used" {
@@ -147,7 +148,7 @@ func TestUnattendedCallerFindsASessionOnARelayNode(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	srv.now = func() time.Time { return now }
 	ask := func() (int, string) {
-		return asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"on-a-node"}`)
+		return asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"on-a-node","secret":"secret-of-on-a-node"}`)
 	}
 	if status, body := ask(); status != http.StatusConflict || !strings.Contains(body, "session_not_open") {
 		t.Fatalf("without relay nodes: %d %s, want 409 session_not_open", status, body)
@@ -156,7 +157,7 @@ func TestUnattendedCallerFindsASessionOnARelayNode(t *testing.T) {
 		if uuid != "on-a-node" {
 			return relay.LivePair{}, false
 		}
-		return relay.LivePair{Initiator: "session-user-5", Target: "PEERAAA1", Account: 5, Since: now.Add(-5 * time.Second)}, true
+		return relay.LivePair{Initiator: "session-user-5", Target: "PEERAAA1", Account: 5, CallerSecretHash: relay.CallerSecretHash("secret-of-on-a-node"), Since: now.Add(-5 * time.Second)}, true
 	})
 	if status, body := ask(); status != http.StatusOK || !strings.Contains(body, `"via":"desktop"`) || !strings.Contains(body, `"account":5`) {
 		t.Fatalf("on a relay node: %d %s, want 200 via desktop for account 5", status, body)
@@ -178,7 +179,7 @@ func TestUnattendedCallerRefusesAnUnreadablePolicy(t *testing.T) {
 			now := time.Unix(1_800_000_000, 0)
 			srv.now = func() time.Time { return now }
 			srv.signinLiveFn = func(uuid string) (relay.LivePair, bool) {
-				return relay.LivePair{Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "c", Since: now.Add(-time.Second)}, uuid == "u-bad"
+				return relay.LivePair{Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "c", CallerSecretHash: relay.CallerSecretHash("secret-of-u-bad"), Since: now.Add(-time.Second)}, uuid == "u-bad"
 			}
 			if err := database.CreateOrganization(&db.Organization{ID: "org-bad", Name: "Org bad", Slug: "org-bad"}); err != nil {
 				t.Fatal(err)
@@ -189,7 +190,7 @@ func TestUnattendedCallerRefusesAnUnreadablePolicy(t *testing.T) {
 			if err := database.SetOrgSetting("org-bad", c.key, c.value); err != nil {
 				t.Fatal(err)
 			}
-			status, body := asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"u-bad"}`)
+			status, body := asConsole(t, srv, http.MethodPost, "/api/unattended/caller", `{"device_id":"PEERAAA1","session":"u-bad","secret":"secret-of-u-bad"}`)
 			if status != http.StatusInternalServerError || !strings.Contains(body, c.want) {
 				t.Fatalf("%d %s, want 500 %s", status, body, c.want)
 			}

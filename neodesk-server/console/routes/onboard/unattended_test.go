@@ -45,7 +45,7 @@ func (rc *receiver) ask(session string, https bool, header ...string) answer {
 	if https {
 		h = append(h, "X-Forwarded-Proto", "https")
 	}
-	return rc.w.app().do(http.MethodPost, "/api/nd/unattended/caller", `{"session":"`+session+`"}`, append(h, header...)...)
+	return rc.w.app().do(http.MethodPost, "/api/nd/unattended/caller", callerBody(session), append(h, header...)...)
 }
 
 // inOrg puts the device into an organization with policies.
@@ -190,8 +190,10 @@ func TestUnattendedCallerRefusesEachCheck(t *testing.T) {
 		{name: "no proof: an unknown session", device: "723456702", reason: "session_not_open", https: true},
 		{name: "a proof for another device", device: "723456703", initiator: "panel-web-remote", account: 5, console: "console-1", https: true, reason: "session_not_open",
 			setup: func(rc *receiver) { rc.device = "723456713"; rc.w.newReceiver(rc.w.t, "723456713") }},
-		{name: "a guest's bridge without a console session", device: "723456704", initiator: "panel-web-remote", https: true, reason: "no_account"},
-		{name: "a desktop app that is not signed in", device: "723456705", initiator: "828416401", https: true, reason: "no_account"},
+		// Sessions without an account get no caller secret from signal, so
+		// whatever they send is wrong
+		{name: "a guest's bridge without a console session", device: "723456704", initiator: "panel-web-remote", https: true, reason: "wrong_secret"},
+		{name: "a desktop app that is not signed in", device: "723456705", initiator: "828416401", https: true, reason: "wrong_secret"},
 		{name: "the web client without a console session", device: "723456715", initiator: "panel-web-remote", account: 5, https: true, reason: "no_account"},
 		{name: "outside the schedule", device: "723456706", initiator: "panel-web-remote", account: 5, console: "console-1", https: true, reason: "outside_schedule",
 			setup: func(rc *receiver) {
@@ -272,7 +274,7 @@ func TestUnattendedCallerNeedsTheDevicesToken(t *testing.T) {
 	rc := w.newReceiver(t, "823456781")
 	session := "token-" + suffix
 	liveRelay(t, session, "panel-web-remote", rc.device, 5, "console-1")
-	if res := w.app().do(http.MethodPost, "/api/nd/unattended/caller", `{"session":"`+session+`"}`, "X-Forwarded-Proto", "https"); res.status != http.StatusUnauthorized {
+	if res := w.app().do(http.MethodPost, "/api/nd/unattended/caller", callerBody(session), "X-Forwarded-Proto", "https"); res.status != http.StatusUnauthorized {
 		t.Errorf("without a token: %d %s, want 401", res.status, res.body)
 	}
 	if res := rc.ask(session, true, "X-Device-Id", "823456789"); res.status != http.StatusForbidden {
@@ -315,5 +317,79 @@ func TestUnattendedCallerWritesTheLogFirst(t *testing.T) {
 	res := rc.ask(session, true)
 	if res.status != http.StatusInternalServerError || str(res.json(t), "error") != "audit_failed" {
 		t.Fatalf("without an audit log: %d %s, want 500 audit_failed", res.status, res.body)
+	}
+}
+
+// TestUnattendedCallerNeedsTheCallerSecret: knowing the relay session id is
+// not enough (security review): without the caller secret signal handed
+// the initiator, or with a wrong one, nobody is vouched for, and a wrong
+// guess doesn't spend the real caller's claim.
+func TestUnattendedCallerNeedsTheCallerSecret(t *testing.T) {
+	sdb := storetest.Migrated(t)
+	w := newWorld(t, sdb)
+	rc := w.newReceiver(t, "623456795")
+	session := "secret-" + strings.ReplaceAll(t.Name(), "/", "-")
+	liveRelay(t, session, "panel-web-remote", rc.device, 5, "console-1")
+	h := []string{"Authorization", "Bearer " + rc.token, "X-Device-Id", rc.device, "X-Forwarded-Proto", "https"}
+	ask := func(body string) answer {
+		t.Helper()
+		return w.app().do(http.MethodPost, "/api/nd/unattended/caller", body, h...)
+	}
+	refusedWith(t, "no secret", ask(`{"session":"`+session+`"}`), "no_secret")
+	refusedWith(t, "a wrong secret", ask(`{"session":"`+session+`","secret":"guessed"}`), "wrong_secret")
+	if res := rc.ask(session, true); res.status != http.StatusOK {
+		t.Fatalf("the real caller after the wrong guesses: %d %s", res.status, res.body)
+	}
+}
+
+// TestUnattendedCallerRefusesLateAndGoneAccounts: the caller check refuses
+// a session that met on the relay over a minute ago and one whose account
+// is gone, each in the audit log about the account (review gaps).
+func TestUnattendedCallerRefusesLateAndGoneAccounts(t *testing.T) {
+	sdb := storetest.Migrated(t)
+	w := newWorld(t, sdb)
+	suffix := strings.ReplaceAll(t.Name(), "/", "-")
+
+	gone := w.newReceiver(t, "623456796")
+	goneSession := "gone-" + suffix
+	liveRelay(t, goneSession, "session-user-99", gone.device, 99, "")
+	refusedWith(t, "a deleted account", gone.ask(goneSession, true), "no_permission")
+	var n int
+	if err := sdb.QueryRow(context.Background(), `SELECT COUNT(*) FROM audit_log WHERE action = 'unattended_caller_refused' AND target_user_id = 99 AND user_id IS NULL`).Scan(&n); err != nil || n != 1 {
+		t.Errorf("the gone account's refusal: %d %v, want one entry about account 99 without an actor", n, err)
+	}
+
+	late := w.newReceiver(t, "623456797")
+	lateSession := "late-" + suffix
+	liveRelay(t, lateSession, "panel-web-remote", late.device, 5, "console-1")
+	w.apiSrv.SetClock(func() time.Time { return time.Now().Add(2 * time.Minute) })
+	t.Cleanup(func() { w.apiSrv.SetClock(nil) })
+	refusedWith(t, "a session over a minute old", late.ask(lateSession, true), "too_late")
+	if n := auditCount(t, sdb, "unattended_caller_refused", 5); n != 1 {
+		t.Errorf("the late session's refusals about account 5: %d, want 1", n)
+	}
+}
+
+// TestUnattendedAuditDetailsCantBeForged: a display name or a relay
+// session id with ";" and "=" can't add fields to the entry the console's
+// audit log splits into fields (security review).
+func TestUnattendedAuditDetailsCantBeForged(t *testing.T) {
+	sdb := storetest.Migrated(t)
+	w := newWorld(t, sdb)
+	if _, err := sdb.Exec(context.Background(), "UPDATE users SET first_name = 'Eve; duration_s=3', last_name = '' WHERE id = 5"); err != nil {
+		t.Fatal(err)
+	}
+	rc := w.newReceiver(t, "623456798")
+	session := "forge;via=desktop-" + strings.ReplaceAll(t.Name(), "/", "-")
+	liveRelay(t, session, "panel-web-remote", rc.device, 5, "console-1")
+	if res := rc.ask(session, true); res.status != http.StatusOK {
+		t.Fatalf("vouch: %d %s", res.status, res.body)
+	}
+	var details string
+	if err := sdb.QueryRow(context.Background(), `SELECT details FROM audit_log WHERE action = 'unattended_session_started'`).Scan(&details); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(details, "; ") != 3 || strings.Contains(details, "duration_s=") || strings.Count(details, "via=") != 1 {
+		t.Fatalf("details %q carry forged fields", details)
 	}
 }

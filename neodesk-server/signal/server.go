@@ -43,6 +43,10 @@ type tcpPunchConn struct {
 	writeMu   sync.Mutex
 	createdAt time.Time // M2: track creation time for TTL eviction
 	peerID    string    // set after RegisterPk on this TCP session
+	// panel marks the console's bridge of the browser viewer (a plain
+	// connection from a trusted proxy address with the panel proof), on
+	// which a caller secret may travel like on a secure one
+	panel bool
 }
 
 // pendingUUID tracks a relay session correlation for RelayResponse forwarding.
@@ -86,6 +90,10 @@ func (pc *tcpPunchConn) writeProto(msg *pb.RendezvousMessage) error {
 	defer pc.writeMu.Unlock()
 	if pc.secure != nil {
 		return pc.secure.WriteMessage(msg)
+	}
+	if !pc.panel {
+		// A caller secret never goes over a plain client connection
+		stripCallerSecret(msg)
 	}
 	return codec.WriteRawProto(pc.conn, msg)
 }
@@ -742,6 +750,7 @@ func (s *Server) handlePlainTCPConn(conn net.Conn, addrKey string, firstMsg *pb.
 		firstMsg = nil
 		if s.panelSourceAllowed(conn.RemoteAddr()) {
 			panel = true
+			pc.panel = true
 			pc := &panelConn{conn: conn, userID: userID, session: session}
 			s.panelConns.Store(addrKey, pc)
 			defer s.panelConns.CompareAndDelete(addrKey, pc)
@@ -995,6 +1004,9 @@ func (s *Server) unregisterWSPunchConn(addr string, wsc *codec.WSConn) {
 // ip:port key first. Falls back to FindWSByIP only when exactly one WS peer
 // shares that IP (legacy register-only sessions).
 func (s *Server) forwardToWSInitiator(initiatorAddr string, msg *pb.RendezvousMessage) bool {
+	// A caller secret goes only over a secure TCP connection or the
+	// console's bridge, never over a client's WebSocket
+	stripCallerSecret(msg)
 	normAddr := normalizeAddrKey(initiatorAddr)
 	if val, ok := s.wsPunchConns.Load(normAddr); ok {
 		wsc, ok := val.(*codec.WSConn)
@@ -1284,6 +1296,8 @@ func (s *Server) sendUDPLocal(msg *pb.RendezvousMessage, addr *net.UDPAddr) bool
 	if s == nil || msg == nil || addr == nil {
 		return false
 	}
+	// A caller secret never goes over UDP, nor through a relay node
+	stripCallerSecret(msg)
 	data, ok := marshalForUDP(msg)
 	if !ok {
 		return false
