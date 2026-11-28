@@ -631,6 +631,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	registerRoutes(s.deps, backups)
 	registerSockets(s.deps, opts.SignalProof)
 	s.newClientAPI()
+	s.newDeviceAPI()
 	s.impersonation = impersonation.New(s.deps)
 	s.pipeline = s.buildPipeline()
 	return s, nil
@@ -685,14 +686,19 @@ func (s *Server) Jobs() *jobs.Registry { return s.jobs }
 // (but for an impersonation, which opens only some, RefuseUpgrade),
 // as Node's upgrade listener ran outside Express; any other upgrade
 // passes the pipeline like a plain request. The routing report
-// (routing.go), when switched on, answers before all of them, and a
-// request under ClientAPIPath goes to the client API (clientapipath.go).
+// (routing.go), when switched on, answers before all of them, a request
+// under ClientAPIPath goes to the client API (clientapipath.go), and the
+// NeoDesk app's calls that only the server's API answers go to it
+// (deviceapi.go).
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.DebugRouting && r.Method == http.MethodGet && r.URL.Path == routingPath {
 		routingReport(w, r)
 		return
 	}
 	if s.serveClientAPIPath(w, r) {
+		return
+	}
+	if s.serveDeviceAPI(w, r) {
 		return
 	}
 	if s.deps.Sockets.Serves(r) {
