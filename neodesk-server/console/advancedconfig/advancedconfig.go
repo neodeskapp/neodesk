@@ -41,6 +41,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -177,6 +178,50 @@ var catalog = []definition{
 func changesHostOnlyKeys(path, text string) bool {
 	old, _ := os.ReadFile(resolve(path))
 	before, after := managedconfig.HostOnlyValues(string(old)), managedconfig.HostOnlyValues(text)
+	if len(before) != len(after) {
+		return true
+	}
+	for key, value := range before {
+		if got, ok := after[key]; !ok || got != value {
+			return true
+		}
+	}
+	return false
+}
+
+// buildEnvLine is a line of the build settings file as the client
+// generator reads it (generator.loadBuildEnvironment, the same pattern):
+// white space, a name, white space around "=", the value without white
+// space around it. It takes more than envLine does (white space before
+// "=", a name that starts with "_"), so the editor checks that file by
+// the generator's own rule.
+var buildEnvLine = regexp.MustCompile(`^[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]*([A-Z_][A-Z0-9_]*)[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]*=[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]*(.*?)[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]*$`)
+
+var lineBreak = regexp.MustCompile(`\r?\n`)
+
+// buildHostOnlyValues are the values the generator takes from a build
+// settings file for the host-only keys: the first line of a key wins.
+func buildHostOnlyValues(text string) map[string]string {
+	values := map[string]string{}
+	for _, line := range lineBreak.Split(text, -1) {
+		m := buildEnvLine.FindStringSubmatch(line)
+		if m == nil || !managedconfig.HostOnlyKeys[m[1]] {
+			continue
+		}
+		if _, seen := values[m[1]]; !seen {
+			values[m[1]] = m[2]
+		}
+	}
+	return values
+}
+
+// changesBuildHostOnlyKeys is changesHostOnlyKeys for the build settings
+// file, read the way the client generator reads it. The generator takes
+// NEODESK_CLIENT_BUILD_COMMAND, the signing seed and the GitHub token from
+// that file, and those are set on the host only (L410).
+func changesBuildHostOnlyKeys(path, text string) bool {
+	old, _ := os.ReadFile(resolve(path))
+	before, after := buildHostOnlyValues(string(old)), buildHostOnlyValues(text)
 	if len(before) != len(after) {
 		return true
 	}
@@ -471,6 +516,9 @@ func (s *Service) WriteFile(id string, content any) (*Written, error) {
 		if changesHostOnlyKeys(def.path(s), text) {
 			return nil, ErrHostOnlyKey
 		}
+	}
+	if !s.noContentChecks && def.id == "build-env" && changesBuildHostOnlyKeys(def.path(s), text) {
+		return nil, ErrHostOnlyKey
 	}
 
 	s.mu.Lock()
