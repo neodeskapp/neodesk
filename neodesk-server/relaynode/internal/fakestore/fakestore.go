@@ -189,6 +189,11 @@ func (r *Recorder) NodeStats(node string, s wire.Stats) {
 	r.put(Event{Kind: "stats", Node: node, Stats: s})
 }
 
+// NodeLegFailed records the other node's key as UUID.
+func (r *Recorder) NodeLegFailed(node, peerKey string) {
+	r.put(Event{Kind: "leg_failed", Node: node, UUID: peerKey})
+}
+
 func (r *Recorder) Audit(event string, fields map[string]string) {
 	r.put(Event{Kind: event, Fields: fields})
 }

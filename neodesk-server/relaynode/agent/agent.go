@@ -528,6 +528,17 @@ func (a *Agent) report(m wire.Message) {
 	a.requeue(m)
 }
 
+// reportNow sends m if the control connection is up and drops it
+// otherwise: a report that is only worth anything while it is fresh.
+func (a *Agent) reportNow(m wire.Message) {
+	a.mu.Lock()
+	c := a.conn
+	a.mu.Unlock()
+	if c != nil {
+		_ = c.Write(m, writeTimeout)
+	}
+}
+
 func (a *Agent) requeue(m wire.Message) {
 	a.mu.Lock()
 	defer a.mu.Unlock()

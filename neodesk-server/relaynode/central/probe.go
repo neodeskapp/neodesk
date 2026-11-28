@@ -14,6 +14,9 @@ import (
 const (
 	DefaultProbeInterval = 5 * time.Minute
 	DefaultProbeDelay    = 2 * time.Second
+	// legRecheckGap is the shortest time between two checks of one
+	// direction after failed legs
+	legRecheckGap = 10 * time.Second
 )
 
 // probes is the glue's probe state: what each node was asked to check,
@@ -24,6 +27,8 @@ type probes struct {
 	mu      sync.Mutex
 	asked   map[[2]string]probeAsk // from node, to node
 	pending *time.Timer            // a round after a node connected
+	// rechecked is when a direction was last checked after a failed leg
+	rechecked map[[2]string]time.Time
 }
 
 type probeAsk struct {
@@ -104,22 +109,16 @@ func (g *Glue) ProbeRound() {
 			if !ok || y.SiteID == x.SiteID || sy.OrgID != sx.OrgID {
 				continue
 			}
-			via, addr := db.SiteNetworkPublic, ""
-			lan, public := g.Hub.LegAddrs(y.ID)
-			if sx.VPNGroup != "" && sx.VPNGroup == sy.VPNGroup {
-				via, addr = db.SiteNetworkPrivate, lan
-			} else {
-				addr = public
-			}
-			if addr == "" || y.PublicKey == "" {
+			target, via, ok := g.probeTarget(sx, sy, y)
+			if !ok {
 				continue
 			}
-			targets = append(targets, wire.ProbeTarget{NodeID: y.ID, Addr: addr, Key: y.PublicKey})
+			targets = append(targets, target)
 			p.mu.Lock()
 			if p.asked == nil {
 				p.asked = make(map[[2]string]probeAsk)
 			}
-			p.asked[[2]string{x.ID, y.ID}] = probeAsk{addr: addr, via: via, at: now}
+			p.asked[[2]string{x.ID, y.ID}] = probeAsk{addr: target.Addr, via: via, at: now}
 			p.mu.Unlock()
 		}
 		if len(targets) == 0 {
@@ -128,6 +127,76 @@ func (g *Glue) ProbeRound() {
 		if err := g.Hub.Probe(x.ID, targets); err != nil {
 			log.Printf("[relay-node] probe of node %s not sent: %v", x.ID, err)
 		}
+	}
+}
+
+// probeTarget is what a node at site sx checks of node y at site sy: y's
+// leg listener's LAN address when both sites have the same VPN group,
+// else its public address, the address a session would dial.
+func (g *Glue) probeTarget(sx, sy db.Site, y db.RelayNode) (wire.ProbeTarget, string, bool) {
+	via, addr := db.SiteNetworkPublic, ""
+	lan, public := g.Hub.LegAddrs(y.ID)
+	if sx.VPNGroup != "" && sx.VPNGroup == sy.VPNGroup {
+		via, addr = db.SiteNetworkPrivate, lan
+	} else {
+		addr = public
+	}
+	if addr == "" || y.PublicKey == "" {
+		return wire.ProbeTarget{}, "", false
+	}
+	return wire.ProbeTarget{NodeID: y.ID, Addr: addr, Key: y.PublicKey}, via, true
+}
+
+// NodeLegFailed checks the direction of a failed leg again at once
+// (hub.LegEvents): the node probes the other node as a session would dial
+// it, and the stored result steers the next session between the two
+// sites to the other direction, one node or the central relay instead of
+// the same broken path until the next round. At most once per direction
+// every legRecheckGap. The probe, not the node's report, decides.
+func (g *Glue) NodeLegFailed(nodeID, peerKey string) {
+	if g.Hub == nil {
+		return
+	}
+	from, err := g.DB.GetRelayNode(nodeID)
+	if err != nil || from == nil || from.Revoked() {
+		return
+	}
+	to, err := g.DB.GetRelayNodeByKey(peerKey)
+	if err != nil || to == nil || to.Revoked() || to.SiteID == from.SiteID || !g.Hub.Online(to.ID) {
+		return
+	}
+	sx, err := g.DB.GetSite(from.SiteID)
+	if err != nil || sx == nil {
+		return
+	}
+	sy, err := g.DB.GetSite(to.SiteID)
+	if err != nil || sy == nil || sy.OrgID != sx.OrgID {
+		return
+	}
+	target, via, ok := g.probeTarget(*sx, *sy, *to)
+	if !ok {
+		return
+	}
+	key := [2]string{from.ID, to.ID}
+	now := time.Now()
+	p := &g.probes
+	p.mu.Lock()
+	if last, seen := p.rechecked[key]; seen && now.Sub(last) < legRecheckGap {
+		p.mu.Unlock()
+		return
+	}
+	if p.rechecked == nil {
+		p.rechecked = make(map[[2]string]time.Time)
+	}
+	p.rechecked[key] = now
+	if p.asked == nil {
+		p.asked = make(map[[2]string]probeAsk)
+	}
+	p.asked[key] = probeAsk{addr: target.Addr, via: via, at: now}
+	p.mu.Unlock()
+	log.Printf("[relay-node] node %s could not open a leg to node %s at %s; checking that direction again", from.ID, to.ID, target.Addr)
+	if err := g.Hub.Probe(from.ID, []wire.ProbeTarget{target}); err != nil {
+		log.Printf("[relay-node] probe of node %s not sent: %v", from.ID, err)
 	}
 }
 

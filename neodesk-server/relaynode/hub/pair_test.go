@@ -214,3 +214,44 @@ func TestLegCountsReachTheAudit(t *testing.T) {
 		t.Fatalf("second audit %v, want only what is new", e.Fields)
 	}
 }
+
+// TestOnlyTheDialingNodesFailedLegReachesCentral: a node's leg_failed
+// reaches LegEvents with the key the hub's own dial ticket names, once.
+// The accepting node, a node without the ticket, and a second report of
+// the same ticket get nothing, so a node can't make central probe pairs
+// of its choice.
+func TestOnlyTheDialingNodesFailedLegReachesCentral(t *testing.T) {
+	st := fakestore.New()
+	rec := fakestore.NewRecorder()
+	h, pin := startHub(t, st, func(c *hub.Config) { c.Events = rec })
+	ca, a := enrolled(t, h, st, pin, "tok-a")
+	cb, b := enrolled(t, h, st, pin, "tok-b")
+	cc, _ := enrolled(t, h, st, pin, "tok-c")
+	go (&scriptedNode{}).run(ca, okAck)
+	go (&scriptedNode{}).run(cb, okAck)
+	go (&scriptedNode{}).run(cc, okAck)
+	if err := h.Pair(pairOf(a, b)).Authorize(context.Background(), pairTicket("u-leg")); err != nil {
+		t.Fatalf("Authorize: %v", err)
+	}
+	for _, c := range []*wire.Conn{cb, cc} {
+		if err := c.Write(wire.LegFailed{UUID: "u-leg"}, time.Second); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ca.Write(wire.LegFailed{UUID: "u-other"}, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if err := ca.Write(wire.LegFailed{UUID: "u-leg"}, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	e, err := rec.Wait("leg_failed", 2*time.Second)
+	if err != nil || e.Node != a || e.UUID != acceptorKey {
+		t.Fatalf("leg_failed event %+v, %v; want node %s with the acceptor's key", e, err, a)
+	}
+	if err := ca.Write(wire.LegFailed{UUID: "u-leg"}, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if e, err := rec.Wait("leg_failed", 300*time.Millisecond); err == nil {
+		t.Fatalf("a second leg_failed event %+v", e)
+	}
+}

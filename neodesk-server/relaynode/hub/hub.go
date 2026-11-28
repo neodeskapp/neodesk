@@ -106,6 +106,8 @@ type ticket struct {
 	// node): the dialing node's started and ended don't reach Events,
 	// the accepting node's do
 	leg string
+	// legPeer is the key of the node a dialing node dials
+	legPeer string
 }
 
 type ticketCounts struct {
