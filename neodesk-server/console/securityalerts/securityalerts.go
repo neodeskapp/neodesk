@@ -9,6 +9,13 @@
 // an account name or an address whose failed sign-ins reached the lockout
 // limit by the sign-in service (FailedSignIns). Each item is noted once.
 //
+// A new device is one that got in without an admin's click: open
+// enrollment, a token, an invite. A device an admin approved under Join
+// requests was seen already, and a quick support session's temporary
+// device is the helpdesk's own work; neither is a new device. The alerts
+// begin with the console's first start that has them (Started): devices
+// and join requests from before it are no news.
+//
 // The sweep (Run, once a minute, on the instance that holds the lease)
 // sends the items of one kind as one digest: an alert on the Alerts tab of
 // Automation and a mail to the admins. A digest waits FirstDelay after its
@@ -95,6 +102,8 @@ type Item struct {
 	Label string
 	// Detail is a device's ID, or the number of failed sign-ins.
 	Detail string
+	// At is when it happened, zero when that is not known.
+	At time.Time
 }
 
 // Logger takes the lines the service logs. *kit.Logger is one.
@@ -119,6 +128,13 @@ type Options struct {
 	// JoinRequests returns the devices waiting under Join requests. Nil
 	// looks for none.
 	JoinRequests func(ctx context.Context) ([]Item, error)
+	// ApprovedJoin reports whether an admin approved the device's join
+	// request; such a device raises no new device alert. Nil approves
+	// none.
+	ApprovedJoin func(ctx context.Context, deviceID string) bool
+	// Since is when the alerts began (Started): devices registered and
+	// join requests made before it are not noted. Zero leaves none out.
+	Since time.Time
 	// Now is the clock. Nil means time.Now.
 	Now func() time.Time
 	// Logger takes what the service logs.
@@ -197,6 +213,35 @@ func Ensure(ctx context.Context, db *store.DB) error {
 		}
 	}
 	return nil
+}
+
+// startedKey is the settings row that holds when the alerts began, in
+// milliseconds since 1970.
+const startedKey = "security_alerts_started_ms"
+
+// Started returns when the security alerts began on this installation:
+// the time of the first start that called it, stored then, so a later
+// start keeps it. A failure to read or store it gives now.
+func Started(ctx context.Context, db *store.DB, now time.Time) time.Time {
+	read := func() (time.Time, bool) {
+		var value string
+		if err := db.QueryRow(ctx, `SELECT value FROM settings WHERE key = ?`, startedKey).Scan(&value); err != nil {
+			return time.Time{}, false
+		}
+		ms, err := strconv.ParseInt(value, 10, 64)
+		return time.UnixMilli(ms), err == nil
+	}
+	if at, ok := read(); ok {
+		return at
+	}
+	if _, err := db.Exec(ctx, `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING`,
+		startedKey, strconv.FormatInt(now.UnixMilli(), 10)); err != nil {
+		return now
+	}
+	if at, ok := read(); ok {
+		return at
+	}
+	return now
 }
 
 // Note notes an item of a kind for the next digest. An item whose key was
@@ -302,29 +347,38 @@ func (s *Service) Sweep(ctx context.Context) {
 }
 
 // scan notes the devices registered within DeviceLookback and the join
-// requests that were not noted before.
+// requests that were not noted before, leaving out what came before
+// Options.Since and the devices an admin approved.
 func (s *Service) scan(ctx context.Context, now time.Time) {
 	if s.opts.NewDevices != nil {
-		devices, err := s.opts.NewDevices(ctx, now.Add(-DeviceLookback))
+		since := now.Add(-DeviceLookback)
+		if s.opts.Since.After(since) {
+			since = s.opts.Since
+		}
+		devices, err := s.opts.NewDevices(ctx, since)
 		if err != nil {
 			s.log.Warn("Looking for new devices failed:", err.Error())
 		}
 		// A device of the last hour was noted within the last two, if at all
-		s.noteNew(ctx, KindNewDevice, devices, now.Add(-2*DeviceLookback))
+		s.noteNew(ctx, KindNewDevice, devices, now.Add(-2*DeviceLookback), func(it Item) bool {
+			return s.opts.ApprovedJoin == nil || !s.opts.ApprovedJoin(ctx, it.Detail)
+		})
 	}
 	if s.opts.JoinRequests != nil {
 		requests, err := s.opts.JoinRequests(ctx)
 		if err != nil {
 			s.log.Warn("Looking for join requests failed:", err.Error())
 		}
-		s.noteNew(ctx, KindJoinRequest, requests, time.Time{})
+		s.noteNew(ctx, KindJoinRequest, requests, time.Time{}, func(it Item) bool {
+			return it.At.IsZero() || !it.At.Before(s.opts.Since)
+		})
 	}
 }
 
 // noteNew notes the items whose keys no item of the kind noted since a
-// time has; the sweep finds the same devices and requests every minute,
-// and writes only for the new ones.
-func (s *Service) noteNew(ctx context.Context, kind string, items []Item, since time.Time) {
+// time has and that news keeps; the sweep finds the same devices and
+// requests every minute, and writes only for the new ones.
+func (s *Service) noteNew(ctx context.Context, kind string, items []Item, since time.Time, news func(Item) bool) {
 	if len(items) == 0 {
 		return
 	}
@@ -349,7 +403,7 @@ func (s *Service) noteNew(ctx context.Context, kind string, items []Item, since 
 	}
 	rows.Close()
 	for _, it := range items {
-		if known[it.Key] {
+		if known[it.Key] || !news(it) {
 			continue
 		}
 		known[it.Key] = true

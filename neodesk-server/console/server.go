@@ -582,8 +582,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Texts:        securityalerts.DefaultTexts(s.deps),
 		NewDevices:   securityalerts.PeersSince(opts.Store),
 		JoinRequests: securityalerts.JoinRequestsOf(registrations.New(opts.Store, api).Notifications),
-		Logger:       s.deps.Log.Child("SecurityAlerts"),
-		Lease:        lease(kit.LeaseSecurityAlerts),
+		ApprovedJoin: securityalerts.ApprovedJoins(opts.Store),
+		// Devices and join requests from before the first start with the
+		// alerts are no news
+		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
+		Logger: s.deps.Log.Child("SecurityAlerts"),
+		Lease:  lease(kit.LeaseSecurityAlerts),
 	})
 	s.deps.Authn.OnFailureLimit(security.FailedSignIns)
 	s.jobs.Add("security alerts", security.Run)

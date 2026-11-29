@@ -146,8 +146,10 @@ func admins(t *testing.T, db *store.DB) {
 func peersTable(t *testing.T, db *store.DB) {
 	t.Helper()
 	_, err := db.Exec(context.Background(), db.Pick(
-		`CREATE TABLE IF NOT EXISTS peers (id TEXT PRIMARY KEY, hostname TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), soft_deleted INTEGER DEFAULT 0)`,
-		`CREATE TABLE IF NOT EXISTS peers (id TEXT PRIMARY KEY, hostname TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), soft_deleted BOOLEAN NOT NULL DEFAULT FALSE)`))
+		`CREATE TABLE IF NOT EXISTS peers (id TEXT PRIMARY KEY, hostname TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')),
+			soft_deleted INTEGER DEFAULT 0, device_type TEXT DEFAULT '')`,
+		`CREATE TABLE IF NOT EXISTS peers (id TEXT PRIMARY KEY, hostname TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			soft_deleted BOOLEAN NOT NULL DEFAULT FALSE, device_type TEXT NOT NULL DEFAULT '')`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,12 +158,18 @@ func peersTable(t *testing.T, db *store.DB) {
 // addPeer registers a device at a time.
 func addPeer(t *testing.T, db *store.DB, id, hostname string, at time.Time) {
 	t.Helper()
+	addPeerOfType(t, db, id, hostname, "", at)
+}
+
+// addPeerOfType registers a device of a device_type at a time.
+func addPeerOfType(t *testing.T, db *store.DB, id, hostname, deviceType string, at time.Time) {
+	t.Helper()
 	text := at.UTC().Format("2006-01-02 15:04:05")
 	if db.IsPostgres() {
 		text += "+00"
 	}
-	if _, err := db.Exec(context.Background(), `INSERT INTO peers (id, hostname, created_at) VALUES (?, ?, `+db.Pick("?", "CAST(? AS TIMESTAMPTZ)")+`)`,
-		id, hostname, text); err != nil {
+	if _, err := db.Exec(context.Background(), `INSERT INTO peers (id, hostname, device_type, created_at) VALUES (?, ?, ?, `+db.Pick("?", "CAST(? AS TIMESTAMPTZ)")+`)`,
+		id, hostname, deviceType, text); err != nil {
 		t.Fatal(err)
 	}
 }

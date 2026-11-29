@@ -3,6 +3,7 @@ package securityalerts
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"strings"
 	"time"
 
@@ -74,16 +75,19 @@ func DefaultTexts(d *kit.Deps) func() (brandmail.Translate, string) {
 }
 
 // PeersSince returns the devices of the server's peers table registered
-// since a time and not deleted: the label is the device's name, the
-// detail its ID, and the key its ID and the time it registered, so a
-// device that is removed and registers again later is new again.
+// since a time, not deleted and not a quick support session's temporary
+// device: the label is the device's name, the detail its ID, and the key
+// its ID and the time it registered, so a device that is removed and
+// registers again later is new again.
 func PeersSince(db *store.DB) func(ctx context.Context, since time.Time) ([]Item, error) {
 	return func(ctx context.Context, since time.Time) ([]Item, error) {
 		query := db.Pick(
 			`SELECT id, COALESCE(hostname, ''), datetime(created_at) FROM peers
-				WHERE COALESCE(soft_deleted, 0) = 0 AND datetime(created_at) >= ? ORDER BY datetime(created_at), id`,
+				WHERE COALESCE(soft_deleted, 0) = 0 AND COALESCE(device_type, '') <> '`+quickSupportType+`'
+				AND datetime(created_at) >= ? ORDER BY datetime(created_at), id`,
 			`SELECT id, hostname, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') FROM peers
-				WHERE NOT soft_deleted AND created_at >= CAST(? AS TIMESTAMPTZ) ORDER BY created_at, id`)
+				WHERE NOT soft_deleted AND COALESCE(device_type, '') <> '`+quickSupportType+`'
+				AND created_at >= CAST(? AS TIMESTAMPTZ) ORDER BY created_at, id`)
 		param := since.UTC().Format("2006-01-02 15:04:05")
 		if db.IsPostgres() {
 			param += "+00"
@@ -106,9 +110,35 @@ func PeersSince(db *store.DB) func(ctx context.Context, since time.Time) ([]Item
 	}
 }
 
+// quickSupportType is the device_type of a quick support session's
+// temporary device (api: onboardDeviceType).
+const quickSupportType = "quick_support"
+
+// ApprovedJoins reports whether an admin approved the device's join
+// request: the enrollment queue's decision (server_config
+// enrollment_decision_<id>, status approved), or an approved LAN
+// registration. A table that is missing approves nothing.
+func ApprovedJoins(db *store.DB) func(ctx context.Context, deviceID string) bool {
+	return func(ctx context.Context, deviceID string) bool {
+		var raw string
+		if err := db.QueryRow(ctx, `SELECT value FROM server_config WHERE key = ?`, "enrollment_decision_"+deviceID).Scan(&raw); err == nil {
+			var decision struct {
+				Status string `json:"status"`
+			}
+			if json.Unmarshal([]byte(raw), &decision) == nil && decision.Status == "approved" {
+				return true
+			}
+		}
+		var n int64
+		err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pending_registrations WHERE device_id = ? AND status = 'approved'`, deviceID).Scan(&n)
+		return err == nil && n > 0
+	}
+}
+
 // JoinRequestsOf turns the entries of the Join requests list
 // (registrations.Service.Notifications) into items: the label is the
-// device's name, the detail its ID, and the key the entry's id.
+// device's name, the detail its ID, the key the entry's id, and the time
+// its created_at.
 func JoinRequestsOf(list func(ctx context.Context) []*goapi.Object) func(ctx context.Context) ([]Item, error) {
 	return func(ctx context.Context) ([]Item, error) {
 		var out []Item
@@ -119,7 +149,13 @@ func JoinRequestsOf(list func(ctx context.Context) []*goapi.Object) func(ctx con
 				continue
 			}
 			name, _ := entry.Get("hostname").(string)
-			out = append(out, Item{Key: id, Label: strings.TrimSpace(name), Detail: device})
+			it := Item{Key: id, Label: strings.TrimSpace(name), Detail: device}
+			if created, ok := entry.Get("created_at").(string); ok {
+				if at, err := time.Parse(time.RFC3339Nano, created); err == nil {
+					it.At = at
+				}
+			}
+			out = append(out, it)
 		}
 		return out, nil
 	}
