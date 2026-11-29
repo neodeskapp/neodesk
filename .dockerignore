@@ -47,9 +47,6 @@ dev_modules/
 TESTING.local.md
 neodesk-client/
 neodesk-desktop/
-neodesk-agent-client/
-neodesk-agent/
-rdclient-desktop/
 neodesk-mgmt/
 
 # Sensitive files
