@@ -220,7 +220,9 @@
     "saml_password_signin_off": "このサーバーではパスワードでのサインインがオフになっています。シングルサインオンかパスキーでサインインしてください。",
     "saml_failed": "組織経由のサインインが受け付けられませんでした。もう一度試すか、管理者に SAML 設定の確認を依頼してください。",
     "saml_no_account": "このコンソールにはまだアカウントがありません。管理者に追加してもらうか、シングルサインオンでのアカウント作成を許可してもらってください。",
-    "saml_off": "このサーバーでは組織経由のサインインがオフになっています。"
+    "saml_off": "このサーバーでは組織経由のサインインがオフになっています。",
+    "network_not_allowed": "お使いのネットワークからはこのコンソールにサインインできません。",
+    "signed_out_network": "このコンソールはお使いのネットワークから利用できないため、サインアウトされました。"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -1833,7 +1835,18 @@
       "single_session_on": "新しくサインインすると、アカウントのもう一方のブラウザーはサインアウトされます。",
       "sessions_any": "1 つのアカウントは同時にいくつのブラウザーとデバイスでもサインインできます。",
       "sessions_up_to": "1 つのアカウントは同時に最大 {max} 台のブラウザーとデバイスでサインインできます。",
-      "single_session_env_source": "環境ファイル ({name}={value}) で設定されています。このスイッチを使うには、そちらから削除してください。"
+      "single_session_env_source": "環境ファイル ({name}={value}) で設定されています。このスイッチを使うには、そちらから削除してください。",
+      "allow_from_title": "許可するネットワーク",
+      "allow_from_note": "これらのアドレスと範囲からのみコンソールにサインインできます。空欄: すべてのネットワーク。",
+      "allow_from_effect": "すぐに適用されます。リスト外からサインインしている人はサインアウトされます。",
+      "allow_from": "アドレスと範囲",
+      "allow_from_hint": "1 行に 1 つ。例: 192.0.2.10、198.51.100.0/24。API トークンと NeoDesk アプリには影響しません。",
+      "allow_from_your_address": "あなたのアドレス: {address}",
+      "allow_from_env_error": "{name} を読み取れません ({error})。このマシンからのみサインインできます。",
+      "allow_from_invalid": "「{entry}」は IP アドレスでも 198.51.100.0/24 のような範囲でもありません。",
+      "allow_from_too_many": "リストに入れられるのは最大 {max} 件です。",
+      "allow_from_lockout": "あなた自身のアドレス {address} がリストにないため、すぐにサインアウトされます。先に追加してください。",
+      "allow_from_env_locked": "許可するネットワークは環境ファイルの {name} で設定されています。そちらで変更してください。"
     },
     "backup_tab": {
       "create_title": "バックアップを作成",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "SCIM がユーザーグループを作成",
     "action_scim_group_updated": "SCIM がユーザーグループを変更",
     "action_scim_group_deleted": "SCIM がユーザーグループを削除",
+    "action_login_network_refused": "サインイン拒否: 許可されていないネットワーク",
+    "action_session_outside_network": "サインアウト: 許可されていないネットワーク",
+    "action_console_allow_from_changed": "許可するネットワークを変更",
+    "action_console_allow_from_cleared": "サーバーで許可するネットワークを消去",
     "action_audit_retention_changed": "監査ログの保持期間を変更",
     "action_audit_verified": "監査ログをチェック",
     "action_login_second_factor": "サインインが 2 段階認証を待機中",

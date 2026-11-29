@@ -228,7 +228,9 @@
         "saml_password_signin_off": "Password sign-in is turned off on this server. Sign in with single sign-on or a passkey.",
         "saml_failed": "The sign-in through your organisation was not accepted. Try again, or ask an administrator to check the SAML settings.",
         "saml_no_account": "You have no account in this console yet. Ask an administrator to add one, or to let single sign-on make accounts.",
-        "saml_off": "Sign-in through your organisation is turned off on this server."
+        "saml_off": "Sign-in through your organisation is turned off on this server.",
+        "network_not_allowed": "You can't sign in to this console from your network.",
+        "signed_out_network": "You were signed out because this console can't be used from your network."
     },
     "dashboard": {
         "title": "Dashboard",
@@ -1841,7 +1843,18 @@
             "single_session_on": "A new sign-in signs out the account's other browser.",
             "sessions_any": "An account can be signed in on any number of browsers and devices at once.",
             "sessions_up_to": "An account can be signed in on up to {max} browsers and devices at once.",
-            "single_session_env_source": "Set in the environment file ({name}={value}). Remove it there to use this switch."
+            "single_session_env_source": "Set in the environment file ({name}={value}). Remove it there to use this switch.",
+            "allow_from_title": "Allowed networks",
+            "allow_from_note": "Only these addresses and ranges can sign in to the console. Empty: every network.",
+            "allow_from_effect": "Applies at once. People signed in from outside the list are signed out.",
+            "allow_from": "Addresses and ranges",
+            "allow_from_hint": "One per line, for example 192.0.2.10 or 198.51.100.0/24. API tokens and NeoDesk apps are not affected.",
+            "allow_from_your_address": "Your address: {address}",
+            "allow_from_env_error": "{name} can't be read ({error}), so only this machine can sign in.",
+            "allow_from_invalid": "\"{entry}\" is not an IP address or a range like 198.51.100.0/24.",
+            "allow_from_too_many": "The list can have at most {max} entries.",
+            "allow_from_lockout": "Your own address {address} is not in the list, so you would be signed out at once. Add it first.",
+            "allow_from_env_locked": "{name} in the environment file sets the allowed networks. Change it there."
         },
         "backup_tab": {
             "create_title": "Create a backup",
@@ -2785,6 +2798,10 @@
         "action_scim_group_created": "User group made by SCIM",
         "action_scim_group_updated": "User group changed by SCIM",
         "action_scim_group_deleted": "User group deleted by SCIM",
+        "action_login_network_refused": "Sign-in refused: network not allowed",
+        "action_session_outside_network": "Signed out: network not allowed",
+        "action_console_allow_from_changed": "Allowed networks changed",
+        "action_console_allow_from_cleared": "Allowed networks cleared on the server",
         "action_audit_retention_changed": "Audit retention changed",
         "action_audit_verified": "Audit log checked",
         "action_login_second_factor": "Sign-in waiting for the second factor",

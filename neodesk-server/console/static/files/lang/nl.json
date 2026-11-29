@@ -220,7 +220,9 @@
     "saml_password_signin_off": "Aanmelden met een wachtwoord staat uit op deze server. Meld je aan met single sign-on of een passkey.",
     "saml_failed": "Het aanmelden via je organisatie is niet geaccepteerd. Probeer het opnieuw of vraag een beheerder de SAML-instellingen te controleren.",
     "saml_no_account": "Je hebt nog geen account in deze console. Vraag een beheerder er een toe te voegen of single sign-on accounts te laten maken.",
-    "saml_off": "Aanmelden via je organisatie staat uit op deze server."
+    "saml_off": "Aanmelden via je organisatie staat uit op deze server.",
+    "network_not_allowed": "Vanaf je netwerk kun je niet inloggen op deze console.",
+    "signed_out_network": "Je bent uitgelogd, omdat deze console niet vanaf je netwerk gebruikt kan worden."
   },
   "dashboard": {
     "title": "Overzicht",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Een nieuwe aanmelding meldt de andere browser van het account af.",
       "sessions_any": "Een account kan tegelijk op een onbeperkt aantal browsers en apparaten aangemeld zijn.",
       "sessions_up_to": "Een account kan tegelijk op maximaal {max} browsers en apparaten aangemeld zijn.",
-      "single_session_env_source": "Ingesteld in het omgevingsbestand ({name}={value}). Verwijder het daar om deze schakelaar te gebruiken."
+      "single_session_env_source": "Ingesteld in het omgevingsbestand ({name}={value}). Verwijder het daar om deze schakelaar te gebruiken.",
+      "allow_from_title": "Toegestane netwerken",
+      "allow_from_note": "Alleen deze adressen en bereiken kunnen inloggen op de console. Leeg: elk netwerk.",
+      "allow_from_effect": "Geldt meteen. Wie van buiten de lijst is ingelogd, wordt uitgelogd.",
+      "allow_from": "Adressen en bereiken",
+      "allow_from_hint": "Eén per regel, bijvoorbeeld 192.0.2.10 of 198.51.100.0/24. API-tokens en NeoDesk-apps vallen er niet onder.",
+      "allow_from_your_address": "Je adres: {address}",
+      "allow_from_env_error": "{name} kan niet worden gelezen ({error}), dus alleen deze machine kan inloggen.",
+      "allow_from_invalid": "\"{entry}\" is geen IP-adres en geen bereik zoals 198.51.100.0/24.",
+      "allow_from_too_many": "De lijst kan hoogstens {max} items bevatten.",
+      "allow_from_lockout": "Je eigen adres {address} staat niet in de lijst, dus je zou meteen worden uitgelogd. Voeg het eerst toe.",
+      "allow_from_env_locked": "{name} in het omgevingsbestand bepaalt de toegestane netwerken. Wijzig het daar."
     },
     "backup_tab": {
       "create_title": "Een back-up maken",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Gebruikersgroep gemaakt door SCIM",
     "action_scim_group_updated": "Gebruikersgroep gewijzigd door SCIM",
     "action_scim_group_deleted": "Gebruikersgroep verwijderd door SCIM",
+    "action_login_network_refused": "Inloggen geweigerd: netwerk niet toegestaan",
+    "action_session_outside_network": "Uitgelogd: netwerk niet toegestaan",
+    "action_console_allow_from_changed": "Toegestane netwerken gewijzigd",
+    "action_console_allow_from_cleared": "Toegestane netwerken gewist op de server",
     "action_audit_retention_changed": "Bewaartermijn van het auditlogboek gewijzigd",
     "action_audit_verified": "Auditlogboek gecontroleerd",
     "action_login_second_factor": "Aanmelding wacht op de tweede stap",

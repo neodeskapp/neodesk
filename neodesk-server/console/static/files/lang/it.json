@@ -220,7 +220,9 @@
     "saml_password_signin_off": "L’accesso con password è disattivato su questo server. Accedi con l’accesso singolo o una passkey.",
     "saml_failed": "L’accesso tramite la tua organizzazione non è stato accettato. Riprova o chiedi a un amministratore di controllare le impostazioni SAML.",
     "saml_no_account": "Non hai ancora un account in questa console. Chiedi a un amministratore di crearlo o di lasciare che l’accesso singolo crei gli account.",
-    "saml_off": "L’accesso tramite l’organizzazione è disattivato su questo server."
+    "saml_off": "L’accesso tramite l’organizzazione è disattivato su questo server.",
+    "network_not_allowed": "Non puoi accedere a questa console dalla tua rete.",
+    "signed_out_network": "Sei stato disconnesso perché questa console non può essere usata dalla tua rete."
   },
   "dashboard": {
     "title": "Panoramica",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Un nuovo accesso disconnette l'altro browser dell'account.",
       "sessions_any": "Un account può essere connesso su un numero qualsiasi di browser e dispositivi alla volta.",
       "sessions_up_to": "Un account può essere connesso su un massimo di {max} browser e dispositivi alla volta.",
-      "single_session_env_source": "Impostato nel file di ambiente ({name}={value}). Rimuovilo lì per usare questo interruttore."
+      "single_session_env_source": "Impostato nel file di ambiente ({name}={value}). Rimuovilo lì per usare questo interruttore.",
+      "allow_from_title": "Reti consentite",
+      "allow_from_note": "Solo questi indirizzi e intervalli possono accedere alla console. Vuoto: tutte le reti.",
+      "allow_from_effect": "Si applica subito. Chi ha effettuato l'accesso da fuori elenco viene disconnesso.",
+      "allow_from": "Indirizzi e intervalli",
+      "allow_from_hint": "Una per riga, per esempio 192.0.2.10 o 198.51.100.0/24. I token API e le app NeoDesk non sono interessati.",
+      "allow_from_your_address": "Il tuo indirizzo: {address}",
+      "allow_from_env_error": "{name} non è leggibile ({error}), quindi può accedere solo questa macchina.",
+      "allow_from_invalid": "\"{entry}\" non è un indirizzo IP né un intervallo come 198.51.100.0/24.",
+      "allow_from_too_many": "L'elenco può contenere al massimo {max} voci.",
+      "allow_from_lockout": "Il tuo indirizzo {address} non è nell'elenco, quindi verresti disconnesso subito. Aggiungilo prima.",
+      "allow_from_env_locked": "{name} nel file d'ambiente imposta le reti consentite. Modificalo lì."
     },
     "backup_tab": {
       "create_title": "Crea un backup",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Gruppo utenti creato da SCIM",
     "action_scim_group_updated": "Gruppo utenti modificato da SCIM",
     "action_scim_group_deleted": "Gruppo utenti eliminato da SCIM",
+    "action_login_network_refused": "Accesso rifiutato: rete non consentita",
+    "action_session_outside_network": "Disconnesso: rete non consentita",
+    "action_console_allow_from_changed": "Reti consentite modificate",
+    "action_console_allow_from_cleared": "Reti consentite svuotate sul server",
     "action_audit_retention_changed": "Conservazione del registro di controllo modificata",
     "action_audit_verified": "Registro di controllo verificato",
     "action_login_second_factor": "Accesso in attesa del secondo fattore",

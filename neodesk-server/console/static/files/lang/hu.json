@@ -226,7 +226,9 @@
     "saml_password_signin_off": "A jelszavas bejelentkezés ki van kapcsolva ezen a kiszolgálón. Jelentkezz be egyszeri bejelentkezéssel vagy jelkulccsal.",
     "saml_failed": "A szervezeteden keresztüli bejelentkezést nem fogadtuk el. Próbáld újra, vagy kérd meg a rendszergazdát, hogy nézze meg a SAML-beállításokat.",
     "saml_no_account": "Még nincs fiókod ebben a konzolban. Kérd meg a rendszergazdát, hogy hozzon létre egyet, vagy engedje, hogy az egyszeri bejelentkezés fiókot hozzon létre.",
-    "saml_off": "A szervezeten keresztüli bejelentkezés ki van kapcsolva ezen a kiszolgálón."
+    "saml_off": "A szervezeten keresztüli bejelentkezés ki van kapcsolva ezen a kiszolgálón.",
+    "network_not_allowed": "Erről a hálózatról nem jelentkezhetsz be ebbe a konzolba.",
+    "signed_out_network": "Kijelentkeztettünk, mert ez a konzol a hálózatodról nem használható."
   },
   "dashboard": {
     "title": "Irányítópult",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Az új bejelentkezés kijelentkezteti a fiók másik böngészőjét.",
       "sessions_any": "Egy fiók egyszerre tetszőleges számú böngészőn és eszközön lehet bejelentkezve.",
       "sessions_up_to": "Egy fiók egyszerre legfeljebb {max} böngészőn és eszközön lehet bejelentkezve.",
-      "single_session_env_source": "A környezeti fájlban beállítva ({name}={value}). A kapcsoló használatához ott törölje."
+      "single_session_env_source": "A környezeti fájlban beállítva ({name}={value}). A kapcsoló használatához ott törölje.",
+      "allow_from_title": "Engedélyezett hálózatok",
+      "allow_from_note": "Csak ezek a címek és tartományok jelentkezhetnek be a konzolba. Üres: minden hálózat.",
+      "allow_from_effect": "Azonnal érvényes. A listán kívülről bejelentkezetteket kijelentkezteti.",
+      "allow_from": "Címek és tartományok",
+      "allow_from_hint": "Soronként egy, például 192.0.2.10 vagy 198.51.100.0/24. Az API-tokenekre és a NeoDesk alkalmazásokra nem vonatkozik.",
+      "allow_from_your_address": "A címed: {address}",
+      "allow_from_env_error": "A(z) {name} nem olvasható ({error}), ezért csak ez a gép jelentkezhet be.",
+      "allow_from_invalid": "A(z) „{entry}” nem IP-cím, és nem is 198.51.100.0/24 formájú tartomány.",
+      "allow_from_too_many": "A lista legfeljebb {max} bejegyzést tartalmazhat.",
+      "allow_from_lockout": "A saját címed ({address}) nincs a listán, így azonnal kijelentkeznél. Előbb add hozzá.",
+      "allow_from_env_locked": "Az engedélyezett hálózatokat a környezeti fájlban a(z) {name} adja meg. Ott módosítsd."
     },
     "backup_tab": {
       "create_title": "Biztonsági mentés készítése",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "SCIM felhasználócsoportot hozott létre",
     "action_scim_group_updated": "SCIM módosította a felhasználócsoportot",
     "action_scim_group_deleted": "SCIM törölte a felhasználócsoportot",
+    "action_login_network_refused": "Bejelentkezés elutasítva: nem engedélyezett hálózat",
+    "action_session_outside_network": "Kijelentkeztetve: nem engedélyezett hálózat",
+    "action_console_allow_from_changed": "Engedélyezett hálózatok módosítva",
+    "action_console_allow_from_cleared": "Engedélyezett hálózatok törölve a szerveren",
     "action_audit_retention_changed": "Audit megőrzési ideje módosítva",
     "action_audit_verified": "Auditnapló ellenőrizve",
     "action_login_second_factor": "A bejelentkezés kétlépcsős azonosításra vár",

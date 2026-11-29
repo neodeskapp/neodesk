@@ -220,7 +220,9 @@
     "saml_password_signin_off": "Logowanie hasłem jest wyłączone na tym serwerze. Zaloguj się przez logowanie jednokrotne lub kluczem dostępu.",
     "saml_failed": "Logowanie przez Twoją organizację nie zostało przyjęte. Spróbuj ponownie albo poproś administratora o sprawdzenie ustawień SAML.",
     "saml_no_account": "Nie masz jeszcze konta w tej konsoli. Poproś administratora o dodanie go albo o zezwolenie, by logowanie jednokrotne tworzyło konta.",
-    "saml_off": "Logowanie przez organizację jest wyłączone na tym serwerze."
+    "saml_off": "Logowanie przez organizację jest wyłączone na tym serwerze.",
+    "network_not_allowed": "Z Twojej sieci nie można zalogować się do tej konsoli.",
+    "signed_out_network": "Wylogowano Cię, ponieważ tej konsoli nie można używać z Twojej sieci."
   },
   "dashboard": {
     "title": "Panel",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Nowe logowanie wylogowuje drugą przeglądarkę konta.",
       "sessions_any": "Konto może być zalogowane jednocześnie na dowolnej liczbie przeglądarek i urządzeń.",
       "sessions_up_to": "Konto może być zalogowane jednocześnie na maksymalnie {max} przeglądarkach i urządzeniach.",
-      "single_session_env_source": "Ustawione w pliku środowiskowym ({name}={value}). Usuń je tam, aby użyć tego przełącznika."
+      "single_session_env_source": "Ustawione w pliku środowiskowym ({name}={value}). Usuń je tam, aby użyć tego przełącznika.",
+      "allow_from_title": "Dozwolone sieci",
+      "allow_from_note": "Do konsoli mogą logować się tylko te adresy i zakresy. Puste: każda sieć.",
+      "allow_from_effect": "Obowiązuje od razu. Osoby zalogowane spoza listy zostaną wylogowane.",
+      "allow_from": "Adresy i zakresy",
+      "allow_from_hint": "Jeden na wiersz, na przykład 192.0.2.10 lub 198.51.100.0/24. Nie dotyczy tokenów API ani aplikacji NeoDesk.",
+      "allow_from_your_address": "Twój adres: {address}",
+      "allow_from_env_error": "Nie można odczytać {name} ({error}), więc zalogować się może tylko ten komputer.",
+      "allow_from_invalid": "„{entry}” nie jest adresem IP ani zakresem w rodzaju 198.51.100.0/24.",
+      "allow_from_too_many": "Lista może mieć najwyżej {max} pozycji.",
+      "allow_from_lockout": "Twojego adresu {address} nie ma na liście, więc od razu nastąpiłoby wylogowanie. Najpierw go dodaj.",
+      "allow_from_env_locked": "Dozwolone sieci ustawia {name} w pliku środowiska. Zmień to tam."
     },
     "backup_tab": {
       "create_title": "Utwórz kopię zapasową",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Grupa użytkowników utworzona przez SCIM",
     "action_scim_group_updated": "Grupa użytkowników zmieniona przez SCIM",
     "action_scim_group_deleted": "Grupa użytkowników usunięta przez SCIM",
+    "action_login_network_refused": "Odmowa logowania: sieć niedozwolona",
+    "action_session_outside_network": "Wylogowano: sieć niedozwolona",
+    "action_console_allow_from_changed": "Zmieniono dozwolone sieci",
+    "action_console_allow_from_cleared": "Wyczyszczono dozwolone sieci na serwerze",
     "action_audit_retention_changed": "Zmieniono okres przechowywania audytu",
     "action_audit_verified": "Sprawdzono dziennik audytu",
     "action_login_second_factor": "Logowanie czeka na drugi składnik",

@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Log ind med adgangskode er slået fra på denne server. Log ind med single sign-on eller en adgangsnøgle.",
     "saml_failed": "Login via din organisation blev ikke godkendt. Prøv igen, eller bed en administrator om at tjekke SAML-indstillingerne.",
     "saml_no_account": "Du har ingen konto i denne konsol endnu. Bed en administrator om at oprette en, eller om at lade single sign-on oprette konti.",
-    "saml_off": "Login via din organisation er slået fra på denne server."
+    "saml_off": "Login via din organisation er slået fra på denne server.",
+    "network_not_allowed": "Du kan ikke logge ind på denne konsol fra dit netværk.",
+    "signed_out_network": "Du blev logget ud, fordi denne konsol ikke kan bruges fra dit netværk."
   },
   "dashboard": {
     "title": "Oversigt",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Et nyt login logger kontoens anden browser ud.",
       "sessions_any": "En konto kan være logget ind på et vilkårligt antal browsere og enheder på én gang.",
       "sessions_up_to": "En konto kan være logget ind på op til {max} browsere og enheder på én gang.",
-      "single_session_env_source": "Sat i miljøfilen ({name}={value}). Fjern det der for at bruge denne kontakt."
+      "single_session_env_source": "Sat i miljøfilen ({name}={value}). Fjern det der for at bruge denne kontakt.",
+      "allow_from_title": "Tilladte netværk",
+      "allow_from_note": "Kun disse adresser og intervaller kan logge ind på konsollen. Tom: alle netværk.",
+      "allow_from_effect": "Gælder med det samme. Personer, der er logget ind uden for listen, logges ud.",
+      "allow_from": "Adresser og intervaller",
+      "allow_from_hint": "Én pr. linje, for eksempel 192.0.2.10 eller 198.51.100.0/24. API-tokens og NeoDesk-apps påvirkes ikke.",
+      "allow_from_your_address": "Din adresse: {address}",
+      "allow_from_env_error": "{name} kan ikke læses ({error}), så kun denne maskine kan logge ind.",
+      "allow_from_invalid": "\"{entry}\" er hverken en IP-adresse eller et interval som 198.51.100.0/24.",
+      "allow_from_too_many": "Listen kan højst have {max} poster.",
+      "allow_from_lockout": "Din egen adresse {address} er ikke på listen, så du ville blive logget ud med det samme. Tilføj den først.",
+      "allow_from_env_locked": "{name} i miljøfilen angiver de tilladte netværk. Ret det der."
     },
     "backup_tab": {
       "create_title": "Opret en sikkerhedskopi",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "Brugergruppe oprettet via SCIM",
     "action_scim_group_updated": "Brugergruppe ændret via SCIM",
     "action_scim_group_deleted": "Brugergruppe slettet via SCIM",
+    "action_login_network_refused": "Login afvist: netværk ikke tilladt",
+    "action_session_outside_network": "Logget ud: netværk ikke tilladt",
+    "action_console_allow_from_changed": "Tilladte netværk ændret",
+    "action_console_allow_from_cleared": "Tilladte netværk ryddet på serveren",
     "action_audit_retention_changed": "Opbevaring af revisionsloggen ændret",
     "action_audit_verified": "Revisionsloggen tjekket",
     "action_login_second_factor": "Login venter på andet trin",

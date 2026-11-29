@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Salasanalla kirjautuminen on poistettu käytöstä tällä palvelimella. Kirjaudu kertakirjautumisella tai pääsyavaimella.",
     "saml_failed": "Kirjautumista organisaatiosi kautta ei hyväksytty. Yritä uudelleen tai pyydä ylläpitäjää tarkistamaan SAML-asetukset.",
     "saml_no_account": "Sinulla ei ole vielä tiliä tässä konsolissa. Pyydä ylläpitäjää lisäämään se tai sallimaan kertakirjautumisen luoda tilejä.",
-    "saml_off": "Kirjautuminen organisaation kautta on poistettu käytöstä tällä palvelimella."
+    "saml_off": "Kirjautuminen organisaation kautta on poistettu käytöstä tällä palvelimella.",
+    "network_not_allowed": "Et voi kirjautua tähän konsoliin verkostasi.",
+    "signed_out_network": "Sinut kirjattiin ulos, koska tätä konsolia ei voi käyttää verkostasi."
   },
   "dashboard": {
     "title": "Kojelauta",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Uusi kirjautuminen kirjaa tilin toisen selaimen ulos.",
       "sessions_any": "Tili voi olla kirjautuneena samaan aikaan millä tahansa määrällä selaimia ja laitteita.",
       "sessions_up_to": "Tili voi olla kirjautuneena samaan aikaan enintään {max} selaimella ja laitteella.",
-      "single_session_env_source": "Asetettu ympäristötiedostossa ({name}={value}). Poista se sieltä, niin voit käyttää tätä kytkintä."
+      "single_session_env_source": "Asetettu ympäristötiedostossa ({name}={value}). Poista se sieltä, niin voit käyttää tätä kytkintä.",
+      "allow_from_title": "Sallitut verkot",
+      "allow_from_note": "Vain nämä osoitteet ja alueet voivat kirjautua konsoliin. Tyhjä: kaikki verkot.",
+      "allow_from_effect": "Tulee voimaan heti. Listan ulkopuolelta kirjautuneet kirjataan ulos.",
+      "allow_from": "Osoitteet ja alueet",
+      "allow_from_hint": "Yksi riviä kohden, esimerkiksi 192.0.2.10 tai 198.51.100.0/24. Ei koske API-tunnuksia eikä NeoDesk-sovelluksia.",
+      "allow_from_your_address": "Osoitteesi: {address}",
+      "allow_from_env_error": "{name} ei ole luettavissa ({error}), joten vain tämä kone voi kirjautua.",
+      "allow_from_invalid": "\"{entry}\" ei ole IP-osoite eikä alue kuten 198.51.100.0/24.",
+      "allow_from_too_many": "Listassa voi olla enintään {max} riviä.",
+      "allow_from_lockout": "Oma osoitteesi {address} ei ole listassa, joten sinut kirjattaisiin heti ulos. Lisää se ensin.",
+      "allow_from_env_locked": "Sallitut verkot asetetaan ympäristötiedoston muuttujalla {name}. Muuta se siellä."
     },
     "backup_tab": {
       "create_title": "Luo varmuuskopio",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "SCIM loi käyttäjäryhmän",
     "action_scim_group_updated": "SCIM muutti käyttäjäryhmää",
     "action_scim_group_deleted": "SCIM poisti käyttäjäryhmän",
+    "action_login_network_refused": "Kirjautuminen estetty: verkko ei sallittu",
+    "action_session_outside_network": "Kirjattu ulos: verkko ei sallittu",
+    "action_console_allow_from_changed": "Sallitut verkot muutettu",
+    "action_console_allow_from_cleared": "Sallitut verkot tyhjennetty palvelimella",
     "action_audit_retention_changed": "Tarkastuslokin säilytysaikaa muutettu",
     "action_audit_verified": "Tarkastusloki tarkistettu",
     "action_login_second_factor": "Kirjautuminen odottaa kaksivaiheista vahvistusta",

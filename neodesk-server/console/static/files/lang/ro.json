@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Conectarea cu parolă este dezactivată pe acest server. Conectează-te cu autentificare unică sau cu o cheie de acces.",
     "saml_failed": "Conectarea prin organizația ta nu a fost acceptată. Încearcă din nou sau roagă un administrator să verifice setările SAML.",
     "saml_no_account": "Nu ai încă un cont în această consolă. Roagă un administrator să creeze unul sau să permită autentificării unice să creeze conturi.",
-    "saml_off": "Conectarea prin organizație este dezactivată pe acest server."
+    "saml_off": "Conectarea prin organizație este dezactivată pe acest server.",
+    "network_not_allowed": "Nu te poți conecta la această consolă din rețeaua ta.",
+    "signed_out_network": "Ai fost deconectat, deoarece această consolă nu poate fi folosită din rețeaua ta."
   },
   "dashboard": {
     "title": "Tabloul de bord",
@@ -1839,7 +1841,18 @@
       "single_session_on": "O autentificare nouă deconectează celălalt browser al contului.",
       "sessions_any": "Un cont poate fi autentificat simultan pe oricâte browsere și dispozitive.",
       "sessions_up_to": "Un cont poate fi autentificat simultan pe cel mult {max} browsere și dispozitive.",
-      "single_session_env_source": "Setat în fișierul de mediu ({name}={value}). Eliminați-l de acolo pentru a folosi acest comutator."
+      "single_session_env_source": "Setat în fișierul de mediu ({name}={value}). Eliminați-l de acolo pentru a folosi acest comutator.",
+      "allow_from_title": "Rețele permise",
+      "allow_from_note": "Doar aceste adrese și intervale se pot conecta la consolă. Gol: orice rețea.",
+      "allow_from_effect": "Se aplică imediat. Cei conectați din afara listei sunt deconectați.",
+      "allow_from": "Adrese și intervale",
+      "allow_from_hint": "Una pe rând, de exemplu 192.0.2.10 sau 198.51.100.0/24. Tokenurile API și aplicațiile NeoDesk nu sunt afectate.",
+      "allow_from_your_address": "Adresa ta: {address}",
+      "allow_from_env_error": "{name} nu poate fi citit ({error}), deci doar acest calculator se poate conecta.",
+      "allow_from_invalid": "„{entry}” nu este o adresă IP sau un interval precum 198.51.100.0/24.",
+      "allow_from_too_many": "Lista poate avea cel mult {max} intrări.",
+      "allow_from_lockout": "Adresa ta {address} nu este în listă, așa că ai fi deconectat imediat. Adaug-o mai întâi.",
+      "allow_from_env_locked": "{name} din fișierul de mediu stabilește rețelele permise. Modifică-l acolo."
     },
     "backup_tab": {
       "create_title": "Creați o copie de rezervă",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "Grup de utilizatori creat de SCIM",
     "action_scim_group_updated": "Grup de utilizatori modificat de SCIM",
     "action_scim_group_deleted": "Grup de utilizatori șters de SCIM",
+    "action_login_network_refused": "Conectare refuzată: rețea nepermisă",
+    "action_session_outside_network": "Deconectat: rețea nepermisă",
+    "action_console_allow_from_changed": "Rețele permise modificate",
+    "action_console_allow_from_cleared": "Rețele permise golite pe server",
     "action_audit_retention_changed": "Păstrarea auditului modificată",
     "action_audit_verified": "Jurnal de audit verificat",
     "action_login_second_factor": "Autentificare în așteptarea celui de-al doilea factor",

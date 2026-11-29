@@ -121,7 +121,16 @@ func newAccount(id store.Int64String, username string, role, language store.Null
 // The session's userId and user are written in the JSON form the account's
 // values have: an id is text where the users table has 64-bit ids, and a
 // role can be null.
+//
+// A request from outside the console network restriction gets no session
+// (errOutsideNetwork): the routes refuse it before, this is the last check.
 func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (session.Established, error) {
+	if inside, err := h.inNetwork(r); err != nil || !inside {
+		if err == nil {
+			err = errOutsideNetwork
+		}
+		return session.Established{}, err
+	}
 	sess := kit.Session(r)
 	if err := sess.Regenerate(); err != nil {
 		return session.Established{}, fmt.Errorf("regenerate the session: %w", err)

@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Máy chủ này đã tắt đăng nhập bằng mật khẩu. Hãy đăng nhập một lần (SSO) hoặc bằng khóa truy cập.",
     "saml_failed": "Đăng nhập qua tổ chức của bạn không được chấp nhận. Hãy thử lại hoặc nhờ quản trị viên kiểm tra cài đặt SAML.",
     "saml_no_account": "Bạn chưa có tài khoản trong bảng điều khiển này. Hãy nhờ quản trị viên thêm tài khoản hoặc cho phép đăng nhập một lần tạo tài khoản.",
-    "saml_off": "Máy chủ này đã tắt đăng nhập qua tổ chức."
+    "saml_off": "Máy chủ này đã tắt đăng nhập qua tổ chức.",
+    "network_not_allowed": "Bạn không thể đăng nhập vào bảng điều khiển này từ mạng của mình.",
+    "signed_out_network": "Bạn đã bị đăng xuất vì không thể dùng bảng điều khiển này từ mạng của bạn."
   },
   "dashboard": {
     "title": "Trang tổng quan",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Lần đăng nhập mới sẽ đăng xuất trình duyệt kia của tài khoản.",
       "sessions_any": "Một tài khoản có thể đăng nhập cùng lúc trên bao nhiêu trình duyệt và thiết bị cũng được.",
       "sessions_up_to": "Một tài khoản có thể đăng nhập cùng lúc trên tối đa {max} trình duyệt và thiết bị.",
-      "single_session_env_source": "Đặt trong tệp môi trường ({name}={value}). Hãy xóa ở đó để dùng công tắc này."
+      "single_session_env_source": "Đặt trong tệp môi trường ({name}={value}). Hãy xóa ở đó để dùng công tắc này.",
+      "allow_from_title": "Mạng được phép",
+      "allow_from_note": "Chỉ các địa chỉ và dải này mới đăng nhập được vào bảng điều khiển. Để trống: mọi mạng.",
+      "allow_from_effect": "Áp dụng ngay. Những người đăng nhập từ ngoài danh sách sẽ bị đăng xuất.",
+      "allow_from": "Địa chỉ và dải",
+      "allow_from_hint": "Mỗi dòng một mục, ví dụ 192.0.2.10 hoặc 198.51.100.0/24. Không ảnh hưởng đến token API và ứng dụng NeoDesk.",
+      "allow_from_your_address": "Địa chỉ của bạn: {address}",
+      "allow_from_env_error": "Không đọc được {name} ({error}), nên chỉ máy này đăng nhập được.",
+      "allow_from_invalid": "\"{entry}\" không phải địa chỉ IP hay dải như 198.51.100.0/24.",
+      "allow_from_too_many": "Danh sách có tối đa {max} mục.",
+      "allow_from_lockout": "Địa chỉ của chính bạn {address} không có trong danh sách, nên bạn sẽ bị đăng xuất ngay. Hãy thêm nó trước.",
+      "allow_from_env_locked": "{name} trong tệp môi trường đặt các mạng được phép. Hãy đổi ở đó."
     },
     "backup_tab": {
       "create_title": "Tạo bản sao lưu",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "SCIM đã tạo nhóm người dùng",
     "action_scim_group_updated": "SCIM đã sửa nhóm người dùng",
     "action_scim_group_deleted": "SCIM đã xóa nhóm người dùng",
+    "action_login_network_refused": "Từ chối đăng nhập: mạng không được phép",
+    "action_session_outside_network": "Đã đăng xuất: mạng không được phép",
+    "action_console_allow_from_changed": "Đã đổi mạng được phép",
+    "action_console_allow_from_cleared": "Đã xóa mạng được phép trên máy chủ",
     "action_audit_retention_changed": "Đã thay đổi thời gian lưu giữ nhật ký kiểm tra",
     "action_audit_verified": "Đã xác minh nhật ký kiểm tra",
     "action_login_second_factor": "Đăng nhập đang chờ bước thứ hai",

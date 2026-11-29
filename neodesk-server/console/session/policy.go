@@ -187,6 +187,10 @@ const (
 	// ReasonUnreadable ends a row whose stored session is not one the
 	// console can read.
 	ReasonUnreadable = "unreadable"
+	// ReasonOutsideNetwork ends a session whose request came from an
+	// address outside the console network restriction (package
+	// allowfrom, Manager.RestrictAddresses).
+	ReasonOutsideNetwork = "outside_network"
 )
 
 // cleanIP trims an address, removes the ::ffff: prefix of an IPv4 address

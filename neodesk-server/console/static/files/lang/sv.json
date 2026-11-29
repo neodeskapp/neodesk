@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Inloggning med lösenord är avstängd på den här servern. Logga in med enkel inloggning eller en nyckel.",
     "saml_failed": "Inloggningen via din organisation godkändes inte. Försök igen eller be en administratör kontrollera SAML-inställningarna.",
     "saml_no_account": "Du har inget konto i den här konsolen ännu. Be en administratör lägga till ett eller låta enkel inloggning skapa konton.",
-    "saml_off": "Inloggning via organisationen är avstängd på den här servern."
+    "saml_off": "Inloggning via organisationen är avstängd på den här servern.",
+    "network_not_allowed": "Du kan inte logga in på den här konsolen från ditt nätverk.",
+    "signed_out_network": "Du loggades ut eftersom den här konsolen inte kan användas från ditt nätverk."
   },
   "dashboard": {
     "title": "Instrumentbräda",
@@ -1839,7 +1841,18 @@
       "single_session_on": "En ny inloggning loggar ut kontots andra webbläsare.",
       "sessions_any": "Ett konto kan vara inloggat i hur många webbläsare och enheter som helst samtidigt.",
       "sessions_up_to": "Ett konto kan vara inloggat i upp till {max} webbläsare och enheter samtidigt.",
-      "single_session_env_source": "Satt i miljöfilen ({name}={value}). Ta bort det där för att använda den här brytaren."
+      "single_session_env_source": "Satt i miljöfilen ({name}={value}). Ta bort det där för att använda den här brytaren.",
+      "allow_from_title": "Tillåtna nätverk",
+      "allow_from_note": "Bara de här adresserna och intervallen kan logga in på konsolen. Tom: alla nätverk.",
+      "allow_from_effect": "Gäller direkt. Personer som är inloggade utanför listan loggas ut.",
+      "allow_from": "Adresser och intervall",
+      "allow_from_hint": "En per rad, till exempel 192.0.2.10 eller 198.51.100.0/24. API-token och NeoDesk-appar påverkas inte.",
+      "allow_from_your_address": "Din adress: {address}",
+      "allow_from_env_error": "{name} kan inte läsas ({error}), så bara den här datorn kan logga in.",
+      "allow_from_invalid": "\"{entry}\" är varken en IP-adress eller ett intervall som 198.51.100.0/24.",
+      "allow_from_too_many": "Listan kan ha högst {max} poster.",
+      "allow_from_lockout": "Din egen adress {address} finns inte i listan, så du skulle loggas ut direkt. Lägg till den först.",
+      "allow_from_env_locked": "{name} i miljöfilen anger de tillåtna nätverken. Ändra det där."
     },
     "backup_tab": {
       "create_title": "Skapa en säkerhetskopia",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "Användargrupp skapad av SCIM",
     "action_scim_group_updated": "Användargrupp ändrad av SCIM",
     "action_scim_group_deleted": "Användargrupp borttagen av SCIM",
+    "action_login_network_refused": "Inloggning nekad: nätverket är inte tillåtet",
+    "action_session_outside_network": "Utloggad: nätverket är inte tillåtet",
+    "action_console_allow_from_changed": "Tillåtna nätverk ändrade",
+    "action_console_allow_from_cleared": "Tillåtna nätverk rensade på servern",
     "action_audit_retention_changed": "Lagringstid för granskningsloggen ändrad",
     "action_audit_verified": "Granskningsloggen kontrollerad",
     "action_login_second_factor": "Inloggning väntar på andra steget",

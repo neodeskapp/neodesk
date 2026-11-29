@@ -224,7 +224,9 @@
     "saml_password_signin_off": "La connexion par mot de passe est désactivée sur ce serveur. Connectez-vous par authentification unique ou avec une clé d’accès.",
     "saml_failed": "La connexion via votre organisation n’a pas été acceptée. Réessayez ou demandez à un administrateur de vérifier les réglages SAML.",
     "saml_no_account": "Vous n’avez pas encore de compte dans cette console. Demandez à un administrateur d’en créer un ou de laisser l’authentification unique créer les comptes.",
-    "saml_off": "La connexion via votre organisation est désactivée sur ce serveur."
+    "saml_off": "La connexion via votre organisation est désactivée sur ce serveur.",
+    "network_not_allowed": "Vous ne pouvez pas vous connecter à cette console depuis votre réseau.",
+    "signed_out_network": "Vous avez été déconnecté, car cette console ne peut pas être utilisée depuis votre réseau."
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -1837,7 +1839,18 @@
       "single_session_on": "Une nouvelle connexion déconnecte l'autre navigateur du compte.",
       "sessions_any": "Un compte peut être connecté sur autant de navigateurs et d'appareils que nécessaire en même temps.",
       "sessions_up_to": "Un compte peut être connecté sur {max} navigateurs et appareils au plus en même temps.",
-      "single_session_env_source": "Défini dans le fichier d'environnement ({name}={value}). Supprimez-le là-bas pour utiliser cet interrupteur."
+      "single_session_env_source": "Défini dans le fichier d'environnement ({name}={value}). Supprimez-le là-bas pour utiliser cet interrupteur.",
+      "allow_from_title": "Réseaux autorisés",
+      "allow_from_note": "Seuls ces adresses et plages peuvent se connecter à la console. Vide : tous les réseaux.",
+      "allow_from_effect": "S'applique immédiatement. Les personnes connectées hors de la liste sont déconnectées.",
+      "allow_from": "Adresses et plages",
+      "allow_from_hint": "Une par ligne, par exemple 192.0.2.10 ou 198.51.100.0/24. Les jetons d'API et les applications NeoDesk ne sont pas concernés.",
+      "allow_from_your_address": "Votre adresse : {address}",
+      "allow_from_env_error": "{name} est illisible ({error}) : seule cette machine peut se connecter.",
+      "allow_from_invalid": "« {entry} » n'est ni une adresse IP ni une plage comme 198.51.100.0/24.",
+      "allow_from_too_many": "La liste peut contenir au plus {max} entrées.",
+      "allow_from_lockout": "Votre propre adresse {address} n'est pas dans la liste : vous seriez déconnecté immédiatement. Ajoutez-la d'abord.",
+      "allow_from_env_locked": "{name} dans le fichier d'environnement définit les réseaux autorisés. Modifiez-le là."
     },
     "backup_tab": {
       "create_title": "Créer une sauvegarde",
@@ -2781,6 +2794,10 @@
     "action_scim_group_created": "Groupe d’utilisateurs créé par SCIM",
     "action_scim_group_updated": "Groupe d’utilisateurs modifié par SCIM",
     "action_scim_group_deleted": "Groupe d’utilisateurs supprimé par SCIM",
+    "action_login_network_refused": "Connexion refusée : réseau non autorisé",
+    "action_session_outside_network": "Déconnecté : réseau non autorisé",
+    "action_console_allow_from_changed": "Réseaux autorisés modifiés",
+    "action_console_allow_from_cleared": "Réseaux autorisés vidés sur le serveur",
     "action_audit_retention_changed": "Rétention de l'audit modifiée",
     "action_audit_verified": "Journal d'audit vérifié",
     "action_login_second_factor": "Connexion en attente du second facteur",

@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Bu sunucuda parolayla oturum açma kapalı. Çoklu oturum açma veya geçiş anahtarıyla oturum açın.",
     "saml_failed": "Kuruluşunuz üzerinden oturum açma kabul edilmedi. Yeniden deneyin veya bir yöneticiden SAML ayarlarını denetlemesini isteyin.",
     "saml_no_account": "Bu konsolda henüz hesabınız yok. Bir yöneticiden hesap eklemesini veya çoklu oturum açmanın hesap oluşturmasına izin vermesini isteyin.",
-    "saml_off": "Bu sunucuda kuruluş üzerinden oturum açma kapalı."
+    "saml_off": "Bu sunucuda kuruluş üzerinden oturum açma kapalı.",
+    "network_not_allowed": "Ağınızdan bu konsolda oturum açamazsınız.",
+    "signed_out_network": "Bu konsol ağınızdan kullanılamadığı için oturumunuz kapatıldı."
   },
   "dashboard": {
     "title": "Kontrol Paneli",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Yeni bir oturum açma, hesabın diğer tarayıcısındaki oturumu kapatır.",
       "sessions_any": "Bir hesap aynı anda istediği sayıda tarayıcı ve cihazda oturum açabilir.",
       "sessions_up_to": "Bir hesap aynı anda en fazla {max} tarayıcı ve cihazda oturum açabilir.",
-      "single_session_env_source": "Ortam dosyasında ayarlandı ({name}={value}). Bu anahtarı kullanmak için orada kaldırın."
+      "single_session_env_source": "Ortam dosyasında ayarlandı ({name}={value}). Bu anahtarı kullanmak için orada kaldırın.",
+      "allow_from_title": "İzin verilen ağlar",
+      "allow_from_note": "Konsolda yalnızca bu adresler ve aralıklar oturum açabilir. Boş: tüm ağlar.",
+      "allow_from_effect": "Hemen geçerli olur. Liste dışından oturum açmış olanların oturumu kapatılır.",
+      "allow_from": "Adresler ve aralıklar",
+      "allow_from_hint": "Her satıra bir tane, örneğin 192.0.2.10 veya 198.51.100.0/24. API belirteçleri ve NeoDesk uygulamaları etkilenmez.",
+      "allow_from_your_address": "Adresiniz: {address}",
+      "allow_from_env_error": "{name} okunamıyor ({error}), bu yüzden yalnızca bu makine oturum açabilir.",
+      "allow_from_invalid": "\"{entry}\" bir IP adresi veya 198.51.100.0/24 gibi bir aralık değil.",
+      "allow_from_too_many": "Liste en fazla {max} giriş içerebilir.",
+      "allow_from_lockout": "Kendi adresiniz {address} listede yok, bu yüzden oturumunuz hemen kapanırdı. Önce onu ekleyin.",
+      "allow_from_env_locked": "İzin verilen ağları ortam dosyasındaki {name} belirler. Orada değiştirin."
     },
     "backup_tab": {
       "create_title": "Yedek oluştur",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "SCIM kullanıcı grubu oluşturdu",
     "action_scim_group_updated": "SCIM kullanıcı grubunu değiştirdi",
     "action_scim_group_deleted": "SCIM kullanıcı grubunu sildi",
+    "action_login_network_refused": "Oturum açma reddedildi: ağa izin verilmiyor",
+    "action_session_outside_network": "Oturum kapatıldı: ağa izin verilmiyor",
+    "action_console_allow_from_changed": "İzin verilen ağlar değiştirildi",
+    "action_console_allow_from_cleared": "İzin verilen ağlar sunucuda temizlendi",
     "action_audit_retention_changed": "Denetim saklama süresi değiştirildi",
     "action_audit_verified": "Denetim günlüğü kontrol edildi",
     "action_login_second_factor": "Oturum açma ikinci adımı bekliyor",

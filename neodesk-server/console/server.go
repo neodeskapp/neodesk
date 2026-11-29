@@ -29,6 +29,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/allowfrom"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authimport"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
@@ -306,6 +307,18 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("session store: %w", err)
 	}
+	// The console network restriction ends the sessions of browsers
+	// outside it; the sign-in routes refuse them (package allowfrom)
+	network := allowfrom.New(opts.Store, getenv)
+	sessions.RestrictAddresses(func(ctx context.Context, ip string) bool {
+		rule, err := network.Rule(ctx)
+		if err != nil {
+			// The request reads the same database: it fails there too
+			logging.Logf("console", "WARN: console network restriction: %v", err)
+			return true
+		}
+		return rule.Allows(ip)
+	})
 	protector, err := csrf.New(csrf.Options{
 		Secret:        secret,
 		HTTPS:         cfg.HTTPS,
@@ -355,6 +368,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Config:      cfg,
 		Store:       opts.Store,
 		Sessions:    sessions,
+		Network:     network,
 		CSRF:        protector,
 		Access:      access.New(opts.Store, access.NewDBRoleSource(opts.Roles), access.Options{DeviceScopeDefault: cfg.DeviceScopeDefault}),
 		CustomRoles: customRoleStore(opts.Roles),
