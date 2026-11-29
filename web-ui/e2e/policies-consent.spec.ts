@@ -16,7 +16,8 @@ import { UI } from './roles.ts';
 test.use({ role: 'super_admin' });
 
 const LOAD = { timeout: 30_000 };
-const NOT_APPLIED = 'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
+const NOT_APPLIED =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 const WHO_APPLIES =
 	"NeoDesk Desktop and NeoDesk Companion apply Session approval, NeoDesk Desktop only when it's enrolled and the console is on HTTPS. The other settings here aren't applied by any app yet.";
 const ATTENDED = 'Attended: the person at the device must accept';
@@ -78,7 +79,9 @@ async function expectNoRuleYet(page: Page): Promise<void> {
 	// Said once, on the group: both apps apply Session approval, no app the rest
 	await expect(connection.getByText(WHO_APPLIES)).toHaveCount(1);
 	await expect(connection.getByText(NOT_APPLIED)).toHaveCount(0);
-	await expect(connection.getByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')).toHaveCount(0);
+	await expect(
+		connection.getByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')
+	).toHaveCount(0);
 	// The apps get it at their next check
 	await expect(connection.getByText('Devices get this when they next ask for their policy.')).toHaveCount(1);
 	await expect(group(page, 'network').getByText(NOT_APPLIED)).toHaveCount(0);

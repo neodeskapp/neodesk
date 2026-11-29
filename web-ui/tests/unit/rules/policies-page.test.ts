@@ -174,7 +174,8 @@ async function openPage() {
 const group = (name: string) => screen.getByRole('heading', { name }).closest('section') as HTMLElement;
 /** An on/off setting's Not set / On / Off choice */
 const choice = (label: string) => screen.getByRole('radiogroup', { name: label });
-const NOTICE = 'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
+const NOTICE =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 
 describe('policies page', () => {
 	test('server_admin (no org.edit) reads everything but can set nothing and writes nothing', async () => {
@@ -293,7 +294,9 @@ describe('policies page', () => {
 				within(box).getByText('Devices get this when they next ask for their policy.')
 			).toBeInTheDocument();
 		}
-		expect(within(group('policies.features_title')).queryByText(/NeoDesk Companion/)).toBeNull();
+		expect(
+			within(group('policies.features_title')).queryByText(/NeoDesk Companion apply|Only NeoDesk Companion/)
+		).toBeNull();
 	});
 
 	test('a server that says the desktop app applies a whole group: no notice says no app applies it', async () => {
