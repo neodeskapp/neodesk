@@ -441,7 +441,6 @@
   {"id":"GET /api/users/me/profile","method":"GET","path":"/api/users/me/profile","app":"console","group":"phase4_5","csrf":"gate","file":"routes/phase4_5.routes.js"},
   {"id":"PUT /api/users/me/profile","method":"PUT","path":"/api/users/me/profile","app":"console","group":"phase4_5","csrf":"gate","file":"routes/phase4_5.routes.js"},
   {"id":"GET /downloads/generic-agent/:tag/:name","method":"GET","path":"/downloads/generic-agent/:tag/:name","app":"console","group":"phase4_5","csrf":"gate","file":"routes/phase4_5.routes.js"},
-  {"id":"GET /downloads/companion/:tag/:name","method":"GET","path":"/downloads/companion/:tag/:name","app":"console","group":"phase4_5","csrf":"gate","file":"console/routes/phase45/routes.go"},
   {"id":"POST /api/nd/api/nd/attestation","method":"POST","path":"/api/nd/api/nd/attestation","app":"console","group":"policies","csrf":"gate","file":"routes/policies.routes.js"},
   {"id":"GET /api/nd/api/nd/device-policy","method":"GET","path":"/api/nd/api/nd/device-policy","app":"console","group":"policies","csrf":"gate","file":"routes/policies.routes.js"},
   {"id":"GET /api/nd/api/panel/attestation","method":"GET","path":"/api/nd/api/panel/attestation","app":"console","group":"policies","csrf":"gate","file":"routes/policies.routes.js"},

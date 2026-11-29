@@ -114,7 +114,7 @@ var Catalog = []Section{
 	{"network", "Network", "operations", "device.view", "server.config"},
 	{"dataguard", "Data guard", "operations", "device.view", "server.config"},
 	{"reports", "Reports", "operations", "audit.view", "audit.view"},
-	{"agents", "NeoDesk Companion", "operations", "device.view", "device.edit"},
+	{"agents", "Agents", "operations", "device.view", "device.edit"},
 	{"toolkit", "Toolkit", "operations", "device.connect", "device.connect"},
 	{"commercialization", "Commercialization", "commercialization", "billing.view", "billing.reports"},
 	{"scaling", "Scaling", "commercialization", "server.config", "server.config"},

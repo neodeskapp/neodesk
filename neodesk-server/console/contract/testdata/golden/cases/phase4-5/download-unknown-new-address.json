@@ -1,15 +1,14 @@
 {
- "id": "GET /downloads/companion/:tag/:name",
+ "id": "phase4-5/download-unknown-new-address",
  "request": {
   "method": "GET",
-  "path": "/downloads/companion/999999999/999999999"
+  "path": "/downloads/companion/support-v1.0.0/agent.zip"
  },
  "recordings": 2,
  "answers": [
   {
    "roles": [
-    "signed-out",
-    "pro"
+    "signed-out"
    ],
    "status": 404,
    "headers": {
@@ -42,12 +41,7 @@
   },
   {
    "roles": [
-    "guest_issuer",
     "viewer",
-    "operator",
-    "global_admin",
-    "server_admin",
-    "super_admin",
     "admin"
    ],
    "status": 404,

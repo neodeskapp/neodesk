@@ -132,6 +132,8 @@ func init() {
 		contract.Case{Name: "download-head", Method: "HEAD", Path: "/downloads/generic-agent/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "download-name-with-a-space", Path: "/downloads/generic-agent/support-v1.0.0/agent%20x.zip", Roles: some},
 		contract.Case{Name: "download-escaped-slash", Path: "/downloads/generic-agent/..%2F..%2Fetc/passwd", Roles: some},
+		// The address since the rename answers as the old one does
+		contract.Case{Name: "download-unknown-new-address", Path: "/downloads/companion/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "installers", Path: "/api/portal/installers"},
 		contract.Case{Name: "installers-head", Method: "HEAD", Path: "/api/portal/installers", Roles: some},
 
