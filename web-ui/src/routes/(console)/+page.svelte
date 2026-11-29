@@ -288,41 +288,9 @@
 <div class="page page-wide dashboard-page">
 	<div class="page-head">
 		<h1>{t('nav.dashboard')}</h1>
-		<p class="page-description">{t('dashboard.page_intro')}</p>
 		<LiveStatus />
-	</div>
-
-	<!-- The first steps on a new server, while the guide is open for this account -->
-	<SetupGuide />
-
-	<div class={['board-bar', editing && 'is-editing']}>
-		{#if editing}
-			<p class="edit-hint" role="status">
-				{tf(
-					'dashboard.edit_hint',
-					'Drag widgets by their bar or use the arrows. Changes are saved when you click Done.'
-				)}
-			</p>
+		{#if !editing}
 			<div class="page-actions">
-				<Button icon={ICONS.add} onclick={() => (adding = true)}
-					>{tf('dashboard.add_widget', 'Add widget')}</Button
-				>
-				<Button onclick={() => void cancel()}>{t('common.cancel')}</Button>
-				<Button variant="primary" icon="check" busy={boards.saving} onclick={() => void done()}
-					>{tf('dashboard.done', 'Done')}</Button
-				>
-			</div>
-		{:else}
-			{#if tabItems.length > 1}
-				<Tabs
-					class="board-tabs"
-					tabs={tabItems}
-					value={current?.key}
-					label={tf('dashboard.boards_label', 'Dashboards')}
-					onchange={(key) => void openBoard(key)}
-				/>
-			{/if}
-			<div class="page-actions board-actions">
 				{#if boards.canEdit()}
 					<Button icon={ICONS.edit} onclick={() => boards.startEdit()}
 						>{tf('dashboard.customize', 'Customize')}</Button
@@ -376,6 +344,39 @@
 			</div>
 		{/if}
 	</div>
+
+	<!-- The first steps on a new server, while the guide is open for this account -->
+	<SetupGuide />
+
+	{#if editing || tabItems.length > 1}
+		<div class={['board-bar', editing && 'is-editing']}>
+			{#if editing}
+				<p class="edit-hint" role="status">
+					{tf(
+						'dashboard.edit_hint',
+						'Drag widgets by their bar or use the arrows. Changes are saved when you click Done.'
+					)}
+				</p>
+				<div class="page-actions">
+					<Button icon={ICONS.add} onclick={() => (adding = true)}
+						>{tf('dashboard.add_widget', 'Add widget')}</Button
+					>
+					<Button onclick={() => void cancel()}>{t('common.cancel')}</Button>
+					<Button variant="primary" icon="check" busy={boards.saving} onclick={() => void done()}
+						>{tf('dashboard.done', 'Done')}</Button
+					>
+				</div>
+			{:else}
+				<Tabs
+					class="board-tabs"
+					tabs={tabItems}
+					value={current?.key}
+					label={tf('dashboard.boards_label', 'Dashboards')}
+					onchange={(key) => void openBoard(key)}
+				/>
+			{/if}
+		</div>
+	{/if}
 
 	{#if editing?.shared}
 		<p class="shared-note">
@@ -492,7 +493,7 @@
 		gap: var(--space-5);
 	}
 
-	/* Tabs on the left, Customize and the menu at the end of the same line */
+	/* The dashboard tabs, or while editing the hint and its buttons */
 	.board-bar {
 		display: flex;
 		flex-wrap: wrap;
@@ -502,9 +503,6 @@
 	.board-bar > :global(.board-tabs) {
 		flex: 1;
 		min-width: 0;
-	}
-	.board-actions {
-		margin-inline-start: auto;
 	}
 	.board-bar.is-editing {
 		position: sticky;
