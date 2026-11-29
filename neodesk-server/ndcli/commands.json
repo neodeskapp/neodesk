@@ -10322,6 +10322,10 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
+   "route": "GET /api/recordings/guest/rule",
+   "reason": "Called by the browser viewer of a guest link, which has no console account."
+  },
+  {
    "route": "GET /api/recordings/{id}/media",
    "reason": "The player's address in the web console; use recordings download."
   },
@@ -10404,6 +10408,10 @@
   {
    "route": "POST /api/recordings",
    "reason": "The browser viewer starts its recording here while it records a session; use the console."
+  },
+  {
+   "route": "POST /api/recordings/guest",
+   "reason": "Called by the browser viewer of a guest link, which has no console account."
   },
   {
    "route": "POST /api/recordings/{id}/end",
