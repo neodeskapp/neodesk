@@ -93,6 +93,18 @@ const listOf = <S extends v.GenericSchema>(key: string, item: S) =>
 		v.transform((o) => (o[key] ?? []) as v.InferOutput<S>[])
 	);
 
+/** The rules a package sets for itself; a rule left out takes the server's */
+export const PackageRules = v.looseObject({
+	require_work_report: v.optional(v.boolean()),
+	free_seconds: v.optional(v.number()),
+	minimum_minutes: v.optional(v.number()),
+	cap_minutes: v.optional(v.number()),
+	idle_exclude: v.optional(v.boolean()),
+	idle_threshold_minutes: v.optional(v.number()),
+	idle_bill_threshold: v.optional(v.boolean())
+});
+export type PackageRules = v.InferOutput<typeof PackageRules>;
+
 export const BillingPackage = v.looseObject({
 	id: Id,
 	name: Str,
@@ -100,7 +112,8 @@ export const BillingPackage = v.looseObject({
 	included_minutes: Num,
 	rounding_minutes: Num,
 	overage_rate: Num,
-	currency: Str
+	currency: Str,
+	rules: v.optional(v.nullable(PackageRules), null)
 });
 export type BillingPackage = v.InferOutput<typeof BillingPackage>;
 
@@ -111,6 +124,8 @@ export function listBillingPackages(signal?: AbortSignal) {
 
 export interface PackageBody extends PackageInput {
 	rounding_minutes: number;
+	/** null: the package takes the server's rules */
+	rules?: PackageRules | null;
 }
 
 export function savePackage(id: string | null, p: PackageBody) {
@@ -254,6 +269,58 @@ export function writeReport(
 		method: 'POST',
 		body
 	});
+}
+
+/** One session with what its ledger says about pauses and rules */
+export const SessionPause = v.looseObject({
+	from: Str,
+	to: Str,
+	seconds: Num,
+	unbilled_seconds: Num
+});
+export type SessionPause = v.InferOutput<typeof SessionPause>;
+
+export const Breakdown = v.looseObject({
+	pauses: v.optional(v.nullable(v.array(SessionPause)), []),
+	unbilled_seconds: Num,
+	rules: StrList
+});
+export type Breakdown = v.InferOutput<typeof Breakdown>;
+
+export async function sessionBreakdown(id: string, signal?: AbortSignal): Promise<Breakdown | null> {
+	const out = await api(
+		v.looseObject({ breakdown: v.optional(v.nullable(Breakdown), null) }),
+		`/api/panel/billing/sessions/${encodeURIComponent(id)}`,
+		{ signal }
+	);
+	return out.breakdown;
+}
+
+/** The server-wide billing rules (Billing settings) */
+export const BillingRules = v.object({
+	default_rounding_minutes: v.optional(v.number(), 10),
+	require_work_report: v.optional(v.boolean(), false),
+	free_seconds: v.optional(v.number(), 0),
+	minimum_minutes: v.optional(v.number(), 0),
+	cap_minutes: v.optional(v.number(), 0),
+	idle_exclude: v.optional(v.boolean(), false),
+	idle_threshold_minutes: v.optional(v.number(), 2),
+	idle_bill_threshold: v.optional(v.boolean(), false)
+});
+export type BillingRules = v.InferOutput<typeof BillingRules>;
+
+const RulesAnswer = v.looseObject({ rules: v.optional(v.looseObject(BillingRules.entries), {}) });
+
+/** Needs billing.view */
+export async function getBillingRules(signal?: AbortSignal): Promise<BillingRules> {
+	const out = await api(RulesAnswer, '/api/panel/billing/rules', { signal });
+	return v.parse(BillingRules, out.rules);
+}
+
+/** Needs billing.manage */
+export async function saveBillingRules(rules: BillingRules): Promise<BillingRules> {
+	const out = await api(RulesAnswer, '/api/panel/billing/rules', { method: 'PUT', body: rules });
+	return v.parse(BillingRules, out.rules);
 }
 
 /** Whether the server clock is in sync (billing may refuse sessions otherwise) */
