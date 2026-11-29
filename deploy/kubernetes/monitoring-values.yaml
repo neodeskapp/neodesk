@@ -1,0 +1,12 @@
+# Added to values.yaml for monitoring.yaml (render.sh): a ServiceMonitor
+# and the alerts for the Prometheus Operator.
+metrics:
+  serviceMonitor:
+    enabled: true
+    # Labels your Prometheus picks monitors by
+    labels:
+      release: kube-prometheus-stack
+  prometheusRule:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack

@@ -1,0 +1,170 @@
+# Rendered from deploy/helm/neodesk with deploy/kubernetes/values.yaml and
+# monitoring-values.yaml by deploy/kubernetes/render.sh. Do not edit by
+# hand in the repository. Needs the Prometheus Operator's CRDs.
+---
+# Source: neodesk/templates/metrics.yaml
+# The pods' /metrics inside the cluster, for the ServiceMonitor
+apiVersion: v1
+kind: Service
+metadata:
+  name: neodesk-metrics
+  labels:
+    app.kubernetes.io/name: neodesk
+    app.kubernetes.io/instance: neodesk
+    app.kubernetes.io/version: "3.6.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: neodesk-0.1.0
+    app.kubernetes.io/component: metrics
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: neodesk
+    app.kubernetes.io/instance: neodesk
+    app.kubernetes.io/component: server
+  ports:
+    - { name: metrics, port: 21121, targetPort: api, protocol: TCP }
+    - { name: console, port: 3375, targetPort: console, protocol: TCP }
+---
+# Source: neodesk/templates/metrics.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: neodesk
+  labels:
+    app.kubernetes.io/name: neodesk
+    app.kubernetes.io/instance: neodesk
+    app.kubernetes.io/version: "3.6.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: neodesk-0.1.0
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: neodesk
+      app.kubernetes.io/instance: neodesk
+      app.kubernetes.io/component: metrics
+  endpoints:
+    # The server
+    - port: metrics
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+      authorization:
+        type: Bearer
+        credentials:
+          name: neodesk-secrets
+          key: METRICS_TOKEN
+    # The console
+    - port: console
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s
+      authorization:
+        type: Bearer
+        credentials:
+          name: neodesk-secrets
+          key: METRICS_TOKEN
+---
+# Source: neodesk/templates/prometheusrule.yaml
+# NeoDesk alerts for this release. $labels and $value are
+# Prometheus templates, not Helm ones.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: neodesk
+  labels:
+    app.kubernetes.io/name: neodesk
+    app.kubernetes.io/instance: neodesk
+    app.kubernetes.io/version: "3.6.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: neodesk-0.1.0
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: neodesk
+      rules:
+        - alert: NeoDeskTargetDown
+          expr: |
+            up{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NeoDesk target {{ $labels.instance }} is down"
+            description: "Prometheus has not scraped {{ $labels.job }} at {{ $labels.instance }} for 5m. The pod is gone, does not answer, or refuses the scrape (401 without the token)."
+        - alert: NeoDeskAPIErrorRate
+          expr: |
+            sum by (namespace, job) (rate(neodesk_http_requests_total{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk", status="5xx"}[5m]))
+              / sum by (namespace, job) (rate(neodesk_http_requests_total{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}[5m]))
+              > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk answers many HTTP requests with errors"
+            description: "{{ $value | humanizePercentage }} of the HTTP requests of {{ $labels.job }} ended in a 5xx over the last 10m."
+        - alert: NeoDeskAPILatencyHigh
+          expr: |
+            histogram_quantile(0.95,
+              sum by (namespace, job, le) (rate(neodesk_http_request_duration_seconds_bucket{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}[5m])))
+              > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk answers HTTP requests slowly"
+            description: "95% of the HTTP requests of {{ $labels.job }} take up to {{ $value | humanizeDuration }}, more than 1 s, for 10m."
+        - alert: NeoDeskDevicesDroppedOffline
+          expr: |
+            sum by (namespace, job) (neodesk_peers_online{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"})
+              < (1 - 0.25) * sum by (namespace, job) (neodesk_peers_online{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} offset 15m)
+            and sum by (namespace, job) (neodesk_peers_online{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} offset 15m) >= 10
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Many NeoDesk devices went offline"
+            description: "{{ $value }} devices are online on {{ $labels.job }}, more than 25% fewer than 15 minutes before. A network outage, or the signal port can't be reached."
+        - alert: NeoDeskRelaySaturated
+          expr: |
+            rate(neodesk_bandwidth_throttle_hits_total{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}[5m]) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk relay on {{ $labels.instance }} is near its limit"
+            description: "The relay on {{ $labels.instance }} throttles relay bandwidth more than 1 times per second, for 10m."
+        - alert: NeoDeskClientAPIRateLimited
+          expr: |
+            sum by (namespace, job, limit) (rate(neodesk_client_api_dropped_total{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}[5m]))
+              > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk drops client API requests at the {{ $labels.limit }} limit"
+            description: "The client API of {{ $labels.job }} drops {{ $value | humanize }} requests a second at the {{ $labels.limit }} rate limit. Many clients behind one address, or one device calling too often."
+        - alert: NeoDeskMemoryGrowth
+          expr: |
+            (
+              process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"}
+                > (1 + 0.5) * (process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} offset 6h)
+              and process_resident_memory_bytes{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} > 1073741824
+            )
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk memory on {{ $labels.instance }} keeps growing"
+            description: "{{ $labels.instance }} uses {{ $value | humanize1024 }}B of memory, 50% more than 6 hours before."
+        - alert: NeoDeskJobFailing
+          expr: |
+            neodesk_job_last_run_success{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk"} == 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk job {{ $labels.name }} fails"
+            description: "The last run of the background job {{ $labels.name }} on {{ $labels.instance }} failed, for 30m. The server log names the error."

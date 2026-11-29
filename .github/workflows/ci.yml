@@ -209,11 +209,11 @@ jobs:
           done
           helm template t deploy/helm/neodesk --set publicHost=x --set replicaCount=3             --set postgresql.url=postgres://u@db/neodesk --set valkey.enabled=true             --set persistence.accessMode=ReadWriteMany >/dev/null
 
-      - name: Check that deploy/kubernetes/neodesk.yaml is the rendered chart
+      - name: Check that the manifests in deploy/kubernetes are the rendered chart
         run: |
           sh deploy/kubernetes/render.sh
-          git diff --exit-code -- deploy/kubernetes/neodesk.yaml || {
-            echo "Run deploy/kubernetes/render.sh and commit neodesk.yaml"; exit 1; }
+          git diff --exit-code -- deploy/kubernetes/neodesk.yaml deploy/kubernetes/monitoring.yaml || {
+            echo "Run deploy/kubernetes/render.sh and commit neodesk.yaml and monitoring.yaml"; exit 1; }
 
   # go vet, govulncheck and the MeshCentral interop
   go-checks:

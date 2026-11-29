@@ -59,3 +59,110 @@ server refuses them too, at its start). */}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{/* The port the server's /metrics is on: metrics.port, else the API port,
+and the name of that port on the pod. */}}
+{{- define "neodesk.metricsPort" -}}
+{{- if .Values.metrics.port -}}{{ .Values.metrics.port }}{{- else -}}21121{{- end -}}
+{{- end -}}
+
+{{- define "neodesk.metricsPortName" -}}
+{{- if .Values.metrics.port -}}metrics{{- else -}}api{{- end -}}
+{{- end -}}
+
+{{/* The Secret and key with METRICS_TOKEN, or nothing when there is no
+token: metrics.existingSecret, else the chart's <release>-metrics while
+metrics.token is set or a monitor is on (which then gets a random one). */}}
+{{- define "neodesk.metricsTokenSecret" -}}
+{{- $m := .Values.metrics -}}
+{{- if $m.enabled -}}
+{{- if $m.existingSecret -}}
+{{- $m.existingSecret -}}
+{{- else if or $m.token $m.serviceMonitor.enabled $m.podMonitor.enabled -}}
+{{- printf "%s-metrics" (include "neodesk.fullname" .) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "neodesk.metricsTokenKey" -}}
+{{- if .Values.metrics.existingSecret -}}{{ .Values.metrics.existingSecretKey }}{{- else -}}token{{- end -}}
+{{- end -}}
+
+{{/* The server's metrics settings, only those that differ from its own
+defaults. METRICS_TOKEN comes from envFrom when it is the key
+METRICS_TOKEN of the Secret the pods read anyway. */}}
+{{- define "neodesk.metricsEnv" -}}
+{{- $m := .Values.metrics -}}
+{{- if not $m.enabled }}
+- name: METRICS_ENABLED
+  value: "off"
+{{- else }}
+{{- range $group := list "runtime" "http" "rendezvous" "relay" "db" "auth" "events" "jobs" "console" }}
+{{- if not (dig $group true $m) }}
+- name: METRICS_{{ upper $group }}
+  value: "off"
+{{- end }}
+{{- end }}
+{{- with $m.httpBuckets }}
+- name: METRICS_HTTP_BUCKETS
+  value: {{ join "," . | quote }}
+{{- end }}
+{{- if $m.public }}
+- name: METRICS_PUBLIC
+  value: "on"
+{{- end }}
+{{- with $m.ipAllowlist }}
+- name: METRICS_IP_ALLOWLIST
+  value: {{ join "," . | quote }}
+{{- end }}
+{{- with $m.port }}
+- name: METRICS_LISTEN
+  value: ":{{ . }}"
+{{- end }}
+{{- $secret := include "neodesk.metricsTokenSecret" . }}
+{{- $key := include "neodesk.metricsTokenKey" . }}
+{{- if and $secret (not (and (eq $secret (include "neodesk.secretName" .)) (eq $key "METRICS_TOKEN"))) }}
+- name: METRICS_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret }}
+      key: {{ $key }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
+{{/* The scrape settings both monitors share, for one endpoint. */}}
+{{- define "neodesk.monitorEndpoint" -}}
+{{- $mon := .mon -}}
+path: {{ $mon.path }}
+scheme: {{ $mon.scheme }}
+interval: {{ $mon.interval }}
+scrapeTimeout: {{ $mon.scrapeTimeout }}
+{{- with include "neodesk.metricsTokenSecret" .root }}
+authorization:
+  type: Bearer
+  credentials:
+    name: {{ . }}
+    key: {{ include "neodesk.metricsTokenKey" $.root }}
+{{- end }}
+{{- with $mon.tlsConfig }}
+tlsConfig:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with $mon.relabelings }}
+relabelings:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with $mon.metricRelabelings }}
+metricRelabelings:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{/* The monitors and rules are kinds of the Prometheus Operator. Without its
+CRDs the API server would refuse them, so the chart stops first. */}}
+{{- define "neodesk.requireMonitoringCRDs" -}}
+{{- if not (.root.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") -}}
+{{- fail (printf "%s needs the Prometheus Operator's CRDs (monitoring.coreos.com/v1): install them first, or give helm template --api-versions monitoring.coreos.com/v1" .what) -}}
+{{- end -}}
+{{- end -}}
