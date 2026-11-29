@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "Hulpverzoeken",
       "resubscribe": "Weer aanzetten",
       "resubscribe_label": "Mails over {kind} aan {address} weer aanzetten",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Beveiligingswaarschuwing: nieuwe apparaten",
+      "preview_kind_security_alert_join_request": "Beveiligingswaarschuwing: deelnameverzoeken",
+      "preview_kind_security_alert_failed_signin": "Beveiligingswaarschuwing: mislukte aanmeldingen"
     },
     "ui": {
       "search_placeholder": "Instellingen zoeken…",
@@ -4627,7 +4630,7 @@
     "no_commands_sent": "Nog geen commando's verzonden",
     "page_description": "Waarschuwingsregels maken een waarschuwing wanneer een apparaat CPU-, geheugen- of schijfgebruik boven een door u ingestelde grens meldt. Opdrachten op afstand worden op het apparaat uitgevoerd zodra de agent zich weer bij de server meldt.",
     "rules_note": "Een regel maakt een waarschuwing telkens wanneer een apparaat een waarde voorbij de grens meldt, hooguit eens per 5 minuten per apparaat.",
-    "alerts_note": "Waarschuwingen van uw regels, nieuwste eerst. Bevestig een waarschuwing zodra iemand ernaar heeft gekeken.",
+    "alerts_note": "Waarschuwingen van uw regels en de beveiligingswaarschuwingen over nieuwe apparaten, deelnameverzoeken en herhaalde mislukte aanmeldingen, nieuwste eerst. Bevestig een waarschuwing zodra iemand ernaar heeft gekeken.",
     "commands_note": "Een opdracht wacht op de server tot de agent van het apparaat zich meldt en wordt dan op het apparaat uitgevoerd. Het resultaat verschijnt hier zodra de agent het terugstuurt.",
     "status": "Status",
     "device": "Apparaat",
@@ -10983,6 +10986,31 @@
       "button": "Uitzetten",
       "done": "Klaar. {address} krijgt deze mails niet meer. Een beheerder kan ze weer aanzetten onder Instellingen, E-mail.",
       "invalid": "Deze link werkt niet. Kopieer de hele link uit de mail naar uw browser."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Nieuw apparaat op {server}: {device}",
+      "new_devices_subject_many": "Nieuwe apparaten op {server} ({count})",
+      "new_devices_heading_one": "Er is een nieuw apparaat bij {server} gekomen",
+      "new_devices_heading_many": "Er zijn nieuwe apparaten bij {server} gekomen",
+      "new_devices_lead": "Deze apparaten hebben zich bij de server aangemeld sinds de vorige mail over nieuwe apparaten. Kent u er een niet, verwijder het dan op de pagina Apparaten.",
+      "new_devices_button": "Apparaten openen",
+      "join_requests_subject_one": "{device} wacht om bij {server} te komen",
+      "join_requests_subject_many": "Er wachten apparaten om bij {server} te komen ({count})",
+      "join_requests_heading_one": "Een apparaat wacht op goedkeuring",
+      "join_requests_heading_many": "Er wachten apparaten op goedkeuring",
+      "join_requests_lead": "Deze apparaten hebben gevraagd om bij de server te komen sinds de vorige mail over deelnameverzoeken. Keur onder Deelnameverzoeken de apparaten goed die u kent en wijs de rest af.",
+      "join_requests_button": "Deelnameverzoeken openen",
+      "failed_signins_subject": "Herhaalde mislukte aanmeldingen op {server}",
+      "failed_signins_heading": "Herhaalde mislukte aanmeldingen",
+      "failed_signins_lead": "Iemand probeerde steeds verkeerde wachtwoorden voor deze accounts of vanaf deze adressen, zo vaak als de blokkering toestaat. Weet u niet waarom, bekijk dan de mislukte aanmeldingen onder Beveiligingsaudit en blokkeer adressen die u niet vertrouwt.",
+      "failed_signins_button": "Beveiligingsaudit openen",
+      "failed_signins_account": "{count} mislukte aanmeldingen bij dit account",
+      "failed_signins_address": "{count} mislukte aanmeldingen vanaf dit adres",
+      "more": "Nog {count} staan in de console onder Waarschuwingen en automatisering.",
+      "why_admin": "U krijgt deze mail omdat u beheerder van {server} bent.",
+      "why_alert": "U krijgt deze mail omdat dit het waarschuwingsadres in de mailinstellingen is.",
+      "turn_off": "Met de link hieronder zet u alle waarschuwingsmails aan dit adres uit, ook deze beveiligingswaarschuwingen.",
+      "turn_off_nolink": "Elk beheerdersaccount met een e-mailadres krijgt deze mails."
     }
   },
   "device_authorize": {
@@ -11289,5 +11317,14 @@
     "via_node": "Verbindt via",
     "via_node_value": "Relay-node {name}",
     "via_node_note": "De locatie heeft geen internettoegang, dus het apparaat bereikt deze server alleen via deze relay-node."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nieuwe apparaten",
+    "rule_join_request": "Deelnameverzoeken",
+    "rule_failed_signin": "Herhaalde mislukte aanmeldingen",
+    "message_new_device": "Nieuwe apparaten ({count}): {list}",
+    "message_join_request": "Wacht op goedkeuring ({count}): {list}",
+    "message_failed_signin": "Mislukte aanmeldingen op de blokkeringsgrens ({count}): {list}",
+    "more": "en nog {count}"
   }
 }

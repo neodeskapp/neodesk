@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/netmonitor"
@@ -475,7 +476,7 @@ func (e *Engine) inventoryDocument(v any) (any, error) {
 
 // alertRules is getAlertRules() without filters, newest first.
 func (e *Engine) alertRules(ctx context.Context) ([]*goapi.Object, error) {
-	rows, err := e.rows(ctx, "SELECT * FROM alert_rules WHERE 1=1 ORDER BY created_at DESC")
+	rows, err := e.rows(ctx, "SELECT * FROM alert_rules WHERE "+alerts.NotSecurityRule+" ORDER BY created_at DESC")
 	if err != nil {
 		return nil, fmt.Errorf("read the alert rules: %w", err)
 	}
