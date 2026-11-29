@@ -206,7 +206,6 @@
 									maxlength={2000}
 									autocomplete={fd.type === 'secret' ? 'new-password' : 'off'}
 									spellcheck={false}
-									placeholder={fd.placeholder}
 									onfocus={(e) => {
 										if (e.currentTarget.value === MASK) e.currentTarget.select();
 									}}

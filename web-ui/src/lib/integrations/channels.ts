@@ -51,8 +51,6 @@ export interface ChannelField {
 	min?: number;
 	max?: number;
 	default?: number;
-	/** What the server uses when the field is left empty */
-	placeholder?: string;
 }
 
 const WEBHOOK_URL: ChannelField = { key: 'webhook_url', where: 'secrets', type: 'secret', required: true, url: true };
@@ -62,7 +60,7 @@ export const KIND_FIELDS: Readonly<Record<ChannelKind, readonly ChannelField[]>>
 	teams: [WEBHOOK_URL],
 	discord: [WEBHOOK_URL],
 	ntfy: [
-		{ key: 'server', where: 'settings', type: 'url', required: false, placeholder: 'https://ntfy.sh' },
+		{ key: 'server', where: 'settings', type: 'url', required: false },
 		{ key: 'topic', where: 'settings', type: 'text', required: true },
 		{ key: 'priority', where: 'settings', type: 'priority', required: false, min: 1, max: 5, default: 3 },
 		{ key: 'token', where: 'secrets', type: 'secret', required: false }
