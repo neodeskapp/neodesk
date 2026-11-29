@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "サーバーキー",
+      "note": "RustDesk サーバーと同じく、デバイスの接続にこのサーバーのキーを必要とするかどうか。",
+      "effect": "次の接続から適用されます。開いているセッションはそのままです。",
+      "require_label": "サーバーキーを必須にする",
+      "require_help": "このサーバーのキーを持たないデバイスは接続できません。招待リンクまたはクライアントの設定で設定したデバイスはキーを持っています。",
+      "off_hint": "このサーバーのキーを持たないデバイスも、まだ接続できます。",
+      "off_count": "{since} 以降にキーなしで接続したデバイス: {count}。",
+      "turn_on": "キーを必須にする",
+      "turned_on": "デバイスの接続にサーバーキーが必要になりました。"
     }
   },
   "audit": {
@@ -2540,7 +2551,8 @@
     "action_integration_deleted": "連携を削除",
     "action_integration_tested": "連携をテスト",
     "action_integration_secret_rotated": "連携のシークレットを更新",
-    "action_integration_redelivered": "連携の配信を再送"
+    "action_integration_redelivered": "連携の配信を再送",
+    "action_server_key_check_changed": "サーバーキーの確認を変更"
   },
   "generator": {
     "alpha_badge": "ALPHA",

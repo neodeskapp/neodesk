@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Serversleutel",
+      "note": "Of apparaten de sleutel van deze server nodig hebben om verbinding te maken, zoals bij een RustDesk-server.",
+      "effect": "Geldt voor de volgende verbinding. Open sessies blijven.",
+      "require_label": "Serversleutel vereisen",
+      "require_help": "Apparaten zonder de sleutel van deze server kunnen geen verbinding maken. Apparaten die met een uitnodigingslink of via Clientinstellingen zijn ingesteld, hebben de sleutel.",
+      "off_hint": "Apparaten zonder de sleutel van deze server kunnen nog steeds verbinding maken.",
+      "off_count": "Apparaten die sinds {since} zonder sleutel verbinding maakten: {count}.",
+      "turn_on": "Sleutel vereisen",
+      "turned_on": "Apparaten hebben nu de serversleutel nodig om verbinding te maken."
     }
   },
   "audit": {
@@ -2540,7 +2551,8 @@
     "action_integration_deleted": "Integratie verwijderd",
     "action_integration_tested": "Integratie getest",
     "action_integration_secret_rotated": "Geheim van integratie vernieuwd",
-    "action_integration_redelivered": "Levering van integratie opnieuw verzonden"
+    "action_integration_redelivered": "Levering van integratie opnieuw verzonden",
+    "action_server_key_check_changed": "Controle van serversleutel gewijzigd"
   },
   "generator": {
     "alpha_badge": "ALPHA",

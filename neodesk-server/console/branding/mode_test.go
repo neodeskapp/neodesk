@@ -2,6 +2,7 @@ package branding
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
@@ -375,4 +376,59 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	if got := shown(); got != all {
 		t.Errorf("gate closed again: badge %v, want everywhere", got)
 	}
+}
+
+// The custom theme is the hoster's colours. NeoDesk mode does not apply
+// them, so a stored custom theme shows as the default one there (the
+// visitor's own light or dark), and not as the dark palette the stylesheet
+// would lay the empty default colours over. The stored theme stays and is
+// back with custom mode. Light and dark apply in both modes.
+func TestNeoDeskModeShowsNoCustomTheme(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db)
+		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#fff7ed","textPrimary":"#1b1e1f","accentBlue":"#7c3aed"}`})
+		s.pinned = brandmode.Custom
+		s.LoadBranding(context.Background())
+		custom := mustCSS(t, s)
+		if s.ThemeMode() != "custom" || !strings.Contains(custom, "#fff7ed") {
+			t.Fatalf("custom mode: theme %q, stylesheet without the stored background:\n%s", s.ThemeMode(), custom)
+		}
+
+		s.pinned = brandmode.NeoDesk
+		s.LoadBranding(context.Background())
+		if got := s.GetBranding().Text("themeMode"); got != "system" {
+			t.Errorf("NeoDesk mode with the custom theme stored: the theme in effect is %q, want system", got)
+		}
+		if got := s.ThemeMode(); got != "system" {
+			t.Errorf("NeoDesk mode: the boot script's theme is %q, want system", got)
+		}
+		css := mustCSS(t, s)
+		light := s.palette("light").Text("bgPrimary")
+		if strings.Contains(css, "#fff7ed") || strings.Contains(css, "#7c3aed") {
+			t.Errorf("NeoDesk mode shows stored colours:\n%s", css)
+		}
+		if light == "" || !strings.Contains(css, "--bg-primary: "+light+";") || !strings.Contains(css, "color-scheme: light dark;") ||
+			!strings.Contains(css, "@media (prefers-color-scheme: dark)") {
+			t.Errorf("NeoDesk mode with the custom theme stored is not the system theme (light %s, dark for a dark device):\n%s", light, css)
+		}
+		if got := s.StoredBranding().Text("themeMode"); got != "custom" {
+			t.Errorf("the stored theme is %q, want custom still", got)
+		}
+
+		// Light and dark are NeoDesk's own palettes and stay
+		for _, mode := range []string{"light", "dark"} {
+			setRows(t, s, [2]string{"themeMode", mode})
+			s.LoadBranding(context.Background())
+			if got := s.ThemeMode(); got != mode {
+				t.Errorf("NeoDesk mode with the %s theme stored shows %q", mode, got)
+			}
+		}
+
+		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#fff7ed","textPrimary":"#1b1e1f","accentBlue":"#7c3aed"}`})
+		s.pinned = brandmode.Custom
+		s.LoadBranding(context.Background())
+		if s.ThemeMode() != "custom" || mustCSS(t, s) != custom {
+			t.Errorf("back in custom mode the custom theme is not as before: theme %q", s.ThemeMode())
+		}
+	})
 }

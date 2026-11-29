@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Chiave del server",
+      "note": "Se i dispositivi hanno bisogno della chiave di questo server per connettersi, come su un server RustDesk.",
+      "effect": "Si applica alla prossima connessione. Le sessioni aperte restano.",
+      "require_label": "Richiedi la chiave del server",
+      "require_help": "I dispositivi senza la chiave di questo server non possono connettersi. I dispositivi configurati con un link di invito o con Configurazione del client hanno la chiave.",
+      "off_hint": "I dispositivi senza la chiave di questo server possono ancora connettersi.",
+      "off_count": "Dispositivi connessi senza di essa dal {since}: {count}.",
+      "turn_on": "Richiedi la chiave",
+      "turned_on": "Ora i dispositivi hanno bisogno della chiave del server per connettersi."
     }
   },
   "audit": {
@@ -2540,7 +2551,8 @@
     "action_integration_deleted": "Integrazione eliminata",
     "action_integration_tested": "Integrazione testata",
     "action_integration_secret_rotated": "Segreto dell'integrazione rinnovato",
-    "action_integration_redelivered": "Consegna dell'integrazione inviata di nuovo"
+    "action_integration_redelivered": "Consegna dell'integrazione inviata di nuovo",
+    "action_server_key_check_changed": "Controllo della chiave del server modificato"
   },
   "generator": {
     "alpha_badge": "ALPHA",

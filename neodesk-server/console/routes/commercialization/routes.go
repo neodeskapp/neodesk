@@ -64,9 +64,12 @@ func Register(d *kit.Deps) {
 	r.Get("/api/panel/billing/check", h.deviceInScope("/billing/check"), auth, d.RequirePermission("device.connect"))
 	r.Get("/api/panel/billing/sessions/pending", h.deviceInScope("/billing/sessions/pending"), auth, reports)
 	r.Get("/api/panel/billing/sessions/export", h.exportInScope("/billing/sessions/export"), auth, export)
+	r.Get("/api/panel/billing/sessions/{sessionId}", h.sessionDetail, auth, view)
 	r.Get("/api/panel/billing/reports", h.scoped(h.withQuery("/billing/reports"), h.reportsInScope), auth, view)
 	r.Get("/api/panel/billing/reports/export", h.exportInScope("/billing/reports/export"), auth, export)
 	r.Post("/api/panel/billing/sessions/{sessionId}/report", h.reportInScope("/billing/sessions/{sessionId}/report"), auth, reports)
+	r.Get("/api/panel/billing/rules", h.pass("GET", "/billing/rules"), auth, view)
+	r.Put("/api/panel/billing/rules", h.passBody("PUT", "/billing/rules"), auth, manage)
 	r.Get("/api/panel/billing/currencies", h.pass("GET", "/billing/currencies"), auth, view)
 	r.Put("/api/panel/billing/currencies/{currencyCode}", h.passBody("PUT", "/billing/currencies/{currencyCode}"), auth, manage)
 

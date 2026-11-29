@@ -789,6 +789,7 @@ func (pg *PostgresDB) Migrate() error {
 		`ALTER TABLE peers ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE users ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rounding_minutes INTEGER NOT NULL DEFAULT 10`,
+		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rules TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_contracts ADD COLUMN IF NOT EXISTS current_period_ym TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_period_totals ADD COLUMN IF NOT EXISTS included_limit_snapshot INTEGER NOT NULL DEFAULT 0`,
 		// users: when the password or the second factor last changed

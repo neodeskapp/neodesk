@@ -2132,6 +2132,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "伺服器金鑰",
+      "note": "裝置連線時是否需要此伺服器的金鑰，與 RustDesk 伺服器相同。",
+      "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
+      "require_label": "要求伺服器金鑰",
+      "require_help": "沒有此伺服器金鑰的裝置無法連線。透過邀請連結或用戶端設定設定的裝置已有金鑰。",
+      "off_hint": "沒有此伺服器金鑰的裝置仍可連線。",
+      "off_count": "自 {since} 起未帶金鑰連線的裝置：{count}。",
+      "turn_on": "要求金鑰",
+      "turned_on": "裝置現在需要伺服器金鑰才能連線。"
     }
   },
   "audit": {
@@ -2544,7 +2555,8 @@
     "action_integration_deleted": "整合已刪除",
     "action_integration_tested": "整合已測試",
     "action_integration_secret_rotated": "整合密鑰已更新",
-    "action_integration_redelivered": "整合傳送已重送"
+    "action_integration_redelivered": "整合傳送已重送",
+    "action_server_key_check_changed": "已變更伺服器金鑰檢查"
   },
   "generator": {
     "alpha_badge": "ALPHA",

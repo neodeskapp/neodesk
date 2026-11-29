@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 )
@@ -254,6 +255,10 @@ type Server struct {
 
 	// fwd is which addresses came through which relay node (forward.go).
 	fwd forwards
+
+	// keyCheck compares the licence_key of punch-hole requests with the
+	// server's key (server_key.go); nil checks nothing.
+	keyCheck *serverkey.Check
 }
 
 // New creates a new signal server instance.

@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Servernyckel",
+      "note": "Om enheter behöver den här serverns nyckel för att ansluta, som på en RustDesk-server.",
+      "effect": "Gäller nästa anslutning. Öppna sessioner finns kvar.",
+      "require_label": "Kräv servernyckeln",
+      "require_help": "Enheter utan den här serverns nyckel kan inte ansluta. Enheter som har konfigurerats med en inbjudningslänk eller Klientinställning har nyckeln.",
+      "off_hint": "Enheter utan den här serverns nyckel kan fortfarande ansluta.",
+      "off_count": "Enheter som har anslutit utan den sedan {since}: {count}.",
+      "turn_on": "Kräv nyckeln",
+      "turned_on": "Enheter behöver nu servernyckeln för att ansluta."
     }
   },
   "audit": {
@@ -2546,7 +2557,8 @@
     "action_integration_deleted": "Integration borttagen",
     "action_integration_tested": "Integration testad",
     "action_integration_secret_rotated": "Integrationens hemlighet förnyad",
-    "action_integration_redelivered": "Integrationsleverans skickad igen"
+    "action_integration_redelivered": "Integrationsleverans skickad igen",
+    "action_server_key_check_changed": "Kontroll av servernyckel ändrad"
   },
   "generator": {
     "alpha_badge": "ALPHA",

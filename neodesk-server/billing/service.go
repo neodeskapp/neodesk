@@ -419,7 +419,13 @@ func (s *Service) updateActiveProgress(a *activeSession) {
 	if rawSecs < 0 {
 		rawSecs = 0
 	}
-	billedMin := roundUpMinutes(rawSecs, s.roundMin)
+	rules := s.rulesForContract(a.ContractID)
+	unbilled := unbilledSeconds(s.sessionPauses(a.ID), a.StartedAt, now, now, rules)
+	prior := 0
+	if sess, err := s.db.GetBillingSession(a.ID); err == nil && sess != nil {
+		prior = sess.BilledMinutes
+	}
+	billedMin, _ := billedMinutes(rawSecs-unbilled, s.roundMinForContract(a.ContractID), prior, 0, false, rules)
 
 	s.mu.Lock()
 	cur, ok := s.active[a.RelayUUID]
@@ -454,13 +460,21 @@ func (s *Service) finalizeSession(a *activeSession) {
 	// Settle month-boundary segments first (mutates a.StartedAt / RemainingAtStart).
 	s.settleCrossingMonth(a)
 
+	sess, err := s.db.GetBillingSession(a.ID)
+	if err != nil || sess == nil {
+		return
+	}
 	now := s.nowUTC()
+	rules := s.rulesForContract(a.ContractID)
+	pauses := s.closeOpenPause(a.ID, s.sessionPauses(a.ID), now)
 	rawSecs := int(now.Sub(a.StartedAt).Seconds())
 	if rawSecs < 0 {
 		rawSecs = 0
 	}
+	unbilled := unbilledSeconds(pauses, a.StartedAt, now, now, rules)
+	sessionBillable := int(now.Sub(sess.StartedAt).Seconds()) - unbilledSeconds(pauses, sess.StartedAt, now, now, rules)
 	roundMin := s.roundMinForContract(a.ContractID)
-	billedMin := roundUpMinutes(rawSecs, roundMin)
+	billedMin, rule := billedMinutes(rawSecs-unbilled, roundMin, sess.BilledMinutes, sessionBillable, true, rules)
 	includedUsed := min(billedMin, a.RemainingAtStart)
 	overageMin := 0
 	if billedMin > a.RemainingAtStart {
@@ -474,14 +488,11 @@ func (s *Service) finalizeSession(a *activeSession) {
 	amountIncluded := (float64(includedUsed) / 60.0) * a.HourlyRate
 	amountOverage := (float64(overageMin) / 60.0) * a.OverageRate
 	status := StatusPendingReport
-	if !s.requireReport {
+	if !rules.RequireWorkReport || rule == RuleFree {
 		status = StatusClosed
 	}
+	s.recordRules(a.ID, unbilled, rule)
 
-	sess, err := s.db.GetBillingSession(a.ID)
-	if err != nil || sess == nil {
-		return
-	}
 	sess.EndedAt = &now
 	sess.RawSeconds = int(now.Sub(sess.StartedAt).Seconds())
 	if sess.RawSeconds < 0 {
