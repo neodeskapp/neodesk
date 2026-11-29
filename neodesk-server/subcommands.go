@@ -55,6 +55,10 @@ var subcommands = map[string]subcommand{
 		usage: "password-sign-in on | status             turn password sign-in back on after it was turned off in the console",
 		run:   withEnv(cli.PasswordSignIn),
 	},
+	"console-allow-from": {
+		usage: "console-allow-from clear | status        let every network sign in to the console again after a list in Settings locked you out",
+		run:   withEnv(cli.ConsoleAllowFrom),
+	},
 	"config": {
 		usage: "config check | config set KEY=VALUE...   check what the panel can do, or set allowlisted settings",
 		run:   withEnv(cli.Config),
