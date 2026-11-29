@@ -4,10 +4,13 @@
   task opens the form sheet. A click on a row shows the task's last run in
   a sheet, device by device, with the output; Retry for failed tasks; the
   row menu has Output, Edit and Delete. Devices take a task when they next
-  check in, so a run can wait for an offline device.
+  check in, so a run can wait for an offline device. With ?task_for=<id>
+  (the device list's Create task) the form opens with that device.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
 	import {
 		deleteTask,
 		isUnavailable,
@@ -16,7 +19,14 @@
 		TASK_STATUSES,
 		type Task
 	} from '#lib/api/fleet.ts';
-	import { filterTasks, taskSchedule, taskTargets, taskType } from '#lib/canvas/fleet.ts';
+	import {
+		filterTasks,
+		taskForFrom,
+		taskSchedule,
+		taskTargets,
+		taskType,
+		withoutTaskFor
+	} from '#lib/canvas/fleet.ts';
 	import { formatDate } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
@@ -109,7 +119,18 @@
 
 	/* ── Sheets and actions ── */
 
-	let sheet = $state<{ kind: 'form'; task: Task | null } | { kind: 'output'; task: Task } | null>(null);
+	let sheet = $state<
+		{ kind: 'form'; task: Task | null; targets?: string } | { kind: 'output'; task: Task } | null
+	>(null);
+
+	/* The device list's Create task: open the form with that device, once */
+	const taskFor = untrack(() => taskForFrom(page.url));
+	if (taskFor && untrack(() => canEdit)) sheet = { kind: 'form', task: null, targets: taskFor };
+	$effect(() => {
+		if (!taskFor) return;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own URL without ?task_for=
+		untrack(() => replaceState(withoutTaskFor(new URL(location.href)), page.state));
+	});
 	let menuFor = $state<string | null>(null);
 
 	async function remove(task: Task) {
@@ -247,6 +268,7 @@
 {#if sheet?.kind === 'form'}
 	<TaskSheet
 		task={sheet.task}
+		targets={sheet.targets}
 		{unavailable}
 		onclose={() => (sheet = null)}
 		onsaved={() => {

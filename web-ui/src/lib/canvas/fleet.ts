@@ -9,6 +9,26 @@ import type { ComplianceRow, Resource, Task } from '#lib/api/fleet.ts';
 export const FLEET_TABS = ['resources', 'tasks', 'builder', 'compliance'] as const;
 export type FleetTab = (typeof FLEET_TABS)[number];
 
+/**
+ * The Tasks tab with the new-task form open and this device as its target:
+ * the device list's Create task item links here.
+ */
+export function newTaskUrl(deviceId: string): string {
+	return `/fleet?tab=tasks&task_for=${encodeURIComponent(deviceId)}`;
+}
+
+/** The device a new task is for (?task_for=), or '' */
+export function taskForFrom(url: { searchParams: { get(name: string): string | null } }): string {
+	return (url.searchParams.get('task_for') ?? '').trim();
+}
+
+/** The URL without ?task_for=, once the form it asked for is open */
+export function withoutTaskFor(url: URL): URL {
+	const next = new URL(url);
+	next.searchParams.delete('task_for');
+	return next;
+}
+
 export function tabFrom(param: string | null): FleetTab {
 	return (FLEET_TABS as readonly string[]).includes(param ?? '') ? (param as FleetTab) : 'resources';
 }
