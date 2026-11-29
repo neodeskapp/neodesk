@@ -35,6 +35,9 @@ type fakeGitHub struct {
 	// no stable release. The one tagged filesTag carries the files.
 	prereleases []map[string]any
 	filesTag    string
+	// latestTag, when set with prereleases, is the tag /releases/latest
+	// answers with, without files: a release of another app.
+	latestTag string
 }
 
 func newFakeGitHub(t *testing.T, files map[string][]byte) *fakeGitHub {
@@ -52,6 +55,10 @@ func newFakeGitHub(t *testing.T, files map[string][]byte) *fakeGitHub {
 		f.hits[r.URL.Path]++
 		f.mu.Unlock()
 		if r.URL.Path == "/repos/neodeskapp/neodesk-client/releases/latest" {
+			if f.latestTag != "" {
+				_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": f.latestTag, "assets": []map[string]any{}})
+				return
+			}
 			if f.prereleases != nil {
 				http.NotFound(w, r)
 				return
@@ -251,6 +258,46 @@ func TestNewestPrereleaseServesWhileThereIsNoStableRelease(t *testing.T) {
 	}
 	if st := s.Status(ctx); !strings.Contains(st.Error, "no published release") {
 		t.Fatalf("status without any release %+v", st)
+	}
+}
+
+// The fork publishes the support agent's releases (support-v*, later
+// companion-v*) as stable ones, so GitHub's latest release is often one
+// of those, which has no desktop packages and no SHA256SUMS.sig. The
+// desktop release is taken from the list then: the newest stable one,
+// else the newest pre-release.
+func TestCompanionReleaseAsLatestIsPassedOver(t *testing.T) {
+	ctx := context.Background()
+	pub, priv := newKey(t)
+	for _, tc := range []struct {
+		latest, want string
+		list         []map[string]any
+	}{
+		{"support-v0.0.11", "desktop-v1.5.0-rc.10", []map[string]any{
+			{"tag_name": "support-v0.0.11", "draft": false, "prerelease": false},
+			{"tag_name": "desktop-v1.5.0-rc.10", "draft": false, "prerelease": true},
+			{"tag_name": "desktop-v1.5.0-rc.9", "draft": false, "prerelease": true},
+		}},
+		{"companion-v0.0.12", "desktop-v1.4.9", []map[string]any{
+			{"tag_name": "companion-v0.0.12", "draft": false, "prerelease": false},
+			{"tag_name": "desktop-v1.5.0-rc.1", "draft": false, "prerelease": true},
+			{"tag_name": "support-v0.0.11", "draft": false, "prerelease": false},
+			{"tag_name": "desktop-v1.4.9", "draft": false, "prerelease": false},
+		}},
+	} {
+		gh := newFakeGitHub(t, signedRelease(priv, packages()))
+		gh.latestTag, gh.filesTag, gh.prereleases = tc.latest, tc.want, tc.list
+		s := newService(t, gh, pub, nil)
+		f, _, err := s.Open(ctx, KindJoin, "windows", "x64", "exe")
+		if err != nil {
+			t.Fatalf("latest %s: no package: %v (status %+v)", tc.latest, err, s.Status(ctx))
+		}
+		if text := readAll(t, f); text != "windows exe" {
+			t.Fatalf("latest %s: package %q", tc.latest, text)
+		}
+		if st := s.Status(ctx); st.Tag != tc.want || !st.Verified {
+			t.Fatalf("latest %s: status %+v, want tag %s", tc.latest, st, tc.want)
+		}
 	}
 }
 
