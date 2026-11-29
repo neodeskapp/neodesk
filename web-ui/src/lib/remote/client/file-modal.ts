@@ -20,7 +20,7 @@ export interface FileSheetEntry {
 
 /**
  * The file transfer of a session as the sheet drives it: RDFileTransfer
- * (RDClient), CDAPFileTransfer (CDAPSession) or MeshFileTransfer
+ * (RDSession), CDAPFileTransfer (CDAPSession) or MeshFileTransfer
  * (MeshSession). The optional members are the ones CDAP or mesh lack.
  */
 export interface FileSheetTransfer {
@@ -48,11 +48,11 @@ export interface FileSheetTransfer {
 	_saveDownload?: ((fileName: string, blob: Blob) => unknown) | null;
 }
 
-/** The session's client: an RDClient, a CDAPSession or a MeshSession */
+/** The session's client: an RDSession, a CDAPSession or a MeshSession */
 export interface FileSheetClient {
 	fileTransfer?: FileSheetTransfer | null;
 	on(event: string, fn: (...args: never[]) => void): unknown;
-	/** The second factor the file transfer session asked for (RDClient) */
+	/** The second factor the file transfer session asked for (RDSession) */
 	submitFile2FA?(code: string): void;
 }
 

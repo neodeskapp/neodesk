@@ -1,10 +1,10 @@
 /**
- * NeoDesk Web Remote Client - Main Client Orchestrator
- * Ties together all rdclient modules: connection, protocol, crypto,
+ * NeoDesk Viewer - Main Client Orchestrator
+ * Ties together all modules of the client: connection, protocol, crypto,
  * video, audio, renderer, and input.
  *
  * Usage:
- *   const client = new RDClient(canvas, { deviceId: 'ABC123' });
+ *   const client = new RDSession(canvas, { deviceId: 'ABC123' });
  *   client.on('state', (state) => updateUI(state));
  *   await client.connect();
  *   // user enters password...
@@ -54,7 +54,7 @@ import type {
 } from './generated/protos.ts';
 
 /** An event listener; each event has its own arguments (see the _emit calls) */
-export type RDClientListener = (...args: never[]) => void;
+export type RDSessionListener = (...args: never[]) => void;
 
 export type { LoginAnswer };
 
@@ -64,7 +64,7 @@ export type { LoginAnswer };
  */
 export const HTTPS_REQUIRED = 'HTTPS required';
 
-export type RDClientState =
+export type RDSessionState =
 	| 'idle'
 	| 'connecting'
 	| 'waiting_password'
@@ -75,7 +75,7 @@ export type RDClientState =
 	| 'error';
 
 /** What the viewer passes (ClientOptions in ../viewer-client.ts); only deviceId is required */
-export interface RDClientOptions {
+export interface RDSessionOptions {
 	/** Target device ID */
 	deviceId: string;
 	/** The server's public key (base64 or hex): the device's identity is checked against it */
@@ -101,19 +101,19 @@ export interface RDClientOptions {
 }
 
 /** A session error as the 'diagnostics' event and getStats() report it */
-export interface RDClientErrorInfo {
+export interface RDSessionErrorInfo {
 	message: string;
 	at: number;
-	state: RDClientState;
+	state: RDSessionState;
 	codec: RDVideo['currentCodec'] | null;
 }
 
 /** A session end as the 'diagnostics' and 'disconnected' events and getStats() report it */
-export interface RDClientDisconnectInfo {
+export interface RDSessionDisconnectInfo {
 	type: 'disconnect';
 	reason: string;
 	source: string;
-	stateBefore: RDClientState;
+	stateBefore: RDSessionState;
 	at: number;
 	durationMs: number | null;
 	transport: 'rd';
@@ -128,7 +128,7 @@ export interface RDClientDisconnectInfo {
 }
 
 /** Where a disconnect came from (the relay socket, the device) */
-export interface RDClientDisconnectMeta {
+export interface RDSessionDisconnectMeta {
 	source?: string;
 	closeCode?: number;
 	closeReason?: string;
@@ -137,20 +137,20 @@ export interface RDClientDisconnectMeta {
 	error?: string;
 }
 
-export interface RDClientStats {
-	state: RDClientState;
+export interface RDSessionStats {
+	state: RDSessionState;
 	video: ReturnType<RDVideo['getStats']>;
 	audio: ReturnType<RDAudio['getStats']>;
 	renderer: ReturnType<RDRenderer['getStats']>;
 	connection: RDConnection['state'];
 	diagnostics: {
 		lastClose: RDConnection['_lastClose'] | null;
-		lastDisconnect: RDClientDisconnectInfo | null;
-		lastError: RDClientErrorInfo | null;
+		lastDisconnect: RDSessionDisconnectInfo | null;
+		lastError: RDSessionErrorInfo | null;
 	};
 }
 
-export interface RDClientMonitor {
+export interface RDSessionMonitor {
 	idx: number;
 	name: string;
 	osName: string;
@@ -160,12 +160,12 @@ export interface RDClientMonitor {
 	current: boolean;
 }
 
-export interface RDClientWindowsSessions {
+export interface RDSessionWindowsSessions {
 	sessions: { sid: number; name: string }[];
 	currentSid: number;
 }
 
-export interface RDClientVirtualDisplaySupport {
+export interface RDSessionVirtualDisplaySupport {
 	supported: boolean;
 	impl: string;
 	rustdeskDisplays: number[];
@@ -173,7 +173,7 @@ export interface RDClientVirtualDisplaySupport {
 }
 
 /** Clipboard content to send: text, and HTML or a PNG for the rich formats */
-export interface RDClientClipboardEntry {
+export interface RDSessionClipboardEntry {
 	text?: string;
 	html?: string;
 	pngBlob?: Blob | null;
@@ -234,7 +234,7 @@ function jsonObject(text: string | null | undefined): Record<string, unknown> {
  * The platform additions after a later peer info of changed displays. That
  * one carries the virtual displays only (no is_installed, no idd_impl when the
  * device's service is down), so its fields go over the known ones and a
- * virtual display count it leaves out is gone, as in the desktop client.
+ * virtual display count it leaves out is gone, as in NeoDesk Desktop.
  */
 export function mergePlatformAdditions(
 	known: string | null | undefined,
@@ -247,9 +247,9 @@ export function mergePlatformAdditions(
 	return JSON.stringify(merged);
 }
 
-export class RDClient {
+export class RDSession {
 	deviceId: string;
-	opts: RDClientOptions;
+	opts: RDSessionOptions;
 	_rendezvousTimeoutMs: number;
 	_signalRelayTimeoutMs: number;
 	_connectionParams: RDConnectionSettings;
@@ -284,8 +284,8 @@ export class RDClient {
 	 */
 	callerSecret: string;
 	fileTransfer: RDFileTransfer;
-	_state: RDClientState;
-	_listeners: Record<string, RDClientListener[]>;
+	_state: RDSessionState;
+	_listeners: Record<string, RDSessionListener[]>;
 	_peerInfo: PeerInfo | null;
 	_loginChallenge: string | null;
 	_loginSalt?: string;
@@ -296,7 +296,7 @@ export class RDClient {
 	_rendezvousDecoder: ReturnType<RDProtocol['createStreamDecoder']> | null;
 	_codecAbilities: Record<string, boolean> | null;
 	_peerEncoding: SupportedEncoding | null;
-	_windowsSessions: RDClientWindowsSessions;
+	_windowsSessions: RDSessionWindowsSessions;
 	_preferCodec: string;
 	_mobileRuntime: boolean;
 	_adaptivePaused: boolean;
@@ -307,8 +307,8 @@ export class RDClient {
 	_keyExchangeDone: boolean;
 	_peerSignedPk?: Uint8Array | null;
 	_sessionStartedAt: number | null;
-	_lastDisconnect: RDClientDisconnectInfo | null;
-	_lastError: RDClientErrorInfo | null;
+	_lastDisconnect: RDSessionDisconnectInfo | null;
+	_lastError: RDSessionErrorInfo | null;
 	_connectRun: number;
 	_sessionActive: boolean;
 	_clipboardToLocalEnabled: boolean;
@@ -327,12 +327,12 @@ export class RDClient {
 	_displayList: RDDisplay[];
 	/** Which display's video goes where, and which displays the device streams */
 	displays: RDDisplayStreams<DisplayViewParts>;
-	_virtualDisplay?: RDClientVirtualDisplaySupport;
+	_virtualDisplay?: RDSessionVirtualDisplaySupport;
 	_recorder?: MediaRecorder | null;
 	_recordedChunks?: Blob[];
 	_recordingStartTime?: number;
 
-	constructor(canvas: HTMLCanvasElement, opts: RDClientOptions = { deviceId: '' }) {
+	constructor(canvas: HTMLCanvasElement, opts: RDSessionOptions = { deviceId: '' }) {
 		if (!canvas) throw new Error('Canvas element required');
 		if (!opts.deviceId) throw new Error('deviceId required');
 
@@ -397,7 +397,7 @@ export class RDClient {
 		this._peerEncoding = null; // peer SupportedEncoding from handshake
 		this._windowsSessions = { sessions: [], currentSid: 0 };
 		this._preferCodec = opts.preferCodec || 'Auto';
-		this._mobileRuntime = RDClient.isMobileRuntime();
+		this._mobileRuntime = RDSession.isMobileRuntime();
 		if (this._mobileRuntime && this._preferCodec === 'Auto') {
 			// H.264 is the most consistently hardware-accelerated codec on
 			// tablet browsers and remains available in the HTTP fallback.
@@ -435,7 +435,7 @@ export class RDClient {
 		this._viewOnly = this._viewOnlyLocked;
 	}
 
-	get state(): RDClientState {
+	get state(): RDSessionState {
 		return this._state;
 	}
 	get peerInfo(): PeerInfo | null {
@@ -448,13 +448,13 @@ export class RDClient {
 
 	// ---- Event Emitter ----
 
-	on(event: string, fn: RDClientListener): this {
+	on(event: string, fn: RDSessionListener): this {
 		if (!this._listeners[event]) this._listeners[event] = [];
 		this._listeners[event].push(fn);
 		return this;
 	}
 
-	off(event: string, fn: RDClientListener): this {
+	off(event: string, fn: RDSessionListener): this {
 		const arr = this._listeners[event];
 		if (arr) this._listeners[event] = arr.filter((f) => f !== fn);
 		return this;
@@ -487,7 +487,7 @@ export class RDClient {
 	}
 
 	_debugRelay(...args: unknown[]): void {
-		if (RDClient.isRelayDebug()) debugLog(...args);
+		if (RDSession.isRelayDebug()) debugLog(...args);
 	}
 
 	_getInitialStreamFps(): number {
@@ -539,7 +539,7 @@ export class RDClient {
 			this._emit('log', 'Connecting to rendezvous server...');
 			if (this._connectionParams) {
 				this._debugRelay(
-					'[RDClient] Connection policy:',
+					'[RDSession] Connection policy:',
 					JSON.stringify({
 						p2p_first: this._connectionParams.p2p_first,
 						always_use_relay: this._connectionParams.always_use_relay,
@@ -634,7 +634,7 @@ export class RDClient {
 					this._peerSignedPk = relayConfirm.pk;
 				}
 				this._debugRelay(
-					`[RDClient] RelayResponse confirmed: uuid=${relayUUID.substring(0, 8)}... relay=${relayServer}`
+					`[RDSession] RelayResponse confirmed: uuid=${relayUUID.substring(0, 8)}... relay=${relayServer}`
 				);
 			}
 
@@ -796,7 +796,7 @@ export class RDClient {
 			const challenge = this._loginChallenge || '';
 			const salt = this._loginSalt || '';
 			this._debugRelay(
-				'[RDClient] Auth: challenge=' +
+				'[RDSession] Auth: challenge=' +
 					JSON.stringify(challenge).substring(0, 80) +
 					' salt=' +
 					JSON.stringify(salt) +
@@ -839,7 +839,7 @@ export class RDClient {
 
 	/**
 	 * Ask the device without a password while the viewer shows its password
-	 * form, as the desktop client does: a device that accepts by click shows
+	 * form, as NeoDesk Desktop does: a device that accepts by click shows
 	 * its prompt now, and someone there can let this viewer in. Once per
 	 * connection, only over the encrypted session, never after a password
 	 * went. The device's question stays open for a password.
@@ -859,7 +859,7 @@ export class RDClient {
 	/** The LoginRequest with the password's hash, after the codec probe */
 	async _sendLogin(hash: Uint8Array): Promise<void> {
 		this._debugRelay(
-			'[RDClient] Auth: hash=' +
+			'[RDSession] Auth: hash=' +
 				Array.from(hash.slice(0, 8))
 					.map((b) => b.toString(16).padStart(2, '0'))
 					.join('') +
@@ -897,7 +897,7 @@ export class RDClient {
 		});
 
 		this._debugRelay(
-			'[RDClient] Auth: sending LoginRequest, crypto.enabled=' +
+			'[RDSession] Auth: sending LoginRequest, crypto.enabled=' +
 				this.crypto.enabled +
 				' sendSeq=' +
 				this.crypto._sendSeq +
@@ -906,7 +906,7 @@ export class RDClient {
 		);
 		this._sendPeerMessage(loginReq);
 		this._loginOutstanding = true;
-		this._debugRelay('[RDClient] Auth: LoginRequest sent, sendSeq now=' + this.crypto._sendSeq);
+		this._debugRelay('[RDSession] Auth: LoginRequest sent, sendSeq now=' + this.crypto._sendSeq);
 
 		// The response will be handled in _handleRelayMessage
 	}
@@ -922,7 +922,7 @@ export class RDClient {
 
 			// Field must be auth_2fa — auth2Fa encodes as an empty Message (protobuf.js quirk).
 			this._sendPeerMessage(this.proto.buildAuth2FA(code.trim()));
-			this._debugRelay('[RDClient] Auth2FA sent');
+			this._debugRelay('[RDSession] Auth2FA sent');
 		} catch (err) {
 			this._handleError(err);
 		}
@@ -978,7 +978,7 @@ export class RDClient {
 						// secure TCP negotiation — the WS proxy bridges raw TCP
 						// bytes so we see the server's greeting before our response.
 						if (msg.keyExchange) {
-							this._debugRelay('[RDClient] Skipping server KeyExchange (secure TCP greeting)');
+							this._debugRelay('[RDSession] Skipping server KeyExchange (secure TCP greeting)');
 							continue;
 						}
 
@@ -992,7 +992,7 @@ export class RDClient {
 							this.conn.off('rendezvous:message', handler);
 							const resp = msg.punchHoleResponse;
 							this._debugRelay(
-								'[RDClient] PunchHoleResponse:',
+								'[RDSession] PunchHoleResponse:',
 								JSON.stringify({
 									failure: resp.failure,
 									relayServer: resp.relayServer,
@@ -1013,7 +1013,7 @@ export class RDClient {
 							this.conn.off('rendezvous:message', handler);
 							const rr = msg.relayResponse;
 							this._debugRelay(
-								'[RDClient] RelayResponse from hbbs:',
+								'[RDSession] RelayResponse from hbbs:',
 								JSON.stringify({
 									relayServer: rr.relayServer || '',
 									uuid: (rr.uuid || '').substring(0, 8) + '...',
@@ -1041,11 +1041,11 @@ export class RDClient {
 
 						// Unknown message type — log and skip, keep waiting
 						const fieldNames = Object.keys(msg).filter((k) => Reflect.get(msg, k) != null && k !== 'union');
-						this._debugRelay('[RDClient] Skipping rendezvous message:', fieldNames.join(', ') || 'empty');
+						this._debugRelay('[RDSession] Skipping rendezvous message:', fieldNames.join(', ') || 'empty');
 					} catch (err) {
 						// Protobuf decode error — skip this frame and continue
 						console.warn(
-							'[RDClient] Failed to decode rendezvous frame, skipping:',
+							'[RDSession] Failed to decode rendezvous frame, skipping:',
 							errorField(err, 'message')
 						);
 					}
@@ -1094,7 +1094,7 @@ export class RDClient {
 							this.conn.off('rendezvous:message', handler);
 							const rr = msg.relayResponse;
 							this._debugRelay(
-								'[RDClient] Signal RelayResponse:',
+								'[RDSession] Signal RelayResponse:',
 								JSON.stringify({
 									relayServer: rr.relayServer || '',
 									uuid: (rr.uuid || '').substring(0, 8) + '...',
@@ -1119,18 +1119,18 @@ export class RDClient {
 						// not what we are waiting for. Log and continue.
 						if (msg.punchHoleResponse || msg.punchHoleSent) {
 							this._debugRelay(
-								'[RDClient] Skipping late PunchHoleResponse/Sent while waiting for RelayResponse'
+								'[RDSession] Skipping late PunchHoleResponse/Sent while waiting for RelayResponse'
 							);
 							continue;
 						}
 
 						const fieldNames = Object.keys(msg).filter((k) => Reflect.get(msg, k) != null && k !== 'union');
 						this._debugRelay(
-							'[RDClient] Skipping signal message while waiting for RelayResponse:',
+							'[RDSession] Skipping signal message while waiting for RelayResponse:',
 							fieldNames.join(', ')
 						);
 					} catch (err) {
-						console.warn('[RDClient] Failed to decode signal frame:', errorField(err, 'message'));
+						console.warn('[RDSession] Failed to decode signal frame:', errorField(err, 'message'));
 					}
 				}
 			};
@@ -1150,7 +1150,7 @@ export class RDClient {
 			const payload = rawData instanceof ArrayBuffer ? new Uint8Array(rawData) : new Uint8Array(rawData);
 			if (payload.length > 0) this._handleRelayMessage(payload);
 		} catch (err) {
-			console.warn('[RDClient] Error decoding relay data:', errorField(err, 'message'));
+			console.warn('[RDSession] Error decoding relay data:', errorField(err, 'message'));
 		}
 	}
 
@@ -1174,11 +1174,11 @@ export class RDClient {
 			if (this._state === 'error' || this._state === 'disconnected') return;
 			this._relayFrameIdx++;
 			const idx = this._relayFrameIdx;
-			if (RDClient.isRelayDebug()) {
+			if (RDSession.isRelayDebug()) {
 				const hex20 = Array.from(frameData.slice(0, 20))
 					.map((b) => b.toString(16).padStart(2, '0'))
 					.join(' ');
-				this._debugRelay(`[RDClient] Relay frame #${idx}: ${frameData.length} bytes [${hex20}]`);
+				this._debugRelay(`[RDSession] Relay frame #${idx}: ${frameData.length} bytes [${hex20}]`);
 			}
 
 			// Tolerate older servers that injected a RelayResponse first.
@@ -1188,11 +1188,11 @@ export class RDClient {
 					const rdvMsg = this.proto.decodeRendezvous(frameData);
 					if (rdvMsg.relayResponse) {
 						const uuid = (rdvMsg.relayResponse.uuid || '').substring(0, 8);
-						this._debugRelay(`[RDClient] Relay confirmation received (UUID: ${uuid}...), skipping`);
+						this._debugRelay(`[RDSession] Relay confirmation received (UUID: ${uuid}...), skipping`);
 						return;
 					}
 				} catch {
-					this._debugRelay('[RDClient] First relay frame is not a relay confirmation');
+					this._debugRelay('[RDSession] First relay frame is not a relay confirmation');
 				}
 			}
 
@@ -1221,11 +1221,11 @@ export class RDClient {
 				data = spec.plaintext;
 				if (!this._peerEncryptionConfirmed) {
 					this._peerEncryptionConfirmed = true;
-					this._debugRelay(`[RDClient] Peer encryption confirmed at frame #${idx} (seq=${spec.seq})`);
+					this._debugRelay(`[RDSession] Peer encryption confirmed at frame #${idx} (seq=${spec.seq})`);
 				}
 			} else if (this._peerEncryptionConfirmed) {
 				console.warn(
-					`[RDClient] Decryption FAILED (peer was encrypting)` +
+					`[RDSession] Decryption FAILED (peer was encrypting)` +
 						` nextSeq=${this.crypto._recvSeq + 1} frameLen=${frameData.length}`
 				);
 				return;
@@ -1239,12 +1239,12 @@ export class RDClient {
 			const msg = this.proto.decodeMessage(data);
 			const fields = Object.keys(msg).filter((k) => Reflect.get(msg, k) != null && k !== 'union');
 			if (idx <= 10 || fields.length === 0) {
-				this._debugRelay(`[RDClient] Frame #${idx} → ${fields.join(', ') || '(empty Message)'}`);
+				this._debugRelay(`[RDSession] Frame #${idx} → ${fields.join(', ') || '(empty Message)'}`);
 			}
 			this._dispatchMessage(msg);
 		} catch (err) {
 			console.warn(
-				'[RDClient] Error handling relay message:',
+				'[RDSession] Error handling relay message:',
 				errorField(err, 'message'),
 				errorField(err, 'stack')
 			);
@@ -1360,7 +1360,7 @@ export class RDClient {
 		// This handler is for the case where the peer sends PublicKey
 		// (non-standard flow). In standard RustDesk flow, the target
 		// sends SignedId first, and WE send PublicKey back.
-		this._debugRelay('[RDClient] Received unexpected PublicKey from peer');
+		this._debugRelay('[RDSession] Received unexpected PublicKey from peer');
 	}
 
 	/**
@@ -1405,7 +1405,7 @@ export class RDClient {
 		const peerPk = this.crypto.peerPk;
 		if (!peerPk) return;
 		const keyMsg = this.crypto.createSymmetricKeyMsg(peerPk);
-		this._debugRelay(`[RDClient] Completing key exchange: sealed=${keyMsg.symmetricValue.length} bytes`);
+		this._debugRelay(`[RDSession] Completing key exchange: sealed=${keyMsg.symmetricValue.length} bytes`);
 
 		const pkMsg = this.proto.buildPublicKey(keyMsg.asymmetricValue, keyMsg.symmetricValue);
 		this._sendPeerMessage(pkMsg);
@@ -1416,7 +1416,7 @@ export class RDClient {
 		this.crypto._recvSeq = 0;
 
 		this._keyExchangeDone = true;
-		this._debugRelay('[RDClient] Key exchange completed: encryption enabled');
+		this._debugRelay('[RDSession] Key exchange completed: encryption enabled');
 	}
 
 	_is2faWrongError(error: string | null | undefined): boolean {
@@ -1438,7 +1438,7 @@ export class RDClient {
 	_handleLoginResponse(resp: LoginResponse): void {
 		this._loginOutstanding = false;
 		this._debugRelay(
-			'[RDClient] LoginResponse:',
+			'[RDSession] LoginResponse:',
 			JSON.stringify(resp, (_k: string, v: unknown) => {
 				if (v && typeof v === 'object' && 'type' in v && v.type === 'Buffer') return '<Buffer>';
 				if (v instanceof Uint8Array) return '<bytes:' + v.length + '>';
@@ -1447,24 +1447,24 @@ export class RDClient {
 		);
 
 		if (resp.error && resp.error.length > 0) {
-			this._debugRelay('[RDClient] Login error: ' + resp.error);
+			this._debugRelay('[RDSession] Login error: ' + resp.error);
 
 			// RustDesk peer errors: REQUIRE_2FA = "2FA Required", LOGIN_MSG_2FA_WRONG = "Wrong 2FA Code"
 			if (this._is2faWrongError(resp.error)) {
-				this._debugRelay('[RDClient] 2FA code rejected: ' + resp.error);
+				this._debugRelay('[RDSession] 2FA code rejected: ' + resp.error);
 				this._setState('waiting_2fa');
 				this._emit('2fa_error', resp.error);
 				return;
 			}
 			if (this._is2faRequiredError(resp.error)) {
-				this._debugRelay('[RDClient] 2FA required by peer');
+				this._debugRelay('[RDSession] 2FA required by peer');
 				this._setState('waiting_2fa');
 				this._emit('2fa_required');
 				return;
 			}
 			// A device that takes no password (accept by click) says so to clients of 1.2.0 and
 			// later, then waits for the person there: the sign-in answer follows when they accept
-			if (resp.error === RDClient.NO_PASSWORD_ACCESS) {
+			if (resp.error === RDSession.NO_PASSWORD_ACCESS) {
 				this._emit('log', 'Waiting for someone at the device to accept');
 				this._emit('approval_wait');
 				return;
@@ -1492,11 +1492,11 @@ export class RDClient {
 		// Login successful
 		this._emptyLoginOut = false;
 		this._peerInfo = resp.peerInfo || null;
-		this._debugRelay('[RDClient] Login successful, peerInfo:', this._peerInfo ? 'present' : 'null');
+		this._debugRelay('[RDSession] Login successful, peerInfo:', this._peerInfo ? 'present' : 'null');
 		this._processPeerInfo(this._peerInfo);
 		// A computer that shares several Windows sessions holds the picture back until the
 		// client picks one (selected_sid; sessions come to clients of 1.2.4 and later): the
-		// current one, as the desktop client keeps it; Actions switches to another
+		// current one, as NeoDesk Desktop keeps it; Actions switches to another
 		const ws = this._windowsSessions;
 		if (ws && ws.sessions.length > 1)
 			this._sendPeerMessage(this.proto.buildMisc('selectedSid', ws.currentSid));
@@ -1552,7 +1552,7 @@ export class RDClient {
 		this._peerFrameCount = (this._peerFrameCount || 0) + 1;
 		this._lastVideoFrameTime = Date.now();
 		if (this._peerFrameCount <= 3 || this._peerFrameCount % 300 === 0) {
-			this._debugRelay('[RDClient] VideoFrame #' + this._peerFrameCount + ' from peer');
+			this._debugRelay('[RDSession] VideoFrame #' + this._peerFrameCount + ' from peer');
 		}
 
 		const codec = this.proto.detectVideoCodec(videoFrame);
@@ -1976,13 +1976,13 @@ export class RDClient {
 	_sendPeerMessage(msgObj: MessageInit): void {
 		if (!this.proto.loaded) {
 			if (msgObj && (msgObj.clipboard || msgObj.cliprdr)) {
-				console.warn('[RDClient] Dropped clipboard/cliprdr message — proto not loaded yet');
+				console.warn('[RDSession] Dropped clipboard/cliprdr message — proto not loaded yet');
 			}
 			return;
 		}
 		if (msgObj && (msgObj.clipboard || msgObj.cliprdr)) {
 			this._debugRelay(
-				'[RDClient] Sending',
+				'[RDSession] Sending',
 				msgObj.clipboard ? 'clipboard' : 'cliprdr.' + Object.keys(msgObj.cliprdr ?? {})[0],
 				msgObj
 			);
@@ -2002,7 +2002,7 @@ export class RDClient {
 
 	// ---- State & Cleanup ----
 
-	_setState(state: RDClientState): void {
+	_setState(state: RDSessionState): void {
 		if (this._state !== state) {
 			const prev = this._state;
 			this._state = state;
@@ -2011,7 +2011,7 @@ export class RDClient {
 	}
 
 	_handleError(err: unknown): void {
-		console.error('[RDClient]', err);
+		console.error('[RDSession]', err);
 		const message = errorField(err, 'message');
 		const msg = err && message ? String(message) : String(err);
 		this._lastError = {
@@ -2020,7 +2020,7 @@ export class RDClient {
 			state: this._state,
 			codec: this.video ? this.video.currentCodec : null
 		};
-		this._debugRelay('[RDClient] Session error:', JSON.stringify(this._lastError));
+		this._debugRelay('[RDSession] Session error:', JSON.stringify(this._lastError));
 		this._emit('diagnostics', { type: 'error', ...this._lastError });
 		// Detect peer-offline scenarios where the agent is reachable through
 		// nd-signal/CDAP but not through the RustDesk relay (no peer registration).
@@ -2036,9 +2036,9 @@ export class RDClient {
 		this._setState('error');
 	}
 
-	_handleDisconnect(reason: string, meta: RDClientDisconnectMeta = {}): void {
+	_handleDisconnect(reason: string, meta: RDSessionDisconnectMeta = {}): void {
 		const stateBefore = this._state;
-		const info: RDClientDisconnectInfo = {
+		const info: RDSessionDisconnectInfo = {
 			type: 'disconnect',
 			reason: String(reason || 'Connection closed'),
 			source: meta.source || 'unknown',
@@ -2055,7 +2055,7 @@ export class RDClient {
 			loginUnanswered: this._loginOutstanding
 		};
 		this._lastDisconnect = info;
-		this._debugRelay('[RDClient] Session disconnect:', JSON.stringify(info));
+		this._debugRelay('[RDSession] Session disconnect:', JSON.stringify(info));
 		this._emit('diagnostics', info);
 		this._emit('log', `Disconnected: ${reason}`);
 		this._cleanup();
@@ -2116,15 +2116,15 @@ export class RDClient {
 	/**
 	 * Send clipboard text or a rich clipboard entry to remote
 	 */
-	sendClipboard(value: string | RDClientClipboardEntry): Promise<boolean> {
+	sendClipboard(value: string | RDSessionClipboardEntry): Promise<boolean> {
 		if (this._state !== 'streaming') return Promise.resolve(false);
 		if (this._viewOnly) return Promise.resolve(false);
 		return this._sendClipboard(value);
 	}
 
 	/** Builds the message (zstd for large entries) and sends it; true when it went out */
-	async _sendClipboard(value: string | RDClientClipboardEntry | null | undefined): Promise<boolean> {
-		const entry: RDClientClipboardEntry = typeof value === 'string' ? { text: value } : value || {};
+	async _sendClipboard(value: string | RDSessionClipboardEntry | null | undefined): Promise<boolean> {
+		const entry: RDSessionClipboardEntry = typeof value === 'string' ? { text: value } : value || {};
 		try {
 			const msg =
 				entry.html || entry.pngBlob
@@ -2308,7 +2308,7 @@ export class RDClient {
 			this._emit('recording_started');
 			return true;
 		} catch (err) {
-			console.warn('[RDClient] Recording failed:', errorField(err, 'message'));
+			console.warn('[RDSession] Recording failed:', errorField(err, 'message'));
 			return false;
 		}
 	}
@@ -2370,7 +2370,7 @@ export class RDClient {
 	/**
 	 * Get list of available remote monitors.
 	 */
-	getMonitors(): RDClientMonitor[] {
+	getMonitors(): RDSessionMonitor[] {
 		if (!this._peerInfo || !this._peerInfo.displays) return [];
 		const current = this.getCurrentDisplay();
 		return this._peerInfo.displays.map((d, i) => {
@@ -2401,7 +2401,7 @@ export class RDClient {
 	/**
 	 * Switch to a specific monitor (RustDesk-compatible).
 	 * Sends a SwitchDisplay message followed by a CaptureDisplays message
-	 * (matching the desktop client's software-render switch path), then
+	 * (matching NeoDesk Desktop's software-render switch path), then
 	 * forces a fresh keyframe.
 	 * @param monitorIdx Monitor index
 	 */
@@ -2603,7 +2603,7 @@ export class RDClient {
 		}
 	}
 
-	_parseWindowsSessions(info: PeerInfo): RDClientWindowsSessions {
+	_parseWindowsSessions(info: PeerInfo): RDSessionWindowsSessions {
 		const raw = info.windowsSessions;
 		if (!raw) return { sessions: [], currentSid: 0 };
 		const list = Array.isArray(raw.sessions) ? raw.sessions : [];
@@ -2620,7 +2620,7 @@ export class RDClient {
 	/**
 	 * Windows session list reported by the peer (multi-session hosts).
 	 */
-	getWindowsSessions(): RDClientWindowsSessions {
+	getWindowsSessions(): RDSessionWindowsSessions {
 		return this._windowsSessions || { sessions: [], currentSid: 0 };
 	}
 
@@ -2667,8 +2667,8 @@ export class RDClient {
 	/**
 	 * Derive virtual-display support from PeerInfo.platformAdditions (JSON).
 	 */
-	_parseVirtualDisplaySupport(info: PeerInfo | null): RDClientVirtualDisplaySupport {
-		const result: RDClientVirtualDisplaySupport = {
+	_parseVirtualDisplaySupport(info: PeerInfo | null): RDSessionVirtualDisplaySupport {
+		const result: RDSessionVirtualDisplaySupport = {
 			supported: false,
 			impl: '',
 			rustdeskDisplays: [],
@@ -2706,7 +2706,7 @@ export class RDClient {
 	/**
 	 * Virtual-display capability of the connected peer.
 	 */
-	getVirtualDisplaySupport(): RDClientVirtualDisplaySupport {
+	getVirtualDisplaySupport(): RDSessionVirtualDisplaySupport {
 		return this._virtualDisplay || { supported: false, impl: '', rustdeskDisplays: [], amyuniCount: 0 };
 	}
 
@@ -3055,7 +3055,7 @@ export class RDClient {
 	/**
 	 * Get aggregated statistics
 	 */
-	getStats(): RDClientStats {
+	getStats(): RDSessionStats {
 		return {
 			state: this._state,
 			video: this.video.getStats(),

@@ -6,10 +6,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CDAPFileTransfer } from '../../../src/lib/remote/client/cdap-filetransfer.ts';
 import { CDAPSession } from '../../../src/lib/remote/client/cdap-adapter.ts';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import { RDKeyboardScancode } from '../../../src/lib/remote/client/keyboard-scancode.ts';
 
-const g = { RDClient, RDKeyboardScancode, CDAPFileTransfer, CDAPSession };
+const g = { RDSession, RDKeyboardScancode, CDAPFileTransfer, CDAPSession };
 
 /** A socket that stays connecting until the test opens it */
 class FakeSocket {
@@ -129,7 +129,7 @@ describe('Map keyboard mode on Linux peers', () => {
 
 describe('cancelling a RustDesk connect', () => {
 	test('Cancel while the rendezvous socket opens closes it, and nothing goes to the device afterwards', async () => {
-		const c = new g.RDClient(document.createElement('canvas'), { deviceId: '900100012', serverPubKey: '' });
+		const c = new g.RDSession(document.createElement('canvas'), { deviceId: '900100012', serverPubKey: '' });
 		const errors: unknown[] = [];
 		c.on('error', (m: unknown) => errors.push(m));
 		const connecting = c.connect();

@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - File Transfer Module
+ * NeoDesk Viewer - File Transfer Module
  * Handles RustDesk file transfer protocol: browse, download, upload, manage
  *
  * Protocol flow (RustDesk client io_loop — operator pulls from / pushes to peer):

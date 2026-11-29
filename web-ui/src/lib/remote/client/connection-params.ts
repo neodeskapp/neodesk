@@ -1,5 +1,5 @@
 /**
- * Normalize Go /api/health `connection` snapshot for RdClient web timeouts.
+ * Normalize Go /api/health `connection` snapshot for the Viewer's timeouts.
  */
 
 /** The server's connection settings, as the client reads them */

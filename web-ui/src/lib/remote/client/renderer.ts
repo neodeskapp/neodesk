@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - Canvas Renderer
+ * NeoDesk Viewer - Canvas Renderer
  * Renders one display's decoded video frames on a canvas with the cursor
  * over them. The canvas may sit in another window of the page (a display
  * opened in its own window): the renderer then draws on that window's

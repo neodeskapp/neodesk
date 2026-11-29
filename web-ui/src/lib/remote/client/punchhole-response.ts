@@ -1,5 +1,5 @@
 /**
- * PunchHoleResponse success/failure interpretation for RdClient web.
+ * PunchHoleResponse success/failure interpretation for the Viewer.
  *
  * Proto3 `failure` defaults to 0 (ID_NOT_EXIST) when unset, so success cannot
  * be inferred from failure alone. The server may return Failure=OFFLINE with
