@@ -1,5 +1,5 @@
 /**
- * The dev mock device: a stand-in for RDClient with the same events and
+ * The dev mock device: a stand-in for RDSession with the same events and
  * methods and no network. The viewer loads it only when its data says the
  * server has the mock on (ND_DEV_MOCK_REMOTE=1, then ?mock=1 or a seeded
  * demo device; ../viewer-client.ts). It goes through the connecting steps with
@@ -10,7 +10,7 @@
  * Scenarios (?mock=1&scenario=...): ok, slow, password (accepts "demo"),
  * 2fa (password "demo", code 123456), fail-relay, refused, offline,
  * timeout, ended, dropped, one-at-a-time (a device older than RustDesk
- * 1.2.4: its three displays switch one at a time). As the desktop client
+ * 1.2.4: its three displays switch one at a time). As NeoDesk Desktop
  * 1.5 behaves for click-to-accept: click (a computer that accepts by click
  * answers the login without a password with "No Password Access", then
  * the person accepts), quick-support (a quick support session whose
@@ -916,7 +916,7 @@ class MockDesktop {
 const QUALITY_SCALE: Record<string, number> = { best: 1, balanced: 0.75, speed: 0.5 };
 const QUALITY_NAME: Record<string, string> = { best: 'Best', balanced: 'Balanced', speed: 'Low' };
 
-/** getStats: RDClient's fields the viewer reads, and the mock's own */
+/** getStats: RDSession's fields the viewer reads, and the mock's own */
 type MockStats = ClientStats & {
 	state: string;
 	renderer: RDRendererStats;
@@ -1015,7 +1015,7 @@ export class MockRemoteSession implements RemoteClient {
 	_listeners = new Map<string, Listener[]>();
 	_timers: ReturnType<typeof setTimeout>[] = [];
 	_peerInfo: { platform: string; version: string; displays: Monitor[] } | null = null;
-	/** Displays shown together: the same routing and capture set as RDClient */
+	/** Displays shown together: the same routing and capture set as RDSession */
 	displays: RDDisplayStreams<MockViewParts>;
 	_mainDecoder: MockDecoder;
 	/** One picture canvas per display: a screen keeps its last picture for redraws */
@@ -1035,7 +1035,7 @@ export class MockRemoteSession implements RemoteClient {
 	_bound = false;
 	_sessionStartedAt: number | null = null;
 	_latencyTimer: ReturnType<typeof setInterval> | null = null;
-	/** The mouse on the session's own canvas (RDInput, as RDClient has it) */
+	/** The mouse on the session's own canvas (RDInput, as RDSession has it) */
 	_mainInput: RDInput | null = null;
 	_onKey: ((e: KeyboardEvent) => void) | null = null;
 
@@ -1141,8 +1141,8 @@ export class MockRemoteSession implements RemoteClient {
 		this._timers = [];
 	}
 
-	/** The same log lines RDClient writes, so the viewer maps them to its steps */
-	/** Who the viewer is to this device on this connection, as RDClient makes it */
+	/** The same log lines RDSession writes, so the viewer maps them to its steps */
+	/** Who the viewer is to this device on this connection, as RDSession makes it */
 	_logins = new ConnectionLogins();
 	/** The caller the device latched from this connection's first login */
 	_latched = '';
@@ -1173,9 +1173,9 @@ export class MockRemoteSession implements RemoteClient {
 	}
 
 	/**
-	 * The login without a password RDClient sends while the form shows. A
+	 * The login without a password RDSession sends while the form shows. A
 	 * device that wants a password does not answer it; one that asks the
-	 * person opens its consent window, as the desktop client does
+	 * person opens its consent window, as NeoDesk Desktop does
 	 */
 	async askWithoutPassword(): Promise<void> {
 		if (this._askedWithoutPassword || this._state !== 'waiting_password') return;
@@ -1352,7 +1352,7 @@ export class MockRemoteSession implements RemoteClient {
 		});
 	}
 
-	/** A failure with its reason, as RDClient reports one (failures.ts) */
+	/** A failure with its reason, as RDSession reports one (failures.ts) */
 	_fail(msg: string, reason: string): void {
 		this._stop();
 		this._emit('diagnostics', { type: 'error', message: msg, at: Date.now() });
@@ -1814,7 +1814,7 @@ export class MockRemoteSession implements RemoteClient {
 		this._emit('display_switched', this.desktop.current);
 	}
 
-	/* ── Several displays at once: the same calls as RDClient ── */
+	/* ── Several displays at once: the same calls as RDSession ── */
 
 	getDisplays(): RDDisplay[] {
 		return this.desktop.allMonitors().map((m, idx) => ({

@@ -1,7 +1,7 @@
 <!--
   Settings › Branding › Client app (#client-app; the page /client-branding
   before, which leads here): the support contact that NeoDesk clients and
-  support agents show. Its fields are part of the Branding tab's draft
+  Companions show. Its fields are part of the Branding tab's draft
   ("client." fields of AppearanceForm), so the tab's one save bar lists and
   saves them with the rest (POST /api/client-branding for these). The
   product name, the accent colour, the logo and the square icon are the

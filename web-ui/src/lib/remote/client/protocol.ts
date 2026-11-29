@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - Protocol Handler
+ * NeoDesk Viewer - Protocol Handler
  * Implements RustDesk rendezvous and peer-to-peer protocol using protobuf
  */
 import JMuxer from 'jmuxer';

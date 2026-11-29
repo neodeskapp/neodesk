@@ -326,7 +326,7 @@ func (h *handlers) reportInScope(pattern string) http.HandlerFunc {
 
 // ownSession reports whether a billing session is the caller's: its
 // operator_name (the console account the signal server recorded for a web
-// client or a signed-in desktop client) or its operator_id is the caller's
+// client or a signed-in NeoDesk Desktop) or its operator_id is the caller's
 // name. A session that names another account or none is not.
 func ownSession(r *http.Request, session *goapi.BillingSession) bool {
 	me := kit.User(r).Username

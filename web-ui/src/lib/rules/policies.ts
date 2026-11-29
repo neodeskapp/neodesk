@@ -108,7 +108,7 @@ export interface WhoApplies {
 	/** Only NeoDesk Desktop */
 	desktop: string[];
 	/** Only NeoDesk Companion */
-	receiver: string[];
+	companion: string[];
 	/** NeoDesk on servers without a desktop, with the server's shell check (may also be in another list) */
 	headless?: string[];
 	/** No app */
@@ -125,16 +125,16 @@ export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoAppli
 	const g = r?.[group];
 	if (!g || g.applied_by !== 'device') return null;
 	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
-	const receiver = new Set(g.receiver_applies);
+	const companion = new Set(g.receiver_applies);
 	const headless = new Set(g.headless_applies);
-	const out: WhoApplies = { both: [], desktop: [], receiver: [], headless: [], none: [] };
+	const out: WhoApplies = { both: [], desktop: [], companion: [], headless: [], none: [] };
 	for (const name of Object.keys(FIELDS[group])) {
 		const by = desktop.has(name)
-			? receiver.has(name)
+			? companion.has(name)
 				? 'both'
 				: 'desktop'
-			: receiver.has(name)
-				? 'receiver'
+			: companion.has(name)
+				? 'companion'
 				: 'none';
 		const id = `${group}.${name}`;
 		// A setting only servers without a desktop apply is applied, not "by no app"

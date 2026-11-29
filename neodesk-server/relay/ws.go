@@ -20,7 +20,7 @@ import (
 )
 
 // MaxWSRelayMessage is the max WebSocket binary message size for relay data.
-// Matches RustDesk / support-agent MaxPeerFrameSize (16 MiB).
+// Matches the MaxPeerFrameSize of RustDesk and the Companion (16 MiB).
 const MaxWSRelayMessage = 16 * 1024 * 1024
 
 // wsFirstReadNs bounds the wait for a WebSocket client's first message

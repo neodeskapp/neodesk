@@ -153,7 +153,7 @@ type Options struct {
 	updaterOptions func(*updater.Options)
 	// ClientIP is the server's rule for a client's address
 	// (config.Config.ClientIP: forwarded headers only from TRUSTED_PROXIES
-	// with TRUST_PROXY on). The NeoDesk app's calls the console's port
+	// with TRUST_PROXY on). The NeoDesk apps' calls the console's port
 	// hands to the server's API count clients by it (deviceapi.go), as the
 	// API's port does. nil counts every client by its socket's address.
 	ClientIP func(r *http.Request) string
@@ -446,8 +446,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.deps.Generator = generator.New(generator.Options{
 		DB: opts.Store, ServerInfo: s.deps.ServerInfo, DataDir: cfg.DataDir, ConsoleDir: cfg.ConsoleDir,
-		ArtifactDir: cfg.AgentArtifactDir, Embedded: cfg.GeneratorEmbedded, WorkerEnabled: cfg.AgentBuildWorker,
-		PollInterval: cfg.AgentBuildPoll, Cooldown: cfg.AgentBuildCooldown, Logger: s.deps.Log,
+		ArtifactDir: cfg.CompanionArtifactDir, Embedded: cfg.GeneratorEmbedded, WorkerEnabled: cfg.CompanionBuildWorker,
+		PollInterval: cfg.CompanionBuildPoll, Cooldown: cfg.CompanionBuildCooldown, Logger: s.deps.Log,
 	})
 	s.deps.DeviceGroups = devicegroups.New(devicegroups.Options{DB: opts.Store, Access: s.deps.Access})
 	s.deps.Backend = goapi.NewBackend(api, devicegroups.DeviceStore{Groups: s.deps.DeviceGroups})
@@ -816,7 +816,7 @@ func (s *Server) Jobs() *jobs.Registry { return s.jobs }
 // passes the pipeline like a plain request. The routing report
 // (routing.go), when switched on, answers before all of them, a request
 // under ClientAPIPath goes to the client API (clientapipath.go), and the
-// NeoDesk app's calls that only the server's API answers go to it
+// NeoDesk apps' calls that only the server's API answers go to it
 // (deviceapi.go).
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveOpenMetrics(w, r) {

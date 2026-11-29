@@ -5,7 +5,7 @@
  * screen that shows it, and older devices switching one display at a time.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import type { MessageInit, PeerInfo } from '../../../src/lib/remote/client/generated/protos.ts';
 import type { RDDisplayDecoder } from '../../../src/lib/remote/client/display-streams.ts';
 
@@ -32,7 +32,7 @@ const DISPLAYS = [
 async function session(version: string, platform = 'Windows') {
 	const canvas = document.createElement('canvas');
 	document.body.append(canvas);
-	const c = new RDClient(canvas, { deviceId: '900100012', disableAudio: true });
+	const c = new RDSession(canvas, { deviceId: '900100012', disableAudio: true });
 	await c.proto.load();
 	c.conn.sendRelay = () => {};
 	const sent: MessageInit[] = [];
@@ -59,7 +59,7 @@ function fake(d: RDDisplayDecoder) {
 }
 
 /** A VP9 frame of `size` bytes from a display, as the device sends it */
-function frameFrom(c: RDClient, display: number, size: number) {
+function frameFrom(c: RDSession, display: number, size: number) {
 	const wire = c.proto.serializeMessage({
 		videoFrame: { vp9s: { frames: [{ data: new Uint8Array(size), key: true }] }, display }
 	});

@@ -2,9 +2,9 @@
 
 The console's chat (A242) speaks JSON text frames on websockets. This file
 is everything a client needs to take part without reading the server's
-code: the console's own web app, and the NeoDesk desktop app's chat window
-on a computer. Sections marked "console only" can be skipped by the
-desktop app.
+code: the console's own web app, and NeoDesk Desktop's chat window
+on a computer. Sections marked "console only" can be skipped by
+NeoDesk Desktop.
 
 Version 1 (the frames of `relay.go` and `frames.go`) stays as it was for
 sockets that don't ask for version 2. A message sent in one version
@@ -117,7 +117,7 @@ depend on any account's permissions. What a computer can meet:
 
 **Staying reachable.** The console shows a computer as reachable for chat
 (the `device` frame's `chat_connected`, "The person sees your messages in
-the NeoDesk app now") only while at least one socket of version 2 of that
+NeoDesk Desktop now") only while at least one socket of version 2 of that
 computer is open. A client should hold the socket for as long as it runs,
 also while its chat window is closed, and ideally from a process that runs
 from login on (the service or the tray), so messages reach the person and
@@ -570,7 +570,7 @@ see lines of the system and never see the console's other conversations.
 - **CDAP agents** get a console user's message to their device as
   `chat_message` over CDAP, as before; their own `chat_message` lands in
   their device's conversation and reaches the console at once.
-- **The NeoDesk desktop app before the chat window** and **stock RustDesk
+- **NeoDesk Desktop before the chat window** and **stock RustDesk
   clients** take part only inside a remote session, through RustDesk's own
   `ChatMessage {text}`: the console's viewer (lib/chat/session-bridge.ts)
   stores what the person writes there in the device's conversation

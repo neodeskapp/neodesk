@@ -91,7 +91,7 @@ export interface Device {
 	folder: string;
 	platform: string;
 	online: boolean;
-	/** The NeoDesk app's chat window is connected */
+	/** A NeoDesk app's chat window is connected */
 	chat_connected: boolean;
 	/** An agent that takes chat (CDAP) is connected */
 	agent_chat: boolean;

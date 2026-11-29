@@ -1,11 +1,11 @@
 /**
  * The remote viewer's sessions: one tab per device, each with its own
- * client (RDClient, CDAP, mesh, RDP/VNC gateway or the dev mock), its
+ * client (RDSession, CDAP, mesh, RDP/VNC gateway or the dev mock), its
  * connection state in plain words, its chat and its viewer settings. Port
  * of the session manager in public/js/remote.js; the page components
  * render this state and call these methods.
  *
- * The clients are the wrapped legacy scripts (rdclient.ts); nothing here
+ * The clients are the wrapped legacy scripts (viewer-client.ts); nothing here
  * puts them into $state (they are large mutable objects with their own
  * timers), only what the page shows.
  */
@@ -987,7 +987,7 @@ export class Viewer {
 					s.rememberedPassword = mine;
 				} else {
 					// Nothing to sign in with: ask the device without a password while the form shows,
-					// as the desktop client does, so someone there can accept (L515)
+					// as NeoDesk Desktop does, so someone there can accept (L515)
 					void c.askWithoutPassword?.();
 				}
 				if (this.isActive(s)) void tick().then(() => s.focus?.password());

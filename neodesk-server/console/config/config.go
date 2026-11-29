@@ -214,17 +214,17 @@ type Config struct {
 	// letter case, space around it): the support generator builds the
 	// client from source instead of using the downloaded templates.
 	GeneratorEmbedded bool
-	// AgentBuildWorker is false when AGENT_BUILD_WORKER is off.
-	AgentBuildWorker bool
-	// AgentBuildPoll and AgentBuildCooldown are AGENT_BUILD_POLL_MS
+	// CompanionBuildWorker is false when AGENT_BUILD_WORKER is off.
+	CompanionBuildWorker bool
+	// CompanionBuildPoll and CompanionBuildCooldown are AGENT_BUILD_POLL_MS
 	// (default 5000) and AGENT_BUILD_COOLDOWN_MS (default 1000). A poll
 	// value that is zero, negative or no number is one millisecond, as a
 	// timer took it; a cooldown like that is none.
-	AgentBuildPoll     time.Duration
-	AgentBuildCooldown time.Duration
-	// AgentArtifactDir is where the finished installers are kept
+	CompanionBuildPoll     time.Duration
+	CompanionBuildCooldown time.Duration
+	// CompanionArtifactDir is where the finished installers are kept
 	// (AGENT_ARTIFACT_DIR, default DataDir/agent-builds).
-	AgentArtifactDir string
+	CompanionArtifactDir string
 
 	// Getenv reads the settings that packages parse themselves: the
 	// session secret and policy (package session), the rate limits
@@ -372,12 +372,12 @@ func load(getenv func(string) string, p probe) (*Config, error) {
 	cfg.EnvPath = filepath.Join(cfg.ConsoleDir, ".env")
 	cfg.ComposePath = filepath.Join(cfg.ConsoleDir, "..", "docker-compose.yml")
 	cfg.GeneratorEmbedded = strings.ToLower(strings.TrimSpace(orDefault(getenv("NEODESK_CLIENT_GENERATOR_MODE"), "download"))) == "embedded"
-	cfg.AgentBuildWorker = envvar.SwitchOr(getenv("AGENT_BUILD_WORKER"), true)
-	cfg.AgentBuildPoll = timerDelay(orDefault(getenv("AGENT_BUILD_POLL_MS"), "5000"))
+	cfg.CompanionBuildWorker = envvar.SwitchOr(getenv("AGENT_BUILD_WORKER"), true)
+	cfg.CompanionBuildPoll = timerDelay(orDefault(getenv("AGENT_BUILD_POLL_MS"), "5000"))
 	if ms, ok := parseInt(orDefault(getenv("AGENT_BUILD_COOLDOWN_MS"), "1000")); ok && ms > 0 {
-		cfg.AgentBuildCooldown = time.Duration(ms) * time.Millisecond
+		cfg.CompanionBuildCooldown = time.Duration(ms) * time.Millisecond
 	}
-	cfg.AgentArtifactDir = orDefault(getenv("AGENT_ARTIFACT_DIR"), filepath.Join(cfg.DataDir, "agent-builds"))
+	cfg.CompanionArtifactDir = orDefault(getenv("AGENT_ARTIFACT_DIR"), filepath.Join(cfg.DataDir, "agent-builds"))
 	return cfg, nil
 }
 

@@ -68,7 +68,7 @@
 // device tokens device_token for 900100001 and device_token_other for
 // 900100002, as the console issues them for a device it admitted, and
 // operator_token, the admin's own token for the operator routes of the
-// device API, as the console issues it when a desktop client signs in as
+// device API, as the console issues it when NeoDesk Desktop signs in as
 // an operator. Accounts and token files that exist are left alone; a token
 // is never printed. With --device-tokens-only it makes the tokens only.
 // --now sets the time the tokens count from.

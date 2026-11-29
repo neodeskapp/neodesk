@@ -1,6 +1,6 @@
 /**
  * The overview page (/): device counts, server status, the RustDesk client
- * values, what waits for someone, and activating a support agent from its
+ * values, what waits for someone, and activating a Companion from its
  * QR code (routes/dashboard.routes.js, routes/registration.routes.js,
  * routes/phase4_5.routes.js). Only what the overview reads; other pages
  * keep their own calls.

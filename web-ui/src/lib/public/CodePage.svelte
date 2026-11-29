@@ -145,7 +145,7 @@
 	const taken = $derived(linkState !== 'waiting');
 	const stateText = $derived(taken ? t(`onboard.public.state_${linkState}`, vars) : '');
 	const openLabel = $derived(
-		data?.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_support_app'
+		data?.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_in_companion'
 	);
 	/** NeoDesk is there: open the link in it first, the download second */
 	const openFirst = $derived(installed && main.kind === 'download' && !!data?.deep_link);
@@ -385,7 +385,7 @@
 						<div class="open-app">
 							<Button href={data.deep_link} class="open-neodesk"
 								>{t(
-									data.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_support_app'
+									data.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_in_companion'
 								)}</Button
 							>
 						</div>

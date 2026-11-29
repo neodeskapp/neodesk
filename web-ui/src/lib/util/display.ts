@@ -180,7 +180,7 @@ export function platformId(platform: string | null | undefined): OsId {
  */
 export function shortPlatform(platform: string | null | undefined): string {
 	const full = String(platform ?? '').trim();
-	// "<distribution id> / <long name> - <build>" (the desktop client): the long name
+	// "<distribution id> / <long name> - <build>" (NeoDesk Desktop): the long name
 	const slash = full.indexOf(' / ');
 	let s = slash >= 0 ? full.slice(slash + 3).trim() || full.slice(0, slash).trim() : full;
 	s = s.replace(/\s+-\s+.*$/, '').trim();

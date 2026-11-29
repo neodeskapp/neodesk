@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - Video Decoder
+ * NeoDesk Viewer - Video Decoder
  * Uses WebCodecs API for hardware-accelerated video decoding (preferred).
  * Falls back to JMuxer (H.264 via MSE) when WebCodecs is unavailable
  * (e.g., insecure HTTP context on non-localhost).
@@ -203,8 +203,8 @@ export class RDVideo {
 		return /Chrome\//.test(ua) || /Edg\//.test(ua);
 	}
 
-	/** Tauri RdClient desktop shell (WebKitGTK on Linux, WKWebView on macOS, WebView2 on Windows). */
-	static isRdClientDesktop(): boolean {
+	/** The Tauri desktop shell of the old RdClient desktop product (WebKitGTK on Linux, WKWebView on macOS, WebView2 on Windows). */
+	static isDesktopShell(): boolean {
 		const w = page();
 		return w.__NEODESK_RDCLIENT_DESKTOP__ === true || !!(w.__TAURI__ && w.__TAURI__.core);
 	}
@@ -215,7 +215,7 @@ export class RDVideo {
 		const ua = navigator.userAgent || '';
 		if (!/AppleWebKit/i.test(ua)) return false;
 		if (/Linux/i.test(ua)) return true;
-		return RDVideo.isRdClientDesktop() && !/Macintosh|Windows|CrOS/i.test(ua);
+		return RDVideo.isDesktopShell() && !/Macintosh|Windows|CrOS/i.test(ua);
 	}
 
 	/**

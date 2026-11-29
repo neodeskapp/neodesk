@@ -37,7 +37,7 @@ type unattendedAnswer struct {
 // server vouches only over HTTPS, for the live relay session to the
 // token's device that met on the relay less than a minute ago and was not
 // vouched for before, opened by the browser viewer of a console session or
-// a desktop app signed in to NeoDesk, of an enabled account that has
+// NeoDesk Desktop signed in to NeoDesk, of an enabled account that has
 // Connect to devices and sees the device, when the rule allows it now. It
 // writes the audit entry before it answers. Anything else is 409
 // not_vouched with the reason, and the Companion asks for Allow as before.

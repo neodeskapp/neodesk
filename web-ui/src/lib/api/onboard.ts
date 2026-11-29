@@ -238,7 +238,7 @@ export async function takeDevicePassword(deviceId: string): Promise<DeviceSuppor
 }
 
 /**
- * What the quick support app on the device was told about the caller of a
+ * What the Companion on the device was told about the caller of a
  * relay session (A273): vouched (the person sees Allow), not_allowed_yet
  * (the person has not clicked Allow in the quick support window),
  * not_https, refused, or not_asked (the app did not ask: an app too old to

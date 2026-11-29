@@ -13,7 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The routes of the app on the computer (the receiver, and the desktop
+// The routes of the app on the computer (the Companion, and the desktop
 // agent before it), which takes its device token instead of a session.
 // All are below the mount /api/tickets, and the server's API port hands
 // them to the console as it does the computer's chat (api/device_chat.go).

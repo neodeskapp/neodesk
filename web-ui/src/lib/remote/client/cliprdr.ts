@@ -42,7 +42,7 @@ export interface RDCliprdrPending {
 }
 
 /**
- * What RDCliprdr uses of the client (RDClient). The _cliprdr fields are
+ * What RDCliprdr uses of the client (RDSession). The _cliprdr fields are
  * RDCliprdr's own state, which it keeps on the client.
  */
 export interface RDCliprdrClient {

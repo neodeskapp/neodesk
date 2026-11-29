@@ -22,9 +22,9 @@ const (
 // under either name.
 func isCompanionSKU(sku string) bool { return sku == companionSKU || sku == oldCompanionSKU }
 
-// isSupportAgent reports whether the device last identified itself as the
+// isCompanion reports whether the device last identified itself as the
 // Companion.
-func (s *Server) isSupportAgent(deviceID string) bool {
+func (s *Server) isCompanion(deviceID string) bool {
 	snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
 	if err != nil || snapshot == nil {
 		return false
@@ -59,7 +59,7 @@ func (e *fleetTargetError) write(w http.ResponseWriter) {
 type fleetTargets struct {
 	// Devices are the device ids, each once, in the order they came.
 	Devices []string
-	// Skipped are support agents a group, tag or organization named:
+	// Skipped are Companions a group, tag or organization named:
 	// they take no fleet work and are left out.
 	Skipped []string
 	// Orgs are the organizations of the devices ("" for a device without one).
@@ -128,7 +128,7 @@ func (g *fleetGroups) members(group *db.DeviceGroup) []string {
 // resolveFleetTargets reads a task's target text: device ids, device
 // group names, org:<id>, group:<name or guid> and tag:<tag>. With a
 // request, only what the caller may see counts. A name that is nothing
-// the caller may see is refused (400), and so is a support agent named by
+// the caller may see is refused (400), and so is a Companion named by
 // its id (403); one a group, tag or organization brings in is skipped.
 func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTargets, *fleetTargetError) {
 	tokens := splitTargets(text)
@@ -232,7 +232,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTarget
 			}
 			continue
 		}
-		if s.isSupportAgent(p.id) {
+		if s.isCompanion(p.id) {
 			if p.explicit {
 				restricted = append(restricted, p.id)
 			} else {

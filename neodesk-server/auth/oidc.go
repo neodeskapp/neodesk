@@ -160,7 +160,7 @@ func setOIDCDiscoveryRetryIntervalForTest(d time.Duration) (restore func()) {
 }
 
 // maxOIDCPending caps the sign-ins in progress one instance keeps, each of
-// the states and of the desktop client starts. The starts are public, so
+// the states and of NeoDesk Desktop's starts. The starts are public, so
 // without a cap every call would add an entry until it expires.
 const maxOIDCPending = 4096
 
@@ -193,7 +193,7 @@ var ErrOIDCTooManyPending = errors.New("too many single sign-ons in progress")
 var ErrOIDCFieldTooLong = errors.New("single sign-on start field too long")
 
 // OIDCProvider manages OIDC authentication. The sign-ins in progress (the
-// states, the one-time codes for the panel and the desktop client starts)
+// states, the one-time codes for the panel and NeoDesk Desktop's starts)
 // are in a KV, JSON-encoded under oidcStateKey, oidcCodeKey and
 // oidcClientKey, so the callback and the polls can land on another
 // instance than the start (SetKV). Each expires with its lifetime.

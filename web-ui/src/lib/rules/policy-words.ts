@@ -73,7 +73,7 @@ export function fieldList(fields: readonly string[]): string {
  */
 export function appliesWords(w: WhoApplies): string {
 	const headless = w.headless ?? [];
-	if (!w.both.length && !w.desktop.length && !w.receiver.length && !headless.length)
+	if (!w.both.length && !w.desktop.length && !w.companion.length && !headless.length)
 		return tf(
 			'policies.not_applied_yet',
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
@@ -95,10 +95,10 @@ export function appliesWords(w: WhoApplies): string {
 				{ settings: fieldList(w.desktop) }
 			)
 		);
-	if (w.receiver.length)
+	if (w.companion.length)
 		out.push(
-			tf('policies.applied_by_receiver', 'Only NeoDesk Companion applies {settings}.', {
-				settings: fieldList(w.receiver)
+			tf('policies.applied_by_companion', 'Only NeoDesk Companion applies {settings}.', {
+				settings: fieldList(w.companion)
 			})
 		);
 	if (headless.length)

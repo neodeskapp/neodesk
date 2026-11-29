@@ -1,7 +1,7 @@
 /**
  * Client app branding (routes/client-branding.routes.js, Go /api/branding):
  * the name, contact details, accent colour, logo and icon NeoDesk clients
- * and support agents show. Needs branding.edit.
+ * and Companions show. Needs branding.edit.
  */
 
 import * as v from 'valibot';

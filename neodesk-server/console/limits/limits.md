@@ -104,9 +104,9 @@ runs before the sign-in check, so requests without a session count too.
 | `TOTPVerify` | `POST /api/auth/totp/verify` (`auth.routes.js`) | first |
 | `PasswordChange` | `POST /api/auth/password` (`auth.routes.js`) | after the sign-in check |
 | `PanelRead` | `GET /api/users/avatars`, `GET /api/users/:id/avatar` (`avatars.routes.js`) | after the sign-in check |
-| `RDClientPage` | `GET /api/remote/login-info`, `/api/remote/guest-info`, `/api/remote/desk`, `/api/remote/viewer/:deviceId`, `/remote-cdap/:deviceId`, `/remote-desktop/:deviceId` (`remote.routes.js`) | first |
-| `RDClientPage` | `GET /api/guest/access-links/validate`, `GET /api/guest/access-links/peers`, `POST /api/guest/mesh/devices/:id/desktop` (`guest.routes.js`) | first |
-| `RDClientPage` | `POST /api/mesh/devices/:id/desktop`, `GET /api/mesh/share/validate` (`meshcentral.routes.js`) | first |
+| `ViewerPage` | `GET /api/remote/login-info`, `/api/remote/guest-info`, `/api/remote/desk`, `/api/remote/viewer/:deviceId`, `/remote-cdap/:deviceId`, `/remote-desktop/:deviceId` (`remote.routes.js`) | first |
+| `ViewerPage` | `GET /api/guest/access-links/validate`, `GET /api/guest/access-links/peers`, `POST /api/guest/mesh/devices/:id/desktop` (`guest.routes.js`) | first |
+| `ViewerPage` | `POST /api/mesh/devices/:id/desktop`, `GET /api/mesh/share/validate` (`meshcentral.routes.js`) | first |
 | `Upload` | `POST /transfer` (`fileTransfer.routes.js`), `POST /api/panel/languages/:code/fix` (`languages.routes.js`) | first |
 | `Upload` | `POST /`, `DELETE /:id`, `POST /:id/comments`, `POST /:id/attachments` (`tickets.routes.js`) | first |
 | `Upload` | `PUT /api/users/me/avatar` (Go console only) | after the sign-in check |

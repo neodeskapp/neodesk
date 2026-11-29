@@ -15,7 +15,7 @@ vi.mock('jmuxer', () => ({
 	}
 }));
 
-const { RDClient } = await import('../../../src/lib/remote/client/client.ts');
+const { RDSession } = await import('../../../src/lib/remote/client/client.ts');
 const { RDProtocol } = await import('../../../src/lib/remote/client/protocol.ts');
 const { classifyEnd } = await import('../../../src/lib/remote/states.ts');
 const { LoginResponse, VideoFrame } = await import('../../../src/lib/remote/client/generated/protos.ts');
@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 async function client() {
-	const c = new RDClient(document.createElement('canvas'), { deviceId: '900100012', disableAudio: true });
+	const c = new RDSession(document.createElement('canvas'), { deviceId: '900100012', disableAudio: true });
 	await c.proto.load();
 	c.conn.sendRelay = () => {};
 	vi.spyOn(c.renderer, 'startRenderLoop').mockImplementation(() => {});

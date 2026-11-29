@@ -1,4 +1,4 @@
-// Package generator holds the routes of the support client generator
+// Package generator holds the routes of the NeoDesk Companion generator
 // (routes/generator.routes.js): the old /generator address, the template
 // module and the client builder (/api/generator/module/...), the bundle
 // records and their builds (/api/generator/bundles...), the public
@@ -49,7 +49,7 @@ func Register(d *kit.Deps) {
 		errors:     d.WebUI,
 		log:        d.Log.Child("generator"),
 	}
-	h.artifacts = httpx.NewStatic(d.Config.AgentArtifactDir, httpx.StaticOptions{
+	h.artifacts = httpx.NewStatic(d.Config.CompanionArtifactDir, httpx.StaticOptions{
 		NoIndex:       true,
 		NoFallthrough: true,
 		Dotfiles:      "allow",
@@ -94,7 +94,7 @@ func Register(d *kit.Deps) {
 	r.Get("/api/generator/config", h.legacyConfig, d.RequireAuth)
 	r.Post("/api/generator/generate-config", h.generateConfig, d.RequireAuth)
 
-	if d.Config.AgentBuildWorker {
+	if d.Config.CompanionBuildWorker {
 		d.Jobs.Add("client build worker", h.runWorker)
 	}
 }

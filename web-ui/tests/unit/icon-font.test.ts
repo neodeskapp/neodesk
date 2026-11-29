@@ -3,7 +3,7 @@
  * typed as text, every glyph name the console draws turns into one glyph
  * (the font's `liga` feature), and the font is the 20 px design of the
  * pinned Material Symbols source that scripts/build-material-symbols.py
- * names, the one the desktop client uses too.
+ * names, the one NeoDesk Desktop uses too.
  */
 import fs from 'node:fs';
 import path from 'node:path';

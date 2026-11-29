@@ -3,7 +3,7 @@
 
 The console draws Material Symbols Outlined at optical size 20, weight 400,
 grade 0, fill 0 (src/lib/styles/base.css, .material-icons), the same
-instance the desktop client ships (neodesk-client flutter/tool/
+instance NeoDesk Desktop ships (neodesk-client flutter/tool/
 build_symbols.py, same source commit). It types glyph names, so the
 subset keeps the ligatures from the names' letters to their icons.
 

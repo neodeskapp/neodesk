@@ -14,13 +14,13 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ndcli"
 )
 
-// On a Linux host that also has the NeoDesk desktop client, the client is
+// On a Linux host that also has NeoDesk Desktop, the client is
 // /usr/bin/neodesk, and the command line /usr/local/bin/neodesk comes first
 // in PATH. neodesk stays the command line and hands the client's own
 // options to /usr/bin/neodesk, with the arguments as they were, the way it
 // hands the installer's options to neodesk-setup (cli_setup.go).
 
-// clientCommand is where the desktop client's Linux packages install it.
+// clientCommand is where NeoDesk Desktop's Linux packages install it.
 const clientCommand = "/usr/bin/neodesk"
 
 // clientFlags are the client's command-line options that neodesk hands to
@@ -65,7 +65,7 @@ type clientCall struct {
 	stderr io.Writer
 }
 
-// handToClient runs the desktop client when `neodesk args...` starts with
+// handToClient runs NeoDesk Desktop when `neodesk args...` starts with
 // one of its options or is a join or support link alone, and reports
 // whether it did. Without the client the call ends with a message and a
 // non-zero exit.
@@ -134,7 +134,7 @@ func osClientCall() clientCall {
 	return clientCall{find: findClient, run: runClient, stderr: os.Stderr}
 }
 
-// findClient finds the desktop client at /usr/bin/neodesk on Linux: an
+// findClient finds NeoDesk Desktop at /usr/bin/neodesk on Linux: an
 // executable file that is not this binary.
 func findClient() (string, bool) {
 	if runtime.GOOS != "linux" {

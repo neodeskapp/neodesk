@@ -246,7 +246,7 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	}
 	client := "; ip=" + meta.IP + "; ua=" + cutUTF16(meta.UserAgent, 160)
 
-	// Accounts for the desktop client only: the password was right, so the
+	// Accounts for NeoDesk Desktop only: the password was right, so the
 	// attempt counts as a success, but the console is not theirs.
 	if outcome.Failure == authn.FailureProOnly {
 		h.recordAttempt(r, name, true)

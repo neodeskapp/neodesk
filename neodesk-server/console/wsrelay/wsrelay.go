@@ -1,4 +1,4 @@
-// Package wsrelay is the web remote client's way to the signal and relay
+// Package wsrelay is the Viewer's way to the signal and relay
 // servers (services/wsRelay.js of the old console). The browser's RustDesk
 // client opens /ws/rendezvous, which the console bridges to a TCP
 // connection to the signal server, and /ws/relay, bridged to the relay

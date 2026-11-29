@@ -239,7 +239,7 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 
 // connectionMode answers POST /api/devices/{id}/connection-mode with
 // {mode, reason}: the server queues the change of the desktop's
-// connection mode ("normal" or "incoming-only") for its support agent.
+// connection mode ("normal" or "incoming-only") for its Companion.
 func (h *handlers) connectionMode(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.found(w, r, "Set connection mode error:"); !ok {
 		return

@@ -1,5 +1,5 @@
 // Package clientbranding holds the routes of Main, Client Branding: the
-// branding that NeoDesk desktop clients and RustDesk clients get from
+// branding that NeoDesk Desktop and RustDesk clients get from
 // the API server (GET /api/branding there), which the API server keeps in
 // its server_config. It is not the console's own appearance, which is in
 // console/branding (see its storage.md).

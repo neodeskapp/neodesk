@@ -1,6 +1,6 @@
 <!--
   Whether a support message reaches the person (A242), above the composer.
-  It shows only when it doesn't: neither the NeoDesk app's chat nor an
+  It shows only when it doesn't: neither a NeoDesk app's chat nor an
   agent that takes chat is connected, as a warning notice. When the person
   can be reached it shows nothing.
 -->

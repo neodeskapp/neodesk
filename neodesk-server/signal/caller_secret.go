@@ -15,7 +15,7 @@ import (
 // names an account, it mints a one-time secret, keeps only its SHA-256 on
 // the ticket, and hands the secret to the initiator alone, in the
 // RelayResponse, and only over a channel that is authenticated and
-// encrypted: the desktop app's secure TCP (the handshake with the server
+// encrypted: NeoDesk Desktop's secure TCP (the handshake with the server
 // key) or the console's bridge of the browser viewer (in process or on
 // loopback). The controller copies it into its LoginRequest, inside the
 // encrypted peer connection; the receiver sends it on to the caller check,

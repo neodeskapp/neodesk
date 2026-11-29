@@ -99,10 +99,10 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
 		appliedBy, timing := "device", "device_next_check"
-		desktop, receiver := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
+		desktop, companion := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
 		headless := names(headlessApplies[group.Group])
 		if serverGroups[group.Group] {
-			appliedBy, timing, desktop, receiver, headless = "server", "server_minute", []any{}, []any{}, []any{}
+			appliedBy, timing, desktop, companion, headless = "server", "server_minute", []any{}, []any{}, []any{}
 		}
 		whole := len(group.Fields) > 0 && len(desktop) == len(group.Fields)
 		fields := goapi.NewObject()
@@ -124,7 +124,7 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 			"applied_by", appliedBy,
 			"device_app_applies", whole,
 			"desktop_app_applies", desktop,
-			"receiver_applies", receiver,
+			"receiver_applies", companion,
 			"headless_applies", headless,
 			"timing", timing,
 			"fields", fields,

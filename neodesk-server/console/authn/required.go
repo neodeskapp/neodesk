@@ -14,7 +14,7 @@ import (
 // Directory and single sign-on accounts are left to their provider.
 const RequireTwoFactorKey = "require_two_factor"
 
-// The answer of a desktop client's or the API's sign-in for an account
+// The answer of NeoDesk Desktop's or the API's sign-in for an account
 // whose mandatory second factor is not set up yet: those sign-ins have no
 // step for the set-up, which the web console's sign-in does.
 const (

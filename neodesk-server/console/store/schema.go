@@ -769,7 +769,7 @@ func seedDefaultGroup(table, note string) step {
 	}
 }
 
-// HashAccessToken is how an access token of a desktop client is stored for
+// HashAccessToken is how an access token of NeoDesk Desktop is stored for
 // lookup: the SHA-256 of its text, in hex.
 func HashAccessToken(token string) string {
 	sum := sha256.Sum256([]byte(token))

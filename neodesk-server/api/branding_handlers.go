@@ -24,7 +24,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-//  Branding configuration — served to desktop clients (public, no auth)
+//  Branding configuration — served to the NeoDesk apps (public, no auth)
 // ---------------------------------------------------------------------------
 
 const (
@@ -40,7 +40,7 @@ const (
 	brandingMaxSaveBytes = 4 * brandingMaxLogoBytes
 )
 
-// BrandingLogo is an optional image payload for NeoDesk desktop clients.
+// BrandingLogo is an optional image payload for the NeoDesk apps.
 type BrandingLogo struct {
 	Mime       string `json:"mime,omitempty"`
 	DataBase64 string `json:"data_base64,omitempty"`
@@ -71,7 +71,7 @@ type BrandingProfiles struct {
 }
 
 // BrandingConfig is the payload returned by GET /api/branding.
-// Desktop clients fetch this to apply company theming.
+// NeoDesk Desktop and the Companion fetch this to apply company theming.
 // Legacy fields are preserved for older clients / enrollment payloads.
 type BrandingConfig struct {
 	SchemaVersion int    `json:"schema_version"`
@@ -129,7 +129,7 @@ func defaultNeoDeskApply() []string {
 
 // defaultBrandingConfig is the client branding of NeoDesk itself: what a
 // server in NeoDesk mode sends, and what the stored values are laid over.
-// Its revision "0" tells a desktop client that there is no branding of the
+// Its revision "0" tells a NeoDesk app that there is no branding of the
 // server's own to apply.
 func defaultBrandingConfig() BrandingConfig {
 	return BrandingConfig{
@@ -598,10 +598,10 @@ func (s *Server) handleGetStoredBranding(w http.ResponseWriter, r *http.Request)
 }
 
 // ---------------------------------------------------------------------------
-//  Device enrollment — desktop client self-registration
+//  Device enrollment — a NeoDesk app registers itself
 // ---------------------------------------------------------------------------
 
-// EnrollmentRequest is sent by the NeoDesk desktop client on first connect.
+// EnrollmentRequest is sent by a NeoDesk app on first connect.
 type EnrollmentRequest struct {
 	DeviceID   string `json:"device_id"`
 	UUID       string `json:"uuid"`
@@ -626,7 +626,7 @@ type EnrollmentRequest struct {
 	RendezvousPK []byte `json:"-"`
 }
 
-// EnrollmentResponse is returned to the desktop client.
+// EnrollmentResponse is returned to the app.
 type EnrollmentResponse struct {
 	Status            string          `json:"status"` // approved, pending, rejected
 	DeviceID          string          `json:"device_id"`
@@ -681,7 +681,7 @@ func checkEnrollmentFields(req *EnrollmentRequest) string {
 	return ""
 }
 
-// handleDeviceRegister handles desktop client self-registration.
+// handleDeviceRegister handles a NeoDesk app's self-registration.
 // POST /api/devices/register
 //
 // In "open" mode: device is immediately approved.
@@ -704,12 +704,12 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if isSupportAgentEnrollment(&req) {
-		// A Support Agent is a pre-configured passive endpoint. Unlike generic
+	if isCompanionEnrollment(&req) {
+		// A Companion is a pre-configured passive endpoint. Unlike generic
 		// open enrollment, it must prove possession of its installation key
 		// before it can reserve a device ID, enter the pending queue, or bind
 		// bundle metadata. This prevents a public endpoint from being used to
-		// pre-register somebody else's Support Agent identity.
+		// pre-register somebody else's Companion identity.
 		if strings.TrimSpace(req.UUID) == "" ||
 			strings.TrimSpace(req.BundleID) == "" ||
 			strings.TrimSpace(req.PublicKey) == "" {
@@ -817,7 +817,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 		} else {
 			_, boundKeyErr = s.loadNdMgmtPublicKey(req.DeviceID)
 		}
-		if isSupportAgentEnrollment(&req) {
+		if isCompanionEnrollment(&req) {
 			bundleID := normalizeEnrollmentBundleID(req.BundleID)
 			boundBundleID, _ := s.db.GetConfig(deviceBundleIDPrefix + req.DeviceID)
 			boundBundleID = normalizeEnrollmentBundleID(boundBundleID)
@@ -967,7 +967,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			s.answerAdmission(w, &req, admission, clientIP, "managed")
 			return
 		}
-		// Each support-agent installation registers without a shared bundle token.
+		// Each Companion installation registers without a shared bundle token.
 		// Operator approval issues a unique device_token per device.
 		if err := s.storePendingDevice(&req, clientIP); err != nil {
 			resp := EnrollmentResponse{
@@ -2077,7 +2077,7 @@ func normalizeEnrollmentBundleID(raw string) string {
 	return bundleID
 }
 
-func isSupportAgentEnrollment(req *EnrollmentRequest) bool {
+func isCompanionEnrollment(req *EnrollmentRequest) bool {
 	if req == nil {
 		return false
 	}
@@ -2238,7 +2238,7 @@ func normalizeEnrollmentTags(raw string) string {
 }
 
 // handleDeviceSelfAccessPolicy lets an enrolled device say whether it keeps
-// a local password. The password itself never leaves the Support Agent: the
+// a local password. The password itself never leaves the Companion: the
 // server keeps only a non-verifier marker for UI/audit status. The rest of
 // the access policy (unattended access, schedule, allowed operators) is
 // the admin's: the device's unattended_enabled is read and ignored.

@@ -26,7 +26,7 @@ const (
 	MaxFrameSize = 64 * 1024
 
 	// MaxPeerFrameSize is the maximum BytesCodec payload for peer relay data
-	// (video / clipboard). Matches relay MaxWSRelayMessage and support-agent
+	// (video / clipboard). Matches relay MaxWSRelayMessage and the Companion's
 	// MaxPeerFrameSize (16 MiB). Used by TCP↔WS mixed relay bridging.
 	MaxPeerFrameSize = 16 * 1024 * 1024
 

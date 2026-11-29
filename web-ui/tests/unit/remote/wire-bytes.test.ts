@@ -10,7 +10,7 @@
 import { TextEncoder as NodeTextEncoder } from 'node:util';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import nacl from 'tweetnacl';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import type { MessageInit, IRendezvousMessage } from '../../../src/lib/remote/client/generated/protos.ts';
 import { RDProtocol } from '../../../src/lib/remote/client/protocol.ts';
 
@@ -329,7 +329,7 @@ describe('a whole session on the wire', () => {
 		vi.spyOn(performance, 'now').mockImplementation(() => (perf += 100));
 
 		const canvas = document.createElement('canvas');
-		const c = new RDClient(canvas, {
+		const c = new RDSession(canvas, {
 			deviceId: DEVICE_ID,
 			serverPubKey: b64(server.publicKey),
 			myName: 'Operator'
@@ -720,7 +720,7 @@ describe('a whole session on the wire', () => {
 describe('the caller secret on the wire', () => {
 	test('the secret of the RelayResponse goes into the LoginRequest (UNATTENDED-CONTRACT.md)', async () => {
 		const canvas = document.createElement('canvas');
-		const c = new RDClient(canvas, {
+		const c = new RDSession(canvas, {
 			deviceId: DEVICE_ID,
 			serverPubKey: b64(server.publicKey),
 			myName: 'Operator'

@@ -19,7 +19,7 @@ function stub(name: string) {
 
 vi.mock('../../../src/lib/remote/client/client.ts', () => {
 	imported.push('client');
-	return { RDClient: stub('rd') };
+	return { RDSession: stub('rd') };
 });
 vi.mock('../../../src/lib/remote/client/cdap-adapter.ts', () => ({ CDAPSession: stub('cdap') }));
 vi.mock('../../../src/lib/remote/client/mesh-adapter.ts', () => ({ MeshSession: stub('mesh') }));

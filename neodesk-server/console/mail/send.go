@@ -501,7 +501,7 @@ func (s *Service) GetPanelBaseURL() string {
 // PanelBaseURLFor is GetPanelBaseURL, but where that is "" the console at
 // host (an IP address or a host name; anything else gives "") with the
 // console's scheme and port. The desktop sign-in through the console
-// (DECISIONS A276) gives the host name the desktop app reached the server
+// (DECISIONS A276) gives the host name NeoDesk Desktop reached the server
 // at.
 func (s *Service) PanelBaseURLFor(host string) string {
 	if base := s.GetPanelBaseURL(); base != "" {

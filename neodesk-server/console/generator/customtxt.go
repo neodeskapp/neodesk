@@ -10,7 +10,7 @@ import (
 
 // NeoDesk Companion reads its server settings from custom.txt: the JSON
 // below with sorted keys, signed with Ed25519 and written as
-// base64(signature || message), the format of NeoDesk-Client's
+// base64(signature || message), the format of neodesk-client's
 // sign_custom_client_config.py. The client checks the signature with the
 // public key compiled into it, so these bytes are a contract.
 

@@ -123,7 +123,7 @@ func (h *handlers) companionOfferFor(ctx context.Context, sessionID string) comp
 }
 
 // redeemSupport answers POST /api/support/redeem with the body {code}:
-// the quick support app spends the code and gets its session token, the
+// the Companion spends the code and gets its session token, the
 // supporter's name and how to reach the server.
 func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 	var body struct {
@@ -165,7 +165,7 @@ func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 }
 
 // auditAs writes an audit entry in the name of the account userID; 0 is
-// none, for what a device or the quick support app did, which no account
+// none, for what a device or the Companion did, which no account
 // did. The details name the supporter.
 func (h *handlers) auditAs(r *http.Request, userID int64, action, details string) {
 	if h.d.Audit == nil {

@@ -78,15 +78,15 @@
 //	WS_HBBS_PORT             21116                 reports the port and the ports next to it (NAT test, websockets).
 //	WS_HBBR_HOST             localhost             Where the console reaches the relay.
 //	WS_HBBR_PORT             21117
-//	NEODESK_CLIENT_GENERATOR_MODE  download     "embedded" builds the support client from source on this machine
+//	NEODESK_CLIENT_GENERATOR_MODE  download     "embedded" builds the Companion from source on this machine
 //	                                               instead of using the downloaded templates.
-//	AGENT_BUILD_WORKER       (on)                  Off keeps the support client build worker from starting.
+//	AGENT_BUILD_WORKER       (on)                  Off keeps the Companion build worker from starting.
 //	AGENT_BUILD_POLL_MS      5000                  How often the build worker looks for a queued build. Zero, a
 //	                                               negative number or no number: every millisecond.
 //	AGENT_BUILD_COOLDOWN_MS  1000                  Pause after a build. Zero, negative or no number: none.
 //	AGENT_ARTIFACT_DIR       DATA_DIR/agent-builds  Where the finished installers are kept.
 //
-// The support client generator reads its other settings from the
+// The NeoDesk Companion generator reads its other settings from the
 // environment when it needs them, with /etc/neodesk/build.env
 // (NEODESK_BUILD_ENV_FILE) filling the names the environment lacks:
 // NEODESK_CLIENT_REPO, NEODESK_CLIENT_RELEASE_TAG, NEODESK_CLIENT_REF,
@@ -152,7 +152,7 @@
 //	SMTP_HOST                (none)                The mail server when no SMTP settings are saved (package mail),
 //	SMTP_PORT                587                   read at every use: SMTP_PORT, SMTP_SECURE ("true"), SMTP_USER,
 //	...                                            SMTP_PASS, SMTP_FROM (neodesk@localhost), SMTP_ALERT_EMAIL.
-//	PANEL_PUBLIC_URL         (none)                The console's address in mails and in the page the desktop app
+//	PANEL_PUBLIC_URL         (none)                The console's address in mails and in the page NeoDesk Desktop
 //	(or PUBLIC_URL)                                opens to sign in through the console. Without both: http or https,
 //	                                               HOST (127.0.0.1 for 0.0.0.0) and the console's port; the desktop
 //	                                               sign-in takes the host name the app reached the server at

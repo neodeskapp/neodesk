@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - Connection Manager
+ * NeoDesk Viewer - Connection Manager
  * Handles WebSocket connections to hbbs (rendezvous) and hbbr (relay)
  * via the Node.js WS proxy endpoints.
  */

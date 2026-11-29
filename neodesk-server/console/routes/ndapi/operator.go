@@ -17,14 +17,14 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The desktop client's operator mode: sign-in, the device list, and the
+// NeoDesk Desktop's operator mode: sign-in, the device list, and the
 // record of the operator's remote sessions.
 
 // operatorLogin answers POST /api/nd/operator/login {username, password,
-// device_id}: an account's access token that stores the device id, for the
-// desktop client in operator mode. It is no device token: the device
+// device_id}: an account's access token that stores the device id, for
+// NeoDesk Desktop in operator mode. It is no device token: the device
 // routes refuse it. Only an account with the role admin or
-// operator and without a second factor gets one: the desktop client has
+// operator and without a second factor gets one: NeoDesk Desktop has
 // no step that asks for the second factor (DECISIONS A37). The sign-in
 // lockout counts here as at every sign-in.
 func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
@@ -36,8 +36,8 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip := clientIP(r)
-	// The API server's sign-in, when Authenticate asks it, counts the
-	// desktop client's address
+	// The API server's sign-in, when Authenticate asks it, counts
+	// NeoDesk Desktop's address
 	ctx := authn.WithClientAddress(r.Context(), ip)
 	brute, err := h.d.Authn.CheckBruteForce(ctx, username, ip)
 	if err != nil {

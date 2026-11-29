@@ -233,14 +233,14 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(whoApplies('connection', r)).toEqual({
 			both: ['connection.mode'],
 			desktop: [],
-			receiver: [],
+			companion: [],
 			headless: [],
 			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper']
 		});
 		expect(whoApplies('security', r)).toEqual({
 			both: ['security.allowed_operators'],
 			desktop: [],
-			receiver: ['security.allow_uninstall'],
+			companion: ['security.allow_uninstall'],
 			headless: ['security.allow_shell', 'security.shell_login'],
 			none: [
 				'security.require_2fa',
@@ -261,7 +261,7 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(whoApplies('update', r)).toEqual({
 			both: [],
 			desktop: ['update.auto_update', 'update.channel'],
-			receiver: [],
+			companion: [],
 			headless: [],
 			none: []
 		});
@@ -283,7 +283,7 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 				"The other settings here aren't applied by any app yet."
 		);
 		expect(
-			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], receiver: [], none: [] })
+			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], companion: [], none: [] })
 		).toBe(
 			"Only NeoDesk Desktop applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
 		);

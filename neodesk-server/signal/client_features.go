@@ -211,7 +211,7 @@ func featureRefusedPunchResponse(refusal string) *pb.RendezvousMessage {
 }
 
 // Quick support gives the supporter what the person allowed on the
-// consent screen of the quick support app: the screen, the mouse and the
+// consent screen of the Companion: the screen, the mouse and the
 // keyboard. Every other permission of a session is off on a quick support
 // device, a device in an open quick support session or one such a session
 // made, unless the person allowed it on that screen too (the grants

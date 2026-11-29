@@ -21,7 +21,7 @@ import (
 const (
 	// StatusWaiting: the link is out, nobody opened it yet.
 	StatusWaiting = "waiting"
-	// StatusOpened: the quick support app redeemed the code.
+	// StatusOpened: the Companion redeemed the code.
 	StatusOpened = "opened"
 	// StatusAsking: the app reported its device and asks the person.
 	StatusAsking = "asking"

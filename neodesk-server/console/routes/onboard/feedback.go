@@ -1,6 +1,6 @@
 package onboard
 
-// Feedback after quick support: the quick support app asks the person
+// Feedback after quick support: the Companion asks the person
 // who got help the console's questions once the session ended
 // (GET/POST /api/support/session/feedback, PROTOCOL.md), the admins set up
 // the form (server.config) and read the answers (device.connect, the

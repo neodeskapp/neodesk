@@ -103,7 +103,7 @@ const (
 )
 
 // refusalCode is the machine-readable reason of a refusal, which the
-// console and the desktop client turn into their own words
+// console and NeoDesk Desktop turn into their own words
 // (console/reasons): device_revoked, device_blocked, device_banned,
 // device_removed, device_rejected, other_machine, key_changed and
 // join_proof.

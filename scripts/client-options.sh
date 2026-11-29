@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The options the NeoDesk desktop client takes on its command line, from a
+# The options NeoDesk Desktop takes on its command line, from a
 # checkout of neodeskapp/neodesk-client: the ones its core_main.rs,
 # onboard/mod.rs and flutter/lib/main.dart compare the arguments with.
 # neodesk hands these to the client (neodesk-server/cli_client.go), and a

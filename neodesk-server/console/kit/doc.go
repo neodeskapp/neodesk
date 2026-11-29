@@ -164,7 +164,7 @@
 //
 // # Device routes
 //
-// Routes that devices call (agents, the desktop client) take a device
+// Routes that devices call (agents, NeoDesk Desktop) take a device
 // token instead of a session: an access token bound to the device's id,
 // sent as "Authorization: Bearer <token>". The guards are the middleware
 // of middleware/deviceAuth.js:

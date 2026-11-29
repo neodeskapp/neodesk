@@ -1,7 +1,7 @@
 <!--
   Overview: the edit form in edit mode (passed in as children), the ban
   notice, current load, identity, the RDP/VNC target's connection, the
-  connection mode, a receiver's unattended access, network and times.
+  connection mode, a Companion's unattended access, network and times.
   Everything from the device is text.
 -->
 <script lang="ts">

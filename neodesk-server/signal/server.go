@@ -65,7 +65,7 @@ type pendingUUID struct {
 	advertisedAddr  string
 	createdAt       time.Time
 	// account is the console account behind the punch request
-	// (controllerAccount: the web client's proof or the desktop app's
+	// (controllerAccount: the web client's proof or NeoDesk Desktop's
 	// client token; 0 for none) and consoleSession the console session
 	// the web client's proof named, so a relay ticket the target's
 	// RelayResponse makes later names them like one made at RequestRelay.

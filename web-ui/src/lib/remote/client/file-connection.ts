@@ -434,7 +434,7 @@ export class RDFileConnection {
 	}
 
 	/**
-	 * Same handshake as the desktop session (RDClient._handleRelayMessage):
+	 * Same handshake as the desktop session (RDSession._handleRelayMessage):
 	 * the device's SignedId first, checked, then only encrypted frames. Any
 	 * gap ends the session before the login.
 	 */
@@ -577,7 +577,7 @@ export class RDFileConnection {
 				this._emit('2fa_error', resp.error);
 				return;
 			}
-			// The same answers the desktop session takes as a request for the code (RDClient._is2faRequiredError)
+			// The same answers the desktop session takes as a request for the code (RDSession._is2faRequiredError)
 			if (
 				errLower.includes('2fa required') ||
 				errLower.includes('totp') ||

@@ -15,7 +15,7 @@
 // file may have 512 KB. It is not decoded, resized or written anew; the
 // stored bytes are the bytes that came.
 //
-// Thumbnail makes a small copy of a picture for the quick support app,
+// Thumbnail makes a small copy of a picture for the Companion,
 // which shows the helper the server vouches for.
 package avatars
 

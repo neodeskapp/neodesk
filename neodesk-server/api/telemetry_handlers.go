@@ -352,7 +352,7 @@ func (s *Server) queueTelemetryCommand(w http.ResponseWriter, r *http.Request, c
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "device_not_found"})
 		return
 	}
-	if command != "collect.metrics" && s.isSupportAgent(deviceID) {
+	if command != "collect.metrics" && s.isCompanion(deviceID) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "support_agent_restricted"})
 		return
 	}

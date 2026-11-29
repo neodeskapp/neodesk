@@ -12,7 +12,7 @@ import (
 // AccountSignInRules is what an admin of the web console requires of one
 // account's sign-in, beside the server-wide rules. The web console keeps
 // them in its table account_security (console/authn) and sets them; the
-// API's sign-in and the desktop client's only read them: they have no step
+// API's sign-in and NeoDesk Desktop's only read them: they have no step
 // to choose a new password or to set up two-factor sign-in, so they refuse
 // the account until it did that in the web console.
 type AccountSignInRules struct {

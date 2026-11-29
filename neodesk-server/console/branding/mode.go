@@ -127,7 +127,7 @@ func (s *Service) DownloadPoweredBy() bool {
 
 // ClientSupportContact returns the support contact of the client branding
 // (server_config key branding_support_contact, written by POST
-// /api/branding of the API server) as desktop clients are given it: the
+// /api/branding of the API server) as the NeoDesk apps are given it: the
 // stored value in custom mode, "" in NeoDesk mode, as the API server's
 // defaultBrandingConfig has it. "" also when nothing is stored or the row
 // can't be read.
@@ -165,7 +165,7 @@ func (s *Service) StoredBranding() *Object {
 // SetMode stores the branding mode and reloads the cache, so the next
 // read anywhere shows the other branding. The stored settings stay as they
 // are: back in custom mode they apply again. The client branding gets a new
-// revision, so desktop clients fetch it again.
+// revision, so the NeoDesk apps fetch it again.
 func (s *Service) SetMode(ctx context.Context, mode string) error {
 	if !brandmode.Valid(mode) {
 		return fmt.Errorf("branding mode %q: must be %s or %s", mode, brandmode.NeoDesk, brandmode.Custom)
@@ -295,7 +295,7 @@ func (s *Service) writeMode(ctx context.Context, mode string, newRevision bool) 
 	if !newRevision {
 		return nil
 	}
-	// The desktop clients compare this revision and fetch the client
+	// The NeoDesk apps compare this revision and fetch the client
 	// branding again when it moved
 	if _, err := db.Exec(ctx, upsert, "branding_revision", fmt.Sprintf("%d", s.opts.Now().UnixMilli())); err != nil {
 		return err
