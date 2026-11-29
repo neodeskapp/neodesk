@@ -39,6 +39,7 @@ function ticket(id: number, extra: Partial<Ticket> = {}): Ticket {
 		updated_at: '',
 		source: 'staff',
 		reporter: '',
+		requester_email: '',
 		...extra
 	};
 }

@@ -49,9 +49,12 @@
 	import { ICONS } from '#lib/util/display.ts';
 	import {
 		byComputer,
+		fileByMail,
 		fromComputer,
+		fromMail,
 		isOverdue,
 		ownComment,
+		mailNames,
 		priorityTone,
 		safeKey,
 		statusActions,
@@ -290,6 +293,20 @@
 		return name ? t('tickets.at_computer_named', { name }) : t('tickets.at_computer');
 	}
 
+	/** "Erika Muster, by mail": who wrote in by mail */
+	function mailName(name: string): string {
+		return t('tickets.by_mail_named', { name: name.trim() });
+	}
+	/** The names that wrote in by mail, for the files that came with their mails */
+	const byMail = $derived(ticket ? mailNames(ticket) : new Set<string>());
+
+	/** Who uploaded a file, in words */
+	function uploader(by: string): string {
+		if (!ticket) return by;
+		if (byComputer(by)) return computerName(ticket.reporter);
+		return fileByMail({ uploaded_by: by }, byMail) ? mailName(by) : by;
+	}
+
 	function openDeviceFromSheet(deviceId: string) {
 		// The panel takes the sheet's place; closing it goes back to the list
 		openDevice(deviceId);
@@ -352,7 +369,11 @@
 					<dd>{@render deviceValue(ticket.device_id)}</dd>
 					<dt>{t('tickets.created_by')}</dt>
 					<dd>
-						{#if fromComputer(ticket)}{@render atComputer(ticket.reporter)}{:else}<User
+						{#if fromComputer(ticket)}{@render atComputer(ticket.reporter)}{:else if fromMail(ticket)}<span
+								class="by-mail">{mailName(ticket.reporter || ticket.requester_email)}</span
+							>{#if ticket.requester_email}<a class="mono mail-address" href="mailto:{ticket.requester_email}"
+									>{ticket.requester_email}</a
+								>{/if}{:else}<User
 								user={ticket.created_by || null}
 							/>{/if}
 					</dd>
@@ -425,7 +446,7 @@
 										chevron={false}
 										title={a.filename}
 										sub={a.uploaded_by
-											? `${formatBytes(a.size_bytes)}, ${byComputer(a.uploaded_by) ? computerName(ticket.reporter) : a.uploaded_by}`
+											? `${formatBytes(a.size_bytes)}, ${uploader(a.uploaded_by)}`
 											: formatBytes(a.size_bytes)}
 									/>
 								{/each}
@@ -448,7 +469,8 @@
 											<span class="comment-author"
 												>{#if c.from === 'device' || byComputer(c.author)}{@render atComputer(
 														ticket.reporter
-													)}{:else}<User
+													)}{:else if c.from === 'mail'}<span class="by-mail">{mailName(c.author)}</span
+													>{:else}<User
 														user={c.author ? { username: c.author } : null}
 														avatar
 														size="sm"
@@ -525,6 +547,11 @@
 					invalid={!!commentError}
 					oninput={() => (commentError = undefined)}
 				/>
+				{#if fromMail(ticket) && ticket.requester_email}
+					<p class="hint composer-hint">
+						{t('tickets.mail_hint', { address: ticket.requester_email })}
+					</p>
+				{/if}
 				<div class="composer-row">
 					{#if canInternal}
 						<Checkbox inline label={t('tickets.internal_note')} bind:checked={internal} />
@@ -676,6 +703,10 @@
 	}
 	.composer-label {
 		font-weight: 600;
+	}
+	.mail-address {
+		display: block;
+		overflow-wrap: anywhere;
 	}
 	.ticket-composer :global(textarea) {
 		min-height: calc(2 * var(--control-h));
