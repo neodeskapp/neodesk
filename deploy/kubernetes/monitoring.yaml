@@ -168,3 +168,13 @@ spec:
           annotations:
             summary: "NeoDesk job {{ $labels.name }} fails"
             description: "The last run of the background job {{ $labels.name }} on {{ $labels.instance }} failed, for 30m. The server log names the error."
+        - alert: NeoDeskSignInFailures
+          expr: |
+            sum by (namespace, job) (increase(neodesk_auth_logins_total{namespace="neodesk", job=~"neodesk-metrics|neodesk/neodesk", result="failure"}[15m]))
+              > 30
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Many failed sign-ins on {{ $labels.job }}"
+            description: "{{ $value | humanize }} sign-ins to the console on {{ $labels.job }} failed in the last 15 minutes. Someone may be guessing passwords. The console's security alerts and the Security and audit page name the accounts and addresses."

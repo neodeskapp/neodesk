@@ -1,0 +1,337 @@
+{
+ "id": "branding-saved-in-node/mode-neodesk",
+ "request": {
+  "method": "POST",
+  "path": "/api/settings/branding",
+  "body": {
+   "brandingMode": "neodesk"
+  },
+  "notes": [
+   "sent as admin in every role's turn"
+  ]
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "signed-out",
+    "guest_issuer",
+    "viewer",
+    "operator",
+    "admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "body": {
+    "kind": "json",
+    "json": {
+     "appearance": {
+      "advanced": {
+       "customCssEnabled": false
+      },
+      "backgrounds": {
+       "agent": {
+        "color": "",
+        "gradient": "",
+        "imageUrl": "",
+        "overlay": "",
+        "size": "cover",
+        "type": "none"
+       },
+       "console": {
+        "blur": "",
+        "color": "",
+        "gradient": "",
+        "imageUrl": "",
+        "overlay": "",
+        "size": "cover",
+        "type": "none"
+       },
+       "login": {
+        "color": "",
+        "gradient": "",
+        "imageUrl": "",
+        "overlay": "",
+        "size": "cover",
+        "type": "inherit"
+       },
+       "rdclient": {
+        "color": "",
+        "gradient": "",
+        "imageUrl": "",
+        "overlay": "",
+        "size": "cover",
+        "type": "inherit"
+       }
+      },
+      "footer": {
+       "agentShowPoweredBy": true,
+       "showPoweredBy": true,
+       "text": ""
+      },
+      "identity": {
+       "appDescription": "NeoDesk Server Management",
+       "appName": "NeoDesk",
+       "faviconSvg": "",
+       "logoIcon": "dns",
+       "logoSvg": "",
+       "logoText": "",
+       "logoTextAccent": "",
+       "logoType": "default",
+       "logoUrl": ""
+      },
+      "login": {
+       "promoMode": "classic",
+       "slides": [
+        {
+         "body": "",
+         "id": "free",
+         "imageUrl": "/img/login-slides/free.jpg",
+         "order": 0,
+         "overlay": "45",
+         "slideKey": "free",
+         "title": ""
+        },
+        {
+         "body": "",
+         "id": "remote",
+         "imageUrl": "/img/login-slides/remote.jpg",
+         "order": 1,
+         "overlay": "45",
+         "slideKey": "remote",
+         "title": ""
+        },
+        {
+         "body": "",
+         "id": "secure",
+         "imageUrl": "/img/login-slides/secure.jpg",
+         "order": 2,
+         "overlay": "45",
+         "slideKey": "secure",
+         "title": ""
+        },
+        {
+         "body": "",
+         "id": "platforms",
+         "imageUrl": "/img/login-slides/platforms.jpg",
+         "order": 3,
+         "overlay": "45",
+         "slideKey": "platforms",
+         "title": ""
+        }
+       ],
+       "subtitle": "",
+       "title": ""
+      },
+      "palette": {
+       "colors": {
+        "accentBlue": "",
+        "accentBlueHover": "",
+        "accentBlueMuted": "",
+        "accentGreen": "",
+        "accentGreenHover": "",
+        "accentGreenMuted": "",
+        "accentPurple": "",
+        "accentPurpleHover": "",
+        "accentPurpleMuted": "",
+        "accentRed": "",
+        "accentRedHover": "",
+        "accentRedMuted": "",
+        "accentYellow": "",
+        "accentYellowHover": "",
+        "accentYellowMuted": "",
+        "bgElevated": "",
+        "bgPrimary": "",
+        "bgSecondary": "",
+        "bgTertiary": "",
+        "borderPrimary": "",
+        "borderSecondary": "",
+        "textPrimary": "",
+        "textSecondary": ""
+       },
+       "mode": "system",
+       "semantic": {
+        "border": "",
+        "danger": "",
+        "dangerHover": "",
+        "dangerMuted": "",
+        "info": "",
+        "infoHover": "",
+        "infoMuted": "",
+        "primary": "",
+        "primaryHover": "",
+        "primaryMuted": "",
+        "success": "",
+        "successHover": "",
+        "successMuted": "",
+        "surface": "",
+        "surfaceElevated": "",
+        "surfaceRaised": "",
+        "textMuted": "",
+        "textPrimary": "",
+        "warning": "",
+        "warningHover": "",
+        "warningMuted": ""
+       }
+      },
+      "revision": "e3b0c442",
+      "surfaces": {
+       "glassBlur": "16",
+       "glassColor": "#161b22",
+       "glassEnabled": false,
+       "glassOpacity": "55"
+      },
+      "type": "neodesk-appearance",
+      "typography": {
+       "fontBody": "",
+       "fontHeading": ""
+      },
+      "version": "2.0"
+     },
+     "canHidePoweredBy": false,
+     "data": {
+      "agentBgColor": "",
+      "agentBgGradient": "",
+      "agentBgImageUrl": "",
+      "agentBgType": "none",
+      "agentShowPoweredBy": "true",
+      "appDescription": "NeoDesk Server Management",
+      "appName": "NeoDesk",
+      "appearanceSchemaVersion": "2",
+      "bgBlur": "",
+      "bgColor": "",
+      "bgGradient": "",
+      "bgImageUrl": "",
+      "bgOverlay": "",
+      "bgSize": "cover",
+      "bgType": "none",
+      "colors": {
+       "accentBlue": "",
+       "accentBlueHover": "",
+       "accentBlueMuted": "",
+       "accentGreen": "",
+       "accentGreenHover": "",
+       "accentGreenMuted": "",
+       "accentPurple": "",
+       "accentPurpleHover": "",
+       "accentPurpleMuted": "",
+       "accentRed": "",
+       "accentRedHover": "",
+       "accentRedMuted": "",
+       "accentYellow": "",
+       "accentYellowHover": "",
+       "accentYellowMuted": "",
+       "bgElevated": "",
+       "bgPrimary": "",
+       "bgSecondary": "",
+       "bgTertiary": "",
+       "borderPrimary": "",
+       "borderSecondary": "",
+       "textPrimary": "",
+       "textSecondary": ""
+      },
+      "customCss": "",
+      "faviconSvg": "",
+      "fontBody": "",
+      "fontHeading": "",
+      "footerText": "",
+      "glassBlur": "16",
+      "glassColor": "#161b22",
+      "glassEnabled": "false",
+      "glassOpacity": "55",
+      "iconUrl": "",
+      "loginBgColor": "",
+      "loginBgGradient": "",
+      "loginBgImageUrl": "",
+      "loginBgOverlay": "",
+      "loginBgType": "inherit",
+      "loginPromoMode": "classic",
+      "loginSlides": [
+       {
+        "body": "",
+        "id": "free",
+        "imageUrl": "/img/login-slides/free.jpg",
+        "order": 0,
+        "overlay": "45",
+        "slideKey": "free",
+        "title": ""
+       },
+       {
+        "body": "",
+        "id": "remote",
+        "imageUrl": "/img/login-slides/remote.jpg",
+        "order": 1,
+        "overlay": "45",
+        "slideKey": "remote",
+        "title": ""
+       },
+       {
+        "body": "",
+        "id": "secure",
+        "imageUrl": "/img/login-slides/secure.jpg",
+        "order": 2,
+        "overlay": "45",
+        "slideKey": "secure",
+        "title": ""
+       },
+       {
+        "body": "",
+        "id": "platforms",
+        "imageUrl": "/img/login-slides/platforms.jpg",
+        "order": 3,
+        "overlay": "45",
+        "slideKey": "platforms",
+        "title": ""
+       }
+      ],
+      "loginSubtitle": "",
+      "loginTitle": "",
+      "logoDarkUrl": "",
+      "logoIcon": "dns",
+      "logoSvg": "",
+      "logoText": "",
+      "logoTextAccent": "",
+      "logoType": "default",
+      "logoUrl": "",
+      "mailLogoUrl": "",
+      "rdclientBgColor": "",
+      "rdclientBgGradient": "",
+      "rdclientBgImageUrl": "",
+      "rdclientBgOverlay": "",
+      "rdclientBgSize": "cover",
+      "rdclientBgType": "inherit",
+      "showPoweredBy": "true",
+      "themeMode": "system"
+     },
+     "mode": "neodesk",
+     "readability": {
+      "issues": [],
+      "ok": true
+     },
+     "revision": "e3b0c442",
+     "success": true
+    }
+   }
+  }
+ ]
+}

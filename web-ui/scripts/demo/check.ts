@@ -14,6 +14,14 @@ import fs from 'node:fs';
 const BASE = process.env.ND_URL ?? 'http://127.0.0.1:25190';
 const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string }[];
 const SHOTS = process.env.ND_SHOTS;
+/** The organisations in the demo's data, for their detail pages */
+const DATA = JSON.parse(fs.readFileSync('build/demo/data.json', 'utf8')) as {
+	answers: Record<string, { body: unknown }>;
+};
+const ORG_KEY = new RegExp('^/api/panel/org/([0-9a-f-]{36})$');
+const orgIds = Object.keys(DATA.answers)
+	.map((k) => ORG_KEY.exec(k)?.[1])
+	.filter((id): id is string => !!id);
 
 const problems = new Map<string, string>();
 let where = '';
@@ -60,12 +68,9 @@ await settle();
 const paths = ROUTES.filter((r) => !/\[|\(public\)|\(remote\)/.test(r.id)).map(
 	(r) => r.id.replace(/\/\([^)]+\)/g, '') || '/'
 );
-paths.push(
-	'/remote/900100001',
-	'/remote/session/900100002',
-	'/organizations/c9889b6f-088d-4aee-996f-8c830ef4a2b0',
-	'/users/2'
-);
+paths.push('/remote/900100001', '/remote/session/900100002', '/users/2');
+
+for (const id of orgIds) paths.push(`/organizations/${id}`);
 
 for (const path of paths) {
 	where = path;

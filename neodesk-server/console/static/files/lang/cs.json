@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "Žádosti o pomoc",
       "resubscribe": "Znovu zapnout",
       "resubscribe_label": "Znovu zapnout e-maily ({kind}) na {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Bezpečnostní upozornění: nová zařízení",
+      "preview_kind_security_alert_join_request": "Bezpečnostní upozornění: žádosti o připojení",
+      "preview_kind_security_alert_failed_signin": "Bezpečnostní upozornění: neúspěšná přihlášení"
     },
     "ui": {
       "search_placeholder": "Hledat v nastavení…",
@@ -4638,7 +4641,7 @@
     "no_commands_sent": "Zatím nebyly odeslány žádné příkazy",
     "page_description": "Pravidla upozornění vytvoří upozornění, když zařízení nahlásí využití procesoru, paměti nebo disku nad limit, který nastavíte. Vzdálené příkazy se na zařízení spustí, až se jeho agent příště ozve serveru.",
     "rules_note": "Pravidlo vytvoří upozornění pokaždé, když zařízení nahlásí hodnotu za jeho limitem, nejvýše jednou za 5 minut na zařízení.",
-    "alerts_note": "Upozornění vytvořená vašimi pravidly, nejnovější nahoře. Potvrďte upozornění, jakmile se na něj někdo podívá.",
+    "alerts_note": "Upozornění vytvořená vašimi pravidly a bezpečnostní upozornění na nová zařízení, žádosti o připojení a opakovaná neúspěšná přihlášení, nejnovější nahoře. Potvrďte upozornění, jakmile se na něj někdo podívá.",
     "commands_note": "Příkaz čeká na serveru, dokud se agent zařízení neozve, a pak se spustí na zařízení. Výsledek se zobrazí zde, jakmile ho agent pošle.",
     "status": "Stav",
     "device": "Zařízení",
@@ -11011,6 +11014,31 @@
       "button": "Vypnout",
       "done": "Hotovo. {address} už tyto e-maily nedostává. Správce je může znovu zapnout v Nastavení, E-mail.",
       "invalid": "Tento odkaz nefunguje. Zkopírujte celý odkaz z e-mailu do prohlížeče."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Nové zařízení na {server}: {device}",
+      "new_devices_subject_many": "Nová zařízení na {server} ({count})",
+      "new_devices_heading_one": "K serveru {server} se připojilo nové zařízení",
+      "new_devices_heading_many": "K serveru {server} se připojila nová zařízení",
+      "new_devices_lead": "Tato zařízení se zaregistrovala na serveru od posledního e-mailu o nových zařízeních. Pokud některé z nich neznáte, odeberte ho na stránce Zařízení.",
+      "new_devices_button": "Otevřít zařízení",
+      "join_requests_subject_one": "{device} čeká na připojení k {server}",
+      "join_requests_subject_many": "Zařízení čekají na připojení k {server} ({count})",
+      "join_requests_heading_one": "Zařízení čeká na schválení",
+      "join_requests_heading_many": "Zařízení čekají na schválení",
+      "join_requests_lead": "Tato zařízení požádala o připojení k serveru od posledního e-mailu o žádostech o připojení. Ta, která znáte, schvalte v části Žádosti o připojení, a ostatní odmítněte.",
+      "join_requests_button": "Otevřít žádosti o připojení",
+      "failed_signins_subject": "Opakovaná neúspěšná přihlášení na {server}",
+      "failed_signins_heading": "Opakovaná neúspěšná přihlášení",
+      "failed_signins_lead": "Někdo opakovaně zkoušel špatná hesla k těmto účtům nebo z těchto adres, tak často, jak to zámek dovolí. Pokud nevíte proč, prohlédněte si neúspěšná přihlášení v části Bezpečnostní audit a zablokujte adresy, kterým nedůvěřujete.",
+      "failed_signins_button": "Otevřít Bezpečnostní audit",
+      "failed_signins_account": "Neúspěšná přihlášení k tomuto účtu: {count}",
+      "failed_signins_address": "Neúspěšná přihlášení z této adresy: {count}",
+      "more": "Dalších {count} najdete v konzoli v části Upozornění a automatizace.",
+      "why_admin": "Tento e-mail dostáváte, protože jste správcem serveru {server}.",
+      "why_alert": "Tento e-mail dostáváte, protože je to adresa pro upozornění v nastavení e-mailu.",
+      "turn_off": "Odkaz níže vypne všechny e-maily s upozorněním na tuto adresu, včetně těchto bezpečnostních upozornění.",
+      "turn_off_nolink": "Tyto e-maily dostává každý účet správce, který má e-mailovou adresu."
     }
   },
   "device_authorize": {
@@ -11317,6 +11345,15 @@
     "via_node": "Připojeno přes",
     "via_node_value": "Přenosový uzel {name}",
     "via_node_note": "Jeho lokalita nemá přístup k internetu, proto se k tomuto serveru dostane jen přes tento přenosový uzel."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nová zařízení",
+    "rule_join_request": "Žádosti o připojení",
+    "rule_failed_signin": "Opakovaná neúspěšná přihlášení",
+    "message_new_device": "Nová zařízení ({count}): {list}",
+    "message_join_request": "Čeká na schválení ({count}): {list}",
+    "message_failed_signin": "Neúspěšná přihlášení na hranici zámku ({count}): {list}",
+    "more": "a dalších {count}"
   },
   "recordings": {
     "err_off": "Nahrávání je pro tento počítač vypnuté.",

@@ -80,8 +80,8 @@ helm upgrade neodesk deploy/helm/neodesk -n neodesk --reuse-values \
   `port` and `path` on the pods. That Prometheus sends no token, so put its
   pod network in `metrics.ipAllowlist`, and set
   `metrics.prometheusRule.selector` to the labels of its job.
-- **Alerts:** the PrometheusRule holds eight alerts, NeoDeskTargetDown to
-  NeoDeskJobFailing, with their thresholds under `metrics.prometheusRule`.
+- **Alerts:** the PrometheusRule holds nine alerts, NeoDeskTargetDown to
+  NeoDeskSignInFailures, with their thresholds under `metrics.prometheusRule`.
   More rules go in `metrics.prometheusRule.additionalRules`.
 - **Groups:** `metrics.runtime`, `http`, `rendezvous`, `relay`, `db`, `auth`,
   `events`, `jobs` and `console` turn groups of metrics off one by one.

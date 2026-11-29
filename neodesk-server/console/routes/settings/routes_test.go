@@ -106,10 +106,10 @@ func TestBrandingAndAppearance(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
 		admin := w.As("admin")
-		if got := keyOrder(t, admin.Do("GET", "/api/settings/branding", "").Body); got != "success,data,appearance,readability,revision" {
+		if got := keyOrder(t, admin.Do("GET", "/api/settings/branding", "").Body); got != "success,data,appearance,readability,revision,mode,canHidePoweredBy" {
 			t.Errorf("branding keys = %s", got)
 		}
-		if got := keyOrder(t, admin.Do("GET", "/api/settings/appearance", "").Body); got != "success,data,flat,readability,revision" {
+		if got := keyOrder(t, admin.Do("GET", "/api/settings/appearance", "").Body); got != "success,data,flat,readability,revision,mode,canHidePoweredBy" {
 			t.Errorf("appearance keys = %s", got)
 		}
 		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Stored', '2026-01-02 03:04:05')")

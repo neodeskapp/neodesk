@@ -2,6 +2,7 @@ package branding
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"sync"
 	"testing"
 	"time"
@@ -33,6 +34,8 @@ func cacheService(t *testing.T, db *store.DB) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// what is written is in effect in custom mode
+	s.pinned = brandmode.Custom
 	s.LoadBranding(context.Background())
 	return s
 }

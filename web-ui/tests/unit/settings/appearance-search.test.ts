@@ -9,13 +9,18 @@ import { SEARCH_INDEX } from '../../../src/lib/settings/search-index.ts';
 
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
-	getBranding: vi.fn(async () => ({ data: { appName: 'Desk', customCss: '.a {}' }, readability: null })),
+	getBranding: vi.fn(async () => ({
+		data: { appName: 'Desk', customCss: '.a {}' },
+		readability: null,
+		mode: 'custom'
+	})),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),
 	listProfiles: vi.fn(async () => []),
 	listThemes: vi.fn(async () => [])
 }));
 
+import * as settingsApi from '../../../src/lib/api/settings.ts';
 import AppearanceTab from '../../../src/lib/settings/tabs/AppearanceTab.svelte';
 import BrandingTab from '../../../src/lib/settings/tabs/BrandingTab.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
@@ -44,8 +49,16 @@ test('every Appearance entry of the settings search is on the page', async () =>
 }, 20_000);
 
 test('every Branding entry of the settings search is on the Branding part', async () => {
+	// on a server that may hide the badge, which shows its two switches too
+	vi.mocked(settingsApi.getBranding).mockResolvedValueOnce({
+		data: { appName: 'Desk', customCss: '.a {}' },
+		readability: null,
+		mode: 'custom',
+		canHidePoweredBy: true
+	});
 	render(BrandingTab);
 	await screen.findByLabelText('branding.app_name');
+	await vi.waitFor(() => expect(document.getElementById('show-powered')).not.toBeNull());
 	const missing = SEARCH_INDEX.filter((row) => row[0] === 'brand')
 		.map((row) => row[1])
 		.filter((id) => !document.getElementById(id));

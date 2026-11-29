@@ -40,6 +40,14 @@ const (
 	// mode): data "what" names the settings an instance changed
 	// (SettingsConfig and the others), "code" a language for SettingsI18n.
 	EventSettingsChanged EventType = "settings_changed"
+	// EventConnectionStarted: the signal server recorded a remote session
+	// (data: session_id, host_id, peer_id, peer_name, username, transport,
+	// relay_uuid). The same session can be reported again while its row
+	// is debounced; session_id stays the same.
+	EventConnectionStarted EventType = "connection_started"
+	// EventConnectionEnded: a session through the relay ended (data:
+	// relay_uuid).
+	EventConnectionEnded EventType = "connection_ended"
 )
 
 // What an EventSettingsChanged names.
@@ -144,12 +152,18 @@ func NewBus() *Bus {
 // matching that type will be sent. The returned Subscriber should be closed
 // with Unsubscribe when done.
 func (b *Bus) Subscribe(filter EventType) *Subscriber {
+	return b.SubscribeBuffered(filter, 64)
+}
+
+// SubscribeBuffered is Subscribe with room for n events, for a subscriber
+// that must not miss events in a burst (the integrations' queue).
+func (b *Bus) SubscribeBuffered(filter EventType, n int) *Subscriber {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
 	b.nextID++
 	sub := &Subscriber{
-		Ch:     make(chan Event, 64), // buffered to avoid blocking publishers
+		Ch:     make(chan Event, n), // buffered to avoid blocking publishers
 		Filter: filter,
 		id:     b.nextID,
 	}

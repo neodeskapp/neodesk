@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "도움 요청",
       "resubscribe": "다시 켜기",
       "resubscribe_label": "{address}(으)로 가는 {kind} 메일 다시 켜기",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "보안 알림: 새 장치",
+      "preview_kind_security_alert_join_request": "보안 알림: 참가 요청",
+      "preview_kind_security_alert_failed_signin": "보안 알림: 로그인 실패"
     },
     "ui": {
       "search_placeholder": "설정 검색…",
@@ -4638,7 +4641,7 @@
     "no_commands_sent": "아직 명령이 전송되지 않았습니다.",
     "page_description": "경고 규칙은 장치가 설정한 한도를 넘는 CPU, 메모리 또는 디스크 사용량을 보고하면 경고를 만듭니다. 원격 명령은 장치의 에이전트가 다음에 서버에 접속할 때 실행됩니다.",
     "rules_note": "규칙은 장치가 한도를 넘는 값을 보고할 때마다 경고를 만듭니다. 장치당 최대 5분에 한 번입니다.",
-    "alerts_note": "규칙이 만든 경고입니다(최신순). 누군가 확인했으면 경고를 확인 처리하세요.",
+    "alerts_note": "규칙이 만든 경고와 새 장치, 참가 요청, 반복된 로그인 실패에 대한 보안 알림입니다(최신순). 누군가 확인했으면 경고를 확인 처리하세요.",
     "commands_note": "명령은 장치의 에이전트가 접속할 때까지 서버에서 대기한 뒤 장치에서 실행됩니다. 에이전트가 결과를 보내면 여기에 표시됩니다.",
     "status": "상태",
     "device": "장치",
@@ -11011,6 +11014,31 @@
       "button": "끄기",
       "done": "완료되었습니다. {address}은(는) 더 이상 이 메일을 받지 않습니다. 관리자는 설정, 이메일에서 다시 켤 수 있습니다.",
       "invalid": "이 링크는 작동하지 않습니다. 메일에서 링크 전체를 브라우저에 복사하세요."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "{server}에 새 장치: {device}",
+      "new_devices_subject_many": "{server}에 새 장치 ({count}대)",
+      "new_devices_heading_one": "새 장치가 {server}에 참가했습니다",
+      "new_devices_heading_many": "새 장치들이 {server}에 참가했습니다",
+      "new_devices_lead": "새 장치에 관한 지난 메일 이후 이 장치들이 서버에 등록되었습니다. 모르는 장치가 있으면 장치 페이지에서 제거하세요.",
+      "new_devices_button": "장치 열기",
+      "join_requests_subject_one": "{device}이(가) {server} 참가를 기다리고 있습니다",
+      "join_requests_subject_many": "{server} 참가를 기다리는 장치가 있습니다 ({count}대)",
+      "join_requests_heading_one": "승인을 기다리는 장치가 있습니다",
+      "join_requests_heading_many": "승인을 기다리는 장치들이 있습니다",
+      "join_requests_lead": "참가 요청에 관한 지난 메일 이후 이 장치들이 서버 참가를 요청했습니다. 참가 요청에서 아는 장치는 승인하고 나머지는 거절하세요.",
+      "join_requests_button": "참가 요청 열기",
+      "failed_signins_subject": "{server}에서 로그인 실패가 반복되었습니다",
+      "failed_signins_heading": "반복된 로그인 실패",
+      "failed_signins_lead": "누군가 이 계정들에 대해, 또는 이 주소들에서 잠금이 허용하는 만큼 잘못된 비밀번호를 계속 시도했습니다. 이유를 모르겠다면 보안 감사에서 로그인 실패 기록을 확인하고 믿을 수 없는 주소를 차단하세요.",
+      "failed_signins_button": "보안 감사 열기",
+      "failed_signins_account": "이 계정에 대한 로그인 실패 {count}회",
+      "failed_signins_address": "이 주소에서의 로그인 실패 {count}회",
+      "more": "나머지 {count}개는 콘솔의 알림 및 자동화에 있습니다.",
+      "why_admin": "{server}의 관리자이므로 이 메일을 받았습니다.",
+      "why_alert": "이 주소가 메일 설정의 알림 주소여서 이 메일을 받았습니다.",
+      "turn_off": "아래 링크를 누르면 이 보안 알림을 포함해 이 주소로 오는 모든 알림 메일이 꺼집니다.",
+      "turn_off_nolink": "이메일 주소가 있는 모든 관리자 계정이 이 메일을 받습니다."
     }
   },
   "device_authorize": {
@@ -11317,6 +11345,15 @@
     "via_node": "연결 경로",
     "via_node_value": "릴레이 노드 {name}",
     "via_node_note": "이 장치의 사이트는 인터넷에 연결되지 않아 이 릴레이 노드를 통해서만 이 서버에 연결됩니다."
+  },
+  "security_alerts": {
+    "rule_new_device": "새 장치",
+    "rule_join_request": "참가 요청",
+    "rule_failed_signin": "반복된 로그인 실패",
+    "message_new_device": "새 장치 ({count}): {list}",
+    "message_join_request": "승인 대기 ({count}): {list}",
+    "message_failed_signin": "잠금 한도에 도달한 로그인 실패 ({count}): {list}",
+    "more": "외 {count}개"
   },
   "recordings": {
     "err_off": "이 컴퓨터는 녹화가 꺼져 있습니다.",

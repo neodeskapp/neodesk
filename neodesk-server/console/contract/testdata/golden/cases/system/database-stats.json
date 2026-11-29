@@ -414,6 +414,18 @@
       },
       {
        "count": 0,
+       "name": "integration_deliveries"
+      },
+      {
+       "count": 0,
+       "name": "integration_events"
+      },
+      {
+       "count": 0,
+       "name": "integration_targets"
+      },
+      {
+       "count": 0,
        "name": "known_browsers"
       },
       {
@@ -535,6 +547,10 @@
       {
        "count": 0,
        "name": "saved_reports"
+      },
+      {
+       "count": 0,
+       "name": "security_alert_items"
       },
       {
        "count": 0,

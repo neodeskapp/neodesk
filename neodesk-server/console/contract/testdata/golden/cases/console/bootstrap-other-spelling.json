@@ -424,6 +424,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -625,7 +626,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=c490c42cedb2879c"
+      "stringsUrl": "/api/console/strings/en?v=ac1903e2ececed99"
      },
      "nav": [
       {
@@ -1296,6 +1297,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -1497,7 +1499,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=c490c42cedb2879c"
+      "stringsUrl": "/api/console/strings/en?v=ac1903e2ececed99"
      },
      "nav": [
       {
@@ -2123,11 +2125,7 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate",
-      "recording.view",
-      "recording.download",
-      "recording.delete",
-      "recording.manage"
+      "user.impersonate"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

@@ -1,13 +1,16 @@
 <!--
   Settings › Branding › Client app (#client-app; the page /client-branding
-  before, which leads here): the name, contact details, accent colour and
-  logo that NeoDesk clients and support agents show. Its fields are part
-  of the Branding tab's draft ("client." fields of AppearanceForm), so the
-  tab's one save bar lists and saves them with the rest
-  (POST /api/client-branding for these). A preview (ClientAppPreview)
-  follows the fields as people type: in the tab's side column from 1200
-  px, at the end of the group below that. Clients pick changes up when they
-  next check in.
+  before, which leads here): the support contact that NeoDesk clients and
+  support agents show. Its fields are part of the Branding tab's draft
+  ("client." fields of AppearanceForm), so the tab's one save bar lists and
+  saves them with the rest (POST /api/client-branding for these). The
+  product name, the accent colour and the logo are the tab's own fields,
+  which the save gives the client app too (MergedClient); the client's
+  stored values of them stay in the draft without a row, so a save that
+  leaves them alone sends them back as they are. A preview
+  (ClientAppPreview) follows the fields as people type: in the tab's side
+  column from 1200 px, at the end of the group below that. Clients pick
+  changes up when they next check in.
 
   Needs branding.edit (both calls): without it the group is left out.
 -->
@@ -29,21 +32,10 @@
 
 <script lang="ts">
 	import { getClientBranding, saveClientBranding, type ClientBranding } from '#lib/api/clientBranding.ts';
-	import {
-		DEFAULT_ACCENT,
-		brandingPayload,
-		checkLogo,
-		isHex,
-		logoFromDataUrl,
-		logoSrc,
-		savedAt
-	} from '#lib/clients/branding.ts';
+	import { DEFAULT_ACCENT, brandingPayload, isHex, savedAt } from '#lib/clients/branding.ts';
 	import { around } from '#lib/clients/text.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
-	import Button from '#lib/ui/Button.svelte';
-	import ColorField from '#lib/ui/ColorField.svelte';
-	import FilePicker from '#lib/ui/FilePicker.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Time from '#lib/ui/Time.svelte';
@@ -75,10 +67,11 @@
 
 	let revision = $state('');
 	let loaded = $state(false);
+	// The fields are in the draft once the stored values are (register): until
+	// then they are disabled, as loading would replace what was typed, and
+	// after a failed load a save would not send them
+	let ready = $state(false);
 	let loadError = $state<string | null>(null);
-	let files = $state<FileList | null>(null);
-	let fileInput = $state<HTMLInputElement | null>(null);
-	let logoError = $state('');
 
 	const of = (what: string) => `${t('settings.branding.client_app')}: ${what}`;
 	const pictureWords = (v: unknown) => {
@@ -94,28 +87,33 @@
 		form.addPart(
 			{
 				prefix: CLIENT,
-				check: (v) =>
-					isHex(String(v['client.accent_color'] ?? '')) ? null : t('client_branding.accent_invalid'),
-				save: async (v, before) => {
+				// An empty accent gives the clients the default one
+				check: (v, merged) => {
+					const accent = merged.accent_color ?? String(v['client.accent_color'] ?? '');
+					return accent === '' || isHex(accent) ? null : t('client_branding.accent_invalid');
+				},
+				save: async (v, _before, merged) => {
 					const now = v as unknown as ClientValues;
-					const saved = await saveClientBranding(
-						brandingPayload({
-							company_name: now['client.company_name'],
-							support_contact: now['client.support_contact'],
-							phone: now['client.phone'],
-							email: now['client.email'],
-							website: now['client.website'],
-							accent_color: now['client.accent_color'],
-							logo: now['client.logo'],
-							clearLogo: !now['client.logo'] && !!before['client.logo']
-						})
-					).catch((err: unknown) => {
+					const body = {
+						company_name: merged.company_name ?? now['client.company_name'],
+						support_contact: now['client.support_contact'],
+						phone: now['client.phone'],
+						email: now['client.email'],
+						website: now['client.website'],
+						accent_color: merged.accent_color ?? now['client.accent_color'],
+						logo: merged.logo ?? now['client.logo'],
+						clearLogo: false
+					};
+					const saved = await saveClientBranding(brandingPayload(body)).catch((err: unknown) => {
 						throw new Error(
 							`${t('client_branding.save_failed')} ${err instanceof Error ? err.message : ''}`.trim()
 						);
 					});
 					revision = saved.revision;
-					if (fileInput) fileInput.value = '';
+					// What the client app has now, without a row of its own
+					setValue('client.company_name', body.company_name);
+					setValue('client.accent_color', body.accent_color || DEFAULT_ACCENT);
+					setValue('client.logo', body.logo);
 				}
 			},
 			{ ...valuesOf(b) },
@@ -137,8 +135,7 @@
 			const b = await getClientBranding();
 			revision = b.revision;
 			register(b);
-			if (fileInput) fileInput.value = '';
-			logoError = '';
+			ready = true;
 			loadError = null;
 		} catch (err) {
 			loadError = `${t('client_branding.load_failed')} ${err instanceof Error ? err.message : ''}`.trim();
@@ -151,33 +148,6 @@
 		void load();
 	});
 
-	/* ── Logo ── */
-
-	function onLogoFile() {
-		const file = files?.[0];
-		if (!file) return;
-		const problem = checkLogo(file);
-		if (problem) {
-			logoError = t(
-				problem === 'too_large' ? 'client_branding.logo_too_large' : 'client_branding.logo_invalid'
-			);
-			if (fileInput) fileInput.value = '';
-			return;
-		}
-		const reader = new FileReader();
-		reader.onload = () => {
-			setValue('client.logo', logoFromDataUrl(String(reader.result ?? ''), file.type));
-			logoError = '';
-		};
-		reader.onerror = () => (logoError = t('client_branding.logo_invalid'));
-		reader.readAsDataURL(file);
-	}
-
-	function clearLogo() {
-		setValue('client.logo', null);
-		if (fileInput) fileInput.value = '';
-	}
-
 	const undo = $derived(tf('settings.appearance.undo_change', 'Undo change'));
 	const edit = (field: keyof ClientValues) => ({
 		changed: draft.isChanged(field),
@@ -186,11 +156,6 @@
 	});
 	const text = (field: keyof ClientValues) => String(values[field] ?? '');
 
-	const accent = $derived(text('client.accent_color'));
-	const accentError = $derived(
-		draft.isChanged('client.accent_color') && !isHex(accent) ? t('client_branding.accent_invalid') : undefined
-	);
-	const logo = $derived(logoSrc(values['client.logo']));
 	const saved = $derived(savedAt(revision));
 </script>
 
@@ -217,20 +182,6 @@
 		{/snippet}
 		<h3 class="cb-sub" id="cb-contact-title">{t('client_branding.contact_title')}</h3>
 		<SettingRow
-			id="client-app-company"
-			label={t('client_branding.company_name')}
-			help={t('client_branding.company_hint')}
-			{...edit('client.company_name')}
-		>
-			{#snippet control(f)}<Input
-					id={f.id}
-					describedby={f.describedby}
-					maxlength={256}
-					class="wide-44"
-					bind:value={() => text('client.company_name'), (x) => setValue('client.company_name', x)}
-				/>{/snippet}
-		</SettingRow>
-		<SettingRow
 			id="client-app-support"
 			label={t('client_branding.support_contact')}
 			help={t('client_branding.support_hint')}
@@ -239,6 +190,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					maxlength={256}
 					class="wide-44"
 					bind:value={() => text('client.support_contact'), (x) => setValue('client.support_contact', x)}
@@ -253,6 +205,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="tel"
 					maxlength={256}
 					dir="ltr"
@@ -264,6 +217,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="email"
 					maxlength={256}
 					dir="ltr"
@@ -280,59 +234,13 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="url"
 					maxlength={512}
 					dir="ltr"
 					class="wide-44"
 					bind:value={() => text('client.website'), (x) => setValue('client.website', x)}
 				/>{/snippet}
-		</SettingRow>
-
-		<h3 class="cb-sub" id="cb-look-title">{t('client_branding.look_title')}</h3>
-		<SettingRow
-			id="client-app-accent"
-			label={t('client_branding.accent_color')}
-			help={t('client_branding.accent_hint')}
-			error={accentError}
-			{...edit('client.accent_color')}
-		>
-			{#snippet control(f)}
-				<ColorField
-					id={f.id}
-					describedby={f.describedby}
-					invalid={f.invalid}
-					label={t('client_branding.accent_color')}
-					bind:value={() => accent, (x) => setValue('client.accent_color', x)}
-				/>
-			{/snippet}
-		</SettingRow>
-		<SettingRow
-			id="client-app-logo"
-			label={t('client_branding.logo')}
-			help={t('client_branding.logo_hint')}
-			error={logoError || undefined}
-			{...edit('client.logo')}
-		>
-			{#snippet control(f)}
-				<div class="logo-current">
-					{#if logo}
-						<img src={logo} alt={t('client_branding.logo_preview_alt')} />
-						<Button size="sm" class="cb-clear-logo" onclick={clearLogo}
-							>{t('client_branding.clear_logo')}</Button
-						>
-					{:else}
-						<span class="text-muted">{t('client_branding.no_logo')}</span>
-					{/if}
-				</div>
-				<FilePicker
-					id={f.id}
-					describedby={f.describedby}
-					accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
-					bind:files
-					bind:element={fileInput}
-					onchange={onLogoFile}
-				/>
-			{/snippet}
 		</SettingRow>
 
 		<ClientAppPreview {form} place="group" />
@@ -354,23 +262,6 @@
 	}
 	.cb-revision:empty {
 		display: none;
-	}
-	.logo-current {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-3);
-		margin-bottom: var(--space-2);
-	}
-	.logo-current img {
-		display: block;
-		max-width: 160px;
-		max-height: 64px;
-		padding: var(--space-1);
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
-		background: var(--bg-subtle);
-		object-fit: contain;
 	}
 	:global(.client-branding-page .wide-44) {
 		max-width: 44ch;

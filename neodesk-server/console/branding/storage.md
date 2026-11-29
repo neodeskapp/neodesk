@@ -1,29 +1,73 @@
 # Where the branding lives
 
-## Two brandings that do not know each other
+## Two stores, one set of fields
 
-There are two things called branding, with separate storage and no code
-that copies one into the other:
+The branding is kept in two stores, which the server does not copy into
+each other:
 
 | | Console appearance (this package) | Client branding (the server) |
 |---|---|---|
-| What it is | How the web console looks: name, logo, theme, colours, wallpapers, sign-in page, custom CSS | What desktop clients show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
+| What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What desktop clients show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
 | Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_revision` in `server_config` |
 | Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`handleSaveBranding` in `api/branding_handlers.go`) |
-| Read by | the console and its pages, `/css/branding.css`, `/api/nd/appearance` | `GET /api/branding` of the Go API, the heartbeat of RustDesk clients |
-| Edited in | Settings, Appearance | Main, Client Branding (`/api/client-branding`, which only passes the request on to the Go API through `neodeskApi.getBranding` and `saveBranding`) |
-| Revision | `Service.Revision()`, from `MAX(updated_at)` of `branding_config` | `branding_revision`, written at every save |
+| Read by | the console and its pages, `/css/branding.css`, the mails, `/api/nd/appearance`, `/api/nd/branding` (name, accent) | `GET /api/branding` of the Go API, enrollment, pairing, the heartbeat of RustDesk clients, `/api/nd/branding` (support contact) |
+| Revision | `Service.Revision()`, a hash of the rows in effect | `branding_revision`, written at every save and at a switch of the mode |
 
-`spec/data.md` (open question 6) asked how the two are kept in line. The
-values are not: `brandingService.js` never called the Go API, and
-`branding_handlers.go` never reads `branding_config`. Changing the app
-name in the console does not change the company name clients see, and the
-other way round. What both obey is the branding mode (next section).
+Settings, Branding is the one place a hoster edits both, in custom mode.
+Each field exists once on that page, and a field both stores have writes
+to both. The browser does that: the tab's one Save sends the appearance
+to `POST /api/settings/branding` and then the client part to
+`POST /api/client-branding` (`AppearanceForm` in
+`web-ui/src/lib/settings/appearance-form.svelte.ts`).
+
+| Field | Console appearance | Client branding |
+|---|---|---|
+| Product name | `appName` | `company_name` |
+| Short description | `appDescription` | |
+| Logo for light backgrounds | `logoType`, `logoUrl` and the other logo settings | `logo`, when the picked file is PNG, JPEG or WebP of at most 512 KiB |
+| Logo for dark backgrounds | `logoDarkUrl` | |
+| Square icon | `iconUrl` | |
+| Logo for mails | `mailLogoUrl` | |
+| Accent colour | `colors.accentBlue` | `accent_color` |
+| Phone, e-mail, website, support contact | | `phone`, `email`, `website`, `support_contact` |
+| Footer text | `footerText` | |
+
+- The name and the accent go to the client branding when they change on
+  the page. A save of other fields leaves the client's own values alone,
+  so a server that had given its clients another name than its console
+  keeps it until the name is saved again; the page says so under the
+  name and the accent while they differ.
+- A new logo goes to the clients too when it fits the client branding's
+  limits (`brandingMaxLogoBytes` and `allowedLogoMimes` in
+  `api/branding_handlers.go`). Otherwise the clients keep their logo and
+  the row says so. There is no other way left to set the clients' logo.
+- The other colours of the console stay on the Appearance tab. The
+  accent colour applies in every theme, not only with the custom one
+  (`brandAccentCSS`), and the palettes `/console-boot.js` sends carry it.
+- A write past the settings page, such as `POST /api/branding` of the API
+  or a restored backup, changes one store only.
+
+The three pictures next to the logo are settings of the console
+appearance, uploads stored as the logo is
+(`POST /api/settings/branding/upload-logo?for=<setting>`, see Files):
+
+| Setting | Types | Used by |
+|---|---|---|
+| `logoDarkUrl` | the logo's | the sidebar, the sign-in page and the remote pages while the page is dark; without one the logo |
+| `iconUrl` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `faviconSvg`, then the NeoDesk mark |
+| `mailLogoUrl` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
+
+The icon does not reach the desktop clients yet: the client branding has
+no field for it.
+
 `GET /api/nd/branding` (`bd-api.routes.js:525`) answers desktop clients
-from the console side alone (`appName` as `company_name`,
-`colors.accentBlue` as `accent_color`) and never looks at the server's
-keys. Its `support_contact` reads a setting that does not exist and is
-always empty, while the server has a `branding_support_contact` (BUGS BR6).
+with the name and the accent of the console appearance (`appName` as
+`company_name`, `colors.accentBlue` as `accent_color`) and the support
+contact of the client branding (`branding_support_contact` as
+`support_contact`, `Service.ClientSupportContact`). The contact obeys the
+mode: the stored one in custom mode, empty in NeoDesk mode or when none is
+stored. When the appearance cannot be made, the route answers the
+defaults with an empty contact.
 
 ## The branding mode
 
@@ -39,7 +83,10 @@ and not in `branding_config`, because `server_config` is the one table
 both sides read: the API server answers `GET /api/branding` without the
 console, also on a server whose console is switched off, and the console
 works on the server's database and reads `server_config` in many places.
-Only the console writes it (`Service.SetMode`).
+Only the console writes it (`Service.SetMode`), from the mode control of
+Settings, Branding: `brandingMode` next to the settings in
+`POST /api/settings/branding`. A save of the settings never changes the
+mode, and neither does a save of the client branding.
 
 Who obeys it:
 
@@ -170,7 +217,7 @@ the collation of the database on PostgreSQL.
 
 | What | Where (Node) | Option |
 |---|---|---|
-| Logo and background pictures: `logo-<16 hex><ext>` (2 MB), `bg-<16 hex><ext>` (8 MB) | `<DATA_DIR>/uploads`, served as `/uploads/` | `UploadsDir` |
+| Logo, dark logo, icon, mail logo and background pictures: `logo-<16 hex><ext>` (2 MB), `bg-<16 hex><ext>` (8 MB) | `<DATA_DIR>/uploads`, served as `/uploads/` | `UploadsDir` |
 | Installed fonts: `<name>/font.css`, `<name>/<name>-<weight>.woff2` or `<name>/<name>.ttf`, `<name>/meta.json` for uploads | `<console>/public/fonts`, served as `/fonts/` | `FontsDir` |
 | An uploaded font before it is installed: `font-upload-<ms>.ttf` or `.woff2` | `<console>/data/tmp` | `TempDir` |
 | Optional list of more font families for the search | `<console>/data/google-fonts-cache.json` | `FontCacheFile` |

@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "帮助请求",
       "resubscribe": "重新开启",
       "resubscribe_label": "重新开启发往 {address} 的{kind}邮件",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "安全警报：新设备",
+      "preview_kind_security_alert_join_request": "安全警报：加入请求",
+      "preview_kind_security_alert_failed_signin": "安全警报：登录失败"
     },
     "ui": {
       "search_placeholder": "搜索设置…",
@@ -4638,7 +4641,7 @@
     "no_commands_sent": "尚未发送任何命令",
     "page_description": "当设备报告的 CPU、内存或磁盘使用量超过您设置的上限时，告警规则会产生告警。远程命令会在设备的代理下次连接服务器时执行。",
     "rules_note": "每当设备报告超过上限的数值时，规则就会产生告警，每台设备最多每 5 分钟一次。",
-    "alerts_note": "由您的规则产生的告警，最新的在前。有人查看后请确认告警。",
+    "alerts_note": "由您的规则产生的告警，以及关于新设备、加入请求和多次登录失败的安全警报，最新的在前。有人查看后请确认告警。",
     "commands_note": "命令会在服务器上等待，直到设备的代理连接，然后在设备上执行。代理回报后，结果会显示在这里。",
     "status": "状态",
     "device": "设备",
@@ -11011,6 +11014,31 @@
       "button": "关闭",
       "done": "完成。{address} 将不再收到这些邮件。管理员可在“设置”、“邮件”中重新开启。",
       "invalid": "这个链接无效。请把邮件中的完整链接复制到浏览器中。"
+    },
+    "security_alert": {
+      "new_devices_subject_one": "{server} 上的新设备：{device}",
+      "new_devices_subject_many": "{server} 上的新设备（{count} 台）",
+      "new_devices_heading_one": "有新设备加入了 {server}",
+      "new_devices_heading_many": "有多台新设备加入了 {server}",
+      "new_devices_lead": "自上一封新设备邮件以来，这些设备已在服务器上注册。如果您不认识其中某台设备，请在“设备”页面将其移除。",
+      "new_devices_button": "打开设备",
+      "join_requests_subject_one": "{device} 正在等待加入 {server}",
+      "join_requests_subject_many": "有设备正在等待加入 {server}（{count} 台）",
+      "join_requests_heading_one": "有一台设备正在等待批准",
+      "join_requests_heading_many": "有设备正在等待批准",
+      "join_requests_lead": "自上一封加入请求邮件以来，这些设备请求加入服务器。请在“加入请求”中批准您认识的设备，并拒绝其他设备。",
+      "join_requests_button": "打开加入请求",
+      "failed_signins_subject": "{server} 上多次登录失败",
+      "failed_signins_heading": "多次登录失败",
+      "failed_signins_lead": "有人在锁定允许的范围内，反复用错误的密码尝试登录这些账户，或从这些地址尝试登录。如果您不清楚原因，请在“安全审计”中查看登录失败记录，并封锁您不信任的地址。",
+      "failed_signins_button": "打开安全审计",
+      "failed_signins_account": "此账户登录失败 {count} 次",
+      "failed_signins_address": "此地址登录失败 {count} 次",
+      "more": "其余 {count} 项列在控制台的“警报与自动化”中。",
+      "why_admin": "您收到这封邮件，是因为您是 {server} 的管理员。",
+      "why_alert": "您收到这封邮件，是因为这是邮件设置中的警报地址。",
+      "turn_off": "下面的链接会关闭发往这个地址的所有警报邮件，包括这些安全警报。",
+      "turn_off_nolink": "每个设有电子邮件地址的管理员账户都会收到这些邮件。"
     }
   },
   "device_authorize": {
@@ -11317,6 +11345,15 @@
     "via_node": "连接途径",
     "via_node_value": "中继节点 {name}",
     "via_node_note": "它所在的站点无法访问互联网，因此只能通过这个中继节点连接到这台服务器。"
+  },
+  "security_alerts": {
+    "rule_new_device": "新设备",
+    "rule_join_request": "加入请求",
+    "rule_failed_signin": "多次登录失败",
+    "message_new_device": "新设备（{count}）：{list}",
+    "message_join_request": "等待批准（{count}）：{list}",
+    "message_failed_signin": "达到锁定上限的登录失败（{count}）：{list}",
+    "more": "以及另外 {count} 项"
   },
   "recordings": {
     "err_off": "此计算机的录制已关闭。",

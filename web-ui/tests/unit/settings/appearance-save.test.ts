@@ -12,7 +12,8 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
 		data: { appName: 'Desk', bgType: 'none', bgImageUrl: '' },
-		readability: null
+		readability: null,
+		mode: 'custom'
 	})),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),

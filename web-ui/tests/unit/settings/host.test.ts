@@ -100,7 +100,7 @@ describe('old links into settings', () => {
 		expect(placeOfId('login-promo-mode-selector')).toBe('brand');
 		expect(placeOfId('agent-show-powered')).toBe('brand');
 		expect(placeOfId('rdclient-bg-color')).toBe('brand');
-		expect(placeOfId('client-app-accent')).toBe('brand');
+		expect(placeOfId('brand-accent')).toBe('brand');
 		expect(placeOfId('color-accentBlue')).toBe('branding');
 		expect(placeOfId('font-body-search')).toBe('branding');
 		expect(placeOfId('branding-css')).toBe('branding');

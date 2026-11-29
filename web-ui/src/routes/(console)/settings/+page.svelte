@@ -197,6 +197,7 @@
 					can,
 					admin: isAdminRole(session.user?.role),
 					superAdmin: session.isSuperAdmin,
+					canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy,
 					current: tab,
 					locale: i18n.locale
 				})

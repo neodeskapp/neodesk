@@ -113,18 +113,65 @@ func (s *Service) storeUpload(prefix string, limit int64, mimeType string, conte
 	return name, nil
 }
 
+// pictureTypes are the settings that hold an uploaded picture of the
+// branding, each with the content types it takes. All of them are stored
+// as the logo is (StoreLogo, at most LogoMaxBytes):
+//
+//   - logoUrl, the logo, and logoDarkUrl, the logo for dark backgrounds:
+//     every picture type AcceptImageUpload takes;
+//   - iconUrl, the square icon (favicon): PNG or SVG;
+//   - mailLogoUrl, the logo for mails: PNG, JPEG or GIF, the types mail
+//     clients show (MailLogo).
+var pictureTypes = map[string][]string{
+	"logoUrl":     {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
+	"logoDarkUrl": {"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"},
+	"iconUrl":     {"image/png", "image/svg+xml"},
+	"mailLogoUrl": {"image/png", "image/jpeg", "image/gif"},
+}
+
+// PictureSetting reports whether target is a setting that holds an
+// uploaded picture: logoUrl, logoDarkUrl, iconUrl or mailLogoUrl.
+func PictureSetting(target string) bool {
+	_, ok := pictureTypes[target]
+	return ok
+}
+
+// AcceptPicture reports whether an upload of the content type mimeType,
+// as the client named it, may become the picture setting target.
+func AcceptPicture(target, mimeType string) bool {
+	for _, t := range pictureTypes[target] {
+		if t == mimeType {
+			return true
+		}
+	}
+	return false
+}
+
 // RemovePreviousLogo deletes the logo file the current settings point to
 // when it is one this service stored (logo-<16 hex>.<picture type> under
 // /uploads/), is a regular file, and is not newFileName. Failures are
 // ignored. The logo upload calls it after StoreLogo.
 func (s *Service) RemovePreviousLogo(newFileName string) {
-	logoURL := s.StoredBranding().Text("logoUrl")
-	if !strings.HasPrefix(logoURL, "/uploads/") {
+	s.RemovePreviousPicture("logoUrl", newFileName)
+}
+
+// RemovePreviousPicture is RemovePreviousLogo for any picture setting
+// (PictureSetting). A file that another picture setting points to too
+// stays.
+func (s *Service) RemovePreviousPicture(target, newFileName string) {
+	stored := s.StoredBranding()
+	logoURL := stored.Text(target)
+	if !PictureSetting(target) || !strings.HasPrefix(logoURL, "/uploads/") {
 		return
 	}
 	base := posixBasename(logoURL)
 	if !reManagedLogo.MatchString(base) || base == newFileName {
 		return
+	}
+	for other := range pictureTypes {
+		if other != target && stored.Text(other) == logoURL {
+			return
+		}
 	}
 	previous := filepath.Join(s.opts.UploadsDir, base)
 	if !exists(previous) {
@@ -313,33 +360,48 @@ func fontUploadFamily(family any, originalName string) string {
 	return trim(toString(or(family, basenameWithout(originalName, posixExtname(originalName)))))
 }
 
-// MailLogo is the logo an admin uploaded, for a mail to carry as an
-// inline image: its bytes and content type when the settings show an
-// uploaded PNG, JPEG or GIF (a file this service stored under /uploads/,
-// at most LogoMaxBytes). A linked logo, an SVG or a WebP is no mail logo
-// (mail clients don't show SVG or WebP, and a mail loads nothing from
-// elsewhere), and the answer is ok false.
+// MailLogo is the logo for a mail to carry as an inline image: its bytes
+// and content type. The logo for mails (mailLogoUrl) comes first; without
+// one it is the logo itself, when the settings show an uploaded logo
+// (logoType image). Either must be a PNG, JPEG or GIF this service stored
+// under /uploads/, at most LogoMaxBytes. A linked logo, an SVG or a WebP
+// is no mail logo (mail clients don't show SVG or WebP, and a mail loads
+// nothing from elsewhere), and the answer is ok false.
 func (s *Service) MailLogo() (data []byte, contentType string, ok bool) {
 	b := s.GetBranding()
+	mailTypes := map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
+	if data, contentType, ok = s.uploadedPicture(b.Text("mailLogoUrl"), mailTypes); ok {
+		return data, contentType, true
+	}
 	if b.Text("logoType") != "image" {
 		return nil, "", false
 	}
-	logoURL := b.Text("logoUrl")
-	if !strings.HasPrefix(logoURL, "/uploads/") || s.opts.UploadsDir == "" {
+	return s.uploadedPicture(b.Text("logoUrl"), mailTypes)
+}
+
+// Icon is the square icon (iconUrl) for /branding/favicon.svg: its bytes
+// and content type, when the settings in effect point to a PNG or SVG this
+// service stored under /uploads/, at most LogoMaxBytes. ok is false
+// otherwise.
+func (s *Service) Icon() (data []byte, contentType string, ok bool) {
+	return s.uploadedPicture(s.GetBranding().Text("iconUrl"),
+		map[string]string{".png": "image/png", ".svg": "image/svg+xml"})
+}
+
+// uploadedPicture reads a picture this service stored (logo-<16
+// hex>.<type> under /uploads/) when url points to one whose extension is
+// in types, a regular file of 1 to LogoMaxBytes bytes. The content type is
+// the extension's in types.
+func (s *Service) uploadedPicture(url string, types map[string]string) (data []byte, contentType string, ok bool) {
+	if !strings.HasPrefix(url, "/uploads/") || s.opts.UploadsDir == "" {
 		return nil, "", false
 	}
-	base := posixBasename(logoURL)
-	if !reManagedLogo.MatchString(base) {
+	base := posixBasename(url)
+	if !reManagedLogo.MatchString(base) || url != "/uploads/"+base {
 		return nil, "", false
 	}
-	switch strings.ToLower(filepath.Ext(base)) {
-	case ".png":
-		contentType = "image/png"
-	case ".jpg", ".jpeg":
-		contentType = "image/jpeg"
-	case ".gif":
-		contentType = "image/gif"
-	default:
+	contentType, ok = types[strings.ToLower(filepath.Ext(base))]
+	if !ok {
 		return nil, "", false
 	}
 	path := filepath.Join(s.opts.UploadsDir, base)

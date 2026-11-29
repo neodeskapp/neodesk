@@ -1,16 +1,27 @@
 <!--
-  Settings › Branding (?tab=brand): your name and logo, the footer, the
-  sign-in page with its slides and background, the download page, the
-  remote viewer's background, and the client app (ClientAppBranding). One
-  save model (PATTERN.md rule 1): every change, the client app's too,
-  collects in the save bar and goes out with Save. The appearance part is
-  saved whole with the Appearance tab's settings (AppearanceForm), the
-  client app's to its own address. The preview shows name and logo before
-  they are saved.
+  Settings › Branding (?tab=brand): first the branding mode (NeoDesk's own
+  or the hoster's, console/branding/storage.md). In custom mode: your name,
+  description, logos, icon and accent colour, the footer, the sign-in page
+  with its slides and background, the download page, the remote viewer's
+  background, and the client app's support contact (ClientAppBranding). In
+  NeoDesk mode the other groups are hidden and one line says the branding
+  is kept. One save model (PATTERN.md rule 1): every change, the mode and
+  the client app's too, collects in the save bar and goes out with Save.
+  The appearance part is saved whole with the Appearance tab's settings
+  (AppearanceForm), the client app's to its own address; the product name,
+  the accent colour and a logo that fits go to both (MergedClient). The
+  preview shows name and logo before they are saved.
+
+  The two "Powered by NeoDesk" switches show only on a server that may
+  hide the badge (canHidePoweredBy, the server's gate).
 
   Everyone may look; branding.edit may change (the rows are read-only
   otherwise, and the client app is left out). Element ids are the old
   page's, for links and the settings search.
+
+  Nothing can be changed before the appearance has loaded, or after it
+  failed to: the form then holds the defaults, loading replaces what it
+  holds, and a save would store the defaults over the branding.
 -->
 <script lang="ts">
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -34,6 +45,8 @@
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
 	import { AppearanceForm } from '../appearance-form.svelte.ts';
+	import { DEFAULT_ACCENT, expandHex, isHex as isClientHex } from '#lib/clients/branding.ts';
+	import ColorField from '#lib/ui/ColorField.svelte';
 	import {
 		DEFAULT_SLIDES,
 		LOGO_ICONS,
@@ -43,12 +56,15 @@
 		fileProblem,
 		isHex,
 		moveSlide,
+		type BrandingMode,
 		type LogoType,
 		type PromoMode
 	} from '../appearance.ts';
 	import BackgroundFields from '../BackgroundFields.svelte';
 	import ClientAppBranding from '../ClientAppBranding.svelte';
 	import ClientAppPreview from '../ClientAppPreview.svelte';
+	import PictureRow from '../PictureRow.svelte';
+	import { onNextFrame } from '../next-frame.svelte.ts';
 	import RangeField from '../RangeField.svelte';
 	import ThemePreview from '../ThemePreview.svelte';
 	import { readabilityText } from '../readability.ts';
@@ -71,6 +87,33 @@
 		onreset: draft.isChanged(field) ? () => draft.reset(field) : undefined,
 		resetLabel: undo
 	});
+
+	/* ── Mode ── */
+
+	const custom = $derived(values.brandingMode === 'custom');
+	// The groups of a custom branding show one frame after the mode (next-frame.svelte.ts)
+	const customShown = onNextFrame(() => custom);
+	const MODES: { value: BrandingMode; label: string; hint: string; noTranslate?: boolean }[] = $derived([
+		{ value: 'neodesk', label: 'NeoDesk', hint: t('branding.mode_neodesk_hint'), noTranslate: true },
+		{ value: 'custom', label: t('branding.mode_custom'), hint: t('branding.mode_custom_hint') }
+	]);
+	const canHide = $derived(form.canHidePoweredBy);
+
+	/* ── What the client app shows of the shared fields, while it differs ── */
+
+	const loaded = $derived(draft.loaded as Record<string, unknown>);
+	const clientName = $derived(String(loaded['client.company_name'] ?? '').trim());
+	const nameDiffers = $derived(
+		'client.company_name' in loaded && !!clientName && clientName !== String(loaded.appName ?? '').trim()
+	);
+	const colourOf = (v: unknown, fallback: string) => {
+		const c = String(v ?? '').trim();
+		return isClientHex(c) ? expandHex(c) : fallback;
+	};
+	const clientAccent = $derived(colourOf(loaded['client.accent_color'], DEFAULT_ACCENT));
+	const accentDiffers = $derived(
+		'client.accent_color' in loaded && clientAccent !== colourOf(loaded['colors.accentBlue'], DEFAULT_ACCENT)
+	);
 
 	/* ── Logo ── */
 
@@ -191,8 +234,12 @@
 				typeof window.matchMedia === 'function' &&
 				window.matchMedia('(prefers-color-scheme: dark)').matches);
 		const out: Record<string, string> = { ...((dark ? theme.palettes.dark : theme.palettes.light) ?? {}) };
+		if (!custom) return out;
 		if (v.themeMode === 'custom')
-			for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
+			for (const [k, c] of Object.entries(v.colors))
+				if (isHex(c)) out[k] = c.trim();
+				// the accent colour is the brand's: it applies in every theme
+				else if (isHex(v.colors.accentBlue)) out.accentBlue = v.colors.accentBlue.trim();
 		return out;
 	});
 
@@ -204,12 +251,17 @@
 	});
 
 	const sections = $derived([
-		{ id: 'branding-identity', label: t('settings.appearance.identity') },
-		{ id: 'branding-footer', label: t('branding.footer_title') },
-		{ id: 'branding-login', label: t('branding.login_title') },
-		{ id: 'branding-agent', label: t('branding.companion_page_title') },
-		{ id: 'branding-viewer', label: t('settings.appearance.viewer') },
-		...(canEdit ? [{ id: 'client-app', label: t('settings.branding.client_app') }] : [])
+		{ id: 'branding-mode', label: t('branding.mode_title') },
+		...(custom
+			? [
+					{ id: 'branding-identity', label: t('settings.appearance.identity') },
+					{ id: 'branding-footer', label: t('branding.footer_title') },
+					{ id: 'branding-login', label: t('branding.login_title') },
+					{ id: 'branding-agent', label: t('branding.companion_page_title') },
+					{ id: 'branding-viewer', label: t('settings.appearance.viewer') },
+					...(canEdit ? [{ id: 'client-app', label: t('settings.branding.client_app') }] : [])
+				]
+			: [])
 	]);
 	const consolePreview = $derived(tf('settings.brand.console_preview', 'Console preview'));
 </script>
@@ -225,16 +277,17 @@
 			'The console with the choices on this page. After you save, everyone sees them the next time they load a page.'
 		)}
 	</p>
+	<!-- In NeoDesk mode the console shows NeoDesk's own branding -->
 	<ThemePreview
 		palette={previewPalette}
 		mode={v.themeMode}
-		name={v.appName}
-		logoType={v.logoType}
-		logoSrc={pendingLogoUrl || v.logoUrl}
-		fontHeading={v.fontHeading}
-		fontBody={v.fontBody}
+		name={custom ? v.appName : 'NeoDesk'}
+		logoType={custom ? v.logoType : 'default'}
+		logoSrc={custom ? pendingLogoUrl || v.logoUrl : ''}
+		fontHeading={custom ? v.fontHeading : ''}
+		fontBody={custom ? v.fontBody : ''}
 	/>
-	{#if canEdit}<ClientAppPreview {form} place="side" />{/if}
+	{#if canEdit && custom}<ClientAppPreview {form} place="side" />{/if}
 {/snippet}
 
 {#snippet top()}
@@ -264,413 +317,604 @@
 	{bar}
 	class="branding-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded}>
+	<fieldset
+		class="branding-form"
+		disabled={!canEdit || !form.loaded}
+		aria-busy={!form.loaded || (custom && !customShown.on)}
+	>
 		<legend class="sr-only">{t('settings.tab_brand')}</legend>
 
-		<SettingsGroup
-			id="branding-identity"
-			title={t('settings.appearance.identity')}
-			description={t('branding.identity_desc')}
-		>
-			<SettingRow
-				id="brand-name"
-				label={t('branding.app_name')}
-				help={tf(
-					'settings.brand.name_help',
-					'Shown in the sidebar, the browser tab and on the sign-in page. Empty uses NeoDesk.'
-				)}
-				{...edit('appName')}
-			>
-				{#snippet control(f)}<Input
-						id={f.id}
-						describedby={f.describedby}
-						maxlength={50}
-						bind:value={() => text('appName'), (x) => setValue('appName', x)}
-					/>{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="logo-type"
-				label={t('branding.logo_title')}
-				help={t('branding.logo_desc')}
-				group
-				{...edit('logoType')}
-			>
+		<SettingsGroup id="branding-mode" title={t('branding.mode_title')} description={t('branding.mode_desc')}>
+			<SettingRow id="branding-mode-choice" label={t('settings.tab_brand')} group {...edit('brandingMode')}>
 				{#snippet control(f)}
 					<div
-						class="radio-row"
+						class="mode-choice"
 						role="radiogroup"
 						id={f.id}
 						aria-labelledby={f.labelledby}
 						aria-describedby={f.describedby}
 					>
-						{#each LOGO_TYPES_LIST as kind (kind)}
+						{#each MODES as mode (mode.value)}
 							<Radio
-								name="logo-type"
-								value={kind}
-								group={v.logoType}
-								onchange={() => setValue('logoType', kind)}
-								label={t(LOGO_LABEL[kind])}
-								aria-controls={kind === 'default' ? undefined : `logo-${kind}-panel`}
-							/>
-						{/each}
-					</div>
-				{/snippet}
-			</SettingRow>
-			<ShowWhen id="logo-text-panel" when={v.logoType === 'text'}>
-				<SettingRow
-					id="logo-text-input"
-					label={t('branding.logo_text')}
-					help={t('branding.logo_text_hint')}
-					error={form.refusedAt('logoText')}
-					{...edit('logoText')}
-				>
-					{#snippet control(f)}<Input
-							id={f.id}
-							describedby={f.describedby}
-							invalid={f.invalid}
-							maxlength={30}
-							bind:value={() => text('logoText'), (x) => setValue('logoText', x)}
-						/>{/snippet}
-				</SettingRow>
-				<SettingRow
-					id="logo-text-accent"
-					label={t('branding.logo_text_accent')}
-					help={t('branding.logo_text_accent_hint')}
-					{...edit('logoTextAccent')}
-				>
-					{#snippet control(f)}<Input
-							id={f.id}
-							describedby={f.describedby}
-							maxlength={30}
-							bind:value={() => text('logoTextAccent'), (x) => setValue('logoTextAccent', x)}
-						/>{/snippet}
-				</SettingRow>
-			</ShowWhen>
-			<ShowWhen id="logo-icon-panel" when={v.logoType === 'icon'}>
-				<SettingRow
-					id="logo-icon-name"
-					label={t('branding.logo_icon_name')}
-					help={t('branding.logo_icon_hint')}
-					error={form.refusedAt('logoIcon')}
-					{...edit('logoIcon')}
-				>
-					{#snippet control(f)}<Select
-							id={f.id}
-							describedby={f.describedby}
-							invalid={f.invalid}
-							bind:value={() => text('logoIcon'), (x) => setValue('logoIcon', x)}
-							options={[
-								// A stored name the icon font lacks stays visible, so the refusal can name it
-								...(LOGO_ICONS.includes(v.logoIcon) ? [] : [{ value: v.logoIcon, label: v.logoIcon }]),
-								...LOGO_ICONS.map((name) => ({ value: name, label: name }))
-							]}
-						/>{/snippet}
-				</SettingRow>
-			</ShowWhen>
-			<ShowWhen id="logo-svg-panel" when={v.logoType === 'svg'}>
-				<SettingRow
-					id="logo-svg-input"
-					class="is-wide"
-					label={t('branding.logo_svg_code')}
-					help={t('branding.logo_svg_hint')}
-					error={form.refusedAt('logoSvg')}
-					{...edit('logoSvg')}
-				>
-					{#snippet control(f)}<Textarea
-							id={f.id}
-							describedby={f.describedby}
-							invalid={f.invalid}
-							class="mono"
-							rows={6}
-							bind:value={() => text('logoSvg'), (x) => setValue('logoSvg', x)}
-						/>{/snippet}
-				</SettingRow>
-			</ShowWhen>
-			<ShowWhen id="logo-image-panel" when={v.logoType === 'image'}>
-				<SettingRow
-					id="logo-image-file"
-					label={t('branding.logo_image_upload')}
-					help="{t('branding.logo_image_hint')} {t('settings.appearance.logo_upload_effect')}"
-					error={logoProblem || undefined}
-					{...edit('logoUpload')}
-				>
-					{#snippet control(f)}
-						<FilePicker
-							id={f.id}
-							accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
-							bind:files={logoFiles}
-							bind:element={logoPicker}
-							describedby={f.describedby}
-							onchange={onLogoFile}
-						/>
-						{#if form.pendingLogo}<p class="row-line" id="logo-file-name">
-								{t('settings.appearance.logo_pending', { name: form.pendingLogo.name })}
-							</p>{/if}
-					{/snippet}
-				</SettingRow>
-				<SettingRow
-					id="logo-image-url"
-					label={t('branding.logo_image_url')}
-					help={t('branding.logo_image_url_hint')}
-					error={form.refusedAt('logoUrl')}
-					{...edit('logoUrl')}
-				>
-					{#snippet control(f)}<Input
-							id={f.id}
-							describedby={f.describedby}
-							invalid={f.invalid}
-							bind:value={() => text('logoUrl'), (x) => setValue('logoUrl', x)}
-						/>{/snippet}
-				</SettingRow>
-			</ShowWhen>
-		</SettingsGroup>
-
-		<SettingsGroup
-			id="branding-footer"
-			title={t('branding.footer_title')}
-			description={t('branding.footer_desc')}
-		>
-			<SettingRow
-				id="footer-text"
-				label={t('branding.footer_text')}
-				help={tf(
-					'settings.brand.footer_help',
-					'For example a copyright notice or your company name. Empty shows no text.'
-				)}
-				{...edit('footerText')}
-			>
-				{#snippet control(f)}<Input
-						id={f.id}
-						describedby={f.describedby}
-						maxlength={200}
-						bind:value={() => text('footerText'), (x) => setValue('footerText', x)}
-					/>{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="show-powered"
-				label={t('branding.show_powered')}
-				help={t('branding.show_powered_hint')}
-				checked={v.showPoweredBy}
-				onchange={(on) => setValue('showPoweredBy', on)}
-				disabled={!canEdit}
-				{...edit('showPoweredBy')}
-			/>
-		</SettingsGroup>
-
-		<SettingsGroup
-			id="branding-login"
-			title={t('branding.login_title')}
-			description={t('branding.login_desc')}
-		>
-			<SettingRow
-				id="login-title"
-				label={t('branding.login_heading')}
-				help={tf(
-					'settings.brand.login_title_help',
-					'The big line on the sign-in page. Empty shows "{text}".',
-					{
-						text: t('auth.login_title')
-					}
-				)}
-				{...edit('loginTitle')}
-			>
-				{#snippet control(f)}<Input
-						id={f.id}
-						describedby={f.describedby}
-						maxlength={80}
-						bind:value={() => text('loginTitle'), (x) => setValue('loginTitle', x)}
-					/>{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="login-subtitle"
-				label={t('branding.login_subheading')}
-				help={tf('settings.brand.login_subtitle_help', 'A line under the heading. Empty shows none.')}
-				{...edit('loginSubtitle')}
-			>
-				{#snippet control(f)}<Input
-						id={f.id}
-						describedby={f.describedby}
-						maxlength={160}
-						bind:value={() => text('loginSubtitle'), (x) => setValue('loginSubtitle', x)}
-					/>{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="login-promo-mode-selector"
-				label={t('branding.login_promo_mode')}
-				help={t('branding.login_promo_mode_hint')}
-				group
-				{...edit('loginPromoMode')}
-			>
-				{#snippet control(f)}
-					<div
-						class="radio-row"
-						role="radiogroup"
-						id={f.id}
-						aria-labelledby={f.labelledby}
-						aria-describedby={f.describedby}
-					>
-						{#each PROMO as mode (mode.value)}
-							<Radio
-								name="login-promo-mode"
+								name="branding-mode"
 								value={mode.value}
-								group={v.loginPromoMode}
-								onchange={() => setValue('loginPromoMode', mode.value)}
-								label={t(mode.label)}
-								aria-controls={mode.value === 'slides' ? 'login-slides-panel' : 'login-bg-config'}
+								group={values.brandingMode as BrandingMode}
+								onchange={() => setValue('brandingMode', mode.value)}
+								label={mode.label}
+								hint={mode.hint}
+								noTranslateLabel={mode.noTranslate}
+								aria-controls={mode.value === 'custom' ? 'branding-custom' : undefined}
 							/>
 						{/each}
 					</div>
 				{/snippet}
 			</SettingRow>
-			<ShowWhen id="login-slides-panel" when={v.loginPromoMode === 'slides'}>
+			{#if !custom}<p class="mode-kept" id="branding-mode-kept">{t('branding.mode_kept')}</p>{/if}
+		</SettingsGroup>
+
+		<div class="branding-custom" id="branding-custom" hidden={!customShown.on}>
+			<SettingsGroup
+				id="branding-identity"
+				title={t('settings.appearance.identity')}
+				description={t('branding.identity_desc')}
+			>
 				<SettingRow
-					id="login-slides-list"
-					class="is-wide"
-					label={t('branding.login_slides_title')}
-					help="{t('branding.login_slides_desc')} {t('branding.login_slides_max')}"
+					id="brand-name"
+					label={t('branding.app_name')}
+					help={tf(
+						'settings.brand.product_name_help',
+						'Shown in the console, in mails, on the pages your customers see and in the desktop client. Empty uses NeoDesk.'
+					)}
+					{...edit('appName')}
+				>
+					{#snippet control(f)}<Input
+							id={f.id}
+							describedby={f.describedby}
+							maxlength={50}
+							bind:value={() => text('appName'), (x) => setValue('appName', x)}
+						/>
+						{#if nameDiffers && !draft.isChanged('appName')}<p class="row-line" id="brand-name-client">
+								{tf(
+									'settings.brand.client_name_differs',
+									'Desktop clients still show "{name}" until you save a name here.',
+									{ name: clientName }
+								)}
+							</p>{/if}{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="brand-description"
+					label={t('branding.description')}
+					help={t('branding.description_hint')}
+					{...edit('appDescription')}
+				>
+					{#snippet control(f)}<Input
+							id={f.id}
+							describedby={f.describedby}
+							maxlength={120}
+							bind:value={() => text('appDescription'), (x) => setValue('appDescription', x)}
+						/>{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="logo-type"
+					label={t('branding.logo_title')}
+					help={t('branding.logo_desc')}
 					group
-					{...edit('loginSlides')}
+					{...edit('logoType')}
 				>
 					{#snippet control(f)}
-						<ol
-							class="slides"
-							role="list"
+						<div
+							class="radio-row"
+							role="radiogroup"
 							id={f.id}
 							aria-labelledby={f.labelledby}
 							aria-describedby={f.describedby}
 						>
-							{#each slides as slide, i (slide.id)}
-								{@const p = `login-slide-${i}`}
-								{@const shownTitle = builtIn(slide.slideKey, 'title')}
-								{@const shownBody = builtIn(slide.slideKey, 'body')}
-								<li class="slide">
-									<div class="slide-head">
-										<h4>{t('settings.appearance.slide_n', { n: i + 1 })}</h4>
-										<div class="inline-controls">
-											<Button size="sm" id="{p}-up" disabled={i === 0} onclick={() => move(i, -1)}
-												>{t('branding.login_slide_move_up')}</Button
-											>
-											<Button
-												size="sm"
-												id="{p}-down"
-												disabled={i >= slides.length - 1}
-												onclick={() => move(i, 1)}>{t('branding.login_slide_move_down')}</Button
-											>
-											<Button
-												size="sm"
-												variant="danger-quiet"
-												disabled={slides.length <= 1}
-												onclick={() => removeSlide(i)}>{t('branding.login_slides_remove')}</Button
-											>
-										</div>
-									</div>
-									<!-- Two fields a line where there is room: picture and its address, then title and text -->
-									<div class="slide-fields">
-										<Field
-											id="{p}-file"
-											label={t('branding.login_slide_image')}
-											hint={tf(
-												'settings.brand.slide_upload_help',
-												'Uploaded when you pick it and used once you save.'
-											)}
-										>
-											{#snippet children(ff)}<FilePicker
-													id={ff.id}
-													describedby={ff.describedby}
-													accept="image/png,image/jpeg,image/webp,image/gif"
-													onchange={(e) => void onSlideFile(i, e.currentTarget)}
-												/>{/snippet}
-										</Field>
-										<Field
-											id="{p}-url"
-											label={t('branding.bg_image_url')}
-											hint={tf(
-												'settings.brand.slide_url_help',
-												'Filled in when you upload a picture. An address on this server, for example /img/login-slides/free.jpg.'
-											)}
-											error={form.refusedAt(`loginSlides.${i}.imageUrl`)}
-										>
-											{#snippet children(ff)}<Input {...ff} bind:value={slide.imageUrl} />{/snippet}
-										</Field>
-										<Field
-											id="{p}-title"
-											label={t('branding.login_slide_title')}
-											hint={shownTitle
-												? tf('settings.brand.slide_empty_shows', 'Empty shows "{text}".', {
-														text: shownTitle
-													})
-												: undefined}
-											error={form.refusedAt(`loginSlides.${i}.title`)}
-										>
-											{#snippet children(ff)}<Input
-													{...ff}
-													maxlength={120}
-													bind:value={slide.title}
-												/>{/snippet}
-										</Field>
-										<Field
-											id="{p}-body"
-											label={t('branding.login_slide_body')}
-											hint={shownBody
-												? tf('settings.brand.slide_empty_shows', 'Empty shows "{text}".', { text: shownBody })
-												: undefined}
-											error={form.refusedAt(`loginSlides.${i}.body`)}
-										>
-											{#snippet children(ff)}<Textarea
-													{...ff}
-													rows={2}
-													maxlength={400}
-													bind:value={slide.body}
-												/>{/snippet}
-										</Field>
-										<div class="form-group">
-											<label class="form-label" for="{p}-overlay">{t('branding.bg_overlay')}</label>
-											<RangeField
-												id="{p}-overlay"
-												unit="%"
-												min={0}
-												max={90}
-												step={5}
-												bind:value={slide.overlay}
-											/>
-										</div>
-									</div>
-								</li>
+							{#each LOGO_TYPES_LIST as kind (kind)}
+								<Radio
+									name="logo-type"
+									value={kind}
+									group={v.logoType}
+									onchange={() => setValue('logoType', kind)}
+									label={t(LOGO_LABEL[kind])}
+									aria-controls={kind === 'default' ? undefined : `logo-${kind}-panel`}
+								/>
 							{/each}
-						</ol>
-						<div class="inline-controls">
-							<Button
-								icon="add"
-								id="login-slides-add"
-								disabled={slides.length >= MAX_SLIDES}
-								onclick={addSlide}>{t('branding.login_slides_add')}</Button
-							>
-							<Button id="login-slides-restore" onclick={restoreSlides}
-								>{t('branding.login_slides_restore')}</Button
-							>
 						</div>
 					{/snippet}
 				</SettingRow>
-			</ShowWhen>
-			<ShowWhen id="login-bg-config" when={v.loginPromoMode !== 'slides'}>
+				<ShowWhen id="logo-text-panel" when={v.logoType === 'text'}>
+					<SettingRow
+						id="logo-text-input"
+						label={t('branding.logo_text')}
+						help={t('branding.logo_text_hint')}
+						error={form.refusedAt('logoText')}
+						{...edit('logoText')}
+					>
+						{#snippet control(f)}<Input
+								id={f.id}
+								describedby={f.describedby}
+								invalid={f.invalid}
+								maxlength={30}
+								bind:value={() => text('logoText'), (x) => setValue('logoText', x)}
+							/>{/snippet}
+					</SettingRow>
+					<SettingRow
+						id="logo-text-accent"
+						label={t('branding.logo_text_accent')}
+						help={t('branding.logo_text_accent_hint')}
+						{...edit('logoTextAccent')}
+					>
+						{#snippet control(f)}<Input
+								id={f.id}
+								describedby={f.describedby}
+								maxlength={30}
+								bind:value={() => text('logoTextAccent'), (x) => setValue('logoTextAccent', x)}
+							/>{/snippet}
+					</SettingRow>
+				</ShowWhen>
+				<ShowWhen id="logo-icon-panel" when={v.logoType === 'icon'}>
+					<SettingRow
+						id="logo-icon-name"
+						label={t('branding.logo_icon_name')}
+						help={t('branding.logo_icon_hint')}
+						error={form.refusedAt('logoIcon')}
+						{...edit('logoIcon')}
+					>
+						{#snippet control(f)}<Select
+								id={f.id}
+								describedby={f.describedby}
+								invalid={f.invalid}
+								bind:value={() => text('logoIcon'), (x) => setValue('logoIcon', x)}
+								options={[
+									// A stored name the icon font lacks stays visible, so the refusal can name it
+									...(LOGO_ICONS.includes(v.logoIcon) ? [] : [{ value: v.logoIcon, label: v.logoIcon }]),
+									...LOGO_ICONS.map((name) => ({ value: name, label: name }))
+								]}
+							/>{/snippet}
+					</SettingRow>
+				</ShowWhen>
+				<ShowWhen id="logo-svg-panel" when={v.logoType === 'svg'}>
+					<SettingRow
+						id="logo-svg-input"
+						class="is-wide"
+						label={t('branding.logo_svg_code')}
+						help={t('branding.logo_svg_hint')}
+						error={form.refusedAt('logoSvg')}
+						{...edit('logoSvg')}
+					>
+						{#snippet control(f)}<Textarea
+								id={f.id}
+								describedby={f.describedby}
+								invalid={f.invalid}
+								class="mono"
+								rows={6}
+								bind:value={() => text('logoSvg'), (x) => setValue('logoSvg', x)}
+							/>{/snippet}
+					</SettingRow>
+				</ShowWhen>
+				<ShowWhen id="logo-image-panel" when={v.logoType === 'image'}>
+					<SettingRow
+						id="logo-image-file"
+						label={t('branding.logo_image_upload')}
+						help="{t('branding.logo_image_hint')} {t('settings.appearance.logo_upload_effect')}"
+						error={logoProblem || undefined}
+						{...edit('logoUpload')}
+					>
+						{#snippet control(f)}
+							<FilePicker
+								id={f.id}
+								accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+								bind:files={logoFiles}
+								bind:element={logoPicker}
+								describedby={f.describedby}
+								onchange={onLogoFile}
+							/>
+							{#if form.pendingLogo}<p class="row-line" id="logo-file-name">
+									{t('settings.appearance.logo_pending', { name: form.pendingLogo.name })}
+								</p>{/if}
+							{#if form.logoUnfitForClient}<p class="row-line" id="logo-client-unfit">
+									{t('branding.client_logo_unfit')}
+								</p>{/if}
+						{/snippet}
+					</SettingRow>
+					<SettingRow
+						id="logo-image-url"
+						label={t('branding.logo_image_url')}
+						help={t('branding.logo_image_url_hint')}
+						error={form.refusedAt('logoUrl')}
+						{...edit('logoUrl')}
+					>
+						{#snippet control(f)}<Input
+								id={f.id}
+								describedby={f.describedby}
+								invalid={f.invalid}
+								bind:value={() => text('logoUrl'), (x) => setValue('logoUrl', x)}
+							/>{/snippet}
+					</SettingRow>
+				</ShowWhen>
+				<!-- A picture logo can have a second picture for dark backgrounds -->
+				<ShowWhen id="logo-dark-panel" when={v.logoType === 'image' || v.logoType === 'svg'}>
+					<PictureRow
+						{form}
+						field="logoDarkUrl"
+						id="logo-dark"
+						label={t('branding.logo_dark')}
+						help={t('branding.logo_dark_hint')}
+						disabled={!canEdit}
+						dark
+					/>
+				</ShowWhen>
+				<PictureRow
+					{form}
+					field="iconUrl"
+					id="brand-icon"
+					label={t('branding.icon')}
+					help={t('branding.icon_hint')}
+					disabled={!canEdit}
+				/>
+				<PictureRow
+					{form}
+					field="mailLogoUrl"
+					id="mail-logo"
+					label={t('branding.mail_logo')}
+					help={t('branding.mail_logo_hint')}
+					disabled={!canEdit}
+				/>
+				<SettingRow
+					id="brand-accent"
+					label={t('client_branding.accent_color')}
+					help={tf(
+						'settings.brand.accent_help',
+						'Buttons, links and highlights in the console, the mails and the desktop client. Empty uses the NeoDesk colors. More colors are on the Appearance tab.'
+					)}
+					error={form.refusedAt('colors.accentBlue')}
+					{...edit('colors.accentBlue')}
+				>
+					{#snippet control(f)}
+						<ColorField
+							id={f.id}
+							describedby={f.describedby}
+							invalid={f.invalid}
+							disabled={!canEdit}
+							label={t('client_branding.accent_color')}
+							bind:value={() => text('colors.accentBlue'), (c) => setValue('colors.accentBlue', c)}
+						/>
+						{#if accentDiffers && !draft.isChanged('colors.accentBlue')}<p
+								class="row-line"
+								id="brand-accent-client"
+							>
+								{tf(
+									'settings.brand.client_accent_differs',
+									'Desktop clients still use {color} until you save an accent color here.',
+									{ color: clientAccent }
+								)}
+							</p>{/if}
+					{/snippet}
+				</SettingRow>
+			</SettingsGroup>
+
+			<SettingsGroup
+				id="branding-footer"
+				title={t('branding.footer_title')}
+				description={t('branding.footer_desc')}
+			>
+				<SettingRow
+					id="footer-text"
+					label={t('branding.footer_text')}
+					help={tf(
+						'settings.brand.footer_help',
+						'For example a copyright notice or your company name. Empty shows no text.'
+					)}
+					{...edit('footerText')}
+				>
+					{#snippet control(f)}<Input
+							id={f.id}
+							describedby={f.describedby}
+							maxlength={200}
+							bind:value={() => text('footerText'), (x) => setValue('footerText', x)}
+						/>{/snippet}
+				</SettingRow>
+				{#if canHide}
+					<SettingRow
+						id="show-powered"
+						label={t('branding.show_powered')}
+						help={t('branding.show_powered_hint')}
+						checked={v.showPoweredBy}
+						onchange={(on) => setValue('showPoweredBy', on)}
+						disabled={!canEdit}
+						{...edit('showPoweredBy')}
+					/>
+				{/if}
+			</SettingsGroup>
+
+			<SettingsGroup
+				id="branding-login"
+				title={t('branding.login_title')}
+				description={t('branding.login_desc')}
+			>
+				<SettingRow
+					id="login-title"
+					label={t('branding.login_heading')}
+					help={tf(
+						'settings.brand.login_title_help',
+						'The big line on the sign-in page. Empty shows "{text}".',
+						{
+							text: t('auth.login_title')
+						}
+					)}
+					{...edit('loginTitle')}
+				>
+					{#snippet control(f)}<Input
+							id={f.id}
+							describedby={f.describedby}
+							maxlength={80}
+							bind:value={() => text('loginTitle'), (x) => setValue('loginTitle', x)}
+						/>{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="login-subtitle"
+					label={t('branding.login_subheading')}
+					help={tf('settings.brand.login_subtitle_help', 'A line under the heading. Empty shows none.')}
+					{...edit('loginSubtitle')}
+				>
+					{#snippet control(f)}<Input
+							id={f.id}
+							describedby={f.describedby}
+							maxlength={160}
+							bind:value={() => text('loginSubtitle'), (x) => setValue('loginSubtitle', x)}
+						/>{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="login-promo-mode-selector"
+					label={t('branding.login_promo_mode')}
+					help={t('branding.login_promo_mode_hint')}
+					group
+					{...edit('loginPromoMode')}
+				>
+					{#snippet control(f)}
+						<div
+							class="radio-row"
+							role="radiogroup"
+							id={f.id}
+							aria-labelledby={f.labelledby}
+							aria-describedby={f.describedby}
+						>
+							{#each PROMO as mode (mode.value)}
+								<Radio
+									name="login-promo-mode"
+									value={mode.value}
+									group={v.loginPromoMode}
+									onchange={() => setValue('loginPromoMode', mode.value)}
+									label={t(mode.label)}
+									aria-controls={mode.value === 'slides' ? 'login-slides-panel' : 'login-bg-config'}
+								/>
+							{/each}
+						</div>
+					{/snippet}
+				</SettingRow>
+				<ShowWhen id="login-slides-panel" when={v.loginPromoMode === 'slides'}>
+					<SettingRow
+						id="login-slides-list"
+						class="is-wide"
+						label={t('branding.login_slides_title')}
+						help="{t('branding.login_slides_desc')} {t('branding.login_slides_max')}"
+						group
+						{...edit('loginSlides')}
+					>
+						{#snippet control(f)}
+							<ol
+								class="slides"
+								role="list"
+								id={f.id}
+								aria-labelledby={f.labelledby}
+								aria-describedby={f.describedby}
+							>
+								{#each slides as slide, i (slide.id)}
+									{@const p = `login-slide-${i}`}
+									{@const shownTitle = builtIn(slide.slideKey, 'title')}
+									{@const shownBody = builtIn(slide.slideKey, 'body')}
+									<li class="slide">
+										<div class="slide-head">
+											<h4>{t('settings.appearance.slide_n', { n: i + 1 })}</h4>
+											<div class="inline-controls">
+												<Button size="sm" id="{p}-up" disabled={i === 0} onclick={() => move(i, -1)}
+													>{t('branding.login_slide_move_up')}</Button
+												>
+												<Button
+													size="sm"
+													id="{p}-down"
+													disabled={i >= slides.length - 1}
+													onclick={() => move(i, 1)}>{t('branding.login_slide_move_down')}</Button
+												>
+												<Button
+													size="sm"
+													variant="danger-quiet"
+													disabled={slides.length <= 1}
+													onclick={() => removeSlide(i)}>{t('branding.login_slides_remove')}</Button
+												>
+											</div>
+										</div>
+										<!-- Two fields a line where there is room: picture and its address, then title and text -->
+										<div class="slide-fields">
+											<Field
+												id="{p}-file"
+												label={t('branding.login_slide_image')}
+												hint={tf(
+													'settings.brand.slide_upload_help',
+													'Uploaded when you pick it and used once you save.'
+												)}
+											>
+												{#snippet children(ff)}<FilePicker
+														id={ff.id}
+														describedby={ff.describedby}
+														accept="image/png,image/jpeg,image/webp,image/gif"
+														onchange={(e) => void onSlideFile(i, e.currentTarget)}
+													/>{/snippet}
+											</Field>
+											<Field
+												id="{p}-url"
+												label={t('branding.bg_image_url')}
+												hint={tf(
+													'settings.brand.slide_url_help',
+													'Filled in when you upload a picture. An address on this server, for example /img/login-slides/free.jpg.'
+												)}
+												error={form.refusedAt(`loginSlides.${i}.imageUrl`)}
+											>
+												{#snippet children(ff)}<Input {...ff} bind:value={slide.imageUrl} />{/snippet}
+											</Field>
+											<Field
+												id="{p}-title"
+												label={t('branding.login_slide_title')}
+												hint={shownTitle
+													? tf('settings.brand.slide_empty_shows', 'Empty shows "{text}".', {
+															text: shownTitle
+														})
+													: undefined}
+												error={form.refusedAt(`loginSlides.${i}.title`)}
+											>
+												{#snippet children(ff)}<Input
+														{...ff}
+														maxlength={120}
+														bind:value={slide.title}
+													/>{/snippet}
+											</Field>
+											<Field
+												id="{p}-body"
+												label={t('branding.login_slide_body')}
+												hint={shownBody
+													? tf('settings.brand.slide_empty_shows', 'Empty shows "{text}".', {
+															text: shownBody
+														})
+													: undefined}
+												error={form.refusedAt(`loginSlides.${i}.body`)}
+											>
+												{#snippet children(ff)}<Textarea
+														{...ff}
+														rows={2}
+														maxlength={400}
+														bind:value={slide.body}
+													/>{/snippet}
+											</Field>
+											<div class="form-group">
+												<label class="form-label" for="{p}-overlay">{t('branding.bg_overlay')}</label>
+												<RangeField
+													id="{p}-overlay"
+													unit="%"
+													min={0}
+													max={90}
+													step={5}
+													bind:value={slide.overlay}
+												/>
+											</div>
+										</div>
+									</li>
+								{/each}
+							</ol>
+							<div class="inline-controls">
+								<Button
+									icon="add"
+									id="login-slides-add"
+									disabled={slides.length >= MAX_SLIDES}
+									onclick={addSlide}>{t('branding.login_slides_add')}</Button
+								>
+								<Button id="login-slides-restore" onclick={restoreSlides}
+									>{t('branding.login_slides_restore')}</Button
+								>
+							</div>
+						{/snippet}
+					</SettingRow>
+				</ShowWhen>
+				<ShowWhen id="login-bg-config" when={v.loginPromoMode !== 'slides'}>
+					<BackgroundFields
+						{form}
+						prefix="login-bg"
+						field="loginBg"
+						types={['inherit', 'color', 'gradient', 'image']}
+						typeHelp={tf('settings.brand.login_bg_help', 'What shows behind the sign-in form.')}
+						effects={['login-bg-overlay-group']}
+						disabled={!canEdit}
+					>
+						<ShowWhen
+							id="login-bg-overlay-group"
+							when={v.loginBgType !== 'inherit' && v.loginBgType !== 'none'}
+						>
+							<SettingRow
+								id="login-bg-overlay"
+								label={t('branding.bg_overlay')}
+								help={t('branding.bg_overlay_hint')}
+								{...edit('loginBgOverlay')}
+							>
+								{#snippet control(f)}<RangeField
+										{...f}
+										unit="%"
+										min={0}
+										max={90}
+										step={5}
+										disabled={!canEdit}
+										bind:value={
+											() => Number(values.loginBgOverlay ?? 0), (n) => setValue('loginBgOverlay', n)
+										}
+									/>{/snippet}
+							</SettingRow>
+						</ShowWhen>
+					</BackgroundFields>
+				</ShowWhen>
+			</SettingsGroup>
+
+			<SettingsGroup
+				id="branding-agent"
+				title={t('branding.companion_page_title')}
+				description={t('branding.companion_page_desc')}
+			>
 				<BackgroundFields
 					{form}
-					prefix="login-bg"
-					field="loginBg"
-					types={['inherit', 'color', 'gradient', 'image']}
-					typeHelp={tf('settings.brand.login_bg_help', 'What shows behind the sign-in form.')}
-					effects={['login-bg-overlay-group']}
+					prefix="agent-bg"
+					field="agentBg"
+					types={['none', 'color', 'gradient', 'image']}
+					typeHelp={tf('settings.brand.companion_page_bg_help', 'What shows behind the download page.')}
+					disabled={!canEdit}
+				/>
+				{#if canHide}
+					<SettingRow
+						id="agent-show-powered"
+						label={t('branding.companion_page_show_powered')}
+						help={t('branding.companion_page_show_powered_hint')}
+						checked={v.agentShowPoweredBy}
+						onchange={(on) => setValue('agentShowPoweredBy', on)}
+						disabled={!canEdit}
+						{...edit('agentShowPoweredBy')}
+					/>
+				{/if}
+			</SettingsGroup>
+
+			<SettingsGroup
+				id="branding-viewer"
+				title={t('settings.appearance.viewer')}
+				description={t('settings.appearance.viewer_note')}
+			>
+				<BackgroundFields
+					{form}
+					prefix="rdclient-bg"
+					field="rdclientBg"
+					types={['inherit', 'none', 'color', 'gradient', 'image']}
+					typeHelp={tf(
+						'settings.brand.viewer_bg_help',
+						'What shows behind the device list. "{inherit}" uses the console background.',
+						{ inherit: t('branding.login_bg_inherit') }
+					)}
+					showSize
+					effects={['rdclient-bg-overlay-group']}
 					disabled={!canEdit}
 				>
 					<ShowWhen
-						id="login-bg-overlay-group"
-						when={v.loginBgType !== 'inherit' && v.loginBgType !== 'none'}
+						id="rdclient-bg-overlay-group"
+						when={v.rdclientBgType !== 'inherit' && v.rdclientBgType !== 'none'}
 					>
 						<SettingRow
-							id="login-bg-overlay"
+							id="rdclient-bg-overlay"
 							label={t('branding.bg_overlay')}
 							help={t('branding.bg_overlay_hint')}
-							{...edit('loginBgOverlay')}
+							{...edit('rdclientBgOverlay')}
 						>
 							{#snippet control(f)}<RangeField
 									{...f}
@@ -679,85 +923,20 @@
 									max={90}
 									step={5}
 									disabled={!canEdit}
-									bind:value={() => Number(values.loginBgOverlay ?? 0), (n) => setValue('loginBgOverlay', n)}
+									bind:value={
+										() => Number(values.rdclientBgOverlay ?? 0), (n) => setValue('rdclientBgOverlay', n)
+									}
 								/>{/snippet}
 						</SettingRow>
 					</ShowWhen>
 				</BackgroundFields>
-			</ShowWhen>
-		</SettingsGroup>
-
-		<SettingsGroup
-			id="branding-agent"
-			title={t('branding.companion_page_title')}
-			description={t('branding.companion_page_desc')}
-		>
-			<BackgroundFields
-				{form}
-				prefix="agent-bg"
-				field="agentBg"
-				types={['none', 'color', 'gradient', 'image']}
-				typeHelp={tf('settings.brand.companion_page_bg_help', 'What shows behind the download page.')}
-				disabled={!canEdit}
-			/>
-			<SettingRow
-				id="agent-show-powered"
-				label={t('branding.companion_page_show_powered')}
-				help={t('branding.companion_page_show_powered_hint')}
-				checked={v.agentShowPoweredBy}
-				onchange={(on) => setValue('agentShowPoweredBy', on)}
-				disabled={!canEdit}
-				{...edit('agentShowPoweredBy')}
-			/>
-		</SettingsGroup>
-
-		<SettingsGroup
-			id="branding-viewer"
-			title={t('settings.appearance.viewer')}
-			description={t('settings.appearance.viewer_note')}
-		>
-			<BackgroundFields
-				{form}
-				prefix="rdclient-bg"
-				field="rdclientBg"
-				types={['inherit', 'none', 'color', 'gradient', 'image']}
-				typeHelp={tf(
-					'settings.brand.viewer_bg_help',
-					'What shows behind the device list. "{inherit}" uses the console background.',
-					{ inherit: t('branding.login_bg_inherit') }
-				)}
-				showSize
-				effects={['rdclient-bg-overlay-group']}
-				disabled={!canEdit}
-			>
-				<ShowWhen
-					id="rdclient-bg-overlay-group"
-					when={v.rdclientBgType !== 'inherit' && v.rdclientBgType !== 'none'}
-				>
-					<SettingRow
-						id="rdclient-bg-overlay"
-						label={t('branding.bg_overlay')}
-						help={t('branding.bg_overlay_hint')}
-						{...edit('rdclientBgOverlay')}
-					>
-						{#snippet control(f)}<RangeField
-								{...f}
-								unit="%"
-								min={0}
-								max={90}
-								step={5}
-								disabled={!canEdit}
-								bind:value={
-									() => Number(values.rdclientBgOverlay ?? 0), (n) => setValue('rdclientBgOverlay', n)
-								}
-							/>{/snippet}
-					</SettingRow>
-				</ShowWhen>
-			</BackgroundFields>
-		</SettingsGroup>
+			</SettingsGroup>
+		</div>
 	</fieldset>
 
-	<ClientAppBranding {form} />
+	<div class="branding-custom" hidden={!customShown.on}>
+		<ClientAppBranding {form} />
+	</div>
 </SettingsBody>
 
 <style>
@@ -791,6 +970,26 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--space-5);
+	}
+	.mode-choice {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	/* Not display: contents: Chromium then drops the mode row before it in the fieldset */
+	.branding-custom {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+	.branding-custom[hidden] {
+		display: none;
+	}
+	.mode-kept {
+		margin: 0;
+		padding: var(--space-3) var(--row-pad-x, 0);
+		max-width: var(--measure);
+		color: var(--text-muted);
 	}
 	.inline-controls {
 		display: flex;

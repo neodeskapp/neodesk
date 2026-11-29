@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/health"
 	i18nroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/impersonate"
+	integrationroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/inventory"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/keys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/languages"
@@ -180,6 +181,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	setupguideroutes.Register(d)              // the first-install guide on the overview
 	accessibilityroutes.Register(d)           // the signed-in account's own accessibility settings
 	dashboardroutes.Register(d)               // the overview's boards: each account's own and the shared ones
+	integrationroutes.Register(d)             // webhooks, notification channels and their delivery log
 	devicelogin.Register(d)                   // the desktop app's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage

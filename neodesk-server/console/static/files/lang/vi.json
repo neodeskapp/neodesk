@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Yêu cầu trợ giúp",
       "resubscribe": "Bật lại",
       "resubscribe_label": "Bật lại email {kind} tới {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Cảnh báo bảo mật: thiết bị mới",
+      "preview_kind_security_alert_join_request": "Cảnh báo bảo mật: yêu cầu tham gia",
+      "preview_kind_security_alert_failed_signin": "Cảnh báo bảo mật: đăng nhập thất bại"
     },
     "ui": {
       "search_placeholder": "Tìm kiếm cài đặt…",
@@ -4644,7 +4647,7 @@
     "no_commands_sent": "Chưa có lệnh nào được gửi",
     "page_description": "Quy tắc cảnh báo tạo cảnh báo khi thiết bị báo mức dùng CPU, bộ nhớ hoặc ổ đĩa vượt giới hạn bạn đặt. Lệnh từ xa chạy trên thiết bị vào lần tới tác nhân của nó liên hệ với máy chủ.",
     "rules_note": "Quy tắc tạo cảnh báo mỗi khi thiết bị báo giá trị vượt giới hạn, tối đa một lần mỗi 5 phút cho mỗi thiết bị.",
-    "alerts_note": "Cảnh báo do quy tắc của bạn tạo, mới nhất ở trên. Xác nhận cảnh báo khi đã có người xem.",
+    "alerts_note": "Cảnh báo do quy tắc của bạn tạo và cảnh báo bảo mật về thiết bị mới, yêu cầu tham gia và đăng nhập thất bại lặp lại, mới nhất ở trên. Xác nhận cảnh báo khi đã có người xem.",
     "commands_note": "Lệnh chờ trên máy chủ cho đến khi tác nhân của thiết bị liên hệ, rồi chạy trên thiết bị. Kết quả hiện ở đây khi tác nhân gửi lại.",
     "status": "Trạng thái",
     "device": "Thiết bị",
@@ -11017,6 +11020,31 @@
       "button": "Tắt",
       "done": "Xong. {address} sẽ không nhận các email này nữa. Quản trị viên có thể bật lại trong Cài đặt, Email.",
       "invalid": "Liên kết này không hoạt động. Hãy sao chép toàn bộ liên kết từ email vào trình duyệt."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Thiết bị mới trên {server}: {device}",
+      "new_devices_subject_many": "Thiết bị mới trên {server} ({count})",
+      "new_devices_heading_one": "Một thiết bị mới đã tham gia {server}",
+      "new_devices_heading_many": "Các thiết bị mới đã tham gia {server}",
+      "new_devices_lead": "Các thiết bị này đã đăng ký với máy chủ kể từ email gần nhất về thiết bị mới. Nếu bạn không nhận ra thiết bị nào, hãy gỡ nó ở trang Thiết bị.",
+      "new_devices_button": "Mở trang thiết bị",
+      "join_requests_subject_one": "{device} đang chờ tham gia {server}",
+      "join_requests_subject_many": "Có thiết bị đang chờ tham gia {server} ({count})",
+      "join_requests_heading_one": "Một thiết bị đang chờ phê duyệt",
+      "join_requests_heading_many": "Có thiết bị đang chờ phê duyệt",
+      "join_requests_lead": "Các thiết bị này đã xin tham gia máy chủ kể từ email gần nhất về yêu cầu tham gia. Hãy phê duyệt những thiết bị bạn biết trong Yêu cầu tham gia và từ chối các thiết bị còn lại.",
+      "join_requests_button": "Mở yêu cầu tham gia",
+      "failed_signins_subject": "Đăng nhập thất bại lặp lại trên {server}",
+      "failed_signins_heading": "Đăng nhập thất bại lặp lại",
+      "failed_signins_lead": "Có người liên tục thử mật khẩu sai cho các tài khoản này hoặc từ các địa chỉ này, nhiều lần nhất mà cơ chế khóa cho phép. Nếu bạn không rõ lý do, hãy xem các lần đăng nhập thất bại trong Kiểm tra an ninh và chặn những địa chỉ bạn không tin cậy.",
+      "failed_signins_button": "Mở Kiểm tra an ninh",
+      "failed_signins_account": "{count} lần đăng nhập thất bại vào tài khoản này",
+      "failed_signins_address": "{count} lần đăng nhập thất bại từ địa chỉ này",
+      "more": "{count} mục khác được liệt kê trong bảng điều khiển ở Cảnh báo và tự động hóa.",
+      "why_admin": "Bạn nhận email này vì bạn là quản trị viên của {server}.",
+      "why_alert": "Bạn nhận email này vì đây là địa chỉ cảnh báo trong cài đặt email.",
+      "turn_off": "Liên kết bên dưới tắt mọi email cảnh báo tới địa chỉ này, kể cả các cảnh báo bảo mật này.",
+      "turn_off_nolink": "Mọi tài khoản quản trị viên có địa chỉ email đều nhận các email này."
     }
   },
   "device_authorize": {
@@ -11323,6 +11351,15 @@
     "via_node": "Kết nối qua",
     "via_node_value": "Nút chuyển tiếp {name}",
     "via_node_note": "Địa điểm của thiết bị không có internet nên nó chỉ đến được máy chủ này qua nút chuyển tiếp này."
+  },
+  "security_alerts": {
+    "rule_new_device": "Thiết bị mới",
+    "rule_join_request": "Yêu cầu tham gia",
+    "rule_failed_signin": "Đăng nhập thất bại lặp lại",
+    "message_new_device": "Thiết bị mới ({count}): {list}",
+    "message_join_request": "Đang chờ phê duyệt ({count}): {list}",
+    "message_failed_signin": "Đăng nhập thất bại chạm ngưỡng khóa ({count}): {list}",
+    "more": "và {count} mục khác"
   },
   "recordings": {
     "err_off": "Ghi lại đang tắt cho máy tính này.",

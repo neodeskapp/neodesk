@@ -2,6 +2,7 @@ package kit
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"net/http"
 
@@ -190,6 +191,10 @@ type Deps struct {
 	// Recordings keeps the recordings of remote sessions on the server
 	// (package recordings); nil for a console started without them.
 	Recordings *recordings.Service
+	// Integrations is the event core of the outgoing integrations:
+	// Emit queues an event for webhooks, notification channels and the
+	// other connectors. A nil service drops events.
+	Integrations *integrations.Service
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

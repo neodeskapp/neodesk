@@ -398,6 +398,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -599,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=8cc703b30a61ed0f"
+      "stringsUrl": "/api/console/strings/de?v=d1a8ba8ef99d0bcc"
      },
      "nav": [
       {
@@ -1270,6 +1271,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -1471,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=8cc703b30a61ed0f"
+      "stringsUrl": "/api/console/strings/de?v=d1a8ba8ef99d0bcc"
      },
      "nav": [
       {
@@ -2232,6 +2234,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -2433,7 +2436,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=8cc703b30a61ed0f"
+      "stringsUrl": "/api/console/strings/de?v=d1a8ba8ef99d0bcc"
      },
      "nav": [
       {
@@ -2845,11 +2848,7 @@
       "mesh.terminal",
       "mesh.power",
       "mesh.files",
-      "user.security",
-      "recording.view",
-      "recording.download",
-      "recording.delete",
-      "recording.manage"
+      "user.security"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -3259,6 +3258,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -3460,7 +3460,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=8cc703b30a61ed0f"
+      "stringsUrl": "/api/console/strings/de?v=d1a8ba8ef99d0bcc"
      },
      "nav": [
       {
@@ -4086,11 +4086,7 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate",
-      "recording.view",
-      "recording.download",
-      "recording.delete",
-      "recording.manage"
+      "user.impersonate"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

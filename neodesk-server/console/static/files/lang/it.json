@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "Richieste di aiuto",
       "resubscribe": "Riattiva",
       "resubscribe_label": "Riattiva le email {kind} a {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Avviso di sicurezza: nuovi dispositivi",
+      "preview_kind_security_alert_join_request": "Avviso di sicurezza: richieste di adesione",
+      "preview_kind_security_alert_failed_signin": "Avviso di sicurezza: accessi non riusciti"
     },
     "ui": {
       "search_placeholder": "Cerca nelle impostazioni…",
@@ -4638,7 +4641,7 @@
     "no_commands_sent": "Nessun comando ancora inviato",
     "page_description": "Le regole di avviso generano un avviso quando un dispositivo segnala un uso di CPU, memoria o disco oltre un limite che imposti. I comandi remoti vengono eseguiti sul dispositivo la prossima volta che il suo agente contatta il server.",
     "rules_note": "Una regola genera un avviso ogni volta che un dispositivo segnala un valore oltre il limite, al massimo una volta ogni 5 minuti per dispositivo.",
-    "alerts_note": "Avvisi generati dalle tue regole, dal più recente. Conferma un avviso quando qualcuno l'ha esaminato.",
+    "alerts_note": "Avvisi generati dalle tue regole e avvisi di sicurezza su nuovi dispositivi, richieste di adesione e accessi non riusciti ripetuti, dal più recente. Conferma un avviso quando qualcuno l'ha esaminato.",
     "commands_note": "Un comando resta in attesa sul server finché l'agente del dispositivo non si collega, poi viene eseguito sul dispositivo. Il risultato compare qui quando l'agente lo invia.",
     "status": "Stato",
     "device": "Dispositivo",
@@ -11011,6 +11014,31 @@
       "button": "Disattivale",
       "done": "Fatto. {address} non riceve più queste email. Un amministratore può riattivarle in Impostazioni, Email.",
       "invalid": "Questo link non funziona. Copia l'intero link dall'email nel browser."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Nuovo dispositivo su {server}: {device}",
+      "new_devices_subject_many": "Nuovi dispositivi su {server} ({count})",
+      "new_devices_heading_one": "Un nuovo dispositivo si è unito a {server}",
+      "new_devices_heading_many": "Nuovi dispositivi si sono uniti a {server}",
+      "new_devices_lead": "Questi dispositivi si sono registrati sul server dall'ultima email sui nuovi dispositivi. Se non ne riconosci uno, rimuovilo nella pagina Dispositivi.",
+      "new_devices_button": "Apri i dispositivi",
+      "join_requests_subject_one": "{device} attende di unirsi a {server}",
+      "join_requests_subject_many": "Ci sono dispositivi in attesa di unirsi a {server} ({count})",
+      "join_requests_heading_one": "Un dispositivo attende l'approvazione",
+      "join_requests_heading_many": "Ci sono dispositivi in attesa di approvazione",
+      "join_requests_lead": "Questi dispositivi hanno chiesto di unirsi al server dall'ultima email sulle richieste di adesione. Approva quelli che conosci in Richieste di adesione e rifiuta gli altri.",
+      "join_requests_button": "Apri le richieste di adesione",
+      "failed_signins_subject": "Accessi non riusciti ripetuti su {server}",
+      "failed_signins_heading": "Accessi non riusciti ripetuti",
+      "failed_signins_lead": "Qualcuno ha provato più volte password sbagliate per questi account o da questi indirizzi, tante volte quante il blocco consente. Se non sai perché, controlla gli accessi non riusciti in Audit di Sicurezza e blocca gli indirizzi di cui non ti fidi.",
+      "failed_signins_button": "Apri Audit di Sicurezza",
+      "failed_signins_account": "{count} accessi non riusciti a questo account",
+      "failed_signins_address": "{count} accessi non riusciti da questo indirizzo",
+      "more": "Altri {count} sono elencati nella console, in Avvisi e automazione.",
+      "why_admin": "Ricevi questa email perché sei amministratore di {server}.",
+      "why_alert": "Ricevi questa email perché questo è l'indirizzo per gli avvisi nelle impostazioni email.",
+      "turn_off": "Il link qui sotto disattiva tutte le email di avviso a questo indirizzo, compresi questi avvisi di sicurezza.",
+      "turn_off_nolink": "Ogni account amministratore con un indirizzo email riceve queste email."
     }
   },
   "device_authorize": {
@@ -11317,6 +11345,15 @@
     "via_node": "Si collega tramite",
     "via_node_value": "Nodo relay {name}",
     "via_node_note": "La sua sede non ha accesso a internet, quindi raggiunge questo server solo tramite questo nodo relay."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nuovi dispositivi",
+    "rule_join_request": "Richieste di adesione",
+    "rule_failed_signin": "Accessi non riusciti ripetuti",
+    "message_new_device": "Nuovi dispositivi ({count}): {list}",
+    "message_join_request": "In attesa di approvazione ({count}): {list}",
+    "message_failed_signin": "Accessi non riusciti al limite di blocco ({count}): {list}",
+    "more": "e altri {count}"
   },
   "recordings": {
     "err_off": "La registrazione è disattivata per questo computer.",

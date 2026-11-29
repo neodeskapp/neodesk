@@ -113,6 +113,10 @@
    "summary": "Help requests sent from devices"
   },
   {
+   "name": "integrations",
+   "summary": "Webhooks and notification channels: where events go, the delivery log"
+  },
+  {
    "name": "inventory",
    "summary": "Hardware and software inventory of devices"
   },
@@ -3999,6 +4003,146 @@
    ],
    "permission": "chat.support",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
+  },
+  {
+   "name": "integrations create",
+   "summary": "Add a webhook or notification channel. A webhook without a secret gets one, shown only in this answer.",
+   "route": "POST /api/integrations/targets",
+   "examples": [
+    "neodesk integrations create -f kind=webhook -f name=Ops -f url=https://hooks.example.com/neodesk -F 'events=[\"alert.raised\",\"device.offline\"]'"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: kind, name, url, events (list), scope_type (organization or device_group), scope_id, headers (object), secret, settings (object), secrets (object), enabled.",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations delete",
+   "summary": "Delete a webhook or channel. Deliveries still waiting for it are cancelled.",
+   "route": "DELETE /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "integrations deliveries",
+   "summary": "List the newest deliveries of a webhook or channel: status, attempts, answer.",
+   "route": "GET /api/integrations/targets/{id}/deliveries",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 200 (default 50)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations delivery",
+   "summary": "Show one delivery with the event it carried.",
+   "route": "GET /api/integrations/deliveries/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The delivery's ID (see integrations deliveries)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations events",
+   "summary": "List the events webhooks and channels can subscribe to.",
+   "route": "GET /api/integrations/events",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations list",
+   "summary": "List the webhooks and notification channels, with secrets masked.",
+   "route": "GET /api/integrations/targets",
+   "flags": [
+    {
+     "name": "kind",
+     "in": "query",
+     "type": "string",
+     "help": "only this kind, or several separated by commas (webhook, slack, ...)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations redeliver",
+   "summary": "Send a delivery again.",
+   "route": "POST /api/integrations/deliveries/{id}/redeliver",
+   "args": [
+    {
+     "name": "id",
+     "help": "The delivery's ID (see integrations deliveries)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rotate-secret",
+   "summary": "Give a webhook a new signing secret. The answer is the only time it is shown.",
+   "route": "POST /api/integrations/targets/{id}/secret",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "integrations show",
+   "summary": "Show one webhook or channel, with secrets masked.",
+   "route": "GET /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations test",
+   "summary": "Send a test event to a webhook or channel now and show the answer.",
+   "route": "POST /api/integrations/targets/{id}/test",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations update",
+   "summary": "Change a webhook or channel. Give the fields to change; a secret sent as ******** stays as it is.",
+   "route": "PATCH /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "examples": [
+    "neodesk integrations update <id> -F enabled=false"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "server.config"
   },
   {
    "name": "inventory get",

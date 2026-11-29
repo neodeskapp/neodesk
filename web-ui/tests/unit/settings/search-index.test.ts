@@ -8,7 +8,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { SEARCH_INDEX } from '../../../src/lib/settings/search-index.ts';
 import { TAB_TERMS, TERMS } from '../../../src/lib/settings/search-terms.ts';
-import { settingEntries } from '../../../src/lib/settings/search.ts';
+import { BADGE_ROWS, searchSettings, settingEntries } from '../../../src/lib/settings/search.ts';
 import { TABS, tabAllowed, isPlace, placeAllowed } from '../../../src/lib/settings/tabs.ts';
 import { searchGrouped, MAX_SETTINGS, type SearchSetting } from '../../../src/lib/shell/search.ts';
 
@@ -46,10 +46,34 @@ describe('the settings list', () => {
 	});
 });
 
+describe('the switches of the "Powered by NeoDesk" badge', () => {
+	test('are found only on a server that may hide the badge', () => {
+		const t = tOf(en);
+		const ids = (canHidePoweredBy: boolean) =>
+			settingEntries({ t, can: everyone, admin: true, superAdmin: true, canHidePoweredBy }).map((e) => e.id);
+		for (const id of BADGE_ROWS) {
+			expect(ids(false)).not.toContain(id);
+			expect(ids(true)).toContain(id);
+		}
+		expect(ids(false)).toContain('branding-mode-choice');
+		const ctx = { t, can: everyone, admin: true, superAdmin: true, current: 'brand' as const };
+		expect(searchSettings('attribution', ctx).map((h) => h.id)).not.toContain('show-powered');
+		expect(searchSettings('attribution', { ...ctx, canHidePoweredBy: true }).map((h) => h.id)).toContain(
+			'show-powered'
+		);
+	});
+});
+
 describe('settingEntries', () => {
 	test('a super admin gets every setting of the list, once', () => {
 		const t = tOf(en);
-		const entries = settingEntries({ t, can: everyone, admin: true, superAdmin: true });
+		const entries = settingEntries({
+			t,
+			can: everyone,
+			admin: true,
+			superAdmin: true,
+			canHidePoweredBy: true
+		});
 		const expected = new Set(
 			SEARCH_INDEX.filter((r) => isPlace(r[0])).map(
 				(r) => `${r[0]}#${r[1]}#${t(r[2]).replace(/:$/, '').trim()}`
@@ -121,7 +145,7 @@ describe('settingEntries', () => {
 		expect(ids).not.toContain('email-smtp-host');
 		expect(ids).not.toContain('branding-profiles');
 		// The client app's branding needs branding.edit
-		expect(ids).not.toContain('client-app-company');
+		expect(ids).not.toContain('client-app-support');
 		// Each tab of the list that a viewer may open still has its settings
 		const tabs = new Set<string>(entries.map((e) => e.place));
 		for (const tab of TABS.filter((x) => tabAllowed(x, false)))

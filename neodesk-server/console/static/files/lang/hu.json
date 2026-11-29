@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Segítségkérések",
       "resubscribe": "Újra bekapcsolás",
       "resubscribe_label": "{kind} levelek újra bekapcsolása ide: {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Biztonsági riasztás: új eszközök",
+      "preview_kind_security_alert_join_request": "Biztonsági riasztás: csatlakozási kérelmek",
+      "preview_kind_security_alert_failed_signin": "Biztonsági riasztás: sikertelen bejelentkezések"
     },
     "ui": {
       "search_placeholder": "Keresés a beállításokban…",
@@ -4644,7 +4647,7 @@
     "no_commands_sent": "Még nem küldtek parancsot",
     "page_description": "A riasztási szabályok riasztást hoznak létre, ha egy eszköz az Ön által megadott határ feletti processzor-, memória- vagy lemezhasználatot jelent. A távoli parancsok akkor futnak le az eszközön, amikor az ügynöke legközelebb jelentkezik a szervernél.",
     "rules_note": "A szabály minden alkalommal riaszt, amikor egy eszköz a határon túli értéket jelent, eszközönként legfeljebb 5 percenként egyszer.",
-    "alerts_note": "A szabályai által létrehozott riasztások, a legújabb elöl. Nyugtázza a riasztást, ha valaki már megnézte.",
+    "alerts_note": "A szabályai által létrehozott riasztások és az új eszközökről, csatlakozási kérelmekről és ismételt sikertelen bejelentkezésekről szóló biztonsági riasztások, a legújabb elöl. Nyugtázza a riasztást, ha valaki már megnézte.",
     "commands_note": "A parancs a szerveren vár, amíg az eszköz ügynöke jelentkezik, majd lefut az eszközön. Az eredmény itt jelenik meg, amikor az ügynök visszaküldi.",
     "status": "Állapot",
     "device": "Eszköz",
@@ -11017,6 +11020,31 @@
       "button": "Kikapcsolás",
       "done": "Kész. A(z) {address} cím nem kap több ilyen levelet. Egy rendszergazda újra bekapcsolhatja őket a Beállítások, E-mail alatt.",
       "invalid": "Ez a link nem működik. Másolja a teljes linket a levélből a böngészőjébe."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Új eszköz a(z) {server} szerveren: {device}",
+      "new_devices_subject_many": "Új eszközök a(z) {server} szerveren ({count})",
+      "new_devices_heading_one": "Új eszköz csatlakozott: {server}",
+      "new_devices_heading_many": "Új eszközök csatlakoztak: {server}",
+      "new_devices_lead": "Ezek az eszközök az új eszközökről szóló legutóbbi levél óta regisztráltak a szerveren. Ha valamelyiket nem ismeri, távolítsa el az Eszközök oldalon.",
+      "new_devices_button": "Eszközök megnyitása",
+      "join_requests_subject_one": "{device} csatlakozásra vár: {server}",
+      "join_requests_subject_many": "Eszközök várnak csatlakozásra: {server} ({count})",
+      "join_requests_heading_one": "Egy eszköz jóváhagyásra vár",
+      "join_requests_heading_many": "Eszközök várnak jóváhagyásra",
+      "join_requests_lead": "Ezek az eszközök a csatlakozási kérelmekről szóló legutóbbi levél óta kérték a csatlakozást a szerverhez. Hagyja jóvá az ismerteket a Csatlakozási kérelmek oldalon, a többit utasítsa el.",
+      "join_requests_button": "Csatlakozási kérelmek megnyitása",
+      "failed_signins_subject": "Ismételt sikertelen bejelentkezések a(z) {server} szerveren",
+      "failed_signins_heading": "Ismételt sikertelen bejelentkezések",
+      "failed_signins_lead": "Valaki újra és újra rossz jelszavakkal próbálkozott ezekhez a fiókokhoz vagy ezekről a címekről, ahányszor a zárolás engedi. Ha nem tudja, miért, nézze meg a sikertelen bejelentkezéseket a Biztonsági audit oldalon, és tiltsa le a nem megbízható címeket.",
+      "failed_signins_button": "Biztonsági audit megnyitása",
+      "failed_signins_account": "Sikertelen bejelentkezések ebbe a fiókba: {count}",
+      "failed_signins_address": "Sikertelen bejelentkezések erről a címről: {count}",
+      "more": "További {count} a konzolban, a Riasztások és automatizálás részben található.",
+      "why_admin": "Azért kapja ezt a levelet, mert Ön a(z) {server} rendszergazdája.",
+      "why_alert": "Azért kapja ezt a levelet, mert ez a riasztási cím a levelezési beállításokban.",
+      "turn_off": "Az alábbi link kikapcsolja az összes riasztási levelet erre a címre, ezeket a biztonsági riasztásokat is.",
+      "turn_off_nolink": "Ezeket a leveleket minden e-mail-címmel rendelkező rendszergazdai fiók megkapja."
     }
   },
   "device_authorize": {
@@ -11323,6 +11351,15 @@
     "via_node": "Kapcsolódás ezen keresztül",
     "via_node_value": "Továbbító csomópont: {name}",
     "via_node_note": "A telephelyén nincs internet-hozzáférés, ezért ezt a szervert csak ezen a továbbító csomóponton keresztül éri el."
+  },
+  "security_alerts": {
+    "rule_new_device": "Új eszközök",
+    "rule_join_request": "Csatlakozási kérelmek",
+    "rule_failed_signin": "Ismételt sikertelen bejelentkezések",
+    "message_new_device": "Új eszközök ({count}): {list}",
+    "message_join_request": "Jóváhagyásra vár ({count}): {list}",
+    "message_failed_signin": "Zárolási határt elért sikertelen bejelentkezések ({count}): {list}",
+    "more": "és további {count}"
   },
   "recordings": {
     "err_off": "A rögzítés ki van kapcsolva ennél a számítógépnél.",

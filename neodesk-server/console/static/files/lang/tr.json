@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Yardım istekleri",
       "resubscribe": "Yeniden aç",
       "resubscribe_label": "{address} adresine giden e-postaları ({kind}) yeniden aç",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Güvenlik uyarısı: yeni cihazlar",
+      "preview_kind_security_alert_join_request": "Güvenlik uyarısı: katılma istekleri",
+      "preview_kind_security_alert_failed_signin": "Güvenlik uyarısı: başarısız oturum açmalar"
     },
     "ui": {
       "search_placeholder": "Ayarlarda ara…",
@@ -4644,7 +4647,7 @@
     "no_commands_sent": "Henüz herhangi bir komut gönderilmedi",
     "page_description": "Uyarı kuralları, bir cihaz belirlediğiniz sınırın üzerinde CPU, bellek veya disk kullanımı bildirdiğinde uyarı oluşturur. Uzak komutlar, cihazın aracısı sunucuya bir sonraki bağlandığında cihazda çalışır.",
     "rules_note": "Bir kural, cihaz sınırı aşan bir değer bildirdiğinde uyarı oluşturur; cihaz başına en fazla 5 dakikada bir.",
-    "alerts_note": "Kurallarınızın oluşturduğu uyarılar, en yenisi önce. Biri baktıktan sonra uyarıyı onaylayın.",
+    "alerts_note": "Kurallarınızın oluşturduğu uyarılar ile yeni cihazlar, katılma istekleri ve tekrarlanan başarısız oturum açmalar için güvenlik uyarıları, en yenisi önce. Biri baktıktan sonra uyarıyı onaylayın.",
     "commands_note": "Komut, cihazın aracısı bağlanana kadar sunucuda bekler, sonra cihazda çalışır. Aracı sonucu gönderdiğinde burada görünür.",
     "status": "Durum",
     "device": "Cihaz",
@@ -11017,6 +11020,31 @@
       "button": "Kapat",
       "done": "Tamam. {address} artık bu e-postaları almıyor. Bir yönetici bunları Ayarlar, E-posta altında yeniden açabilir.",
       "invalid": "Bu bağlantı çalışmıyor. E-postadaki bağlantının tamamını tarayıcınıza kopyalayın."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "{server} üzerinde yeni cihaz: {device}",
+      "new_devices_subject_many": "{server} üzerinde yeni cihazlar ({count})",
+      "new_devices_heading_one": "{server} sunucusuna yeni bir cihaz katıldı",
+      "new_devices_heading_many": "{server} sunucusuna yeni cihazlar katıldı",
+      "new_devices_lead": "Bu cihazlar, yeni cihazlarla ilgili son e-postadan bu yana sunucuya kaydoldu. Birini tanımıyorsanız Cihazlar sayfasından kaldırın.",
+      "new_devices_button": "Cihazları aç",
+      "join_requests_subject_one": "{device}, {server} sunucusuna katılmayı bekliyor",
+      "join_requests_subject_many": "{server} sunucusuna katılmayı bekleyen cihazlar var ({count})",
+      "join_requests_heading_one": "Bir cihaz onay bekliyor",
+      "join_requests_heading_many": "Onay bekleyen cihazlar var",
+      "join_requests_lead": "Bu cihazlar, katılma istekleriyle ilgili son e-postadan bu yana sunucuya katılmak istedi. Tanıdıklarınızı Katılma istekleri sayfasında onaylayın, diğerlerini reddedin.",
+      "join_requests_button": "Katılma isteklerini aç",
+      "failed_signins_subject": "{server} üzerinde tekrarlanan başarısız oturum açmalar",
+      "failed_signins_heading": "Tekrarlanan başarısız oturum açmalar",
+      "failed_signins_lead": "Biri bu hesaplar için ya da bu adreslerden, kilitlemenin izin verdiği kadar sık yanlış parola denedi. Nedenini bilmiyorsanız Güvenlik Denetimi altındaki başarısız oturum açmalara bakın ve güvenmediğiniz adresleri engelleyin.",
+      "failed_signins_button": "Güvenlik Denetimini aç",
+      "failed_signins_account": "Bu hesaba {count} başarısız oturum açma",
+      "failed_signins_address": "Bu adresten {count} başarısız oturum açma",
+      "more": "{count} tane daha konsolda Uyarılar ve otomasyon altında listeleniyor.",
+      "why_admin": "Bu e-postayı {server} yöneticisi olduğunuz için alıyorsunuz.",
+      "why_alert": "Bu e-postayı bu adres e-posta ayarlarındaki uyarı adresi olduğu için alıyorsunuz.",
+      "turn_off": "Aşağıdaki bağlantı, bu güvenlik uyarıları dahil, bu adrese giden tüm uyarı e-postalarını kapatır.",
+      "turn_off_nolink": "E-posta adresi olan her yönetici hesabı bu e-postaları alır."
     }
   },
   "device_authorize": {
@@ -11323,6 +11351,15 @@
     "via_node": "Bağlantı yolu",
     "via_node_value": "Aktarma düğümü {name}",
     "via_node_note": "Konumunun internet erişimi yok, bu yüzden bu sunucuya yalnızca bu aktarma düğümü üzerinden ulaşır."
+  },
+  "security_alerts": {
+    "rule_new_device": "Yeni cihazlar",
+    "rule_join_request": "Katılma istekleri",
+    "rule_failed_signin": "Tekrarlanan başarısız oturum açmalar",
+    "message_new_device": "Yeni cihazlar ({count}): {list}",
+    "message_join_request": "Onay bekliyor ({count}): {list}",
+    "message_failed_signin": "Kilitleme sınırına ulaşan başarısız oturum açmalar ({count}): {list}",
+    "more": "ve {count} tane daha"
   },
   "recordings": {
     "err_off": "Bu bilgisayar için kayıt kapalı.",

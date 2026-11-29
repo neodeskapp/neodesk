@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "Prośby o pomoc",
       "resubscribe": "Włącz ponownie",
       "resubscribe_label": "Włącz ponownie wiadomości ({kind}) na {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Alert bezpieczeństwa: nowe urządzenia",
+      "preview_kind_security_alert_join_request": "Alert bezpieczeństwa: prośby o dołączenie",
+      "preview_kind_security_alert_failed_signin": "Alert bezpieczeństwa: nieudane logowania"
     },
     "ui": {
       "search_placeholder": "Szukaj w ustawieniach…",
@@ -4655,7 +4658,7 @@
     "no_commands_sent": "Nie wysłano jeszcze żadnych poleceń",
     "page_description": "Reguły alertów tworzą alert, gdy urządzenie zgłosi użycie procesora, pamięci lub dysku powyżej ustawionego limitu. Polecenia zdalne uruchamiają się na urządzeniu, gdy jego agent następnym razem połączy się z serwerem.",
     "rules_note": "Reguła tworzy alert za każdym razem, gdy urządzenie zgłosi wartość poza limitem, najwyżej raz na 5 minut dla danego urządzenia.",
-    "alerts_note": "Alerty utworzone przez reguły, od najnowszych. Potwierdź alert, gdy ktoś się nim zajmie.",
+    "alerts_note": "Alerty utworzone przez reguły oraz alerty bezpieczeństwa o nowych urządzeniach, prośbach o dołączenie i powtarzających się nieudanych logowaniach, od najnowszych. Potwierdź alert, gdy ktoś się nim zajmie.",
     "commands_note": "Polecenie czeka na serwerze, aż agent urządzenia się połączy, a potem uruchamia się na urządzeniu. Wynik pojawi się tutaj, gdy agent go odeśle.",
     "status": "Stan",
     "device": "Urządzenie",
@@ -11011,6 +11014,31 @@
       "button": "Wyłącz je",
       "done": "Gotowe. {address} nie dostaje już tych wiadomości. Administrator może je ponownie włączyć w Ustawienia, E-mail.",
       "invalid": "Ten link nie działa. Skopiuj cały link z wiadomości do przeglądarki."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Nowe urządzenie na {server}: {device}",
+      "new_devices_subject_many": "Nowe urządzenia na {server} ({count})",
+      "new_devices_heading_one": "Nowe urządzenie dołączyło do {server}",
+      "new_devices_heading_many": "Nowe urządzenia dołączyły do {server}",
+      "new_devices_lead": "Te urządzenia zarejestrowały się na serwerze od ostatniej wiadomości o nowych urządzeniach. Jeśli któregoś nie znasz, usuń je na stronie Urządzenia.",
+      "new_devices_button": "Otwórz urządzenia",
+      "join_requests_subject_one": "{device} czeka na dołączenie do {server}",
+      "join_requests_subject_many": "Urządzenia czekają na dołączenie do {server} ({count})",
+      "join_requests_heading_one": "Urządzenie czeka na zatwierdzenie",
+      "join_requests_heading_many": "Urządzenia czekają na zatwierdzenie",
+      "join_requests_lead": "Te urządzenia poprosiły o dołączenie do serwera od ostatniej wiadomości o prośbach o dołączenie. Zatwierdź te, które znasz, w sekcji Prośby o dołączenie, a pozostałe odrzuć.",
+      "join_requests_button": "Otwórz prośby o dołączenie",
+      "failed_signins_subject": "Powtarzające się nieudane logowania na {server}",
+      "failed_signins_heading": "Powtarzające się nieudane logowania",
+      "failed_signins_lead": "Ktoś raz po raz próbował błędnych haseł do tych kont lub z tych adresów, tak często, jak pozwala blokada. Jeśli nie wiesz dlaczego, przejrzyj nieudane logowania w Audycie Bezpieczeństwa i zablokuj adresy, którym nie ufasz.",
+      "failed_signins_button": "Otwórz Audyt Bezpieczeństwa",
+      "failed_signins_account": "Nieudane logowania na to konto: {count}",
+      "failed_signins_address": "Nieudane logowania z tego adresu: {count}",
+      "more": "Kolejne ({count}) znajdziesz w konsoli w sekcji Alerty i automatyzacja.",
+      "why_admin": "Dostajesz tę wiadomość, bo jesteś administratorem {server}.",
+      "why_alert": "Dostajesz tę wiadomość, bo to adres alertów w ustawieniach e-mail.",
+      "turn_off": "Link poniżej wyłącza wszystkie wiadomości z alertami na ten adres, także te alerty bezpieczeństwa.",
+      "turn_off_nolink": "Te wiadomości dostaje każde konto administratora z adresem e-mail."
     }
   },
   "device_authorize": {
@@ -11317,6 +11345,15 @@
     "via_node": "Łączy się przez",
     "via_node_value": "Węzeł przekaźnikowy {name}",
     "via_node_note": "Jego lokalizacja nie ma dostępu do internetu, więc dociera do tego serwera tylko przez ten węzeł przekaźnikowy."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nowe urządzenia",
+    "rule_join_request": "Prośby o dołączenie",
+    "rule_failed_signin": "Powtarzające się nieudane logowania",
+    "message_new_device": "Nowe urządzenia ({count}): {list}",
+    "message_join_request": "Czeka na zatwierdzenie ({count}): {list}",
+    "message_failed_signin": "Nieudane logowania na granicy blokady ({count}): {list}",
+    "more": "i {count} więcej"
   },
   "recordings": {
     "err_off": "Nagrywanie jest wyłączone dla tego komputera.",

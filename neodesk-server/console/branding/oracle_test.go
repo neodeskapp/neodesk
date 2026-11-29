@@ -278,7 +278,7 @@ func TestOracleConstants(t *testing.T) {
 	constants := property(loadVectors(t, "pure"), "constants")
 	s := oracleService(t)
 	for name, got := range map[string]string{
-		"DEFAULT_BRANDING":              Stringify(DefaultBranding()),
+		"DEFAULT_BRANDING":              Stringify(recordedOnly(DefaultBranding())),
 		"COLOR_TO_CSS_VAR":              Stringify(ColorToCSSVar()),
 		"BUILTIN_THEME_PALETTES":        Stringify(s.GetThemePalettes()),
 		"getThemePalettes":              Stringify(s.GetThemePalettes()),
@@ -286,7 +286,7 @@ func TestOracleConstants(t *testing.T) {
 		"MAX_LOGIN_SLIDES":              Stringify(float64(MaxLoginSlides)),
 		"LEGACY_DEFAULT_LOGO_URL":       LegacyDefaultLogoURL,
 		"CURATED_FONTS":                 Stringify(CuratedFonts()),
-		"getBrandingBeforeLoad":         Stringify(s.StoredBranding()),
+		"getBrandingBeforeLoad":         Stringify(recordedOnly(s.StoredBranding())),
 		"getBrandingRevisionBeforeLoad": s.Revision(),
 		"luminance":                     luminanceHex(),
 	} {
