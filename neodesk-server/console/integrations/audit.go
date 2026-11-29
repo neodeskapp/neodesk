@@ -1,0 +1,309 @@
+package integrations
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+)
+
+// The audit feed turns the audit log into events: each entry, once it is
+// sealed into the log's hash chain, becomes one event, in the chain's
+// order. Sign-in steps become signin.* events, every other entry an
+// audit.entry. The entry goes out as the table holds it: masked by
+// auditlog.RedactDetails, with its chain number and hashes, so a SIEM
+// that keeps them can tell later whether the log was rewritten.
+//
+// One instance hands the entries out (the audit-forward lease); the
+// cursor in integration_cursors says how far it got, and each event's key
+// (chain number and hash) keeps an entry from being queued twice when
+// the lease moves. When no target wants an entry's type the entry is
+// passed over, so a new target gets the entries from its start on.
+
+const auditCursor = "audit"
+
+// auditBatch is how many entries one pass hands out.
+const auditBatch = 200
+
+// signInTypes are the audit actions of sign-in steps.
+var signInTypes = map[string]Type{
+	"login":                   SignInSucceeded,
+	"operator_login":          SignInSucceeded,
+	"api_login_success":       SignInSucceeded,
+	"login_failed":            SignInFailed,
+	"api_login_failed":        SignInFailed,
+	"api_login_banned_device": SignInFailed,
+	"login_blocked":           SignInBlocked,
+	"api_login_blocked":       SignInBlocked,
+	"login_locked_out":        SignInLockedOut,
+	"login_second_factor":     SignInSecondFactorRequired,
+	"api_login_tfa_required":  SignInSecondFactorRequired,
+	"totp_failed":             SignInSecondFactorFailed,
+	"totp_unavailable":        SignInSecondFactorFailed,
+}
+
+// AuditType is the event type of an audit entry's action.
+func AuditType(action string) Type {
+	if t, ok := signInTypes[action]; ok {
+		return t
+	}
+	return AuditEntry
+}
+
+func isAuditType(t Type) bool {
+	return t == AuditEntry || strings.HasPrefix(string(t), "signin.")
+}
+
+// SignIn is how a sign-in step happened, as far as the entry tells.
+type SignIn struct {
+	// Method is password, ldap, oidc, saml or passkey.
+	Method string `json:"method"`
+	// SecondFactor is totp, recovery or passkey when one was given or
+	// failed, "" otherwise.
+	SecondFactor string `json:"second_factor,omitempty"`
+	// Channel is console (the web console), client (the desktop client's
+	// account sign-in) or operator (NeoDesk Desktop's operator sign-in).
+	Channel string `json:"channel"`
+}
+
+// signInOf reads how a sign-in step happened from its action, its details
+// and the account's provider (users.auth_provider, "" when unknown).
+func signInOf(action, details, provider string) SignIn {
+	d := strings.ToLower(details)
+	s := SignIn{Channel: "console", Method: "password"}
+	switch {
+	case strings.HasPrefix(action, "api_login"):
+		s.Channel = "client"
+	case action == "operator_login":
+		s.Channel = "operator"
+	}
+	switch {
+	case strings.Contains(d, "saml"):
+		s.Method = "saml"
+	case strings.Contains(d, "oidc"):
+		s.Method = "oidc"
+	case strings.Contains(d, "(passkey") || strings.HasPrefix(d, "passkey") || strings.Contains(d, "(passkey)"):
+		s.Method = "passkey"
+	case provider == "ldap" || strings.HasPrefix(d, "directory"):
+		s.Method = "ldap"
+	}
+	for _, marker := range []string{"(2fa: ", "method: "} {
+		if i := strings.Index(d, marker); i >= 0 {
+			rest := d[i+len(marker):]
+			end := strings.IndexAny(rest, ");, ")
+			if end < 0 {
+				end = len(rest)
+			}
+			switch f := rest[:end]; f {
+			case "totp", "recovery", "passkey":
+				s.SecondFactor = f
+			}
+		}
+	}
+	if s.SecondFactor == "" && (action == "totp_failed" || action == "totp_unavailable") {
+		s.SecondFactor = "totp"
+	}
+	return s
+}
+
+// AuditData is an audit entry in an event's data ("audit").
+type AuditData struct {
+	ID             int64   `json:"id"`
+	Seq            int64   `json:"seq"`
+	Hash           string  `json:"hash"`
+	PrevHash       string  `json:"prev_hash"`
+	Action         string  `json:"action"`
+	Details        *string `json:"details"`
+	IP             *string `json:"ip_address"`
+	CreatedAt      string  `json:"created_at"`
+	UserID         *int64  `json:"user_id"`
+	Username       string  `json:"username,omitempty"`
+	TargetUserID   *int64  `json:"target_user_id"`
+	TargetUsername string  `json:"target_username,omitempty"`
+}
+
+// AuditEvent is the event of a sealed audit entry.
+func (s *Service) AuditEvent(ctx context.Context, e auditlog.Stored) Event {
+	ty := AuditType(e.Action)
+	data := AuditData{ID: e.ID, Seq: e.Seq, Hash: e.Hash, PrevHash: e.PrevHash, Action: e.Action, Details: e.Details,
+		IP: e.IP, CreatedAt: e.CreatedAt, UserID: e.UserID, TargetUserID: e.TargetUserID}
+	provider := ""
+	if e.UserID != nil {
+		data.Username, provider = s.account(ctx, *e.UserID)
+	}
+	if e.TargetUserID != nil {
+		data.TargetUsername, _ = s.account(ctx, *e.TargetUserID)
+	}
+	ev := Event{Type: ty, Subject: auditSubject(ty, e.Action), Link: AuditLink(),
+		Data: map[string]any{"audit": data}, Key: "audit:" + chainKey(e)}
+	if at, err := time.Parse("2006-01-02T15:04:05.000000Z", e.CreatedAt); err == nil {
+		ev.OccurredAt = at
+	}
+	if ty != AuditEntry {
+		details := ""
+		if e.Details != nil {
+			details = *e.Details
+		}
+		ev.Data["signin"] = signInOf(e.Action, details, provider)
+	}
+	return ev
+}
+
+func chainKey(e auditlog.Stored) string {
+	h := e.Hash
+	if len(h) > 16 {
+		h = h[:16]
+	}
+	return strconv.FormatInt(e.Seq, 10) + ":" + h
+}
+
+func auditSubject(t Type, action string) string {
+	switch t {
+	case SignInSucceeded:
+		return "Signed in"
+	case SignInFailed:
+		return "Sign-in failed"
+	case SignInBlocked:
+		return "Sign-in refused: locked out"
+	case SignInLockedOut:
+		return "Locked out after failed sign-ins"
+	case SignInSecondFactorRequired:
+		return "Second factor required"
+	case SignInSecondFactorFailed:
+		return "Second factor failed"
+	}
+	return action
+}
+
+// account is the name and provider of an account, "" for one that is gone.
+func (s *Service) account(ctx context.Context, id int64) (name, provider string) {
+	var n, p sql.NullString
+	if err := s.o.DB.QueryRow(ctx, `SELECT username, auth_provider FROM users WHERE id = ?`, id).Scan(&n, &p); err != nil {
+		// a users table without auth_provider
+		_ = s.o.DB.QueryRow(ctx, `SELECT username FROM users WHERE id = ?`, id).Scan(&n)
+	}
+	return n.String, strings.ToLower(strings.TrimSpace(p.String))
+}
+
+// wantedAuditTypes are the audit and sign-in types some switched-on
+// target subscribed to.
+func (s *Service) wantedAuditTypes(ctx context.Context) (map[Type]bool, error) {
+	rows, err := s.o.DB.Query(ctx, `SELECT `+targetColumns+` FROM integration_targets WHERE enabled = 1`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[Type]bool{}
+	for rows.Next() {
+		t, err := scanTarget(rows)
+		if err != nil {
+			return nil, err
+		}
+		if t.ScopeType != ScopeAll {
+			continue // audit entries belong to no organization or group
+		}
+		for _, e := range t.Events {
+			if isAuditType(e) {
+				out[e] = true
+			}
+		}
+	}
+	return out, rows.Err()
+}
+
+// ForwardAudit hands out the audit entries sealed since the last pass, up
+// to auditBatch, and returns how many it went through. The first pass on
+// a database starts at the end of the chain: entries from before are not
+// sent.
+func (s *Service) ForwardAudit(ctx context.Context) (int, error) {
+	db := s.o.DB
+	if _, err := auditlog.Seal(ctx, db); err != nil {
+		return 0, err
+	}
+	var pos int64
+	err := db.QueryRow(ctx, `SELECT position FROM integration_cursors WHERE name = ?`, auditCursor).Scan(&pos)
+	if errors.Is(err, sql.ErrNoRows) {
+		h, err := auditlog.Head(ctx, db)
+		if errors.Is(err, auditlog.ErrNotChained) {
+			return 0, nil
+		}
+		if err != nil {
+			return 0, err
+		}
+		_, err = db.Exec(ctx, `INSERT INTO integration_cursors (name, position, updated_ms) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`,
+			auditCursor, h.Seq, ms(s.o.Now()))
+		return 0, err
+	}
+	if err != nil {
+		return 0, err
+	}
+	entries, err := auditlog.Entries(ctx, db, pos, auditBatch)
+	if err != nil || len(entries) == 0 {
+		return 0, err
+	}
+	wanted, err := s.wantedAuditTypes(ctx)
+	if err != nil {
+		return 0, err
+	}
+	last := pos
+	for _, e := range entries {
+		if wanted[AuditType(e.Action)] {
+			if _, err := s.emit(ctx, s.AuditEvent(ctx, e)); err != nil {
+				break
+			}
+		}
+		last = e.Seq
+	}
+	if last == pos {
+		return 0, nil
+	}
+	// another instance that moved the cursor meanwhile wins; the events'
+	// keys drop what both queued
+	if _, err := db.Exec(ctx, `UPDATE integration_cursors SET position = ?, updated_ms = ? WHERE name = ? AND position = ?`,
+		last, ms(s.o.Now()), auditCursor, pos); err != nil {
+		return 0, err
+	}
+	return int(last - pos), nil
+}
+
+// PokeAudit says a new audit entry was written, so the feed looks at once.
+func (s *Service) PokeAudit() {
+	if s == nil {
+		return
+	}
+	select {
+	case s.auditNudge <- struct{}{}:
+	default:
+	}
+}
+
+// RunAuditFeed runs ForwardAudit while held reports true (nil: always),
+// after every new entry and every few seconds, until ctx ends.
+func (s *Service) RunAuditFeed(ctx context.Context, held func() bool) {
+	tick := time.NewTicker(2 * time.Second)
+	defer tick.Stop()
+	for {
+		if held == nil || held() {
+			for {
+				n, err := s.ForwardAudit(ctx)
+				if err != nil {
+					s.logError("Forwarding the audit log:", err)
+					break
+				}
+				if n < auditBatch {
+					break
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		case <-s.auditNudge:
+		}
+	}
+}

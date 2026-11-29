@@ -552,6 +552,14 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.jobs.Add("integrations", s.deps.Integrations.Run)
 	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
+	// every audit entry and sign-in goes to the targets that want it, in
+	// the order of the audit log's chain; one instance hands them out
+	if s.deps.Audit != nil {
+		s.deps.Audit.SetNotify(s.deps.Integrations.PokeAudit)
+	}
+	s.jobs.Add("audit forwarding", func(ctx context.Context) {
+		s.deps.Integrations.RunAuditFeed(ctx, lease(kit.LeaseAuditForward))
+	})
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
@@ -687,7 +695,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Logger: s.deps.Log.Child("SecurityAlerts"),
 		Lease:  lease(kit.LeaseSecurityAlerts),
 	})
-	s.deps.Authn.OnFailureLimit(security.FailedSignIns)
+	s.deps.Authn.OnFailureLimit(func(ctx context.Context, l authn.FailureLimit) {
+		security.FailedSignIns(ctx, l)
+		lockedOutEntry(ctx, s.deps.Audit, l)
+	})
 	s.jobs.Add("security alerts", security.Run)
 	// Once: the history of the chat of version 1 into its conversations
 	if r, err := s.deps.Chat.ImportLegacy(ctx); err != nil {

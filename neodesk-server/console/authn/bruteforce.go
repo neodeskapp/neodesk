@@ -187,6 +187,9 @@ type FailureLimit struct {
 	Address       string
 	Failures      int64
 	WindowMinutes int
+	// Limit is the limit that was reached: Failures equals it at the
+	// failure that reached it.
+	Limit int
 }
 
 // OnFailureLimit names what happens after a failed sign-in that leaves
@@ -211,7 +214,7 @@ func (s *Service) checkFailureLimits(ctx context.Context, name any, address stri
 		if err != nil {
 			s.log.Warn("Counting failed sign-ins failed:", err.Error())
 		} else if n >= int64(s.set.MaxFailedAttempts) {
-			f(ctx, FailureLimit{Account: account, Failures: n, WindowMinutes: window})
+			f(ctx, FailureLimit{Account: account, Failures: n, WindowMinutes: window, Limit: s.set.MaxFailedAttempts})
 		}
 	}
 	if address != "" && s.set.IPRateLimit > 0 {
@@ -219,7 +222,7 @@ func (s *Service) checkFailureLimits(ctx context.Context, name any, address stri
 		if err != nil {
 			s.log.Warn("Counting failed sign-ins failed:", err.Error())
 		} else if n >= int64(s.set.IPRateLimit) {
-			f(ctx, FailureLimit{Address: address, Failures: n, WindowMinutes: window})
+			f(ctx, FailureLimit{Address: address, Failures: n, WindowMinutes: window, Limit: s.set.IPRateLimit})
 		}
 	}
 }

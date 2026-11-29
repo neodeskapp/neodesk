@@ -223,7 +223,13 @@ func TestLoginRefusesAnAddressWithTooManyFailures(t *testing.T) {
 		if res := w.agentFrom("198.51.100.8").post("/api/auth/login", login("alice", password)); res.status != http.StatusOK {
 			t.Errorf("another address: %d %s", res.status, res.body)
 		}
-		equal(t, "audit", w.audit()[1:2], []string{"login_blocked|Account/IP locked; ip=198.51.100.7|198.51.100.7|0"})
+		// the failure that reached the limit locked the address out, the
+		// sign-in after it was refused
+		equal(t, "audit", w.audit()[0:3], []string{
+			"login_locked_out|Address 198.51.100.7 locked after 30 failed sign-ins in 15 minutes|198.51.100.7|0",
+			"login_failed|Username: a***e; ip=198.51.100.7; ua=auth-test/1|198.51.100.7|0",
+			"login_blocked|Account/IP locked; ip=198.51.100.7|198.51.100.7|0",
+		})
 	})
 }
 

@@ -52,6 +52,10 @@ const (
 	// LeaseMailIntake: reading the mailboxes of the mail intake
 	// (mailintake.Service.Run)
 	LeaseMailIntake = "mail-intake"
+	// LeaseAuditForward: turning new audit entries into integration
+	// events, in the order of the audit log's chain
+	// (integrations.Service.RunAuditFeed)
+	LeaseAuditForward = "audit-forward"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

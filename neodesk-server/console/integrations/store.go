@@ -20,6 +20,8 @@ import (
 //	                        of them: where events go and which ones
 //	integration_deliveries  one row per event and target: status, attempts,
 //	                        the last answer; the delivery log
+//	integration_cursors     how far a feed got (the audit log's chain
+//	                        number the audit feed handed out last)
 var tables = []struct{ sqlite, postgres string }{
 	{`CREATE TABLE IF NOT EXISTS integration_events (
 			id TEXT PRIMARY KEY,
@@ -135,6 +137,17 @@ var tables = []struct{ sqlite, postgres string }{
 		`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_due ON integration_deliveries(status, next_ms)`},
 	{`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_target ON integration_deliveries(target_id, created_ms)`,
 		`CREATE INDEX IF NOT EXISTS idx_integration_deliveries_target ON integration_deliveries(target_id, created_ms)`},
+	// how far a feed of events got: the audit log's chain number
+	{`CREATE TABLE IF NOT EXISTS integration_cursors (
+			name TEXT PRIMARY KEY,
+			position INTEGER NOT NULL DEFAULT 0,
+			updated_ms INTEGER NOT NULL DEFAULT 0
+		)`,
+		`CREATE TABLE IF NOT EXISTS integration_cursors (
+			name TEXT PRIMARY KEY,
+			position BIGINT NOT NULL DEFAULT 0,
+			updated_ms BIGINT NOT NULL DEFAULT 0
+		)`},
 }
 
 // Ensure creates the tables when they are missing. Running it again

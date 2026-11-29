@@ -344,6 +344,10 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 			h.serverError(w, r, "Login error:", err)
 			return
 		}
+		// the password was right; the second factor is the next step
+		if err := h.audit(r, user.ID.V, "login_second_factor", "Password accepted, second factor due"+client); err != nil {
+			h.log.Warn("Audit entry of a sign-in step failed:", err)
+		}
 		due := secondFactorDue{Success: true, TOTPRequired: true}
 		// Without a passkey the methods are the app's code and a recovery
 		// code, what the answer always meant: it stays as it was

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync/atomic"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -11,6 +12,16 @@ import (
 // Log writes the audit_log table.
 type Log struct {
 	db *store.DB
+	// notify is told after each entry is written (SetNotify)
+	notify atomic.Pointer[func()]
+}
+
+// SetNotify names what is told after each entry is written: the audit
+// feed of the integrations, which then looks at once.
+func (l *Log) SetNotify(f func()) {
+	if l != nil {
+		l.notify.Store(&f)
+	}
 }
 
 // New returns the audit log of a console database.
@@ -83,6 +94,9 @@ func (l *Log) WriteEntry(ctx context.Context, e Entry) error {
 	}
 	if err != nil {
 		return fmt.Errorf("write audit entry %q: %w", e.Action, err)
+	}
+	if f := l.notify.Load(); f != nil && *f != nil {
+		(*f)()
 	}
 	return nil
 }

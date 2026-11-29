@@ -206,6 +206,14 @@ func TestLockoutAnswersOfNode(t *testing.T) {
 			}
 			if name == "audit" {
 				want, got = withoutSignInNames(want), withoutSignInNames(got)
+				// login_locked_out is the Go console's own (Node wrote none)
+				kept := got[:0]
+				for _, line := range got {
+					if !strings.HasPrefix(line, "login_locked_out|") {
+						kept = append(kept, line)
+					}
+				}
+				got = kept
 			}
 			equal(t, name, got, want)
 		}

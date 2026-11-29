@@ -1,0 +1,214 @@
+package integrations
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// eachAudited is each with the audit log's chain.
+func eachAudited(t *testing.T, fn func(t *testing.T, db *store.DB, log *auditlog.Log)) {
+	each(t, func(t *testing.T, db *store.DB) {
+		if err := auditlog.Ensure(context.Background(), db); err != nil {
+			t.Fatal(err)
+		}
+		fn(t, db, auditlog.New(db))
+	})
+}
+
+// payloads are the events a receiver got, in order.
+func (r *receiver) events(t *testing.T) []Event {
+	t.Helper()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	var out []Event
+	for _, b := range r.bodies {
+		var p Payload
+		if err := json.Unmarshal(b, &p); err != nil {
+			t.Fatalf("not a payload: %s", b)
+		}
+		out = append(out, p.Event)
+	}
+	return out
+}
+
+func auditOf(t *testing.T, ev Event) AuditData {
+	t.Helper()
+	raw, _ := json.Marshal(ev.Data["audit"])
+	var a AuditData
+	if err := json.Unmarshal(raw, &a); err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
+func forward(t *testing.T, s *Service) {
+	t.Helper()
+	if _, err := s.ForwardAudit(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAuditEntriesAndSignInsReachAWebhookInOrderAndMasked(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		c := &clock{t: time.Unix(1_800_000_000, 0)}
+		s := newService(t, db, c, &audit{})
+		// an entry before the feed's first pass is not sent
+		if err := log.Write(ctx, 0, "server_started", "before", ""); err != nil {
+			t.Fatal(err)
+		}
+		forward(t, s)
+		rcv := newReceiver(t, 200)
+		webhook(t, s, rcv.srv.URL, AuditEntry, SignInFailed, SignInSucceeded)
+		must := func(action, details string) {
+			if err := log.Write(ctx, 0, action, details, "203.0.113.9"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		must("integration_created", "webhook created; token=s3cr3t-value")
+		must("login_failed", "Username: alice; ip=203.0.113.9")
+		must("login_blocked", "Account/IP locked") // nobody subscribed to signin.blocked
+		must("login", "User logged in via SAML; ip=203.0.113.9")
+		forward(t, s)
+		step(s)
+		got := rcv.events(t)
+		var types []string
+		for _, ev := range got {
+			types = append(types, string(ev.Type))
+		}
+		if strings.Join(types, ",") != "audit.entry,signin.failed,signin.succeeded" {
+			t.Fatalf("events %v", types)
+		}
+		first := auditOf(t, got[0])
+		if first.Details == nil || strings.Contains(*first.Details, "s3cr3t") || !strings.Contains(*first.Details, "token=***") {
+			t.Fatalf("the secret arrived: %v", first.Details)
+		}
+		failed := auditOf(t, got[1])
+		if failed.Details == nil || strings.Contains(*failed.Details, "alice") || failed.Action != "login_failed" {
+			t.Fatalf("the failed sign-in's name arrived unmasked: %+v", failed)
+		}
+		if first.Seq+1 != failed.Seq || failed.PrevHash != first.Hash || len(first.Hash) != 64 {
+			t.Fatalf("chain links: %+v then %+v", first, failed)
+		}
+		var in SignIn
+		raw, _ := json.Marshal(got[2].Data["signin"])
+		_ = json.Unmarshal(raw, &in)
+		if in.Method != "saml" || in.Channel != "console" {
+			t.Fatalf("sign-in %+v", in)
+		}
+		// a second pass sends nothing again
+		forward(t, s)
+		step(s)
+		if rcv.count() != 3 {
+			t.Fatalf("%d deliveries after a second pass", rcv.count())
+		}
+	})
+}
+
+func TestTwoInstancesForwardEveryEntryOnce(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		ctx := context.Background()
+		c := &clock{t: time.Unix(1_800_000_000, 0)}
+		a, b := newService(t, db, c, &audit{}), newService(t, db, c, &audit{})
+		forward(t, a)
+		rcv := newReceiver(t, 200)
+		webhook(t, a, rcv.srv.URL, AuditEntry)
+		for i := 0; i < 40; i++ {
+			if err := log.Write(ctx, 0, "test_action", "entry", ""); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// both run the feed and the dispatcher at once, as two instances
+		// do while the lease moves
+		var wg sync.WaitGroup
+		for _, s := range []*Service{a, b, a, b} {
+			wg.Add(1)
+			go func(s *Service) {
+				defer wg.Done()
+				for i := 0; i < 3; i++ {
+					if _, err := s.ForwardAudit(ctx); err != nil {
+						t.Error(err)
+					}
+					step(s)
+				}
+			}(s)
+		}
+		wg.Wait()
+		step(a)
+		step(b)
+		seen := map[int64]int{}
+		for _, ev := range rcv.events(t) {
+			seen[auditOf(t, ev).Seq]++
+		}
+		if len(seen) != 40 {
+			t.Fatalf("%d entries arrived, want 40", len(seen))
+		}
+		for seq, n := range seen {
+			if n != 1 {
+				t.Fatalf("entry %d arrived %d times", seq, n)
+			}
+		}
+	})
+}
+
+func TestSignInOf(t *testing.T) {
+	for _, tc := range []struct {
+		action, details, provider string
+		want                      SignIn
+	}{
+		{"login", "User logged in; ip=1.2.3.4; ua=x; fingerprint=none", "", SignIn{Method: "password", Channel: "console"}},
+		{"login", "User logged in; ip=1.2.3.4", "ldap", SignIn{Method: "ldap", Channel: "console"}},
+		{"login", "User logged in (2FA: totp); ip=1.2.3.4", "", SignIn{Method: "password", SecondFactor: "totp", Channel: "console"}},
+		{"login", "User logged in (2FA: recovery); ip=1.2.3.4", "ldap", SignIn{Method: "ldap", SecondFactor: "recovery", Channel: "console"}},
+		{"login", "User logged in (2FA: passkey); ip=1.2.3.4", "", SignIn{Method: "password", SecondFactor: "passkey", Channel: "console"}},
+		{"login", "User logged in via OIDC; ip=1.2.3.4", "oidc", SignIn{Method: "oidc", Channel: "console"}},
+		{"login", "User logged in via SAML; ip=1.2.3.4", "saml", SignIn{Method: "saml", Channel: "console"}},
+		{"login", "User logged in (passkey: YubiKey); ip=1.2.3.4", "", SignIn{Method: "passkey", Channel: "console"}},
+		{"login_failed", "Passkey not accepted; ip=1.2.3.4", "", SignIn{Method: "passkey", Channel: "console"}},
+		{"login_failed", "SAML: no account for a***e; ip=1.2.3.4", "", SignIn{Method: "saml", Channel: "console"}},
+		{"login_failed", "Directory timeout: a***e; ip=1.2.3.4", "", SignIn{Method: "ldap", Channel: "console"}},
+		{"login_failed", "Account disabled (OIDC): a***e; ip=1.2.3.4", "", SignIn{Method: "oidc", Channel: "console"}},
+		{"totp_failed", "Method: recovery", "", SignIn{Method: "password", SecondFactor: "recovery", Channel: "console"}},
+		{"totp_failed", "Method: passkey", "", SignIn{Method: "password", SecondFactor: "passkey", Channel: "console"}},
+		{"totp_failed", "Go server rejected TOTP", "", SignIn{Method: "password", SecondFactor: "totp", Channel: "console"}},
+		{"api_login_failed", "Client: abc", "", SignIn{Method: "password", Channel: "client"}},
+		{"operator_login", "Operator login from NeoDesk Desktop (x)", "", SignIn{Method: "password", Channel: "operator"}},
+	} {
+		if got := signInOf(tc.action, tc.details, tc.provider); got != tc.want {
+			t.Errorf("%s %q %q: %+v, want %+v", tc.action, tc.details, tc.provider, got, tc.want)
+		}
+	}
+	for action, want := range map[string]Type{"login": SignInSucceeded, "login_failed": SignInFailed, "login_locked_out": SignInLockedOut,
+		"login_blocked": SignInBlocked, "login_second_factor": SignInSecondFactorRequired, "totp_failed": SignInSecondFactorFailed,
+		"integration_created": AuditEntry, "logout": AuditEntry} {
+		if got := AuditType(action); got != want {
+			t.Errorf("%s: %s, want %s", action, got, want)
+		}
+	}
+}
+
+// A scoped target gets no audit entries: they belong to no organization.
+func TestScopedTargetsGetNoAuditEntries(t *testing.T) {
+	eachAudited(t, func(t *testing.T, db *store.DB, log *auditlog.Log) {
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		forward(t, s)
+		wanted, err := s.wantedAuditTypes(context.Background())
+		if err != nil || len(wanted) != 0 {
+			t.Fatalf("%v %v", wanted, err)
+		}
+		_ = log.Write(context.Background(), 0, "test_action", "x", "")
+		forward(t, s)
+		var n int
+		_ = db.QueryRow(context.Background(), `SELECT COUNT(*) FROM integration_events`).Scan(&n)
+		if n != 0 {
+			t.Fatalf("%d events queued that nobody wants", n)
+		}
+	})
+}
