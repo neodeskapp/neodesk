@@ -79,8 +79,10 @@ describe('RecordingUpload', () => {
 		const up = await RecordingUpload.start({ device_id: '1', kind: 'screen' });
 		up.push(new TextEncoder().encode('abc'), 50);
 		await up.finish('closed');
-		expect(calls[0].token).toBeUndefined();
-		expect(ended[0].token).toBeUndefined();
+		expect(calls).toHaveLength(1);
+		expect(ended).toHaveLength(1);
+		expect(calls[0]?.token).toBeUndefined();
+		expect(ended[0]?.token).toBeUndefined();
 	});
 
 	test('a piece the server took although its answer got lost is not sent again', async () => {
