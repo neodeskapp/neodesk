@@ -412,6 +412,8 @@
       "action_2fa_disable": "已禁用 2FA",
       "action_2fa_enable": "已啓用 2FA",
       "action_User_logged_in": "User logged in",
+      "action_access_policy_deleted": "訪問策略已刪除",
+      "action_access_policy_updated": "訪問策略已變更",
       "action_admin_login": "管理員已登入",
       "action_advanced_config_refused": "已拒絕存取設定檔",
       "action_advanced_config_restart": "為進階設定重新啟動",

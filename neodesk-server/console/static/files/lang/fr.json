@@ -2448,7 +2448,9 @@
     "action_relay_node_forwards": "Connexions relayées par le nœud relais comptées",
     "action_relay_node_forward_refused": "Connexion relayée par le nœud relais refusée",
     "action_server_file_read_refused": "Lecture d'un fichier du serveur refusée",
-    "action_advanced_config_refused": "Accès à un fichier de configuration refusé"
+    "action_advanced_config_refused": "Accès à un fichier de configuration refusé",
+    "action_access_policy_updated": "Politique d'accès modifiée",
+    "action_access_policy_deleted": "Politique d'accès supprimée"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

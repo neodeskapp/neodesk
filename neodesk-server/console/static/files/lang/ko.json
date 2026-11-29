@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "릴레이 노드가 전달한 연결 집계됨",
     "action_relay_node_forward_refused": "릴레이 노드가 전달한 연결 거부됨",
     "action_server_file_read_refused": "서버 파일 읽기 거부됨",
-    "action_advanced_config_refused": "구성 파일 접근 거부됨"
+    "action_advanced_config_refused": "구성 파일 접근 거부됨",
+    "action_access_policy_updated": "접근 정책 변경됨",
+    "action_access_policy_deleted": "접근 정책 삭제됨"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

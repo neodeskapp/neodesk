@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "リレーノードが転送した接続を集計しました",
     "action_relay_node_forward_refused": "リレーノードが転送した接続を拒否しました",
     "action_server_file_read_refused": "サーバーファイルの読み取りを拒否",
-    "action_advanced_config_refused": "設定ファイルへのアクセスを拒否"
+    "action_advanced_config_refused": "設定ファイルへのアクセスを拒否",
+    "action_access_policy_updated": "アクセスポリシーを変更",
+    "action_access_policy_deleted": "アクセスポリシーを削除"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "Přeposlaná spojení přenosového uzlu sečtena",
     "action_relay_node_forward_refused": "Přeposlané spojení přenosového uzlu odmítnuto",
     "action_server_file_read_refused": "Čtení souboru na serveru odmítnuto",
-    "action_advanced_config_refused": "Přístup ke konfiguračnímu souboru odmítnut"
+    "action_advanced_config_refused": "Přístup ke konfiguračnímu souboru odmítnut",
+    "action_access_policy_updated": "Pravidlo přístupu změněno",
+    "action_access_policy_deleted": "Pravidlo přístupu odstraněno"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

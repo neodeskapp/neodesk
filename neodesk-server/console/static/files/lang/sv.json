@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Relänodens vidarebefordrade anslutningar räknade",
     "action_relay_node_forward_refused": "Relänodens vidarebefordrade anslutning avvisad",
     "action_server_file_read_refused": "Läsning av serverfil nekad",
-    "action_advanced_config_refused": "Åtkomst till konfigurationsfil nekad"
+    "action_advanced_config_refused": "Åtkomst till konfigurationsfil nekad",
+    "action_access_policy_updated": "Åtkomstpolicy ändrad",
+    "action_access_policy_deleted": "Åtkomstpolicy borttagen"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

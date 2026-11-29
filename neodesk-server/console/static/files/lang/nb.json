@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Relénodens videresendte forbindelser telt",
     "action_relay_node_forward_refused": "Relénodens videresendte forbindelse avvist",
     "action_server_file_read_refused": "Lesing av serverfil avvist",
-    "action_advanced_config_refused": "Tilgang til konfigurasjonsfil avvist"
+    "action_advanced_config_refused": "Tilgang til konfigurasjonsfil avvist",
+    "action_access_policy_updated": "Tilgangspolicy endret",
+    "action_access_policy_deleted": "Tilgangspolicy slettet"
   },
   "generator": {
     "title": "NeoDesk Support Generator",

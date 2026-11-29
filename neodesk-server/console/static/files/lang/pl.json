@@ -2444,7 +2444,9 @@
     "action_relay_node_forwards": "Policzono połączenia przekazane przez węzeł przekaźnikowy",
     "action_relay_node_forward_refused": "Odrzucono połączenie przekazane przez węzeł przekaźnikowy",
     "action_server_file_read_refused": "Odmowa odczytu pliku serwera",
-    "action_advanced_config_refused": "Odmowa dostępu do pliku konfiguracyjnego"
+    "action_advanced_config_refused": "Odmowa dostępu do pliku konfiguracyjnego",
+    "action_access_policy_updated": "Polityka dostępu zmieniona",
+    "action_access_policy_deleted": "Polityka dostępu usunięta"
   },
   "generator": {
     "title": "Generator NeoDesk Support",

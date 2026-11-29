@@ -2450,7 +2450,9 @@
     "action_relay_node_forwards": "Välityssolmun välittämät yhteydet laskettu",
     "action_relay_node_forward_refused": "Välityssolmun välittämä yhteys hylätty",
     "action_server_file_read_refused": "Palvelimen tiedoston luku estetty",
-    "action_advanced_config_refused": "Pääsy asetustiedostoon estetty"
+    "action_advanced_config_refused": "Pääsy asetustiedostoon estetty",
+    "action_access_policy_updated": "Käyttöoikeuskäytäntö muutettu",
+    "action_access_policy_deleted": "Käyttöoikeuskäytäntö poistettu"
   },
   "generator": {
     "title": "NeoDesk Support Generator",
