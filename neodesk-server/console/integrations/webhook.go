@@ -75,6 +75,25 @@ type Preset interface {
 	Request(ctx context.Context, t *Target, o Opened, p Payload, body []byte) (*http.Request, error)
 }
 
+// Sender is a preset that speaks something other than HTTP: it sends the
+// event itself (the test button, Test). A preset that is a Sender has a
+// sink of its own (OwnSink), and the webhooks' sink leaves its targets
+// alone.
+type Sender interface {
+	Send(ctx context.Context, s *Service, t *Target, o Opened, deliveryID string, ev Event) Attempt
+}
+
+// OwnSink is a preset whose targets a sink of their own delivers to.
+type OwnSink interface {
+	SinkName() string
+}
+
+// AddressChecker is a preset whose address isn't an http or https URL: it
+// checks the address people typed and returns it as stored.
+type AddressChecker interface {
+	CheckAddress(g *Guard, raw string) (string, error)
+}
+
 var (
 	presetsMu sync.RWMutex
 	presets   = map[string]Preset{KindWebhook: webhookPreset{}}
@@ -182,6 +201,9 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 	}
 	var out []string
 	for _, t := range all {
+		if _, own := PresetFor(t.Kind).(OwnSink); own {
+			continue // its own sink delivers to it
+		}
 		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
 			out = append(out, t.ID)
 		}
@@ -244,6 +266,9 @@ func (s *Service) send(ctx context.Context, t *Target, deliveryID string, ev Eve
 	opened, err := s.Open(t)
 	if err != nil {
 		return Attempt{Err: err.Error()}
+	}
+	if snd, ok := preset.(Sender); ok {
+		return snd.Send(ctx, s, t, opened, deliveryID, ev)
 	}
 	p := Payload{Version: PayloadVersion, DeliveryID: deliveryID, Event: ev, Server: ServerRef{Name: s.ServerName(), URL: s.BaseURL()}}
 	body, err := json.Marshal(p)
@@ -328,7 +353,7 @@ func (s *Service) Test(ctx context.Context, targetID, by string) (*Delivery, err
 		return nil, err
 	}
 	now := ms(s.o.Now())
-	d := &Delivery{ID: "dlv_" + newID(), Sink: endpointsSink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: now, Updated: now}
+	d := &Delivery{ID: "dlv_" + orderedID(), Sink: endpointsSink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: now, Updated: now}
 	if _, err := s.o.DB.Exec(ctx, `INSERT INTO integration_deliveries
 		(id, sink, target_id, event_id, event_type, status, attempts, next_ms, locked_until_ms, locked_by, created_ms, updated_ms)
 		VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, 'test', ?, ?)`,

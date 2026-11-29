@@ -104,6 +104,8 @@ type Options struct {
 	BaseURL func() string
 	// ServerName names this server in the payload.
 	ServerName func() string
+	// Version is the server's version, for the CEF header ("" for none).
+	Version func() string
 	// Audit writes an entry the server makes on its own (a target switched
 	// off after failures).
 	Audit  func(ctx context.Context, action, details string)
@@ -153,11 +155,15 @@ func New(o Options) *Service {
 	if o.ServerName == nil {
 		o.ServerName = func() string { return "NeoDesk" }
 	}
+	if o.Version == nil {
+		o.Version = func() string { return "" }
+	}
 	s := &Service{
 		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
 		jitter: func() float64 { return rand.Float64()*2 - 1 },
 	}
 	s.AddSink(&endpoints{s: s})
+	s.AddSink(&syslogSink{s: s})
 	return s
 }
 
@@ -228,6 +234,9 @@ func (s *Service) BaseURL() string { return strings.TrimSuffix(s.o.BaseURL(), "/
 
 // ServerName names this server.
 func (s *Service) ServerName() string { return s.o.ServerName() }
+
+// Version is the server's version, "" when unknown.
+func (s *Service) Version() string { return s.o.Version() }
 
 func (s *Service) logError(args ...any) {
 	if s.o.Logger != nil {
@@ -408,6 +417,7 @@ func (s *Service) Step(ctx context.Context, sem chan struct{}, wg *sync.WaitGrou
 	if len(due) == 20 {
 		s.poke()
 	}
+	s.stepOrdered(ctx, sem, wg)
 }
 
 // FanOut hands up to 50 new events to the sinks: one delivery row per
@@ -482,10 +492,20 @@ func (s *Service) claimDue(ctx context.Context, n int) ([]*Delivery, error) {
 	now := ms(s.o.Now())
 	until := now + lockFor.Milliseconds()
 	lock := s.id + ":" + uuid.NewString()
+	// the deliveries of ordered sinks go one after the other (stepOrdered)
+	skip, skipArgs := "", []any{}
+	for _, k := range s.allSinks() {
+		if _, ok := k.(OrderedSink); ok {
+			skip += ` AND sink <> ?`
+			skipArgs = append(skipArgs, k.Name())
+		}
+	}
+	args := append([]any{until, lock, now, now}, skipArgs...)
+	args = append(args, n, now)
 	_, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET locked_until_ms = ?, locked_by = ?
-		WHERE id IN (SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?
+		WHERE id IN (SELECT id FROM integration_deliveries WHERE status = 'pending' AND next_ms <= ? AND locked_until_ms < ?`+skip+`
 			ORDER BY next_ms, id LIMIT ?)
-		AND status = 'pending' AND locked_until_ms < ?`, until, lock, now, now, n, now)
+		AND status = 'pending' AND locked_until_ms < ?`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -559,6 +579,17 @@ func (s *Service) record(ctx context.Context, d *Delivery, a Attempt, k Sink) {
 		return
 	}
 	s.countOutcome(ctx, d.TargetID, a, now)
+}
+
+// noteOutcome keeps a target's run of failures and its last success and
+// failure for the console, without switching it off.
+func (s *Service) noteOutcome(ctx context.Context, targetID string, ok bool, now time.Time) {
+	if ok {
+		_, _ = s.o.DB.Exec(ctx, `UPDATE integration_targets SET failures = 0, failing_since_ms = 0, last_success_ms = ? WHERE id = ?`, ms(now), targetID)
+		return
+	}
+	_, _ = s.o.DB.Exec(ctx, `UPDATE integration_targets SET failures = failures + 1, last_failure_ms = ?,
+		failing_since_ms = CASE WHEN failing_since_ms = 0 THEN ? ELSE failing_since_ms END WHERE id = ?`, ms(now), ms(now), targetID)
 }
 
 // countOutcome keeps a target's run of failures and switches it off when

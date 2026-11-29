@@ -43,6 +43,21 @@
 // the alert rule that raised an alert, the channels a workflow step
 // picked. A channel can subscribe to nothing and only be named.
 //
+// # Syslog targets and the audit log
+//
+// A syslog target (syslog.go) sends events to a SIEM as RFC 5424 messages
+// over TLS, TCP or UDP, with the payload as JSON or a CEF line. Its sink is
+// an OrderedSink (ordered.go): each target gets its events one after the
+// other in the order they were emitted, only the oldest waiting one is
+// tried, and what a target that was down missed goes out once it is back.
+// Event and delivery ids are time-ordered UUIDs, which gives that order.
+//
+// The audit feed (audit.go) turns every sealed audit entry into an event,
+// in the order of the audit log's hash chain: sign-in steps as signin.*,
+// the rest as audit.entry, masked as the table holds them and with their
+// chain number and hashes. One instance hands them out (the audit-forward
+// lease), from a cursor in integration_cursors.
+//
 // # Secrets
 //
 // Signing secrets, custom headers and a preset's tokens are sealed with

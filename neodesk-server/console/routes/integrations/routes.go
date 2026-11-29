@@ -1,6 +1,6 @@
 // Package integrations holds the routes of the outgoing integrations'
-// core (package console/integrations): the webhooks and notification
-// channels ("targets"), their delivery log, the test button and
+// core (package console/integrations): the webhooks, notification
+// channels and syslog targets ("targets"), their delivery log, the test button and
 // redelivery. Every route needs server.config, the permission of the
 // other server settings, and every change writes an audit entry. Secrets
 // are answered masked; a secret sent back masked keeps the stored value.

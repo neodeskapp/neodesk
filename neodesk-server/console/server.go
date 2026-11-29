@@ -517,7 +517,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		s.deps.Log.Child("INTEGRATIONS").Error("Secrets of integrations can't be stored or read:", err)
 	}
 	s.deps.Integrations = integrations.New(integrations.Options{
-		DB: opts.Store, Box: box, BaseURL: s.deps.Mail.GetPanelBaseURL,
+		DB: opts.Store, Box: box, BaseURL: s.deps.Mail.GetPanelBaseURL, Version: func() string { return cfg.Version },
 		Audit: func(ctx context.Context, action, details string) {
 			if s.deps.Audit != nil {
 				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
