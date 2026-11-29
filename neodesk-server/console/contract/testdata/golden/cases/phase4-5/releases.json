@@ -2,7 +2,7 @@
  "id": "phase4-5/releases",
  "request": {
   "method": "GET",
-  "path": "/api/agent-releases"
+  "path": "/api/companion-releases"
  },
  "recordings": 2,
  "answers": [

@@ -115,11 +115,14 @@ Start-Process -FilePath $RustDesk -ArgumentList @('--config', $CfgString) -Wait 
 }
 
 /**
- * The QR code a NeoDesk support agent shows: JSON
- * { type: 'neodesk-agent-pairing', version: 1, device_id, server? }.
+ * The QR code NeoDesk Companion shows: JSON
+ * { type: 'neodesk-agent-pairing', version: 1, device_id, server? }. The
+ * type neodesk-companion-pairing is read too, for Companions that send it.
  * A code for another server (its host differs from this console's) is
  * refused. Returns the device ID, or null for anything else.
  */
+const PAIRING_TYPES = ['neodesk-agent-pairing', 'neodesk-companion-pairing'];
+
 export function readPairingCode(raw: string, consoleHost: string): string | null {
 	let payload: unknown;
 	try {
@@ -129,7 +132,7 @@ export function readPairingCode(raw: string, consoleHost: string): string | null
 	}
 	if (!payload || typeof payload !== 'object') return null;
 	const p = payload as Record<string, unknown>;
-	if (p.type !== 'neodesk-agent-pairing' || p.version !== 1) return null;
+	if (!PAIRING_TYPES.includes(String(p.type)) || p.version !== 1) return null;
 	if (typeof p.device_id !== 'string' || !p.device_id.trim()) return null;
 	if (p.server !== undefined && p.server !== null && p.server !== '') {
 		if (typeof p.server !== 'string') return null;

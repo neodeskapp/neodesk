@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-hexadecimal",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/0x10"
+  "path": "/api/companion-templates/0x10"
  },
  "recordings": 2,
  "answers": [

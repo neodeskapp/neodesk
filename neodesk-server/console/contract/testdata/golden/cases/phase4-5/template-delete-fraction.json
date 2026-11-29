@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-fraction",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/0.5"
+  "path": "/api/companion-templates/0.5"
  },
  "recordings": 2,
  "answers": [

@@ -51,13 +51,13 @@ const GROUP_FIELDS: Record<string, string[]> = {
 	update: ['auto_update', 'channel']
 };
 
-/** What the receiver app applies, as the server says (neodesk-client#28) */
+/** What NeoDesk Companion applies, as the server says (neodesk-client#28) */
 const RECEIVER_APPLIES: Record<string, string[]> = {
 	connection: ['mode'],
 	security: ['allow_uninstall', 'allowed_operators']
 };
 
-/** What the full desktop app applies, as the server says (neodesk-client#39) */
+/** What NeoDesk Desktop applies, as the server says (neodesk-client#39) */
 const DESKTOP_APPLIES: Record<string, string[]> = {
 	connection: ['mode'],
 	security: ['allowed_operators']
@@ -174,7 +174,8 @@ async function openPage() {
 const group = (name: string) => screen.getByRole('heading', { name }).closest('section') as HTMLElement;
 /** An on/off setting's Not set / On / Off choice */
 const choice = (label: string) => screen.getByRole('radiogroup', { name: label });
-const NOTICE = 'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.';
+const NOTICE =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 
 describe('policies page', () => {
 	test('server_admin (no org.edit) reads everything but can set nothing and writes nothing', async () => {
@@ -264,23 +265,23 @@ describe('policies page', () => {
 			within(group('policies.features_title')).getByRole('link', { name: 'Open access rules' })
 		).toHaveAttribute('href', '/app/devices#access-rules');
 		// Said on the group only, never again on each of its rows
-		expect(screen.queryByText('No NeoDesk app applies this yet.')).toBeNull();
+		expect(screen.queryByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')).toBeNull();
 		expect(document.getElementById('pol-features-allow-audio')).not.toHaveTextContent(/applies this/);
 	});
 
 	test('connection and security say which app applies which setting and that no app applies the rest', async () => {
 		signIn('global_admin', EDITOR);
 		await openPage();
-		const DESKTOP_TOO = "the NeoDesk app only when it's enrolled and the console is on HTTPS.";
+		const DESKTOP_TOO = "NeoDesk Desktop only when it's enrolled and the console is on HTTPS.";
 		const REST = "The other settings here aren't applied by any app yet.";
 		for (const [g, text] of [
 			[
 				'connection',
-				`The NeoDesk app and the receiver app apply policies.connection_mode, ${DESKTOP_TOO} ${REST}`
+				`NeoDesk Desktop and NeoDesk Companion apply policies.connection_mode, ${DESKTOP_TOO} ${REST}`
 			],
 			[
 				'security',
-				`The NeoDesk app and the receiver app apply policies.allowed_operators, ${DESKTOP_TOO} Only the receiver app applies policies.allow_uninstall. ${REST}`
+				`NeoDesk Desktop and NeoDesk Companion apply policies.allowed_operators, ${DESKTOP_TOO} Only NeoDesk Companion applies policies.allow_uninstall. ${REST}`
 			]
 		] as const) {
 			const box = group(`policies.${g}_title`);
@@ -293,7 +294,9 @@ describe('policies page', () => {
 				within(box).getByText('Devices get this when they next ask for their policy.')
 			).toBeInTheDocument();
 		}
-		expect(within(group('policies.features_title')).queryByText(/receiver app/)).toBeNull();
+		expect(
+			within(group('policies.features_title')).queryByText(/NeoDesk Companion apply|Only NeoDesk Companion/)
+		).toBeNull();
 	});
 
 	test('a server that says the desktop app applies a whole group: no notice says no app applies it', async () => {
@@ -304,27 +307,27 @@ describe('policies page', () => {
 		expect(
 			within(features).getByText('Devices get this when they next ask for their policy.')
 		).toBeInTheDocument();
-		expect(screen.queryByText(/No NeoDesk app applies this group yet/)).toBeNull();
+		expect(screen.queryByText(/applies this group yet/)).toBeNull();
 		expect(within(features).queryByText(/aren't applied by any app/)).toBeNull();
 		expect(
 			within(features).getByText(
-				/^Only the NeoDesk app applies policies\.allow_file_transfer, policies\.allow_clipboard, policies\.allow_audio, and policies\.allow_recording, and only when/
+				/^Only NeoDesk Desktop applies policies\.allow_file_transfer, policies\.allow_clipboard, policies\.allow_audio, and policies\.allow_recording, and only when/
 			)
 		).toBeInTheDocument();
 	});
 
-	test('Session approval says what each mode does in both apps, and when the NeoDesk app takes its own password', async () => {
+	test('Session approval says what each mode does in both apps, and when NeoDesk Desktop takes its own password', async () => {
 		signIn('global_admin', EDITOR);
 		await openPage();
 		const row = document.getElementById('pol-connection-mode') as HTMLElement;
 		expect(row).toHaveTextContent(/^.*What NeoDesk does when staff connect\./);
 		expect(row).not.toHaveTextContent('What the receiver app does');
-		// Always ask: the NeoDesk app refuses its own permanent password; the other modes keep it
+		// Always ask: NeoDesk Desktop refuses its own permanent password; the other modes keep it
 		expect(row).toHaveTextContent(
-			'Always ask: someone at the computer always has to click Allow, and the NeoDesk app refuses its own permanent password too.'
+			'Always ask: someone at the computer always has to click Allow, and NeoDesk Desktop refuses its own permanent password too.'
 		);
 		expect(row).toHaveTextContent(
-			'The NeoDesk app keeps its own password in the other two modes; the receiver app has none.'
+			'NeoDesk Desktop keeps its own password in the other two modes; NeoDesk Companion has none.'
 		);
 	});
 

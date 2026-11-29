@@ -43,6 +43,22 @@ type recording struct {
 // buildIDs are the ids of build rows in an answer.
 var buildIDs = regexp.MustCompile(`"id":[0-9]+,"branding_hash"`)
 
+// hashes are the SHA-256 values in an answer: branding hashes and what is
+// named after them.
+var hashes = regexp.MustCompile(`[0-9a-f]{64}`)
+
+// renamed is Node's answer as the rename of the app changes it: the
+// default name NeoDesk Support Agent is NeoDesk Companion and the
+// template module's folder modules/neodesk-companion-generator. A profile
+// with the default name has another branding hash then, so where the name
+// changed, the hashes of both answers are compared by form only. It
+// reports whether the hashes are to be masked.
+func renamed(node string) (string, bool) {
+	out := strings.ReplaceAll(node, "modules/neodesk-support-generator", "modules/neodesk-companion-generator")
+	named := strings.ReplaceAll(out, "NeoDesk Support Agent", "NeoDesk Companion")
+	return named, named != out
+}
+
 // counter gives the bundle ids 000000000001, 000000000002, ... as the
 // recording's stub of crypto.randomBytes did.
 type counter struct{ n int }
@@ -130,8 +146,12 @@ func TestNodeAnswers(t *testing.T) {
 		for i, step := range rec.Steps {
 			if step.SQL != "" {
 				if strings.HasPrefix(step.SQL, "SELECT") {
-					if have := w.Rows(step.SQL, step.Params); have != step.Rows {
-						t.Errorf("step %d %q: %s\n node %s\n   go %s", i, step.Name, step.SQL, step.Rows, have)
+					want, have := step.Rows, w.Rows(step.SQL, step.Params)
+					if named, mask := renamed(want); mask {
+						want, have = hashes.ReplaceAllString(named, "<hash>"), hashes.ReplaceAllString(have, "<hash>")
+					}
+					if have != want {
+						t.Errorf("step %d %q: %s\n node %s\n   go %s", i, step.Name, step.SQL, want, have)
 					}
 				} else {
 					w.Exec(step.SQL, step.Params)
@@ -157,6 +177,12 @@ func TestNodeAnswers(t *testing.T) {
 			status, want, have := step.Status, scrub(step.Answer), scrub(got.Body)
 			if f, fixed := fixes[step.Name]; fixed {
 				status, want = f.status, f.answer
+			}
+			if named, mask := renamed(want); named != want {
+				want = named
+				if mask {
+					want, have = hashes.ReplaceAllString(want, "<hash>"), hashes.ReplaceAllString(have, "<hash>")
+				}
 			}
 			if got.Status != status || want != have {
 				failed++

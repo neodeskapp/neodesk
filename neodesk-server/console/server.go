@@ -548,7 +548,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
-	// What the tickets of the receiver app add to the tickets tables (A277)
+	// What the tickets of NeoDesk Companion add to the tickets tables (A277)
 	if err := tickets.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}

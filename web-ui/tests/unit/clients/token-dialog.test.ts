@@ -116,7 +116,7 @@ describe('token dialog', () => {
 		]);
 	});
 
-	test('the Receiver app tab opens it on many computers; 0 or more than 100,000 computers is refused', async () => {
+	test('the Silent install tab opens it on many computers; 0 or more than 100,000 computers is refused', async () => {
 		const posted = recordPosts();
 		const user = userEvent.setup();
 		render(TokenDialog, { token: null, kind: 'rollout', onclose: () => {}, onsaved: () => {} });

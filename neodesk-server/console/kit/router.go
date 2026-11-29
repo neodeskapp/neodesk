@@ -33,7 +33,7 @@ type Route struct {
 	// panel access guard's path rules.
 	Section *access.RouteSection
 	// Permissions are what the route's permission guards ask for
-	// (RequirePermission, RequireAnyPermission, RequireRdClientAuth), in
+	// (RequirePermission, RequireAnyPermission, RequireViewerAuth), in
 	// their order: a permission, or "a or b" for any of several. Checks a
 	// handler makes itself are not here.
 	Permissions []string

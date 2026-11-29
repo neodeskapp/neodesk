@@ -80,8 +80,8 @@ func RegisterAgentToken(d *kit.Deps) {
 
 func register(d *kit.Deps, src sources) {
 	h := &handlers{d: d, src: src, log: d.Log.Child("REMOTE")}
-	page := d.Limits.RDClientPage.Middleware
-	connect := d.RequireRdClientAuth("device.connect")
+	page := d.Limits.ViewerPage.Middleware
+	connect := d.RequireViewerAuth("device.connect")
 	r := d.Router
 	r.Get("/api/remote/login-info", h.loginInfo, page)
 	r.Get("/api/remote/guest-info", h.guestInfo, page)

@@ -121,7 +121,7 @@
     "json": {
      "data": {
       "api_port": "21121",
-      "app_name": "NeoDesk Support Agent",
+      "app_name": "NeoDesk Companion",
       "public_key": "<volatile>",
       "relay_host": "<hostname>",
       "server_host": "<hostname>",

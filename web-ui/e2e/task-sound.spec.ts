@@ -3,7 +3,7 @@
  * keyboard alone. Before the settings rework the search found nothing for
  * "sound" and the Policies page let the admin untick a box that no app
  * applies. Now the search leads to the policy setting, and its group says
- * that no NeoDesk app applies it yet and where sound can be turned off
+ * that neither NeoDesk Desktop nor the Companion applies it yet and where sound can be turned off
  * today (an access rule under Devices). With several organizations the
  * page first asks which one, and keeps the setting in the address.
  */
@@ -12,7 +12,8 @@ import { UI } from './roles.ts';
 
 test.use({ role: 'super_admin' });
 
-const NOT_APPLIED = 'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.';
+const NOT_APPLIED =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 
 test('the search finds the sound setting and its group says where sound is turned off today', async ({
 	page

@@ -83,7 +83,7 @@ func TestComputersTicketsGoToTheConsole(t *testing.T) {
 	}
 }
 
-// TestTheDevicePolicyGoesToTheConsole: the receiver app asks for its
+// TestTheDevicePolicyGoesToTheConsole: NeoDesk Companion asks for its
 // policy (A277) and about an unattended caller (A279) at the API port,
 // where it reaches its chat and tickets. Only those routes of /api/nd go
 // to the console; the others stay the API's.

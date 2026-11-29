@@ -2,7 +2,7 @@
  "id": "phase4-5/templates",
  "request": {
   "method": "GET",
-  "path": "/api/agent-templates"
+  "path": "/api/companion-templates"
  },
  "recordings": 2,
  "answers": [

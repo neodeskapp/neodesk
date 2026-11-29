@@ -280,7 +280,7 @@ describe('updates', () => {
 			{ id: 'console', label: 'updates.component_console', auto: true, files: 2 },
 			// The new console's sources: part of the console, rebuilt on the server by the update
 			{ id: 'webui', label: 'updates.component_console', auto: true, files: 1 },
-			{ id: 'agent', label: 'updates.component_agent', auto: false, files: 1 },
+			{ id: 'agent', label: 'updates.component_companion', auto: false, files: 1 },
 			{ id: 'weird', label: 'updates.component_other', auto: false, files: 1 }
 		]);
 		expect(hasServerUpdate({ commits: [], grouped: { server: ['s'] }, totalFiles: 1 })).toBe(true);

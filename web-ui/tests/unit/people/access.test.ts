@@ -78,6 +78,9 @@ describe('the catalog as the editor shows it', () => {
 		expect(sectionLabelKeys('dashboard')[0]).toBe('nav.dashboard');
 		expect(sectionLabelKeys('strategies')[0]).toBe('devices.strategies_title');
 		expect(sectionLabelKeys('files')[0]).toBe('nav.file_transfer');
+		// NeoDesk Companion's page, saved under agents before the rename
+		expect(sectionLabelKeys('companion')[0]).toBe('nav.companion');
+		expect(sectionLabelKeys('agents')[0]).toBe('nav.companion');
 		expect(sectionLabelKeys('something-new')).toEqual(['users.access_section_something-new']);
 	});
 });

@@ -40,13 +40,13 @@ func init() {
 		return contract.Case{Name: name, Path: "/api/users/me/profile", Roles: roles}
 	}
 	templateDelete := func(name, id string) contract.Case {
-		return contract.Case{Name: name, Method: "DELETE", Path: "/api/agent-templates/" + id, Roles: writers}
+		return contract.Case{Name: name, Method: "DELETE", Path: "/api/companion-templates/" + id, Roles: writers}
 	}
 	enroll := func(name string, body any) contract.Case {
 		return contract.Case{Name: name, Method: "POST", Path: "/api/nd/enroll", Body: body, Roles: some}
 	}
 	activate := func(name string, body any) contract.Case {
-		return contract.Case{Name: name, Method: "POST", Path: "/api/agent-pairing/activate", Body: body, Roles: writers}
+		return contract.Case{Name: name, Method: "POST", Path: "/api/companion-pairing/activate", Body: body, Roles: writers}
 	}
 	toString := map[string]any{"toString": 1}
 
@@ -95,18 +95,18 @@ func init() {
 		contract.Case{Name: "operator-info-other-spelling", Path: "/API/ND/Operator-Info/", Roles: some},
 
 		// Agent templates
-		contract.Case{Name: "templates", Path: "/api/agent-templates"},
-		contract.Case{Name: "template-create", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{"name": "Kiosk", "description": "front desk", "config": map[string]any{"tags": []any{"kiosk"}}}},
-		contract.Case{Name: "template-create-without-name", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{}, Roles: writers},
-		contract.Case{Name: "template-create-blank-name", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{"name": " \t "}, Roles: writers},
-		contract.Case{Name: "template-create-name-number", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{"name": 7}, Roles: writers},
-		contract.Case{Name: "template-create-name-that-cannot-be-text", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{"name": toString}, Roles: writers},
+		contract.Case{Name: "templates", Path: "/api/companion-templates"},
+		contract.Case{Name: "template-create", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": "Kiosk", "description": "front desk", "config": map[string]any{"tags": []any{"kiosk"}}}},
+		contract.Case{Name: "template-create-without-name", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{}, Roles: writers},
+		contract.Case{Name: "template-create-blank-name", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": " \t "}, Roles: writers},
+		contract.Case{Name: "template-create-name-number", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": 7}, Roles: writers},
+		contract.Case{Name: "template-create-name-that-cannot-be-text", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": toString}, Roles: writers},
 		contract.Case{
-			Name: "template-create-description-that-cannot-be-text", Method: "POST", Path: "/api/agent-templates",
+			Name: "template-create-description-that-cannot-be-text", Method: "POST", Path: "/api/companion-templates",
 			Body: map[string]any{"name": "x", "description": toString}, Roles: writers,
 		},
-		contract.Case{Name: "template-create-without-csrf-token", Method: "POST", Path: "/api/agent-templates", Body: map[string]any{"name": "x"}, NoCSRF: true, Roles: some},
-		contract.Case{Name: "template-delete", Method: "DELETE", Path: "/api/agent-templates/1"},
+		contract.Case{Name: "template-create-without-csrf-token", Method: "POST", Path: "/api/companion-templates", Body: map[string]any{"name": "x"}, NoCSRF: true, Roles: some},
+		contract.Case{Name: "template-delete", Method: "DELETE", Path: "/api/companion-templates/1"},
 		templateDelete("template-delete-zero", "0"),
 		templateDelete("template-delete-negative", "-1"),
 		templateDelete("template-delete-not-a-number", "abc"),
@@ -126,12 +126,14 @@ func init() {
 		contract.Case{Name: "enroll-without-csrf-token", Method: "POST", Path: "/api/nd/enroll", Body: map[string]any{"enrollment_token": "t", "device_id": "d"}, NoCSRF: true, Roles: some},
 
 		// Releases of the generic agent, its downloads and the portal
-		contract.Case{Name: "releases", Path: "/api/agent-releases"},
-		contract.Case{Name: "signing-status", Path: "/api/agent-releases/signing-status"},
+		contract.Case{Name: "releases", Path: "/api/companion-releases"},
+		contract.Case{Name: "signing-status", Path: "/api/companion-releases/signing-status"},
 		contract.Case{Name: "download-unknown", Path: "/downloads/generic-agent/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "download-head", Method: "HEAD", Path: "/downloads/generic-agent/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "download-name-with-a-space", Path: "/downloads/generic-agent/support-v1.0.0/agent%20x.zip", Roles: some},
 		contract.Case{Name: "download-escaped-slash", Path: "/downloads/generic-agent/..%2F..%2Fetc/passwd", Roles: some},
+		// The address since the rename answers as the old one does
+		contract.Case{Name: "download-unknown-new-address", Path: "/downloads/companion/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "installers", Path: "/api/portal/installers"},
 		contract.Case{Name: "installers-head", Method: "HEAD", Path: "/api/portal/installers", Roles: some},
 
@@ -142,6 +144,6 @@ func init() {
 		activate("activate-unknown-device", map[string]any{"device_id": "contract-unknown-1", "display_name": "Front desk"}),
 		activate("activate-unknown-device-in-a-folder", map[string]any{"device_id": " contract-unknown-2 ", "display_name": 5, "folder_id": "3"}),
 		activate("activate-device-number", map[string]any{"device_id": 123456}),
-		contract.Case{Name: "activate", Method: "POST", Path: "/api/agent-pairing/activate", Body: map[string]any{"device_id": "contract-unknown-3"}},
+		contract.Case{Name: "activate", Method: "POST", Path: "/api/companion-pairing/activate", Body: map[string]any{"device_id": "contract-unknown-3"}},
 	)
 }

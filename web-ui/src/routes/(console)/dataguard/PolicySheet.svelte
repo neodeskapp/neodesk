@@ -183,10 +183,7 @@
 				<div class="scope">
 					<p class="scope-label" id="{uid}-devices-label">{tf('dataguard.devices', 'Devices')}</p>
 					<p class="scope-hint" id="{uid}-devices-hint">
-						{tf(
-							'dataguard.devices_hint',
-							'One device ID per row, as the device shows it in its NeoDesk app.'
-						)}
+						{tf('dataguard.devices_hint', 'One device ID per row, as NeoDesk on the device shows it.')}
 					</p>
 					<ListEditor
 						id="{uid}-devices"

@@ -17,7 +17,7 @@
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { arrangedTiles, DISPLAY_LAYOUTS } from '#lib/remote/client/display-layout.ts';
 	import { BACKGROUND_MODES } from '#lib/remote/client/display-streams.ts';
-	import type { BackgroundMode, DisplayLayout } from '#lib/remote/rdclient.ts';
+	import type { BackgroundMode, DisplayLayout } from '#lib/remote/viewer-client.ts';
 	import type { Viewer, ViewerSession } from '#lib/remote/viewer.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import MenuDivider from '#lib/ui/MenuDivider.svelte';

@@ -22,13 +22,13 @@ var desktopAppApplies = map[string][]string{
 	"security":   {"allowed_operators"},
 }
 
-// receiverApplies are the settings, per group, that the receiver app (the
-// NeoDesk app installed with the receiver MSI) applies from GET
+// companionApplies are the settings, per group, that NeoDesk Companion
+// (installed with its MSI) applies from GET
 // /api/nd/device-policy: session approval and whether people at the
 // computer can remove the app since neodesk-client#28, and the accounts
 // that may connect without asking (A279), which the server's caller check
 // applies too. It checks every five minutes. It applies no other setting.
-var receiverApplies = map[string][]string{
+var companionApplies = map[string][]string{
 	"connection": {"mode"},
 	"security":   {"allow_uninstall", "allowed_operators"},
 }
@@ -60,9 +60,9 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 //	  fields: {<field>: {value, source: "organization"|"server"|"none",
 //	    server_value?, server_setting?: {label_key, href}}}}}
 //
-// desktop_app_applies names the group's settings the full desktop app
-// applies (desktopAppApplies), receiver_applies those the receiver app
-// applies (receiverApplies), [] for none. device_app_applies is whether
+// desktop_app_applies names the group's settings NeoDesk Desktop
+// applies (desktopAppApplies), receiver_applies those NeoDesk Companion
+// applies (companionApplies), [] for none. device_app_applies is whether
 // the desktop app applies every setting of the group, for consoles that
 // read only that. "none" is a setting without a rule:
 // each device keeps its own. Only
@@ -89,7 +89,7 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
 		appliedBy, timing := "device", "device_next_check"
-		desktop, receiver := names(desktopAppApplies[group.Group]), names(receiverApplies[group.Group])
+		desktop, receiver := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
 		if serverGroups[group.Group] {
 			appliedBy, timing, desktop, receiver = "server", "server_minute", []any{}, []any{}
 		}

@@ -69,7 +69,7 @@ func (b *localBuilder) main(ctx context.Context, requestPath, sourceDir, outputD
 	if request == nil {
 		return typeError("Cannot read properties of null (reading 'product_sku')")
 	}
-	if prop(request, "product_sku") != ProductSupport || !truthy(prop(request, "signed_config_b64")) {
+	if prop(request, "product_sku") != ProductCompanion || !truthy(prop(request, "signed_config_b64")) {
 		return codeError("local_builder_support_payload_required")
 	}
 	requested, _ := prop(request, "targets").([]any)
@@ -174,7 +174,7 @@ func (b *localBuilder) main(ctx context.Context, requestPath, sourceDir, outputD
 	}
 	manifest := goapi.NewObject(
 		"schema_version", float64(1),
-		"sku", ProductSupport,
+		"sku", ProductCompanion,
 		"generation_id", prop(request, "generationId"),
 		"client_commit", or(prop(request, "clientCommit"), nil),
 		"external_config", false,
@@ -377,42 +377,53 @@ func (b *localBuilder) prepareLinuxBundle(source, outputDir string, target *goap
 
 func generationOf(request any) string { return jsString(prop(request, "generationId")) }
 
+// The name of the Linux packages of a Companion bundle and their folder
+// below /opt, and the package name from before the rename, which a new
+// package replaces in place.
+const (
+	linuxPackage    = "neodesk-companion"
+	oldLinuxPackage = "neodesk-support"
+)
+
 func (b *localBuilder) packageLinuxDeb(ctx context.Context, request any, target *goapi.Object, bundle linuxBundle, outputDir string) (string, error) {
 	root := filepath.Join(outputDir, "packages", bundle.targetName+"-deb")
 	_ = os.RemoveAll(root)
-	for _, dir := range []string{filepath.Join(root, "DEBIAN"), filepath.Join(root, "opt", "neodesk-support")} {
+	for _, dir := range []string{filepath.Join(root, "DEBIAN"), filepath.Join(root, "opt", linuxPackage)} {
 		if err := os.MkdirAll(dir, 0o777); err != nil {
 			return "", nodeFSError(err, "mkdir", dir)
 		}
 	}
-	if err := copyTree(filepath.Join(bundle.stage, "bundle"), filepath.Join(root, "opt", "neodesk-support")); err != nil {
+	if err := copyTree(filepath.Join(bundle.stage, "bundle"), filepath.Join(root, "opt", linuxPackage)); err != nil {
 		return "", err
 	}
 	if err := os.MkdirAll(filepath.Join(root, "usr", "bin"), 0o777); err != nil {
 		return "", err
 	}
-	if err := os.Symlink("/opt/neodesk-support/neodesk", filepath.Join(root, "usr", "bin", "neodesk")); err != nil {
-		return "", nodeFSError(err, "symlink", "/opt/neodesk-support/neodesk")
+	if err := os.Symlink("/opt/"+linuxPackage+"/neodesk", filepath.Join(root, "usr", "bin", "neodesk")); err != nil {
+		return "", nodeFSError(err, "symlink", "/opt/"+linuxPackage+"/neodesk")
 	}
 	debArch := "amd64"
 	if target.Get("arch") == "arm64" {
 		debArch = "arm64"
 	}
 	control := strings.Join([]string{
-		"Package: neodesk-support",
+		"Package: " + linuxPackage,
 		"Version: " + packageVersion(request),
 		"Architecture: " + debArch,
 		"Section: net",
 		"Priority: optional",
 		"Maintainer: NeoDesk",
-		"Description: NeoDesk Support client",
-		" Embedded support client with signed server configuration.",
+		"Replaces: " + oldLinuxPackage,
+		"Conflicts: " + oldLinuxPackage,
+		"Provides: " + oldLinuxPackage,
+		"Description: NeoDesk Companion",
+		" NeoDesk Companion with signed server configuration.",
 		"",
 	}, "\n")
 	if err := os.WriteFile(filepath.Join(root, "DEBIAN", "control"), []byte(control), 0o666); err != nil {
 		return "", err
 	}
-	artifact := filepath.Join(outputDir, "neodesk-support-"+generationOf(request)+"-linux-"+bundle.arch+".deb")
+	artifact := filepath.Join(outputDir, linuxPackage+"-"+generationOf(request)+"-linux-"+bundle.arch+".deb")
 	res, err := b.run(ctx, "dpkg-deb", []string{"--build", root, artifact}, "", nil)
 	if err != nil {
 		return "", err
@@ -441,30 +452,32 @@ func (b *localBuilder) packageLinuxRpm(ctx context.Context, request any, target 
 		rpmArch = "aarch64"
 	}
 	spec := strings.Join([]string{
-		"Name: neodesk-support",
+		"Name: " + linuxPackage,
 		"Version: " + version,
 		"Release: 1",
-		"Summary: NeoDesk Support client",
+		"Summary: NeoDesk Companion",
 		"License: AGPL-3.0",
 		"BuildArch: " + rpmArch,
+		"Obsoletes: " + oldLinuxPackage,
+		"Provides: " + oldLinuxPackage,
 		"%description",
-		"NeoDesk Support client with signed server configuration.",
+		"NeoDesk Companion with signed server configuration.",
 		"%prep",
 		"%build",
 		"%install",
-		"mkdir -p %{buildroot}/opt/neodesk-support",
-		"cp -a %{_sourcedir}/bundle/bundle/. %{buildroot}/opt/neodesk-support/",
+		"mkdir -p %{buildroot}/opt/" + linuxPackage,
+		"cp -a %{_sourcedir}/bundle/bundle/. %{buildroot}/opt/" + linuxPackage + "/",
 		"mkdir -p %{buildroot}/usr/bin",
-		"ln -s /opt/neodesk-support/neodesk %{buildroot}/usr/bin/neodesk",
+		"ln -s /opt/" + linuxPackage + "/neodesk %{buildroot}/usr/bin/neodesk",
 		"%files",
-		"/opt/neodesk-support",
+		"/opt/" + linuxPackage,
 		"/usr/bin/neodesk",
 		"%changelog",
 		"* Mon Oct 05 2026 NeoDesk <support@neodesk.local> - 0.0.0-1",
-		"- Build signed NeoDesk Support client.",
+		"- Build signed NeoDesk Companion.",
 		"",
 	}, "\n")
-	specPath := filepath.Join(specDir, "neodesk-support.spec")
+	specPath := filepath.Join(specDir, linuxPackage+".spec")
 	if err := os.WriteFile(specPath, []byte(spec), 0o666); err != nil {
 		return "", err
 	}
@@ -475,8 +488,8 @@ func (b *localBuilder) packageLinuxRpm(ctx context.Context, request any, target 
 	if res.Code != 0 {
 		return "", codeError("local_builder_rpm_failed:" + lastChars(res.Stderr, 2000))
 	}
-	artifact := filepath.Join(outputDir, "neodesk-support-"+generationOf(request)+"-linux-"+bundle.arch+".rpm")
-	built := filepath.Join(top, "RPMS", rpmArch, "neodesk-support-"+version+"-1."+rpmArch+".rpm")
+	artifact := filepath.Join(outputDir, linuxPackage+"-"+generationOf(request)+"-linux-"+bundle.arch+".rpm")
+	built := filepath.Join(top, "RPMS", rpmArch, linuxPackage+"-"+version+"-1."+rpmArch+".rpm")
 	if !exists(built) {
 		return "", codeError("local_builder_rpm_output_missing:" + built)
 	}
@@ -489,27 +502,30 @@ func (b *localBuilder) packageLinuxRpm(ctx context.Context, request any, target 
 func (b *localBuilder) packageLinuxArch(ctx context.Context, request any, target *goapi.Object, bundle linuxBundle, outputDir string) (string, error) {
 	root := filepath.Join(outputDir, "packages", bundle.targetName+"-arch")
 	_ = os.RemoveAll(root)
-	if err := os.MkdirAll(filepath.Join(root, "opt", "neodesk-support"), 0o777); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "opt", linuxPackage), 0o777); err != nil {
 		return "", err
 	}
-	if err := copyTree(filepath.Join(bundle.stage, "bundle"), filepath.Join(root, "opt", "neodesk-support")); err != nil {
+	if err := copyTree(filepath.Join(bundle.stage, "bundle"), filepath.Join(root, "opt", linuxPackage)); err != nil {
 		return "", err
 	}
 	if err := os.MkdirAll(filepath.Join(root, "usr", "bin"), 0o777); err != nil {
 		return "", err
 	}
-	if err := os.Symlink("/opt/neodesk-support/neodesk", filepath.Join(root, "usr", "bin", "neodesk")); err != nil {
-		return "", nodeFSError(err, "symlink", "/opt/neodesk-support/neodesk")
+	if err := os.Symlink("/opt/"+linuxPackage+"/neodesk", filepath.Join(root, "usr", "bin", "neodesk")); err != nil {
+		return "", nodeFSError(err, "symlink", "/opt/"+linuxPackage+"/neodesk")
 	}
 	arch := "x86_64"
 	if target.Get("arch") == "arm64" {
 		arch = "aarch64"
 	}
 	info := strings.Join([]string{
-		"pkgname = neodesk-support",
-		"pkgbase = neodesk-support",
+		"pkgname = " + linuxPackage,
+		"pkgbase = " + linuxPackage,
 		"pkgver = 0.0.0-1",
-		"pkgdesc = NeoDesk Support client",
+		"pkgdesc = NeoDesk Companion",
+		"replaces = " + oldLinuxPackage,
+		"conflicts = " + oldLinuxPackage,
+		"provides = " + oldLinuxPackage,
 		"url = https://neodesk.eu",
 		"builddate = 1791158400",
 		"packager = NeoDesk",
@@ -519,7 +535,7 @@ func (b *localBuilder) packageLinuxArch(ctx context.Context, request any, target
 	if err := os.WriteFile(filepath.Join(root, ".PKGINFO"), []byte(info), 0o666); err != nil {
 		return "", err
 	}
-	artifact := filepath.Join(outputDir, "neodesk-support-"+generationOf(request)+"-linux-"+bundle.arch+".pkg.tar.zst")
+	artifact := filepath.Join(outputDir, linuxPackage+"-"+generationOf(request)+"-linux-"+bundle.arch+".pkg.tar.zst")
 	res, err := b.run(ctx, "tar", []string{"--zstd", "-cf", artifact, "."}, root, nil)
 	if err != nil {
 		return "", err
@@ -550,7 +566,7 @@ func (b *localBuilder) packageTarget(ctx context.Context, request any, target *g
 		if err := assertNoExternalConfig(stage); err != nil {
 			return "", err
 		}
-		zipPath := filepath.Join(outputDir, "neodesk-support-"+generationOf(request)+"-"+targetName+".zip")
+		zipPath := filepath.Join(outputDir, linuxPackage+"-"+generationOf(request)+"-"+targetName+".zip")
 		if err := writeFolderZip(stage, targetName, zipPath); err != nil {
 			return "", err
 		}
@@ -572,7 +588,16 @@ func (b *localBuilder) packageTarget(ctx context.Context, request any, target *g
 			}
 		}
 	} else {
-		source = filepath.Join(sourceDir, "flutter", "build", "macos", "Build", "Products", "Release", "NeoDesk Client.app")
+		// The app bundle has the client's product name: NeoDesk Companion
+		// or NeoDesk Desktop since the rename, NeoDesk Client before
+		release := filepath.Join(sourceDir, "flutter", "build", "macos", "Build", "Products", "Release")
+		source = filepath.Join(release, "NeoDesk Client.app")
+		for _, name := range []string{"NeoDesk Companion.app", "NeoDesk Desktop.app"} {
+			if exists(filepath.Join(release, name)) {
+				source = filepath.Join(release, name)
+				break
+			}
+		}
 	}
 	if !exists(source) {
 		return "", codeError("local_builder_output_missing:" + source)
@@ -598,7 +623,7 @@ func (b *localBuilder) packageTarget(ctx context.Context, request any, target *g
 	if err := assertNoExternalConfig(stage); err != nil {
 		return "", err
 	}
-	archivePath := filepath.Join(outputDir, "neodesk-support-"+generationOf(request)+"-"+targetName+".tar.gz")
+	archivePath := filepath.Join(outputDir, linuxPackage+"-"+generationOf(request)+"-"+targetName+".tar.gz")
 	res, err := b.run(ctx, "tar", []string{"-czf", archivePath, targetName}, filepath.Dir(stage), nil)
 	if err != nil {
 		return "", err

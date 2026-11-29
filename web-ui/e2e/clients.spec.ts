@@ -134,12 +134,12 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 		});
 
-		test('support agents', async ({ page }) => {
-			await page.goto(`${UI}/devices/add?tab=agents`);
+		test('NeoDesk Companion', async ({ page }) => {
+			await page.goto(`${UI}/devices/add?tab=companion`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-			if (!ADMIN_ROLES.includes(role)) return expect(page).not.toHaveURL(/tab=agents/);
+			if (!ADMIN_ROLES.includes(role)) return expect(page).not.toHaveURL(/tab=companion/);
 			const perms = await permissions(page);
-			await expect(page.locator('.agents-import')).toHaveCount(has(perms, 'enrollment.manage') ? 1 : 0);
+			await expect(page.locator('.companion-import')).toHaveCount(has(perms, 'enrollment.manage') ? 1 : 0);
 			// Step 3 is plain text; Pair with code opens the pairing dialog on the Pairing codes tab
 			const pair = page.locator('main').getByRole('link', { name: 'Pair with code' });
 			await expect(pair).toHaveCount(has(perms, 'enrollment.approve') ? 1 : 0);

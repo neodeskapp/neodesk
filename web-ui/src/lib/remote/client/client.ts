@@ -74,7 +74,7 @@ export type RDClientState =
 	| 'disconnected'
 	| 'error';
 
-/** What the viewer passes (ClientOptions in ../rdclient.ts); only deviceId is required */
+/** What the viewer passes (ClientOptions in ../viewer-client.ts); only deviceId is required */
 export interface RDClientOptions {
 	/** Target device ID */
 	deviceId: string;

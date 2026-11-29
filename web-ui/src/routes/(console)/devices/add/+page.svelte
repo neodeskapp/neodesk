@@ -6,8 +6,10 @@
   - Device tokens (enrollment.manage; /tokens before)
   - Pairing codes (enrollment.approve; /pairing before); ?pair=1 opens
     Pair with code at once (/?activateAgent=1 leads here)
-  - Support agents (the admin roles; /agents and /generator before)
-  - Receiver app (enrollment.manage): the silent install of the NeoDesk app
+  - NeoDesk Companion (the admin roles; /agents, /generator and ?tab=agents
+    before)
+  - Silent install (enrollment.manage; ?tab=receiver before): installs the
+    Companion without anyone clicking through it
   - Manual setup (every account; /keys, Client setup, before)
   The old addresses lead here (lib/redirects.ts). ?tab= follows the open
   tab; a tab the account doesn't have opens the first one it has. The Add
@@ -29,8 +31,8 @@
 	import Invites from '#lib/devices-area/add/Invites.svelte';
 	import ManualSetup from '#lib/devices-area/add/ManualSetup.svelte';
 	import PairingCodes from '#lib/devices-area/add/PairingCodes.svelte';
-	import ReceiverApp from '#lib/devices-area/add/ReceiverApp.svelte';
-	import SupportAgents from '#lib/devices-area/add/SupportAgents.svelte';
+	import Companion from '#lib/devices-area/add/Companion.svelte';
+	import SilentInstall from '#lib/devices-area/add/SilentInstall.svelte';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
@@ -82,10 +84,10 @@
 					<DeviceTokens />
 				{:else if current === 'pairing'}
 					<PairingCodes {pair} />
-				{:else if current === 'agents'}
-					<SupportAgents />
-				{:else if current === 'receiver'}
-					<ReceiverApp />
+				{:else if current === 'companion'}
+					<Companion />
+				{:else if current === 'silent-install'}
+					<SilentInstall />
 				{:else}
 					<ManualSetup />
 				{/if}

@@ -84,10 +84,10 @@ func TestGuardsAnswerTheAPI(t *testing.T) {
 			`{"success":false,"error":"Permission service unavailable","code":"permission_service_unavailable"}`},
 		{"requireAnyPermission none", d.RequireAnyPermission("user.edit", "user.create"), withPermissions("viewer", "device.view"), 403, `{"success":false,"error":"Permission denied: user.edit or user.create"}`},
 		{"requireAnyPermission one", d.RequireAnyPermission("user.edit", "device.view"), withPermissions("viewer", "device.view"), 0, ""},
-		{"requireRdClientAuth signed out", d.RequireRdClientAuth("device.connect"), signedOut, 401, `{"success":false,"error":"Unauthorized. Please log in."}`},
-		{"requireRdClientAuth pro", d.RequireRdClientAuth(""), account(7, "pro"), 403, `{"success":false,"error":"Pro accounts can only access the RustDesk desktop client API"}`},
-		{"requireRdClientAuth missing", d.RequireRdClientAuth("device.connect"), withPermissions("viewer", "device.view"), 403, `{"success":false,"error":"Permission denied: device.connect"}`},
-		{"requireRdClientAuth no permission asked", d.RequireRdClientAuth(""), withPermissions("viewer"), 0, ""},
+		{"requireRdClientAuth signed out", d.RequireViewerAuth("device.connect"), signedOut, 401, `{"success":false,"error":"Unauthorized. Please log in."}`},
+		{"requireRdClientAuth pro", d.RequireViewerAuth(""), account(7, "pro"), 403, `{"success":false,"error":"Pro accounts can only access the RustDesk desktop client API"}`},
+		{"requireRdClientAuth missing", d.RequireViewerAuth("device.connect"), withPermissions("viewer", "device.view"), 403, `{"success":false,"error":"Permission denied: device.connect"}`},
+		{"requireRdClientAuth no permission asked", d.RequireViewerAuth(""), withPermissions("viewer"), 0, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -138,11 +138,11 @@ func TestGuardsAnswerPagesWithoutABuild(t *testing.T) {
 		{"requirePermission signed out", d.RequirePermission("device.view"), signedOut, "/tickets", "", 302, "/login", ""},
 		{"requirePermission missing", d.RequirePermission("server.config"), withPermissions("viewer"), "/tickets", "", 403, "", "Forbidden"},
 		{"requirePermission lookup failed", d.RequirePermission("device.view"), &access.Context{UserID: 7, HasUser: true, Role: "viewer", Loaded: true, PermissionErr: http.ErrAbortHandler}, "/tickets", "", 503, "", "Permission service unavailable"},
-		{"requireRdClientAuth signed out", d.RequireRdClientAuth(""), signedOut, "/remote/ABC?x=1", "", 302, "/remote/login?return=%2Fremote%2FABC%3Fx%3D1", ""},
-		{"requireRdClientAuth signed out elsewhere", d.RequireRdClientAuth(""), signedOut, "/other?return=/remote/files", "", 302, "/remote/login?return=%2Fremote%2Ffiles", ""},
-		{"requireRdClientAuth return given twice", d.RequireRdClientAuth(""), signedOut, "/other?return=/remote/a&return=/remote/b", "", 302, "/remote/login?return=%2Fremote", ""},
-		{"requireRdClientAuth pro", d.RequireRdClientAuth(""), account(7, "pro"), "/remote/ABC", "", 302, "/remote/login?return=%2Fremote%2FABC", ""},
-		{"requireRdClientAuth missing", d.RequireRdClientAuth("device.connect"), withPermissions("viewer"), "/remote/ABC", "", 403, "", "Forbidden"},
+		{"requireRdClientAuth signed out", d.RequireViewerAuth(""), signedOut, "/remote/ABC?x=1", "", 302, "/remote/login?return=%2Fremote%2FABC%3Fx%3D1", ""},
+		{"requireRdClientAuth signed out elsewhere", d.RequireViewerAuth(""), signedOut, "/other?return=/remote/files", "", 302, "/remote/login?return=%2Fremote%2Ffiles", ""},
+		{"requireRdClientAuth return given twice", d.RequireViewerAuth(""), signedOut, "/other?return=/remote/a&return=/remote/b", "", 302, "/remote/login?return=%2Fremote", ""},
+		{"requireRdClientAuth pro", d.RequireViewerAuth(""), account(7, "pro"), "/remote/ABC", "", 302, "/remote/login?return=%2Fremote%2FABC", ""},
+		{"requireRdClientAuth missing", d.RequireViewerAuth("device.connect"), withPermissions("viewer"), "/remote/ABC", "", 403, "", "Forbidden"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

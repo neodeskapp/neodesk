@@ -51,9 +51,11 @@ func (p Package) Ext() string { return "." + p.Format }
 
 // Packages are the packages of the client fork's releases
 // (scripts/collect_desktop_dist.sh in neodeskapp/neodesk-client),
-// in the order the public pages offer them. The Windows exe runs without
-// an install and installs itself, so it serves both kinds; the client
-// tells the two apart by its file name. The Linux packages install, the
+// in the order the public pages offer them. Invites hand out NeoDesk
+// Desktop; quick support hands out NeoDesk Companion where its release
+// has the package (companion.go), Desktop's otherwise. The Windows exe runs
+// without an install and installs itself; the app tells quick support
+// from an install by its file name. The Linux packages install, the
 // portable tar.gz runs from its folder.
 var Packages = []Package{
 	{OS: "windows", Arch: "x64", Format: "exe", Kinds: []string{KindJoin, KindSupport}, asset: assetPattern("windows-x86_64", "exe")},

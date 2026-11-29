@@ -162,14 +162,14 @@ export async function countOpenHelpRequests(signal?: AbortSignal): Promise<numbe
 	return (out.requests ?? []).filter((r) => r.status === 'pending').length;
 }
 
-/* ── Activating a support agent (enrollment.approve) ── */
+/* ── Activating a NeoDesk Companion (enrollment.approve) ── */
 
 const Pending = v.looseObject({
 	data: v.optional(v.nullable(v.array(v.looseObject({ device_id: Str, hostname: Str }))), null)
 });
 
-/** Agents waiting for activation: their ID and the host name they reported */
-export async function listPendingAgents(
+/** Companions waiting for activation: their ID and the host name they reported */
+export async function listPendingCompanions(
 	signal?: AbortSignal
 ): Promise<{ device_id: string; hostname: string }[]> {
 	const out = await api(Pending, '/api/enrollment/pending', { signal });
@@ -183,9 +183,9 @@ export interface Activation {
 	folder_id: number;
 }
 
-/** Approves the waiting agent (or renames it when it is already in), and puts it in a folder */
-export async function activateAgent(body: Activation): Promise<void> {
-	await api(v.looseObject({ success: v.literal(true) }), '/api/agent-pairing/activate', {
+/** Approves the waiting Companion (or renames it when it is already in), and puts it in a folder */
+export async function activateCompanion(body: Activation): Promise<void> {
+	await api(v.looseObject({ success: v.literal(true) }), '/api/companion-pairing/activate', {
 		method: 'POST',
 		body
 	});

@@ -31,7 +31,7 @@
     "kind": "bytes",
     "type": "application/javascript",
     "length": 5682,
-    "sha256": "f27662da23032ffda07189b83dfdef4e3d7ff81b4b0f76ec6ea955c6ee456943",
+    "sha256": "cc590dc27c22b4c64ba527770e92404ab00f25ef9a8e9dd3129eb5212ff14c5b",
     "head": "(function (boot) {\n    var root = document.documentElement;\n    var VARS = {\n        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',\n        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',\n        accentBlue: '--ac"
    }
   },
@@ -64,7 +64,7 @@
     "kind": "bytes",
     "type": "application/javascript",
     "length": 5682,
-    "sha256": "f27662da23032ffda07189b83dfdef4e3d7ff81b4b0f76ec6ea955c6ee456943",
+    "sha256": "cc590dc27c22b4c64ba527770e92404ab00f25ef9a8e9dd3129eb5212ff14c5b",
     "head": "(function (boot) {\n    var root = document.documentElement;\n    var VARS = {\n        bgPrimary: '--bg-primary', bgSecondary: '--bg-secondary', bgTertiary: '--bg-tertiary',\n        bgElevated: '--bg-elevated', textPrimary: '--text-primary', textSecondary: '--text-secondary',\n        accentBlue: '--ac"
    }
   }

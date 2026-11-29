@@ -160,7 +160,7 @@
 
 		<!-- The other ways to pair: read the agent's QR code, or the list of codes -->
 		<div class="other">
-			<Button size="sm" icon={ICONS.qr} onclick={onscan}>{t('pairing.scan_qr_agent')}</Button>
+			<Button size="sm" icon={ICONS.qr} onclick={onscan}>{t('pairing.scan_qr_companion')}</Button>
 			<a href={link('/devices/add?tab=pairing')}>{t('nav.pairing')}</a>
 		</div>
 	</div>

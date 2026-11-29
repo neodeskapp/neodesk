@@ -21,7 +21,8 @@
 //     custom.txt, the signed configuration (customtxt.go), and the
 //     installer scripts (installers.go), packed as a zip for Windows and a
 //     tar.gz otherwise, named
-//     neodesk-support-<first 12 of the hash>-<platform>-<arch>.<ext>.
+//     neodesk-companion-<first 12 of the hash>-<platform>-<arch>.<ext>
+//     (neodesk-support-... for builds from before the rename).
 //   - embedded mode: what the build provider made with the signed
 //     configuration compiled in, checked against its manifest and copied
 //     under the same names.

@@ -1,12 +1,12 @@
 /**
- * The logic of Client setup, Device tokens, Pairing codes, Support agents
+ * The logic of Client setup, Device tokens, Pairing codes, NeoDesk Companion
  * and Client app branding (lib/clients/*.ts): warnings, next steps, token
  * status and filters, the pairing countdown, release errors, the branding
  * colours, logo checks and save body, and the links that leave the console.
  */
 import { afterEach, describe, expect, test } from 'vitest';
 import type { DeviceToken } from '#lib/api/tokens.ts';
-import { fill, isAdminRole, releaseError } from '#lib/clients/agents.ts';
+import { fill, isAdminRole, releaseError } from '#lib/clients/companion.ts';
 import {
 	brandingPayload,
 	buttonColors,

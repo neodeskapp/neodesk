@@ -59,8 +59,10 @@ export function deviceLabel(d: DeviceLike): string {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-	neodesk: 'NeoDesk',
-	'neodesk-support': 'NeoDesk Support',
+	neodesk: 'NeoDesk Desktop',
+	'neodesk-companion': 'NeoDesk Companion',
+	// The Companion's type before the rename
+	'neodesk-support': 'NeoDesk Companion',
 	rustdesk: 'RustDesk',
 	rdp: 'RDP',
 	vnc: 'VNC',

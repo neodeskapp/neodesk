@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest';
 import QuickConnect from '../../../src/lib/remote/QuickConnect.svelte';
 
 describe('QuickConnect', () => {
-	test('a computer: Connect, Open in NeoDesk and Open in RustDesk', async () => {
+	test('a computer: Connect, Open in NeoDesk Desktop and Open in RustDesk', async () => {
 		const connected: string[] = [];
 		const apps: string[] = [];
 		render(QuickConnect, {
@@ -19,7 +19,7 @@ describe('QuickConnect', () => {
 		const user = userEvent.setup();
 		await user.type(screen.getByRole('textbox'), '123456789');
 		await user.click(screen.getByRole('button', { name: 'Connect' }));
-		await user.click(screen.getByRole('button', { name: 'Open in NeoDesk' }));
+		await user.click(screen.getByRole('button', { name: 'Open in NeoDesk Desktop' }));
 		await user.click(screen.getByRole('button', { name: 'Open in RustDesk' }));
 		expect(connected).toEqual(['123456789']);
 		expect(apps).toEqual(['neodesk 123456789', 'rustdesk 123456789']);
@@ -33,7 +33,7 @@ describe('QuickConnect', () => {
 			onapp: (id: string, app: string) => apps.push(`${app} ${id}`)
 		});
 		const user = userEvent.setup();
-		expect(screen.queryByRole('button', { name: 'Open in NeoDesk' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Open in NeoDesk Desktop' })).toBeNull();
 		await user.type(screen.getByRole('textbox'), '123456789{Enter}');
 		expect(apps).toEqual(['rustdesk 123456789']);
 	});

@@ -12,7 +12,7 @@ import (
 )
 
 // UnattendedPair is what the API server knows about the relay session a
-// receiver asks about (UNATTENDED-CONTRACT.md): the account that opened
+// Companion asks about (UNATTENDED-CONTRACT.md): the account that opened
 // it, how (Via "console" or "desktop"), and the device's inputs of the
 // rule.
 type UnattendedPair struct {

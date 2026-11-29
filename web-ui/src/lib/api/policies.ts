@@ -93,9 +93,9 @@ export const ResolvedGroup = v.looseObject({
 	applied_by: v.picklist(['server', 'device']),
 	/** The full desktop app applies every setting of the group */
 	device_app_applies: v.boolean(),
-	/** The group's settings the full desktop app applies (session approval, staff who may connect without asking) */
+	/** The group's settings NeoDesk Desktop applies (session approval, staff who may connect without asking) */
 	desktop_app_applies: v.optional(v.array(v.string()), []),
-	/** The group's settings the receiver app applies (those and removing the app) */
+	/** The group's settings NeoDesk Companion applies (those and removing the app) */
 	receiver_applies: v.optional(v.array(v.string()), []),
 	/** When a change takes effect: "server_minute" or "device_next_check" */
 	timing: v.string(),

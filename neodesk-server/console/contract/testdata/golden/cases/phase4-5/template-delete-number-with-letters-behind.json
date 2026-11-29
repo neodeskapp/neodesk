@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-number-with-letters-behind",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/12abc"
+  "path": "/api/companion-templates/12abc"
  },
  "recordings": 2,
  "answers": [

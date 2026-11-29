@@ -9,7 +9,9 @@ import { describe, expect, test } from 'vitest';
 import {
 	CRED_ID,
 	KEY_ID,
+	OLD_USERNAME_KEY,
 	SIGN_OUT_KEY,
+	USERNAME_KEY,
 	createSecureStore,
 	readLastSignOut,
 	type VaultBackend
@@ -118,6 +120,25 @@ describe('remote client secure store', () => {
 		});
 		await s.saveCredentials('demo_ui_admin', 'console-pw', false);
 		expect(await s.hasStoredPassword()).toBe(false);
+	});
+
+	test('the last username saved before the rename to NeoDesk Viewer is read, then moved to the new key', async () => {
+		expect(OLD_USERNAME_KEY).toBe('nd_rdclient_last_user');
+		expect(USERNAME_KEY).toBe('nd_viewer_last_user');
+		const storage = memStorage();
+		storage.setItem('nd_rdclient_last_user', 'old_user');
+		const s = createSecureStore({
+			backend: async () => memory(),
+			subtle,
+			random: (b) => webcrypto.getRandomValues(b),
+			lastSignOut: () => 0,
+			storage
+		});
+		expect((await s.loadCredentials()).username).toBe('old_user');
+		await s.saveCredentials('new_user', 'pw', false);
+		expect(storage.getItem('nd_viewer_last_user')).toBe('new_user');
+		expect(storage.getItem('nd_rdclient_last_user')).toBeNull();
+		expect((await s.loadCredentials()).username).toBe('new_user');
 	});
 
 	test('reads the shell sign-out record only for a sign-out', () => {

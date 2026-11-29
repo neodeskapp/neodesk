@@ -2,7 +2,7 @@
  "id": "phase4-5/template-create-without-name",
  "request": {
   "method": "POST",
-  "path": "/api/agent-templates",
+  "path": "/api/companion-templates",
   "body": {}
  },
  "recordings": 2,

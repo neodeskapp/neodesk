@@ -98,7 +98,7 @@ func (h *handlers) requireRemoteAccess(next http.Handler) http.Handler {
 		r = r.WithContext(context.WithValue(r.Context(), grantsKey{}, g))
 		if (kit.UserID(r) != 0 && kit.HasPermission(r, permission)) || target {
 			g.session = true
-			h.d.RequireRdClientAuth(permission)(next).ServeHTTP(w, r)
+			h.d.RequireViewerAuth(permission)(next).ServeHTTP(w, r)
 			return
 		}
 
@@ -158,6 +158,6 @@ func (h *handlers) requireRemoteAccess(next http.Handler) http.Handler {
 			}
 		}
 		g.session = true
-		h.d.RequireRdClientAuth("device.connect")(next).ServeHTTP(w, r)
+		h.d.RequireViewerAuth("device.connect")(next).ServeHTTP(w, r)
 	})
 }

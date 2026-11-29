@@ -83,7 +83,7 @@
        "allow_unattended": true,
        "api_port": "21114",
        "api_server": "http://Desk.Example.com:21114",
-       "app_name": "NeoDesk Support Agent",
+       "app_name": "NeoDesk Companion",
        "autostart": true,
        "background_color": "#ffffff",
        "capabilities": {
@@ -94,7 +94,7 @@
         "restart": true,
         "terminal": true
        },
-       "company_name": "NeoDesk Support Agent",
+       "company_name": "NeoDesk Companion",
        "contact_email": "help@example.com",
        "contact_phone": "+49 30 1",
        "contact_url": "https://example.com/help",

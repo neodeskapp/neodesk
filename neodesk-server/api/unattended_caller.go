@@ -13,9 +13,9 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
 
-// Unattended callers (UNATTENDED-CONTRACT.md, A279): a receiver lets a
+// Unattended callers (UNATTENDED-CONTRACT.md, A279): the Companion lets a
 // relayed caller in without someone at the computer clicking Allow only
-// when the server vouches for the caller. The receiver asks the console
+// when the server vouches for the caller. The Companion asks the console
 // with its device token (POST /api/nd/unattended/caller, wire format in
 // console/routes/onboard/PROTOCOL.md); the console asks this route which
 // account opened the relay session and what the device's policy is, then

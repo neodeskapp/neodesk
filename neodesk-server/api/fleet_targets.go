@@ -10,12 +10,20 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
-// supportAgentSKU is the product of the quick support agent, which takes
-// no command but collect.metrics.
-const supportAgentSKU = "neodesk-support"
+// companionSKU is the product NeoDesk Companion reports, which takes no
+// command but collect.metrics; oldCompanionSKU is what it reported before
+// the rename, which installed apps still send.
+const (
+	companionSKU    = "neodesk-companion"
+	oldCompanionSKU = "neodesk-support"
+)
+
+// isCompanionSKU reports whether a reported product is the Companion's,
+// under either name.
+func isCompanionSKU(sku string) bool { return sku == companionSKU || sku == oldCompanionSKU }
 
 // isSupportAgent reports whether the device last identified itself as the
-// support agent.
+// Companion.
 func (s *Server) isSupportAgent(deviceID string) bool {
 	snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
 	if err != nil || snapshot == nil {
@@ -24,7 +32,7 @@ func (s *Server) isSupportAgent(deviceID string) bool {
 	var identity struct {
 		ProductSKU string `json:"product_sku"`
 	}
-	return json.Unmarshal([]byte(snapshot.Payload), &identity) == nil && identity.ProductSKU == supportAgentSKU
+	return json.Unmarshal([]byte(snapshot.Payload), &identity) == nil && isCompanionSKU(identity.ProductSKU)
 }
 
 // fleetTargetError is a target text that names something unknown or a
@@ -242,7 +250,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTarget
 	}
 	if len(restricted) > 0 {
 		return nil, &fleetTargetError{status: http.StatusForbidden,
-			message: "Support agents take no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
+			message: "NeoDesk Companion takes no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
 	}
 	if len(out.Devices) == 0 {
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "The devices and groups named have no devices", code: "no_devices"}

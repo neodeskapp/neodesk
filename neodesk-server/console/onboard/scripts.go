@@ -14,9 +14,11 @@ func InstallScript(base, code string) string {
 	return fill(installScript, base, code)
 }
 
-// RunScript starts quick support from the portable package in the
-// person's cache folder, without root and without installing anything:
-// neodesk --join <support link>.
+// RunScript starts quick support from the package in the person's cache
+// folder, without root and without installing anything: neodesk --join
+// <support link>. The package is NeoDesk Companion's tar.gz, which holds
+// the app's files below root/ as its Debian package installs them, or
+// Desktop's portable tar.gz with neodesk at the top.
 func RunScript(base, code string) string {
 	return fill(runScript, base, code)
 }
@@ -99,9 +101,9 @@ neodesk --join "$BASE/join/$CODE"
 `
 
 const runScript = `#!/bin/sh
-# Starts NeoDesk Quick Support for @BASE@. Nothing is installed: the
-# app runs from a folder in your cache and asks you before anyone sees
-# your screen.
+# Starts quick support with NeoDesk Companion for @BASE@. Nothing is
+# installed: the app runs from a folder in your cache and asks you before
+# anyone sees your screen.
 set -eu
 
 BASE='@BASE@'
@@ -111,9 +113,17 @@ CODE='@CODE@'
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/neodesk-quick-support"
 rm -rf "$dir"
 mkdir -p "$dir"
-echo "Downloading NeoDesk Quick Support..."
+echo "Downloading NeoDesk Companion..."
 curl -fsSL -o "$dir/package.tar.gz" "$BASE/api/onboard/public/$CODE/download?os=linux&arch=$arch&format=tar.gz"
 tar -xzf "$dir/package.tar.gz" -C "$dir"
 rm -f "$dir/package.tar.gz"
-exec "$dir/neodesk" --join "$BASE/s/$CODE"
+app="$dir/neodesk"
+if [ ! -x "$app" ]; then
+	app=$(find "$dir" -type f -name neodesk -perm -u+x | head -n 1)
+fi
+if [ -z "$app" ]; then
+	echo "The package has no NeoDesk program." >&2
+	exit 1
+fi
+exec "$app" --join "$BASE/s/$CODE"
 `

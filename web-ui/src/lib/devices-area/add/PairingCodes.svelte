@@ -42,7 +42,7 @@
 	/* ── Pair with code and the agent QR scanner (their code loads on first use) ── */
 
 	const pairDialog = lazy(() => import('#lib/devices-area/PairCodeDialog.svelte'));
-	const activation = lazy(() => import('#lib/devices-area/AgentActivation.svelte'));
+	const activation = lazy(() => import('#lib/devices-area/CompanionActivation.svelte'));
 	let pairOpen = $state(untrack(() => pair) && allowed);
 	let activationOpen = $state(false);
 	/** Clock time only: a code lives for minutes, so the date adds nothing */
@@ -295,8 +295,8 @@
 {/if}
 
 {#if activationOpen}
-	{#await activation.open(() => (activationOpen = false)) then { default: AgentActivation }}
-		<AgentActivation onclose={() => (activationOpen = false)} />
+	{#await activation.open(() => (activationOpen = false)) then { default: CompanionActivation }}
+		<CompanionActivation onclose={() => (activationOpen = false)} />
 	{/await}
 {/if}
 

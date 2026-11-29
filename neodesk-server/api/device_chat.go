@@ -16,7 +16,7 @@ import (
 // (/api/chat/device/files, /api/chat/device/files/<id>) and the picture
 // of the person who helps (/api/chat/device/helper/picture), and the
 // computer's tickets (/api/tickets/nd and below, A277), the policy the
-// receiver app applies (/api/nd/device-policy, A277) and its question
+// NeoDesk Companion applies (/api/nd/device-policy, A277) and its question
 // about an unattended caller (/api/nd/unattended/caller, A279). The API's
 // listener hands exactly these requests to the console in this process,
 // before its own credential check, which knows no device tokens and
@@ -66,7 +66,7 @@ const (
 	deviceChatHelper = "/api/chat/device/helper/picture"
 	deviceTickets    = "/api/tickets/nd"
 	devicePolicy     = "/api/nd/device-policy"
-	// deviceUnattended is where a receiver asks whether the server
+	// deviceUnattended is where the Companion asks whether the server
 	// vouches for an unattended caller (A279)
 	deviceUnattended = "/api/nd/unattended/caller"
 )

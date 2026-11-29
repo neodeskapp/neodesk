@@ -32,7 +32,7 @@ func writeReleaseCache(t *testing.T, dataDir string) {
 	if err := json.Unmarshal(raw, &cache); err != nil {
 		t.Fatal(err)
 	}
-	root := filepath.Join(dataDir, "modules", "neodesk-support-releases")
+	root := filepath.Join(dataDir, "modules", "neodesk-companion-releases")
 	for rel, content := range cache.Files {
 		file := filepath.Join(root, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
@@ -83,6 +83,7 @@ func TestNodeAnswers(t *testing.T) {
 		// account does (package emailchange), which notes email_changed
 		// beside Node's profile_updated
 		for i, step := range rec.Steps {
+			rec.Steps[i].Path = renamedPath(step.Path)
 			if step.SQL == "SELECT action, details, user_id FROM audit_log ORDER BY id" {
 				rec.Steps[i].SQL = "SELECT action, details, user_id FROM audit_log WHERE action <> 'email_changed' ORDER BY id"
 			}
@@ -102,7 +103,7 @@ func TestNodeAnswers(t *testing.T) {
 			kept(t, step)
 			// A new template's token is random: 48 hex digits in place of
 			// each other
-			if strings.HasPrefix(step.Path, "/api/agent-templates") {
+			if strings.HasPrefix(step.Path, "/api/companion-templates") {
 				// UM3: a name that is taken is name_exists on PostgreSQL
 				// too, where Node looked for SQLite's "UNIQUE" in the
 				// message and answered the database's text with 500
@@ -117,7 +118,7 @@ func TestNodeAnswers(t *testing.T) {
 			}
 			// L294: the built-in key is the client fork's; Node's was
 			// upstream's, with the fingerprint ea2b916f457871f0
-			if step.Method == http.MethodGet && step.Path == "/api/agent-releases/signing-status" {
+			if step.Method == http.MethodGet && step.Path == "/api/companion-releases/signing-status" {
 				want := strings.Replace(step.Answer, `"fingerprint":"ea2b916f457871f0"`, `"fingerprint":"d64da0b234b8c4e6"`, 1)
 				if want == step.Answer || got.Status != step.Status || got.Body != want {
 					t.Errorf("step %q (L294): %d %s, want %d %s", step.Name, got.Status, got.Body, step.Status, want)
@@ -129,7 +130,7 @@ func TestNodeAnswers(t *testing.T) {
 			// support-v1.10.0. Releases are ordered by version now: the list
 			// holds Node's entries in that order, and the portal offers
 			// support-v1.10.0, whose manifest lists no files.
-			if step.Method == http.MethodGet && step.Path == "/api/agent-releases" && step.Status == http.StatusOK {
+			if step.Method == http.MethodGet && step.Path == "/api/companion-releases" && step.Status == http.StatusOK {
 				if got.Status != step.Status || releaseOrder(t, got.Body) != "support-v1.10.0 support-v1.2.0 support-v1.2.0-rc Support-V0.9" ||
 					sortedReleases(t, got.Body) != sortedReleases(t, step.Answer) {
 					t.Errorf("step %q: %d %s\n   node: %d %s", step.Name, got.Status, got.Body, step.Status, step.Answer)
@@ -222,6 +223,19 @@ func sortedReleases(t *testing.T, body string) string {
 	}
 	slices.Sort(entries)
 	return strings.Join(entries, "\n")
+}
+
+// renamedPath is the address a recorded request has since the app
+// became NeoDesk Companion: Node's /api/agent-templates,
+// /api/agent-releases and /api/agent-pairing are /api/companion-*. The
+// downloads keep their old address, which answers as before.
+func renamedPath(p string) string {
+	for _, name := range []string{"templates", "releases", "pairing"} {
+		if rest, ok := strings.CutPrefix(p, "/api/agent-"+name); ok {
+			return "/api/companion-" + name + rest
+		}
+	}
+	return p
 }
 
 func dotSegment(p string) bool {

@@ -21,7 +21,7 @@ read" is a GET or HEAD with a session.
 | `Widget` | `widgetLimiter` | 60 s | `WIDGET_RATE_LIMIT_MAX`, 600 | address | signed-in reads | Too many widget requests. Please slow down. |
 | `PanelRead` | `panelReadLimiter` | `W` | `PANEL_READ_RATE_LIMIT_MAX`, 600 | `panel-read:<user>`, signed out the address | everything that is not a GET or HEAD | Too many panel read requests. Please slow down. |
 | `PanelPreference` | `panelPreferenceLimiter` | 60 s | `PANEL_PREFERENCE_RATE_LIMIT_MAX`, 30 | `pref:<user>`, signed out the address | nothing | Too many layout save requests. Please slow down. |
-| `RDClientPage` | `rdClientPageLimiter` | 60 s | `RDCLIENT_PAGE_RATE_LIMIT_MAX`, 120 | address | nothing | Too many remote page requests. Please slow down. |
+| `ViewerPage` | `rdClientPageLimiter` | 60 s | `VIEWER_PAGE_RATE_LIMIT_MAX` (or the old `RDCLIENT_PAGE_RATE_LIMIT_MAX`), 120 | address | nothing | Too many remote page requests. Please slow down. |
 | `Login` | `loginLimiter` | `W` | `LOGIN_RATE_LIMIT_MAX`, 5 | address | nothing | Too many login attempts. Please try again in a minute. |
 | `TOTPVerify` | `totpVerifyLimiter` | `W` | `LOGIN_RATE_LIMIT_MAX`, 5 | address | nothing | Too many verification attempts. Please try again in a minute. |
 | `PasswordChange` | `passwordChangeLimiter` | 5 min | 3, fixed | `password:<user>`, signed out the address | nothing | Too many password change attempts. Please try again later. |

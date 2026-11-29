@@ -2,7 +2,7 @@
  "id": "phase4-5/signing-status",
  "request": {
   "method": "GET",
-  "path": "/api/agent-releases/signing-status"
+  "path": "/api/companion-releases/signing-status"
  },
  "recordings": 2,
  "answers": [

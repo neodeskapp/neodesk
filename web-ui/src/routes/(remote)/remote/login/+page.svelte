@@ -61,7 +61,7 @@
 			return;
 		}
 		if (q.get('expired') === '1' || q.get('expired') === 'true')
-			error = tf('rdclient_login.session_expired', 'Session expired. Please sign in again.');
+			error = tf('viewer_login.session_expired', 'Your session has ended. Sign in again.');
 		try {
 			const creds = await secureStore().loadCredentials();
 			if (creds.username) username = creds.username;
@@ -81,7 +81,7 @@
 		if (busy) return;
 		const name = username.trim();
 		if (!name || !password) {
-			error = tf('rdclient_login.fill_all_fields', 'Please fill in all fields');
+			error = tf('viewer_login.fill_all_fields', 'Enter your username and password.');
 			return;
 		}
 		busy = true;
@@ -102,9 +102,12 @@
 					.catch(() => {});
 				return go();
 			}
-			error = out.error || tf('rdclient_login.invalid_credentials', 'Invalid credentials');
+			error = out.error || tf('viewer_login.invalid_credentials', 'Invalid credentials');
 		} catch {
-			error = tf('rdclient_login.network_error', 'Network error');
+			error = tf(
+				'viewer_login.network_error',
+				'Could not reach the server. Check your connection and try again.'
+			);
 		} finally {
 			busy = false;
 		}
@@ -113,7 +116,7 @@
 	async function submitCode() {
 		if (busy) return;
 		if (code.length !== 6) {
-			totpError = tf('rdclient_login.enter_6_digits', 'Enter all 6 digits');
+			totpError = tf('viewer_login.enter_6_digits', 'Enter the 6-digit code.');
 			return;
 		}
 		busy = true;
@@ -126,11 +129,14 @@
 					.catch(() => {});
 				return go();
 			}
-			totpError = out.error || tf('rdclient_login.invalid_code', 'Invalid code');
+			totpError = out.error || tf('viewer_login.invalid_code', 'Invalid code');
 			code = '';
 			codeInput?.focus();
 		} catch {
-			totpError = tf('rdclient_login.network_error', 'Network error');
+			totpError = tf(
+				'viewer_login.network_error',
+				'Could not reach the server. Check your connection and try again.'
+			);
 		} finally {
 			busy = false;
 		}
@@ -156,7 +162,7 @@
 </script>
 
 <svelte:head>
-	<title>{tf('rdclient_login.title', 'Sign in to remote desktop')} - {info?.appName ?? 'NeoDesk'}</title>
+	<title>{tf('viewer_login.title', 'Sign in to NeoDesk Viewer')} - {info?.appName ?? 'NeoDesk'}</title>
 </svelte:head>
 
 <main class="login-main">
@@ -165,8 +171,10 @@
 			<RemoteBrand appName={info?.appName ?? 'NeoDesk'} branding={info?.branding ?? null} />
 		</div>
 
-		<h1 class="login-title">{tf('rdclient_login.title', 'Sign in to remote desktop')}</h1>
-		<p class="login-subtitle">{tf('rdclient_login.subtitle', 'Use your NeoDesk console account.')}</p>
+		<h1 class="login-title">{tf('viewer_login.title', 'Sign in to NeoDesk Viewer')}</h1>
+		<p class="login-subtitle">
+			{tf('viewer_login.subtitle', 'Use your console account to connect to devices from this browser.')}
+		</p>
 
 		{#if loadFailed}
 			<Notice tone="danger" message={tf('shell.start_failed', 'The console could not start.')} />
@@ -176,7 +184,7 @@
 				{#if error}<Notice tone="danger" role="alert" message={error} />{/if}
 				<div class="field">
 					<label class="field-label" for="{uid}-user"
-						>{tf('rdclient_login.username_placeholder', 'Username')}</label
+						>{tf('viewer_login.username_placeholder', 'Username')}</label
 					>
 					<input
 						bind:this={userInput}
@@ -192,7 +200,7 @@
 				</div>
 				<div class="field">
 					<label class="field-label" for="{uid}-pw"
-						>{tf('rdclient_login.password_placeholder', 'Password')}</label
+						>{tf('viewer_login.password_placeholder', 'Password')}</label
 					>
 					<span class="password-wrap">
 						<input
@@ -212,9 +220,11 @@
 						/>
 					</span>
 				</div>
-				<Checkbox label={tf('rdclient_login.remember_me', 'Remember me')} bind:checked={remember} />
-				<Button type="submit" variant="primary" block {busy}>{tf('rdclient_login.sign_in', 'Sign in')}</Button
-				>
+				<Checkbox
+					label={tf('viewer_login.remember_me', 'Remember me on this device')}
+					bind:checked={remember}
+				/>
+				<Button type="submit" variant="primary" block {busy}>{tf('viewer_login.sign_in', 'Sign in')}</Button>
 			</form>
 		{:else}
 			<form
@@ -226,9 +236,9 @@
 				}}
 			>
 				<div class="totp-head">
-					<h2>{tf('rdclient_login.totp_title', 'Two-factor authentication')}</h2>
+					<h2>{tf('viewer_login.totp_title', 'Two-factor sign-in')}</h2>
 					<p class="login-subtitle">
-						{tf('rdclient_login.totp_subtitle', 'Enter the 6-digit code from your authenticator app.')}
+						{tf('viewer_login.totp_subtitle', 'Enter the 6-digit code from your authenticator app')}
 					</p>
 				</div>
 				{#if totpError}<Notice tone="danger" role="alert" message={totpError} />{/if}
@@ -248,16 +258,16 @@
 						oninput={onCode}
 					/>
 				</div>
-				<Button type="submit" variant="primary" block {busy}>{tf('rdclient_login.verify', 'Verify')}</Button>
+				<Button type="submit" variant="primary" block {busy}>{tf('viewer_login.verify', 'Verify')}</Button>
 				<p class="totp-links">
-					<a href="#back" onclick={backToPassword}>{tf('rdclient_login.back_to_login', 'Back to sign in')}</a>
+					<a href="#back" onclick={backToPassword}>{tf('viewer_login.back_to_login', 'Back to sign in')}</a>
 				</p>
 			</form>
 		{/if}
 
 		<div class="login-footer">
 			<a href="/login" class="console-link"
-				>{tf('rdclient_login.open_console_login', 'Open the console sign-in')}</a
+				>{tf('viewer_login.open_console_login', 'Sign in to the console instead')}</a
 			>
 			{#if i18n.available.length > 1}
 				<span class="lang-row"><LangFlag code={i18n.lang} /><LanguageSelect /></span>

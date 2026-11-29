@@ -26,7 +26,7 @@ beforeAll(async () => {
 		import('../../../src/lib/devices-area/ConfigQrDialog.svelte'),
 		import('../../../src/lib/devices-area/InstallScriptSheet.svelte'),
 		import('../../../src/lib/devices-area/PairCodeDialog.svelte'),
-		import('../../../src/lib/devices-area/AgentActivation.svelte')
+		import('../../../src/lib/devices-area/CompanionActivation.svelte')
 	]);
 }, 60_000);
 
@@ -185,7 +185,7 @@ describe('overview per permission', () => {
 		expect(within(list).getByRole('link', { name: /nav\.help_requests/ })).toHaveTextContent('1');
 		expect(screen.getByRole('button', { name: 'dashboard.pair_with_code' })).toBeInTheDocument();
 		// The QR scanner is no longer the overview's own button: it opens from the pairing dialog
-		expect(screen.queryByRole('button', { name: 'dashboard.activate_agent_qr' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'dashboard.activate_companion_qr' })).toBeNull();
 	});
 
 	test('audit.view asks for the trends', async () => {
@@ -220,9 +220,9 @@ describe('overview per permission', () => {
 		expect(screen.queryByRole('link', { name: 'dashboard.open_server_status' })).toBeNull();
 	});
 
-	// Support agents and the server key moved under Devices, Add computers
-	// (?tab=agents, ?tab=manual); each link shows to those who get its tab
-	test('links to support agents and the server key lead to their Add computers tabs, for those who get the tab', async () => {
+	// The Companion and the server key moved under Devices, Add computers
+	// (?tab=companion, ?tab=manual); each link shows to those who get its tab
+	test('links to the Companion and the server key lead to their Add computers tabs, for those who get the tab', async () => {
 		as([], ['dashboard', 'devices-add']);
 		session.user = { id: 1, username: 'ada', role: 'admin' } as typeof session.user;
 		render(Page, early());
@@ -231,18 +231,18 @@ describe('overview per permission', () => {
 			'href',
 			'/app/devices/add?tab=manual'
 		);
-		expect(screen.getByRole('link', { name: /dashboard\.open_agents/ })).toHaveAttribute(
+		expect(screen.getByRole('link', { name: /dashboard\.open_companion/ })).toHaveAttribute(
 			'href',
-			'/app/devices/add?tab=agents'
+			'/app/devices/add?tab=companion'
 		);
 		cleanup();
 
-		// Support agents is for the admin roles, manual setup for every account
+		// The Companion tab is for the admin roles, manual setup for every account
 		session.user = { id: 2, username: 'otto', role: 'operator' } as typeof session.user;
 		render(Page, early());
 		await settle();
 		expect(screen.getByRole('link', { name: 'dashboard.open_keys' })).toBeInTheDocument();
-		expect(screen.queryByRole('link', { name: /dashboard\.open_agents/ })).toBeNull();
+		expect(screen.queryByRole('link', { name: /dashboard\.open_companion/ })).toBeNull();
 	});
 });
 
@@ -258,7 +258,7 @@ describe('pairing an agent with a one-time code', () => {
 		expect(within(dialog).getByLabelText('pairing.label_field')).toHaveValue('');
 		// Nothing is created until the person asks for a code
 		expect(writes).toEqual([]);
-		expect(pageInfo.title).toBe('nav.pair_agent');
+		expect(pageInfo.title).toBe('nav.enter_pairing_code');
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('nav.dashboard');
 	});
 
@@ -340,8 +340,8 @@ describe('pairing an agent with a one-time code', () => {
 			'href',
 			'/app/devices/add?tab=pairing'
 		);
-		await user.click(within(dialog).getByRole('button', { name: 'pairing.scan_qr_agent' }));
-		const scanner = await screen.findByRole('dialog', { name: 'pairing.scan_qr_agent' });
+		await user.click(within(dialog).getByRole('button', { name: 'pairing.scan_qr_companion' }));
+		const scanner = await screen.findByRole('dialog', { name: 'pairing.scan_qr_companion' });
 		// jsdom has no BarcodeDetector: the way to approve the device instead
 		expect(within(scanner).getByRole('link', { name: 'nav.registrations' })).toHaveAttribute(
 			'href',

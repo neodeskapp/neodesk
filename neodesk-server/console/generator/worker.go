@@ -771,9 +771,9 @@ func (s *Service) buildAPIServer(branding any) string {
 }
 
 // brandingAppName is the name a bundle's profile gives the client;
-// supportAppName makes the app-name of custom.txt from it.
+// companionAppName makes the app-name of custom.txt from it.
 func brandingAppName(branding any) any {
-	return or(or(or(prop(branding, "app_name"), prop(branding, "company_name")), prop(branding, "product_name")), "NeoDesk Support Agent")
+	return or(or(or(prop(branding, "app_name"), prop(branding, "company_name")), prop(branding, "product_name")), DefaultAppName)
 }
 
 // BuildCustomTxtContent signs the custom.txt of a bundle's profile with
@@ -787,7 +787,7 @@ func (s *Service) BuildCustomTxtContent(ctx context.Context, branding any) (Sign
 	if !truthy(key) {
 		key = or(string(s.opts.ServerInfo.ResolvePublicKey(ctx)), "")
 	}
-	signed, _, err := BuildAndSignSupportCustomTxt(CustomTxtOptions{
+	signed, _, err := BuildAndSignCompanionCustomTxt(CustomTxtOptions{
 		AppName:            brandingAppName(branding),
 		Host:               host,
 		Relay:              or(or(prop(branding, "relay_host"), prop(branding, "relay_server")), host),
@@ -950,7 +950,7 @@ func (s *Service) runOne(ctx context.Context, c *claim) error {
 		if templateDir == "" {
 			return errors.New("template_missing:" + key)
 		}
-		stageDir := filepath.Join(workDir, "neodesk-support-"+row.Platform+"-"+row.Arch)
+		stageDir := filepath.Join(workDir, "neodesk-companion-"+row.Platform+"-"+row.Arch)
 		if err := copyTree(templateDir, stageDir); err != nil {
 			return err
 		}
@@ -976,7 +976,7 @@ func (s *Service) runOne(ctx context.Context, c *claim) error {
 			_ = os.Remove(nested)
 		}
 		installer := InstallerOptions{InstallService: truthy(prop(branding, "install_service")), Autostart: truthy(prop(branding, "autostart")),
-			ClientName: supportAppName(brandingAppName(branding))}
+			ClientName: companionAppName(brandingAppName(branding))}
 		if row.Platform == "windows" {
 			err = writeWindowsInstallers(stageDir, installer)
 		} else {
@@ -989,7 +989,7 @@ func (s *Service) runOne(ctx context.Context, c *claim) error {
 		if row.Platform == "windows" {
 			ext = "zip"
 		}
-		artifactPath := filepath.Join(s.opts.ArtifactDir, "neodesk-support-"+jsSlice(row.BrandingHash, 12)+"-"+row.Platform+"-"+row.Arch+"."+ext)
+		artifactPath := filepath.Join(s.opts.ArtifactDir, "neodesk-companion-"+jsSlice(row.BrandingHash, 12)+"-"+row.Platform+"-"+row.Arch+"."+ext)
 		if err := s.packArtifact(ctx, stageDir, artifactPath, row.Platform); err != nil {
 			return err
 		}
@@ -1128,7 +1128,7 @@ func (s *Service) assertEmbeddedArtifact(ctx context.Context, artifactPath, form
 var assetNamePattern = regexp.MustCompile(`^[a-zA-Z0-9._-]+$`)
 
 // validateEmbeddedManifest checks the provider's manifest.json: schema 1,
-// sku neodesk-support, no external configuration, the bundle's client
+// sku neodesk-support or neodesk-companion, no external configuration, the bundle's client
 // commit, and for every asset a safe unique name, a catalogue target, a
 // SHA-256 and size that match the file. Every required target must be
 // there.
@@ -1145,7 +1145,7 @@ func (s *Service) validateEmbeddedManifest(outputDir string, bundle *Bundle, req
 	if manifest == nil {
 		return nil, typeError("Cannot read properties of null (reading 'schema_version')")
 	}
-	if prop(manifest, "schema_version") != float64(1) || prop(manifest, "sku") != ProductSupport {
+	if sku := prop(manifest, "sku"); prop(manifest, "schema_version") != float64(1) || sku != ProductCompanion && sku != ProductCompanionName {
 		return nil, errors.New("embedded_manifest_contract_invalid")
 	}
 	if prop(manifest, "external_config") != false {
@@ -1241,7 +1241,7 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 		}
 		request := goapi.NewObject(
 			"schema_version", float64(1),
-			"product_sku", ProductSupport,
+			"product_sku", ProductCompanion,
 			"generationId", generationID,
 			"clientCommit", nullable(commit),
 			"configFingerprint", nullable(fingerprint),
@@ -1279,7 +1279,7 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 				return err
 			}
 			ext := strings.TrimPrefix(artifactExtension(p.Platform, p.Format), ".")
-			artifactPath := filepath.Join(s.opts.ArtifactDir, "neodesk-support-"+jsSlice(row.BrandingHash, 12)+"-"+p.Platform+"-"+p.Arch+"."+ext)
+			artifactPath := filepath.Join(s.opts.ArtifactDir, "neodesk-companion-"+jsSlice(row.BrandingHash, 12)+"-"+p.Platform+"-"+p.Arch+"."+ext)
 			temporary := fmt.Sprintf("%s.tmp-%d-%d", artifactPath, s.opts.PID, s.opts.Now().UnixMilli())
 			if err := copyFile(source, temporary); err != nil {
 				return err

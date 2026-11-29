@@ -29,8 +29,8 @@ test.describe('as a super admin', () => {
 			'Invites and install links',
 			'Device tokens',
 			'Pairing codes',
-			'Support agents',
-			'Receiver app',
+			'NeoDesk Companion',
+			'Silent install',
 			'Manual setup'
 		]);
 		await tabs(page).filter({ hasText: 'Device tokens' }).click();
@@ -38,12 +38,12 @@ test.describe('as a super admin', () => {
 		await expect(page.locator('.tokens-page')).toBeVisible();
 	});
 
-	test('Receiver app: the silent install appears once a token is entered', async ({ page }) => {
-		await page.goto(`${UI}/devices/add?tab=receiver`);
-		await expect(page.locator('.receiver-page')).toBeVisible();
-		await expect(page.locator('.receiver-props')).toContainText('SERVER');
-		await page.locator('.receiver-token').fill('0123456789abcdef0123456789abcdef');
-		await expect(page.locator('.receiver-props')).toContainText('TOKEN');
+	test('Silent install: the command appears once a token is entered', async ({ page }) => {
+		await page.goto(`${UI}/devices/add?tab=silent-install`);
+		await expect(page.locator('.silent-install-page')).toBeVisible();
+		await expect(page.locator('.silent-install-props')).toContainText('SERVER');
+		await page.locator('.silent-install-token').fill('0123456789abcdef0123456789abcdef');
+		await expect(page.locator('.silent-install-props')).toContainText('TOKEN');
 	});
 
 	test('the old addresses open their tab', async ({ page }) => {
@@ -51,8 +51,10 @@ test.describe('as a super admin', () => {
 			['/keys', 'manual', '.keys-page'],
 			['/tokens', 'tokens', '.tokens-page'],
 			['/pairing', 'pairing', '.pairing-page'],
-			['/agents', 'agents', '.agents-page'],
-			['/generator', 'agents', '.agents-page']
+			['/agents', 'companion', '.companion-page'],
+			['/generator', 'companion', '.companion-page'],
+			['/devices/add?tab=agents', 'companion', '.companion-page'],
+			['/devices/add?tab=receiver', 'silent-install', '.silent-install-page']
 		] as const) {
 			await page.goto(`${UI}${from}`);
 			await expect(page, from).toHaveURL(new RegExp(`/devices/add\\?tab=${tab}$`));

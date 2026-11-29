@@ -545,7 +545,7 @@ type EnrollmentRequest struct {
 	// folder wins over it (enrollment_placement.go).
 	Group string `json:"group,omitempty"`
 	// Admission is the one-time admission of a quick support session
-	// (receiver_admission.go): it admits one device in managed and locked
+	// (companion_admission.go): it admits one device in managed and locked
 	// mode without a join request.
 	Admission string `json:"admission,omitempty"`
 	// RendezvousPK is the key the peer row binds for the signal server, set
@@ -2009,13 +2009,13 @@ func isSupportAgentEnrollment(req *EnrollmentRequest) bool {
 		return false
 	}
 	switch strings.ToLower(strings.TrimSpace(req.DeviceType)) {
-	case "os_agent", "support-agent", "support_agent":
+	case "os_agent", "support-agent", "support_agent", "companion", "neodesk-companion":
 		return true
 	}
 	for _, tag := range strings.FieldsFunc(strings.ToLower(req.Tags), func(r rune) bool {
 		return r == ',' || r == ';' || r == '|' || r == ' ' || r == '\t' || r == '\n'
 	}) {
-		if tag == "support-agent" || tag == "support_agent" {
+		if tag == "support-agent" || tag == "support_agent" || tag == "companion" || tag == "neodesk-companion" {
 			return true
 		}
 	}

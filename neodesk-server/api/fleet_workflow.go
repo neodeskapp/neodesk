@@ -226,7 +226,7 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 		}
 		p.say(depth, "%s: %s", stepName(n), countDevices(resolved.Devices))
 		if len(resolved.Skipped) > 0 {
-			p.say(depth+1, "Left out, support agents take no fleet tasks: %s", strings.Join(resolved.Skipped, ", "))
+			p.say(depth+1, "Left out, NeoDesk Companion takes no fleet tasks: %s", strings.Join(resolved.Skipped, ", "))
 		}
 		if p.orgID == "" {
 			p.orgID = resolved.singleOrg()

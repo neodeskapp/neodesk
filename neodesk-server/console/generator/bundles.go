@@ -126,7 +126,7 @@ func ValidateBranding(input any, relayPort func() string) (Validation, error) {
 	companyName := clip(or(or(get("company_name"), get("companyName")), appName), maxName)
 	out.Set("company_name", companyName)
 	if companyName == "" {
-		companyName = "NeoDesk Support Agent"
+		companyName = DefaultAppName
 		out.Set("company_name", companyName)
 	}
 	if appName == "" {
@@ -323,7 +323,7 @@ func PublicBundleID(slug, bundleID string) string {
 // whose branding column cannot be read shows.
 func DefaultBranding() *goapi.Object {
 	return goapi.NewObject(
-		"app_name", "NeoDesk Support Agent",
+		"app_name", DefaultAppName,
 		"company_name", "",
 		"short_text", "",
 		"product_label", "",

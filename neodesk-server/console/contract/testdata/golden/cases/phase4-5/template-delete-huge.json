@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-huge",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/99999999999999999999999"
+  "path": "/api/companion-templates/99999999999999999999999"
  },
  "recordings": 2,
  "answers": [

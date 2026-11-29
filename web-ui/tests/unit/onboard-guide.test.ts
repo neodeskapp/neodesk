@@ -8,7 +8,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { REACH_OPTIONS } from '../../src/lib/onboard/guide.ts';
+import { COMPANION_REACH_OPTIONS, REACH_OPTIONS, reachOptions } from '../../src/lib/onboard/guide.ts';
 import { go } from '../../src/lib/onboard/quick-support.ts';
 import { session } from '../../src/lib/state/session.svelte.ts';
 
@@ -160,7 +160,13 @@ describe('the guided first join', () => {
 		expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
 	}, 20000);
 
-	test('a receiver is not sent to a password: unattended access follows the policy', async () => {
+	test('the reach lines follow the device type: both Companion types get the policy, Desktop the password', () => {
+		expect(reachOptions({ device_type: 'neodesk-support' })).toBe(COMPANION_REACH_OPTIONS);
+		expect(reachOptions({ device_type: 'neodesk-companion' })).toBe(COMPANION_REACH_OPTIONS);
+		expect(reachOptions({ device_type: 'neodesk' })).toBe(REACH_OPTIONS);
+	});
+
+	test('NeoDesk Companion is not sent to a password: unattended access follows the policy', async () => {
 		const user = await makeInvite();
 		joined = [{ ...anna, device_type: 'neodesk-support' }];
 		await screen.findByRole('heading', { name: 'onboard.guide.joined_title' }, { timeout: 8000 });

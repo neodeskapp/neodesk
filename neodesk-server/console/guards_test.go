@@ -27,7 +27,7 @@ func guardWorld(t *testing.T, o setup) *world {
 		r.Get(path, probe, d.RequirePermission("server.config"))
 	}
 	for _, path := range []string{"/api/g/rd", "/g/rd"} {
-		r.Get(path, probe, d.RequireRdClientAuth("device.connect"))
+		r.Get(path, probe, d.RequireViewerAuth("device.connect"))
 	}
 	// Mounted twice, as several groups are: the guard still answers JSON
 	// below /api/nd

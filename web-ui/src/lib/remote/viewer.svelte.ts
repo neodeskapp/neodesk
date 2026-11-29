@@ -73,7 +73,7 @@ import {
 	type TouchRenderer,
 	type VirtualDisplaySupport,
 	type WindowsSessions
-} from './rdclient.ts';
+} from './viewer-client.ts';
 import { DISPLAY_LAYOUTS, planSpread, type Rect } from './client/display-layout.ts';
 import {
 	DEFAULT_DISPLAY_PREFS,

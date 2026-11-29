@@ -193,41 +193,41 @@ func TestRequireAnyPermission(t *testing.T) {
 }
 
 // Jest: middleware.auth.test.js "requireRdClientAuth".
-func TestRequireRdClientAuth(t *testing.T) {
+func TestRequireViewerAuth(t *testing.T) {
 	none := &Context{}
-	wantRedirect(t, "page without a session", none.RequireRdClientAuth("device.connect", "/remote", ""), "/remote/login?return=%2Fremote")
-	wantRedirect(t, "viewer page with a query", none.RequireRdClientAuth("", "/remote/abc?transport=cdap", ""),
+	wantRedirect(t, "page without a session", none.RequireViewerAuth("device.connect", "/remote", ""), "/remote/login?return=%2Fremote")
+	wantRedirect(t, "viewer page with a query", none.RequireViewerAuth("", "/remote/abc?transport=cdap", ""),
 		"/remote/login?return=%2Fremote%2Fabc%3Ftransport%3Dcdap")
-	wantRedirect(t, "another page falls back to its return parameter", none.RequireRdClientAuth("", "/pairing", "/remote/dev1"),
+	wantRedirect(t, "another page falls back to its return parameter", none.RequireViewerAuth("", "/pairing", "/remote/dev1"),
 		"/remote/login?return=%2Fremote%2Fdev1")
-	wantRedirect(t, "an unsafe return parameter is dropped", none.RequireRdClientAuth("", "/pairing", "https://evil.example/remote"),
+	wantRedirect(t, "an unsafe return parameter is dropped", none.RequireViewerAuth("", "/pairing", "https://evil.example/remote"),
 		"/remote/login?return=%2Fremote")
-	wantRedirect(t, "the sign-in page is no way back", none.RequireRdClientAuth("", "/remote/login", ""), "/remote/login?return=%2Fremote")
-	wantJSON(t, "API without a session", none.RequireRdClientAuth("", "/api/remote/sessions", ""), 401,
+	wantRedirect(t, "the sign-in page is no way back", none.RequireViewerAuth("", "/remote/login", ""), "/remote/login?return=%2Fremote")
+	wantJSON(t, "API without a session", none.RequireViewerAuth("", "/api/remote/sessions", ""), 401,
 		`{"success":false,"error":"Unauthorized. Please log in."}`)
 
-	if d := signedIn("operator").RequireRdClientAuth("device.connect", "/remote", ""); !d.Passed() {
+	if d := signedIn("operator").RequireViewerAuth("device.connect", "/remote", ""); !d.Passed() {
 		t.Errorf("operator with device.connect: %+v", d)
 	}
-	if d := signedIn("viewer").RequireRdClientAuth("", "/remote", ""); !d.Passed() {
+	if d := signedIn("viewer").RequireViewerAuth("", "/remote", ""); !d.Passed() {
 		t.Errorf("no permission asked: %+v", d)
 	}
-	wantForbiddenPage(t, "viewer lacks device.connect", signedIn("viewer").RequireRdClientAuth("device.connect", "/remote", ""))
-	wantJSON(t, "viewer lacks device.connect (API)", signedIn("viewer").RequireRdClientAuth("device.connect", "/api/remote/x", ""), 403,
+	wantForbiddenPage(t, "viewer lacks device.connect", signedIn("viewer").RequireViewerAuth("device.connect", "/remote", ""))
+	wantJSON(t, "viewer lacks device.connect (API)", signedIn("viewer").RequireViewerAuth("device.connect", "/api/remote/x", ""), 403,
 		`{"success":false,"error":"Permission denied: device.connect"}`)
 
 	// A failed lookup is a plain refusal here, not a 503.
 	failed := signedIn("operator")
 	failed.Loaded, failed.PermissionErr = true, errors.New("lookup failed")
-	wantJSON(t, "failed lookup", failed.RequireRdClientAuth("device.connect", "/api/remote/x", ""), 403,
+	wantJSON(t, "failed lookup", failed.RequireViewerAuth("device.connect", "/api/remote/x", ""), 403,
 		`{"success":false,"error":"Permission denied: device.connect"}`)
 
-	d := signedIn("pro").RequireRdClientAuth("", "/remote/abc", "")
+	d := signedIn("pro").RequireViewerAuth("", "/remote/abc", "")
 	wantRedirect(t, "pro on a page", d, "/remote/login?return=%2Fremote%2Fabc")
 	if !d.DestroySession {
 		t.Error("pro: the session must be destroyed")
 	}
-	d = signedIn("pro").RequireRdClientAuth("", "/api/remote/x", "")
+	d = signedIn("pro").RequireViewerAuth("", "/api/remote/x", "")
 	wantJSON(t, "pro on the API", d, 403, `{"success":false,"error":"Pro accounts can only access the RustDesk desktop client API"}`)
 	if !d.DestroySession {
 		t.Error("pro on the API: the session must be destroyed")
@@ -235,7 +235,7 @@ func TestRequireRdClientAuth(t *testing.T) {
 }
 
 // Jest: middleware.auth.test.js "isSafeRdClientReturnUrl".
-func TestRdClientReturnURL(t *testing.T) {
+func TestViewerReturnURL(t *testing.T) {
 	for input, want := range map[string]bool{
 		"/remote": true, "/remote/abc123": true, "/remote?transport=cdap": true,
 		"/login": false, "/remoteevil": false, "/remote/login": false, "//evil.com/remote": false, "/remote/%0aevil": false,
@@ -243,8 +243,8 @@ func TestRdClientReturnURL(t *testing.T) {
 		"/remote\\x": false, "/remote/%5Cx": false, "/remote/%00": false, "/\t/evil.example/remote": false,
 		"/REMOTE": false,
 	} {
-		if got := IsSafeRdClientReturnURL(input); got != want {
-			t.Errorf("IsSafeRdClientReturnURL(%q) = %v, want %v", input, got, want)
+		if got := IsSafeViewerReturnURL(input); got != want {
+			t.Errorf("IsSafeViewerReturnURL(%q) = %v, want %v", input, got, want)
 		}
 	}
 	for input, want := range map[string]string{
@@ -258,13 +258,13 @@ func TestRdClientReturnURL(t *testing.T) {
 		"/re\tmote":                   "/remote",
 		"/remote/x ":                  "/remote/x",
 	} {
-		if got, ok := NormalizeRdClientReturnURL(input); !ok || got != want {
-			t.Errorf("NormalizeRdClientReturnURL(%q) = %q, %v; want %q", input, got, ok, want)
+		if got, ok := NormalizeViewerReturnURL(input); !ok || got != want {
+			t.Errorf("NormalizeViewerReturnURL(%q) = %q, %v; want %q", input, got, ok, want)
 		}
 	}
 	for _, input := range []string{"https://evil.example/remote", "/remote/login?return=%2Fremote"} {
-		if got, ok := NormalizeRdClientReturnURL(input); ok {
-			t.Errorf("NormalizeRdClientReturnURL(%q) = %q, want a refusal", input, got)
+		if got, ok := NormalizeViewerReturnURL(input); ok {
+			t.Errorf("NormalizeViewerReturnURL(%q) = %q, want a refusal", input, got)
 		}
 	}
 }

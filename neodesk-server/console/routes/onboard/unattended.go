@@ -30,7 +30,7 @@ type unattendedAnswer struct {
 }
 
 // unattendedCaller answers POST /api/nd/unattended/caller with the body
-// {session}: a receiver got a relayed connection without a password and
+// {session}: a Companion got a relayed connection without a password and
 // asks whether the server vouches that a signed-in account opened it and
 // may connect now without someone at the computer clicking Allow (A279).
 // The device token and the device it names were checked in front. The
@@ -40,7 +40,7 @@ type unattendedAnswer struct {
 // a desktop app signed in to NeoDesk, of an enabled account that has
 // Connect to devices and sees the device, when the rule allows it now. It
 // writes the audit entry before it answers. Anything else is 409
-// not_vouched with the reason, and the receiver asks for Allow as before.
+// not_vouched with the reason, and the Companion asks for Allow as before.
 // Wire format and the table of checks: PROTOCOL.md.
 func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 	device := kit.Device(r).DeviceID

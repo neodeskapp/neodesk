@@ -6398,28 +6398,31 @@ CREDEOF
 # Build Functions
 #===============================================================================
 
-# Legacy Support Agent source staging — Generator now downloads NeoDesk-Client
-# templates into data/modules/neodesk-support-generator/. Kept as a no-op so
-# older install/update call sites do not fail.
+# Legacy source staging of the old support agent. The generator downloads
+# NeoDesk-Client templates into data/modules/neodesk-companion-generator/
+# (neodesk-support-generator/ before the NeoDesk Companion rename, moved on
+# the first start). Kept as a no-op so older install/update call sites do
+# not fail.
 stage_support_agent_source() {
-    print_info "Support Generator uses Client templates (module install); skipping Go support-agent staging"
+    print_info "The NeoDesk Companion generator uses Client templates (module install); nothing to stage"
     return 0
 }
 
 # Optional developer toolchain for local embedded NeoDesk-Client builds.
-# Production installs should Import latest release in Generator instead —
-# signed agents come from GitHub (NeoDesk-Client), not from this host.
+# Production installs should import the latest NeoDesk Companion release in
+# the console instead: signed releases come from GitHub (NeoDesk-Client),
+# not from this host.
 do_install_build_toolchain() {
     print_header
-    echo -e "${WHITE}${BOLD}══════════ AGENT BUILD TOOLCHAIN (OPTIONAL / DEV) ══════════${NC}"
+    echo -e "${WHITE}${BOLD}══════════ COMPANION BUILD TOOLCHAIN (OPTIONAL / DEV) ══════════${NC}"
     echo ""
-    echo "  Production: use Generator → Import latest release"
-    echo "  (signed incoming-only agents from NeoDesk-Client)."
+    echo "  Production: use NeoDesk Companion › Import latest release"
+    echo "  (signed NeoDesk Companion releases from NeoDesk-Client)."
     echo "  This host does NOT need Flutter/Cargo for that path."
     echo ""
     echo "  This menu is for maintainers who set"
     echo "  NEODESK_CLIENT_GENERATOR_MODE=embedded and compile"
-    echo "  Support agents locally (large download; not required)."
+    echo "  NeoDesk Companion locally (large download; not required)."
     echo ""
     echo "  Disk:  ~3 GB download, ~5 GB after install,"
     echo "         plus cargo build cache (/var/cache/neodesk-build)."
@@ -8682,7 +8685,7 @@ main() {
         $'Configure SSL certificates\tLet'"'"'s Encrypt / custom / self-signed'
         $'Toggle HTTP/HTTPS\tSwitch protocol + run tests'
         $'Database migration\tMigrate between backends'
-        $'Build toolchain (optional/dev)\tBuild support agents on this machine; not needed for production'
+        $'Build toolchain (optional/dev)\tBuild NeoDesk Companion on this machine; not needed for production'
         $'Settings (paths)\tConfigure install paths'
         $'Management capabilities\tCheck permissions and change allowlisted server settings'
         $'Exit\tQuit the manager'

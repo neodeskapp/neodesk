@@ -8,7 +8,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
 
-// The Support client reads its server settings from custom.txt: the JSON
+// NeoDesk Companion reads its server settings from custom.txt: the JSON
 // below with sorted keys, signed with Ed25519 and written as
 // base64(signature || message), the format of NeoDesk-Client's
 // sign_custom_client_config.py. The client checks the signature with the
@@ -31,21 +31,30 @@ type CustomTxtOptions struct {
 	RelayPort func() string
 }
 
-// supportAppName is the app-name of custom.txt for the name given: the
-// name trimmed, or NeoDesk Support Agent without one. The client takes it
-// as its name.
-func supportAppName(name any) string {
+// The app's name when a profile gives none, and the one it had before
+// the rename. A profile saved then may hold the old default; it builds
+// under the new one, as the app on the computer moves its settings from
+// the old name to the new one.
+const (
+	DefaultAppName    = "NeoDesk Companion"
+	OldDefaultAppName = "NeoDesk Support Agent"
+)
+
+// companionAppName is the app-name of custom.txt for the name given: the
+// name trimmed, or NeoDesk Companion without one or for the old default
+// name. The app takes it as its name.
+func companionAppName(name any) string {
 	if truthy(name) {
-		if text := jsTrim(jsString(name)); text != "" {
+		if text := jsTrim(jsString(name)); text != "" && text != OldDefaultAppName {
 			return text
 		}
 	}
-	return "NeoDesk Support Agent"
+	return DefaultAppName
 }
 
-// BuildSupportCustomTxt builds the JSON of custom.txt
+// BuildCompanionCustomTxt builds the JSON of custom.txt
 // (customTxtBuilder.buildSupportCustomTxt).
-func BuildSupportCustomTxt(o CustomTxtOptions) *goapi.Object {
+func BuildCompanionCustomTxt(o CustomTxtOptions) *goapi.Object {
 	text := func(v any) string {
 		if !truthy(v) {
 			return ""
@@ -59,7 +68,7 @@ func BuildSupportCustomTxt(o CustomTxtOptions) *goapi.Object {
 		disable = "Y"
 	}
 	return goapi.NewObject(
-		"app-name", supportAppName(o.AppName),
+		"app-name", companionAppName(o.AppName),
 		"conn-type", "incoming",
 		"disable-settings", disable,
 		"override-settings", goapi.NewObject(
@@ -129,11 +138,11 @@ func requireSigningSeed(seedBase64 string) (string, error) {
 	return seedText, nil
 }
 
-// BuildAndSignSupportCustomTxt builds custom.txt and signs it; a Support
+// BuildAndSignCompanionCustomTxt builds custom.txt and signs it; a Support
 // build without a valid seed is refused
 // (customTxtBuilder.buildAndSignSupportCustomTxt).
-func BuildAndSignSupportCustomTxt(o CustomTxtOptions, seedBase64 string) (Signed, *goapi.Object, error) {
-	json := BuildSupportCustomTxt(o)
+func BuildAndSignCompanionCustomTxt(o CustomTxtOptions, seedBase64 string) (Signed, *goapi.Object, error) {
+	json := BuildCompanionCustomTxt(o)
 	seed, err := requireSigningSeed(seedBase64)
 	if err != nil {
 		return Signed{}, nil, err

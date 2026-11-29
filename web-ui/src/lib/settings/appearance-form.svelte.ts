@@ -124,7 +124,7 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 			label: t('branding.login_slides_title'),
 			format: (v) => (Array.isArray(v) ? slideNames(v).join(', ') : inWords(v))
 		},
-		agentShowPoweredBy: { label: t('branding.agent_show_powered') },
+		agentShowPoweredBy: { label: t('branding.companion_page_show_powered') },
 		customCss: {
 			label: t('branding.custom_css_title'),
 			format: (v) =>
@@ -139,8 +139,8 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 	const backgrounds: [string, string][] = [
 		['bg', t('settings.appearance.console_background')],
 		['loginBg', t('settings.appearance.login_background')],
-		['agentBg', t('branding.agent_title')],
-		['rdclientBg', t('settings.appearance.rdclient')]
+		['agentBg', t('branding.companion_page_title')],
+		['rdclientBg', t('settings.appearance.viewer')]
 	];
 	const px = (v: unknown) => `${String(v)} px`;
 	const pct = (v: unknown) => `${String(v)} %`;

@@ -213,7 +213,7 @@ describe('list entries (BUGS L395)', () => {
 });
 
 describe('which app applies which setting (neodesk-client#28, #39)', () => {
-	/** The answer as this server gives it: the desktop app and the receiver app each apply some settings */
+	/** The answer as this server gives it: NeoDesk Desktop and NeoDesk Companion each apply some settings */
 	function applying(): ResolvedPolicies {
 		const r = resolved();
 		r.connection = { ...r.connection!, desktop_app_applies: ['mode'], receiver_applies: ['mode'] };
@@ -263,17 +263,17 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 	test('in words: both apps, one app, then the rest; the desktop app only when enrolled on HTTPS', () => {
 		const r = applying();
 		expect(appliesWords(whoApplies('security', r)!)).toBe(
-			"The NeoDesk app and the receiver app apply policies.allowed_operators, the NeoDesk app only when it's enrolled and the console is on HTTPS. " +
-				'Only the receiver app applies policies.allow_uninstall. ' +
+			"NeoDesk Desktop and NeoDesk Companion apply policies.allowed_operators, NeoDesk Desktop only when it's enrolled and the console is on HTTPS. " +
+				'Only NeoDesk Companion applies policies.allow_uninstall. ' +
 				"The other settings here aren't applied by any app yet."
 		);
 		expect(appliesWords(whoApplies('features', r)!)).toBe(
-			'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
+			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 		);
 		expect(
 			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], receiver: [], none: [] })
 		).toBe(
-			"Only the NeoDesk app applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
+			"Only NeoDesk Desktop applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
 		);
 	});
 });

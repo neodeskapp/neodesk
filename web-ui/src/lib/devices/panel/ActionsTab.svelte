@@ -78,7 +78,7 @@
 		},
 		'mesh-files': {
 			label: t('mesh.files'),
-			desc: tf('device_detail.action_mesh_files_desc', "The device's files in the remote viewer"),
+			desc: tf('device_detail.action_mesh_files_desc', "The device's files in NeoDesk Viewer"),
 			icon: ICONS.files,
 			go: () => actions.openMeshFiles(d)
 		},

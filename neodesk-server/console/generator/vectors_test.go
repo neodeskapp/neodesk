@@ -100,6 +100,15 @@ func TestValidateBrandingMatchesNode(t *testing.T) {
 			}
 			c.Normalized, c.Hash = fixed, HashBranding(v.(*goapi.Object))
 		}
+		// The default company and app name is NeoDesk Companion since the
+		// rename, which gives the profile another hash
+		if renamed := strings.ReplaceAll(c.Normalized, `"NeoDesk Support Agent"`, `"NeoDesk Companion"`); renamed != c.Normalized {
+			v, err := parseJSON(renamed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.Normalized, c.Hash = renamed, HashBranding(v.(*goapi.Object))
+		}
 		if got.Valid != c.Valid || !sameStrings(got.Errors, c.Errors) || stringify(got.Normalized) != c.Normalized || HashBranding(got.Normalized) != c.Hash {
 			failed++
 			if failed <= 20 {
@@ -212,7 +221,7 @@ func TestBuildTypesMatchNode(t *testing.T) {
 				t.Errorf("status %q: node %v %v, go %v %v", text, c.Out, c.Queued, got, isQueuedBuildStatus(text))
 			}
 		case "support":
-			if got := IsSupportBundle(c.Input.(string)); got != c.Out {
+			if got := IsCompanionBundle(c.Input.(string)); got != c.Out {
 				t.Errorf("support %q: node %v, go %v", c.Input, c.Out, got)
 			}
 		}
@@ -246,11 +255,20 @@ func TestCustomTxtMatchesNode(t *testing.T) {
 		if o2, _ := raw.(*goapi.Object); o2.Has("disableSettings") && prop(raw, "disableSettings") != "__undefined__" {
 			o.DisableSettings, o.DisableSettingsSet = prop(raw, "disableSettings"), true
 		}
-		json := BuildSupportCustomTxt(o)
+		json := BuildCompanionCustomTxt(o)
 		if fixed, changed := withFixedRelay(c.JSON, "relay-server"); changed {
 			// The texts made from it are checked by every other case
 			if stringify(json) != fixed {
 				t.Errorf("case %d json:\n want %s\n   go %s", i, fixed, stringify(json))
+			}
+			continue
+		}
+		// The app's default name is NeoDesk Companion since the rename, and
+		// the old default builds under it (companionAppName). The texts
+		// made from such a JSON are checked by every other case.
+		if renamed := strings.ReplaceAll(c.JSON, `"app-name":"NeoDesk Support Agent"`, `"app-name":"NeoDesk Companion"`); renamed != c.JSON {
+			if stringify(json) != renamed {
+				t.Errorf("case %d json:\n want %s\n   go %s", i, renamed, stringify(json))
 			}
 			continue
 		}
@@ -266,7 +284,7 @@ func TestCustomTxtMatchesNode(t *testing.T) {
 		if sign.Content != c.Sign.Content || sign.Signed != c.Sign.Signed {
 			t.Errorf("case %d sign with seed %q: node %v %.40s, go %v %.40s", i, c.Seed, c.Sign.Signed, c.Sign.Content, sign.Signed, sign.Content)
 		}
-		got, _, err := BuildAndSignSupportCustomTxt(o, c.Seed)
+		got, _, err := BuildAndSignCompanionCustomTxt(o, c.Seed)
 		switch {
 		case c.Signed.Threw != "":
 			if err == nil || err.Error() != c.Signed.Threw {
@@ -315,22 +333,80 @@ func TestBase64AndKeysMatchNode(t *testing.T) {
 
 // windowsInstallerAsFixed is a Windows installer Node wrote with the
 // change of L293: the service and the tray shortcut have the client's
-// name from custom.txt, NeoDesk Support Agent when a build gives none,
-// where Node's took the name of the executable.
+// name from custom.txt, NeoDesk Companion when a build gives none, where
+// Node's took the name of the executable. Since the app's rename the
+// installer also removes the service and the tray shortcut of the old
+// default name, NeoDesk Support Agent, and says NeoDesk Companion.
 func windowsInstallerAsFixed(t *testing.T, node string) string {
 	t.Helper()
 	fixed := strings.NewReplacer(
 		"$serviceName = $appName\n",
 		"# The client names its service and its tray shortcut after the app name in\n"+
 			"# custom.txt, given here in base64 (UTF-8)\n"+
-			"$clientName = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+base64.StdEncoding.EncodeToString([]byte("NeoDesk Support Agent"))+"'))\n"+
+			"$clientName = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"+base64.StdEncoding.EncodeToString([]byte("NeoDesk Companion"))+"'))\n"+
 			"$serviceName = $clientName\n",
 		`Startup\$appName Tray.lnk"`, `Startup\$clientName Tray.lnk"`,
+		"if ($profileInstallsService) {\n    $process = Start-Process -FilePath $app -ArgumentList '--install-service'",
+		"# Before the app was renamed, its default name was NeoDesk Support Agent:\n"+
+			"# a build made then installed a service and a tray shortcut of that name,\n"+
+			"# which must not keep running next to the renamed ones\n"+
+			"$oldClientName = 'NeoDesk Support Agent'\n"+
+			"if ($clientName -ne $oldClientName) {\n"+
+			"    $oldService = Get-Service -Name $oldClientName -ErrorAction SilentlyContinue\n"+
+			"    if ($oldService) {\n"+
+			"        Stop-Service -Name $oldClientName -Force -ErrorAction SilentlyContinue\n"+
+			"        & sc.exe delete $oldClientName | Out-Null\n"+
+			"    }\n"+
+			"    Remove-Item -LiteralPath (Join-Path $env:ProgramData \"Microsoft\\Windows\\Start Menu\\Programs\\Startup\\$oldClientName Tray.lnk\") -Force -ErrorAction SilentlyContinue\n"+
+			"}\n\n"+
+			"if ($profileInstallsService) {\n    $process = Start-Process -FilePath $app -ArgumentList '--install-service'",
+		"NeoDesk Support startup configuration installed successfully.", "NeoDesk Companion startup configuration installed successfully.",
 	).Replace(node)
-	if strings.Count(fixed, "$clientName") != 3 {
-		t.Fatalf("the Node installer has not the lines L293 changes:\n%s", node)
+	if strings.Count(fixed, "$clientName") != 4 || !strings.Contains(fixed, "$oldClientName = ") {
+		t.Fatalf("the Node installer has not the lines L293 and the rename change:\n%s", node)
 	}
 	return fixed
+}
+
+// unixInstallerAsRenamed is a Linux or macOS script Node wrote, as the
+// app's rename changed it: NeoDesk Companion in /opt/neodesk-companion
+// with neodesk-companion.service, or /Applications/NeoDesk Companion.app;
+// an install or uninstall removes the folder and unit, or the app, of
+// NeoDesk Support Agent. The macOS launchd label stays.
+func unixInstallerAsRenamed(t *testing.T, kind, node string) string {
+	t.Helper()
+	removeOld := "if [ -f \"/etc/systemd/system/$OLD_UNIT\" ]; then\n" +
+		"    systemctl disable --now \"$OLD_UNIT\" 2>/dev/null || true\n" +
+		"    rm -f \"/etc/systemd/system/$OLD_UNIT\"\n" +
+		"    systemctl daemon-reload 2>/dev/null || true\n" +
+		"fi\n" +
+		"rm -rf \"$OLD_APP_DIR\"\n"
+	var r *strings.Replacer
+	if kind == "linux" {
+		r = strings.NewReplacer(
+			"APP_DIR=\"/opt/neodesk-support-agent\"\nUNIT=\"neodesk-support-agent.service\"\n",
+			"APP_DIR=\"/opt/neodesk-companion\"\nUNIT=\"neodesk-companion.service\"\nOLD_APP_DIR=\"/opt/neodesk-support-agent\"\nOLD_UNIT=\"neodesk-support-agent.service\"\n",
+			"fi\n\nmkdir -p \"$APP_DIR\"\n", "fi\n\n"+removeOld+"mkdir -p \"$APP_DIR\"\n",
+			"rm -rf \"$APP_DIR\"\necho", "rm -rf \"$APP_DIR\"\n"+removeOld+"echo",
+			"Description=NeoDesk Support Agent", "Description=NeoDesk Companion",
+			"NeoDesk Support Agent installed.", "NeoDesk Companion installed.",
+			"NeoDesk Support Agent removed.", "NeoDesk Companion removed.",
+		)
+	} else {
+		r = strings.NewReplacer(
+			"TARGET=\"/Applications/NeoDesk Support Agent.app\"\n",
+			"TARGET=\"/Applications/NeoDesk Companion.app\"\nOLD_TARGET=\"/Applications/NeoDesk Support Agent.app\"\n",
+			"rm -rf \"$TARGET\"\n", "launchctl bootout system \"$PLIST\" 2>/dev/null || true\nrm -f \"$PLIST\"\nrm -rf \"$TARGET\" \"$OLD_TARGET\"\n",
+			"rm -rf \"/Applications/NeoDesk Support Agent.app\"\n", "rm -rf \"/Applications/NeoDesk Companion.app\" \"/Applications/NeoDesk Support Agent.app\"\n",
+			"NeoDesk Support Agent installed.", "NeoDesk Companion installed.",
+			"NeoDesk Support Agent removed.", "NeoDesk Companion removed.",
+		)
+	}
+	out := r.Replace(node)
+	if strings.Contains(out, "echo \"NeoDesk Support Agent") {
+		t.Fatalf("the Node script has not the lines the rename changes:\n%s", node)
+	}
+	return out
 }
 
 func TestInstallerScriptsMatchNode(t *testing.T) {
@@ -356,11 +432,12 @@ func TestInstallerScriptsMatchNode(t *testing.T) {
 			if err := writeUnixInstallers(dir, c.Kind, o); err != nil {
 				t.Fatal(err)
 			}
-			install, _ := os.ReadFile(filepath.Join(dir, "install-neodesk-support.sh"))
-			uninstall, _ := os.ReadFile(filepath.Join(dir, "uninstall-neodesk-support.sh"))
-			info, _ := os.Stat(filepath.Join(dir, "install-neodesk-support.sh"))
-			if string(install) != c.Install || string(uninstall) != c.Uninstall || strconv.FormatUint(uint64(info.Mode().Perm()), 8) != c.Mode {
-				t.Errorf("%s %v %v differs", c.Kind, c.InstallService, c.Autostart)
+			install, _ := os.ReadFile(filepath.Join(dir, "install-neodesk-companion.sh"))
+			uninstall, _ := os.ReadFile(filepath.Join(dir, "uninstall-neodesk-companion.sh"))
+			info, _ := os.Stat(filepath.Join(dir, "install-neodesk-companion.sh"))
+			wantInstall, wantUninstall := unixInstallerAsRenamed(t, c.Kind, c.Install), unixInstallerAsRenamed(t, c.Kind, c.Uninstall)
+			if string(install) != wantInstall || string(uninstall) != wantUninstall || strconv.FormatUint(uint64(info.Mode().Perm()), 8) != c.Mode {
+				t.Errorf("%s %v %v differs:\ninstall\n%s\nwant\n%s\nuninstall\n%s\nwant\n%s", c.Kind, c.InstallService, c.Autostart, install, wantInstall, uninstall, wantUninstall)
 			}
 		}
 	}

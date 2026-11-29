@@ -4,8 +4,9 @@ import { describe, expect, test } from 'vitest';
 import {
 	accessFromAnswer,
 	allowedOperators,
+	companionSentence,
 	daysText,
-	receiverSentence,
+	isCompanionDevice,
 	scheduleText,
 	unattendedClosed,
 	type UnattendedAccess
@@ -102,44 +103,53 @@ describe('the shared rule vectors', () => {
 		// A vector the rule refuses before the time or the caller counts
 		// must not read as "without asking"
 		if (v.want === 'ask_always' || v.want === 'not_enabled')
-			expect(receiverSentence(v.mode, v.org_operators, v.access, t, BERLIN)).toBe(
+			expect(companionSentence(v.mode, v.org_operators, v.access, t, BERLIN)).toBe(
 				'Someone at the computer must click Allow.'
 			);
 	});
 });
 
+describe('which devices run NeoDesk Companion', () => {
+	test('the type the server keeps, neodesk-support, and neodesk-companion; not Desktop or a remote target', () => {
+		expect(isCompanionDevice({ device_type: 'neodesk-support' })).toBe(true);
+		expect(isCompanionDevice({ device_type: 'neodesk-companion' })).toBe(true);
+		expect(isCompanionDevice({ device_type: 'neodesk' })).toBe(false);
+		expect(isCompanionDevice({ device_type: 'neodesk-companion', remote_target: true })).toBe(false);
+	});
+});
+
 describe('the sentence on the device page', () => {
 	test('the examples of the plan', () => {
-		expect(receiverSentence('attended', [], office(), t, BERLIN)).toBe(
+		expect(companionSentence('attended', [], office(), t, BERLIN)).toBe(
 			'Staff can connect without asking, Mon to Fri 8:00 to 18:00.'
 		);
-		expect(receiverSentence(null, [], access({ allowed_operators: ['anna', 'ben'] }), t, BERLIN)).toBe(
+		expect(companionSentence(null, [], access({ allowed_operators: ['anna', 'ben'] }), t, BERLIN)).toBe(
 			'Staff can connect without asking, only anna and ben.'
 		);
-		expect(receiverSentence('attended', [], access({ unattended_enabled: false }), t, BERLIN)).toBe(
+		expect(companionSentence('attended', [], access({ unattended_enabled: false }), t, BERLIN)).toBe(
 			'Someone at the computer must click Allow.'
 		);
 	});
 
 	test('the mode decides first', () => {
-		expect(receiverSentence('ask_always', [], office(), t, BERLIN)).toBe(
+		expect(companionSentence('ask_always', [], office(), t, BERLIN)).toBe(
 			'Someone at the computer must click Allow.'
 		);
-		expect(receiverSentence('unattended', [], null, t, BERLIN)).toBe('Staff can connect without asking.');
-		expect(receiverSentence('unattended', [], access({ unattended_enabled: false }), t, BERLIN)).toBe(
+		expect(companionSentence('unattended', [], null, t, BERLIN)).toBe('Staff can connect without asking.');
+		expect(companionSentence('unattended', [], access({ unattended_enabled: false }), t, BERLIN)).toBe(
 			'Staff can connect without asking.'
 		);
-		expect(receiverSentence(null, [], null, t, BERLIN)).toBe('Someone at the computer must click Allow.');
+		expect(companionSentence(null, [], null, t, BERLIN)).toBe('Someone at the computer must click Allow.');
 	});
 
 	test('schedule and operators together, with the zone when it is not the viewer’s', () => {
 		expect(
-			receiverSentence('unattended', [' anna'], office({ allowed_operators: ['anna', 'ben'] }), t, 'UTC')
+			companionSentence('unattended', [' anna'], office({ allowed_operators: ['anna', 'ben'] }), t, 'UTC')
 		).toBe('Staff can connect without asking, Mon to Fri 8:00 to 18:00 (Europe/Berlin time), only anna.');
 		// Usernames compare exactly: 'Anna' is not 'anna', so nobody may
-		expect(receiverSentence('unattended', ['Anna'], access({ allowed_operators: ['anna'] }), t, BERLIN)).toBe(
-			'Someone at the computer must click Allow.'
-		);
+		expect(
+			companionSentence('unattended', ['Anna'], access({ allowed_operators: ['anna'] }), t, BERLIN)
+		).toBe('Someone at the computer must click Allow.');
 	});
 
 	test('a schedule or lists that let nobody in ask', () => {
@@ -150,15 +160,15 @@ describe('the sentence on the device page', () => {
 			office({ schedule_start: '8:00' }),
 			office({ schedule_end: '24:00' })
 		])
-			expect(receiverSentence('attended', [], bad, t, BERLIN)).toBe(
+			expect(companionSentence('attended', [], bad, t, BERLIN)).toBe(
 				'Someone at the computer must click Allow.'
 			);
-		expect(receiverSentence('attended', ['carl'], access({ allowed_operators: ['anna'] }), t, BERLIN)).toBe(
+		expect(companionSentence('attended', ['carl'], access({ allowed_operators: ['anna'] }), t, BERLIN)).toBe(
 			'Someone at the computer must click Allow.'
 		);
 		// A schedule that is off counts for nothing
 		expect(
-			receiverSentence('attended', [], access({ schedule_days: [], schedule_timezone: 'x' }), t, BERLIN)
+			companionSentence('attended', [], access({ schedule_days: [], schedule_timezone: 'x' }), t, BERLIN)
 		).toBe('Staff can connect without asking.');
 	});
 

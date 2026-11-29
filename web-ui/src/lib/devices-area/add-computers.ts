@@ -2,12 +2,14 @@
  * Devices › Add computers (/devices/add) without a DOM: its tabs, which
  * ones an account gets, and which one ?tab= opens. Each tab asks what its
  * page asked before it moved here (/tokens, /pairing, /agents, /keys).
+ * The old tab ids agents and receiver lead to companion and silent-install
+ * (lib/redirects.ts).
  * Tested in tests/unit/devices-area/devices-add.test.ts.
  */
 
-import { isAdminRole } from '#lib/clients/agents.ts';
+import { isAdminRole } from '#lib/clients/companion.ts';
 
-export const ADD_TABS = ['invites', 'tokens', 'pairing', 'agents', 'receiver', 'manual'] as const;
+export const ADD_TABS = ['invites', 'tokens', 'pairing', 'companion', 'silent-install', 'manual'] as const;
 export type AddTab = (typeof ADD_TABS)[number];
 
 /** The tab's name */
@@ -15,8 +17,8 @@ export const ADD_TAB_TITLE: Readonly<Record<AddTab, string>> = {
 	invites: 'devices_add.tab_invites',
 	tokens: 'nav.tokens',
 	pairing: 'nav.pairing',
-	agents: 'nav.agents',
-	receiver: 'receiver_app.tab',
+	companion: 'nav.companion',
+	'silent-install': 'silent_install.tab',
 	manual: 'devices_add.tab_manual'
 };
 
@@ -25,8 +27,8 @@ export const ADD_TAB_DESC: Readonly<Record<AddTab, string>> = {
 	invites: 'devices_add.invites_desc',
 	tokens: 'tokens.page_description',
 	pairing: 'pairing.subtitle',
-	agents: 'agents.page_description',
-	receiver: 'receiver_app.page_description',
+	companion: 'companion.page_description',
+	'silent-install': 'silent_install.page_description',
 	manual: 'keys.page_description'
 };
 
@@ -41,9 +43,9 @@ const NEEDS: Readonly<Record<AddTab, (c: AddTabContext) => boolean>> = {
 	tokens: (c) => c.can('enrollment.manage'),
 	pairing: (c) => c.can('enrollment.approve'),
 	// requireAdmin on the server
-	agents: (c) => isAdminRole(c.role),
+	companion: (c) => isAdminRole(c.role),
 	// The download names a device token: what Device tokens asks
-	receiver: (c) => c.can('enrollment.manage'),
+	'silent-install': (c) => c.can('enrollment.manage'),
 	// The values a client needs: a session is enough
 	manual: () => true
 };
@@ -53,8 +55,12 @@ export function addTabs(ctx: AddTabContext): AddTab[] {
 	return ADD_TABS.filter((tab) => NEEDS[tab](ctx));
 }
 
-/** ?tab= as one of the account's tabs (any letter case); anything else is the first */
+/** The tab ids before the app rename (2026-11-29) */
+const OLD_TABS: Readonly<Record<string, AddTab>> = { agents: 'companion', receiver: 'silent-install' };
+
+/** ?tab= as one of the account's tabs (any letter case, old ids too); anything else is the first */
 export function pickAddTab(raw: string | null | undefined, tabs: readonly AddTab[]): AddTab {
-	const name = String(raw ?? '').toLowerCase();
+	const lower = String(raw ?? '').toLowerCase();
+	const name = OLD_TABS[lower] ?? lower;
 	return tabs.find((tab) => tab === name) ?? tabs[0] ?? 'manual';
 }

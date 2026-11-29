@@ -71,14 +71,14 @@ export function appliesWords(w: WhoApplies): string {
 	if (!w.both.length && !w.desktop.length && !w.receiver.length)
 		return tf(
 			'policies.not_applied_yet',
-			'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
+			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 		);
 	const out: string[] = [];
 	if (w.both.length)
 		out.push(
 			tf(
 				'policies.applied_by_both',
-				"The NeoDesk app and the receiver app apply {settings}, the NeoDesk app only when it's enrolled and the console is on HTTPS.",
+				"NeoDesk Desktop and NeoDesk Companion apply {settings}, NeoDesk Desktop only when it's enrolled and the console is on HTTPS.",
 				{ settings: fieldList(w.both) }
 			)
 		);
@@ -86,13 +86,13 @@ export function appliesWords(w: WhoApplies): string {
 		out.push(
 			tf(
 				'policies.applied_by_desktop',
-				"Only the NeoDesk app applies {settings}, and only when it's enrolled and the console is on HTTPS.",
+				"Only NeoDesk Desktop applies {settings}, and only when it's enrolled and the console is on HTTPS.",
 				{ settings: fieldList(w.desktop) }
 			)
 		);
 	if (w.receiver.length)
 		out.push(
-			tf('policies.applied_by_receiver', 'Only the receiver app applies {settings}.', {
+			tf('policies.applied_by_receiver', 'Only NeoDesk Companion applies {settings}.', {
 				settings: fieldList(w.receiver)
 			})
 		);

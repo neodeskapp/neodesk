@@ -140,7 +140,7 @@ test.describe('saved sign-in', () => {
 test.describe('devices links', () => {
 	test.use({ role: 'operator' });
 
-	test('Open in NeoDesk and Open in RustDesk hand the ID to each app by its own scheme (L423)', async ({
+	test('Open in NeoDesk Desktop and Open in RustDesk hand the ID to each app by its own scheme (L423)', async ({
 		page
 	}) => {
 		// The browser has neither app: keep what the console hands to window.open
@@ -157,7 +157,7 @@ test.describe('devices links', () => {
 		await page.getByRole('searchbox').first().fill(deviceId);
 		const row = rows(page).filter({ hasText: deviceId });
 		await expect(row).toHaveCount(1);
-		for (const name of ['Open in NeoDesk', 'Open in RustDesk']) {
+		for (const name of ['Open in NeoDesk Desktop', 'Open in RustDesk']) {
 			await row.getByRole('button', { name: /^Actions:/ }).click();
 			await page.getByRole('menu').getByRole('menuitem', { name }).click();
 		}

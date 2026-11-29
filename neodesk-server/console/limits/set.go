@@ -144,8 +144,8 @@ type Set struct {
 	PanelRead *Limiter
 	// PanelPreference is the limit of desktop layout saves.
 	PanelPreference *Limiter
-	// RDClientPage is the limit of the remote viewer's pages.
-	RDClientPage *Limiter
+	// ViewerPage is the limit of the pages of NeoDesk Viewer (/remote).
+	ViewerPage *Limiter
 	// Login is the limit of sign-in attempts.
 	Login *Limiter
 	// TOTPVerify is the limit of second-factor codes per address, apart
@@ -177,7 +177,7 @@ type Set struct {
 //	PANEL_READ_RATE_LIMIT_MAX        600    SessionRead and PanelRead
 //	WIDGET_RATE_LIMIT_MAX            600    Widget
 //	PANEL_PREFERENCE_RATE_LIMIT_MAX  30     PanelPreference
-//	RDCLIENT_PAGE_RATE_LIMIT_MAX     120    RDClientPage
+//	VIEWER_PAGE_RATE_LIMIT_MAX       120    ViewerPage (RDCLIENT_PAGE_RATE_LIMIT_MAX before)
 //	UPLOAD_RATE_LIMIT_MAX            30     Upload
 //	FILE_ACCESS_RATE_LIMIT_MAX       120    FileAccess
 //	ND_REGISTER_RATE_LIMIT_MAX       20     Register
@@ -225,7 +225,10 @@ func NewSet(opts Options) *Set {
 		func(r *http.Request, _ string) bool { return !isRead(r) })
 	s.PanelPreference = limiter("panelPreferenceLimiter", minute, env("PANEL_PREFERENCE_RATE_LIMIT_MAX", 30), "Too many layout save requests. Please slow down.",
 		func(r *http.Request) string { return s.userOrAddressKey("pref:", r) }, nil)
-	s.RDClientPage = limiter("rdClientPageLimiter", minute, env("RDCLIENT_PAGE_RATE_LIMIT_MAX", 120), "Too many remote page requests. Please slow down.", s.addressKey, nil)
+	// VIEWER_PAGE_RATE_LIMIT_MAX was RDCLIENT_PAGE_RATE_LIMIT_MAX before the
+	// remote client became NeoDesk Viewer; the old name is read when the
+	// new one is not set.
+	s.ViewerPage = limiter("rdClientPageLimiter", minute, env("VIEWER_PAGE_RATE_LIMIT_MAX", env("RDCLIENT_PAGE_RATE_LIMIT_MAX", 120)), "Too many remote page requests. Please slow down.", s.addressKey, nil)
 	s.Login = limiter("loginLimiter", window, env("LOGIN_RATE_LIMIT_MAX", 5), "Too many login attempts. Please try again in a minute.", s.addressKey, nil)
 	s.TOTPVerify = limiter("totpVerifyLimiter", window, env("LOGIN_RATE_LIMIT_MAX", 5), "Too many verification attempts. Please try again in a minute.", s.addressKey, nil)
 	s.PasswordChange = limiter("passwordChangeLimiter", 5*minute, 3, "Too many password change attempts. Please try again later.",
@@ -259,7 +262,7 @@ func (s *Set) userOrAddressKey(prefix string, r *http.Request) string {
 
 // All lists the limiters.
 func (s *Set) All() []*Limiter {
-	return []*Limiter{s.API, s.SessionRead, s.Widget, s.PanelRead, s.PanelPreference, s.RDClientPage, s.Login, s.TOTPVerify, s.PasswordChange, s.Upload, s.FileAccess, s.Register, s.Invitation}
+	return []*Limiter{s.API, s.SessionRead, s.Widget, s.PanelRead, s.PanelPreference, s.ViewerPage, s.Login, s.TOTPVerify, s.PasswordChange, s.Upload, s.FileAccess, s.Register, s.Invitation}
 }
 
 type mount struct {

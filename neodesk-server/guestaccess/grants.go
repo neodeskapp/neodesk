@@ -1,4 +1,4 @@
-// Package guestaccess implements temporary Guest Access Links for Web Remote / RdClient.
+// Package guestaccess implements temporary Guest Access Links for NeoDesk Viewer (/remote).
 // Grants store a multi-device peer allowlist with TTL; raw tokens are never persisted
 // (SHA-256 hash only in server_config under guest_access_<hash>).
 package guestaccess

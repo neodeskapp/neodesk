@@ -7,8 +7,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -804,8 +806,24 @@ func reportProgress(line string, report Progress) {
 	report(float64(percent), jsTrim(m[2]))
 }
 
-// runGithubActionsBuild dispatches the Support build workflow, waits for
-// its run, downloads the artifact and unpacks it into the output folder.
+// The client's build workflow of a Companion bundle and the name of its
+// artifact, and both from before the rename of the app: a module
+// installed before the update builds from a client commit that has only
+// the old workflow.
+const (
+	companionBuildWorkflow    = "companion-build.yml"
+	oldCompanionBuildWorkflow = "support-build.yml"
+	companionArtifactPrefix   = "neodesk-companion-"
+	oldCompanionArtifact      = "neodesk-support-"
+)
+
+// runGithubActionsBuild dispatches the Companion build workflow
+// (NEODESK_CLIENT_BUILD_WORKFLOW; unset or either name of the Companion's
+// workflow is companion-build.yml, else, when the client commit has no
+// such workflow, support-build.yml), waits for its
+// run, downloads the artifact (neodesk-companion-<generation>, or
+// neodesk-support-<generation> from an older client) and unpacks it into
+// the output folder.
 func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Object, requestPath, outputDir string) (BuildResult, error) {
 	state, err := s.BuilderState()
 	if err != nil {
@@ -815,11 +833,11 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	if err != nil {
 		return BuildResult{}, err
 	}
-	workflow := s.getenv("NEODESK_CLIENT_BUILD_WORKFLOW")
-	if workflow == "" {
-		workflow = "support-build.yml"
+	workflow := jsTrim(s.getenv("NEODESK_CLIENT_BUILD_WORKFLOW"))
+	fallback := ""
+	if workflow == "" || workflow == companionBuildWorkflow || workflow == oldCompanionBuildWorkflow {
+		workflow, fallback = companionBuildWorkflow, oldCompanionBuildWorkflow
 	}
-	workflow = jsTrim(workflow)
 	if !workflowPattern.MatchString(workflow) {
 		return BuildResult{}, codeError("neodesk_client_workflow_invalid")
 	}
@@ -829,8 +847,7 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	if !truthy(targets) {
 		targets = []any{}
 	}
-	base := "https://api.github.com/repos/" + repo + "/actions/workflows/" + workflow
-	if _, err := s.githubRequest(ctx, "POST", base+"/dispatches", goapi.NewObject(
+	dispatch := goapi.NewObject(
 		"ref", or(prop(state, "ref"), defaultBuilderRef),
 		"inputs", goapi.NewObject(
 			"generation_id", request.Get("generationId"),
@@ -838,7 +855,15 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 			"client_commit", clientCommit,
 			"targets_json", stringify(targets),
 		),
-	)); err != nil {
+	)
+	base := "https://api.github.com/repos/" + repo + "/actions/workflows/" + workflow
+	_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch)
+	var coded *CodedError
+	if err != nil && fallback != "" && errors.As(err, &coded) && coded.StatusCode == http.StatusNotFound {
+		base = "https://api.github.com/repos/" + repo + "/actions/workflows/" + fallback
+		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch)
+	}
+	if err != nil {
 		return BuildResult{}, err
 	}
 	runsURL := base + "/runs?event=workflow_dispatch&per_page=20"
@@ -890,9 +915,10 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	}
 	list, _ := prop(artifacts, "artifacts").([]any)
 	var artifact any
-	name := "neodesk-support-" + jsString(request.Get("generationId"))
+	generation := jsString(request.Get("generationId"))
 	for _, candidate := range list {
-		if prop(candidate, "name") == name && !truthy(prop(candidate, "expired")) {
+		name := prop(candidate, "name")
+		if (name == companionArtifactPrefix+generation || name == oldCompanionArtifact+generation) && !truthy(prop(candidate, "expired")) {
 			artifact = candidate
 			break
 		}

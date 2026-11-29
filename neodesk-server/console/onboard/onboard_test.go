@@ -88,7 +88,7 @@ func TestScriptsCarryTheirLinkAndCode(t *testing.T) {
 		}
 	}
 	run := RunScript("https://desk.example.com", "ABCD2345")
-	if !strings.Contains(run, `exec "$dir/neodesk" --join "$BASE/s/$CODE"`) || strings.Contains(run, "sudo") || strings.Contains(run, "@BASE@") {
+	if !strings.Contains(run, `exec "$app" --join "$BASE/s/$CODE"`) || strings.Contains(run, "sudo") || strings.Contains(run, "@BASE@") {
 		t.Errorf("run script:\n%s", run)
 	}
 }

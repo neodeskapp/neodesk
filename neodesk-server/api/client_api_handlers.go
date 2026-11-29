@@ -64,12 +64,16 @@ type clientHeartbeatRequest struct {
 	NeoDeskEnvelope   json.RawMessage `json:"neodesk_envelope"`
 }
 
+// classifyNeoDeskDevice is the device type of a NeoDesk app: the
+// Companion (product neodesk-companion, or neodesk-support from before the
+// rename) is stored and shown as "neodesk-support", the name the console
+// and the stored rows have.
 func classifyNeoDeskDevice(productSKU, connMode string) string {
-	switch productSKU {
-	case "neodesk-support":
+	switch {
+	case isCompanionSKU(productSKU):
 		return "neodesk-support"
-	case "neodesk-desktop":
-		// Incoming-only is a reversible desktop policy, not a Support Agent.
+	case productSKU == "neodesk-desktop":
+		// Incoming-only is a reversible desktop policy, not the Companion.
 		return "neodesk"
 	}
 	if connMode == "incoming-only" {

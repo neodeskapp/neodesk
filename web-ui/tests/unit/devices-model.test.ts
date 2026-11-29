@@ -70,6 +70,10 @@ describe('device state', () => {
 	test('type labels: product names, translated words, unknown types capitalised', () => {
 		const t = (k: string) => `T:${k}`;
 		expect(typeLabel('rustdesk', t)).toBe('RustDesk');
+		expect(typeLabel('neodesk', t)).toBe('NeoDesk Desktop');
+		expect(typeLabel('neodesk-companion', t)).toBe('NeoDesk Companion');
+		// The Companion's type before the rename
+		expect(typeLabel('neodesk-support', t)).toBe('NeoDesk Companion');
 		expect(typeLabel('mesh_agent', t)).toBe('T:devices.type_mesh_agent');
 		expect(typeLabel('smart_fridge', t)).toBe('Smart fridge');
 		expect(typeLabel('', t)).toBe('');

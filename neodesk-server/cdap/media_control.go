@@ -300,7 +300,7 @@ type DesktopMetaPayload struct {
 }
 
 // HandleDesktopMeta forwards stream format metadata to the operator browser.
-// Without this, RDClient cannot choose the JPEG vs H.264 decode path and
+// Without this, NeoDesk Viewer cannot choose the JPEG vs H.264 decode path and
 // shows a black canvas even when binary frames arrive.
 func (g *Gateway) HandleDesktopMeta(ctx context.Context, deviceID string, payload json.RawMessage) {
 	var meta DesktopMetaPayload

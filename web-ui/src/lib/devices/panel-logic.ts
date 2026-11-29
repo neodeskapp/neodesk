@@ -56,9 +56,9 @@ export function identityOf(d: PanelDevice): Obj {
 	return snapshot(d, 'identity')?.data ?? {};
 }
 
-/** The support agent: incoming connections only, no administration */
-export function isSupportAgent(identity: Obj): boolean {
-	if (identity.product_sku === 'neodesk-support') return true;
+/** NeoDesk Companion (sku neodesk-support before the rename): incoming connections only, no administration */
+export function isCompanion(identity: Obj): boolean {
+	if (identity.product_sku === 'neodesk-companion' || identity.product_sku === 'neodesk-support') return true;
 	if (identity.product_sku === 'neodesk-desktop') return false;
 	return identity.conn_mode === 'incoming-only';
 }
@@ -116,7 +116,7 @@ export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files
  * Files needs agent.files, Files on NeoDesk agents (its route does).
  */
 export function liveViews(d: PanelDevice, can: Can): LiveView[] {
-	if (d.remote_target || d.soft_deleted || isSupportAgent(identityOf(d))) return [];
+	if (d.remote_target || d.soft_deleted || isCompanion(identityOf(d))) return [];
 	const views: LiveView[] = ['services', 'processes', 'events', 'activity'];
 	if (can('agent.files')) views.push('files');
 	return views;
@@ -206,9 +206,9 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 	if (connect) out.connect.push('connect-web', 'connect-desktop', 'connect-rustdesk', 'cdap-viewer');
 	if (can('guest.create')) out.connect.push('guest-access');
 
-	if (isSupportAgent(identityOf(d))) {
+	if (isCompanion(identityOf(d))) {
 		out.support = true;
-		// Who may connect without asking is the receiver's one setting here (A279)
+		// Who may connect without asking is the Companion's one setting here (A279)
 		if (can('org.edit') && OFFER_ACCESS_POLICY) out.manage.push('access-policy');
 		return out;
 	}
@@ -270,7 +270,7 @@ export function footerSlots(d: PanelDevice, can: Can): FooterSlots {
 	const deleted = !!d.soft_deleted;
 	const target = !!d.remote_target;
 	return {
-		edit: !deleted && !target && !isSupportAgent(identityOf(d)) && can('device.edit'),
+		edit: !deleted && !target && !isCompanion(identityOf(d)) && can('device.edit'),
 		editTarget: !deleted && target && can('remote_target.edit'),
 		connect: !deleted && (target ? !d.disabled && can('remote_target.connect') : can('device.connect'))
 	};
@@ -986,7 +986,7 @@ export function connectionModeOf(d: PanelDevice, can: Can): ConnectionModeView {
 	const command = obj(policy.command);
 	const remembered = obj(policy.policy);
 	const identity = identityOf(d);
-	const locked = !!policy.support_agent || isSupportAgent(identity);
+	const locked = !!policy.companion || !!policy.support_agent || isCompanion(identity);
 	const controllable = !!policy.controllable;
 	return {
 		shown: locked || controllable,

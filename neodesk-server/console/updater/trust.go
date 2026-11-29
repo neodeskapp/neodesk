@@ -108,7 +108,7 @@ func signingRequired(value string) bool {
 // decodeBase64 is Buffer.from(text, 'base64'): both alphabets, every
 // character that is no base64 character skipped, the end at the first
 // "=", and a last group of two or three characters giving one or two
-// bytes. The same reader as console/agentreleases.
+// bytes. The same reader as console/companionreleases.
 func decodeBase64(text string) []byte {
 	var out []byte
 	var group [4]byte

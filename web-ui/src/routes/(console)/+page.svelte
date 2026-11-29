@@ -242,7 +242,7 @@
 	const scriptSheet = lazy(() => import('#lib/devices-area/InstallScriptSheet.svelte'));
 	const pairDialog = lazy(() => import('#lib/devices-area/PairCodeDialog.svelte'));
 	const addComputer = lazy(() => import('#lib/onboard/AddComputerDialog.svelte'));
-	const activation = lazy(() => import('#lib/devices-area/AgentActivation.svelte'));
+	const activation = lazy(() => import('#lib/devices-area/CompanionActivation.svelte'));
 
 	let qrOpen = $state(false);
 	let scriptOpen = $state(false);
@@ -276,7 +276,7 @@
 
 	const activateParam = page.url.searchParams.get('activateAgent') === '1';
 	// The tab title and the breadcrumb name the task, as the old server did; the page stays the overview
-	if (activateParam) setPageTitle(t('nav.pair_agent'));
+	if (activateParam) setPageTitle(t('nav.enter_pairing_code'));
 	onMount(() => {
 		if (activateParam && canApprove) pairOpen = true;
 	});
@@ -481,8 +481,8 @@
 {/if}
 
 {#if activationOpen}
-	{#await activation.open(() => (activationOpen = false)) then { default: AgentActivation }}
-		<AgentActivation onclose={() => (activationOpen = false)} />
+	{#await activation.open(() => (activationOpen = false)) then { default: CompanionActivation }}
+		<CompanionActivation onclose={() => (activationOpen = false)} />
 	{/await}
 {/if}
 

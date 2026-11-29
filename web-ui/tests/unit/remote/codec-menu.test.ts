@@ -7,7 +7,7 @@ import { describe, expect, test, vi } from 'vitest';
 
 const decoding = vi.hoisted(() => ({ supported: false }));
 
-vi.mock('../../../src/lib/remote/rdclient.ts', () => ({
+vi.mock('../../../src/lib/remote/viewer-client.ts', () => ({
 	createClient: () => ({}),
 	fileSheet: () => null,
 	touchInput: () => null,

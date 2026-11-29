@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-not-a-number",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/abc"
+  "path": "/api/companion-templates/abc"
  },
  "recordings": 2,
  "answers": [
