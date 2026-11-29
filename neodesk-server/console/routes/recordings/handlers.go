@@ -255,9 +255,10 @@ func (h *handlers) end(w http.ResponseWriter, r *http.Request) {
 }
 
 // list answers GET /api/recordings?device=&person=&from=&to=&session_id=
-// &device_id=&limit=&offset=: the recordings of the devices the account
-// sees, newest first. from and to are dates (2026-11-29) or times in
-// RFC 3339; to as a date is the whole day.
+// &device_id=&held=&limit=&offset=: the recordings of the devices the
+// account sees, newest first. from and to are dates (2026-11-29) or times
+// in RFC 3339; to as a date is the whole day. held=true lists only the
+// recordings under a legal hold, held=false only those without one.
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := recordings.Filter{Device: strings.TrimSpace(q.Get("device")), Person: strings.TrimSpace(q.Get("person"))}
@@ -276,6 +277,14 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		f.ToMS = t.UnixMilli()
+	}
+	if v := q.Get("held"); v != "" {
+		held, err := strconv.ParseBool(v)
+		if err != nil {
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "recordings.err_bad_held", nil), "recording_bad_held")
+			return
+		}
+		f.Held = &held
 	}
 	if v := q.Get("session_id"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
@@ -464,7 +473,8 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 }
 
 // remove answers DELETE /api/recordings/{id}, with the audit entry
-// "recording_deleted".
+// "recording_deleted". A recording under a legal hold answers 409
+// recording_held.
 func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 	rec, ok := h.visible(w, r)
 	if !ok {

@@ -3,8 +3,9 @@
 //
 //   - the browser viewer asks whether a session is recorded, starts a
 //     recording, uploads it in pieces while the session runs and ends it;
-//   - the console lists, plays, downloads and deletes recordings, edits
-//     the rules (off, on request, always) and the storage;
+//   - the console lists, plays, downloads and deletes recordings, puts
+//     them on legal hold and lifts the hold, edits the rules (off, on
+//     request, always) and the storage;
 //   - the NeoDesk app on a computer asks its rule and uploads the
 //     recording it makes (POST /api/record, the RustDesk record upload,
 //     with the device's token).
@@ -87,6 +88,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/recordings/{id}/media", h.media, d.RequireAuth, view)
 	r.Get("/api/recordings/{id}/download", h.download, d.RequireAuth, d.RequirePermission(PermDownload))
 	r.Delete("/api/recordings/{id}", h.remove, d.RequireAuth, d.RequirePermission(PermDelete))
+	r.Put("/api/recordings/{id}/hold", h.hold, d.RequireAuth, d.RequirePermission(PermHold))
+	r.Delete("/api/recordings/{id}/hold", h.release, d.RequireAuth, d.RequirePermission(PermHold))
 
 	// The NeoDesk app on a computer, with its device token
 	device := []kit.Middleware{d.RequireDeviceToken, d.RequireTokenDeviceMatch}
