@@ -397,7 +397,7 @@ describe('what the actions send', () => {
 });
 
 describe('desktop app links (L423)', () => {
-	test('Open in NeoDesk hands the ID to neodesk://, Open in RustDesk to rustdesk://', () => {
+	test('Open in NeoDesk Desktop hands the ID to neodesk://, Open in RustDesk to rustdesk://', () => {
 		as('device.view', 'device.connect');
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
 		const menu = act.deviceMenu(dev({ id: '123 456' })).flat();

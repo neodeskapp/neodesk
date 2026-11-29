@@ -290,7 +290,7 @@ describe('the welcome page of an invite', () => {
 		expect(screen.getByText('onboard.public.join_steps_macos_4')).toBeInTheDocument();
 	});
 
-	test('Open in NeoDesk Quick Support carries the support link for an app that is already there', async () => {
+	test('Open in NeoDesk Companion carries the support link for an app that is already there', async () => {
 		answer.body = {
 			success: true,
 			...code({ kind: 'support', deep_link: 'neodesk://support/desk.example.com/ABCD2345' })

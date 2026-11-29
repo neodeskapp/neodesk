@@ -227,7 +227,7 @@ describe('Quick support', () => {
 		// The desktop app: NeoDesk by its own scheme, RustDesk by rustdesk:// (L423);
 		// the password is fetched once and goes with both
 		await user.click(screen.getByRole('button', { name: 'onboard.support.connect_app' }));
-		await user.click(await screen.findByRole('menuitem', { name: 'NeoDesk' }));
+		await user.click(await screen.findByRole('menuitem', { name: 'NeoDesk Desktop' }));
 		await waitFor(() => expect(hrefs).toEqual(['neodesk://connection/new/423456789?password=pw%201%262']));
 		await user.click(screen.getByRole('button', { name: 'onboard.support.connect_app' }));
 		await user.click(await screen.findByRole('menuitem', { name: 'RustDesk' }));
