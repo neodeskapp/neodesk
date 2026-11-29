@@ -11891,7 +11891,13 @@
     "declined": "Die Sitzung wurde nicht gestartet, weil sie aufgezeichnet worden wäre.",
     "state_unrecorded": "Nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
     "guest_record": "Die Sitzungen dieses Links aufzeichnen",
-    "guest_record_hint": "Wo ein Gerät auf Wunsch aufgezeichnet wird. Geräte, die immer aufgezeichnet werden, werden ohnehin aufgezeichnet; der Gast erfährt es, bevor die Sitzung startet."
+    "guest_record_hint": "Wo ein Gerät auf Wunsch aufgezeichnet wird. Geräte, die immer aufgezeichnet werden, werden ohnehin aufgezeichnet; der Gast erfährt es, bevor die Sitzung startet.",
+    "watermark": "Wasserzeichen",
+    "watermark_on": "Wasserzeichen an",
+    "watermark_off": "Wasserzeichen aus",
+    "watermark_inherit": "Wasserzeichen aus der übergeordneten Regel",
+    "watermark_guest": "Gast",
+    "watermark_help": "Wasserzeichen an: Der Browser-Viewer zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus."
   },
   "channels": {
     "msg": {

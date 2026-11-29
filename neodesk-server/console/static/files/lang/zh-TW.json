@@ -11895,7 +11895,13 @@
     "declined": "工作階段沒有開始：它會被錄製。",
     "state_unrecorded": "未錄製：電腦不允許錄製",
     "guest_record": "錄製此連結的工作階段",
-    "guest_record_hint": "適用於依需求錄製的裝置。一律錄製的裝置無論如何都會錄製；訪客會在工作階段開始前得知。"
+    "guest_record_hint": "適用於依需求錄製的裝置。一律錄製的裝置無論如何都會錄製；訪客會在工作階段開始前得知。",
+    "watermark": "浮水印",
+    "watermark_on": "浮水印開啟",
+    "watermark_off": "浮水印關閉",
+    "watermark_inherit": "浮水印沿用上層規則",
+    "watermark_guest": "訪客",
+    "watermark_help": "浮水印開啟：瀏覽器檢視器會在畫面上和錄影中顯示連線者的名稱、時間和裝置 ID，且無法隱藏。裝置依照自己的規則，否則依照其群組（開啟優先），否則依照其組織，否則依照整個伺服器。沒有規則時為關閉。"
   },
   "channels": {
     "msg": {

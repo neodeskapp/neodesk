@@ -11897,7 +11897,13 @@
     "declined": "Økten startet ikke: den ville blitt tatt opp.",
     "state_unrecorded": "Ikke tatt opp: datamaskinen tillater ikke opptak",
     "guest_record": "Ta opp øktene fra denne lenken",
-    "guest_record_hint": "Der en enhet tas opp på forespørsel. Enheter som alltid tas opp, tas opp uansett; gjesten får vite det før økten starter."
+    "guest_record_hint": "Der en enhet tas opp på forespørsel. Enheter som alltid tas opp, tas opp uansett; gjesten får vite det før økten starter.",
+    "watermark": "Vannmerke",
+    "watermark_on": "Vannmerke på",
+    "watermark_off": "Vannmerke av",
+    "watermark_inherit": "Vannmerke fra den bredere regelen",
+    "watermark_guest": "Gjest",
+    "watermark_help": "Vannmerke på: nettleservisningen viser navnet på personen som er koblet til, klokkeslettet og enhets-ID-en over bildet og i opptakene, og det kan ikke skjules. En enhet følger sin egen regel, ellers gruppenes (på vinner), ellers organisasjonens, ellers hele serverens. Uten regel er det av."
   },
   "channels": {
     "msg": {

@@ -11897,7 +11897,13 @@
     "declined": "Phiên chưa bắt đầu: nó sẽ được ghi lại.",
     "state_unrecorded": "Không được ghi: máy tính không cho phép ghi lại",
     "guest_record": "Ghi lại các phiên của liên kết này",
-    "guest_record_hint": "Khi thiết bị được ghi khi yêu cầu. Thiết bị luôn được ghi vẫn được ghi; khách được báo trước khi phiên bắt đầu."
+    "guest_record_hint": "Khi thiết bị được ghi khi yêu cầu. Thiết bị luôn được ghi vẫn được ghi; khách được báo trước khi phiên bắt đầu.",
+    "watermark": "Hình mờ",
+    "watermark_on": "Bật hình mờ",
+    "watermark_off": "Tắt hình mờ",
+    "watermark_inherit": "Hình mờ theo quy tắc rộng hơn",
+    "watermark_guest": "Khách",
+    "watermark_help": "Bật hình mờ: trình xem trên trình duyệt hiển thị tên người kết nối, thời gian và ID thiết bị trên hình ảnh và trong bản ghi, và không thể ẩn đi. Thiết bị theo quy tắc riêng, nếu không thì theo nhóm (bật được ưu tiên), nếu không thì theo tổ chức, nếu không thì theo toàn máy chủ. Không có quy tắc thì tắt."
   },
   "channels": {
     "msg": {

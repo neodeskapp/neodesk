@@ -11897,7 +11897,13 @@
     "declined": "Sesi tidak dimulai: sesi ini akan direkam.",
     "state_unrecorded": "Tidak direkam: komputer tidak mengizinkan perekaman",
     "guest_record": "Rekam sesi tautan ini",
-    "guest_record_hint": "Jika perangkat direkam atas permintaan. Perangkat yang selalu direkam tetap direkam; tamu diberi tahu sebelum sesi dimulai."
+    "guest_record_hint": "Jika perangkat direkam atas permintaan. Perangkat yang selalu direkam tetap direkam; tamu diberi tahu sebelum sesi dimulai.",
+    "watermark": "Tanda air",
+    "watermark_on": "Tanda air aktif",
+    "watermark_off": "Tanda air nonaktif",
+    "watermark_inherit": "Tanda air dari aturan yang lebih luas",
+    "watermark_guest": "Tamu",
+    "watermark_help": "Tanda air aktif: penampil browser menampilkan nama orang yang terhubung, waktu, dan ID perangkat di atas gambar dan dalam rekamannya, dan tidak dapat disembunyikan. Perangkat mengikuti aturannya sendiri, jika tidak aturan grupnya (aktif menang), jika tidak organisasinya, jika tidak seluruh server. Tanpa aturan, tanda air nonaktif."
   },
   "channels": {
     "msg": {

@@ -9,7 +9,8 @@
  * when that fails. sessionTap(session) then hands a terminal session the
  * recorder of that recording (asciicast); screen sessions record their
  * canvas in the viewer (screen.ts) and take the prepared upload with
- * takePrepared.
+ * takePrepared. prepare answers the rule, so the viewer knows whether to
+ * show the watermark.
  */
 
 import { ApiError } from '#lib/api/client.ts';
@@ -81,17 +82,21 @@ export interface PrepareOptions {
 	confirm?: () => Promise<boolean>;
 }
 
-export async function prepare(session: TapSession, opts: PrepareOptions = {}): Promise<void> {
+/**
+ * The rule the session starts under, null when the server has none for it
+ * (a server from before recordings)
+ */
+export async function prepare(session: TapSession, opts: PrepareOptions = {}): Promise<Rule | null> {
 	let rule: Rule;
 	try {
 		rule = opts.guest ? await getGuestRule(session.deviceId) : await ruleOf(session.deviceId);
 	} catch (err) {
 		// Without the rule nothing is known to require a recording: a server
 		// from before recordings answers 404, and the session starts
-		if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return;
+		if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return null;
 		throw unavailable(err);
 	}
-	if (!rule.must_record) return;
+	if (!rule.must_record) return rule;
 	if (opts.confirm && !(await opts.confirm()))
 		throw new RecordingUnavailable(
 			'recording_declined',
@@ -109,6 +114,7 @@ export async function prepare(session: TapSession, opts: PrepareOptions = {}): P
 	} catch (err) {
 		throw unavailable(err);
 	}
+	return rule;
 }
 
 /** The recording prepare started for this session, once */
@@ -130,5 +136,7 @@ export function terminalTap(
 
 setRecordingProvider({
 	tap: (session) => terminalTap(session),
-	require: (session) => prepare(session)
+	require: async (session) => {
+		await prepare(session);
+	}
 });

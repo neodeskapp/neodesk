@@ -11897,7 +11897,13 @@
     "declined": "A munkamenet nem indult el: rögzítésre került volna.",
     "state_unrecorded": "Nincs rögzítve: a számítógép nem engedi a rögzítést",
     "guest_record": "A link munkameneteinek rögzítése",
-    "guest_record_hint": "Ahol egy eszközt kérésre rögzítünk. A mindig rögzített eszközök így is rögzítésre kerülnek; a vendég a munkamenet előtt értesül róla."
+    "guest_record_hint": "Ahol egy eszközt kérésre rögzítünk. A mindig rögzített eszközök így is rögzítésre kerülnek; a vendég a munkamenet előtt értesül róla.",
+    "watermark": "Vízjel",
+    "watermark_on": "Vízjel be",
+    "watermark_off": "Vízjel ki",
+    "watermark_inherit": "Vízjel a tágabb szabályból",
+    "watermark_guest": "Vendég",
+    "watermark_help": "Vízjel be: a böngészős megjelenítő a kapcsolódó személy nevét, az időt és az eszközazonosítót a kép fölött és a felvételeiben is mutatja, és nem lehet elrejteni. Egy eszköz a saját szabályát követi, különben a csoportjaiét (a be nyer), különben a szervezetéét, különben az egész szerverét. Szabály nélkül ki van kapcsolva."
   },
   "channels": {
     "msg": {
