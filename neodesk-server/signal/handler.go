@@ -24,6 +24,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
+	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
 
@@ -375,7 +376,7 @@ func (s *Server) handleUDPMessage(msg *pb.RendezvousMessage, raddr *net.UDPAddr)
 		// Some clients probe signal UDP with KeyExchange; secure handshake is TCP-only.
 		log.Printf("[signal] UDP KeyExchange from %s ignored (use TCP signal for secure sessions)", raddr)
 	case msg.GetOnlineRequest() != nil:
-		resp := s.handleOnlineRequest(msg.GetOnlineRequest())
+		resp := s.handleOnlineRequest(msg.GetOnlineRequest(), raddr.String())
 		if resp != nil {
 			s.sendUDP(resp, raddr)
 		}
@@ -2556,23 +2557,48 @@ func splitAndTrim(s string) []string {
 	return parts
 }
 
-// maxOnlineRequestPeers caps the ids one OnlineRequest is answered for; the
-// answer covers the first ones.
-const maxOnlineRequestPeers = 10000
+// maxOnlineRequestPeers caps the ids one OnlineRequest is looked up for.
+// A stock client asks for every ID of the open peer tab in one request on
+// the NAT test port, whose frames hold at most 64 KiB: with the shortest
+// IDs (6 characters, 8 bytes each in the request) that is just under 8192
+// IDs, so the cap answers everything a client can send there.
+const maxOnlineRequestPeers = 8192
 
-// handleOnlineRequest checks which peers are online (TCP port 21115).
-func (s *Server) handleOnlineRequest(msg *pb.OnlineRequest) *pb.RendezvousMessage {
-	ids := msg.Peers
-	if len(ids) > maxOnlineRequestPeers {
-		ids = ids[:maxOnlineRequestPeers]
+// onlineRequestsPerLimit is how many OnlineRequests an address may send a
+// minute per registration the signal rate limit allows it: 1200 with the
+// default of 20. A client asks every 6 seconds while its peer tab is open,
+// and on each change of the tab, so an office of technicians behind one
+// address stays well below it.
+const onlineRequestsPerLimit = 60
+
+// handleOnlineRequest answers which of the asked peers are online. Only a
+// requester that is a registered peer of this server, asking from the
+// address it registered from, gets the peers' states; any other gets them
+// all offline. The answer has a bit for every asked id, as the client reads
+// one for each; ids past maxOnlineRequestPeers are answered offline. An
+// address over its limit gets no answer, so its client keeps the states it
+// showed.
+func (s *Server) handleOnlineRequest(msg *pb.OnlineRequest, from string) *pb.RendezvousMessage {
+	host := hostFromAddrString(from)
+	if s.onlineLimiter != nil {
+		if ok, _ := s.onlineLimiter.Allow(ratelimit.AddressKey(host), time.Now()); !ok {
+			return nil
+		}
 	}
-	states := s.peers.OnlineStates(ids, config.RegTimeout)
-	// A retained pending transport is only an internal bridge for the
-	// approval transition. Do not advertise it as online to other clients.
-	if pending := s.pendingEnrollmentIDs(states); len(pending) > 0 {
-		for i, id := range ids {
-			if _, ok := pending[id]; ok {
-				states[i/8] &^= 1 << uint(7-(i%8))
+	states := make([]byte, (len(msg.Peers)+7)/8)
+	if s.onlineRequester(msg.Id, host) {
+		ids := msg.Peers
+		if len(ids) > maxOnlineRequestPeers {
+			ids = ids[:maxOnlineRequestPeers]
+		}
+		copy(states, s.peers.OnlineStates(ids, config.RegTimeout))
+		// A retained pending transport is only an internal bridge for the
+		// approval transition. Do not advertise it as online to other clients.
+		if pending := s.pendingEnrollmentIDs(states); len(pending) > 0 {
+			for i, id := range ids {
+				if _, ok := pending[id]; ok {
+					states[i/8] &^= 1 << uint(7-(i%8))
+				}
 			}
 		}
 	}
@@ -2584,6 +2610,44 @@ func (s *Server) handleOnlineRequest(msg *pb.OnlineRequest) *pb.RendezvousMessag
 			},
 		},
 	}
+}
+
+// onlineRequester says whether id may learn other peers' online states
+// from host: it is a live peer of this server registered from host, not
+// banned, disabled, deleted or waiting for approval, and in managed or
+// locked mode an enrolled device.
+func (s *Server) onlineRequester(id, host string) bool {
+	if id == "" || host == "" {
+		return false
+	}
+	e := s.peers.Get(id)
+	if e == nil || e.Banned || e.Disabled || !e.Reachable(config.RegTimeout) {
+		return false
+	}
+	registered := net.ParseIP(hostFromAddrString(e.IP))
+	if registered == nil || !registered.Equal(net.ParseIP(host)) {
+		return false
+	}
+	if s.db == nil {
+		return true
+	}
+	dbPeer, err := s.db.GetPeer(id)
+	if err != nil {
+		return false
+	}
+	if dbPeer == nil {
+		// GetPeer leaves deleted devices out
+		if deleted, err := s.db.IsPeerSoftDeleted(id); err != nil || deleted {
+			return false
+		}
+		if mode := s.cfg.EnrollmentMode; mode == config.EnrollmentModeManaged || mode == config.EnrollmentModeLocked {
+			return false
+		}
+	} else if dbPeer.Banned || dbPeer.Disabled {
+		return false
+	}
+	pending, err := s.db.GetConfig("pending_device_" + id)
+	return err == nil && pending == ""
 }
 
 // sendRelayResponse sends relay-only response to the initiator when direct connection is skipped.
