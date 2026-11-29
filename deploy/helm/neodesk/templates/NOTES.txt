@@ -13,6 +13,15 @@ The server's public key, for the clients' Key setting:
 
 The first admin's password (random unless ADMIN_PASSWORD was set):
   kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "neodesk.fullname" . }} -- neodesk-show-admin-credentials
+{{- if .Values.metrics.enabled }}
+
+Prometheus metrics: GET /metrics on port {{ include "neodesk.metricsPort" . }} of each pod{{ if .Values.metrics.console }}, the console's on 3375{{ end }}.
+{{- if .Values.metrics.public }}
+They answer anyone who reaches the port (metrics.public).
+{{- else }}
+They answer the addresses in metrics.ipAllowlist{{ with include "neodesk.metricsTokenSecret" . }}, the bearer token in the Secret {{ . }} (key {{ include "neodesk.metricsTokenKey" $ }}){{ end }} and API keys with the metrics.view permission.
+{{- end }}
+{{- end }}
 {{- if .Values.valkey.enabled }}
 
 valkey.enabled runs a Valkey without persistence or password, for tests.

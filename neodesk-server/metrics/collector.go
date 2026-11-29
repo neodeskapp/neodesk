@@ -60,6 +60,9 @@ type Collector struct {
 	auth       *AuthMetrics
 	jobs       *JobMetrics
 
+	nodeOnce sync.Once
+	node     *nodeCollector
+
 	serverOnce sync.Once
 	server     *serverCollector
 	// ClientAPIDropsAddress and ClientAPIDropsDevice count client API

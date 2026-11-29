@@ -113,7 +113,8 @@ type Server struct {
 	joinUnproved unprovedAudit
 	eventBus     *eventsModule.Bus
 	metrics      *metrics.Collector
-	banned       bannedCount // the banned count of the metrics (metricsState)
+	banned       bannedCount  // the banned count of the metrics (metricsState)
+	metricsSrv   *http.Server // the METRICS_LISTEN listener, nil without one
 	jwtManager   *auth.JWTManager
 	loginLimiter *ratelimit.IPLimiter
 	// heartbeatLimiter is the ceiling per source address of the client
@@ -290,6 +291,7 @@ func (s *Server) rateLimitOutside(lim *ratelimit.IPLimiter, h http.HandlerFunc) 
 // metricsGuard enforces the audit fix H-03 access policy for /metrics:
 //   - cfg.MetricsPublic=true       => unrestricted (legacy/dev)
 //   - cfg.MetricsAllowlist non-empty => caller IP must match one entry
+//   - cfg.MetricsToken set           => "Authorization: Bearer <token>" passes
 //   - otherwise                      => caller must present a valid bearer/api-key
 func (s *Server) metricsGuard(h http.HandlerFunc) http.HandlerFunc {
 	allowlist := s.cfg.GetMetricsAllowlist()
@@ -299,11 +301,15 @@ func (s *Server) metricsGuard(h http.HandlerFunc) http.HandlerFunc {
 			h(w, r)
 			return
 		}
-		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if ip == "" {
-			ip = r.RemoteAddr
-		}
+		// The client as the API sees it (TRUST_PROXY and TRUSTED_PROXIES),
+		// as the outside gate does: behind a proxy its own address would
+		// let every client in
+		ip := s.remoteIP(r)
 		if len(allowlist) > 0 && ipInAllowlist(ip, allowlist) {
+			h(w, r)
+			return
+		}
+		if s.metricsAccess().TokenMatches(r) {
 			h(w, r)
 			return
 		}
@@ -782,6 +788,7 @@ func (s *Server) routes() *http.ServeMux {
 
 	// Branding (GET is public for desktop clients, POST is admin)
 	mux.HandleFunc("GET /api/branding", s.rateLimitPublic(s.brandingLimiter, s.handleGetBranding))
+	mux.HandleFunc("GET /api/branding/stored", s.requireRole(auth.RoleAdmin, s.handleGetStoredBranding))
 	mux.HandleFunc("POST /api/branding", s.broadcasts(eventsModule.SettingsBranding, s.requireRole(auth.RoleAdmin, s.handleSaveBranding)))
 
 	// Short-code pairing (host + 6 characters).
@@ -881,8 +888,9 @@ func (s *Server) routes() *http.ServeMux {
 	// Prometheus metrics. Gated via H-03 — see handleMetrics for the actual
 	// IP-allowlist / auth check. We register a wrapper here that enforces the
 	// policy before any metric data is exposed.
-	// Without a collector (METRICS_ENABLED=off) /metrics is not found.
-	if s.metrics != nil {
+	// Without a collector (METRICS_ENABLED=off) /metrics is not found; with
+	// METRICS_LISTEN it answers on that listener only (metrics_listener.go).
+	if s.metricsOnAPIPort() {
 		mux.HandleFunc("GET /metrics", s.metricsGuard(s.handleMetrics))
 	}
 
@@ -964,6 +972,10 @@ func (s *Server) Start(ctx context.Context) error {
 		log.Printf("[api] relay compatibility enabled on %s (portless relay-server clients)", addr)
 	}
 
+	if err := s.startMetricsListener(ctx, useTLS); err != nil {
+		ln.Close()
+		return err
+	}
 	s.startFleetScheduler()
 	s.startDerivedListener(useTLS)
 
@@ -1038,6 +1050,9 @@ func (s *Server) Stop() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	s.httpSrv.Shutdown(ctx)
+	if s.metricsSrv != nil {
+		s.metricsSrv.Shutdown(ctx)
+	}
 	s.stopFleetScheduler()
 	s.wg.Wait()
 	log.Printf("[api] Stopped")

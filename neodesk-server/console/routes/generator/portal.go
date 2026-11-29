@@ -132,7 +132,9 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		}
 		platforms = append(platforms, goapi.NewObject("platform", p.Platform, "arch", p.Arch, "format", p.Format, "label", p.Label, "status", status))
 	}
-	poweredBy, _ := gb.Get("agentShowPoweredBy")
+	// The line "Powered by NeoDesk": on, unless this server may turn it
+	// off and did (the settings in effect say)
+	poweredBy := gb.Text("agentShowPoweredBy") != "false"
 	w.Header().Set("Cache-Control", "no-store")
 	ok(w, r, goapi.NewObject(
 		"publicId", row.PublicID(),
@@ -146,7 +148,7 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		),
 		"accent", accent,
 		"background", background,
-		"showPoweredBy", poweredBy != "false",
+		"showPoweredBy", poweredBy,
 		"product", goapi.NewObject(
 			"type", gen.NormalizeProductType(row.ProductType),
 			"label", jsString(or(prop(brand, "product_label"), "")),
@@ -157,7 +159,8 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 	))
 }
 
-// currentBranding is the console's appearance settings as last saved.
+// currentBranding is the console's appearance settings in effect: the
+// defaults in NeoDesk mode.
 func (h *handlers) currentBranding(r *http.Request) *branding.Object {
 	if h.branding == nil {
 		return branding.DefaultBranding()

@@ -115,6 +115,160 @@ autoscaling:
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
 
+# Prometheus metrics. Each pod serves GET /metrics on its API port (21121
+# in the image) and the console's on 3375. Both answer only when
+# metrics.public is on, the caller's address is in metrics.ipAllowlist, the
+# request carries the bearer token, or an API key with the metrics.view
+# permission. Anyone else gets 401. Changes take effect when the pods
+# restart, which helm upgrade does.
+metrics:
+  # Every /metrics endpoint (METRICS_ENABLED). false answers 404 and leaves
+  # out the Service, monitors and rules below.
+  enabled: true
+  # Groups of metrics, all on. false leaves a group out (METRICS_RUNTIME,
+  # METRICS_HTTP and so on, the names in upper case).
+  # go_* and process_*
+  runtime: true
+  # neodesk_http_* of the server and the console
+  http: true
+  # neodesk_rendezvous_*: punch hole and relay requests and their failures
+  rendezvous: true
+  # neodesk_relay_bytes_total and neodesk_relay_session_duration_seconds
+  relay: true
+  # neodesk_db_*: query times, errors and the connection pool
+  db: true
+  # neodesk_auth_*: sign-ins and failed 2FA codes
+  auth: true
+  # neodesk_events_*: published and dropped events
+  events: true
+  # neodesk_job_*: runs and last success of the background jobs
+  jobs: true
+  # The console's own /metrics on 3375 (METRICS_CONSOLE). The ServiceMonitor
+  # and PodMonitor scrape it too while it is on.
+  console: true
+  # Buckets of the HTTP duration histogram in seconds, ascending, as a list
+  # or comma separated (METRICS_HTTP_BUCKETS). Empty: the server's own,
+  # 0.005 to 10.
+  httpBuckets: []
+  # Answer /metrics to anyone who reaches the port (METRICS_PUBLIC). Keep
+  # it off while the port is reachable from outside the cluster.
+  public: false
+  # Addresses and CIDRs that get /metrics without a token, as a list or
+  # comma separated (METRICS_IP_ALLOWLIST). A Prometheus that scrapes by
+  # annotations sends no token and needs its pod network here.
+  ipAllowlist: []
+  # Bearer token every /metrics accepts (METRICS_TOKEN), kept in the Secret
+  # <release>-metrics. Empty while a ServiceMonitor or PodMonitor is on:
+  # the chart makes a random one that stays the same across upgrades.
+  token: ""
+  # A Secret of your own with the token, and its key, instead of
+  # metrics.token. It must be in the release's namespace, where the monitors
+  # read it too. secrets.existingSecret with the key METRICS_TOKEN works.
+  existingSecret: ""
+  existingSecretKey: token
+  # A port of its own for the server's /metrics (METRICS_LISTEN), for
+  # example 21130. It is named metrics on the pod and on the Service
+  # <release>-metrics, and the API port stops serving /metrics. Empty: the
+  # API port serves it. The console's /metrics stays on 3375.
+  port: ""
+  # prometheus.io/scrape, prometheus.io/port and prometheus.io/path on the
+  # pods, for a Prometheus that finds its targets by annotations. They name
+  # the server's port only, and such a Prometheus sends no token: put its
+  # address in metrics.ipAllowlist.
+  annotations:
+    enabled: false
+  # A ServiceMonitor for the Prometheus Operator, which needs its CRDs
+  # (monitoring.coreos.com/v1). It scrapes the Service <release>-metrics
+  # with the token. Turn on this or the PodMonitor, not both.
+  serviceMonitor:
+    enabled: false
+    # Labels your Prometheus picks monitors by, for example
+    # release: kube-prometheus-stack.
+    labels: {}
+    interval: 30s
+    scrapeTimeout: 10s
+    path: /metrics
+    # https when the API and the console serve TLS (TLS_API).
+    scheme: http
+    # tlsConfig of the endpoints, for example insecureSkipVerify: true for
+    # a self-signed certificate.
+    tlsConfig: {}
+    # Relabelings before the scrape and of the scraped series.
+    relabelings: []
+    metricRelabelings: []
+  # A PodMonitor instead, for clusters that scrape pods directly. Same
+  # settings as the ServiceMonitor.
+  podMonitor:
+    enabled: false
+    labels: {}
+    interval: 30s
+    scrapeTimeout: 10s
+    path: /metrics
+    scheme: http
+    tlsConfig: {}
+    relabelings: []
+    metricRelabelings: []
+  # Alerts as a PrometheusRule for the Prometheus Operator (same CRDs).
+  prometheusRule:
+    enabled: false
+    # Labels your Prometheus picks rules by.
+    labels: {}
+    # PromQL label matchers that pick this release's series. Empty: the
+    # release's namespace and the jobs of the ServiceMonitor and PodMonitor.
+    # Set it when you scrape by annotations, for example
+    # namespace="neodesk", job="kubernetes-pods".
+    selector: ""
+    # NeoDeskTargetDown: a target answers no scrape.
+    targetDown:
+      for: 5m
+    # NeoDeskAPIErrorRate: this share of the HTTP requests ends in a 5xx.
+    apiErrorRate:
+      ratio: 0.05
+      for: 10m
+    # NeoDeskAPILatencyHigh: the 95th percentile of the HTTP requests takes
+    # longer than this many seconds.
+    apiLatency:
+      seconds: 1
+      for: 10m
+    # NeoDeskDevicesDroppedOffline: this share of the online devices went
+    # offline within 15 minutes, counted when at least minDevices were
+    # online before.
+    devicesDroppedOffline:
+      ratio: 0.25
+      minDevices: 10
+      for: 5m
+    # NeoDeskRelaySaturated: a pod throttles relay bandwidth more often
+    # than this per second, or carries more than ratio of maxSessions relay
+    # sessions. maxSessions 0 leaves the session check out.
+    relaySaturated:
+      throttleHitsPerSecond: 1
+      maxSessions: 0
+      ratio: 0.9
+      for: 10m
+    # NeoDeskClientAPIRateLimited: the client API drops more requests than
+    # this per second at its rate limits.
+    clientAPIRateLimited:
+      droppedPerSecond: 1
+      for: 10m
+    # NeoDeskMemoryGrowth: a pod's resident memory grew by this share over
+    # 6 hours and is above minBytes. With limitBytes (for example the pod's
+    # memory limit in bytes) it also fires when the trend of the last 6
+    # hours reaches that within 4 hours. Needs metrics.runtime.
+    memoryGrowth:
+      ratio: 0.5
+      minBytes: 1073741824
+      limitBytes: 0
+      for: 30m
+    # NeoDeskJobFailing: the last run of a background job failed.
+    jobFailing:
+      for: 30m
+    # More rules for the same group, as in a PrometheusRule.
+    additionalRules: []
+    #  - alert: NeoDeskNoDevices
+    #    expr: sum(neodesk_peers_online) == 0
+    #    for: 30m
+    #    labels: { severity: warning }
+
 # More environment for the server, as in the Docker image.
 extraEnv: []
 #  - name: TLS_API

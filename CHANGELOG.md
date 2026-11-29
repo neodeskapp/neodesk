@@ -5,6 +5,50 @@
 
 ---
 
+## [3.6.13] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.12] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.11] — 2026-11-29
+
+### Added
+- Prometheus: the console has its own /metrics on its port (its HTTP
+  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
+  the server's. METRICS_LISTEN moves the server's /metrics to a port of
+  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
+  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+- Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
+  a PrometheusRule with NeoDesk's alerts (all off by default), scrape
+  annotations, a metrics port and every metrics setting as values.
+- contrib/monitoring: Grafana dashboards (overview, API, relay and
+  rendezvous, runtime and database), Prometheus alert rules with tests,
+  and a docker-compose example that runs Prometheus and Grafana next to
+  NeoDesk.
+
+### Fixed
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
+
+---
+
+## [3.6.10] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.6.9] — 2026-11-29
 
 ### Changed
@@ -575,3 +619,7 @@ Second release candidate, and the first as NeoDesk.
 [3.6.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.6...v3.6.7
 [3.6.8]: https://github.com/neodeskapp/neodesk/compare/v3.6.7...v3.6.8
 [3.6.9]: https://github.com/neodeskapp/neodesk/compare/v3.6.8...v3.6.9
+[3.6.10]: https://github.com/neodeskapp/neodesk/compare/v3.6.9...v3.6.10
+[3.6.11]: https://github.com/neodeskapp/neodesk/compare/v3.6.10...v3.6.11
+[3.6.12]: https://github.com/neodeskapp/neodesk/compare/v3.6.11...v3.6.12
+[3.6.13]: https://github.com/neodeskapp/neodesk/compare/v3.6.12...v3.6.13

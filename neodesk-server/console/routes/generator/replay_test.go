@@ -18,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // The made-up keys of the recording (testdata/README.md).
@@ -107,7 +108,12 @@ func TestNodeAnswers(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		// The recording is of a console that applied these rows and let the
+		// download page's "powered by" line be switched off: custom mode on a
+		// server that may hide the badge
+		gate.OpenHidePoweredBy(t)
 		deps.Branding.LoadBranding(context.Background())
+		deps.Branding.DeriveMode(context.Background())
 
 		scrub := func(s string) string { return replay.Normalize(strings.ReplaceAll(s, dataDir, "<DATA>")) }
 		if db.IsPostgres() {

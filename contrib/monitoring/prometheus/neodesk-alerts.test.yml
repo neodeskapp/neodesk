@@ -1,0 +1,215 @@
+# Unit tests for neodesk-alerts.yml. Run from this folder:
+#   promtool test rules neodesk-alerts.test.yml
+
+rule_files:
+  - neodesk-alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # A target that stays down fires after 5 minutes; a target that stays up
+  # and a down target outside the neodesk jobs do not.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="neodesk-server", instance="neodesk:21121"}'
+        values: '1 1 0x20'
+      - series: 'up{job="neodesk-console", instance="neodesk:3375"}'
+        values: '1x22'
+      - series: 'up{job="node", instance="host:9100"}'
+        values: '0x22'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: NeoDeskTargetDown
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: NeoDeskTargetDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: neodesk-server
+              instance: neodesk:21121
+            exp_annotations:
+              summary: "NeoDesk target neodesk:21121 is down"
+              description: "Prometheus has not been able to scrape neodesk:21121 (job neodesk-server) for 5 minutes. The process may be down, or /metrics refuses the scrape (check METRICS_TOKEN or METRICS_IP_ALLOWLIST)."
+
+  # 10% server errors on one instance fire; 1% on another does not.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_http_requests_total{job="neodesk-server", instance="neodesk:21121", method="GET", route="/api/peers", status="2xx"}'
+        values: '0+90x30'
+      - series: 'neodesk_http_requests_total{job="neodesk-server", instance="neodesk:21121", method="GET", route="/api/peers", status="5xx"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_requests_total{job="neodesk-console", instance="neodesk:3375", method="GET", route="/api/devices", status="2xx"}'
+        values: '0+99x30'
+      - series: 'neodesk_http_requests_total{job="neodesk-console", instance="neodesk:3375", method="GET", route="/api/devices", status="5xx"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: NeoDeskAPIErrorRate
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: NeoDeskAPIErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: neodesk:21121
+            exp_annotations:
+              summary: "NeoDesk answers more than 5% of requests with server errors on neodesk:21121"
+              description: "10% of the HTTP requests on neodesk:21121 ended with a 5xx status over the last 10 minutes. The API dashboard shows which routes fail; the server log has the errors."
+
+  # A slow API fires; long websocket requests on a fast instance do not.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:21121", method="GET", route="/api/peers", le="0.5"}'
+        values: '0+1x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:21121", method="GET", route="/api/peers", le="1"}'
+        values: '0+2x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:21121", method="GET", route="/api/peers", le="2.5"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:21121", method="GET", route="/api/peers", le="+Inf"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/devices", le="0.1"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/devices", le="10"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/devices", le="+Inf"}'
+        values: '0+10x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/ws/events", le="0.1"}'
+        values: '0x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/ws/events", le="10"}'
+        values: '0+50x30'
+      - series: 'neodesk_http_request_duration_seconds_bucket{instance="neodesk:3375", method="GET", route="/api/ws/events", le="+Inf"}'
+        values: '0+50x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: NeoDeskAPILatencyHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: neodesk:21121
+            exp_annotations:
+              summary: "NeoDesk API is slow on neodesk:21121"
+              description: "95% of requests on neodesk:21121 take up to 2.406s, more than 1 second, for the last 10 minutes. Look at the slowest routes on the API dashboard and the database latency on the runtime dashboard."
+
+  # Online devices halve on a big server: fires. A tiny server losing most
+  # of its devices does not (fewer than 10 before), and the alert ends once
+  # the 15-minute window has caught up.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_peers_online{job="neodesk-server", instance="neodesk:21121"}'
+        values: '100x20 50x20'
+      - series: 'neodesk_peers_online{job="neodesk-server", instance="small:21121"}'
+        values: '8x20 2x20'
+    alert_rule_test:
+      - eval_time: 19m
+        alertname: NeoDeskDevicesDroppedOffline
+        exp_alerts: []
+      - eval_time: 24m
+        alertname: NeoDeskDevicesDroppedOffline
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              instance: neodesk:21121
+            exp_annotations:
+              summary: "Many devices went offline on neodesk:21121"
+              description: "50 devices are online on neodesk:21121, more than 25% fewer than 15 minutes ago. Check the signal ports, the network in front of the server and recent restarts."
+      - eval_time: 37m
+        alertname: NeoDeskDevicesDroppedOffline
+        exp_alerts: []
+
+  # 2 dropped client API requests per second fire; 0.5 per second do not.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_client_api_dropped_total{job="neodesk-server", instance="neodesk:21121", limit="address"}'
+        values: '0+120x30'
+      - series: 'neodesk_client_api_dropped_total{job="neodesk-server", instance="neodesk:21121", limit="device"}'
+        values: '0+30x30'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: NeoDeskClientAPIRateLimited
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: neodesk:21121
+              limit: address
+            exp_annotations:
+              summary: "NeoDesk turns away client API requests on neodesk:21121"
+              description: "The client API on neodesk:21121 drops 2 requests per second because of the per-address rate limit. A misbehaving client or a scan is the usual cause; many devices behind one address can also hit the address limit."
+
+  # 2 throttle hits per second fire after 10 minutes.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_bandwidth_throttle_hits_total{job="neodesk-relay", instance="relay-fra:21130"}'
+        values: '0+120x30'
+      - series: 'neodesk_bandwidth_throttle_hits_total{job="neodesk-server", instance="neodesk:21121"}'
+        values: '0+6x30'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: NeoDeskRelaySaturated
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: NeoDeskRelaySaturated
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: relay-fra:21130
+            exp_annotations:
+              summary: "Relay on relay-fra:21130 keeps hitting its bandwidth limit"
+              description: "The bandwidth limit slowed relay sessions on relay-fra:21130 2 times per second for the last 10 minutes. Raise the limit, add a relay node, or check for a single session using the whole line."
+
+  # RSS doubles to 2 GB within 6 hours: fires. Tripling from 100 MB to
+  # 300 MB stays under 1 GiB: does not.
+  - interval: 1m
+    input_series:
+      - series: 'process_resident_memory_bytes{job="neodesk-server", instance="neodesk:21121"}'
+        values: '1000000000x360 2000000000x60'
+      - series: 'process_resident_memory_bytes{job="neodesk-console", instance="neodesk:3375"}'
+        values: '100000000x360 300000000x60'
+    alert_rule_test:
+      - eval_time: 380m
+        alertname: NeoDeskMemoryGrowth
+        exp_alerts: []
+      - eval_time: 395m
+        alertname: NeoDeskMemoryGrowth
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: neodesk-server
+              instance: neodesk:21121
+            exp_annotations:
+              summary: "NeoDesk memory keeps growing on neodesk:21121"
+              description: "neodesk:21121 uses 1.863GiB of RAM, more than 1 GiB and over 50% more than 6 hours ago. If it keeps growing without more devices or sessions, report it with the runtime dashboard attached."
+
+  # Jobs that keep failing fire after 30 minutes, one alert per job. A job
+  # that recovers does not fire.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_job_last_run_success{job="neodesk-console", instance="neodesk:3375", name="scheduled_backups"}'
+        values: '1 1 0x40'
+      - series: 'neodesk_job_last_run_success{job="neodesk-server", instance="neodesk:21121", name="session_cleanup"}'
+        values: '0x42'
+      - series: 'neodesk_job_last_run_success{job="neodesk-server", instance="neodesk:21121", name="alert_sweep"}'
+        values: '0x20 1x22'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: NeoDeskJobFailing
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: NeoDeskJobFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: neodesk-console
+              instance: neodesk:3375
+              name: scheduled_backups
+            exp_annotations:
+              summary: "NeoDesk job scheduled_backups fails on neodesk:3375"
+              description: "The last run of the background job scheduled_backups on neodesk:3375 failed, and it has not succeeded since for at least 30 minutes. The server log names the error."
+          - exp_labels:
+              severity: warning
+              job: neodesk-server
+              instance: neodesk:21121
+              name: session_cleanup
+            exp_annotations:
+              summary: "NeoDesk job session_cleanup fails on neodesk:21121"
+              description: "The last run of the background job session_cleanup on neodesk:21121 failed, and it has not succeeded since for at least 30 minutes. The server log names the error."

@@ -43,7 +43,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, "Invalid branding data")
 		return
 	}
-	if problems := branding.CheckSettings(updates, h.d.Branding.GetBranding()); len(problems) > 0 {
+	if problems := branding.CheckSettings(updates, h.d.Branding.StoredBranding()); len(problems) > 0 {
 		refuseSettings(w, r, problems)
 		return
 	}
@@ -52,7 +52,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Save branding", err)
 		return
 	}
-	saved := b.GetBranding()
+	saved := b.StoredBranding()
 	readability, err := b.AssessAppearanceReadability(saved)
 	if err != nil {
 		h.serverError(w, r, "Save branding", err)

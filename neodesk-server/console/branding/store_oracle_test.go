@@ -13,8 +13,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // The scenario recorded in testdata/store_*.json.gz is replayed step
@@ -59,6 +61,11 @@ func replayService(t testing.TB, db *store.DB, fonts any) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The recording is of a console that applied every stored setting and
+	// let both "powered by" switches be turned off: custom mode on a
+	// server that may hide the badge
+	s.pinned = brandmode.Custom
+	gate.OpenHidePoweredBy(t)
 	return s
 }
 

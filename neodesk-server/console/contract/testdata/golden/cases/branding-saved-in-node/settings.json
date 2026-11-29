@@ -117,7 +117,7 @@
       },
       "footer": {
        "agentShowPoweredBy": true,
-       "showPoweredBy": false,
+       "showPoweredBy": true,
        "text": "Contract footer"
       },
       "identity": {
@@ -216,7 +216,7 @@
         "warningMuted": ""
        }
       },
-      "revision": "0869882e",
+      "revision": "7a364ef4",
       "surfaces": {
        "glassBlur": "16",
        "glassColor": "#161b22",
@@ -329,7 +329,7 @@
       "rdclientBgOverlay": "",
       "rdclientBgSize": "cover",
       "rdclientBgType": "inherit",
-      "showPoweredBy": "false",
+      "showPoweredBy": "true",
       "themeMode": "dark"
      },
      "readability": {
@@ -347,7 +347,7 @@
       ],
       "ok": true
      },
-     "revision": "0869882e",
+     "revision": "7a364ef4",
      "success": true
     }
    }
