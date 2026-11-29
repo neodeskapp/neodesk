@@ -74,7 +74,14 @@ type Mail struct {
 	// MessageIDDomain is the domain of the Message-ID, where it should
 	// not be the sender's (a sender at localhost). Empty is the sender's.
 	MessageIDDomain string
+	// MessageID is the Message-ID the mail gets, in angle brackets, for a
+	// mail whose replies have to be recognised (a ticket's mails). Empty,
+	// or anything that is no Message-ID, has one made.
+	MessageID string
 }
+
+// presetID is what a preset Message-ID may be.
+var presetID = regexp.MustCompile(`^<[A-Za-z0-9._-]{1,120}@[a-z0-9.-]{1,200}>$`)
 
 // Header is one more header line of a message.
 type Header struct{ Name, Value string }
@@ -237,6 +244,9 @@ func Build(mail Mail, opts Options) (*Message, error) {
 		}
 	}
 	message.MessageID = "<" + strings.Join(id, "-") + "@" + domain + ">"
+	if presetID.MatchString(mail.MessageID) {
+		message.MessageID = mail.MessageID
+	}
 
 	if len(message.EnvelopeTo) > MaxRecipients {
 		// the text is nodemailer's, capital letter included

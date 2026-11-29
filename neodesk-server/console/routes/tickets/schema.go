@@ -15,15 +15,18 @@ import (
 //     person at the computer, as the app sent it; device_read_at: when the
 //     computer last read the ticket, NULL while staff wrote something it
 //     has not read (a public comment, a change of status).
-//   - ticket_comments.from_kind: "staff" or "device"; edited_at: when its
-//     author last changed its text, NULL while it was never edited. The
-//     old text is not kept.
+//     requester_email: the address of the person who wrote in, for a
+//     ticket a mail opened (source "mail", package mailintake).
+//   - ticket_comments.from_kind: "staff", "device" or "mail"; edited_at:
+//     when its author last changed its text, NULL while it was never
+//     edited. The old text is not kept.
 //   - ticket_attachments.comment_id: the comment a file came with, NULL
 //     for a file of the ticket itself.
 var addedColumns = []struct{ table, name, sqlite, postgres string }{
 	{"tickets", "source", "TEXT NOT NULL DEFAULT 'staff'", "TEXT NOT NULL DEFAULT 'staff'"},
 	{"tickets", "reporter", "TEXT DEFAULT NULL", "TEXT DEFAULT NULL"},
 	{"tickets", "device_read_at", "TEXT DEFAULT NULL", "TIMESTAMPTZ DEFAULT NULL"},
+	{"tickets", "requester_email", "TEXT DEFAULT NULL", "TEXT DEFAULT NULL"},
 	{"ticket_comments", "from_kind", "TEXT NOT NULL DEFAULT 'staff'", "TEXT NOT NULL DEFAULT 'staff'"},
 	{"ticket_comments", "edited_at", "TEXT DEFAULT NULL", "TIMESTAMPTZ DEFAULT NULL"},
 	{"ticket_attachments", "comment_id", "INTEGER DEFAULT NULL", "INTEGER DEFAULT NULL"},

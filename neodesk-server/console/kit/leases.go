@@ -49,6 +49,9 @@ const (
 	// LeaseReportSchedules: mailing the saved reports whose schedule is due
 	// (routes/reports)
 	LeaseReportSchedules = "report-schedules"
+	// LeaseMailIntake: reading the mailboxes of the mail intake
+	// (mailintake.Service.Run)
+	LeaseMailIntake = "mail-intake"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

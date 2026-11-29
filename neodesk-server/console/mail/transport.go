@@ -103,6 +103,7 @@ func (t *SMTP) Send(ctx context.Context, settings Settings, mail Outgoing) error
 		ReplyTo:         mail.ReplyTo,
 		Headers:         mail.Headers,
 		MessageIDDomain: mail.MessageIDDomain,
+		MessageID:       mail.MessageID,
 	}, message.Options{Now: t.Now, Rand: t.Rand})
 	if err != nil {
 		return err

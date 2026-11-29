@@ -133,6 +133,10 @@
    "summary": "The console's languages and translations"
   },
   {
+   "name": "mail-intake",
+   "summary": "Tickets by mail: the mailboxes the server reads, their test and their log"
+  },
+  {
    "name": "mesh",
    "summary": "MeshCentral devices, groups and recordings"
   },
@@ -4799,6 +4803,107 @@
      "help": "The language code, like de"
     }
    ]
+  },
+  {
+   "name": "mail-intake create",
+   "summary": "Add a mailbox the server reads over IMAP. A mail to it opens a ticket, a reply becomes a comment.",
+   "route": "POST /api/integrations/mail-intake/mailboxes",
+   "examples": [
+    "neodesk mail-intake create -f name=Support -f address=support@example.com -f host=imap.example.com -f username=support@example.com -f password=..."
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: name, address (the support address, where answers go), host, port (993, or 143 with starttls), security (tls or starttls), tls_verify, username, password, folder (INBOX), enabled, confirm (mail the sender the ticket's number), priority and category (what a ticket from a mail starts with). The mailbox is read from the mails that arrive after it was added; older mail opens no tickets.",
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake delete",
+   "summary": "Delete a mailbox. Its tickets stay, but get no more mails.",
+   "route": "DELETE /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "mail-intake list",
+   "summary": "List the mailboxes, with the password masked and how the last poll went.",
+   "route": "GET /api/integrations/mail-intake/mailboxes",
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake log",
+   "summary": "List the newest mails a mailbox read and sent: what became of each and why.",
+   "route": "GET /api/integrations/mail-intake/mailboxes/{id}/log",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 500 (default 100)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake run",
+   "summary": "Read a mailbox's new mails now instead of waiting for the next poll.",
+   "route": "POST /api/integrations/mail-intake/mailboxes/{id}/run",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake show",
+   "summary": "Show one mailbox, with the password masked.",
+   "route": "GET /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake test",
+   "summary": "Connect to a mailbox, sign in and open its folder; shows what the mail server answered.",
+   "route": "POST /api/integrations/mail-intake/mailboxes/{id}/test",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake update",
+   "summary": "Change a mailbox. Give the fields to change; a password sent as ******** stays as it is.",
+   "route": "PATCH /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "examples": [
+    "neodesk mail-intake update <id> -F enabled=false"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: name, address (the support address, where answers go), host, port (993, or 143 with starttls), security (tls or starttls), tls_verify, username, password, folder (INBOX), enabled, confirm (mail the sender the ticket's number), priority and category (what a ticket from a mail starts with).",
+   "permission": "server.config"
   },
   {
    "name": "mesh agent-config",

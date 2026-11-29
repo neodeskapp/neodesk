@@ -34,6 +34,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/inventory"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/keys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/languages"
+	mailintakeroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/mailintake"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/ndapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/network"
@@ -183,6 +184,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	accessibilityroutes.Register(d)           // the signed-in account's own accessibility settings
 	dashboardroutes.Register(d)               // the overview's boards: each account's own and the shared ones
 	integrationroutes.Register(d)             // webhooks, notification channels and their delivery log
+	mailintakeroutes.Register(d)              // the mailboxes that open tickets from mails
 	devicelogin.Register(d)                   // NeoDesk Desktop's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage

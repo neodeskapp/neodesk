@@ -41,13 +41,16 @@ type ticket struct {
 	// DeviceRead is when the computer last read the ticket, NULL while it
 	// has something new to read
 	DeviceRead store.Time `json:"-"`
+	// RequesterEmail is the address of the person who wrote in, for a
+	// ticket a mail opened (source "mail"); they get the ticket's mails
+	RequesterEmail store.NullString `json:"requester_email"`
 }
 
-const ticketColumns = "id, title, description, status, priority, category, device_id, created_by, assigned_to, sla_due_at, resolved_at, closed_at, created_at, updated_at, source, reporter, device_read_at"
+const ticketColumns = "id, title, description, status, priority, category, device_id, created_by, assigned_to, sla_due_at, resolved_at, closed_at, created_at, updated_at, source, reporter, device_read_at, requester_email"
 
 func (t *ticket) dest() []any {
 	return []any{&t.ID, &t.Title, &t.Description, &t.Status, &t.Priority, &t.Category, &t.DeviceID, &t.CreatedBy, &t.AssignedTo,
-		&t.SLADueAt, &t.ResolvedAt, &t.ClosedAt, &t.CreatedAt, &t.UpdatedAt, &t.Source, &t.Reporter, &t.DeviceRead}
+		&t.SLADueAt, &t.ResolvedAt, &t.ClosedAt, &t.CreatedAt, &t.UpdatedAt, &t.Source, &t.Reporter, &t.DeviceRead, &t.RequesterEmail}
 }
 
 // fromDevice reports whether the app on the computer opened the ticket.
@@ -57,6 +60,8 @@ func (t *ticket) fromDevice() bool { return t.Source == sourceDevice }
 const (
 	sourceStaff  = "staff"
 	sourceDevice = "device"
+	// sourceMail: a mail to a mailbox of the mail intake
+	sourceMail = "mail"
 )
 
 // id is the ticket's id as a statement parameter.
@@ -203,6 +208,8 @@ type newTicket struct {
 	Title, Description, Priority, Category, DeviceID, CreatedBy, AssignedTo, SLADueAt jsbind.Value
 	Source                                                                            string
 	Reporter                                                                          jsbind.Value
+	// RequesterEmail is the sender's address of a ticket from a mail
+	RequesterEmail jsbind.Value
 }
 
 // insertRow runs an INSERT and returns the new row's id as the old
@@ -237,6 +244,12 @@ func createTicket(ctx context.Context, db *store.DB, data newTicket) (jsbind.Cel
 			"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at, source, reporter, device_read_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "+store.NowSQL(db.Dialect())+")",
 			data.Title, data.Description, data.Priority, data.Category, data.DeviceID, data.CreatedBy, data.AssignedTo, data.SLADueAt,
 			jsbind.String(sourceDevice), data.Reporter.Or(jsbind.Null))
+	}
+	if data.Source == sourceMail {
+		return insertRow(ctx, db, "create ticket",
+			"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at, source, reporter, requester_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			data.Title, data.Description, data.Priority, data.Category, data.DeviceID, data.CreatedBy, data.AssignedTo, data.SLADueAt,
+			jsbind.String(sourceMail), data.Reporter.Or(jsbind.Null), data.RequesterEmail.Or(jsbind.Null))
 	}
 	return insertRow(ctx, db, "create ticket",
 		"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -335,8 +348,8 @@ type comment struct {
 	Body       string      `json:"body"`
 	IsInternal store.Bool  `json:"is_internal"`
 	CreatedAt  store.Time  `json:"created_at"`
-	// From is who wrote it: "staff" or "device"; last, after what the
-	// Node console answered
+	// From is who wrote it: "staff", "device" or "mail" (the person who
+	// wrote in by mail); last, after what the Node console answered
 	From string `json:"from"`
 	// EditedAt is when its author last changed the text, null while it
 	// was never edited
@@ -370,7 +383,8 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 }
 
 // addComment inserts a comment, moves the ticket's time of change and
-// returns the comment's id. from is sourceStaff or sourceDevice.
+// returns the comment's id. from is sourceStaff, sourceDevice or
+// sourceMail.
 func addComment(ctx context.Context, db *store.DB, ticketID jsbind.Value, author, body string, internal bool, from string) (jsbind.Cell, error) {
 	flag := jsbind.Bool(internal)
 	if !db.IsPostgres() {
@@ -381,9 +395,9 @@ func addComment(ctx context.Context, db *store.DB, ticketID jsbind.Value, author
 	}
 	insert := "INSERT INTO ticket_comments (ticket_id, author, body, is_internal) VALUES (?, ?, ?, ?)"
 	values := []jsbind.Value{ticketID, jsbind.String(author), jsbind.String(body), flag}
-	if from == sourceDevice {
+	if from == sourceDevice || from == sourceMail {
 		insert = "INSERT INTO ticket_comments (ticket_id, author, body, is_internal, from_kind) VALUES (?, ?, ?, ?, ?)"
-		values = append(values, jsbind.String(sourceDevice))
+		values = append(values, jsbind.String(from))
 	}
 	id, err := insertRow(ctx, db, "add a comment to ticket "+ticketID.ToString(), insert, values...)
 	if err != nil {
