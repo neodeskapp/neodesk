@@ -502,13 +502,20 @@ func endConsoleSessions(ctx context.Context, db *sql.DB, dialect string, bind fu
 }
 
 // turnOffTwoFactor turns the account's two-factor sign-in off and deletes
-// its secret and recovery codes, as the console's reset does
-// (authn.DisableTOTP). The account's sessions end with the password reset.
+// its secret, recovery codes and passkeys, as the console's reset does
+// (authn.DisableTOTP, passkeys.RemoveAll). The account's sessions end with
+// the password reset.
 func turnOffTwoFactor(ctx context.Context, db *sql.DB, dialect string, bind func(string) string, id any) error {
 	off := "0"
 	if dialect == "postgres" {
 		off = "FALSE"
 	}
-	_, err := db.ExecContext(ctx, bind("UPDATE users SET totp_enabled = "+off+", totp_secret = '', totp_recovery_codes = NULL WHERE id = ?"), id)
+	if _, err := db.ExecContext(ctx, bind("UPDATE users SET totp_enabled = "+off+", totp_secret = '', totp_recovery_codes = NULL WHERE id = ?"), id); err != nil {
+		return err
+	}
+	_, err := db.ExecContext(ctx, bind("DELETE FROM passkey_credentials WHERE user_id = ?"), id)
+	if err != nil && (strings.Contains(err.Error(), "no such table") || strings.Contains(err.Error(), "does not exist")) {
+		return nil
+	}
 	return err
 }

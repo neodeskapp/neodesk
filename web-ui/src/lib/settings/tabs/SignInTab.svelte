@@ -1,6 +1,7 @@
 <!--
   Settings › Sign-in (server.config): how long RustDesk apps stay signed
-  in, whether every console account needs two-factor sign-in, one
+  in, whether every console account needs two-factor sign-in, passkeys
+  (sign-in without a password, the roles that must use one), one
   session per account, the mail about Sign in as, disabling accounts that
   don't sign in, and the security notices people get by mail about their
   own account, as one draft with one save bar (PATTERN.md rule 1).
@@ -25,8 +26,10 @@
 		getInactiveAccounts,
 		getSecurityNotices,
 		getSettingSources,
+		getPasskeyPolicy,
 		getTwoFactorPolicy,
 		saveClientSessions,
+		savePasskeyPolicy,
 		saveInactiveAccounts,
 		saveSecurityNotices,
 		saveTwoFactorPolicy,
@@ -34,7 +37,9 @@
 		type SettingSources
 	} from '#lib/api/settings.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { roleLabel } from '#lib/people/users.ts';
 	import { can } from '#lib/state/session.svelte.ts';
+	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import ShowWhen from '#lib/ui/ShowWhen.svelte';
 	import States from '#lib/ui/States.svelte';
@@ -58,6 +63,9 @@
 		sliding: boolean;
 		max_days: number | null;
 		two_factor_required: boolean;
+		passkey_signin: boolean;
+		/** The roles that must sign in with a passkey, comma-separated in the order of PASSKEY_ROLES */
+		passkey_roles: string;
 		single_session: boolean;
 		impersonation_mail: boolean;
 		inactive_on: boolean;
@@ -69,10 +77,12 @@
 		[key: string]: unknown;
 	}
 
-	type Part = 'sessions' | 'two_factor' | 'single_session' | 'impersonation' | 'inactive' | 'notices';
+	type Part =
+		'sessions' | 'two_factor' | 'passkeys' | 'single_session' | 'impersonation' | 'inactive' | 'notices';
 	const ORDER: readonly Part[] = [
 		'sessions',
 		'two_factor',
+		'passkeys',
 		'single_session',
 		'impersonation',
 		'inactive',
@@ -82,6 +92,7 @@
 	const PARTS: Record<Part, readonly string[]> = {
 		sessions: ['expiry_days', 'sliding', 'max_days'],
 		two_factor: ['two_factor_required'],
+		passkeys: ['passkey_signin', 'passkey_roles'],
 		single_session: ['single_session'],
 		impersonation: ['impersonation_mail'],
 		inactive: ['inactive_on', 'inactive_days'],
@@ -90,6 +101,7 @@
 	const TITLES: Record<Part, string> = {
 		sessions: 'settings.client_sessions_title',
 		two_factor: 'settings.signin.require_2fa',
+		passkeys: 'settings.passkeys_title',
 		single_session: 'settings.signin.single_session',
 		impersonation: 'settings.signin.impersonation_mail',
 		inactive: 'settings.inactive_label',
@@ -98,12 +110,24 @@
 	const title = (p: Part) => t(TITLES[p]);
 
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
+	/** The roles that can be asked to sign in with a passkey, in the order shown */
+	const PASSKEY_ROLES = ['super_admin', 'server_admin', 'global_admin', 'operator', 'viewer', 'guest_issuer'];
+	const rolesOf = (v: unknown) =>
+		String(v ?? '')
+			.split(',')
+			.filter(Boolean);
+	const roleList = (v: unknown) =>
+		rolesOf(v)
+			.map((r) => roleLabel(r, t))
+			.join(', ') || t('settings.passkey_roles_none');
 	const draft = new SettingsDraft<Values>(
 		{
 			expiry_days: 7,
 			sliding: true,
 			max_days: 30,
 			two_factor_required: false,
+			passkey_signin: true,
+			passkey_roles: '',
 			single_session: false,
 			impersonation_mail: true,
 			inactive_on: false,
@@ -118,6 +142,8 @@
 			sliding: { label: t('settings.client_sessions_sliding'), format: onOff },
 			max_days: { label: t('settings.client_sessions_max_days') },
 			two_factor_required: { label: t('settings.signin.require_2fa'), format: onOff },
+			passkey_signin: { label: t('settings.passkey_signin'), format: onOff },
+			passkey_roles: { label: t('settings.passkey_roles'), format: roleList },
 			single_session: { label: t('settings.signin.single_session'), format: onOff },
 			impersonation_mail: { label: t('settings.signin.impersonation_mail'), format: onOff },
 			inactive_on: { label: t('settings.inactive_label'), format: onOff },
@@ -159,17 +185,19 @@
 
 	async function loadForm() {
 		try {
-			const [sessions, twoFactor, consoleSessions, impersonation, inactiveRule, notices] = await Promise.all([
-				getClientSessions(),
-				getTwoFactorPolicy(),
-				getConsoleSessions(),
-				getImpersonationSettings(),
-				getInactiveAccounts(),
-				getSecurityNotices(),
-				getSettingSources()
-					.then((s) => (sources = s))
-					.catch(() => (sources = {}))
-			]);
+			const [sessions, twoFactor, consoleSessions, impersonation, inactiveRule, notices, passkeys] =
+				await Promise.all([
+					getClientSessions(),
+					getTwoFactorPolicy(),
+					getConsoleSessions(),
+					getImpersonationSettings(),
+					getInactiveAccounts(),
+					getSecurityNotices(),
+					getPasskeyPolicy(),
+					getSettingSources()
+						.then((s) => (sources = s))
+						.catch(() => (sources = {}))
+				]);
 			offLimit = consoleSessions.source === 'default' ? consoleSessions.limit : DEFAULT_MAX_PER_USER;
 			sessionEnv =
 				consoleSessions.source === 'env'
@@ -181,6 +209,8 @@
 				sliding: sessions.sliding !== false,
 				max_days: Number(sessions.max_days ?? 30),
 				two_factor_required: twoFactor,
+				passkey_signin: passkeys.signin,
+				passkey_roles: PASSKEY_ROLES.filter((r) => passkeys.required_roles.includes(r)).join(','),
 				single_session: consoleSessions.single_session,
 				impersonation_mail: impersonation.notice_mail,
 				inactive_on: inactiveRule.days > 0,
@@ -206,6 +236,11 @@
 				max_days: Number(values.max_days)
 			});
 		else if (part === 'two_factor') await saveTwoFactorPolicy(values.two_factor_required);
+		else if (part === 'passkeys')
+			await savePasskeyPolicy({
+				signin: values.passkey_signin,
+				required_roles: rolesOf(values.passkey_roles)
+			});
 		else if (part === 'single_session') await saveConsoleSessions(values.single_session);
 		else if (part === 'impersonation') await saveImpersonationSettings(values.impersonation_mail);
 		else if (part === 'inactive')
@@ -404,6 +439,46 @@
 					onchange={(on) => draft.set('two_factor_required', on)}
 					{...sourceRow(draft, 'two_factor_required', src('two_factor.required'))}
 				/>
+				<SettingRow
+					id="passkey-signin"
+					label={t('settings.passkey_signin')}
+					help={t('settings.passkey_signin_hint')}
+					checked={v.passkey_signin}
+					onchange={(on) => draft.set('passkey_signin', on)}
+					terms={['passkey', 'WebAuthn', 'FIDO2']}
+					{...sourceRow(draft, 'passkey_signin', src('passkeys.signin'))}
+				/>
+				<SettingRow
+					id="passkey-required-roles"
+					label={t('settings.passkey_roles')}
+					help={t('settings.passkey_roles_hint')}
+					group
+					terms={['passkey', 'security key', 'phishing']}
+					{...sourceRow(draft, 'passkey_roles', src('passkeys.required_roles'))}
+				>
+					{#snippet control(f)}
+						<div id={f.id}>
+							<ChoiceList
+								type="checkbox"
+								name="passkey_required_roles"
+								labelledby={f.labelledby}
+								describedby={f.describedby}
+								selected={rolesOf(v.passkey_roles)}
+								onchange={(role, on) => {
+									const now = new Set(rolesOf(v.passkey_roles));
+									if (on) now.add(role);
+									else now.delete(role);
+									draft.set('passkey_roles', PASSKEY_ROLES.filter((r) => now.has(r)).join(','));
+								}}
+								choices={PASSKEY_ROLES.map((r) => ({
+									id: `passkey-role-${r}`,
+									value: r,
+									title: roleLabel(r, t)
+								}))}
+							/>
+						</div>
+					{/snippet}
+				</SettingRow>
 				{@const single = sourceRow(draft, 'single_session', singleInfo)}
 				<SettingRow
 					id="single-session"

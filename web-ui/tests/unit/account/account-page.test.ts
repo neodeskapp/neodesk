@@ -58,6 +58,7 @@ test('the page links to each of its parts', async () => {
 		'#email',
 		'#password',
 		'#two-factor',
+		'#passkeys',
 		'#sessions',
 		'#security-events',
 		'#preferences'

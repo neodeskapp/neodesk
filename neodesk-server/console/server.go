@@ -54,6 +54,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
@@ -600,6 +601,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// What an admin requires of one account's sign-in, and the browsers
 	// accounts signed in from
 	if err := authn.EnsureAccountTables(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// The accounts' passkeys and security keys
+	if err := passkeys.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
 	// End dates, inactivity exceptions and email address changes

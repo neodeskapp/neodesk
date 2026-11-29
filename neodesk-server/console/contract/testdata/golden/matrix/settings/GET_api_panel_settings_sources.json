@@ -210,6 +210,16 @@
        "locked": false,
        "value_source": "default"
       },
+      "passkeys.required_roles": {
+       "default": [],
+       "locked": false,
+       "value_source": "default"
+      },
+      "passkeys.signin": {
+       "default": true,
+       "locked": false,
+       "value_source": "default"
+      },
       "public_endpoints.public_api_url": {
        "env_var": "PUBLIC_API_URL",
        "locked": false,
@@ -404,6 +414,16 @@
       "enrollment.mode": {
        "default": "open",
        "env_var": "ENROLLMENT_MODE",
+       "locked": false,
+       "value_source": "default"
+      },
+      "passkeys.required_roles": {
+       "default": [],
+       "locked": false,
+       "value_source": "default"
+      },
+      "passkeys.signin": {
+       "default": true,
        "locked": false,
        "value_source": "default"
       },

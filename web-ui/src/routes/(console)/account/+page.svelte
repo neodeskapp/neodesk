@@ -6,6 +6,7 @@
   - Email address (#email): a new one waits for its confirmation link
   - Password (#password) and Two-factor sign-in (#two-factor), from
     Settings › Sign-in
+  - Passkeys and security keys (#passkeys): add, rename, remove
   - Signed-in devices (#sessions), Audit log › Your sessions before
   - Recent sign-ins and security events (#security-events): sign-ins,
     password and two-factor changes, and when an admin viewed NeoDesk as
@@ -25,6 +26,7 @@
 <script lang="ts">
 	import ApiTokens from '#lib/account/ApiTokens.svelte';
 	import EmailAddress from '#lib/account/EmailAddress.svelte';
+	import Passkeys from '#lib/account/Passkeys.svelte';
 	import PasswordAndTwoFactor from '#lib/account/PasswordAndTwoFactor.svelte';
 	import Preferences from '#lib/account/Preferences.svelte';
 	import Profile from '#lib/account/Profile.svelte';
@@ -41,6 +43,7 @@
 		{ id: 'email', label: t('account.email_title') },
 		{ id: 'password', label: t('account.password') },
 		{ id: 'two-factor', label: t('settings.totp_title') },
+		{ id: 'passkeys', label: t('account.passkeys') },
 		{ id: 'sessions', label: t('account.sessions') },
 		{ id: 'security-events', label: t('account.security_events') },
 		...(tokens ? [{ id: 'api-tokens', label: t('api_tokens.title') }] : []),
@@ -60,6 +63,7 @@
 		<Profile />
 		<EmailAddress />
 		<PasswordAndTwoFactor />
+		<Passkeys />
 		<Sessions />
 		<SecurityEvents />
 		{#if tokens}<ApiTokens />{/if}

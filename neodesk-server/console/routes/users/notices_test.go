@@ -108,6 +108,9 @@ func TestForgotPasswordPerAddress(t *testing.T) {
 	for i := 1; i <= 6; i++ {
 		expect(t, "request", person.Do("POST", "/api/auth/password-reset/request", `{"login":"per`+strconv.Itoa(i)+`"}`, "X-Forwarded-For", "198.51.100.4"), 200, `{"success":true}`)
 	}
+	// The mails go out after the answers: wait for the five, then give a
+	// sixth the time to show up
+	waitForMails(t, box, 5)
 	time.Sleep(300 * time.Millisecond)
 	if n := box.count(); n != 5 {
 		t.Errorf("%d mails for six requests from one address", n)

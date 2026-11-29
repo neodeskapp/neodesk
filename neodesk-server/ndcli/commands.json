@@ -9762,7 +9762,7 @@
    ],
    "permission": "user.security",
    "destructive": true,
-   "description": "The secret and the recovery codes go and the account's sessions end. Where nothing requires two-factor sign-in, this turns it off."
+   "description": "The secret, the recovery codes and the passkeys go and the account's sessions end. Where nothing requires two-factor sign-in, this turns it off."
   },
   {
    "name": "users scope",
@@ -10053,6 +10053,60 @@
    ],
    "permission": "user.security",
    "description": "What the token made that is still open ends with it. Only for an account you may change."
+  },
+  {
+   "name": "settings passkeys",
+   "summary": "Show whether passkeys sign in without a password, and which roles must use one.",
+   "description": "signin is Sign in with a passkey alone (on by default); required_roles lists the roles whose accounts must sign in with a passkey or security key.",
+   "route": "GET /api/settings/passkeys",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings passkeys-set",
+   "summary": "Turn sign-in with a passkey alone on or off, or set the roles that must use a passkey.",
+   "description": "Off: passkeys stay a second factor after the password. A role in the list must sign in with a passkey or security key; its accounts without one add one at their next sign-in, and the authenticator app's code no longer counts for them once they have one. Needs a full token.",
+   "route": "PUT /api/settings/passkeys",
+   "flags": [
+    {
+     "name": "signin",
+     "in": "body",
+     "type": "bool",
+     "help": "a passkey may sign in without the password"
+    },
+    {
+     "name": "required-roles",
+     "in": "body",
+     "type": "list",
+     "field": "required_roles",
+     "help": "roles that must use a passkey, comma separated: super_admin, server_admin, global_admin, operator, viewer, guest_issuer (empty: none)"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings passkeys-set --required-roles super_admin,server_admin"
+   ]
+  },
+  {
+   "name": "users passkeys",
+   "summary": "List an account's passkeys and security keys.",
+   "description": "Names, when each was added and last used, and whether it is synced. users reset-two-factor removes them with the rest of the account's second factor.",
+   "route": "GET /api/users/{id}/passkeys",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "rows": "data",
+   "columns": [
+    "id",
+    "name",
+    "synced",
+    "passwordless",
+    "created_at",
+    "last_used_at"
+   ],
+   "permission": "user.view"
   }
  ],
  "excluded": [
@@ -11435,6 +11489,42 @@
   {
    "route": "GET /downloads/companion/{tag}/{name}",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
+  },
+  {
+   "route": "GET /api/auth/passkeys",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/register/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/register",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "PATCH /api/auth/passkeys/{id}",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "DELETE /api/auth/passkeys/{id}",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/signin/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/signin",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/confirm/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/confirm",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
   }
  ]
 }

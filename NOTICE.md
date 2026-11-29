@@ -88,6 +88,7 @@ implements the RustDesk protocol for client compatibility. Use of the name
 - golang.org/x/text — BSD-3-Clause
 - google.golang.org/protobuf — BSD-3-Clause
 - modernc.org/sqlite — BSD-3-Clause
+- go-webauthn/webauthn (passkeys) — BSD-3-Clause
 
 ### Web app dependencies (bundled into the console)
 - Svelte, SvelteKit, devalue, clsx, Valibot, xterm.js, qrcode-generator,

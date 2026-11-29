@@ -194,6 +194,20 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := user.ID.V
+	// A passkey can't be asked for here: the account signs in through the
+	// web console (the app's Sign in with NeoDesk)
+	if !h.totpBypass {
+		due, err := h.passkeyDue(ctx, user)
+		if err != nil {
+			serverError(err)
+			return
+		}
+		if due {
+			_ = h.d.Authn.RecordAttempt(ctx, username, ip, false)
+			kit.JSON(w, r, http.StatusForbidden, collisionAnswer{Error: authn.PasskeyDueMessage, Code: authn.PasskeyDueCode})
+			return
+		}
+	}
 	if user.TOTPRequired && !h.totpBypass {
 		secret, err := randomSecret()
 		if err != nil {
@@ -478,4 +492,22 @@ func (h *handlers) loginOptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	kit.JSON(w, r, http.StatusOK, []string{""})
+}
+
+// passkeyDue reports whether the account's second factor here would have
+// to be a passkey: its role must add or use one, or a passkey is its only
+// second factor. The authenticator app's code is the only one this
+// sign-in can ask for.
+func (h *handlers) passkeyDue(ctx context.Context, user *authn.User) (bool, error) {
+	if user.PasskeySetupRequired {
+		return true, nil
+	}
+	if !user.TOTPRequired {
+		return false, nil
+	}
+	factors, err := h.d.Authn.SecondFactorsOf(ctx, user.ID.V)
+	if err != nil {
+		return false, err
+	}
+	return !factors.TOTPAccepted(), nil
 }

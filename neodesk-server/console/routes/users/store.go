@@ -9,6 +9,7 @@ import (
 	"regexp"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -162,7 +163,8 @@ func updateEmail(ctx context.Context, db *store.DB, id int64, email string) erro
 }
 
 // deleteAccount deletes an account with its user group memberships, its
-// places on device group access lists and its picture (deleteUser). The
+// places on device group access lists, its picture and its passkeys
+// (deleteUser). The
 // foreign keys take its device grants, access tokens, client sessions and
 // notification reads with it; its ended sessions and strategy assignment
 // stay (deletion.go says what else goes).
@@ -177,7 +179,7 @@ func deleteAccount(ctx context.Context, db *store.DB, id int64) error {
 			return fmt.Errorf("delete user %d: %w", id, err)
 		}
 	}
-	return nil
+	return passkeys.ForgetAccount(ctx, db, id)
 }
 
 // nameTakenByOther reports whether another account than the one with the

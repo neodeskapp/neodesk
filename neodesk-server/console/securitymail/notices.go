@@ -97,6 +97,9 @@ const (
 	RecoveryCodesUsedUp     TwoFactorChange = "codes_used_up"
 	RecoveryCodesRenewed    TwoFactorChange = "codes_renewed"
 	RecoveryCodesInvalidate TwoFactorChange = "codes_invalidated"
+	PasskeyAdded            TwoFactorChange = "passkey_added"
+	PasskeyRemoved          TwoFactorChange = "passkey_removed"
+	PasskeysRemovedByAdmin  TwoFactorChange = "passkey_removed_admin"
 )
 
 func twoFactorNotice(change TwoFactorChange, at time.Time) notice {

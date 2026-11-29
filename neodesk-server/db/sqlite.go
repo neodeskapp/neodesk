@@ -2495,6 +2495,13 @@ func (s *SQLiteDB) DeleteUser(id int64) error {
 			return fmt.Errorf("db: DeleteUser org cleanup: %w", err)
 		}
 	}
+	// The web console's passkeys of the account: an id SQLite hands out
+	// again must not inherit them
+	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = ?`, `DELETE FROM passkey_user_handles WHERE user_id = ?`} {
+		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
 	_, err := s.db.Exec(`DELETE FROM users WHERE id=?`, id)
 	return err
 }

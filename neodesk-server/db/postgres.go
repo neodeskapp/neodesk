@@ -2165,6 +2165,12 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 		`DELETE FROM org_users WHERE server_user_id = $1 AND server_user_id > 0`, id); err != nil {
 		return fmt.Errorf("db: DeleteUser org cleanup: %w", err)
 	}
+	// The web console's passkeys of the account
+	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = $1`, `DELETE FROM passkey_user_handles WHERE user_id = $1`} {
+		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)
 	return err
 }

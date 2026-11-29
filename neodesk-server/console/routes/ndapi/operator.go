@@ -87,6 +87,10 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 			"error", "Two-factor authentication is required for this account", "code", "totp_required"))
 		return
 	}
+	if user.PasskeySetupRequired {
+		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject("error", authn.PasskeyDueMessage, "code", authn.PasskeyDueCode))
+		return
+	}
 	if user.TOTPSetupRequired {
 		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject("error", authn.TOTPSetupDueMessage, "code", authn.TOTPSetupDueCode))
 		return

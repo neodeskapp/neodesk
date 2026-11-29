@@ -121,3 +121,61 @@ func TestAccountRulesAtTheAPI(t *testing.T) {
 		t.Error("a directory account is held to the rule")
 	}
 }
+
+// TestPasskeyAccountsAtTheAPI: an account whose only second factor is a
+// passkey, or whose role must use one, can't sign in through the API or
+// the desktop client's password sign-in, which can't ask for a passkey:
+// the answer names the web console (Sign in with NeoDesk). An account
+// with the app's code as well signs in with it as before; required
+// two-factor sign-in counts a passkey as the account's second factor.
+func TestPasskeyAccountsAtTheAPI(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	srv.SetJWTManager(auth.NewJWTManager("passkey-rules-test-secret", time.Hour))
+	for _, name := range []string{"pia", "otto", "ron"} {
+		role := auth.RoleViewer
+		if name == "otto" {
+			role = auth.RoleOperator
+		}
+		if err := database.CreateUser(&db.User{Username: name, PasswordHash: mustHash(t, name+"-pass-1"), Role: role}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	srv.db = rulesDB{Database: database, rules: map[string]db.AccountSignInRules{
+		"pia": {Passkeys: 1},
+		// A passkey is the second factor where two-factor sign-in is required
+		"ron": {Passkeys: 1, TwoFactorRequired: false},
+	}}
+	const due = `{"code":"passkey_required","error":"This account signs in with a passkey or security key. Sign in through the web console instead (Sign in with NeoDesk in the desktop app)."}`
+	check := func(name string, wantStatus int, want string) {
+		t.Helper()
+		status, body := listenerCall(t, srv, http.MethodPost, "/api/auth/login", `{"username":"`+name+`","password":"`+name+`-pass-1"}`, nil)
+		if status != wantStatus || (want != "" && body != want) {
+			t.Errorf("API sign-in of %s: %d %s", name, status, body)
+		}
+		status, body = listenerCall(t, srv, http.MethodPost, "/api/login", `{"username":"`+name+`","password":"`+name+`-pass-1","id":"DEV`+name+`1","uuid":"uuid-`+name+`"}`, nil)
+		if status != wantStatus || (want != "" && body != want) {
+			t.Errorf("client sign-in of %s: %d %s", name, status, body)
+		}
+	}
+	check("pia", http.StatusForbidden, due)
+	check("otto", http.StatusOK, "")
+	if err := database.SetConfig(configPasskeyRoles, `["operator"]`); err != nil {
+		t.Fatal(err)
+	}
+	check("otto", http.StatusForbidden, due)
+	if err := database.SetConfig(configRequireTwoFactor, "true"); err != nil {
+		t.Fatal(err)
+	}
+	if srv.twoFactorSetupDue(&db.User{ID: mustUserID(t, database, "ron"), Username: "ron", Role: auth.RoleViewer}) {
+		t.Error("an account with a passkey must set up the app where two-factor sign-in is required")
+	}
+}
+
+func mustUserID(t *testing.T, database db.Database, name string) int64 {
+	t.Helper()
+	u, err := database.GetUser(name)
+	if err != nil || u == nil {
+		t.Fatalf("user %s: %v", name, err)
+	}
+	return u.ID
+}

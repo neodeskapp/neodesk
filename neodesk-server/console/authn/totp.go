@@ -203,11 +203,12 @@ func (s *Service) VerifyAndEnableTOTP(ctx context.Context, userID int64, token s
 
 // RenewRecoveryCodes replaces the account's recovery codes with 8 new ones
 // when token is a current code of its second factor, and returns them.
-// The code works once, as at sign-in. Only the hashes are stored, so the
-// old codes stop working. It returns ErrTOTPNotSetUp for an account
-// without two-factor sign-in and ErrInvalidTOTPCode for a wrong code.
+// The code works once, as at sign-in; a passkey proof works as the code.
+// Only the hashes are stored, so the old codes stop working. It returns
+// ErrTOTPNotSetUp for an account without two-factor sign-in (neither the
+// app nor a passkey) and ErrInvalidTOTPCode for a wrong code.
 func (s *Service) RenewRecoveryCodes(ctx context.Context, userID int64, token string) ([]string, error) {
-	enabled, err := s.IsTOTPEnabled(ctx, userID)
+	enabled, err := s.HasTwoFactor(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -235,16 +236,34 @@ func (s *Service) RenewRecoveryCodes(ctx context.Context, userID int64, token st
 	return codes, nil
 }
 
-// VerifyTOTPCode checks the second factor of a sign-in. It is false for an
-// account without two-factor sign-in, and for a code of a step whose code
-// already signed the account in: a code works once.
+// VerifyTOTPCode checks the second factor of a sign-in, and is the one
+// check of a fresh second factor before a sensitive action. token is a
+// code of the authenticator app, or a passkey proof (IssuePasskeyProof):
+// a passkey counts wherever the app's code counts. It is false for an
+// account without two-factor sign-in, for a code of a step whose code
+// already signed the account in (a code works once), for a proof that was
+// used, expired or issued for another account, and for the app's code of
+// an account that has a passkey and whose role must use one
+// (PasskeyRequiredFor).
 func (s *Service) VerifyTOTPCode(ctx context.Context, userID int64, token string) (bool, error) {
+	if IsPasskeyProof(token) {
+		return s.usePasskeyProof(ctx, userID, token)
+	}
 	user, err := getUserByID(ctx, s.db, userID)
 	if err != nil {
 		return false, err
 	}
 	if user == nil || !user.TOTPEnabled.True() || user.TOTPSecret.String == "" {
 		return false, nil
+	}
+	// A role that must use a passkey takes the app's code only until the
+	// account has one, so it can still sign in to set one up
+	if required, err := s.PasskeyRequiredFor(ctx, user.Role.String); err != nil {
+		return false, err
+	} else if required {
+		if n, err := s.PasskeyCount(ctx, userID); err != nil || n > 0 {
+			return false, err
+		}
 	}
 	now := s.now()
 	valid, err := totpVerify(token, user.TOTPSecret.String, now)
@@ -286,14 +305,17 @@ func (s *Service) useTOTPStep(ctx context.Context, userID, step int64) (bool, er
 // were shown, which keep working until they are used or made anew. White
 // space, dashes and the case of the letters do not matter. Stored text
 // that is not a JSON list of texts holds no codes. It is false for an
-// account without two-factor sign-in.
+// account without two-factor sign-in (neither the app nor a passkey).
 func (s *Service) VerifyRecoveryCode(ctx context.Context, userID int64, code string) (bool, error) {
 	user, err := getUserByID(ctx, s.db, userID)
 	if err != nil {
 		return false, err
 	}
-	if user == nil || !user.TOTPEnabled.True() || user.TOTPRecoveryCodes.String == "" {
+	if user == nil || user.TOTPRecoveryCodes.String == "" {
 		return false, nil
+	}
+	if on, err := s.hasTwoFactor(ctx, user); err != nil || !on {
+		return false, err
 	}
 	left, matched, err := auth.ConsumeRecoveryCode(user.TOTPRecoveryCodes.String, toWellFormed(code))
 	if errors.Is(err, auth.ErrMalformedRecoveryCodes) {
@@ -324,7 +346,10 @@ func (s *Service) InvalidateRecoveryCodes(ctx context.Context, userID int64) err
 // use; 0 without two-factor sign-in or with a stored list that is no list.
 func (s *Service) RecoveryCodesLeft(ctx context.Context, userID int64) (int, error) {
 	user, err := getUserByID(ctx, s.db, userID)
-	if err != nil || user == nil || !user.TOTPEnabled.True() {
+	if err != nil || user == nil {
+		return 0, err
+	}
+	if on, err := s.hasTwoFactor(ctx, user); err != nil || !on {
 		return 0, err
 	}
 	var codes []any
@@ -332,6 +357,24 @@ func (s *Service) RecoveryCodesLeft(ctx context.Context, userID int64) (int, err
 		return 0, nil
 	}
 	return len(codes), nil
+}
+
+// HasTwoFactor reports whether the account has a second factor: the
+// authenticator app or a passkey. An unknown account has none.
+func (s *Service) HasTwoFactor(ctx context.Context, userID int64) (bool, error) {
+	user, err := getUserByID(ctx, s.db, userID)
+	if err != nil || user == nil {
+		return false, err
+	}
+	return s.hasTwoFactor(ctx, user)
+}
+
+func (s *Service) hasTwoFactor(ctx context.Context, user *Account) (bool, error) {
+	if user.TOTPEnabled.True() {
+		return true, nil
+	}
+	n, err := s.PasskeyCount(ctx, user.ID.V)
+	return n > 0, err
 }
 
 // IsTOTPEnabled reports whether the account has two-factor sign-in on. An

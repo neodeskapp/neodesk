@@ -103,6 +103,16 @@ func Register(d *kit.Deps) {
 	r.Post("/api/auth/email-change/confirm", h.emailChangeConfirm, passwordLinkLimit(d)...)
 	r.Get("/api/auth/password-reset/available", h.passwordResetAvailable)
 	r.Post("/api/auth/password-reset/request", h.passwordResetRequest, passwordLinkLimit(d)...)
+	// Passkeys and security keys (passkey.go)
+	r.Get("/api/auth/passkeys", h.passkeyListRoute, d.RequireAuth)
+	r.Post("/api/auth/passkeys/register/options", h.passkeyRegisterOptions, d.Limits.TOTPVerify.Middleware)
+	r.Post("/api/auth/passkeys/register", h.passkeyRegister, d.Limits.TOTPVerify.Middleware)
+	r.Patch("/api/auth/passkeys/{id}", h.passkeyRename, d.RequireAuth)
+	r.Delete("/api/auth/passkeys/{id}", h.passkeyRemove, d.RequireAuth)
+	r.Post("/api/auth/passkeys/signin/options", h.passkeySignInOptions, d.Limits.Login.Middleware)
+	r.Post("/api/auth/passkeys/signin", h.passkeySignIn, d.Limits.Login.Middleware)
+	r.Post("/api/auth/passkeys/confirm/options", h.passkeyConfirmOptions, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
+	r.Post("/api/auth/passkeys/confirm", h.passkeyConfirm, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
 
 	// The Node console runs the same clean-up while it is still there. Both
 	// delete by a rule on time, so a second run finds nothing left to do.

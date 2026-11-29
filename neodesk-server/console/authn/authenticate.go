@@ -73,6 +73,10 @@ type User struct {
 	// password before it gets a session (an admin required it, or gave it
 	// a temporary password). It is not part of the JSON.
 	PasswordChangeRequired bool
+	// PasskeySetupRequired says the account's role must sign in with a
+	// passkey (PasskeyRequiredFor) and it has none: it adds one before it
+	// gets a session. It is not part of the JSON.
+	PasskeySetupRequired bool
 	// nullPartialToken adds "goPartialToken": null to the JSON. The answer
 	// for a local account with two-factor sign-in carries it, and sessions
 	// that wait for the second factor store it.
@@ -395,6 +399,16 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 	if result == nil {
 		return Outcome{Failure: FailureProOnly}, nil
 	}
+	// A passkey is a second factor like the app (passkey.go), and a role
+	// that must use one adds one first
+	factors, err := s.secondFactorsOf(ctx, user)
+	if err != nil {
+		return Outcome{}, err
+	}
+	if factors.Passkeys > 0 {
+		result.TOTPRequired = true
+	}
+	result.PasskeySetupRequired = factors.PasskeyRequired && factors.Passkeys == 0
 	if normalizeAuthProvider(user.AuthProvider.String) == providerLocal {
 		policy, err := s.AccountPolicy(ctx, user.ID.V)
 		if err != nil {
@@ -408,10 +422,11 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 					return Outcome{}, err
 				}
 			}
-			result.TOTPSetupRequired = required
+			// The passkey the role asks for is the second factor then
+			result.TOTPSetupRequired = required && !result.PasskeySetupRequired
 		}
 	}
-	if !result.TOTPRequired && !result.TOTPSetupRequired && !result.PasswordChangeRequired {
+	if !result.TOTPRequired && !result.TOTPSetupRequired && !result.PasswordChangeRequired && !result.PasskeySetupRequired {
 		if err := touchLastLogin(ctx, s.db, user.ID.V); err != nil {
 			return Outcome{}, err
 		}

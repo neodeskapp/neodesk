@@ -1,6 +1,7 @@
 package impersonate
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"strings"
@@ -61,14 +62,28 @@ var refusedToken = &impersonation.Refusal{Code: "impersonation_token", Key: "imp
 // proof is how the admin proves to be the admin when starting: the
 // password of a local account, the two-factor code when two-factor
 // sign-in is on. An account of a directory or single sign-on has no
-// console password; it needs two-factor sign-in.
+// console password; it needs two-factor sign-in. A passkey counts as the
+// code: the page confirms with it and sends the proof as the code
+// (authn.VerifyTOTPCode).
 type proof struct {
 	Password bool `json:"password"`
 	Code     bool `json:"code"`
+	// Passkey: the admin has a passkey to confirm with; App: the admin's
+	// authenticator app's code counts.
+	Passkey bool `json:"passkey"`
+	App     bool `json:"app"`
 }
 
-func proofOf(admin *authn.Account) proof {
-	return proof{Password: !authn.IsExternalAccount(admin), Code: admin.TOTPEnabled.True()}
+func (h *handlers) proofOf(ctx context.Context, admin *authn.Account) (proof, error) {
+	p := proof{Password: !authn.IsExternalAccount(admin)}
+	factors, err := h.d.Authn.SecondFactorsOf(ctx, admin.ID.V)
+	if err != nil {
+		return p, err
+	}
+	p.Code = factors.Any()
+	p.Passkey = factors.Passkeys > 0
+	p.App = factors.TOTPAccepted()
+	return p, nil
 }
 
 // checkAnswer is the answer of GET /api/users/{id}/impersonation.
@@ -105,7 +120,12 @@ func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
 	if done {
 		return
 	}
-	data := checkData{Username: target.Username, Needs: proofOf(admin),
+	needs, err := h.proofOf(ctx, admin)
+	if err != nil {
+		h.serverError(w, r, "Impersonation check error:", err)
+		return
+	}
+	data := checkData{Username: target.Username, Needs: needs,
 		Minutes: int(impersonation.Period.Minutes()), MaxMinutes: int(impersonation.MaxPeriod.Minutes())}
 	why, err := h.mayStart(r, admin, target)
 	if err != nil {
@@ -153,7 +173,11 @@ func (h *handlers) mayStart(r *http.Request, admin, target *authn.Account) (*imp
 		return &impersonation.Refusal{Code: "impersonation_active", Key: "impersonation.refused_active",
 			English: "You are viewing NeoDesk as another account already. Stop that first."}, nil
 	}
-	if needs := proofOf(admin); !needs.Password && !needs.Code {
+	needs, err := h.proofOf(r.Context(), admin)
+	if err != nil {
+		return nil, err
+	}
+	if !needs.Password && !needs.Code {
 		return &impersonation.Refusal{Code: "impersonation_needs_two_factor", Key: "impersonation.refused_needs_two_factor",
 			English: "Your account signs in with {provider}, so the console can't check your password. Turn on two-factor sign-in to use Sign in as.",
 			Vars:    kit.Vars("provider", providerName(admin.AuthProvider.String))}, nil
@@ -235,7 +259,11 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 // proven checks the admin's password and two-factor code, and answers
 // when they don't fit.
 func (h *handlers) proven(w http.ResponseWriter, r *http.Request, admin *authn.Account, password, code interface{ Str() (string, bool) }) bool {
-	needs := proofOf(admin)
+	needs, err := h.proofOf(r.Context(), admin)
+	if err != nil {
+		h.serverError(w, r, "Impersonation start error:", err)
+		return false
+	}
 	passwordText, _ := password.Str()
 	codeText, _ := code.Str()
 	codeText = strings.TrimSpace(codeText)

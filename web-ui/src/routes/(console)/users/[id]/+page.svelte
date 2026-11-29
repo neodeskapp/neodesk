@@ -21,6 +21,7 @@
 	import { goto } from '$app/navigation';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listUserApiTokens, revokeUserApiToken, type ApiToken } from '#lib/api/apiTokens.ts';
+	import { userPasskeys, type Passkey } from '#lib/api/passkeys.ts';
 	import { listUserSecurityEvents, type SecurityEvent } from '#lib/api/security-events.ts';
 	import {
 		getEffectiveScope,
@@ -171,6 +172,16 @@
 			activityError = true;
 		}
 	}
+	/** The account's passkeys and security keys, by name; Reset two-factor sign-in removes them */
+	let passkeys = $state.raw<Passkey[] | null>(null);
+	async function loadPasskeys() {
+		try {
+			passkeys = await userPasskeys(userId);
+		} catch {
+			passkeys = null;
+		}
+	}
+
 	async function loadEvents() {
 		eventsError = false;
 		try {
@@ -183,6 +194,7 @@
 	async function loadAll() {
 		if (!(await loadUser()) || !user) return;
 		const id = user.id;
+		void loadPasskeys();
 		void getEffectiveScope(id).then(
 			(s) => (scope = s),
 			() => (scope = 'error')
@@ -500,6 +512,21 @@
 								</li>
 							{/each}
 						</ul>
+						{#if passkeys?.length}
+							<h3 class="passkeys-title">{t('account.passkeys')}</h3>
+							<ul class="lines">
+								{#each passkeys as p (p.id)}
+									<li>
+										{p.name}
+										<Tag label={p.synced ? t('account.passkey_synced') : t('account.passkey_device_bound')} />
+										<span class="muted"
+											>{t('account.passkey_last_used')}
+											<Time value={p.last_used_at || null} empty={t('account.passkey_never_used')} /></span
+										>
+									</li>
+								{/each}
+							</ul>
+						{/if}
 					</section>
 
 					<section class="section" id="sessions" aria-labelledby="sessions-title">
@@ -779,6 +806,13 @@
 		max-width: var(--measure);
 		margin: 0;
 		padding-inline-start: var(--space-5);
+	}
+	.passkeys-title {
+		margin: var(--space-4) 0 var(--space-2);
+		font-size: var(--text-md);
+	}
+	.muted {
+		color: var(--text-muted);
 	}
 	.lines.states {
 		padding: 0;

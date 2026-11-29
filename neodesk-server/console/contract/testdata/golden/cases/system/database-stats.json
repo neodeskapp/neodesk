@@ -482,6 +482,14 @@
       },
       {
        "count": 0,
+       "name": "passkey_credentials"
+      },
+      {
+       "count": 0,
+       "name": "passkey_user_handles"
+      },
+      {
+       "count": 0,
        "name": "password_links"
       },
       {
