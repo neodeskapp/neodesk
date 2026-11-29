@@ -346,8 +346,18 @@ func Seal(ctx context.Context, db *store.DB) (int, error) {
 	}
 	total := 0
 	for {
+		// nothing waits: no write transaction, which on SQLite would hold
+		// the file's write lock for every other writer
+		var one int
+		err := db.QueryRow(ctx, `SELECT 1 FROM audit_log WHERE chain_seq IS NULL LIMIT 1`).Scan(&one)
+		if errors.Is(err, sql.ErrNoRows) {
+			return total, nil
+		}
+		if err != nil {
+			return total, fmt.Errorf("seal the audit log: %w", err)
+		}
 		n := 0
-		err := db.InTx(ctx, func(tx *store.Tx) error {
+		err = db.InTx(ctx, func(tx *store.Tx) error {
 			if err := lockChain(ctx, tx); err != nil {
 				return err
 			}
