@@ -6,6 +6,10 @@
   existing metric keeps its name, type and labels. Each group of metrics
   has its own setting (METRICS_ENABLED, METRICS_RUNTIME and more, see
   env.example).
+- Prometheus: the API counts and times its requests by method, route
+  pattern and status class (neodesk_http_requests_total,
+  neodesk_http_request_duration_seconds). METRICS_HTTP_BUCKETS sets the
+  histogram's buckets.
 
 ### Fixed
 - METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
