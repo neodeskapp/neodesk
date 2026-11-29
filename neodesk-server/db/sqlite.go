@@ -760,6 +760,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		{"peers", "guid", `ALTER TABLE peers ADD COLUMN guid TEXT DEFAULT ''`},
 		{"users", "guid", `ALTER TABLE users ADD COLUMN guid TEXT DEFAULT ''`},
 		{"billing_packages", "rounding_minutes", `ALTER TABLE billing_packages ADD COLUMN rounding_minutes INTEGER NOT NULL DEFAULT 10`},
+		{"billing_packages", "rules", `ALTER TABLE billing_packages ADD COLUMN rules TEXT NOT NULL DEFAULT ''`},
 		{"billing_contracts", "current_period_ym", `ALTER TABLE billing_contracts ADD COLUMN current_period_ym TEXT NOT NULL DEFAULT ''`},
 		{"billing_period_totals", "included_limit_snapshot", `ALTER TABLE billing_period_totals ADD COLUMN included_limit_snapshot INTEGER NOT NULL DEFAULT 0`},
 		// users: when the password or the second factor last changed

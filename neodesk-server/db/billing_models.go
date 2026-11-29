@@ -1,6 +1,10 @@
 package db
 
-import "time"
+import (
+	"encoding/json"
+	"strings"
+	"time"
+)
 
 // Billing package / contract target types.
 const (
@@ -12,15 +16,61 @@ const (
 
 // BillingPackage is a reusable support-hours template.
 type BillingPackage struct {
-	ID              string    `json:"id"`
-	Name            string    `json:"name"`
-	Description     string    `json:"description,omitempty"`
-	IncludedMinutes int       `json:"included_minutes"`
-	RoundingMinutes int       `json:"rounding_minutes"` // per-package billable minute rounding
-	OverageRate     float64   `json:"overage_rate"`     // per hour when included pool exhausted
-	Currency        string    `json:"currency"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	ID              string  `json:"id"`
+	Name            string  `json:"name"`
+	Description     string  `json:"description,omitempty"`
+	IncludedMinutes int     `json:"included_minutes"`
+	RoundingMinutes int     `json:"rounding_minutes"` // per-package billable minute rounding
+	OverageRate     float64 `json:"overage_rate"`     // per hour when included pool exhausted
+	Currency        string  `json:"currency"`
+	// Rules are the package's own billing rules; a rule left out takes the
+	// server-wide value (nil: the package takes all of them).
+	Rules     *BillingRuleOverrides `json:"rules,omitempty"`
+	CreatedAt time.Time             `json:"created_at"`
+	UpdatedAt time.Time             `json:"updated_at"`
+}
+
+// BillingRuleOverrides are the billing rules a package sets for itself.
+// nil fields take the server-wide rule.
+type BillingRuleOverrides struct {
+	RequireWorkReport    *bool `json:"require_work_report,omitempty"`
+	FreeSeconds          *int  `json:"free_seconds,omitempty"`
+	MinimumMinutes       *int  `json:"minimum_minutes,omitempty"`
+	CapMinutes           *int  `json:"cap_minutes,omitempty"`
+	IdleExclude          *bool `json:"idle_exclude,omitempty"`
+	IdleThresholdMinutes *int  `json:"idle_threshold_minutes,omitempty"`
+	IdleBillThreshold    *bool `json:"idle_bill_threshold,omitempty"`
+}
+
+// Empty reports whether o sets no rule.
+func (o *BillingRuleOverrides) Empty() bool {
+	return o == nil || (o.RequireWorkReport == nil && o.FreeSeconds == nil && o.MinimumMinutes == nil &&
+		o.CapMinutes == nil && o.IdleExclude == nil && o.IdleThresholdMinutes == nil && o.IdleBillThreshold == nil)
+}
+
+// encodeRuleOverrides is the rules column of a package: "" for none.
+func encodeRuleOverrides(o *BillingRuleOverrides) string {
+	if o.Empty() {
+		return ""
+	}
+	raw, err := json.Marshal(o)
+	if err != nil {
+		return ""
+	}
+	return string(raw)
+}
+
+// decodeRuleOverrides reads the rules column; nil for none or a value it
+// cannot read.
+func decodeRuleOverrides(s string) *BillingRuleOverrides {
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
+	var o BillingRuleOverrides
+	if json.Unmarshal([]byte(s), &o) != nil || o.Empty() {
+		return nil
+	}
+	return &o
 }
 
 // BillingContract links a billing package to an org, group, folder, or device.

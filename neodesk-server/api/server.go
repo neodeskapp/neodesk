@@ -754,6 +754,9 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/billing/reports", s.requirePermission(auth.PermBillingView, s.handleListBillingReports))
 	mux.HandleFunc("GET /api/billing/reports/export", s.requirePermission(auth.PermBillingExport, s.handleExportBillingReports))
 	mux.HandleFunc("POST /api/billing/sessions/{id}/report", s.requirePermission(auth.PermBillingReports, s.handleSubmitBillingReport))
+	mux.HandleFunc("GET /api/billing/rules", s.requirePermission(auth.PermBillingView, s.handleGetBillingRules))
+	mux.HandleFunc("PUT /api/billing/rules", s.requirePermission(auth.PermBillingManage, s.handleSetBillingRules))
+	mux.HandleFunc("POST /api/billing/activity", s.rateLimitPublic(s.auditWriteLimiter, s.handleBillingActivity))
 	mux.HandleFunc("GET /api/billing/currencies", s.requirePermission(auth.PermBillingView, s.handleListBillingCurrencies))
 	mux.HandleFunc("PUT /api/billing/currencies/{code}", s.requirePermission(auth.PermBillingManage, s.handleUpsertBillingCurrency))
 

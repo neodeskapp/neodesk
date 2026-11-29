@@ -40,6 +40,9 @@ import (
 //     proof.
 //   - GET /api/branding: the company name and logo the app shows; public,
 //     as on the API port.
+//   - POST /api/billing/activity: a controlled device's stretches without
+//     input, which the billing in the API leaves out; checked against the
+//     device's id and uuid there.
 //   - POST /api/heartbeat whose body carries neodesk_envelope: the
 //     heartbeat sealed with the device's key. Only the API holds the key
 //     that opens it, and only its answer is sealed for the device, with the
@@ -66,6 +69,7 @@ var deviceAPIPaths = map[string]string{
 	"/api/devices/deploy":          http.MethodPost,
 	"/api/pairing/redeem":          http.MethodPost,
 	"/api/branding":                http.MethodGet,
+	"/api/billing/activity":        http.MethodPost,
 }
 
 // sealedAuditPaths are the audit uploads the console's port hands to the
