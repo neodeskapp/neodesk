@@ -2529,7 +2529,17 @@
     "value_ask_always": "السياسة تسأل دائمًا",
     "value_not_enabled": "الوصول غير المراقب متوقف",
     "value_outside_schedule": "خارج الأوقات المسموح بها",
-    "value_operator_not_allowed": "ليس موظفًا مسموحًا له"
+    "value_operator_not_allowed": "ليس موظفًا مسموحًا له",
+    "action_recording_started": "بدأ التسجيل",
+    "action_recording_watched": "تمت مشاهدة التسجيل",
+    "action_recording_downloaded": "تم تنزيل التسجيل",
+    "action_recording_deleted": "تم حذف التسجيل",
+    "action_recording_rule_saved": "تم حفظ قاعدة التسجيل",
+    "action_recording_rule_deleted": "تمت إزالة قاعدة التسجيل",
+    "action_recording_storage_saved": "تم تغيير تخزين التسجيلات",
+    "action_recording_unavailable": "لم تبدأ الجلسة: التسجيل غير متاح",
+    "action_recording_interrupted": "انقطع التسجيل",
+    "action_recording_expired": "حُذف التسجيل بعد انتهاء مدة الاحتفاظ"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8630,7 +8640,24 @@
     "sum_guest_create": "إنشاء روابط الضيوف",
     "sum_enrollment_manage": "إدارة الانضمام",
     "sum_enrollment_approve": "الموافقة على طلبات الانضمام",
-    "summary_title_named": "ما يستطيع {role} فعله"
+    "summary_title_named": "ما يستطيع {role} فعله",
+    "perm_recording_view": "مشاهدة التسجيلات",
+    "help_recording_view": "عرض تسجيلات الأجهزة التي تراها وتشغيلها في المتصفح.",
+    "perm_recording_download": "تنزيل التسجيلات",
+    "help_recording_download": "حفظ تسجيل كملف.",
+    "perm_recording_delete": "حذف التسجيلات",
+    "help_recording_delete": "حذف التسجيلات قبل انتهاء مدة الاحتفاظ بها.",
+    "perm_recording_manage": "تحديد قواعد التسجيل",
+    "help_recording_manage": "اختيار متوقف أو عند الطلب أو دائمًا للخادم والمؤسسات ومجموعات الأجهزة والأجهزة، ومدة الاحتفاظ بالتسجيلات.",
+    "group_recordings": "التسجيلات",
+    "group_recordings_desc": "تسجيلات الجلسات المحفوظة على الخادم وقواعدها.",
+    "needs_recordings_page": "يتطلب {name}: زره موجود في التسجيلات.",
+    "sum_recordings_both": "مشاهدة التسجيلات وإدارتها",
+    "sum_recordings_see": "مشاهدة التسجيلات",
+    "sum_recordings_change": "إدارة التسجيلات",
+    "sum_recordings_cant_any": "مشاهدة التسجيلات",
+    "sum_recordings_cant_change": "إدارة التسجيلات",
+    "sum_recordings_cant_see": "مشاهدة التسجيلات"
   },
   "notifications": {
     "title": "إشعارات",
@@ -11296,5 +11323,20 @@
     "via_node": "يتصل عبر",
     "via_node_value": "عقدة الترحيل {name}",
     "via_node_note": "لا يتوفر في موقعه اتصال بالإنترنت، لذا يصل إلى هذا الخادم عبر عقدة الترحيل هذه فقط."
+  },
+  "recordings": {
+    "err_off": "التسجيل متوقف لهذا الحاسوب.",
+    "err_storage_full": "مساحة تخزين التسجيلات ممتلئة. احذف تسجيلات أو ارفع حد الحجم في الإعدادات، التسجيلات.",
+    "err_storage_unreachable": "لا يستطيع الخادم الكتابة في مساحة تخزين التسجيلات. تحقق من التخزين في الإعدادات، التسجيلات.",
+    "err_not_found": "هذا التسجيل غير موجود أو تم حذفه.",
+    "err_ended": "انتهى هذا التسجيل.",
+    "err_piece_order": "فُقد جزء من التسجيل في الطريق. سيرسله العارض مرة أخرى.",
+    "err_piece_too_large": "جزء من التسجيل كبير جدًا.",
+    "err_not_yours": "لا يمكن الإضافة إلى هذا التسجيل إلا من الجلسة التي بدأته.",
+    "err_key_missing": "تعذرت قراءة مفتاح التسجيلات، لذلك لا يمكن تشفير التسجيلات. تحقق من الملف recordings.key بجانب قاعدة البيانات.",
+    "err_device_missing": "حدد الحاسوب المراد تسجيله.",
+    "err_device_not_found": "هذا الحاسوب غير موجود.",
+    "err_bad_kind": "لا يعرف الخادم هذا النوع من التسجيل.",
+    "err_bad_date": "أدخل التواريخ بالشكل YYYY-MM-DD."
   }
 }

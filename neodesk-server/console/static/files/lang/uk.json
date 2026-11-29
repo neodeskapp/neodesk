@@ -2528,7 +2528,17 @@
     "value_ask_always": "політика завжди питає",
     "value_not_enabled": "автоматичний доступ вимкнено",
     "value_outside_schedule": "поза дозволеним часом",
-    "value_operator_not_allowed": "не дозволений оператор"
+    "value_operator_not_allowed": "не дозволений оператор",
+    "action_recording_started": "Запис розпочато",
+    "action_recording_watched": "Запис переглянуто",
+    "action_recording_downloaded": "Запис завантажено",
+    "action_recording_deleted": "Запис видалено",
+    "action_recording_rule_saved": "Правило запису збережено",
+    "action_recording_rule_deleted": "Правило запису вилучено",
+    "action_recording_storage_saved": "Сховище записів змінено",
+    "action_recording_unavailable": "Сеанс не розпочато: запис неможливий",
+    "action_recording_interrupted": "Запис перервано",
+    "action_recording_expired": "Запис видалено після строку зберігання"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "створювати гостьові посилання",
     "sum_enrollment_manage": "керувати приєднанням",
     "sum_enrollment_approve": "затверджувати запити на приєднання",
-    "summary_title_named": "Що може {role}"
+    "summary_title_named": "Що може {role}",
+    "perm_recording_view": "Переглядати записи",
+    "help_recording_view": "Показувати записи пристроїв, які ви бачите, і відтворювати їх у браузері.",
+    "perm_recording_download": "Завантажувати записи",
+    "help_recording_download": "Зберегти запис як файл.",
+    "perm_recording_delete": "Видаляти записи",
+    "help_recording_delete": "Видаляти записи до кінця строку зберігання.",
+    "perm_recording_manage": "Встановлювати правила запису",
+    "help_recording_manage": "Обирати вимкнено, на запит або завжди для сервера, організацій, груп пристроїв і пристроїв, і як довго зберігати записи.",
+    "group_recordings": "Записи",
+    "group_recordings_desc": "Записи сеансів, що зберігаються на сервері, і правила для них.",
+    "needs_recordings_page": "Потрібен дозвіл {name}: його кнопка в розділі Записи.",
+    "sum_recordings_both": "переглядати записи й керувати ними",
+    "sum_recordings_see": "переглядати записи",
+    "sum_recordings_change": "керувати записами",
+    "sum_recordings_cant_any": "переглядати записи",
+    "sum_recordings_cant_change": "керувати записами",
+    "sum_recordings_cant_see": "переглядати записи"
   },
   "notifications": {
     "title": "Сповіщення",
@@ -11295,5 +11322,20 @@
     "via_node": "Під'єднується через",
     "via_node_value": "Вузол ретрансляції {name}",
     "via_node_note": "Його майданчик не має доступу до інтернету, тому він звертається до цього сервера лише через цей вузол ретрансляції."
+  },
+  "recordings": {
+    "err_off": "Запис для цього комп'ютера вимкнено.",
+    "err_storage_full": "Сховище записів заповнене. Видаліть записи або збільште обмеження розміру в Налаштування, Записи.",
+    "err_storage_unreachable": "Сервер не може записувати до сховища записів. Перевірте сховище в Налаштування, Записи.",
+    "err_not_found": "Цього запису немає або його видалено.",
+    "err_ended": "Цей запис завершено.",
+    "err_piece_order": "Частина запису загубилася дорогою. Переглядач надішле її знову.",
+    "err_piece_too_large": "Частина запису завелика.",
+    "err_not_yours": "Додавати до цього запису може лише сеанс, який його почав.",
+    "err_key_missing": "Ключ записів не вдається прочитати, тому записи не можна зашифрувати. Перевірте файл recordings.key поруч із базою даних.",
+    "err_device_missing": "Вкажіть комп'ютер для запису.",
+    "err_device_not_found": "Цього комп'ютера немає.",
+    "err_bad_kind": "Сервер не знає такого виду запису.",
+    "err_bad_date": "Вводьте дати як РРРР-ММ-ДД."
   }
 }

@@ -2522,7 +2522,17 @@
     "value_ask_always": "pravidla se vždy ptají",
     "value_not_enabled": "bezobslužný přístup je vypnutý",
     "value_outside_schedule": "mimo povolené časy",
-    "value_operator_not_allowed": "není povolený pracovník"
+    "value_operator_not_allowed": "není povolený pracovník",
+    "action_recording_started": "Nahrávání spuštěno",
+    "action_recording_watched": "Nahrávka zhlédnuta",
+    "action_recording_downloaded": "Nahrávka stažena",
+    "action_recording_deleted": "Nahrávka smazána",
+    "action_recording_rule_saved": "Pravidlo nahrávání uloženo",
+    "action_recording_rule_deleted": "Pravidlo nahrávání odebráno",
+    "action_recording_storage_saved": "Úložiště nahrávek změněno",
+    "action_recording_unavailable": "Relace nespuštěna: nahrávání není možné",
+    "action_recording_interrupted": "Nahrávka přerušena",
+    "action_recording_expired": "Nahrávka smazána po uplynutí doby uchování"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8623,7 +8633,24 @@
     "sum_guest_create": "vytvářet odkazy pro hosty",
     "sum_enrollment_manage": "spravovat připojování",
     "sum_enrollment_approve": "schvalovat žádosti o připojení",
-    "summary_title_named": "Co může {role}"
+    "summary_title_named": "Co může {role}",
+    "perm_recording_view": "Sledovat nahrávky",
+    "help_recording_view": "Zobrazit nahrávky zařízení, která vidíte, a přehrát je v prohlížeči.",
+    "perm_recording_download": "Stahovat nahrávky",
+    "help_recording_download": "Uložit nahrávku jako soubor.",
+    "perm_recording_delete": "Mazat nahrávky",
+    "help_recording_delete": "Smazat nahrávky před koncem doby uchování.",
+    "perm_recording_manage": "Nastavovat pravidla nahrávání",
+    "help_recording_manage": "Zvolit vypnuto, na vyžádání nebo vždy pro server, organizace, skupiny zařízení a zařízení, a jak dlouho se nahrávky uchovávají.",
+    "group_recordings": "Nahrávky",
+    "group_recordings_desc": "Nahrávky relací uložené na serveru a pravidla pro ně.",
+    "needs_recordings_page": "Potřebuje {name}: tlačítko je v Nahrávkách.",
+    "sum_recordings_both": "sledovat a spravovat nahrávky",
+    "sum_recordings_see": "sledovat nahrávky",
+    "sum_recordings_change": "spravovat nahrávky",
+    "sum_recordings_cant_any": "sledovat nahrávky",
+    "sum_recordings_cant_change": "spravovat nahrávky",
+    "sum_recordings_cant_see": "sledovat nahrávky"
   },
   "notifications": {
     "title": "Oznámení",
@@ -11289,5 +11316,20 @@
     "via_node": "Připojeno přes",
     "via_node_value": "Přenosový uzel {name}",
     "via_node_note": "Jeho lokalita nemá přístup k internetu, proto se k tomuto serveru dostane jen přes tento přenosový uzel."
+  },
+  "recordings": {
+    "err_off": "Nahrávání je pro tento počítač vypnuté.",
+    "err_storage_full": "Úložiště nahrávek je plné. Smažte nahrávky nebo zvyšte limit velikosti v Nastavení, Nahrávky.",
+    "err_storage_unreachable": "Server nemůže zapisovat do úložiště nahrávek. Zkontrolujte úložiště v Nastavení, Nahrávky.",
+    "err_not_found": "Tato nahrávka neexistuje nebo byla smazána.",
+    "err_ended": "Tato nahrávka skončila.",
+    "err_piece_order": "Část nahrávky se cestou ztratila. Prohlížeč ji pošle znovu.",
+    "err_piece_too_large": "Část nahrávky je příliš velká.",
+    "err_not_yours": "Do této nahrávky může přidávat jen relace, která ji spustila.",
+    "err_key_missing": "Klíč nahrávek nelze přečíst, takže nahrávky nelze šifrovat. Zkontrolujte soubor recordings.key vedle databáze.",
+    "err_device_missing": "Uveďte počítač, který se má nahrávat.",
+    "err_device_not_found": "Tento počítač neexistuje.",
+    "err_bad_kind": "Server tento druh nahrávky nezná.",
+    "err_bad_date": "Zadejte data ve tvaru RRRR-MM-DD."
   }
 }

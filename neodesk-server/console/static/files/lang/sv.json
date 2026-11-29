@@ -2528,7 +2528,17 @@
     "value_ask_always": "policyn frågar alltid",
     "value_not_enabled": "oövervakad åtkomst är av",
     "value_outside_schedule": "utanför de tillåtna tiderna",
-    "value_operator_not_allowed": "inte en tillåten operatör"
+    "value_operator_not_allowed": "inte en tillåten operatör",
+    "action_recording_started": "Inspelning startad",
+    "action_recording_watched": "Inspelning visad",
+    "action_recording_downloaded": "Inspelning nedladdad",
+    "action_recording_deleted": "Inspelning borttagen",
+    "action_recording_rule_saved": "Inspelningsregel sparad",
+    "action_recording_rule_deleted": "Inspelningsregel borttagen",
+    "action_recording_storage_saved": "Lagring för inspelningar ändrad",
+    "action_recording_unavailable": "Session inte startad: inspelning inte möjlig",
+    "action_recording_interrupted": "Inspelning avbruten",
+    "action_recording_expired": "Inspelning borttagen efter lagringstiden"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "skapa gästlänkar",
     "sum_enrollment_manage": "hantera anslutning",
     "sum_enrollment_approve": "godkänna anslutningsförfrågningar",
-    "summary_title_named": "Vad {role} kan göra"
+    "summary_title_named": "Vad {role} kan göra",
+    "perm_recording_view": "Titta på inspelningar",
+    "help_recording_view": "Lista inspelningarna för de enheter du ser och spela upp dem i webbläsaren.",
+    "perm_recording_download": "Ladda ner inspelningar",
+    "help_recording_download": "Spara en inspelning som fil.",
+    "perm_recording_delete": "Ta bort inspelningar",
+    "help_recording_delete": "Ta bort inspelningar innan lagringstiden är slut.",
+    "perm_recording_manage": "Ange inspelningsregler",
+    "help_recording_manage": "Välj av, på begäran eller alltid för servern, organisationer, enhetsgrupper och enheter, och hur länge inspelningar sparas.",
+    "group_recordings": "Inspelningar",
+    "group_recordings_desc": "Sessionsinspelningar som sparas på servern och reglerna för dem.",
+    "needs_recordings_page": "Kräver {name}: knappen finns under Inspelningar.",
+    "sum_recordings_both": "titta på och hantera inspelningar",
+    "sum_recordings_see": "titta på inspelningar",
+    "sum_recordings_change": "hantera inspelningar",
+    "sum_recordings_cant_any": "titta på inspelningar",
+    "sum_recordings_cant_change": "hantera inspelningar",
+    "sum_recordings_cant_see": "titta på inspelningar"
   },
   "notifications": {
     "title": "Aviseringar",
@@ -11295,5 +11322,20 @@
     "via_node": "Ansluter via",
     "via_node_value": "Relänod {name}",
     "via_node_note": "Platsen saknar internetåtkomst, så enheten når den här servern bara via den här relänoden."
+  },
+  "recordings": {
+    "err_off": "Inspelning är avstängd för den här datorn.",
+    "err_storage_full": "Lagringen för inspelningar är full. Ta bort inspelningar eller höj storleksgränsen under Inställningar, Inspelningar.",
+    "err_storage_unreachable": "Servern kan inte skriva till lagringen för inspelningar. Kontrollera lagringen under Inställningar, Inspelningar.",
+    "err_not_found": "Inspelningen finns inte eller har tagits bort.",
+    "err_ended": "Inspelningen har avslutats.",
+    "err_piece_order": "En del av inspelningen försvann på vägen. Visaren skickar den igen.",
+    "err_piece_too_large": "En del av inspelningen är för stor.",
+    "err_not_yours": "Bara sessionen som startade inspelningen kan lägga till i den.",
+    "err_key_missing": "Nyckeln för inspelningar kan inte läsas, så inspelningar kan inte krypteras. Kontrollera filen recordings.key bredvid databasen.",
+    "err_device_missing": "Ange datorn som ska spelas in.",
+    "err_device_not_found": "Datorn finns inte.",
+    "err_bad_kind": "Servern känner inte till den här typen av inspelning.",
+    "err_bad_date": "Skriv datum som ÅÅÅÅ-MM-DD."
   }
 }

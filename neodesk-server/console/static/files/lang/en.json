@@ -2530,7 +2530,17 @@
         "value_ask_always": "the policy always asks",
         "value_not_enabled": "unattended access is off",
         "value_outside_schedule": "outside the allowed times",
-        "value_operator_not_allowed": "not an allowed operator"
+        "value_operator_not_allowed": "not an allowed operator",
+        "action_recording_started": "Recording started",
+        "action_recording_watched": "Recording watched",
+        "action_recording_downloaded": "Recording downloaded",
+        "action_recording_deleted": "Recording deleted",
+        "action_recording_rule_saved": "Recording rule saved",
+        "action_recording_rule_deleted": "Recording rule removed",
+        "action_recording_storage_saved": "Recording storage changed",
+        "action_recording_unavailable": "Session not started: recording unavailable",
+        "action_recording_interrupted": "Recording broken off",
+        "action_recording_expired": "Recording deleted after its retention"
     },
     "generator": {
         "alpha_badge": "ALPHA",
@@ -6156,7 +6166,24 @@
         "sum_guest_create": "make guest links",
         "sum_enrollment_manage": "manage joining",
         "sum_enrollment_approve": "approve join requests",
-        "summary_title_named": "What {role} can do"
+        "summary_title_named": "What {role} can do",
+        "perm_recording_view": "Watch recordings",
+        "help_recording_view": "List the recordings of the devices you see and play them in the browser.",
+        "perm_recording_download": "Download recordings",
+        "help_recording_download": "Save a recording as a file.",
+        "perm_recording_delete": "Delete recordings",
+        "help_recording_delete": "Delete recordings before their retention ends.",
+        "perm_recording_manage": "Set recording rules",
+        "help_recording_manage": "Choose off, on request or always for the server, organizations, device groups and devices, and how long recordings are kept.",
+        "group_recordings": "Recordings",
+        "group_recordings_desc": "Session recordings kept on the server and the rules for them.",
+        "needs_recordings_page": "Needs {name}: its button is on Recordings.",
+        "sum_recordings_both": "watch and manage recordings",
+        "sum_recordings_see": "watch recordings",
+        "sum_recordings_change": "manage recordings",
+        "sum_recordings_cant_any": "watch recordings",
+        "sum_recordings_cant_change": "manage recordings",
+        "sum_recordings_cant_see": "watch recordings"
     },
     "tokens": {
         "title": "Device Tokens",
@@ -11289,5 +11316,20 @@
         "via_node": "Connects through",
         "via_node_value": "Relay node {name}",
         "via_node_note": "Its site has no internet access, so it reaches this server only through this relay node."
+    },
+    "recordings": {
+        "err_off": "Recording is off for this computer.",
+        "err_storage_full": "The recording storage is full. Delete recordings or raise the size cap in Settings, Recordings.",
+        "err_storage_unreachable": "The server can't write to the recording storage. Check the storage in Settings, Recordings.",
+        "err_not_found": "This recording doesn't exist or was deleted.",
+        "err_ended": "This recording has ended.",
+        "err_piece_order": "A part of the recording got lost on the way. The viewer sends it again.",
+        "err_piece_too_large": "A part of the recording is too large.",
+        "err_not_yours": "Only the session that started this recording can add to it.",
+        "err_key_missing": "The recordings key can't be read, so recordings can't be encrypted. Check the file recordings.key beside the database.",
+        "err_device_missing": "Name the computer to record.",
+        "err_device_not_found": "This computer doesn't exist.",
+        "err_bad_kind": "The server doesn't know this kind of recording.",
+        "err_bad_date": "Enter dates as YYYY-MM-DD."
     }
 }

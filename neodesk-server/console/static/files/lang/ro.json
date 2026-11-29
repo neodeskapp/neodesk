@@ -2528,7 +2528,17 @@
     "value_ask_always": "politica întreabă mereu",
     "value_not_enabled": "accesul nesupravegheat este oprit",
     "value_outside_schedule": "în afara orelor permise",
-    "value_operator_not_allowed": "nu este un operator permis"
+    "value_operator_not_allowed": "nu este un operator permis",
+    "action_recording_started": "Înregistrare pornită",
+    "action_recording_watched": "Înregistrare vizionată",
+    "action_recording_downloaded": "Înregistrare descărcată",
+    "action_recording_deleted": "Înregistrare ștearsă",
+    "action_recording_rule_saved": "Regulă de înregistrare salvată",
+    "action_recording_rule_deleted": "Regulă de înregistrare eliminată",
+    "action_recording_storage_saved": "Spațiul pentru înregistrări modificat",
+    "action_recording_unavailable": "Sesiune nepornită: înregistrare imposibilă",
+    "action_recording_interrupted": "Înregistrare întreruptă",
+    "action_recording_expired": "Înregistrare ștearsă după perioada de păstrare"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "să creeze linkuri pentru invitați",
     "sum_enrollment_manage": "să gestioneze alăturarea",
     "sum_enrollment_approve": "să aprobe cererile de alăturare",
-    "summary_title_named": "Ce poate face {role}"
+    "summary_title_named": "Ce poate face {role}",
+    "perm_recording_view": "Vizionarea înregistrărilor",
+    "help_recording_view": "Listarea înregistrărilor dispozitivelor pe care le vezi și redarea lor în browser.",
+    "perm_recording_download": "Descărcarea înregistrărilor",
+    "help_recording_download": "Salvarea unei înregistrări ca fișier.",
+    "perm_recording_delete": "Ștergerea înregistrărilor",
+    "help_recording_delete": "Ștergerea înregistrărilor înainte de sfârșitul perioadei de păstrare.",
+    "perm_recording_manage": "Stabilirea regulilor de înregistrare",
+    "help_recording_manage": "Alege oprit, la cerere sau mereu pentru server, organizații, grupuri de dispozitive și dispozitive, și cât timp se păstrează înregistrările.",
+    "group_recordings": "Înregistrări",
+    "group_recordings_desc": "Înregistrările sesiunilor păstrate pe server și regulile lor.",
+    "needs_recordings_page": "Necesită {name}: butonul este la Înregistrări.",
+    "sum_recordings_both": "vizionează și gestionează înregistrări",
+    "sum_recordings_see": "vizionează înregistrări",
+    "sum_recordings_change": "gestionează înregistrări",
+    "sum_recordings_cant_any": "vizionează înregistrări",
+    "sum_recordings_cant_change": "gestionează înregistrări",
+    "sum_recordings_cant_see": "vizionează înregistrări"
   },
   "notifications": {
     "title": "Notificări",
@@ -11295,5 +11322,20 @@
     "via_node": "Se conectează prin",
     "via_node_value": "Nod releu {name}",
     "via_node_note": "Locația sa nu are acces la internet, așa că ajunge la acest server numai prin acest nod releu."
+  },
+  "recordings": {
+    "err_off": "Înregistrarea este oprită pentru acest computer.",
+    "err_storage_full": "Spațiul pentru înregistrări este plin. Șterge înregistrări sau mărește limita de dimensiune în Setări, Înregistrări.",
+    "err_storage_unreachable": "Serverul nu poate scrie în spațiul pentru înregistrări. Verifică spațiul în Setări, Înregistrări.",
+    "err_not_found": "Această înregistrare nu există sau a fost ștearsă.",
+    "err_ended": "Această înregistrare s-a încheiat.",
+    "err_piece_order": "O parte din înregistrare s-a pierdut pe drum. Vizualizatorul o trimite din nou.",
+    "err_piece_too_large": "O parte din înregistrare este prea mare.",
+    "err_not_yours": "Doar sesiunea care a pornit această înregistrare poate adăuga la ea.",
+    "err_key_missing": "Cheia înregistrărilor nu poate fi citită, deci înregistrările nu pot fi criptate. Verifică fișierul recordings.key de lângă baza de date.",
+    "err_device_missing": "Indică computerul de înregistrat.",
+    "err_device_not_found": "Acest computer nu există.",
+    "err_bad_kind": "Serverul nu cunoaște acest tip de înregistrare.",
+    "err_bad_date": "Introdu datele ca AAAA-LL-ZZ."
   }
 }

@@ -2526,7 +2526,17 @@
     "value_ask_always": "策略設為一律詢問",
     "value_not_enabled": "無人值守訪問已關閉",
     "value_outside_schedule": "不在允許的時間內",
-    "value_operator_not_allowed": "不是允許的操作員"
+    "value_operator_not_allowed": "不是允許的操作員",
+    "action_recording_started": "錄製已開始",
+    "action_recording_watched": "錄製已觀看",
+    "action_recording_downloaded": "錄製已下載",
+    "action_recording_deleted": "錄製已刪除",
+    "action_recording_rule_saved": "錄製規則已儲存",
+    "action_recording_rule_deleted": "錄製規則已移除",
+    "action_recording_storage_saved": "錄製儲存空間已變更",
+    "action_recording_unavailable": "工作階段未開始：無法錄製",
+    "action_recording_interrupted": "錄製中斷",
+    "action_recording_expired": "錄製在保留期滿後已刪除"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6099,7 +6109,24 @@
     "sum_guest_create": "建立訪客連結",
     "sum_enrollment_manage": "管理加入",
     "sum_enrollment_approve": "核准加入請求",
-    "summary_title_named": "{role} 可以做什麼"
+    "summary_title_named": "{role} 可以做什麼",
+    "perm_recording_view": "觀看錄製",
+    "help_recording_view": "列出您能看到的裝置的錄製，並在瀏覽器中播放。",
+    "perm_recording_download": "下載錄製",
+    "help_recording_download": "將錄製儲存為檔案。",
+    "perm_recording_delete": "刪除錄製",
+    "help_recording_delete": "在保留期結束前刪除錄製。",
+    "perm_recording_manage": "設定錄製規則",
+    "help_recording_manage": "為伺服器、組織、裝置群組和裝置選擇關閉、依需求或一律，並設定錄製保留多久。",
+    "group_recordings": "錄製",
+    "group_recordings_desc": "儲存在伺服器上的工作階段錄製及其規則。",
+    "needs_recordings_page": "需要 {name}：其按鈕在「錄製」中。",
+    "sum_recordings_both": "觀看和管理錄製",
+    "sum_recordings_see": "觀看錄製",
+    "sum_recordings_change": "管理錄製",
+    "sum_recordings_cant_any": "觀看錄製",
+    "sum_recordings_cant_change": "管理錄製",
+    "sum_recordings_cant_see": "觀看錄製"
   },
   "tokens": {
     "title": "設備令牌",
@@ -11293,5 +11320,20 @@
     "via_node": "連線途徑",
     "via_node_value": "中繼節點 {name}",
     "via_node_note": "它所在的據點無法連上網際網路，因此只能透過這個中繼節點連到這台伺服器。"
+  },
+  "recordings": {
+    "err_off": "此電腦的錄製已關閉。",
+    "err_storage_full": "錄製儲存空間已滿。請刪除錄製，或在「設定 > 錄製」中提高大小上限。",
+    "err_storage_unreachable": "伺服器無法寫入錄製儲存空間。請在「設定 > 錄製」中檢查儲存空間。",
+    "err_not_found": "此錄製不存在或已被刪除。",
+    "err_ended": "此錄製已結束。",
+    "err_piece_order": "錄製的一部分在途中遺失。檢視器會重新傳送。",
+    "err_piece_too_large": "錄製的一部分太大。",
+    "err_not_yours": "只有開始此錄製的工作階段才能新增內容。",
+    "err_key_missing": "無法讀取錄製金鑰，因此無法加密錄製。請檢查資料庫旁的 recordings.key 檔案。",
+    "err_device_missing": "請指定要錄製的電腦。",
+    "err_device_not_found": "此電腦不存在。",
+    "err_bad_kind": "伺服器不認識這種錄製。",
+    "err_bad_date": "請以 YYYY-MM-DD 格式輸入日期。"
   }
 }

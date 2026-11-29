@@ -2522,7 +2522,17 @@
     "value_ask_always": "die Richtlinie fragt immer",
     "value_not_enabled": "Zugriff ohne Nachfrage ist aus",
     "value_outside_schedule": "außerhalb der erlaubten Zeiten",
-    "value_operator_not_allowed": "kein erlaubter Mitarbeiter"
+    "value_operator_not_allowed": "kein erlaubter Mitarbeiter",
+    "action_recording_started": "Aufzeichnung gestartet",
+    "action_recording_watched": "Aufzeichnung angesehen",
+    "action_recording_downloaded": "Aufzeichnung heruntergeladen",
+    "action_recording_deleted": "Aufzeichnung gelöscht",
+    "action_recording_rule_saved": "Aufzeichnungsregel gespeichert",
+    "action_recording_rule_deleted": "Aufzeichnungsregel entfernt",
+    "action_recording_storage_saved": "Speicher für Aufzeichnungen geändert",
+    "action_recording_unavailable": "Sitzung nicht gestartet: Aufzeichnung nicht möglich",
+    "action_recording_interrupted": "Aufzeichnung abgebrochen",
+    "action_recording_expired": "Aufzeichnung nach Ablauf der Aufbewahrung gelöscht"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8623,7 +8633,24 @@
     "sum_guest_create": "Gastlinks erstellen",
     "sum_enrollment_manage": "den Beitritt verwalten",
     "sum_enrollment_approve": "Beitrittsanfragen genehmigen",
-    "summary_title_named": "Was {role} darf"
+    "summary_title_named": "Was {role} darf",
+    "perm_recording_view": "Aufzeichnungen ansehen",
+    "help_recording_view": "Die Aufzeichnungen der Geräte auflisten, die du siehst, und im Browser abspielen.",
+    "perm_recording_download": "Aufzeichnungen herunterladen",
+    "help_recording_download": "Eine Aufzeichnung als Datei speichern.",
+    "perm_recording_delete": "Aufzeichnungen löschen",
+    "help_recording_delete": "Aufzeichnungen vor Ende ihrer Aufbewahrung löschen.",
+    "perm_recording_manage": "Aufzeichnungsregeln festlegen",
+    "help_recording_manage": "Aus, auf Wunsch oder immer für den Server, Organisationen, Gerätegruppen und Geräte wählen, und wie lange Aufzeichnungen aufbewahrt werden.",
+    "group_recordings": "Aufzeichnungen",
+    "group_recordings_desc": "Auf dem Server gespeicherte Sitzungsaufzeichnungen und die Regeln dafür.",
+    "needs_recordings_page": "Braucht {name}: Die Schaltfläche dafür ist unter Aufzeichnungen.",
+    "sum_recordings_both": "Aufzeichnungen ansehen und verwalten",
+    "sum_recordings_see": "Aufzeichnungen ansehen",
+    "sum_recordings_change": "Aufzeichnungen verwalten",
+    "sum_recordings_cant_any": "Aufzeichnungen ansehen",
+    "sum_recordings_cant_change": "Aufzeichnungen verwalten",
+    "sum_recordings_cant_see": "Aufzeichnungen ansehen"
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -11289,5 +11316,20 @@
     "via_node": "Verbunden über",
     "via_node_value": "Relay-Knoten {name}",
     "via_node_note": "Sein Standort hat keinen Internetzugang, daher erreicht es diesen Server nur über diesen Relay-Knoten."
+  },
+  "recordings": {
+    "err_off": "Für diesen Computer ist die Aufzeichnung aus.",
+    "err_storage_full": "Der Speicher für Aufzeichnungen ist voll. Lösche Aufzeichnungen oder erhöhe die Größengrenze unter Einstellungen, Aufzeichnungen.",
+    "err_storage_unreachable": "Der Server kann nicht in den Speicher für Aufzeichnungen schreiben. Prüfe den Speicher unter Einstellungen, Aufzeichnungen.",
+    "err_not_found": "Diese Aufzeichnung gibt es nicht oder sie wurde gelöscht.",
+    "err_ended": "Diese Aufzeichnung ist beendet.",
+    "err_piece_order": "Ein Teil der Aufzeichnung ging unterwegs verloren. Der Viewer sendet ihn noch einmal.",
+    "err_piece_too_large": "Ein Teil der Aufzeichnung ist zu groß.",
+    "err_not_yours": "Nur die Sitzung, die diese Aufzeichnung gestartet hat, kann etwas hinzufügen.",
+    "err_key_missing": "Der Schlüssel für Aufzeichnungen kann nicht gelesen werden, deshalb können Aufzeichnungen nicht verschlüsselt werden. Prüfe die Datei recordings.key neben der Datenbank.",
+    "err_device_missing": "Gib den Computer an, der aufgezeichnet werden soll.",
+    "err_device_not_found": "Diesen Computer gibt es nicht.",
+    "err_bad_kind": "Diese Art von Aufzeichnung kennt der Server nicht.",
+    "err_bad_date": "Gib Daten als JJJJ-MM-TT ein."
   }
 }

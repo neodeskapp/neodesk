@@ -2528,7 +2528,17 @@
     "value_ask_always": "a szabályzat mindig kérdez",
     "value_not_enabled": "a felügyelet nélküli hozzáférés ki van kapcsolva",
     "value_outside_schedule": "az engedélyezett időn kívül",
-    "value_operator_not_allowed": "nem engedélyezett munkatárs"
+    "value_operator_not_allowed": "nem engedélyezett munkatárs",
+    "action_recording_started": "Rögzítés elindítva",
+    "action_recording_watched": "Felvétel megtekintve",
+    "action_recording_downloaded": "Felvétel letöltve",
+    "action_recording_deleted": "Felvétel törölve",
+    "action_recording_rule_saved": "Rögzítési szabály mentve",
+    "action_recording_rule_deleted": "Rögzítési szabály eltávolítva",
+    "action_recording_storage_saved": "Felvételek tárhelye módosítva",
+    "action_recording_unavailable": "A munkamenet nem indult el: a rögzítés nem lehetséges",
+    "action_recording_interrupted": "Felvétel megszakadt",
+    "action_recording_expired": "Felvétel törölve a megőrzési idő után"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "vendéghivatkozások készítése",
     "sum_enrollment_manage": "a csatlakozás kezelése",
     "sum_enrollment_approve": "a csatlakozási kérelmek jóváhagyása",
-    "summary_title_named": "Mit tehet: {role}"
+    "summary_title_named": "Mit tehet: {role}",
+    "perm_recording_view": "Felvételek megtekintése",
+    "help_recording_view": "A látott eszközök felvételeinek listázása és lejátszása a böngészőben.",
+    "perm_recording_download": "Felvételek letöltése",
+    "help_recording_download": "Felvétel mentése fájlként.",
+    "perm_recording_delete": "Felvételek törlése",
+    "help_recording_delete": "Felvételek törlése a megőrzési idő vége előtt.",
+    "perm_recording_manage": "Rögzítési szabályok megadása",
+    "help_recording_manage": "Ki, kérésre vagy mindig választása a szerverre, szervezetekre, eszközcsoportokra és eszközökre, és a felvételek megőrzési ideje.",
+    "group_recordings": "Felvételek",
+    "group_recordings_desc": "A szerveren tárolt munkamenet-felvételek és a rájuk vonatkozó szabályok.",
+    "needs_recordings_page": "Szükséges hozzá: {name}; a gombja a Felvételek alatt van.",
+    "sum_recordings_both": "felvételeket megtekinteni és kezelni",
+    "sum_recordings_see": "felvételeket megtekinteni",
+    "sum_recordings_change": "felvételeket kezelni",
+    "sum_recordings_cant_any": "felvételeket megtekinteni",
+    "sum_recordings_cant_change": "felvételeket kezelni",
+    "sum_recordings_cant_see": "felvételeket megtekinteni"
   },
   "notifications": {
     "title": "Értesítések",
@@ -11295,5 +11322,20 @@
     "via_node": "Kapcsolódás ezen keresztül",
     "via_node_value": "Továbbító csomópont: {name}",
     "via_node_note": "A telephelyén nincs internet-hozzáférés, ezért ezt a szervert csak ezen a továbbító csomóponton keresztül éri el."
+  },
+  "recordings": {
+    "err_off": "A rögzítés ki van kapcsolva ennél a számítógépnél.",
+    "err_storage_full": "A felvételek tárhelye megtelt. Törölj felvételeket, vagy emeld a méretkorlátot a Beállítások, Felvételek alatt.",
+    "err_storage_unreachable": "A szerver nem tud írni a felvételek tárhelyére. Ellenőrizd a tárhelyet a Beállítások, Felvételek alatt.",
+    "err_not_found": "Ez a felvétel nem létezik, vagy törölték.",
+    "err_ended": "Ez a felvétel véget ért.",
+    "err_piece_order": "A felvétel egy része elveszett útközben. A megjelenítő újra elküldi.",
+    "err_piece_too_large": "A felvétel egy része túl nagy.",
+    "err_not_yours": "Ehhez a felvételhez csak az a munkamenet adhat hozzá, amelyik elindította.",
+    "err_key_missing": "A felvételek kulcsa nem olvasható, így a felvételek nem titkosíthatók. Ellenőrizd az adatbázis melletti recordings.key fájlt.",
+    "err_device_missing": "Add meg a rögzítendő számítógépet.",
+    "err_device_not_found": "Ez a számítógép nem létezik.",
+    "err_bad_kind": "A szerver nem ismeri ezt a fajta felvételt.",
+    "err_bad_date": "A dátumokat ÉÉÉÉ-HH-NN formában add meg."
   }
 }

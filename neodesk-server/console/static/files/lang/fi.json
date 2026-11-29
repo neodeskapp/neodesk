@@ -2528,7 +2528,17 @@
     "value_ask_always": "käytäntö kysyy aina",
     "value_not_enabled": "valvomaton pääsy on pois päältä",
     "value_outside_schedule": "sallittujen aikojen ulkopuolella",
-    "value_operator_not_allowed": "ei sallittu operaattori"
+    "value_operator_not_allowed": "ei sallittu operaattori",
+    "action_recording_started": "Tallennus aloitettu",
+    "action_recording_watched": "Tallenne katsottu",
+    "action_recording_downloaded": "Tallenne ladattu",
+    "action_recording_deleted": "Tallenne poistettu",
+    "action_recording_rule_saved": "Tallennussääntö tallennettu",
+    "action_recording_rule_deleted": "Tallennussääntö poistettu",
+    "action_recording_storage_saved": "Tallenteiden tila muutettu",
+    "action_recording_unavailable": "Istuntoa ei aloitettu: tallennus ei mahdollista",
+    "action_recording_interrupted": "Tallennus keskeytyi",
+    "action_recording_expired": "Tallenne poistettu säilytysajan jälkeen"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "luoda vieraslinkkejä",
     "sum_enrollment_manage": "hallita liittymistä",
     "sum_enrollment_approve": "hyväksyä liittymispyyntöjä",
-    "summary_title_named": "Mitä {role} voi tehdä"
+    "summary_title_named": "Mitä {role} voi tehdä",
+    "perm_recording_view": "Katsoa tallenteita",
+    "help_recording_view": "Näytä näkemiesi laitteiden tallenteet ja toista ne selaimessa.",
+    "perm_recording_download": "Ladata tallenteita",
+    "help_recording_download": "Tallenna tallenne tiedostona.",
+    "perm_recording_delete": "Poistaa tallenteita",
+    "help_recording_delete": "Poista tallenteita ennen säilytysajan päättymistä.",
+    "perm_recording_manage": "Asettaa tallennussääntöjä",
+    "help_recording_manage": "Valitse pois, pyynnöstä tai aina palvelimelle, organisaatioille, laiteryhmille ja laitteille, ja kuinka kauan tallenteet säilytetään.",
+    "group_recordings": "Tallenteet",
+    "group_recordings_desc": "Palvelimella säilytettävät istuntotallenteet ja niiden säännöt.",
+    "needs_recordings_page": "Tarvitsee oikeuden {name}: sen painike on kohdassa Tallenteet.",
+    "sum_recordings_both": "katsoa ja hallita tallenteita",
+    "sum_recordings_see": "katsoa tallenteita",
+    "sum_recordings_change": "hallita tallenteita",
+    "sum_recordings_cant_any": "katsoa tallenteita",
+    "sum_recordings_cant_change": "hallita tallenteita",
+    "sum_recordings_cant_see": "katsoa tallenteita"
   },
   "notifications": {
     "title": "Ilmoitukset",
@@ -11295,5 +11322,20 @@
     "via_node": "Yhteys kautta",
     "via_node_value": "Välityssolmu {name}",
     "via_node_note": "Sen toimipaikassa ei ole internetyhteyttä, joten se tavoittaa tämän palvelimen vain tämän välityssolmun kautta."
+  },
+  "recordings": {
+    "err_off": "Tallennus on poissa käytöstä tällä tietokoneella.",
+    "err_storage_full": "Tallenteiden tila on täynnä. Poista tallenteita tai nosta kokorajaa kohdassa Asetukset, Tallenteet.",
+    "err_storage_unreachable": "Palvelin ei voi kirjoittaa tallenteiden tilaan. Tarkista tila kohdassa Asetukset, Tallenteet.",
+    "err_not_found": "Tätä tallennetta ei ole tai se on poistettu.",
+    "err_ended": "Tämä tallenne on päättynyt.",
+    "err_piece_order": "Osa tallenteesta katosi matkalla. Katselin lähettää sen uudelleen.",
+    "err_piece_too_large": "Osa tallenteesta on liian suuri.",
+    "err_not_yours": "Vain tallenteen aloittanut istunto voi lisätä siihen.",
+    "err_key_missing": "Tallenteiden avainta ei voi lukea, joten tallenteita ei voi salata. Tarkista tiedosto recordings.key tietokannan vierestä.",
+    "err_device_missing": "Anna tallennettava tietokone.",
+    "err_device_not_found": "Tätä tietokonetta ei ole.",
+    "err_bad_kind": "Palvelin ei tunne tätä tallenteen tyyppiä.",
+    "err_bad_date": "Anna päivämäärät muodossa VVVV-KK-PP."
   }
 }

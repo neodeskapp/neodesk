@@ -2528,7 +2528,17 @@
     "value_ask_always": "नीति हमेशा पूछती है",
     "value_not_enabled": "बिना उपस्थिति वाली पहुंच बंद है",
     "value_outside_schedule": "अनुमत समय के बाहर",
-    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं"
+    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं",
+    "action_recording_started": "रिकॉर्डिंग शुरू हुई",
+    "action_recording_watched": "रिकॉर्डिंग देखी गई",
+    "action_recording_downloaded": "रिकॉर्डिंग डाउनलोड हुई",
+    "action_recording_deleted": "रिकॉर्डिंग हटाई गई",
+    "action_recording_rule_saved": "रिकॉर्डिंग नियम सहेजा गया",
+    "action_recording_rule_deleted": "रिकॉर्डिंग नियम हटाया गया",
+    "action_recording_storage_saved": "रिकॉर्डिंग स्टोरेज बदला गया",
+    "action_recording_unavailable": "सेशन शुरू नहीं हुआ: रिकॉर्डिंग संभव नहीं",
+    "action_recording_interrupted": "रिकॉर्डिंग बीच में रुक गई",
+    "action_recording_expired": "रखने की अवधि के बाद रिकॉर्डिंग हटाई गई"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8629,7 +8639,24 @@
     "sum_guest_create": "अतिथि लिंक बनाना",
     "sum_enrollment_manage": "जुड़ना प्रबंधित करना",
     "sum_enrollment_approve": "जुड़ने के अनुरोध स्वीकृत करना",
-    "summary_title_named": "{role} क्या कर सकता है"
+    "summary_title_named": "{role} क्या कर सकता है",
+    "perm_recording_view": "रिकॉर्डिंग देखना",
+    "help_recording_view": "आपको दिखने वाले डिवाइसों की रिकॉर्डिंग की सूची देखें और उन्हें ब्राउज़र में चलाएँ।",
+    "perm_recording_download": "रिकॉर्डिंग डाउनलोड करना",
+    "help_recording_download": "किसी रिकॉर्डिंग को फ़ाइल के रूप में सहेजें।",
+    "perm_recording_delete": "रिकॉर्डिंग हटाना",
+    "help_recording_delete": "रखने की अवधि खत्म होने से पहले रिकॉर्डिंग हटाएँ।",
+    "perm_recording_manage": "रिकॉर्डिंग नियम तय करना",
+    "help_recording_manage": "सर्वर, संगठनों, डिवाइस समूहों और डिवाइसों के लिए बंद, अनुरोध पर या हमेशा चुनें, और रिकॉर्डिंग कितने समय तक रखी जाएँ।",
+    "group_recordings": "रिकॉर्डिंग",
+    "group_recordings_desc": "सर्वर पर रखी गई सेशन रिकॉर्डिंग और उनके नियम।",
+    "needs_recordings_page": "{name} चाहिए: इसका बटन रिकॉर्डिंग में है।",
+    "sum_recordings_both": "रिकॉर्डिंग देखना और प्रबंधित करना",
+    "sum_recordings_see": "रिकॉर्डिंग देखना",
+    "sum_recordings_change": "रिकॉर्डिंग प्रबंधित करना",
+    "sum_recordings_cant_any": "रिकॉर्डिंग देखना",
+    "sum_recordings_cant_change": "रिकॉर्डिंग प्रबंधित करना",
+    "sum_recordings_cant_see": "रिकॉर्डिंग देखना"
   },
   "notifications": {
     "title": "सूचनाएं",
@@ -11295,5 +11322,20 @@
     "via_node": "इसके ज़रिए जुड़ता है",
     "via_node_value": "रिले नोड {name}",
     "via_node_note": "इसकी साइट पर इंटरनेट नहीं है, इसलिए यह इस सर्वर तक केवल इस रिले नोड के ज़रिए पहुँचता है।"
+  },
+  "recordings": {
+    "err_off": "इस कंप्यूटर के लिए रिकॉर्डिंग बंद है।",
+    "err_storage_full": "रिकॉर्डिंग का स्टोरेज भर गया है। रिकॉर्डिंग हटाएँ या सेटिंग्स, रिकॉर्डिंग में आकार की सीमा बढ़ाएँ।",
+    "err_storage_unreachable": "सर्वर रिकॉर्डिंग के स्टोरेज में नहीं लिख पा रहा। सेटिंग्स, रिकॉर्डिंग में स्टोरेज जाँचें।",
+    "err_not_found": "यह रिकॉर्डिंग मौजूद नहीं है या हटा दी गई है।",
+    "err_ended": "यह रिकॉर्डिंग समाप्त हो चुकी है।",
+    "err_piece_order": "रिकॉर्डिंग का एक हिस्सा रास्ते में खो गया। व्यूअर उसे फिर से भेजता है।",
+    "err_piece_too_large": "रिकॉर्डिंग का एक हिस्सा बहुत बड़ा है।",
+    "err_not_yours": "इस रिकॉर्डिंग में केवल वही सेशन जोड़ सकता है जिसने इसे शुरू किया।",
+    "err_key_missing": "रिकॉर्डिंग की कुंजी पढ़ी नहीं जा सकती, इसलिए रिकॉर्डिंग एन्क्रिप्ट नहीं हो सकती। डेटाबेस के पास की recordings.key फ़ाइल जाँचें।",
+    "err_device_missing": "रिकॉर्ड करने के लिए कंप्यूटर बताएँ।",
+    "err_device_not_found": "यह कंप्यूटर मौजूद नहीं है।",
+    "err_bad_kind": "सर्वर इस तरह की रिकॉर्डिंग नहीं जानता।",
+    "err_bad_date": "तारीखें YYYY-MM-DD के रूप में लिखें।"
   }
 }

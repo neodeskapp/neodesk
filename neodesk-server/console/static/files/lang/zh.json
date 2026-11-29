@@ -2522,7 +2522,17 @@
     "value_ask_always": "策略设为始终询问",
     "value_not_enabled": "无人值守访问已关闭",
     "value_outside_schedule": "不在允许的时间内",
-    "value_operator_not_allowed": "不是允许的操作员"
+    "value_operator_not_allowed": "不是允许的操作员",
+    "action_recording_started": "录制已开始",
+    "action_recording_watched": "录制已观看",
+    "action_recording_downloaded": "录制已下载",
+    "action_recording_deleted": "录制已删除",
+    "action_recording_rule_saved": "录制规则已保存",
+    "action_recording_rule_deleted": "录制规则已移除",
+    "action_recording_storage_saved": "录制存储已更改",
+    "action_recording_unavailable": "会话未开始：无法录制",
+    "action_recording_interrupted": "录制中断",
+    "action_recording_expired": "录制在保留期满后已删除"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6078,7 +6088,24 @@
     "sum_guest_create": "创建访客链接",
     "sum_enrollment_manage": "管理加入",
     "sum_enrollment_approve": "批准加入请求",
-    "summary_title_named": "{role} 可以做什么"
+    "summary_title_named": "{role} 可以做什么",
+    "perm_recording_view": "观看录制",
+    "help_recording_view": "列出您能看到的设备的录制，并在浏览器中播放。",
+    "perm_recording_download": "下载录制",
+    "help_recording_download": "将录制保存为文件。",
+    "perm_recording_delete": "删除录制",
+    "help_recording_delete": "在保留期结束前删除录制。",
+    "perm_recording_manage": "设置录制规则",
+    "help_recording_manage": "为服务器、组织、设备组和设备选择关闭、按需或始终，并设置录制保留多久。",
+    "group_recordings": "录制",
+    "group_recordings_desc": "保存在服务器上的会话录制及其规则。",
+    "needs_recordings_page": "需要 {name}：其按钮在“录制”中。",
+    "sum_recordings_both": "观看和管理录制",
+    "sum_recordings_see": "观看录制",
+    "sum_recordings_change": "管理录制",
+    "sum_recordings_cant_any": "观看录制",
+    "sum_recordings_cant_change": "管理录制",
+    "sum_recordings_cant_see": "观看录制"
   },
   "tokens": {
     "title": "设备令牌",
@@ -11289,5 +11316,20 @@
     "via_node": "连接途径",
     "via_node_value": "中继节点 {name}",
     "via_node_note": "它所在的站点无法访问互联网，因此只能通过这个中继节点连接到这台服务器。"
+  },
+  "recordings": {
+    "err_off": "此计算机的录制已关闭。",
+    "err_storage_full": "录制存储已满。请删除录制，或在“设置 > 录制”中提高大小上限。",
+    "err_storage_unreachable": "服务器无法写入录制存储。请在“设置 > 录制”中检查存储。",
+    "err_not_found": "此录制不存在或已被删除。",
+    "err_ended": "此录制已结束。",
+    "err_piece_order": "录制的一部分在途中丢失。查看器会重新发送。",
+    "err_piece_too_large": "录制的一部分过大。",
+    "err_not_yours": "只有开始此录制的会话才能向其中添加内容。",
+    "err_key_missing": "无法读取录制密钥，因此无法加密录制。请检查数据库旁的 recordings.key 文件。",
+    "err_device_missing": "请指定要录制的计算机。",
+    "err_device_not_found": "此计算机不存在。",
+    "err_bad_kind": "服务器不认识这种录制。",
+    "err_bad_date": "请按 YYYY-MM-DD 格式输入日期。"
   }
 }
