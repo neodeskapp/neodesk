@@ -250,7 +250,9 @@ describe('one set of fields for both stores', () => {
 			revision: '1'
 		});
 		render(BrandingTab);
-		await vi.waitFor(() => expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull());
+		await vi.waitFor(() =>
+			expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull()
+		);
 		await screen.findByLabelText('client_branding.support_contact');
 		// The page says the clients show another name until a name is saved here
 		await vi.waitFor(() =>
