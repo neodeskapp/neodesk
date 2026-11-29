@@ -163,6 +163,8 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'email-smtp-pass': 'smtp password passwort kennwort',
 	'email-smtp-from': 'sender from absender',
 	'email-smtp-alert': 'alerts notifications warnungen benachrichtigungen',
+	'email-mail-intake':
+		'tickets by email mail intake imap mailbox inbox support address helpdesk tickets per e-mail postfach posteingang support-adresse',
 	// Time
 	'time-billing-timezone': 'timezone tz zeitzone',
 	'time-clock-ntp-servers': 'ntp clock sync zeitsynchronisation',

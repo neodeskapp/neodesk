@@ -8,7 +8,8 @@
   whether mail works now with Test connection (an action that checks the
   saved server), and what sends email. Below it (MailsPanel): the sender
   name and footer of the mails, a preview of each mail with "Send me this
-  mail", and the addresses that turned a notification off.
+  mail", and the addresses that turned a notification off. Between them
+  (MailIntakePanel): the mailboxes that open tickets from mails.
 -->
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
@@ -36,6 +37,7 @@
 	import { emailProblem, smtpProblems, splitEmails, type SmtpValues } from '../email.ts';
 	import { sourceInfo, sourceRow } from '../sources.ts';
 	import '../side-rows.css';
+	import MailIntakePanel from './MailIntakePanel.svelte';
 	import MailsPanel from './MailsPanel.svelte';
 
 	const allowed = can('server.config');
@@ -418,6 +420,7 @@
 					{/snippet}
 				</SettingRow>
 			</SettingsGroup>
+			<MailIntakePanel smtpReady={configured} />
 			<MailsPanel />
 		{/if}
 	</SettingsBody>
