@@ -793,9 +793,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#ff5500",
-       "accentBlueHover": "#d94800",
-       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
+       "accentBlue": "#bf4000",
+       "accentBlueHover": "#a23600",
+       "accentBlueMuted": "rgba(191, 64, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -1661,9 +1661,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#ff5500",
-       "accentBlueHover": "#d94800",
-       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
+       "accentBlue": "#bf4000",
+       "accentBlueHover": "#a23600",
+       "accentBlueMuted": "rgba(191, 64, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -2611,9 +2611,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#ff5500",
-       "accentBlueHover": "#d94800",
-       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
+       "accentBlue": "#bf4000",
+       "accentBlueHover": "#a23600",
+       "accentBlueMuted": "rgba(191, 64, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -3818,9 +3818,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#ff5500",
-       "accentBlueHover": "#d94800",
-       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
+       "accentBlue": "#bf4000",
+       "accentBlueHover": "#a23600",
+       "accentBlueMuted": "rgba(191, 64, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",

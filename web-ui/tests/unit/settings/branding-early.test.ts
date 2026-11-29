@@ -186,3 +186,26 @@ describe('the appearance fields', () => {
 		await vi.waitFor(() => expect(form()).toBeEnabled());
 	}, 20_000);
 });
+
+describe('the form', () => {
+	// Chromium loses the box of a row when a node inside a group's rows is
+	// removed in the frame in which another child of the same fieldset gets
+	// display: none (BrandingTab.svelte; e2e/settings.spec.ts walks it in a
+	// browser). So nothing that is shown and hidden, and no group, is a child
+	// of the fieldset itself.
+	test.each([
+		['Branding', BrandingTab],
+		['Appearance', AppearanceTab]
+	])(
+		'of the %s tab keeps its groups in a block inside the fieldset',
+		async (_name, tab) => {
+			render(tab);
+			await vi.waitFor(() => expect(form()).toBeEnabled());
+			const children = [...form().children];
+			expect(children.map((el) => el.tagName)).toEqual(['LEGEND', 'DIV']);
+			expect(children[1]).not.toHaveAttribute('hidden');
+			expect(form().querySelectorAll(':scope > div > .settings-group').length).toBeGreaterThan(0);
+		},
+		20_000
+	);
+});
