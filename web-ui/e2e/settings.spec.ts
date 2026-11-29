@@ -191,6 +191,57 @@ test.describe('settings forms (super admin)', () => {
 	});
 });
 
+test.describe('the branding mode and back (admin)', () => {
+	test.use({ role: 'admin' });
+
+	// Chromium lost the box of the mode's row when a node inside it went away
+	// in the frame in which the custom groups were hidden: the row's "Changed,
+	// not saved" line after NeoDesk, your own branding and NeoDesk again. The
+	// row kept its place in the page and drew nothing until the next load.
+	// The groups are no children of the form's fieldset for that
+	// (BrandingTab.svelte). The saved mode is answered as NeoDesk for this
+	// page alone, so the test saves nothing.
+	test('the mode stays on the page when you pick your own branding and go back', async ({ page }) => {
+		await page.route('**/api/settings/branding', async (route) => {
+			if (route.request().method() !== 'GET') return route.fallback();
+			const answer = await route.fetch();
+			const body = (await answer.json()) as Record<string, unknown>;
+			await route.fulfill({ response: answer, json: { ...body, mode: 'neodesk' } });
+		});
+		await page.goto(`${UI}/settings?tab=brand`);
+		await expect(page.locator('.branding-form[aria-busy="false"]')).toBeVisible({ timeout: 20_000 });
+		test.skip(
+			await page.getByRole('radio', { name: 'NeoDesk', exact: true }).isDisabled(),
+			'needs branding.edit'
+		);
+		const neodesk = page.getByRole('radio', { name: 'NeoDesk', exact: true });
+		const own = page.getByRole('radio', { name: 'Your own branding', exact: true });
+		const row = page.locator('#branding-mode-choice');
+		await expect(neodesk).toBeChecked();
+		await expect(page.locator('#branding-identity')).toBeHidden();
+
+		for (let round = 0; round < 2; round++) {
+			await own.check();
+			await expect(page.locator('#branding-identity')).toBeVisible();
+			await expect(row).toContainText('Changed, not saved');
+			await neodesk.check();
+			await expect(page.locator('#branding-identity')).toBeHidden();
+			await expect(row).not.toContainText('Changed, not saved');
+			// The row is still laid out: it has a box, and its radios can be reached
+			await expect(row).toBeVisible();
+			await expect(own).toBeVisible();
+			const box = await row.boundingBox();
+			expect(box?.height ?? 0).toBeGreaterThan(40);
+		}
+		// Undo takes the same way back
+		await own.check();
+		await row.getByRole('button', { name: /^Undo change/ }).click();
+		await expect(neodesk).toBeChecked();
+		await expect(row).toBeVisible();
+		await expect(own).toBeVisible();
+	});
+});
+
 test.describe('settings links and search (admin)', () => {
 	test.use({ role: 'admin' });
 
