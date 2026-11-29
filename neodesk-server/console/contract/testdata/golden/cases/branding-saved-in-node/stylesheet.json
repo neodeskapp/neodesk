@@ -34,8 +34,8 @@
    "body": {
     "kind": "bytes",
     "type": "text/css",
-    "length": 5153,
-    "sha256": "2c8b45368f86c614355530ddd35df3740191205a113b21242536e36d26d09193",
+    "length": 5220,
+    "sha256": "f65f84298469961fd33b9018b24baac6704d7e561f677d5c0569d634f3fd3696",
     "head": ":root {\n    --bg-primary: #141616;\n    --bg-secondary: #1b1e1e;\n    --bg-tertiary: #262a2a;\n    --bg-elevated: #1f2323;\n    --text-primary: #e4e7e7;\n    --text-secondary: #a3abad;\n    --accent-blue: #58a6ff;\n    --accent-blue-hover: #79b8ff;\n    --accent-blue-muted: rgba(88, 166, 255, 0.15);\n    --a"
    }
   },
@@ -73,8 +73,8 @@
    "body": {
     "kind": "bytes",
     "type": "text/css",
-    "length": 5153,
-    "sha256": "2c8b45368f86c614355530ddd35df3740191205a113b21242536e36d26d09193",
+    "length": 5220,
+    "sha256": "f65f84298469961fd33b9018b24baac6704d7e561f677d5c0569d634f3fd3696",
     "head": ":root {\n    --bg-primary: #141616;\n    --bg-secondary: #1b1e1e;\n    --bg-tertiary: #262a2a;\n    --bg-elevated: #1f2323;\n    --text-primary: #e4e7e7;\n    --text-secondary: #a3abad;\n    --accent-blue: #58a6ff;\n    --accent-blue-hover: #79b8ff;\n    --accent-blue-muted: rgba(88, 166, 255, 0.15);\n    --a"
    }
   }
