@@ -330,7 +330,12 @@ export class AppearanceForm {
 		const next = brandingFromServer(resp.data);
 		this.fill(next, resp);
 		this.readability = resp.readability;
-		applyToConsole(inEffect(brandingPayload(next), resp.mode), revision ?? resp.revision);
+		this.show(next, revision ?? resp.revision);
+	}
+
+	/** Make the console follow an appearance the server has stored, as the server puts it in effect */
+	show(next: BrandingValues, revision?: string | number | null): void {
+		applyToConsole(inEffect(brandingPayload(next), this.mode, this.canHidePoweredBy), revision);
 	}
 
 	refusedAt(path: string): string | undefined {
@@ -440,7 +445,9 @@ export class AppearanceForm {
 		if (changed('appName')) out.company_name = String(values.appName ?? '').trim();
 		if (changed('colors.accentBlue')) out.accent_color = String(values['colors.accentBlue'] ?? '').trim();
 		const logo = this.pendingLogo;
-		if (logo && fitsClient(logo)) out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
+		// A file picked before the logo became a text, an icon or SVG code is no logo of the brand
+		if (logo && fitsClient(logo) && values.logoType === 'image')
+			out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
 		return out;
 	}
 
@@ -491,7 +498,7 @@ export class AppearanceForm {
 			this.canHidePoweredBy = !!resp.canHidePoweredBy;
 			this.files = {};
 			Object.assign(this.draft.values, NO_UPLOADS);
-			applyToConsole(inEffect(payload, resp.mode), resp.revision);
+			applyToConsole(inEffect(payload, resp.mode, this.canHidePoweredBy), resp.revision);
 			// Saved: if the tab's own part fails next, these are not unsaved any more
 			const saved: Record<string, unknown> = {};
 			for (const [k, v] of Object.entries($state.snapshot(this.draft.values))) if (own(k)) saved[k] = v;
@@ -510,11 +517,25 @@ export class AppearanceForm {
 	}
 }
 
-/** What the console shows of saved settings: in NeoDesk mode NeoDesk's branding, with the theme that was saved */
-function inEffect(payload: Record<string, unknown>, mode: BrandingMode): Record<string, unknown> {
-	return mode === 'custom'
-		? payload
-		: { ...brandingPayload(brandingFromServer({})), themeMode: payload.themeMode };
+/**
+ * What the console shows of saved settings, as the server puts them in
+ * effect (inEffect in console/branding/mode.go): in NeoDesk mode NeoDesk's
+ * branding with the theme that was saved (system for the custom theme); in
+ * custom mode the settings, with
+ * the "Powered by NeoDesk" line on whatever is stored unless this server
+ * may hide it.
+ */
+function inEffect(
+	payload: Record<string, unknown>,
+	mode: BrandingMode,
+	canHide: boolean
+): Record<string, unknown> {
+	if (mode !== 'custom') {
+		// The custom theme is the hoster's colours: NeoDesk mode shows the system theme for it
+		const themeMode = payload.themeMode === 'custom' ? 'system' : payload.themeMode;
+		return { ...brandingPayload(brandingFromServer({})), themeMode };
+	}
+	return canHide ? payload : { ...payload, showPoweredBy: 'true', agentShowPoweredBy: 'true' };
 }
 
 /** The fields and reasons of a refused save ({fields: [{field, message}]}) */

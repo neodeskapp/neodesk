@@ -24,7 +24,7 @@ import (
 // modeNeutral are the settings that are no part of a brand. They apply in
 // both modes, and a server that changed only these is not customised.
 var modeNeutral = map[string]bool{
-	"themeMode":               true, // light, dark or the visitor's own: all three are NeoDesk's palettes
+	"themeMode":               true, // light, dark or the visitor's own: all three are NeoDesk's palettes (inEffect for "custom")
 	"appearanceSchemaVersion": true,
 }
 
@@ -51,6 +51,14 @@ func customised(stored *Object) bool {
 // inEffect returns the settings in effect for stored settings in a mode.
 // hide is the gate's answer: whether this server may hide the badge.
 //
+// The theme applies in both modes, but only light, dark and system: the
+// custom theme is the hoster's colours, which NeoDesk mode does not apply.
+// With it stored, NeoDesk mode shows the default theme, the visitor's own.
+// (The stylesheet would lay the empty default colours over the dark
+// palette otherwise, and a console with a light custom theme would turn
+// dark at the switch to NeoDesk mode.) The stored theme stays, and is back
+// with custom mode.
+//
 // showPoweredBy and agentShowPoweredBy, the two switches of the "Powered
 // by NeoDesk" line, are on in both results: by default in NeoDesk mode,
 // where the line is NeoDesk's own version line, and forced in custom mode.
@@ -63,6 +71,9 @@ func inEffect(stored *Object, mode string, hide bool) *Object {
 			if value, ok := stored.Get(key); ok {
 				out.Set(key, value)
 			}
+		}
+		if normalizeThemeMode(property(out, "themeMode")) == "custom" {
+			out.Set("themeMode", property(DefaultBranding(), "themeMode"))
 		}
 		return out
 	}

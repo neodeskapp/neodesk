@@ -94,6 +94,13 @@
 				},
 				save: async (v, _before, merged) => {
 					const now = v as unknown as ClientValues;
+					// What the tab's own fields give the client app goes into the draft
+					// before it is sent: when this save fails after the appearance was
+					// stored, they stay listed as unsaved and the next Save sends them
+					if (merged.company_name !== undefined) setValue('client.company_name', merged.company_name);
+					if (merged.accent_color !== undefined)
+						setValue('client.accent_color', merged.accent_color || DEFAULT_ACCENT);
+					if (merged.logo) setValue('client.logo', merged.logo);
 					const body = {
 						company_name: merged.company_name ?? now['client.company_name'],
 						support_contact: now['client.support_contact'],
@@ -110,10 +117,6 @@
 						);
 					});
 					revision = saved.revision;
-					// What the client app has now, without a row of its own
-					setValue('client.company_name', body.company_name);
-					setValue('client.accent_color', body.accent_color || DEFAULT_ACCENT);
-					setValue('client.logo', body.logo);
 				}
 			},
 			{ ...valuesOf(b) },

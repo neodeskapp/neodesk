@@ -78,7 +78,7 @@
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
-	import { AppearanceForm, applyToConsole } from '../appearance-form.svelte.ts';
+	import { AppearanceForm } from '../appearance-form.svelte.ts';
 	import {
 		COLOR_GROUPS,
 		brandingFromServer,
@@ -159,8 +159,27 @@
 			usePalette(lookPalette(prev));
 	}
 
+	/**
+	 * The default theme as the row shows it. The custom theme is the
+	 * hoster's colours: NeoDesk mode does not apply them and shows the
+	 * system theme while it is the stored one (inEffect in
+	 * console/branding/mode.go), so the row says System and leaves the
+	 * choice out. Picking a theme there replaces the stored one.
+	 */
+	const shownMode = $derived<ThemeMode>(
+		form.mode !== 'custom' && v.themeMode === 'custom' ? 'system' : v.themeMode
+	);
+
 	const previewPalette = $derived.by(() => {
-		if (v.themeMode !== 'custom') return lookPalette(v.themeMode);
+		// In NeoDesk mode the stored colours are not used
+		if (form.mode !== 'custom') return lookPalette(shownMode);
+		if (v.themeMode !== 'custom') {
+			// the accent colour is the brand's: it applies in every theme
+			const accent = v.colors.accentBlue;
+			return isHex(accent)
+				? { ...lookPalette(v.themeMode), accentBlue: accent.trim() }
+				: lookPalette(v.themeMode);
+		}
 		const out: Record<string, string> = { ...lookPalette('light') };
 		for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
 		return out;
@@ -344,7 +363,7 @@
 			if (r.data) {
 				const next = brandingFromServer(r.data);
 				form.fill(next);
-				applyToConsole(brandingPayload(next), r.revision);
+				form.show(next, r.revision);
 			} else {
 				await form.reloadFromServer(r.revision);
 			}
@@ -528,14 +547,15 @@
 			'The console with the choices on this page. After you save, everyone sees them the next time they load a page.'
 		)}
 	</p>
+	<!-- In NeoDesk mode the console shows NeoDesk's own branding -->
 	<ThemePreview
 		palette={previewPalette}
-		mode={v.themeMode}
-		name={v.appName}
-		logoType={v.logoType}
-		logoSrc={v.logoUrl}
-		fontHeading={v.fontHeading}
-		fontBody={v.fontBody}
+		mode={shownMode}
+		name={custom ? v.appName : 'NeoDesk'}
+		logoType={custom ? v.logoType : 'default'}
+		logoSrc={custom ? v.logoUrl : ''}
+		fontHeading={custom ? v.fontHeading : ''}
+		fontBody={custom ? v.fontBody : ''}
 	/>
 {/snippet}
 
@@ -634,22 +654,24 @@
 				{...edit('themeMode')}
 			>
 				{#snippet control(f)}
-					<!-- Four short choices in one line; what the picked one does is the line under them -->
+					<!-- Short choices in one line; what the picked one does is the line under them -->
 					<ChoiceSegments
 						id={f.id}
 						labelledby={f.labelledby}
 						describedby={[f.describedby, 'theme-mode-what'].filter(Boolean).join(' ')}
 						disabled={!canEdit}
-						value={v.themeMode}
+						value={shownMode}
 						onchange={(mode) => onMode(mode as ThemeMode)}
 						options={[
 							{ value: 'system', label: t('theme.auto') },
 							{ value: 'light', label: t('theme.light') },
 							{ value: 'dark', label: t('theme.dark') },
-							{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }
+							...(custom
+								? [{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }]
+								: [])
 						]}
 					/>
-					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[v.themeMode])}</p>
+					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[shownMode])}</p>
 				{/snippet}
 			</SettingRow>
 			<div class="custom-row" hidden={!customShown.on}>
