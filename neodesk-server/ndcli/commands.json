@@ -6074,6 +6074,16 @@
      "field": "session_id"
     },
     {
+     "name": "held",
+     "in": "query",
+     "type": "string",
+     "help": "true: only recordings under a legal hold, false: only those without one",
+     "enum": [
+      "true",
+      "false"
+     ]
+    },
+    {
      "name": "limit",
      "in": "query",
      "type": "int",
@@ -6096,11 +6106,13 @@
     "kind",
     "state",
     "duration_ms",
-    "size"
+    "size",
+    "held"
    ],
    "examples": [
     "neodesk recordings list --device reception --from 2026-11-01",
-    "neodesk recordings list --person anna --json"
+    "neodesk recordings list --person anna --json",
+    "neodesk recordings list --held true"
    ]
   },
   {
@@ -6142,7 +6154,46 @@
     }
    ],
    "permission": "recording.delete",
-   "destructive": true
+   "destructive": true,
+   "description": "A recording under a legal hold is refused until the hold is lifted (recordings release)."
+  },
+  {
+   "name": "recordings hold",
+   "summary": "Put a recording on legal hold, with a reason, or change the reason of a hold.",
+   "route": "PUT /api/recordings/{id}/hold",
+   "description": "A held recording is kept past its retention and can't be deleted until the hold is lifted. Setting and changing a hold are in the audit log with the reason.",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "reason",
+     "in": "body",
+     "type": "string",
+     "help": "why the recording is held, at most 500 characters",
+     "required": true
+    }
+   ],
+   "permission": "recording.hold",
+   "examples": [
+    "neodesk recordings hold 3f2a... --reason \"Case 2026-17, keep until the court decides\""
+   ]
+  },
+  {
+   "name": "recordings release",
+   "summary": "Lift the legal hold of a recording: its retention applies again and it can be deleted.",
+   "route": "DELETE /api/recordings/{id}/hold",
+   "description": "Lifting a hold is in the audit log with the reason the hold had.",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.hold"
   },
   {
    "name": "recordings rule",
