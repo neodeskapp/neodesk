@@ -173,9 +173,27 @@ func (h *handlers) requiredPassword(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Password change error:", err)
 		return
 	}
-	if setupDue && !current.TOTPEnabled.True() {
-		h.holdForSetup(w, r, who.ID, sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage}, meta)
+	passkeyDue, err := h.passkeySetupDueFor(r, who.id)
+	if err != nil {
+		h.serverError(w, r, "Password change error:", err)
 		return
+	}
+	// A role that must sign in with a passkey adds one; otherwise an
+	// account without a second factor sets up the app where it is required
+	if passkeyDue {
+		h.holdForPasskeySetup(w, r, who, meta)
+		return
+	}
+	if setupDue {
+		has, err := h.authn.HasTwoFactor(ctx, who.id)
+		if err != nil {
+			h.serverError(w, r, "Password change error:", err)
+			return
+		}
+		if !has {
+			h.holdForSetup(w, r, who.ID, sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage}, meta)
+			return
+		}
 	}
 	h.finishSignIn(w, r, who, meta, "Password changed at sign-in")
 }

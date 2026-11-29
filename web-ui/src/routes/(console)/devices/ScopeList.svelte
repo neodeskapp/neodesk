@@ -34,6 +34,8 @@
 		scope: Scope;
 		canManage: boolean;
 		canBilling: boolean;
+		/** Device passwords of a folder's or group's computers (device.password_set) */
+		canPasswords?: boolean;
 		/** A device row is being dragged (entries that take it are marked on hover) */
 		dragging: boolean;
 		onscope: (scope: Scope) => void;
@@ -44,6 +46,7 @@
 		oneditgroup: (g: DeviceGroup) => void;
 		ondeletegroup: (g: DeviceGroup) => void;
 		onbilling: (g: DeviceGroup) => void;
+		onpasswords?: (target: { type: 'folder' | 'group'; id: string; name: string }) => void;
 		ondrop: (target: DropTarget, deviceId: string) => void;
 	}
 
@@ -54,6 +57,7 @@
 		scope,
 		canManage,
 		canBilling,
+		canPasswords = false,
 		dragging,
 		onscope,
 		onnewfolder,
@@ -63,6 +67,7 @@
 		oneditgroup,
 		ondeletegroup,
 		onbilling,
+		onpasswords,
 		ondrop
 	}: Props = $props();
 
@@ -198,6 +203,13 @@
 							bind:open={() => menuFor === `f${f.id}`, (v) => setMenu(`f${f.id}`, v)}
 						>
 							<MenuItem icon={ICONS.edit} onselect={() => oneditfolder(f)}>{t('actions.edit')}</MenuItem>
+							{#if canPasswords && onpasswords}
+								<MenuItem
+									icon={ICONS.password}
+									onselect={() => onpasswords({ type: 'folder', id: String(f.id), name: f.name })}
+									>{t('devices.device_password_bulk_action')}</MenuItem
+								>
+							{/if}
 							<MenuDivider />
 							<MenuItem icon={ICONS.delete} danger onselect={() => ondeletefolder(f)}
 								>{t('actions.delete')}</MenuItem
@@ -248,6 +260,13 @@
 								>
 							{/if}
 							<MenuItem icon={ICONS.edit} onselect={() => oneditgroup(g)}>{t('actions.edit')}</MenuItem>
+							{#if canPasswords && onpasswords}
+								<MenuItem
+									icon={ICONS.password}
+									onselect={() => onpasswords({ type: 'group', id: guid, name: g.name ?? '' })}
+									>{t('devices.device_password_bulk_action')}</MenuItem
+								>
+							{/if}
 							<MenuDivider />
 							<MenuItem icon={ICONS.delete} danger onselect={() => ondeletegroup(g)}
 								>{t('actions.delete')}</MenuItem

@@ -43,6 +43,9 @@ var securityEvents = []struct {
 	{"user_disabled", false},
 	{"user_enabled", false},
 	{"impersonation_started", false},
+	{"passkey_added", true},
+	{"passkey_removed", true},
+	{"passkey_removed_by_admin", false},
 }
 
 // securityEvent is one entry of the history.

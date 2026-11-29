@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=7c0e968ad05541b7"
+      "stringsUrl": "/api/console/strings/ar?v=eaf42467a03700b2"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=7c0e968ad05541b7"
+      "stringsUrl": "/api/console/strings/ar?v=eaf42467a03700b2"
      },
      "nav": [
       {
@@ -2123,7 +2123,10 @@
       "recording.view",
       "recording.download",
       "recording.delete",
-      "recording.manage"
+      "recording.manage",
+      "device.password_set",
+      "device.password_use",
+      "device.password_view"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

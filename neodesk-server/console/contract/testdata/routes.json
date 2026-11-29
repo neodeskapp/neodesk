@@ -863,6 +863,18 @@
   {"id":"GET /api/panel/companion/setup","method":"GET","path":"/api/panel/companion/setup","app":"console","group":"silent-install","csrf":"gate","file":"console/routes/silentinstall/routes.go"},
   {"id":"POST /api/panel/companion/installer","method":"POST","path":"/api/panel/companion/installer","app":"console","group":"silent-install","csrf":"gate","file":"console/routes/silentinstall/routes.go"},
   {"id":"GET /api/support/companion-offer","method":"GET","path":"/api/support/companion-offer","app":"console","group":"silent-install","csrf":"gate","file":"console/routes/onboard/feedback.go"},
-  {"id":"PUT /api/support/companion-offer","method":"PUT","path":"/api/support/companion-offer","app":"console","group":"silent-install","csrf":"gate","file":"console/routes/onboard/feedback.go"}
+  {"id":"PUT /api/support/companion-offer","method":"PUT","path":"/api/support/companion-offer","app":"console","group":"silent-install","csrf":"gate","file":"console/routes/onboard/feedback.go"},
+  {"id":"GET /api/auth/passkeys","method":"GET","path":"/api/auth/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/register/options","method":"POST","path":"/api/auth/passkeys/register/options","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/register","method":"POST","path":"/api/auth/passkeys/register","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"PATCH /api/auth/passkeys/:id","method":"PATCH","path":"/api/auth/passkeys/:id","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"DELETE /api/auth/passkeys/:id","method":"DELETE","path":"/api/auth/passkeys/:id","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/signin/options","method":"POST","path":"/api/auth/passkeys/signin/options","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/signin","method":"POST","path":"/api/auth/passkeys/signin","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/confirm/options","method":"POST","path":"/api/auth/passkeys/confirm/options","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"POST /api/auth/passkeys/confirm","method":"POST","path":"/api/auth/passkeys/confirm","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
+  {"id":"GET /api/users/:id/passkeys","method":"GET","path":"/api/users/:id/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/users/security.go"},
+  {"id":"GET /api/settings/passkeys","method":"GET","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"},
+  {"id":"PUT /api/settings/passkeys","method":"PUT","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"}
  ]
 }

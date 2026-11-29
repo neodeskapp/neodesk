@@ -886,6 +886,31 @@ type Database interface {
 	MarkDeviceSealedSignin(deviceID, source, at string) (bool, error)
 	DeviceSealedSignin(deviceID string) (bool, error)
 
+	// Device passwords set from the console (DevicePassword): nil when
+	// there is none; Save writes every field. Ack applies what the device
+	// reported for serial (DevicePasswordApplied, Changed or Refused) and
+	// returns the row and whether it changed; a confirmed clear deletes
+	// the row.
+	GetDevicePassword(deviceID string) (*DevicePassword, error)
+	SaveDevicePassword(p *DevicePassword) error
+	DeleteDevicePassword(deviceID string) (bool, error)
+	ListDevicePasswords() ([]*DevicePassword, error)
+	MarkDevicePasswordDelivered(deviceID string, serial int64, at string) error
+	AckDevicePassword(deviceID string, serial int64, state, reason, at string) (*DevicePassword, bool, error)
+	// Device password policies of a device, group (guid), folder (id) or
+	// organization (id), and the devices of such a target
+	GetDevicePasswordPolicy(targetType, targetID string) (*DevicePasswordPolicy, error)
+	SaveDevicePasswordPolicy(p *DevicePasswordPolicy) error
+	DeleteDevicePasswordPolicy(targetType, targetID string) (bool, error)
+	ListDevicePasswordPolicies() ([]*DevicePasswordPolicy, error)
+	DevicePasswordTargetDevices(targetType, targetID string) ([]string, error)
+	// DeviceMembershipsOf is the folder, groups and organizations of a device
+	DeviceMembershipsOf(deviceID string) (DeviceMemberships, error)
+	// DeviceSessionEndedSince reports whether a session to the device
+	// ended after since (the server saw the relay end, or the device
+	// reported the connection closed)
+	DeviceSessionEndedSince(deviceID string, since time.Time) (bool, error)
+
 	// Organizations' device passwords sealed with another key than keyID
 	// (full rows), and their move to keyID in one transaction: a row
 	// changes only while it still has its old key id; the count is the

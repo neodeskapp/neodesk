@@ -54,6 +54,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
@@ -602,6 +603,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err := authn.EnsureAccountTables(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// The accounts' passkeys and security keys
+	if err := passkeys.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
 	// End dates, inactivity exceptions and email address changes
 	if err := lifecycle.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
@@ -777,6 +782,26 @@ func (s *Server) Early() *kit.Router { return s.early }
 // session the console vouched for gets its end in the audit log, with how
 // long it ran.
 func (s *Server) RelayEnded(uuid string) { s.deps.Unattended.End(uuid) }
+
+// DevicePasswordEvent writes an audit entry of device passwords set from
+// the console that the server's API made: what a device reported, a use
+// to connect, a change a policy made. actor is the account's username, ""
+// for the server itself.
+func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	ctx := context.Background()
+	var user int64
+	if actor != "" && s.deps.Authn != nil {
+		if a, err := s.deps.Authn.UserByUsername(ctx, actor); err == nil && a != nil {
+			user = a.ID.V
+		}
+	}
+	if err := s.deps.Audit.Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
 
 // Deps is what the route groups were registered with.
 func (s *Server) Deps() *kit.Deps { return s.deps }

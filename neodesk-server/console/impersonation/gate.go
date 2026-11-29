@@ -82,6 +82,7 @@ var deniedRoutes = map[string]string{
 	"/api/users/me/sessions":        "signed-in devices",
 	"/api/auth/sessions":            "signed-in devices",
 	"/api/users/me/security-events": "sign-in history",
+	"/api/auth/passkeys":            "passkeys",
 	// The person's API tokens
 	"/api/panel/api-tokens":             "API tokens",
 	"/api/panel/api-tokens/current":     "API tokens",

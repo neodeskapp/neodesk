@@ -138,6 +138,9 @@
        "device.connection_mode",
        "device.delete",
        "device.edit",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -288,6 +291,9 @@
        "device.connection_mode",
        "device.delete",
        "device.edit",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -399,6 +405,9 @@
        "device.connection_mode",
        "device.delete",
        "device.edit",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -490,7 +499,10 @@
        "recording.view",
        "recording.download",
        "recording.delete",
-       "recording.manage"
+       "recording.manage",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view"
       ]
      },
      "success": true

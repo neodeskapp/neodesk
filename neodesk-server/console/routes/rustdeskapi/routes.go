@@ -100,6 +100,7 @@ func Register(d *kit.Deps) {
 	r.Get("/api/audit", h.summary)
 	r.Post("/api/ab/personal", h.saveAddressBook("personal"))
 	r.Get("/api/ab/tags", h.addressBookTags)
+	r.Post("/api/device-password/answer", h.devicePasswordAnswer, auth)
 	r.Get("/api/users", h.users, unlessBearer)
 	r.Get("/api/peers", h.peers, unlessBearer)
 	r.All("/api/peers/list", h.peersList, auth)

@@ -27,6 +27,7 @@ var deviceRows = []struct{ table, column, insert string }{
 	{"device_telemetry_snapshots", "device_id", `INSERT INTO device_telemetry_snapshots (device_id, kind) VALUES (?, 'os')`},
 	{"device_telemetry_commands", "device_id", `INSERT INTO device_telemetry_commands (device_id, command, expires_at) VALUES (?, 'ping', '2030-01-01T00:00:00Z')`},
 	{"peer_metrics", "peer_id", `INSERT INTO peer_metrics (peer_id) VALUES (?)`},
+	{"device_passwords", "device_id", `INSERT INTO device_passwords (device_id, salt) VALUES (?, 's')`},
 }
 
 func rowCount(t *testing.T, store Database, table, column, id string) int {

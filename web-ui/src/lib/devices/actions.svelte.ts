@@ -147,6 +147,11 @@ export const may = {
 	connectionMode: (d: DeviceLike) => !d.soft_deleted && !d.banned && can('device.connection_mode'),
 	/** Saved sign-in: the computers the viewer connects to, not RDP/VNC targets */
 	signin: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.signin_manage'),
+	/** Device password set from the console: the computers the viewer connects to */
+	devicePassword: (d: DeviceLike) =>
+		!d.soft_deleted &&
+		!d.remote_target &&
+		(can('device.password_set') || can('device.password_view') || can('device.password_use')),
 	/**
 	 * Who may connect without asking is the organization policy's kind of
 	 * right: the server lets only admins with org.edit change it
@@ -490,6 +495,11 @@ export async function editSignin(d: DeviceLike): Promise<boolean> {
 		}
 	});
 	return done === true;
+}
+
+export async function editDevicePassword(d: DeviceLike): Promise<boolean> {
+	if (!may.devicePassword(d)) return false;
+	return (await ask('device-password', { device: d })) === true;
 }
 
 export async function editAccessPolicy(d: DeviceLike): Promise<boolean> {
@@ -1103,6 +1113,12 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
 	if (may.signin(d))
 		manage.push(item('signin', t('devices.signin_action'), ICONS.password, () => editSignin(d)));
+	if (may.devicePassword(d))
+		manage.push(
+			item('device-password', t('devices.device_password_action'), ICONS.password, () =>
+				editDevicePassword(d)
+			)
+		);
 	if (can('device.change_id'))
 		manage.push(item('change-id', t('devices.change_id'), ICONS.rename, () => changeId(d)));
 	if (may.issueToken(d))

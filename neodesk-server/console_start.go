@@ -126,6 +126,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// The end of an unattended session the console vouched for goes to
 	// its audit log (A279)
 	apiSrv.SetRelayEnded(srv.RelayEnded)
+	apiSrv.SetDevicePasswordEvents(func(e api.DevicePasswordEvent) {
+		srv.DevicePasswordEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
+	})
 	// The desktop sign-in through the console sends the app to the
 	// console's page (DECISIONS A276)
 	if mail := srv.Deps().Mail; mail != nil {
@@ -135,6 +138,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	return func() {
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
+		apiSrv.SetDevicePasswordEvents(nil)
 		apiSrv.SetDeviceChat(nil)
 		apiSrv.SetOutsideHandler(nil)
 		setAPIProxy(apiSrv.ListenerHandler())

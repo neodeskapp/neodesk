@@ -165,6 +165,8 @@ func (g *general) serverConfigSources(ctx context.Context, out map[string]settin
 		{"availability_history.enabled", availabilityEnabledKey, savedSwitch, false},
 		{"availability_history.retention_days", availabilityRetentionKey, retention, float64(defaultRetentionDays)},
 		{"two_factor.required", authn.RequireTwoFactorKey, flag, defaultTwoFactorRequired},
+		{"passkeys.signin", authn.PasskeySignInKey, flag, true},
+		{"passkeys.required_roles", authn.PasskeyRequiredRolesKey, func(v any) bool { s, _ := v.(string); return s != "" }, []string{}},
 	} {
 		if source, ok := saved(e.config, e.takes); ok {
 			out[e.key] = settingSource{ValueSource: source, Default: e.def}

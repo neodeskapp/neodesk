@@ -2,6 +2,8 @@ package users
 
 import (
 	"crypto/rand"
+	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"math/big"
 	"net/http"
 	"strings"
@@ -350,7 +352,12 @@ func (h *handlers) resetTwoFactor(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !totpOn(user.TOTPEnabled) {
+	has, err := h.d.Authn.HasTwoFactor(r.Context(), user.ID.V)
+	if err != nil {
+		h.serverError(w, r, "Two-factor reset error:", err)
+		return
+	}
+	if !has {
 		failKey(w, r, http.StatusBadRequest, "users.two_factor_none")
 		return
 	}
@@ -368,13 +375,22 @@ func (h *handlers) resetTwoFactor(w http.ResponseWriter, r *http.Request) {
 	}{true, map[string]bool{"set_up_again": again}})
 }
 
-// clearTwoFactor deletes the account's secret and recovery codes, ends its
-// sessions and access tokens, audits it about the account and mails the
-// person: a reset when the account must set it up again, else turning it
-// off.
+// clearTwoFactor deletes the account's secret, recovery codes and
+// passkeys, ends its sessions and access tokens, audits it about the
+// account and mails the person: a reset when the account must set it up
+// again, else turning it off.
 func (h *handlers) clearTwoFactor(r *http.Request, user *account, again bool) error {
 	if err := h.d.Authn.DisableTOTP(r.Context(), user.ID.V); err != nil {
 		return err
+	}
+	removed, err := passkeys.RemoveAll(r.Context(), h.d.Store, user.ID.V)
+	if err != nil {
+		return err
+	}
+	if removed > 0 {
+		if err := h.d.LogAccountAction(r, user.ID.V, "passkey_removed_by_admin", fmt.Sprintf("Removed %d passkeys of user: %s", removed, user.username())); err != nil {
+			return err
+		}
 	}
 	if err := h.endSessions(r, user.ID.V, false); err != nil {
 		return err
@@ -502,4 +518,36 @@ func (f signInFacts) of(a *account) signInState {
 		out.PasswordResetUntil = &text
 	}
 	return out
+}
+
+type userPasskeysAnswer struct {
+	Success bool               `json:"success"`
+	Data    []passkeys.Passkey `json:"data"`
+}
+
+// userPasskeys answers GET /api/users/{id}/passkeys: the passkeys and
+// security keys of an account, by name, with when they were added and
+// last used. Nothing secret is in them. "Reset two-factor sign-in"
+// removes them.
+func (h *handlers) userPasskeys(w http.ResponseWriter, r *http.Request) {
+	userID, ok := pathID(r)
+	if !ok {
+		invalidID(w, r)
+		return
+	}
+	user, err := accountByID(r.Context(), h.d.Store, userID)
+	if err != nil {
+		h.serverError(w, r, "Account passkeys error:", err)
+		return
+	}
+	if user == nil {
+		failKey(w, r, http.StatusNotFound, "users.not_found")
+		return
+	}
+	list, err := passkeys.New(h.d.Store, nil).List(r.Context(), user.ID.V)
+	if err != nil {
+		h.serverError(w, r, "Account passkeys error:", err)
+		return
+	}
+	answer(w, r, http.StatusOK, userPasskeysAnswer{Success: true, Data: list})
 }

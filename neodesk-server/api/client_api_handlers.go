@@ -62,6 +62,9 @@ type clientHeartbeatRequest struct {
 	Telemetry         json.RawMessage `json:"telemetry"`
 	TelemetryEnvelope json.RawMessage `json:"telemetry_envelope"`
 	NeoDeskEnvelope   json.RawMessage `json:"neodesk_envelope"`
+	// DevicePassword is what the device reports about the password the
+	// console set (device_passwords.go); counts only when verified
+	DevicePassword *devicePasswordReport `json:"device_password"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -275,6 +278,10 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.passwordChangeDue(user) {
 		writePasswordChangeDue(w)
+		return
+	}
+	if s.passkeyDue(user) {
+		writePasskeyDue(w)
 		return
 	}
 
@@ -1069,6 +1076,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		s.rememberSecureClientKey(deviceID, responsePublicKey)
 		s.rememberVerifiedIdentity(deviceID, body)
 		s.processConnectionModeAck(deviceID, body)
+		s.processDevicePasswordReport(deviceID, body.DevicePassword)
 	} else {
 		s.rememberUnverifiedIdentity(deviceID, body)
 	}

@@ -64,3 +64,30 @@ func TestAPIKeyAndUserTimesInUTC(t *testing.T) {
 		near("account last_login", account.LastLogin)
 	})
 }
+
+// TestPeerLastOnlineInUTC: a device's last_online reads back as the
+// moment written on both databases, also when the server process runs in
+// another zone. SQLite stored it as local text and read it as UTC, so a
+// device that went away ten minutes ago looked online on a server east
+// of UTC (BUGS L606).
+func TestPeerLastOnlineInUTC(t *testing.T) {
+	saved := time.Local
+	time.Local = time.FixedZone("plus2", 2*3600)
+	t.Cleanup(func() { time.Local = saved })
+
+	panelGroupStores(t, func(t *testing.T, database Database) {
+		id := fmt.Sprintf("L606%d", time.Now().UnixNano()%1e9)
+		written := time.Now().Add(-10 * time.Minute)
+		if err := database.UpsertPeer(&Peer{ID: id, Hostname: "l606", Status: "ONLINE", LastOnline: written}); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = database.HardDeletePeer(id) })
+		got, err := database.GetPeer(id)
+		if err != nil || got == nil {
+			t.Fatalf("GetPeer: %v %v", got, err)
+		}
+		if d := got.LastOnline.Sub(written); d < -time.Second || d > time.Second {
+			t.Errorf("last_online %s reads back %s away from the %s written", got.LastOnline, d.Round(time.Second), written)
+		}
+	})
+}

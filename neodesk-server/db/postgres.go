@@ -752,6 +752,7 @@ func (pg *PostgresDB) Migrate() error {
 	}
 	statements = append(statements, fleetSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
 	statements = append(statements, postgresSitesSchema...)
+	statements = append(statements, devicePasswordSchema("BIGINT")...)
 
 	for _, stmt := range statements {
 		if _, err := pg.pool.Exec(pg.ctx, stmt); err != nil {
@@ -1155,6 +1156,9 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if _, err := tx.Exec(pg.ctx, `DELETE FROM device_sealed_signin WHERE device_id = $1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(pg.ctx, `DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = $1`, id); err != nil {
 		return err
 	}
 	return tx.Commit(pg.ctx)
@@ -1667,6 +1671,12 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		// The saved sign-in is sealed for the device's ID: it does not open
 		// under another one, so it goes, and so does one the new ID left
 		{`DELETE FROM device_signin WHERE device_id = $1 OR device_id = $2`, []any{oldID, newID}},
+		// So is the console's device password; the device keeps the
+		// password it took, and its policy follows it
+		{`DELETE FROM device_passwords WHERE device_id = $1 OR device_id = $2`, []any{oldID, newID}},
+		{`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = $1 AND EXISTS
+			(SELECT 1 FROM device_password_policies WHERE target_type = 'device' AND target_id = $2)`, []any{newID, oldID}},
+		{`UPDATE device_password_policies SET target_id = $1 WHERE target_type = 'device' AND target_id = $2`, []any{newID, oldID}},
 		// Whether its NeoDesk opens sealed sign-ins stays with the device
 		{`DELETE FROM device_sealed_signin WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = $2)`, []any{newID, oldID}},
@@ -2164,6 +2174,12 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 	if _, err := pg.pool.Exec(pg.ctx,
 		`DELETE FROM org_users WHERE server_user_id = $1 AND server_user_id > 0`, id); err != nil {
 		return fmt.Errorf("db: DeleteUser org cleanup: %w", err)
+	}
+	// The web console's passkeys of the account
+	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = $1`, `DELETE FROM passkey_user_handles WHERE user_id = $1`} {
+		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
 	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)
 	return err

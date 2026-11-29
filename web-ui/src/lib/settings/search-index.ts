@@ -30,7 +30,7 @@ export type IndexRow = readonly [
 	label: string,
 	section: string,
 	hints: readonly string[],
-	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'super_admin'
+	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'device.password_set' | 'super_admin'
 ];
 
 /** Roles and permissions: the role picker, the views and one row per permission */
@@ -1858,16 +1858,58 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['recordings.check_help'],
 		'server.config'
 	],
+	['account', 'passkeys', 'account.passkeys', '', ['account.passkeys_note'], ''],
+	[
+		'auth',
+		'passkey-signin',
+		'settings.passkey_signin',
+		'settings.signin.console_title',
+		['settings.passkey_signin_hint'],
+		'server.config'
+	],
+	[
+		'auth',
+		'passkey-required-roles',
+		'settings.passkey_roles',
+		'settings.signin.console_title',
+		['settings.passkey_roles_hint'],
+		'server.config'
+	],
+	// Rules > Policies: device passwords of the organization's computers
+	[
+		'policies',
+		'pol-device-password-generate',
+		'devices.device_password_policy_generate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_generate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-rotate-days',
+		'devices.device_password_policy_rotate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_rotate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-after-session',
+		'devices.device_password_policy_after_session',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_after_session_hint'],
+		'device.password_set'
+	],
 	...PERMISSION_ROWS
 ];
 
 /** Space-separated element ids per tab or page, for #<id> links into another one */
 export const TAB_IDS: Readonly<Record<string, string>> = {
 	account:
-		'api-tokens confirm-password current-password email email-new new-password password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
+		'api-tokens confirm-password current-password email email-new new-password passkey-new-name passkey-password passkeys password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
 	general:
 		'conn-allow-shared-nat-initiator conn-logged-in-only-initiator conn-mode-p2p conn-mode-relay conn-operator-only-outbound conn-p2p-fallback-ms conn-same-nat-relay connection-diagram connection-diagram-title connection-mode connection-mode-advanced connection-mode-effect connection-mode-fields connection-mode-form connection-mode-info connection-mode-section connection-mode-source connection-mode-title db-path general-form general-save go-server-version metrics-auth metrics-console metrics-db metrics-docs metrics-enabled metrics-endpoints metrics-events metrics-http metrics-http-buckets metrics-ip-allowlist metrics-jobs metrics-listen metrics-public metrics-relay metrics-rendezvous metrics-runtime metrics-settings metrics-token public-api-url public-endpoints public-endpoints-form public-endpoints-title public-relay-server public-server-id server-info server-info-title uptime',
-	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',
+	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group passkey-required-roles passkey-role-global_admin passkey-role-guest_issuer passkey-role-operator passkey-role-server_admin passkey-role-super_admin passkey-role-viewer passkey-signin require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',
 	ldap: 'auth-panel-ldap ldap-advanced ldap-allow-signup ldap-attrs ldap-base-dn ldap-bind ldap-bind-dn ldap-bind-password ldap-bind-search-fields ldap-config-fields ldap-conn-timeout ldap-connection ldap-default-role ldap-direct-bind ldap-direct-bind-dn ldap-direct-bind-fields ldap-enabled ldap-form ldap-group-attr-name ldap-group-base-dn ldap-group-filter ldap-group-role-map ldap-groups ldap-host ldap-port ldap-skip-tls-verify ldap-start-tls ldap-test-btn ldap-test-result ldap-use-tls ldap-user-attr-email ldap-user-attr-id ldap-user-attr-name ldap-user-filter',
 	sso: 'auth-panel-oidc oidc-accounts oidc-advanced oidc-allow-signup oidc-allowed-private-cidrs oidc-authorization-url oidc-auto-discovery oidc-claim-email oidc-claim-groups oidc-claim-name oidc-claim-username oidc-claims oidc-client-id oidc-client-secret oidc-config-fields oidc-default-role oidc-display-name oidc-enabled oidc-form oidc-group-role-map oidc-issuer-url oidc-manual-endpoints oidc-panel-url oidc-prefer-sso oidc-provider oidc-redirect-url oidc-redirect-url-warning oidc-roles oidc-scopes oidc-test-btn oidc-test-result oidc-token-url oidc-use-pkce oidc-userinfo-url',
 	joining:
@@ -1884,7 +1926,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	quicksupport:
 		'qs-companion-offer qs-companion-section qs-feedback-add qs-feedback-enabled qs-feedback-questions qs-feedback-section',
 	policies:
-		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
+		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-device-password-after-session pol-device-password-generate pol-device-password-rotate-days pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
 	'server-backups':
 		'backup-contents-title backup-create backup-create-title backup-danger backup-download-btn backup-download-status backup-part-env backup-part-server_keys backup-prune-now backup-restore backup-restore-title backup-retention-all backup-retention-count backup-retention-input backup-retention-save backup-side-title backup-smb-domain backup-smb-host backup-smb-mount-path backup-smb-password backup-smb-share backup-smb-status backup-smb-test-btn backup-smb-username backup-stat-backend backup-stat-database backup-stat-env backup-stat-folders backup-stat-groups backup-stat-keys backup-stat-settings backup-stat-strategies backup-stat-uploads backup-stat-users backup-stats backup-summary restore-actions restore-database restore-env restore-file-hint restore-file-input restore-godb restore-json-note restore-options restore-options-hint restore-result restore-secrets restore-start-btn restore-status restore-uploads scheduled-backup-destination-type scheduled-backup-details scheduled-backup-enabled scheduled-backup-form scheduled-backup-interval scheduled-backup-panel scheduled-backup-path scheduled-backup-path-group scheduled-backup-retention scheduled-backup-run-btn scheduled-backup-smb-form scheduled-backup-smb-panel scheduled-backup-status scheduled-backup-test-btn scheduled-backup-time scheduled-backup-title smb-title update-backups-list update-backups-panel',
 	'server-updates':

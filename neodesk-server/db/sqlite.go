@@ -720,6 +720,7 @@ func (s *SQLiteDB) migrateSchema() error {
 	}
 	statements = append(statements, fleetSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
 	statements = append(statements, sqliteSitesSchema...)
+	statements = append(statements, devicePasswordSchema("INTEGER")...)
 
 	for _, stmt := range statements {
 		if _, err := s.db.Exec(stmt); err != nil {
@@ -1290,6 +1291,9 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM device_sealed_signin WHERE device_id = ?`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -1936,6 +1940,12 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		// The saved sign-in is sealed for the device's ID: it does not open
 		// under another one, so it goes, and so does one the new ID left
 		{`DELETE FROM device_signin WHERE device_id = ? OR device_id = ?`, []any{oldID, newID}},
+		// So is the console's device password; the device keeps the
+		// password it took, and its policy follows it
+		{`DELETE FROM device_passwords WHERE device_id = ? OR device_id = ?`, []any{oldID, newID}},
+		{`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = ? AND EXISTS
+			(SELECT 1 FROM device_password_policies WHERE target_type = 'device' AND target_id = ?)`, []any{newID, oldID}},
+		{`UPDATE device_password_policies SET target_id = ? WHERE target_type = 'device' AND target_id = ?`, []any{newID, oldID}},
 		// Whether its NeoDesk opens sealed sign-ins stays with the device
 		{`DELETE FROM device_sealed_signin WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = ?)`, []any{newID, oldID}},
@@ -2297,11 +2307,13 @@ func parseTimePtr(ns sql.NullString) *time.Time {
 	return &t
 }
 
+// formatTime writes a time as UTC text, as SQLite's datetime('now') does
+// and parseTime reads it.
 func formatTime(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
-	return t.Format("2006-01-02 15:04:05")
+	return t.UTC().Format("2006-01-02 15:04:05")
 }
 
 // --- User Operations ---
@@ -2491,6 +2503,13 @@ func (s *SQLiteDB) DeleteUser(id int64) error {
 		// org_users may be absent on very old DBs before org migrations.
 		if !strings.Contains(err.Error(), "no such table") {
 			return fmt.Errorf("db: DeleteUser org cleanup: %w", err)
+		}
+	}
+	// The web console's passkeys of the account: an id SQLite hands out
+	// again must not inherit them
+	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = ?`, `DELETE FROM passkey_user_handles WHERE user_id = ?`} {
+		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
 		}
 	}
 	_, err := s.db.Exec(`DELETE FROM users WHERE id=?`, id)

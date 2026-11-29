@@ -306,7 +306,7 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	// The sign-in of an account with a second factor counts as a success
 	// only once the code is right (finishSecondFactor): until then the
 	// failed attempts before it, and wrong codes, keep counting
-	if !user.TOTPRequired && !user.TOTPSetupRequired && !user.PasswordChangeRequired {
+	if !user.TOTPRequired && !user.TOTPSetupRequired && !user.PasswordChangeRequired && !user.PasskeySetupRequired {
 		h.recordAttempt(r, name, true)
 	}
 	// A new password first, then the set-up of a second factor; an account
@@ -332,11 +332,27 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		sess.Set(pendingUser, user)
 		sess.Set(pendingMeta, meta)
 		sess.Set(pendingSince, h.now().UnixMilli())
-		kit.JSON(w, r, http.StatusOK, secondFactorDue{Success: true, TOTPRequired: true})
+		factors, err := h.authn.SecondFactorsOf(r.Context(), user.ID.V)
+		if err != nil {
+			h.serverError(w, r, "Login error:", err)
+			return
+		}
+		due := secondFactorDue{Success: true, TOTPRequired: true}
+		// Without a passkey the methods are the app's code and a recovery
+		// code, what the answer always meant: it stays as it was
+		if factors.Passkeys > 0 {
+			due.Methods = factors.Methods()
+		}
+		kit.JSON(w, r, http.StatusOK, due)
 		return
 	}
 
 	who := accountOf(user)
+	// A role that must sign in with a passkey adds one first
+	if user.PasskeySetupRequired {
+		h.holdForPasskeySetup(w, r, who, meta)
+		return
+	}
 	est, err := h.establish(r, who, meta)
 	replaced := len(est.Ended)
 	if err != nil {
@@ -363,6 +379,11 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 type secondFactorDue struct {
 	Success      bool `json:"success"`
 	TOTPRequired bool `json:"totpRequired"`
+	// Methods are the ways the account can give its second factor:
+	// "passkey", "totp", "recovery" (authn.SecondFactors.Methods), for an
+	// account with a passkey. Without it the page offers the app's code
+	// and a recovery code.
+	Methods []string `json:"methods,omitempty"`
 }
 
 // authenticate checks the credentials of a sign-in with a user name that
@@ -628,6 +649,16 @@ func (h *handlers) finishSecondFactor(w http.ResponseWriter, r *http.Request, wh
 		h.recordAttempt(r, who.username, true)
 		endPending(kit.Session(r))
 		h.beginPasswordChange(w, r, who, meta)
+		return
+	}
+	// A role that must sign in with a passkey adds one now, with its
+	// second factor given
+	if due, err := h.passkeySetupDueFor(r, who.id); err != nil {
+		h.serverError(w, r, "TOTP verify error:", err)
+		return
+	} else if due {
+		endPending(kit.Session(r))
+		h.holdForPasskeySetup(w, r, who, meta)
 		return
 	}
 

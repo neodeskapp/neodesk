@@ -161,6 +161,12 @@
 			icon: ICONS.password,
 			go: () => actions.editSignin(d)
 		},
+		'device-password': {
+			label: t('devices.device_password_action'),
+			desc: t('devices.device_password_action_desc'),
+			icon: ICONS.password,
+			go: () => actions.editDevicePassword(d)
+		},
 		'change-id': {
 			label: t('devices.change_id'),
 			desc: t('device_detail.action_change_id_desc'),

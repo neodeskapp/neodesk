@@ -180,6 +180,9 @@ type Server struct {
 	deviceVault *devicevault.Vault
 	// signinUses are the sessions that used their saved sign-in
 	signinUses signinUses
+	// devicePasswords are the hook and scheduler of device passwords set
+	// from the console (device_passwords.go)
+	devicePasswords devicePasswordState
 	// callerUses are the relay sessions whose quick support or unattended
 	// caller the server vouched for (support_caller.go,
 	// unattended_caller.go), once each, whichever route asks
@@ -814,6 +817,7 @@ func (s *Server) routes() *http.ServeMux {
 	s.onboardRoutes(mux)
 	s.connectAnswerRoutes(mux)
 	s.signinRoutes(mux)
+	s.devicePasswordRoutes(mux)
 	s.supportCallerRoutes(mux)
 	// Fleet tasks, resources, workflows and compliance (fleet_handlers.go)
 	s.fleetRoutes(mux)
@@ -988,6 +992,7 @@ func (s *Server) Start(ctx context.Context) error {
 		return err
 	}
 	s.startFleetScheduler()
+	s.startDevicePasswordScheduler()
 	s.startDerivedListener(useTLS)
 
 	s.wg.Add(1)
@@ -1065,6 +1070,7 @@ func (s *Server) Stop() {
 		s.metricsSrv.Shutdown(ctx)
 	}
 	s.stopFleetScheduler()
+	s.stopDevicePasswordScheduler()
 	s.wg.Wait()
 	log.Printf("[api] Stopped")
 }

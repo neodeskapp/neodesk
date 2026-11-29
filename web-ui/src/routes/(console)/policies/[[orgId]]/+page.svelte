@@ -109,8 +109,12 @@
 	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
+	import DevicePasswordPolicy from '#lib/devices/DevicePasswordPolicy.svelte';
+	import DevicePasswordsSheet from '#lib/devices/DevicePasswordsSheet.svelte';
 
 	const allowed = $derived(isAdminRole(session.user?.role));
+	/** The device passwords sheet of the organization is open */
+	let passwordsOpen = $state(false);
 	const canEdit = $derived(canWrite('org.edit'));
 
 	/* ── Organizations ── */
@@ -813,6 +817,25 @@
 				{#each groupFields(g) as field (field)}{@render row(field)}{/each}
 			</SettingsGroup>
 		{/each}
+
+		{#if can('device.password_set')}
+			<section class="policy-audit" id="pol-device-password" aria-labelledby="pol-device-password-title">
+				<h2 id="pol-device-password-title">{t('devices.device_password_org_title')}</h2>
+				<p class="section-note">{t('devices.device_password_org_desc')}</p>
+				<DevicePasswordPolicy targetType="org" targetId={org.id} idPrefix="pol-device-password" />
+				<div>
+					<Button onclick={() => (passwordsOpen = true)}>{t('devices.device_password_bulk_now')}</Button>
+				</div>
+			</section>
+			{#if passwordsOpen}
+				<DevicePasswordsSheet
+					targetType="org"
+					targetId={org.id}
+					name={org.name}
+					onclose={() => (passwordsOpen = false)}
+				/>
+			{/if}
+		{/if}
 
 		<section class="policy-audit" id="pol-audit" aria-labelledby="pol-audit-title">
 			<h2 id="pol-audit-title">{t('policies.audit_title')}</h2>

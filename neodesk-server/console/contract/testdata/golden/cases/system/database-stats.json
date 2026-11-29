@@ -334,6 +334,14 @@
       },
       {
        "count": 0,
+       "name": "device_password_policies"
+      },
+      {
+       "count": 0,
+       "name": "device_passwords"
+      },
+      {
+       "count": 0,
        "name": "device_sealed_signin"
       },
       {
@@ -479,6 +487,14 @@
       {
        "count": 0,
        "name": "panel_sessions"
+      },
+      {
+       "count": 0,
+       "name": "passkey_credentials"
+      },
+      {
+       "count": 0,
+       "name": "passkey_user_handles"
       },
       {
        "count": 0,

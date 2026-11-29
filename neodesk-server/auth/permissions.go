@@ -29,6 +29,14 @@ const (
 	PermRemoteTargetDelete  = "remote_target.delete"
 	PermRemoteTargetTest    = "remote_target.test"
 
+	// Device passwords set from the console: set, generate, change and
+	// remove them and their policies; connect with them without seeing
+	// them; show them readable. Only the super admins hold them unless a
+	// role is given them.
+	PermDevicePasswordSet  = "device.password_set"
+	PermDevicePasswordUse  = "device.password_use"
+	PermDevicePasswordView = "device.password_view"
+
 	// User management permissions
 	PermUserView   = "user.view"
 	PermUserCreate = "user.create"
@@ -133,6 +141,7 @@ var AllPermissions = []string{
 	PermBrandingEdit,
 	PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
 	PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
+	PermDevicePasswordSet, PermDevicePasswordUse, PermDevicePasswordView,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.

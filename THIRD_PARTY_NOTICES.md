@@ -49,6 +49,17 @@ through:
   and Redis both serve. It brings in `github.com/cespare/xxhash/v2` (MIT
   License) and `go.uber.org/atomic` (MIT License).
 
+Passkeys and security keys (WebAuthn) are checked with:
+
+- `github.com/go-webauthn/webauthn`, copyright the github.com/go-webauthn/webauthn
+  authors, BSD 3-Clause License. It brings in `github.com/go-webauthn/x`
+  (BSD 3-Clause License), `github.com/fxamacker/cbor/v2` (MIT License),
+  `github.com/x448/float16` (MIT License), `github.com/golang-jwt/jwt/v5`
+  (MIT License), `github.com/google/go-tpm` (Apache License 2.0),
+  `github.com/go-viper/mapstructure/v2` (MIT License),
+  `github.com/tinylib/msgp` (MIT License) and `github.com/philhofer/fwd`
+  (MIT License).
+
 `neodesk-server/console/branding/idna_table.go` holds a table of how
 host names outside ASCII are mapped (Unicode 17.0 IDNA mapping, as Node.js
 22 applies it). It is data derived from the Unicode Character Database,

@@ -632,7 +632,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b0ef0146c7607a1f"
+      "stringsUrl": "/api/console/strings/en?v=981be5844bc14fa9"
      },
      "nav": [
       {
@@ -1503,7 +1503,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=b0ef0146c7607a1f"
+      "stringsUrl": "/api/console/strings/en?v=981be5844bc14fa9"
      },
      "nav": [
       {
@@ -2153,7 +2153,10 @@
       "recording.view",
       "recording.download",
       "recording.delete",
-      "recording.manage"
+      "recording.manage",
+      "device.password_set",
+      "device.password_use",
+      "device.password_view"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

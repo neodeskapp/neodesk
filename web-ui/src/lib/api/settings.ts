@@ -364,6 +364,21 @@ export function saveTwoFactorPolicy(required: boolean) {
 	return api(Ok, '/api/settings/two-factor', { method: 'PUT', body: { required } });
 }
 
+/** Settings › Sign-in › Passkeys: sign-in without a password, and the roles that must use a passkey */
+export const PasskeyPolicy = v.looseObject({
+	signin: v.optional(v.boolean(), true),
+	required_roles: v.optional(v.array(v.string()), [])
+});
+export type PasskeyPolicy = v.InferOutput<typeof PasskeyPolicy>;
+
+export async function getPasskeyPolicy(signal?: AbortSignal): Promise<PasskeyPolicy> {
+	return api(wrapped(PasskeyPolicy), '/api/settings/passkeys', { signal });
+}
+
+export function savePasskeyPolicy(body: { signin: boolean; required_roles: string[] }) {
+	return api(Ok, '/api/settings/passkeys', { method: 'PUT', body });
+}
+
 /** Settings › Sign-in › Security notices: which mails people get about their own account */
 export const SecurityNotices = v.looseObject({
 	new_signin: v.optional(v.boolean(), true),

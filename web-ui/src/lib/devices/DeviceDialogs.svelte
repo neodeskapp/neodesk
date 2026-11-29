@@ -19,6 +19,7 @@
 	import RemoteTargetSheet from './dialogs/RemoteTargetSheet.svelte';
 	import MeshTerminalSheet from './dialogs/MeshTerminalSheet.svelte';
 	import PortRelaySheet from './dialogs/PortRelaySheet.svelte';
+	import DevicePasswordSheet from './dialogs/DevicePasswordSheet.svelte';
 </script>
 
 {#each askRequests.items as r (r.id)}
@@ -52,5 +53,7 @@
 		<MeshTerminalSheet {...r.props} settle={r.settle} />
 	{:else if r.kind === 'port-relay'}
 		<PortRelaySheet {...r.props} settle={r.settle} />
+	{:else if r.kind === 'device-password'}
+		<DevicePasswordSheet {...r.props} settle={r.settle} />
 	{/if}
 {/each}

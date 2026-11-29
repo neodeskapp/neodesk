@@ -137,6 +137,38 @@ test.describe('saved sign-in', () => {
 	});
 });
 
+test.describe('device password', () => {
+	test.use({ role: 'super_admin' });
+
+	test('set from the panel, waits for the computer, never shown in the page, then removed', async ({
+		page
+	}) => {
+		await page.goto(`${UI}/devices`);
+		const { deviceId } = await context(page);
+		await page.goto(`${UI}/devices?open=${deviceId}`);
+		const panel = page.getByRole('dialog');
+		await expect(panel.getByRole('tablist')).toBeVisible();
+		await panel.getByRole('tab', { name: 'Actions' }).click();
+		await panel.locator('[data-action-key="device-password"]').click();
+		const sheet = page.getByRole('dialog', { name: /^Device password of / });
+		await expect(sheet).toBeVisible();
+		await expect(sheet.getByText('Not set from the console')).toBeVisible();
+		await expectNoAxeViolations(page);
+		if (process.env.DEVPASS_SHOTS) await sheet.screenshot({ path: 'test-results/devpass-sheet-empty.png' });
+
+		await sheet.getByLabel('New password', { exact: true }).fill('E2e-Made-Up-Device-1');
+		await sheet.getByRole('button', { name: 'Set password' }).click();
+		await expect(sheet.getByText(/^Waiting for the computer/)).toBeVisible();
+		expect(await sheet.innerHTML()).not.toContain('E2e-Made-Up-Device-1');
+		if (process.env.DEVPASS_SHOTS) await sheet.screenshot({ path: 'test-results/devpass-sheet-waiting.png' });
+
+		await sheet.getByRole('button', { name: 'Remove password' }).click();
+		await page.getByRole('dialog').last().getByRole('button', { name: 'Remove password' }).click();
+		await expect(sheet.getByText('Not set from the console')).toBeVisible();
+		await page.keyboard.press('Escape');
+	});
+});
+
 test.describe('devices links', () => {
 	test.use({ role: 'operator' });
 
