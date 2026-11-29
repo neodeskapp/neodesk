@@ -250,7 +250,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTarget
 	}
 	if len(restricted) > 0 {
 		return nil, &fleetTargetError{status: http.StatusForbidden,
-			message: "Support agents take no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
+			message: "NeoDesk Companion takes no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
 	}
 	if len(out.Devices) == 0 {
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "The devices and groups named have no devices", code: "no_devices"}

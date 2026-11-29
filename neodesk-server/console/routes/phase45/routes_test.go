@@ -77,8 +77,8 @@ func TestActivate(t *testing.T) {
 			t.Errorf("server_admin: %d %s", res.Status, res.Body)
 		}
 		audit := strings.Join(w.AuditRows(), "\n")
-		if !strings.Contains(audit, "generic_agent_activated|Activated generic Support Agent agent-1|127.0.0.1|1") ||
-			!strings.Contains(audit, "generic_agent_activated|Activated generic Support Agent agent-2|") || strings.Contains(audit, "agent-3") {
+		if !strings.Contains(audit, "generic_agent_activated|Activated NeoDesk Companion agent-1|127.0.0.1|1") ||
+			!strings.Contains(audit, "generic_agent_activated|Activated NeoDesk Companion agent-2|") || strings.Contains(audit, "agent-3") {
 			t.Errorf("audit log:\n%s", audit)
 		}
 	})

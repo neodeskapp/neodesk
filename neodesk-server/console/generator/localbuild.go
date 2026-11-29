@@ -588,7 +588,16 @@ func (b *localBuilder) packageTarget(ctx context.Context, request any, target *g
 			}
 		}
 	} else {
-		source = filepath.Join(sourceDir, "flutter", "build", "macos", "Build", "Products", "Release", "NeoDesk Client.app")
+		// The app bundle has the client's product name: NeoDesk Companion
+		// or NeoDesk Desktop since the rename, NeoDesk Client before
+		release := filepath.Join(sourceDir, "flutter", "build", "macos", "Build", "Products", "Release")
+		source = filepath.Join(release, "NeoDesk Client.app")
+		for _, name := range []string{"NeoDesk Companion.app", "NeoDesk Desktop.app"} {
+			if exists(filepath.Join(release, name)) {
+				source = filepath.Join(release, name)
+				break
+			}
+		}
 	}
 	if !exists(source) {
 		return "", codeError("local_builder_output_missing:" + source)

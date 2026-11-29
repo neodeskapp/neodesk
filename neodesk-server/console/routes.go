@@ -172,7 +172,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	servermanagement.Register(d)              // routes/server-management.routes.js (beta)
 	serverattestation.Register(d)             // routes/server-attestation.routes.js, with the job that runs the capacity tests
 	phase45.Register(d)                       // routes/phase4_5.routes.js
-	silentinstall.Register(d)                   // Devices › Add › Receiver app: the silent install of the NeoDesk app
+	silentinstall.Register(d)                   // Devices › Add › Silent install: the silent install of NeoDesk Companion
 	pairing.Register(d)                       // routes/pairing.routes.js
 	onboard.Register(d)                       // Add a computer and Quick support: invites, sessions, client packages
 	apitokens.Register(d)                     // API tokens for scripts, the command line and its MCP server

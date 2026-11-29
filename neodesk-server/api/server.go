@@ -830,7 +830,7 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/mesh/devices/{id}/share", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.atDevice(s.handleMeshShareCreate, "mesh"))))
 	mux.HandleFunc("GET /api/mesh/share/validate", s.handleMeshShareValidate)
 
-	// Guest Access Links (temporary RdClient allowlist links)
+	// Guest Access Links (temporary NeoDesk Viewer allowlist links)
 	mux.HandleFunc("POST /api/guest/access-links", s.requirePermission(auth.PermGuestCreate, s.handleGuestAccessCreate))
 	mux.HandleFunc("GET /api/guest/access-links", s.requirePermission(auth.PermGuestCreate, s.handleGuestAccessList))
 	mux.HandleFunc("DELETE /api/guest/access-links/{id}", s.requirePermission(auth.PermGuestCreate, s.handleGuestAccessRevoke))
