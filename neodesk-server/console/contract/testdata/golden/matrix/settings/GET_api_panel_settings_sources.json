@@ -214,7 +214,7 @@
        "default": "open",
        "env_var": "ENROLLMENT_MODE",
        "locked": false,
-       "value_source": "stored"
+       "value_source": "default"
       },
       "passkeys.required_roles": {
        "default": [],
@@ -427,7 +427,7 @@
        "default": "open",
        "env_var": "ENROLLMENT_MODE",
        "locked": false,
-       "value_source": "stored"
+       "value_source": "default"
       },
       "passkeys.required_roles": {
        "default": [],
