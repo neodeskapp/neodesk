@@ -268,6 +268,7 @@ describe('notices, branding and the compact sign-in', () => {
 			['session_replaced', 'auth.signed_out_replaced'],
 			['session_limit', 'auth.signed_out_limit'],
 			['session_revoked', 'auth.signed_out_account_changed'],
+			['session_outside_network', 'auth.signed_out_network'],
 			['session_idle', 'auth.session_expired'],
 			['made_up', 'auth.session_expired']
 		] as const) {

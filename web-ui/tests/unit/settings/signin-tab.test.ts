@@ -6,12 +6,13 @@
  * session days refused at the field (L418), and SESSION_MAX_PER_USER
  * locking "One session per account" (A239), and the Sign in as mail,
  * disabling accounts that don't sign in and the security notices on the
- * same save bar.
+ * same save bar, and the allowed networks (a list CONSOLE_ALLOW_FROM
+ * locks, refused by the server when it leaves out your own address).
  */
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { serve } from './serve.ts';
+import { Reply, serve } from './serve.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 
@@ -25,6 +26,7 @@ const CONSOLE = '/api/settings/console-sessions';
 const IMPERSONATION = '/api/settings/impersonation';
 const INACTIVE = '/api/settings/inactive-accounts';
 const NOTICES = '/api/settings/security-notices';
+const NETWORKS = '/api/settings/console-allow-from';
 
 function routes(extra: Record<string, unknown> = {}) {
 	return serve({
@@ -33,6 +35,13 @@ function routes(extra: Record<string, unknown> = {}) {
 		[`GET ${CONSOLE}`]: { single_session: false, limit: 10, source: 'default', env_value: null },
 		[`GET ${IMPERSONATION}`]: { notice_mail: true },
 		[`PUT ${IMPERSONATION}`]: (body: unknown) => body,
+		[`GET ${NETWORKS}`]: {
+			allow_from: [],
+			source: 'none',
+			env_value: null,
+			saved: [],
+			your_address: '203.0.113.9'
+		},
 		[`GET ${INACTIVE}`]: { days: 0, notice_days: 7, min_days: 14, max_days: 3650 },
 		[`GET ${NOTICES}`]: {
 			new_signin: true,
@@ -264,4 +273,69 @@ describe('Sign in as mail, inactive accounts and security notices on the same sa
 		await save();
 		await vi.waitFor(() => expect(server.sent('PUT', INACTIVE)).toEqual([{ days: 60 }]));
 	}, 30_000);
+});
+
+describe('Allowed networks', () => {
+	const field = () => screen.findByRole('textbox', { name: 'settings.signin.allow_from' });
+
+	test('the list saves one entry per line, and the row names your own address', async () => {
+		const server = routes();
+		render(SignInTab);
+		const box = await field();
+		expect(document.getElementById('console-allow-from')).toHaveTextContent(
+			'settings.signin.allow_from_your_address'
+		);
+		await userEvent.type(box, '203.0.113.9, 192.0.2.0/24{enter}2001:db8::/32');
+		expect(screen.getByRole('region', { name: 'Unsaved changes' })).toHaveTextContent(
+			'settings.signin.allow_from_title: empty → 203.0.113.9, 192.0.2.0/24, 2001:db8::/32'
+		);
+		await save();
+		await vi.waitFor(() =>
+			expect(server.sent('PUT', NETWORKS)).toEqual([
+				{ allow_from: '203.0.113.9\n192.0.2.0/24\n2001:db8::/32' }
+			])
+		);
+		expect(server.sent('PUT', CONSOLE)).toEqual([]);
+	});
+
+	test('a list the server refuses keeps the change and says why', async () => {
+		routes({
+			[`PUT ${NETWORKS}`]: new Reply(
+				{ success: false, error: 'Your own address 203.0.113.9 is not in the list', code: 'would_lock_out' },
+				400
+			)
+		});
+		render(SignInTab);
+		await userEvent.type(await field(), '192.0.2.0/24');
+		await save();
+		const bar = await screen.findByRole('region', { name: 'Unsaved changes' });
+		await vi.waitFor(() => expect(bar).toHaveTextContent('Your own address 203.0.113.9 is not in the list'));
+		expect(bar).toHaveTextContent('1 unsaved change');
+	});
+
+	test('CONSOLE_ALLOW_FROM decides: the field shows its list, read only, and says where it comes from', async () => {
+		routes({
+			[`GET ${NETWORKS}`]: {
+				allow_from: ['192.0.2.0/24', '2001:db8::/32'],
+				source: 'env',
+				env_value: '192.0.2.0/24,2001:db8::/32',
+				saved: ['198.51.100.0/24'],
+				your_address: '192.0.2.7'
+			}
+		});
+		render(SignInTab);
+		const box = await field();
+		expect(box).toBeDisabled();
+		expect(box).toHaveValue('192.0.2.0/24\n2001:db8::/32');
+		expect(document.getElementById('console-allow-from')).toHaveTextContent(
+			'Set in the environment file (CONSOLE_ALLOW_FROM), change it there'
+		);
+	});
+
+	test('a server without the allowed networks shows no row for them', async () => {
+		routes({ [`GET ${NETWORKS}`]: new Reply({ success: false, error: 'Not found' }, 404) });
+		render(SignInTab);
+		await screen.findByRole('checkbox', { name: /One session per account/ });
+		expect(screen.queryByRole('textbox', { name: 'settings.signin.allow_from' })).toBeNull();
+	});
 });
