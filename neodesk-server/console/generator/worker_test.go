@@ -100,7 +100,9 @@ func TestTheWindowsInstallerHasTheClientsName(t *testing.T) {
 		"Acme":                              "Acme",
 		"Müller's \"Support\" $env:x `n 支持": "Müller's \"Support\" $env:x `n 支持",
 		"Line\nbreak'))":                    "Line\nbreak'))",
-		"":                                  "NeoDesk Support Agent",
+		"":                                  "NeoDesk Companion",
+		// the default name before the rename builds under the new one
+		"NeoDesk Support Agent": "NeoDesk Companion",
 	} {
 		script := WindowsInstallerScript(InstallerOptions{InstallService: true, ClientName: name})
 		values := installerValues(script)
@@ -171,7 +173,7 @@ func newBundle(t *testing.T, s *Service, profile *goapi.Object, commit string) *
 		hash = GenerationKey(fingerprint, commit)
 	}
 	b, err := s.CreateBundle(ctx, NewBundle{BundleID: id, Slug: "b" + id, Name: "Test", Branding: stringify(normalized),
-		BrandingHash: hash, ConfigFingerprint: fingerprint, ClientCommit: commit, ProductType: ProductSupport})
+		BrandingHash: hash, ConfigFingerprint: fingerprint, ClientCommit: commit, ProductType: ProductCompanion})
 	must(t, err)
 	return b
 }
@@ -209,7 +211,7 @@ func TestTemplateBuilds(t *testing.T) {
 		bundle := newBundle(t, s, profile, "")
 		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
 
-		wantTxt, _, err := BuildAndSignSupportCustomTxt(CustomTxtOptions{
+		wantTxt, _, err := BuildAndSignCompanionCustomTxt(CustomTxtOptions{
 			AppName: "Acme", Host: "desk.example.com", Relay: "relay.example.com", API: "http://desk.example.com:21114",
 			Key: "PUBKEY", DisableSettings: true, DisableSettingsSet: true,
 		}, testSeed)
@@ -233,8 +235,8 @@ func TestTemplateBuilds(t *testing.T) {
 				platform = "macos"
 			}
 			install, uninstall := UnixInstallerScripts(platform, InstallerOptions{InstallService: true})
-			gotInstall, _ := os.ReadFile(filepath.Join(stage, "install-neodesk-support.sh"))
-			gotUninstall, _ := os.ReadFile(filepath.Join(stage, "uninstall-neodesk-support.sh"))
+			gotInstall, _ := os.ReadFile(filepath.Join(stage, "install-neodesk-companion.sh"))
+			gotUninstall, _ := os.ReadFile(filepath.Join(stage, "uninstall-neodesk-companion.sh"))
 			if string(gotInstall) != install || string(gotUninstall) != uninstall {
 				t.Errorf("%s: installer scripts differ", stage)
 			}
@@ -244,7 +246,7 @@ func TestTemplateBuilds(t *testing.T) {
 		for i := 0; i < 6; i++ {
 			s.Tick(ctx)
 		}
-		if len(stages) != 4 || !strings.HasSuffix(stages[0], "neodesk-support-linux-x64") {
+		if len(stages) != 4 || !strings.HasSuffix(stages[0], "neodesk-companion-linux-x64") {
 			t.Fatalf("tar ran for %v, the host's build first", stages)
 		}
 		builds := buildsByKey(t, s, bundle.BrandingHash)
@@ -257,7 +259,7 @@ func TestTemplateBuilds(t *testing.T) {
 			if p.Platform == "windows" {
 				ext = "zip"
 			}
-			name := "neodesk-support-" + bundle.BrandingHash[:12] + "-" + p.Platform + "-" + p.Arch + "." + ext
+			name := "neodesk-companion-" + bundle.BrandingHash[:12] + "-" + p.Platform + "-" + p.Arch + "." + ext
 			if b == nil || b.Status != "ready" || filepath.Base(b.ArtifactPath) != name || filepath.Dir(b.ArtifactPath) != s.ArtifactDir() {
 				t.Fatalf("%s: %+v", p.Key(), b)
 			}
@@ -292,7 +294,7 @@ func TestTemplateBuilds(t *testing.T) {
 				if got := values["$startupShortcut"]; !strings.HasSuffix(got, `\Startup\Acme Tray.lnk"`) {
 					t.Errorf("%s: the installer removes the tray shortcut %s, the client names it Acme Tray.lnk", p.Key(), got)
 				}
-				root := "neodesk-support-windows-" + p.Arch + "/"
+				root := "neodesk-companion-windows-" + p.Arch + "/"
 				for _, want := range []string{"custom.txt", "neodesk.exe", "Install-NeoDesk.ps1", "Uninstall-NeoDesk.ps1"} {
 					if !names[root+want] {
 						t.Errorf("%s: no %s in the zip: %v", p.Key(), want, names)
@@ -372,7 +374,7 @@ func TestEmbeddedBuild(t *testing.T) {
 		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
 		seed, _ := base64.StdEncoding.DecodeString(testSeed)
 		wantKey := base64.StdEncoding.EncodeToString(ed25519.NewKeyFromSeed(seed).Public().(ed25519.PublicKey))
-		wantTxt, _, err := BuildAndSignSupportCustomTxt(CustomTxtOptions{AppName: "Acme", Host: "desk.example.com", Relay: "desk.example.com",
+		wantTxt, _, err := BuildAndSignCompanionCustomTxt(CustomTxtOptions{AppName: "Acme", Host: "desk.example.com", Relay: "desk.example.com",
 			API: "https://desk.example.com:21114", Key: "PUBKEY", DisableSettings: true, DisableSettingsSet: true}, testSeed)
 		must(t, err)
 		fail := false
@@ -420,7 +422,7 @@ func TestEmbeddedBuild(t *testing.T) {
 				assets = append(assets, goapi.NewObject("name", a.name, "sha256", hex.EncodeToString(sum[:]), "size", float64(len(content)),
 					"platform", a.platform, "arch", "x86_64", "format", "portable"))
 			}
-			manifest := goapi.NewObject("schema_version", float64(1), "sku", ProductSupport, "external_config", false, "client_commit", commit, "assets", assets)
+			manifest := goapi.NewObject("schema_version", float64(1), "sku", ProductCompanion, "external_config", false, "client_commit", commit, "assets", assets)
 			return Result{}, os.WriteFile(filepath.Join(out, "manifest.json"), []byte(stringify(manifest)), 0o644)
 		}
 		startWorker(s)
@@ -682,7 +684,7 @@ func TestSyncSource(t *testing.T) {
 func TestGithubActionsBuildDispatchesMain(t *testing.T) {
 	var dispatched []byte
 	gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
-		if r.Method == http.MethodPost && strings.HasSuffix(r.URL.String(), "/repos/neodeskapp/neodesk-client/actions/workflows/support-build.yml/dispatches") {
+		if r.Method == http.MethodPost && strings.HasSuffix(r.URL.String(), "/repos/neodeskapp/neodesk-client/actions/workflows/companion-build.yml/dispatches") {
 			dispatched, _ = io.ReadAll(r.Body)
 			return reply(204, nil)
 		}
@@ -699,6 +701,58 @@ func TestGithubActionsBuildDispatchesMain(t *testing.T) {
 	}
 	if ref := prop(body, "ref"); ref != "main" {
 		t.Errorf("dispatched ref %v, want main", ref)
+	}
+}
+
+// TestGithubActionsBuildOfAnOlderClient dispatches companion-build.yml,
+// and support-build.yml when the client has no workflow of the new name
+// (a commit from before the rename), and takes the artifact under either
+// name.
+func TestGithubActionsBuildOfAnOlderClient(t *testing.T) {
+	for _, c := range []struct{ workflows, artifact string }{
+		{"companion-build.yml", "neodesk-companion-gen1"},
+		{"support-build.yml", "neodesk-support-gen1"},
+	} {
+		var mu sync.Mutex
+		var dispatched []string
+		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
+			u := r.URL.String()
+			mu.Lock()
+			defer mu.Unlock()
+			for _, wf := range []string{"companion-build.yml", "support-build.yml"} {
+				if r.Method == http.MethodPost && strings.HasSuffix(u, "/actions/workflows/"+wf+"/dispatches") {
+					dispatched = append(dispatched, wf)
+					if strings.Contains(c.workflows, wf) {
+						return reply(204, nil)
+					}
+					return reply(404, []byte(`{"message":"Not Found"}`))
+				}
+			}
+			switch {
+			case strings.Contains(u, "/runs?event=workflow_dispatch"):
+				return reply(200, []byte(`{"workflow_runs":[{"id":7,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z"}]}`))
+			case strings.HasSuffix(u, "/actions/runs/7"):
+				return reply(200, []byte(`{"id":7,"status":"completed","conclusion":"success"}`))
+			case strings.Contains(u, "/actions/runs/7/artifacts"):
+				return reply(200, []byte(`{"artifacts":[{"name":"neodesk-desktop-gen1","archive_download_url":"https://api.github.com/x"},{"name":"`+c.artifact+`","archive_download_url":"https://api.github.com/artifact.zip"}]}`))
+			}
+			return reply(500, nil)
+		}}
+		s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return nil }})
+		_, err := s.runGithubActionsBuild(context.Background(), goapi.NewObject("generationId", "gen1", "clientCommit", "abc"), "", t.TempDir())
+		want := []string{"companion-build.yml"}
+		if c.workflows == "support-build.yml" {
+			want = append(want, "support-build.yml")
+		}
+		if strings.Join(dispatched, " ") != strings.Join(want, " ") {
+			t.Errorf("%s: dispatched %v, want %v", c.workflows, dispatched, want)
+		}
+		// The artifact is found: what fails is its download, which the fake
+		// does not serve
+		if err == nil || ErrorCode(err) == "neodesk_client_workflow_artifact_missing" || strings.Contains(err.Error(), "artifact_missing") ||
+			strings.Contains(err.Error(), "run_not_found") || strings.Contains(err.Error(), "workflow_failed") {
+			t.Errorf("%s: %v, want the artifact %s found", c.workflows, err, c.artifact)
+		}
 	}
 }
 

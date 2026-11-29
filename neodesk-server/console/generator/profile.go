@@ -122,16 +122,16 @@ func (s *Service) FinalizeSupportBranding(ctx context.Context, input any) *goapi
 	branding.Set("use_https", useHTTPS)
 	branding.Set("public_key", pubKey)
 	branding.Set("server_key", pubKey)
-	appName := jsTrim(jsString(or(or(branding.Get("app_name"), branding.Get("company_name")), "NeoDesk Support Agent")))
-	if appName == "" {
-		appName = "NeoDesk Support Agent"
+	appName := jsTrim(jsString(or(or(branding.Get("app_name"), branding.Get("company_name")), DefaultAppName)))
+	if appName == "" || appName == OldDefaultAppName {
+		appName = DefaultAppName
 	}
 	branding.Set("app_name", appName)
 	branding.Set("company_name", jsTrim(jsString(or(branding.Get("company_name"), appName))))
 	branding.Set("product_name", appName)
 	branding.Set("disable_settings", branding.Get("disable_settings") != false)
-	branding.Set("sku", ProductSupport)
-	branding.Set("generator_kind", ProductSupport)
+	branding.Set("sku", ProductCompanion)
+	branding.Set("generator_kind", ProductCompanion)
 	branding.Set("generator_version", float64(2))
 	branding.Set("server", goapi.NewObject("address", address, "api_url", apiServer, "public_key", pubKey))
 	for _, key := range enrollmentKeys {

@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -21,12 +22,15 @@ import (
 // The template module: portable desktop builds of the NeoDesk client
 // without a configuration, downloaded from the client's GitHub releases
 // (or uploaded as the same archive) into
-// DataDir/modules/neodesk-support-generator. A build copies a template,
+// DataDir/modules/neodesk-companion-generator. A build copies a template,
 // adds a signed custom.txt and packs it
-// (services/supportGeneratorModule.js).
+// (services/supportGeneratorModule.js). A module installed before the
+// rename of the app, in modules/neodesk-support-generator, is moved there
+// the first time the folder is asked for.
 
 const (
-	moduleID          = "neodesk-support-generator"
+	moduleID          = "neodesk-companion-generator"
+	oldModuleID       = "neodesk-support-generator"
 	defaultClientRepo = "neodeskapp/neodesk-client"
 	signingSeedName   = "custom-client-signing.seed"
 	minBinarySize     = 32 * 1024
@@ -39,10 +43,31 @@ var requiredTemplates = []string{
 
 var stateStatuses = map[string]bool{"not_installed": true, "downloading": true, "ready": true, "error": true}
 
-// ModuleDir is the module's folder.
+// ModuleDir is the module's folder. The folder of a module installed
+// before the rename is moved to the new name when there is none yet; one
+// that can't be moved stays in use.
 func (s *Service) ModuleDir() string {
-	return filepath.Join(s.opts.DataDir, "modules", moduleID)
+	dir := filepath.Join(s.opts.DataDir, "modules", moduleID)
+	if _, err := os.Lstat(dir); err == nil {
+		return dir
+	}
+	old := filepath.Join(s.opts.DataDir, "modules", oldModuleID)
+	if info, err := os.Lstat(old); err != nil || !info.IsDir() {
+		return dir
+	}
+	moduleMoveMu.Lock()
+	defer moduleMoveMu.Unlock()
+	if _, err := os.Lstat(dir); err == nil {
+		return dir
+	}
+	if err := os.Rename(old, dir); err != nil {
+		return old
+	}
+	return dir
 }
+
+// moduleMoveMu keeps two moves of the old module folder apart.
+var moduleMoveMu sync.Mutex
 
 func (s *Service) moduleStatePath() string { return filepath.Join(s.ModuleDir(), "state.json") }
 

@@ -57,7 +57,7 @@
        "allow_unattended": false,
        "api_port": "21121",
        "api_server": "https://bad host!:21121",
-       "app_name": "NeoDesk Support Agent",
+       "app_name": "NeoDesk Companion",
        "autostart": false,
        "background_color": "#ffffff",
        "capabilities": {
@@ -68,7 +68,7 @@
         "restart": true,
         "terminal": true
        },
-       "company_name": "NeoDesk Support Agent",
+       "company_name": "NeoDesk Companion",
        "contact_email": "",
        "contact_phone": "",
        "contact_url": "javascript:alert(1)",

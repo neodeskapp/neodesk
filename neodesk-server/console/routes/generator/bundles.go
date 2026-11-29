@@ -72,7 +72,7 @@ func serializeBundle(b *gen.Bundle) any {
 		"branding", gen.PublicBrandingView(gen.ParseStoredBranding(b.Branding)),
 		"branding_hash", b.BrandingHash,
 		"revoked", b.IsRevoked(),
-		"legacy", !gen.IsSupportBundle(b.Branding),
+		"legacy", !gen.IsCompanionBundle(b.Branding),
 		"download_count", downloadCount(b),
 		"created_at", timeJSON(b.CreatedAt),
 		"updated_at", timeJSON(b.UpdatedAt),
@@ -136,7 +136,7 @@ func (h *handlers) listBundles(w http.ResponseWriter, r *http.Request) {
 	includeLegacy := jsreq.Query(r, "includeLegacy") == "1"
 	list := []any{}
 	for _, row := range rows {
-		if includeLegacy || gen.IsSupportBundle(row.Branding) {
+		if includeLegacy || gen.IsCompanionBundle(row.Branding) {
 			list = append(list, serializeBundle(row))
 		}
 	}
@@ -193,7 +193,7 @@ func (h *handlers) defaults(w http.ResponseWriter, r *http.Request) {
 		UseHTTPS:   h.serverInfo.DefaultUseHTTPS(),
 		APIPort:    h.serverInfo.DefaultAPIPort(),
 		PublicKey:  string(h.serverInfo.ResolvePublicKey(r.Context())),
-		AppName:    "NeoDesk Support Agent",
+		AppName:    gen.DefaultAppName,
 	}})
 }
 
@@ -389,7 +389,7 @@ func (h *handlers) createBundle(w http.ResponseWriter, r *http.Request) {
 	created, err := h.gen.CreateBundle(ctx, gen.NewBundle{
 		BundleID: bundleID, Slug: slug, Name: name, Branding: gen.Stringify(normalized),
 		BrandingHash: hash, ConfigFingerprint: fingerprint, ClientCommit: commit,
-		CreatedBy: kit.UserID(r), ProductType: gen.ProductSupport,
+		CreatedBy: kit.UserID(r), ProductType: gen.ProductCompanion,
 	})
 	if err != nil {
 		h.serverError(w, r, "create bundle", err)

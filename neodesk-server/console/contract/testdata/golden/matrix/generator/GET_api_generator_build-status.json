@@ -236,7 +236,7 @@
       ],
       "platforms": [],
       "startupReady": false,
-      "templatesDir": "/app/data/modules/neodesk-support-generator/templates",
+      "templatesDir": "/app/data/modules/neodesk-companion-generator/templates",
       "templatesPresent": false,
       "workerEnabled": false
      },
