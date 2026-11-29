@@ -6539,6 +6539,133 @@
    ]
   },
   {
+   "name": "reports schedule",
+   "summary": "Show a kept report's schedule, its last run and its next.",
+   "route": "GET /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-delete",
+   "summary": "Remove a kept report's schedule.",
+   "route": "DELETE /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin",
+   "destructive": true
+  },
+  {
+   "name": "reports schedule-recipients",
+   "summary": "List the accounts a schedule can mail.",
+   "route": "GET /api/reports/schedule-recipients",
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-send",
+   "summary": "Mail a kept report to its schedule's recipients now.",
+   "description": "Sends the report for the period a run at this moment covers: the day before for a daily schedule, the seven days before for a weekly one, the last full month for a monthly one. It works while the schedule is off and does not replace the period's own run.",
+   "route": "POST /api/reports/saved/{id}/schedule/send",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-set",
+   "summary": "Mail a kept report to people every day, week or month.",
+   "description": "Sets the whole schedule, and you become its owner: the recipients get the report as your account may see it, and the schedule stops when your account is disabled or may no longer read reports. Each mail carries the report for the period that just ended, as a CSV file. The time of day is read in the server's time zone.",
+   "route": "PUT /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "frequency",
+     "in": "body",
+     "type": "string",
+     "help": "how often: daily, weekly or monthly",
+     "required": true,
+     "enum": [
+      "daily",
+      "weekly",
+      "monthly"
+     ]
+    },
+    {
+     "name": "weekday",
+     "in": "body",
+     "type": "int",
+     "help": "the day of a weekly schedule, 0 (Sunday) to 6"
+    },
+    {
+     "name": "day",
+     "in": "body",
+     "type": "int",
+     "help": "the day of a monthly schedule, 1 to 31 (the last day in a shorter month)"
+    },
+    {
+     "name": "time",
+     "in": "body",
+     "type": "string",
+     "help": "the time of day in the server's time zone, like 08:00",
+     "field": "time_of_day",
+     "required": true
+    },
+    {
+     "name": "users",
+     "in": "body",
+     "type": "list",
+     "help": "accounts to mail, comma separated, like anna,ben"
+    },
+    {
+     "name": "emails",
+     "in": "body",
+     "type": "list",
+     "help": "other addresses to mail, comma separated"
+    },
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "turn the schedule on or off (left out: on)"
+    },
+    {
+     "name": "format",
+     "in": "body",
+     "type": "string",
+     "help": "the attached file: csv",
+     "enum": [
+      "csv"
+     ]
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin",
+   "examples": [
+    "neodesk reports schedule-set 12 --frequency monthly --day 1 --time 07:00 --users anna --emails board@example.com"
+   ]
+  },
+  {
+   "name": "reports schedules",
+   "summary": "List the schedules of the kept reports.",
+   "route": "GET /api/reports/schedules",
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
    "name": "reports trends",
    "summary": "Show trends over time: devices, sessions, alerts.",
    "route": "GET /api/reports/trends",
