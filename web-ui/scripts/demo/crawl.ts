@@ -9,12 +9,12 @@
  * Writes are blocked while it crawls, so the instance keeps its data.
  *
  *   ND_URL=http://bdgo-demo:5000 ND_PASSWORD_FILE=/stack/secrets/admin_password \
- *     node scripts/demo/crawl.mjs demo/snapshot.json.gz
+ *     node scripts/demo/crawl.ts demo/snapshot.json.gz
  *
  * Runs in the Playwright image (mcr.microsoft.com/playwright) with the
  * web-ui's node_modules; see scripts/demo/README.md.
  */
-import { chromium } from '@playwright/test';
+import { chromium, type Response } from '@playwright/test';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
@@ -25,26 +25,33 @@ const PASSWORD = fs
 	.trim();
 const OUT = process.argv[2] ?? 'demo/snapshot.json.gz';
 const capturedAt = Date.now();
-const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8'));
+const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string; pattern: string }[];
+
+interface Answer {
+	status: number;
+	type: string;
+	body: unknown;
+}
 
 /** Server answers the demo replays, by method-less "path?query" */
-const answers = {};
+const answers: Record<string, Answer> = {};
 /** Asset paths of the build itself, served by the static host */
-const isAsset = (p) => /^\/(_app|_ui|fonts|favicon|robots\.txt|routes\.json|redirects\.json)/.test(p);
+const isAsset = (p: string) => /^\/(_app|_ui|fonts|favicon|robots\.txt|routes\.json|redirects\.json)/.test(p);
 
-function keep(url, status, type, body) {
+function keep(url: string, status: number, type: string, body: unknown): void {
 	const u = new URL(url);
 	if (u.origin !== new URL(BASE).origin || isAsset(u.pathname)) return;
 	const key = u.pathname + u.search;
 	// The first good answer wins; a later error doesn't replace it
-	if (answers[key] && answers[key].status < 400) return;
+	const had = answers[key];
+	if (had && had.status < 400) return;
 	answers[key] = { status, type, body };
 }
 
-async function record(res) {
+async function record(res: Response): Promise<void> {
 	const req = res.request();
 	if (req.method() !== 'GET' || req.resourceType() === 'document') return;
-	const type = (res.headers()['content-type'] ?? '').split(';')[0];
+	const type = (res.headers()['content-type'] ?? '').split(';')[0] ?? '';
 	try {
 		const buf = await res.body();
 		if (/json/.test(type)) keep(res.url(), res.status(), type, JSON.parse(buf.toString('utf8') || 'null'));
@@ -82,9 +89,9 @@ const settle = async () => {
 	await page.waitForTimeout(300);
 };
 
-const visited = new Set();
-const queue = [];
-const add = (href) => {
+const visited = new Set<string>();
+const queue: string[] = [];
+const add = (href: string) => {
 	const u = new URL(href, BASE);
 	if (u.origin !== new URL(BASE).origin) return;
 	if (/^\/(login|logout|api|remote\/login)/.test(u.pathname) || isAsset(u.pathname)) return;
@@ -105,7 +112,7 @@ for (const id of ['900100001', '900100002', '900100003', '900100004', '900100005
 	add(`/remote/session/${id}`);
 }
 
-async function clickAll(selector, limit, after) {
+async function clickAll(selector: string, limit: number, after?: () => Promise<void>): Promise<void> {
 	const n = Math.min(await page.locator(selector).count(), limit);
 	for (let i = 0; i < n; i++) {
 		const el = page.locator(selector).nth(i);
@@ -118,7 +125,7 @@ async function clickAll(selector, limit, after) {
 
 let pages = 0;
 while (queue.length && pages < 400) {
-	const path = queue.shift();
+	const path = queue.shift() ?? '/';
 	visited.add(path);
 	pages++;
 	console.log(`[${pages}] ${path} (${queue.length} queued, ${Object.keys(answers).length} answers)`);
@@ -154,14 +161,14 @@ while (queue.length && pages < 400) {
 }
 
 /* ── Probe: every GET path in the source, with the IDs the lists hold ── */
-const srcPaths = new Set();
-const walk = (dir) => {
+const srcPaths = new Set<string>();
+const walk = (dir: string): void => {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 		const f = `${dir}/${e.name}`;
 		if (e.isDirectory()) walk(f);
 		else if (/\.(ts|svelte)$/.test(e.name) && !/\.test\./.test(e.name)) {
 			for (const m of fs.readFileSync(f, 'utf8').matchAll(/['`](\/api\/[^'`?\s]+)/g)) {
-				srcPaths.add(m[1].replace(/\$\{[^}]*\}/g, '{}'));
+				srcPaths.add((m[1] ?? '').replace(/\$\{[^}]*\}/g, '{}'));
 			}
 		}
 	}
@@ -169,20 +176,21 @@ const walk = (dir) => {
 walk('src');
 
 /** IDs found in the list answer of `listPath` (objects with an id, a device id, a code or a name) */
-function idsOf(listPath) {
-	const out = new Set();
-	const visit = (v, depth) => {
+function idsOf(listPath: string): string[] {
+	const out = new Set<string>();
+	const visit = (v: unknown, depth: number): void => {
 		if (depth > 4 || out.size >= 30 || v == null) return;
 		if (Array.isArray(v)) return v.forEach((x) => visit(x, depth + 1));
 		if (typeof v !== 'object') return;
+		const o = v as Record<string, unknown>;
 		for (const k of ['id', 'device_id', 'deviceId', 'peer_id', 'code', 'key', 'name', 'role']) {
-			const x = v[k];
+			const x = o[k];
 			if ((typeof x === 'string' && /^[\w.-]{1,64}$/.test(x)) || typeof x === 'number') {
 				out.add(String(x));
 				break;
 			}
 		}
-		for (const x of Object.values(v)) if (x && typeof x === 'object') visit(x, depth + 1);
+		for (const x of Object.values(o)) if (x && typeof x === 'object') visit(x, depth + 1);
 	};
 	for (const [key, a] of Object.entries(answers)) {
 		if (key.split('?')[0] === listPath && a.status < 400) visit(a.body, 0);
@@ -191,7 +199,7 @@ function idsOf(listPath) {
 }
 
 const deviceIds = idsOf('/api/devices');
-const probes = new Set();
+const probes = new Set<string>();
 for (const p of srcPaths) {
 	// A GET that ends the session or starts something
 	if (/speed-test|logout|sign-?out|\/(revoke|restart|execute|deploy|sync|test)$/.test(p)) continue;
@@ -211,7 +219,8 @@ for (const p of srcPaths) {
 		if (!path.includes('{}')) probes.add(path);
 	}
 }
-const boot = answers['/api/console/bootstrap']?.body;
+const boot = answers['/api/console/bootstrap']?.body as
+	{ csrfToken?: string; lang?: { code?: string; available?: { code: string }[] } } | undefined;
 for (const l of boot?.lang?.available ?? []) probes.add(`/api/console/strings/${l.code}`);
 console.log(`probing ${probes.size} paths`);
 let found = 0;
@@ -221,7 +230,7 @@ for (const path of probes) {
 		.get(path, { headers: { Accept: 'application/json' }, maxRedirects: 0 })
 		.catch(() => null);
 	if (!r || r.status() >= 300) continue;
-	const type = (r.headers()['content-type'] ?? '').split(';')[0];
+	const type = (r.headers()['content-type'] ?? '').split(';')[0] ?? '';
 	const buf = await r.body();
 	try {
 		if (/json/.test(type)) keep(BASE + path, r.status(), type, JSON.parse(buf.toString('utf8') || 'null'));

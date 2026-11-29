@@ -3,7 +3,7 @@
  * app starts, fetch, WebSocket, EventSource and sendBeacon are replaced, so
  * every request to the server is answered in the browser by the demo's
  * responder (responder.ts) and nothing leaves the page. The data comes from
- * /demo/data.json next to the app (scripts/demo/build.mjs).
+ * /demo/data.json next to the app (scripts/demo/build.ts).
  */
 
 import { base } from '#lib/nav.ts';

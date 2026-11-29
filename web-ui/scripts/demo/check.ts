@@ -6,18 +6,18 @@
  * recorded answer"), answers the console didn't expect, errors on the page
  * and requests that left the page. Exits 1 when it found any.
  *
- *   ND_URL=http://nd-demo-web node scripts/demo/check.mjs
+ *   ND_URL=http://nd-demo-web node scripts/demo/check.ts
  */
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 
 const BASE = process.env.ND_URL ?? 'http://127.0.0.1:25190';
-const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8'));
+const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string }[];
 const SHOTS = process.env.ND_SHOTS;
 
-const problems = new Map();
+const problems = new Map<string, string>();
 let where = '';
-const note = (text) => {
+const note = (text: string) => {
 	const key = text.slice(0, 300);
 	if (!problems.has(key)) problems.set(key, where);
 };

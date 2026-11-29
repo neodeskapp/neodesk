@@ -1,6 +1,6 @@
 /**
  * The demo's data: the server answers recorded from a seeded instance
- * (scripts/demo/crawl.mjs), moved forward in time so the recording looks
+ * (scripts/demo/crawl.ts), moved forward in time so the recording looks
  * as fresh as today, plus what the visitor changed. Changes stay in this
  * browser (localStorage) and never reach a server.
  */
