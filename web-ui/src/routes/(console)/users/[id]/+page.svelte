@@ -48,7 +48,14 @@
 	import { actionLabel as auditLabel } from '#lib/people/audit.ts';
 	import { runUserAction } from '#lib/people/run-user-action.ts';
 	import { SessionsList } from '#lib/people/sessions-list.svelte.ts';
-	import { actionLabel, mayViewAs, userActionGroups, type UserActionId } from '#lib/people/user-actions.ts';
+	import {
+		actionLabel,
+		mayErase,
+		mayExportData,
+		mayViewAs,
+		userActionGroups,
+		type UserActionId
+	} from '#lib/people/user-actions.ts';
 	import {
 		accessLines,
 		auditHref,
@@ -80,6 +87,7 @@
 	import DeleteUserDialog from '../DeleteUserDialog.svelte';
 	import ResetPasswordDialog from '../ResetPasswordDialog.svelte';
 	import SignInAsDialog from '../SignInAsDialog.svelte';
+	import PersonalDataDialog from '../PersonalDataDialog.svelte';
 	import UserOrgsSheet from '../UserOrgsSheet.svelte';
 	import UserSheet from '../UserSheet.svelte';
 	import ProfileDialog from './ProfileDialog.svelte';
@@ -102,7 +110,9 @@
 		canSecurity,
 		canWithdraw,
 		canViewAs,
-		canTeamChat: can('chat.team')
+		canTeamChat: can('chat.team'),
+		canExportData: mayExportData(),
+		canErase: mayErase()
 	};
 
 	function roleLabel(role: string): string {
@@ -249,6 +259,8 @@
 	let orgsOpen = $state(false);
 	let sessionsOpen = $state(false);
 	let viewingAs = $state(false);
+	/** Export personal data or Erase account is open */
+	let personalMode = $state<'export' | 'erase' | null>(null);
 	let accessFor = $state.raw<{ subject: AccessSubject; name: string; role?: string } | null>(null);
 
 	const actionGroups = $derived(
@@ -287,6 +299,10 @@
 				return;
 			case 'delete':
 				deleting = true;
+				return;
+			case 'export_data':
+			case 'erase':
+				personalMode = id === 'erase' ? 'erase' : 'export';
 				return;
 		}
 		const changed = await runUserAction(id, u);
@@ -743,6 +759,17 @@
 	{/if}
 	{#if user && viewingAs}
 		<SignInAsDialog {user} onclose={() => (viewingAs = false)} />
+	{/if}
+	{#if user && personalMode}
+		<PersonalDataDialog
+			{user}
+			mode={personalMode}
+			onclose={() => (personalMode = null)}
+			onerased={() => {
+				personalMode = null;
+				backToList();
+			}}
+		/>
 	{/if}
 	{#if user && orgsOpen}
 		<UserOrgsSheet {user} onclose={() => (orgsOpen = false)} onchanged={(next) => (orgs = next)} />

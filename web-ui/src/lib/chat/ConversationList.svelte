@@ -15,6 +15,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { shownName } from '#lib/people/erased.ts';
 	import { roleLabel } from '#lib/people/users.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -293,9 +294,8 @@
 								<span class="row-time"><Time value={m.created_at} /></span>
 							</span>
 							<span class="row-found"
-								>{#if m.from.name}<span class="row-from">{m.from.name}:</span>{/if}{part.before}<mark
-									>{part.match}</mark
-								>{part.after}</span
+								>{#if m.from.name}<span class="row-from">{shownName(m.from.name)}:</span
+									>{/if}{part.before}<mark>{part.match}</mark>{part.after}</span
 							>
 						</span>
 					</button>

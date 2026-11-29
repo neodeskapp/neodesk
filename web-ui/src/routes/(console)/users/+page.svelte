@@ -66,7 +66,13 @@
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
 	import UserActionMenuItems from '#lib/people/UserActionMenuItems.svelte';
 	import { runUserAction } from '#lib/people/run-user-action.ts';
-	import { mayViewAs, userActionGroups, type UserActionId } from '#lib/people/user-actions.ts';
+	import {
+		mayErase,
+		mayExportData,
+		mayViewAs,
+		userActionGroups,
+		type UserActionId
+	} from '#lib/people/user-actions.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { customRoles, loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { takeIntent } from '#lib/shell/intent.svelte.ts';
@@ -132,6 +138,7 @@
 	import ImportSheet from './ImportSheet.svelte';
 	import ResetPasswordDialog from './ResetPasswordDialog.svelte';
 	import SignInAsDialog from './SignInAsDialog.svelte';
+	import PersonalDataDialog from './PersonalDataDialog.svelte';
 	import UserGroupDialog from './UserGroupDialog.svelte';
 	import UserOrgsSheet from './UserOrgsSheet.svelte';
 	import UserSheet from './UserSheet.svelte';
@@ -162,7 +169,9 @@
 		canSecurity,
 		canWithdraw,
 		canViewAs,
-		canTeamChat: can('chat.team')
+		canTeamChat: can('chat.team'),
+		canExportData: mayExportData(),
+		canErase: mayErase()
 	};
 
 	/* ── Labels ── */
@@ -464,6 +473,8 @@
 	let orgsFor = $state.raw<ConsoleUser | null>(null);
 	let sessionsFor = $state.raw<ConsoleUser | null>(null);
 	let viewAsFor = $state.raw<ConsoleUser | null>(null);
+	/** Export personal data or Erase account, for this account */
+	let personalFor = $state.raw<{ user: ConsoleUser; mode: 'export' | 'erase' } | null>(null);
 	let groupDialog = $state<{ group: UserGroupRow | null } | null>(null);
 	let accessFor = $state.raw<{ subject: AccessSubject; name: string; role?: string } | null>(null);
 
@@ -500,6 +511,10 @@
 				return;
 			case 'delete':
 				deleteFor = u;
+				return;
+			case 'export_data':
+			case 'erase':
+				personalFor = { user: u, mode: id === 'erase' ? 'erase' : 'export' };
 				return;
 		}
 		const changed = await runUserAction(id, u);
@@ -1099,6 +1114,19 @@
 
 	{#if viewAsFor}
 		<SignInAsDialog user={viewAsFor} onclose={() => (viewAsFor = null)} />
+	{/if}
+
+	{#if personalFor}
+		<PersonalDataDialog
+			user={personalFor.user}
+			mode={personalFor.mode}
+			onclose={() => (personalFor = null)}
+			onerased={() => {
+				personalFor = null;
+				void loadUsers();
+				void loadGroups();
+			}}
+		/>
 	{/if}
 
 	{#if orgsFor}
