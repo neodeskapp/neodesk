@@ -86,7 +86,9 @@ func Register(d *kit.Deps) {
 	r.Get("/api/settings/saml/test", g.getSAMLTest, d.RequireAuth, server)
 	r.Get("/api/settings/password-signin", g.getPasswordSignIn, d.RequireAuth, server)
 	r.Put("/api/settings/password-signin", g.setPasswordSignIn, d.RequireAuth, server)
-	d.Jobs.Add("password sign-in notice", g.passwordSignInNoticeLoop)
+	if d.Jobs != nil {
+		d.Jobs.Add("password sign-in notice", g.passwordSignInNoticeLoop)
+	}
 	r.Get("/api/settings/security-notices", g.getSecurityNotices, d.RequireAuth, server)
 	r.Put("/api/settings/security-notices", g.setSecurityNotices, d.RequireAuth, server)
 	r.Get("/api/settings/console-sessions", g.getConsoleSessions, d.RequireAuth, server)
