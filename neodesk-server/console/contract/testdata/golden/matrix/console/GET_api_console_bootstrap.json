@@ -430,6 +430,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -631,7 +632,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -1230,6 +1231,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -1431,7 +1433,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -2102,6 +2104,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -2303,7 +2306,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -3064,6 +3067,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -3265,7 +3269,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -4087,6 +4091,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -4288,7 +4293,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -5173,6 +5178,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -5374,7 +5380,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {
@@ -6410,6 +6416,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -6611,7 +6618,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=fad9e6e29f88feab"
+      "stringsUrl": "/api/console/strings/en?v=46046d729224b0d7"
      },
      "nav": [
       {

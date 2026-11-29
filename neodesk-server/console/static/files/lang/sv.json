@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Hjälpförfrågningar",
       "resubscribe": "Slå på igen",
       "resubscribe_label": "Slå på mejl om {kind} till {address} igen",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Säkerhetslarm: nya enheter",
+      "preview_kind_security_alert_join_request": "Säkerhetslarm: anslutningsförfrågningar",
+      "preview_kind_security_alert_failed_signin": "Säkerhetslarm: misslyckade inloggningar"
     },
     "ui": {
       "search_placeholder": "Sök i inställningar…",
@@ -4633,7 +4636,7 @@
     "no_commands_sent": "Inga kommandon har skickats ännu",
     "page_description": "Larmregler skapar ett larm när en enhet rapporterar CPU-, minnes- eller diskanvändning över en gräns du anger. Fjärrkommandon körs på enheten nästa gång dess agent hör av sig till servern.",
     "rules_note": "En regel skapar ett larm varje gång en enhet rapporterar ett värde över gränsen, högst en gång var 5:e minut per enhet.",
-    "alerts_note": "Larm från dina regler, nyaste först. Kvittera ett larm när någon har tittat på det.",
+    "alerts_note": "Larm från dina regler och säkerhetslarmen om nya enheter, anslutningsförfrågningar och upprepade misslyckade inloggningar, nyaste först. Kvittera ett larm när någon har tittat på det.",
     "commands_note": "Ett kommando väntar på servern tills enhetens agent hör av sig och körs sedan på enheten. Resultatet visas här när agenten skickar det.",
     "status": "Status",
     "device": "Enhet",
@@ -10989,6 +10992,31 @@
       "button": "Stäng av dem",
       "done": "Klart. {address} får inte fler sådana mejl. En administratör kan slå på dem igen under Inställningar, E-post.",
       "invalid": "Den här länken fungerar inte. Kopiera hela länken från mejlet till din webbläsare."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Ny enhet på {server}: {device}",
+      "new_devices_subject_many": "Nya enheter på {server} ({count})",
+      "new_devices_heading_one": "En ny enhet har anslutit till {server}",
+      "new_devices_heading_many": "Nya enheter har anslutit till {server}",
+      "new_devices_lead": "De här enheterna har registrerat sig på servern sedan det senaste mejlet om nya enheter. Om du inte känner igen någon av dem tar du bort den på sidan Enheter.",
+      "new_devices_button": "Öppna enheterna",
+      "join_requests_subject_one": "{device} väntar på att ansluta till {server}",
+      "join_requests_subject_many": "Enheter väntar på att ansluta till {server} ({count})",
+      "join_requests_heading_one": "En enhet väntar på godkännande",
+      "join_requests_heading_many": "Enheter väntar på godkännande",
+      "join_requests_lead": "De här enheterna har bett att få ansluta till servern sedan det senaste mejlet om anslutningsförfrågningar. Godkänn dem du känner igen under Anslutningsförfrågningar och avvisa resten.",
+      "join_requests_button": "Öppna anslutningsförfrågningarna",
+      "failed_signins_subject": "Upprepade misslyckade inloggningar på {server}",
+      "failed_signins_heading": "Upprepade misslyckade inloggningar",
+      "failed_signins_lead": "Någon har gång på gång provat fel lösenord för de här kontona eller från de här adresserna, så ofta som spärren tillåter. Om du inte vet varför, titta på de misslyckade inloggningarna under Säkerhetsrevision och blockera adresser du inte litar på.",
+      "failed_signins_button": "Öppna Säkerhetsrevision",
+      "failed_signins_account": "{count} misslyckade inloggningar till det här kontot",
+      "failed_signins_address": "{count} misslyckade inloggningar från den här adressen",
+      "more": "{count} till finns i konsolen under Larm och automatisering.",
+      "why_admin": "Du får det här mejlet eftersom du är administratör för {server}.",
+      "why_alert": "Du får det här mejlet eftersom det här är larmadressen i e-postinställningarna.",
+      "turn_off": "Länken nedan stänger av alla larmmejl till den här adressen, även de här säkerhetslarmen.",
+      "turn_off_nolink": "Alla administratörskonton med en e-postadress får de här mejlen."
     }
   },
   "device_authorize": {
@@ -11295,5 +11323,14 @@
     "via_node": "Ansluter via",
     "via_node_value": "Relänod {name}",
     "via_node_note": "Platsen saknar internetåtkomst, så enheten når den här servern bara via den här relänoden."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nya enheter",
+    "rule_join_request": "Anslutningsförfrågningar",
+    "rule_failed_signin": "Upprepade misslyckade inloggningar",
+    "message_new_device": "Nya enheter ({count}): {list}",
+    "message_join_request": "Väntar på godkännande ({count}): {list}",
+    "message_failed_signin": "Misslyckade inloggningar vid spärrgränsen ({count}): {list}",
+    "more": "och {count} till"
   }
 }

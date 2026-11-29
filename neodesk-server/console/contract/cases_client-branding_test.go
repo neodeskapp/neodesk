@@ -9,9 +9,11 @@ import (
 // The client branding that desktop clients get from the API server
 // (GET and POST /api/client-branding): read, save, the logo, what the API
 // server refuses, and what the route leaves out of the request. Every
-// turn ends by saving the defaults back. The settings rows stay in
-// server_config with empty values, which the API server answers as its
-// defaults.
+// turn switches the server to custom branding after the first read, so
+// what it saves is what clients are sent (a save of the client branding
+// never changes the branding mode), and ends by saving the defaults back
+// and switching back to NeoDesk. The settings rows stay in server_config
+// with empty values, which the API server answers as its defaults.
 func init() {
 	roles := contract.Roles("signed-out", "viewer", "server_admin", "global_admin", "admin")
 	admin := contract.Roles("admin")
@@ -20,6 +22,7 @@ func init() {
 
 	contract.Group("client-branding",
 		contract.Case{Name: "get", Path: path, Roles: roles},
+		contract.Case{Name: "mode-custom", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"brandingMode": "custom"}, As: "admin", Roles: roles},
 		contract.Case{
 			Name: "save", Method: "POST", Path: path, Roles: roles,
 			Body: map[string]any{
@@ -54,6 +57,7 @@ func init() {
 				"colors": map[string]any{}, "clear_logo": true,
 			},
 		},
+		contract.Case{Name: "mode-neodesk", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"brandingMode": "neodesk"}, As: "admin", Roles: roles},
 		contract.Case{Name: "get-after-restore", Path: path, Roles: admin},
 	)
 }

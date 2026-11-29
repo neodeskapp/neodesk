@@ -502,7 +502,10 @@ export type Readability = v.InferOutput<typeof Readability>;
 const BrandingAnswer = v.looseObject({
 	data: v.record(v.string(), v.unknown()),
 	readability: Readability,
-	revision: v.optional(v.nullable(v.union([v.string(), v.number()])))
+	revision: v.optional(v.nullable(v.union([v.string(), v.number()]))),
+	/** The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
+	mode: v.optional(v.picklist(['neodesk', 'custom']), 'neodesk'),
+	canHidePoweredBy: v.optional(v.boolean(), false)
 });
 export type BrandingAnswer = v.InferOutput<typeof BrandingAnswer>;
 
@@ -514,12 +517,17 @@ export function saveBranding(body: Branding): Promise<BrandingAnswer> {
 	return api(BrandingAnswer, '/api/settings/branding', { method: 'POST', body });
 }
 
-export async function uploadLogo(file: File): Promise<string> {
+/** Upload a picture of the branding: the logo, or with `target` the dark logo, the icon or the mail logo */
+export async function uploadLogo(
+	file: File,
+	target: 'logoUrl' | 'logoDarkUrl' | 'iconUrl' | 'mailLogoUrl' = 'logoUrl'
+): Promise<string> {
 	const form = new FormData();
 	form.append('logo', file);
 	const out = await api(v.looseObject({ url: v.string() }), '/api/settings/branding/upload-logo', {
 		method: 'POST',
-		body: form
+		body: form,
+		...(target === 'logoUrl' ? {} : { query: { for: target } })
 	});
 	return out.url;
 }

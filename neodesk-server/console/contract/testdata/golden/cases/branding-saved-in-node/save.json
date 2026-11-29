@@ -8,6 +8,7 @@
    "appName": "Contract Console",
    "bgGradient": "linear-gradient(90deg, #111111 0%, #222222 100%)",
    "bgType": "gradient",
+   "brandingMode": "custom",
    "colors": {
     "accentBlue": "#ff5500",
     "bgPrimary": "#101010"
@@ -238,6 +239,7 @@
       },
       "version": "2.0"
      },
+     "canHidePoweredBy": false,
      "data": {
       "agentBgColor": "",
       "agentBgGradient": "",
@@ -288,6 +290,7 @@
       "glassColor": "#161b22",
       "glassEnabled": "true",
       "glassOpacity": "55",
+      "iconUrl": "",
       "loginBgColor": "",
       "loginBgGradient": "",
       "loginBgImageUrl": "",
@@ -325,12 +328,14 @@
       ],
       "loginSubtitle": "Sign in to the contract console",
       "loginTitle": "Welcome back",
+      "logoDarkUrl": "",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
       "logoText": "Contract",
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
+      "mailLogoUrl": "",
       "rdclientBgColor": "",
       "rdclientBgGradient": "",
       "rdclientBgImageUrl": "",
@@ -340,6 +345,7 @@
       "showPoweredBy": "true",
       "themeMode": "dark"
      },
+     "mode": "custom",
      "readability": {
       "issues": [
        {

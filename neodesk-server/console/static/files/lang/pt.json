@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "Pedidos de ajuda",
       "resubscribe": "Voltar a ativar",
       "resubscribe_label": "Voltar a ativar os e-mails de {kind} para {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Alerta de segurança: dispositivos novos",
+      "preview_kind_security_alert_join_request": "Alerta de segurança: pedidos de adesão",
+      "preview_kind_security_alert_failed_signin": "Alerta de segurança: inícios de sessão falhados"
     },
     "ui": {
       "search_placeholder": "Pesquisar configurações…",
@@ -4627,7 +4630,7 @@
     "no_commands_sent": "Ainda não foram enviados comandos",
     "page_description": "As regras de alerta geram um alerta quando um dispositivo informa uso de CPU, memória ou disco acima de um limite definido por você. Os comandos remotos são executados no dispositivo na próxima vez que o agente contatar o servidor.",
     "rules_note": "Uma regra gera um alerta sempre que um dispositivo informa um valor além do limite, no máximo uma vez a cada 5 minutos por dispositivo.",
-    "alerts_note": "Alertas gerados pelas suas regras, os mais recentes primeiro. Confirme um alerta depois que alguém o analisar.",
+    "alerts_note": "Alertas gerados pelas suas regras e alertas de segurança sobre dispositivos novos, pedidos de adesão e inícios de sessão falhados repetidos, os mais recentes primeiro. Confirme um alerta depois que alguém o analisar.",
     "commands_note": "Um comando espera no servidor até o agente do dispositivo se comunicar e então é executado no dispositivo. O resultado aparece aqui quando o agente o envia.",
     "status": "Estado",
     "device": "Dispositivo",
@@ -10983,6 +10986,31 @@
       "button": "Desativá-los",
       "done": "Feito. {address} deixa de receber estes e-mails. Um administrador pode voltar a ativá-los em Configurações, E-mail.",
       "invalid": "Esta ligação não funciona. Copie a ligação completa do e-mail para o seu navegador."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Novo dispositivo em {server}: {device}",
+      "new_devices_subject_many": "Novos dispositivos em {server} ({count})",
+      "new_devices_heading_one": "Um novo dispositivo aderiu a {server}",
+      "new_devices_heading_many": "Novos dispositivos aderiram a {server}",
+      "new_devices_lead": "Estes dispositivos registaram-se no servidor desde o último e-mail sobre dispositivos novos. Se não reconhecer algum, remova-o na página Dispositivos.",
+      "new_devices_button": "Abrir os dispositivos",
+      "join_requests_subject_one": "{device} aguarda para aderir a {server}",
+      "join_requests_subject_many": "Há dispositivos a aguardar para aderir a {server} ({count})",
+      "join_requests_heading_one": "Um dispositivo está à espera de aprovação",
+      "join_requests_heading_many": "Há dispositivos à espera de aprovação",
+      "join_requests_lead": "Estes dispositivos pediram para aderir ao servidor desde o último e-mail sobre pedidos de adesão. Aprove os que conhece em Pedidos de adesão e rejeite os restantes.",
+      "join_requests_button": "Abrir os pedidos de adesão",
+      "failed_signins_subject": "Inícios de sessão falhados repetidos em {server}",
+      "failed_signins_heading": "Inícios de sessão falhados repetidos",
+      "failed_signins_lead": "Alguém tentou repetidamente palavras-passe erradas para estas contas ou a partir destes endereços, tantas vezes quantas o bloqueio permite. Se não sabe porquê, veja os inícios de sessão falhados em Auditoria de Segurança e bloqueie os endereços em que não confia.",
+      "failed_signins_button": "Abrir Auditoria de Segurança",
+      "failed_signins_account": "{count} inícios de sessão falhados nesta conta",
+      "failed_signins_address": "{count} inícios de sessão falhados a partir deste endereço",
+      "more": "Mais {count} estão listados na consola, em Alertas e automatização.",
+      "why_admin": "Recebe este e-mail porque é administrador de {server}.",
+      "why_alert": "Recebe este e-mail porque este é o endereço de alertas nas definições de e-mail.",
+      "turn_off": "A ligação abaixo desativa todos os e-mails de alerta para este endereço, incluindo estes alertas de segurança.",
+      "turn_off_nolink": "Todas as contas de administrador com endereço de e-mail recebem estes e-mails."
     }
   },
   "device_authorize": {
@@ -11289,5 +11317,14 @@
     "via_node": "Liga-se através de",
     "via_node_value": "Nó de retransmissão {name}",
     "via_node_note": "O seu local não tem acesso à internet, por isso só chega a este servidor através deste nó de retransmissão."
+  },
+  "security_alerts": {
+    "rule_new_device": "Dispositivos novos",
+    "rule_join_request": "Pedidos de adesão",
+    "rule_failed_signin": "Inícios de sessão falhados repetidos",
+    "message_new_device": "Dispositivos novos ({count}): {list}",
+    "message_join_request": "À espera de aprovação ({count}): {list}",
+    "message_failed_signin": "Inícios de sessão falhados no limite de bloqueio ({count}): {list}",
+    "more": "e mais {count}"
   }
 }

@@ -1,6 +1,8 @@
 package automation
 
 import (
+	"database/sql"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -65,5 +67,29 @@ func (h *handlers) acknowledge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.log.Info("Alert #" + r.PathValue("id") + " acknowledged by " + username)
+	h.emitAcknowledged(r, r.PathValue("id"), username)
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// emitAcknowledged queues alert.acknowledged for the integrations, once
+// per alert.
+func (h *handlers) emitAcknowledged(r *http.Request, id, username string) {
+	if h.d.Integrations == nil {
+		return
+	}
+	var device, message, severity string
+	var ruleID, ruleName sql.NullString
+	_ = h.db.QueryRow(r.Context(), `SELECT COALESCE(a.device_id, ''), COALESCE(a.message, ''), COALESCE(a.severity, ''),
+		CAST(a.rule_id AS TEXT), r.name FROM alert_history a LEFT JOIN alert_rules r ON r.id = a.rule_id WHERE a.id = ?`, id).
+		Scan(&device, &message, &severity, &ruleID, &ruleName)
+	ev := integrations.Event{
+		Type: integrations.AlertAcknowledged, Subject: ruleName.String, Key: "alert.acknowledged:" + id,
+		Link: integrations.AlertsLink(),
+		Data: map[string]any{"alert_id": id, "rule_id": ruleID.String, "rule_name": ruleName.String,
+			"severity": severity, "message": message, "acknowledged_by": username},
+	}
+	if device != "" {
+		ev.Device, ev.Link = &integrations.Device{ID: device}, integrations.DeviceLink(device)
+	}
+	h.d.Integrations.Emit(r.Context(), ev)
 }

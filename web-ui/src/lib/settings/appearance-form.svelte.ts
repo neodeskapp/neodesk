@@ -7,8 +7,17 @@
  *
  * Pictures: a background picture uploads when it is picked and becomes the
  * field's value, unsaved like any other change; Save waits for uploads that
- * still run. A logo file is kept until Save uploads it (the draft has its
- * name as `logoUpload`).
+ * still run. A logo file, and the files of the other pictures of the
+ * branding (PICTURES: dark logo, icon, mail logo), are kept until Save
+ * uploads them (the draft has their names as `logoUpload` and so on).
+ *
+ * The branding mode is a field of the draft too (`brandingMode`), saved
+ * with the appearance, so the Branding tab's one save bar names it.
+ *
+ * One set of fields for both stores (console/branding/storage.md): a tab
+ * that adds the client app's part (`client.` fields) gets the product
+ * name, the accent colour and a new logo that fits the client with its
+ * save, when they changed (MergedClient).
  *
  * The values the server would refuse are said at their row before anything
  * is sent (appearanceProblems), and the server's own refusal lands there
@@ -20,8 +29,10 @@ import {
 	saveBranding,
 	uploadBackground,
 	uploadLogo,
+	type BrandingAnswer,
 	type Readability
 } from '#lib/api/settings.ts';
+import { checkLogo, logoFromDataUrl } from '#lib/clients/branding.ts';
 import { SvelteSet } from 'svelte/reactivity';
 import { ApiError } from '#lib/api/client.ts';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -36,6 +47,8 @@ import {
 } from '#lib/ui/settings/draft.svelte.ts';
 import {
 	COLOR_GROUPS,
+	PICTURES,
+	PICTURE_FIELDS,
 	appearanceProblems,
 	brandingFromServer,
 	brandingPayload,
@@ -43,12 +56,50 @@ import {
 	nestBranding,
 	slideNames,
 	valueAt,
+	type BrandingMode,
 	type BrandingValues,
-	type FlatBranding
+	type FlatBranding,
+	type PictureField
 } from './appearance.ts';
 
-/** The draft: the appearance, the name of a logo file waiting for Save, and fields a tab adds (the client app's) */
-export type AppearanceValues = FlatBranding & { logoUpload: string } & Record<string, unknown>;
+/**
+ * The draft: the appearance, the names of picture files waiting for Save,
+ * the branding mode, and fields a tab adds (the client app's)
+ */
+export type AppearanceValues = FlatBranding & {
+	logoUpload: string;
+	logoDarkUpload: string;
+	iconUpload: string;
+	mailLogoUpload: string;
+	brandingMode: BrandingMode;
+} & Record<string, unknown>;
+
+const NO_UPLOADS = { logoUpload: '', logoDarkUpload: '', iconUpload: '', mailLogoUpload: '' };
+
+/**
+ * What the client app's part takes from the appearance's fields: the
+ * product name and the accent colour when they changed, and a new logo
+ * when it fits the client (PNG, JPEG or WebP of at most 512 KiB).
+ */
+export interface MergedClient {
+	company_name?: string;
+	accent_color?: string;
+	logo?: { mime: string; data_base64: string };
+}
+
+/** Whether a logo file can be the client app's logo too (the client branding's own limits) */
+export function fitsClient(file: { size: number; type: string }): boolean {
+	return checkLogo(file) === null;
+}
+
+function readDataUrl(file: File): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result ?? ''));
+		reader.onerror = () => reject(reader.error ?? new Error('read'));
+		reader.readAsDataURL(file);
+	});
+}
 
 const errText = (err: unknown, fallback = t('errors.server_error')) =>
 	err instanceof Error && err.message ? err.message : fallback;
@@ -92,8 +143,19 @@ const word = (table: Record<string, string>) => (v: unknown) => {
 /** The names and wording of the appearance's fields in the save bar and the toast */
 export function appearanceSpecs(): Record<string, FieldSpec> {
 	const specs: Record<string, FieldSpec> = {
+		brandingMode: {
+			label: t('branding.mode_title'),
+			format: (v) => (v === 'custom' ? t('branding.mode_custom') : 'NeoDesk')
+		},
 		themeMode: { label: tf('settings.appearance.theme_default', 'Default theme'), format: word(MODE) },
 		appName: { label: t('branding.app_name') },
+		appDescription: { label: t('branding.description') },
+		logoDarkUrl: { label: t('branding.logo_dark') },
+		logoDarkUpload: { label: t('branding.logo_dark') },
+		iconUrl: { label: t('branding.icon') },
+		iconUpload: { label: t('branding.icon') },
+		mailLogoUrl: { label: t('branding.mail_logo') },
+		mailLogoUpload: { label: t('branding.mail_logo') },
 		logoType: { label: t('branding.logo_title'), format: word(LOGO_KIND) },
 		logoText: { label: t('branding.logo_text') },
 		logoTextAccent: { label: t('branding.logo_text_accent') },
@@ -162,8 +224,12 @@ export interface ExtraPart {
 	/** Field names start with this ("client.") */
 	prefix: string;
 	/** Why the part's values cannot be saved, before anything is sent; null when they can */
-	check?: (values: Record<string, unknown>) => string | null;
-	save: (values: Record<string, unknown>, loaded: Record<string, unknown>) => Promise<void>;
+	check?: (values: Record<string, unknown>, merged: MergedClient) => string | null;
+	save: (
+		values: Record<string, unknown>,
+		loaded: Record<string, unknown>,
+		merged: MergedClient
+	) => Promise<void>;
 }
 
 export class AppearanceForm {
@@ -171,8 +237,10 @@ export class AppearanceForm {
 	loaded = $state(false);
 	loadError = $state('');
 	readability = $state.raw<Readability>(null);
-	/** The logo file picked; uploaded on Save while `logoUpload` names it */
-	logoFile = $state.raw<File | null>(null);
+	/** Whether this server may hide the "Powered by NeoDesk" badge: only then the two switches show */
+	canHidePoweredBy = $state(false);
+	/** The picture files picked; each uploaded on Save while its upload field names it */
+	files = $state.raw<Partial<Record<PictureField, File | null>>>({});
 	/** Background uploads still running; Save waits for them */
 	uploading = $state(0);
 	/** Save pressed while uploads run */
@@ -189,7 +257,7 @@ export class AppearanceForm {
 
 	constructor() {
 		this.draft = new SettingsDraft<AppearanceValues>(
-			{ ...flatBranding(brandingFromServer({})), logoUpload: '' } as AppearanceValues,
+			{ ...flatBranding(brandingFromServer({})), ...NO_UPLOADS, brandingMode: 'neodesk' } as AppearanceValues,
 			appearanceSpecs()
 		);
 	}
@@ -223,18 +291,31 @@ export class AppearanceForm {
 		for (const [k, v] of Object.entries(values)) (this.draft.values as Record<string, unknown>)[k] = v;
 	}
 
-	/** Fresh appearance from the server: the appearance's fields as loaded, a waiting logo dropped */
-	fill(next: BrandingValues): void {
+	/** The branding mode as saved: NeoDesk's own, or the hoster's */
+	get mode(): BrandingMode {
+		return this.draft.loaded.brandingMode;
+	}
+
+	/**
+	 * Fresh appearance from the server: the appearance's fields as loaded,
+	 * waiting pictures dropped; the mode too when the answer has it.
+	 */
+	fill(next: BrandingValues, answer?: Pick<BrandingAnswer, 'mode' | 'canHidePoweredBy'>): void {
 		const extra = this.#extra?.prefix;
-		this.#replace({ ...flatBranding(next), logoUpload: '' }, (k) => !extra || !k.startsWith(extra));
-		this.logoFile = null;
+		const mode = answer ? { brandingMode: answer.mode === 'custom' ? 'custom' : 'neodesk' } : {};
+		this.#replace(
+			{ ...flatBranding(next), ...NO_UPLOADS, ...mode },
+			(k) => (!extra || !k.startsWith(extra)) && (!!answer || k !== 'brandingMode')
+		);
+		if (answer) this.canHidePoweredBy = !!answer.canHidePoweredBy;
+		this.files = {};
 		this.refused = {};
 	}
 
 	async load(): Promise<void> {
 		try {
 			const resp = await getBranding();
-			this.fill(brandingFromServer(resp.data));
+			this.fill(brandingFromServer(resp.data), resp);
 			this.readability = resp.readability;
 			this.loaded = true;
 			this.loadError = '';
@@ -247,9 +328,9 @@ export class AppearanceForm {
 	async reloadFromServer(revision?: string | number | null): Promise<void> {
 		const resp = await getBranding();
 		const next = brandingFromServer(resp.data);
-		this.fill(next);
+		this.fill(next, resp);
 		this.readability = resp.readability;
-		applyToConsole(brandingPayload(next), revision ?? resp.revision);
+		applyToConsole(inEffect(brandingPayload(next), resp.mode), revision ?? resp.revision);
 	}
 
 	refusedAt(path: string): string | undefined {
@@ -266,15 +347,31 @@ export class AppearanceForm {
 		);
 	}
 
+	/** Pick a picture file (PICTURES): Save uploads it; the current picture stays until then */
+	pickPicture(field: PictureField, file: File | null): void {
+		this.files = { ...this.files, [field]: file };
+		this.draft.set(PICTURES[field].upload, file?.name ?? '');
+	}
+
+	/** The picture file that still waits for Save (Discard takes the name away) */
+	pending(field: PictureField): File | null {
+		return this.draft.values[PICTURES[field].upload] ? (this.files[field] ?? null) : null;
+	}
+
 	/** Pick a logo file: Save uploads it; the current logo stays until then */
 	pickLogo(file: File | null): void {
-		this.logoFile = file;
-		this.draft.set('logoUpload', file?.name ?? '');
+		this.pickPicture('logoUrl', file);
 	}
 
 	/** The logo file still waits for Save (Discard takes the name away) */
 	get pendingLogo(): File | null {
-		return this.draft.values.logoUpload ? this.logoFile : null;
+		return this.pending('logoUrl');
+	}
+
+	/** A logo file waits for Save that the client app cannot take: it keeps its own logo */
+	get logoUnfitForClient(): boolean {
+		const logo = this.pendingLogo;
+		return !!logo && !!this.#extra && !fitsClient(logo);
 	}
 
 	/**
@@ -334,33 +431,53 @@ export class AppearanceForm {
 		return saveAndConfirm(this.draft, (changes) => this.#send(changes));
 	}
 
+	/** What the client app's part takes from the appearance's changed fields (MergedClient) */
+	async #merged(changes: Change[]): Promise<MergedClient> {
+		const out: MergedClient = {};
+		if (!this.#extra) return out;
+		const changed = (field: string) => changes.some((c) => c.field === field);
+		const values = this.draft.values;
+		if (changed('appName')) out.company_name = String(values.appName ?? '').trim();
+		if (changed('colors.accentBlue')) out.accent_color = String(values['colors.accentBlue'] ?? '').trim();
+		const logo = this.pendingLogo;
+		if (logo && fitsClient(logo)) out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
+		return out;
+	}
+
 	async #send(changes: Change[]): Promise<void> {
 		const prefix = this.#extra?.prefix;
 		const own = (field: string) => !prefix || !field.startsWith(prefix);
-		const extraChanged = !!prefix && changes.some((c) => c.field.startsWith(prefix));
+		const merged = await this.#merged(changes);
+		const extraChanged =
+			!!prefix && (changes.some((c) => c.field.startsWith(prefix)) || Object.keys(merged).length > 0);
 		const brandingChanged = changes.some((c) => own(c.field));
+		// What the server would refuse, said at its row before anything is sent
+		if (brandingChanged) {
+			const problems = Object.entries(
+				appearanceProblems(this.values, this.saved, { pendingLogo: !!this.pendingLogo })
+			);
+			this.#setRefused(
+				problems.map(([field, key]) => [field, t(key)]),
+				this.values
+			);
+			if (problems.length) throw new Error(t('settings.appearance.refused_summary'));
+		}
 		const problem = extraChanged
-			? this.#extra?.check?.($state.snapshot(this.draft.values) as Record<string, unknown>)
+			? this.#extra?.check?.($state.snapshot(this.draft.values) as Record<string, unknown>, merged)
 			: null;
 		if (problem) throw new Error(problem);
 		if (brandingChanged) {
 			const values = this.values;
-			const problems = Object.entries(
-				appearanceProblems(values, this.saved, { pendingLogo: !!this.pendingLogo })
-			);
-			this.#setRefused(
-				problems.map(([field, key]) => [field, t(key)]),
-				values
-			);
-			if (problems.length) throw new Error(t('settings.appearance.refused_summary'));
 			let next = values;
-			const logo = this.pendingLogo;
-			if (logo) {
-				const url = await uploadLogo(logo);
-				next = { ...values, logoUrl: url };
-				this.draft.values.logoUrl = url;
+			for (const field of PICTURE_FIELDS) {
+				const file = this.pending(field);
+				if (!file) continue;
+				const url = await uploadLogo(file, field);
+				next = { ...next, [field]: url };
+				(this.draft.values as Record<string, unknown>)[field] = url;
 			}
-			const payload = brandingPayload(next);
+			const payload: Record<string, unknown> = brandingPayload(next);
+			if (this.draft.isChanged('brandingMode')) payload.brandingMode = this.draft.values.brandingMode;
 			let resp;
 			try {
 				resp = await saveBranding(payload);
@@ -371,9 +488,10 @@ export class AppearanceForm {
 				throw new Error(t('settings.appearance.refused_summary'), { cause: err });
 			}
 			this.readability = resp.readability;
-			this.logoFile = null;
-			this.draft.values.logoUpload = '';
-			applyToConsole(payload, resp.revision);
+			this.canHidePoweredBy = !!resp.canHidePoweredBy;
+			this.files = {};
+			Object.assign(this.draft.values, NO_UPLOADS);
+			applyToConsole(inEffect(payload, resp.mode), resp.revision);
 			// Saved: if the tab's own part fails next, these are not unsaved any more
 			const saved: Record<string, unknown> = {};
 			for (const [k, v] of Object.entries($state.snapshot(this.draft.values))) if (own(k)) saved[k] = v;
@@ -385,10 +503,18 @@ export class AppearanceForm {
 				Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith(part)));
 			await this.#extra.save(
 				pick($state.snapshot(this.draft.values) as Record<string, unknown>),
-				pick(this.draft.loaded as Record<string, unknown>)
+				pick(this.draft.loaded as Record<string, unknown>),
+				merged
 			);
 		}
 	}
+}
+
+/** What the console shows of saved settings: in NeoDesk mode NeoDesk's branding, with the theme that was saved */
+function inEffect(payload: Record<string, unknown>, mode: BrandingMode): Record<string, unknown> {
+	return mode === 'custom'
+		? payload
+		: { ...brandingPayload(brandingFromServer({})), themeMode: payload.themeMode };
 }
 
 /** The fields and reasons of a refused save ({fields: [{field, message}]}) */
@@ -430,6 +556,7 @@ export function applyToConsole(
 				logoIcon: String(p.logoIcon ?? ''),
 				logoSvg: String(p.logoSvg ?? ''),
 				logoUrl: String(p.logoUrl ?? ''),
+				logoDarkUrl: String(p.logoDarkUrl ?? ''),
 				logoText: String(p.logoText ?? ''),
 				logoTextAccent: String(p.logoTextAccent ?? ''),
 				footerText: String(p.footerText ?? ''),

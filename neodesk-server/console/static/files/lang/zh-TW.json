@@ -1248,7 +1248,10 @@
       "unsubscribed_help": "幫助請求",
       "resubscribe": "重新開啟",
       "resubscribe_label": "重新開啟寄到 {address} 的{kind}郵件",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "安全警示：新設備",
+      "preview_kind_security_alert_join_request": "安全警示：加入請求",
+      "preview_kind_security_alert_failed_signin": "安全警示：登入失敗"
     },
     "ui": {
       "search_placeholder": "搜尋設定…",
@@ -4648,7 +4651,7 @@
     "no_commands_sent": "尚未發送任何命令",
     "page_description": "當裝置回報的 CPU、記憶體或磁碟使用量超過您設定的上限時，警示規則會產生警示。遠端命令會在裝置的代理程式下次連線到伺服器時執行。",
     "rules_note": "每當裝置回報超過上限的數值時，規則就會產生警示，每台裝置最多每 5 分鐘一次。",
-    "alerts_note": "由您的規則產生的警示，最新的在前。有人查看後請確認警示。",
+    "alerts_note": "由您的規則產生的警示，以及關於新設備、加入請求和多次登入失敗的安全警示，最新的在前。有人查看後請確認警示。",
     "commands_note": "命令會在伺服器上等待，直到裝置的代理程式連線，然後在裝置上執行。代理程式回報後，結果會顯示在這裡。",
     "status": "狀態",
     "device": "裝置",
@@ -10987,6 +10990,31 @@
       "button": "關閉",
       "done": "完成。{address} 不會再收到這些郵件。管理員可在「設置」、「電子郵件」中重新開啟。",
       "invalid": "這個連結無法使用。請將郵件中的完整連結複製到瀏覽器中。"
+    },
+    "security_alert": {
+      "new_devices_subject_one": "{server} 上的新設備：{device}",
+      "new_devices_subject_many": "{server} 上的新設備（{count} 台）",
+      "new_devices_heading_one": "有新設備加入了 {server}",
+      "new_devices_heading_many": "有多台新設備加入了 {server}",
+      "new_devices_lead": "自上一封新設備郵件以來，這些設備已在伺服器上註冊。如果您不認得其中某台設備，請在「設備」頁面將其移除。",
+      "new_devices_button": "開啟設備",
+      "join_requests_subject_one": "{device} 正在等待加入 {server}",
+      "join_requests_subject_many": "有設備正在等待加入 {server}（{count} 台）",
+      "join_requests_heading_one": "有一台設備正在等待批准",
+      "join_requests_heading_many": "有設備正在等待批准",
+      "join_requests_lead": "自上一封加入請求郵件以來，這些設備請求加入伺服器。請在「加入請求」中批准您認得的設備，並拒絕其他設備。",
+      "join_requests_button": "開啟加入請求",
+      "failed_signins_subject": "{server} 上多次登入失敗",
+      "failed_signins_heading": "多次登入失敗",
+      "failed_signins_lead": "有人在鎖定允許的範圍內，反覆用錯誤的密碼嘗試登入這些帳戶，或從這些位址嘗試登入。如果您不清楚原因，請在「安全審計」中查看登入失敗記錄，並封鎖您不信任的位址。",
+      "failed_signins_button": "開啟安全審計",
+      "failed_signins_account": "此帳戶登入失敗 {count} 次",
+      "failed_signins_address": "此位址登入失敗 {count} 次",
+      "more": "其餘 {count} 項列在主控台的「警示與自動化」中。",
+      "why_admin": "您收到這封郵件，是因為您是 {server} 的管理員。",
+      "why_alert": "您收到這封郵件，是因為這是郵件設定中的警示地址。",
+      "turn_off": "下方的連結會關閉寄到這個地址的所有警示郵件，包括這些安全警示。",
+      "turn_off_nolink": "每個設有電子郵件地址的管理員帳戶都會收到這些郵件。"
     }
   },
   "device_authorize": {
@@ -11293,5 +11321,14 @@
     "via_node": "連線途徑",
     "via_node_value": "中繼節點 {name}",
     "via_node_note": "它所在的據點無法連上網際網路，因此只能透過這個中繼節點連到這台伺服器。"
+  },
+  "security_alerts": {
+    "rule_new_device": "新設備",
+    "rule_join_request": "加入請求",
+    "rule_failed_signin": "多次登入失敗",
+    "message_new_device": "新設備（{count}）：{list}",
+    "message_join_request": "等待批准（{count}）：{list}",
+    "message_failed_signin": "達到鎖定上限的登入失敗（{count}）：{list}",
+    "more": "以及另外 {count} 項"
   }
 }

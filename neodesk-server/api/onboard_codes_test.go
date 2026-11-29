@@ -1,7 +1,9 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -406,6 +408,67 @@ func TestTemporaryDeviceIsTakenOverOrKeptForGood(t *testing.T) {
 	if status, out := onboardCall(t, srv, http.MethodDelete, "/api/onboard/devices/600000001", nil); status != http.StatusOK || out.Removed {
 		t.Fatalf("the joined device was removed: %d %+v", status, out)
 	}
+}
+
+// The quick support app keeps its ID between sessions and brings no key to
+// a session. A temporary device an earlier session left behind must not
+// keep the key that session's app registered: the signal server would
+// refuse the app's key of today and the supporter could never connect. A
+// joined computer keeps its key, which only an administrator replaces.
+func TestANewSessionForgetsTheKeyOfALeftoverTemporaryDevice(t *testing.T) {
+	onboardStores(t, func(t *testing.T, srv *Server) {
+		oldKey := bytes.Repeat([]byte{7}, 32)
+		from := &net.UDPAddr{IP: net.ParseIP("10.10.10.75"), Port: 41000}
+		leave := func(id, deviceType string) {
+			t.Helper()
+			if err := srv.db.UpsertPeer(&db.Peer{ID: id, UUID: "6d616368696e65", PK: oldKey, DeviceType: deviceType, Status: "ONLINE"}); err != nil {
+				t.Fatal(err)
+			}
+			srv.peers.Put(&peer.Entry{ID: id, UUID: []byte("machine"), PK: oldKey, UDPAddr: from, IP: from.String(), ConnType: peer.ConnUDP, LastReg: time.Now()})
+			if !srv.peers.RefuseKey(id, from.IP) {
+				t.Fatal("the refusal was not noted")
+			}
+			if err := srv.db.SetConfig(keyRefusedNote+id, from.IP.String()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		admit := func(id string) onboardAnswer {
+			t.Helper()
+			status, out := onboardCall(t, srv, http.MethodPost, "/api/onboard/devices", map[string]any{
+				"device_id": id, "uuid": "6d616368696e65", "hostname": "laptop", "temporary": true,
+			})
+			if status != http.StatusOK {
+				t.Fatalf("admit %s: %d %+v", id, status, out)
+			}
+			return out
+		}
+
+		leave("600000011", onboardDeviceType)
+		if out := admit("600000011"); !out.Created {
+			t.Fatal("the session does not own the leftover temporary device")
+		}
+		p, _ := srv.db.GetPeer("600000011")
+		if p == nil || p.DeviceType != onboardDeviceType || len(p.PK) != 0 {
+			t.Fatalf("the temporary device kept the earlier session's key: %+v", p)
+		}
+		if _, pk, _ := srv.peers.Keys("600000011"); len(pk) != 0 {
+			t.Fatal("the live entry kept the earlier session's key")
+		}
+		if reason, _ := srv.peerReach("600000011"); reason == reachKeyChanged {
+			t.Fatal("the temporary device is still refused for its key")
+		}
+
+		leave("600000012", "neodesk")
+		if out := admit("600000012"); out.Created {
+			t.Fatal("the session took a joined computer for its own")
+		}
+		if p, _ := srv.db.GetPeer("600000012"); p == nil || !bytes.Equal(p.PK, oldKey) {
+			t.Fatalf("a quick support session changed the key of a joined computer: %+v", p)
+		}
+		if reason, _ := srv.peerReach("600000012"); reason != reachKeyChanged {
+			t.Fatalf("a joined computer's refused key was forgotten: %s", reason)
+		}
+	})
 }
 
 // A revoked or blocked ID is refused at the join with a reason the console

@@ -262,6 +262,12 @@ metrics:
     # NeoDeskJobFailing: the last run of a background job failed.
     jobFailing:
       for: 30m
+    # NeoDeskSignInFailures: more than this many sign-ins to the console
+    # failed within 15 minutes (30 is what one address may try before the
+    # console blocks it).
+    signInFailures:
+      failures: 30
+      for: 5m
     # More rules for the same group, as in a PrometheusRule.
     additionalRules: []
     #  - alert: NeoDeskNoDevices

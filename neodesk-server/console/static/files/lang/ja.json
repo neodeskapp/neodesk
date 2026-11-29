@@ -1244,7 +1244,10 @@
       "unsubscribed_help": "ヘルプリクエスト",
       "resubscribe": "再びオンにする",
       "resubscribe_label": "{address} 宛ての {kind} のメールを再びオンにする",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "セキュリティアラート: 新しいデバイス",
+      "preview_kind_security_alert_join_request": "セキュリティアラート: 参加リクエスト",
+      "preview_kind_security_alert_failed_signin": "セキュリティアラート: サインインの失敗"
     },
     "ui": {
       "search_placeholder": "設定を検索…",
@@ -4627,7 +4630,7 @@
     "no_commands_sent": "コマンドはまだ送信されていません",
     "page_description": "アラートルールは、デバイスが設定した上限を超える CPU、メモリ、ディスク使用率を報告したときにアラートを作成します。リモートコマンドは、デバイスのエージェントが次にサーバーに接続したときに実行されます。",
     "rules_note": "ルールは、デバイスが上限を超える値を報告するたびにアラートを作成します。同じデバイスでは最大 5 分に 1 回です。",
-    "alerts_note": "ルールが作成したアラートです (新しい順)。誰かが確認したらアラートを確認済みにします。",
+    "alerts_note": "ルールが作成したアラートと、新しいデバイス、参加リクエスト、繰り返されたサインイン失敗のセキュリティアラートです (新しい順)。誰かが確認したらアラートを確認済みにします。",
     "commands_note": "コマンドはデバイスのエージェントが接続するまでサーバーで待機し、その後デバイスで実行されます。エージェントが結果を返すとここに表示されます。",
     "status": "状態",
     "device": "デバイス",
@@ -10983,6 +10986,31 @@
       "button": "停止する",
       "done": "完了しました。{address} にはこれらのメールが届かなくなります。管理者は「設定」、「メール」で再びオンにできます。",
       "invalid": "このリンクは機能しません。メールにあるリンク全体をブラウザーにコピーしてください。"
+    },
+    "security_alert": {
+      "new_devices_subject_one": "{server} に新しいデバイス: {device}",
+      "new_devices_subject_many": "{server} に新しいデバイス ({count} 台)",
+      "new_devices_heading_one": "新しいデバイスが {server} に参加しました",
+      "new_devices_heading_many": "新しいデバイスが {server} に参加しました",
+      "new_devices_lead": "新しいデバイスに関する前回のメール以降、これらのデバイスがサーバーに登録されました。心当たりのないデバイスがあれば、デバイスのページで削除してください。",
+      "new_devices_button": "デバイスを開く",
+      "join_requests_subject_one": "{device} が {server} への参加を待っています",
+      "join_requests_subject_many": "{server} への参加を待っているデバイスがあります ({count} 台)",
+      "join_requests_heading_one": "承認を待っているデバイスがあります",
+      "join_requests_heading_many": "承認を待っているデバイスがあります",
+      "join_requests_lead": "参加リクエストに関する前回のメール以降、これらのデバイスがサーバーへの参加を求めました。参加リクエストで、心当たりのあるデバイスを承認し、それ以外は拒否してください。",
+      "join_requests_button": "参加リクエストを開く",
+      "failed_signins_subject": "{server} でサインインの失敗が繰り返されています",
+      "failed_signins_heading": "サインインの失敗の繰り返し",
+      "failed_signins_lead": "誰かがこれらのアカウントに対して、またはこれらのアドレスから、ロックアウトが許す限り誤ったパスワードを試し続けました。理由に心当たりがなければ、セキュリティ監査で失敗したサインインを確認し、信頼できないアドレスをブロックしてください。",
+      "failed_signins_button": "セキュリティ監査を開く",
+      "failed_signins_account": "このアカウントへのサインイン失敗: {count} 回",
+      "failed_signins_address": "このアドレスからのサインイン失敗: {count} 回",
+      "more": "残りの {count} 件は、コンソールの「アラートと自動化」に表示されています。",
+      "why_admin": "あなたが {server} の管理者であるため、このメールが届いています。",
+      "why_alert": "このアドレスがメール設定のアラート用アドレスであるため、このメールが届いています。",
+      "turn_off": "下のリンクで、このアドレス宛てのアラートメールを、これらのセキュリティアラートも含めてすべて停止できます。",
+      "turn_off_nolink": "メールアドレスを持つすべての管理者アカウントに、このメールが届きます。"
     }
   },
   "device_authorize": {
@@ -11289,5 +11317,14 @@
     "via_node": "接続経路",
     "via_node_value": "リレーノード {name}",
     "via_node_note": "この拠点はインターネットに接続できないため、このサーバーにはこのリレーノード経由でのみ届きます。"
+  },
+  "security_alerts": {
+    "rule_new_device": "新しいデバイス",
+    "rule_join_request": "参加リクエスト",
+    "rule_failed_signin": "サインインの失敗の繰り返し",
+    "message_new_device": "新しいデバイス ({count}): {list}",
+    "message_join_request": "承認待ち ({count}): {list}",
+    "message_failed_signin": "ロックアウトの上限に達したサインイン失敗 ({count}): {list}",
+    "more": "ほか {count} 件"
   }
 }

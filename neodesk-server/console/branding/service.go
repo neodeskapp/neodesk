@@ -304,7 +304,7 @@ func (s *Service) InvalidateCache() {
 }
 
 var (
-	urlSettings   = map[string]bool{"logoUrl": true, "faviconUrl": true, "bgImageUrl": true, "loginBgImageUrl": true, "agentBgImageUrl": true, "rdclientBgImageUrl": true}
+	urlSettings   = map[string]bool{"logoUrl": true, "logoDarkUrl": true, "iconUrl": true, "mailLogoUrl": true, "faviconUrl": true, "bgImageUrl": true, "loginBgImageUrl": true, "agentBgImageUrl": true, "rdclientBgImageUrl": true}
 	colorSettings = map[string]bool{"bgColor": true, "bgGradient": true, "loginBgColor": true, "loginBgGradient": true, "agentBgColor": true, "agentBgGradient": true, "rdclientBgColor": true, "rdclientBgGradient": true, "glassColor": true}
 )
 
@@ -369,7 +369,6 @@ func (s *Service) SaveBranding(ctx context.Context, updates any) (err error) {
 		}
 	}
 	s.LoadBranding(ctx)
-	s.DeriveMode(ctx)
 	s.changed()
 	return nil
 }
@@ -387,7 +386,6 @@ func (s *Service) ResetBranding(ctx context.Context) error {
 	}
 	s.InvalidateCache()
 	s.LoadBranding(ctx)
-	s.DeriveMode(ctx)
 	s.changed()
 	return nil
 }

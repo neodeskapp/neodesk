@@ -8,20 +8,18 @@ package clientbranding
 import (
 	"net/http"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
 
 type handlers struct {
-	api      *goapi.Client
-	branding *branding.Service
+	api *goapi.Client
 }
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI, branding: d.Branding}
+	h := &handlers{api: d.GoAPI}
 	r := d.Router
 	edit := d.RequirePermission("branding.edit")
 	r.Get("/api/client-branding", h.get, d.RequireAuth, edit)
@@ -75,11 +73,6 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	if !goapi.Truthy(result.Get("success")) {
 		failed(w, r, result, "Failed to save branding on NeoDesk server")
 		return
-	}
-	// A server whose client branding got a name, contact or logo of its
-	// own shows its branding (see branding.Service.DeriveMode)
-	if h.branding != nil {
-		h.branding.DeriveMode(r.Context())
 	}
 	// revision: result.data?.revision || result.revision, left out when
 	// neither is there

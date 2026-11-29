@@ -31,6 +31,7 @@ export const LoginPage = v.object({
 		logoType: v.string(),
 		logoSvg: v.string(),
 		logoUrl: v.string(),
+		logoDarkUrl: v.optional(v.string()),
 		logoText: v.string(),
 		logoTextAccent: v.string(),
 		logoIcon: v.optional(v.string(), ''),

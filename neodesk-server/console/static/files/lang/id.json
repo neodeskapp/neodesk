@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Permintaan bantuan",
       "resubscribe": "Nyalakan lagi",
       "resubscribe_label": "Nyalakan lagi email {kind} ke {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Peringatan keamanan: perangkat baru",
+      "preview_kind_security_alert_join_request": "Peringatan keamanan: permintaan bergabung",
+      "preview_kind_security_alert_failed_signin": "Peringatan keamanan: gagal masuk"
     },
     "ui": {
       "search_placeholder": "Cari pengaturan…",
@@ -4633,7 +4636,7 @@
     "no_commands_sent": "Belum ada perintah yang dikirim",
     "page_description": "Aturan peringatan membuat peringatan saat perangkat melaporkan penggunaan CPU, memori, atau disk melewati batas yang Anda tetapkan. Perintah jarak jauh berjalan di perangkat saat agennya berikutnya menghubungi server.",
     "rules_note": "Aturan membuat peringatan setiap kali perangkat melaporkan nilai melewati batasnya, paling banyak sekali setiap 5 menit per perangkat.",
-    "alerts_note": "Peringatan dari aturan Anda, terbaru di atas. Konfirmasi peringatan setelah seseorang memeriksanya.",
+    "alerts_note": "Peringatan dari aturan Anda dan peringatan keamanan untuk perangkat baru, permintaan bergabung, dan gagal masuk berulang, terbaru di atas. Konfirmasi peringatan setelah seseorang memeriksanya.",
     "commands_note": "Perintah menunggu di server sampai agen perangkat menghubungi server, lalu berjalan di perangkat. Hasilnya muncul di sini saat agen melaporkannya.",
     "status": "Status",
     "device": "Perangkat",
@@ -10989,6 +10992,31 @@
       "button": "Matikan",
       "done": "Selesai. {address} tidak menerima email ini lagi. Administrator dapat menyalakannya lagi di Pengaturan, Email.",
       "invalid": "Tautan ini tidak berfungsi. Salin seluruh tautan dari email ke browser Anda."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Perangkat baru di {server}: {device}",
+      "new_devices_subject_many": "Perangkat baru di {server} ({count})",
+      "new_devices_heading_one": "Perangkat baru bergabung ke {server}",
+      "new_devices_heading_many": "Perangkat baru bergabung ke {server}",
+      "new_devices_lead": "Perangkat ini terdaftar di server sejak email terakhir tentang perangkat baru. Jika Anda tidak mengenali salah satunya, hapus di halaman Perangkat.",
+      "new_devices_button": "Buka perangkat",
+      "join_requests_subject_one": "{device} menunggu untuk bergabung ke {server}",
+      "join_requests_subject_many": "Perangkat menunggu untuk bergabung ke {server} ({count})",
+      "join_requests_heading_one": "Satu perangkat menunggu persetujuan",
+      "join_requests_heading_many": "Perangkat menunggu persetujuan",
+      "join_requests_lead": "Perangkat ini meminta bergabung ke server sejak email terakhir tentang permintaan bergabung. Setujui yang Anda kenal di Permintaan bergabung dan tolak yang lain.",
+      "join_requests_button": "Buka permintaan bergabung",
+      "failed_signins_subject": "Gagal masuk berulang di {server}",
+      "failed_signins_heading": "Gagal masuk berulang",
+      "failed_signins_lead": "Seseorang terus mencoba kata sandi yang salah untuk akun ini atau dari alamat ini, sesering yang diizinkan penguncian. Jika Anda tidak tahu alasannya, periksa upaya masuk yang gagal di Audit Keamanan dan blokir alamat yang tidak Anda percayai.",
+      "failed_signins_button": "Buka Audit Keamanan",
+      "failed_signins_account": "{count} kali gagal masuk ke akun ini",
+      "failed_signins_address": "{count} kali gagal masuk dari alamat ini",
+      "more": "{count} lainnya tercantum di konsol pada Peringatan dan otomatisasi.",
+      "why_admin": "Anda menerima email ini karena Anda administrator {server}.",
+      "why_alert": "Anda menerima email ini karena ini adalah alamat peringatan di pengaturan email.",
+      "turn_off": "Tautan di bawah mematikan semua email peringatan ke alamat ini, termasuk peringatan keamanan ini.",
+      "turn_off_nolink": "Setiap akun administrator yang punya alamat email menerima email ini."
     }
   },
   "device_authorize": {
@@ -11295,5 +11323,14 @@
     "via_node": "Terhubung melalui",
     "via_node_value": "Node relay {name}",
     "via_node_note": "Lokasinya tidak punya akses internet, jadi perangkat ini hanya menjangkau server ini melalui node relay ini."
+  },
+  "security_alerts": {
+    "rule_new_device": "Perangkat baru",
+    "rule_join_request": "Permintaan bergabung",
+    "rule_failed_signin": "Gagal masuk berulang",
+    "message_new_device": "Perangkat baru ({count}): {list}",
+    "message_join_request": "Menunggu persetujuan ({count}): {list}",
+    "message_failed_signin": "Gagal masuk mencapai batas penguncian ({count}): {list}",
+    "more": "dan {count} lainnya"
   }
 }

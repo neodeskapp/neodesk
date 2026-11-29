@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"sort"
 	"strconv"
@@ -146,6 +147,18 @@ func (h *handlers) appFeedbackGive(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("Store quick support feedback:", err)
 		appFail(w, r, http.StatusInternalServerError, "server_error", "")
 		return
+	}
+	if h.d.Integrations != nil {
+		// the person's mail address stays in NeoDesk
+		ev := integrations.Event{
+			Type: integrations.QuickSupportFeedback, Subject: rec.HelperName, Key: "quick_support.feedback:" + rec.SessionID,
+			Data: map[string]any{"session_id": rec.SessionID, "helper": rec.Helper, "helper_name": rec.HelperName, "name": rec.Name,
+				"started_at": rec.StartedAt, "ended_at": rec.EndedAt, "answered_at": rec.AnsweredAt, "answers": rec.Answers},
+		}
+		if rec.DeviceID != "" {
+			ev.Device, ev.Link = &integrations.Device{ID: rec.DeviceID, Name: rec.Hostname}, integrations.DeviceLink(rec.DeviceID)
+		}
+		h.d.Integrations.Emit(ctx, ev)
 	}
 	kit.JSON(w, r, http.StatusOK, map[string]bool{"success": true})
 }

@@ -161,6 +161,8 @@ export interface BrandingExtras {
 	logoIcon: string;
 	logoSvg: string;
 	logoUrl: string;
+	/** The logo for dark backgrounds; empty uses logoUrl */
+	logoDarkUrl?: string;
 	logoText: string;
 	logoTextAccent: string;
 	footerText: string;
@@ -173,6 +175,7 @@ export function brandingExtras(b: Bootstrap['branding']): BrandingExtras {
 		logoIcon: b.logoIcon,
 		logoSvg: b.logoSvg,
 		logoUrl: b.logoUrl,
+		logoDarkUrl: b.logoDarkUrl ?? '',
 		logoText: b.logoText,
 		logoTextAccent: b.logoTextAccent,
 		footerText: b.footerText,

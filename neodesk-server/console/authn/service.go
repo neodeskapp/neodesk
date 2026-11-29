@@ -243,12 +243,15 @@ type Service struct {
 	// onDeviceTokensRevoked is a func(deviceID string) told after
 	// RevokeDeviceTokens (OnDeviceTokensRevoked)
 	onDeviceTokensRevoked atomic.Value
-	qr                    func(text string) (string, error)
-	log                   Logger
-	now                   func() time.Time
-	rand                  io.Reader
-	fs                    FS
-	sleep                 func(ctx context.Context, d time.Duration) error
+	// onFailureLimit is a func(context.Context, FailureLimit) told when a
+	// failed sign-in reaches a limit (OnFailureLimit)
+	onFailureLimit atomic.Value
+	qr             func(text string) (string, error)
+	log            Logger
+	now            func() time.Time
+	rand           io.Reader
+	fs             FS
+	sleep          func(ctx context.Context, d time.Duration) error
 
 	// hashIterations is the cost of new password hashes, recoveryCost the
 	// bcrypt cost of stored recovery codes, and dummy the hash an unknown

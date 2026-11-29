@@ -225,8 +225,12 @@ func TestOracleStore(t *testing.T) {
 			if want, same := sameText(Stringify(rows), property(state, "rows")); !same {
 				differ("rows", Stringify(rows), want)
 			}
-			if want, same := sameText(Stringify(s.GetBranding()), property(state, "branding")); !same {
-				differ("branding", Stringify(s.GetBranding()), want)
+			// the settings newer than the recording are left out
+			// (recordedOnly)
+			if got := Stringify(recordedOnly(s.GetBranding())); true {
+				if want, same := sameText(got, property(state, "branding")); !same {
+					differ("branding", got, want)
+				}
 			}
 			css, cssErr := s.GenerateThemeCSS()
 			// the rules for this console's pages come on top of Node's
@@ -242,7 +246,7 @@ func TestOracleStore(t *testing.T) {
 				}
 			}
 			branding := s.GetBranding()
-			text := func(v any, err error) string { return maskRevision(outcome(v, err)) }
+			text := func(v any, err error) string { return maskRevision(outcome(recordedOnly(v), err)) }
 			model, modelErr := s.GetAppearanceModel(branding)
 			readability, readErr := s.AssessAppearanceReadability(branding)
 			favicon := s.GenerateFavicon()
@@ -362,9 +366,9 @@ func profileRows(t testing.TB, ctx context.Context, db *store.DB, skip map[int64
 				t.Errorf("profile %d: time %q is not in the format of this database", id, when.String())
 			}
 		}
-		var storedData any = maskRevision(data)
+		var storedData any = maskRevision(recordedJSON(data))
 		if len(units(storedData.(string))) > 200 {
-			storedData = object("len", float64(len(units(maskRevision(data)))), "sha256", sha256Hex(maskRevision(data)))
+			storedData = object("len", float64(len(units(maskRevision(recordedJSON(data))))), "sha256", sha256Hex(maskRevision(recordedJSON(data))))
 		}
 		out = append(out, object(
 			"id", float64(id), "name", name, "description", description, "is_active", active,

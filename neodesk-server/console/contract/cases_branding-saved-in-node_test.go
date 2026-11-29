@@ -7,8 +7,10 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 // Branding saved through the settings routes, then read by every route
 // that only reads it: the bootstrap, the sign-in page's data, the boot
 // script, the settings and appearance, the stylesheets, the favicon and
-// the profile list. admin saves, makes a profile, deletes it and resets
-// the branding in every turn, so the instance ends as it began.
+// the profile list. admin saves with the switch to custom branding (a save
+// alone never changes the branding mode), makes a profile, deletes it,
+// resets the branding and switches back to NeoDesk in every turn, so the
+// instance ends as it began.
 //
 // The writes are routes of the settings group, which the Node console
 // answers until that group moves; the reads are answered by the Go
@@ -20,6 +22,7 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 func init() {
 	roles := contract.Roles("signed-out", "guest_issuer", "viewer", "operator", "admin")
 	saved := map[string]any{
+		"brandingMode":   "custom",
 		"appName":        "Contract Console",
 		"appDescription": "Saved by the settings route",
 		"themeMode":      "dark",
@@ -64,6 +67,7 @@ func init() {
 		contract.Case{Name: "profiles", Path: "/api/settings/branding/profiles", Roles: roles},
 		contract.Case{Name: "profile-delete", Method: "DELETE", Path: "/api/settings/branding/profiles/{profile}", As: "admin", Roles: roles},
 		contract.Case{Name: "reset", Method: "POST", Path: "/api/settings/branding/reset", Body: map[string]any{}, As: "admin", Roles: roles},
+		contract.Case{Name: "mode-neodesk", Method: "POST", Path: "/api/settings/branding", Body: map[string]any{"brandingMode": "neodesk"}, As: "admin", Roles: roles},
 		contract.Case{Name: "bootstrap-after-reset", Path: "/api/console/bootstrap", Roles: roles},
 		contract.Case{Name: "stylesheet-after-reset", Path: "/css/branding.css", VolatileHeaders: css, Roles: roles},
 	)

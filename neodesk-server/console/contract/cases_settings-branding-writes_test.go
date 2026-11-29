@@ -15,8 +15,10 @@ import (
 // background uploads and the fonts. What the reading routes answer after a
 // save is in the group branding-saved-in-node.
 //
-// Every turn ends with the branding reset and its profiles and fonts
-// deleted. Two things stay after the group: the uploaded pictures (no
+// Every turn starts by switching the server to custom branding, so what
+// the cases save is in effect (a save alone never changes the branding
+// mode), and ends with the branding reset, its profiles and fonts deleted
+// and the mode back at NeoDesk. Two things stay after the group: the uploaded pictures (no
 // route deletes one; they are in the instance's DATA_DIR/uploads) and the
 // profile "Contract two", which admin applies in its turn (the active
 // profile cannot be deleted, and nothing makes it inactive again). Font
@@ -68,6 +70,7 @@ func init() {
 	)
 
 	contract.Group("settings-branding-writes",
+		contract.Case{Name: "mode-custom", Method: "POST", Path: save, Body: map[string]any{"brandingMode": "custom"}, As: "admin", Roles: editors},
 		// Saving
 		contract.Case{Name: "save-theme", Method: "POST", Path: save, Body: map[string]any{"themeMode": "light"}, Roles: editors},
 		contract.Case{
@@ -286,5 +289,6 @@ func init() {
 			Name: "font-download-no-letters", Method: "POST", Path: fonts + "/download", Roles: admin,
 			Body: map[string]any{"family": "你好", "weights": []any{"400"}},
 		},
+		contract.Case{Name: "mode-neodesk", Method: "POST", Path: save, Body: map[string]any{"brandingMode": "neodesk"}, As: "admin", Roles: editors},
 	)
 }

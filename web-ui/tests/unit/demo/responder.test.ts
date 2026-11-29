@@ -48,6 +48,7 @@ function recording(): DemoData {
 				data: [{ id: 1, name: 'Office', color: '#fff', created_at: '2026-10-01T00:00:00Z' }]
 			}),
 			'/api/settings/email': ok({ success: true, data: { smtpHost: 'mail.example', smtpPort: 587 } }),
+			'/api/panel/languages/ar/missing': ok({ missing: ['a'] }),
 			'/api/activity?limit=50': ok({ items: [{ id: 1, text: 'fifty' }] }),
 			'/api/activity?limit=50&kind=login': ok({ items: [{ id: 2, text: 'logins' }] }),
 			'/api/enrollment/pending': ok({ success: true, data: [{ id: 'abc123def4567', hostname: 'new-pc' }] })
@@ -76,6 +77,9 @@ describe('reads', () => {
 		expect(get('/api/activity', '?limit=50&page=2').body).toEqual({ items: [{ id: 1, text: 'fifty' }] });
 		expect(get('/api/devices/900100099/services').body).toEqual({ services: ['rdp'] });
 		expect(get('/api/nothing/here').status).toBe(404);
+		// Another endpoint next to a recorded one gets nothing, not the neighbour's answer
+		expect(get('/api/settings/metrics').status).toBe(404);
+		expect(get('/api/panel/languages/de/missing').body).toEqual({ missing: ['a'] });
 	});
 
 	test('a search keeps the records that mention the text', () => {

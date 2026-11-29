@@ -507,7 +507,8 @@ func TestUploadsLikeNode(t *testing.T) {
 				t.Errorf("%s: status %d, want %d (%s)", what, status, int(wantStatus), clipText(body))
 			}
 			if wantBody != "" {
-				if got := maskUploadNames(reRevisionField.ReplaceAllLiteralString(body, `"revision":"<REV>"`)); got != wantBody {
+				// the settings newer than the recording are left out (recordedOnly)
+				if got := maskUploadNames(reRevisionField.ReplaceAllLiteralString(recordedOnly(body), `"revision":"<REV>"`)); got != wantBody {
 					t.Errorf("%s: body\n got  %s\n want %s", what, clipText(got), clipText(wantBody))
 				}
 			}
@@ -821,4 +822,48 @@ func backgroundList(t *testing.T, body string) string {
 		out[i] = it.o
 	}
 	return branding.Stringify(out)
+}
+
+// newerSettings are the settings the Node console never had (the logo for
+// dark backgrounds, the square icon and the logo for mails). The recorded
+// answers cannot hold them, so the replay compares only the recorded keys.
+var newerSettings = map[string]bool{"logoDarkUrl": true, "iconUrl": true, "mailLogoUrl": true}
+
+// recordedOnly is a JSON answer without the newer settings. An answer that
+// names none of them is returned as it is.
+func recordedOnly(body string) string {
+	found := false
+	for key := range newerSettings {
+		found = found || strings.Contains(body, `"`+key+`"`)
+	}
+	if !found {
+		return body
+	}
+	value, err := branding.ParseJSON([]byte(body))
+	if err != nil {
+		return body
+	}
+	return branding.Stringify(withoutNewer(value))
+}
+
+func withoutNewer(value any) any {
+	switch v := value.(type) {
+	case *branding.Object:
+		out := branding.NewObject()
+		for _, key := range v.Keys() {
+			if newerSettings[key] {
+				continue
+			}
+			item, _ := v.Get(key)
+			out.Set(key, withoutNewer(item))
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, item := range v {
+			out[i] = withoutNewer(item)
+		}
+		return out
+	}
+	return value
 }

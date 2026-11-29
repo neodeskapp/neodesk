@@ -3,6 +3,7 @@ package console_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -334,6 +335,10 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 		w := world(t, db)
 		ctx := context.Background()
 		w.Server.Deps().Branding.LoadBranding(ctx)
+		// what is saved is in effect in custom mode
+		if err := w.Server.Deps().Branding.SetMode(ctx, brandmode.Custom); err != nil {
+			t.Fatal(err)
+		}
 		viewer := w.As("viewer")
 		appName := func() any {
 			return decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["appName"]
@@ -348,6 +353,15 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 		}
 		if name, after := appName(), bootRevision(t, viewer.Do("GET", "/console-boot.js", "").Body); name != "Written past it" || after == before {
 			t.Errorf("after a save: appName %v, revision %q before and %q after", name, before, after)
+		}
+		// The logo for dark backgrounds goes out with the logo
+		dark := branding.NewObject()
+		dark.Set("logoDarkUrl", "/uploads/logo-00000000000000aa.png")
+		if err := w.Server.Deps().Branding.SaveBranding(ctx, dark); err != nil {
+			t.Fatal(err)
+		}
+		if got := decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["logoDarkUrl"]; got != "/uploads/logo-00000000000000aa.png" {
+			t.Errorf("bootstrap logoDarkUrl = %v, want the saved one", got)
 		}
 	})
 }

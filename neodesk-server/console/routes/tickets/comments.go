@@ -1,6 +1,7 @@
 package tickets
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -45,6 +46,9 @@ func (h *handlers) addComment(w http.ResponseWriter, r *http.Request) {
 	if !internal && t.fromDevice() {
 		h.tellDevice(r, t, t.Status.String)
 	}
+	h.emit(r, integrations.TicketCommented, t.id(), originConsole, map[string]any{
+		"comment": map[string]any{"id": number(id), "author": user.Username, "body": content, "internal": internal},
+	})
 	kit.JSON(w, r, http.StatusCreated, commented{Success: true, Comment: createdComment{ID: id}})
 }
 

@@ -20,9 +20,11 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { session } from '#lib/state/session.svelte.ts';
+	import { theme } from '#lib/state/theme.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { chat } from '#lib/chat/client.svelte.ts';
 	import BrandLogo from './BrandLogo.svelte';
+	import { logoAddress, logoPicture } from './logo.ts';
 	import type { BrandingExtras } from './api.ts';
 	import { live } from './live-events.svelte.ts';
 	import {
@@ -244,9 +246,9 @@
 			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logoSvg)}`
 			: ''
 	);
-	const imgSrc = $derived(
-		branding?.logoUrl && /^(\/(?!\/)|https?:\/\/)/i.test(branding.logoUrl) ? branding.logoUrl : ''
-	);
+	const imgSrc = $derived(logoAddress(branding?.logoUrl));
+	// The logo for dark backgrounds in place of a picture logo while the console is dark
+	const dark = $derived(theme.shown === 'dark');
 	const showPoweredBy = $derived(branding ? branding.showPoweredBy : true);
 	const PROJECT_URL = 'https://github.com/neodeskapp/neodesk';
 	const footerText = $derived(branding?.footerText ?? '');
@@ -299,9 +301,13 @@
 					>{/if}</span
 			>
 		{:else if logoType === 'svg' && svgSrc}
-			<img class="logo-img" src={svgSrc} alt="" /><span class="logo-name">{appName}</span>
+			<img class="logo-img" src={logoPicture(svgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+				class="logo-name">{appName}</span
+			>
 		{:else if logoType === 'image' && imgSrc}
-			<img class="logo-img" src={imgSrc} alt="" /><span class="logo-name">{appName}</span>
+			<img class="logo-img" src={logoPicture(imgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+				class="logo-name">{appName}</span
+			>
 		{:else}
 			<!-- The icon logo, and the name alone while the other kinds load or when they are empty -->
 			{#if logoType === 'icon' || branding}<Icon name={branding?.logoIcon || 'dns'} />{/if}<span

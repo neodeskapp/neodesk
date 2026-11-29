@@ -1379,7 +1379,10 @@
             "unsubscribed_help": "Help requests",
             "resubscribe": "Turn on again",
             "resubscribe_label": "Turn {kind} mails to {address} on again",
-            "empty_uses": "Empty uses {value}."
+            "empty_uses": "Empty uses {value}.",
+            "preview_kind_security_alert_new_device": "Security alert: new devices",
+            "preview_kind_security_alert_join_request": "Security alert: join requests",
+            "preview_kind_security_alert_failed_signin": "Security alert: failed sign-ins"
         },
         "enrollment_ldap_hint": "LDAP/AD and OIDC settings are under the LDAP / AD and OIDC / SSO tabs above.",
         "oidc_redirect_url_invalid": "Redirect URL must use http(s) and end with /api/auth/oidc/callback (or /api/oidc/callback).",
@@ -4705,7 +4708,7 @@
         "no_commands_sent": "No commands have been sent yet",
         "page_description": "Alert rules raise an alert when a device reports CPU, memory or disk use past a limit you set. Remote commands run on a device the next time its agent checks in with the server.",
         "rules_note": "A rule raises an alert each time a device reports a value past its limit, at most once every 5 minutes per device.",
-        "alerts_note": "Alerts raised by your rules, newest first. Acknowledge an alert once someone has looked at it.",
+        "alerts_note": "Alerts raised by your rules and by the security alerts for new devices, join requests and repeated failed sign-ins, newest first. Acknowledge an alert once someone has looked at it.",
         "commands_note": "A command waits on the server until the device's agent checks in, then runs on the device. The result shows here when the agent reports back.",
         "status": "Status",
         "device": "Device",
@@ -10983,6 +10986,31 @@
             "button": "Turn them off",
             "done": "Done. {address} gets no more of these mails. An admin can turn them on again under Settings, Email.",
             "invalid": "This link doesn't work. Copy the whole link from the mail into your browser."
+        },
+        "security_alert": {
+            "new_devices_subject_one": "New device on {server}: {device}",
+            "new_devices_subject_many": "New devices on {server} ({count})",
+            "new_devices_heading_one": "A new device joined {server}",
+            "new_devices_heading_many": "New devices joined {server}",
+            "new_devices_lead": "These devices registered with the server since the last mail about new devices. If you don't know one of them, remove it on the Devices page.",
+            "new_devices_button": "Open the devices",
+            "join_requests_subject_one": "{device} is waiting to join {server}",
+            "join_requests_subject_many": "Devices are waiting to join {server} ({count})",
+            "join_requests_heading_one": "A device is waiting for approval",
+            "join_requests_heading_many": "Devices are waiting for approval",
+            "join_requests_lead": "These devices asked to join the server since the last mail about join requests. Approve the ones you know under Join requests and reject the others.",
+            "join_requests_button": "Open the join requests",
+            "failed_signins_subject": "Repeated failed sign-ins on {server}",
+            "failed_signins_heading": "Repeated failed sign-ins",
+            "failed_signins_lead": "Someone kept trying wrong passwords for these accounts or from these addresses, as often as the lockout allows. If you don't know why, look at the failed sign-ins under Security and audit and block addresses you don't trust.",
+            "failed_signins_button": "Open Security and audit",
+            "failed_signins_account": "{count} failed sign-ins to this account",
+            "failed_signins_address": "{count} failed sign-ins from this address",
+            "more": "{count} more are listed in the console under Alerts and automation.",
+            "why_admin": "You get this mail because you are an admin of {server}.",
+            "why_alert": "You get this mail because this is the alert address in the mail settings.",
+            "turn_off": "The link below turns off every alert mail to this address, these security alerts included.",
+            "turn_off_nolink": "Every admin account with an email address gets these mails."
         }
     },
     "device_authorize": {
@@ -11289,5 +11317,14 @@
         "via_node": "Connects through",
         "via_node_value": "Relay node {name}",
         "via_node_note": "Its site has no internet access, so it reaches this server only through this relay node."
+    },
+    "security_alerts": {
+        "rule_new_device": "New devices",
+        "rule_join_request": "Join requests",
+        "rule_failed_signin": "Repeated failed sign-ins",
+        "message_new_device": "New devices ({count}): {list}",
+        "message_join_request": "Waiting for approval ({count}): {list}",
+        "message_failed_signin": "Failed sign-ins at the lockout limit ({count}): {list}",
+        "more": "and {count} more"
     }
 }
