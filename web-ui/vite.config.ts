@@ -29,6 +29,8 @@ const serverPaths =
 const backendAgent = new Agent({ keepAlive: true, timeout: 4000 });
 
 export default defineConfig({
+	// The demo build (ND_DEMO=1, demo.neode.sk): no server, see src/lib/demo
+	define: { __ND_DEMO__: JSON.stringify(process.env.ND_DEMO === '1') },
 	// Several dev servers share this folder (one per worker); each keeps its own dependency cache
 	cacheDir: process.env.ND_VITE_CACHE,
 	plugins: [

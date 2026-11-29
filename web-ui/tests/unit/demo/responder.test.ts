@@ -1,0 +1,202 @@
+import { beforeEach, describe, expect, test } from 'vitest';
+import { DemoResponder } from '#lib/demo/responder.ts';
+import { DemoStore, shiftDateText, shiftDates, type Answer, type DemoData } from '#lib/demo/store.ts';
+
+const T0 = Date.parse('2026-11-01T10:00:00Z');
+const ok = (body: unknown): Answer => ({ status: 200, type: 'application/json', body });
+
+function recording(): DemoData {
+	return {
+		capturedAt: T0,
+		answers: {
+			'/api/console/bootstrap': ok({
+				success: true,
+				user: { id: 1 },
+				lang: {
+					code: 'en',
+					dir: 'ltr',
+					available: [{ code: 'en' }, { code: 'de' }, { code: 'ar', dir: 'rtl' }]
+				}
+			}),
+			'/api/console/bootstrap?lang=ar': ok({
+				success: true,
+				user: { id: 1 },
+				nav: [{ id: 'devices', text: 'الأجهزة' }],
+				lang: { code: 'ar', dir: 'rtl', available: [{ code: 'en' }, { code: 'ar', dir: 'rtl' }] }
+			}),
+			'/api/devices': ok({
+				success: true,
+				data: {
+					total: 2,
+					devices: [
+						{ id: '900100001', hostname: 'reception-01', display_name: '', banned: false, folder_id: 1 },
+						{ id: '900100002', hostname: 'accounts-01', display_name: '', banned: false, folder_id: 2 }
+					]
+				}
+			}),
+			'/api/devices/900100001': ok({
+				success: true,
+				data: { id: '900100001', hostname: 'reception-01', display_name: '' }
+			}),
+			'/api/devices/900100002': ok({
+				success: true,
+				data: { id: '900100002', hostname: 'accounts-01', display_name: '' }
+			}),
+			'/api/devices/900100001/services': ok({ services: ['rdp'] }),
+			'/api/folders': ok({
+				success: true,
+				data: [{ id: 1, name: 'Office', color: '#fff', created_at: '2026-10-01T00:00:00Z' }]
+			}),
+			'/api/settings/email': ok({ success: true, data: { smtpHost: 'mail.example', smtpPort: 587 } }),
+			'/api/activity?limit=50': ok({ items: [{ id: 1, text: 'fifty' }] }),
+			'/api/activity?limit=50&kind=login': ok({ items: [{ id: 2, text: 'logins' }] }),
+			'/api/enrollment/pending': ok({ success: true, data: [{ id: 'abc123def4567', hostname: 'new-pc' }] })
+		}
+	};
+}
+
+let store: DemoStore;
+let server: DemoResponder;
+const get = (path: string, search = '') => server.handle({ method: 'GET', path, search, body: null });
+const send = (method: string, path: string, body: unknown = {}) =>
+	server.handle({ method, path, search: '', body });
+const devices = () =>
+	(get('/api/devices').body as { data: { total: number; devices: { id: string }[] } }).data;
+
+beforeEach(() => {
+	localStorage.clear();
+	store = new DemoStore();
+	store.load(recording(), T0);
+	server = new DemoResponder(store);
+});
+
+describe('reads', () => {
+	test('the exact key, else the closest query, else a record of the same shape', () => {
+		expect(get('/api/activity', '?limit=50&kind=login').body).toEqual({ items: [{ id: 2, text: 'logins' }] });
+		expect(get('/api/activity', '?limit=50&page=2').body).toEqual({ items: [{ id: 1, text: 'fifty' }] });
+		expect(get('/api/devices/900100099/services').body).toEqual({ services: ['rdp'] });
+		expect(get('/api/nothing/here').status).toBe(404);
+	});
+
+	test('a search keeps the records that mention the text', () => {
+		const list = (get('/api/devices', '?search=ACCOUNTS').body as { data: { devices: { id: string }[] } })
+			.data;
+		expect(list.devices.map((d) => d.id)).toEqual(['900100002']);
+		// The recording itself is unchanged
+		expect(devices().devices).toHaveLength(2);
+	});
+});
+
+describe('writes', () => {
+	test('a PATCH on a record changes it in the list and in its own answer', () => {
+		send('PATCH', '/api/devices/900100001', { displayName: 'Front desk' });
+		expect(devices().devices[0]).toMatchObject({ id: '900100001', display_name: 'Front desk' });
+		expect((get('/api/devices/900100001').body as { data: object }).data).toMatchObject({
+			display_name: 'Front desk'
+		});
+	});
+
+	test('a PATCH on a field of a record merges the field', () => {
+		send('PATCH', '/api/devices/900100002/folder', { folderId: 1 });
+		expect(devices().devices[1]).toMatchObject({ folder_id: 1 });
+	});
+
+	test('a POST to a list adds a record modelled on the first, with the next ID', () => {
+		const res = send('POST', '/api/folders', { name: 'Lab', color: '#0f0' });
+		const created = (res.body as { data: { id: number; name: string } }).data;
+		expect(created).toMatchObject({ id: 2, name: 'Lab', color: '#0f0' });
+		const list = (get('/api/folders').body as { data: { name: string }[] }).data;
+		expect(list.map((f) => f.name)).toEqual(['Office', 'Lab']);
+	});
+
+	test('a DELETE takes the record out of the list and its total', () => {
+		send('DELETE', '/api/devices/900100001');
+		expect(devices().devices.map((d) => d.id)).toEqual(['900100002']);
+		expect(devices().total).toBe(1);
+		expect(get('/api/devices/900100001').status).toBe(404);
+	});
+
+	test('settings saved with PUT come back on the next read', () => {
+		send('PUT', '/api/settings/email', { smtpHost: 'smtp.fernhill-it.de' });
+		expect(get('/api/settings/email').body).toMatchObject({
+			data: { smtpHost: 'smtp.fernhill-it.de', smtpPort: 587 }
+		});
+	});
+
+	test('verbs: ban sets the fields the record has, approve takes a request off the list', () => {
+		send('POST', '/api/devices/900100002/ban', { reason: 'lost' });
+		expect(devices().devices[1]).toMatchObject({ banned: true });
+		expect(devices().devices[1]).not.toHaveProperty('status_tier');
+		send('POST', '/api/enrollment/approve/abc123def4567');
+		expect((get('/api/enrollment/pending').body as { data: unknown[] }).data).toEqual([]);
+	});
+
+	test('changes survive a reload of the page and go with Reset', () => {
+		send('DELETE', '/api/devices/900100001');
+		store.flush();
+		const again = new DemoStore();
+		again.load(recording(), T0);
+		expect(
+			new DemoResponder(again).handle({ method: 'GET', path: '/api/devices', search: '', body: null }).body
+		).toMatchObject({
+			data: { devices: [{ id: '900100002' }] }
+		});
+		again.reset();
+		const fresh = new DemoStore();
+		fresh.load(recording(), T0);
+		expect(fresh.dirty).toBe(false);
+	});
+});
+
+describe('session', () => {
+	test('the console starts only after Sign in, and Sign out ends it', () => {
+		expect(get('/api/console/bootstrap').status).toBe(401);
+		expect(send('POST', '/api/auth/login', { username: 'admin', password: 'demo' }).body).toMatchObject({
+			success: true
+		});
+		expect(get('/api/console/bootstrap').status).toBe(200);
+		send('POST', '/api/auth/logout');
+		expect(get('/api/console/bootstrap').status).toBe(401);
+	});
+
+	test('a language picked in the console is the one the bootstrap names', () => {
+		send('POST', '/api/auth/login');
+		send('POST', '/api/i18n/set/ar');
+		expect(get('/api/console/bootstrap').body).toMatchObject({
+			lang: { code: 'ar', dir: 'rtl' },
+			nav: [{ text: 'الأجهزة' }]
+		});
+		send('POST', '/api/i18n/set/de');
+		expect(get('/api/console/bootstrap').body).toMatchObject({ lang: { code: 'de' } });
+	});
+});
+
+describe('time', () => {
+	test('dates move forward by the time since the recording, in their own format', () => {
+		const day = 86_400_000;
+		expect(shiftDateText('2026-11-01T10:00:00Z', 2 * day + 3_600_000, 2)).toBe('2026-11-03T11:00:00Z');
+		expect(shiftDateText('2026-11-01 10:00:00', day, 1)).toBe('2026-11-02 10:00:00');
+		expect(shiftDateText('2026-11-01T10:00:00.123Z', day, 1)).toBe('2026-11-02T10:00:00.123Z');
+		expect(shiftDateText('2026-11-30', day, 1)).toBe('2026-12-01');
+		expect(shiftDateText('not a date', day, 1)).toBe('not a date');
+	});
+
+	test('timestamps move only under keys that name a time', () => {
+		const out = shiftDates(
+			{ last_seen: T0, createdAt: T0 / 1000, port: 1_700_000_000, note: '2026-11-01' },
+			1000
+		) as Record<string, unknown>;
+		expect(out).toEqual({
+			last_seen: T0 + 1000,
+			createdAt: T0 / 1000 + 1,
+			port: 1_700_000_000,
+			note: '2026-11-01'
+		});
+	});
+
+	test('a recording loaded later looks as fresh as when it was made', () => {
+		store.load(recording(), T0 + 30 * 86_400_000);
+		const list = (get('/api/folders').body as { data: { created_at: string }[] }).data;
+		expect(list[0]?.created_at).toBe('2026-10-31T00:00:00Z');
+	});
+});

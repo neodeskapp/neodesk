@@ -1,0 +1,66 @@
+{
+	"en": {
+		"label": "Demo",
+		"login_hint": "This is a demo. Click Sign in, no password needed. Nothing you change leaves your browser.",
+		"banner": "NeoDesk demo",
+		"banner_detail": "Try anything: your changes stay in this browser and nothing is sent anywhere.",
+		"reset": "Reset demo",
+		"get": "Get NeoDesk"
+	},
+	"de": {
+		"label": "Demo",
+		"login_hint": "Dies ist eine Demo. Klicken Sie auf Anmelden, ein Passwort ist nicht nötig. Was Sie ändern, verlässt Ihren Browser nicht.",
+		"banner": "NeoDesk-Demo",
+		"banner_detail": "Probieren Sie alles aus: Ihre Änderungen bleiben in diesem Browser, nichts wird gesendet.",
+		"reset": "Demo zurücksetzen",
+		"get": "NeoDesk holen"
+	},
+	"fr": {
+		"label": "Démo",
+		"login_hint": "Ceci est une démo. Cliquez sur Se connecter, aucun mot de passe n'est nécessaire. Rien de ce que vous modifiez ne quitte votre navigateur.",
+		"banner": "Démo NeoDesk",
+		"banner_detail": "Essayez tout : vos modifications restent dans ce navigateur et rien n'est envoyé.",
+		"reset": "Réinitialiser la démo",
+		"get": "Obtenir NeoDesk"
+	},
+	"es": {
+		"label": "Demo",
+		"login_hint": "Esto es una demo. Haga clic en Iniciar sesión, no hace falta contraseña. Nada de lo que cambie sale de su navegador.",
+		"banner": "Demo de NeoDesk",
+		"banner_detail": "Pruebe lo que quiera: sus cambios se quedan en este navegador y no se envía nada.",
+		"reset": "Restablecer demo",
+		"get": "Obtener NeoDesk"
+	},
+	"it": {
+		"label": "Demo",
+		"login_hint": "Questa è una demo. Fai clic su Accedi, non serve una password. Nulla di ciò che modifichi lascia il tuo browser.",
+		"banner": "Demo di NeoDesk",
+		"banner_detail": "Prova tutto: le modifiche restano in questo browser e non viene inviato nulla.",
+		"reset": "Reimposta demo",
+		"get": "Scarica NeoDesk"
+	},
+	"nl": {
+		"label": "Demo",
+		"login_hint": "Dit is een demo. Klik op Aanmelden, een wachtwoord is niet nodig. Niets wat u wijzigt verlaat uw browser.",
+		"banner": "NeoDesk-demo",
+		"banner_detail": "Probeer alles uit: uw wijzigingen blijven in deze browser en er wordt niets verstuurd.",
+		"reset": "Demo herstellen",
+		"get": "NeoDesk downloaden"
+	},
+	"pt": {
+		"label": "Demo",
+		"login_hint": "Isto é uma demo. Clique em Entrar, não é preciso senha. Nada do que alterar sai do seu navegador.",
+		"banner": "Demo do NeoDesk",
+		"banner_detail": "Experimente tudo: as suas alterações ficam neste navegador e nada é enviado.",
+		"reset": "Repor demo",
+		"get": "Obter o NeoDesk"
+	},
+	"pl": {
+		"label": "Demo",
+		"login_hint": "To jest demo. Kliknij Zaloguj, hasło nie jest potrzebne. Nic, co zmienisz, nie opuszcza przeglądarki.",
+		"banner": "Demo NeoDesk",
+		"banner_detail": "Wypróbuj wszystko: zmiany zostają w tej przeglądarce i nic nie jest wysyłane.",
+		"reset": "Zresetuj demo",
+		"get": "Pobierz NeoDesk"
+	}
+}
