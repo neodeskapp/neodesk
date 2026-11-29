@@ -255,7 +255,7 @@ func TestBootstrap(t *testing.T) {
 			t.Errorf("sessionPolicy = %s", policy)
 		}
 		branding, _ := got["branding"].(map[string]any)
-		if branding["appName"] != "NeoDesk" || branding["revision"] != "0" || branding["showPoweredBy"] != false || branding["mode"] != "neodesk" || branding["canHidePoweredBy"] != false {
+		if branding["appName"] != "NeoDesk" || branding["revision"] != "0" || branding["showPoweredBy"] != true || branding["mode"] != "neodesk" || branding["canHidePoweredBy"] != false {
 			t.Errorf("branding = %v", branding)
 		}
 
@@ -270,7 +270,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		// The branding as stored, once loaded: a name of its own puts the
-		// server into custom mode, where the badge is on whatever the
+		// server into custom mode, where the line is on whatever the
 		// stored switch says
 		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Stored Name', '2026-01-02 03:04:05'), ('showPoweredBy', 'false', '2026-01-02 03:04:05')")
 		w.Server.Deps().Branding.DeriveMode(ctx)

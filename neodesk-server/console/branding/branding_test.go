@@ -1522,15 +1522,15 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		ctx := context.Background()
 
 		// before the first load and on an untouched console: the defaults,
-		// in NeoDesk mode and so without the badge
+		// in NeoDesk mode
 		for _, loaded := range []bool{false, true} {
 			if loaded {
 				s.LoadBranding(ctx)
 			}
-			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":false}` {
+			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":true}` {
 				t.Errorf("sign-in branding of an untouched console (loaded %v): %s", loaded, got)
 			}
-			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":false,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
+			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":true,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
 			if got := Stringify(s.BootstrapBranding("Configured")); got != want {
 				t.Errorf("bootstrap branding of an untouched console (loaded %v):\n got  %s\n want %s", loaded, got, want)
 			}
@@ -1556,7 +1556,7 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		}
 		wantSignIn := `{"logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","loginTitle":"Welcome","loginSubtitle":"Sign in","loginPromoMode":"slides",` +
 			`"loginSlides":[{"id":"one","slideKey":"free","imageUrl":"/uploads/bg-1.jpg","title":"T","body":"B","overlay":12.5},{"id":"slide-2","slideKey":"","imageUrl":"https://example.com/a.jpg","title":"","body":"","overlay":0}],` +
-			`"footerText":"(c) Acme","showPoweredBy":true}` // the badge is not this server's to turn off
+			`"footerText":"(c) Acme","showPoweredBy":true}` // the line is not this server's to turn off
 		if got := Stringify(s.SignInBranding()); got != wantSignIn {
 			t.Errorf("sign-in branding:\n got  %s\n want %s", got, wantSignIn)
 		}

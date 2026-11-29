@@ -277,8 +277,9 @@ func assign(dst *Object, src any) {
 // GetBranding returns the settings in effect from the cache: every
 // setting a string, "colors" an object, "loginSlides" a list. In NeoDesk
 // mode they are the defaults whatever is stored, in custom mode the stored
-// settings (see mode.go; StoredBranding is what is stored). showPoweredBy
-// and agentShowPoweredBy say whether the badge is shown. The object is
+// settings (see mode.go; StoredBranding is what is stored), with
+// showPoweredBy and agentShowPoweredBy on unless this server may turn them
+// off. The object is
 // shared and must not be changed. Before the first LoadBranding, and after
 // InvalidateCache, it answers the defaults of NeoDesk mode.
 func (s *Service) GetBranding() *Object {

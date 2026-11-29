@@ -149,14 +149,12 @@ func (s *Server) loadBrandingConfig() BrandingConfig {
 	if s.brandingMode() != brandmode.Custom {
 		return defaultBrandingConfig()
 	}
-	cfg := s.storedBrandingConfig()
-	name, _ := s.db.GetConfig("branding_company_name")
-	cfg.Profiles.RustDesk.ConfigOptions = rustDeskConfigOptions(name)
-	return cfg
+	return s.storedBrandingConfig()
 }
 
 // storedBrandingConfig reads the client branding from server_config over
-// the defaults, whatever the mode: what the settings page edits.
+// the defaults, whatever the mode: what the settings page edits, and what
+// custom mode sends.
 func (s *Server) storedBrandingConfig() BrandingConfig {
 	cfg := defaultBrandingConfig()
 
@@ -166,6 +164,7 @@ func (s *Server) storedBrandingConfig() BrandingConfig {
 
 	if v, err := s.db.GetConfig("branding_company_name"); err == nil && v != "" {
 		cfg.CompanyName = v
+		cfg.Profiles.RustDesk.ConfigOptions = rustDeskConfigOptions(v)
 	}
 	if v, err := s.db.GetConfig("branding_phone"); err == nil && v != "" {
 		cfg.Phone = v

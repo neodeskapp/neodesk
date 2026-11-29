@@ -142,11 +142,8 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 		defaults := DefaultBranding()
 		for _, key := range defaults.Keys() {
 			want := Stringify(property(defaults, key))
-			switch key {
-			case "themeMode":
+			if key == "themeMode" {
 				want = `"dark"` // no part of a brand: it applies in both modes
-			case "showPoweredBy", "agentShowPoweredBy":
-				want = `"false"` // nothing to credit on NeoDesk's own pages
 			}
 			if got := Stringify(property(b, key)); got != want {
 				t.Errorf("NeoDesk mode, %s: %s, want %s", key, got, want)
@@ -260,12 +257,14 @@ func TestWritesFollowWhatIsStored(t *testing.T) {
 	if err := s.ResetBranding(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if s.Custom() || s.PoweredBy() {
-		t.Errorf("after the reset: mode %q, badge %v", s.Mode(), s.PoweredBy())
+	if s.Custom() || s.PoweredBy() || !Truthy(Field(s.SignInBranding(), "showPoweredBy")) {
+		t.Errorf("after the reset: mode %q, badge %v, sign-in line %v", s.Mode(), s.PoweredBy(), Field(s.SignInBranding(), "showPoweredBy"))
 	}
 }
 
-// The badge: never in NeoDesk mode, always in custom mode. The two stored
+// The badge is shown in custom mode and never in NeoDesk mode. The line
+// "Powered by NeoDesk" of the sign-in page, the console and the download
+// page, which is older than the badge, is on in both modes. The two stored
 // switches do nothing and cannot be turned off, until the gate opens.
 func TestPoweredByAndTheGate(t *testing.T) {
 	ctx := context.Background()
@@ -275,13 +274,16 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	s := newService(t, db)
 	s.LoadBranding(ctx)
 
-	shown := func() [4]bool {
-		return [4]bool{
+	// the badge, the badge of the download page, then the line of the
+	// sign-in page, of the console and of the download page
+	shown := func() [5]bool {
+		return [5]bool{
 			s.PoweredBy(), s.DownloadPoweredBy(),
 			Truthy(Field(s.SignInBranding(), "showPoweredBy")), Truthy(Field(s.BootstrapBranding(""), "showPoweredBy")),
+			s.GetBranding().Text("agentShowPoweredBy") != "false",
 		}
 	}
-	all, none := [4]bool{true, true, true, true}, [4]bool{}
+	all, neodesk := [5]bool{true, true, true, true, true}, [5]bool{false, false, true, true, true}
 	if got := shown(); got != all {
 		t.Errorf("custom mode, both switches stored off, gate closed: badge %v, want everywhere", got)
 	}
@@ -324,8 +326,8 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	if err := s.SetMode(ctx, brandmode.NeoDesk); err != nil {
 		t.Fatal(err)
 	}
-	if got := shown(); got != none {
-		t.Errorf("NeoDesk mode: badge %v, want nowhere", got)
+	if got := shown(); got != neodesk {
+		t.Errorf("NeoDesk mode: %v, want no badge and the lines as before the mode, %v", got, neodesk)
 	}
 	if err := s.SetMode(ctx, brandmode.Custom); err != nil {
 		t.Fatal(err)
@@ -343,13 +345,13 @@ func TestPoweredByAndTheGate(t *testing.T) {
 		if err := s.SaveBranding(ctx, object("showPoweredBy", "false")); err != nil {
 			t.Fatal(err)
 		}
-		if got, want := shown(), [4]bool{false, true, false, false}; got != want {
+		if got, want := shown(), [5]bool{false, true, false, false, true}; got != want {
 			t.Errorf("gate open, showPoweredBy off: badge %v, want %v", got, want)
 		}
 		if err := s.SaveBranding(ctx, object("agentShowPoweredBy", false, "showPoweredBy", true)); err != nil {
 			t.Fatal(err)
 		}
-		if got, want := shown(), [4]bool{true, false, true, true}; got != want {
+		if got, want := shown(), [5]bool{true, false, true, true, false}; got != want {
 			t.Errorf("gate open, agentShowPoweredBy off: badge %v, want %v", got, want)
 		}
 	})

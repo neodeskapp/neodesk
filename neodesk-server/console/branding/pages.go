@@ -10,8 +10,9 @@ func orEmpty(b *Object, key string) any {
 	return or(property(b, key), "")
 }
 
-// showPoweredBy reports whether the settings in effect show the "Powered
-// by NeoDesk" badge (see inEffect).
+// showPoweredBy reports whether the settings in effect show the line
+// "Powered by NeoDesk" in the console and on the sign-in page (see
+// inEffect).
 func showPoweredBy(b *Object) bool {
 	return b.Text("showPoweredBy") != "false"
 }

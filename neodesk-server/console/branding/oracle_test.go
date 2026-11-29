@@ -12,6 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // The tests in this file replay vectors recorded from the console's Node
@@ -137,6 +140,10 @@ func oracleService(t testing.TB) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The vectors are of a console that applied every setting and had
+	// working "powered by" switches: custom mode with the gate open
+	s.pinned = brandmode.Custom
+	gate.OpenHidePoweredBy(t)
 	return s
 }
 

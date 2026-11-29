@@ -62,7 +62,8 @@ A server gets its mode at the first load after the upgrade
 (`Service.loadMode`): `custom` when its stored branding differs from the
 defaults in anything that is part of a brand, in either store (a name, a
 logo, a colour, a contact, a switched-off "powered by" line), `neodesk`
-otherwise. So nothing looks different after the upgrade but the badge. A
+otherwise. So nothing looks different after the upgrade, except that a
+custom server that had switched the "powered by" line off shows it again. A
 server whose console never ran has no row; the API server then decides the
 same way from the client branding alone, at every read.
 
@@ -72,21 +73,26 @@ whenever a product name is stored.
 
 ### The badge and its gate
 
-In custom mode the badge is shown; in NeoDesk mode never. Whether a
-server may hide it is decided in one place, package `gate`
-(`gate.HidePoweredBy`), which answers no for every server today.
+In custom mode every mail and every page a customer sees carries the
+"Powered by NeoDesk" badge; in NeoDesk mode none does
+(`Service.PoweredBy`). Whether a server may hide it is decided in one
+place, package `gate` (`gate.HidePoweredBy`), which answers no for every
+server today.
 
-`showPoweredBy` (sign-in page, console, mails, public pages) and
-`agentShowPoweredBy` (the public download page) are the two stored
-switches from before the mode. Their rows and values stay. While the gate
-is closed they are treated as on, and `SaveBranding` drops an attempt to
-turn one off. In the settings in effect (`GetBranding`) both hold the
-answer to "is the badge shown" instead of the stored value: "false" in
-NeoDesk mode, "true" in custom mode unless the gate is open and the
-stored switch is off. Routes send that answer (`Service.PoweredBy`,
-`Service.DownloadPoweredBy`); the browser never decides. The bootstrap
-carries the gate's answer as `branding.canHidePoweredBy`, so the settings
-page can show the switches on a server that may use them.
+`showPoweredBy` and `agentShowPoweredBy` are the two stored switches from
+before the mode. They switch the line "Powered by NeoDesk" with the
+version on the sign-in page and in the console's sidebar, and the same
+line on the public download page. Their rows and values stay. In NeoDesk
+mode the line is NeoDesk's own and on, as on a server that never touched
+the switches. In custom mode, while the gate is closed, both are treated
+as on, and `SaveBranding` drops an attempt to turn one off. The settings
+in effect (`GetBranding`) hold that answer instead of the stored value,
+and routes send it; the browser never decides. On a server that may hide
+the badge the stored switches count again, for the line and for the
+badge. The bootstrap carries the gate's answer as
+`branding.canHidePoweredBy`, so the settings page can show the switches on
+a server that may use them, and `/console-boot.js` carries `poweredBy`,
+the answer for the badge.
 
 ## `branding_config`
 
