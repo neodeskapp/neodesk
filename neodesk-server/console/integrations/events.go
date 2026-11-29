@@ -123,6 +123,5 @@ func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
 func WorkflowsLink() string       { return "/fleet?tab=builder" }
 
-// IntegrationsLink is Alerts and automation until the console has a page
-// for integrations.
-func IntegrationsLink() string { return "/automation" }
+// IntegrationsLink is the Integrations tab of the settings.
+func IntegrationsLink() string { return "/settings?tab=integrations" }
