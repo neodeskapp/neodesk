@@ -439,7 +439,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={recording}
-							icon="fiber_manual_record"
+							icon="radio_button_checked"
 							hint={tf('remote_viewer.record_hint', 'Saves a video of this session')}
 							onselect={() => viewer.toggleRecording()}
 							>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
