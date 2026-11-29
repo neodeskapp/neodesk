@@ -1987,7 +1987,14 @@
       "picture_kb": "Resim, {kb} KB",
       "website_help": "Tam bir adres, örneğin https://example.com.",
       "console_preview": "Panel önizlemesi",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Konsolda, e-postalarda, müşterilerinizin gördüğü sayfalarda ve masaüstü istemcisinde gösterilir. Boş: NeoDesk.",
+      "client_name_differs": "Masaüstü istemcileri, burada bir ad kaydedene kadar \"{name}\" göstermeye devam eder.",
+      "client_accent_differs": "Masaüstü istemcileri, burada bir vurgu rengi kaydedene kadar {color} kullanmaya devam eder.",
+      "accent_help": "Konsoldaki, e-postalardaki ve masaüstü istemcisindeki düğmeler, bağlantılar ve vurgular. Boş: NeoDesk renkleri. Diğer renkler Görünüm sekmesinde.",
+      "picture_type": "Şu türlerden birinde bir dosya seçin: {types}.",
+      "refused_mode": "Marka modu olarak NeoDesk veya \"Kendi markanız\" seçeneğini seçin.",
+      "refused_upload_target": "Bu ayar için resim yüklenemez."
     },
     "joining": {
       "mode_note": "Bu sunucuya hangi yeni cihazların ve nasıl katılabileceği.",

@@ -1981,7 +1981,14 @@
       "picture_kb": "图片，{kb} KB",
       "website_help": "完整地址，例如 https://example.com。",
       "console_preview": "面板预览",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "显示在控制台、邮件、客户看到的页面和桌面客户端中。留空则使用 NeoDesk。",
+      "client_name_differs": "在此保存名称之前，桌面客户端仍会显示“{name}”。",
+      "client_accent_differs": "在此保存强调色之前，桌面客户端仍会使用 {color}。",
+      "accent_help": "控制台、邮件和桌面客户端中的按钮、链接和突出显示。留空则使用 NeoDesk 的颜色。更多颜色在“外观”标签页中。",
+      "picture_type": "请选择以下其中一种类型的文件：{types}。",
+      "refused_mode": "请选择 NeoDesk 或“您自己的品牌”作为品牌模式。",
+      "refused_upload_target": "此设置无法上传图片。"
     },
     "joining": {
       "mode_note": "哪些新设备可以加入此服务器，以及如何加入。",

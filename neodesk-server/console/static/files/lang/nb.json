@@ -1987,7 +1987,14 @@
       "picture_kb": "Bilde, {kb} KB",
       "website_help": "En full adresse, for eksempel https://example.com.",
       "console_preview": "Forhåndsvisning av konsollen",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Vises i konsollen, i e-poster, på sidene kundene dine ser, og i skrivebordsklienten. Tom bruker NeoDesk.",
+      "client_name_differs": "Skrivebordsklienter viser fortsatt «{name}» til du lagrer et navn her.",
+      "client_accent_differs": "Skrivebordsklienter bruker fortsatt {color} til du lagrer en aksentfarge her.",
+      "accent_help": "Knapper, lenker og uthevinger i konsollen, e-postene og skrivebordsklienten. Tom bruker NeoDesks farger. Flere farger finner du i fanen Utseende.",
+      "picture_type": "Velg en fil av en av disse typene: {types}.",
+      "refused_mode": "Velg NeoDesk eller «Din egen merkevare» som merkevaremodus.",
+      "refused_upload_target": "Det kan ikke lastes opp bilder for denne innstillingen."
     },
     "joining": {
       "mode_note": "Hvilke nye enheter som kan knyttes til denne serveren, og hvordan.",

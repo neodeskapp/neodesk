@@ -1981,7 +1981,14 @@
       "picture_kb": "Obrázek, {kb} KB",
       "website_help": "Celá adresa, například https://example.com.",
       "console_preview": "Náhled konzole",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Zobrazí se v konzoli, v e-mailech, na stránkách, které vidí vaši zákazníci, a v desktopovém klientovi. Prázdné: NeoDesk.",
+      "client_name_differs": "Desktopoví klienti stále zobrazují „{name}“, dokud zde neuložíte název.",
+      "client_accent_differs": "Desktopoví klienti stále používají {color}, dokud zde neuložíte barvu zvýraznění.",
+      "accent_help": "Tlačítka, odkazy a zvýraznění v konzoli, e-mailech a desktopovém klientovi. Prázdné: barvy NeoDesk. Další barvy jsou na kartě Vzhled.",
+      "picture_type": "Vyberte soubor jednoho z těchto typů: {types}.",
+      "refused_mode": "Jako režim značky vyberte NeoDesk nebo „Vlastní značka“.",
+      "refused_upload_target": "Pro toto nastavení nelze nahrát obrázek."
     },
     "joining": {
       "mode_note": "Která nová zařízení se smějí připojit k tomuto serveru, a jak.",

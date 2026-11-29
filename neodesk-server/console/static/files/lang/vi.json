@@ -1987,7 +1987,14 @@
       "picture_kb": "Hình ảnh, {kb} KB",
       "website_help": "Địa chỉ đầy đủ, ví dụ https://example.com.",
       "console_preview": "Xem trước bảng điều khiển",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Hiển thị trên bảng điều khiển, trong thư, trên các trang khách hàng của bạn nhìn thấy và trong ứng dụng máy tính. Để trống dùng NeoDesk.",
+      "client_name_differs": "Ứng dụng máy tính vẫn hiển thị \"{name}\" cho đến khi bạn lưu tên ở đây.",
+      "client_accent_differs": "Ứng dụng máy tính vẫn dùng {color} cho đến khi bạn lưu màu nhấn ở đây.",
+      "accent_help": "Nút, liên kết và phần làm nổi bật trên bảng điều khiển, trong thư và ứng dụng máy tính. Để trống dùng màu của NeoDesk. Các màu khác nằm ở tab Giao diện.",
+      "picture_type": "Chọn một tệp thuộc một trong các loại sau: {types}.",
+      "refused_mode": "Chọn NeoDesk hoặc \"Thương hiệu riêng của bạn\" làm chế độ thương hiệu.",
+      "refused_upload_target": "Không thể tải ảnh lên cho cài đặt này."
     },
     "joining": {
       "mode_note": "Thiết bị mới nào được tham gia máy chủ này, và bằng cách nào.",

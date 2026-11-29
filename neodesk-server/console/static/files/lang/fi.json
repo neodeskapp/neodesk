@@ -1987,7 +1987,14 @@
       "picture_kb": "Kuva, {kb} kt",
       "website_help": "Koko osoite, esimerkiksi https://example.com.",
       "console_preview": "Konsolin esikatselu",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Näkyy konsolissa, sähköposteissa, asiakkaillesi näkyvillä sivuilla ja työpöytäsovelluksessa. Tyhjä käyttää nimeä NeoDesk.",
+      "client_name_differs": "Työpöytäsovellukset näyttävät yhä nimen ”{name}”, kunnes tallennat nimen tähän.",
+      "client_accent_differs": "Työpöytäsovellukset käyttävät yhä väriä {color}, kunnes tallennat korostusvärin tähän.",
+      "accent_help": "Painikkeet, linkit ja korostukset konsolissa, sähköposteissa ja työpöytäsovelluksessa. Tyhjä käyttää NeoDeskin värejä. Lisää värejä on Ulkoasu-välilehdellä.",
+      "picture_type": "Valitse tiedosto, joka on jotakin näistä tyypeistä: {types}.",
+      "refused_mode": "Valitse brändäystilaksi NeoDesk tai ”Oma brändi”.",
+      "refused_upload_target": "Tälle asetukselle ei voi ladata kuvia."
     },
     "joining": {
       "mode_note": "Mitkä uudet laitteet saavat liittyä tälle palvelimelle ja miten.",
