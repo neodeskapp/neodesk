@@ -75,11 +75,7 @@
           "uid": "${datasource}"
         },
         "definition": "label_values(neodesk_build_info, instance)",
-        "query": {
-          "query": "label_values(neodesk_build_info, instance)",
-          "refId": "PrometheusVariableQueryEditor-VariableQuery",
-          "qryType": 1
-        },
+        "query": "label_values(neodesk_build_info, instance)",
         "current": {},
         "hide": 0,
         "refresh": 2,
@@ -180,7 +176,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"5xx\"}[$__rate_interval])) / sum(rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "(sum(rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"5xx\"}[$__rate_interval])) or vector(0)) / sum(rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "__auto",
           "refId": "A",
           "range": true,
@@ -327,7 +323,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"4xx\"}[$__rate_interval])) / sum(rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "(sum(rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"4xx\"}[$__rate_interval])) or vector(0)) / sum(rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "__auto",
           "refId": "A",
           "range": true,
@@ -456,7 +452,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (instance) (rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"5xx\"}[$__rate_interval])) / sum by (instance) (rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "(sum by (instance) (rate(neodesk_http_requests_total{instance=~\"$instance\", status=\"5xx\"}[$__rate_interval])) or 0 * sum by (instance) (rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))) / sum by (instance) (rate(neodesk_http_requests_total{instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "{{instance}}",
           "refId": "A",
           "range": true,
@@ -478,6 +474,7 @@
             "showPoints": "never",
             "spanNulls": false,
             "axisSoftMin": 0,
+            "axisSoftMax": 0.05,
             "stacking": {
               "mode": "none",
               "group": "A"
