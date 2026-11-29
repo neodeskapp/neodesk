@@ -11,8 +11,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
 
-// desktopAppApplies are the settings, per group, that the full NeoDesk
-// desktop app applies from GET /api/nd/device-policy since
+// desktopAppApplies are the settings, per group, that NeoDesk
+// Desktop applies from GET /api/nd/device-policy since
 // neodesk-client#39: session approval and the accounts that may connect
 // without asking. It reads the policy only when it's enrolled with a
 // device token and talks to the API over HTTPS. It applies no other
@@ -63,7 +63,7 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 // desktop_app_applies names the group's settings NeoDesk Desktop
 // applies (desktopAppApplies), receiver_applies those NeoDesk Companion
 // applies (companionApplies), [] for none. device_app_applies is whether
-// the desktop app applies every setting of the group, for consoles that
+// NeoDesk Desktop applies every setting of the group, for consoles that
 // read only that. "none" is a setting without a rule:
 // each device keeps its own. Only
 // block_direct_p2p has a server-wide setting, the connection strategy:
@@ -89,9 +89,9 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
 		appliedBy, timing := "device", "device_next_check"
-		desktop, receiver := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
+		desktop, companion := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
 		if serverGroups[group.Group] {
-			appliedBy, timing, desktop, receiver = "server", "server_minute", []any{}, []any{}
+			appliedBy, timing, desktop, companion = "server", "server_minute", []any{}, []any{}
 		}
 		whole := len(group.Fields) > 0 && len(desktop) == len(group.Fields)
 		fields := goapi.NewObject()
@@ -113,7 +113,7 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 			"applied_by", appliedBy,
 			"device_app_applies", whole,
 			"desktop_app_applies", desktop,
-			"receiver_applies", receiver,
+			"receiver_applies", companion,
 			"timing", timing,
 			"fields", fields,
 		))

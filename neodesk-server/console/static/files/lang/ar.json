@@ -6979,7 +6979,7 @@
     "add_operator": "إضافة حساب",
     "applied_by_both": "يطبّق NeoDesk Desktop وNeoDesk Companion {settings}، وNeoDesk Desktop فقط عندما يكون مسجَّلًا وتعمل وحدة التحكم عبر HTTPS.",
     "applied_by_desktop": "NeoDesk Desktop وحده يطبّق {settings}، وفقط عندما يكون مسجَّلًا وتعمل وحدة التحكم عبر HTTPS.",
-    "applied_by_receiver": "NeoDesk Companion وحده يطبّق {settings}.",
+    "applied_by_companion": "NeoDesk Companion وحده يطبّق {settings}.",
     "applied_by_none_rest": "لا يطبّق أي تطبيق الإعدادات الأخرى هنا بعد."
   },
   "attestation": {
@@ -7582,7 +7582,7 @@
     "diagram_server": "خادم NeoDesk",
     "diagram_peer": "الجهاز البعيد",
     "limitations_hint": "ما لا يستطيع كل نظام فعله أو ما يحتاج إليه حتى يعمل NeoDesk بالكامل. يُرجى مراجعة ذلك قبل النشر على نوع جديد من الأجهزة.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "وكيل في الخلفية",
     "feat_remote_target": "يمكن التحكم به عن بُعد",
     "feat_screen_capture": "التقاط الشاشة",
@@ -9848,7 +9848,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "فتح في NeoDesk Companion",
+      "open_in_companion": "فتح في NeoDesk Companion",
       "code_hint_join": "هل لديك NeoDesk Desktop بالفعل؟ افتح الإعدادات، الخادم، الانضمام إلى خادم، وأدخل هذا الرمز وعنوان الخادم أدناه:",
       "server_address": "عنوان الخادم: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

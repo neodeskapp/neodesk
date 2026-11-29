@@ -6972,7 +6972,7 @@
     "add_operator": "Account toevoegen",
     "applied_by_both": "NeoDesk Desktop en NeoDesk Companion passen {settings} toe, NeoDesk Desktop alleen als hij is aangemeld en de console via HTTPS draait.",
     "applied_by_desktop": "Alleen NeoDesk Desktop past {settings} toe, en alleen als hij is aangemeld en de console via HTTPS draait.",
-    "applied_by_receiver": "Alleen NeoDesk Companion past {settings} toe.",
+    "applied_by_companion": "Alleen NeoDesk Companion past {settings} toe.",
     "applied_by_none_rest": "De andere instellingen hier past nog geen app toe."
   },
   "attestation": {
@@ -7575,7 +7575,7 @@
     "diagram_server": "NeoDesk-server",
     "diagram_peer": "Extern apparaat",
     "limitations_hint": "Wat elk systeem niet kan of nodig heeft voordat NeoDesk volledig werkt. Controleer dit voordat u uitrolt naar een nieuw type apparaat.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "Achtergrondagent",
     "feat_remote_target": "Op afstand te bedienen",
     "feat_screen_capture": "Schermopname",
@@ -9841,7 +9841,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "Openen in NeoDesk Companion",
+      "open_in_companion": "Openen in NeoDesk Companion",
       "code_hint_join": "Hebt u NeoDesk Desktop al? Open Instellingen, Server, Lid worden van een server, en voer deze code en het serveradres hieronder in:",
       "server_address": "Serveradres: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

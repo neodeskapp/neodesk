@@ -106,7 +106,7 @@ export interface WhoApplies {
 	/** Only NeoDesk Desktop */
 	desktop: string[];
 	/** Only NeoDesk Companion */
-	receiver: string[];
+	companion: string[];
 	/** No app */
 	none: string[];
 }
@@ -115,21 +115,21 @@ export interface WhoApplies {
  * Who applies the settings of a group the devices apply
  * (desktop_app_applies, receiver_applies); null for a group the server
  * applies or one not loaded. A server that only says device_app_applies
- * means the desktop app applies all of the group.
+ * means NeoDesk Desktop applies all of the group.
  */
 export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoApplies | null {
 	const g = r?.[group];
 	if (!g || g.applied_by !== 'device') return null;
 	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
-	const receiver = new Set(g.receiver_applies);
-	const out: WhoApplies = { both: [], desktop: [], receiver: [], none: [] };
+	const companion = new Set(g.receiver_applies);
+	const out: WhoApplies = { both: [], desktop: [], companion: [], none: [] };
 	for (const name of Object.keys(FIELDS[group])) {
 		const by = desktop.has(name)
-			? receiver.has(name)
+			? companion.has(name)
 				? 'both'
 				: 'desktop'
-			: receiver.has(name)
-				? 'receiver'
+			: companion.has(name)
+				? 'companion'
 				: 'none';
 		out[by].push(`${group}.${name}`);
 	}

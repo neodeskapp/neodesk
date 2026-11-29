@@ -6978,7 +6978,7 @@
     "add_operator": "Hesap ekle",
     "applied_by_both": "NeoDesk Desktop ve NeoDesk Companion {settings} ayarını uygular; NeoDesk Desktop yalnızca kayıtlıysa ve konsol HTTPS kullanıyorsa.",
     "applied_by_desktop": "{settings} ayarını yalnızca NeoDesk Desktop uygular, o da yalnızca kayıtlıysa ve konsol HTTPS kullanıyorsa.",
-    "applied_by_receiver": "{settings} ayarını yalnızca NeoDesk Companion uygular.",
+    "applied_by_companion": "{settings} ayarını yalnızca NeoDesk Companion uygular.",
     "applied_by_none_rest": "Buradaki diğer ayarları henüz hiçbir uygulama uygulamıyor."
   },
   "attestation": {
@@ -7581,7 +7581,7 @@
     "diagram_server": "NeoDesk sunucusu",
     "diagram_peer": "Uzak cihaz",
     "limitations_hint": "Her sistemin neleri yapamadığı veya NeoDesk'in tam çalışması için nelere ihtiyaç duyduğu. Yeni bir cihaz türüne dağıtmadan önce bunları kontrol edin.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "Arka plan aracısı",
     "feat_remote_target": "Uzaktan kontrol edilebilir",
     "feat_screen_capture": "Ekran yakalama",
@@ -9847,7 +9847,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "NeoDesk Companion'da aç",
+      "open_in_companion": "NeoDesk Companion'da aç",
       "code_hint_join": "NeoDesk Desktop zaten var mı? Ayarlar, Sunucu, Bir sunucuya katıl'ı açın ve bu kodu ve aşağıdaki sunucu adresini girin:",
       "server_address": "Sunucu adresi: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

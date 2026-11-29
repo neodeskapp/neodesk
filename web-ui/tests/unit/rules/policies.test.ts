@@ -230,13 +230,13 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(whoApplies('connection', r)).toEqual({
 			both: ['connection.mode'],
 			desktop: [],
-			receiver: [],
+			companion: [],
 			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper']
 		});
 		expect(whoApplies('security', r)).toEqual({
 			both: ['security.allowed_operators'],
 			desktop: [],
-			receiver: ['security.allow_uninstall'],
+			companion: ['security.allow_uninstall'],
 			none: [
 				'security.require_2fa',
 				'security.password_min_length',
@@ -255,7 +255,7 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(whoApplies('update', r)).toEqual({
 			both: [],
 			desktop: ['update.auto_update', 'update.channel'],
-			receiver: [],
+			companion: [],
 			none: []
 		});
 	});
@@ -271,7 +271,7 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 		);
 		expect(
-			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], receiver: [], none: [] })
+			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], companion: [], none: [] })
 		).toBe(
 			"Only NeoDesk Desktop applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
 		);

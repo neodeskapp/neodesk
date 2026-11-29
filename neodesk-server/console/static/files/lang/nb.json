@@ -6978,7 +6978,7 @@
     "add_operator": "Legg til en konto",
     "applied_by_both": "NeoDesk Desktop og NeoDesk Companion bruker {settings}, NeoDesk Desktop bare når den er registrert og konsollen kjører på HTTPS.",
     "applied_by_desktop": "Bare NeoDesk Desktop bruker {settings}, og bare når den er registrert og konsollen kjører på HTTPS.",
-    "applied_by_receiver": "Bare NeoDesk Companion bruker {settings}.",
+    "applied_by_companion": "Bare NeoDesk Companion bruker {settings}.",
     "applied_by_none_rest": "De andre innstillingene her brukes ikke av noen app ennå."
   },
   "attestation": {
@@ -7581,7 +7581,7 @@
     "diagram_server": "NeoDesk-server",
     "diagram_peer": "Ekstern enhet",
     "limitations_hint": "Hva hvert system ikke kan, eller hva det trenger før NeoDesk virker fullt ut. Sjekk dette før du ruller ut til en ny type enhet.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "Bakgrunnsagent",
     "feat_remote_target": "Kan fjernstyres",
     "feat_screen_capture": "Skjermopptak",
@@ -9847,7 +9847,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "Åpne i NeoDesk Companion",
+      "open_in_companion": "Åpne i NeoDesk Companion",
       "code_hint_join": "Har du allerede NeoDesk Desktop? Åpne Innstillinger, Server, Bli med i en server, og skriv inn denne koden og serveradressen nedenfor:",
       "server_address": "Serveradresse: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

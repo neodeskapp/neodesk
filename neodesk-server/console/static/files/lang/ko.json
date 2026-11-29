@@ -6972,7 +6972,7 @@
     "add_operator": "계정 추가",
     "applied_by_both": "NeoDesk Desktop과 NeoDesk Companion이 {settings}을(를) 적용합니다. NeoDesk Desktop은 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
     "applied_by_desktop": "{settings}은(는) NeoDesk Desktop만 적용하며, 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
-    "applied_by_receiver": "{settings}은(는) NeoDesk Companion만 적용합니다.",
+    "applied_by_companion": "{settings}은(는) NeoDesk Companion만 적용합니다.",
     "applied_by_none_rest": "여기의 다른 설정은 아직 어떤 앱도 적용하지 않습니다."
   },
   "attestation": {
@@ -7575,7 +7575,7 @@
     "diagram_server": "NeoDesk 서버",
     "diagram_peer": "원격 장치",
     "limitations_hint": "각 시스템에서 할 수 없는 기능이나 NeoDesk가 완전히 작동하려면 필요한 사항입니다. 새로운 종류의 장치에 배포하기 전에 확인하세요.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "백그라운드 에이전트",
     "feat_remote_target": "원격 제어 가능",
     "feat_screen_capture": "화면 캡처",
@@ -9841,7 +9841,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "NeoDesk Companion에서 열기",
+      "open_in_companion": "NeoDesk Companion에서 열기",
       "code_hint_join": "이미 NeoDesk Desktop이 있나요? 설정, 서버, 서버 가입을 열고 이 코드와 아래 서버 주소를 입력하세요:",
       "server_address": "서버 주소: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

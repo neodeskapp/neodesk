@@ -64,11 +64,11 @@ export function fieldList(fields: readonly string[]): string {
 /**
  * Which app applies which of a device group's settings, in words: the
  * settings both apps apply, those only one of them applies, then whether
- * any is left that no app applies. The desktop app reads its policy only
+ * any is left that no app applies. NeoDesk Desktop reads its policy only
  * when it's enrolled and the console is on HTTPS, so its sentences say so.
  */
 export function appliesWords(w: WhoApplies): string {
-	if (!w.both.length && !w.desktop.length && !w.receiver.length)
+	if (!w.both.length && !w.desktop.length && !w.companion.length)
 		return tf(
 			'policies.not_applied_yet',
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
@@ -90,10 +90,10 @@ export function appliesWords(w: WhoApplies): string {
 				{ settings: fieldList(w.desktop) }
 			)
 		);
-	if (w.receiver.length)
+	if (w.companion.length)
 		out.push(
-			tf('policies.applied_by_receiver', 'Only NeoDesk Companion applies {settings}.', {
-				settings: fieldList(w.receiver)
+			tf('policies.applied_by_companion', 'Only NeoDesk Companion applies {settings}.', {
+				settings: fieldList(w.companion)
 			})
 		);
 	if (w.none.length)

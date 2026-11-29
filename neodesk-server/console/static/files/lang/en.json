@@ -7332,7 +7332,7 @@
         "add_operator": "Add an account",
         "applied_by_both": "NeoDesk Desktop and NeoDesk Companion apply {settings}, NeoDesk Desktop only when it's enrolled and the console is on HTTPS.",
         "applied_by_desktop": "Only NeoDesk Desktop applies {settings}, and only when it's enrolled and the console is on HTTPS.",
-        "applied_by_receiver": "Only NeoDesk Companion applies {settings}.",
+        "applied_by_companion": "Only NeoDesk Companion applies {settings}.",
         "applied_by_none_rest": "The other settings here aren't applied by any app yet."
     },
     "attestation": {
@@ -7935,7 +7935,7 @@
         "diagram_server": "NeoDesk server",
         "diagram_peer": "Remote device",
         "limitations_hint": "What each system cannot do or needs before NeoDesk works fully. Check these before you roll out to a new kind of device.",
-        "feat_desktop_client": "NeoDesk Desktop",
+        "feat_desktop": "NeoDesk Desktop",
         "feat_background_agent": "Background agent",
         "feat_remote_target": "Can be controlled remotely",
         "feat_screen_capture": "Screen capture",
@@ -9841,7 +9841,7 @@
             "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
             "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
             "open_app": "Open NeoDesk Desktop",
-            "open_support_app": "Open in NeoDesk Companion",
+            "open_in_companion": "Open in NeoDesk Companion",
             "code_hint_join": "Already have NeoDesk Desktop? Open Settings, Server, Join a server, and enter this code and the server address below:",
             "server_address": "Server address: {address}",
             "code_hint_support": "If the app asks for a code, enter:",

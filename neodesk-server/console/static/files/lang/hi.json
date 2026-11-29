@@ -6978,7 +6978,7 @@
     "add_operator": "खाता जोड़ें",
     "applied_by_both": "NeoDesk Desktop और NeoDesk Companion {settings} लागू करते हैं, NeoDesk Desktop सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
     "applied_by_desktop": "सिर्फ़ NeoDesk Desktop {settings} लागू करता है, और सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
-    "applied_by_receiver": "सिर्फ़ NeoDesk Companion {settings} लागू करता है।",
+    "applied_by_companion": "सिर्फ़ NeoDesk Companion {settings} लागू करता है।",
     "applied_by_none_rest": "यहाँ की बाकी सेटिंग्स अभी कोई ऐप लागू नहीं करता।"
   },
   "attestation": {
@@ -7581,7 +7581,7 @@
     "diagram_server": "NeoDesk सर्वर",
     "diagram_peer": "रिमोट डिवाइस",
     "limitations_hint": "हर सिस्टम क्या नहीं कर सकता या NeoDesk के पूरी तरह काम करने से पहले उसे क्या चाहिए। किसी नए प्रकार के डिवाइस पर लागू करने से पहले इन्हें जाँच लें।",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "बैकग्राउंड एजेंट",
     "feat_remote_target": "दूर से नियंत्रित किया जा सकता है",
     "feat_screen_capture": "स्क्रीन कैप्चर",
@@ -9847,7 +9847,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "NeoDesk Companion में खोलें",
+      "open_in_companion": "NeoDesk Companion में खोलें",
       "code_hint_join": "क्या आपके पास पहले से NeoDesk Desktop है? सेटिंग्स, सर्वर, सर्वर से जुड़ें खोलें, और यह कोड और नीचे दिया सर्वर पता डालें:",
       "server_address": "सर्वर पता: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

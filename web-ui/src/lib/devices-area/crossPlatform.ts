@@ -28,7 +28,7 @@ export type Support = 'full' | 'partial' | 'none' | 'planned';
 /** Which feature works on which system, in the order of PLATFORMS */
 export const MATRIX: readonly { feature: string; values: readonly Support[] }[] = [
 	{
-		feature: 'feat_desktop_client',
+		feature: 'feat_desktop',
 		values: ['full', 'full', 'full', 'full', 'planned', 'planned', 'partial', 'partial']
 	},
 	{

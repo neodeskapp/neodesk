@@ -6972,7 +6972,7 @@
     "add_operator": "Přidat účet",
     "applied_by_both": "NeoDesk Desktop i NeoDesk Companion uplatňují {settings}, NeoDesk Desktop jen tehdy, když je zaregistrovaný a konzole běží na HTTPS.",
     "applied_by_desktop": "{settings} uplatňuje jen NeoDesk Desktop, a to jen tehdy, když je zaregistrovaný a konzole běží na HTTPS.",
-    "applied_by_receiver": "{settings} uplatňuje jen NeoDesk Companion.",
+    "applied_by_companion": "{settings} uplatňuje jen NeoDesk Companion.",
     "applied_by_none_rest": "Ostatní nastavení tady zatím žádná aplikace neuplatňuje."
   },
   "attestation": {
@@ -7575,7 +7575,7 @@
     "diagram_server": "Server NeoDesk",
     "diagram_peer": "Vzdálené zařízení",
     "limitations_hint": "Co jednotlivé systémy neumí nebo co potřebují, aby NeoDesk fungoval plně. Projděte si to, než začnete nasazovat na nový typ zařízení.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "Agent na pozadí",
     "feat_remote_target": "Lze ovládat na dálku",
     "feat_screen_capture": "Snímání obrazovky",
@@ -9841,7 +9841,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "Otevřít v NeoDesk Companion",
+      "open_in_companion": "Otevřít v NeoDesk Companion",
       "code_hint_join": "Už máte NeoDesk Desktop? Otevřete Nastavení, Server, Připojit se k serveru a zadejte tento kód a adresu serveru níže:",
       "server_address": "Adresa serveru: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

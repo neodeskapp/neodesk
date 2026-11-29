@@ -7263,7 +7263,7 @@
     "add_operator": "新增帳號",
     "applied_by_both": "NeoDesk Desktop 和 NeoDesk Companion 會套用{settings}；NeoDesk Desktop 只有在已註冊且主控台使用 HTTPS 時才會套用。",
     "applied_by_desktop": "只有 NeoDesk Desktop 會套用{settings}，且只有在已註冊且主控台使用 HTTPS 時才會套用。",
-    "applied_by_receiver": "只有 NeoDesk Companion 會套用{settings}。",
+    "applied_by_companion": "只有 NeoDesk Companion 會套用{settings}。",
     "applied_by_none_rest": "這裡的其他設定還沒有任何應用程式套用。"
   },
   "attestation": {
@@ -7866,7 +7866,7 @@
     "diagram_server": "NeoDesk 伺服器",
     "diagram_peer": "遠端裝置",
     "limitations_hint": "各系統無法做到的事，或 NeoDesk 完整運作前所需的條件。在部署到新類型的裝置前，請先查看這些內容。",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "背景代理程式",
     "feat_remote_target": "可被遠端控制",
     "feat_screen_capture": "螢幕擷取",
@@ -9845,7 +9845,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "在 NeoDesk Companion 中開啟",
+      "open_in_companion": "在 NeoDesk Companion 中開啟",
       "code_hint_join": "已經有 NeoDesk Desktop 了？請開啟「設定」、「伺服器」、「加入伺服器」，然後輸入此代碼和下方的伺服器位址：",
       "server_address": "伺服器位址：{address}",
       "code_hint_support": "If the app asks for a code, enter:",

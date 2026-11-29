@@ -6972,7 +6972,7 @@
     "add_operator": "Adicionar uma conta",
     "applied_by_both": "O NeoDesk Desktop e o NeoDesk Companion aplicam {settings}, o NeoDesk Desktop só quando está registado e a consola usa HTTPS.",
     "applied_by_desktop": "Só o NeoDesk Desktop aplica {settings}, e só quando está registado e a consola usa HTTPS.",
-    "applied_by_receiver": "Só o NeoDesk Companion aplica {settings}.",
+    "applied_by_companion": "Só o NeoDesk Companion aplica {settings}.",
     "applied_by_none_rest": "As outras definições aqui ainda não são aplicadas por nenhuma app."
   },
   "attestation": {
@@ -7575,7 +7575,7 @@
     "diagram_server": "Servidor NeoDesk",
     "diagram_peer": "Dispositivo remoto",
     "limitations_hint": "O que cada sistema não consegue fazer ou de que precisa para o NeoDesk funcionar totalmente. Verifique estes pontos antes de implementar num novo tipo de dispositivo.",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "Agente em segundo plano",
     "feat_remote_target": "Pode ser controlado remotamente",
     "feat_screen_capture": "Captura de ecrã",
@@ -9841,7 +9841,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "Abrir no NeoDesk Companion",
+      "open_in_companion": "Abrir no NeoDesk Companion",
       "code_hint_join": "Já tem o NeoDesk Desktop? Abra Configurações, Servidor, Entrar em um servidor, e digite este código e o endereço do servidor abaixo:",
       "server_address": "Endereço do servidor: {address}",
       "code_hint_support": "If the app asks for a code, enter:",

@@ -525,7 +525,7 @@
 	/** A device group none of whose settings any app applies */
 	const noneApplies = (g: Section) => {
 		const w = who(g);
-		return !!w && !w.both.length && !w.desktop.length && !w.receiver.length;
+		return !!w && !w.both.length && !w.desktop.length && !w.companion.length;
 	};
 
 	/** When a change takes effect; nothing while no app applies the group (its notice says so) */

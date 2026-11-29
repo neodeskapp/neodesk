@@ -6978,7 +6978,7 @@
     "add_operator": "เพิ่มบัญชี",
     "applied_by_both": "NeoDesk Desktop และ NeoDesk Companion นำ {settings} ไปใช้ NeoDesk Desktop จะใช้เฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
     "applied_by_desktop": "มีเพียง NeoDesk Desktop ที่นำ {settings} ไปใช้ และเฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
-    "applied_by_receiver": "มีเพียง NeoDesk Companion ที่นำ {settings} ไปใช้",
+    "applied_by_companion": "มีเพียง NeoDesk Companion ที่นำ {settings} ไปใช้",
     "applied_by_none_rest": "การตั้งค่าอื่นที่นี่ยังไม่มีแอปใดนำไปใช้"
   },
   "attestation": {
@@ -7581,7 +7581,7 @@
     "diagram_server": "เซิร์ฟเวอร์ NeoDesk",
     "diagram_peer": "อุปกรณ์ระยะไกล",
     "limitations_hint": "สิ่งที่แต่ละระบบทำไม่ได้ หรือสิ่งที่ต้องมีก่อน NeoDesk จะใช้งานได้เต็มที่ โปรดตรวจสอบก่อนนำไปใช้กับอุปกรณ์ประเภทใหม่",
-    "feat_desktop_client": "NeoDesk Desktop",
+    "feat_desktop": "NeoDesk Desktop",
     "feat_background_agent": "เอเจนต์เบื้องหลัง",
     "feat_remote_target": "ควบคุมจากระยะไกลได้",
     "feat_screen_capture": "จับภาพหน้าจอ",
@@ -9847,7 +9847,7 @@
       "command_hint_join": "Open a terminal, paste this command and press Enter. It asks for your password, installs NeoDesk Desktop and adds this computer to {server}.",
       "command_hint_support": "Open a terminal, paste this command and press Enter. It starts NeoDesk Companion without installing it.",
       "open_app": "Open NeoDesk Desktop",
-      "open_support_app": "เปิดใน NeoDesk Companion",
+      "open_in_companion": "เปิดใน NeoDesk Companion",
       "code_hint_join": "มี NeoDesk Desktop อยู่แล้วใช่ไหม เปิด การตั้งค่า, เซิร์ฟเวอร์, เข้าร่วมเซิร์ฟเวอร์ แล้วป้อนรหัสนี้และที่อยู่เซิร์ฟเวอร์ด้านล่าง:",
       "server_address": "ที่อยู่เซิร์ฟเวอร์: {address}",
       "code_hint_support": "If the app asks for a code, enter:",
