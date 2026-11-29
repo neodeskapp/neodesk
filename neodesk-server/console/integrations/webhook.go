@@ -353,7 +353,11 @@ func (s *Service) Test(ctx context.Context, targetID, by string) (*Delivery, err
 		return nil, err
 	}
 	now := ms(s.o.Now())
-	d := &Delivery{ID: "dlv_" + orderedID(), Sink: endpointsSink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: now, Updated: now}
+	sink := endpointsSink
+	if own, ok := PresetFor(t.Kind).(OwnSink); ok {
+		sink = own.SinkName()
+	}
+	d := &Delivery{ID: "dlv_" + orderedID(), Sink: sink, TargetID: t.ID, EventID: ev.ID, EventType: WebhookTest, Status: StatusPending, Created: now, Updated: now}
 	if _, err := s.o.DB.Exec(ctx, `INSERT INTO integration_deliveries
 		(id, sink, target_id, event_id, event_type, status, attempts, next_ms, locked_until_ms, locked_by, created_ms, updated_ms)
 		VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, 'test', ?, ?)`,
