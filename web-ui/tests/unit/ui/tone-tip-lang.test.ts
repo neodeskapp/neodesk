@@ -85,3 +85,47 @@ describe('LangFlag', () => {
 		expect(screen.getByText('Deutsch')).toHaveAttribute('lang', 'de');
 	});
 });
+
+describe('an explanation at the end of a table', () => {
+	const rect = (left: number, width: number) =>
+		({
+			left,
+			right: left + width,
+			width,
+			top: 0,
+			bottom: 20,
+			height: 20,
+			x: left,
+			y: 0,
+			toJSON() {}
+		}) as DOMRect;
+
+	test('opens toward the start when it would cross the end of the box that clips it', async () => {
+		const scroller = document.createElement('div');
+		scroller.style.overflowX = 'auto';
+		document.body.append(scroller);
+		scroller.getBoundingClientRect = () => rect(0, 1000);
+		render(Tag, {
+			target: scroller,
+			props: { label: 'Legal hold', title: 'Held since today by ben: Case 2026-17' }
+		});
+		const tip = screen.getByRole('tooltip', { hidden: true });
+		// at the start side the box would end at 1150, past the scroller's 1000
+		tip.getBoundingClientRect = () => (tip.classList.contains('tip-end') ? rect(750, 300) : rect(850, 300));
+		const tag = document.querySelector('.tag .tip') as HTMLElement;
+		await fireEvent.pointerEnter(tag);
+		await vi.waitFor(() => expect(tip).toHaveClass('tip-end'));
+		await fireEvent.pointerLeave(tag);
+		await vi.waitFor(() => expect(tip).not.toHaveClass('tip-end'));
+		scroller.remove();
+	});
+
+	test('stays at the start side when it fits', async () => {
+		render(Tag, { label: 'Legal hold', title: 'Case 2026-17' });
+		const tip = screen.getByRole('tooltip', { hidden: true });
+		tip.getBoundingClientRect = () => rect(10, 200);
+		await fireEvent.pointerEnter(document.querySelector('.tag .tip') as HTMLElement);
+		expect(tip).toBeVisible();
+		expect(tip).not.toHaveClass('tip-end');
+	});
+});
