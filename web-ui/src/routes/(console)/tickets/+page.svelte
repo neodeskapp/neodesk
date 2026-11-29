@@ -327,7 +327,7 @@
 		/>{:else}<Empty />{/if}{/snippet}
 
 {#snippet assigneeCell(x: Ticket)}<User
-		user={x.assigned_to || null}
+		user={x.assigned_to ? { username: x.assigned_to } : null}
 		avatar
 		empty={t('tickets.unassigned')}
 	/>{/snippet}

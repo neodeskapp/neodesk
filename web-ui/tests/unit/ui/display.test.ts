@@ -261,6 +261,45 @@ describe('Avatar', () => {
 			resetAvatarDirectory();
 		}
 	});
+	test('a user named only by username takes the picture from the list', async () => {
+		resetAvatarDirectory();
+		const fetch = vi.fn((input: string) =>
+			Promise.resolve(
+				new Response(
+					JSON.stringify(
+						new URL(input, 'http://localhost').pathname === '/api/users/avatars'
+							? { success: true, data: { users: [{ id: 5, username: 'anna', avatar_version: 'v9' }] } }
+							: { success: false }
+					),
+					{ status: 200, headers: { 'Content-Type': 'application/json' } }
+				)
+			)
+		);
+		vi.stubGlobal('fetch', fetch);
+		try {
+			const { container } = render(Avatar, { user: { username: 'anna' } });
+			const other = render(Avatar, { user: { username: 'bert' } });
+			await vi.waitFor(() =>
+				expect(container.querySelector('img')).toHaveAttribute('src', '/api/users/5/avatar?v=v9')
+			);
+			expect(other.container.querySelector('img')).toBeNull();
+			expect(other.container.querySelector('.avatar')?.textContent).toBe('BE');
+		} finally {
+			vi.unstubAllGlobals();
+			resetAvatarDirectory();
+		}
+	});
+	test('a plain name never asks the list', () => {
+		resetAvatarDirectory();
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		try {
+			render(Avatar, { user: 'anna' });
+			expect(fetch).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
 	test('a user that says it has no picture does not ask the list', () => {
 		resetAvatarDirectory();
 		const fetch = vi.fn();
