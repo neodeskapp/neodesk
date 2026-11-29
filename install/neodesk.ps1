@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    NeoDesk Console Manager v3.6.38 - All-in-One Interactive Tool for Windows
+    NeoDesk Console Manager v3.6.39 - All-in-One Interactive Tool for Windows
 
 .DESCRIPTION
     Features:
@@ -226,7 +226,7 @@ if ($Help) {
 # Configuration
 #===============================================================================
 
-$script:VERSION = "3.6.38"
+$script:VERSION = "3.6.39"
 # Where people ask for help: the NeoDesk Discord
 $script:HELP_URL = "https://discord.gg/nwERSawufr"
 $script:ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
