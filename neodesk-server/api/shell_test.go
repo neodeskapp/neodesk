@@ -91,6 +91,8 @@ func TestConsoleSetsTheShellUser(t *testing.T) {
 		{auth.RoleAdmin, `{"shell_user":"two words"}`, http.StatusBadRequest, "invalid_user"},
 		{auth.RoleAdmin, `{}`, http.StatusBadRequest, "invalid_user"},
 		{auth.RoleAdmin, `{"shell_user":"root"}`, http.StatusConflict, "root_not_allowed"},
+		{auth.RoleAdmin, `{"shell_user":"SYSTEM"}`, http.StatusConflict, "root_not_allowed"},
+		{auth.RoleAdmin, `{"shell_user":"LocalSystem"}`, http.StatusConflict, "root_not_allowed"},
 	} {
 		if code, out := shellCall(t, srv, http.MethodPut, deviceID, c.role, c.body); code != c.code || (c.err != "" && out["error"] != c.err) {
 			t.Errorf("%s %s: %d %v, want %d %s", c.role, c.body, code, out, c.code, c.err)

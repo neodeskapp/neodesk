@@ -1,11 +1,15 @@
 /**
  * Devices › Add computers › Server (A282): the join commands of NeoDesk
- * Headless take exactly the client's flags, quoted for a POSIX shell.
+ * Headless take exactly the client's flags, quoted for a POSIX shell on
+ * Linux and for PowerShell on Windows.
  */
 import { describe, expect, test } from 'vitest';
 import {
+	WINDOWS_INSTALL_COMMANDS,
 	enrollCommand,
+	isRootUser,
 	joinCommand,
+	psQuote,
 	shellQuote,
 	validShellUser
 } from '../../../src/lib/devices-area/add/headless-command.ts';
@@ -49,5 +53,51 @@ describe('the commands of a server without a desktop', () => {
 		for (const ok of ['ops', 'deploy-1', 'LAB\\admin', 'anna@corp', '_x'])
 			expect(validShellUser(ok), ok).toBe(true);
 		for (const bad of ['', '-x', 'a b', 'a;b', 'x'.repeat(65)]) expect(validShellUser(bad), bad).toBe(false);
+	});
+});
+
+describe('the commands of a Windows server', () => {
+	const exe = '& "$env:ProgramFiles\\NeoDesk Headless\\neodesk.exe"';
+
+	test('join runs the installed neodesk.exe, the account quoted for PowerShell', () => {
+		expect(joinCommand('https://sup.example.com/join/ABCD2345', '', 'windows')).toBe(
+			`${exe} --join https://sup.example.com/join/ABCD2345`
+		);
+		expect(joinCommand('https://x/join/A', 'CORP\\admin', 'windows')).toBe(
+			`${exe} --join https://x/join/A --shell-user 'CORP\\admin'`
+		);
+		expect(joinCommand('https://x/join/A', 'ops', 'windows')).toBe(
+			`${exe} --join https://x/join/A --shell-user ops`
+		);
+	});
+
+	test('enroll takes the same flags, the key and the placeholder quoted', () => {
+		const v = { idServer: 'sup.example.com:21116', key: 'abc+/=', api: '', token: '', group: 3 };
+		expect(enrollCommand(v, 'ops', 'windows')).toBe(
+			`${exe} --enroll --server sup.example.com:21116 --key 'abc+/=' --token '<token>' --group 3 --shell-user ops`
+		);
+	});
+
+	test('quotes what PowerShell would read differently', () => {
+		expect(psQuote('plain-1.2')).toBe('plain-1.2');
+		expect(psQuote("it's")).toBe("'it''s'");
+		expect(psQuote('a,b')).toBe("'a,b'");
+		expect(psQuote('@x')).toBe("'@x'");
+		expect(psQuote('-x')).toBe("'-x'");
+		expect(psQuote('$env:x')).toBe("'$env:x'");
+	});
+
+	test('SYSTEM counts as root on Windows only', () => {
+		for (const name of ['root', 'SYSTEM', 'system', 'LocalSystem'])
+			expect(isRootUser(name, 'windows'), name).toBe(true);
+		expect(isRootUser('admin', 'windows')).toBe(false);
+		expect(isRootUser('system', 'linux')).toBe(false);
+		expect(isRootUser(' root ', 'linux')).toBe(true);
+	});
+
+	test('the zip is unpacked and its install script run', () => {
+		const command = WINDOWS_INSTALL_COMMANDS[0]?.command ?? '';
+		expect(command).toContain('Expand-Archive .\\neodesk-headless-*-windows-x86_64.zip');
+		expect(command).toContain('-File (Get-Item .\\neodesk-headless\\*\\install.ps1).FullName');
 	});
 });

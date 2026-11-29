@@ -36,8 +36,12 @@ func shellUserOf(name string) string {
 	return name
 }
 
-// shellIsRoot reports whether name is the superuser.
-func shellIsRoot(name string) bool { return name == "root" }
+// shellIsRoot reports whether name is the account with every right: root,
+// and SYSTEM of a Windows server under its names (the client's
+// is_root_name takes root for SYSTEM on Windows too).
+func shellIsRoot(name string) bool {
+	return name == "root" || strings.EqualFold(name, "system") || strings.EqualFold(name, "localsystem")
+}
 
 // shellState is what the server knows about a device's shell.
 type shellState struct {
