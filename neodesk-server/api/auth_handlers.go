@@ -490,6 +490,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Token generation failed"})
 			return
 		}
+		notePending2FA(r)
 		writeJSON(w, http.StatusOK, map[string]any{
 			"requires_2fa":  true,
 			"partial_token": partialToken,
@@ -630,6 +631,7 @@ func (s *Server) handleLogin2FA(w http.ResponseWriter, r *http.Request) {
 		if s.auditLog != nil {
 			s.auditLog.Log(audit.ActionAuthLoginFailed, clientIP, claims.Sub, map[string]string{"reason": "invalid_totp"})
 		}
+		s.twoFactorFailed(r)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid TOTP code"})
 		return
 	}

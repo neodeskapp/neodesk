@@ -6,6 +6,8 @@ import (
 	"io"
 	"sync/atomic"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // Ticket permits one relay pair: the two sides of the session UUID, from
@@ -113,10 +115,15 @@ func DefaultTickets() *AuthorizationRegistry { return defaultAuthorizationRegist
 type byteMeter struct {
 	n    atomic.Int64
 	next io.Writer
+	// rec counts the bytes for the metrics as they pass (nil: off);
+	// start is when the session paired.
+	rec   *metrics.RelayMetrics
+	start time.Time
 }
 
 func (m *byteMeter) Write(p []byte) (int, error) {
 	m.n.Add(int64(len(p)))
+	m.rec.Bytes(len(p))
 	if m.next != nil {
 		_, _ = m.next.Write(p)
 	}

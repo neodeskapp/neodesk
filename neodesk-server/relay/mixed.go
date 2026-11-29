@@ -57,7 +57,7 @@ func (s *Server) startMixedRelay(tcpConn net.Conn, ws *websocket.Conn, tcpAddr, 
 		paceWS = s.bwLimiter.WrapWriter(io.Discard)
 	}
 	// fromTCP counts what the TCP side sends, fromWS what the WS side sends
-	fromTCP, fromWS := &byteMeter{next: paceWS}, &byteMeter{next: paceTCP}
+	fromTCP, fromWS := s.meters(paceWS, paceTCP)
 
 	idle := config.RelayIdleTimeout
 	ws.SetReadLimit(MaxWSRelayMessage)

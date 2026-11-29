@@ -45,6 +45,13 @@
   pattern and status class (neodesk_http_requests_total,
   neodesk_http_request_duration_seconds). METRICS_HTTP_BUCKETS sets the
   histogram's buckets.
+- Prometheus: metrics of the server's internals, each group with its own
+  setting: punch-hole and relay requests, their failures and how long
+  the server takes (METRICS_RENDEZVOUS), relayed bytes and session
+  lengths (METRICS_RELAY), statement times and the connection pool for
+  SQLite and PostgreSQL (METRICS_DB), sign-ins and 2FA failures
+  (METRICS_AUTH), published and dropped events (METRICS_EVENTS) and the
+  last run of background jobs (METRICS_JOBS).
 
 ### Fixed
 - METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,

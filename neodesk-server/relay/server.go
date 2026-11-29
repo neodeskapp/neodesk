@@ -20,6 +20,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 )
@@ -27,6 +28,7 @@ import (
 // Server is the relay server instance.
 type Server struct {
 	cfg            *config.Config
+	metrics        *metrics.RelayMetrics // nil: METRICS_RELAY off
 	bwLimiter      *ratelimit.BandwidthLimiter
 	connLimiter    *ratelimit.ConnLimiter
 	sessionLimiter *ratelimit.ConnLimiter // active paired sessions per IP (post-pair)
@@ -280,6 +282,19 @@ func (s *Server) SetSessionReporter(r SessionReporter) {
 	s.reporter = r
 }
 
+// SetMetrics sets the recorder of relayed bytes and session lengths
+// (nil: none). Call it before Start.
+func (s *Server) SetMetrics(m *metrics.RelayMetrics) {
+	s.metrics = m
+}
+
+// meters are the byte meters of a paired session's two directions, with
+// the pacers next1 and next2 (nil: none).
+func (s *Server) meters(next1, next2 io.Writer) (*byteMeter, *byteMeter) {
+	now := time.Now()
+	return &byteMeter{next: next1, rec: s.metrics, start: now}, &byteMeter{next: next2, rec: s.metrics, start: now}
+}
+
 func (s *Server) reportStarted(uuid string) {
 	if s.reporter != nil {
 		s.reporter.RelayStarted(uuid)
@@ -287,6 +302,9 @@ func (s *Server) reportStarted(uuid string) {
 }
 
 func (s *Server) reportEnded(uuid string, first, second *byteMeter) {
+	if !first.start.IsZero() {
+		s.metrics.SessionEnded(time.Since(first.start))
+	}
 	if s.reporter != nil {
 		s.reporter.RelayEnded(uuid, SessionStats{BytesFromFirst: first.n.Load(), BytesFromSecond: second.n.Load()})
 	}
@@ -576,7 +594,7 @@ func (s *Server) startRelay(conn1, conn2 net.Conn, uuid string) {
 
 	done := make(chan struct{})
 	var once sync.Once
-	from1, from2 := &byteMeter{}, &byteMeter{}
+	from1, from2 := s.meters(nil, nil)
 	r1 = io.TeeReader(r1, from1)
 	r2 = io.TeeReader(r2, from2)
 

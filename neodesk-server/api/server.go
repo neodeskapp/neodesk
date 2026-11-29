@@ -590,14 +590,14 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("PUT /api/connection/config", s.broadcasts(eventsModule.SettingsConfig, s.requirePermission(auth.PermServerConfig, s.handleSetConnectionConfig)))
 
 	// Auth (public — no auth required, handled by middleware exclusion)
-	mux.HandleFunc("POST /api/auth/login", s.handleLogin)
-	mux.HandleFunc("POST /api/auth/login/2fa", s.handleLogin2FA)
+	mux.HandleFunc("POST /api/auth/login", s.observeLogin(s.handleLogin))
+	mux.HandleFunc("POST /api/auth/login/2fa", s.observeLogin(s.handleLogin2FA))
 	mux.HandleFunc("GET /api/auth/me", s.handleAuthMe)
 
 	// RustDesk Client API (same consolidated HTTP port as REST — default :21121).
 	// Clients with an explicit API Server URL use that; otherwise some builds
 	// fall back to signal_port - 2 (21114).
-	mux.HandleFunc("POST /api/login", s.handleClientLogin)
+	mux.HandleFunc("POST /api/login", s.observeLogin(s.handleClientLogin))
 	mux.HandleFunc("GET /api/login-options", s.handleClientLoginOptions)
 	mux.HandleFunc("POST /api/oidc/auth", s.rateLimitOutside(s.oidcStartLimiter, s.handleClientOIDCAuth))
 	mux.HandleFunc("GET /api/oidc/auth-query", s.handleClientOIDCAuthQuery)

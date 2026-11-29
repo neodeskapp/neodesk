@@ -52,7 +52,13 @@ type Collector struct {
 	settings  Settings
 	reg       *prometheus.Registry
 
-	http *HTTPMetrics // nil while HTTP is off
+	// The recorders, nil while their group is off
+	http       *HTTPMetrics
+	rendezvous *RendezvousMetrics
+	relay      *RelayMetrics
+	db         *DBMetrics
+	auth       *AuthMetrics
+	jobs       *JobMetrics
 
 	serverOnce sync.Once
 	server     *serverCollector
@@ -89,6 +95,21 @@ func New(s Settings) *Collector {
 	}
 	if s.HTTP {
 		c.http = newHTTPMetrics(c.reg, s.HTTPBuckets)
+	}
+	if s.Rendezvous {
+		c.rendezvous = newRendezvousMetrics(c.reg)
+	}
+	if s.Relay {
+		c.relay = newRelayMetrics(c.reg)
+	}
+	if s.DB {
+		c.db = newDBMetrics(c.reg)
+	}
+	if s.Auth {
+		c.auth = newAuthMetrics(c.reg)
+	}
+	if s.Jobs {
+		c.jobs = newJobMetrics(c.reg)
 	}
 	return c
 }
