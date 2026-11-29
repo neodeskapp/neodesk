@@ -502,6 +502,18 @@
       },
       {
        "count": 0,
+       "name": "recording_pieces"
+      },
+      {
+       "count": 0,
+       "name": "recording_recordings"
+      },
+      {
+       "count": 0,
+       "name": "recording_rules"
+      },
+      {
+       "count": 0,
        "name": "relay_nodes"
       },
       {
