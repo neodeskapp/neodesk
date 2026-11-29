@@ -80,12 +80,14 @@ const NO_UPLOADS = { logoUpload: '', logoDarkUpload: '', iconUpload: '', mailLog
  * What the client app's part takes from the appearance's fields: the
  * product name and the accent colour when they changed, a new logo when
  * it fits the client (PNG, JPEG or WebP of at most 512 KiB), a new icon
- * when it does (PNG of at most 512 KiB), and the removal of the icon.
+ * when it does (PNG of at most 512 KiB), and the removal of the logo and
+ * of the icon.
  */
 export interface MergedClient {
 	company_name?: string;
 	accent_color?: string;
 	logo?: { mime: string; data_base64: string };
+	clear_logo?: true;
 	icon?: { mime: string; data_base64: string };
 	clear_icon?: true;
 }
@@ -457,6 +459,16 @@ export class AppearanceForm {
 		// A file picked before the logo became a text, an icon or SVG code is no logo of the brand
 		if (logo && fitsClient(logo) && values.logoType === 'image')
 			out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
+		// The logo was a picture and is none any more (NeoDesk's own, a text, an
+		// icon or SVG code again): the client app loses its logo too, when it has
+		// one. There is no other place to remove it
+		else if (
+			changed('logoType') &&
+			this.draft.loaded.logoType === 'image' &&
+			values.logoType !== 'image' &&
+			values[`${this.#extra.prefix}logo`]
+		)
+			out.clear_logo = true;
 		const icon = this.pending('iconUrl');
 		if (icon && fitsClientIcon(icon)) out.icon = logoFromDataUrl(await readDataUrl(icon), icon.type);
 		// Remove picture and Save: the client app loses the icon too, when it has one

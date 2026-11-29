@@ -41,6 +41,9 @@ to `POST /api/settings/branding` and then the client part to
   limits (`brandingMaxLogoBytes` and `allowedLogoMimes` in
   `api/branding_handlers.go`). Otherwise the clients keep their logo and
   the row says so. There is no other way left to set the clients' logo.
+  When the logo was a picture and is none any more (NeoDesk's own, a
+  text, an icon or SVG code again), the save removes the clients' logo
+  too (`clear_logo`).
 - The square icon works the same way, with the client branding's own
   limit: a PNG of at most 512 KiB (`validateBrandingIcon`, which checks
   the file's PNG signature too, not only the type the caller names).
