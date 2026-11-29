@@ -4084,11 +4084,12 @@
     "logo_dark": "Logo pour fonds sombres",
     "logo_dark_hint": "Affiché là où le fond est sombre. Sans celui-ci, votre logo est utilisé.",
     "icon": "Icône carrée",
-    "icon_hint": "Utilisée comme icône d'onglet du navigateur et icône de l'application. Un PNG ou SVG carré.",
+    "icon_hint": "Utilisée comme icône d'onglet du navigateur. Un PNG ou SVG carré. Un PNG jusqu'à 512 Kio est aussi l'icône du client de bureau.",
     "mail_logo": "Logo pour les e-mails",
     "mail_logo_hint": "PNG, JPEG ou GIF. Sans celui-ci, votre logo est utilisé.",
     "remove_picture": "Retirer l'image",
-    "client_logo_unfit": "Le client de bureau accepte les fichiers PNG, JPEG ou WebP jusqu'à 512 Kio. Il garde son logo actuel."
+    "client_logo_unfit": "Le client de bureau accepte les fichiers PNG, JPEG ou WebP jusqu'à 512 Kio. Il garde son logo actuel.",
+    "client_icon_unfit": "Le client de bureau accepte comme icône un PNG jusqu'à 512 Kio. Il garde son icône actuelle."
   },
   "device_detail": {
     "tab_overview": "Vue d'ensemble",

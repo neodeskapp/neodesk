@@ -4080,11 +4080,12 @@
     "logo_dark": "Logo na ciemne tło",
     "logo_dark_hint": "Pokazywane tam, gdzie tło jest ciemne. Bez niego używane jest Twoje logo.",
     "icon": "Kwadratowa ikona",
-    "icon_hint": "Używana jako ikona karty przeglądarki i ikona aplikacji. Kwadratowy plik PNG lub SVG.",
+    "icon_hint": "Używana jako ikona karty przeglądarki. Kwadratowy plik PNG lub SVG. Plik PNG do 512 KiB jest też ikoną klienta na komputer.",
     "mail_logo": "Logo do wiadomości e-mail",
     "mail_logo_hint": "PNG, JPEG lub GIF. Bez niego używane jest Twoje logo.",
     "remove_picture": "Usuń obraz",
-    "client_logo_unfit": "Klient na komputer przyjmuje pliki PNG, JPEG lub WebP do 512 KiB. Zachowuje dotychczasowe logo."
+    "client_logo_unfit": "Klient na komputer przyjmuje pliki PNG, JPEG lub WebP do 512 KiB. Zachowuje dotychczasowe logo.",
+    "client_icon_unfit": "Klient na komputer przyjmuje jako ikonę plik PNG do 512 KiB. Zachowuje dotychczasową ikonę."
   },
   "device_detail": {
     "tab_overview": "Przegląd",

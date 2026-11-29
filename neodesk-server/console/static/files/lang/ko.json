@@ -4063,11 +4063,12 @@
     "logo_dark": "어두운 배경용 로고",
     "logo_dark_hint": "배경이 어두운 곳에 표시됩니다. 없으면 기본 로고가 사용됩니다.",
     "icon": "정사각형 아이콘",
-    "icon_hint": "브라우저 탭 아이콘과 앱 아이콘으로 사용됩니다. 정사각형 PNG 또는 SVG.",
+    "icon_hint": "브라우저 탭 아이콘으로 사용됩니다. 정사각형 PNG 또는 SVG. 512 KiB 이하의 PNG는 데스크톱 클라이언트의 앱 아이콘으로도 사용됩니다.",
     "mail_logo": "메일용 로고",
     "mail_logo_hint": "PNG, JPEG 또는 GIF. 없으면 기본 로고가 사용됩니다.",
     "remove_picture": "이미지 제거",
-    "client_logo_unfit": "데스크톱 클라이언트는 512 KiB 이하의 PNG, JPEG 또는 WebP를 사용합니다. 현재 로고가 유지됩니다."
+    "client_logo_unfit": "데스크톱 클라이언트는 512 KiB 이하의 PNG, JPEG 또는 WebP를 사용합니다. 현재 로고가 유지됩니다.",
+    "client_icon_unfit": "데스크톱 클라이언트는 512 KiB 이하의 PNG를 아이콘으로 사용합니다. 현재 아이콘이 유지됩니다."
   },
   "device_detail": {
     "tab_overview": "개요",

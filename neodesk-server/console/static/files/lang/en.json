@@ -4141,11 +4141,12 @@
         "logo_dark": "Logo for dark backgrounds",
         "logo_dark_hint": "Shown where the background is dark. Without one your logo is used.",
         "icon": "Square icon",
-        "icon_hint": "Used as the browser tab icon and the app icon. A square PNG or SVG.",
+        "icon_hint": "Used as the browser tab icon. A square PNG or SVG. A PNG of up to 512 KiB is the desktop client's app icon too.",
         "mail_logo": "Logo for mails",
         "mail_logo_hint": "PNG, JPEG or GIF. Without one your logo is used.",
         "remove_picture": "Remove picture",
-        "client_logo_unfit": "The desktop client takes PNG, JPEG or WebP up to 512 KiB. It keeps its current logo."
+        "client_logo_unfit": "The desktop client takes PNG, JPEG or WebP up to 512 KiB. It keeps its current logo.",
+        "client_icon_unfit": "The desktop client takes a PNG up to 512 KiB as its icon. It keeps its current icon."
     },
     "device_detail": {
         "tab_overview": "Overview",

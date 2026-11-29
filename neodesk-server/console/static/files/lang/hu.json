@@ -4069,11 +4069,12 @@
     "logo_dark": "Logó sötét háttérhez",
     "logo_dark_hint": "Ott jelenik meg, ahol a háttér sötét. Enélkül a logója látható.",
     "icon": "Négyzetes ikon",
-    "icon_hint": "A böngészőlap és az alkalmazás ikonjaként szolgál. Négyzetes PNG vagy SVG.",
+    "icon_hint": "A böngészőlap ikonjaként szolgál. Négyzetes PNG vagy SVG. A legfeljebb 512 KiB méretű PNG az asztali kliens ikonja is.",
     "mail_logo": "Logó a levelekhez",
     "mail_logo_hint": "PNG, JPEG vagy GIF. Enélkül a logója látható.",
     "remove_picture": "Kép eltávolítása",
-    "client_logo_unfit": "Az asztali kliens legfeljebb 512 KiB méretű PNG-, JPEG- vagy WebP-fájlt fogad el. Megtartja a jelenlegi logóját."
+    "client_logo_unfit": "Az asztali kliens legfeljebb 512 KiB méretű PNG-, JPEG- vagy WebP-fájlt fogad el. Megtartja a jelenlegi logóját.",
+    "client_icon_unfit": "Az asztali kliens ikonként legfeljebb 512 KiB méretű PNG-fájlt fogad el. Megtartja a jelenlegi ikonját."
   },
   "device_detail": {
     "tab_overview": "Áttekintés",
