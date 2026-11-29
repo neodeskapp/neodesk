@@ -136,12 +136,15 @@ type Server struct {
 	peers      *peer.Map
 	blocklist  *security.Blocklist
 	limiter    *ratelimit.IPLimiter
-	eventBus   *events.Bus
-	auditLog   *audit.Logger
-	udpConn    *net.UDPConn
-	tcpLn      net.Listener
-	natLn      net.Listener
-	wsHTTP     *http.Server // WebSocket signal listener
+	// onlineLimiter counts the OnlineRequests of each address (see
+	// SetRateLimiter); nil allows all.
+	onlineLimiter *ratelimit.WindowCounter
+	eventBus      *events.Bus
+	auditLog      *audit.Logger
+	udpConn       *net.UDPConn
+	tcpLn         net.Listener
+	natLn         net.Listener
+	wsHTTP        *http.Server // WebSocket signal listener
 	// draining is set by Drain: the listeners are closed on purpose, and
 	// the loops that read them end
 	draining atomic.Bool
@@ -297,9 +300,16 @@ func (s *Server) SetBlocklist(bl *security.Blocklist) {
 	s.blocklist = bl
 }
 
-// SetRateLimiter sets the IP rate limiter used by the signal server.
+// SetRateLimiter sets the IP rate limiter used by the signal server. The
+// OnlineRequests of an address are limited along with it, to
+// onlineRequestsPerLimit times its limit a minute; a limiter that allows
+// everything (SIGNAL_RATE_LIMIT_PER_IP=0) leaves them unlimited too.
 func (s *Server) SetRateLimiter(l *ratelimit.IPLimiter) {
 	s.limiter = l
+	s.onlineLimiter = nil
+	if n := l.Limit(); n > 0 {
+		s.onlineLimiter = ratelimit.NewWindowCounter(n*onlineRequestsPerLimit, time.Minute)
+	}
 }
 
 // SetAuditLogger sets the audit logger used by the signal server. Rejected
@@ -1110,7 +1120,7 @@ func (s *Server) handleNATConn(conn net.Conn) {
 	case msg.GetTestNatRequest() != nil:
 		resp = s.handleTestNat(msg.GetTestNatRequest(), conn.RemoteAddr())
 	case msg.GetOnlineRequest() != nil:
-		resp = s.handleOnlineRequest(msg.GetOnlineRequest())
+		resp = s.handleOnlineRequest(msg.GetOnlineRequest(), conn.RemoteAddr().String())
 	default:
 		log.Printf("[signal] NAT port: unexpected message type from %s", conn.RemoteAddr())
 		return

@@ -24,7 +24,7 @@ server_ports() {
 
 echo "========================================"
 echo "  NeoDesk"
-echo "  Version: ${NEODESK_IMAGE_VERSION:-3.6.30}"
+echo "  Version: ${NEODESK_IMAGE_VERSION:-3.6.31}"
 echo "========================================"
 echo ""
 echo "  Server:       $(server_ports)"
@@ -84,28 +84,11 @@ if [ -z "${REMOTE_TARGET_VAULT_KEY:-}" ]; then
 fi
 export REMOTE_TARGET_VAULT_KEY
 
-# Default enrollment policy. The server stores the mode of its first start
-# and keeps the one saved in the console from then on; ENROLLMENT_MODE is
-# only that first default (ENROLLMENT_MODE_ENV_OVERRIDE=Y forces it at
-# every start).
-# Fresh volumes default to "managed": stock RustDesk clients are queued for
-# operator approval instead of connecting silently. Pre-existing installs keep
-# their current behavior (Go default "open", or whatever was set via the panel
-# and persisted in the database). A volume that already contains a server key
-# or SQLite database is treated as pre-existing.
-if [ -z "${ENROLLMENT_MODE:-}" ]; then
-    ENROLLMENT_SENTINEL="$DATA_PATH/.enrollment_initialized"
-    if ! file_exists_as_neodesk "$ENROLLMENT_SENTINEL"; then
-        if file_exists_as_neodesk "$DATA_PATH/db_v2.sqlite3" \
-            || file_exists_as_neodesk "$DATA_PATH/id_ed25519"; then
-            echo "Enrollment:   preserving existing policy (pre-existing volume)"
-        else
-            export ENROLLMENT_MODE="managed"
-            echo "Enrollment:   managed (fresh install — new devices need approval)"
-        fi
-        su-exec neodesk touch "$ENROLLMENT_SENTINEL" 2>/dev/null || true
-    fi
-fi
+# Enrollment policy: the server picks it at its first start. A fresh
+# install starts managed (new devices join with an invite or after
+# approval); a volume of an install that ran before keeps the mode it ran
+# with. ENROLLMENT_MODE is only that first default (ENROLLMENT_MODE_ENV_OVERRIDE=Y
+# forces it at every start), and a mode saved in the console wins.
 
 # Verify write access — SQLite WAL mode requires writable directory
 _app_uid="${PUID:-10001}"

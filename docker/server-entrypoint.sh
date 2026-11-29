@@ -105,27 +105,11 @@ panel_auth_db_ready() {
 }
 panel_auth_db_ready
 
-# Default enrollment policy for fresh deployments.
-# A volume without a server key or SQLite database is treated as a fresh
-# install and defaults to "managed" (stock RustDesk clients are queued for
-# operator approval). Pre-existing volumes keep their current behavior
-# (Go default "open", or whatever the panel persisted in the database).
-# The server stores the mode of its first start and keeps the one saved in
-# the console from then on; ENROLLMENT_MODE is only that first default
-# (ENROLLMENT_MODE_ENV_OVERRIDE=Y forces it at every start).
-if [ -z "${ENROLLMENT_MODE:-}" ]; then
-    ENROLLMENT_SENTINEL="$DATA_DIR/.enrollment_initialized"
-    if ! file_exists_as_neodesk "$ENROLLMENT_SENTINEL"; then
-        if file_exists_as_neodesk "$DATA_DIR/db_v2.sqlite3" \
-            || file_exists_as_neodesk "$DATA_DIR/id_ed25519"; then
-            : # pre-existing volume — keep current enrollment policy
-        else
-            export ENROLLMENT_MODE="managed"
-            echo "Enrollment: managed (fresh install — new devices need approval)"
-        fi
-        touch "$ENROLLMENT_SENTINEL" 2>/dev/null || true
-    fi
-fi
+# Enrollment policy: the server picks it at its first start. A fresh
+# install starts managed (new devices join with an invite or after
+# approval); a volume of an install that ran before keeps the mode it ran
+# with. ENROLLMENT_MODE is only that first default (ENROLLMENT_MODE_ENV_OVERRIDE=Y
+# forces it at every start), and a mode saved in the console wins.
 
 # Drop privileges and re-exec, in an older place of the data volume from
 # there (the image works in /opt/neodesk/data)

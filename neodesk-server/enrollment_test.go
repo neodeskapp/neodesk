@@ -76,7 +76,7 @@ func startEnrollment(t *testing.T, database db.Database, mode, force string) str
 	t.Setenv("ENROLLMENT_MODE_ENV_OVERRIDE", force)
 	cfg := config.DefaultConfig()
 	cfg.LoadEnv()
-	if _, err := applyEnrollmentMode(cfg, database); err != nil {
+	if _, err := startEnrollmentMode(cfg, database, false); err != nil {
 		t.Fatal(err)
 	}
 	return cfg.EnrollmentMode
@@ -135,18 +135,103 @@ func TestEnrollmentModeForcedByTheEnvironmentWins(t *testing.T) {
 	})
 }
 
-// Without ENROLLMENT_MODE and without a saved mode the server runs open and
-// stores nothing, so a value set later is still applied as the first default.
-func TestEnrollmentModeWithoutAnySettingStoresNothing(t *testing.T) {
+// ranBefore puts what the start of an earlier version leaves in the
+// database: the first account and a device that joined in open mode.
+func ranBefore(t *testing.T, database db.Database) {
+	t.Helper()
+	if err := database.CreateUser(&db.User{Username: "admin", PasswordHash: "x", Role: "admin"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpsertPeer(&db.Peer{ID: "OLDDEV1", UUID: "75756964", PK: []byte("old-device-key-0123456789abcdef!"), Status: "OFFLINE"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A fresh install without ENROLLMENT_MODE starts managed, stores it, and
+// stays managed once its first account exists.
+func TestFreshInstallStartsManaged(t *testing.T) {
 	eachEnrollmentDatabase(t, func(t *testing.T, database db.Database) {
+		if got := startEnrollment(t, database, "", ""); got != config.EnrollmentModeManaged {
+			t.Fatalf("first start of a fresh install: mode %q, want managed", got)
+		}
+		if stored, _ := database.GetConfig("enrollment_mode"); stored != config.EnrollmentModeManaged {
+			t.Fatalf("stored mode %q, want managed", stored)
+		}
+		ranBefore(t, database)
+		if got := startEnrollment(t, database, "", ""); got != config.EnrollmentModeManaged {
+			t.Fatalf("restart: mode %q, want managed", got)
+		}
+	})
+}
+
+// An install that ran in open mode by default has no stored mode. After
+// the upgrade it stays open and stores nothing, so ENROLLMENT_MODE set
+// later still applies as the first default. An account, a device or a
+// key pair from before each mark such an install.
+func TestInstallThatRanOpenStaysOpen(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		prepare    func(t *testing.T, database db.Database)
+		keyExisted bool
+	}{
+		{"account", func(t *testing.T, database db.Database) {
+			if err := database.CreateUser(&db.User{Username: "admin", PasswordHash: "x", Role: "admin"}); err != nil {
+				t.Fatal(err)
+			}
+		}, false},
+		{"device", func(t *testing.T, database db.Database) {
+			if err := database.UpsertPeer(&db.Peer{ID: "OLDDEV2", Status: "OFFLINE"}); err != nil {
+				t.Fatal(err)
+			}
+		}, false},
+		{"key pair", func(*testing.T, db.Database) {}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			eachEnrollmentDatabase(t, func(t *testing.T, database db.Database) {
+				tc.prepare(t, database)
+				t.Setenv("ENROLLMENT_MODE", "")
+				t.Setenv("ENROLLMENT_MODE_ENV_OVERRIDE", "")
+				cfg := config.DefaultConfig()
+				cfg.LoadEnv()
+				if _, err := startEnrollmentMode(cfg, database, tc.keyExisted); err != nil {
+					t.Fatal(err)
+				}
+				if cfg.EnrollmentMode != config.EnrollmentModeOpen {
+					t.Fatalf("upgraded install: mode %q, want open", cfg.EnrollmentMode)
+				}
+				if stored, _ := database.GetConfig("enrollment_mode"); stored != "" {
+					t.Fatalf("stored mode %q, want none", stored)
+				}
+				if got := startEnrollment(t, database, config.EnrollmentModeLocked, ""); got != config.EnrollmentModeLocked {
+					t.Fatalf("ENROLLMENT_MODE set later: mode %q, want locked", got)
+				}
+			})
+		})
+	}
+}
+
+// A mode stored in the database wins over the fresh install's default.
+func TestStoredEnrollmentModeWinsOverTheFreshDefault(t *testing.T) {
+	eachEnrollmentDatabase(t, func(t *testing.T, database db.Database) {
+		saveInConsole(t, database, config.EnrollmentModeOpen)
 		if got := startEnrollment(t, database, "", ""); got != config.EnrollmentModeOpen {
-			t.Fatalf("start without a setting: mode %q, want open", got)
+			t.Fatalf("start with a stored open: mode %q, want open", got)
 		}
-		if stored, _ := database.GetConfig("enrollment_mode"); stored != "" {
-			t.Fatalf("stored mode %q, want none", stored)
+		if stored, _ := database.GetConfig("enrollment_mode"); stored != config.EnrollmentModeOpen {
+			t.Fatalf("stored mode %q, want open", stored)
 		}
-		if got := startEnrollment(t, database, config.EnrollmentModeLocked, ""); got != config.EnrollmentModeLocked {
-			t.Fatalf("start with ENROLLMENT_MODE set later: mode %q, want locked", got)
+	})
+}
+
+// ENROLLMENT_MODE at the first start of a fresh install is its first
+// default, also when it names open.
+func TestEnrollmentModeVariableWinsOverTheFreshDefault(t *testing.T) {
+	eachEnrollmentDatabase(t, func(t *testing.T, database db.Database) {
+		if got := startEnrollment(t, database, config.EnrollmentModeOpen, ""); got != config.EnrollmentModeOpen {
+			t.Fatalf("fresh install with ENROLLMENT_MODE=open: mode %q, want open", got)
+		}
+		if got := startEnrollment(t, database, "", ""); got != config.EnrollmentModeOpen {
+			t.Fatalf("restart without the variable: mode %q, want open", got)
 		}
 	})
 }

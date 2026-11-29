@@ -7,7 +7,7 @@
 //	sites-e2e-peer setup  -db F -data D -control H:P -out D -site 'name|cidr:kind,...|vpn' ... -pin dev=site ...
 //	sites-e2e-peer target -server H:P -id ID -key KEY
 //	sites-e2e-peer connect -server H:P -id ID -target ID -key KEY [-bytes N]
-//	sites-e2e-peer online -server H:P -id ID
+//	sites-e2e-peer online -server H:P -id ID -target ID
 //	sites-e2e-peer nattest -server H:P
 //	sites-e2e-peer reach -addr H:P
 //	sites-e2e-peer vpn -db F -site name=group ...
@@ -83,7 +83,7 @@ func main() {
 	case "connect":
 		os.Exit(runConnect(*server, *id, *target, *key, *nbytes))
 	case "online":
-		fmt.Println(online(*server, *id))
+		fmt.Println(online(*server, *id, *target))
 	case "nattest":
 		natTest(*server)
 	case "vpn":
@@ -387,11 +387,14 @@ func signedByCentral(signed []byte, key, id string) bool {
 	return proto.Unmarshal(signed[ed25519.SignatureSize:], &idpk) == nil && idpk.Id == id
 }
 
-func online(server, id string) bool {
+// online asks the NAT test port at server whether target is online, as
+// the registered peer id; the server answers only a peer asking from the
+// address it registered from.
+func online(server, id, target string) bool {
 	c, err := net.DialTimeout("tcp", server, 5*time.Second)
 	must(err)
 	defer c.Close()
-	must(codec.WriteRawProto(c, &pb.RendezvousMessage{Union: &pb.RendezvousMessage_OnlineRequest{OnlineRequest: &pb.OnlineRequest{Id: "E2EASK", Peers: []string{id}}}}))
+	must(codec.WriteRawProto(c, &pb.RendezvousMessage{Union: &pb.RendezvousMessage_OnlineRequest{OnlineRequest: &pb.OnlineRequest{Id: id, Peers: []string{target}}}}))
 	m, err := codec.ReadRawProto(c, 5*time.Second)
 	must(err)
 	st := m.GetOnlineResponse().GetStates()

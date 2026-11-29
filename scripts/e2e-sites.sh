@@ -206,7 +206,8 @@ r=$(on_site siteC /bin2/peer reach -addr "$CENTRAL:21116")
 say "    from site C: $r"
 case $r in unreachable*) pass "site C cannot reach central" ;; *) fail "site C reaches central directly" ;; esac
 docker logs C1 2>&1 | grep -q "registered at 10.3.0.2:21116" && pass "C1 registered through node C" || fail "C1 did not register"
-o=$(docker run --rm --network wan -v "$WORK/bin:/bin2:ro" e2e-base /bin2/peer online -server "$CENTRAL:21115" -id "$(pcid C1)")
+# Asked by NET1, a peer registered at central, from its own address
+o=$(docker exec NET1 /bin2/peer online -server "$CENTRAL:21115" -id "$(pcid NET1)" -target "$(pcid C1)")
 [ "$o" = true ] && pass "C1 shows online at central" || fail "C1 not online at central ($o)"
 nt=$(on_site siteC /bin2/peer nattest -server 10.3.0.2:21115)
 say "    $nt"

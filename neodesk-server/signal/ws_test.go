@@ -375,6 +375,9 @@ func TestWSSignalOnlineRequest(t *testing.T) {
 	online := &pb.RendezvousMessage{
 		Union: &pb.RendezvousMessage_OnlineRequest{
 			OnlineRequest: &pb.OnlineRequest{
+				// The client asks with its own ID, from the address it
+				// registered from
+				Id:    "ONLINE1",
 				Peers: []string{"ONLINE1", "NOTEXIST"},
 			},
 		},

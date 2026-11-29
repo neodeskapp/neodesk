@@ -44,15 +44,18 @@ func claimOn(prefix string) func(net.Addr) string {
 }
 
 // online asks central's NAT test port whether id is online, as a
-// client's address book does.
+// client's address book does: as a device registered at central, from
+// its address.
 func (s *server) online(id string) bool {
 	s.t.Helper()
+	asker := newDevice("ASK")
+	s.registerTarget(asker)
 	c, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", s.cfg.NATTestPort()), 3*time.Second)
 	if err != nil {
 		s.t.Fatal(err)
 	}
 	defer c.Close()
-	if err := codec.WriteRawProto(c, &pb.RendezvousMessage{Union: &pb.RendezvousMessage_OnlineRequest{OnlineRequest: &pb.OnlineRequest{Id: "ASKER1", Peers: []string{id}}}}); err != nil {
+	if err := codec.WriteRawProto(c, &pb.RendezvousMessage{Union: &pb.RendezvousMessage_OnlineRequest{OnlineRequest: &pb.OnlineRequest{Id: asker.id, Peers: []string{id}}}}); err != nil {
 		s.t.Fatal(err)
 	}
 	m, err := codec.ReadRawProto(c, 3*time.Second)
