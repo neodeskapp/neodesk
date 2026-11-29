@@ -82,10 +82,15 @@ export const Bootstrap = v.object({
 		logoIcon: v.optional(v.string(), ''),
 		logoSvg: v.optional(v.string(), ''),
 		logoUrl: v.optional(v.string(), ''),
+		/* The logo for dark backgrounds, shown instead while the console is dark */
+		logoDarkUrl: v.optional(v.string()),
 		logoText: v.optional(v.string(), ''),
 		logoTextAccent: v.optional(v.string(), ''),
 		footerText: v.optional(v.string(), ''),
 		showPoweredBy: v.optional(v.boolean(), true),
+		/* The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
+		mode: v.optional(v.picklist(['neodesk', 'custom'])),
+		canHidePoweredBy: v.optional(v.boolean()),
 		revision: v.union([v.string(), v.number()])
 	}),
 	palettes: v.object({ light: Palette, dark: Palette }),

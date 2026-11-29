@@ -66,6 +66,8 @@ export const PublicBranding = v.object({
 	logoIcon: v.optional(v.string(), ''),
 	logoSvg: v.optional(v.string(), ''),
 	logoUrl: v.optional(v.string(), ''),
+	/** The logo for dark backgrounds, only when one is set */
+	logoDarkUrl: v.optional(v.string(), ''),
 	logoText: v.optional(v.string(), ''),
 	logoTextAccent: v.optional(v.string(), '')
 });

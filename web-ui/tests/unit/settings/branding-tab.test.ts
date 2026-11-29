@@ -2,7 +2,8 @@
  * Settings › Branding on the settings pattern (PATTERN.md): one save bar
  * for the whole tab, the client app's fields too; a logo file waits for
  * Save like any change; examples and empty-field behaviour in the help,
- * not in the fields.
+ * not in the fields. The mode and the fields both stores share are in
+ * branding-mode.test.ts.
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -12,7 +13,9 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
 	getBranding: vi.fn(async () => ({
 		data: { appName: 'Desk', logoType: 'image', logoUrl: '/uploads/old.png', loginPromoMode: 'classic' },
-		readability: null
+		readability: null,
+		mode: 'custom',
+		canHidePoweredBy: false
 	})),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),
@@ -66,9 +69,11 @@ async function pick(file: File) {
 
 async function loaded() {
 	render(BrandingTab);
-	const company = await screen.findByLabelText('client_branding.company_name');
-	await vi.waitFor(() => expect(company).toHaveValue('Acme'));
+	await screen.findByLabelText('client_branding.support_contact');
 	await vi.waitFor(() => expect(screen.getByLabelText('branding.app_name')).toHaveValue('Desk'));
+	await vi.waitFor(() =>
+		expect(screen.getByRole('region', { name: 'Client app preview' })).toHaveTextContent('Acme')
+	);
 }
 
 describe('Settings › Branding', () => {
@@ -94,10 +99,14 @@ describe('Settings › Branding', () => {
 		await loaded();
 		const side = screen.getByRole('complementary', { name: 'Console preview' });
 		const preview = within(side).getByRole('region', { name: 'Client app preview' });
-		const company = screen.getByLabelText('client_branding.company_name');
-		await user.clear(company);
-		await user.type(company, 'Acme Ltd');
+		// the product name is the client app's name too, once it is changed
+		const name = screen.getByLabelText('branding.app_name');
+		await user.clear(name);
+		await user.type(name, 'Acme Ltd');
 		expect(preview).toHaveTextContent('Acme Ltd');
+		const support = screen.getByLabelText('client_branding.support_contact');
+		await user.type(support, 'Call us');
+		expect(preview).toHaveTextContent('Call us');
 		// Below 1200 px it stays at the end of the client app group (CSS shows one of the two)
 		expect(document.querySelector('#client-app .cb-preview-part.is-group')).toHaveTextContent('Acme Ltd');
 		expect(document.querySelector('.branding-tab')).toHaveClass('side-rows', 'side-sticky');
@@ -110,18 +119,18 @@ describe('Settings › Branding', () => {
 		const name = screen.getByLabelText('branding.app_name');
 		await user.clear(name);
 		await user.type(name, 'Help desk');
-		const company = screen.getByLabelText('client_branding.company_name');
-		await user.clear(company);
-		await user.type(company, 'Acme Ltd');
+		const phone = screen.getByLabelText('client_branding.phone');
+		await user.type(phone, '+49 30 1234');
 		const bar = screen.getByRole('region', { name: 'Unsaved changes' });
 		expect(bar).toHaveTextContent('2 unsaved changes');
 		expect(bar).toHaveTextContent('branding.app_name: Desk → Help desk');
-		expect(bar).toHaveTextContent('Acme → Acme Ltd');
+		expect(bar).toHaveTextContent('+49 30 1234');
 		await user.click(within(bar).getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() => expect(clientApi.saveClientBranding).toHaveBeenCalledTimes(1));
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ appName: 'Help desk' });
 		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).toMatchObject({
-			company_name: 'Acme Ltd'
+			company_name: 'Help desk',
+			phone: '+49 30 1234'
 		});
 		await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
 	}, 20_000);
@@ -146,20 +155,17 @@ describe('Settings › Branding', () => {
 		});
 	}, 20_000);
 
-	test('a client accent that is no colour is refused at its row and nothing is sent', async () => {
+	test('an accent that is no colour is refused at its row and nothing is sent', async () => {
 		const user = userEvent.setup();
 		await loaded();
 		const accent = screen.getByLabelText('client_branding.accent_color', {
 			selector: 'input:not([type=color])'
 		});
 		await fireEvent.input(accent, { target: { value: 'blue' } });
-		expect(document.getElementById('client-app-accent-error')).toHaveTextContent(
-			'client_branding.accent_invalid'
-		);
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		await vi.waitFor(() =>
-			expect(screen.getByRole('region', { name: 'Unsaved changes' })).toHaveTextContent(
-				'client_branding.accent_invalid'
+			expect(document.getElementById('brand-accent-error')).toHaveTextContent(
+				'settings.appearance.refused_color'
 			)
 		);
 		expect(settingsApi.saveBranding).not.toHaveBeenCalled();

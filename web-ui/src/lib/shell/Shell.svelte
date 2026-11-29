@@ -231,7 +231,13 @@
 	}
 </script>
 
-<svelte:head><title>{chat.total ? `(${chat.total}) ` : ''}{docTitle}</title></svelte:head>
+<svelte:head
+	><title>{chat.total ? `(${chat.total}) ` : ''}{docTitle}</title
+	>{#if session.raw?.branding.appDescription}<meta
+			name="description"
+			content={session.raw.branding.appDescription}
+		/>{/if}</svelte:head
+>
 <svelte:document {onkeydown} {ontouchstart} {ontouchend} />
 
 {#if embedded}
