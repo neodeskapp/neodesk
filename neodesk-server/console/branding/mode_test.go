@@ -75,7 +75,7 @@ func TestModeOfAnUpgradedServer(t *testing.T) {
 			for _, c := range tc.config {
 				setConfig(t, db, c[0], c[1])
 			}
-			s := newService(t, db)
+			s := newModeService(t, db)
 			s.LoadBranding(context.Background())
 			if got := s.Mode(); got != tc.want {
 				t.Errorf("mode after the first load: %q, want %q", got, tc.want)
@@ -105,7 +105,7 @@ func TestStoredModeWins(t *testing.T) {
 	db := storetest.Migrated(t)
 	insertRows(t, db, [2]string{"appName", "Nordlicht IT"})
 	setConfig(t, db, brandmode.Key, brandmode.NeoDesk)
-	s := newService(t, db)
+	s := newModeService(t, db)
 	s.LoadBranding(context.Background())
 	if s.Mode() != brandmode.NeoDesk || s.GetBranding().Text("appName") != "NeoDesk" {
 		t.Errorf("mode %q, appName %q: a server in NeoDesk mode with a stored name shows NeoDesk", s.Mode(), s.GetBranding().Text("appName"))
@@ -127,7 +127,7 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 			[2]string{"customCss", "body{outline:1px solid red}"},
 			[2]string{"themeMode", "dark"},
 		)
-		s := newService(t, db)
+		s := newModeService(t, db)
 		s.LoadBranding(ctx)
 		if !s.Custom() {
 			t.Fatalf("mode %q, want custom", s.Mode())
@@ -184,7 +184,7 @@ func TestNeoDeskModeShowsTheDefaults(t *testing.T) {
 		}
 		// A second service on the same database, as another instance or
 		// the next start, reads the mode
-		other := newService(t, db)
+		other := newModeService(t, db)
 		other.LoadBranding(ctx)
 		if !other.Custom() {
 			t.Errorf("a second service reads mode %q", other.Mode())
@@ -203,7 +203,7 @@ func containsText(text, part string) bool {
 
 func TestSetModeRefusesOtherValues(t *testing.T) {
 	db := storetest.Migrated(t)
-	s := newService(t, db)
+	s := newModeService(t, db)
 	s.LoadBranding(context.Background())
 	for _, mode := range []string{"", "Custom", "white-label"} {
 		if err := s.SetMode(context.Background(), mode); err == nil {
@@ -221,7 +221,7 @@ func TestSetModeMovesTheClientRevision(t *testing.T) {
 	ctx := context.Background()
 	db := storetest.Migrated(t)
 	setConfig(t, db, "branding_revision", "1")
-	s := newService(t, db)
+	s := newModeService(t, db)
 	s.LoadBranding(ctx)
 	if err := s.SetMode(ctx, brandmode.Custom); err != nil {
 		t.Fatal(err)
@@ -234,10 +234,10 @@ func TestSetModeMovesTheClientRevision(t *testing.T) {
 // While the settings page has no control for the mode, a save that gives
 // the server a branding of its own puts it into custom mode, and a reset
 // back into NeoDesk mode.
-func TestWritesFollowWhatIsStored(t *testing.T) {
+func TestWritesLeaveTheMode(t *testing.T) {
 	ctx := context.Background()
 	db := storetest.Migrated(t)
-	s := newService(t, db)
+	s := newModeService(t, db)
 	s.LoadBranding(ctx)
 	if s.Custom() {
 		t.Fatal("a new server starts in custom mode")
@@ -248,17 +248,33 @@ func TestWritesFollowWhatIsStored(t *testing.T) {
 	if s.Custom() || s.GetBranding().Text("themeMode") != "light" {
 		t.Errorf("after saving the theme: mode %q, themeMode %q", s.Mode(), s.GetBranding().Text("themeMode"))
 	}
+	// A name of its own is stored, and not in effect until the mode is custom
 	if err := s.SaveBranding(ctx, object("appName", "Nordlicht IT")); err != nil {
 		t.Fatal(err)
 	}
-	if !s.Custom() || s.GetBranding().Text("appName") != "Nordlicht IT" || !s.PoweredBy() {
-		t.Errorf("after saving a name: mode %q, appName %q, badge %v", s.Mode(), s.GetBranding().Text("appName"), s.PoweredBy())
+	if s.Custom() || s.GetBranding().Text("appName") != "NeoDesk" || s.StoredBranding().Text("appName") != "Nordlicht IT" || s.PoweredBy() {
+		t.Errorf("after saving a name in NeoDesk mode: mode %q, appName %q, stored %q, badge %v",
+			s.Mode(), s.GetBranding().Text("appName"), s.StoredBranding().Text("appName"), s.PoweredBy())
 	}
+	if err := s.SetMode(ctx, brandmode.Custom); err != nil {
+		t.Fatal(err)
+	}
+	if !s.Custom() || s.GetBranding().Text("appName") != "Nordlicht IT" || !s.PoweredBy() {
+		t.Errorf("in custom mode: mode %q, appName %q, badge %v", s.Mode(), s.GetBranding().Text("appName"), s.PoweredBy())
+	}
+	// The reset deletes the settings and leaves the mode: custom mode with
+	// nothing of the hoster's own, which still carries the badge
 	if err := s.ResetBranding(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if s.Custom() || s.PoweredBy() || !Truthy(Field(s.SignInBranding(), "showPoweredBy")) {
-		t.Errorf("after the reset: mode %q, badge %v, sign-in line %v", s.Mode(), s.PoweredBy(), Field(s.SignInBranding(), "showPoweredBy"))
+	if !s.Custom() || s.GetBranding().Text("appName") != "NeoDesk" || !s.PoweredBy() {
+		t.Errorf("after the reset: mode %q, appName %q, badge %v", s.Mode(), s.GetBranding().Text("appName"), s.PoweredBy())
+	}
+	// The next load keeps the stored mode, as a restart does
+	other := newModeService(t, db)
+	other.LoadBranding(ctx)
+	if !other.Custom() {
+		t.Errorf("after a restart the mode is %q, want the stored custom", other.Mode())
 	}
 }
 
@@ -271,7 +287,7 @@ func TestPoweredByAndTheGate(t *testing.T) {
 	db := storetest.Migrated(t)
 	// a server that had both switches off before the upgrade
 	insertRows(t, db, [2]string{"appName", "Nordlicht IT"}, [2]string{"showPoweredBy", "false"}, [2]string{"agentShowPoweredBy", "false"})
-	s := newService(t, db)
+	s := newModeService(t, db)
 	s.LoadBranding(ctx)
 
 	// the badge, the badge of the download page, then the line of the

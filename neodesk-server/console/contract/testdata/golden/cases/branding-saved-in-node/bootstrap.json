@@ -429,6 +429,7 @@
       "appName": "Contract Console",
       "canHidePoweredBy": false,
       "footerText": "Contract footer",
+      "logoDarkUrl": "",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
       "logoText": "Contract",
@@ -630,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=240759466d60fe8e"
+      "stringsUrl": "/api/console/strings/en?v=3424d6ac1c554cac"
      },
      "nav": [
       {
@@ -767,9 +768,9 @@
      ],
      "palettes": {
       "dark": {
-       "accentBlue": "#58a6ff",
-       "accentBlueHover": "#79b8ff",
-       "accentBlueMuted": "rgba(88, 166, 255, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#ff7733",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#72c98c",
        "accentGreenHover": "#8fd6a4",
        "accentGreenMuted": "rgba(114, 201, 140, 0.15)",
@@ -792,9 +793,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#1b62cf",
-       "accentBlueHover": "#1854b3",
-       "accentBlueMuted": "rgba(27, 98, 207, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#d94800",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -1229,6 +1230,7 @@
       "appName": "Contract Console",
       "canHidePoweredBy": false,
       "footerText": "Contract footer",
+      "logoDarkUrl": "",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
       "logoText": "Contract",
@@ -1430,7 +1432,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=240759466d60fe8e"
+      "stringsUrl": "/api/console/strings/en?v=3424d6ac1c554cac"
      },
      "nav": [
       {
@@ -1634,9 +1636,9 @@
      ],
      "palettes": {
       "dark": {
-       "accentBlue": "#58a6ff",
-       "accentBlueHover": "#79b8ff",
-       "accentBlueMuted": "rgba(88, 166, 255, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#ff7733",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#72c98c",
        "accentGreenHover": "#8fd6a4",
        "accentGreenMuted": "rgba(114, 201, 140, 0.15)",
@@ -1659,9 +1661,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#1b62cf",
-       "accentBlueHover": "#1854b3",
-       "accentBlueMuted": "rgba(27, 98, 207, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#d94800",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -2101,6 +2103,7 @@
       "appName": "Contract Console",
       "canHidePoweredBy": false,
       "footerText": "Contract footer",
+      "logoDarkUrl": "",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
       "logoText": "Contract",
@@ -2302,7 +2305,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=240759466d60fe8e"
+      "stringsUrl": "/api/console/strings/en?v=3424d6ac1c554cac"
      },
      "nav": [
       {
@@ -2583,9 +2586,9 @@
      ],
      "palettes": {
       "dark": {
-       "accentBlue": "#58a6ff",
-       "accentBlueHover": "#79b8ff",
-       "accentBlueMuted": "rgba(88, 166, 255, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#ff7733",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#72c98c",
        "accentGreenHover": "#8fd6a4",
        "accentGreenMuted": "rgba(114, 201, 140, 0.15)",
@@ -2608,9 +2611,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#1b62cf",
-       "accentBlueHover": "#1854b3",
-       "accentBlueMuted": "rgba(27, 98, 207, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#d94800",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",
@@ -3063,6 +3066,7 @@
       "appName": "Contract Console",
       "canHidePoweredBy": false,
       "footerText": "Contract footer",
+      "logoDarkUrl": "",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
       "logoText": "Contract",
@@ -3264,7 +3268,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=240759466d60fe8e"
+      "stringsUrl": "/api/console/strings/en?v=3424d6ac1c554cac"
      },
      "nav": [
       {
@@ -3789,9 +3793,9 @@
      ],
      "palettes": {
       "dark": {
-       "accentBlue": "#58a6ff",
-       "accentBlueHover": "#79b8ff",
-       "accentBlueMuted": "rgba(88, 166, 255, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#ff7733",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#72c98c",
        "accentGreenHover": "#8fd6a4",
        "accentGreenMuted": "rgba(114, 201, 140, 0.15)",
@@ -3814,9 +3818,9 @@
        "textSecondary": "#a3abad"
       },
       "light": {
-       "accentBlue": "#1b62cf",
-       "accentBlueHover": "#1854b3",
-       "accentBlueMuted": "rgba(27, 98, 207, 0.15)",
+       "accentBlue": "#ff5500",
+       "accentBlueHover": "#d94800",
+       "accentBlueMuted": "rgba(255, 85, 0, 0.15)",
        "accentGreen": "#1c793b",
        "accentGreenHover": "#135c2b",
        "accentGreenMuted": "rgba(28, 122, 59, 0.15)",

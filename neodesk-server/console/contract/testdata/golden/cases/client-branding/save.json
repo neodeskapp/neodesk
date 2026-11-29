@@ -135,9 +135,9 @@
        },
        "company_name": "Contract Co",
        "email": "help@contract.example",
-       "mode": "neodesk",
+       "mode": "custom",
        "phone": "+49 30 1234",
-       "powered_by": false,
+       "powered_by": true,
        "profiles": {
         "neodesk": {
          "apply": [

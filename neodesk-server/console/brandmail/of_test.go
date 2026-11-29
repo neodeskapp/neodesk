@@ -49,6 +49,10 @@ func TestOfFollowsTheBrandingMode(t *testing.T) {
 	if err := b.SaveBranding(ctx, updates); err != nil {
 		t.Fatal(err)
 	}
+	isNeoDesk("a saved branding before the switch to custom mode")
+	if err := b.SetMode(ctx, brandmode.Custom); err != nil {
+		t.Fatal(err)
+	}
 	isCustom := func(what string) {
 		t.Helper()
 		brand, built := brandmail.Of(b), mail()

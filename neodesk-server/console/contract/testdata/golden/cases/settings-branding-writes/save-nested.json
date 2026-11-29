@@ -208,6 +208,7 @@
       },
       "version": "2.0"
      },
+     "canHidePoweredBy": false,
      "data": {
       "agentBgColor": "",
       "agentBgGradient": "",
@@ -258,6 +259,7 @@
       "glassColor": "#ffffff",
       "glassEnabled": "false",
       "glassOpacity": "55",
+      "iconUrl": "",
       "loginBgColor": "",
       "loginBgGradient": "",
       "loginBgImageUrl": "",
@@ -304,12 +306,14 @@
       ],
       "loginSubtitle": "",
       "loginTitle": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mailLogoUrl": "",
       "rdclientBgColor": "",
       "rdclientBgGradient": "",
       "rdclientBgImageUrl": "",
@@ -319,6 +323,7 @@
       "showPoweredBy": "true",
       "themeMode": "dark"
      },
+     "mode": "custom",
      "readability": {
       "issues": [],
       "ok": true

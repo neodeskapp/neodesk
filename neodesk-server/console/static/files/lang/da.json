@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Hjælpeanmodninger",
       "resubscribe": "Slå til igen",
       "resubscribe_label": "Slå mails om {kind} til {address} til igen",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Sikkerhedsadvarsel: nye enheder",
+      "preview_kind_security_alert_join_request": "Sikkerhedsadvarsel: anmodninger om tilslutning",
+      "preview_kind_security_alert_failed_signin": "Sikkerhedsadvarsel: mislykkede logins"
     },
     "ui": {
       "search_placeholder": "Søg i indstillinger…",
@@ -1984,7 +1987,14 @@
       "picture_kb": "Billede, {kb} KB",
       "website_help": "En fuld adresse, for eksempel https://example.com.",
       "console_preview": "Forhåndsvisning af konsollen",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Vises i konsollen, i mails, på de sider, dine kunder ser, og i skrivebordsklienten. Tom bruger NeoDesk.",
+      "client_name_differs": "Skrivebordsklienter viser stadig \"{name}\", indtil du gemmer et navn her.",
+      "client_accent_differs": "Skrivebordsklienter bruger stadig {color}, indtil du gemmer en accentfarve her.",
+      "accent_help": "Knapper, links og fremhævninger i konsollen, mailene og skrivebordsklienten. Tom bruger NeoDesks farver. Flere farver findes under fanen Udseende.",
+      "picture_type": "Vælg en fil af en af disse typer: {types}.",
+      "refused_mode": "Vælg NeoDesk eller \"Dit eget branding\" som brandingtilstand.",
+      "refused_upload_target": "Der kan ikke uploades billeder til denne indstilling."
     },
     "joining": {
       "mode_note": "Hvilke nye enheder der må tilslutte sig denne server, og hvordan.",
@@ -4633,7 +4643,7 @@
     "no_commands_sent": "Ingen kommandoer er blevet sendt endnu",
     "page_description": "Advarselsregler opretter en advarsel, når en enhed melder CPU-, hukommelses- eller diskforbrug over en grænse, du fastsætter. Fjernkommandoer kører på enheden, næste gang dens agent melder sig hos serveren.",
     "rules_note": "En regel opretter en advarsel, hver gang en enhed melder en værdi over grænsen, højst én gang hvert 5. minut pr. enhed.",
-    "alerts_note": "Advarsler fra dine regler, nyeste først. Bekræft en advarsel, når nogen har set på den.",
+    "alerts_note": "Advarsler fra dine regler og sikkerhedsadvarslerne om nye enheder, anmodninger om tilslutning og gentagne mislykkede logins, nyeste først. Bekræft en advarsel, når nogen har set på den.",
     "commands_note": "En kommando venter på serveren, indtil enhedens agent melder sig, og kører derefter på enheden. Resultatet vises her, når agenten sender det.",
     "status": "Status",
     "device": "Enhed",
@@ -10989,6 +10999,31 @@
       "button": "Slå dem fra",
       "done": "Færdig. {address} får ikke flere af disse mails. En administrator kan slå dem til igen under Indstillinger, E-mail.",
       "invalid": "Dette link virker ikke. Kopiér hele linket fra mailen ind i din browser."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Ny enhed på {server}: {device}",
+      "new_devices_subject_many": "Nye enheder på {server} ({count})",
+      "new_devices_heading_one": "En ny enhed har tilsluttet sig {server}",
+      "new_devices_heading_many": "Nye enheder har tilsluttet sig {server}",
+      "new_devices_lead": "Disse enheder har registreret sig på serveren siden den sidste mail om nye enheder. Hvis du ikke kender en af dem, så fjern den på siden Enheder.",
+      "new_devices_button": "Åbn enhederne",
+      "join_requests_subject_one": "{device} venter på at tilslutte sig {server}",
+      "join_requests_subject_many": "Enheder venter på at tilslutte sig {server} ({count})",
+      "join_requests_heading_one": "En enhed venter på godkendelse",
+      "join_requests_heading_many": "Enheder venter på godkendelse",
+      "join_requests_lead": "Disse enheder har bedt om at tilslutte sig serveren siden den sidste mail om anmodninger. Godkend dem, du kender, under Anmodninger om tilslutning, og afvis resten.",
+      "join_requests_button": "Åbn anmodningerne",
+      "failed_signins_subject": "Gentagne mislykkede logins på {server}",
+      "failed_signins_heading": "Gentagne mislykkede logins",
+      "failed_signins_lead": "Nogen blev ved med at prøve forkerte adgangskoder til disse konti eller fra disse adresser, så tit som spærringen tillader. Hvis du ikke ved hvorfor, så se de mislykkede logins under Sikkerhedsrevision og bloker adresser, du ikke stoler på.",
+      "failed_signins_button": "Åbn Sikkerhedsrevision",
+      "failed_signins_account": "{count} mislykkede logins til denne konto",
+      "failed_signins_address": "{count} mislykkede logins fra denne adresse",
+      "more": "{count} mere står i konsollen under Advarsler og automatisering.",
+      "why_admin": "Du får denne mail, fordi du er administrator af {server}.",
+      "why_alert": "Du får denne mail, fordi dette er advarselsadressen i mailindstillingerne.",
+      "turn_off": "Linket herunder slår alle advarselsmails til denne adresse fra, også disse sikkerhedsadvarsler.",
+      "turn_off_nolink": "Alle administratorkonti med en mailadresse får disse mails."
     }
   },
   "device_authorize": {
@@ -11295,5 +11330,14 @@
     "via_node": "Forbundet via",
     "via_node_value": "Relay-node {name}",
     "via_node_note": "Dens lokation har ingen internetadgang, så den når kun denne server gennem denne relay-node."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nye enheder",
+    "rule_join_request": "Anmodninger om tilslutning",
+    "rule_failed_signin": "Gentagne mislykkede logins",
+    "message_new_device": "Nye enheder ({count}): {list}",
+    "message_join_request": "Venter på godkendelse ({count}): {list}",
+    "message_failed_signin": "Mislykkede logins ved spærringsgrænsen ({count}): {list}",
+    "more": "og {count} mere"
   }
 }

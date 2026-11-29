@@ -254,9 +254,9 @@ func (r *filesReplay) fixture(name string) ([]byte, bool) {
 }
 
 // result is the outcome of a call with names and folders masked as the
-// oracle masks them.
+// oracle masks them, without the settings newer than the recording.
 func (r *filesReplay) result(value any, err error) string {
-	text := maskNames(outcome(value, err))
+	text := maskNames(outcome(recordedOnly(value), err))
 	text = strings.ReplaceAll(text, filepath.ToSlash(r.dir), "<ROOT>")
 	return reCopyPaths.ReplaceAllLiteralString(text, "'<FROM>' -> '<TO>'")
 }
@@ -588,7 +588,8 @@ func (r *filesReplay) uploadSteps() {
 			r.fixed[fixed]++
 		}
 		if recorded, ok := wantBody.(string); ok {
-			if got := maskNames(maskRevision(body)); got != recorded {
+			// the settings newer than the recording are left out (recordedOnly)
+			if got := maskNames(maskRevision(recordedJSON(body))); got != recorded {
 				t.Errorf("%s: body\n got  %s\n want %s", what, clip(got), clip(recorded))
 			}
 		}

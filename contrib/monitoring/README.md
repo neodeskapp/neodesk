@@ -173,6 +173,7 @@ JSON files.
 | NeoDeskRelaySaturated | bandwidth throttle hits above 1 per second for 10 minutes | warning |
 | NeoDeskMemoryGrowth | resident memory above 1 GiB and over 50% higher than 6 hours ago, for 30 minutes | warning |
 | NeoDeskJobFailing | a background job's last run failed and it stays that way for 30 minutes | warning |
+| NeoDeskSignInFailures | more than 30 console sign-ins failed in 15 minutes, for 5 minutes | warning |
 
 NeoDesk doesn't export a relay session capacity. The rules file has a
 commented-out second NeoDeskRelaySaturated rule for open sessions; set your

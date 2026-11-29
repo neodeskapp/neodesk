@@ -1250,7 +1250,10 @@
       "unsubscribed_help": "Apupyynnöt",
       "resubscribe": "Ota taas käyttöön",
       "resubscribe_label": "Ota viestit ({kind}) osoitteeseen {address} taas käyttöön",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Turvallisuushälytys: uudet laitteet",
+      "preview_kind_security_alert_join_request": "Turvallisuushälytys: liittymispyynnöt",
+      "preview_kind_security_alert_failed_signin": "Turvallisuushälytys: epäonnistuneet kirjautumiset"
     },
     "ui": {
       "search_placeholder": "Hae asetuksista…",
@@ -1984,7 +1987,14 @@
       "picture_kb": "Kuva, {kb} kt",
       "website_help": "Koko osoite, esimerkiksi https://example.com.",
       "console_preview": "Konsolin esikatselu",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Näkyy konsolissa, sähköposteissa, asiakkaillesi näkyvillä sivuilla ja työpöytäsovelluksessa. Tyhjä käyttää nimeä NeoDesk.",
+      "client_name_differs": "Työpöytäsovellukset näyttävät yhä nimen ”{name}”, kunnes tallennat nimen tähän.",
+      "client_accent_differs": "Työpöytäsovellukset käyttävät yhä väriä {color}, kunnes tallennat korostusvärin tähän.",
+      "accent_help": "Painikkeet, linkit ja korostukset konsolissa, sähköposteissa ja työpöytäsovelluksessa. Tyhjä käyttää NeoDeskin värejä. Lisää värejä on Ulkoasu-välilehdellä.",
+      "picture_type": "Valitse tiedosto, joka on jotakin näistä tyypeistä: {types}.",
+      "refused_mode": "Valitse brändäystilaksi NeoDesk tai ”Oma brändi”.",
+      "refused_upload_target": "Tälle asetukselle ei voi ladata kuvia."
     },
     "joining": {
       "mode_note": "Mitkä uudet laitteet saavat liittyä tälle palvelimelle ja miten.",
@@ -4633,7 +4643,7 @@
     "no_commands_sent": "Mitään komentoja ei ole vielä lähetetty",
     "page_description": "Hälytyssäännöt luovat hälytyksen, kun laite ilmoittaa suorittimen, muistin tai levyn käytön ylittävän asettamasi rajan. Etäkomennot suoritetaan laitteella, kun sen agentti seuraavan kerran ottaa yhteyttä palvelimeen.",
     "rules_note": "Sääntö luo hälytyksen aina, kun laite ilmoittaa rajan ylittävän arvon, enintään kerran 5 minuutissa laitetta kohden.",
-    "alerts_note": "Sääntöjesi luomat hälytykset, uusimmat ensin. Kuittaa hälytys, kun joku on katsonut sen.",
+    "alerts_note": "Sääntöjesi luomat hälytykset sekä turvallisuushälytykset uusista laitteista, liittymispyynnöistä ja toistuvista epäonnistuneista kirjautumisista, uusimmat ensin. Kuittaa hälytys, kun joku on katsonut sen.",
     "commands_note": "Komento odottaa palvelimella, kunnes laitteen agentti ottaa yhteyttä, ja suoritetaan sitten laitteella. Tulos näkyy täällä, kun agentti lähettää sen.",
     "status": "Tila",
     "device": "Laite",
@@ -10989,6 +10999,31 @@
       "button": "Lopeta ne",
       "done": "Valmis. {address} ei saa enää näitä viestejä. Ylläpitäjä voi ottaa ne taas käyttöön kohdassa Asetukset, Sähköposti.",
       "invalid": "Tämä linkki ei toimi. Kopioi koko linkki viestistä selaimeesi."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Uusi laite palvelimella {server}: {device}",
+      "new_devices_subject_many": "Uusia laitteita palvelimella {server} ({count})",
+      "new_devices_heading_one": "Uusi laite liittyi palvelimelle {server}",
+      "new_devices_heading_many": "Uusia laitteita liittyi palvelimelle {server}",
+      "new_devices_lead": "Nämä laitteet rekisteröityivät palvelimelle edellisen uusista laitteista kertoneen viestin jälkeen. Jos et tunnista jotakin niistä, poista se Laitteet-sivulla.",
+      "new_devices_button": "Avaa laitteet",
+      "join_requests_subject_one": "{device} odottaa liittymistä palvelimelle {server}",
+      "join_requests_subject_many": "Laitteita odottaa liittymistä palvelimelle {server} ({count})",
+      "join_requests_heading_one": "Laite odottaa hyväksyntää",
+      "join_requests_heading_many": "Laitteita odottaa hyväksyntää",
+      "join_requests_lead": "Nämä laitteet pyysivät liittyä palvelimelle edellisen liittymispyynnöistä kertoneen viestin jälkeen. Hyväksy tuntemasi laitteet Liittymispyynnöt-sivulla ja hylkää muut.",
+      "join_requests_button": "Avaa liittymispyynnöt",
+      "failed_signins_subject": "Toistuvia epäonnistuneita kirjautumisia palvelimella {server}",
+      "failed_signins_heading": "Toistuvia epäonnistuneita kirjautumisia",
+      "failed_signins_lead": "Joku kokeili toistuvasti vääriä salasanoja näihin tileihin tai näistä osoitteista niin monta kertaa kuin lukitus sallii. Jos et tiedä syytä, katso epäonnistuneet kirjautumiset Turvallisuustarkastus-sivulla ja estä osoitteet, joihin et luota.",
+      "failed_signins_button": "Avaa Turvallisuustarkastus",
+      "failed_signins_account": "Epäonnistuneita kirjautumisia tälle tilille: {count}",
+      "failed_signins_address": "Epäonnistuneita kirjautumisia tästä osoitteesta: {count}",
+      "more": "{count} muuta näkyy konsolissa kohdassa Hälytykset ja automaatio.",
+      "why_admin": "Saat tämän viestin, koska olet palvelimen {server} ylläpitäjä.",
+      "why_alert": "Saat tämän viestin, koska tämä on sähköpostiasetusten hälytysosoite.",
+      "turn_off": "Alla oleva linkki lopettaa kaikki hälytysviestit tähän osoitteeseen, myös nämä turvallisuushälytykset.",
+      "turn_off_nolink": "Nämä viestit saa jokainen ylläpitäjän tili, jolla on sähköpostiosoite."
     }
   },
   "device_authorize": {
@@ -11295,5 +11330,14 @@
     "via_node": "Yhteys kautta",
     "via_node_value": "Välityssolmu {name}",
     "via_node_note": "Sen toimipaikassa ei ole internetyhteyttä, joten se tavoittaa tämän palvelimen vain tämän välityssolmun kautta."
+  },
+  "security_alerts": {
+    "rule_new_device": "Uudet laitteet",
+    "rule_join_request": "Liittymispyynnöt",
+    "rule_failed_signin": "Toistuvia epäonnistuneita kirjautumisia",
+    "message_new_device": "Uudet laitteet ({count}): {list}",
+    "message_join_request": "Odottaa hyväksyntää ({count}): {list}",
+    "message_failed_signin": "Epäonnistuneet kirjautumiset lukitusrajalla ({count}): {list}",
+    "more": "ja {count} muuta"
   }
 }

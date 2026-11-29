@@ -79,7 +79,7 @@ func TestSaveBranding(t *testing.T) {
 		w := world(t, db)
 		admin := w.As("admin")
 		res := admin.Do("POST", "/api/settings/branding", `{"themeMode":"light","colors":{"accentBlue":"#123456"}}`)
-		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision" {
+		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision,mode,canHidePoweredBy" {
 			t.Fatalf("theme save: %d %s", res.Status, res.Body)
 		}
 		if got := lastAudit(t, w); got != "theme_toggle|Theme switched to light|127.0.0.1|1" {

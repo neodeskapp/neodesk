@@ -114,6 +114,30 @@ func (s *Service) DownloadPoweredBy() bool {
 	return s.Custom() && s.GetBranding().Text("agentShowPoweredBy") != "false"
 }
 
+// ClientSupportContact returns the support contact of the client branding
+// (server_config key branding_support_contact, written by POST
+// /api/branding of the API server) as desktop clients are given it: the
+// stored value in custom mode, "" in NeoDesk mode, as the API server's
+// defaultBrandingConfig has it. "" also when nothing is stored or the row
+// can't be read.
+//
+// The mode is the service's own (Mode), so this follows the same switch
+// as the console's appearance. A server without a branding_mode row gets
+// one at the service's first load (loadMode); before that load the mode
+// is NeoDesk and the answer "". The value itself is read at every call,
+// because the API server writes it past the console.
+func (s *Service) ClientSupportContact(ctx context.Context) string {
+	if !s.Custom() {
+		return ""
+	}
+	value, _, err := readConfig(ctx, s.opts.DB, "branding_support_contact")
+	if err != nil {
+		s.opts.Logf("[Branding] Failed to read the client support contact: %v", err)
+		return ""
+	}
+	return value
+}
+
 // StoredBranding returns the settings as the hoster stored them, over the
 // defaults, whatever the mode: what the settings page edits, and what an
 // export and a backup carry. The object is shared and must not be changed.
@@ -146,10 +170,9 @@ func (s *Service) SetMode(ctx context.Context, mode string) error {
 // DeriveMode sets the mode from what is stored, as the first load after
 // an upgrade does: custom when the console's settings or the client
 // branding differ from the defaults, NeoDesk otherwise. It returns the
-// mode. Two callers: the restore of a backup that carries settings but no
-// mode, and, while the settings page has no control for the mode, every
-// write of the settings, so a server whose branding is edited keeps
-// showing it.
+// mode. The restore of a backup that carries settings but no mode calls
+// it. A save of the settings never changes the mode: that is the mode
+// control of Settings, Branding (SetMode).
 func (s *Service) DeriveMode(ctx context.Context) string {
 	if s.pinned != "" {
 		return s.pinned

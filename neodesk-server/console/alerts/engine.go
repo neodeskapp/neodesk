@@ -31,6 +31,7 @@ package alerts
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"math"
 	"strconv"
 	"sync"
@@ -113,6 +114,9 @@ type Options struct {
 	// installation; a tick while it is false sweeps nothing. Nil always
 	// sweeps.
 	Lease func() bool
+	// Integrations gets an alert.raised event for every alert raised; nil
+	// for none.
+	Integrations *integrations.Service
 }
 
 // Engine evaluates alert rules. It is safe for concurrent use.
@@ -308,6 +312,19 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			continue
 		}
 		e.log.Info("ALERT fired: " + message + " for " + device)
+		if e.opts.Integrations != nil {
+			ruleID, _ := jsString(rule.ID)
+			ruleName, _ := jsString(rule.Name)
+			sev, _ := jsString(severity)
+			e.opts.Integrations.Emit(ctx, integrations.Event{
+				Type: integrations.AlertRaised, Device: &integrations.Device{ID: device}, Subject: ruleName,
+				Link: integrations.DeviceLink(device),
+				Data: map[string]any{
+					"rule_id": ruleID, "rule_name": ruleName, "severity": sev, "message": message,
+					"metric": metricType, "value": metric, "triggered_at": triggeredAt,
+				},
+			})
+		}
 
 		if rule.NotifyEmails.Truthy() && e.opts.Mail != nil {
 			e.mailAlert(

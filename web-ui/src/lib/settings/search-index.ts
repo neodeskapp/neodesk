@@ -508,7 +508,23 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['branding.identity_desc', 'branding.logo_desc'],
 		''
 	],
+	[
+		'brand',
+		'branding-mode-choice',
+		'branding.mode_title',
+		'',
+		['branding.mode_desc', 'branding.mode_custom_hint'],
+		''
+	],
 	['brand', 'brand-name', 'branding.app_name', 'settings.appearance.identity', [], ''],
+	[
+		'brand',
+		'brand-description',
+		'branding.description',
+		'settings.appearance.identity',
+		['branding.description_hint'],
+		''
+	],
 	[
 		'brand',
 		'branding-identity',
@@ -565,6 +581,24 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['branding.logo_image_url_hint'],
 		''
 	],
+	[
+		'brand',
+		'logo-dark',
+		'branding.logo_dark',
+		'settings.appearance.identity',
+		['branding.logo_dark_hint'],
+		''
+	],
+	['brand', 'brand-icon', 'branding.icon', 'settings.appearance.identity', ['branding.icon_hint'], ''],
+	[
+		'brand',
+		'mail-logo',
+		'branding.mail_logo',
+		'settings.appearance.identity',
+		['branding.mail_logo_hint'],
+		''
+	],
+	['brand', 'brand-accent', 'client_branding.accent_color', 'settings.appearance.identity', [], ''],
 	[
 		'branding',
 		'branding-fonts',
@@ -1509,14 +1543,6 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'brand',
-		'client-app-company',
-		'client_branding.company_name',
-		'settings.branding.client_app',
-		['client_branding.company_hint'],
-		'branding.edit'
-	],
-	[
-		'brand',
 		'client-app-support',
 		'client_branding.support_contact',
 		'settings.branding.client_app',
@@ -1531,22 +1557,6 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'client_branding.website',
 		'settings.branding.client_app',
 		[],
-		'branding.edit'
-	],
-	[
-		'brand',
-		'client-app-accent',
-		'client_branding.accent_color',
-		'settings.branding.client_app',
-		['client_branding.accent_hint'],
-		'branding.edit'
-	],
-	[
-		'brand',
-		'client-app-logo',
-		'client_branding.logo',
-		'settings.branding.client_app',
-		['client_branding.logo_hint'],
 		'branding.edit'
 	],
 	// Rules > Policies: the settings of the organization picked on the page
@@ -1719,7 +1729,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	branding:
 		'bg-blur bg-blur-value bg-color bg-color-panel bg-color-picker bg-effects-group bg-file-name bg-gradient bg-gradient-panel bg-image-file bg-image-library bg-image-panel bg-image-url bg-overlay bg-overlay-group bg-overlay-value bg-size bg-upload-status branding-background branding-background-title branding-builtin-themes branding-colors-title branding-css branding-css-title branding-custom-colors branding-danger-title branding-export-btn branding-fonts branding-fonts-title branding-form branding-ie-status branding-ie-title branding-import-export branding-import-input branding-profile-apply-btn branding-profile-delete-btn branding-profile-duplicate-btn branding-profile-menu branding-profile-new-btn branding-profile-save-btn branding-profile-select branding-profile-status branding-profiles branding-profiles-title branding-readability-alert branding-readability-text branding-reset-btn branding-revert-btn branding-save-btn branding-theme branding-theme-apply branding-theme-gallery branding-theme-select branding-theme-title branding-toc color-accentBlue color-accentGreen color-accentPurple color-accentRed color-accentYellow color-bgElevated color-bgPrimary color-bgSecondary color-bgTertiary color-borderPrimary color-borderSecondary color-textPrimary color-textSecondary custom-css font-body-clear font-body-current font-body-dropdown font-body-search font-body-slot font-body-value font-heading-clear font-heading-current font-heading-dropdown font-heading-search font-heading-slot font-heading-value font-local-count font-local-info font-local-list font-source-google font-source-label font-source-local font-source-upload font-upload-file font-upload-name theme-mode-selector',
 	brand:
-		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-name branding-agent branding-agent-title branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-viewer branding-viewer-title cb-contact-title cb-look-title client-app client-app-accent client-app-company client-app-email client-app-logo client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
+		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-accent brand-accent-client brand-description brand-icon brand-name brand-name-client branding-agent branding-agent-title branding-custom branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-mode branding-mode-choice branding-mode-kept branding-viewer branding-viewer-title cb-contact-title client-app client-app-email client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-client-unfit logo-dark logo-dark-panel logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel mail-logo rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
 	email:
 		'email-from-name email-identity email-identity-save email-organisation email-preview-kind email-preview-lang email-preview-send email-previews email-smtp-alert email-smtp-auth email-smtp-auth-fields email-smtp-form email-smtp-from email-smtp-host email-smtp-pass email-smtp-port email-smtp-save-btn email-smtp-secure email-smtp-user email-support-email email-support-url email-title email-unsubscribed',
 	time: 'time-billing-month-hint time-billing-timezone time-billing-timezone-custom time-check-status time-clock-advanced time-clock-detail time-clock-last-error time-clock-max-skew time-clock-ntp-server time-clock-ntp-servers time-clock-offset time-clock-os-sync time-clock-require-sync time-clock-settings-form time-clock-trust-os time-custom-zone time-detect-timezone-btn time-ntp time-ntp-title time-save-clock-settings-btn time-side-title time-timesync-check-btn time-zone time-zone-now time-zone-title',

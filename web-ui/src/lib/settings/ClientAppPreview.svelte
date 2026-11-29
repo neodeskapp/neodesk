@@ -1,13 +1,15 @@
 <!--
   Settings › Branding: roughly how NeoDesk clients show the client app
-  fields (ClientAppBranding), following them as people type. The Branding
+  fields (ClientAppBranding), following them as people type. The name and
+  the accent are the tab's own fields once they are changed (the save gives
+  them to the client app too), the client's stored ones until then. The Branding
   tab shows it twice and lets CSS pick one: in the side column beside the
   fields from 1200 px (`place` side), at the end of the client app group
   below that (`place` group). The other one is display: none, so neither
   screen readers nor the eye meet it twice.
 -->
 <script lang="ts">
-	import { buttonColors, logoSrc } from '#lib/clients/branding.ts';
+	import { DEFAULT_ACCENT, buttonColors, logoSrc } from '#lib/clients/branding.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import BrandLogo from '#lib/shell/BrandLogo.svelte';
 	import type { AppearanceForm } from './appearance-form.svelte.ts';
@@ -18,7 +20,11 @@
 	const values = $derived(form.draft.values as unknown as Partial<ClientValues>);
 	const text = (field: keyof ClientValues) => String(values[field] ?? '').trim();
 	const logo = $derived(logoSrc(values['client.logo'] ?? null));
-	const button = $derived(buttonColors(text('client.accent_color')));
+	const draft = $derived(form.draft);
+	const shared = (own: string, client: keyof ClientValues) =>
+		draft.isChanged(own) ? String((draft.values as Record<string, unknown>)[own] ?? '').trim() : text(client);
+	const name = $derived(shared('appName', 'client.company_name'));
+	const button = $derived(buttonColors(shared('colors.accentBlue', 'client.accent_color') || DEFAULT_ACCENT));
 	const contact = $derived(
 		[text('client.phone'), text('client.email'), text('client.website')].filter(Boolean)
 	);
@@ -40,7 +46,7 @@
 			{:else}
 				<span class="cb-pv-logo"><BrandLogo mark /></span>
 			{/if}
-			<span class="cb-pv-name">{text('client.company_name') || 'NeoDesk'}</span>
+			<span class="cb-pv-name">{name || 'NeoDesk'}</span>
 		</div>
 		<div class="cb-preview-body">
 			{#if text('client.support_contact')}

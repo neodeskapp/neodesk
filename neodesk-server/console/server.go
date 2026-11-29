@@ -15,6 +15,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"io/fs"
 	"net/http"
 	"os"
@@ -56,11 +57,13 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/restart"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -487,6 +490,31 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		},
 		Branding: func() brandmail.Branding { return brandmail.Of(s.deps.Branding) },
 	})
+	// The outgoing integrations: the event queue, webhooks and what later
+	// parts build on them (package integrations)
+	if err := integrations.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// the key file sits with the server's keys, next to the device vault's
+	keyDir := cfg.KeysPath
+	if keyDir == "" {
+		keyDir = cfg.DataDir
+	}
+	box, err := integrations.LoadBox(keyDir)
+	if err != nil {
+		s.deps.Log.Child("INTEGRATIONS").Error("Secrets of integrations can't be stored or read:", err)
+	}
+	s.deps.Integrations = integrations.New(integrations.Options{
+		DB: opts.Store, Box: box, BaseURL: s.deps.Mail.GetPanelBaseURL,
+		Audit: func(ctx context.Context, action, details string) {
+			if s.deps.Audit != nil {
+				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
+			}
+		},
+		Logger: s.deps.Log.Child("INTEGRATIONS"),
+	})
+	s.jobs.Add("integrations", s.deps.Integrations.Run)
+	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
@@ -499,6 +527,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Logger:  s.deps.Log.Child("AlertEngine"),
 		Context: alertWork,
 		Lease:   lease(kit.LeaseAlertSweep),
+		// alert.raised for webhooks and channels
+		Integrations: s.deps.Integrations,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()
@@ -569,6 +599,26 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err := people.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// The security alerts: new devices, join requests and repeated failed
+	// sign-ins, as digests on the Alerts tab and in the admins' mail
+	if err := securityalerts.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	security := securityalerts.New(securityalerts.Options{
+		DB:           opts.Store,
+		Mail:         securityalerts.DepsMailer(s.deps),
+		Texts:        securityalerts.DefaultTexts(s.deps),
+		NewDevices:   securityalerts.PeersSince(opts.Store),
+		JoinRequests: securityalerts.JoinRequestsOf(registrations.New(opts.Store, api).Notifications),
+		ApprovedJoin: securityalerts.ApprovedJoins(opts.Store),
+		// Devices and join requests from before the first start with the
+		// alerts are no news
+		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
+		Logger: s.deps.Log.Child("SecurityAlerts"),
+		Lease:  lease(kit.LeaseSecurityAlerts),
+	})
+	s.deps.Authn.OnFailureLimit(security.FailedSignIns)
+	s.jobs.Add("security alerts", security.Run)
 	// Once: the history of the chat of version 1 into its conversations
 	if r, err := s.deps.Chat.ImportLegacy(ctx); err != nil {
 		return nil, fmt.Errorf("chat: import the history of version 1: %w", err)

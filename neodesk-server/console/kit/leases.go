@@ -12,6 +12,9 @@ type Leases interface {
 const (
 	// LeaseAlertSweep: the alert rules' sweep every minute (alerts.Engine.Run)
 	LeaseAlertSweep = "alert-sweep"
+	// LeaseSecurityAlerts: the security alerts' sweep every minute
+	// (securityalerts.Service.Run)
+	LeaseSecurityAlerts = "security-alerts"
 	// LeaseChatWaitMail: the mails about people waiting in the chat
 	LeaseChatWaitMail = "chat-wait-mail"
 	// LeaseHelpRequestMail: the mail for each help request event

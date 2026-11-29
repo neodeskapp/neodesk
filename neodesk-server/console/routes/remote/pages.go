@@ -36,6 +36,11 @@ func (h *handlers) pageInfo(r *http.Request) pageInfo {
 	for _, key := range []string{"logoIcon", "logoSvg", "logoUrl", "logoText", "logoTextAccent"} {
 		logo.Set(key, or(key, ""))
 	}
+	// The logo for dark backgrounds, when one is set: newer than the Node
+	// console these pages answered like (testdata/vectors.json)
+	if dark := or("logoDarkUrl", ""); dark != "" {
+		logo.Set("logoDarkUrl", dark)
+	}
 	return pageInfo{
 		AppName:    or("appName", "NeoDesk"),
 		AppVersion: h.src.appVersion,

@@ -1248,7 +1248,10 @@
       "unsubscribed_help": "Demandes d'aide",
       "resubscribe": "Réactiver",
       "resubscribe_label": "Réactiver les e-mails {kind} vers {address}",
-      "empty_uses": "Empty uses {value}."
+      "empty_uses": "Empty uses {value}.",
+      "preview_kind_security_alert_new_device": "Alerte de sécurité : nouveaux appareils",
+      "preview_kind_security_alert_join_request": "Alerte de sécurité : demandes d'adhésion",
+      "preview_kind_security_alert_failed_signin": "Alerte de sécurité : connexions échouées"
     },
     "ui": {
       "search_placeholder": "Rechercher dans les paramètres…",
@@ -1982,7 +1985,14 @@
       "picture_kb": "Image, {kb} Ko",
       "website_help": "Une adresse complète, par exemple https://example.com.",
       "console_preview": "Aperçu de la console",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Affiché dans la console, dans les e-mails, sur les pages que voient vos clients et dans le client de bureau. Vide : NeoDesk.",
+      "client_name_differs": "Les clients de bureau affichent encore « {name} » jusqu'à ce que vous enregistriez un nom ici.",
+      "client_accent_differs": "Les clients de bureau utilisent encore {color} jusqu'à ce que vous enregistriez une couleur d'accent ici.",
+      "accent_help": "Boutons, liens et mises en évidence dans la console, les e-mails et le client de bureau. Vide : les couleurs de NeoDesk. D'autres couleurs se trouvent dans l'onglet Apparence.",
+      "picture_type": "Choisissez un fichier de l'un de ces types : {types}.",
+      "refused_mode": "Choisissez NeoDesk ou « Votre propre marque » comme mode de marque.",
+      "refused_upload_target": "Impossible d'envoyer une image pour ce paramètre."
     },
     "joining": {
       "mode_note": "Quels nouveaux appareils peuvent rejoindre ce serveur, et comment.",
@@ -4648,7 +4658,7 @@
     "no_commands_sent": "Aucune commande envoyée pour le moment",
     "page_description": "Les règles d'alerte déclenchent une alerte quand un appareil signale une utilisation du processeur, de la mémoire ou du disque au-delà d'une limite que vous fixez. Les commandes à distance s'exécutent sur l'appareil la prochaine fois que son agent contacte le serveur.",
     "rules_note": "Une règle déclenche une alerte chaque fois qu'un appareil signale une valeur au-delà de sa limite, au plus une fois toutes les 5 minutes par appareil.",
-    "alerts_note": "Alertes déclenchées par vos règles, les plus récentes en premier. Acquittez une alerte une fois que quelqu'un l'a examinée.",
+    "alerts_note": "Alertes déclenchées par vos règles et alertes de sécurité sur les nouveaux appareils, les demandes d'adhésion et les connexions échouées à répétition, les plus récentes en premier. Acquittez une alerte une fois que quelqu'un l'a examinée.",
     "commands_note": "Une commande attend sur le serveur jusqu'à ce que l'agent de l'appareil se manifeste, puis s'exécute sur l'appareil. Le résultat s'affiche ici quand l'agent le renvoie.",
     "status": "Statut",
     "device": "Appareil",
@@ -10987,6 +10997,31 @@
       "button": "Les désactiver",
       "done": "C'est fait. {address} ne reçoit plus ces e-mails. Un administrateur peut les réactiver dans Paramètres, E-mail.",
       "invalid": "Ce lien ne fonctionne pas. Copiez le lien entier depuis l'e-mail dans votre navigateur."
+    },
+    "security_alert": {
+      "new_devices_subject_one": "Nouvel appareil sur {server} : {device}",
+      "new_devices_subject_many": "Nouveaux appareils sur {server} ({count})",
+      "new_devices_heading_one": "Un nouvel appareil a rejoint {server}",
+      "new_devices_heading_many": "De nouveaux appareils ont rejoint {server}",
+      "new_devices_lead": "Ces appareils se sont enregistrés sur le serveur depuis le dernier e-mail sur les nouveaux appareils. Si vous ne reconnaissez pas l'un d'eux, supprimez-le sur la page Appareils.",
+      "new_devices_button": "Ouvrir les appareils",
+      "join_requests_subject_one": "{device} attend de rejoindre {server}",
+      "join_requests_subject_many": "Des appareils attendent de rejoindre {server} ({count})",
+      "join_requests_heading_one": "Un appareil attend une approbation",
+      "join_requests_heading_many": "Des appareils attendent une approbation",
+      "join_requests_lead": "Ces appareils ont demandé à rejoindre le serveur depuis le dernier e-mail sur les demandes d'adhésion. Approuvez ceux que vous connaissez dans Demandes d'adhésion et refusez les autres.",
+      "join_requests_button": "Ouvrir les demandes d'adhésion",
+      "failed_signins_subject": "Connexions échouées à répétition sur {server}",
+      "failed_signins_heading": "Connexions échouées à répétition",
+      "failed_signins_lead": "Quelqu'un a essayé à répétition de mauvais mots de passe pour ces comptes ou depuis ces adresses, autant que le verrouillage le permet. Si vous ne savez pas pourquoi, consultez les connexions échouées dans Audit de Sécurité et bloquez les adresses auxquelles vous ne faites pas confiance.",
+      "failed_signins_button": "Ouvrir Audit de Sécurité",
+      "failed_signins_account": "{count} connexions échouées sur ce compte",
+      "failed_signins_address": "{count} connexions échouées depuis cette adresse",
+      "more": "{count} autres figurent dans la console, sous Alertes et automatisation.",
+      "why_admin": "Vous recevez cet e-mail parce que vous êtes administrateur de {server}.",
+      "why_alert": "Vous recevez cet e-mail parce que c'est l'adresse d'alerte dans les paramètres e-mail.",
+      "turn_off": "Le lien ci-dessous désactive tous les e-mails d'alerte vers cette adresse, y compris ces alertes de sécurité.",
+      "turn_off_nolink": "Tous les comptes administrateur dotés d'une adresse e-mail reçoivent ces e-mails."
     }
   },
   "device_authorize": {
@@ -11293,5 +11328,14 @@
     "via_node": "Se connecte par",
     "via_node_value": "Nœud relais {name}",
     "via_node_note": "Son site n'a pas accès à internet : il ne joint ce serveur que par ce nœud relais."
+  },
+  "security_alerts": {
+    "rule_new_device": "Nouveaux appareils",
+    "rule_join_request": "Demandes d'adhésion",
+    "rule_failed_signin": "Connexions échouées à répétition",
+    "message_new_device": "Nouveaux appareils ({count}) : {list}",
+    "message_join_request": "En attente d'approbation ({count}) : {list}",
+    "message_failed_signin": "Connexions échouées à la limite de verrouillage ({count}) : {list}",
+    "more": "et {count} autres"
   }
 }

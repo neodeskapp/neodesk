@@ -127,6 +127,7 @@ func dated(now time.Time) map[string]time.Time {
 var automatic = map[string]bool{
 	"reset-self": true, "email-notice": true, "expiry": true, "inactive": true, "security-signin": true, "security-password": true,
 	"security-two-factor": true, "security-email": true, "impersonation": true, "chat": true, "alert": true, "help": true,
+	"security-alert-new-device": true, "security-alert-join-request": true, "security-alert-failed-signin": true,
 }
 
 // TestEveryMail builds every kind of mail in English, German and Arabic,

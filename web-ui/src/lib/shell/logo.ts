@@ -1,0 +1,20 @@
+/**
+ * The picture of a logo of the branding, shared by the sidebar, the
+ * sign-in page and the remote pages: an address the console may load, and
+ * the logo for dark backgrounds (logoDarkUrl) in place of the picture logo
+ * while the page shows dark. Tested in tests/unit/shell/logo.test.ts.
+ */
+
+/** A logo address the pages load: one on this server or an http(s) address; anything else is '' */
+export function logoAddress(url: string | null | undefined): string {
+	return url && /^(\/(?!\/)|https?:\/\/)/i.test(url) ? url : '';
+}
+
+/**
+ * The picture a picture logo (an image or an SVG) shows: the logo for dark
+ * backgrounds while the page is dark and there is one, the logo otherwise
+ */
+export function logoPicture(own: string, darkUrl: string | null | undefined, dark: boolean): string {
+	const darkSrc = logoAddress(darkUrl);
+	return dark && darkSrc ? darkSrc : own;
+}
