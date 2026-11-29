@@ -3850,6 +3850,7 @@
     "provider_saml": "SAML",
     "erased_account": "已刪除的帳戶",
     "can_user_personal_data": "可以匯出和刪除使用者的個人資料",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "在「角色與權限」中建立的角色。"
   },
   "folders": {

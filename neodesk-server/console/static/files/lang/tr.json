@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "Silinmiş hesap",
     "can_user_personal_data": "Kullanıcıların kişisel verilerini dışa aktarabilir ve silebilir",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Roller ve izinler altında oluşturulan bir rol."
   },
   "folders": {

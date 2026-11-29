@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "Poistettu tili",
     "can_user_personal_data": "Voi viedä ja poistaa käyttäjien henkilötiedot",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Roolit ja oikeudet -sivulla luotu rooli."
   },
   "folders": {

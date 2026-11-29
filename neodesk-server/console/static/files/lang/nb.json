@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "Slettet konto",
     "can_user_personal_data": "Kan eksportere og slette personopplysninger om brukere",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "En rolle opprettet under Roller og tillatelser."
   },
   "folders": {

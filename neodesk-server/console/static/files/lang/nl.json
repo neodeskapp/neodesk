@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "Gewist account",
     "can_user_personal_data": "Kan persoonsgegevens van gebruikers exporteren en wissen",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Een rol gemaakt onder Rollen en machtigingen."
   },
   "folders": {

@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "मिटाया गया खाता",
     "can_user_personal_data": "उपयोगकर्ताओं का व्यक्तिगत डेटा निर्यात कर सकता है और मिटा सकता है",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "भूमिकाएँ और अनुमतियाँ में बनाई गई भूमिका।"
   },
   "folders": {

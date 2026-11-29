@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "삭제된 계정",
     "can_user_personal_data": "사용자의 개인 데이터를 내보내고 삭제할 수 있음",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "역할 및 권한에서 만든 역할."
   },
   "folders": {

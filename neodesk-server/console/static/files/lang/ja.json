@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "消去されたアカウント",
     "can_user_personal_data": "ユーザーの個人データをエクスポートおよび消去できる",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "ロールと権限で作成されたロール。"
   },
   "folders": {

@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "Account cancellato",
     "can_user_personal_data": "Può esportare e cancellare i dati personali degli utenti",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Un ruolo creato in Ruoli e autorizzazioni."
   },
   "folders": {

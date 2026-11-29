@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "Vymazaný účet",
     "can_user_personal_data": "Může exportovat a vymazat osobní údaje uživatelů",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Role vytvořená v Role a oprávnění."
   },
   "folders": {

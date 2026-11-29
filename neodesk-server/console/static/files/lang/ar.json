@@ -3836,6 +3836,7 @@
     "provider_saml": "SAML",
     "erased_account": "حساب ممحو",
     "can_user_personal_data": "يمكنه تصدير البيانات الشخصية للمستخدمين ومحوها",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "دور أُنشئ في الأدوار والصلاحيات."
   },
   "folders": {

@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "Conta apagada",
     "can_user_personal_data": "Pode exportar e apagar os dados pessoais dos utilizadores",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Uma função criada em Funções e permissões."
   },
   "folders": {

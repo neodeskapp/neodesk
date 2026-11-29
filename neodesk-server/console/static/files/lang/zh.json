@@ -3829,6 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "已删除的账户",
     "can_user_personal_data": "可以导出和删除用户的个人数据",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "在“角色与权限”中创建的角色。"
   },
   "folders": {

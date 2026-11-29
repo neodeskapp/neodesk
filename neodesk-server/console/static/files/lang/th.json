@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "บัญชีที่ถูกลบ",
     "can_user_personal_data": "ส่งออกและลบข้อมูลส่วนบุคคลของผู้ใช้ได้",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "บทบาทที่สร้างในบทบาทและสิทธิ์"
   },
   "folders": {

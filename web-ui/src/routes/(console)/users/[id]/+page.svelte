@@ -320,7 +320,8 @@
 	const CONSEQUENCE: Partial<Record<UserActionId, string>> = {
 		withdraw_invite: 'users.page_withdraw_consequence',
 		disable: 'users.page_disable_consequence',
-		delete: 'users.page_delete_consequence'
+		delete: 'users.page_delete_consequence',
+		erase: 'users.page_erase_consequence'
 	};
 	const dangerRows = $derived<DangerRow[]>(
 		(dangerGroup?.actions ?? []).map((a) => ({

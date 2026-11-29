@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "Cont șters",
     "can_user_personal_data": "Poate exporta și șterge datele personale ale utilizatorilor",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Un rol creat în Roluri și permisiuni."
   },
   "folders": {

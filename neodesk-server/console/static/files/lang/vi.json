@@ -3835,6 +3835,7 @@
     "provider_saml": "SAML",
     "erased_account": "Tài khoản đã xóa",
     "can_user_personal_data": "Có thể xuất và xóa dữ liệu cá nhân của người dùng",
+    "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
     "role_desc_custom": "Vai trò được tạo trong Vai trò và quyền."
   },
   "folders": {
