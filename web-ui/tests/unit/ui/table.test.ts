@@ -275,7 +275,42 @@ describe('Table: opening a row', () => {
 });
 
 describe('Table: states', () => {
-	test('loading, empty and error are one full-width cell; error has a retry', async () => {
+	test('loading shows placeholder rows in the columns, named for screen readers only', async () => {
+		const { rerender } = render(Table<Dev>, {
+			...base,
+			rows: [],
+			columns: cols(),
+			loading: true,
+			loadingText: 'Loading devices',
+			emptyText: 'No devices yet.'
+		});
+		const placeholders = () => [...document.querySelectorAll('tbody tr.skeleton-row')];
+		expect(placeholders()).toHaveLength(5);
+		// One cell per column, each with a bar: the rows have the real rows' shape
+		expect(placeholders()[0]!.querySelectorAll('td')).toHaveLength(4);
+		expect(placeholders()[0]!.querySelectorAll('td .skeleton-bar')).toHaveLength(4);
+		expect(document.querySelector('td.state-cell')).toBeNull();
+		expect(screen.queryByText('No devices yet.')).toBeNull();
+		expect(screen.getByText('Loading devices')).toHaveClass('sr-only');
+		// Only the first row is read; the rest are shapes
+		expect(
+			placeholders()
+				.slice(1)
+				.every((r) => r.getAttribute('aria-hidden') === 'true')
+		).toBe(true);
+		expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+
+		// A reload with rows on screen keeps them: no flash of placeholders
+		await rerender({ rows: few });
+		expect(placeholders()).toHaveLength(0);
+		expect(names()).toHaveLength(5);
+
+		await rerender({ loading: false, rows: [] });
+		expect(placeholders()).toHaveLength(0);
+		expect(document.querySelector('td.state-cell')).toHaveTextContent('No devices yet.');
+	});
+
+	test('empty and error are one full-width cell; error has a retry', async () => {
 		const onretry = vi.fn();
 		const { rerender } = render(Table<Dev>, {
 			...base,
@@ -285,12 +320,9 @@ describe('Table: states', () => {
 			emptyText: 'No devices yet.'
 		});
 		const cell = () => document.querySelector('td.state-cell')!;
-		expect(cell()).toHaveTextContent('common.loading');
-		expect(cell()).toHaveAttribute('colspan', '4');
-		expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
-
 		await rerender({ loading: false });
 		expect(cell()).toHaveTextContent('No devices yet.');
+		expect(cell()).toHaveAttribute('colspan', '4');
 
 		await rerender({ error: 'The device list could not be loaded.', onretry });
 		expect(cell()).toHaveClass('is-error');

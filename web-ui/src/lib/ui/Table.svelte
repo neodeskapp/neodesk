@@ -32,6 +32,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { i18n, plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from './Button.svelte';
+	import Skeleton from './Skeleton.svelte';
 	import { announce } from './announce.svelte.ts';
 	import {
 		ariaSort,
@@ -117,6 +118,10 @@
 	}: Props = $props();
 
 	const captionId = $props.id();
+
+	/** Placeholder rows while the first rows load */
+	const SKELETON_ROWS = 5;
+	const SKELETON_WIDTHS = [70, 45, 58, 36, 52];
 
 	/* When loading ends, screen readers hear the result once: the error,
 	   the empty sentence, or "Devices: 3 rows" (WCAG 4.1.3). Updates while
@@ -495,13 +500,29 @@
 						</span>
 					</td>
 				</tr>
+			{:else if sorted.length === 0 && loading}
+				<!-- Placeholder rows as high as real ones, so the rows take their place without a jump -->
+				{#each { length: SKELETON_ROWS }, r (r)}
+					<tr class="skeleton-row" aria-hidden={r > 0 || undefined}>
+						{#if selectable}<td class="select-col"></td>{/if}
+						{#each shown as col, c (col.id)}
+							<td class={cellClass(col)}
+								>{#if r === 0 && c === 0}<span class="sr-only">{loadingText ?? t('common.loading')}</span
+									>{/if}<Skeleton
+									inline
+									lines={1}
+									widths={[SKELETON_WIDTHS[(r + c) % SKELETON_WIDTHS.length] ?? 50]}
+								/></td
+							>
+						{/each}
+					</tr>
+				{/each}
 			{:else if sorted.length === 0}
-				{#if loading || emptyText}
+				{#if emptyText}
 					<tr class="state-row">
 						<td class="state-cell" {colspan}
 							><span class="state" style:--table-box={boxWidth ? `${boxWidth}px` : undefined}
-								>{#if loading}{loadingText ?? t('common.loading')}{:else}<span>{emptyText}</span
-									>{@render emptyActions?.()}{/if}</span
+								><span>{emptyText}</span>{@render emptyActions?.()}</span
 							></td
 						>
 					</tr>
@@ -628,7 +649,7 @@
 		white-space: normal;
 	}
 
-	.data-table tbody tr:not(.state-row, .spacer):hover > :is(td, th) {
+	.data-table tbody tr:not(.state-row, .spacer, .skeleton-row):hover > :is(td, th) {
 		background: var(--bg-subtle);
 	}
 	.data-table tr.selected > :is(td, th) {

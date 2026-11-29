@@ -10,6 +10,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { isWindows } from '#lib/remote/signin.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import States from '#lib/ui/States.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
@@ -230,7 +231,7 @@
 			{/if}
 		</form>
 	{:else if !loadError}
-		<p class="loading">{t('common.loading')}</p>
+		<States kind="loading" lines={4} />
 	{/if}
 	{#snippet footer()}
 		<Button class="sheet-footer-start" onclick={() => settle(null)}>{t('actions.cancel')}</Button>
@@ -247,12 +248,10 @@
 <style>
 	.state-line,
 	.updated,
-	.loading,
 	.note {
 		margin: 0;
 	}
 	.updated,
-	.loading,
 	.note {
 		color: var(--text-muted);
 		font-size: var(--text-sm);

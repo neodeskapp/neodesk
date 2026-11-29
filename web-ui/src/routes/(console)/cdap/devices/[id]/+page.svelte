@@ -128,7 +128,8 @@
 	}
 
 	async function loadWidgets(deviceId: string) {
-		manifestState = 'loading';
+		// A refresh keeps the widgets on screen and live; another device starts from nothing
+		if (manifestState !== 'ready') manifestState = 'loading';
 		try {
 			const [raw, state] = await Promise.all([
 				getManifest(deviceId),
@@ -178,6 +179,7 @@
 			alerts = [];
 			linked = [];
 			linkedState = 'loading';
+			manifestState = 'loading';
 			log = [];
 			void loadWidgets(deviceId);
 			void loadLinked(deviceId);

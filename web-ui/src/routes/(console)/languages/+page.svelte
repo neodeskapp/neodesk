@@ -58,7 +58,8 @@
 	let listState = $state<'loading' | 'ready' | 'error'>('loading');
 
 	async function loadLanguages() {
-		listState = 'loading';
+		// A refresh keeps the list on screen until the new one is in
+		if (listState !== 'ready') listState = 'loading';
 		try {
 			const data = await listLanguages();
 			languages = data.languages;
@@ -144,7 +145,8 @@
 
 	async function openDetail(c: string) {
 		const req = ++request;
-		detailState = 'loading';
+		// A refresh of the open language keeps its texts on screen until the new ones are in
+		if (!(detailState === 'ready' && detail?.code === c)) detailState = 'loading';
 		try {
 			const [en, own, missing] = await Promise.all([
 				getTexts('en'),

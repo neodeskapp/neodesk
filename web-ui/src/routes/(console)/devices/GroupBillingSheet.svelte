@@ -8,6 +8,7 @@
 	import type { DeviceGroup } from '#lib/api/devices.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import States from '#lib/ui/States.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
@@ -176,7 +177,7 @@
 			</ShowWhen>
 		</form>
 	{:else if !loadError}
-		<p class="hint">{t('common.loading')}</p>
+		<States kind="loading" lines={4} />
 	{/if}
 	{#snippet footer()}
 		<Button class="sheet-footer-start" onclick={onclose}>{t('actions.cancel')}</Button>
@@ -195,11 +196,6 @@
 	}
 	.label {
 		font-weight: 600;
-	}
-	.hint {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: var(--text-sm);
 	}
 	.intro {
 		margin-bottom: var(--space-4);
