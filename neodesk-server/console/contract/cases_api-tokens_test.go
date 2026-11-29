@@ -16,6 +16,7 @@ import (
 // header, no cookie): to read who it is, to try a write, to try a route no
 // token reaches; then revoke it, and the next use is refused. A made-up
 // token is refused the same way. What a turn makes it revokes again.
+// Everyone, signed out too, reads the OpenAPI description.
 func init() {
 	admins := contract.Roles("global_admin", "server_admin", "super_admin", "admin")
 	token := func(c contract.Case) contract.Case {
@@ -50,5 +51,8 @@ func init() {
 			Name: "use-made-up", Path: "/api/stats", NoCookies: true, Roles: contract.Roles("admin"),
 			Headers: map[string]string{"Authorization": "Bearer ndt_made_up_token_of_the_wrong_length"},
 		},
+		// The OpenAPI description, for anyone: the golden keeps its frame,
+		// not the operations (neodesk-server/openapi has their tests)
+		contract.Case{Name: "openapi", Path: "/api/openapi.json", Volatile: []string{"info", "tags", "paths", "components", "x-left-out"}},
 	)
 }

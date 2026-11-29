@@ -463,6 +463,15 @@
    ]
   },
   {
+   "name": "api-tokens spec",
+   "summary": "Print the OpenAPI description of the console's routes for API tokens and of the server API.",
+   "route": "GET /api/openapi.json",
+   "description": "The OpenAPI 3.1 description of this server's version, as JSON. Save it to a file for a code generator or an API client: neodesk api-tokens spec > openapi.json. The console answers it without a sign-in.",
+   "examples": [
+    "neodesk api-tokens spec > openapi.json"
+   ]
+  },
+  {
    "name": "attestation abort",
    "summary": "Stop the running performance test.",
    "route": "POST /api/server-attestation/abort",
