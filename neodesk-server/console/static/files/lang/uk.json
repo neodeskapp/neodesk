@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG або GIF. Без нього використовується ваш логотип.",
     "remove_picture": "Вилучити зображення",
     "client_logo_unfit": "NeoDesk Desktop і NeoDesk Companion приймають PNG, JPEG або WebP до 512 КіБ. Вони зберігають поточний логотип.",
-    "client_icon_unfit": "NeoDesk Desktop приймає як піктограму PNG до 512 КіБ. Він зберігає поточну піктограму."
+    "client_icon_unfit": "NeoDesk Desktop приймає як піктограму PNG до 512 КіБ. Він зберігає поточну піктограму.",
+    "custom_css_code_pages": "Не застосовується до сторінок посилань швидкої підтримки та запрошень."
   },
   "device_detail": {
     "tab_overview": "Огляд",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Завантажте й відкрийте NeoDesk Desktop.",
       "welcome_step_2": "Натисніть «Встановити».",
       "welcome_step_3": "Готово: підтримка {company} тепер може вам допомагати, а ви бачите, коли хтось підключається.",
-      "mac_steps_title": "На Mac"
+      "mac_steps_title": "На Mac",
+      "link_from": "Посилання з {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG eller GIF. Utan en används din logotyp.",
     "remove_picture": "Ta bort bild",
     "client_logo_unfit": "NeoDesk Desktop och NeoDesk Companion tar PNG, JPEG eller WebP upp till 512 KiB. De behåller sin nuvarande logotyp.",
-    "client_icon_unfit": "NeoDesk Desktop tar en PNG på upp till 512 KiB som ikon. Den behåller sin nuvarande ikon."
+    "client_icon_unfit": "NeoDesk Desktop tar en PNG på upp till 512 KiB som ikon. Den behåller sin nuvarande ikon.",
+    "custom_css_code_pages": "Det gäller inte sidorna för länkar till snabbsupport och inbjudningar."
   },
   "device_detail": {
     "tab_overview": "Översikt",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Ladda ner och öppna NeoDesk Desktop.",
       "welcome_step_2": "Klicka på Installera.",
       "welcome_step_3": "Klart: supporten hos {company} kan hjälpa dig från och med nu, och du ser när någon ansluter.",
-      "mac_steps_title": "På en Mac"
+      "mac_steps_title": "På en Mac",
+      "link_from": "Länk från {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

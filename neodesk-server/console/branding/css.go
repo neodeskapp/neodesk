@@ -612,6 +612,17 @@ func consoleCSS(branding *Object, surfaces accentSurfaces) string {
 // It fails when a chosen font has a name without any ASCII letter or
 // digit; the route then answers with a comment instead of a stylesheet.
 func (s *Service) GenerateThemeCSS() (css string, err error) {
+	return s.generateThemeCSS(true)
+}
+
+// GenerateThemeCSSWithoutCustom is GenerateThemeCSS without the
+// administrator's own CSS: the stylesheet of the pages of quick support and
+// invite links, which custom CSS must not restyle.
+func (s *Service) GenerateThemeCSSWithoutCustom() (css string, err error) {
+	return s.generateThemeCSS(false)
+}
+
+func (s *Service) generateThemeCSS(withCustom bool) (css string, err error) {
 	defer catch(&err)
 	branding := s.GetBranding()
 	themeMode := normalizeThemeMode(property(branding, "themeMode"))
@@ -634,7 +645,7 @@ func (s *Service) GenerateThemeCSS() (css string, err error) {
 	out.WriteString(glassCSS(branding, themeMode, colors))
 	out.WriteString(backgroundCSS(branding))
 	out.WriteString(consoleCSS(branding, s.accentSurfaces()))
-	if custom := sanitizeCustomCSS(property(branding, "customCss")); trim(custom) != "" {
+	if custom := sanitizeCustomCSS(property(branding, "customCss")); withCustom && trim(custom) != "" {
 		out.WriteString("\n/* --- custom branding CSS --- */\n" + custom + "\n")
 	}
 	return out.String(), nil

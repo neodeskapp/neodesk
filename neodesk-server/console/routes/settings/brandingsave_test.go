@@ -280,6 +280,12 @@ func TestASaveReachesEveryReader(t *testing.T) {
 				}
 			}
 		}
+		// The pages of quick support and invite links ask for the stylesheet
+		// without the administrator's own CSS; the palette stays
+		if res := visitor.Do("GET", "/css/branding.css?custom=0", ""); res.Status != http.StatusOK ||
+			strings.Contains(res.Body, ".reached-everywhere") || !strings.Contains(res.Body, "color-scheme") {
+			t.Errorf("/css/branding.css?custom=0: %d %.300s", res.Status, res.Body)
+		}
 		if got := visitor.Do("GET", "/css/branding.css", "").Header.Get("X-Branding-Revision"); got != revision {
 			t.Errorf("X-Branding-Revision %q, want %q", got, revision)
 		}

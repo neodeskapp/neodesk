@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG, atau GIF. Tanpa logo ini, logo Anda yang digunakan.",
     "remove_picture": "Hapus gambar",
     "client_logo_unfit": "NeoDesk Desktop dan NeoDesk Companion menerima PNG, JPEG, atau WebP hingga 512 KiB. Keduanya tetap memakai logonya saat ini.",
-    "client_icon_unfit": "NeoDesk Desktop menerima PNG hingga 512 KiB sebagai ikonnya. Aplikasi tetap memakai ikonnya saat ini."
+    "client_icon_unfit": "NeoDesk Desktop menerima PNG hingga 512 KiB sebagai ikonnya. Aplikasi tetap memakai ikonnya saat ini.",
+    "custom_css_code_pages": "Tidak berlaku untuk halaman tautan dukungan cepat dan undangan."
   },
   "device_detail": {
     "tab_overview": "Ikhtisar",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Unduh dan buka NeoDesk Desktop.",
       "welcome_step_2": "Klik Instal.",
       "welcome_step_3": "Selesai: mulai sekarang dukungan {company} dapat membantu Anda, dan Anda melihat saat seseorang terhubung.",
-      "mac_steps_title": "Di Mac"
+      "mac_steps_title": "Di Mac",
+      "link_from": "Tautan dari {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

@@ -29,6 +29,19 @@ The helper's viewer has one route of its own here, with the console
 session of a signed-in account: `POST /api/support/devices/{id}/caller`
 (below, "What the helper's viewer learns").
 
+## How the person sees who helps
+
+The redeem answer's `company` is the console's product name from its
+branding. An admin sets it freely, so it can read like any company or
+address. The server's own name is the host of the console address the app
+talks to: the host of the link it opened, or of the console it was set up
+with. No answer of these routes carries a name that replaces it, and
+branding never changes the console address in the links, the file names
+and `console`. The app must show that host next to the company on every
+screen of the session ("Link from desk.example.com"), never the company
+alone. The page of the link (`/s/<code>`) shows the address the browser
+loaded it from in its header, next to the company.
+
 ## The caller check (A271)
 
 The person at the computer may accept a connection by click instead of
