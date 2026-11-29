@@ -1,0 +1,146 @@
+/**
+ * The recordings without a DOM (src/lib/recordings/words.ts) and the
+ * provider behind the tap (src/lib/remote/recording/provider.ts): the
+ * clock, the list's query, the recording of a session in the session
+ * history, the recording an audit entry names, and the rule check before a
+ * session opens.
+ */
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ApiError } from '../../../src/lib/api/client.ts';
+import type { Recording } from '../../../src/lib/api/recordings.ts';
+
+let rule = { must_record: false, may_record: true, mode: 'on_request' };
+let ruleError: unknown = null;
+let startError: unknown = null;
+const started: unknown[] = [];
+
+vi.mock('../../../src/lib/api/recordings.ts', async (orig) => ({
+	...(await orig<typeof import('../../../src/lib/api/recordings.ts')>()),
+	getRule: vi.fn(async () => {
+		if (ruleError) throw ruleError;
+		return {
+			device_id: '1',
+			source: 'org',
+			source_id: 'acme',
+			policy_forbids: false,
+			retention_days: 90,
+			...rule
+		};
+	}),
+	startRecording: vi.fn(async (body: unknown) => {
+		if (startError) throw startError;
+		started.push(body);
+		return { recording: { id: '0123456789abcdef' }, mode: 'always', piece_max: 1 };
+	}),
+	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob) => ({ size: pos + blob.size })),
+	endRecording: vi.fn(async () => ({ success: true }))
+}));
+
+const words = await import('../../../src/lib/recordings/words.ts');
+const provider = await import('../../../src/lib/remote/recording/provider.ts');
+const tap = await import('../../../src/lib/remote/recording/tap.ts');
+
+afterEach(() => {
+	rule = { must_record: false, may_record: true, mode: 'on_request' };
+	ruleError = null;
+	startError = null;
+	started.length = 0;
+	provider.forgetRules();
+});
+
+const rec = (over: Partial<Recording>): Recording =>
+	({
+		id: 'a'.repeat(32),
+		device_id: '123',
+		session_id: null,
+		started_ms: 0,
+		format: 'webm',
+		...over
+	}) as Recording;
+
+describe('words', () => {
+	test('the length as a clock', () => {
+		expect(words.clock(0)).toBe('0:00');
+		expect(words.clock(61_500)).toBe('1:01');
+		expect(words.clock(3_723_000)).toBe('1:02:03');
+	});
+
+	test('the filters as a query: empty fields and bad dates are left out', () => {
+		expect(
+			words.listQuery({ device: ' pc ', person: '', from: '2026-11-01', to: 'tomorrow' }, 3, 50)
+		).toEqual({
+			limit: 50,
+			offset: 100,
+			device: 'pc',
+			from: '2026-11-01'
+		});
+	});
+
+	test('the session history finds a recording by its session, else by time', () => {
+		const t0 = Date.parse('2026-11-29T09:00:00Z');
+		const named = rec({ id: 'b'.repeat(32), session_id: 7, started_ms: t0 + 5_000_000 });
+		const byTime = rec({ id: 'c'.repeat(32), started_ms: t0 + 30_000 });
+		const other = rec({ id: 'd'.repeat(32), device_id: '999', started_ms: t0 + 30_000 });
+		const list = [named, byTime, other];
+		expect(words.recordingOf({ id: 7, started_at: '2026-11-29T09:00:00Z' }, list)?.id).toBe(named.id);
+		expect(
+			words.recordingOf(
+				{ id: 8, host_id: '123', started_at: '2026-11-29T09:00:00Z', ended_at: '2026-11-29T10:00:00Z' },
+				list
+			)?.id
+		).toBe(byTime.id);
+		expect(
+			words.recordingOf(
+				{ id: 9, host_id: '123', started_at: '2026-11-29T11:00:00Z', ended_at: '2026-11-29T12:00:00Z' },
+				list
+			)
+		).toBeNull();
+	});
+
+	test('an audit entry about a recording names it; others name none', () => {
+		const id = '0123456789abcdef0123456789abcdef';
+		expect(words.recordingInAudit('recording_watched', `Recording ${id} of device 123 watched`)).toBe(id);
+		expect(words.recordingInAudit('device_banned', `Recording ${id}`)).toBe('');
+		expect(words.recordingInAudit('recording_rule_saved', 'Recording rule for org acme: mode always')).toBe(
+			''
+		);
+	});
+});
+
+describe('the rule before a session opens', () => {
+	const session = { kind: 'terminal' as const, deviceId: '1', sessionId: '' };
+
+	test('on request: the session opens and nothing records it', async () => {
+		await expect(tap.requireRecording(session)).resolves.toBeUndefined();
+		expect(started).toEqual([]);
+		expect(tap.sessionTap(session)).toBeNull();
+	});
+
+	test('always: the recording starts first and the tap records into it', async () => {
+		rule = { must_record: true, may_record: true, mode: 'always' };
+		await tap.requireRecording(session);
+		expect(started).toEqual([{ device_id: '1', kind: 'terminal', format: 'cast' }]);
+		const t = tap.sessionTap(session);
+		expect(t).not.toBeNull();
+		t!.end('closed');
+		// Taken once: a second tap of the same session records nothing more
+		expect(tap.sessionTap(session)).toBeNull();
+	});
+
+	test('always with a recording that cannot start: the session does not open', async () => {
+		rule = { must_record: true, may_record: true, mode: 'always' };
+		startError = new ApiError('The recording storage is full.', 507, { code: 'recording_storage_full' });
+		const err = await tap.requireRecording(session).catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(tap.RecordingUnavailable);
+		expect((err as InstanceType<typeof tap.RecordingUnavailable>).reason).toBe('recording_storage_full');
+		expect((err as Error).message).toBe('The recording storage is full.');
+	});
+
+	test('a rule the server cannot answer refuses the session, a device it does not know does not', async () => {
+		ruleError = new ApiError('down', 503);
+		await expect(tap.requireRecording(session)).rejects.toBeInstanceOf(tap.RecordingUnavailable);
+		provider.forgetRules();
+		ruleError = new ApiError('not found', 404);
+		await expect(tap.requireRecording(session)).resolves.toBeUndefined();
+	});
+});

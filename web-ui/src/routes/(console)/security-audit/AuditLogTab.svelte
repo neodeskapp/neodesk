@@ -5,6 +5,7 @@
   here.
 -->
 <script lang="ts">
+	import { recordingInAudit } from '#lib/recordings/words.ts';
 	import { untrack } from 'svelte';
 	import { reloadWhileShown } from '#lib/state/live.ts';
 	import { listAuditLog, listAvatarVersions } from '#lib/api/audit.ts';
@@ -31,6 +32,11 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { ICONS } from '#lib/util/display.ts';
+	import { link } from '#lib/nav.ts';
+	import { can } from '#lib/state/session.svelte.ts';
+
+	/** Entries about a recording link to it (Recordings, recording.view) */
+	const canWatch = can('recording.view');
 
 	const PAGE_SIZE = 50;
 
@@ -139,7 +145,11 @@
 {#snippet whoCell(e: AuditEntry)}<User user={person(e)} avatar />{/snippet}
 {#snippet actionCell(e: AuditEntry)}{#if e.label}<Tag label={e.label} />{/if}{/snippet}
 {#snippet deviceCell(e: AuditEntry)}<ValueCopy value={e.device} />{/snippet}
-{#snippet detailsCell(e: AuditEntry)}<DetailsText text={e.details} />{/snippet}
+{#snippet detailsCell(e: AuditEntry)}{@const rec = canWatch
+		? recordingInAudit(e.action, e.raw)
+		: ''}<DetailsText text={e.details} />{#if rec}
+		<a href={link(`/recordings?id=${encodeURIComponent(rec)}`)}>{tf('recordings.watch', 'Watch recording')}</a
+		>{/if}{/snippet}
 {#snippet ipCell(e: AuditEntry)}<ValueCopy value={e.ip} />{/snippet}
 
 <section class="section" aria-labelledby="{uid}-title">
