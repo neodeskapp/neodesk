@@ -31,7 +31,8 @@
 </script>
 
 <div class={['notice', `is-${tone}`, cls]} {...rest}>
-	<Icon name={ICON[tone]} class="notice-icon" />
+	<!-- One text line high, so the glyph sits centred on the first line -->
+	<span class="notice-mark"><Icon name={ICON[tone]} class="notice-icon" /></span>
 	<div class="notice-body">
 		{#if word}<span class="sr-only">{word}:</span>{/if}
 		{#if title}<p class="notice-title">{title}</p>{/if}
@@ -61,19 +62,23 @@
 	.notice p {
 		margin: 0;
 	}
-	.notice > :global(.notice-icon) {
+	.notice-mark {
+		display: flex;
+		align-items: center;
 		flex-shrink: 0;
+		height: 1lh;
+	}
+	.notice-mark > :global(.notice-icon) {
 		font-size: 18px;
-		line-height: inherit;
 		color: var(--info);
 	}
-	.is-danger > :global(.notice-icon) {
+	.is-danger :global(.notice-icon) {
 		color: var(--danger);
 	}
-	.is-warning > :global(.notice-icon) {
+	.is-warning :global(.notice-icon) {
 		color: var(--warning);
 	}
-	.is-ok > :global(.notice-icon) {
+	.is-ok :global(.notice-icon) {
 		color: var(--success);
 	}
 	.notice-body {
