@@ -2558,7 +2558,18 @@
     "action_integration_tested": "Integrasjon testet",
     "action_integration_secret_rotated": "Integrasjonens hemmelighet fornyet",
     "action_integration_redelivered": "Integrasjonslevering sendt på nytt",
-    "action_server_key_check_changed": "Kontroll av servernøkkel endret"
+    "action_server_key_check_changed": "Kontroll av servernøkkel endret",
+    "action_recording_started": "Opptak startet",
+    "action_recording_watched": "Opptak sett",
+    "action_recording_downloaded": "Opptak lastet ned",
+    "action_recording_deleted": "Opptak slettet",
+    "action_recording_rule_saved": "Opptaksregel lagret",
+    "action_recording_rule_deleted": "Opptaksregel fjernet",
+    "action_recording_storage_saved": "Lagring for opptak endret",
+    "action_recording_unavailable": "Økt ikke startet: opptak ikke mulig",
+    "action_recording_interrupted": "Opptak avbrutt",
+    "action_recording_expired": "Opptak slettet etter oppbevaringstiden",
+    "action_recording_refused_by_device": "Økt ikke tatt opp: datamaskinen tillater ikke opptak"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8659,7 +8670,24 @@
     "sum_guest_create": "lage gjestelenker",
     "sum_enrollment_manage": "administrere tilknytning",
     "sum_enrollment_approve": "godkjenne forespørsler om å bli med",
-    "summary_title_named": "Hva {role} kan gjøre"
+    "summary_title_named": "Hva {role} kan gjøre",
+    "perm_recording_view": "Se opptak",
+    "help_recording_view": "Vis opptakene av enhetene du ser, og spill dem av i nettleseren.",
+    "perm_recording_download": "Last ned opptak",
+    "help_recording_download": "Lagre et opptak som fil.",
+    "perm_recording_delete": "Slett opptak",
+    "help_recording_delete": "Slett opptak før oppbevaringstiden er ute.",
+    "perm_recording_manage": "Angi opptaksregler",
+    "help_recording_manage": "Velg av, på forespørsel eller alltid for serveren, organisasjoner, enhetsgrupper og enheter, og hvor lenge opptak lagres.",
+    "group_recordings": "Opptak",
+    "group_recordings_desc": "Øktopptak som lagres på serveren, og reglene for dem.",
+    "needs_recordings_page": "Krever {name}: knappen finnes under Opptak.",
+    "sum_recordings_both": "se og administrere opptak",
+    "sum_recordings_see": "se opptak",
+    "sum_recordings_change": "administrere opptak",
+    "sum_recordings_cant_any": "se opptak",
+    "sum_recordings_cant_change": "administrere opptak",
+    "sum_recordings_cant_see": "se opptak"
   },
   "notifications": {
     "title": "Varsler",
@@ -11359,5 +11387,20 @@
     "message_join_request": "Venter på godkjenning ({count}): {list}",
     "message_failed_signin": "Mislykkede pålogginger ved sperregrensen ({count}): {list}",
     "more": "og {count} til"
+  },
+  "recordings": {
+    "err_off": "Opptak er slått av for denne datamaskinen.",
+    "err_storage_full": "Lagringen for opptak er full. Slett opptak eller øk størrelsesgrensen under Innstillinger, Opptak.",
+    "err_storage_unreachable": "Serveren kan ikke skrive til lagringen for opptak. Sjekk lagringen under Innstillinger, Opptak.",
+    "err_not_found": "Dette opptaket finnes ikke eller er slettet.",
+    "err_ended": "Dette opptaket er avsluttet.",
+    "err_piece_order": "En del av opptaket gikk tapt underveis. Visningen sender den på nytt.",
+    "err_piece_too_large": "En del av opptaket er for stor.",
+    "err_not_yours": "Bare økten som startet opptaket, kan legge til i det.",
+    "err_key_missing": "Nøkkelen for opptak kan ikke leses, så opptak kan ikke krypteres. Sjekk filen recordings.key ved siden av databasen.",
+    "err_device_missing": "Oppgi datamaskinen som skal tas opp.",
+    "err_device_not_found": "Denne datamaskinen finnes ikke.",
+    "err_bad_kind": "Serveren kjenner ikke denne typen opptak.",
+    "err_bad_date": "Skriv datoer som ÅÅÅÅ-MM-DD."
   }
 }

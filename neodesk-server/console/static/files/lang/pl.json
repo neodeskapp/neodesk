@@ -2552,7 +2552,18 @@
     "action_integration_tested": "Przetestowano integrację",
     "action_integration_secret_rotated": "Odnowiono sekret integracji",
     "action_integration_redelivered": "Ponownie wysłano dostawę integracji",
-    "action_server_key_check_changed": "Zmieniono sprawdzanie klucza serwera"
+    "action_server_key_check_changed": "Zmieniono sprawdzanie klucza serwera",
+    "action_recording_started": "Rozpoczęto nagrywanie",
+    "action_recording_watched": "Obejrzano nagranie",
+    "action_recording_downloaded": "Pobrano nagranie",
+    "action_recording_deleted": "Usunięto nagranie",
+    "action_recording_rule_saved": "Zapisano regułę nagrywania",
+    "action_recording_rule_deleted": "Usunięto regułę nagrywania",
+    "action_recording_storage_saved": "Zmieniono miejsce na nagrania",
+    "action_recording_unavailable": "Sesja nie rozpoczęta: nagrywanie niemożliwe",
+    "action_recording_interrupted": "Nagranie przerwane",
+    "action_recording_expired": "Nagranie usunięte po okresie przechowywania",
+    "action_recording_refused_by_device": "Sesja nie nagrana: komputer nie zezwala na nagrywanie"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6125,7 +6136,24 @@
     "sum_guest_create": "tworzyć linki gościa",
     "sum_enrollment_manage": "zarządzać dołączaniem",
     "sum_enrollment_approve": "zatwierdzać prośby o dołączenie",
-    "summary_title_named": "Co może {role}"
+    "summary_title_named": "Co może {role}",
+    "perm_recording_view": "Oglądanie nagrań",
+    "help_recording_view": "Wyświetlanie nagrań urządzeń, które widzisz, i odtwarzanie ich w przeglądarce.",
+    "perm_recording_download": "Pobieranie nagrań",
+    "help_recording_download": "Zapisywanie nagrania jako pliku.",
+    "perm_recording_delete": "Usuwanie nagrań",
+    "help_recording_delete": "Usuwanie nagrań przed końcem okresu przechowywania.",
+    "perm_recording_manage": "Ustalanie reguł nagrywania",
+    "help_recording_manage": "Wybór: wyłączone, na żądanie lub zawsze dla serwera, organizacji, grup urządzeń i urządzeń, oraz jak długo przechowywać nagrania.",
+    "group_recordings": "Nagrania",
+    "group_recordings_desc": "Nagrania sesji przechowywane na serwerze i reguły dla nich.",
+    "needs_recordings_page": "Wymaga {name}: jego przycisk jest w Nagraniach.",
+    "sum_recordings_both": "oglądać nagrania i nimi zarządzać",
+    "sum_recordings_see": "oglądać nagrania",
+    "sum_recordings_change": "zarządzać nagraniami",
+    "sum_recordings_cant_any": "oglądać nagrań",
+    "sum_recordings_cant_change": "zarządzać nagraniami",
+    "sum_recordings_cant_see": "oglądać nagrań"
   },
   "tokens": {
     "title": "Tokeny urządzeń",
@@ -11353,5 +11381,20 @@
     "message_join_request": "Czeka na zatwierdzenie ({count}): {list}",
     "message_failed_signin": "Nieudane logowania na granicy blokady ({count}): {list}",
     "more": "i {count} więcej"
+  },
+  "recordings": {
+    "err_off": "Nagrywanie jest wyłączone dla tego komputera.",
+    "err_storage_full": "Miejsce na nagrania jest pełne. Usuń nagrania lub zwiększ limit rozmiaru w Ustawienia, Nagrania.",
+    "err_storage_unreachable": "Serwer nie może zapisywać w miejscu na nagrania. Sprawdź miejsce w Ustawienia, Nagrania.",
+    "err_not_found": "To nagranie nie istnieje albo zostało usunięte.",
+    "err_ended": "To nagranie się zakończyło.",
+    "err_piece_order": "Część nagrania zgubiła się po drodze. Przeglądarka wyśle ją ponownie.",
+    "err_piece_too_large": "Część nagrania jest za duża.",
+    "err_not_yours": "Tylko sesja, która rozpoczęła to nagranie, może coś do niego dodać.",
+    "err_key_missing": "Nie można odczytać klucza nagrań, więc nagrania nie mogą być szyfrowane. Sprawdź plik recordings.key obok bazy danych.",
+    "err_device_missing": "Wskaż komputer do nagrania.",
+    "err_device_not_found": "Ten komputer nie istnieje.",
+    "err_bad_kind": "Serwer nie zna tego rodzaju nagrania.",
+    "err_bad_date": "Wpisz daty jako RRRR-MM-DD."
   }
 }

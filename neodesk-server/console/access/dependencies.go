@@ -18,6 +18,8 @@ import "github.com/neodeskapp/neodesk/neodesk-server/auth"
 //     without device.connect as well.
 //   - cdap_terminal_command: the permission is only checked inside the
 //     command route, which needs cdap.command.
+//   - recordings_page: only used on Recordings, which lists with
+//     recording.view.
 type PermissionNeed struct {
 	Permission string `json:"permission"`
 	Reason     string `json:"reason"`
@@ -88,6 +90,11 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// device group with billing.manage, and the remote viewer work reports
 	// with billing.reports (remote/viewer.go)
 	auth.PermBillingExport: {{auth.PermBillingView, "billing_page"}},
+	// routes/recordings: download and delete act on a recording of the
+	// Recordings page (routes/(console)/recordings), which lists with
+	// recording.view; the session history's links open that page too
+	auth.PermRecordingDownload: {{auth.PermRecordingView, "recordings_page"}},
+	auth.PermRecordingDelete:   {{auth.PermRecordingView, "recordings_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

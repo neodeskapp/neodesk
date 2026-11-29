@@ -2552,7 +2552,18 @@
     "action_integration_tested": "Integración probada",
     "action_integration_secret_rotated": "Secreto de la integración renovado",
     "action_integration_redelivered": "Entrega de la integración reenviada",
-    "action_server_key_check_changed": "Comprobación de la clave del servidor cambiada"
+    "action_server_key_check_changed": "Comprobación de la clave del servidor cambiada",
+    "action_recording_started": "Grabación iniciada",
+    "action_recording_watched": "Grabación vista",
+    "action_recording_downloaded": "Grabación descargada",
+    "action_recording_deleted": "Grabación eliminada",
+    "action_recording_rule_saved": "Regla de grabación guardada",
+    "action_recording_rule_deleted": "Regla de grabación quitada",
+    "action_recording_storage_saved": "Almacenamiento de grabaciones cambiado",
+    "action_recording_unavailable": "Sesión no iniciada: grabación no disponible",
+    "action_recording_interrupted": "Grabación interrumpida",
+    "action_recording_expired": "Grabación eliminada al terminar su conservación",
+    "action_recording_refused_by_device": "Sesión no grabada: el equipo no permite grabar"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8653,7 +8664,24 @@
     "sum_guest_create": "crear enlaces de invitado",
     "sum_enrollment_manage": "gestionar la unión",
     "sum_enrollment_approve": "aprobar solicitudes de unión",
-    "summary_title_named": "Lo que puede hacer {role}"
+    "summary_title_named": "Lo que puede hacer {role}",
+    "perm_recording_view": "Ver grabaciones",
+    "help_recording_view": "Listar las grabaciones de los dispositivos que ves y reproducirlas en el navegador.",
+    "perm_recording_download": "Descargar grabaciones",
+    "help_recording_download": "Guardar una grabación como archivo.",
+    "perm_recording_delete": "Eliminar grabaciones",
+    "help_recording_delete": "Eliminar grabaciones antes de que termine su conservación.",
+    "perm_recording_manage": "Definir reglas de grabación",
+    "help_recording_manage": "Elegir desactivada, a petición o siempre para el servidor, las organizaciones, los grupos de dispositivos y los dispositivos, y cuánto tiempo se conservan las grabaciones.",
+    "group_recordings": "Grabaciones",
+    "group_recordings_desc": "Grabaciones de sesiones guardadas en el servidor y sus reglas.",
+    "needs_recordings_page": "Necesita {name}: su botón está en Grabaciones.",
+    "sum_recordings_both": "ver y gestionar grabaciones",
+    "sum_recordings_see": "ver grabaciones",
+    "sum_recordings_change": "gestionar grabaciones",
+    "sum_recordings_cant_any": "ver grabaciones",
+    "sum_recordings_cant_change": "gestionar grabaciones",
+    "sum_recordings_cant_see": "ver grabaciones"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -11353,5 +11381,20 @@
     "message_join_request": "Esperando aprobación ({count}): {list}",
     "message_failed_signin": "Inicios de sesión fallidos en el límite de bloqueo ({count}): {list}",
     "more": "y {count} más"
+  },
+  "recordings": {
+    "err_off": "La grabación está desactivada para este equipo.",
+    "err_storage_full": "El almacenamiento de grabaciones está lleno. Elimina grabaciones o sube el límite de tamaño en Ajustes, Grabaciones.",
+    "err_storage_unreachable": "El servidor no puede escribir en el almacenamiento de grabaciones. Revisa el almacenamiento en Ajustes, Grabaciones.",
+    "err_not_found": "Esta grabación no existe o se eliminó.",
+    "err_ended": "Esta grabación ha terminado.",
+    "err_piece_order": "Una parte de la grabación se perdió por el camino. El visor la vuelve a enviar.",
+    "err_piece_too_large": "Una parte de la grabación es demasiado grande.",
+    "err_not_yours": "Solo la sesión que inició esta grabación puede añadirle datos.",
+    "err_key_missing": "No se puede leer la clave de las grabaciones, así que no se pueden cifrar. Revisa el archivo recordings.key junto a la base de datos.",
+    "err_device_missing": "Indica el equipo que se va a grabar.",
+    "err_device_not_found": "Este equipo no existe.",
+    "err_bad_kind": "El servidor no conoce este tipo de grabación.",
+    "err_bad_date": "Escribe las fechas como AAAA-MM-DD."
   }
 }

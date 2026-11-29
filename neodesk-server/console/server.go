@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"io/fs"
 	"net/http"
 	"os"
@@ -578,6 +579,16 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
+	// Recordings of remote sessions, their rules and storage settings
+	if err := recordings.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	recordingsDir := RecordingsDir(cfg.DataDir, cfg.DBPath, opts.ServerDB, opts.Store.IsPostgres())
+	s.deps.Recordings = recordings.New(opts.Store, recordings.Options{
+		KeyPath:       filepath.Join(recordingsDir, recordings.KeyFileName),
+		DefaultFolder: filepath.Join(recordingsDir, "recordings"),
+		Warn:          s.deps.Log.Child("RECORDINGS").Warn,
+	})
 	// What the tickets of NeoDesk Companion add to the tickets tables (A277)
 	if err := tickets.Ensure(ctx, opts.Store); err != nil {
 		return nil, err

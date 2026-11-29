@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=a5e80e941c143f0a"
+      "stringsUrl": "/api/console/strings/en?v=475a5c0df2aab580"
      },
      "nav": [
       {
@@ -1504,7 +1504,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=a5e80e941c143f0a"
+      "stringsUrl": "/api/console/strings/en?v=475a5c0df2aab580"
      },
      "nav": [
       {
@@ -2130,7 +2130,11 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

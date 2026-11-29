@@ -2558,7 +2558,18 @@
     "action_integration_tested": "Integration testet",
     "action_integration_secret_rotated": "Integrationens hemmelighed fornyet",
     "action_integration_redelivered": "Integrationslevering sendt igen",
-    "action_server_key_check_changed": "Kontrol af servernøgle ændret"
+    "action_server_key_check_changed": "Kontrol af servernøgle ændret",
+    "action_recording_started": "Optagelse startet",
+    "action_recording_watched": "Optagelse set",
+    "action_recording_downloaded": "Optagelse downloadet",
+    "action_recording_deleted": "Optagelse slettet",
+    "action_recording_rule_saved": "Optageregel gemt",
+    "action_recording_rule_deleted": "Optageregel fjernet",
+    "action_recording_storage_saved": "Lager til optagelser ændret",
+    "action_recording_unavailable": "Session ikke startet: optagelse ikke mulig",
+    "action_recording_interrupted": "Optagelse afbrudt",
+    "action_recording_expired": "Optagelse slettet efter opbevaringstiden",
+    "action_recording_refused_by_device": "Session ikke optaget: computeren tillader ikke optagelse"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8659,7 +8670,24 @@
     "sum_guest_create": "oprette gæstelinks",
     "sum_enrollment_manage": "administrere tilslutning",
     "sum_enrollment_approve": "godkende anmodninger om tilslutning",
-    "summary_title_named": "Hvad {role} kan"
+    "summary_title_named": "Hvad {role} kan",
+    "perm_recording_view": "Se optagelser",
+    "help_recording_view": "Vis optagelserne af de enheder, du kan se, og afspil dem i browseren.",
+    "perm_recording_download": "Download optagelser",
+    "help_recording_download": "Gem en optagelse som fil.",
+    "perm_recording_delete": "Slet optagelser",
+    "help_recording_delete": "Slet optagelser, før opbevaringstiden udløber.",
+    "perm_recording_manage": "Fastsæt optageregler",
+    "help_recording_manage": "Vælg fra, efter ønske eller altid for serveren, organisationer, enhedsgrupper og enheder, og hvor længe optagelser gemmes.",
+    "group_recordings": "Optagelser",
+    "group_recordings_desc": "Sessionsoptagelser gemt på serveren og reglerne for dem.",
+    "needs_recordings_page": "Kræver {name}: knappen findes under Optagelser.",
+    "sum_recordings_both": "se og administrere optagelser",
+    "sum_recordings_see": "se optagelser",
+    "sum_recordings_change": "administrere optagelser",
+    "sum_recordings_cant_any": "se optagelser",
+    "sum_recordings_cant_change": "administrere optagelser",
+    "sum_recordings_cant_see": "se optagelser"
   },
   "notifications": {
     "title": "Meddelelser",
@@ -11359,5 +11387,20 @@
     "message_join_request": "Venter på godkendelse ({count}): {list}",
     "message_failed_signin": "Mislykkede logins ved spærringsgrænsen ({count}): {list}",
     "more": "og {count} mere"
+  },
+  "recordings": {
+    "err_off": "Optagelse er slået fra for denne computer.",
+    "err_storage_full": "Lageret til optagelser er fuldt. Slet optagelser eller hæv størrelsesgrænsen under Indstillinger, Optagelser.",
+    "err_storage_unreachable": "Serveren kan ikke skrive til lageret til optagelser. Tjek lageret under Indstillinger, Optagelser.",
+    "err_not_found": "Denne optagelse findes ikke eller er slettet.",
+    "err_ended": "Denne optagelse er afsluttet.",
+    "err_piece_order": "En del af optagelsen gik tabt undervejs. Fremviseren sender den igen.",
+    "err_piece_too_large": "En del af optagelsen er for stor.",
+    "err_not_yours": "Kun den session, der startede optagelsen, kan føje til den.",
+    "err_key_missing": "Nøglen til optagelser kan ikke læses, så optagelser kan ikke krypteres. Tjek filen recordings.key ved siden af databasen.",
+    "err_device_missing": "Angiv den computer, der skal optages.",
+    "err_device_not_found": "Denne computer findes ikke.",
+    "err_bad_kind": "Serveren kender ikke denne slags optagelse.",
+    "err_bad_date": "Skriv datoer som ÅÅÅÅ-MM-DD."
   }
 }

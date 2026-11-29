@@ -2558,7 +2558,18 @@
     "action_integration_tested": "Integrasi diuji",
     "action_integration_secret_rotated": "Rahasia integrasi diperbarui",
     "action_integration_redelivered": "Pengiriman integrasi dikirim ulang",
-    "action_server_key_check_changed": "Pemeriksaan kunci server diubah"
+    "action_server_key_check_changed": "Pemeriksaan kunci server diubah",
+    "action_recording_started": "Perekaman dimulai",
+    "action_recording_watched": "Rekaman ditonton",
+    "action_recording_downloaded": "Rekaman diunduh",
+    "action_recording_deleted": "Rekaman dihapus",
+    "action_recording_rule_saved": "Aturan perekaman disimpan",
+    "action_recording_rule_deleted": "Aturan perekaman dihapus",
+    "action_recording_storage_saved": "Penyimpanan rekaman diubah",
+    "action_recording_unavailable": "Sesi tidak dimulai: perekaman tidak tersedia",
+    "action_recording_interrupted": "Perekaman terputus",
+    "action_recording_expired": "Rekaman dihapus setelah masa simpannya",
+    "action_recording_refused_by_device": "Sesi tidak direkam: komputer tidak mengizinkan perekaman"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8659,7 +8670,24 @@
     "sum_guest_create": "membuat tautan tamu",
     "sum_enrollment_manage": "mengelola bergabung",
     "sum_enrollment_approve": "menyetujui permintaan bergabung",
-    "summary_title_named": "Yang dapat dilakukan {role}"
+    "summary_title_named": "Yang dapat dilakukan {role}",
+    "perm_recording_view": "Menonton rekaman",
+    "help_recording_view": "Menampilkan rekaman perangkat yang Anda lihat dan memutarnya di browser.",
+    "perm_recording_download": "Mengunduh rekaman",
+    "help_recording_download": "Menyimpan rekaman sebagai file.",
+    "perm_recording_delete": "Menghapus rekaman",
+    "help_recording_delete": "Menghapus rekaman sebelum masa simpannya berakhir.",
+    "perm_recording_manage": "Mengatur aturan perekaman",
+    "help_recording_manage": "Memilih mati, atas permintaan atau selalu untuk server, organisasi, grup perangkat dan perangkat, serta berapa lama rekaman disimpan.",
+    "group_recordings": "Rekaman",
+    "group_recordings_desc": "Rekaman sesi yang disimpan di server dan aturannya.",
+    "needs_recordings_page": "Memerlukan {name}: tombolnya ada di Rekaman.",
+    "sum_recordings_both": "menonton dan mengelola rekaman",
+    "sum_recordings_see": "menonton rekaman",
+    "sum_recordings_change": "mengelola rekaman",
+    "sum_recordings_cant_any": "menonton rekaman",
+    "sum_recordings_cant_change": "mengelola rekaman",
+    "sum_recordings_cant_see": "menonton rekaman"
   },
   "notifications": {
     "title": "Pemberitahuan",
@@ -11359,5 +11387,20 @@
     "message_join_request": "Menunggu persetujuan ({count}): {list}",
     "message_failed_signin": "Gagal masuk mencapai batas penguncian ({count}): {list}",
     "more": "dan {count} lainnya"
+  },
+  "recordings": {
+    "err_off": "Perekaman dimatikan untuk komputer ini.",
+    "err_storage_full": "Penyimpanan rekaman penuh. Hapus rekaman atau naikkan batas ukuran di Pengaturan, Rekaman.",
+    "err_storage_unreachable": "Server tidak dapat menulis ke penyimpanan rekaman. Periksa penyimpanan di Pengaturan, Rekaman.",
+    "err_not_found": "Rekaman ini tidak ada atau sudah dihapus.",
+    "err_ended": "Rekaman ini sudah berakhir.",
+    "err_piece_order": "Sebagian rekaman hilang di jalan. Penampil mengirimnya lagi.",
+    "err_piece_too_large": "Sebagian rekaman terlalu besar.",
+    "err_not_yours": "Hanya sesi yang memulai rekaman ini yang dapat menambahkannya.",
+    "err_key_missing": "Kunci rekaman tidak dapat dibaca, jadi rekaman tidak dapat dienkripsi. Periksa file recordings.key di samping basis data.",
+    "err_device_missing": "Sebutkan komputer yang akan direkam.",
+    "err_device_not_found": "Komputer ini tidak ada.",
+    "err_bad_kind": "Server tidak mengenal jenis rekaman ini.",
+    "err_bad_date": "Masukkan tanggal sebagai YYYY-MM-DD."
   }
 }

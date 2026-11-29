@@ -2558,7 +2558,18 @@
     "action_integration_tested": "Đã kiểm tra tích hợp",
     "action_integration_secret_rotated": "Đã làm mới khóa bí mật của tích hợp",
     "action_integration_redelivered": "Đã gửi lại lượt chuyển của tích hợp",
-    "action_server_key_check_changed": "Đã thay đổi kiểm tra khóa máy chủ"
+    "action_server_key_check_changed": "Đã thay đổi kiểm tra khóa máy chủ",
+    "action_recording_started": "Đã bắt đầu ghi",
+    "action_recording_watched": "Đã xem bản ghi",
+    "action_recording_downloaded": "Đã tải xuống bản ghi",
+    "action_recording_deleted": "Đã xóa bản ghi",
+    "action_recording_rule_saved": "Đã lưu quy tắc ghi",
+    "action_recording_rule_deleted": "Đã gỡ quy tắc ghi",
+    "action_recording_storage_saved": "Đã đổi bộ nhớ bản ghi",
+    "action_recording_unavailable": "Phiên chưa bắt đầu: không thể ghi lại",
+    "action_recording_interrupted": "Bản ghi bị ngắt",
+    "action_recording_expired": "Bản ghi bị xóa sau thời gian lưu giữ",
+    "action_recording_refused_by_device": "Phiên không được ghi: máy tính không cho phép ghi lại"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8659,7 +8670,24 @@
     "sum_guest_create": "tạo liên kết khách",
     "sum_enrollment_manage": "quản lý việc tham gia",
     "sum_enrollment_approve": "phê duyệt yêu cầu tham gia",
-    "summary_title_named": "{role} làm được gì"
+    "summary_title_named": "{role} làm được gì",
+    "perm_recording_view": "Xem bản ghi",
+    "help_recording_view": "Liệt kê bản ghi của các thiết bị bạn thấy và phát chúng trong trình duyệt.",
+    "perm_recording_download": "Tải xuống bản ghi",
+    "help_recording_download": "Lưu một bản ghi thành tệp.",
+    "perm_recording_delete": "Xóa bản ghi",
+    "help_recording_delete": "Xóa bản ghi trước khi hết thời gian lưu giữ.",
+    "perm_recording_manage": "Đặt quy tắc ghi",
+    "help_recording_manage": "Chọn tắt, khi yêu cầu hoặc luôn luôn cho máy chủ, tổ chức, nhóm thiết bị và thiết bị, và thời gian lưu bản ghi.",
+    "group_recordings": "Bản ghi",
+    "group_recordings_desc": "Bản ghi phiên được lưu trên máy chủ và quy tắc cho chúng.",
+    "needs_recordings_page": "Cần {name}: nút của nó nằm trong Bản ghi.",
+    "sum_recordings_both": "xem và quản lý bản ghi",
+    "sum_recordings_see": "xem bản ghi",
+    "sum_recordings_change": "quản lý bản ghi",
+    "sum_recordings_cant_any": "xem bản ghi",
+    "sum_recordings_cant_change": "quản lý bản ghi",
+    "sum_recordings_cant_see": "xem bản ghi"
   },
   "notifications": {
     "title": "Thông báo",
@@ -11359,5 +11387,20 @@
     "message_join_request": "Đang chờ phê duyệt ({count}): {list}",
     "message_failed_signin": "Đăng nhập thất bại chạm ngưỡng khóa ({count}): {list}",
     "more": "và {count} mục khác"
+  },
+  "recordings": {
+    "err_off": "Ghi lại đang tắt cho máy tính này.",
+    "err_storage_full": "Bộ nhớ bản ghi đã đầy. Hãy xóa bản ghi hoặc nâng giới hạn dung lượng trong Cài đặt, Bản ghi.",
+    "err_storage_unreachable": "Máy chủ không ghi được vào bộ nhớ bản ghi. Hãy kiểm tra bộ nhớ trong Cài đặt, Bản ghi.",
+    "err_not_found": "Bản ghi này không tồn tại hoặc đã bị xóa.",
+    "err_ended": "Bản ghi này đã kết thúc.",
+    "err_piece_order": "Một phần bản ghi bị mất trên đường. Trình xem sẽ gửi lại.",
+    "err_piece_too_large": "Một phần bản ghi quá lớn.",
+    "err_not_yours": "Chỉ phiên đã bắt đầu bản ghi này mới có thể thêm vào.",
+    "err_key_missing": "Không đọc được khóa bản ghi nên không thể mã hóa bản ghi. Hãy kiểm tra tệp recordings.key cạnh cơ sở dữ liệu.",
+    "err_device_missing": "Hãy cho biết máy tính cần ghi lại.",
+    "err_device_not_found": "Máy tính này không tồn tại.",
+    "err_bad_kind": "Máy chủ không biết loại bản ghi này.",
+    "err_bad_date": "Nhập ngày theo dạng YYYY-MM-DD."
   }
 }

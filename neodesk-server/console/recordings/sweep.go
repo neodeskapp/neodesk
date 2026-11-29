@@ -1,0 +1,112 @@
+package recordings
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+// How long a recording may go without a piece before it counts as broken
+// off: a browser sends a piece every few seconds, the app every second
+// while the picture changes and nothing while it doesn't.
+const (
+	StaleBrowser = 2 * time.Minute
+	StaleClient  = 30 * time.Minute
+)
+
+// SweepResult is what a sweep did.
+type SweepResult struct {
+	// Interrupted are the recordings it ended because no piece came.
+	Interrupted []*Recording
+	// Expired are the recordings it deleted after their retention.
+	Expired []*Recording
+}
+
+// Sweep ends the recordings whose upload stopped (a closed tab, a
+// computer that went away) and deletes the recordings older than their
+// organization's retention.
+func (s *Service) Sweep(ctx context.Context) (SweepResult, error) {
+	var out SweepResult
+	now := s.now()
+	for _, c := range []struct {
+		source string
+		after  time.Duration
+	}{{"browser", StaleBrowser}, {"client", StaleClient}} {
+		stale, err := s.query(ctx, `WHERE state = ? AND source = ? AND last_ms < ? ORDER BY last_ms LIMIT 200`,
+			StateRecording, c.source, now.Add(-c.after).UnixMilli())
+		if err != nil {
+			return out, err
+		}
+		for _, r := range stale {
+			ended, err := s.Finish(ctx, r, StateInterrupted, "no_pieces", 0)
+			if err != nil {
+				s.warn("Recording not ended:", err.Error())
+				continue
+			}
+			out.Interrupted = append(out.Interrupted, ended)
+		}
+	}
+
+	rules, err := s.Rules(ctx)
+	if err != nil {
+		return out, err
+	}
+	orgs, err := s.orgs(ctx)
+	if err != nil {
+		return out, err
+	}
+	for _, org := range orgs {
+		days := ResolveRules(rules, Target{OrgID: org}).RetentionDays
+		if days <= 0 {
+			continue
+		}
+		cutoff := now.Add(-time.Duration(days) * 24 * time.Hour).UnixMilli()
+		old, err := s.query(ctx, `WHERE org_id = ? AND state <> ? AND started_ms < ? ORDER BY started_ms LIMIT 500`,
+			org, StateRecording, cutoff)
+		if err != nil {
+			return out, err
+		}
+		for _, r := range old {
+			if err := s.Delete(ctx, r); err != nil {
+				s.warn("Expired recording not deleted:", err.Error())
+				continue
+			}
+			out.Expired = append(out.Expired, r)
+		}
+	}
+	return out, nil
+}
+
+func (s *Service) query(ctx context.Context, where string, args ...any) ([]*Recording, error) {
+	rows, err := s.db.Query(ctx, `SELECT `+recordingColumns+` FROM recording_recordings `+where, args...)
+	if err != nil {
+		return nil, fmt.Errorf("recordings: query: %w", err)
+	}
+	defer rows.Close()
+	var out []*Recording
+	for rows.Next() {
+		r, err := scanRecording(rows.Scan)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+func (s *Service) orgs(ctx context.Context) ([]string, error) {
+	rows, err := s.db.Query(ctx, `SELECT DISTINCT org_id FROM recording_recordings`)
+	if err != nil {
+		return nil, fmt.Errorf("recordings: organizations: %w", err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var org string
+		if err := rows.Scan(&org); err != nil {
+			return nil, err
+		}
+		out = append(out, org)
+	}
+	return out, rows.Err()
+}

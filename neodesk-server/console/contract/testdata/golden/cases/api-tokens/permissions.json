@@ -153,6 +153,10 @@
        "org.edit",
        "org.manage_devices",
        "org.manage_users",
+       "recording.delete",
+       "recording.download",
+       "recording.manage",
+       "recording.view",
        "remote_target.connect",
        "remote_target.delete",
        "remote_target.edit",
@@ -214,7 +218,11 @@
        "billing.view",
        "billing.manage",
        "billing.reports",
-       "billing.export"
+       "billing.export",
+       "recording.view",
+       "recording.download",
+       "recording.delete",
+       "recording.manage"
       ]
      },
      "success": true
@@ -295,6 +303,10 @@
        "org.edit",
        "org.manage_devices",
        "org.manage_users",
+       "recording.delete",
+       "recording.download",
+       "recording.manage",
+       "recording.view",
        "remote_target.connect",
        "remote_target.delete",
        "remote_target.edit",
@@ -402,6 +414,10 @@
        "org.edit",
        "org.manage_devices",
        "org.manage_users",
+       "recording.delete",
+       "recording.download",
+       "recording.manage",
+       "recording.view",
        "remote_target.connect",
        "remote_target.delete",
        "remote_target.edit",
@@ -470,7 +486,11 @@
        "billing.view",
        "billing.manage",
        "billing.reports",
-       "billing.export"
+       "billing.export",
+       "recording.view",
+       "recording.download",
+       "recording.delete",
+       "recording.manage"
       ]
      },
      "success": true
