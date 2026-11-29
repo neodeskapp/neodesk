@@ -6,12 +6,13 @@
  * store.
  *
  * The list comes from GET /api/panel/roles (listRoles fills it on every
- * read). That needs user.view: without it the list stays empty and a
- * custom role's name reads as its word (customRoleFallback).
+ * read). That needs user.view: without it the list stays empty, the
+ * account's own role reads as the label the bootstrap sent, and any other
+ * custom role as its word (customRoleFallback).
  */
 
 import { listRoles } from '#lib/api/roles.ts';
-import { can } from '#lib/state/session.svelte.ts';
+import { can, session } from '#lib/state/session.svelte.ts';
 
 /** The stable names of custom roles start with this */
 export const CUSTOM_ROLE_PREFIX = 'custom_';
@@ -74,6 +75,9 @@ export function customRoleNames(list: readonly CustomRoleRef[] = customRoles.lis
  */
 export function customRoleFallback(name: string): string {
 	if (!isCustomRoleName(name)) return name;
+	// The signed-in account's own role: the bootstrap names its label
+	const own = session.user;
+	if (own && own.role === name && own.roleLabel) return own.roleLabel;
 	const words = name.slice(CUSTOM_ROLE_PREFIX.length).replace(/_/g, ' ').trim();
 	return words ? words.charAt(0).toUpperCase() + words.slice(1) : name;
 }

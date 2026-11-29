@@ -5,6 +5,7 @@
  * as they were when the server has no custom roles.
  */
 import { afterEach, describe, expect, test } from 'vitest';
+import { session } from '../../../src/lib/state/session.svelte.ts';
 import {
 	assignableRoles,
 	roleChoices,
@@ -133,5 +134,27 @@ describe('pickers', () => {
 		]);
 		setCustomRoles([HELPDESK]);
 		expect(passkeyRoles()).toEqual([...PASSKEY_ROLES, 'custom_helpdesk']);
+	});
+});
+
+describe('the account own custom role', () => {
+	afterEach(() => {
+		session.user = null;
+	});
+
+	test('reads as the label the bootstrap sent when the roles can not be listed', () => {
+		setCustomRoles([]);
+		session.user = {
+			id: 7,
+			username: 'hd',
+			role: 'custom_helpdesk',
+			roleLabel: 'Helpdesk team',
+			preferredLanguage: null,
+			avatarVersion: null
+		};
+		expect(customRoleFallback('custom_helpdesk')).toBe('Helpdesk team');
+		expect(roleLabel('custom_helpdesk', (k) => k)).toBe('Helpdesk team');
+		// Another custom role still reads as its word
+		expect(customRoleFallback('custom_night_shift')).toBe('Night shift');
 	});
 });
