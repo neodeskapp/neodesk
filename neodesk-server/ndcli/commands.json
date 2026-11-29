@@ -50,7 +50,7 @@
   },
   {
    "name": "client-branding",
-   "summary": "Name, logo and links the desktop clients show"
+   "summary": "Name, logo and links NeoDesk Desktop and the Companion show"
   },
   {
    "name": "companion",
@@ -210,7 +210,7 @@
   },
   {
    "name": "strategies",
-   "summary": "Strategies: settings pushed to desktop clients"
+   "summary": "Strategies: settings pushed to clients"
   },
   {
    "name": "support",
@@ -1866,14 +1866,14 @@
   },
   {
    "name": "client-branding set",
-   "summary": "Change the name, logo and links the desktop clients show.",
+   "summary": "Change the name, logo and links NeoDesk Desktop and the Companion show.",
    "route": "POST /api/client-branding",
    "permission": "branding.edit",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "client-branding show",
-   "summary": "Show the name, logo and links the desktop clients show.",
+   "summary": "Show the name, logo and links NeoDesk Desktop and the Companion show.",
    "route": "GET /api/client-branding",
    "permission": "branding.edit"
   },
@@ -6671,13 +6671,13 @@
   },
   {
    "name": "settings client-sessions",
-   "summary": "Show how long desktop client sign-ins last.",
+   "summary": "Show how long client sign-ins last.",
    "route": "GET /api/settings/client-sessions",
    "permission": "server.config"
   },
   {
    "name": "settings client-sessions-set",
-   "summary": "Set how long desktop client sign-ins last.",
+   "summary": "Set how long client sign-ins last.",
    "route": "PUT /api/settings/client-sessions",
    "flags": [
     {
@@ -7471,7 +7471,7 @@
   },
   {
    "name": "strategies create",
-   "summary": "Make a strategy: settings pushed to desktop clients.",
+   "summary": "Make a strategy: settings pushed to clients.",
    "route": "POST /api/panel/strategies",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "permission": "device.edit"
@@ -7616,7 +7616,7 @@
   },
   {
    "name": "support feedback-form",
-   "summary": "Show the feedback form the quick support app asks after a session.",
+   "summary": "Show the feedback form NeoDesk Companion asks after a quick support session.",
    "route": "GET /api/support/feedback/form",
    "permission": "server.config"
   },
@@ -9270,7 +9270,7 @@
     }
    ],
    "permission": "user.security",
-   "description": "The answer says for each ID what happened: changed, unchanged, or refused with the reason. Their sessions go on until then; the desktop client and the API refuse them until they chose the new password in the web console.",
+   "description": "The answer says for each ID what happened: changed, unchanged, or refused with the reason. Their sessions go on until then; NeoDesk Desktop and the API refuse them until they chose the new password in the web console.",
    "examples": [
     "neodesk users require-password-change --ids 12,14"
    ]
@@ -10451,15 +10451,15 @@
   },
   {
    "route": "GET /api/device-login/{id}",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/device-login/{id}/approve",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/device-login/{id}/deny",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/devices/{id}/signin/use",
