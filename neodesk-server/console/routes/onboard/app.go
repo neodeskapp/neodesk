@@ -155,7 +155,7 @@ func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sess = remembered
 	}
-	h.auditAs(r, 0, "quick_support_opened", "The quick support app opened session "+sess.ID+" of "+sess.CreatedBy)
+	h.auditAs(r, 0, "quick_support_opened", "NeoDesk Companion opened quick support session "+sess.ID+" of "+sess.CreatedBy)
 	kit.JSON(w, r, http.StatusOK, redeemAnswer{
 		Success: true, SessionToken: token, Session: appAnswerOf(sess).Session,
 		Supporter: h.personName(r.Context(), sess.CreatedByID, sess.CreatedBy), Company: h.serverName(),
@@ -316,6 +316,6 @@ func (h *handlers) appEnd(w http.ResponseWriter, r *http.Request) {
 		appFail(w, r, http.StatusInternalServerError, "server_error", "")
 		return
 	}
-	h.auditAs(r, 0, "quick_support_ended", "The quick support app on device "+sess.DeviceID+" ended session "+sess.ID+" of "+sess.CreatedBy)
+	h.auditAs(r, 0, "quick_support_ended", "NeoDesk Companion on device "+sess.DeviceID+" ended quick support session "+sess.ID+" of "+sess.CreatedBy)
 	kit.JSON(w, r, http.StatusOK, map[string]bool{"success": true})
 }

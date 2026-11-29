@@ -643,7 +643,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			resp := EnrollmentResponse{
 				Status:   "rejected",
 				DeviceID: req.DeviceID,
-				Message:  "support-agent enrollment requires uuid, bundle_id, and public_key",
+				Message:  "NeoDesk Companion enrollment requires uuid, bundle_id, and public_key",
 			}
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
@@ -654,7 +654,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			resp := EnrollmentResponse{
 				Status:   "rejected",
 				DeviceID: req.DeviceID,
-				Message:  "valid support-agent installation proof is required",
+				Message:  "valid NeoDesk Companion installation proof is required",
 			}
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusForbidden)
@@ -754,7 +754,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			}
 			if boundBundleID == "" {
 				if err := s.db.SetConfig(deviceBundleIDPrefix+req.DeviceID, bundleID); err != nil {
-					http.Error(w, "failed to bind support-agent bundle", http.StatusInternalServerError)
+					http.Error(w, "failed to bind NeoDesk Companion bundle", http.StatusInternalServerError)
 					return
 				}
 			}

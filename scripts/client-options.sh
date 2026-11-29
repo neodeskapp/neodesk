@@ -18,7 +18,7 @@ checkout=${1:?usage: client-options.sh CLIENT_CHECKOUT [REF]}
 ref=${2:-HEAD}
 sha=$(git -C "$checkout" rev-parse "$ref^{commit}")
 
-printf '# The desktop client'"'"'s command-line options, from neodeskapp/neodesk-client %s\n' "$sha"
+printf '# The command-line options of NeoDesk Desktop, from neodeskapp/neodesk-client %s\n' "$sha"
 printf '# (src/core_main.rs, src/onboard/mod.rs, flutter/lib/main.dart). Written by scripts/client-options.sh.\n'
 {
     for f in src/core_main.rs src/onboard/mod.rs; do

@@ -6417,7 +6417,7 @@ do_install_build_toolchain() {
     echo -e "${WHITE}${BOLD}══════════ COMPANION BUILD TOOLCHAIN (OPTIONAL / DEV) ══════════${NC}"
     echo ""
     echo "  Production: use NeoDesk Companion › Import latest release"
-    echo "  (signed NeoDesk Companion releases from NeoDesk-Client)."
+    echo "  (signed NeoDesk Companion releases from neodeskapp/neodesk-client)."
     echo "  This host does NOT need Flutter/Cargo for that path."
     echo ""
     echo "  This menu is for maintainers who set"
