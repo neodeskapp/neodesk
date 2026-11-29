@@ -1987,7 +1987,14 @@
       "picture_kb": "Kép, {kb} KB",
       "website_help": "Teljes cím, például https://example.com.",
       "console_preview": "Konzol előnézete",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Megjelenik a konzolon, a levelekben, az ügyfelei által látott oldalakon és az asztali kliensben. Üresen: NeoDesk.",
+      "client_name_differs": "Az asztali kliensek továbbra is a(z) „{name}” nevet mutatják, amíg itt nem ment egy nevet.",
+      "client_accent_differs": "Az asztali kliensek továbbra is a(z) {color} színt használják, amíg itt nem ment egy kiemelőszínt.",
+      "accent_help": "Gombok, hivatkozások és kiemelések a konzolon, a levelekben és az asztali kliensben. Üresen: a NeoDesk színei. További színek a Megjelenés lapon vannak.",
+      "picture_type": "Válasszon egy fájlt a következő típusok egyikéből: {types}.",
+      "refused_mode": "Arculati módként a NeoDesk vagy a „Saját arculat” lehetőséget válassza.",
+      "refused_upload_target": "Ehhez a beállításhoz nem tölthető fel kép."
     },
     "joining": {
       "mode_note": "Mely új eszközök csatlakozhatnak ehhez a szerverhez, és hogyan.",

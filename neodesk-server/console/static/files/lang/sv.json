@@ -1987,7 +1987,14 @@
       "picture_kb": "Bild, {kb} kB",
       "website_help": "En fullständig adress, till exempel https://example.com.",
       "console_preview": "Förhandsvisning av konsolen",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Visas i konsolen, i e-post, på de sidor dina kunder ser och i skrivbordsklienten. Tomt använder NeoDesk.",
+      "client_name_differs": "Skrivbordsklienter visar fortfarande \"{name}\" tills du sparar ett namn här.",
+      "client_accent_differs": "Skrivbordsklienter använder fortfarande {color} tills du sparar en accentfärg här.",
+      "accent_help": "Knappar, länkar och markeringar i konsolen, e-posten och skrivbordsklienten. Tomt använder NeoDesks färger. Fler färger finns på fliken Utseende.",
+      "picture_type": "Välj en fil av någon av dessa typer: {types}.",
+      "refused_mode": "Välj NeoDesk eller \"Ditt eget varumärke\" som varumärkesläge.",
+      "refused_upload_target": "Det går inte att ladda upp bilder för den här inställningen."
     },
     "joining": {
       "mode_note": "Vilka nya enheter som får ansluta sig till den här servern, och hur.",

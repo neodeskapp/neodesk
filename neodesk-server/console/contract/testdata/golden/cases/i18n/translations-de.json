@@ -8634,6 +8634,9 @@
         "warning_plain": "Dieses Backup enthält Geheimnisse. Bewahre es sicher auf und gib es nie weiter."
        },
        "brand": {
+        "accent_help": "Schaltflächen, Links und Hervorhebungen in der Konsole, den E-Mails und dem Desktop-Client. Leer bleibt es bei den Farben von NeoDesk. Weitere Farben findest du im Tab „Darstellung“.",
+        "client_accent_differs": "Desktop-Clients verwenden noch {color}, bis du hier eine Akzentfarbe speicherst.",
+        "client_name_differs": "Desktop-Clients zeigen noch „{name}“, bis du hier einen Namen speicherst.",
         "client_preview": "Vorschau der Client-App",
         "companion_page_bg_help": "Was hinter der Downloadseite zu sehen ist.",
         "console_preview": "Vorschau der Konsole",
@@ -8644,6 +8647,10 @@
         "login_title_help": "Die große Zeile auf der Anmeldeseite. Leer zeigt „{text}“.",
         "name_help": "Steht in der Seitenleiste, im Browser-Tab und auf der Anmeldeseite. Leer heißt NeoDesk.",
         "picture_kb": "Bild, {kb} KB",
+        "picture_type": "Wähle eine Datei in einem dieser Formate: {types}.",
+        "product_name_help": "Steht in der Konsole, in E-Mails, auf den Seiten, die deine Kunden sehen, und im Desktop-Client. Leer heißt NeoDesk.",
+        "refused_mode": "Wähle als Branding-Modus NeoDesk oder „Eigenes Branding“.",
+        "refused_upload_target": "Für diese Einstellung lassen sich keine Bilder hochladen.",
         "slide_empty_shows": "Leer zeigt „{text}“.",
         "slide_upload_help": "Wird beim Auswählen hochgeladen und verwendet, sobald du speicherst.",
         "slide_url_help": "Wird beim Hochladen eines Bildes ausgefüllt. Eine Adresse auf diesem Server, zum Beispiel /img/login-slides/free.jpg.",
@@ -20013,6 +20020,9 @@
         "warning_plain": "Dieses Backup enthält Geheimnisse. Bewahre es sicher auf und gib es nie weiter."
        },
        "brand": {
+        "accent_help": "Schaltflächen, Links und Hervorhebungen in der Konsole, den E-Mails und dem Desktop-Client. Leer bleibt es bei den Farben von NeoDesk. Weitere Farben findest du im Tab „Darstellung“.",
+        "client_accent_differs": "Desktop-Clients verwenden noch {color}, bis du hier eine Akzentfarbe speicherst.",
+        "client_name_differs": "Desktop-Clients zeigen noch „{name}“, bis du hier einen Namen speicherst.",
         "client_preview": "Vorschau der Client-App",
         "companion_page_bg_help": "Was hinter der Downloadseite zu sehen ist.",
         "console_preview": "Vorschau der Konsole",
@@ -20023,6 +20033,10 @@
         "login_title_help": "Die große Zeile auf der Anmeldeseite. Leer zeigt „{text}“.",
         "name_help": "Steht in der Seitenleiste, im Browser-Tab und auf der Anmeldeseite. Leer heißt NeoDesk.",
         "picture_kb": "Bild, {kb} KB",
+        "picture_type": "Wähle eine Datei in einem dieser Formate: {types}.",
+        "product_name_help": "Steht in der Konsole, in E-Mails, auf den Seiten, die deine Kunden sehen, und im Desktop-Client. Leer heißt NeoDesk.",
+        "refused_mode": "Wähle als Branding-Modus NeoDesk oder „Eigenes Branding“.",
+        "refused_upload_target": "Für diese Einstellung lassen sich keine Bilder hochladen.",
         "slide_empty_shows": "Leer zeigt „{text}“.",
         "slide_upload_help": "Wird beim Auswählen hochgeladen und verwendet, sobald du speicherst.",
         "slide_url_help": "Wird beim Hochladen eines Bildes ausgefüllt. Eine Adresse auf diesem Server, zum Beispiel /img/login-slides/free.jpg.",
