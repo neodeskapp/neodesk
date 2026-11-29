@@ -81,31 +81,34 @@
 			>{t('mailintake.add')}</Button
 		>
 	{/snippet}
-	{#if !smtpReady}
-		<Notice tone="warning" message={t('mailintake.no_smtp')} />
-	{/if}
-	{#if loadError && !loaded}
-		<States kind="error" message={loadError} onretry={() => void load()} />
-	{:else if !loaded}
-		<States kind="loading" />
-	{:else if !mailboxes.length}
-		<p class="hint">{t('mailintake.empty')}</p>
-	{:else}
-		<RowList label={t('mailintake.title')}>
-			{#each mailboxes as m (m.id)}
-				{#snippet rowSub()}{@render sub(m)}{/snippet}
-				<ListRow title={m.name} sub={rowSub} onclick={() => (open = m)} />
-			{/each}
-		</RowList>
-	{/if}
-	<Disclosure title={t('mailintake.how_title')} level={3} class="mi-how">
-		<ul class="mi-how-list">
-			<li>{t('mailintake.how_read')}</li>
-			<li>{t('mailintake.how_ticket')}</li>
-			<li>{t('mailintake.how_mails')}</li>
-			<li>{t('mailintake.how_left_alone')}</li>
-		</ul>
-	</Disclosure>
+	<!-- No setting rows here: the content takes the rows' side padding itself, so it lines up with the heading -->
+	<div class="mi-body">
+		{#if !smtpReady}
+			<Notice tone="warning" message={t('mailintake.no_smtp')} />
+		{/if}
+		{#if loadError && !loaded}
+			<States kind="error" message={loadError} onretry={() => void load()} />
+		{:else if !loaded}
+			<States kind="loading" />
+		{:else if !mailboxes.length}
+			<p class="hint">{t('mailintake.empty')}</p>
+		{:else}
+			<RowList label={t('mailintake.title')}>
+				{#each mailboxes as m (m.id)}
+					{#snippet rowSub()}{@render sub(m)}{/snippet}
+					<ListRow title={m.name} sub={rowSub} onclick={() => (open = m)} />
+				{/each}
+			</RowList>
+		{/if}
+		<Disclosure title={t('mailintake.how_title')} level={3} class="mi-how">
+			<ul class="mi-how-list">
+				<li>{t('mailintake.how_read')}</li>
+				<li>{t('mailintake.how_ticket')}</li>
+				<li>{t('mailintake.how_mails')}</li>
+				<li>{t('mailintake.how_left_alone')}</li>
+			</ul>
+		</Disclosure>
+	</div>
 </SettingsGroup>
 
 {#if open !== undefined}
@@ -121,6 +124,13 @@
 {/if}
 
 <style>
+	.mi-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-width: 0;
+		padding: var(--space-3) var(--row-pad-x) 0;
+	}
 	.hint {
 		margin: 0;
 		color: var(--text-muted);
