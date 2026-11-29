@@ -6810,6 +6810,31 @@
    "permission": "server.config and enrollment.manage"
   },
   {
+   "name": "settings server-key-check",
+   "summary": "Show whether devices need the server's key to connect.",
+   "route": "GET /api/settings/server-key-check",
+   "permission": "server.config",
+   "description": "While enforced is false, devices_without_key counts the devices that connected without the key since counting_since."
+  },
+  {
+   "name": "settings server-key-check-set",
+   "summary": "Require the server's key from connecting devices, or stop requiring it.",
+   "route": "PUT /api/settings/server-key-check",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "enforced",
+     "in": "body",
+     "type": "bool",
+     "help": "refuse devices that connect without the server's key",
+     "required": true
+    }
+   ],
+   "examples": [
+    "neodesk settings server-key-check-set --enforced true"
+   ]
+  },
+  {
    "name": "settings file",
    "summary": "Show an advanced settings file.",
    "route": "GET /api/settings/advanced/files/{id}",

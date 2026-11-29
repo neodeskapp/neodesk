@@ -870,6 +870,22 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'joining',
+		'server-key-check-section',
+		'settings.server_key.title',
+		'',
+		['settings.server_key.note'],
+		'server.config'
+	],
+	[
+		'joining',
+		'server-key-check',
+		'settings.server_key.require_label',
+		'settings.server_key.title',
+		['settings.server_key.require_help'],
+		'server.config'
+	],
+	[
+		'joining',
 		'enrollment-mode',
 		'tokens.mode_open',
 		'tokens.enrollment_mode',

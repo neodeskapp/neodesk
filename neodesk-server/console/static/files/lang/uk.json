@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Ключ сервера",
+      "note": "Чи потрібен пристроям ключ цього сервера для підключення, як на сервері RustDesk.",
+      "effect": "Діє для наступного підключення. Відкриті сеанси залишаються.",
+      "require_label": "Вимагати ключ сервера",
+      "require_help": "Пристрої без ключа цього сервера не можуть підключитися. Пристрої, налаштовані за посиланням-запрошенням або в Налаштуваннях клієнта, мають ключ.",
+      "off_hint": "Пристрої без ключа цього сервера досі можуть підключатися.",
+      "off_count": "Пристрої, що підключалися без нього з {since}: {count}.",
+      "turn_on": "Вимагати ключ",
+      "turned_on": "Тепер пристроям потрібен ключ сервера для підключення."
     }
   },
   "audit": {
@@ -2546,7 +2557,8 @@
     "action_integration_deleted": "Інтеграцію видалено",
     "action_integration_tested": "Інтеграцію перевірено",
     "action_integration_secret_rotated": "Секрет інтеграції оновлено",
-    "action_integration_redelivered": "Доставку інтеграції надіслано повторно"
+    "action_integration_redelivered": "Доставку інтеграції надіслано повторно",
+    "action_server_key_check_changed": "Перевірку ключа сервера змінено"
   },
   "generator": {
     "alpha_badge": "ALPHA",

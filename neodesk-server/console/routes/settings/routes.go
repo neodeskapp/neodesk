@@ -70,6 +70,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/settings/enrollment", g.getEnrollment, d.RequireAuth, server)
 	// The mode also asks the permission of the Device tokens page (A170)
 	r.Put("/api/settings/enrollment", g.setEnrollment, d.RequireAuth, server, d.RequirePermission("enrollment.manage"))
+	r.Get("/api/settings/server-key-check", g.getServerKeyCheck, d.RequireAuth, server)
+	r.Put("/api/settings/server-key-check", g.setServerKeyCheck, d.RequireAuth, server)
 	r.Get("/api/settings/ldap", g.getLDAP, d.RequireAuth, server)
 	r.Put("/api/settings/ldap", g.saveLDAP, d.RequireAuth, server)
 	r.Post("/api/settings/ldap/test", g.testLDAP, d.RequireAuth, server)
