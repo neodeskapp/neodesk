@@ -213,10 +213,12 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 			}
 			return ":root {\n    --accent-blue: #c2410c;\n    --accent-blue-hover: " + hover + ";\n    --accent-blue-muted: rgba(194, 65, 12, 0.15);\n}\n"
 		}
+		// white text reads better on this orange than the dark theme's own
+		onWhite := "html:root[data-theme] {\n    --on-accent: #ffffff;\n}\n"
 		for _, c := range []struct{ mode, want string }{
-			{"light", rule(false)},
-			{"dark", rule(true)},
-			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n"},
+			{"light", rule(false) + onWhite},
+			{"dark", rule(true) + onWhite},
+			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n" + onWhite},
 		} {
 			setRows(t, s, [2]string{"themeMode", c.mode}, [2]string{"colors", `{"accentBlue":"#C2410C","accentRed":"#b00020"}`})
 			css := mustCSS(t, s)
@@ -234,6 +236,11 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 				d.Text("accentBlue") != accent || d.Text("accentBlueHover") != darkHover || l.Text("accentRed") == "#b00020" {
 				t.Errorf("%s theme: boot palettes %s", c.mode, clip(Stringify(palettes)))
 			}
+		}
+		// a light accent gets black text
+		setRows(t, s, [2]string{"themeMode", "dark"}, [2]string{"colors", `{"accentBlue":"#fde68a"}`})
+		if css := mustCSS(t, s); !strings.Contains(css, "--on-accent: #000000;") {
+			t.Errorf("a light accent does not get black text:\n%s", css)
 		}
 		// #rgb counts as the same colour
 		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#c40"}`})

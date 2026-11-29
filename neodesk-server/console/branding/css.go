@@ -421,6 +421,12 @@ func accentShades(accent string, dark bool) [][2]string {
 // stored colours used to apply only with the custom theme, so a brand's
 // accent never reached the buttons of a console on light, dark or system.
 // The custom theme has its own rules (customShadesCSS).
+//
+// The text on the accent (--on-accent) is black or white, whichever reads
+// better on it: the dark theme's own is dark, for NeoDesk's light blue,
+// and a darker brand colour needs white. html:root[data-theme] outweighs
+// the console's :root[data-theme='dark'], which comes after this sheet,
+// and gives way to the more contrast settings, which name more.
 func brandAccentCSS(themeMode string, colors any) string {
 	accent := brandAccent(colors)
 	if accent == "" {
@@ -434,13 +440,28 @@ func brandAccentCSS(themeMode string, colors any) string {
 		}
 		return ":root {\n" + strings.Join(lines, "\n") + "\n}\n"
 	}
+	onAccent := "html:root[data-theme] {\n    --on-accent: " + textOnColor(accent) + ";\n}\n"
 	switch themeMode {
 	case "dark":
-		return block(true)
+		return block(true) + onAccent
 	case "system":
-		return block(false) + "@media (prefers-color-scheme: dark) {\n" + block(true) + "}\n"
+		return block(false) + "@media (prefers-color-scheme: dark) {\n" + block(true) + "}\n" + onAccent
 	}
-	return block(false)
+	return block(false) + onAccent
+}
+
+// textOnColor is black or white, whichever has the higher contrast on the
+// #rrggbb colour (WCAG).
+func textOnColor(hex string) string {
+	c, ok := hexToRGB(hex)
+	if !ok {
+		return "#ffffff"
+	}
+	l := luminance(c)
+	if (l+0.05)/0.05 >= 1.05/(l+0.05) {
+		return "#000000"
+	}
+	return "#ffffff"
 }
 
 // consoleCSS are the rules for the pages of this console. The rules Node
