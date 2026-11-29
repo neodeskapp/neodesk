@@ -50,7 +50,7 @@
 	function setVersion(version: string | null) {
 		if (!session.user) return;
 		session.user = { ...session.user, avatarVersion: version };
-		setDirectoryVersion(session.user.id, version);
+		setDirectoryVersion(session.user.id, version, session.user.username);
 	}
 
 	function refusal(err: unknown): string {

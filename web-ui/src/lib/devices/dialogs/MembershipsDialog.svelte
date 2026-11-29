@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import States from '#lib/ui/States.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Facts from '#lib/ui/Facts.svelte';
@@ -79,7 +80,7 @@
 		{#if loadError}
 			<p class="state is-error">{loadError}</p>
 		{:else if !data}
-			<p class="state">{t('common.loading')}</p>
+			<States kind="loading" lines={4} />
 		{:else}
 			<fieldset>
 				<legend>{t('devices.manual_groups')}</legend>

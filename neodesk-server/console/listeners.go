@@ -160,12 +160,12 @@ func (s *Server) openListeners(ctx context.Context) error {
 	}
 	plainPort := resolve(cfg.Port, config.DefaultConsolePort, "HTTP")
 	if s.net.cert == nil {
-		addr, err := s.serve(ctx, plainPort, "HTTP", s, nil)
+		addr, err := s.serve(ctx, plainPort, "HTTP", s.measured(), nil)
 		s.net.addr = addr
 		return err
 	}
 	httpsPort := resolve(cfg.HTTPSPort, 5443, "HTTPS")
-	addr, err := s.serve(ctx, httpsPort, "HTTPS", s, s.net.cert)
+	addr, err := s.serve(ctx, httpsPort, "HTTPS", s.measured(), s.net.cert)
 	if err != nil {
 		return err
 	}

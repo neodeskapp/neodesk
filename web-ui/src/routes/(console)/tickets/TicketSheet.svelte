@@ -250,7 +250,13 @@
 							/>{:else}<Empty />{/if}
 					</dd>
 					<dt>{t('tickets.assigned_to')}</dt>
-					<dd><User user={ticket.assigned_to || null} avatar empty={t('tickets.unassigned')} /></dd>
+					<dd>
+						<User
+							user={ticket.assigned_to ? { username: ticket.assigned_to } : null}
+							avatar
+							empty={t('tickets.unassigned')}
+						/>
+					</dd>
 					<dt>{t('tickets.device')}</dt>
 					<dd>{@render deviceValue(ticket.device_id)}</dd>
 					<dt>{t('tickets.created_by')}</dt>
@@ -351,7 +357,11 @@
 											<span class="comment-author"
 												>{#if c.from === 'device' || byComputer(c.author)}{@render atComputer(
 														ticket.reporter
-													)}{:else}<User user={c.author || null} avatar size="sm" />{/if},</span
+													)}{:else}<User
+														user={c.author ? { username: c.author } : null}
+														avatar
+														size="sm"
+													/>{/if},</span
 											>
 											<!-- So is the comma after the time of an internal note -->
 											<span class="comment-when"

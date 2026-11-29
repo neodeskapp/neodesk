@@ -274,7 +274,7 @@ func (s *Server) startWSRelay(ws1, ws2 *websocket.Conn, addr1, addr2, uuid strin
 		pace2 = s.bwLimiter.WrapWriter(io.Discard)
 	}
 	// from1 counts what ws1 sends, from2 what ws2 sends
-	from1, from2 := &byteMeter{next: pace1}, &byteMeter{next: pace2}
+	from1, from2 := s.meters(pace1, pace2)
 
 	idle := config.RelayIdleTimeout
 	done := make(chan struct{})

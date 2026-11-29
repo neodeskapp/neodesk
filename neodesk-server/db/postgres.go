@@ -61,6 +61,9 @@ func OpenPostgres(dsn string) (*PostgresDB, error) {
 	// without a zone, which PostgreSQL reads in the session's zone, and
 	// queries that read a time as text (::text) get it in that zone.
 	config.ConnConfig.RuntimeParams["timezone"] = "UTC"
+	if m := queryMetrics.Load(); m != nil && config.ConnConfig.Tracer == nil {
+		config.ConnConfig.Tracer = pgTracer{m}
+	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {

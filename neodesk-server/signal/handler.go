@@ -349,12 +349,16 @@ func (s *Server) handleUDPMessage(msg *pb.RendezvousMessage, raddr *net.UDPAddr)
 	case msg.GetRegisterPk() != nil:
 		s.handleRegisterPk(msg.GetRegisterPk(), raddr)
 	case msg.GetPunchHoleRequest() != nil:
+		done := s.observeRendezvous(msg, "udp")
 		s.handlePunchHoleRequest(msg.GetPunchHoleRequest(), raddr)
+		done(nil)
 	case msg.GetPunchHoleSent() != nil:
 		// Target B tells signal that it's ready — convert to PunchHoleResponse for initiator A
 		s.handlePunchHoleSent(msg.GetPunchHoleSent(), raddr, true)
 	case msg.GetRequestRelay() != nil:
+		done := s.observeRendezvous(msg, "udp")
 		s.handleRequestRelay(msg.GetRequestRelay(), raddr)
+		done(nil)
 	case msg.GetFetchLocalAddr() != nil:
 		logClientFetchLocalAddr("UDP", raddr.String())
 	case msg.GetLocalAddr() != nil:
@@ -439,13 +443,19 @@ func (s *Server) dispatchFrom(msg *pb.RendezvousMessage, raddr net.Addr, from *t
 		// TCP punch hole: forward PunchHole to target via UDP.
 		// If target is online, return nil (keep TCP open for later response).
 		// If target is offline/not found, return PunchHoleResponse with failure.
+		done := s.observeRendezvous(msg, "tcp")
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())
-		return s.punchHoleRequestTCP(msg.GetPunchHoleRequest(), udpAddr, peer.ConnTCP, from)
+		resp := s.punchHoleRequestTCP(msg.GetPunchHoleRequest(), udpAddr, peer.ConnTCP, from)
+		done(resp)
+		return resp
 	case msg.GetRequestRelay() != nil:
 		// TCP relay request: forward to target via UDP AND send immediate
 		// RelayResponse to TCP initiator with signed PK (matching UDP behavior).
+		done := s.observeRendezvous(msg, "tcp")
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())
-		return s.requestRelayTCP(msg.GetRequestRelay(), udpAddr, peer.ConnTCP, from)
+		resp := s.requestRelayTCP(msg.GetRequestRelay(), udpAddr, peer.ConnTCP, from)
+		done(resp)
+		return resp
 	case msg.GetRelayResponse() != nil:
 		// Target sends RelayResponse to be forwarded to the initiator via TCP.
 		udpAddr, _ := net.ResolveUDPAddr("udp", raddr.String())

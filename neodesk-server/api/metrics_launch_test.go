@@ -14,8 +14,8 @@ import (
 
 // TestMetricsCountWhatHappened: the registration, expiry, throttle and
 // audit counters and the banned devices on /metrics follow what happened
-// on the server, and the relay byte counter, which nothing counts, is not
-// offered (BUGS L224).
+// on the server (BUGS L224). The relay counts its bytes itself
+// (relay/tickets_test.go).
 func TestMetricsCountWhatHappened(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 
@@ -52,8 +52,5 @@ func TestMetricsCountWhatHappened(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("/metrics lacks %q", strings.TrimSpace(want))
 		}
-	}
-	if strings.Contains(body, "neodesk_relay_bytes_total") {
-		t.Error("/metrics offers neodesk_relay_bytes_total, which nothing counts")
 	}
 }

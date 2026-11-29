@@ -396,6 +396,7 @@
      "branding": {
       "appDescription": "NeoDesk Server Management",
       "appName": "NeoDesk",
+      "canHidePoweredBy": false,
       "footerText": "",
       "logoIcon": "dns",
       "logoSvg": "",
@@ -403,6 +404,7 @@
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mode": "neodesk",
       "revision": "e3b0c442",
       "showPoweredBy": true,
       "themeMode": "system"
@@ -597,7 +599,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=b2e1ea5695ef1672"
+      "stringsUrl": "/api/console/strings/ar?v=ee408b4625449c6e"
      },
      "nav": [
       {
@@ -1266,6 +1268,7 @@
      "branding": {
       "appDescription": "NeoDesk Server Management",
       "appName": "NeoDesk",
+      "canHidePoweredBy": false,
       "footerText": "",
       "logoIcon": "dns",
       "logoSvg": "",
@@ -1273,6 +1276,7 @@
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mode": "neodesk",
       "revision": "e3b0c442",
       "showPoweredBy": true,
       "themeMode": "system"
@@ -1467,7 +1471,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=b2e1ea5695ef1672"
+      "stringsUrl": "/api/console/strings/ar?v=ee408b4625449c6e"
      },
      "nav": [
       {

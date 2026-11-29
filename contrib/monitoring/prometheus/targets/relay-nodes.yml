@@ -1,0 +1,9 @@
+# Relay nodes to scrape, host:port of each node's NODE_METRICS_PORT.
+# Prometheus rereads this file on change. Example:
+#
+# - targets:
+#     - "relay-fra.example.com:21130"
+#     - "relay-nyc.example.com:21130"
+#   labels:
+#     site: "europe"
+[]

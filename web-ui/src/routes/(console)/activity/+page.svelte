@@ -31,6 +31,7 @@
 	import Empty from '#lib/ui/Empty.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Meter from '#lib/ui/Meter.svelte';
+	import Skeleton from '#lib/ui/Skeleton.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
 	import SegmentedFilter from '#lib/ui/SegmentedFilter.svelte';
 	import States from '#lib/ui/States.svelte';
@@ -64,9 +65,8 @@
 	async function load() {
 		const gen = ++generation;
 		appRequests?.abort();
-		loaded = false;
+		// The last answer stays on screen until the new one is in: no flash of placeholders
 		loadError = null;
-		apps = null;
 		try {
 			const list = sortReports(await listActivity(range));
 			if (gen !== generation) return;
@@ -279,14 +279,13 @@
 				<section class="section" aria-labelledby="{uid}-time">
 					<h2 id="{uid}-time">{t('activity.active_idle_title')}</h2>
 					<p class="line" aria-live="polite">
-						{#if !loaded}{t('activity.loading')}{:else if loadError}{:else if time}{t(
-								'activity.active_idle_line',
-								{
-									active: duration(time.active),
-									idle: duration(time.idle),
-									pct: time.pct
-								}
-							)}{:else}{t('activity.active_idle_none')}{/if}
+						{#if !loaded}<span class="sr-only">{t('activity.loading')}</span><Skeleton
+								lines={1}
+							/>{:else if loadError}{:else if time}{t('activity.active_idle_line', {
+								active: duration(time.active),
+								idle: duration(time.idle),
+								pct: time.pct
+							})}{:else}{t('activity.active_idle_none')}{/if}
 					</p>
 				</section>
 				<section class="section" aria-labelledby="{uid}-apps">

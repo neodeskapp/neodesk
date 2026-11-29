@@ -12,3 +12,8 @@ persistence:
 ingress:
   enabled: true
   host: console.example.com
+metrics:
+  # /metrics on 21121 and 3375 takes the bearer token METRICS_TOKEN from
+  # the Secret above when it has that key; see README.md
+  existingSecret: neodesk-secrets
+  existingSecretKey: METRICS_TOKEN

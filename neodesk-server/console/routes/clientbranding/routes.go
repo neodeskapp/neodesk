@@ -8,18 +8,20 @@ package clientbranding
 import (
 	"net/http"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
 
 type handlers struct {
-	api *goapi.Client
+	api      *goapi.Client
+	branding *branding.Service
 }
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI}
+	h := &handlers{api: d.GoAPI, branding: d.Branding}
 	r := d.Router
 	edit := d.RequirePermission("branding.edit")
 	r.Get("/api/client-branding", h.get, d.RequireAuth, edit)
@@ -36,9 +38,11 @@ func failed(w http.ResponseWriter, r *http.Request, result *goapi.Object, fallba
 	kit.JSON(w, r, http.StatusBadGateway, goapi.NewObject("success", false, "error", message))
 }
 
-// get answers GET /api/client-branding: the API server's branding.
+// get answers GET /api/client-branding: the API server's branding as it
+// is stored, which is what the page edits. In NeoDesk mode the clients are
+// sent the defaults instead.
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	result := h.api.GetBranding(r.Context())
+	result := h.api.GetStoredBranding(r.Context())
 	if !goapi.Truthy(result.Get("success")) {
 		failed(w, r, result, "Failed to load branding from NeoDesk server")
 		return
@@ -71,6 +75,11 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	if !goapi.Truthy(result.Get("success")) {
 		failed(w, r, result, "Failed to save branding on NeoDesk server")
 		return
+	}
+	// A server whose client branding got a name, contact or logo of its
+	// own shows its branding (see branding.Service.DeriveMode)
+	if h.branding != nil {
+		h.branding.DeriveMode(r.Context())
 	}
 	// revision: result.data?.revision || result.revision, left out when
 	// neither is there

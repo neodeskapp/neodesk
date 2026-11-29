@@ -10,7 +10,9 @@ func orEmpty(b *Object, key string) any {
 	return or(property(b, key), "")
 }
 
-// showPoweredBy is String(value) !== 'false' for the setting of that name.
+// showPoweredBy reports whether the settings in effect show the line
+// "Powered by NeoDesk" in the console and on the sign-in page (see
+// inEffect).
 func showPoweredBy(b *Object) bool {
 	return b.Text("showPoweredBy") != "false"
 }
@@ -89,7 +91,10 @@ func (s *Service) BootPalettes() *Object {
 
 // BootstrapBranding returns the "branding" object of GET
 // /api/console/bootstrap. fallbackAppName is the configured name of the
-// console, used when the appName setting is empty.
+// console, used when the appName setting is empty. mode is the branding
+// mode and canHidePoweredBy the gate's answer, for the settings page: the
+// two switches that hide the badge are shown only on a server that may
+// hide it.
 func (s *Service) BootstrapBranding(fallbackAppName string) *Object {
 	b := s.GetBranding()
 	return object(
@@ -104,6 +109,8 @@ func (s *Service) BootstrapBranding(fallbackAppName string) *Object {
 		"logoTextAccent", orEmpty(b, "logoTextAccent"),
 		"footerText", orEmpty(b, "footerText"),
 		"showPoweredBy", showPoweredBy(b),
+		"mode", s.Mode(),
+		"canHidePoweredBy", hidePoweredBy(),
 		"revision", s.Revision(),
 	)
 }

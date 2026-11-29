@@ -11,11 +11,16 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
 
-// desktopAppReadsPolicies says whether the full NeoDesk desktop app
-// applies the groups it gets at GET /api/nd/device-policy (connection,
-// features, security, update). No release of it reads them yet; set it to
-// true with the release that does.
-const desktopAppReadsPolicies = false
+// desktopAppApplies are the settings, per group, that the full NeoDesk
+// desktop app applies from GET /api/nd/device-policy since
+// neodesk-client#39: session approval and the accounts that may connect
+// without asking. It reads the policy only when it's enrolled with a
+// device token and talks to the API over HTTPS. It applies no other
+// setting.
+var desktopAppApplies = map[string][]string{
+	"connection": {"mode"},
+	"security":   {"allowed_operators"},
+}
 
 // companionApplies are the settings, per group, that NeoDesk Companion
 // (installed with its MSI) applies from GET
@@ -50,14 +55,16 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 // the value in force comes from:
 //
 //	{<group>: {set, applied_by: "server"|"device", device_app_applies,
-//	  receiver_applies: [<field>...],
+//	  desktop_app_applies: [<field>...], receiver_applies: [<field>...],
 //	  timing: "server_minute"|"device_next_check",
 //	  fields: {<field>: {value, source: "organization"|"server"|"none",
 //	    server_value?, server_setting?: {label_key, href}}}}}
 //
-// device_app_applies is whether the full desktop app applies the group;
-// receiver_applies names the group's settings NeoDesk Companion applies
-// (companionApplies), [] for none. "none" is a setting without a rule:
+// desktop_app_applies names the group's settings NeoDesk Desktop
+// applies (desktopAppApplies), receiver_applies those NeoDesk Companion
+// applies (companionApplies), [] for none. device_app_applies is whether
+// the desktop app applies every setting of the group, for consoles that
+// read only that. "none" is a setting without a rule:
 // each device keeps its own. Only
 // block_direct_p2p has a server-wide setting, the connection strategy:
 // with "Always through the relay" no connection goes direct.
@@ -81,14 +88,12 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	out := goapi.NewObject()
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
-		appliedBy, timing, appApplies := "device", "device_next_check", desktopAppReadsPolicies
-		receiver := []any{}
-		for _, name := range companionApplies[group.Group] {
-			receiver = append(receiver, name)
-		}
+		appliedBy, timing := "device", "device_next_check"
+		desktop, receiver := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
 		if serverGroups[group.Group] {
-			appliedBy, timing, appApplies, receiver = "server", "server_minute", false, []any{}
+			appliedBy, timing, desktop, receiver = "server", "server_minute", []any{}, []any{}
 		}
+		whole := len(group.Fields) > 0 && len(desktop) == len(group.Fields)
 		fields := goapi.NewObject()
 		for _, name := range group.Fields {
 			field := goapi.NewObject("value", nil, "source", "none")
@@ -106,13 +111,23 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 		out.Set(group.Group, goapi.NewObject(
 			"set", values.Len() > 0,
 			"applied_by", appliedBy,
-			"device_app_applies", appApplies,
+			"device_app_applies", whole,
+			"desktop_app_applies", desktop,
 			"receiver_applies", receiver,
 			"timing", timing,
 			"fields", fields,
 		))
 	}
 	goapipath.WriteJSON(w, r, http.StatusOK, out)
+}
+
+// names is a list of setting names as JSON values, [] for none.
+func names(list []string) []any {
+	out := []any{}
+	for _, name := range list {
+		out = append(out, name)
+	}
+	return out
 }
 
 // relayOnly is the server's connection strategy as true for "Always

@@ -7,8 +7,9 @@ import (
 )
 
 // TestCompanionAppliesNamesRealSettings: every setting the console says the
-// receiver app applies is a setting of that group, so a renamed setting
-// can't leave the console naming one that no longer exists.
+// receiver app or the desktop app applies is a setting of that group,
+// named once, so a renamed setting can't leave the console naming one that
+// no longer exists.
 func TestCompanionAppliesNamesRealSettings(t *testing.T) {
 	fields := map[string]map[string]bool{}
 	for _, group := range api.PolicyFields() {
@@ -17,13 +18,17 @@ func TestCompanionAppliesNamesRealSettings(t *testing.T) {
 			fields[group.Group][name] = true
 		}
 	}
-	for group, names := range companionApplies {
-		if serverGroups[group] {
-			t.Errorf("%s is applied by the server, not by the receiver app", group)
-		}
-		for _, name := range names {
-			if !fields[group][name] {
-				t.Errorf("companionApplies names %s.%s, which is no policy setting", group, name)
+	for app, applies := range map[string]map[string][]string{"companionApplies": companionApplies, "desktopAppApplies": desktopAppApplies} {
+		for group, names := range applies {
+			if serverGroups[group] {
+				t.Errorf("%s: %s is applied by the server, not by a device app", app, group)
+			}
+			seen := map[string]bool{}
+			for _, name := range names {
+				if !fields[group][name] || seen[name] {
+					t.Errorf("%s names %s.%s, which is no policy setting or named twice", app, group, name)
+				}
+				seen[name] = true
 			}
 		}
 	}

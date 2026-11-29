@@ -32,6 +32,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
@@ -798,7 +799,11 @@ func (s *Service) Run(ctx context.Context) {
 			if s.o.Lease != nil && !s.o.Lease() {
 				continue
 			}
-			if _, _, err := s.RunIfDue(ctx); err != nil {
+			skip, _, err := s.RunIfDue(ctx)
+			if skip == nil || err != nil {
+				jobs.Ran(ctx, err)
+			}
+			if err != nil {
 				logging.Logf("backup", "Scheduled backup failed: %s", err.Error())
 			}
 		}

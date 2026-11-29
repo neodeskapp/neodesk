@@ -3,7 +3,7 @@
 This file is the release index for third-party material distributed with
 NeoDesk. It complements, but does not replace, the license text and notices
 required by each dependency. The copyright notice and the legal notice of the
-work NeoDesk is a modified version of are in `LICENSE`.
+work NeoDesk is a modified version of are in `NOTICE.md`.
 
 ## Source manifests
 

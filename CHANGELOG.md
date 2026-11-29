@@ -5,6 +5,177 @@
 
 ---
 
+## [3.6.20] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.19] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.18] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.17] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.16] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.15] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.14] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.13] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.12] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.11] — 2026-11-29
+
+### Added
+- Prometheus: the console has its own /metrics on its port (its HTTP
+  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
+  the server's. METRICS_LISTEN moves the server's /metrics to a port of
+  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
+  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+- Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
+  a PrometheusRule with NeoDesk's alerts (all off by default), scrape
+  annotations, a metrics port and every metrics setting as values.
+- contrib/monitoring: Grafana dashboards (overview, API, relay and
+  rendezvous, runtime and database), Prometheus alert rules with tests,
+  and a docker-compose example that runs Prometheus and Grafana next to
+  NeoDesk.
+
+### Fixed
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
+
+---
+
+## [3.6.10] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.9] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.8] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.7] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.6] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.5] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.4] — 2026-11-29
+
+### Added
+- Prometheus: /metrics is built on the Prometheus Go client and adds
+  the standard go_* and process_* metrics and neodesk_build_info. Every
+  existing metric keeps its name, type and labels. Each group of metrics
+  has its own setting (METRICS_ENABLED, METRICS_RUNTIME and more, see
+  env.example).
+- Prometheus: the API counts and times its requests by method, route
+  pattern and status class (neodesk_http_requests_total,
+  neodesk_http_request_duration_seconds). METRICS_HTTP_BUCKETS sets the
+  histogram's buckets.
+- Prometheus: metrics of the server's internals, each group with its own
+  setting: punch-hole and relay requests, their failures and how long
+  the server takes (METRICS_RENDEZVOUS), relayed bytes and session
+  lengths (METRICS_RELAY), statement times and the connection pool for
+  SQLite and PostgreSQL (METRICS_DB), sign-ins and 2FA failures
+  (METRICS_AUTH), published and dropped events (METRICS_EVENTS) and the
+  last run of background jobs (METRICS_JOBS).
+
+### Fixed
+- METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
+  /api/health/detail and /api/server/stats again. The API asked them
+  for credentials before the metrics rules were checked.
+- A scrape no longer queries the database each time: the banned count
+  is cached for 10 seconds.
+
+---
+
+## [3.6.3] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.2] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.6.1] — 2026-11-29
 
 ### Changed
@@ -489,3 +660,22 @@ Second release candidate, and the first as NeoDesk.
 [3.6.0-rc.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.6...v3.6.0-rc.7
 [3.6.0]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.0
 [3.6.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.6.1
+[3.6.2]: https://github.com/neodeskapp/neodesk/compare/v3.6.1...v3.6.2
+[3.6.3]: https://github.com/neodeskapp/neodesk/compare/v3.6.2...v3.6.3
+[3.6.4]: https://github.com/neodeskapp/neodesk/compare/v3.6.3...v3.6.4
+[3.6.5]: https://github.com/neodeskapp/neodesk/compare/v3.6.4...v3.6.5
+[3.6.6]: https://github.com/neodeskapp/neodesk/compare/v3.6.5...v3.6.6
+[3.6.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.6...v3.6.7
+[3.6.8]: https://github.com/neodeskapp/neodesk/compare/v3.6.7...v3.6.8
+[3.6.9]: https://github.com/neodeskapp/neodesk/compare/v3.6.8...v3.6.9
+[3.6.10]: https://github.com/neodeskapp/neodesk/compare/v3.6.9...v3.6.10
+[3.6.11]: https://github.com/neodeskapp/neodesk/compare/v3.6.10...v3.6.11
+[3.6.12]: https://github.com/neodeskapp/neodesk/compare/v3.6.11...v3.6.12
+[3.6.13]: https://github.com/neodeskapp/neodesk/compare/v3.6.12...v3.6.13
+[3.6.14]: https://github.com/neodeskapp/neodesk/compare/v3.6.13...v3.6.14
+[3.6.15]: https://github.com/neodeskapp/neodesk/compare/v3.6.14...v3.6.15
+[3.6.16]: https://github.com/neodeskapp/neodesk/compare/v3.6.15...v3.6.16
+[3.6.17]: https://github.com/neodeskapp/neodesk/compare/v3.6.16...v3.6.17
+[3.6.18]: https://github.com/neodeskapp/neodesk/compare/v3.6.17...v3.6.18
+[3.6.19]: https://github.com/neodeskapp/neodesk/compare/v3.6.18...v3.6.19
+[3.6.20]: https://github.com/neodeskapp/neodesk/compare/v3.6.19...v3.6.20

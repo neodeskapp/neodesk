@@ -1,0 +1,116 @@
+{{- $r := .Values.metrics.prometheusRule }}
+{{- if and .Values.metrics.enabled $r.enabled }}
+{{- include "neodesk.requireMonitoringCRDs" (dict "root" . "what" "metrics.prometheusRule") }}
+{{- $fullname := include "neodesk.fullname" . }}
+{{- $s := $r.selector | default (printf "namespace=%q, job=~%q" .Release.Namespace (printf "%s-metrics|%s/%s" $fullname .Release.Namespace $fullname)) }}
+{{- $relay := $r.relaySaturated }}
+{{- $mem := $r.memoryGrowth }}
+{{- $drop := $r.devicesDroppedOffline }}
+# NeoDesk alerts for this release. $labels and $value are
+# Prometheus templates, not Helm ones.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "neodesk.labels" . | nindent 4 }}
+    {{- with $r.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: neodesk
+      rules:
+        - alert: NeoDeskTargetDown
+          expr: |
+            up{ {{- $s -}} } == 0
+          for: {{ $r.targetDown.for }}
+          labels:
+            severity: critical
+          annotations:
+            summary: "NeoDesk target {{ "{{ $labels.instance }}" }} is down"
+            description: "Prometheus has not scraped {{ "{{ $labels.job }}" }} at {{ "{{ $labels.instance }}" }} for {{ $r.targetDown.for }}. The pod is gone, does not answer, or refuses the scrape (401 without the token)."
+        - alert: NeoDeskAPIErrorRate
+          expr: |
+            sum by (namespace, job) (rate(neodesk_http_requests_total{ {{- $s }}, status="5xx"}[5m]))
+              / sum by (namespace, job) (rate(neodesk_http_requests_total{ {{- $s -}} }[5m]))
+              > {{ $r.apiErrorRate.ratio }}
+          for: {{ $r.apiErrorRate.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk answers many HTTP requests with errors"
+            description: "{{ "{{ $value | humanizePercentage }}" }} of the HTTP requests of {{ "{{ $labels.job }}" }} ended in a 5xx over the last {{ $r.apiErrorRate.for }}."
+        - alert: NeoDeskAPILatencyHigh
+          expr: |
+            histogram_quantile(0.95,
+              sum by (namespace, job, le) (rate(neodesk_http_request_duration_seconds_bucket{ {{- $s -}} }[5m])))
+              > {{ $r.apiLatency.seconds }}
+          for: {{ $r.apiLatency.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk answers HTTP requests slowly"
+            description: "95% of the HTTP requests of {{ "{{ $labels.job }}" }} take up to {{ "{{ $value | humanizeDuration }}" }}, more than {{ $r.apiLatency.seconds }} s, for {{ $r.apiLatency.for }}."
+        - alert: NeoDeskDevicesDroppedOffline
+          expr: |
+            sum by (namespace, job) (neodesk_peers_online{ {{- $s -}} })
+              < (1 - {{ $drop.ratio }}) * sum by (namespace, job) (neodesk_peers_online{ {{- $s -}} } offset 15m)
+            and sum by (namespace, job) (neodesk_peers_online{ {{- $s -}} } offset 15m) >= {{ $drop.minDevices }}
+          for: {{ $drop.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "Many NeoDesk devices went offline"
+            description: "{{ "{{ $value }}" }} devices are online on {{ "{{ $labels.job }}" }}, more than {{ mulf $drop.ratio 100 }}% fewer than 15 minutes before. A network outage, or the signal port can't be reached."
+        - alert: NeoDeskRelaySaturated
+          expr: |
+            rate(neodesk_bandwidth_throttle_hits_total{ {{- $s -}} }[5m]) > {{ $relay.throttleHitsPerSecond }}
+            {{- if $relay.maxSessions }}
+            or neodesk_relay_active_sessions{ {{- $s -}} } > {{ $relay.ratio }} * {{ int64 $relay.maxSessions }}
+            {{- end }}
+          for: {{ $relay.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk relay on {{ "{{ $labels.instance }}" }} is near its limit"
+            description: "The relay on {{ "{{ $labels.instance }}" }} throttles relay bandwidth more than {{ $relay.throttleHitsPerSecond }} times per second{{ if $relay.maxSessions }} or carries more than {{ mulf $relay.ratio 100 }}% of {{ int64 $relay.maxSessions }} sessions{{ end }}, for {{ $relay.for }}."
+        - alert: NeoDeskClientAPIRateLimited
+          expr: |
+            sum by (namespace, job, limit) (rate(neodesk_client_api_dropped_total{ {{- $s -}} }[5m]))
+              > {{ $r.clientAPIRateLimited.droppedPerSecond }}
+          for: {{ $r.clientAPIRateLimited.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk drops client API requests at the {{ "{{ $labels.limit }}" }} limit"
+            description: "The client API of {{ "{{ $labels.job }}" }} drops {{ "{{ $value | humanize }}" }} requests a second at the {{ "{{ $labels.limit }}" }} rate limit. Many clients behind one address, or one device calling too often."
+        - alert: NeoDeskMemoryGrowth
+          expr: |
+            (
+              process_resident_memory_bytes{ {{- $s -}} }
+                > (1 + {{ $mem.ratio }}) * (process_resident_memory_bytes{ {{- $s -}} } offset 6h)
+              and process_resident_memory_bytes{ {{- $s -}} } > {{ int64 $mem.minBytes }}
+            )
+            {{- if $mem.limitBytes }}
+            or predict_linear(process_resident_memory_bytes{ {{- $s -}} }[6h], 4 * 3600) > {{ int64 $mem.limitBytes }}
+            {{- end }}
+          for: {{ $mem.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk memory on {{ "{{ $labels.instance }}" }} keeps growing"
+            description: "{{ "{{ $labels.instance }}" }} uses {{ "{{ $value | humanize1024 }}" }}B of memory, {{ mulf $mem.ratio 100 }}% more than 6 hours before{{ if $mem.limitBytes }}, or at this rate it reaches {{ int64 $mem.limitBytes }} bytes within 4 hours{{ end }}."
+        - alert: NeoDeskJobFailing
+          expr: |
+            neodesk_job_last_run_success{ {{- $s -}} } == 0
+          for: {{ $r.jobFailing.for }}
+          labels:
+            severity: warning
+          annotations:
+            summary: "NeoDesk job {{ "{{ $labels.name }}" }} fails"
+            description: "The last run of the background job {{ "{{ $labels.name }}" }} on {{ "{{ $labels.instance }}" }} failed, for {{ $r.jobFailing.for }}. The server log names the error."
+        {{- with $r.additionalRules }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+{{- end }}

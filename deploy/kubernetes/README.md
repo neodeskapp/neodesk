@@ -25,13 +25,36 @@ explains how the replicas share the work.
      --from-literal=API_KEY="$(openssl rand -hex 32)" \
      --from-literal=SESSION_SECRET="$(openssl rand -hex 32)" \
      --from-literal=JWT_SECRET="$(openssl rand -hex 32)" \
-     --from-literal=REMOTE_TARGET_VAULT_KEY="$(openssl rand -hex 32)"
+     --from-literal=REMOTE_TARGET_VAULT_KEY="$(openssl rand -hex 32)" \
+     --from-literal=METRICS_TOKEN="$(openssl rand -hex 32)"
    ```
 
    Keep these values: a new `SESSION_SECRET` signs everyone out, a new
    `REMOTE_TARGET_VAULT_KEY` makes stored target passwords unreadable.
 3. `kubectl -n neodesk apply -f neodesk.yaml`
 
+## Prometheus
+
+Each pod serves `/metrics` on 21121 and the console's on 3375. They answer
+only callers with the bearer token `METRICS_TOKEN` from the Secret, an
+address in `METRICS_IP_ALLOWLIST`, or an API key with the metrics.view
+permission. To add the token to a Secret made without it:
+
+```sh
+kubectl -n neodesk patch secret neodesk-secrets --type merge \
+  -p "{\"stringData\":{\"METRICS_TOKEN\":\"$(openssl rand -hex 32)\"}}"
+kubectl -n neodesk rollout restart deployment/neodesk
+```
+
+With the Prometheus Operator, `kubectl -n neodesk apply -f monitoring.yaml`
+adds the Service `neodesk-metrics`, a ServiceMonitor that sends the token,
+and the NeoDesk alerts as a PrometheusRule. Change the label
+`release: kube-prometheus-stack` in it to the one your Prometheus picks
+monitors and rules by. A Prometheus that scrapes by annotations sends no
+token: put `METRICS_IP_ALLOWLIST` with its pod network in the Secret
+instead. The Helm chart's README lists all metrics settings.
+
 ## After a chart change
 
-Run `deploy/kubernetes/render.sh` (it needs `helm`) and commit `neodesk.yaml`.
+Run `deploy/kubernetes/render.sh` (it needs `helm`) and commit `neodesk.yaml`
+and `monitoring.yaml`.

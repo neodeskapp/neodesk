@@ -7,12 +7,14 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/codec"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 )
 
@@ -89,6 +91,8 @@ func TestTheReporterHearsStartEndAndBytesOfATCPSession(t *testing.T) {
 	srv := New(cfg)
 	srv.SetTicketClaims(registry)
 	srv.SetSessionReporter(rep)
+	mc := metrics.New(metrics.Settings{Relay: true})
+	srv.SetMetrics(mc.Relay())
 	if err := srv.Start(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -148,5 +152,15 @@ func TestTheReporterHearsStartEndAndBytesOfATCPSession(t *testing.T) {
 	got := rep.ended[uuid]
 	if got.BytesFromFirst != int64(len(fromFirst)) || got.BytesFromSecond != int64(len(fromSecond)) {
 		t.Fatalf("stats %+v, want %d from first and %d from second", got, len(fromFirst), len(fromSecond))
+	}
+	// The metrics count the same bytes and one ended session
+	var out bytes.Buffer
+	if err := mc.WritePrometheus(&out); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"neodesk_relay_bytes_total 1300\n", "neodesk_relay_session_duration_seconds_count 1\n"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("metrics lack %q:\n%s", want, out.String())
+		}
 	}
 }

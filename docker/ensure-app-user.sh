@@ -47,13 +47,15 @@ ensure_neodesk_user() {
         exit 1
     fi
 
+    # A PGID or PUID the image already has (Unraid's 100, the group
+    # "users") is shared with it (-o): only the number decides who may
+    # write the folders on the host.
     if [ "$current_gid" != "$PGID" ]; then
         existing_group=$(getent group "$PGID" 2>/dev/null | cut -d: -f1)
         if [ -n "$existing_group" ] && [ "$existing_group" != "neodesk" ]; then
-            echo "ERROR: PGID ${PGID} already used by group '${existing_group}'" >&2
-            exit 1
+            echo "App user: PGID ${PGID} is also the image's group '${existing_group}'"
         fi
-        groupmod -g "$PGID" neodesk || {
+        groupmod -o -g "$PGID" neodesk || {
             echo "ERROR: failed to set neodesk GID to ${PGID}" >&2
             exit 1
         }
@@ -61,11 +63,10 @@ ensure_neodesk_user() {
 
     existing_user=$(getent passwd "$PUID" 2>/dev/null | cut -d: -f1)
     if [ -n "$existing_user" ] && [ "$existing_user" != "neodesk" ]; then
-        echo "ERROR: PUID ${PUID} already used by user '${existing_user}'" >&2
-        exit 1
+        echo "App user: PUID ${PUID} is also the image's user '${existing_user}'"
     fi
 
-    usermod -u "$PUID" -g "$PGID" neodesk || {
+    usermod -o -u "$PUID" -g "$PGID" neodesk || {
         echo "ERROR: failed to set neodesk UID/GID to ${PUID}:${PGID}" >&2
         exit 1
     }

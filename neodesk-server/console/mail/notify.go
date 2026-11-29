@@ -43,6 +43,7 @@ var englishMailWords = map[string]string{
 	"device_detail.folder":             "Folder",
 	"mail.link_hint":                   "If the button doesn't work, copy this link into your browser:",
 	"mail.unsubscribe":                 "Turn these mails off",
+	"branding.powered_by_neodesk":      "Powered by NeoDesk",
 	"mail.footer_sent_named":           "Sent by {server} at {host}.",
 	"mail.footer_sent_named_nohost":    "Sent by {server}.",
 	"mail.footer_sent_default":         "Sent by the server at {host}, which runs NeoDesk.",

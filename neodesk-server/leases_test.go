@@ -37,15 +37,15 @@ func (c *cleanupCounter) CleanupOldAvailabilityEvents(time.Duration) (int64, err
 // cleanup leases deletes nothing; a lone instance deletes.
 func TestCleanupLoopsRunOnlyOnTheLeaseHolder(t *testing.T) {
 	other := &cleanupCounter{}
-	cleanupConnectionSessions(other, noLease{})
-	cleanupAvailabilityHistory(other, noLease{})
+	cleanupConnectionSessions(other, noLease{}, nil)
+	cleanupAvailabilityHistory(other, noLease{}, nil)
 	if other.sessions != 0 || other.availability != 0 {
 		t.Errorf("without the leases: %d session and %d availability cleanups, want none", other.sessions, other.availability)
 	}
 
 	solo := &cleanupCounter{}
-	cleanupConnectionSessions(solo, cluster.Solo{})
-	cleanupAvailabilityHistory(solo, cluster.Solo{})
+	cleanupConnectionSessions(solo, cluster.Solo{}, nil)
+	cleanupAvailabilityHistory(solo, cluster.Solo{}, nil)
 	if solo.sessions != 1 || solo.availability != 1 {
 		t.Errorf("alone: %d session and %d availability cleanups, want one each", solo.sessions, solo.availability)
 	}

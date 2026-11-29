@@ -149,7 +149,8 @@ func TestEveryMail(t *testing.T) {
 		buf.Write(brandmail.Inline(brandmail.Branding{Server: "x"})[0].Data) // the mark, a PNG
 		return buf.Bytes(), "image/png"
 	}
-	for _, brand := range []brandmail.Branding{{Server: "NeoDesk"}, {Server: "Acme IT", Accent: "#0f766e"}} {
+	// NeoDesk mode, and custom mode, where every mail carries the badge
+	for _, brand := range []brandmail.Branding{{Server: "NeoDesk"}, {Server: "Acme IT", Accent: "#0f766e", PoweredBy: true}} {
 		if brand.Server == "Acme IT" {
 			brand.LogoImage, brand.LogoType = logo()
 		}
@@ -271,5 +272,41 @@ func checkMail(t *testing.T, name, kind, lang string, brand brandmail.Branding, 
 	// Codes stay out of the subject
 	if strings.Contains(subject, "9H83") {
 		t.Errorf("%s: the code is in the subject", name)
+	}
+	checkBadge(t, name, lang, brand, p)
+}
+
+// poweredByLabels is "Powered by NeoDesk" as the language files have it.
+var poweredByLabels = map[string]string{"en": "Powered by NeoDesk", "de": "Betrieben mit NeoDesk", "ar": "مدعوم من NeoDesk"}
+
+// checkBadge: a server with a branding of its own (custom mode) carries
+// the "Powered by NeoDesk" badge under every mail, as two images with the
+// words in the reader's language as their alternative text in the HTML
+// part and as the last line of the text part. NeoDesk's own mails carry
+// none.
+func checkBadge(t *testing.T, name, lang string, brand brandmail.Branding, p parsed) {
+	t.Helper()
+	label := poweredByLabels[lang]
+	inHTML := strings.Contains(p.html, `<a class="nd-badge`)
+	inText := strings.HasSuffix(strings.TrimSpace(p.text), label+", https://neode.sk")
+	carriesLight, carriesDark := p.images["powered-by-light@neodesk"] != "", p.images["powered-by-dark@neodesk"] != ""
+	if !brand.PoweredBy {
+		if inHTML || carriesLight || carriesDark || strings.Contains(p.text, "neode.sk") || strings.Contains(p.html, "neode.sk") {
+			t.Errorf("%s: a mail of NeoDesk mode carries the badge (html %v, images %v %v)", name, inHTML, carriesLight, carriesDark)
+		}
+		return
+	}
+	if !inHTML || !inText || !carriesLight || !carriesDark {
+		t.Errorf("%s: badge in the HTML %v, as the last text line %v, light image %v, dark image %v", name, inHTML, inText, carriesLight, carriesDark)
+	}
+	if got := strings.Count(p.html, ` alt="`+label+`"`); got != 2 {
+		t.Errorf("%s: %d images with the alternative text %q, want 2", name, got, label)
+	}
+	if !strings.Contains(p.html, `href="https://neode.sk"`) {
+		t.Errorf("%s: the badge does not link to neode.sk", name)
+	}
+	// It is the last thing in the mail: after the footer and its links
+	if at, last := strings.Index(p.html, `<a class="nd-badge`), strings.LastIndex(p.html, `class="nd-muted"`); at < last {
+		t.Errorf("%s: footer text follows the badge", name)
 	}
 }

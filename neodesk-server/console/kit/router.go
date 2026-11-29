@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // Middleware wraps a handler.
@@ -328,6 +329,10 @@ func (rt *Router) Serve(w http.ResponseWriter, r *http.Request) bool {
 		if err != nil {
 			rt.refuseParam(w, r, err)
 			return true
+		}
+		if !entry.prefix {
+			// The route label of the HTTP metrics: the pattern, not the path
+			metrics.SetRoute(r.Context(), entry.Path)
 		}
 		state := &routeState{mount: entry.Mount, written: written}
 		attempt := r.WithContext(context.WithValue(r.Context(), routeKey{}, state))

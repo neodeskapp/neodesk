@@ -85,6 +85,7 @@ func (b *Bus) forward(evt Event) {
 	select {
 	case out <- p:
 	default:
+		b.droppedCluster.Add(1)
 		log.Printf("[events] Dropped event %s for the other instances, the queue is full", evt.Type)
 	}
 }

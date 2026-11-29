@@ -505,6 +505,7 @@ func (h *handlers) totpVerify(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "TOTP verify error:", err)
 		return
 	}
+	h.authn.CountSecondFactor(verified)
 	if !verified {
 		h.wrongCode(r, sess, who)
 		if err := h.audit(r, userID, "totp_failed", "Method: "+method); err != nil {

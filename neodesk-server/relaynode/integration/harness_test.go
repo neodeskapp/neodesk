@@ -139,7 +139,7 @@ func freePorts(t *testing.T, tcp, udp []int) int {
 		var open []io.Closer
 		ok := true
 		for _, o := range tcp {
-			ln, err := net.Listen("tcp", fmt.Sprintf(":%d", base+o))
+			ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", base+o))
 			if err != nil {
 				ok = false
 				break
@@ -150,7 +150,7 @@ func freePorts(t *testing.T, tcp, udp []int) int {
 			if !ok {
 				break
 			}
-			pc, err := net.ListenPacket("udp", fmt.Sprintf(":%d", base+o))
+			pc, err := net.ListenPacket("udp", fmt.Sprintf("127.0.0.1:%d", base+o))
 			if err != nil {
 				ok = false
 				break

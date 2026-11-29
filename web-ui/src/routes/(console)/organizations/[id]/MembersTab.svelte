@@ -132,7 +132,10 @@
 	]);
 </script>
 
-{#snippet nameCell(m: OrgUser)}<User user={m.username} avatar />{#if !m.server_user_id}
+{#snippet nameCell(m: OrgUser)}<User
+		user={m.server_user_id ? { id: m.server_user_id, username: m.username } : m.username}
+		avatar
+	/>{#if !m.server_user_id}
 		<Tag label={t('organizations.client_signin')} />{/if}{#if m.display_name}<span class="cell-sub"
 			>{m.display_name}</span
 		>{/if}{/snippet}

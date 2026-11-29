@@ -216,13 +216,28 @@ export async function listMySessions(
 
 /* ── Profile pictures for the "who" column ── */
 
-/** Account id → picture version, for everyone who has a picture (any signed-in person) */
-export async function listAvatarVersions(signal?: AbortSignal): Promise<Map<string, string>> {
+/** One account with a picture: its id, username and picture version */
+export interface AvatarEntry {
+	id: string;
+	username: string;
+	version: string;
+}
+
+/** Everyone who has a picture (any signed-in person) */
+export async function listAvatarEntries(signal?: AbortSignal): Promise<AvatarEntry[]> {
 	const out = await api(
 		wrapped(
 			v.looseObject({
 				users: v.optional(
-					v.nullable(v.array(v.looseObject({ id: v.union([v.number(), v.string()]), avatar_version: Str }))),
+					v.nullable(
+						v.array(
+							v.looseObject({
+								id: v.union([v.number(), v.string()]),
+								username: v.optional(v.nullable(v.string())),
+								avatar_version: Str
+							})
+						)
+					),
 					null
 				)
 			})
@@ -230,7 +245,12 @@ export async function listAvatarVersions(signal?: AbortSignal): Promise<Map<stri
 		'/api/users/avatars',
 		{ signal }
 	);
-	return new Map(
-		(out.users ?? []).filter((u) => u.avatar_version).map((u) => [String(u.id), u.avatar_version])
-	);
+	return (out.users ?? [])
+		.filter((u) => u.avatar_version)
+		.map((u) => ({ id: String(u.id), username: u.username ?? '', version: u.avatar_version }));
+}
+
+/** Account id → picture version, for everyone who has a picture (any signed-in person) */
+export async function listAvatarVersions(signal?: AbortSignal): Promise<Map<string, string>> {
+	return new Map((await listAvatarEntries(signal)).map((e) => [e.id, e.version]));
 }

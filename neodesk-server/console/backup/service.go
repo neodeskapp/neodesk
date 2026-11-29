@@ -29,9 +29,12 @@ const (
 // LoadBranding fills its cache from the database again after a restore
 // replaced branding_config.
 type Branding interface {
-	GetBranding() *branding.Object
+	StoredBranding() *branding.Object
 	SaveBranding(ctx context.Context, updates any) error
 	LoadBranding(ctx context.Context) *branding.Object
+	// DeriveMode gives the server the branding mode its stored settings
+	// stand for.
+	DeriveMode(ctx context.Context) string
 }
 
 // Avatars is the part of the avatar service a restore needs: it keeps a
@@ -783,8 +786,18 @@ func (s *Service) importDump(ctx context.Context, dump any, keep func(string) bo
 			consoleTables++
 		}
 	}
-	if s.o.Branding != nil && slices.Contains(r.Restored, "branding_config") {
-		s.o.Branding.LoadBranding(ctx)
+	// The branding mode is a row of server_config. A restore that brought
+	// server_config brought the mode, or none from a backup older than the
+	// mode, which the load then derives. A restore of the console's
+	// settings alone gets the mode those settings stand for.
+	if s.o.Branding != nil {
+		switch {
+		case slices.Contains(r.Restored, "server_config"):
+			s.o.Branding.LoadBranding(ctx)
+		case slices.Contains(r.Restored, "branding_config"):
+			s.o.Branding.LoadBranding(ctx)
+			s.o.Branding.DeriveMode(ctx)
+		}
 	}
 	if slices.Contains(r.Restored, "users") || slices.Contains(r.Restored, "user_avatars") {
 		s.forgetPictures()

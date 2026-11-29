@@ -190,3 +190,28 @@ func TestAPIListenerServesThroughTheGate(t *testing.T) {
 		}
 	}
 }
+
+// Prometheus on another host with METRICS_TOKEN keeps the metrics routes,
+// and only those; a wrong token gets the client API.
+func TestMetricsTokenKeepsTheMetricsRoutes(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.MetricsToken = "scrape-secret-1"
+	s := outsideServer(t, cfg)
+	good := http.Header{"Authorization": {"Bearer scrape-secret-1"}}
+	bad := http.Header{"Authorization": {"Bearer scrape-secret-2"}}
+	for _, c := range []struct {
+		target string
+		header http.Header
+		want   string
+	}{
+		{"/metrics", good, "api"},
+		{"/api/health/detail", good, "api"},
+		{"/api/peers", good, "client"},
+		{"/metrics", bad, "client"},
+		{"/metrics", nil, "client"},
+	} {
+		if got := gateResult(t, s, "GET", c.target, "203.0.113.9:9000", c.header); got != c.want {
+			t.Errorf("GET %s with %v answered by %q, want %q", c.target, c.header, got, c.want)
+		}
+	}
+}
