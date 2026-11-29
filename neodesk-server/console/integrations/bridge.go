@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"strconv"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -102,6 +103,22 @@ func (s *Service) translate(ctx context.Context, ev events.Event) (Event, bool) 
 		out.Type, out.Device, out.Link = SessionEnded, device(host), DeviceLink(host)
 		out.Data = map[string]any{"session_id": sid, "from_id": peer, "username": user}
 		out.Key = "session.ended:" + sid
+	case events.EventWorkflowAlert, events.EventWorkflowMessage:
+		out.Type = WorkflowMessage
+		if ev.Type == events.EventWorkflowAlert {
+			out.Type = WorkflowAlert
+		}
+		out.Subject, out.OrganizationID, out.Link = d["workflow"], d["org_id"], WorkflowsLink()
+		data := map[string]any{"workflow_id": d["workflow_id"], "workflow": d["workflow"], "step": d["step"],
+			"message": d["message"], "devices": d["devices"], "started_by": d["started_by"], "channels": []string{}}
+		if out.Type == WorkflowAlert {
+			data["severity"] = d["severity"]
+		}
+		if d["channels"] != "" {
+			data["channels"] = strings.Split(d["channels"], ",")
+		}
+		out.Data = data
+		return out, true
 	default:
 		return out, false
 	}

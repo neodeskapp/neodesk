@@ -237,7 +237,9 @@ func (s *Service) apply(ctx context.Context, t *Target, in Input, opened Opened)
 		}
 		t.Events = events
 	}
-	if len(t.Events) == 0 {
+	// A channel may subscribe to nothing: it then gets only what names
+	// it (an alert rule's recipients, a workflow step).
+	if len(t.Events) == 0 && t.Kind == KindWebhook {
 		return invalid("events", "Pick at least one event.")
 	}
 	if in.ScopeType != nil {

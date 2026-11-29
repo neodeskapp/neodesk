@@ -28,6 +28,10 @@ const (
 	SessionEnded         Type = "session.ended"
 	QuickSupportFeedback Type = "quick_support.feedback"
 	ChatWaiting          Type = "chat.waiting"
+	// WorkflowAlert and WorkflowMessage are the "Send alert" and "Send
+	// message" steps of a fleet workflow.
+	WorkflowAlert   Type = "workflow.alert"
+	WorkflowMessage Type = "workflow.message"
 	// WebhookTest is what the test button sends. It goes to the one
 	// integration tested and can't be subscribed to.
 	WebhookTest Type = "webhook.test"
@@ -42,6 +46,7 @@ var Types = []Type{
 	TicketCreated, TicketChanged, TicketCommented, TicketClosed,
 	SessionStarted, SessionEnded,
 	QuickSupportFeedback, ChatWaiting,
+	WorkflowAlert, WorkflowMessage,
 }
 
 // KnownType reports whether t is one of Types.
@@ -116,6 +121,7 @@ func ChatLink(conv string) string { return "/chat?c=" + queryEscape(conv) }
 func HelpRequestsLink() string    { return "/help-requests" }
 func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
+func WorkflowsLink() string       { return "/fleet?tab=builder" }
 
 // IntegrationsLink is Alerts and automation until the console has a page
 // for integrations.

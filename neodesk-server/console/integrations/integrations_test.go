@@ -614,6 +614,31 @@ func TestBridgeQueuesServerEvents(t *testing.T) {
 	})
 }
 
+// TestBridgeQueuesWorkflowNotices: the "Send alert" and "Send message"
+// steps of a workflow become workflow.alert and workflow.message, with the
+// channels the step names as a list.
+func TestBridgeQueuesWorkflowNotices(t *testing.T) {
+	each(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db, &clock{t: time.Unix(1_800_000_000, 0)}, &audit{})
+		alert, ok := s.translate(context.Background(), events.Event{Type: events.EventWorkflowAlert, Data: map[string]string{
+			"workflow_id": "7", "workflow": "Disk watch", "step": "Tell ops", "message": "Disk nearly full", "severity": "critical",
+			"devices": "A, B", "channels": "ch_1,ch_2", "org_id": "org-a", "started_by": "alice"}})
+		if !ok || alert.Type != WorkflowAlert || alert.Subject != "Disk watch" || alert.OrganizationID != "org-a" || alert.Link != "/fleet?tab=builder" {
+			t.Fatalf("alert: %v %+v", ok, alert)
+		}
+		if ch, _ := alert.Data["channels"].([]string); len(ch) != 2 || ch[1] != "ch_2" || alert.Data["severity"] != "critical" || alert.Data["message"] != "Disk nearly full" {
+			t.Errorf("alert data: %+v", alert.Data)
+		}
+		msg, ok := s.translate(context.Background(), events.Event{Type: events.EventWorkflowMessage, Data: map[string]string{"workflow": "Disk watch", "message": "Done"}})
+		if _, has := msg.Data["severity"]; !ok || msg.Type != WorkflowMessage || has {
+			t.Fatalf("message: %v %+v", ok, msg)
+		}
+		if ch, _ := msg.Data["channels"].([]string); ch == nil || len(ch) != 0 {
+			t.Errorf("no pick should be an empty list: %#v", msg.Data["channels"])
+		}
+	})
+}
+
 func TestPruneKeepsWhatWaits(t *testing.T) {
 	each(t, func(t *testing.T, db *store.DB) {
 		c := &clock{t: time.Unix(1_800_000_000, 0)}

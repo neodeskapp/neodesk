@@ -158,6 +158,8 @@ var titles = map[integrations.Type]string{
 	integrations.QuickSupportFeedback: "quick_support_feedback",
 	integrations.ChatWaiting:          "chat_waiting",
 	integrations.WebhookTest:          "test",
+	integrations.WorkflowAlert:        "workflow_alert",
+	integrations.WorkflowMessage:      "workflow_message",
 }
 
 // HasTitle reports whether an event type has a message of its own.
@@ -302,8 +304,7 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		m.Text = str(data["message"])
 	case integrations.WebhookTest:
 		m.Text = w.say("channels.msg.test_text", vars...)
-	case WorkflowAlert, WorkflowMessage:
-		key, known = strings.ReplaceAll(string(ev.Type), ".", "_"), true
+	case integrations.WorkflowAlert, integrations.WorkflowMessage:
 		m.Text = str(data["message"])
 		severity()
 		fact("devices", str(data["devices"]))
@@ -325,11 +326,3 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 	}
 	return m
 }
-
-// The events of fleet workflows' "Send alert" and "Send message" steps.
-// The core lists them once the workflows publish them; Compose knows them
-// already.
-const (
-	WorkflowAlert   integrations.Type = "workflow.alert"
-	WorkflowMessage integrations.Type = "workflow.message"
-)
