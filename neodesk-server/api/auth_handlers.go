@@ -1594,7 +1594,26 @@ func redactPathSegment(p string) string {
 // authMiddleware replaces the old apiKeyMiddleware.
 // It authenticates every request and attaches role + username to the context.
 // Public endpoints are excluded from authentication.
+//
+// The routes behind metricsGuard (outside.go metricsPaths) pass on
+// unchecked: the guard lets METRICS_PUBLIC, METRICS_IP_ALLOWLIST and
+// METRICS_TOKEN through and checks everyone else with
+// authMiddlewareStrict and metrics.view. Asking for credentials here
+// first turned the allowlist and METRICS_PUBLIC away.
 func (s *Server) authMiddleware(next http.Handler) http.Handler {
+	strict := s.authMiddlewareStrict(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if metricsPaths[r.URL.Path] {
+			next.ServeHTTP(w, r)
+			return
+		}
+		strict.ServeHTTP(w, r)
+	})
+}
+
+// authMiddlewareStrict is authMiddleware for every path, the metrics
+// routes included.
+func (s *Server) authMiddlewareStrict(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Log incoming HTTP requests. SECURITY (audit fix L-04, 2026-04-10):
 		//   - skip noisy public probes (heartbeat / sysinfo / metrics / health)

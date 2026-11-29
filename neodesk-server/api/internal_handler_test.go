@@ -792,7 +792,9 @@ func TestNoCredentialPathsMatchAuthMiddleware(t *testing.T) {
 
 	srv, _ := newInternalServer(t, nil)
 	var reached bool
-	chain := srv.authMiddleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached = true }))
+	// The metrics routes pass authMiddleware for metricsGuard to check;
+	// the list of public paths is authMiddlewareStrict's
+	chain := srv.authMiddlewareStrict(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached = true }))
 	for _, path := range sorted {
 		for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 			reached = false

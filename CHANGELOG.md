@@ -1,7 +1,18 @@
 ## [Unreleased]
 
-### Changed
-- _(none yet)_
+### Added
+- Prometheus: /metrics is built on the Prometheus Go client and adds
+  the standard go_* and process_* metrics and neodesk_build_info. Every
+  existing metric keeps its name, type and labels. Each group of metrics
+  has its own setting (METRICS_ENABLED, METRICS_RUNTIME and more, see
+  env.example).
+
+### Fixed
+- METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
+  /api/health/detail and /api/server/stats again. The API asked them
+  for credentials before the metrics rules were checked.
+- A scrape no longer queries the database each time: the banned count
+  is cached for 10 seconds.
 
 ---
 

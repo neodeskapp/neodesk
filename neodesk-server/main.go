@@ -37,7 +37,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/productversion"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
-	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/reload"
@@ -587,8 +586,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	}
 
 	// Initialize metrics collector
-	mc := metrics.NewCollector()
-	log.Printf("Prometheus metrics available at /metrics")
+	mc := newMetricsCollector(cfg)
 
 	// Initialize config reload handler (SIGHUP on Unix, admin command on Windows)
 	reloadHandler := reload.NewHandler()
@@ -748,7 +746,9 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		apiSrv.SetBandwidthLimiter(bwLimiter)
 		apiSrv.SetAuditLogger(auditLogger)
 		apiSrv.SetEventBus(sig.EventBus())
-		apiSrv.SetMetrics(mc)
+		if mc != nil {
+			apiSrv.SetMetrics(mc)
+		}
 		apiSrv.SetReadiness(clusterRT.ready)
 		apiSrv.SetFleetLease(func() bool { return clusterRT.leases.Held(leaseFleetScheduler) })
 		apiSrv.SetJWTManager(jwtManager)
