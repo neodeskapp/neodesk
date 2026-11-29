@@ -32,6 +32,7 @@ const requires = `{` +
 	`"remote_target.test":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"user.create":[{"permission":"user.view","reason":"users_page"}],` +
 	`"user.delete":[{"permission":"user.view","reason":"users_page"}],` +
+	`"user.personal_data":[{"permission":"user.view","reason":"users_page"}],` +
 	`"cdap.terminal":[{"permission":"cdap.command","reason":"cdap_terminal_command"}],` +
 	`"mesh.terminal":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"mesh.files":[{"permission":"device.view","reason":"devices_page"}],` +

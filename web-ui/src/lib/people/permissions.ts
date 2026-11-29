@@ -89,6 +89,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 			'user.delete',
 			'user.security',
 			'user.impersonate',
+			'user.personal_data',
 			'org.create',
 			'org.edit',
 			'org.delete',

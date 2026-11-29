@@ -26,6 +26,7 @@ func TestPermissionNeedsNameWhatTheCodeMakesTrue(t *testing.T) {
 		"remote_target.test":     view,
 		"user.create":            {{"user.view", "users_page"}},
 		"user.delete":            {{"user.view", "users_page"}},
+		"user.personal_data":     {{"user.view", "users_page"}},
 		"billing.export":         {{"billing.view", "billing_page"}},
 		"cdap.terminal":          {{"cdap.command", "cdap_terminal_command"}},
 		"mesh.terminal":          view,
