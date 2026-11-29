@@ -52,6 +52,8 @@ type Collector struct {
 	settings  Settings
 	reg       *prometheus.Registry
 
+	http *HTTPMetrics // nil while HTTP is off
+
 	serverOnce sync.Once
 	server     *serverCollector
 	// ClientAPIDropsAddress and ClientAPIDropsDevice count client API
@@ -84,6 +86,9 @@ func New(s Settings) *Collector {
 			collectors.NewGoCollector(),
 			collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		)
+	}
+	if s.HTTP {
+		c.http = newHTTPMetrics(c.reg, s.HTTPBuckets)
 	}
 	return c
 }

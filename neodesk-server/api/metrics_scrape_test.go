@@ -1,6 +1,8 @@
 package api
 
 import (
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -109,4 +111,58 @@ func TestMetricsAllowlistReachesTheGuard(t *testing.T) {
 			}
 		}
 	}
+}
+
+// The API's listener counts requests by route pattern: requests for many
+// device IDs, answered or refused, make one series of /api/peers/{id}.
+func TestAPIHTTPMetricsUseTheRoutePattern(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.APIPort = 19961
+	cfg.MetricsPublic = true
+	database := testSetupDB(t)
+	defer database.Close()
+	srv := New(cfg, database, peer.NewMap(), nil, "1.0.0-test")
+	srv.SetMetrics(metrics.NewCollector())
+	if err := srv.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Stop()
+	time.Sleep(100 * time.Millisecond)
+	base := fmt.Sprintf("http://127.0.0.1:%d", cfg.APIPort)
+	for _, id := range []string{"DEVICE111", "DEVICE222", "DEVICE333"} {
+		if resp, err := http.Get(base + "/api/peers/" + id); err == nil {
+			resp.Body.Close()
+		}
+		if resp, err := testAuthGet(base + "/api/peers/" + id); err == nil {
+			resp.Body.Close()
+		}
+	}
+	resp, err := http.Get(base + "/metrics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	body := string(raw)
+	if strings.Contains(body, "DEVICE111") {
+		t.Errorf("a device ID is in the metrics:\n%s", body)
+	}
+	for _, want := range []string{
+		`neodesk_http_requests_total{method="GET",route="/api/peers/{id}",status="4xx"} 6`,
+		`neodesk_http_request_duration_seconds_count{method="GET",route="/api/peers/{id}"} 6`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("metrics lack %s:\n%s", want, grepLines(body, "neodesk_http_"))
+		}
+	}
+}
+
+func grepLines(body, prefix string) string {
+	var out []string
+	for _, l := range strings.Split(body, "\n") {
+		if strings.HasPrefix(l, prefix) {
+			out = append(out, l)
+		}
+	}
+	return strings.Join(out, "\n")
 }

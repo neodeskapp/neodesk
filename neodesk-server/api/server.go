@@ -916,7 +916,14 @@ func (s *Server) routes() *http.ServeMux {
 // The route table is built on the first call to this method,
 // InternalHandler or Start, so call it after the Set and Init methods.
 func (s *Server) ListenerHandler() http.Handler {
-	return s.deviceChatGate(s.secureEnvelopeMiddleware(s.authMiddleware(s.mux.get(s))))
+	return s.deviceChatGate(s.secureEnvelopeMiddleware(s.authMiddleware(metrics.RecordPattern(s.mux.get(s)))))
+}
+
+// routePattern is the route table's pattern for r, for the route label of
+// a request a middleware answered before the table saw it.
+func (s *Server) routePattern(r *http.Request) string {
+	_, pattern := s.mux.get(s).Handler(r)
+	return pattern
 }
 
 // Start launches the HTTP API server.
@@ -924,7 +931,7 @@ func (s *Server) Start(ctx context.Context) error {
 	addr := config.ListenAddr(s.cfg.APIPort)
 	s.httpSrv = &http.Server{
 		Addr:        addr,
-		Handler:     s.outsideGate(s.ListenerHandler()),
+		Handler:     s.metrics.HTTP().MiddlewareWithLookup(s.outsideGate(s.ListenerHandler()), s.routePattern),
 		ReadTimeout: 10 * time.Second,
 		// No WriteTimeout — WebSocket connections need unlimited write time.
 		// Individual REST handlers are responsible for their own deadlines.
