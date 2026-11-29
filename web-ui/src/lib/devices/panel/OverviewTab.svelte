@@ -28,8 +28,8 @@
 	import {
 		banLine,
 		connectionModeOf,
-		currentLoad,
 		identityOf,
+		liveLoad,
 		USAGE_SOURCE_TEXT,
 		usageSource,
 		type PanelDevice
@@ -55,7 +55,7 @@
 	const raw = $derived(device as Record<string, unknown>);
 	const text = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 	const identity = $derived(identityOf(device));
-	const load = $derived(currentLoad(device));
+	const load = $derived(liveLoad(device));
 	const conn = $derived(connectionModeOf(device, can));
 	const ban = $derived(banLine(device));
 	const sysVersion = $derived(text((device.sysinfo as Record<string, unknown> | null | undefined)?.version));

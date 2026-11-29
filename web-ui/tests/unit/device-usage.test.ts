@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
 	currentLoad,
+	liveLoad,
 	usageChart,
 	usageSamples,
 	usageSource,
@@ -121,5 +122,25 @@ describe('where usage comes from', () => {
 			metrics_history: [{ cpu: 1, memory: 2, disk: 3, time: '2026-11-24T22:00:00Z' }]
 		} as PanelDevice;
 		expect(usageSource(d)).toBe('reports');
+	});
+});
+
+describe('current load on the Overview', () => {
+	const snap = metricsSnapshot({
+		cpu_percent: 76,
+		cpu_window_seconds: 60,
+		memory_percent: 57,
+		disk_percent: 89
+	});
+
+	test('an online device shows its load', () => {
+		expect(liveLoad(neodesk(snap))?.disk).toBe(89);
+	});
+
+	test('an offline device shows none, though its last values are still there', () => {
+		const offline = neodesk({ ...snap, online: false });
+		expect(currentLoad(offline)?.disk).toBe(89);
+		expect(liveLoad(offline)).toBeNull();
+		expect(usageSource(offline)).toBe('reports');
 	});
 });
