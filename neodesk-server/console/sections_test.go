@@ -85,6 +85,8 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		// leaves an admin's Users at read takes it away; the route itself
 		// also needs user.impersonate (only super admins by default) and
 		// refuses the caller's own account and any with as many rights or more
+		// Erasing an account's personal data, at write like Sign in as
+		"POST /api/users/{id}/erase -> users at write",
 		"POST /api/users/{id}/impersonate -> users at write",
 		"POST /scim/v2/Groups -> users",
 		"POST /scim/v2/Users -> users",
