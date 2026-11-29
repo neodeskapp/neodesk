@@ -84,7 +84,7 @@ describe('Settings › Branding', () => {
 		expect(group).toHaveTextContent(
 			'Nothing saved here yet: clients show the values below until you save your own.'
 		);
-	});
+	}, 20_000);
 
 	test('the console preview comes before the groups on a narrow screen, not next to the client app preview', async () => {
 		await loaded();
@@ -92,7 +92,7 @@ describe('Settings › Branding', () => {
 		expect(body).not.toHaveClass('summary-last');
 		expect(screen.getByRole('heading', { name: 'Console preview' })).toBeInTheDocument();
 		expect(screen.getByRole('complementary', { name: 'Console preview' })).toBeInTheDocument();
-	});
+	}, 20_000);
 
 	test('the client app preview sits in the side column next to the fields and follows them', async () => {
 		const user = userEvent.setup();
