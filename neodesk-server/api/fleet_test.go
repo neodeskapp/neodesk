@@ -74,7 +74,7 @@ func deviceAnswers(t *testing.T, srv *Server, device string, results ...map[stri
 	srv.saveClientTelemetry(device, raw)
 }
 
-func makeSupportAgent(t *testing.T, database db.Database, device string) {
+func makeCompanion(t *testing.T, database db.Database, device string) {
 	t.Helper()
 	if err := database.UpsertPeer(&db.Peer{ID: device, Hostname: "support", OS: "Windows", Status: "OFFLINE"}); err != nil {
 		t.Fatal(err)
@@ -143,7 +143,7 @@ func TestFleetTaskTargets(t *testing.T) {
 	if err := database.UpdatePeerTags("PEERBBB2", "lab"); err != nil {
 		t.Fatal(err)
 	}
-	makeSupportAgent(t, database, "SUPPORT9")
+	makeCompanion(t, database, "SUPPORT9")
 	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-a", DeviceID: "SUPPORT9"}); err != nil {
 		t.Fatal(err)
 	}
@@ -331,7 +331,7 @@ func TestFleetTaskRunsOnDevices(t *testing.T) {
 // again by the next one.
 func TestFleetTaskSkipsSupportAgentsAndBusyDevices(t *testing.T) {
 	srv, database := fleetServer(t)
-	makeSupportAgent(t, database, "SUPPORT9")
+	makeCompanion(t, database, "SUPPORT9")
 	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-a", DeviceID: "SUPPORT9"}); err != nil {
 		t.Fatal(err)
 	}
@@ -417,7 +417,7 @@ func TestFleetSchedulerClosesStaleRuns(t *testing.T) {
 // sends it again, and the list shows how many devices applied it.
 func TestFleetResourcesReachDevices(t *testing.T) {
 	srv, database := fleetServer(t)
-	makeSupportAgent(t, database, "SUPPORT9")
+	makeCompanion(t, database, "SUPPORT9")
 	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-a", DeviceID: "SUPPORT9"}); err != nil {
 		t.Fatal(err)
 	}
@@ -501,7 +501,7 @@ func TestFleetResourcesReachDevices(t *testing.T) {
 // the organization, unscanned ones without a score.
 func TestFleetCompliance(t *testing.T) {
 	srv, database := fleetServer(t)
-	makeSupportAgent(t, database, "SUPPORT9")
+	makeCompanion(t, database, "SUPPORT9")
 	if status, body := asConsole(t, srv, http.MethodPost, "/api/fleet/compliance/SUPPORT9/scan", "{}"); status != http.StatusForbidden ||
 		!strings.Contains(body, "support_agent_restricted") {
 		t.Errorf("scan a support agent: %d %s", status, body)
@@ -716,7 +716,7 @@ func TestCompanionUnderBothProductNames(t *testing.T) {
 		}
 	}
 	for device, want := range map[string]bool{"COMPOLD01": true, "COMPNEW01": true, "DESKTOP01": false} {
-		if got := srv.isSupportAgent(device); got != want {
+		if got := srv.isCompanion(device); got != want {
 			t.Errorf("%s: Companion %v, want %v", device, got, want)
 		}
 	}

@@ -96,9 +96,9 @@ func TestNodeAnswers(t *testing.T) {
 		w := replay.NewWorld(t, db, func(cfg *config.Config) {
 			cfg.APIURL = "http://desk.example.test:21114/api"
 			cfg.PubKeyPath = keyFile
-			cfg.AgentArtifactDir = filepath.Join(cfg.DataDir, "agent-builds")
+			cfg.CompanionArtifactDir = filepath.Join(cfg.DataDir, "agent-builds")
 			// the console is not started, so the worker job does not run
-			cfg.AgentBuildWorker = true
+			cfg.CompanionBuildWorker = true
 			dataDir = cfg.DataDir
 		})
 		deps := w.Server.Deps()
