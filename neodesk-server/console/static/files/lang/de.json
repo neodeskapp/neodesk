@@ -468,7 +468,7 @@
     "change_id_title": "Geräte-ID ändern",
     "new_id": "Neue ID",
     "change_id_hint": "6-16 Zeichen, nur Buchstaben, Zahlen, Bindestriche und Unterstriche",
-    "change_id_stock_note": "NeoDesk Desktop and NeoDesk Companion take on the new ID by themselves. A stock RustDesk client keeps its old ID until the new one is set in it by hand.",
+    "change_id_stock_note": "NeoDesk Desktop und NeoDesk Companion übernehmen die neue ID von selbst. Ein normaler RustDesk-Client behält seine alte ID, bis die neue von Hand darin eingetragen wird.",
     "change_id_online_warn": "Das Gerät ist online. Ändere die ID nach Möglichkeit im RustDesk-Client. Eine Änderung im Panel behält die Geräteidentität bei, der Client muss jedoch die neue ID übernehmen.",
     "change_id_success": "Geräte-ID erfolgreich geändert",
     "id_length_error": "ID muss 6-16 Zeichen lang sein",
