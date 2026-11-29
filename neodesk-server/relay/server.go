@@ -23,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 )
 
 // Server is the relay server instance.
@@ -56,6 +57,10 @@ type Server struct {
 
 	// meet pairs legs across the pods of a cluster (meet.go); nil alone
 	meet *meetLink
+
+	// keyCheck compares the licence_key of each RequestRelay with the
+	// server's key, as hbbr does (SetServerKeyCheck); nil checks nothing
+	keyCheck *serverkey.Check
 }
 
 const (
@@ -160,6 +165,11 @@ type pendingConn struct {
 	created   time.Time
 	done      chan struct{} // closed when paired or timed out (markDone)
 	doneOnce  sync.Once
+	// keyless: its RequestRelay carried no or another server key, which
+	// was accepted (the check is off); namesTarget: it named the device
+	// it connects to, which only the initiator's side does
+	keyless     bool
+	namesTarget bool
 }
 
 // markDone closes done once, whoever gets there first.
@@ -207,6 +217,54 @@ func (s *Server) SetConnLimiter(cl *ratelimit.ConnLimiter) {
 // SetSessionLimiter limits active (paired) relay sessions per IP.
 func (s *Server) SetSessionLimiter(cl *ratelimit.ConnLimiter) {
 	s.sessionLimiter = cl
+}
+
+// SetServerKeyCheck sets the check of the licence_key in RequestRelay.
+// While it is on, a connection with no or another key is closed before
+// it claims anything, as hbbr closes it. The relay nodes' legs between
+// sites (ServeClaimed) are not checked: the nodes prove themselves with
+// their own keys.
+func (s *Server) SetServerKeyCheck(c *serverkey.Check) {
+	s.keyCheck = c
+}
+
+// relayKeyRefused reports whether a RequestRelay is refused for its key.
+func (s *Server) relayKeyRefused(rr *pb.RequestRelay, remote string) bool {
+	if !s.keyCheck.Refuse(rr.GetLicenceKey()) {
+		return false
+	}
+	log.Printf("[relay] RequestRelay from %s refused: it does not carry the server's key (the Key in the client's network settings)", remote)
+	return true
+}
+
+// noteKeyless counts the devices behind the two sides of the session
+// uuid that came without the server's key, once the session is live.
+// When both did, both devices count. When one did, the side that named
+// the device it connects to is the initiator (the RustDesk client's
+// create_relay sends the id, the device's side does not); a side that
+// named none is taken for the device.
+func (s *Server) noteKeyless(uuid string, a, b *pendingConn) {
+	if s.keyCheck == nil || (!a.keyless && !b.keyless) {
+		return
+	}
+	pair, ok := s.authorizations.Live(uuid)
+	if !ok {
+		return
+	}
+	if a.keyless && b.keyless {
+		s.keyCheck.Note(pair.Initiator)
+		s.keyCheck.Note(pair.Target)
+		return
+	}
+	side := a
+	if b.keyless {
+		side = b
+	}
+	if side.namesTarget {
+		s.keyCheck.Note(pair.Initiator)
+	} else {
+		s.keyCheck.Note(pair.Target)
+	}
 }
 
 // SetTicketClaims sets the ticket store the relay claims from instead of
@@ -442,6 +500,10 @@ func (s *Server) handleConn(conn net.Conn) {
 		conn.Close()
 		return
 	}
+	if s.relayKeyRefused(rr, conn.RemoteAddr().String()) {
+		conn.Close()
+		return
+	}
 	if s.meet != nil {
 		// In a cluster the legs meet on the pod the first one reached
 		remote := conn.RemoteAddr().String()
@@ -465,11 +527,13 @@ func (s *Server) handleConn(conn net.Conn) {
 
 	log.Printf("[relay] Connection from %s for UUID %s", conn.RemoteAddr(), relayUUIDLogID(uuid))
 	s.pairIncomingConn(&pendingConn{
-		conn:      conn,
-		remote:    conn.RemoteAddr().String(),
-		transport: relayTransportTCP,
-		created:   timeNow(),
-		done:      make(chan struct{}),
+		conn:        conn,
+		remote:      conn.RemoteAddr().String(),
+		transport:   relayTransportTCP,
+		created:     timeNow(),
+		done:        make(chan struct{}),
+		keyless:     !s.keyCheck.Matches(rr.GetLicenceKey()),
+		namesTarget: rr.GetId() != "",
 	}, uuid)
 }
 
@@ -485,6 +549,7 @@ func (s *Server) pairIncomingConn(pc *pendingConn, uuid string) {
 		existing := val.(*pendingConn)
 		s.pending.Delete(uuid)
 		existing.markDone()
+		s.noteKeyless(uuid, existing, pc)
 		if existing.transport != pc.transport {
 			tcpPC, wsPC := existing, pc
 			if existing.transport == relayTransportWS {

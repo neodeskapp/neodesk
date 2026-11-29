@@ -51,6 +51,7 @@ var wanMethods = map[string][]string{
 	"/api/audit/conn":                    {"*"},
 	"/api/audit/file":                    {"*"},
 	"/api/audit/alarm":                   {"*"},
+	"/api/billing/activity":              {"POST"},
 	"/api/device-group":                  {"*"},
 	"/api/device-group/accessible":       {"GET"},
 	"/api/user/group":                    {"GET"},

@@ -153,6 +153,8 @@ var sectionFixes = []sectionFix{
 	{bug: "PA3 (F8)", key: "automation", read: "server.config", write: "server.config"},
 	// Chat is Support chat; Team chat is a section of its own (A242).
 	{bug: "A242", key: "chat", read: "chat.support", write: "chat.support", label: "Support chat"},
+	// The agent is the NeoDesk Companion in everything the console shows.
+	{bug: "NeoDesk rename", key: "agents", read: "device.view", write: "device.edit", label: "NeoDesk Companion"},
 }
 
 // nodeTables returns the guard's rules and the catalog's sections as the

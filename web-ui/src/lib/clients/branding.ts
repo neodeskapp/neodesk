@@ -4,11 +4,13 @@
  * Tested in tests/unit/clients/branding.test.ts.
  */
 
-import type { BrandingInput, BrandingLogo } from '#lib/api/clientBranding.ts';
+import type { BrandingIcon, BrandingInput, BrandingLogo } from '#lib/api/clientBranding.ts';
 
 export const DEFAULT_ACCENT = '#4f6ef7';
 export const MAX_LOGO = 512 * 1024;
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+/** The client app's icon: a PNG, at most as large as the logo */
+export const MAX_ICON = MAX_LOGO;
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -50,6 +52,11 @@ export function checkLogo(file: { size: number; type: string }): LogoProblem {
 	return null;
 }
 
+/** Whether a picked icon file can be the client app's icon: a PNG of at most 512 KiB */
+export function fitsClientIcon(file: { size: number; type: string }): boolean {
+	return file.size > 0 && file.size <= MAX_ICON && file.type.toLowerCase() === 'image/png';
+}
+
 /** A data: URL from FileReader into what the server stores */
 export function logoFromDataUrl(dataUrl: string, type: string): { mime: string; data_base64: string } {
 	const comma = dataUrl.indexOf(',');
@@ -76,9 +83,11 @@ export interface BrandingValues {
 	accent_color: string;
 	logo: Partial<BrandingLogo> | null;
 	clearLogo: boolean;
+	icon?: Partial<BrandingIcon> | null;
+	clearIcon?: boolean;
 }
 
-/** The save's body: trimmed text, and the logo as it is now (kept, new or removed) */
+/** The save's body: trimmed text, and the logo and the icon as they are now (kept, new or removed) */
 export function brandingPayload(v: BrandingValues): BrandingInput {
 	const out: BrandingInput = {
 		company_name: v.company_name.trim(),
@@ -96,6 +105,9 @@ export function brandingPayload(v: BrandingValues): BrandingInput {
 			...(v.logo.url ? { url: v.logo.url } : {})
 		};
 	}
+	if (v.clearIcon) out.clear_icon = true;
+	else if (v.icon?.data_base64)
+		out.icon = { mime: v.icon.mime || 'image/png', data_base64: v.icon.data_base64 };
 	return out;
 }
 

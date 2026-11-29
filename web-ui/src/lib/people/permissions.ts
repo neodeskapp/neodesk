@@ -108,6 +108,11 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 		id: 'billing',
 		permissions: ['billing.view', 'billing.manage', 'billing.reports', 'billing.export'],
 		see: ['billing.view']
+	},
+	{
+		id: 'recordings',
+		permissions: ['recording.view', 'recording.download', 'recording.delete', 'recording.manage'],
+		see: ['recording.view']
 	}
 ];
 

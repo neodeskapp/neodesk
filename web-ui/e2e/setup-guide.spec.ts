@@ -280,7 +280,10 @@ test('Hide closes the guide for this account; Help and Settings bring it back', 
 	await page.goto(`${UI}/`);
 	await guide(page).getByRole('button', { name: 'Hide the guide' }).click();
 	await expect(guide(page)).toBeHidden();
-	await expect(page.getByText('The setup guide is hidden. Help and Settings bring it back.')).toBeVisible();
+	// The toast; the screen reader announcer holds the same words for a moment
+	await expect(
+		page.locator('.toast-message', { hasText: 'The setup guide is hidden. Help and Settings bring it back.' })
+	).toBeVisible();
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
 	await expect(guide(page)).toBeHidden();

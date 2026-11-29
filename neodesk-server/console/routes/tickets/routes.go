@@ -15,6 +15,7 @@
 package tickets
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -368,6 +369,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.audit(r, "ticket_created", "Ticket #"+number(id)+": "+rawTitle.Str())
+	h.emit(r, integrations.TicketCreated, id.Value(), originConsole, nil)
 	h.log.Info("#" + number(id) + " created by " + user.Username + ": " + rawTitle.Str())
 	kit.JSON(w, r, http.StatusCreated, created{Success: true, Ticket: createdTicket{ID: id, Title: title}})
 }
@@ -549,6 +551,11 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		columns[i] = c.column
 	}
 	h.audit(r, "ticket_updated", "Ticket #"+number(t.ID)+" updated: "+strings.Join(columns, ", "))
+	newStatus := t.Status.String
+	if body.Has("status") {
+		newStatus = jsbind.Of(body.Get("status")).Str()
+	}
+	h.emit(r, statusEvent(t.Status.String, newStatus), t.id(), originConsole, map[string]any{"changed": columns, "previous_status": t.Status.String})
 	h.log.Info("#" + number(t.ID) + " updated by " + kit.User(r).Username)
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
 }

@@ -9,6 +9,11 @@
 	import { formatBytes, formatDate, formatDuration, formatNumber, formatPercent } from '#lib/i18n/format.ts';
 	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
 	import { relayLabel } from '#lib/serverarea/sites.ts';
+	import { listRecordings, type Recording } from '#lib/api/recordings.ts';
+	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import { link } from '#lib/nav.ts';
+	import { recordingOf } from '#lib/recordings/words.ts';
+	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Chart from '#lib/ui/Chart.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -54,6 +59,18 @@
 
 	const avail = $derived(data.availability);
 	const sessions = $derived(data.sessions);
+
+	// The recordings of the device, for the link in the session history
+	let recordings = $state.raw<Recording[]>([]);
+	$effect(() => {
+		const id = device.id;
+		if (!can('recording.view') || !tracked) return;
+		const ctl = new AbortController();
+		void listRecordings({ device_id: id, limit: 200 }, ctl.signal)
+			.then((out) => (recordings = out.recordings))
+			.catch(() => {});
+		return () => ctl.abort();
+	});
 	const mode = $derived(effectiveMode(device));
 	const summaryFacts = $derived<Fact[]>([
 		{ label: t('devices.status'), value: t(panelStatus(device).key) },
@@ -265,7 +282,15 @@
 	{#if s.transport}{transportLabel(s.transport)}{:else if !r}<Empty />{/if}
 	{#if r}<span class={s.transport ? 'dp-sub' : undefined}>{t(r.key, r.params)}</span>{/if}
 {/snippet}
-{#snippet sDuration(s: ConnectionSession)}{duration(s)}{/snippet}
+{#snippet sDuration(s: ConnectionSession)}
+	{@const rec = recordingOf({ ...s, host_id: device.id }, recordings)}
+	{duration(s)}
+	{#if rec?.state === 'unrecorded'}<span class="dp-sub"
+			>{tf('recordings.state_unrecorded', 'Not recorded: the computer does not allow recording')}</span
+		>{:else if rec}<a class="dp-sub" href={link(`/recordings?id=${encodeURIComponent(rec.id)}`)}
+			>{tf('recordings.watch', 'Watch recording')}</a
+		>{/if}
+{/snippet}
 
 <PanelSection title={t('device_detail.section_metrics_summary')}>
 	<Facts items={summaryFacts} />

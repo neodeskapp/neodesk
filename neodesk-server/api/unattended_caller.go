@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
@@ -176,5 +177,8 @@ func (s *Server) RelayEnded(uuid string) {
 	}
 	if fn := s.relayEnded.fn.Load(); fn != nil {
 		(*fn)(uuid)
+	}
+	if s.eventBus != nil && uuid != "" {
+		s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventConnectionEnded, Data: map[string]string{"relay_uuid": uuid}})
 	}
 }

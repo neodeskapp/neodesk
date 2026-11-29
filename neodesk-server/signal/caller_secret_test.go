@@ -161,21 +161,11 @@ func TestTheDevicesRelayResponseCarriesNoSecretOfItsOwn(t *testing.T) {
 		t.Cleanup(func() { client.Close(); server.Close() })
 		got := make(chan *pb.RendezvousMessage, 1)
 		go func() {
-			buf := make([]byte, 64*1024)
-			n, err := client.Read(buf)
+			msg, err := codec.ReadRawProto(client, 5*time.Second)
 			if err != nil {
 				return
 			}
-			var msg pb.RendezvousMessage
-			if proto.Unmarshal(buf[:n], &msg) != nil {
-				// A framed message: try again after the length prefix
-				for skip := 1; skip <= 4 && skip < n; skip++ {
-					if proto.Unmarshal(buf[skip:n], &msg) == nil && msg.GetRelayResponse() != nil {
-						break
-					}
-				}
-			}
-			got <- &msg
+			got <- msg
 		}()
 		pc := &tcpPunchConn{conn: server, panel: true, panelTLS: secure, createdAt: time.Now()}
 		srv.tcpPunchConns.Store(normalizeAddrKey(initiatorAddr.String()), pc)

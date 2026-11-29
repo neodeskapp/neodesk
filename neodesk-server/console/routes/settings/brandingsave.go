@@ -81,7 +81,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	saved := b.StoredBranding()
-	readability, err := b.AssessAppearanceReadability(saved)
+	readability, err := b.SettingsReadability(saved)
 	if err != nil {
 		h.serverError(w, r, "Save branding", err)
 		return

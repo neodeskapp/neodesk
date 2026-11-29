@@ -49,3 +49,32 @@ func TestAppearanceRefusalsInTheCallersLanguage(t *testing.T) {
 		}
 	})
 }
+
+// A save with no branding mode and an upload for a setting that takes no
+// picture are refused in the caller's language too.
+func TestBrandingRefusalsInTheCallersLanguage(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		scratch := t.TempDir()
+		w := routetest.New(t, routetest.Options{DB: db, Config: func(cfg *config.Config) {
+			cfg.LangDir = filepath.Join("..", "..", "static", "files", "lang")
+			cfg.TempDir = filepath.Join(scratch, "tmp")
+		}})
+		admin := w.As("admin")
+		logo := part{field: "logo", name: "x.png", contentType: "image/png", content: pngBytes}
+		for _, lang := range []struct{ query, mode, target string }{
+			{"", `{"success":false,"error":"Choose NeoDesk or \"Your own branding\" as the branding mode."}`,
+				`{"success":false,"error":"Pictures can't be uploaded for this setting."}`},
+			{"lang=de", `{"success":false,"error":"Wähle als Branding-Modus NeoDesk oder „Eigenes Branding“."}`,
+				`{"success":false,"error":"Für diese Einstellung lassen sich keine Bilder hochladen."}`},
+			{"lang=fr", `{"success":false,"error":"Choisissez NeoDesk ou « Votre propre marque » comme mode de marque."}`,
+				`{"success":false,"error":"Impossible d'envoyer une image pour ce paramètre."}`},
+		} {
+			if res := admin.Do("POST", "/api/settings/branding?"+lang.query, `{"brandingMode":"branded"}`); res.Status != http.StatusBadRequest || res.Body != lang.mode {
+				t.Errorf("mode %q: %d %s", lang.query, res.Status, res.Body)
+			}
+			if res := upload(t, admin, "/api/settings/branding/upload-logo?for=bgImageUrl&"+lang.query, logo); res.Status != http.StatusBadRequest || res.Body != lang.target {
+				t.Errorf("target %q: %d %s", lang.query, res.Status, res.Body)
+			}
+		}
+	})
+}

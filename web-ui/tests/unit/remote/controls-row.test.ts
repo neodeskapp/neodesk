@@ -163,7 +163,7 @@ describe('remote viewer controls', () => {
 			'View only': ['See the screen without controlling it', 'visibility'],
 			'Block user input': ["People at the device can't use their mouse or keyboard", 'block'],
 			'Privacy mode': ['The screen at the device goes dark while you work', 'visibility_off'],
-			'Record the session': ['Saves a video of this session', 'radio_button_checked'],
+			'Record the session': ['Keeps a video of this session on the server', 'radio_button_checked'],
 			'Disable clipboard': ['Copy and paste between the two computers stops', 'content_paste_off'],
 			'Lock after session': ['The device locks when you disconnect', 'lock']
 		};

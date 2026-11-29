@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/health"
 	i18nroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/impersonate"
+	integrationroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/inventory"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/keys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/languages"
@@ -44,7 +45,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/permissions"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/phase45"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/policies"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/silentinstall"
+	recordingroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/recordings"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/registration"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/remote"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/reports"
@@ -58,6 +59,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsupdates"
 	setupguideroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/setupguide"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/silentinstall"
 	sitesroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/sites"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/system"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tenants"
@@ -172,13 +174,15 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	servermanagement.Register(d)              // routes/server-management.routes.js (beta)
 	serverattestation.Register(d)             // routes/server-attestation.routes.js, with the job that runs the capacity tests
 	phase45.Register(d)                       // routes/phase4_5.routes.js
-	silentinstall.Register(d)                   // Devices › Add › Silent install: the silent install of NeoDesk Companion
+	silentinstall.Register(d)                 // Devices › Add › Silent install: the silent install of NeoDesk Companion
 	pairing.Register(d)                       // routes/pairing.routes.js
 	onboard.Register(d)                       // Add a computer and Quick support: invites, sessions, client packages
 	apitokens.Register(d)                     // API tokens for scripts, the command line and its MCP server
 	setupguideroutes.Register(d)              // the first-install guide on the overview
 	accessibilityroutes.Register(d)           // the signed-in account's own accessibility settings
 	dashboardroutes.Register(d)               // the overview's boards: each account's own and the shared ones
+	integrationroutes.Register(d)             // webhooks, notification channels and their delivery log
 	devicelogin.Register(d)                   // the desktop app's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
+	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage
 }

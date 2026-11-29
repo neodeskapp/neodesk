@@ -187,7 +187,11 @@
        "billing.view",
        "billing.manage",
        "billing.reports",
-       "billing.export"
+       "billing.export",
+       "recording.view",
+       "recording.download",
+       "recording.delete",
+       "recording.manage"
       ],
       "requires": {
        "agent.files": [
@@ -274,6 +278,18 @@
          "reason": "devices_page"
         }
        ],
+       "recording.delete": [
+        {
+         "permission": "recording.view",
+         "reason": "recordings_page"
+        }
+       ],
+       "recording.download": [
+        {
+         "permission": "recording.view",
+         "reason": "recordings_page"
+        }
+       ],
        "remote_target.connect": [
         {
          "permission": "device.view",
@@ -358,6 +374,10 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",
@@ -420,6 +440,10 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",
@@ -501,6 +525,10 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",

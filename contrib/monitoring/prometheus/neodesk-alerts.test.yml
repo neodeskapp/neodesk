@@ -213,3 +213,27 @@ tests:
             exp_annotations:
               summary: "NeoDesk job session_cleanup fails on neodesk:21121"
               description: "The last run of the background job session_cleanup on neodesk:21121 failed, and it has not succeeded since for at least 30 minutes. The server log names the error."
+
+  # 75 failed sign-ins in 15 minutes on one console fire after 5 minutes;
+  # 15 on another, and the successes, do not.
+  - interval: 1m
+    input_series:
+      - series: 'neodesk_auth_logins_total{job="neodesk-console", instance="neodesk:3375", result="failure"}'
+        values: '0+5x40'
+      - series: 'neodesk_auth_logins_total{job="neodesk-console", instance="neodesk:3375", result="success"}'
+        values: '0+50x40'
+      - series: 'neodesk_auth_logins_total{job="neodesk-console", instance="other:3375", result="failure"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: NeoDeskSignInFailures
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: NeoDeskSignInFailures
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: neodesk:3375
+            exp_annotations:
+              summary: "Many failed sign-ins on neodesk:3375"
+              description: "75 sign-ins to the console on neodesk:3375 failed in the last 15 minutes. Someone may be guessing passwords. The console's security alerts and the Security and audit page name the accounts and addresses."

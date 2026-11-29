@@ -1,0 +1,122 @@
+package integrations
+
+import (
+	"encoding/json"
+	"time"
+)
+
+// Type names an event. The names are part of the webhook payload and stay
+// as they are; new ones are added, none are renamed.
+type Type string
+
+// The events integrations can receive.
+const (
+	AlertRaised          Type = "alert.raised"
+	AlertAcknowledged    Type = "alert.acknowledged"
+	DeviceOnline         Type = "device.online"
+	DeviceOffline        Type = "device.offline"
+	DeviceDeleted        Type = "device.deleted"
+	DeviceIDChanged      Type = "device.id_changed"
+	JoinRequested        Type = "device.join_requested"
+	HelpRequestOpened    Type = "help_request.opened"
+	HelpRequestClosed    Type = "help_request.closed"
+	TicketCreated        Type = "ticket.created"
+	TicketChanged        Type = "ticket.changed"
+	TicketCommented      Type = "ticket.commented"
+	TicketClosed         Type = "ticket.closed"
+	SessionStarted       Type = "session.started"
+	SessionEnded         Type = "session.ended"
+	QuickSupportFeedback Type = "quick_support.feedback"
+	ChatWaiting          Type = "chat.waiting"
+	// WebhookTest is what the test button sends. It goes to the one
+	// integration tested and can't be subscribed to.
+	WebhookTest Type = "webhook.test"
+)
+
+// Types are the events an integration can subscribe to, in the order the
+// console lists them.
+var Types = []Type{
+	AlertRaised, AlertAcknowledged,
+	DeviceOnline, DeviceOffline, DeviceDeleted, DeviceIDChanged, JoinRequested,
+	HelpRequestOpened, HelpRequestClosed,
+	TicketCreated, TicketChanged, TicketCommented, TicketClosed,
+	SessionStarted, SessionEnded,
+	QuickSupportFeedback, ChatWaiting,
+}
+
+// KnownType reports whether t is one of Types.
+func KnownType(t Type) bool {
+	for _, k := range Types {
+		if k == t {
+			return true
+		}
+	}
+	return false
+}
+
+// PayloadVersion is the version of the event payload. A change that
+// removes or renames a field raises it; added fields don't.
+const PayloadVersion = 1
+
+// Device is the device an event is about.
+type Device struct {
+	ID   string `json:"id"`
+	Name string `json:"name,omitempty"`
+}
+
+// Event is something that happened, as integrations receive it. Emit
+// fills ID and OccurredAt when they are empty.
+type Event struct {
+	ID         string    `json:"id"`
+	Type       Type      `json:"type"`
+	OccurredAt time.Time `json:"occurred_at"`
+	// OrganizationID is the organization the event belongs to, when it is
+	// known; the device's organization is looked up when it is empty.
+	OrganizationID string  `json:"organization_id,omitempty"`
+	Device         *Device `json:"device,omitempty"`
+	// Subject is what the event is about in a few words, for the
+	// notification channels' titles ("CPU above 90 %", "Printer broken").
+	Subject string `json:"subject,omitempty"`
+	// Link is the address of the alert, device, ticket or page in the
+	// console; Emit makes it absolute.
+	Link string         `json:"link,omitempty"`
+	Data map[string]any `json:"data,omitempty"`
+
+	// Key, when set, makes Emit keep only the first event with this key
+	// (a session row the signal server reports twice).
+	Key string `json:"-"`
+}
+
+// Payload is the JSON body of a webhook delivery.
+type Payload struct {
+	Version    int       `json:"version"`
+	DeliveryID string    `json:"delivery_id"`
+	Event      Event     `json:"event"`
+	Server     ServerRef `json:"server"`
+}
+
+// ServerRef names the NeoDesk server that sent a delivery.
+type ServerRef struct {
+	Name string `json:"name,omitempty"`
+	URL  string `json:"url,omitempty"`
+}
+
+func (e Event) marshal() ([]byte, error) { return json.Marshal(e) }
+
+func unmarshalEvent(b []byte) (Event, error) {
+	var e Event
+	err := json.Unmarshal(b, &e)
+	return e, err
+}
+
+// Links into the console, relative to its address.
+func DeviceLink(id string) string { return "/devices?open=" + queryEscape(id) }
+func TicketLink(id string) string { return "/tickets?ticket=" + queryEscape(id) }
+func ChatLink(conv string) string { return "/chat?c=" + queryEscape(conv) }
+func HelpRequestsLink() string    { return "/help-requests" }
+func RegistrationsLink() string   { return "/registrations" }
+func AlertsLink() string          { return "/automation" }
+
+// IntegrationsLink is Alerts and automation until the console has a page
+// for integrations.
+func IntegrationsLink() string { return "/automation" }

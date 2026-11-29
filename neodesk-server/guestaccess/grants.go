@@ -47,6 +47,9 @@ type Grant struct {
 	MaxUses        int        `json:"max_uses,omitempty"`
 	UseCount       int        `json:"use_count,omitempty"`
 	TokenPrefix    string     `json:"token_prefix,omitempty"`
+	// Record asks for the link's sessions to be recorded where the
+	// device's recording rule is "on request" (A297)
+	Record bool `json:"record,omitempty"`
 }
 
 // PublicGrant is safe metadata returned by validate (no secrets).
@@ -59,6 +62,7 @@ type PublicGrant struct {
 	Label       string    `json:"label,omitempty"`
 	CreatedBy   string    `json:"created_by,omitempty"`
 	CreatedByID int64     `json:"created_by_id,omitempty"`
+	Record      bool      `json:"record,omitempty"`
 }
 
 // Store persists grants via the server config KV.
@@ -386,5 +390,27 @@ func ToPublic(g *Grant) PublicGrant {
 		Label:       g.Label,
 		CreatedBy:   g.CreatedBy,
 		CreatedByID: g.CreatedByID,
+		Record:      g.Record,
 	}
+}
+
+// SetRecord sets whether the link's sessions are recorded on request.
+func (s *Store) SetRecord(token string, record bool) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("guest access store not configured")
+	}
+	key := hashToken(token)
+	g, err := s.loadByHash(key)
+	if err != nil {
+		return err
+	}
+	if g == nil {
+		return fmt.Errorf("guest access link not found")
+	}
+	g.Record = record
+	b, err := json.Marshal(g)
+	if err != nil {
+		return err
+	}
+	return s.DB.SetConfig(s.configKey(key), string(b))
 }

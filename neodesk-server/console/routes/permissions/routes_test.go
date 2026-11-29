@@ -37,7 +37,9 @@ const requires = `{` +
 	`"mesh.files":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"mesh.power":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"agent.files":[{"permission":"device.view","reason":"devices_page"}],` +
-	`"billing.export":[{"permission":"billing.view","reason":"billing_page"}]` +
+	`"billing.export":[{"permission":"billing.view","reason":"billing_page"}],` +
+	`"recording.download":[{"permission":"recording.view","reason":"recordings_page"}],` +
+	`"recording.delete":[{"permission":"recording.view","reason":"recordings_page"}]` +
 	`}`
 
 func TestGuards(t *testing.T) {

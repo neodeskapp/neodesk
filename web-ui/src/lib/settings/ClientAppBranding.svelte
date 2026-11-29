@@ -4,10 +4,10 @@
   support agents show. Its fields are part of the Branding tab's draft
   ("client." fields of AppearanceForm), so the tab's one save bar lists and
   saves them with the rest (POST /api/client-branding for these). The
-  product name, the accent colour and the logo are the tab's own fields,
-  which the save gives the client app too (MergedClient); the client's
-  stored values of them stay in the draft without a row, so a save that
-  leaves them alone sends them back as they are. A preview
+  product name, the accent colour, the logo and the square icon are the
+  tab's own fields, which the save gives the client app too (MergedClient);
+  the client's stored values of them stay in the draft without a row, so a
+  save that leaves them alone sends them back as they are. A preview
   (ClientAppPreview) follows the fields as people type: in the tab's side
   column from 1200 px, at the end of the group below that. Clients pick
   changes up when they next check in.
@@ -15,7 +15,7 @@
   Needs branding.edit (both calls): without it the group is left out.
 -->
 <script module lang="ts">
-	import type { BrandingLogo } from '#lib/api/clientBranding.ts';
+	import type { BrandingIcon, BrandingLogo } from '#lib/api/clientBranding.ts';
 
 	export const CLIENT = 'client.';
 
@@ -27,6 +27,7 @@
 		'client.website': string;
 		'client.accent_color': string;
 		'client.logo': Partial<BrandingLogo> | null;
+		'client.icon': Partial<BrandingIcon> | null;
 	}
 </script>
 
@@ -61,12 +62,17 @@
 			'client.email': b?.email ?? '',
 			'client.website': b?.website ?? '',
 			'client.accent_color': b?.accent_color || DEFAULT_ACCENT,
-			'client.logo': b?.logo && (b.logo.data_base64 || b.logo.url) ? { ...b.logo } : null
+			'client.logo': b?.logo && (b.logo.data_base64 || b.logo.url) ? { ...b.logo } : null,
+			'client.icon': b?.icon?.data_base64 ? { ...b.icon } : null
 		};
 	}
 
 	let revision = $state('');
 	let loaded = $state(false);
+	// The fields are in the draft once the stored values are (register): until
+	// then they are disabled, as loading would replace what was typed, and
+	// after a failed load a save would not send them
+	let ready = $state(false);
 	let loadError = $state<string | null>(null);
 
 	const of = (what: string) => `${t('settings.branding.client_app')}: ${what}`;
@@ -88,8 +94,18 @@
 					const accent = merged.accent_color ?? String(v['client.accent_color'] ?? '');
 					return accent === '' || isHex(accent) ? null : t('client_branding.accent_invalid');
 				},
-				save: async (v, _before, merged) => {
+				save: async (v, before, merged) => {
 					const now = v as unknown as ClientValues;
+					// What the tab's own fields give the client app goes into the draft
+					// before it is sent: when this save fails after the appearance was
+					// stored, they stay listed as unsaved and the next Save sends them
+					if (merged.company_name !== undefined) setValue('client.company_name', merged.company_name);
+					if (merged.accent_color !== undefined)
+						setValue('client.accent_color', merged.accent_color || DEFAULT_ACCENT);
+					if (merged.logo) setValue('client.logo', merged.logo);
+					// A removed icon is no icon in the draft: the next Save clears it again
+					const icon = merged.clear_icon ? null : (merged.icon ?? now['client.icon']);
+					if (merged.icon || merged.clear_icon) setValue('client.icon', icon);
 					const body = {
 						company_name: merged.company_name ?? now['client.company_name'],
 						support_contact: now['client.support_contact'],
@@ -98,7 +114,9 @@
 						website: now['client.website'],
 						accent_color: merged.accent_color ?? now['client.accent_color'],
 						logo: merged.logo ?? now['client.logo'],
-						clearLogo: false
+						clearLogo: false,
+						icon,
+						clearIcon: !icon && !!before['client.icon']
 					};
 					const saved = await saveClientBranding(brandingPayload(body)).catch((err: unknown) => {
 						throw new Error(
@@ -106,10 +124,6 @@
 						);
 					});
 					revision = saved.revision;
-					// What the client app has now, without a row of its own
-					setValue('client.company_name', body.company_name);
-					setValue('client.accent_color', body.accent_color || DEFAULT_ACCENT);
-					setValue('client.logo', body.logo);
 				}
 			},
 			{ ...valuesOf(b) },
@@ -120,7 +134,8 @@
 				'client.email': { label: of(t('client_branding.email')) },
 				'client.website': { label: of(t('client_branding.website')) },
 				'client.accent_color': { label: of(t('client_branding.accent_color')) },
-				'client.logo': { label: of(t('client_branding.logo')), format: pictureWords }
+				'client.logo': { label: of(t('client_branding.logo')), format: pictureWords },
+				'client.icon': { label: of(t('branding.icon')), format: pictureWords }
 			}
 		);
 	}
@@ -131,6 +146,7 @@
 			const b = await getClientBranding();
 			revision = b.revision;
 			register(b);
+			ready = true;
 			loadError = null;
 		} catch (err) {
 			loadError = `${t('client_branding.load_failed')} ${err instanceof Error ? err.message : ''}`.trim();
@@ -185,6 +201,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					maxlength={256}
 					class="wide-44"
 					bind:value={() => text('client.support_contact'), (x) => setValue('client.support_contact', x)}
@@ -199,6 +216,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="tel"
 					maxlength={256}
 					dir="ltr"
@@ -210,6 +228,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="email"
 					maxlength={256}
 					dir="ltr"
@@ -226,6 +245,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="url"
 					maxlength={512}
 					dir="ltr"

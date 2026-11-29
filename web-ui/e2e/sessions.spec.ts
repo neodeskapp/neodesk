@@ -56,9 +56,10 @@ async function signedInBrowser(browser: Browser, baseURL: string, username: stri
  */
 async function openAPage(p: Page): Promise<void> {
 	// The browser's own move to the sign-in page can cut this navigation short;
-	// Chromium reports that as an interruption or as net::ERR_ABORTED
+	// Chromium reports that as an interruption or as net::ERR_ABORTED, Firefox
+	// as NS_BINDING_ABORTED
 	await p.goto(`${UI}/devices`).catch((e: unknown) => {
-		if (!/interrupted by another navigation|net::ERR_ABORTED/.test(String(e))) throw e;
+		if (!/interrupted by another navigation|net::ERR_ABORTED|NS_BINDING_ABORTED/.test(String(e))) throw e;
 	});
 	await p.waitForURL(/\/login\?/);
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -167,10 +168,11 @@ func (q *query) row(ctx context.Context, db *store.DB, doing string) (*record, e
 }
 
 // listRules returns every alert rule, the one created last first, and of
-// rules created in the same second the one with the higher id.
+// rules created in the same second the one with the higher id. The rows
+// the security alerts are written under are no rules and stay out.
 func listRules(ctx context.Context, db *store.DB) ([]record, error) {
 	var q query
-	q.add("SELECT * FROM alert_rules WHERE 1=1 ORDER BY created_at DESC, id DESC")
+	q.add("SELECT * FROM alert_rules WHERE " + alerts.NotSecurityRule + " ORDER BY created_at DESC, id DESC")
 	return q.rows(ctx, db, "list alert rules")
 }
 
