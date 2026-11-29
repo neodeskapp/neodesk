@@ -102,8 +102,9 @@
 					if (merged.company_name !== undefined) setValue('client.company_name', merged.company_name);
 					if (merged.accent_color !== undefined)
 						setValue('client.accent_color', merged.accent_color || DEFAULT_ACCENT);
-					if (merged.logo) setValue('client.logo', merged.logo);
-					// A removed icon is no icon in the draft: the next Save clears it again
+					// A removed logo or icon is none in the draft: the next Save clears it again
+					const logo = merged.clear_logo ? null : (merged.logo ?? now['client.logo']);
+					if (merged.logo || merged.clear_logo) setValue('client.logo', logo);
 					const icon = merged.clear_icon ? null : (merged.icon ?? now['client.icon']);
 					if (merged.icon || merged.clear_icon) setValue('client.icon', icon);
 					const body = {
@@ -113,8 +114,8 @@
 						email: now['client.email'],
 						website: now['client.website'],
 						accent_color: merged.accent_color ?? now['client.accent_color'],
-						logo: merged.logo ?? now['client.logo'],
-						clearLogo: false,
+						logo,
+						clearLogo: !logo && !!before['client.logo'],
 						icon,
 						clearIcon: !icon && !!before['client.icon']
 					};
