@@ -4433,7 +4433,7 @@
    "name": "integrations channels",
    "summary": "List the notification channels by name, for picking them in an alert rule or a workflow step.",
    "route": "GET /api/integrations/channels",
-   "permission": "server.config"
+   "permission": "server.config or org.manage_devices"
   },
   {
    "name": "integrations rule-channels",

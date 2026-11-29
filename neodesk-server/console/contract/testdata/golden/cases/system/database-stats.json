@@ -254,6 +254,10 @@
       },
       {
        "count": 0,
+       "name": "channel_rule_targets"
+      },
+      {
+       "count": 0,
        "name": "chat_canned"
       },
       {
