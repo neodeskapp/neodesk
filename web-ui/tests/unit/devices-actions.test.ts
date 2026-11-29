@@ -134,7 +134,7 @@ describe('permission gates: nothing is asked or sent without the permission', ()
 		['tagDevices', 'device.edit', () => act.tagDevices([dev()]), () => devicesApi.setDeviceTags],
 		['moveToFolder', 'device.edit', () => act.moveToFolder([dev()], 3), () => devicesApi.setDeviceFolder],
 		['manageGroups', 'device.edit', () => act.manageGroups(dev()), () => devicesApi.setDeviceGroups],
-		['editAccessPolicy', 'device.edit', () => act.editAccessPolicy(dev()), () => devicesApi.saveAccessPolicy],
+		['editAccessPolicy', 'org.edit', () => act.editAccessPolicy(dev()), () => devicesApi.saveAccessPolicy],
 		['ban', 'device.ban', () => act.ban(dev()), () => devicesApi.banDevice],
 		['unban', 'device.ban', () => act.unban(dev({ banned: true })), () => devicesApi.unbanDevice],
 		['deleteDevice', 'device.delete', () => act.deleteDevice(dev()), () => devicesApi.deleteDevice],
@@ -345,7 +345,7 @@ describe('what the actions send', () => {
 	});
 
 	test('manual groups only; the access policy drops a password typed before Clear', async () => {
-		as('device.edit');
+		as('device.edit', 'org.edit');
 		await act.manageGroups(dev());
 		expect(devicesApi.setDeviceGroups).toHaveBeenCalledWith('900100001', ['m1']);
 		await act.editAccessPolicy(dev());
@@ -446,9 +446,9 @@ describe('row menu', () => {
 		]);
 	});
 
-	test('no Access policy entry while the server does not enforce the policy (L221)', () => {
+	test('an Access policy entry, now that the server checks it (A279)', () => {
 		session.isSuperAdmin = true;
-		expect(ids(dev())).not.toContain('access-policy');
+		expect(ids(dev())).toContain('access-policy');
 	});
 
 	test('admin: ban or unban by state, change ID and delete', () => {

@@ -34,8 +34,8 @@
  *   manageGroups(d)              dialog: the device's manual groups
  *   editSignin(d)                sheet: the saved sign-in the viewer types at the lock screen
  *                                (device.signin_manage; the password is never shown)
- *   editAccessPolicy(d)          sheet: unattended access, password, schedule, operators
- *                                (not offered while OFFER_ACCESS_POLICY is off)
+ *   editAccessPolicy(d)          sheet: unattended access, schedule, operators (org.edit,
+ *                                as the organization policy; not while OFFER_ACCESS_POLICY is off)
  *   setConnectionMode(d, mode, reason)   (device.connection_mode)
  *
  * Ban, delete, ID
@@ -139,7 +139,12 @@ export const may = {
 	issueToken: (d: DeviceLike) => !d.soft_deleted && !d.banned && !d.remote_target && can('device.edit'),
 	connectionMode: (d: DeviceLike) => !d.soft_deleted && !d.banned && can('device.connection_mode'),
 	/** Saved sign-in: the computers the viewer connects to, not RDP/VNC targets */
-	signin: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.signin_manage')
+	signin: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.signin_manage'),
+	/**
+	 * Who may connect without asking is the organization policy's kind of
+	 * right: the server lets only admins with org.edit change it
+	 */
+	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit')
 };
 
 /* ── Opening and connecting ── */
@@ -456,7 +461,7 @@ export async function editSignin(d: DeviceLike): Promise<boolean> {
 }
 
 export async function editAccessPolicy(d: DeviceLike): Promise<boolean> {
-	if (!may.edit(d) || d.remote_target) return false;
+	if (!may.accessPolicy(d)) return false;
 	const done = await ask('access-policy', {
 		device: d,
 		load: () => devicesApi.getAccessPolicy(d.id),
@@ -1058,7 +1063,7 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 				chooseFolder([d])
 			)
 		);
-		if (OFFER_ACCESS_POLICY)
+		if (OFFER_ACCESS_POLICY && may.accessPolicy(d))
 			manage.push(
 				item('access-policy', t('devices.access_policy'), ICONS.access_policy, () => editAccessPolicy(d))
 			);
