@@ -35,6 +35,20 @@ type Rule struct {
 	NotifyEmails   jsbind.Value
 }
 
+// The condition types of the rows of alert_rules that the security alerts
+// (package securityalerts) are written under. No rule check reads them,
+// the rules list leaves them out, and the alerts they hold show on the
+// Alerts tab with the others.
+const (
+	RuleTypeNewDevice    = "security_new_device"
+	RuleTypeJoinRequest  = "security_join_request"
+	RuleTypeFailedSignIn = "security_failed_signin"
+)
+
+// NotSecurityRule is the condition of a query on alert_rules that leaves
+// out the rows of the security alerts.
+const NotSecurityRule = "condition_type NOT IN ('" + RuleTypeNewDevice + "', '" + RuleTypeJoinRequest + "', '" + RuleTypeFailedSignIn + "')"
+
 // RuleFilter narrows GetAlertRules.
 type RuleFilter struct {
 	// Enabled keeps the rules that are on (true) or off (false); nil

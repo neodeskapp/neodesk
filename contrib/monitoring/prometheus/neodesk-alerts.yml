@@ -91,6 +91,23 @@ groups:
             is the usual cause; many devices behind one address can also hit
             the address limit.
 
+  - name: neodesk-security
+    rules:
+      - alert: NeoDeskSignInFailures
+        # The console counts its sign-ins; 30 failures in 15 minutes is
+        # what one address may try before the console blocks it.
+        expr: sum by (instance) (increase(neodesk_auth_logins_total{result="failure"}[15m])) > 30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Many failed sign-ins on {{ $labels.instance }}"
+          description: >-
+            {{ $value | humanize }} sign-ins to the console on
+            {{ $labels.instance }} failed in the last 15 minutes. Someone may
+            be guessing passwords. The console's security alerts and the
+            Security and audit page name the accounts and addresses.
+
   - name: neodesk-relay
     rules:
       - alert: NeoDeskRelaySaturated

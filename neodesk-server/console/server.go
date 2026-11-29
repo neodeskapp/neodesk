@@ -57,11 +57,13 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/restart"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -597,6 +599,26 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err := people.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// The security alerts: new devices, join requests and repeated failed
+	// sign-ins, as digests on the Alerts tab and in the admins' mail
+	if err := securityalerts.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	security := securityalerts.New(securityalerts.Options{
+		DB:           opts.Store,
+		Mail:         securityalerts.DepsMailer(s.deps),
+		Texts:        securityalerts.DefaultTexts(s.deps),
+		NewDevices:   securityalerts.PeersSince(opts.Store),
+		JoinRequests: securityalerts.JoinRequestsOf(registrations.New(opts.Store, api).Notifications),
+		ApprovedJoin: securityalerts.ApprovedJoins(opts.Store),
+		// Devices and join requests from before the first start with the
+		// alerts are no news
+		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
+		Logger: s.deps.Log.Child("SecurityAlerts"),
+		Lease:  lease(kit.LeaseSecurityAlerts),
+	})
+	s.deps.Authn.OnFailureLimit(security.FailedSignIns)
+	s.jobs.Add("security alerts", security.Run)
 	// Once: the history of the chat of version 1 into its conversations
 	if r, err := s.deps.Chat.ImportLegacy(ctx); err != nil {
 		return nil, fmt.Errorf("chat: import the history of version 1: %w", err)
