@@ -5,4 +5,4 @@ NeoDesk MeshCentral compatibility assets (AGPL-3.0)
 The browser's MNG_KVM client, NeoViewer, is part of the web app:
 web-ui/src/lib/remote/client/neoviewer.ts.
 
-See the repository root LICENSE (AGPL-3.0).
+See the repository root LICENSE (AGPL-3.0) and NOTICE.md.

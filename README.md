@@ -221,6 +221,6 @@ Everything is on [neode.sk/docs](https://neode.sk/docs):
 
 ## License
 
-[AGPL-3.0](LICENSE).
+[AGPL-3.0](LICENSE). Copyright, the legal notice and the component licenses are in [NOTICE.md](NOTICE.md).
 
 NeoDesk is created and maintained with the assistance of AI tools.

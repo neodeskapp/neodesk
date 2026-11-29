@@ -1,0 +1,110 @@
+NeoDesk licensing information
+=============================
+
+Copyright (c) 2025-2026 UNITRONIX (Krzysztof Nienartowicz)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+---
+
+## Legal notice
+
+NeoDesk is a modified version of BetterDesk by UNITRONIX, published under the
+AGPL-3.0. The modifications started in November 2026.
+
+---
+
+## License status
+
+NeoDesk is under the **AGPL-3.0** across the whole project (server, web
+console, SDKs, bridges and tooling). This repository also holds older commits
+and tags, which keep the license they were published under:
+
+- **Development branch:** AGPL-3.0 applies to all commits on the development
+  branch since June 2026.
+- **Stable releases:** **v3.4.0** is the first stable release under **AGPL-3.0**.
+  Releases **v3.3.x and earlier** remain under **Apache License 2.0** as
+  published in their release artifacts.
+
+Third-party contributions previously merged under other terms have been
+withdrawn and recreated by the maintainer under AGPL-3.0 where applicable.
+
+---
+
+## Clean-room implementation notice
+
+NeoDesk Server (`neodesk-server/`) is an independent, clean-room
+implementation of the RustDesk rendezvous and relay protocol. It contains
+**no code derived from the RustDesk project**.
+
+The NeoDesk web console (`neodesk-server/console/` and the web app in
+`web-ui/`) has no code-level dependency on RustDesk.
+
+Protocol definitions (`.proto` files) describe message formats for
+interoperability and are not derived from any copyrighted source code.
+
+---
+
+## Archive directory exclusion
+
+The `archive/` directory (excluded from distribution via `.gitignore`) may
+contain deprecated code from earlier development phases, including legacy
+Rust-based server binaries and source code. Those files retain their original
+licensing and are never included in releases, packages, or Docker images.
+
+---
+
+## Trademark notice
+
+RustDesk is made by Purslane Tech Pte. Ltd. NeoDesk is not affiliated with or
+endorsed by RustDesk or Purslane Tech. NeoDesk is an independent project that
+implements the RustDesk protocol for client compatibility. Use of the name
+"RustDesk" in this project is purely descriptive.
+
+---
+
+## Component licenses
+
+| Component | License | Location |
+|-----------|---------|----------|
+| NeoDesk Server (Go) with its web console | AGPL-3.0 | `neodesk-server/` |
+| NeoDesk web app (Svelte) | AGPL-3.0 | `web-ui/` |
+| CDAP SDKs | AGPL-3.0 | `sdks/` |
+| CDAP Bridges | AGPL-3.0 | `bridges/` |
+
+---
+
+## Third-party dependencies
+
+### Go server dependencies
+- coder/websocket — ISC License
+- go-ldap/ldap/v3 — MIT License
+- google/uuid — BSD-3-Clause
+- jackc/pgx/v5 — MIT License
+- golang.org/x/crypto — BSD-3-Clause
+- golang.org/x/text — BSD-3-Clause
+- google.golang.org/protobuf — BSD-3-Clause
+- modernc.org/sqlite — BSD-3-Clause
+
+### Web app dependencies (bundled into the console)
+- Svelte, SvelteKit, devalue, clsx, Valibot, xterm.js, qrcode-generator,
+  JMuxer — MIT License
+- protobuf.js — BSD-3-Clause
+- tweetnacl — Unlicense
+
+### Fonts and icons
+- IBM Plex Sans and IBM Plex Mono — SIL Open Font License 1.1
+- Material Symbols — Apache-2.0 License (Google Inc.)
+- Phosphor Icons (operating system marks) — MIT License
+- Twemoji (language flags) — CC-BY 4.0
+
+THIRD_PARTY_NOTICES.md lists them with their sources and copyright holders.
+
+---
+
+## Full license text
+
+The full text of the GNU Affero General Public License v3.0 is in LICENSE.
