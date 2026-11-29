@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Сховище записів змінено",
     "action_recording_unavailable": "Сеанс не розпочато: запис неможливий",
     "action_recording_interrupted": "Запис перервано",
-    "action_recording_expired": "Запис видалено після строку зберігання"
+    "action_recording_expired": "Запис видалено після строку зберігання",
+    "action_recording_refused_by_device": "Сеанс не записано: комп'ютер не дозволяє запис"
   },
   "generator": {
     "alpha_badge": "ALPHA",

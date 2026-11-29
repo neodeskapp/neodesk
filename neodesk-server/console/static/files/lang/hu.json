@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Felvételek tárhelye módosítva",
     "action_recording_unavailable": "A munkamenet nem indult el: a rögzítés nem lehetséges",
     "action_recording_interrupted": "Felvétel megszakadt",
-    "action_recording_expired": "Felvétel törölve a megőrzési idő után"
+    "action_recording_expired": "Felvétel törölve a megőrzési idő után",
+    "action_recording_refused_by_device": "A munkamenet nincs rögzítve: a számítógép nem engedi a rögzítést"
   },
   "generator": {
     "alpha_badge": "ALPHA",

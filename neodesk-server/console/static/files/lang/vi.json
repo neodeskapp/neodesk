@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Đã đổi bộ nhớ bản ghi",
     "action_recording_unavailable": "Phiên chưa bắt đầu: không thể ghi lại",
     "action_recording_interrupted": "Bản ghi bị ngắt",
-    "action_recording_expired": "Bản ghi bị xóa sau thời gian lưu giữ"
+    "action_recording_expired": "Bản ghi bị xóa sau thời gian lưu giữ",
+    "action_recording_refused_by_device": "Phiên không được ghi: máy tính không cho phép ghi lại"
   },
   "generator": {
     "alpha_badge": "ALPHA",

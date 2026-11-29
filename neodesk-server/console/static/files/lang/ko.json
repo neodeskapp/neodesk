@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "녹화 저장소 변경됨",
     "action_recording_unavailable": "세션 시작 안 됨: 녹화 불가",
     "action_recording_interrupted": "녹화 중단됨",
-    "action_recording_expired": "보존 기간 후 녹화 삭제됨"
+    "action_recording_expired": "보존 기간 후 녹화 삭제됨",
+    "action_recording_refused_by_device": "세션이 녹화되지 않음: 컴퓨터가 녹화를 허용하지 않음"
   },
   "generator": {
     "alpha_badge": "ALPHA",

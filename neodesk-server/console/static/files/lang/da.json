@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Lager til optagelser ændret",
     "action_recording_unavailable": "Session ikke startet: optagelse ikke mulig",
     "action_recording_interrupted": "Optagelse afbrudt",
-    "action_recording_expired": "Optagelse slettet efter opbevaringstiden"
+    "action_recording_expired": "Optagelse slettet efter opbevaringstiden",
+    "action_recording_refused_by_device": "Session ikke optaget: computeren tillader ikke optagelse"
   },
   "generator": {
     "alpha_badge": "ALPHA",

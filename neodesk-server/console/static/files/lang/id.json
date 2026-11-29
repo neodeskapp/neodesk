@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Penyimpanan rekaman diubah",
     "action_recording_unavailable": "Sesi tidak dimulai: perekaman tidak tersedia",
     "action_recording_interrupted": "Perekaman terputus",
-    "action_recording_expired": "Rekaman dihapus setelah masa simpannya"
+    "action_recording_expired": "Rekaman dihapus setelah masa simpannya",
+    "action_recording_refused_by_device": "Sesi tidak direkam: komputer tidak mengizinkan perekaman"
   },
   "generator": {
     "alpha_badge": "ALPHA",

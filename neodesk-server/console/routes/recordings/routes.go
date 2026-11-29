@@ -65,8 +65,11 @@ func Register(d *kit.Deps) {
 	// The browser viewer
 	r.Get("/api/recordings/rule", h.rule, d.RequireAuth, connect)
 	r.Post("/api/recordings", h.start, d.RequireAuth, connect)
-	r.Put("/api/recordings/{id}/upload/{pos}", h.piece, d.RequireAuth, connect)
-	r.Post("/api/recordings/{id}/end", h.end, d.RequireAuth, connect)
+	// A guest link's recording brings its upload token instead of a session
+	r.Put("/api/recordings/{id}/upload/{pos}", h.withToken(h.piece, d.RequireAuth, connect))
+	r.Post("/api/recordings/{id}/end", h.withToken(h.end, d.RequireAuth, connect))
+	r.Get("/api/recordings/guest/rule", h.guestRuleRoute)
+	r.Post("/api/recordings/guest", h.guestStart)
 
 	// The console
 	view := d.RequirePermission(PermView)
@@ -105,6 +108,23 @@ func Register(d *kit.Deps) {
 				}
 			}
 		})
+	}
+}
+
+// withToken runs next behind the guards, or without them for a request
+// that brings an upload token (X-Recording-Token): a guest link's
+// recording, which own checks against the token.
+func (h *handlers) withToken(next http.HandlerFunc, guards ...kit.Middleware) http.HandlerFunc {
+	var guarded http.Handler = next
+	for i := len(guards) - 1; i >= 0; i-- {
+		guarded = guards[i](guarded)
+	}
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Recording-Token") != "" {
+			next(w, r)
+			return
+		}
+		guarded.ServeHTTP(w, r)
 	}
 }
 

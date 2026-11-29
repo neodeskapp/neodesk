@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Armazenamento das gravações alterado",
     "action_recording_unavailable": "Sessão não iniciada: gravação indisponível",
     "action_recording_interrupted": "Gravação interrompida",
-    "action_recording_expired": "Gravação apagada ao fim da retenção"
+    "action_recording_expired": "Gravação apagada ao fim da retenção",
+    "action_recording_refused_by_device": "Sessão não gravada: o computador não permite gravação"
   },
   "generator": {
     "alpha_badge": "ALPHA",

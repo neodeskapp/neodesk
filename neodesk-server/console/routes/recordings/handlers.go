@@ -159,6 +159,14 @@ func (h *handlers) own(w http.ResponseWriter, r *http.Request) (*recordings.Reco
 		h.refuse(w, r, err)
 		return nil, false
 	}
+	// A guest link's recording takes pieces with its upload token only
+	if token := r.Header.Get("X-Recording-Token"); token != "" || recordings.HasToken(rec) {
+		if !recordings.TokenMatches(rec, token) {
+			h.refuse(w, r, recordings.ErrNotYours)
+			return nil, false
+		}
+		return rec, true
+	}
 	if rec.Source != "browser" || rec.UserID == nil || *rec.UserID != kit.UserID(r) {
 		h.refuse(w, r, recordings.ErrNotYours)
 		return nil, false
@@ -228,6 +236,12 @@ func (h *handlers) end(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		h.refuse(w, r, err)
 		return
+	}
+	// The computer doesn't allow recording: the audit log says the
+	// session ran unrecorded (or stopped being recorded)
+	if body.Reason == recordings.ReasonDeviceRefused && rec.State == recordings.StateRecording {
+		_ = h.d.Audit.Write(r.Context(), kit.ActorID(r), "recording_refused_by_device",
+			fmt.Sprintf("Session to device %s ran unrecorded: the computer doesn't allow recording (Recording %s)", rec.DeviceID, rec.ID), kit.ClientIP(r))
 	}
 	kit.OK(w, r, map[string]any{"recording": done})
 }

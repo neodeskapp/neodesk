@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Spazio delle registrazioni modificato",
     "action_recording_unavailable": "Sessione non avviata: registrazione non disponibile",
     "action_recording_interrupted": "Registrazione interrotta",
-    "action_recording_expired": "Registrazione eliminata alla fine della conservazione"
+    "action_recording_expired": "Registrazione eliminata alla fine della conservazione",
+    "action_recording_refused_by_device": "Sessione non registrata: il computer non consente la registrazione"
   },
   "generator": {
     "alpha_badge": "ALPHA",

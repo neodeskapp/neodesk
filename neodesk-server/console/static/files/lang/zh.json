@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "录制存储已更改",
     "action_recording_unavailable": "会话未开始：无法录制",
     "action_recording_interrupted": "录制中断",
-    "action_recording_expired": "录制在保留期满后已删除"
+    "action_recording_expired": "录制在保留期满后已删除",
+    "action_recording_refused_by_device": "会话未录制：计算机不允许录制"
   },
   "generator": {
     "alpha_badge": "ALPHA",

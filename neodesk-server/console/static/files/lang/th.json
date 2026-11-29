@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "เปลี่ยนพื้นที่เก็บการบันทึกแล้ว",
     "action_recording_unavailable": "ไม่ได้เริ่มเซสชัน: บันทึกไม่ได้",
     "action_recording_interrupted": "การบันทึกขาดตอน",
-    "action_recording_expired": "ลบการบันทึกเมื่อครบระยะเวลาเก็บ"
+    "action_recording_expired": "ลบการบันทึกเมื่อครบระยะเวลาเก็บ",
+    "action_recording_refused_by_device": "ไม่ได้บันทึกเซสชัน: คอมพิวเตอร์ไม่อนุญาตให้บันทึก"
   },
   "generator": {
     "alpha_badge": "ALPHA",

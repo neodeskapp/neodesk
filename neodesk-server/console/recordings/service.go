@@ -22,7 +22,10 @@ package recordings
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
@@ -47,6 +50,10 @@ const (
 	StateRecording   = "recording"
 	StateFinished    = "finished"
 	StateInterrupted = "interrupted"
+	// StateUnrecorded: the session ran without a recording because the
+	// computer doesn't allow recording ("Allow recording session" off),
+	// which wins over the rules. The row keeps that on record.
+	StateUnrecorded = "unrecorded"
 )
 
 // The kinds of session a recording records.
@@ -96,6 +103,9 @@ type Recording struct {
 	Encrypted bool   `json:"encrypted"`
 	Storage   string `json:"storage"`
 	EndReason string `json:"end_reason"`
+	// GuestLink is the guest access link whose session this is, "" for an
+	// account's (the account is the link's maker)
+	GuestLink string `json:"guest_link"`
 
 	// what the service needs and the API doesn't answer
 	plain        int64
@@ -104,6 +114,7 @@ type Recording struct {
 	Location     string `json:"-"`
 	KeyID        string `json:"-"`
 	ClientFile   string `json:"-"`
+	tokenHash    string
 }
 
 // Refusal is why the service refuses a request: a code for the API, the
@@ -260,6 +271,10 @@ type Start struct {
 	Username   string
 	Mode       string
 	ClientFile string
+	// GuestLink and UploadTokenHash: a guest link's session uploads with
+	// its own token, kept as its SHA-256 (A297)
+	GuestLink       string
+	UploadTokenHash string
 }
 
 // ready checks that a recording can start now: the key when encryption
@@ -324,16 +339,20 @@ func (s *Service) Begin(ctx context.Context, in Start) (*Recording, error) {
 		Storage:    st.Kind(),
 		Location:   location,
 		ClientFile: in.ClientFile,
+		GuestLink:  in.GuestLink,
+		tokenHash:  in.UploadTokenHash,
 	}
 	if set.Encrypt {
 		r.KeyID = s.key.ID
 		r.Encrypted = true
 	}
 	_, err = s.db.Exec(ctx, `INSERT INTO recording_recordings (id, org_id, device_id, device_name, session_id, kind, source,
-		format, mime, user_id, username, mode, state, started_ms, last_ms, storage, location, key_id, client_file)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		format, mime, user_id, username, mode, state, started_ms, last_ms, storage, location, key_id, client_file,
+		guest_link, upload_token_hash)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		r.ID, r.OrgID, r.DeviceID, r.DeviceName, nullable(r.SessionID), r.Kind, r.Source, r.Format, r.Mime,
-		nullable(r.UserID), r.Username, r.Mode, r.State, r.StartedMS, r.LastMS, r.Storage, r.Location, r.KeyID, r.ClientFile)
+		nullable(r.UserID), r.Username, r.Mode, r.State, r.StartedMS, r.LastMS, r.Storage, r.Location, r.KeyID, r.ClientFile,
+		r.GuestLink, r.tokenHash)
 	if err != nil {
 		return nil, fmt.Errorf("recordings: begin: %w", err)
 	}
@@ -512,6 +531,10 @@ func (s *Service) Finish(ctx context.Context, r *Recording, state, reason string
 	if durationMS <= 0 {
 		durationMS = cur.LastMS - cur.StartedMS
 	}
+	// Nothing was recorded because the computer doesn't allow it
+	if state == StateFinished && reason == ReasonDeviceRefused && cur.plain == 0 {
+		state = StateUnrecorded
+	}
 	if cur.Format == "webm" && cur.Source == "browser" && cur.headLen == 0 && cur.plain > 0 {
 		s.writeWebMDuration(ctx, cur, durationMS)
 	}
@@ -550,6 +573,71 @@ func (s *Service) writeWebMDuration(ctx context.Context, r *Recording, durationM
 	}
 }
 
+// ReasonDeviceRefused ends a recording because the computer doesn't allow
+// recording ("Allow recording session" off): it wins over every rule.
+const ReasonDeviceRefused = "device_refused"
+
+// Unrecorded keeps on record that a session ran without a recording
+// because the computer doesn't allow recording: a row in the state
+// StateUnrecorded, with no pieces and no storage check.
+func (s *Service) Unrecorded(ctx context.Context, in Start) (*Recording, error) {
+	now := s.now().UnixMilli()
+	r := &Recording{
+		ID:         randomHex(16),
+		OrgID:      in.OrgID,
+		DeviceID:   in.DeviceID,
+		DeviceName: in.DeviceName,
+		SessionID:  in.SessionID,
+		Kind:       in.Kind,
+		Source:     in.Source,
+		Format:     in.Format,
+		UserID:     in.UserID,
+		Username:   in.Username,
+		Mode:       in.Mode,
+		State:      StateUnrecorded,
+		StartedMS:  now,
+		LastMS:     now,
+		Storage:    "none",
+		EndReason:  ReasonDeviceRefused,
+		GuestLink:  in.GuestLink,
+	}
+	_, err := s.db.Exec(ctx, `INSERT INTO recording_recordings (id, org_id, device_id, device_name, session_id, kind, source,
+		format, user_id, username, mode, state, started_ms, ended_ms, last_ms, storage, end_reason, guest_link)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		r.ID, r.OrgID, r.DeviceID, r.DeviceName, nullable(r.SessionID), r.Kind, r.Source, r.Format,
+		nullable(r.UserID), r.Username, r.Mode, r.State, now, now, now, r.Storage, r.EndReason, r.GuestLink)
+	if err != nil {
+		return nil, fmt.Errorf("recordings: unrecorded: %w", err)
+	}
+	return s.Get(ctx, r.ID)
+}
+
+// NewUploadToken makes the upload credential of a guest link's recording:
+// the token for the browser and its hash for Start.UploadTokenHash.
+func NewUploadToken() (token, hash string) {
+	token = randomHex(32)
+	return token, hashToken(token)
+}
+
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+// TokenMatches says the token is the upload credential of the recording:
+// only a guest recording has one, and it takes pieces and the end of that
+// recording only, while it records.
+func TokenMatches(r *Recording, token string) bool {
+	if r == nil || r.tokenHash == "" || token == "" {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(hashToken(token)), []byte(r.tokenHash)) == 1
+}
+
+// HasToken says the recording takes pieces with an upload credential (a
+// guest link's) instead of an account's session.
+func HasToken(r *Recording) bool { return r != nil && r.tokenHash != "" }
+
 func truncate(s string, n int) string {
 	if len(s) <= n {
 		return s
@@ -559,14 +647,15 @@ func truncate(s string, n int) string {
 
 const recordingColumns = `id, org_id, device_id, device_name, session_id, kind, source, format, mime, user_id, username,
 	mode, state, started_ms, ended_ms, last_ms, duration_ms, size, stored, head_len, head_replaces, storage, location,
-	key_id, client_file, end_reason`
+	key_id, client_file, end_reason, guest_link, upload_token_hash`
 
 func scanRecording(scan func(dest ...any) error) (*Recording, error) {
 	r := &Recording{}
 	var session, user, ended sql.NullInt64
 	if err := scan(&r.ID, &r.OrgID, &r.DeviceID, &r.DeviceName, &session, &r.Kind, &r.Source, &r.Format, &r.Mime,
 		&user, &r.Username, &r.Mode, &r.State, &r.StartedMS, &ended, &r.LastMS, &r.DurationMS, &r.plain, &r.Stored,
-		&r.headLen, &r.headReplaces, &r.Storage, &r.Location, &r.KeyID, &r.ClientFile, &r.EndReason); err != nil {
+		&r.headLen, &r.headReplaces, &r.Storage, &r.Location, &r.KeyID, &r.ClientFile, &r.EndReason,
+		&r.GuestLink, &r.tokenHash); err != nil {
 		return nil, err
 	}
 	if session.Valid {

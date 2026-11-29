@@ -2536,7 +2536,8 @@
     "action_recording_storage_saved": "錄製儲存空間已變更",
     "action_recording_unavailable": "工作階段未開始：無法錄製",
     "action_recording_interrupted": "錄製中斷",
-    "action_recording_expired": "錄製在保留期滿後已刪除"
+    "action_recording_expired": "錄製在保留期滿後已刪除",
+    "action_recording_refused_by_device": "工作階段未錄製：電腦不允許錄製"
   },
   "generator": {
     "alpha_badge": "ALPHA",

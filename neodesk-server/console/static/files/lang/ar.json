@@ -2539,7 +2539,8 @@
     "action_recording_storage_saved": "تم تغيير تخزين التسجيلات",
     "action_recording_unavailable": "لم تبدأ الجلسة: التسجيل غير متاح",
     "action_recording_interrupted": "انقطع التسجيل",
-    "action_recording_expired": "حُذف التسجيل بعد انتهاء مدة الاحتفاظ"
+    "action_recording_expired": "حُذف التسجيل بعد انتهاء مدة الاحتفاظ",
+    "action_recording_refused_by_device": "لم تُسجَّل الجلسة: الحاسوب لا يسمح بالتسجيل"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Spațiul pentru înregistrări modificat",
     "action_recording_unavailable": "Sesiune nepornită: înregistrare imposibilă",
     "action_recording_interrupted": "Înregistrare întreruptă",
-    "action_recording_expired": "Înregistrare ștearsă după perioada de păstrare"
+    "action_recording_expired": "Înregistrare ștearsă după perioada de păstrare",
+    "action_recording_refused_by_device": "Sesiune neînregistrată: computerul nu permite înregistrarea"
   },
   "generator": {
     "alpha_badge": "ALPHA",

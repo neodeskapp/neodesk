@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Kayıt depolaması değiştirildi",
     "action_recording_unavailable": "Oturum başlatılmadı: kayıt yapılamıyor",
     "action_recording_interrupted": "Kayıt yarıda kesildi",
-    "action_recording_expired": "Kayıt saklama süresinin sonunda silindi"
+    "action_recording_expired": "Kayıt saklama süresinin sonunda silindi",
+    "action_recording_refused_by_device": "Oturum kaydedilmedi: bilgisayar kayda izin vermiyor"
   },
   "generator": {
     "alpha_badge": "ALPHA",

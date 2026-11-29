@@ -147,6 +147,11 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if goapi.Truthy(uses) {
 		link.Set("max_uses", uses)
 	}
+	// Record the link's sessions where the device's rule is "on request"
+	// (routes/recordings, A297); left out unless asked
+	if body.Get("record").Truthy() {
+		link.Set("record", true)
+	}
 	goapipath.ProxyToGo(h.api, w, r, http.MethodPost, goapipath.Fixed("/guest/access-links"), goapipath.Body(link))
 }
 

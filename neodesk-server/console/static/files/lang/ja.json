@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "録画の保存先を変更しました",
     "action_recording_unavailable": "セッションを開始しませんでした: 録画できません",
     "action_recording_interrupted": "録画が途切れました",
-    "action_recording_expired": "保存期間を過ぎた録画を削除しました"
+    "action_recording_expired": "保存期間を過ぎた録画を削除しました",
+    "action_recording_refused_by_device": "セッションは録画されていません: コンピューターが録画を許可していません"
   },
   "generator": {
     "alpha_badge": "ALPHA",

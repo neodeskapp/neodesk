@@ -78,3 +78,32 @@ func TestGuestLinksKeepTheCreatorsAccountID(t *testing.T) {
 		}
 	}
 }
+
+// TestGuestLinksCanAskForRecording: a link made with record keeps it, and
+// its validation says so, so the console records its sessions where the
+// device's rule is "on request" (A297); a link without it says nothing.
+func TestGuestLinksCanAskForRecording(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	as := consoleBridge
+	as.Actor = "anna"
+	for _, c := range []struct {
+		body string
+		want bool
+	}{{`{"peer_ids":["PEERAAA1"],"record":true}`, true}, {`{"peer_ids":["PEERAAA1"]}`, false}} {
+		status, body := callAs(t, srv, as, http.MethodPost, "/api/guest/access-links", c.body)
+		var link struct {
+			Token string `json:"token"`
+		}
+		if err := json.Unmarshal([]byte(body), &link); status != http.StatusCreated || err != nil || link.Token == "" {
+			t.Fatalf("create %s: %d %s", c.body, status, body)
+		}
+		_, body = callAs(t, srv, as, http.MethodGet, "/api/guest/access-links/validate?token="+link.Token, "")
+		var grant struct {
+			Valid  bool `json:"valid"`
+			Record bool `json:"record"`
+		}
+		if err := json.Unmarshal([]byte(body), &grant); err != nil || !grant.Valid || grant.Record != c.want {
+			t.Errorf("validation of %s: %s, want record %v", c.body, body, c.want)
+		}
+	}
+}

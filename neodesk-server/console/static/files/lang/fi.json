@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Tallenteiden tila muutettu",
     "action_recording_unavailable": "Istuntoa ei aloitettu: tallennus ei mahdollista",
     "action_recording_interrupted": "Tallennus keskeytyi",
-    "action_recording_expired": "Tallenne poistettu säilytysajan jälkeen"
+    "action_recording_expired": "Tallenne poistettu säilytysajan jälkeen",
+    "action_recording_refused_by_device": "Istuntoa ei tallennettu: tietokone ei salli tallennusta"
   },
   "generator": {
     "alpha_badge": "ALPHA",

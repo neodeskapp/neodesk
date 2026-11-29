@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Opslag voor opnames gewijzigd",
     "action_recording_unavailable": "Sessie niet gestart: opnemen niet mogelijk",
     "action_recording_interrupted": "Opname afgebroken",
-    "action_recording_expired": "Opname verwijderd na de bewaartermijn"
+    "action_recording_expired": "Opname verwijderd na de bewaartermijn",
+    "action_recording_refused_by_device": "Sessie niet opgenomen: de computer staat opnemen niet toe"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Lagring for opptak endret",
     "action_recording_unavailable": "Økt ikke startet: opptak ikke mulig",
     "action_recording_interrupted": "Opptak avbrutt",
-    "action_recording_expired": "Opptak slettet etter oppbevaringstiden"
+    "action_recording_expired": "Opptak slettet etter oppbevaringstiden",
+    "action_recording_refused_by_device": "Økt ikke tatt opp: datamaskinen tillater ikke opptak"
   },
   "generator": {
     "alpha_badge": "ALPHA",

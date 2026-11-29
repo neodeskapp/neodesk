@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "रिकॉर्डिंग स्टोरेज बदला गया",
     "action_recording_unavailable": "सेशन शुरू नहीं हुआ: रिकॉर्डिंग संभव नहीं",
     "action_recording_interrupted": "रिकॉर्डिंग बीच में रुक गई",
-    "action_recording_expired": "रखने की अवधि के बाद रिकॉर्डिंग हटाई गई"
+    "action_recording_expired": "रखने की अवधि के बाद रिकॉर्डिंग हटाई गई",
+    "action_recording_refused_by_device": "सेशन रिकॉर्ड नहीं हुआ: कंप्यूटर रिकॉर्डिंग की अनुमति नहीं देता"
   },
   "generator": {
     "alpha_badge": "ALPHA",

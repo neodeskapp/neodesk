@@ -30,6 +30,7 @@ func (s *Server) handleGuestAccessCreate(w http.ResponseWriter, r *http.Request)
 		ViewOnly   bool     `json:"view_only"`
 		Label      string   `json:"label"`
 		MaxUses    int      `json:"max_uses"`
+		Record     bool     `json:"record"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
@@ -59,6 +60,13 @@ func (s *Server) handleGuestAccessCreate(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
+	}
+	if body.Record {
+		if err := s.guestAccessStore().SetRecord(token, true); err != nil {
+			writeInternalError(w, err, "guest link record")
+			return
+		}
+		grant.Record = true
 	}
 	entryPeer := grant.PeerIDs[0]
 	path := "/remote/guest?t=" + token

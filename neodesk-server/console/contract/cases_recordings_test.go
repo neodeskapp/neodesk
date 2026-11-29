@@ -107,5 +107,62 @@ func init() {
 		}),
 		dev(contract.Case{Name: "client-bad-file", Method: "POST", Path: "/api/record", Headers: device, Query: map[string][]string{"type": {"new"}, "file": {"../x.webm"}}}),
 		contract.Case{Name: "client-cleanup", Method: "DELETE", Path: "/api/recordings/{crec}", As: "admin", Roles: signedOut},
+		dev(contract.Case{Name: "client-unrecorded", Method: "POST", Path: "/api/record", Headers: device, Query: map[string][]string{"type": {"unrecorded"}},
+			Capture: map[string]string{"urec": "id"}, Volatile: []string{"~id"}}),
+		contract.Case{Name: "client-unrecorded-cleanup", Method: "DELETE", Path: "/api/recordings/{urec}", As: "admin", Roles: signedOut},
+
+		// A guest link's session (A297): admin makes a link that asks for
+		// recording; the guest's upload token writes its own recording
+		// only, reads nothing and ends with it
+		contract.Case{
+			Name: "guest-link", Method: "POST", Path: "/api/guest/access-links", As: "admin", Roles: signedOut,
+			Body:          map[string]any{"peer_ids": []any{"900100001"}, "ttl_minutes": 5, "record": true},
+			Capture:       map[string]string{"glink": "id"},
+			CaptureSecret: map[string]string{"gtoken": "token"},
+			Volatile:      []string{"~id", "~expires_at", "~token_prefix", "~path"},
+		},
+		contract.Case{Name: "guest-rule", Path: "/api/recordings/guest/rule", Roles: signedOut,
+			Query: map[string][]string{"device_id": {"900100001"}, "guest": {"{secret:gtoken}"}}},
+		contract.Case{Name: "guest-rule-without-link", Path: "/api/recordings/guest/rule", Roles: signedOut,
+			Query: map[string][]string{"device_id": {"900100001"}}},
+		contract.Case{Name: "guest-rule-other-device", Path: "/api/recordings/guest/rule", Roles: signedOut,
+			Query: map[string][]string{"device_id": {"900100002"}, "guest": {"{secret:gtoken}"}}},
+		contract.Case{
+			Name: "guest-start", Method: "POST", Path: "/api/recordings/guest", Roles: signedOut,
+			Query:         map[string][]string{"guest": {"{secret:gtoken}"}},
+			Body:          map[string]any{"device_id": "900100001", "kind": "screen"},
+			Capture:       map[string]string{"grec": "data.recording.id"},
+			CaptureSecret: map[string]string{"gup": "data.upload_token"},
+			Volatile:      recording,
+		},
+		contract.Case{
+			Name: "guest-upload", Method: "PUT", Path: "/api/recordings/{grec}/upload/0", Roles: signedOut,
+			RawBody: "frame", ContentType: "application/octet-stream", Headers: map[string]string{"X-Recording-Token": "{secret:gup}"},
+		},
+		contract.Case{
+			Name: "guest-upload-without-token", Method: "PUT", Path: "/api/recordings/{grec}/upload/5", Roles: signedOut,
+			RawBody: "x", ContentType: "application/octet-stream",
+		},
+		contract.Case{
+			Name: "guest-other-recording", Method: "POST", Path: "/api/recordings", As: "admin", Roles: signedOut,
+			Body: map[string]any{"device_id": "900100001", "kind": "terminal"}, Capture: map[string]string{"arec": "data.recording.id"}, Volatile: recording,
+		},
+		contract.Case{
+			Name: "guest-upload-to-another-recording", Method: "PUT", Path: "/api/recordings/{arec}/upload/0", Roles: signedOut,
+			RawBody: "x", ContentType: "application/octet-stream", Headers: map[string]string{"X-Recording-Token": "{secret:gup}"},
+		},
+		contract.Case{Name: "guest-read-with-token", Path: "/api/recordings/{grec}/media", Roles: signedOut,
+			Headers: map[string]string{"X-Recording-Token": "{secret:gup}"}},
+		contract.Case{
+			Name: "guest-end", Method: "POST", Path: "/api/recordings/{grec}/end", Roles: signedOut,
+			Body: map[string]any{"duration_ms": 3000}, Headers: map[string]string{"X-Recording-Token": "{secret:gup}"}, Volatile: recording,
+		},
+		contract.Case{
+			Name: "guest-upload-after-end", Method: "PUT", Path: "/api/recordings/{grec}/upload/5", Roles: signedOut,
+			RawBody: "late", ContentType: "application/octet-stream", Headers: map[string]string{"X-Recording-Token": "{secret:gup}"},
+		},
+		contract.Case{Name: "guest-cleanup", Method: "DELETE", Path: "/api/recordings/{grec}", As: "admin", Roles: signedOut},
+		contract.Case{Name: "guest-cleanup-other", Method: "DELETE", Path: "/api/recordings/{arec}", As: "admin", Roles: signedOut},
+		contract.Case{Name: "guest-link-cleanup", Method: "DELETE", Path: "/api/guest/access-links/{glink}", As: "admin", Roles: signedOut},
 	)
 }

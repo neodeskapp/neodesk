@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Úložiště nahrávek změněno",
     "action_recording_unavailable": "Relace nespuštěna: nahrávání není možné",
     "action_recording_interrupted": "Nahrávka přerušena",
-    "action_recording_expired": "Nahrávka smazána po uplynutí doby uchování"
+    "action_recording_expired": "Nahrávka smazána po uplynutí doby uchování",
+    "action_recording_refused_by_device": "Relace nenahrána: počítač nepovoluje nahrávání"
   },
   "generator": {
     "alpha_badge": "ALPHA",

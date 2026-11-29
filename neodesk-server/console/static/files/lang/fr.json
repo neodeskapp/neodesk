@@ -2536,7 +2536,8 @@
     "action_recording_storage_saved": "Stockage des enregistrements modifié",
     "action_recording_unavailable": "Session non démarrée : enregistrement impossible",
     "action_recording_interrupted": "Enregistrement interrompu",
-    "action_recording_expired": "Enregistrement supprimé après sa durée de conservation"
+    "action_recording_expired": "Enregistrement supprimé après sa durée de conservation",
+    "action_recording_refused_by_device": "Session non enregistrée : l'ordinateur n'autorise pas l'enregistrement"
   },
   "generator": {
     "alpha_badge": "ALPHA",

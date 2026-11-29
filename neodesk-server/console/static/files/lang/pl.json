@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Zmieniono miejsce na nagrania",
     "action_recording_unavailable": "Sesja nie rozpoczęta: nagrywanie niemożliwe",
     "action_recording_interrupted": "Nagranie przerwane",
-    "action_recording_expired": "Nagranie usunięte po okresie przechowywania"
+    "action_recording_expired": "Nagranie usunięte po okresie przechowywania",
+    "action_recording_refused_by_device": "Sesja nie nagrana: komputer nie zezwala na nagrywanie"
   },
   "generator": {
     "alpha_badge": "ALPHA",

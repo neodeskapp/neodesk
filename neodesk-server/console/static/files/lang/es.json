@@ -2532,7 +2532,8 @@
     "action_recording_storage_saved": "Almacenamiento de grabaciones cambiado",
     "action_recording_unavailable": "Sesión no iniciada: grabación no disponible",
     "action_recording_interrupted": "Grabación interrumpida",
-    "action_recording_expired": "Grabación eliminada al terminar su conservación"
+    "action_recording_expired": "Grabación eliminada al terminar su conservación",
+    "action_recording_refused_by_device": "Sesión no grabada: el equipo no permite grabar"
   },
   "generator": {
     "alpha_badge": "ALPHA",

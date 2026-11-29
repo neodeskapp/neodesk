@@ -2538,7 +2538,8 @@
     "action_recording_storage_saved": "Lagring för inspelningar ändrad",
     "action_recording_unavailable": "Session inte startad: inspelning inte möjlig",
     "action_recording_interrupted": "Inspelning avbruten",
-    "action_recording_expired": "Inspelning borttagen efter lagringstiden"
+    "action_recording_expired": "Inspelning borttagen efter lagringstiden",
+    "action_recording_refused_by_device": "Session inte inspelad: datorn tillåter inte inspelning"
   },
   "generator": {
     "alpha_badge": "ALPHA",

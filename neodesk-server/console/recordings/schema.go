@@ -45,7 +45,9 @@ var tables = []struct{ name, sqlite, postgres string }{
 			location TEXT NOT NULL DEFAULT '',
 			key_id TEXT NOT NULL DEFAULT '',
 			client_file TEXT NOT NULL DEFAULT '',
-			end_reason TEXT NOT NULL DEFAULT ''
+			end_reason TEXT NOT NULL DEFAULT '',
+			guest_link TEXT NOT NULL DEFAULT '',
+			upload_token_hash TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE TABLE IF NOT EXISTS recording_recordings (
 			id TEXT PRIMARY KEY,
@@ -73,7 +75,9 @@ var tables = []struct{ name, sqlite, postgres string }{
 			location TEXT NOT NULL DEFAULT '',
 			key_id TEXT NOT NULL DEFAULT '',
 			client_file TEXT NOT NULL DEFAULT '',
-			end_reason TEXT NOT NULL DEFAULT ''
+			end_reason TEXT NOT NULL DEFAULT '',
+			guest_link TEXT NOT NULL DEFAULT '',
+			upload_token_hash TEXT NOT NULL DEFAULT ''
 		)`},
 	{"recording_pieces",
 		`CREATE TABLE IF NOT EXISTS recording_pieces (
@@ -132,10 +136,36 @@ func Ensure(ctx context.Context, db *store.DB) error {
 			return fmt.Errorf("recordings: create %s: %w", t.name, err)
 		}
 	}
+	for _, c := range []string{"guest_link", "upload_token_hash"} {
+		if err := addColumn(ctx, db, "recording_recordings", c, "TEXT NOT NULL DEFAULT ''"); err != nil {
+			return err
+		}
+	}
 	for _, q := range indexes {
 		if _, err := db.Exec(ctx, q); err != nil {
 			return fmt.Errorf("recordings: index: %w", err)
 		}
+	}
+	return nil
+}
+
+// addColumn adds a column a table made by an earlier build lacks.
+func addColumn(ctx context.Context, db *store.DB, table, column, def string) error {
+	if db.IsPostgres() {
+		if _, err := db.Exec(ctx, `ALTER TABLE `+table+` ADD COLUMN IF NOT EXISTS `+column+` `+def); err != nil {
+			return fmt.Errorf("recordings: add %s.%s: %w", table, column, err)
+		}
+		return nil
+	}
+	var n int
+	if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('`+table+`') WHERE name = ?`, column).Scan(&n); err != nil {
+		return fmt.Errorf("recordings: look for %s.%s: %w", table, column, err)
+	}
+	if n > 0 {
+		return nil
+	}
+	if _, err := db.Exec(ctx, `ALTER TABLE `+table+` ADD COLUMN `+column+` `+def); err != nil {
+		return fmt.Errorf("recordings: add %s.%s: %w", table, column, err)
 	}
 	return nil
 }

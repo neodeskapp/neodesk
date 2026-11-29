@@ -2540,7 +2540,8 @@
         "action_recording_storage_saved": "Recording storage changed",
         "action_recording_unavailable": "Session not started: recording unavailable",
         "action_recording_interrupted": "Recording broken off",
-        "action_recording_expired": "Recording deleted after its retention"
+        "action_recording_expired": "Recording deleted after its retention",
+        "action_recording_refused_by_device": "Session not recorded: the computer doesn't allow recording"
     },
     "generator": {
         "alpha_badge": "ALPHA",

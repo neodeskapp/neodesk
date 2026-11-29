@@ -29,6 +29,21 @@ func newWorld(t *testing.T, roles routetest.Overrides) *routetest.World {
 		switch {
 		case c.Target == "/api/peers" || strings.HasPrefix(c.Target, "/api/peers?"):
 			return routetest.Reply{Status: 200, Body: `{"peers":[{"id":"PC1","hostname":"pc-one","org_id":"acme"},{"id":"PC2","hostname":"pc-two"},{"id":"PC3","hostname":"pc-three","org_id":"acme"}]}`}
+		case strings.HasPrefix(c.Target, "/api/guest/access-links/validate"):
+			// guest links: tok-rec records its sessions, tok-plain doesn't; both reach PC1 only
+			q := c.Target[strings.Index(c.Target, "?")+1:]
+			record := strings.Contains(q, "token=tok-rec")
+			if !strings.Contains(q, "token=tok-rec") && !strings.Contains(q, "token=tok-plain") {
+				return routetest.Reply{Status: 200, Body: `{"valid":false,"error":"invalid or expired guest link"}`}
+			}
+			if strings.Contains(q, "peer_id=") && !strings.Contains(q, "peer_id=PC1") {
+				return routetest.Reply{Status: 200, Body: `{"valid":false,"error":"device not allowed"}`}
+			}
+			body := `{"id":"link-1","valid":true,"peer_ids":["PC1"],"created_by":"e2e_operator","created_by_id":5`
+			if record {
+				body += `,"record":true`
+			}
+			return routetest.Reply{Status: 200, Body: body + `}`}
 		case c.Target == "/api/peers/PC3/policy":
 			return routetest.Reply{Status: 200, Body: `{"features":{"allow_recording":false}}`}
 		case strings.HasSuffix(c.Target, "/policy"):
@@ -395,5 +410,113 @@ func TestDeviceRule(t *testing.T) {
 	}
 	if got := w.SignedOut().Do("GET", "/api/nd/recording-rule", ""); got.Status != 401 {
 		t.Fatalf("no token: %d", got.Status)
+	}
+}
+
+// TestGuestLinkSessionsAreRecorded: a guest link's session is recorded
+// when the rule says always, or on request with a link that asks for it
+// (A297). Its upload token takes pieces and the end of its own recording
+// only, reads nothing, and is useless once the recording ended.
+func TestGuestLinkSessionsAreRecorded(t *testing.T) {
+	w := newWorld(t, nil)
+	guest := w.SignedOut()
+	rule := func(token string) string {
+		return guest.Do("GET", "/api/recordings/guest/rule?device_id=PC1&guest="+token, "").Body
+	}
+	if body := rule("tok-plain"); !strings.Contains(body, `"mode":"off"`) {
+		t.Fatalf("on request without the link asking: %s", body)
+	}
+	if body := rule("tok-rec"); !strings.Contains(body, `"must_record":true`) {
+		t.Fatalf("on request with the link asking: %s", body)
+	}
+	if got := guest.Do("GET", "/api/recordings/guest/rule?device_id=PC2&guest=tok-rec", ""); got.Status != 401 {
+		t.Fatalf("a device the link doesn't reach: %d %s", got.Status, got.Body)
+	}
+	if got := guest.Do("GET", "/api/recordings/guest/rule?device_id=PC1&guest=nope", ""); got.Status != 401 {
+		t.Fatalf("a link that isn't one: %d", got.Status)
+	}
+	if got := guest.Do("POST", "/api/recordings/guest?guest=tok-plain", `{"device_id":"PC1","kind":"screen"}`); got.Status != 409 {
+		t.Fatalf("a guest recording nothing asks for: %d %s", got.Status, got.Body)
+	}
+
+	start := guest.Do("POST", "/api/recordings/guest?guest=tok-rec", `{"device_id":"PC1","kind":"screen"}`)
+	if start.Status != 200 {
+		t.Fatalf("guest start: %d %s", start.Status, start.Body)
+	}
+	var data struct {
+		Recording   recording `json:"recording"`
+		UploadToken string    `json:"upload_token"`
+	}
+	_ = json.Unmarshal(read(t, start).Data, &data)
+	if data.UploadToken == "" || data.Recording.Source != "guest" || data.Recording.Username != "e2e_operator" {
+		t.Fatalf("guest recording: %s", start.Body)
+	}
+	id := data.Recording.ID
+	put := func(a *routetest.Agent, rec string, pos int, body, token string) routetest.Answer {
+		h := []string{"Content-Type", "application/octet-stream"}
+		if token != "" {
+			h = append(h, "X-Recording-Token", token)
+		}
+		return a.Do("PUT", "/api/recordings/"+rec+"/upload/"+strconv.Itoa(pos), body, h...)
+	}
+	if got := put(guest, id, 0, "frame", data.UploadToken); got.Status != 200 {
+		t.Fatalf("guest piece: %d %s", got.Status, got.Body)
+	}
+	if got := put(guest, id, 5, "x", ""); got.Status != 401 {
+		t.Fatalf("a piece without the token: %d %s", got.Status, got.Body)
+	}
+	if got := put(guest, id, 5, "x", "wrong-token"); got.Status != 403 {
+		t.Fatalf("a piece with a wrong token: %d %s", got.Status, got.Body)
+	}
+	// The token writes to no other recording, an account's included
+	other := startRecording(t, w.As("super_admin"), "PC1", "terminal")
+	if got := put(guest, other.ID, 0, "x", data.UploadToken); got.Status != 403 {
+		t.Fatalf("the token on another recording: %d %s", got.Status, got.Body)
+	}
+	// An account's session doesn't write to the guest's recording either
+	if got := put(w.As("super_admin"), id, 5, "x", ""); got.Status != 403 {
+		t.Fatalf("an account on the guest recording: %d %s", got.Status, got.Body)
+	}
+	// It reads nothing
+	for _, path := range []string{"/api/recordings/" + id + "/media", "/api/recordings/" + id, "/api/recordings"} {
+		if got := guest.Do("GET", path, "", "X-Recording-Token", data.UploadToken); got.Status != 401 {
+			t.Fatalf("reading %s with the token: %d", path, got.Status)
+		}
+	}
+	end := guest.Do("POST", "/api/recordings/"+id+"/end", `{"duration_ms":3000}`, "X-Recording-Token", data.UploadToken)
+	if end.Status != 200 {
+		t.Fatalf("guest end: %d %s", end.Status, end.Body)
+	}
+	// It doesn't outlive the recording
+	if got := put(guest, id, 5, "late", data.UploadToken); got.Status != 409 {
+		t.Fatalf("a piece after the end: %d %s", got.Status, got.Body)
+	}
+	list := w.As("super_admin").Do("GET", "/api/recordings?device_id=PC1", "")
+	if !strings.Contains(list.Body, `"guest_link":"link-1"`) {
+		t.Fatalf("the list doesn't name the link: %s", list.Body)
+	}
+}
+
+// TestUnrecordedSessionsAreOnRecord: a session the computer doesn't let
+// be recorded is kept on record as unrecorded, from the viewer and from
+// the NeoDesk app, with an audit entry.
+func TestUnrecordedSessionsAreOnRecord(t *testing.T) {
+	w := newWorld(t, nil)
+	op := w.As("operator")
+	rec := startRecording(t, op, "PC1", "screen")
+	if got := op.Do("POST", "/api/recordings/"+rec.ID+"/end", `{"reason":"device_refused"}`); got.Status != 200 || !strings.Contains(got.Body, `"state":"unrecorded"`) {
+		t.Fatalf("end with device_refused: %d %s", got.Status, got.Body)
+	}
+	addDeviceToken(t, w, "tok-pc1", "PC1")
+	status, body := clientPost(t, w, "tok-pc1", "type=unrecorded", nil)
+	if status != 200 || !strings.Contains(body, `"id"`) {
+		t.Fatalf("client unrecorded: %d %s", status, body)
+	}
+	list := w.As("super_admin").Do("GET", "/api/recordings?device_id=PC1", "")
+	if strings.Count(list.Body, `"state":"unrecorded"`) != 2 {
+		t.Fatalf("list: %s", list.Body)
+	}
+	if n := len(audit(w, "recording_refused_by_device")); n != 2 {
+		t.Fatalf("audit entries: %d %v", n, w.AuditRows())
 	}
 }

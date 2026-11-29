@@ -99,6 +99,7 @@ func (h *handlers) clientRefuse(w http.ResponseWriter, r *http.Request, err erro
 //	type=part&file=&offset=&length= <bytes>     the next bytes of the file
 //	type=tail&file=&offset=0&length= <bytes>    the file's rewritten header; the recording ends
 //	type=remove&file=                           the app dropped the file (too short)
+//	type=unrecorded                             a session ran unrecorded: the computer doesn't allow recording
 //
 // Every answer is JSON; a refusal has "error", which stops the app's
 // upload. Recording off for the device refuses "new" with
@@ -110,6 +111,10 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	if q.Get("type") == "unrecorded" {
+		h.clientUnrecorded(w, r, device.DeviceID)
+		return
+	}
 	format, ok := clientFile(q.Get("file"))
 	if !ok {
 		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "file must be the name of a .webm or .mp4 recording", Code: "recording_bad_file"})
@@ -216,4 +221,35 @@ func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
 	default:
 		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "type must be new, part, tail or remove", Code: "recording_bad_type"})
 	}
+}
+
+// clientUnrecorded answers POST /api/record?type=unrecorded: the NeoDesk
+// app ran a session without recording it, because the person there has
+// "Allow recording session" off, which wins over the rule. The server
+// keeps that on record for the session history and the audit log.
+func (h *handlers) clientUnrecorded(w http.ResponseWriter, r *http.Request, deviceID string) {
+	ctx := r.Context()
+	t := h.targetOf(ctx, deviceID, h.d.Backend.GetDeviceByID(ctx, deviceID, false))
+	res, _, err := h.ruleFor(ctx, t)
+	if err != nil {
+		h.clientRefuse(w, r, err)
+		return
+	}
+	rec, err := h.rec.Unrecorded(ctx, recordings.Start{
+		DeviceID:   t.id,
+		DeviceName: t.name,
+		OrgID:      t.org,
+		SessionID:  h.sessionOf(ctx, t.id),
+		Kind:       recordings.KindClient,
+		Source:     "client",
+		Format:     "",
+		Mode:       res.Mode,
+	})
+	if err != nil {
+		h.clientRefuse(w, r, err)
+		return
+	}
+	_ = h.d.Audit.Write(ctx, 0, "recording_refused_by_device",
+		fmt.Sprintf("Session to device %s ran unrecorded: the computer doesn't allow recording (Recording %s)", t.id, rec.ID), kit.ClientIP(r))
+	httpx.WriteJSON(w, r, http.StatusOK, map[string]any{"id": rec.ID})
 }
