@@ -2538,7 +2538,15 @@
     "value_ask_always": "kebijakan selalu bertanya",
     "value_not_enabled": "akses tanpa pengawasan nonaktif",
     "value_outside_schedule": "di luar waktu yang diizinkan",
-    "value_operator_not_allowed": "bukan operator yang diizinkan"
+    "value_operator_not_allowed": "bukan operator yang diizinkan",
+    "action_integration_created": "Integrasi dibuat",
+    "action_integration_changed": "Integrasi diubah",
+    "action_integration_enabled": "Integrasi dinyalakan",
+    "action_integration_disabled": "Integrasi dimatikan",
+    "action_integration_deleted": "Integrasi dihapus",
+    "action_integration_tested": "Integrasi diuji",
+    "action_integration_secret_rotated": "Kunci tanda tangan integrasi diganti",
+    "action_integration_redelivered": "Pengiriman integrasi dikirim ulang"
   },
   "generator": {
     "alpha_badge": "ALPHA",

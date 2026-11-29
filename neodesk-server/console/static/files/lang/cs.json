@@ -2532,7 +2532,15 @@
     "value_ask_always": "pravidla se vždy ptají",
     "value_not_enabled": "bezobslužný přístup je vypnutý",
     "value_outside_schedule": "mimo povolené časy",
-    "value_operator_not_allowed": "není povolený pracovník"
+    "value_operator_not_allowed": "není povolený pracovník",
+    "action_integration_created": "Integrace vytvořena",
+    "action_integration_changed": "Integrace změněna",
+    "action_integration_enabled": "Integrace zapnuta",
+    "action_integration_disabled": "Integrace vypnuta",
+    "action_integration_deleted": "Integrace smazána",
+    "action_integration_tested": "Integrace otestována",
+    "action_integration_secret_rotated": "Podpisový klíč integrace nahrazen",
+    "action_integration_redelivered": "Doručení integrace odesláno znovu"
   },
   "generator": {
     "alpha_badge": "ALPHA",

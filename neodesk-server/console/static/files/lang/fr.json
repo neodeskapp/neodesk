@@ -2536,7 +2536,15 @@
     "value_ask_always": "la politique demande toujours",
     "value_not_enabled": "l'accès sans surveillance est désactivé",
     "value_outside_schedule": "en dehors des horaires autorisés",
-    "value_operator_not_allowed": "pas un opérateur autorisé"
+    "value_operator_not_allowed": "pas un opérateur autorisé",
+    "action_integration_created": "Intégration créée",
+    "action_integration_changed": "Intégration modifiée",
+    "action_integration_enabled": "Intégration activée",
+    "action_integration_disabled": "Intégration désactivée",
+    "action_integration_deleted": "Intégration supprimée",
+    "action_integration_tested": "Intégration testée",
+    "action_integration_secret_rotated": "Clé de signature de l'intégration remplacée",
+    "action_integration_redelivered": "Livraison de l'intégration renvoyée"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2532,7 +2532,15 @@
     "value_ask_always": "ポリシーが常に確認する",
     "value_not_enabled": "無人アクセスがオフ",
     "value_outside_schedule": "許可された時間外",
-    "value_operator_not_allowed": "許可されたオペレーターではない"
+    "value_operator_not_allowed": "許可されたオペレーターではない",
+    "action_integration_created": "連携を作成",
+    "action_integration_changed": "連携を変更",
+    "action_integration_enabled": "連携をオン",
+    "action_integration_disabled": "連携をオフ",
+    "action_integration_deleted": "連携を削除",
+    "action_integration_tested": "連携をテスト",
+    "action_integration_secret_rotated": "連携の署名キーを置き換え",
+    "action_integration_redelivered": "連携の配信を再送信"
   },
   "generator": {
     "alpha_badge": "ALPHA",

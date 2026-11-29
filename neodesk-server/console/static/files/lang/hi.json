@@ -2538,7 +2538,15 @@
     "value_ask_always": "नीति हमेशा पूछती है",
     "value_not_enabled": "बिना उपस्थिति वाली पहुंच बंद है",
     "value_outside_schedule": "अनुमत समय के बाहर",
-    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं"
+    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं",
+    "action_integration_created": "इंटीग्रेशन बनाया गया",
+    "action_integration_changed": "इंटीग्रेशन बदला गया",
+    "action_integration_enabled": "इंटीग्रेशन चालू किया गया",
+    "action_integration_disabled": "इंटीग्रेशन बंद किया गया",
+    "action_integration_deleted": "इंटीग्रेशन हटाया गया",
+    "action_integration_tested": "इंटीग्रेशन जाँचा गया",
+    "action_integration_secret_rotated": "इंटीग्रेशन की साइनिंग कुंजी बदली गई",
+    "action_integration_redelivered": "इंटीग्रेशन की डिलीवरी फिर से भेजी गई"
   },
   "generator": {
     "alpha_badge": "ALPHA",

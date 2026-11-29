@@ -2538,7 +2538,15 @@
     "value_ask_always": "politika her zaman sorar",
     "value_not_enabled": "katılımsız erişim kapalı",
     "value_outside_schedule": "izin verilen saatlerin dışında",
-    "value_operator_not_allowed": "izin verilen bir operatör değil"
+    "value_operator_not_allowed": "izin verilen bir operatör değil",
+    "action_integration_created": "Entegrasyon oluşturuldu",
+    "action_integration_changed": "Entegrasyon değiştirildi",
+    "action_integration_enabled": "Entegrasyon açıldı",
+    "action_integration_disabled": "Entegrasyon kapatıldı",
+    "action_integration_deleted": "Entegrasyon silindi",
+    "action_integration_tested": "Entegrasyon test edildi",
+    "action_integration_secret_rotated": "Entegrasyonun imza anahtarı değiştirildi",
+    "action_integration_redelivered": "Entegrasyon teslimatı yeniden gönderildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2538,7 +2538,15 @@
     "value_ask_always": "chính sách luôn hỏi",
     "value_not_enabled": "truy cập không cần giám sát đang tắt",
     "value_outside_schedule": "ngoài thời gian cho phép",
-    "value_operator_not_allowed": "không phải người vận hành được phép"
+    "value_operator_not_allowed": "không phải người vận hành được phép",
+    "action_integration_created": "Đã tạo tích hợp",
+    "action_integration_changed": "Đã thay đổi tích hợp",
+    "action_integration_enabled": "Đã bật tích hợp",
+    "action_integration_disabled": "Đã tắt tích hợp",
+    "action_integration_deleted": "Đã xóa tích hợp",
+    "action_integration_tested": "Đã kiểm tra tích hợp",
+    "action_integration_secret_rotated": "Đã thay khóa ký của tích hợp",
+    "action_integration_redelivered": "Đã gửi lại lượt giao của tích hợp"
   },
   "generator": {
     "alpha_badge": "ALPHA",

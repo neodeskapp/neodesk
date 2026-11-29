@@ -2532,7 +2532,15 @@
     "value_ask_always": "정책이 항상 묻기로 설정됨",
     "value_not_enabled": "무인 액세스가 꺼져 있음",
     "value_outside_schedule": "허용된 시간 외",
-    "value_operator_not_allowed": "허용된 운영자가 아님"
+    "value_operator_not_allowed": "허용된 운영자가 아님",
+    "action_integration_created": "연동 생성됨",
+    "action_integration_changed": "연동 변경됨",
+    "action_integration_enabled": "연동 켜짐",
+    "action_integration_disabled": "연동 꺼짐",
+    "action_integration_deleted": "연동 삭제됨",
+    "action_integration_tested": "연동 테스트됨",
+    "action_integration_secret_rotated": "연동 서명 키 교체됨",
+    "action_integration_redelivered": "연동 전달 다시 보냄"
   },
   "generator": {
     "alpha_badge": "ALPHA",

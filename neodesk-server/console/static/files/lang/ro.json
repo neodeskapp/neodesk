@@ -2538,7 +2538,15 @@
     "value_ask_always": "politica întreabă mereu",
     "value_not_enabled": "accesul nesupravegheat este oprit",
     "value_outside_schedule": "în afara orelor permise",
-    "value_operator_not_allowed": "nu este un operator permis"
+    "value_operator_not_allowed": "nu este un operator permis",
+    "action_integration_created": "Integrare creată",
+    "action_integration_changed": "Integrare modificată",
+    "action_integration_enabled": "Integrare activată",
+    "action_integration_disabled": "Integrare dezactivată",
+    "action_integration_deleted": "Integrare ștearsă",
+    "action_integration_tested": "Integrare testată",
+    "action_integration_secret_rotated": "Cheia de semnare a integrării înlocuită",
+    "action_integration_redelivered": "Livrarea integrării trimisă din nou"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2536,7 +2536,15 @@
     "value_ask_always": "策略設為一律詢問",
     "value_not_enabled": "無人值守訪問已關閉",
     "value_outside_schedule": "不在允許的時間內",
-    "value_operator_not_allowed": "不是允許的操作員"
+    "value_operator_not_allowed": "不是允許的操作員",
+    "action_integration_created": "整合已建立",
+    "action_integration_changed": "整合已變更",
+    "action_integration_enabled": "整合已開啟",
+    "action_integration_disabled": "整合已關閉",
+    "action_integration_deleted": "整合已刪除",
+    "action_integration_tested": "整合已測試",
+    "action_integration_secret_rotated": "整合的簽署金鑰已更換",
+    "action_integration_redelivered": "整合的傳遞已重新傳送"
   },
   "generator": {
     "alpha_badge": "ALPHA",

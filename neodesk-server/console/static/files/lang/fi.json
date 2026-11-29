@@ -2538,7 +2538,15 @@
     "value_ask_always": "käytäntö kysyy aina",
     "value_not_enabled": "valvomaton pääsy on pois päältä",
     "value_outside_schedule": "sallittujen aikojen ulkopuolella",
-    "value_operator_not_allowed": "ei sallittu operaattori"
+    "value_operator_not_allowed": "ei sallittu operaattori",
+    "action_integration_created": "Integraatio luotu",
+    "action_integration_changed": "Integraatiota muutettu",
+    "action_integration_enabled": "Integraatio otettu käyttöön",
+    "action_integration_disabled": "Integraatio poistettu käytöstä",
+    "action_integration_deleted": "Integraatio poistettu",
+    "action_integration_tested": "Integraatio testattu",
+    "action_integration_secret_rotated": "Integraation allekirjoitusavain vaihdettu",
+    "action_integration_redelivered": "Integraation toimitus lähetetty uudelleen"
   },
   "generator": {
     "alpha_badge": "ALPHA",

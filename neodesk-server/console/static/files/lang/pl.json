@@ -2532,7 +2532,15 @@
     "value_ask_always": "polityka zawsze pyta",
     "value_not_enabled": "dostęp nienadzorowany jest wyłączony",
     "value_outside_schedule": "poza dozwolonymi godzinami",
-    "value_operator_not_allowed": "nie jest dozwolonym operatorem"
+    "value_operator_not_allowed": "nie jest dozwolonym operatorem",
+    "action_integration_created": "Utworzono integrację",
+    "action_integration_changed": "Zmieniono integrację",
+    "action_integration_enabled": "Włączono integrację",
+    "action_integration_disabled": "Wyłączono integrację",
+    "action_integration_deleted": "Usunięto integrację",
+    "action_integration_tested": "Przetestowano integrację",
+    "action_integration_secret_rotated": "Zastąpiono klucz podpisu integracji",
+    "action_integration_redelivered": "Ponownie wysłano dostawę integracji"
   },
   "generator": {
     "alpha_badge": "ALPHA",

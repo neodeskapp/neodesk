@@ -2532,7 +2532,15 @@
     "value_ask_always": "die Richtlinie fragt immer",
     "value_not_enabled": "Zugriff ohne Nachfrage ist aus",
     "value_outside_schedule": "außerhalb der erlaubten Zeiten",
-    "value_operator_not_allowed": "kein erlaubter Mitarbeiter"
+    "value_operator_not_allowed": "kein erlaubter Mitarbeiter",
+    "action_integration_created": "Integration erstellt",
+    "action_integration_changed": "Integration geändert",
+    "action_integration_enabled": "Integration eingeschaltet",
+    "action_integration_disabled": "Integration ausgeschaltet",
+    "action_integration_deleted": "Integration gelöscht",
+    "action_integration_tested": "Integration getestet",
+    "action_integration_secret_rotated": "Signaturschlüssel einer Integration ersetzt",
+    "action_integration_redelivered": "Zustellung einer Integration erneut gesendet"
   },
   "generator": {
     "alpha_badge": "ALPHA",

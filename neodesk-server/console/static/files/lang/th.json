@@ -2538,7 +2538,15 @@
     "value_ask_always": "นโยบายให้ถามทุกครั้ง",
     "value_not_enabled": "ปิดการเข้าถึงแบบอัตโนมัติอยู่",
     "value_outside_schedule": "นอกเวลาที่อนุญาต",
-    "value_operator_not_allowed": "ไม่ใช่ผู้ปฏิบัติงานที่ได้รับอนุญาต"
+    "value_operator_not_allowed": "ไม่ใช่ผู้ปฏิบัติงานที่ได้รับอนุญาต",
+    "action_integration_created": "สร้างการผสานรวมแล้ว",
+    "action_integration_changed": "เปลี่ยนการผสานรวมแล้ว",
+    "action_integration_enabled": "เปิดการผสานรวมแล้ว",
+    "action_integration_disabled": "ปิดการผสานรวมแล้ว",
+    "action_integration_deleted": "ลบการผสานรวมแล้ว",
+    "action_integration_tested": "ทดสอบการผสานรวมแล้ว",
+    "action_integration_secret_rotated": "แทนที่คีย์ลงนามของการผสานรวมแล้ว",
+    "action_integration_redelivered": "ส่งการนำส่งของการผสานรวมอีกครั้งแล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",

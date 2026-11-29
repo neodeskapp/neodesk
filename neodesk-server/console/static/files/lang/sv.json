@@ -2538,7 +2538,15 @@
     "value_ask_always": "policyn frågar alltid",
     "value_not_enabled": "oövervakad åtkomst är av",
     "value_outside_schedule": "utanför de tillåtna tiderna",
-    "value_operator_not_allowed": "inte en tillåten operatör"
+    "value_operator_not_allowed": "inte en tillåten operatör",
+    "action_integration_created": "Integration skapad",
+    "action_integration_changed": "Integration ändrad",
+    "action_integration_enabled": "Integration påslagen",
+    "action_integration_disabled": "Integration avstängd",
+    "action_integration_deleted": "Integration borttagen",
+    "action_integration_tested": "Integration testad",
+    "action_integration_secret_rotated": "Signeringsnyckel för integration ersatt",
+    "action_integration_redelivered": "Leverans från integration skickad igen"
   },
   "generator": {
     "alpha_badge": "ALPHA",

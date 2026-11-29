@@ -2532,7 +2532,15 @@
     "value_ask_always": "het beleid vraagt altijd",
     "value_not_enabled": "onbeheerde toegang staat uit",
     "value_outside_schedule": "buiten de toegestane tijden",
-    "value_operator_not_allowed": "geen toegestane medewerker"
+    "value_operator_not_allowed": "geen toegestane medewerker",
+    "action_integration_created": "Integratie aangemaakt",
+    "action_integration_changed": "Integratie gewijzigd",
+    "action_integration_enabled": "Integratie ingeschakeld",
+    "action_integration_disabled": "Integratie uitgeschakeld",
+    "action_integration_deleted": "Integratie verwijderd",
+    "action_integration_tested": "Integratie getest",
+    "action_integration_secret_rotated": "Ondertekeningssleutel van integratie vervangen",
+    "action_integration_redelivered": "Bezorging van integratie opnieuw verzonden"
   },
   "generator": {
     "alpha_badge": "ALPHA",

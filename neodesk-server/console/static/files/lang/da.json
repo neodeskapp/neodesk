@@ -2538,7 +2538,15 @@
     "value_ask_always": "politikken spørger altid",
     "value_not_enabled": "uovervåget adgang er slået fra",
     "value_outside_schedule": "uden for de tilladte tider",
-    "value_operator_not_allowed": "ikke en tilladt medarbejder"
+    "value_operator_not_allowed": "ikke en tilladt medarbejder",
+    "action_integration_created": "Integration oprettet",
+    "action_integration_changed": "Integration ændret",
+    "action_integration_enabled": "Integration slået til",
+    "action_integration_disabled": "Integration slået fra",
+    "action_integration_deleted": "Integration slettet",
+    "action_integration_tested": "Integration testet",
+    "action_integration_secret_rotated": "Signeringsnøgle for integration erstattet",
+    "action_integration_redelivered": "Levering fra integration sendt igen"
   },
   "generator": {
     "alpha_badge": "ALPHA",

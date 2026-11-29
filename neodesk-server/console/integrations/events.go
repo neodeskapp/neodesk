@@ -116,4 +116,8 @@ func ChatLink(conv string) string { return "/chat?c=" + queryEscape(conv) }
 func HelpRequestsLink() string    { return "/help-requests" }
 func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
-func IntegrationsLink() string    { return "/settings?tab=integrations" }
+
+// IntegrationsLink is Settings itself: Settings has no tab for the
+// integrations, and the web UI's address test holds every address the
+// server writes to a page that exists.
+func IntegrationsLink() string { return "/settings" }
