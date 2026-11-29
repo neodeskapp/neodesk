@@ -262,7 +262,7 @@ answer came.
 ## Keeping the app after the session
 
 After a session, the app may offer the person to keep NeoDesk on the
-computer: the installed app (the receiver) with its service, which
+computer: NeoDesk Companion, installed with its service, which
 enrolls the computer on this server. Whether it may is the console's
 setting "Offer to install after quick support" (Settings, Quick support;
 on unless an admin turned it off). The redeem answer says so:
@@ -281,7 +281,8 @@ POST /api/support/redeem
 
 With the setting off, or when the console could not make an admission,
 `receiver_offer` is `{"allowed":false,"admission":null,"expires_at":null}`
-and the app offers nothing.
+and the app offers nothing. The member keeps its name from before the
+app became NeoDesk Companion: installed apps read it.
 
 `admission` is a one-time secret that admits one computer on this server
 without a join request, also in managed and locked enrollment mode, as a
@@ -354,9 +355,9 @@ server takes the computer without the token's folder and organization.
 
 ## The unattended caller check (A279)
 
-An installed receiver lets a relayed caller in without someone at the
+An installed Companion lets a relayed caller in without someone at the
 computer clicking Allow only when the server vouches for the caller and
-the receiver's own copy of the rule agrees. The rule, its precedence and
+the Companion's own copy of the rule agrees. The rule, its precedence and
 the shared test vectors are in `policy/unattended` (the vectors are
 `policy/unattended/testdata/rule-vectors.json`, which the client copies
 unchanged); the wire contract is UNATTENDED-CONTRACT.md in the lead's
@@ -462,7 +463,7 @@ The end entry needs the relay and the console in one process: a session
 the relay of another instance ends, or one that outlives a restart, gets
 none.
 
-The receiver lets the caller in without Allow only for a `200` whose
+The Companion lets the caller in without Allow only for a `200` whose
 `vouched` is `true`, whose `device_id` is its own ID and whose `session`
 is the relay session it asked about, when its own rule with
 `helper_username` as the caller allows it too. Anything else, no answer
