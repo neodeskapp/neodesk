@@ -4063,11 +4063,12 @@
     "logo_dark": "Logo für dunkle Hintergründe",
     "logo_dark_hint": "Wird gezeigt, wo der Hintergrund dunkel ist. Ohne eines wird dein Logo verwendet.",
     "icon": "Quadratisches Symbol",
-    "icon_hint": "Wird als Symbol im Browser-Tab und als App-Symbol verwendet. Ein quadratisches PNG oder SVG.",
+    "icon_hint": "Wird als Symbol im Browser-Tab verwendet. Ein quadratisches PNG oder SVG. Ein PNG bis 512 KiB ist auch das App-Symbol von NeoDesk Desktop.",
     "mail_logo": "Logo für E-Mails",
     "mail_logo_hint": "PNG, JPEG oder GIF. Ohne eines wird dein Logo verwendet.",
     "remove_picture": "Bild entfernen",
-    "client_logo_unfit": "NeoDesk Desktop und der Companion nehmen PNG, JPEG oder WebP bis 512 KiB. Beide behalten ihr bisheriges Logo."
+    "client_logo_unfit": "NeoDesk Desktop und der Companion nehmen PNG, JPEG oder WebP bis 512 KiB. Beide behalten ihr bisheriges Logo.",
+    "client_icon_unfit": "NeoDesk Desktop nimmt als Symbol ein PNG bis 512 KiB. Es behält sein bisheriges Symbol."
   },
   "device_detail": {
     "tab_overview": "Übersicht",

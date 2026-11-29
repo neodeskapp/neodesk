@@ -54,8 +54,12 @@ var payloadKeys = []string{"company_name", "phone", "email", "website", "accent_
 
 // save answers POST /api/client-branding: the fields of the body go to
 // the API server, with clear_logo: true when the body asks for it, else
-// the logo when it has one. The answer carries the API server's answer as
-// data and its revision.
+// the logo when it has one, and the same for the icon (clear_icon, icon).
+// The answer carries the API server's answer as data and its revision.
+//
+// A logo and an icon at the API server's limit (512 KiB each) are 1.4 MB
+// as base64, which the console's body limit (middleware.DefaultBodyLimit,
+// 2 MB) takes.
 func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	body, _ := jsreq.Body(r).(*goapi.Object)
 	payload := goapi.NewObject()
@@ -68,6 +72,11 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 		payload.Set("clear_logo", true)
 	} else if logo := body.Get("logo"); goapi.Truthy(logo) {
 		payload.Set("logo", logo)
+	}
+	if goapi.Truthy(body.Get("clear_icon")) {
+		payload.Set("clear_icon", true)
+	} else if icon := body.Get("icon"); goapi.Truthy(icon) {
+		payload.Set("icon", icon)
 	}
 	result := h.api.SaveBranding(r.Context(), payload)
 	if !goapi.Truthy(result.Get("success")) {

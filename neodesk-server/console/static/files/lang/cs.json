@@ -4063,11 +4063,12 @@
     "logo_dark": "Logo pro tmavé pozadí",
     "logo_dark_hint": "Zobrazuje se tam, kde je pozadí tmavé. Bez něj se použije vaše logo.",
     "icon": "Čtvercová ikona",
-    "icon_hint": "Používá se jako ikona karty prohlížeče a ikona aplikace. Čtvercový soubor PNG nebo SVG.",
+    "icon_hint": "Používá se jako ikona karty prohlížeče. Čtvercový soubor PNG nebo SVG. PNG do 512 KiB je zároveň ikonou aplikace NeoDesk Desktop.",
     "mail_logo": "Logo pro e-maily",
     "mail_logo_hint": "PNG, JPEG nebo GIF. Bez něj se použije vaše logo.",
     "remove_picture": "Odebrat obrázek",
-    "client_logo_unfit": "NeoDesk Desktop a NeoDesk Companion přijímají PNG, JPEG nebo WebP do 512 KiB. Ponechají si stávající logo."
+    "client_logo_unfit": "NeoDesk Desktop a NeoDesk Companion přijímají PNG, JPEG nebo WebP do 512 KiB. Ponechají si stávající logo.",
+    "client_icon_unfit": "NeoDesk Desktop přijímá jako ikonu PNG do 512 KiB. Ponechá si stávající ikonu."
   },
   "device_detail": {
     "tab_overview": "Přehled",

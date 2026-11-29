@@ -4069,11 +4069,12 @@
     "logo_dark": "Логотип для темного тла",
     "logo_dark_hint": "Показується там, де тло темне. Без нього використовується ваш логотип.",
     "icon": "Квадратна піктограма",
-    "icon_hint": "Використовується як піктограма вкладки браузера та програми. Квадратний PNG або SVG.",
+    "icon_hint": "Використовується як піктограма вкладки браузера. Квадратний PNG або SVG. PNG до 512 КіБ також стає піктограмою NeoDesk Desktop.",
     "mail_logo": "Логотип для листів",
     "mail_logo_hint": "PNG, JPEG або GIF. Без нього використовується ваш логотип.",
     "remove_picture": "Вилучити зображення",
-    "client_logo_unfit": "NeoDesk Desktop і NeoDesk Companion приймають PNG, JPEG або WebP до 512 КіБ. Вони зберігають поточний логотип."
+    "client_logo_unfit": "NeoDesk Desktop і NeoDesk Companion приймають PNG, JPEG або WebP до 512 КіБ. Вони зберігають поточний логотип.",
+    "client_icon_unfit": "NeoDesk Desktop приймає як піктограму PNG до 512 КіБ. Він зберігає поточну піктограму."
   },
   "device_detail": {
     "tab_overview": "Огляд",

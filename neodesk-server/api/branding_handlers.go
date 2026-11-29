@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -31,6 +32,12 @@ const (
 	brandingMaxFieldLen   = 256
 	brandingMaxWebsiteLen = 512
 	brandingMaxLogoBytes  = 512 * 1024
+	// brandingMaxIconBytes is the largest icon, decoded. It is the logo's.
+	brandingMaxIconBytes = brandingMaxLogoBytes
+	// brandingMaxSaveBytes is the largest body of POST /api/branding: a
+	// logo and an icon at their limits as base64 (4/3 of each, 1.33 MiB
+	// together) with the text fields beside them.
+	brandingMaxSaveBytes = 4 * brandingMaxLogoBytes
 )
 
 // BrandingLogo is an optional image payload for NeoDesk desktop clients.
@@ -38,6 +45,13 @@ type BrandingLogo struct {
 	Mime       string `json:"mime,omitempty"`
 	DataBase64 string `json:"data_base64,omitempty"`
 	URL        string `json:"url,omitempty"`
+}
+
+// BrandingIcon is the square app icon for NeoDesk desktop clients: a PNG,
+// embedded. There is no URL form.
+type BrandingIcon struct {
+	Mime       string `json:"mime"`
+	DataBase64 string `json:"data_base64"`
 }
 
 // BrandingNeoDeskProfile lists fields NeoDesk clients should apply.
@@ -80,6 +94,7 @@ type BrandingConfig struct {
 	AccentColor    string            `json:"accent_color"`
 	SupportContact string            `json:"support_contact"`
 	Logo           *BrandingLogo     `json:"logo,omitempty"`
+	Icon           *BrandingIcon     `json:"icon,omitempty"`
 	Colors         map[string]string `json:"colors,omitempty"`
 	Profiles       BrandingProfiles  `json:"profiles"`
 	SyncModes      []SyncModeOption  `json:"sync_modes"`
@@ -109,7 +124,7 @@ var (
 )
 
 func defaultNeoDeskApply() []string {
-	return []string{"company_name", "phone", "email", "website", "logo", "accent_color", "powered_by"}
+	return []string{"company_name", "phone", "email", "website", "logo", "icon", "accent_color", "powered_by"}
 }
 
 // defaultBrandingConfig is the client branding of NeoDesk itself: what a
@@ -227,6 +242,12 @@ func (s *Server) storedBrandingConfig() BrandingConfig {
 			cfg.Logo = &logo
 		}
 	}
+	if v, err := s.db.GetConfig("branding_icon"); err == nil && v != "" {
+		var icon BrandingIcon
+		if json.Unmarshal([]byte(v), &icon) == nil && icon.DataBase64 != "" {
+			cfg.Icon = &icon
+		}
+	}
 	if v, err := s.db.GetConfig("branding_revision"); err == nil && v != "" {
 		cfg.Revision = v
 	}
@@ -315,6 +336,41 @@ func validateBrandingLogo(logo *BrandingLogo) error {
 			return fmt.Errorf("logo.url is too long")
 		}
 	}
+	return nil
+}
+
+// pngSignature is how every PNG file starts.
+var pngSignature = []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}
+
+// validateBrandingIcon checks an icon a save names: a PNG, by its mime
+// and by its bytes, of at most brandingMaxIconBytes decoded. An icon
+// without mime and data removes the stored one, as clear_icon does.
+func validateBrandingIcon(icon *BrandingIcon) error {
+	icon.Mime = strings.ToLower(strings.TrimSpace(icon.Mime))
+	icon.DataBase64 = strings.TrimSpace(icon.DataBase64)
+	if icon.Mime == "" && icon.DataBase64 == "" {
+		return nil
+	}
+	if icon.DataBase64 == "" {
+		return fmt.Errorf("icon.data_base64 is required")
+	}
+	if icon.Mime != "image/png" {
+		return fmt.Errorf("icon.mime must be image/png")
+	}
+	raw, err := base64.StdEncoding.DecodeString(icon.DataBase64)
+	if err != nil {
+		raw, err = base64.RawStdEncoding.DecodeString(icon.DataBase64)
+		if err != nil {
+			return fmt.Errorf("icon.data_base64 is invalid")
+		}
+	}
+	if len(raw) > brandingMaxIconBytes {
+		return fmt.Errorf("icon must be at most 512 KiB")
+	}
+	if !bytes.HasPrefix(raw, pngSignature) {
+		return fmt.Errorf("icon must be a PNG file")
+	}
+	icon.DataBase64 = base64.StdEncoding.EncodeToString(raw)
 	return nil
 }
 
@@ -409,7 +465,7 @@ func (s *Server) handleGetBranding(w http.ResponseWriter, r *http.Request) {
 // handleSaveBranding saves branding configuration. Admin only.
 // POST /api/branding
 func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, brandingMaxLogoBytes*2)
+	r.Body = http.MaxBytesReader(w, r.Body, brandingMaxSaveBytes)
 	var req struct {
 		CompanyName    *string           `json:"company_name"`
 		Phone          *string           `json:"phone"`
@@ -420,6 +476,8 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 		Colors         map[string]string `json:"colors"`
 		Logo           *BrandingLogo     `json:"logo"`
 		ClearLogo      *bool             `json:"clear_logo"`
+		Icon           *BrandingIcon     `json:"icon"`
+		ClearIcon      *bool             `json:"clear_icon"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -434,6 +492,13 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Logo != nil {
 		if err := validateBrandingLogo(req.Logo); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+	clearIcon := req.ClearIcon != nil && *req.ClearIcon
+	if req.Icon != nil && !clearIcon {
+		if err := validateBrandingIcon(req.Icon); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -497,6 +562,14 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 			_ = s.db.DeleteConfig("branding_logo")
 		} else if data, err := json.Marshal(req.Logo); err == nil {
 			s.db.SetConfig("branding_logo", string(data))
+		}
+	}
+
+	if clearIcon || (req.Icon != nil && req.Icon.DataBase64 == "") {
+		_ = s.db.DeleteConfig("branding_icon")
+	} else if req.Icon != nil {
+		if data, err := json.Marshal(req.Icon); err == nil {
+			s.db.SetConfig("branding_icon", string(data))
 		}
 	}
 

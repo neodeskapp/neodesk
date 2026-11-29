@@ -4069,11 +4069,12 @@
     "logo_dark": "Logo untuk latar gelap",
     "logo_dark_hint": "Ditampilkan saat latarnya gelap. Tanpa logo ini, logo Anda yang digunakan.",
     "icon": "Ikon persegi",
-    "icon_hint": "Digunakan sebagai ikon tab browser dan ikon aplikasi. PNG atau SVG persegi.",
+    "icon_hint": "Digunakan sebagai ikon tab browser. PNG atau SVG persegi. PNG hingga 512 KiB juga menjadi ikon aplikasi NeoDesk Desktop.",
     "mail_logo": "Logo untuk email",
     "mail_logo_hint": "PNG, JPEG, atau GIF. Tanpa logo ini, logo Anda yang digunakan.",
     "remove_picture": "Hapus gambar",
-    "client_logo_unfit": "NeoDesk Desktop dan NeoDesk Companion menerima PNG, JPEG, atau WebP hingga 512 KiB. Keduanya tetap memakai logonya saat ini."
+    "client_logo_unfit": "NeoDesk Desktop dan NeoDesk Companion menerima PNG, JPEG, atau WebP hingga 512 KiB. Keduanya tetap memakai logonya saat ini.",
+    "client_icon_unfit": "NeoDesk Desktop menerima PNG hingga 512 KiB sebagai ikonnya. Aplikasi tetap memakai ikonnya saat ini."
   },
   "device_detail": {
     "tab_overview": "Ikhtisar",

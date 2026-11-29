@@ -4070,11 +4070,12 @@
     "logo_dark": "شعار للخلفيات الداكنة",
     "logo_dark_hint": "يظهر حيث تكون الخلفية داكنة. من دونه يُستخدم شعارك.",
     "icon": "أيقونة مربعة",
-    "icon_hint": "تُستخدم أيقونةً لتبويب المتصفح وللتطبيق. ملف PNG أو SVG مربع.",
+    "icon_hint": "تُستخدم أيقونةً لتبويب المتصفح. ملف PNG أو SVG مربع. ملف PNG حتى 512 كيبيبايت يكون أيضًا أيقونة NeoDesk Desktop.",
     "mail_logo": "شعار للرسائل",
     "mail_logo_hint": "PNG أو JPEG أو GIF. من دونه يُستخدم شعارك.",
     "remove_picture": "إزالة الصورة",
-    "client_logo_unfit": "يقبل NeoDesk Desktop و NeoDesk Companion ملفات PNG أو JPEG أو WebP حتى 512 كيبيبايت. يحتفظان بشعارهما الحالي."
+    "client_logo_unfit": "يقبل NeoDesk Desktop و NeoDesk Companion ملفات PNG أو JPEG أو WebP حتى 512 كيبيبايت. يحتفظان بشعارهما الحالي.",
+    "client_icon_unfit": "يقبل NeoDesk Desktop ملف PNG حتى 512 كيبيبايت أيقونةً له. يحتفظ بأيقونته الحالية."
   },
   "device_detail": {
     "tab_overview": "ملخص",

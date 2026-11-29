@@ -4063,11 +4063,12 @@
     "logo_dark": "Logotipo para fondos oscuros",
     "logo_dark_hint": "Se muestra donde el fondo es oscuro. Si no hay ninguno, se usa su logotipo.",
     "icon": "Icono cuadrado",
-    "icon_hint": "Se usa como icono de la pestaña del navegador y de la aplicación. Un PNG o SVG cuadrado.",
+    "icon_hint": "Se usa como icono de la pestaña del navegador. Un PNG o SVG cuadrado. Un PNG de hasta 512 KiB es también el icono de NeoDesk Desktop.",
     "mail_logo": "Logotipo para correos",
     "mail_logo_hint": "PNG, JPEG o GIF. Si no hay ninguno, se usa su logotipo.",
     "remove_picture": "Quitar imagen",
-    "client_logo_unfit": "NeoDesk Desktop y NeoDesk Companion admiten PNG, JPEG o WebP de hasta 512 KiB. Conservan su logotipo actual."
+    "client_logo_unfit": "NeoDesk Desktop y NeoDesk Companion admiten PNG, JPEG o WebP de hasta 512 KiB. Conservan su logotipo actual.",
+    "client_icon_unfit": "NeoDesk Desktop admite como icono un PNG de hasta 512 KiB. Conserva su icono actual."
   },
   "device_detail": {
     "tab_overview": "Resumen",
