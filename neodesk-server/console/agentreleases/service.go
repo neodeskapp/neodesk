@@ -199,9 +199,11 @@ var undefined = &struct{ undefined bool }{true}
 var reStagingName = regexp.MustCompile(`\.tmp-[0-9]+-[0-9]+$`)
 
 // ListCached returns the releases in the cache: every folder with a
-// manifest.json that can be read, sorted by tag as text, highest first.
-// Staging folders of imports are no releases. A cache that cannot be
-// read is empty.
+// manifest.json that can be read, highest first. Release tags (support-v
+// and a version) are ordered by their versions (compareTags), so
+// support-v0.0.11 comes before support-v0.0.9, and above every other
+// folder; those are sorted by name as text. Staging folders of imports
+// are no releases. A cache that cannot be read is empty.
 func (s *Service) ListCached() []Release {
 	entries, err := os.ReadDir(s.root)
 	if err != nil {
@@ -230,9 +232,24 @@ func (s *Service) ListCached() []Release {
 	// String.prototype.localeCompare: the default collation of the root locale
 	collator := collate.New(language.Und)
 	sort.SliceStable(releases, func(i, j int) bool {
-		return collator.CompareString(releases[j].Tag, releases[i].Tag) < 0
+		a, b := releases[i].Tag, releases[j].Tag
+		switch ta, tb := isReleaseTag(a), isReleaseTag(b); {
+		case ta && tb:
+			if c := compareTags(a, b); c != 0 {
+				return c > 0
+			}
+		case ta != tb:
+			return ta
+		}
+		return collator.CompareString(b, a) < 0
 	})
 	return releases
+}
+
+// isReleaseTag reports whether a folder name is a release tag: support-v
+// with something after it.
+func isReleaseTag(tag string) bool {
+	return strings.HasPrefix(tag, releasePrefix) && tag != releasePrefix
 }
 
 // CacheExists reports whether the cache folder exists.
