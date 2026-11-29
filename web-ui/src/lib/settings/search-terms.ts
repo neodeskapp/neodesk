@@ -32,6 +32,7 @@ export const TAB_TERMS: Readonly<Record<string, string>> = {
 	integrations:
 		'integrations integrationen webhook webhooks http post callback events ereignisse signature signatur hmac notification channels benachrichtigung kanäle slack teams discord ntfy gotify pushover',
 	'server-config-files': 'server advanced erweitert expert config konfiguration dateien',
+	'audit-forwarding': 'audit log protokoll siem syslog weiterleitung forwarding',
 	policies: 'policy policies organization richtlinie richtlinien organisation',
 	permissions: 'role roles permission rights access rolle rollen berechtigung rechte zugriff'
 };
@@ -69,6 +70,9 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'mesh-groups-form': 'meshcentral mesh groups gruppen',
 	'mesh-msh-name': 'msh meshagent',
 	'mesh-recordings': 'recording aufzeichnung',
+	'audit-retention': 'retention keep delete days cleanup aufbewahrung löschen tage',
+	'audit-chain': 'hash chain verify tamper integrity prüfen manipulation integrität kette',
+	'siem-targets': 'siem syslog splunk graylog elastic sentinel qradar arcsight cef rsyslog weiterleiten',
 	'metrics-settings': 'prometheus grafana monitoring metrics scrape überwachung metriken',
 	'metrics-token': 'bearer token authorization',
 	'metrics-listen': 'port listener address adresse',

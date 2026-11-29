@@ -91,6 +91,13 @@ export const PAGES = {
 		section: 'nav.section_server',
 		need: 'server.config'
 	},
+	/* Security audit › Forwarding: retention and the chain check read with audit.view, SIEM targets need server.config */
+	'audit-forwarding': {
+		href: '/security-audit?tab=forwarding',
+		title: 'auditforward.search_place',
+		section: 'nav.activity',
+		need: 'server.config'
+	},
 	/* An organization's policies: the four admin roles (requireAdmin), whatever their permissions */
 	policies: { href: '/policies', title: 'nav.policies', section: 'nav.section_rules', need: 'admin' },
 	permissions: {

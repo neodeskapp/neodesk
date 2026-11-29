@@ -13,8 +13,12 @@ import type { AuditRow } from '#lib/api/audit.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
-/** The audit log page (/security-audit): the log and the server's events; your own sessions are on Your account */
-export const AUDIT_TABS = ['audit', 'events'] as const;
+/**
+ * The audit log page (/security-audit): the log, the server's events, and
+ * forwarding (retention, the hash chain check, SIEM targets); your own
+ * sessions are on Your account
+ */
+export const AUDIT_TABS = ['audit', 'events', 'forwarding'] as const;
 export type AuditTab = (typeof AUDIT_TABS)[number];
 
 /** ?tab= as a tab, anything else the audit log. The checks moved to /security-checks (lib/redirects.ts) */
@@ -52,7 +56,7 @@ const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
 			a
 		),
 	settings: (a) =>
-		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy|integration_)/.test(
+		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy|audit_retention|integration_)/.test(
 			a
 		)
 };
