@@ -2540,7 +2540,15 @@
         "value_ask_always": "the policy always asks",
         "value_not_enabled": "unattended access is off",
         "value_outside_schedule": "outside the allowed times",
-        "value_operator_not_allowed": "not an allowed operator"
+        "value_operator_not_allowed": "not an allowed operator",
+        "action_integration_created": "Integration created",
+        "action_integration_changed": "Integration changed",
+        "action_integration_enabled": "Integration turned on",
+        "action_integration_disabled": "Integration turned off",
+        "action_integration_deleted": "Integration deleted",
+        "action_integration_tested": "Integration tested",
+        "action_integration_secret_rotated": "Integration secret renewed",
+        "action_integration_redelivered": "Integration delivery sent again"
     },
     "generator": {
         "alpha_badge": "ALPHA",

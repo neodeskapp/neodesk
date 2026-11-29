@@ -2532,7 +2532,15 @@
     "value_ask_always": "il criterio chiede sempre",
     "value_not_enabled": "l'accesso non presidiato è disattivato",
     "value_outside_schedule": "fuori dagli orari consentiti",
-    "value_operator_not_allowed": "non è un operatore consentito"
+    "value_operator_not_allowed": "non è un operatore consentito",
+    "action_integration_created": "Integrazione creata",
+    "action_integration_changed": "Integrazione modificata",
+    "action_integration_enabled": "Integrazione attivata",
+    "action_integration_disabled": "Integrazione disattivata",
+    "action_integration_deleted": "Integrazione eliminata",
+    "action_integration_tested": "Integrazione testata",
+    "action_integration_secret_rotated": "Segreto dell'integrazione rinnovato",
+    "action_integration_redelivered": "Consegna dell'integrazione inviata di nuovo"
   },
   "generator": {
     "alpha_badge": "ALPHA",

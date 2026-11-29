@@ -2532,7 +2532,15 @@
     "value_ask_always": "策略设为始终询问",
     "value_not_enabled": "无人值守访问已关闭",
     "value_outside_schedule": "不在允许的时间内",
-    "value_operator_not_allowed": "不是允许的操作员"
+    "value_operator_not_allowed": "不是允许的操作员",
+    "action_integration_created": "集成已创建",
+    "action_integration_changed": "集成已更改",
+    "action_integration_enabled": "集成已开启",
+    "action_integration_disabled": "集成已关闭",
+    "action_integration_deleted": "集成已删除",
+    "action_integration_tested": "集成已测试",
+    "action_integration_secret_rotated": "集成密钥已更新",
+    "action_integration_redelivered": "集成投递已重新发送"
   },
   "generator": {
     "alpha_badge": "ALPHA",

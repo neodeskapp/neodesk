@@ -2538,7 +2538,15 @@
     "value_ask_always": "a szabályzat mindig kérdez",
     "value_not_enabled": "a felügyelet nélküli hozzáférés ki van kapcsolva",
     "value_outside_schedule": "az engedélyezett időn kívül",
-    "value_operator_not_allowed": "nem engedélyezett munkatárs"
+    "value_operator_not_allowed": "nem engedélyezett munkatárs",
+    "action_integration_created": "Integráció létrehozva",
+    "action_integration_changed": "Integráció módosítva",
+    "action_integration_enabled": "Integráció bekapcsolva",
+    "action_integration_disabled": "Integráció kikapcsolva",
+    "action_integration_deleted": "Integráció törölve",
+    "action_integration_tested": "Integráció tesztelve",
+    "action_integration_secret_rotated": "Integráció titkos kulcsa megújítva",
+    "action_integration_redelivered": "Integrációs kézbesítés újraküldve"
   },
   "generator": {
     "alpha_badge": "ALPHA",

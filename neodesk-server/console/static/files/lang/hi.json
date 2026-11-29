@@ -2538,7 +2538,15 @@
     "value_ask_always": "नीति हमेशा पूछती है",
     "value_not_enabled": "बिना उपस्थिति वाली पहुंच बंद है",
     "value_outside_schedule": "अनुमत समय के बाहर",
-    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं"
+    "value_operator_not_allowed": "अनुमत ऑपरेटर नहीं",
+    "action_integration_created": "एकीकरण बनाया गया",
+    "action_integration_changed": "एकीकरण बदला गया",
+    "action_integration_enabled": "एकीकरण चालू किया गया",
+    "action_integration_disabled": "एकीकरण बंद किया गया",
+    "action_integration_deleted": "एकीकरण हटाया गया",
+    "action_integration_tested": "एकीकरण का परीक्षण किया गया",
+    "action_integration_secret_rotated": "एकीकरण का सीक्रेट नवीनीकृत किया गया",
+    "action_integration_redelivered": "एकीकरण डिलीवरी फिर से भेजी गई"
   },
   "generator": {
     "alpha_badge": "ALPHA",

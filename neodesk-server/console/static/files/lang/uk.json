@@ -2538,7 +2538,15 @@
     "value_ask_always": "політика завжди питає",
     "value_not_enabled": "автоматичний доступ вимкнено",
     "value_outside_schedule": "поза дозволеним часом",
-    "value_operator_not_allowed": "не дозволений оператор"
+    "value_operator_not_allowed": "не дозволений оператор",
+    "action_integration_created": "Інтеграцію створено",
+    "action_integration_changed": "Інтеграцію змінено",
+    "action_integration_enabled": "Інтеграцію увімкнено",
+    "action_integration_disabled": "Інтеграцію вимкнено",
+    "action_integration_deleted": "Інтеграцію видалено",
+    "action_integration_tested": "Інтеграцію перевірено",
+    "action_integration_secret_rotated": "Секрет інтеграції оновлено",
+    "action_integration_redelivered": "Доставку інтеграції надіслано повторно"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2539,7 +2539,15 @@
     "value_ask_always": "السياسة تسأل دائمًا",
     "value_not_enabled": "الوصول غير المراقب متوقف",
     "value_outside_schedule": "خارج الأوقات المسموح بها",
-    "value_operator_not_allowed": "ليس موظفًا مسموحًا له"
+    "value_operator_not_allowed": "ليس موظفًا مسموحًا له",
+    "action_integration_created": "تم إنشاء تكامل",
+    "action_integration_changed": "تم تغيير تكامل",
+    "action_integration_enabled": "تم تشغيل تكامل",
+    "action_integration_disabled": "تم إيقاف تكامل",
+    "action_integration_deleted": "تم حذف تكامل",
+    "action_integration_tested": "تم اختبار تكامل",
+    "action_integration_secret_rotated": "تم تجديد سر تكامل",
+    "action_integration_redelivered": "تمت إعادة إرسال تسليم تكامل"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -116,4 +116,7 @@ func ChatLink(conv string) string { return "/chat?c=" + queryEscape(conv) }
 func HelpRequestsLink() string    { return "/help-requests" }
 func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
-func IntegrationsLink() string    { return "/settings?tab=integrations" }
+
+// IntegrationsLink is Alerts and automation until the console has a page
+// for integrations.
+func IntegrationsLink() string { return "/automation" }
