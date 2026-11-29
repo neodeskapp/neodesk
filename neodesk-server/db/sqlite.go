@@ -2297,11 +2297,13 @@ func parseTimePtr(ns sql.NullString) *time.Time {
 	return &t
 }
 
+// formatTime writes a time as UTC text, as SQLite's datetime('now') does
+// and parseTime reads it.
 func formatTime(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
-	return t.Format("2006-01-02 15:04:05")
+	return t.UTC().Format("2006-01-02 15:04:05")
 }
 
 // --- User Operations ---
