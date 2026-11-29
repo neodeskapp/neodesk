@@ -17,7 +17,8 @@ var publicPaths = []any{"/login", "/portal", "/d", "/remote"}
 
 // publicBoot is what the boot script and the bootstrap share and anyone
 // may know: the request language and its direction, the theme mode and
-// palettes, the branding revision and the address of the strings. The
+// palettes, the branding revision, whether the "Powered by NeoDesk" badge
+// is shown and the address of the strings. The
 // caller has refreshed the branding.
 func (h *handlers) publicBoot(r *http.Request) *branding.Object {
 	lang := kit.Lang(r)
@@ -40,6 +41,9 @@ func (h *handlers) publicBoot(r *http.Request) *branding.Object {
 	boot.Set("themeMode", s.ThemeMode())
 	boot.Set("palettes", s.BootPalettes())
 	boot.Set("brandingRevision", s.Revision())
+	// Whether the page carries the "Powered by NeoDesk" badge: the
+	// server's answer, which the page only draws
+	boot.Set("poweredBy", s.PoweredBy())
 	boot.Set("stringsUrl", h.d.I18n.StringsURL(lang))
 	return boot
 }

@@ -9,24 +9,90 @@ that copies one into the other:
 |---|---|---|
 | What it is | How the web console looks: name, logo, theme, colours, wallpapers, sign-in page, custom CSS | What desktop clients show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
 | Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_revision` in `server_config` |
-| Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`api/branding_handlers.go:331-373`) |
+| Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`handleSaveBranding` in `api/branding_handlers.go`) |
 | Read by | the console and its pages, `/css/branding.css`, `/api/nd/appearance` | `GET /api/branding` of the Go API, the heartbeat of RustDesk clients |
 | Edited in | Settings, Appearance | Main, Client Branding (`/api/client-branding`, which only passes the request on to the Go API through `neodeskApi.getBranding` and `saveBranding`) |
 | Revision | `Service.Revision()`, from `MAX(updated_at)` of `branding_config` | `branding_revision`, written at every save |
 
-`spec/data.md` (open question 6) asked how the two are kept in line. They
-are not. `brandingService.js` never calls the Go API, and
+`spec/data.md` (open question 6) asked how the two are kept in line. The
+values are not: `brandingService.js` never called the Go API, and
 `branding_handlers.go` never reads `branding_config`. Changing the app
 name in the console does not change the company name clients see, and the
-other way round. The only place both meet is `GET /api/nd/branding`
-(`bd-api.routes.js:525`), which answers desktop clients from the console
-side alone (`appName` as `company_name`, `colors.accentBlue` as
-`accent_color`) and never looks at the server's keys. Its
-`support_contact` reads a setting that does not exist and is always empty,
-while the server has a `branding_support_contact` (BUGS BR6).
+other way round. What both obey is the branding mode (next section).
+`GET /api/nd/branding` (`bd-api.routes.js:525`) answers desktop clients
+from the console side alone (`appName` as `company_name`,
+`colors.accentBlue` as `accent_color`) and never looks at the server's
+keys. Its `support_contact` reads a setting that does not exist and is
+always empty, while the server has a `branding_support_contact` (BUGS BR6).
 
-The Go console keeps both as they are. Nothing in this package touches
-`server_config`.
+## The branding mode
+
+A server is in one of two modes (package `brandmode`):
+
+| Mode | What is shown |
+|---|---|
+| `neodesk`, the default | NeoDesk's name, logo and colours everywhere. What the hoster stored stays stored and is not applied. |
+| `custom` | What the hoster stored. A field left empty is the NeoDesk default of that field. Every mail and every page a customer sees carries the "Powered by NeoDesk" badge. |
+
+The mode is the row `branding_mode` of `server_config`. It lives there,
+and not in `branding_config`, because `server_config` is the one table
+both sides read: the API server answers `GET /api/branding` without the
+console, also on a server whose console is switched off, and the console
+works on the server's database and reads `server_config` in many places.
+Only the console writes it (`Service.SetMode`).
+
+Who obeys it:
+
+- Console appearance: `Service.GetBranding` returns the settings in
+  effect, which every page, stylesheet and mail reads. In NeoDesk mode
+  they are `DefaultBranding()`. `Service.StoredBranding` returns what is
+  stored, for the settings page, the export and a backup.
+- Client branding: `loadBrandingConfig` in `api/branding_handlers.go`
+  returns `defaultBrandingConfig()` in NeoDesk mode, with revision "0",
+  which tells a desktop client there is nothing of the server's own to
+  apply. `GET /api/branding/stored` (admin) returns what is stored.
+- The mail footer's contact falls back to the client branding's company,
+  e-mail and website only in custom mode (`mail.Service.Contact`).
+
+Two settings are no part of a brand and apply in both modes: `themeMode`
+(light, dark and "as the visitor's system" are all NeoDesk's palettes)
+and `appearanceSchemaVersion`.
+
+A server gets its mode at the first load after the upgrade
+(`Service.loadMode`): `custom` when its stored branding differs from the
+defaults in anything that is part of a brand, in either store (a name, a
+logo, a colour, a contact, a switched-off "powered by" line), `neodesk`
+otherwise. So nothing looks different after the upgrade, except that a
+custom server that had switched the "powered by" line off shows it again. A
+server whose console never ran has no row; the API server then decides the
+same way from the client branding alone, at every read.
+
+Nothing guesses from the name "NeoDesk" any more whether a server is
+branded. A stock RustDesk client gets `display-name` in custom mode
+whenever a product name is stored.
+
+### The badge and its gate
+
+In custom mode every mail and every page a customer sees carries the
+"Powered by NeoDesk" badge; in NeoDesk mode none does
+(`Service.PoweredBy`). Whether a server may hide it is decided in one
+place, package `gate` (`gate.HidePoweredBy`), which answers no for every
+server today.
+
+`showPoweredBy` and `agentShowPoweredBy` are the two stored switches from
+before the mode. They switch the line "Powered by NeoDesk" with the
+version on the sign-in page and in the console's sidebar, and the same
+line on the public download page. Their rows and values stay. In NeoDesk
+mode the line is NeoDesk's own and on, as on a server that never touched
+the switches. In custom mode, while the gate is closed, both are treated
+as on, and `SaveBranding` drops an attempt to turn one off. The settings
+in effect (`GetBranding`) hold that answer instead of the stored value,
+and routes send it; the browser never decides. On a server that may hide
+the badge the stored switches count again, for the line and for the
+badge. The bootstrap carries the gate's answer as
+`branding.canHidePoweredBy`, so the settings page can show the switches on
+a server that may use them, and `/console-boot.js` carries `poweredBy`,
+the answer for the badge.
 
 ## `branding_config`
 
@@ -50,8 +116,8 @@ The Go console keeps both as they are. Nothing in this package touches
 
 ## The cache and the revision
 
-`LoadBranding` reads all rows over the defaults and keeps the result until
-the next load. It runs at start and at the end of every `SaveBranding`
+`LoadBranding` reads all rows over the defaults and the mode, and keeps
+the stored settings and the settings in effect until the next load. It runs at start and at the end of every `SaveBranding`
 and `ResetBranding`. `GetBranding` never reads the database.
 
 The cache is the one copy every route reads; every write of the
@@ -69,10 +135,14 @@ The revision is:
 | State | Revision |
 |---|---|
 | before the first load | `0` |
-| rows exist | `MAX(updated_at)` as text, with everything but letters, digits, `.`, `_`, `-` removed. SQLite: `2026-11-10010551`. PostgreSQL: the time as JavaScript prints a date, `TueNov102026010551GMT0000CoordinatedUniversalTime` |
+| rows exist (Node) | `MAX(updated_at)` as text, with everything but letters, digits, `.`, `_`, `-` removed. SQLite: `2026-11-10010551`. PostgreSQL: the time as JavaScript prints a date, `TueNov102026010551GMT0000CoordinatedUniversalTime` |
 | no rows, no readable time, or the load failed | the current time in milliseconds, base 36 |
 
-On PostgreSQL the text depends on the time zone of the process, as it did
+The Go console's revision is eight hex digits of a hash of the rows in
+effect (`modeRevision`): all rows in custom mode, only the rows that apply
+in every mode in NeoDesk mode.
+
+On PostgreSQL the Node text depends on the time zone of the process, as it did
 in Node. For zones other than UTC Node printed the zone's long English
 name ("Central European Standard Time"); Go has no such names, so
 `Options.ZoneName` can supply one and the zone's abbreviation is used

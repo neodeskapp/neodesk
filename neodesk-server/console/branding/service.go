@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ssrfguard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
@@ -92,9 +93,17 @@ type Service struct {
 	opts     Options
 	palettes *Object
 
-	mu       sync.RWMutex
+	mu sync.RWMutex
+	// cache is the settings in effect, forced the same with the badge
+	// forced on (the gate closed), stored what the hoster stored
 	cache    *Object
+	forced   *Object
+	stored   *Object
+	mode     string
 	revision string
+	// pinned is a mode a test fixes: the service then neither reads nor
+	// derives one
+	pinned string
 
 	faviconOnce sync.Once
 	favicon     string
@@ -177,15 +186,38 @@ func (s *Service) LoadBranding(ctx context.Context) *Object {
 		s.opts.Logf("[Branding] Failed to load from DB, using defaults: %v", err)
 		fallback := DefaultBranding()
 		s.mu.Lock()
-		s.cache, s.revision = fallback, s.bumpRevision()
+		s.stored, s.mode = fallback, brandmode.NeoDesk
+		s.cache, s.forced = inEffect(fallback, s.mode, true), inEffect(fallback, s.mode, false)
+		s.revision = s.bumpRevision()
 		s.mu.Unlock()
-		return fallback
+		return s.GetBranding()
 	}
 
+	mode := s.loadMode(ctx, branding)
 	s.mu.Lock()
-	s.cache, s.revision = branding, rowsRevision(rows)
+	s.stored, s.mode = branding, mode
+	s.cache, s.forced = inEffect(branding, mode, true), inEffect(branding, mode, false)
+	s.revision = modeRevision(rows, mode)
 	s.mu.Unlock()
-	return branding
+	return s.GetBranding()
+}
+
+// modeRevision is the revision of stored settings in a mode: that of the
+// rows in effect. In custom mode these are all rows; in NeoDesk mode only
+// the ones that apply in every mode, so a server shows the same revision
+// there whatever else it has stored. A switch of the mode changes the
+// revision whenever it changes what the console looks like.
+func modeRevision(rows []configRow, mode string) string {
+	if mode == brandmode.Custom {
+		return rowsRevision(rows)
+	}
+	var counted []configRow
+	for _, row := range rows {
+		if modeNeutral[row.key] {
+			counted = append(counted, row)
+		}
+	}
+	return rowsRevision(counted)
 }
 
 // brandingFromRows lays stored settings over the defaults. A setting
@@ -242,25 +274,32 @@ func assign(dst *Object, src any) {
 	})
 }
 
-// GetBranding returns the current settings from the cache: every setting
-// a string, "colors" an object, "loginSlides" a list. The object is shared
-// and must not be changed. Before the first LoadBranding, and after
-// InvalidateCache, it answers the defaults.
+// GetBranding returns the settings in effect from the cache: every
+// setting a string, "colors" an object, "loginSlides" a list. In NeoDesk
+// mode they are the defaults whatever is stored, in custom mode the stored
+// settings (see mode.go; StoredBranding is what is stored), with
+// showPoweredBy and agentShowPoweredBy on unless this server may turn them
+// off. The object is
+// shared and must not be changed. Before the first LoadBranding, and after
+// InvalidateCache, it answers the defaults of NeoDesk mode.
 func (s *Service) GetBranding() *Object {
 	s.mu.RLock()
-	cache := s.cache
+	cache := s.forced
+	if hidePoweredBy() {
+		cache = s.cache
+	}
 	s.mu.RUnlock()
 	if cache != nil {
 		return cache
 	}
-	return DefaultBranding()
+	return inEffect(DefaultBranding(), s.Mode(), hidePoweredBy())
 }
 
 // InvalidateCache empties the cache. GetBranding answers the defaults
 // until the next LoadBranding.
 func (s *Service) InvalidateCache() {
 	s.mu.Lock()
-	s.cache = nil
+	s.cache, s.forced, s.stored = nil, nil, nil
 	s.mu.Unlock()
 }
 
@@ -295,6 +334,10 @@ func (s *Service) SaveBranding(ctx context.Context, updates any) (err error) {
 			text = Stringify(colors)
 		case !isSetting[key]:
 			return
+		case poweredBySettings[key] && !hidePoweredBy() && toString(value) == "false":
+			// the badge is not this server's to turn off: the stored
+			// switch stays as it is
+			return
 		case key == "logoSvg" || key == "faviconSvg":
 			text = SanitizeSVG(toString(value))
 		case urlSettings[key]:
@@ -326,6 +369,7 @@ func (s *Service) SaveBranding(ctx context.Context, updates any) (err error) {
 		}
 	}
 	s.LoadBranding(ctx)
+	s.DeriveMode(ctx)
 	s.changed()
 	return nil
 }
@@ -343,6 +387,7 @@ func (s *Service) ResetBranding(ctx context.Context) error {
 	}
 	s.InvalidateCache()
 	s.LoadBranding(ctx)
+	s.DeriveMode(ctx)
 	s.changed()
 	return nil
 }
@@ -381,7 +426,7 @@ func (s *Service) ExportPreset() (preset *Object, err error) {
 }
 
 func (s *Service) exportPreset() *Object {
-	branding := s.GetBranding()
+	branding := s.StoredBranding()
 	return object(
 		"version", "2.0",
 		"type", "neodesk-theme",

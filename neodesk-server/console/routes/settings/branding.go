@@ -37,9 +37,10 @@ func (h *handlers) serverError(w http.ResponseWriter, r *http.Request, what stri
 	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 }
 
-// model returns the settings with their appearance model and readability.
+// model returns the stored settings with their appearance model and
+// readability: what the settings page edits, whatever the branding mode.
 func (h *handlers) model(r *http.Request) (flat, model, readability *branding.Object, err error) {
-	flat = h.d.Branding.GetBranding()
+	flat = h.d.Branding.StoredBranding()
 	if model, err = h.d.Branding.GetAppearanceModel(flat); err != nil {
 		return nil, nil, nil, err
 	}

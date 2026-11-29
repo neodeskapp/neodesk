@@ -18,7 +18,7 @@ func newWorld(t *testing.T) (*routetest.World, *routetest.API) {
 // no panel section, so global_admin may use it.
 func TestGuards(t *testing.T) {
 	w, api := newWorld(t)
-	api.On("GET /api/branding", http.StatusOK, `{"company_name":"Co"}`)
+	api.On("GET /api/branding/stored", http.StatusOK, `{"company_name":"Co"}`)
 	api.On("POST /api/branding", http.StatusOK, `{"success":true}`)
 	for _, c := range []struct{ method, body string }{{"GET", ""}, {"POST", "{}"}} {
 		if res := w.SignedOut().Do(c.method, "/api/client-branding", c.body); res.Status != http.StatusUnauthorized || res.Body != `{"success":false,"error":"Unauthorized. Please log in.","code":"session_required"}` {
@@ -45,12 +45,13 @@ func TestGuards(t *testing.T) {
 func TestGet(t *testing.T) {
 	w, api := newWorld(t)
 	admin := w.As("admin")
-	api.On("GET /api/branding", http.StatusOK, `{"schema_version":1,"revision":"7","company_name":"Co"}`)
+	// the page edits what is stored, which in NeoDesk mode is not what clients are sent
+	api.On("GET /api/branding/stored", http.StatusOK, `{"schema_version":1,"revision":"7","company_name":"Co"}`)
 	if res := admin.Do("GET", "/api/client-branding", ""); res.Body != `{"success":true,"data":{"schema_version":1,"revision":"7","company_name":"Co"}}` {
 		t.Errorf("get: %d %s", res.Status, res.Body)
 	}
 	// a refused call is 502 with the client's text, not the server's
-	api.On("GET /api/branding", http.StatusInternalServerError, `{"error":"broken"}`)
+	api.On("GET /api/branding/stored", http.StatusInternalServerError, `{"error":"broken"}`)
 	if res := admin.Do("GET", "/api/client-branding", ""); res.Status != http.StatusBadGateway || res.Body != `{"success":false,"error":"Request failed with status code 500"}` {
 		t.Errorf("refused: %d %s", res.Status, res.Body)
 	}

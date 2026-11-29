@@ -422,6 +422,7 @@
      "branding": {
       "appDescription": "NeoDesk Server Management",
       "appName": "NeoDesk",
+      "canHidePoweredBy": false,
       "footerText": "",
       "logoIcon": "dns",
       "logoSvg": "",
@@ -429,6 +430,7 @@
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mode": "neodesk",
       "revision": "e3b0c442",
       "showPoweredBy": true,
       "themeMode": "system"
@@ -1292,6 +1294,7 @@
      "branding": {
       "appDescription": "NeoDesk Server Management",
       "appName": "NeoDesk",
+      "canHidePoweredBy": false,
       "footerText": "",
       "logoIcon": "dns",
       "logoSvg": "",
@@ -1299,6 +1302,7 @@
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mode": "neodesk",
       "revision": "e3b0c442",
       "showPoweredBy": true,
       "themeMode": "system"

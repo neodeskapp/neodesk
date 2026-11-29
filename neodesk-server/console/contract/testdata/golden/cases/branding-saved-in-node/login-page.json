@@ -82,7 +82,7 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "showPoweredBy": false
+      "showPoweredBy": true
      },
      "csrfToken": "<volatile>",
      "desktopMode": false,
@@ -357,7 +357,7 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "showPoweredBy": false
+      "showPoweredBy": true
      },
      "csrfToken": "<volatile>",
      "desktopMode": false,
