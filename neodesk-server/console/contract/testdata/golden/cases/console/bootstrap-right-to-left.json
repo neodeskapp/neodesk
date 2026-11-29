@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=9d7342d96ef66980"
+      "stringsUrl": "/api/console/strings/ar?v=dd8d751d7927e686"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=9d7342d96ef66980"
+      "stringsUrl": "/api/console/strings/ar?v=dd8d751d7927e686"
      },
      "nav": [
       {
@@ -1991,6 +1991,16 @@
          "keywords": "recordings recording storage s3 retention encryption rules",
          "page": "settings:recordings",
          "text": "التسجيلات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=integrations",
+         "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
+         "page": "settings:integrations",
+         "text": "التكاملات"
         },
         {
          "core": false,

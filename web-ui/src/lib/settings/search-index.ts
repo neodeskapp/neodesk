@@ -1987,6 +1987,24 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'server.config'
 	],
 	['account', 'scim-provisioning', 'api_tokens.scim_title', '', ['api_tokens.scim_side_note'], ''],
+	['integrations', 'webhooks-section', 'webhooks.title', '', ['webhooks.description'], 'server.config'],
+	[
+		'integrations',
+		'webhooks-add',
+		'webhooks.add',
+		'webhooks.title',
+		['webhooks.sheet_desc'],
+		'server.config'
+	],
+	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
+	[
+		'integrations',
+		'channels-add',
+		'channels.ui.add',
+		'channels.ui.title',
+		['channels.ui.sheet_desc'],
+		'server.config'
+	],
 	...PERMISSION_ROWS
 ];
 
@@ -2020,6 +2038,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 		'update-alerts update-available-heading update-backup-toggle update-changelog update-channel-active-badge update-channel-branch update-channel-development update-channel-docker-hint update-channel-effect update-channel-panel update-channel-select update-channel-stable update-channel-panel-title update-check-btn update-details-section update-docker-commands update-docker-desc update-docker-images update-docker-info update-docker-install-note update-files-summary update-install-blocked-hint update-install-btn update-local-version update-progress update-progress-fill update-progress-text update-rebuild-server-btn update-remote-version update-stale-detail update-stale-warning update-status-badge update-status-desc update-status-headline update-status-row updates-side-title',
 	recordings:
 		'rec-cap rec-check rec-encrypt rec-folder rec-rule-add rec-rules-list rec-rules-section rec-s3 rec-s3-access-key rec-s3-bucket rec-s3-endpoint rec-s3-path-style rec-s3-prefix rec-s3-region rec-s3-secret rec-storage-kind rec-storage-section rec-usage rec-warn',
+	integrations: 'channels-add channels-section integrations-notice webhooks-add webhooks-section',
 	permissions: PERMISSION_ROWS.map((r) => r[1]).join(' '),
 	'server-config-files':
 		'advanced-config-file-list advanced-config-meta advanced-config-path advanced-config-placeholder advanced-config-reload advanced-config-restart advanced-config-restart-hint advanced-config-save advanced-config-textarea advanced-config-toolbar advanced-files-label advanced-restart-desc advanced-restart-title advanced-config advanced-config-title advanced-restart-zone'

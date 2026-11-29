@@ -26,7 +26,8 @@ export const TABS = [
 	'time',
 	'meshcentral',
 	'quicksupport',
-	'recordings'
+	'recordings',
+	'integrations'
 ] as const;
 export type TabId = (typeof TABS)[number];
 
@@ -43,7 +44,8 @@ export const ADMIN_TABS: readonly TabId[] = [
 	'email',
 	'time',
 	'meshcentral',
-	'quicksupport'
+	'quicksupport',
+	'integrations'
 ];
 
 /** The tab's name: page title, breadcrumb and search results */
@@ -59,7 +61,8 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
 	time: 'settings.tab_time',
 	meshcentral: 'nav.meshcentral',
 	quicksupport: 'settings.tab_quicksupport',
-	recordings: 'recordings.title'
+	recordings: 'recordings.title',
+	integrations: 'integrations.title'
 };
 
 /**
@@ -111,6 +114,7 @@ export function tabDescKey(tab: TabId, canServerConfig: boolean): string {
 	// Your own password and two-factor sign-in are on Your account, not here
 	if (tab === 'auth')
 		return canServerConfig ? 'settings.page.auth_rules_desc' : 'settings.page.auth_desc_viewer';
+	if (tab === 'integrations') return 'integrations.description';
 	return `settings.page.${tab}_desc`;
 }
 

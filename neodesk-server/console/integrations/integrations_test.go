@@ -559,6 +559,13 @@ func TestTestButtonDeliversOnceAndIsNotRetried(t *testing.T) {
 		if d.Status != StatusFailed || d.LastStatus != 500 || rcv.count() != 1 {
 			t.Fatalf("%+v, %d requests", d, rcv.count())
 		}
+		var p Payload
+		if err := json.Unmarshal(rcv.bodies[0], &p); err != nil {
+			t.Fatal(err)
+		}
+		if p.Event.Type != WebhookTest || p.Event.Link != "https://console.example/settings?tab=integrations" {
+			t.Fatalf("test event %s links to %q", p.Event.Type, p.Event.Link)
+		}
 		c.add(time.Hour)
 		step(s)
 		got, _ := s.Target(context.Background(), tg.ID)
