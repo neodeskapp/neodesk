@@ -4177,7 +4177,8 @@
     "mail_logo_hint": "PNG, JPEG nebo GIF. Bez něj se použije vaše logo.",
     "remove_picture": "Odebrat obrázek",
     "client_logo_unfit": "NeoDesk Desktop a NeoDesk Companion přijímají PNG, JPEG nebo WebP do 512 KiB. Ponechají si stávající logo.",
-    "client_icon_unfit": "NeoDesk Desktop přijímá jako ikonu PNG do 512 KiB. Ponechá si stávající ikonu."
+    "client_icon_unfit": "NeoDesk Desktop přijímá jako ikonu PNG do 512 KiB. Ponechá si stávající ikonu.",
+    "custom_css_code_pages": "Na stránky odkazů rychlé podpory a pozvánek se nepoužije."
   },
   "device_detail": {
     "tab_overview": "Přehled",
@@ -10077,7 +10078,8 @@
       "welcome_step_1": "Stáhněte a otevřete NeoDesk Desktop.",
       "welcome_step_2": "Klikněte na Instalovat.",
       "welcome_step_3": "Hotovo: podpora společnosti {company} vám od teď může pomáhat a uvidíte, když se někdo připojí.",
-      "mac_steps_title": "Na Macu"
+      "mac_steps_title": "Na Macu",
+      "link_from": "Odkaz od {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

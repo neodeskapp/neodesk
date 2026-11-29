@@ -952,7 +952,9 @@
 								<SettingRow
 									id="custom-css"
 									label={t('branding.custom_css_title')}
-									help="{t('branding.custom_css_desc')} {t('branding.custom_css_hint')}"
+									help="{t('branding.custom_css_desc')} {t('branding.custom_css_code_pages')} {t(
+										'branding.custom_css_hint'
+									)}"
 									error={form.refusedAt('customCss')}
 									{...edit('customCss')}
 								>

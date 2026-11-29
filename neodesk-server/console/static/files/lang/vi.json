@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG hoặc GIF. Nếu không có, logo của bạn được dùng.",
     "remove_picture": "Gỡ ảnh",
     "client_logo_unfit": "NeoDesk Desktop và NeoDesk Companion nhận PNG, JPEG hoặc WebP tối đa 512 KiB. Cả hai giữ logo hiện tại.",
-    "client_icon_unfit": "NeoDesk Desktop nhận tệp PNG tối đa 512 KiB làm biểu tượng. Ứng dụng giữ biểu tượng hiện tại."
+    "client_icon_unfit": "NeoDesk Desktop nhận tệp PNG tối đa 512 KiB làm biểu tượng. Ứng dụng giữ biểu tượng hiện tại.",
+    "custom_css_code_pages": "Không áp dụng cho các trang của liên kết hỗ trợ nhanh và lời mời."
   },
   "device_detail": {
     "tab_overview": "Tổng quan",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Tải xuống và mở NeoDesk Desktop.",
       "welcome_step_2": "Nhấp vào Cài đặt.",
       "welcome_step_3": "Xong: từ giờ bộ phận hỗ trợ của {company} có thể giúp bạn, và bạn sẽ thấy khi có người kết nối.",
-      "mac_steps_title": "Trên máy Mac"
+      "mac_steps_title": "Trên máy Mac",
+      "link_from": "Liên kết từ {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

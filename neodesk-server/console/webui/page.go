@@ -207,11 +207,32 @@ func (p *page) isPage(sub string) bool {
 	return false
 }
 
+// sendPage writes a page of the app; the page of a code link asks for the
+// branding stylesheet without custom CSS (isCodePage).
 func (h *Host) sendPage(w http.ResponseWriter, r *http.Request, p *page, status int, html string) {
+	if path := parseRequest(r).path; strings.HasPrefix(path, h.base+"/") && isCodePage(path[len(h.base):]) {
+		html = strings.Replace(html, brandingStylesheet, codePageStylesheet, 1)
+	}
 	header := w.Header()
 	header.Set("Content-Security-Policy", p.csp)
 	header.Set("Cache-Control", "no-store")
 	httpx.WriteBody(w, r, status, "text/html; charset=utf-8", []byte(html))
+}
+
+// brandingStylesheet is the page's link to the branding stylesheet, and
+// codePageStylesheet the same without the administrator's own CSS: the
+// pages of quick support and invite links ask for that one, so custom CSS
+// can't hide or restyle what they say about where the link comes from.
+// The palette, fonts and logo still apply there.
+const (
+	brandingStylesheet = `href="/css/branding.css"`
+	codePageStylesheet = `href="/css/branding.css?custom=0"`
+)
+
+// isCodePage reports whether sub, a path under the base, is the page of a
+// quick support link (/s/<code>) or an invite (/join/<code>).
+func isCodePage(sub string) bool {
+	return strings.HasPrefix(sub, "/s/") || strings.HasPrefix(sub, "/join/")
 }
 
 // ErrorOptions say how an error page differs from the plain one of its

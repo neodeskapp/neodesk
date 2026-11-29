@@ -179,9 +179,15 @@ func (h *handlers) localFonts(w http.ResponseWriter, r *http.Request) {
 // change shows at the next reload; with a minute's cache it showed up to
 // a minute later, also to the admin who saved it (BUGS L373). X-Branding-Revision names
 // the settings it was made from. When it cannot be made the answer is
-// still 200, with a comment as the body.
+// still 200, with a comment as the body. With ?custom=0 it leaves out the
+// administrator's own CSS: the pages of quick support and invite links ask
+// for it so (webui.isCodePage).
 func (h *handlers) brandingCSS(w http.ResponseWriter, r *http.Request) {
-	css, err := h.d.Branding.GenerateThemeCSS()
+	generate := h.d.Branding.GenerateThemeCSS
+	if r.URL.Query().Get("custom") == "0" {
+		generate = h.d.Branding.GenerateThemeCSSWithoutCustom
+	}
+	css, err := generate()
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	if err != nil {
 		httpx.WriteBody(w, r, http.StatusOK, "", []byte("/* branding error */"))

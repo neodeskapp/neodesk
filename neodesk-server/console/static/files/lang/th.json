@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG หรือ GIF หากไม่มีจะใช้โลโก้ของคุณ",
     "remove_picture": "นำรูปภาพออก",
     "client_logo_unfit": "NeoDesk Desktop และ NeoDesk Companion รับไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 512 KiB และจะใช้โลโก้เดิมต่อไป",
-    "client_icon_unfit": "NeoDesk Desktop รับไฟล์ PNG ขนาดไม่เกิน 512 KiB เป็นไอคอน และจะใช้ไอคอนเดิมต่อไป"
+    "client_icon_unfit": "NeoDesk Desktop รับไฟล์ PNG ขนาดไม่เกิน 512 KiB เป็นไอคอน และจะใช้ไอคอนเดิมต่อไป",
+    "custom_css_code_pages": "ไม่มีผลกับหน้าของลิงก์ความช่วยเหลือด่วนและลิงก์คำเชิญ"
   },
   "device_detail": {
     "tab_overview": "ภาพรวม",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "ดาวน์โหลดและเปิด NeoDesk Desktop",
       "welcome_step_2": "คลิก ติดตั้ง",
       "welcome_step_3": "เสร็จแล้ว: ฝ่ายซัพพอร์ตของ {company} ช่วยเหลือคุณได้ตั้งแต่นี้ไป และคุณจะเห็นเมื่อมีคนเชื่อมต่อ",
-      "mac_steps_title": "บน Mac"
+      "mac_steps_title": "บน Mac",
+      "link_from": "ลิงก์จาก {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",
