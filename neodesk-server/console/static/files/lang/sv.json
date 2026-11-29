@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Servern skapar ett långt slumpmässigt lösenord för den här datorn. Läs det senare med Visa lösenord.",
     "device_password_show": "Visa lösenord",
     "device_password_show_desc": "Ange ditt lösenord och koden från din andra faktor. Lösenordet döljs igen efter 30 sekunder, och granskningsloggen noterar vem som tittade.",
+    "device_password_passkey_note": "Visa lösenord ber om din nyckel för att bekräfta att det är du.",
     "device_password_show_needs_2fa": "Aktivera tvåstegsinloggning för ditt konto för att visa enhetslösenord.",
     "device_password_your_password": "Ditt lösenord",
     "device_password_code": "Kod",

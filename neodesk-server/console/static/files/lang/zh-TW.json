@@ -882,6 +882,7 @@
     "device_password_generate_hint": "伺服器會為這台電腦產生一組較長的隨機密碼。之後可透過「顯示密碼」查看。",
     "device_password_show": "顯示密碼",
     "device_password_show_desc": "輸入你的密碼和第二重驗證的代碼。密碼會在 30 秒後再次隱藏，稽核記錄會記下是誰查看的。",
+    "device_password_passkey_note": "顯示密碼時會要求您的通行金鑰，以確認是您本人。",
     "device_password_show_needs_2fa": "要顯示裝置密碼，請為你的帳號開啟兩步驟登入。",
     "device_password_your_password": "你的密碼",
     "device_password_code": "代碼",

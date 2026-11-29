@@ -878,6 +878,7 @@
     "device_password_generate_hint": "서버가 이 컴퓨터용으로 긴 임의 비밀번호를 만듭니다. 나중에 보려면 비밀번호 표시를 사용하세요.",
     "device_password_show": "비밀번호 표시",
     "device_password_show_desc": "내 비밀번호와 2단계 인증 코드를 입력하세요. 비밀번호는 30초 후 다시 숨겨지고, 감사 로그에 누가 봤는지 기록됩니다.",
+    "device_password_passkey_note": "비밀번호 표시를 누르면 본인 확인을 위해 패스키를 요청합니다.",
     "device_password_show_needs_2fa": "기기 비밀번호를 표시하려면 계정의 2단계 로그인을 켜세요.",
     "device_password_your_password": "내 비밀번호",
     "device_password_code": "코드",

@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Máy chủ tạo một mật khẩu ngẫu nhiên dài cho máy tính này. Để đọc sau, hãy dùng Hiện mật khẩu.",
     "device_password_show": "Hiện mật khẩu",
     "device_password_show_desc": "Nhập mật khẩu của bạn và mã của yếu tố thứ hai. Mật khẩu sẽ ẩn lại sau 30 giây và nhật ký kiểm tra ghi lại ai đã xem.",
+    "device_password_passkey_note": "Hiện mật khẩu sẽ yêu cầu khóa truy cập để xác nhận đó là bạn.",
     "device_password_show_needs_2fa": "Bật đăng nhập hai lớp cho tài khoản của bạn để hiện mật khẩu thiết bị.",
     "device_password_your_password": "Mật khẩu của bạn",
     "device_password_code": "Mã",

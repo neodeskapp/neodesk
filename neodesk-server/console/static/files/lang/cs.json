@@ -878,6 +878,7 @@
     "device_password_generate_hint": "Server pro tento počítač vytvoří dlouhé náhodné heslo. Později ho přečtete pomocí „Zobrazit heslo“.",
     "device_password_show": "Zobrazit heslo",
     "device_password_show_desc": "Zadejte své heslo a kód druhého faktoru. Heslo se po 30 sekundách znovu skryje a protokol auditu zaznamená, kdo se díval.",
+    "device_password_passkey_note": "Zobrazit heslo požádá o přístupový klíč, aby ověřilo, že jste to vy.",
     "device_password_show_needs_2fa": "Pro zobrazení hesel zařízení zapněte pro svůj účet dvoufázové přihlášení.",
     "device_password_your_password": "Vaše heslo",
     "device_password_code": "Kód",

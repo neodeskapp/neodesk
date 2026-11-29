@@ -878,6 +878,7 @@
     "device_password_generate_hint": "Serwer tworzy długie losowe hasło dla tego komputera. Aby je później odczytać, użyj „Pokaż hasło”.",
     "device_password_show": "Pokaż hasło",
     "device_password_show_desc": "Wpisz swoje hasło i kod drugiego składnika. Hasło znika po 30 sekundach, a dziennik audytu zapisuje, kto je oglądał.",
+    "device_password_passkey_note": "Pokaż hasło poprosi o klucz dostępu, aby potwierdzić, że to Ty.",
     "device_password_show_needs_2fa": "Włącz logowanie dwuskładnikowe na swoim koncie, aby wyświetlać hasła urządzeń.",
     "device_password_your_password": "Twoje hasło",
     "device_password_code": "Kod",

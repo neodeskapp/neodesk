@@ -882,6 +882,7 @@
     "device_password_generate_hint": "Le serveur crée un long mot de passe aléatoire pour cet ordinateur. Pour le lire plus tard, utilisez « Afficher le mot de passe ».",
     "device_password_show": "Afficher le mot de passe",
     "device_password_show_desc": "Saisissez votre mot de passe et le code de votre second facteur. Le mot de passe se masque après 30 secondes, et le journal d'audit note qui l'a consulté.",
+    "device_password_passkey_note": "Afficher le mot de passe demande votre clé d’accès pour confirmer que c’est vous.",
     "device_password_show_needs_2fa": "Activez la connexion à deux facteurs pour votre compte afin d'afficher les mots de passe d'appareil.",
     "device_password_your_password": "Votre mot de passe",
     "device_password_code": "Code",

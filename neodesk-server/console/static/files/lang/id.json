@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Server membuat kata sandi acak yang panjang untuk komputer ini. Untuk membacanya nanti, gunakan Tampilkan kata sandi.",
     "device_password_show": "Tampilkan kata sandi",
     "device_password_show_desc": "Masukkan kata sandi Anda dan kode faktor kedua. Kata sandi akan tersembunyi lagi setelah 30 detik, dan log audit mencatat siapa yang melihat.",
+    "device_password_passkey_note": "Tampilkan kata sandi meminta passkey Anda untuk memastikan bahwa ini Anda.",
     "device_password_show_needs_2fa": "Aktifkan masuk dua faktor untuk akun Anda agar dapat menampilkan kata sandi perangkat.",
     "device_password_your_password": "Kata sandi Anda",
     "device_password_code": "Kode",

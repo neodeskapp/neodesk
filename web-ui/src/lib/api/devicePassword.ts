@@ -44,9 +44,16 @@ export const DevicePasswordStatus = v.looseObject({
 	may_set: v.optional(v.boolean(), false),
 	may_use: v.optional(v.boolean(), false),
 	may_show: v.optional(v.boolean(), false),
+	/** What Show asks for: the account's password, a second factor (code),
+	 *  and which second factors count: a passkey, the authenticator app */
 	show_needs: v.optional(
-		v.looseObject({ password: v.optional(v.boolean(), false), code: v.optional(v.boolean(), false) }),
-		{ password: false, code: false }
+		v.looseObject({
+			password: v.optional(v.boolean(), false),
+			code: v.optional(v.boolean(), false),
+			passkey: v.optional(v.boolean(), false),
+			app: v.optional(v.boolean(), false)
+		}),
+		{ password: false, code: false, passkey: false, app: false }
 	)
 });
 export type DevicePasswordStatus = v.InferOutput<typeof DevicePasswordStatus>;

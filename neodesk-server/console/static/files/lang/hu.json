@@ -884,6 +884,7 @@
     "device_password_generate_hint": "A szerver hosszú, véletlenszerű jelszót készít ehhez a számítógéphez. Később a Jelszó megjelenítése gombbal olvashatja el.",
     "device_password_show": "Jelszó megjelenítése",
     "device_password_show_desc": "Adja meg a jelszavát és a második tényező kódját. A jelszó 30 másodperc múlva újra elrejtődik, a naplóba pedig bekerül, ki nézte meg.",
+    "device_password_passkey_note": "A Jelszó megjelenítése a jelkulcsodat kéri, hogy igazolja, te vagy az.",
     "device_password_show_needs_2fa": "Az eszközjelszavak megjelenítéséhez kapcsolja be fiókjában a kétlépéses bejelentkezést.",
     "device_password_your_password": "Az Ön jelszava",
     "device_password_code": "Kód",

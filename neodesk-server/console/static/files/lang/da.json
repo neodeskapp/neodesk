@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Serveren laver en lang tilfældig adgangskode til denne computer. Læs den senere med Vis adgangskode.",
     "device_password_show": "Vis adgangskode",
     "device_password_show_desc": "Indtast din adgangskode og koden fra din anden faktor. Adgangskoden skjules igen efter 30 sekunder, og revisionsloggen noterer, hvem der kiggede.",
+    "device_password_passkey_note": "Vis adgangskode beder om din adgangsnøgle for at bekræfte, at det er dig.",
     "device_password_show_needs_2fa": "Slå tofaktorlogin til for din konto for at vise enhedsadgangskoder.",
     "device_password_your_password": "Din adgangskode",
     "device_password_code": "Kode",

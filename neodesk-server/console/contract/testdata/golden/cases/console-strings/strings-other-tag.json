@@ -3400,6 +3400,7 @@
       "device_password_new_hint": "Mindestens 8 Zeichen.",
       "device_password_org_desc": "Wie der Server die dauerhaften Passwörter der Computer dieser Organisation pflegt. Die eigene Richtlinie eines Ordners oder Computers hat Vorrang.",
       "device_password_org_title": "Gerätepasswörter",
+      "device_password_passkey_note": "Passwort anzeigen fragt nach deinem Passkey, um zu bestätigen, dass du es bist.",
       "device_password_policy": "Passwörter pflegen",
       "device_password_policy_after_session": "Passwort nach jeder Sitzung ändern",
       "device_password_policy_after_session_hint": "Sobald der Computer das Passwort übernommen hat, legt der Server nach dem Ende einer Sitzung ein neues fest.",

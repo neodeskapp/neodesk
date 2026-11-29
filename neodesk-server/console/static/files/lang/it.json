@@ -878,6 +878,7 @@
     "device_password_generate_hint": "Il server crea una password lunga e casuale per questo computer. Per leggerla in seguito, usa «Mostra password».",
     "device_password_show": "Mostra password",
     "device_password_show_desc": "Inserisci la tua password e il codice del secondo fattore. La password si nasconde di nuovo dopo 30 secondi e il registro di controllo annota chi l'ha vista.",
+    "device_password_passkey_note": "Mostra password chiede la tua passkey per confermare che sei tu.",
     "device_password_show_needs_2fa": "Attiva l'accesso a due fattori per il tuo account per mostrare le password dei dispositivi.",
     "device_password_your_password": "La tua password",
     "device_password_code": "Codice",

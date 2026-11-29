@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Palvelin luo tälle tietokoneelle pitkän satunnaisen salasanan. Lue se myöhemmin kohdasta Näytä salasana.",
     "device_password_show": "Näytä salasana",
     "device_password_show_desc": "Anna salasanasi ja toisen tunnistustekijän koodi. Salasana piilotetaan taas 30 sekunnin kuluttua, ja valvontaloki kirjaa katsojan.",
+    "device_password_passkey_note": "Näytä salasana pyytää pääsyavaintasi varmistaakseen, että kyse on sinusta.",
     "device_password_show_needs_2fa": "Ota tilillesi käyttöön kaksivaiheinen kirjautuminen, jotta voit näyttää laitteiden salasanoja.",
     "device_password_your_password": "Salasanasi",
     "device_password_code": "Koodi",

@@ -886,6 +886,7 @@
         "device_password_generate_hint": "The server makes a long random password for this computer. To read it later, use Show password.",
         "device_password_show": "Show password",
         "device_password_show_desc": "Enter your password and the code of your second factor. The password hides again after 30 seconds, and the audit log notes who looked.",
+        "device_password_passkey_note": "Show password asks for your passkey to confirm that it's you.",
         "device_password_show_needs_2fa": "Turn on two-factor sign-in for your account to show device passwords.",
         "device_password_your_password": "Your password",
         "device_password_code": "Code",

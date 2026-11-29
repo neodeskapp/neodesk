@@ -878,6 +878,7 @@
     "device_password_generate_hint": "De server maakt een lang willekeurig wachtwoord voor deze computer. Lees het later met ‘Wachtwoord tonen’.",
     "device_password_show": "Wachtwoord tonen",
     "device_password_show_desc": "Voer uw wachtwoord en de code van uw tweede factor in. Het wachtwoord verdwijnt na 30 seconden weer, en het auditlogboek noteert wie het bekeek.",
+    "device_password_passkey_note": "Wachtwoord tonen vraagt om je passkey om te bevestigen dat jij het bent.",
     "device_password_show_needs_2fa": "Zet tweestapsaanmelding aan voor uw account om apparaatwachtwoorden te tonen.",
     "device_password_your_password": "Uw wachtwoord",
     "device_password_code": "Code",

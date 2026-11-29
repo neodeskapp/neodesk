@@ -878,6 +878,7 @@
     "device_password_generate_hint": "サーバーがこのコンピューター用に長いランダムなパスワードを作ります。後で読むには「パスワードを表示」を使います。",
     "device_password_show": "パスワードを表示",
     "device_password_show_desc": "ご自身のパスワードと 2 段階目の認証コードを入力してください。パスワードは 30 秒後に再び隠れ、誰が見たかが監査ログに記録されます。",
+    "device_password_passkey_note": "パスワードを表示すると、本人確認のためにパスキーが求められます。",
     "device_password_show_needs_2fa": "デバイスのパスワードを表示するには、アカウントの 2 段階認証を有効にしてください。",
     "device_password_your_password": "ご自身のパスワード",
     "device_password_code": "コード",

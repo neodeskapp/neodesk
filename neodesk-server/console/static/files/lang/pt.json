@@ -878,6 +878,7 @@
     "device_password_generate_hint": "O servidor cria uma senha longa e aleatória para este computador. Para a ler mais tarde, use «Mostrar senha».",
     "device_password_show": "Mostrar senha",
     "device_password_show_desc": "Introduza a sua senha e o código do segundo fator. A senha volta a ocultar-se após 30 segundos e o registo de auditoria anota quem a viu.",
+    "device_password_passkey_note": "Mostrar senha pede a tua chave de acesso para confirmar que és tu.",
     "device_password_show_needs_2fa": "Ative o início de sessão em dois passos na sua conta para mostrar senhas de dispositivo.",
     "device_password_your_password": "A sua senha",
     "device_password_code": "Código",

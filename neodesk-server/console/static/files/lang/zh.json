@@ -878,6 +878,7 @@
     "device_password_generate_hint": "服务器会为这台计算机生成一个较长的随机密码。之后可通过“显示密码”查看。",
     "device_password_show": "显示密码",
     "device_password_show_desc": "输入你的密码和第二重验证的代码。密码会在 30 秒后再次隐藏，审计日志会记录是谁查看的。",
+    "device_password_passkey_note": "显示密码时会要求您的通行密钥，以确认是您本人。",
     "device_password_show_needs_2fa": "要显示设备密码，请为你的账户开启两步登录。",
     "device_password_your_password": "你的密码",
     "device_password_code": "代码",

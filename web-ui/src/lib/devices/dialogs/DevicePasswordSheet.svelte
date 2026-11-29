@@ -4,8 +4,9 @@
   and when, and what the computer's client can take. Set a typed password,
   let the server generate one, remove it, and keep it with a policy. Show
   reveals it for a short time to an account with Show device passwords,
-  after its password and the code of its second factor; nothing else ever
-  shows it.
+  after its password and the code of its second factor, or its passkey
+  (the passkey's proof goes where the code would go, as in Sign in as);
+  nothing else ever shows it.
 -->
 <script lang="ts">
 	import { onDestroy } from 'svelte';
@@ -17,11 +18,13 @@
 		setDevicePassword,
 		type DevicePasswordStatus
 	} from '#lib/api/devicePassword.ts';
+	import { confirmWithPasskey, PasskeyCancelled, passkeysSupported } from '#lib/api/passkeys.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import Input from '#lib/ui/Input.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Status from '#lib/ui/Status.svelte';
@@ -43,6 +46,9 @@
 	let proofPassword = $state('');
 	let proofCode = $state('');
 	let shown = $state('');
+	const canPasskey = passkeysSupported();
+	/** Confirm with a passkey instead of typing the app's code */
+	let withPasskey = $state(false);
 	let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
 	function code(err: unknown): string {
@@ -73,6 +79,8 @@
 	async function load() {
 		try {
 			status = await getDevicePassword(device.id);
+			const needs = status.show_needs;
+			withPasskey = needs.code && needs.passkey && canPasskey && !needs.app;
 		} catch (err) {
 			loadError = code(err);
 		}
@@ -135,7 +143,22 @@
 		busy = 'show';
 		error = '';
 		try {
-			const out = await revealPassword(device.id, { password: proofPassword, code: proofCode.trim() });
+			let proof = proofCode.trim();
+			if (withPasskey) {
+				try {
+					proof = await confirmWithPasskey();
+				} catch (err) {
+					const message =
+						err instanceof PasskeyCancelled
+							? t('auth.passkey_cancelled')
+							: err instanceof Error
+								? err.message
+								: '';
+					error = message || t('auth.passkey_not_accepted');
+					return;
+				}
+			}
+			const out = await revealPassword(device.id, { password: proofPassword, code: proof });
 			shown = out.password;
 			proofPassword = '';
 			proofCode = '';
@@ -253,20 +276,39 @@
 							{/snippet}
 						</Field>
 					{/if}
-					<Field label={t('devices.device_password_code')}>
-						{#snippet children(f)}
-							<Input
-								{...f}
-								width="short"
-								inputmode="numeric"
-								autocomplete="one-time-code"
-								bind:value={proofCode}
-							/>
-						{/snippet}
-					</Field>
+					{#if withPasskey}
+						<p class="note">{t('devices.device_password_passkey_note')}</p>
+						{#if status.show_needs.app}
+							<Button variant="link" onclick={() => (withPasskey = false)}
+								>{t('impersonation.use_app_code')}</Button
+							>
+						{/if}
+					{:else if status.show_needs.passkey && !status.show_needs.app}
+						<Notice tone="warning" message={t('auth.passkey_unavailable')} />
+					{:else}
+						<Field label={t('devices.device_password_code')}>
+							{#snippet children(f)}
+								<Input
+									{...f}
+									width="short"
+									inputmode="numeric"
+									autocomplete="one-time-code"
+									bind:value={proofCode}
+								/>
+							{/snippet}
+						</Field>
+						{#if status.show_needs.passkey && canPasskey}
+							<Button variant="link" onclick={() => (withPasskey = true)}
+								>{t('impersonation.use_passkey')}</Button
+							>
+						{/if}
+					{/if}
 					<div>
-						<Button icon={ICONS.password} busy={busy === 'show'} onclick={() => void show()}
-							>{t('devices.device_password_show')}</Button
+						<Button
+							icon={ICONS.password}
+							busy={busy === 'show'}
+							disabled={!withPasskey && status.show_needs.passkey && !status.show_needs.app}
+							onclick={() => void show()}>{t('devices.device_password_show')}</Button
 						>
 					</div>
 				{/if}

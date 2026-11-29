@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Serveren lager et langt tilfeldig passord for denne datamaskinen. Les det senere med Vis passord.",
     "device_password_show": "Vis passord",
     "device_password_show_desc": "Skriv inn passordet ditt og koden fra den andre faktoren. Passordet skjules igjen etter 30 sekunder, og revisjonsloggen noterer hvem som så det.",
+    "device_password_passkey_note": "Vis passord ber om passnøkkelen din for å bekrefte at det er deg.",
     "device_password_show_needs_2fa": "Slå på tofaktorpålogging for kontoen din for å vise enhetspassord.",
     "device_password_your_password": "Ditt passord",
     "device_password_code": "Kode",

@@ -3,6 +3,7 @@
  * password from the console, offers Show only to an account that may and
  * has a second factor, sends the account's password and code with Show,
  * and hides the revealed password again after the time the server names.
+ * An account whose second factor is a passkey confirms Show with it.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -10,7 +11,15 @@ import type { DevicePasswordStatus } from '../../src/lib/api/devicePassword.ts';
 
 const api = vi.hoisted(() => ({
 	status: null as unknown,
-	reveal: vi.fn()
+	reveal: vi.fn(),
+	passkeys: true,
+	confirm: vi.fn()
+}));
+
+vi.mock('../../src/lib/api/passkeys.ts', () => ({
+	passkeysSupported: () => api.passkeys,
+	confirmWithPasskey: api.confirm,
+	PasskeyCancelled: class PasskeyCancelled extends Error {}
 }));
 
 vi.mock('../../src/lib/api/devicePassword.ts', () => ({
@@ -42,7 +51,7 @@ function status(over: Partial<DevicePasswordStatus>): DevicePasswordStatus {
 		may_set: true,
 		may_use: true,
 		may_show: true,
-		show_needs: { password: true, code: true },
+		show_needs: { password: true, code: true, passkey: false, app: true },
 		...over
 	} as DevicePasswordStatus;
 }
@@ -53,6 +62,8 @@ function open() {
 
 beforeEach(() => {
 	api.reveal.mockReset();
+	api.confirm.mockReset();
+	api.passkeys = true;
 });
 
 afterEach(() => {
@@ -75,7 +86,7 @@ describe('device password sheet', () => {
 		await screen.findByText('devices.device_password_state_applied');
 		expect(screen.queryByText('devices.device_password_show_desc')).toBeNull();
 		cleanup();
-		api.status = status({ show_needs: { password: true, code: false } });
+		api.status = status({ show_needs: { password: true, code: false, passkey: false, app: false } });
 		open();
 		expect(await screen.findByText('devices.device_password_show_needs_2fa')).toBeTruthy();
 		expect(screen.queryByLabelText('devices.device_password_code')).toBeNull();
@@ -98,5 +109,55 @@ describe('device password sheet', () => {
 		expect(screen.queryByText('abcd-efgh-jkmn-pqrs')).toBeTruthy();
 		await vi.advanceTimersByTimeAsync(2_000);
 		expect(screen.queryByText('abcd-efgh-jkmn-pqrs')).toBeNull();
+	});
+	test('an account with only a passkey confirms Show with it: its proof goes as the code', async () => {
+		api.status = status({ show_needs: { password: true, code: true, passkey: true, app: false } });
+		api.confirm.mockResolvedValue('passkey-proof');
+		api.reveal.mockResolvedValue({ password: 'abcd-efgh-jkmn-pqrs', hideAfter: 30 });
+		open();
+		expect(await screen.findByText('devices.device_password_passkey_note')).toBeTruthy();
+		expect(screen.queryByLabelText('devices.device_password_code')).toBeNull();
+		expect(screen.queryByText('impersonation.use_app_code')).toBeNull();
+		await fireEvent.input(screen.getByLabelText('devices.device_password_your_password'), {
+			target: { value: 'my own password' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'devices.device_password_show' }));
+		await vi.waitFor(() => expect(screen.getByText('abcd-efgh-jkmn-pqrs')).toBeTruthy());
+		expect(api.confirm).toHaveBeenCalledTimes(1);
+		expect(api.reveal).toHaveBeenCalledWith('900100020', {
+			password: 'my own password',
+			code: 'passkey-proof'
+		});
+	});
+
+	test('a closed passkey dialog says so and asks the server nothing', async () => {
+		api.status = status({ show_needs: { password: false, code: true, passkey: true, app: false } });
+		const { PasskeyCancelled } = await import('../../src/lib/api/passkeys.ts');
+		api.confirm.mockRejectedValue(new PasskeyCancelled());
+		open();
+		await screen.findByText('devices.device_password_passkey_note');
+		await fireEvent.click(screen.getByRole('button', { name: 'devices.device_password_show' }));
+		expect(await screen.findByText('auth.passkey_cancelled')).toBeTruthy();
+		expect(api.reveal).not.toHaveBeenCalled();
+	});
+
+	test('only a passkey but none in this browser: says why and Show stays off', async () => {
+		api.passkeys = false;
+		api.status = status({ show_needs: { password: true, code: true, passkey: true, app: false } });
+		open();
+		expect(await screen.findByText('auth.passkey_unavailable')).toBeTruthy();
+		const button = screen.getByRole('button', { name: 'devices.device_password_show' }) as HTMLButtonElement;
+		expect(button.disabled).toBe(true);
+	});
+
+	test('passkey and app: the code field first, and a switch to the passkey and back', async () => {
+		api.status = status({ show_needs: { password: true, code: true, passkey: true, app: true } });
+		open();
+		await screen.findByLabelText('devices.device_password_code');
+		await fireEvent.click(screen.getByRole('button', { name: 'impersonation.use_passkey' }));
+		expect(screen.getByText('devices.device_password_passkey_note')).toBeTruthy();
+		expect(screen.queryByLabelText('devices.device_password_code')).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'impersonation.use_app_code' }));
+		expect(screen.getByLabelText('devices.device_password_code')).toBeTruthy();
 	});
 });

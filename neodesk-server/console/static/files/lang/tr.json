@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Sunucu bu bilgisayar için uzun, rastgele bir parola oluşturur. Daha sonra Parolayı göster ile okuyabilirsiniz.",
     "device_password_show": "Parolayı göster",
     "device_password_show_desc": "Parolanızı ve ikinci doğrulama kodunuzu girin. Parola 30 saniye sonra yeniden gizlenir ve denetim günlüğü kimin baktığını kaydeder.",
+    "device_password_passkey_note": "Parolayı göster, siz olduğunuzu doğrulamak için geçiş anahtarınızı ister.",
     "device_password_show_needs_2fa": "Cihaz parolalarını göstermek için hesabınızda iki adımlı oturum açmayı etkinleştirin.",
     "device_password_your_password": "Parolanız",
     "device_password_code": "Kod",

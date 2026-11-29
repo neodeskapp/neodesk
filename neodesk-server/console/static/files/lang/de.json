@@ -878,6 +878,7 @@
     "device_password_generate_hint": "Der Server erzeugt ein langes zufälliges Passwort für diesen Computer. Später liest du es mit „Passwort anzeigen“.",
     "device_password_show": "Passwort anzeigen",
     "device_password_show_desc": "Gib dein Passwort und den Code deines zweiten Faktors ein. Das Passwort verschwindet nach 30 Sekunden wieder, und das Audit-Log vermerkt, wer es angesehen hat.",
+    "device_password_passkey_note": "Passwort anzeigen fragt nach deinem Passkey, um zu bestätigen, dass du es bist.",
     "device_password_show_needs_2fa": "Schalte die Zwei-Faktor-Anmeldung für dein Konto ein, um Gerätepasswörter anzuzeigen.",
     "device_password_your_password": "Dein Passwort",
     "device_password_code": "Code",

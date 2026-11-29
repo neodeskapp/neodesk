@@ -884,6 +884,7 @@
     "device_password_generate_hint": "Serverul creează o parolă lungă și aleatorie pentru acest computer. O puteți citi mai târziu cu Afișare parolă.",
     "device_password_show": "Afișare parolă",
     "device_password_show_desc": "Introduceți parola dvs. și codul celui de-al doilea factor. Parola se ascunde din nou după 30 de secunde, iar jurnalul de audit notează cine a văzut-o.",
+    "device_password_passkey_note": "Afișare parolă îți cere cheia de acces ca să confirme că ești tu.",
     "device_password_show_needs_2fa": "Activați autentificarea în doi pași pentru contul dvs. ca să afișați parolele dispozitivelor.",
     "device_password_your_password": "Parola dvs.",
     "device_password_code": "Cod",

@@ -3397,6 +3397,7 @@
       "device_password_new_hint": "至少 8 個字元。",
       "device_password_org_desc": "伺服器如何維護此組織中電腦的永久密碼。資料夾或電腦自己的原則優先。",
       "device_password_org_title": "裝置密碼",
+      "device_password_passkey_note": "顯示密碼時會要求您的通行金鑰，以確認是您本人。",
       "device_password_policy": "維護密碼",
       "device_password_policy_after_session": "每次工作階段後更換密碼",
       "device_password_policy_after_session_hint": "電腦接收密碼後，每當工作階段結束，伺服器都會設定新密碼。",
