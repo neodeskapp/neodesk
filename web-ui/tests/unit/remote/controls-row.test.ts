@@ -155,21 +155,22 @@ describe('remote viewer controls', () => {
 		expect(button('Files')).toBeDisabled();
 	});
 
-	test('Settings holds every on/off option of the session, each with a line that says what it does', async () => {
+	test('Settings holds every on/off option of the session, each with an icon and a line that says what it does', async () => {
 		const v = streamingViewer({ transport: 'rd' });
 		render(ControlsRow, { viewer: v, id: 'ctl' });
 		await fireEvent.click(button('Settings')!);
-		const lines: Record<string, string> = {
-			'View only': 'See the screen without controlling it',
-			'Block user input': "People at the device can't use their mouse or keyboard",
-			'Privacy mode': 'The screen at the device goes dark while you work',
-			'Record the session': 'Keeps a video of this session on the server',
-			'Disable clipboard': 'Copy and paste between the two computers stops',
-			'Lock after session': 'The device locks when you disconnect'
+		const lines: Record<string, [string, string]> = {
+			'View only': ['See the screen without controlling it', 'visibility'],
+			'Block user input': ["People at the device can't use their mouse or keyboard", 'block'],
+			'Privacy mode': ['The screen at the device goes dark while you work', 'visibility_off'],
+			'Record the session': ['Keeps a video of this session on the server', 'radio_button_checked'],
+			'Disable clipboard': ['Copy and paste between the two computers stops', 'content_paste_off'],
+			'Lock after session': ['The device locks when you disconnect', 'lock']
 		};
-		for (const [name, line] of Object.entries(lines)) {
+		for (const [name, [line, icon]] of Object.entries(lines)) {
 			const item = await screen.findByRole('menuitemcheckbox', { name });
 			expect(item).toHaveAccessibleDescription(line);
+			expect(item.querySelector('.material-icons.lead')).toHaveTextContent(icon);
 		}
 		// Switching one on keeps the menu open and shows it in the bar
 		const c = v.sessions[0]!.client as unknown as FakeClient;
