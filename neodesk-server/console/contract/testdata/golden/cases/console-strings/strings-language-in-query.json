@@ -420,6 +420,7 @@
       "action_advanced_config_refused": "Zugriff auf Konfigurationsdatei abgelehnt",
       "action_advanced_config_restart": "Neustart für erweiterte Einstellungen",
       "action_advanced_config_saved": "Erweiterte Einstellungen gespeichert",
+      "action_alert_rule_channels_changed": "Kanäle der Warnregel geändert",
       "action_alert_rule_created": "Warnregel erstellt",
       "action_alert_rule_deleted": "Warnregel gelöscht",
       "action_api_login_banned_device": "Client-Anmeldung von einem gesperrten Gerät",
