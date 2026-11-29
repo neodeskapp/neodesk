@@ -2,6 +2,7 @@ package branding
 
 import (
 	"context"
+	"fmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"os"
 	"path/filepath"
@@ -196,29 +197,67 @@ func TestCustomColoursHaveTheirOwnHoverShades(t *testing.T) {
 	})
 }
 
+// shadeForTest is the first shade of an accent, mixed toward black (light
+// page) or white (dark page) in twentieths, that reaches 4.5:1 on the
+// surface: what a built-in theme shows of a brand accent.
+func shadeForTest(t *testing.T, accent, surface string, dark bool) string {
+	t.Helper()
+	toward := byte(0)
+	if dark {
+		toward = 255
+	}
+	for step := 0; step < 20; step++ {
+		shade := mixHexForTest(accent, toward, float64(step)/20)
+		if ratio, ok := contrastRatio(shade, surface); !ok {
+			t.Fatalf("no contrast of %s on %s", shade, surface)
+		} else if ratio >= 4.5 {
+			return shade
+		}
+	}
+	t.Fatalf("no shade of %s reads on %s", accent, surface)
+	return ""
+}
+
 // The accent colour of the Branding tab (colors.accentBlue) is the
 // brand's: it reaches the buttons in the light, dark and system themes
 // too, not only in the custom theme, and the palettes the boot script
-// sends for a viewer's own light or dark choice carry it. The other
-// stored colours stay with the custom theme.
+// sends for a viewer's own light or dark choice carry it. Each theme
+// shows it in a shade that reads as text on that theme. The other stored
+// colours stay with the custom theme.
 func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := newService(t, db)
 		const accent = "#c2410c"
-		lightHover, darkHover := mixHexForTest(accent, 0, 0.15), mixHexForTest(accent, 255, 0.2)
-		rule := func(dark bool) string {
-			hover := lightHover
-			if dark {
-				hover = darkHover
-			}
-			return ":root {\n    --accent-blue: #c2410c;\n    --accent-blue-hover: " + hover + ";\n    --accent-blue-muted: rgba(194, 65, 12, 0.15);\n}\n"
+		surfaces := s.accentSurfaces()
+		// This orange reads on the light theme as it is, and is too dark for the dark one
+		lightAccent, darkAccent := accent, shadeForTest(t, accent, surfaces.dark, true)
+		if darkAccent == accent {
+			t.Fatalf("the test's accent %s reads on the dark surface %s: pick a darker one", accent, surfaces.dark)
 		}
-		// white text reads better on this orange than the dark theme's own
-		onWhite := "html:root[data-theme] {\n    --on-accent: #ffffff;\n}\n"
+		if got := shadeForTest(t, accent, surfaces.light, false); got != accent {
+			t.Fatalf("the test's accent %s does not read on the light surface %s (%s does)", accent, surfaces.light, got)
+		}
+		lightHover, darkHover := mixHexForTest(lightAccent, 0, 0.15), mixHexForTest(darkAccent, 255, 0.2)
+		muted := func(hex string) string {
+			c, _ := hexToRGB(hex)
+			return fmt.Sprintf("rgba(%d, %d, %d, 0.15)", c.r, c.g, c.b)
+		}
+		rule := func(dark bool) string {
+			shown, hover := lightAccent, lightHover
+			if dark {
+				shown, hover = darkAccent, darkHover
+			}
+			return ":root {\n    --accent-blue: " + shown + ";\n    --accent-blue-hover: " + hover + ";\n    --accent-blue-muted: " + muted(shown) + ";\n}\n"
+		}
+		// White text reads better on the orange the light theme shows, black
+		// on the lighter shade of the dark theme. Both rules are there in
+		// every theme: a viewer can pick the other theme for themselves
+		onAccent := "html:root[data-theme='light'] {\n    --on-accent: #ffffff;\n}\n" +
+			"html:root[data-theme='dark'] {\n    --on-accent: #000000;\n}\n"
 		for _, c := range []struct{ mode, want string }{
-			{"light", rule(false) + onWhite},
-			{"dark", rule(true) + onWhite},
-			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n" + onWhite},
+			{"light", rule(false) + onAccent},
+			{"dark", rule(true) + onAccent},
+			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n" + onAccent},
 		} {
 			setRows(t, s, [2]string{"themeMode", c.mode}, [2]string{"colors", `{"accentBlue":"#C2410C","accentRed":"#b00020"}`})
 			css := mustCSS(t, s)
@@ -232,19 +271,20 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 			palettes := s.BootPalettes()
 			light, _ := palettes.Get("light")
 			dark, _ := palettes.Get("dark")
-			if l, d := light.(*Object), dark.(*Object); l.Text("accentBlue") != accent || l.Text("accentBlueHover") != lightHover ||
-				d.Text("accentBlue") != accent || d.Text("accentBlueHover") != darkHover || l.Text("accentRed") == "#b00020" {
+			if l, d := light.(*Object), dark.(*Object); l.Text("accentBlue") != lightAccent || l.Text("accentBlueHover") != lightHover ||
+				d.Text("accentBlue") != darkAccent || d.Text("accentBlueHover") != darkHover || l.Text("accentRed") == "#b00020" {
 				t.Errorf("%s theme: boot palettes %s", c.mode, clip(Stringify(palettes)))
 			}
 		}
 		// a light accent gets black text
 		setRows(t, s, [2]string{"themeMode", "dark"}, [2]string{"colors", `{"accentBlue":"#fde68a"}`})
-		if css := mustCSS(t, s); !strings.Contains(css, "--on-accent: #000000;") {
-			t.Errorf("a light accent does not get black text:\n%s", css)
+		if css := mustCSS(t, s); !strings.Contains(css, "html:root[data-theme='dark'] {\n    --on-accent: #000000;") ||
+			!strings.Contains(css, "--accent-blue: #fde68a;") {
+			t.Errorf("a light accent does not stay as it is on the dark theme, with black text:\n%s", css)
 		}
 		// #rgb counts as the same colour
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#c40"}`})
-		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #cc4400;") {
+		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#b30"}`})
+		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #bb3300;") {
 			t.Errorf("a #rgb accent does not apply:\n%s", css)
 		}
 
@@ -256,6 +296,131 @@ func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
 		}
 		if light, _ := s.BootPalettes().Get("light"); light.(*Object).Text("accentBlue") == accent {
 			t.Error("NeoDesk mode sends the stored accent in the boot palettes")
+		}
+	})
+}
+
+// A brand has one accent, and the light and the dark theme each show it in
+// a shade that reads as text there (4.5:1 on the theme's second surface):
+// the colour itself where it does, else darker on the light theme and
+// lighter on the dark one. Before, a colour saved for one theme left the
+// links of the other unreadable: the dark theme's own light blue on white,
+// a navy on near black.
+func TestABrandAccentReadsOnBothThemes(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db)
+		surfaces := s.accentSurfaces()
+		if !reHashHex6.MatchString(surfaces.light) || !reHashHex6.MatchString(surfaces.dark) {
+			t.Fatalf("surfaces %+v", surfaces)
+		}
+		darker := func(a, b string) bool {
+			x, _ := hexToRGB(a)
+			y, _ := hexToRGB(b)
+			return luminance(x) < luminance(y)
+		}
+		for _, c := range []struct {
+			name, accent        string
+			keepLight, keepDark bool
+		}{
+			{"the dark theme's own blue", "#58a6ff", false, true},
+			{"the light theme's own blue", "#1b62cf", true, false},
+			{"a navy", "#1e3a8a", true, false},
+			{"a yellow", "#facc15", false, true},
+			{"black", "#000000", true, false},
+			{"white", "#ffffff", false, true},
+		} {
+			for _, mode := range []string{"light", "dark", "system"} {
+				setRows(t, s, [2]string{"themeMode", mode}, [2]string{"colors", `{"accentBlue":"` + c.accent + `"}`})
+				palettes := s.BootPalettes()
+				css := mustCSS(t, s)
+				for _, theme := range []struct {
+					name    string
+					dark    bool
+					surface string
+					keep    bool
+				}{{"light", false, surfaces.light, c.keepLight}, {"dark", true, surfaces.dark, c.keepDark}} {
+					p, _ := palettes.Get(theme.name)
+					shown := p.(*Object).Text("accentBlue")
+					ratio, ok := contrastRatio(shown, theme.surface)
+					if !ok || ratio < 4.5 {
+						t.Errorf("%s, default theme %s: the %s theme shows %s, %.2f:1 on %s", c.name, mode, theme.name, shown, ratio, theme.surface)
+					}
+					if theme.keep && shown != c.accent {
+						t.Errorf("%s reads on the %s theme and is shown as %s", c.name, theme.name, shown)
+					}
+					if !theme.keep && (shown == c.accent || darker(shown, c.accent) == theme.dark) {
+						t.Errorf("%s on the %s theme is shown as %s: not a %s shade", c.name, theme.name, shown, map[bool]string{false: "darker", true: "lighter"}[theme.dark])
+					}
+					if want := shadeForTest(t, c.accent, theme.surface, theme.dark); shown != want {
+						t.Errorf("%s on the %s theme is %s, the nearest shade that reads is %s", c.name, theme.name, shown, want)
+					}
+					// The text on it reads too, in the theme's own rule
+					on := "html:root[data-theme='" + theme.name + "'] {\n    --on-accent: " + textOnColor(shown) + ";"
+					if r, _ := contrastRatio(textOnColor(shown), shown); r < 4.5 || !strings.Contains(css, on) {
+						t.Errorf("%s, default theme %s: no readable text on the %s theme's accent %s (%.2f:1) in:\n%s", c.name, mode, theme.name, shown, r, css)
+					}
+					// The stylesheet has the shade for the themes it paints
+					if mode == theme.name || mode == "system" {
+						if !strings.Contains(css, "--accent-blue: "+shown+";") {
+							t.Errorf("%s, default theme %s: the stylesheet lacks %s", c.name, mode, shown)
+						}
+					}
+				}
+			}
+		}
+
+		// The custom theme shows the stored colours as they are
+		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"bgPrimary":"#ffffff","accentBlue":"#facc15"}`})
+		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #facc15;") {
+			t.Errorf("the custom theme does not show its accent as stored:\n%s", css)
+		}
+	})
+}
+
+// The settings page reports the contrast of stored colours only with the
+// custom theme, which shows them. A light, dark or system console shows
+// the built-in palettes and a readable shade of the accent, so "white text
+// on the accent" is no pair of any page there. Backgrounds are reported in
+// every theme.
+func TestSettingsReadabilityFollowsTheTheme(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db)
+		settings := func(mode string) *Object {
+			return mustParse(t, `{"themeMode":"`+mode+`","colors":{"textPrimary":"#777777","bgPrimary":"#888888","bgSecondary":"#888888","textSecondary":"#808080","accentBlue":"#58a6ff"},"bgType":"image","bgOverlay":"10"}`).(*Object)
+		}
+		ids := func(o *Object) string {
+			issues, _ := property(o, "issues").([]any)
+			var out []string
+			for _, issue := range issues {
+				id, _ := property(issue, "id").(string)
+				out = append(out, id)
+			}
+			return strings.Join(out, " ")
+		}
+		custom, err := s.SettingsReadability(settings("custom"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := ids(custom); got != "page-text card-text muted-text button-primary console-background" || property(custom, "ok") != false {
+			t.Errorf("custom theme: %s", Stringify(custom))
+		}
+		for _, mode := range []string{"light", "dark", "system"} {
+			got, err := s.SettingsReadability(settings(mode))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if ids(got) != "console-background" || property(got, "ok") != true {
+				t.Errorf("%s theme: %s", mode, Stringify(got))
+			}
+		}
+		// nil stands for the settings in effect
+		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#58a6ff"}`})
+		if got, _ := s.SettingsReadability(nil); Stringify(got) != `{"ok":true,"issues":[]}` {
+			t.Errorf("the light theme with a light accent: %s", Stringify(got))
+		}
+		setRows(t, s, [2]string{"themeMode", "custom"}, [2]string{"colors", `{"accentBlue":"#58a6ff"}`})
+		if got, _ := s.SettingsReadability(nil); ids(got) != "button-primary" {
+			t.Errorf("the custom theme with a light accent: %s", Stringify(got))
 		}
 	})
 }

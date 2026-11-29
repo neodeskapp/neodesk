@@ -5,6 +5,41 @@
 
 ---
 
+## [3.7.7] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.6] — 2026-11-29
+
+### Changed
+- Branding: the accent colour saved under Settings, Branding now applies
+  with the light, dark and system themes too, not only with the Custom
+  theme. A server that saved colours earlier and runs one of these themes
+  shows its saved accent on buttons and links after the update. Each
+  theme shows the accent in a shade that reads on it: the saved colour
+  where it reaches 4.5:1 as text, else a darker shade on the light theme
+  and a lighter one on the dark theme, with black or white text on it,
+  whichever reads better. To get NeoDesk's blue back, empty the accent
+  colour or switch the branding mode to NeoDesk.
+
+### Fixed
+- Branding: the readability check on the settings page no longer warns
+  about white text on the accent colour while the console runs the
+  light, dark or system theme, where no page shows that pair. It reports
+  the contrast of saved colours with the Custom theme only.
+
+---
+
+## [3.7.5] — 2026-11-29
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.7.4] — 2026-11-29
 
 ### Changed
@@ -652,3 +687,6 @@ Second release candidate, and the first as NeoDesk.
 [3.7.2]: https://github.com/neodeskapp/neodesk/compare/v3.7.1...v3.7.2
 [3.7.3]: https://github.com/neodeskapp/neodesk/compare/v3.7.2...v3.7.3
 [3.7.4]: https://github.com/neodeskapp/neodesk/compare/v3.7.3...v3.7.4
+[3.7.5]: https://github.com/neodeskapp/neodesk/compare/v3.7.4...v3.7.5
+[3.7.6]: https://github.com/neodeskapp/neodesk/compare/v3.7.5...v3.7.6
+[3.7.7]: https://github.com/neodeskapp/neodesk/compare/v3.7.6...v3.7.7
