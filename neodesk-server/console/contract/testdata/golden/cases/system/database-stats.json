@@ -526,6 +526,10 @@
       },
       {
        "count": 0,
+       "name": "security_alert_items"
+      },
+      {
+       "count": 0,
        "name": "server_config"
       },
       {
