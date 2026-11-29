@@ -65,12 +65,12 @@
 								{x.notice === 'gone' || x.disabled_reason === 'gone'
 									? tf(
 											'integrations.off_gone',
-											'{name}: the receiver answered 410 Gone. Check the address, then switch it on again.',
+											'{name}: the address answered 410 Gone. Check it, then switch it on again.',
 											{ name: x.name }
 										)
 									: tf(
 											'integrations.off_failures',
-											'{name}: deliveries kept failing for more than 6 hours. See its delivery log, fix the receiver, then switch it on again.',
+											'{name}: deliveries kept failing for more than 6 hours. See its delivery log, fix the receiving system, then switch it on again.',
 											{ name: x.name }
 										)}
 							</li>

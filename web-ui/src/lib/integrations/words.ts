@@ -60,7 +60,7 @@ export function stateLabel(s: TargetState): string {
 		case 'failures':
 			return tf('integrations.state_failures', 'Switched off: kept failing');
 		case 'gone':
-			return tf('integrations.state_gone', 'Switched off: receiver gone');
+			return tf('integrations.state_gone', 'Switched off: address gone');
 	}
 }
 
@@ -74,7 +74,7 @@ export function stateHelp(s: TargetState): string | undefined {
 	if (s === 'gone')
 		return tf(
 			'integrations.state_gone_help',
-			'The server switched it off because the receiver answered 410 Gone.'
+			'The server switched it off because the address answered 410 Gone.'
 		);
 	return undefined;
 }

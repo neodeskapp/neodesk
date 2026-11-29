@@ -33,7 +33,7 @@
 		tone="warning"
 		message={tf(
 			'webhooks.secret_once',
-			'This is the only time the secret is shown. Copy it now and give it to the receiver.'
+			'This is the only time the secret is shown. Copy it now and give it to the receiving system.'
 		)}
 	/>
 	<dl class="facts shown">

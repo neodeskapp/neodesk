@@ -105,11 +105,11 @@ describe('the lists', () => {
 		const row = within(section).getByText('Ops room').closest('tr')!;
 		expect(row).toHaveTextContent('Slack');
 		expect(row).toHaveTextContent('Alert raised, Help request opened and 1 more');
-		expect(row).toHaveTextContent('Switched off: receiver gone');
+		expect(row).toHaveTextContent('Switched off: address gone');
 		expect(within(section).queryByText('Ticket bot')).toBeNull();
 		expect(within(document.getElementById('webhooks-section')!).getByText('Ticket bot')).toBeTruthy();
 		expect(document.getElementById('integrations-notice')).toHaveTextContent(
-			'Ops room: the receiver answered 410 Gone'
+			'Ops room: the address answered 410 Gone'
 		);
 	});
 

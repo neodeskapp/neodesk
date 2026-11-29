@@ -106,7 +106,7 @@
 			title: tf('webhooks.rotate_title', 'Make a new signing secret for {name}?', { name: x.name }),
 			message: tf(
 				'webhooks.rotate_message',
-				'The old secret stops working at once. Deliveries from now on are signed with the new one, so give it to the receiver right away.'
+				'The old secret stops working at once. Deliveries from now on are signed with the new one, so give it to the receiving system right away.'
 			),
 			confirmLabel: tf('webhooks.rotate', 'New secret'),
 			confirmIcon: ICONS.password

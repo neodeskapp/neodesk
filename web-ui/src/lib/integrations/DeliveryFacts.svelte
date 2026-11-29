@@ -54,7 +54,7 @@
 />
 {#if delivery.response_excerpt}
 	<CodeBlock
-		title={tf('webhooks.delivery_response', 'Answer of the receiver (first 1 KB)')}
+		title={tf('webhooks.delivery_response', 'Answer (first 1 KB)')}
 		code={delivery.response_excerpt}
 	/>
 {/if}

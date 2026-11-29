@@ -166,7 +166,7 @@
 			<p class="section-hint" id="{uid}-headers-hint">
 				{tf(
 					'webhooks.headers_hint',
-					'Sent with every delivery, such as Authorization for a receiver that wants a token. Saved values show as ********; leave them as they are to keep them.'
+					'Sent with every delivery, such as Authorization for a system that wants a token. Saved values show as ********; leave them as they are to keep them.'
 				)}
 			</p>
 			{#if form.errors.headers}<p class="field-error" role="alert">{form.errors.headers}</p>{/if}
