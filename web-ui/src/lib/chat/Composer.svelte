@@ -20,7 +20,6 @@
 	import { tick } from 'svelte';
 	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
-	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
@@ -308,13 +307,13 @@
 			disabled={!!editing}
 			onclick={() => (cannedOpen ? (cannedOpen = false) : void openCanned())}
 		/>
-		<Button
+		<IconButton
 			class="composer-send"
 			icon={editing ? 'check' : 'send'}
+			label={editing ? t('chat.save_edit') : t('chat.send')}
 			disabled={!editing && !canSend}
 			onclick={send}
-			><span class="composer-send-word">{editing ? t('chat.save_edit') : t('chat.send')}</span></Button
-		>
+		/>
 	</div>
 	<input
 		bind:this={fileInput}
@@ -467,10 +466,15 @@
 	.is-failed .composer-file-size {
 		color: var(--danger);
 	}
+	/* Icon buttons as tall as the one-line field, so they line up with it */
 	.composer-row {
+		--icon-btn-size: var(--control-h);
 		display: flex;
 		align-items: flex-end;
 		gap: var(--space-1);
+	}
+	.composer-row :global(.icon-btn.composer-send:enabled) {
+		color: var(--accent);
 	}
 	/* The kit's text area, one line high to start, growing with its text */
 	.composer-row :global(textarea.composer-field) {
@@ -486,22 +490,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	/* A phone: Send keeps its word for screen readers, the field gets the room */
-	@media (max-width: 767px) {
-		.composer-row :global(.composer-send .composer-send-word) {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
-		}
-		.composer-row :global(.composer-send) {
-			min-width: var(--control-h);
-			padding-inline: 0;
-			justify-content: center;
-		}
 	}
 	:global(.menu.chat-emoji-grid) {
 		display: grid;

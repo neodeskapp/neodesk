@@ -1,5 +1,5 @@
 /**
- * The composer (A242): Send is a button with its word, the field is named
+ * The composer (A242): Send is an icon button named by its word, the field is named
  * and says who reads it, Enter sends, and onsend runs once after a new
  * message went out, not when it couldn't be sent and not after an edit.
  */
