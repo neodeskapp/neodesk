@@ -21,12 +21,12 @@
 	import { poll } from '#lib/state/live.ts';
 	import DownloadFrame from '#lib/public/DownloadFrame.svelte';
 	import ErrorPage from '#lib/public/ErrorPage.svelte';
+	import { bundleProductKey } from '#lib/public/bundle-product.ts';
 	import InstallerList, { type InstallerRow } from '#lib/public/InstallerList.svelte';
 	import { detectComputer, matchingIndex } from '#lib/public/detect.ts';
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import States from '#lib/ui/States.svelte';
 
-	const DESKTOP_TYPES = ['desktop', 'agent-client', 'rdclient'];
 	/** The product name after "Powered by", not translated */
 	const PRODUCT = 'NeoDesk';
 	const publicId = page.params.publicId ?? '';
@@ -55,10 +55,7 @@
 	const product = $derived.by(() => {
 		if (!bundle || bundle.product.hidden) return '';
 		if (bundle.product.label) return bundle.product.label;
-		// NeoDesk Desktop: agent-client, and rdclient bundles made before RdClient desktop went away
-		return DESKTOP_TYPES.includes(bundle.product.type)
-			? t('download.product_desktop')
-			: t('download.product_companion');
+		return t(bundleProductKey(bundle.product.type));
 	});
 
 	const contact = $derived.by<Fact[]>(() => {
