@@ -49,9 +49,12 @@ type PassOptions struct {
 
 // Pass carries messages between conn and an upstream until both have
 // ended, and returns then. Messages keep their kind (text or binary)
-// unless Binary is set. When the upstream ends, conn is closed without a
-// status code; when conn ends, the upstream is closed the same way (or
-// its dial given up). Close codes are not passed on.
+// unless Binary is set. When conn's client reads slower than the upstream
+// sends, the upstream is not read until conn has room again, as conn is
+// not read while the upstream's queue is full: a slow side holds the
+// other up and is not given up on. When the upstream ends, conn is closed
+// without a status code; when conn ends, the upstream is closed the same
+// way (or its dial given up). Close codes are not passed on.
 func Pass(conn *Conn, opts PassOptions) {
 	p := &passing{conn: conn, opts: opts}
 	p.cond = sync.NewCond(&p.mu)
@@ -192,7 +195,7 @@ func (p *passing) connect(ctx context.Context) {
 		if p.opts.ToSocket != nil && !p.opts.ToSocket(binary, data) {
 			continue
 		}
-		p.conn.Send(binary || p.opts.Binary, data)
+		p.conn.SendWait(binary || p.opts.Binary, data)
 	}
 	up.Wait()
 	wg.Wait()

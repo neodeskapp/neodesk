@@ -63,7 +63,9 @@ type Conn struct {
 	queued int
 	// ended is closed when the writer is done and the connection is gone.
 	ended chan struct{}
-	wg    sync.WaitGroup
+	// room is signalled when a message has left the queue (SendWait)
+	room chan struct{}
+	wg   sync.WaitGroup
 }
 
 // outgoing is one message, or a close when isClose is set.
@@ -84,6 +86,7 @@ func newConn(parent context.Context, c *websocket.Conn, maxPayload int64, protoc
 	conn := &Conn{
 		ws: c, ctx: ctx, cancel: cancel, out: make(chan outgoing, sendQueue),
 		maxPayload: maxPayload, protocol: protocol, ended: make(chan struct{}),
+		room: make(chan struct{}, 1),
 	}
 	conn.wg.Add(1)
 	go conn.writer()
@@ -112,6 +115,10 @@ func (c *Conn) writer() {
 			c.mu.Lock()
 			c.queued -= len(m.data)
 			c.mu.Unlock()
+			select {
+			case c.room <- struct{}{}:
+			default:
+			}
 			ctx, cancel := context.WithTimeout(c.ctx, writeTimeout)
 			err := c.ws.Write(ctx, m.typ, m.data)
 			cancel()
@@ -143,21 +150,55 @@ func (c *Conn) Send(binary bool, data []byte) {
 func (c *Conn) send(typ websocket.MessageType, data []byte) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.openLocked() {
+	if !c.openLocked() || c.queueLocked(typ, data) {
 		return
-	}
-	full := c.queued > 0 && c.queued+len(data) > sendQueueBytes
-	if !full {
-		select {
-		case c.out <- outgoing{typ: typ, data: data}:
-			c.queued += len(data)
-			return
-		default:
-		}
 	}
 	// The client has not read for a long time: give up on it.
 	c.closing = true
 	c.cancel()
+}
+
+// SendWait queues a message like Send, but waits for room when the queue
+// is full instead of giving up on the client. It is for a socket that
+// carries the messages of one other connection (Pass), which is then not
+// read until the client has caught up. A client that stops reading still
+// ends: a message that cannot go out within writeTimeout drops the
+// connection. It returns false when the socket is not open.
+func (c *Conn) SendWait(binary bool, data []byte) bool {
+	typ := websocket.MessageText
+	if binary {
+		typ = websocket.MessageBinary
+	}
+	for {
+		c.mu.Lock()
+		if !c.openLocked() {
+			c.mu.Unlock()
+			return false
+		}
+		queued := c.queueLocked(typ, data)
+		c.mu.Unlock()
+		if queued {
+			return true
+		}
+		select {
+		case <-c.room:
+		case <-c.ctx.Done():
+		}
+	}
+}
+
+// queueLocked puts a message into the queue when it has room for it.
+func (c *Conn) queueLocked(typ websocket.MessageType, data []byte) bool {
+	if c.queued > 0 && c.queued+len(data) > sendQueueBytes {
+		return false
+	}
+	select {
+	case c.out <- outgoing{typ: typ, data: data}:
+		c.queued += len(data)
+		return true
+	default:
+		return false
+	}
 }
 
 // Open reports whether the socket can still take messages: it is not

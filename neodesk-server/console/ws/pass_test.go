@@ -308,3 +308,60 @@ func TestPassFilters(t *testing.T) {
 	reg.Close()
 	check()
 }
+
+// TestPassWaitsForASlowSocket: when the upstream sends faster than the
+// socket's client reads, more than the socket's send queue holds, the
+// upstream is not read until there is room again; the socket is not given
+// up on and none of the messages is lost.
+func TestPassWaitsForASlowSocket(t *testing.T) {
+	check := wstest.Goroutines(t)
+	const n = 5000
+	msg := strings.Repeat("x", 4<<10)
+	upstream := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+		if err != nil {
+			return
+		}
+		for i := 0; i < n; i++ {
+			if c.Write(context.Background(), websocket.MessageText, []byte(fmt.Sprint(i, msg))) != nil {
+				return
+			}
+		}
+		_, _, _ = c.Read(context.Background())
+	})
+	reg := ws.New(ws.Options{})
+	reg.Handle("/p", func(u *ws.Upgrade) {
+		conn, ok := u.Accept(ws.AcceptOptions{})
+		if !ok {
+			return
+		}
+		defer conn.Wait()
+		ws.Pass(conn, ws.PassOptions{Dial: func(ctx context.Context) (*ws.Upstream, error) {
+			return ws.DialHandler(ctx, upstream, "/up", ws.DialOptions{})
+		}})
+	})
+	srv := httptest.NewServer(reg)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	client, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http")+"/p", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.SetReadLimit(-1)
+	// the client reads nothing for a second: the upstream's messages pile
+	// up at the socket
+	time.Sleep(time.Second)
+	for i := 0; i < n; i++ {
+		_, data, err := client.Read(ctx)
+		if err != nil {
+			t.Fatalf("message %d of %d: %v", i, n, err)
+		}
+		if string(data) != fmt.Sprint(i, msg) {
+			t.Fatalf("message %d is %.20q", i, data)
+		}
+	}
+	_ = client.Close(websocket.StatusNormalClosure, "")
+	srv.Close()
+	reg.Close()
+	check()
+}
