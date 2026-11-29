@@ -178,7 +178,7 @@ func (h *handlers) applyProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, "branding_profile_apply", "Applied profile #"+id.text)
-	kit.JSON(w, r, http.StatusOK, appliedAnswer{Success: true, Data: b.GetBranding(), Revision: b.Revision()})
+	kit.JSON(w, r, http.StatusOK, appliedAnswer{Success: true, Data: b.StoredBranding(), Revision: b.Revision()})
 }
 
 // duplicateProfile answers POST /api/settings/branding/profiles/{id}/duplicate

@@ -255,7 +255,7 @@ func TestBootstrap(t *testing.T) {
 			t.Errorf("sessionPolicy = %s", policy)
 		}
 		branding, _ := got["branding"].(map[string]any)
-		if branding["appName"] != "NeoDesk" || branding["revision"] != "0" || branding["showPoweredBy"] != true {
+		if branding["appName"] != "NeoDesk" || branding["revision"] != "0" || branding["showPoweredBy"] != false || branding["mode"] != "neodesk" || branding["canHidePoweredBy"] != false {
 			t.Errorf("branding = %v", branding)
 		}
 
@@ -269,11 +269,13 @@ func TestBootstrap(t *testing.T) {
 			t.Errorf("avatarVersion %v, emergencyMode %v", user["avatarVersion"], got["emergencyMode"])
 		}
 
-		// The branding as stored, once loaded
+		// The branding as stored, once loaded: a name of its own puts the
+		// server into custom mode, where the badge is on whatever the
+		// stored switch says
 		exec(t, db, "INSERT INTO branding_config (key, value, updated_at) VALUES ('appName', 'Stored Name', '2026-01-02 03:04:05'), ('showPoweredBy', 'false', '2026-01-02 03:04:05')")
-		w.Server.Deps().Branding.LoadBranding(ctx)
+		w.Server.Deps().Branding.DeriveMode(ctx)
 		branding = decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)
-		if branding["appName"] != "Stored Name" || branding["showPoweredBy"] != false {
+		if branding["appName"] != "Stored Name" || branding["showPoweredBy"] != true || branding["mode"] != "custom" {
 			t.Errorf("branding after a load = %v", branding)
 		}
 		if branding["revision"] != "95f662d6" {
@@ -376,7 +378,7 @@ func TestBootScriptAnswer(t *testing.T) {
 			boot.Header.Get("Cache-Control") != "no-store" || boot.Header.Get("ETag") == "" {
 			t.Errorf("boot script: %d %v", boot.Status, boot.Header)
 		}
-		for _, part := range []string{`{"lang":"ar","dir":"rtl","themeMode":"system","palettes":{"light":{`, `"brandingRevision":"0","stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote"]});` + "\n"} {
+		for _, part := range []string{`{"lang":"ar","dir":"rtl","themeMode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote"]});` + "\n"} {
 			if !strings.Contains(boot.Body, part) {
 				t.Errorf("boot script lacks %s:\n%s", part, tailOf(boot.Body))
 			}

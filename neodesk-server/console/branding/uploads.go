@@ -118,7 +118,7 @@ func (s *Service) storeUpload(prefix string, limit int64, mimeType string, conte
 // /uploads/), is a regular file, and is not newFileName. Failures are
 // ignored. The logo upload calls it after StoreLogo.
 func (s *Service) RemovePreviousLogo(newFileName string) {
-	logoURL := s.GetBranding().Text("logoUrl")
+	logoURL := s.StoredBranding().Text("logoUrl")
 	if !strings.HasPrefix(logoURL, "/uploads/") {
 		return
 	}
@@ -202,7 +202,7 @@ var backgroundTargets = map[string]string{
 // rdclientBgImageUrl) and switches that background to "image". For any
 // other target, also one named like something every JavaScript object has
 // ("constructor", "toString" ...), it does nothing and answers applied
-// false. With applied true, branding is the saved settings.
+// false. With applied true, branding is the stored settings.
 func (s *Service) ApplyBackground(ctx context.Context, target, url string) (branding *Object, applied bool, err error) {
 	typeKey, known := backgroundTargets[target]
 	if !known {
@@ -211,7 +211,7 @@ func (s *Service) ApplyBackground(ctx context.Context, target, url string) (bran
 	if err := s.SaveBranding(ctx, object(target, url, typeKey, "image")); err != nil {
 		return nil, false, err
 	}
-	return s.GetBranding(), true, nil
+	return s.StoredBranding(), true, nil
 }
 
 // UploadFont installs an uploaded font file. family is the name the form

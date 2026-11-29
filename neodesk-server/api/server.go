@@ -782,6 +782,7 @@ func (s *Server) routes() *http.ServeMux {
 
 	// Branding (GET is public for desktop clients, POST is admin)
 	mux.HandleFunc("GET /api/branding", s.rateLimitPublic(s.brandingLimiter, s.handleGetBranding))
+	mux.HandleFunc("GET /api/branding/stored", s.requireRole(auth.RoleAdmin, s.handleGetStoredBranding))
 	mux.HandleFunc("POST /api/branding", s.broadcasts(eventsModule.SettingsBranding, s.requireRole(auth.RoleAdmin, s.handleSaveBranding)))
 
 	// Short-code pairing (host + 6 characters).

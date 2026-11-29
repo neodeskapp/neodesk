@@ -71,6 +71,9 @@ func setRows(t testing.TB, s *Service, rows ...[2]string) {
 	if _, err := db.Exec(ctx, "DELETE FROM branding_config"); err != nil {
 		t.Fatal(err)
 	}
+	// rows written past the service, as before the server had a mode: the
+	// next load gives the server its mode from them
+	forgetMode(t, db)
 	for _, row := range rows {
 		if _, err := db.Exec(ctx, "INSERT INTO branding_config (key, value, updated_at) VALUES (?, ?, "+store.NowSQL(db.Dialect())+")", row[0], row[1]); err != nil {
 			t.Fatal(err)
@@ -1518,15 +1521,16 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		s := newService(t, db)
 		ctx := context.Background()
 
-		// before the first load and on an untouched console: the defaults
+		// before the first load and on an untouched console: the defaults,
+		// in NeoDesk mode and so without the badge
 		for _, loaded := range []bool{false, true} {
 			if loaded {
 				s.LoadBranding(ctx)
 			}
-			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":true}` {
+			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":false}` {
 				t.Errorf("sign-in branding of an untouched console (loaded %v): %s", loaded, got)
 			}
-			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":true,"revision":"` + s.Revision() + `"}`
+			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":false,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
 			if got := Stringify(s.BootstrapBranding("Configured")); got != want {
 				t.Errorf("bootstrap branding of an untouched console (loaded %v):\n got  %s\n want %s", loaded, got, want)
 			}
@@ -1552,11 +1556,11 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 		}
 		wantSignIn := `{"logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","loginTitle":"Welcome","loginSubtitle":"Sign in","loginPromoMode":"slides",` +
 			`"loginSlides":[{"id":"one","slideKey":"free","imageUrl":"/uploads/bg-1.jpg","title":"T","body":"B","overlay":12.5},{"id":"slide-2","slideKey":"","imageUrl":"https://example.com/a.jpg","title":"","body":"","overlay":0}],` +
-			`"footerText":"(c) Acme","showPoweredBy":false}`
+			`"footerText":"(c) Acme","showPoweredBy":true}` // the badge is not this server's to turn off
 		if got := Stringify(s.SignInBranding()); got != wantSignIn {
 			t.Errorf("sign-in branding:\n got  %s\n want %s", got, wantSignIn)
 		}
-		wantBoot := `{"appName":"Acme Remote","appDescription":"","themeMode":"light","logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","footerText":"(c) Acme","showPoweredBy":false,"revision":"` + s.Revision() + `"}`
+		wantBoot := `{"appName":"Acme Remote","appDescription":"","themeMode":"light","logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","footerText":"(c) Acme","showPoweredBy":true,"mode":"custom","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
 		if got := Stringify(s.BootstrapBranding("Configured")); got != wantBoot {
 			t.Errorf("bootstrap branding:\n got  %s\n want %s", got, wantBoot)
 		}
@@ -1581,4 +1585,13 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 			t.Errorf("sign-in branding with an empty logo type: %s", Stringify(got))
 		}
 	})
+}
+
+// forgetMode removes the stored branding mode, so the next load derives it
+// from what is stored, as at the upgrade of a server that never had one.
+func forgetMode(t testing.TB, db *store.DB) {
+	t.Helper()
+	if _, err := db.Exec(context.Background(), "DELETE FROM server_config WHERE key = 'branding_mode'"); err != nil && !noConfigTable(db, err) {
+		t.Fatal(err)
+	}
 }

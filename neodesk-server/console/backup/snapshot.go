@@ -32,7 +32,7 @@ func (s *Service) CreateBackup(ctx context.Context) (*goapi.Object, error) {
 	dropPasswords(settings)
 	var brand any = branding.NewObject()
 	if s.o.Branding != nil {
-		brand = s.o.Branding.GetBranding()
+		brand = s.o.Branding.StoredBranding()
 	}
 	users, err := usersForBackup(ctx, db)
 	if err != nil {

@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -100,13 +101,16 @@ func defaultNeoDeskApply() []string {
 	return []string{"company_name", "phone", "email", "website", "logo", "accent_color"}
 }
 
-// loadBrandingConfig reads Client Branding from server_config with safe defaults.
-func (s *Server) loadBrandingConfig() BrandingConfig {
-	cfg := BrandingConfig{
+// defaultBrandingConfig is the client branding of NeoDesk itself: what a
+// server in NeoDesk mode sends, and what the stored values are laid over.
+// Its revision "0" tells a desktop client that there is no branding of the
+// server's own to apply.
+func defaultBrandingConfig() BrandingConfig {
+	return BrandingConfig{
 		SchemaVersion:  brandingSchemaVersion,
 		Revision:       "0",
-		CompanyName:    "NeoDesk",
-		AccentColor:    "#4f6ef7",
+		CompanyName:    brandmode.DefaultCompanyName,
+		AccentColor:    brandmode.DefaultAccentColor,
 		SupportContact: "",
 		SyncModes:      defaultSyncModes,
 		Profiles: BrandingProfiles{
@@ -114,6 +118,47 @@ func (s *Server) loadBrandingConfig() BrandingConfig {
 			RustDesk: BrandingRustDeskProfile{ConfigOptions: map[string]string{}},
 		},
 	}
+}
+
+// brandingMode is the server's branding mode (package brandmode), the row
+// "branding_mode" of server_config. The console stores it. A server that
+// has none stored, because its console never ran, is in custom mode when
+// its client branding differs from the defaults.
+func (s *Server) brandingMode() string {
+	if s == nil || s.db == nil {
+		return brandmode.NeoDesk
+	}
+	if mode, err := s.db.GetConfig(brandmode.Key); err == nil && brandmode.Valid(mode) {
+		return mode
+	}
+	customised := brandmode.ClientCustomised(func(key string) string {
+		value, _ := s.db.GetConfig(key)
+		return value
+	})
+	if customised {
+		return brandmode.Custom
+	}
+	return brandmode.NeoDesk
+}
+
+// loadBrandingConfig is the client branding in effect, which desktop
+// clients are sent: the NeoDesk defaults in NeoDesk mode whatever is
+// stored, and in custom mode the stored values, each empty one as its
+// default.
+func (s *Server) loadBrandingConfig() BrandingConfig {
+	if s.brandingMode() != brandmode.Custom {
+		return defaultBrandingConfig()
+	}
+	cfg := s.storedBrandingConfig()
+	name, _ := s.db.GetConfig("branding_company_name")
+	cfg.Profiles.RustDesk.ConfigOptions = rustDeskConfigOptions(name)
+	return cfg
+}
+
+// storedBrandingConfig reads the client branding from server_config over
+// the defaults, whatever the mode: what the settings page edits.
+func (s *Server) storedBrandingConfig() BrandingConfig {
+	cfg := defaultBrandingConfig()
 
 	if s == nil || s.db == nil {
 		return cfg
@@ -153,14 +198,15 @@ func (s *Server) loadBrandingConfig() BrandingConfig {
 		cfg.Revision = v
 	}
 
-	cfg.Profiles.RustDesk.ConfigOptions = rustDeskConfigOptionsFromBranding(cfg)
 	return cfg
 }
 
-func rustDeskConfigOptionsFromBranding(cfg BrandingConfig) map[string]string {
+// rustDeskConfigOptions is what a stock RustDesk client gets of a custom
+// branding through its heartbeat: the hoster's product name as
+// display-name, when one is stored.
+func rustDeskConfigOptions(storedName string) map[string]string {
 	out := map[string]string{}
-	name := strings.TrimSpace(cfg.CompanyName)
-	if name != "" && !strings.EqualFold(name, "NeoDesk") {
+	if name := strings.TrimSpace(storedName); name != "" {
 		out["display-name"] = name
 	}
 	return out
@@ -428,13 +474,21 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 		s.auditLog.Log("branding_updated", s.eventActor(r), getUsernameFromCtx(r), nil)
 	}
 
-	cfg := s.loadBrandingConfig()
+	// The answer is what is stored now, which is what the editor shows
+	cfg := s.storedBrandingConfig()
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"success":  true,
 		"revision": revision,
 		"branding": cfg,
 	})
+}
+
+// handleGetStoredBranding returns the client branding as it is stored,
+// whatever the branding mode, for the settings page. Admin only.
+// GET /api/branding/stored
+func (s *Server) handleGetStoredBranding(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.storedBrandingConfig())
 }
 
 // ---------------------------------------------------------------------------

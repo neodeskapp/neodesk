@@ -279,7 +279,7 @@ func TestOracleConstants(t *testing.T) {
 		"MAX_LOGIN_SLIDES":              Stringify(float64(MaxLoginSlides)),
 		"LEGACY_DEFAULT_LOGO_URL":       LegacyDefaultLogoURL,
 		"CURATED_FONTS":                 Stringify(CuratedFonts()),
-		"getBrandingBeforeLoad":         Stringify(s.GetBranding()),
+		"getBrandingBeforeLoad":         Stringify(s.StoredBranding()),
 		"getBrandingRevisionBeforeLoad": s.Revision(),
 		"luminance":                     luminanceHex(),
 	} {

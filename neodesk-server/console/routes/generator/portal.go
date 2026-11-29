@@ -9,6 +9,7 @@ import (
 	gen "github.com/neodeskapp/neodesk/neodesk-server/console/generator"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // The public download portal of a bundle: /api/d/{publicId}/... answer
@@ -132,7 +133,8 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		}
 		platforms = append(platforms, goapi.NewObject("platform", p.Platform, "arch", p.Arch, "format", p.Format, "label", p.Label, "status", status))
 	}
-	poweredBy, _ := gb.Get("agentShowPoweredBy")
+	ownBrand := gen.Truthy(prop(brand, "company_name")) || gen.Truthy(prop(brand, "logo_data_url"))
+	poweredBy := downloadPagePoweredBy(gb, h.storedBranding(), ownBrand, gate.HidePoweredBy())
 	w.Header().Set("Cache-Control", "no-store")
 	ok(w, r, goapi.NewObject(
 		"publicId", row.PublicID(),
@@ -146,7 +148,7 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 		),
 		"accent", accent,
 		"background", background,
-		"showPoweredBy", poweredBy != "false",
+		"showPoweredBy", poweredBy,
 		"product", goapi.NewObject(
 			"type", gen.NormalizeProductType(row.ProductType),
 			"label", jsString(or(prop(brand, "product_label"), "")),
@@ -157,12 +159,37 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 	))
 }
 
-// currentBranding is the console's appearance settings as last saved.
+// downloadPagePoweredBy reports whether a download page carries the
+// "Powered by NeoDesk" badge. In custom mode it is the server's answer
+// (agentShowPoweredBy of the settings in effect). A page whose installer
+// has a company name or a logo of its own (ownBrand) is a hoster's page in
+// NeoDesk mode too, and carries the badge unless the server may hide it
+// (mayHide) and has the stored switch off.
+func downloadPagePoweredBy(inEffect, stored *branding.Object, ownBrand, mayHide bool) bool {
+	if inEffect.Text("agentShowPoweredBy") != "false" {
+		return true
+	}
+	if !ownBrand {
+		return false
+	}
+	return !mayHide || stored.Text("agentShowPoweredBy") != "false"
+}
+
+// currentBranding is the console's appearance settings in effect: the
+// defaults in NeoDesk mode.
 func (h *handlers) currentBranding(r *http.Request) *branding.Object {
 	if h.branding == nil {
 		return branding.DefaultBranding()
 	}
 	return h.branding.GetBranding()
+}
+
+// storedBranding is the appearance settings as the hoster stored them.
+func (h *handlers) storedBranding() *branding.Object {
+	if h.branding == nil {
+		return branding.DefaultBranding()
+	}
+	return h.branding.StoredBranding()
 }
 
 // value is a setting as JavaScript read it: undefined (nil) when it is
