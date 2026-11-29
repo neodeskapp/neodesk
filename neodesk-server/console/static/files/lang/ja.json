@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "SAML 設定変更",
     "action_saml_test": "SAML テストサインイン",
     "action_password_signin_off": "パスワードでのサインインをオフ",
-    "action_password_signin_on": "パスワードでのサインインをオンに戻した"
+    "action_password_signin_on": "パスワードでのサインインをオンに戻した",
+    "action_scim_user_created": "SCIM がアカウントを作成",
+    "action_scim_user_updated": "SCIM がアカウントを変更",
+    "action_scim_group_created": "SCIM がユーザーグループを作成",
+    "action_scim_group_updated": "SCIM がユーザーグループを変更",
+    "action_scim_group_deleted": "SCIM がユーザーグループを削除"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "トークンがあなた以上のことをすることはありません。",
     "rule_lose": "あなたが権限を失うかアカウントが無効になると、トークンもその権限を失います。",
     "rule_accounts": "アカウントとロールを変更できるのは、あなたのすべての権限を持つトークンだけです。",
-    "rule_once": "トークンは一度だけ表示されます。漏れたら取り消してください。"
+    "rule_once": "トークンは一度だけ表示されます。漏れたら取り消してください。",
+    "scim_kind": "用途",
+    "scim_kind_api": "スクリプトとコマンドライン",
+    "scim_kind_api_hint": "下で選ぶ権限で動きます。",
+    "scim_kind_scim": "SCIM プロビジョニング",
+    "scim_kind_scim_hint": "Entra ID や Okta などの ID プロバイダー用です。シングルサインオンのアカウントとそのグループを作成・変更・無効化・削除するだけです。",
+    "scim_note": "ID プロバイダーで、SCIM アドレス (テナント URL) に {url}、シークレット トークンにこのトークンを入力します。トークンはあなたとして動作します。アカウントの作成・変更・削除の権限が必要で、あなたが付与できるロールのアカウントだけを変更します。",
+    "scim_access": "SCIM プロビジョニング",
+    "scim_title": "SCIM プロビジョニング",
+    "scim_side_note": "Entra ID、Okta などの ID プロバイダーがここでシングルサインオンのアカウントとグループを最新に保ちます。SCIM プロビジョニング用のトークンを作り、プロバイダーにこのアドレスを渡してください。",
+    "scim_url": "SCIM アドレス"
   },
   "help_request": {
     "title": "ヘルプリクエスト",

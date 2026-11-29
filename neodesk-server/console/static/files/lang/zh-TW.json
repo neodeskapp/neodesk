@@ -2758,7 +2758,12 @@
     "action_saml_settings_changed": "已變更 SAML 設定",
     "action_saml_test": "SAML 測試登入",
     "action_password_signin_off": "已關閉密碼登入",
-    "action_password_signin_on": "已重新開啟密碼登入"
+    "action_password_signin_on": "已重新開啟密碼登入",
+    "action_scim_user_created": "SCIM 建立了帳戶",
+    "action_scim_user_updated": "SCIM 變更了帳戶",
+    "action_scim_group_created": "SCIM 建立了使用者群組",
+    "action_scim_group_updated": "SCIM 變更了使用者群組",
+    "action_scim_group_deleted": "SCIM 刪除了使用者群組"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6567,7 +6572,17 @@
     "rule_permissions": "權杖永遠不能做得比你多。",
     "rule_lose": "如果你失去某項權限或帳戶被停用，你的權杖也會失去它。",
     "rule_accounts": "只有擁有你全部權限的權杖才能變更帳戶和角色。",
-    "rule_once": "權杖只顯示一次。如果外洩，請撤銷。"
+    "rule_once": "權杖只顯示一次。如果外洩，請撤銷。",
+    "scim_kind": "用途",
+    "scim_kind_api": "指令碼與命令列",
+    "scim_kind_api_hint": "使用您在下方選擇的權限。",
+    "scim_kind_scim": "SCIM 佈建",
+    "scim_kind_scim_hint": "供 Entra ID 或 Okta 等身分識別提供者使用：只會建立、變更、停用與刪除單一登入帳戶及其群組。",
+    "scim_note": "在身分識別提供者中，將 {url} 填為 SCIM 位址（租用戶 URL），並將此權杖填為秘密權杖。它以您的身分運作：您需要建立、變更與刪除帳戶的權限，且只會變更您能指派其角色的帳戶。",
+    "scim_access": "SCIM 佈建",
+    "scim_title": "SCIM 佈建",
+    "scim_side_note": "Entra ID、Okta 等身分識別提供者會在此保持單一登入帳戶與群組的最新狀態。請建立 SCIM 佈建權杖，並將此位址提供給提供者。",
+    "scim_url": "SCIM 位址"
   },
   "help_request": {
     "title": "幫助請求",

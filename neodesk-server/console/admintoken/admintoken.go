@@ -115,7 +115,19 @@ type Token struct {
 	LastUsedIP  string
 	RevokedAt   time.Time
 	RevokedBy   string
+	// Scope is what the token is for: "" the console's API, ScopeSCIM
+	// SCIM provisioning only.
+	Scope string
 }
+
+// ScopeSCIM is the scope of a token an identity provider provisions
+// accounts with: it reaches /scim/v2 and nothing else, and no other token
+// reaches /scim/v2.
+const ScopeSCIM = "scim"
+
+// SCIMPermissions are the permissions a SCIM token carries: it reads,
+// makes, changes and deletes accounts and their groups.
+var SCIMPermissions = []string{"user.view", "user.create", "user.edit", "user.delete"}
 
 // Hint is how lists show the token: "ndt_<id>_…".
 func (t *Token) Hint() string { return Prefix + t.ID + "_…" }
@@ -255,6 +267,17 @@ func (s *Service) ensureSchema(ctx context.Context) error {
 	if err := s.renameLegacyPermissions(ctx); err != nil {
 		return err
 	}
+	// scope: what the token is for ("" the API, "scim" provisioning)
+	hasScope, err := hasColumn(ctx, s.db, "admin_tokens", "scope")
+	if err != nil {
+		return fmt.Errorf("read admin_tokens: %w", err)
+	}
+	if !hasScope {
+		if _, err := s.db.Exec(ctx, s.db.Pick(`ALTER TABLE admin_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE admin_tokens ADD COLUMN IF NOT EXISTS scope TEXT NOT NULL DEFAULT ''`)); err != nil {
+			return fmt.Errorf("add admin_tokens.scope: %w", err)
+		}
+	}
 	// ended_at: when what the token made was ended (ends.go). A table
 	// from before it gets the column with the tokens that had ended
 	// marked: what they made was made before tokens were recorded on it.
@@ -290,6 +313,9 @@ type Input struct {
 	ReadOnly    bool
 	ExpiresAt   time.Time
 	AllowList   []string
+	// Scope "" or ScopeSCIM. A SCIM token gets SCIMPermissions and may
+	// write, whatever Permissions and ReadOnly say.
+	Scope string
 }
 
 // InputError is a field of Input that cannot be used, with the reason in
@@ -315,6 +341,13 @@ func (s *Service) Create(ctx context.Context, creator Creator, in Input, known [
 	name, err := cleanName(in.Name)
 	if err != nil {
 		return "", nil, err
+	}
+	switch in.Scope {
+	case "":
+	case ScopeSCIM:
+		in.Permissions, in.ReadOnly = SCIMPermissions, false
+	default:
+		return "", nil, inputError("scope", "Unknown scope %q.", in.Scope)
 	}
 	permissions, err := cleanPermissions(in.Permissions, known, creator.Holds)
 	if err != nil {
@@ -354,12 +387,12 @@ func (s *Service) Create(ctx context.Context, creator Creator, in Input, known [
 		value := Prefix + id + "_" + secret
 		perms, _ := json.Marshal(permissions)
 		allowJSON, _ := json.Marshal(allow)
-		_, err = s.db.Exec(ctx, `INSERT INTO admin_tokens (public_id, token_hash, name, user_id, permissions, read_only, allow_list, created_at, expires_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, hashToken(value), name, creator.ID, string(perms), s.flag(in.ReadOnly), string(allowJSON), now.UnixMilli(), expires.UnixMilli())
+		_, err = s.db.Exec(ctx, `INSERT INTO admin_tokens (public_id, token_hash, name, user_id, permissions, read_only, allow_list, created_at, expires_at, scope)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, hashToken(value), name, creator.ID, string(perms), s.flag(in.ReadOnly), string(allowJSON), now.UnixMilli(), expires.UnixMilli(), in.Scope)
 		if err == nil {
 			tok := &Token{ID: id, Name: name, UserID: creator.ID, Username: creator.Username, Permissions: permissions,
-				ReadOnly: in.ReadOnly, AllowList: allow, CreatedAt: msTime(now.UnixMilli()), ExpiresAt: msTime(expires.UnixMilli())}
+				ReadOnly: in.ReadOnly, AllowList: allow, CreatedAt: msTime(now.UnixMilli()), ExpiresAt: msTime(expires.UnixMilli()), Scope: in.Scope}
 			select {
 			case s.wake <- struct{}{}:
 			default:
@@ -644,7 +677,7 @@ func (s *Service) fail(ip string, refusal *Refusal) *Refusal {
 func (s *Service) NoteFailure(ip string) { s.failures.add(ip) }
 
 const columns = `t.public_id, t.name, t.user_id, COALESCE(u.username, ''), t.permissions, t.read_only, t.allow_list,
-	t.created_at, t.expires_at, t.last_used_at, COALESCE(t.last_used_ip, ''), t.revoked_at, COALESCE(t.revoked_by, '')`
+	t.created_at, t.expires_at, t.last_used_at, COALESCE(t.last_used_ip, ''), t.revoked_at, COALESCE(t.revoked_by, ''), COALESCE(t.scope, '')`
 
 const from = ` FROM admin_tokens t LEFT JOIN users u ON u.id = t.user_id`
 
@@ -660,7 +693,7 @@ func scanToken(row scanner, hash *string) (*Token, error) {
 		dest              []any
 	)
 	dest = []any{&tok.ID, &tok.Name, &tok.UserID, &tok.Username, &perms, &readOnly, &allow,
-		&created, &expires, &lastUsed, &tok.LastUsedIP, &revoked, &tok.RevokedBy}
+		&created, &expires, &lastUsed, &tok.LastUsedIP, &revoked, &tok.RevokedBy, &tok.Scope}
 	if hash != nil {
 		dest = append(dest, hash)
 	}

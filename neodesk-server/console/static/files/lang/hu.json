@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML-beállítások módosítva",
     "action_saml_test": "SAML tesztbejelentkezés",
     "action_password_signin_off": "Jelszavas bejelentkezés kikapcsolva",
-    "action_password_signin_on": "Jelszavas bejelentkezés visszakapcsolva"
+    "action_password_signin_on": "Jelszavas bejelentkezés visszakapcsolva",
+    "action_scim_user_created": "SCIM fiókot hozott létre",
+    "action_scim_user_updated": "SCIM módosította a fiókot",
+    "action_scim_group_created": "SCIM felhasználócsoportot hozott létre",
+    "action_scim_group_updated": "SCIM módosította a felhasználócsoportot",
+    "action_scim_group_deleted": "SCIM törölte a felhasználócsoportot"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Egy token soha nem tehet többet, mint Ön.",
     "rule_lose": "Ha elveszít egy jogosultságot, vagy a fiókját letiltják, a tokenjei is elveszítik.",
     "rule_accounts": "Fiókokat és szerepköröket csak az Ön összes jogosultságával rendelkező token módosíthat.",
-    "rule_once": "A token csak egyszer jelenik meg. Vonja vissza, ha kiszivárog."
+    "rule_once": "A token csak egyszer jelenik meg. Vonja vissza, ha kiszivárog.",
+    "scim_kind": "Felhasználás",
+    "scim_kind_api": "Szkriptek és parancssor",
+    "scim_kind_api_hint": "A lent választott jogosultságokkal.",
+    "scim_kind_scim": "SCIM-kiépítés",
+    "scim_kind_scim_hint": "Identitásszolgáltatónak, például Entra ID vagy Okta: egyszeri bejelentkezéses fiókokat és csoportjaikat hoz létre, módosít, inaktivál és töröl, mást nem.",
+    "scim_note": "Az identitásszolgáltatónál add meg a(z) {url} címet SCIM-címként (bérlő URL), és ezt a tokent titkos tokenként. A nevedben jár el: jogosultság kell a fiókok létrehozásához, módosításához és törléséhez, és csak olyan fiókot módosít, amelynek szerepkörét kiadhatod.",
+    "scim_access": "SCIM-kiépítés",
+    "scim_title": "SCIM-kiépítés",
+    "scim_side_note": "Az Entra ID, az Okta és más identitásszolgáltatók itt tartják naprakészen az egyszeri bejelentkezéses fiókokat és csoportokat. Hozz létre SCIM-kiépítési tokent, és add meg a szolgáltatónak ezt a címet.",
+    "scim_url": "SCIM-cím"
   },
   "help_request": {
     "title": "Segítségkérések",

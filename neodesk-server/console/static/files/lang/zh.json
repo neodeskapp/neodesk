@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "已更改 SAML 设置",
     "action_saml_test": "SAML 测试登录",
     "action_password_signin_off": "已关闭密码登录",
-    "action_password_signin_on": "已重新开启密码登录"
+    "action_password_signin_on": "已重新开启密码登录",
+    "action_scim_user_created": "SCIM 创建了账户",
+    "action_scim_user_updated": "SCIM 更改了账户",
+    "action_scim_group_created": "SCIM 创建了用户组",
+    "action_scim_group_updated": "SCIM 更改了用户组",
+    "action_scim_group_deleted": "SCIM 删除了用户组"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6546,7 +6551,17 @@
     "rule_permissions": "令牌永远不能做得比你多。",
     "rule_lose": "如果你失去某项权限或账户被停用，你的令牌也会失去它。",
     "rule_accounts": "只有拥有你全部权限的令牌才能修改账户和角色。",
-    "rule_once": "令牌只显示一次。如果泄露，请吊销。"
+    "rule_once": "令牌只显示一次。如果泄露，请吊销。",
+    "scim_kind": "用途",
+    "scim_kind_api": "脚本和命令行",
+    "scim_kind_api_hint": "使用您在下方选择的权限。",
+    "scim_kind_scim": "SCIM 预配",
+    "scim_kind_scim_hint": "供 Entra ID 或 Okta 等身份提供方使用：只会创建、更改、停用和删除单点登录账户及其组。",
+    "scim_note": "在身份提供方中，将 {url} 填为 SCIM 地址（租户 URL），并将此令牌填为机密令牌。它以您的身份运行：您需要创建、更改和删除账户的权限，且只会更改您能分配其角色的账户。",
+    "scim_access": "SCIM 预配",
+    "scim_title": "SCIM 预配",
+    "scim_side_note": "Entra ID、Okta 等身份提供方会在此保持单点登录账户和组的最新状态。请创建 SCIM 预配令牌，并将此地址提供给提供方。",
+    "scim_url": "SCIM 地址"
   },
   "help_request": {
     "title": "帮助请求",

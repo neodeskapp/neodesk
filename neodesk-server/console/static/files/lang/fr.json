@@ -2758,7 +2758,12 @@
     "action_saml_settings_changed": "Réglages SAML modifiés",
     "action_saml_test": "Test de connexion SAML",
     "action_password_signin_off": "Connexion par mot de passe désactivée",
-    "action_password_signin_on": "Connexion par mot de passe réactivée"
+    "action_password_signin_on": "Connexion par mot de passe réactivée",
+    "action_scim_user_created": "Compte créé par SCIM",
+    "action_scim_user_updated": "Compte modifié par SCIM",
+    "action_scim_group_created": "Groupe d’utilisateurs créé par SCIM",
+    "action_scim_group_updated": "Groupe d’utilisateurs modifié par SCIM",
+    "action_scim_group_deleted": "Groupe d’utilisateurs supprimé par SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6567,7 +6572,17 @@
     "rule_permissions": "Un jeton ne peut jamais faire plus que vous.",
     "rule_lose": "Si vous perdez une autorisation ou si votre compte est désactivé, vos jetons la perdent aussi.",
     "rule_accounts": "Seul un jeton qui a toutes vos autorisations peut modifier les comptes et les rôles.",
-    "rule_once": "Un jeton n’est affiché qu’une fois. Révoquez-le s’il est divulgué."
+    "rule_once": "Un jeton n’est affiché qu’une fois. Révoquez-le s’il est divulgué.",
+    "scim_kind": "Utilisation",
+    "scim_kind_api": "Scripts et ligne de commande",
+    "scim_kind_api_hint": "Avec les autorisations choisies ci-dessous.",
+    "scim_kind_scim": "Provisionnement SCIM",
+    "scim_kind_scim_hint": "Pour un fournisseur d’identité comme Entra ID ou Okta : il crée, modifie, désactive et supprime les comptes d’authentification unique et leurs groupes, rien d’autre.",
+    "scim_note": "Dans le fournisseur d’identité, saisissez {url} comme adresse SCIM (URL du locataire) et ce jeton comme jeton secret. Il agit en votre nom : il vous faut le droit de créer, modifier et supprimer des comptes, et il ne modifie que les comptes dont vous pouvez attribuer le rôle.",
+    "scim_access": "Provisionnement SCIM",
+    "scim_title": "Provisionnement SCIM",
+    "scim_side_note": "Entra ID, Okta et d’autres fournisseurs d’identité tiennent ici à jour les comptes d’authentification unique et les groupes. Créez un jeton de provisionnement SCIM et donnez cette adresse au fournisseur.",
+    "scim_url": "Adresse SCIM"
   },
   "help_request": {
     "title": "Demandes d'aide",

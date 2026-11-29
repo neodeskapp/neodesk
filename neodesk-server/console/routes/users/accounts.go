@@ -597,7 +597,7 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 	if err != nil {
 		return nil, err
 	}
-	external := provider == "ldap" || provider == "oidc" || provider == "saml"
+	external := provider == "ldap" || provider == "oidc" || provider == "saml" || provider == "scim"
 	if external && password.Truthy() || provider == "ldap" && role.Truthy() {
 		return nil, sayKey(r, http.StatusBadRequest, "users.provider_managed_hint")
 	}

@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "Nastavení SAML změněno",
     "action_saml_test": "Zkušební přihlášení SAML",
     "action_password_signin_off": "Přihlášení heslem vypnuto",
-    "action_password_signin_on": "Přihlášení heslem znovu zapnuto"
+    "action_password_signin_on": "Přihlášení heslem znovu zapnuto",
+    "action_scim_user_created": "Účet vytvořen přes SCIM",
+    "action_scim_user_updated": "Účet změněn přes SCIM",
+    "action_scim_group_created": "Skupina uživatelů vytvořena přes SCIM",
+    "action_scim_group_updated": "Skupina uživatelů změněna přes SCIM",
+    "action_scim_group_deleted": "Skupina uživatelů smazána přes SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "Token nikdy nesmí víc než vy.",
     "rule_lose": "Když přijdete o oprávnění nebo je váš účet zakázán, přijdou o něj i vaše tokeny.",
     "rule_accounts": "Účty a role může měnit jen token se všemi vašimi oprávněními.",
-    "rule_once": "Token se zobrazí jen jednou. Pokud unikne, odvolejte ho."
+    "rule_once": "Token se zobrazí jen jednou. Pokud unikne, odvolejte ho.",
+    "scim_kind": "Použití",
+    "scim_kind_api": "Skripty a příkazový řádek",
+    "scim_kind_api_hint": "S oprávněními, která vyberete níže.",
+    "scim_kind_scim": "Zřizování přes SCIM",
+    "scim_kind_scim_hint": "Pro poskytovatele identity, například Entra ID nebo Okta: vytváří, mění, deaktivuje a maže účty jednotného přihlášení a jejich skupiny, nic jiného.",
+    "scim_note": "U poskytovatele identity zadejte {url} jako adresu SCIM (URL tenanta) a tento token jako tajný token. Jedná vaším jménem: potřebujete právo vytvářet, měnit a mazat účty a mění jen účty, jejichž roli smíte přidělit.",
+    "scim_access": "Zřizování přes SCIM",
+    "scim_title": "Zřizování přes SCIM",
+    "scim_side_note": "Entra ID, Okta a další poskytovatelé identity zde udržují aktuální účty jednotného přihlášení a skupiny. Vytvořte token pro zřizování přes SCIM a dejte poskytovateli tuto adresu.",
+    "scim_url": "Adresa SCIM"
   },
   "help_request": {
     "title": "Žádosti o pomoc",

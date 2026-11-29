@@ -2761,7 +2761,12 @@
     "action_saml_settings_changed": "تغيّرت إعدادات SAML",
     "action_saml_test": "اختبار تسجيل دخول SAML",
     "action_password_signin_off": "أُوقف تسجيل الدخول بكلمة المرور",
-    "action_password_signin_on": "أُعيد تفعيل تسجيل الدخول بكلمة المرور"
+    "action_password_signin_on": "أُعيد تفعيل تسجيل الدخول بكلمة المرور",
+    "action_scim_user_created": "أنشأ SCIM حسابًا",
+    "action_scim_user_updated": "غيّر SCIM حسابًا",
+    "action_scim_group_created": "أنشأ SCIM مجموعة مستخدمين",
+    "action_scim_group_updated": "غيّر SCIM مجموعة مستخدمين",
+    "action_scim_group_deleted": "حذف SCIM مجموعة مستخدمين"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6257,7 +6262,17 @@
     "rule_permissions": "لا يمكن للرمز أبدًا فعل أكثر مما تستطيع.",
     "rule_lose": "إذا فقدت إذنًا أو عُطّل حسابك، تفقده رموزك أيضًا.",
     "rule_accounts": "لا يغيّر الحسابات والأدوار إلا رمز يحمل جميع أذوناتك.",
-    "rule_once": "يُعرض الرمز مرة واحدة. ألغِه إذا تسرّب."
+    "rule_once": "يُعرض الرمز مرة واحدة. ألغِه إذا تسرّب.",
+    "scim_kind": "الاستخدام",
+    "scim_kind_api": "البرامج النصية وسطر الأوامر",
+    "scim_kind_api_hint": "بالصلاحيات التي تختارها أدناه.",
+    "scim_kind_scim": "التزويد عبر SCIM",
+    "scim_kind_scim_hint": "لمزوّد هوية مثل Entra ID أو Okta: ينشئ حسابات الدخول الموحّد ومجموعاتها ويغيّرها ويعطّلها ويحذفها، ولا شيء غير ذلك.",
+    "scim_note": "لدى مزوّد الهوية، أدخل {url} عنوانًا لـ SCIM (عنوان المستأجر) وهذا الرمز رمزًا سريًا. يعمل باسمك: تحتاج إلى حق إنشاء الحسابات وتغييرها وحذفها، ولا يغيّر إلا الحسابات التي يمكنك منح دورها.",
+    "scim_access": "التزويد عبر SCIM",
+    "scim_title": "التزويد عبر SCIM",
+    "scim_side_note": "يحدّث Entra ID وOkta ومزوّدو الهوية الآخرون هنا حسابات الدخول الموحّد ومجموعاتها. أنشئ رمزًا للتزويد عبر SCIM وأعطِ المزوّد هذا العنوان.",
+    "scim_url": "عنوان SCIM"
   },
   "help_request": {
     "title": "طلبات المساعدة",

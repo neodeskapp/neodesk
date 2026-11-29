@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "Setările SAML modificate",
     "action_saml_test": "Conectare de test SAML",
     "action_password_signin_off": "Conectarea cu parolă oprită",
-    "action_password_signin_on": "Conectarea cu parolă repornită"
+    "action_password_signin_on": "Conectarea cu parolă repornită",
+    "action_scim_user_created": "Cont creat de SCIM",
+    "action_scim_user_updated": "Cont modificat de SCIM",
+    "action_scim_group_created": "Grup de utilizatori creat de SCIM",
+    "action_scim_group_updated": "Grup de utilizatori modificat de SCIM",
+    "action_scim_group_deleted": "Grup de utilizatori șters de SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Un token nu poate face niciodată mai mult decât dvs.",
     "rule_lose": "Dacă pierdeți o permisiune sau contul vă este dezactivat, tokenurile dvs. o pierd și ele.",
     "rule_accounts": "Doar un token cu toate permisiunile dvs. poate schimba conturi și roluri.",
-    "rule_once": "Un token este afișat o singură dată. Revocați-l dacă ajunge la alții."
+    "rule_once": "Un token este afișat o singură dată. Revocați-l dacă ajunge la alții.",
+    "scim_kind": "Utilizare",
+    "scim_kind_api": "Scripturi și linia de comandă",
+    "scim_kind_api_hint": "Cu permisiunile alese mai jos.",
+    "scim_kind_scim": "Provizionare SCIM",
+    "scim_kind_scim_hint": "Pentru un furnizor de identitate precum Entra ID sau Okta: creează, modifică, dezactivează și șterge conturi de autentificare unică și grupurile lor, nimic altceva.",
+    "scim_note": "La furnizorul de identitate, introdu {url} ca adresă SCIM (URL-ul chiriașului) și acest token ca token secret. Acționează în numele tău: ai nevoie de dreptul de a crea, modifica și șterge conturi și modifică doar conturi al căror rol îl poți acorda.",
+    "scim_access": "Provizionare SCIM",
+    "scim_title": "Provizionare SCIM",
+    "scim_side_note": "Entra ID, Okta și alți furnizori de identitate țin aici la zi conturile de autentificare unică și grupurile. Creează un token pentru provizionare SCIM și dă furnizorului această adresă.",
+    "scim_url": "Adresa SCIM"
   },
   "help_request": {
     "title": "Cereri de ajutor",

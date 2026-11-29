@@ -570,6 +570,14 @@
       },
       {
        "count": 0,
+       "name": "scim_groups"
+      },
+      {
+       "count": 0,
+       "name": "scim_users"
+      },
+      {
+       "count": 0,
        "name": "security_alert_items"
       },
       {

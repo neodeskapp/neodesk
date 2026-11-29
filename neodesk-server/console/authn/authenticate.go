@@ -26,6 +26,9 @@ const (
 	providerLDAP  = "ldap"
 	providerOIDC  = "oidc"
 	providerSAML  = "saml"
+	// providerSCIM: made by SCIM provisioning (console/scim); SAML and
+	// OIDC sign it in as their own
+	providerSCIM = "scim"
 )
 
 // FailureUsernameCollision is the failure code of a sign-in whose password
@@ -153,7 +156,7 @@ func normalizeAuthProvider(provider string) string {
 		return providerLocal
 	}
 	switch value := asciiLower(jsTrim(provider)); value {
-	case providerLDAP, providerOIDC, providerSAML:
+	case providerLDAP, providerOIDC, providerSAML, providerSCIM:
 		return value
 	}
 	return providerLocal
@@ -161,7 +164,7 @@ func normalizeAuthProvider(provider string) string {
 
 func isExternalAuthProvider(provider string) bool {
 	p := normalizeAuthProvider(provider)
-	return p == providerLDAP || p == providerOIDC || p == providerSAML
+	return p == providerLDAP || p == providerOIDC || p == providerSAML || p == providerSCIM
 }
 
 // goAccept is what the signal server answered to a sign-in it accepted.
@@ -540,7 +543,7 @@ func (s *Service) authenticate(ctx context.Context, username, password string) (
 	}
 
 	switch normalizeAuthProvider(user.AuthProvider.String) {
-	case providerOIDC, providerSAML:
+	case providerOIDC, providerSAML, providerSCIM:
 		s.log.Info(fmt.Sprintf("[AUTH] Login failed: '%s' is an SSO account (password login not allowed)", logName(username)))
 		return Outcome{}, nil
 	case providerLDAP:

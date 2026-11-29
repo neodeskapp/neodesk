@@ -137,9 +137,11 @@
 		>{tok.hint}</span
 	>{/snippet}
 
-{#snippet accessCell(tok: ApiToken)}{tok.read_only
-		? t('api_tokens.read_only')
-		: t('api_tokens.read_write')}{#if tok.allow_list.length}<span class="cell-sub"
+{#snippet accessCell(tok: ApiToken)}{tok.scope === 'scim'
+		? t('api_tokens.scim_access')
+		: tok.read_only
+			? t('api_tokens.read_only')
+			: t('api_tokens.read_write')}{#if tok.allow_list.length}<span class="cell-sub"
 			>{t('api_tokens.from_addresses', { list: tok.allow_list.join(', ') })}</span
 		>{/if}{/snippet}
 
@@ -223,6 +225,11 @@
 					<div class="section-head"><h3 id="api-tokens-cli-title">{t('api_tokens.cli_title')}</h3></div>
 					<Steps items={[t('api_tokens.cli_step1'), t('api_tokens.cli_step2'), t('api_tokens.cli_step3')]} />
 					<CodeBlock title={t('api_tokens.cli_command')} code={loginCommand(origin)} />
+				</section>
+				<section class="section" id="scim-provisioning" aria-labelledby="api-tokens-scim-title">
+					<div class="section-head"><h3 id="api-tokens-scim-title">{t('api_tokens.scim_title')}</h3></div>
+					<p class="section-note">{t('api_tokens.scim_side_note')}</p>
+					<CodeBlock title={t('api_tokens.scim_url')} code={origin + '/scim/v2'} />
 				</section>
 				<section class="section" aria-labelledby="api-tokens-rules-title">
 					<div class="section-head"><h3 id="api-tokens-rules-title">{t('api_tokens.rules_title')}</h3></div>

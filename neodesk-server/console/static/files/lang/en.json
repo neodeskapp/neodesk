@@ -2762,7 +2762,12 @@
         "action_saml_settings_changed": "SAML settings changed",
         "action_saml_test": "SAML test sign-in",
         "action_password_signin_off": "Password sign-in turned off",
-        "action_password_signin_on": "Password sign-in turned back on"
+        "action_password_signin_on": "Password sign-in turned back on",
+        "action_scim_user_created": "Account made by SCIM",
+        "action_scim_user_updated": "Account changed by SCIM",
+        "action_scim_group_created": "User group made by SCIM",
+        "action_scim_group_updated": "User group changed by SCIM",
+        "action_scim_group_deleted": "User group deleted by SCIM"
     },
     "generator": {
         "alpha_badge": "ALPHA",
@@ -6624,7 +6629,17 @@
         "rule_permissions": "A token can never do more than you can.",
         "rule_lose": "If you lose a permission or your account is disabled, your tokens lose it too.",
         "rule_accounts": "Only a token with all of your permissions can change accounts and roles.",
-        "rule_once": "A token is shown once. Revoke it if it gets out."
+        "rule_once": "A token is shown once. Revoke it if it gets out.",
+        "scim_kind": "Used for",
+        "scim_kind_api": "Scripts and the command line",
+        "scim_kind_api_hint": "With the permissions you pick below.",
+        "scim_kind_scim": "SCIM provisioning",
+        "scim_kind_scim_hint": "For an identity provider such as Entra ID or Okta: it makes, changes, deactivates and deletes single sign-on accounts and their groups, and nothing else.",
+        "scim_note": "In the identity provider, enter {url} as the SCIM address (tenant URL) and this token as the secret token. It acts as you: you need the right to make, change and delete accounts, and it changes only accounts whose role you may give.",
+        "scim_access": "SCIM provisioning",
+        "scim_title": "SCIM provisioning",
+        "scim_side_note": "Entra ID, Okta and other identity providers keep single sign-on accounts and groups up to date here. Make a token for SCIM provisioning and give the provider this address.",
+        "scim_url": "SCIM address"
     },
     "help_request": {
         "title": "Help Requests",

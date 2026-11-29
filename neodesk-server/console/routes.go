@@ -52,6 +52,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/resourcecontrol"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/rustdeskapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/scaling"
+	scimroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/scim"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/securityaudit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/serverattestation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/servermanagement"
@@ -185,4 +186,5 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	devicelogin.Register(d)                   // NeoDesk Desktop's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage
+	scimroutes.Register(d)                    // SCIM 2.0 provisioning at /scim/v2, for SCIM tokens
 }

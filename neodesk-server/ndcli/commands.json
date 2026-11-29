@@ -11874,6 +11874,66 @@
   {
    "route": "GET /api/auth/saml/metadata",
    "reason": "The console's SAML metadata, for the identity provider to read."
+  },
+  {
+   "route": "GET /scim/v2/ServiceProviderConfig",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/ResourceTypes",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Schemas",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Users",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "POST /scim/v2/Users",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PUT /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PATCH /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "DELETE /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Groups",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "POST /scim/v2/Groups",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PUT /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PATCH /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "DELETE /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
   }
  ]
 }

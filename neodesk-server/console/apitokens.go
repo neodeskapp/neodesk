@@ -240,6 +240,18 @@ func (s *Server) tokenAccess(w http.ResponseWriter, r *http.Request, loaded *acc
 		loaded.DropFromCap(auth.PermServerConfig)
 	}
 	path := strings.ToLower(strings.TrimSuffix(httpx.RawPath(r), "/"))
+	// A SCIM token provisions accounts and does nothing else; the SCIM
+	// routes take no other token
+	scim := path == "/scim/v2" || strings.HasPrefix(path, "/scim/v2/")
+	if scope := use.Token.Scope; (scope == admintoken.ScopeSCIM) != scim {
+		msg := "This token is for SCIM provisioning and works only at /scim/v2"
+		if scim {
+			msg = "SCIM provisioning needs a SCIM token: make one under API tokens"
+		}
+		s.auditRefusal(r, use.Token, kit.ClientIP(r), "scope, "+r.Method+" "+httpx.RawPath(r))
+		httpx.WriteJSON(w, r, http.StatusForbidden, tokenRefusal{Error: msg, Code: "token_scope"})
+		return false
+	}
 	if secretRequest(r.Method, path) && (!use.Full || use.Token.ReadOnly) {
 		s.auditRefusal(r, use.Token, kit.ClientIP(r), "the server's secrets, "+r.Method+" "+httpx.RawPath(r))
 		httpx.WriteJSON(w, r, http.StatusForbidden, tokenRefusal{Error: msgSecrets, Code: access.CodeTokenNotFull})

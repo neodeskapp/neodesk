@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "Definições SAML alteradas",
     "action_saml_test": "Teste de início de sessão SAML",
     "action_password_signin_off": "Início de sessão com palavra-passe desligado",
-    "action_password_signin_on": "Início de sessão com palavra-passe religado"
+    "action_password_signin_on": "Início de sessão com palavra-passe religado",
+    "action_scim_user_created": "Conta criada por SCIM",
+    "action_scim_user_updated": "Conta alterada por SCIM",
+    "action_scim_group_created": "Grupo de utilizadores criado por SCIM",
+    "action_scim_group_updated": "Grupo de utilizadores alterado por SCIM",
+    "action_scim_group_deleted": "Grupo de utilizadores eliminado por SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "Um token nunca pode fazer mais do que o utilizador.",
     "rule_lose": "Se perder uma permissão ou a sua conta for desativada, os seus tokens também a perdem.",
     "rule_accounts": "Só um token com todas as suas permissões pode alterar contas e funções.",
-    "rule_once": "Um token é mostrado uma única vez. Revogue-o se for divulgado."
+    "rule_once": "Um token é mostrado uma única vez. Revogue-o se for divulgado.",
+    "scim_kind": "Utilização",
+    "scim_kind_api": "Scripts e linha de comandos",
+    "scim_kind_api_hint": "Com as permissões que escolheres abaixo.",
+    "scim_kind_scim": "Aprovisionamento SCIM",
+    "scim_kind_scim_hint": "Para um fornecedor de identidade como Entra ID ou Okta: cria, altera, desativa e elimina contas de início de sessão único e os seus grupos, e mais nada.",
+    "scim_note": "No fornecedor de identidade, introduz {url} como endereço SCIM (URL do inquilino) e este token como token secreto. Atua como tu: precisas do direito de criar, alterar e eliminar contas, e só altera contas cuja função possas atribuir.",
+    "scim_access": "Aprovisionamento SCIM",
+    "scim_title": "Aprovisionamento SCIM",
+    "scim_side_note": "O Entra ID, o Okta e outros fornecedores de identidade mantêm aqui atualizadas as contas de início de sessão único e os grupos. Cria um token de aprovisionamento SCIM e dá ao fornecedor este endereço.",
+    "scim_url": "Endereço SCIM"
   },
   "help_request": {
     "title": "Solicitações de ajuda",

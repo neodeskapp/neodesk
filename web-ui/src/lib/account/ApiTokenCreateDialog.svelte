@@ -3,6 +3,10 @@
   (only the ones the person holds can be picked), the expiry and the
   addresses it may be used from. The token is shown once after this
   (ShownOnceDialog).
+
+  A token for SCIM provisioning (Entra ID, Okta) has no choice of access
+  or permissions: the server gives it what provisioning needs, and it
+  works only at /scim/v2.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -54,6 +58,7 @@
 	const form = createForm({
 		initial: {
 			name: '',
+			kind: 'api' as 'api' | 'scim',
 			access: 'read' as 'read' | 'write',
 			expiry: '30' as string,
 			date: '',
@@ -68,12 +73,14 @@
 			};
 		},
 		submit: async (v) => {
-			if (!pickedList.length) throw new FormError(t('api_tokens.pick_one'));
+			const scim = v.kind === 'scim';
+			if (!scim && !pickedList.length) throw new FormError(t('api_tokens.pick_one'));
 			try {
 				const made = await createApiToken({
 					name: v.name.trim(),
-					permissions: pickedList,
-					read_only: v.access === 'read',
+					permissions: scim ? [] : pickedList,
+					read_only: !scim && v.access === 'read',
+					...(scim ? { scope: 'scim' as const } : {}),
 					expires_at: v.expiry === 'date' ? v.date : expiryDate(Number(v.expiry)),
 					allow_list: parseAllowList(v.allow)
 				});
@@ -91,6 +98,8 @@
 		{ value: 'date', label: t('api_tokens.expires_date') }
 	]);
 	const today = new Date().toISOString().slice(0, 10);
+	/** Where an identity provider sends its SCIM requests */
+	const scimUrl = (typeof location === 'undefined' ? '' : location.origin) + '/scim/v2';
 
 	function pickAll(on: boolean) {
 		const next: Record<string, boolean> = {};
@@ -113,47 +122,71 @@
 			</Field>
 
 			<fieldset class="group">
-				<legend>{t('api_tokens.access')}</legend>
-				<!-- The fieldset is the group and its legend the name; native radios with one name move with the arrows -->
+				<legend>{t('api_tokens.scim_kind')}</legend>
 				<div>
 					<Radio
-						name="access"
-						value="read"
-						label={t('api_tokens.read_only')}
-						hint={t('api_tokens.read_only_hint')}
-						bind:group={form.values.access}
+						name="kind"
+						value="api"
+						label={t('api_tokens.scim_kind_api')}
+						hint={t('api_tokens.scim_kind_api_hint')}
+						bind:group={form.values.kind}
 					/>
 					<Radio
-						name="access"
-						value="write"
-						label={t('api_tokens.read_write')}
-						hint={t('api_tokens.read_write_hint')}
-						bind:group={form.values.access}
+						name="kind"
+						value="scim"
+						label={t('api_tokens.scim_kind_scim')}
+						hint={t('api_tokens.scim_kind_scim_hint')}
+						bind:group={form.values.kind}
 					/>
 				</div>
 			</fieldset>
 
-			<fieldset class="group perms">
-				<legend>{t('api_tokens.permissions')}</legend>
-				<p class="form-hint">{t('api_tokens.permissions_hint')}</p>
-				<div class="perm-actions">
-					<Button size="sm" onclick={() => pickAll(true)}>{t('api_tokens.pick_all')}</Button>
-					<Button size="sm" onclick={() => pickAll(false)}>{t('api_tokens.pick_none')}</Button>
-				</div>
-				{#each groups as group (group.id)}
-					<div class="perm-group">
-						<h3>{groupTitle(group.id, t)}</h3>
-						{#each group.permissions as perm (perm)}
-							<Checkbox
-								inline
-								label={permLabel(perm, t)}
-								checked={!!picked[perm]}
-								onchange={(e) => (picked = { ...picked, [perm]: e.currentTarget.checked })}
-							/>
-						{/each}
+			{#if form.values.kind === 'scim'}
+				<p class="form-hint scim-note">{t('api_tokens.scim_note', { url: scimUrl })}</p>
+			{:else}
+				<fieldset class="group">
+					<legend>{t('api_tokens.access')}</legend>
+					<!-- The fieldset is the group and its legend the name; native radios with one name move with the arrows -->
+					<div>
+						<Radio
+							name="access"
+							value="read"
+							label={t('api_tokens.read_only')}
+							hint={t('api_tokens.read_only_hint')}
+							bind:group={form.values.access}
+						/>
+						<Radio
+							name="access"
+							value="write"
+							label={t('api_tokens.read_write')}
+							hint={t('api_tokens.read_write_hint')}
+							bind:group={form.values.access}
+						/>
 					</div>
-				{/each}
-			</fieldset>
+				</fieldset>
+
+				<fieldset class="group perms">
+					<legend>{t('api_tokens.permissions')}</legend>
+					<p class="form-hint">{t('api_tokens.permissions_hint')}</p>
+					<div class="perm-actions">
+						<Button size="sm" onclick={() => pickAll(true)}>{t('api_tokens.pick_all')}</Button>
+						<Button size="sm" onclick={() => pickAll(false)}>{t('api_tokens.pick_none')}</Button>
+					</div>
+					{#each groups as group (group.id)}
+						<div class="perm-group">
+							<h3>{groupTitle(group.id, t)}</h3>
+							{#each group.permissions as perm (perm)}
+								<Checkbox
+									inline
+									label={permLabel(perm, t)}
+									checked={!!picked[perm]}
+									onchange={(e) => (picked = { ...picked, [perm]: e.currentTarget.checked })}
+								/>
+							{/each}
+						</div>
+					{/each}
+				</fieldset>
+			{/if}
 
 			<Field label={t('api_tokens.expires')} hint={t('api_tokens.expires_hint')}>
 				{#snippet children(f)}
@@ -194,6 +227,9 @@
 </Dialog>
 
 <style>
+	.scim-note {
+		margin: 0 0 var(--space-4);
+	}
 	.group {
 		border: 0;
 		margin: 0 0 var(--space-4);

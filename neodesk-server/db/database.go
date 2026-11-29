@@ -78,6 +78,7 @@ const (
 	AuthProviderLDAP  = "ldap"  // LDAP / Active Directory
 	AuthProviderOIDC  = "oidc"  // OpenID Connect / OAuth2 SSO
 	AuthProviderSAML  = "saml"  // SAML 2.0 single sign-on (the web console)
+	AuthProviderSCIM  = "scim"  // made by SCIM provisioning; signs in through SAML or OIDC
 )
 
 type User struct {

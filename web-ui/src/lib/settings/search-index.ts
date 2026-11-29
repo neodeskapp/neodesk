@@ -1986,13 +1986,14 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['settings.saml_password_note', 'settings.saml_password_way_back'],
 		'server.config'
 	],
+	['account', 'scim-provisioning', 'api_tokens.scim_title', '', ['api_tokens.scim_side_note'], ''],
 	...PERMISSION_ROWS
 ];
 
 /** Space-separated element ids per tab or page, for #<id> links into another one */
 export const TAB_IDS: Readonly<Record<string, string>> = {
 	account:
-		'api-tokens confirm-password current-password email email-new new-password passkey-new-name passkey-password passkeys password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
+		'api-tokens confirm-password current-password email email-new new-password passkey-new-name passkey-password passkeys scim-provisioning password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
 	general:
 		'conn-allow-shared-nat-initiator conn-logged-in-only-initiator conn-mode-p2p conn-mode-relay conn-operator-only-outbound conn-p2p-fallback-ms conn-same-nat-relay connection-diagram connection-diagram-title connection-mode connection-mode-advanced connection-mode-effect connection-mode-fields connection-mode-form connection-mode-info connection-mode-section connection-mode-source connection-mode-title db-path general-form general-save go-server-version metrics-auth metrics-console metrics-db metrics-docs metrics-enabled metrics-endpoints metrics-events metrics-http metrics-http-buckets metrics-ip-allowlist metrics-jobs metrics-listen metrics-public metrics-relay metrics-rendezvous metrics-runtime metrics-settings metrics-token public-api-url public-endpoints public-endpoints-form public-endpoints-title public-relay-server public-server-id server-info server-info-title uptime',
 	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group passkey-required-roles passkey-role-global_admin passkey-role-guest_issuer passkey-role-operator passkey-role-server_admin passkey-role-super_admin passkey-role-viewer passkey-signin require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',

@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "Ajustes de SAML cambiados",
     "action_saml_test": "Prueba de inicio de sesión SAML",
     "action_password_signin_off": "Inicio de sesión con contraseña desactivado",
-    "action_password_signin_on": "Inicio de sesión con contraseña reactivado"
+    "action_password_signin_on": "Inicio de sesión con contraseña reactivado",
+    "action_scim_user_created": "Cuenta creada por SCIM",
+    "action_scim_user_updated": "Cuenta cambiada por SCIM",
+    "action_scim_group_created": "Grupo de usuarios creado por SCIM",
+    "action_scim_group_updated": "Grupo de usuarios cambiado por SCIM",
+    "action_scim_group_deleted": "Grupo de usuarios eliminado por SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "Un token nunca puede hacer más que tú.",
     "rule_lose": "Si pierdes un permiso o tu cuenta se desactiva, tus tokens también lo pierden.",
     "rule_accounts": "Solo un token con todos tus permisos puede cambiar cuentas y roles.",
-    "rule_once": "Un token se muestra una sola vez. Revócalo si se filtra."
+    "rule_once": "Un token se muestra una sola vez. Revócalo si se filtra.",
+    "scim_kind": "Uso",
+    "scim_kind_api": "Scripts y la línea de comandos",
+    "scim_kind_api_hint": "Con los permisos que elijas abajo.",
+    "scim_kind_scim": "Aprovisionamiento SCIM",
+    "scim_kind_scim_hint": "Para un proveedor de identidad como Entra ID u Okta: crea, cambia, desactiva y elimina cuentas de inicio de sesión único y sus grupos, y nada más.",
+    "scim_note": "En el proveedor de identidad, introduce {url} como dirección SCIM (URL del inquilino) y este token como token secreto. Actúa como tú: necesitas el derecho de crear, cambiar y eliminar cuentas, y solo cambia cuentas cuyo rol puedas dar.",
+    "scim_access": "Aprovisionamiento SCIM",
+    "scim_title": "Aprovisionamiento SCIM",
+    "scim_side_note": "Entra ID, Okta y otros proveedores de identidad mantienen aquí al día las cuentas de inicio de sesión único y los grupos. Crea un token de aprovisionamiento SCIM y da al proveedor esta dirección.",
+    "scim_url": "Dirección SCIM"
   },
   "help_request": {
     "title": "Panel",

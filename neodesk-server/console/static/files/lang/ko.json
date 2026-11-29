@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "SAML 설정 변경됨",
     "action_saml_test": "SAML 테스트 로그인",
     "action_password_signin_off": "비밀번호 로그인 꺼짐",
-    "action_password_signin_on": "비밀번호 로그인 다시 켜짐"
+    "action_password_signin_on": "비밀번호 로그인 다시 켜짐",
+    "action_scim_user_created": "SCIM이 계정을 만듦",
+    "action_scim_user_updated": "SCIM이 계정을 변경함",
+    "action_scim_group_created": "SCIM이 사용자 그룹을 만듦",
+    "action_scim_group_updated": "SCIM이 사용자 그룹을 변경함",
+    "action_scim_group_deleted": "SCIM이 사용자 그룹을 삭제함"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "토큰은 사용자보다 많은 일을 할 수 없습니다.",
     "rule_lose": "권한을 잃거나 계정이 비활성화되면 토큰도 그 권한을 잃습니다.",
     "rule_accounts": "계정과 역할은 사용자의 모든 권한을 가진 토큰만 바꿀 수 있습니다.",
-    "rule_once": "토큰은 한 번만 표시됩니다. 유출되면 취소하세요."
+    "rule_once": "토큰은 한 번만 표시됩니다. 유출되면 취소하세요.",
+    "scim_kind": "용도",
+    "scim_kind_api": "스크립트와 명령줄",
+    "scim_kind_api_hint": "아래에서 고른 권한으로 동작합니다.",
+    "scim_kind_scim": "SCIM 프로비저닝",
+    "scim_kind_scim_hint": "Entra ID나 Okta 같은 ID 공급자용입니다. 통합 로그인 계정과 그룹을 만들고, 바꾸고, 비활성화하고, 삭제하는 일만 합니다.",
+    "scim_note": "ID 공급자에서 SCIM 주소(테넌트 URL)에 {url}, 비밀 토큰에 이 토큰을 입력하세요. 토큰은 사용자 본인으로 동작합니다. 계정을 만들고 바꾸고 삭제할 권한이 필요하며, 부여할 수 있는 역할의 계정만 바꿉니다.",
+    "scim_access": "SCIM 프로비저닝",
+    "scim_title": "SCIM 프로비저닝",
+    "scim_side_note": "Entra ID, Okta 등 ID 공급자가 여기서 통합 로그인 계정과 그룹을 최신으로 유지합니다. SCIM 프로비저닝용 토큰을 만들고 공급자에게 이 주소를 알려 주세요.",
+    "scim_url": "SCIM 주소"
   },
   "help_request": {
     "title": "도움 요청",

@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML ayarları değişti",
     "action_saml_test": "SAML test oturum açma",
     "action_password_signin_off": "Parolayla oturum açma kapatıldı",
-    "action_password_signin_on": "Parolayla oturum açma yeniden açıldı"
+    "action_password_signin_on": "Parolayla oturum açma yeniden açıldı",
+    "action_scim_user_created": "SCIM hesap oluşturdu",
+    "action_scim_user_updated": "SCIM hesabı değiştirdi",
+    "action_scim_group_created": "SCIM kullanıcı grubu oluşturdu",
+    "action_scim_group_updated": "SCIM kullanıcı grubunu değiştirdi",
+    "action_scim_group_deleted": "SCIM kullanıcı grubunu sildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Bir belirteç asla sizden fazlasını yapamaz.",
     "rule_lose": "Bir izni kaybederseniz veya hesabınız devre dışı kalırsa belirteçleriniz de onu kaybeder.",
     "rule_accounts": "Hesapları ve rolleri yalnızca tüm izinlerinize sahip bir belirteç değiştirebilir.",
-    "rule_once": "Bir belirteç bir kez gösterilir. Sızarsa iptal edin."
+    "rule_once": "Bir belirteç bir kez gösterilir. Sızarsa iptal edin.",
+    "scim_kind": "Kullanım",
+    "scim_kind_api": "Betikler ve komut satırı",
+    "scim_kind_api_hint": "Aşağıda seçtiğiniz izinlerle.",
+    "scim_kind_scim": "SCIM hazırlama",
+    "scim_kind_scim_hint": "Entra ID veya Okta gibi bir kimlik sağlayıcı için: çoklu oturum açma hesaplarını ve gruplarını oluşturur, değiştirir, devre dışı bırakır ve siler; başka bir şey yapmaz.",
+    "scim_note": "Kimlik sağlayıcıda SCIM adresi (kiracı URL’si) olarak {url} ve gizli belirteç olarak bu belirteci girin. Sizin adınıza çalışır: hesap oluşturma, değiştirme ve silme hakkınız olmalıdır ve yalnızca rolünü verebileceğiniz hesapları değiştirir.",
+    "scim_access": "SCIM hazırlama",
+    "scim_title": "SCIM hazırlama",
+    "scim_side_note": "Entra ID, Okta ve diğer kimlik sağlayıcılar çoklu oturum açma hesaplarını ve grupları burada güncel tutar. SCIM hazırlama için bir belirteç oluşturun ve sağlayıcıya bu adresi verin.",
+    "scim_url": "SCIM adresi"
   },
   "help_request": {
     "title": "Yardım İstekleri",

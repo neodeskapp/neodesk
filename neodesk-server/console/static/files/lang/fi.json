@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML-asetukset muutettu",
     "action_saml_test": "SAML-testikirjautuminen",
     "action_password_signin_off": "Salasanalla kirjautuminen poistettu käytöstä",
-    "action_password_signin_on": "Salasanalla kirjautuminen otettu uudelleen käyttöön"
+    "action_password_signin_on": "Salasanalla kirjautuminen otettu uudelleen käyttöön",
+    "action_scim_user_created": "SCIM loi tilin",
+    "action_scim_user_updated": "SCIM muutti tiliä",
+    "action_scim_group_created": "SCIM loi käyttäjäryhmän",
+    "action_scim_group_updated": "SCIM muutti käyttäjäryhmää",
+    "action_scim_group_deleted": "SCIM poisti käyttäjäryhmän"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Tunnus ei voi koskaan tehdä enempää kuin sinä.",
     "rule_lose": "Jos menetät oikeuden tai tilisi poistetaan käytöstä, tunnuksesi menettävät sen myös.",
     "rule_accounts": "Vain tunnus, jolla on kaikki oikeutesi, voi muuttaa tilejä ja rooleja.",
-    "rule_once": "Tunnus näytetään kerran. Peru se, jos se pääsee vääriin käsiin."
+    "rule_once": "Tunnus näytetään kerran. Peru se, jos se pääsee vääriin käsiin.",
+    "scim_kind": "Käyttö",
+    "scim_kind_api": "Skriptit ja komentorivi",
+    "scim_kind_api_hint": "Alla valitsemillasi oikeuksilla.",
+    "scim_kind_scim": "SCIM-käyttäjähallinta",
+    "scim_kind_scim_hint": "Identiteetintarjoajalle, kuten Entra ID tai Okta: se luo, muuttaa, poistaa käytöstä ja poistaa kertakirjautumistilejä ja niiden ryhmiä, eikä muuta.",
+    "scim_note": "Anna identiteetintarjoajalle SCIM-osoitteeksi (vuokralaisen URL) {url} ja salaiseksi tunnukseksi tämä tunnus. Se toimii sinun nimissäsi: tarvitset oikeuden luoda, muuttaa ja poistaa tilejä, ja se muuttaa vain tilejä, joiden roolin saat antaa.",
+    "scim_access": "SCIM-käyttäjähallinta",
+    "scim_title": "SCIM-käyttäjähallinta",
+    "scim_side_note": "Entra ID, Okta ja muut identiteetintarjoajat pitävät täällä kertakirjautumistilit ja ryhmät ajan tasalla. Luo tunnus SCIM-käyttäjähallintaa varten ja anna tarjoajalle tämä osoite.",
+    "scim_url": "SCIM-osoite"
   },
   "help_request": {
     "title": "Apupyynnöt",

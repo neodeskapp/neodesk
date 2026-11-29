@@ -1,0 +1,94 @@
+{
+ "id": "scim/user-patch",
+ "request": {
+  "method": "PATCH",
+  "path": "/scim/v2/Users/{scim_user}",
+  "body": {
+   "Operations": [
+    {
+     "op": "Replace",
+     "path": "emails[type eq \"work\"].value",
+     "value": "g.hopper@example.com"
+    }
+   ],
+   "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+   ]
+  },
+  "notes": [
+   "header Authorization: Bearer {secret:scim_token}",
+   "header Content-Type: application/scim+json",
+   "no CSRF token",
+   "no cookies"
+  ]
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "super_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/scim+json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatileHeaders": [
+    "Location"
+   ],
+   "volatile": [
+    "groups",
+    "id",
+    {
+     "path": "meta.created",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "meta.lastModified",
+     "format": "9999-99-99A99:99:99A"
+    },
+    "meta.location"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "active": true,
+     "displayName": "Grace Hopper",
+     "emails": [
+      {
+       "primary": true,
+       "type": "work",
+       "value": "g.hopper@example.com"
+      }
+     ],
+     "externalId": "e-1",
+     "groups": [],
+     "id": "<volatile>",
+     "meta": {
+      "created": "<volatile>",
+      "lastModified": "<volatile>",
+      "location": "<volatile>",
+      "resourceType": "User"
+     },
+     "name": {
+      "formatted": "Grace Hopper"
+     },
+     "schemas": [
+      "urn:ietf:params:scim:schemas:core:2.0:User"
+     ],
+     "userName": "grace.hopper@example.com"
+    }
+   }
+  }
+ ]
+}

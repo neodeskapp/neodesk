@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "Zmieniono ustawienia SAML",
     "action_saml_test": "Testowe logowanie SAML",
     "action_password_signin_off": "Wyłączono logowanie hasłem",
-    "action_password_signin_on": "Ponownie włączono logowanie hasłem"
+    "action_password_signin_on": "Ponownie włączono logowanie hasłem",
+    "action_scim_user_created": "Konto utworzone przez SCIM",
+    "action_scim_user_updated": "Konto zmienione przez SCIM",
+    "action_scim_group_created": "Grupa użytkowników utworzona przez SCIM",
+    "action_scim_group_updated": "Grupa użytkowników zmieniona przez SCIM",
+    "action_scim_group_deleted": "Grupa użytkowników usunięta przez SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6563,7 +6568,17 @@
     "rule_permissions": "Token nigdy nie może więcej niż Ty.",
     "rule_lose": "Jeśli stracisz uprawnienie albo Twoje konto zostanie wyłączone, Twoje tokeny też je tracą.",
     "rule_accounts": "Tylko token ze wszystkimi Twoimi uprawnieniami może zmieniać konta i role.",
-    "rule_once": "Token jest pokazywany raz. Unieważnij go, jeśli wycieknie."
+    "rule_once": "Token jest pokazywany raz. Unieważnij go, jeśli wycieknie.",
+    "scim_kind": "Zastosowanie",
+    "scim_kind_api": "Skrypty i wiersz poleceń",
+    "scim_kind_api_hint": "Z uprawnieniami wybranymi poniżej.",
+    "scim_kind_scim": "Aprowizacja SCIM",
+    "scim_kind_scim_hint": "Dla dostawcy tożsamości, np. Entra ID lub Okta: tworzy, zmienia, dezaktywuje i usuwa konta logowania jednokrotnego oraz ich grupy, nic więcej.",
+    "scim_note": "U dostawcy tożsamości wpisz {url} jako adres SCIM (URL dzierżawy) i ten token jako token tajny. Działa w Twoim imieniu: potrzebujesz prawa do tworzenia, zmiany i usuwania kont, a zmienia tylko konta, których rolę możesz nadać.",
+    "scim_access": "Aprowizacja SCIM",
+    "scim_title": "Aprowizacja SCIM",
+    "scim_side_note": "Entra ID, Okta i inni dostawcy tożsamości aktualizują tu konta logowania jednokrotnego i grupy. Utwórz token aprowizacji SCIM i podaj dostawcy ten adres.",
+    "scim_url": "Adres SCIM"
   },
   "help_request": {
     "title": "Prośby o pomoc",

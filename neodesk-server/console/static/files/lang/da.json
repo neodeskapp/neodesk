@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML-indstillinger ændret",
     "action_saml_test": "SAML-testlogin",
     "action_password_signin_off": "Log ind med adgangskode slået fra",
-    "action_password_signin_on": "Log ind med adgangskode slået til igen"
+    "action_password_signin_on": "Log ind med adgangskode slået til igen",
+    "action_scim_user_created": "Konto oprettet via SCIM",
+    "action_scim_user_updated": "Konto ændret via SCIM",
+    "action_scim_group_created": "Brugergruppe oprettet via SCIM",
+    "action_scim_group_updated": "Brugergruppe ændret via SCIM",
+    "action_scim_group_deleted": "Brugergruppe slettet via SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Et token kan aldrig mere end dig.",
     "rule_lose": "Mister du en tilladelse, eller bliver din konto deaktiveret, mister dine tokens den også.",
     "rule_accounts": "Kun et token med alle dine tilladelser kan ændre konti og roller.",
-    "rule_once": "Et token vises én gang. Tilbagekald det, hvis det slipper ud."
+    "rule_once": "Et token vises én gang. Tilbagekald det, hvis det slipper ud.",
+    "scim_kind": "Bruges til",
+    "scim_kind_api": "Scripts og kommandolinjen",
+    "scim_kind_api_hint": "Med de tilladelser, du vælger nedenfor.",
+    "scim_kind_scim": "SCIM-klargøring",
+    "scim_kind_scim_hint": "Til en identitetsudbyder som Entra ID eller Okta: den opretter, ændrer, deaktiverer og sletter single sign-on-konti og deres grupper, og intet andet.",
+    "scim_note": "Indtast {url} som SCIM-adresse (lejer-URL) hos identitetsudbyderen og dette token som hemmeligt token. Det handler som dig: du skal have ret til at oprette, ændre og slette konti, og det ændrer kun konti, hvis rolle du må tildele.",
+    "scim_access": "SCIM-klargøring",
+    "scim_title": "SCIM-klargøring",
+    "scim_side_note": "Entra ID, Okta og andre identitetsudbydere holder her single sign-on-konti og grupper opdaterede. Opret et token til SCIM-klargøring, og giv udbyderen denne adresse.",
+    "scim_url": "SCIM-adresse"
   },
   "help_request": {
     "title": "Hjælpeanmodninger",

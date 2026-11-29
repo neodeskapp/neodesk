@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML-innstillinger endret",
     "action_saml_test": "SAML-testpålogging",
     "action_password_signin_off": "Pålogging med passord slått av",
-    "action_password_signin_on": "Pålogging med passord slått på igjen"
+    "action_password_signin_on": "Pålogging med passord slått på igjen",
+    "action_scim_user_created": "Konto opprettet av SCIM",
+    "action_scim_user_updated": "Konto endret av SCIM",
+    "action_scim_group_created": "Brukergruppe opprettet av SCIM",
+    "action_scim_group_updated": "Brukergruppe endret av SCIM",
+    "action_scim_group_deleted": "Brukergruppe slettet av SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Et token kan aldri gjøre mer enn deg.",
     "rule_lose": "Mister du en tillatelse eller blir kontoen din deaktivert, mister tokenene dine den også.",
     "rule_accounts": "Bare et token med alle tillatelsene dine kan endre kontoer og roller.",
-    "rule_once": "Et token vises én gang. Tilbakekall det hvis det kommer på avveie."
+    "rule_once": "Et token vises én gang. Tilbakekall det hvis det kommer på avveie.",
+    "scim_kind": "Brukes til",
+    "scim_kind_api": "Skript og kommandolinjen",
+    "scim_kind_api_hint": "Med tillatelsene du velger nedenfor.",
+    "scim_kind_scim": "SCIM-klargjøring",
+    "scim_kind_scim_hint": "For en identitetsleverandør som Entra ID eller Okta: den oppretter, endrer, deaktiverer og sletter kontoer for enkel pålogging og gruppene deres, og ingenting annet.",
+    "scim_note": "Hos identitetsleverandøren skriver du inn {url} som SCIM-adresse (leietaker-URL) og dette tokenet som hemmelig token. Det handler som deg: du må ha rett til å opprette, endre og slette kontoer, og det endrer bare kontoer med en rolle du kan gi.",
+    "scim_access": "SCIM-klargjøring",
+    "scim_title": "SCIM-klargjøring",
+    "scim_side_note": "Entra ID, Okta og andre identitetsleverandører holder kontoer for enkel pålogging og grupper oppdatert her. Lag et token for SCIM-klargjøring og gi leverandøren denne adressen.",
+    "scim_url": "SCIM-adresse"
   },
   "help_request": {
     "title": "Hjelpeforespørsler",

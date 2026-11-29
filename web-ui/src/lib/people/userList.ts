@@ -173,7 +173,7 @@ export function twoFactorOf(u: Pick<ConsoleUser, 'two_factor_state' | 'totp_enab
 /** The account's sign-in method as the filter names it ('oidc' for single sign-on, SAML included) */
 export function methodOf(u: Pick<ConsoleUser, 'auth_provider'>): string {
 	const p = providerOf(u);
-	return p === 'saml' ? 'oidc' : p;
+	return p === 'saml' || p === 'scim' ? 'oidc' : p;
 }
 
 export interface ViewFacts {

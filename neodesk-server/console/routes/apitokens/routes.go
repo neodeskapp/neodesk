@@ -3,7 +3,7 @@
 // (neodesk) and its MCP server use. Package admintoken has the rules.
 //
 //	GET    /api/panel/api-tokens              the caller's tokens (?all=true: every account's, super admins)
-//	POST   /api/panel/api-tokens              make one: {name, permissions, read_only, expires_at | expires_in_days, allow_list}
+//	POST   /api/panel/api-tokens              make one: {name, permissions, read_only, expires_at | expires_in_days, allow_list, scope}; scope "scim" makes a SCIM provisioning token
 //	GET    /api/panel/api-tokens/permissions  what a new token may be given: the caller's permissions
 //	GET    /api/panel/api-tokens/current      the token the request came with
 //	DELETE /api/panel/api-tokens/{id}         revoke (one's own; super admins any)
@@ -80,6 +80,8 @@ type tokenJSON struct {
 	LastUsedIP  *string  `json:"last_used_ip"`
 	RevokedAt   *string  `json:"revoked_at"`
 	RevokedBy   *string  `json:"revoked_by"`
+	// Scope is "" for the console's API, "scim" for SCIM provisioning.
+	Scope string `json:"scope"`
 	// EndsWithIt counts what the token made that is still open and ends
 	// with it; only the list has it.
 	EndsWithIt *admintoken.Made `json:"ends_with_it,omitempty"`
@@ -109,6 +111,7 @@ func (h *handlers) toJSON(t *admintoken.Token) tokenJSON {
 		Permissions: t.Permissions, ReadOnly: t.ReadOnly, AllowList: t.AllowList, State: t.State(h.now()),
 		CreatedAt: timeText(t.CreatedAt), ExpiresAt: timeText(t.ExpiresAt), LastUsedAt: timeText(t.LastUsedAt),
 		LastUsedIP: textOrNil(t.LastUsedIP), RevokedAt: timeText(t.RevokedAt), RevokedBy: textOrNil(t.RevokedBy),
+		Scope: t.Scope,
 	}
 }
 
@@ -170,6 +173,9 @@ type createInput struct {
 	ExpiresAt     string   `json:"expires_at"`
 	ExpiresInDays int      `json:"expires_in_days"`
 	AllowList     []string `json:"allow_list"`
+	// Scope "scim" makes a token for SCIM provisioning: it gets the
+	// account permissions it needs and reaches /scim/v2 only.
+	Scope string `json:"scope"`
 }
 
 type created struct {
@@ -210,7 +216,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	user := kit.User(r)
 	ctx := kit.Access(r)
 	value, tok, err := h.tokens.Create(r.Context(), admintoken.Creator{ID: user.ID, Username: user.Username, Holds: ctx.HasPermission},
-		admintoken.Input{Name: in.Name, Permissions: in.Permissions, ReadOnly: readOnly, ExpiresAt: expires, AllowList: in.AllowList},
+		admintoken.Input{Name: in.Name, Permissions: in.Permissions, ReadOnly: readOnly, ExpiresAt: expires, AllowList: in.AllowList, Scope: in.Scope},
 		auth.AllPermissions)
 	if err != nil {
 		if bad, ok := err.(*admintoken.InputError); ok {
@@ -227,6 +233,9 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	allow := "any address"
 	if len(tok.AllowList) > 0 {
 		allow = strings.Join(tok.AllowList, ", ")
+	}
+	if tok.Scope == admintoken.ScopeSCIM {
+		access = "SCIM provisioning"
 	}
 	_ = h.d.LogAction(r, "api_token_created", "API token "+tok.Name+" ("+tok.Hint()+"): "+access+", "+
 		strings.Join(tok.Permissions, " ")+"; expires "+tok.ExpiresAt.Format("2006-01-02")+"; from "+allow)

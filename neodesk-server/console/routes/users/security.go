@@ -107,7 +107,7 @@ func providerName(r *http.Request, user *account) string {
 	switch provider {
 	case "ldap":
 		return kit.T(r, "users.provider_ldap", nil)
-	case "oidc", "saml":
+	case "oidc", "saml", "scim":
 		return kit.T(r, "users.provider_oidc_name", nil)
 	}
 	return provider

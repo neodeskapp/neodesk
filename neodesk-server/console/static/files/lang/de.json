@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "SAML-Einstellungen geändert",
     "action_saml_test": "SAML-Testanmeldung",
     "action_password_signin_off": "Anmeldung mit Passwort ausgeschaltet",
-    "action_password_signin_on": "Anmeldung mit Passwort wieder eingeschaltet"
+    "action_password_signin_on": "Anmeldung mit Passwort wieder eingeschaltet",
+    "action_scim_user_created": "Konto per SCIM angelegt",
+    "action_scim_user_updated": "Konto per SCIM geändert",
+    "action_scim_group_created": "Benutzergruppe per SCIM angelegt",
+    "action_scim_group_updated": "Benutzergruppe per SCIM geändert",
+    "action_scim_group_deleted": "Benutzergruppe per SCIM gelöscht"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "Ein Token darf nie mehr als du selbst.",
     "rule_lose": "Verlierst du eine Berechtigung oder wird dein Konto deaktiviert, verlieren deine Tokens sie auch.",
     "rule_accounts": "Nur ein Token mit allen deinen Berechtigungen kann Konten und Rollen ändern.",
-    "rule_once": "Ein Token wird einmal angezeigt. Widerrufe es, wenn es in falsche Hände gerät."
+    "rule_once": "Ein Token wird einmal angezeigt. Widerrufe es, wenn es in falsche Hände gerät.",
+    "scim_kind": "Wofür",
+    "scim_kind_api": "Skripte und Kommandozeile",
+    "scim_kind_api_hint": "Mit den Berechtigungen, die du unten wählst.",
+    "scim_kind_scim": "SCIM-Bereitstellung",
+    "scim_kind_scim_hint": "Für einen Identitätsanbieter wie Entra ID oder Okta: Er legt Single-Sign-on-Konten und ihre Gruppen an, ändert, deaktiviert und löscht sie, und sonst nichts.",
+    "scim_note": "Trag beim Identitätsanbieter {url} als SCIM-Adresse (Mandanten-URL) und dieses Token als geheimes Token ein. Es handelt als du: Du brauchst das Recht, Konten anzulegen, zu ändern und zu löschen, und es ändert nur Konten, deren Rolle du vergeben darfst.",
+    "scim_access": "SCIM-Bereitstellung",
+    "scim_title": "SCIM-Bereitstellung",
+    "scim_side_note": "Entra ID, Okta und andere Identitätsanbieter halten hier Single-Sign-on-Konten und Gruppen aktuell. Erstelle ein Token für die SCIM-Bereitstellung und gib dem Anbieter diese Adresse.",
+    "scim_url": "SCIM-Adresse"
   },
   "help_request": {
     "title": "Dashboard",

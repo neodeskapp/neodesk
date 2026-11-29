@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "Đã đổi cài đặt SAML",
     "action_saml_test": "Thử đăng nhập SAML",
     "action_password_signin_off": "Đã tắt đăng nhập bằng mật khẩu",
-    "action_password_signin_on": "Đã bật lại đăng nhập bằng mật khẩu"
+    "action_password_signin_on": "Đã bật lại đăng nhập bằng mật khẩu",
+    "action_scim_user_created": "SCIM đã tạo tài khoản",
+    "action_scim_user_updated": "SCIM đã sửa tài khoản",
+    "action_scim_group_created": "SCIM đã tạo nhóm người dùng",
+    "action_scim_group_updated": "SCIM đã sửa nhóm người dùng",
+    "action_scim_group_deleted": "SCIM đã xóa nhóm người dùng"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Token không bao giờ làm được nhiều hơn bạn.",
     "rule_lose": "Nếu bạn mất một quyền hoặc tài khoản bị vô hiệu hóa, token của bạn cũng mất quyền đó.",
     "rule_accounts": "Chỉ token có đủ mọi quyền của bạn mới thay đổi được tài khoản và vai trò.",
-    "rule_once": "Token chỉ hiện một lần. Thu hồi nếu nó bị lộ."
+    "rule_once": "Token chỉ hiện một lần. Thu hồi nếu nó bị lộ.",
+    "scim_kind": "Dùng cho",
+    "scim_kind_api": "Script và dòng lệnh",
+    "scim_kind_api_hint": "Với các quyền bạn chọn bên dưới.",
+    "scim_kind_scim": "Cấp phát SCIM",
+    "scim_kind_scim_hint": "Cho nhà cung cấp danh tính như Entra ID hoặc Okta: tạo, sửa, vô hiệu hóa và xóa tài khoản đăng nhập một lần cùng nhóm của chúng, ngoài ra không gì khác.",
+    "scim_note": "Trong nhà cung cấp danh tính, nhập {url} làm địa chỉ SCIM (URL tenant) và token này làm token bí mật. Token hành động thay bạn: bạn cần quyền tạo, sửa và xóa tài khoản, và nó chỉ sửa các tài khoản có vai trò bạn được phép cấp.",
+    "scim_access": "Cấp phát SCIM",
+    "scim_title": "Cấp phát SCIM",
+    "scim_side_note": "Entra ID, Okta và các nhà cung cấp danh tính khác cập nhật tài khoản đăng nhập một lần và nhóm tại đây. Hãy tạo token cấp phát SCIM và đưa địa chỉ này cho nhà cung cấp.",
+    "scim_url": "Địa chỉ SCIM"
   },
   "help_request": {
     "title": "Yêu cầu trợ giúp",

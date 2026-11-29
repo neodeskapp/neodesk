@@ -2760,7 +2760,12 @@
     "action_saml_settings_changed": "SAML-inställningar ändrade",
     "action_saml_test": "SAML-testinloggning",
     "action_password_signin_off": "Inloggning med lösenord avstängd",
-    "action_password_signin_on": "Inloggning med lösenord påslagen igen"
+    "action_password_signin_on": "Inloggning med lösenord påslagen igen",
+    "action_scim_user_created": "Konto skapat av SCIM",
+    "action_scim_user_updated": "Konto ändrat av SCIM",
+    "action_scim_group_created": "Användargrupp skapad av SCIM",
+    "action_scim_group_updated": "Användargrupp ändrad av SCIM",
+    "action_scim_group_deleted": "Användargrupp borttagen av SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6256,7 +6261,17 @@
     "rule_permissions": "Ett token kan aldrig göra mer än du.",
     "rule_lose": "Om du förlorar en behörighet eller ditt konto inaktiveras förlorar dina token den också.",
     "rule_accounts": "Bara ett token med alla dina behörigheter kan ändra konton och roller.",
-    "rule_once": "Ett token visas en gång. Återkalla det om det kommer ut."
+    "rule_once": "Ett token visas en gång. Återkalla det om det kommer ut.",
+    "scim_kind": "Används till",
+    "scim_kind_api": "Skript och kommandoraden",
+    "scim_kind_api_hint": "Med behörigheterna du väljer nedan.",
+    "scim_kind_scim": "SCIM-etablering",
+    "scim_kind_scim_hint": "För en identitetsleverantör som Entra ID eller Okta: den skapar, ändrar, inaktiverar och tar bort konton för enkel inloggning och deras grupper, inget annat.",
+    "scim_note": "Ange {url} som SCIM-adress (klient-URL) och den här token som hemlig token hos identitetsleverantören. Den agerar som du: du behöver rätt att skapa, ändra och ta bort konton, och den ändrar bara konton vars roll du får ge.",
+    "scim_access": "SCIM-etablering",
+    "scim_title": "SCIM-etablering",
+    "scim_side_note": "Entra ID, Okta och andra identitetsleverantörer håller här konton för enkel inloggning och grupper aktuella. Skapa en token för SCIM-etablering och ge leverantören den här adressen.",
+    "scim_url": "SCIM-adress"
   },
   "help_request": {
     "title": "Hjälpförfrågningar",

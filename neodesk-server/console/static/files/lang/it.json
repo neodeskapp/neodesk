@@ -2754,7 +2754,12 @@
     "action_saml_settings_changed": "Impostazioni SAML modificate",
     "action_saml_test": "Prova di accesso SAML",
     "action_password_signin_off": "Accesso con password disattivato",
-    "action_password_signin_on": "Accesso con password riattivato"
+    "action_password_signin_on": "Accesso con password riattivato",
+    "action_scim_user_created": "Account creato da SCIM",
+    "action_scim_user_updated": "Account modificato da SCIM",
+    "action_scim_group_created": "Gruppo utenti creato da SCIM",
+    "action_scim_group_updated": "Gruppo utenti modificato da SCIM",
+    "action_scim_group_deleted": "Gruppo utenti eliminato da SCIM"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6250,7 +6255,17 @@
     "rule_permissions": "Un token non può mai fare più di te.",
     "rule_lose": "Se perdi un permesso o il tuo account viene disattivato, lo perdono anche i tuoi token.",
     "rule_accounts": "Solo un token con tutti i tuoi permessi può modificare account e ruoli.",
-    "rule_once": "Un token viene mostrato una sola volta. Revocalo se finisce in mani sbagliate."
+    "rule_once": "Un token viene mostrato una sola volta. Revocalo se finisce in mani sbagliate.",
+    "scim_kind": "Uso",
+    "scim_kind_api": "Script e riga di comando",
+    "scim_kind_api_hint": "Con i permessi che scegli qui sotto.",
+    "scim_kind_scim": "Provisioning SCIM",
+    "scim_kind_scim_hint": "Per un provider di identità come Entra ID o Okta: crea, modifica, disattiva ed elimina gli account con accesso singolo e i loro gruppi, nient’altro.",
+    "scim_note": "Nel provider di identità inserisci {url} come indirizzo SCIM (URL del tenant) e questo token come token segreto. Agisce come te: ti serve il diritto di creare, modificare ed eliminare account, e modifica solo account il cui ruolo puoi assegnare.",
+    "scim_access": "Provisioning SCIM",
+    "scim_title": "Provisioning SCIM",
+    "scim_side_note": "Entra ID, Okta e altri provider di identità tengono aggiornati qui gli account con accesso singolo e i gruppi. Crea un token per il provisioning SCIM e dai al provider questo indirizzo.",
+    "scim_url": "Indirizzo SCIM"
   },
   "help_request": {
     "title": "Richieste di aiuto",

@@ -65,6 +65,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/scim"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
@@ -605,6 +606,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	}
 	// The accounts' passkeys and security keys
 	if err := passkeys.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// What SCIM provisioning keeps: the external ids of accounts and the
+	// user groups it made
+	if err := scim.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
 	// End dates, inactivity exceptions and email address changes

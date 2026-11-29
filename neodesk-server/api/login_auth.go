@@ -224,7 +224,7 @@ func (s *Server) authenticatePasswordLoginContext(ctx context.Context, username,
 		provider = user.AuthProvider
 	}
 
-	if user != nil && (provider == db.AuthProviderOIDC || provider == db.AuthProviderSAML) {
+	if user != nil && (provider == db.AuthProviderOIDC || provider == db.AuthProviderSAML || provider == db.AuthProviderSCIM) {
 		if s.auditLog != nil {
 			s.auditLog.Log(audit.ActionAuthLoginFailed, clientIP, username, map[string]string{"reason": "oidc_account_password_login"})
 		}

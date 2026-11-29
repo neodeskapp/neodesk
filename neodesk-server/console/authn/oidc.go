@@ -103,7 +103,7 @@ func (s *Service) OIDCUser(ctx context.Context, username, role string) (*Account
 	if err != nil {
 		return nil, err
 	}
-	if user != nil && normalizeAuthProvider(user.AuthProvider.String) != providerOIDC {
+	if user != nil && !ownProvider(user, providerOIDC) {
 		s.log.Info(fmt.Sprintf("[OIDC] Login blocked: username collision for '%s' (provider=%s)",
 			logName(username), normalizeAuthProvider(user.AuthProvider.String)))
 		return nil, ErrUsernameCollision
@@ -157,7 +157,7 @@ func (s *Service) SAMLUser(ctx context.Context, username, role string, roleFromM
 	if err != nil {
 		return nil, err
 	}
-	if user != nil && normalizeAuthProvider(user.AuthProvider.String) != providerSAML {
+	if user != nil && !ownProvider(user, providerSAML) {
 		s.log.Info(fmt.Sprintf("[SAML] Login blocked: username collision for '%s' (provider=%s)",
 			logName(username), normalizeAuthProvider(user.AuthProvider.String)))
 		return nil, ErrUsernameCollision
@@ -188,6 +188,39 @@ func (s *Service) SAMLUser(ctx context.Context, username, role string, roleFromM
 		return getUserByUsername(ctx, s.db, username)
 	}
 	return user, nil
+}
+
+// SCIMUser makes an account for SCIM provisioning: the provider "scim",
+// which SAML and OIDC sign in as their own, the role given, and no
+// password that works. A name any account has already is
+// ErrUsernameCollision: provisioning never takes over an account.
+func (s *Service) SCIMUser(ctx context.Context, username, role string) (*Account, error) {
+	user, err := getUserByUsername(ctx, s.db, username)
+	if err != nil {
+		return nil, err
+	}
+	if user != nil {
+		return nil, ErrUsernameCollision
+	}
+	hash, err := s.unusablePasswordHash(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if role == "" {
+		role = "viewer"
+	}
+	if err := createUser(ctx, s.db, username, hash, role, providerSCIM); err != nil {
+		return nil, fmt.Errorf("make the SCIM account: %w", err)
+	}
+	return getUserByUsername(ctx, s.db, username)
+}
+
+// ownProvider reports whether a single sign-on of the provider may sign
+// the account in: an account of that provider, or one SCIM provisioning
+// made (provider "scim"), which the identity provider signs in.
+func ownProvider(user *Account, provider string) bool {
+	p := normalizeAuthProvider(user.AuthProvider.String)
+	return p == provider || p == providerSCIM
 }
 
 // SetProfileFromProvider stores the email address and display name a

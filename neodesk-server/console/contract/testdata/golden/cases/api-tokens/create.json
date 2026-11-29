@@ -76,6 +76,7 @@
        "read_only": true,
        "revoked_at": null,
        "revoked_by": null,
+       "scope": "",
        "state": "active",
        "user_id": 8,
        "username": "e2e_global_admin"
@@ -148,6 +149,7 @@
        "read_only": true,
        "revoked_at": null,
        "revoked_by": null,
+       "scope": "",
        "state": "active",
        "user_id": 7,
        "username": "e2e_server_admin"
@@ -220,6 +222,7 @@
        "read_only": true,
        "revoked_at": null,
        "revoked_by": null,
+       "scope": "",
        "state": "active",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -292,6 +295,7 @@
        "read_only": true,
        "revoked_at": null,
        "revoked_by": null,
+       "scope": "",
        "state": "active",
        "user_id": 5,
        "username": "e2e_admin"
