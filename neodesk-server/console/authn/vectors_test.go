@@ -450,6 +450,17 @@ func TestOIDCVectors(t *testing.T) {
 	}
 }
 
+// samlSinceNode is what the console answers for an auth_provider Node
+// recorded as local: "saml" is a single sign-on account since SAML sign-in
+// came (#212), and Node knew no SAML. Every other answer stays Node's;
+// TestSAMLAccountsCannotSignInWithAPassword holds the new rule.
+func samlSinceNode(provider, result string, external bool) (string, bool) {
+	if asciiLower(jsTrim(provider)) == providerSAML {
+		return providerSAML, true
+	}
+	return result, external
+}
+
 func TestProviderVectors(t *testing.T) {
 	var vectors struct {
 		Normalize []struct {
@@ -475,12 +486,17 @@ func TestProviderVectors(t *testing.T) {
 	if len(vectors.Normalize) < 20 || len(vectors.Infer) < 90 {
 		t.Fatalf("too few vectors: %d names, %d inferences", len(vectors.Normalize), len(vectors.Infer))
 	}
+	saml := 0
 	for i, v := range vectors.Normalize {
-		if got := normalizeAuthProvider(v.Name); got != v.Result {
-			t.Errorf("name %d: normalizeAuthProvider(%q) = %q, Node says %q", i, v.Name, got, v.Result)
+		result, external := samlSinceNode(v.Name, v.Result, v.External)
+		if result != v.Result {
+			saml++
 		}
-		if got := isExternalAuthProvider(v.Name); got != v.External {
-			t.Errorf("name %d: isExternalAuthProvider(%q) = %v, Node says %v", i, v.Name, got, v.External)
+		if got := normalizeAuthProvider(v.Name); got != result {
+			t.Errorf("name %d: normalizeAuthProvider(%q) = %q, want %q (Node %q)", i, v.Name, got, result, v.Result)
+		}
+		if got := isExternalAuthProvider(v.Name); got != external {
+			t.Errorf("name %d: isExternalAuthProvider(%q) = %v, want %v (Node %v)", i, v.Name, got, external, v.External)
 		}
 	}
 	for i, v := range vectors.Infer {
@@ -491,13 +507,23 @@ func TestProviderVectors(t *testing.T) {
 				accept.provider = *v.Go.Provider
 			}
 		}
+		result, wantExternal := v.Result, v.External
+		if accept != nil {
+			result, wantExternal = samlSinceNode(accept.provider, v.Result, v.External)
+		}
+		if result != v.Result {
+			saml++
+		}
 		sso := ssoStatus{ldap: v.SSO.LDAP, oidc: v.SSO.OIDC, any: v.SSO.Any}
-		if got := inferAuthProvider(accept, sso); got != v.Result {
-			t.Errorf("inference %d: %+v with %+v = %q, Node says %q", i, v.Go, v.SSO, got, v.Result)
+		if got := inferAuthProvider(accept, sso); got != result {
+			t.Errorf("inference %d: %+v with %+v = %q, want %q (Node %q)", i, v.Go, v.SSO, got, result, v.Result)
 		}
 		external := accept != nil && isExternalAuthProvider(accept.provider)
-		if external != v.External {
-			t.Errorf("inference %d: %+v: external = %v, Node says %v", i, v.Go, external, v.External)
+		if external != wantExternal {
+			t.Errorf("inference %d: %+v: external = %v, want %v (Node %v)", i, v.Go, external, wantExternal, v.External)
 		}
+	}
+	if saml == 0 {
+		t.Error("no recorded provider is \"saml\": the SAML difference changes no vector")
 	}
 }
