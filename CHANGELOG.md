@@ -9,6 +9,10 @@
 - Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
   a PrometheusRule with NeoDesk's alerts (all off by default), scrape
   annotations, a metrics port and every metrics setting as values.
+- contrib/monitoring: Grafana dashboards (overview, API, relay and
+  rendezvous, runtime and database), Prometheus alert rules with tests,
+  and a docker-compose example that runs Prometheus and Grafana next to
+  NeoDesk.
 
 ### Fixed
 - Behind a trusted proxy the metrics rules check the forwarded client:
