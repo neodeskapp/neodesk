@@ -21,8 +21,8 @@
  *   openSnapshotViewer(d)        CDAP snapshot viewer in a new tab (device.connect)
  *   createGuestLink(devices)     time-limited link without sign-in (guest.create)
  *   runTask(d)                   Fleet > Tasks with the new-task form for this device: install,
- *                                copy a file, script, ... (org.manage_devices; not quick support,
- *                                MeshAgent or banned devices)
+ *                                copy a file, script, ... (org.manage_devices; NeoDesk app devices
+ *                                only, not banned)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
  *
@@ -92,7 +92,6 @@ import { ICONS } from '#lib/util/display.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isMesh, watchable, type DeviceLike } from './model.ts';
-import { isReceiver } from './unattended.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
 
 export type { DeviceLike } from './model.ts';
@@ -128,6 +127,9 @@ const ids = (devices: readonly DeviceLike[]) => devices.map((d) => d.id);
 
 /* ── Who may do what (the same checks as the old page) ── */
 
+/** The device types of the NeoDesk app (neodesk_desktop from older servers) */
+const NEODESK_APP_TYPES = new Set(['neodesk', 'neodesk_desktop']);
+
 export const may = {
 	connect: (d: DeviceLike) =>
 		!d.soft_deleted &&
@@ -152,16 +154,16 @@ export const may = {
 	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit'),
 	/**
 	 * Fleet tasks (install, copy a file, script, registry, update, restart)
-	 * reach the NeoDesk app in its check-in. The server refuses them for the
-	 * quick support app (NeoDesk Support), MeshAgent devices don't check in
-	 * that way, and a banned device gets no commands.
+	 * reach the NeoDesk app in its check-in, and only that app runs them:
+	 * not stock RustDesk, MeshAgent or mobile devices, and the server refuses
+	 * them for the quick support app (NeoDesk Support). A banned device gets
+	 * no commands.
 	 */
 	runTask: (d: DeviceLike) =>
 		!d.soft_deleted &&
 		!d.banned &&
 		!d.remote_target &&
-		!isMesh(d) &&
-		!isReceiver(d) &&
+		NEODESK_APP_TYPES.has(String(d.device_type ?? '').toLowerCase()) &&
 		can('org.manage_devices')
 };
 

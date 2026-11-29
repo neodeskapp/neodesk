@@ -466,16 +466,16 @@ describe('row menu', () => {
 		expect(ids(dev()).slice(-1)).toEqual(['delete']);
 	});
 
-	test('Create task opens the fleet task form for the NeoDesk app, not for quick support or MeshAgent', async () => {
+	test('Create task opens the fleet task form for the NeoDesk app only', async () => {
 		navigated.length = 0;
 		as('device.view', 'org.manage_devices');
-		expect(ids(dev())).toEqual(['details', 'run-task']);
-		expect(ids(dev({ device_type: 'neodesk-support' }))).not.toContain('run-task');
-		expect(ids(dev({ device_type: 'mesh_agent' }))).not.toContain('run-task');
-		expect(ids(dev({ banned: true }))).not.toContain('run-task');
-		expect(ids(dev({ remote_target: { protocol: 'rdp' } } as never))).not.toContain('run-task');
+		const neodesk = (over: Partial<act.DeviceLike> = {}) => dev({ device_type: 'neodesk', ...over });
+		expect(ids(neodesk())).toEqual(['details', 'run-task']);
+		for (const type of ['neodesk-support', 'rustdesk', 'mesh_agent', 'mobile'])
+			expect(ids(dev({ device_type: type }))).not.toContain('run-task');
+		expect(ids(neodesk({ banned: true }))).not.toContain('run-task');
 		await act
-			.deviceMenu(dev({ id: '123 456' }))
+			.deviceMenu(neodesk({ id: '123 456' }))
 			.flat()
 			.find((i) => i.id === 'run-task')!
 			.run();
@@ -485,8 +485,8 @@ describe('row menu', () => {
 	test('no Create task without fleet rights', async () => {
 		navigated.length = 0;
 		as('device.view', 'device.edit');
-		expect(ids(dev())).not.toContain('run-task');
-		await expect(act.runTask(dev())).resolves.toBe(false);
+		expect(ids(dev({ device_type: 'neodesk' }))).not.toContain('run-task');
+		await expect(act.runTask(dev({ device_type: 'neodesk' }))).resolves.toBe(false);
 		expect(navigated).toEqual([]);
 	});
 
