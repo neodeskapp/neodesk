@@ -6026,15 +6026,16 @@
     "scope",
     "scope_id",
     "mode",
+    "watermark",
     "retention_days",
     "updated_by"
    ]
   },
   {
    "name": "recordings rule-set",
-   "summary": "Set a recording rule: off, on request or always, and for the server or an organization the retention in days.",
+   "summary": "Set a recording rule: off, on request or always, the watermark, and for the server or an organization the retention in days.",
    "route": "PUT /api/recordings/rules",
-   "description": "A device's rule wins over its groups' (the strictest group wins), then its organization's, then the server's. Retention 0 keeps recordings until someone deletes them.",
+   "description": "A device's rule wins over its groups' (the strictest group wins), then its organization's, then the server's. The watermark is resolved the same way, and among groups on wins over off. Saving a rule replaces it: a value left out is taken from the wider rule. Retention 0 keeps recordings until someone deletes them.",
    "flags": [
     {
      "name": "scope",
@@ -6065,6 +6066,16 @@
       "off",
       "on_request",
       "always"
+     ]
+    },
+    {
+     "name": "watermark",
+     "in": "body",
+     "type": "string",
+     "help": "on or off: the browser viewer shows the operator's name, the time and the device ID over the picture and in the recording; left out takes the wider rule's",
+     "enum": [
+      "on",
+      "off"
      ]
     },
     {

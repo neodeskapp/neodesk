@@ -35,6 +35,13 @@ type ruleAnswer struct {
 	// recording" off, which wins over the rules.
 	PolicyForbids bool  `json:"policy_forbids"`
 	RetentionDays int64 `json:"retention_days"`
+	// Watermark: the viewer draws the name of the person connected, the
+	// time and the device ID over the picture and into the recording, with
+	// no control to hide it.
+	Watermark bool `json:"watermark"`
+	// GuestName is the name a guest link's viewer shows in the watermark:
+	// the link's label (the guest rule only).
+	GuestName string `json:"guest_name,omitempty"`
 }
 
 func answerOf(id string, res recordings.Resolved, forbids bool) ruleAnswer {
@@ -47,6 +54,7 @@ func answerOf(id string, res recordings.Resolved, forbids bool) ruleAnswer {
 		MustRecord:    res.Mode == recordings.ModeAlways,
 		PolicyForbids: forbids,
 		RetentionDays: res.RetentionDays,
+		Watermark:     res.Watermark,
 	}
 }
 
@@ -488,12 +496,14 @@ type ruleBody struct {
 	Scope         string `json:"scope"`
 	ScopeID       string `json:"scope_id"`
 	Mode          string `json:"mode"`
+	Watermark     string `json:"watermark"`
 	RetentionDays *int64 `json:"retention_days"`
 }
 
 // setRule answers PUT /api/recordings/rules {scope, scope_id, mode,
-// retention_days}: a rule is saved; one with neither mode nor retention
-// is removed. Audit entry "recording_rule_saved".
+// watermark, retention_days}: a rule is saved; one with no mode, no
+// watermark and no retention is removed. Audit entry
+// "recording_rule_saved".
 func (h *handlers) setRule(w http.ResponseWriter, r *http.Request) {
 	var body ruleBody
 	if err := kit.Bind(r, &body); err != nil {
@@ -504,7 +514,7 @@ func (h *handlers) setRule(w http.ResponseWriter, r *http.Request) {
 	if user := kit.User(r); user != nil {
 		who = user.Username
 	}
-	rule := recordings.Rule{Scope: body.Scope, ScopeID: strings.TrimSpace(body.ScopeID), Mode: body.Mode, RetentionDays: body.RetentionDays, UpdatedBy: who}
+	rule := recordings.Rule{Scope: body.Scope, ScopeID: strings.TrimSpace(body.ScopeID), Mode: body.Mode, Watermark: body.Watermark, RetentionDays: body.RetentionDays, UpdatedBy: who}
 	if err := h.rec.SetRule(r.Context(), rule); err != nil {
 		h.refuse(w, r, err)
 		return
@@ -517,7 +527,11 @@ func (h *handlers) setRule(w http.ResponseWriter, r *http.Request) {
 	if mode == "" {
 		mode = "none"
 	}
-	_ = h.d.LogAction(r, "recording_rule_saved", fmt.Sprintf("Recording rule for %s %s: mode %s, retention %s", body.Scope, rule.ScopeID, mode, retention))
+	watermark := body.Watermark
+	if watermark == "" {
+		watermark = "inherited"
+	}
+	_ = h.d.LogAction(r, "recording_rule_saved", fmt.Sprintf("Recording rule for %s %s: mode %s, watermark %s, retention %s", body.Scope, rule.ScopeID, mode, watermark, retention))
 	h.rules(w, r)
 }
 

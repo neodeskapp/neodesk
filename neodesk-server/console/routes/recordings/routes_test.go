@@ -39,7 +39,7 @@ func newWorld(t *testing.T, roles routetest.Overrides) *routetest.World {
 			if strings.Contains(q, "peer_id=") && !strings.Contains(q, "peer_id=PC1") {
 				return routetest.Reply{Status: 200, Body: `{"valid":false,"error":"device not allowed"}`}
 			}
-			body := `{"id":"link-1","valid":true,"peer_ids":["PC1"],"created_by":"e2e_operator","created_by_id":5`
+			body := `{"id":"link-1","valid":true,"peer_ids":["PC1"],"created_by":"e2e_operator","created_by_id":5,"label":"Vera Visitor"`
 			if record {
 				body += `,"record":true`
 			}
@@ -249,6 +249,64 @@ func TestRulesDecide(t *testing.T) {
 	}
 	if len(audit(w, "recording_rule_saved")) != 2 || len(audit(w, "recording_rule_deleted")) != 1 {
 		t.Fatalf("audit: %v", w.AuditRows())
+	}
+}
+
+// TestWatermarkReachesTheViewer: the rule the viewer reads when a session
+// starts says whether it draws the watermark, resolved from the rules;
+// "Allow session recording" off in the policy doesn't take it away; a
+// guest link's viewer gets the link's label as the name to show. The
+// rules API keeps and lists the value and refuses one it doesn't know.
+func TestWatermarkReachesTheViewer(t *testing.T) {
+	w := newWorld(t, nil)
+	admin := w.As("super_admin")
+	op := w.As("operator")
+	ruleOf := func(a *routetest.Agent, path string) map[string]any {
+		t.Helper()
+		got := a.Do("GET", path, "")
+		if got.Status != 200 {
+			t.Fatalf("%s: %d %s", path, got.Status, got.Body)
+		}
+		var out map[string]any
+		_ = json.Unmarshal(read(t, got).Data, &out)
+		return out
+	}
+	if r := ruleOf(op, "/api/recordings/rule?device_id=PC1"); r["watermark"] != false {
+		t.Fatalf("watermark without a rule: %v", r)
+	}
+	if got := admin.Do("PUT", "/api/recordings/rules", `{"scope":"org","scope_id":"acme","watermark":"on"}`); got.Status != 200 || !strings.Contains(got.Body, `"watermark":"on"`) {
+		t.Fatalf("rule: %d %s", got.Status, got.Body)
+	}
+	if got := admin.Do("PUT", "/api/recordings/rules", `{"scope":"device","scope_id":"PC2","watermark":"maybe"}`); got.Status != 400 {
+		t.Fatalf("a bad watermark: %d %s", got.Status, got.Body)
+	}
+	if r := ruleOf(op, "/api/recordings/rule?device_id=PC1"); r["watermark"] != true || r["mode"] != "on_request" {
+		t.Fatalf("PC1 in acme: %v", r)
+	}
+	if r := ruleOf(op, "/api/recordings/rule?device_id=PC2"); r["watermark"] != false {
+		t.Fatalf("PC2 outside acme: %v", r)
+	}
+	if r := ruleOf(op, "/api/recordings/rule?device_id=PC3"); r["watermark"] != true || r["policy_forbids"] != true {
+		t.Fatalf("PC3 with recording forbidden: %v", r)
+	}
+	if _, named := ruleOf(op, "/api/recordings/rule?device_id=PC1")["guest_name"]; named {
+		t.Fatal("an account's rule names a guest")
+	}
+	guest := w.SignedOut()
+	if r := ruleOf(guest, "/api/recordings/guest/rule?device_id=PC1&guest=tok-plain"); r["watermark"] != true || r["guest_name"] != "Vera Visitor" {
+		t.Fatalf("guest rule: %v", r)
+	}
+	if got := admin.Do("PUT", "/api/recordings/rules", `{"scope":"device","scope_id":"PC1","mode":"off","watermark":"off"}`); got.Status != 200 {
+		t.Fatalf("rule: %d %s", got.Status, got.Body)
+	}
+	if r := ruleOf(op, "/api/recordings/rule?device_id=PC1"); r["watermark"] != false {
+		t.Fatalf("PC1 with its own rule off: %v", r)
+	}
+	if r := ruleOf(guest, "/api/recordings/guest/rule?device_id=PC1&guest=tok-plain"); r["watermark"] != false || r["guest_name"] != nil {
+		t.Fatalf("guest rule with the watermark off: %v", r)
+	}
+	if rows := audit(w, "recording_rule_saved"); len(rows) != 2 || !strings.Contains(rows[0], "watermark on") {
+		t.Fatalf("audit: %v", rows)
 	}
 }
 
