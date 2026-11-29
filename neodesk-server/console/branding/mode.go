@@ -146,10 +146,9 @@ func (s *Service) SetMode(ctx context.Context, mode string) error {
 // DeriveMode sets the mode from what is stored, as the first load after
 // an upgrade does: custom when the console's settings or the client
 // branding differ from the defaults, NeoDesk otherwise. It returns the
-// mode. Two callers: the restore of a backup that carries settings but no
-// mode, and, while the settings page has no control for the mode, every
-// write of the settings, so a server whose branding is edited keeps
-// showing it.
+// mode. The restore of a backup that carries settings but no mode calls
+// it. A save of the settings never changes the mode: that is the mode
+// control of Settings, Branding (SetMode).
 func (s *Service) DeriveMode(ctx context.Context) string {
 	if s.pinned != "" {
 		return s.pinned

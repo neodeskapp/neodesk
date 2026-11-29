@@ -2,6 +2,7 @@ package branding
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"os"
 	"path/filepath"
 	"strings"
@@ -186,10 +187,68 @@ func TestCustomColoursHaveTheirOwnHoverShades(t *testing.T) {
 			t.Errorf("on a dark page the hover is not lighter:\n%s", css)
 		}
 
-		// not custom: the built-in palettes, nothing added
-		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#6633cc"}`})
+		// not custom: the built-in palettes, with no stored colour but the
+		// accent (TestTheBrandAccentAppliesInEveryTheme)
+		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentRed":"#b00020"}`})
 		if css := mustCSS(t, s); strings.Contains(css, consoleRulesMark) {
 			t.Errorf("the light theme got shades of stored colours:\n%s", css)
+		}
+	})
+}
+
+// The accent colour of the Branding tab (colors.accentBlue) is the
+// brand's: it reaches the buttons in the light, dark and system themes
+// too, not only in the custom theme, and the palettes the boot script
+// sends for a viewer's own light or dark choice carry it. The other
+// stored colours stay with the custom theme.
+func TestTheBrandAccentAppliesInEveryTheme(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := newService(t, db)
+		const accent = "#c2410c"
+		lightHover, darkHover := mixHexForTest(accent, 0, 0.15), mixHexForTest(accent, 255, 0.2)
+		rule := func(dark bool) string {
+			hover := lightHover
+			if dark {
+				hover = darkHover
+			}
+			return ":root {\n    --accent-blue: #c2410c;\n    --accent-blue-hover: " + hover + ";\n    --accent-blue-muted: rgba(194, 65, 12, 0.15);\n}\n"
+		}
+		for _, c := range []struct{ mode, want string }{
+			{"light", rule(false)},
+			{"dark", rule(true)},
+			{"system", rule(false) + "@media (prefers-color-scheme: dark) {\n" + rule(true) + "}\n"},
+		} {
+			setRows(t, s, [2]string{"themeMode", c.mode}, [2]string{"colors", `{"accentBlue":"#C2410C","accentRed":"#b00020"}`})
+			css := mustCSS(t, s)
+			mark := strings.Index(css, consoleRulesMark)
+			if mark < 0 || !strings.Contains(css[mark:], c.want) {
+				t.Errorf("%s theme: the rules for the console's pages lack the accent %q in:\n%s", c.mode, c.want, css)
+			}
+			if strings.Contains(css, "#b00020") {
+				t.Errorf("%s theme: a stored colour other than the accent applies:\n%s", c.mode, css)
+			}
+			palettes := s.BootPalettes()
+			light, _ := palettes.Get("light")
+			dark, _ := palettes.Get("dark")
+			if l, d := light.(*Object), dark.(*Object); l.Text("accentBlue") != accent || l.Text("accentBlueHover") != lightHover ||
+				d.Text("accentBlue") != accent || d.Text("accentBlueHover") != darkHover || l.Text("accentRed") == "#b00020" {
+				t.Errorf("%s theme: boot palettes %s", c.mode, clip(Stringify(palettes)))
+			}
+		}
+		// #rgb counts as the same colour
+		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#c40"}`})
+		if css := mustCSS(t, s); !strings.Contains(css, "--accent-blue: #cc4400;") {
+			t.Errorf("a #rgb accent does not apply:\n%s", css)
+		}
+
+		// NeoDesk mode: NeoDesk's palettes, whatever is stored
+		s.pinned = brandmode.NeoDesk
+		setRows(t, s, [2]string{"themeMode", "light"}, [2]string{"colors", `{"accentBlue":"#c2410c"}`})
+		if css := mustCSS(t, s); strings.Contains(css, accent) {
+			t.Errorf("NeoDesk mode shows the stored accent:\n%s", css)
+		}
+		if light, _ := s.BootPalettes().Get("light"); light.(*Object).Text("accentBlue") == accent {
+			t.Error("NeoDesk mode sends the stored accent in the boot palettes")
 		}
 	})
 }

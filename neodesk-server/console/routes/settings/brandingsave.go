@@ -3,9 +3,11 @@ package settings
 import (
 	"net/http"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // requestBody is req.body as the branding service reads it: the JSON the
@@ -31,6 +33,11 @@ func failMessage(w http.ResponseWriter, r *http.Request, status int, err error, 
 // GET /api/settings/branding answers now. A body that only switches the
 // theme (themeMode with at most colors and glassColor) is audited as a
 // theme switch.
+//
+// brandingMode, next to the settings, sets the branding mode (neodesk or
+// custom, see console/branding/storage.md); any other value is refused
+// with 400 before anything is stored. A body without it leaves the mode
+// as it is, whatever the settings are.
 func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 	updates, err := requestBody(r)
 	if err != nil {
@@ -43,6 +50,16 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, "Invalid branding data")
 		return
 	}
+	mode, setMode := "", false
+	if o, ok := updates.(*branding.Object); ok && o.Has(modeField) {
+		value, _ := o.Get(modeField)
+		text, isText := value.(string)
+		if !isText || !brandmode.Valid(text) {
+			kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, "Invalid branding mode"))
+			return
+		}
+		mode, setMode = text, true
+	}
 	if problems := branding.CheckSettings(updates, h.d.Branding.StoredBranding()); len(problems) > 0 {
 		refuseSettings(w, r, problems)
 		return
@@ -51,6 +68,13 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 	if err := b.SaveBranding(r.Context(), updates); err != nil {
 		h.serverError(w, r, "Save branding", err)
 		return
+	}
+	modeChanged := setMode && mode != b.Mode()
+	if modeChanged {
+		if err := b.SetMode(r.Context(), mode); err != nil {
+			h.serverError(w, r, "Save branding", err)
+			return
+		}
 	}
 	saved := b.StoredBranding()
 	readability, err := b.AssessAppearanceReadability(saved)
@@ -67,13 +91,28 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		}
 		action, details = "theme_toggle", "Theme switched to "+mode
 	}
-	_ = h.d.LogAction(r, action, details)
+	if !modeOnly(updates) {
+		_ = h.d.LogAction(r, action, details)
+	}
+	if modeChanged {
+		_ = h.d.LogAction(r, "branding_update", "Branding mode set to "+mode)
+	}
 	model, err := b.GetAppearanceModel(saved)
 	if err != nil {
 		h.serverError(w, r, "Save branding", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, brandingAnswer{Success: true, Data: saved, Appearance: model, Readability: readability, Revision: b.Revision()})
+	kit.JSON(w, r, http.StatusOK, brandingAnswer{Success: true, Data: saved, Appearance: model, Readability: readability, Revision: b.Revision(),
+		Mode: b.Mode(), CanHidePoweredBy: gate.HidePoweredBy()})
+}
+
+// modeField is the member of the save's body that sets the branding mode.
+const modeField = "brandingMode"
+
+// modeOnly reports a body that sets the branding mode and nothing else.
+func modeOnly(updates any) bool {
+	o, ok := updates.(*branding.Object)
+	return ok && o.Len() == 1 && o.Has(modeField)
 }
 
 type refusedField struct {
