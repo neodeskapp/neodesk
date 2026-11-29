@@ -388,7 +388,10 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		logging.Fatalf("Failed to ensure client_sessions schema: %v", err)
 	}
 
-	// Load or generate Ed25519 keypair
+	// Load or generate Ed25519 keypair. A key pair that was there before
+	// this start marks an install that ran before (or a RustDesk server's
+	// pair kept for its clients), which keeps the open enrollment default.
+	keyExisted := keyPairExists(cfg.KeyFile)
 	kp, err := crypto.LoadOrGenerateKeyPair(cfg.KeyFile)
 	if err != nil {
 		logging.Fatalf("Failed to initialize keypair: %v", err)
@@ -448,16 +451,20 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	log.Printf("Database initialized successfully")
 
 	// The mode saved in the console wins; ENROLLMENT_MODE is the first
-	// default, unless ENROLLMENT_MODE_ENV_OVERRIDE=Y forces it.
+	// default, unless ENROLLMENT_MODE_ENV_OVERRIDE=Y forces it. Without
+	// either, a fresh install starts managed and one that ran before keeps
+	// open.
 	envEnrollmentMode := ""
 	if cfg.EnrollmentModeFromEnv {
 		envEnrollmentMode = cfg.EnrollmentMode
 	}
-	enrollmentSource, enrollmentModeErr := applyEnrollmentMode(cfg, database)
+	enrollmentSource, enrollmentModeErr := startEnrollmentMode(cfg, database, keyExisted)
 	if enrollmentModeErr != nil {
 		log.Printf("WARN: Failed to reconcile enrollment mode: %v", enrollmentModeErr)
 	}
 	switch enrollmentSource {
+	case "fresh install":
+		log.Printf("Enrollment mode of a fresh install, saved: %s (new devices join with an invite or after approval)", cfg.EnrollmentMode)
 	case "environment":
 		log.Printf("Enrollment mode forced by ENROLLMENT_MODE_ENV_OVERRIDE: %s", cfg.EnrollmentMode)
 	case "first default":
@@ -974,6 +981,63 @@ func applyEnrollmentMode(cfg *config.Config, database db.Database) (string, erro
 		}
 	}
 	return source, nil
+}
+
+// startEnrollmentMode is applyEnrollmentMode at the start of the server,
+// with the default of a fresh install: while the database holds no mode
+// and ENROLLMENT_MODE is not set, a fresh install starts managed and
+// stores it, so later starts keep it as a mode saved in the console. An
+// install that ran before keeps the built-in open, which it ran with,
+// and stores nothing, so ENROLLMENT_MODE set later still applies as the
+// first default. keyExisted says whether the key pair was there before
+// this start. The source is "fresh install" for the new default, else
+// applyEnrollmentMode's.
+func startEnrollmentMode(cfg *config.Config, database db.Database, keyExisted bool) (string, error) {
+	if cfg.EnrollmentModeFromEnv {
+		return applyEnrollmentMode(cfg, database)
+	}
+	stored, err := database.GetConfig("enrollment_mode")
+	if err != nil {
+		return applyEnrollmentMode(cfg, database)
+	}
+	if _, source := resolveEnrollmentMode(cfg.EnrollmentMode, stored, false); source != config.EnrollmentSourceConfiguration {
+		return applyEnrollmentMode(cfg, database)
+	}
+	if !freshInstall(database, keyExisted) {
+		return applyEnrollmentMode(cfg, database)
+	}
+	cfg.EnrollmentMode = config.EnrollmentModeManaged
+	if err := database.SetConfig("enrollment_mode", cfg.EnrollmentMode); err != nil {
+		return "fresh install", err
+	}
+	return "fresh install", nil
+}
+
+// freshInstall says whether this start is the first of an install: the
+// key pair was made by this start and the database has no account and no
+// device yet. The first start makes the first account after the
+// enrollment mode, so every later start finds one. A count that can't be
+// read counts as an install that ran before.
+func freshInstall(database db.Database, keyExisted bool) bool {
+	if keyExisted {
+		return false
+	}
+	users, err := database.UserCount()
+	if err != nil || users > 0 {
+		return false
+	}
+	peers, _, err := database.GetPeerCount()
+	if err != nil || peers > 0 {
+		return false
+	}
+	return true
+}
+
+// keyPairExists says whether the server's private key file is there. A
+// file that can't be looked at counts as there.
+func keyPairExists(keyFile string) bool {
+	_, err := os.Stat(keyFile)
+	return err == nil || !os.IsNotExist(err)
 }
 
 // openAuditLog is the server's event log: it keeps the events in the
@@ -1621,6 +1685,6 @@ func moveAsideRustDeskDatabase(dsn string) {
 		return
 	}
 	if moved != "" {
-		log.Printf("WARN: %s was the database of a RustDesk server (hbbs). It is now %s, and NeoDesk starts with a database of its own. The key pair stays, so clients keep this server: each device comes back when it next connects, in Managed mode under Enrollment requests.", dsn, moved)
+		log.Printf("WARN: %s was the database of a RustDesk server (hbbs). It is now %s, and NeoDesk starts with a database of its own. The key pair stays, so clients keep this server: each device comes back when it next connects.", dsn, moved)
 	}
 }
