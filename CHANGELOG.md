@@ -1,7 +1,16 @@
 ## [Unreleased]
 
-### Changed
-- _(none yet)_
+### Added
+- Prometheus: the console has its own /metrics on its port (its HTTP
+  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
+  the server's. METRICS_LISTEN moves the server's /metrics to a port of
+  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
+  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+
+### Fixed
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
 
 ---
 

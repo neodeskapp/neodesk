@@ -73,6 +73,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // Options are what the console needs from the server it runs in.
@@ -150,6 +151,14 @@ type Options struct {
 	// hands to the server's API count clients by it (deviceapi.go), as the
 	// API's port does. nil counts every client by its socket's address.
 	ClientIP func(r *http.Request) string
+	// Metrics is the console's own Prometheus collector, served at
+	// /metrics on the console's port (metrics.go). nil: no /metrics
+	// (METRICS_ENABLED or METRICS_CONSOLE off).
+	Metrics *metrics.Collector
+	// MetricsAccess lets callers reach /metrics without an account
+	// (METRICS_PUBLIC, METRICS_IP_ALLOWLIST, METRICS_TOKEN); everyone else
+	// needs a sign-in or API token with metrics.view.
+	MetricsAccess metrics.Access
 }
 
 // Server is the console's HTTP server.
@@ -178,6 +187,10 @@ type Server struct {
 	impersonation *impersonation.Service
 	// proxyHint logs once that a proxy TRUST_PROXY ignores is in front
 	proxyHint untrustedProxyHint
+	// metrics and metricsAccess are Options.Metrics and
+	// Options.MetricsAccess (metrics.go)
+	metrics       *metrics.Collector
+	metricsAccess metrics.Access
 }
 
 // clientAPIPort is the client API port while the console listens on it
@@ -642,6 +655,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		s.jobs.Add("mDNS announcement", func(ctx context.Context) { discovery.NewMDNS(s.announced(lan)).Run(ctx) })
 	}
 	registerRoutes(s.deps, backups)
+	s.registerMetrics(opts.Metrics, opts.MetricsAccess)
 	registerSockets(s.deps, opts.SignalProof)
 	s.newClientAPI()
 	s.newDeviceAPI()
@@ -709,6 +723,9 @@ func (s *Server) Jobs() *jobs.Registry { return s.jobs }
 // NeoDesk app's calls that only the server's API answers go to it
 // (deviceapi.go).
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.serveOpenMetrics(w, r) {
+		return
+	}
 	if s.cfg.DebugRouting && r.Method == http.MethodGet && r.URL.Path == routingPath {
 		routingReport(w, r)
 		return

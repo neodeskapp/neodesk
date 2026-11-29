@@ -7,8 +7,8 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -21,13 +21,25 @@ import (
 )
 
 // claimOn makes a node vouch for each loopback computer as an address of
-// the network prefix ("10.3.0"), the host part taken from its port, so
-// central sees the computers on the site's network.
+// the network prefix ("10.3.0"), so central sees the computers on the
+// site's network. Each local port gets a host part of its own, in the
+// order they first show up: a new socket of a computer is a new address,
+// as the tests expect (a host part taken from the port, port%200, gave two
+// sockets the same address now and then, and central then rightly did not
+// ask for the key again).
 func claimOn(prefix string) func(net.Addr) string {
+	var mu sync.Mutex
+	hosts := map[string]int{}
 	return func(a net.Addr) string {
 		_, port, _ := net.SplitHostPort(a.String())
-		p, _ := strconv.Atoi(port)
-		return fmt.Sprintf("%s.%d:%s", prefix, 10+p%200, port)
+		mu.Lock()
+		h, ok := hosts[port]
+		if !ok {
+			h = 10 + len(hosts)%240
+			hosts[port] = h
+		}
+		mu.Unlock()
+		return fmt.Sprintf("%s.%d:%s", prefix, h, port)
 	}
 }
 

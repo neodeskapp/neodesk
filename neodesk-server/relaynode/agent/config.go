@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
 )
 
@@ -63,9 +64,12 @@ type Config struct {
 	// when nil.
 	ClientAddr func(net.Addr) string
 	Relay      *config.Config // relay ports and limits (RELAY_PORT, RELAY_MAX_CONNS_IP, ...)
-	Version    string
-	Logf       func(format string, args ...any) // log.Printf when nil
-	Ready      func()                           // called once the relay listens
+	// Metrics is the node's Prometheus collector (NODE_METRICS_PORT); nil
+	// records nothing.
+	Metrics *metrics.Collector
+	Version string
+	Logf    func(format string, args ...any) // log.Printf when nil
+	Ready   func()                           // called once the relay listens
 
 	StatsInterval time.Duration // 30 s when 0
 	IdleTimeout   time.Duration // 45 s when 0: silence from central ends the connection

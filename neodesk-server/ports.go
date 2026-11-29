@@ -40,6 +40,9 @@ func startListeners(cfg *config.Config, ccfg *consoleconfig.Config, getenv func(
 	if cfg.AdminPort != 0 {
 		out = append(out, listener{cfg.AdminPort, "ADMIN_PORT (-admin-port, the admin interface)"})
 	}
+	if port := cfg.MetricsListenPort(); port != 0 && cfg.MetricsEnabled {
+		out = append(out, listener{port, "METRICS_LISTEN (the Prometheus metrics)"})
+	}
 	if ccfg != nil && ccfg.Port != 0 {
 		out = append(out, listener{ccfg.Port, "CONSOLE_PORT (the console)"})
 		if ccfg.HTTPS && ccfg.CertFile != "" && ccfg.KeyFile != "" {

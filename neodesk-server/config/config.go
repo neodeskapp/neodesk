@@ -958,6 +958,24 @@ func ParseMetricsBuckets(v string) ([]float64, error) {
 	return out, nil
 }
 
+// MetricsListenPort is the port of METRICS_LISTEN, 0 when there is none
+// or it names no port.
+func (c *Config) MetricsListenPort() int {
+	addr := c.MetricsListenAddr()
+	if addr == "" {
+		return 0
+	}
+	_, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return 0
+	}
+	n, err := strconv.Atoi(port)
+	if err != nil || n <= 0 || n > 65535 {
+		return 0
+	}
+	return n
+}
+
 // MetricsListenAddr is the address of the separate metrics listener
 // (METRICS_LISTEN), "" when there is none. A bare port listens on every
 // address.

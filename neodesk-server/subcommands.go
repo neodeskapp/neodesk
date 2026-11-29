@@ -209,6 +209,14 @@ func runRelayNode(cfg *config.Config, getenv func(string) string, f nodeFlags, s
 	}
 	acfg.Version = Version
 	acfg.Ready = ready
+	metricsAddr, err := nodeMetricsAddr(cfg, getenv)
+	if err != nil {
+		log.Printf("Relay node: %v", err)
+		return 1
+	}
+	if metricsAddr != "" {
+		acfg.Metrics = newNodeMetrics(cfg)
+	}
 	a, err := agent.New(acfg)
 	if err != nil {
 		log.Printf("Relay node: %v", err)
@@ -217,6 +225,14 @@ func runRelayNode(cfg *config.Config, getenv func(string) string, f nodeFlags, s
 	log.Printf("NeoDesk relay node %s: relay :%d (TCP), :%d (WebSocket), data in %s", Version, cfg.RelayPort, cfg.WSRelayPort(), acfg.DataDir)
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if metricsAddr != "" {
+		stopMetrics, err := serveNodeMetrics(ctx, metricsAddr, acfg.Metrics, metricsAccess(cfg))
+		if err != nil {
+			log.Printf("Relay node: %v", err)
+			return 1
+		}
+		defer stopMetrics()
+	}
 	if stop != nil {
 		go func() {
 			select {

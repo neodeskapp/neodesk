@@ -2,11 +2,14 @@ package api
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // TestRoutesAskAPermission: the CDAP reads ask cdap.view, the strategies
@@ -64,5 +67,50 @@ func TestRoutesAskAPermission(t *testing.T) {
 	}
 	if status, body := asConsole(t, srv, http.MethodPost, "/api/auth/ldap/verify", verify); status != http.StatusServiceUnavailable {
 		t.Errorf("LDAP verify in process: %d %s, want 503 (LDAP is off)", status, body)
+	}
+}
+
+// TestMetricsRoutesKeepTheirGuard: with METRICS_LISTEN the API port no
+// longer answers /metrics, the metrics listener asks the same permission,
+// and METRICS_TOKEN opens the metrics routes and nothing else.
+func TestMetricsRoutesKeepTheirGuard(t *testing.T) {
+	srv, database := newInternalServer(t, func(c *config.Config) {
+		c.MetricsListen = "127.0.0.1:0"
+		c.MetricsToken = "metrics-only-token-1"
+	})
+	issuerKey := "guest-issuer-api-key-456"
+	addTestAPIKey(t, database, issuerKey, "issuer-key-2", auth.RoleGuestIssuer)
+	srv.SetMetrics(metrics.NewCollector())
+
+	if status, _ := listenerCall(t, srv, http.MethodGet, "/metrics", "", map[string]string{"X-API-Key": testViewerKey}); status != http.StatusNotFound {
+		t.Errorf("/metrics on the API port with METRICS_LISTEN: %d, want 404", status)
+	}
+	for _, c := range []struct {
+		header map[string]string
+		want   int
+	}{
+		{map[string]string{"X-API-Key": testViewerKey}, http.StatusOK},
+		{map[string]string{"X-API-Key": issuerKey}, http.StatusForbidden},
+		{map[string]string{"Authorization": "Bearer metrics-only-token-1"}, http.StatusOK},
+		{nil, http.StatusUnauthorized},
+	} {
+		req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+		req.RemoteAddr = "203.0.113.7:40000"
+		for k, v := range c.header {
+			req.Header.Set(k, v)
+		}
+		rec := httptest.NewRecorder()
+		srv.MetricsHandler().ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("metrics listener with %v: %d, want %d", c.header, rec.Code, c.want)
+		}
+	}
+	for _, path := range []string{"/api/peers", "/api/keys", "/api/users"} {
+		if status, _ := listenerCall(t, srv, http.MethodGet, path, "", map[string]string{"Authorization": "Bearer metrics-only-token-1"}); status != http.StatusUnauthorized {
+			t.Errorf("GET %s with the metrics token: %d, want 401", path, status)
+		}
+	}
+	if status, _ := listenerCall(t, srv, http.MethodGet, "/api/server/stats", "", map[string]string{"Authorization": "Bearer metrics-only-token-1"}); status != http.StatusOK {
+		t.Errorf("GET /api/server/stats with the metrics token: %d, want 200", status)
 	}
 }
