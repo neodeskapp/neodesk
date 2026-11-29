@@ -11891,7 +11891,13 @@
     "declined": "De sessie is niet gestart: ze zou zijn opgenomen.",
     "state_unrecorded": "Niet opgenomen: de computer staat opnemen niet toe",
     "guest_record": "De sessies van deze link opnemen",
-    "guest_record_hint": "Waar een apparaat op verzoek wordt opgenomen. Apparaten die altijd worden opgenomen, worden hoe dan ook opgenomen; de gast hoort het voordat de sessie start."
+    "guest_record_hint": "Waar een apparaat op verzoek wordt opgenomen. Apparaten die altijd worden opgenomen, worden hoe dan ook opgenomen; de gast hoort het voordat de sessie start.",
+    "watermark": "Watermerk",
+    "watermark_on": "Watermerk aan",
+    "watermark_off": "Watermerk uit",
+    "watermark_inherit": "Watermerk uit de bredere regel",
+    "watermark_guest": "Gast",
+    "watermark_help": "Watermerk aan: NeoDesk Viewer in de browser toont de naam van de verbonden persoon, de tijd en de apparaat-ID over het beeld en in de opnames, en het kan niet worden verborgen. Een apparaat volgt zijn eigen regel, anders die van zijn groepen (aan wint), anders die van zijn organisatie, anders die van de hele server. Zonder regel staat het uit."
   },
   "channels": {
     "msg": {

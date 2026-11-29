@@ -11891,7 +11891,13 @@
     "declined": "会话没有开始：它会被录制。",
     "state_unrecorded": "未录制：计算机不允许录制",
     "guest_record": "录制此链接的会话",
-    "guest_record_hint": "适用于按需录制的设备。始终录制的设备无论如何都会录制；访客会在会话开始前得知。"
+    "guest_record_hint": "适用于按需录制的设备。始终录制的设备无论如何都会录制；访客会在会话开始前得知。",
+    "watermark": "水印",
+    "watermark_on": "水印开启",
+    "watermark_off": "水印关闭",
+    "watermark_inherit": "水印沿用上级规则",
+    "watermark_guest": "访客",
+    "watermark_help": "水印开启：浏览器中的 NeoDesk Viewer 会在画面上和录像中显示连接者的名称、时间和设备 ID，且无法隐藏。设备遵循自己的规则，否则遵循其分组（开启优先），否则遵循其组织，否则遵循整个服务器。没有规则时为关闭。"
   },
   "channels": {
     "msg": {

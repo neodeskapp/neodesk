@@ -2,7 +2,8 @@
  * Recordings kept on the server (console/routes/recordings): the rule for
  * a device, starting a recording and uploading it in pieces while the
  * session runs, the list with its filters, playing, downloading and
- * deleting, the rules (off, on request, always) and the storage settings.
+ * deleting, the rules (off, on request, always, and the watermark) and
+ * the storage settings.
  * Listing and playing need recording.view, downloading recording.download,
  * deleting recording.delete, the rules recording.manage, the storage
  * server.config. Answers are `{ success, data }`.
@@ -39,6 +40,7 @@ const listOf = <S extends v.GenericSchema>(item: S) =>
 	);
 
 export type RecordingMode = 'off' | 'on_request' | 'always';
+export type WatermarkSetting = 'on' | 'off' | '';
 export type RecordingKind = 'screen' | 'rdp' | 'vnc' | 'mesh' | 'terminal' | 'client';
 
 export const Recording = v.looseObject({
@@ -75,7 +77,11 @@ export const Rule = v.looseObject({
 	may_record: Bool,
 	must_record: Bool,
 	policy_forbids: Bool,
-	retention_days: Num
+	retention_days: Num,
+	/** The viewer shows the watermark over the picture and records it */
+	watermark: Bool,
+	/** A guest link's viewer: the name the watermark shows (the link's label) */
+	guest_name: Str
 });
 export type Rule = v.InferOutput<typeof Rule>;
 
@@ -83,6 +89,8 @@ export const RuleRow = v.looseObject({
 	scope: Str,
 	scope_id: Str,
 	mode: Str,
+	/** on, off, or '' for the wider rule's */
+	watermark: Str,
 	retention_days: MaybeNum,
 	updated_ms: Num,
 	updated_by: Str
@@ -277,6 +285,8 @@ export interface RuleInput {
 	scope: 'server' | 'org' | 'group' | 'device';
 	scope_id?: string;
 	mode?: RecordingMode | '';
+	/** on, off, or '' (left out) for the wider rule's */
+	watermark?: WatermarkSetting;
 	retention_days?: number | null;
 }
 
@@ -284,7 +294,8 @@ export function saveRule(body: RuleInput): Promise<Rules> {
 	const payload: Record<string, unknown> = {
 		scope: body.scope,
 		scope_id: body.scope_id ?? '',
-		mode: body.mode ?? ''
+		mode: body.mode ?? '',
+		watermark: body.watermark ?? ''
 	};
 	if (body.retention_days !== undefined && body.retention_days !== null)
 		payload.retention_days = body.retention_days;

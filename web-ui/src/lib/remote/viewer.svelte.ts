@@ -84,6 +84,7 @@ import {
 import { CODECS, fpsForMode, loadPrefs, presetForQuality, savePrefs, type ViewerPrefs } from './prefs.ts';
 import { secureStore } from './secure-store.ts';
 import { ScreenRecorder } from './recording/screen.ts';
+import type { WatermarkInfo } from './recording/watermark.ts';
 import { prepare, ruleOf, takePrepared, unavailable } from './recording/provider.ts';
 import { RecordingUnavailable, type SessionKind } from './recording/tap.ts';
 import type { RecordingUpload } from './recording/upload.ts';
@@ -385,6 +386,12 @@ export class ViewerSession {
 	/** The recording on the server while the session is recorded (recording/screen.ts) */
 	recorder: ScreenRecorder | null = null;
 	recordStarting = false;
+	/**
+	 * The watermark the device's rule asks for, null without one: shown over
+	 * the picture and drawn into the recording. The viewer has no control
+	 * that turns it off.
+	 */
+	watermark = $state.raw<WatermarkInfo | null>(null);
 	touch: TouchInput | null = null;
 
 	/**
@@ -645,11 +652,22 @@ export class Viewer {
 	 * guest link has no console session to ask with and connects as before.
 	 */
 	private async whenRecordable(s: ViewerSession): Promise<boolean> {
-		if (this.data.mockRemote) return true;
+		if (this.data.mockRemote) {
+			// The dev mock records nothing, but shows the watermark its rule asks for
+			if (!this.guest) {
+				try {
+					const rule = await ruleOf(s.deviceId);
+					s.watermark = rule.watermark ? { name: this.watermarkName(''), deviceId: s.deviceId } : null;
+				} catch {
+					/* no rule: no watermark */
+				}
+			}
+			return true;
+		}
 		const client = s.client;
 		try {
 			// A guest is told before the session starts that it is recorded (A297)
-			await prepare(
+			const rule = await prepare(
 				{ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' },
 				this.guest
 					? {
@@ -667,6 +685,9 @@ export class Viewer {
 						}
 					: {}
 			);
+			s.watermark = rule?.watermark
+				? { name: this.watermarkName(rule.guest_name), deviceId: s.deviceId }
+				: null;
 			return s.client === client && !s.closed;
 		} catch (err) {
 			if (s.client !== client || s.closed) return false;
@@ -680,6 +701,12 @@ export class Viewer {
 			this.showFailure(s, 'recording_required');
 			return false;
 		}
+	}
+
+	/** The name the watermark shows: the signed-in operator, or a guest link's guest */
+	private watermarkName(guestName: string): string {
+		if (this.guest) return guestName.trim() || tf('recordings.watermark_guest', 'Guest');
+		return this.data.user?.name || tf('recordings.watermark_guest', 'Guest');
 	}
 
 	/** The session shows its picture: a session that must be recorded starts recording now */
@@ -714,6 +741,7 @@ export class Viewer {
 				canvas,
 				upload: upload ?? undefined,
 				start: upload ? undefined : { device_id: s.deviceId, kind: this.recordingKind() },
+				watermark: s.watermark,
 				onFail: (err) => this.recordingFailed(s, err)
 			});
 			if (s.closed) {

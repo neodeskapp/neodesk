@@ -7,7 +7,9 @@
   device's rule wins over its groups' (the strictest group wins), then its
   organization's, then the server's. The server and organizations also
   set the retention in days (0 keeps recordings until someone deletes
-  them). Each rule saves on its own.
+  them). Each rule also sets the watermark (on, off or the wider rule's),
+  resolved the same way, where on wins over off among groups. Each rule
+  saves on its own.
 
   Storage: a folder beside the database or an S3-compatible bucket,
   encryption with the recordings key, the size cap and its warning, the
@@ -25,13 +27,14 @@
 		saveStorage,
 		type RuleInput,
 		type RuleRow,
+		type WatermarkSetting,
 		type StorageChange,
 		type StorageSettings,
 		type Usage
 	} from '#lib/api/recordings.ts';
 	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
-	import { modeLabel, scopeLabel } from '#lib/recordings/words.ts';
+	import { modeLabel, scopeLabel, watermarkLabel } from '#lib/recordings/words.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
@@ -66,6 +69,7 @@
 	let newScope = $state<RuleInput['scope']>('org');
 	let newId = $state('');
 	let newMode = $state<string>('always');
+	let newWatermark = $state<WatermarkSetting>('');
 	let newDays = $state('');
 	let ruleBusy = $state(false);
 
@@ -114,11 +118,13 @@
 				scope: newScope,
 				scope_id: newScope === 'server' ? '' : newId.trim(),
 				mode: newMode as RuleInput['mode'],
+				watermark: newWatermark,
 				retention_days: newScope === 'server' || newScope === 'org' ? days : null
 			});
 			rules = out.rules;
 			newId = '';
 			newDays = '';
+			newWatermark = '';
 			toast.success(
 				tf('recordings.rule_saved', 'The rule is saved. It applies to sessions that start from now on.')
 			);
@@ -149,8 +155,19 @@
 		{ value: 'off', label: modeLabel('off') },
 		{ value: 'on_request', label: modeLabel('on_request') },
 		{ value: 'always', label: modeLabel('always') },
-		...(newScope === 'server' || newScope === 'org' ? [{ value: '', label: modeLabel('') }] : [])
+		{ value: '', label: modeLabel('') }
 	]);
+	const watermarkOptions = $derived([
+		{ value: '' as const, label: watermarkLabel('') },
+		{ value: 'on' as const, label: watermarkLabel('on') },
+		{ value: 'off' as const, label: watermarkLabel('off') }
+	]);
+	/** A rule that sets nothing would only remove the one there */
+	const ruleEmpty = $derived(
+		newMode === '' &&
+			newWatermark === '' &&
+			(newDays.trim() === '' || (newScope !== 'server' && newScope !== 'org'))
+	);
 	const idOptions = $derived<{ value: string; label: string }[]>(
 		newScope === 'org'
 			? orgs.map((o) => ({ value: String(o.id), label: String(o.name || o.id) }))
@@ -346,7 +363,11 @@
 												><span class="rule-scope">{scopeLabel(r.scope)}</span>
 												{#if r.scope !== 'server'}<span>{targetName(r)}</span>{/if}</span
 											>
-											<span class="rule-mode">{modeLabel(r.mode)}</span>
+											<span class="rule-mode"
+												>{modeLabel(r.mode)}{#if r.watermark}<span class="rule-watermark"
+														>{watermarkLabel(r.watermark)}</span
+													>{/if}</span
+											>
 											<span class="rule-days"
 												>{r.retention_days === null
 													? ''
@@ -376,7 +397,12 @@
 					help={tf(
 						'recordings.add_rule_help',
 						'A rule for the same organization, group or device replaces the one there. Retention is set for the whole server and for organizations.'
-					)}
+					) +
+						' ' +
+						tf(
+							'recordings.watermark_help',
+							"Watermark on: NeoDesk Viewer in the browser shows the name of the person connected, the time and the device ID over the picture and in its recordings, and they can't hide it. A device follows its own rule, else its groups (on wins), else its organization, else the whole server. Without a rule it is off."
+						)}
 					group
 				>
 					{#snippet control(f)}
@@ -410,6 +436,12 @@
 								options={modeOptions}
 								bind:value={() => newMode, (s) => (newMode = s ?? 'always')}
 							/>
+							<Select
+								small
+								aria-label={tf('recordings.watermark', 'Watermark')}
+								options={watermarkOptions}
+								bind:value={() => newWatermark, (s) => (newWatermark = s ?? '')}
+							/>
 							{#if newScope === 'server' || newScope === 'org'}
 								<Input
 									small
@@ -424,7 +456,7 @@
 							<Button
 								size="sm"
 								busy={ruleBusy}
-								disabled={newScope !== 'server' && !newId.trim()}
+								disabled={(newScope !== 'server' && !newId.trim()) || ruleEmpty}
 								onclick={() => void addRule()}>{tf('recordings.save_rule', 'Save rule')}</Button
 							>
 						</div>
@@ -738,7 +770,13 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
+	.rule-mode {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
 	.rule-scope,
+	.rule-watermark,
 	.rule-days,
 	.muted {
 		color: var(--text-muted);

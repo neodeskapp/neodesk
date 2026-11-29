@@ -11897,7 +11897,13 @@
     "declined": "Oturum başlamadı: kaydedilecekti.",
     "state_unrecorded": "Kaydedilmedi: bilgisayar kayda izin vermiyor",
     "guest_record": "Bu bağlantının oturumlarını kaydet",
-    "guest_record_hint": "Bir cihazın isteğe bağlı kaydedildiği yerde. Her zaman kaydedilen cihazlar zaten kaydedilir; misafir oturum başlamadan önce bunu öğrenir."
+    "guest_record_hint": "Bir cihazın isteğe bağlı kaydedildiği yerde. Her zaman kaydedilen cihazlar zaten kaydedilir; misafir oturum başlamadan önce bunu öğrenir.",
+    "watermark": "Filigran",
+    "watermark_on": "Filigran açık",
+    "watermark_off": "Filigran kapalı",
+    "watermark_inherit": "Filigran daha geniş kuraldan",
+    "watermark_guest": "Misafir",
+    "watermark_help": "Filigran açık: tarayıcıdaki NeoDesk Viewer bağlanan kişinin adını, saati ve cihaz kimliğini görüntünün üzerinde ve kayıtlarında gösterir ve gizlenemez. Bir cihaz kendi kuralını, yoksa gruplarının kuralını (açık kazanır), yoksa kuruluşunun, yoksa tüm sunucunun kuralını izler. Kural yoksa kapalıdır."
   },
   "channels": {
     "msg": {

@@ -63,6 +63,19 @@ export function modeLabel(mode: string): string {
 	return mode;
 }
 
+/** A rule's watermark: on, off, or '' for the wider rule's */
+export function watermarkLabel(watermark: string): string {
+	switch (watermark) {
+		case 'on':
+			return tf('recordings.watermark_on', 'Watermark on');
+		case 'off':
+			return tf('recordings.watermark_off', 'Watermark off');
+		case '':
+			return tf('recordings.watermark_inherit', 'Watermark from the wider rule');
+	}
+	return watermark;
+}
+
 export function scopeLabel(scope: string): string {
 	switch (scope) {
 		case 'server':

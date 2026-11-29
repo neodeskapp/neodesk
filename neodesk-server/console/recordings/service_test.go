@@ -433,6 +433,130 @@ func TestRuleChecks(t *testing.T) {
 	})
 }
 
+// TestResolveWatermark: the watermark is resolved on its own, like the
+// mode: the device's, else its groups' (on wins over off), else the
+// organization's, else the server's, else off. A rule without a
+// watermark leaves it to the wider rule, whatever its mode says.
+func TestResolveWatermark(t *testing.T) {
+	rules := []Rule{
+		{Scope: ScopeServer, Watermark: WatermarkOn},
+		{Scope: ScopeOrg, ScopeID: "acme", Mode: ModeAlways, Watermark: WatermarkOff},
+		{Scope: ScopeOrg, ScopeID: "plain", Mode: ModeAlways},
+		{Scope: ScopeGroup, ScopeID: "g-off", Watermark: WatermarkOff},
+		{Scope: ScopeGroup, ScopeID: "g-on", Watermark: WatermarkOn},
+		{Scope: ScopeGroup, ScopeID: "g-mode", Mode: ModeOff},
+		{Scope: ScopeDevice, ScopeID: "dev-off", Watermark: WatermarkOff},
+		{Scope: ScopeDevice, ScopeID: "dev-mode", Mode: ModeAlways},
+	}
+	cases := []struct {
+		name string
+		t    Target
+		want bool
+	}{
+		{"the server's", Target{DeviceID: "x"}, true},
+		{"the organization's over the server's", Target{DeviceID: "x", OrgID: "acme"}, false},
+		{"an organization rule without one leaves the server's", Target{DeviceID: "x", OrgID: "plain"}, true},
+		{"a group's over the organization's", Target{DeviceID: "x", OrgID: "acme", Groups: []string{"g-on"}}, true},
+		{"on wins over off among groups", Target{DeviceID: "x", OrgID: "acme", Groups: []string{"g-off", "g-on"}}, true},
+		{"on wins over off in either order", Target{DeviceID: "x", Groups: []string{"g-on", "g-off"}}, true},
+		{"a group off alone", Target{DeviceID: "x", Groups: []string{"g-off"}}, false},
+		{"a group rule without one leaves the wider", Target{DeviceID: "x", OrgID: "acme", Groups: []string{"g-mode"}}, false},
+		{"the device's over its groups'", Target{DeviceID: "dev-off", Groups: []string{"g-on"}}, false},
+		{"a device rule without one leaves its groups'", Target{DeviceID: "dev-mode", OrgID: "acme", Groups: []string{"g-on"}}, true},
+	}
+	for _, tc := range cases {
+		if got := ResolveRules(rules, tc.t).Watermark; got != tc.want {
+			t.Errorf("%s: watermark %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	if ResolveRules(nil, Target{DeviceID: "x"}).Watermark {
+		t.Error("the watermark is on without any rule")
+	}
+	if got := ResolveRules(rules, Target{DeviceID: "dev-mode"}); got.Mode != ModeAlways || got.Source != ScopeDevice {
+		t.Errorf("the watermark changed the mode: %+v", got)
+	}
+}
+
+// TestWatermarkRuleSaved: a rule keeps its watermark, a rule with only a
+// watermark is kept (any scope), a bad value is refused, and the value
+// goes when the rule is saved without it.
+func TestWatermarkRuleSaved(t *testing.T) {
+	each(t, func(t *testing.T, s *Service, c *clock, dir string) {
+		ctx := context.Background()
+		var p *SettingsProblem
+		if err := s.SetRule(ctx, Rule{Scope: ScopeDevice, ScopeID: "a", Watermark: "yes"}); !errors.As(err, &p) || p.Field != "watermark" {
+			t.Fatalf("a bad watermark: %v", err)
+		}
+		if err := s.SetRule(ctx, Rule{Scope: ScopeGroup, ScopeID: "g", Watermark: WatermarkOn}); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.SetRule(ctx, Rule{Scope: ScopeServer, Mode: ModeAlways, Watermark: WatermarkOff}); err != nil {
+			t.Fatal(err)
+		}
+		rules, err := s.Rules(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(rules) != 2 || rules[0].Watermark != WatermarkOff || rules[1].Scope != ScopeGroup || rules[1].Watermark != WatermarkOn || rules[1].Mode != "" {
+			t.Fatalf("rules %+v", rules)
+		}
+		res, err := s.Resolve(ctx, Target{DeviceID: "d", Groups: []string{"g"}})
+		if err != nil || !res.Watermark || res.Mode != ModeAlways {
+			t.Fatalf("resolved %+v %v", res, err)
+		}
+		if err := s.SetRule(ctx, Rule{Scope: ScopeServer, Mode: ModeAlways}); err != nil {
+			t.Fatal(err)
+		}
+		rules, _ = s.Rules(ctx)
+		if rules[0].Watermark != "" {
+			t.Fatalf("the watermark stayed after a save without it: %+v", rules[0])
+		}
+		if err := s.SetRule(ctx, Rule{Scope: ScopeGroup, ScopeID: "g"}); err != nil {
+			t.Fatal(err)
+		}
+		if rules, _ := s.Rules(ctx); len(rules) != 1 {
+			t.Fatalf("an empty group rule stayed: %+v", rules)
+		}
+	})
+}
+
+// TestWatermarkColumnAdded: a rules table from a build before the
+// watermark gets the column, and its rules read as "the wider rule's".
+func TestWatermarkColumnAdded(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if _, err := db.Exec(ctx, `DROP TABLE IF EXISTS recording_rules`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `CREATE TABLE recording_rules (
+			scope TEXT NOT NULL,
+			scope_id TEXT NOT NULL,
+			mode TEXT NOT NULL DEFAULT '',
+			retention_days BIGINT,
+			updated_ms BIGINT NOT NULL,
+			updated_by TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (scope, scope_id)
+		)`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `INSERT INTO recording_rules (scope, scope_id, mode, updated_ms) VALUES ('org', 'acme', 'always', 1)`); err != nil {
+			t.Fatal(err)
+		}
+		if err := Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		dir := t.TempDir()
+		s := New(db, Options{KeyPath: filepath.Join(dir, KeyFileName), DefaultFolder: filepath.Join(dir, "recordings")})
+		rules, err := s.Rules(ctx)
+		if err != nil || len(rules) != 1 || rules[0].Mode != ModeAlways || rules[0].Watermark != "" {
+			t.Fatalf("rules %+v %v", rules, err)
+		}
+		if err := s.SetRule(ctx, Rule{Scope: ScopeOrg, ScopeID: "acme", Mode: ModeAlways, Watermark: WatermarkOn}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 // ── WebM ──────────────────────────────────────────────────────────────
 
 func ebml(id []byte, data ...[]byte) []byte {

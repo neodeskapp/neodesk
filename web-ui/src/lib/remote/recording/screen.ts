@@ -3,9 +3,15 @@
  * WebM, and every few seconds a piece goes up to the server
  * (upload.ts). The server writes the length into the file's header when
  * the recording ends, so the player can seek.
+ *
+ * With the watermark on (the device's rule), the recorder records a canvas
+ * that has the watermark drawn over the session's picture
+ * (WatermarkCompositor), so the file carries it. Without it, the session's
+ * canvas is recorded as it is.
  */
 
 import { RecordingUpload, type UploadHooks } from './upload.ts';
+import { WatermarkCompositor, type WatermarkInfo } from './watermark.ts';
 
 /** How often MediaRecorder hands over a piece */
 export const PIECE_MS = 3000;
@@ -25,6 +31,8 @@ export interface ScreenRecorderOptions extends UploadHooks {
 	/** What to start when there is none */
 	start?: { device_id: string; kind: 'screen' | 'rdp' | 'vnc' | 'mesh' };
 	fps?: number;
+	/** Draw the watermark into the recording (the device's rule has it on) */
+	watermark?: WatermarkInfo | null;
 }
 
 function startOf(opts: ScreenRecorderOptions): NonNullable<ScreenRecorderOptions['start']> {
@@ -35,12 +43,18 @@ function startOf(opts: ScreenRecorderOptions): NonNullable<ScreenRecorderOptions
 export class ScreenRecorder {
 	readonly upload: RecordingUpload;
 	private readonly recorder: MediaRecorder;
+	private readonly compositor: WatermarkCompositor | null;
 	private readonly started = Date.now();
 	private stopping: Promise<void> | null = null;
 
-	private constructor(upload: RecordingUpload, recorder: MediaRecorder) {
+	private constructor(
+		upload: RecordingUpload,
+		recorder: MediaRecorder,
+		compositor: WatermarkCompositor | null
+	) {
 		this.upload = upload;
 		this.recorder = recorder;
+		this.compositor = compositor;
 	}
 
 	/** Starts the recording on the server (unless given) and the MediaRecorder */
@@ -50,14 +64,18 @@ export class ScreenRecorder {
 			opts.upload ??
 			(await RecordingUpload.start({ ...startOf(opts), format: 'webm', mime: mime || 'video/webm' }, opts));
 		let recorder: MediaRecorder;
+		let compositor: WatermarkCompositor | null = null;
+		const fps = opts.fps ?? 15;
 		try {
-			const stream = opts.canvas.captureStream(opts.fps ?? 15);
+			if (opts.watermark) compositor = new WatermarkCompositor(opts.canvas, opts.watermark, { fps });
+			const stream = (compositor?.canvas ?? opts.canvas).captureStream(fps);
 			recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
 		} catch (err) {
+			compositor?.stop();
 			upload.abandon('recorder_failed');
 			throw err;
 		}
-		const rec = new ScreenRecorder(upload, recorder);
+		const rec = new ScreenRecorder(upload, recorder, compositor);
 		recorder.ondataavailable = (e) => {
 			if (e.data && e.data.size > 0) upload.push(e.data, Date.now() - rec.started);
 		};
@@ -78,6 +96,7 @@ export class ScreenRecorder {
 		if (this.stopping) return this.stopping;
 		this.stopping = new Promise<void>((resolve) => {
 			const done = () => {
+				this.compositor?.stop();
 				void this.upload.finish(reason, Date.now() - this.started).finally(resolve);
 			};
 			if (this.recorder.state === 'inactive') {
@@ -101,6 +120,7 @@ export class ScreenRecorder {
 		} catch {
 			/* stopped */
 		}
+		this.compositor?.stop();
 		this.upload.abandon(reason);
 	}
 }

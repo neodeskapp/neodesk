@@ -14,9 +14,10 @@ import (
 //     where its pieces are.
 //   - recording_pieces: the pieces in order, by their place (pos) in the
 //     recording's bytes.
-//   - recording_rules: off, on request or always, for the server, an
-//     organization, a device group or a device, and the retention of the
-//     server and of an organization.
+//   - recording_rules: off, on request or always, and the watermark (on,
+//     off or the wider rule's), for the server, an organization, a device
+//     group or a device, and the retention of the server and of an
+//     organization.
 var tables = []struct{ name, sqlite, postgres string }{
 	{"recording_recordings",
 		`CREATE TABLE IF NOT EXISTS recording_recordings (
@@ -101,6 +102,7 @@ var tables = []struct{ name, sqlite, postgres string }{
 			scope TEXT NOT NULL,
 			scope_id TEXT NOT NULL,
 			mode TEXT NOT NULL DEFAULT '',
+			watermark TEXT NOT NULL DEFAULT '',
 			retention_days INTEGER,
 			updated_ms INTEGER NOT NULL,
 			updated_by TEXT NOT NULL DEFAULT '',
@@ -110,6 +112,7 @@ var tables = []struct{ name, sqlite, postgres string }{
 			scope TEXT NOT NULL,
 			scope_id TEXT NOT NULL,
 			mode TEXT NOT NULL DEFAULT '',
+			watermark TEXT NOT NULL DEFAULT '',
 			retention_days BIGINT,
 			updated_ms BIGINT NOT NULL,
 			updated_by TEXT NOT NULL DEFAULT '',
@@ -140,6 +143,9 @@ func Ensure(ctx context.Context, db *store.DB) error {
 		if err := addColumn(ctx, db, "recording_recordings", c, "TEXT NOT NULL DEFAULT ''"); err != nil {
 			return err
 		}
+	}
+	if err := addColumn(ctx, db, "recording_rules", "watermark", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return err
 	}
 	for _, q := range indexes {
 		if _, err := db.Exec(ctx, q); err != nil {

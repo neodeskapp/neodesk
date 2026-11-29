@@ -11891,7 +11891,13 @@
     "declined": "Sesja się nie rozpoczęła: byłaby nagrywana.",
     "state_unrecorded": "Nie nagrano: komputer nie zezwala na nagrywanie",
     "guest_record": "Nagrywaj sesje tego linku",
-    "guest_record_hint": "Tam, gdzie urządzenie jest nagrywane na żądanie. Urządzenia nagrywane zawsze są nagrywane i tak; gość dowie się o tym przed rozpoczęciem sesji."
+    "guest_record_hint": "Tam, gdzie urządzenie jest nagrywane na żądanie. Urządzenia nagrywane zawsze są nagrywane i tak; gość dowie się o tym przed rozpoczęciem sesji.",
+    "watermark": "Znak wodny",
+    "watermark_on": "Znak wodny włączony",
+    "watermark_off": "Znak wodny wyłączony",
+    "watermark_inherit": "Znak wodny z szerszej reguły",
+    "watermark_guest": "Gość",
+    "watermark_help": "Znak wodny włączony: NeoDesk Viewer w przeglądarce pokazuje imię i nazwisko połączonej osoby, czas i ID urządzenia na obrazie i w nagraniach, i nie można go ukryć. Urządzenie stosuje własną regułę, w przeciwnym razie reguły swoich grup (włączony wygrywa), w przeciwnym razie swojej organizacji, w przeciwnym razie całego serwera. Bez reguły jest wyłączony."
   },
   "channels": {
     "msg": {

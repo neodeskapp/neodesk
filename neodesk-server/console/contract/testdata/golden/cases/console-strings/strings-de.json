@@ -7127,7 +7127,13 @@
       "warn": "Warnen bei",
       "warn_help": "Prozent der Grenze, ab dem die Konsole warnt: hier, unter Aufzeichnungen und im Serverstatus.",
       "warning_notice": "Der Speicher für Aufzeichnungen ist zu {percent} % voll.",
-      "watch": "Aufzeichnung ansehen"
+      "watch": "Aufzeichnung ansehen",
+      "watermark": "Wasserzeichen",
+      "watermark_guest": "Gast",
+      "watermark_help": "Wasserzeichen an: NeoDesk Viewer im Browser zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus.",
+      "watermark_inherit": "Wasserzeichen aus der weiteren Regel",
+      "watermark_off": "Wasserzeichen aus",
+      "watermark_on": "Wasserzeichen an"
      },
      "registrations": {
       "allow_again": "Wieder zulassen",
@@ -19314,7 +19320,13 @@
       "warn": "Warnen bei",
       "warn_help": "Prozent der Grenze, ab dem die Konsole warnt: hier, unter Aufzeichnungen und im Serverstatus.",
       "warning_notice": "Der Speicher für Aufzeichnungen ist zu {percent} % voll.",
-      "watch": "Aufzeichnung ansehen"
+      "watch": "Aufzeichnung ansehen",
+      "watermark": "Wasserzeichen",
+      "watermark_guest": "Gast",
+      "watermark_help": "Wasserzeichen an: NeoDesk Viewer im Browser zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus.",
+      "watermark_inherit": "Wasserzeichen aus der weiteren Regel",
+      "watermark_off": "Wasserzeichen aus",
+      "watermark_on": "Wasserzeichen an"
      },
      "registrations": {
       "allow_again": "Wieder zulassen",

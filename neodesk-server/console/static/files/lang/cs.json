@@ -11891,7 +11891,13 @@
     "declined": "Relace nezačala: byla by nahrávána.",
     "state_unrecorded": "Nenahráno: počítač nepovoluje nahrávání",
     "guest_record": "Nahrávat relace tohoto odkazu",
-    "guest_record_hint": "Tam, kde se zařízení nahrává na vyžádání. Zařízení nahrávaná vždy se nahrávají tak jako tak; host se to dozví před začátkem relace."
+    "guest_record_hint": "Tam, kde se zařízení nahrává na vyžádání. Zařízení nahrávaná vždy se nahrávají tak jako tak; host se to dozví před začátkem relace.",
+    "watermark": "Vodoznak",
+    "watermark_on": "Vodoznak zapnutý",
+    "watermark_off": "Vodoznak vypnutý",
+    "watermark_inherit": "Vodoznak podle širšího pravidla",
+    "watermark_guest": "Host",
+    "watermark_help": "Vodoznak zapnutý: NeoDesk Viewer v prohlížeči zobrazí jméno připojené osoby, čas a ID zařízení přes obraz i v nahrávkách a nelze ho skrýt. Zařízení se řídí svým pravidlem, jinak pravidly svých skupin (zapnuto vyhrává), jinak své organizace, jinak celého serveru. Bez pravidla je vypnutý."
   },
   "channels": {
     "msg": {

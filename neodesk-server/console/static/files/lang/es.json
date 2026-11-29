@@ -11891,7 +11891,13 @@
     "declined": "La sesión no empezó: se habría grabado.",
     "state_unrecorded": "No grabada: el equipo no permite grabar",
     "guest_record": "Grabar las sesiones de este enlace",
-    "guest_record_hint": "Donde un dispositivo se graba a petición. Los dispositivos que se graban siempre se graban igualmente; el invitado lo sabe antes de que empiece la sesión."
+    "guest_record_hint": "Donde un dispositivo se graba a petición. Los dispositivos que se graban siempre se graban igualmente; el invitado lo sabe antes de que empiece la sesión.",
+    "watermark": "Marca de agua",
+    "watermark_on": "Marca de agua activada",
+    "watermark_off": "Marca de agua desactivada",
+    "watermark_inherit": "Marca de agua de la regla más amplia",
+    "watermark_guest": "Invitado",
+    "watermark_help": "Marca de agua activada: NeoDesk Viewer en el navegador muestra el nombre de la persona conectada, la hora y el ID del dispositivo sobre la imagen y en sus grabaciones, y no se puede ocultar. Un dispositivo sigue su propia regla, si no la de sus grupos (activada gana), si no la de su organización, si no la de todo el servidor. Sin regla está desactivada."
   },
   "channels": {
     "msg": {

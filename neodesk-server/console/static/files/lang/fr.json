@@ -11895,7 +11895,13 @@
     "declined": "La session n'a pas démarré : elle aurait été enregistrée.",
     "state_unrecorded": "Non enregistrée : l'ordinateur n'autorise pas l'enregistrement",
     "guest_record": "Enregistrer les sessions de ce lien",
-    "guest_record_hint": "Là où un appareil est enregistré sur demande. Les appareils toujours enregistrés le sont de toute façon ; l'invité est prévenu avant le début de la session."
+    "guest_record_hint": "Là où un appareil est enregistré sur demande. Les appareils toujours enregistrés le sont de toute façon ; l'invité est prévenu avant le début de la session.",
+    "watermark": "Filigrane",
+    "watermark_on": "Filigrane activé",
+    "watermark_off": "Filigrane désactivé",
+    "watermark_inherit": "Filigrane selon la règle plus large",
+    "watermark_guest": "Invité",
+    "watermark_help": "Filigrane activé : NeoDesk Viewer dans le navigateur affiche le nom de la personne connectée, l'heure et l'ID de l'appareil sur l'image et dans ses enregistrements, sans possibilité de le masquer. Un appareil suit sa propre règle, sinon celle de ses groupes (activé l'emporte), sinon celle de son organisation, sinon celle de tout le serveur. Sans règle, il est désactivé."
   },
   "channels": {
     "msg": {

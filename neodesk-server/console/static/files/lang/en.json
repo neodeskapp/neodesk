@@ -11891,7 +11891,13 @@
         "declined": "The session did not start: it would have been recorded.",
         "state_unrecorded": "Not recorded: the computer does not allow recording",
         "guest_record": "Record the sessions of this link",
-        "guest_record_hint": "Where a device is recorded on request. Devices recorded always are recorded anyway; the guest is told before the session starts."
+        "guest_record_hint": "Where a device is recorded on request. Devices recorded always are recorded anyway; the guest is told before the session starts.",
+        "watermark": "Watermark",
+        "watermark_on": "Watermark on",
+        "watermark_off": "Watermark off",
+        "watermark_inherit": "Watermark from the wider rule",
+        "watermark_guest": "Guest",
+        "watermark_help": "Watermark on: NeoDesk Viewer in the browser shows the name of the person connected, the time and the device ID over the picture and in its recordings, and they can't hide it. A device follows its own rule, else its groups (on wins), else its organization, else the whole server. Without a rule it is off."
     },
     "channels": {
         "msg": {

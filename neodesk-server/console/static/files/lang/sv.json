@@ -11897,7 +11897,13 @@
     "declined": "Sessionen startade inte: den skulle ha spelats in.",
     "state_unrecorded": "Inte inspelad: datorn tillåter inte inspelning",
     "guest_record": "Spela in sessionerna för den här länken",
-    "guest_record_hint": "Där en enhet spelas in på begäran. Enheter som alltid spelas in spelas in ändå; gästen får veta det innan sessionen startar."
+    "guest_record_hint": "Där en enhet spelas in på begäran. Enheter som alltid spelas in spelas in ändå; gästen får veta det innan sessionen startar.",
+    "watermark": "Vattenstämpel",
+    "watermark_on": "Vattenstämpel på",
+    "watermark_off": "Vattenstämpel av",
+    "watermark_inherit": "Vattenstämpel från den bredare regeln",
+    "watermark_guest": "Gäst",
+    "watermark_help": "Vattenstämpel på: NeoDesk Viewer i webbläsaren visar namnet på personen som är ansluten, tiden och enhets-ID:t över bilden och i inspelningarna, och den går inte att dölja. En enhet följer sin egen regel, annars sina gruppers (på vinner), annars sin organisations, annars hela serverns. Utan regel är den av."
   },
   "channels": {
     "msg": {

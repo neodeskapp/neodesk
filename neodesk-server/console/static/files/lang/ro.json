@@ -11897,7 +11897,13 @@
     "declined": "Sesiunea nu a pornit: ar fi fost înregistrată.",
     "state_unrecorded": "Neînregistrată: computerul nu permite înregistrarea",
     "guest_record": "Înregistrează sesiunile acestui link",
-    "guest_record_hint": "Acolo unde un dispozitiv este înregistrat la cerere. Dispozitivele înregistrate mereu sunt înregistrate oricum; oaspetele află înainte să înceapă sesiunea."
+    "guest_record_hint": "Acolo unde un dispozitiv este înregistrat la cerere. Dispozitivele înregistrate mereu sunt înregistrate oricum; oaspetele află înainte să înceapă sesiunea.",
+    "watermark": "Filigran",
+    "watermark_on": "Filigran activat",
+    "watermark_off": "Filigran dezactivat",
+    "watermark_inherit": "Filigran din regula mai largă",
+    "watermark_guest": "Invitat",
+    "watermark_help": "Filigran activat: NeoDesk Viewer din browser afișează numele persoanei conectate, ora și ID-ul dispozitivului peste imagine și în înregistrări și nu poate fi ascuns. Un dispozitiv urmează propria regulă, altfel pe cea a grupurilor sale (activat câștigă), altfel pe cea a organizației, altfel pe cea a întregului server. Fără regulă este dezactivat."
   },
   "channels": {
     "msg": {

@@ -76,7 +76,11 @@ func (h *handlers) guestRuleRoute(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	kit.OK(w, r, answerOf(t.id, res, forbids))
+	answer := answerOf(t.id, res, forbids)
+	if answer.Watermark {
+		answer.GuestName, _ = goapi.Dig(grant.Data, "label").(string)
+	}
+	kit.OK(w, r, answer)
 }
 
 // guestStart answers POST /api/recordings/guest {device_id, kind, format?,

@@ -251,7 +251,8 @@ func (h *handlers) ruleFor(ctx context.Context, t *target) (recordings.Resolved,
 		return res, false, err
 	}
 	if h.policyForbids(ctx, t.id) {
-		return recordings.Resolved{Mode: recordings.ModeOff, Source: "policy", RetentionDays: res.RetentionDays}, true, nil
+		// The watermark stays: it is about the picture, not the recording
+		return recordings.Resolved{Mode: recordings.ModeOff, Source: "policy", RetentionDays: res.RetentionDays, Watermark: res.Watermark}, true, nil
 	}
 	return res, false, nil
 }

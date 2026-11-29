@@ -9,7 +9,11 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../../src/lib/api/client.ts';
 import type { Recording } from '../../../src/lib/api/recordings.ts';
 
-let rule = { must_record: false, may_record: true, mode: 'on_request' };
+let rule: { must_record: boolean; may_record: boolean; mode: string; watermark?: boolean } = {
+	must_record: false,
+	may_record: true,
+	mode: 'on_request'
+};
 let ruleError: unknown = null;
 let startError: unknown = null;
 const started: unknown[] = [];
@@ -134,6 +138,15 @@ describe('the rule before a session opens', () => {
 		expect(err).toBeInstanceOf(tap.RecordingUnavailable);
 		expect((err as InstanceType<typeof tap.RecordingUnavailable>).reason).toBe('recording_storage_full');
 		expect((err as Error).message).toBe('The recording storage is full.');
+	});
+
+	test('the rule the session starts under comes back, with the watermark the viewer shows', async () => {
+		rule = { must_record: false, may_record: true, mode: 'on_request', watermark: true };
+		const got = await provider.prepare({ kind: 'screen', deviceId: '1', sessionId: '' });
+		expect(got?.watermark).toBe(true);
+		provider.forgetRules();
+		ruleError = new ApiError('not found', 404);
+		expect(await provider.prepare({ kind: 'screen', deviceId: '1', sessionId: '' })).toBeNull();
 	});
 
 	test('a rule the server cannot answer refuses the session, a device it does not know does not', async () => {

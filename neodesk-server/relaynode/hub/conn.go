@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"errors"
 	"sync"
 	"time"
 
@@ -19,6 +20,11 @@ type nodeConn struct {
 	mu   sync.Mutex
 	acks map[uint64]chan wire.Ack
 
+	// welcomed closes once the welcome went out. The connection counts as
+	// online from just before, so a node that opens a forward as soon as
+	// it reads the welcome finds itself online; frames for it wait here,
+	// so the welcome stays its first frame.
+	welcomed  chan struct{}
 	done      chan struct{}
 	closeOnce sync.Once
 }
@@ -39,8 +45,23 @@ func (nc *nodeConn) closeWith(m wire.Message) {
 	})
 }
 
+var errNotWelcomed = errors.New("relaynode: the node was not welcomed in time")
+
+// write sends m once the welcome went out, within timeout in all.
+func (nc *nodeConn) write(m wire.Message, timeout time.Duration) error {
+	start := time.Now()
+	select {
+	case <-nc.welcomed:
+	case <-nc.done:
+		return errNotWelcomed
+	case <-time.After(timeout):
+		return errNotWelcomed
+	}
+	return nc.c.Write(m, max(timeout-time.Since(start), time.Millisecond))
+}
+
 func (nc *nodeConn) send(m wire.Message) error {
-	err := nc.c.Write(m, writeTimeout)
+	err := nc.write(m, writeTimeout)
 	if err != nil {
 		nc.close()
 	}

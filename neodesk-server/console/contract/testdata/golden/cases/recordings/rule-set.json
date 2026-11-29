@@ -128,7 +128,8 @@
         "scope": "device",
         "scope_id": "contract-device",
         "updated_by": "e2e_global_admin",
-        "updated_ms": 0
+        "updated_ms": 0,
+        "watermark": ""
        }
       ]
      },
@@ -177,7 +178,8 @@
         "scope": "device",
         "scope_id": "contract-device",
         "updated_by": "e2e_super_admin",
-        "updated_ms": 0
+        "updated_ms": 0,
+        "watermark": ""
        }
       ]
      },
@@ -226,7 +228,8 @@
         "scope": "device",
         "scope_id": "contract-device",
         "updated_by": "e2e_admin",
-        "updated_ms": 0
+        "updated_ms": 0,
+        "watermark": ""
        }
       ]
      },

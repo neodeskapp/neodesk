@@ -11891,7 +11891,13 @@
     "declined": "La sessione non è partita: sarebbe stata registrata.",
     "state_unrecorded": "Non registrata: il computer non consente la registrazione",
     "guest_record": "Registra le sessioni di questo link",
-    "guest_record_hint": "Dove un dispositivo viene registrato su richiesta. I dispositivi registrati sempre lo sono comunque; l'ospite viene avvisato prima che la sessione inizi."
+    "guest_record_hint": "Dove un dispositivo viene registrato su richiesta. I dispositivi registrati sempre lo sono comunque; l'ospite viene avvisato prima che la sessione inizi.",
+    "watermark": "Filigrana",
+    "watermark_on": "Filigrana attiva",
+    "watermark_off": "Filigrana disattivata",
+    "watermark_inherit": "Filigrana dalla regola più ampia",
+    "watermark_guest": "Ospite",
+    "watermark_help": "Filigrana attiva: NeoDesk Viewer nel browser mostra il nome della persona collegata, l'ora e l'ID del dispositivo sopra l'immagine e nelle sue registrazioni, e non si può nascondere. Un dispositivo segue la propria regola, altrimenti quella dei suoi gruppi (attiva vince), altrimenti quella della sua organizzazione, altrimenti quella di tutto il server. Senza regola è disattivata."
   },
   "channels": {
     "msg": {
