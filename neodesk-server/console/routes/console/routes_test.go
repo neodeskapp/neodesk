@@ -424,6 +424,8 @@ var (
 		"sites": "sites",
 		// Recordings kept on the server: the page and its settings tab
 		"recordings": "recordings", "settings:recordings": "recordings",
+		// Outgoing webhooks and notification channels
+		"settings:integrations": "integrations",
 	}
 	// changedPages stay in the navigation with another address, label,
 	// keywords and tab: the comparison keeps the page and its place and

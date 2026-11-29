@@ -29,6 +29,8 @@ export const TAB_TERMS: Readonly<Record<string, string>> = {
 	quicksupport: 'quick support schnellhilfe feedback rückmeldung survey umfrage',
 	recordings:
 		'recording recordings record video session playback retention s3 minio bucket aufzeichnung aufzeichnungen aufnahme aufbewahrung speicher',
+	integrations:
+		'integrations integrationen webhook webhooks http post callback events ereignisse signature signatur hmac notification channels benachrichtigung kanäle slack teams discord ntfy gotify pushover',
 	'server-config-files': 'server advanced erweitert expert config konfiguration dateien',
 	policies: 'policy policies organization richtlinie richtlinien organisation',
 	permissions: 'role roles permission rights access rolle rollen berechtigung rechte zugriff'

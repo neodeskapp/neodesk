@@ -52,7 +52,7 @@ const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
 			a
 		),
 	settings: (a) =>
-		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy)/.test(
+		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy|integration_)/.test(
 			a
 		)
 };
