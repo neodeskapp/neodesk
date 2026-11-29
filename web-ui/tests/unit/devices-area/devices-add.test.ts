@@ -8,17 +8,26 @@ import { ADD_TABS, addTabs, pickAddTab } from '../../../src/lib/devices-area/add
 const can = (list: string[]) => (p: string) => list.includes(p);
 
 describe('the tabs of Add computers', () => {
-	test('in their order: invites, device tokens, pairing codes, NeoDesk Companion, silent install, manual setup', () => {
-		expect([...ADD_TABS]).toEqual(['invites', 'tokens', 'pairing', 'companion', 'silent-install', 'manual']);
+	test('in their order: invites, device tokens, pairing codes, NeoDesk Companion, silent install, server, manual setup', () => {
+		expect([...ADD_TABS]).toEqual([
+			'invites',
+			'tokens',
+			'pairing',
+			'companion',
+			'silent-install',
+			'server',
+			'manual'
+		]);
 	});
 
 	test('each tab asks what its page asked before', () => {
 		const all = addTabs({ can: () => true, role: 'super_admin' });
-		expect(all).toEqual(['invites', 'tokens', 'pairing', 'companion', 'silent-install', 'manual']);
-		// An operator who approves joins: invites and pairing codes, no tokens, no Companion (admin roles)
+		expect(all).toEqual(['invites', 'tokens', 'pairing', 'companion', 'silent-install', 'server', 'manual']);
+		// An operator who approves joins: invites, pairing codes and a server's invite, no tokens, no Companion (admin roles)
 		expect(addTabs({ can: can(['enrollment.approve']), role: 'operator' })).toEqual([
 			'invites',
 			'pairing',
+			'server',
 			'manual'
 		]);
 		expect(addTabs({ can: can(['enrollment.manage']), role: 'admin' })).toEqual([

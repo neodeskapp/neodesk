@@ -91,7 +91,7 @@ import { appLink, APP_NAMES, type DesktopApp } from '#lib/util/app-links.ts';
 import { ICONS } from '#lib/util/display.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
-import { OFFER_ACCESS_POLICY, deviceLabel, isMesh, watchable, type DeviceLike } from './model.ts';
+import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
 
 export type { DeviceLike } from './model.ts';
@@ -135,6 +135,9 @@ export const may = {
 		!d.soft_deleted &&
 		(d.remote_target ? !d.disabled && can('remote_target.connect') : can('device.connect')),
 	connectApp: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.connect'),
+	/** A terminal and its files on a device without a desktop (A282) */
+	shell: (d: DeviceLike) => !d.soft_deleted && isHeadless(d) && can('device.shell'),
+	shellUser: (d: DeviceLike) => !d.soft_deleted && isHeadless(d) && can('device.edit') && can('device.shell'),
 	guestLink: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('guest.create'),
 	edit: (d: DeviceLike) => !d.soft_deleted && can('device.edit'),
 	editTarget: (d: DeviceLike) => !!d.remote_target && can('remote_target.edit'),
@@ -218,6 +221,30 @@ export async function connectInBrowser(d: DeviceLike): Promise<boolean> {
 	}
 	await open(d.id);
 	return true;
+}
+
+/**
+ * A terminal session in the viewer, inside the console, on a device
+ * without a desktop; with files, the file sheet opens once it's in
+ */
+export async function openTerminal(d: DeviceLike, opts: { files?: boolean } = {}): Promise<boolean> {
+	if (!may.shell(d)) return false;
+	try {
+		const query = opts.files ? '?session=terminal&panel=files' : '?session=terminal';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- link() adds the base
+		await goto(link(sessionPath(d.id) + query));
+	} finally {
+		if (devicePanel.id) closeDevice();
+	}
+	return true;
+}
+
+/** Changes the account a device without a desktop runs its shell as */
+export async function changeShellUser(d: DeviceLike): Promise<boolean> {
+	if (!may.shellUser(d)) return false;
+	const done = await ask('shell-user', { device: d });
+	if (done) devicesChanged(d.id);
+	return done === true;
 }
 
 /** Hand the ID to the desktop app on this computer: NeoDesk Desktop, or stock RustDesk when asked for */
@@ -1082,12 +1109,19 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 	}
 
 	const connect: MenuEntry[] = [];
-	if (canConnect)
+	const headless = isHeadless(d);
+	if (headless && may.shell(d)) {
+		connect.push(
+			item('shell-terminal', tf('headless.terminal', 'Terminal'), ICONS.terminal, () => openTerminal(d)),
+			item('shell-files', tf('headless.files', 'Files'), ICONS.files, () => openTerminal(d, { files: true }))
+		);
+	}
+	if (canConnect && !headless)
 		connect.push(item('web-remote', t('actions.web_remote'), ICONS.connect, () => connectInBrowser(d)));
-	if (can('guest.create'))
+	if (can('guest.create') && !headless)
 		connect.push(item('guest-access', t('guest_access.menu'), ICONS.guest_link, () => createGuestLink([d])));
 	const viewers: MenuEntry[] = [];
-	if (canConnect) {
+	if (canConnect && !headless) {
 		viewers.push(item('cdap-viewer', t('actions.cdap_viewer'), ICONS.snapshot, () => openSnapshotViewer(d)));
 		const open = (app: DesktopApp) => t('actions.open_in_app', { app: APP_NAMES[app] });
 		viewers.push(

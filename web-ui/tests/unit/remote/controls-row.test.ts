@@ -121,6 +121,32 @@ describe('remote viewer controls', () => {
 		expect(screen.queryByTitle('Stop recording')).toBeNull();
 	});
 
+	test('a terminal session gets Files, More and Disconnect, and none of the screen controls', () => {
+		const d = {
+			success: true,
+			deviceId: '245884134',
+			device: { name: 'db-1', platform: 'Linux' },
+			capabilities: { transport: 'rd' },
+			serverPubKey: 'KEY',
+			connection: null,
+			guestToken: '',
+			mockRemote: null,
+			user: { id: 1, name: 'demo_ui_admin' },
+			csrfToken: ''
+		} as ViewerData;
+		const v = new Viewer({ data: d, onleave: () => {} });
+		v.open(d.deviceId, d.device.name, d.device.platform, { kind: 'terminal' });
+		render(ControlsRow, { viewer: v, id: 'ctl' });
+		for (const gone of ['Keyboard', 'Settings', 'Chat']) expect(button(gone), gone).toBeNull();
+		for (const kept of ['Files', 'More', 'Disconnect']) expect(button(kept), kept).toBeInTheDocument();
+		// Disconnect ends the shell through its panel
+		const stop = vi.fn();
+		v.sessions[0]!.terminalStop = stop;
+		v.disconnect();
+		expect(stop).toHaveBeenCalledOnce();
+		expect(v.sessions[0]!.endedBy).toBe('user');
+	});
+
 	test('view only shows in the bar while it is on, and a click there turns it off', async () => {
 		const v = streamingViewer({ transport: 'rd' });
 		render(ControlsRow, { viewer: v, id: 'ctl' });

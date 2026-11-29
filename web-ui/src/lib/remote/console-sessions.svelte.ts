@@ -89,7 +89,8 @@ export class ConsoleSessions {
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once here
 			const q = new URLSearchParams(search);
 			this.viewer.open(data.deviceId, data.device.name, data.device.platform, {
-				filesOnConnect: q.get('panel') === 'files'
+				filesOnConnect: q.get('panel') === 'files',
+				kind: q.get('session') === 'terminal' ? 'terminal' : 'screen'
 			});
 			return 'opened';
 		} catch (err) {

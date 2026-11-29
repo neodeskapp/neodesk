@@ -699,7 +699,7 @@ describe('the file transfer session asks for a second factor', () => {
 			silent.f._handleLoginResponse(LoginResponse.fromObject({ error: '2FA Required' }));
 			silent.f.submit2FA('123456');
 			await vi.advanceTimersByTimeAsync(30_000);
-			expect(silent.outcome()).toBe('File transfer login timeout (30s)');
+			expect(silent.outcome()).toBe('900100012 did not answer in time.');
 		} finally {
 			vi.useRealTimers();
 		}

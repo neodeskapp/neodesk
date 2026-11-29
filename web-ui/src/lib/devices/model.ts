@@ -63,6 +63,7 @@ const TYPE_LABELS: Record<string, string> = {
 	'neodesk-companion': 'NeoDesk Companion',
 	// The Companion's type before the rename
 	'neodesk-support': 'NeoDesk Companion',
+	'neodesk-headless': 'NeoDesk Headless',
 	rustdesk: 'RustDesk',
 	rdp: 'RDP',
 	vnc: 'VNC',
@@ -86,6 +87,14 @@ export function typeLabel(type: string | null | undefined, t: (key: string) => s
 	if (TYPE_KEYS[k]) return t(TYPE_KEYS[k]);
 	const words = k.replace(/[_-]+/g, ' ').trim();
 	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * NeoDesk Headless, the service-only app of servers without a desktop
+ * (A282): it takes terminal and file sessions, no screen session
+ */
+export function isHeadless(d: DeviceLike): boolean {
+	return !d.remote_target && String(d.device_type ?? '').toLowerCase() === 'neodesk-headless';
 }
 
 export function isMesh(d: DeviceLike): boolean {

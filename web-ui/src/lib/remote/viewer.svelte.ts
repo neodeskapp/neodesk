@@ -87,6 +87,7 @@ import { ScreenRecorder } from './recording/screen.ts';
 import { prepare, ruleOf, takePrepared, unavailable } from './recording/provider.ts';
 import { RecordingUnavailable, type SessionKind } from './recording/tap.ts';
 import type { RecordingUpload } from './recording/upload.ts';
+import type { TerminalFiles } from './terminal/files.ts';
 import {
 	classifyEnd,
 	detailRows,
@@ -386,6 +387,18 @@ export class ViewerSession {
 	recordStarting = false;
 	touch: TouchInput | null = null;
 
+	/**
+	 * A screen session, or a terminal session with a device without a
+	 * desktop (A282): a shell in the console's terminal, and its files
+	 */
+	kind = $state<'screen' | 'terminal'>('screen');
+	/** The device password typed for a terminal session, '' to let the server vouch */
+	terminalPassword = '';
+	/** The files of a terminal session, made when the sheet first opens */
+	terminalFiles: TerminalFiles | null = null;
+	/** Ends a terminal session's shell (its panel sets it): Disconnect in the bar */
+	terminalStop: (() => void) | null = null;
+
 	constructor(deviceId: string, name: string, platform: string, prefs: ViewerPrefs) {
 		this.deviceId = deviceId;
 		this.deviceName = name && name !== deviceId ? name : '';
@@ -508,10 +521,71 @@ export class Viewer {
 		return this.sessions.map((s) => s.deviceId);
 	}
 
+	/* ── Terminal sessions (A282) ── */
+
+	/** What a terminal session's connection needs (remote/terminal/connect.ts) */
+	terminalConnection(s: ViewerSession): {
+		deviceId: string;
+		serverPubKey?: string;
+		connection?: unknown;
+		myName: string;
+	} {
+		return {
+			deviceId: s.deviceId,
+			serverPubKey: this.data.serverPubKey,
+			connection: this.data.connection,
+			myName: this.data.user?.name || 'NeoDesk Web'
+		};
+	}
+
+	/** The file sheet of a terminal session, on a file connection of its own */
+	private async openTerminalFiles(
+		s: ViewerSession,
+		files: NonNullable<ReturnType<typeof fileSheet>>
+	): Promise<void> {
+		if (!s.terminalFiles) {
+			const { TerminalFiles } = await import('./terminal/files.ts');
+			s.terminalFiles ??= new TerminalFiles({
+				deviceId: s.deviceId,
+				serverPubKey: this.data.serverPubKey,
+				connection: this.data.connection,
+				myName: this.data.user?.name || 'NeoDesk Web',
+				password: () => s.terminalPassword
+			});
+		}
+		if (s.closed) return;
+		this.sheet = 'files';
+		files.open({ deviceId: s.deviceId, client: s.terminalFiles });
+		files._el?.querySelector<HTMLElement>('.ft-modal-close')?.focus();
+		this.resize();
+	}
+
+	/** A terminal session's state as its tab shows it */
+	terminalState(s: ViewerSession, state: 'loading' | 'connecting' | 'open' | 'closed' | 'error'): void {
+		if (state === 'open') {
+			s.view = 'streaming';
+			s.everStreamed = true;
+			s.connectedAt ??= Date.now();
+			if (this.openFilesOnConnect && this.isActive(s)) {
+				this.openFilesOnConnect = false;
+				this.openSheet('files');
+			}
+		} else if (state === 'closed' || state === 'error') {
+			s.view = 'ended';
+		} else {
+			s.view = 'connecting';
+		}
+	}
+
 	/* ── Opening and closing tabs ── */
 
 	/** A new tab (or the existing one) for a device */
-	open(deviceId: string, name = '', platform = '', opts: { filesOnConnect?: boolean } = {}): void {
+	open(
+		deviceId: string,
+		name = '',
+		platform = '',
+		opts: { filesOnConnect?: boolean; kind?: 'screen' | 'terminal' } = {}
+	): void {
 		if (!peerAllowed(this.data.capabilities, this.data.deviceId, deviceId)) {
 			console.warn('Guest access: refused session outside allowlist', deviceId);
 			return;
@@ -524,6 +598,10 @@ export class Viewer {
 		if (opts.filesOnConnect) this.openFilesOnConnect = true;
 		const s = new ViewerSession(deviceId, name, platform, loadPrefs(this.userId));
 		s.display = loadDisplayPrefs(this.userId, deviceId);
+		if (opts.kind === 'terminal' && this.transport === 'rd') {
+			s.kind = 'terminal';
+			s.started = true;
+		}
 		if (!videoDecodingSupported()) {
 			const insecure =
 				location.protocol === 'http:' &&
@@ -744,6 +822,8 @@ export class Viewer {
 		} catch {
 			/* gone already */
 		}
+		s.terminalFiles?.close();
+		s.terminalFiles = null;
 		const files = fileSheet();
 		if (files?.isOpen() && files._session && (files._session as { deviceId?: string }).deviceId === deviceId)
 			files.close();
@@ -817,6 +897,12 @@ export class Viewer {
 	/** Disconnect (controls row): the session ends by you */
 	disconnect(): void {
 		const s = this.active;
+		// A terminal session has no screen client: its panel ends the shell
+		if (s?.kind === 'terminal') {
+			s.endedBy = 'user';
+			s.terminalStop?.();
+			return;
+		}
 		if (!s?.client) return;
 		s.endedBy = 'user';
 		s.client.disconnect();
@@ -2375,6 +2461,10 @@ export class Viewer {
 		if (name === 'files') {
 			if (!s.allowed.file) {
 				toast.warning(tf('remote.feature_off', 'This is turned off for your account on this server.'));
+				return;
+			}
+			if (s.kind === 'terminal') {
+				if (files) void this.openTerminalFiles(s, files);
 				return;
 			}
 			if (!s.client?.fileTransfer && this.transport !== 'cdap') {

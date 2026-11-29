@@ -13,7 +13,7 @@ const tabs = (page: import('@playwright/test').Page) => page.getByRole('tablist'
 test.describe('as a super admin', () => {
 	test.use({ role: 'super_admin' });
 
-	test('one entry under Devices, six tabs, the Add a computer button stays on All devices', async ({
+	test('one entry under Devices, seven tabs, the Add a computer button stays on All devices', async ({
 		page
 	}) => {
 		await page.goto(`${UI}/devices`);
@@ -31,11 +31,26 @@ test.describe('as a super admin', () => {
 			'Pairing codes',
 			'NeoDesk Companion',
 			'Silent install',
+			'Server',
 			'Manual setup'
 		]);
 		await tabs(page).filter({ hasText: 'Device tokens' }).click();
 		await expect(page).toHaveURL(/\/devices\/add\?tab=tokens$/);
 		await expect(page.locator('.tokens-page')).toBeVisible();
+	});
+
+	test('Server: an invite link gives the join command with the shell account', async ({ page }) => {
+		await page.goto(`${UI}/devices/add?tab=server`);
+		await expect(page.getByRole('heading', { name: 'Install NeoDesk Headless' })).toBeVisible();
+		await page.getByLabel('Account').fill('ops user');
+		await expect(page.getByText('Type an account name such as ops, without spaces.')).toBeVisible();
+		await page.getByLabel('Account').fill('ops');
+		await page.getByRole('button', { name: 'Make an invite link' }).click();
+		const join = page.locator('pre, code').filter({ hasText: 'neodesk --join' }).first();
+		await expect(join).toContainText(/sudo neodesk --join \S+\/join\/\S+ --shell-user ops/);
+		await expect(page.locator('pre, code').filter({ hasText: 'neodesk --enroll' }).first()).toContainText(
+			'--shell-user ops'
+		);
 	});
 
 	test('Silent install: the command appears once a token is entered', async ({ page }) => {

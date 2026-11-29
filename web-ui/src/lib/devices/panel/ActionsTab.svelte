@@ -149,6 +149,24 @@
 			icon: ICONS.groups,
 			go: () => actions.manageGroups(d)
 		},
+		'shell-terminal': {
+			label: tf('headless.terminal', 'Terminal'),
+			desc: tf('headless.terminal_desc', 'A shell on this server, as the account it names'),
+			icon: ICONS.terminal,
+			go: () => actions.openTerminal(d)
+		},
+		'shell-files': {
+			label: tf('headless.files', 'Files'),
+			desc: tf('headless.files_desc', 'The files of this server, with the rights of its shell account'),
+			icon: ICONS.files,
+			go: () => actions.openTerminal(d, { files: true })
+		},
+		'shell-user': {
+			label: tf('headless.shell_user_title', 'Shell user'),
+			desc: tf('headless.shell_user_desc', 'The account terminal and file sessions run as'),
+			icon: ICONS.terminal,
+			go: () => actions.changeShellUser(d)
+		},
 		'access-policy': {
 			label: t('devices.access_policy'),
 			desc: t('devices.access_policy_desc'),

@@ -682,6 +682,13 @@ export class FileTransferModal {
 			this._updateDropzoneTarget();
 			this._updateRemoteHiddenButton();
 		});
+		on('file_browse_error', (data: { error?: string }) => {
+			const why = String(data?.error || '').trim();
+			const words = t('remote.file_folder_refused', "The remote computer didn't open this folder: {error}");
+			this._renderRemoteError(
+				why ? words.replace('{error}', why) : t('remote.file_timeout', 'Remote device did not respond.')
+			);
+		});
 		on('file_browse_timeout', () => {
 			this._renderRemoteError(t('remote.file_timeout', 'Remote device did not respond.'));
 			this._setDropzoneEnabled(false);

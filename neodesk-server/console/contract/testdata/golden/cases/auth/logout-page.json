@@ -68,8 +68,8 @@
    "body": {
     "kind": "bytes",
     "type": "text/html",
-    "length": 2987,
-    "sha256": "74e200a0704bca9dbfe95c27bd7ff87c0ddd09c03437dc6ba756898ece31ff2e",
+    "length": 2926,
+    "sha256": "9117db5636319574d05f5366fb860e7b3bae373e2a73e0f25b94800824e9cf60",
     "head": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\" data-theme-mode=\"system\">\n\t<head><meta name=\"bd-error\" content=\"500\" data-title=\"Logout requires POST\" data-message=\"Signing out changed to a POST request for CSRF protection. Use the sign-out button in the panel.\">\n\t\t<meta charset=\"utf-8\""
    }
   }

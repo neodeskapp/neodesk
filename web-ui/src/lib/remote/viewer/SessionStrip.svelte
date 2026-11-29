@@ -37,6 +37,7 @@
 					}}
 				>
 					<span class="tab-dot status is-{st.tone}" aria-hidden="true"></span>
+					{#if s.kind === 'terminal'}<Icon name="terminal" />{/if}
 					<span class="strip-label">{s.label}</span>
 					<span class="sr-only">, {st.label}</span>
 				</a>

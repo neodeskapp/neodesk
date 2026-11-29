@@ -310,3 +310,24 @@ describe('a download and the sheet listing', () => {
 		]);
 	});
 });
+
+describe('a folder the device refuses', () => {
+	test('says why at once instead of timing out, and a transfer error stays a transfer error', async () => {
+		vi.useFakeTimers();
+		const t = await setup();
+		t.ft.browseDir('/root');
+		// The device answers a listing it can't read with an error of job 0
+		t.respond({ error: { id: 0, error: 'Permission denied (os error 13)', fileNum: -1 } });
+		expect(t.named('file_browse_error')).toEqual([
+			{ path: '/root', error: 'Permission denied (os error 13)' }
+		]);
+		vi.advanceTimersByTime(6000);
+		expect(t.named('file_browse_timeout')).toEqual([]);
+		expect(t.named('file_transfer_error')).toEqual([]);
+
+		// Without a listing pending, an error is a transfer's
+		t.respond({ error: { id: 7, error: 'Disk full', fileNum: 0 } });
+		expect(t.named('file_browse_error')).toHaveLength(1);
+		expect(t.named('file_transfer_error')).toEqual([expect.objectContaining({ id: 7, error: 'Disk full' })]);
+	});
+});

@@ -2,6 +2,7 @@
  * NeoDesk Web Remote — dedicated FILE_TRANSFER relay connection.
  * RustDesk peers only handle FileAction on ConnType::FILE_TRANSFER sessions.
  */
+import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { RDConnection } from './connection.ts';
 import { RDConnectionParams } from './connection-params.ts';
 import { RDCrypto, type LoginAnswer } from './crypto.ts';
@@ -33,6 +34,8 @@ interface RendezvousAnswer {
 	relayServer?: string;
 	uuid?: string;
 	pk?: Uint8Array | null;
+	/** The caller secret signal handed this initiator (RelayResponse.nd_caller_secret) */
+	callerSecret?: string;
 }
 
 /** err.message or err.stack as the JS read them: undefined when the caught value has none */
@@ -63,6 +66,15 @@ export class RDFileConnection {
 	_rendezvousTimeoutMs: number;
 	_signalRelayTimeoutMs: number;
 	_pendingPassword?: string | LoginAnswer;
+	/** The caller secret of this relay session, which the login carries */
+	_callerSecret = '';
+	/**
+	 * The caller's ID in this connection's logins: one per connection, because
+	 * the device latches the first login's ID and kind and refuses a second
+	 * login that differs (a login without a password goes out after the
+	 * signed ID and again when the device sends its Hash)
+	 */
+	readonly _myId = Date.now().toString(36);
 
 	constructor(opts: RDFileConnectionOptions = { deviceId: '' }) {
 		if (!opts.deviceId) throw new Error('deviceId required');
@@ -129,7 +141,8 @@ export class RDFileConnection {
 		}
 	}
 
-	_connType() {
+	/** The connection type of the punch and relay requests; a terminal connection gives its own */
+	_connType(): number {
 		return this.proto.enums.ConnType.values.FILE_TRANSFER;
 	}
 
@@ -199,6 +212,7 @@ export class RDFileConnection {
 				throw new Error(rendezvousResponse.error);
 			}
 			this._peerSignedPk = rendezvousResponse.pk || null;
+			this._callerSecret = rendezvousResponse.callerSecret || '';
 
 			let relayUUID = rendezvousResponse.uuid || '';
 			let relayServer = rendezvousResponse.relayServer || '';
@@ -213,6 +227,7 @@ export class RDFileConnection {
 				if (relayConfirm.error) throw new Error(relayConfirm.error);
 				relayUUID = relayConfirm.uuid || relayUUID;
 				relayServer = relayConfirm.relayServer || relayServer;
+				this._callerSecret = relayConfirm.callerSecret || this._callerSecret;
 				if (relayConfirm.pk) {
 					this._peerSignedPk = relayConfirm.pk;
 				}
@@ -275,7 +290,13 @@ export class RDFileConnection {
 	_armLoginTimeout(): void {
 		this._stopLoginTimeout();
 		this._loginTimer = setTimeout(() => {
-			if (this._loginReject) this._loginReject(new Error('File transfer login timeout (30s)'));
+			// A terminal shows this too: the words name the device, not the kind of session
+			if (this._loginReject)
+				this._loginReject(
+					new Error(
+						tf('remote_viewer.fail_timeout', '{name} did not answer in time.', { name: this.deviceId })
+					)
+				);
 		}, 30000);
 	}
 
@@ -290,19 +311,34 @@ export class RDFileConnection {
 		this._setState('authenticating');
 		const salt = this._loginSalt || '';
 		const challenge = this._loginChallenge || '';
-		// A session that signed in with an answer asks it again for this question
+		// A session that signed in with an answer asks it again for this question.
+		// No password goes as no bytes, as the screen session sends it: the
+		// device then asks the server to vouch or asks for its password, where
+		// the hash of an empty password is a wrong password
 		const hash =
 			typeof password === 'function'
 				? await password(salt, challenge)
-				: await this.crypto.hashPassword(password, salt, challenge);
+				: password === ''
+					? new Uint8Array(0)
+					: await this.crypto.hashPassword(password, salt, challenge);
 		if (!hash) throw new Error('The device password could not be answered');
-		const loginReq = this.proto.buildFileTransferLoginRequest(hash, {
+		this._sendPeerMessageRaw(this._loginRequest(hash));
+	}
+
+	/** The login of this connection's kind; a terminal connection gives its own */
+	_loginRequest(hash: Uint8Array): MessageInit {
+		return this.proto.buildFileTransferLoginRequest(hash, {
 			username: this.deviceId,
-			myId: 'neodesk-web-ft-' + Date.now().toString(36),
+			myId: 'neodesk-web-ft-' + this._myId,
 			myName: this.opts.myName || 'NeoDesk Web',
-			showHidden: false
+			showHidden: false,
+			callerSecret: this._callerSecret
 		});
-		this._sendPeerMessageRaw(loginReq);
+	}
+
+	/** Messages of another kind of session: true when handled */
+	_handleOther(_msg: Message): boolean {
+		return false;
 	}
 
 	submit2FA(code: string): void {
@@ -371,7 +407,8 @@ export class RDFileConnection {
 								resolve({
 									relayServer: rr.relayServer || '',
 									uuid: rr.uuid || '',
-									pk: rr.pk || null
+									pk: rr.pk || null,
+									callerSecret: rr.ndCallerSecret || ''
 								});
 							}
 							return;
@@ -410,7 +447,8 @@ export class RDFileConnection {
 								resolve({
 									relayServer: rr.relayServer || '',
 									uuid: rr.uuid || '',
-									pk: rr.pk || null
+									pk: rr.pk || null,
+									callerSecret: rr.ndCallerSecret || ''
 								});
 							}
 							return;
@@ -495,6 +533,24 @@ export class RDFileConnection {
 	}
 
 	_dispatchMessage(msg: Message): void {
+		// The device's TestDelay goes back as it came, as the screen session
+		// answers it: the device closes a connection it heard nothing from for
+		// 30 seconds, and the relay one that sent nothing that long, so an
+		// idle terminal or file session would end there
+		if (msg.testDelay) {
+			if (!msg.testDelay.fromClient) {
+				this._sendPeerMessageRaw({
+					testDelay: {
+						time: msg.testDelay.time,
+						fromClient: false,
+						lastDelay: msg.testDelay.lastDelay || 0,
+						targetBitrate: msg.testDelay.targetBitrate || 0
+					}
+				});
+			}
+			return;
+		}
+		if (this._handleOther(msg)) return;
 		if (msg.hash) {
 			this._loginChallenge = msg.hash.challenge || '';
 			this._loginSalt = msg.hash.salt || '';

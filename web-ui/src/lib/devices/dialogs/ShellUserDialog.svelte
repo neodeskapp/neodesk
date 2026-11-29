@@ -1,0 +1,99 @@
+<!--
+  The account a device without a desktop runs its shell as (A283): the
+  one it was joined with, or one set here. Empty goes back to the join's.
+  Root only on a device joined to take root; the server says so.
+-->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Dialog from '#lib/ui/Dialog.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import { ApiError } from '#lib/api/client.ts';
+	import { getShell, setShellUser, type ShellState } from '#lib/api/shell.ts';
+	import { deviceLabel, type DeviceLike } from '../model.ts';
+
+	let { device, settle }: { device: DeviceLike; settle: (done: true | null) => void } = $props();
+
+	const formId = $props.id();
+	let shell = $state<ShellState | null>(null);
+	let user = $state('');
+	let busy = $state(false);
+	let problem = $state('');
+
+	onMount(() => {
+		getShell(device.id)
+			.then((st) => {
+				shell = st;
+				user = st.console_user;
+			})
+			.catch(() => (problem = tf('headless.shell_unreadable', 'Could not read the shell settings.')));
+	});
+
+	function refusal(err: unknown): string {
+		const code =
+			err instanceof ApiError ? String((err.data as { error?: unknown } | undefined)?.error ?? '') : '';
+		if (code === 'root_not_allowed')
+			return tf(
+				'headless.root_not_allowed',
+				"This computer doesn't run a shell as root. Join it again with --shell-user root to allow it."
+			);
+		if (code === 'invalid_user')
+			return tf('headless.invalid_user', 'Type an account name such as ops, without spaces.');
+		return err instanceof Error && err.message ? err.message : tf('errors.server_error', 'Server error');
+	}
+
+	async function submit(e: SubmitEvent) {
+		e.preventDefault();
+		busy = true;
+		problem = '';
+		try {
+			await setShellUser(device.id, user.trim());
+			settle(true);
+		} catch (err) {
+			problem = refusal(err);
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<Dialog title={tf('headless.shell_user_title', 'Shell user')} onclose={() => settle(null)}>
+	<form id={formId} onsubmit={submit} novalidate>
+		<p class="effect">
+			{tf(
+				'headless.shell_user_effect',
+				'Terminal and file sessions on {device} run with the rights of this account.',
+				{ device: deviceLabel(device) }
+			)}
+		</p>
+		{#if shell}
+			<p class="effect">
+				{shell.reported_user
+					? tf('headless.shell_user_joined', 'Joined with: {user}', { user: shell.reported_user })
+					: tf('headless.shell_user_joined_none', 'Joined without a shell user.')}
+			</p>
+		{/if}
+		<Field
+			label={tf('headless.shell_user_label', 'Account')}
+			hint={tf('headless.shell_user_hint', 'Leave empty to use the account the computer was joined with.')}
+		>
+			{#snippet children(f)}
+				<Input {...f} bind:value={user} maxlength={64} autocomplete="off" spellcheck="false" />
+			{/snippet}
+		</Field>
+		{#if problem}<Notice tone="danger">{problem}</Notice>{/if}
+	</form>
+	{#snippet footer()}
+		<Button onclick={() => settle(null)}>{tf('actions.cancel', 'Cancel')}</Button>
+		<Button variant="primary" type="submit" form={formId} {busy}>{tf('actions.save', 'Save')}</Button>
+	{/snippet}
+</Dialog>
+
+<style>
+	.effect {
+		margin: 0 0 var(--space-3);
+	}
+</style>
