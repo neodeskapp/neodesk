@@ -41,7 +41,8 @@
       "must_record": true,
       "policy_forbids": false,
       "retention_days": 90,
-      "source": "guest_link"
+      "source": "guest_link",
+      "watermark": false
      },
      "success": true
     }

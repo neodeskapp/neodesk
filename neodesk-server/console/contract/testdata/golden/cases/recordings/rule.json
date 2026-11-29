@@ -120,7 +120,8 @@
       "must_record": false,
       "policy_forbids": false,
       "retention_days": 90,
-      "source": "default"
+      "source": "default",
+      "watermark": false
      },
      "success": true
     }
