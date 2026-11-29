@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.25] — 2026-11-29
+
 ### Added
 - Prometheus: Settings, General shows the metrics settings the server
   started with, read-only: each group's switch, the buckets, the
@@ -715,3 +722,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.22]: https://github.com/neodeskapp/neodesk/compare/v3.6.21...v3.6.22
 [3.6.23]: https://github.com/neodeskapp/neodesk/compare/v3.6.22...v3.6.23
 [3.6.24]: https://github.com/neodeskapp/neodesk/compare/v3.6.23...v3.6.24
+[3.6.25]: https://github.com/neodeskapp/neodesk/compare/v3.6.24...v3.6.25
