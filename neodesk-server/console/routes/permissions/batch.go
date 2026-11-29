@@ -102,6 +102,9 @@ func (h *handlers) batch(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, err.Error())
 		return
 	}
+	if h.changeCustom(w, r, role, changes, true) {
+		return
+	}
 	stored := h.api.ListRolePermissionOverrides(r.Context(), role)
 	if failedCall(w, r, stored, "Failed to read role permissions") {
 		return

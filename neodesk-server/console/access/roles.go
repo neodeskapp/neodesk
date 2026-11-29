@@ -59,6 +59,10 @@ type RoleInfo struct {
 	IsSuperAdmin  bool     `json:"is_super_admin"`
 	IsServerLevel bool     `json:"is_server_level"`
 	Permissions   []string `json:"permissions"`
+	// Custom marks a custom role, with what the console calls it.
+	Custom      bool   `json:"custom,omitempty"`
+	Label       string `json:"label,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
 // RoleList is the answer to "list roles": the roles with their built-in
@@ -77,11 +81,9 @@ type RoleOverride struct {
 }
 
 // listedRoles are the roles the role list and the override list cover:
-// every role that takes overrides.
-var listedRoles = []string{
-	auth.RoleSuperAdmin, auth.RoleAdmin, auth.RoleServerAdmin,
-	auth.RoleGlobalAdmin, auth.RoleOperator, auth.RoleViewer, auth.RoleGuestIssuer, auth.RolePro,
-}
+// every role that takes overrides, the custom roles after the built-in
+// ones.
+func listedRoles() []string { return auth.AssignableRoles() }
 
 var safeAPISegment = regexp.MustCompile(`^[a-zA-Z0-9._:@%+-]{1,256}$`)
 
@@ -118,13 +120,14 @@ type FixedPermission struct {
 // FixedPermissions lists the permissions of a role that the code fixes,
 // in the order of auth.AllPermissions. The super admin roles have none:
 // they have every permission and take no overrides. A role the server
-// does not know has none either.
+// does not know has none either, except a name of the custom role form:
+// a custom role gives no role, also while it is being made.
 func FixedPermissions(role string) []FixedPermission {
-	if auth.IsSuperAdminRole(role) || !auth.ValidRole(role) {
+	if auth.IsSuperAdminRole(role) || !auth.ValidRole(role) && !auth.CustomRoleName(role) {
 		return nil
 	}
 	givesARole := false
-	for _, target := range listedRoles {
+	for _, target := range listedRoles() {
 		givesARole = givesARole || auth.CanAssignRole(role, target)
 	}
 	var out []FixedPermission
@@ -219,16 +222,31 @@ func (s *DBRoleSource) RolePermissions(_ context.Context, role string) ([]string
 	return append(out, extra...), nil
 }
 
-// ListRoles returns the listed roles with their built-in permissions.
-func (s *DBRoleSource) ListRoles(_ context.Context) (RoleList, error) {
-	list := RoleList{Roles: make([]RoleInfo, 0, len(listedRoles)), AllPermissions: auth.AllPermissions}
-	for _, role := range listedRoles {
+// ListRoles returns the built-in roles with their built-in permissions,
+// then the custom roles with the permissions they have.
+func (s *DBRoleSource) ListRoles(ctx context.Context) (RoleList, error) {
+	list := RoleList{Roles: make([]RoleInfo, 0, len(auth.BuiltInRoles)), AllPermissions: auth.AllPermissions}
+	for _, role := range auth.BuiltInRoles {
 		list.Roles = append(list.Roles, RoleInfo{
 			Name:          role,
 			Level:         auth.RoleLevel(role),
 			IsSuperAdmin:  auth.IsSuperAdminRole(role),
 			IsServerLevel: auth.IsServerLevel(role),
 			Permissions:   defaultPermissions(role),
+		})
+	}
+	for _, custom := range auth.CustomRoles() {
+		permissions, err := s.RolePermissions(ctx, custom.Name)
+		if err != nil {
+			return RoleList{}, err
+		}
+		list.Roles = append(list.Roles, RoleInfo{
+			Name:        custom.Name,
+			Level:       auth.RoleLevel(custom.Name),
+			Permissions: permissions,
+			Custom:      true,
+			Label:       custom.Label,
+			Description: custom.Description,
 		})
 	}
 	return list, nil
@@ -242,7 +260,7 @@ func (s *DBRoleSource) ListOverrides(_ context.Context, role string) ([]RoleOver
 	if s.store == nil {
 		return out, nil
 	}
-	for _, listed := range listedRoles {
+	for _, listed := range listedRoles() {
 		if role != "" && listed != role {
 			continue
 		}

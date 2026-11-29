@@ -483,6 +483,17 @@ func (s *SQLiteDB) migrateSchema() error {
 			UNIQUE(role, permission)
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_role_permissions_role ON role_permissions(role)`,
+		// Custom roles: their permissions are granted rows in role_permissions
+		`CREATE TABLE IF NOT EXISTS custom_roles (
+			name        TEXT PRIMARY KEY,
+			label       TEXT NOT NULL,
+			description TEXT NOT NULL DEFAULT '',
+			created_at  TEXT NOT NULL DEFAULT '',
+			created_by  TEXT NOT NULL DEFAULT '',
+			updated_at  TEXT NOT NULL DEFAULT '',
+			updated_by  TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_roles_label ON custom_roles(lower(label))`,
 
 		// Audit logs (RustDesk client reporting — API-port consolidation Phase A)
 		`CREATE TABLE IF NOT EXISTS audit_connections (

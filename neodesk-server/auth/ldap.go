@@ -558,6 +558,24 @@ func parseGroupRoleMap(raw string) map[string]string {
 	return result
 }
 
+// RoleMapRoles is every role a group to role map names, known or not, in
+// the order of its entries. The check that a custom role is in use reads
+// the maps with it.
+func RoleMapRoles(raw string) []string {
+	raw = strings.ReplaceAll(raw, "\r\n", "\n")
+	raw = strings.ReplaceAll(raw, "\n", "|")
+	var out []string
+	for _, entry := range strings.Split(raw, "|") {
+		entry = strings.TrimSpace(entry)
+		if idx := strings.LastIndex(entry, "="); idx > 0 {
+			if role := strings.TrimSpace(entry[idx+1:]); role != "" {
+				out = append(out, role)
+			}
+		}
+	}
+	return out
+}
+
 // splitGroupRoleMap is every readable entry of a group to role map, in
 // order.
 func splitGroupRoleMap(raw string) []groupRole {

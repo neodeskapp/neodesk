@@ -36,6 +36,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/panel/role-permissions", h.setOverride, d.RequireAuth, superAdminOnly)
 	r.Post("/api/panel/role-permissions/batch", h.batch, d.RequireAuth, superAdminOnly)
 	r.Delete("/api/panel/role-permissions/{role}/{permission}", h.deleteOverride, d.RequireAuth, superAdminOnly)
+	h.registerCustom(d, superAdminOnly)
 }
 
 // failed is the answer to a call that did not work. The error is what the
@@ -153,7 +154,7 @@ func (h *handlers) setOverride(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, "Missing required fields: role, permission, granted")
 		return
 	}
-	h.change(w, r, jsreq.String(role), jsreq.String(permission), "Failed to set permission",
+	h.change(w, r, jsreq.String(role), jsreq.String(permission), "Failed to set permission", &granted,
 		func(safeRole, safePermission string) *goapi.Object {
 			return h.api.SetRolePermission(r.Context(), safeRole, safePermission, granted)
 		})
@@ -162,7 +163,7 @@ func (h *handlers) setOverride(w http.ResponseWriter, r *http.Request) {
 // deleteOverride answers DELETE /api/panel/role-permissions/{role}/{permission}:
 // the built-in permissions decide again.
 func (h *handlers) deleteOverride(w http.ResponseWriter, r *http.Request) {
-	h.change(w, r, r.PathValue("role"), r.PathValue("permission"), "Failed to delete override",
+	h.change(w, r, r.PathValue("role"), r.PathValue("permission"), "Failed to delete override", nil,
 		func(safeRole, safePermission string) *goapi.Object {
 			return h.api.DeleteRolePermission(r.Context(), safeRole, safePermission)
 		})
@@ -171,8 +172,10 @@ func (h *handlers) deleteOverride(w http.ResponseWriter, r *http.Request) {
 // change checks the two names, makes the call and answers. A name that
 // is no plain word answers 400, a call the API server refused its status
 // and reason, and an error the API server named in a good answer 400;
-// fallback stands in for a reason that is empty.
-func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permission, fallback string, call func(safeRole, safePermission string) *goapi.Object) {
+// fallback stands in for a reason that is empty. A custom role is
+// changed through changeCustom instead, with granted the change (nil
+// for a delete).
+func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permission, fallback string, granted *bool, call func(safeRole, safePermission string) *goapi.Object) {
 	safeRole, err := access.SafeAPIID(role, "role")
 	if err != nil {
 		kit.Fail(w, r, http.StatusBadRequest, err.Error())
@@ -181,6 +184,14 @@ func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permissi
 	safePermission, err := access.SafeAPIID(permission, "permission")
 	if err != nil {
 		kit.Fail(w, r, http.StatusBadRequest, err.Error())
+		return
+	}
+	if auth.IsCustomRole(safeRole) {
+		if !auth.ValidPermission(safePermission) {
+			kit.Fail(w, r, http.StatusBadRequest, "Invalid permission")
+			return
+		}
+		h.changeCustom(w, r, safeRole, []batchChange{{permission: safePermission, granted: granted}}, false)
 		return
 	}
 	result := call(safeRole, safePermission)
