@@ -5471,6 +5471,7 @@
     "schedule_day_help": "I en måned med færre dager sendes rapporten den siste dagen.",
     "schedule_time": "Klokkeslett",
     "schedule_time_help": "I serverens tidssone ({zone}).",
+    "schedule_time_invalid": "Skriv inn et klokkeslett som 08:00.",
     "schedule_period_daily": "Hver e-post dekker dagen før.",
     "schedule_period_weekly": "Hver e-post dekker de sju dagene før.",
     "schedule_period_monthly": "Hver e-post dekker den siste hele måneden.",

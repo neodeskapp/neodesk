@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Với tháng có ít ngày hơn, báo cáo được gửi vào ngày cuối cùng của tháng.",
     "schedule_time": "Giờ trong ngày",
     "schedule_time_help": "Theo múi giờ của máy chủ ({zone}).",
+    "schedule_time_invalid": "Nhập giờ như 08:00.",
     "schedule_period_daily": "Mỗi email gồm dữ liệu của ngày hôm trước.",
     "schedule_period_weekly": "Mỗi email gồm dữ liệu của bảy ngày trước đó.",
     "schedule_period_monthly": "Mỗi email gồm dữ liệu của tháng trọn vẹn gần nhất.",

@@ -5486,6 +5486,7 @@
     "schedule_day_help": "Si le mois compte moins de jours, le rapport part le dernier jour du mois.",
     "schedule_time": "Heure",
     "schedule_time_help": "Dans le fuseau horaire du serveur ({zone}).",
+    "schedule_time_invalid": "Saisissez une heure comme 08:00.",
     "schedule_period_daily": "Chaque e-mail couvre la veille.",
     "schedule_period_weekly": "Chaque e-mail couvre les sept jours précédents.",
     "schedule_period_monthly": "Chaque e-mail couvre le dernier mois complet.",

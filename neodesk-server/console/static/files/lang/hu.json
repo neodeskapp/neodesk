@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Ha a hónap rövidebb, a jelentés a hónap utolsó napján megy ki.",
     "schedule_time": "Időpont",
     "schedule_time_help": "A szerver időzónájában ({zone}).",
+    "schedule_time_invalid": "Adjon meg egy időpontot, például 08:00.",
     "schedule_period_daily": "Minden levél az előző napot tartalmazza.",
     "schedule_period_weekly": "Minden levél az előző hét napot tartalmazza.",
     "schedule_period_monthly": "Minden levél az utolsó teljes hónapot tartalmazza.",

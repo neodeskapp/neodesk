@@ -5465,6 +5465,7 @@
     "schedule_day_help": "V měsíci s méně dny se report odešle poslední den.",
     "schedule_time": "Denní doba",
     "schedule_time_help": "V časovém pásmu serveru ({zone}).",
+    "schedule_time_invalid": "Zadejte čas, například 08:00.",
     "schedule_period_daily": "Každý e-mail pokrývá předchozí den.",
     "schedule_period_weekly": "Každý e-mail pokrývá předchozích sedm dní.",
     "schedule_period_monthly": "Každý e-mail pokrývá poslední celý měsíc.",

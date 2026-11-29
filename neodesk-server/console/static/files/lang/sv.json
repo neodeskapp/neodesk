@@ -5471,6 +5471,7 @@
     "schedule_day_help": "I en månad med färre dagar skickas rapporten på månadens sista dag.",
     "schedule_time": "Tid på dagen",
     "schedule_time_help": "I serverns tidszon ({zone}).",
+    "schedule_time_invalid": "Ange en tid som 08:00.",
     "schedule_period_daily": "Varje mejl gäller dagen innan.",
     "schedule_period_weekly": "Varje mejl gäller de sju dagarna innan.",
     "schedule_period_monthly": "Varje mejl gäller den senaste hela månaden.",

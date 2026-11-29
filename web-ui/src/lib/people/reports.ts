@@ -448,6 +448,129 @@ export function reportFilters(from: string, to: string): { from?: string; to?: s
 	return { ...(from ? { from } : {}), ...(to ? { to: `${to}T23:59:59.999Z` } : {}) };
 }
 
+/* ── Schedules ── */
+
+export const SCHEDULE_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
+
+/** What the Schedule form holds */
+export interface ScheduleValues {
+	enabled: boolean;
+	frequency: string;
+	/** 0 (Sunday) to 6 */
+	weekday: number;
+	/** 1 to 31 */
+	day: number;
+	/** "HH:MM" */
+	time: string;
+	users: string[];
+	emails: string[];
+	format: string;
+}
+
+interface StoredSchedule {
+	enabled: boolean;
+	frequency: string;
+	weekday: number;
+	day: number;
+	time_of_day: string;
+	recipients: readonly { user?: string | undefined; email?: string | undefined }[];
+	format: string;
+}
+
+function knownFrequency(frequency: string): string {
+	return (SCHEDULE_FREQUENCIES as readonly string[]).includes(frequency) ? frequency : 'monthly';
+}
+
+/** The form of a stored schedule; without one, a new schedule: on, on the 1st of every month at 08:00 */
+export function scheduleValues(stored: StoredSchedule | null | undefined): ScheduleValues {
+	if (!stored) {
+		return {
+			enabled: true,
+			frequency: 'monthly',
+			weekday: 1,
+			day: 1,
+			time: '08:00',
+			users: [],
+			emails: [],
+			format: 'csv'
+		};
+	}
+	return {
+		enabled: stored.enabled,
+		frequency: knownFrequency(stored.frequency),
+		weekday: stored.weekday,
+		day: stored.day,
+		time: stored.time_of_day,
+		users: stored.recipients.flatMap((r) => (r.user ? [r.user] : [])),
+		emails: stored.recipients.flatMap((r) => (!r.user && r.email ? [r.email] : [])),
+		format: stored.format || 'csv'
+	};
+}
+
+const SCHEDULE_ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\.]+$/;
+const SCHEDULE_CLOCK = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+/** What is wrong with one address of a schedule ('' when nothing) */
+export function scheduleAddressProblem(raw: string, t: T): string {
+	const v = raw.trim();
+	return !v || SCHEDULE_ADDRESS.test(v) ? '' : t('reports.schedule_email_invalid');
+}
+
+/** What keeps a schedule from being saved, by field */
+export function scheduleErrors(v: ScheduleValues, t: T): { time?: string; recipients?: string } {
+	const out: { time?: string; recipients?: string } = {};
+	if (!SCHEDULE_CLOCK.test(v.time)) out.time = t('reports.schedule_time_invalid');
+	if (v.emails.some((e) => scheduleAddressProblem(e, t))) {
+		out.recipients = t('reports.schedule_email_invalid');
+	} else if (!v.users.length && !v.emails.some((e) => e.trim())) {
+		out.recipients = t('reports.schedule_recipients_required');
+	}
+	return out;
+}
+
+/** The body of a save: the day only of the frequency that has one, each recipient once */
+export function scheduleBody(v: ScheduleValues) {
+	const recipients: { user?: string; email?: string }[] = [
+		...[...new Set(v.users)].map((user) => ({ user })),
+		...[...new Set(v.emails.map((e) => e.trim()).filter(Boolean))].map((email) => ({ email }))
+	];
+	return {
+		enabled: v.enabled,
+		frequency: v.frequency,
+		...(v.frequency === 'weekly' ? { weekday: v.weekday } : {}),
+		...(v.frequency === 'monthly' ? { day: v.day } : {}),
+		time_of_day: v.time,
+		recipients,
+		format: v.format
+	};
+}
+
+/** The days of the week by their names in a language, Monday first */
+export function weekdayOptions(locale: string | undefined): { value: number; label: string }[] {
+	let name: Intl.DateTimeFormat;
+	try {
+		name = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+	} catch {
+		name = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
+	}
+	// 7 January 2024 is a Sunday
+	return [1, 2, 3, 4, 5, 6, 0].map((value) => ({
+		value,
+		label: name.format(new Date(Date.UTC(2024, 0, 7 + value)))
+	}));
+}
+
+/** The sentence about what each mail covers */
+export function schedulePeriodText(frequency: string, t: T): string {
+	return t(`reports.schedule_period_${knownFrequency(frequency)}`);
+}
+
+/** Why the server turned a schedule off, as a sentence ('' when it did not) */
+export function scheduleStoppedText(stopped: string, owner: string, t: T): string {
+	if (!['owner_missing', 'owner_disabled', 'owner_no_access'].includes(stopped)) return '';
+	return t(`reports.schedule_stopped_${stopped}`, { user: owner });
+}
+
 /* ── Trends ── */
 
 export interface SessionTrend {

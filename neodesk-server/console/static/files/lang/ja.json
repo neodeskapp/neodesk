@@ -5465,6 +5465,7 @@
     "schedule_day_help": "その日がない月は、月の最終日にレポートを送ります。",
     "schedule_time": "時刻",
     "schedule_time_help": "サーバーのタイムゾーン ({zone}) です。",
+    "schedule_time_invalid": "08:00 のように時刻を入力してください。",
     "schedule_period_daily": "各メールには前日の分が入ります。",
     "schedule_period_weekly": "各メールには直前の 7 日間の分が入ります。",
     "schedule_period_monthly": "各メールには前月 1 か月分が入ります。",

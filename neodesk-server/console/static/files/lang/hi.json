@@ -5471,6 +5471,7 @@
     "schedule_day_help": "जिस महीने में कम दिन हों, उसमें रिपोर्ट महीने के आखिरी दिन भेजी जाती है।",
     "schedule_time": "दिन का समय",
     "schedule_time_help": "सर्वर के समय क्षेत्र ({zone}) में।",
+    "schedule_time_invalid": "08:00 जैसा समय दर्ज करें।",
     "schedule_period_daily": "हर मेल में पिछला दिन शामिल होता है।",
     "schedule_period_weekly": "हर मेल में पिछले सात दिन शामिल होते हैं।",
     "schedule_period_monthly": "हर मेल में पिछला पूरा महीना शामिल होता है।",

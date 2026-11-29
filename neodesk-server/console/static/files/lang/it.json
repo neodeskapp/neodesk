@@ -5465,6 +5465,7 @@
     "schedule_day_help": "Nei mesi con meno giorni il report parte l'ultimo giorno del mese.",
     "schedule_time": "Ora del giorno",
     "schedule_time_help": "Nel fuso orario del server ({zone}).",
+    "schedule_time_invalid": "Inserisci un orario come 08:00.",
     "schedule_period_daily": "Ogni email riguarda il giorno precedente.",
     "schedule_period_weekly": "Ogni email riguarda i sette giorni precedenti.",
     "schedule_period_monthly": "Ogni email riguarda l'ultimo mese completo.",

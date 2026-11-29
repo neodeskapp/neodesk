@@ -5465,6 +5465,7 @@
     "schedule_day_help": "如果当月天数较少，报表会在该月最后一天发送。",
     "schedule_time": "时间",
     "schedule_time_help": "使用服务器时区（{zone}）。",
+    "schedule_time_invalid": "请输入时间，例如 08:00。",
     "schedule_period_daily": "每封邮件涵盖前一天。",
     "schedule_period_weekly": "每封邮件涵盖前七天。",
     "schedule_period_monthly": "每封邮件涵盖上一个完整月份。",

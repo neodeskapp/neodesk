@@ -5472,6 +5472,7 @@
     "schedule_day_help": "في شهر أيامه أقل، يُرسَل التقرير في آخر يوم منه.",
     "schedule_time": "الوقت من اليوم",
     "schedule_time_help": "بالمنطقة الزمنية للخادم ({zone}).",
+    "schedule_time_invalid": "أدخل وقتًا مثل 08:00.",
     "schedule_period_daily": "تغطي كل رسالة اليوم السابق.",
     "schedule_period_weekly": "تغطي كل رسالة الأيام السبعة السابقة.",
     "schedule_period_monthly": "تغطي كل رسالة آخر شهر كامل.",

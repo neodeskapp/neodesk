@@ -5471,6 +5471,7 @@
     "schedule_day_help": "I en måned med færre dage bliver rapporten sendt på den sidste dag.",
     "schedule_time": "Tidspunkt",
     "schedule_time_help": "I serverens tidszone ({zone}).",
+    "schedule_time_invalid": "Angiv et klokkeslæt som 08:00.",
     "schedule_period_daily": "Hver mail dækker dagen før.",
     "schedule_period_weekly": "Hver mail dækker de syv dage før.",
     "schedule_period_monthly": "Hver mail dækker den seneste hele måned.",

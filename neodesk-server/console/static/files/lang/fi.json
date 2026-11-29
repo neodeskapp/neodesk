@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Jos kuukaudessa on vähemmän päiviä, raportti lähtee sen viimeisenä päivänä.",
     "schedule_time": "Kellonaika",
     "schedule_time_help": "Palvelimen aikavyöhykkeellä ({zone}).",
+    "schedule_time_invalid": "Anna kellonaika, esimerkiksi 08:00.",
     "schedule_period_daily": "Jokainen viesti kattaa edellisen päivän.",
     "schedule_period_weekly": "Jokainen viesti kattaa edelliset seitsemän päivää.",
     "schedule_period_monthly": "Jokainen viesti kattaa viimeisimmän kokonaisen kuukauden.",

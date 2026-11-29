@@ -5543,6 +5543,7 @@
         "schedule_day_help": "In a month with fewer days the report goes out on its last day.",
         "schedule_time": "Time of day",
         "schedule_time_help": "In the server's time zone ({zone}).",
+        "schedule_time_invalid": "Enter a time like 08:00.",
         "schedule_period_daily": "Each mail covers the day before.",
         "schedule_period_weekly": "Each mail covers the seven days before.",
         "schedule_period_monthly": "Each mail covers the last full month.",

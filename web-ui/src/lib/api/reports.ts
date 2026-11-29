@@ -95,6 +95,115 @@ export function deleteSavedReport(id: number | string) {
 	return request(`/api/reports/saved/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
 }
 
+/* ── Schedules: a saved report mailed every day, week or month ── */
+
+const NullableStr = v.pipe(
+	v.optional(v.nullable(v.string()), null),
+	v.transform((s) => s ?? null)
+);
+
+export const ScheduleRecipient = v.looseObject({
+	user: v.optional(v.string()),
+	email: v.optional(v.string())
+});
+export type ScheduleRecipient = v.InferOutput<typeof ScheduleRecipient>;
+
+export const ReportSchedule = v.looseObject({
+	enabled: v.boolean(),
+	frequency: Str,
+	/** 0 (Sunday) to 6, for a weekly schedule */
+	weekday: v.optional(v.number(), 1),
+	/** 1 to 31, for a monthly schedule */
+	day: v.optional(v.number(), 1),
+	/** "HH:MM" in the server's time zone */
+	time_of_day: Str,
+	recipients: v.pipe(
+		v.optional(v.nullable(v.array(ScheduleRecipient)), null),
+		v.transform((list) => list ?? [])
+	),
+	format: Str,
+	/** The account the schedule runs as: recipients get what it may see */
+	owner: Str
+});
+export type ReportSchedule = v.InferOutput<typeof ReportSchedule>;
+
+export const ScheduleInfo = v.looseObject({
+	schedule: v.optional(v.nullable(ReportSchedule), null),
+	status: v.looseObject({
+		last_attempt_at: NullableStr,
+		last_success_at: NullableStr,
+		last_error: NullableStr,
+		last_sent: v.optional(v.number(), 0),
+		/** Why the server turned the schedule off: owner_missing, owner_disabled, owner_no_access */
+		stopped: Str
+	}),
+	next: v.looseObject({ at: NullableStr, time_zone: Str }),
+	/** The console can send mail; without it no schedule sends anything */
+	mail_ready: v.optional(v.boolean(), false),
+	formats: v.optional(v.array(v.string()), ['csv'])
+});
+export type ScheduleInfo = v.InferOutput<typeof ScheduleInfo>;
+
+/** What a save sends: the whole schedule */
+export interface ScheduleBody {
+	enabled: boolean;
+	frequency: string;
+	weekday?: number;
+	day?: number;
+	time_of_day: string;
+	recipients: ScheduleRecipient[];
+	format: string;
+}
+
+function schedulePath(id: number | string, rest = ''): string {
+	return `/api/reports/saved/${encodeURIComponent(String(id))}/schedule${rest}`;
+}
+
+/** Needs super_admin, admin or global_admin, like every schedule call */
+export function getReportSchedule(id: number | string, signal?: AbortSignal): Promise<ScheduleInfo> {
+	return api(ScheduleInfo, schedulePath(id), { signal });
+}
+
+/** The account that saves becomes the schedule's owner */
+export function saveReportSchedule(id: number | string, body: ScheduleBody): Promise<ScheduleInfo> {
+	return api(ScheduleInfo, schedulePath(id), { method: 'PUT', body });
+}
+
+export function deleteReportSchedule(id: number | string) {
+	return request(schedulePath(id), { method: 'DELETE' });
+}
+
+const SentNow = v.looseObject({ sent: v.optional(v.number(), 0) });
+
+/** Mails the report now, for the period a run at this moment covers */
+export function sendReportNow(id: number | string) {
+	return api(SentNow, schedulePath(id, '/send'), { method: 'POST', body: {} });
+}
+
+const ScheduleRow = v.looseObject({
+	report_id: v.number(),
+	enabled: v.boolean(),
+	last_error: NullableStr,
+	stopped: Str
+});
+export type ScheduleRow = v.InferOutput<typeof ScheduleRow>;
+
+/** The schedules of the saved reports the account may read */
+export function listReportSchedules(signal?: AbortSignal): Promise<ScheduleRow[]> {
+	return api(v.array(ScheduleRow), '/api/reports/schedules', { signal });
+}
+
+const RecipientAccount = v.looseObject({
+	username: v.string(),
+	has_email: v.optional(v.boolean(), false)
+});
+export type RecipientAccount = v.InferOutput<typeof RecipientAccount>;
+
+/** The accounts a schedule can mail, and whether each has an address */
+export function listScheduleRecipients(signal?: AbortSignal): Promise<RecipientAccount[]> {
+	return api(v.array(RecipientAccount), '/api/reports/schedule-recipients', { signal });
+}
+
 /* ── Trends (last days of sessions and help requests) ── */
 
 const Ms = v.pipe(

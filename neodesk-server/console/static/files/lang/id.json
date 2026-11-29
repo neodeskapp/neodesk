@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Di bulan yang harinya lebih sedikit, laporan dikirim pada hari terakhir bulan itu.",
     "schedule_time": "Jam",
     "schedule_time_help": "Dalam zona waktu server ({zone}).",
+    "schedule_time_invalid": "Masukkan waktu seperti 08:00.",
     "schedule_period_daily": "Setiap email mencakup hari sebelumnya.",
     "schedule_period_weekly": "Setiap email mencakup tujuh hari sebelumnya.",
     "schedule_period_monthly": "Setiap email mencakup bulan penuh terakhir.",

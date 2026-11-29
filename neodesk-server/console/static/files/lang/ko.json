@@ -5465,6 +5465,7 @@
     "schedule_day_help": "날짜 수가 더 적은 달에는 그 달의 마지막 날에 보고서를 보냅니다.",
     "schedule_time": "시각",
     "schedule_time_help": "서버 시간대({zone}) 기준입니다.",
+    "schedule_time_invalid": "08:00과 같은 시간을 입력하세요.",
     "schedule_period_daily": "각 메일에는 전날의 내용이 담깁니다.",
     "schedule_period_weekly": "각 메일에는 직전 7일의 내용이 담깁니다.",
     "schedule_period_monthly": "각 메일에는 지난달 전체의 내용이 담깁니다.",

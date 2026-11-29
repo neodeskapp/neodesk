@@ -5465,6 +5465,7 @@
     "schedule_day_help": "En un mes con menos días, el informe se envía el último día.",
     "schedule_time": "Hora del día",
     "schedule_time_help": "En la zona horaria del servidor ({zone}).",
+    "schedule_time_invalid": "Introduce una hora como 08:00.",
     "schedule_period_daily": "Cada correo cubre el día anterior.",
     "schedule_period_weekly": "Cada correo cubre los siete días anteriores.",
     "schedule_period_monthly": "Cada correo cubre el último mes completo.",

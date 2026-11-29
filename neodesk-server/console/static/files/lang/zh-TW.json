@@ -5486,6 +5486,7 @@
     "schedule_day_help": "若當月天數較少，報表會在該月最後一天寄出。",
     "schedule_time": "時間",
     "schedule_time_help": "使用伺服器時區（{zone}）。",
+    "schedule_time_invalid": "請輸入時間，例如 08:00。",
     "schedule_period_daily": "每封郵件涵蓋前一天。",
     "schedule_period_weekly": "每封郵件涵蓋前七天。",
     "schedule_period_monthly": "每封郵件涵蓋上一個完整月份。",

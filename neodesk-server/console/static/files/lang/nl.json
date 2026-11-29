@@ -5465,6 +5465,7 @@
     "schedule_day_help": "In een maand met minder dagen gaat het rapport op de laatste dag uit.",
     "schedule_time": "Tijdstip",
     "schedule_time_help": "In de tijdzone van de server ({zone}).",
+    "schedule_time_invalid": "Voer een tijd in zoals 08:00.",
     "schedule_period_daily": "Elke mail gaat over de dag ervoor.",
     "schedule_period_weekly": "Elke mail gaat over de zeven dagen ervoor.",
     "schedule_period_monthly": "Elke mail gaat over de laatste volledige maand.",

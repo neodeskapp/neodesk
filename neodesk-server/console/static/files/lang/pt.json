@@ -5465,6 +5465,7 @@
     "schedule_day_help": "Num mês com menos dias, o relatório é enviado no último dia do mês.",
     "schedule_time": "Hora do dia",
     "schedule_time_help": "No fuso horário do servidor ({zone}).",
+    "schedule_time_invalid": "Introduza uma hora como 08:00.",
     "schedule_period_daily": "Cada e-mail abrange o dia anterior.",
     "schedule_period_weekly": "Cada e-mail abrange os sete dias anteriores.",
     "schedule_period_monthly": "Cada e-mail abrange o último mês completo.",

@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Daha az günü olan bir ayda rapor ayın son günü gönderilir.",
     "schedule_time": "Günün saati",
     "schedule_time_help": "Sunucunun saat diliminde ({zone}).",
+    "schedule_time_invalid": "08:00 gibi bir saat girin.",
     "schedule_period_daily": "Her e-posta önceki günü kapsar.",
     "schedule_period_weekly": "Her e-posta önceki yedi günü kapsar.",
     "schedule_period_monthly": "Her e-posta son tam ayı kapsar.",

@@ -5465,6 +5465,7 @@
     "schedule_day_help": "In einem Monat mit weniger Tagen geht der Bericht am letzten Tag raus.",
     "schedule_time": "Uhrzeit",
     "schedule_time_help": "In der Zeitzone des Servers ({zone}).",
+    "schedule_time_invalid": "Gib eine Uhrzeit wie 08:00 ein.",
     "schedule_period_daily": "Jede Mail umfasst den Vortag.",
     "schedule_period_weekly": "Jede Mail umfasst die sieben Tage davor.",
     "schedule_period_monthly": "Jede Mail umfasst den letzten vollen Monat.",

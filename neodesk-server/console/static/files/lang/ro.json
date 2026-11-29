@@ -5471,6 +5471,7 @@
     "schedule_day_help": "Într-o lună cu mai puține zile, raportul se trimite în ultima zi a lunii.",
     "schedule_time": "Ora din zi",
     "schedule_time_help": "În fusul orar al serverului ({zone}).",
+    "schedule_time_invalid": "Introduceți o oră, de exemplu 08:00.",
     "schedule_period_daily": "Fiecare e-mail acoperă ziua anterioară.",
     "schedule_period_weekly": "Fiecare e-mail acoperă cele șapte zile anterioare.",
     "schedule_period_monthly": "Fiecare e-mail acoperă ultima lună completă.",

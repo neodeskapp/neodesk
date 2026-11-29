@@ -5482,6 +5482,7 @@
     "schedule_day_help": "W miesiącu, który ma mniej dni, raport wychodzi w jego ostatnim dniu.",
     "schedule_time": "Godzina",
     "schedule_time_help": "W strefie czasowej serwera ({zone}).",
+    "schedule_time_invalid": "Podaj godzinę, na przykład 08:00.",
     "schedule_period_daily": "Każda wiadomość obejmuje poprzedni dzień.",
     "schedule_period_weekly": "Każda wiadomość obejmuje poprzednie siedem dni.",
     "schedule_period_monthly": "Każda wiadomość obejmuje ostatni pełny miesiąc.",
