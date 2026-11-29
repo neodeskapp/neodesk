@@ -29,10 +29,12 @@ const MAILBOX = {
 	last_error: 'NO [AUTHENTICATIONFAILED] Invalid credentials'
 };
 
+let LOG: unknown[] = [];
 let sent: { url: string; method: string; body: unknown }[] = [];
 
 beforeEach(() => {
 	sent = [];
+	LOG = [];
 	vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
 		const method = init?.method ?? 'GET';
 		sent.push({ url: String(url), method, body: init?.body ? JSON.parse(String(init.body)) : null });
@@ -41,7 +43,7 @@ beforeEach(() => {
 				status: 200,
 				headers: { 'Content-Type': 'application/json' }
 			});
-		if (String(url).endsWith('/log?limit=100')) return json({ messages: [] });
+		if (String(url).endsWith('/log?limit=100')) return json({ messages: LOG });
 		if (method === 'PATCH') return json(MAILBOX);
 		return json({ mailboxes: [MAILBOX] });
 	});
@@ -81,6 +83,41 @@ describe('the sheet', () => {
 		await fireEvent.input(port, { target: { value: '10143' } });
 		await fireEvent.change(security, { target: { value: 'tls' } });
 		expect(port.value).toBe('10143');
+	});
+
+	test('the log names the mail, who sent it, what became of it with a link to its ticket, and why', async () => {
+		LOG = [
+			{
+				id: 'a',
+				direction: 'in',
+				ticket_id: 12,
+				address: 'erika@example.org',
+				subject: 'VPN',
+				outcome: 'ticket',
+				reason: '',
+				at: '2026-11-29T10:00:00Z'
+			},
+			{
+				id: 'b',
+				direction: 'out',
+				ticket_id: 12,
+				address: 'erika@example.org',
+				subject: '[#12] VPN',
+				outcome: 'sent',
+				reason: 'confirm',
+				at: '2026-11-29T10:00:01Z'
+			}
+		];
+		render(MailboxSheet, {
+			...props,
+			mailbox: { ...MAILBOX, created_by: '', created_at: '', updated_at: '' } as never
+		});
+		await vi.waitFor(() => expect(screen.queryByText('[#12] VPN')).not.toBeNull());
+		expect(screen.queryByText('mailintake.mail_from')).not.toBeNull();
+		expect(screen.queryByText('mailintake.mail_to')).not.toBeNull();
+		expect(screen.queryByText('mailintake.sent_confirm')).not.toBeNull();
+		const links = screen.getAllByRole('link', { name: '#12' });
+		expect(links.map((a) => a.getAttribute('href'))).toEqual(['/tickets?ticket=12', '/tickets?ticket=12']);
 	});
 
 	test('saving a stored mailbox sends the mask back, which keeps the password', async () => {

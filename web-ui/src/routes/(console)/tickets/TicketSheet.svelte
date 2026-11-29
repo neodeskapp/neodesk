@@ -703,7 +703,6 @@
 		font-weight: 600;
 	}
 	.mail-address {
-		display: block;
 		overflow-wrap: anywhere;
 	}
 	.ticket-composer :global(textarea) {

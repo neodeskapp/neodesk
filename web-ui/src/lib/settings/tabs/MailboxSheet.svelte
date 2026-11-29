@@ -9,8 +9,8 @@
 
   A saved mailbox also has Test connection and Read now (both use the
   saved settings, so with unsaved changes they ask for a save first),
-  Delete with a confirmation, and the log of its newest mails: when, in
-  or out, the address, the subject, what became of it (with a link to its
+  Delete with a confirmation, and the log of its newest mails: when, the
+  subject with who sent or got it, what became of it (with a link to its
   ticket) and why. A new mailbox stays open after its first save, as the
   saved one.
 -->
@@ -248,11 +248,12 @@
 </script>
 
 {#snippet whenCell(m: MailLogEntry)}<Time value={m.at} />{/snippet}
-{#snippet directionCell(m: MailLogEntry)}{m.direction === 'out'
-		? t('mailintake.direction_out')
-		: t('mailintake.direction_in')}{/snippet}
-{#snippet addressCell(m: MailLogEntry)}<span class="mono mi-wrap">{m.address}</span>{/snippet}
+<!-- The subject, and under it who sent the mail or who got it -->
 {#snippet subjectCell(m: MailLogEntry)}<span class="mi-wrap">{m.subject || t('mailintake.no_subject')}</span
+	><span class="mi-who"
+		>{t(m.direction === 'out' ? 'mailintake.mail_to' : 'mailintake.mail_from', {
+			address: m.address
+		})}</span
 	>{/snippet}
 {#snippet outcomeCell(m: MailLogEntry)}{outcomeText(m)}{#if m.ticket_id > 0}, <a
 			href={link(`/tickets?ticket=${m.ticket_id}`)}>#{m.ticket_id}</a
@@ -421,8 +422,6 @@
 					emptyText={t('mailintake.log_empty')}
 					columns={[
 						{ id: 'at', label: t('mailintake.col_time'), cell: whenCell },
-						{ id: 'direction', label: t('mailintake.col_direction'), cell: directionCell },
-						{ id: 'address', label: t('mailintake.col_address'), cell: addressCell },
 						{ id: 'subject', label: t('mailintake.col_subject'), cell: subjectCell, primary: true },
 						{ id: 'outcome', label: t('mailintake.col_outcome'), cell: outcomeCell },
 						{ id: 'reason', label: t('mailintake.col_reason'), cell: reasonCell }
@@ -468,6 +467,12 @@
 	}
 	:global(.mi-log) .hint {
 		margin: 0 0 var(--space-2);
+	}
+	.mi-who {
+		display: block;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		overflow-wrap: anywhere;
 	}
 	.mi-wrap {
 		overflow-wrap: anywhere;
