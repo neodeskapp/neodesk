@@ -128,6 +128,7 @@
          "email",
          "website",
          "logo",
+         "icon",
          "accent_color",
          "powered_by"
         ]
