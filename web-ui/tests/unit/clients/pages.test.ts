@@ -6,7 +6,7 @@
  */
 import { afterEach, describe, expect, test } from 'vitest';
 import type { DeviceToken } from '#lib/api/tokens.ts';
-import { fill, isAdminRole, releaseError } from '#lib/clients/agents.ts';
+import { fill, isAdminRole, releaseError } from '#lib/clients/companion.ts';
 import {
 	brandingPayload,
 	buttonColors,

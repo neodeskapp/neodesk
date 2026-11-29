@@ -51,8 +51,8 @@ const GROUP_FIELDS: Record<string, string[]> = {
 	update: ['auto_update', 'channel']
 };
 
-/** What the receiver app applies, as the server says (neodesk-client#28) */
-const RECEIVER_APPLIES: Record<string, string[]> = {
+/** What NeoDesk Companion applies, as the server says (neodesk-client#28) */
+const COMPANION_APPLIES: Record<string, string[]> = {
 	connection: ['mode'],
 	security: ['allow_uninstall', 'allowed_operators']
 };
@@ -82,7 +82,7 @@ function resolvedFor(stored: Record<string, Record<string, unknown>>, deviceAppA
 			set: Object.keys(values).length > 0,
 			applied_by: group === 'network' ? 'server' : 'device',
 			device_app_applies: group === 'network' ? false : deviceAppApplies,
-			receiver_applies: RECEIVER_APPLIES[group] ?? [],
+			companion_applies: COMPANION_APPLIES[group] ?? [],
 			timing: group === 'network' ? 'server_minute' : 'device_next_check',
 			fields
 		};
@@ -261,7 +261,7 @@ describe('policies page', () => {
 		expect(document.getElementById('pol-features-allow-audio')).not.toHaveTextContent(/applies this/);
 	});
 
-	test('connection and security name what the receiver app applies and say the desktop app applies none of it yet', async () => {
+	test('connection and security name what the Companion applies and say Desktop applies none of it yet', async () => {
 		signIn('global_admin', EDITOR);
 		await openPage();
 		for (const [g, label] of [
@@ -270,16 +270,16 @@ describe('policies page', () => {
 		] as const) {
 			const box = group(`policies.${g}_title`);
 			expect(within(box).queryByText(NOTICE)).toBeNull();
-			const notices = within(box).getAllByText(/only the receiver app applies part of this group/);
+			const notices = within(box).getAllByText(/only NeoDesk Companion applies part of this group/);
 			expect(notices).toHaveLength(1);
 			expect(notices[0]).toHaveTextContent(`group: ${label}.`);
-			expect(notices[0]).toHaveTextContent("The NeoDesk desktop app doesn't apply this group yet.");
-			// The receiver gets it at its next check, so the timing is said
+			expect(notices[0]).toHaveTextContent("NeoDesk Desktop doesn't apply this group yet.");
+			// The Companion gets it at its next check, so the timing is said
 			expect(
 				within(box).getByText('Devices get this when they next ask for their policy.')
 			).toBeInTheDocument();
 		}
-		expect(within(group('policies.features_title')).queryByText(/receiver app/)).toBeNull();
+		expect(within(group('policies.features_title')).queryByText(/Companion/)).toBeNull();
 	});
 
 	test('once an app applies the device groups, the notice is gone', async () => {

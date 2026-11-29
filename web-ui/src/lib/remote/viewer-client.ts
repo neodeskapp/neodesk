@@ -295,7 +295,7 @@ let loading: Promise<void> | null = null;
 let mockClient: ClientCtor | null = null;
 
 /** Load the client once per page; the mock only when `mock` is set */
-export function loadRdClient(opts: LoadOptions): Promise<void> {
+export function loadViewerClient(opts: LoadOptions): Promise<void> {
 	setGlobals(opts);
 	loading ??= importClient()
 		.then(async (m) => {

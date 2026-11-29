@@ -5,9 +5,9 @@
   organization. Then five groups (connection, features, security, network,
   updates), each saying whether the organization set anything, when a
   change takes effect, and, for the four groups only devices apply, which
-  of their settings the receiver app applies (session approval, removing
-  the app) and that the full desktop app applies none of them yet (GET
-  /api/panel/policies/<org>/resolved, receiver_applies and
+  of their settings NeoDesk Companion applies (session approval, removing
+  the app) and that NeoDesk Desktop applies none of them yet (GET
+  /api/panel/policies/<org>/resolved, companion_applies and
   device_app_applies).
 
   Every setting's control is always there, with "not set" inside it
@@ -520,17 +520,17 @@
 
 	const deviceOnly = (g: Section) =>
 		resolved?.[g]?.applied_by === 'device' && !resolved?.[g]?.device_app_applies;
-	const RECEIVER_SOME =
-		"So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.";
-	/** The group's settings the receiver app applies, by their labels */
-	const receiverSettings = (g: Section) =>
-		(resolved?.[g]?.receiver_applies ?? []).map((f) => fieldLabel(`${g}.${f}`));
+	const COMPANION_SOME =
+		"So far only NeoDesk Companion applies part of this group: {settings}. NeoDesk Desktop doesn't apply this group yet. The other settings are saved and handed to devices that ask.";
+	/** The group's settings the Companion applies, by their labels */
+	const companionSettings = (g: Section) =>
+		(resolved?.[g]?.companion_applies ?? []).map((f) => fieldLabel(`${g}.${f}`));
 
 	/** When a change takes effect; nothing while no app applies the group (its notice says so) */
 	const groupTiming = (g: Section) =>
 		resolved?.[g]?.timing === 'server_minute'
 			? t('policies.effect_server')
-			: deviceOnly(g) && !receiverSettings(g).length
+			: deviceOnly(g) && !companionSettings(g).length
 				? undefined
 				: tf('policies.effect_device_next', 'Devices get this when they next ask for their policy.');
 
@@ -783,9 +783,9 @@
 					{#if deviceOnly(g)}
 						<Notice tone="warning" class="group-notice">
 							<p>
-								{#if receiverSettings(g).length}
-									{tf('policies.receiver_applies_some', RECEIVER_SOME, {
-										settings: receiverSettings(g).join(', ')
+								{#if companionSettings(g).length}
+									{tf('policies.companion_applies_some', COMPANION_SOME, {
+										settings: companionSettings(g).join(', ')
 									})}
 								{:else}
 									{tf(

@@ -1,13 +1,13 @@
 /**
- * Support agent releases (routes/phase4_5.routes.js): the signed agent
- * release this server imported from GitHub and serves on /portal.
- * Reading and importing need enrollment.manage.
+ * NeoDesk Companion releases (console/routes/phase45): the signed
+ * Companion release this server imported from GitHub and serves on
+ * /portal. Reading and importing need enrollment.manage.
  */
 
 import * as v from 'valibot';
 import { api } from './client.ts';
 
-export const AgentRelease = v.looseObject({
+export const CompanionRelease = v.looseObject({
 	tag: v.optional(v.nullable(v.string()), ''),
 	imported_at: v.optional(v.nullable(v.union([v.string(), v.number()])), null),
 	manifest: v.optional(
@@ -15,13 +15,13 @@ export const AgentRelease = v.looseObject({
 		null
 	)
 });
-export type AgentRelease = v.InferOutput<typeof AgentRelease>;
+export type CompanionRelease = v.InferOutput<typeof CompanionRelease>;
 
 /** Imported releases, the newest first */
-export async function listReleases(signal?: AbortSignal): Promise<AgentRelease[]> {
+export async function listReleases(signal?: AbortSignal): Promise<CompanionRelease[]> {
 	const out = await api(
-		v.looseObject({ releases: v.optional(v.nullable(v.array(AgentRelease))) }),
-		'/api/agent-releases',
+		v.looseObject({ releases: v.optional(v.nullable(v.array(CompanionRelease))) }),
+		'/api/companion-releases',
 		{
 			signal
 		}
@@ -33,7 +33,7 @@ export async function listReleases(signal?: AbortSignal): Promise<AgentRelease[]
 export async function importLatest(): Promise<string> {
 	const out = await api(
 		v.looseObject({ tag: v.optional(v.nullable(v.string())) }),
-		'/api/agent-releases/sync',
+		'/api/companion-releases/sync',
 		{
 			method: 'POST',
 			body: {}
@@ -43,6 +43,6 @@ export async function importLatest(): Promise<string> {
 }
 
 /** Installers in a release */
-export function installerCount(r: AgentRelease): number {
+export function installerCount(r: CompanionRelease): number {
 	return r.manifest?.assets?.length ?? 0;
 }

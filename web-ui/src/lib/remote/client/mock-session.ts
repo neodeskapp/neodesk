@@ -2,7 +2,7 @@
  * The dev mock device: a stand-in for RDClient with the same events and
  * methods and no network. The viewer loads it only when its data says the
  * server has the mock on (ND_DEV_MOCK_REMOTE=1, then ?mock=1 or a seeded
- * demo device; ../rdclient.ts). It goes through the connecting steps with
+ * demo device; ../viewer-client.ts). It goes through the connecting steps with
  * short delays, then draws a made-up desktop into the viewer's own canvas
  * through the real RDRenderer, so scaling, full screen, recording and
  * every control of the viewer can be reviewed without a device.
@@ -36,7 +36,7 @@ import type {
 	RemoteClient,
 	VirtualDisplaySupport,
 	WindowsSessions
-} from '../rdclient.ts';
+} from '../viewer-client.ts';
 import {
 	fileTransferModal,
 	type FileSheetEntry,

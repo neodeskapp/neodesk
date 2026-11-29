@@ -145,7 +145,9 @@ export const SECTION_LABEL_KEYS: Record<string, string> = {
 	network: 'nav.network',
 	dataguard: 'nav.dataguard',
 	reports: 'nav.reports',
-	agents: 'nav.agents',
+	// The Companion's page; agents is its key before the rename (saved access rows)
+	companion: 'nav.companion',
+	agents: 'nav.companion',
 	toolkit: 'nav.toolkit',
 	commercialization: 'nav.commercialization',
 	scaling: 'nav.scaling',

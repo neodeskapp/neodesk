@@ -55,15 +55,35 @@ describe('getResolvedPolicies', () => {
 			server_setting: setting
 		});
 		expect(out.network?.fields.ip_allowlist?.value).toEqual(['10.0.0.0/8']);
-		// An answer without receiver_applies (an older server) reads as none
+		// An answer without companion_applies reads as none
 		expect(out.update).toEqual({
 			set: false,
 			applied_by: 'device',
 			device_app_applies: false,
-			receiver_applies: [],
+			companion_applies: [],
 			timing: 'device_next_check',
 			fields: { channel: { value: null, source: 'none' } }
 		});
+	});
+
+	test('companion_applies is read under its old name receiver_applies too (a server before the rename)', async () => {
+		const group = (extra: object) => ({
+			set: false,
+			applied_by: 'device',
+			device_app_applies: false,
+			timing: 'device_next_check',
+			fields: {},
+			...extra
+		});
+		reply = {
+			connection: group({ receiver_applies: ['mode'] }),
+			security: group({ companion_applies: ['allow_uninstall'], receiver_applies: ['mode'] })
+		};
+		const out = await getResolvedPolicies('o');
+		expect(out.connection?.companion_applies).toEqual(['mode']);
+		expect(out.connection).not.toHaveProperty('receiver_applies');
+		// The new name wins when a server sends both
+		expect(out.security?.companion_applies).toEqual(['allow_uninstall']);
 	});
 
 	test('a source the client does not know is no rule', async () => {

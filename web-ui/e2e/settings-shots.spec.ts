@@ -201,7 +201,7 @@ const SURFACES: Surface[] = [
 	{ name: 'devices-add-tokens', path: '/devices/add?tab=tokens' },
 	{ name: 'devices-add-tokens-bulk-dialog', path: '/devices/add?tab=tokens', open: button('Create several') },
 	{ name: 'devices-add-pairing', path: '/devices/add?tab=pairing' },
-	{ name: 'devices-add-agents', path: '/devices/add?tab=agents' },
+	{ name: 'devices-add-companion', path: '/devices/add?tab=companion' },
 	{ name: 'devices-add-manual', path: '/devices/add?tab=manual' }
 ];
 

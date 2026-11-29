@@ -1,6 +1,6 @@
 /**
- * Devices › Add › Receiver app (console/routes/receiverapp): the values of
- * a silent install of the NeoDesk app for this server, and the download
+ * Devices › Add › Silent install (console/routes/silentinstall): the values
+ * of a silent install of NeoDesk Companion for this server, and the download
  * of the release's MSI with an install.cmd. Both need enrollment.manage.
  */
 
@@ -15,20 +15,20 @@ const Str = v.optional(
 	''
 );
 
-export const ReceiverServer = v.object({ id_server: Str, key: Str, api_server: Str });
-export type ReceiverServer = v.InferOutput<typeof ReceiverServer>;
+export const SilentInstallServer = v.object({ id_server: Str, key: Str, api_server: Str });
+export type SilentInstallServer = v.InferOutput<typeof SilentInstallServer>;
 
-export const ReceiverPackage = v.object({ arch: v.string(), name: v.string(), size: v.number() });
-export type ReceiverPackage = v.InferOutput<typeof ReceiverPackage>;
+export const SilentInstallPackage = v.object({ arch: v.string(), name: v.string(), size: v.number() });
+export type SilentInstallPackage = v.InferOutput<typeof SilentInstallPackage>;
 
-export const ReceiverSetup = v.object({
-	server: ReceiverServer,
-	release: v.nullable(v.object({ tag: v.string(), packages: v.array(ReceiverPackage) }))
+export const SilentInstallSetup = v.object({
+	server: SilentInstallServer,
+	release: v.nullable(v.object({ tag: v.string(), packages: v.array(SilentInstallPackage) }))
 });
-export type ReceiverSetup = v.InferOutput<typeof ReceiverSetup>;
+export type SilentInstallSetup = v.InferOutput<typeof SilentInstallSetup>;
 
-export function getReceiverSetup(signal?: AbortSignal): Promise<ReceiverSetup> {
-	return api(ReceiverSetup, '/api/panel/receiver/setup', { signal });
+export function getSilentInstallSetup(signal?: AbortSignal): Promise<SilentInstallSetup> {
+	return api(SilentInstallSetup, '/api/panel/companion/setup', { signal });
 }
 
 export interface InstallerInput {
@@ -39,14 +39,14 @@ export interface InstallerInput {
 }
 
 /**
- * The zip with neodesk-support.msi and install.cmd. The token is in the
+ * The zip with the Companion's MSI and install.cmd. The token is in the
  * body, not the address, so it stays out of logs. Errors come as JSON
  * with the server's sentence.
  */
 export async function downloadInstaller(body: InstallerInput): Promise<{ blob: Blob; filename: string }> {
 	let res: Response;
 	try {
-		res = await fetch('/api/panel/receiver/installer', {
+		res = await fetch('/api/panel/companion/installer', {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
@@ -73,5 +73,5 @@ export async function downloadInstaller(body: InstallerInput): Promise<{ blob: B
 	}
 	const blob = await res.blob();
 	const match = (res.headers.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i);
-	return { blob, filename: match?.[1] || 'neodesk-support.zip' };
+	return { blob, filename: match?.[1] || 'neodesk-companion.zip' };
 }

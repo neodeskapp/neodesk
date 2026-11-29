@@ -166,21 +166,24 @@ describe('permission gates per role', () => {
 		});
 	});
 
-	test('support agent: no live data, no editing, its limits instead of management', () => {
-		const d = device({
-			telemetry: { snapshots: { identity: { data: { product_sku: 'neodesk-support' } } } }
-		} as Partial<PanelDevice>);
-		const can = canFor('admin');
-		expect(liveViews(d, can)).toEqual([]);
-		expect(panelTabs(d, can)).not.toContain('live');
-		expect(footerSlots(d, can).edit).toBe(false);
-		const a = panelActions(d, can);
-		expect(a.support).toBe(true);
-		// The receiver's access policy is the one thing to manage (A279)
-		expect(a.manage).toEqual(['access-policy']);
-		expect(panelActions(d, canFor('viewer')).manage).toEqual([]);
-		expect(a.danger).toEqual([]);
-	});
+	test.each(['neodesk-companion', 'neodesk-support'])(
+		'NeoDesk Companion (sku %s): no live data, no editing, its limits instead of management',
+		(sku) => {
+			const d = device({
+				telemetry: { snapshots: { identity: { data: { product_sku: sku } } } }
+			} as Partial<PanelDevice>);
+			const can = canFor('admin');
+			expect(liveViews(d, can)).toEqual([]);
+			expect(panelTabs(d, can)).not.toContain('live');
+			expect(footerSlots(d, can).edit).toBe(false);
+			const a = panelActions(d, can);
+			expect(a.support).toBe(true);
+			// The Companion's access policy is the one thing to manage (A279)
+			expect(a.manage).toEqual(['access-policy']);
+			expect(panelActions(d, canFor('viewer')).manage).toEqual([]);
+			expect(a.danger).toEqual([]);
+		}
+	);
 
 	test('MeshAgent: tools only while online, wake also offline (mesh.power)', () => {
 		const online = device({ device_type: 'mesh_agent', mesh_connected: true });
@@ -212,6 +215,16 @@ describe('permission gates per role', () => {
 		expect(connectionModeOf(ctl, canFor('operator')).canChange).toBe(true);
 		expect(connectionModeOf(ctl, canFor('viewer')).canChange).toBe(false);
 		expect(connectionModeOf({ ...ctl, banned: true }, canFor('admin')).canChange).toBe(false);
+	});
+
+	test('connection mode: the server flags the Companion as companion, or as support_agent before the rename', () => {
+		for (const flag of ['companion', 'support_agent']) {
+			const d = device({ connection_mode: { controllable: false, [flag]: true } });
+			expect(connectionModeOf(d, canFor('admin')).locked, flag).toBe(true);
+		}
+		expect(connectionModeOf(device({ connection_mode: { controllable: true } }), canFor('admin')).locked).toBe(
+			false
+		);
 	});
 });
 

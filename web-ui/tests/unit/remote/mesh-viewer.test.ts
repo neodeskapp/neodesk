@@ -12,7 +12,7 @@ import { MeshSession, type MeshSessionOptions } from '../../../src/lib/remote/cl
 
 const g = { NeoViewer, MeshSession };
 
-vi.mock('../../../src/lib/remote/rdclient.ts', async () => {
+vi.mock('../../../src/lib/remote/viewer-client.ts', async () => {
 	const mesh = await import('../../../src/lib/remote/client/mesh-adapter.ts');
 	return {
 		createClient: (canvas: HTMLCanvasElement, opts: MeshSessionOptions) => new mesh.MeshSession(canvas, opts),

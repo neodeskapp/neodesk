@@ -1,5 +1,5 @@
 /**
- * Passwords the remote client remembers in this browser: the console
+ * Passwords NeoDesk Viewer remembers in this browser: the console
  * sign-in of /remote/login ("Remember me") and device passwords from the
  * viewer ("Remember the password in this browser"). Port of
  * public/js/rdclientSecureStore.js with the changes of DECISIONS S5:
@@ -16,7 +16,11 @@
  * - "Remember me" starts off (the sign-in page decides; nothing here
  *   remembers a password unless asked to).
  *
- * Same database as before (neodesk-rdclient, store "vault").
+ * Same database as before (neodesk-rdclient, store "vault"): the name
+ * stays after the rename to NeoDesk Viewer, so saved passwords still open.
+ * The last username moved from nd_rdclient_last_user to nd_viewer_last_user;
+ * the old key is read while the new one is empty and removed once the new
+ * one is written.
  */
 
 export interface VaultBackend {
@@ -51,7 +55,9 @@ const DB_VERSION = 2;
 const STORE = 'vault';
 export const KEY_ID = 'device-key';
 export const CRED_ID = 'credentials';
-export const USERNAME_KEY = 'nd_rdclient_last_user';
+export const USERNAME_KEY = 'nd_viewer_last_user';
+/** USERNAME_KEY before the rename to NeoDesk Viewer */
+export const OLD_USERNAME_KEY = 'nd_rdclient_last_user';
 /** Written by the shell on sign-out (session-guard broadcastExpired) */
 export const SIGN_OUT_KEY = 'neodesk.session.expired';
 const PEER_PREFIX = 'peer:';
@@ -119,6 +125,7 @@ export function createSecureStore(deps: SecureStoreDeps) {
 		try {
 			if (username) deps.storage?.setItem(USERNAME_KEY, username);
 			else deps.storage?.removeItem(USERNAME_KEY);
+			deps.storage?.removeItem(OLD_USERNAME_KEY);
 		} catch {
 			/* storage blocked */
 		}
@@ -126,7 +133,7 @@ export function createSecureStore(deps: SecureStoreDeps) {
 
 	function loadLastUsername(): string {
 		try {
-			return deps.storage?.getItem(USERNAME_KEY) ?? '';
+			return deps.storage?.getItem(USERNAME_KEY) ?? deps.storage?.getItem(OLD_USERNAME_KEY) ?? '';
 		} catch {
 			return '';
 		}

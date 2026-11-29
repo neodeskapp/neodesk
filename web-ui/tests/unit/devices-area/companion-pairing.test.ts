@@ -11,7 +11,7 @@ vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asse
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceState: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/app/devices/add?tab=agents') } }));
 
-import Page from '../../../src/lib/devices-area/add/SupportAgents.svelte';
+import Page from '../../../src/lib/devices-area/add/Companion.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
 

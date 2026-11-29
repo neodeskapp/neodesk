@@ -235,7 +235,7 @@ export class InstallRun {
 			);
 		} else if (result.agentRebuildQueued) {
 			this.logLine(
-				say('updates.agent_rebuild_queued', 'Support Agent generator rebuild queued.')
+				say('updates.companion_rebuild_queued', 'Support Agent generator rebuild queued.')
 					.replace('{{count}}', String(result.agentRebuildBundles ?? '?'))
 					.replace('{{staged}}', String(result.agentSourcesStaged ?? 0))
 					.replace('{{paths}}', String(result.agentSourcePaths ?? 0))
@@ -244,7 +244,7 @@ export class InstallRun {
 		for (const f of result.failed ?? []) {
 			this.logLine(
 				f.file === 'support-agent-source-sync'
-					? `${say('updates.agent_source_sync_failed', 'Support Agent source sync failed.')} ${f.error ?? ''}`
+					? `${say('updates.companion_source_sync_failed', 'Support Agent source sync failed.')} ${f.error ?? ''}`
 					: `${f.file}: ${f.error ?? ''}`
 			);
 		}

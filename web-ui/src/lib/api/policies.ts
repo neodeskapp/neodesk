@@ -86,19 +86,24 @@ export const ResolvedField = v.looseObject({
 });
 export type ResolvedField = v.InferOutput<typeof ResolvedField>;
 
-export const ResolvedGroup = v.looseObject({
+export const ResolvedGroup = v.pipe(
+	v.looseObject({
 	/** Anything stored for the group */
 	set: v.boolean(),
 	/** Who applies the group: the server itself, or the device that asks for its policy */
 	applied_by: v.picklist(['server', 'device']),
 	/** The full desktop app applies the group (false while no release of it reads it) */
 	device_app_applies: v.boolean(),
-	/** The group's settings the receiver app applies (session approval, removing the app) */
-	receiver_applies: v.optional(v.array(v.string()), []),
+	/** The group's settings NeoDesk Companion applies (session approval, removing the app) */
+	companion_applies: v.optional(v.array(v.string())),
+	/** companion_applies under its name before the rename (a server not updated yet) */
+	receiver_applies: v.optional(v.array(v.string())),
 	/** When a change takes effect: "server_minute" or "device_next_check" */
 	timing: v.string(),
 	fields: v.record(v.string(), ResolvedField)
-});
+	}),
+	v.transform(({ receiver_applies, ...g }) => ({ ...g, companion_applies: g.companion_applies ?? receiver_applies ?? [] }))
+);
 export type ResolvedGroup = v.InferOutput<typeof ResolvedGroup>;
 
 export const ResolvedPolicies = v.record(v.string(), ResolvedGroup);

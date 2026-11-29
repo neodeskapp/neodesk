@@ -15,7 +15,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
-	import type { DisplayZoom } from '#lib/remote/rdclient.ts';
+	import type { DisplayZoom } from '#lib/remote/viewer-client.ts';
 	import { isReleaseKey } from '#lib/remote/screen-focus.ts';
 	import type { DisplayWindowMessage } from '#lib/remote/viewer.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';

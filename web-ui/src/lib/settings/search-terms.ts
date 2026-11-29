@@ -93,7 +93,7 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'login-slides-panel': 'slideshow carousel diashow',
 	'login-bg-config': 'login wallpaper hintergrundbild',
 	'branding-agent': 'download page agent installer client download herunterladen',
-	'branding-rdclient': 'web viewer browser remote fernsteuerung',
+	'branding-viewer': 'web viewer browser remote fernsteuerung',
 	'custom-css': 'css stylesheet style',
 	'branding-profiles': 'profile preset vorlage profil',
 	'branding-import-export': 'import export json',

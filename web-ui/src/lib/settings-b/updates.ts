@@ -49,7 +49,7 @@ export const COMPONENTS: Readonly<Record<ComponentId, { label: string; auto: boo
 	// The new console's sources (web-ui/): part of the console, rebuilt on the server
 	webui: { label: 'updates.component_console', auto: true },
 	server: { label: 'updates.component_server', auto: true },
-	agent: { label: 'updates.component_agent', auto: false },
+	agent: { label: 'updates.component_companion', auto: false },
 	scripts: { label: 'updates.component_scripts', auto: true },
 	other: { label: 'updates.component_other', auto: false }
 };

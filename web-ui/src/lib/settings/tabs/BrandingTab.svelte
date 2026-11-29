@@ -208,7 +208,7 @@
 		{ id: 'branding-footer', label: t('branding.footer_title') },
 		{ id: 'branding-login', label: t('branding.login_title') },
 		{ id: 'branding-agent', label: t('branding.agent_title') },
-		{ id: 'branding-rdclient', label: t('settings.appearance.rdclient') },
+		{ id: 'branding-viewer', label: t('settings.appearance.viewer') },
 		...(canEdit ? [{ id: 'client-app', label: t('settings.branding.client_app') }] : [])
 	]);
 	const consolePreview = $derived(tf('settings.brand.console_preview', 'Console preview'));
@@ -712,9 +712,9 @@
 		</SettingsGroup>
 
 		<SettingsGroup
-			id="branding-rdclient"
-			title={t('settings.appearance.rdclient')}
-			description={t('settings.appearance.rdclient_note')}
+			id="branding-viewer"
+			title={t('settings.appearance.viewer')}
+			description={t('settings.appearance.viewer_note')}
 		>
 			<BackgroundFields
 				{form}
@@ -722,7 +722,7 @@
 				field="rdclientBg"
 				types={['inherit', 'none', 'color', 'gradient', 'image']}
 				typeHelp={tf(
-					'settings.brand.rdclient_bg_help',
+					'settings.brand.viewer_bg_help',
 					'What shows behind the device list. "{inherit}" uses the console background.',
 					{ inherit: t('branding.login_bg_inherit') }
 				)}

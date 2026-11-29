@@ -34,9 +34,9 @@ class FakeClient {
 
 const api = vi.hoisted(() => ({ viewerData: vi.fn(), loaded: vi.fn() }));
 
-vi.mock('../../../src/lib/remote/rdclient.ts', () => ({
+vi.mock('../../../src/lib/remote/viewer-client.ts', () => ({
 	createClient: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => new FakeClient(canvas, opts),
-	loadRdClient: api.loaded,
+	loadViewerClient: api.loaded,
 	fileSheet: () => null,
 	touchInput: () => null,
 	videoDecodingSupported: () => true

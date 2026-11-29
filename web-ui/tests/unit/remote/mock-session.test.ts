@@ -5,7 +5,7 @@
  * shapes the file sheet reads.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { ClientOptions } from '../../../src/lib/remote/rdclient.ts';
+import type { ClientOptions } from '../../../src/lib/remote/viewer-client.ts';
 
 type MockModule = typeof import('../../../src/lib/remote/client/mock-session.ts');
 

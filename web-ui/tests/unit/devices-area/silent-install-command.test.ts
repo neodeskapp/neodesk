@@ -8,7 +8,7 @@ import {
 	msiValue,
 	properties,
 	tokenLooksRight
-} from '../../../src/lib/devices-area/add/receiver-command.ts';
+} from '../../../src/lib/devices-area/add/silent-install-command.ts';
 
 const values = {
 	idServer: 'support.example.com:21116',

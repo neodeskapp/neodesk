@@ -26,6 +26,7 @@
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import States from '#lib/ui/States.svelte';
 
+	const DESKTOP_TYPES = ['desktop', 'agent-client', 'rdclient'];
 	/** The product name after "Powered by", not translated */
 	const PRODUCT = 'NeoDesk';
 	const publicId = page.params.publicId ?? '';
@@ -54,11 +55,8 @@
 	const product = $derived.by(() => {
 		if (!bundle || bundle.product.hidden) return '';
 		if (bundle.product.label) return bundle.product.label;
-		return bundle.product.type === 'rdclient'
-			? t('download.product_rdclient')
-			: bundle.product.type === 'agent-client'
-				? t('download.product_agent_client')
-				: t('download.product_support_agent');
+		// NeoDesk Desktop: agent-client, and rdclient bundles made before RdClient desktop went away
+		return DESKTOP_TYPES.includes(bundle.product.type) ? t('download.product_desktop') : t('download.product_companion');
 	});
 
 	const contact = $derived.by<Fact[]>(() => {

@@ -34,9 +34,9 @@
 	$effect(() => data.wantConfig());
 
 	const canApprove = can('enrollment.approve');
-	// Support agents and the server key are tabs of Devices, Add computers
+	// The Companion and the server key are tabs of Devices, Add computers
 	const addComputerTabs = addTabs({ can, role: session.user?.role });
-	const showAgentsLink = addComputerTabs.includes('agents');
+	const showCompanionLink = addComputerTabs.includes('companion');
 	const showKeysLink = addComputerTabs.includes('manual');
 
 	// Only a public ID server in Settings fixes the address
@@ -177,11 +177,11 @@
 				title={t('dashboard.get_rustdesk')}
 				sub={t('dashboard.get_rustdesk_hint')}
 			/>
-			{#if showAgentsLink}
+			{#if showCompanionLink}
 				<ListRow
-					title={t('dashboard.open_agents')}
-					sub={t('dashboard.agents_hint')}
-					href={link('/devices/add?tab=agents')}
+					title={t('dashboard.open_companion')}
+					sub={t('dashboard.companion_hint')}
+					href={link('/devices/add?tab=companion')}
 				/>
 			{/if}
 			{#if showKeysLink}

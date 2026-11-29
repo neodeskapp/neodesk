@@ -26,7 +26,7 @@ beforeAll(async () => {
 		import('../../../src/lib/devices-area/ConfigQrDialog.svelte'),
 		import('../../../src/lib/devices-area/InstallScriptSheet.svelte'),
 		import('../../../src/lib/devices-area/PairCodeDialog.svelte'),
-		import('../../../src/lib/devices-area/AgentActivation.svelte')
+		import('../../../src/lib/devices-area/CompanionActivation.svelte')
 	]);
 }, 60_000);
 
@@ -185,7 +185,7 @@ describe('overview per permission', () => {
 		expect(within(list).getByRole('link', { name: /nav\.help_requests/ })).toHaveTextContent('1');
 		expect(screen.getByRole('button', { name: 'dashboard.pair_with_code' })).toBeInTheDocument();
 		// The QR scanner is no longer the overview's own button: it opens from the pairing dialog
-		expect(screen.queryByRole('button', { name: 'dashboard.activate_agent_qr' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'dashboard.activate_companion_qr' })).toBeNull();
 	});
 
 	test('audit.view asks for the trends', async () => {
@@ -258,7 +258,7 @@ describe('pairing an agent with a one-time code', () => {
 		expect(within(dialog).getByLabelText('pairing.label_field')).toHaveValue('');
 		// Nothing is created until the person asks for a code
 		expect(writes).toEqual([]);
-		expect(pageInfo.title).toBe('nav.pair_agent');
+		expect(pageInfo.title).toBe('nav.enter_pairing_code');
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('nav.dashboard');
 	});
 
@@ -340,8 +340,8 @@ describe('pairing an agent with a one-time code', () => {
 			'href',
 			'/app/devices/add?tab=pairing'
 		);
-		await user.click(within(dialog).getByRole('button', { name: 'pairing.scan_qr_agent' }));
-		const scanner = await screen.findByRole('dialog', { name: 'pairing.scan_qr_agent' });
+		await user.click(within(dialog).getByRole('button', { name: 'pairing.scan_qr_companion' }));
+		const scanner = await screen.findByRole('dialog', { name: 'pairing.scan_qr_companion' });
 		// jsdom has no BarcodeDetector: the way to approve the device instead
 		expect(within(scanner).getByRole('link', { name: 'nav.registrations' })).toHaveAttribute(
 			'href',

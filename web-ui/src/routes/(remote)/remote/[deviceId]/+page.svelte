@@ -24,7 +24,7 @@
 	import { getViewerData, type ViewerData } from '#lib/api/remote.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { base, link } from '#lib/nav.ts';
-	import { loadRdClient } from '#lib/remote/rdclient.ts';
+	import { loadViewerClient } from '#lib/remote/viewer-client.ts';
 	import { isDeviceId, isGuestMode, isRemoteTarget, transportOf } from '#lib/remote/access.ts';
 	import { sessionPath } from '#lib/remote/console-sessions.svelte.ts';
 	import DisplayWindow from '#lib/remote/viewer/DisplayWindow.svelte';
@@ -73,7 +73,7 @@
 				void goto(link(sessionPath(id)) + location.search + location.hash, { replaceState: true });
 				return;
 			}
-			await loadRdClient({
+			await loadViewerClient({
 				deviceId: d.deviceId,
 				capabilities: d.capabilities,
 				guestToken: d.guestToken,

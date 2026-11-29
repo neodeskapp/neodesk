@@ -140,7 +140,7 @@ export function appearanceSpecs(): Record<string, FieldSpec> {
 		['bg', t('settings.appearance.console_background')],
 		['loginBg', t('settings.appearance.login_background')],
 		['agentBg', t('branding.agent_title')],
-		['rdclientBg', t('settings.appearance.rdclient')]
+		['rdclientBg', t('settings.appearance.viewer')]
 	];
 	const px = (v: unknown) => `${String(v)} px`;
 	const pct = (v: unknown) => `${String(v)} %`;

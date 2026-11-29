@@ -11,7 +11,7 @@
   browser is still asking for permission.
 -->
 <script lang="ts">
-	import { activateAgent, listPendingAgents } from '#lib/api/dashboard.ts';
+	import { activateCompanion, listPendingCompanions } from '#lib/api/dashboard.ts';
 	import { listFolders, type Folder } from '#lib/api/devices.ts';
 	import { readPairingCode } from '#lib/devices-area/dashboard.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -73,10 +73,10 @@
 
 	async function startCamera() {
 		if (!canCamera || !Barcode) {
-			say(canRead ? t('dashboard.activate_agent_camera_unavailable') : noReader);
+			say(canRead ? t('dashboard.activate_companion_camera_unavailable') : noReader);
 			return;
 		}
-		say(t('dashboard.activate_agent_scanning'));
+		say(t('dashboard.activate_companion_scanning'));
 		cameraOn = true;
 		try {
 			const s = await navigator.mediaDevices.getUserMedia({
@@ -108,8 +108,8 @@
 			stopCamera();
 			say(
 				err instanceof DOMException && err.name === 'NotAllowedError'
-					? t('dashboard.activate_agent_camera_denied')
-					: t('dashboard.activate_agent_camera_unavailable'),
+					? t('dashboard.activate_companion_camera_denied')
+					: t('dashboard.activate_companion_camera_unavailable'),
 				true
 			);
 		}
@@ -131,7 +131,7 @@
 			if (!raw) throw new Error('no code');
 			await handleCode(raw);
 		} catch {
-			say(t('dashboard.activate_agent_qr_invalid'), true);
+			say(t('dashboard.activate_companion_qr_invalid'), true);
 		} finally {
 			input.value = '';
 		}
@@ -141,15 +141,15 @@
 		if (deviceId) return;
 		const id = readPairingCode(raw, location.host);
 		if (!id) {
-			say(t('dashboard.activate_agent_qr_invalid'), true);
+			say(t('dashboard.activate_companion_qr_invalid'), true);
 			return;
 		}
 		deviceId = id;
 		stopCamera();
-		say(t('dashboard.activate_agent_loading'));
+		say(t('dashboard.activate_companion_loading'));
 		try {
 			const [pending, list] = await Promise.all([
-				listPendingAgents(),
+				listPendingCompanions(),
 				// Putting it in a folder is optional
 				listFolders().catch(() => [] as Folder[])
 			]);
@@ -157,7 +157,7 @@
 			name = pending.find((p) => p.device_id === id)?.hostname || id;
 			folders = list;
 			ready = true;
-			say(t('dashboard.activate_agent_ready'));
+			say(t('dashboard.activate_companion_ready'));
 			queueMicrotask(() => nameInput?.focus());
 		} catch (err) {
 			say(err instanceof Error && err.message ? err.message : t('errors.server_error'), true);
@@ -168,19 +168,19 @@
 		e?.preventDefault();
 		if (!deviceId || !ready || busy || done) return;
 		busy = true;
-		say(t('dashboard.activate_agent_submitting'));
+		say(t('dashboard.activate_companion_submitting'));
 		try {
-			await activateAgent({
+			await activateCompanion({
 				device_id: deviceId,
 				display_name: name.trim(),
 				folder_id: Number(folderId) || 0
 			});
 			done = true;
-			say(t('dashboard.activate_agent_success'));
+			say(t('dashboard.activate_companion_success'));
 			setTimeout(() => {
 				if (closed) return;
 				close();
-				toast.success(t('dashboard.activate_agent_success'));
+				toast.success(t('dashboard.activate_companion_success'));
 			}, 1200);
 		} catch (err) {
 			say(err instanceof Error && err.message ? err.message : t('errors.server_error'), true);
@@ -203,7 +203,7 @@
 
 	const noReader = $derived(
 		tf(
-			'dashboard.activate_agent_no_reader',
+			'dashboard.activate_companion_no_reader',
 			"This browser can't read QR codes. Approve the device under {link} instead."
 		)
 	);
@@ -224,17 +224,17 @@
 	});
 
 	const folderOptions = $derived([
-		{ value: 0, label: t('dashboard.activate_agent_folder_none') },
+		{ value: 0, label: t('dashboard.activate_companion_folder_none') },
 		...folders.map((f) => ({ value: f.id, label: f.name || `#${f.id}` }))
 	]);
 </script>
 
-<Dialog bind:open title={t('pairing.scan_qr_agent')} onclose={finish}>
+<Dialog bind:open title={t('pairing.scan_qr_companion')} onclose={finish}>
 	<div class="activation">
-		<p class="hint">{t('dashboard.activate_agent_qr_hint')}</p>
+		<p class="hint">{t('dashboard.activate_companion_qr_hint')}</p>
 		{#if canCamera && !deviceId}
 			<div class="reader" hidden={!cameraOn}>
-				<video bind:this={video} autoplay muted playsinline aria-label={t('pairing.scan_qr_agent')}></video>
+				<video bind:this={video} autoplay muted playsinline aria-label={t('pairing.scan_qr_companion')}></video>
 			</div>
 		{/if}
 		{#if canRead && !deviceId}
@@ -249,7 +249,7 @@
 			/>
 			<div>
 				<Button data-autofocus icon={ICONS.upload} onclick={() => fileInput?.click()}
-					>{t('dashboard.activate_agent_choose_image')}</Button
+					>{t('dashboard.activate_companion_choose_image')}</Button
 				>
 			</div>
 		{/if}
@@ -265,12 +265,12 @@
 		</p>
 		{#if ready && !done}
 			<form class="activation-form" onsubmit={submit} novalidate>
-				<Field label={t('dashboard.activate_agent_name')}>
+				<Field label={t('dashboard.activate_companion_name')}>
 					{#snippet children(f)}
 						<Input {...f} maxlength={120} autocomplete="off" bind:element={nameInput} bind:value={name} />
 					{/snippet}
 				</Field>
-				<Field label={t('dashboard.activate_agent_folder')}>
+				<Field label={t('dashboard.activate_companion_folder')}>
 					{#snippet children(f)}
 						<Select {...f} width="host" options={folderOptions} bind:value={folderId} />
 					{/snippet}
@@ -283,7 +283,7 @@
 		<Button onclick={close}>{t('actions.cancel')}</Button>
 		{#if ready && !done}
 			<Button variant="primary" {busy} onclick={() => void submit()}
-				>{t('dashboard.activate_agent_submit')}</Button
+				>{t('dashboard.activate_companion_submit')}</Button
 			>
 		{/if}
 	{/snippet}

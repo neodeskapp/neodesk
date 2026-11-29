@@ -99,14 +99,14 @@ export async function listFeedback(helper?: number, signal?: AbortSignal): Promi
 	});
 }
 
-/** "Offer to install after quick support": GET/PUT /api/support/receiver-offer (server.config) */
-const ReceiverOffer = v.object({ enabled: v.boolean() });
+/** "Offer to install after quick support": GET/PUT /api/support/companion-offer (server.config) */
+const CompanionOffer = v.object({ enabled: v.boolean() });
 
-export async function getReceiverOffer(signal?: AbortSignal): Promise<boolean> {
-	return (await api(ReceiverOffer, '/api/support/receiver-offer', { signal })).enabled;
+export async function getCompanionOffer(signal?: AbortSignal): Promise<boolean> {
+	return (await api(CompanionOffer, '/api/support/companion-offer', { signal })).enabled;
 }
 
-export async function saveReceiverOffer(enabled: boolean): Promise<boolean> {
-	return (await api(ReceiverOffer, '/api/support/receiver-offer', { method: 'PUT', body: { enabled } }))
+export async function saveCompanionOffer(enabled: boolean): Promise<boolean> {
+	return (await api(CompanionOffer, '/api/support/companion-offer', { method: 'PUT', body: { enabled } }))
 		.enabled;
 }
