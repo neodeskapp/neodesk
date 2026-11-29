@@ -20,7 +20,15 @@ describe('permission groups', () => {
 
 	test('a server that lists nothing gets every known group', () => {
 		const groups = permissionGroups([]);
-		expect(groups.map((g) => g.id)).toEqual(['connect', 'manage', 'support', 'people', 'server', 'billing']);
+		expect(groups.map((g) => g.id)).toEqual([
+			'connect',
+			'manage',
+			'support',
+			'people',
+			'server',
+			'billing',
+			'recordings'
+		]);
 		expect(groups.find((g) => g.id === 'other')).toBeUndefined();
 	});
 

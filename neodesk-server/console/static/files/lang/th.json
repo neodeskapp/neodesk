@@ -2558,7 +2558,18 @@
     "action_integration_tested": "ทดสอบการผสานรวมแล้ว",
     "action_integration_secret_rotated": "ต่ออายุรหัสลับของการผสานรวมแล้ว",
     "action_integration_redelivered": "ส่งการนำส่งของการผสานรวมอีกครั้งแล้ว",
-    "action_server_key_check_changed": "เปลี่ยนการตรวจสอบคีย์ของเซิร์ฟเวอร์แล้ว"
+    "action_server_key_check_changed": "เปลี่ยนการตรวจสอบคีย์ของเซิร์ฟเวอร์แล้ว",
+    "action_recording_started": "เริ่มการบันทึกแล้ว",
+    "action_recording_watched": "ดูการบันทึกแล้ว",
+    "action_recording_downloaded": "ดาวน์โหลดการบันทึกแล้ว",
+    "action_recording_deleted": "ลบการบันทึกแล้ว",
+    "action_recording_rule_saved": "บันทึกกฎการบันทึกแล้ว",
+    "action_recording_rule_deleted": "นำกฎการบันทึกออกแล้ว",
+    "action_recording_storage_saved": "เปลี่ยนพื้นที่เก็บการบันทึกแล้ว",
+    "action_recording_unavailable": "ไม่ได้เริ่มเซสชัน: บันทึกไม่ได้",
+    "action_recording_interrupted": "การบันทึกขาดตอน",
+    "action_recording_expired": "ลบการบันทึกเมื่อครบระยะเวลาเก็บ",
+    "action_recording_refused_by_device": "ไม่ได้บันทึกเซสชัน: คอมพิวเตอร์ไม่อนุญาตให้บันทึก"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8659,7 +8670,24 @@
     "sum_guest_create": "สร้างลิงก์ผู้เยี่ยมชม",
     "sum_enrollment_manage": "จัดการการเข้าร่วม",
     "sum_enrollment_approve": "อนุมัติคำขอเข้าร่วม",
-    "summary_title_named": "สิ่งที่ {role} ทำได้"
+    "summary_title_named": "สิ่งที่ {role} ทำได้",
+    "perm_recording_view": "ดูการบันทึก",
+    "help_recording_view": "แสดงการบันทึกของอุปกรณ์ที่คุณเห็นและเล่นในเบราว์เซอร์",
+    "perm_recording_download": "ดาวน์โหลดการบันทึก",
+    "help_recording_download": "บันทึกการบันทึกเป็นไฟล์",
+    "perm_recording_delete": "ลบการบันทึก",
+    "help_recording_delete": "ลบการบันทึกก่อนครบระยะเวลาเก็บ",
+    "perm_recording_manage": "กำหนดกฎการบันทึก",
+    "help_recording_manage": "เลือกปิด ตามคำขอ หรือเสมอ สำหรับเซิร์ฟเวอร์ องค์กร กลุ่มอุปกรณ์ และอุปกรณ์ และระยะเวลาเก็บการบันทึก",
+    "group_recordings": "การบันทึก",
+    "group_recordings_desc": "การบันทึกเซสชันที่เก็บไว้บนเซิร์ฟเวอร์และกฎสำหรับการบันทึกนั้น",
+    "needs_recordings_page": "ต้องมี {name}: ปุ่มอยู่ในการบันทึก",
+    "sum_recordings_both": "ดูและจัดการการบันทึก",
+    "sum_recordings_see": "ดูการบันทึก",
+    "sum_recordings_change": "จัดการการบันทึก",
+    "sum_recordings_cant_any": "ดูการบันทึก",
+    "sum_recordings_cant_change": "จัดการการบันทึก",
+    "sum_recordings_cant_see": "ดูการบันทึก"
   },
   "notifications": {
     "title": "การแจ้งเตือน",
@@ -11359,5 +11387,20 @@
     "message_join_request": "รอการอนุมัติ ({count}): {list}",
     "message_failed_signin": "การลงชื่อเข้าใช้ล้มเหลวที่ถึงขีดจำกัดการล็อก ({count}): {list}",
     "more": "และอีก {count} รายการ"
+  },
+  "recordings": {
+    "err_off": "การบันทึกถูกปิดสำหรับคอมพิวเตอร์เครื่องนี้",
+    "err_storage_full": "พื้นที่เก็บการบันทึกเต็มแล้ว ลบการบันทึกหรือเพิ่มขนาดสูงสุดใน การตั้งค่า, การบันทึก",
+    "err_storage_unreachable": "เซิร์ฟเวอร์เขียนลงพื้นที่เก็บการบันทึกไม่ได้ ตรวจสอบพื้นที่เก็บใน การตั้งค่า, การบันทึก",
+    "err_not_found": "ไม่มีการบันทึกนี้หรือถูกลบไปแล้ว",
+    "err_ended": "การบันทึกนี้สิ้นสุดแล้ว",
+    "err_piece_order": "ส่วนหนึ่งของการบันทึกหายระหว่างทาง ตัวแสดงผลจะส่งใหม่",
+    "err_piece_too_large": "ส่วนหนึ่งของการบันทึกใหญ่เกินไป",
+    "err_not_yours": "มีเพียงเซสชันที่เริ่มการบันทึกนี้เท่านั้นที่เพิ่มข้อมูลได้",
+    "err_key_missing": "อ่านคีย์ของการบันทึกไม่ได้ จึงเข้ารหัสการบันทึกไม่ได้ ตรวจสอบไฟล์ recordings.key ข้างฐานข้อมูล",
+    "err_device_missing": "ระบุคอมพิวเตอร์ที่จะบันทึก",
+    "err_device_not_found": "ไม่มีคอมพิวเตอร์เครื่องนี้",
+    "err_bad_kind": "เซิร์ฟเวอร์ไม่รู้จักการบันทึกประเภทนี้",
+    "err_bad_date": "ป้อนวันที่ในรูปแบบ YYYY-MM-DD"
   }
 }

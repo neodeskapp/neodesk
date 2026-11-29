@@ -2556,7 +2556,18 @@
     "action_integration_tested": "Intégration testée",
     "action_integration_secret_rotated": "Secret de l'intégration renouvelé",
     "action_integration_redelivered": "Envoi de l'intégration relancé",
-    "action_server_key_check_changed": "Vérification de la clé du serveur modifiée"
+    "action_server_key_check_changed": "Vérification de la clé du serveur modifiée",
+    "action_recording_started": "Enregistrement démarré",
+    "action_recording_watched": "Enregistrement visionné",
+    "action_recording_downloaded": "Enregistrement téléchargé",
+    "action_recording_deleted": "Enregistrement supprimé",
+    "action_recording_rule_saved": "Règle d'enregistrement enregistrée",
+    "action_recording_rule_deleted": "Règle d'enregistrement supprimée",
+    "action_recording_storage_saved": "Stockage des enregistrements modifié",
+    "action_recording_unavailable": "Session non démarrée : enregistrement impossible",
+    "action_recording_interrupted": "Enregistrement interrompu",
+    "action_recording_expired": "Enregistrement supprimé après sa durée de conservation",
+    "action_recording_refused_by_device": "Session non enregistrée : l'ordinateur n'autorise pas l'enregistrement"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -6129,7 +6140,24 @@
     "sum_guest_create": "créer des liens invités",
     "sum_enrollment_manage": "gérer l'adhésion",
     "sum_enrollment_approve": "approuver les demandes d'adhésion",
-    "summary_title_named": "Ce que {role} peut faire"
+    "summary_title_named": "Ce que {role} peut faire",
+    "perm_recording_view": "Visionner les enregistrements",
+    "help_recording_view": "Lister les enregistrements des appareils que vous voyez et les lire dans le navigateur.",
+    "perm_recording_download": "Télécharger les enregistrements",
+    "help_recording_download": "Enregistrer un enregistrement sous forme de fichier.",
+    "perm_recording_delete": "Supprimer les enregistrements",
+    "help_recording_delete": "Supprimer des enregistrements avant la fin de leur conservation.",
+    "perm_recording_manage": "Définir les règles d'enregistrement",
+    "help_recording_manage": "Choisir désactivé, sur demande ou toujours pour le serveur, les organisations, les groupes d'appareils et les appareils, et la durée de conservation.",
+    "group_recordings": "Enregistrements",
+    "group_recordings_desc": "Enregistrements de sessions conservés sur le serveur et leurs règles.",
+    "needs_recordings_page": "Nécessite {name} : son bouton se trouve dans Enregistrements.",
+    "sum_recordings_both": "visionner et gérer les enregistrements",
+    "sum_recordings_see": "visionner les enregistrements",
+    "sum_recordings_change": "gérer les enregistrements",
+    "sum_recordings_cant_any": "visionner les enregistrements",
+    "sum_recordings_cant_change": "gérer les enregistrements",
+    "sum_recordings_cant_see": "visionner les enregistrements"
   },
   "tokens": {
     "title": "Jetons d'appareil",
@@ -11357,5 +11385,20 @@
     "message_join_request": "En attente d'approbation ({count}) : {list}",
     "message_failed_signin": "Connexions échouées à la limite de verrouillage ({count}) : {list}",
     "more": "et {count} autres"
+  },
+  "recordings": {
+    "err_off": "L'enregistrement est désactivé pour cet ordinateur.",
+    "err_storage_full": "Le stockage des enregistrements est plein. Supprimez des enregistrements ou augmentez la limite de taille dans Paramètres, Enregistrements.",
+    "err_storage_unreachable": "Le serveur ne peut pas écrire dans le stockage des enregistrements. Vérifiez le stockage dans Paramètres, Enregistrements.",
+    "err_not_found": "Cet enregistrement n'existe pas ou a été supprimé.",
+    "err_ended": "Cet enregistrement est terminé.",
+    "err_piece_order": "Une partie de l'enregistrement s'est perdue en route. Le lecteur la renvoie.",
+    "err_piece_too_large": "Une partie de l'enregistrement est trop grande.",
+    "err_not_yours": "Seule la session qui a démarré cet enregistrement peut y ajouter des données.",
+    "err_key_missing": "La clé des enregistrements est illisible, les enregistrements ne peuvent donc pas être chiffrés. Vérifiez le fichier recordings.key à côté de la base de données.",
+    "err_device_missing": "Indiquez l'ordinateur à enregistrer.",
+    "err_device_not_found": "Cet ordinateur n'existe pas.",
+    "err_bad_kind": "Le serveur ne connaît pas ce type d'enregistrement.",
+    "err_bad_date": "Saisissez les dates au format AAAA-MM-JJ."
   }
 }

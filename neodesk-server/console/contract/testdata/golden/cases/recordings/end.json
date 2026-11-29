@@ -1,0 +1,366 @@
+{
+ "id": "recordings/end",
+ "request": {
+  "method": "POST",
+  "path": "/api/recordings/{rec}/end",
+  "body": {
+   "duration_ms": 1000
+  }
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "signed-out",
+    "pro"
+   ],
+   "status": 401,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "code": "session_required",
+     "error": "Unauthorized. Please log in.",
+     "success": false
+    }
+   }
+  },
+  {
+   "roles": [
+    "guest_issuer",
+    "viewer",
+    "server_admin"
+   ],
+   "status": 403,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "error": "Permission denied: device.connect or remote_target.connect or agent.terminal or cdap.terminal or mesh.terminal",
+     "success": false
+    }
+   }
+  },
+  {
+   "roles": [
+    "operator"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "recording": {
+       "device_id": "900100001",
+       "device_name": "demo-reception-01",
+       "duration_ms": 0,
+       "encrypted": true,
+       "end_reason": "",
+       "ended_ms": 0,
+       "format": "cast",
+       "guest_link": "",
+       "id": "<volatile>",
+       "kind": "terminal",
+       "last_ms": 0,
+       "mime": "",
+       "mode": "on_request",
+       "org_id": "",
+       "session_id": null,
+       "size": 37,
+       "source": "browser",
+       "started_ms": 0,
+       "state": "finished",
+       "storage": "folder",
+       "stored": 70,
+       "user_id": 9,
+       "username": "e2e_operator"
+      }
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
+    "global_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "recording": {
+       "device_id": "900100001",
+       "device_name": "demo-reception-01",
+       "duration_ms": 0,
+       "encrypted": true,
+       "end_reason": "",
+       "ended_ms": 0,
+       "format": "cast",
+       "guest_link": "",
+       "id": "<volatile>",
+       "kind": "terminal",
+       "last_ms": 0,
+       "mime": "",
+       "mode": "on_request",
+       "org_id": "",
+       "session_id": null,
+       "size": 37,
+       "source": "browser",
+       "started_ms": 0,
+       "state": "finished",
+       "storage": "folder",
+       "stored": 70,
+       "user_id": 8,
+       "username": "e2e_global_admin"
+      }
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
+    "super_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "recording": {
+       "device_id": "900100001",
+       "device_name": "demo-reception-01",
+       "duration_ms": 0,
+       "encrypted": true,
+       "end_reason": "",
+       "ended_ms": 0,
+       "format": "cast",
+       "guest_link": "",
+       "id": "<volatile>",
+       "kind": "terminal",
+       "last_ms": 0,
+       "mime": "",
+       "mode": "on_request",
+       "org_id": "",
+       "session_id": null,
+       "size": 37,
+       "source": "browser",
+       "started_ms": 0,
+       "state": "finished",
+       "storage": "folder",
+       "stored": 70,
+       "user_id": 6,
+       "username": "e2e_super_admin"
+      }
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
+    "admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "recording": {
+       "device_id": "900100001",
+       "device_name": "demo-reception-01",
+       "duration_ms": 0,
+       "encrypted": true,
+       "end_reason": "",
+       "ended_ms": 0,
+       "format": "cast",
+       "guest_link": "",
+       "id": "<volatile>",
+       "kind": "terminal",
+       "last_ms": 0,
+       "mime": "",
+       "mode": "on_request",
+       "org_id": "",
+       "session_id": null,
+       "size": 37,
+       "source": "browser",
+       "started_ms": 0,
+       "state": "finished",
+       "storage": "folder",
+       "stored": 70,
+       "user_id": 5,
+       "username": "e2e_admin"
+      }
+     },
+     "success": true
+    }
+   }
+  }
+ ]
+}

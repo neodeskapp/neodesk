@@ -2552,7 +2552,18 @@
     "action_integration_tested": "Integração testada",
     "action_integration_secret_rotated": "Segredo da integração renovado",
     "action_integration_redelivered": "Entrega da integração reenviada",
-    "action_server_key_check_changed": "Verificação da chave do servidor alterada"
+    "action_server_key_check_changed": "Verificação da chave do servidor alterada",
+    "action_recording_started": "Gravação iniciada",
+    "action_recording_watched": "Gravação assistida",
+    "action_recording_downloaded": "Gravação baixada",
+    "action_recording_deleted": "Gravação apagada",
+    "action_recording_rule_saved": "Regra de gravação salva",
+    "action_recording_rule_deleted": "Regra de gravação removida",
+    "action_recording_storage_saved": "Armazenamento das gravações alterado",
+    "action_recording_unavailable": "Sessão não iniciada: gravação indisponível",
+    "action_recording_interrupted": "Gravação interrompida",
+    "action_recording_expired": "Gravação apagada ao fim da retenção",
+    "action_recording_refused_by_device": "Sessão não gravada: o computador não permite gravação"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8653,7 +8664,24 @@
     "sum_guest_create": "criar ligações de convidado",
     "sum_enrollment_manage": "gerir a adesão",
     "sum_enrollment_approve": "aprovar pedidos de adesão",
-    "summary_title_named": "O que {role} pode fazer"
+    "summary_title_named": "O que {role} pode fazer",
+    "perm_recording_view": "Assistir gravações",
+    "help_recording_view": "Listar as gravações dos dispositivos que você vê e reproduzi-las no navegador.",
+    "perm_recording_download": "Baixar gravações",
+    "help_recording_download": "Salvar uma gravação como arquivo.",
+    "perm_recording_delete": "Apagar gravações",
+    "help_recording_delete": "Apagar gravações antes do fim da retenção.",
+    "perm_recording_manage": "Definir regras de gravação",
+    "help_recording_manage": "Escolher desligada, sob pedido ou sempre para o servidor, as organizações, os grupos de dispositivos e os dispositivos, e por quanto tempo as gravações são guardadas.",
+    "group_recordings": "Gravações",
+    "group_recordings_desc": "Gravações de sessões guardadas no servidor e as regras para elas.",
+    "needs_recordings_page": "Precisa de {name}: o botão fica em Gravações.",
+    "sum_recordings_both": "assistir e gerenciar gravações",
+    "sum_recordings_see": "assistir gravações",
+    "sum_recordings_change": "gerenciar gravações",
+    "sum_recordings_cant_any": "assistir gravações",
+    "sum_recordings_cant_change": "gerenciar gravações",
+    "sum_recordings_cant_see": "assistir gravações"
   },
   "notifications": {
     "title": "Notificações",
@@ -11353,5 +11381,20 @@
     "message_join_request": "À espera de aprovação ({count}): {list}",
     "message_failed_signin": "Inícios de sessão falhados no limite de bloqueio ({count}): {list}",
     "more": "e mais {count}"
+  },
+  "recordings": {
+    "err_off": "A gravação está desligada para este computador.",
+    "err_storage_full": "O armazenamento das gravações está cheio. Apague gravações ou aumente o limite de tamanho em Configurações, Gravações.",
+    "err_storage_unreachable": "O servidor não consegue gravar no armazenamento das gravações. Verifique o armazenamento em Configurações, Gravações.",
+    "err_not_found": "Esta gravação não existe ou foi apagada.",
+    "err_ended": "Esta gravação terminou.",
+    "err_piece_order": "Uma parte da gravação se perdeu no caminho. O visualizador a envia de novo.",
+    "err_piece_too_large": "Uma parte da gravação é grande demais.",
+    "err_not_yours": "Só a sessão que iniciou esta gravação pode adicionar dados a ela.",
+    "err_key_missing": "A chave das gravações não pode ser lida, então as gravações não podem ser criptografadas. Verifique o arquivo recordings.key ao lado do banco de dados.",
+    "err_device_missing": "Informe o computador a gravar.",
+    "err_device_not_found": "Este computador não existe.",
+    "err_bad_kind": "O servidor não conhece este tipo de gravação.",
+    "err_bad_date": "Digite as datas como AAAA-MM-DD."
   }
 }

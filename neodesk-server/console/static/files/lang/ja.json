@@ -2552,7 +2552,18 @@
     "action_integration_tested": "連携をテスト",
     "action_integration_secret_rotated": "連携のシークレットを更新",
     "action_integration_redelivered": "連携の配信を再送",
-    "action_server_key_check_changed": "サーバーキーの確認を変更"
+    "action_server_key_check_changed": "サーバーキーの確認を変更",
+    "action_recording_started": "録画を開始しました",
+    "action_recording_watched": "録画を視聴しました",
+    "action_recording_downloaded": "録画をダウンロードしました",
+    "action_recording_deleted": "録画を削除しました",
+    "action_recording_rule_saved": "録画ルールを保存しました",
+    "action_recording_rule_deleted": "録画ルールを削除しました",
+    "action_recording_storage_saved": "録画の保存先を変更しました",
+    "action_recording_unavailable": "セッションを開始しませんでした: 録画できません",
+    "action_recording_interrupted": "録画が途切れました",
+    "action_recording_expired": "保存期間を過ぎた録画を削除しました",
+    "action_recording_refused_by_device": "セッションは録画されていません: コンピューターが録画を許可していません"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8653,7 +8664,24 @@
     "sum_guest_create": "ゲストリンクを作成する",
     "sum_enrollment_manage": "参加を管理する",
     "sum_enrollment_approve": "参加リクエストを承認する",
-    "summary_title_named": "{role} でできること"
+    "summary_title_named": "{role} でできること",
+    "perm_recording_view": "録画の視聴",
+    "help_recording_view": "表示できるデバイスの録画を一覧し、ブラウザーで再生します。",
+    "perm_recording_download": "録画のダウンロード",
+    "help_recording_download": "録画をファイルとして保存します。",
+    "perm_recording_delete": "録画の削除",
+    "help_recording_delete": "保存期間が終わる前に録画を削除します。",
+    "perm_recording_manage": "録画ルールの設定",
+    "help_recording_manage": "サーバー、組織、デバイスグループ、デバイスごとにオフ、リクエスト時、常にを選び、録画の保存期間を決めます。",
+    "group_recordings": "録画",
+    "group_recordings_desc": "サーバーに保存されるセッションの録画とそのルール。",
+    "needs_recordings_page": "{name} が必要です: ボタンは録画にあります。",
+    "sum_recordings_both": "録画の視聴と管理",
+    "sum_recordings_see": "録画の視聴",
+    "sum_recordings_change": "録画の管理",
+    "sum_recordings_cant_any": "録画の視聴",
+    "sum_recordings_cant_change": "録画の管理",
+    "sum_recordings_cant_see": "録画の視聴"
   },
   "notifications": {
     "title": "通知",
@@ -11353,5 +11381,20 @@
     "message_join_request": "承認待ち ({count}): {list}",
     "message_failed_signin": "ロックアウトの上限に達したサインイン失敗 ({count}): {list}",
     "more": "ほか {count} 件"
+  },
+  "recordings": {
+    "err_off": "このコンピューターでは録画がオフです。",
+    "err_storage_full": "録画の保存先がいっぱいです。録画を削除するか、設定の録画でサイズ上限を上げてください。",
+    "err_storage_unreachable": "サーバーが録画の保存先に書き込めません。設定の録画で保存先を確認してください。",
+    "err_not_found": "この録画は存在しないか、削除されました。",
+    "err_ended": "この録画は終了しています。",
+    "err_piece_order": "録画の一部が途中で失われました。ビューアーが再送します。",
+    "err_piece_too_large": "録画の一部が大きすぎます。",
+    "err_not_yours": "この録画に追加できるのは、録画を開始したセッションだけです。",
+    "err_key_missing": "録画の鍵を読み込めないため、録画を暗号化できません。データベースの隣にある recordings.key ファイルを確認してください。",
+    "err_device_missing": "録画するコンピューターを指定してください。",
+    "err_device_not_found": "このコンピューターは存在しません。",
+    "err_bad_kind": "サーバーはこの種類の録画に対応していません。",
+    "err_bad_date": "日付は YYYY-MM-DD の形式で入力してください。"
   }
 }

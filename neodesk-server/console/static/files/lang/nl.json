@@ -2552,7 +2552,18 @@
     "action_integration_tested": "Integratie getest",
     "action_integration_secret_rotated": "Geheim van integratie vernieuwd",
     "action_integration_redelivered": "Levering van integratie opnieuw verzonden",
-    "action_server_key_check_changed": "Controle van serversleutel gewijzigd"
+    "action_server_key_check_changed": "Controle van serversleutel gewijzigd",
+    "action_recording_started": "Opname gestart",
+    "action_recording_watched": "Opname bekeken",
+    "action_recording_downloaded": "Opname gedownload",
+    "action_recording_deleted": "Opname verwijderd",
+    "action_recording_rule_saved": "Opnameregel opgeslagen",
+    "action_recording_rule_deleted": "Opnameregel verwijderd",
+    "action_recording_storage_saved": "Opslag voor opnames gewijzigd",
+    "action_recording_unavailable": "Sessie niet gestart: opnemen niet mogelijk",
+    "action_recording_interrupted": "Opname afgebroken",
+    "action_recording_expired": "Opname verwijderd na de bewaartermijn",
+    "action_recording_refused_by_device": "Sessie niet opgenomen: de computer staat opnemen niet toe"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8653,7 +8664,24 @@
     "sum_guest_create": "gastlinks maken",
     "sum_enrollment_manage": "deelname beheren",
     "sum_enrollment_approve": "deelnameverzoeken goedkeuren",
-    "summary_title_named": "Wat {role} kan"
+    "summary_title_named": "Wat {role} kan",
+    "perm_recording_view": "Opnames bekijken",
+    "help_recording_view": "De opnames van de apparaten die je ziet weergeven en in de browser afspelen.",
+    "perm_recording_download": "Opnames downloaden",
+    "help_recording_download": "Een opname als bestand opslaan.",
+    "perm_recording_delete": "Opnames verwijderen",
+    "help_recording_delete": "Opnames verwijderen voordat hun bewaartermijn afloopt.",
+    "perm_recording_manage": "Opnameregels instellen",
+    "help_recording_manage": "Uit, op verzoek of altijd kiezen voor de server, organisaties, apparaatgroepen en apparaten, en hoe lang opnames worden bewaard.",
+    "group_recordings": "Opnames",
+    "group_recordings_desc": "Sessieopnames die op de server worden bewaard en de regels ervoor.",
+    "needs_recordings_page": "Heeft {name} nodig: de knop ervoor staat bij Opnames.",
+    "sum_recordings_both": "opnames bekijken en beheren",
+    "sum_recordings_see": "opnames bekijken",
+    "sum_recordings_change": "opnames beheren",
+    "sum_recordings_cant_any": "opnames bekijken",
+    "sum_recordings_cant_change": "opnames beheren",
+    "sum_recordings_cant_see": "opnames bekijken"
   },
   "notifications": {
     "title": "Meldingen",
@@ -11353,5 +11381,20 @@
     "message_join_request": "Wacht op goedkeuring ({count}): {list}",
     "message_failed_signin": "Mislukte aanmeldingen op de blokkeringsgrens ({count}): {list}",
     "more": "en nog {count}"
+  },
+  "recordings": {
+    "err_off": "Opnemen staat uit voor deze computer.",
+    "err_storage_full": "De opslag voor opnames is vol. Verwijder opnames of verhoog de maximale grootte in Instellingen, Opnames.",
+    "err_storage_unreachable": "De server kan niet naar de opslag voor opnames schrijven. Controleer de opslag in Instellingen, Opnames.",
+    "err_not_found": "Deze opname bestaat niet of is verwijderd.",
+    "err_ended": "Deze opname is beëindigd.",
+    "err_piece_order": "Een deel van de opname is onderweg verloren gegaan. De viewer stuurt het opnieuw.",
+    "err_piece_too_large": "Een deel van de opname is te groot.",
+    "err_not_yours": "Alleen de sessie die deze opname startte, kan eraan toevoegen.",
+    "err_key_missing": "De sleutel voor opnames kan niet worden gelezen, dus opnames kunnen niet worden versleuteld. Controleer het bestand recordings.key naast de database.",
+    "err_device_missing": "Geef de computer op die moet worden opgenomen.",
+    "err_device_not_found": "Deze computer bestaat niet.",
+    "err_bad_kind": "De server kent dit soort opname niet.",
+    "err_bad_date": "Voer datums in als JJJJ-MM-DD."
   }
 }

@@ -56,6 +56,7 @@
 		fileProblem,
 		isHex,
 		moveSlide,
+		readableAccent,
 		type BrandingMode,
 		type LogoType,
 		type PromoMode
@@ -235,8 +236,8 @@
 		if (v.themeMode === 'custom') {
 			for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
 		} else if (isHex(v.colors.accentBlue)) {
-			// the accent colour is the brand's: it applies in every theme
-			out.accentBlue = v.colors.accentBlue.trim();
+			// the accent colour is the brand's: it applies in every theme, in a shade that reads there
+			out.accentBlue = readableAccent(v.colors.accentBlue, dark, out.bgSecondary);
 		}
 		return out;
 	});

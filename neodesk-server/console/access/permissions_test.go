@@ -29,6 +29,7 @@ var consoleRoleMap = map[string][]string{
 		"agent.terminal", "agent.files",
 		"chat.support", "chat.team", "chat.assign", "chat.canned_manage", "chat.teams_manage", "enrollment.manage", "enrollment.approve", "branding.edit",
 		"billing.view", "billing.manage", "billing.reports", "billing.export",
+		"recording.view", "recording.download", "recording.delete", "recording.manage",
 	},
 	"operator": {
 		"device.view", "device.connect", "device.edit", "device.connection_mode",
@@ -47,9 +48,9 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// 43 of the Node console, the NeoDesk agent's terminal and files (L388),
 	// the two of saved sign-in, which no role but the super admins has
 	// (L469), chat.access as four chat permissions (A242), Manage teams, and
-	// user.security and user.impersonate
-	if len(auth.AllPermissions) != 53 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 53", len(auth.AllPermissions))
+	// user.security and user.impersonate, and the four of the recordings
+	if len(auth.AllPermissions) != 57 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 57", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)

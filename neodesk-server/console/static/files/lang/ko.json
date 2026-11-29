@@ -2552,7 +2552,18 @@
     "action_integration_tested": "연동 테스트됨",
     "action_integration_secret_rotated": "연동 비밀 키 갱신됨",
     "action_integration_redelivered": "연동 전송 다시 보냄",
-    "action_server_key_check_changed": "서버 키 확인 변경됨"
+    "action_server_key_check_changed": "서버 키 확인 변경됨",
+    "action_recording_started": "녹화 시작됨",
+    "action_recording_watched": "녹화 시청됨",
+    "action_recording_downloaded": "녹화 다운로드됨",
+    "action_recording_deleted": "녹화 삭제됨",
+    "action_recording_rule_saved": "녹화 규칙 저장됨",
+    "action_recording_rule_deleted": "녹화 규칙 제거됨",
+    "action_recording_storage_saved": "녹화 저장소 변경됨",
+    "action_recording_unavailable": "세션 시작 안 됨: 녹화 불가",
+    "action_recording_interrupted": "녹화 중단됨",
+    "action_recording_expired": "보존 기간 후 녹화 삭제됨",
+    "action_recording_refused_by_device": "세션이 녹화되지 않음: 컴퓨터가 녹화를 허용하지 않음"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -8653,7 +8664,24 @@
     "sum_guest_create": "게스트 링크 만들기",
     "sum_enrollment_manage": "참가 관리",
     "sum_enrollment_approve": "참가 요청 승인",
-    "summary_title_named": "{role} 역할이 할 수 있는 일"
+    "summary_title_named": "{role} 역할이 할 수 있는 일",
+    "perm_recording_view": "녹화 보기",
+    "help_recording_view": "볼 수 있는 기기의 녹화를 나열하고 브라우저에서 재생합니다.",
+    "perm_recording_download": "녹화 다운로드",
+    "help_recording_download": "녹화를 파일로 저장합니다.",
+    "perm_recording_delete": "녹화 삭제",
+    "help_recording_delete": "보존 기간이 끝나기 전에 녹화를 삭제합니다.",
+    "perm_recording_manage": "녹화 규칙 설정",
+    "help_recording_manage": "서버, 조직, 기기 그룹, 기기별로 꺼짐, 요청 시, 항상을 고르고 녹화 보존 기간을 정합니다.",
+    "group_recordings": "녹화",
+    "group_recordings_desc": "서버에 보관되는 세션 녹화와 그 규칙.",
+    "needs_recordings_page": "{name} 필요: 버튼은 녹화에 있습니다.",
+    "sum_recordings_both": "녹화 보기 및 관리",
+    "sum_recordings_see": "녹화 보기",
+    "sum_recordings_change": "녹화 관리",
+    "sum_recordings_cant_any": "녹화 보기",
+    "sum_recordings_cant_change": "녹화 관리",
+    "sum_recordings_cant_see": "녹화 보기"
   },
   "notifications": {
     "title": "알림",
@@ -11353,5 +11381,20 @@
     "message_join_request": "승인 대기 ({count}): {list}",
     "message_failed_signin": "잠금 한도에 도달한 로그인 실패 ({count}): {list}",
     "more": "외 {count}개"
+  },
+  "recordings": {
+    "err_off": "이 컴퓨터는 녹화가 꺼져 있습니다.",
+    "err_storage_full": "녹화 저장소가 가득 찼습니다. 녹화를 삭제하거나 설정, 녹화에서 크기 한도를 올리세요.",
+    "err_storage_unreachable": "서버가 녹화 저장소에 쓸 수 없습니다. 설정, 녹화에서 저장소를 확인하세요.",
+    "err_not_found": "이 녹화가 없거나 삭제되었습니다.",
+    "err_ended": "이 녹화는 끝났습니다.",
+    "err_piece_order": "녹화의 일부가 도중에 사라졌습니다. 뷰어가 다시 보냅니다.",
+    "err_piece_too_large": "녹화의 일부가 너무 큽니다.",
+    "err_not_yours": "이 녹화에는 녹화를 시작한 세션만 추가할 수 있습니다.",
+    "err_key_missing": "녹화 키를 읽을 수 없어 녹화를 암호화할 수 없습니다. 데이터베이스 옆의 recordings.key 파일을 확인하세요.",
+    "err_device_missing": "녹화할 컴퓨터를 지정하세요.",
+    "err_device_not_found": "이 컴퓨터가 없습니다.",
+    "err_bad_kind": "서버가 이 종류의 녹화를 모릅니다.",
+    "err_bad_date": "날짜를 YYYY-MM-DD 형식으로 입력하세요."
   }
 }

@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=6d36984186dc85f9"
+      "stringsUrl": "/api/console/strings/de?v=fb7d3bfb9360ae11"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=6d36984186dc85f9"
+      "stringsUrl": "/api/console/strings/de?v=fb7d3bfb9360ae11"
      },
      "nav": [
       {
@@ -2436,7 +2436,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=6d36984186dc85f9"
+      "stringsUrl": "/api/console/strings/de?v=fb7d3bfb9360ae11"
      },
      "nav": [
       {
@@ -2848,7 +2848,11 @@
       "mesh.terminal",
       "mesh.power",
       "mesh.files",
-      "user.security"
+      "user.security",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -3460,7 +3464,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=6d36984186dc85f9"
+      "stringsUrl": "/api/console/strings/de?v=fb7d3bfb9360ae11"
      },
      "nav": [
       {
@@ -4086,7 +4090,11 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
