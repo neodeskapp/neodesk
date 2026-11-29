@@ -121,7 +121,22 @@
 		}))
 	);
 	const stopped = $derived(info ? scheduleStoppedText(info.status.stopped, stored?.owner ?? '', t) : '');
-	const when = (at: string) => formatDate(at, { weekday: 'short' });
+	/**
+	 * A time of the schedule on the server's clock, with the zone's name: the
+	 * time of day is set in that zone, so "08:00" there reads 08:00 here too.
+	 * A zone the browser doesn't know (an abbreviation) gives the viewer's time, named as well.
+	 */
+	function when(at: string): string {
+		const named = { weekday: 'short', timeZoneName: 'short' } as const;
+		if (zone) {
+			try {
+				return formatDate(at, { ...named, timeZone: zone });
+			} catch {
+				// not a zone name the browser has
+			}
+		}
+		return formatDate(at, named);
+	}
 	const nextLine = $derived.by(() => {
 		if (!stored) return '';
 		if (!stored.enabled || !info?.next.at) return t('reports.schedule_off');

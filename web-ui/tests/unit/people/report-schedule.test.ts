@@ -233,7 +233,8 @@ describe('Schedule section', () => {
 			await screen.findByText('The last send failed: board@example.com: connection refused')
 		).toBeTruthy();
 		expect(screen.getByText("In the server's time zone (Europe/Berlin).")).toBeTruthy();
-		expect(screen.getByText(/^Next mail: /)).toBeTruthy();
+		// 06:30 UTC on the server's clock in Berlin, whatever the browser's zone is
+		expect(screen.getByText(/^Next mail: .*7:30.*(CET|GMT\+1)/)).toBeTruthy();
 		expect(screen.getByText('Nothing sent yet')).toBeTruthy();
 		// saved by someone else: it says whose view the recipients get
 		expect(screen.getByText(/^Runs as carla: /)).toBeTruthy();
