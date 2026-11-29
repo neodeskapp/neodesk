@@ -8955,6 +8955,7 @@
    "summary": "Send a wake-on-LAN packet.",
    "route": "POST /api/toolkit/wol",
    "permission": "device.connect",
+   "description": "When the address belongs to a device at a site whose relay node is online, the node sends the packet into the site's network. Otherwise the server sends it to the broadcast address, which only reaches computers in the server's own network. The answer says which: via is node or server, with the node and the site, or with the reason no node sent it.",
    "flags": [
     {
      "name": "mac",
@@ -8967,7 +8968,7 @@
      "name": "broadcast",
      "in": "body",
      "type": "string",
-     "help": "the broadcast address, like 192.168.1.255"
+     "help": "the broadcast address when the server sends the packet, like 192.168.1.255"
     }
    ]
   },

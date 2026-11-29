@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Sdílené nástěnky zveřejněny",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Magický paket odeslán",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "Jak rychle váš prohlížeč stáhne 1 MB ze serveru.",
     "run_speed_test": "Spustit test rychlosti",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Odešle ze serveru probouzecí paket na spící počítač v jeho síti.",
+    "wol_desc": "Odešle probouzecí paket na spící počítač. Odešle ho přenosový uzel v lokalitě počítače, pokud je online, jinak server.",
     "wol_sent": "Magický paket odeslán",
     "hash_title": "Hash",
     "hash_desc": "Hash MD5, SHA-1, SHA-256 nebo SHA-512 textu.",
@@ -6976,7 +6977,7 @@
     "http_run": "Zkontrolovat adresu",
     "dns_run": "Vyhledat",
     "whois_run": "Vyhledat záznamy",
-    "broadcast_hint": "Ponechte prázdné pro 255.255.255.255. Paket dorazí jen k počítačům ve vlastní síti serveru.",
+    "broadcast_hint": "Ponechte prázdné pro 255.255.255.255. Použije se, když paket odesílá server. Paket pak dorazí jen k počítačům ve vlastní síti serveru.",
     "wol_run": "Odeslat probouzecí paket",
     "hash_run": "Vypočítat hash",
     "length_hint": "4 až 128 znaků.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Vodoznak podle širšího pravidla",
     "watermark_guest": "Host",
     "watermark_help": "Vodoznak zapnutý: NeoDesk Viewer v prohlížeči zobrazí jméno připojené osoby, čas a ID zařízení přes obraz i v nahrávkách a nelze ho skrýt. Zařízení se řídí svým pravidlem, jinak pravidly svých skupin (zapnuto vyhrává), jinak své organizace, jinak celého serveru. Bez pravidla je vypnutý."
+  },
+  "wake": {
+    "via_node": "Přenosový uzel {node} v lokalitě {site} odeslal probouzecí paket do své sítě.",
+    "no_device": "Server odeslal probouzecí paket na {mac} přes {broadcast}. Žádný počítač v lokalitě nemá tuto adresu.",
+    "no_site": "Server odeslal probouzecí paket. Tento počítač nepatří do žádné lokality.",
+    "no_node": "Server odeslal probouzecí paket. Lokalita {site} nemá žádný přenosový uzel.",
+    "node_offline": "Server odeslal probouzecí paket. Přenosový uzel {node} v lokalitě {site} je offline.",
+    "node_outdated": "Server odeslal probouzecí paket. Přenosový uzel {node} v lokalitě {site} potřebuje aktualizaci, aby ho mohl odeslat.",
+    "node_failed": "Server odeslal probouzecí paket. Přenosovému uzlu {node} v lokalitě {site} se ho nepodařilo odeslat.",
+    "server_only": "Paket ze serveru dorazí jen k počítačům ve vlastní síti serveru."
   },
   "channels": {
     "msg": {

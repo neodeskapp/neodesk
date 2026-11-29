@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Dashboard condivise pubblicate",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Pacchetto Wake-on-LAN inviato",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "Quanto velocemente il browser scarica 1 MB dal server.",
     "run_speed_test": "Avvia test di velocità",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Invia dal server un pacchetto di riattivazione a un computer in sospensione nella sua rete.",
+    "wol_desc": "Invia un pacchetto di riattivazione a un computer in sospensione. Lo invia il nodo relay della sede del computer, se è online, altrimenti il server.",
     "wol_sent": "Pacchetto Wake-on-LAN inviato",
     "hash_title": "Hash",
     "hash_desc": "L'hash MD5, SHA-1, SHA-256 o SHA-512 di un testo.",
@@ -6976,7 +6977,7 @@
     "http_run": "Controlla indirizzo",
     "dns_run": "Cerca",
     "whois_run": "Cerca record",
-    "broadcast_hint": "Lasciare vuoto per usare 255.255.255.255. Il pacchetto raggiunge solo i computer nella rete del server.",
+    "broadcast_hint": "Lasciare vuoto per usare 255.255.255.255. Vale quando è il server a inviare il pacchetto. In quel caso il pacchetto raggiunge solo i computer nella rete del server.",
     "wol_run": "Invia pacchetto di riattivazione",
     "hash_run": "Calcola hash",
     "length_hint": "Da 4 a 128 caratteri.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Filigrana dalla regola più ampia",
     "watermark_guest": "Ospite",
     "watermark_help": "Filigrana attiva: NeoDesk Viewer nel browser mostra il nome della persona collegata, l'ora e l'ID del dispositivo sopra l'immagine e nelle sue registrazioni, e non si può nascondere. Un dispositivo segue la propria regola, altrimenti quella dei suoi gruppi (attiva vince), altrimenti quella della sua organizzazione, altrimenti quella di tutto il server. Senza regola è disattivata."
+  },
+  "wake": {
+    "via_node": "Il nodo relay {node} della sede {site} ha inviato il pacchetto di riattivazione nella sua rete.",
+    "no_device": "Il server ha inviato un pacchetto di riattivazione a {mac} tramite {broadcast}. Nessun computer di una sede ha questo indirizzo.",
+    "no_site": "Il server ha inviato il pacchetto di riattivazione. Questo computer non appartiene a nessuna sede.",
+    "no_node": "Il server ha inviato il pacchetto di riattivazione. La sede {site} non ha un nodo relay.",
+    "node_offline": "Il server ha inviato il pacchetto di riattivazione. Il nodo relay {node} della sede {site} è offline.",
+    "node_outdated": "Il server ha inviato il pacchetto di riattivazione. Il nodo relay {node} della sede {site} deve essere aggiornato prima di poterne inviare uno.",
+    "node_failed": "Il server ha inviato il pacchetto di riattivazione. Il nodo relay {node} della sede {site} non è riuscito a inviarlo.",
+    "server_only": "Un pacchetto inviato dal server raggiunge solo i computer nella rete del server."
   },
   "channels": {
     "msg": {

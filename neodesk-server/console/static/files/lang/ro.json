@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Tablourile de bord partajate au fost publicate",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Pachetul magic trimis",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Cât de repede descarcă browserul dumneavoastră 1 MB de pe server.",
     "run_speed_test": "Pornește testul de viteză",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Trimite de pe server un pachet de trezire către un computer în repaus din rețeaua sa.",
+    "wol_desc": "Trimite un pachet de trezire către un computer în repaus. Îl trimite nodul releu din locația computerului, dacă este online, altfel serverul.",
     "wol_sent": "Pachetul magic trimis",
     "hash_title": "Hash",
     "hash_desc": "Hash-ul MD5, SHA-1, SHA-256 sau SHA-512 al unui text.",
@@ -6982,7 +6983,7 @@
     "http_run": "Verifică adresa",
     "dns_run": "Interoghează",
     "whois_run": "Interoghează înregistrările",
-    "broadcast_hint": "Lăsați gol pentru 255.255.255.255. Pachetul ajunge doar la computerele din rețeaua serverului.",
+    "broadcast_hint": "Lăsați gol pentru 255.255.255.255. Se folosește când serverul trimite pachetul, care ajunge atunci doar la computerele din rețeaua serverului.",
     "wol_run": "Trimite pachetul de trezire",
     "hash_run": "Calculează hash-ul",
     "length_hint": "Între 4 și 128 de caractere.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Filigran din regula mai largă",
     "watermark_guest": "Invitat",
     "watermark_help": "Filigran activat: NeoDesk Viewer din browser afișează numele persoanei conectate, ora și ID-ul dispozitivului peste imagine și în înregistrări și nu poate fi ascuns. Un dispozitiv urmează propria regulă, altfel pe cea a grupurilor sale (activat câștigă), altfel pe cea a organizației, altfel pe cea a întregului server. Fără regulă este dezactivat."
+  },
+  "wake": {
+    "via_node": "Nodul releu {node} din locația {site} a trimis pachetul de trezire în rețeaua sa.",
+    "no_device": "Serverul a trimis un pachet de trezire către {mac} prin {broadcast}. Niciun computer dintr-o locație nu are această adresă.",
+    "no_site": "Serverul a trimis pachetul de trezire. Acest computer nu aparține niciunei locații.",
+    "no_node": "Serverul a trimis pachetul de trezire. Locația {site} nu are niciun nod releu.",
+    "node_offline": "Serverul a trimis pachetul de trezire. Nodul releu {node} din locația {site} este offline.",
+    "node_outdated": "Serverul a trimis pachetul de trezire. Nodul releu {node} din locația {site} trebuie actualizat înainte de a putea trimite unul.",
+    "node_failed": "Serverul a trimis pachetul de trezire. Nodul releu {node} din locația {site} nu a putut să-l trimită.",
+    "server_only": "Un pachet de la server ajunge doar la computerele din rețeaua serverului."
   },
   "channels": {
     "msg": {

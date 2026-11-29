@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Paylaşılan panolar yayımlandı",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Sihirli paket gönderildi",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Tarayıcınızın sunucudan 1 MB'ı ne kadar hızlı indirdiği.",
     "run_speed_test": "Hız testini başlat",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Sunucudan, kendi ağındaki uyku modundaki bir bilgisayara uyandırma paketi gönderir.",
+    "wol_desc": "Uyku modundaki bir bilgisayara uyandırma paketi gönderir. Bilgisayarın konumundaki aktarma düğümü çevrimiçiyse paketi o gönderir, değilse sunucu.",
     "wol_sent": "Sihirli paket gönderildi",
     "hash_title": "Hash",
     "hash_desc": "Bir metnin MD5, SHA-1, SHA-256 veya SHA-512 hash değeri.",
@@ -6982,7 +6983,7 @@
     "http_run": "Adresi kontrol et",
     "dns_run": "Sorgula",
     "whois_run": "Kayıtları sorgula",
-    "broadcast_hint": "255.255.255.255 için boş bırakın. Paket yalnızca sunucunun kendi ağındaki bilgisayarlara ulaşır.",
+    "broadcast_hint": "255.255.255.255 için boş bırakın. Paketi sunucu gönderdiğinde kullanılır; paket o zaman yalnızca sunucunun kendi ağındaki bilgisayarlara ulaşır.",
     "wol_run": "Uyandırma paketi gönder",
     "hash_run": "Hash hesapla",
     "length_hint": "4 ile 128 karakter arası.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Filigran daha geniş kuraldan",
     "watermark_guest": "Misafir",
     "watermark_help": "Filigran açık: tarayıcıdaki NeoDesk Viewer bağlanan kişinin adını, saati ve cihaz kimliğini görüntünün üzerinde ve kayıtlarında gösterir ve gizlenemez. Bir cihaz kendi kuralını, yoksa gruplarının kuralını (açık kazanır), yoksa kuruluşunun, yoksa tüm sunucunun kuralını izler. Kural yoksa kapalıdır."
+  },
+  "wake": {
+    "via_node": "{site} konumundaki {node} aktarma düğümü, uyandırma paketini kendi ağına gönderdi.",
+    "no_device": "Sunucu, {broadcast} üzerinden {mac} adresine bir uyandırma paketi gönderdi. Hiçbir konumda bu adrese sahip bir bilgisayar yok.",
+    "no_site": "Sunucu uyandırma paketini gönderdi. Bu bilgisayar hiçbir konuma ait değil.",
+    "no_node": "Sunucu uyandırma paketini gönderdi. {site} konumunun aktarma düğümü yok.",
+    "node_offline": "Sunucu uyandırma paketini gönderdi. {site} konumundaki {node} aktarma düğümü çevrimdışı.",
+    "node_outdated": "Sunucu uyandırma paketini gönderdi. {site} konumundaki {node} aktarma düğümünün paket gönderebilmesi için güncellenmesi gerekiyor.",
+    "node_failed": "Sunucu uyandırma paketini gönderdi. {site} konumundaki {node} aktarma düğümü paketi gönderemedi.",
+    "server_only": "Sunucudan gönderilen bir paket yalnızca sunucunun kendi ağındaki bilgisayarlara ulaşır."
   },
   "channels": {
     "msg": {

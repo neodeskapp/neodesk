@@ -379,18 +379,19 @@ func (s *Server) handleMeshPower(w http.ResponseWriter, r *http.Request) {
 			mac = meshcentral.MeshMACFromPeerConfig(s.db, peer.LinkedPeerID)
 		}
 		if mac != "" {
-			if err := sendWOLPacket(mac); err != nil {
+			route, err := s.sendWake(r.Context(), peer, mac)
+			if err != nil {
 				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 				return
 			}
 			if s.auditLog != nil {
-				fields := map[string]string{"event": "mesh_devicepower", "action_type": "6", "transport": "wol", "mac": mac}
+				fields := route.Fields(map[string]string{"event": "mesh_devicepower", "action_type": "6", "transport": "wol", "mac": mac})
 				if peer != nil && peer.LinkedPeerID != "" {
 					fields["linked_peer_id"] = peer.LinkedPeerID
 				}
 				s.auditLog.Log(audit.ActionPeerUpdated, username, peerID, fields)
 			}
-			writeJSON(w, http.StatusOK, map[string]string{"status": "sent", "action": body.Action, "transport": "wol", "mac": mac})
+			writeJSON(w, http.StatusOK, route.Members(map[string]any{"status": "sent", "action": body.Action, "transport": "wol", "mac": mac}))
 			return
 		}
 	}

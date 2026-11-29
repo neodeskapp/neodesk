@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "共享仪表板已发布",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "魔术包已发送",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -7205,7 +7206,7 @@
     "speed_desc": "您的浏览器从服务器下载 1 MB 的速度。",
     "run_speed_test": "运行速度测试",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "从服务器向其网络中处于睡眠状态的计算机发送唤醒数据包。",
+    "wol_desc": "向处于睡眠状态的计算机发送唤醒数据包。如果计算机所在站点的中继节点在线，则由它发送，否则由服务器发送。",
     "wol_sent": "魔术包已发送",
     "hash_title": "哈希",
     "hash_desc": "文本的 MD5、SHA-1、SHA-256 或 SHA-512 哈希值。",
@@ -7272,7 +7273,7 @@
     "http_run": "检查网址",
     "dns_run": "查询",
     "whois_run": "查询记录",
-    "broadcast_hint": "留空则使用 255.255.255.255。数据包只能到达服务器所在网络中的计算机。",
+    "broadcast_hint": "留空则使用 255.255.255.255。由服务器发送数据包时使用，此时数据包只能到达服务器所在网络中的计算机。",
     "wol_run": "发送唤醒数据包",
     "hash_run": "计算哈希",
     "length_hint": "4 到 128 个字符。",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "水印沿用上级规则",
     "watermark_guest": "访客",
     "watermark_help": "水印开启：浏览器中的 NeoDesk Viewer 会在画面上和录像中显示连接者的名称、时间和设备 ID，且无法隐藏。设备遵循自己的规则，否则遵循其分组（开启优先），否则遵循其组织，否则遵循整个服务器。没有规则时为关闭。"
+  },
+  "wake": {
+    "via_node": "站点 {site} 的中继节点 {node} 已将唤醒数据包发送到其所在网络。",
+    "no_device": "服务器已通过 {broadcast} 向 {mac} 发送唤醒数据包。没有任何站点的计算机使用此地址。",
+    "no_site": "服务器已发送唤醒数据包。这台计算机不属于任何站点。",
+    "no_node": "服务器已发送唤醒数据包。站点 {site} 没有中继节点。",
+    "node_offline": "服务器已发送唤醒数据包。站点 {site} 的中继节点 {node} 已离线。",
+    "node_outdated": "服务器已发送唤醒数据包。站点 {site} 的中继节点 {node} 需要更新后才能发送。",
+    "node_failed": "服务器已发送唤醒数据包。站点 {site} 的中继节点 {node} 未能发送。",
+    "server_only": "从服务器发送的数据包只能到达服务器所在网络中的计算机。"
   },
   "channels": {
     "msg": {

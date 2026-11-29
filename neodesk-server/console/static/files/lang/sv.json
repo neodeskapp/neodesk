@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Delade instrumentpaneler publicerade",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Magiskt paket skickat",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Hur snabbt din webbläsare hämtar 1 MB från servern.",
     "run_speed_test": "Kör hastighetstest",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Skickar ett väckningspaket från servern till en dator i viloläge i dess nätverk.",
+    "wol_desc": "Skickar ett väckningspaket till en dator i viloläge. Relänoden på datorns plats skickar det när den är online, annars servern.",
     "wol_sent": "Magiskt paket skickat",
     "hash_title": "Hash",
     "hash_desc": "MD5-, SHA-1-, SHA-256- eller SHA-512-hashen för en text.",
@@ -6982,7 +6983,7 @@
     "http_run": "Kontrollera adress",
     "dns_run": "Slå upp",
     "whois_run": "Slå upp poster",
-    "broadcast_hint": "Lämna tomt för 255.255.255.255. Paketet når bara datorer i serverns eget nätverk.",
+    "broadcast_hint": "Lämna tomt för 255.255.255.255. Används när servern skickar paketet, som då bara når datorer i serverns eget nätverk.",
     "wol_run": "Skicka väckningspaket",
     "hash_run": "Beräkna hash",
     "length_hint": "4 till 128 tecken.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Vattenstämpel från den bredare regeln",
     "watermark_guest": "Gäst",
     "watermark_help": "Vattenstämpel på: NeoDesk Viewer i webbläsaren visar namnet på personen som är ansluten, tiden och enhets-ID:t över bilden och i inspelningarna, och den går inte att dölja. En enhet följer sin egen regel, annars sina gruppers (på vinner), annars sin organisations, annars hela serverns. Utan regel är den av."
+  },
+  "wake": {
+    "via_node": "Relänoden {node} på platsen {site} skickade väckningspaketet ut i sitt nätverk.",
+    "no_device": "Servern skickade ett väckningspaket till {mac} via {broadcast}. Ingen dator på någon plats har den här adressen.",
+    "no_site": "Servern skickade väckningspaketet. Den här datorn hör inte till någon plats.",
+    "no_node": "Servern skickade väckningspaketet. Platsen {site} har ingen relänod.",
+    "node_offline": "Servern skickade väckningspaketet. Relänoden {node} på platsen {site} är offline.",
+    "node_outdated": "Servern skickade väckningspaketet. Relänoden {node} på platsen {site} behöver uppdateras innan den kan skicka ett.",
+    "node_failed": "Servern skickade väckningspaketet. Relänoden {node} på platsen {site} kunde inte skicka det.",
+    "server_only": "Ett paket från servern når bara datorer i serverns eget nätverk."
   },
   "channels": {
     "msg": {
