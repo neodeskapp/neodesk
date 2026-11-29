@@ -86,4 +86,43 @@ describe('client settings', () => {
 			}
 		]);
 	});
+
+	test('privacy mode sits under input blocking, and both can be set on and off', async () => {
+		const rule = {
+			guid: 'r1',
+			name: 'Helpdesk',
+			enabled: true,
+			permissions: { 'enable-block-input': 'Y' }
+		} as unknown as Strategy;
+		const onsaved = vi.fn();
+		render(StrategySheet, { rule, groups: [], onclose: vi.fn(), onsaved });
+
+		const names = [...document.querySelectorAll('.perm-name')].map((n) => n.textContent?.trim());
+		expect(names.slice(-2)).toEqual([
+			'devices.strategy_perm_block_input',
+			'devices.strategy_perm_privacy_mode'
+		]);
+
+		const block = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_block_input' });
+		const privacy = screen.getByRole('radiogroup', { name: 'devices.strategy_perm_privacy_mode' });
+		expect(within(block).getAllByRole('radio')[1]).toBeChecked();
+		expect(within(privacy).getAllByRole('radio')[0]).toBeChecked();
+
+		await userEvent.click(within(privacy).getByLabelText('devices.strategy_perm_allow'));
+		await userEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalledTimes(1));
+		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
+			'enable-block-input': 'Y',
+			'enable-privacy-mode': 'Y'
+		});
+
+		await userEvent.click(within(privacy).getByLabelText('devices.strategy_perm_deny'));
+		await userEvent.click(within(block).getByLabelText('devices.strategy_perm_deny'));
+		await userEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await waitFor(() => expect(onsaved).toHaveBeenCalledTimes(2));
+		expect((posted.at(-1)?.body as { permissions: unknown }).permissions).toEqual({
+			'enable-block-input': 'N',
+			'enable-privacy-mode': 'N'
+		});
+	});
 });

@@ -1169,6 +1169,7 @@ var rustDeskStrategyOptionKeys = map[string]struct{}{
 	"enable-camera":         {},
 	"enable-remote-restart": {},
 	"enable-block-input":    {},
+	"enable-privacy-mode":   {},
 }
 
 // Levels of an access rule for one device, from the weakest: a rule for a

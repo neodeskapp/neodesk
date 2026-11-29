@@ -834,7 +834,8 @@
     "unattended_day_range": "{first} až {last}",
     "unattended_every_day": "každý den",
     "unattended_and": "{list} a {last}",
-    "access_policy_change": "Změnit"
+    "access_policy_change": "Změnit",
+    "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)"
   },
   "keys": {
     "title": "Klíče serveru",

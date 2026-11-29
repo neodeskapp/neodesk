@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} til {last}",
     "unattended_every_day": "hver dag",
     "unattended_and": "{list} og {last}",
-    "access_policy_change": "Endre"
+    "access_policy_change": "Endre",
+    "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)"
   },
   "keys": {
     "title": "Servernøkler",

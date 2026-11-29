@@ -29,12 +29,13 @@ func TestParseStoredTime(t *testing.T) {
 func TestNormalizeStrategyPermissions(t *testing.T) {
 	in, err := goapi.Parse([]byte(`{"enable-audio":true,"enable-tunnel":false,"enable-camera":"Y","enable-clipboard":"y",` +
 		`"disable-clipboard":"N","enable-file-transfer":"n","enable-block-input":" Y ","enable-remote-restart":5,` +
-		`"a":true,"b":"N","Enable-Audio":"Y","2":"Y","enable-audio ":"Y"}`))
+		`"enable-privacy-mode":"y","a":true,"b":"N","Enable-Audio":"Y","2":"Y","enable-audio ":"Y"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	got, _ := json.Marshal(normalizeStrategyPermissions(in))
-	want := `{"enable-audio":"Y","enable-tunnel":"N","enable-camera":"Y","enable-clipboard":"Y","disable-clipboard":"N","enable-file-transfer":"N"}`
+	want := `{"enable-audio":"Y","enable-tunnel":"N","enable-camera":"Y","enable-clipboard":"Y","disable-clipboard":"N","enable-file-transfer":"N",` +
+		`"enable-privacy-mode":"Y"}`
 	if string(got) != want {
 		t.Errorf("got %s, want %s", got, want)
 	}

@@ -834,7 +834,8 @@
     "unattended_day_range": "{first} a {last}",
     "unattended_every_day": "todos os dias",
     "unattended_and": "{list} e {last}",
-    "access_policy_change": "Alterar"
+    "access_policy_change": "Alterar",
+    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)"
   },
   "keys": {
     "title": "Chaves do servidor",

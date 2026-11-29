@@ -840,7 +840,8 @@
     "unattended_day_range": "{first}–{last}",
     "unattended_every_day": "her gün",
     "unattended_and": "{list} ve {last}",
-    "access_policy_change": "Değiştir"
+    "access_policy_change": "Değiştir",
+    "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)"
   },
   "keys": {
     "title": "Sunucu Anahtarları",
