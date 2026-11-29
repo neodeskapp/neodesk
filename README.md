@@ -45,9 +45,11 @@ console. It stores its data in SQLite, or in PostgreSQL if you prefer.
 The stock RustDesk client works as it is. It needs four values in its network
 settings: the ID server, the relay server, the API server and the key. The
 console's overview page shows all four with a copy button, and **Show QR** puts
-them in one code for a phone. The [NeoDesk client](https://github.com/neodeskapp/neodesk-client/releases),
+them in one code for a phone. [NeoDesk Desktop](https://github.com/neodeskapp/neodesk-client/releases),
 a RustDesk client of our own for Windows, macOS and Linux, makes joining easier:
-it joins from an invite link, without typing any of the four.
+it joins from an invite link, without typing any of the four. NeoDesk Companion
+is the app for computers that get help: it runs a quick support session without
+being installed, and installed it keeps the computer reachable.
 
 ## Every device in one list
 
@@ -72,7 +74,7 @@ there. Around that, the console has what a team needs to share a server:
 
 - **Join requests:** when approval is required, a new RustDesk client waits until someone approves it.
 - **Users and roles:** each person signs in with their own account, and their role decides what they can do.
-- **Sign-in:** two-factor sign-in, LDAP or Active Directory, and OIDC. The NeoDesk app on a computer can sign in through the console in the browser, without typing a password into the app.
+- **Sign-in:** two-factor sign-in, LDAP or Active Directory, and OIDC. NeoDesk Desktop can sign in through the console in the browser, without typing a password into the app.
 - **Activity:** a log of what people do in the console.
 
 ## Install

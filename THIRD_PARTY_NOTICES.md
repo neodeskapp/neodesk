@@ -18,17 +18,17 @@ The authoritative dependency manifests for a release are:
 The build/release process must archive resolved dependency lists from those
 manifests with the matching source revision as an SBOM.
 
-## Desktop client
+## NeoDesk Desktop and NeoDesk Companion
 
-The NeoDesk desktop client is not in this repository. It is built in
+The NeoDesk apps are not in this repository. They are built in
 [neodeskapp/neodesk-client](https://github.com/neodeskapp/neodesk-client)
-under AGPL-3.0, and its dependency manifests and notices are there. The
-server hands out its release packages for join and support codes
+under AGPL-3.0, and their dependency manifests and notices are there. The
+server hands out their release packages for join and support codes
 (`neodesk-server/console/clientrelease`): it downloads them from that
 repository's releases, checks them against the signed checksums and serves
-them unchanged. The console's Support agents page imports agent releases
-from the same repository by default
-(`neodesk-server/console/agentreleases`); those ship their own notices.
+them unchanged. The console's NeoDesk Companion page imports Companion
+releases from the same repository by default
+(`neodesk-server/console/companionreleases`); those ship their own notices.
 
 ## Server code
 

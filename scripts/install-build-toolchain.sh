@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # NeoDesk — OPTIONAL / developer toolchain (Linux only)
 #
-# Production NeoDesk servers do NOT build Support agents locally.
-# Import signed releases from NeoDesk-Client (Generator → Import latest).
+# Production NeoDesk servers do NOT build NeoDesk Companion locally.
+# Import signed releases from NeoDesk-Client (NeoDesk Companion › Import latest release).
 #
 # This script is for maintainers who set NEODESK_CLIENT_GENERATOR_MODE=embedded
 # and compile incoming-only NeoDesk-Client artifacts on the panel host.

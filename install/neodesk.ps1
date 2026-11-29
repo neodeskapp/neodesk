@@ -2050,7 +2050,13 @@ function Repair-ManagementPermissions {
             & icacls $path /inheritance:r /grant:r "*S-1-5-32-544:F" "*S-1-5-18:F" @account 2>$null | Out-Null
         }
     }
-    $seed = Join-Path $script:CONSOLE_PATH "data\modules\neodesk-support-generator\custom-client-signing.seed"
+    # The generator's folder is neodesk-companion-generator since the
+    # NeoDesk Companion rename; the console moves neodesk-support-generator
+    # there on its first start
+    $seed = Join-Path $script:CONSOLE_PATH "data\modules\neodesk-companion-generator\custom-client-signing.seed"
+    if (-not (Test-Path $seed)) {
+        $seed = Join-Path $script:CONSOLE_PATH "data\modules\neodesk-support-generator\custom-client-signing.seed"
+    }
     if (Test-Path $seed) {
         $reader = @()
         if (Test-ServerIsService) { $reader = @("NT SERVICE\$($script:SERVER_SERVICE):R") }
