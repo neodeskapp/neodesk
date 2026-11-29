@@ -335,7 +335,7 @@ describe('the welcome page of an invite', () => {
 		await screen.findByRole('heading', { level: 1 });
 		const header = document.querySelector('header.code-brand');
 		expect(header?.querySelector('.brand-logo-mark')).not.toBeNull();
-		expect(header?.textContent?.trim()).toBe('Acme IT Service');
+		expect(header?.querySelector('.brand-name')?.textContent?.trim()).toBe('Acme IT Service');
 	});
 });
 

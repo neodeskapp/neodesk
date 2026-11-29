@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG tai GIF. Ilman sitä käytetään logoasi.",
     "remove_picture": "Poista kuva",
     "client_logo_unfit": "NeoDesk Desktop ja NeoDesk Companion hyväksyvät PNG-, JPEG- tai WebP-tiedoston, jonka koko on enintään 512 KiB. Ne säilyttävät nykyisen logonsa.",
-    "client_icon_unfit": "NeoDesk Desktop hyväksyy kuvakkeeksi PNG-tiedoston, jonka koko on enintään 512 KiB. Se säilyttää nykyisen kuvakkeensa."
+    "client_icon_unfit": "NeoDesk Desktop hyväksyy kuvakkeeksi PNG-tiedoston, jonka koko on enintään 512 KiB. Se säilyttää nykyisen kuvakkeensa.",
+    "custom_css_code_pages": "Sitä ei käytetä pikatuki- ja kutsulinkkien sivuilla."
   },
   "device_detail": {
     "tab_overview": "Yleiskatsaus",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Lataa ja avaa NeoDesk Desktop.",
       "welcome_step_2": "Napsauta Asenna.",
       "welcome_step_3": "Valmis: yrityksen {company} tuki voi auttaa sinua tästä lähtien, ja näet, kun joku muodostaa yhteyden.",
-      "mac_steps_title": "Macilla"
+      "mac_steps_title": "Macilla",
+      "link_from": "Linkki osoitteesta {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

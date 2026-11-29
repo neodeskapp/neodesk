@@ -4198,7 +4198,8 @@
     "mail_logo_hint": "PNG、JPEG 或 GIF。未設定時使用您的標誌。",
     "remove_picture": "移除圖片",
     "client_logo_unfit": "NeoDesk Desktop 和 NeoDesk Companion 接受不超過 512 KiB 的 PNG、JPEG 或 WebP。它們會保留目前的標誌。",
-    "client_icon_unfit": "NeoDesk Desktop 接受不超過 512 KiB 的 PNG 作為圖示。它會保留目前的圖示。"
+    "client_icon_unfit": "NeoDesk Desktop 接受不超過 512 KiB 的 PNG 作為圖示。它會保留目前的圖示。",
+    "custom_css_code_pages": "不會套用到快速支援連結和邀請連結的頁面。"
   },
   "device_detail": {
     "tab_overview": "概覽",
@@ -10081,7 +10082,8 @@
       "welcome_step_1": "下載並開啟 NeoDesk Desktop。",
       "welcome_step_2": "按一下「安裝」。",
       "welcome_step_3": "完成：從現在起，{company} 的支援人員可以協助您，有人連線時您也能看到。",
-      "mac_steps_title": "在 Mac 上"
+      "mac_steps_title": "在 Mac 上",
+      "link_from": "來自 {host} 的連結"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG veya GIF. Yoksa logonuz kullanılır.",
     "remove_picture": "Resmi kaldır",
     "client_logo_unfit": "NeoDesk Desktop ve NeoDesk Companion en fazla 512 KiB boyutunda PNG, JPEG veya WebP alır. Geçerli logolarını korurlar.",
-    "client_icon_unfit": "NeoDesk Desktop simge olarak en fazla 512 KiB boyutunda bir PNG alır. Geçerli simgesini korur."
+    "client_icon_unfit": "NeoDesk Desktop simge olarak en fazla 512 KiB boyutunda bir PNG alır. Geçerli simgesini korur.",
+    "custom_css_code_pages": "Hızlı destek ve davet bağlantılarının sayfalarına uygulanmaz."
   },
   "device_detail": {
     "tab_overview": "Genel Bakış",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "NeoDesk Desktop'u indirip açın.",
       "welcome_step_2": "Yükle'ye tıklayın.",
       "welcome_step_3": "Tamam: {company} desteği artık size yardımcı olabilir ve biri bağlandığında bunu görürsünüz.",
-      "mac_steps_title": "Mac'te"
+      "mac_steps_title": "Mac'te",
+      "link_from": "{host} adresinden bağlantı"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

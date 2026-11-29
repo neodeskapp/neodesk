@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG vagy GIF. Enélkül a logója látható.",
     "remove_picture": "Kép eltávolítása",
     "client_logo_unfit": "A NeoDesk Desktop és a NeoDesk Companion legfeljebb 512 KiB méretű PNG-, JPEG- vagy WebP-fájlt fogad el. Megtartják a jelenlegi logójukat.",
-    "client_icon_unfit": "A NeoDesk Desktop ikonként legfeljebb 512 KiB méretű PNG-fájlt fogad el. Megtartja a jelenlegi ikonját."
+    "client_icon_unfit": "A NeoDesk Desktop ikonként legfeljebb 512 KiB méretű PNG-fájlt fogad el. Megtartja a jelenlegi ikonját.",
+    "custom_css_code_pages": "A gyorstámogatási és meghívó linkek oldalaira nem vonatkozik."
   },
   "device_detail": {
     "tab_overview": "Áttekintés",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Töltse le és nyissa meg a NeoDesk Desktop alkalmazást.",
       "welcome_step_2": "Kattintson a Telepítés gombra.",
       "welcome_step_3": "Kész: a(z) {company} ügyfélszolgálata mostantól segíthet Önnek, és látja, ha valaki csatlakozik.",
-      "mac_steps_title": "Macen"
+      "mac_steps_title": "Macen",
+      "link_from": "Link innen: {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

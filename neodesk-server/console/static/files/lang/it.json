@@ -4177,7 +4177,8 @@
     "mail_logo_hint": "PNG, JPEG o GIF. Se manca, viene usato il vostro logo.",
     "remove_picture": "Rimuovi immagine",
     "client_logo_unfit": "NeoDesk Desktop e NeoDesk Companion accettano PNG, JPEG o WebP fino a 512 KiB. Mantengono il logo attuale.",
-    "client_icon_unfit": "NeoDesk Desktop accetta come icona un PNG fino a 512 KiB. Mantiene l'icona attuale."
+    "client_icon_unfit": "NeoDesk Desktop accetta come icona un PNG fino a 512 KiB. Mantiene l'icona attuale.",
+    "custom_css_code_pages": "Non si applica alle pagine dei link di assistenza rapida e di invito."
   },
   "device_detail": {
     "tab_overview": "Panoramica",
@@ -10077,7 +10078,8 @@
       "welcome_step_1": "Scarica e apri NeoDesk Desktop.",
       "welcome_step_2": "Fai clic su Installa.",
       "welcome_step_3": "Fatto: da ora il supporto di {company} può aiutarti, e vedi quando qualcuno si collega.",
-      "mac_steps_title": "Su un Mac"
+      "mac_steps_title": "Su un Mac",
+      "link_from": "Link da {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

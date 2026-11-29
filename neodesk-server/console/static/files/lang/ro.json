@@ -4183,7 +4183,8 @@
     "mail_logo_hint": "PNG, JPEG sau GIF. Fără el se folosește logoul dvs.",
     "remove_picture": "Elimină imaginea",
     "client_logo_unfit": "NeoDesk Desktop și NeoDesk Companion acceptă PNG, JPEG sau WebP de cel mult 512 KiB. Își păstrează logoul actual.",
-    "client_icon_unfit": "NeoDesk Desktop acceptă ca pictogramă un PNG de cel mult 512 KiB. Își păstrează pictograma actuală."
+    "client_icon_unfit": "NeoDesk Desktop acceptă ca pictogramă un PNG de cel mult 512 KiB. Își păstrează pictograma actuală.",
+    "custom_css_code_pages": "Nu se aplică paginilor linkurilor de asistență rapidă și de invitație."
   },
   "device_detail": {
     "tab_overview": "Prezentare generală",
@@ -10083,7 +10084,8 @@
       "welcome_step_1": "Descărcați și deschideți NeoDesk Desktop.",
       "welcome_step_2": "Faceți clic pe Instalare.",
       "welcome_step_3": "Gata: asistența {company} vă poate ajuta de acum înainte, iar dvs. vedeți când se conectează cineva.",
-      "mac_steps_title": "Pe un Mac"
+      "mac_steps_title": "Pe un Mac",
+      "link_from": "Link de la {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",

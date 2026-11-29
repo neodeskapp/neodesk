@@ -4184,7 +4184,8 @@
     "mail_logo_hint": "PNG أو JPEG أو GIF. من دونه يُستخدم شعارك.",
     "remove_picture": "إزالة الصورة",
     "client_logo_unfit": "يقبل NeoDesk Desktop و NeoDesk Companion ملفات PNG أو JPEG أو WebP حتى 512 كيبيبايت. يحتفظان بشعارهما الحالي.",
-    "client_icon_unfit": "يقبل NeoDesk Desktop ملف PNG حتى 512 كيبيبايت أيقونةً له. يحتفظ بأيقونته الحالية."
+    "client_icon_unfit": "يقبل NeoDesk Desktop ملف PNG حتى 512 كيبيبايت أيقونةً له. يحتفظ بأيقونته الحالية.",
+    "custom_css_code_pages": "لا يُطبَّق على صفحات روابط الدعم السريع والدعوات."
   },
   "device_detail": {
     "tab_overview": "ملخص",
@@ -10084,7 +10085,8 @@
       "welcome_step_1": "نزّل NeoDesk Desktop وافتحه.",
       "welcome_step_2": "انقر على تثبيت.",
       "welcome_step_3": "تم: يمكن لفريق دعم {company} مساعدتك من الآن، وسترى عندما يتصل أحد.",
-      "mac_steps_title": "على جهاز Mac"
+      "mac_steps_title": "على جهاز Mac",
+      "link_from": "رابط من {host}"
     },
     "errors": {
       "invalid_body": "The request could not be read.",
