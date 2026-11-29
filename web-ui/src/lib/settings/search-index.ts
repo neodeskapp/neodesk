@@ -1501,7 +1501,14 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['settings.email.support_url_hint'],
 		'server.config'
 	],
-	['email', 'email-mail-intake', 'mailintake.title', '', ['mailintake.note', 'mailintake.how_ticket'], 'server.config'],
+	[
+		'email',
+		'email-mail-intake',
+		'mailintake.title',
+		'',
+		['mailintake.note', 'mailintake.how_ticket'],
+		'server.config'
+	],
 	['time', 'time-billing-timezone', 'settings.time.billing_timezone', '', [], 'server.config'],
 	// Your own time zone (Your account, Preferences) has the same label: it
 	// comes after the console's, so a search for the time zone lists that first

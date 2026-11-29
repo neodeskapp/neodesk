@@ -312,10 +312,9 @@
 {#snippet titleCell(x: Ticket)}{@const mark = computerMark(x, markText)}{@const byMail = mailMark(
 		x,
 		mailText
-	)}<span class="ticket-title">{x.title}</span
-	>{#if isOverdue(x)}<span class="cell-sub sla-overdue">{t('tickets.sla_overdue')}</span>{/if}{#if byMail}<span
-			class="cell-sub from-computer from-mail">{byMail}</span
-		>{/if}{#if mark}<span
+	)}<span class="ticket-title">{x.title}</span>{#if isOverdue(x)}<span class="cell-sub sla-overdue"
+			>{t('tickets.sla_overdue')}</span
+		>{/if}{#if byMail}<span class="cell-sub from-computer from-mail">{byMail}</span>{/if}{#if mark}<span
 			class="cell-sub from-computer"
 			>{mark.before}{#if mark.device}{#if canOpenDevice}<Button
 						variant="link"

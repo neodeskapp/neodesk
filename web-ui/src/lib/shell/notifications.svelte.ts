@@ -224,9 +224,7 @@ export function kindText(view: Pick<NotificationView, 'kind' | 'byMail' | 'name'
 		const name = view.name.trim();
 		if (view.kind === 'ticket')
 			return name ? t('mailintake.bell_ticket', { name }) : t('mailintake.bell_ticket_unnamed');
-		return name
-			? t('mailintake.bell_reply', { name })
-			: t('mailintake.bell_reply_unnamed');
+		return name ? t('mailintake.bell_reply', { name }) : t('mailintake.bell_reply_unnamed');
 	}
 	if (view.kind === 'registration') return t('notifications.kind_registration');
 	if (view.kind === 'ticket') return t('notifications.kind_ticket');

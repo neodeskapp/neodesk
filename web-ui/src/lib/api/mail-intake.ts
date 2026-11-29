@@ -192,20 +192,18 @@ const RunSchema = v.pipe(
 			)
 		)
 	}),
-	v.transform(
-		(r): MailboxRun => ({
-			ok: r.ok ?? false,
-			error: s(r.error),
-			busy: false,
-			result: {
-				started: r.result?.started ?? false,
-				tickets: r.result?.tickets ?? 0,
-				comments: r.result?.comments ?? 0,
-				ignored: r.result?.ignored ?? 0,
-				failed: r.result?.failed ?? 0
-			}
-		})
-	)
+	v.transform((r): MailboxRun => ({
+		ok: r.ok ?? false,
+		error: s(r.error),
+		busy: false,
+		result: {
+			started: r.result?.started ?? false,
+			tickets: r.result?.tickets ?? 0,
+			comments: r.result?.comments ?? 0,
+			ignored: r.result?.ignored ?? 0,
+			failed: r.result?.failed ?? 0
+		}
+	}))
 );
 
 /** Reads the new mails now. A poll already running answers busy instead of an error. */
@@ -257,20 +255,18 @@ const LogEntrySchema = v.pipe(
 		reason: Text,
 		at: Text
 	}),
-	v.transform(
-		(m): MailLogEntry => ({
-			id: s(m.id),
-			direction: m.direction === 'out' ? 'out' : 'in',
-			message_id: s(m.message_id),
-			ticket_id: m.ticket_id ?? 0,
-			comment_id: m.comment_id ?? 0,
-			address: s(m.address),
-			subject: s(m.subject),
-			outcome: s(m.outcome),
-			reason: s(m.reason),
-			at: s(m.at)
-		})
-	)
+	v.transform((m): MailLogEntry => ({
+		id: s(m.id),
+		direction: m.direction === 'out' ? 'out' : 'in',
+		message_id: s(m.message_id),
+		ticket_id: m.ticket_id ?? 0,
+		comment_id: m.comment_id ?? 0,
+		address: s(m.address),
+		subject: s(m.subject),
+		outcome: s(m.outcome),
+		reason: s(m.reason),
+		at: s(m.at)
+	}))
 );
 
 /** The newest mails a mailbox read and sent, newest first */

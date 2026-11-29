@@ -53,7 +53,8 @@ const IGNORED = [
 
 /** What became of a mail, in words: "Ticket opened", "Left alone", "Not sent" */
 export function outcomeText(m: Pick<MailLogEntry, 'direction' | 'outcome'>): string {
-	if (m.outcome === 'failed') return m.direction === 'out' ? t('mailintake.outcome_not_sent') : t('mailintake.outcome_failed');
+	if (m.outcome === 'failed')
+		return m.direction === 'out' ? t('mailintake.outcome_not_sent') : t('mailintake.outcome_failed');
 	if (m.outcome === 'ticket' || m.outcome === 'comment' || m.outcome === 'ignored' || m.outcome === 'sent')
 		return t(`mailintake.outcome_${m.outcome}`);
 	return m.outcome;

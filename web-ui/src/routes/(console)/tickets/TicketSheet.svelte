@@ -373,9 +373,7 @@
 								class="by-mail">{mailName(ticket.reporter || ticket.requester_email)}</span
 							>{#if ticket.requester_email}<a class="mono mail-address" href="mailto:{ticket.requester_email}"
 									>{ticket.requester_email}</a
-								>{/if}{:else}<User
-								user={ticket.created_by || null}
-							/>{/if}
+								>{/if}{:else}<User user={ticket.created_by || null} />{/if}
 					</dd>
 					<dt>{t('tickets.created_at')}</dt>
 					<dd><Time value={ticket.created_at} relative={false} /></dd>

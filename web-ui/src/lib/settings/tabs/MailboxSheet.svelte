@@ -33,7 +33,7 @@
 	} from '#lib/api/mail-intake.ts';
 	import { errorText } from '#lib/api/settings-system.ts';
 	import { TICKET_CATEGORIES, TICKET_PRIORITIES } from '#lib/api/tickets.ts';
-	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -117,9 +117,7 @@
 		initial: untrack(() => valuesOf(mailbox)),
 		validate: (v) => ({
 			name: v.name.trim() ? undefined : t('common.name_required'),
-			address: !v.address.trim()
-				? required(t('mailintake.address'))
-				: emailProblem(v.address) || undefined,
+			address: !v.address.trim() ? required(t('mailintake.address')) : emailProblem(v.address) || undefined,
 			host: v.host.trim() ? undefined : required(t('mailintake.host')),
 			port: portOk(v.port) ? undefined : t('mailintake.port_invalid'),
 			username: v.username.trim() ? undefined : required(t('mailintake.username')),
@@ -228,7 +226,9 @@
 	const securityOptions = $derived(
 		MAIL_SECURITIES.map((s) => ({ value: s, label: t(`mailintake.security_${s}`) }))
 	);
-	const priorityOptions = $derived(TICKET_PRIORITIES.map((p) => ({ value: p, label: t(`tickets.priority_${p}`) })));
+	const priorityOptions = $derived(
+		TICKET_PRIORITIES.map((p) => ({ value: p, label: t(`tickets.priority_${p}`) }))
+	);
 	const categoryOptions = $derived(
 		TICKET_CATEGORIES.map((c) => ({ value: c, label: t(`tickets.category_${c}`) }))
 	);
@@ -239,7 +239,11 @@
 			: action.message
 	);
 	const statusTone = $derived(
-		form.status.state === 'error' ? 'error' : form.status.state === 'saving' || !action ? 'neutral' : action.tone
+		form.status.state === 'error'
+			? 'error'
+			: form.status.state === 'saving' || !action
+				? 'neutral'
+				: action.tone
 	);
 </script>
 
