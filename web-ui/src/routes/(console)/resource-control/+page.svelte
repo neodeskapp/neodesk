@@ -55,7 +55,8 @@
 	}
 
 	async function loadCompliance() {
-		complianceState = 'loading';
+		// A refresh keeps the last result on screen until the new one is in
+		if (complianceState !== 'ready') complianceState = 'loading';
 		try {
 			compliance = await getCompliance();
 			complianceState = 'ready';

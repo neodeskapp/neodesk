@@ -64,9 +64,8 @@
 	async function load() {
 		const gen = ++generation;
 		appRequests?.abort();
-		loaded = false;
+		// The last answer stays on screen until the new one is in: no flash of placeholders
 		loadError = null;
-		apps = null;
 		try {
 			const list = sortReports(await listActivity(range));
 			if (gen !== generation) return;

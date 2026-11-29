@@ -566,6 +566,24 @@ describe('Disclosure, Notice, States', () => {
 		expect(screen.getByText('<b>x</b>').closest('.notice')).toHaveClass('is-danger');
 	});
 
+	test('a loading state is placeholder bars, its text for screen readers only', () => {
+		render(States, { kind: 'loading', message: 'Loading devices', lines: 4 });
+		const block = document.querySelector('.state-loading')!;
+		expect(block).toHaveAttribute('aria-busy', 'true');
+		expect(block.querySelectorAll('.skeleton-bar')).toHaveLength(4);
+		expect(block.querySelector('.skeleton')).toHaveAttribute('aria-hidden', 'true');
+		expect(screen.getByText('Loading devices')).toHaveClass('sr-only');
+		cleanup();
+		const table = document.createElement('table');
+		const tbody = table.appendChild(document.createElement('tbody'));
+		document.body.appendChild(table);
+		render(States, { target: tbody, props: { kind: 'loading', colspan: 3 } });
+		const cell = screen.getByRole('cell');
+		expect(cell).toHaveAttribute('colspan', '3');
+		expect(cell.querySelectorAll('.skeleton-bar')).toHaveLength(3);
+		table.remove();
+	});
+
 	test('an error state has a retry button; a table state is a spanning cell', async () => {
 		const onretry = vi.fn();
 		render(States, { kind: 'error', message: 'Could not load devices.', onretry });

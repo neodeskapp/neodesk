@@ -165,7 +165,8 @@
 	}
 
 	async function load() {
-		phase = 'loading';
+		// A refresh keeps the roles on screen until the new ones are in
+		if (phase !== 'ok') phase = 'loading';
 		try {
 			await readRoles();
 			role = pickRole(
