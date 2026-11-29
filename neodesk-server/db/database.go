@@ -910,6 +910,16 @@ type Database interface {
 	// ended after since (the server saw the relay end, or the device
 	// reported the connection closed)
 	DeviceSessionEndedSince(deviceID string, since time.Time) (bool, error)
+	// Devices without a desktop (A283): the shell user the console set
+	// (headless_devices), "" for none; set with "" removes it. All of
+	// them as device id to user, for the device list.
+	HeadlessShellUser(deviceID string) (string, error)
+	SetHeadlessShellUser(deviceID, user, by, at string) error
+	HeadlessShellUsers() (map[string]string, error)
+	// MarkConnectionSessionKind sets kind and the account on the
+	// connection session of the relay uuid; with no row for it yet, it
+	// adds one for hostID (A284).
+	MarkConnectionSessionKind(relayUUID, hostID, kind, username string) error
 
 	// Organizations' device passwords sealed with another key than keyID
 	// (full rows), and their move to keyID in one transaction: a row

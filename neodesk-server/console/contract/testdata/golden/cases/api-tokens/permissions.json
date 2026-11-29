@@ -141,6 +141,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.shell",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -225,7 +226,8 @@
        "recording.view",
        "recording.download",
        "recording.delete",
-       "recording.manage"
+       "recording.manage",
+       "device.shell"
       ]
      },
      "success": true
@@ -294,6 +296,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.shell",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -408,6 +411,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.shell",
        "device.signin_manage",
        "device.signin_use",
        "device.view",
@@ -502,7 +506,8 @@
        "recording.manage",
        "device.password_set",
        "device.password_use",
-       "device.password_view"
+       "device.password_view",
+       "device.shell"
       ]
      },
      "success": true

@@ -515,6 +515,9 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))
 	mux.HandleFunc("GET /api/peers/{id}/policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerPolicy)))
+	// The shell of a device without a desktop (A283): who it runs as
+	mux.HandleFunc("GET /api/peers/{id}/shell", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerShell)))
+	mux.HandleFunc("PUT /api/peers/{id}/shell", s.requirePermission(auth.PermDeviceEdit, s.requirePermission(auth.PermDeviceShell, s.scopedDevice(s.handlePutPeerShell))))
 
 	// Manually configured RDP/VNC targets.
 	mux.HandleFunc("GET /api/remote-targets", s.requirePermission(auth.PermRemoteTargetView, s.handleListRemoteTargets))

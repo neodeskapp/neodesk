@@ -3,8 +3,9 @@
  * keyboard alone. Before the settings rework the search found nothing for
  * "sound" and the Policies page let the admin untick a box that no app
  * applies. Now the search leads to the policy setting, and its group says
- * that neither NeoDesk Desktop nor the Companion applies it yet and where sound can be turned off
- * today (an access rule under Devices). With several organizations the
+ * that only servers without a desktop apply one of its settings (file
+ * transfer), that no app applies the others yet, and where sound can be
+ * turned off today (an access rule under Devices). With several organizations the
  * page first asks which one, and keeps the setting in the address.
  */
 import { test, expect } from './fixtures.ts';
@@ -13,7 +14,7 @@ import { UI } from './roles.ts';
 test.use({ role: 'super_admin' });
 
 const NOT_APPLIED =
-	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
+	"NeoDesk on servers without a desktop applies Allow file transfer. The other settings here aren't applied by any app yet.";
 
 test('the search finds the sound setting and its group says where sound is turned off today', async ({
 	page

@@ -20,8 +20,15 @@ type account struct {
 	// bridge reads its frames, and every punch or relay request must name
 	// a device of the scope.
 	limited bool
+	// connect and shell are what the role may open: screen and file
+	// sessions with device.connect, terminal sessions with device.shell.
+	// A role without both has its frames read.
+	connect, shell bool
 
 	mu sync.Mutex
+	// opened are the kinds of the requests the bridge let through while
+	// it read the frames.
+	opened struct{ connect, shell bool }
 	// user is the account as the last read of the session found it, for
 	// the device scope.
 	user *session.User
@@ -52,7 +59,45 @@ func (s *Service) hasLimit(ctx context.Context, user *session.User) bool {
 }
 
 // reads reports whether the bridge reads the account's frames.
-func (a *account) reads() bool { return a != nil && a.limited }
+func (a *account) reads() bool {
+	if a == nil {
+		return false
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.readsLocked()
+}
+
+func (a *account) readsLocked() bool { return a.limited || !a.connect || !a.shell }
+
+// readsOn reports whether the bridge reads the account's frames on the
+// socket label: on /ws/relay only for a device scope. The kind of a
+// session is decided at the signal server's request on /ws/rendezvous,
+// which reaches the device; the relay pairs what signal announced.
+func (a *account) readsOn(label string) bool {
+	if a == nil {
+		return false
+	}
+	if label != "rendezvous" {
+		return a.limited
+	}
+	return a.reads()
+}
+
+// mayOpen reports whether the account may send a request of this kind.
+func (a *account) mayOpen(req *rendezvousRequest) bool {
+	if req == nil {
+		return true
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if req.Terminal {
+		a.opened.shell = a.opened.shell || a.shell
+		return a.shell
+	}
+	a.opened.connect = a.opened.connect || a.connect
+	return a.connect
+}
 
 // currentUser is the account as the last read of the session found it.
 func (a *account) currentUser() *session.User {
@@ -69,7 +114,8 @@ func (a *account) addTarget(id string) {
 }
 
 // stillAllowed reads the account's session again: still signed in as the
-// same account, its role still with device.connect, and its device scope
+// same account, its role still with device.connect or device.shell and
+// with each kind it opened, and its device scope
 // still holding every device the bridge sent a request for. An account
 // that had no scope at the upgrade, whose frames were not read, must
 // still have none. A failed lookup counts as no, as at the upgrade. The
@@ -84,18 +130,27 @@ func (b *bridge) stillAllowed(parent context.Context) bool {
 	if !sn.SignedIn() || sn.UserID() != a.userID {
 		return false
 	}
-	allowed, err := check.RoleHasPermission(sn.UserRole(), "device.connect")
-	if err != nil || !allowed {
+	connect, shell, err := sessionKinds(&check, sn.UserRole())
+	if err != nil || (!connect && !shell) {
 		return false
 	}
 	user := sn.User()
 	a.mu.Lock()
+	// A kind the role lost ends the bridge that opened one; a bridge that
+	// didn't read its frames may have opened either
+	unread := !a.readsLocked()
+	lost := (a.connect && !connect && (unread || a.opened.connect)) ||
+		(a.shell && !shell && (unread || a.opened.shell))
+	a.connect, a.shell = connect, shell
 	a.user = user
 	targets := make([]string, 0, len(a.targets))
 	for id := range a.targets {
 		targets = append(targets, id)
 	}
 	a.mu.Unlock()
+	if lost {
+		return false
+	}
 	if !b.s.hasLimit(ctx, user) {
 		return true
 	}

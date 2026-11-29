@@ -86,6 +86,12 @@ const (
 	PermAgentTerminal = "agent.terminal"
 	PermAgentFiles    = "agent.files"
 
+	// PermDeviceShell opens a shell on a device in the web viewer's
+	// terminal session (A281), apart from Connect to devices: a devices
+	// without a desktop vouches it, and the browser bridge lets a terminal
+	// session through only with it.
+	PermDeviceShell = "device.shell"
+
 	// Enrollment
 	PermEnrollmentManage  = "enrollment.manage"
 	PermEnrollmentApprove = "enrollment.approve"
@@ -142,6 +148,7 @@ var AllPermissions = []string{
 	PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
 	PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 	PermDevicePasswordSet, PermDevicePasswordUse, PermDevicePasswordView,
+	PermDeviceShell,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -191,6 +198,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermBrandingEdit,
 		PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
 		PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
+		PermDeviceShell,
 	}),
 
 	RoleOperator: buildPermMap([]string{

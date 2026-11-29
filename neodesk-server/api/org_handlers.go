@@ -1101,13 +1101,22 @@ func (s *Server) handleGetPeerPolicy(w http.ResponseWriter, r *http.Request) {
 	// A group that can't be read or parsed is left out here, as before; the
 	// unattended caller check refuses instead (orgPoliciesOf's error)
 	orgPolicies, _ := s.orgPoliciesOf(orgID)
+	shell := shellPolicyOf(orgPolicies)
 	withDeviceDefaults(orgPolicies)
+	// A device without a desktop applies the shell block (A283); a
+	// console account it can't read leaves the device's own
+	consoleUser, err := s.db.HeadlessShellUser(deviceID)
+	if err != nil {
+		log.Printf("[shell] user of %s: %v", deviceID, err)
+		consoleUser = ""
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"device_id": deviceID,
 		"org_id":    orgID,
 		"policies":  orgPolicies,
+		"shell":     deviceShellBlock(consoleUser, shell),
 	})
 }
 

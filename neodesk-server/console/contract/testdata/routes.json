@@ -875,6 +875,9 @@
   {"id":"POST /api/auth/passkeys/confirm","method":"POST","path":"/api/auth/passkeys/confirm","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/auth/passkey.go"},
   {"id":"GET /api/users/:id/passkeys","method":"GET","path":"/api/users/:id/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/users/security.go"},
   {"id":"GET /api/settings/passkeys","method":"GET","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"},
-  {"id":"PUT /api/settings/passkeys","method":"PUT","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"}
+  {"id":"PUT /api/settings/passkeys","method":"PUT","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"},
+  {"id":"GET /api/devices/:id/shell","method":"GET","path":"/api/devices/:id/shell","app":"console","group":"headless","csrf":"gate","file":"console/routes/devices/shell.go"},
+  {"id":"PUT /api/devices/:id/shell-user","method":"PUT","path":"/api/devices/:id/shell-user","app":"console","group":"headless","csrf":"gate","file":"console/routes/devices/shell.go"},
+  {"id":"POST /api/nd/shell/caller","method":"POST","path":"/api/nd/shell/caller","app":"console","group":"headless","csrf":"gate","file":"console/routes/onboard/shell.go"}
  ]
 }

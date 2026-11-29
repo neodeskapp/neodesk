@@ -488,6 +488,15 @@ func (pg *PostgresDB) Migrate() error {
 			source    TEXT NOT NULL DEFAULT '',
 			since     TEXT NOT NULL DEFAULT ''
 		)`,
+		// The account a device without a desktop runs its shell as, when
+		// the console set one (A283); the one the device reports at join
+		// is in its verified identity
+		`CREATE TABLE IF NOT EXISTS headless_devices (
+			device_id  TEXT PRIMARY KEY,
+			shell_user TEXT NOT NULL DEFAULT '',
+			updated_at TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT ''
+		)`,
 		`CREATE TABLE IF NOT EXISTS access_policies (
 			peer_id TEXT PRIMARY KEY,
 			unattended_enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -814,6 +823,9 @@ func (pg *PostgresDB) Migrate() error {
 		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS net_tx_bps REAL`,
 		// peer_connection_sessions: how a session was relayed (sites and relay nodes)
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS relay_via TEXT NOT NULL DEFAULT ''`,
+		// peer_connection_sessions: "terminal" or "files" for a session a
+		// device without a desktop let in (A284), "" for the others
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_metrics ALTER COLUMN cpu_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN memory_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN disk_usage DROP NOT NULL`,
@@ -1161,6 +1173,9 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 	if _, err := tx.Exec(pg.ctx, `DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = $1`, id); err != nil {
 		return err
 	}
+	if _, err := tx.Exec(pg.ctx, `DELETE FROM headless_devices WHERE device_id = $1`, id); err != nil {
+		return err
+	}
 	return tx.Commit(pg.ctx)
 }
 
@@ -1490,7 +1505,7 @@ func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*P
 
 	rows, err := pg.pool.Query(ctx,
 		`SELECT id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid,
-		        started_at, ended_at, source, relay_via
+		        started_at, ended_at, source, relay_via, kind
 		 FROM peer_connection_sessions
 		 WHERE host_id = $1
 		 ORDER BY started_at DESC, id DESC
@@ -1509,7 +1524,7 @@ func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*P
 		if err := rows.Scan(
 			&sess.ID, &sess.HostID, &sess.PeerID, &sess.PeerName, &sess.PeerIP,
 			&sess.Username, &sess.Transport, &sess.RelayUUID,
-			&sess.StartedAt, &ended, &sess.Source, &sess.RelayVia,
+			&sess.StartedAt, &ended, &sess.Source, &sess.RelayVia, &sess.Kind,
 		); err != nil {
 			return nil, err
 		}
@@ -1681,6 +1696,10 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		{`DELETE FROM device_sealed_signin WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = $2)`, []any{newID, oldID}},
 		{`UPDATE device_sealed_signin SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		// The shell user stays with the device
+		{`DELETE FROM headless_devices WHERE device_id = $1 AND EXISTS
+			(SELECT 1 FROM headless_devices WHERE device_id = $2)`, []any{newID, oldID}},
+		{`UPDATE headless_devices SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},

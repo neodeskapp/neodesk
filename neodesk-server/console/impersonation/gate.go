@@ -71,6 +71,7 @@ var deniedPermissions = map[string]bool{
 	auth.PermMeshTerminal:        true,
 	auth.PermMeshFiles:           true,
 	auth.PermMeshPower:           true,
+	auth.PermDeviceShell:         true,
 }
 
 // deniedRoutes are reads an impersonation may not make, by the route's

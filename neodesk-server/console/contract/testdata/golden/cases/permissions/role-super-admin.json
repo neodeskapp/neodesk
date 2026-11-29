@@ -76,6 +76,7 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
+       "device.shell",
        "device.signin_manage",
        "device.signin_use",
        "device.view",

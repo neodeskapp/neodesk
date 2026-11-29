@@ -32,7 +32,10 @@ type PeerConnectionSession struct {
 	// RelayVia is how the session was relayed: "direct", "central", "lan",
 	// "node:<node id>" or "nodes:<a>,<b>"; "" when not recorded.
 	RelayVia string `json:"relay_via,omitempty"`
-	Active   bool   `json:"active"`
+	// Kind is "terminal" or "files" for a session a device without a
+	// desktop let in after the server vouched for it (A284), "" otherwise.
+	Kind   string `json:"kind,omitempty"`
+	Active bool   `json:"active"`
 }
 
 // FillDerived sets Active and DurationSeconds from StartedAt/EndedAt.

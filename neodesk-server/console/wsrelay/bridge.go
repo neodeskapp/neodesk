@@ -154,7 +154,7 @@ func (b *bridge) onMessage(data []byte) {
 		return
 	}
 	opening := false
-	if b.guest != nil || b.account.reads() {
+	if b.guest != nil || b.account.readsOn(b.label) {
 		send, pass, opens := b.readTargets(data)
 		if !pass {
 			return
@@ -267,7 +267,10 @@ func (b *bridge) targetAllowed(msg *rendezvousMessage) bool {
 	if req == nil {
 		return true
 	}
-	if !b.s.inScope(b.conn.Context(), b.account, req.ID) {
+	if !b.account.mayOpen(req) {
+		return false
+	}
+	if b.account.limited && !b.s.inScope(b.conn.Context(), b.account, req.ID) {
 		return false
 	}
 	b.account.addTarget(req.ID)

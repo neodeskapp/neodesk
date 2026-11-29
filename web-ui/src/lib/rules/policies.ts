@@ -54,7 +54,9 @@ export const FIELDS: Readonly<Record<Section, Readonly<Record<string, FieldKind>
 		password_require_special: { kind: 'switch' },
 		password_max_age_days: { kind: 'whole', min: 0, max: 365 },
 		allowed_operators: { kind: 'list', entry: 'name' },
-		allow_uninstall: { kind: 'switch' }
+		allow_uninstall: { kind: 'switch' },
+		allow_shell: { kind: 'switch' },
+		shell_login: { kind: 'choice', options: ['account', 'device_password'] }
 	},
 	network: {
 		block_direct_p2p: { kind: 'switch' },
@@ -107,6 +109,8 @@ export interface WhoApplies {
 	desktop: string[];
 	/** Only NeoDesk Companion */
 	receiver: string[];
+	/** NeoDesk on servers without a desktop, with the server's shell check (may also be in another list) */
+	headless?: string[];
 	/** No app */
 	none: string[];
 }
@@ -122,7 +126,8 @@ export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoAppli
 	if (!g || g.applied_by !== 'device') return null;
 	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
 	const receiver = new Set(g.receiver_applies);
-	const out: WhoApplies = { both: [], desktop: [], receiver: [], none: [] };
+	const headless = new Set(g.headless_applies);
+	const out: WhoApplies = { both: [], desktop: [], receiver: [], headless: [], none: [] };
 	for (const name of Object.keys(FIELDS[group])) {
 		const by = desktop.has(name)
 			? receiver.has(name)
@@ -131,7 +136,10 @@ export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoAppli
 			: receiver.has(name)
 				? 'receiver'
 				: 'none';
-		out[by].push(`${group}.${name}`);
+		const id = `${group}.${name}`;
+		// A setting only servers without a desktop apply is applied, not "by no app"
+		if (headless.has(name)) out.headless?.push(id);
+		if (by !== 'none' || !headless.has(name)) out[by].push(id);
 	}
 	return out;
 }

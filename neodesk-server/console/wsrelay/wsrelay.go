@@ -7,7 +7,8 @@
 // frame and the console adds and removes the BytesCodec header.
 //
 // Who may open a bridge: a signed-in account whose role has
-// device.connect, or a visitor with a guest access link for one device
+// device.connect (screen and file sessions) or device.shell (terminal
+// sessions, A281), or a visitor with a guest access link for one device
 // (?guest= or ?t=, else the guest cookie, with ?peer_id= and
 // ?guest_session=), which the API server must find good. A guest's frames
 // are read: every request to punch a hole or to relay must name the

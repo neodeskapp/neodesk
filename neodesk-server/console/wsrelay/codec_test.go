@@ -171,15 +171,17 @@ func TestNodeFrameDecoder(t *testing.T) {
 // frames the old check let through and the servers read as no message or
 // as a request for another device, and frames protobufjs could not decode
 // that the servers read as no request or one for the link's device.
+// One more closes since A281: a punch for the link's device that opens a
+// terminal, which a guest may not.
 const (
-	closedSinceRM20 = 447
+	closedSinceRM20 = 448
 	passedSinceRM20 = 74
 )
 
 // TestNodeRendezvousDecoding decodes every recorded payload and holds the
 // guest check to what the signal server reads of it (codec.DecodeUDP,
 // decoded apart): a frame passes when the server reads no request or one
-// for the link's device, and only then. Where that differs from the
+// for the link's device that opens no terminal (A281), and only then. Where that differs from the
 // verdict protobufjs gave the old check, the counts above pin how many.
 func TestNodeRendezvousDecoding(t *testing.T) {
 	rec := loadCodec(t)
@@ -198,9 +200,11 @@ func TestNodeRendezvousDecoding(t *testing.T) {
 		if server, err := codec.DecodeUDP(payload); err == nil {
 			switch {
 			case server.GetPunchHoleRequest() != nil:
-				serverPasses = server.GetPunchHoleRequest().GetId() == rec.Peer
+				req := server.GetPunchHoleRequest()
+				serverPasses = req.GetId() == rec.Peer && req.GetConnType() != pb.ConnType_TERMINAL
 			case server.GetRequestRelay() != nil:
-				serverPasses = server.GetRequestRelay().GetId() == rec.Peer
+				req := server.GetRequestRelay()
+				serverPasses = req.GetId() == rec.Peer && req.GetConnType() != pb.ConnType_TERMINAL
 			default:
 				serverPasses = true
 			}

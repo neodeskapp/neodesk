@@ -17,7 +17,9 @@ import (
 // of the person who helps (/api/chat/device/helper/picture), and the
 // computer's tickets (/api/tickets/nd and below, A277), the policy the
 // NeoDesk Companion applies (/api/nd/device-policy, A277) and its question
-// about an unattended caller (/api/nd/unattended/caller, A279). The API's
+// about an unattended caller (/api/nd/unattended/caller, A279), and the
+// same question of a device without a desktop (/api/nd/shell/caller,
+// A282). The API's
 // listener hands exactly these requests to the console in this process,
 // before its own credential check, which knows no device tokens and
 // refused them with 401. The console checks them as on its own port: the
@@ -69,6 +71,9 @@ const (
 	// deviceUnattended is where the Companion asks whether the server
 	// vouches for an unattended caller (A279)
 	deviceUnattended = "/api/nd/unattended/caller"
+	// deviceShellCaller is where a device without a desktop asks whether
+	// the server vouches for a shell or file caller (A282)
+	deviceShellCaller = "/api/nd/shell/caller"
 )
 
 // deviceTicketUploadTime is how long reading a computer's new ticket or
@@ -126,7 +131,7 @@ func deviceChatRequest(r *http.Request) (chat, socket bool) {
 	if rest, ok := strings.CutPrefix(path, deviceChatSocket); ok && oneSegment(rest) {
 		return true, true
 	}
-	if path == deviceChatFiles || path == deviceChatHelper || path == devicePolicy || path == deviceUnattended || deviceTicketPath(path) {
+	if path == deviceChatFiles || path == deviceChatHelper || path == devicePolicy || path == deviceUnattended || path == deviceShellCaller || deviceTicketPath(path) {
 		return true, false
 	}
 	if rest, ok := strings.CutPrefix(path, deviceChatFiles+"/"); ok && oneSegment(rest) {

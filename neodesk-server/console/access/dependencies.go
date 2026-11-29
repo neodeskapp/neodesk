@@ -94,6 +94,10 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// lib/devices/panel-actions.svelte.ts and panel-logic.ts: the file
 	// browser of the device panel
 	auth.PermAgentFiles: {{auth.PermDeviceView, "devices_page"}},
+	// lib/devices/actions.svelte.ts and panel-logic.ts: Terminal on All
+	// devices and in the device panel; devices/shell.go takes
+	// /api/devices/{id}/shell-user
+	auth.PermDeviceShell: {{auth.PermDeviceView, "devices_page"}},
 	// commercialization/routes.go: the two export routes; the button is on
 	// Billing only (routes/(console)/billing). billing.manage and
 	// billing.reports are left out: All devices offers billing for a

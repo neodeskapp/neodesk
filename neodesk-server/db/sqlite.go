@@ -451,6 +451,15 @@ func (s *SQLiteDB) migrateSchema() error {
 			source TEXT NOT NULL DEFAULT '',
 			since TEXT NOT NULL DEFAULT ''
 		)`,
+		// The account a device without a desktop runs its shell as, when
+		// the console set one (A283); the one the device reports at join
+		// is in its verified identity
+		`CREATE TABLE IF NOT EXISTS headless_devices (
+			device_id TEXT PRIMARY KEY,
+			shell_user TEXT NOT NULL DEFAULT '',
+			updated_at TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT ''
+		)`,
 		`CREATE TABLE IF NOT EXISTS access_policies (
 			peer_id TEXT PRIMARY KEY,
 			unattended_enabled INTEGER DEFAULT 0,
@@ -784,6 +793,9 @@ func (s *SQLiteDB) migrateSchema() error {
 		{"peer_metrics", "net_tx_bps", `ALTER TABLE peer_metrics ADD COLUMN net_tx_bps REAL DEFAULT NULL`},
 		// peer_connection_sessions: how a session was relayed (sites and relay nodes)
 		{"peer_connection_sessions", "relay_via", `ALTER TABLE peer_connection_sessions ADD COLUMN relay_via TEXT NOT NULL DEFAULT ''`},
+		// peer_connection_sessions: "terminal" or "files" for a session a
+		// device without a desktop let in (A284), "" for the others
+		{"peer_connection_sessions", "kind", `ALTER TABLE peer_connection_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT ''`},
 	}
 
 	for _, m := range columnMigrations {
@@ -1296,6 +1308,9 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 	if _, err := tx.Exec(`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = ?`, id); err != nil {
 		return err
 	}
+	if _, err := tx.Exec(`DELETE FROM headless_devices WHERE device_id = ?`, id); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 
@@ -1741,7 +1756,7 @@ func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*Peer
 
 	rows, err := s.db.Query(
 		`SELECT id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid,
-		        started_at, ended_at, source, relay_via
+		        started_at, ended_at, source, relay_via, kind
 		 FROM peer_connection_sessions
 		 WHERE host_id = ?
 		 ORDER BY started_at DESC, id DESC
@@ -1760,7 +1775,7 @@ func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*Peer
 		if err := rows.Scan(
 			&sess.ID, &sess.HostID, &sess.PeerID, &sess.PeerName, &sess.PeerIP,
 			&sess.Username, &sess.Transport, &sess.RelayUUID,
-			&started, &ended, &sess.Source, &sess.RelayVia,
+			&started, &ended, &sess.Source, &sess.RelayVia, &sess.Kind,
 		); err != nil {
 			return nil, err
 		}
@@ -1950,6 +1965,10 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`DELETE FROM device_sealed_signin WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = ?)`, []any{newID, oldID}},
 		{`UPDATE device_sealed_signin SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		// The shell user stays with the device
+		{`DELETE FROM headless_devices WHERE device_id = ? AND EXISTS
+			(SELECT 1 FROM headless_devices WHERE device_id = ?)`, []any{newID, oldID}},
+		{`UPDATE headless_devices SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},

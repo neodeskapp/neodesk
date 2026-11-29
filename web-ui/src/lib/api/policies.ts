@@ -97,6 +97,8 @@ export const ResolvedGroup = v.looseObject({
 	desktop_app_applies: v.optional(v.array(v.string()), []),
 	/** The group's settings NeoDesk Companion applies (those and removing the app) */
 	receiver_applies: v.optional(v.array(v.string()), []),
+	/** Settings NeoDesk on a server without a desktop applies, with the server's shell check */
+	headless_applies: v.optional(v.array(v.string()), []),
 	/** When a change takes effect: "server_minute" or "device_next_check" */
 	timing: v.string(),
 	fields: v.record(v.string(), ResolvedField)

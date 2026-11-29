@@ -3301,6 +3301,40 @@
    "permission": "device.view"
   },
   {
+   "name": "devices shell",
+   "summary": "Show who a device without a desktop runs its shell as, and where that comes from.",
+   "route": "GET /api/devices/{id}/shell",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "permission": "device.view"
+  },
+  {
+   "name": "devices shell-user",
+   "summary": "Set the account a device without a desktop runs its shell as; an empty name goes back to the one it was joined with.",
+   "route": "PUT /api/devices/{id}/shell-user",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "shell-user",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "field": "shell_user",
+     "help": "the account, such as ops; root only on a device joined with --shell-user root"
+    }
+   ],
+   "permission": "device.edit and device.shell"
+  },
+  {
    "name": "devices signin",
    "summary": "Show whether sign-in details are saved for a device, for which account, and who saved them (never the password).",
    "route": "GET /api/devices/{id}/signin",
@@ -11399,6 +11433,10 @@
   },
   {
    "route": "POST /api/nd/unattended/caller",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/nd/shell/caller",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {

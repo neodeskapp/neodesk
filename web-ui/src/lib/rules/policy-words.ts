@@ -26,6 +26,8 @@ export const FIELD_LABEL: Readonly<Record<string, string>> = {
 	'security.password_max_age_days': 'policies.password_max_age',
 	'security.allowed_operators': 'policies.allowed_operators',
 	'security.allow_uninstall': 'policies.allow_uninstall',
+	'security.allow_shell': 'policies.allow_shell',
+	'security.shell_login': 'policies.shell_login',
 	'network.block_direct_p2p': 'policies.block_direct_p2p',
 	'network.allowed_relay_servers': 'policies.allowed_relays',
 	'network.ip_allowlist': 'policies.ip_allowlist',
@@ -42,7 +44,9 @@ const CHOICE_LABEL: Readonly<Record<string, string>> = {
 	hide_always: 'policies.wallpaper_hide_always',
 	stable: 'policies.channel_stable',
 	beta: 'policies.channel_beta',
-	dev: 'policies.channel_dev'
+	dev: 'policies.channel_dev',
+	account: 'policies.shell_login_account',
+	device_password: 'policies.shell_login_device_password'
 };
 
 /** A setting's name; the field id when the console has none for it */
@@ -68,7 +72,8 @@ export function fieldList(fields: readonly string[]): string {
  * when it's enrolled and the console is on HTTPS, so its sentences say so.
  */
 export function appliesWords(w: WhoApplies): string {
-	if (!w.both.length && !w.desktop.length && !w.receiver.length)
+	const headless = w.headless ?? [];
+	if (!w.both.length && !w.desktop.length && !w.receiver.length && !headless.length)
 		return tf(
 			'policies.not_applied_yet',
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
@@ -94,6 +99,12 @@ export function appliesWords(w: WhoApplies): string {
 		out.push(
 			tf('policies.applied_by_receiver', 'Only NeoDesk Companion applies {settings}.', {
 				settings: fieldList(w.receiver)
+			})
+		);
+	if (headless.length)
+		out.push(
+			tf('policies.applied_by_headless', 'NeoDesk on servers without a desktop applies {settings}.', {
+				settings: fieldList(headless)
 			})
 		);
 	if (w.none.length)
