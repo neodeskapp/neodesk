@@ -100,6 +100,15 @@ func TestValidateBrandingMatchesNode(t *testing.T) {
 			}
 			c.Normalized, c.Hash = fixed, HashBranding(v.(*goapi.Object))
 		}
+		// The default company and app name is NeoDesk Companion since the
+		// rename, which gives the profile another hash
+		if renamed := strings.ReplaceAll(c.Normalized, `"NeoDesk Support Agent"`, `"NeoDesk Companion"`); renamed != c.Normalized {
+			v, err := parseJSON(renamed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.Normalized, c.Hash = renamed, HashBranding(v.(*goapi.Object))
+		}
 		if got.Valid != c.Valid || !sameStrings(got.Errors, c.Errors) || stringify(got.Normalized) != c.Normalized || HashBranding(got.Normalized) != c.Hash {
 			failed++
 			if failed <= 20 {
