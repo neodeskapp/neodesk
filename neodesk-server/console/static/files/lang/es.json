@@ -834,7 +834,8 @@
     "unattended_day_range": "{first} a {last}",
     "unattended_every_day": "todos los días",
     "unattended_and": "{list} y {last}",
-    "access_policy_change": "Cambiar"
+    "access_policy_change": "Cambiar",
+    "strategy_perm_privacy_mode": "Modo privacidad (oscurecer la pantalla local)"
   },
   "keys": {
     "title": "Panel",

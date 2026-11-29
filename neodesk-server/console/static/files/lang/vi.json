@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} đến {last}",
     "unattended_every_day": "mỗi ngày",
     "unattended_and": "{list} và {last}",
-    "access_policy_change": "Thay đổi"
+    "access_policy_change": "Thay đổi",
+    "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)"
   },
   "keys": {
     "title": "Khóa máy chủ",

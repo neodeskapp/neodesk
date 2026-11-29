@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} से {last}",
     "unattended_every_day": "हर दिन",
     "unattended_and": "{list} और {last}",
-    "access_policy_change": "बदलें"
+    "access_policy_change": "बदलें",
+    "strategy_perm_privacy_mode": "गोपनीयता मोड (स्थानीय स्क्रीन काली करें)"
   },
   "keys": {
     "title": "सर्वर कुंजी",

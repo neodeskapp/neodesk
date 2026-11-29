@@ -296,6 +296,8 @@ describe('a logo file picked before the logo became a text', () => {
 		await save(user);
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
-		expect(clientApi.saveClientBranding).not.toHaveBeenCalled();
+		// The logo is a text now, so the clients lose the picture they had (branding-client-logo.test.ts)
+		expect(clientApi.saveClientBranding).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).not.toHaveProperty('logo');
 	}, 20_000);
 });

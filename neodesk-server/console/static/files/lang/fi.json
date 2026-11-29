@@ -840,7 +840,8 @@
     "unattended_day_range": "{first}–{last}",
     "unattended_every_day": "joka päivä",
     "unattended_and": "{list} ja {last}",
-    "access_policy_change": "Muuta"
+    "access_policy_change": "Muuta",
+    "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)"
   },
   "keys": {
     "title": "Palvelimen avaimet",

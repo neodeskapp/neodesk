@@ -834,7 +834,8 @@
     "unattended_day_range": "{first}~{last}",
     "unattended_every_day": "매일",
     "unattended_and": "{list}, {last}",
-    "access_policy_change": "변경"
+    "access_policy_change": "변경",
+    "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)"
   },
   "keys": {
     "title": "서버 키",

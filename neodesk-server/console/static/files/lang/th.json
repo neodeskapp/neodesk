@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} ถึง {last}",
     "unattended_every_day": "ทุกวัน",
     "unattended_and": "{list} และ {last}",
-    "access_policy_change": "เปลี่ยน"
+    "access_policy_change": "เปลี่ยน",
+    "strategy_perm_privacy_mode": "โหมดความเป็นส่วนตัว (ปิดหน้าจอในเครื่องให้มืด)"
   },
   "keys": {
     "title": "คีย์เซิร์ฟเวอร์",

@@ -908,6 +908,32 @@ func TestStrategyWriteAnswersPermissions(t *testing.T) {
 	})
 }
 
+// TestStrategyStoresPrivacyModeAndBlockInput: a rule can switch privacy
+// mode and input blocking on as well as off, and the rule's answers list
+// both as settings it can make.
+func TestStrategyStoresPrivacyModeAndBlockInput(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w, _ := world(t, db, nil, nil)
+		admin := w.As("admin")
+		created := admin.Do("POST", "/api/panel/strategies", `{"name":"Helpdesk","permissions":{"enable-privacy-mode":"Y","enable-block-input":true}}`)
+		m := strategyGUIDField.FindStringSubmatch(created.Body)
+		if created.Status != http.StatusOK || m == nil || !strings.Contains(created.Body, `"permissions":{"enable-privacy-mode":"Y","enable-block-input":"Y"}`) {
+			t.Fatalf("create: %d %s", created.Status, created.Body)
+		}
+		if !strings.Contains(created.Body, `"enable-block-input","enable-privacy-mode"]`) {
+			t.Errorf("permission_keys leave privacy mode out: %s", created.Body)
+		}
+		path := "/api/panel/strategies/" + m[1]
+		got := admin.Do("PATCH", path, `{"permissions":{"enable-privacy-mode":false,"enable-block-input":"N"}}`)
+		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"permissions":{"enable-privacy-mode":"N","enable-block-input":"N"}`) {
+			t.Errorf("update: %d %s", got.Status, got.Body)
+		}
+		if got := admin.Do("GET", path, ""); !strings.Contains(got.Body, `"permissions":{"enable-privacy-mode":"N","enable-block-input":"N"}`) {
+			t.Errorf("GET after update: %d %s", got.Status, got.Body)
+		}
+	})
+}
+
 // TestAgentErrorsAreTheAgents: an agent that answers a request with the
 // error agent_offline or agent_timeout gets 502 with its text, like any
 // other error of an agent, and the server's snapshot is not asked for;

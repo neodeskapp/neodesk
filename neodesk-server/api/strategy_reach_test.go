@@ -153,3 +153,53 @@ func TestAccessRulesReachTagGroups(t *testing.T) {
 		}
 	}
 }
+
+// TestAccessRulesDeliverPrivacyModeAndBlockInput: a rule hands the client
+// privacy mode and input blocking switched on or off, so an organisation's
+// rule can keep both for its helpdesk.
+func TestAccessRulesDeliverPrivacyModeAndBlockInput(t *testing.T) {
+	database := testSetupDB(t)
+	t.Cleanup(func() { database.Close() })
+	for _, id := range []string{"PEERAAA1", "PEERBBB2"} {
+		if err := database.UpsertPeer(&db.Peer{ID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, s := range []*db.Strategy{
+		{GUID: "s-on", Name: "Helpdesk", Enabled: true, Permissions: `{"enable-privacy-mode":"Y","enable-block-input":"Y"}`},
+		{GUID: "s-off", Name: "Kiosk", Enabled: true, Permissions: `{"enable-privacy-mode":"N","enable-block-input":"N"}`},
+	} {
+		if err := database.CreateStrategy(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for guid, id := range map[string]string{"s-on": "PEERAAA1", "s-off": "PEERBBB2"} {
+		key, err := database.ResolvePeerAssignmentKey(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := database.AssignStrategy(guid, []string{key}, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	srv := New(config.DefaultConfig(), database, peer.NewMap(), nil, "test")
+	for _, c := range []struct {
+		device string
+		want   map[string]string
+	}{
+		{"PEERAAA1", map[string]string{"enable-privacy-mode": "Y", "enable-block-input": "Y"}},
+		{"PEERBBB2", map[string]string{"enable-privacy-mode": "N", "enable-block-input": "N"}},
+	} {
+		got := srv.clientStrategyConfigOptions(c.device)
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s gets %v, want %v", c.device, got, c.want)
+		}
+		if merged := mergeRustDeskStrategyOptions(nil, got); !reflect.DeepEqual(merged, c.want) {
+			t.Errorf("%s: the heartbeat's config_options are %v, want %v", c.device, merged, c.want)
+		}
+	}
+	stored, err := normalizeRustDeskStrategyPermissions([]byte(`{"enable-privacy-mode":true}`))
+	if err != nil || stored != `{"enable-privacy-mode":"Y"}` {
+		t.Errorf("the API server stores %s (%v), want privacy mode on", stored, err)
+	}
+}

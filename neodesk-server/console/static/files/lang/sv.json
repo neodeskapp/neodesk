@@ -840,7 +840,8 @@
     "unattended_day_range": "{first}–{last}",
     "unattended_every_day": "varje dag",
     "unattended_and": "{list} och {last}",
-    "access_policy_change": "Ändra"
+    "access_policy_change": "Ändra",
+    "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)"
   },
   "keys": {
     "title": "Servernycklar",

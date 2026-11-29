@@ -834,7 +834,8 @@
     "unattended_day_range": "{first}至{last}",
     "unattended_every_day": "每天",
     "unattended_and": "{list}和{last}",
-    "access_policy_change": "更改"
+    "access_policy_change": "更改",
+    "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)"
   },
   "keys": {
     "title": "服务器密钥",

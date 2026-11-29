@@ -834,7 +834,8 @@
     "unattended_day_range": "{first}–{last}",
     "unattended_every_day": "codziennie",
     "unattended_and": "{list} i {last}",
-    "access_policy_change": "Zmień"
+    "access_policy_change": "Zmień",
+    "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)"
   },
   "keys": {
     "title": "Klucze serwera",

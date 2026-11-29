@@ -834,7 +834,8 @@
     "unattended_day_range": "{first} bis {last}",
     "unattended_every_day": "jeden Tag",
     "unattended_and": "{list} und {last}",
-    "access_policy_change": "Ändern"
+    "access_policy_change": "Ändern",
+    "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)"
   },
   "keys": {
     "title": "Dashboard",

@@ -834,7 +834,8 @@
     "unattended_day_range": "{first} t/m {last}",
     "unattended_every_day": "elke dag",
     "unattended_and": "{list} en {last}",
-    "access_policy_change": "Wijzigen"
+    "access_policy_change": "Wijzigen",
+    "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)"
   },
   "keys": {
     "title": "Serversleutels",

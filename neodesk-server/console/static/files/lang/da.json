@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} til {last}",
     "unattended_every_day": "hver dag",
     "unattended_and": "{list} og {last}",
-    "access_policy_change": "Skift"
+    "access_policy_change": "Skift",
+    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)"
   },
   "keys": {
     "title": "Servernøgler",
