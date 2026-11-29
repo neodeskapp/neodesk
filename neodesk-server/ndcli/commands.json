@@ -162,7 +162,7 @@
   },
   {
    "name": "recordings",
-   "summary": "Session recordings kept on the server: list, download, delete, rules and storage"
+   "summary": "Session recordings kept on the server: list, download, delete, legal holds, rules and storage"
   },
   {
    "name": "registrations",
