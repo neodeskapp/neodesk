@@ -96,6 +96,8 @@ func Register(d *kit.Deps) {
 	r.Put("/api/settings/security-notices", g.setSecurityNotices, d.RequireAuth, server)
 	r.Get("/api/settings/console-sessions", g.getConsoleSessions, d.RequireAuth, server)
 	r.Put("/api/settings/console-sessions", g.setConsoleSessions, d.RequireAuth, server)
+	r.Get("/api/settings/console-allow-from", g.getConsoleAllowFrom, d.RequireAuth, server)
+	r.Put("/api/settings/console-allow-from", g.setConsoleAllowFrom, d.RequireAuth, server)
 	r.Get("/api/settings/inactive-accounts", g.getInactive, d.RequireAuth, server)
 	r.Put("/api/settings/inactive-accounts", g.setInactive, d.RequireAuth, server)
 	r.Get("/api/settings/oidc", g.getOIDC, d.RequireAuth, server)
