@@ -571,6 +571,44 @@
    "permission": "audit.view"
   },
   {
+   "name": "audit retention",
+   "summary": "Show how many days the audit log and the server events are kept.",
+   "description": "0 days means they are kept until someone deletes them.",
+   "route": "GET /api/settings/audit/retention",
+   "permission": "audit.view"
+  },
+  {
+   "name": "audit retention-set",
+   "summary": "Set how many days the audit log and the server events are kept.",
+   "description": "A whole number from 0 to 3650; 0 keeps them until someone deletes them. The hourly clean-up deletes older entries and keeps the audit log's hash chain checkable.",
+   "route": "PUT /api/settings/audit/retention",
+   "flags": [
+    {
+     "name": "days",
+     "in": "body",
+     "type": "int",
+     "help": "days to keep, 0 to keep everything",
+     "required": true
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk audit retention-set --days 365",
+    "neodesk audit retention-set --days 0"
+   ]
+  },
+  {
+   "name": "audit verify",
+   "summary": "Check the audit log's hash chain and name the first entry that doesn't fit.",
+   "description": "Every audit entry stores a hash over its content and the hash of the entry before it. The check walks the chain from the oldest entry retention left; it ends with an error naming the first entry that was changed, or that follows a removed one. Each check writes an audit entry.",
+   "route": "POST /api/settings/audit/verify",
+   "permission": "audit.view",
+   "examples": [
+    "neodesk audit verify",
+    "neodesk audit verify --json"
+   ]
+  },
+  {
    "name": "automation alert-ack",
    "summary": "Acknowledge an alert.",
    "route": "POST /api/automation/alerts/{id}/ack",

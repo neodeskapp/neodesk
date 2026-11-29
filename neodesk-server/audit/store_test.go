@@ -2,6 +2,7 @@ package audit
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -105,5 +106,43 @@ func TestOnlyTheLeaseHolderPrunes(t *testing.T) {
 	defer holder.Close()
 	if events := holder.Recent(10); len(events) != 1 || events[0].Target != "new" {
 		t.Fatalf("with the lease: %+v, want only the new event", events)
+	}
+}
+
+// TestWriterKeepsEventsForTheSetRetention: the writer reads the days from
+// the server's settings; 0 keeps every event, 5 deletes what is older.
+func TestWriterKeepsEventsForTheSetRetention(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want  []string
+	}{
+		{"0", []string{"young", "old", "older"}},
+		{"5", []string{"young"}},
+		{"200", []string{"young", "old"}},
+		{"nonsense", []string{"young", "old"}},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			database := storeForTest(t)
+			if err := database.SetConfig(RetentionKey, tc.value); err != nil {
+				t.Fatal(err)
+			}
+			if err := database.AddServerEvents([]*db.ServerEvent{
+				{Time: time.Now().AddDate(0, 0, -400), Action: string(ActionConfigChanged), Actor: "alice", Target: "older"},
+				{Time: time.Now().AddDate(0, 0, -60), Action: string(ActionConfigChanged), Actor: "alice", Target: "old"},
+				{Time: time.Now().AddDate(0, 0, -1), Action: string(ActionConfigChanged), Actor: "alice", Target: "young"},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			l := NewLogger("")
+			l.UseStore(database)
+			defer l.Close()
+			var got []string
+			for _, e := range l.Recent(10) {
+				got = append(got, e.Target)
+			}
+			if strings.Join(got, ",") != strings.Join(tc.want, ",") {
+				t.Fatalf("kept %v, want %v", got, tc.want)
+			}
+		})
 	}
 }

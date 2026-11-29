@@ -69,13 +69,17 @@ func (l *Log) WriteEntry(ctx context.Context, e Entry) error {
 	if e.IP != nil {
 		ip = toUTF8(*e.IP)
 	}
+	query := `INSERT INTO audit_log (user_id, action, details, ip_address) VALUES (?, ?, ?, ?)`
+	args := []any{userID, toUTF8(e.Action), details, ip}
+	if target != nil {
+		query = `INSERT INTO audit_log (user_id, action, details, ip_address, target_user_id) VALUES (?, ?, ?, ?, ?)`
+		args = append(args, target)
+	}
 	var err error
-	if target == nil {
-		_, err = l.db.Exec(ctx, `INSERT INTO audit_log (user_id, action, details, ip_address) VALUES (?, ?, ?, ?)`,
-			userID, toUTF8(e.Action), details, ip)
+	if isChained(ctx, l.db) {
+		_, err = writeChained(ctx, l.db, query, args)
 	} else {
-		_, err = l.db.Exec(ctx, `INSERT INTO audit_log (user_id, action, details, ip_address, target_user_id) VALUES (?, ?, ?, ?, ?)`,
-			userID, toUTF8(e.Action), details, ip, target)
+		_, err = l.db.Exec(ctx, query, args...)
 	}
 	if err != nil {
 		return fmt.Errorf("write audit entry %q: %w", e.Action, err)
