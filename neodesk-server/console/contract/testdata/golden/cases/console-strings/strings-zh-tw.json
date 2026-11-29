@@ -802,6 +802,7 @@
       "action_user_unlocked": "Account unlocked",
       "action_user_update": "使用者已變更",
       "action_user_updated": "使用者已變更",
+      "action_wake_on_lan": "魔術包已發送",
       "detail_banned": "已封鎖 {device}（{reason}）",
       "detail_connected_to": "已連線到 {device}",
       "detail_deleted": "已刪除 {device}",
@@ -10874,7 +10875,7 @@
       "base64_desc": "將文字轉換為 Base64，或轉換回來。",
       "base64_title": "Base64",
       "broadcast": "廣播位址",
-      "broadcast_hint": "留空則使用 255.255.255.255。封包只會送達伺服器所在網路中的電腦。",
+      "broadcast_hint": "留空則使用 255.255.255.255。由伺服器傳送封包時使用，此時封包只會送達伺服器所在網路中的電腦。",
       "cat_crypto": "密碼與雜湊",
       "cat_encoding": "編碼",
       "cat_network": "網路",
@@ -11054,7 +11055,7 @@
       "whois_desc": "網域的 A、AAAA、MX、TXT 和 NS 記錄。",
       "whois_run": "查詢記錄",
       "whois_title": "DNS 記錄",
-      "wol_desc": "從伺服器向其網路中處於睡眠狀態的電腦傳送喚醒封包。",
+      "wol_desc": "向處於睡眠狀態的電腦傳送喚醒封包。若電腦所在據點的中繼節點在線上，就由它傳送，否則由伺服器傳送。",
       "wol_run": "傳送喚醒封包",
       "wol_sent": "魔術包已發送",
       "wol_sent_to": "伺服器已透過 {broadcast} 向 {mac} 傳送喚醒封包。",
@@ -12056,6 +12057,16 @@
       "totp_title": "雙重驗證登入",
       "username_placeholder": "使用者名稱",
       "verify": "驗證"
+     },
+     "wake": {
+      "no_device": "伺服器已透過 {broadcast} 向 {mac} 傳送喚醒封包。沒有任何據點的電腦使用此位址。",
+      "no_node": "伺服器已傳送喚醒封包。據點 {site} 沒有中繼節點。",
+      "no_site": "伺服器已傳送喚醒封包。這台電腦不屬於任何據點。",
+      "node_failed": "伺服器已傳送喚醒封包。據點 {site} 的中繼節點 {node} 無法傳送。",
+      "node_offline": "伺服器已傳送喚醒封包。據點 {site} 的中繼節點 {node} 已離線。",
+      "node_outdated": "伺服器已傳送喚醒封包。據點 {site} 的中繼節點 {node} 需要更新後才能傳送。",
+      "server_only": "從伺服器傳送的封包只會送達伺服器所在網路中的電腦。",
+      "via_node": "據點 {site} 的中繼節點 {node} 已將喚醒封包傳送到其所在網路。"
      },
      "webhooks": {
       "actions_for": "{name} 的操作",
