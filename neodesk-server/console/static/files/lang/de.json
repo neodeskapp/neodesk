@@ -6920,9 +6920,12 @@
     "devices_none": "Noch ist kein Gerät in dieser Organisation, diese Richtlinien erreichen also keines.",
     "allow_uninstall": "Personen können die App entfernen",
     "help_allow_uninstall": "Aus: Personen an diesen Computern können die NeoDesk-App nicht entfernen. Nicht festgelegt erlaubt es.",
-    "receiver_applies_some": "Bisher wendet nur die Empfänger-App einen Teil dieser Gruppe an: {settings}. Die NeoDesk-Desktop-App wendet diese Gruppe noch nicht an. Die übrigen Einstellungen werden gespeichert und an Geräte gegeben, die danach fragen.",
     "operator_n": "Konto {n}",
-    "add_operator": "Konto hinzufügen"
+    "add_operator": "Konto hinzufügen",
+    "applied_by_both": "Die NeoDesk-App und die Empfänger-App wenden {settings} an, die NeoDesk-App nur, wenn sie registriert ist und die Konsole über HTTPS läuft.",
+    "applied_by_desktop": "Nur die NeoDesk-App wendet {settings} an, und nur, wenn sie registriert ist und die Konsole über HTTPS läuft.",
+    "applied_by_receiver": "Nur die Empfänger-App wendet {settings} an.",
+    "applied_by_none_rest": "Die anderen Einstellungen hier wendet noch keine App an."
   },
   "attestation": {
     "title": "Dashboard",

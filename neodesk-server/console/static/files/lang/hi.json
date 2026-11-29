@@ -6926,9 +6926,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "खाता {n}",
-    "add_operator": "खाता जोड़ें"
+    "add_operator": "खाता जोड़ें",
+    "applied_by_both": "NeoDesk ऐप और रिसीवर ऐप {settings} लागू करते हैं, NeoDesk ऐप सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
+    "applied_by_desktop": "सिर्फ़ NeoDesk ऐप {settings} लागू करता है, और सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
+    "applied_by_receiver": "सिर्फ़ रिसीवर ऐप {settings} लागू करता है।",
+    "applied_by_none_rest": "यहाँ की बाकी सेटिंग्स अभी कोई ऐप लागू नहीं करता।"
   },
   "attestation": {
     "title": "डिवाइस सत्यापन",

@@ -99,6 +99,43 @@ function normalize(kind: FieldKind | undefined, value: unknown): unknown {
 	return value;
 }
 
+/** Which app applies which of a device group's settings, as field ids in page order */
+export interface WhoApplies {
+	/** Both the desktop app and the receiver app */
+	both: string[];
+	/** Only the desktop app */
+	desktop: string[];
+	/** Only the receiver app */
+	receiver: string[];
+	/** No app */
+	none: string[];
+}
+
+/**
+ * Who applies the settings of a group the devices apply
+ * (desktop_app_applies, receiver_applies); null for a group the server
+ * applies or one not loaded. A server that only says device_app_applies
+ * means the desktop app applies all of the group.
+ */
+export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoApplies | null {
+	const g = r?.[group];
+	if (!g || g.applied_by !== 'device') return null;
+	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
+	const receiver = new Set(g.receiver_applies);
+	const out: WhoApplies = { both: [], desktop: [], receiver: [], none: [] };
+	for (const name of Object.keys(FIELDS[group])) {
+		const by = desktop.has(name)
+			? receiver.has(name)
+				? 'both'
+				: 'desktop'
+			: receiver.has(name)
+				? 'receiver'
+				: 'none';
+		out[by].push(`${group}.${name}`);
+	}
+	return out;
+}
+
 /** The draft as loaded: what the organization stored, null everywhere else */
 export function valuesFromResolved(r: ResolvedPolicies | null): PolicyDraft {
 	const out: PolicyDraft = {};

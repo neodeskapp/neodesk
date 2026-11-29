@@ -6926,9 +6926,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "Tài khoản {n}",
-    "add_operator": "Thêm tài khoản"
+    "add_operator": "Thêm tài khoản",
+    "applied_by_both": "Ứng dụng NeoDesk và ứng dụng nhận áp dụng {settings}, ứng dụng NeoDesk chỉ khi đã được đăng ký và bảng điều khiển chạy trên HTTPS.",
+    "applied_by_desktop": "Chỉ ứng dụng NeoDesk áp dụng {settings}, và chỉ khi đã được đăng ký và bảng điều khiển chạy trên HTTPS.",
+    "applied_by_receiver": "Chỉ ứng dụng nhận áp dụng {settings}.",
+    "applied_by_none_rest": "Các cài đặt khác ở đây chưa được ứng dụng nào áp dụng."
   },
   "attestation": {
     "title": "Chứng thực thiết bị",

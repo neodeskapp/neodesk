@@ -91,9 +91,11 @@ export const ResolvedGroup = v.looseObject({
 	set: v.boolean(),
 	/** Who applies the group: the server itself, or the device that asks for its policy */
 	applied_by: v.picklist(['server', 'device']),
-	/** The full desktop app applies the group (false while no release of it reads it) */
+	/** The full desktop app applies every setting of the group */
 	device_app_applies: v.boolean(),
-	/** The group's settings the receiver app applies (session approval, removing the app) */
+	/** The group's settings the full desktop app applies (session approval, staff who may connect without asking) */
+	desktop_app_applies: v.optional(v.array(v.string()), []),
+	/** The group's settings the receiver app applies (those and removing the app) */
 	receiver_applies: v.optional(v.array(v.string()), []),
 	/** When a change takes effect: "server_minute" or "device_next_check" */
 	timing: v.string(),

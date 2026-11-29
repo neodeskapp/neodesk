@@ -7190,9 +7190,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "账号 {n}",
-    "add_operator": "添加账号"
+    "add_operator": "添加账号",
+    "applied_by_both": "NeoDesk 应用和接收端应用会应用{settings}；NeoDesk 应用只有在已注册且控制台使用 HTTPS 时才会应用。",
+    "applied_by_desktop": "只有 NeoDesk 应用会应用{settings}，且只有在已注册且控制台使用 HTTPS 时才会应用。",
+    "applied_by_receiver": "只有接收端应用会应用{settings}。",
+    "applied_by_none_rest": "这里的其他设置还没有任何应用会应用。"
   },
   "attestation": {
     "title": "设备认证",
