@@ -51,6 +51,41 @@ without Valkey stops at its start and names what is missing.
 Sessions keep running when Valkey goes away; new ones fail with a clear
 message and the pods report not ready until it is back.
 
+## Prometheus
+
+Each pod serves `/metrics` on its API port (21121) and the console's on
+3375. They answer only callers with the bearer token, an address in
+`metrics.ipAllowlist`, or an API key with the metrics.view permission
+(`metrics.public=true` drops the check). With the Prometheus Operator:
+
+```sh
+helm upgrade neodesk deploy/helm/neodesk -n neodesk --reuse-values \
+  --set metrics.serviceMonitor.enabled=true \
+  --set metrics.serviceMonitor.labels.release=kube-prometheus-stack \
+  --set metrics.prometheusRule.enabled=true \
+  --set metrics.prometheusRule.labels.release=kube-prometheus-stack
+```
+
+- **Token:** with a monitor on and no `metrics.token`, the chart makes a
+  random token in the Secret `<release>-metrics`. The pods and the monitor
+  read it from there. `metrics.existingSecret` and `metrics.existingSecretKey`
+  name a Secret of your own instead.
+- **Operator CRDs:** the ServiceMonitor, PodMonitor and PrometheusRule need
+  the CRDs of `monitoring.coreos.com/v1`. Without them the chart stops with
+  a message. `helm template` needs `--api-versions monitoring.coreos.com/v1`.
+- **Own port:** `metrics.port=21130` moves the server's `/metrics` to a port
+  of its own (`METRICS_LISTEN`) and the Service `<release>-metrics`. The
+  API port stops serving it.
+- **Annotations:** `metrics.annotations.enabled` sets `prometheus.io/scrape`,
+  `port` and `path` on the pods. That Prometheus sends no token, so put its
+  pod network in `metrics.ipAllowlist`, and set
+  `metrics.prometheusRule.selector` to the labels of its job.
+- **Alerts:** the PrometheusRule holds eight alerts, NeoDeskTargetDown to
+  NeoDeskJobFailing, with their thresholds under `metrics.prometheusRule`.
+  More rules go in `metrics.prometheusRule.additionalRules`.
+- **Groups:** `metrics.runtime`, `http`, `rendezvous`, `relay`, `db`, `auth`,
+  `events`, `jobs` and `console` turn groups of metrics off one by one.
+
 ## Plain manifests
 
 `deploy/kubernetes/neodesk.yaml` is this chart rendered for three replicas,

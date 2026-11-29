@@ -6,6 +6,9 @@
   the server's. METRICS_LISTEN moves the server's /metrics to a port of
   its own, METRICS_TOKEN lets a scraper in with a bearer token, and
   relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+- Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
+  a PrometheusRule with NeoDesk's alerts (all off by default), scrape
+  annotations, a metrics port and every metrics setting as values.
 
 ### Fixed
 - Behind a trusted proxy the metrics rules check the forwarded client:

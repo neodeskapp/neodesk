@@ -29,6 +29,11 @@ spec:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+        {{- if and .Values.metrics.enabled .Values.metrics.annotations.enabled }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ include "neodesk.metricsPort" . | quote }}
+        prometheus.io/path: /metrics
+        {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -79,6 +84,9 @@ spec:
               value: "{{ .Values.shutdownGraceSeconds }}s"
             - name: NEODESK_UPDATE_MODE
               value: image
+            {{- with include "neodesk.metricsEnv" . }}
+            {{- . | nindent 12 }}
+            {{- end }}
             {{- if .Values.tls.existingSecret }}
             - name: TLS_CERT
               value: /etc/neodesk/tls/tls.crt
@@ -105,6 +113,10 @@ spec:
             # Pod-to-pod calls of the installation, signed with
             # NEODESK_CLUSTER_SECRET; not published
             - { name: cluster, containerPort: 21124, protocol: TCP }
+            {{- if and .Values.metrics.enabled .Values.metrics.port }}
+            # The server's /metrics (METRICS_LISTEN)
+            - { name: metrics, containerPort: {{ .Values.metrics.port }}, protocol: TCP }
+            {{- end }}
           startupProbe:
             httpGet: { path: /api/health, port: api }
             periodSeconds: 5
