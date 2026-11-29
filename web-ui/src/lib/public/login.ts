@@ -71,7 +71,8 @@ export function readLoginQuery(search: string): LoginQuery {
 		returnPath: safeReturnPath(q.get('return')),
 		expired: q.get('expired') === '1' || q.get('expired') === 'true',
 		endedBy: endedBy(q.get('reason')),
-		oidcError: error && (/^(oidc|saml)_[a-z_]{1,40}$/.test(error) || SSO_CODES.includes(error)) ? error : null,
+		oidcError:
+			error && (/^(oidc|saml)_[a-z_]{1,40}$/.test(error) || SSO_CODES.includes(error)) ? error : null,
 		ssoFailed: error !== null,
 		autoLaunch: q.get('autoLaunch') !== '0',
 		desktop: q.get('desktop') === '1',
