@@ -202,6 +202,8 @@ describe('events and facility', () => {
 			k === 'auditforward.event_signin_second_factor_failed' ? 'Second factor failed' : k;
 		expect(eventLabel('signin.second_factor_failed', t)).toBe('Second factor failed');
 		expect(eventLabel('thing.new', t)).toBe('thing.new');
+		// events this tab has no words for take those of Settings › Integrations
+		expect(eventLabel('workflow.alert', t)).toBe('Workflow alert');
 	});
 
 	test('facilities carry their RFC 5424 names', () => {

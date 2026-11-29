@@ -9,6 +9,7 @@
  * format, facility, app_name, hostname, ca_pem and tls_server_name.
  */
 
+import { eventLabel as integrationEventLabel } from '#lib/integrations/words.ts';
 import type { ChainProblem, SyslogTarget } from '#lib/api/forwarding.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -73,11 +74,12 @@ export function eventKey(type: string): string {
 	return `auditforward.event_${type.replace(/[^a-z0-9]+/gi, '_')}`;
 }
 
-/** An event type in words: the translation, or the type as it is */
+/** An event type in words: the translation, the words of Settings ›
+ * Integrations for the events this tab has none for, or the type as it is */
 export function eventLabel(type: string, t: T): string {
 	const key = eventKey(type);
 	const text = t(key);
-	return text && text !== key ? text : type;
+	return text && text !== key ? text : integrationEventLabel(type);
 }
 
 /* ── Facility (RFC 5424, section 6.2.1) ── */

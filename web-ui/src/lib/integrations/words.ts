@@ -28,7 +28,16 @@ const EVENTS: Readonly<Record<string, () => string>> = {
 	'chat.waiting': () => tf('webhooks.event_chat_waiting', 'Person waiting in chat'),
 	'workflow.alert': () => tf('webhooks.event_workflow_alert', 'Workflow alert'),
 	'workflow.message': () => tf('webhooks.event_workflow_message', 'Workflow message'),
-	'webhook.test': () => tf('webhooks.event_webhook_test', 'Test')
+	'webhook.test': () => tf('webhooks.event_webhook_test', 'Test'),
+	'audit.entry': () => tf('auditforward.event_audit_entry', 'Audit entry'),
+	'signin.succeeded': () => tf('auditforward.event_signin_succeeded', 'Signed in'),
+	'signin.failed': () => tf('auditforward.event_signin_failed', 'Sign-in failed'),
+	'signin.blocked': () => tf('auditforward.event_signin_blocked', 'Sign-in refused while locked out'),
+	'signin.locked_out': () => tf('auditforward.event_signin_locked_out', 'Locked out after failed sign-ins'),
+	'signin.second_factor_required': () =>
+		tf('auditforward.event_signin_second_factor_required', 'Second factor asked for'),
+	'signin.second_factor_failed': () =>
+		tf('auditforward.event_signin_second_factor_failed', 'Second factor failed')
 };
 
 const GROUPS: Readonly<Record<string, () => string>> = {
@@ -39,7 +48,9 @@ const GROUPS: Readonly<Record<string, () => string>> = {
 	session: () => tf('webhooks.group_session', 'Remote sessions'),
 	quick_support: () => tf('webhooks.group_quick_support', 'Quick support'),
 	chat: () => tf('webhooks.group_chat', 'Chat'),
-	workflow: () => tf('webhooks.group_workflow', 'Workflows')
+	workflow: () => tf('webhooks.group_workflow', 'Workflows'),
+	audit: () => tf('auditforward.group_audit', 'Audit log'),
+	signin: () => tf('auditforward.group_signins', 'Sign-ins')
 };
 
 export function eventLabel(type: string): string {
