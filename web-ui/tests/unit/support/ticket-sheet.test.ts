@@ -2,10 +2,18 @@
  * The ticket sheet offers the comment box only to accounts that may
  * comment (device.edit, as the server asks since TK5).
  */
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import TicketSheet from '../../../src/routes/(console)/tickets/TicketSheet.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
+
+const dialogs = vi.hoisted(() => ({ answer: true, asked: [] as unknown[] }));
+vi.mock('../../../src/lib/ui/dialogs.svelte.ts', () => ({
+	confirm: async (options: unknown) => {
+		dialogs.asked.push(options);
+		return dialogs.answer;
+	}
+}));
 
 beforeEach(() => {
 	vi.stubGlobal('fetch', async () => {
@@ -159,5 +167,130 @@ describe('reopening', () => {
 		await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'tickets.reopen' })).toBeNull());
 		expect(calls.filter((c) => c.startsWith('POST'))).toEqual(['POST /api/tickets/3/reopen']);
 		expect(screen.queryByRole('button', { name: 'tickets.mark_in_progress' })).not.toBeNull();
+	});
+});
+
+describe('your own comments', () => {
+	/** A ticket with a comment by demo (edited once), one by admin and one from the computer */
+	function serve() {
+		const calls: string[] = [];
+		const comments = [
+			{
+				id: 1,
+				author: 'demo',
+				body: 'Mine',
+				from: 'staff',
+				created_at: '2026-11-27 10:00:00',
+				edited_at: null
+			},
+			{ id: 2, author: 'admin', body: 'Not mine', from: 'staff', created_at: '2026-11-27 10:01:00' },
+			{
+				id: 3,
+				author: 'agent:900100001',
+				body: 'From the app',
+				from: 'device',
+				created_at: '2026-11-27 10:02:00'
+			}
+		];
+		vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = String(input);
+			const method = init?.method ?? 'GET';
+			calls.push(`${method} ${url}${init?.body ? ' ' + String(init.body) : ''}`);
+			if (method === 'PATCH') {
+				const mine: Record<string, unknown> = comments[0]!;
+				mine.body = JSON.parse(String(init!.body)).body;
+				mine.edited_at = '2026-11-28 09:30:00';
+			}
+			if (method === 'DELETE') comments.splice(0, 1);
+			const body =
+				method === 'GET'
+					? { id: 3, title: 'Kiosk', status: 'open', priority: 'high', comments, attachments: [] }
+					: { success: true };
+			return new Response(JSON.stringify(body), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			});
+		});
+		signIn('operator', ['device.view', 'device.edit']);
+		render(TicketSheet, props);
+		return calls;
+	}
+
+	test('only your own comment has the menu', async () => {
+		serve();
+		await vi.waitFor(() => expect(screen.queryByText('From the app')).not.toBeNull());
+		const menus = screen.getAllByRole('button', { name: 'tickets.comment_actions' });
+		expect(menus.length).toBe(1);
+		expect(menus[0]!.closest('[data-comment]')?.getAttribute('data-comment')).toBe('1');
+		expect(screen.queryByText('tickets.comment_edited')).toBeNull();
+	});
+
+	test('a viewer gets no menu, also on a comment with its name', async () => {
+		vi.stubGlobal('fetch', async () => {
+			const ticket = {
+				id: 3,
+				title: 'Kiosk',
+				status: 'open',
+				comments: [{ id: 1, author: 'demo', body: 'Mine', from: 'staff', created_at: '2026-11-27 10:00:00' }],
+				attachments: []
+			};
+			return new Response(JSON.stringify(ticket), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			});
+		});
+		signIn('viewer', ['device.view']);
+		render(TicketSheet, props);
+		await vi.waitFor(() => expect(screen.queryByText('Mine')).not.toBeNull());
+		expect(screen.queryByRole('button', { name: 'tickets.comment_actions' })).toBeNull();
+	});
+
+	test('edit in place: Save sends the trimmed text, and the comment says edited', async () => {
+		const calls = serve();
+		await vi.waitFor(() => expect(screen.queryByText('Mine')).not.toBeNull());
+		await fireEvent.click(screen.getByRole('button', { name: 'tickets.comment_actions' }));
+		await fireEvent.click(await screen.findByRole('menuitem', { name: 'actions.edit' }));
+		const field = (await screen.findByLabelText('tickets.comment_edit_label')) as HTMLTextAreaElement;
+		expect(field.value).toBe('Mine');
+		await fireEvent.input(field, { target: { value: '  Mine, corrected  ' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'actions.save' }));
+		await vi.waitFor(() => expect(screen.queryByText('Mine, corrected')).not.toBeNull());
+		expect(calls.filter((c) => !c.startsWith('GET'))).toEqual([
+			'PATCH /api/tickets/3/comments/1 {"body":"Mine, corrected"}'
+		]);
+		const mark = screen.getByText('tickets.comment_edited');
+		expect(mark.getAttribute('title')).toBe('tickets.comment_edited_at');
+		expect(screen.queryByLabelText('tickets.comment_edit_label')).toBeNull();
+	});
+
+	test('Cancel leaves the comment as it was', async () => {
+		const calls = serve();
+		await vi.waitFor(() => expect(screen.queryByText('Mine')).not.toBeNull());
+		await fireEvent.click(screen.getByRole('button', { name: 'tickets.comment_actions' }));
+		await fireEvent.click(await screen.findByRole('menuitem', { name: 'actions.edit' }));
+		const field = (await screen.findByLabelText('tickets.comment_edit_label')) as HTMLTextAreaElement;
+		await fireEvent.input(field, { target: { value: 'Changed my mind' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'actions.cancel' }));
+		expect(screen.queryByLabelText('tickets.comment_edit_label')).toBeNull();
+		expect(screen.queryByText('Mine')).not.toBeNull();
+		expect(calls.filter((c) => !c.startsWith('GET'))).toEqual([]);
+	});
+
+	test('delete asks first, and only a yes deletes', async () => {
+		const calls = serve();
+		await vi.waitFor(() => expect(screen.queryByText('Mine')).not.toBeNull());
+		dialogs.asked = [];
+		dialogs.answer = false;
+		await fireEvent.click(screen.getByRole('button', { name: 'tickets.comment_actions' }));
+		await fireEvent.click(await screen.findByRole('menuitem', { name: 'tickets.comment_delete' }));
+		await vi.waitFor(() => expect(dialogs.asked.length).toBe(1));
+		expect(calls.filter((c) => !c.startsWith('GET'))).toEqual([]);
+
+		dialogs.answer = true;
+		await fireEvent.click(screen.getByRole('button', { name: 'tickets.comment_actions' }));
+		await fireEvent.click(await screen.findByRole('menuitem', { name: 'tickets.comment_delete' }));
+		await vi.waitFor(() => expect(screen.queryByText('Mine')).toBeNull());
+		expect(dialogs.asked[1]).toMatchObject({ title: 'tickets.comment_delete_title', danger: true });
+		expect(calls.filter((c) => !c.startsWith('GET'))).toEqual(['DELETE /api/tickets/3/comments/1']);
 	});
 });

@@ -2347,6 +2347,8 @@
     "action_ticket_created": "工单已创建",
     "action_ticket_updated": "工单已更改",
     "action_ticket_reopened": "工单已重新打开",
+    "action_ticket_comment_edited": "工单评论已编辑",
+    "action_ticket_comment_deleted": "工单评论已删除",
     "action_ticket_deleted": "工单已删除",
     "action_server_start": "服务器已启动",
     "action_config_changed": "配置已更改",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "由 {name} 在电脑 {device} 上创建",
     "opened_at_computer_unnamed": "在电脑 {device} 上创建",
     "at_computer_named": "{name}（电脑）",
-    "at_computer": "电脑前的用户"
+    "at_computer": "电脑前的用户",
+    "comment_actions": "您的评论的操作",
+    "comment_delete": "删除…",
+    "comment_edit_label": "您的评论",
+    "comment_edited": "已编辑",
+    "comment_edited_at": "编辑于 {time}",
+    "comment_delete_title": "要删除这条评论吗?",
+    "comment_delete_confirm": "所有能看到此工单的人都将看不到这条评论。评论内容不会保留在任何地方。",
+    "comment_saved": "评论已保存。",
+    "comment_deleted": "评论已删除。"
   },
   "activity": {
     "title": "活动监控",

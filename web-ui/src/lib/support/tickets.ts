@@ -4,7 +4,7 @@
  * these.
  */
 
-import type { Ticket } from '#lib/api/tickets.ts';
+import type { Ticket, TicketComment } from '#lib/api/tickets.ts';
 import { parseDate } from '#lib/i18n/format.ts';
 
 export type StatusFilter = '' | 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -31,6 +31,15 @@ export function fromComputer(t: Pick<Ticket, 'source'>): boolean {
 /** What the app on a computer wrote: its author is agent:<device id> */
 export function byComputer(author: string): boolean {
 	return author.startsWith('agent:');
+}
+
+/**
+ * A comment the signed-in account wrote in the console: only its author
+ * may edit or delete it (admins included), and never one the person at the
+ * computer wrote.
+ */
+export function ownComment(c: Pick<TicketComment, 'from' | 'author'>, me: string): boolean {
+	return !!me && c.from !== 'device' && !byComputer(c.author) && c.author === me;
 }
 
 /**

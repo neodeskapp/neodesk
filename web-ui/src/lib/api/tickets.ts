@@ -50,6 +50,8 @@ export interface TicketComment {
 	created_at: string;
 	/** 'device' when the person at the computer wrote it, else 'staff' */
 	from: string;
+	/** When its author last changed the text; '' while it was never edited */
+	edited_at: string;
 }
 
 export interface TicketAttachment {
@@ -119,7 +121,8 @@ const CommentSchema = v.pipe(
 		body: Text,
 		is_internal: BoolLike,
 		created_at: Text,
-		from: Text
+		from: Text,
+		edited_at: Text
 	}),
 	v.transform((c): TicketComment => ({
 		id: c.id,
@@ -127,7 +130,8 @@ const CommentSchema = v.pipe(
 		body: s(c.body),
 		is_internal: c.is_internal ?? false,
 		created_at: s(c.created_at),
-		from: c.from || 'staff'
+		from: c.from || 'staff',
+		edited_at: s(c.edited_at)
 	}))
 );
 
@@ -223,6 +227,16 @@ export async function deleteTicket(id: number): Promise<void> {
 
 export async function addComment(id: number, body: string, internal: boolean): Promise<void> {
 	await api(Ok, `/api/tickets/${id}/comments`, { method: 'POST', body: { body, is_internal: internal } });
+}
+
+/** Change the text of a comment; only its author may (the internal flag stays) */
+export async function editComment(id: number, commentId: number, body: string): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/comments/${commentId}`, { method: 'PATCH', body: { body } });
+}
+
+/** Delete a comment; only its author may, and its text is not kept */
+export async function deleteComment(id: number, commentId: number): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/comments/${commentId}`, { method: 'DELETE' });
 }
 
 /** Read a file as base64 (without the data: prefix), as the attachment API takes it */

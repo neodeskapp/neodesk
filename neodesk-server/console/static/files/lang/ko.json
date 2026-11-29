@@ -2347,6 +2347,8 @@
     "action_ticket_created": "티켓 생성됨",
     "action_ticket_updated": "티켓 변경됨",
     "action_ticket_reopened": "티켓 다시 열림",
+    "action_ticket_comment_edited": "티켓 댓글 수정됨",
+    "action_ticket_comment_deleted": "티켓 댓글 삭제됨",
     "action_ticket_deleted": "티켓 삭제됨",
     "action_server_start": "서버 시작됨",
     "action_config_changed": "구성 변경됨",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "{name}님이 컴퓨터 {device}에서 작성",
     "opened_at_computer_unnamed": "컴퓨터 {device}에서 작성",
     "at_computer_named": "{name}님 (컴퓨터)",
-    "at_computer": "컴퓨터 사용자"
+    "at_computer": "컴퓨터 사용자",
+    "comment_actions": "내 댓글 작업",
+    "comment_delete": "삭제…",
+    "comment_edit_label": "내 댓글",
+    "comment_edited": "수정됨",
+    "comment_edited_at": "{time}에 수정됨",
+    "comment_delete_title": "이 댓글을 삭제할까요?",
+    "comment_delete_confirm": "이 티켓을 볼 수 있는 모든 사람에게서 댓글이 사라집니다. 내용은 어디에도 남지 않습니다.",
+    "comment_saved": "댓글을 저장했습니다.",
+    "comment_deleted": "댓글을 삭제했습니다."
   },
   "activity": {
     "title": "활동 모니터링",

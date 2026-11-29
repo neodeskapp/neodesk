@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Ticket creato",
     "action_ticket_updated": "Ticket modificato",
     "action_ticket_reopened": "Ticket riaperto",
+    "action_ticket_comment_edited": "Commento del ticket modificato",
+    "action_ticket_comment_deleted": "Commento del ticket eliminato",
     "action_ticket_deleted": "Ticket eliminato",
     "action_server_start": "Server avviato",
     "action_config_changed": "Configurazione modificata",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "Aperto da {name} sul computer {device}",
     "opened_at_computer_unnamed": "Aperto sul computer {device}",
     "at_computer_named": "{name}, al computer",
-    "at_computer": "La persona al computer"
+    "at_computer": "La persona al computer",
+    "comment_actions": "Azioni per il tuo commento",
+    "comment_delete": "Elimina…",
+    "comment_edit_label": "Il tuo commento",
+    "comment_edited": "modificato",
+    "comment_edited_at": "Modificato il {time}",
+    "comment_delete_title": "Eliminare questo commento?",
+    "comment_delete_confirm": "Il commento sparisce per tutti quelli che vedono questo ticket. Il suo testo non viene conservato da nessuna parte.",
+    "comment_saved": "Commento salvato.",
+    "comment_deleted": "Commento eliminato."
   },
   "activity": {
     "title": "Monitoraggio attività",

@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Ticket vytvořen",
     "action_ticket_updated": "Ticket změněn",
     "action_ticket_reopened": "Ticket znovu otevřen",
+    "action_ticket_comment_edited": "Komentář tiketu upraven",
+    "action_ticket_comment_deleted": "Komentář tiketu smazán",
     "action_ticket_deleted": "Ticket smazán",
     "action_server_start": "Server spuštěn",
     "action_config_changed": "Konfigurace změněna",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "Vytvořil(a) {name} na počítači {device}",
     "opened_at_computer_unnamed": "Vytvořeno na počítači {device}",
     "at_computer_named": "{name}, u počítače",
-    "at_computer": "Člověk u počítače"
+    "at_computer": "Člověk u počítače",
+    "comment_actions": "Akce pro váš komentář",
+    "comment_delete": "Smazat…",
+    "comment_edit_label": "Váš komentář",
+    "comment_edited": "upraveno",
+    "comment_edited_at": "Upraveno {time}",
+    "comment_delete_title": "Smazat tento komentář?",
+    "comment_delete_confirm": "Komentář zmizí všem, kdo vidí tento tiket. Jeho text se nikde neuchovává.",
+    "comment_saved": "Komentář uložen.",
+    "comment_deleted": "Komentář smazán."
   },
   "activity": {
     "title": "Monitoring aktivity",

@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Ticket erstellt",
     "action_ticket_updated": "Ticket geändert",
     "action_ticket_reopened": "Ticket wieder geöffnet",
+    "action_ticket_comment_edited": "Ticket-Kommentar bearbeitet",
+    "action_ticket_comment_deleted": "Ticket-Kommentar gelöscht",
     "action_ticket_deleted": "Ticket gelöscht",
     "action_server_start": "Server gestartet",
     "action_config_changed": "Konfiguration geändert",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "Von {name} am Computer {device} erstellt",
     "opened_at_computer_unnamed": "Am Computer {device} erstellt",
     "at_computer_named": "{name}, am Computer",
-    "at_computer": "Die Person am Computer"
+    "at_computer": "Die Person am Computer",
+    "comment_actions": "Aktionen für Ihren Kommentar",
+    "comment_delete": "Löschen…",
+    "comment_edit_label": "Ihr Kommentar",
+    "comment_edited": "bearbeitet",
+    "comment_edited_at": "Bearbeitet am {time}",
+    "comment_delete_title": "Diesen Kommentar löschen?",
+    "comment_delete_confirm": "Der Kommentar verschwindet für alle, die dieses Ticket sehen. Sein Text wird nirgends aufbewahrt.",
+    "comment_saved": "Kommentar gespeichert.",
+    "comment_deleted": "Kommentar gelöscht."
   },
   "activity": {
     "title": "App-Nutzung",

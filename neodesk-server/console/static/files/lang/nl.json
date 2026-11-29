@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Ticket aangemaakt",
     "action_ticket_updated": "Ticket gewijzigd",
     "action_ticket_reopened": "Ticket heropend",
+    "action_ticket_comment_edited": "Ticketopmerking bewerkt",
+    "action_ticket_comment_deleted": "Ticketopmerking verwijderd",
     "action_ticket_deleted": "Ticket verwijderd",
     "action_server_start": "Server gestart",
     "action_config_changed": "Configuratie gewijzigd",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "Aangemaakt door {name} op computer {device}",
     "opened_at_computer_unnamed": "Aangemaakt op computer {device}",
     "at_computer_named": "{name}, op de computer",
-    "at_computer": "De persoon achter de computer"
+    "at_computer": "De persoon achter de computer",
+    "comment_actions": "Acties voor je opmerking",
+    "comment_delete": "Verwijderen…",
+    "comment_edit_label": "Je opmerking",
+    "comment_edited": "bewerkt",
+    "comment_edited_at": "Bewerkt op {time}",
+    "comment_delete_title": "Deze opmerking verwijderen?",
+    "comment_delete_confirm": "De opmerking verdwijnt voor iedereen die dit ticket ziet. De tekst wordt nergens bewaard.",
+    "comment_saved": "Opmerking opgeslagen.",
+    "comment_deleted": "Opmerking verwijderd."
   },
   "activity": {
     "title": "Activiteitsmonitoring",

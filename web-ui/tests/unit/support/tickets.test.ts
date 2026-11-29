@@ -12,6 +12,7 @@ import {
 	isOverdue,
 	openByPriority,
 	overdueTickets,
+	ownComment,
 	priorityTone,
 	safeKey,
 	statusActions,
@@ -72,6 +73,16 @@ describe('ticket schemas', () => {
 			]
 		});
 		expect(d.comments.map((c) => c.is_internal)).toEqual([true, false]);
+		expect(d.comments.map((c) => c.edited_at)).toEqual(['', '']);
+		const edited = v.parse(DetailSchema, {
+			id: 3,
+			title: 'x',
+			comments: [
+				{ id: 1, author: 'a', body: 'hi', edited_at: '2026-11-29 10:00:00' },
+				{ id: 2, edited_at: null }
+			]
+		});
+		expect(edited.comments.map((c) => c.edited_at)).toEqual(['2026-11-29 10:00:00', '']);
 		expect(d.attachments[0]).toMatchObject({ id: 9, size_bytes: 12 });
 		expect(v.parse(DetailSchema, { id: 4, title: 'y' }).comments).toEqual([]);
 	});
@@ -190,6 +201,14 @@ describe('the mark of a ticket from a computer', () => {
 	test('what the app wrote is the computer', () => {
 		expect(byComputer('agent:900100001')).toBe(true);
 		expect(byComputer('admin')).toBe(false);
+	});
+
+	test('only the author may change a comment, never one from the computer', () => {
+		expect(ownComment({ from: 'staff', author: 'demo' }, 'demo')).toBe(true);
+		expect(ownComment({ from: 'staff', author: 'other' }, 'demo')).toBe(false);
+		expect(ownComment({ from: 'device', author: 'demo' }, 'demo')).toBe(false);
+		expect(ownComment({ from: 'staff', author: 'agent:900100001' }, 'agent:900100001')).toBe(false);
+		expect(ownComment({ from: 'staff', author: '' }, '')).toBe(false);
 	});
 });
 

@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Sak opprettet",
     "action_ticket_updated": "Sak endret",
     "action_ticket_reopened": "Sak åpnet på nytt",
+    "action_ticket_comment_edited": "Kommentar på sak redigert",
+    "action_ticket_comment_deleted": "Kommentar på sak slettet",
     "action_ticket_deleted": "Sak slettet",
     "action_server_start": "Server startet",
     "action_config_changed": "Konfigurasjon endret",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Opprettet av {name} på datamaskinen {device}",
     "opened_at_computer_unnamed": "Opprettet på datamaskinen {device}",
     "at_computer_named": "{name}, ved datamaskinen",
-    "at_computer": "Personen ved datamaskinen"
+    "at_computer": "Personen ved datamaskinen",
+    "comment_actions": "Handlinger for kommentaren din",
+    "comment_delete": "Slett…",
+    "comment_edit_label": "Kommentaren din",
+    "comment_edited": "redigert",
+    "comment_edited_at": "Redigert {time}",
+    "comment_delete_title": "Slette denne kommentaren?",
+    "comment_delete_confirm": "Kommentaren fjernes for alle som kan se denne saken. Teksten lagres ingen steder.",
+    "comment_saved": "Kommentar lagret.",
+    "comment_deleted": "Kommentar slettet."
   },
   "activity": {
     "title": "Aktivitetsovervåking",

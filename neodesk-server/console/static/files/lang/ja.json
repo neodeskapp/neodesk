@@ -2347,6 +2347,8 @@
     "action_ticket_created": "チケットを作成",
     "action_ticket_updated": "チケットを変更",
     "action_ticket_reopened": "チケットを再オープン",
+    "action_ticket_comment_edited": "チケットのコメントを編集",
+    "action_ticket_comment_deleted": "チケットのコメントを削除",
     "action_ticket_deleted": "チケットを削除",
     "action_server_start": "サーバーを起動",
     "action_config_changed": "構成を変更",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "{name} さんがコンピューター {device} で作成",
     "opened_at_computer_unnamed": "コンピューター {device} で作成",
     "at_computer_named": "{name} さん (コンピューター)",
-    "at_computer": "コンピューターの利用者"
+    "at_computer": "コンピューターの利用者",
+    "comment_actions": "自分のコメントの操作",
+    "comment_delete": "削除…",
+    "comment_edit_label": "あなたのコメント",
+    "comment_edited": "編集済み",
+    "comment_edited_at": "{time} に編集",
+    "comment_delete_title": "このコメントを削除しますか?",
+    "comment_delete_confirm": "このチケットを見られるすべての人からコメントが消えます。本文はどこにも残りません。",
+    "comment_saved": "コメントを保存しました。",
+    "comment_deleted": "コメントを削除しました。"
   },
   "activity": {
     "title": "アクティビティの監視",

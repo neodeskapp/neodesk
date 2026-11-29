@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Talep oluşturuldu",
     "action_ticket_updated": "Talep değiştirildi",
     "action_ticket_reopened": "Talep yeniden açıldı",
+    "action_ticket_comment_edited": "Talep yorumu düzenlendi",
+    "action_ticket_comment_deleted": "Talep yorumu silindi",
     "action_ticket_deleted": "Talep silindi",
     "action_server_start": "Sunucu başlatıldı",
     "action_config_changed": "Yapılandırma değiştirildi",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "{name} tarafından {device} bilgisayarında açıldı",
     "opened_at_computer_unnamed": "{device} bilgisayarında açıldı",
     "at_computer_named": "{name}, bilgisayarda",
-    "at_computer": "Bilgisayardaki kişi"
+    "at_computer": "Bilgisayardaki kişi",
+    "comment_actions": "Yorumunuz için işlemler",
+    "comment_delete": "Sil…",
+    "comment_edit_label": "Yorumunuz",
+    "comment_edited": "düzenlendi",
+    "comment_edited_at": "{time} tarihinde düzenlendi",
+    "comment_delete_title": "Bu yorum silinsin mi?",
+    "comment_delete_confirm": "Yorum, bu talebi görebilen herkes için kaldırılır. Metni hiçbir yerde saklanmaz.",
+    "comment_saved": "Yorum kaydedildi.",
+    "comment_deleted": "Yorum silindi."
   },
   "activity": {
     "title": "Etkinlik İzleme",

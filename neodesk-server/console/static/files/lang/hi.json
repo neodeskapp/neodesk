@@ -2353,6 +2353,8 @@
     "action_ticket_created": "टिकट बनाया गया",
     "action_ticket_updated": "टिकट बदला गया",
     "action_ticket_reopened": "टिकट फिर से खोला गया",
+    "action_ticket_comment_edited": "टिकट टिप्पणी संपादित",
+    "action_ticket_comment_deleted": "टिकट टिप्पणी हटाई गई",
     "action_ticket_deleted": "टिकट हटाया गया",
     "action_server_start": "सर्वर शुरू हुआ",
     "action_config_changed": "कॉन्फ़िगरेशन बदला गया",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "{name} ने कंप्यूटर {device} पर खोला",
     "opened_at_computer_unnamed": "कंप्यूटर {device} पर खोला गया",
     "at_computer_named": "{name}, कंप्यूटर पर",
-    "at_computer": "कंप्यूटर पर मौजूद व्यक्ति"
+    "at_computer": "कंप्यूटर पर मौजूद व्यक्ति",
+    "comment_actions": "आपकी टिप्पणी के लिए कार्रवाइयाँ",
+    "comment_delete": "हटाएँ…",
+    "comment_edit_label": "आपकी टिप्पणी",
+    "comment_edited": "संपादित",
+    "comment_edited_at": "{time} को संपादित",
+    "comment_delete_title": "यह टिप्पणी हटाएँ?",
+    "comment_delete_confirm": "यह टिप्पणी इस टिकट को देखने वाले सभी लोगों के लिए हट जाती है। इसका पाठ कहीं नहीं रखा जाता।",
+    "comment_saved": "टिप्पणी सहेजी गई।",
+    "comment_deleted": "टिप्पणी हटाई गई।"
   },
   "activity": {
     "title": "गतिविधि की निगरानी",

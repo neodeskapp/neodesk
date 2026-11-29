@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Ticket creado",
     "action_ticket_updated": "Ticket cambiado",
     "action_ticket_reopened": "Ticket reabierto",
+    "action_ticket_comment_edited": "Comentario de ticket editado",
+    "action_ticket_comment_deleted": "Comentario de ticket eliminado",
     "action_ticket_deleted": "Ticket eliminado",
     "action_server_start": "Servidor iniciado",
     "action_config_changed": "Configuración cambiada",
@@ -4734,7 +4736,16 @@
     "opened_at_computer": "Abierto por {name} en el equipo {device}",
     "opened_at_computer_unnamed": "Abierto en el equipo {device}",
     "at_computer_named": "{name}, en el equipo",
-    "at_computer": "La persona en el equipo"
+    "at_computer": "La persona en el equipo",
+    "comment_actions": "Acciones de tu comentario",
+    "comment_delete": "Eliminar…",
+    "comment_edit_label": "Tu comentario",
+    "comment_edited": "editado",
+    "comment_edited_at": "Editado el {time}",
+    "comment_delete_title": "¿Eliminar este comentario?",
+    "comment_delete_confirm": "El comentario desaparece para todos los que ven este ticket. Su texto no se guarda en ningún sitio.",
+    "comment_saved": "Comentario guardado.",
+    "comment_deleted": "Comentario eliminado."
   },
   "activity": {
     "title": "Panel",

@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Тікет створено",
     "action_ticket_updated": "Тікет змінено",
     "action_ticket_reopened": "Тікет відкрито знову",
+    "action_ticket_comment_edited": "Коментар тікета змінено",
+    "action_ticket_comment_deleted": "Коментар тікета видалено",
     "action_ticket_deleted": "Тікет видалено",
     "action_server_start": "Сервер запущено",
     "action_config_changed": "Конфігурацію змінено",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Створив(ла) {name} на комп'ютері {device}",
     "opened_at_computer_unnamed": "Створено на комп'ютері {device}",
     "at_computer_named": "{name}, за комп'ютером",
-    "at_computer": "Людина за комп'ютером"
+    "at_computer": "Людина за комп'ютером",
+    "comment_actions": "Дії з вашим коментарем",
+    "comment_delete": "Видалити…",
+    "comment_edit_label": "Ваш коментар",
+    "comment_edited": "змінено",
+    "comment_edited_at": "Змінено {time}",
+    "comment_delete_title": "Видалити цей коментар?",
+    "comment_delete_confirm": "Коментар зникне для всіх, хто бачить цей тікет. Його текст ніде не зберігається.",
+    "comment_saved": "Коментар збережено.",
+    "comment_deleted": "Коментар видалено."
   },
   "activity": {
     "title": "Моніторинг діяльності",

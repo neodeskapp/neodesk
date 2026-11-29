@@ -2354,6 +2354,8 @@
     "action_ticket_created": "تم إنشاء تذكرة",
     "action_ticket_updated": "تم تغيير تذكرة",
     "action_ticket_reopened": "أُعيد فتح تذكرة",
+    "action_ticket_comment_edited": "عُدّل تعليق تذكرة",
+    "action_ticket_comment_deleted": "حُذف تعليق تذكرة",
     "action_ticket_deleted": "تم حذف تذكرة",
     "action_server_start": "تم تشغيل الخادم",
     "action_config_changed": "تم تغيير الإعداد",
@@ -4741,7 +4743,16 @@
     "opened_at_computer": "أنشأها {name} على الكمبيوتر {device}",
     "opened_at_computer_unnamed": "أُنشئت على الكمبيوتر {device}",
     "at_computer_named": "{name}، على الكمبيوتر",
-    "at_computer": "الشخص الذي على الكمبيوتر"
+    "at_computer": "الشخص الذي على الكمبيوتر",
+    "comment_actions": "إجراءات تعليقك",
+    "comment_delete": "حذف…",
+    "comment_edit_label": "تعليقك",
+    "comment_edited": "معدّل",
+    "comment_edited_at": "عُدّل في {time}",
+    "comment_delete_title": "حذف هذا التعليق؟",
+    "comment_delete_confirm": "يُزال التعليق لدى كل من يرى هذه التذكرة. لا يُحتفظ بنصه في أي مكان.",
+    "comment_saved": "تم حفظ التعليق.",
+    "comment_deleted": "تم حذف التعليق."
   },
   "activity": {
     "title": "مراقبة النشاط",

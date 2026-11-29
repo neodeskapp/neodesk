@@ -338,6 +338,9 @@ type comment struct {
 	// From is who wrote it: "staff" or "device"; last, after what the
 	// Node console answered
 	From string `json:"from"`
+	// EditedAt is when its author last changed the text, null while it
+	// was never edited
+	EditedAt store.Time `json:"edited_at"`
 }
 
 // ticketComments lists a ticket's comments, oldest first.
@@ -347,7 +350,7 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", doing, err)
 	}
-	rows, err := store.Select(ctx, db, "SELECT id, ticket_id, author, body, is_internal, created_at, from_kind FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at ASC, id ASC", args...)
+	rows, err := store.Select(ctx, db, "SELECT id, ticket_id, author, body, is_internal, created_at, from_kind, edited_at FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at ASC, id ASC", args...)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", doing, err)
 	}
@@ -355,7 +358,7 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 	comments := []comment{}
 	for rows.Next() {
 		var c comment
-		if err := rows.Scan(&c.ID, &c.TicketID, &c.Author, &c.Body, &c.IsInternal, &c.CreatedAt, &c.From); err != nil {
+		if err := rows.Scan(&c.ID, &c.TicketID, &c.Author, &c.Body, &c.IsInternal, &c.CreatedAt, &c.From, &c.EditedAt); err != nil {
 			return nil, fmt.Errorf("%s: %w", doing, err)
 		}
 		comments = append(comments, c)
@@ -386,14 +389,72 @@ func addComment(ctx context.Context, db *store.DB, ticketID jsbind.Value, author
 	if err != nil {
 		return id, err
 	}
+	return id, touchTicket(ctx, db, ticketID)
+}
+
+// touchTicket moves a ticket's time of change.
+func touchTicket(ctx context.Context, db *store.DB, ticketID jsbind.Value) error {
 	args, err := jsbind.Args(db.Dialect(), 1, ticketID)
 	if err == nil {
 		_, err = db.Exec(ctx, "UPDATE tickets SET updated_at = "+store.NowSQL(db.Dialect())+" WHERE id = ?", args...)
 	}
 	if err != nil {
-		return id, fmt.Errorf("touch ticket %s: %w", ticketID.ToString(), err)
+		return fmt.Errorf("touch ticket %s: %w", ticketID.ToString(), err)
 	}
-	return id, nil
+	return nil
+}
+
+// storedComment is what a change of a comment needs to know of it: its
+// ticket, who wrote it and whether it is internal.
+type storedComment struct {
+	ID, TicketID jsbind.Cell
+	Author       string
+	// From is "staff" or "device"
+	From       string
+	IsInternal store.Bool
+}
+
+// commentByID returns the comment with the id, nil when there is none.
+func commentByID(ctx context.Context, db *store.DB, id jsbind.Value) (*storedComment, error) {
+	doing := "load comment " + id.ToString()
+	args, err := jsbind.Args(db.Dialect(), 1, id)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", doing, err)
+	}
+	var c storedComment
+	switch err := store.SelectRow(ctx, db, "SELECT id, ticket_id, author, from_kind, is_internal FROM ticket_comments WHERE id = ?", args...).
+		Scan(&c.ID, &c.TicketID, &c.Author, &c.From, &c.IsInternal); {
+	case errors.Is(err, sql.ErrNoRows):
+		return nil, nil
+	case err != nil:
+		return nil, fmt.Errorf("%s: %w", doing, err)
+	}
+	return &c, nil
+}
+
+// editComment puts a new text in a comment, notes when it was edited and
+// moves its ticket's time of change. The old text is not kept anywhere.
+func editComment(ctx context.Context, db *store.DB, id, ticketID jsbind.Value, body string) error {
+	args, err := jsbind.Args(db.Dialect(), 2, jsbind.String(body), id)
+	if err == nil {
+		_, err = db.Exec(ctx, "UPDATE ticket_comments SET body = ?, edited_at = "+store.NowSQL(db.Dialect())+" WHERE id = ?", args...)
+	}
+	if err != nil {
+		return fmt.Errorf("edit comment %s: %w", id.ToString(), err)
+	}
+	return touchTicket(ctx, db, ticketID)
+}
+
+// deleteComment removes a comment and moves its ticket's time of change.
+func deleteComment(ctx context.Context, db *store.DB, id, ticketID jsbind.Value) error {
+	args, err := jsbind.Args(db.Dialect(), 1, id)
+	if err == nil {
+		_, err = db.Exec(ctx, "DELETE FROM ticket_comments WHERE id = ?", args...)
+	}
+	if err != nil {
+		return fmt.Errorf("delete comment %s: %w", id.ToString(), err)
+	}
+	return touchTicket(ctx, db, ticketID)
 }
 
 // attachment is a row of ticket_attachments. StoragePath names the file
