@@ -95,8 +95,9 @@ func TestRelayRefusesALegWithoutTheServerKey(t *testing.T) {
 }
 
 // An upgraded install pairs the sides without the key and counts the
-// devices behind them: the side that names the device is the initiator,
-// the other one the device.
+// devices behind them: of one side without the key, the one that names
+// the device is the initiator, the other one the device; when both sides
+// came without it, both devices count.
 func TestAnUpgradedRelayKeepsKeylessDevices(t *testing.T) {
 	srv, reg, check, addr := keyCheckRelay(t, false)
 	const uuid = "key-check-keyless-uuid"
@@ -110,7 +111,9 @@ func TestAnUpgradedRelayKeepsKeylessDevices(t *testing.T) {
 
 	const uuid2 = "key-check-keyless-uuid-2"
 	reg.AuthorizeFor(uuid2, "INIT2", "TGT3", 0)
-	relayLeg(t, addr, uuid2, "TGT3", "")
+	// Neither side names the device here, as a client may leave it out:
+	// both devices count
+	relayLeg(t, addr, uuid2, "", "")
 	relayLeg(t, addr, uuid2, "", "")
 	deadline := time.Now().Add(3 * time.Second)
 	for srv.ActiveSessions.Load() < 2 && time.Now().Before(deadline) {

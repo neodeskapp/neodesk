@@ -237,25 +237,33 @@ func (s *Server) relayKeyRefused(rr *pb.RequestRelay, remote string) bool {
 	return true
 }
 
-// noteKeyless counts the devices behind the sides of the session uuid
-// that came without the server's key, once the session is live.
-func (s *Server) noteKeyless(uuid string, sides ...*pendingConn) {
-	if s.keyCheck == nil {
+// noteKeyless counts the devices behind the two sides of the session
+// uuid that came without the server's key, once the session is live.
+// When both did, both devices count. When one did, the side that named
+// the device it connects to is the initiator (the RustDesk client's
+// create_relay sends the id, the device's side does not); a side that
+// named none is taken for the device.
+func (s *Server) noteKeyless(uuid string, a, b *pendingConn) {
+	if s.keyCheck == nil || (!a.keyless && !b.keyless) {
 		return
 	}
-	for _, side := range sides {
-		if !side.keyless {
-			continue
-		}
-		pair, ok := s.authorizations.Live(uuid)
-		if !ok {
-			return
-		}
-		if side.namesTarget {
-			s.keyCheck.Note(pair.Initiator)
-		} else {
-			s.keyCheck.Note(pair.Target)
-		}
+	pair, ok := s.authorizations.Live(uuid)
+	if !ok {
+		return
+	}
+	if a.keyless && b.keyless {
+		s.keyCheck.Note(pair.Initiator)
+		s.keyCheck.Note(pair.Target)
+		return
+	}
+	side := a
+	if b.keyless {
+		side = b
+	}
+	if side.namesTarget {
+		s.keyCheck.Note(pair.Initiator)
+	} else {
+		s.keyCheck.Note(pair.Target)
 	}
 }
 
