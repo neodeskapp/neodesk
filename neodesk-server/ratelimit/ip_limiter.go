@@ -178,6 +178,15 @@ func (l *IPLimiter) IsBlocked(ip string) bool {
 	return len(entry.timestamps) >= l.limit
 }
 
+// Limit is the number of events an address may have per window; 0 or less
+// means the limiter allows everything.
+func (l *IPLimiter) Limit() int {
+	if l == nil {
+		return 0
+	}
+	return l.limit
+}
+
 // Reset removes all records for a specific IP.
 func (l *IPLimiter) Reset(ip string) {
 	l.mu.Lock()

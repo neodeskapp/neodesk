@@ -312,7 +312,7 @@ func (s *Server) wsSignalLoop(wsc *codec.WSConn) {
 			}
 
 		case msg.GetOnlineRequest() != nil:
-			resp := s.handleOnlineRequest(msg.GetOnlineRequest())
+			resp := s.handleOnlineRequest(msg.GetOnlineRequest(), remoteAddr)
 			if resp != nil {
 				wsc.WriteMessage(resp)
 			}

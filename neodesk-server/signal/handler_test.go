@@ -290,10 +290,11 @@ func TestManagedHeartbeatOnlyDoesNotMakeTargetReachable(t *testing.T) {
 }
 
 func TestManagedPendingTransportIsNotAdvertisedOnline(t *testing.T) {
-	srv, _ := newTestSignalServer(t, config.EnrollmentModeManaged)
+	srv, database := newTestSignalServer(t, config.EnrollmentModeManaged)
 	srv.handleRegisterPeer(&pb.RegisterPeer{Id: "PENDINGON1", Serial: 1}, udpAddr("203.0.113.123", 51234))
+	putOnlineRequester(t, srv, database, "ASKPEND1", "198.51.100.123")
 
-	resp := srv.handleOnlineRequest(&pb.OnlineRequest{Peers: []string{"PENDINGON1"}})
+	resp := srv.handleOnlineRequest(&pb.OnlineRequest{Id: "ASKPEND1", Peers: []string{"PENDINGON1"}}, "198.51.100.123:40000")
 	if states := resp.GetOnlineResponse().GetStates(); len(states) != 1 || states[0] != 0 {
 		t.Fatalf("pending online states = %v, want [0]", states)
 	}
