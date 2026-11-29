@@ -427,6 +427,7 @@
      "branding": {
       "appDescription": "Saved by the settings route",
       "appName": "Contract Console",
+      "canHidePoweredBy": false,
       "footerText": "Contract footer",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
@@ -434,8 +435,9 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "revision": "0869882e",
-      "showPoweredBy": false,
+      "mode": "custom",
+      "revision": "7a364ef4",
+      "showPoweredBy": true,
       "themeMode": "dark"
      },
      "csrfToken": "<volatile>",
@@ -1225,6 +1227,7 @@
      "branding": {
       "appDescription": "Saved by the settings route",
       "appName": "Contract Console",
+      "canHidePoweredBy": false,
       "footerText": "Contract footer",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
@@ -1232,8 +1235,9 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "revision": "0869882e",
-      "showPoweredBy": false,
+      "mode": "custom",
+      "revision": "7a364ef4",
+      "showPoweredBy": true,
       "themeMode": "dark"
      },
      "csrfToken": "<volatile>",
@@ -2095,6 +2099,7 @@
      "branding": {
       "appDescription": "Saved by the settings route",
       "appName": "Contract Console",
+      "canHidePoweredBy": false,
       "footerText": "Contract footer",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
@@ -2102,8 +2107,9 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "revision": "0869882e",
-      "showPoweredBy": false,
+      "mode": "custom",
+      "revision": "7a364ef4",
+      "showPoweredBy": true,
       "themeMode": "dark"
      },
      "csrfToken": "<volatile>",
@@ -3055,6 +3061,7 @@
      "branding": {
       "appDescription": "Saved by the settings route",
       "appName": "Contract Console",
+      "canHidePoweredBy": false,
       "footerText": "Contract footer",
       "logoIcon": "hub",
       "logoSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\"/></svg>",
@@ -3062,8 +3069,9 @@
       "logoTextAccent": "Co",
       "logoType": "text",
       "logoUrl": "",
-      "revision": "0869882e",
-      "showPoweredBy": false,
+      "mode": "custom",
+      "revision": "7a364ef4",
+      "showPoweredBy": true,
       "themeMode": "dark"
      },
      "csrfToken": "<volatile>",
