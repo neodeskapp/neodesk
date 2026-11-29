@@ -51,6 +51,13 @@ Who obeys it:
   returns `defaultBrandingConfig()` in NeoDesk mode, with revision "0",
   which tells a desktop client there is nothing of the server's own to
   apply. `GET /api/branding/stored` (admin) returns what is stored.
+  The answer names the mode (`mode`) and says whether a desktop client
+  must show the badge (`powered_by`, the server's decision). The same
+  object goes out with enrollment and pairing. Its ETag is made of the
+  revision, the mode and the badge, because the last two can change
+  without a save of the client branding; a custom server whose client
+  branding was never saved sends revision "1", so a client does not take
+  it for a server without branding.
 - The mail footer's contact falls back to the client branding's company,
   e-mail and website only in custom mode (`mail.Service.Contact`).
 
