@@ -12,8 +12,10 @@ import {
 	setCount,
 	undoWrites,
 	valuesFromResolved,
+	whoApplies,
 	writesFor
 } from '../../../src/lib/rules/policies.ts';
+import { appliesWords } from '../../../src/lib/rules/policy-words.ts';
 
 /** A resolved answer as the server gives it: every group, every field, nothing stored */
 function resolved(stored: Record<string, Record<string, unknown>> = {}): ResolvedPolicies {
@@ -25,6 +27,7 @@ function resolved(stored: Record<string, Record<string, unknown>> = {}): Resolve
 			set: Object.keys(values).length > 0,
 			applied_by: group === 'network' ? 'server' : 'device',
 			device_app_applies: false,
+			desktop_app_applies: [],
 			receiver_applies: [],
 			timing: group === 'network' ? 'server_minute' : 'device_next_check',
 			fields: {}
@@ -206,5 +209,71 @@ describe('list entries (BUGS L395)', () => {
 			'-x'
 		])
 			expect(isRelayAddress(bad), bad).toBe(false);
+	});
+});
+
+describe('which app applies which setting (neodesk-client#28, #39)', () => {
+	/** The answer as this server gives it: the desktop app and the receiver app each apply some settings */
+	function applying(): ResolvedPolicies {
+		const r = resolved();
+		r.connection = { ...r.connection!, desktop_app_applies: ['mode'], receiver_applies: ['mode'] };
+		r.security = {
+			...r.security!,
+			desktop_app_applies: ['allowed_operators'],
+			receiver_applies: ['allow_uninstall', 'allowed_operators']
+		};
+		return r;
+	}
+
+	test('settings split by app, in page order; the server applies the network group', () => {
+		const r = applying();
+		expect(whoApplies('connection', r)).toEqual({
+			both: ['connection.mode'],
+			desktop: [],
+			receiver: [],
+			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper']
+		});
+		expect(whoApplies('security', r)).toEqual({
+			both: ['security.allowed_operators'],
+			desktop: [],
+			receiver: ['security.allow_uninstall'],
+			none: [
+				'security.require_2fa',
+				'security.password_min_length',
+				'security.password_require_special',
+				'security.password_max_age_days'
+			]
+		});
+		expect(whoApplies('features', r)?.none).toHaveLength(4);
+		expect(whoApplies('network', r)).toBeNull();
+		expect(whoApplies('connection', null)).toBeNull();
+	});
+
+	test('a server that only says device_app_applies: the desktop app applies the whole group', () => {
+		const r = resolved();
+		r.update = { ...r.update!, device_app_applies: true };
+		expect(whoApplies('update', r)).toEqual({
+			both: [],
+			desktop: ['update.auto_update', 'update.channel'],
+			receiver: [],
+			none: []
+		});
+	});
+
+	test('in words: both apps, one app, then the rest; the desktop app only when enrolled on HTTPS', () => {
+		const r = applying();
+		expect(appliesWords(whoApplies('security', r)!)).toBe(
+			"The NeoDesk app and the receiver app apply policies.allowed_operators, the NeoDesk app only when it's enrolled and the console is on HTTPS. " +
+				'Only the receiver app applies policies.allow_uninstall. ' +
+				"The other settings here aren't applied by any app yet."
+		);
+		expect(appliesWords(whoApplies('features', r)!)).toBe(
+			'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
+		);
+		expect(
+			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], receiver: [], none: [] })
+		).toBe(
+			"Only the NeoDesk app applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
+		);
 	});
 });

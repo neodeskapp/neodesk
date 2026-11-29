@@ -5,10 +5,10 @@
   organization. Then five groups (connection, features, security, network,
   updates), each saying whether the organization set anything, when a
   change takes effect, and, for the four groups only devices apply, which
-  of their settings the receiver app applies (session approval, removing
-  the app) and that the full desktop app applies none of them yet (GET
-  /api/panel/policies/<org>/resolved, receiver_applies and
-  device_app_applies).
+  of their settings the NeoDesk app and the receiver app apply and which
+  none applies yet (GET /api/panel/policies/<org>/resolved,
+  desktop_app_applies and receiver_applies; lib/rules/policies.ts
+  whoApplies, lib/rules/policy-words.ts appliesWords).
 
   Every setting's control is always there, with "not set" inside it
   (settings-pass-2.md rule B): a select whose first choice is "Not set", a
@@ -66,6 +66,7 @@
 		SECTIONS,
 		undoWrites,
 		valuesFromResolved,
+		whoApplies,
 		wholeOk,
 		writesFor,
 		type GroupWrite,
@@ -73,6 +74,7 @@
 		type Section
 	} from '#lib/rules/policies.ts';
 	import {
+		appliesWords,
 		choiceLabel,
 		fieldLabel,
 		offWord as policyOff,
@@ -518,19 +520,19 @@
 	/** An emptied list is no rule: an empty list limits nothing, like no rule */
 	const listValue = (list: string[]) => (list.length ? list : null);
 
-	const deviceOnly = (g: Section) =>
-		resolved?.[g]?.applied_by === 'device' && !resolved?.[g]?.device_app_applies;
-	const RECEIVER_SOME =
-		"So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.";
-	/** The group's settings the receiver app applies, by their labels */
-	const receiverSettings = (g: Section) =>
-		(resolved?.[g]?.receiver_applies ?? []).map((f) => fieldLabel(`${g}.${f}`));
+	/** Who applies which of a device group's settings; null for the network group */
+	const who = (g: Section) => whoApplies(g, resolved);
+	/** A device group none of whose settings any app applies */
+	const noneApplies = (g: Section) => {
+		const w = who(g);
+		return !!w && !w.both.length && !w.desktop.length && !w.receiver.length;
+	};
 
 	/** When a change takes effect; nothing while no app applies the group (its notice says so) */
 	const groupTiming = (g: Section) =>
 		resolved?.[g]?.timing === 'server_minute'
 			? t('policies.effect_server')
-			: deviceOnly(g) && !receiverSettings(g).length
+			: noneApplies(g)
 				? undefined
 				: tf('policies.effect_device_next', 'Devices get this when they next ask for their policy.');
 
@@ -780,20 +782,10 @@
 				consequence={groupTiming(g)}
 			>
 				{#snippet note()}
-					{#if deviceOnly(g)}
-						<Notice tone="warning" class="group-notice">
-							<p>
-								{#if receiverSettings(g).length}
-									{tf('policies.receiver_applies_some', RECEIVER_SOME, {
-										settings: receiverSettings(g).join(', ')
-									})}
-								{:else}
-									{tf(
-										'policies.not_applied_yet',
-										'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
-									)}
-								{/if}
-							</p>
+					{@const w = who(g)}
+					{#if w}
+						<Notice tone={w.none.length ? 'warning' : 'info'} class="group-notice">
+							<p>{appliesWords(w)}</p>
 							{#if g === 'features'}
 								<p>
 									{tf(

@@ -6920,9 +6920,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "アカウント {n}",
-    "add_operator": "アカウントを追加"
+    "add_operator": "アカウントを追加",
+    "applied_by_both": "NeoDesk アプリと受信側アプリは {settings} を適用します。NeoDesk アプリが適用するのは、登録済みでコンソールが HTTPS を使っている場合だけです。",
+    "applied_by_desktop": "{settings} を適用するのは NeoDesk アプリだけで、登録済みでコンソールが HTTPS を使っている場合に限ります。",
+    "applied_by_receiver": "{settings} を適用するのは受信側アプリだけです。",
+    "applied_by_none_rest": "ここにあるほかの設定は、まだどのアプリも適用しません。"
   },
   "attestation": {
     "title": "デバイス証明",

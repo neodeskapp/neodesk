@@ -6920,9 +6920,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "계정 {n}",
-    "add_operator": "계정 추가"
+    "add_operator": "계정 추가",
+    "applied_by_both": "NeoDesk 앱과 수신 앱이 {settings}을(를) 적용합니다. NeoDesk 앱은 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
+    "applied_by_desktop": "{settings}은(는) NeoDesk 앱만 적용하며, 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
+    "applied_by_receiver": "{settings}은(는) 수신 앱만 적용합니다.",
+    "applied_by_none_rest": "여기의 다른 설정은 아직 어떤 앱도 적용하지 않습니다."
   },
   "attestation": {
     "title": "장치 인증",

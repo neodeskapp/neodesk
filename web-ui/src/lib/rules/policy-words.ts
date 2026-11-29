@@ -7,8 +7,8 @@
  *   valueWords('connection.mode', 'attended') // "Attended: ..."
  */
 
-import { t, tf } from '#lib/i18n/i18n.svelte.ts';
-import { kindOf } from './policies.ts';
+import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+import { kindOf, type WhoApplies } from './policies.ts';
 
 /** The string key of each setting's name, by field id ("connection.mode") */
 export const FIELD_LABEL: Readonly<Record<string, string>> = {
@@ -49,6 +49,56 @@ const CHOICE_LABEL: Readonly<Record<string, string>> = {
 export function fieldLabel(field: string): string {
 	const key = FIELD_LABEL[field];
 	return key ? t(key) : field;
+}
+
+/** Settings' names as a list in the console's language: "A, B, and C" */
+export function fieldList(fields: readonly string[]): string {
+	const names = fields.map(fieldLabel);
+	try {
+		return new Intl.ListFormat(i18n.locale, { type: 'conjunction' }).format(names);
+	} catch {
+		return names.join(', ');
+	}
+}
+
+/**
+ * Which app applies which of a device group's settings, in words: the
+ * settings both apps apply, those only one of them applies, then whether
+ * any is left that no app applies. The desktop app reads its policy only
+ * when it's enrolled and the console is on HTTPS, so its sentences say so.
+ */
+export function appliesWords(w: WhoApplies): string {
+	if (!w.both.length && !w.desktop.length && !w.receiver.length)
+		return tf(
+			'policies.not_applied_yet',
+			'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
+		);
+	const out: string[] = [];
+	if (w.both.length)
+		out.push(
+			tf(
+				'policies.applied_by_both',
+				"The NeoDesk app and the receiver app apply {settings}, the NeoDesk app only when it's enrolled and the console is on HTTPS.",
+				{ settings: fieldList(w.both) }
+			)
+		);
+	if (w.desktop.length)
+		out.push(
+			tf(
+				'policies.applied_by_desktop',
+				"Only the NeoDesk app applies {settings}, and only when it's enrolled and the console is on HTTPS.",
+				{ settings: fieldList(w.desktop) }
+			)
+		);
+	if (w.receiver.length)
+		out.push(
+			tf('policies.applied_by_receiver', 'Only the receiver app applies {settings}.', {
+				settings: fieldList(w.receiver)
+			})
+		);
+	if (w.none.length)
+		out.push(tf('policies.applied_by_none_rest', "The other settings here aren't applied by any app yet."));
+	return out.join(' ');
 }
 
 /** A choice in words ("Attended: ..."); the stored word when the console has none */

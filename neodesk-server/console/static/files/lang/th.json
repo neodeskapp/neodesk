@@ -6926,9 +6926,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "บัญชี {n}",
-    "add_operator": "เพิ่มบัญชี"
+    "add_operator": "เพิ่มบัญชี",
+    "applied_by_both": "แอป NeoDesk และแอปผู้รับนำ {settings} ไปใช้ แอป NeoDesk จะใช้เฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
+    "applied_by_desktop": "มีเพียงแอป NeoDesk ที่นำ {settings} ไปใช้ และเฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
+    "applied_by_receiver": "มีเพียงแอปผู้รับที่นำ {settings} ไปใช้",
+    "applied_by_none_rest": "การตั้งค่าอื่นที่นี่ยังไม่มีแอปใดนำไปใช้"
   },
   "attestation": {
     "title": "การรับรองอุปกรณ์",

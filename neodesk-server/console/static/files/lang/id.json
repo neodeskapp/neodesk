@@ -6926,9 +6926,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "Akun {n}",
-    "add_operator": "Tambah akun"
+    "add_operator": "Tambah akun",
+    "applied_by_both": "Aplikasi NeoDesk dan aplikasi penerima menerapkan {settings}, aplikasi NeoDesk hanya saat sudah terdaftar dan konsol memakai HTTPS.",
+    "applied_by_desktop": "Hanya aplikasi NeoDesk yang menerapkan {settings}, dan hanya saat sudah terdaftar dan konsol memakai HTTPS.",
+    "applied_by_receiver": "Hanya aplikasi penerima yang menerapkan {settings}.",
+    "applied_by_none_rest": "Pengaturan lain di sini belum diterapkan oleh aplikasi mana pun."
   },
   "attestation": {
     "title": "Pengesahan Perangkat",

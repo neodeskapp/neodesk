@@ -7208,9 +7208,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "Konto {n}",
-    "add_operator": "Dodaj konto"
+    "add_operator": "Dodaj konto",
+    "applied_by_both": "Aplikacja NeoDesk i aplikacja odbiorcy stosują {settings}, aplikacja NeoDesk tylko wtedy, gdy jest zarejestrowana, a konsola działa przez HTTPS.",
+    "applied_by_desktop": "Tylko aplikacja NeoDesk stosuje {settings}, i to tylko wtedy, gdy jest zarejestrowana, a konsola działa przez HTTPS.",
+    "applied_by_receiver": "Tylko aplikacja odbiorcy stosuje {settings}.",
+    "applied_by_none_rest": "Pozostałych ustawień tutaj nie stosuje jeszcze żadna aplikacja."
   },
   "attestation": {
     "title": "Atestacja urządzeń",

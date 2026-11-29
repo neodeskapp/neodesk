@@ -6926,9 +6926,12 @@
     "devices_none": "No device is in this organization yet, so these policies reach none.",
     "allow_uninstall": "People can remove the app",
     "help_allow_uninstall": "Off: people at these computers cannot remove the NeoDesk app. Not set allows it.",
-    "receiver_applies_some": "So far only the receiver app applies part of this group: {settings}. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.",
     "operator_n": "Обліковий запис {n}",
-    "add_operator": "Додати обліковий запис"
+    "add_operator": "Додати обліковий запис",
+    "applied_by_both": "Застосунок NeoDesk і застосунок-отримувач застосовують {settings}, застосунок NeoDesk лише тоді, коли його зареєстровано і консоль працює через HTTPS.",
+    "applied_by_desktop": "Лише застосунок NeoDesk застосовує {settings}, і лише тоді, коли його зареєстровано і консоль працює через HTTPS.",
+    "applied_by_receiver": "Лише застосунок-отримувач застосовує {settings}.",
+    "applied_by_none_rest": "Інші налаштування тут ще не застосовує жоден застосунок."
   },
   "attestation": {
     "title": "Атестація пристрою",
