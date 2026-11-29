@@ -88,6 +88,9 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 		}
 		jobs = append(jobs, &tableJob{name: e.key, cols: cols, rows: rows})
 	}
+	if err := keepHeldRecordings(ctx, db, live, jobs); err != nil {
+		return res, err
+	}
 
 	if db.IsPostgres() {
 		if err := replacePostgresTables(ctx, db, jobs, now); err != nil {
@@ -103,7 +106,7 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 				if err := j.readCredentials(ctx, tx); err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)); err != nil {
+				if _, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
 					return err
 				}
 				if err := writeRows(ctx, tx, j); err != nil {
@@ -146,6 +149,68 @@ type tableJob struct {
 	// credentials are the accounts before the restore, for the users
 	// table with credentials_changed_at
 	credentials map[string]credential
+	// keep is a condition on the rows that stay as they are: the restore
+	// neither removes them nor writes dumped rows over them (skip says
+	// which dumped rows those are). "" replaces every row.
+	keep string
+	skip func(row any) bool
+}
+
+// replaced is the WHERE clause of the rows the restore replaces, "" for
+// all of them.
+func (j *tableJob) replaced() string {
+	if j.keep == "" {
+		return ""
+	}
+	return ` WHERE NOT (` + j.keep + `)`
+}
+
+// heldRecording is the condition of a recording under a legal hold
+// (package console/recordings).
+const heldRecording = `COALESCE(hold_ms, 0) > 0`
+
+// keepHeldRecordings makes a restore leave the recordings under a legal
+// hold as they are, with their pieces: a held recording outlives a
+// restore of a backup made before it, or before its hold, and its hold
+// stays. The others are replaced as usual.
+func keepHeldRecordings(ctx context.Context, db *store.DB, live map[string]bool, jobs []*tableJob) error {
+	if !live["recording_recordings"] {
+		return nil
+	}
+	cols, err := tableColumns(ctx, db, "recording_recordings")
+	if err != nil {
+		return fmt.Errorf("columns of recording_recordings: %w", err)
+	}
+	if _, has := cols["hold_ms"]; !has {
+		return nil
+	}
+	ids, err := readStrings(ctx, db, `SELECT id FROM recording_recordings WHERE `+heldRecording)
+	if err != nil {
+		return fmt.Errorf("held recordings: %w", err)
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	held := map[string]bool{}
+	for _, id := range ids {
+		held[id] = true
+	}
+	dumped := func(key string) func(row any) bool {
+		return func(row any) bool {
+			v, ok := prop(row, key).(string)
+			return ok && held[v]
+		}
+	}
+	for _, j := range jobs {
+		switch j.name {
+		case "recording_recordings":
+			j.keep, j.skip = heldRecording, dumped("id")
+		case "recording_pieces":
+			j.keep = `recording_id IN (SELECT id FROM recording_recordings WHERE ` + heldRecording + `)`
+			j.skip = dumped("recording_id")
+		}
+	}
+	return nil
 }
 
 // tracksCredentials is true for the users table with
@@ -260,6 +325,9 @@ func writeRows(ctx context.Context, tx *store.Tx, j *tableJob) error {
 		verb = "INSERT INTO "
 	}
 	for _, row := range j.rows {
+		if j.skip != nil && j.skip(row) {
+			continue
+		}
 		keys, err := objectKeys(row)
 		if err != nil {
 			return err
@@ -332,10 +400,10 @@ func replacePostgresTables(ctx context.Context, db *store.DB, jobs []*tableJob, 
 				if err := j.readCredentials(ctx, tx); err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(i)+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(j.name)); err != nil {
+				if _, err := tx.Exec(ctx, `CREATE TEMP TABLE `+kept(i)+` ON COMMIT DROP AS SELECT * FROM `+quoteIdent(j.name)+j.replaced()); err != nil {
 					return err
 				}
-				_, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name))
+				_, err := tx.Exec(ctx, `DELETE FROM `+quoteIdent(j.name)+j.replaced())
 				return err
 			})
 		}
