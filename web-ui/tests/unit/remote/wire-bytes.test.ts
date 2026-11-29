@@ -716,3 +716,40 @@ describe('a whole session on the wire', () => {
 		c.disconnect();
 	});
 });
+
+describe('the caller secret on the wire', () => {
+	test('the secret of the RelayResponse goes into the LoginRequest (UNATTENDED-CONTRACT.md)', async () => {
+		const canvas = document.createElement('canvas');
+		const c = new RDClient(canvas, {
+			deviceId: DEVICE_ID,
+			serverPubKey: b64(server.publicKey),
+			myName: 'Operator'
+		});
+		const p: Proto = c.proto;
+		const connecting = c.connect();
+		const rv = await socket(0);
+		rv.open();
+		await sentCount(rv, 1);
+		const d = deviceEnd(p);
+		rv.message(p.encodeRendezvous({ punchHoleResponse: { relayServer: RELAY, natType: 1 } }));
+		await sentCount(rv, 2);
+		rv.message(
+			p.encodeRendezvous({
+				relayResponse: { uuid: UUID, relayServer: RELAY, pk: d.relayPk, ndCallerSecret: 'given-by-signal' }
+			})
+		);
+		const relay = await socket(1);
+		relay.open();
+		await connecting;
+		expect(c.callerSecret).toBe('given-by-signal');
+		relay.message(d.signedId());
+		await sentCount(relay, 2);
+		d.takeKey(relay.sent[1]!);
+		relay.message(d.sealed({ hash: { salt: 'salt', challenge: 'challenge' } }));
+		await c.authenticate('secret');
+		await sentCount(relay, 3);
+		expect(d.open(relay.sent[2]!)).toContain('ndCallerSecret');
+		c.disconnect();
+		expect(c.callerSecret).toBe('');
+	});
+});

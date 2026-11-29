@@ -15,6 +15,7 @@ import (
 	osSignal "os/signal"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -705,9 +706,13 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		if sessionLimiter != nil {
 			relaySrv.SetSessionLimiter(sessionLimiter)
 		}
+		// The API server comes after the relay; a session that ends
+		// before it is there has nobody to tell
+		var relayEndedTo atomic.Pointer[api.Server]
 		relaySrv.SetSessionReporter(relay.SessionReporterFuncs{
 			Started: billingSvc.ActivateRelay,
 			Ended: func(uuid string, _ relay.SessionStats) {
+				relayEndedTo.Load().RelayEnded(uuid)
 				billingSvc.EndRelay(uuid)
 				if err := database.EndPeerConnectionSessionByRelay(uuid); err != nil {
 					log.Printf("[warn] end connection session for relay %s: %v", uuid, err)
@@ -725,6 +730,13 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		}
 
 		apiSrv := api.New(cfg, database, sig.PeerMap(), relaySrv, Version)
+		relayEndedTo.Store(apiSrv)
+		// A session a site's relay node carries counts like one of the
+		// central relay: the caller checks find it, its end is heard
+		if relayNodes != nil {
+			apiSrv.SetNodeLive(relayNodes.Live)
+			relayNodes.OnSessionEnded(apiSrv.RelayEnded)
+		}
 		// Short-lived sign-in state (2FA steps, OIDC, sign-in codes, nonces)
 		// is shared when several pods serve the installation
 		if clusterRT.kv != nil {
@@ -870,7 +882,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		// API port's handler, the console's client API port when it runs
 		sig.SetAPIProxy(apiSrv.ListenerHandler())
 		unlockStart()
-		stopConsole := withoutConsoleOnError(startConsole(ctx, cfg, database, apiSrv, sig.EventBus(), sig.PanelProofForSession, sig.SetControllerFeatures, sig.SetAPIProxy, requestRestart, clusterRT))
+		stopConsole := withoutConsoleOnError(startConsole(ctx, cfg, database, apiSrv, sig.EventBus(), sig.PanelProofForBrowser, sig.SetControllerFeatures, sig.SetAPIProxy, requestRestart, clusterRT))
 		defer stopConsole()
 
 	default:

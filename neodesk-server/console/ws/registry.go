@@ -32,6 +32,10 @@ type Options struct {
 	// setting gives it (httpx.TrustProxy.ClientIP, req.ip). nil: the
 	// connection's address.
 	ClientIP func(r *http.Request) string
+	// Secure reports whether the request came over HTTPS, counting a
+	// proxy the TRUST_PROXY setting trusts (kit.Secure, req.secure). nil:
+	// whether the connection is TLS.
+	Secure func(r *http.Request) bool
 	// SessionID is the id of the session the upgrade's cookie names, read
 	// without the store (session.Manager.CookieSessionID); "" for none.
 	// The socket ends when that session ends (EndSessions). nil: sockets

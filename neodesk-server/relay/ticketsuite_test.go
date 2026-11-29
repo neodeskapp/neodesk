@@ -271,6 +271,32 @@ func runTicketStoreSuite(t *testing.T, newStore func(t *testing.T) ticketStore) 
 		}
 	})
 
+	t.Run("CallerSecretHash", func(t *testing.T) {
+		// The live session carries the hash of the ticket's caller secret;
+		// a retry by the same pair replaces it, another pair's leaves it
+		s := newStore(t)
+		ctx := t.Context()
+		tk := Ticket{UUID: "u-secret", Initiator: "INIT", Target: "TGT", Account: 42, ConsoleSession: "h-1", CallerSecretHash: "aa"}
+		if err := s.Authorize(ctx, tk); err != nil {
+			t.Fatal(err)
+		}
+		tk.CallerSecretHash = "bb"
+		if err := s.Authorize(ctx, tk); err != nil {
+			t.Fatal(err)
+		}
+		other := tk
+		other.Account, other.CallerSecretHash = 7, "cc"
+		if err := s.Authorize(ctx, other); err == nil {
+			t.Fatal("another account's retry was taken")
+		}
+		if !s.Claim("u-secret") || !s.Claim("u-secret") {
+			t.Fatal("claims")
+		}
+		if pair, ok := s.Live("u-secret"); !ok || pair.CallerSecretHash != "bb" {
+			t.Fatalf("Live = %+v %v, want hash bb", pair, ok)
+		}
+	})
+
 	t.Run("Admitted", func(t *testing.T) {
 		s := newStore(t)
 		if err := s.Authorize(t.Context(), Ticket{UUID: "u-adm", Initiator: "INIT", Target: "TGT"}); err != nil {

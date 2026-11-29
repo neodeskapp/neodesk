@@ -117,8 +117,11 @@ type Options struct {
 	// connection for the panel's
 	// web client, which needs no registered peer, and knows the account.
 	// nil, or an empty frame, writes none, and the signal server treats
-	// the bridge as any client.
-	SignalProof func(userID int64, consoleSession string) []byte
+	// the bridge as any client. https says whether the browser's upgrade
+	// came over HTTPS (ws.Upgrade.Secure): the signal server hands a
+	// caller secret to the bridge, which passes it on to the browser, only
+	// then.
+	SignalProof func(userID int64, consoleSession string, https bool) []byte
 	// RelayHost and RelayPort are the relay server's TCP address
 	// (WS_HBBR_HOST, default localhost; WS_HBBR_PORT, default 21117). A
 	// loopback host is replaced at New by the first IPv4 address of

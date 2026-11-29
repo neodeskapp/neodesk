@@ -28,6 +28,7 @@ type relayAuthorization struct {
 	targetID    string
 	account     int64
 	session     string
+	secretHash  string
 	expiresAt   time.Time
 	claims      uint8
 }
@@ -41,7 +42,9 @@ type LivePair struct {
 	Target         string
 	Account        int64
 	ConsoleSession string
-	Since          time.Time
+	// CallerSecretHash is the ticket's (Ticket.CallerSecretHash)
+	CallerSecretHash string
+	Since            time.Time
 }
 
 type livePair struct {
@@ -150,7 +153,12 @@ func (r *AuthorizationRegistry) authorize(t Ticket) bool {
 		return false
 	}
 	if ticket, exists := r.tickets[uuid]; exists {
-		return ticket.initiatorID == initiatorID && ticket.targetID == targetID && ticket.account == account && ticket.session == session
+		same := ticket.initiatorID == initiatorID && ticket.targetID == targetID && ticket.account == account && ticket.session == session
+		if same && t.CallerSecretHash != "" {
+			// The retry's answer carries a new secret: only it counts now
+			ticket.secretHash = t.CallerSecretHash
+		}
+		return same
 	}
 	expiresAt := now.Add(config.RelayPairTimeout)
 	if !t.Expires.IsZero() && t.Expires.Before(expiresAt) {
@@ -161,6 +169,7 @@ func (r *AuthorizationRegistry) authorize(t Ticket) bool {
 		targetID:    targetID,
 		account:     account,
 		session:     session,
+		secretHash:  t.CallerSecretHash,
 		expiresAt:   expiresAt,
 	}
 	r.signalWaitersLocked(uuid)
@@ -250,7 +259,7 @@ func (r *AuthorizationRegistry) Claim(uuid string) bool {
 			r.live = make(map[string]livePair)
 		}
 		r.live[uuid] = livePair{
-			LivePair: LivePair{Initiator: ticket.initiatorID, Target: ticket.targetID, Account: ticket.account, ConsoleSession: ticket.session, Since: now},
+			LivePair: LivePair{Initiator: ticket.initiatorID, Target: ticket.targetID, Account: ticket.account, ConsoleSession: ticket.session, CallerSecretHash: ticket.secretHash, Since: now},
 			since:    now,
 		}
 	}

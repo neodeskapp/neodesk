@@ -11,9 +11,14 @@ import (
 )
 
 // testProof is the proof frame of an account in these tests: a fixed
-// prefix, the account's id (0 for a guest) and its console session.
-func testProof(userID int64, consoleSession string) []byte {
-	return append([]byte{0x8c, 0xc2, 0x3e, 0x20, 0x01, 0x02, 0x03, byte(userID)}, consoleSession...)
+// prefix, the account's id (0 for a guest), its console session, and "+s"
+// when the browser came over HTTPS.
+func testProof(userID int64, consoleSession string, https bool) []byte {
+	proof := append([]byte{0x8c, 0xc2, 0x3e, 0x20, 0x01, 0x02, 0x03, byte(userID)}, consoleSession...)
+	if https {
+		proof = append(proof, "+s"...)
+	}
+	return proof
 }
 
 // TestTheSignalServerGetsTheProofFirst: with Options.SignalProof a
@@ -46,7 +51,7 @@ func TestTheSignalServerGetsTheProofFirst(t *testing.T) {
 			h.api.mu.Unlock()
 			c := h.dial(who.path, who.header)
 			_ = c.Binary(punch)
-			want := append(testProof(who.userID, ""), punch...)
+			want := append(testProof(who.userID, "", false), punch...)
 			waitFor(t, "the proof and the punch", func() bool { return bytes.Equal(h.sig.received(1), want) })
 			c.Close(1000)
 		})
@@ -82,7 +87,7 @@ func TestTheProofNamesTheConsoleSession(t *testing.T) {
 	c := h.dial("/ws/rendezvous", header)
 	punch := framedBytes(rendezvousBytes(8, "TARGET01"))
 	_ = c.Binary(punch)
-	want := append(testProof(1, session.Handle("sid-of-the-first-browser")), punch...)
+	want := append(testProof(1, session.Handle("sid-of-the-first-browser"), false), punch...)
 	waitFor(t, "the proof with the console session", func() bool { return bytes.Equal(h.sig.received(1), want) })
 	c.Close(1000)
 }
@@ -123,4 +128,28 @@ func TestEndingTheConsoleSessionClosesItsViewersRelay(t *testing.T) {
 		t.Errorf("the other browser's socket closed: %d %q", code, reason)
 	}
 	second.Close(1000)
+}
+
+// TestTheProofSaysWhetherTheBrowserCameOverHTTPS: the proof says whether
+// the browser's upgrade came over HTTPS, as the console's TRUST_PROXY
+// setting reads it (ws.Upgrade.Secure): the signal server hands a caller
+// secret to the bridge, which passes it on to the browser, only then
+// (second review).
+func TestTheProofSaysWhetherTheBrowserCameOverHTTPS(t *testing.T) {
+	punch := framedBytes(rendezvousBytes(8, "TARGET01"))
+	for _, https := range []bool{true, false} {
+		check := wstest.Goroutines(t)
+		h := newHarness(t, Options{SignalProof: testProof})
+		header := adminHeader()
+		if https {
+			header.Set("X-Test-HTTPS", "1")
+		}
+		c := h.dial("/ws/rendezvous", header)
+		_ = c.Binary(punch)
+		want := append(testProof(1, "", https), punch...)
+		waitFor(t, "the proof and the punch", func() bool { return bytes.Equal(h.sig.received(1), want) })
+		c.Close(1000)
+		h.close()
+		check()
+	}
 }

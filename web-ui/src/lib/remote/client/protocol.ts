@@ -137,6 +137,8 @@ export interface RDLoginRequestOptions {
 	disableAudio?: boolean;
 	/** Watch-only guests: the device ignores keyboard and mouse */
 	disableKeyboard?: boolean;
+	/** The relay session's caller secret from its RelayResponse (LoginRequest.nd_caller_secret) */
+	callerSecret?: string;
 }
 
 export interface RDFileTransferLoginOptions {
@@ -457,6 +459,7 @@ export class RDProtocol {
 				myPlatform: 'Web',
 				version: RDProtocol.SESSION_VERSION,
 				sessionId: opts.sessionId ?? Date.now(),
+				...(opts.callerSecret ? { ndCallerSecret: opts.callerSecret } : {}),
 				option: {
 					imageQuality:
 						enumLookup(this.enums.ImageQuality.values, quality) || this.enums.ImageQuality.values.Best,

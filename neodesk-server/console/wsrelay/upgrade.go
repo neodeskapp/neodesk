@@ -98,7 +98,7 @@ func (s *Service) serve(u *ws.Upgrade, label string) {
 		return
 	}
 	defer conn.Wait()
-	s.bridge(conn, u.ClientIP(), label, target, messageTransport, guest, signedIn)
+	s.bridge(conn, u.ClientIP(), label, target, messageTransport, guest, signedIn, u.Secure())
 }
 
 // guestToken reads a guest's token and device: ?guest=, else ?t=, else

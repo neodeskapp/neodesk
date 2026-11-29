@@ -2,6 +2,7 @@ package signal
 
 import (
 	"bytes"
+	"fmt"
 	"net"
 	"strings"
 	"testing"
@@ -13,6 +14,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
+	"google.golang.org/protobuf/encoding/protowire"
+	"google.golang.org/protobuf/proto"
 )
 
 // serveTCPOnLoopback runs srv's TCP connection handling on a loopback
@@ -182,5 +185,87 @@ func TestTheRelayTicketNamesTheConsoleSession(t *testing.T) {
 	}
 	if !relay.AuthorizeRelayPairForSession(uuid, "panel-web-remote", "WEBSESS01", 9, first) {
 		t.Error("the ticket does not name the console session that asked")
+	}
+}
+
+// TestTheBridgeGetsTheSecretOnlyForASignedInViewerOnHTTPS: the console's
+// bridge passes the RelayResponse on to the browser, so the caller secret
+// goes on it only when the proof says the browser's upgrade came over
+// HTTPS, and only for a signed-in viewer with its console session: a
+// guest's bridge names the account that made the link, which must not
+// vouch for the guest (second review).
+func TestTheBridgeGetsTheSecretOnlyForASignedInViewerOnHTTPS(t *testing.T) {
+	srv, _ := newTestSignalServer(t, config.EnrollmentModeManaged)
+	_, targetAddr := attachTestUDPPair(t, srv)
+	putOnlinePeer(srv, "WEBSECR01", targetAddr.IP.String(), targetAddr.Port, peer.ConnUDP)
+	addr := serveTCPOnLoopback(t, srv)
+	handle := strings.Repeat("f6", 16)
+	for i, c := range []struct {
+		name   string
+		proof  []byte
+		secret bool
+	}{
+		{"signed-in viewer on HTTPS", srv.PanelProofForBrowser(9, handle, true), true},
+		{"signed-in viewer without HTTPS", srv.PanelProofForBrowser(9, handle, false), false},
+		{"guest on HTTPS", srv.PanelProofForBrowser(7, "", true), false},
+	} {
+		rr, err := relayRequestOverTCPWithUUID(t, addr, c.proof, "WEBSECR01", fmt.Sprintf("panel-proof-secret-%d-WEBSECR01", i))
+		if err != nil || rr.RefuseReason != "" {
+			t.Fatalf("%s: %+v, %v", c.name, rr, err)
+		}
+		if got := callerSecretOf(rr) != ""; got != c.secret {
+			t.Errorf("%s: secret delivered = %v, want %v", c.name, got, c.secret)
+		}
+	}
+}
+
+// TestTheProofSaysWhetherTheBrowserCameOverHTTPS: the proof's last field
+// says HTTPS; it reads back with or without an account and a session,
+// and another value or a field after it makes no proof.
+func TestTheProofSaysWhetherTheBrowserCameOverHTTPS(t *testing.T) {
+	srv := New(config.DefaultConfig(), nil, nil)
+	message := func(frame []byte) *pb.RendezvousMessage {
+		var msg pb.RendezvousMessage
+		header := 1
+		if frame[0]&3 == 1 {
+			header = 2
+		}
+		if err := proto.Unmarshal(frame[header:], &msg); err != nil {
+			t.Fatal(err)
+		}
+		return &msg
+	}
+	handle := strings.Repeat("a7", 16)
+	for _, c := range []struct {
+		name string
+		msg  *pb.RendezvousMessage
+		want panelClaims
+		ok   bool
+	}{
+		{"account, session and HTTPS", message(srv.PanelProofForBrowser(9, handle, true)), panelClaims{9, handle, true}, true},
+		{"account and HTTPS", message(srv.PanelProofForBrowser(9, "", true)), panelClaims{9, "", true}, true},
+		{"guest on HTTPS", message(srv.PanelProofForBrowser(0, "", true)), panelClaims{0, "", true}, true},
+		{"without HTTPS", message(srv.PanelProofForBrowser(9, handle, false)), panelClaims{9, handle, false}, true},
+	} {
+		got, ok := srv.readPanel(c.msg)
+		if ok != c.ok || got != c.want {
+			t.Errorf("%s: %+v %v, want %+v %v", c.name, got, ok, c.want, c.ok)
+		}
+	}
+	bad := message(srv.PanelProofForBrowser(9, handle, false))
+	unknown := append([]byte(nil), bad.ProtoReflect().GetUnknown()...)
+	unknown = protowire.AppendTag(unknown, panelTLSField, protowire.VarintType)
+	unknown = protowire.AppendVarint(unknown, 2)
+	bad.ProtoReflect().SetUnknown(unknown)
+	if _, ok := srv.readPanel(bad); ok {
+		t.Error("an HTTPS flag of 2 made a proof")
+	}
+	after := message(srv.PanelProofForBrowser(9, handle, true))
+	unknown = append([]byte(nil), after.ProtoReflect().GetUnknown()...)
+	unknown = protowire.AppendTag(unknown, panelSessionField, protowire.BytesType)
+	unknown = protowire.AppendBytes(unknown, []byte(handle))
+	after.ProtoReflect().SetUnknown(unknown)
+	if _, ok := srv.readPanel(after); ok {
+		t.Error("a field after the HTTPS flag made a proof")
 	}
 }

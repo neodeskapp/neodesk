@@ -162,7 +162,9 @@ func newHarness(t *testing.T, opts Options) *harness {
 	h.svc = New(opts)
 	// The console session of an upgrade is the header the test sets
 	h.reg = ws.New(ws.Options{Session: wstest.OracleSession, Permission: oraclePermission,
-		SessionID: func(r *http.Request) string { return r.Header.Get("X-Test-Session-Id") }})
+		SessionID: func(r *http.Request) string { return r.Header.Get("X-Test-Session-Id") },
+		// An upgrade came over HTTPS when the test says so
+		Secure: func(r *http.Request) bool { return r.Header.Get("X-Test-HTTPS") == "1" }})
 	h.svc.Register(h.reg)
 	h.srv = httptest.NewServer(h.reg)
 	h.addr = strings.TrimPrefix(h.srv.URL, "http://")

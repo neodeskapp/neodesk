@@ -23,6 +23,8 @@ type bridge struct {
 	guest            *guestGrant
 	// account is the signed-in account, nil for a guest.
 	account *account
+	// https is whether the browser's upgrade came over HTTPS.
+	https bool
 	// background is the context of calls to the API server: they run to
 	// their end like the old service's, also when the bridge ends first.
 	background context.Context
@@ -60,7 +62,7 @@ type bridge struct {
 // between it and a new TCP connection to target until either side ends,
 // nothing passes for IdleTimeout, or a guest or scope check ends it. It
 // returns when everything the bridge started has ended.
-func (s *Service) bridge(conn *ws.Conn, ip, label, target string, messageTransport bool, guest *guestGrant, signedIn *account) {
+func (s *Service) bridge(conn *ws.Conn, ip, label, target string, messageTransport bool, guest *guestGrant, signedIn *account, https bool) {
 	s.mu.Lock()
 	if s.perIP.Count(ip) >= MaxConnectionsPerIP {
 		s.mu.Unlock()
@@ -75,7 +77,7 @@ func (s *Service) bridge(conn *ws.Conn, ip, label, target string, messageTranspo
 	ctx, cancel := context.WithCancel(conn.Context())
 	b := &bridge{
 		s: s, conn: conn, label: label, target: target, ip: ip,
-		messageTransport: messageTransport, guest: guest, account: signedIn,
+		messageTransport: messageTransport, guest: guest, account: signedIn, https: https,
 		background: context.WithoutCancel(conn.Context()), cancel: cancel,
 		unregister: func() {},
 		dialed:     make(chan struct{}), connected: make(chan struct{}), done: make(chan struct{}),
@@ -300,7 +302,8 @@ func grantLabel(g *guestGrant) string {
 // gets the panel proof first, before any message of the browser: the one
 // of the bridge's account, for a guest the one of the account that made
 // the link, so its client features hold the guest's session as well, and
-// a guest's without an account for a link that names none.
+// a guest's without an account for a link that names none. The proof says
+// whether the browser came over HTTPS, which a caller secret needs.
 func (b *bridge) dialAndRead(ctx context.Context) {
 	defer b.wg.Done()
 	tcp, err := b.s.opts.Dial(ctx, "tcp", b.target)
@@ -313,7 +316,7 @@ func (b *bridge) dialAndRead(ctx context.Context) {
 		case b.guest != nil:
 			userID = b.guest.creatorID()
 		}
-		if proof := b.s.opts.SignalProof(userID, consoleSession); len(proof) > 0 {
+		if proof := b.s.opts.SignalProof(userID, consoleSession, b.https); len(proof) > 0 {
 			if _, err = tcp.Write(proof); err != nil {
 				_ = tcp.Close()
 			}

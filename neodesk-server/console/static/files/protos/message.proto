@@ -101,6 +101,9 @@ message LoginRequest {
   OSLogin os_login = 12;
   string my_platform = 13;
   bytes hwid = 14;
+  // The caller secret from the RelayResponse of this relay session
+  // (NeoDesk), which the receiver sends on to the server's caller check.
+  string nd_caller_secret = 1001;
 }
 
 message Terminal {
