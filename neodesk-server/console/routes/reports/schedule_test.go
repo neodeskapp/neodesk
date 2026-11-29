@@ -448,7 +448,11 @@ func TestSendNow(t *testing.T) {
 
 // Only the roles that save and delete reports read and change schedules.
 func TestSchedulesNeedTheReportAdmins(t *testing.T) {
-	w, box := scheduleWorld(t, nil, nil, true)
+	storetest.EachMigrated(t, schedulesNeedTheReportAdmins)
+}
+
+func schedulesNeedTheReportAdmins(t *testing.T, db *store.DB) {
+	w, box := scheduleWorld(t, db, nil, true)
 	admin := w.As("admin")
 	id := savedReport(t, admin, "devices", "Fleet")
 	setSchedule(t, admin, id, dailyAtEight)

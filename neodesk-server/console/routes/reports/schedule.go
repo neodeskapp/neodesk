@@ -404,10 +404,8 @@ func (h *handlers) listSchedules(w http.ResponseWriter, r *http.Request) {
 	readable := map[int64]bool{}
 	for _, report := range reports {
 		if readsSaved(r, scope, report.Get("created_by")) {
-			if n, ok := report.Get("id").(float64); ok {
+			if n, ok := report.Number("id"); ok {
 				readable[int64(n)] = true
-			} else if n, ok := report.Get("id").(int64); ok {
-				readable[n] = true
 			}
 		}
 	}
