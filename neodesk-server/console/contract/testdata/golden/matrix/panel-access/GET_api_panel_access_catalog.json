@@ -337,7 +337,7 @@
        {
         "group": "operations",
         "key": "agents",
-        "label": "Agents",
+        "label": "NeoDesk Companion",
         "readPermission": "device.view",
         "writePermission": "device.edit"
        },

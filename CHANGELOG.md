@@ -5,260 +5,28 @@
 
 ---
 
-## [3.6.37] — 2026-11-29
+## [3.7.0-rc.1] — 2026-11-29
 
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.36] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.35] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.34] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.33] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.32] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.31] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.30] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.29] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.28] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.27] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.26] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.25] — 2026-11-29
+First release candidate of 3.7.0.
 
 ### Added
-- Prometheus: Settings, General shows the metrics settings the server
-  started with, read-only: each group's switch, the buckets, the
-  separate port, who may read /metrics (the token only as set), where
-  /metrics answers and whether each value comes from the environment
-  file or the built-in default.
-
----
-
-## [3.6.24] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.23] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.22] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.21] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.20] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.19] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.18] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.17] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.16] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.15] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.14] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.13] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.12] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.11] — 2026-11-29
-
-### Added
-- Prometheus: the console has its own /metrics on its port (its HTTP
-  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
-  the server's. METRICS_LISTEN moves the server's /metrics to a port of
-  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
-  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
-- Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
-  a PrometheusRule with NeoDesk's alerts (all off by default), scrape
-  annotations, a metrics port and every metrics setting as values.
-- contrib/monitoring: Grafana dashboards (overview, API, relay and
-  rendezvous, runtime and database), Prometheus alert rules with tests,
-  and a docker-compose example that runs Prometheus and Grafana next to
-  NeoDesk.
-
-### Fixed
-- Behind a trusted proxy the metrics rules check the forwarded client:
-  an allowlisted proxy address no longer lets every client read
-  /metrics, /api/health/detail and /api/server/stats.
-
----
-
-## [3.6.10] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.9] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.8] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.7] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.6] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.5] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.4] — 2026-11-29
-
-### Added
+- The apps have new names: NeoDesk Desktop (was NeoDesk Client, the
+  NeoDesk app), NeoDesk Companion (was the Support Agent, the receiver
+  app, NeoDesk Quick Support) and NeoDesk Viewer (the remote client in
+  the browser). Console texts in every language, tabs, components and
+  Go packages use them.
+- Quick support hands out NeoDesk Companion from its newest release, by
+  the release's manifest and both file name patterns, and NeoDesk
+  Desktop's package where that release has none.
+- Unattended access for NeoDesk Companion: staff the organization's
+  policy or the computer's access policy allows connect without anyone
+  clicking Allow, the server vouches for each session and logs it, and
+  the device page says who may connect without asking.
+- The policies page says which settings NeoDesk Desktop and NeoDesk
+  Companion apply.
+- Branding mode: a server with its own branding shows the "Powered by
+  NeoDesk" badge under its mails, on its public pages and on the pages
+  it writes itself, and tells desktop clients to show it.
 - Prometheus: /metrics is built on the Prometheus Go client and adds
   the standard go_* and process_* metrics and neodesk_build_info. Every
   existing metric keeps its name, type and labels. Each group of metrics
@@ -275,34 +43,103 @@
   SQLite and PostgreSQL (METRICS_DB), sign-ins and 2FA failures
   (METRICS_AUTH), published and dropped events (METRICS_EVENTS) and the
   last run of background jobs (METRICS_JOBS).
+- Prometheus: the console has its own /metrics on its port (its HTTP
+  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
+  the server's. METRICS_LISTEN moves the server's /metrics to a port of
+  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
+  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+- Prometheus: Settings, General shows the metrics settings the server
+  started with, read-only: each group's switch, the buckets, the
+  separate port, who may read /metrics (the token only as set), where
+  /metrics answers and whether each value comes from the environment
+  file or the built-in default.
+- Helm chart and Kubernetes manifests: a ServiceMonitor, a PodMonitor and
+  a PrometheusRule with NeoDesk's alerts (all off by default), scrape
+  annotations, a metrics port and every metrics setting as values.
+- contrib/monitoring: Grafana dashboards (overview, API, relay and
+  rendezvous, runtime and database), Prometheus alert rules with tests,
+  and a docker-compose example that runs Prometheus and Grafana next to
+  NeoDesk.
+- An Unraid Community Applications template.
+- Placeholder bars while console data loads.
+- Create task in the device row menu.
+- A demo build of the console that runs in the browser alone (ND_DEMO=1).
+- The branding mode is a choice in Settings, Branding, and one set of
+  fields (product name, short description, logo, logo for dark
+  backgrounds, square icon, logo for mails, accent colour, support
+  contact and footer) covers the console, the mails, the public pages
+  and NeoDesk Desktop.
+- Security alerts for new devices, join requests and repeated failed
+  sign-ins: on the Alerts tab and by mail to every admin, collected per
+  kind. On for every install, without settings. contrib/monitoring and
+  the Helm chart have the rule NeoDeskSignInFailures.
+- Webhooks: the server queues its events and delivers them as signed
+  JSON POSTs, with retries, a delivery log, a test delivery and
+  redelivery. Set up with `neodesk integrations` or /api/integrations/;
+  the console page follows.
+
+### Changed
+- `neodesk agents` is `neodesk companion`, without an alias;
+  `receiver-installer` and `receiver-setup` are `silent-installer` and
+  `silent-setup`, `support receiver-offer(-set)` is
+  `support companion-offer(-set)`.
+- API paths the console and the command line call: /api/agent-templates,
+  /api/agent-releases, /api/agent-pairing, /api/panel/receiver and
+  /api/support/receiver-offer are /api/companion-templates,
+  /api/companion-releases, /api/companion-pairing, /api/panel/companion
+  and /api/support/companion-offer. /downloads/companion is the new
+  address of the release downloads; /downloads/generic-agent still
+  answers.
+- The Receiver app tab is Silent install; old console addresses
+  redirect. The RdClient desktop product is gone from the generator.
+- Imported Companion releases and the generator module move to
+  modules/neodesk-companion-releases and
+  modules/neodesk-companion-generator at the first start.
+- NEODESK_COMPANION_RELEASE_REPO, NEODESK_COMPANION_RELEASE_PUBLIC_KEY
+  and VIEWER_PAGE_RATE_LIMIT_MAX, with the old names still read.
+- Bundles the server builds are named NeoDesk Companion; their Linux
+  packages are neodesk-companion and their install scripts remove the
+  old folder, unit, app and service.
+- The release import takes companion-v and support-v releases on one
+  version line, and the release list picks the highest version.
+- LICENSE is the plain AGPL-3.0 text; the NeoDesk notice is NOTICE.md.
+- A fresh install starts in Managed enrollment also without Docker; an
+  existing install keeps its mode.
+- Online lookups answer only a registered device asking from its own
+  address, at most 60 times SIGNAL_RATE_LIMIT_PER_IP a minute per
+  address and 8192 IDs per lookup; anyone else sees every device offline.
+- Saving a branding no longer switches the branding mode.
 
 ### Fixed
+- Invites and quick support links handed out no package while GitHub's
+  latest client release was a Support Agent release.
 - METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
   /api/health/detail and /api/server/stats again. The API asked them
   for credentials before the metrics rules were checked.
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
 - A scrape no longer queries the database each time: the banned count
   is cached for 10 seconds.
-
----
-
-## [3.6.3] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.2] — 2026-11-29
-
-### Changed
-- _(none yet)_
-
----
-
-## [3.6.1] — 2026-11-29
-
-### Changed
-- _(none yet)_
+- A device's own password report keeps the admin's access policy, and
+  the policy goes to the device only sealed.
+- The image starts with a PUID or PGID the image already uses.
+- An offline device shows no current load.
+- Profile pictures in the members list and on tickets, the chat
+  composer's buttons, notice icons, and texts in 13 languages.
+- The command line's help no longer offers SSH remote targets.
+- The remote session page fits below the Sign in as bar.
+- A quick support session connects when its computer had quick support
+  before with another key. A joined computer's changed key still needs
+  an administrator.
+- A saved accent colour applies in the light, dark and system themes,
+  not only with the Custom theme.
+- Desktop clients get the stored support contact in custom mode; the
+  server always sent an empty one.
+- Settings, Branding and Appearance take no edits before their values
+  have loaded and stay locked after a failed load.
+- The Silent install texts are translated in every console language,
+  and panel access names its section NeoDesk Companion.
 
 ---
 
@@ -782,40 +619,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.0-rc.6]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.5...v3.6.0-rc.6
 [3.6.0-rc.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.6...v3.6.0-rc.7
 [3.6.0]: https://github.com/neodeskapp/neodesk/compare/v3.6.0-rc.7...v3.6.0
-[3.6.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.6.1
-[3.6.2]: https://github.com/neodeskapp/neodesk/compare/v3.6.1...v3.6.2
-[3.6.3]: https://github.com/neodeskapp/neodesk/compare/v3.6.2...v3.6.3
-[3.6.4]: https://github.com/neodeskapp/neodesk/compare/v3.6.3...v3.6.4
-[3.6.5]: https://github.com/neodeskapp/neodesk/compare/v3.6.4...v3.6.5
-[3.6.6]: https://github.com/neodeskapp/neodesk/compare/v3.6.5...v3.6.6
-[3.6.7]: https://github.com/neodeskapp/neodesk/compare/v3.6.6...v3.6.7
-[3.6.8]: https://github.com/neodeskapp/neodesk/compare/v3.6.7...v3.6.8
-[3.6.9]: https://github.com/neodeskapp/neodesk/compare/v3.6.8...v3.6.9
-[3.6.10]: https://github.com/neodeskapp/neodesk/compare/v3.6.9...v3.6.10
-[3.6.11]: https://github.com/neodeskapp/neodesk/compare/v3.6.10...v3.6.11
-[3.6.12]: https://github.com/neodeskapp/neodesk/compare/v3.6.11...v3.6.12
-[3.6.13]: https://github.com/neodeskapp/neodesk/compare/v3.6.12...v3.6.13
-[3.6.14]: https://github.com/neodeskapp/neodesk/compare/v3.6.13...v3.6.14
-[3.6.15]: https://github.com/neodeskapp/neodesk/compare/v3.6.14...v3.6.15
-[3.6.16]: https://github.com/neodeskapp/neodesk/compare/v3.6.15...v3.6.16
-[3.6.17]: https://github.com/neodeskapp/neodesk/compare/v3.6.16...v3.6.17
-[3.6.18]: https://github.com/neodeskapp/neodesk/compare/v3.6.17...v3.6.18
-[3.6.19]: https://github.com/neodeskapp/neodesk/compare/v3.6.18...v3.6.19
-[3.6.20]: https://github.com/neodeskapp/neodesk/compare/v3.6.19...v3.6.20
-[3.6.21]: https://github.com/neodeskapp/neodesk/compare/v3.6.20...v3.6.21
-[3.6.22]: https://github.com/neodeskapp/neodesk/compare/v3.6.21...v3.6.22
-[3.6.23]: https://github.com/neodeskapp/neodesk/compare/v3.6.22...v3.6.23
-[3.6.24]: https://github.com/neodeskapp/neodesk/compare/v3.6.23...v3.6.24
-[3.6.25]: https://github.com/neodeskapp/neodesk/compare/v3.6.24...v3.6.25
-[3.6.26]: https://github.com/neodeskapp/neodesk/compare/v3.6.25...v3.6.26
-[3.6.27]: https://github.com/neodeskapp/neodesk/compare/v3.6.26...v3.6.27
-[3.6.28]: https://github.com/neodeskapp/neodesk/compare/v3.6.27...v3.6.28
-[3.6.29]: https://github.com/neodeskapp/neodesk/compare/v3.6.28...v3.6.29
-[3.6.30]: https://github.com/neodeskapp/neodesk/compare/v3.6.29...v3.6.30
-[3.6.31]: https://github.com/neodeskapp/neodesk/compare/v3.6.30...v3.6.31
-[3.6.32]: https://github.com/neodeskapp/neodesk/compare/v3.6.31...v3.6.32
-[3.6.33]: https://github.com/neodeskapp/neodesk/compare/v3.6.32...v3.6.33
-[3.6.34]: https://github.com/neodeskapp/neodesk/compare/v3.6.33...v3.6.34
-[3.6.35]: https://github.com/neodeskapp/neodesk/compare/v3.6.34...v3.6.35
-[3.6.36]: https://github.com/neodeskapp/neodesk/compare/v3.6.35...v3.6.36
-[3.6.37]: https://github.com/neodeskapp/neodesk/compare/v3.6.36...v3.6.37
+[3.7.0-rc.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.7.0-rc.1
