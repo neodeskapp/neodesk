@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -88,10 +89,23 @@ func (s *Service) companionSettings() companionreleases.Options {
 	return companionreleases.OptionsFrom("", s.opts.Getenv)
 }
 
-// readCompanionRelease reads the JSON of the newest Companion release:
-// the first of the repository's last 30 releases that is no draft and no
-// pre-release and whose tag names a Companion release.
+// EnvCompanionTag picks the Companion release quick support hands out.
+const EnvCompanionTag = "NEODESK_COMPANION_RELEASE_TAG"
+
+// readCompanionRelease reads the JSON of the Companion release to use: the
+// tag EnvCompanionTag names, else the first of the repository's last 30
+// releases that is no draft and no pre-release and whose tag names a
+// Companion release. A server whose Desktop release is pinned
+// (NEODESK_CLIENT_RELEASE_TAG) and whose Companion release is not hands
+// out the pinned Desktop packages for quick support too, and asks GitHub
+// for no Companion release.
 func (s *Service) readCompanionRelease(ctx context.Context, repo string) ([]byte, error) {
+	if tag := strings.TrimSpace(s.opts.Getenv(EnvCompanionTag)); tag != "" {
+		return s.get(ctx, s.opts.APIBase+"/repos/"+repo+"/releases/tags/"+url.PathEscape(tag), maxMetadata, true)
+	}
+	if strings.TrimSpace(s.opts.Getenv(EnvTag)) != "" {
+		return nil, fmt.Errorf("%s is pinned and %s is not set", EnvTag, EnvCompanionTag)
+	}
 	list, err := s.get(ctx, s.opts.APIBase+"/repos/"+repo+"/releases?per_page=30", maxReleaseList, true)
 	if err != nil {
 		return nil, err

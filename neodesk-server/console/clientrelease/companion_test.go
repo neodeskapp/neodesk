@@ -42,7 +42,7 @@ func newCompanionGitHub(t *testing.T, desktop map[string][]byte, companionTag st
 	g.srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		g.hits[r.URL.Path]++
 		switch {
-		case r.URL.Path == "/repos/neodeskapp/neodesk-client/releases/latest":
+		case r.URL.Path == "/repos/neodeskapp/neodesk-client/releases/latest", r.URL.Path == "/repos/neodeskapp/neodesk-client/releases/tags/desktop-v1.5.0":
 			_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": "desktop-v1.5.0", "assets": assets(desktop)})
 		case r.URL.Path == "/repos/neodeskapp/neodesk-client/releases":
 			_ = json.NewEncoder(w).Encode([]map[string]any{
@@ -137,12 +137,12 @@ func TestQuickSupportHandsOutTheCompanion(t *testing.T) {
 			dPub, dKey := newKey(t)
 			cPub, cKey := newKey(t)
 			companion := companionRelease(cKey, c.sku, map[string][]byte{
-				c.prefix + "windows-x86_64.exe":    []byte("companion exe"),
-				c.prefix + "windows-x86_64.msi":    []byte("companion msi"),
-				c.prefix + "linux-x86_64.tar.gz":   []byte("companion tar"),
-				c.prefix + "macos-aarch64.tar.gz":  []byte("companion app tar"),
-				c.prefix + "windows-aarch64.zip":   []byte("companion zip"),
-				"neodesk-desktop-generic-x.exe":     []byte("not ours"),
+				c.prefix + "windows-x86_64.exe":   []byte("companion exe"),
+				c.prefix + "windows-x86_64.msi":   []byte("companion msi"),
+				c.prefix + "linux-x86_64.tar.gz":  []byte("companion tar"),
+				c.prefix + "macos-aarch64.tar.gz": []byte("companion app tar"),
+				c.prefix + "windows-aarch64.zip":  []byte("companion zip"),
+				"neodesk-desktop-generic-x.exe":   []byte("not ours"),
 				c.prefix + "windows-x86_64.exe.x": []byte("junk"),
 			})
 			g := newCompanionGitHub(t, desktopFiles(dKey), c.tag, companion)
@@ -210,5 +210,22 @@ func TestQuickSupportWithoutAUsableCompanionRelease(t *testing.T) {
 	s2 := companionService(t, g2, dPub, cPub2, nil)
 	if got := openText(t, s2, KindSupport, "windows", "x64", "exe"); got != "desktop exe" {
 		t.Errorf("Companion release with sku neodesk-desktop: %q, want Desktop's", got)
+	}
+}
+
+// A server whose Desktop release is pinned hands out the pinned Desktop
+// packages for quick support and asks GitHub for no Companion release,
+// unless NEODESK_COMPANION_RELEASE_TAG pins that one too.
+func TestPinnedReleasesForQuickSupport(t *testing.T) {
+	dPub, dKey := newKey(t)
+	cPub, cKey := newKey(t)
+	companion := companionRelease(cKey, "neodesk-companion", map[string][]byte{"neodesk-companion-generic-windows-x86_64.exe": []byte("companion exe")})
+	g := newCompanionGitHub(t, desktopFiles(dKey), "companion-v0.0.13", companion)
+	s := companionService(t, g, dPub, cPub, map[string]string{EnvTag: "desktop-v1.5.0"})
+	if got := openText(t, s, KindSupport, "windows", "x64", "exe"); got != "desktop exe" {
+		t.Errorf("Desktop pinned: %q, want Desktop's", got)
+	}
+	if n := g.hits["/repos/neodeskapp/neodesk-client/releases"]; n != 0 {
+		t.Errorf("the release list was asked %d times with Desktop pinned", n)
 	}
 }
