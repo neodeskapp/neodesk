@@ -100,7 +100,13 @@ NEODESK_RAW_BASE="$OLD_RAW_BASE" bash "$WORK/old-docker.sh" install --dir "$DIR"
     > "$WORK/old-install.log" 2>&1 || fail "the install of $OLD_TAG failed: $(tail -n 30 "$WORK/old-install.log")"
 [ "$(data_mount)" = /opt/rustdesk ] || fail "$OLD_TAG mounts its data at $(data_mount)"
 key=$(in_container 'cat /opt/rustdesk/id_ed25519.pub') || fail "$OLD_TAG has no public key"
-files=$(in_container 'cd /opt/rustdesk && sha256sum id_ed25519 .api_key .remote_target_vault_key db_v2.sqlite3 | cut -c1-64')     || fail "$OLD_TAG lacks one of its key, API key, vault key and database"
+# The keys are compared by their bytes. The database is compared by its
+# accounts: the server of this checkout adds its tables at its first start,
+# and SQLite writes them from its log into the file when the last
+# connection closes, so the file's bytes change at a clean stop
+files=$(in_container 'cd /opt/rustdesk && sha256sum id_ed25519 .api_key .remote_target_vault_key | cut -c1-64')     || fail "$OLD_TAG lacks one of its key, API key and vault key"
+accounts() { in_container "sqlite3 $1/db_v2.sqlite3 'SELECT id, username, password_hash FROM users ORDER BY id'" | sha256sum | cut -c1-64; }
+accounts_before=$(accounts /opt/rustdesk) || fail "$OLD_TAG's database cannot be read"
 users=$(in_container 'sqlite3 /opt/rustdesk/db_v2.sqlite3 "SELECT COUNT(*) FROM users"') || fail "$OLD_TAG's database cannot be read"
 in_container 'echo before > /opt/rustdesk/marker' || fail "the data volume of $OLD_TAG cannot be written"
 [ -n "$key" ] && [ "$users" -ge 1 ] || fail "the install of $OLD_TAG has no key or no account"
@@ -117,8 +123,9 @@ sed -i 's/^NEODESK_IMAGE_TAG=.*/NEODESK_IMAGE_TAG=local/' "$DIR/.env"
 wait_up || fail "the image of this checkout under $OLD_TAG's compose file did not come up: $(docker logs --tail 40 neodesk 2>&1)"
 [ "$(data_mount)" = /opt/rustdesk ] || fail "$OLD_TAG's compose file mounts the data at $(data_mount)"
 [ "$(in_container 'cat /opt/rustdesk/id_ed25519.pub')" = "$key" ] || fail "the image under $OLD_TAG's compose file has another key"
-[ "$(in_container 'cd /opt/rustdesk && sha256sum id_ed25519 .api_key .remote_target_vault_key db_v2.sqlite3 | cut -c1-64')" = "$files" ] \
-    || fail "under $OLD_TAG's compose file the key, the API key, the vault key or the database changed"
+[ "$(in_container 'cd /opt/rustdesk && sha256sum id_ed25519 .api_key .remote_target_vault_key | cut -c1-64')" = "$files" ] \
+    || fail "under $OLD_TAG's compose file the key, the API key or the vault key changed"
+[ "$(accounts /opt/rustdesk)" = "$accounts_before" ] || fail "under $OLD_TAG's compose file the accounts in the database changed"
 if in_container 'test -e /opt/neodesk/data/id_ed25519 || test -e /opt/neodesk/data/db_v2.sqlite3'; then
     fail "under $OLD_TAG's compose file the server made a key or database outside the data volume"
 fi
@@ -183,8 +190,9 @@ if curl -fs -o /dev/null --max-time 3 http://127.0.0.1:5000/health; then fail "s
 [ "$(data_mount)" = /opt/neodesk/data ] || fail "after the update the data volume is mounted at $(data_mount)"
 if in_container 'test -e /opt/rustdesk || test -L /opt/rustdesk'; then fail "after the update the container has something at /opt/rustdesk"; fi
 [ "$(in_container 'cat /opt/neodesk/data/id_ed25519.pub')" = "$key" ] || fail "the update changed the server's key"
-[ "$(in_container 'cd /opt/neodesk/data && sha256sum id_ed25519 .api_key .remote_target_vault_key db_v2.sqlite3 | cut -c1-64')" = "$files" ] \
-    || fail "the key, the API key, the vault key or the database changed at the update"
+[ "$(in_container 'cd /opt/neodesk/data && sha256sum id_ed25519 .api_key .remote_target_vault_key | cut -c1-64')" = "$files" ] \
+    || fail "the key, the API key or the vault key changed at the update"
+[ "$(accounts /opt/neodesk/data)" = "$accounts_before" ] || fail "the accounts in the database changed at the update"
 [ "$(in_container 'sqlite3 /opt/neodesk/data/db_v2.sqlite3 "SELECT COUNT(*) FROM users"')" = "$users" ] || fail "the accounts changed at the update"
 [ "$(in_container 'cat /opt/neodesk/data/marker')" = before ] || fail "a file of the data volume is gone after the update"
 if grep -q '^NEODESK_DATA_PATH=' "$DIR/.env"; then fail "the image of this checkout got NEODESK_DATA_PATH: $(grep NEODESK_DATA_PATH "$DIR/.env")"; fi
