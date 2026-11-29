@@ -517,6 +517,7 @@ func (s *Server) Start(ctx context.Context) error {
 	go s.heartbeatCleaner()
 	go s.cleanupTCPPunchConns()
 	s.startPeerIDChangeListener()
+	s.startApprovalListener()
 	s.maybeWarnSharedNATRelayDisabled()
 
 	return nil

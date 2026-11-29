@@ -30,7 +30,10 @@ const (
 	EventBlocklistRemove   EventType = "blocklist_remove"
 	EventServerStats       EventType = "server_stats"
 	EventEnrollmentPending EventType = "enrollment_pending"
-	EventHelpRequest       EventType = "help_request"
+	// EventDeviceApproved: a pending device was let in (console approval,
+	// a deploy token, a join request), with its id in "device_id"
+	EventDeviceApproved EventType = "device_approved"
+	EventHelpRequest    EventType = "help_request"
 	// EventDeviceCredentialsEnded: a device's token was revoked or
 	// replaced, its key replaced or the device banned; data "id" names the
 	// device when it is known. The console closes the device's chat
