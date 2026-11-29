@@ -1103,12 +1103,17 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	}
 
 	log.Printf("[signal] PunchHoleRequest from %s for target %s", raddr, targetID)
+	if s.punchKeyRefused(msg, raddr, false) {
+		s.sendUDP(licenceMismatchResponse(), raddr)
+		return
+	}
 
 	initiatorID, ok := s.requireAuthorizedInitiator(raddr, targetID, msg.GetToken(), msg.GetUdpPort())
 	if !ok {
 		s.sendUDP(s.punchHoleUnauthorizedResponse(), raddr)
 		return
 	}
+	s.notePunchKey(msg, initiatorID, false)
 	policy := s.sessionPolicy(msg.GetToken(), raddr, false, msg.GetConnType())
 	s.limitToQuickSupport(&policy, targetID, msg.GetConnType())
 	if policy.refusal != "" {
@@ -1341,11 +1346,15 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 	}
 
 	log.Printf("[signal] PunchHoleRequest (TCP) from %s for target %s", raddr, targetID)
+	if s.punchKeyRefused(msg, raddr, panel) {
+		return licenceMismatchResponse()
+	}
 
 	initiatorID, ok := s.authorizeInitiator(raddr, targetID, msg.GetToken(), msg.GetUdpPort(), panel)
 	if !ok {
 		return s.punchHoleUnauthorizedResponse()
 	}
+	s.notePunchKey(msg, initiatorID, panel)
 	policy := s.sessionPolicy(msg.GetToken(), raddr, panel, msg.GetConnType())
 	s.limitToQuickSupport(&policy, targetID, msg.GetConnType())
 	if policy.refusal != "" {
