@@ -361,7 +361,7 @@
 				>{checking ? t('auditforward.chain_checking') : t('auditforward.chain_check')}</Button
 			>
 		</div>
-		<div aria-live="polite">
+		<div class="chain-result" aria-live="polite">
 			{#if checkError !== null}
 				<Notice tone="danger" message={t('auditforward.chain_failed', { reason: checkError })} />
 			{:else if report && report.ok}
@@ -452,6 +452,14 @@
 	}
 	.read {
 		margin: 0;
+	}
+	.chain-result {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	.chain-result:empty {
+		display: none;
 	}
 	.chain-actions {
 		display: flex;

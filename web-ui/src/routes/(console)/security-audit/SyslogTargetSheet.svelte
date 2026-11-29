@@ -231,6 +231,7 @@
 								<li>
 									<Checkbox
 										label={eventLabel(type, t)}
+										hint={type === AUDIT_EVENT ? t('auditforward.event_audit_entry_hint') : undefined}
 										checked={form.values.events.includes(type)}
 										onchange={(e) => toggle(type, (e.currentTarget as HTMLInputElement).checked)}
 									/>
