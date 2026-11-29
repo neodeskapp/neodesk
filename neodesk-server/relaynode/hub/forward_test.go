@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"io"
 	"net"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -283,12 +284,24 @@ func TestForwardsAreLimitedPerClientIP(t *testing.T) {
 	if _, f := openForward(t, h, pin, cert, wire.ServiceSignal, "10.3.0.6:5000"); f.Type != wire.TypeForwardOK {
 		t.Fatalf("another IP of the node: %s", f.Type)
 	}
-	e, err := rec.Wait("relay_node.forwards", 2*time.Second)
-	if err != nil {
-		t.Fatal(err)
+	// The hub writes a summary every AuditInterval: the streams can fall
+	// into two of them, so the counts are added up until they are all there
+	var signal, refused int
+	deadline := time.Now().Add(2 * time.Second)
+	for signal < 3 || refused < 1 {
+		e, err := rec.Wait("relay_node.forwards", time.Until(deadline))
+		if err != nil {
+			t.Fatalf("%v; seen %d signal streams and %d refused", err, signal, refused)
+		}
+		if e.Fields["node_id"] != id {
+			t.Fatalf("audit %v", e.Fields)
+		}
+		n, _ := strconv.Atoi(e.Fields["tcp_signal"])
+		r, _ := strconv.Atoi(e.Fields["refused_rate_limited"])
+		signal, refused = signal+n, refused+r
 	}
-	if e.Fields["node_id"] != id || e.Fields["tcp_signal"] != "3" || e.Fields["refused_rate_limited"] != "1" {
-		t.Fatalf("audit %v", e.Fields)
+	if signal != 3 || refused != 1 {
+		t.Fatalf("audited %d signal streams and %d refused, want 3 and 1", signal, refused)
 	}
 }
 
