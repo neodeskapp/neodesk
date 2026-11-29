@@ -4069,11 +4069,12 @@
     "logo_dark": "Koyu arka planlar için logo",
     "logo_dark_hint": "Arka planın koyu olduğu yerlerde gösterilir. Yoksa logonuz kullanılır.",
     "icon": "Kare simge",
-    "icon_hint": "Tarayıcı sekmesi simgesi ve uygulama simgesi olarak kullanılır. Kare bir PNG veya SVG.",
+    "icon_hint": "Tarayıcı sekmesi simgesi olarak kullanılır. Kare bir PNG veya SVG. En fazla 512 KiB boyutundaki bir PNG, masaüstü istemcisinin uygulama simgesi de olur.",
     "mail_logo": "E-postalar için logo",
     "mail_logo_hint": "PNG, JPEG veya GIF. Yoksa logonuz kullanılır.",
     "remove_picture": "Resmi kaldır",
-    "client_logo_unfit": "Masaüstü istemcisi en fazla 512 KiB boyutunda PNG, JPEG veya WebP alır. Geçerli logosunu korur."
+    "client_logo_unfit": "Masaüstü istemcisi en fazla 512 KiB boyutunda PNG, JPEG veya WebP alır. Geçerli logosunu korur.",
+    "client_icon_unfit": "Masaüstü istemcisi simge olarak en fazla 512 KiB boyutunda bir PNG alır. Geçerli simgesini korur."
   },
   "device_detail": {
     "tab_overview": "Genel Bakış",

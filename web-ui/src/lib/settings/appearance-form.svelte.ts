@@ -32,7 +32,7 @@ import {
 	type BrandingAnswer,
 	type Readability
 } from '#lib/api/settings.ts';
-import { checkLogo, logoFromDataUrl } from '#lib/clients/branding.ts';
+import { checkLogo, fitsClientIcon, logoFromDataUrl } from '#lib/clients/branding.ts';
 import { SvelteSet } from 'svelte/reactivity';
 import { ApiError } from '#lib/api/client.ts';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -78,13 +78,16 @@ const NO_UPLOADS = { logoUpload: '', logoDarkUpload: '', iconUpload: '', mailLog
 
 /**
  * What the client app's part takes from the appearance's fields: the
- * product name and the accent colour when they changed, and a new logo
- * when it fits the client (PNG, JPEG or WebP of at most 512 KiB).
+ * product name and the accent colour when they changed, a new logo when
+ * it fits the client (PNG, JPEG or WebP of at most 512 KiB), a new icon
+ * when it does (PNG of at most 512 KiB), and the removal of the icon.
  */
 export interface MergedClient {
 	company_name?: string;
 	accent_color?: string;
 	logo?: { mime: string; data_base64: string };
+	icon?: { mime: string; data_base64: string };
+	clear_icon?: true;
 }
 
 /** Whether a logo file can be the client app's logo too (the client branding's own limits) */
@@ -379,6 +382,12 @@ export class AppearanceForm {
 		return !!logo && !!this.#extra && !fitsClient(logo);
 	}
 
+	/** An icon file waits for Save that the client app cannot take: it keeps its own icon */
+	get iconUnfitForClient(): boolean {
+		const icon = this.pending('iconUrl');
+		return !!icon && !!this.#extra && !fitsClientIcon(icon);
+	}
+
 	/**
 	 * Upload a background picture. It is stored on the server and becomes
 	 * the field's value, saved with the next Save; the picture kind is set
@@ -448,6 +457,11 @@ export class AppearanceForm {
 		// A file picked before the logo became a text, an icon or SVG code is no logo of the brand
 		if (logo && fitsClient(logo) && values.logoType === 'image')
 			out.logo = logoFromDataUrl(await readDataUrl(logo), logo.type);
+		const icon = this.pending('iconUrl');
+		if (icon && fitsClientIcon(icon)) out.icon = logoFromDataUrl(await readDataUrl(icon), icon.type);
+		// Remove picture and Save: the client app loses the icon too, when it has one
+		else if (!icon && changed('iconUrl') && !values.iconUrl && values[`${this.#extra.prefix}icon`])
+			out.clear_icon = true;
 		return out;
 	}
 

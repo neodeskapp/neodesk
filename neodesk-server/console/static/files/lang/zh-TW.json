@@ -4084,11 +4084,12 @@
     "logo_dark": "深色背景用標誌",
     "logo_dark_hint": "在深色背景上顯示。未設定時使用您的標誌。",
     "icon": "方形圖示",
-    "icon_hint": "用作瀏覽器分頁圖示和應用程式圖示。方形 PNG 或 SVG。",
+    "icon_hint": "用作瀏覽器分頁圖示。方形 PNG 或 SVG。不超過 512 KiB 的 PNG 也會成為桌面用戶端的應用程式圖示。",
     "mail_logo": "郵件用標誌",
     "mail_logo_hint": "PNG、JPEG 或 GIF。未設定時使用您的標誌。",
     "remove_picture": "移除圖片",
-    "client_logo_unfit": "桌面用戶端接受不超過 512 KiB 的 PNG、JPEG 或 WebP。它會保留目前的標誌。"
+    "client_logo_unfit": "桌面用戶端接受不超過 512 KiB 的 PNG、JPEG 或 WebP。它會保留目前的標誌。",
+    "client_icon_unfit": "桌面用戶端接受不超過 512 KiB 的 PNG 作為圖示。它會保留目前的圖示。"
   },
   "device_detail": {
     "tab_overview": "概覽",

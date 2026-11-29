@@ -4063,11 +4063,12 @@
     "logo_dark": "Logo voor donkere achtergronden",
     "logo_dark_hint": "Wordt getoond waar de achtergrond donker is. Zonder dit logo wordt je logo gebruikt.",
     "icon": "Vierkant pictogram",
-    "icon_hint": "Wordt gebruikt als pictogram van het browsertabblad en van de app. Een vierkante PNG of SVG.",
+    "icon_hint": "Wordt gebruikt als pictogram van het browsertabblad. Een vierkante PNG of SVG. Een PNG tot 512 KiB is ook het app-pictogram van de desktopclient.",
     "mail_logo": "Logo voor e-mails",
     "mail_logo_hint": "PNG, JPEG of GIF. Zonder dit logo wordt je logo gebruikt.",
     "remove_picture": "Afbeelding verwijderen",
-    "client_logo_unfit": "De desktopclient neemt PNG, JPEG of WebP tot 512 KiB. Hij houdt zijn huidige logo."
+    "client_logo_unfit": "De desktopclient neemt PNG, JPEG of WebP tot 512 KiB. Hij houdt zijn huidige logo.",
+    "client_icon_unfit": "De desktopclient neemt als pictogram een PNG tot 512 KiB. Hij houdt zijn huidige pictogram."
   },
   "device_detail": {
     "tab_overview": "Overzicht",

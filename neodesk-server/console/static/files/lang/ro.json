@@ -4069,11 +4069,12 @@
     "logo_dark": "Logo pentru fundaluri închise",
     "logo_dark_hint": "Afișat acolo unde fundalul este închis. Fără el se folosește logoul dvs.",
     "icon": "Pictogramă pătrată",
-    "icon_hint": "Folosită ca pictogramă a filei de browser și a aplicației. Un PNG sau SVG pătrat.",
+    "icon_hint": "Folosită ca pictogramă a filei de browser. Un PNG sau SVG pătrat. Un PNG de cel mult 512 KiB este și pictograma clientului desktop.",
     "mail_logo": "Logo pentru e-mailuri",
     "mail_logo_hint": "PNG, JPEG sau GIF. Fără el se folosește logoul dvs.",
     "remove_picture": "Elimină imaginea",
-    "client_logo_unfit": "Clientul desktop acceptă PNG, JPEG sau WebP de cel mult 512 KiB. Își păstrează logoul actual."
+    "client_logo_unfit": "Clientul desktop acceptă PNG, JPEG sau WebP de cel mult 512 KiB. Își păstrează logoul actual.",
+    "client_icon_unfit": "Clientul desktop acceptă ca pictogramă un PNG de cel mult 512 KiB. Își păstrează pictograma actuală."
   },
   "device_detail": {
     "tab_overview": "Prezentare generală",
