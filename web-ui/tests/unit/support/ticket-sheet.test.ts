@@ -99,6 +99,49 @@ describe('a ticket from a computer', () => {
 	});
 });
 
+describe('a ticket a mail opened', () => {
+	test('the sender, their replies and files read "by mail", and the composer says who gets the comment', async () => {
+		vi.stubGlobal('fetch', async () => {
+			const ticket = {
+				id: 6,
+				title: 'VPN',
+				status: 'open',
+				priority: 'medium',
+				source: 'mail',
+				reporter: 'Erika Muster',
+				requester_email: 'erika@example.com',
+				created_by: 'mail:erika@example.com',
+				comments: [
+					{
+						id: 1,
+						author: 'Erika Muster',
+						body: 'Still broken',
+						from: 'mail',
+						created_at: '2026-11-27 10:00:00'
+					},
+					{ id: 2, author: 'demo', body: 'Looking', from: 'staff', created_at: '2026-11-27 10:05:00' }
+				],
+				attachments: [{ id: 8, filename: 'screenshot.png', size_bytes: 900, uploaded_by: 'Erika Muster' }]
+			};
+			return new Response(JSON.stringify(ticket), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			});
+		});
+		signIn('operator', ['device.view', 'device.edit']);
+		render(TicketSheet, { ...props, id: 6 });
+		await vi.waitFor(() => expect(screen.queryByText('Still broken')).not.toBeNull());
+		// Created by and the reply; the file's line holds it too
+		expect(screen.getAllByText('tickets.by_mail_named').length).toBe(2);
+		expect(screen.getByText(/screenshot\.png/).closest('a')?.textContent).toContain('tickets.by_mail_named');
+		expect(screen.queryByText(/mail:erika@example\.com/)).toBeNull();
+		expect(screen.getByRole('link', { name: 'erika@example.com' }).getAttribute('href')).toBe(
+			'mailto:erika@example.com'
+		);
+		expect(screen.queryByText('tickets.mail_hint')).not.toBeNull();
+	});
+});
+
 describe('an internal note', () => {
 	test('the comma after the time sits with the time, not a gap away', async () => {
 		vi.stubGlobal('fetch', async () => {

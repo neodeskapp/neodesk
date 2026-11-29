@@ -6,7 +6,11 @@ import {
 	computerMark,
 	countByStatus,
 	createdIsOld,
+	fileByMail,
 	filterTickets,
+	fromMail,
+	mailMark,
+	mailNames,
 	isFiltered,
 	fromComputer,
 	isOverdue,
@@ -318,5 +322,61 @@ describe('ticket API', () => {
 		});
 		expect(id).toBe(8);
 		expect(body).toEqual({ title: 'x', description: '', priority: 'low', category: 'general' });
+	});
+});
+
+describe('a ticket a mail opened', () => {
+	const text = { named: 'Opened by mail from {name} ({address})', unnamed: 'Opened by mail from {address}' };
+
+	test('the schema keeps the address of the person who wrote in', () => {
+		const t = v.parse(TicketSchema, {
+			id: 9,
+			title: 'VPN',
+			source: 'mail',
+			reporter: 'Erika Muster',
+			requester_email: 'erika@example.com',
+			created_by: 'mail:erika@example.com'
+		});
+		expect(t).toMatchObject({
+			source: 'mail',
+			reporter: 'Erika Muster',
+			requester_email: 'erika@example.com'
+		});
+		expect(v.parse(TicketSchema, { id: 10, title: 'Old' }).requester_email).toBe('');
+	});
+
+	test('says who sent it and from which address', () => {
+		const t = ticket(9, { source: 'mail', reporter: 'Erika Muster', requester_email: 'erika@example.com' });
+		expect(fromMail(t)).toBe(true);
+		expect(mailMark(t, text)).toBe('Opened by mail from Erika Muster (erika@example.com)');
+	});
+
+	test('a mail without a name has the address once', () => {
+		const t = ticket(9, {
+			source: 'mail',
+			reporter: 'erika@example.com',
+			requester_email: 'erika@example.com'
+		});
+		expect(mailMark(t, text)).toBe('Opened by mail from erika@example.com');
+	});
+
+	test("other tickets get no line, a computer's ticket neither", () => {
+		expect(mailMark(ticket(1), text)).toBeNull();
+		expect(mailMark(ticket(2, { source: 'device', reporter: 'Erika' }), text)).toBeNull();
+	});
+
+	test('files that came with a mail are told by the names that wrote in by mail', () => {
+		const names = mailNames({
+			source: 'mail',
+			reporter: 'Erika Muster',
+			comments: [
+				{ from: 'mail', author: 'Max Muster' },
+				{ from: 'staff', author: 'admin' }
+			]
+		});
+		expect([...names]).toEqual(['Erika Muster', 'Max Muster']);
+		expect(fileByMail({ uploaded_by: 'Max Muster' }, names)).toBe(true);
+		expect(fileByMail({ uploaded_by: 'admin' }, names)).toBe(false);
+		expect([...mailNames({ source: 'staff', reporter: 'Erika Muster', comments: [] })]).toEqual([]);
 	});
 });
