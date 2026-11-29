@@ -57,6 +57,7 @@
 	import { liveUpdates } from '#lib/state/live-updates.svelte.ts';
 	import LiveStatus from '#lib/ui/LiveStatus.svelte';
 	import ViewingAsBanner from './ViewingAsBanner.svelte';
+	import DemoBanner from '#lib/demo/DemoBanner.svelte';
 	import { viewedName, viewingTitle } from './viewing-as.ts';
 	import { onImpersonationChange } from '#lib/api/impersonation.ts';
 
@@ -243,7 +244,7 @@
 	{#if session.emergencyMode}
 		<div class="emergency-banner" role="alert">{t('auth.emergency_mode_banner')}</div>
 	{/if}
-	{#if session.impersonation}<ViewingAsBanner />{/if}
+	{#if session.impersonation}<ViewingAsBanner />{:else if __ND_DEMO__}<DemoBanner />{/if}
 	<div class={['shell', sessionPage && 'is-session']}>
 		<Sidebar
 			bind:element={sidebar}
@@ -326,11 +327,15 @@
 		background: var(--bg);
 		color: var(--text);
 	}
-	/* A session's page is as high as the window: the viewer fills it, nothing scrolls */
+	/* A session's page is as high as the window below the Sign in as or demo bar: the viewer fills it, nothing scrolls */
 	.shell.is-session {
-		height: 100vh;
-		height: 100dvh;
+		height: calc(100vh - var(--viewing-banner-h, 0px));
+		height: calc(100dvh - var(--viewing-banner-h, 0px));
 		overflow: hidden;
+	}
+	/* The session's shell is its own scroll box and already starts below the bar: the top bar sticks at its top */
+	.shell.is-session :global(.shell-topbar) {
+		top: 0;
 	}
 	.shell-main {
 		display: flex;
