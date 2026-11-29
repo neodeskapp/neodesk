@@ -7,27 +7,34 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // brandingAnswer is GET /api/settings/branding: the flat settings, the
-// nested appearance model made from them, the readability checks and the
-// revision.
+// nested appearance model made from them, the readability checks, the
+// revision, the branding mode and whether this server may hide the
+// "Powered by NeoDesk" badge (gate.HidePoweredBy), which decides whether
+// the settings page shows the two switches of the badge.
 type brandingAnswer struct {
-	Success     bool             `json:"success"`
-	Data        *branding.Object `json:"data"`
-	Appearance  *branding.Object `json:"appearance"`
-	Readability *branding.Object `json:"readability"`
-	Revision    string           `json:"revision"`
+	Success          bool             `json:"success"`
+	Data             *branding.Object `json:"data"`
+	Appearance       *branding.Object `json:"appearance"`
+	Readability      *branding.Object `json:"readability"`
+	Revision         string           `json:"revision"`
+	Mode             string           `json:"mode"`
+	CanHidePoweredBy bool             `json:"canHidePoweredBy"`
 }
 
 // appearanceAnswer is GET /api/settings/appearance: the same with the model
 // first.
 type appearanceAnswer struct {
-	Success     bool             `json:"success"`
-	Data        *branding.Object `json:"data"`
-	Flat        *branding.Object `json:"flat"`
-	Readability *branding.Object `json:"readability"`
-	Revision    string           `json:"revision"`
+	Success          bool             `json:"success"`
+	Data             *branding.Object `json:"data"`
+	Flat             *branding.Object `json:"flat"`
+	Readability      *branding.Object `json:"readability"`
+	Revision         string           `json:"revision"`
+	Mode             string           `json:"mode"`
+	CanHidePoweredBy bool             `json:"canHidePoweredBy"`
 }
 
 // serverError is the answer of a read that failed: 500 with the
@@ -57,7 +64,8 @@ func (h *handlers) getBranding(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Get branding", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, brandingAnswer{Success: true, Data: flat, Appearance: model, Readability: readability, Revision: h.d.Branding.Revision()})
+	kit.JSON(w, r, http.StatusOK, brandingAnswer{Success: true, Data: flat, Appearance: model, Readability: readability, Revision: h.d.Branding.Revision(),
+		Mode: h.d.Branding.Mode(), CanHidePoweredBy: gate.HidePoweredBy()})
 }
 
 // getAppearance answers GET /api/settings/appearance, the versioned
@@ -68,7 +76,8 @@ func (h *handlers) getAppearance(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Get appearance", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, appearanceAnswer{Success: true, Data: model, Flat: flat, Readability: readability, Revision: h.d.Branding.Revision()})
+	kit.JSON(w, r, http.StatusOK, appearanceAnswer{Success: true, Data: model, Flat: flat, Readability: readability, Revision: h.d.Branding.Revision(),
+		Mode: h.d.Branding.Mode(), CanHidePoweredBy: gate.HidePoweredBy()})
 }
 
 // listBackgrounds answers GET /api/settings/branding/backgrounds: the
@@ -196,11 +205,11 @@ func (h *handlers) themeCSS(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteBody(w, r, http.StatusOK, "", []byte(css))
 }
 
-// favicon answers GET /branding/favicon.svg: the administrator's own
-// favicon, else the NeoDesk mark, cached for five minutes. The answer
-// is an SVG document from the console's address, so the console's policy
-// gets the directive sandbox: nothing in the document runs, even when
-// someone opens the address itself.
+// favicon answers GET /branding/favicon.svg: the square icon of a custom
+// branding (iconUrl, a PNG or SVG upload) with its own content type, else
+// the administrator's own favicon SVG, else the NeoDesk mark, cached for
+// five minutes. The console's policy gets the directive sandbox: nothing
+// in an SVG document runs, even when someone opens the address itself.
 func (h *handlers) favicon(w http.ResponseWriter, r *http.Request) {
 	policy := w.Header().Get("Content-Security-Policy")
 	if policy != "" {
@@ -208,5 +217,12 @@ func (h *handlers) favicon(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Security-Policy", policy+"sandbox")
 	w.Header().Set("Cache-Control", "public, max-age=300")
+	if icon, contentType, ok := h.d.Branding.Icon(); ok {
+		if contentType == "image/svg+xml" {
+			contentType += "; charset=utf-8"
+		}
+		httpx.WriteBody(w, r, http.StatusOK, contentType, icon)
+		return
+	}
 	httpx.WriteBody(w, r, http.StatusOK, "image/svg+xml; charset=utf-8", []byte(h.d.Branding.GenerateFavicon()))
 }

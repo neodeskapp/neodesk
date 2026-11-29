@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,8 +20,19 @@ import (
 )
 
 // newService is a service on db with the console's files from
-// testdata/console and a fixed clock.
+// testdata/console and a fixed clock, pinned to custom mode, so what a
+// test saves is in effect. A save never switches the mode; the tests of
+// the mode itself use newModeService.
 func newService(t testing.TB, db *store.DB) *Service {
+	t.Helper()
+	s := newModeService(t, db)
+	s.pinned = brandmode.Custom
+	return s
+}
+
+// newModeService is newService with the mode read from and written to the
+// database, as on a server.
+func newModeService(t testing.TB, db *store.DB) *Service {
 	t.Helper()
 	opts := fixtureOptions(t.TempDir())
 	opts.DB = db
@@ -1518,7 +1530,7 @@ func TestHelpersForRoutes(t *testing.T) {
 // the branding (auth.routes.js:91, console.routes.js:94 and :245).
 func TestSignInAndBootstrapBranding(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		s := newService(t, db)
+		s := newModeService(t, db)
 		ctx := context.Background()
 
 		// before the first load and on an untouched console: the defaults,
@@ -1527,10 +1539,10 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 			if loaded {
 				s.LoadBranding(ctx)
 			}
-			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":true}` {
+			if got := Stringify(s.SignInBranding()); got != `{"logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoDarkUrl":"","logoText":"","logoTextAccent":"","loginTitle":"","loginSubtitle":"","loginPromoMode":"classic","loginSlides":[],"footerText":"","showPoweredBy":true}` {
 				t.Errorf("sign-in branding of an untouched console (loaded %v): %s", loaded, got)
 			}
-			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":true,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
+			want := `{"appName":"NeoDesk","appDescription":"NeoDesk Server Management","themeMode":"system","logoType":"default","logoIcon":"dns","logoSvg":"","logoUrl":"","logoDarkUrl":"","logoText":"","logoTextAccent":"","footerText":"","showPoweredBy":true,"mode":"neodesk","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
 			if got := Stringify(s.BootstrapBranding("Configured")); got != want {
 				t.Errorf("bootstrap branding of an untouched console (loaded %v):\n got  %s\n want %s", loaded, got, want)
 			}
@@ -1547,20 +1559,23 @@ func TestSignInAndBootstrapBranding(t *testing.T) {
 
 		updates := mustParse(t, `{
 			"appName": "Acme Remote", "appDescription": "", "themeMode": "light", "logoType": "text", "logoText": "Acme", "logoTextAccent": "Remote",
-			"logoSvg": "<svg><rect/></svg>", "logoUrl": "/uploads/logo-1.png", "logoIcon": "", "loginTitle": "Welcome", "loginSubtitle": "Sign in",
+			"logoSvg": "<svg><rect/></svg>", "logoUrl": "/uploads/logo-1.png", "logoDarkUrl": "/uploads/logo-2.png", "logoIcon": "", "loginTitle": "Welcome", "loginSubtitle": "Sign in",
 			"footerText": "(c) Acme", "showPoweredBy": "false", "loginPromoMode": "slides",
 			"loginSlides": [{"id": "one", "slideKey": "free", "imageUrl": "/uploads/bg-1.jpg", "title": "T", "body": "B", "overlay": "12.5"}, {"imageUrl": "https://example.com/a.jpg"}]
 		}`)
 		if err := s.SaveBranding(ctx, updates); err != nil {
 			t.Fatal(err)
 		}
-		wantSignIn := `{"logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","loginTitle":"Welcome","loginSubtitle":"Sign in","loginPromoMode":"slides",` +
+		if err := s.SetMode(ctx, brandmode.Custom); err != nil {
+			t.Fatal(err)
+		}
+		wantSignIn := `{"logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoDarkUrl":"/uploads/logo-2.png","logoText":"Acme","logoTextAccent":"Remote","loginTitle":"Welcome","loginSubtitle":"Sign in","loginPromoMode":"slides",` +
 			`"loginSlides":[{"id":"one","slideKey":"free","imageUrl":"/uploads/bg-1.jpg","title":"T","body":"B","overlay":12.5},{"id":"slide-2","slideKey":"","imageUrl":"https://example.com/a.jpg","title":"","body":"","overlay":0}],` +
 			`"footerText":"(c) Acme","showPoweredBy":true}` // the line is not this server's to turn off
 		if got := Stringify(s.SignInBranding()); got != wantSignIn {
 			t.Errorf("sign-in branding:\n got  %s\n want %s", got, wantSignIn)
 		}
-		wantBoot := `{"appName":"Acme Remote","appDescription":"","themeMode":"light","logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoText":"Acme","logoTextAccent":"Remote","footerText":"(c) Acme","showPoweredBy":true,"mode":"custom","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
+		wantBoot := `{"appName":"Acme Remote","appDescription":"","themeMode":"light","logoType":"text","logoIcon":"","logoSvg":"<svg><rect/></svg>","logoUrl":"/uploads/logo-1.png","logoDarkUrl":"/uploads/logo-2.png","logoText":"Acme","logoTextAccent":"Remote","footerText":"(c) Acme","showPoweredBy":true,"mode":"custom","canHidePoweredBy":false,"revision":"` + s.Revision() + `"}`
 		if got := Stringify(s.BootstrapBranding("Configured")); got != wantBoot {
 			t.Errorf("bootstrap branding:\n got  %s\n want %s", got, wantBoot)
 		}

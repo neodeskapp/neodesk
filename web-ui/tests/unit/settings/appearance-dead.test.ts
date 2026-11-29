@@ -1,8 +1,9 @@
 /**
- * Appearance: no control for a setting nothing reads (BUGS L360, L371).
- * Glass surfaces wrote style variables no console style reads, and the
- * application description showed only in the tab's own preview. The
- * form neither offers nor sends them.
+ * Appearance: no control for a setting nothing reads (BUGS L360). Glass
+ * surfaces wrote style variables no console style reads: the form neither
+ * offers nor sends them. The application description (L371) has a row
+ * again since the hoster branding: the console's pages carry it as their
+ * description.
  */
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
@@ -18,7 +19,8 @@ vi.mock('#lib/api/settings.ts', async (orig) => ({
 			glassColor: '#102030',
 			bgType: 'none'
 		},
-		readability: null
+		readability: null,
+		mode: 'custom'
 	})),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),
@@ -42,15 +44,17 @@ afterEach(() => {
 });
 
 describe('appearance controls without an effect', () => {
-	test('no glass surfaces and no application description, in the form or in the save', async () => {
+	test('no glass surfaces in the form or in the save; the description is a field', async () => {
 		const user = userEvent.setup();
 		render(BrandingTab);
+		await vi.waitFor(() =>
+			expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull()
+		);
 		const name = await screen.findByLabelText('branding.app_name');
 		await vi.waitFor(() => expect(name).toHaveValue('Desk'));
 		expect(document.getElementById('glass-enabled')).toBeNull();
 		expect(document.getElementById('glass-color')).toBeNull();
-		expect(document.getElementById('brand-description')).toBeNull();
-		expect(screen.queryByText('Old text')).toBeNull();
+		expect(screen.getByLabelText('branding.description')).toHaveValue('Old text');
 
 		await user.clear(name);
 		await user.type(name, 'Help desk');
@@ -58,7 +62,8 @@ describe('appearance controls without an effect', () => {
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		const sent = vi.mocked(settingsApi.saveBranding).mock.calls[0]![0] as Record<string, unknown>;
 		expect(sent.appName).toBe('Help desk');
-		for (const key of ['glassEnabled', 'glassColor', 'glassBlur', 'glassOpacity', 'appDescription']) {
+		expect(sent.appDescription).toBe('Old text');
+		for (const key of ['glassEnabled', 'glassColor', 'glassBlur', 'glassOpacity']) {
 			expect(sent).not.toHaveProperty(key);
 		}
 	}, 20_000);

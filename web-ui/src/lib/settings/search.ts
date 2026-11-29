@@ -38,6 +38,8 @@ export interface SearchContext {
 	admin?: boolean;
 	/** Super admins also find the permissions on Roles and permissions */
 	superAdmin?: boolean;
+	/** This server may hide the "Powered by NeoDesk" badge: only then its two switches are found */
+	canHidePoweredBy?: boolean;
 	current: TabId;
 	/** The language the console shows, for lower-casing */
 	locale?: string;
@@ -48,14 +50,25 @@ export const MAX_HITS = 8;
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').replace(/:$/, '').trim();
 
+/**
+ * The rows of the two switches of the "Powered by NeoDesk" badge, which
+ * Settings › Branding shows only on a server that may hide it (the
+ * server's gate, canHidePoweredBy of the bootstrap)
+ */
+export const BADGE_ROWS: ReadonlySet<string> = new Set(['show-powered', 'agent-show-powered']);
+
 /** Rows a person with these permissions can reach */
 export function visibleRows(
 	can: (p: string) => boolean,
 	rows: readonly IndexRow[] = SEARCH_INDEX,
-	superAdmin = false
+	superAdmin = false,
+	canHidePoweredBy = false
 ): IndexRow[] {
 	return rows.filter(
-		(r) => isPlace(r[0]) && (r[5] === '' || (r[5] === 'super_admin' ? superAdmin : can(r[5])))
+		(r) =>
+			isPlace(r[0]) &&
+			(canHidePoweredBy || !BADGE_ROWS.has(r[1])) &&
+			(r[5] === '' || (r[5] === 'super_admin' ? superAdmin : can(r[5])))
 	);
 }
 
@@ -78,7 +91,7 @@ export interface SettingEntry {
  * one that needs a permission it lacks, is not in the list.
  */
 export function settingEntries(
-	ctx: Pick<SearchContext, 't' | 'can' | 'admin' | 'superAdmin'>,
+	ctx: Pick<SearchContext, 't' | 'can' | 'admin' | 'superAdmin' | 'canHidePoweredBy'>,
 	rows: readonly IndexRow[] = SEARCH_INDEX
 ): SettingEntry[] {
 	const canConfig = ctx.can('server.config');
@@ -86,7 +99,12 @@ export function settingEntries(
 	const settings = clean(ctx.t('nav.settings'));
 	const seen = new Set<string>();
 	const out: SettingEntry[] = [];
-	for (const [tabName, id, labelKey, sectionKey, hintKeys] of visibleRows(ctx.can, rows, superAdmin)) {
+	for (const [tabName, id, labelKey, sectionKey, hintKeys] of visibleRows(
+		ctx.can,
+		rows,
+		superAdmin,
+		!!ctx.canHidePoweredBy
+	)) {
 		if (!isPlace(tabName) || !placeAllowed(tabName, canConfig, { admin: ctx.admin, superAdmin })) continue;
 		const label = clean(ctx.t(labelKey));
 		if (!label) continue;
@@ -125,7 +143,7 @@ export function searchSettings(
 	const words = q.split(/\s+/).filter(Boolean);
 	const seen = new Set<string>();
 	const hits: { hit: SearchHit; score: number }[] = [];
-	for (const row of visibleRows(ctx.can, rows, !!ctx.superAdmin)) {
+	for (const row of visibleRows(ctx.can, rows, !!ctx.superAdmin, !!ctx.canHidePoweredBy)) {
 		const [tabName, id, labelKey, sectionKey, hintKeys] = row;
 		if (
 			!isPlace(tabName) ||

@@ -70,7 +70,13 @@
 
 	const pages = $derived(searchPages(session.nav));
 	const settings = $derived(
-		settingEntries({ t, can, admin: isAdminRole(session.user?.role), superAdmin: session.isSuperAdmin })
+		settingEntries({
+			t,
+			can,
+			admin: isAdminRole(session.user?.role),
+			superAdmin: session.isSuperAdmin,
+			canHidePoweredBy: !!session.raw?.branding.canHidePoweredBy
+		})
 	);
 	const actions = $derived(
 		searchActions({

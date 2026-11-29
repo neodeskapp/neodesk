@@ -379,6 +379,91 @@ func customShadesCSS(colors any) string {
 	return ":root {\n" + strings.Join(lines, "\n") + "\n}\n"
 }
 
+// brandAccent is the accent colour of the stored colours
+// (colors.accentBlue) as #rrggbb, "" when there is none.
+func brandAccent(colors any) string {
+	if !Truthy(colors) {
+		return ""
+	}
+	accent := trim(toString(or(property(colors, "accentBlue"), "")))
+	if reHashHex3.MatchString(accent) {
+		accent = "#" + string([]byte{accent[1], accent[1], accent[2], accent[2], accent[3], accent[3]})
+	}
+	if !reHashHex6.MatchString(accent) {
+		return ""
+	}
+	return strings.ToLower(accent)
+}
+
+var reHashHex3 = regexp.MustCompile(`^#[0-9a-fA-F]{3}$`)
+
+// accentShades are the custom properties of an accent colour on a light
+// or a dark page: the colour, its hover shade (darker on a light page,
+// lighter on a dark one, as in the built-in palettes) and its tint.
+func accentShades(accent string, dark bool) [][2]string {
+	toward, share := 0, 0.15
+	if dark {
+		toward, share = 255, 0.2
+	}
+	out := [][2]string{{"accentBlue", accent}}
+	if hover, ok := mixHex(accent, toward, share); ok {
+		out = append(out, [2]string{"accentBlueHover", hover})
+	}
+	if muted, ok := hexToMutedRGBA(accent, 0.15); ok {
+		out = append(out, [2]string{"accentBlueMuted", muted})
+	}
+	return out
+}
+
+// brandAccentCSS lays the accent colour of the branding over the built-in
+// palettes of the light, dark and system themes. The Branding tab sets
+// one accent colour (colors.accentBlue) for the whole brand, but the
+// stored colours used to apply only with the custom theme, so a brand's
+// accent never reached the buttons of a console on light, dark or system.
+// The custom theme has its own rules (customShadesCSS).
+//
+// The text on the accent (--on-accent) is black or white, whichever reads
+// better on it: the dark theme's own is dark, for NeoDesk's light blue,
+// and a darker brand colour needs white. html:root[data-theme] outweighs
+// the console's :root[data-theme='dark'], which comes after this sheet,
+// and gives way to the more contrast settings, which name more.
+func brandAccentCSS(themeMode string, colors any) string {
+	accent := brandAccent(colors)
+	if accent == "" {
+		return ""
+	}
+	vars := map[string]string{"accentBlue": "--accent-blue", "accentBlueHover": "--accent-blue-hover", "accentBlueMuted": "--accent-blue-muted"}
+	block := func(dark bool) string {
+		var lines []string
+		for _, shade := range accentShades(accent, dark) {
+			lines = append(lines, "    "+vars[shade[0]]+": "+shade[1]+";")
+		}
+		return ":root {\n" + strings.Join(lines, "\n") + "\n}\n"
+	}
+	onAccent := "html:root[data-theme] {\n    --on-accent: " + textOnColor(accent) + ";\n}\n"
+	switch themeMode {
+	case "dark":
+		return block(true) + onAccent
+	case "system":
+		return block(false) + "@media (prefers-color-scheme: dark) {\n" + block(true) + "}\n" + onAccent
+	}
+	return block(false) + onAccent
+}
+
+// textOnColor is black or white, whichever has the higher contrast on the
+// #rrggbb colour (WCAG).
+func textOnColor(hex string) string {
+	c, ok := hexToRGB(hex)
+	if !ok {
+		return "#ffffff"
+	}
+	l := luminance(c)
+	if (l+0.05)/0.05 >= 1.05/(l+0.05) {
+		return "#000000"
+	}
+	return "#ffffff"
+}
+
 // consoleCSS are the rules for the pages of this console. The rules Node
 // wrote (backgroundCSS, generateFontCSS) aim at the markup of the old
 // console: body.app-page, body.rd-desk-body and --font-family, which no
@@ -423,6 +508,8 @@ func consoleCSS(branding *Object) string {
 
 	if themeMode := normalizeThemeMode(get("themeMode")); themeMode == "custom" {
 		out.WriteString(customShadesCSS(get("colors")))
+	} else {
+		out.WriteString(brandAccentCSS(themeMode, get("colors")))
 	}
 
 	if font, ok := get("fontBody").(string); ok && trim(font) != "" {

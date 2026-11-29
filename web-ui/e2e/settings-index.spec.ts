@@ -19,7 +19,9 @@ import { PAGES, TABS, placeHref, type PlaceId } from '../src/lib/settings/tabs.t
 const SHOWN_LATER: Readonly<Record<string, string>> = {
 	'font-upload-name': 'Fonts to search: Upload custom',
 	'font-upload-file': 'Fonts to search: Upload custom',
-	'backup-danger': 'Backups: the first update backup'
+	'backup-danger': 'Backups: the first update backup',
+	'show-powered': 'Branding: a server that may hide the "Powered by NeoDesk" badge',
+	'agent-show-powered': 'Branding: a server that may hide the "Powered by NeoDesk" badge'
 };
 
 test.use({ role: 'super_admin' });
