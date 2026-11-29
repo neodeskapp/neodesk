@@ -18,6 +18,10 @@
   Everyone may look; branding.edit may change (the rows are read-only
   otherwise, and the client app is left out). Element ids are the old
   page's, for links and the settings search.
+
+  Nothing can be changed before the appearance has loaded, or after it
+  failed to: the form then holds the defaults, loading replaces what it
+  holds, and a save would store the defaults over the branding.
 -->
 <script lang="ts">
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -313,7 +317,11 @@
 	{bar}
 	class="branding-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded || (custom && !customShown.on)}>
+	<fieldset
+		class="branding-form"
+		disabled={!canEdit || !form.loaded}
+		aria-busy={!form.loaded || (custom && !customShown.on)}
+	>
 		<legend class="sr-only">{t('settings.tab_brand')}</legend>
 
 		<SettingsGroup id="branding-mode" title={t('branding.mode_title')} description={t('branding.mode_desc')}>

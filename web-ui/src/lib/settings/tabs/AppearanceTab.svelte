@@ -19,6 +19,9 @@
   Everyone may look; branding.edit may change (the rows are read-only
   otherwise, and the parts that only change things are left out). Element
   ids are the old page's, for links and the settings search.
+
+  Nothing can be changed before the appearance has loaded, or after it
+  failed to (see BrandingTab).
 -->
 <script lang="ts">
 	import {
@@ -608,7 +611,11 @@
 	{bar}
 	class="appearance-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded || (custom && !customShown.on)}>
+	<fieldset
+		class="branding-form"
+		disabled={!canEdit || !form.loaded}
+		aria-busy={!form.loaded || (custom && !customShown.on)}
+	>
 		<legend class="sr-only">{t('settings.tab_branding')}</legend>
 
 		<SettingsGroup
