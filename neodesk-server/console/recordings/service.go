@@ -262,29 +262,47 @@ type Start struct {
 	ClientFile string
 }
 
-// Begin makes a recording: it checks the size cap and that the storage
-// takes a write, and answers the new recording.
-func (s *Service) Begin(ctx context.Context, in Start) (*Recording, error) {
+// ready checks that a recording can start now: the key when encryption
+// is on, the size cap, and a write to the storage (probed at most once a
+// minute while it works).
+func (s *Service) ready(ctx context.Context) (Storage, string, Settings, error) {
 	st, location, set, err := s.current(ctx)
 	if err != nil {
 		s.warn("Recording storage:", err.Error())
-		return nil, ErrStorageUnreachable
+		return nil, "", set, ErrStorageUnreachable
 	}
 	if set.Encrypt && s.key == nil {
-		return nil, ErrKeyMissing
+		return nil, "", set, ErrKeyMissing
 	}
 	if set.CapBytes > 0 {
 		used, err := s.usedBytes(ctx)
 		if err != nil {
-			return nil, err
+			return nil, "", set, err
 		}
 		if used >= set.CapBytes {
-			return nil, ErrStorageFull
+			return nil, "", set, ErrStorageFull
 		}
 	}
 	if err := s.checkStorage(ctx, st); err != nil {
 		s.warn("Recording storage check failed:", err.Error())
-		return nil, ErrStorageUnreachable
+		return nil, "", set, ErrStorageUnreachable
+	}
+	return st, location, set, nil
+}
+
+// Ready says whether a recording could start now; the refusal when not.
+// The NeoDesk app asks it before a session that must be recorded.
+func (s *Service) Ready(ctx context.Context) error {
+	_, _, _, err := s.ready(ctx)
+	return err
+}
+
+// Begin makes a recording: it checks the size cap and that the storage
+// takes a write, and answers the new recording.
+func (s *Service) Begin(ctx context.Context, in Start) (*Recording, error) {
+	st, location, set, err := s.ready(ctx)
+	if err != nil {
+		return nil, err
 	}
 	now := s.now().UnixMilli()
 	r := &Recording{

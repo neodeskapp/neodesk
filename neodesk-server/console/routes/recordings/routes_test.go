@@ -375,6 +375,24 @@ func TestDeviceRule(t *testing.T) {
 	if got.Status != 200 || !strings.Contains(got.Body, `"must_record":true`) || !strings.Contains(got.Body, `"device_id":"PC1"`) {
 		t.Fatalf("rule: %d %s", got.Status, got.Body)
 	}
+	if !strings.Contains(got.Body, `"can_record":true`) {
+		t.Fatalf("rule without can_record: %s", got.Body)
+	}
+	if got := w.As("super_admin").Do("PUT", "/api/recordings/storage", `{"cap_bytes":1}`); got.Status != 200 {
+		t.Fatal(got.Body)
+	}
+	if got := w.As("super_admin").Do("PUT", "/api/recordings/rules", `{"scope":"device","scope_id":"PC1","mode":"always"}`); got.Status != 200 {
+		t.Fatal(got.Body)
+	}
+	// One recording fills a one-byte cap
+	rec := startRecording(t, w.As("super_admin"), "PC1", "terminal")
+	if got := upload(w.As("super_admin"), rec.ID, 0, "x", 0); got.Status != 200 {
+		t.Fatal(got.Body)
+	}
+	full := w.SignedOut().Do("GET", "/api/nd/recording-rule", "", "Authorization", "Bearer tok-pc1")
+	if !strings.Contains(full.Body, `"can_record":false`) || !strings.Contains(full.Body, `"reason":"recording_storage_full"`) {
+		t.Fatalf("rule with the storage full: %s", full.Body)
+	}
 	if got := w.SignedOut().Do("GET", "/api/nd/recording-rule", ""); got.Status != 401 {
 		t.Fatalf("no token: %d", got.Status)
 	}

@@ -31,7 +31,28 @@ func (h *handlers) deviceRule(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answerOf(t.id, res, forbids))
+	answer := deviceAnswer{ruleAnswer: answerOf(t.id, res, forbids), CanRecord: true}
+	if answer.MayRecord {
+		if err := h.rec.Ready(ctx); err != nil {
+			answer.CanRecord = false
+			if ref := recordings.IsRefusal(err); ref != nil {
+				answer.Reason, answer.ReasonText = ref.Code, ref.English
+			} else {
+				answer.Reason, answer.ReasonText = "recording_failed", "The server could not check the recording storage."
+			}
+		}
+	}
+	kit.JSON(w, r, http.StatusOK, answer)
+}
+
+// deviceAnswer is the rule as the NeoDesk app reads it, with whether a
+// recording could start now: under "always" the app refuses a session
+// when can_record is false, with reason_text as the message.
+type deviceAnswer struct {
+	ruleAnswer
+	CanRecord  bool   `json:"can_record"`
+	Reason     string `json:"reason,omitempty"`
+	ReasonText string `json:"reason_text,omitempty"`
 }
 
 // clientError is what the RustDesk record upload reads: any answer with
