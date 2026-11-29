@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=69c29aae6ddb261e"
+      "stringsUrl": "/api/console/strings/en?v=59a29b3de95ef124"
      },
      "nav": [
       {
@@ -1432,7 +1432,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=69c29aae6ddb261e"
+      "stringsUrl": "/api/console/strings/en?v=59a29b3de95ef124"
      },
      "nav": [
       {
@@ -2305,7 +2305,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=69c29aae6ddb261e"
+      "stringsUrl": "/api/console/strings/en?v=59a29b3de95ef124"
      },
      "nav": [
       {
@@ -3268,7 +3268,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=69c29aae6ddb261e"
+      "stringsUrl": "/api/console/strings/en?v=59a29b3de95ef124"
      },
      "nav": [
       {
@@ -3505,6 +3505,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App usage"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Recordings"
         },
         {
          "core": true,
@@ -3766,6 +3776,16 @@
          "keywords": "quick support feedback form questions survey",
          "page": "settings:quicksupport",
          "text": "Quick support"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Recordings"
         },
         {
          "core": false,

@@ -23,6 +23,7 @@
 	import ClipboardStatus from './ClipboardStatus.svelte';
 	import DisplayMenu from './DisplayMenu.svelte';
 	import MenuChoice from './MenuChoice.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { isMacPlatform } from './clipboard-keys.ts';
 	import ToolMenu from './ToolMenu.svelte';
 
@@ -198,7 +199,18 @@
 			{#if hasPackage && packageText}
 				<span class="package-badge" title={packageTitle}>{packageText}</span>
 			{/if}
-			{#if recording}
+			{#if recording && s?.mustRecord}
+				<span
+					class="toolbar-btn recording recorded-note"
+					title={tf(
+						'recordings.must_record',
+						'This session is recorded from start to end; the recording cannot be stopped.'
+					)}
+					><Icon name="fiber_manual_record" /><span class="st-label"
+						>{tf('recordings.recorded', 'Recorded')}</span
+					></span
+				>
+			{:else if recording}
 				<Button
 					class="toolbar-btn recording"
 					icon="stop_circle"
@@ -436,7 +448,13 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={recording}
-							hint={tf('remote_viewer.record_hint', 'Saves a video of this session')}
+							disabled={!!s?.mustRecord}
+							hint={s?.mustRecord
+								? tf(
+										'recordings.must_record',
+										'This session is recorded from start to end; the recording cannot be stopped.'
+									)
+								: tf('recordings.record_hint', 'Keeps a video of this session on the server')}
 							onselect={() => viewer.toggleRecording()}
 							>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
 						>
@@ -620,6 +638,13 @@
 	.group + .group {
 		padding-inline-start: var(--space-2);
 		border-inline-start: 1px solid var(--rule);
+	}
+	/* A session that is always recorded: no stop button, only the note */
+	.recorded-note {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		color: var(--danger);
 	}
 	.package-badge {
 		padding-inline-end: var(--space-1);

@@ -114,6 +114,8 @@ var NavSections = []NavSection{
 		navPage("security-audit", "audit log who banned events server events", "/security-audit", "security_audit.tab_audit_log", withPermission("audit.view"), core),
 		navPage("security-checks", "security checks hardening vulnerabilities", "/security-checks", "security_audit.tab_checks", withPermission("audit.view"), core),
 		navPage("activity", "app usage activity monitoring", "/activity", "activity.title", withPermission("audit.view")),
+		// Session recordings kept on the server (routes/recordings)
+		navPage("recordings", "recordings session recording video playback replay audit", "/recordings", "nav.recordings", withPermission("recording.view")),
 		navPage("reports", "reports export trends", "/reports", "nav.reports", withPermission("audit.view"), core),
 		navPage("billing", "billing commercialization packages contracts sessions minutes work reports", "/billing", "nav.commercialization", withPermission("billing.view"),
 			func(p *NavPage) {
@@ -148,6 +150,7 @@ var NavSections = []NavSection{
 		navPage("settings:time", "time zone timezone ntp clock", "/settings?tab=time", "settings.tab_time", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:meshcentral", "meshcentral mesh meshagent", "/settings?tab=meshcentral", "nav.meshcentral", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("settings:quicksupport", "quick support feedback form questions survey", "/settings?tab=quicksupport", "settings.tab_quicksupport", withPermission("server.config"), inGroup(groupConsole)),
+		navPage("settings:recordings", "recordings recording storage s3 retention encryption rules", "/settings?tab=recordings", "recordings.title", withPermission("server.config", "recording.manage"), inGroup(groupConsole)),
 		navPage("languages", "languages translations i18n", "/languages", "nav.languages", withPermission("server.config"), inGroup(groupConsole)),
 		navPage("cdap-studio", "sdk studio flows widgets", "/cdap-studio", "nav.sdk_studio", withRole("operator"), inGroup(groupDeveloper)),
 	}},

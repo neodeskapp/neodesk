@@ -77,7 +77,8 @@
 		email: () => import('#lib/settings/tabs/EmailTab.svelte'),
 		time: () => import('#lib/settings/tabs/TimeTab.svelte'),
 		meshcentral: () => import('#lib/settings/tabs/MeshCentralTab.svelte'),
-		quicksupport: () => import('#lib/settings/tabs/QuickSupportTab.svelte')
+		quicksupport: () => import('#lib/settings/tabs/QuickSupportTab.svelte'),
+		recordings: () => import('#lib/settings/tabs/RecordingsTab.svelte')
 	};
 
 	/** Bumped by Retry when a tab's code could not be loaded */

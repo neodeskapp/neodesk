@@ -11,7 +11,8 @@
 	import { cdapSocketPath } from '#lib/devices-area/cdap/streams.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Terminal from '#lib/ui/Terminal.svelte';
-	import { cdapAdapter } from '#lib/ui/terminal.ts';
+	import { cdapAdapter, socketConnect } from '#lib/ui/terminal.ts';
+	import { recordedConnect } from '#lib/remote/recording/connect.ts';
 	import { ICONS } from '#lib/util/display.ts';
 
 	interface Props {
@@ -38,7 +39,11 @@
 		});
 	});
 
-	const adapter = cdapAdapter();
+	// Recorded as text when the device's rule says always (recording/connect.ts)
+	const connect = recordedConnect(
+		socketConnect(() => Promise.resolve(cdapSocketPath(deviceId, 'terminal')), cdapAdapter()),
+		() => ({ kind: 'terminal', deviceId, sessionId: '' })
+	);
 </script>
 
 <div class="terminal-widget">
@@ -46,8 +51,7 @@
 		<div class="term-box">
 			<Terminal
 				label={tf('cdap.terminal_label', 'Terminal on {name}', { name: deviceName })}
-				url={cdapSocketPath(deviceId, 'terminal')}
-				{adapter}
+				{connect}
 				convertEol
 				focusOnOpen
 			/>

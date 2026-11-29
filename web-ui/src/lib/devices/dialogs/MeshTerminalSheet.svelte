@@ -9,11 +9,20 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Terminal from '#lib/ui/Terminal.svelte';
 	import { meshAdapter, meshTerminalUrl, socketConnect } from '#lib/ui/terminal.ts';
+	import { recordedConnect } from '#lib/remote/recording/connect.ts';
 	import type { DeviceLike } from '../model.ts';
 
 	let { device, settle }: { device: DeviceLike; settle: (done: true | null) => void } = $props();
 
-	const connect = socketConnect(() => meshTerminalUrl(device.id), meshAdapter());
+	// Recorded as text when the device's rule says always (recording/connect.ts)
+	const connect = recordedConnect(
+		socketConnect(() => meshTerminalUrl(device.id), meshAdapter()),
+		() => ({
+			kind: 'terminal',
+			deviceId: device.id,
+			sessionId: ''
+		})
+	);
 </script>
 
 <Sheet
