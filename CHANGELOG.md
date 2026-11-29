@@ -1,7 +1,16 @@
 ## [Unreleased]
 
-### Changed
-- _(none yet)_
+### Added
+- Prometheus: the console has its own /metrics on its port (its HTTP
+  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
+  the server's. METRICS_LISTEN moves the server's /metrics to a port of
+  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
+  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
+
+### Fixed
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
 
 ---
 
@@ -59,19 +68,11 @@
   SQLite and PostgreSQL (METRICS_DB), sign-ins and 2FA failures
   (METRICS_AUTH), published and dropped events (METRICS_EVENTS) and the
   last run of background jobs (METRICS_JOBS).
-- Prometheus: the console has its own /metrics on its port (its HTTP
-  requests, sign-ins and jobs; METRICS_CONSOLE), with the same rules as
-  the server's. METRICS_LISTEN moves the server's /metrics to a port of
-  its own, METRICS_TOKEN lets a scraper in with a bearer token, and
-  relay nodes serve /metrics on NODE_METRICS_PORT (off by default).
 
 ### Fixed
 - METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
   /api/health/detail and /api/server/stats again. The API asked them
   for credentials before the metrics rules were checked.
-- Behind a trusted proxy the metrics rules check the forwarded client:
-  an allowlisted proxy address no longer lets every client read
-  /metrics, /api/health/detail and /api/server/stats.
 - A scrape no longer queries the database each time: the banned count
   is cached for 10 seconds.
 
