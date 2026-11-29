@@ -60,6 +60,7 @@
 	import ClientAppBranding from '../ClientAppBranding.svelte';
 	import ClientAppPreview from '../ClientAppPreview.svelte';
 	import PictureRow from '../PictureRow.svelte';
+	import { onNextFrame } from '../next-frame.svelte.ts';
 	import RangeField from '../RangeField.svelte';
 	import ThemePreview from '../ThemePreview.svelte';
 	import { readabilityText } from '../readability.ts';
@@ -86,6 +87,8 @@
 	/* ── Mode ── */
 
 	const custom = $derived(values.brandingMode === 'custom');
+	// The groups of a custom branding show one frame after the mode (next-frame.svelte.ts)
+	const customShown = onNextFrame(() => custom);
 	const MODES: { value: BrandingMode; label: string; hint: string; noTranslate?: boolean }[] = $derived([
 		{ value: 'neodesk', label: 'NeoDesk', hint: t('branding.mode_neodesk_hint'), noTranslate: true },
 		{ value: 'custom', label: t('branding.mode_custom'), hint: t('branding.mode_custom_hint') }
@@ -310,7 +313,7 @@
 	{bar}
 	class="branding-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded}>
+	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded || (custom && !customShown.on)}>
 		<legend class="sr-only">{t('settings.tab_brand')}</legend>
 
 		<SettingsGroup id="branding-mode" title={t('branding.mode_title')} description={t('branding.mode_desc')}>
@@ -341,7 +344,7 @@
 			{#if !custom}<p class="mode-kept" id="branding-mode-kept">{t('branding.mode_kept')}</p>{/if}
 		</SettingsGroup>
 
-		<div class="branding-custom" id="branding-custom" hidden={!custom}>
+		<div class="branding-custom" id="branding-custom" hidden={!customShown.on}>
 			<SettingsGroup
 				id="branding-identity"
 				title={t('settings.appearance.identity')}
@@ -923,7 +926,7 @@
 		</div>
 	</fieldset>
 
-	<div class="branding-custom" hidden={!custom}>
+	<div class="branding-custom" hidden={!customShown.on}>
 		<ClientAppBranding {form} />
 	</div>
 </SettingsBody>
@@ -965,8 +968,11 @@
 		flex-direction: column;
 		gap: var(--space-3);
 	}
+	/* Not display: contents: Chromium then drops the mode row before it in the fieldset */
 	.branding-custom {
-		display: contents;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
 	}
 	.branding-custom[hidden] {
 		display: none;

@@ -69,6 +69,7 @@ async function pick(file: File) {
 
 async function loaded() {
 	render(BrandingTab);
+	await vi.waitFor(() => expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull());
 	await screen.findByLabelText('client_branding.support_contact');
 	await vi.waitFor(() => expect(screen.getByLabelText('branding.app_name')).toHaveValue('Desk'));
 	await vi.waitFor(() =>

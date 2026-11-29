@@ -43,6 +43,7 @@
 	} from '#lib/api/settings.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { onNextFrame } from '../next-frame.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import { theme } from '#lib/state/theme.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -492,6 +493,8 @@
 
 	/** The branding mode as saved: in NeoDesk mode only the default theme is the console's to choose */
 	const custom = $derived(form.mode === 'custom');
+	// The parts of a custom branding show one frame after the mode (next-frame.svelte.ts)
+	const customShown = onNextFrame(() => custom);
 
 	const sections = $derived([
 		{ id: 'branding-theme', label: t('theme.title') },
@@ -605,7 +608,7 @@
 	{bar}
 	class="appearance-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded}>
+	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded || (custom && !customShown.on)}>
 		<legend class="sr-only">{t('settings.tab_branding')}</legend>
 
 		<SettingsGroup
@@ -642,7 +645,7 @@
 					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[v.themeMode])}</p>
 				{/snippet}
 			</SettingRow>
-			<div class="custom-part" hidden={!custom}>
+			<div class="custom-row" hidden={!customShown.on}>
 				<SettingRow
 					id="branding-theme-select"
 					label={t('branding.builtin_themes')}
@@ -674,7 +677,7 @@
 				</p>{/if}
 		</SettingsGroup>
 
-		<div class="custom-part" hidden={!custom}>
+		<div class="custom-part" hidden={!customShown.on}>
 			<ShowWhen id="branding-custom-colors" when={v.themeMode === 'custom'}>
 				<SettingsGroup
 					id="branding-colors"
@@ -949,7 +952,7 @@
 
 	{#if canEdit}
 		<!-- Actions, no settings: out of the way while the filter looks for settings -->
-		<div class="actions-part" hidden={filter.active || !custom}>
+		<div class="actions-part" hidden={filter.active || !customShown.on}>
 			<SettingsGroup
 				id="branding-profiles"
 				title={t('settings.appearance.profiles')}
@@ -1031,10 +1034,14 @@
 </SettingsBody>
 
 <style>
+	/* Not display: contents: Chromium then drops the rows of the groups before it in the fieldset */
 	.custom-part {
-		display: contents;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
 	}
-	.custom-part[hidden] {
+	.custom-part[hidden],
+	.custom-row[hidden] {
 		display: none;
 	}
 	.mode-kept {

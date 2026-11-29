@@ -78,6 +78,7 @@ afterEach(() => {
 
 async function loaded() {
 	render(BrandingTab);
+	await vi.waitFor(() => expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull());
 	await screen.findByLabelText('client_branding.support_contact');
 	await vi.waitFor(() => expect(screen.getByLabelText('branding.app_name')).toHaveValue('Nordlicht IT'));
 }
@@ -158,7 +159,9 @@ describe('the branding mode', () => {
 		);
 
 		await user.click(screen.getByRole('radio', { name: 'branding.mode_custom' }));
-		for (const id of [...groups, 'client-app']) expect(shown(id), id).toBe(true);
+		await vi.waitFor(() => {
+			for (const id of [...groups, 'client-app']) expect(shown(id), id).toBe(true);
+		});
 		expect(screen.queryByText('branding.mode_kept')).toBeNull();
 	}, 20_000);
 
@@ -199,7 +202,7 @@ describe('the branding mode', () => {
 			'branding-background',
 			'branding-profiles'
 		])
-			expect(shown(id), id).toBe(true);
+			await vi.waitFor(() => expect(shown(id), id).toBe(true));
 		expect(document.getElementById('appearance-mode-kept')).toBeNull();
 	}, 20_000);
 });

@@ -47,6 +47,9 @@ describe('appearance controls without an effect', () => {
 	test('no glass surfaces in the form or in the save; the description is a field', async () => {
 		const user = userEvent.setup();
 		render(BrandingTab);
+		await vi.waitFor(() =>
+			expect(document.querySelector('.branding-form[aria-busy="false"]')).not.toBeNull()
+		);
 		const name = await screen.findByLabelText('branding.app_name');
 		await vi.waitFor(() => expect(name).toHaveValue('Desk'));
 		expect(document.getElementById('glass-enabled')).toBeNull();
