@@ -30,7 +30,7 @@ export function kindLabel(kind: string): string {
 		case 'terminal':
 			return tf('recordings.kind_terminal', 'Terminal');
 		case 'client':
-			return tf('recordings.kind_client', 'NeoDesk app');
+			return tf('recordings.kind_client', 'NeoDesk Desktop');
 	}
 	return kind;
 }

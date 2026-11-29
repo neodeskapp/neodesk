@@ -153,7 +153,7 @@
 		><span class="cell-sub mono">{r.device_id}</span>{:else}<span class="mono">{r.device_id}</span
 		>{/if}{/snippet}
 {#snippet personCell(r: Recording)}{r.username ||
-		(r.source === 'client' ? tf('recordings.person_app', 'NeoDesk app') : '')}{/snippet}
+		(r.source === 'client' ? tf('recordings.person_app', 'NeoDesk Desktop') : '')}{/snippet}
 {#snippet startedCell(r: Recording)}<Time
 		value={new Date(r.started_ms).toISOString()}
 		relative={false}
@@ -172,7 +172,7 @@
 			<p class="page-description">
 				{tf(
 					'recordings.page_description',
-					'Remote sessions the server keeps: from the browser viewer, from the NeoDesk app and terminal sessions as text.'
+					'Remote sessions the server keeps: from the browser viewer, from NeoDesk Desktop and terminal sessions as text.'
 				)}
 				{#if can('server.config')}
 					<a href={link('/settings?tab=recordings')}>{tf('recordings.settings_link', 'Rules and storage')}</a>
