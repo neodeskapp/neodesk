@@ -65,9 +65,13 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	b := h.d.Branding
-	if err := b.SaveBranding(r.Context(), updates); err != nil {
-		h.serverError(w, r, "Save branding", err)
-		return
+	// A body that only sets the mode stores no settings: a save writes the
+	// schema version too, which would give the settings a new revision
+	if !modeOnly(updates) {
+		if err := b.SaveBranding(r.Context(), updates); err != nil {
+			h.serverError(w, r, "Save branding", err)
+			return
+		}
 	}
 	modeChanged := setMode && mode != b.Mode()
 	if modeChanged {

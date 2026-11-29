@@ -107,6 +107,30 @@ func TestSaveSetsTheBrandingMode(t *testing.T) {
 	})
 }
 
+// A body with the mode alone stores no settings: on an untouched server
+// the switch there and back leaves no row and the revision as it was.
+func TestModeAloneStoresNoSettings(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := world(t, db)
+		admin := w.As("admin")
+		b := w.Server.Deps().Branding
+		b.LoadBranding(t.Context())
+		revision := b.Revision()
+		for _, mode := range []string{"custom", "neodesk"} {
+			if res := admin.Do("POST", "/api/settings/branding", `{"brandingMode":"`+mode+`"}`); res.Status != http.StatusOK || b.Mode() != mode {
+				t.Fatalf("switch to %s: %d %s", mode, res.Status, res.Body)
+			}
+		}
+		var rows int
+		if err := db.QueryRow(t.Context(), "SELECT COUNT(*) FROM branding_config").Scan(&rows); err != nil {
+			t.Fatal(err)
+		}
+		if rows != 0 || b.Revision() != revision {
+			t.Errorf("after switching there and back: %d rows, revision %s, before %s", rows, b.Revision(), revision)
+		}
+	})
+}
+
 // The three pictures of a custom branding next to the logo (logoDarkUrl,
 // iconUrl, mailLogoUrl) upload through the logo's route with ?for=, under
 // the logo's limit and each with its own picture types; the file before
