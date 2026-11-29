@@ -166,9 +166,12 @@ for (const role of ROLES) {
 				return;
 			}
 			// In NeoDesk mode the client app's fields wait behind the branding mode
+			await expect(page.locator('.branding-form[aria-busy="false"]')).toBeVisible({ timeout: 20_000 });
 			const own = page.getByRole('radio', { name: 'Your own branding' });
 			const wasCustom = await own.isChecked();
 			if (!wasCustom) await own.check();
+			// The client app's part has loaded once it says when it was saved
+			await expect(page.locator('#client-app .cb-revision')).not.toBeEmpty();
 			const support = page.getByRole('textbox', { name: 'Support contact' });
 			// The preview follows the form; the tab's save bar names the change
 			const before = await support.inputValue();
@@ -181,7 +184,7 @@ for (const role of ROLES) {
 			await expect(bar).toContainText('Client app: Support contact');
 			await expectNoAxeViolations(page);
 			await support.fill(before);
-			if (!wasCustom) await page.getByRole('radio', { name: 'NeoDesk' }).check();
+			if (!wasCustom) await page.getByRole('radio', { name: 'NeoDesk', exact: true }).check();
 			await expect(bar).toHaveCount(0);
 		});
 	});
