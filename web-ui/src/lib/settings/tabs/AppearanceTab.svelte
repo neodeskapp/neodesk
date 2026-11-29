@@ -642,7 +642,8 @@
 					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[v.themeMode])}</p>
 				{/snippet}
 			</SettingRow>
-			{#if custom}<SettingRow
+			<div class="custom-part" hidden={!custom}>
+				<SettingRow
 					id="branding-theme-select"
 					label={t('branding.builtin_themes')}
 					help="{t('settings.appearance.builtin_hint')} {t('settings.appearance.builtin_effect')}"
@@ -665,7 +666,8 @@
 							>
 						</div>
 					{/snippet}
-				</SettingRow>{/if}
+				</SettingRow>
+			</div>
 			{#if !custom}<p class="mode-kept" id="appearance-mode-kept">
 					{t('branding.mode_kept')}
 					<a href={link('/settings?tab=brand')}>{t('settings.tab_brand')}</a>
