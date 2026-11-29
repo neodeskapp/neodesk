@@ -520,7 +520,8 @@ export class AppearanceForm {
 /**
  * What the console shows of saved settings, as the server puts them in
  * effect (inEffect in console/branding/mode.go): in NeoDesk mode NeoDesk's
- * branding with the theme that was saved; in custom mode the settings, with
+ * branding with the theme that was saved (system for the custom theme); in
+ * custom mode the settings, with
  * the "Powered by NeoDesk" line on whatever is stored unless this server
  * may hide it.
  */
@@ -529,7 +530,11 @@ function inEffect(
 	mode: BrandingMode,
 	canHide: boolean
 ): Record<string, unknown> {
-	if (mode !== 'custom') return { ...brandingPayload(brandingFromServer({})), themeMode: payload.themeMode };
+	if (mode !== 'custom') {
+		// The custom theme is the hoster's colours: NeoDesk mode shows the system theme for it
+		const themeMode = payload.themeMode === 'custom' ? 'system' : payload.themeMode;
+		return { ...brandingPayload(brandingFromServer({})), themeMode };
+	}
 	return canHide ? payload : { ...payload, showPoweredBy: 'true', agentShowPoweredBy: 'true' };
 }
 

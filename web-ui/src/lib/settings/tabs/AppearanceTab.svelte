@@ -159,9 +159,20 @@
 			usePalette(lookPalette(prev));
 	}
 
+	/**
+	 * The default theme as the row shows it. The custom theme is the
+	 * hoster's colours: NeoDesk mode does not apply them and shows the
+	 * system theme while it is the stored one (inEffect in
+	 * console/branding/mode.go), so the row says System and leaves the
+	 * choice out. Picking a theme there replaces the stored one.
+	 */
+	const shownMode = $derived<ThemeMode>(
+		form.mode !== 'custom' && v.themeMode === 'custom' ? 'system' : v.themeMode
+	);
+
 	const previewPalette = $derived.by(() => {
 		// In NeoDesk mode the stored colours are not used
-		if (form.mode !== 'custom') return lookPalette(v.themeMode === 'custom' ? 'dark' : v.themeMode);
+		if (form.mode !== 'custom') return lookPalette(shownMode);
 		if (v.themeMode !== 'custom') {
 			// the accent colour is the brand's: it applies in every theme
 			const accent = v.colors.accentBlue;
@@ -539,7 +550,7 @@
 	<!-- In NeoDesk mode the console shows NeoDesk's own branding -->
 	<ThemePreview
 		palette={previewPalette}
-		mode={v.themeMode}
+		mode={shownMode}
 		name={custom ? v.appName : 'NeoDesk'}
 		logoType={custom ? v.logoType : 'default'}
 		logoSrc={custom ? v.logoUrl : ''}
@@ -643,22 +654,24 @@
 				{...edit('themeMode')}
 			>
 				{#snippet control(f)}
-					<!-- Four short choices in one line; what the picked one does is the line under them -->
+					<!-- Short choices in one line; what the picked one does is the line under them -->
 					<ChoiceSegments
 						id={f.id}
 						labelledby={f.labelledby}
 						describedby={[f.describedby, 'theme-mode-what'].filter(Boolean).join(' ')}
 						disabled={!canEdit}
-						value={v.themeMode}
+						value={shownMode}
 						onchange={(mode) => onMode(mode as ThemeMode)}
 						options={[
 							{ value: 'system', label: t('theme.auto') },
 							{ value: 'light', label: t('theme.light') },
 							{ value: 'dark', label: t('theme.dark') },
-							{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }
+							...(custom
+								? [{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }]
+								: [])
 						]}
 					/>
-					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[v.themeMode])}</p>
+					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[shownMode])}</p>
 				{/snippet}
 			</SettingRow>
 			<div class="custom-row" hidden={!customShown.on}>

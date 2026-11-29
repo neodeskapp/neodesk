@@ -10,7 +10,7 @@
  *   what the shared fields gave it as unsaved, so the next Save sends it;
  * - a logo file picked before the logo became a text is not the clients'.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Bootstrap } from '../../../src/lib/api/console.ts';
@@ -145,6 +145,44 @@ describe('the console preview', () => {
 		expect(preview().querySelector('img.logo')).toBeNull();
 		expect(accent()).toBe('#1f6feb');
 		expect(preview().querySelector<HTMLElement>('.name')?.style.fontFamily ?? '').toBe('');
+	}, 20_000);
+});
+
+describe('the default theme in NeoDesk mode', () => {
+	test('offers no Custom theme, and shows System while the custom theme is the stored one', async () => {
+		const user = userEvent.setup();
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
+			answer(
+				{ mode: 'neodesk' },
+				{ themeMode: 'custom', colors: { accentBlue: '#7c3aed', bgPrimary: '#fff7ed' } }
+			)
+		);
+		await loaded(AppearanceTab);
+		const row = document.getElementById('theme-mode-selector')!;
+		const choices = within(row).getAllByRole('radio');
+		expect(choices.map((c) => c.getAttribute('value') ?? (c as HTMLInputElement).value)).toEqual([
+			'system',
+			'light',
+			'dark'
+		]);
+		expect(within(row).getByRole('radio', { name: 'theme.auto' })).toBeChecked();
+		expect(document.getElementById('theme-mode-what')).toHaveTextContent('settings.appearance.mode_system');
+		// Nothing is changed by showing it, and the preview is NeoDesk's own
+		expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
+		expect(preview().style.getPropertyValue('--pv-bg')).toBe('#ffffff');
+
+		// A theme picked here is saved in place of the stored custom one
+		await user.click(within(row).getByRole('radio', { name: 'theme.dark' }));
+		await save(user);
+		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
+		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({ themeMode: 'dark' });
+	}, 20_000);
+
+	test('custom mode keeps the Custom theme', async () => {
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () => answer({}, { themeMode: 'custom' }));
+		await loaded(AppearanceTab);
+		const row = document.getElementById('theme-mode-selector')!;
+		expect(within(row).getByRole('radio', { name: 'theme.custom' })).toBeChecked();
 	}, 20_000);
 });
 
