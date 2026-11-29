@@ -1,5 +1,6 @@
 // Package clientrelease keeps the official client packages that join and
-// support codes hand out. The server takes them from the releases of the
+// support codes hand out: NeoDesk Desktop for invites, NeoDesk Companion
+// for quick support (companion.go). The server takes them from the releases of the
 // client fork (NEODESK_CLIENT_REPO, neodeskapp/neodesk-client
 // when unset; NEODESK_CLIENT_RELEASE_TAG picks a release, else the
 // latest, else the newest pre-release while the fork has no stable
@@ -138,6 +139,11 @@ type Service struct {
 
 	refreshMu sync.Mutex // one look at GitHub at a time
 
+	// track is the line of releases this cache follows; companion is the
+	// cache of the Companion's releases next to Desktop's, nil in itself.
+	track     *track
+	companion *Service
+
 	mu      sync.Mutex
 	current *release
 	// nextLook is when GitHub is asked again; looking is true while it is.
@@ -155,8 +161,15 @@ type fileStamp struct {
 	mod  time.Time
 }
 
-// New returns the cache.
+// New returns the cache of Desktop's releases with the one of the
+// Companion's.
 func New(opts Options) *Service {
+	s := newTrackService(opts, desktopTrack)
+	s.companion = newTrackService(opts, companionTrack)
+	return s
+}
+
+func newTrackService(opts Options, tr *track) *Service {
 	if opts.Getenv == nil {
 		opts.Getenv = func(string) string { return "" }
 	}
@@ -172,7 +185,7 @@ func New(opts Options) *Service {
 	if opts.Logf == nil {
 		opts.Logf = func(string, ...any) {}
 	}
-	s := &Service{opts: opts, hashed: map[string]fileStamp{}, inFlight: map[string]*sync.Mutex{}}
+	s := &Service{opts: opts, track: tr, hashed: map[string]fileStamp{}, inFlight: map[string]*sync.Mutex{}}
 	base := opts.HTTP
 	if base == nil {
 		base = &http.Client{}
@@ -190,6 +203,12 @@ func New(opts Options) *Service {
 
 // Repo is the client fork the releases come from.
 func (s *Service) Repo() string {
+	if s.track == companionTrack {
+		if repo := strings.TrimSpace(s.companionSettings().Repo); repo != "" {
+			return repo
+		}
+		return DefaultRepo
+	}
 	if repo := strings.TrimSpace(s.opts.Getenv(EnvRepo)); repo != "" {
 		return repo
 	}
@@ -200,7 +219,7 @@ func (s *Service) localDir() string { return strings.TrimSpace(s.opts.Getenv(Env
 
 func (s *Service) keys() updater.Keys { return Keys(s.opts.Getenv(EnvPublicKey)) }
 
-func (s *Service) cacheDir() string { return filepath.Join(s.opts.DataDir, "client-releases") }
+func (s *Service) cacheDir() string { return filepath.Join(s.opts.DataDir, s.track.dir) }
 
 // checkURL refuses an address that is not https on an allowed host.
 func (s *Service) checkURL(u *url.URL) error {
@@ -211,8 +230,12 @@ func (s *Service) checkURL(u *url.URL) error {
 }
 
 // Offers returns the packages of the current release for codes of the
-// kind, in the order of Packages.
+// kind, in the order of Packages: for support codes the Companion's where
+// its release has them.
 func (s *Service) Offers(ctx context.Context, kind string) ([]Offer, error) {
+	if kind == KindSupport && s.companion != nil {
+		return s.supportOffers(ctx)
+	}
 	rel, err := s.release(ctx)
 	if err != nil {
 		return nil, err
@@ -255,6 +278,15 @@ func (s *Service) Open(ctx context.Context, kind, osName, arch, format string) (
 	pkg, ok := FindPackage(kind, osName, arch, format)
 	if !ok {
 		return nil, Offer{}, ErrNoPackage
+	}
+	if kind == KindSupport && s.companion != nil {
+		if path, offer, ok := s.companionPackage(ctx, pkg); ok {
+			f, err := os.Open(path)
+			if err != nil {
+				return nil, Offer{}, fmt.Errorf("open package: %w", err)
+			}
+			return f, offer, nil
+		}
 	}
 	rel, err := s.release(ctx)
 	if err != nil {
@@ -344,11 +376,11 @@ func (s *Service) look(ctx context.Context) *release {
 	if err != nil {
 		s.lastErr = err.Error()
 		s.nextLook = now.Add(retryAfter)
-		s.opts.Logf("WARN: client release of %s not taken: %v", s.Repo(), err)
+		s.opts.Logf("WARN: %s release of %s not taken: %v", s.track.name, s.Repo(), err)
 		return s.current
 	}
 	if s.current == nil || s.current.tag != fresh.tag {
-		s.opts.Logf("Client release %s of %s taken (%d packages)", fresh.tag, s.Repo(), len(fresh.assets))
+		s.opts.Logf("%s release %s of %s taken (%d packages)", strings.ToUpper(s.track.name[:1])+s.track.name[1:], fresh.tag, s.Repo(), len(fresh.assets))
 	}
 	s.current, s.nextLook, s.lastErr = fresh, now.Add(refreshAfter), ""
 	return fresh
@@ -375,7 +407,11 @@ func (s *Service) fetchGitHub(ctx context.Context) (*release, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	raw, err := s.readRelease(ctx, repo)
+	read := s.readRelease
+	if s.track == companionTrack {
+		read = s.readCompanionRelease
+	}
+	raw, err := read(ctx, repo)
 	if err != nil {
 		return nil, fmt.Errorf("read the release: %w", err)
 	}
@@ -391,23 +427,24 @@ func (s *Service) fetchGitHub(ctx context.Context) (*release, error) {
 	for _, a := range gh.Assets {
 		urls[a.Name], sizes[a.Name] = a.URL, a.Size
 	}
-	if urls[SumsFile] == "" || urls[SignatureFile] == "" {
-		return nil, fmt.Errorf("release %s has no %s and %s", gh.TagName, SumsFile, SignatureFile)
+	metaFile, sigFile := s.track.meta, s.track.sig
+	if urls[metaFile] == "" || urls[sigFile] == "" {
+		return nil, fmt.Errorf("release %s has no %s and %s", gh.TagName, metaFile, sigFile)
 	}
-	sums, err := s.get(ctx, urls[SumsFile], maxMetadata, false)
+	sums, err := s.get(ctx, urls[metaFile], maxMetadata, false)
 	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", SumsFile, err)
+		return nil, fmt.Errorf("read %s: %w", metaFile, err)
 	}
-	sig, err := s.get(ctx, urls[SignatureFile], maxMetadata, false)
+	sig, err := s.get(ctx, urls[sigFile], maxMetadata, false)
 	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", SignatureFile, err)
+		return nil, fmt.Errorf("read %s: %w", sigFile, err)
 	}
-	rel, err := s.checkedRelease(gh.TagName, sums, sig, true)
+	rel, err := s.checkedTrackRelease(gh.TagName, sums, sig)
 	if err != nil {
 		return nil, err
 	}
 	for name, u := range urls {
-		pkg, version, ok := matchAsset(name)
+		pkg, version, ok := s.matchAsset(name, gh.TagName)
 		if !ok || rel.sums[name] == "" {
 			continue
 		}
@@ -606,7 +643,7 @@ func (s *Service) store(rel *release, gh githubRelease, sums, sig []byte) error 
 	if err != nil {
 		return err
 	}
-	for name, data := range map[string][]byte{"release.json": meta, SumsFile: sums, SignatureFile: sig} {
+	for name, data := range map[string][]byte{"release.json": meta, s.track.meta: sums, s.track.sig: sig} {
 		if err := writeAtomic(filepath.Join(dir, name), data); err != nil {
 			return err
 		}
@@ -641,11 +678,11 @@ func (s *Service) loadStored() (*release, error) {
 	if err != nil {
 		return nil, err
 	}
-	sums, err := os.ReadFile(filepath.Join(dir, SumsFile))
+	sums, err := os.ReadFile(filepath.Join(dir, s.track.meta))
 	if err != nil {
 		return nil, err
 	}
-	sig, err := os.ReadFile(filepath.Join(dir, SignatureFile))
+	sig, err := os.ReadFile(filepath.Join(dir, s.track.sig))
 	if err != nil {
 		return nil, err
 	}
@@ -653,12 +690,12 @@ func (s *Service) loadStored() (*release, error) {
 	if err := json.Unmarshal(meta, &stored); err != nil {
 		return nil, err
 	}
-	rel, err := s.checkedRelease(tag, sums, sig, true)
+	rel, err := s.checkedTrackRelease(tag, sums, sig)
 	if err != nil {
 		return nil, err
 	}
 	for _, a := range stored.Assets {
-		if pkg, version, ok := matchAsset(a.Name); ok && rel.sums[a.Name] != "" {
+		if pkg, version, ok := s.matchAsset(a.Name, tag); ok && rel.sums[a.Name] != "" {
 			rel.assets[pkg.key()] = asset{pkg: pkg, name: a.Name, version: version, size: a.Size, url: a.URL}
 		}
 	}
@@ -689,7 +726,7 @@ func (s *Service) readFolder(dir string) (*release, error) {
 		if e.IsDir() {
 			continue
 		}
-		pkg, version, ok := matchAsset(e.Name())
+		pkg, version, ok := s.matchAsset(e.Name(), "")
 		if !ok || (rel.sums != nil && rel.sums[e.Name()] == "") {
 			continue
 		}
@@ -733,7 +770,7 @@ func (s *Service) ensureFile(ctx context.Context, rel *release, a asset) (string
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), downloadTimeout)
 	defer cancel()
 	if err := s.download(ctx, a, path, rel.sums[a.name]); err != nil {
-		s.opts.Logf("WARN: client package %s not downloaded: %v", a.name, err)
+		s.opts.Logf("WARN: %s package %s not downloaded: %v", s.track.name, a.name, err)
 		return "", ErrUnavailable
 	}
 	return path, nil

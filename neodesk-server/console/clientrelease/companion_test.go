@@ -1,0 +1,214 @@
+package clientrelease
+
+import (
+	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+)
+
+// companionGitHub serves the client fork with a Desktop release as the
+// latest one and a Companion release in the list, as the fork publishes
+// them.
+type companionGitHub struct {
+	srv   *httptest.Server
+	files map[string][]byte
+	hits  map[string]int
+}
+
+func newCompanionGitHub(t *testing.T, desktop map[string][]byte, companionTag string, companion map[string][]byte) *companionGitHub {
+	t.Helper()
+	g := &companionGitHub{files: map[string][]byte{}, hits: map[string]int{}}
+	for k, v := range desktop {
+		g.files[k] = v
+	}
+	for k, v := range companion {
+		g.files[k] = v
+	}
+	assets := func(files map[string][]byte) []map[string]any {
+		out := []map[string]any{}
+		for name, data := range files {
+			out = append(out, map[string]any{"name": name, "size": len(data), "browser_download_url": g.srv.URL + "/download/" + name})
+		}
+		return out
+	}
+	g.srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		g.hits[r.URL.Path]++
+		switch {
+		case r.URL.Path == "/repos/neodeskapp/neodesk-client/releases/latest":
+			_ = json.NewEncoder(w).Encode(map[string]any{"tag_name": "desktop-v1.5.0", "assets": assets(desktop)})
+		case r.URL.Path == "/repos/neodeskapp/neodesk-client/releases":
+			_ = json.NewEncoder(w).Encode([]map[string]any{
+				{"tag_name": "companion-v0.0.99", "draft": true, "prerelease": false, "assets": []any{}},
+				{"tag_name": "companion-v0.0.98", "draft": false, "prerelease": true, "assets": []any{}},
+				{"tag_name": companionTag, "draft": false, "prerelease": false, "assets": assets(companion)},
+				{"tag_name": "desktop-v1.5.0", "draft": false, "prerelease": false, "assets": assets(desktop)},
+			})
+		case strings.HasPrefix(r.URL.Path, "/download/"):
+			if data, ok := g.files[strings.TrimPrefix(r.URL.Path, "/download/")]; ok {
+				_, _ = w.Write(data)
+				return
+			}
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(g.srv.Close)
+	return g
+}
+
+// companionRelease is a signed Companion release of the files: the
+// manifest lists each with its SHA-256 and manifest.sig signs it.
+func companionRelease(key ed25519.PrivateKey, sku string, files map[string][]byte) map[string][]byte {
+	out := map[string][]byte{}
+	var assets []map[string]any
+	for name, data := range files {
+		out[name] = data
+		sum := sha256.Sum256(data)
+		assets = append(assets, map[string]any{"name": name, "sha256": hex.EncodeToString(sum[:]), "size": len(data)})
+	}
+	manifest, _ := json.Marshal(map[string]any{"schema_version": 1, "sku": sku, "generic": true, "external_config": false, "assets": assets})
+	out["manifest.json"] = manifest
+	out["manifest.sig"] = []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(key, manifest)) + "\n")
+	return out
+}
+
+func companionService(t *testing.T, g *companionGitHub, desktopKey, companionKey ed25519.PublicKey, env map[string]string) *Service {
+	t.Helper()
+	u, _ := url.Parse(g.srv.URL)
+	if env == nil {
+		env = map[string]string{}
+	}
+	env[EnvPublicKey] = base64.StdEncoding.EncodeToString(desktopKey)
+	env["NEODESK_COMPANION_RELEASE_PUBLIC_KEY"] = base64.StdEncoding.EncodeToString(companionKey)
+	return New(Options{
+		DataDir:      t.TempDir(),
+		Getenv:       func(k string) string { return env[k] },
+		HTTP:         g.srv.Client(),
+		APIBase:      g.srv.URL,
+		AllowedHosts: map[string]bool{u.Hostname(): true},
+	})
+}
+
+func desktopFiles(key ed25519.PrivateKey) map[string][]byte {
+	return signedRelease(key, map[string][]byte{
+		"neodesk-1.5.0-windows-x86_64.exe":           []byte("desktop exe"),
+		"neodesk-1.5.0-macos-aarch64.dmg":            []byte("desktop dmg"),
+		"neodesk-1.5.0-linux-x86_64-portable.tar.gz": []byte("desktop tar"),
+		"neodesk-1.5.0-linux-x86_64.deb":             []byte("desktop deb"),
+	})
+}
+
+func offerList(offers []Offer) string {
+	var out []string
+	for _, o := range offers {
+		out = append(out, o.OS+"/"+o.Arch+"/"+o.Format+"@"+o.Version)
+	}
+	return strings.Join(out, " ")
+}
+
+func openText(t *testing.T, s *Service, kind, osName, arch, format string) string {
+	t.Helper()
+	f, _, err := s.Open(context.Background(), kind, osName, arch, format)
+	if err != nil {
+		t.Fatalf("open %s %s/%s/%s: %v", kind, osName, arch, format, err)
+	}
+	return readAll(t, f)
+}
+
+// Quick support hands out NeoDesk Companion where its release has the
+// package, under the names since the rename and the ones before, and
+// Desktop's package for a system it has none for; invites hand out
+// Desktop.
+func TestQuickSupportHandsOutTheCompanion(t *testing.T) {
+	for _, c := range []struct{ tag, sku, prefix string }{
+		{"companion-v0.0.13", "neodesk-companion", "neodesk-companion-generic-"},
+		{"support-v0.0.12", "neodesk-support", "neodesk-support-generic-"},
+	} {
+		t.Run(c.tag, func(t *testing.T) {
+			dPub, dKey := newKey(t)
+			cPub, cKey := newKey(t)
+			companion := companionRelease(cKey, c.sku, map[string][]byte{
+				c.prefix + "windows-x86_64.exe":    []byte("companion exe"),
+				c.prefix + "windows-x86_64.msi":    []byte("companion msi"),
+				c.prefix + "linux-x86_64.tar.gz":   []byte("companion tar"),
+				c.prefix + "macos-aarch64.tar.gz":  []byte("companion app tar"),
+				c.prefix + "windows-aarch64.zip":   []byte("companion zip"),
+				"neodesk-desktop-generic-x.exe":     []byte("not ours"),
+				c.prefix + "windows-x86_64.exe.x": []byte("junk"),
+			})
+			g := newCompanionGitHub(t, desktopFiles(dKey), c.tag, companion)
+			s := companionService(t, g, dPub, cPub, nil)
+			version := strings.TrimPrefix(strings.TrimPrefix(c.tag, "companion-v"), "support-v")
+			support, err := s.Offers(context.Background(), KindSupport)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "windows/x64/exe@" + version + " macos/arm64/dmg@1.5.0 linux/x64/tar.gz@" + version
+			if got := offerList(support); got != want {
+				t.Fatalf("support offers %s, want %s", got, want)
+			}
+			if got := openText(t, s, KindSupport, "windows", "x64", "exe"); got != "companion exe" {
+				t.Errorf("quick support package for Windows: %q, want the Companion's", got)
+			}
+			if got := openText(t, s, KindSupport, "linux", "x64", "tar.gz"); got != "companion tar" {
+				t.Errorf("quick support package for Linux: %q, want the Companion's", got)
+			}
+			if got := openText(t, s, KindSupport, "macos", "arm64", "dmg"); got != "desktop dmg" {
+				t.Errorf("quick support package for macOS: %q, want Desktop's while the Companion has no dmg", got)
+			}
+			if got := openText(t, s, KindJoin, "windows", "x64", "exe"); got != "desktop exe" {
+				t.Errorf("invite package for Windows: %q, want Desktop's", got)
+			}
+			join, _ := s.Offers(context.Background(), KindJoin)
+			if got := offerList(join); got != "windows/x64/exe@1.5.0 macos/arm64/dmg@1.5.0 linux/x64/deb@1.5.0" {
+				t.Errorf("join offers %s", got)
+			}
+		})
+	}
+}
+
+// A Companion release whose manifest is not signed with the Companion's
+// key is not used: quick support hands out Desktop's packages, as it did
+// before.
+func TestQuickSupportWithoutAUsableCompanionRelease(t *testing.T) {
+	dPub, dKey := newKey(t)
+	cPub, _ := newKey(t)
+	_, otherKey := newKey(t)
+	companion := companionRelease(otherKey, "neodesk-companion", map[string][]byte{
+		"neodesk-companion-generic-windows-x86_64.exe": []byte("companion exe"),
+	})
+	g := newCompanionGitHub(t, desktopFiles(dKey), "companion-v0.0.13", companion)
+	s := companionService(t, g, dPub, cPub, nil)
+	support, err := s.Offers(context.Background(), KindSupport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := offerList(support); got != "windows/x64/exe@1.5.0 macos/arm64/dmg@1.5.0 linux/x64/tar.gz@1.5.0" {
+		t.Fatalf("support offers %s, want Desktop's", got)
+	}
+	if got := openText(t, s, KindSupport, "windows", "x64", "exe"); got != "desktop exe" {
+		t.Errorf("quick support package: %q, want Desktop's", got)
+	}
+	if g.hits["/download/neodesk-companion-generic-windows-x86_64.exe"] != 0 {
+		t.Error("a package of a release that does not verify was downloaded")
+	}
+
+	// A sku of another app is refused as well
+	_, cKey := newKey(t)
+	cPub2 := cKey.Public().(ed25519.PublicKey)
+	other := companionRelease(cKey, "neodesk-desktop", map[string][]byte{"neodesk-companion-generic-windows-x86_64.exe": []byte("companion exe")})
+	g2 := newCompanionGitHub(t, desktopFiles(dKey), "companion-v0.0.13", other)
+	s2 := companionService(t, g2, dPub, cPub2, nil)
+	if got := openText(t, s2, KindSupport, "windows", "x64", "exe"); got != "desktop exe" {
+		t.Errorf("Companion release with sku neodesk-desktop: %q, want Desktop's", got)
+	}
+}

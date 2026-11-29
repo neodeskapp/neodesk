@@ -115,3 +115,70 @@ func TestTheInviteInstallsTheOfferedPackageWhateverIsThere(t *testing.T) {
 		}
 	}
 }
+
+// The quick support script starts the app from either package: NeoDesk
+// Companion's, whose files lie below root/ as its Debian package installs
+// them, and Desktop's portable one with neodesk at the top.
+func TestTheRunScriptStartsEitherPackage(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a POSIX shell")
+	}
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("no sh")
+	}
+	for name, program := range map[string]string{
+		"companion": "root/usr/share/neodesk/neodesk",
+		"desktop":   "neodesk",
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			bin, pkg := filepath.Join(dir, "bin"), filepath.Join(dir, "pkg")
+			logFile := filepath.Join(dir, "log")
+			for _, d := range []string{bin, filepath.Join(pkg, filepath.Dir(program)), filepath.Join(pkg, "root", "usr", "bin")} {
+				if err := os.MkdirAll(d, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.WriteFile(filepath.Join(pkg, program), []byte("#!/bin/sh\necho \"started $*\" >> '"+logFile+"'\n"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			// the Debian package's link in usr/bin is no program to start
+			_ = os.Symlink("/usr/share/neodesk/neodesk", filepath.Join(pkg, "root", "usr", "bin", "neodesk"))
+			archive := filepath.Join(dir, "package.tar.gz")
+			tarTool, err := exec.LookPath("tar")
+			if err != nil {
+				t.Skip("no tar")
+			}
+			if out, err := exec.Command(tarTool, "-czf", archive, "-C", pkg, ".").CombinedOutput(); err != nil {
+				t.Fatalf("tar: %v %s", err, out)
+			}
+			for _, tool := range []string{"tar", "gzip", "rm", "mkdir", "find", "head"} {
+				path, err := exec.LookPath(tool)
+				if err != nil {
+					t.Skip("no " + tool)
+				}
+				if err := os.Symlink(path, filepath.Join(bin, tool)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			stub := func(name, body string) {
+				if err := os.WriteFile(filepath.Join(bin, name), []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			stub("uname", `echo x86_64`)
+			cp, _ := exec.LookPath("cp")
+			stub("curl", `while [ $# -gt 1 ]; do [ "$1" = -o ] && "`+cp+`" '`+archive+`' "$2"; shift; done`)
+			cmd := exec.Command(sh, "-c", RunScript("https://desk.example.com", "ABCD2345"))
+			cmd.Env = []string{"PATH=" + bin, "HOME=" + dir}
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("run script: %v\n%s", err, out)
+			}
+			log, _ := os.ReadFile(logFile)
+			if strings.TrimSpace(string(log)) != "started --join https://desk.example.com/s/ABCD2345" {
+				t.Errorf("the app got %q", log)
+			}
+		})
+	}
+}
