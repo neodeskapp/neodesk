@@ -529,6 +529,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		},
 		Guard: s.deps.Integrations.Guard,
 	})
+	// An alert also goes to the channels its rule names, a workflow's
+	// "Send alert" and "Send message" to the channels the step names
+	if err := channels.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	s.deps.Integrations.AddRouter(channels.Router(opts.Store))
 	s.jobs.Add("integrations", s.deps.Integrations.Run)
 	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
 	// Alert mails and evaluations beside a request end with the console:

@@ -260,13 +260,13 @@ func TestMessageSpeaksTheChannelsLanguageAndZone(t *testing.T) {
 // language, with nothing left to fill in.
 func TestEveryEventHasAMessage(t *testing.T) {
 	o := options(t)
-	types := append([]integrations.Type{integrations.WebhookTest, WorkflowAlert, WorkflowMessage}, integrations.Types...)
+	types := append([]integrations.Type{integrations.WebhookTest}, integrations.Types...)
 	files, _ := filepath.Glob(filepath.Join(langDir, "*.json"))
 	if len(files) < 26 {
 		t.Fatalf("%d language files", len(files))
 	}
 	for _, ty := range types {
-		if ty != WorkflowAlert && ty != WorkflowMessage && !HasTitle(ty) {
+		if !HasTitle(ty) {
 			t.Errorf("%s has no message of its own", ty)
 		}
 		for _, f := range files {

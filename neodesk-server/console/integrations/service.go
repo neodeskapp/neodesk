@@ -124,6 +124,7 @@ type Service struct {
 	mu     sync.RWMutex
 	sinks  map[string]Sink
 	order  []string
+	routes []Router
 	jitter func() float64
 }
 
@@ -163,6 +164,26 @@ func (s *Service) AddSink(k Sink) {
 		s.order = append(s.order, k.Name())
 	}
 	s.sinks[k.Name()] = k
+}
+
+// Router names webhooks and channels that get an event whether they
+// subscribe to its type or not: the channels of the alert rule that
+// raised an alert, the channels a workflow step picked. The ids of
+// targets that don't exist or are switched off are skipped; a target
+// that also subscribes gets the event once.
+type Router func(ctx context.Context, ev Event) []string
+
+// AddRouter registers a router. Call it at the console's start.
+func (s *Service) AddRouter(r Router) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.routes = append(s.routes, r)
+}
+
+func (s *Service) routers() []Router {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return append([]Router(nil), s.routes...)
 }
 
 func (s *Service) sink(name string) Sink {

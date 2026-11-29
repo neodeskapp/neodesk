@@ -16,6 +16,15 @@
 //	GET    /api/integrations/targets/{id}/deliveries?limit=50
 //	GET    /api/integrations/deliveries/{id}            one delivery with its event
 //	POST   /api/integrations/deliveries/{id}/redeliver  queues it again
+//
+// The notification channels as recipients (package channels):
+//
+//	GET    /api/integrations/channels                   the channels by name, without settings or secrets, for
+//	                                                    the pickers of the alert rule form and the workflow
+//	                                                    steps (server.config or org.manage_devices)
+//	GET    /api/integrations/rule-channels              the channels of every alert rule: {rules: {id: [channel ids]}}
+//	GET    /api/integrations/rule-channels/{ruleId}     the channels of one rule
+//	PUT    /api/integrations/rule-channels/{ruleId}     {channels: [channel ids]} replaces them
 package integrations
 
 import (
@@ -26,6 +35,7 @@ import (
 	"strings"
 
 	core "github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
@@ -54,6 +64,11 @@ func Register(d *kit.Deps) {
 	r.Get("/api/integrations/targets/{id}/deliveries", h.deliveries, d.RequireAuth, perm)
 	r.Get("/api/integrations/deliveries/{id}", h.delivery, d.RequireAuth, perm)
 	r.Post("/api/integrations/deliveries/{id}/redeliver", h.redeliver, d.RequireAuth, perm)
+	// people who build workflows pick channels too
+	r.Get("/api/integrations/channels", h.channelNames, d.RequireAuth, d.RequireAnyPermission(Permission, "org.manage_devices"))
+	r.Get("/api/integrations/rule-channels", h.allRuleChannels, d.RequireAuth, perm)
+	r.Get("/api/integrations/rule-channels/{ruleId}", h.ruleChannels, d.RequireAuth, perm)
+	r.Put("/api/integrations/rule-channels/{ruleId}", h.setRuleChannels, d.RequireAuth, perm)
 }
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
@@ -273,6 +288,91 @@ func (h *handlers) redeliver(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = h.d.LogAction(r, "integration_redelivered", "delivery "+d.ID+" of "+string(d.EventType)+" to "+d.TargetID)
 	kit.OK(w, r, d)
+}
+
+func (h *handlers) channelNames(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	names, err := channels.Names(r.Context(), s)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	kit.OK(w, r, map[string]any{"channels": names})
+}
+
+func (h *handlers) allRuleChannels(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	all, err := channels.AllRuleChannels(r.Context(), s.DB())
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	kit.OK(w, r, map[string]any{"rules": all})
+}
+
+// alertRule is the id and name of the rule the address names; false when
+// it answered 404.
+func (h *handlers) alertRule(w http.ResponseWriter, r *http.Request, s *core.Service) (id, name string, ok bool) {
+	n, err := strconv.Atoi(r.PathValue("ruleId"))
+	if err == nil && n > 0 {
+		err = s.DB().QueryRow(r.Context(), `SELECT name FROM alert_rules WHERE id = ?`, n).Scan(&name)
+	}
+	if err != nil || n <= 0 {
+		kit.Fail(w, r, http.StatusNotFound, "Rule not found")
+		return "", "", false
+	}
+	return strconv.Itoa(n), name, true
+}
+
+func (h *handlers) ruleChannels(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	id, _, ok := h.alertRule(w, r, s)
+	if !ok {
+		return
+	}
+	ids, err := channels.RuleChannels(r.Context(), s.DB(), id)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	kit.OK(w, r, map[string]any{"rule_id": id, "channels": ids})
+}
+
+func (h *handlers) setRuleChannels(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.svc(w, r)
+	if !ok {
+		return
+	}
+	id, name, ok := h.alertRule(w, r, s)
+	if !ok {
+		return
+	}
+	var in struct {
+		Channels *[]string `json:"channels"`
+	}
+	raw := middleware.BodyValue(r).Raw()
+	if err := json.Unmarshal(raw, &in); err != nil || in.Channels == nil {
+		kit.FailCode(w, r, http.StatusBadRequest, "Send the channels as a list of their IDs: {\"channels\": [...]}.", "invalid_channels")
+		return
+	}
+	before, _ := channels.RuleChannels(r.Context(), s.DB(), id)
+	ids, err := channels.SetRuleChannels(r.Context(), s, id, *in.Channels)
+	if h.refused(w, r, err) {
+		return
+	}
+	if strings.Join(before, ",") != strings.Join(ids, ",") {
+		_ = h.d.LogAction(r, "alert_rule_channels_changed", "Rule #"+id+" ("+name+"): "+strconv.Itoa(len(ids))+" channels")
+	}
+	kit.OK(w, r, map[string]any{"rule_id": id, "channels": ids})
 }
 
 // refused answers 400 for settings that aren't valid and reports whether

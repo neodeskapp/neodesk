@@ -38,6 +38,11 @@
 // and the body. Notification channels are Presets that turn the payload
 // into a chat message (RegisterPreset); other connectors register a Sink.
 //
+// A target gets the events it subscribes to, within its scope. A Router
+// (AddRouter) names targets that get one event besides: the channels of
+// the alert rule that raised an alert, the channels a workflow step
+// picked. A channel can subscribe to nothing and only be named.
+//
 // # Secrets
 //
 // Signing secrets, custom headers and a preset's tokens are sealed with

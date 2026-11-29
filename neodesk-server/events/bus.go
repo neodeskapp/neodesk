@@ -51,6 +51,16 @@ const (
 	// EventConnectionEnded: a session through the relay ended (data:
 	// relay_uuid).
 	EventConnectionEnded EventType = "connection_ended"
+
+	// EventWorkflowAlert and EventWorkflowMessage are the "Send alert"
+	// and "Send message" steps of a fleet workflow that ran. Data:
+	// workflow_id, workflow (its name), step, message, severity (alerts),
+	// devices (the IDs the step was reached with, separated by ", "),
+	// channels (the IDs of the notification channels picked, separated by
+	// commas; none for every channel that takes the event), org_id,
+	// started_by.
+	EventWorkflowAlert   EventType = "workflow_alert"
+	EventWorkflowMessage EventType = "workflow_message"
 )
 
 // What an EventSettingsChanged names.

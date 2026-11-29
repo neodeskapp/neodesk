@@ -27,6 +27,14 @@
 // The webhook addresses of Slack, Teams and Discord are credentials: who
 // has one can post. They are secrets, like the tokens.
 //
+// # Recipients
+//
+// A channel gets the events it subscribes to. An alert also goes to the
+// channels its rule names (table channel_rule_targets, SetRuleChannels),
+// and the "Send alert" and "Send message" steps of a fleet workflow go to
+// the channels the step names; Router tells the core about both, and a
+// channel that is named and subscribes gets the event once.
+//
 // # Messages
 //
 // Compose makes the Message of an event: a title, the text, a few facts

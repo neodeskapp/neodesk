@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -261,6 +262,92 @@ func TestTicketChangesAreQueued(t *testing.T) {
 		}
 		if link, _ := bodies[0]["link"].(string); link != "" && !strings.HasSuffix(link, "/tickets?ticket="+id) {
 			t.Errorf("link %v", bodies[0]["link"])
+		}
+	})
+}
+
+// The channels as recipients: an alert rule's channels are read and
+// replaced by an account with server.config, the change is audited, and a
+// rule or channel that doesn't exist is refused. The list of channel names
+// holds no settings and no secrets.
+func TestRuleChannelsAndChannelNames(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		a := w.As("admin")
+		for _, path := range []string{"/api/integrations/channels", "/api/integrations/rule-channels", "/api/integrations/rule-channels/1"} {
+			if res := w.As("viewer").Do("GET", path, ""); res.Status != http.StatusForbidden {
+				t.Errorf("viewer reads %s: %d", path, res.Status)
+			}
+		}
+		if res := w.As("viewer").Do("PUT", "/api/integrations/rule-channels/1", `{"channels":[]}`); res.Status != http.StatusForbidden {
+			t.Errorf("viewer sets a rule's channels: %d", res.Status)
+		}
+		var slack, quiet, hook view
+		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"slack","name":"Ops","events":["alert.raised"],
+			"secrets":{"webhook_url":"https://hooks.slack.example/services/T/B/s3cr3t"},"settings":{"language":"de"}}`), &slack)
+		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"ntfy","name":"alarm phone","events":[],"settings":{"topic":"neodesk"}}`), &quiet)
+		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"Hook","url":"https://hooks.example.com/in","events":["alert.raised"]}`), &hook)
+
+		res := a.Do("GET", "/api/integrations/channels", "")
+		var names struct {
+			Channels []map[string]any `json:"channels"`
+		}
+		data(t, res, &names)
+		if len(names.Channels) != 2 || names.Channels[0]["name"] != "alarm phone" || names.Channels[1]["kind"] != "slack" {
+			t.Fatalf("names: %s", res.Body)
+		}
+		if strings.Contains(res.Body, "s3cr3t") || strings.Contains(res.Body, "settings") || strings.Contains(res.Body, "secrets") {
+			t.Errorf("the names carry more than names: %s", res.Body)
+		}
+
+		var rule struct {
+			Rule struct {
+				ID int `json:"id"`
+			} `json:"rule"`
+		}
+		made := a.Do("POST", "/api/automation/rules", `{"name":"CPU high","condition_type":"cpu_usage","condition_value":90}`)
+		if err := json.Unmarshal([]byte(made.Body), &rule); err != nil || rule.Rule.ID == 0 {
+			t.Fatalf("rule: %d %s", made.Status, made.Body)
+		}
+		at := "/api/integrations/rule-channels/" + strconv.Itoa(rule.Rule.ID)
+		var set struct {
+			RuleID   string   `json:"rule_id"`
+			Channels []string `json:"channels"`
+		}
+		data(t, a.Do("PUT", at, `{"channels":["`+slack.ID+`","`+quiet.ID+`"]}`), &set)
+		if len(set.Channels) != 2 {
+			t.Fatalf("set: %+v", set)
+		}
+		data(t, a.Do("GET", at, ""), &set)
+		if len(set.Channels) != 2 || set.Channels[0] != quiet.ID {
+			t.Fatalf("read back, by name: %+v", set)
+		}
+		var all struct {
+			Rules map[string][]string `json:"rules"`
+		}
+		data(t, a.Do("GET", "/api/integrations/rule-channels", ""), &all)
+		if len(all.Rules) != 1 || len(all.Rules[set.RuleID]) != 2 {
+			t.Fatalf("all: %+v", all)
+		}
+		for name, body := range map[string]string{"a webhook": `{"channels":["` + hook.ID + `"]}`, "no list": `{}`, "an unknown channel": `{"channels":["nope"]}`} {
+			if res := a.Do("PUT", at, body); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_channels") {
+				t.Errorf("%s: %d %s", name, res.Status, res.Body)
+			}
+		}
+		if res := a.Do("PUT", "/api/integrations/rule-channels/99999", `{"channels":[]}`); res.Status != http.StatusNotFound {
+			t.Errorf("a rule that isn't there: %d", res.Status)
+		}
+		if rows := strings.Join(w.AuditRows(), "\n"); !strings.Contains(rows, "alert_rule_channels_changed|") || strings.Contains(rows, "s3cr3t") {
+			t.Errorf("audit:\n%s", rows)
+		}
+		// deleting the rule takes its channels along
+		if res := a.Do("DELETE", "/api/automation/rules/"+strconv.Itoa(rule.Rule.ID), ""); res.Status != http.StatusOK {
+			t.Fatalf("delete: %d %s", res.Status, res.Body)
+		}
+		all.Rules = nil
+		data(t, a.Do("GET", "/api/integrations/rule-channels", ""), &all)
+		if len(all.Rules[set.RuleID]) != 0 {
+			t.Errorf("the deleted rule kept its channels: %+v", all)
 		}
 	})
 }

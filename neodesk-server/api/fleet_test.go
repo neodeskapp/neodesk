@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
 // fleetServer is newInternalServer with organization org-a holding both
@@ -583,7 +584,7 @@ func TestFleetWorkflowExecute(t *testing.T) {
 	dry := decode(t, body)
 	output, _ := dry["output"].(string)
 	if status != http.StatusOK || !strings.Contains(output, "Windows only: 1 device (PEERAAA1) on windows") ||
-		!strings.Contains(output, "Tell: not run") || !strings.Contains(output, "1 tasks would start") {
+		!strings.Contains(output, "Tell: sends a message to every notification channel that takes workflow messages") || !strings.Contains(output, "1 tasks would start") {
 		t.Errorf("dry run: %d %s", status, body)
 	}
 	if got := commandsNamed(t, database, "PEERAAA1", fleetRunCommand); len(got) != 0 {
@@ -719,5 +720,71 @@ func TestCompanionUnderBothProductNames(t *testing.T) {
 		if got := srv.isCompanion(device); got != want {
 			t.Errorf("%s: Companion %v, want %v", device, got, want)
 		}
+	}
+}
+
+// "Send alert" and "Send message" publish what they say on the event bus,
+// with the channels the step names, when the workflow runs: not on a dry
+// run and not when the run is stopped by a problem.
+func TestFleetWorkflowSendsAlertsAndMessages(t *testing.T) {
+	srv, _ := fleetServer(t)
+	bus := events.NewBus()
+	srv.SetEventBus(bus)
+	sub := bus.SubscribeBuffered("", 16)
+	defer bus.Unsubscribe(sub)
+	published := func() []events.Event {
+		var out []events.Event
+		for {
+			select {
+			case ev := <-sub.Ch:
+				if ev.Type == events.EventWorkflowAlert || ev.Type == events.EventWorkflowMessage {
+					out = append(out, ev)
+				}
+			default:
+				return out
+			}
+		}
+	}
+	wf := func(dry bool, alertConfig string) string {
+		return `{"dry_run":` + strconv.FormatBool(dry) + `,"name":"Disk watch","nodes":[
+		{"id":"n1","type":"trigger_manual","config":{"targets":"PEERAAA1, PEERBBB2"}},
+		{"id":"n2","type":"result_alert","label":"Tell ops","config":` + alertConfig + `},
+		{"id":"n3","type":"action_message","label":"Note","config":{"message":"Disk check ran"}}
+		],"connections":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"}]}`
+	}
+	alert := `{"message":"Disk nearly full","severity":"critical","channels":"ch_1, ch_2"}`
+
+	status, body := asConsole(t, srv, http.MethodPost, "/api/fleet/workflows/draft/execute", wf(true, alert))
+	if status != http.StatusOK || !strings.Contains(body, "Tell ops: sends an alert to 2 notification channels") {
+		t.Fatalf("dry run: %d %s", status, body)
+	}
+	if got := published(); len(got) != 0 {
+		t.Fatalf("a dry run sent %d notices", len(got))
+	}
+
+	status, body = asConsole(t, srv, http.MethodPost, "/api/fleet/workflows/draft/execute", wf(false, alert))
+	if status != http.StatusOK {
+		t.Fatalf("run: %d %s", status, body)
+	}
+	got := published()
+	if len(got) != 2 {
+		t.Fatalf("%d notices, want the alert and the message", len(got))
+	}
+	a, m := got[0], got[1]
+	if a.Type != events.EventWorkflowAlert || a.Data["message"] != "Disk nearly full" || a.Data["severity"] != "critical" ||
+		a.Data["channels"] != "ch_1,ch_2" || a.Data["devices"] != "PEERAAA1, PEERBBB2" || a.Data["workflow"] != "Disk watch" || a.Data["step"] != "Tell ops" {
+		t.Errorf("alert: %+v", a.Data)
+	}
+	if m.Type != events.EventWorkflowMessage || m.Data["message"] != "Disk check ran" || m.Data["channels"] != "" || m.Data["severity"] != "" {
+		t.Errorf("message: %+v", m.Data)
+	}
+
+	// a severity that is none of the three stops the run and sends nothing
+	status, body = asConsole(t, srv, http.MethodPost, "/api/fleet/workflows/draft/execute", wf(false, `{"message":"x","severity":"loud"}`))
+	if status != http.StatusBadRequest || !strings.Contains(body, "the severity is info, warning or critical") {
+		t.Errorf("a wrong severity: %d %s", status, body)
+	}
+	if got := published(); len(got) != 0 {
+		t.Errorf("a stopped run sent %d notices", len(got))
 	}
 }

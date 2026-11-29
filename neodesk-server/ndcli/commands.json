@@ -652,7 +652,7 @@
   },
   {
    "name": "automation rule-create",
-   "summary": "Create an alert rule. Give it as --data JSON, shaped like the rules automation rules lists.",
+   "summary": "Create an alert rule. Give it as --data JSON, shaped like the rules automation rules lists. notify_emails takes the mail addresses its alerts go to, separated by commas.",
    "route": "POST /api/automation/rules",
    "permission": "server.config",
    "examples": [
@@ -4427,6 +4427,46 @@
     "neodesk integrations update <id> -F enabled=false"
    ],
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations channels",
+   "summary": "List the notification channels by name, for picking them in an alert rule or a workflow step.",
+   "route": "GET /api/integrations/channels",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rule-channels",
+   "summary": "List the notification channels of every alert rule that has some.",
+   "route": "GET /api/integrations/rule-channels",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rule-channels-get",
+   "summary": "Show the notification channels an alert rule's alerts go to.",
+   "route": "GET /api/integrations/rule-channels/{ruleId}",
+   "args": [
+    {
+     "name": "ruleId",
+     "help": "The alert rule's ID (see automation rules)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rule-channels-set",
+   "summary": "Set the notification channels an alert rule's alerts go to. An empty list removes them.",
+   "route": "PUT /api/integrations/rule-channels/{ruleId}",
+   "args": [
+    {
+     "name": "ruleId",
+     "help": "The alert rule's ID (see automation rules)"
+    }
+   ],
+   "examples": [
+    "neodesk integrations rule-channels-set 4 -F 'channels=[\"<channel id>\",\"<channel id>\"]'"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. The channels' IDs come from integrations channels. An alert of the rule goes to these channels and to every channel that subscribes to alert.raised, once each. Mail addresses are the rule's own field: automation rule-update <id> -f notify_emails=ops@example.com,oncall@example.com.",
    "permission": "server.config"
   },
   {

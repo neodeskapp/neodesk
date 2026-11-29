@@ -172,9 +172,17 @@ func (e *endpoints) Targets(ctx context.Context, ev Event) ([]string, error) {
 		all = append(all, t)
 	}
 	rows.Close()
+	// targets an event names (Router) get it without subscribing, and
+	// whatever their scope: someone picked them for exactly this
+	named := map[string]bool{}
+	for _, route := range e.s.routers() {
+		for _, id := range route(ctx, ev) {
+			named[id] = true
+		}
+	}
 	var out []string
 	for _, t := range all {
-		if t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
+		if named[t.ID] || t.Wants(ev.Type) && e.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
 			out = append(out, t.ID)
 		}
 	}
