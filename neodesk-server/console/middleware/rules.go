@@ -28,6 +28,20 @@ var picturePaths = map[string]bool{
 	"/api/users/me/avatar": true,
 }
 
+// formPaths are the API routes another site posts a form to by design,
+// by exact path: the SAML identity provider's answer (HTTP-POST binding).
+// The route checks the answer itself: it must be signed by the identity
+// provider and answer a request this browser started.
+var formPaths = map[string]bool{
+	"/api/auth/saml/acs": true,
+}
+
+// formBody reports whether the request announces a URL-encoded form.
+func formBody(r *http.Request) bool {
+	media, _, _ := strings.Cut(r.Header.Get("Content-Type"), ";")
+	return strings.EqualFold(strings.TrimSpace(media), "application/x-www-form-urlencoded")
+}
+
 // pictureBody reports whether the request announces a picture file.
 func pictureBody(r *http.Request) bool {
 	media, _, _ := strings.Cut(r.Header.Get("Content-Type"), ";")
@@ -43,7 +57,8 @@ type jsonOnlyAnswer struct {
 // RequireJSON makes POST, PUT and PATCH requests to /api/ send JSON, which
 // a form on another site cannot. It passes GET, DELETE, OPTIONS and HEAD,
 // paths outside /api/, paths with /upload or /import in them, the two
-// multipart routes, and a picture sent to a route of picturePaths.
+// multipart routes, a picture sent to a route of picturePaths and a form
+// posted to a route of formPaths.
 // Everything else needs a body announced by its headers
 // and the type application/json, or it gets
 //
@@ -60,7 +75,7 @@ func RequireJSON() func(http.Handler) http.Handler {
 				return
 			}
 			p := strings.ToLower(httpx.RawPath(r))
-			if !strings.HasPrefix(p, "/api/") || strings.Contains(p, "/upload") || strings.Contains(p, "/import") || multipartPaths[p] || picturePaths[p] && pictureBody(r) || IsJSON(r) {
+			if !strings.HasPrefix(p, "/api/") || strings.Contains(p, "/upload") || strings.Contains(p, "/import") || multipartPaths[p] || picturePaths[p] && pictureBody(r) || formPaths[p] && formBody(r) || IsJSON(r) {
 				next.ServeHTTP(w, r)
 				return
 			}

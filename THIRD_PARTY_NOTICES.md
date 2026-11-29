@@ -60,6 +60,13 @@ Passkeys and security keys (WebAuthn) are checked with:
   `github.com/tinylib/msgp` (MIT License) and `github.com/philhofer/fwd`
   (MIT License).
 
+Single sign-on with SAML 2.0 runs on:
+
+- `github.com/crewjam/saml`, copyright Ross Kinder, BSD 2-Clause License.
+  It brings in `github.com/beevik/etree` (BSD 2-Clause License),
+  `github.com/russellhaering/goxmldsig` (Apache License 2.0) and
+  `github.com/jonboulle/clockwork` (Apache License 2.0).
+
 `neodesk-server/console/branding/idna_table.go` holds a table of how
 host names outside ASCII are mapped (Unicode 17.0 IDNA mapping, as Node.js
 22 applies it). It is data derived from the Unicode Character Database,

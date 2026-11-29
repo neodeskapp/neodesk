@@ -216,7 +216,11 @@
     "passkey_cancelled": "La finestra della passkey è stata chiusa prima di terminare.",
     "passkey_second_subtitle": "Conferma con la tua passkey o chiave di sicurezza.",
     "passkey_setup_title": "Aggiungi una passkey",
-    "passkey_setup_required": "Il tuo ruolo accede con una passkey o una chiave di sicurezza. Aggiungine una ora per completare l’accesso."
+    "passkey_setup_required": "Il tuo ruolo accede con una passkey o una chiave di sicurezza. Aggiungine una ora per completare l’accesso.",
+    "saml_password_signin_off": "L’accesso con password è disattivato su questo server. Accedi con l’accesso singolo o una passkey.",
+    "saml_failed": "L’accesso tramite la tua organizzazione non è stato accettato. Riprova o chiedi a un amministratore di controllare le impostazioni SAML.",
+    "saml_no_account": "Non hai ancora un account in questa console. Chiedi a un amministratore di crearlo o di lasciare che l’accesso singolo crei gli account.",
+    "saml_off": "L’accesso tramite l’organizzazione è disattivato su questo server."
   },
   "dashboard": {
     "title": "Panoramica",
@@ -2227,7 +2231,63 @@
       "off_count": "Dispositivi connessi senza di essa dal {since}: {count}.",
       "turn_on": "Richiedi la chiave",
       "turned_on": "Ora i dispositivi hanno bisogno della chiave del server per connettersi."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Accesso tramite un provider di identità SAML 2.0 come Entra ID, Okta, Keycloak o ADFS. Ogni asserzione deve essere firmata dal provider di identità.",
+    "saml_needs_https": "SAML richiede la console a un indirizzo HTTPS: il provider di identità rimanda lì le persone e il browser conserva l’accesso solo in HTTPS.",
+    "saml_console_title": "Questa console",
+    "saml_console_note": "Indica questi indirizzi al provider di identità o lascia che legga i metadati dal loro indirizzo.",
+    "saml_metadata_url": "Indirizzo dei metadati",
+    "saml_enabled": "Accesso con SAML",
+    "saml_display_name": "Nome del pulsante",
+    "saml_display_name_hint": "La pagina di accesso mostra «Accedi con» e questo nome, ad esempio la tua azienda.",
+    "saml_metadata": "Metadati del provider di identità",
+    "saml_metadata_from_url": "Da un indirizzo",
+    "saml_metadata_from_file": "Da un file",
+    "saml_metadata_url_field": "Indirizzo dei metadati del provider di identità",
+    "saml_metadata_url_hint": "La console li scarica al salvataggio. Salva di nuovo quando il provider di identità cambia certificato.",
+    "saml_metadata_file": "File dei metadati (XML)",
+    "saml_idp_entity": "Provider di identità",
+    "saml_idp_sso": "Indirizzo di accesso",
+    "saml_idp_certificate": "Certificato di firma",
+    "saml_valid_until": "valido fino al",
+    "saml_no_metadata": "Ancora nessun provider di identità. Importa i suoi metadati da un indirizzo o da un file.",
+    "saml_attributes": "Attributi",
+    "saml_attr_username": "Attributo del nome utente",
+    "saml_attr_username_hint": "Vuoto: il NameID. I nomi utente sono salvati in minuscolo.",
+    "saml_attr_email": "Attributo dell’email",
+    "saml_attr_name": "Attributo del nome",
+    "saml_attr_groups": "Attributo dei gruppi",
+    "saml_allow_signup": "Crea un account al primo accesso",
+    "saml_test": "Prova l’accesso",
+    "saml_saved": "Impostazioni SAML salvate.",
+    "saml_test_title": "Ultima prova di accesso",
+    "saml_test_none": "Ancora nessuna prova. La prova di accesso ti fa accedere dal provider di identità e mostra cosa ha inviato; qui non fa accedere nessuno.",
+    "saml_test_ok": "Il provider di identità è stato accettato: {username} accederebbe come {role}.",
+    "saml_test_attributes": "Cosa ha inviato il provider di identità",
+    "saml_attribute": "Attributo",
+    "saml_values": "Valori",
+    "saml_test_failed": "La prova non è riuscita: {reason}",
+    "saml_invalid_value": "Un’impostazione SAML ha un valore del tipo sbagliato.",
+    "saml_invalid_role": "Scegli il ruolo predefinito dall’elenco.",
+    "saml_metadata_invalid": "I metadati non sono utilizzabili: {reason}",
+    "saml_needs_metadata": "Importa i metadati del provider di identità prima di attivare SAML.",
+    "saml_password_title": "Accesso con password",
+    "saml_password_note": "Con l’accesso singolo attivo, un super amministratore può disattivare l’accesso con password per tutti. Allora tutti accedono solo tramite il provider di identità o con una passkey, nella console e in NeoDesk Desktop. Le password restano salvate e tornano a funzionare quando lo si riattiva.",
+    "saml_password_way_back": "Se il provider di identità non funziona mentre l’accesso con password è disattivato, solo chi ha una shell su questo server può far rientrare tutti: il comando qui sotto, eseguito sul server, riattiva l’accesso con password, scrive una voce di audit e invia un’email ai super amministratori.",
+    "saml_password_command": "Sul server",
+    "saml_password_is_on": "L’accesso con password è attivo.",
+    "saml_password_is_off": "L’accesso con password è disattivato per tutti.",
+    "saml_password_on_button": "Riattiva l’accesso con password",
+    "saml_password_off_button": "Disattiva l’accesso con password",
+    "saml_password_off_confirm_title": "Disattivare l’accesso con password per tutti?",
+    "saml_password_off_confirm": "Nessuno accede più con la password, nemmeno tu. Se il provider di identità non funziona, solo chi ha una shell su questo server lo riattiva con: {command}",
+    "saml_password_off_role": "Solo un super amministratore può disattivare l’accesso con password.",
+    "saml_password_off_no_sso": "Attiva prima SAML o OIDC: senza accesso singolo nessuno potrebbe accedere.",
+    "saml_password_off_no_test": "Prima mostra che l’accesso singolo funziona per te: usa Prova l’accesso in SAML o accedi tramite il provider di identità. Vale per 30 minuti."
   },
   "audit": {
     "time": "Ora",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Sessione non avviata: registrazione non disponibile",
     "action_recording_interrupted": "Registrazione interrotta",
     "action_recording_expired": "Registrazione eliminata alla fine della conservazione",
-    "action_recording_refused_by_device": "Sessione non registrata: il computer non consente la registrazione"
+    "action_recording_refused_by_device": "Sessione non registrata: il computer non consente la registrazione",
+    "action_saml_settings_changed": "Impostazioni SAML modificate",
+    "action_saml_test": "Prova di accesso SAML",
+    "action_password_signin_off": "Accesso con password disattivato",
+    "action_password_signin_on": "Accesso con password riattivato"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "Può aprire una shell sui dispositivi",
     "can_device_password_set": "Può impostare la password permanente dei dispositivi dalla console",
     "can_device_password_use": "Può connettersi con la password di un dispositivo senza vederla",
-    "can_device_password_view": "Può mostrare le password dei dispositivi"
+    "can_device_password_view": "Può mostrare le password dei dispositivi",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Cartelle",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Accesso con password cambiato"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Gli amministratori attivano o disattivano questi avvisi in Impostazioni, Accesso, Avvisi di sicurezza.",
       "lead_two_factor_passkey_added": "È stata aggiunta una passkey al tuo account {username} su {host}.",
       "lead_two_factor_passkey_removed": "È stata rimossa una passkey dal tuo account {username} su {host}.",
-      "lead_two_factor_passkey_removed_admin": "Un amministratore ha rimosso le passkey del tuo account {username} su {host}."
+      "lead_two_factor_passkey_removed_admin": "Un amministratore ha rimosso le passkey del tuo account {username} su {host}.",
+      "subject_saml_password_signin": "Accesso con password cambiato su {host}",
+      "lead_saml_password_signin_off": "Un super amministratore ha disattivato l’accesso con password per tutti su {host}. Ora si accede con l’accesso singolo o una passkey.",
+      "lead_saml_password_signin_on": "Un super amministratore ha riattivato l’accesso con password su {host}.",
+      "lead_saml_password_signin_on_server": "Qualcuno con una shell sul server ha riattivato l’accesso con password su {host} con la riga di comando del server.",
+      "not_you_saml_password_signin": "Se nessuno del tuo team l’ha fatto, controlla il registro di audit e il server."
     },
     "impersonation": {
       "subject": "{admin} ha visto la console con il tuo account",

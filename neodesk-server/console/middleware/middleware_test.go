@@ -332,6 +332,11 @@ func TestRequireJSON(t *testing.T) {
 		{"no type to the profile picture", put("/api/users/me/avatar", "", "x"), 415},
 		{"image/ alone", put("/api/users/me/avatar", "image/", "x"), 415},
 		{"a picture elsewhere", put("/api/users/me/profile", "image/png", "x"), 415},
+		{"the SAML answer", post("/api/auth/saml/acs", "application/x-www-form-urlencoded", "SAMLResponse=x"), 200},
+		{"the SAML answer with a charset", post("/api/auth/saml/acs", "application/x-www-form-urlencoded; charset=utf-8", "SAMLResponse=x"), 200},
+		{"text to the SAML answer", post("/api/auth/saml/acs", "text/plain", "x"), 415},
+		{"multipart to the SAML answer", post("/api/auth/saml/acs", multipart, "x"), 415},
+		{"a form elsewhere under SAML", post("/api/auth/saml/login", "application/x-www-form-urlencoded", "a=1"), 415},
 	}
 	for _, c := range cases {
 		rec := serve(h, c.req)

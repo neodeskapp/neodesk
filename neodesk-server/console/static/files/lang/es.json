@@ -216,7 +216,11 @@
     "passkey_cancelled": "El cuadro de la llave de acceso se cerró antes de terminar.",
     "passkey_second_subtitle": "Confirma con tu llave de acceso o llave de seguridad.",
     "passkey_setup_title": "Añade una llave de acceso",
-    "passkey_setup_required": "Tu rol inicia sesión con una llave de acceso o de seguridad. Añade una ahora para terminar de iniciar sesión."
+    "passkey_setup_required": "Tu rol inicia sesión con una llave de acceso o de seguridad. Añade una ahora para terminar de iniciar sesión.",
+    "saml_password_signin_off": "El inicio de sesión con contraseña está desactivado en este servidor. Inicia sesión con inicio de sesión único o una llave de acceso.",
+    "saml_failed": "No se aceptó el inicio de sesión a través de tu organización. Inténtalo de nuevo o pide a un administrador que revise los ajustes de SAML.",
+    "saml_no_account": "Aún no tienes cuenta en esta consola. Pide a un administrador que la cree o que permita que el inicio de sesión único cree cuentas.",
+    "saml_off": "El inicio de sesión a través de tu organización está desactivado en este servidor."
   },
   "dashboard": {
     "title": "Panel",
@@ -2227,7 +2231,63 @@
       "off_count": "Dispositivos que se conectaron sin ella desde {since}: {count}.",
       "turn_on": "Exigir la clave",
       "turned_on": "Ahora los dispositivos necesitan la clave del servidor para conectarse."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Inicio de sesión mediante un proveedor de identidad SAML 2.0 como Entra ID, Okta, Keycloak o ADFS. Cada aserción debe estar firmada por el proveedor de identidad.",
+    "saml_needs_https": "SAML necesita la consola en una dirección HTTPS: el proveedor de identidad devuelve allí a las personas y el navegador solo conserva el inicio de sesión por HTTPS.",
+    "saml_console_title": "Esta consola",
+    "saml_console_note": "Indica estas direcciones al proveedor de identidad o deja que lea los metadatos desde su dirección.",
+    "saml_metadata_url": "Dirección de los metadatos",
+    "saml_enabled": "Iniciar sesión con SAML",
+    "saml_display_name": "Nombre del botón",
+    "saml_display_name_hint": "La página de inicio de sesión muestra «Iniciar sesión con» y este nombre, por ejemplo tu empresa.",
+    "saml_metadata": "Metadatos del proveedor de identidad",
+    "saml_metadata_from_url": "Desde una dirección",
+    "saml_metadata_from_file": "Desde un archivo",
+    "saml_metadata_url_field": "Dirección de metadatos del proveedor de identidad",
+    "saml_metadata_url_hint": "La consola los descarga al guardar. Vuelve a guardar cuando el proveedor de identidad cambie su certificado.",
+    "saml_metadata_file": "Archivo de metadatos (XML)",
+    "saml_idp_entity": "Proveedor de identidad",
+    "saml_idp_sso": "Dirección de inicio de sesión",
+    "saml_idp_certificate": "Certificado de firma",
+    "saml_valid_until": "válido hasta",
+    "saml_no_metadata": "Aún no hay proveedor de identidad. Importa sus metadatos desde una dirección o un archivo.",
+    "saml_attributes": "Atributos",
+    "saml_attr_username": "Atributo del nombre de usuario",
+    "saml_attr_username_hint": "Vacío: el NameID. Los nombres de usuario se guardan en minúsculas.",
+    "saml_attr_email": "Atributo del correo electrónico",
+    "saml_attr_name": "Atributo del nombre",
+    "saml_attr_groups": "Atributo de los grupos",
+    "saml_allow_signup": "Crear una cuenta en el primer inicio de sesión",
+    "saml_test": "Probar inicio de sesión",
+    "saml_saved": "Ajustes de SAML guardados.",
+    "saml_test_title": "Última prueba de inicio de sesión",
+    "saml_test_none": "Aún no hay prueba. Probar inicio de sesión te identifica en el proveedor y muestra lo que envió; no inicia la sesión de nadie aquí.",
+    "saml_test_ok": "Se aceptó el proveedor de identidad: {username} iniciaría sesión como {role}.",
+    "saml_test_attributes": "Lo que envió el proveedor de identidad",
+    "saml_attribute": "Atributo",
+    "saml_values": "Valores",
+    "saml_test_failed": "La prueba no pasó: {reason}",
+    "saml_invalid_value": "Un ajuste de SAML tiene un valor de tipo incorrecto.",
+    "saml_invalid_role": "Elige el rol predeterminado de la lista.",
+    "saml_metadata_invalid": "No se pueden usar los metadatos: {reason}",
+    "saml_needs_metadata": "Importa los metadatos del proveedor de identidad antes de activar SAML.",
+    "saml_password_title": "Inicio de sesión con contraseña",
+    "saml_password_note": "Con el inicio de sesión único en marcha, un superadministrador puede desactivar el inicio de sesión con contraseña para todos. Entonces todos inician sesión solo mediante el proveedor de identidad o con una llave de acceso, en la consola y en NeoDesk Desktop. Las contraseñas siguen guardadas y vuelven a funcionar al reactivarlo.",
+    "saml_password_way_back": "Si el proveedor de identidad cae con el inicio de sesión con contraseña desactivado, solo alguien con una shell en este servidor devuelve el acceso a todos: el comando de abajo, ejecutado en el servidor, reactiva el inicio de sesión con contraseña, escribe una entrada de auditoría y envía un correo a los superadministradores.",
+    "saml_password_command": "En el servidor",
+    "saml_password_is_on": "El inicio de sesión con contraseña está activado.",
+    "saml_password_is_off": "El inicio de sesión con contraseña está desactivado para todos.",
+    "saml_password_on_button": "Volver a activar el inicio de sesión con contraseña",
+    "saml_password_off_button": "Desactivar el inicio de sesión con contraseña",
+    "saml_password_off_confirm_title": "¿Desactivar el inicio de sesión con contraseña para todos?",
+    "saml_password_off_confirm": "Ya nadie inicia sesión con contraseña, tú tampoco. Si el proveedor de identidad falla, solo alguien con una shell en este servidor lo reactiva con: {command}",
+    "saml_password_off_role": "Solo un superadministrador puede desactivar el inicio de sesión con contraseña.",
+    "saml_password_off_no_sso": "Activa primero SAML u OIDC: sin inicio de sesión único nadie podría entrar.",
+    "saml_password_off_no_test": "Primero demuestra que el inicio de sesión único te funciona: usa Probar inicio de sesión en SAML o inicia sesión mediante el proveedor de identidad. Vale durante 30 minutos."
   },
   "audit": {
     "time": "Hora",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Sesión no iniciada: grabación no disponible",
     "action_recording_interrupted": "Grabación interrumpida",
     "action_recording_expired": "Grabación eliminada al terminar su conservación",
-    "action_recording_refused_by_device": "Sesión no grabada: el equipo no permite grabar"
+    "action_recording_refused_by_device": "Sesión no grabada: el equipo no permite grabar",
+    "action_saml_settings_changed": "Ajustes de SAML cambiados",
+    "action_saml_test": "Prueba de inicio de sesión SAML",
+    "action_password_signin_off": "Inicio de sesión con contraseña desactivado",
+    "action_password_signin_on": "Inicio de sesión con contraseña reactivado"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "Puede abrir un shell en los dispositivos",
     "can_device_password_set": "Puede establecer la contraseña permanente de los dispositivos desde la consola",
     "can_device_password_use": "Puede conectarse con una contraseña de dispositivo sin verla",
-    "can_device_password_view": "Puede mostrar contraseñas de dispositivo"
+    "can_device_password_view": "Puede mostrar contraseñas de dispositivo",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Carpetas",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Cambió el inicio de sesión con contraseña"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Los administradores activan o desactivan estos avisos en Configuración, Inicio de sesión, Avisos de seguridad.",
       "lead_two_factor_passkey_added": "Se añadió una llave de acceso a tu cuenta {username} en {host}.",
       "lead_two_factor_passkey_removed": "Se quitó una llave de acceso de tu cuenta {username} en {host}.",
-      "lead_two_factor_passkey_removed_admin": "Un administrador quitó las llaves de acceso de tu cuenta {username} en {host}."
+      "lead_two_factor_passkey_removed_admin": "Un administrador quitó las llaves de acceso de tu cuenta {username} en {host}.",
+      "subject_saml_password_signin": "Cambió el inicio de sesión con contraseña en {host}",
+      "lead_saml_password_signin_off": "Un superadministrador desactivó el inicio de sesión con contraseña para todos en {host}. Ahora se inicia sesión con inicio de sesión único o una llave de acceso.",
+      "lead_saml_password_signin_on": "Un superadministrador volvió a activar el inicio de sesión con contraseña en {host}.",
+      "lead_saml_password_signin_on_server": "Alguien con una shell en el servidor volvió a activar el inicio de sesión con contraseña en {host} con la línea de comandos del servidor.",
+      "not_you_saml_password_signin": "Si nadie de tu equipo lo hizo, revisa el registro de auditoría y el servidor."
     },
     "impersonation": {
       "subject": "{admin} ha visto la consola con su cuenta",

@@ -878,6 +878,16 @@
   {"id":"PUT /api/settings/passkeys","method":"PUT","path":"/api/settings/passkeys","app":"console","group":"passkeys","csrf":"gate","file":"console/routes/settings/passkeys.go"},
   {"id":"GET /api/devices/:id/shell","method":"GET","path":"/api/devices/:id/shell","app":"console","group":"headless","csrf":"gate","file":"console/routes/devices/shell.go"},
   {"id":"PUT /api/devices/:id/shell-user","method":"PUT","path":"/api/devices/:id/shell-user","app":"console","group":"headless","csrf":"gate","file":"console/routes/devices/shell.go"},
-  {"id":"POST /api/nd/shell/caller","method":"POST","path":"/api/nd/shell/caller","app":"console","group":"headless","csrf":"gate","file":"console/routes/onboard/shell.go"}
+  {"id":"POST /api/nd/shell/caller","method":"POST","path":"/api/nd/shell/caller","app":"console","group":"headless","csrf":"gate","file":"console/routes/onboard/shell.go"},
+  {"id":"GET /api/auth/saml/status","method":"GET","path":"/api/auth/saml/status","app":"console","group":"saml","csrf":"gate","file":"console/routes/auth/saml.go"},
+  {"id":"GET /api/auth/saml/login","method":"GET","path":"/api/auth/saml/login","app":"console","group":"saml","csrf":"gate","file":"console/routes/auth/saml.go"},
+  {"id":"GET /api/auth/saml/test","method":"GET","path":"/api/auth/saml/test","app":"console","group":"saml","csrf":"gate","file":"console/routes/auth/saml.go"},
+  {"id":"POST /api/auth/saml/acs","method":"POST","path":"/api/auth/saml/acs","app":"console","group":"saml","csrf":"none","file":"console/routes/auth/saml.go"},
+  {"id":"GET /api/auth/saml/metadata","method":"GET","path":"/api/auth/saml/metadata","app":"console","group":"saml","csrf":"gate","file":"console/routes/auth/saml.go"},
+  {"id":"GET /api/settings/saml","method":"GET","path":"/api/settings/saml","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
+  {"id":"PUT /api/settings/saml","method":"PUT","path":"/api/settings/saml","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
+  {"id":"GET /api/settings/saml/test","method":"GET","path":"/api/settings/saml/test","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
+  {"id":"GET /api/settings/password-signin","method":"GET","path":"/api/settings/password-signin","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
+  {"id":"PUT /api/settings/password-signin","method":"PUT","path":"/api/settings/password-signin","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"}
  ]
 }

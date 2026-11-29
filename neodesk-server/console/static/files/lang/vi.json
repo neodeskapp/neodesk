@@ -222,7 +222,11 @@
     "passkey_cancelled": "Hộp thoại khóa truy cập đã đóng trước khi xong.",
     "passkey_second_subtitle": "Xác nhận bằng khóa truy cập hoặc khóa bảo mật.",
     "passkey_setup_title": "Thêm khóa truy cập",
-    "passkey_setup_required": "Vai trò của bạn đăng nhập bằng khóa truy cập hoặc khóa bảo mật. Hãy thêm một khóa ngay để hoàn tất đăng nhập."
+    "passkey_setup_required": "Vai trò của bạn đăng nhập bằng khóa truy cập hoặc khóa bảo mật. Hãy thêm một khóa ngay để hoàn tất đăng nhập.",
+    "saml_password_signin_off": "Máy chủ này đã tắt đăng nhập bằng mật khẩu. Hãy đăng nhập một lần (SSO) hoặc bằng khóa truy cập.",
+    "saml_failed": "Đăng nhập qua tổ chức của bạn không được chấp nhận. Hãy thử lại hoặc nhờ quản trị viên kiểm tra cài đặt SAML.",
+    "saml_no_account": "Bạn chưa có tài khoản trong bảng điều khiển này. Hãy nhờ quản trị viên thêm tài khoản hoặc cho phép đăng nhập một lần tạo tài khoản.",
+    "saml_off": "Máy chủ này đã tắt đăng nhập qua tổ chức."
   },
   "dashboard": {
     "title": "Trang tổng quan",
@@ -2233,7 +2237,63 @@
       "off_count": "Thiết bị đã kết nối không có khóa này kể từ {since}: {count}.",
       "turn_on": "Yêu cầu khóa",
       "turned_on": "Giờ thiết bị cần khóa máy chủ để kết nối."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Đăng nhập qua nhà cung cấp danh tính SAML 2.0 như Entra ID, Okta, Keycloak hoặc ADFS. Mọi assertion phải được nhà cung cấp danh tính ký.",
+    "saml_needs_https": "SAML cần bảng điều khiển ở địa chỉ HTTPS: nhà cung cấp danh tính đưa người dùng quay lại đó, và trình duyệt chỉ giữ đăng nhập qua HTTPS.",
+    "saml_console_title": "Bảng điều khiển này",
+    "saml_console_note": "Hãy nhập các địa chỉ này ở nhà cung cấp danh tính, hoặc để nó đọc siêu dữ liệu từ địa chỉ siêu dữ liệu.",
+    "saml_metadata_url": "Địa chỉ siêu dữ liệu",
+    "saml_enabled": "Đăng nhập bằng SAML",
+    "saml_display_name": "Tên nút",
+    "saml_display_name_hint": "Trang đăng nhập hiển thị “Đăng nhập bằng” và tên này, ví dụ tên công ty.",
+    "saml_metadata": "Siêu dữ liệu của nhà cung cấp danh tính",
+    "saml_metadata_from_url": "Từ một địa chỉ",
+    "saml_metadata_from_file": "Từ một tệp",
+    "saml_metadata_url_field": "Địa chỉ siêu dữ liệu của nhà cung cấp danh tính",
+    "saml_metadata_url_hint": "Bảng điều khiển tải về khi bạn lưu. Hãy lưu lại sau khi nhà cung cấp danh tính đổi chứng chỉ.",
+    "saml_metadata_file": "Tệp siêu dữ liệu (XML)",
+    "saml_idp_entity": "Nhà cung cấp danh tính",
+    "saml_idp_sso": "Địa chỉ đăng nhập",
+    "saml_idp_certificate": "Chứng chỉ ký",
+    "saml_valid_until": "hiệu lực đến",
+    "saml_no_metadata": "Chưa có nhà cung cấp danh tính. Hãy nhập siêu dữ liệu từ địa chỉ hoặc tệp.",
+    "saml_attributes": "Thuộc tính",
+    "saml_attr_username": "Thuộc tính tên người dùng",
+    "saml_attr_username_hint": "Để trống: dùng NameID. Tên người dùng được lưu bằng chữ thường.",
+    "saml_attr_email": "Thuộc tính email",
+    "saml_attr_name": "Thuộc tính tên",
+    "saml_attr_groups": "Thuộc tính nhóm",
+    "saml_allow_signup": "Tạo tài khoản ở lần đăng nhập đầu tiên",
+    "saml_test": "Thử đăng nhập",
+    "saml_saved": "Đã lưu cài đặt SAML.",
+    "saml_test_title": "Lần thử đăng nhập gần nhất",
+    "saml_test_none": "Chưa có lần thử. Thử đăng nhập sẽ đăng nhập bạn ở nhà cung cấp danh tính và hiện những gì nó gửi; không đăng nhập ai ở đây.",
+    "saml_test_ok": "Đã chấp nhận nhà cung cấp danh tính: {username} sẽ đăng nhập với vai trò {role}.",
+    "saml_test_attributes": "Nội dung nhà cung cấp danh tính gửi",
+    "saml_attribute": "Thuộc tính",
+    "saml_values": "Giá trị",
+    "saml_test_failed": "Lần thử không đạt: {reason}",
+    "saml_invalid_value": "Một cài đặt SAML có giá trị sai kiểu.",
+    "saml_invalid_role": "Hãy chọn vai trò mặc định trong danh sách.",
+    "saml_metadata_invalid": "Không thể dùng siêu dữ liệu: {reason}",
+    "saml_needs_metadata": "Hãy nhập siêu dữ liệu của nhà cung cấp danh tính trước khi bật SAML.",
+    "saml_password_title": "Đăng nhập bằng mật khẩu",
+    "saml_password_note": "Khi đăng nhập một lần đã hoạt động, siêu quản trị viên có thể tắt đăng nhập bằng mật khẩu cho mọi người. Khi đó mọi người chỉ đăng nhập qua nhà cung cấp danh tính hoặc bằng khóa truy cập, trong bảng điều khiển và NeoDesk Desktop. Mật khẩu vẫn được lưu và hoạt động lại khi bật lại.",
+    "saml_password_way_back": "Nếu nhà cung cấp danh tính ngừng hoạt động khi đăng nhập bằng mật khẩu đang tắt, chỉ người có shell trên máy chủ này mới đưa mọi người vào lại được: lệnh dưới đây, chạy trên máy chủ, bật lại đăng nhập bằng mật khẩu, ghi một mục kiểm tra và gửi email cho các siêu quản trị viên.",
+    "saml_password_command": "Trên máy chủ",
+    "saml_password_is_on": "Đăng nhập bằng mật khẩu đang bật.",
+    "saml_password_is_off": "Đăng nhập bằng mật khẩu đã tắt cho mọi người.",
+    "saml_password_on_button": "Bật lại đăng nhập bằng mật khẩu",
+    "saml_password_off_button": "Tắt đăng nhập bằng mật khẩu",
+    "saml_password_off_confirm_title": "Tắt đăng nhập bằng mật khẩu cho mọi người?",
+    "saml_password_off_confirm": "Sẽ không ai đăng nhập bằng mật khẩu nữa, kể cả bạn. Nếu nhà cung cấp danh tính gặp sự cố, chỉ người có shell trên máy chủ này mới bật lại được bằng lệnh: {command}",
+    "saml_password_off_role": "Chỉ siêu quản trị viên mới tắt được đăng nhập bằng mật khẩu.",
+    "saml_password_off_no_sso": "Hãy bật SAML hoặc OIDC trước: không có đăng nhập một lần thì không ai đăng nhập được.",
+    "saml_password_off_no_test": "Trước hết hãy cho thấy đăng nhập một lần hoạt động với bạn: dùng Thử đăng nhập ở SAML, hoặc đăng nhập qua nhà cung cấp danh tính. Có hiệu lực 30 phút."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Phiên chưa bắt đầu: không thể ghi lại",
     "action_recording_interrupted": "Bản ghi bị ngắt",
     "action_recording_expired": "Bản ghi bị xóa sau thời gian lưu giữ",
-    "action_recording_refused_by_device": "Phiên không được ghi: máy tính không cho phép ghi lại"
+    "action_recording_refused_by_device": "Phiên không được ghi: máy tính không cho phép ghi lại",
+    "action_saml_settings_changed": "Đã đổi cài đặt SAML",
+    "action_saml_test": "Thử đăng nhập SAML",
+    "action_password_signin_off": "Đã tắt đăng nhập bằng mật khẩu",
+    "action_password_signin_on": "Đã bật lại đăng nhập bằng mật khẩu"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Có thể mở shell trên thiết bị",
     "can_device_password_set": "Có thể đặt mật khẩu cố định của thiết bị từ bảng điều khiển",
     "can_device_password_use": "Có thể kết nối bằng mật khẩu thiết bị mà không thấy nó",
-    "can_device_password_view": "Có thể hiện mật khẩu thiết bị"
+    "can_device_password_view": "Có thể hiện mật khẩu thiết bị",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Thư mục",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Đăng nhập bằng mật khẩu đã thay đổi"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Quản trị viên bật hoặc tắt các thông báo này trong Cài đặt, Đăng nhập, Thông báo bảo mật.",
       "lead_two_factor_passkey_added": "Một khóa truy cập đã được thêm vào tài khoản {username} của bạn tại {host}.",
       "lead_two_factor_passkey_removed": "Một khóa truy cập đã bị xóa khỏi tài khoản {username} của bạn tại {host}.",
-      "lead_two_factor_passkey_removed_admin": "Quản trị viên đã xóa các khóa truy cập của tài khoản {username} của bạn tại {host}."
+      "lead_two_factor_passkey_removed_admin": "Quản trị viên đã xóa các khóa truy cập của tài khoản {username} của bạn tại {host}.",
+      "subject_saml_password_signin": "Đăng nhập bằng mật khẩu đã thay đổi tại {host}",
+      "lead_saml_password_signin_off": "Một siêu quản trị viên đã tắt đăng nhập bằng mật khẩu cho mọi người tại {host}. Giờ đăng nhập bằng đăng nhập một lần hoặc khóa truy cập.",
+      "lead_saml_password_signin_on": "Một siêu quản trị viên đã bật lại đăng nhập bằng mật khẩu tại {host}.",
+      "lead_saml_password_signin_on_server": "Ai đó có shell trên máy chủ đã bật lại đăng nhập bằng mật khẩu tại {host} bằng dòng lệnh của máy chủ.",
+      "not_you_saml_password_signin": "Nếu không ai trong nhóm của bạn làm việc này, hãy kiểm tra nhật ký kiểm tra và máy chủ."
     },
     "impersonation": {
       "subject": "{admin} đã xem bảng điều khiển với tư cách của bạn",

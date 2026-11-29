@@ -216,7 +216,11 @@
     "passkey_cancelled": "Dialog přístupového klíče byl zavřen dřív, než skončil.",
     "passkey_second_subtitle": "Potvrďte přístupovým klíčem nebo bezpečnostním klíčem.",
     "passkey_setup_title": "Přidejte přístupový klíč",
-    "passkey_setup_required": "Vaše role se přihlašuje přístupovým nebo bezpečnostním klíčem. Přidejte ho teď a dokončete přihlášení."
+    "passkey_setup_required": "Vaše role se přihlašuje přístupovým nebo bezpečnostním klíčem. Přidejte ho teď a dokončete přihlášení.",
+    "saml_password_signin_off": "Přihlášení heslem je na tomto serveru vypnuté. Přihlaste se jednotným přihlášením nebo přístupovým klíčem.",
+    "saml_failed": "Přihlášení přes vaši organizaci nebylo přijato. Zkuste to znovu nebo požádejte správce o kontrolu nastavení SAML.",
+    "saml_no_account": "V této konzoli zatím nemáte účet. Požádejte správce, aby ho přidal, nebo aby povolil vytváření účtů jednotným přihlášením.",
+    "saml_off": "Přihlášení přes organizaci je na tomto serveru vypnuté."
   },
   "dashboard": {
     "title": "Nástěnka",
@@ -2227,7 +2231,63 @@
       "off_count": "Zařízení, která se bez něj připojila od {since}: {count}.",
       "turn_on": "Vyžadovat klíč",
       "turned_on": "Zařízení teď k připojení potřebují klíč serveru."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Přihlášení přes poskytovatele identity SAML 2.0, například Entra ID, Okta, Keycloak nebo ADFS. Každé tvrzení musí být podepsané poskytovatelem identity.",
+    "saml_needs_https": "SAML vyžaduje konzoli na adrese HTTPS: poskytovatel identity tam lidi vrací a prohlížeč si přihlášení drží jen přes HTTPS.",
+    "saml_console_title": "Tato konzole",
+    "saml_console_note": "Zadejte tyto adresy u poskytovatele identity, nebo ho nechte načíst metadata z jejich adresy.",
+    "saml_metadata_url": "Adresa metadat",
+    "saml_enabled": "Přihlášení přes SAML",
+    "saml_display_name": "Název tlačítka",
+    "saml_display_name_hint": "Přihlašovací stránka zobrazí „Přihlásit přes“ a tento název, například vaši firmu.",
+    "saml_metadata": "Metadata poskytovatele identity",
+    "saml_metadata_from_url": "Z adresy",
+    "saml_metadata_from_file": "Ze souboru",
+    "saml_metadata_url_field": "Adresa metadat poskytovatele identity",
+    "saml_metadata_url_hint": "Konzole je načte při uložení. Po změně certifikátu poskytovatele identity uložte znovu.",
+    "saml_metadata_file": "Soubor s metadaty (XML)",
+    "saml_idp_entity": "Poskytovatel identity",
+    "saml_idp_sso": "Přihlašovací adresa",
+    "saml_idp_certificate": "Podpisový certifikát",
+    "saml_valid_until": "platný do",
+    "saml_no_metadata": "Zatím žádný poskytovatel identity. Importujte jeho metadata z adresy nebo ze souboru.",
+    "saml_attributes": "Atributy",
+    "saml_attr_username": "Atribut uživatelského jména",
+    "saml_attr_username_hint": "Prázdné: NameID. Uživatelská jména se ukládají malými písmeny.",
+    "saml_attr_email": "Atribut e-mailu",
+    "saml_attr_name": "Atribut jména",
+    "saml_attr_groups": "Atribut skupin",
+    "saml_allow_signup": "Při prvním přihlášení vytvořit účet",
+    "saml_test": "Vyzkoušet přihlášení",
+    "saml_saved": "Nastavení SAML uloženo.",
+    "saml_test_title": "Poslední zkušební přihlášení",
+    "saml_test_none": "Zatím žádný test. Zkušební přihlášení vás přihlásí u poskytovatele identity a ukáže, co poslal; zde nikoho nepřihlásí.",
+    "saml_test_ok": "Poskytovatel identity byl přijat: {username} by se přihlásil jako {role}.",
+    "saml_test_attributes": "Co poslal poskytovatel identity",
+    "saml_attribute": "Atribut",
+    "saml_values": "Hodnoty",
+    "saml_test_failed": "Test neprošel: {reason}",
+    "saml_invalid_value": "Nastavení SAML má hodnotu nesprávného typu.",
+    "saml_invalid_role": "Vyberte výchozí roli ze seznamu.",
+    "saml_metadata_invalid": "Metadata nelze použít: {reason}",
+    "saml_needs_metadata": "Před zapnutím SAML importujte metadata poskytovatele identity.",
+    "saml_password_title": "Přihlášení heslem",
+    "saml_password_note": "Když běží jednotné přihlášení, může super správce vypnout přihlášení heslem pro všechny. Pak se všichni přihlašují jen přes poskytovatele identity nebo přístupovým klíčem, v konzoli i v NeoDesk Desktop. Hesla zůstanou uložená a po opětovném zapnutí znovu fungují.",
+    "saml_password_way_back": "Pokud poskytovatel identity vypadne, zatímco je přihlášení heslem vypnuté, vrátí všechny zpět jen někdo s shellem na tomto serveru: příkaz níže spuštěný na serveru znovu zapne přihlášení heslem, zapíše záznam do auditu a pošle e-mail super správcům.",
+    "saml_password_command": "Na serveru",
+    "saml_password_is_on": "Přihlášení heslem je zapnuté.",
+    "saml_password_is_off": "Přihlášení heslem je pro všechny vypnuté.",
+    "saml_password_on_button": "Znovu zapnout přihlášení heslem",
+    "saml_password_off_button": "Vypnout přihlášení heslem",
+    "saml_password_off_confirm_title": "Vypnout přihlášení heslem pro všechny?",
+    "saml_password_off_confirm": "Heslem se už nikdo nepřihlásí, ani vy. Pokud poskytovatel identity selže, znovu ho zapne jen někdo s shellem na tomto serveru příkazem: {command}",
+    "saml_password_off_role": "Přihlášení heslem může vypnout jen super správce.",
+    "saml_password_off_no_sso": "Nejprve zapněte SAML nebo OIDC: bez jednotného přihlášení by se nikdo nepřihlásil.",
+    "saml_password_off_no_test": "Nejprve ukažte, že vám jednotné přihlášení funguje: použijte Vyzkoušet přihlášení u SAML, nebo se přihlaste přes poskytovatele identity. Platí to 30 minut."
   },
   "audit": {
     "time": "Čas",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Relace nespuštěna: nahrávání není možné",
     "action_recording_interrupted": "Nahrávka přerušena",
     "action_recording_expired": "Nahrávka smazána po uplynutí doby uchování",
-    "action_recording_refused_by_device": "Relace nenahrána: počítač nepovoluje nahrávání"
+    "action_recording_refused_by_device": "Relace nenahrána: počítač nepovoluje nahrávání",
+    "action_saml_settings_changed": "Nastavení SAML změněno",
+    "action_saml_test": "Zkušební přihlášení SAML",
+    "action_password_signin_off": "Přihlášení heslem vypnuto",
+    "action_password_signin_on": "Přihlášení heslem znovu zapnuto"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "Může otevřít shell na zařízeních",
     "can_device_password_set": "Může z konzole nastavovat trvalé heslo zařízení",
     "can_device_password_use": "Může se připojit heslem zařízení, aniž by ho viděl",
-    "can_device_password_view": "Může zobrazovat hesla zařízení"
+    "can_device_password_view": "Může zobrazovat hesla zařízení",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Složky",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Přihlášení heslem změněno"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Správci tato oznámení zapínají a vypínají v Nastavení, Přihlášení, Bezpečnostní oznámení.",
       "lead_two_factor_passkey_added": "K vašemu účtu {username} na {host} byl přidán přístupový klíč.",
       "lead_two_factor_passkey_removed": "Z vašeho účtu {username} na {host} byl odebrán přístupový klíč.",
-      "lead_two_factor_passkey_removed_admin": "Správce odebral přístupové klíče vašeho účtu {username} na {host}."
+      "lead_two_factor_passkey_removed_admin": "Správce odebral přístupové klíče vašeho účtu {username} na {host}.",
+      "subject_saml_password_signin": "Přihlášení heslem změněno na {host}",
+      "lead_saml_password_signin_off": "Super správce vypnul přihlášení heslem pro všechny na {host}. Přihlašuje se nyní jednotným přihlášením nebo přístupovým klíčem.",
+      "lead_saml_password_signin_on": "Super správce znovu zapnul přihlášení heslem na {host}.",
+      "lead_saml_password_signin_on_server": "Někdo se shellem na serveru znovu zapnul přihlášení heslem na {host} příkazovou řádkou serveru.",
+      "not_you_saml_password_signin": "Pokud to nikdo z vašeho týmu neudělal, zkontrolujte záznam auditu a server."
     },
     "impersonation": {
       "subject": "{admin} si prohlédl konzoli jako vy",

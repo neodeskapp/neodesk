@@ -222,7 +222,11 @@
     "passkey_cancelled": "กล่องโต้ตอบพาสคีย์ถูกปิดก่อนเสร็จ",
     "passkey_second_subtitle": "ยืนยันด้วยพาสคีย์หรือคีย์ความปลอดภัย",
     "passkey_setup_title": "เพิ่มพาสคีย์",
-    "passkey_setup_required": "บทบาทของคุณลงชื่อเข้าใช้ด้วยพาสคีย์หรือคีย์ความปลอดภัย เพิ่มตอนนี้เพื่อลงชื่อเข้าใช้ให้เสร็จ"
+    "passkey_setup_required": "บทบาทของคุณลงชื่อเข้าใช้ด้วยพาสคีย์หรือคีย์ความปลอดภัย เพิ่มตอนนี้เพื่อลงชื่อเข้าใช้ให้เสร็จ",
+    "saml_password_signin_off": "เซิร์ฟเวอร์นี้ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่าน ลงชื่อเข้าใช้ด้วยการลงชื่อเข้าใช้ครั้งเดียวหรือพาสคีย์",
+    "saml_failed": "ไม่ยอมรับการลงชื่อเข้าใช้ผ่านองค์กรของคุณ ลองอีกครั้ง หรือขอให้ผู้ดูแลตรวจสอบการตั้งค่า SAML",
+    "saml_no_account": "คุณยังไม่มีบัญชีในคอนโซลนี้ ขอให้ผู้ดูแลเพิ่มบัญชี หรืออนุญาตให้การลงชื่อเข้าใช้ครั้งเดียวสร้างบัญชี",
+    "saml_off": "เซิร์ฟเวอร์นี้ปิดการลงชื่อเข้าใช้ผ่านองค์กร"
   },
   "dashboard": {
     "title": "แดชบอร์ด",
@@ -2233,7 +2237,63 @@
       "off_count": "อุปกรณ์ที่เชื่อมต่อโดยไม่มีคีย์นี้ตั้งแต่ {since}: {count}",
       "turn_on": "บังคับใช้คีย์",
       "turned_on": "ตอนนี้อุปกรณ์ต้องใช้คีย์ของเซิร์ฟเวอร์เพื่อเชื่อมต่อ"
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "ลงชื่อเข้าใช้ผ่านผู้ให้บริการข้อมูลประจำตัว SAML 2.0 เช่น Entra ID, Okta, Keycloak หรือ ADFS ทุก assertion ต้องมีลายเซ็นของผู้ให้บริการ",
+    "saml_needs_https": "SAML ต้องใช้คอนโซลที่ที่อยู่ HTTPS ผู้ให้บริการข้อมูลประจำตัวจะส่งผู้ใช้กลับมาที่นั่น และเบราว์เซอร์เก็บการลงชื่อเข้าใช้ไว้ผ่าน HTTPS เท่านั้น",
+    "saml_console_title": "คอนโซลนี้",
+    "saml_console_note": "ให้ที่อยู่เหล่านี้กับผู้ให้บริการข้อมูลประจำตัว หรือให้อ่านเมทาดาทาจากที่อยู่ของเมทาดาทา",
+    "saml_metadata_url": "ที่อยู่เมทาดาทา",
+    "saml_enabled": "ลงชื่อเข้าใช้ด้วย SAML",
+    "saml_display_name": "ชื่อปุ่ม",
+    "saml_display_name_hint": "หน้าลงชื่อเข้าใช้จะแสดง “ลงชื่อเข้าใช้ด้วย” และชื่อนี้ เช่น ชื่อบริษัท",
+    "saml_metadata": "เมทาดาทาของผู้ให้บริการข้อมูลประจำตัว",
+    "saml_metadata_from_url": "จากที่อยู่",
+    "saml_metadata_from_file": "จากไฟล์",
+    "saml_metadata_url_field": "ที่อยู่เมทาดาทาของผู้ให้บริการข้อมูลประจำตัว",
+    "saml_metadata_url_hint": "คอนโซลจะดึงข้อมูลเมื่อคุณบันทึก บันทึกอีกครั้งหลังผู้ให้บริการเปลี่ยนใบรับรอง",
+    "saml_metadata_file": "ไฟล์เมทาดาทา (XML)",
+    "saml_idp_entity": "ผู้ให้บริการข้อมูลประจำตัว",
+    "saml_idp_sso": "ที่อยู่สำหรับลงชื่อเข้าใช้",
+    "saml_idp_certificate": "ใบรับรองการลงนาม",
+    "saml_valid_until": "ใช้ได้ถึง",
+    "saml_no_metadata": "ยังไม่มีผู้ให้บริการข้อมูลประจำตัว นำเข้าเมทาดาทาจากที่อยู่หรือไฟล์",
+    "saml_attributes": "แอตทริบิวต์",
+    "saml_attr_username": "แอตทริบิวต์ชื่อผู้ใช้",
+    "saml_attr_username_hint": "ว่างไว้: ใช้ NameID ชื่อผู้ใช้จะเก็บเป็นตัวพิมพ์เล็ก",
+    "saml_attr_email": "แอตทริบิวต์อีเมล",
+    "saml_attr_name": "แอตทริบิวต์ชื่อ",
+    "saml_attr_groups": "แอตทริบิวต์กลุ่ม",
+    "saml_allow_signup": "สร้างบัญชีเมื่อลงชื่อเข้าใช้ครั้งแรก",
+    "saml_test": "ทดสอบการลงชื่อเข้าใช้",
+    "saml_saved": "บันทึกการตั้งค่า SAML แล้ว",
+    "saml_test_title": "การทดสอบลงชื่อเข้าใช้ครั้งล่าสุด",
+    "saml_test_none": "ยังไม่มีการทดสอบ การทดสอบจะลงชื่อเข้าใช้ที่ผู้ให้บริการและแสดงสิ่งที่ส่งมา โดยไม่ลงชื่อเข้าใช้ใครที่นี่",
+    "saml_test_ok": "ยอมรับผู้ให้บริการแล้ว: {username} จะลงชื่อเข้าใช้ในบทบาท {role}",
+    "saml_test_attributes": "สิ่งที่ผู้ให้บริการส่งมา",
+    "saml_attribute": "แอตทริบิวต์",
+    "saml_values": "ค่า",
+    "saml_test_failed": "การทดสอบไม่ผ่าน: {reason}",
+    "saml_invalid_value": "การตั้งค่า SAML มีค่าผิดประเภท",
+    "saml_invalid_role": "เลือกบทบาทเริ่มต้นจากรายการ",
+    "saml_metadata_invalid": "ใช้เมทาดาทาไม่ได้: {reason}",
+    "saml_needs_metadata": "นำเข้าเมทาดาทาของผู้ให้บริการก่อนเปิด SAML",
+    "saml_password_title": "การลงชื่อเข้าใช้ด้วยรหัสผ่าน",
+    "saml_password_note": "เมื่อการลงชื่อเข้าใช้ครั้งเดียวทำงาน ซูเปอร์แอดมินปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านสำหรับทุกคนได้ จากนั้นทุกคนจะลงชื่อเข้าใช้ผ่านผู้ให้บริการหรือพาสคีย์เท่านั้น ทั้งในคอนโซลและ NeoDesk Desktop รหัสผ่านยังคงเก็บไว้และใช้ได้อีกเมื่อเปิดกลับ",
+    "saml_password_way_back": "หากผู้ให้บริการล่มขณะปิดการลงชื่อเข้าใช้ด้วยรหัสผ่าน มีเพียงผู้ที่มีเชลล์บนเซิร์ฟเวอร์นี้ที่ทำให้ทุกคนกลับเข้าได้ คำสั่งด้านล่างเมื่อรันบนเซิร์ฟเวอร์จะเปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านอีกครั้ง บันทึกรายการตรวจสอบ และส่งอีเมลถึงซูเปอร์แอดมิน",
+    "saml_password_command": "บนเซิร์ฟเวอร์",
+    "saml_password_is_on": "การลงชื่อเข้าใช้ด้วยรหัสผ่านเปิดอยู่",
+    "saml_password_is_off": "ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านสำหรับทุกคน",
+    "saml_password_on_button": "เปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านอีกครั้ง",
+    "saml_password_off_button": "ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่าน",
+    "saml_password_off_confirm_title": "ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านสำหรับทุกคนหรือไม่",
+    "saml_password_off_confirm": "จะไม่มีใครลงชื่อเข้าใช้ด้วยรหัสผ่านได้อีก รวมถึงคุณด้วย หากผู้ให้บริการขัดข้อง มีเพียงผู้ที่มีเชลล์บนเซิร์ฟเวอร์นี้ที่เปิดกลับได้ด้วยคำสั่ง: {command}",
+    "saml_password_off_role": "เฉพาะซูเปอร์แอดมินเท่านั้นที่ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านได้",
+    "saml_password_off_no_sso": "เปิด SAML หรือ OIDC ก่อน หากไม่มีการลงชื่อเข้าใช้ครั้งเดียวจะไม่มีใครลงชื่อเข้าใช้ได้",
+    "saml_password_off_no_test": "แสดงก่อนว่าการลงชื่อเข้าใช้ครั้งเดียวใช้ได้กับคุณ ใช้ทดสอบการลงชื่อเข้าใช้ใน SAML หรือลงชื่อเข้าใช้ผ่านผู้ให้บริการ มีผล 30 นาที"
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "ไม่ได้เริ่มเซสชัน: บันทึกไม่ได้",
     "action_recording_interrupted": "การบันทึกขาดตอน",
     "action_recording_expired": "ลบการบันทึกเมื่อครบระยะเวลาเก็บ",
-    "action_recording_refused_by_device": "ไม่ได้บันทึกเซสชัน: คอมพิวเตอร์ไม่อนุญาตให้บันทึก"
+    "action_recording_refused_by_device": "ไม่ได้บันทึกเซสชัน: คอมพิวเตอร์ไม่อนุญาตให้บันทึก",
+    "action_saml_settings_changed": "เปลี่ยนการตั้งค่า SAML",
+    "action_saml_test": "ทดสอบลงชื่อเข้าใช้ SAML",
+    "action_password_signin_off": "ปิดการลงชื่อเข้าใช้ด้วยรหัสผ่าน",
+    "action_password_signin_on": "เปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านอีกครั้ง"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "เปิดเชลล์บนอุปกรณ์ได้",
     "can_device_password_set": "ตั้งรหัสผ่านถาวรของอุปกรณ์จากคอนโซลได้",
     "can_device_password_use": "เชื่อมต่อด้วยรหัสผ่านอุปกรณ์ได้โดยไม่เห็นรหัส",
-    "can_device_password_view": "แสดงรหัสผ่านอุปกรณ์ได้"
+    "can_device_password_view": "แสดงรหัสผ่านอุปกรณ์ได้",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "โฟลเดอร์",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "การลงชื่อเข้าใช้ด้วยรหัสผ่านเปลี่ยนแปลง"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "ผู้ดูแลระบบเปิดหรือปิดการแจ้งเตือนเหล่านี้ได้ที่ การตั้งค่า, การลงชื่อเข้าใช้, การแจ้งเตือนด้านความปลอดภัย",
       "lead_two_factor_passkey_added": "มีการเพิ่มพาสคีย์ในบัญชี {username} ของคุณที่ {host}",
       "lead_two_factor_passkey_removed": "มีการลบพาสคีย์ออกจากบัญชี {username} ของคุณที่ {host}",
-      "lead_two_factor_passkey_removed_admin": "ผู้ดูแลได้ลบพาสคีย์ของบัญชี {username} ของคุณที่ {host}"
+      "lead_two_factor_passkey_removed_admin": "ผู้ดูแลได้ลบพาสคีย์ของบัญชี {username} ของคุณที่ {host}",
+      "subject_saml_password_signin": "การลงชื่อเข้าใช้ด้วยรหัสผ่านเปลี่ยนที่ {host}",
+      "lead_saml_password_signin_off": "ซูเปอร์แอดมินปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านสำหรับทุกคนที่ {host} ตอนนี้ลงชื่อเข้าใช้ด้วยการลงชื่อเข้าใช้ครั้งเดียวหรือพาสคีย์",
+      "lead_saml_password_signin_on": "ซูเปอร์แอดมินเปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านอีกครั้งที่ {host}",
+      "lead_saml_password_signin_on_server": "ผู้ที่มีเชลล์บนเซิร์ฟเวอร์เปิดการลงชื่อเข้าใช้ด้วยรหัสผ่านอีกครั้งที่ {host} ด้วยบรรทัดคำสั่งของเซิร์ฟเวอร์",
+      "not_you_saml_password_signin": "หากไม่มีใครในทีมทำสิ่งนี้ ให้ตรวจสอบบันทึกการตรวจสอบและเซิร์ฟเวอร์"
     },
     "impersonation": {
       "subject": "{admin} ดูคอนโซลในฐานะคุณ",

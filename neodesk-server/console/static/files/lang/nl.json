@@ -216,7 +216,11 @@
     "passkey_cancelled": "Het passkey-venster is gesloten voordat het klaar was.",
     "passkey_second_subtitle": "Bevestig met je passkey of beveiligingssleutel.",
     "passkey_setup_title": "Voeg een passkey toe",
-    "passkey_setup_required": "Je rol meldt zich aan met een passkey of beveiligingssleutel. Voeg er nu een toe om het aanmelden af te ronden."
+    "passkey_setup_required": "Je rol meldt zich aan met een passkey of beveiligingssleutel. Voeg er nu een toe om het aanmelden af te ronden.",
+    "saml_password_signin_off": "Aanmelden met een wachtwoord staat uit op deze server. Meld je aan met single sign-on of een passkey.",
+    "saml_failed": "Het aanmelden via je organisatie is niet geaccepteerd. Probeer het opnieuw of vraag een beheerder de SAML-instellingen te controleren.",
+    "saml_no_account": "Je hebt nog geen account in deze console. Vraag een beheerder er een toe te voegen of single sign-on accounts te laten maken.",
+    "saml_off": "Aanmelden via je organisatie staat uit op deze server."
   },
   "dashboard": {
     "title": "Overzicht",
@@ -2227,7 +2231,63 @@
       "off_count": "Apparaten die sinds {since} zonder sleutel verbinding maakten: {count}.",
       "turn_on": "Sleutel vereisen",
       "turned_on": "Apparaten hebben nu de serversleutel nodig om verbinding te maken."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Aanmelden via een SAML 2.0-identiteitsprovider zoals Entra ID, Okta, Keycloak of ADFS. Elke assertion moet door de identiteitsprovider ondertekend zijn.",
+    "saml_needs_https": "SAML heeft de console op een HTTPS-adres nodig: de identiteitsprovider stuurt mensen daarheen terug, en de browser bewaart de aanmelding alleen via HTTPS.",
+    "saml_console_title": "Deze console",
+    "saml_console_note": "Geef deze adressen aan de identiteitsprovider, of laat hem de metadata van het metadata-adres lezen.",
+    "saml_metadata_url": "Metadata-adres",
+    "saml_enabled": "Aanmelden met SAML",
+    "saml_display_name": "Naam op de knop",
+    "saml_display_name_hint": "De aanmeldpagina toont “Aanmelden met” en deze naam, bijvoorbeeld je bedrijf.",
+    "saml_metadata": "Metadata van de identiteitsprovider",
+    "saml_metadata_from_url": "Van een adres",
+    "saml_metadata_from_file": "Uit een bestand",
+    "saml_metadata_url_field": "Metadata-adres van de identiteitsprovider",
+    "saml_metadata_url_hint": "De console haalt ze op bij het opslaan. Sla opnieuw op als de identiteitsprovider zijn certificaat wisselt.",
+    "saml_metadata_file": "Metadatabestand (XML)",
+    "saml_idp_entity": "Identiteitsprovider",
+    "saml_idp_sso": "Aanmeldadres",
+    "saml_idp_certificate": "Ondertekeningscertificaat",
+    "saml_valid_until": "geldig tot",
+    "saml_no_metadata": "Nog geen identiteitsprovider. Importeer de metadata van een adres of uit een bestand.",
+    "saml_attributes": "Attributen",
+    "saml_attr_username": "Attribuut voor de gebruikersnaam",
+    "saml_attr_username_hint": "Leeg: de NameID. Gebruikersnamen worden in kleine letters bewaard.",
+    "saml_attr_email": "Attribuut voor het e-mailadres",
+    "saml_attr_name": "Attribuut voor de naam",
+    "saml_attr_groups": "Attribuut voor de groepen",
+    "saml_allow_signup": "Een account maken bij de eerste aanmelding",
+    "saml_test": "Aanmelden testen",
+    "saml_saved": "SAML-instellingen opgeslagen.",
+    "saml_test_title": "Laatste testaanmelding",
+    "saml_test_none": "Nog geen test. Aanmelden testen meldt je aan bij de identiteitsprovider en toont wat die stuurde; hier wordt niemand aangemeld.",
+    "saml_test_ok": "De identiteitsprovider is geaccepteerd: {username} zou zich aanmelden als {role}.",
+    "saml_test_attributes": "Wat de identiteitsprovider stuurde",
+    "saml_attribute": "Attribuut",
+    "saml_values": "Waarden",
+    "saml_test_failed": "De test is mislukt: {reason}",
+    "saml_invalid_value": "Een SAML-instelling heeft een waarde van het verkeerde soort.",
+    "saml_invalid_role": "Kies de standaardrol uit de lijst.",
+    "saml_metadata_invalid": "De metadata zijn niet bruikbaar: {reason}",
+    "saml_needs_metadata": "Importeer de metadata van de identiteitsprovider voordat je SAML aanzet.",
+    "saml_password_title": "Aanmelden met een wachtwoord",
+    "saml_password_note": "Als single sign-on werkt, kan een superbeheerder aanmelden met een wachtwoord voor iedereen uitzetten. Dan meldt iedereen zich alleen nog aan via de identiteitsprovider of met een passkey, in de console en in NeoDesk Desktop. Wachtwoorden blijven bewaard en werken weer zodra het weer aan staat.",
+    "saml_password_way_back": "Valt de identiteitsprovider uit terwijl aanmelden met een wachtwoord uit staat, dan kan alleen iemand met een shell op deze server iedereen weer binnenlaten: de opdracht hieronder, uitgevoerd op de server, zet aanmelden met een wachtwoord weer aan, schrijft een auditregel en mailt de superbeheerders.",
+    "saml_password_command": "Op de server",
+    "saml_password_is_on": "Aanmelden met een wachtwoord staat aan.",
+    "saml_password_is_off": "Aanmelden met een wachtwoord staat voor iedereen uit.",
+    "saml_password_on_button": "Aanmelden met een wachtwoord weer aanzetten",
+    "saml_password_off_button": "Aanmelden met een wachtwoord uitzetten",
+    "saml_password_off_confirm_title": "Aanmelden met een wachtwoord voor iedereen uitzetten?",
+    "saml_password_off_confirm": "Niemand meldt zich nog aan met een wachtwoord, jij ook niet. Valt de identiteitsprovider uit, dan zet alleen iemand met een shell op deze server het weer aan met: {command}",
+    "saml_password_off_role": "Alleen een superbeheerder kan aanmelden met een wachtwoord uitzetten.",
+    "saml_password_off_no_sso": "Zet eerst SAML of OIDC aan: zonder single sign-on kan niemand zich aanmelden.",
+    "saml_password_off_no_test": "Laat eerst zien dat single sign-on voor jou werkt: gebruik Aanmelden testen bij SAML, of meld je aan via de identiteitsprovider. Dat telt 30 minuten."
   },
   "audit": {
     "time": "Tijd",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Sessie niet gestart: opnemen niet mogelijk",
     "action_recording_interrupted": "Opname afgebroken",
     "action_recording_expired": "Opname verwijderd na de bewaartermijn",
-    "action_recording_refused_by_device": "Sessie niet opgenomen: de computer staat opnemen niet toe"
+    "action_recording_refused_by_device": "Sessie niet opgenomen: de computer staat opnemen niet toe",
+    "action_saml_settings_changed": "SAML-instellingen gewijzigd",
+    "action_saml_test": "SAML-testaanmelding",
+    "action_password_signin_off": "Aanmelden met een wachtwoord uitgezet",
+    "action_password_signin_on": "Aanmelden met een wachtwoord weer aangezet"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "Kan een shell openen op apparaten",
     "can_device_password_set": "Kan het vaste wachtwoord van apparaten vanuit de console instellen",
     "can_device_password_use": "Kan verbinden met een apparaatwachtwoord zonder het te zien",
-    "can_device_password_view": "Kan apparaatwachtwoorden tonen"
+    "can_device_password_view": "Kan apparaatwachtwoorden tonen",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Mappen",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Aanmelden met een wachtwoord gewijzigd"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Beheerders zetten deze meldingen aan of uit onder Instellingen, Aanmelden, Beveiligingsmeldingen.",
       "lead_two_factor_passkey_added": "Er is een passkey toegevoegd aan je account {username} op {host}.",
       "lead_two_factor_passkey_removed": "Er is een passkey verwijderd van je account {username} op {host}.",
-      "lead_two_factor_passkey_removed_admin": "Een beheerder heeft de passkeys van je account {username} op {host} verwijderd."
+      "lead_two_factor_passkey_removed_admin": "Een beheerder heeft de passkeys van je account {username} op {host} verwijderd.",
+      "subject_saml_password_signin": "Aanmelden met een wachtwoord gewijzigd op {host}",
+      "lead_saml_password_signin_off": "Een superbeheerder heeft aanmelden met een wachtwoord voor iedereen op {host} uitgezet. Aanmelden gaat nu met single sign-on of een passkey.",
+      "lead_saml_password_signin_on": "Een superbeheerder heeft aanmelden met een wachtwoord op {host} weer aangezet.",
+      "lead_saml_password_signin_on_server": "Iemand met een shell op de server heeft aanmelden met een wachtwoord op {host} weer aangezet met de opdrachtregel van de server.",
+      "not_you_saml_password_signin": "Als niemand in je team dit deed, controleer dan het auditlog en de server."
     },
     "impersonation": {
       "subject": "{admin} heeft de console met uw account bekeken",

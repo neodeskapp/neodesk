@@ -21,6 +21,10 @@
   works next to the app's code (the server names what the account can
   use); a role an admin requires a passkey of adds one before the sign-in
   ends.
+
+  SAML: a button to the identity provider when it is on. While a super
+  admin has turned password sign-in off (A286), the password form is not
+  shown: single sign-on and passkeys sign in.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -28,6 +32,7 @@
 	import { saveLanguage } from '#lib/api/console.ts';
 	import { addPasskey, PasskeyCancelled, passkeysSupported, signInWithPasskey } from '#lib/api/passkeys.ts';
 	import { passwordResetAvailable } from '#lib/api/passwordlinks.ts';
+	import { getSamlStatus, samlStartUrl, type SamlStatus } from '#lib/api/saml.ts';
 	import {
 		changeRequiredPassword,
 		enableRequiredTotp,
@@ -124,6 +129,9 @@
 	let error = $state('');
 	let missing = $state<'username' | 'password' | 'code' | null>(null);
 	let oidc = $state<OidcStatus | null>(null);
+	let saml = $state<SamlStatus | null>(null);
+	/** The password form works; servers before the switch say nothing: it does */
+	const passwordOn = $derived(saml?.password_signin !== false);
 	/** Off to the identity provider ("Prefer SSO"): the form is hidden meanwhile */
 	let leaving = $state(false);
 	/** The console can send mail, so Forgot password is offered */
@@ -156,6 +164,10 @@
 		const ctrl = new AbortController();
 		passwordResetAvailable(ctrl.signal).then(
 			(available) => (resetAvailable = available),
+			() => undefined
+		);
+		getSamlStatus(ctrl.signal).then(
+			(status) => (saml = status),
 			() => undefined
 		);
 		getOidcStatus(ctrl.signal)
@@ -506,7 +518,10 @@
 					{tf('auth.sso_redirecting', 'Opening the sign-in of your organisation…')}
 				</p>
 			{:else if step === 'password'}
-				<form class="login-form" novalidate onsubmit={submitPassword}>
+				{#if !passwordOn}
+					<Notice class="login-notice" message={t('auth.saml_password_signin_off')} />
+				{/if}
+				<form class="login-form" novalidate onsubmit={submitPassword} hidden={!passwordOn}>
 					<Field label={t('auth.username')} id="username">
 						{#snippet children(f)}
 							<Input
@@ -558,14 +573,25 @@
 					{/if}
 					<Button type="submit" variant="primary" block {busy}>{t('auth.login')}</Button>
 				</form>
-				{#if resetAvailable}
+				{#if resetAvailable && passwordOn}
 					<p class="login-forgot"><a href={link('/set-password')}>{t('auth.forgot_password')}</a></p>
 				{/if}
 				{#if canPasskey}
 					<div class="login-sso">
-						<p class="login-divider"><span>{t('auth.or')}</span></p>
+						{#if passwordOn}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
 						<Button block icon="password" onclick={() => void usePasskey(false)}
 							>{t('auth.passkey_sign_in')}</Button
+						>
+					</div>
+				{/if}
+
+				{#if saml?.enabled}
+					<div class="login-sso">
+						{#if passwordOn || canPasskey}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
+						<Button href={samlStartUrl(query.returnPath)} block
+							>{saml.display_name
+								? t('auth.login_sso_with', { provider: saml.display_name })
+								: t('auth.login_sso')}</Button
 						>
 					</div>
 				{/if}

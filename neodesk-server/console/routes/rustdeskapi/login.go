@@ -145,6 +145,10 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		kit.JSON(w, r, http.StatusConflict, collisionAnswer{Error: "Username collision: a local account with this name already exists", Code: "username_collision"})
 		return
 	}
+	if outcome.Failure == authn.FailurePasswordSignInOff {
+		kit.JSON(w, r, http.StatusForbidden, collisionAnswer{Error: authn.PasswordSignInOffMessage, Code: authn.FailurePasswordSignInOff})
+		return
+	}
 	if outcome.Failure == authn.FailureDirectoryTimeout {
 		if err := h.audit(ctx, 0, "api_login_failed", "Directory timeout: "+username, ip); err != nil {
 			serverError(err)

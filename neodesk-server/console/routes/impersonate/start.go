@@ -173,7 +173,7 @@ func providerName(provider string) string {
 	switch strings.ToLower(strings.TrimSpace(provider)) {
 	case "ldap":
 		return "LDAP"
-	case "oidc":
+	case "oidc", "saml":
 		return "single sign-on"
 	}
 	return provider

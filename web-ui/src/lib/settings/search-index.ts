@@ -1916,6 +1916,76 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['devices.device_password_policy_after_session_hint'],
 		'device.password_set'
 	],
+	[
+		'sso',
+		'saml-form',
+		'settings.saml_title',
+		'',
+		['settings.saml_note', 'settings.saml_needs_https'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-console',
+		'settings.saml_console_title',
+		'settings.saml_title',
+		['settings.saml_console_note'],
+		'server.config'
+	],
+	['sso', 'saml-enabled', 'settings.saml_enabled', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-display-name',
+		'settings.saml_display_name',
+		'settings.saml_title',
+		['settings.saml_display_name_hint'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-metadata',
+		'settings.saml_metadata',
+		'settings.saml_title',
+		['settings.saml_metadata_url_hint', 'settings.saml_metadata_file'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-attr-username',
+		'settings.saml_attr_username',
+		'settings.saml_title',
+		['settings.saml_attr_username_hint'],
+		'server.config'
+	],
+	['sso', 'saml-attr-email', 'settings.saml_attr_email', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-attr-name', 'settings.saml_attr_name', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-attr-groups', 'settings.saml_attr_groups', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-default-role', 'settings.oidc_default_role', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-group-role-map',
+		'settings.oidc_group_role_map',
+		'settings.saml_title',
+		['settings.oidc_group_role_map_hint'],
+		'server.config'
+	],
+	['sso', 'saml-allow-signup', 'settings.saml_allow_signup', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-test',
+		'settings.saml_test',
+		'settings.saml_title',
+		['settings.saml_test_none'],
+		'server.config'
+	],
+	[
+		'sso',
+		'password-signin',
+		'settings.saml_password_title',
+		'',
+		['settings.saml_password_note', 'settings.saml_password_way_back'],
+		'server.config'
+	],
 	...PERMISSION_ROWS
 ];
 
@@ -1927,7 +1997,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 		'conn-allow-shared-nat-initiator conn-logged-in-only-initiator conn-mode-p2p conn-mode-relay conn-operator-only-outbound conn-p2p-fallback-ms conn-same-nat-relay connection-diagram connection-diagram-title connection-mode connection-mode-advanced connection-mode-effect connection-mode-fields connection-mode-form connection-mode-info connection-mode-section connection-mode-source connection-mode-title db-path general-form general-save go-server-version metrics-auth metrics-console metrics-db metrics-docs metrics-enabled metrics-endpoints metrics-events metrics-http metrics-http-buckets metrics-ip-allowlist metrics-jobs metrics-listen metrics-public metrics-relay metrics-rendezvous metrics-runtime metrics-settings metrics-token public-api-url public-endpoints public-endpoints-form public-endpoints-title public-relay-server public-server-id server-info server-info-title uptime',
 	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group passkey-required-roles passkey-role-global_admin passkey-role-guest_issuer passkey-role-operator passkey-role-server_admin passkey-role-super_admin passkey-role-viewer passkey-signin require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',
 	ldap: 'auth-panel-ldap ldap-advanced ldap-allow-signup ldap-attrs ldap-base-dn ldap-bind ldap-bind-dn ldap-bind-password ldap-bind-search-fields ldap-config-fields ldap-conn-timeout ldap-connection ldap-default-role ldap-direct-bind ldap-direct-bind-dn ldap-direct-bind-fields ldap-enabled ldap-form ldap-group-attr-name ldap-group-base-dn ldap-group-filter ldap-group-role-map ldap-groups ldap-host ldap-port ldap-skip-tls-verify ldap-start-tls ldap-test-btn ldap-test-result ldap-use-tls ldap-user-attr-email ldap-user-attr-id ldap-user-attr-name ldap-user-filter',
-	sso: 'auth-panel-oidc oidc-accounts oidc-advanced oidc-allow-signup oidc-allowed-private-cidrs oidc-authorization-url oidc-auto-discovery oidc-claim-email oidc-claim-groups oidc-claim-name oidc-claim-username oidc-claims oidc-client-id oidc-client-secret oidc-config-fields oidc-default-role oidc-display-name oidc-enabled oidc-form oidc-group-role-map oidc-issuer-url oidc-manual-endpoints oidc-panel-url oidc-prefer-sso oidc-provider oidc-redirect-url oidc-redirect-url-warning oidc-roles oidc-scopes oidc-test-btn oidc-test-result oidc-token-url oidc-use-pkce oidc-userinfo-url',
+	sso: 'auth-panel-oidc oidc-accounts oidc-advanced oidc-allow-signup oidc-allowed-private-cidrs oidc-authorization-url oidc-auto-discovery oidc-claim-email oidc-claim-groups oidc-claim-name oidc-claim-username oidc-claims oidc-client-id oidc-client-secret oidc-config-fields oidc-default-role oidc-display-name oidc-enabled oidc-form oidc-group-role-map oidc-issuer-url oidc-manual-endpoints oidc-panel-url oidc-prefer-sso oidc-provider oidc-redirect-url oidc-redirect-url-warning oidc-roles oidc-scopes oidc-test-btn oidc-test-result oidc-token-url oidc-use-pkce oidc-userinfo-url password-signin saml-allow-signup saml-attr-email saml-attr-groups saml-attr-name saml-attr-username saml-attributes saml-console saml-default-role saml-display-name saml-enabled saml-form saml-group-role-map saml-metadata saml-roles saml-test',
 	joining:
 		'availability-history-enabled availability-history-form availability-history-retention availability-history-settings-panel availability-retention-group availability-title device-scope device-scope-form device-scope-open device-scope-restricted device-scope-settings-panel device-scope-title device-scope-warning enrollment-mode enrollment-pending-hint enrollment-rich-approve enrollment-settings-section enrollment-tag-picker joining-mode-section joining-mode-title server-key-check server-key-check-hint server-key-check-section',
 	branding:

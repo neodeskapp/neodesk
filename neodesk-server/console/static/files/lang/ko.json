@@ -216,7 +216,11 @@
     "passkey_cancelled": "패스키 대화상자가 끝나기 전에 닫혔습니다.",
     "passkey_second_subtitle": "패스키 또는 보안 키로 확인하세요.",
     "passkey_setup_title": "패스키 추가",
-    "passkey_setup_required": "역할상 패스키 또는 보안 키로 로그인합니다. 로그인을 마치려면 지금 하나를 추가하세요."
+    "passkey_setup_required": "역할상 패스키 또는 보안 키로 로그인합니다. 로그인을 마치려면 지금 하나를 추가하세요.",
+    "saml_password_signin_off": "이 서버에서는 비밀번호 로그인이 꺼져 있습니다. 통합 로그인이나 패스키로 로그인하세요.",
+    "saml_failed": "조직을 통한 로그인이 수락되지 않았습니다. 다시 시도하거나 관리자에게 SAML 설정 확인을 요청하세요.",
+    "saml_no_account": "이 콘솔에는 아직 계정이 없습니다. 관리자에게 계정을 추가하거나 통합 로그인이 계정을 만들도록 허용해 달라고 요청하세요.",
+    "saml_off": "이 서버에서는 조직을 통한 로그인이 꺼져 있습니다."
   },
   "dashboard": {
     "title": "대시보드",
@@ -2227,7 +2231,63 @@
       "off_count": "{since} 이후 키 없이 연결한 장치: {count}대.",
       "turn_on": "키 요구",
       "turned_on": "이제 장치가 연결하려면 서버 키가 필요합니다."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Entra ID, Okta, Keycloak, ADFS 같은 SAML 2.0 ID 공급자를 통한 로그인입니다. 모든 어설션은 ID 공급자가 서명해야 합니다.",
+    "saml_needs_https": "SAML을 쓰려면 콘솔이 HTTPS 주소에 있어야 합니다. ID 공급자가 사용자를 그 주소로 돌려보내며, 브라우저는 HTTPS에서만 로그인을 유지합니다.",
+    "saml_console_title": "이 콘솔",
+    "saml_console_note": "이 주소를 ID 공급자에 입력하거나, 메타데이터 주소에서 읽어 가도록 하세요.",
+    "saml_metadata_url": "메타데이터 주소",
+    "saml_enabled": "SAML로 로그인",
+    "saml_display_name": "버튼 이름",
+    "saml_display_name_hint": "로그인 페이지에 \"다음으로 로그인\"과 이 이름이 표시됩니다. 예: 회사 이름",
+    "saml_metadata": "ID 공급자 메타데이터",
+    "saml_metadata_from_url": "주소에서",
+    "saml_metadata_from_file": "파일에서",
+    "saml_metadata_url_field": "ID 공급자의 메타데이터 주소",
+    "saml_metadata_url_hint": "저장할 때 콘솔이 가져옵니다. ID 공급자가 인증서를 바꾸면 다시 저장하세요.",
+    "saml_metadata_file": "메타데이터 파일(XML)",
+    "saml_idp_entity": "ID 공급자",
+    "saml_idp_sso": "로그인 주소",
+    "saml_idp_certificate": "서명 인증서",
+    "saml_valid_until": "유효 기간",
+    "saml_no_metadata": "아직 ID 공급자가 없습니다. 주소나 파일에서 메타데이터를 가져오세요.",
+    "saml_attributes": "특성",
+    "saml_attr_username": "사용자 이름 특성",
+    "saml_attr_username_hint": "비워 두면 NameID를 씁니다. 사용자 이름은 소문자로 저장됩니다.",
+    "saml_attr_email": "이메일 특성",
+    "saml_attr_name": "이름 특성",
+    "saml_attr_groups": "그룹 특성",
+    "saml_allow_signup": "첫 로그인 때 계정 만들기",
+    "saml_test": "로그인 테스트",
+    "saml_saved": "SAML 설정을 저장했습니다.",
+    "saml_test_title": "마지막 테스트 로그인",
+    "saml_test_none": "아직 테스트가 없습니다. 테스트 로그인은 ID 공급자에서 로그인해 보낸 내용을 보여 주며, 여기서는 아무도 로그인시키지 않습니다.",
+    "saml_test_ok": "ID 공급자가 수락되었습니다. {username}은(는) {role}(으)로 로그인합니다.",
+    "saml_test_attributes": "ID 공급자가 보낸 내용",
+    "saml_attribute": "특성",
+    "saml_values": "값",
+    "saml_test_failed": "테스트에 실패했습니다: {reason}",
+    "saml_invalid_value": "SAML 설정 값의 형식이 잘못되었습니다.",
+    "saml_invalid_role": "목록에서 기본 역할을 고르세요.",
+    "saml_metadata_invalid": "메타데이터를 사용할 수 없습니다: {reason}",
+    "saml_needs_metadata": "SAML을 켜기 전에 ID 공급자 메타데이터를 가져오세요.",
+    "saml_password_title": "비밀번호 로그인",
+    "saml_password_note": "통합 로그인이 동작하면 최고 관리자가 모두의 비밀번호 로그인을 끌 수 있습니다. 그러면 콘솔과 NeoDesk Desktop 모두에서 ID 공급자나 패스키로만 로그인합니다. 비밀번호는 저장된 채로 남아 다시 켜면 다시 쓸 수 있습니다.",
+    "saml_password_way_back": "비밀번호 로그인이 꺼진 상태에서 ID 공급자가 멈추면, 이 서버의 셸을 쓸 수 있는 사람만 모두를 다시 들여보낼 수 있습니다. 아래 명령을 서버에서 실행하면 비밀번호 로그인이 다시 켜지고 감사 항목이 기록되며 최고 관리자에게 메일이 갑니다.",
+    "saml_password_command": "서버에서",
+    "saml_password_is_on": "비밀번호 로그인이 켜져 있습니다.",
+    "saml_password_is_off": "모두의 비밀번호 로그인이 꺼져 있습니다.",
+    "saml_password_on_button": "비밀번호 로그인 다시 켜기",
+    "saml_password_off_button": "비밀번호 로그인 끄기",
+    "saml_password_off_confirm_title": "모두의 비밀번호 로그인을 끌까요?",
+    "saml_password_off_confirm": "본인을 포함해 아무도 비밀번호로 로그인하지 못합니다. ID 공급자가 멈추면 이 서버의 셸을 쓸 수 있는 사람만 다음 명령으로 다시 켤 수 있습니다: {command}",
+    "saml_password_off_role": "최고 관리자만 비밀번호 로그인을 끌 수 있습니다.",
+    "saml_password_off_no_sso": "먼저 SAML이나 OIDC를 켜세요. 통합 로그인이 없으면 아무도 로그인할 수 없습니다.",
+    "saml_password_off_no_test": "먼저 통합 로그인이 동작함을 보여 주세요. SAML의 로그인 테스트를 쓰거나 ID 공급자를 통해 로그인하세요. 30분 동안 유효합니다."
   },
   "audit": {
     "time": "Time",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "세션 시작 안 됨: 녹화 불가",
     "action_recording_interrupted": "녹화 중단됨",
     "action_recording_expired": "보존 기간 후 녹화 삭제됨",
-    "action_recording_refused_by_device": "세션이 녹화되지 않음: 컴퓨터가 녹화를 허용하지 않음"
+    "action_recording_refused_by_device": "세션이 녹화되지 않음: 컴퓨터가 녹화를 허용하지 않음",
+    "action_saml_settings_changed": "SAML 설정 변경됨",
+    "action_saml_test": "SAML 테스트 로그인",
+    "action_password_signin_off": "비밀번호 로그인 꺼짐",
+    "action_password_signin_on": "비밀번호 로그인 다시 켜짐"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "장치에서 셸을 열 수 있음",
     "can_device_password_set": "콘솔에서 기기의 고정 비밀번호를 설정할 수 있음",
     "can_device_password_use": "기기 비밀번호를 보지 않고 연결할 수 있음",
-    "can_device_password_view": "기기 비밀번호를 표시할 수 있음"
+    "can_device_password_view": "기기 비밀번호를 표시할 수 있음",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "폴더",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "비밀번호 로그인이 변경되었습니다"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "관리자는 설정, 로그인, 보안 알림에서 이 알림을 켜거나 끕니다.",
       "lead_two_factor_passkey_added": "{host}의 계정 {username}에 패스키가 추가되었습니다.",
       "lead_two_factor_passkey_removed": "{host}의 계정 {username}에서 패스키가 제거되었습니다.",
-      "lead_two_factor_passkey_removed_admin": "관리자가 {host}의 계정 {username}에 있던 패스키를 제거했습니다."
+      "lead_two_factor_passkey_removed_admin": "관리자가 {host}의 계정 {username}에 있던 패스키를 제거했습니다.",
+      "subject_saml_password_signin": "{host}의 비밀번호 로그인이 변경되었습니다",
+      "lead_saml_password_signin_off": "최고 관리자가 {host}에서 모두의 비밀번호 로그인을 껐습니다. 이제 통합 로그인이나 패스키로 로그인합니다.",
+      "lead_saml_password_signin_on": "최고 관리자가 {host}의 비밀번호 로그인을 다시 켰습니다.",
+      "lead_saml_password_signin_on_server": "서버 셸을 쓸 수 있는 사람이 서버 명령줄로 {host}의 비밀번호 로그인을 다시 켰습니다.",
+      "not_you_saml_password_signin": "팀에서 아무도 하지 않았다면 감사 로그와 서버를 확인하세요."
     },
     "impersonation": {
       "subject": "{admin}님이 내 계정으로 콘솔을 보았습니다",

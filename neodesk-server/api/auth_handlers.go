@@ -459,6 +459,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	case passwordLoginTimeout:
 		writeDirectoryTimeout(w)
 		return
+	case passwordLoginOff:
+		writePasswordSignInOff(w)
+		return
 	case passwordLoginOIDC:
 		s.countFailedSignIn(clientIP, userKey)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "This account uses single sign-on. Please log in with your identity provider."})

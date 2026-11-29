@@ -222,7 +222,11 @@
     "passkey_cancelled": "पासकी का डायलॉग पूरा होने से पहले बंद हो गया।",
     "passkey_second_subtitle": "अपनी पासकी या सुरक्षा कुंजी से पुष्टि करें।",
     "passkey_setup_title": "पासकी जोड़ें",
-    "passkey_setup_required": "आपकी भूमिका पासकी या सुरक्षा कुंजी से साइन इन करती है। साइन इन पूरा करने के लिए अभी एक जोड़ें।"
+    "passkey_setup_required": "आपकी भूमिका पासकी या सुरक्षा कुंजी से साइन इन करती है। साइन इन पूरा करने के लिए अभी एक जोड़ें।",
+    "saml_password_signin_off": "इस सर्वर पर पासवर्ड से साइन इन बंद है। सिंगल साइन-ऑन या पासकी से साइन इन करें।",
+    "saml_failed": "आपके संगठन से साइन इन स्वीकार नहीं हुआ। फिर से कोशिश करें, या किसी एडमिन से SAML सेटिंग जाँचने को कहें।",
+    "saml_no_account": "इस कंसोल में अभी आपका खाता नहीं है। किसी एडमिन से खाता जोड़ने या सिंगल साइन-ऑन को खाते बनाने देने को कहें।",
+    "saml_off": "इस सर्वर पर संगठन के ज़रिए साइन इन बंद है।"
   },
   "dashboard": {
     "title": "डैशबोर्ड",
@@ -2233,7 +2237,63 @@
       "off_count": "{since} से इसके बिना कनेक्ट हुए डिवाइस: {count}।",
       "turn_on": "कुंजी आवश्यक करें",
       "turned_on": "अब डिवाइसों को कनेक्ट करने के लिए सर्वर कुंजी चाहिए।"
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Entra ID, Okta, Keycloak या ADFS जैसे SAML 2.0 पहचान प्रदाता से साइन इन। हर असर्शन पर पहचान प्रदाता का हस्ताक्षर होना चाहिए।",
+    "saml_needs_https": "SAML के लिए कंसोल HTTPS पते पर होना चाहिए: पहचान प्रदाता लोगों को वहीं लौटाता है, और ब्राउज़र साइन इन को सिर्फ़ HTTPS पर रखता है।",
+    "saml_console_title": "यह कंसोल",
+    "saml_console_note": "ये पते पहचान प्रदाता को दें, या उसे मेटाडेटा के पते से मेटाडेटा पढ़ने दें।",
+    "saml_metadata_url": "मेटाडेटा का पता",
+    "saml_enabled": "SAML से साइन इन",
+    "saml_display_name": "बटन का नाम",
+    "saml_display_name_hint": "साइन इन पेज “इससे साइन इन करें” और यह नाम दिखाता है, जैसे आपकी कंपनी।",
+    "saml_metadata": "पहचान प्रदाता का मेटाडेटा",
+    "saml_metadata_from_url": "किसी पते से",
+    "saml_metadata_from_file": "किसी फ़ाइल से",
+    "saml_metadata_url_field": "पहचान प्रदाता के मेटाडेटा का पता",
+    "saml_metadata_url_hint": "सेव करने पर कंसोल इसे लाता है। पहचान प्रदाता का प्रमाणपत्र बदलने के बाद फिर से सेव करें।",
+    "saml_metadata_file": "मेटाडेटा फ़ाइल (XML)",
+    "saml_idp_entity": "पहचान प्रदाता",
+    "saml_idp_sso": "साइन इन का पता",
+    "saml_idp_certificate": "हस्ताक्षर प्रमाणपत्र",
+    "saml_valid_until": "मान्य",
+    "saml_no_metadata": "अभी कोई पहचान प्रदाता नहीं। उसका मेटाडेटा किसी पते या फ़ाइल से इंपोर्ट करें।",
+    "saml_attributes": "एट्रिब्यूट",
+    "saml_attr_username": "यूज़रनेम का एट्रिब्यूट",
+    "saml_attr_username_hint": "खाली: NameID। यूज़रनेम छोटे अक्षरों में रखे जाते हैं।",
+    "saml_attr_email": "ईमेल का एट्रिब्यूट",
+    "saml_attr_name": "नाम का एट्रिब्यूट",
+    "saml_attr_groups": "समूहों का एट्रिब्यूट",
+    "saml_allow_signup": "पहले साइन इन पर खाता बनाएँ",
+    "saml_test": "साइन इन टेस्ट करें",
+    "saml_saved": "SAML सेटिंग सेव हो गईं।",
+    "saml_test_title": "पिछला टेस्ट साइन इन",
+    "saml_test_none": "अभी कोई टेस्ट नहीं। टेस्ट साइन इन आपको पहचान प्रदाता पर साइन इन कराता है और दिखाता है कि उसने क्या भेजा; यहाँ किसी को साइन इन नहीं करता।",
+    "saml_test_ok": "पहचान प्रदाता स्वीकार हुआ: {username} {role} के रूप में साइन इन करेगा।",
+    "saml_test_attributes": "पहचान प्रदाता ने क्या भेजा",
+    "saml_attribute": "एट्रिब्यूट",
+    "saml_values": "मान",
+    "saml_test_failed": "टेस्ट पास नहीं हुआ: {reason}",
+    "saml_invalid_value": "किसी SAML सेटिंग का मान गलत प्रकार का है।",
+    "saml_invalid_role": "सूची से डिफ़ॉल्ट भूमिका चुनें।",
+    "saml_metadata_invalid": "मेटाडेटा इस्तेमाल नहीं हो सकता: {reason}",
+    "saml_needs_metadata": "SAML चालू करने से पहले पहचान प्रदाता का मेटाडेटा इंपोर्ट करें।",
+    "saml_password_title": "पासवर्ड से साइन इन",
+    "saml_password_note": "सिंगल साइन-ऑन चालू होने पर सुपर एडमिन सबके लिए पासवर्ड से साइन इन बंद कर सकता है। तब सभी सिर्फ़ पहचान प्रदाता या पासकी से साइन इन करते हैं, कंसोल और NeoDesk Desktop दोनों में। पासवर्ड सहेजे रहते हैं और दोबारा चालू करने पर फिर काम करते हैं।",
+    "saml_password_way_back": "पासवर्ड से साइन इन बंद रहते पहचान प्रदाता ठप हो जाए, तो सिर्फ़ इस सर्वर पर शेल वाला व्यक्ति सबको वापस ला सकता है: नीचे का कमांड सर्वर पर चलाने से पासवर्ड से साइन इन फिर चालू होता है, ऑडिट एंट्री लिखी जाती है और सुपर एडमिन को मेल जाता है।",
+    "saml_password_command": "सर्वर पर",
+    "saml_password_is_on": "पासवर्ड से साइन इन चालू है।",
+    "saml_password_is_off": "सबके लिए पासवर्ड से साइन इन बंद है।",
+    "saml_password_on_button": "पासवर्ड से साइन इन फिर चालू करें",
+    "saml_password_off_button": "पासवर्ड से साइन इन बंद करें",
+    "saml_password_off_confirm_title": "सबके लिए पासवर्ड से साइन इन बंद करें?",
+    "saml_password_off_confirm": "अब कोई पासवर्ड से साइन इन नहीं करेगा, आप भी नहीं। पहचान प्रदाता बिगड़ जाए तो सिर्फ़ इस सर्वर पर शेल वाला व्यक्ति इसे फिर चालू करता है: {command}",
+    "saml_password_off_role": "सिर्फ़ सुपर एडमिन पासवर्ड से साइन इन बंद कर सकता है।",
+    "saml_password_off_no_sso": "पहले SAML या OIDC चालू करें: सिंगल साइन-ऑन के बिना कोई साइन इन नहीं कर पाएगा।",
+    "saml_password_off_no_test": "पहले दिखाएँ कि सिंगल साइन-ऑन आपके लिए काम करता है: SAML में साइन इन टेस्ट करें, या पहचान प्रदाता से साइन इन करें। यह 30 मिनट तक मान्य है।"
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "सेशन शुरू नहीं हुआ: रिकॉर्डिंग संभव नहीं",
     "action_recording_interrupted": "रिकॉर्डिंग बीच में रुक गई",
     "action_recording_expired": "रखने की अवधि के बाद रिकॉर्डिंग हटाई गई",
-    "action_recording_refused_by_device": "सेशन रिकॉर्ड नहीं हुआ: कंप्यूटर रिकॉर्डिंग की अनुमति नहीं देता"
+    "action_recording_refused_by_device": "सेशन रिकॉर्ड नहीं हुआ: कंप्यूटर रिकॉर्डिंग की अनुमति नहीं देता",
+    "action_saml_settings_changed": "SAML सेटिंग बदली गईं",
+    "action_saml_test": "SAML टेस्ट साइन इन",
+    "action_password_signin_off": "पासवर्ड से साइन इन बंद किया गया",
+    "action_password_signin_on": "पासवर्ड से साइन इन फिर चालू किया गया"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "डिवाइस पर शेल खोल सकते हैं",
     "can_device_password_set": "कंसोल से डिवाइसों का स्थायी पासवर्ड सेट कर सकता है",
     "can_device_password_use": "डिवाइस पासवर्ड देखे बिना उससे कनेक्ट कर सकता है",
-    "can_device_password_view": "डिवाइस पासवर्ड दिखा सकता है"
+    "can_device_password_view": "डिवाइस पासवर्ड दिखा सकता है",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "फ़ोल्डर",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "पासवर्ड से साइन इन बदला"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "व्यवस्थापक इन सूचनाओं को सेटिंग्स, साइन-इन, सुरक्षा सूचनाएं में चालू या बंद करते हैं।",
       "lead_two_factor_passkey_added": "{host} पर आपके खाते {username} में एक पासकी जोड़ी गई।",
       "lead_two_factor_passkey_removed": "{host} पर आपके खाते {username} से एक पासकी हटाई गई।",
-      "lead_two_factor_passkey_removed_admin": "एक एडमिन ने {host} पर आपके खाते {username} की पासकी हटा दीं।"
+      "lead_two_factor_passkey_removed_admin": "एक एडमिन ने {host} पर आपके खाते {username} की पासकी हटा दीं।",
+      "subject_saml_password_signin": "{host} पर पासवर्ड से साइन इन बदला",
+      "lead_saml_password_signin_off": "एक सुपर एडमिन ने {host} पर सबके लिए पासवर्ड से साइन इन बंद कर दिया। अब सिंगल साइन-ऑन या पासकी से साइन इन होता है।",
+      "lead_saml_password_signin_on": "एक सुपर एडमिन ने {host} पर पासवर्ड से साइन इन फिर चालू किया।",
+      "lead_saml_password_signin_on_server": "सर्वर पर शेल वाले किसी व्यक्ति ने सर्वर की कमांड लाइन से {host} पर पासवर्ड से साइन इन फिर चालू किया।",
+      "not_you_saml_password_signin": "अगर आपकी टीम में किसी ने यह नहीं किया, तो ऑडिट लॉग और सर्वर जाँचें।"
     },
     "impersonation": {
       "subject": "{admin} ने आपके रूप में कंसोल देखा",

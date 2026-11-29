@@ -224,7 +224,11 @@
         "passkey_cancelled": "The passkey dialog was closed before it finished.",
         "passkey_second_subtitle": "Confirm with your passkey or security key.",
         "passkey_setup_title": "Add a passkey",
-        "passkey_setup_required": "Your role signs in with a passkey or security key. Add one now to finish signing in."
+        "passkey_setup_required": "Your role signs in with a passkey or security key. Add one now to finish signing in.",
+        "saml_password_signin_off": "Password sign-in is turned off on this server. Sign in with single sign-on or a passkey.",
+        "saml_failed": "The sign-in through your organisation was not accepted. Try again, or ask an administrator to check the SAML settings.",
+        "saml_no_account": "You have no account in this console yet. Ask an administrator to add one, or to let single sign-on make accounts.",
+        "saml_off": "Sign-in through your organisation is turned off on this server."
     },
     "dashboard": {
         "title": "Dashboard",
@@ -2235,7 +2239,63 @@
             "off_count": "Devices that connected without it since {since}: {count}.",
             "turn_on": "Require the key",
             "turned_on": "Devices now need the server key to connect."
-        }
+        },
+        "saml_entity_id": "Entity ID",
+        "saml_acs_url": "Assertion Consumer Service (ACS)",
+        "saml_name_id": "NameID",
+        "saml_title": "SAML",
+        "saml_note": "Sign-in through a SAML 2.0 identity provider such as Entra ID, Okta, Keycloak or ADFS. Every assertion must be signed by the identity provider.",
+        "saml_needs_https": "SAML needs the console at an HTTPS address: the identity provider sends people back there, and the browser keeps the sign-in only over HTTPS.",
+        "saml_console_title": "This console",
+        "saml_console_note": "Give these addresses to the identity provider, or let it read the metadata from its address.",
+        "saml_metadata_url": "Metadata address",
+        "saml_enabled": "Sign in with SAML",
+        "saml_display_name": "Button name",
+        "saml_display_name_hint": "The sign-in page shows \"Sign in with\" and this name, for example your company.",
+        "saml_metadata": "Identity provider metadata",
+        "saml_metadata_from_url": "From an address",
+        "saml_metadata_from_file": "From a file",
+        "saml_metadata_url_field": "Metadata address of the identity provider",
+        "saml_metadata_url_hint": "The console fetches it when you save. Fetch it again by saving after the identity provider changes its certificate.",
+        "saml_metadata_file": "Metadata file (XML)",
+        "saml_idp_entity": "Identity provider",
+        "saml_idp_sso": "Sign-in address",
+        "saml_idp_certificate": "Signing certificate",
+        "saml_valid_until": "valid until",
+        "saml_no_metadata": "No identity provider yet. Import its metadata from an address or a file.",
+        "saml_attributes": "Attributes",
+        "saml_attr_username": "Username attribute",
+        "saml_attr_username_hint": "Empty: the NameID. Usernames are kept in lower case.",
+        "saml_attr_email": "Email attribute",
+        "saml_attr_name": "Name attribute",
+        "saml_attr_groups": "Groups attribute",
+        "saml_allow_signup": "Make an account at the first sign-in",
+        "saml_test": "Test sign-in",
+        "saml_saved": "SAML settings saved.",
+        "saml_test_title": "Last test sign-in",
+        "saml_test_none": "No test yet. Test sign-in signs you in at the identity provider and shows what it sent; it signs nobody in here.",
+        "saml_test_ok": "The identity provider was accepted: {username} would sign in as {role}.",
+        "saml_test_attributes": "What the identity provider sent",
+        "saml_attribute": "Attribute",
+        "saml_values": "Values",
+        "saml_test_failed": "The test did not pass: {reason}",
+        "saml_invalid_value": "A SAML setting has a value of the wrong kind.",
+        "saml_invalid_role": "Pick the default role from the list.",
+        "saml_metadata_invalid": "The metadata can't be used: {reason}",
+        "saml_needs_metadata": "Import the identity provider's metadata before you turn SAML on.",
+        "saml_password_title": "Password sign-in",
+        "saml_password_note": "With single sign-on in place, a super admin can turn password sign-in off for everyone. Then people sign in only through the identity provider or with a passkey, in the console and in NeoDesk Desktop. Passwords stay stored and work again when it is turned back on.",
+        "saml_password_way_back": "If the identity provider is down while password sign-in is off, only someone with a shell on this server gets everyone back in: the command below, run on the server, turns password sign-in back on, writes an audit entry and mails the super admins.",
+        "saml_password_command": "On the server",
+        "saml_password_is_on": "Password sign-in is on.",
+        "saml_password_is_off": "Password sign-in is off for everyone.",
+        "saml_password_on_button": "Turn password sign-in back on",
+        "saml_password_off_button": "Turn password sign-in off",
+        "saml_password_off_confirm_title": "Turn password sign-in off for everyone?",
+        "saml_password_off_confirm": "Nobody signs in with a password any more, you included. If the identity provider fails, only someone with a shell on this server turns it back on, with: {command}",
+        "saml_password_off_role": "Only a super admin can turn password sign-in off.",
+        "saml_password_off_no_sso": "Turn SAML or OIDC on first: without single sign-on nobody could sign in.",
+        "saml_password_off_no_test": "First show that single sign-on works for you: use Test sign-in under SAML, or sign in through the identity provider. It counts for 30 minutes."
     },
     "audit": {
         "time": "Time",
@@ -2698,7 +2758,11 @@
         "action_recording_unavailable": "Session not started: recording unavailable",
         "action_recording_interrupted": "Recording broken off",
         "action_recording_expired": "Recording deleted after its retention",
-        "action_recording_refused_by_device": "Session not recorded: the computer doesn't allow recording"
+        "action_recording_refused_by_device": "Session not recorded: the computer doesn't allow recording",
+        "action_saml_settings_changed": "SAML settings changed",
+        "action_saml_test": "SAML test sign-in",
+        "action_password_signin_off": "Password sign-in turned off",
+        "action_password_signin_on": "Password sign-in turned back on"
     },
     "generator": {
         "alpha_badge": "ALPHA",
@@ -3733,7 +3797,8 @@
         "can_device_shell": "Can open a shell on devices",
         "can_device_password_set": "Can set the permanent password of devices from the console",
         "can_device_password_use": "Can connect with a device password without seeing it",
-        "can_device_password_view": "Can show device passwords"
+        "can_device_password_view": "Can show device passwords",
+        "provider_saml": "SAML"
     },
     "folders": {
         "title": "Folders",
@@ -10903,7 +10968,8 @@
         "email_subject": "The email address of your account on {server} was changed",
         "email_heading": "Your email address was changed",
         "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-        "not_you_email": "If you didn't expect this, tell your administrator right away."
+        "not_you_email": "If you didn't expect this, tell your administrator right away.",
+        "saml_password_signin_heading": "Password sign-in changed"
     },
     "impersonation": {
         "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
             "turn_off": "Admins turn these notices on or off under Settings, Sign-in, Security notices.",
             "lead_two_factor_passkey_added": "A passkey was added to your account {username} at {host}.",
             "lead_two_factor_passkey_removed": "A passkey was removed from your account {username} at {host}.",
-            "lead_two_factor_passkey_removed_admin": "An admin removed the passkeys of your account {username} at {host}."
+            "lead_two_factor_passkey_removed_admin": "An admin removed the passkeys of your account {username} at {host}.",
+            "subject_saml_password_signin": "Password sign-in changed at {host}",
+            "lead_saml_password_signin_off": "A super admin turned password sign-in off for everyone at {host}. People now sign in with single sign-on or a passkey.",
+            "lead_saml_password_signin_on": "A super admin turned password sign-in back on at {host}.",
+            "lead_saml_password_signin_on_server": "Someone with a shell on the server turned password sign-in back on at {host}, with the server's command line.",
+            "not_you_saml_password_signin": "If nobody in your team did this, check the audit log and the server."
         },
         "impersonation": {
             "subject": "{admin} viewed the console as you",

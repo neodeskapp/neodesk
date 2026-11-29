@@ -222,7 +222,11 @@
     "passkey_cancelled": "Fereastra cheii de acces s-a închis înainte să termine.",
     "passkey_second_subtitle": "Confirmă cu cheia de acces sau cheia de securitate.",
     "passkey_setup_title": "Adaugă o cheie de acces",
-    "passkey_setup_required": "Rolul tău se conectează cu o cheie de acces sau de securitate. Adaug-o acum ca să termini conectarea."
+    "passkey_setup_required": "Rolul tău se conectează cu o cheie de acces sau de securitate. Adaug-o acum ca să termini conectarea.",
+    "saml_password_signin_off": "Conectarea cu parolă este dezactivată pe acest server. Conectează-te cu autentificare unică sau cu o cheie de acces.",
+    "saml_failed": "Conectarea prin organizația ta nu a fost acceptată. Încearcă din nou sau roagă un administrator să verifice setările SAML.",
+    "saml_no_account": "Nu ai încă un cont în această consolă. Roagă un administrator să creeze unul sau să permită autentificării unice să creeze conturi.",
+    "saml_off": "Conectarea prin organizație este dezactivată pe acest server."
   },
   "dashboard": {
     "title": "Tabloul de bord",
@@ -2233,7 +2237,63 @@
       "off_count": "Dispozitive care s-au conectat fără ea din {since}: {count}.",
       "turn_on": "Solicită cheia",
       "turned_on": "Dispozitivele au acum nevoie de cheia serverului pentru a se conecta."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Conectare printr-un furnizor de identitate SAML 2.0, de exemplu Entra ID, Okta, Keycloak sau ADFS. Fiecare aserțiune trebuie semnată de furnizorul de identitate.",
+    "saml_needs_https": "SAML are nevoie de consolă la o adresă HTTPS: furnizorul de identitate trimite oamenii înapoi acolo, iar browserul păstrează conectarea doar prin HTTPS.",
+    "saml_console_title": "Această consolă",
+    "saml_console_note": "Dă aceste adrese furnizorului de identitate sau lasă-l să citească metadatele de la adresa lor.",
+    "saml_metadata_url": "Adresa metadatelor",
+    "saml_enabled": "Conectare cu SAML",
+    "saml_display_name": "Numele butonului",
+    "saml_display_name_hint": "Pagina de conectare arată „Conectează-te cu” și acest nume, de exemplu firma ta.",
+    "saml_metadata": "Metadatele furnizorului de identitate",
+    "saml_metadata_from_url": "De la o adresă",
+    "saml_metadata_from_file": "Dintr-un fișier",
+    "saml_metadata_url_field": "Adresa metadatelor furnizorului de identitate",
+    "saml_metadata_url_hint": "Consola le preia la salvare. Salvează din nou după ce furnizorul de identitate își schimbă certificatul.",
+    "saml_metadata_file": "Fișier de metadate (XML)",
+    "saml_idp_entity": "Furnizor de identitate",
+    "saml_idp_sso": "Adresa de conectare",
+    "saml_idp_certificate": "Certificat de semnare",
+    "saml_valid_until": "valabil până la",
+    "saml_no_metadata": "Încă nu există un furnizor de identitate. Importă-i metadatele de la o adresă sau dintr-un fișier.",
+    "saml_attributes": "Atribute",
+    "saml_attr_username": "Atributul numelui de utilizator",
+    "saml_attr_username_hint": "Gol: NameID. Numele de utilizator sunt păstrate cu litere mici.",
+    "saml_attr_email": "Atributul e-mailului",
+    "saml_attr_name": "Atributul numelui",
+    "saml_attr_groups": "Atributul grupurilor",
+    "saml_allow_signup": "Creează un cont la prima conectare",
+    "saml_test": "Testează conectarea",
+    "saml_saved": "Setările SAML au fost salvate.",
+    "saml_test_title": "Ultima conectare de test",
+    "saml_test_none": "Încă niciun test. Testul te conectează la furnizorul de identitate și arată ce a trimis; aici nu conectează pe nimeni.",
+    "saml_test_ok": "Furnizorul de identitate a fost acceptat: {username} s-ar conecta ca {role}.",
+    "saml_test_attributes": "Ce a trimis furnizorul de identitate",
+    "saml_attribute": "Atribut",
+    "saml_values": "Valori",
+    "saml_test_failed": "Testul nu a reușit: {reason}",
+    "saml_invalid_value": "O setare SAML are o valoare de tip greșit.",
+    "saml_invalid_role": "Alege rolul implicit din listă.",
+    "saml_metadata_invalid": "Metadatele nu pot fi folosite: {reason}",
+    "saml_needs_metadata": "Importă metadatele furnizorului de identitate înainte de a porni SAML.",
+    "saml_password_title": "Conectare cu parolă",
+    "saml_password_note": "Când autentificarea unică funcționează, un super administrator poate opri conectarea cu parolă pentru toți. Atunci toți se conectează doar prin furnizorul de identitate sau cu o cheie de acces, în consolă și în NeoDesk Desktop. Parolele rămân salvate și funcționează din nou când este repornită.",
+    "saml_password_way_back": "Dacă furnizorul de identitate cade în timp ce conectarea cu parolă e oprită, doar cineva cu un shell pe acest server îi poate readuce pe toți: comanda de mai jos, rulată pe server, repornește conectarea cu parolă, scrie o intrare de audit și trimite un e-mail super administratorilor.",
+    "saml_password_command": "Pe server",
+    "saml_password_is_on": "Conectarea cu parolă este pornită.",
+    "saml_password_is_off": "Conectarea cu parolă este oprită pentru toți.",
+    "saml_password_on_button": "Repornește conectarea cu parolă",
+    "saml_password_off_button": "Oprește conectarea cu parolă",
+    "saml_password_off_confirm_title": "Oprești conectarea cu parolă pentru toți?",
+    "saml_password_off_confirm": "Nimeni nu se mai conectează cu parolă, nici tu. Dacă furnizorul de identitate cade, doar cineva cu un shell pe acest server o repornește cu: {command}",
+    "saml_password_off_role": "Doar un super administrator poate opri conectarea cu parolă.",
+    "saml_password_off_no_sso": "Pornește mai întâi SAML sau OIDC: fără autentificare unică nimeni nu s-ar putea conecta.",
+    "saml_password_off_no_test": "Arată mai întâi că autentificarea unică funcționează pentru tine: folosește Testează conectarea la SAML sau conectează-te prin furnizorul de identitate. Contează 30 de minute."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Sesiune nepornită: înregistrare imposibilă",
     "action_recording_interrupted": "Înregistrare întreruptă",
     "action_recording_expired": "Înregistrare ștearsă după perioada de păstrare",
-    "action_recording_refused_by_device": "Sesiune neînregistrată: computerul nu permite înregistrarea"
+    "action_recording_refused_by_device": "Sesiune neînregistrată: computerul nu permite înregistrarea",
+    "action_saml_settings_changed": "Setările SAML modificate",
+    "action_saml_test": "Conectare de test SAML",
+    "action_password_signin_off": "Conectarea cu parolă oprită",
+    "action_password_signin_on": "Conectarea cu parolă repornită"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Poate deschide un shell pe dispozitive",
     "can_device_password_set": "Poate seta din consolă parola permanentă a dispozitivelor",
     "can_device_password_use": "Se poate conecta cu parola unui dispozitiv fără s-o vadă",
-    "can_device_password_view": "Poate afișa parolele dispozitivelor"
+    "can_device_password_view": "Poate afișa parolele dispozitivelor",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Foldere",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Conectarea cu parolă s-a schimbat"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Administratorii activează sau dezactivează aceste notificări din Setări, Autentificare, Notificări de securitate.",
       "lead_two_factor_passkey_added": "A fost adăugată o cheie de acces la contul tău {username} de pe {host}.",
       "lead_two_factor_passkey_removed": "A fost eliminată o cheie de acces din contul tău {username} de pe {host}.",
-      "lead_two_factor_passkey_removed_admin": "Un administrator a eliminat cheile de acces ale contului tău {username} de pe {host}."
+      "lead_two_factor_passkey_removed_admin": "Un administrator a eliminat cheile de acces ale contului tău {username} de pe {host}.",
+      "subject_saml_password_signin": "Conectarea cu parolă s-a schimbat pe {host}",
+      "lead_saml_password_signin_off": "Un super administrator a oprit conectarea cu parolă pentru toți pe {host}. Acum conectarea se face cu autentificare unică sau cu o cheie de acces.",
+      "lead_saml_password_signin_on": "Un super administrator a repornit conectarea cu parolă pe {host}.",
+      "lead_saml_password_signin_on_server": "Cineva cu un shell pe server a repornit conectarea cu parolă pe {host} din linia de comandă a serverului.",
+      "not_you_saml_password_signin": "Dacă nimeni din echipa ta nu a făcut asta, verifică jurnalul de audit și serverul."
     },
     "impersonation": {
       "subject": "{admin} a văzut consola ca dvs.",

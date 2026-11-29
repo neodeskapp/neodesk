@@ -220,7 +220,11 @@
     "passkey_cancelled": "通行金鑰對話框在完成前已關閉。",
     "passkey_second_subtitle": "請以通行金鑰或安全金鑰確認。",
     "passkey_setup_title": "加入通行金鑰",
-    "passkey_setup_required": "您的角色需以通行金鑰或安全金鑰登入。請立即加入一個以完成登入。"
+    "passkey_setup_required": "您的角色需以通行金鑰或安全金鑰登入。請立即加入一個以完成登入。",
+    "saml_password_signin_off": "此伺服器已關閉密碼登入。請使用單一登入或通行金鑰登入。",
+    "saml_failed": "未接受透過您組織的登入。請再試一次，或請管理員檢查 SAML 設定。",
+    "saml_no_account": "您在此主控台還沒有帳戶。請管理員新增，或允許單一登入建立帳戶。",
+    "saml_off": "此伺服器已關閉透過組織登入。"
   },
   "dashboard": {
     "title": "儀表板",
@@ -2231,7 +2235,63 @@
       "off_count": "自 {since} 起未帶金鑰連線的裝置：{count}。",
       "turn_on": "要求金鑰",
       "turned_on": "裝置現在需要伺服器金鑰才能連線。"
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "透過 SAML 2.0 身分識別提供者登入，例如 Entra ID、Okta、Keycloak 或 ADFS。每個判斷提示都必須由身分識別提供者簽署。",
+    "saml_needs_https": "SAML 需要以 HTTPS 位址開啟主控台：身分識別提供者會將使用者送回該處，而瀏覽器只會在 HTTPS 下保留登入。",
+    "saml_console_title": "此主控台",
+    "saml_console_note": "將這些位址提供給身分識別提供者，或讓它從中繼資料位址讀取中繼資料。",
+    "saml_metadata_url": "中繼資料位址",
+    "saml_enabled": "使用 SAML 登入",
+    "saml_display_name": "按鈕名稱",
+    "saml_display_name_hint": "登入頁面會顯示「使用…登入」與此名稱，例如您的公司。",
+    "saml_metadata": "身分識別提供者的中繼資料",
+    "saml_metadata_from_url": "從位址",
+    "saml_metadata_from_file": "從檔案",
+    "saml_metadata_url_field": "身分識別提供者的中繼資料位址",
+    "saml_metadata_url_hint": "儲存時主控台會取得它。身分識別提供者更換憑證後請再儲存一次。",
+    "saml_metadata_file": "中繼資料檔案 (XML)",
+    "saml_idp_entity": "身分識別提供者",
+    "saml_idp_sso": "登入位址",
+    "saml_idp_certificate": "簽署憑證",
+    "saml_valid_until": "有效期限至",
+    "saml_no_metadata": "尚無身分識別提供者。請從位址或檔案匯入其中繼資料。",
+    "saml_attributes": "屬性",
+    "saml_attr_username": "使用者名稱屬性",
+    "saml_attr_username_hint": "留空：使用 NameID。使用者名稱以小寫儲存。",
+    "saml_attr_email": "電子郵件屬性",
+    "saml_attr_name": "名稱屬性",
+    "saml_attr_groups": "群組屬性",
+    "saml_allow_signup": "首次登入時建立帳戶",
+    "saml_test": "測試登入",
+    "saml_saved": "已儲存 SAML 設定。",
+    "saml_test_title": "上次測試登入",
+    "saml_test_none": "尚未測試。測試登入會在身分識別提供者登入並顯示它送來的內容；不會讓任何人登入此處。",
+    "saml_test_ok": "已接受身分識別提供者：{username} 將以 {role} 登入。",
+    "saml_test_attributes": "身分識別提供者送來的內容",
+    "saml_attribute": "屬性",
+    "saml_values": "值",
+    "saml_test_failed": "測試未通過：{reason}",
+    "saml_invalid_value": "某個 SAML 設定的值類型錯誤。",
+    "saml_invalid_role": "請從清單中選擇預設角色。",
+    "saml_metadata_invalid": "無法使用中繼資料：{reason}",
+    "saml_needs_metadata": "開啟 SAML 前，請先匯入身分識別提供者的中繼資料。",
+    "saml_password_title": "密碼登入",
+    "saml_password_note": "單一登入運作後，超級管理員可為所有人關閉密碼登入。之後所有人在主控台與 NeoDesk Desktop 都只能透過身分識別提供者或通行金鑰登入。密碼仍會保存，重新開啟後即可再次使用。",
+    "saml_password_way_back": "若在密碼登入關閉時身分識別提供者故障，只有能在此伺服器使用 shell 的人才能讓大家重新登入：在伺服器上執行下方指令會重新開啟密碼登入、寫入稽核紀錄並寄信給超級管理員。",
+    "saml_password_command": "在伺服器上",
+    "saml_password_is_on": "密碼登入已開啟。",
+    "saml_password_is_off": "已為所有人關閉密碼登入。",
+    "saml_password_on_button": "重新開啟密碼登入",
+    "saml_password_off_button": "關閉密碼登入",
+    "saml_password_off_confirm_title": "要為所有人關閉密碼登入嗎？",
+    "saml_password_off_confirm": "包括您在內，任何人都無法再用密碼登入。若身分識別提供者故障，只有能在此伺服器使用 shell 的人才能用以下指令重新開啟：{command}",
+    "saml_password_off_role": "只有超級管理員可以關閉密碼登入。",
+    "saml_password_off_no_sso": "請先開啟 SAML 或 OIDC：沒有單一登入就沒有人能登入。",
+    "saml_password_off_no_test": "請先證明單一登入對您有效：使用 SAML 的「測試登入」，或透過身分識別提供者登入。30 分鐘內有效。"
   },
   "audit": {
     "time": "時間",
@@ -2694,7 +2754,11 @@
     "action_recording_unavailable": "工作階段未開始：無法錄製",
     "action_recording_interrupted": "錄製中斷",
     "action_recording_expired": "錄製在保留期滿後已刪除",
-    "action_recording_refused_by_device": "工作階段未錄製：電腦不允許錄製"
+    "action_recording_refused_by_device": "工作階段未錄製：電腦不允許錄製",
+    "action_saml_settings_changed": "已變更 SAML 設定",
+    "action_saml_test": "SAML 測試登入",
+    "action_password_signin_off": "已關閉密碼登入",
+    "action_password_signin_on": "已重新開啟密碼登入"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3729,7 +3793,8 @@
     "can_device_shell": "可以在裝置上開啟 Shell",
     "can_device_password_set": "可從主控台設定裝置的永久密碼",
     "can_device_password_use": "可在看不到裝置密碼的情況下用它連線",
-    "can_device_password_view": "可顯示裝置密碼"
+    "can_device_password_view": "可顯示裝置密碼",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "資料夾",
@@ -10907,7 +10972,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "密碼登入已變更"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11217,7 +11283,12 @@
       "turn_off": "管理員可在「設置」、「登入」、「安全通知」中開啟或關閉這些通知。",
       "lead_two_factor_passkey_added": "您在 {host} 的帳戶 {username} 已加入一個通行金鑰。",
       "lead_two_factor_passkey_removed": "您在 {host} 的帳戶 {username} 已移除一個通行金鑰。",
-      "lead_two_factor_passkey_removed_admin": "管理員已移除您在 {host} 的帳戶 {username} 的通行金鑰。"
+      "lead_two_factor_passkey_removed_admin": "管理員已移除您在 {host} 的帳戶 {username} 的通行金鑰。",
+      "subject_saml_password_signin": "{host} 的密碼登入已變更",
+      "lead_saml_password_signin_off": "超級管理員已為 {host} 的所有人關閉密碼登入。現在請使用單一登入或通行金鑰登入。",
+      "lead_saml_password_signin_on": "超級管理員已重新開啟 {host} 的密碼登入。",
+      "lead_saml_password_signin_on_server": "能在伺服器使用 shell 的人已透過伺服器命令列重新開啟 {host} 的密碼登入。",
+      "not_you_saml_password_signin": "若您的團隊中沒有人做這件事，請檢查稽核記錄與伺服器。"
     },
     "impersonation": {
       "subject": "{admin} 以您的身分檢視了主控台",

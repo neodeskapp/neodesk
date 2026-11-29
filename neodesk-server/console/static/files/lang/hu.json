@@ -222,7 +222,11 @@
     "passkey_cancelled": "A jelkulcs ablaka bezárult, mielőtt végzett volna.",
     "passkey_second_subtitle": "Erősítsd meg jelkulccsal vagy biztonsági kulccsal.",
     "passkey_setup_title": "Adj hozzá egy jelkulcsot",
-    "passkey_setup_required": "A szerepköröd jelkulccsal vagy biztonsági kulccsal jelentkezik be. Adj hozzá egyet most a bejelentkezés befejezéséhez."
+    "passkey_setup_required": "A szerepköröd jelkulccsal vagy biztonsági kulccsal jelentkezik be. Adj hozzá egyet most a bejelentkezés befejezéséhez.",
+    "saml_password_signin_off": "A jelszavas bejelentkezés ki van kapcsolva ezen a kiszolgálón. Jelentkezz be egyszeri bejelentkezéssel vagy jelkulccsal.",
+    "saml_failed": "A szervezeteden keresztüli bejelentkezést nem fogadtuk el. Próbáld újra, vagy kérd meg a rendszergazdát, hogy nézze meg a SAML-beállításokat.",
+    "saml_no_account": "Még nincs fiókod ebben a konzolban. Kérd meg a rendszergazdát, hogy hozzon létre egyet, vagy engedje, hogy az egyszeri bejelentkezés fiókot hozzon létre.",
+    "saml_off": "A szervezeten keresztüli bejelentkezés ki van kapcsolva ezen a kiszolgálón."
   },
   "dashboard": {
     "title": "Irányítópult",
@@ -2233,7 +2237,63 @@
       "off_count": "Eszközök, amelyek {since} óta nélküle csatlakoztak: {count}.",
       "turn_on": "Kulcs megkövetelése",
       "turned_on": "Az eszközöknek mostantól kell a szerverkulcs a csatlakozáshoz."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Bejelentkezés SAML 2.0 identitásszolgáltatón keresztül, például Entra ID, Okta, Keycloak vagy ADFS. Minden állítást alá kell írnia az identitásszolgáltatónak.",
+    "saml_needs_https": "A SAML-hoz a konzolnak HTTPS-címen kell lennie: az identitásszolgáltató oda küldi vissza az embereket, és a böngésző csak HTTPS-en őrzi meg a bejelentkezést.",
+    "saml_console_title": "Ez a konzol",
+    "saml_console_note": "Add meg ezeket a címeket az identitásszolgáltatónak, vagy hagyd, hogy a metaadatokat a címükről olvassa be.",
+    "saml_metadata_url": "Metaadatok címe",
+    "saml_enabled": "Bejelentkezés SAML-lel",
+    "saml_display_name": "Gomb neve",
+    "saml_display_name_hint": "A bejelentkezési oldal a „Bejelentkezés ezzel:” szöveget és ezt a nevet mutatja, például a cégedet.",
+    "saml_metadata": "Az identitásszolgáltató metaadatai",
+    "saml_metadata_from_url": "Címről",
+    "saml_metadata_from_file": "Fájlból",
+    "saml_metadata_url_field": "Az identitásszolgáltató metaadat-címe",
+    "saml_metadata_url_hint": "A konzol mentéskor tölti le. Mentsd újra, ha az identitásszolgáltató tanúsítványt vált.",
+    "saml_metadata_file": "Metaadat-fájl (XML)",
+    "saml_idp_entity": "Identitásszolgáltató",
+    "saml_idp_sso": "Bejelentkezési cím",
+    "saml_idp_certificate": "Aláíró tanúsítvány",
+    "saml_valid_until": "érvényes eddig:",
+    "saml_no_metadata": "Még nincs identitásszolgáltató. Importáld a metaadatait címről vagy fájlból.",
+    "saml_attributes": "Attribútumok",
+    "saml_attr_username": "Felhasználónév attribútuma",
+    "saml_attr_username_hint": "Üres: a NameID. A felhasználóneveket kisbetűvel tároljuk.",
+    "saml_attr_email": "E-mail attribútuma",
+    "saml_attr_name": "Név attribútuma",
+    "saml_attr_groups": "Csoportok attribútuma",
+    "saml_allow_signup": "Fiók létrehozása az első bejelentkezéskor",
+    "saml_test": "Bejelentkezés tesztelése",
+    "saml_saved": "SAML-beállítások mentve.",
+    "saml_test_title": "Legutóbbi tesztbejelentkezés",
+    "saml_test_none": "Még nincs teszt. A tesztbejelentkezés bejelentkeztet az identitásszolgáltatónál és megmutatja, mit küldött; itt senkit sem jelentkeztet be.",
+    "saml_test_ok": "Az identitásszolgáltatót elfogadtuk: {username} {role} szerepkörrel jelentkezne be.",
+    "saml_test_attributes": "Amit az identitásszolgáltató küldött",
+    "saml_attribute": "Attribútum",
+    "saml_values": "Értékek",
+    "saml_test_failed": "A teszt nem sikerült: {reason}",
+    "saml_invalid_value": "Egy SAML-beállítás értéke rossz típusú.",
+    "saml_invalid_role": "Válaszd ki az alapértelmezett szerepkört a listából.",
+    "saml_metadata_invalid": "A metaadatok nem használhatók: {reason}",
+    "saml_needs_metadata": "A SAML bekapcsolása előtt importáld az identitásszolgáltató metaadatait.",
+    "saml_password_title": "Jelszavas bejelentkezés",
+    "saml_password_note": "Ha az egyszeri bejelentkezés működik, egy szuperadmin mindenkinek kikapcsolhatja a jelszavas bejelentkezést. Ekkor mindenki csak az identitásszolgáltatón keresztül vagy jelkulccsal jelentkezik be, a konzolban és a NeoDesk Desktopban is. A jelszavak megmaradnak, és újra működnek, ha visszakapcsolják.",
+    "saml_password_way_back": "Ha az identitásszolgáltató leáll, miközben a jelszavas bejelentkezés ki van kapcsolva, csak valaki, akinek shellje van ezen a kiszolgálón, tud mindenkit visszaengedni: az alábbi parancs a kiszolgálón futtatva visszakapcsolja a jelszavas bejelentkezést, naplóbejegyzést ír, és levelet küld a szuperadminoknak.",
+    "saml_password_command": "A kiszolgálón",
+    "saml_password_is_on": "A jelszavas bejelentkezés be van kapcsolva.",
+    "saml_password_is_off": "A jelszavas bejelentkezés mindenkinek ki van kapcsolva.",
+    "saml_password_on_button": "Jelszavas bejelentkezés visszakapcsolása",
+    "saml_password_off_button": "Jelszavas bejelentkezés kikapcsolása",
+    "saml_password_off_confirm_title": "Kikapcsolod mindenkinek a jelszavas bejelentkezést?",
+    "saml_password_off_confirm": "Többé senki sem jelentkezik be jelszóval, te sem. Ha az identitásszolgáltató hibázik, csak valaki, akinek shellje van ezen a kiszolgálón, kapcsolja vissza ezzel: {command}",
+    "saml_password_off_role": "Csak szuperadmin kapcsolhatja ki a jelszavas bejelentkezést.",
+    "saml_password_off_no_sso": "Előbb kapcsold be a SAML-t vagy az OIDC-t: egyszeri bejelentkezés nélkül senki sem tudna belépni.",
+    "saml_password_off_no_test": "Előbb mutasd meg, hogy az egyszeri bejelentkezés neked működik: használd a SAML alatti Bejelentkezés tesztelése gombot, vagy jelentkezz be az identitásszolgáltatón keresztül. 30 percig érvényes."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "A munkamenet nem indult el: a rögzítés nem lehetséges",
     "action_recording_interrupted": "Felvétel megszakadt",
     "action_recording_expired": "Felvétel törölve a megőrzési idő után",
-    "action_recording_refused_by_device": "A munkamenet nincs rögzítve: a számítógép nem engedi a rögzítést"
+    "action_recording_refused_by_device": "A munkamenet nincs rögzítve: a számítógép nem engedi a rögzítést",
+    "action_saml_settings_changed": "SAML-beállítások módosítva",
+    "action_saml_test": "SAML tesztbejelentkezés",
+    "action_password_signin_off": "Jelszavas bejelentkezés kikapcsolva",
+    "action_password_signin_on": "Jelszavas bejelentkezés visszakapcsolva"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Parancssort nyithat eszközökön",
     "can_device_password_set": "Beállíthatja az eszközök állandó jelszavát a konzolból",
     "can_device_password_use": "Csatlakozhat eszközjelszóval anélkül, hogy látná",
-    "can_device_password_view": "Megjelenítheti az eszközjelszavakat"
+    "can_device_password_view": "Megjelenítheti az eszközjelszavakat",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Mappák",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "A jelszavas bejelentkezés megváltozott"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "A rendszergazdák ezeket az értesítéseket a Beállítások, Bejelentkezés, Biztonsági értesítések alatt kapcsolják be vagy ki.",
       "lead_two_factor_passkey_added": "A(z) {host} címen lévő {username} fiókodhoz jelkulcs került.",
       "lead_two_factor_passkey_removed": "A(z) {host} címen lévő {username} fiókodból eltávolítottak egy jelkulcsot.",
-      "lead_two_factor_passkey_removed_admin": "Egy rendszergazda eltávolította a(z) {host} címen lévő {username} fiókod jelkulcsait."
+      "lead_two_factor_passkey_removed_admin": "Egy rendszergazda eltávolította a(z) {host} címen lévő {username} fiókod jelkulcsait.",
+      "subject_saml_password_signin": "A jelszavas bejelentkezés megváltozott itt: {host}",
+      "lead_saml_password_signin_off": "Egy szuperadmin mindenkinek kikapcsolta a jelszavas bejelentkezést itt: {host}. Mostantól egyszeri bejelentkezéssel vagy jelkulccsal lehet belépni.",
+      "lead_saml_password_signin_on": "Egy szuperadmin visszakapcsolta a jelszavas bejelentkezést itt: {host}.",
+      "lead_saml_password_signin_on_server": "Valaki, akinek shellje van a kiszolgálón, a kiszolgáló parancssorával visszakapcsolta a jelszavas bejelentkezést itt: {host}.",
+      "not_you_saml_password_signin": "Ha senki sem tette ezt a csapatodból, nézd meg a naplót és a kiszolgálót."
     },
     "impersonation": {
       "subject": "{admin} az Ön fiókjával nézte meg a konzolt",

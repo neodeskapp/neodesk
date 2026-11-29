@@ -85,6 +85,10 @@ var ErrUsernameCollision = errors.New("the user name belongs to an account of an
 // account.
 var ErrAccountDisabled = errors.New("the account is disabled")
 
+// ErrNoAccount is a single sign-on of a person without an account where
+// accounts are not made at sign-in.
+var ErrNoAccount = errors.New("no account and sign-up is off")
+
 // OIDCUser returns the local account of a user the signal server signed in
 // through single sign-on, with what the session should carry as the role.
 // A user without a local row gets one with provider "oidc", the given role
@@ -139,6 +143,75 @@ func (s *Service) OIDCUser(ctx context.Context, username, role string) (*Account
 		return user, nil
 	}
 	return updated, nil
+}
+
+// SAMLUser returns the account a SAML sign-in names, made or updated as
+// OIDCUser does: a new one with provider "saml" when allowSignup is set
+// (ErrNoAccount otherwise), the role of the group map (roleFromMap) or,
+// without a map, the default role for a new account and the account's own
+// role for an existing one. A row of another provider is never taken over
+// (ErrUsernameCollision); a disabled or ended account is refused
+// (ErrAccountDisabled).
+func (s *Service) SAMLUser(ctx context.Context, username, role string, roleFromMap, allowSignup bool) (*Account, error) {
+	user, err := getUserByUsername(ctx, s.db, username)
+	if err != nil {
+		return nil, err
+	}
+	if user != nil && normalizeAuthProvider(user.AuthProvider.String) != providerSAML {
+		s.log.Info(fmt.Sprintf("[SAML] Login blocked: username collision for '%s' (provider=%s)",
+			logName(username), normalizeAuthProvider(user.AuthProvider.String)))
+		return nil, ErrUsernameCollision
+	}
+	if user != nil && s.ended(ctx, user) {
+		return nil, ErrAccountDisabled
+	}
+	if user == nil {
+		if !allowSignup {
+			return nil, ErrNoAccount
+		}
+		hash, err := s.unusablePasswordHash(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if role == "" {
+			role = "viewer"
+		}
+		if err := createUser(ctx, s.db, username, hash, role, providerSAML); err != nil {
+			return nil, fmt.Errorf("make the SAML account: %w", err)
+		}
+		return getUserByUsername(ctx, s.db, username)
+	}
+	if roleFromMap && role != "" && (!user.Role.Valid || user.Role.String != role) {
+		if err := syncUserFromGo(ctx, s.db, user.ID.V, userSync{role: &role}); err != nil {
+			return nil, err
+		}
+		return getUserByUsername(ctx, s.db, username)
+	}
+	return user, nil
+}
+
+// SetProfileFromProvider stores the email address and display name a
+// single sign-on reports in the account's profile, as the API server does
+// for OIDC (db.UpdateUserFromProvider): empty values change nothing, and
+// each is cut to 200 characters.
+func (s *Service) SetProfileFromProvider(ctx context.Context, userID int64, email, displayName string) error {
+	cut := func(v string) string {
+		if r := []rune(v); len(r) > 200 {
+			return string(r[:200])
+		}
+		return v
+	}
+	if email != "" {
+		if _, err := s.db.Exec(ctx, `UPDATE users SET email = ? WHERE id = ?`, cut(email), userID); err != nil {
+			return err
+		}
+	}
+	if displayName != "" {
+		if _, err := s.db.Exec(ctx, `UPDATE users SET first_name = ?, last_name = '' WHERE id = ?`, cut(displayName), userID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // TouchLastLogin notes a finished sign-in on the account's row. Sign-in

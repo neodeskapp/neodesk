@@ -216,7 +216,11 @@
     "passkey_cancelled": "通行密钥对话框在完成前已关闭。",
     "passkey_second_subtitle": "请用通行密钥或安全密钥确认。",
     "passkey_setup_title": "添加通行密钥",
-    "passkey_setup_required": "您的角色需使用通行密钥或安全密钥登录。请立即添加一个以完成登录。"
+    "passkey_setup_required": "您的角色需使用通行密钥或安全密钥登录。请立即添加一个以完成登录。",
+    "saml_password_signin_off": "此服务器已关闭密码登录。请使用单点登录或通行密钥登录。",
+    "saml_failed": "未接受通过您组织的登录。请重试，或请管理员检查 SAML 设置。",
+    "saml_no_account": "您在此控制台还没有账户。请管理员添加，或允许单点登录创建账户。",
+    "saml_off": "此服务器已关闭通过组织登录。"
   },
   "dashboard": {
     "title": "仪表板",
@@ -2227,7 +2231,63 @@
       "off_count": "自 {since} 起未带密钥连接的设备：{count}。",
       "turn_on": "要求密钥",
       "turned_on": "设备现在需要服务器密钥才能连接。"
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "通过 SAML 2.0 身份提供方登录，例如 Entra ID、Okta、Keycloak 或 ADFS。每个断言都必须由身份提供方签名。",
+    "saml_needs_https": "SAML 需要控制台使用 HTTPS 地址：身份提供方会把用户送回该地址，而浏览器只在 HTTPS 下保留登录。",
+    "saml_console_title": "此控制台",
+    "saml_console_note": "将这些地址提供给身份提供方，或让它从元数据地址读取元数据。",
+    "saml_metadata_url": "元数据地址",
+    "saml_enabled": "使用 SAML 登录",
+    "saml_display_name": "按钮名称",
+    "saml_display_name_hint": "登录页面会显示“使用…登录”和此名称，例如您的公司。",
+    "saml_metadata": "身份提供方的元数据",
+    "saml_metadata_from_url": "从地址",
+    "saml_metadata_from_file": "从文件",
+    "saml_metadata_url_field": "身份提供方的元数据地址",
+    "saml_metadata_url_hint": "保存时控制台会获取它。身份提供方更换证书后请再次保存。",
+    "saml_metadata_file": "元数据文件 (XML)",
+    "saml_idp_entity": "身份提供方",
+    "saml_idp_sso": "登录地址",
+    "saml_idp_certificate": "签名证书",
+    "saml_valid_until": "有效期至",
+    "saml_no_metadata": "还没有身份提供方。请从地址或文件导入其元数据。",
+    "saml_attributes": "属性",
+    "saml_attr_username": "用户名属性",
+    "saml_attr_username_hint": "留空：使用 NameID。用户名以小写保存。",
+    "saml_attr_email": "电子邮件属性",
+    "saml_attr_name": "姓名属性",
+    "saml_attr_groups": "组属性",
+    "saml_allow_signup": "首次登录时创建账户",
+    "saml_test": "测试登录",
+    "saml_saved": "已保存 SAML 设置。",
+    "saml_test_title": "上次测试登录",
+    "saml_test_none": "尚未测试。测试登录会在身份提供方登录并显示其发送的内容；不会让任何人登录此处。",
+    "saml_test_ok": "已接受身份提供方：{username} 将以 {role} 身份登录。",
+    "saml_test_attributes": "身份提供方发送的内容",
+    "saml_attribute": "属性",
+    "saml_values": "值",
+    "saml_test_failed": "测试未通过：{reason}",
+    "saml_invalid_value": "某个 SAML 设置的值类型错误。",
+    "saml_invalid_role": "请从列表中选择默认角色。",
+    "saml_metadata_invalid": "无法使用元数据：{reason}",
+    "saml_needs_metadata": "开启 SAML 前，请先导入身份提供方的元数据。",
+    "saml_password_title": "密码登录",
+    "saml_password_note": "单点登录运行后，超级管理员可以为所有人关闭密码登录。之后所有人在控制台和 NeoDesk Desktop 中都只能通过身份提供方或通行密钥登录。密码仍会保存，重新开启后即可再次使用。",
+    "saml_password_way_back": "若在密码登录关闭时身份提供方出现故障，只有能在此服务器上使用 shell 的人才能让大家重新登录：在服务器上运行下面的命令会重新开启密码登录、写入审计记录并给超级管理员发送邮件。",
+    "saml_password_command": "在服务器上",
+    "saml_password_is_on": "密码登录已开启。",
+    "saml_password_is_off": "已为所有人关闭密码登录。",
+    "saml_password_on_button": "重新开启密码登录",
+    "saml_password_off_button": "关闭密码登录",
+    "saml_password_off_confirm_title": "要为所有人关闭密码登录吗？",
+    "saml_password_off_confirm": "包括您在内，任何人都无法再用密码登录。若身份提供方故障，只有能在此服务器上使用 shell 的人才能用以下命令重新开启：{command}",
+    "saml_password_off_role": "只有超级管理员可以关闭密码登录。",
+    "saml_password_off_no_sso": "请先开启 SAML 或 OIDC：没有单点登录就没有人能登录。",
+    "saml_password_off_no_test": "请先证明单点登录对您有效：使用 SAML 的“测试登录”，或通过身份提供方登录。30 分钟内有效。"
   },
   "audit": {
     "time": "时间",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "会话未开始：无法录制",
     "action_recording_interrupted": "录制中断",
     "action_recording_expired": "录制在保留期满后已删除",
-    "action_recording_refused_by_device": "会话未录制：计算机不允许录制"
+    "action_recording_refused_by_device": "会话未录制：计算机不允许录制",
+    "action_saml_settings_changed": "已更改 SAML 设置",
+    "action_saml_test": "SAML 测试登录",
+    "action_password_signin_off": "已关闭密码登录",
+    "action_password_signin_on": "已重新开启密码登录"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "可以在设备上打开 Shell",
     "can_device_password_set": "可从控制台设置设备的永久密码",
     "can_device_password_use": "可在看不到设备密码的情况下用它连接",
-    "can_device_password_view": "可显示设备密码"
+    "can_device_password_view": "可显示设备密码",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "文件夹",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "密码登录已更改"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "管理员可在“设置”、“登录”、“安全通知”中开启或关闭这些通知。",
       "lead_two_factor_passkey_added": "您在 {host} 的账户 {username} 已添加一个通行密钥。",
       "lead_two_factor_passkey_removed": "您在 {host} 的账户 {username} 已移除一个通行密钥。",
-      "lead_two_factor_passkey_removed_admin": "管理员已移除您在 {host} 的账户 {username} 的通行密钥。"
+      "lead_two_factor_passkey_removed_admin": "管理员已移除您在 {host} 的账户 {username} 的通行密钥。",
+      "subject_saml_password_signin": "{host} 的密码登录已更改",
+      "lead_saml_password_signin_off": "超级管理员已为 {host} 的所有人关闭密码登录。现在请使用单点登录或通行密钥登录。",
+      "lead_saml_password_signin_on": "超级管理员已重新开启 {host} 的密码登录。",
+      "lead_saml_password_signin_on_server": "能在服务器上使用 shell 的人已通过服务器命令行重新开启 {host} 的密码登录。",
+      "not_you_saml_password_signin": "如果您的团队中没有人这样做，请检查审计日志和服务器。"
     },
     "impersonation": {
       "subject": "{admin} 以您的身份查看了控制台",

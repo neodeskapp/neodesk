@@ -216,7 +216,11 @@
     "passkey_cancelled": "Der Passkey-Dialog wurde geschlossen, bevor er fertig war.",
     "passkey_second_subtitle": "Bestätige mit deinem Passkey oder Sicherheitsschlüssel.",
     "passkey_setup_title": "Passkey hinzufügen",
-    "passkey_setup_required": "Deine Rolle meldet sich mit einem Passkey oder Sicherheitsschlüssel an. Füge jetzt einen hinzu, um die Anmeldung abzuschließen."
+    "passkey_setup_required": "Deine Rolle meldet sich mit einem Passkey oder Sicherheitsschlüssel an. Füge jetzt einen hinzu, um die Anmeldung abzuschließen.",
+    "saml_password_signin_off": "Die Anmeldung mit Passwort ist auf diesem Server ausgeschaltet. Melde dich mit Single Sign-on oder einem Passkey an.",
+    "saml_failed": "Die Anmeldung über deine Organisation wurde nicht angenommen. Versuch es noch einmal oder bitte einen Admin, die SAML-Einstellungen zu prüfen.",
+    "saml_no_account": "Du hast noch kein Konto in dieser Konsole. Bitte einen Admin, eins anzulegen oder Single Sign-on Konten anlegen zu lassen.",
+    "saml_off": "Die Anmeldung über deine Organisation ist auf diesem Server ausgeschaltet."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -2227,7 +2231,63 @@
       "off_count": "Geräte, die sich seit {since} ohne ihn verbunden haben: {count}.",
       "turn_on": "Schlüssel verlangen",
       "turned_on": "Geräte brauchen jetzt den Server-Schlüssel zum Verbinden."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Anmeldung über einen SAML-2.0-Identitätsanbieter wie Entra ID, Okta, Keycloak oder ADFS. Jede Assertion muss vom Identitätsanbieter signiert sein.",
+    "saml_needs_https": "SAML braucht die Konsole unter einer HTTPS-Adresse: Der Identitätsanbieter schickt Personen dorthin zurück, und der Browser behält die Anmeldung nur über HTTPS.",
+    "saml_console_title": "Diese Konsole",
+    "saml_console_note": "Gib diese Adressen beim Identitätsanbieter ein oder lass ihn die Metadaten von ihrer Adresse lesen.",
+    "saml_metadata_url": "Adresse der Metadaten",
+    "saml_enabled": "Anmeldung mit SAML",
+    "saml_display_name": "Name auf dem Knopf",
+    "saml_display_name_hint": "Der Knopf auf der Anmeldeseite heißt „Mit … anmelden“ mit diesem Namen, zum Beispiel deiner Firma.",
+    "saml_metadata": "Metadaten des Identitätsanbieters",
+    "saml_metadata_from_url": "Von einer Adresse",
+    "saml_metadata_from_file": "Aus einer Datei",
+    "saml_metadata_url_field": "Metadaten-Adresse des Identitätsanbieters",
+    "saml_metadata_url_hint": "Die Konsole lädt sie beim Speichern. Speichere erneut, wenn der Identitätsanbieter sein Zertifikat wechselt.",
+    "saml_metadata_file": "Metadaten-Datei (XML)",
+    "saml_idp_entity": "Identitätsanbieter",
+    "saml_idp_sso": "Anmeldeadresse",
+    "saml_idp_certificate": "Signaturzertifikat",
+    "saml_valid_until": "gültig bis",
+    "saml_no_metadata": "Noch kein Identitätsanbieter. Importiere seine Metadaten von einer Adresse oder aus einer Datei.",
+    "saml_attributes": "Attribute",
+    "saml_attr_username": "Attribut für den Benutzernamen",
+    "saml_attr_username_hint": "Leer: die NameID. Benutzernamen werden kleingeschrieben gespeichert.",
+    "saml_attr_email": "Attribut für die E-Mail-Adresse",
+    "saml_attr_name": "Attribut für den Namen",
+    "saml_attr_groups": "Attribut für die Gruppen",
+    "saml_allow_signup": "Bei der ersten Anmeldung ein Konto anlegen",
+    "saml_test": "Anmeldung testen",
+    "saml_saved": "SAML-Einstellungen gespeichert.",
+    "saml_test_title": "Letzter Test",
+    "saml_test_none": "Noch kein Test. „Anmeldung testen“ meldet dich beim Identitätsanbieter an und zeigt, was er geschickt hat; hier wird dabei niemand angemeldet.",
+    "saml_test_ok": "Der Identitätsanbieter wurde angenommen: {username} würde sich als {role} anmelden.",
+    "saml_test_attributes": "Was der Identitätsanbieter geschickt hat",
+    "saml_attribute": "Attribut",
+    "saml_values": "Werte",
+    "saml_test_failed": "Der Test ist fehlgeschlagen: {reason}",
+    "saml_invalid_value": "Eine SAML-Einstellung hat einen Wert der falschen Art.",
+    "saml_invalid_role": "Wähle die Standardrolle aus der Liste.",
+    "saml_metadata_invalid": "Die Metadaten sind nicht verwendbar: {reason}",
+    "saml_needs_metadata": "Importiere die Metadaten des Identitätsanbieters, bevor du SAML einschaltest.",
+    "saml_password_title": "Anmeldung mit Passwort",
+    "saml_password_note": "Wenn Single Sign-on läuft, kann ein Super-Admin die Anmeldung mit Passwort für alle ausschalten. Dann melden sich alle nur noch über den Identitätsanbieter oder mit einem Passkey an, in der Konsole und in NeoDesk Desktop. Passwörter bleiben gespeichert und funktionieren wieder, wenn sie wieder eingeschaltet wird.",
+    "saml_password_way_back": "Fällt der Identitätsanbieter aus, während die Anmeldung mit Passwort aus ist, holt nur jemand mit einer Shell auf diesem Server alle wieder herein: Der Befehl unten, auf dem Server ausgeführt, schaltet die Anmeldung mit Passwort wieder ein, schreibt einen Audit-Eintrag und schickt den Super-Admins eine Mail.",
+    "saml_password_command": "Auf dem Server",
+    "saml_password_is_on": "Die Anmeldung mit Passwort ist an.",
+    "saml_password_is_off": "Die Anmeldung mit Passwort ist für alle aus.",
+    "saml_password_on_button": "Anmeldung mit Passwort wieder einschalten",
+    "saml_password_off_button": "Anmeldung mit Passwort ausschalten",
+    "saml_password_off_confirm_title": "Anmeldung mit Passwort für alle ausschalten?",
+    "saml_password_off_confirm": "Niemand meldet sich mehr mit Passwort an, auch du nicht. Fällt der Identitätsanbieter aus, schaltet sie nur jemand mit einer Shell auf diesem Server wieder ein, mit: {command}",
+    "saml_password_off_role": "Nur ein Super-Admin kann die Anmeldung mit Passwort ausschalten.",
+    "saml_password_off_no_sso": "Schalte zuerst SAML oder OIDC ein: Ohne Single Sign-on könnte sich niemand anmelden.",
+    "saml_password_off_no_test": "Zeig zuerst, dass Single Sign-on bei dir funktioniert: Nutze „Anmeldung testen“ unter SAML oder melde dich über den Identitätsanbieter an. Das gilt 30 Minuten."
   },
   "audit": {
     "time": "Zeit",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Sitzung nicht gestartet: Aufzeichnung nicht möglich",
     "action_recording_interrupted": "Aufzeichnung abgebrochen",
     "action_recording_expired": "Aufzeichnung nach Ablauf der Aufbewahrung gelöscht",
-    "action_recording_refused_by_device": "Sitzung nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung"
+    "action_recording_refused_by_device": "Sitzung nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
+    "action_saml_settings_changed": "SAML-Einstellungen geändert",
+    "action_saml_test": "SAML-Testanmeldung",
+    "action_password_signin_off": "Anmeldung mit Passwort ausgeschaltet",
+    "action_password_signin_on": "Anmeldung mit Passwort wieder eingeschaltet"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "Kann eine Shell auf Geräten öffnen",
     "can_device_password_set": "Kann das dauerhafte Passwort von Geräten in der Konsole festlegen",
     "can_device_password_use": "Kann sich mit einem Gerätepasswort verbinden, ohne es zu sehen",
-    "can_device_password_view": "Kann Gerätepasswörter anzeigen"
+    "can_device_password_view": "Kann Gerätepasswörter anzeigen",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Ordner",
@@ -10903,7 +10968,8 @@
     "email_subject": "Die E-Mail-Adresse deines Kontos auf {server} wurde geändert",
     "email_heading": "Deine E-Mail-Adresse wurde geändert",
     "email_lead": "E-Mails für dein Konto {username} auf {server} gehen jetzt an eine andere Adresse. Das ist die letzte E-Mail dazu an diese Adresse.",
-    "not_you_email": "Wenn du das nicht erwartet hast, sag sofort deinem Administrator Bescheid."
+    "not_you_email": "Wenn du das nicht erwartet hast, sag sofort deinem Administrator Bescheid.",
+    "saml_password_signin_heading": "Anmeldung mit Passwort geändert"
   },
   "impersonation": {
     "refused_self": "Du kannst dich nicht als dich selbst anmelden.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Admins schalten diese Hinweise unter Einstellungen, Anmeldung, Sicherheitshinweise an oder aus.",
       "lead_two_factor_passkey_added": "Deinem Konto {username} unter {host} wurde ein Passkey hinzugefügt.",
       "lead_two_factor_passkey_removed": "Von deinem Konto {username} unter {host} wurde ein Passkey entfernt.",
-      "lead_two_factor_passkey_removed_admin": "Ein Admin hat die Passkeys deines Kontos {username} unter {host} entfernt."
+      "lead_two_factor_passkey_removed_admin": "Ein Admin hat die Passkeys deines Kontos {username} unter {host} entfernt.",
+      "subject_saml_password_signin": "Anmeldung mit Passwort geändert bei {host}",
+      "lead_saml_password_signin_off": "Ein Super-Admin hat die Anmeldung mit Passwort für alle bei {host} ausgeschaltet. Angemeldet wird jetzt mit Single Sign-on oder einem Passkey.",
+      "lead_saml_password_signin_on": "Ein Super-Admin hat die Anmeldung mit Passwort bei {host} wieder eingeschaltet.",
+      "lead_saml_password_signin_on_server": "Jemand mit einer Shell auf dem Server hat die Anmeldung mit Passwort bei {host} über die Befehlszeile des Servers wieder eingeschaltet.",
+      "not_you_saml_password_signin": "Wenn das niemand in deinem Team war, prüfe das Audit-Log und den Server."
     },
     "impersonation": {
       "subject": "{admin} hat die Konsole mit deinem Konto angesehen",

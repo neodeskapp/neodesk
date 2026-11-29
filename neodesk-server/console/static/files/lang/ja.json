@@ -216,7 +216,11 @@
     "passkey_cancelled": "パスキーのダイアログが完了前に閉じられました。",
     "passkey_second_subtitle": "パスキーまたはセキュリティキーで確認してください。",
     "passkey_setup_title": "パスキーを追加",
-    "passkey_setup_required": "あなたのロールはパスキーまたはセキュリティキーでサインインします。サインインを終えるには今すぐ追加してください。"
+    "passkey_setup_required": "あなたのロールはパスキーまたはセキュリティキーでサインインします。サインインを終えるには今すぐ追加してください。",
+    "saml_password_signin_off": "このサーバーではパスワードでのサインインがオフになっています。シングルサインオンかパスキーでサインインしてください。",
+    "saml_failed": "組織経由のサインインが受け付けられませんでした。もう一度試すか、管理者に SAML 設定の確認を依頼してください。",
+    "saml_no_account": "このコンソールにはまだアカウントがありません。管理者に追加してもらうか、シングルサインオンでのアカウント作成を許可してもらってください。",
+    "saml_off": "このサーバーでは組織経由のサインインがオフになっています。"
   },
   "dashboard": {
     "title": "ダッシュボード",
@@ -2227,7 +2231,63 @@
       "off_count": "{since} 以降にキーなしで接続したデバイス: {count}。",
       "turn_on": "キーを必須にする",
       "turned_on": "デバイスの接続にサーバーキーが必要になりました。"
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Entra ID、Okta、Keycloak、ADFS などの SAML 2.0 ID プロバイダー経由のサインイン。すべてのアサーションに ID プロバイダーの署名が必要です。",
+    "saml_needs_https": "SAML には HTTPS アドレスのコンソールが必要です。ID プロバイダーはそこへ利用者を戻し、ブラウザーは HTTPS でのみサインインを保持します。",
+    "saml_console_title": "このコンソール",
+    "saml_console_note": "これらのアドレスを ID プロバイダーに設定するか、メタデータのアドレスから読み込ませてください。",
+    "saml_metadata_url": "メタデータのアドレス",
+    "saml_enabled": "SAML でサインイン",
+    "saml_display_name": "ボタンの名前",
+    "saml_display_name_hint": "サインインページに「次でサインイン」とこの名前が表示されます。例: 会社名",
+    "saml_metadata": "ID プロバイダーのメタデータ",
+    "saml_metadata_from_url": "アドレスから",
+    "saml_metadata_from_file": "ファイルから",
+    "saml_metadata_url_field": "ID プロバイダーのメタデータのアドレス",
+    "saml_metadata_url_hint": "保存時にコンソールが取得します。ID プロバイダーが証明書を変えたら、もう一度保存してください。",
+    "saml_metadata_file": "メタデータファイル (XML)",
+    "saml_idp_entity": "ID プロバイダー",
+    "saml_idp_sso": "サインインのアドレス",
+    "saml_idp_certificate": "署名証明書",
+    "saml_valid_until": "有効期限",
+    "saml_no_metadata": "ID プロバイダーはまだありません。アドレスかファイルからメタデータを取り込んでください。",
+    "saml_attributes": "属性",
+    "saml_attr_username": "ユーザー名の属性",
+    "saml_attr_username_hint": "空欄: NameID。ユーザー名は小文字で保存されます。",
+    "saml_attr_email": "メールアドレスの属性",
+    "saml_attr_name": "名前の属性",
+    "saml_attr_groups": "グループの属性",
+    "saml_allow_signup": "初回サインイン時にアカウントを作成",
+    "saml_test": "サインインをテスト",
+    "saml_saved": "SAML 設定を保存しました。",
+    "saml_test_title": "前回のテストサインイン",
+    "saml_test_none": "まだテストはありません。テストサインインは ID プロバイダーでサインインし、送られた内容を表示します。ここでは誰もサインインしません。",
+    "saml_test_ok": "ID プロバイダーは受け付けられました。{username} は {role} としてサインインします。",
+    "saml_test_attributes": "ID プロバイダーが送った内容",
+    "saml_attribute": "属性",
+    "saml_values": "値",
+    "saml_test_failed": "テストに失敗しました: {reason}",
+    "saml_invalid_value": "SAML 設定の値の種類が正しくありません。",
+    "saml_invalid_role": "既定のロールを一覧から選んでください。",
+    "saml_metadata_invalid": "メタデータを使えません: {reason}",
+    "saml_needs_metadata": "SAML をオンにする前に ID プロバイダーのメタデータを取り込んでください。",
+    "saml_password_title": "パスワードでのサインイン",
+    "saml_password_note": "シングルサインオンが動いていれば、スーパー管理者は全員のパスワードでのサインインをオフにできます。その後はコンソールでも NeoDesk Desktop でも、ID プロバイダーかパスキーでのみサインインします。パスワードは保存されたままで、オンに戻せば再び使えます。",
+    "saml_password_way_back": "パスワードでのサインインがオフのときに ID プロバイダーが止まったら、このサーバーのシェルを使える人だけが全員を戻せます。下のコマンドをサーバーで実行すると、パスワードでのサインインが戻り、監査エントリが書かれ、スーパー管理者にメールが送られます。",
+    "saml_password_command": "サーバーで",
+    "saml_password_is_on": "パスワードでのサインインはオンです。",
+    "saml_password_is_off": "全員のパスワードでのサインインがオフです。",
+    "saml_password_on_button": "パスワードでのサインインをオンに戻す",
+    "saml_password_off_button": "パスワードでのサインインをオフにする",
+    "saml_password_off_confirm_title": "全員のパスワードでのサインインをオフにしますか?",
+    "saml_password_off_confirm": "あなたも含め、誰もパスワードでサインインできなくなります。ID プロバイダーが止まったら、このサーバーのシェルを使える人だけが次のコマンドで戻せます: {command}",
+    "saml_password_off_role": "パスワードでのサインインをオフにできるのはスーパー管理者だけです。",
+    "saml_password_off_no_sso": "先に SAML か OIDC をオンにしてください。シングルサインオンがないと誰もサインインできません。",
+    "saml_password_off_no_test": "まずシングルサインオンが自分で使えることを示してください。SAML の「サインインをテスト」を使うか、ID プロバイダー経由でサインインします。30 分有効です。"
   },
   "audit": {
     "time": "Time",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "セッションを開始しませんでした: 録画できません",
     "action_recording_interrupted": "録画が途切れました",
     "action_recording_expired": "保存期間を過ぎた録画を削除しました",
-    "action_recording_refused_by_device": "セッションは録画されていません: コンピューターが録画を許可していません"
+    "action_recording_refused_by_device": "セッションは録画されていません: コンピューターが録画を許可していません",
+    "action_saml_settings_changed": "SAML 設定変更",
+    "action_saml_test": "SAML テストサインイン",
+    "action_password_signin_off": "パスワードでのサインインをオフ",
+    "action_password_signin_on": "パスワードでのサインインをオンに戻した"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3708,7 +3772,8 @@
     "can_device_shell": "デバイスでシェルを開ける",
     "can_device_password_set": "コンソールからデバイスの固定パスワードを設定できる",
     "can_device_password_use": "デバイスのパスワードを見ずに接続できる",
-    "can_device_password_view": "デバイスのパスワードを表示できる"
+    "can_device_password_view": "デバイスのパスワードを表示できる",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "フォルダー",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "パスワードでのサインインが変わりました"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "管理者は「設定」、「サインイン」、「セキュリティ通知」でこれらの通知をオンまたはオフにできます。",
       "lead_two_factor_passkey_added": "{host} のアカウント {username} にパスキーが追加されました。",
       "lead_two_factor_passkey_removed": "{host} のアカウント {username} からパスキーが削除されました。",
-      "lead_two_factor_passkey_removed_admin": "管理者が {host} のアカウント {username} のパスキーを削除しました。"
+      "lead_two_factor_passkey_removed_admin": "管理者が {host} のアカウント {username} のパスキーを削除しました。",
+      "subject_saml_password_signin": "{host} のパスワードでのサインインが変わりました",
+      "lead_saml_password_signin_off": "スーパー管理者が {host} の全員のパスワードでのサインインをオフにしました。今後はシングルサインオンかパスキーでサインインします。",
+      "lead_saml_password_signin_on": "スーパー管理者が {host} のパスワードでのサインインをオンに戻しました。",
+      "lead_saml_password_signin_on_server": "サーバーのシェルを使える人が、サーバーのコマンドラインで {host} のパスワードでのサインインをオンに戻しました。",
+      "not_you_saml_password_signin": "チームの誰もこれを行っていない場合は、監査ログとサーバーを確認してください。"
     },
     "impersonation": {
       "subject": "{admin} があなたとしてコンソールを閲覧しました",

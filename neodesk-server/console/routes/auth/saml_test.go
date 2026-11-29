@@ -1,0 +1,188 @@
+package auth_test
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/saml"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/saml/samltest"
+)
+
+// samlWorld turns SAML on with a test identity provider that trusts this
+// console.
+func samlWorld(t *testing.T, w *world, signup bool) *samltest.IdP {
+	t.Helper()
+	idp, err := samltest.New("idp.example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta, err := idp.MetadataXML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.exec(`CREATE TABLE IF NOT EXISTS server_config (key TEXT PRIMARY KEY, value TEXT)`)
+	if err := saml.New(w.db, nil, nil).Save(context.Background(), saml.Config{
+		Enabled: true, DisplayName: "Test IdP", MetadataXML: meta, AttrUsername: "uid", AttrEmail: "mail", AttrName: "cn",
+		AttrGroups: "eduPersonAffiliation", DefaultRole: "viewer", GroupRoleMap: "neodesk-admins=server_admin|staff=operator",
+		AllowSignup: signup,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	res := w.agent().get("/api/auth/saml/metadata")
+	if res.status != http.StatusOK || !strings.Contains(res.body, "AssertionConsumerService") {
+		t.Fatalf("metadata: %d %s", res.status, res.body)
+	}
+	if err := idp.Trust([]byte(res.body)); err != nil {
+		t.Fatal(err)
+	}
+	return idp
+}
+
+// samlSignIn starts at path, lets the identity provider answer and posts
+// its response to the ACS address; it returns that answer.
+func samlSignIn(t *testing.T, a *agent, idp *samltest.IdP, path string) answer {
+	t.Helper()
+	start := a.get(path)
+	if start.status != http.StatusFound && start.status != http.StatusSeeOther {
+		t.Fatalf("start: %d %s", start.status, start.body)
+	}
+	response := idp.Answer(start.header.Get("Location"))
+	if response == "" {
+		t.Fatalf("the identity provider answered nothing for %s", start.header.Get("Location"))
+	}
+	return a.do("POST", "/api/auth/saml/acs", url.Values{"SAMLResponse": {response}}.Encode(), "Content-Type", "application/x-www-form-urlencoded")
+}
+
+// A SAML sign-in makes the account with the mapped role and signs it in;
+// the response goes to the browser that started it, once; without
+// sign-up a person without an account is refused, and an account of
+// another provider is never taken over.
+func TestSAMLSignIn(t *testing.T) {
+	eachWorld(t, setup{}, func(t *testing.T, w *world) {
+		idp := samlWorld(t, w, true)
+		if res := w.agent().get("/api/auth/saml/status"); !strings.Contains(res.body, `"enabled":true,"display_name":"Test IdP","password_signin":true`) {
+			t.Fatalf("status: %s", res.body)
+		}
+		a := w.agent()
+		res := samlSignIn(t, a, idp, "/api/auth/saml/login?return=/devices")
+		if res.status != http.StatusFound || res.header.Get("Location") != "/devices" {
+			t.Fatalf("ACS: %d %s %s", res.status, res.header.Get("Location"), res.body)
+		}
+		if got := a.get("/api/auth/verify"); got.status != http.StatusOK || !strings.Contains(got.body, `"username":"ada"`) {
+			t.Fatalf("signed in: %d %s", got.status, got.body)
+		}
+		if got := w.text(`SELECT auth_provider || '|' || role || '|' || COALESCE(email, '') FROM users WHERE username = 'ada'`); got != "saml|server_admin|ada@example.com" {
+			t.Errorf("account: %s", got)
+		}
+		if rows := w.audit(); !strings.HasPrefix(rows[len(rows)-1], "login|User logged in via SAML") {
+			t.Errorf("audit: %v", rows)
+		}
+
+		// A response posted in another browser: no request started there
+		b := w.agent()
+		start := a.get("/api/auth/saml/login")
+		response := idp.Answer(start.header.Get("Location"))
+		post := func(c *agent) answer {
+			return c.do("POST", "/api/auth/saml/acs", url.Values{"SAMLResponse": {response}}.Encode(), "Content-Type", "application/x-www-form-urlencoded")
+		}
+		if res := post(b); res.header.Get("Location") != "/login?error=saml_failed" {
+			t.Errorf("another browser: %d %s", res.status, res.header.Get("Location"))
+		}
+		// In the right browser it works, once
+		if res := post(a); res.header.Get("Location") != "/" {
+			t.Errorf("own browser: %d %s", res.status, res.header.Get("Location"))
+		}
+		if res := post(a); res.header.Get("Location") != "/login?error=saml_failed" {
+			t.Errorf("used request: %d %s", res.status, res.header.Get("Location"))
+		}
+
+		// A password sign-in of a SAML account is refused
+		want(t, "password of a SAML account", w.agent().post("/api/auth/login", login("ada", password)), http.StatusUnauthorized, invalidCredentials)
+
+		// An account of another provider with the name
+		w.addUser(user{name: "bob"})
+		idp.Session.UserName = "bob"
+		if res := samlSignIn(t, w.agent(), idp, "/api/auth/saml/login"); res.header.Get("Location") != "/login?error=username_collision" {
+			t.Errorf("collision: %s", res.header.Get("Location"))
+		}
+	})
+}
+
+func TestSAMLWithoutSignUp(t *testing.T) {
+	eachWorld(t, setup{}, func(t *testing.T, w *world) {
+		idp := samlWorld(t, w, false)
+		if res := samlSignIn(t, w.agent(), idp, "/api/auth/saml/login"); res.header.Get("Location") != "/login?error=saml_no_account" {
+			t.Fatalf("no account: %s", res.header.Get("Location"))
+		}
+		if n := w.int(`SELECT COUNT(*) FROM users WHERE username = 'ada'`); n != 0 {
+			t.Fatal("an account was made without sign-up")
+		}
+	})
+}
+
+// An administrator's test shows the attributes and signs nobody in; it
+// lets a super admin turn password sign-in off, which refuses every
+// password sign-in and leaves SAML; a server admin may not.
+func TestSAMLTestAndPasswordSignInOff(t *testing.T) {
+	eachWorld(t, setup{}, func(t *testing.T, w *world) {
+		idp := samlWorld(t, w, true)
+		w.addUser(user{name: "root", role: "super_admin"})
+		w.addUser(user{name: "sam", role: "server_admin"})
+		root := w.agent()
+		root.signIn("root")
+
+		put := func(a *agent, body string) answer {
+			return a.do("PUT", "/api/settings/password-signin", body, "Content-Type", "application/json", "X-CSRF-Token", a.csrf())
+		}
+		// On while it is on: nothing to write down
+		if res := put(root, `{"off":false}`); res.status != http.StatusOK || strings.Contains(strings.Join(w.audit(), "\n"), "password_signin_on|") {
+			t.Fatalf("on while on: %d %s %v", res.status, res.body, w.audit())
+		}
+		if res := put(root, `{"off":true}`); res.status != http.StatusConflict || !strings.Contains(res.body, "password_signin_no_test") {
+			t.Fatalf("off before a test: %d %s", res.status, res.body)
+		}
+		res := samlSignIn(t, root, idp, "/api/auth/saml/test")
+		if res.header.Get("Location") != "/settings?tab=sso#saml-test" {
+			t.Fatalf("test ACS: %s", res.header.Get("Location"))
+		}
+		if n := w.int(`SELECT COUNT(*) FROM users WHERE username = 'ada'`); n != 0 {
+			t.Fatal("the test made an account")
+		}
+		if got := root.get("/api/settings/saml/test"); !strings.Contains(got.body, `"ok":true`) || !strings.Contains(got.body, `"username":"ada"`) || !strings.Contains(got.body, `"eduPersonAffiliation":["staff","neodesk-admins"]`) {
+			t.Fatalf("test result: %s", got.body)
+		}
+		if got := root.get("/api/auth/verify"); !strings.Contains(got.body, `"username":"root"`) {
+			t.Fatalf("the test changed who is signed in: %s", got.body)
+		}
+
+		sam := w.agent()
+		sam.signIn("sam")
+		if res := put(sam, `{"off":true}`); res.status != http.StatusConflict || !strings.Contains(res.body, "password_signin_role") {
+			t.Fatalf("a server admin turned it off: %d %s", res.status, res.body)
+		}
+		if res := put(root, `{"off":true}`); res.status != http.StatusOK {
+			t.Fatalf("off: %d %s", res.status, res.body)
+		}
+		want(t, "password sign-in while off", w.agent().post("/api/auth/login", login("sam", password)), http.StatusForbidden,
+			`{"success":false,"error":"Password sign-in is turned off on this server. Sign in with single sign-on or a passkey.","code":"password_signin_off"}`)
+		if res := w.agent().get("/api/auth/saml/status"); !strings.Contains(res.body, `"password_signin":false`) {
+			t.Errorf("status while off: %s", res.body)
+		}
+		if res := samlSignIn(t, w.agent(), idp, "/api/auth/saml/login"); res.header.Get("Location") != "/" {
+			t.Errorf("SAML while password sign-in is off: %s", res.header.Get("Location"))
+		}
+		if res := put(sam, `{"off":false}`); res.status != http.StatusOK {
+			t.Fatalf("back on: %d %s", res.status, res.body)
+		}
+		w.agent().signIn("sam")
+		rows := strings.Join(w.audit(), "\n")
+		for _, a := range []string{"saml_test|", "password_signin_off|", "password_signin_on|"} {
+			if !strings.Contains(rows, a) {
+				t.Errorf("no %s entry in %s", a, rows)
+			}
+		}
+	})
+}

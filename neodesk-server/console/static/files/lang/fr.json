@@ -220,7 +220,11 @@
     "passkey_cancelled": "La fenêtre de la clé d’accès a été fermée avant la fin.",
     "passkey_second_subtitle": "Confirmez avec votre clé d’accès ou votre clé de sécurité.",
     "passkey_setup_title": "Ajoutez une clé d’accès",
-    "passkey_setup_required": "Votre rôle se connecte avec une clé d’accès ou de sécurité. Ajoutez-en une maintenant pour terminer la connexion."
+    "passkey_setup_required": "Votre rôle se connecte avec une clé d’accès ou de sécurité. Ajoutez-en une maintenant pour terminer la connexion.",
+    "saml_password_signin_off": "La connexion par mot de passe est désactivée sur ce serveur. Connectez-vous par authentification unique ou avec une clé d’accès.",
+    "saml_failed": "La connexion via votre organisation n’a pas été acceptée. Réessayez ou demandez à un administrateur de vérifier les réglages SAML.",
+    "saml_no_account": "Vous n’avez pas encore de compte dans cette console. Demandez à un administrateur d’en créer un ou de laisser l’authentification unique créer les comptes.",
+    "saml_off": "La connexion via votre organisation est désactivée sur ce serveur."
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -2231,7 +2235,63 @@
       "off_count": "Appareils connectés sans elle depuis {since} : {count}.",
       "turn_on": "Exiger la clé",
       "turned_on": "Les appareils ont désormais besoin de la clé du serveur pour se connecter."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Connexion via un fournisseur d’identité SAML 2.0 comme Entra ID, Okta, Keycloak ou ADFS. Chaque assertion doit être signée par le fournisseur d’identité.",
+    "saml_needs_https": "SAML exige la console à une adresse HTTPS : le fournisseur d’identité y renvoie les personnes, et le navigateur ne conserve la connexion qu’en HTTPS.",
+    "saml_console_title": "Cette console",
+    "saml_console_note": "Indiquez ces adresses au fournisseur d’identité, ou laissez-le lire les métadonnées à leur adresse.",
+    "saml_metadata_url": "Adresse des métadonnées",
+    "saml_enabled": "Connexion avec SAML",
+    "saml_display_name": "Nom du bouton",
+    "saml_display_name_hint": "La page de connexion affiche « Se connecter avec » et ce nom, par exemple votre entreprise.",
+    "saml_metadata": "Métadonnées du fournisseur d’identité",
+    "saml_metadata_from_url": "Depuis une adresse",
+    "saml_metadata_from_file": "Depuis un fichier",
+    "saml_metadata_url_field": "Adresse des métadonnées du fournisseur d’identité",
+    "saml_metadata_url_hint": "La console les récupère à l’enregistrement. Enregistrez à nouveau quand le fournisseur d’identité change de certificat.",
+    "saml_metadata_file": "Fichier de métadonnées (XML)",
+    "saml_idp_entity": "Fournisseur d’identité",
+    "saml_idp_sso": "Adresse de connexion",
+    "saml_idp_certificate": "Certificat de signature",
+    "saml_valid_until": "valable jusqu’au",
+    "saml_no_metadata": "Pas encore de fournisseur d’identité. Importez ses métadonnées depuis une adresse ou un fichier.",
+    "saml_attributes": "Attributs",
+    "saml_attr_username": "Attribut du nom d’utilisateur",
+    "saml_attr_username_hint": "Vide : le NameID. Les noms d’utilisateur sont enregistrés en minuscules.",
+    "saml_attr_email": "Attribut de l’adresse e-mail",
+    "saml_attr_name": "Attribut du nom",
+    "saml_attr_groups": "Attribut des groupes",
+    "saml_allow_signup": "Créer un compte à la première connexion",
+    "saml_test": "Tester la connexion",
+    "saml_saved": "Réglages SAML enregistrés.",
+    "saml_test_title": "Dernier test de connexion",
+    "saml_test_none": "Pas encore de test. Tester la connexion vous connecte chez le fournisseur d’identité et montre ce qu’il a envoyé ; personne n’est connecté ici.",
+    "saml_test_ok": "Le fournisseur d’identité a été accepté : {username} se connecterait en tant que {role}.",
+    "saml_test_attributes": "Ce que le fournisseur d’identité a envoyé",
+    "saml_attribute": "Attribut",
+    "saml_values": "Valeurs",
+    "saml_test_failed": "Le test a échoué : {reason}",
+    "saml_invalid_value": "Un réglage SAML a une valeur du mauvais type.",
+    "saml_invalid_role": "Choisissez le rôle par défaut dans la liste.",
+    "saml_metadata_invalid": "Les métadonnées sont inutilisables : {reason}",
+    "saml_needs_metadata": "Importez les métadonnées du fournisseur d’identité avant d’activer SAML.",
+    "saml_password_title": "Connexion par mot de passe",
+    "saml_password_note": "Une fois l’authentification unique en place, un super administrateur peut désactiver la connexion par mot de passe pour tous. Chacun se connecte alors uniquement via le fournisseur d’identité ou avec une clé d’accès, dans la console et dans NeoDesk Desktop. Les mots de passe restent enregistrés et refonctionnent quand elle est réactivée.",
+    "saml_password_way_back": "Si le fournisseur d’identité est en panne alors que la connexion par mot de passe est désactivée, seule une personne ayant un shell sur ce serveur peut rétablir l’accès : la commande ci-dessous, lancée sur le serveur, réactive la connexion par mot de passe, écrit une entrée d’audit et envoie un e-mail aux super administrateurs.",
+    "saml_password_command": "Sur le serveur",
+    "saml_password_is_on": "La connexion par mot de passe est activée.",
+    "saml_password_is_off": "La connexion par mot de passe est désactivée pour tous.",
+    "saml_password_on_button": "Réactiver la connexion par mot de passe",
+    "saml_password_off_button": "Désactiver la connexion par mot de passe",
+    "saml_password_off_confirm_title": "Désactiver la connexion par mot de passe pour tous ?",
+    "saml_password_off_confirm": "Plus personne ne se connecte par mot de passe, vous compris. Si le fournisseur d’identité tombe en panne, seule une personne ayant un shell sur ce serveur la réactive, avec : {command}",
+    "saml_password_off_role": "Seul un super administrateur peut désactiver la connexion par mot de passe.",
+    "saml_password_off_no_sso": "Activez d’abord SAML ou OIDC : sans authentification unique, personne ne pourrait se connecter.",
+    "saml_password_off_no_test": "Montrez d’abord que l’authentification unique fonctionne pour vous : utilisez Tester la connexion sous SAML, ou connectez-vous via le fournisseur d’identité. Cela vaut 30 minutes."
   },
   "audit": {
     "time": "Heure",
@@ -2694,7 +2754,11 @@
     "action_recording_unavailable": "Session non démarrée : enregistrement impossible",
     "action_recording_interrupted": "Enregistrement interrompu",
     "action_recording_expired": "Enregistrement supprimé après sa durée de conservation",
-    "action_recording_refused_by_device": "Session non enregistrée : l'ordinateur n'autorise pas l'enregistrement"
+    "action_recording_refused_by_device": "Session non enregistrée : l'ordinateur n'autorise pas l'enregistrement",
+    "action_saml_settings_changed": "Réglages SAML modifiés",
+    "action_saml_test": "Test de connexion SAML",
+    "action_password_signin_off": "Connexion par mot de passe désactivée",
+    "action_password_signin_on": "Connexion par mot de passe réactivée"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3729,7 +3793,8 @@
     "can_device_shell": "Peut ouvrir un shell sur les appareils",
     "can_device_password_set": "Peut définir le mot de passe permanent des appareils depuis la console",
     "can_device_password_use": "Peut se connecter avec un mot de passe d'appareil sans le voir",
-    "can_device_password_view": "Peut afficher les mots de passe d'appareil"
+    "can_device_password_view": "Peut afficher les mots de passe d'appareil",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Dossiers",
@@ -10907,7 +10972,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Connexion par mot de passe modifiée"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11217,7 +11283,12 @@
       "turn_off": "Les administrateurs activent ou désactivent ces notifications dans Paramètres, Connexion, Notifications de sécurité.",
       "lead_two_factor_passkey_added": "Une clé d’accès a été ajoutée à votre compte {username} sur {host}.",
       "lead_two_factor_passkey_removed": "Une clé d’accès a été supprimée de votre compte {username} sur {host}.",
-      "lead_two_factor_passkey_removed_admin": "Un administrateur a supprimé les clés d’accès de votre compte {username} sur {host}."
+      "lead_two_factor_passkey_removed_admin": "Un administrateur a supprimé les clés d’accès de votre compte {username} sur {host}.",
+      "subject_saml_password_signin": "Connexion par mot de passe modifiée sur {host}",
+      "lead_saml_password_signin_off": "Un super administrateur a désactivé la connexion par mot de passe pour tous sur {host}. On se connecte désormais par authentification unique ou avec une clé d’accès.",
+      "lead_saml_password_signin_on": "Un super administrateur a réactivé la connexion par mot de passe sur {host}.",
+      "lead_saml_password_signin_on_server": "Une personne ayant un shell sur le serveur a réactivé la connexion par mot de passe sur {host}, avec la ligne de commande du serveur.",
+      "not_you_saml_password_signin": "Si personne de votre équipe ne l’a fait, vérifiez le journal d’audit et le serveur."
     },
     "impersonation": {
       "subject": "{admin} a consulté la console avec votre compte",

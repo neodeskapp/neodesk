@@ -222,7 +222,11 @@
     "passkey_cancelled": "Вікно ключа доступу закрилося, перш ніж завершити.",
     "passkey_second_subtitle": "Підтвердьте ключем доступу або ключем безпеки.",
     "passkey_setup_title": "Додайте ключ доступу",
-    "passkey_setup_required": "Ваша роль входить з ключем доступу або ключем безпеки. Додайте його зараз, щоб завершити вхід."
+    "passkey_setup_required": "Ваша роль входить з ключем доступу або ключем безпеки. Додайте його зараз, щоб завершити вхід.",
+    "saml_password_signin_off": "Вхід із паролем на цьому сервері вимкнено. Увійдіть через єдиний вхід або з ключем доступу.",
+    "saml_failed": "Вхід через вашу організацію не прийнято. Спробуйте ще раз або попросіть адміністратора перевірити налаштування SAML.",
+    "saml_no_account": "У вас ще немає облікового запису в цій консолі. Попросіть адміністратора додати його або дозволити єдиному входу створювати облікові записи.",
+    "saml_off": "Вхід через організацію на цьому сервері вимкнено."
   },
   "dashboard": {
     "title": "Приладова панель",
@@ -2233,7 +2237,63 @@
       "off_count": "Пристрої, що підключалися без нього з {since}: {count}.",
       "turn_on": "Вимагати ключ",
       "turned_on": "Тепер пристроям потрібен ключ сервера для підключення."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Вхід через постачальника ідентичності SAML 2.0, наприклад Entra ID, Okta, Keycloak або ADFS. Кожне твердження має бути підписане постачальником ідентичності.",
+    "saml_needs_https": "SAML потребує консолі за адресою HTTPS: постачальник ідентичності повертає людей туди, а браузер зберігає вхід лише через HTTPS.",
+    "saml_console_title": "Ця консоль",
+    "saml_console_note": "Укажіть ці адреси в постачальника ідентичності або дозвольте йому прочитати метадані з їхньої адреси.",
+    "saml_metadata_url": "Адреса метаданих",
+    "saml_enabled": "Вхід через SAML",
+    "saml_display_name": "Назва кнопки",
+    "saml_display_name_hint": "Сторінка входу показує «Увійти через» і цю назву, наприклад вашу компанію.",
+    "saml_metadata": "Метадані постачальника ідентичності",
+    "saml_metadata_from_url": "З адреси",
+    "saml_metadata_from_file": "З файлу",
+    "saml_metadata_url_field": "Адреса метаданих постачальника ідентичності",
+    "saml_metadata_url_hint": "Консоль завантажує їх під час збереження. Збережіть ще раз, коли постачальник змінить сертифікат.",
+    "saml_metadata_file": "Файл метаданих (XML)",
+    "saml_idp_entity": "Постачальник ідентичності",
+    "saml_idp_sso": "Адреса входу",
+    "saml_idp_certificate": "Сертифікат підпису",
+    "saml_valid_until": "дійсний до",
+    "saml_no_metadata": "Постачальника ідентичності ще немає. Імпортуйте його метадані з адреси або файлу.",
+    "saml_attributes": "Атрибути",
+    "saml_attr_username": "Атрибут імені користувача",
+    "saml_attr_username_hint": "Порожньо: NameID. Імена користувачів зберігаються малими літерами.",
+    "saml_attr_email": "Атрибут ел. пошти",
+    "saml_attr_name": "Атрибут імені",
+    "saml_attr_groups": "Атрибут груп",
+    "saml_allow_signup": "Створювати обліковий запис під час першого входу",
+    "saml_test": "Перевірити вхід",
+    "saml_saved": "Налаштування SAML збережено.",
+    "saml_test_title": "Остання перевірка входу",
+    "saml_test_none": "Перевірки ще не було. Перевірка входу виконує вхід у постачальника й показує, що він надіслав; тут нікого не впускає.",
+    "saml_test_ok": "Постачальника ідентичності прийнято: {username} увійде як {role}.",
+    "saml_test_attributes": "Що надіслав постачальник ідентичності",
+    "saml_attribute": "Атрибут",
+    "saml_values": "Значення",
+    "saml_test_failed": "Перевірку не пройдено: {reason}",
+    "saml_invalid_value": "Налаштування SAML має значення неправильного типу.",
+    "saml_invalid_role": "Виберіть типову роль зі списку.",
+    "saml_metadata_invalid": "Метадані не можна використати: {reason}",
+    "saml_needs_metadata": "Імпортуйте метадані постачальника ідентичності, перш ніж вмикати SAML.",
+    "saml_password_title": "Вхід із паролем",
+    "saml_password_note": "Коли працює єдиний вхід, суперадміністратор може вимкнути вхід із паролем для всіх. Тоді всі входять лише через постачальника ідентичності або з ключем доступу, у консолі й у NeoDesk Desktop. Паролі зберігаються і знову працюють після повторного ввімкнення.",
+    "saml_password_way_back": "Якщо постачальник ідентичності впаде, поки вхід із паролем вимкнено, повернути всіх зможе лише людина з оболонкою на цьому сервері: команда нижче, виконана на сервері, знову вмикає вхід із паролем, робить запис аудиту й надсилає лист суперадміністраторам.",
+    "saml_password_command": "На сервері",
+    "saml_password_is_on": "Вхід із паролем увімкнено.",
+    "saml_password_is_off": "Вхід із паролем вимкнено для всіх.",
+    "saml_password_on_button": "Знову ввімкнути вхід із паролем",
+    "saml_password_off_button": "Вимкнути вхід із паролем",
+    "saml_password_off_confirm_title": "Вимкнути вхід із паролем для всіх?",
+    "saml_password_off_confirm": "Ніхто більше не входитиме з паролем, ви теж. Якщо постачальник ідентичності зламається, знову ввімкнути вхід зможе лише людина з оболонкою на цьому сервері командою: {command}",
+    "saml_password_off_role": "Вимкнути вхід із паролем може лише суперадміністратор.",
+    "saml_password_off_no_sso": "Спершу ввімкніть SAML або OIDC: без єдиного входу ніхто не зможе увійти.",
+    "saml_password_off_no_test": "Спершу покажіть, що єдиний вхід у вас працює: скористайтеся Перевірити вхід у SAML або увійдіть через постачальника ідентичності. Діє 30 хвилин."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Сеанс не розпочато: запис неможливий",
     "action_recording_interrupted": "Запис перервано",
     "action_recording_expired": "Запис видалено після строку зберігання",
-    "action_recording_refused_by_device": "Сеанс не записано: комп'ютер не дозволяє запис"
+    "action_recording_refused_by_device": "Сеанс не записано: комп'ютер не дозволяє запис",
+    "action_saml_settings_changed": "Налаштування SAML змінено",
+    "action_saml_test": "Перевірка входу SAML",
+    "action_password_signin_off": "Вхід із паролем вимкнено",
+    "action_password_signin_on": "Вхід із паролем знову ввімкнено"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Може відкривати оболонку на пристроях",
     "can_device_password_set": "Може задавати постійний пароль пристроїв у консолі",
     "can_device_password_use": "Може підключатися з паролем пристрою, не бачачи його",
-    "can_device_password_view": "Може показувати паролі пристроїв"
+    "can_device_password_view": "Може показувати паролі пристроїв",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Папки",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Вхід із паролем змінено"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Адміністратори вмикають або вимикають ці сповіщення в Налаштування, Вхід, Сповіщення безпеки.",
       "lead_two_factor_passkey_added": "До вашого облікового запису {username} на {host} додано ключ доступу.",
       "lead_two_factor_passkey_removed": "З вашого облікового запису {username} на {host} видалено ключ доступу.",
-      "lead_two_factor_passkey_removed_admin": "Адміністратор видалив ключі доступу вашого облікового запису {username} на {host}."
+      "lead_two_factor_passkey_removed_admin": "Адміністратор видалив ключі доступу вашого облікового запису {username} на {host}.",
+      "subject_saml_password_signin": "Вхід із паролем змінено на {host}",
+      "lead_saml_password_signin_off": "Суперадміністратор вимкнув вхід із паролем для всіх на {host}. Тепер вхід через єдиний вхід або з ключем доступу.",
+      "lead_saml_password_signin_on": "Суперадміністратор знову ввімкнув вхід із паролем на {host}.",
+      "lead_saml_password_signin_on_server": "Хтось з оболонкою на сервері знову ввімкнув вхід із паролем на {host} через командний рядок сервера.",
+      "not_you_saml_password_signin": "Якщо ніхто з вашої команди цього не робив, перевірте журнал аудиту й сервер."
     },
     "impersonation": {
       "subject": "{admin} переглядав консоль від вашого імені",

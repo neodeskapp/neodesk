@@ -222,7 +222,11 @@
     "passkey_cancelled": "Geçiş anahtarı penceresi bitmeden kapatıldı.",
     "passkey_second_subtitle": "Geçiş anahtarınız veya güvenlik anahtarınızla onaylayın.",
     "passkey_setup_title": "Geçiş anahtarı ekleyin",
-    "passkey_setup_required": "Rolünüz geçiş anahtarı veya güvenlik anahtarıyla oturum açar. Oturum açmayı bitirmek için şimdi bir tane ekleyin."
+    "passkey_setup_required": "Rolünüz geçiş anahtarı veya güvenlik anahtarıyla oturum açar. Oturum açmayı bitirmek için şimdi bir tane ekleyin.",
+    "saml_password_signin_off": "Bu sunucuda parolayla oturum açma kapalı. Çoklu oturum açma veya geçiş anahtarıyla oturum açın.",
+    "saml_failed": "Kuruluşunuz üzerinden oturum açma kabul edilmedi. Yeniden deneyin veya bir yöneticiden SAML ayarlarını denetlemesini isteyin.",
+    "saml_no_account": "Bu konsolda henüz hesabınız yok. Bir yöneticiden hesap eklemesini veya çoklu oturum açmanın hesap oluşturmasına izin vermesini isteyin.",
+    "saml_off": "Bu sunucuda kuruluş üzerinden oturum açma kapalı."
   },
   "dashboard": {
     "title": "Kontrol Paneli",
@@ -2233,7 +2237,63 @@
       "off_count": "{since} tarihinden beri anahtar olmadan bağlanan cihazlar: {count}.",
       "turn_on": "Anahtarı zorunlu kıl",
       "turned_on": "Cihazların bağlanmak için artık sunucu anahtarına ihtiyacı var."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Entra ID, Okta, Keycloak veya ADFS gibi bir SAML 2.0 kimlik sağlayıcısıyla oturum açma. Her onaylama kimlik sağlayıcısı tarafından imzalanmalıdır.",
+    "saml_needs_https": "SAML, konsolün bir HTTPS adresinde olmasını gerektirir: kimlik sağlayıcı kişileri oraya geri gönderir ve tarayıcı oturumu yalnızca HTTPS üzerinden saklar.",
+    "saml_console_title": "Bu konsol",
+    "saml_console_note": "Bu adresleri kimlik sağlayıcıya verin veya meta verileri adresinden okumasına izin verin.",
+    "saml_metadata_url": "Meta veri adresi",
+    "saml_enabled": "SAML ile oturum açma",
+    "saml_display_name": "Düğme adı",
+    "saml_display_name_hint": "Oturum açma sayfası “Şununla oturum aç” ve bu adı gösterir, örneğin şirketiniz.",
+    "saml_metadata": "Kimlik sağlayıcı meta verileri",
+    "saml_metadata_from_url": "Bir adresten",
+    "saml_metadata_from_file": "Bir dosyadan",
+    "saml_metadata_url_field": "Kimlik sağlayıcının meta veri adresi",
+    "saml_metadata_url_hint": "Konsol kaydettiğinizde getirir. Kimlik sağlayıcı sertifikasını değiştirince yeniden kaydedin.",
+    "saml_metadata_file": "Meta veri dosyası (XML)",
+    "saml_idp_entity": "Kimlik sağlayıcı",
+    "saml_idp_sso": "Oturum açma adresi",
+    "saml_idp_certificate": "İmzalama sertifikası",
+    "saml_valid_until": "geçerlilik sonu",
+    "saml_no_metadata": "Henüz kimlik sağlayıcı yok. Meta verilerini bir adresten veya dosyadan içe aktarın.",
+    "saml_attributes": "Öznitelikler",
+    "saml_attr_username": "Kullanıcı adı özniteliği",
+    "saml_attr_username_hint": "Boş: NameID. Kullanıcı adları küçük harfle saklanır.",
+    "saml_attr_email": "E-posta özniteliği",
+    "saml_attr_name": "Ad özniteliği",
+    "saml_attr_groups": "Gruplar özniteliği",
+    "saml_allow_signup": "İlk oturum açmada hesap oluştur",
+    "saml_test": "Oturum açmayı test et",
+    "saml_saved": "SAML ayarları kaydedildi.",
+    "saml_test_title": "Son test oturum açma",
+    "saml_test_none": "Henüz test yok. Test oturum açma sizi kimlik sağlayıcıda oturum açtırır ve gönderdiklerini gösterir; burada kimsenin oturumunu açmaz.",
+    "saml_test_ok": "Kimlik sağlayıcı kabul edildi: {username}, {role} olarak oturum açar.",
+    "saml_test_attributes": "Kimlik sağlayıcının gönderdikleri",
+    "saml_attribute": "Öznitelik",
+    "saml_values": "Değerler",
+    "saml_test_failed": "Test başarısız: {reason}",
+    "saml_invalid_value": "Bir SAML ayarının değeri yanlış türde.",
+    "saml_invalid_role": "Varsayılan rolü listeden seçin.",
+    "saml_metadata_invalid": "Meta veriler kullanılamıyor: {reason}",
+    "saml_needs_metadata": "SAML’yi açmadan önce kimlik sağlayıcının meta verilerini içe aktarın.",
+    "saml_password_title": "Parolayla oturum açma",
+    "saml_password_note": "Çoklu oturum açma çalışırken bir süper yönetici parolayla oturum açmayı herkes için kapatabilir. Bundan sonra herkes konsolda ve NeoDesk Desktop’ta yalnızca kimlik sağlayıcı veya geçiş anahtarıyla oturum açar. Parolalar saklı kalır ve yeniden açıldığında tekrar çalışır.",
+    "saml_password_way_back": "Parolayla oturum açma kapalıyken kimlik sağlayıcı çökerse herkesi yalnızca bu sunucuda kabuğu olan biri geri alabilir: aşağıdaki komut sunucuda çalıştırıldığında parolayla oturum açmayı yeniden açar, bir denetim kaydı yazar ve süper yöneticilere e-posta gönderir.",
+    "saml_password_command": "Sunucuda",
+    "saml_password_is_on": "Parolayla oturum açma açık.",
+    "saml_password_is_off": "Parolayla oturum açma herkes için kapalı.",
+    "saml_password_on_button": "Parolayla oturum açmayı yeniden aç",
+    "saml_password_off_button": "Parolayla oturum açmayı kapat",
+    "saml_password_off_confirm_title": "Parolayla oturum açma herkes için kapatılsın mı?",
+    "saml_password_off_confirm": "Siz dahil artık kimse parolayla oturum açamaz. Kimlik sağlayıcı arızalanırsa yalnızca bu sunucuda kabuğu olan biri şu komutla yeniden açar: {command}",
+    "saml_password_off_role": "Parolayla oturum açmayı yalnızca süper yönetici kapatabilir.",
+    "saml_password_off_no_sso": "Önce SAML veya OIDC’yi açın: çoklu oturum açma olmadan kimse oturum açamaz.",
+    "saml_password_off_no_test": "Önce çoklu oturum açmanın sizin için çalıştığını gösterin: SAML altında Oturum açmayı test et’i kullanın veya kimlik sağlayıcı üzerinden oturum açın. 30 dakika geçerlidir."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Oturum başlatılmadı: kayıt yapılamıyor",
     "action_recording_interrupted": "Kayıt yarıda kesildi",
     "action_recording_expired": "Kayıt saklama süresinin sonunda silindi",
-    "action_recording_refused_by_device": "Oturum kaydedilmedi: bilgisayar kayda izin vermiyor"
+    "action_recording_refused_by_device": "Oturum kaydedilmedi: bilgisayar kayda izin vermiyor",
+    "action_saml_settings_changed": "SAML ayarları değişti",
+    "action_saml_test": "SAML test oturum açma",
+    "action_password_signin_off": "Parolayla oturum açma kapatıldı",
+    "action_password_signin_on": "Parolayla oturum açma yeniden açıldı"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Cihazlarda kabuk açabilir",
     "can_device_password_set": "Cihazların kalıcı parolasını konsoldan ayarlayabilir",
     "can_device_password_use": "Cihaz parolasını görmeden onunla bağlanabilir",
-    "can_device_password_view": "Cihaz parolalarını gösterebilir"
+    "can_device_password_view": "Cihaz parolalarını gösterebilir",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Klasörler",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Parolayla oturum açma değişti"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Yöneticiler bu bildirimleri Ayarlar, Oturum açma, Güvenlik bildirimleri altında açar veya kapatır.",
       "lead_two_factor_passkey_added": "{host} üzerindeki {username} hesabınıza bir geçiş anahtarı eklendi.",
       "lead_two_factor_passkey_removed": "{host} üzerindeki {username} hesabınızdan bir geçiş anahtarı kaldırıldı.",
-      "lead_two_factor_passkey_removed_admin": "Bir yönetici {host} üzerindeki {username} hesabınızın geçiş anahtarlarını kaldırdı."
+      "lead_two_factor_passkey_removed_admin": "Bir yönetici {host} üzerindeki {username} hesabınızın geçiş anahtarlarını kaldırdı.",
+      "subject_saml_password_signin": "{host} üzerinde parolayla oturum açma değişti",
+      "lead_saml_password_signin_off": "Bir süper yönetici {host} üzerinde parolayla oturum açmayı herkes için kapattı. Artık çoklu oturum açma veya geçiş anahtarıyla oturum açılıyor.",
+      "lead_saml_password_signin_on": "Bir süper yönetici {host} üzerinde parolayla oturum açmayı yeniden açtı.",
+      "lead_saml_password_signin_on_server": "Sunucuda kabuğu olan biri, sunucunun komut satırıyla {host} üzerinde parolayla oturum açmayı yeniden açtı.",
+      "not_you_saml_password_signin": "Ekibinizden kimse bunu yapmadıysa denetim günlüğünü ve sunucuyu kontrol edin."
     },
     "impersonation": {
       "subject": "{admin} konsolu sizin hesabınızla görüntüledi",

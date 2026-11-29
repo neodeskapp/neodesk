@@ -883,13 +883,22 @@ func (p *OIDCProvider) resolveRoleWithSource(groups []string) (string, bool) {
 	p.mu.RLock()
 	cfg := *p.config
 	p.mu.RUnlock()
+	return ResolveGroupRole(cfg.GroupRoleMap, cfg.DefaultRole, groups)
+}
 
-	entries := parseGroupRoleEntries(cfg.GroupRoleMap)
+// ResolveGroupRole is the role of a single sign-on (OIDC, SAML) for a
+// person in groups, by the group to role map ("Group=role|Group=role")
+// and the default role, with the rule resolveRoleWithSource describes:
+// with a map set, the highest role of the person's mapped groups (the
+// first entry's of two on one level), else the default role, and fromMap
+// true; without a map the default role and fromMap false.
+func ResolveGroupRole(groupRoleMap, defaultRole string, groups []string) (role string, fromMap bool) {
+	entries := parseGroupRoleEntries(groupRoleMap)
 	if len(entries) == 0 {
-		return cfg.DefaultRole, false
+		return defaultRole, false
 	}
 
-	bestRole := cfg.DefaultRole
+	bestRole := defaultRole
 	if bestRole == "" {
 		bestRole = RoleViewer
 	}

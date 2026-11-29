@@ -222,7 +222,11 @@
     "passkey_cancelled": "Dialogen for adgangsnøglen blev lukket, før den var færdig.",
     "passkey_second_subtitle": "Bekræft med din adgangsnøgle eller sikkerhedsnøgle.",
     "passkey_setup_title": "Tilføj en adgangsnøgle",
-    "passkey_setup_required": "Din rolle logger ind med en adgangsnøgle eller sikkerhedsnøgle. Tilføj en nu for at gøre login færdigt."
+    "passkey_setup_required": "Din rolle logger ind med en adgangsnøgle eller sikkerhedsnøgle. Tilføj en nu for at gøre login færdigt.",
+    "saml_password_signin_off": "Log ind med adgangskode er slået fra på denne server. Log ind med single sign-on eller en adgangsnøgle.",
+    "saml_failed": "Login via din organisation blev ikke godkendt. Prøv igen, eller bed en administrator om at tjekke SAML-indstillingerne.",
+    "saml_no_account": "Du har ingen konto i denne konsol endnu. Bed en administrator om at oprette en, eller om at lade single sign-on oprette konti.",
+    "saml_off": "Login via din organisation er slået fra på denne server."
   },
   "dashboard": {
     "title": "Oversigt",
@@ -2233,7 +2237,63 @@
       "off_count": "Enheder, der har oprettet forbindelse uden den siden {since}: {count}.",
       "turn_on": "Kræv nøglen",
       "turned_on": "Enheder skal nu have servernøglen for at oprette forbindelse."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Login via en SAML 2.0-identitetsudbyder som Entra ID, Okta, Keycloak eller ADFS. Hver assertion skal være signeret af identitetsudbyderen.",
+    "saml_needs_https": "SAML kræver konsollen på en HTTPS-adresse: identitetsudbyderen sender folk tilbage dertil, og browseren gemmer kun login over HTTPS.",
+    "saml_console_title": "Denne konsol",
+    "saml_console_note": "Giv identitetsudbyderen disse adresser, eller lad den læse metadataene fra deres adresse.",
+    "saml_metadata_url": "Metadataadresse",
+    "saml_enabled": "Log ind med SAML",
+    "saml_display_name": "Navn på knappen",
+    "saml_display_name_hint": "Loginsiden viser \"Log ind med\" og dette navn, for eksempel din virksomhed.",
+    "saml_metadata": "Identitetsudbyderens metadata",
+    "saml_metadata_from_url": "Fra en adresse",
+    "saml_metadata_from_file": "Fra en fil",
+    "saml_metadata_url_field": "Identitetsudbyderens metadataadresse",
+    "saml_metadata_url_hint": "Konsollen henter dem, når du gemmer. Gem igen, når identitetsudbyderen skifter certifikat.",
+    "saml_metadata_file": "Metadatafil (XML)",
+    "saml_idp_entity": "Identitetsudbyder",
+    "saml_idp_sso": "Loginadresse",
+    "saml_idp_certificate": "Signeringscertifikat",
+    "saml_valid_until": "gyldigt til",
+    "saml_no_metadata": "Ingen identitetsudbyder endnu. Importér dens metadata fra en adresse eller en fil.",
+    "saml_attributes": "Attributter",
+    "saml_attr_username": "Attribut for brugernavn",
+    "saml_attr_username_hint": "Tom: NameID. Brugernavne gemmes med små bogstaver.",
+    "saml_attr_email": "Attribut for e-mail",
+    "saml_attr_name": "Attribut for navn",
+    "saml_attr_groups": "Attribut for grupper",
+    "saml_allow_signup": "Opret en konto ved første login",
+    "saml_test": "Test login",
+    "saml_saved": "SAML-indstillingerne er gemt.",
+    "saml_test_title": "Seneste testlogin",
+    "saml_test_none": "Ingen test endnu. Test login logger dig ind hos identitetsudbyderen og viser, hvad den sendte; den logger ingen ind her.",
+    "saml_test_ok": "Identitetsudbyderen blev godkendt: {username} ville logge ind som {role}.",
+    "saml_test_attributes": "Hvad identitetsudbyderen sendte",
+    "saml_attribute": "Attribut",
+    "saml_values": "Værdier",
+    "saml_test_failed": "Testen bestod ikke: {reason}",
+    "saml_invalid_value": "En SAML-indstilling har en værdi af forkert type.",
+    "saml_invalid_role": "Vælg standardrollen på listen.",
+    "saml_metadata_invalid": "Metadataene kan ikke bruges: {reason}",
+    "saml_needs_metadata": "Importér identitetsudbyderens metadata, før du slår SAML til.",
+    "saml_password_title": "Log ind med adgangskode",
+    "saml_password_note": "Når single sign-on kører, kan en superadministrator slå log ind med adgangskode fra for alle. Så logger alle kun ind via identitetsudbyderen eller med en adgangsnøgle, i konsollen og i NeoDesk Desktop. Adgangskoder forbliver gemt og virker igen, når det slås til igen.",
+    "saml_password_way_back": "Hvis identitetsudbyderen er nede, mens log ind med adgangskode er slået fra, kan kun en med en shell på denne server få alle ind igen: kommandoen nedenfor, kørt på serveren, slår log ind med adgangskode til igen, skriver en revisionspost og mailer superadministratorerne.",
+    "saml_password_command": "På serveren",
+    "saml_password_is_on": "Log ind med adgangskode er slået til.",
+    "saml_password_is_off": "Log ind med adgangskode er slået fra for alle.",
+    "saml_password_on_button": "Slå log ind med adgangskode til igen",
+    "saml_password_off_button": "Slå log ind med adgangskode fra",
+    "saml_password_off_confirm_title": "Slå log ind med adgangskode fra for alle?",
+    "saml_password_off_confirm": "Ingen logger ind med adgangskode længere, heller ikke dig. Hvis identitetsudbyderen svigter, kan kun en med en shell på denne server slå det til igen med: {command}",
+    "saml_password_off_role": "Kun en superadministrator kan slå log ind med adgangskode fra.",
+    "saml_password_off_no_sso": "Slå SAML eller OIDC til først: uden single sign-on kunne ingen logge ind.",
+    "saml_password_off_no_test": "Vis først, at single sign-on virker for dig: brug Test login under SAML, eller log ind via identitetsudbyderen. Det gælder i 30 minutter."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Session ikke startet: optagelse ikke mulig",
     "action_recording_interrupted": "Optagelse afbrudt",
     "action_recording_expired": "Optagelse slettet efter opbevaringstiden",
-    "action_recording_refused_by_device": "Session ikke optaget: computeren tillader ikke optagelse"
+    "action_recording_refused_by_device": "Session ikke optaget: computeren tillader ikke optagelse",
+    "action_saml_settings_changed": "SAML-indstillinger ændret",
+    "action_saml_test": "SAML-testlogin",
+    "action_password_signin_off": "Log ind med adgangskode slået fra",
+    "action_password_signin_on": "Log ind med adgangskode slået til igen"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Kan åbne en shell på enheder",
     "can_device_password_set": "Kan angive enheders faste adgangskode fra konsollen",
     "can_device_password_use": "Kan forbinde med en enhedsadgangskode uden at se den",
-    "can_device_password_view": "Kan vise enhedsadgangskoder"
+    "can_device_password_view": "Kan vise enhedsadgangskoder",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Mapper",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Log ind med adgangskode ændret"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Administratorer slår disse meddelelser til eller fra under Indstillinger, Log ind, Sikkerhedsmeddelelser.",
       "lead_two_factor_passkey_added": "Der blev tilføjet en adgangsnøgle til din konto {username} på {host}.",
       "lead_two_factor_passkey_removed": "Der blev fjernet en adgangsnøgle fra din konto {username} på {host}.",
-      "lead_two_factor_passkey_removed_admin": "En administrator har fjernet adgangsnøglerne fra din konto {username} på {host}."
+      "lead_two_factor_passkey_removed_admin": "En administrator har fjernet adgangsnøglerne fra din konto {username} på {host}.",
+      "subject_saml_password_signin": "Log ind med adgangskode ændret på {host}",
+      "lead_saml_password_signin_off": "En superadministrator har slået log ind med adgangskode fra for alle på {host}. Nu logges der ind med single sign-on eller en adgangsnøgle.",
+      "lead_saml_password_signin_on": "En superadministrator har slået log ind med adgangskode til igen på {host}.",
+      "lead_saml_password_signin_on_server": "En med en shell på serveren har slået log ind med adgangskode til igen på {host} med serverens kommandolinje.",
+      "not_you_saml_password_signin": "Hvis ingen i dit team gjorde dette, så tjek revisionsloggen og serveren."
     },
     "impersonation": {
       "subject": "{admin} har set konsollen som dig",

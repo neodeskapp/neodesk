@@ -222,7 +222,11 @@
     "passkey_cancelled": "Dialog passkey ditutup sebelum selesai.",
     "passkey_second_subtitle": "Konfirmasi dengan passkey atau kunci keamanan Anda.",
     "passkey_setup_title": "Tambahkan passkey",
-    "passkey_setup_required": "Peran Anda masuk dengan passkey atau kunci keamanan. Tambahkan sekarang untuk menyelesaikan proses masuk."
+    "passkey_setup_required": "Peran Anda masuk dengan passkey atau kunci keamanan. Tambahkan sekarang untuk menyelesaikan proses masuk.",
+    "saml_password_signin_off": "Masuk dengan kata sandi dimatikan di server ini. Masuk dengan single sign-on atau passkey.",
+    "saml_failed": "Masuk melalui organisasi Anda tidak diterima. Coba lagi, atau minta admin memeriksa pengaturan SAML.",
+    "saml_no_account": "Anda belum punya akun di konsol ini. Minta admin menambahkannya, atau mengizinkan single sign-on membuat akun.",
+    "saml_off": "Masuk melalui organisasi dimatikan di server ini."
   },
   "dashboard": {
     "title": "Dasbor",
@@ -2233,7 +2237,63 @@
       "off_count": "Perangkat yang terhubung tanpa kunci ini sejak {since}: {count}.",
       "turn_on": "Wajibkan kunci",
       "turned_on": "Perangkat kini memerlukan kunci server untuk terhubung."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Masuk melalui penyedia identitas SAML 2.0 seperti Entra ID, Okta, Keycloak, atau ADFS. Setiap assertion harus ditandatangani penyedia identitas.",
+    "saml_needs_https": "SAML memerlukan konsol di alamat HTTPS: penyedia identitas mengembalikan orang ke sana, dan browser hanya menyimpan proses masuk lewat HTTPS.",
+    "saml_console_title": "Konsol ini",
+    "saml_console_note": "Berikan alamat ini ke penyedia identitas, atau biarkan ia membaca metadata dari alamatnya.",
+    "saml_metadata_url": "Alamat metadata",
+    "saml_enabled": "Masuk dengan SAML",
+    "saml_display_name": "Nama tombol",
+    "saml_display_name_hint": "Halaman masuk menampilkan “Masuk dengan” dan nama ini, misalnya perusahaan Anda.",
+    "saml_metadata": "Metadata penyedia identitas",
+    "saml_metadata_from_url": "Dari alamat",
+    "saml_metadata_from_file": "Dari berkas",
+    "saml_metadata_url_field": "Alamat metadata penyedia identitas",
+    "saml_metadata_url_hint": "Konsol mengambilnya saat Anda menyimpan. Simpan lagi setelah penyedia identitas mengganti sertifikatnya.",
+    "saml_metadata_file": "Berkas metadata (XML)",
+    "saml_idp_entity": "Penyedia identitas",
+    "saml_idp_sso": "Alamat masuk",
+    "saml_idp_certificate": "Sertifikat penandatanganan",
+    "saml_valid_until": "berlaku hingga",
+    "saml_no_metadata": "Belum ada penyedia identitas. Impor metadatanya dari alamat atau berkas.",
+    "saml_attributes": "Atribut",
+    "saml_attr_username": "Atribut nama pengguna",
+    "saml_attr_username_hint": "Kosong: NameID. Nama pengguna disimpan dalam huruf kecil.",
+    "saml_attr_email": "Atribut email",
+    "saml_attr_name": "Atribut nama",
+    "saml_attr_groups": "Atribut grup",
+    "saml_allow_signup": "Buat akun saat pertama masuk",
+    "saml_test": "Uji masuk",
+    "saml_saved": "Pengaturan SAML disimpan.",
+    "saml_test_title": "Uji masuk terakhir",
+    "saml_test_none": "Belum ada uji. Uji masuk membuat Anda masuk di penyedia identitas dan menampilkan apa yang dikirimnya; tidak ada yang masuk di sini.",
+    "saml_test_ok": "Penyedia identitas diterima: {username} akan masuk sebagai {role}.",
+    "saml_test_attributes": "Apa yang dikirim penyedia identitas",
+    "saml_attribute": "Atribut",
+    "saml_values": "Nilai",
+    "saml_test_failed": "Uji tidak lolos: {reason}",
+    "saml_invalid_value": "Salah satu pengaturan SAML memiliki nilai yang jenisnya salah.",
+    "saml_invalid_role": "Pilih peran bawaan dari daftar.",
+    "saml_metadata_invalid": "Metadata tidak dapat dipakai: {reason}",
+    "saml_needs_metadata": "Impor metadata penyedia identitas sebelum menyalakan SAML.",
+    "saml_password_title": "Masuk dengan kata sandi",
+    "saml_password_note": "Saat single sign-on berjalan, super admin dapat mematikan masuk dengan kata sandi untuk semua orang. Lalu semua orang hanya masuk lewat penyedia identitas atau dengan passkey, di konsol dan NeoDesk Desktop. Kata sandi tetap tersimpan dan berfungsi lagi saat dinyalakan kembali.",
+    "saml_password_way_back": "Jika penyedia identitas mati saat masuk dengan kata sandi dimatikan, hanya orang dengan shell di server ini yang bisa mengembalikan akses semua orang: perintah di bawah, dijalankan di server, menyalakan lagi masuk dengan kata sandi, menulis entri audit, dan mengirim email ke super admin.",
+    "saml_password_command": "Di server",
+    "saml_password_is_on": "Masuk dengan kata sandi menyala.",
+    "saml_password_is_off": "Masuk dengan kata sandi dimatikan untuk semua orang.",
+    "saml_password_on_button": "Nyalakan lagi masuk dengan kata sandi",
+    "saml_password_off_button": "Matikan masuk dengan kata sandi",
+    "saml_password_off_confirm_title": "Matikan masuk dengan kata sandi untuk semua orang?",
+    "saml_password_off_confirm": "Tidak ada lagi yang masuk dengan kata sandi, termasuk Anda. Jika penyedia identitas gagal, hanya orang dengan shell di server ini yang dapat menyalakannya lagi dengan: {command}",
+    "saml_password_off_role": "Hanya super admin yang dapat mematikan masuk dengan kata sandi.",
+    "saml_password_off_no_sso": "Nyalakan SAML atau OIDC dulu: tanpa single sign-on tidak ada yang bisa masuk.",
+    "saml_password_off_no_test": "Tunjukkan dulu bahwa single sign-on berfungsi untuk Anda: gunakan Uji masuk di SAML, atau masuk lewat penyedia identitas. Berlaku 30 menit."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Sesi tidak dimulai: perekaman tidak tersedia",
     "action_recording_interrupted": "Perekaman terputus",
     "action_recording_expired": "Rekaman dihapus setelah masa simpannya",
-    "action_recording_refused_by_device": "Sesi tidak direkam: komputer tidak mengizinkan perekaman"
+    "action_recording_refused_by_device": "Sesi tidak direkam: komputer tidak mengizinkan perekaman",
+    "action_saml_settings_changed": "Pengaturan SAML diubah",
+    "action_saml_test": "Uji masuk SAML",
+    "action_password_signin_off": "Masuk dengan kata sandi dimatikan",
+    "action_password_signin_on": "Masuk dengan kata sandi dinyalakan lagi"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Dapat membuka shell di perangkat",
     "can_device_password_set": "Dapat mengatur kata sandi permanen perangkat dari konsol",
     "can_device_password_use": "Dapat terhubung dengan kata sandi perangkat tanpa melihatnya",
-    "can_device_password_view": "Dapat menampilkan kata sandi perangkat"
+    "can_device_password_view": "Dapat menampilkan kata sandi perangkat",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Folder",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Masuk dengan kata sandi berubah"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Administrator menyalakan atau mematikan pemberitahuan ini di Pengaturan, Masuk, Pemberitahuan keamanan.",
       "lead_two_factor_passkey_added": "Passkey ditambahkan ke akun Anda {username} di {host}.",
       "lead_two_factor_passkey_removed": "Passkey dihapus dari akun Anda {username} di {host}.",
-      "lead_two_factor_passkey_removed_admin": "Admin menghapus passkey akun Anda {username} di {host}."
+      "lead_two_factor_passkey_removed_admin": "Admin menghapus passkey akun Anda {username} di {host}.",
+      "subject_saml_password_signin": "Masuk dengan kata sandi berubah di {host}",
+      "lead_saml_password_signin_off": "Super admin mematikan masuk dengan kata sandi untuk semua orang di {host}. Sekarang masuk dengan single sign-on atau passkey.",
+      "lead_saml_password_signin_on": "Super admin menyalakan lagi masuk dengan kata sandi di {host}.",
+      "lead_saml_password_signin_on_server": "Seseorang dengan shell di server menyalakan lagi masuk dengan kata sandi di {host} dengan baris perintah server.",
+      "not_you_saml_password_signin": "Jika tidak ada anggota tim Anda yang melakukannya, periksa log audit dan server."
     },
     "impersonation": {
       "subject": "{admin} melihat konsol sebagai Anda",

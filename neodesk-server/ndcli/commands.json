@@ -10304,6 +10304,126 @@
     "last_used_at"
    ],
    "permission": "user.view"
+  },
+  {
+   "name": "settings saml",
+   "summary": "Show the SAML single sign-on settings, the identity provider and the console's addresses for it.",
+   "description": "console holds the entity ID, the ACS address and the metadata address to give the identity provider; idp is what the imported metadata names, with its signing certificates; https says whether the console's address is HTTPS, which SAML needs.",
+   "route": "GET /api/settings/saml",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings saml-set",
+   "summary": "Set the SAML single sign-on settings and import the identity provider's metadata.",
+   "description": "--metadata-url fetches the metadata now; for a metadata file, give --data '{\"metadata_xml\": \"...\"}' or --data @body.json. Assertions must be signed by the identity provider. Groups map to roles as for OIDC: Group=role|Group=role. Needs a full token.",
+   "route": "PUT /api/settings/saml",
+   "flags": [
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "sign in with SAML (needs metadata)"
+    },
+    {
+     "name": "display-name",
+     "in": "body",
+     "type": "string",
+     "help": "the name on the sign-in button",
+     "field": "display_name"
+    },
+    {
+     "name": "metadata-url",
+     "in": "body",
+     "type": "string",
+     "help": "the identity provider's metadata address, fetched now",
+     "field": "metadata_url"
+    },
+    {
+     "name": "attr-username",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the username (empty: the NameID)",
+     "field": "attr_username"
+    },
+    {
+     "name": "attr-email",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the email address",
+     "field": "attr_email"
+    },
+    {
+     "name": "attr-name",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the name",
+     "field": "attr_name"
+    },
+    {
+     "name": "attr-groups",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the groups",
+     "field": "attr_groups"
+    },
+    {
+     "name": "default-role",
+     "in": "body",
+     "type": "string",
+     "help": "role without a matching group: super_admin, server_admin, global_admin, operator, viewer, guest_issuer",
+     "field": "default_role"
+    },
+    {
+     "name": "group-role-map",
+     "in": "body",
+     "type": "string",
+     "help": "groups to roles, as Group=role|Group=role",
+     "field": "group_role_map"
+    },
+    {
+     "name": "allow-signup",
+     "in": "body",
+     "type": "bool",
+     "help": "make an account at a person's first sign-in",
+     "field": "allow_signup"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings saml-set --metadata-url https://idp.example.com/metadata --enabled true --display-name Example"
+   ]
+  },
+  {
+   "name": "settings saml-test",
+   "summary": "Show your last SAML test sign-in: whether it passed, and the attributes the identity provider sent.",
+   "description": "The test itself runs in the browser: Test sign-in in Settings, Single sign-on, SAML.",
+   "route": "GET /api/settings/saml/test",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings password-signin",
+   "summary": "Show whether password sign-in is on, and whether you may turn it off.",
+   "description": "why says what is missing when may_turn_off is false: role (only a super admin), no_sso (SAML or OIDC is off) or no_test (no single sign-on worked in your session in the last 30 minutes).",
+   "route": "GET /api/settings/password-signin",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings password-signin-set",
+   "summary": "Turn password sign-in back on, or off for everyone.",
+   "description": "Turning it off needs a super admin with SAML or OIDC on and a single sign-on that worked in their own session, so with an API token it is refused. If the identity provider is down while it is off, run neodesk-server password-sign-in on on the server. Needs a full token.",
+   "route": "PUT /api/settings/password-signin",
+   "flags": [
+    {
+     "name": "off",
+     "in": "body",
+     "type": "bool",
+     "help": "true turns password sign-in off for everyone, false turns it back on"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings password-signin-set --off false"
+   ]
   }
  ],
  "excluded": [
@@ -11734,6 +11854,26 @@
   {
    "route": "POST /api/auth/passkeys/confirm",
    "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "GET /api/auth/saml/status",
+   "reason": "For the sign-in page: whether SAML and password sign-in are on."
+  },
+  {
+   "route": "GET /api/auth/saml/login",
+   "reason": "Starts a SAML sign-in in the browser, which the identity provider sends back."
+  },
+  {
+   "route": "GET /api/auth/saml/test",
+   "reason": "Starts a SAML test sign-in in the browser; settings saml-test shows the result."
+  },
+  {
+   "route": "POST /api/auth/saml/acs",
+   "reason": "Where the identity provider posts its answer from the browser."
+  },
+  {
+   "route": "GET /api/auth/saml/metadata",
+   "reason": "The console's SAML metadata, for the identity provider to read."
   }
  ]
 }

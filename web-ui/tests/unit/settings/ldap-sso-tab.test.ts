@@ -23,7 +23,25 @@ import { session } from '../../../src/lib/state/session.svelte.ts';
 const LDAP = '/api/settings/ldap';
 const OIDC = '/api/settings/oidc';
 const ROLES = {
-	'GET /api/panel/roles': { roles: [{ name: 'viewer' }, { name: 'operator' }, { name: 'admin' }] }
+	'GET /api/panel/roles': { roles: [{ name: 'viewer' }, { name: 'operator' }, { name: 'admin' }] },
+	// The SAML part and the password switch of the Single sign-on tab (saml-panel.test.ts)
+	'GET /api/settings/saml': {
+		enabled: false,
+		display_name: '',
+		metadata_url: '',
+		attr_username: '',
+		attr_email: 'email',
+		attr_name: 'displayName',
+		attr_groups: 'groups',
+		default_role: 'viewer',
+		group_role_map: '',
+		allow_signup: false,
+		idp: null,
+		console: { entity_id: 'https://c/m', acs_url: 'https://c/a', metadata_url: 'https://c/m' },
+		https: true
+	},
+	'GET /api/settings/saml/test': null,
+	'GET /api/settings/password-signin': { off: false, may_turn_off: false, why: 'no_sso' }
 };
 
 const ldapRaw = (o: Record<string, unknown> = {}) => ({

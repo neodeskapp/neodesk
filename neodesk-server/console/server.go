@@ -365,7 +365,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 
 		Leases:    opts.Leases,
 		Clustered: opts.Clustered,
-		KV:        opts.KV,
+		KV:        kvOrMemory(opts.KV),
 		Sites:     sitedata.New(opts.Data),
 	}
 	s.deps.ServerInfo = serverinfo.New(serverinfo.Options{
@@ -944,4 +944,14 @@ func readSetting(db *store.DB) func(ctx context.Context, key string) (string, bo
 		}
 		return value.String, value.Valid, rows.Err()
 	}
+}
+
+// kvOrMemory is the cluster's key-value store, or one in this process for
+// a console that runs alone: the routes share one, so what one keeps
+// (a SAML sign-in's request, a test result) another finds.
+func kvOrMemory(kv cluster.KV) cluster.KV {
+	if kv == nil {
+		return cluster.NewMemKV()
+	}
+	return kv
 }

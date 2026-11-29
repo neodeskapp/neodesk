@@ -190,6 +190,13 @@ func (s *Server) end(w http.ResponseWriter, r *http.Request) {
 func (s *Server) csrfGate(next http.Handler) http.Handler {
 	gate := s.deps.CSRF.Gate(next)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The identity provider posts the SAML response from its own site:
+		// it carries no token. It must answer a request this browser
+		// started (a one-time nonce) and be signed (console/saml)
+		if r.Method == http.MethodPost && r.URL.Path == "/api/auth/saml/acs" {
+			next.ServeHTTP(w, r)
+			return
+		}
 		if admintoken.FromRequest(r) != nil {
 			next.ServeHTTP(w, r)
 			return

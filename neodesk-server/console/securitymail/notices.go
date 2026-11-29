@@ -143,3 +143,44 @@ func timeFact(at time.Time) factsFunc {
 		return []brandmail.Fact{{Label: t("mail.security.label_time", nil), Value: when(at)}}
 	}
 }
+
+// passwordSignInNotice tells a super admin that password sign-in was
+// turned off or back on. It has no switch: it always goes out.
+func passwordSignInNotice(off bool, how string, at time.Time) notice {
+	lead := "lead_saml_password_signin_on"
+	if off {
+		lead = "lead_saml_password_signin_off"
+	}
+	if how == "server" {
+		lead += "_server"
+	}
+	return notice{
+		key: "password_signin_notice", kind: "security-password-signin", subject: "subject_saml_password_signin", preheader: "preheader",
+		heading: "saml_password_signin_heading", lead: lead, notYou: "not_you_saml_password_signin", facts: timeFact(at),
+	}
+}
+
+// PasswordSignInChanged mails every enabled super admin with an address
+// that password sign-in was turned off or back on (A286). how is
+// "console" (Settings, Sign-in) or "server" (the server's command line).
+func (n *Notices) PasswordSignInChanged(ctx context.Context, off bool, how string) {
+	rows, err := n.d.Store.Query(ctx, `SELECT id FROM users WHERE role IN ('super_admin', 'admin') AND COALESCE(email, '') <> ''`)
+	if err != nil {
+		if n.d.Log != nil {
+			n.d.Log.Warn("[security notice] super admins not read:", err.Error())
+		}
+		return
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+	nt := passwordSignInNotice(off, how, n.now())
+	for _, id := range ids {
+		n.send(ctx, id, nt)
+	}
+}

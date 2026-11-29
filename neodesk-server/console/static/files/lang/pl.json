@@ -216,7 +216,11 @@
     "passkey_cancelled": "Okno klucza dostępu zostało zamknięte przed zakończeniem.",
     "passkey_second_subtitle": "Potwierdź kluczem dostępu lub kluczem bezpieczeństwa.",
     "passkey_setup_title": "Dodaj klucz dostępu",
-    "passkey_setup_required": "Twoja rola loguje się kluczem dostępu lub bezpieczeństwa. Dodaj go teraz, aby dokończyć logowanie."
+    "passkey_setup_required": "Twoja rola loguje się kluczem dostępu lub bezpieczeństwa. Dodaj go teraz, aby dokończyć logowanie.",
+    "saml_password_signin_off": "Logowanie hasłem jest wyłączone na tym serwerze. Zaloguj się przez logowanie jednokrotne lub kluczem dostępu.",
+    "saml_failed": "Logowanie przez Twoją organizację nie zostało przyjęte. Spróbuj ponownie albo poproś administratora o sprawdzenie ustawień SAML.",
+    "saml_no_account": "Nie masz jeszcze konta w tej konsoli. Poproś administratora o dodanie go albo o zezwolenie, by logowanie jednokrotne tworzyło konta.",
+    "saml_off": "Logowanie przez organizację jest wyłączone na tym serwerze."
   },
   "dashboard": {
     "title": "Panel",
@@ -2227,7 +2231,63 @@
       "off_count": "Urządzenia, które połączyły się bez niego od {since}: {count}.",
       "turn_on": "Wymagaj klucza",
       "turned_on": "Urządzenia potrzebują teraz klucza serwera, aby się połączyć."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Logowanie przez dostawcę tożsamości SAML 2.0, np. Entra ID, Okta, Keycloak lub ADFS. Każde potwierdzenie musi być podpisane przez dostawcę tożsamości.",
+    "saml_needs_https": "SAML wymaga konsoli pod adresem HTTPS: dostawca tożsamości odsyła tam ludzi, a przeglądarka zachowuje logowanie tylko przez HTTPS.",
+    "saml_console_title": "Ta konsola",
+    "saml_console_note": "Podaj te adresy dostawcy tożsamości albo pozwól mu odczytać metadane z ich adresu.",
+    "saml_metadata_url": "Adres metadanych",
+    "saml_enabled": "Logowanie przez SAML",
+    "saml_display_name": "Nazwa przycisku",
+    "saml_display_name_hint": "Strona logowania pokazuje „Zaloguj przez” i tę nazwę, np. Twoją firmę.",
+    "saml_metadata": "Metadane dostawcy tożsamości",
+    "saml_metadata_from_url": "Z adresu",
+    "saml_metadata_from_file": "Z pliku",
+    "saml_metadata_url_field": "Adres metadanych dostawcy tożsamości",
+    "saml_metadata_url_hint": "Konsola pobiera je przy zapisie. Zapisz ponownie, gdy dostawca tożsamości zmieni certyfikat.",
+    "saml_metadata_file": "Plik metadanych (XML)",
+    "saml_idp_entity": "Dostawca tożsamości",
+    "saml_idp_sso": "Adres logowania",
+    "saml_idp_certificate": "Certyfikat podpisu",
+    "saml_valid_until": "ważny do",
+    "saml_no_metadata": "Brak dostawcy tożsamości. Zaimportuj jego metadane z adresu lub pliku.",
+    "saml_attributes": "Atrybuty",
+    "saml_attr_username": "Atrybut nazwy użytkownika",
+    "saml_attr_username_hint": "Puste: NameID. Nazwy użytkowników są zapisywane małymi literami.",
+    "saml_attr_email": "Atrybut e-maila",
+    "saml_attr_name": "Atrybut imienia i nazwiska",
+    "saml_attr_groups": "Atrybut grup",
+    "saml_allow_signup": "Utwórz konto przy pierwszym logowaniu",
+    "saml_test": "Testuj logowanie",
+    "saml_saved": "Zapisano ustawienia SAML.",
+    "saml_test_title": "Ostatnie testowe logowanie",
+    "saml_test_none": "Jeszcze brak testu. Testowe logowanie loguje Cię u dostawcy tożsamości i pokazuje, co wysłał; tutaj nikogo nie loguje.",
+    "saml_test_ok": "Dostawca tożsamości został przyjęty: {username} zalogowałby się jako {role}.",
+    "saml_test_attributes": "Co wysłał dostawca tożsamości",
+    "saml_attribute": "Atrybut",
+    "saml_values": "Wartości",
+    "saml_test_failed": "Test nie przeszedł: {reason}",
+    "saml_invalid_value": "Ustawienie SAML ma wartość niewłaściwego typu.",
+    "saml_invalid_role": "Wybierz domyślną rolę z listy.",
+    "saml_metadata_invalid": "Nie można użyć metadanych: {reason}",
+    "saml_needs_metadata": "Zaimportuj metadane dostawcy tożsamości przed włączeniem SAML.",
+    "saml_password_title": "Logowanie hasłem",
+    "saml_password_note": "Gdy działa logowanie jednokrotne, superadministrator może wyłączyć logowanie hasłem dla wszystkich. Wtedy wszyscy logują się tylko przez dostawcę tożsamości lub kluczem dostępu, w konsoli i w NeoDesk Desktop. Hasła pozostają zapisane i znów działają po ponownym włączeniu.",
+    "saml_password_way_back": "Jeśli dostawca tożsamości przestanie działać przy wyłączonym logowaniu hasłem, wszystkich z powrotem wpuści tylko ktoś z powłoką na tym serwerze: poniższe polecenie uruchomione na serwerze włącza z powrotem logowanie hasłem, zapisuje wpis audytu i wysyła e-mail do superadministratorów.",
+    "saml_password_command": "Na serwerze",
+    "saml_password_is_on": "Logowanie hasłem jest włączone.",
+    "saml_password_is_off": "Logowanie hasłem jest wyłączone dla wszystkich.",
+    "saml_password_on_button": "Włącz ponownie logowanie hasłem",
+    "saml_password_off_button": "Wyłącz logowanie hasłem",
+    "saml_password_off_confirm_title": "Wyłączyć logowanie hasłem dla wszystkich?",
+    "saml_password_off_confirm": "Nikt już nie zaloguje się hasłem, Ty też nie. Jeśli dostawca tożsamości zawiedzie, włączy je z powrotem tylko ktoś z powłoką na tym serwerze, poleceniem: {command}",
+    "saml_password_off_role": "Tylko superadministrator może wyłączyć logowanie hasłem.",
+    "saml_password_off_no_sso": "Najpierw włącz SAML lub OIDC: bez logowania jednokrotnego nikt by się nie zalogował.",
+    "saml_password_off_no_test": "Najpierw pokaż, że logowanie jednokrotne u Ciebie działa: użyj Testuj logowanie w sekcji SAML albo zaloguj się przez dostawcę tożsamości. Ważne przez 30 minut."
   },
   "audit": {
     "time": "Czas",
@@ -2690,7 +2750,11 @@
     "action_recording_unavailable": "Sesja nie rozpoczęta: nagrywanie niemożliwe",
     "action_recording_interrupted": "Nagranie przerwane",
     "action_recording_expired": "Nagranie usunięte po okresie przechowywania",
-    "action_recording_refused_by_device": "Sesja nie nagrana: komputer nie zezwala na nagrywanie"
+    "action_recording_refused_by_device": "Sesja nie nagrana: komputer nie zezwala na nagrywanie",
+    "action_saml_settings_changed": "Zmieniono ustawienia SAML",
+    "action_saml_test": "Testowe logowanie SAML",
+    "action_password_signin_off": "Wyłączono logowanie hasłem",
+    "action_password_signin_on": "Ponownie włączono logowanie hasłem"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3725,7 +3789,8 @@
     "can_device_shell": "Może otwierać powłokę na urządzeniach",
     "can_device_password_set": "Może ustawiać stałe hasło urządzeń w konsoli",
     "can_device_password_use": "Może łączyć się hasłem urządzenia, nie widząc go",
-    "can_device_password_view": "Może wyświetlać hasła urządzeń"
+    "can_device_password_view": "Może wyświetlać hasła urządzeń",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Foldery",
@@ -10903,7 +10968,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Zmiana logowania hasłem"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11213,7 +11279,12 @@
       "turn_off": "Administratorzy włączają i wyłączają te powiadomienia w Ustawienia, Logowanie, Powiadomienia o bezpieczeństwie.",
       "lead_two_factor_passkey_added": "Do Twojego konta {username} w {host} dodano klucz dostępu.",
       "lead_two_factor_passkey_removed": "Z Twojego konta {username} w {host} usunięto klucz dostępu.",
-      "lead_two_factor_passkey_removed_admin": "Administrator usunął klucze dostępu Twojego konta {username} w {host}."
+      "lead_two_factor_passkey_removed_admin": "Administrator usunął klucze dostępu Twojego konta {username} w {host}.",
+      "subject_saml_password_signin": "Zmiana logowania hasłem w {host}",
+      "lead_saml_password_signin_off": "Superadministrator wyłączył logowanie hasłem dla wszystkich w {host}. Teraz loguje się przez logowanie jednokrotne lub kluczem dostępu.",
+      "lead_saml_password_signin_on": "Superadministrator ponownie włączył logowanie hasłem w {host}.",
+      "lead_saml_password_signin_on_server": "Ktoś z powłoką na serwerze ponownie włączył logowanie hasłem w {host} z wiersza poleceń serwera.",
+      "not_you_saml_password_signin": "Jeśli nikt z Twojego zespołu tego nie zrobił, sprawdź dziennik audytu i serwer."
     },
     "impersonation": {
       "subject": "{admin} oglądał konsolę jako Ty",

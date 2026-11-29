@@ -113,6 +113,12 @@ func Register(d *kit.Deps) {
 	r.Post("/api/auth/passkeys/signin", h.passkeySignIn, d.Limits.Login.Middleware)
 	r.Post("/api/auth/passkeys/confirm/options", h.passkeyConfirmOptions, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
 	r.Post("/api/auth/passkeys/confirm", h.passkeyConfirm, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
+	// SAML 2.0 (saml.go)
+	r.Get("/api/auth/saml/status", h.samlStatus)
+	r.Get("/api/auth/saml/login", h.samlLogin, d.Limits.Login.Middleware)
+	r.Get("/api/auth/saml/test", h.samlTest, d.RequireAuth, d.RequirePermission("server.config"))
+	r.Post("/api/auth/saml/acs", h.samlACS, d.Limits.Login.Middleware)
+	r.Get("/api/auth/saml/metadata", h.samlMetadata)
 
 	// The Node console runs the same clean-up while it is still there. Both
 	// delete by a rule on time, so a second run finds nothing left to do.

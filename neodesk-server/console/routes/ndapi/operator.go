@@ -65,6 +65,9 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		refuse(http.StatusConflict, goapi.NewObject(
 			"error", "Username collision: a local account with this name already exists", "code", "username_collision"))
 		return
+	case outcome.Failure == authn.FailurePasswordSignInOff:
+		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject("error", authn.PasswordSignInOffMessage, "code", authn.FailurePasswordSignInOff))
+		return
 	case outcome.Failure == authn.FailureDirectoryTimeout:
 		kit.JSON(w, r, http.StatusGatewayTimeout, goapi.NewObject(
 			"error", "The directory server took too long to answer", "code", authn.FailureDirectoryTimeout))

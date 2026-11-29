@@ -266,6 +266,13 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A super admin turned password sign-in off (A286): single sign-on and
+	// passkeys still sign in
+	if outcome.Failure == authn.FailurePasswordSignInOff {
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "auth.saml_password_signin_off", nil), authn.FailurePasswordSignInOff)
+		return
+	}
+
 	// The directory did not answer in time: not a wrong password, so it
 	// does not count towards a lockout
 	if outcome.Failure == authn.FailureDirectoryTimeout {

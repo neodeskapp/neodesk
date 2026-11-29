@@ -222,7 +222,11 @@
     "passkey_cancelled": "Pääsyavaimen ikkuna suljettiin ennen kuin se valmistui.",
     "passkey_second_subtitle": "Vahvista pääsyavaimella tai suojausavaimella.",
     "passkey_setup_title": "Lisää pääsyavain",
-    "passkey_setup_required": "Roolisi kirjautuu pääsyavaimella tai suojausavaimella. Lisää sellainen nyt viimeistelläksesi kirjautumisen."
+    "passkey_setup_required": "Roolisi kirjautuu pääsyavaimella tai suojausavaimella. Lisää sellainen nyt viimeistelläksesi kirjautumisen.",
+    "saml_password_signin_off": "Salasanalla kirjautuminen on poistettu käytöstä tällä palvelimella. Kirjaudu kertakirjautumisella tai pääsyavaimella.",
+    "saml_failed": "Kirjautumista organisaatiosi kautta ei hyväksytty. Yritä uudelleen tai pyydä ylläpitäjää tarkistamaan SAML-asetukset.",
+    "saml_no_account": "Sinulla ei ole vielä tiliä tässä konsolissa. Pyydä ylläpitäjää lisäämään se tai sallimaan kertakirjautumisen luoda tilejä.",
+    "saml_off": "Kirjautuminen organisaation kautta on poistettu käytöstä tällä palvelimella."
   },
   "dashboard": {
     "title": "Kojelauta",
@@ -2233,7 +2237,63 @@
       "off_count": "Laitteet, jotka ovat yhdistäneet ilman sitä {since} jälkeen: {count}.",
       "turn_on": "Vaadi avain",
       "turned_on": "Laitteet tarvitsevat nyt palvelimen avaimen yhdistääkseen."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "Kirjautuminen SAML 2.0 -identiteetintarjoajan kautta, esimerkiksi Entra ID, Okta, Keycloak tai ADFS. Identiteetintarjoajan on allekirjoitettava jokainen väite.",
+    "saml_needs_https": "SAML vaatii konsolin HTTPS-osoitteeseen: identiteetintarjoaja palauttaa käyttäjät sinne, ja selain säilyttää kirjautumisen vain HTTPS:n kautta.",
+    "saml_console_title": "Tämä konsoli",
+    "saml_console_note": "Anna nämä osoitteet identiteetintarjoajalle tai anna sen lukea metatiedot niiden osoitteesta.",
+    "saml_metadata_url": "Metatietojen osoite",
+    "saml_enabled": "Kirjautuminen SAML:llä",
+    "saml_display_name": "Painikkeen nimi",
+    "saml_display_name_hint": "Kirjautumissivu näyttää ”Kirjaudu palvelulla” ja tämän nimen, esimerkiksi yrityksesi.",
+    "saml_metadata": "Identiteetintarjoajan metatiedot",
+    "saml_metadata_from_url": "Osoitteesta",
+    "saml_metadata_from_file": "Tiedostosta",
+    "saml_metadata_url_field": "Identiteetintarjoajan metatietojen osoite",
+    "saml_metadata_url_hint": "Konsoli hakee ne tallennettaessa. Tallenna uudelleen, kun identiteetintarjoaja vaihtaa varmenteensa.",
+    "saml_metadata_file": "Metatietotiedosto (XML)",
+    "saml_idp_entity": "Identiteetintarjoaja",
+    "saml_idp_sso": "Kirjautumisosoite",
+    "saml_idp_certificate": "Allekirjoitusvarmenne",
+    "saml_valid_until": "voimassa",
+    "saml_no_metadata": "Ei vielä identiteetintarjoajaa. Tuo sen metatiedot osoitteesta tai tiedostosta.",
+    "saml_attributes": "Attribuutit",
+    "saml_attr_username": "Käyttäjätunnuksen attribuutti",
+    "saml_attr_username_hint": "Tyhjä: NameID. Käyttäjätunnukset tallennetaan pienillä kirjaimilla.",
+    "saml_attr_email": "Sähköpostin attribuutti",
+    "saml_attr_name": "Nimen attribuutti",
+    "saml_attr_groups": "Ryhmien attribuutti",
+    "saml_allow_signup": "Luo tili ensimmäisellä kirjautumisella",
+    "saml_test": "Testaa kirjautuminen",
+    "saml_saved": "SAML-asetukset tallennettu.",
+    "saml_test_title": "Viimeisin testikirjautuminen",
+    "saml_test_none": "Ei vielä testiä. Testikirjautuminen kirjaa sinut identiteetintarjoajalle ja näyttää, mitä se lähetti; täällä ketään ei kirjata sisään.",
+    "saml_test_ok": "Identiteetintarjoaja hyväksyttiin: {username} kirjautuisi roolilla {role}.",
+    "saml_test_attributes": "Mitä identiteetintarjoaja lähetti",
+    "saml_attribute": "Attribuutti",
+    "saml_values": "Arvot",
+    "saml_test_failed": "Testi ei mennyt läpi: {reason}",
+    "saml_invalid_value": "SAML-asetuksella on väärän tyyppinen arvo.",
+    "saml_invalid_role": "Valitse oletusrooli luettelosta.",
+    "saml_metadata_invalid": "Metatietoja ei voi käyttää: {reason}",
+    "saml_needs_metadata": "Tuo identiteetintarjoajan metatiedot ennen kuin otat SAML:n käyttöön.",
+    "saml_password_title": "Salasanalla kirjautuminen",
+    "saml_password_note": "Kun kertakirjautuminen on käytössä, pääylläpitäjä voi poistaa salasanalla kirjautumisen kaikilta. Silloin kaikki kirjautuvat vain identiteetintarjoajan kautta tai pääsyavaimella, konsolissa ja NeoDesk Desktopissa. Salasanat säilyvät tallessa ja toimivat taas, kun se otetaan uudelleen käyttöön.",
+    "saml_password_way_back": "Jos identiteetintarjoaja on alhaalla salasanalla kirjautumisen ollessa pois päältä, vain joku, jolla on komentotulkki tällä palvelimella, saa kaikki takaisin: alla oleva komento palvelimella ajettuna ottaa salasanalla kirjautumisen uudelleen käyttöön, kirjoittaa tarkastusmerkinnän ja lähettää pääylläpitäjille sähköpostin.",
+    "saml_password_command": "Palvelimella",
+    "saml_password_is_on": "Salasanalla kirjautuminen on käytössä.",
+    "saml_password_is_off": "Salasanalla kirjautuminen on pois käytöstä kaikilta.",
+    "saml_password_on_button": "Ota salasanalla kirjautuminen uudelleen käyttöön",
+    "saml_password_off_button": "Poista salasanalla kirjautuminen käytöstä",
+    "saml_password_off_confirm_title": "Poistetaanko salasanalla kirjautuminen kaikilta?",
+    "saml_password_off_confirm": "Kukaan ei enää kirjaudu salasanalla, et sinäkään. Jos identiteetintarjoaja pettää, vain joku, jolla on komentotulkki tällä palvelimella, ottaa sen uudelleen käyttöön komennolla: {command}",
+    "saml_password_off_role": "Vain pääylläpitäjä voi poistaa salasanalla kirjautumisen käytöstä.",
+    "saml_password_off_no_sso": "Ota ensin SAML tai OIDC käyttöön: ilman kertakirjautumista kukaan ei pääsisi sisään.",
+    "saml_password_off_no_test": "Näytä ensin, että kertakirjautuminen toimii sinulla: käytä Testaa kirjautuminen -toimintoa SAML-kohdassa tai kirjaudu identiteetintarjoajan kautta. Se on voimassa 30 minuuttia."
   },
   "audit": {
     "time": "Time",
@@ -2696,7 +2756,11 @@
     "action_recording_unavailable": "Istuntoa ei aloitettu: tallennus ei mahdollista",
     "action_recording_interrupted": "Tallennus keskeytyi",
     "action_recording_expired": "Tallenne poistettu säilytysajan jälkeen",
-    "action_recording_refused_by_device": "Istuntoa ei tallennettu: tietokone ei salli tallennusta"
+    "action_recording_refused_by_device": "Istuntoa ei tallennettu: tietokone ei salli tallennusta",
+    "action_saml_settings_changed": "SAML-asetukset muutettu",
+    "action_saml_test": "SAML-testikirjautuminen",
+    "action_password_signin_off": "Salasanalla kirjautuminen poistettu käytöstä",
+    "action_password_signin_on": "Salasanalla kirjautuminen otettu uudelleen käyttöön"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3714,7 +3778,8 @@
     "can_device_shell": "Voi avata komentotulkin laitteissa",
     "can_device_password_set": "Voi asettaa laitteiden pysyvän salasanan konsolista",
     "can_device_password_use": "Voi yhdistää laitteen salasanalla näkemättä sitä",
-    "can_device_password_view": "Voi näyttää laitteiden salasanat"
+    "can_device_password_view": "Voi näyttää laitteiden salasanat",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "Kansiot",
@@ -10909,7 +10974,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "Salasanalla kirjautuminen muuttui"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11219,7 +11285,12 @@
       "turn_off": "Ylläpitäjät ottavat nämä ilmoitukset käyttöön tai pois kohdassa Asetukset, Kirjautuminen, Turvallisuusilmoitukset.",
       "lead_two_factor_passkey_added": "Tiliisi {username} palvelussa {host} lisättiin pääsyavain.",
       "lead_two_factor_passkey_removed": "Tililtäsi {username} palvelussa {host} poistettiin pääsyavain.",
-      "lead_two_factor_passkey_removed_admin": "Ylläpitäjä poisti tilisi {username} pääsyavaimet palvelussa {host}."
+      "lead_two_factor_passkey_removed_admin": "Ylläpitäjä poisti tilisi {username} pääsyavaimet palvelussa {host}.",
+      "subject_saml_password_signin": "Salasanalla kirjautuminen muuttui palvelussa {host}",
+      "lead_saml_password_signin_off": "Pääylläpitäjä poisti salasanalla kirjautumisen kaikilta palvelussa {host}. Nyt kirjaudutaan kertakirjautumisella tai pääsyavaimella.",
+      "lead_saml_password_signin_on": "Pääylläpitäjä otti salasanalla kirjautumisen uudelleen käyttöön palvelussa {host}.",
+      "lead_saml_password_signin_on_server": "Joku, jolla on komentotulkki palvelimella, otti salasanalla kirjautumisen uudelleen käyttöön palvelussa {host} palvelimen komentoriviltä.",
+      "not_you_saml_password_signin": "Jos kukaan tiimistäsi ei tehnyt tätä, tarkista tarkastusloki ja palvelin."
     },
     "impersonation": {
       "subject": "{admin} katsoi konsolia sinun tililläsi",

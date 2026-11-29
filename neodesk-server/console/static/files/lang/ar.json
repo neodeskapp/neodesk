@@ -223,7 +223,11 @@
     "passkey_cancelled": "أُغلق مربع حوار مفتاح المرور قبل أن يكتمل.",
     "passkey_second_subtitle": "أكّد بمفتاح المرور أو مفتاح الأمان.",
     "passkey_setup_title": "أضف مفتاح مرور",
-    "passkey_setup_required": "يسجّل دورك الدخول بمفتاح مرور أو مفتاح أمان. أضف واحدًا الآن لإكمال تسجيل الدخول."
+    "passkey_setup_required": "يسجّل دورك الدخول بمفتاح مرور أو مفتاح أمان. أضف واحدًا الآن لإكمال تسجيل الدخول.",
+    "saml_password_signin_off": "تسجيل الدخول بكلمة المرور مُعطّل على هذا الخادم. سجّل الدخول عبر الدخول الموحّد أو بمفتاح مرور.",
+    "saml_failed": "لم يُقبل تسجيل الدخول عبر مؤسستك. حاول مرة أخرى أو اطلب من مسؤول التحقق من إعدادات SAML.",
+    "saml_no_account": "ليس لديك حساب في وحدة التحكم هذه بعد. اطلب من مسؤول إضافة حساب أو السماح للدخول الموحّد بإنشاء الحسابات.",
+    "saml_off": "تسجيل الدخول عبر مؤسستك مُعطّل على هذا الخادم."
   },
   "dashboard": {
     "title": "لوحة القيادة",
@@ -2234,7 +2238,63 @@
       "off_count": "الأجهزة التي اتصلت بدونه منذ {since}: {count}.",
       "turn_on": "طلب المفتاح",
       "turned_on": "تحتاج الأجهزة الآن إلى مفتاح الخادم للاتصال."
-    }
+    },
+    "saml_entity_id": "Entity ID",
+    "saml_acs_url": "Assertion Consumer Service (ACS)",
+    "saml_name_id": "NameID",
+    "saml_title": "SAML",
+    "saml_note": "تسجيل الدخول عبر مزوّد هوية SAML 2.0 مثل Entra ID أو Okta أو Keycloak أو ADFS. يجب أن يوقّع مزوّد الهوية كل تأكيد.",
+    "saml_needs_https": "يحتاج SAML إلى وحدة التحكم على عنوان HTTPS: يعيد مزوّد الهوية الأشخاص إليه، ولا يحتفظ المتصفح بتسجيل الدخول إلا عبر HTTPS.",
+    "saml_console_title": "وحدة التحكم هذه",
+    "saml_console_note": "أدخل هذه العناوين لدى مزوّد الهوية، أو دعه يقرأ البيانات الوصفية من عنوانها.",
+    "saml_metadata_url": "عنوان البيانات الوصفية",
+    "saml_enabled": "تسجيل الدخول عبر SAML",
+    "saml_display_name": "اسم الزر",
+    "saml_display_name_hint": "تعرض صفحة تسجيل الدخول «تسجيل الدخول عبر» وهذا الاسم، مثل اسم شركتك.",
+    "saml_metadata": "البيانات الوصفية لمزوّد الهوية",
+    "saml_metadata_from_url": "من عنوان",
+    "saml_metadata_from_file": "من ملف",
+    "saml_metadata_url_field": "عنوان البيانات الوصفية لمزوّد الهوية",
+    "saml_metadata_url_hint": "تجلبها وحدة التحكم عند الحفظ. احفظ مرة أخرى بعد أن يغيّر مزوّد الهوية شهادته.",
+    "saml_metadata_file": "ملف البيانات الوصفية (XML)",
+    "saml_idp_entity": "مزوّد الهوية",
+    "saml_idp_sso": "عنوان تسجيل الدخول",
+    "saml_idp_certificate": "شهادة التوقيع",
+    "saml_valid_until": "صالحة حتى",
+    "saml_no_metadata": "لا يوجد مزوّد هوية بعد. استورد بياناته الوصفية من عنوان أو ملف.",
+    "saml_attributes": "السمات",
+    "saml_attr_username": "سمة اسم المستخدم",
+    "saml_attr_username_hint": "فارغ: NameID. تُحفظ أسماء المستخدمين بأحرف صغيرة.",
+    "saml_attr_email": "سمة البريد الإلكتروني",
+    "saml_attr_name": "سمة الاسم",
+    "saml_attr_groups": "سمة المجموعات",
+    "saml_allow_signup": "إنشاء حساب عند أول تسجيل دخول",
+    "saml_test": "اختبار تسجيل الدخول",
+    "saml_saved": "حُفظت إعدادات SAML.",
+    "saml_test_title": "آخر اختبار لتسجيل الدخول",
+    "saml_test_none": "لا يوجد اختبار بعد. يسجّل «اختبار تسجيل الدخول» دخولك لدى مزوّد الهوية ويعرض ما أرسله، ولا يسجّل دخول أحد هنا.",
+    "saml_test_ok": "قُبل مزوّد الهوية: سيسجّل {username} الدخول بدور {role}.",
+    "saml_test_attributes": "ما أرسله مزوّد الهوية",
+    "saml_attribute": "السمة",
+    "saml_values": "القيم",
+    "saml_test_failed": "لم ينجح الاختبار: {reason}",
+    "saml_invalid_value": "إحدى إعدادات SAML لها قيمة من نوع خاطئ.",
+    "saml_invalid_role": "اختر الدور الافتراضي من القائمة.",
+    "saml_metadata_invalid": "لا يمكن استخدام البيانات الوصفية: {reason}",
+    "saml_needs_metadata": "استورد البيانات الوصفية لمزوّد الهوية قبل تفعيل SAML.",
+    "saml_password_title": "تسجيل الدخول بكلمة المرور",
+    "saml_password_note": "عند تشغيل الدخول الموحّد يمكن للمسؤول الأعلى إيقاف تسجيل الدخول بكلمة المرور للجميع. عندها يسجّل الجميع الدخول عبر مزوّد الهوية أو بمفتاح مرور فقط، في وحدة التحكم وفي NeoDesk Desktop. تبقى كلمات المرور محفوظة وتعمل مجددًا عند إعادة التشغيل.",
+    "saml_password_way_back": "إذا تعطّل مزوّد الهوية وتسجيل الدخول بكلمة المرور متوقف، فلن يعيد الجميع إلا شخص لديه صدفة على هذا الخادم: الأمر أدناه، عند تشغيله على الخادم، يعيد تفعيل تسجيل الدخول بكلمة المرور ويكتب إدخالًا في سجل التدقيق ويرسل بريدًا إلى المسؤولين الأعلى.",
+    "saml_password_command": "على الخادم",
+    "saml_password_is_on": "تسجيل الدخول بكلمة المرور مفعّل.",
+    "saml_password_is_off": "تسجيل الدخول بكلمة المرور متوقف للجميع.",
+    "saml_password_on_button": "إعادة تفعيل تسجيل الدخول بكلمة المرور",
+    "saml_password_off_button": "إيقاف تسجيل الدخول بكلمة المرور",
+    "saml_password_off_confirm_title": "إيقاف تسجيل الدخول بكلمة المرور للجميع؟",
+    "saml_password_off_confirm": "لن يسجّل أحد الدخول بكلمة المرور بعد الآن، بما فيهم أنت. إذا تعطّل مزوّد الهوية فلن يعيد تفعيله إلا شخص لديه صدفة على هذا الخادم، بالأمر: {command}",
+    "saml_password_off_role": "لا يستطيع إيقاف تسجيل الدخول بكلمة المرور إلا المسؤول الأعلى.",
+    "saml_password_off_no_sso": "فعّل SAML أو OIDC أولًا: بدون الدخول الموحّد لن يتمكن أحد من تسجيل الدخول.",
+    "saml_password_off_no_test": "أثبت أولًا أن الدخول الموحّد يعمل لديك: استخدم «اختبار تسجيل الدخول» ضمن SAML أو سجّل الدخول عبر مزوّد الهوية. يسري ذلك 30 دقيقة."
   },
   "audit": {
     "time": "Time",
@@ -2697,7 +2757,11 @@
     "action_recording_unavailable": "لم تبدأ الجلسة: التسجيل غير متاح",
     "action_recording_interrupted": "انقطع التسجيل",
     "action_recording_expired": "حُذف التسجيل بعد انتهاء مدة الاحتفاظ",
-    "action_recording_refused_by_device": "لم تُسجَّل الجلسة: الحاسوب لا يسمح بالتسجيل"
+    "action_recording_refused_by_device": "لم تُسجَّل الجلسة: الحاسوب لا يسمح بالتسجيل",
+    "action_saml_settings_changed": "تغيّرت إعدادات SAML",
+    "action_saml_test": "اختبار تسجيل دخول SAML",
+    "action_password_signin_off": "أُوقف تسجيل الدخول بكلمة المرور",
+    "action_password_signin_on": "أُعيد تفعيل تسجيل الدخول بكلمة المرور"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3715,7 +3779,8 @@
     "can_device_shell": "يمكنه فتح واجهة أوامر على الأجهزة",
     "can_device_password_set": "يمكنه ضبط كلمة المرور الدائمة للأجهزة من وحدة التحكم",
     "can_device_password_use": "يمكنه الاتصال بكلمة مرور جهاز دون رؤيتها",
-    "can_device_password_view": "يمكنه إظهار كلمات مرور الأجهزة"
+    "can_device_password_view": "يمكنه إظهار كلمات مرور الأجهزة",
+    "provider_saml": "SAML"
   },
   "folders": {
     "title": "المجلدات",
@@ -10910,7 +10975,8 @@
     "email_subject": "The email address of your account on {server} was changed",
     "email_heading": "Your email address was changed",
     "email_lead": "Mail for your account {username} on {server} now goes to another address. This is the last mail to this address about it.",
-    "not_you_email": "If you didn't expect this, tell your administrator right away."
+    "not_you_email": "If you didn't expect this, tell your administrator right away.",
+    "saml_password_signin_heading": "تغيّر تسجيل الدخول بكلمة المرور"
   },
   "impersonation": {
     "refused_self": "You can't sign in as yourself.",
@@ -11220,7 +11286,12 @@
       "turn_off": "يفعّل المسؤولون هذه الإشعارات أو يوقفونها في إعدادات، تسجيل الدخول، إشعارات الأمان.",
       "lead_two_factor_passkey_added": "أُضيف مفتاح مرور إلى حسابك {username} على {host}.",
       "lead_two_factor_passkey_removed": "أُزيل مفتاح مرور من حسابك {username} على {host}.",
-      "lead_two_factor_passkey_removed_admin": "أزال مسؤول مفاتيح المرور من حسابك {username} على {host}."
+      "lead_two_factor_passkey_removed_admin": "أزال مسؤول مفاتيح المرور من حسابك {username} على {host}.",
+      "subject_saml_password_signin": "تغيّر تسجيل الدخول بكلمة المرور على {host}",
+      "lead_saml_password_signin_off": "أوقف مسؤول أعلى تسجيل الدخول بكلمة المرور للجميع على {host}. يسجّل الجميع الآن الدخول عبر الدخول الموحّد أو بمفتاح مرور.",
+      "lead_saml_password_signin_on": "أعاد مسؤول أعلى تفعيل تسجيل الدخول بكلمة المرور على {host}.",
+      "lead_saml_password_signin_on_server": "أعاد شخص لديه صدفة على الخادم تفعيل تسجيل الدخول بكلمة المرور على {host} عبر سطر أوامر الخادم.",
+      "not_you_saml_password_signin": "إذا لم يفعل ذلك أحد من فريقك، فافحص سجل التدقيق والخادم."
     },
     "impersonation": {
       "subject": "عرض {admin} وحدة التحكم بحسابك",

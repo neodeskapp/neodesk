@@ -124,6 +124,13 @@ func (s *Service) ServerConfig(ctx context.Context, key string) (string, error) 
 // past its end date.
 func (s *Service) AccountEnded(ctx context.Context, user *Account) bool { return s.ended(ctx, user) }
 
+// PasswordSignInOff reports whether a super admin turned password
+// sign-in off for everyone.
+func (s *Service) PasswordSignInOff(ctx context.Context) (bool, error) {
+	v, err := s.configValue(ctx, PasswordSignInOffKey)
+	return v == "true", err
+}
+
 // PasskeySignInAllowed reports whether a passkey may sign in without a
 // password. It is on unless an admin turned it off.
 func (s *Service) PasskeySignInAllowed(ctx context.Context) (bool, error) {
