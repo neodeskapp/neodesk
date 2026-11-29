@@ -842,7 +842,8 @@
         "unattended_day_range": "{first} to {last}",
         "unattended_every_day": "every day",
         "unattended_and": "{list} and {last}",
-        "access_policy_change": "Change"
+        "access_policy_change": "Change",
+        "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)"
     },
     "keys": {
         "title": "Server Keys",

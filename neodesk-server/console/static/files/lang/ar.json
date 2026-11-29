@@ -841,7 +841,8 @@
     "unattended_day_range": "{first} إلى {last}",
     "unattended_every_day": "كل يوم",
     "unattended_and": "{list} و{last}",
-    "access_policy_change": "تغيير"
+    "access_policy_change": "تغيير",
+    "strategy_perm_privacy_mode": "وضع الخصوصية (إخفاء الشاشة المحلية)"
   },
   "keys": {
     "title": "مفاتيح الخادم",

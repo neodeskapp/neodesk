@@ -18,7 +18,8 @@ export const STRATEGY_PERMISSIONS = [
 	{ key: 'enable-tunnel', labelKey: 'devices.strategy_perm_tunnel' },
 	{ key: 'enable-camera', labelKey: 'devices.strategy_perm_camera' },
 	{ key: 'enable-remote-restart', labelKey: 'devices.strategy_perm_restart' },
-	{ key: 'enable-block-input', labelKey: 'devices.strategy_perm_block_input' }
+	{ key: 'enable-block-input', labelKey: 'devices.strategy_perm_block_input' },
+	{ key: 'enable-privacy-mode', labelKey: 'devices.strategy_perm_privacy_mode' }
 ] as const;
 
 const Permissions = v.pipe(

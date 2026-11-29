@@ -834,7 +834,8 @@
     "unattended_day_range": "{first}〜{last}",
     "unattended_every_day": "毎日",
     "unattended_and": "{list}、{last}",
-    "access_policy_change": "変更"
+    "access_policy_change": "変更",
+    "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)"
   },
   "keys": {
     "title": "サーバーキー",

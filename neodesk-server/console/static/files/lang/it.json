@@ -834,7 +834,8 @@
     "unattended_day_range": "da {first} a {last}",
     "unattended_every_day": "tutti i giorni",
     "unattended_and": "{list} e {last}",
-    "access_policy_change": "Modifica"
+    "access_policy_change": "Modifica",
+    "strategy_perm_privacy_mode": "Modalità privacy (oscura lo schermo locale)"
   },
   "keys": {
     "title": "Chiavi del server",

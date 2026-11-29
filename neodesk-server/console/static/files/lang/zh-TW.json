@@ -838,7 +838,8 @@
     "unattended_day_range": "{first}至{last}",
     "unattended_every_day": "每天",
     "unattended_and": "{list}和{last}",
-    "access_policy_change": "變更"
+    "access_policy_change": "變更",
+    "strategy_perm_privacy_mode": "隱私模式 (遮蔽本機螢幕)"
   },
   "keys": {
     "title": "服務器密鑰",

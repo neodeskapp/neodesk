@@ -148,7 +148,8 @@
         "enable-tunnel",
         "enable-camera",
         "enable-remote-restart",
-        "enable-block-input"
+        "enable-block-input",
+        "enable-privacy-mode"
        ],
        "permissions": {
         "disable-clipboard": "N",

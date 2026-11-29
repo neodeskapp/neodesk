@@ -239,7 +239,7 @@ func TestNodeAnswers(t *testing.T) {
 				answers[key] = fixedAnswer{Status: got.Status, Answer: normalize(got.Body), Calls: normalizeAll(calls)}
 				continue
 			}
-			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(sinceFO1(step.Answer))) &&
+			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(sincePrivacyRule(sinceFO1(step.Answer)))) &&
 				normalize(strings.Join(calls, "\n")) == normalize(strings.Join(step.Extra.Calls, "\n"))
 			if same {
 				continue
@@ -275,4 +275,11 @@ func nodeLanguages(cfg *config.Config) {
 // sentence in place of the name of the text.
 func sinceFO1(answer string) string {
 	return strings.ReplaceAll(answer, `"error":"errors.forbidden"`, `"error":"You don't have access to this device."`)
+}
+
+// sincePrivacyRule is an answer the Node console recorded as the console
+// gives it since a rule can set privacy mode: enable-privacy-mode follows
+// enable-block-input in the rule's permission_keys.
+func sincePrivacyRule(answer string) string {
+	return strings.ReplaceAll(answer, `"enable-block-input"]`, `"enable-block-input","enable-privacy-mode"]`)
 }

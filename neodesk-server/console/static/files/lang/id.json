@@ -840,7 +840,8 @@
     "unattended_day_range": "{first} sampai {last}",
     "unattended_every_day": "setiap hari",
     "unattended_and": "{list} dan {last}",
-    "access_policy_change": "Ubah"
+    "access_policy_change": "Ubah",
+    "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)"
   },
   "keys": {
     "title": "Kunci Server",

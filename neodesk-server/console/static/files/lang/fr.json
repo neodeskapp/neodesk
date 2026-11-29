@@ -838,7 +838,8 @@
     "unattended_day_range": "{first} à {last}",
     "unattended_every_day": "tous les jours",
     "unattended_and": "{list} et {last}",
-    "access_policy_change": "Modifier"
+    "access_policy_change": "Modifier",
+    "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)"
   },
   "keys": {
     "title": "Clés du serveur",

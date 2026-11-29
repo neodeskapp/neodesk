@@ -32,6 +32,7 @@ var strategyPermissionKeys = []string{
 	"enable-camera",
 	"enable-remote-restart",
 	"enable-block-input",
+	"enable-privacy-mode",
 }
 
 // badRequest is a validation failure of a rule's payload: 400 with its
