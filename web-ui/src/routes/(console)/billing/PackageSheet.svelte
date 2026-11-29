@@ -289,7 +289,6 @@
 						{#snippet children(f)}
 							<Select
 								{...f}
-								id="{uid}-{k}"
 								width="medium"
 								options={choicesOf(k)}
 								value={isNumberRule(k) && form.values[field] !== 'server' ? 'own' : form.values[field]}
