@@ -120,7 +120,7 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 	svc := NewService(database, nil, 1, true)
 	_ = svc.EnsureContractPeriod(mustContract(t, database))
 	started := time.Now().UTC().Add(-2 * time.Hour)
-	if err := database.CreateBillingSession(&db.BillingSession{ID: "s1", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1",
+	if err := database.CreateBillingSession(&db.BillingSession{ID: "s1", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r1",
 		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: started, Currency: "EUR"}); err != nil {
 		t.Fatal(err)
 	}
@@ -202,12 +202,12 @@ func TestIdleTimeIsNotBilled(t *testing.T) {
 func TestForgottenSessionStopsBilling(t *testing.T) {
 	eachDatabase(t, func(t *testing.T, database db.Database) {
 		svc, a := newRulesService(t, database, &db.BillingRuleOverrides{IdleExclude: ptr(true)})
-		billed, err := svc.RecordActivity("DEV1", "OP1", "idle", 3600)
+		billed, err := svc.RecordActivity("DEV1", "OP1", "", "idle", 3600)
 		if err != nil || !billed {
 			t.Fatalf("RecordActivity: %v %v", billed, err)
 		}
 		// A second report of the same stretch keeps one pause
-		if _, err := svc.RecordActivity("DEV1", "OP1", "idle", 3660); err != nil {
+		if _, err := svc.RecordActivity("DEV1", "OP1", "", "idle", 3660); err != nil {
 			t.Fatal(err)
 		}
 		svc.finalizeSession(a)
@@ -230,16 +230,16 @@ func TestForgottenSessionStopsBilling(t *testing.T) {
 func TestActivityEndsPause(t *testing.T) {
 	eachDatabase(t, func(t *testing.T, database db.Database) {
 		svc, _ := newRulesService(t, database, nil)
-		if billed, _ := svc.RecordActivity("OTHER", "OP1", "idle", 600); billed {
+		if billed, _ := svc.RecordActivity("OTHER", "OP1", "", "idle", 600); billed {
 			t.Error("a report from a device without a session was taken")
 		}
-		if billed, _ := svc.RecordActivity("DEV1", "OP1", "idle", 30); billed {
+		if billed, _ := svc.RecordActivity("DEV1", "OP1", "", "idle", 30); billed {
 			t.Error("a stretch of 30 seconds was taken")
 		}
-		if _, err := svc.RecordActivity("DEV1", "OP1", "idle", 300); err != nil {
+		if _, err := svc.RecordActivity("DEV1", "OP1", "", "idle", 300); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := svc.RecordActivity("DEV1", "OP1", "active", 400); err != nil {
+		if _, err := svc.RecordActivity("DEV1", "OP1", "", "active", 400); err != nil {
 			t.Fatal(err)
 		}
 		pauses := svc.sessionPauses("s1")
@@ -264,6 +264,35 @@ func TestMinimumAndCapOnFinish(t *testing.T) {
 		}
 		if b := svc.Breakdown(sess); len(b.Rules) != 1 || b.Rules[0] != RuleCap {
 			t.Errorf("rules %v, want [cap]", b.Rules)
+		}
+	})
+}
+
+// TestActivityKeepsToItsConnection: a controller with a desktop and a
+// file transfer open has two billable sessions; an idle report names its
+// relay and pauses that session alone, and a report without a relay is
+// not taken while the two cannot be told apart.
+func TestActivityKeepsToItsConnection(t *testing.T) {
+	eachDatabase(t, func(t *testing.T, database db.Database) {
+		svc, _ := newRulesService(t, database, nil)
+		if err := database.CreateBillingSession(&db.BillingSession{ID: "s2", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r2",
+			Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: time.Now().UTC().Add(-time.Hour), Currency: "EUR"}); err != nil {
+			t.Fatal(err)
+		}
+		if billed, _ := svc.RecordActivity("DEV1", "OP1", "", "idle", 300); billed {
+			t.Error("a report without a relay was taken with two sessions from OP1")
+		}
+		if billed, err := svc.RecordActivity("DEV1", "OP1", "r2", "idle", 300); err != nil || !billed {
+			t.Fatalf("report for r2: %v %v", billed, err)
+		}
+		if p := svc.sessionPauses("s1"); len(p) != 0 {
+			t.Errorf("the desktop session s1 got pauses %+v from the file transfer's report", p)
+		}
+		if p := svc.sessionPauses("s2"); len(p) != 1 {
+			t.Errorf("s2 pauses %+v, want one", p)
+		}
+		if billed, _ := svc.RecordActivity("OTHER", "OP1", "r1", "idle", 300); billed {
+			t.Error("a report from another device naming r1 was taken")
 		}
 	})
 }

@@ -79,11 +79,11 @@ func TestBillingActivityRoute(t *testing.T) {
 	if err := database.UpsertPeer(&db.Peer{ID: "PEERAAA1", UUID: "dXVpZC1h", Hostname: "host-a", OS: "Windows", Status: "OFFLINE"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.CreateBillingSession(&db.BillingSession{ID: "bs-run", DeviceID: "PEERAAA1", OperatorID: "OP1", Transport: "rustdesk",
+	if err := database.CreateBillingSession(&db.BillingSession{ID: "bs-run", DeviceID: "PEERAAA1", OperatorID: "OP1", RelayUUID: "relay-run", Transport: "rustdesk",
 		Status: billing.StatusActive, BillingPhase: billing.PhaseIncluded, StartedAt: time.Now().Add(-time.Hour), Currency: "EUR"}); err != nil {
 		t.Fatal(err)
 	}
-	status, body := listenerCall(t, srv, http.MethodPost, "/api/billing/activity", `{"id":"PEERAAA1","uuid":"dXVpZC1h","peer_id":"OP1","state":"idle","idle_seconds":120}`, nil)
+	status, body := listenerCall(t, srv, http.MethodPost, "/api/billing/activity", `{"id":"PEERAAA1","uuid":"dXVpZC1h","peer_id":"OP1","relay_uuid":"relay-run","state":"idle","idle_seconds":120}`, nil)
 	if status != http.StatusOK || !strings.Contains(body, `"billed":true`) {
 		t.Fatalf("idle report: %d %s", status, body)
 	}

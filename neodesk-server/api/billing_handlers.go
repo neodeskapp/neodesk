@@ -796,7 +796,8 @@ func (s *Server) handleSetBillingRules(w http.ResponseWriter, r *http.Request) {
 
 // POST /api/billing/activity: the client on a controlled device reports a
 // stretch without remote input ("idle", after idle_seconds without it)
-// or its end ("active", the stretch was idle_seconds long). Public, like
+// or its end ("active", the stretch was idle_seconds long) on the
+// connection of relay_uuid, the relay of its billable session. Public, like
 // the audit posts: the device id and uuid have to match a known device.
 func (s *Server) handleBillingActivity(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
@@ -826,7 +827,8 @@ func (s *Server) handleBillingActivity(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"billed": false})
 		return
 	}
-	billed, err := s.billing.RecordActivity(hostID, truncStr(coerceStr(body["peer_id"]), maxIDLen), state, int(secs))
+	billed, err := s.billing.RecordActivity(hostID, truncStr(coerceStr(body["peer_id"]), maxIDLen),
+		truncStr(coerceStr(body["relay_uuid"]), 64), state, int(secs))
 	if err != nil {
 		writeInternalError(w, err, "RecordActivity")
 		return

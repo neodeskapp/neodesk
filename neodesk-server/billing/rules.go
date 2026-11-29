@@ -274,15 +274,19 @@ func billedMinutes(billableSecs, roundMin, priorBilled, sessionBillable int, fin
 	return billed, rule
 }
 
-// RecordActivity takes what the client on a controlled device reports:
-// idle when it has had idleSeconds without remote input, active when
-// input came back after a stretch of idleSeconds. It returns whether a
-// running billable session took it.
-func (s *Service) RecordActivity(deviceID, peerID, state string, idleSeconds int) (bool, error) {
+// RecordActivity takes what the client on a controlled device reports
+// for one of its connections: idle when it has had idleSeconds without
+// remote input, active when input came back after a stretch of
+// idleSeconds. relayUUID names the connection's relay, which is the
+// billable session; without it the report counts only when the device
+// has exactly one running session from peerID, since a controller with a
+// desktop and a file transfer open has two connections that go idle
+// apart. It returns whether a running billable session took it.
+func (s *Service) RecordActivity(deviceID, peerID, relayUUID, state string, idleSeconds int) (bool, error) {
 	if idleSeconds < minPauseSeconds {
 		return false, nil
 	}
-	sess, err := s.activeSessionFor(deviceID, peerID)
+	sess, err := s.activeSessionFor(deviceID, peerID, relayUUID)
 	if err != nil || sess == nil {
 		return false, err
 	}
@@ -322,35 +326,35 @@ func (s *Service) RecordActivity(deviceID, peerID, state string, idleSeconds int
 	return false, fmt.Errorf("unknown state %q", state)
 }
 
-// activeSessionFor is the running billable session from peerID to the
-// device, or the device's only running one when no session names peerID.
-func (s *Service) activeSessionFor(deviceID, peerID string) (*db.BillingSession, error) {
+// activeSessionFor is the running billable session of the device on
+// relayUUID, or without one the device's only running session from
+// peerID; nil when there is none or more than one.
+func (s *Service) activeSessionFor(deviceID, peerID, relayUUID string) (*db.BillingSession, error) {
 	if deviceID == "" {
 		return nil, nil
+	}
+	if relayUUID != "" {
+		sess, err := s.db.GetBillingSessionByRelayUUID(relayUUID)
+		if err != nil || sess == nil || sess.DeviceID != deviceID || sess.Status != StatusActive || sess.EndedAt != nil {
+			return nil, nil
+		}
+		return sess, nil
 	}
 	list, err := s.db.ListBillingSessions(db.BillingSessionFilter{DeviceID: deviceID, Status: StatusActive, Limit: 50})
 	if err != nil {
 		return nil, err
 	}
-	var newest *db.BillingSession
+	var found *db.BillingSession
 	for _, sess := range list {
-		if sess.EndedAt != nil || sess.Status != StatusActive {
+		if sess.EndedAt != nil || sess.Status != StatusActive || sess.OperatorID != peerID {
 			continue
 		}
-		if peerID != "" && sess.OperatorID == peerID {
-			if newest == nil || newest.OperatorID != peerID || sess.StartedAt.After(newest.StartedAt) {
-				newest = sess
-			}
-			continue
-		}
-		if newest == nil {
-			newest = sess
-		} else if newest.OperatorID != peerID {
-			// Two sessions and neither from peerID: no way to tell
+		if found != nil {
 			return nil, nil
 		}
+		found = sess
 	}
-	return newest, nil
+	return found, nil
 }
 
 // closeOpenPause ends a pause still running when the session ends.
