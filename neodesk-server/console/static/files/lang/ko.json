@@ -11891,5 +11891,34 @@
     "state_unrecorded": "녹화 안 됨: 컴퓨터가 녹화를 허용하지 않음",
     "guest_record": "이 링크의 세션 녹화",
     "guest_record_hint": "기기가 요청 시 녹화되는 경우. 항상 녹화되는 기기는 어차피 녹화되며, 게스트는 세션 시작 전에 안내를 받습니다."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "알림: {subject}",
+      "alert_acknowledged": "알림 확인됨: {subject}",
+      "device_online": "{device} 온라인 상태입니다",
+      "device_offline": "{device} 오프라인 상태입니다",
+      "device_deleted": "{device} 삭제되었습니다",
+      "device_id_changed": "기기 ID가 {old}에서 {new}(으)로 변경되었습니다",
+      "device_join_requested": "{device} 참가를 요청합니다",
+      "help_request_opened": "{device}의 도움 요청",
+      "help_request_closed": "{device}의 도움 요청이 종료되었습니다",
+      "ticket_created": "새 티켓 #{id}: {subject}",
+      "ticket_changed": "티켓 #{id} 변경됨: {subject}",
+      "ticket_commented": "티켓 #{id}에 새 댓글: {subject}",
+      "ticket_closed": "티켓 #{id} 종료됨: {subject}",
+      "session_started": "{device} 원격 세션이 시작되었습니다",
+      "session_ended": "{device} 원격 세션이 종료되었습니다",
+      "quick_support_feedback": "{subject}에 대한 빠른 지원 피드백",
+      "chat_waiting": "채팅에서 누군가 기다리고 있습니다",
+      "workflow_alert": "워크플로 알림: {subject}",
+      "workflow_message": "워크플로 {subject}의 메시지",
+      "test": "{server}의 테스트",
+      "test_text": "채널 {name}의 테스트 메시지입니다. 알림과 기타 이벤트가 여기로 전달됩니다.",
+      "open": "{server}에서 열기",
+      "unknown_device": "알 수 없는 기기",
+      "label_by": "수행자",
+      "label_from": "보낸 사람"
+    }
   }
 }

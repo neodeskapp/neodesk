@@ -1,0 +1,17 @@
+{
+  "body": {
+    "message": "CPU is at 97 % \u003c!channel\u003e *now* [link](https://evil.example) @everyone\nDevice: PC-7 (123456789)\nSeverity: Critical\nFernhill Desk, 3 December 2026, 01:12 CET",
+    "priority": 1,
+    "timestamp": 1796256720,
+    "title": "Alert: CPU above 90 %",
+    "token": "azGDORePK8gMaC0QOYAMyEEuzJnyUi",
+    "url": "https://desk.example/devices?open=123456789",
+    "url_title": "Open in Fernhill Desk",
+    "user": "uQiRzpo4DXghDmr9QzzfQu27cmVRsG"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "method": "POST",
+  "url": "https://api.pushover.net/1/messages.json"
+}

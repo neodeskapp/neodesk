@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Nincs rögzítve: a számítógép nem engedi a rögzítést",
     "guest_record": "A link munkameneteinek rögzítése",
     "guest_record_hint": "Ahol egy eszközt kérésre rögzítünk. A mindig rögzített eszközök így is rögzítésre kerülnek; a vendég a munkamenet előtt értesül róla."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Riasztás: {subject}",
+      "alert_acknowledged": "Riasztás nyugtázva: {subject}",
+      "device_online": "{device} elérhető",
+      "device_offline": "{device} nem érhető el",
+      "device_deleted": "{device} törölve",
+      "device_id_changed": "Az eszközazonosító megváltozott: {old} → {new}",
+      "device_join_requested": "{device} csatlakozni szeretne",
+      "help_request_opened": "Segítségkérés innen: {device}",
+      "help_request_closed": "Segítségkérés lezárva: {device}",
+      "ticket_created": "Új jegy (#{id}): {subject}",
+      "ticket_changed": "Jegy módosítva (#{id}): {subject}",
+      "ticket_commented": "Új megjegyzés a jegyhez (#{id}): {subject}",
+      "ticket_closed": "Jegy lezárva (#{id}): {subject}",
+      "session_started": "Távoli munkamenet indult: {device}",
+      "session_ended": "Távoli munkamenet véget ért: {device}",
+      "quick_support_feedback": "Visszajelzés a gyorstámogatásról: {subject}",
+      "chat_waiting": "Valaki várakozik a csevegésben",
+      "workflow_alert": "Munkafolyamat-riasztás: {subject}",
+      "workflow_message": "Üzenet a munkafolyamatból: {subject}",
+      "test": "Teszt innen: {server}",
+      "test_text": "Ez egy tesztüzenet a(z) {name} csatornához. A riasztások és más események ide érkeznek.",
+      "open": "Megnyitás itt: {server}",
+      "unknown_device": "Ismeretlen eszköz",
+      "label_by": "Ki",
+      "label_from": "Kitől"
+    }
   }
 }

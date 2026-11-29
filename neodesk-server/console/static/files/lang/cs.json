@@ -11891,5 +11891,34 @@
     "state_unrecorded": "Nenahráno: počítač nepovoluje nahrávání",
     "guest_record": "Nahrávat relace tohoto odkazu",
     "guest_record_hint": "Tam, kde se zařízení nahrává na vyžádání. Zařízení nahrávaná vždy se nahrávají tak jako tak; host se to dozví před začátkem relace."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Upozornění: {subject}",
+      "alert_acknowledged": "Upozornění potvrzeno: {subject}",
+      "device_online": "{device} je online",
+      "device_offline": "{device} je offline",
+      "device_deleted": "Zařízení {device} bylo smazáno",
+      "device_id_changed": "ID zařízení změněno z {old} na {new}",
+      "device_join_requested": "{device} žádá o připojení",
+      "help_request_opened": "Žádost o pomoc od {device}",
+      "help_request_closed": "Žádost o pomoc od {device} uzavřena",
+      "ticket_created": "Nový tiket č. {id}: {subject}",
+      "ticket_changed": "Tiket č. {id} změněn: {subject}",
+      "ticket_commented": "Nový komentář k tiketu č. {id}: {subject}",
+      "ticket_closed": "Tiket č. {id} uzavřen: {subject}",
+      "session_started": "Vzdálená relace s {device} zahájena",
+      "session_ended": "Vzdálená relace s {device} ukončena",
+      "quick_support_feedback": "Zpětná vazba k rychlé podpoře pro {subject}",
+      "chat_waiting": "Někdo čeká v chatu",
+      "workflow_alert": "Upozornění pracovního postupu: {subject}",
+      "workflow_message": "Zpráva z pracovního postupu {subject}",
+      "test": "Test ze serveru {server}",
+      "test_text": "Toto je zkušební zpráva pro kanál {name}. Sem přicházejí upozornění a další události.",
+      "open": "Otevřít v {server}",
+      "unknown_device": "Neznámé zařízení",
+      "label_by": "Kdo",
+      "label_from": "Od"
+    }
   }
 }

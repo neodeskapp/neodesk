@@ -11897,5 +11897,34 @@
     "state_unrecorded": "रिकॉर्ड नहीं हुआ: कंप्यूटर रिकॉर्डिंग की अनुमति नहीं देता",
     "guest_record": "इस लिंक के सेशन रिकॉर्ड करें",
     "guest_record_hint": "जहाँ डिवाइस अनुरोध पर रिकॉर्ड होता है। हमेशा रिकॉर्ड होने वाले डिवाइस वैसे भी रिकॉर्ड होते हैं; मेहमान को सेशन शुरू होने से पहले बताया जाता है।"
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "अलर्ट: {subject}",
+      "alert_acknowledged": "अलर्ट स्वीकार किया गया: {subject}",
+      "device_online": "{device} ऑनलाइन है",
+      "device_offline": "{device} ऑफ़लाइन है",
+      "device_deleted": "{device} हटा दिया गया",
+      "device_id_changed": "डिवाइस आईडी {old} से बदलकर {new} हो गई",
+      "device_join_requested": "{device} जुड़ने का अनुरोध कर रहा है",
+      "help_request_opened": "{device} से सहायता अनुरोध",
+      "help_request_closed": "{device} का सहायता अनुरोध बंद किया गया",
+      "ticket_created": "नया टिकट #{id}: {subject}",
+      "ticket_changed": "टिकट #{id} बदला गया: {subject}",
+      "ticket_commented": "टिकट #{id} पर नई टिप्पणी: {subject}",
+      "ticket_closed": "टिकट #{id} बंद किया गया: {subject}",
+      "session_started": "{device} के साथ रिमोट सत्र शुरू हुआ",
+      "session_ended": "{device} के साथ रिमोट सत्र समाप्त हुआ",
+      "quick_support_feedback": "{subject} के लिए त्वरित सहायता फ़ीडबैक",
+      "chat_waiting": "चैट में कोई प्रतीक्षा कर रहा है",
+      "workflow_alert": "वर्कफ़्लो अलर्ट: {subject}",
+      "workflow_message": "वर्कफ़्लो {subject} से संदेश",
+      "test": "{server} से परीक्षण",
+      "test_text": "यह चैनल {name} के लिए एक परीक्षण संदेश है। अलर्ट और अन्य घटनाएँ यहाँ आती हैं।",
+      "open": "{server} में खोलें",
+      "unknown_device": "एक अज्ञात डिवाइस",
+      "label_by": "द्वारा",
+      "label_from": "प्रेषक"
+    }
   }
 }

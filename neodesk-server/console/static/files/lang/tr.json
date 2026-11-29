@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Kaydedilmedi: bilgisayar kayda izin vermiyor",
     "guest_record": "Bu bağlantının oturumlarını kaydet",
     "guest_record_hint": "Bir cihazın isteğe bağlı kaydedildiği yerde. Her zaman kaydedilen cihazlar zaten kaydedilir; misafir oturum başlamadan önce bunu öğrenir."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Uyarı: {subject}",
+      "alert_acknowledged": "Uyarı onaylandı: {subject}",
+      "device_online": "{device} çevrimiçi",
+      "device_offline": "{device} çevrimdışı",
+      "device_deleted": "{device} silindi",
+      "device_id_changed": "Cihaz kimliği {old} iken {new} olarak değişti",
+      "device_join_requested": "{device} katılmak istiyor",
+      "help_request_opened": "{device} yardım istiyor",
+      "help_request_closed": "{device} yardım isteği kapatıldı",
+      "ticket_created": "Yeni talep #{id}: {subject}",
+      "ticket_changed": "Talep #{id} değişti: {subject}",
+      "ticket_commented": "Talep #{id} için yeni yorum: {subject}",
+      "ticket_closed": "Talep #{id} kapatıldı: {subject}",
+      "session_started": "{device} ile uzak oturum başladı",
+      "session_ended": "{device} ile uzak oturum sona erdi",
+      "quick_support_feedback": "{subject} için hızlı destek geri bildirimi",
+      "chat_waiting": "Sohbette bekleyen biri var",
+      "workflow_alert": "İş akışı uyarısı: {subject}",
+      "workflow_message": "{subject} iş akışından mesaj",
+      "test": "{server} sunucusundan test",
+      "test_text": "Bu, {name} kanalı için bir test mesajıdır. Uyarılar ve diğer olaylar buraya gelir.",
+      "open": "{server} içinde aç",
+      "unknown_device": "Bilinmeyen bir cihaz",
+      "label_by": "Yapan",
+      "label_from": "Kimden"
+    }
   }
 }

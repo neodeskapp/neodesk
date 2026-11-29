@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Ikke optaget: computeren tillader ikke optagelse",
     "guest_record": "Optag sessionerne fra dette link",
     "guest_record_hint": "Hvor en enhed optages efter ønske. Enheder, der altid optages, optages under alle omstændigheder; gæsten får det at vide, før sessionen starter."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alarm: {subject}",
+      "alert_acknowledged": "Alarm kvitteret: {subject}",
+      "device_online": "{device} er online",
+      "device_offline": "{device} er offline",
+      "device_deleted": "{device} blev slettet",
+      "device_id_changed": "Enheds-id ændret fra {old} til {new}",
+      "device_join_requested": "{device} beder om at blive tilføjet",
+      "help_request_opened": "Anmodning om hjælp fra {device}",
+      "help_request_closed": "Anmodning om hjælp fra {device} lukket",
+      "ticket_created": "Ny sag nr. {id}: {subject}",
+      "ticket_changed": "Sag nr. {id} ændret: {subject}",
+      "ticket_commented": "Ny kommentar til sag nr. {id}: {subject}",
+      "ticket_closed": "Sag nr. {id} lukket: {subject}",
+      "session_started": "Fjernsession til {device} startet",
+      "session_ended": "Fjernsession til {device} afsluttet",
+      "quick_support_feedback": "Tilbagemelding på hurtig support til {subject}",
+      "chat_waiting": "Nogen venter i chatten",
+      "workflow_alert": "Workflow-alarm: {subject}",
+      "workflow_message": "Besked fra workflowet {subject}",
+      "test": "Test fra {server}",
+      "test_text": "Dette er en testbesked til kanalen {name}. Alarmer og andre hændelser ankommer her.",
+      "open": "Åbn i {server}",
+      "unknown_device": "En ukendt enhed",
+      "label_by": "Af",
+      "label_from": "Fra"
+    }
   }
 }

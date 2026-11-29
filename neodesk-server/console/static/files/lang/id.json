@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Tidak direkam: komputer tidak mengizinkan perekaman",
     "guest_record": "Rekam sesi tautan ini",
     "guest_record_hint": "Jika perangkat direkam atas permintaan. Perangkat yang selalu direkam tetap direkam; tamu diberi tahu sebelum sesi dimulai."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Peringatan: {subject}",
+      "alert_acknowledged": "Peringatan dikonfirmasi: {subject}",
+      "device_online": "{device} sedang online",
+      "device_offline": "{device} sedang offline",
+      "device_deleted": "{device} telah dihapus",
+      "device_id_changed": "ID perangkat berubah dari {old} menjadi {new}",
+      "device_join_requested": "{device} meminta bergabung",
+      "help_request_opened": "Permintaan bantuan dari {device}",
+      "help_request_closed": "Permintaan bantuan dari {device} ditutup",
+      "ticket_created": "Tiket baru #{id}: {subject}",
+      "ticket_changed": "Tiket #{id} diubah: {subject}",
+      "ticket_commented": "Komentar baru pada tiket #{id}: {subject}",
+      "ticket_closed": "Tiket #{id} ditutup: {subject}",
+      "session_started": "Sesi jarak jauh ke {device} dimulai",
+      "session_ended": "Sesi jarak jauh ke {device} berakhir",
+      "quick_support_feedback": "Umpan balik dukungan cepat untuk {subject}",
+      "chat_waiting": "Seseorang menunggu di obrolan",
+      "workflow_alert": "Peringatan alur kerja: {subject}",
+      "workflow_message": "Pesan dari alur kerja {subject}",
+      "test": "Uji coba dari {server}",
+      "test_text": "Ini adalah pesan uji coba untuk kanal {name}. Peringatan dan peristiwa lain masuk ke sini.",
+      "open": "Buka di {server}",
+      "unknown_device": "Perangkat tidak dikenal",
+      "label_by": "Oleh",
+      "label_from": "Dari"
+    }
   }
 }

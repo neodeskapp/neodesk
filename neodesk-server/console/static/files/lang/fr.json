@@ -11895,5 +11895,34 @@
     "state_unrecorded": "Non enregistrée : l'ordinateur n'autorise pas l'enregistrement",
     "guest_record": "Enregistrer les sessions de ce lien",
     "guest_record_hint": "Là où un appareil est enregistré sur demande. Les appareils toujours enregistrés le sont de toute façon ; l'invité est prévenu avant le début de la session."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alerte : {subject}",
+      "alert_acknowledged": "Alerte prise en compte : {subject}",
+      "device_online": "{device} est en ligne",
+      "device_offline": "{device} est hors ligne",
+      "device_deleted": "{device} a été supprimé",
+      "device_id_changed": "ID de l'appareil modifié de {old} à {new}",
+      "device_join_requested": "{device} demande à rejoindre le serveur",
+      "help_request_opened": "Demande d'aide de {device}",
+      "help_request_closed": "Demande d'aide de {device} clôturée",
+      "ticket_created": "Nouveau ticket n° {id} : {subject}",
+      "ticket_changed": "Ticket n° {id} modifié : {subject}",
+      "ticket_commented": "Nouveau commentaire sur le ticket n° {id} : {subject}",
+      "ticket_closed": "Ticket n° {id} clôturé : {subject}",
+      "session_started": "Session à distance vers {device} démarrée",
+      "session_ended": "Session à distance vers {device} terminée",
+      "quick_support_feedback": "Avis sur l'assistance rapide pour {subject}",
+      "chat_waiting": "Quelqu'un attend dans le chat",
+      "workflow_alert": "Alerte du workflow : {subject}",
+      "workflow_message": "Message du workflow {subject}",
+      "test": "Test de {server}",
+      "test_text": "Ceci est un message de test pour le canal {name}. Les alertes et les autres événements arrivent ici.",
+      "open": "Ouvrir dans {server}",
+      "unknown_device": "Un appareil inconnu",
+      "label_by": "Par",
+      "label_from": "De"
+    }
   }
 }

@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Neînregistrată: computerul nu permite înregistrarea",
     "guest_record": "Înregistrează sesiunile acestui link",
     "guest_record_hint": "Acolo unde un dispozitiv este înregistrat la cerere. Dispozitivele înregistrate mereu sunt înregistrate oricum; oaspetele află înainte să înceapă sesiunea."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alertă: {subject}",
+      "alert_acknowledged": "Alertă confirmată: {subject}",
+      "device_online": "{device} este online",
+      "device_offline": "{device} este offline",
+      "device_deleted": "{device} a fost șters",
+      "device_id_changed": "ID-ul dispozitivului s-a schimbat din {old} în {new}",
+      "device_join_requested": "{device} cere să se alăture",
+      "help_request_opened": "Cerere de ajutor de la {device}",
+      "help_request_closed": "Cererea de ajutor de la {device} a fost închisă",
+      "ticket_created": "Tichet nou nr. {id}: {subject}",
+      "ticket_changed": "Tichetul nr. {id} a fost modificat: {subject}",
+      "ticket_commented": "Comentariu nou la tichetul nr. {id}: {subject}",
+      "ticket_closed": "Tichetul nr. {id} a fost închis: {subject}",
+      "session_started": "Sesiunea la distanță către {device} a început",
+      "session_ended": "Sesiunea la distanță către {device} s-a încheiat",
+      "quick_support_feedback": "Feedback pentru asistența rapidă: {subject}",
+      "chat_waiting": "Cineva așteaptă în chat",
+      "workflow_alert": "Alertă din fluxul de lucru: {subject}",
+      "workflow_message": "Mesaj din fluxul de lucru {subject}",
+      "test": "Test de la {server}",
+      "test_text": "Acesta este un mesaj de test pentru canalul {name}. Alertele și alte evenimente ajung aici.",
+      "open": "Deschide în {server}",
+      "unknown_device": "Un dispozitiv necunoscut",
+      "label_by": "De către",
+      "label_from": "De la"
+    }
   }
 }

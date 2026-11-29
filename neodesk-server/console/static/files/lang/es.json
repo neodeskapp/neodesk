@@ -11891,5 +11891,34 @@
     "state_unrecorded": "No grabada: el equipo no permite grabar",
     "guest_record": "Grabar las sesiones de este enlace",
     "guest_record_hint": "Donde un dispositivo se graba a petición. Los dispositivos que se graban siempre se graban igualmente; el invitado lo sabe antes de que empiece la sesión."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alerta: {subject}",
+      "alert_acknowledged": "Alerta confirmada: {subject}",
+      "device_online": "{device} está en línea",
+      "device_offline": "{device} está sin conexión",
+      "device_deleted": "{device} se ha eliminado",
+      "device_id_changed": "El ID del dispositivo cambió de {old} a {new}",
+      "device_join_requested": "{device} solicita unirse",
+      "help_request_opened": "Solicitud de ayuda de {device}",
+      "help_request_closed": "Solicitud de ayuda de {device} cerrada",
+      "ticket_created": "Nuevo ticket n.º {id}: {subject}",
+      "ticket_changed": "Ticket n.º {id} modificado: {subject}",
+      "ticket_commented": "Nuevo comentario en el ticket n.º {id}: {subject}",
+      "ticket_closed": "Ticket n.º {id} cerrado: {subject}",
+      "session_started": "Sesión remota con {device} iniciada",
+      "session_ended": "Sesión remota con {device} finalizada",
+      "quick_support_feedback": "Valoración del soporte rápido para {subject}",
+      "chat_waiting": "Alguien espera en el chat",
+      "workflow_alert": "Alerta del flujo de trabajo: {subject}",
+      "workflow_message": "Mensaje del flujo de trabajo {subject}",
+      "test": "Prueba de {server}",
+      "test_text": "Este es un mensaje de prueba para el canal {name}. Las alertas y otros eventos llegan aquí.",
+      "open": "Abrir en {server}",
+      "unknown_device": "Un dispositivo desconocido",
+      "label_by": "Por",
+      "label_from": "De"
+    }
   }
 }

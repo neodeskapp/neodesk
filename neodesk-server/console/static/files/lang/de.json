@@ -11891,5 +11891,34 @@
     "state_unrecorded": "Nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
     "guest_record": "Die Sitzungen dieses Links aufzeichnen",
     "guest_record_hint": "Wo ein Gerät auf Wunsch aufgezeichnet wird. Geräte, die immer aufgezeichnet werden, werden ohnehin aufgezeichnet; der Gast erfährt es, bevor die Sitzung startet."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alarm: {subject}",
+      "alert_acknowledged": "Alarm bestätigt: {subject}",
+      "device_online": "{device} ist online",
+      "device_offline": "{device} ist offline",
+      "device_deleted": "{device} wurde gelöscht",
+      "device_id_changed": "Geräte-ID von {old} zu {new} geändert",
+      "device_join_requested": "{device} möchte beitreten",
+      "help_request_opened": "Hilfeanfrage von {device}",
+      "help_request_closed": "Hilfeanfrage von {device} geschlossen",
+      "ticket_created": "Neues Ticket #{id}: {subject}",
+      "ticket_changed": "Ticket #{id} geändert: {subject}",
+      "ticket_commented": "Neuer Kommentar zu Ticket #{id}: {subject}",
+      "ticket_closed": "Ticket #{id} geschlossen: {subject}",
+      "session_started": "Fernsitzung zu {device} gestartet",
+      "session_ended": "Fernsitzung zu {device} beendet",
+      "quick_support_feedback": "Rückmeldung zum Schnellsupport für {subject}",
+      "chat_waiting": "Jemand wartet im Chat",
+      "workflow_alert": "Workflow-Alarm: {subject}",
+      "workflow_message": "Nachricht vom Workflow {subject}",
+      "test": "Test von {server}",
+      "test_text": "Dies ist eine Testnachricht für den Kanal {name}. Alarme und andere Ereignisse kommen hier an.",
+      "open": "In {server} öffnen",
+      "unknown_device": "Ein unbekanntes Gerät",
+      "label_by": "Von",
+      "label_from": "Von wem"
+    }
   }
 }

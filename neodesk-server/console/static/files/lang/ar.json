@@ -11898,5 +11898,34 @@
     "state_unrecorded": "لم تُسجَّل: الحاسوب لا يسمح بالتسجيل",
     "guest_record": "تسجيل جلسات هذا الرابط",
     "guest_record_hint": "حيث يُسجَّل الجهاز عند الطلب. الأجهزة التي تُسجَّل دائمًا تُسجَّل على أي حال؛ ويُبلَّغ الضيف قبل بدء الجلسة."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "تنبيه: {subject}",
+      "alert_acknowledged": "تم تأكيد التنبيه: {subject}",
+      "device_online": "{device} متصل",
+      "device_offline": "{device} غير متصل",
+      "device_deleted": "تم حذف {device}",
+      "device_id_changed": "تغيّر معرّف الجهاز من {old} إلى {new}",
+      "device_join_requested": "{device} يطلب الانضمام",
+      "help_request_opened": "طلب مساعدة من {device}",
+      "help_request_closed": "أُغلق طلب المساعدة من {device}",
+      "ticket_created": "تذكرة جديدة رقم {id}: {subject}",
+      "ticket_changed": "تم تعديل التذكرة رقم {id}: {subject}",
+      "ticket_commented": "تعليق جديد على التذكرة رقم {id}: {subject}",
+      "ticket_closed": "أُغلقت التذكرة رقم {id}: {subject}",
+      "session_started": "بدأت جلسة عن بُعد مع {device}",
+      "session_ended": "انتهت الجلسة عن بُعد مع {device}",
+      "quick_support_feedback": "تقييم الدعم السريع لـ {subject}",
+      "chat_waiting": "هناك من ينتظر في المحادثة",
+      "workflow_alert": "تنبيه من سير العمل: {subject}",
+      "workflow_message": "رسالة من سير العمل {subject}",
+      "test": "اختبار من {server}",
+      "test_text": "هذه رسالة اختبار للقناة {name}. تصل التنبيهات والأحداث الأخرى إلى هنا.",
+      "open": "فتح في {server}",
+      "unknown_device": "جهاز غير معروف",
+      "label_by": "بواسطة",
+      "label_from": "من"
+    }
   }
 }

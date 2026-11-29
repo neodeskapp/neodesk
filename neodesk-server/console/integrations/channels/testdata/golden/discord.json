@@ -1,0 +1,36 @@
+{
+  "body": {
+    "allowed_mentions": {
+      "parse": []
+    },
+    "embeds": [
+      {
+        "color": 14427686,
+        "description": "CPU is at 97 % \u003c!channel\\\u003e \\*now\\* \\[link\\](https://evil.example) @everyone",
+        "fields": [
+          {
+            "inline": true,
+            "name": "Device",
+            "value": "PC-7 (123456789)"
+          },
+          {
+            "inline": true,
+            "name": "Severity",
+            "value": "Critical"
+          }
+        ],
+        "footer": {
+          "text": "Fernhill Desk, 3 December 2026, 01:12 CET"
+        },
+        "timestamp": "2026-12-03T00:12:00Z",
+        "title": "Alert: CPU above 90 %",
+        "url": "https://desk.example/devices?open=123456789"
+      }
+    ]
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "method": "POST",
+  "url": "https://discord.example/api/webhooks/1/discordsecret"
+}

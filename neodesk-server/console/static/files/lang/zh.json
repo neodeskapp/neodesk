@@ -11891,5 +11891,34 @@
     "state_unrecorded": "未录制：计算机不允许录制",
     "guest_record": "录制此链接的会话",
     "guest_record_hint": "适用于按需录制的设备。始终录制的设备无论如何都会录制；访客会在会话开始前得知。"
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "警报：{subject}",
+      "alert_acknowledged": "警报已确认：{subject}",
+      "device_online": "{device} 已上线",
+      "device_offline": "{device} 已离线",
+      "device_deleted": "{device} 已删除",
+      "device_id_changed": "设备 ID 已从 {old} 更改为 {new}",
+      "device_join_requested": "{device} 请求加入",
+      "help_request_opened": "来自 {device} 的帮助请求",
+      "help_request_closed": "来自 {device} 的帮助请求已关闭",
+      "ticket_created": "新工单 #{id}：{subject}",
+      "ticket_changed": "工单 #{id} 已更改：{subject}",
+      "ticket_commented": "工单 #{id} 有新评论：{subject}",
+      "ticket_closed": "工单 #{id} 已关闭：{subject}",
+      "session_started": "到 {device} 的远程会话已开始",
+      "session_ended": "到 {device} 的远程会话已结束",
+      "quick_support_feedback": "对 {subject} 的快速支持反馈",
+      "chat_waiting": "有人正在聊天中等待",
+      "workflow_alert": "工作流警报：{subject}",
+      "workflow_message": "来自工作流 {subject} 的消息",
+      "test": "来自 {server} 的测试",
+      "test_text": "这是渠道 {name} 的测试消息。警报和其他事件会发送到这里。",
+      "open": "在 {server} 中打开",
+      "unknown_device": "未知设备",
+      "label_by": "操作人",
+      "label_from": "来自"
+    }
   }
 }

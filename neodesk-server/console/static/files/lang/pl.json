@@ -11891,5 +11891,34 @@
     "state_unrecorded": "Nie nagrano: komputer nie zezwala na nagrywanie",
     "guest_record": "Nagrywaj sesje tego linku",
     "guest_record_hint": "Tam, gdzie urządzenie jest nagrywane na żądanie. Urządzenia nagrywane zawsze są nagrywane i tak; gość dowie się o tym przed rozpoczęciem sesji."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Alert: {subject}",
+      "alert_acknowledged": "Alert potwierdzony: {subject}",
+      "device_online": "{device} jest online",
+      "device_offline": "{device} jest offline",
+      "device_deleted": "Usunięto {device}",
+      "device_id_changed": "Identyfikator urządzenia zmieniono z {old} na {new}",
+      "device_join_requested": "{device} prosi o dołączenie",
+      "help_request_opened": "Prośba o pomoc od {device}",
+      "help_request_closed": "Zamknięto prośbę o pomoc od {device}",
+      "ticket_created": "Nowe zgłoszenie nr {id}: {subject}",
+      "ticket_changed": "Zmieniono zgłoszenie nr {id}: {subject}",
+      "ticket_commented": "Nowy komentarz do zgłoszenia nr {id}: {subject}",
+      "ticket_closed": "Zamknięto zgłoszenie nr {id}: {subject}",
+      "session_started": "Rozpoczęto sesję zdalną z {device}",
+      "session_ended": "Zakończono sesję zdalną z {device}",
+      "quick_support_feedback": "Opinia o szybkiej pomocy dla {subject}",
+      "chat_waiting": "Ktoś czeka na czacie",
+      "workflow_alert": "Alert przepływu pracy: {subject}",
+      "workflow_message": "Wiadomość z przepływu pracy {subject}",
+      "test": "Test z {server}",
+      "test_text": "To jest wiadomość testowa dla kanału {name}. Tutaj trafiają alerty i inne zdarzenia.",
+      "open": "Otwórz w {server}",
+      "unknown_device": "Nieznane urządzenie",
+      "label_by": "Przez",
+      "label_from": "Od"
+    }
   }
 }

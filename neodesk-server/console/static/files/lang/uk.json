@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Не записано: комп'ютер не дозволяє запис",
     "guest_record": "Записувати сеанси за цим посиланням",
     "guest_record_hint": "Там, де пристрій записується на запит. Пристрої, що записуються завжди, записуються в будь-якому разі; гість дізнається про це до початку сеансу."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Сповіщення: {subject}",
+      "alert_acknowledged": "Сповіщення підтверджено: {subject}",
+      "device_online": "{device} у мережі",
+      "device_offline": "{device} не в мережі",
+      "device_deleted": "{device} видалено",
+      "device_id_changed": "Ідентифікатор пристрою змінено з {old} на {new}",
+      "device_join_requested": "{device} просить приєднатися",
+      "help_request_opened": "Запит на допомогу від {device}",
+      "help_request_closed": "Запит на допомогу від {device} закрито",
+      "ticket_created": "Нова заявка № {id}: {subject}",
+      "ticket_changed": "Заявку № {id} змінено: {subject}",
+      "ticket_commented": "Новий коментар до заявки № {id}: {subject}",
+      "ticket_closed": "Заявку № {id} закрито: {subject}",
+      "session_started": "Віддалений сеанс із {device} розпочато",
+      "session_ended": "Віддалений сеанс із {device} завершено",
+      "quick_support_feedback": "Відгук про швидку підтримку для {subject}",
+      "chat_waiting": "Хтось чекає в чаті",
+      "workflow_alert": "Сповіщення робочого процесу: {subject}",
+      "workflow_message": "Повідомлення від робочого процесу {subject}",
+      "test": "Тест від {server}",
+      "test_text": "Це тестове повідомлення для каналу {name}. Сюди надходять сповіщення та інші події.",
+      "open": "Відкрити в {server}",
+      "unknown_device": "Невідомий пристрій",
+      "label_by": "Хто",
+      "label_from": "Від"
+    }
   }
 }

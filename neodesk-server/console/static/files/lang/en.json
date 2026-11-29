@@ -11891,5 +11891,34 @@
         "state_unrecorded": "Not recorded: the computer does not allow recording",
         "guest_record": "Record the sessions of this link",
         "guest_record_hint": "Where a device is recorded on request. Devices recorded always are recorded anyway; the guest is told before the session starts."
+    },
+    "channels": {
+        "msg": {
+            "alert_raised": "Alert: {subject}",
+            "alert_acknowledged": "Alert acknowledged: {subject}",
+            "device_online": "{device} is online",
+            "device_offline": "{device} is offline",
+            "device_deleted": "{device} was deleted",
+            "device_id_changed": "Device ID changed from {old} to {new}",
+            "device_join_requested": "{device} asks to join",
+            "help_request_opened": "Help request from {device}",
+            "help_request_closed": "Help request from {device} closed",
+            "ticket_created": "New ticket #{id}: {subject}",
+            "ticket_changed": "Ticket #{id} changed: {subject}",
+            "ticket_commented": "New comment on ticket #{id}: {subject}",
+            "ticket_closed": "Ticket #{id} closed: {subject}",
+            "session_started": "Remote session to {device} started",
+            "session_ended": "Remote session to {device} ended",
+            "quick_support_feedback": "Quick support feedback for {subject}",
+            "chat_waiting": "Someone is waiting in the chat",
+            "workflow_alert": "Workflow alert: {subject}",
+            "workflow_message": "Message from the workflow {subject}",
+            "test": "Test from {server}",
+            "test_text": "This is a test message for the channel {name}. Alerts and other events arrive here.",
+            "open": "Open in {server}",
+            "unknown_device": "An unknown device",
+            "label_by": "By",
+            "label_from": "From"
+        }
     }
 }
