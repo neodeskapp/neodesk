@@ -419,10 +419,19 @@ func (s *Service) fetchGitHub(ctx context.Context) (*release, error) {
 	return rel, nil
 }
 
+// companionTag reports whether a tag is a release of the fork's other app,
+// the generic support agent (support-v*, later companion-v*), whose files
+// are no desktop packages and which has no SHA256SUMS.sig.
+func companionTag(tag string) bool {
+	return strings.HasPrefix(tag, "support-v") || strings.HasPrefix(tag, "companion-v")
+}
+
 // readRelease reads the JSON of the release to use: the tag EnvTag names,
-// else the latest release, else, while the fork has published no stable
-// release (GitHub answers 404 for latest), the newest pre-release that is
-// no draft and whose tag can name a folder.
+// else the latest release when it is a desktop release. When the latest
+// release is the support agent's, or the fork has published no stable
+// release (GitHub answers 404 for latest), it takes the newest stable
+// desktop release of the list, else the newest desktop pre-release; each
+// no draft and with a tag that can name a folder.
 func (s *Service) readRelease(ctx context.Context, repo string) ([]byte, error) {
 	base := s.opts.APIBase + "/repos/" + repo + "/releases"
 	if tag := strings.TrimSpace(s.opts.Getenv(EnvTag)); tag != "" {
@@ -431,9 +440,17 @@ func (s *Service) readRelease(ctx context.Context, repo string) ([]byte, error) 
 	raw, err := s.get(ctx, base+"/latest", maxMetadata, true)
 	var status *statusError
 	if !errors.As(err, &status) || status.code != http.StatusNotFound {
-		return raw, err
+		if err != nil {
+			return nil, err
+		}
+		var latest struct {
+			TagName string `json:"tag_name"`
+		}
+		if json.Unmarshal(raw, &latest) != nil || !companionTag(latest.TagName) {
+			return raw, nil
+		}
 	}
-	list, err := s.get(ctx, base+"?per_page=20", maxReleaseList, true)
+	list, err := s.get(ctx, base+"?per_page=30", maxReleaseList, true)
 	if err != nil {
 		return nil, err
 	}
@@ -441,17 +458,27 @@ func (s *Service) readRelease(ctx context.Context, repo string) ([]byte, error) 
 	if err := json.Unmarshal(list, &releases); err != nil {
 		return nil, fmt.Errorf("the release list: %w", err)
 	}
+	var newestPre json.RawMessage
 	for _, r := range releases {
 		var head struct {
 			TagName    string `json:"tag_name"`
 			Draft      bool   `json:"draft"`
 			Prerelease bool   `json:"prerelease"`
 		}
-		if json.Unmarshal(r, &head) == nil && !head.Draft && head.Prerelease && tagPattern.MatchString(head.TagName) {
+		if json.Unmarshal(r, &head) != nil || head.Draft || companionTag(head.TagName) || !tagPattern.MatchString(head.TagName) {
+			continue
+		}
+		if !head.Prerelease {
 			return r, nil
 		}
+		if newestPre == nil {
+			newestPre = r
+		}
 	}
-	return nil, fmt.Errorf("%s has no published release or pre-release", repo)
+	if newestPre != nil {
+		return newestPre, nil
+	}
+	return nil, fmt.Errorf("%s has no published release or pre-release of the desktop app", repo)
 }
 
 // statusError is an answer other than 200.
