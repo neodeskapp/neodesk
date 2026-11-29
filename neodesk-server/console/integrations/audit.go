@@ -26,6 +26,10 @@ import (
 
 const auditCursor = "audit"
 
+// idleAdvance is how often the cursor moves on while no target wants an
+// audit or sign-in event.
+const idleAdvance = time.Minute
+
 // auditBatch is how many entries one pass hands out.
 const auditBatch = 200
 
@@ -248,6 +252,20 @@ func (s *Service) ForwardAudit(ctx context.Context) (int, error) {
 	wanted, err := s.wantedAuditTypes(ctx)
 	if err != nil {
 		return 0, err
+	}
+	if len(wanted) == 0 {
+		// nobody wants them: move the cursor on now and then only, so the
+		// feed doesn't take SQLite's write lock after every entry; a new
+		// target gets at most idleAdvance of entries from before it
+		s.mu.Lock()
+		due := s.o.Now().Sub(s.idleAdvanced) >= idleAdvance
+		if due {
+			s.idleAdvanced = s.o.Now()
+		}
+		s.mu.Unlock()
+		if !due {
+			return 0, nil
+		}
 	}
 	last := pos
 	for _, e := range entries {

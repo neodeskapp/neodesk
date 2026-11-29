@@ -123,11 +123,14 @@ type Service struct {
 	nudge chan struct{}
 	// auditNudge wakes the audit feed (PokeAudit)
 	auditNudge chan struct{}
-	mu         sync.RWMutex
-	sinks      map[string]Sink
-	order      []string
-	routes     []Router
-	jitter     func() float64
+	// idleAdvanced is when the audit feed last moved its cursor with no
+	// target wanting the entries
+	idleAdvanced time.Time
+	mu           sync.RWMutex
+	sinks        map[string]Sink
+	order        []string
+	routes       []Router
+	jitter       func() float64
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -557,7 +560,6 @@ func (s *Service) record(ctx context.Context, d *Delivery, a Attempt, k Sink) {
 	}
 	s.countOutcome(ctx, d.TargetID, a, now)
 }
-
 
 // countOutcome keeps a target's run of failures and switches it off when
 // the run is long enough, or at once when it answered 410 Gone.
