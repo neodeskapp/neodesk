@@ -365,7 +365,7 @@ func TestOnlyAFullTokenPassesRoleChecksAndChangesAccounts(t *testing.T) {
 		}
 	}
 	// Sign-in and access settings are account changes too
-	for _, c := range []struct{ method, path string }{{"PUT", "/api/settings/two-factor"}, {"POST", "/api/settings/device-scope"}, {"PUT", "/api/settings/client-sessions"}, {"PUT", "/api/settings/enrollment"}, {"PUT", "/api/settings/saml"}, {"PUT", "/api/settings/password-signin"}} {
+	for _, c := range []struct{ method, path string }{{"PUT", "/api/settings/two-factor"}, {"POST", "/api/settings/device-scope"}, {"PUT", "/api/settings/client-sessions"}, {"PUT", "/api/settings/enrollment"}, {"PUT", "/api/settings/saml"}, {"PUT", "/api/settings/password-signin"}, {"PUT", "/api/settings/console-allow-from"}} {
 		if res := w.bearer(capped).do(c.method, c.path, "{}", "Content-Type", "application/json"); res.status != 403 || code(t, res) != "token_not_full" {
 			t.Errorf("capped token %s %s: %d %s", c.method, c.path, res.status, res.body)
 		}

@@ -7769,7 +7769,7 @@
   {
    "name": "settings console-allow-from-set",
    "summary": "Set the networks that may sign in to the console.",
-   "description": "IPv4 and IPv6 addresses and CIDR ranges, separated by commas; an empty list lets every network sign in again. It applies at once: console sessions from outside the list end. A list without your own address is refused, and so is a save while CONSOLE_ALLOW_FROM sets the list. API tokens are not affected. Locked out: run neodesk local console-allow-from clear on the server.",
+   "description": "IPv4 and IPv6 addresses and CIDR ranges, separated by commas; an empty list lets every network sign in again. It applies at once: console sessions from outside the list end. A list without your own address is refused, and so is a save while CONSOLE_ALLOW_FROM sets the list. API tokens are not affected. Needs a full token. Locked out: run neodesk local console-allow-from clear on the server.",
    "route": "PUT /api/settings/console-allow-from",
    "flags": [
     {
