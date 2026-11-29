@@ -352,7 +352,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[OIDC] IdP returned error: %q: %q", errCode, errDesc)
 		if pending := s.oidcProvider.PeekClientPending(stateParam); pending != nil {
 			s.oidcProvider.FailClientPending(stateParam)
-			writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_denied"))
+			s.writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_denied"))
 			return
 		}
 		http.Redirect(w, r, oidcLoginRedirectURL(cfg, "oidc_denied"), http.StatusFound)
@@ -365,7 +365,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	if code == "" || state == "" {
 		if pending := s.oidcProvider.PeekClientPending(state); pending != nil {
 			s.oidcProvider.FailClientPending(state)
-			writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_invalid"))
+			s.writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_invalid"))
 			return
 		}
 		http.Redirect(w, r, oidcLoginRedirectURL(cfg, "oidc_invalid"), http.StatusFound)
@@ -382,7 +382,7 @@ func (s *Server) handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[OIDC] Code exchange failed: %v", err)
 		if isClientPending {
 			s.oidcProvider.FailClientPending(state)
-			writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_failed"))
+			s.writeClientOIDCResultPage(w, false, clientOIDCErrorMessage("oidc_failed"))
 			return
 		}
 		http.Redirect(w, r, oidcLoginRedirectURL(cfg, "oidc_failed"), http.StatusFound)

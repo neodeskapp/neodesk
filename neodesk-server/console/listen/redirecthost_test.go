@@ -209,7 +209,7 @@ func TestPublicHostPage(t *testing.T) {
 		case w.Header().Get("Content-Type") != "text/html; charset=utf-8" || w.Header().Get("Cache-Control") != "no-store" ||
 			w.Header().Get("Content-Security-Policy") != "default-src 'none'":
 			t.Errorf("%s: headers %v", method, w.Header())
-		case w.Header().Get("Content-Length") != strconv.Itoa(len(publicHostPage(5443))):
+		case w.Header().Get("Content-Length") != strconv.Itoa(len(publicHostPage(5443, false))):
 			t.Errorf("%s: Content-Length %q", method, w.Header().Get("Content-Length"))
 		case method == http.MethodHead && body != "":
 			t.Errorf("HEAD has a body: %q", body)
@@ -218,7 +218,7 @@ func TestPublicHostPage(t *testing.T) {
 			t.Errorf("%s: page %q", method, body)
 		}
 	}
-	if page := publicHostPage(443); strings.Contains(page, "port") && strings.Contains(page, "443") {
+	if page := publicHostPage(443, false); strings.Contains(page, "port") && strings.Contains(page, "443") {
 		t.Errorf("the page for port 443 names the port: %q", page)
 	}
 	r := httptest.NewRequest(http.MethodGet, "/x", nil)

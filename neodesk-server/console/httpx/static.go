@@ -3,6 +3,7 @@ package httpx
 import (
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"io"
 	"io/fs"
 	"math"
@@ -422,7 +423,8 @@ func (q *staticRequest) redirect() {
 		target, search = target[:i], target[i:]
 	}
 	loc := encodeURL(collapseLeadingSlashes(target+"/") + search + hash)
-	doc := htmlDocument("Redirecting", "Redirecting to "+escapeHTML(loc))
+	shown, _ := poweredby.Shown()
+	doc := htmlDocument("Redirecting", "Redirecting to "+escapeHTML(loc), shown)
 	h := q.w.Header()
 	h.Set("Content-Type", "text/html; charset=UTF-8")
 	h.Set("Content-Length", strconv.Itoa(len(doc)))
@@ -925,7 +927,14 @@ func collapseLeadingSlashes(s string) string {
 	return s
 }
 
-func htmlDocument(title, body string) string {
+// htmlDocument is the small page of an answer that has no file to show.
+// poweredBy is the server's answer to whether its pages carry the "Powered
+// by NeoDesk" badge; the page's policy allows no image, so it is the line.
+func htmlDocument(title, body string, poweredBy bool) string {
+	badge := poweredby.TextHTML(poweredBy, "")
+	if badge != "" {
+		badge += "\n"
+	}
 	return "<!DOCTYPE html>\n" +
 		"<html lang=\"en\">\n" +
 		"<head>\n" +
@@ -934,6 +943,7 @@ func htmlDocument(title, body string) string {
 		"</head>\n" +
 		"<body>\n" +
 		"<pre>" + body + "</pre>\n" +
+		badge +
 		"</body>\n" +
 		"</html>\n"
 }
