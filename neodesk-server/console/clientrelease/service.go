@@ -130,6 +130,8 @@ type release struct {
 	verified bool
 	sums     map[string]string
 	assets   map[string]asset // by Package.key
+	// manifest is what a Companion release's manifest says of each file
+	manifest map[string]manifestAsset
 }
 
 // Service is the cache.
@@ -444,7 +446,7 @@ func (s *Service) fetchGitHub(ctx context.Context) (*release, error) {
 		return nil, err
 	}
 	for name, u := range urls {
-		pkg, version, ok := s.matchAsset(name, gh.TagName)
+		pkg, version, ok := s.matchAsset(rel, name)
 		if !ok || rel.sums[name] == "" {
 			continue
 		}
@@ -695,7 +697,7 @@ func (s *Service) loadStored() (*release, error) {
 		return nil, err
 	}
 	for _, a := range stored.Assets {
-		if pkg, version, ok := s.matchAsset(a.Name, tag); ok && rel.sums[a.Name] != "" {
+		if pkg, version, ok := s.matchAsset(rel, a.Name); ok && rel.sums[a.Name] != "" {
 			rel.assets[pkg.key()] = asset{pkg: pkg, name: a.Name, version: version, size: a.Size, url: a.URL}
 		}
 	}
@@ -726,7 +728,7 @@ func (s *Service) readFolder(dir string) (*release, error) {
 		if e.IsDir() {
 			continue
 		}
-		pkg, version, ok := s.matchAsset(e.Name(), "")
+		pkg, version, ok := s.matchAsset(rel, e.Name())
 		if !ok || (rel.sums != nil && rel.sums[e.Name()] == "") {
 			continue
 		}

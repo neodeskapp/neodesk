@@ -43,20 +43,87 @@ var (
 	companionTrack = &track{name: "Companion", dir: "companion-releases", meta: "manifest.json", sig: "manifest.sig"}
 )
 
-// companionAsset matches the generic Companion's file of a system in a
-// release, under the name since the rename and the one before:
-// neodesk-companion-generic-<platform>.<ext>, neodesk-support-generic-...
-func companionAsset(platform, ext string) *regexp.Regexp {
-	return regexp.MustCompile(`^neodesk-(?:companion|support)-generic-` + regexp.QuoteMeta(platform) + `\.` + regexp.QuoteMeta(ext) + `$`)
+// companionNames are the file names of the Companion's release files, for
+// a release whose manifest does not say what a file is:
+// neodesk-(companion|support)-generic-<windows|macos|linux>-<x86_64|aarch64>.<ext>
+// (support-v0.0.11 and older), and
+// NeoDesk-(Companion|Support)-<version>-[macOS-|Linux-]<x64|arm64>.<ext>
+// (support-v0.0.12 on; a name without macOS- or Linux- is Windows's).
+var (
+	genericName = regexp.MustCompile(`^neodesk-(?:companion|support)-generic-(windows|macos|linux)-(x86_64|aarch64)\.(exe|dmg|tar\.gz|msi|zip)$`)
+	versionName = regexp.MustCompile(`^NeoDesk-(?:Companion|Support)-[0-9][0-9A-Za-z.+_-]*?-(?:(macOS|Linux)-)?(x64|arm64)\.(exe|dmg|tar\.gz|msi|zip)$`)
+)
+
+// manifestAsset is what a Companion release's manifest says about a file.
+type manifestAsset struct {
+	Name     string `json:"name"`
+	SHA256   string `json:"sha256"`
+	Platform string `json:"platform"`
+	Arch     string `json:"arch"`
+	Format   string `json:"format"`
+}
+
+// supportPackage is the quick support package for a system, a processor
+// and the file's extension: the Windows exe, the macOS dmg and the Linux
+// tar.gz. Other files (MSI, zip, the macOS tar.gz) are none.
+func supportPackage(osName, arch, ext string) (Package, bool) {
+	switch osName {
+	case "win", "windows":
+		osName = "windows"
+	case "mac", "macos", "darwin", "macOS":
+		osName = "macos"
+	case "linux", "Linux":
+		osName = "linux"
+	}
+	switch arch {
+	case "x86_64", "amd64", "x64":
+		arch = "x64"
+	case "aarch64", "arm64":
+		arch = "arm64"
+	}
+	format := map[string]string{"windows/exe": "exe", "macos/dmg": "dmg", "linux/tar.gz": "tar.gz"}[osName+"/"+ext]
+	if format == "" {
+		return Package{}, false
+	}
+	return FindPackage(KindSupport, osName, arch, format)
+}
+
+// extOf is a file name's extension as the packages name it.
+func extOf(name string) string {
+	if strings.HasSuffix(strings.ToLower(name), ".tar.gz") {
+		return "tar.gz"
+	}
+	if i := strings.LastIndexByte(name, '.'); i >= 0 {
+		return strings.ToLower(name[i+1:])
+	}
+	return ""
 }
 
 // matchCompanionAsset returns the quick support package a file of a
-// Companion release is; its version is the release tag's.
-func matchCompanionAsset(name, tag string) (Package, string, bool) {
-	for _, p := range Packages {
-		if p.companion != nil && p.companion.MatchString(name) {
-			return p, companionVersion(tag), true
+// Companion release is, by the manifest's platform and arch where it has
+// them (with the file's extension, since the manifest calls the zip and
+// both tar.gz "portable"), else by the file's name. Its version is the
+// release tag's.
+func matchCompanionAsset(name, tag string, manifest map[string]manifestAsset) (Package, string, bool) {
+	ext := extOf(name)
+	if m, ok := manifest[name]; ok && m.Platform != "" && m.Arch != "" {
+		if m.Format != "" && m.Format != "portable" && m.Format != ext {
+			return Package{}, "", false
 		}
+		p, ok := supportPackage(m.Platform, m.Arch, ext)
+		return p, companionVersion(tag), ok
+	}
+	if m := genericName.FindStringSubmatch(name); m != nil {
+		p, ok := supportPackage(m[1], m[2], m[3])
+		return p, companionVersion(tag), ok
+	}
+	if m := versionName.FindStringSubmatch(name); m != nil {
+		osName := m[1]
+		if osName == "" {
+			osName = "windows"
+		}
+		p, ok := supportPackage(osName, m[2], m[3])
+		return p, companionVersion(tag), ok
 	}
 	return Package{}, "", false
 }
@@ -76,9 +143,9 @@ func isCompanionRelease(tag string) bool { return companionTag(tag) && companion
 
 // matchAsset returns the package a file of the track's release is and its
 // version.
-func (s *Service) matchAsset(name, tag string) (Package, string, bool) {
+func (s *Service) matchAsset(rel *release, name string) (Package, string, bool) {
 	if s.track == companionTrack {
-		return matchCompanionAsset(name, tag)
+		return matchCompanionAsset(name, rel.tag, rel.manifest)
 	}
 	return matchAsset(name)
 }
@@ -145,12 +212,9 @@ func (s *Service) checkedCompanionRelease(tag string, manifest, sig []byte) (*re
 	}
 	rel.verified = true
 	var m struct {
-		SchemaVersion int    `json:"schema_version"`
-		SKU           string `json:"sku"`
-		Assets        []struct {
-			Name   string `json:"name"`
-			SHA256 string `json:"sha256"`
-		} `json:"assets"`
+		SchemaVersion int             `json:"schema_version"`
+		SKU           string          `json:"sku"`
+		Assets        []manifestAsset `json:"assets"`
 	}
 	if err := json.Unmarshal(manifest, &m); err != nil {
 		return nil, fmt.Errorf("the manifest of release %s: %w", tag, err)
@@ -158,13 +222,14 @@ func (s *Service) checkedCompanionRelease(tag string, manifest, sig []byte) (*re
 	if m.SchemaVersion != 1 || !companionreleases.IsSKU(m.SKU) {
 		return nil, fmt.Errorf("the manifest of release %s is no NeoDesk Companion manifest", tag)
 	}
-	rel.sums = map[string]string{}
+	rel.sums, rel.manifest = map[string]string{}, map[string]manifestAsset{}
 	for _, a := range m.Assets {
 		sum := strings.ToLower(a.SHA256)
 		if _, err := hex.DecodeString(sum); err != nil || len(sum) != 64 || a.Name == "" || strings.ContainsAny(a.Name, `/\`) {
 			continue
 		}
 		rel.sums[a.Name] = sum
+		rel.manifest[a.Name] = a
 	}
 	return rel, nil
 }

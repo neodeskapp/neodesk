@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "sku": "neodesk-support",
+  "generic": true,
+  "source_commit": "0219fb259a8bd2cdd73b36f45dd41f9170cb5d9a",
+  "external_config": false,
+  "assets": [
+    {
+      "name": "NeoDesk-Support-0.0.12-Linux-arm64.tar.gz",
+      "platform": "linux",
+      "arch": "aarch64",
+      "format": "portable",
+      "sha256": "aa036dea4edd75a16d0bed01323c5fdca00944c212e2bbd2659d2e64e2cc4889",
+      "size": 32788261
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-Linux-x64.tar.gz",
+      "platform": "linux",
+      "arch": "x86_64",
+      "format": "portable",
+      "sha256": "27cc98cab628288061bde8cbd56b42544cd1aab22a28fb95ba35ce4b3a88382d",
+      "size": 33678007
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-arm64.exe",
+      "platform": "windows",
+      "arch": "aarch64",
+      "format": "exe",
+      "sha256": "58d8d783cf84cb612d1f8fdb2acfbe4a7b7a6908be8f9ff303b453dde90ba5c0",
+      "size": 23710936
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-arm64.msi",
+      "platform": "windows",
+      "arch": "aarch64",
+      "format": "msi",
+      "sha256": "dae1e06b23b967d834714d868cdd13fd502f41be4ad76813d4858cfc16e976a0",
+      "size": 26222592
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-arm64.zip",
+      "platform": "windows",
+      "arch": "aarch64",
+      "format": "portable",
+      "sha256": "c1fc0e2f9829b6743dbcc0b2c5841715bfc5b422f002e1cc92756f1ad014c037",
+      "size": 32464890
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-macOS-arm64.tar.gz",
+      "platform": "macos",
+      "arch": "aarch64",
+      "format": "portable",
+      "sha256": "32de7b6cecde1f58839a292515f29da763dec04ffe4d13bf7f40634124d8fca2",
+      "size": 29327162
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-macOS-x64.tar.gz",
+      "platform": "macos",
+      "arch": "x86_64",
+      "format": "portable",
+      "sha256": "bce1ea7713310980bf1e59760d1f854fa91e43bdb0ecb84522d4308288599992",
+      "size": 35963533
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-x64.exe",
+      "platform": "windows",
+      "arch": "x86_64",
+      "format": "exe",
+      "sha256": "f3ea2effe0fb46d8821eae9a07c5881d810ac8c68ff060312ebcd5169618466f",
+      "size": 25800560
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-x64.msi",
+      "platform": "windows",
+      "arch": "x86_64",
+      "format": "msi",
+      "sha256": "5d2fda555479d4beebec306618c7d40687dfe97021d913fff25c4ce0da8535f0",
+      "size": 28110848
+    },
+    {
+      "name": "NeoDesk-Support-0.0.12-x64.zip",
+      "platform": "windows",
+      "arch": "x86_64",
+      "format": "portable",
+      "sha256": "8f6209bb4ed29ef83527dccf12e78f9dc1f58739583dfe8f926b06d54992bf77",
+      "size": 34613834
+    }
+  ]
+}
