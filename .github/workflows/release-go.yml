@@ -223,11 +223,27 @@ jobs:
           fi
           if [ "${TAG}" = dev ]; then
             # The rolling pre-release is replaced, with its tag, at this commit.
+            # Drafts of dev have no tag yet, so `gh release delete dev` and
+            # `gh release edit dev` can't tell them apart: every draft of dev
+            # left over goes first, and the new one is published by its id.
+            # Before, each run published the draft of the run before it.
+            dev_drafts() {
+              gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
+                --jq ".[] | select(.draft and .tag_name == \"dev\" $1) | .id"
+            }
+            for id in $(dev_drafts ""); do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
+            done
             gh release delete dev --cleanup-tag --yes || true
             gh release create dev "${files[@]}" --draft --prerelease --target "${GITHUB_SHA}" \
               --title "NeoDesk ${VERSION} (development build ${GITHUB_SHA::7})" \
               --notes "Development build of ${GITHUB_SHA}. The development update channel installs it."
-            gh release edit dev --draft=false
+            ids=$(dev_drafts "and .target_commitish == \"${GITHUB_SHA}\"")
+            if [ "$(echo "${ids}" | wc -w)" != 1 ]; then
+              echo "::error::expected one draft of dev at ${GITHUB_SHA}, found: ${ids:-none}"
+              exit 1
+            fi
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${ids}" -F draft=false -F prerelease=true >/dev/null
           elif gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${files[@]}" --clobber
           elif [ "${PRERELEASE}" = true ]; then
