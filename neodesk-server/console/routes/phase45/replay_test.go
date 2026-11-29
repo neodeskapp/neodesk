@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -123,6 +124,24 @@ func TestNodeAnswers(t *testing.T) {
 				}
 				return true
 			}
+			// Node sorted the cached releases by tag as text, so
+			// support-v1.2.0-rc came first and the portal offered it over
+			// support-v1.10.0. Releases are ordered by version now: the list
+			// holds Node's entries in that order, and the portal offers
+			// support-v1.10.0, whose manifest lists no files.
+			if step.Method == http.MethodGet && step.Path == "/api/agent-releases" && step.Status == http.StatusOK {
+				if got.Status != step.Status || releaseOrder(t, got.Body) != "support-v1.10.0 support-v1.2.0 support-v1.2.0-rc Support-V0.9" ||
+					sortedReleases(t, got.Body) != sortedReleases(t, step.Answer) {
+					t.Errorf("step %q: %d %s\n   node: %d %s", step.Name, got.Status, got.Body, step.Status, step.Answer)
+				}
+				return true
+			}
+			if step.Method == http.MethodGet && step.Path == "/api/portal/installers" && strings.Contains(step.Answer, `"release":"support-v1.2.0-rc"`) {
+				if want := `{"success":true,"release":"support-v1.10.0","reason":null,"installers":[]}`; got.Status != step.Status || got.Body != want {
+					t.Errorf("step %q: %d %s, want %s", step.Name, got.Status, got.Body, want)
+				}
+				return true
+			}
 			// The profile names the person's time zone after Node's fields;
 			// no account of the recording has one
 			profile := step.Method == http.MethodGet && step.Path == "/api/users/me/profile" && step.Status == http.StatusOK
@@ -167,6 +186,42 @@ func TestNodeAnswers(t *testing.T) {
 			return true
 		})
 	})
+}
+
+// releaseOrder is the tags of a release list answer, in order.
+func releaseOrder(t *testing.T, body string) string {
+	t.Helper()
+	var list struct {
+		Releases []struct {
+			Tag string `json:"tag"`
+		} `json:"releases"`
+	}
+	if err := json.Unmarshal([]byte(body), &list); err != nil {
+		t.Fatalf("release list %s: %v", body, err)
+	}
+	var tags []string
+	for _, r := range list.Releases {
+		tags = append(tags, r.Tag)
+	}
+	return strings.Join(tags, " ")
+}
+
+// sortedReleases is the entries of a release list answer as they were
+// sent, sorted, so two lists in another order compare equal.
+func sortedReleases(t *testing.T, body string) string {
+	t.Helper()
+	var list struct {
+		Releases []json.RawMessage `json:"releases"`
+	}
+	if err := json.Unmarshal([]byte(body), &list); err != nil {
+		t.Fatalf("release list %s: %v", body, err)
+	}
+	var entries []string
+	for _, r := range list.Releases {
+		entries = append(entries, string(r))
+	}
+	slices.Sort(entries)
+	return strings.Join(entries, "\n")
 }
 
 func dotSegment(p string) bool {

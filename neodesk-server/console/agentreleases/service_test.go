@@ -121,9 +121,11 @@ func TestListCachedAndResolveAsset(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _ := json.Marshal(s.ListCached())
-	want := `[{"tag":"support-v1.2.0-rc","imported_at":null,"manifest":{"imported_at":null}},` +
+	// Releases by version, highest first (1.10.0 above 1.2.0, a release
+	// above its candidate), then the other folders by name
+	want := `[{"tag":"support-v1.10.0","manifest":{"assets":[1]}},` +
 		`{"tag":"support-v1.2.0","imported_at":"x","manifest":{"imported_at":"x","assets":[]}},` +
-		`{"tag":"support-v1.10.0","manifest":{"assets":[1]}},` +
+		`{"tag":"support-v1.2.0-rc","imported_at":null,"manifest":{"imported_at":null}},` +
 		`{"tag":"array","manifest":[1,2]}]`
 	if string(got) != want {
 		t.Errorf("ListCached =\n %s\nwant\n %s", got, want)
