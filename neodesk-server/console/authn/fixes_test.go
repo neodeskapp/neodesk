@@ -43,6 +43,7 @@ var scenarioFixes = []scenarioFix{
 	{"RV128", tokensKeptAsTheirHash},
 	{"L351", stopAtOtherServerNames},
 	{"L352", stopAtServerSignInLimits},
+	{"#212", stopAtSAMLSignIns},
 }
 
 // recordedLogins are the answers to /api/auth/login a step's stand-in of
@@ -120,6 +121,29 @@ func stopAtServerSignInLimits(sc *scenarioVector) bool {
 			}
 		}
 		return false
+	})
+}
+
+// stopAtSAMLSignIns: an account whose auth_provider is "saml" is a single
+// sign-on account since SAML sign-in came (#212), so a password sign-in of
+// it is refused; Node knew no SAML and signed it in as a local account. A
+// recording ends before the first sign-in with the name of a seeded SAML
+// account, and its rows at the end are not compared;
+// TestSAMLAccountsCannotSignInWithAPassword holds the rule.
+func stopAtSAMLSignIns(sc *scenarioVector) bool {
+	saml := map[string]bool{}
+	for _, u := range sc.Seed.Users {
+		var provider string
+		if json.Unmarshal(u.AuthProvider, &provider) == nil && normalizeAuthProvider(provider) == providerSAML {
+			saml[strings.ToLower(strings.TrimSpace(u.Username))] = true
+		}
+	}
+	if len(saml) == 0 {
+		return false
+	}
+	return stopAtFirstSignIn(sc, func(step *stepVector) bool {
+		var typed string
+		return len(step.Args) > 0 && json.Unmarshal(step.Args[0], &typed) == nil && saml[strings.ToLower(strings.TrimSpace(typed))]
 	})
 }
 
