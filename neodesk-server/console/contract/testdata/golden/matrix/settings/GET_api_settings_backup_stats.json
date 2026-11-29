@@ -215,7 +215,7 @@
         "secret": true
        }
       ],
-      "settings": 2,
+      "settings": 3,
       "strategies": 0,
       "userGroups": 1,
       "users": 12
@@ -362,7 +362,7 @@
         "secret": true
        }
       ],
-      "settings": 3,
+      "settings": 4,
       "strategies": 0,
       "userGroups": 1,
       "users": 12
@@ -509,7 +509,7 @@
         "secret": true
        }
       ],
-      "settings": 5,
+      "settings": 6,
       "strategies": 0,
       "userGroups": 1,
       "users": 12
