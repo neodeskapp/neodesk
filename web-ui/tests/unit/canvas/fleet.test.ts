@@ -23,16 +23,19 @@ import {
 	scanned,
 	filterResources,
 	filterTasks,
+	newTaskUrl,
 	resourceActive,
 	resourceTypeKey,
 	scopeKey,
 	score,
 	scoreLevel,
 	tabFrom,
+	taskForFrom,
 	taskNumbers,
 	taskProblem,
 	taskSchedule,
-	urlForTab
+	urlForTab,
+	withoutTaskFor
 } from '../../../src/lib/canvas/fleet.ts';
 
 const task = (extra: Partial<Task> = {}): Task => v.parse(Task, { id: 1, name: 'Patch', ...extra });
@@ -280,5 +283,19 @@ describe('fleet API', () => {
 			vi.fn(async () => reply(200, { log: 'done\n' }))
 		);
 		expect(await taskOutput('7')).toBe('done\n');
+	});
+});
+
+describe('a new task for one device (the device list)', () => {
+	test('the link opens Tasks with the device, and the page reads it back', () => {
+		const url = new URL(newTaskUrl('123 456&x'), 'https://console.test');
+		expect(tabFrom(url.searchParams.get('tab'))).toBe('tasks');
+		expect(taskForFrom(url)).toBe('123 456&x');
+	});
+
+	test('no device without ?task_for=, and dropping it keeps the tab', () => {
+		expect(taskForFrom(new URL('https://console.test/fleet?tab=tasks'))).toBe('');
+		const rest = withoutTaskFor(new URL('https://console.test/fleet?tab=tasks&task_for=42'));
+		expect(rest.search).toBe('?tab=tasks');
 	});
 });
