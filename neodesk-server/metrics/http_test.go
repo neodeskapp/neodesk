@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	dto "github.com/prometheus/client_model/go"
 )
@@ -146,8 +147,15 @@ func TestHTTPHijackedRequestsStayOutOfTheHistogram(t *testing.T) {
 	if resp, err := http.Get(srv.URL + "/ws"); err == nil {
 		resp.Body.Close()
 	}
+	// The client sees the closed connection before the server's handler
+	// has returned and the middleware has counted the request: wait for it
 	families := scrape(t, c)
 	reqs := series(families["neodesk_http_requests_total"])
+	for deadline := time.Now().Add(2 * time.Second); len(reqs) == 0 && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+		families = scrape(t, c)
+		reqs = series(families["neodesk_http_requests_total"])
+	}
 	if len(reqs) != 1 || reqs[0]["status"] != "1xx" || reqs[0]["route"] != "/ws" {
 		t.Errorf("requests %v, want one /ws 1xx", reqs)
 	}
