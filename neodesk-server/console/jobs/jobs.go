@@ -8,10 +8,12 @@ package jobs
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // StopTimeout is how long Stop waits for the jobs to return.
@@ -30,6 +32,39 @@ type Registry struct {
 	cancel  context.CancelFunc
 	wg      sync.WaitGroup
 	stopped bool
+	// metrics hears of the runs jobs report with Ran (nil: off)
+	metrics *metrics.JobMetrics
+}
+
+// SetMetrics sets the recorder of the runs jobs report (Ran). Call it
+// before Start.
+func (r *Registry) SetMetrics(m *metrics.JobMetrics) {
+	r.mu.Lock()
+	r.metrics = m
+	r.mu.Unlock()
+}
+
+// runKey carries a job's name and recorder in its context.
+type runKey struct{}
+
+type runReport struct {
+	name string
+	rec  *metrics.JobMetrics
+}
+
+// MetricName is a job's name as the metrics label it:
+// "scheduled backups" is scheduled_backups.
+func MetricName(name string) string {
+	return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(name)), " ", "_")
+}
+
+// Ran reports a finished run of the job whose context ctx is (err nil: it
+// succeeded), for neodesk_job_*. A job that loops calls it after each run
+// that did work; outside a job it does nothing.
+func Ran(ctx context.Context, err error) {
+	if rep, ok := ctx.Value(runKey{}).(runReport); ok && rep.rec != nil {
+		rep.rec.Ran(rep.name, err)
+	}
 }
 
 // New returns an empty registry.
@@ -93,7 +128,7 @@ func (r *Registry) Start(ctx context.Context) {
 
 // launch starts one job. The caller holds the lock.
 func (r *Registry) launch(j job) {
-	ctx := r.ctx
+	ctx := context.WithValue(r.ctx, runKey{}, runReport{name: MetricName(j.name), rec: r.metrics})
 	r.wg.Add(1)
 	go func() {
 		defer r.wg.Done()

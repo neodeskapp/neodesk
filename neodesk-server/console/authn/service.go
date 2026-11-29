@@ -18,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
 // Logger takes the service's log lines. The arguments of a call are the
@@ -234,6 +235,8 @@ type Service struct {
 	db    *store.DB
 	goAPI *goapi.Client
 	set   Settings
+	// metrics counts sign-ins (metrics.go); nil counts nothing
+	metrics atomic.Pointer[metrics.AuthMetrics]
 	// tokenDays is how many days a new access token lasts. It starts as
 	// Settings.TokenExpiryDays and follows the client session settings.
 	tokenDays atomic.Int64
@@ -241,11 +244,11 @@ type Service struct {
 	// RevokeDeviceTokens (OnDeviceTokensRevoked)
 	onDeviceTokensRevoked atomic.Value
 	qr                    func(text string) (string, error)
-	log       Logger
-	now       func() time.Time
-	rand      io.Reader
-	fs        FS
-	sleep     func(ctx context.Context, d time.Duration) error
+	log                   Logger
+	now                   func() time.Time
+	rand                  io.Reader
+	fs                    FS
+	sleep                 func(ctx context.Context, d time.Duration) error
 
 	// hashIterations is the cost of new password hashes, recoveryCost the
 	// bcrypt cost of stored recovery codes, and dummy the hash an unknown

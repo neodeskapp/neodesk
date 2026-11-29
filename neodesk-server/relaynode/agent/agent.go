@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
@@ -169,7 +170,20 @@ func (a *Agent) Run(ctx context.Context) error {
 	srv := relay.New(cfg)
 	srv.SetTicketClaims(a.gate)
 	a.srv = srv
-	srv.SetBandwidthLimiter(ratelimit.NewBandwidthLimiter(config.DefaultTotalBandwidth, config.DefaultSingleBandwidth))
+	bw := ratelimit.NewBandwidthLimiter(config.DefaultTotalBandwidth, config.DefaultSingleBandwidth)
+	srv.SetBandwidthLimiter(bw)
+	srv.SetMetrics(a.cfg.Metrics.Relay())
+	a.cfg.Metrics.SetNodeState(func() metrics.NodeState {
+		a.mu.Lock()
+		connected := a.conn != nil
+		a.mu.Unlock()
+		return metrics.NodeState{
+			RelayActiveSessions: srv.ActiveSessions.Load(),
+			RelaySessions:       srv.TotalRelayed.Load(),
+			ThrottleHits:        bw.Stats().ThrottleHits,
+			Connected:           connected,
+		}
+	})
 	if cfg.RelayMaxConnsIP > 0 {
 		srv.SetConnLimiter(ratelimit.NewConnLimiterFromInt(cfg.RelayMaxConnsIP))
 		srv.SetSessionLimiter(ratelimit.NewConnLimiterFromInt(cfg.RelayMaxConnsIP))

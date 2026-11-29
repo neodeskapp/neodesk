@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
@@ -195,7 +196,7 @@ func (j *Jobs) StaleThreshold() float64 { return j.threshold }
 // RunIntegration runs Integration once an hour, first an hour after the
 // start, until ctx ends.
 func (j *Jobs) RunIntegration(ctx context.Context) {
-	j.every(ctx, IntegrationInterval, j.opts.IntegrationLease, func() { _ = Integration(ctx, j.opts.DB) })
+	j.every(ctx, IntegrationInterval, j.opts.IntegrationLease, func() { jobs.Ran(ctx, Integration(ctx, j.opts.DB)) })
 }
 
 // RunStatusSync sets stale devices offline every StatusSyncInterval,
@@ -207,7 +208,10 @@ func (j *Jobs) RunIntegration(ctx context.Context) {
 // nothing (neodeskApi.syncOnlineStatus answered {synced: 0}), so there
 // is nothing to run for it here.
 func (j *Jobs) RunStatusSync(ctx context.Context) {
-	j.every(ctx, j.interval, j.opts.StatusSyncLease, func() { _, _ = j.opts.StalePeers(ctx, j.threshold) })
+	j.every(ctx, j.interval, j.opts.StatusSyncLease, func() {
+		_, err := j.opts.StalePeers(ctx, j.threshold)
+		jobs.Ran(ctx, err)
+	})
 }
 
 // every calls fn at each tick of a ticker with the interval until ctx

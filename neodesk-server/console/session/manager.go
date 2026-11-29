@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session/cookie"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
@@ -698,7 +699,12 @@ func (m *Manager) RunCleanup(ctx context.Context) {
 			if m.cleanupLease != nil && !m.cleanupLease() {
 				continue
 			}
-			if err := m.Cleanup(ctx); err != nil && ctx.Err() == nil {
+			err := m.Cleanup(ctx)
+			if ctx.Err() != nil {
+				return
+			}
+			jobs.Ran(ctx, err)
+			if err != nil {
 				logging.Logf("session", "WARN: cleanup failed: %v", err)
 			}
 		}

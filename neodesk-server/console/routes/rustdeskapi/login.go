@@ -316,6 +316,7 @@ func (h *handlers) secondStep(w http.ResponseWriter, r *http.Request, ip string,
 		serverError(err)
 		return
 	}
+	h.d.Authn.CountSecondFactor(verified)
 	if !verified {
 		_ = h.d.Authn.RecordAttempt(ctx, pending.username, ip, false)
 		if err := h.audit(ctx, pending.userID, "api_tfa_failed", "Client: "+orUnknown(pending.clientID), ip); err != nil {

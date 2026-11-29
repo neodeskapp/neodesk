@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/accountmail"
@@ -41,7 +42,12 @@ func runSweeps(ctx context.Context, d *kit.Deps) {
 		if !d.Held(kit.LeaseAccountLifeCycle) {
 			continue
 		}
-		if err := Sweep(ctx, d, time.Now()); err != nil && ctx.Err() == nil {
+		err := Sweep(ctx, d, time.Now())
+		if ctx.Err() != nil {
+			return
+		}
+		jobs.Ran(ctx, err)
+		if err != nil {
 			d.Log.Error("Account life cycle:", err.Error())
 		}
 	}

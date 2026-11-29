@@ -463,6 +463,15 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 // sign-in also when the request goes away: the account may exist there
 // already.
 func (s *Service) Authenticate(ctx context.Context, username, password string) (Outcome, error) {
+	outcome, err := s.authenticate(ctx, username, password)
+	if err == nil {
+		s.countSignIn(outcome)
+	}
+	return outcome, err
+}
+
+// authenticate is Authenticate without the metrics.
+func (s *Service) authenticate(ctx context.Context, username, password string) (Outcome, error) {
 	if jsTrim(username) == "" {
 		quoted, _ := store.NullString{String: username, Valid: true}.MarshalJSON()
 		s.log.Info("[AUTH] Rejected authenticate() with empty/invalid username: " + string(quoted))

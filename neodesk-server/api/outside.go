@@ -12,9 +12,10 @@ import (
 //
 //   - this machine (a loopback address),
 //   - the addresses in API_ALLOW_FROM, for scripts and Prometheus,
-//   - the addresses in METRICS_IP_ALLOWLIST, for /metrics,
-//     /api/health/detail and /api/server/stats only, and every address
-//     for those with METRICS_PUBLIC,
+//   - the addresses in METRICS_IP_ALLOWLIST and callers with the
+//     METRICS_TOKEN bearer token, for /metrics, /api/health/detail and
+//     /api/server/stats only, and every address for those with
+//     METRICS_PUBLIC,
 //   - the console of another host that presents the panel trust header
 //     from an address in PANEL_TRUST_ALLOWED_HOSTS.
 //
@@ -91,7 +92,7 @@ func (s *Server) wholeAPICaller(r *http.Request) bool {
 	if ip.IsLoopback() || inNets(ip, s.cfg.APIAllowFrom) {
 		return true
 	}
-	if metricsPaths[r.URL.Path] && (s.cfg.MetricsPublic || ipInAllowlist(ip.String(), s.cfg.GetMetricsAllowlist())) {
+	if metricsPaths[r.URL.Path] && (s.cfg.MetricsPublic || ipInAllowlist(ip.String(), s.cfg.GetMetricsAllowlist()) || s.metricsAccess().TokenMatches(r)) {
 		return true
 	}
 	return r.Header.Get(PanelTrustHeader) != "" && s.panelTrustPeerAllowed(r)

@@ -166,3 +166,80 @@ func grepLines(body, prefix string) string {
 	}
 	return strings.Join(out, "\n")
 }
+
+// METRICS_TOKEN lets a scraper in with "Authorization: Bearer <token>";
+// a wrong token, or none, is asked for credentials.
+func TestMetricsTokenReachesTheMetrics(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.MetricsToken = "scrape-secret-1"
+	database := testSetupDB(t)
+	defer database.Close()
+	srv := New(cfg, database, peer.NewMap(), nil, "1.0.0-test")
+	srv.SetMetrics(metrics.NewCollector())
+	h := srv.ListenerHandler()
+	for _, c := range []struct {
+		auth string
+		want int
+	}{{"Bearer scrape-secret-1", http.StatusOK}, {"bearer scrape-secret-1", http.StatusOK}, {"Bearer scrape-secret-2", http.StatusUnauthorized}, {"", http.StatusUnauthorized}} {
+		req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+		req.RemoteAddr = "203.0.113.9:5000"
+		if c.auth != "" {
+			req.Header.Set("Authorization", c.auth)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("GET /metrics with %q = %d, want %d", c.auth, rec.Code, c.want)
+		}
+	}
+}
+
+// METRICS_LISTEN moves /metrics to its own listener: the API port no
+// longer answers it, the listener answers it behind the same rules and
+// nothing else, and health detail stays on the API port.
+func TestMetricsListenMovesMetricsOffTheAPIPort(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.APIPort = freePort(t)
+	metricsPort := freePort(t)
+	cfg.MetricsListen = fmt.Sprint(metricsPort)
+	cfg.MetricsAllowlist = "127.0.0.1"
+	database := testSetupDB(t)
+	defer database.Close()
+	srv := New(cfg, database, peer.NewMap(), nil, "1.0.0-test")
+	srv.SetMetrics(metrics.NewCollector())
+	if err := srv.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Stop()
+	time.Sleep(100 * time.Millisecond)
+	get := func(port int, path string) int {
+		resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d%s", port, path))
+		if err != nil {
+			t.Fatalf("GET :%d%s: %v", port, path, err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if got := get(cfg.APIPort, "/metrics"); got != http.StatusNotFound {
+		t.Errorf("/metrics on the API port = %d, want 404", got)
+	}
+	if got := get(metricsPort, "/metrics"); got != http.StatusOK {
+		t.Errorf("/metrics on the metrics listener = %d, want 200", got)
+	}
+	if got := get(metricsPort, "/api/peers"); got != http.StatusNotFound {
+		t.Errorf("/api/peers on the metrics listener = %d, want 404", got)
+	}
+	if got := get(cfg.APIPort, "/api/health/detail"); got != http.StatusOK {
+		t.Errorf("/api/health/detail on the API port = %d, want 200", got)
+	}
+
+	// From an address the rules do not let in, the listener asks for credentials
+	h := srv.MetricsHandler()
+	req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	req.RemoteAddr = "203.0.113.9:5000"
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("/metrics on the listener from outside the allowlist = %d, want 401", rec.Code)
+	}
+}

@@ -3,6 +3,9 @@ package main
 import (
 	"bytes"
 	"errors"
+	"io"
+	"net"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -115,5 +118,78 @@ func TestCleanupJobsReportTheirRuns(t *testing.T) {
 	}
 	if strings.Contains(out, `neodesk_job_last_success_timestamp_seconds{name="connection_session_cleanup"}`) {
 		t.Error("a failed job has a last success")
+	}
+}
+
+// A relay node serves /metrics only on NODE_METRICS_PORT, off by default,
+// and only to the callers the allowlist or the token let in.
+func TestRelayNodeMetricsEndpoint(t *testing.T) {
+	cfg := config.DefaultConfig()
+	env := map[string]string{}
+	getenv := func(k string) string { return env[k] }
+	if addr, err := nodeMetricsAddr(cfg, getenv); addr != "" || err != nil {
+		t.Fatalf("without NODE_METRICS_PORT: %q %v, want off", addr, err)
+	}
+	env["NODE_METRICS_PORT"] = "nope"
+	if _, err := nodeMetricsAddr(cfg, getenv); err == nil {
+		t.Error("NODE_METRICS_PORT=nope is taken")
+	}
+	env["NODE_METRICS_PORT"] = "21130"
+	cfg.MetricsEnabled = false
+	if addr, _ := nodeMetricsAddr(cfg, getenv); addr != "" {
+		t.Errorf("METRICS_ENABLED=off still opens %q", addr)
+	}
+	cfg.MetricsEnabled = true
+	if addr, _ := nodeMetricsAddr(cfg, getenv); addr != ":21130" {
+		t.Errorf("NODE_METRICS_PORT=21130 opens %q", addr)
+	}
+
+	mc := newNodeMetrics(cfg)
+	mc.SetNodeState(func() metrics.NodeState { return metrics.NodeState{RelayActiveSessions: 3, Connected: true} })
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	ln.Close()
+	stop, err := serveNodeMetrics(t.Context(), addr, mc, metrics.Access{Allowlist: []string{"192.0.2.1"}, Token: "node-scrape-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stop()
+	get := func(path, token string) (int, string) {
+		req, _ := http.NewRequest(http.MethodGet, "http://"+addr+path, nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		var resp *http.Response
+		for i := 0; i < 50; i++ {
+			if resp, err = http.DefaultClient.Do(req); err == nil {
+				break
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	if code, _ := get("/metrics", ""); code != http.StatusUnauthorized {
+		t.Errorf("/metrics from outside the allowlist without the token = %d, want 401", code)
+	}
+	if code, _ := get("/metrics", "wrong"); code != http.StatusUnauthorized {
+		t.Errorf("/metrics with a wrong token = %d, want 401", code)
+	}
+	code, body := get("/metrics", "node-scrape-1")
+	if code != http.StatusOK || !strings.Contains(body, "neodesk_node_connected 1\n") || !strings.Contains(body, "neodesk_relay_active_sessions 3\n") {
+		t.Errorf("/metrics with the token = %d:\n%s", code, body)
+	}
+	if strings.Contains(body, "neodesk_peers_total") {
+		t.Error("a relay node offers the server's device metrics")
+	}
+	if code, _ := get("/other", "node-scrape-1"); code != http.StatusNotFound {
+		t.Errorf("/other on the metrics port = %d, want 404", code)
 	}
 }
