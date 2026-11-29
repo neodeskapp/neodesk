@@ -46,6 +46,9 @@ const (
 	// LeaseRecordingsSweep: ending recordings whose upload stopped and
 	// deleting the ones past their retention (routes/recordings)
 	LeaseRecordingsSweep = "recordings-sweep"
+	// LeaseReportSchedules: mailing the saved reports whose schedule is due
+	// (routes/reports)
+	LeaseReportSchedules = "report-schedules"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

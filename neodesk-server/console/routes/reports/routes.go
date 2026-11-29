@@ -13,6 +13,7 @@
 package reports
 
 import (
+	"context"
 	"errors"
 	"math"
 	"net/http"
@@ -25,36 +26,35 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	engine "github.com/neodeskapp/neodesk/neodesk-server/console/reports"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// scopeFunc is the device scope of the account of a request, nil when
-// it sees every device.
-type scopeFunc func(r *http.Request) (*access.DeviceScope, error)
+// scopeFunc is the device scope of an account, nil when it sees every
+// device.
+type scopeFunc func(ctx context.Context, user *session.User) (*access.DeviceScope, error)
 
 // outsideFunc is the set of ids of the devices outside a limited scope,
 // deleted ones included.
-type outsideFunc func(r *http.Request, scope *access.DeviceScope) map[string]bool
+type outsideFunc func(ctx context.Context, scope *access.DeviceScope) map[string]bool
 
 type handlers struct {
+	d       *kit.Deps
 	db      *store.DB
 	engine  *engine.Engine
 	scope   scopeFunc
 	outside outsideFunc
 	log     *kit.Logger
 	now     func() time.Time
+	// loc is the server's time zone, in which a schedule's time of day and
+	// its periods are read.
+	loc *time.Location
 }
 
-// Register adds the group's routes below the mount (/api/reports).
+// Register adds the group's routes below the mount (/api/reports), and the
+// job that sends the scheduled reports.
 func Register(d *kit.Deps) {
-	opts := engine.Options{DB: d.Store}
-	scope := func(*http.Request) (*access.DeviceScope, error) { return nil, nil }
-	outside := func(*http.Request, *access.DeviceScope) map[string]bool { return nil }
-	if d.DeviceGroups != nil {
-		opts.SyncPeers = d.DeviceGroups.SyncServerPeers
-		scope, outside = scopeOf(d), outsideOf(d)
-	}
-	h := &handlers{db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now}
+	h := newHandlers(d)
 	r := d.Router
 	r.Get("/types", h.types, requireSession)
 	r.Post("/generate", h.generate, requireSession)
@@ -63,14 +63,34 @@ func Register(d *kit.Deps) {
 	r.Get("/saved/{id}", h.getSaved, requireSession)
 	r.Post("/save", h.save, requireSession, requireAdmin)
 	r.Delete("/saved/{id}", h.deleteSaved, requireSession, requireAdmin)
+	r.Get("/schedules", h.listSchedules, requireSession, requireAdmin)
+	r.Get("/schedule-recipients", h.scheduleRecipients, requireSession, requireAdmin)
+	r.Get("/saved/{id}/schedule", h.getSchedule, requireSession, requireAdmin)
+	r.Put("/saved/{id}/schedule", h.saveSchedule, requireSession, requireAdmin)
+	r.Delete("/saved/{id}/schedule", h.deleteSchedule, requireSession, requireAdmin)
+	r.Post("/saved/{id}/schedule/send", h.sendSchedule, requireSession, requireAdmin)
+	if d.Jobs != nil {
+		d.Jobs.Add("report schedules", h.runSchedules)
+	}
+}
+
+// newHandlers builds the group's handlers on the console's services.
+func newHandlers(d *kit.Deps) *handlers {
+	opts := engine.Options{DB: d.Store}
+	scope := func(context.Context, *session.User) (*access.DeviceScope, error) { return nil, nil }
+	outside := func(context.Context, *access.DeviceScope) map[string]bool { return nil }
+	if d.DeviceGroups != nil {
+		opts.SyncPeers = d.DeviceGroups.SyncServerPeers
+		scope, outside = scopeOf(d), outsideOf(d)
+	}
+	return &handlers{d: d, db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now, loc: time.Local}
 }
 
 // scopeOf reads the scope over every device of the device layer, which
 // knows their folders and tags, and only for an account that has a limit,
 // as the trends do.
 func scopeOf(d *kit.Deps) scopeFunc {
-	return func(r *http.Request) (*access.DeviceScope, error) {
-		ctx, user := r.Context(), kit.User(r)
+	return func(ctx context.Context, user *session.User) (*access.DeviceScope, error) {
 		scope, err := d.DeviceGroups.DeviceScopeForUser(ctx, user, nil)
 		if err != nil || scope == nil {
 			return scope, err
@@ -82,12 +102,12 @@ func scopeOf(d *kit.Deps) scopeFunc {
 // outsideOf lists the devices of the device layer, deleted ones included,
 // that a limited scope leaves out; nil for a scope without a limit.
 func outsideOf(d *kit.Deps) outsideFunc {
-	return func(r *http.Request, scope *access.DeviceScope) map[string]bool {
+	return func(ctx context.Context, scope *access.DeviceScope) map[string]bool {
 		if scope.Unlimited() {
 			return nil
 		}
 		out := map[string]bool{}
-		for _, device := range d.Backend.GetAllDevices(r.Context(), goapi.DeviceFilters{IncludeDeleted: true}) {
+		for _, device := range d.Backend.GetAllDevices(ctx, goapi.DeviceFilters{IncludeDeleted: true}) {
 			if id := device.Str("id"); id != "" && !scope.Has(id) {
 				out[id] = true
 			}
@@ -193,19 +213,7 @@ func (h *handlers) generated(w http.ResponseWriter, r *http.Request, body middle
 		fail(w, r, http.StatusBadRequest, "Report type is required")
 		return nil
 	}
-	filters := filtersOf(body)
-	scope, err := h.scope(r)
-	if err != nil {
-		h.log.Error(logPrefix, err)
-		fail(w, r, http.StatusInternalServerError, failed)
-		return nil
-	}
-	filters.Scope = scope
-	if typ.IsString() && typ.Str() == "security" {
-		// only the security report reads the audit log
-		filters.Outside = h.outside(r, scope)
-	}
-	report, err := h.engine.Generate(r.Context(), typ, filters)
+	report, err := h.reportFor(r.Context(), kit.User(r), typ, filtersOf(body))
 	if err != nil {
 		h.log.Error(logPrefix, err)
 		var unknown *engine.UnknownTypeError
@@ -218,6 +226,21 @@ func (h *handlers) generated(w http.ResponseWriter, r *http.Request, body middle
 		return nil
 	}
 	return report
+}
+
+// reportFor makes the report of a type for an account: of the devices it
+// may see.
+func (h *handlers) reportFor(ctx context.Context, user *session.User, typ jsbind.Value, filters engine.Filters) (*engine.Report, error) {
+	scope, err := h.scope(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	filters.Scope = scope
+	if typ.IsString() && typ.Str() == "security" {
+		// only the security report reads the audit log
+		filters.Outside = h.outside(ctx, scope)
+	}
+	return h.engine.Generate(ctx, typ, filters)
 }
 
 // generate answers POST /api/reports/generate with the body {type, from?,
@@ -265,7 +288,7 @@ func (h *handlers) listSaved(w http.ResponseWriter, r *http.Request) {
 
 // savedReports reads the scope of the account and every saved report.
 func (h *handlers) savedReports(r *http.Request) ([]*goapi.Object, *access.DeviceScope, error) {
-	scope, err := h.scope(r)
+	scope, err := h.scope(r.Context(), kit.User(r))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -275,7 +298,7 @@ func (h *handlers) savedReports(r *http.Request) ([]*goapi.Object, *access.Devic
 
 // savedReport reads the scope of the account and the saved report id.
 func (h *handlers) savedReport(r *http.Request, id jsbind.Value) (*goapi.Object, *access.DeviceScope, error) {
-	scope, err := h.scope(r)
+	scope, err := h.scope(r.Context(), kit.User(r))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -374,6 +397,12 @@ func (h *handlers) deleteSaved(w http.ResponseWriter, r *http.Request) {
 	if !removed {
 		fail(w, r, http.StatusNotFound, "Report not found")
 		return
+	}
+	// its schedule goes with it
+	if n, ok := reportID(r); ok {
+		if err := forgetSchedule(r.Context(), h.db, n); err != nil {
+			h.log.Error("delete saved error:", err)
+		}
 	}
 	kit.JSON(w, r, http.StatusOK, deleted{OK: true})
 }

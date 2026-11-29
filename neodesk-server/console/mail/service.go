@@ -206,3 +206,7 @@ func logLine(level string, args []any) {
 	}
 	logging.Logf("Email", "%s%s", level, auditlog.SanitizeLogValue(strings.Join(parts, " ")))
 }
+
+// UseTransport sets how mails go out from now on. Call it before the
+// service sends anything: a test that stands in for the mail server does.
+func (s *Service) UseTransport(t Transport) { s.opts.Transport = t }
