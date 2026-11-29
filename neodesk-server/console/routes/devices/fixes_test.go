@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -917,7 +919,8 @@ func TestStrategyStoresPrivacyModeAndBlockInput(t *testing.T) {
 		admin := w.As("admin")
 		created := admin.Do("POST", "/api/panel/strategies", `{"name":"Helpdesk","permissions":{"enable-privacy-mode":"Y","enable-block-input":true}}`)
 		m := strategyGUIDField.FindStringSubmatch(created.Body)
-		if created.Status != http.StatusOK || m == nil || !strings.Contains(created.Body, `"permissions":{"enable-privacy-mode":"Y","enable-block-input":"Y"}`) {
+		// The permissions are a JSON object, whose keys come in no fixed order
+		if created.Status != http.StatusOK || m == nil || !samePermissions(created.Body, map[string]string{"enable-privacy-mode": "Y", "enable-block-input": "Y"}) {
 			t.Fatalf("create: %d %s", created.Status, created.Body)
 		}
 		if !strings.Contains(created.Body, `"enable-block-input","enable-privacy-mode"]`) {
@@ -925,10 +928,10 @@ func TestStrategyStoresPrivacyModeAndBlockInput(t *testing.T) {
 		}
 		path := "/api/panel/strategies/" + m[1]
 		got := admin.Do("PATCH", path, `{"permissions":{"enable-privacy-mode":false,"enable-block-input":"N"}}`)
-		if got.Status != http.StatusOK || !strings.Contains(got.Body, `"permissions":{"enable-privacy-mode":"N","enable-block-input":"N"}`) {
+		if got.Status != http.StatusOK || !samePermissions(got.Body, map[string]string{"enable-privacy-mode": "N", "enable-block-input": "N"}) {
 			t.Errorf("update: %d %s", got.Status, got.Body)
 		}
-		if got := admin.Do("GET", path, ""); !strings.Contains(got.Body, `"permissions":{"enable-privacy-mode":"N","enable-block-input":"N"}`) {
+		if got := admin.Do("GET", path, ""); !samePermissions(got.Body, map[string]string{"enable-privacy-mode": "N", "enable-block-input": "N"}) {
 			t.Errorf("GET after update: %d %s", got.Status, got.Body)
 		}
 	})
@@ -983,4 +986,20 @@ func TestAgentErrorsAreTheAgents(t *testing.T) {
 			t.Errorf("an agent that answers %s: calls %q, want only the device lookup", reason, calls)
 		}
 	}
+}
+
+// samePermissions reports whether the strategy in a route's answer has
+// exactly these permissions, in whatever order the object lists them.
+func samePermissions(body string, want map[string]string) bool {
+	var answer struct {
+		Data struct {
+			Strategy struct {
+				Permissions map[string]string `json:"permissions"`
+			} `json:"strategy"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(body), &answer); err != nil {
+		return false
+	}
+	return reflect.DeepEqual(answer.Data.Strategy.Permissions, want)
 }
