@@ -33,6 +33,9 @@ const ok = (extra: Obj = {}): Answer => json(200, { success: true, ...extra });
 const isIdSeg = (s: string) =>
 	/^\d+$/.test(s) || /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(s) || /^[0-9a-f]{12,}$/i.test(s);
 
+/** A language code: de, pt, zh-TW */
+const isLangSeg = (s: string) => /^[a-z]{2}(-[A-Z]{2})?$/.test(s);
+
 const snake = (k: string) => k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
 const camel = (k: string) => k.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 
@@ -105,21 +108,22 @@ export class DemoResponder {
 			}
 		}
 		if (best) return best;
-		// The same shape with another record: /api/devices/<new id>/services
+		// The same shape with another record (/api/devices/<new id>/services) or another
+		// language (/api/panel/languages/<code>/missing). Any other segment names another
+		// endpoint, whose answer would not fit: nothing then.
 		const segs = path.split('/');
-		for (const loose of [false, true]) {
-			for (const k of keys) {
-				const ks = (k.split('?')[0] ?? '').split('/');
-				if (ks.length !== segs.length) continue;
-				let diff = 0;
-				let fits = true;
-				for (let i = 0; i < ks.length && fits; i++) {
-					if (ks[i] === segs[i]) continue;
-					diff++;
-					fits = loose ? diff === 1 : isIdSeg(ks[i] ?? '') && isIdSeg(segs[i] ?? '');
-				}
-				if (fits && diff > 0) return k;
+		for (const k of keys) {
+			const ks = (k.split('?')[0] ?? '').split('/');
+			if (ks.length !== segs.length) continue;
+			let diff = 0;
+			let fits = true;
+			for (let i = 0; i < ks.length && fits; i++) {
+				const [x, y] = [ks[i] ?? '', segs[i] ?? ''];
+				if (x === y) continue;
+				diff++;
+				fits = (isIdSeg(x) && isIdSeg(y)) || (isLangSeg(x) && isLangSeg(y));
 			}
+			if (fits && diff > 0) return k;
 		}
 		return null;
 	}
