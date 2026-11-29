@@ -1,7 +1,21 @@
 ## [Unreleased]
 
 ### Changed
-- _(none yet)_
+- Branding: the accent colour saved under Settings, Branding now applies
+  with the light, dark and system themes too, not only with the Custom
+  theme. A server that saved colours earlier and runs one of these themes
+  shows its saved accent on buttons and links after the update. Each
+  theme shows the accent in a shade that reads on it: the saved colour
+  where it reaches 4.5:1 as text, else a darker shade on the light theme
+  and a lighter one on the dark theme, with black or white text on it,
+  whichever reads better. To get NeoDesk's blue back, empty the accent
+  colour or switch the branding mode to NeoDesk.
+
+### Fixed
+- Branding: the readability check on the settings page no longer warns
+  about white text on the accent colour while the console runs the
+  light, dark or system theme, where no page shows that pair. It reports
+  the contrast of saved colours with the Custom theme only.
 
 ---
 

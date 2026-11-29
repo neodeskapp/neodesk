@@ -397,10 +397,73 @@ func brandAccent(colors any) string {
 
 var reHashHex3 = regexp.MustCompile(`^#[0-9a-fA-F]{3}$`)
 
-// accentShades are the custom properties of an accent colour on a light
-// or a dark page: the colour, its hover shade (darker on a light page,
-// lighter on a dark one, as in the built-in palettes) and its tint.
-func accentShades(accent string, dark bool) [][2]string {
+// accentSurfaces are the surfaces of the built-in light and dark themes a
+// brand accent has to read on as text: their second surface (bgSecondary:
+// the sidebar, table heads and cards), which is the harder of the two
+// page surfaces for an accent in both palettes.
+type accentSurfaces struct{ light, dark string }
+
+// The surfaces of the console's own stylesheet (tokens.css), for a server
+// without a palette file.
+var builtinSurfaces = accentSurfaces{light: "#f3f4f4", dark: "#1b1e1e"}
+
+func (s *Service) accentSurfaces() accentSurfaces {
+	out := builtinSurfaces
+	if c := s.palette("light").Text("bgSecondary"); reHashHex6.MatchString(c) {
+		out.light = c
+	}
+	if c := s.palette("dark").Text("bgSecondary"); reHashHex6.MatchString(c) {
+		out.dark = c
+	}
+	return out
+}
+
+func (a accentSurfaces) of(dark bool) string {
+	if dark {
+		return a.dark
+	}
+	return a.light
+}
+
+// accentTextContrast is the contrast a brand accent needs on a theme's
+// surface: links, the current page in the sidebar and outlined buttons
+// show it as text (WCAG AA).
+const accentTextContrast = 4.5
+
+// readableAccent is a brand accent as a light or a dark theme shows it:
+// the colour itself when it reads as text on the theme's surface, else the
+// nearest shade that does, mixed toward black on a light page and toward
+// white on a dark one in steps of a twentieth. A brand picks one accent,
+// and one colour seldom reads on white and on near black alike: a navy is
+// lost on the dark theme, a light blue or a yellow on the light one. The
+// hue stays the brand's. The custom theme shows the stored colours as they
+// are; its readability is the hoster's (assessReadability).
+func readableAccent(accent, surface string, dark bool) string {
+	toward := 0
+	if dark {
+		toward = 255
+	}
+	for step := 0; step < 20; step++ {
+		shade, ok := mixHex(accent, toward, float64(step)/20)
+		if !ok {
+			return accent
+		}
+		if ratio, ok := contrastRatio(shade, surface); !ok || ratio >= accentTextContrast {
+			return shade
+		}
+	}
+	if dark {
+		return "#ffffff"
+	}
+	return "#000000"
+}
+
+// accentShades are the custom properties of a brand accent on a light or a
+// dark page with the given surface: the colour as that page shows it
+// (readableAccent), its hover shade (darker on a light page, lighter on a
+// dark one, as in the built-in palettes) and its tint.
+func accentShades(accent string, dark bool, surface string) [][2]string {
+	accent = readableAccent(accent, surface, dark)
 	toward, share := 0, 0.15
 	if dark {
 		toward, share = 255, 0.2
@@ -422,12 +485,19 @@ func accentShades(accent string, dark bool) [][2]string {
 // accent never reached the buttons of a console on light, dark or system.
 // The custom theme has its own rules (customShadesCSS).
 //
+// Each theme shows the accent in a shade that reads as text on its
+// surfaces (readableAccent), so a colour picked for one theme does not
+// leave the links of the other unreadable.
+//
 // The text on the accent (--on-accent) is black or white, whichever reads
-// better on it: the dark theme's own is dark, for NeoDesk's light blue,
-// and a darker brand colour needs white. html:root[data-theme] outweighs
-// the console's :root[data-theme='dark'], which comes after this sheet,
-// and gives way to the more contrast settings, which name more.
-func brandAccentCSS(themeMode string, colors any) string {
+// better on the shade of the theme shown: the dark theme's own is dark,
+// for NeoDesk's light blue, and a darker brand colour needs white. Both
+// themes get their rule whatever the default theme is, because a viewer
+// can pick the other one for themselves (the boot palettes).
+// html:root[data-theme='...'] outweighs the console's
+// :root[data-theme='dark'], which comes after this sheet, and gives way to
+// the more contrast settings, which name more.
+func brandAccentCSS(themeMode string, colors any, surfaces accentSurfaces) string {
 	accent := brandAccent(colors)
 	if accent == "" {
 		return ""
@@ -435,12 +505,19 @@ func brandAccentCSS(themeMode string, colors any) string {
 	vars := map[string]string{"accentBlue": "--accent-blue", "accentBlueHover": "--accent-blue-hover", "accentBlueMuted": "--accent-blue-muted"}
 	block := func(dark bool) string {
 		var lines []string
-		for _, shade := range accentShades(accent, dark) {
+		for _, shade := range accentShades(accent, dark, surfaces.of(dark)) {
 			lines = append(lines, "    "+vars[shade[0]]+": "+shade[1]+";")
 		}
 		return ":root {\n" + strings.Join(lines, "\n") + "\n}\n"
 	}
-	onAccent := "html:root[data-theme] {\n    --on-accent: " + textOnColor(accent) + ";\n}\n"
+	onAccent := ""
+	for _, theme := range []struct {
+		name string
+		dark bool
+	}{{"light", false}, {"dark", true}} {
+		onAccent += "html:root[data-theme='" + theme.name + "'] {\n    --on-accent: " +
+			textOnColor(readableAccent(accent, surfaces.of(theme.dark), theme.dark)) + ";\n}\n"
+	}
 	switch themeMode {
 	case "dark":
 		return block(true) + onAccent
@@ -471,7 +548,7 @@ func textOnColor(hex string) string {
 // console's pages (the shell, .shell), the web remote client's background
 // behind its device list (/remote, .desk) and set the text font as the
 // console's --font. They are "" when none of the three is set.
-func consoleCSS(branding *Object) string {
+func consoleCSS(branding *Object, surfaces accentSurfaces) string {
 	get := func(key string) any { return property(branding, key) }
 	var out strings.Builder
 
@@ -509,7 +586,7 @@ func consoleCSS(branding *Object) string {
 	if themeMode := normalizeThemeMode(get("themeMode")); themeMode == "custom" {
 		out.WriteString(customShadesCSS(get("colors")))
 	} else {
-		out.WriteString(brandAccentCSS(themeMode, get("colors")))
+		out.WriteString(brandAccentCSS(themeMode, get("colors"), surfaces))
 	}
 
 	if font, ok := get("fontBody").(string); ok && trim(font) != "" {
@@ -556,7 +633,7 @@ func (s *Service) GenerateThemeCSS() (css string, err error) {
 	out.WriteString(semanticAliasCSS(themeMode))
 	out.WriteString(glassCSS(branding, themeMode, colors))
 	out.WriteString(backgroundCSS(branding))
-	out.WriteString(consoleCSS(branding))
+	out.WriteString(consoleCSS(branding, s.accentSurfaces()))
 	if custom := sanitizeCustomCSS(property(branding, "customCss")); trim(custom) != "" {
 		out.WriteString("\n/* --- custom branding CSS --- */\n" + custom + "\n")
 	}

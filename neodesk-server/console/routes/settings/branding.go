@@ -51,7 +51,7 @@ func (h *handlers) model(r *http.Request) (flat, model, readability *branding.Ob
 	if model, err = h.d.Branding.GetAppearanceModel(flat); err != nil {
 		return nil, nil, nil, err
 	}
-	if readability, err = h.d.Branding.AssessAppearanceReadability(flat); err != nil {
+	if readability, err = h.d.Branding.SettingsReadability(flat); err != nil {
 		return nil, nil, nil, err
 	}
 	return flat, model, readability, nil
