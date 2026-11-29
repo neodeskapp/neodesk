@@ -411,6 +411,7 @@
 							<MenuChoice
 								kind="checkbox"
 								checked={s?.viewOnly ?? false}
+								icon="visibility"
 								disabled={!(s?.allowed.keyboard ?? true)}
 								hint={tf('remote_viewer.view_only_hint', 'See the screen without controlling it')}
 								onselect={() => viewer.toggleViewOnly()}>{tf('remote.view_only', 'View only')}</MenuChoice
@@ -418,6 +419,7 @@
 							<MenuChoice
 								kind="checkbox"
 								checked={s?.toggles.blockInput ?? false}
+								icon="block"
 								hint={tf(
 									'remote_viewer.block_input_hint',
 									"People at the device can't use their mouse or keyboard"
@@ -429,6 +431,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.privacy ?? false}
+							icon="visibility_off"
 							hint={tf('remote_viewer.privacy_hint', 'The screen at the device goes dark while you work')}
 							onselect={() => viewer.setToggle('privacy', !(s?.toggles.privacy ?? false))}
 							>{tf('remote.privacy_mode', 'Privacy mode')}</MenuChoice
@@ -436,6 +439,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={recording}
+							icon="fiber_manual_record"
 							hint={tf('remote_viewer.record_hint', 'Saves a video of this session')}
 							onselect={() => viewer.toggleRecording()}
 							>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
@@ -443,6 +447,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.disableClipboard ?? false}
+							icon="content_paste_off"
 							hint={tf('remote_viewer.clipboard_off_hint', 'Copy and paste between the two computers stops')}
 							onselect={() => viewer.setToggle('disableClipboard', !(s?.toggles.disableClipboard ?? false))}
 							>{tf('remote.disable_clipboard', 'Disable clipboard')}</MenuChoice
@@ -450,6 +455,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.lockAfter ?? false}
+							icon="lock"
 							hint={tf('remote_viewer.lock_after_hint', 'The device locks when you disconnect')}
 							onselect={() => viewer.setToggle('lockAfter', !(s?.toggles.lockAfter ?? false))}
 							>{tf('remote.lock_after_session', 'Lock after session')}</MenuChoice
