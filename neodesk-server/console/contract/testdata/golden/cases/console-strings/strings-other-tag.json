@@ -1638,6 +1638,35 @@
       "widgets": "Widgets",
       "widgets_heading": "Werte und Steuerungen"
      },
+     "channels": {
+      "msg": {
+       "alert_acknowledged": "Alarm bestätigt: {subject}",
+       "alert_raised": "Alarm: {subject}",
+       "chat_waiting": "Jemand wartet im Chat",
+       "device_deleted": "{device} wurde gelöscht",
+       "device_id_changed": "Geräte-ID von {old} zu {new} geändert",
+       "device_join_requested": "{device} möchte beitreten",
+       "device_offline": "{device} ist offline",
+       "device_online": "{device} ist online",
+       "help_request_closed": "Hilfeanfrage von {device} geschlossen",
+       "help_request_opened": "Hilfeanfrage von {device}",
+       "label_by": "Von",
+       "label_from": "Von wem",
+       "open": "In {server} öffnen",
+       "quick_support_feedback": "Rückmeldung zum Schnellsupport für {subject}",
+       "session_ended": "Fernsitzung zu {device} beendet",
+       "session_started": "Fernsitzung zu {device} gestartet",
+       "test": "Test von {server}",
+       "test_text": "Dies ist eine Testnachricht für den Kanal {name}. Alarme und andere Ereignisse kommen hier an.",
+       "ticket_changed": "Ticket #{id} geändert: {subject}",
+       "ticket_closed": "Ticket #{id} geschlossen: {subject}",
+       "ticket_commented": "Neuer Kommentar zu Ticket #{id}: {subject}",
+       "ticket_created": "Neues Ticket #{id}: {subject}",
+       "unknown_device": "Ein unbekanntes Gerät",
+       "workflow_alert": "Workflow-Alarm: {subject}",
+       "workflow_message": "Nachricht vom Workflow {subject}"
+      }
+     },
      "chart": {
       "role": "Diagramm",
       "show_table": "Zahlen anzeigen",
