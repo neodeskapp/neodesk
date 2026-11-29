@@ -39,6 +39,7 @@
    "body": {
     "kind": "json",
     "json": {
+     "can_record": true,
      "device_id": "900100001",
      "may_record": true,
      "mode": "on_request",
