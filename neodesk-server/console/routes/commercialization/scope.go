@@ -365,14 +365,17 @@ func withoutParameter(query, name string) string {
 // minutes). An account limited to some devices gets 403 for a session
 // of a device outside them.
 func (h *handlers) sessionDetail(w http.ResponseWriter, r *http.Request) {
-	plain := h.pass(http.MethodGet, "/billing/sessions/{sessionId}")
+	apiPath := goapipath.PathOf(r, "/billing/sessions/{sessionId}")
+	plain := func(w http.ResponseWriter, r *http.Request) {
+		goapipath.ProxyToGo(h.api, w, r, http.MethodGet, apiPath)
+	}
 	scope, err := h.scope(r)
 	if err != nil {
 		h.log.Error("Billing device scope error:", err)
 		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 		return
 	}
-	if _, err := goapipath.PathOf(r, "/billing/sessions/{sessionId}")(); err != nil || scope.Unlimited() {
+	if _, err := apiPath(); err != nil || scope.Unlimited() {
 		plain(w, r)
 		return
 	}

@@ -10444,6 +10444,10 @@
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
   {
+   "route": "POST /api/billing/activity",
+   "reason": "The controlled device reports its stretches without input for billing; only the NeoDesk client sends it, checked by the device id and uuid."
+  },
+  {
    "route": "POST /api/audit/conn",
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
