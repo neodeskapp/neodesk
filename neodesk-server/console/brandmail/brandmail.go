@@ -31,6 +31,7 @@ import (
 	"sync"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/message"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 )
 
 // DefaultServer is the server's name until an admin gives it another.
@@ -56,6 +57,10 @@ type Branding struct {
 	// Contact is who runs the server, as the admin wrote it in the mail
 	// settings; empty fields are left out of the footer.
 	Contact Contact
+	// PoweredBy puts the "Powered by NeoDesk" badge under the footer, as
+	// an image in the HTML part and as a line in the text part. It is the
+	// branding service's answer: on for a server in custom branding mode.
+	PoweredBy bool
 }
 
 // Contact is who runs a server and how to reach them.
@@ -237,6 +242,9 @@ const (
 	cidLogoLight = "logo-light@neodesk"
 	cidLogoDark  = "logo-dark@neodesk"
 	cidLogoOwn   = "logo@server"
+	// the "Powered by NeoDesk" badge under the footer
+	cidBadgeLight = "powered-by-light@neodesk"
+	cidBadgeDark  = "powered-by-dark@neodesk"
 )
 
 func readLogo(name string) []byte {
@@ -258,6 +266,8 @@ const (
 var (
 	plateOnce sync.Once
 	plateData []byte
+	badgeOnce sync.Once
+	badgeData []byte
 )
 
 // platedLogo is NeoDesk's light logo on an opaque white plate. The light
@@ -268,11 +278,24 @@ var (
 // own white. The artwork is drawn on the plate pixel for pixel, not
 // changed.
 func platedLogo() []byte {
-	plateOnce.Do(func() {
-		art, err := png.Decode(bytes.NewReader(readLogo("logo/logo-on-light-64h.png")))
-		if err != nil {
-			panic("brandmail: embedded logo is no PNG")
-		}
+	plateOnce.Do(func() { plateData = plated(readLogo("logo/logo-on-light-64h.png")) })
+	return plateData
+}
+
+// platedBadge is the light "Powered by NeoDesk" badge on the same plate,
+// for the same reason: its wordmark is dark on a transparent ground.
+func platedBadge() []byte {
+	badgeOnce.Do(func() { badgeData = plated(poweredby.LightPNG) })
+	return badgeData
+}
+
+// plated draws a PNG on an opaque white plate with platePad around it.
+func plated(source []byte) []byte {
+	art, err := png.Decode(bytes.NewReader(source))
+	if err != nil {
+		panic("brandmail: embedded logo is no PNG")
+	}
+	{
 		b := art.Bounds()
 		w, h := b.Dx()+2*platePad, b.Dy()+2*platePad
 		out := image.NewNRGBA(image.Rect(0, 0, w, h))
@@ -293,9 +316,8 @@ func platedLogo() []byte {
 		if err := png.Encode(&buf, out); err != nil {
 			panic("brandmail: " + err.Error())
 		}
-		plateData = buf.Bytes()
-	})
-	return plateData
+		return buf.Bytes()
+	}
 }
 
 // logoKinds says how a mail shows the server.
@@ -348,8 +370,22 @@ func ownLogoSize(b Branding) (w, h int) {
 
 // Inline are the images a mail's HTML shows by Content-ID: NeoDesk's logo
 // for light mode on its plate and for dark mode, or its mark for both
-// when the server has a name of its own, or the logo the admin uploaded.
+// when the server has a name of its own, or the logo the admin uploaded;
+// and with PoweredBy the badge for light mode on its plate and for dark
+// mode.
 func Inline(b Branding) []message.Inline {
+	images := headerImages(b)
+	if b.PoweredBy {
+		images = append(images,
+			message.Inline{ID: cidBadgeLight, ContentType: "image/png", Filename: "powered-by-neodesk.png", Data: platedBadge()},
+			message.Inline{ID: cidBadgeDark, ContentType: "image/png", Filename: "powered-by-neodesk-dark.png", Data: poweredby.DarkPNG},
+		)
+	}
+	return images
+}
+
+// headerImages are the images of a mail's header.
+func headerImages(b Branding) []message.Inline {
 	switch kindOf(b) {
 	case logoOwn:
 		ext := map[string]string{"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif"}[b.LogoType]

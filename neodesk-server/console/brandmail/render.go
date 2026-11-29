@@ -9,6 +9,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/message"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 )
 
 // Translate gives the text of a language key with its {name}
@@ -193,6 +194,20 @@ func (r renderer) linkHint() string { return r.m.T("mail.link_hint", nil) }
 
 func (r renderer) unsubscribeText() string { return r.m.T("mail.unsubscribe", nil) }
 
+// poweredByLabel is "Powered by NeoDesk" in the mail's language: the
+// badge's alternative text and the words of its text form. The image
+// itself stays English.
+func (r renderer) poweredByLabel() string {
+	if label := r.m.T(poweredby.LabelKey, nil); label != "" && label != poweredby.LabelKey {
+		return label
+	}
+	return poweredby.Label
+}
+
+// badgeGap is the space between the footer's last line and the badge: a
+// little more than the clear space the badge needs.
+const badgeGap = 24
+
 // text is the plain text part: everything the HTML says, in the same
 // order, with the link written out.
 func (r renderer) text() string {
@@ -244,6 +259,9 @@ func (r renderer) text() string {
 	if r.unsubscribe != "" {
 		foot = append(foot, r.unsubscribeText()+": "+r.unsubscribe)
 	}
+	if r.b.PoweredBy {
+		foot = append(foot, "", poweredby.Text(r.poweredByLabel()))
+	}
 	text := strings.Join(parts, "\n\n")
 	if len(foot) > 0 {
 		text += "\n\n-- \n" + strings.Join(foot, "\n")
@@ -280,6 +298,7 @@ func darkStyle(d Palette) string {
 ` + bg + `.nd-dark { display: block !important; max-height: none !important; overflow: visible !important; }
 ` + bg + `.nd-dark-logo { width: 136px !important; height: 32px !important; }
 ` + bg + `.nd-dark-mark { width: 32px !important; height: 32px !important; }
+` + bg + `.nd-dark-badge { width: ` + strconv.Itoa(poweredby.Width) + `px !important; height: ` + strconv.Itoa(poweredby.Height) + `px !important; margin-top: ` + strconv.Itoa(badgeGap) + `px !important; }
 `
 	}
 	return `:root { color-scheme: light dark; supported-color-schemes: light dark; }
@@ -452,6 +471,19 @@ func (r renderer) html() string {
 	}
 	if r.unsubscribe != "" {
 		w(`<p class="nd-muted" style="margin: 6px 0 0 0; `, font, ` `, footStyle, `"><a class="nd-link" href="`, esc(r.unsubscribe), `" target="_blank" style="`, linkStyle, `">`, esc(r.unsubscribeText()), `</a></p>`)
+	}
+	// The badge under the footer: the logo's own colours, light on its
+	// plate and dark for dark mode, with clear space around it and nothing
+	// drawn behind it. The plate is 8 pixels wider on each side than the
+	// artwork, so the light image is pulled out by that much.
+	if b.PoweredBy {
+		alt := esc(r.poweredByLabel())
+		altFont := font + " font-size: 13px; line-height: 1.5; color: " + l.Muted + ";"
+		pw, ph := strconv.Itoa(poweredby.Width+16), strconv.Itoa(poweredby.Height+16)
+		w(`<a class="nd-badge nd-muted" href="`, poweredby.URL, `" target="_blank" style="display: inline-block; text-decoration: none; `, altFont, `">`)
+		w(`<img class="nd-light" src="cid:`, cidBadgeLight, `" alt="`, alt, `" width="`, pw, `" height="`, ph, `" style="display: block; width: `, pw, `px; height: `, ph, `px; margin: `, strconv.Itoa(badgeGap-8), `px -8px -8px -8px; border: 0; `, altFont, `">`)
+		w(`<!--[if !mso]><!--><img class="nd-dark nd-dark-badge" src="cid:`, cidBadgeDark, `" alt="`, alt, `" width="`, strconv.Itoa(poweredby.Width), `" height="`, strconv.Itoa(poweredby.Height), `" style="display: none; width: 0; height: 0; max-height: 0; overflow: hidden; border: 0;"><!--<![endif]-->`)
+		w(`</a>`)
 	}
 	w(`</td></tr></table></td></tr>`)
 
