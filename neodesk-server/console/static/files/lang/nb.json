@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Ikke tatt opp: datamaskinen tillater ikke opptak",
     "guest_record": "Ta opp øktene fra denne lenken",
     "guest_record_hint": "Der en enhet tas opp på forespørsel. Enheter som alltid tas opp, tas opp uansett; gjesten får vite det før økten starter."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Varsel: {subject}",
+      "alert_acknowledged": "Varsel bekreftet: {subject}",
+      "device_online": "{device} er tilkoblet",
+      "device_offline": "{device} er frakoblet",
+      "device_deleted": "{device} ble slettet",
+      "device_id_changed": "Enhets-ID endret fra {old} til {new}",
+      "device_join_requested": "{device} ber om å bli med",
+      "help_request_opened": "Forespørsel om hjelp fra {device}",
+      "help_request_closed": "Forespørsel om hjelp fra {device} lukket",
+      "ticket_created": "Ny sak nr. {id}: {subject}",
+      "ticket_changed": "Sak nr. {id} endret: {subject}",
+      "ticket_commented": "Ny kommentar på sak nr. {id}: {subject}",
+      "ticket_closed": "Sak nr. {id} lukket: {subject}",
+      "session_started": "Fjernøkt til {device} startet",
+      "session_ended": "Fjernøkt til {device} avsluttet",
+      "quick_support_feedback": "Tilbakemelding på hurtigstøtte for {subject}",
+      "chat_waiting": "Noen venter i chatten",
+      "workflow_alert": "Varsel fra arbeidsflyt: {subject}",
+      "workflow_message": "Melding fra arbeidsflyten {subject}",
+      "test": "Test fra {server}",
+      "test_text": "Dette er en testmelding for kanalen {name}. Varsler og andre hendelser kommer hit.",
+      "open": "Åpne i {server}",
+      "unknown_device": "En ukjent enhet",
+      "label_by": "Av",
+      "label_from": "Fra"
+    }
   }
 }

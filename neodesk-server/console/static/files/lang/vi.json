@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Không được ghi: máy tính không cho phép ghi lại",
     "guest_record": "Ghi lại các phiên của liên kết này",
     "guest_record_hint": "Khi thiết bị được ghi khi yêu cầu. Thiết bị luôn được ghi vẫn được ghi; khách được báo trước khi phiên bắt đầu."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Cảnh báo: {subject}",
+      "alert_acknowledged": "Đã xác nhận cảnh báo: {subject}",
+      "device_online": "{device} đang trực tuyến",
+      "device_offline": "{device} đang ngoại tuyến",
+      "device_deleted": "Đã xóa {device}",
+      "device_id_changed": "ID thiết bị đã đổi từ {old} thành {new}",
+      "device_join_requested": "{device} yêu cầu tham gia",
+      "help_request_opened": "Yêu cầu trợ giúp từ {device}",
+      "help_request_closed": "Đã đóng yêu cầu trợ giúp từ {device}",
+      "ticket_created": "Phiếu mới #{id}: {subject}",
+      "ticket_changed": "Phiếu #{id} đã thay đổi: {subject}",
+      "ticket_commented": "Bình luận mới trên phiếu #{id}: {subject}",
+      "ticket_closed": "Phiếu #{id} đã đóng: {subject}",
+      "session_started": "Đã bắt đầu phiên từ xa tới {device}",
+      "session_ended": "Phiên từ xa tới {device} đã kết thúc",
+      "quick_support_feedback": "Phản hồi hỗ trợ nhanh cho {subject}",
+      "chat_waiting": "Có người đang chờ trong cuộc trò chuyện",
+      "workflow_alert": "Cảnh báo quy trình: {subject}",
+      "workflow_message": "Tin nhắn từ quy trình {subject}",
+      "test": "Thử nghiệm từ {server}",
+      "test_text": "Đây là tin nhắn thử nghiệm cho kênh {name}. Cảnh báo và các sự kiện khác sẽ đến đây.",
+      "open": "Mở trong {server}",
+      "unknown_device": "Một thiết bị không xác định",
+      "label_by": "Bởi",
+      "label_from": "Từ"
+    }
   }
 }

@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Inte inspelad: datorn tillåter inte inspelning",
     "guest_record": "Spela in sessionerna för den här länken",
     "guest_record_hint": "Där en enhet spelas in på begäran. Enheter som alltid spelas in spelas in ändå; gästen får veta det innan sessionen startar."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Larm: {subject}",
+      "alert_acknowledged": "Larm kvitterat: {subject}",
+      "device_online": "{device} är online",
+      "device_offline": "{device} är offline",
+      "device_deleted": "{device} togs bort",
+      "device_id_changed": "Enhets-ID ändrat från {old} till {new}",
+      "device_join_requested": "{device} vill ansluta",
+      "help_request_opened": "Hjälpförfrågan från {device}",
+      "help_request_closed": "Hjälpförfrågan från {device} stängd",
+      "ticket_created": "Nytt ärende nr {id}: {subject}",
+      "ticket_changed": "Ärende nr {id} ändrat: {subject}",
+      "ticket_commented": "Ny kommentar på ärende nr {id}: {subject}",
+      "ticket_closed": "Ärende nr {id} stängt: {subject}",
+      "session_started": "Fjärrsession till {device} startad",
+      "session_ended": "Fjärrsession till {device} avslutad",
+      "quick_support_feedback": "Återkoppling på snabbsupport för {subject}",
+      "chat_waiting": "Någon väntar i chatten",
+      "workflow_alert": "Larm från arbetsflöde: {subject}",
+      "workflow_message": "Meddelande från arbetsflödet {subject}",
+      "test": "Test från {server}",
+      "test_text": "Det här är ett testmeddelande för kanalen {name}. Larm och andra händelser kommer hit.",
+      "open": "Öppna i {server}",
+      "unknown_device": "En okänd enhet",
+      "label_by": "Av",
+      "label_from": "Från"
+    }
   }
 }

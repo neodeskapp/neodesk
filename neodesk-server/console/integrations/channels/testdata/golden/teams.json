@@ -1,0 +1,63 @@
+{
+  "body": {
+    "attachments": [
+      {
+        "content": {
+          "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+          "actions": [
+            {
+              "title": "Open in Fernhill Desk",
+              "type": "Action.OpenUrl",
+              "url": "https://desk.example/devices?open=123456789"
+            }
+          ],
+          "body": [
+            {
+              "color": "Attention",
+              "size": "Medium",
+              "text": "Alert: CPU above 90 %",
+              "type": "TextBlock",
+              "weight": "Bolder",
+              "wrap": true
+            },
+            {
+              "text": "CPU is at 97 % \u003c!channel\u003e \\*now\\* \\[link\\](https://evil.example) @everyone",
+              "type": "TextBlock",
+              "wrap": true
+            },
+            {
+              "facts": [
+                {
+                  "title": "Device",
+                  "value": "PC-7 (123456789)"
+                },
+                {
+                  "title": "Severity",
+                  "value": "Critical"
+                }
+              ],
+              "type": "FactSet"
+            },
+            {
+              "isSubtle": true,
+              "size": "Small",
+              "text": "Fernhill Desk, 3 December 2026, 01:12 CET",
+              "type": "TextBlock",
+              "wrap": true
+            }
+          ],
+          "type": "AdaptiveCard",
+          "version": "1.4"
+        },
+        "contentType": "application/vnd.microsoft.card.adaptive",
+        "contentUrl": null
+      }
+    ],
+    "type": "message"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "method": "POST",
+  "url": "https://prod.westeurope.logic.example/workflows/abc/triggers/manual/paths/invoke?sig=teamssecret"
+}

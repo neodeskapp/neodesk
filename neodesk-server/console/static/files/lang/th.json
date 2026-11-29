@@ -11897,5 +11897,34 @@
     "state_unrecorded": "ไม่ได้บันทึก: คอมพิวเตอร์ไม่อนุญาตให้บันทึก",
     "guest_record": "บันทึกเซสชันของลิงก์นี้",
     "guest_record_hint": "เมื่ออุปกรณ์ถูกบันทึกตามคำขอ อุปกรณ์ที่ถูกบันทึกเสมอจะถูกบันทึกอยู่แล้ว และแขกจะได้รับแจ้งก่อนเริ่มเซสชัน"
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "การแจ้งเตือน: {subject}",
+      "alert_acknowledged": "รับทราบการแจ้งเตือนแล้ว: {subject}",
+      "device_online": "{device} ออนไลน์อยู่",
+      "device_offline": "{device} ออฟไลน์อยู่",
+      "device_deleted": "ลบ {device} แล้ว",
+      "device_id_changed": "รหัสอุปกรณ์เปลี่ยนจาก {old} เป็น {new}",
+      "device_join_requested": "{device} ขอเข้าร่วม",
+      "help_request_opened": "คำขอความช่วยเหลือจาก {device}",
+      "help_request_closed": "ปิดคำขอความช่วยเหลือจาก {device} แล้ว",
+      "ticket_created": "ตั๋วใหม่ #{id}: {subject}",
+      "ticket_changed": "ตั๋ว #{id} มีการเปลี่ยนแปลง: {subject}",
+      "ticket_commented": "ความคิดเห็นใหม่ในตั๋ว #{id}: {subject}",
+      "ticket_closed": "ปิดตั๋ว #{id} แล้ว: {subject}",
+      "session_started": "เริ่มเซสชันระยะไกลไปยัง {device} แล้ว",
+      "session_ended": "เซสชันระยะไกลไปยัง {device} สิ้นสุดแล้ว",
+      "quick_support_feedback": "ความคิดเห็นเกี่ยวกับการสนับสนุนด่วนสำหรับ {subject}",
+      "chat_waiting": "มีคนรออยู่ในแชต",
+      "workflow_alert": "การแจ้งเตือนจากเวิร์กโฟลว์: {subject}",
+      "workflow_message": "ข้อความจากเวิร์กโฟลว์ {subject}",
+      "test": "การทดสอบจาก {server}",
+      "test_text": "นี่คือข้อความทดสอบสำหรับช่องทาง {name} การแจ้งเตือนและเหตุการณ์อื่น ๆ จะมาถึงที่นี่",
+      "open": "เปิดใน {server}",
+      "unknown_device": "อุปกรณ์ที่ไม่รู้จัก",
+      "label_by": "โดย",
+      "label_from": "จาก"
+    }
   }
 }

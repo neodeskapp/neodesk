@@ -11891,5 +11891,34 @@
     "state_unrecorded": "Niet opgenomen: de computer staat opnemen niet toe",
     "guest_record": "De sessies van deze link opnemen",
     "guest_record_hint": "Waar een apparaat op verzoek wordt opgenomen. Apparaten die altijd worden opgenomen, worden hoe dan ook opgenomen; de gast hoort het voordat de sessie start."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Melding: {subject}",
+      "alert_acknowledged": "Melding bevestigd: {subject}",
+      "device_online": "{device} is online",
+      "device_offline": "{device} is offline",
+      "device_deleted": "{device} is verwijderd",
+      "device_id_changed": "Apparaat-ID gewijzigd van {old} naar {new}",
+      "device_join_requested": "{device} wil deelnemen",
+      "help_request_opened": "Hulpverzoek van {device}",
+      "help_request_closed": "Hulpverzoek van {device} gesloten",
+      "ticket_created": "Nieuw ticket #{id}: {subject}",
+      "ticket_changed": "Ticket #{id} gewijzigd: {subject}",
+      "ticket_commented": "Nieuwe reactie op ticket #{id}: {subject}",
+      "ticket_closed": "Ticket #{id} gesloten: {subject}",
+      "session_started": "Externe sessie met {device} gestart",
+      "session_ended": "Externe sessie met {device} beëindigd",
+      "quick_support_feedback": "Feedback op snelle ondersteuning voor {subject}",
+      "chat_waiting": "Iemand wacht in de chat",
+      "workflow_alert": "Workflowmelding: {subject}",
+      "workflow_message": "Bericht van de workflow {subject}",
+      "test": "Test van {server}",
+      "test_text": "Dit is een testbericht voor het kanaal {name}. Meldingen en andere gebeurtenissen komen hier binnen.",
+      "open": "Openen in {server}",
+      "unknown_device": "Een onbekend apparaat",
+      "label_by": "Door",
+      "label_from": "Van"
+    }
   }
 }

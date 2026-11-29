@@ -11897,5 +11897,34 @@
     "state_unrecorded": "Ei tallennettu: tietokone ei salli tallennusta",
     "guest_record": "Tallenna tämän linkin istunnot",
     "guest_record_hint": "Kun laite tallennetaan pyynnöstä. Aina tallennettavat laitteet tallennetaan joka tapauksessa; vieras saa tietää sen ennen istunnon alkua."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Hälytys: {subject}",
+      "alert_acknowledged": "Hälytys kuitattu: {subject}",
+      "device_online": "{device} on verkossa",
+      "device_offline": "{device} on offline-tilassa",
+      "device_deleted": "{device} poistettiin",
+      "device_id_changed": "Laitteen tunnus muutettu: {old} → {new}",
+      "device_join_requested": "{device} pyytää liittymistä",
+      "help_request_opened": "Avunpyyntö laitteelta {device}",
+      "help_request_closed": "Avunpyyntö laitteelta {device} suljettu",
+      "ticket_created": "Uusi tiketti nro {id}: {subject}",
+      "ticket_changed": "Tikettiä nro {id} muutettu: {subject}",
+      "ticket_commented": "Uusi kommentti tikettiin nro {id}: {subject}",
+      "ticket_closed": "Tiketti nro {id} suljettu: {subject}",
+      "session_started": "Etäistunto laitteeseen {device} aloitettu",
+      "session_ended": "Etäistunto laitteeseen {device} päättyi",
+      "quick_support_feedback": "Pikatuen palaute: {subject}",
+      "chat_waiting": "Joku odottaa chatissa",
+      "workflow_alert": "Työnkulun hälytys: {subject}",
+      "workflow_message": "Viesti työnkulusta {subject}",
+      "test": "Testi palvelimelta {server}",
+      "test_text": "Tämä on testiviesti kanavalle {name}. Hälytykset ja muut tapahtumat saapuvat tänne.",
+      "open": "Avaa palvelussa {server}",
+      "unknown_device": "Tuntematon laite",
+      "label_by": "Tekijä",
+      "label_from": "Lähettäjä"
+    }
   }
 }

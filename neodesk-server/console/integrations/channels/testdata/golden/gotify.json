@@ -1,0 +1,23 @@
+{
+  "body": {
+    "extras": {
+      "client::display": {
+        "contentType": "text/plain"
+      },
+      "client::notification": {
+        "click": {
+          "url": "https://desk.example/devices?open=123456789"
+        }
+      }
+    },
+    "message": "CPU is at 97 % \u003c!channel\u003e *now* [link](https://evil.example) @everyone\nDevice: PC-7 (123456789)\nSeverity: Critical\nFernhill Desk, 3 December 2026, 01:12 CET",
+    "priority": 8,
+    "title": "Alert: CPU above 90 %"
+  },
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Gotify-Key": "AGotifyAppToken"
+  },
+  "method": "POST",
+  "url": "https://gotify.example.com/push/message"
+}

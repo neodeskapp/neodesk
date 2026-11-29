@@ -11891,5 +11891,34 @@
     "state_unrecorded": "Non registrata: il computer non consente la registrazione",
     "guest_record": "Registra le sessioni di questo link",
     "guest_record_hint": "Dove un dispositivo viene registrato su richiesta. I dispositivi registrati sempre lo sono comunque; l'ospite viene avvisato prima che la sessione inizi."
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "Avviso: {subject}",
+      "alert_acknowledged": "Avviso confermato: {subject}",
+      "device_online": "{device} è online",
+      "device_offline": "{device} è offline",
+      "device_deleted": "{device} è stato eliminato",
+      "device_id_changed": "ID del dispositivo cambiato da {old} a {new}",
+      "device_join_requested": "{device} chiede di unirsi",
+      "help_request_opened": "Richiesta di aiuto da {device}",
+      "help_request_closed": "Richiesta di aiuto da {device} chiusa",
+      "ticket_created": "Nuovo ticket n. {id}: {subject}",
+      "ticket_changed": "Ticket n. {id} modificato: {subject}",
+      "ticket_commented": "Nuovo commento sul ticket n. {id}: {subject}",
+      "ticket_closed": "Ticket n. {id} chiuso: {subject}",
+      "session_started": "Sessione remota verso {device} avviata",
+      "session_ended": "Sessione remota verso {device} terminata",
+      "quick_support_feedback": "Riscontro sul supporto rapido per {subject}",
+      "chat_waiting": "Qualcuno è in attesa nella chat",
+      "workflow_alert": "Avviso del flusso di lavoro: {subject}",
+      "workflow_message": "Messaggio dal flusso di lavoro {subject}",
+      "test": "Prova da {server}",
+      "test_text": "Questo è un messaggio di prova per il canale {name}. Gli avvisi e gli altri eventi arrivano qui.",
+      "open": "Apri in {server}",
+      "unknown_device": "Un dispositivo sconosciuto",
+      "label_by": "Da",
+      "label_from": "Da chi"
+    }
   }
 }

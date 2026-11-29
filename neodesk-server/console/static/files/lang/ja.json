@@ -11891,5 +11891,34 @@
     "state_unrecorded": "録画なし: コンピューターが録画を許可していません",
     "guest_record": "このリンクのセッションを録画する",
     "guest_record_hint": "デバイスがリクエスト時に録画される場合。常に録画されるデバイスはいずれにしても録画されます。ゲストにはセッション開始前に通知されます。"
+  },
+  "channels": {
+    "msg": {
+      "alert_raised": "アラート: {subject}",
+      "alert_acknowledged": "アラートを確認済み: {subject}",
+      "device_online": "{device} がオンラインになりました",
+      "device_offline": "{device} がオフラインになりました",
+      "device_deleted": "{device} が削除されました",
+      "device_id_changed": "デバイス ID が {old} から {new} に変更されました",
+      "device_join_requested": "{device} が参加を求めています",
+      "help_request_opened": "{device} からのヘルプ依頼",
+      "help_request_closed": "{device} からのヘルプ依頼をクローズしました",
+      "ticket_created": "新しいチケット #{id}: {subject}",
+      "ticket_changed": "チケット #{id} が変更されました: {subject}",
+      "ticket_commented": "チケット #{id} に新しいコメント: {subject}",
+      "ticket_closed": "チケット #{id} をクローズしました: {subject}",
+      "session_started": "{device} へのリモートセッションを開始しました",
+      "session_ended": "{device} へのリモートセッションが終了しました",
+      "quick_support_feedback": "{subject} へのクイックサポートのフィードバック",
+      "chat_waiting": "チャットで待っている人がいます",
+      "workflow_alert": "ワークフローのアラート: {subject}",
+      "workflow_message": "ワークフロー {subject} からのメッセージ",
+      "test": "{server} からのテスト",
+      "test_text": "これはチャンネル {name} のテストメッセージです。アラートやその他のイベントはここに届きます。",
+      "open": "{server} で開く",
+      "unknown_device": "不明なデバイス",
+      "label_by": "実行者",
+      "label_from": "接続元"
+    }
   }
 }

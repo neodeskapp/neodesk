@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"io/fs"
 	"net/http"
@@ -515,6 +516,18 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			}
 		},
 		Logger: s.deps.Log.Child("INTEGRATIONS"),
+		// the name people gave the console (Branding), as the mails say it
+		ServerName: func() string { return brandmail.Of(s.deps.Branding).Name() },
+	})
+	// The notification channels: Slack, Teams, Discord, ntfy, Gotify, Pushover
+	channels.Register(channels.Options{
+		Texts: func() *i18n.Bundle {
+			if s.deps.I18n == nil {
+				return nil
+			}
+			return s.deps.I18n.Bundle
+		},
+		Guard: s.deps.Integrations.Guard,
 	})
 	s.jobs.Add("integrations", s.deps.Integrations.Run)
 	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
