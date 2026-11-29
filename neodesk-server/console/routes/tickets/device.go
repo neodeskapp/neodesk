@@ -3,6 +3,7 @@ package tickets
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -269,6 +270,7 @@ func (h *handlers) createFromAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.log.Info("#" + number(id) + " created by agent " + device + ": " + title)
+	h.emit(r, integrations.TicketCreated, id.Value(), originDevice, nil)
 	kit.JSON(w, r, http.StatusCreated, agentCreated{Success: true, TicketID: id, Ticket: out[0]})
 }
 
@@ -450,6 +452,9 @@ func (h *handlers) commentFromAgent(w http.ResponseWriter, r *http.Request) {
 			out = h.deviceCommentOf(r.Context(), t, c)
 		}
 	}
+	h.emit(r, integrations.TicketCommented, t.id(), originDevice, map[string]any{
+		"comment": map[string]any{"id": number(id), "author": agentName(device), "body": content, "internal": false},
+	})
 	kit.JSON(w, r, http.StatusCreated, deviceCommented{Success: true, Comment: out})
 }
 

@@ -1,0 +1,57 @@
+// Package integrations is the event core of NeoDesk's outgoing
+// integrations: webhooks here, and the notification channels, ticket
+// sync and inventory sync built on top of it.
+//
+// # Events and the queue
+//
+// Something that happened is an Event (events.go lists the types). The
+// console's own code calls Service.Emit (alerts, tickets, chat, quick
+// support feedback); Service.Bridge takes what the signal and API
+// servers publish on the in-process events.Bus (devices online and
+// offline, join requests, help requests, remote sessions). Emit writes
+// the event into integration_events, so a restart loses nothing that was
+// emitted. It works the same on SQLite and PostgreSQL.
+//
+// Service.Run (on every instance of a cluster) hands each new event to
+// every Sink once: a sink names the targets that want it and the service
+// writes one row per target into integration_deliveries. Rows are
+// claimed in the database (state and claimed_ms for events, locked_until_ms
+// and locked_by for deliveries), and a unique index on sink, target and
+// event keeps an event from reaching a target twice.
+//
+// # Deliveries
+//
+// A delivery is attempted until it succeeds, up to MaxAttempts times, with
+// Backoff between attempts (30 s doubling to 6 h, 20 % jitter; a
+// Retry-After answer can ask for longer). Each attempt records the HTTP
+// status, the start of the answer (ExcerptBytes) and the error; the rows
+// are the delivery log the console shows, kept for 30 days. Redeliver
+// queues one again. A target that fails DisableAfterFailures times in a
+// row over at least DisableAfterTime, or answers 410 Gone, is switched off
+// with an audit entry and a notice in the console.
+//
+// The sink of the targets table ("endpoints") delivers webhooks and the
+// notification channels. A webhook gets the JSON Payload (version,
+// delivery id, event, server) as a POST with the headers X-NeoDesk-Event,
+// X-NeoDesk-Delivery, X-NeoDesk-Timestamp and X-NeoDesk-Signature: Sign,
+// an HMAC-SHA256 keyed with the webhook's secret over the timestamp, a dot
+// and the body. Notification channels are Presets that turn the payload
+// into a chat message (RegisterPreset); other connectors register a Sink.
+//
+// # Secrets
+//
+// Signing secrets, custom headers and a preset's tokens are sealed with
+// the Box (AES-256-GCM, a key file of its own next to the server's keys,
+// bound to the target and field) and answered masked (Mask). A mask sent
+// back keeps the stored value. The backup holds the sealed values without
+// the key file. Nothing here logs a secret; errors of requests leave the
+// address out, because a query can hold a token.
+//
+// # Outgoing addresses
+//
+// Every connection goes through the Guard: loopback, link-local,
+// multicast, unspecified and the cloud metadata addresses are refused,
+// checked on the address the dialer connects to, so redirects and names
+// that resolve elsewhere are covered. Private ranges are allowed.
+// Connectors that speak something other than HTTP use Guard.DialContext.
+package integrations
