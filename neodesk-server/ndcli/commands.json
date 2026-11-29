@@ -162,7 +162,7 @@
   },
   {
    "name": "remote-targets",
-   "summary": "RDP, VNC and SSH targets"
+   "summary": "RDP and VNC targets"
   },
   {
    "name": "reports",
@@ -5538,7 +5538,7 @@
   },
   {
    "name": "remote-targets create",
-   "summary": "Add an RDP, VNC or SSH target.",
+   "summary": "Add an RDP or VNC target.",
    "route": "POST /api/remote-targets",
    "permission": "remote_target.edit",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
