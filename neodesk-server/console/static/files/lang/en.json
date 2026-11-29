@@ -1989,7 +1989,14 @@
             "picture_kb": "Picture, {kb} KB",
             "website_help": "A full address, for example https://example.com.",
             "console_preview": "Console preview",
-            "client_preview": "Client app preview"
+            "client_preview": "Client app preview",
+            "product_name_help": "Shown in the console, in mails, on the pages your customers see and in the desktop client. Empty uses NeoDesk.",
+            "client_name_differs": "Desktop clients still show \"{name}\" until you save a name here.",
+            "client_accent_differs": "Desktop clients still use {color} until you save an accent color here.",
+            "accent_help": "Buttons, links and highlights in the console, the mails and the desktop client. Empty uses the NeoDesk colors. More colors are on the Appearance tab.",
+            "picture_type": "Pick a file of one of these types: {types}.",
+            "refused_mode": "Choose NeoDesk or \"Your own branding\" as the branding mode.",
+            "refused_upload_target": "Pictures can't be uploaded for this setting."
         },
         "joining": {
             "mode_note": "Which new devices may join this server, and how.",

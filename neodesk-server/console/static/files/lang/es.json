@@ -1981,7 +1981,14 @@
       "picture_kb": "Imagen, {kb} KB",
       "website_help": "Una dirección completa, por ejemplo https://example.com.",
       "console_preview": "Vista previa de la consola",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Se muestra en la consola, en los correos, en las páginas que ven sus clientes y en el cliente de escritorio. Vacío: NeoDesk.",
+      "client_name_differs": "Los clientes de escritorio siguen mostrando «{name}» hasta que guarde un nombre aquí.",
+      "client_accent_differs": "Los clientes de escritorio siguen usando {color} hasta que guarde un color de acento aquí.",
+      "accent_help": "Botones, enlaces y resaltados en la consola, los correos y el cliente de escritorio. Vacío: los colores de NeoDesk. Hay más colores en la pestaña Apariencia.",
+      "picture_type": "Elija un archivo de uno de estos tipos: {types}.",
+      "refused_mode": "Elija NeoDesk o «Su propia marca» como modo de marca.",
+      "refused_upload_target": "No se pueden subir imágenes para este ajuste."
     },
     "joining": {
       "mode_note": "Qué dispositivos nuevos pueden unirse a este servidor, y cómo.",

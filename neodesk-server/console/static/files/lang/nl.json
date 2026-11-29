@@ -1981,7 +1981,14 @@
       "picture_kb": "Afbeelding, {kb} KB",
       "website_help": "Een volledig adres, bijvoorbeeld https://example.com.",
       "console_preview": "Voorbeeld van de console",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Getoond in de console, in e-mails, op de pagina's die je klanten zien en in de desktopclient. Leeg gebruikt NeoDesk.",
+      "client_name_differs": "Desktopclients tonen nog '{name}' tot je hier een naam opslaat.",
+      "client_accent_differs": "Desktopclients gebruiken nog {color} tot je hier een accentkleur opslaat.",
+      "accent_help": "Knoppen, links en markeringen in de console, de e-mails en de desktopclient. Leeg gebruikt de kleuren van NeoDesk. Meer kleuren staan op het tabblad Weergave.",
+      "picture_type": "Kies een bestand van een van deze typen: {types}.",
+      "refused_mode": "Kies NeoDesk of 'Je eigen huisstijl' als huisstijlmodus.",
+      "refused_upload_target": "Voor deze instelling kunnen geen afbeeldingen worden geüpload."
     },
     "joining": {
       "mode_note": "Welke nieuwe apparaten aan deze server mogen deelnemen, en hoe.",

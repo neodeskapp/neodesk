@@ -1981,7 +1981,14 @@
       "picture_kb": "画像、{kb} KB",
       "website_help": "完全なアドレス。例: https://example.com。",
       "console_preview": "パネルのプレビュー",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "コンソール、メール、顧客に表示されるページ、デスクトップクライアントに表示されます。空欄なら NeoDesk。",
+      "client_name_differs": "ここで名前を保存するまで、デスクトップクライアントには「{name}」が表示されます。",
+      "client_accent_differs": "ここでアクセントカラーを保存するまで、デスクトップクライアントでは {color} が使用されます。",
+      "accent_help": "コンソール、メール、デスクトップクライアントのボタン、リンク、強調表示に使われます。空欄なら NeoDesk の色。ほかの色は「外観」タブにあります。",
+      "picture_type": "次のいずれかの種類のファイルを選んでください: {types}。",
+      "refused_mode": "ブランディングモードには NeoDesk か「独自のブランディング」を選んでください。",
+      "refused_upload_target": "この設定には画像をアップロードできません。"
     },
     "joining": {
       "mode_note": "どの新しいデバイスがどのようにこのサーバーに参加できるか。",

@@ -1987,7 +1987,14 @@
       "picture_kb": "Gambar, {kb} KB",
       "website_help": "Alamat lengkap, misalnya https://example.com.",
       "console_preview": "Pratinjau panel",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Tampil di konsol, di email, di halaman yang dilihat pelanggan Anda, dan di klien desktop. Kosong memakai NeoDesk.",
+      "client_name_differs": "Klien desktop masih menampilkan \"{name}\" sampai Anda menyimpan nama di sini.",
+      "client_accent_differs": "Klien desktop masih memakai {color} sampai Anda menyimpan warna aksen di sini.",
+      "accent_help": "Tombol, tautan, dan sorotan di konsol, email, dan klien desktop. Kosong memakai warna NeoDesk. Warna lainnya ada di tab Tampilan.",
+      "picture_type": "Pilih file dengan salah satu jenis ini: {types}.",
+      "refused_mode": "Pilih NeoDesk atau \"Merek Anda sendiri\" sebagai mode merek.",
+      "refused_upload_target": "Gambar tidak dapat diunggah untuk pengaturan ini."
     },
     "joining": {
       "mode_note": "Perangkat baru mana yang boleh bergabung ke server ini, dan bagaimana caranya.",

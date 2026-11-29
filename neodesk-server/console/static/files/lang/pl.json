@@ -1981,7 +1981,14 @@
       "picture_kb": "Obraz, {kb} KB",
       "website_help": "Pełny adres, na przykład https://example.com.",
       "console_preview": "Podgląd konsoli",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Widoczna w konsoli, w wiadomościach e-mail, na stronach widocznych dla Twoich klientów i w kliencie na komputer. Puste: NeoDesk.",
+      "client_name_differs": "Klient na komputer nadal pokazuje „{name}”, dopóki nie zapiszesz tu nazwy.",
+      "client_accent_differs": "Klient na komputer nadal używa koloru {color}, dopóki nie zapiszesz tu koloru akcentu.",
+      "accent_help": "Przyciski, linki i wyróżnienia w konsoli, wiadomościach e-mail i kliencie na komputer. Puste: kolory NeoDesk. Więcej kolorów jest na karcie Wygląd.",
+      "picture_type": "Wybierz plik jednego z tych typów: {types}.",
+      "refused_mode": "Wybierz NeoDesk lub „Własna marka” jako tryb marki.",
+      "refused_upload_target": "Dla tego ustawienia nie można przesyłać obrazów."
     },
     "joining": {
       "mode_note": "Które nowe urządzenia mogą dołączyć do tego serwera i jak.",

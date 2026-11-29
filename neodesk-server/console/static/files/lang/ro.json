@@ -1987,7 +1987,14 @@
       "picture_kb": "Imagine, {kb} KB",
       "website_help": "O adresă completă, de exemplu https://example.com.",
       "console_preview": "Previzualizare consolă",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Afișat în consolă, în e-mailuri, pe paginile pe care le văd clienții dvs. și în clientul desktop. Gol: NeoDesk.",
+      "client_name_differs": "Clienții desktop afișează în continuare „{name}” până când salvați un nume aici.",
+      "client_accent_differs": "Clienții desktop folosesc în continuare {color} până când salvați o culoare de accent aici.",
+      "accent_help": "Butoane, linkuri și evidențieri în consolă, în e-mailuri și în clientul desktop. Gol: culorile NeoDesk. Mai multe culori sunt în fila Aspect.",
+      "picture_type": "Alegeți un fișier de unul dintre aceste tipuri: {types}.",
+      "refused_mode": "Alegeți NeoDesk sau „Branding propriu” ca mod de branding.",
+      "refused_upload_target": "Pentru această setare nu se pot încărca imagini."
     },
     "joining": {
       "mode_note": "Ce dispozitive noi se pot alătura acestui server și cum.",

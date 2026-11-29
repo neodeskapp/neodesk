@@ -1981,7 +1981,14 @@
       "picture_kb": "Immagine, {kb} KB",
       "website_help": "Un indirizzo completo, per esempio https://example.com.",
       "console_preview": "Anteprima della console",
-      "client_preview": "Client app preview"
+      "client_preview": "Client app preview",
+      "product_name_help": "Mostrato nella console, nelle e-mail, nelle pagine viste dai vostri clienti e nel client desktop. Vuoto: NeoDesk.",
+      "client_name_differs": "I client desktop mostrano ancora «{name}» finché non salvate un nome qui.",
+      "client_accent_differs": "I client desktop usano ancora {color} finché non salvate un colore di accento qui.",
+      "accent_help": "Pulsanti, link ed evidenziazioni nella console, nelle e-mail e nel client desktop. Vuoto: i colori di NeoDesk. Altri colori sono nella scheda Aspetto.",
+      "picture_type": "Scegliete un file di uno di questi tipi: {types}.",
+      "refused_mode": "Scegliete NeoDesk o «Il vostro marchio» come modalità del marchio.",
+      "refused_upload_target": "Per questa impostazione non si possono caricare immagini."
     },
     "joining": {
       "mode_note": "Quali nuovi dispositivi possono unirsi a questo server, e come.",
