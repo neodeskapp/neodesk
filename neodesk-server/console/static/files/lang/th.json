@@ -12197,7 +12197,14 @@
       "open": "เปิดใน {server}",
       "unknown_device": "อุปกรณ์ที่ไม่รู้จัก",
       "label_by": "โดย",
-      "label_from": "จาก"
+      "label_from": "จาก",
+      "audit_entry": "บันทึกการตรวจสอบ: {subject}",
+      "signin_succeeded": "ลงชื่อเข้าใช้สำเร็จ",
+      "signin_failed": "ลงชื่อเข้าใช้ไม่สำเร็จ",
+      "signin_blocked": "ปฏิเสธการลงชื่อเข้าใช้: ถูกล็อก",
+      "signin_locked_out": "ถูกล็อกหลังลงชื่อเข้าใช้ไม่สำเร็จ",
+      "signin_second_factor_required": "การลงชื่อเข้าใช้รอปัจจัยที่สอง",
+      "signin_second_factor_failed": "ปัจจัยที่สองถูกปฏิเสธ"
     },
     "pick": {
       "deleted": "ช่องที่ถูกลบ",

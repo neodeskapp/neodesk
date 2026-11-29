@@ -12191,7 +12191,14 @@
       "open": "Apri in {server}",
       "unknown_device": "Un dispositivo sconosciuto",
       "label_by": "Da",
-      "label_from": "Da chi"
+      "label_from": "Da chi",
+      "audit_entry": "Registro di audit: {subject}",
+      "signin_succeeded": "Accesso riuscito",
+      "signin_failed": "Accesso non riuscito",
+      "signin_blocked": "Accesso rifiutato: bloccato",
+      "signin_locked_out": "Bloccato dopo accessi non riusciti",
+      "signin_second_factor_required": "Accesso in attesa del secondo fattore",
+      "signin_second_factor_failed": "Secondo fattore rifiutato"
     },
     "pick": {
       "deleted": "Canale eliminato",

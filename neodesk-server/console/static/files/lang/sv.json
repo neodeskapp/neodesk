@@ -12197,7 +12197,14 @@
       "open": "Öppna i {server}",
       "unknown_device": "En okänd enhet",
       "label_by": "Av",
-      "label_from": "Från"
+      "label_from": "Från",
+      "audit_entry": "Granskningslogg: {subject}",
+      "signin_succeeded": "Lyckad inloggning",
+      "signin_failed": "Misslyckad inloggning",
+      "signin_blocked": "Inloggning nekad: låst",
+      "signin_locked_out": "Låst efter misslyckade inloggningar",
+      "signin_second_factor_required": "Inloggning väntar på den andra faktorn",
+      "signin_second_factor_failed": "Andra faktorn nekad"
     },
     "pick": {
       "deleted": "Borttagen kanal",

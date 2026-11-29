@@ -12191,7 +12191,14 @@
       "open": "Openen in {server}",
       "unknown_device": "Een onbekend apparaat",
       "label_by": "Door",
-      "label_from": "Van"
+      "label_from": "Van",
+      "audit_entry": "Auditlog: {subject}",
+      "signin_succeeded": "Geslaagde aanmelding",
+      "signin_failed": "Mislukte aanmelding",
+      "signin_blocked": "Aanmelding geweigerd: geblokkeerd",
+      "signin_locked_out": "Geblokkeerd na mislukte aanmeldingen",
+      "signin_second_factor_required": "Aanmelding wacht op de tweede factor",
+      "signin_second_factor_failed": "Tweede factor geweigerd"
     },
     "pick": {
       "deleted": "Verwijderd kanaal",

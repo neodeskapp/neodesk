@@ -12197,7 +12197,14 @@
       "open": "Deschide în {server}",
       "unknown_device": "Un dispozitiv necunoscut",
       "label_by": "De către",
-      "label_from": "De la"
+      "label_from": "De la",
+      "audit_entry": "Jurnal de audit: {subject}",
+      "signin_succeeded": "Autentificare reușită",
+      "signin_failed": "Autentificare eșuată",
+      "signin_blocked": "Autentificare refuzată: blocat",
+      "signin_locked_out": "Blocat după autentificări eșuate",
+      "signin_second_factor_required": "Autentificarea așteaptă al doilea factor",
+      "signin_second_factor_failed": "Al doilea factor refuzat"
     },
     "pick": {
       "deleted": "Canal șters",

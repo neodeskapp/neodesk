@@ -12197,7 +12197,14 @@
       "open": "Mở trong {server}",
       "unknown_device": "Một thiết bị không xác định",
       "label_by": "Bởi",
-      "label_from": "Từ"
+      "label_from": "Từ",
+      "audit_entry": "Nhật ký kiểm tra: {subject}",
+      "signin_succeeded": "Đăng nhập thành công",
+      "signin_failed": "Đăng nhập thất bại",
+      "signin_blocked": "Từ chối đăng nhập: đã bị khóa",
+      "signin_locked_out": "Bị khóa sau các lần đăng nhập thất bại",
+      "signin_second_factor_required": "Đăng nhập đang chờ yếu tố thứ hai",
+      "signin_second_factor_failed": "Yếu tố thứ hai bị từ chối"
     },
     "pick": {
       "deleted": "Kênh đã xóa",

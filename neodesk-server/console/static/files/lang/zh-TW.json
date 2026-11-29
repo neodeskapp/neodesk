@@ -12195,7 +12195,14 @@
       "open": "在 {server} 中開啟",
       "unknown_device": "未知的裝置",
       "label_by": "操作者",
-      "label_from": "來自"
+      "label_from": "來自",
+      "audit_entry": "稽核記錄：{subject}",
+      "signin_succeeded": "登入成功",
+      "signin_failed": "登入失敗",
+      "signin_blocked": "登入遭拒：已鎖定",
+      "signin_locked_out": "多次登入失敗後已鎖定",
+      "signin_second_factor_required": "登入正在等待第二道驗證",
+      "signin_second_factor_failed": "第二道驗證遭拒"
     },
     "pick": {
       "deleted": "已刪除的頻道",

@@ -160,6 +160,14 @@ var titles = map[integrations.Type]string{
 	integrations.WebhookTest:          "test",
 	integrations.WorkflowAlert:        "workflow_alert",
 	integrations.WorkflowMessage:      "workflow_message",
+	integrations.AuditEntry:           "audit_entry",
+	integrations.SignInSucceeded:      "signin_succeeded",
+	integrations.SignInFailed:         "signin_failed",
+	integrations.SignInBlocked:        "signin_blocked",
+	integrations.SignInLockedOut:      "signin_locked_out",
+	// the two step names don't fit the column above
+	integrations.SignInSecondFactorRequired: "signin_second_factor_required",
+	integrations.SignInSecondFactorFailed:   "signin_second_factor_failed",
 }
 
 // HasTitle reports whether an event type has a message of its own.

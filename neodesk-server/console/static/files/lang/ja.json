@@ -12191,7 +12191,14 @@
       "open": "{server} で開く",
       "unknown_device": "不明なデバイス",
       "label_by": "実行者",
-      "label_from": "接続元"
+      "label_from": "接続元",
+      "audit_entry": "監査ログ: {subject}",
+      "signin_succeeded": "サインインに成功しました",
+      "signin_failed": "サインインに失敗しました",
+      "signin_blocked": "サインイン拒否: ロック中",
+      "signin_locked_out": "サインイン失敗が続いたためロックされました",
+      "signin_second_factor_required": "サインインは2段階目を待っています",
+      "signin_second_factor_failed": "2段階目が拒否されました"
     },
     "pick": {
       "deleted": "削除されたチャンネル",
