@@ -146,7 +146,7 @@ describe('the branding mode', () => {
 			'branding-footer',
 			'branding-login',
 			'branding-agent',
-			'branding-rdclient'
+			'branding-viewer'
 		];
 		await vi.waitFor(() => expect(screen.getByText('branding.mode_kept')).toBeInTheDocument());
 		for (const id of groups) expect(shown(id), id).toBe(false);
@@ -350,7 +350,7 @@ describe('the switches of the "Powered by NeoDesk" badge', () => {
 		expect(document.getElementById('show-powered')).toBeNull();
 		expect(document.getElementById('agent-show-powered')).toBeNull();
 		expect(screen.queryByText('branding.show_powered')).toBeNull();
-		expect(screen.queryByText('branding.agent_show_powered')).toBeNull();
+		expect(screen.queryByText('branding.companion_page_show_powered')).toBeNull();
 	}, 20_000);
 
 	test('are shown and work on a server that may hide it', async () => {
@@ -360,7 +360,7 @@ describe('the switches of the "Powered by NeoDesk" badge', () => {
 		await vi.waitFor(() => expect(document.getElementById('show-powered')).not.toBeNull());
 		expect(document.getElementById('agent-show-powered')).not.toBeNull();
 		await user.click(screen.getByLabelText('branding.show_powered'));
-		await user.click(screen.getByLabelText('branding.agent_show_powered'));
+		await user.click(screen.getByLabelText('branding.companion_page_show_powered'));
 		await save(user);
 		expect(vi.mocked(settingsApi.saveBranding).mock.calls[0]![0]).toMatchObject({
 			showPoweredBy: 'false',
