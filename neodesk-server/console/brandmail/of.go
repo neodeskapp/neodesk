@@ -7,7 +7,8 @@ import (
 )
 
 // Of is the branding of the console's mails: its name, the accent colour
-// of its appearance and the logo an admin uploaded. Without a branding
+// of its appearance, the logo an admin uploaded and whether the mails
+// carry the "Powered by NeoDesk" badge (custom branding mode). Without a branding
 // service it is NeoDesk in the brand's colours. Host and Contact are the
 // mail service's to fill.
 func Of(b *branding.Service) Branding {
@@ -26,6 +27,7 @@ func Of(b *branding.Service) Branding {
 		}
 	}
 	out.LogoImage, out.LogoType, _ = b.MailLogo()
+	out.PoweredBy = b.PoweredBy()
 	return out
 }
 
