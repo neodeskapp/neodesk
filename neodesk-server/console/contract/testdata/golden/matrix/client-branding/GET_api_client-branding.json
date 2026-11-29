@@ -114,6 +114,8 @@
      "data": {
       "accent_color": "#4f6ef7",
       "company_name": "NeoDesk",
+      "mode": "neodesk",
+      "powered_by": false,
       "profiles": {
        "neodesk": {
         "apply": [
@@ -122,7 +124,8 @@
          "email",
          "website",
          "logo",
-         "accent_color"
+         "accent_color",
+         "powered_by"
         ]
        },
        "rustdesk": {}
@@ -193,6 +196,8 @@
      "data": {
       "accent_color": "#4f6ef7",
       "company_name": "NeoDesk",
+      "mode": "neodesk",
+      "powered_by": false,
       "profiles": {
        "neodesk": {
         "apply": [
@@ -201,7 +206,8 @@
          "email",
          "website",
          "logo",
-         "accent_color"
+         "accent_color",
+         "powered_by"
         ]
        },
        "rustdesk": {}

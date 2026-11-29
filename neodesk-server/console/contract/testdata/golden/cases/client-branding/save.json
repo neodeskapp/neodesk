@@ -135,7 +135,9 @@
        },
        "company_name": "Contract Co",
        "email": "help@contract.example",
+       "mode": "neodesk",
        "phone": "+49 30 1234",
+       "powered_by": false,
        "profiles": {
         "neodesk": {
          "apply": [
@@ -144,7 +146,8 @@
           "email",
           "website",
           "logo",
-          "accent_color"
+          "accent_color",
+          "powered_by"
          ]
         },
         "rustdesk": {

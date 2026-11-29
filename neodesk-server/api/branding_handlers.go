@@ -60,8 +60,19 @@ type BrandingProfiles struct {
 // Desktop clients fetch this to apply company theming.
 // Legacy fields are preserved for older clients / enrollment payloads.
 type BrandingConfig struct {
-	SchemaVersion  int               `json:"schema_version"`
-	Revision       string            `json:"revision"`
+	SchemaVersion int    `json:"schema_version"`
+	Revision      string `json:"revision"`
+	// Mode is the server's branding mode, "neodesk" or "custom" (package
+	// brandmode). In NeoDesk mode every other field holds NeoDesk's
+	// defaults and the client shows its own branding.
+	Mode string `json:"mode"`
+	// PoweredBy says that the client must show the "Powered by NeoDesk"
+	// badge next to the hoster's branding. It is the server's decision
+	// (the gate's answer, see poweredBy): true in custom mode unless this
+	// server may hide the badge and does, false in NeoDesk mode. A client
+	// that gets custom branding without this field (an older server)
+	// shows the badge.
+	PoweredBy      bool              `json:"powered_by"`
 	CompanyName    string            `json:"company_name"`
 	Phone          string            `json:"phone,omitempty"`
 	Email          string            `json:"email,omitempty"`
@@ -98,7 +109,7 @@ var (
 )
 
 func defaultNeoDeskApply() []string {
-	return []string{"company_name", "phone", "email", "website", "logo", "accent_color"}
+	return []string{"company_name", "phone", "email", "website", "logo", "accent_color", "powered_by"}
 }
 
 // defaultBrandingConfig is the client branding of NeoDesk itself: what a
@@ -109,6 +120,7 @@ func defaultBrandingConfig() BrandingConfig {
 	return BrandingConfig{
 		SchemaVersion:  brandingSchemaVersion,
 		Revision:       "0",
+		Mode:           brandmode.NeoDesk,
 		CompanyName:    brandmode.DefaultCompanyName,
 		AccentColor:    brandmode.DefaultAccentColor,
 		SupportContact: "",
@@ -149,18 +161,40 @@ func (s *Server) loadBrandingConfig() BrandingConfig {
 	if s.brandingMode() != brandmode.Custom {
 		return defaultBrandingConfig()
 	}
-	return s.storedBrandingConfig()
+	cfg := s.storedBrandingConfig()
+	// Revision "0" tells a client there is no branding of the server's
+	// own. A custom server whose client branding was never saved has no
+	// revision yet, and still has one to show: the mode and the badge.
+	if cfg.Revision == "" || cfg.Revision == "0" {
+		cfg.Revision = "1"
+	}
+	return cfg
+}
+
+// brandingETag is the validator of GET /api/branding. The revision alone
+// does not name the answer: the mode and the badge can change without a
+// save of the client branding (a server gets its mode at the upgrade), and
+// a client that sent the old validator must then get the new answer.
+func brandingETag(cfg BrandingConfig) string {
+	badge := "0"
+	if cfg.PoweredBy {
+		badge = "1"
+	}
+	return fmt.Sprintf(`"%s-%s-%s"`, cfg.Revision, cfg.Mode, badge)
 }
 
 // storedBrandingConfig reads the client branding from server_config over
 // the defaults, whatever the mode: what the settings page edits, and what
-// custom mode sends.
+// custom mode sends. Mode is the server's mode, and PoweredBy the badge's
+// answer for it.
 func (s *Server) storedBrandingConfig() BrandingConfig {
 	cfg := defaultBrandingConfig()
 
 	if s == nil || s.db == nil {
 		return cfg
 	}
+	cfg.Mode = s.brandingMode()
+	cfg.PoweredBy = cfg.Mode == brandmode.Custom && s.poweredBy()
 
 	if v, err := s.db.GetConfig("branding_company_name"); err == nil && v != "" {
 		cfg.CompanyName = v
@@ -361,7 +395,7 @@ func clipBrandingField(s string, max int) string {
 // GET /api/branding
 func (s *Server) handleGetBranding(w http.ResponseWriter, r *http.Request) {
 	cfg := s.loadBrandingConfig()
-	etag := fmt.Sprintf(`"%s"`, cfg.Revision)
+	etag := brandingETag(cfg)
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "private, max-age=60")
 	if strings.TrimSpace(r.Header.Get("If-None-Match")) == etag {
