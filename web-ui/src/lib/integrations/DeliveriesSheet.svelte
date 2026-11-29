@@ -106,7 +106,10 @@
 	]);
 </script>
 
-{#snippet statusCell(d: Delivery)}<Status tone={deliveryTone(d.status)} label={deliveryStatusLabel(d.status)} />{/snippet}
+{#snippet statusCell(d: Delivery)}<Status
+		tone={deliveryTone(d.status)}
+		label={deliveryStatusLabel(d.status)}
+	/>{/snippet}
 {#snippet eventCell(d: Delivery)}<span title={d.event_type}>{eventLabel(d.event_type)}</span>{/snippet}
 {#snippet attemptsCell(d: Delivery)}{formatNumber(d.attempts)}{/snippet}
 {#snippet httpCell(d: Delivery)}{d.last_status ? String(d.last_status) : '–'}{/snippet}
@@ -115,11 +118,10 @@
 
 <Sheet
 	title={tf('webhooks.log_title', 'Delivery log of {name}', { name: target.name })}
-	subtitle={tf(
-		'webhooks.log_desc',
-		'The newest {count} deliveries to {host}. The log keeps 30 days.',
-		{ count: formatNumber(DELIVERY_LIMIT), host: destination }
-	)}
+	subtitle={tf('webhooks.log_desc', 'The newest {count} deliveries to {host}. The log keeps 30 days.', {
+		count: formatNumber(DELIVERY_LIMIT),
+		host: destination
+	})}
 	wide
 	class="webhook-log"
 	{onclose}

@@ -76,7 +76,9 @@
 	} = $props();
 
 	const uid = $props.id();
-	const creating = untrack(() => !target);
+	/** The target being changed; '' for a new one */
+	const editId = untrack(() => target?.id ?? '');
+	const creating = !editId;
 
 	const form = createForm<ChannelValues>({
 		id: 'channel-form',
@@ -90,7 +92,7 @@
 			try {
 				const saved = creating
 					? await createTarget(channelBody(v, true))
-					: await updateTarget(target!.id, channelBody(v, false));
+					: await updateTarget(editId, channelBody(v, false));
 				onsaved(saved);
 			} catch (err) {
 				if (err instanceof ApiError) {
@@ -118,10 +120,16 @@
 	const languages = $derived.by(() => {
 		const list = i18n.available.map((l) => ({ value: l.code, label: l.native || l.name || l.code }));
 		// A language set on the channel that this console doesn't have stays pickable
-		if (v.language && !list.some((l) => l.value === v.language)) list.unshift({ value: v.language, label: v.language });
-		return [{ value: '', label: tf('channels.ui.language_default', 'The server’s default language') }, ...list];
+		if (v.language && !list.some((l) => l.value === v.language))
+			list.unshift({ value: v.language, label: v.language });
+		return [
+			{ value: '', label: tf('channels.ui.language_default', 'The server’s default language') },
+			...list
+		];
 	});
-	const zones = $derived(timeZoneOptions(tf('channels.ui.time_zone_default', 'The server’s time zone'), v.time_zone));
+	const zones = $derived(
+		timeZoneOptions(tf('channels.ui.time_zone_default', 'The server’s time zone'), v.time_zone)
+	);
 </script>
 
 <Sheet

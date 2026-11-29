@@ -104,21 +104,18 @@ export interface TargetInput {
 }
 
 export async function listEventTypes(signal?: AbortSignal): Promise<string[]> {
-	const out = await api(
-		wrapped(v.looseObject({ events: v.array(v.string()) })),
-		'/api/integrations/events',
-		{ signal }
-	);
+	const out = await api(wrapped(v.looseObject({ events: v.array(v.string()) })), '/api/integrations/events', {
+		signal
+	});
 	return out.events;
 }
 
 /** Every target, or those of the kinds given */
 export async function listTargets(kinds: string[] = [], signal?: AbortSignal): Promise<Target[]> {
-	const out = await api(
-		wrapped(v.looseObject({ targets: listOf(Target) })),
-		'/api/integrations/targets',
-		{ signal, query: kinds.length ? { kind: kinds.join(',') } : undefined }
-	);
+	const out = await api(wrapped(v.looseObject({ targets: listOf(Target) })), '/api/integrations/targets', {
+		signal,
+		query: kinds.length ? { kind: kinds.join(',') } : undefined
+	});
 	return out.targets;
 }
 
@@ -152,9 +149,7 @@ export async function rotateSecret(id: string): Promise<string> {
 
 export async function listDeliveries(id: string, limit = 50, signal?: AbortSignal): Promise<Delivery[]> {
 	const out = await api(
-		wrapped(
-			v.looseObject({ deliveries: listOf(Delivery) })
-		),
+		wrapped(v.looseObject({ deliveries: listOf(Delivery) })),
 		`/api/integrations/targets/${enc(id)}/deliveries`,
 		{ signal, query: { limit: String(limit) } }
 	);
@@ -172,7 +167,11 @@ export function getDelivery(id: string, signal?: AbortSignal): Promise<DeliveryD
 	return api(
 		wrapped(
 			v.pipe(
-				v.looseObject({ delivery: Delivery, event: v.optional(v.unknown()), payload: v.optional(v.unknown()) }),
+				v.looseObject({
+					delivery: Delivery,
+					event: v.optional(v.unknown()),
+					payload: v.optional(v.unknown())
+				}),
 				v.transform((o) => ({ delivery: o.delivery, event: o.event ?? null, payload: o.payload ?? null }))
 			)
 		),

@@ -32,7 +32,9 @@ export function stateTone(s: TargetState): 'good' | 'neutral' | 'danger' {
 }
 
 /** The targets the server switched off, for the notice at the top of the tab */
-export function switchedOff<T extends Pick<Target, 'enabled' | 'notice' | 'disabled_reason'>>(targets: readonly T[]): T[] {
+export function switchedOff<T extends Pick<Target, 'enabled' | 'notice' | 'disabled_reason'>>(
+	targets: readonly T[]
+): T[] {
 	return targets.filter((t) => {
 		const s = targetState(t);
 		return s === 'failures' || s === 'gone';
@@ -82,7 +84,12 @@ export function eventGroupKey(id: string): string {
 }
 
 /** Ticks or unticks every event of a group, keeping the server's order */
-export function setGroup(selected: readonly string[], group: EventGroup, on: boolean, all: readonly string[]): string[] {
+export function setGroup(
+	selected: readonly string[],
+	group: EventGroup,
+	on: boolean,
+	all: readonly string[]
+): string[] {
 	const set = new Set(selected);
 	for (const e of group.events) {
 		if (on) set.add(e);
@@ -93,7 +100,12 @@ export function setGroup(selected: readonly string[], group: EventGroup, on: boo
 	return [...known, ...selected.filter((e) => !all.includes(e) && set.has(e))];
 }
 
-export function toggleEvent(selected: readonly string[], type: string, on: boolean, all: readonly string[]): string[] {
+export function toggleEvent(
+	selected: readonly string[],
+	type: string,
+	on: boolean,
+	all: readonly string[]
+): string[] {
 	return setGroup(selected, { id: '', events: [type] }, on, all);
 }
 
@@ -156,7 +168,8 @@ export function keepsStored(r: HeaderRow): boolean {
 /** The first row that can't be sent, with what is wrong */
 export function headerProblem(rows: readonly HeaderRow[]): { index: number; problem: HeaderProblem } | null {
 	const used = rows.filter((r) => !isEmpty(r));
-	if (used.length > MAX_HEADERS) return { index: rows.indexOf(used[MAX_HEADERS]!), problem: 'too_many' };
+	const extra = used[MAX_HEADERS];
+	if (extra) return { index: rows.indexOf(extra), problem: 'too_many' };
 	const seen = new Set<string>();
 	for (const [index, r] of rows.entries()) {
 		if (isEmpty(r)) continue;
@@ -214,15 +227,12 @@ export function webhookValues(t: Target | null): WebhookValues {
 
 export type WebhookField = 'name' | 'url' | 'events' | 'scope_id' | 'headers';
 export type WebhookProblem =
-	| 'name_missing'
-	| 'name_long'
-	| 'url_missing'
-	| 'url_invalid'
-	| 'events_missing'
-	| 'scope_missing';
+	'name_missing' | 'name_long' | 'url_missing' | 'url_invalid' | 'events_missing' | 'scope_missing';
 
 /** What is wrong before anything is sent, per field */
-export function webhookProblems(v: WebhookValues): Partial<Record<WebhookField, WebhookProblem | HeaderProblem>> {
+export function webhookProblems(
+	v: WebhookValues
+): Partial<Record<WebhookField, WebhookProblem | HeaderProblem>> {
 	const out: Partial<Record<WebhookField, WebhookProblem | HeaderProblem>> = {};
 	const name = v.name.trim();
 	if (!name) out.name = 'name_missing';
@@ -286,11 +296,16 @@ export function deliveryTone(status: string): 'good' | 'waiting' | 'danger' | 'n
 
 /** Redeliver is for what ended; a pending one is just sent sooner */
 export function mayRedeliver(d: Pick<Delivery, 'status'>): boolean {
-	return d.status === 'failed' || d.status === 'succeeded' || d.status === 'cancelled' || d.status === 'pending';
+	return (
+		d.status === 'failed' || d.status === 'succeeded' || d.status === 'cancelled' || d.status === 'pending'
+	);
 }
 
 /** "1.2 s", "340 ms" */
-export function durationText(ms: number, format: (n: number, o?: Intl.NumberFormatOptions) => string): string {
+export function durationText(
+	ms: number,
+	format: (n: number, o?: Intl.NumberFormatOptions) => string
+): string {
 	if (ms < 1000) return `${format(Math.max(0, Math.round(ms)))} ms`;
 	return `${format(ms / 1000, { maximumFractionDigits: 1 })} s`;
 }

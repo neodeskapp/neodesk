@@ -151,7 +151,8 @@
 		><span class="hook-name">{x.name}</span><span class="cell-sub mono">{urlHost(x.url)}</span></span
 	>{/snippet}
 
-{#snippet eventsCell(x: Target)}<span title={x.events.join('\n')}>{eventCount(x.events.length)}</span>{/snippet}
+{#snippet eventsCell(x: Target)}<span title={x.events.join('\n')}>{eventCount(x.events.length)}</span
+	>{/snippet}
 
 {#snippet stateCell(x: Target)}{@const s = targetState(x)}<Status
 		tone={stateTone(s)}
@@ -159,9 +160,15 @@
 		title={stateHelp(s)}
 	/>{/snippet}
 
-{#snippet successCell(x: Target)}<Time value={x.last_success_ms} empty={tf('webhooks.never', 'Never')} />{/snippet}
+{#snippet successCell(x: Target)}<Time
+		value={x.last_success_ms}
+		empty={tf('webhooks.never', 'Never')}
+	/>{/snippet}
 
-{#snippet failureCell(x: Target)}<Time value={x.last_failure_ms} empty={tf('webhooks.never', 'Never')} />{/snippet}
+{#snippet failureCell(x: Target)}<Time
+		value={x.last_failure_ms}
+		empty={tf('webhooks.never', 'Never')}
+	/>{/snippet}
 
 {#snippet actionsCell(x: Target)}<MenuButton
 		kebab
@@ -211,7 +218,10 @@
 	<div class="group-body" data-search-skip>
 		{#if !hooks.length}
 			<p class="state">
-				{tf('webhooks.none', 'No webhooks yet. Add one to send events to a chat bot, a script or another system.')}
+				{tf(
+					'webhooks.none',
+					'No webhooks yet. Add one to send events to a chat bot, a script or another system.'
+				)}
 			</p>
 		{:else}
 			<div class="webhooks-table">
@@ -244,7 +254,12 @@
 {/if}
 
 {#if secret}
-	<SecretShownDialog name={secret.name} secret={secret.value} fresh={secret.fresh} onclose={() => (secret = null)} />
+	<SecretShownDialog
+		name={secret.name}
+		secret={secret.value}
+		fresh={secret.fresh}
+		onclose={() => (secret = null)}
+	/>
 {/if}
 
 {#if tested}

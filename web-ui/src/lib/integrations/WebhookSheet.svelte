@@ -59,7 +59,9 @@
 	} = $props();
 
 	const uid = $props.id();
-	const creating = untrack(() => !target);
+	/** The target being changed; '' for a new one */
+	const editId = untrack(() => target?.id ?? '');
+	const creating = !editId;
 
 	const form = createForm<WebhookValues>({
 		id: 'webhook-form',
@@ -73,7 +75,7 @@
 			try {
 				const saved = creating
 					? await createTarget(webhookBody(v, true))
-					: await updateTarget(target!.id, webhookBody(v, false));
+					: await updateTarget(editId, webhookBody(v, false));
 				onsaved(saved, creating ? saved.secret : '');
 			} catch (err) {
 				if (err instanceof ApiError) {
@@ -101,7 +103,9 @@
 </script>
 
 <Sheet
-	title={creating ? tf('webhooks.add', 'Add webhook') : tf('webhooks.edit_title', 'Change webhook {name}', { name: target?.name ?? '' })}
+	title={creating
+		? tf('webhooks.add', 'Add webhook')
+		: tf('webhooks.edit_title', 'Change webhook {name}', { name: target?.name ?? '' })}
 	subtitle={tf(
 		'webhooks.sheet_desc',
 		'Each event goes out as a JSON POST signed with the webhook’s secret. Failed deliveries are tried again with growing pauses.'
@@ -168,7 +172,7 @@
 			{#if form.errors.headers}<p class="field-error" role="alert">{form.errors.headers}</p>{/if}
 			{#if v.headers.length}
 				<div class="headers" id="{uid}-headers" role="group" aria-describedby="{uid}-headers-hint">
-					{#each v.headers as h, i (i)}
+					{#each form.values.headers as h, i (i)}
 						{@const bad = headerAt?.index === i}
 						<div class="header-row">
 							<Input
@@ -179,7 +183,7 @@
 								spellcheck={false}
 								maxlength={100}
 								invalid={bad && !!form.errors.headers}
-								bind:value={form.values.headers[i]!.name}
+								bind:value={h.name}
 							/>
 							<Input
 								aria-label={tf('webhooks.header_value', 'Value of header {n}', { n: i + 1 })}
@@ -192,19 +196,25 @@
 								onfocus={(e) => {
 									if (e.currentTarget.value === MASK) e.currentTarget.select();
 								}}
-								bind:value={form.values.headers[i]!.value}
+								bind:value={h.value}
 							/>
 							<IconButton
 								icon={ICONS.delete}
-								label={tf('webhooks.header_remove', 'Remove header {name}', { name: h.name || String(i + 1) })}
+								label={tf('webhooks.header_remove', 'Remove header {name}', {
+									name: h.name || String(i + 1)
+								})}
 								onclick={() => removeHeader(i)}
 							/>
 						</div>
 					{/each}
 				</div>
 			{/if}
-			<Button size="sm" icon={ICONS.add} id="webhook-header-add" disabled={v.headers.length >= MAX_HEADERS} onclick={addHeader}
-				>{tf('webhooks.header_add', 'Add a header')}</Button
+			<Button
+				size="sm"
+				icon={ICONS.add}
+				id="webhook-header-add"
+				disabled={v.headers.length >= MAX_HEADERS}
+				onclick={addHeader}>{tf('webhooks.header_add', 'Add a header')}</Button
 			>
 		</FormSection>
 

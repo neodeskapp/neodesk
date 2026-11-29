@@ -1988,7 +1988,14 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	['account', 'scim-provisioning', 'api_tokens.scim_title', '', ['api_tokens.scim_side_note'], ''],
 	['integrations', 'webhooks-section', 'webhooks.title', '', ['webhooks.description'], 'server.config'],
-	['integrations', 'webhooks-add', 'webhooks.add', 'webhooks.title', ['webhooks.sheet_desc'], 'server.config'],
+	[
+		'integrations',
+		'webhooks-add',
+		'webhooks.add',
+		'webhooks.title',
+		['webhooks.sheet_desc'],
+		'server.config'
+	],
 	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
 	[
 		'integrations',

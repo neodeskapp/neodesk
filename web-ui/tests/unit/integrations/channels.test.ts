@@ -84,7 +84,8 @@ describe('the services', () => {
 	});
 
 	test('the priorities run over each service range', () => {
-		const prio = (k: (typeof CHANNEL_KINDS)[number]) => priorities(fieldsOf(k).find((f) => f.key === 'priority')!);
+		const prio = (k: (typeof CHANNEL_KINDS)[number]) =>
+			priorities(fieldsOf(k).find((f) => f.key === 'priority')!);
 		expect(prio('ntfy')).toEqual([1, 2, 3, 4, 5]);
 		expect(prio('gotify')).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 		expect(prio('pushover')).toEqual([-2, -1, 0, 1]);
@@ -134,11 +135,11 @@ describe('a new channel', () => {
 			channelProblems(fresh({ kind: 'discord', name: 'D', webhook_url: 'discord.com/api/webhooks/1' }))
 		).toEqual({ webhook_url: 'url_invalid' });
 		expect(
-			channelProblems(
-				withKind(fresh({ name: 'N', server: 'ntfy.example', topic: 'has space' }), 'ntfy')
-			)
+			channelProblems(withKind(fresh({ name: 'N', server: 'ntfy.example', topic: 'has space' }), 'ntfy'))
 		).toEqual({ server: 'url_invalid', topic: 'topic_invalid' });
-		expect(channelProblems({ ...withKind(fresh({ name: 'N', topic: 'neodesk-alerts' }), 'ntfy'), priority: '6' })).toEqual({
+		expect(
+			channelProblems({ ...withKind(fresh({ name: 'N', topic: 'neodesk-alerts' }), 'ntfy'), priority: '6' })
+		).toEqual({
 			priority: 'priority_invalid'
 		});
 		expect(channelProblems(withKind(fresh({ name: 'N', topic: 'neodesk_alerts-1' }), 'ntfy'))).toEqual({});
@@ -163,14 +164,23 @@ describe('a new channel', () => {
 			events: ['alert.raised', 'help_request.opened', 'chat.waiting'],
 			scope_type: '',
 			scope_id: '',
-			settings: { language: 'de', time_zone: 'Europe/Berlin', server: '', topic: 'neodesk-alerts', priority: 4 },
+			settings: {
+				language: 'de',
+				time_zone: 'Europe/Berlin',
+				server: '',
+				topic: 'neodesk-alerts',
+				priority: 4
+			},
 			secrets: { token: 'tk_secret' },
 			enabled: true
 		});
 	});
 
 	test('a slack channel sends its webhook URL as a secret, no url field', () => {
-		const body = channelBody(fresh({ kind: 'slack', name: 'Ops', webhook_url: ' https://hooks.slack.com/services/T/B/x ' }), true);
+		const body = channelBody(
+			fresh({ kind: 'slack', name: 'Ops', webhook_url: ' https://hooks.slack.com/services/T/B/x ' }),
+			true
+		);
 		expect(body.secrets).toEqual({ webhook_url: 'https://hooks.slack.com/services/T/B/x' });
 		expect(body).not.toHaveProperty('url');
 		expect(body).not.toHaveProperty('headers');
@@ -213,13 +223,19 @@ describe('a stored channel', () => {
 	});
 
 	test('a new secret replaces the stored one, an emptied optional one removes it', () => {
-		const ntfy = channel({ kind: 'ntfy', secrets: { token: MASK }, settings: { topic: 'alerts', priority: 2 } });
+		const ntfy = channel({
+			kind: 'ntfy',
+			secrets: { token: MASK },
+			settings: { topic: 'alerts', priority: 2 }
+		});
 		const v = channelValues(ntfy, ALL);
 		expect(v.priority).toBe('2');
 		expect(channelBody({ ...v, token: '' }, false).secrets).toEqual({ token: '' });
 		expect(channelBody({ ...v, token: 'tk_new' }, false).secrets).toEqual({ token: 'tk_new' });
 		// An emptied required secret is refused before it is sent
-		expect(channelProblems({ ...channelValues(stored, ALL), user_key: '' })).toEqual({ user_key: 'value_missing' });
+		expect(channelProblems({ ...channelValues(stored, ALL), user_key: '' })).toEqual({
+			user_key: 'value_missing'
+		});
 	});
 
 	test('a secret the server does not name is empty, and a mask is never sent for a new channel', () => {
@@ -233,14 +249,23 @@ describe('a stored channel', () => {
 describe('quick picks', () => {
 	test('tick a group in one click and untick it in the next', () => {
 		const on = toggleQuickPick('tickets', ['alert.raised'], ALL);
-		expect(on).toEqual(['alert.raised', 'ticket.created', 'ticket.changed', 'ticket.commented', 'ticket.closed']);
+		expect(on).toEqual([
+			'alert.raised',
+			'ticket.created',
+			'ticket.changed',
+			'ticket.commented',
+			'ticket.closed'
+		]);
 		expect(quickPickOn('tickets', on, ALL)).toBe(true);
 		expect(toggleQuickPick('tickets', on, ALL)).toEqual(['alert.raised']);
 	});
 
 	test('a partly ticked group gets the rest', () => {
 		expect(quickPickOn('help', ['help_request.opened'], ALL)).toBe(false);
-		expect(toggleQuickPick('help', ['help_request.opened'], ALL)).toEqual(['help_request.opened', 'chat.waiting']);
+		expect(toggleQuickPick('help', ['help_request.opened'], ALL)).toEqual([
+			'help_request.opened',
+			'chat.waiting'
+		]);
 	});
 
 	test('pick what they name', () => {

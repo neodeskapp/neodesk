@@ -12,7 +12,13 @@
   (data-search-skip) and jumps to the section and its Add button.
 -->
 <script lang="ts">
-	import { deleteTarget, testTarget, updateTarget, type Delivery, type Target } from '#lib/api/integrations.ts';
+	import {
+		deleteTarget,
+		testTarget,
+		updateTarget,
+		type Delivery,
+		type Target
+	} from '#lib/api/integrations.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -137,9 +143,15 @@
 		title={stateHelp(s)}
 	/>{/snippet}
 
-{#snippet successCell(x: Target)}<Time value={x.last_success_ms} empty={tf('webhooks.never', 'Never')} />{/snippet}
+{#snippet successCell(x: Target)}<Time
+		value={x.last_success_ms}
+		empty={tf('webhooks.never', 'Never')}
+	/>{/snippet}
 
-{#snippet failureCell(x: Target)}<Time value={x.last_failure_ms} empty={tf('webhooks.never', 'Never')} />{/snippet}
+{#snippet failureCell(x: Target)}<Time
+		value={x.last_failure_ms}
+		empty={tf('webhooks.never', 'Never')}
+	/>{/snippet}
 
 {#snippet actionsCell(x: Target)}<MenuButton
 		kebab

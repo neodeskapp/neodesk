@@ -108,7 +108,9 @@ describe('the lists', () => {
 		expect(row).toHaveTextContent('Switched off: receiver gone');
 		expect(within(section).queryByText('Ticket bot')).toBeNull();
 		expect(within(document.getElementById('webhooks-section')!).getByText('Ticket bot')).toBeTruthy();
-		expect(document.getElementById('integrations-notice')).toHaveTextContent('Ops room: the receiver answered 410 Gone');
+		expect(document.getElementById('integrations-notice')).toHaveTextContent(
+			'Ops room: the receiver answered 410 Gone'
+		);
 	});
 
 	test('the test button shows what the service answered', async () => {
@@ -203,8 +205,12 @@ describe('the channel sheet', () => {
 		await user.click(within(sheet).getByRole('radio', { name: /Gotify/ }));
 		await user.type(within(sheet).getByLabelText(/^Name/), 'Gotify');
 		await user.click(sheet.querySelector<HTMLButtonElement>('button[type="submit"]')!);
-		expect(document.getElementById('channel-server-error')).toHaveTextContent('This service needs this value.');
-		expect(document.getElementById('channel-token-error')).toHaveTextContent('This service needs this value.');
+		expect(document.getElementById('channel-server-error')).toHaveTextContent(
+			'This service needs this value.'
+		);
+		expect(document.getElementById('channel-token-error')).toHaveTextContent(
+			'This service needs this value.'
+		);
 		expect(server.sent('POST', TARGETS)).toEqual([]);
 	});
 

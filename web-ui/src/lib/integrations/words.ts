@@ -72,7 +72,10 @@ export function stateHelp(s: TargetState): string | undefined {
 			'The server switched it off after 20 failed attempts in a row over at least 6 hours.'
 		);
 	if (s === 'gone')
-		return tf('integrations.state_gone_help', 'The server switched it off because the receiver answered 410 Gone.');
+		return tf(
+			'integrations.state_gone_help',
+			'The server switched it off because the receiver answered 410 Gone.'
+		);
 	return undefined;
 }
 

@@ -40,14 +40,25 @@
 
 	const options = $derived([
 		{ value: '', label: tf('webhooks.scope_all', 'All devices') },
-		{ value: 'organization', label: tf('webhooks.scope_org', 'One organization'), controls: `${uid}-scope-pick` },
-		{ value: 'device_group', label: tf('webhooks.scope_group', 'One device group'), controls: `${uid}-scope-pick` }
+		{
+			value: 'organization',
+			label: tf('webhooks.scope_org', 'One organization'),
+			controls: `${uid}-scope-pick`
+		},
+		{
+			value: 'device_group',
+			label: tf('webhooks.scope_group', 'One device group'),
+			controls: `${uid}-scope-pick`
+		}
 	]);
 	const list = $derived(scopeType === 'organization' ? orgs : scopeType === 'device_group' ? groups : []);
 	const choices = $derived.by(() => {
 		const out = list.map((x) => ({ value: x.id, label: x.name }));
 		if (scopeId && !out.some((x) => x.value === scopeId))
-			out.unshift({ value: scopeId, label: tf('webhooks.scope_unknown', '{id} (not found)', { id: scopeId }) });
+			out.unshift({
+				value: scopeId,
+				label: tf('webhooks.scope_unknown', '{id} (not found)', { id: scopeId })
+			});
 		return [{ value: '', label: tf('webhooks.scope_pick', 'Pick one') }, ...out];
 	});
 

@@ -18,7 +18,10 @@
 	let { delivery }: { delivery: Delivery } = $props();
 </script>
 
-{#snippet statusValue()}<Status tone={deliveryTone(delivery.status)} label={deliveryStatusLabel(delivery.status)} />{/snippet}
+{#snippet statusValue()}<Status
+		tone={deliveryTone(delivery.status)}
+		label={deliveryStatusLabel(delivery.status)}
+	/>{/snippet}
 {#snippet whenValue()}<Time value={delivery.updated_ms || delivery.created_ms} />{/snippet}
 {#snippet nextValue()}<Time value={delivery.next_ms} />{/snippet}
 
@@ -26,7 +29,10 @@
 	label={tf('webhooks.delivery', 'Delivery')}
 	items={[
 		{ label: tf('webhooks.delivery_status', 'Status'), value: statusValue },
-		{ label: tf('webhooks.delivery_event', 'Event'), value: `${eventLabel(delivery.event_type)} (${delivery.event_type})` },
+		{
+			label: tf('webhooks.delivery_event', 'Event'),
+			value: `${eventLabel(delivery.event_type)} (${delivery.event_type})`
+		},
 		{ label: tf('webhooks.delivery_attempts', 'Attempts'), value: formatNumber(delivery.attempts) },
 		{
 			label: tf('webhooks.delivery_http', 'HTTP status'),
@@ -41,9 +47,14 @@
 			label: tf('webhooks.delivery_duration', 'Duration'),
 			value: delivery.attempts ? durationText(delivery.duration_ms, formatNumber) : ''
 		},
-		...(delivery.last_error ? [{ label: tf('webhooks.delivery_error', 'Error'), value: delivery.last_error }] : [])
+		...(delivery.last_error
+			? [{ label: tf('webhooks.delivery_error', 'Error'), value: delivery.last_error }]
+			: [])
 	]}
 />
 {#if delivery.response_excerpt}
-	<CodeBlock title={tf('webhooks.delivery_response', 'Answer of the receiver (first 1 KB)')} code={delivery.response_excerpt} />
+	<CodeBlock
+		title={tf('webhooks.delivery_response', 'Answer of the receiver (first 1 KB)')}
+		code={delivery.response_excerpt}
+	/>
 {/if}

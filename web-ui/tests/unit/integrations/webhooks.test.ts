@@ -124,16 +124,24 @@ describe('custom headers', () => {
 	});
 
 	test('names, reserved headers, duplicates and line breaks are refused', () => {
-		expect(headerProblem([{ name: 'Bad Name', value: 'x', stored: '' }])?.problem).toBe('header_name_invalid');
-		expect(headerProblem([{ name: 'Content-Type', value: 'x', stored: '' }])?.problem).toBe('header_reserved');
-		expect(headerProblem([{ name: 'X-NeoDesk-Event', value: 'x', stored: '' }])?.problem).toBe('header_reserved');
+		expect(headerProblem([{ name: 'Bad Name', value: 'x', stored: '' }])?.problem).toBe(
+			'header_name_invalid'
+		);
+		expect(headerProblem([{ name: 'Content-Type', value: 'x', stored: '' }])?.problem).toBe(
+			'header_reserved'
+		);
+		expect(headerProblem([{ name: 'X-NeoDesk-Event', value: 'x', stored: '' }])?.problem).toBe(
+			'header_reserved'
+		);
 		expect(
 			headerProblem([
 				{ name: 'X-A', value: '1', stored: '' },
 				{ name: 'x-a', value: '2', stored: '' }
 			])
 		).toEqual({ index: 1, problem: 'header_duplicate' });
-		expect(headerProblem([{ name: 'X-A', value: 'a\r\nb', stored: '' }])?.problem).toBe('header_value_invalid');
+		expect(headerProblem([{ name: 'X-A', value: 'a\r\nb', stored: '' }])?.problem).toBe(
+			'header_value_invalid'
+		);
 		expect(headerProblem([{ name: '', value: '', stored: '' }])).toBeNull();
 		expect(headersBody([{ name: '', value: '', stored: '' }])).toEqual({});
 	});
@@ -148,7 +156,11 @@ describe('custom headers', () => {
 describe('the webhook sheet', () => {
 	test('checks name, address, events and scope before sending', () => {
 		const v = webhookValues(null);
-		expect(webhookProblems(v)).toEqual({ name: 'name_missing', url: 'url_missing', events: 'events_missing' });
+		expect(webhookProblems(v)).toEqual({
+			name: 'name_missing',
+			url: 'url_missing',
+			events: 'events_missing'
+		});
 		expect(
 			webhookProblems({
 				...v,
@@ -163,7 +175,12 @@ describe('the webhook sheet', () => {
 	});
 
 	test('a new webhook is sent with its kind, a change without it', () => {
-		const v = { ...webhookValues(null), name: ' Hook ', url: ' https://h.example/x ', events: ['alert.raised'] };
+		const v = {
+			...webhookValues(null),
+			name: ' Hook ',
+			url: ' https://h.example/x ',
+			events: ['alert.raised']
+		};
 		expect(webhookBody(v, true)).toEqual({
 			kind: 'webhook',
 			name: 'Hook',
@@ -200,12 +217,9 @@ describe('the webhook sheet', () => {
 
 describe('the delivery log', () => {
 	test('any delivery that ended can be sent again, a pending one sooner', () => {
-		expect(['succeeded', 'failed', 'cancelled', 'pending'].map((status) => mayRedeliver({ status }))).toEqual([
-			true,
-			true,
-			true,
-			true
-		]);
+		expect(['succeeded', 'failed', 'cancelled', 'pending'].map((status) => mayRedeliver({ status }))).toEqual(
+			[true, true, true, true]
+		);
 		expect(mayRedeliver({ status: 'claimed' })).toBe(false);
 	});
 

@@ -99,7 +99,10 @@ export function fieldHint(kind: ChannelKind, f: ChannelField, stored: boolean): 
 	if (kind === 'ntfy' && f.key === 'token')
 		return tf('channels.ui.ntfy_token_hint', 'Only for a topic that needs a sign-in.');
 	if (kind === 'gotify' && f.key === 'server')
-		return tf('channels.ui.gotify_server_hint', 'The address of your Gotify server, such as https://gotify.example.com.');
+		return tf(
+			'channels.ui.gotify_server_hint',
+			'The address of your Gotify server, such as https://gotify.example.com.'
+		);
 	return '';
 }
 

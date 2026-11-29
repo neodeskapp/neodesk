@@ -37,7 +37,8 @@ export function serviceName(kind: string): string {
 /* ── The fields of each service ── */
 
 /** Every field a service can ask for; each is a setting or a secret, never both */
-export type ChannelFieldKey = 'webhook_url' | 'server' | 'topic' | 'priority' | 'token' | 'user_key' | 'app_token';
+export type ChannelFieldKey =
+	'webhook_url' | 'server' | 'topic' | 'priority' | 'token' | 'user_key' | 'app_token';
 
 export interface ChannelField {
 	key: ChannelFieldKey;
@@ -53,7 +54,13 @@ export interface ChannelField {
 	default?: number;
 }
 
-const WEBHOOK_URL: ChannelField = { key: 'webhook_url', where: 'secrets', type: 'secret', required: true, url: true };
+const WEBHOOK_URL: ChannelField = {
+	key: 'webhook_url',
+	where: 'secrets',
+	type: 'secret',
+	required: true,
+	url: true
+};
 
 export const KIND_FIELDS: Readonly<Record<ChannelKind, readonly ChannelField[]>> = {
 	slack: [WEBHOOK_URL],
@@ -135,7 +142,11 @@ export function quickPickOn(id: QuickPickId, selected: readonly string[], all: r
  * when all were ticked. The list stays in the server's order; events the
  * server doesn't list any more stay as they were.
  */
-export function toggleQuickPick(id: QuickPickId, selected: readonly string[], all: readonly string[]): string[] {
+export function toggleQuickPick(
+	id: QuickPickId,
+	selected: readonly string[],
+	all: readonly string[]
+): string[] {
 	const evs = quickPickEvents(id, all);
 	const on = !quickPickOn(id, selected, all);
 	const set = new Set(selected);
@@ -241,7 +252,8 @@ export function withKind(v: ChannelValues, kind: ChannelKind): ChannelValues {
 	return { ...v, kind, priority: defaultPriority(kind) };
 }
 
-export type ChannelFormField = 'kind' | 'name' | 'events' | 'scope_id' | 'language' | 'time_zone' | ChannelFieldKey;
+export type ChannelFormField =
+	'kind' | 'name' | 'events' | 'scope_id' | 'language' | 'time_zone' | ChannelFieldKey;
 export type ChannelProblem =
 	| 'kind_missing'
 	| 'name_missing'
@@ -327,6 +339,14 @@ export function refusedChannelField(code: string | null | undefined): ChannelFor
 	if (!raw.startsWith('invalid_')) return null;
 	const field = raw.slice('invalid_'.length).replace(/^(settings|secrets)\./, '');
 	if (field === 'scope_type') return 'scope_id';
-	const known: readonly string[] = ['kind', 'name', 'events', 'scope_id', 'language', 'time_zone', ...FIELD_KEYS];
+	const known: readonly string[] = [
+		'kind',
+		'name',
+		'events',
+		'scope_id',
+		'language',
+		'time_zone',
+		...FIELD_KEYS
+	];
 	return known.includes(field) ? (field as ChannelFormField) : null;
 }
