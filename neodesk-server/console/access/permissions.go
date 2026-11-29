@@ -259,6 +259,8 @@ var LaterUIPermissions = []string{
 	// Device passwords set from the console: the device panel offers its
 	// sheet and Show by them
 	"device.password_set", "device.password_use", "device.password_view",
+	// Legal holds on recordings: the hold and lift buttons of a recording
+	"recording.hold",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the
