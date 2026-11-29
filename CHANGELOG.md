@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Changed
+- _(none yet)_
+
+---
+
+## [3.6.4] — 2026-11-29
+
 ### Added
 - Prometheus: /metrics is built on the Prometheus Go client and adds
   the standard go_* and process_* metrics and neodesk_build_info. Every
@@ -520,3 +527,4 @@ Second release candidate, and the first as NeoDesk.
 [3.6.1]: https://github.com/neodeskapp/neodesk/compare/v3.6.0...v3.6.1
 [3.6.2]: https://github.com/neodeskapp/neodesk/compare/v3.6.1...v3.6.2
 [3.6.3]: https://github.com/neodeskapp/neodesk/compare/v3.6.2...v3.6.3
+[3.6.4]: https://github.com/neodeskapp/neodesk/compare/v3.6.3...v3.6.4
