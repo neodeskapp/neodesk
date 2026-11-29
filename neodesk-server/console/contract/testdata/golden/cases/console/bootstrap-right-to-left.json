@@ -599,7 +599,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=a54eac67daee9e1f"
+      "stringsUrl": "/api/console/strings/ar?v=66076c4a4ba71065"
      },
      "nav": [
       {
@@ -1471,7 +1471,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=a54eac67daee9e1f"
+      "stringsUrl": "/api/console/strings/ar?v=66076c4a4ba71065"
      },
      "nav": [
       {
@@ -2097,7 +2097,11 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
