@@ -11472,7 +11472,7 @@
     "retention": "Aufbewahren (Tage)",
     "rule_mode": "Aufzeichnung",
     "rule_removed": "Die Regel ist entfernt; die weitere Regel gilt.",
-    "rule_saved": "Die Regel ist gespeichert. Sie gilt für Sitzungen, die ab jetzt starten.",
+    "rule_saved": "Die Regel ist gespeichert und gilt für Sitzungen, die ab jetzt starten.",
     "rule_scope": "Für",
     "rules_default": "Ohne Regel: {mode}, {days} Tage aufbewahrt.",
     "rules_desc": "Aus: keine Sitzung wird aufgezeichnet. Auf Wunsch: wer sich verbindet, darf aufzeichnen. Immer: jede Sitzung wird aufgezeichnet, und eine Sitzung startet nicht, wenn ihre Aufzeichnung nicht starten kann. Ein Gerät folgt seiner eigenen Regel, sonst der strengsten Regel seiner Gruppen, sonst seiner Organisation, sonst dem ganzen Server.",
@@ -11524,7 +11524,7 @@
     "guest_title": "Diese Sitzung wird aufgezeichnet",
     "guest_message": "Jede Sitzung zu {name} wird auf dem Server aufgezeichnet. Die Person, die dir diesen Link geschickt hat, kann die Aufzeichnung ansehen.",
     "guest_continue": "Weiter",
-    "declined": "Die Sitzung wurde nicht gestartet: Sie wäre aufgezeichnet worden.",
+    "declined": "Die Sitzung wurde nicht gestartet, weil sie aufgezeichnet worden wäre.",
     "state_unrecorded": "Nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
     "guest_record": "Die Sitzungen dieses Links aufzeichnen",
     "guest_record_hint": "Wo ein Gerät auf Wunsch aufgezeichnet wird. Geräte, die immer aufgezeichnet werden, werden ohnehin aufgezeichnet; der Gast erfährt es, bevor die Sitzung startet."
