@@ -7149,7 +7149,7 @@
     "col_source": "Modifié depuis",
     "audit_failed": "Impossible de charger les dernières modifications.",
     "save_failed_groups": "Non enregistré : {groups}.",
-    "help_mode": "Ce que fait l'application de réception quand le personnel se connecte. Assisté : quelqu'un devant l'ordinateur clique sur Autoriser, sauf si la politique d'accès de l'ordinateur active l'accès sans surveillance. Non assisté : le personnel connecté à NeoDesk qui peut se connecter à l'ordinateur entre sans demander et sans mot de passe. Toujours demander : quelqu'un devant l'ordinateur doit toujours cliquer sur Autoriser.",
+    "help_mode": "Ce que fait NeoDesk quand le personnel se connecte. Assisté : quelqu'un devant l'ordinateur clique sur Autoriser, sauf si la politique d'accès de l'ordinateur active l'accès sans surveillance. Non assisté : le personnel connecté à NeoDesk qui peut se connecter à l'ordinateur entre sans demander et sans mot de passe. Toujours demander : quelqu'un devant l'ordinateur doit toujours cliquer sur Autoriser, et l'appli NeoDesk refuse aussi son propre mot de passe permanent. Dans les deux autres modes, l'appli NeoDesk garde son propre mot de passe ; l'application de réception n'en a pas.",
     "help_max_session": "Une session à distance se termine après ce nombre de minutes, de 0 à 1440.",
     "help_idle_lock": "L'appareil se verrouille après ce nombre de minutes sans saisie, de 0 à 120.",
     "help_wallpaper": "Si le fond d'écran s'affiche pendant une connexion.",

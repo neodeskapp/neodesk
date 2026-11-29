@@ -148,7 +148,7 @@
 			case 'connection.mode':
 				return tf(
 					'policies.help_mode',
-					"What the receiver app does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow."
+					"What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and the NeoDesk app refuses its own permanent password too. The NeoDesk app keeps its own password in the other two modes; the receiver app has none."
 				);
 			case 'connection.max_session_duration':
 				return tf(

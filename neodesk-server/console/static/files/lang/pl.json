@@ -7145,7 +7145,7 @@
     "col_source": "Zmieniono z",
     "audit_failed": "Nie udało się wczytać ostatnich zmian.",
     "save_failed_groups": "Nie zapisano: {groups}.",
-    "help_mode": "Co robi aplikacja odbiorcy, gdy łączy się personel. Z obsługą: ktoś przy komputerze klika Zezwól, chyba że polityka dostępu komputera włącza dostęp nienadzorowany. Bez obsługi: personel zalogowany do NeoDesk, który może łączyć się z komputerem, wchodzi bez pytania i bez hasła. Zawsze pytaj: ktoś przy komputerze zawsze musi kliknąć Zezwól.",
+    "help_mode": "Co robi NeoDesk, gdy łączy się personel. Z obsługą: ktoś przy komputerze klika Zezwól, chyba że polityka dostępu komputera włącza dostęp nienadzorowany. Bez obsługi: personel zalogowany do NeoDesk, który może łączyć się z komputerem, wchodzi bez pytania i bez hasła. Zawsze pytaj: ktoś przy komputerze zawsze musi kliknąć Zezwól, a aplikacja NeoDesk odrzuca też własne stałe hasło. W pozostałych dwóch trybach aplikacja NeoDesk zachowuje własne hasło; aplikacja odbiorcy nie ma żadnego.",
     "help_max_session": "Sesja zdalna kończy się po tej liczbie minut, od 0 do 1440.",
     "help_idle_lock": "Urządzenie blokuje się po tej liczbie minut bez aktywności, od 0 do 120.",
     "help_wallpaper": "Czy tapeta pulpitu jest widoczna, gdy ktoś jest połączony.",

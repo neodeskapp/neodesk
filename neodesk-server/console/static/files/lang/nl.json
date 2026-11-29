@@ -6857,7 +6857,7 @@
     "col_source": "Gewijzigd vanaf",
     "audit_failed": "De recente wijzigingen konden niet worden geladen.",
     "save_failed_groups": "Niet opgeslagen: {groups}.",
-    "help_mode": "Wat de ontvanger-app doet als medewerkers verbinden. Begeleid: iemand bij de computer klikt op Toestaan, tenzij het toegangsbeleid van de computer onbeheerde toegang aanzet. Onbegeleid: medewerkers die bij NeoDesk zijn aangemeld en met de computer mogen verbinden, komen binnen zonder te vragen en zonder wachtwoord. Altijd vragen: iemand bij de computer moet altijd op Toestaan klikken.",
+    "help_mode": "Wat NeoDesk doet als medewerkers verbinden. Begeleid: iemand bij de computer klikt op Toestaan, tenzij het toegangsbeleid van de computer onbeheerde toegang aanzet. Onbegeleid: medewerkers die bij NeoDesk zijn aangemeld en met de computer mogen verbinden, komen binnen zonder te vragen en zonder wachtwoord. Altijd vragen: iemand bij de computer moet altijd op Toestaan klikken, en de NeoDesk-app weigert ook zijn eigen vaste wachtwoord. In de andere twee modi houdt de NeoDesk-app zijn eigen wachtwoord; de ontvanger-app heeft er geen.",
     "help_max_session": "Een externe sessie eindigt na dit aantal minuten, van 0 tot 1440.",
     "help_idle_lock": "Het apparaat vergrendelt na dit aantal minuten zonder invoer, van 0 tot 120.",
     "help_wallpaper": "Of de bureaubladachtergrond te zien is terwijl iemand verbonden is.",

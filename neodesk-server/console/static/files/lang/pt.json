@@ -6857,7 +6857,7 @@
     "col_source": "Alterado de",
     "audit_failed": "Não foi possível carregar as alterações recentes.",
     "save_failed_groups": "Não guardado: {groups}.",
-    "help_mode": "O que a aplicação recetora faz quando a equipa se liga. Assistido: alguém no computador clica em Permitir, a não ser que a política de acesso do computador ative o acesso não supervisionado. Não assistido: a equipa com sessão iniciada no NeoDesk que pode ligar-se ao computador entra sem perguntar e sem palavra-passe. Perguntar sempre: alguém no computador tem sempre de clicar em Permitir.",
+    "help_mode": "O que o NeoDesk faz quando a equipa se liga. Assistido: alguém no computador clica em Permitir, a não ser que a política de acesso do computador ative o acesso não supervisionado. Não assistido: a equipa com sessão iniciada no NeoDesk que pode ligar-se ao computador entra sem perguntar e sem palavra-passe. Perguntar sempre: alguém no computador tem sempre de clicar em Permitir, e a app NeoDesk também recusa a sua própria palavra-passe permanente. Nos outros dois modos, a app NeoDesk mantém a sua própria palavra-passe; a aplicação recetora não tem nenhuma.",
     "help_max_session": "Uma sessão remota termina após este número de minutos, de 0 a 1440.",
     "help_idle_lock": "O dispositivo bloqueia após este número de minutos sem atividade, de 0 a 120.",
     "help_wallpaper": "Se a imagem de fundo aparece enquanto alguém se liga.",

@@ -6863,7 +6863,7 @@
     "col_source": "Diubah dari",
     "audit_failed": "Perubahan terbaru tidak dapat dimuat.",
     "save_failed_groups": "Tidak tersimpan: {groups}.",
-    "help_mode": "Apa yang dilakukan aplikasi penerima saat staf terhubung. Dihadiri: seseorang di komputer mengeklik Izinkan, kecuali kebijakan akses komputer menyalakan akses tanpa pengawasan. Tanpa pengawasan: staf yang masuk ke NeoDesk dan boleh terhubung ke komputer masuk tanpa bertanya dan tanpa kata sandi. Selalu tanya: seseorang di komputer selalu harus mengeklik Izinkan.",
+    "help_mode": "Apa yang dilakukan NeoDesk saat staf terhubung. Dihadiri: seseorang di komputer mengeklik Izinkan, kecuali kebijakan akses komputer menyalakan akses tanpa pengawasan. Tanpa pengawasan: staf yang masuk ke NeoDesk dan boleh terhubung ke komputer masuk tanpa bertanya dan tanpa kata sandi. Selalu tanya: seseorang di komputer selalu harus mengeklik Izinkan, dan aplikasi NeoDesk juga menolak kata sandi permanennya sendiri. Di dua mode lainnya, aplikasi NeoDesk tetap memakai kata sandinya sendiri; aplikasi penerima tidak punya kata sandi.",
     "help_max_session": "Sesi jarak jauh berakhir setelah jumlah menit ini, dari 0 sampai 1440.",
     "help_idle_lock": "Perangkat terkunci setelah jumlah menit ini tanpa input, dari 0 sampai 120.",
     "help_wallpaper": "Apakah gambar latar desktop tampil saat seseorang terhubung.",

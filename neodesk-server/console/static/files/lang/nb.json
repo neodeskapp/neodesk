@@ -6863,7 +6863,7 @@
     "col_source": "Endret fra",
     "audit_failed": "Kunne ikke laste inn de siste endringene.",
     "save_failed_groups": "Ikke lagret: {groups}.",
-    "help_mode": "Hva mottakerappen gjør når ansatte kobler til. Deltok: noen ved datamaskinen klikker på Tillat, med mindre tilgangspolicyen til datamaskinen slår på uovervåket tilgang. Ubetjent: ansatte som er logget på NeoDesk og kan koble til datamaskinen, kommer inn uten å spørre og uten passord. Spør alltid: noen ved datamaskinen må alltid klikke på Tillat.",
+    "help_mode": "Hva NeoDesk gjør når ansatte kobler til. Deltok: noen ved datamaskinen klikker på Tillat, med mindre tilgangspolicyen til datamaskinen slår på uovervåket tilgang. Ubetjent: ansatte som er logget på NeoDesk og kan koble til datamaskinen, kommer inn uten å spørre og uten passord. Spør alltid: noen ved datamaskinen må alltid klikke på Tillat, og NeoDesk-appen avviser også sitt eget faste passord. I de to andre modusene beholder NeoDesk-appen sitt eget passord; mottakerappen har ikke noe.",
     "help_max_session": "En fjernøkt avsluttes etter så mange minutter, fra 0 til 1440.",
     "help_idle_lock": "Enheten låses etter så mange minutter uten inndata, fra 0 til 120.",
     "help_wallpaper": "Om skrivebordsbakgrunnen vises mens noen er tilkoblet.",

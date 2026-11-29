@@ -6863,7 +6863,7 @@
     "col_source": "Thay đổi từ",
     "audit_failed": "Không tải được các thay đổi gần đây.",
     "save_failed_groups": "Chưa lưu: {groups}.",
-    "help_mode": "Ứng dụng nhận làm gì khi nhân viên kết nối. Đã tham dự: người ở máy tính bấm Cho phép, trừ khi chính sách truy cập của máy tính bật truy cập không cần giám sát. Không cần giám sát: nhân viên đã đăng nhập NeoDesk và được phép kết nối với máy tính sẽ vào mà không cần hỏi và không cần mật khẩu. Luôn hỏi: người ở máy tính luôn phải bấm Cho phép.",
+    "help_mode": "NeoDesk làm gì khi nhân viên kết nối. Đã tham dự: người ở máy tính bấm Cho phép, trừ khi chính sách truy cập của máy tính bật truy cập không cần giám sát. Không cần giám sát: nhân viên đã đăng nhập NeoDesk và được phép kết nối với máy tính sẽ vào mà không cần hỏi và không cần mật khẩu. Luôn hỏi: người ở máy tính luôn phải bấm Cho phép, và ứng dụng NeoDesk cũng từ chối mật khẩu cố định của chính nó. Ở hai chế độ còn lại, ứng dụng NeoDesk giữ mật khẩu riêng của nó; ứng dụng nhận không có mật khẩu.",
     "help_max_session": "Phiên từ xa kết thúc sau số phút này, từ 0 đến 1440.",
     "help_idle_lock": "Thiết bị khóa sau số phút không thao tác này, từ 0 đến 120.",
     "help_wallpaper": "Hình nền màn hình có hiện khi có người kết nối không.",

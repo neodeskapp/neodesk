@@ -6857,7 +6857,7 @@
     "col_source": "Cambiado desde",
     "audit_failed": "No se pudieron cargar los cambios recientes.",
     "save_failed_groups": "No guardado: {groups}.",
-    "help_mode": "Qué hace la aplicación receptora cuando se conecta el personal. Asistido: alguien en el ordenador hace clic en Permitir, salvo que la política de acceso del ordenador active el acceso no supervisado. No asistido: el personal con sesión iniciada en NeoDesk que puede conectarse al ordenador entra sin preguntar y sin contraseña. Preguntar siempre: alguien en el ordenador siempre tiene que hacer clic en Permitir.",
+    "help_mode": "Qué hace NeoDesk cuando se conecta el personal. Asistido: alguien en el ordenador hace clic en Permitir, salvo que la política de acceso del ordenador active el acceso no supervisado. No asistido: el personal con sesión iniciada en NeoDesk que puede conectarse al ordenador entra sin preguntar y sin contraseña. Preguntar siempre: alguien en el ordenador siempre tiene que hacer clic en Permitir, y la app de NeoDesk también rechaza su propia contraseña permanente. En los otros dos modos, la app de NeoDesk conserva su propia contraseña; la aplicación receptora no tiene ninguna.",
     "help_max_session": "Una sesión remota termina tras estos minutos, de 0 a 1440.",
     "help_idle_lock": "El dispositivo se bloquea tras estos minutos sin actividad, de 0 a 120.",
     "help_wallpaper": "Si el fondo de escritorio se muestra mientras alguien se conecta.",
