@@ -24,6 +24,7 @@
 	import { bundleProductKey } from '#lib/public/bundle-product.ts';
 	import InstallerList, { type InstallerRow } from '#lib/public/InstallerList.svelte';
 	import { detectComputer, matchingIndex } from '#lib/public/detect.ts';
+	import { poweredByShown } from '#lib/public/powered-by.ts';
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import States from '#lib/ui/States.svelte';
 
@@ -141,7 +142,7 @@
 			</section>
 		{/if}
 
-		{#if bundle.showPoweredBy}
+		{#if bundle.showPoweredBy && !poweredByShown()}
 			<footer class="dl-footer">{t('download.powered_by')} {PRODUCT}</footer>
 		{/if}
 	</DownloadFrame>

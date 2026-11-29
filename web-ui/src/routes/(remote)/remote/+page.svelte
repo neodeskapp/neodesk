@@ -254,8 +254,8 @@
 
 <style>
 	.desk {
-		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: calc(100vh - var(--powered-by-h, 0px));
+		min-height: calc(100dvh - var(--powered-by-h, 0px));
 		background: var(--bg);
 	}
 	.desk-header {

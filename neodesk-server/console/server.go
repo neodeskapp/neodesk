@@ -54,6 +54,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/restart"
@@ -398,6 +399,10 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("branding: %w", err)
 	}
+	// The pages that have no branding service at hand (the "use HTTPS"
+	// page, the page of a redirect, the API server's pages) ask here
+	// whether they carry the "Powered by NeoDesk" badge
+	poweredby.Decide(s.deps.Branding.PoweredBy)
 	events.OnSettingsChanged(ctx, opts.Settings, func(what string, data map[string]string) {
 		switch what {
 		case events.SettingsBranding:

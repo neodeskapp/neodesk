@@ -928,6 +928,14 @@ export function currentLoad(d: PanelDevice): Load | null {
 }
 
 /**
+ * The load the Overview shows as current: only while the device is online.
+ * An offline device's last values stay in Metrics.
+ */
+export function liveLoad(d: PanelDevice): Load | null {
+	return d.online || meshOnline(d) ? currentLoad(d) : null;
+}
+
+/**
  * Where the device's usage comes from: 'reports' (values or samples are
  * there), 'waiting' (a NeoDesk client that has not sent any yet), 'off'
  * (the client says it can't or may not collect them) or 'none' (a client

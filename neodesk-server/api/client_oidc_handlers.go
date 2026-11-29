@@ -16,7 +16,10 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/gate"
 )
 
 // maxClientOIDCBody caps the body of POST /api/oidc/auth: a device id, a
@@ -255,7 +258,21 @@ func (s *Server) ensureOIDCUser(result *auth.OIDCResult, cfg *auth.OIDCConfig) (
 	return user, ""
 }
 
-func writeClientOIDCResultPage(w http.ResponseWriter, success bool, message string) {
+// poweredBy reports whether this server's pages carry the "Powered by
+// NeoDesk" badge: the console's answer when a console runs in this
+// process, and for a server without one custom branding mode unless the
+// server may hide the badge.
+func (s *Server) poweredBy() bool {
+	if shown, known := poweredby.Shown(); known {
+		return shown
+	}
+	return s.brandingMode() == brandmode.Custom && !gate.HidePoweredBy()
+}
+
+// writeClientOIDCResultPage is the page a browser shows at the end of a
+// desktop client's sign-in: dark, with the "Powered by NeoDesk" badge
+// below its card when the server carries it.
+func (s *Server) writeClientOIDCResultPage(w http.ResponseWriter, success bool, message string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	title := "Sign-in failed"
@@ -271,8 +288,9 @@ body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-co
 min-height:100vh;margin:0;background:#0f1419;color:#e7ecf3}
 .card{max-width:28rem;padding:2rem;border-radius:12px;background:#1a2332;text-align:center}
 h1{font-size:1.25rem;margin:0 0 .75rem}p{margin:0;opacity:.85;line-height:1.5}
-</style></head><body><div class="card"><h1>%s</h1><p>%s</p></div></body></html>`,
-		safeTitle, safeTitle, safeMsg)
+.wrap{display:flex;flex-direction:column;align-items:center}
+</style></head><body><div class="wrap"><div class="card"><h1>%s</h1><p>%s</p></div>%s</div></body></html>`,
+		safeTitle, safeTitle, safeMsg, poweredby.HTML(s.poweredBy(), "", poweredby.Dark))
 }
 
 func clientOIDCErrorMessage(code string) string {
@@ -299,13 +317,13 @@ func (s *Server) finishClientOIDCCallback(w http.ResponseWriter, r *http.Request
 	user, errCode := s.ensureOIDCUser(result, cfg)
 	if errCode != "" {
 		s.oidcProvider.FailClientPending(result.State)
-		writeClientOIDCResultPage(w, false, clientOIDCErrorMessage(errCode))
+		s.writeClientOIDCResultPage(w, false, clientOIDCErrorMessage(errCode))
 		return
 	}
 
 	if !s.oidcProvider.CompleteClientPending(result.State, user.ID, user.Username, user.Role) {
 		log.Printf("[OIDC] client pending missing for state after auth (user=%s)", user.Username)
-		writeClientOIDCResultPage(w, false, "Login session expired. Please try again from the RustDesk client.")
+		s.writeClientOIDCResultPage(w, false, "Login session expired. Please try again from the RustDesk client.")
 		return
 	}
 
@@ -316,5 +334,5 @@ func (s *Server) finishClientOIDCCallback(w http.ResponseWriter, r *http.Request
 	}
 	_ = s.db.UpdateUserLogin(user.ID)
 
-	writeClientOIDCResultPage(w, true, "You can close this window and return to RustDesk.")
+	s.writeClientOIDCResultPage(w, true, "You can close this window and return to RustDesk.")
 }

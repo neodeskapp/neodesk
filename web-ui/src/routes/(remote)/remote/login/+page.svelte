@@ -282,8 +282,8 @@
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
-		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: calc(100vh - var(--powered-by-h, 0px));
+		min-height: calc(100dvh - var(--powered-by-h, 0px));
 		padding: 12vh var(--space-4) var(--space-6);
 		background: var(--bg);
 	}

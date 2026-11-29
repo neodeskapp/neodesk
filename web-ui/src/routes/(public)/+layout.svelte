@@ -3,12 +3,16 @@
   session. Loads the strings and follows the theme; the page draws itself
   once the strings are there (they were requested in <head>). When they
   don't come, one sentence and Try again.
+
+  Every page of this group ends with the "Powered by NeoDesk" badge when
+  the server says so (PoweredBy): it is drawn here, not by the pages.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { publicPage, startPublic } from '#lib/public/boot.svelte.ts';
+	import PoweredBy from '#lib/public/PoweredBy.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import { announce } from '#lib/ui/announce.svelte.ts';
 
@@ -35,6 +39,7 @@
 
 {#if publicPage.ready}
 	{@render children()}
+	<PoweredBy />
 {:else if publicPage.failed}
 	<main class="start-error" role="alert">
 		<p>
