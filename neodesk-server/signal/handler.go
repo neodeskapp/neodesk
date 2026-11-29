@@ -757,8 +757,22 @@ func (s *Server) handleRegisterPk(msg *pb.RegisterPk, raddr *net.UDPAddr) {
 	resp := s.processRegisterPk(msg, raddr.String())
 	if registerPkAccepted(msg, resp) {
 		s.peers.MoveToUDP(msg.Id, raddr)
+	} else if rpk := resp.GetRegisterPkResponse(); rpk != nil && rpk.GetResult() == pb.RegisterPkResponse_NOT_DEPLOYED {
+		s.retainPendingRegisterPk(msg.Id, raddr)
 	}
 	s.sendUDP(resp, raddr)
+}
+
+// retainPendingRegisterPk keeps the UDP endpoint of a device that waits for
+// approval when its first message was RegisterPk, as a NeoDesk client's is:
+// it sends no RegisterPeer while it waits, so without this the server holds
+// no transport to ask it for its key on approval (startApprovalListener).
+// An endpoint a RegisterPeer already holds stays as it is.
+func (s *Server) retainPendingRegisterPk(id string, raddr *net.UDPAddr) {
+	if !s.isPendingEnrollment(id) || s.peers.GetLocal(id) != nil {
+		return
+	}
+	s.retainPendingSignalPeer(id, raddr.String(), raddr, 0, peer.ConnUDP)
 }
 
 // registerPkAccepted reports whether resp accepted msg as the identity of
