@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Cho phép initiator shared-NAT (client stock, nhiều thiết bị sau cùng một IP công cộng)",
     "connection_mode_allow_shared_nat_initiator_hint": "Tùy chọn. Khi nhiều peer đang sống dùng chung một IP công cộng và client không có token đăng nhập hay udp_port, ủy quyền là shared-nat-initiator. Không kế thừa danh tính thiết bị khác. Làm yếu cổng enrollment outbound managed cho NAT đó — chỉ bật cho site CGNAT/văn phòng không đăng nhập tài khoản.",
     "connection_mode_logged_in_only_initiator": "Yêu cầu client đăng nhập đối với initiator",
-    "connection_mode_logged_in_only_initiator_hint": "Tùy chọn. Client RustDesk tiêu chuẩn cần một phiên tài khoản NeoDesk hợp lệ để bắt đầu kết nối PunchHole hoặc relay. Web Remote vẫn dùng được qua xác thực của bảng điều khiển; mật khẩu hoặc phê duyệt trên thiết bị đích vẫn bắt buộc.",
+    "connection_mode_logged_in_only_initiator_hint": "Tùy chọn. Client RustDesk tiêu chuẩn cần một phiên tài khoản NeoDesk hợp lệ để bắt đầu kết nối PunchHole hoặc relay. NeoDesk Viewer vẫn dùng được qua xác thực của bảng điều khiển; mật khẩu hoặc phê duyệt trên thiết bị đích vẫn bắt buộc.",
     "connection_mode_operator_only_outbound": "Chỉ cho phép phiên gửi đi của quản trị viên và người vận hành",
-    "connection_mode_operator_only_outbound_hint": "Tùy chọn. Client RustDesk tiêu chuẩn phải dùng phiên NeoDesk đang hoạt động có quyền device.connect để bắt đầu kết nối PunchHole hoặc relay. Thiết bị đã được phê duyệt nhưng không đăng nhập như vậy không thể bắt đầu kết nối; Web Remote vẫn dùng được qua xác thực bảng điều khiển.",
+    "connection_mode_operator_only_outbound_hint": "Tùy chọn. Client RustDesk tiêu chuẩn phải dùng phiên NeoDesk đang hoạt động có quyền device.connect để bắt đầu kết nối PunchHole hoặc relay. Thiết bị đã được phê duyệt nhưng không đăng nhập như vậy không thể bắt đầu kết nối; NeoDesk Viewer vẫn dùng được qua xác thực bảng điều khiển.",
     "restart_required_title": "Khởi động lại dịch vụ NeoDesk liên quan? Các kết nối đang hoạt động có thể bị gián đoạn ngắn.",
     "restart_required_message": "Đã lưu cấu hình. Khởi động lại dịch vụ bị ảnh hưởng ngay bây giờ để áp dụng thay đổi?",
     "restart_required_waiting": "Đang chờ console trở lại trực tuyến…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "Áp dụng từ lần đăng nhập tiếp theo. Những người đã đăng nhập vẫn giữ phiên đăng nhập.",
       "totp_note": "Mỗi lần đăng nhập, bạn cũng nhập mã từ một ứng dụng trên điện thoại, như Google Authenticator, Microsoft Authenticator hoặc Authy.",
       "require_2fa": "Bắt buộc đăng nhập hai bước",
-      "require_2fa_hint": "Tài khoản cục bộ chưa có đăng nhập hai bước sẽ thiết lập ngay sau lần đăng nhập bằng mật khẩu tiếp theo và không làm được gì khác trước đó; ứng dụng máy tính và API từ chối nó cho đến khi thiết lập xong. Tài khoản thư mục và đăng nhập một lần do nhà cung cấp của chúng quản lý.",
+      "require_2fa_hint": "Tài khoản cục bộ chưa có đăng nhập hai bước sẽ thiết lập ngay sau lần đăng nhập bằng mật khẩu tiếp theo và không làm được gì khác trước đó; NeoDesk Desktop và API từ chối nó cho đến khi thiết lập xong. Tài khoản thư mục và đăng nhập một lần do nhà cung cấp của chúng quản lý.",
       "ldap_enabled_hint": "Người trong thư mục của bạn đăng nhập bằng tên người dùng và mật khẩu thư mục. Mỗi tài khoản dùng một cách đăng nhập, nên tài khoản thư mục không thể dùng mật khẩu đặt trong bảng điều khiển này.",
       "attrs_note": "Giá trị mặc định dùng được trong hầu hết trường hợp. Chỉ đổi khi tên hoặc địa chỉ email nhận về bị sai hoặc trống.",
       "single_session": "Một phiên cho mỗi tài khoản",
@@ -1988,10 +1988,10 @@
       "website_help": "Địa chỉ đầy đủ, ví dụ https://example.com.",
       "console_preview": "Xem trước bảng điều khiển",
       "client_preview": "Client app preview",
-      "product_name_help": "Hiển thị trên bảng điều khiển, trong thư, trên các trang khách hàng của bạn nhìn thấy và trong ứng dụng máy tính. Để trống dùng NeoDesk.",
-      "client_name_differs": "Ứng dụng máy tính vẫn hiển thị \"{name}\" cho đến khi bạn lưu tên ở đây.",
-      "client_accent_differs": "Ứng dụng máy tính vẫn dùng {color} cho đến khi bạn lưu màu nhấn ở đây.",
-      "accent_help": "Nút, liên kết và phần làm nổi bật trên bảng điều khiển, trong thư và ứng dụng máy tính. Để trống dùng màu của NeoDesk. Các màu khác nằm ở tab Giao diện.",
+      "product_name_help": "Hiển thị trên bảng điều khiển, trong thư, trên các trang khách hàng của bạn nhìn thấy và trong NeoDesk Desktop và NeoDesk Companion. Để trống dùng NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop và NeoDesk Companion vẫn hiển thị \"{name}\" cho đến khi bạn lưu tên ở đây.",
+      "client_accent_differs": "NeoDesk Desktop và NeoDesk Companion vẫn dùng {color} cho đến khi bạn lưu màu nhấn ở đây.",
+      "accent_help": "Nút, liên kết và phần làm nổi bật trên bảng điều khiển, trong thư và NeoDesk Desktop và NeoDesk Companion. Để trống dùng màu của NeoDesk. Các màu khác nằm ở tab Giao diện.",
       "picture_type": "Chọn một tệp thuộc một trong các loại sau: {types}.",
       "refused_mode": "Chọn NeoDesk hoặc \"Thương hiệu riêng của bạn\" làm chế độ thương hiệu.",
       "refused_upload_target": "Không thể tải ảnh lên cho cài đặt này."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Phụ đề đăng nhập",
     "login_subheading_placeholder": "Đăng nhập vào tài khoản của bạn",
     "login_bg_inherit": "Giống như console",
-    "companion_page_title": "Trang tải xuống Agent",
+    "companion_page_title": "Trang tải xuống",
     "companion_page_desc": "Tùy chỉnh trang tải xuống công khai của NeoDesk Companion mà người dùng nhìn thấy.",
     "companion_page_show_powered": "Hiển thị \"Powered by NeoDesk\"",
     "companion_page_show_powered_hint": "Hiển thị ghi nhận NeoDesk trong footer của cổng tải xuống.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "Logo NeoDesk",
     "powered_by_neodesk": "Được hỗ trợ bởi NeoDesk",
     "mode_title": "Chế độ thương hiệu",
-    "mode_desc": "Tên, logo và màu sắc của ai được hiển thị trên bảng điều khiển, thư, các trang công khai và ứng dụng máy tính.",
+    "mode_desc": "Tên, logo và màu sắc của ai được hiển thị trên bảng điều khiển, thư, các trang công khai và NeoDesk Desktop và NeoDesk Companion.",
     "mode_neodesk_hint": "Mọi nơi đều hiển thị tên, logo và màu sắc của NeoDesk. Thương hiệu riêng của bạn được giữ lại và không được dùng.",
     "mode_custom": "Thương hiệu riêng của bạn",
     "mode_custom_hint": "Tên, logo, màu sắc và thông tin liên hệ của bạn được dùng ở mọi nơi. Thư và các trang khách hàng của bạn nhìn thấy có huy hiệu \"Powered by NeoDesk\".",
@@ -4050,7 +4050,7 @@
     "mail_logo": "Logo cho thư",
     "mail_logo_hint": "PNG, JPEG hoặc GIF. Nếu không có, logo của bạn được dùng.",
     "remove_picture": "Gỡ ảnh",
-    "client_logo_unfit": "Ứng dụng máy tính nhận PNG, JPEG hoặc WebP tối đa 512 KiB. Ứng dụng giữ logo hiện tại."
+    "client_logo_unfit": "NeoDesk Desktop và NeoDesk Companion nhận PNG, JPEG hoặc WebP tối đa 512 KiB. Cả hai giữ logo hiện tại."
   },
   "device_detail": {
     "tab_overview": "Tổng quan",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Mật khẩu unattended đặt sẵn được lưu mã hóa trong cơ sở dữ liệu NeoDesk (AES-GCM), không nằm trong JSON sổ địa chỉ. Đặt cùng mật khẩu cố định trên mỗi máy trạm. Ai thấy liên hệ có thể nhận preset khi kết nối (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Mật khẩu unattended đặt sẵn được lưu mã hóa trong cơ sở dữ liệu NeoDesk (AES-GCM), không nằm trong JSON sổ địa chỉ. Đặt cùng mật khẩu cố định trên mỗi máy trạm. Ai thấy liên hệ có thể nhận preset khi kết nối (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Nhập ID thiết bị trước khi đặt mật khẩu",
     "address_book_preset_password": "Mật khẩu đặt sẵn",
     "address_book_password_set": "Đã đặt",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux và macOS",
-        "body": "Một bảng điều khiển cho agent trên các nền tảng nhóm bạn đã hỗ trợ."
+        "body": "Một bảng điều khiển cho NeoDesk Desktop và NeoDesk Companion trên các nền tảng nhóm bạn đã hỗ trợ."
       }
     },
     "prev": "Trang trước",

@@ -1332,9 +1332,9 @@
     "connection_mode_allow_shared_nat_initiator": "السماح ببادئي shared-NAT (عملاء stock، أجهزة متعددة خلف IP عام واحد)",
     "connection_mode_allow_shared_nat_initiator_hint": "اختياري. عندما يشارك عدة أقران نشطين نفس الـ IP العام ولا يملك العميل رمز تسجيل دخول أو udp_port، فوّض كـ shared-nat-initiator. لا يرث هوية جهاز آخر. يُضعف بوابة enrollment الصادرة المُدارة لهذا NAT — فعّله فقط لمواقع CGNAT/المكاتب دون تسجيل دخول بالحساب.",
     "connection_mode_logged_in_only_initiator": "اشتراط تسجيل دخول العميل للبادئين",
-    "connection_mode_logged_in_only_initiator_hint": "اختياري. يحتاج عملاء RustDesk الرسميون إلى جلسة حساب NeoDesk صالحة لبدء اتصالات PunchHole أو الترحيل. يظل Web Remote متاحًا عبر مصادقة اللوحة، ولا تزال كلمة مرور الجهاز الهدف أو موافقته مطلوبة.",
+    "connection_mode_logged_in_only_initiator_hint": "اختياري. يحتاج عملاء RustDesk الرسميون إلى جلسة حساب NeoDesk صالحة لبدء اتصالات PunchHole أو الترحيل. يظل NeoDesk Viewer متاحًا عبر مصادقة اللوحة، ولا تزال كلمة مرور الجهاز الهدف أو موافقته مطلوبة.",
     "connection_mode_operator_only_outbound": "السماح بالجلسات الصادرة للمسؤولين والمشغّلين فقط",
-    "connection_mode_operator_only_outbound_hint": "اختياري. يجب أن يستخدم عملاء RustDesk الرسميون جلسة NeoDesk نشطة تملك صلاحية device.connect لبدء اتصالات PunchHole أو الترحيل. لا يمكن للأجهزة المعتمدة التي لم تسجّل الدخول بهذه الطريقة بدء الاتصال؛ ويظل Web Remote متاحًا عبر مصادقة اللوحة.",
+    "connection_mode_operator_only_outbound_hint": "اختياري. يجب أن يستخدم عملاء RustDesk الرسميون جلسة NeoDesk نشطة تملك صلاحية device.connect لبدء اتصالات PunchHole أو الترحيل. لا يمكن للأجهزة المعتمدة التي لم تسجّل الدخول بهذه الطريقة بدء الاتصال؛ ويظل NeoDesk Viewer متاحًا عبر مصادقة اللوحة.",
     "restart_required_title": "هل تريد إعادة تشغيل خدمات NeoDesk ذات الصلة؟ قد تتعطل الاتصالات النشطة لفترة وجيزة.",
     "restart_required_message": "تم حفظ التكوين. هل تريد إعادة تشغيل الخدمة المتأثرة الآن لتطبيق التغييرات؟",
     "restart_required_waiting": "جارٍ انتظار عودة وحدة التحكم إلى الإنترنت…",
@@ -1732,7 +1732,7 @@
       "oidc_effect": "يُطبَّق عند تسجيل الدخول التالي. يبقى من سجّلوا الدخول بالفعل مسجّلين.",
       "totp_note": "في كل مرة تسجّل فيها الدخول، تُدخل أيضًا رمزًا من تطبيق على هاتفك، مثل Google Authenticator أو Microsoft Authenticator أو Authy.",
       "require_2fa": "اشتراط تسجيل الدخول بخطوتين",
-      "require_2fa_hint": "الحساب المحلي الذي لا يملك تسجيل الدخول بخطوتين يُعدّه مباشرة بعد تسجيل دخوله التالي بكلمة المرور ولا يمكنه فعل شيء آخر قبل ذلك؛ ويرفضه عميل سطح المكتب وواجهة API حتى يُعدّه. تُترك حسابات الدليل وتسجيل الدخول الموحّد لمزوّدها.",
+      "require_2fa_hint": "الحساب المحلي الذي لا يملك تسجيل الدخول بخطوتين يُعدّه مباشرة بعد تسجيل دخوله التالي بكلمة المرور ولا يمكنه فعل شيء آخر قبل ذلك؛ ويرفضه NeoDesk Desktop وواجهة API حتى يُعدّه. تُترك حسابات الدليل وتسجيل الدخول الموحّد لمزوّدها.",
       "ldap_enabled_hint": "يسجّل أشخاص دليلك الدخول باسم المستخدم وكلمة المرور الخاصين بالدليل. كل حساب يستخدم طريقة دخول واحدة، لذا لا تستطيع حسابات الدليل استخدام كلمة مرور مضبوطة في هذه اللوحة.",
       "attrs_note": "القيم الافتراضية تناسب أغلب الحالات. غيّرها فقط إذا وصلت الأسماء أو عناوين البريد خاطئة أو فارغة.",
       "single_session": "جلسة واحدة لكل حساب",
@@ -1989,10 +1989,10 @@
       "website_help": "عنوان كامل، مثلًا https://example.com.",
       "console_preview": "معاينة اللوحة",
       "client_preview": "Client app preview",
-      "product_name_help": "يظهر في لوحة التحكم وفي الرسائل وعلى الصفحات التي يراها عملاؤك وفي عميل سطح المكتب. إذا كان فارغًا يُستخدم NeoDesk.",
-      "client_name_differs": "يواصل عملاء سطح المكتب عرض \"{name}\" إلى أن تحفظ اسمًا هنا.",
-      "client_accent_differs": "يواصل عملاء سطح المكتب استخدام {color} إلى أن تحفظ لون تمييز هنا.",
-      "accent_help": "الأزرار والروابط والعناصر المميزة في لوحة التحكم والرسائل وعميل سطح المكتب. إذا كان فارغًا تُستخدم ألوان NeoDesk. توجد ألوان أخرى في علامة التبويب \"المظهر\".",
+      "product_name_help": "يظهر في لوحة التحكم وفي الرسائل وعلى الصفحات التي يراها عملاؤك وفي NeoDesk Desktop و NeoDesk Companion. إذا كان فارغًا يُستخدم NeoDesk.",
+      "client_name_differs": "يواصل NeoDesk Desktop و NeoDesk Companion عرض \"{name}\" إلى أن تحفظ اسمًا هنا.",
+      "client_accent_differs": "يواصل NeoDesk Desktop و NeoDesk Companion استخدام {color} إلى أن تحفظ لون تمييز هنا.",
+      "accent_help": "الأزرار والروابط والعناصر المميزة في لوحة التحكم والرسائل وNeoDesk Desktop و NeoDesk Companion. إذا كان فارغًا تُستخدم ألوان NeoDesk. توجد ألوان أخرى في علامة التبويب \"المظهر\".",
       "picture_type": "اختر ملفًا من أحد هذه الأنواع: {types}.",
       "refused_mode": "اختر NeoDesk أو \"علامتك التجارية\" كوضع للعلامة التجارية.",
       "refused_upload_target": "لا يمكن رفع صور لهذا الإعداد."
@@ -3955,7 +3955,7 @@
     "login_subheading": "العنوان الفرعي لتسجيل الدخول",
     "login_subheading_placeholder": "سجّل الدخول إلى حسابك",
     "login_bg_inherit": "مثل وحدة التحكم",
-    "companion_page_title": "صفحة تنزيل الوكيل",
+    "companion_page_title": "صفحة التنزيل",
     "companion_page_desc": "خصّص صفحة التنزيل العامة لـ NeoDesk Companion التي يراها المستخدمون.",
     "companion_page_show_powered": "عرض \"Powered by NeoDesk\"",
     "companion_page_show_powered_hint": "عرض نسب NeoDesk في تذييل بوابة التنزيل.",
@@ -4037,7 +4037,7 @@
     "logo_type_default": "شعار NeoDesk",
     "powered_by_neodesk": "مدعوم من NeoDesk",
     "mode_title": "وضع العلامة التجارية",
-    "mode_desc": "الاسم والشعار والألوان التي تعرضها لوحة التحكم ورسائلها والصفحات العامة وعميل سطح المكتب.",
+    "mode_desc": "الاسم والشعار والألوان التي تعرضها لوحة التحكم ورسائلها والصفحات العامة وNeoDesk Desktop و NeoDesk Companion.",
     "mode_neodesk_hint": "يعرض كل شيء اسم NeoDesk وشعاره وألوانه. تبقى علامتك التجارية محفوظة ولا تُستخدم.",
     "mode_custom": "علامتك التجارية",
     "mode_custom_hint": "يُستخدم اسمك وشعاراتك وألوانك وبيانات الاتصال الخاصة بك في كل مكان. تحمل الرسائل والصفحات التي يراها عملاؤك شارة \"Powered by NeoDesk\".",
@@ -4051,7 +4051,7 @@
     "mail_logo": "شعار للرسائل",
     "mail_logo_hint": "PNG أو JPEG أو GIF. من دونه يُستخدم شعارك.",
     "remove_picture": "إزالة الصورة",
-    "client_logo_unfit": "يقبل عميل سطح المكتب ملفات PNG أو JPEG أو WebP حتى 512 كيبيبايت. يحتفظ بشعاره الحالي."
+    "client_logo_unfit": "يقبل NeoDesk Desktop و NeoDesk Companion ملفات PNG أو JPEG أو WebP حتى 512 كيبيبايت. يحتفظان بشعارهما الحالي."
   },
   "device_detail": {
     "tab_overview": "ملخص",
@@ -6251,7 +6251,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "تُخزَّن كلمات مرور الوصول غير المراقب المُعدَّة مسبقًا مشفّرة في قاعدة NeoDesk (AES-GCM)، وليس في JSON دفتر العناوين. عيّن نفس كلمة المرور الدائمة على كل محطة. من يرى جهة اتصال قد يحصل على الإعداد المسبق عند الاتصال (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "تُخزَّن كلمات مرور الوصول غير المراقب المُعدَّة مسبقًا مشفّرة في قاعدة NeoDesk (AES-GCM)، وليس في JSON دفتر العناوين. عيّن نفس كلمة المرور الدائمة على كل محطة. من يرى جهة اتصال قد يحصل على الإعداد المسبق عند الاتصال (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "أدخل معرّف الجهاز قبل تعيين كلمة المرور",
     "address_book_preset_password": "كلمة مرور مُعدّة مسبقًا",
     "address_book_password_set": "مُعيَّنة",
@@ -9621,7 +9621,7 @@
       },
       "platforms": {
         "title": "Windows و Linux و macOS",
-        "body": "وحدة تحكم واحدة للوكلاء على المنصات التي يدعمها فريقك بالفعل."
+        "body": "وحدة تحكم واحدة لـ NeoDesk Desktop و NeoDesk Companion على المنصات التي يدعمها فريقك بالفعل."
       }
     },
     "prev": "الشريحة السابقة",

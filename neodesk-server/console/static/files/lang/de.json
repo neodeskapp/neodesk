@@ -1325,9 +1325,9 @@
     "connection_mode_allow_shared_nat_initiator": "Shared-NAT-Initiatoren erlauben (Stock-Clients, mehrere Geräte hinter einer öffentlichen IP)",
     "connection_mode_allow_shared_nat_initiator_hint": "Optional. Wenn mehrere aktive Peers dieselbe öffentliche IP teilen und der Client kein Login-Token/udp_port hat, als shared-nat-initiator autorisieren. Erbt keine Geräteidentität. Schwächt das Managed-Enrollment-Outbound für dieses NAT — nur für CGNAT/Büros ohne Kontologin aktivieren.",
     "connection_mode_logged_in_only_initiator": "Client-Anmeldung für Initiatoren verlangen",
-    "connection_mode_logged_in_only_initiator_hint": "Optional. Stock-RustDesk-Clients benötigen eine gültige NeoDesk-Kontositzung, um PunchHole- oder Relay-Verbindungen zu starten. Web Remote bleibt über die Panel-Authentifizierung verfügbar; das Passwort oder die Freigabe des Zielgeräts ist weiterhin erforderlich.",
+    "connection_mode_logged_in_only_initiator_hint": "Optional. Stock-RustDesk-Clients benötigen eine gültige NeoDesk-Kontositzung, um PunchHole- oder Relay-Verbindungen zu starten. NeoDesk Viewer bleibt über die Panel-Authentifizierung verfügbar; das Passwort oder die Freigabe des Zielgeräts ist weiterhin erforderlich.",
     "connection_mode_operator_only_outbound": "Ausgehende Sitzungen nur für Admins und Operatoren erlauben",
-    "connection_mode_operator_only_outbound_hint": "Optional. Standard-RustDesk-Clients müssen eine aktive NeoDesk-Sitzung mit der Berechtigung device.connect verwenden, um PunchHole- oder Relay-Verbindungen zu starten. Genehmigte Geräte ohne diese Anmeldung können keine Verbindung starten; Web Remote bleibt über die Panel-Authentifizierung verfügbar.",
+    "connection_mode_operator_only_outbound_hint": "Optional. Standard-RustDesk-Clients müssen eine aktive NeoDesk-Sitzung mit der Berechtigung device.connect verwenden, um PunchHole- oder Relay-Verbindungen zu starten. Genehmigte Geräte ohne diese Anmeldung können keine Verbindung starten; NeoDesk Viewer bleibt über die Panel-Authentifizierung verfügbar.",
     "restart_required_title": "Die zugehörigen NeoDesk-Dienste neu starten? Aktive Verbindungen können kurz unterbrochen werden.",
     "restart_required_message": "Konfiguration gespeichert. Den betroffenen Dienst jetzt neu starten, damit die Änderungen wirksam werden?",
     "restart_required_waiting": "Warten, bis die Konsole wieder online ist…",
@@ -1725,7 +1725,7 @@
       "oidc_effect": "Gilt ab der nächsten Anmeldung. Bereits angemeldete Personen bleiben angemeldet.",
       "totp_note": "Bei jeder Anmeldung gibst du zusätzlich einen Code aus einer App auf deinem Telefon ein, zum Beispiel Google Authenticator, Microsoft Authenticator oder Authy.",
       "require_2fa": "Zwei-Faktor-Anmeldung verlangen",
-      "require_2fa_hint": "Ein lokales Konto ohne Zwei-Faktor-Anmeldung richtet sie direkt nach der nächsten Anmeldung mit Passwort ein und kann bis dahin nichts anderes tun; Desktop-Client und API weisen es bis dahin ab. Verzeichnis- und Single-Sign-On-Konten bleiben ihrem Anbieter überlassen.",
+      "require_2fa_hint": "Ein lokales Konto ohne Zwei-Faktor-Anmeldung richtet sie direkt nach der nächsten Anmeldung mit Passwort ein und kann bis dahin nichts anderes tun; NeoDesk Desktop und API weisen es bis dahin ab. Verzeichnis- und Single-Sign-On-Konten bleiben ihrem Anbieter überlassen.",
       "ldap_enabled_hint": "Personen aus deinem Verzeichnis melden sich mit ihrem Verzeichnis-Benutzernamen und -Passwort an. Jedes Konto nutzt eine Anmeldeart, daher können Verzeichniskonten kein in dieser Konsole gesetztes Passwort verwenden.",
       "attrs_note": "Die Standardwerte passen in den meisten Fällen. Ändere sie nur, wenn Namen oder E-Mail-Adressen falsch oder leer ankommen.",
       "single_session": "Eine Sitzung pro Konto",
@@ -1982,10 +1982,10 @@
       "website_help": "Eine vollständige Adresse, zum Beispiel https://example.com.",
       "console_preview": "Vorschau der Konsole",
       "client_preview": "Vorschau der Client-App",
-      "product_name_help": "Steht in der Konsole, in E-Mails, auf den Seiten, die deine Kunden sehen, und im Desktop-Client. Leer heißt NeoDesk.",
-      "client_name_differs": "Desktop-Clients zeigen noch „{name}“, bis du hier einen Namen speicherst.",
-      "client_accent_differs": "Desktop-Clients verwenden noch {color}, bis du hier eine Akzentfarbe speicherst.",
-      "accent_help": "Schaltflächen, Links und Hervorhebungen in der Konsole, den E-Mails und dem Desktop-Client. Leer bleibt es bei den Farben von NeoDesk. Weitere Farben findest du im Tab „Darstellung“.",
+      "product_name_help": "Steht in der Konsole, in E-Mails, auf den Seiten, die deine Kunden sehen, in NeoDesk Desktop und im Companion. Leer heißt NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop und der Companion zeigen noch „{name}“, bis du hier einen Namen speicherst.",
+      "client_accent_differs": "NeoDesk Desktop und der Companion verwenden noch {color}, bis du hier eine Akzentfarbe speicherst.",
+      "accent_help": "Schaltflächen, Links und Hervorhebungen in der Konsole, den E-Mails, NeoDesk Desktop und dem Companion. Leer bleibt es bei den Farben von NeoDesk. Weitere Farben findest du im Tab „Darstellung“.",
       "picture_type": "Wähle eine Datei in einem dieser Formate: {types}.",
       "refused_mode": "Wähle als Branding-Modus NeoDesk oder „Eigenes Branding“.",
       "refused_upload_target": "Für diese Einstellung lassen sich keine Bilder hochladen."
@@ -4030,7 +4030,7 @@
     "logo_type_default": "NeoDesk-Logo",
     "powered_by_neodesk": "Betrieben mit NeoDesk",
     "mode_title": "Branding-Modus",
-    "mode_desc": "Wessen Name, Logo und Farben die Konsole, ihre E-Mails, die öffentlichen Seiten und der Desktop-Client zeigen.",
+    "mode_desc": "Wessen Name, Logo und Farben die Konsole, ihre E-Mails, die öffentlichen Seiten, NeoDesk Desktop und der Companion zeigen.",
     "mode_neodesk_hint": "Alles zeigt Name, Logo und Farben von NeoDesk. Dein eigenes Branding bleibt gespeichert und wird nicht verwendet.",
     "mode_custom": "Eigenes Branding",
     "mode_custom_hint": "Dein Name, deine Logos, Farben und Kontaktdaten werden überall verwendet. E-Mails und die Seiten, die deine Kunden sehen, tragen ein „Powered by NeoDesk“-Zeichen.",
@@ -4044,7 +4044,7 @@
     "mail_logo": "Logo für E-Mails",
     "mail_logo_hint": "PNG, JPEG oder GIF. Ohne eines wird dein Logo verwendet.",
     "remove_picture": "Bild entfernen",
-    "client_logo_unfit": "Der Desktop-Client nimmt PNG, JPEG oder WebP bis 512 KiB. Er behält sein bisheriges Logo."
+    "client_logo_unfit": "NeoDesk Desktop und der Companion nehmen PNG, JPEG oder WebP bis 512 KiB. Beide behalten ihr bisheriges Logo."
   },
   "device_detail": {
     "tab_overview": "Übersicht",
@@ -6244,7 +6244,7 @@
     "address_book_no_peers": "Noch keine Kontakte. Füge eine Geräte-ID oder die Geräte der Organisation hinzu.",
     "address_book_show_json": "Als JSON bearbeiten",
     "address_book_hide_json": "Als Tabelle bearbeiten",
-    "address_book_password_vault_hint": "Voreingestellte Unattended-Passwörter werden verschlüsselt in der NeoDesk-Datenbank (AES-GCM) gespeichert, nicht im Adressbuch-JSON. Setze dasselbe permanente Passwort auf jedem Arbeitsplatz. Wer einen Kontakt sehen kann, kann das Preset beim Verbinden erhalten (RustDesk-AB / Web Remote).",
+    "address_book_password_vault_hint": "Voreingestellte Unattended-Passwörter werden verschlüsselt in der NeoDesk-Datenbank (AES-GCM) gespeichert, nicht im Adressbuch-JSON. Setze dasselbe permanente Passwort auf jedem Arbeitsplatz. Wer einen Kontakt sehen kann, kann das Preset beim Verbinden erhalten (RustDesk-AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Gerät-ID vor dem Setzen eines Passworts eingeben",
     "address_book_preset_password": "Preset-Passwort",
     "address_book_password_set": "Gesetzt",
@@ -9614,7 +9614,7 @@
       },
       "platforms": {
         "title": "Windows, Linux und macOS",
-        "body": "Eine Konsole für Agents auf den Plattformen, die dein Team bereits betreut."
+        "body": "Eine Konsole für NeoDesk Desktop und NeoDesk Companion auf den Plattformen, die dein Team bereits betreut."
       }
     },
     "prev": "Vorherige Folie",

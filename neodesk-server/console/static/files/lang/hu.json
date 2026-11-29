@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Shared-NAT kezdeményezők engedélyezése (stock kliensek, több eszköz egy nyilvános IP mögött)",
     "connection_mode_allow_shared_nat_initiator_hint": "Opcionális. Ha több élő peer osztozik egy nyilvános IP-n, és a kliensnek nincs bejelentkezési tokenje vagy udp_portja, shared-nat-initiator-ként engedélyezze. Nem örököl másik eszközidentitást. Gyengíti a managed enrollment kimenő kaput ehhez a NAT-hoz — csak CGNAT/irodai helyeken kapcsolja be fiókbejelentkezés nélkül.",
     "connection_mode_logged_in_only_initiator": "Ügyfél-bejelentkezés megkövetelése a kezdeményezőktől",
-    "connection_mode_logged_in_only_initiator_hint": "Opcionális. A szabványos RustDesk-klienseknek érvényes NeoDesk-fiókmunkamenetre van szükségük PunchHole- vagy relay-kapcsolatok indításához. A Web Remote továbbra is elérhető a panel hitelesítésével; a célgép jelszava vagy jóváhagyása továbbra is szükséges.",
+    "connection_mode_logged_in_only_initiator_hint": "Opcionális. A szabványos RustDesk-klienseknek érvényes NeoDesk-fiókmunkamenetre van szükségük PunchHole- vagy relay-kapcsolatok indításához. A NeoDesk Viewer továbbra is elérhető a panel hitelesítésével; a célgép jelszava vagy jóváhagyása továbbra is szükséges.",
     "connection_mode_operator_only_outbound": "Kimenő munkamenetek engedélyezése csak adminisztrátoroknak és operátoroknak",
-    "connection_mode_operator_only_outbound_hint": "Opcionális. A szabványos RustDesk-klienseknek device.connect jogosultsággal rendelkező aktív NeoDesk-munkamenetet kell használniuk PunchHole- vagy relay-kapcsolatok indításához. A jóváhagyott eszközök e bejelentkezés nélkül nem indíthatnak kapcsolatot; a Web Remote továbbra is elérhető a panel hitelesítésével.",
+    "connection_mode_operator_only_outbound_hint": "Opcionális. A szabványos RustDesk-klienseknek device.connect jogosultsággal rendelkező aktív NeoDesk-munkamenetet kell használniuk PunchHole- vagy relay-kapcsolatok indításához. A jóváhagyott eszközök e bejelentkezés nélkül nem indíthatnak kapcsolatot; a NeoDesk Viewer továbbra is elérhető a panel hitelesítésével.",
     "restart_required_title": "Újraindítja a kapcsolódó NeoDesk szolgáltatásokat? Az aktív kapcsolatok rövid időre megszakadhatnak.",
     "restart_required_message": "Konfiguráció mentve. Indítsa újra az érintett szolgáltatást most?",
     "restart_required_waiting": "Várakozás a konzol visszatérésére...",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "A következő bejelentkezéstől érvényes. A már bejelentkezett felhasználók bejelentkezve maradnak.",
       "totp_note": "Minden bejelentkezéskor egy telefonos alkalmazás kódját is meg kell adnia, például Google Authenticator, Microsoft Authenticator vagy Authy.",
       "require_2fa": "Kétlépcsős bejelentkezés megkövetelése",
-      "require_2fa_hint": "A kétlépcsős bejelentkezés nélküli helyi fiók a következő jelszavas bejelentkezése után azonnal beállítja azt, és addig mást nem tehet; az asztali kliens és az API addig elutasítja. A címtár- és egyszeri bejelentkezéses fiókokat a szolgáltatójuk kezeli.",
+      "require_2fa_hint": "A kétlépcsős bejelentkezés nélküli helyi fiók a következő jelszavas bejelentkezése után azonnal beállítja azt, és addig mást nem tehet; a NeoDesk Desktop és az API addig elutasítja. A címtár- és egyszeri bejelentkezéses fiókokat a szolgáltatójuk kezeli.",
       "ldap_enabled_hint": "A címtár felhasználói a címtárbeli felhasználónevükkel és jelszavukkal jelentkeznek be. Minden fiók egyféle bejelentkezést használ, így a címtárfiókok nem használhatnak ebben a konzolban beállított jelszót.",
       "attrs_note": "Az alapértékek a legtöbb esetben megfelelnek. Csak akkor módosítsa, ha a nevek vagy e-mail-címek hibásan vagy üresen érkeznek.",
       "single_session": "Fiókonként egy munkamenet",
@@ -1988,10 +1988,10 @@
       "website_help": "Teljes cím, például https://example.com.",
       "console_preview": "Konzol előnézete",
       "client_preview": "Client app preview",
-      "product_name_help": "Megjelenik a konzolon, a levelekben, az ügyfelei által látott oldalakon és az asztali kliensben. Üresen: NeoDesk.",
-      "client_name_differs": "Az asztali kliensek továbbra is a(z) „{name}” nevet mutatják, amíg itt nem ment egy nevet.",
-      "client_accent_differs": "Az asztali kliensek továbbra is a(z) {color} színt használják, amíg itt nem ment egy kiemelőszínt.",
-      "accent_help": "Gombok, hivatkozások és kiemelések a konzolon, a levelekben és az asztali kliensben. Üresen: a NeoDesk színei. További színek a Megjelenés lapon vannak.",
+      "product_name_help": "Megjelenik a konzolon, a levelekben, az ügyfelei által látott oldalakon és a NeoDesk Desktop és a NeoDesk Companion alkalmazásban. Üresen: NeoDesk.",
+      "client_name_differs": "A NeoDesk Desktop és a NeoDesk Companion továbbra is a(z) „{name}” nevet mutatja, amíg itt nem ment egy nevet.",
+      "client_accent_differs": "A NeoDesk Desktop és a NeoDesk Companion továbbra is a(z) {color} színt használja, amíg itt nem ment egy kiemelőszínt.",
+      "accent_help": "Gombok, hivatkozások és kiemelések a konzolon, a levelekben és a NeoDesk Desktop és a NeoDesk Companion alkalmazásban. Üresen: a NeoDesk színei. További színek a Megjelenés lapon vannak.",
       "picture_type": "Válasszon egy fájlt a következő típusok egyikéből: {types}.",
       "refused_mode": "Arculati módként a NeoDesk vagy a „Saját arculat” lehetőséget válassza.",
       "refused_upload_target": "Ehhez a beállításhoz nem tölthető fel kép."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Bejelentkezési alcím",
     "login_subheading_placeholder": "Jelentkezzen be fiókjába",
     "login_bg_inherit": "Ugyanaz, mint a konzol",
-    "companion_page_title": "Agent letöltési oldal",
+    "companion_page_title": "Letöltési oldal",
     "companion_page_desc": "Szabja testre a NeoDesk Companion nyilvános letöltési oldalát, amelyet a felhasználók látnak.",
     "companion_page_show_powered": "\"Powered by NeoDesk\" megjelenítése",
     "companion_page_show_powered_hint": "A NeoDesk hivatkozás megjelenítése a letöltési portál láblécében.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "NeoDesk-logó",
     "powered_by_neodesk": "A NeoDesk hajtja",
     "mode_title": "Arculati mód",
-    "mode_desc": "Kinek a neve, logója és színei jelennek meg a konzolon, a leveleiben, a nyilvános oldalakon és az asztali kliensben.",
+    "mode_desc": "Kinek a neve, logója és színei jelennek meg a konzolon, a leveleiben, a nyilvános oldalakon és a NeoDesk Desktop és a NeoDesk Companion alkalmazásban.",
     "mode_neodesk_hint": "Mindenhol a NeoDesk neve, logója és színei láthatók. A saját arculata megmarad, de nincs használatban.",
     "mode_custom": "Saját arculat",
     "mode_custom_hint": "A neve, logói, színei és elérhetőségei mindenhol megjelennek. A leveleken és az ügyfelei által látott oldalakon „Powered by NeoDesk” jelzés szerepel.",
@@ -4050,7 +4050,7 @@
     "mail_logo": "Logó a levelekhez",
     "mail_logo_hint": "PNG, JPEG vagy GIF. Enélkül a logója látható.",
     "remove_picture": "Kép eltávolítása",
-    "client_logo_unfit": "Az asztali kliens legfeljebb 512 KiB méretű PNG-, JPEG- vagy WebP-fájlt fogad el. Megtartja a jelenlegi logóját."
+    "client_logo_unfit": "A NeoDesk Desktop és a NeoDesk Companion legfeljebb 512 KiB méretű PNG-, JPEG- vagy WebP-fájlt fogad el. Megtartják a jelenlegi logójukat."
   },
   "device_detail": {
     "tab_overview": "Áttekintés",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Az előre beállított unattended jelszavak titkosítva a NeoDesk adatbázisban (AES-GCM) tárolódnak, nem a címjegyzék JSON-ban. Állítsa be ugyanazt az állandó jelszót minden munkaállomáson. Aki látja a kapcsolatot, csatlakozáskor megkaphatja a presetet (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Az előre beállított unattended jelszavak titkosítva a NeoDesk adatbázisban (AES-GCM) tárolódnak, nem a címjegyzék JSON-ban. Állítsa be ugyanazt az állandó jelszót minden munkaállomáson. Aki látja a kapcsolatot, csatlakozáskor megkaphatja a presetet (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Adjon meg eszközazonosítót a jelszó beállítása előtt",
     "address_book_preset_password": "Előre beállított jelszó",
     "address_book_password_set": "Beállítva",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux és macOS",
-        "body": "Egy konzol az ügynököknek a csapat által már támogatott platformokon."
+        "body": "Egy konzol a NeoDesk Desktop és a NeoDesk Companion számára a csapat által már támogatott platformokon."
       }
     },
     "prev": "Előző dia",

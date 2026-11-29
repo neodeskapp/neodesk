@@ -1325,9 +1325,9 @@
     "connection_mode_allow_shared_nat_initiator": "共有 NAT イニシエーターを許可（ストッククライアント、同一パブリック IP 上の複数デバイス）",
     "connection_mode_allow_shared_nat_initiator_hint": "任意。複数の稼働ピアが同一パブリック IP を共有し、クライアントにログイントークンや udp_port がない場合、shared-nat-initiator として認可します。他デバイスの ID は継承しません。その NAT の managed 登録アウトバウンドゲートを弱めます — アカウントログイン不可の CGNAT/オフィスサイトでのみ有効にしてください。",
     "connection_mode_logged_in_only_initiator": "イニシエーターにクライアントログインを要求",
-    "connection_mode_logged_in_only_initiator_hint": "任意。標準の RustDesk クライアントは、PunchHole または relay 接続を開始するために有効な NeoDesk アカウントセッションを必要とします。Web Remote はパネル認証経由で引き続き利用でき、対象デバイスのパスワードまたは承認も必要です。",
+    "connection_mode_logged_in_only_initiator_hint": "任意。標準の RustDesk クライアントは、PunchHole または relay 接続を開始するために有効な NeoDesk アカウントセッションを必要とします。NeoDesk Viewer はパネル認証経由で引き続き利用でき、対象デバイスのパスワードまたは承認も必要です。",
     "connection_mode_operator_only_outbound": "管理者とオペレーターの送信セッションのみ許可",
-    "connection_mode_operator_only_outbound_hint": "任意。標準の RustDesk クライアントは、PunchHole または relay 接続を開始するために、device.connect 権限を持つ有効な NeoDesk セッションを使用する必要があります。このログインがない承認済みデバイスは接続を開始できません。Web Remote はパネル認証経由で引き続き利用できます。",
+    "connection_mode_operator_only_outbound_hint": "任意。標準の RustDesk クライアントは、PunchHole または relay 接続を開始するために、device.connect 権限を持つ有効な NeoDesk セッションを使用する必要があります。このログインがない承認済みデバイスは接続を開始できません。NeoDesk Viewer はパネル認証経由で引き続き利用できます。",
     "restart_required_title": "関連する NeoDesk サービスを再起動しますか？アクティブな接続が一時的に中断される場合があります。",
     "restart_required_message": "設定を保存しました。変更を有効にするために影響するサービスを今すぐ再起動しますか？",
     "restart_required_waiting": "コンソールがオンラインに戻るまで待機中…",
@@ -1725,7 +1725,7 @@
       "oidc_effect": "次回のサインインから適用されます。サインイン済みのユーザーはそのままです。",
       "totp_note": "サインインのたびに、Google Authenticator、Microsoft Authenticator、Authy などのスマートフォンアプリのコードも入力します。",
       "require_2fa": "2 段階サインインを必須にする",
-      "require_2fa_hint": "2 段階サインインのないローカルアカウントは、次にパスワードでサインインした直後に設定し、それまでは他の操作ができません。設定するまでデスクトップクライアントと API は拒否します。ディレクトリとシングルサインオンのアカウントはそのプロバイダーに任せます。",
+      "require_2fa_hint": "2 段階サインインのないローカルアカウントは、次にパスワードでサインインした直後に設定し、それまでは他の操作ができません。設定するまで NeoDesk Desktop と API は拒否します。ディレクトリとシングルサインオンのアカウントはそのプロバイダーに任せます。",
       "ldap_enabled_hint": "ディレクトリのユーザーは、ディレクトリのユーザー名とパスワードでサインインします。アカウントごとにサインイン方法は 1 つなので、ディレクトリのアカウントはこのコンソールで設定したパスワードを使えません。",
       "attrs_note": "ほとんどの場合は既定値のままで動きます。名前やメールアドレスが誤って、または空で届く場合だけ変更してください。",
       "single_session": "アカウントごとに 1 セッション",
@@ -1982,10 +1982,10 @@
       "website_help": "完全なアドレス。例: https://example.com。",
       "console_preview": "パネルのプレビュー",
       "client_preview": "Client app preview",
-      "product_name_help": "コンソール、メール、顧客に表示されるページ、デスクトップクライアントに表示されます。空欄なら NeoDesk。",
-      "client_name_differs": "ここで名前を保存するまで、デスクトップクライアントには「{name}」が表示されます。",
-      "client_accent_differs": "ここでアクセントカラーを保存するまで、デスクトップクライアントでは {color} が使用されます。",
-      "accent_help": "コンソール、メール、デスクトップクライアントのボタン、リンク、強調表示に使われます。空欄なら NeoDesk の色。ほかの色は「外観」タブにあります。",
+      "product_name_help": "コンソール、メール、顧客に表示されるページ、NeoDesk Desktop、NeoDesk Companion に表示されます。空欄なら NeoDesk。",
+      "client_name_differs": "ここで名前を保存するまで、NeoDesk Desktop と NeoDesk Companion には「{name}」が表示されます。",
+      "client_accent_differs": "ここでアクセントカラーを保存するまで、NeoDesk Desktop と NeoDesk Companion では {color} が使用されます。",
+      "accent_help": "コンソール、メール、NeoDesk Desktop、NeoDesk Companion のボタン、リンク、強調表示に使われます。空欄なら NeoDesk の色。ほかの色は「外観」タブにあります。",
       "picture_type": "次のいずれかの種類のファイルを選んでください: {types}。",
       "refused_mode": "ブランディングモードには NeoDesk か「独自のブランディング」を選んでください。",
       "refused_upload_target": "この設定には画像をアップロードできません。"
@@ -3948,7 +3948,7 @@
     "login_subheading": "ログインサブタイトル",
     "login_subheading_placeholder": "アカウントにサインイン",
     "login_bg_inherit": "コンソールと同じ",
-    "companion_page_title": "エージェントダウンロードページ",
+    "companion_page_title": "ダウンロードページ",
     "companion_page_desc": "ユーザーに表示される NeoDesk Companion の公開ダウンロードページをカスタマイズします。",
     "companion_page_show_powered": "「Powered by NeoDesk」を表示",
     "companion_page_show_powered_hint": "ダウンロードポータルのフッターに NeoDesk のクレジットを表示します。",
@@ -4030,7 +4030,7 @@
     "logo_type_default": "NeoDesk のロゴ",
     "powered_by_neodesk": "Powered by NeoDesk",
     "mode_title": "ブランディングモード",
-    "mode_desc": "コンソール、メール、公開ページ、デスクトップクライアントに表示する名前、ロゴ、色を選びます。",
+    "mode_desc": "コンソール、メール、公開ページ、NeoDesk Desktop、NeoDesk Companion に表示する名前、ロゴ、色を選びます。",
     "mode_neodesk_hint": "すべてに NeoDesk の名前、ロゴ、色が表示されます。独自のブランディングは保存されたままで、使用されません。",
     "mode_custom": "独自のブランディング",
     "mode_custom_hint": "名前、ロゴ、色、連絡先がすべての場所で使用されます。メールと顧客に表示されるページには「Powered by NeoDesk」バッジが付きます。",
@@ -4044,7 +4044,7 @@
     "mail_logo": "メール用のロゴ",
     "mail_logo_hint": "PNG、JPEG または GIF。ない場合は通常のロゴが使用されます。",
     "remove_picture": "画像を削除",
-    "client_logo_unfit": "デスクトップクライアントは 512 KiB までの PNG、JPEG、WebP に対応しています。現在のロゴがそのまま使用されます。"
+    "client_logo_unfit": "NeoDesk Desktop と NeoDesk Companion は 512 KiB までの PNG、JPEG、WebP に対応しています。現在のロゴがそのまま使用されます。"
   },
   "device_detail": {
     "tab_overview": "概要",
@@ -6244,7 +6244,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "事前設定の無人アクセスパスワードはアドレス帳JSONではなく、NeoDeskデータベースにAES-GCMで暗号化して保存されます。各ワークステーションに同じ常設パスワードを設定してください。連絡先を見られる利用者は接続時にプリセットを受け取ることがあります（RustDesk AB / Web Remote）。",
+    "address_book_password_vault_hint": "事前設定の無人アクセスパスワードはアドレス帳JSONではなく、NeoDeskデータベースにAES-GCMで暗号化して保存されます。各ワークステーションに同じ常設パスワードを設定してください。連絡先を見られる利用者は接続時にプリセットを受け取ることがあります（RustDesk AB / NeoDesk Viewer）。",
     "address_book_peer_id_required": "パスワードを設定する前にデバイス ID を入力してください",
     "address_book_preset_password": "プリセットパスワード",
     "address_book_password_set": "設定済み",
@@ -9614,7 +9614,7 @@
       },
       "platforms": {
         "title": "Windows・Linux・macOS",
-        "body": "チームが既に支えるプラットフォーム向けエージェントを一つのコンソールで。"
+        "body": "チームが既に支えるプラットフォームの NeoDesk Desktop と NeoDesk Companion を一つのコンソールで。"
       }
     },
     "prev": "前のスライド",

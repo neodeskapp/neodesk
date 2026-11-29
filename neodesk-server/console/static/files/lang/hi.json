@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "shared-NAT आरंभकर्ता अनुमति दें (stock क्लाइंट, एक सार्वजनिक IP पर कई डिवाइस)",
     "connection_mode_allow_shared_nat_initiator_hint": "वैकल्पिक। जब कई जीवित पीयर एक सार्वजनिक IP साझा करें और क्लाइंट के पास लॉगिन टोकन या udp_port न हो, तो shared-nat-initiator के रूप में अधिकृत करें। किसी अन्य डिवाइस की पहचान नहीं लेता। उस NAT के लिए managed enrollment आउटबाउंड गेट कमज़ोर करता है — केवल CGNAT/ऑफ़िस साइटों पर खाता लॉगिन के बिना सक्षम करें।",
     "connection_mode_logged_in_only_initiator": "आरंभकर्ताओं के लिए क्लाइंट लॉगिन आवश्यक करें",
-    "connection_mode_logged_in_only_initiator_hint": "वैकल्पिक। मानक RustDesk क्लाइंट को PunchHole या relay कनेक्शन शुरू करने के लिए मान्य NeoDesk खाता सत्र चाहिए। Web Remote पैनल प्रमाणीकरण के माध्यम से उपलब्ध रहेगा; लक्ष्य डिवाइस का पासवर्ड या अनुमोदन अभी भी आवश्यक है।",
+    "connection_mode_logged_in_only_initiator_hint": "वैकल्पिक। मानक RustDesk क्लाइंट को PunchHole या relay कनेक्शन शुरू करने के लिए मान्य NeoDesk खाता सत्र चाहिए। NeoDesk Viewer पैनल प्रमाणीकरण के माध्यम से उपलब्ध रहेगा; लक्ष्य डिवाइस का पासवर्ड या अनुमोदन अभी भी आवश्यक है।",
     "connection_mode_operator_only_outbound": "केवल एडमिन/ऑपरेटर के आउटगोइंग सत्रों की अनुमति दें",
-    "connection_mode_operator_only_outbound_hint": "वैकल्पिक। मानक RustDesk क्लाइंट को PunchHole या relay कनेक्शन शुरू करने के लिए device.connect अनुमति वाला सक्रिय NeoDesk सत्र इस्तेमाल करना होगा। इस लॉगिन के बिना स्वीकृत डिवाइस कनेक्शन शुरू नहीं कर सकते; Web Remote पैनल प्रमाणीकरण के माध्यम से उपलब्ध रहता है।",
+    "connection_mode_operator_only_outbound_hint": "वैकल्पिक। मानक RustDesk क्लाइंट को PunchHole या relay कनेक्शन शुरू करने के लिए device.connect अनुमति वाला सक्रिय NeoDesk सत्र इस्तेमाल करना होगा। इस लॉगिन के बिना स्वीकृत डिवाइस कनेक्शन शुरू नहीं कर सकते; NeoDesk Viewer पैनल प्रमाणीकरण के माध्यम से उपलब्ध रहता है।",
     "restart_required_title": "संबंधित NeoDesk सेवाएं पुनः प्रारंभ करें? सक्रिय कनेक्शन संक्षिप्त रूप से बाधित हो सकते हैं।",
     "restart_required_message": "कॉन्फ़िगरेशन सहेजी गई। परिवर्तन लागू करने के लिए अभी प्रभावित सेवा पुनः प्रारंभ करें?",
     "restart_required_waiting": "कंसोल के ऑनलाइन वापस आने की प्रतीक्षा…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "अगले साइन-इन से लागू होता है। जो लोग पहले से साइन इन हैं, वे साइन इन ही रहते हैं।",
       "totp_note": "हर बार साइन इन करते समय आप अपने फ़ोन के किसी ऐप का कोड भी डालते हैं, जैसे Google Authenticator, Microsoft Authenticator या Authy।",
       "require_2fa": "दो-चरणीय साइन-इन अनिवार्य करें",
-      "require_2fa_hint": "दो-चरणीय साइन-इन के बिना स्थानीय खाता अगली पासवर्ड साइन-इन के तुरंत बाद इसे सेट करता है और तब तक कुछ और नहीं कर सकता; तब तक डेस्कटॉप क्लाइंट और API उसे मना करते हैं। डायरेक्टरी और सिंगल साइन-ऑन खाते उनके प्रदाता पर छोड़े जाते हैं।",
+      "require_2fa_hint": "दो-चरणीय साइन-इन के बिना स्थानीय खाता अगली पासवर्ड साइन-इन के तुरंत बाद इसे सेट करता है और तब तक कुछ और नहीं कर सकता; तब तक NeoDesk Desktop और API उसे मना करते हैं। डायरेक्टरी और सिंगल साइन-ऑन खाते उनके प्रदाता पर छोड़े जाते हैं।",
       "ldap_enabled_hint": "आपकी डायरेक्टरी के लोग डायरेक्टरी के उपयोगकर्ता नाम और पासवर्ड से साइन इन करते हैं। हर खाता साइन इन का एक ही तरीका इस्तेमाल करता है, इसलिए डायरेक्टरी खाते इस कंसोल में सेट पासवर्ड इस्तेमाल नहीं कर सकते।",
       "attrs_note": "ज़्यादातर मामलों में डिफ़ॉल्ट ठीक रहते हैं। इन्हें तभी बदलें जब नाम या ईमेल पते गलत या खाली आएँ।",
       "single_session": "हर खाते के लिए एक सत्र",
@@ -1988,10 +1988,10 @@
       "website_help": "पूरा पता, उदाहरण के लिए https://example.com।",
       "console_preview": "पैनल पूर्वावलोकन",
       "client_preview": "Client app preview",
-      "product_name_help": "कंसोल में, मेल में, आपके ग्राहकों को दिखने वाले पेजों पर और डेस्कटॉप क्लाइंट में दिखता है। खाली होने पर NeoDesk।",
-      "client_name_differs": "जब तक आप यहाँ कोई नाम नहीं सहेजते, डेस्कटॉप क्लाइंट अब भी \"{name}\" दिखाते हैं।",
-      "client_accent_differs": "जब तक आप यहाँ कोई एक्सेंट रंग नहीं सहेजते, डेस्कटॉप क्लाइंट अब भी {color} इस्तेमाल करते हैं।",
-      "accent_help": "कंसोल, मेल और डेस्कटॉप क्लाइंट में बटन, लिंक और हाइलाइट। खाली होने पर NeoDesk के रंग। और रंग रूप-रंग टैब में हैं।",
+      "product_name_help": "कंसोल में, मेल में, आपके ग्राहकों को दिखने वाले पेजों पर और NeoDesk Desktop और NeoDesk Companion में दिखता है। खाली होने पर NeoDesk।",
+      "client_name_differs": "जब तक आप यहाँ कोई नाम नहीं सहेजते, NeoDesk Desktop और NeoDesk Companion अब भी \"{name}\" दिखाते हैं।",
+      "client_accent_differs": "जब तक आप यहाँ कोई एक्सेंट रंग नहीं सहेजते, NeoDesk Desktop और NeoDesk Companion अब भी {color} इस्तेमाल करते हैं।",
+      "accent_help": "कंसोल, मेल और NeoDesk Desktop और NeoDesk Companion में बटन, लिंक और हाइलाइट। खाली होने पर NeoDesk के रंग। और रंग रूप-रंग टैब में हैं।",
       "picture_type": "इनमें से किसी एक प्रकार की फ़ाइल चुनें: {types}।",
       "refused_mode": "ब्रांडिंग मोड के रूप में NeoDesk या \"आपकी अपनी ब्रांडिंग\" चुनें।",
       "refused_upload_target": "इस सेटिंग के लिए तस्वीरें अपलोड नहीं की जा सकतीं।"
@@ -3954,7 +3954,7 @@
     "login_subheading": "लॉगिन उपशीर्षक",
     "login_subheading_placeholder": "अपने खाते में साइन इन करें",
     "login_bg_inherit": "कंसोल जैसा ही",
-    "companion_page_title": "एजेंट डाउनलोड पेज",
+    "companion_page_title": "डाउनलोड पेज",
     "companion_page_desc": "NeoDesk Companion का सार्वजनिक डाउनलोड पेज बदलें, जिसे आपके उपयोगकर्ता देखते हैं।",
     "companion_page_show_powered": "\"Powered by NeoDesk\" दिखाएं",
     "companion_page_show_powered_hint": "डाउनलोड पोर्टल फ़ुटर में NeoDesk का श्रेय दिखाएं।",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "NeoDesk लोगो",
     "powered_by_neodesk": "NeoDesk द्वारा संचालित",
     "mode_title": "ब्रांडिंग मोड",
-    "mode_desc": "कंसोल, उसके मेल, सार्वजनिक पेज और डेस्कटॉप क्लाइंट किसका नाम, लोगो और रंग दिखाते हैं।",
+    "mode_desc": "कंसोल, उसके मेल, सार्वजनिक पेज और NeoDesk Desktop और NeoDesk Companion किसका नाम, लोगो और रंग दिखाते हैं।",
     "mode_neodesk_hint": "सब जगह NeoDesk का नाम, लोगो और रंग दिखते हैं। आपकी अपनी ब्रांडिंग सुरक्षित रहती है और इस्तेमाल नहीं होती।",
     "mode_custom": "आपकी अपनी ब्रांडिंग",
     "mode_custom_hint": "आपका नाम, लोगो, रंग और संपर्क विवरण हर जगह इस्तेमाल होते हैं। मेल और आपके ग्राहकों को दिखने वाले पेजों पर \"Powered by NeoDesk\" बैज रहता है।",
@@ -4050,7 +4050,7 @@
     "mail_logo": "मेल के लिए लोगो",
     "mail_logo_hint": "PNG, JPEG या GIF। इसके बिना आपका लोगो इस्तेमाल होता है।",
     "remove_picture": "चित्र हटाएं",
-    "client_logo_unfit": "डेस्कटॉप क्लाइंट 512 KiB तक का PNG, JPEG या WebP लेता है। वह अपना मौजूदा लोगो रखता है।"
+    "client_logo_unfit": "NeoDesk Desktop और NeoDesk Companion 512 KiB तक का PNG, JPEG या WebP लेते हैं। वे अपना मौजूदा लोगो रखते हैं।"
   },
   "device_detail": {
     "tab_overview": "सिंहावलोकन",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "बिना उपस्थिति वाली पहुंच के पूर्वनिर्धारित पासवर्ड NeoDesk डेटाबेस में AES-GCM से एन्क्रिप्टेड संग्रहीत होते हैं, एड्रेस बुक JSON में नहीं। प्रत्येक वर्कस्टेशन पर वही स्थायी पासवर्ड सेट करें। जो संपर्क देख सकता है, कनेक्ट पर प्रीसेट पा सकता है (RustDesk AB / Web Remote)।",
+    "address_book_password_vault_hint": "बिना उपस्थिति वाली पहुंच के पूर्वनिर्धारित पासवर्ड NeoDesk डेटाबेस में AES-GCM से एन्क्रिप्टेड संग्रहीत होते हैं, एड्रेस बुक JSON में नहीं। प्रत्येक वर्कस्टेशन पर वही स्थायी पासवर्ड सेट करें। जो संपर्क देख सकता है, कनेक्ट पर प्रीसेट पा सकता है (RustDesk AB / NeoDesk Viewer)।",
     "address_book_peer_id_required": "पासवर्ड सेट करने से पहले डिवाइस ID दर्ज करें",
     "address_book_preset_password": "पूर्वनिर्धारित पासवर्ड",
     "address_book_password_set": "सेट",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux और macOS",
-        "body": "टीम के पहले से समर्थित प्लेटफ़ॉर्म पर एजेंटों के लिए एक कंसोल।"
+        "body": "टीम के पहले से समर्थित प्लेटफ़ॉर्म पर NeoDesk Desktop और NeoDesk Companion के लिए एक कंसोल।"
       }
     },
     "prev": "पिछली स्लाइड",

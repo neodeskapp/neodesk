@@ -1325,9 +1325,9 @@
     "connection_mode_allow_shared_nat_initiator": "Permitir iniciadores shared-NAT (clientes stock, varios dispositivos tras una IP pública)",
     "connection_mode_allow_shared_nat_initiator_hint": "Opcional. Si varios peers activos comparten una IP pública y el cliente no tiene token de inicio de sesión ni udp_port, autorizar como shared-nat-initiator. No hereda la identidad de otro dispositivo. Debilita la puerta de enrollment saliente gestionada para esa NAT — actívelo solo en sitios CGNAT/oficina sin inicio de sesión.",
     "connection_mode_logged_in_only_initiator": "Exigir inicio de sesión del cliente para iniciadores",
-    "connection_mode_logged_in_only_initiator_hint": "Opcional. Los clientes RustDesk estándar necesitan una sesión válida de cuenta NeoDesk para iniciar conexiones PunchHole o relay. Web Remote sigue disponible mediante la autenticación del panel; la contraseña o aprobación del dispositivo de destino sigue siendo necesaria.",
+    "connection_mode_logged_in_only_initiator_hint": "Opcional. Los clientes RustDesk estándar necesitan una sesión válida de cuenta NeoDesk para iniciar conexiones PunchHole o relay. NeoDesk Viewer sigue disponible mediante la autenticación del panel; la contraseña o aprobación del dispositivo de destino sigue siendo necesaria.",
     "connection_mode_operator_only_outbound": "Permitir sesiones salientes solo para administradores y operadores",
-    "connection_mode_operator_only_outbound_hint": "Opcional. Los clientes RustDesk estándar deben usar una sesión activa de NeoDesk con el permiso device.connect para iniciar conexiones PunchHole o relay. Los dispositivos aprobados sin ese inicio de sesión no pueden iniciar conexiones; Web Remote sigue disponible mediante la autenticación del panel.",
+    "connection_mode_operator_only_outbound_hint": "Opcional. Los clientes RustDesk estándar deben usar una sesión activa de NeoDesk con el permiso device.connect para iniciar conexiones PunchHole o relay. Los dispositivos aprobados sin ese inicio de sesión no pueden iniciar conexiones; NeoDesk Viewer sigue disponible mediante la autenticación del panel.",
     "restart_required_title": "¿Reiniciar el(los) servicio(s) NeoDesk relacionado(s)? Las conexiones activas pueden interrumpirse brevemente.",
     "restart_required_message": "Configuración guardada. ¿Reiniciar el servicio afectado ahora para que los cambios surtan efecto?",
     "restart_required_waiting": "Esperando que la consola vuelva a estar en línea…",
@@ -1725,7 +1725,7 @@
       "oidc_effect": "Se aplica en el siguiente inicio de sesión. Quienes ya hayan iniciado sesión la mantienen.",
       "totp_note": "Cada vez que inicie sesión, también introducirá un código de una app del teléfono, como Google Authenticator, Microsoft Authenticator o Authy.",
       "require_2fa": "Exigir el inicio de sesión en dos pasos",
-      "require_2fa_hint": "Una cuenta local sin inicio de sesión en dos pasos lo configura justo después de su siguiente inicio de sesión con contraseña y no puede hacer nada más hasta entonces; el cliente de escritorio y la API la rechazan hasta que lo haga. Las cuentas del directorio y de inicio de sesión único quedan a cargo de su proveedor.",
+      "require_2fa_hint": "Una cuenta local sin inicio de sesión en dos pasos lo configura justo después de su siguiente inicio de sesión con contraseña y no puede hacer nada más hasta entonces; NeoDesk Desktop y la API la rechazan hasta que lo haga. Las cuentas del directorio y de inicio de sesión único quedan a cargo de su proveedor.",
       "ldap_enabled_hint": "Las personas de su directorio inician sesión con su usuario y contraseña del directorio. Cada cuenta usa una sola forma de iniciar sesión, así que las cuentas del directorio no pueden usar una contraseña definida en esta consola.",
       "attrs_note": "Los valores predeterminados sirven en la mayoría de los casos. Cámbielos solo si los nombres o correos llegan mal o vacíos.",
       "single_session": "Una sesión por cuenta",
@@ -1982,10 +1982,10 @@
       "website_help": "Una dirección completa, por ejemplo https://example.com.",
       "console_preview": "Vista previa de la consola",
       "client_preview": "Client app preview",
-      "product_name_help": "Se muestra en la consola, en los correos, en las páginas que ven sus clientes y en el cliente de escritorio. Vacío: NeoDesk.",
-      "client_name_differs": "Los clientes de escritorio siguen mostrando «{name}» hasta que guarde un nombre aquí.",
-      "client_accent_differs": "Los clientes de escritorio siguen usando {color} hasta que guarde un color de acento aquí.",
-      "accent_help": "Botones, enlaces y resaltados en la consola, los correos y el cliente de escritorio. Vacío: los colores de NeoDesk. Hay más colores en la pestaña Apariencia.",
+      "product_name_help": "Se muestra en la consola, en los correos, en las páginas que ven sus clientes y en NeoDesk Desktop y NeoDesk Companion. Vacío: NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop y NeoDesk Companion siguen mostrando «{name}» hasta que guarde un nombre aquí.",
+      "client_accent_differs": "NeoDesk Desktop y NeoDesk Companion siguen usando {color} hasta que guarde un color de acento aquí.",
+      "accent_help": "Botones, enlaces y resaltados en la consola, los correos y NeoDesk Desktop y NeoDesk Companion. Vacío: los colores de NeoDesk. Hay más colores en la pestaña Apariencia.",
       "picture_type": "Elija un archivo de uno de estos tipos: {types}.",
       "refused_mode": "Elija NeoDesk o «Su propia marca» como modo de marca.",
       "refused_upload_target": "No se pueden subir imágenes para este ajuste."
@@ -3920,7 +3920,7 @@
     "companion_page_desc": "Personalice la página pública de descarga de NeoDesk Companion que ven sus usuarios.",
     "companion_page_show_powered": "Mostrar «Desarrollado por NeoDesk»",
     "companion_page_show_powered_hint": "Mostrar la atribución de NeoDesk en el pie de página del portal de descargas.",
-    "companion_page_title": "Página de descarga del agente",
+    "companion_page_title": "Página de descarga",
     "background_desc": "Establece un fondo de pantalla, degradado o color sólido para la consola. Las tarjetas flotan sobre él.",
     "background_title": "Fondo y apariencia",
     "bg_blur": "Desenfoque de fondo",
@@ -4030,7 +4030,7 @@
     "logo_type_default": "Logotipo de NeoDesk",
     "powered_by_neodesk": "Con tecnología de NeoDesk",
     "mode_title": "Modo de marca",
-    "mode_desc": "El nombre, el logotipo y los colores que muestran la consola, sus correos, las páginas públicas y el cliente de escritorio.",
+    "mode_desc": "El nombre, el logotipo y los colores que muestran la consola, sus correos, las páginas públicas y NeoDesk Desktop y NeoDesk Companion.",
     "mode_neodesk_hint": "Todo muestra el nombre, el logotipo y los colores de NeoDesk. Su propia marca se conserva y no se usa.",
     "mode_custom": "Su propia marca",
     "mode_custom_hint": "Su nombre, logotipos, colores y datos de contacto se usan en todas partes. Los correos y las páginas que ven sus clientes llevan un distintivo «Powered by NeoDesk».",
@@ -4044,7 +4044,7 @@
     "mail_logo": "Logotipo para correos",
     "mail_logo_hint": "PNG, JPEG o GIF. Si no hay ninguno, se usa su logotipo.",
     "remove_picture": "Quitar imagen",
-    "client_logo_unfit": "El cliente de escritorio admite PNG, JPEG o WebP de hasta 512 KiB. Conserva su logotipo actual."
+    "client_logo_unfit": "NeoDesk Desktop y NeoDesk Companion admiten PNG, JPEG o WebP de hasta 512 KiB. Conservan su logotipo actual."
   },
   "device_detail": {
     "tab_overview": "Resumen",
@@ -6244,7 +6244,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Las contraseñas predefinidas de acceso desatendido se guardan cifradas en la base de NeoDesk (AES-GCM), no en el JSON de la agenda. Configure la misma contraseña permanente en cada equipo. Quien vea un contacto puede recibir el valor al conectar (AB RustDesk / Web Remote).",
+    "address_book_password_vault_hint": "Las contraseñas predefinidas de acceso desatendido se guardan cifradas en la base de NeoDesk (AES-GCM), no en el JSON de la agenda. Configure la misma contraseña permanente en cada equipo. Quien vea un contacto puede recibir el valor al conectar (AB RustDesk / NeoDesk Viewer).",
     "address_book_peer_id_required": "Introduzca un ID de dispositivo antes de establecer una contraseña",
     "address_book_preset_password": "Contraseña predefinida",
     "address_book_password_set": "Establecida",
@@ -9614,7 +9614,7 @@
       },
       "platforms": {
         "title": "Windows, Linux y macOS",
-        "body": "Una consola para agentes en las plataformas que tu equipo ya soporta."
+        "body": "Una consola para NeoDesk Desktop y NeoDesk Companion en las plataformas que tu equipo ya soporta."
       }
     },
     "prev": "Diapositiva anterior",

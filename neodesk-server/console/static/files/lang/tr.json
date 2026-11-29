@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Paylaşılan NAT başlatıcılarına izin ver (stok istemciler, aynı genel IP arkasında birden fazla cihaz)",
     "connection_mode_allow_shared_nat_initiator_hint": "İsteğe bağlı. Birden fazla canlı eş aynı genel IP’yi paylaşıyor ve istemcinin oturum açma jetonu veya udp_port’u yoksa shared-nat-initiator olarak yetkilendir. Başka bir cihaz kimliğini devralmaz. Bu NAT için yönetilen enrollment giden kapısını zayıflatır — yalnızca hesap oturumu olmayan CGNAT/ofis sitelerinde etkinleştirin.",
     "connection_mode_logged_in_only_initiator": "Başlatıcılar için istemci girişini zorunlu kıl",
-    "connection_mode_logged_in_only_initiator_hint": "İsteğe bağlı. Standart RustDesk istemcileri PunchHole veya relay bağlantılarını başlatmak için geçerli bir NeoDesk hesap oturumu gerektirir. Web Remote panel kimlik doğrulamasıyla kullanılmaya devam eder; hedef cihazın parolası veya onayı yine gereklidir.",
+    "connection_mode_logged_in_only_initiator_hint": "İsteğe bağlı. Standart RustDesk istemcileri PunchHole veya relay bağlantılarını başlatmak için geçerli bir NeoDesk hesap oturumu gerektirir. NeoDesk Viewer panel kimlik doğrulamasıyla kullanılmaya devam eder; hedef cihazın parolası veya onayı yine gereklidir.",
     "connection_mode_operator_only_outbound": "Yalnızca yönetici ve operatörlerin giden oturumlarına izin ver",
-    "connection_mode_operator_only_outbound_hint": "İsteğe bağlı. Standart RustDesk istemcileri PunchHole veya relay bağlantılarını başlatmak için device.connect iznine sahip etkin bir NeoDesk oturumu kullanmalıdır. Bu giriş olmadan onaylanmış cihazlar bağlantı başlatamaz; Web Remote panel kimlik doğrulamasıyla kullanılmaya devam eder.",
+    "connection_mode_operator_only_outbound_hint": "İsteğe bağlı. Standart RustDesk istemcileri PunchHole veya relay bağlantılarını başlatmak için device.connect iznine sahip etkin bir NeoDesk oturumu kullanmalıdır. Bu giriş olmadan onaylanmış cihazlar bağlantı başlatamaz; NeoDesk Viewer panel kimlik doğrulamasıyla kullanılmaya devam eder.",
     "restart_required_title": "İlgili NeoDesk servisleri yeniden başlatılsın mı? Etkin bağlantılar kısa süreliğine kesintiye uğrayabilir.",
     "restart_required_message": "Yapılandırma kaydedildi. Değişikliklerin geçerli olması için etkilenen servisi şimdi yeniden başlatılsın mı?",
     "restart_required_waiting": "Konsolun çevrimiçi dönmesi bekleniyor…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "Bir sonraki oturum açmada uygulanır. Zaten oturum açmış olanların oturumu açık kalır.",
       "totp_note": "Her oturum açışınızda telefonunuzdaki bir uygulamadan, örneğin Google Authenticator, Microsoft Authenticator veya Authy'den bir kod da girersiniz.",
       "require_2fa": "İki adımlı oturum açmayı zorunlu kıl",
-      "require_2fa_hint": "İki adımlı oturum açması olmayan yerel bir hesap, bir sonraki parolalı oturum açışından hemen sonra bunu kurar ve o zamana kadar başka bir şey yapamaz; masaüstü istemcisi ve API o zamana kadar onu reddeder. Dizin ve çoklu oturum açma hesapları kendi sağlayıcılarına bırakılır.",
+      "require_2fa_hint": "İki adımlı oturum açması olmayan yerel bir hesap, bir sonraki parolalı oturum açışından hemen sonra bunu kurar ve o zamana kadar başka bir şey yapamaz; NeoDesk Desktop ve API o zamana kadar onu reddeder. Dizin ve çoklu oturum açma hesapları kendi sağlayıcılarına bırakılır.",
       "ldap_enabled_hint": "Dizininizdeki kişiler dizin kullanıcı adı ve parolasıyla oturum açar. Her hesap tek bir oturum açma yolu kullanır; bu nedenle dizin hesapları bu konsolda belirlenen parolayı kullanamaz.",
       "attrs_note": "Varsayılanlar çoğu durumda işe yarar. Yalnızca adlar veya e-posta adresleri yanlış ya da boş geliyorsa değiştirin.",
       "single_session": "Hesap başına bir oturum",
@@ -1988,10 +1988,10 @@
       "website_help": "Tam bir adres, örneğin https://example.com.",
       "console_preview": "Panel önizlemesi",
       "client_preview": "Client app preview",
-      "product_name_help": "Konsolda, e-postalarda, müşterilerinizin gördüğü sayfalarda ve masaüstü istemcisinde gösterilir. Boş: NeoDesk.",
-      "client_name_differs": "Masaüstü istemcileri, burada bir ad kaydedene kadar \"{name}\" göstermeye devam eder.",
-      "client_accent_differs": "Masaüstü istemcileri, burada bir vurgu rengi kaydedene kadar {color} kullanmaya devam eder.",
-      "accent_help": "Konsoldaki, e-postalardaki ve masaüstü istemcisindeki düğmeler, bağlantılar ve vurgular. Boş: NeoDesk renkleri. Diğer renkler Görünüm sekmesinde.",
+      "product_name_help": "Konsolda, e-postalarda, müşterilerinizin gördüğü sayfalarda ve NeoDesk Desktop ile NeoDesk Companion'da gösterilir. Boş: NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop ve NeoDesk Companion, burada bir ad kaydedene kadar \"{name}\" göstermeye devam eder.",
+      "client_accent_differs": "NeoDesk Desktop ve NeoDesk Companion, burada bir vurgu rengi kaydedene kadar {color} kullanmaya devam eder.",
+      "accent_help": "Konsoldaki, e-postalardaki ve NeoDesk Desktop ile NeoDesk Companion'daki düğmeler, bağlantılar ve vurgular. Boş: NeoDesk renkleri. Diğer renkler Görünüm sekmesinde.",
       "picture_type": "Şu türlerden birinde bir dosya seçin: {types}.",
       "refused_mode": "Marka modu olarak NeoDesk veya \"Kendi markanız\" seçeneğini seçin.",
       "refused_upload_target": "Bu ayar için resim yüklenemez."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Giriş Alt Başlığı",
     "login_subheading_placeholder": "Hesabınıza giriş yapın",
     "login_bg_inherit": "Konsol ile aynı",
-    "companion_page_title": "Ajan İndirme Sayfası",
+    "companion_page_title": "İndirme sayfası",
     "companion_page_desc": "Kullanıcılarınızın gördüğü NeoDesk Companion herkese açık indirme sayfasını özelleştirin.",
     "companion_page_show_powered": "\"Powered by NeoDesk\" göster",
     "companion_page_show_powered_hint": "İndirme portalı alt bilgisinde NeoDesk atıfını göster.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "NeoDesk logosu",
     "powered_by_neodesk": "NeoDesk tarafından desteklenmektedir",
     "mode_title": "Marka modu",
-    "mode_desc": "Konsolun, e-postalarının, herkese açık sayfaların ve masaüstü istemcisinin kimin adını, logosunu ve renklerini göstereceği.",
+    "mode_desc": "Konsolun, e-postalarının, herkese açık sayfaların ve NeoDesk Desktop ile NeoDesk Companion'ın kimin adını, logosunu ve renklerini göstereceği.",
     "mode_neodesk_hint": "Her şey NeoDesk adını, logosunu ve renklerini gösterir. Kendi markanız saklanır ve kullanılmaz.",
     "mode_custom": "Kendi markanız",
     "mode_custom_hint": "Adınız, logolarınız, renkleriniz ve iletişim bilgileriniz her yerde kullanılır. E-postalar ve müşterilerinizin gördüğü sayfalar \"Powered by NeoDesk\" işareti taşır.",
@@ -4050,7 +4050,7 @@
     "mail_logo": "E-postalar için logo",
     "mail_logo_hint": "PNG, JPEG veya GIF. Yoksa logonuz kullanılır.",
     "remove_picture": "Resmi kaldır",
-    "client_logo_unfit": "Masaüstü istemcisi en fazla 512 KiB boyutunda PNG, JPEG veya WebP alır. Geçerli logosunu korur."
+    "client_logo_unfit": "NeoDesk Desktop ve NeoDesk Companion en fazla 512 KiB boyutunda PNG, JPEG veya WebP alır. Geçerli logolarını korurlar."
   },
   "device_detail": {
     "tab_overview": "Genel Bakış",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Önceden ayarlanmış unattended parolalar NeoDesk veritabanında (AES-GCM) şifreli saklanır; adres defteri JSON’unda değil. Her iş istasyonunda aynı kalıcı parolayı ayarlayın. Bir kişiyi gören, bağlantıda ön ayarı alabilir (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Önceden ayarlanmış unattended parolalar NeoDesk veritabanında (AES-GCM) şifreli saklanır; adres defteri JSON’unda değil. Her iş istasyonunda aynı kalıcı parolayı ayarlayın. Bir kişiyi gören, bağlantıda ön ayarı alabilir (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Parola ayarlamadan önce cihaz kimliği girin",
     "address_book_preset_password": "Ön ayarlı parola",
     "address_book_password_set": "Ayarlandı",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux ve macOS",
-        "body": "Ekibinizin zaten desteklediği platformlarda ajanlar için tek konsol."
+        "body": "Ekibinizin zaten desteklediği platformlarda NeoDesk Desktop ve NeoDesk Companion için tek konsol."
       }
     },
     "prev": "Önceki slayt",

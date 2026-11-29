@@ -1325,9 +1325,9 @@
     "connection_mode_allow_shared_nat_initiator": "Shared-NAT-initiators toestaan (stock-clients, meerdere apparaten achter één openbaar IP)",
     "connection_mode_allow_shared_nat_initiator_hint": "Optioneel. Als meerdere actieve peers één openbaar IP delen en de client geen logintoken of udp_port heeft, autoriseer als shared-nat-initiator. Erft geen apparaatidentiteit. Verzwakt de managed enrollment outbound-poort voor die NAT — alleen inschakelen voor CGNAT/kantoorsites zonder accountlogin.",
     "connection_mode_logged_in_only_initiator": "Clientlogin verplichten voor initiators",
-    "connection_mode_logged_in_only_initiator_hint": "Optioneel. Standaard RustDesk-clients hebben een geldige NeoDesk-accountsessie nodig om PunchHole- of relayverbindingen te starten. Web Remote blijft beschikbaar via paneelverificatie; het wachtwoord of de goedkeuring van het doelapparaat blijft vereist.",
+    "connection_mode_logged_in_only_initiator_hint": "Optioneel. Standaard RustDesk-clients hebben een geldige NeoDesk-accountsessie nodig om PunchHole- of relayverbindingen te starten. NeoDesk Viewer blijft beschikbaar via paneelverificatie; het wachtwoord of de goedkeuring van het doelapparaat blijft vereist.",
     "connection_mode_operator_only_outbound": "Uitgaande sessies alleen toestaan voor beheerders en operators",
-    "connection_mode_operator_only_outbound_hint": "Optioneel. Standaard RustDesk-clients moeten een actieve NeoDesk-sessie met de machtiging device.connect gebruiken om PunchHole- of relayverbindingen te starten. Goedgekeurde apparaten zonder deze aanmelding kunnen geen verbinding starten; Web Remote blijft beschikbaar via paneelverificatie.",
+    "connection_mode_operator_only_outbound_hint": "Optioneel. Standaard RustDesk-clients moeten een actieve NeoDesk-sessie met de machtiging device.connect gebruiken om PunchHole- of relayverbindingen te starten. Goedgekeurde apparaten zonder deze aanmelding kunnen geen verbinding starten; NeoDesk Viewer blijft beschikbaar via paneelverificatie.",
     "restart_required_title": "De bijbehorende NeoDesk-dienst(en) herstarten? Actieve verbindingen kunnen kort worden onderbroken.",
     "restart_required_message": "Configuratie opgeslagen. De betreffende dienst nu herstarten zodat de wijzigingen van kracht worden?",
     "restart_required_waiting": "Wachten tot de console weer online is…",
@@ -1725,7 +1725,7 @@
       "oidc_effect": "Geldt vanaf de volgende aanmelding. Wie al is aangemeld, blijft aangemeld.",
       "totp_note": "Bij elke aanmelding voert u ook een code in uit een app op uw telefoon, zoals Google Authenticator, Microsoft Authenticator of Authy.",
       "require_2fa": "Aanmelden in twee stappen vereisen",
-      "require_2fa_hint": "Een lokaal account zonder aanmelden in twee stappen stelt het in direct na de volgende aanmelding met wachtwoord en kan tot die tijd niets anders; de desktopclient en de API weigeren het tot dan. Directory- en eenmalige-aanmeldingsaccounts worden aan hun provider overgelaten.",
+      "require_2fa_hint": "Een lokaal account zonder aanmelden in twee stappen stelt het in direct na de volgende aanmelding met wachtwoord en kan tot die tijd niets anders; NeoDesk Desktop en de API weigeren het tot dan. Directory- en eenmalige-aanmeldingsaccounts worden aan hun provider overgelaten.",
       "ldap_enabled_hint": "Mensen uit uw directory melden zich aan met hun directorygebruikersnaam en -wachtwoord. Elk account gebruikt één manier van aanmelden, dus directoryaccounts kunnen geen wachtwoord uit deze console gebruiken.",
       "attrs_note": "De standaardwaarden werken in de meeste gevallen. Wijzig ze alleen als namen of e-mailadressen verkeerd of leeg binnenkomen.",
       "single_session": "Eén sessie per account",
@@ -1982,10 +1982,10 @@
       "website_help": "Een volledig adres, bijvoorbeeld https://example.com.",
       "console_preview": "Voorbeeld van de console",
       "client_preview": "Client app preview",
-      "product_name_help": "Getoond in de console, in e-mails, op de pagina's die je klanten zien en in de desktopclient. Leeg gebruikt NeoDesk.",
-      "client_name_differs": "Desktopclients tonen nog '{name}' tot je hier een naam opslaat.",
-      "client_accent_differs": "Desktopclients gebruiken nog {color} tot je hier een accentkleur opslaat.",
-      "accent_help": "Knoppen, links en markeringen in de console, de e-mails en de desktopclient. Leeg gebruikt de kleuren van NeoDesk. Meer kleuren staan op het tabblad Weergave.",
+      "product_name_help": "Getoond in de console, in e-mails, op de pagina's die je klanten zien en in NeoDesk Desktop en NeoDesk Companion. Leeg gebruikt NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop en NeoDesk Companion tonen nog '{name}' tot je hier een naam opslaat.",
+      "client_accent_differs": "NeoDesk Desktop en NeoDesk Companion gebruiken nog {color} tot je hier een accentkleur opslaat.",
+      "accent_help": "Knoppen, links en markeringen in de console, de e-mails en NeoDesk Desktop en NeoDesk Companion. Leeg gebruikt de kleuren van NeoDesk. Meer kleuren staan op het tabblad Weergave.",
       "picture_type": "Kies een bestand van een van deze typen: {types}.",
       "refused_mode": "Kies NeoDesk of 'Je eigen huisstijl' als huisstijlmodus.",
       "refused_upload_target": "Voor deze instelling kunnen geen afbeeldingen worden geüpload."
@@ -4030,7 +4030,7 @@
     "logo_type_default": "NeoDesk-logo",
     "powered_by_neodesk": "Mogelijk gemaakt door NeoDesk",
     "mode_title": "Huisstijlmodus",
-    "mode_desc": "Wiens naam, logo en kleuren de console, haar e-mails, de openbare pagina's en de desktopclient tonen.",
+    "mode_desc": "Wiens naam, logo en kleuren de console, haar e-mails, de openbare pagina's en NeoDesk Desktop en NeoDesk Companion tonen.",
     "mode_neodesk_hint": "Alles toont de naam, het logo en de kleuren van NeoDesk. Je eigen huisstijl blijft bewaard en wordt niet gebruikt.",
     "mode_custom": "Je eigen huisstijl",
     "mode_custom_hint": "Je naam, logo's, kleuren en contactgegevens worden overal gebruikt. E-mails en de pagina's die je klanten zien, dragen een 'Powered by NeoDesk'-kenmerk.",
@@ -4044,7 +4044,7 @@
     "mail_logo": "Logo voor e-mails",
     "mail_logo_hint": "PNG, JPEG of GIF. Zonder dit logo wordt je logo gebruikt.",
     "remove_picture": "Afbeelding verwijderen",
-    "client_logo_unfit": "De desktopclient neemt PNG, JPEG of WebP tot 512 KiB. Hij houdt zijn huidige logo."
+    "client_logo_unfit": "NeoDesk Desktop en NeoDesk Companion nemen PNG, JPEG of WebP tot 512 KiB. Ze houden hun huidige logo."
   },
   "device_detail": {
     "tab_overview": "Overzicht",
@@ -6244,7 +6244,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Vooraf ingestelde unattended-wachtwoorden worden versleuteld opgeslagen in de NeoDesk-database (AES-GCM), niet in het adresboek-JSON. Stel hetzelfde permanente wachtwoord in op elk werkstation. Wie een contact ziet, kan het preset bij verbinden ontvangen (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Vooraf ingestelde unattended-wachtwoorden worden versleuteld opgeslagen in de NeoDesk-database (AES-GCM), niet in het adresboek-JSON. Stel hetzelfde permanente wachtwoord in op elk werkstation. Wie een contact ziet, kan het preset bij verbinden ontvangen (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Voer een apparaat-ID in voordat u een wachtwoord instelt",
     "address_book_preset_password": "Vooraf ingesteld wachtwoord",
     "address_book_password_set": "Ingesteld",
@@ -9614,7 +9614,7 @@
       },
       "platforms": {
         "title": "Windows, Linux en macOS",
-        "body": "Eén console voor agents op de platforms die je team al ondersteunt."
+        "body": "Eén console voor NeoDesk Desktop en NeoDesk Companion op de platforms die je team al ondersteunt."
       }
     },
     "prev": "Vorige dia",

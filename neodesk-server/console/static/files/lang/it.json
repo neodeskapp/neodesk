@@ -1325,9 +1325,9 @@
     "connection_mode_allow_shared_nat_initiator": "Consenti initiator shared-NAT (client stock, più dispositivi dietro un IP pubblico)",
     "connection_mode_allow_shared_nat_initiator_hint": "Opzionale. Se più peer attivi condividono un IP pubblico e il client non ha token di login né udp_port, autorizza come shared-nat-initiator. Non eredita l'identità di un altro dispositivo. Indebolisce il gate di enrollment outbound gestito per quel NAT — abilitare solo per siti CGNAT/ufficio senza login account.",
     "connection_mode_logged_in_only_initiator": "Richiedi il login del client per gli iniziatori",
-    "connection_mode_logged_in_only_initiator_hint": "Opzionale. I client RustDesk standard richiedono una sessione valida dell'account NeoDesk per avviare connessioni PunchHole o relay. Web Remote resta disponibile tramite l'autenticazione del pannello; la password o l'approvazione del dispositivo di destinazione resta necessaria.",
+    "connection_mode_logged_in_only_initiator_hint": "Opzionale. I client RustDesk standard richiedono una sessione valida dell'account NeoDesk per avviare connessioni PunchHole o relay. NeoDesk Viewer resta disponibile tramite l'autenticazione del pannello; la password o l'approvazione del dispositivo di destinazione resta necessaria.",
     "connection_mode_operator_only_outbound": "Consenti sessioni in uscita solo ad amministratori e operatori",
-    "connection_mode_operator_only_outbound_hint": "Opzionale. I client RustDesk standard devono usare una sessione NeoDesk attiva con il permesso device.connect per avviare connessioni PunchHole o relay. I dispositivi approvati senza questo accesso non possono avviare connessioni; Web Remote resta disponibile tramite l'autenticazione del pannello.",
+    "connection_mode_operator_only_outbound_hint": "Opzionale. I client RustDesk standard devono usare una sessione NeoDesk attiva con il permesso device.connect per avviare connessioni PunchHole o relay. I dispositivi approvati senza questo accesso non possono avviare connessioni; NeoDesk Viewer resta disponibile tramite l'autenticazione del pannello.",
     "restart_required_title": "Riavviare i servizi NeoDesk interessati? Le connessioni attive potrebbero interrompersi per un attimo.",
     "restart_required_message": "Configurazione salvata. Riavviare ora il servizio interessato per applicare le modifiche?",
     "restart_required_waiting": "In attesa che la console torni online…",
@@ -1725,7 +1725,7 @@
       "oidc_effect": "Si applica dal prossimo accesso. Chi ha già effettuato l'accesso resta connesso.",
       "totp_note": "A ogni accesso inserisci anche un codice da un'app sul telefono, ad esempio Google Authenticator, Microsoft Authenticator o Authy.",
       "require_2fa": "Richiedi l'accesso in due passaggi",
-      "require_2fa_hint": "Un account locale senza accesso in due passaggi lo configura subito dopo il prossimo accesso con password e fino ad allora non può fare altro; il client desktop e l'API lo rifiutano finché non l'ha fatto. Gli account della directory e dell'accesso singolo sono lasciati al loro provider.",
+      "require_2fa_hint": "Un account locale senza accesso in due passaggi lo configura subito dopo il prossimo accesso con password e fino ad allora non può fare altro; NeoDesk Desktop e l'API lo rifiutano finché non l'ha fatto. Gli account della directory e dell'accesso singolo sono lasciati al loro provider.",
       "ldap_enabled_hint": "Le persone della tua directory accedono con nome utente e password della directory. Ogni account usa un solo modo di accesso, quindi gli account della directory non possono usare una password impostata in questa console.",
       "attrs_note": "I valori predefiniti vanno bene nella maggior parte dei casi. Cambiali solo se nomi o indirizzi email arrivano errati o vuoti.",
       "single_session": "Una sessione per account",
@@ -1982,10 +1982,10 @@
       "website_help": "Un indirizzo completo, per esempio https://example.com.",
       "console_preview": "Anteprima della console",
       "client_preview": "Client app preview",
-      "product_name_help": "Mostrato nella console, nelle e-mail, nelle pagine viste dai vostri clienti e nel client desktop. Vuoto: NeoDesk.",
-      "client_name_differs": "I client desktop mostrano ancora «{name}» finché non salvate un nome qui.",
-      "client_accent_differs": "I client desktop usano ancora {color} finché non salvate un colore di accento qui.",
-      "accent_help": "Pulsanti, link ed evidenziazioni nella console, nelle e-mail e nel client desktop. Vuoto: i colori di NeoDesk. Altri colori sono nella scheda Aspetto.",
+      "product_name_help": "Mostrato nella console, nelle e-mail, nelle pagine viste dai vostri clienti e in NeoDesk Desktop e NeoDesk Companion. Vuoto: NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop e NeoDesk Companion mostrano ancora «{name}» finché non salvate un nome qui.",
+      "client_accent_differs": "NeoDesk Desktop e NeoDesk Companion usano ancora {color} finché non salvate un colore di accento qui.",
+      "accent_help": "Pulsanti, link ed evidenziazioni nella console, nelle e-mail e in NeoDesk Desktop e NeoDesk Companion. Vuoto: i colori di NeoDesk. Altri colori sono nella scheda Aspetto.",
       "picture_type": "Scegliete un file di uno di questi tipi: {types}.",
       "refused_mode": "Scegliete NeoDesk o «Il vostro marchio» come modalità del marchio.",
       "refused_upload_target": "Per questa impostazione non si possono caricare immagini."
@@ -4030,7 +4030,7 @@
     "logo_type_default": "Logo di NeoDesk",
     "powered_by_neodesk": "Basato su NeoDesk",
     "mode_title": "Modalità del marchio",
-    "mode_desc": "Il nome, il logo e i colori mostrati dalla console, dalle sue e-mail, dalle pagine pubbliche e dal client desktop.",
+    "mode_desc": "Il nome, il logo e i colori mostrati dalla console, dalle sue e-mail, dalle pagine pubbliche e da NeoDesk Desktop e NeoDesk Companion.",
     "mode_neodesk_hint": "Tutto mostra il nome, il logo e i colori di NeoDesk. Il vostro marchio resta salvato e non viene usato.",
     "mode_custom": "Il vostro marchio",
     "mode_custom_hint": "Il vostro nome, i loghi, i colori e i contatti vengono usati ovunque. Le e-mail e le pagine viste dai vostri clienti riportano un contrassegno «Powered by NeoDesk».",
@@ -4044,7 +4044,7 @@
     "mail_logo": "Logo per le e-mail",
     "mail_logo_hint": "PNG, JPEG o GIF. Se manca, viene usato il vostro logo.",
     "remove_picture": "Rimuovi immagine",
-    "client_logo_unfit": "Il client desktop accetta PNG, JPEG o WebP fino a 512 KiB. Mantiene il logo attuale."
+    "client_logo_unfit": "NeoDesk Desktop e NeoDesk Companion accettano PNG, JPEG o WebP fino a 512 KiB. Mantengono il logo attuale."
   },
   "device_detail": {
     "tab_overview": "Panoramica",
@@ -6244,7 +6244,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Le password preimpostate per accesso non assistito sono archiviate crittografate nel database NeoDesk (AES-GCM), non nel JSON della rubrica. Imposta la stessa password permanente su ogni postazione. Chi vede un contatto può ricevere il preset in connessione (AB RustDesk / Web Remote).",
+    "address_book_password_vault_hint": "Le password preimpostate per accesso non assistito sono archiviate crittografate nel database NeoDesk (AES-GCM), non nel JSON della rubrica. Imposta la stessa password permanente su ogni postazione. Chi vede un contatto può ricevere il preset in connessione (AB RustDesk / NeoDesk Viewer).",
     "address_book_peer_id_required": "Inserisci un ID dispositivo prima di impostare una password",
     "address_book_preset_password": "Password preimpostata",
     "address_book_password_set": "Impostata",
@@ -9614,7 +9614,7 @@
       },
       "platforms": {
         "title": "Windows, Linux e macOS",
-        "body": "Una console per gli agent sulle piattaforme già supportate dal team."
+        "body": "Una console per NeoDesk Desktop e NeoDesk Companion sulle piattaforme già supportate dal team."
       }
     },
     "prev": "Slide precedente",

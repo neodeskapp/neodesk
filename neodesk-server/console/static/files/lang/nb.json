@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Tillat shared-NAT-initiatorer (stock-klienter, flere enheter bak én offentlig IP)",
     "connection_mode_allow_shared_nat_initiator_hint": "Valgfritt. Når flere aktive peers deler én offentlig IP og klienten mangler innloggingstoken eller udp_port, autoriser som shared-nat-initiator. Arver ikke en annen enhets identitet. Svekker managed enrollment outbound for den NAT-en — aktiver bare for CGNAT/kontorer uten kontopålogging.",
     "connection_mode_logged_in_only_initiator": "Krev klientinnlogging for initiatorer",
-    "connection_mode_logged_in_only_initiator_hint": "Valgfritt. Standard RustDesk-klienter må ha en gyldig NeoDesk-kontoøkt for å starte PunchHole- eller relay-tilkoblinger. Web Remote er fortsatt tilgjengelig via panelgodkjenning; passord eller godkjenning på målenheten kreves fortsatt.",
+    "connection_mode_logged_in_only_initiator_hint": "Valgfritt. Standard RustDesk-klienter må ha en gyldig NeoDesk-kontoøkt for å starte PunchHole- eller relay-tilkoblinger. NeoDesk Viewer er fortsatt tilgjengelig via panelgodkjenning; passord eller godkjenning på målenheten kreves fortsatt.",
     "connection_mode_operator_only_outbound": "Tillat utgående økter bare for administratorer og operatører",
-    "connection_mode_operator_only_outbound_hint": "Valgfritt. Standard RustDesk-klienter må bruke en aktiv NeoDesk-økt med tillatelsen device.connect for å starte PunchHole- eller relay-tilkoblinger. Godkjente enheter uten denne innloggingen kan ikke starte tilkoblinger; Web Remote er fortsatt tilgjengelig via panelgodkjenning.",
+    "connection_mode_operator_only_outbound_hint": "Valgfritt. Standard RustDesk-klienter må bruke en aktiv NeoDesk-økt med tillatelsen device.connect for å starte PunchHole- eller relay-tilkoblinger. Godkjente enheter uten denne innloggingen kan ikke starte tilkoblinger; NeoDesk Viewer er fortsatt tilgjengelig via panelgodkjenning.",
     "restart_required_title": "Start de relaterte NeoDesk-tjenestene på nytt? Aktive tilkoblinger kan bli avbrutt kortvarig.",
     "restart_required_message": "Konfigurasjon lagret. Start den berørte tjenesten på nytt nå?",
     "restart_required_waiting": "Venter på at konsollen skal komme på nett igjen…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "Gjelder fra neste pålogging. De som allerede er logget på, forblir pålogget.",
       "totp_note": "Hver gang du logger inn, skriver du også inn en kode fra en app på telefonen, for eksempel Google Authenticator, Microsoft Authenticator eller Authy.",
       "require_2fa": "Krev totrinnspålogging",
-      "require_2fa_hint": "En lokal konto uten totrinnspålogging setter det opp rett etter neste pålogging med passord og kan ikke gjøre noe annet før det; skrivebordsklienten og API-et avviser den til da. Katalog- og enkeltpåloggingskontoer overlates til leverandøren.",
+      "require_2fa_hint": "En lokal konto uten totrinnspålogging setter det opp rett etter neste pålogging med passord og kan ikke gjøre noe annet før det; NeoDesk Desktop og API-et avviser den til da. Katalog- og enkeltpåloggingskontoer overlates til leverandøren.",
       "ldap_enabled_hint": "Personer fra katalogen logger inn med katalogbrukernavn og passord. Hver konto bruker én måte å logge inn på, så katalogkontoer kan ikke bruke et passord satt i denne konsollen.",
       "attrs_note": "Standardverdiene fungerer i de fleste tilfeller. Endre dem bare hvis navn eller e-postadresser kommer feil eller tomme.",
       "single_session": "Én økt per konto",
@@ -1988,10 +1988,10 @@
       "website_help": "En full adresse, for eksempel https://example.com.",
       "console_preview": "Forhåndsvisning av konsollen",
       "client_preview": "Client app preview",
-      "product_name_help": "Vises i konsollen, i e-poster, på sidene kundene dine ser, og i skrivebordsklienten. Tom bruker NeoDesk.",
-      "client_name_differs": "Skrivebordsklienter viser fortsatt «{name}» til du lagrer et navn her.",
-      "client_accent_differs": "Skrivebordsklienter bruker fortsatt {color} til du lagrer en aksentfarge her.",
-      "accent_help": "Knapper, lenker og uthevinger i konsollen, e-postene og skrivebordsklienten. Tom bruker NeoDesks farger. Flere farger finner du i fanen Utseende.",
+      "product_name_help": "Vises i konsollen, i e-poster, på sidene kundene dine ser, og i NeoDesk Desktop og NeoDesk Companion. Tom bruker NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop og NeoDesk Companion viser fortsatt «{name}» til du lagrer et navn her.",
+      "client_accent_differs": "NeoDesk Desktop og NeoDesk Companion bruker fortsatt {color} til du lagrer en aksentfarge her.",
+      "accent_help": "Knapper, lenker og uthevinger i konsollen, e-postene og NeoDesk Desktop og NeoDesk Companion. Tom bruker NeoDesks farger. Flere farger finner du i fanen Utseende.",
       "picture_type": "Velg en fil av en av disse typene: {types}.",
       "refused_mode": "Velg NeoDesk eller «Din egen merkevare» som merkevaremodus.",
       "refused_upload_target": "Det kan ikke lastes opp bilder for denne innstillingen."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Innloggingsunderoverskrift",
     "login_subheading_placeholder": "Logg inn på kontoen din",
     "login_bg_inherit": "Samme som konsollen",
-    "companion_page_title": "Agent-nedlastingsside",
+    "companion_page_title": "Nedlastingsside",
     "companion_page_desc": "Tilpass den offentlige nedlastingssiden for NeoDesk Companion som brukerne ser.",
     "companion_page_show_powered": "Vis \"Drevet av NeoDesk\"",
     "companion_page_show_powered_hint": "Vis NeoDesk-tilskrivningen i nedlastingsportalens bunntekst.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "NeoDesk-logo",
     "powered_by_neodesk": "Drevet av NeoDesk",
     "mode_title": "Merkevaremodus",
-    "mode_desc": "Hvem sitt navn, logo og farger konsollen, e-postene, de offentlige sidene og skrivebordsklienten viser.",
+    "mode_desc": "Hvem sitt navn, logo og farger konsollen, e-postene, de offentlige sidene og NeoDesk Desktop og NeoDesk Companion viser.",
     "mode_neodesk_hint": "Alt viser NeoDesks navn, logo og farger. Din egen merkevare beholdes og brukes ikke.",
     "mode_custom": "Din egen merkevare",
     "mode_custom_hint": "Navnet, logoene, fargene og kontaktopplysningene dine brukes overalt. E-poster og sidene kundene dine ser, har et «Powered by NeoDesk»-merke.",
@@ -4050,7 +4050,7 @@
     "mail_logo": "Logo for e-post",
     "mail_logo_hint": "PNG, JPEG eller GIF. Uten en brukes logoen din.",
     "remove_picture": "Fjern bilde",
-    "client_logo_unfit": "Skrivebordsklienten tar PNG, JPEG eller WebP opptil 512 KiB. Den beholder den nåværende logoen."
+    "client_logo_unfit": "NeoDesk Desktop og NeoDesk Companion tar PNG, JPEG eller WebP opptil 512 KiB. De beholder den nåværende logoen."
   },
   "device_detail": {
     "tab_overview": "Oversikt",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Forhåndsinnstilte unattended-passord lagres kryptert i NeoDesk-databasen (AES-GCM), ikke i adressebok-JSON. Sett samme permanente passord på hver arbeidsstasjon. Den som ser en kontakt, kan få forhåndsvalget ved tilkobling (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Forhåndsinnstilte unattended-passord lagres kryptert i NeoDesk-databasen (AES-GCM), ikke i adressebok-JSON. Sett samme permanente passord på hver arbeidsstasjon. Den som ser en kontakt, kan få forhåndsvalget ved tilkobling (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Skriv inn enhets-ID før du setter passord",
     "address_book_preset_password": "Forhåndsinnstilt passord",
     "address_book_password_set": "Satt",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux og macOS",
-        "body": "Én konsoll for agenter på plattformene teamet allerede støtter."
+        "body": "Én konsoll for NeoDesk Desktop og NeoDesk Companion på plattformene teamet allerede støtter."
       }
     },
     "prev": "Forrige lysbilde",

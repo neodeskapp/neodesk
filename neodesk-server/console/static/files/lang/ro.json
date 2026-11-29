@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Permiteți inițiatori shared-NAT (clienți stock, mai multe dispozitive în spatele unui IP public)",
     "connection_mode_allow_shared_nat_initiator_hint": "Opțional. Când mai mulți peer-i activi partajează un IP public și clientul nu are token de autentificare sau udp_port, autorizați ca shared-nat-initiator. Nu moștenește identitatea altui dispozitiv. Slăbește poarta de enrollment outbound gestionată pentru acel NAT — activați doar pentru site-uri CGNAT/birou fără autentificare pe cont.",
     "connection_mode_logged_in_only_initiator": "Solicitați autentificarea clientului pentru inițiatori",
-    "connection_mode_logged_in_only_initiator_hint": "Opțional. Clienții RustDesk standard au nevoie de o sesiune validă a contului NeoDesk pentru a iniția conexiuni PunchHole sau relay. Web Remote rămâne disponibil prin autentificarea panoului; parola sau aprobarea dispozitivului țintă rămâne necesară.",
+    "connection_mode_logged_in_only_initiator_hint": "Opțional. Clienții RustDesk standard au nevoie de o sesiune validă a contului NeoDesk pentru a iniția conexiuni PunchHole sau relay. NeoDesk Viewer rămâne disponibil prin autentificarea panoului; parola sau aprobarea dispozitivului țintă rămâne necesară.",
     "connection_mode_operator_only_outbound": "Permiteți sesiuni de ieșire doar administratorilor și operatorilor",
-    "connection_mode_operator_only_outbound_hint": "Opțional. Clienții RustDesk standard trebuie să folosească o sesiune NeoDesk activă cu permisiunea device.connect pentru a iniția conexiuni PunchHole sau relay. Dispozitivele aprobate fără această autentificare nu pot iniția conexiuni; Web Remote rămâne disponibil prin autentificarea panoului.",
+    "connection_mode_operator_only_outbound_hint": "Opțional. Clienții RustDesk standard trebuie să folosească o sesiune NeoDesk activă cu permisiunea device.connect pentru a iniția conexiuni PunchHole sau relay. Dispozitivele aprobate fără această autentificare nu pot iniția conexiuni; NeoDesk Viewer rămâne disponibil prin autentificarea panoului.",
     "restart_required_title": "Reporniți serviciile NeoDesk asociate? Conexiunile active pot fi întrerupte scurt.",
     "restart_required_message": "Configurație salvată. Reporniți serviciul afectat acum?",
     "restart_required_waiting": "Se așteaptă revenirea consolei...",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "Se aplică la următoarea conectare. Cei deja conectați rămân conectați.",
       "totp_note": "La fiecare conectare introduceți și un cod dintr-o aplicație de pe telefon, de exemplu Google Authenticator, Microsoft Authenticator sau Authy.",
       "require_2fa": "Cere autentificarea în doi pași",
-      "require_2fa_hint": "Un cont local fără autentificare în doi pași o configurează imediat după următoarea autentificare cu parolă și nu poate face altceva până atunci; clientul desktop și API-ul îl refuză până atunci. Conturile din director și cele cu autentificare unică rămân în grija furnizorului lor.",
+      "require_2fa_hint": "Un cont local fără autentificare în doi pași o configurează imediat după următoarea autentificare cu parolă și nu poate face altceva până atunci; NeoDesk Desktop și API-ul îl refuză până atunci. Conturile din director și cele cu autentificare unică rămân în grija furnizorului lor.",
       "ldap_enabled_hint": "Persoanele din director se conectează cu numele de utilizator și parola din director. Fiecare cont folosește un singur mod de conectare, deci conturile din director nu pot folosi o parolă setată în această consolă.",
       "attrs_note": "Valorile implicite merg în majoritatea cazurilor. Schimbați-le doar dacă numele sau adresele de e-mail ajung greșit sau goale.",
       "single_session": "O sesiune per cont",
@@ -1988,10 +1988,10 @@
       "website_help": "O adresă completă, de exemplu https://example.com.",
       "console_preview": "Previzualizare consolă",
       "client_preview": "Client app preview",
-      "product_name_help": "Afișat în consolă, în e-mailuri, pe paginile pe care le văd clienții dvs. și în clientul desktop. Gol: NeoDesk.",
-      "client_name_differs": "Clienții desktop afișează în continuare „{name}” până când salvați un nume aici.",
-      "client_accent_differs": "Clienții desktop folosesc în continuare {color} până când salvați o culoare de accent aici.",
-      "accent_help": "Butoane, linkuri și evidențieri în consolă, în e-mailuri și în clientul desktop. Gol: culorile NeoDesk. Mai multe culori sunt în fila Aspect.",
+      "product_name_help": "Afișat în consolă, în e-mailuri, pe paginile pe care le văd clienții dvs. și în NeoDesk Desktop și NeoDesk Companion. Gol: NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop și NeoDesk Companion afișează în continuare „{name}” până când salvați un nume aici.",
+      "client_accent_differs": "NeoDesk Desktop și NeoDesk Companion folosesc în continuare {color} până când salvați o culoare de accent aici.",
+      "accent_help": "Butoane, linkuri și evidențieri în consolă, în e-mailuri și în NeoDesk Desktop și NeoDesk Companion. Gol: culorile NeoDesk. Mai multe culori sunt în fila Aspect.",
       "picture_type": "Alegeți un fișier de unul dintre aceste tipuri: {types}.",
       "refused_mode": "Alegeți NeoDesk sau „Branding propriu” ca mod de branding.",
       "refused_upload_target": "Pentru această setare nu se pot încărca imagini."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Subtitlu autentificare",
     "login_subheading_placeholder": "Conectați-vă la contul dvs.",
     "login_bg_inherit": "Același ca și consola",
-    "companion_page_title": "Pagina de descărcare agent",
+    "companion_page_title": "Pagina de descărcare",
     "companion_page_desc": "Personalizați pagina publică de descărcare NeoDesk Companion pe care o văd utilizatorii.",
     "companion_page_show_powered": "Afișați \"Powered by NeoDesk\"",
     "companion_page_show_powered_hint": "Afișați linkul NeoDesk în subsolul portalului de descărcare.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "Sigla NeoDesk",
     "powered_by_neodesk": "Realizat cu NeoDesk",
     "mode_title": "Mod de branding",
-    "mode_desc": "Al cui nume, logo și culori le afișează consola, e-mailurile ei, paginile publice și clientul desktop.",
+    "mode_desc": "Al cui nume, logo și culori le afișează consola, e-mailurile ei, paginile publice și NeoDesk Desktop și NeoDesk Companion.",
     "mode_neodesk_hint": "Totul afișează numele, logoul și culorile NeoDesk. Brandingul propriu este păstrat și nu este folosit.",
     "mode_custom": "Branding propriu",
     "mode_custom_hint": "Numele, logourile, culorile și datele dvs. de contact sunt folosite peste tot. E-mailurile și paginile pe care le văd clienții dvs. poartă însemnul „Powered by NeoDesk”.",
@@ -4050,7 +4050,7 @@
     "mail_logo": "Logo pentru e-mailuri",
     "mail_logo_hint": "PNG, JPEG sau GIF. Fără el se folosește logoul dvs.",
     "remove_picture": "Elimină imaginea",
-    "client_logo_unfit": "Clientul desktop acceptă PNG, JPEG sau WebP de cel mult 512 KiB. Își păstrează logoul actual."
+    "client_logo_unfit": "NeoDesk Desktop și NeoDesk Companion acceptă PNG, JPEG sau WebP de cel mult 512 KiB. Își păstrează logoul actual."
   },
   "device_detail": {
     "tab_overview": "Prezentare generală",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Parolele preset pentru acces nesupravegheat sunt stocate criptat în baza NeoDesk (AES-GCM), nu în JSON-ul agendei. Setați aceeași parolă permanentă pe fiecare stație. Oricine vede un contact poate primi presetul la conectare (AB RustDesk / Web Remote).",
+    "address_book_password_vault_hint": "Parolele preset pentru acces nesupravegheat sunt stocate criptat în baza NeoDesk (AES-GCM), nu în JSON-ul agendei. Setați aceeași parolă permanentă pe fiecare stație. Oricine vede un contact poate primi presetul la conectare (AB RustDesk / NeoDesk Viewer).",
     "address_book_peer_id_required": "Introduceți un ID de dispozitiv înainte de a seta o parolă",
     "address_book_preset_password": "Parolă presetată",
     "address_book_password_set": "Setată",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux și macOS",
-        "body": "O consolă pentru agenți pe platformele pe care echipa le suportă deja."
+        "body": "O consolă pentru NeoDesk Desktop și NeoDesk Companion pe platformele pe care echipa le suportă deja."
       }
     },
     "prev": "Diapozitivul anterior",

@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "อนุญาตตัวเริ่มต้น shared-NAT (ไคลเอนต์ stock, หลายอุปกรณ์หลัง IP สาธารณะเดียวกัน)",
     "connection_mode_allow_shared_nat_initiator_hint": "ทางเลือก เมื่อ peer ที่ใช้งานอยู่หลายตัวใช้ IP สาธารณะเดียวกัน และไคลเอนต์ไม่มีโทเค็นเข้าสู่ระบบหรือ udp_port ให้รับรองเป็น shared-nat-initiator ไม่สืบทอดตัวตนของอุปกรณ์อื่น ทำให้เกต enrollment ขาออกแบบจัดการอ่อนลงสำหรับ NAT นั้น — เปิดเฉพาะไซต์ CGNAT/สำนักงานที่ไม่มีล็อกอินบัญชี",
     "connection_mode_logged_in_only_initiator": "กำหนดให้ผู้เริ่มต้นต้องเข้าสู่ระบบไคลเอนต์",
-    "connection_mode_logged_in_only_initiator_hint": "ตัวเลือกนี้ทำให้ไคลเอนต์ RustDesk มาตรฐานต้องมีเซสชันบัญชี NeoDesk ที่ถูกต้องเพื่อเริ่มการเชื่อมต่อ PunchHole หรือ relay ส่วน Web Remote ยังคงใช้ได้ผ่านการยืนยันตัวตนของแผงควบคุม และยังต้องใช้รหัสผ่านหรือการอนุมัติจากอุปกรณ์ปลายทาง",
+    "connection_mode_logged_in_only_initiator_hint": "ตัวเลือกนี้ทำให้ไคลเอนต์ RustDesk มาตรฐานต้องมีเซสชันบัญชี NeoDesk ที่ถูกต้องเพื่อเริ่มการเชื่อมต่อ PunchHole หรือ relay ส่วน NeoDesk Viewer ยังคงใช้ได้ผ่านการยืนยันตัวตนของแผงควบคุม และยังต้องใช้รหัสผ่านหรือการอนุมัติจากอุปกรณ์ปลายทาง",
     "connection_mode_operator_only_outbound": "อนุญาตเฉพาะเซสชันขาออกของผู้ดูแลระบบและผู้ดำเนินการ",
-    "connection_mode_operator_only_outbound_hint": "ตัวเลือกนี้ทำให้ไคลเอนต์ RustDesk มาตรฐานต้องใช้เซสชัน NeoDesk ที่ใช้งานอยู่ซึ่งมีสิทธิ์ device.connect เพื่อเริ่มการเชื่อมต่อ PunchHole หรือ relay อุปกรณ์ที่ได้รับอนุมัติแต่ไม่ได้เข้าสู่ระบบด้วยวิธีนี้จะเริ่มการเชื่อมต่อไม่ได้ ส่วน Web Remote ยังคงใช้ได้ผ่านการยืนยันตัวตนของแผงควบคุม",
+    "connection_mode_operator_only_outbound_hint": "ตัวเลือกนี้ทำให้ไคลเอนต์ RustDesk มาตรฐานต้องใช้เซสชัน NeoDesk ที่ใช้งานอยู่ซึ่งมีสิทธิ์ device.connect เพื่อเริ่มการเชื่อมต่อ PunchHole หรือ relay อุปกรณ์ที่ได้รับอนุมัติแต่ไม่ได้เข้าสู่ระบบด้วยวิธีนี้จะเริ่มการเชื่อมต่อไม่ได้ ส่วน NeoDesk Viewer ยังคงใช้ได้ผ่านการยืนยันตัวตนของแผงควบคุม",
     "restart_required_title": "รีสตาร์ทบริการ NeoDesk ที่เกี่ยวข้อง? การเชื่อมต่อที่ใช้งานอยู่อาจหยุดชะงักชั่วคราว",
     "restart_required_message": "บันทึกการกำหนดค่าแล้ว รีสตาร์ทบริการที่ได้รับผลกระทบตอนนี้เพื่อให้การเปลี่ยนแปลงมีผล?",
     "restart_required_waiting": "รอให้คอนโซลกลับมาออนไลน์…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "มีผลกับการลงชื่อเข้าใช้ครั้งถัดไป ผู้ที่ลงชื่อเข้าใช้อยู่แล้วจะยังอยู่ในระบบ",
       "totp_note": "ทุกครั้งที่ลงชื่อเข้าใช้ คุณจะใส่รหัสจากแอปในโทรศัพท์ด้วย เช่น Google Authenticator, Microsoft Authenticator หรือ Authy",
       "require_2fa": "บังคับใช้การลงชื่อเข้าใช้แบบสองขั้นตอน",
-      "require_2fa_hint": "บัญชีภายในที่ยังไม่มีการลงชื่อเข้าใช้แบบสองขั้นตอนจะตั้งค่าทันทีหลังลงชื่อเข้าใช้ด้วยรหัสผ่านครั้งถัดไป และทำอย่างอื่นไม่ได้จนกว่าจะเสร็จ ไคลเอนต์เดสก์ท็อปและ API จะปฏิเสธจนกว่าจะตั้งค่าแล้ว บัญชีไดเรกทอรีและการลงชื่อเข้าใช้ครั้งเดียวให้ผู้ให้บริการดูแล",
+      "require_2fa_hint": "บัญชีภายในที่ยังไม่มีการลงชื่อเข้าใช้แบบสองขั้นตอนจะตั้งค่าทันทีหลังลงชื่อเข้าใช้ด้วยรหัสผ่านครั้งถัดไป และทำอย่างอื่นไม่ได้จนกว่าจะเสร็จ NeoDesk Desktop และ API จะปฏิเสธจนกว่าจะตั้งค่าแล้ว บัญชีไดเรกทอรีและการลงชื่อเข้าใช้ครั้งเดียวให้ผู้ให้บริการดูแล",
       "ldap_enabled_hint": "ผู้ใช้จากไดเรกทอรีของคุณลงชื่อเข้าใช้ด้วยชื่อผู้ใช้และรหัสผ่านของไดเรกทอรี แต่ละบัญชีใช้วิธีลงชื่อเข้าใช้วิธีเดียว บัญชีจากไดเรกทอรีจึงใช้รหัสผ่านที่ตั้งในคอนโซลนี้ไม่ได้",
       "attrs_note": "ค่าเริ่มต้นใช้ได้ในเกือบทุกกรณี เปลี่ยนเฉพาะเมื่อชื่อหรืออีเมลที่ได้รับไม่ถูกต้องหรือว่างเปล่า",
       "single_session": "หนึ่งเซสชันต่อบัญชี",
@@ -1988,10 +1988,10 @@
       "website_help": "ที่อยู่เต็ม เช่น https://example.com",
       "console_preview": "ตัวอย่างแผงควบคุม",
       "client_preview": "Client app preview",
-      "product_name_help": "แสดงในคอนโซล ในอีเมล บนหน้าที่ลูกค้าของคุณเห็น และในไคลเอนต์เดสก์ท็อป ถ้าเว้นว่างจะใช้ NeoDesk",
-      "client_name_differs": "ไคลเอนต์เดสก์ท็อปยังแสดง \"{name}\" จนกว่าคุณจะบันทึกชื่อที่นี่",
-      "client_accent_differs": "ไคลเอนต์เดสก์ท็อปยังใช้ {color} จนกว่าคุณจะบันทึกสีเน้นที่นี่",
-      "accent_help": "ปุ่ม ลิงก์ และส่วนที่เน้นในคอนโซล อีเมล และไคลเอนต์เดสก์ท็อป ถ้าเว้นว่างจะใช้สีของ NeoDesk สีอื่น ๆ อยู่ในแท็บลักษณะที่ปรากฏ",
+      "product_name_help": "แสดงในคอนโซล ในอีเมล บนหน้าที่ลูกค้าของคุณเห็น และใน NeoDesk Desktop และ NeoDesk Companion ถ้าเว้นว่างจะใช้ NeoDesk",
+      "client_name_differs": "NeoDesk Desktop และ NeoDesk Companion ยังแสดง \"{name}\" จนกว่าคุณจะบันทึกชื่อที่นี่",
+      "client_accent_differs": "NeoDesk Desktop และ NeoDesk Companion ยังใช้ {color} จนกว่าคุณจะบันทึกสีเน้นที่นี่",
+      "accent_help": "ปุ่ม ลิงก์ และส่วนที่เน้นในคอนโซล อีเมล NeoDesk Desktop และ NeoDesk Companion ถ้าเว้นว่างจะใช้สีของ NeoDesk สีอื่น ๆ อยู่ในแท็บลักษณะที่ปรากฏ",
       "picture_type": "เลือกไฟล์ประเภทใดประเภทหนึ่งต่อไปนี้: {types}",
       "refused_mode": "เลือก NeoDesk หรือ \"แบรนด์ของคุณเอง\" เป็นโหมดแบรนด์",
       "refused_upload_target": "อัปโหลดรูปภาพสำหรับการตั้งค่านี้ไม่ได้"
@@ -3954,7 +3954,7 @@
     "login_subheading": "คำบรรยายเข้าสู่ระบบ",
     "login_subheading_placeholder": "เข้าสู่ระบบบัญชีของคุณ",
     "login_bg_inherit": "เหมือนกับคอนโซล",
-    "companion_page_title": "หน้าดาวน์โหลด Agent",
+    "companion_page_title": "หน้าดาวน์โหลด",
     "companion_page_desc": "ปรับแต่งหน้าดาวน์โหลดสาธารณะของ NeoDesk Companion ที่ผู้ใช้เห็น",
     "companion_page_show_powered": "แสดง \"Powered by NeoDesk\"",
     "companion_page_show_powered_hint": "แสดงเครดิต NeoDesk ในส่วนท้ายพอร์ทัลดาวน์โหลด",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "โลโก้ NeoDesk",
     "powered_by_neodesk": "ขับเคลื่อนโดย NeoDesk",
     "mode_title": "โหมดแบรนด์",
-    "mode_desc": "ชื่อ โลโก้ และสีของใครที่คอนโซล อีเมล หน้าสาธารณะ และไคลเอนต์เดสก์ท็อปแสดง",
+    "mode_desc": "ชื่อ โลโก้ และสีของใครที่คอนโซล อีเมล หน้าสาธารณะ NeoDesk Desktop และ NeoDesk Companion แสดง",
     "mode_neodesk_hint": "ทุกที่แสดงชื่อ โลโก้ และสีของ NeoDesk แบรนด์ของคุณเองยังถูกเก็บไว้และไม่ถูกใช้",
     "mode_custom": "แบรนด์ของคุณเอง",
     "mode_custom_hint": "ชื่อ โลโก้ สี และข้อมูลติดต่อของคุณถูกใช้ทุกที่ อีเมลและหน้าที่ลูกค้าของคุณเห็นจะมีป้าย \"Powered by NeoDesk\"",
@@ -4050,7 +4050,7 @@
     "mail_logo": "โลโก้สำหรับอีเมล",
     "mail_logo_hint": "PNG, JPEG หรือ GIF หากไม่มีจะใช้โลโก้ของคุณ",
     "remove_picture": "นำรูปภาพออก",
-    "client_logo_unfit": "ไคลเอนต์เดสก์ท็อปรับไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 512 KiB และจะใช้โลโก้เดิมต่อไป"
+    "client_logo_unfit": "NeoDesk Desktop และ NeoDesk Companion รับไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 512 KiB และจะใช้โลโก้เดิมต่อไป"
   },
   "device_detail": {
     "tab_overview": "ภาพรวม",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "รหัสผ่าน unattended ที่ตั้งล่วงหน้าถูกเก็บแบบเข้ารหัสในฐานข้อมูล NeoDesk (AES-GCM) ไม่ใช่ใน JSON สมุดที่อยู่ ตั้งรหัสผ่านถาวรเดียวกันบนทุกเครื่อง ผู้ที่เห็นรายชื่ออาจได้รับ preset ตอนเชื่อมต่อ (RustDesk AB / Web Remote)",
+    "address_book_password_vault_hint": "รหัสผ่าน unattended ที่ตั้งล่วงหน้าถูกเก็บแบบเข้ารหัสในฐานข้อมูล NeoDesk (AES-GCM) ไม่ใช่ใน JSON สมุดที่อยู่ ตั้งรหัสผ่านถาวรเดียวกันบนทุกเครื่อง ผู้ที่เห็นรายชื่ออาจได้รับ preset ตอนเชื่อมต่อ (RustDesk AB / NeoDesk Viewer)",
     "address_book_peer_id_required": "ป้อนรหัสอุปกรณ์ก่อนตั้งรหัสผ่าน",
     "address_book_preset_password": "รหัสผ่านที่ตั้งล่วงหน้า",
     "address_book_password_set": "ตั้งแล้ว",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux และ macOS",
-        "body": "คอนโซลเดียวสำหรับเอเจนต์บนแพลตฟอร์มที่ทีมรองรับอยู่แล้ว"
+        "body": "คอนโซลเดียวสำหรับ NeoDesk Desktop และ NeoDesk Companion บนแพลตฟอร์มที่ทีมรองรับอยู่แล้ว"
       }
     },
     "prev": "สไลด์ก่อนหน้า",

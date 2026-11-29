@@ -363,7 +363,7 @@
 					label={t('branding.app_name')}
 					help={tf(
 						'settings.brand.product_name_help',
-						'Shown in the console, in mails, on the pages your customers see and in the desktop client. Empty uses NeoDesk.'
+						'Shown in the console, in mails, on the pages your customers see, in NeoDesk Desktop and in the Companion. Empty uses NeoDesk.'
 					)}
 					{...edit('appName')}
 				>
@@ -376,7 +376,7 @@
 						{#if nameDiffers && !draft.isChanged('appName')}<p class="row-line" id="brand-name-client">
 								{tf(
 									'settings.brand.client_name_differs',
-									'Desktop clients still show "{name}" until you save a name here.',
+									'NeoDesk Desktop and the Companion still show "{name}" until you save a name here.',
 									{ name: clientName }
 								)}
 							</p>{/if}{/snippet}
@@ -565,7 +565,7 @@
 					label={t('client_branding.accent_color')}
 					help={tf(
 						'settings.brand.accent_help',
-						'Buttons, links and highlights in the console, the mails and the desktop client. Empty uses the NeoDesk colors. More colors are on the Appearance tab.'
+						'Buttons, links and highlights in the console, the mails, NeoDesk Desktop and the Companion. Empty uses the NeoDesk colors. More colors are on the Appearance tab.'
 					)}
 					error={form.refusedAt('colors.accentBlue')}
 					{...edit('colors.accentBlue')}
@@ -585,7 +585,7 @@
 							>
 								{tf(
 									'settings.brand.client_accent_differs',
-									'Desktop clients still use {color} until you save an accent color here.',
+									'NeoDesk Desktop and the Companion still use {color} until you save an accent color here.',
 									{ color: clientAccent }
 								)}
 							</p>{/if}

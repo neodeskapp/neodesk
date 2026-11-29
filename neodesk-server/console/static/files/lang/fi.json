@@ -1331,9 +1331,9 @@
     "connection_mode_allow_shared_nat_initiator": "Salli shared-NAT-aloittajat (stock-asiakkaat, useita laitteita saman julkisen IP:n takana)",
     "connection_mode_allow_shared_nat_initiator_hint": "Valinnainen. Kun useat aktiiviset peerit jakavat saman julkisen IP:n eikä asiakkaalla ole kirjautumistunnusta tai udp_portia, valtuuta shared-nat-initiatorina. Ei peri toisen laitteen identiteettiä. Heikentää managed enrollment outbound -porttia kyseiselle NAT:lle — ota käyttöön vain CGNAT/toimistosivustoilla ilman tilikirjautumista.",
     "connection_mode_logged_in_only_initiator": "Vaadi aloittajilta asiakasohjelman kirjautuminen",
-    "connection_mode_logged_in_only_initiator_hint": "Valinnainen. Tavalliset RustDesk-asiakkaat tarvitsevat voimassa olevan NeoDesk-tili-istunnon PunchHole- tai relay-yhteyksien aloittamiseen. Web Remote säilyy käytettävissä paneelin todennuksella; kohdelaitteen salasana tai hyväksyntä vaaditaan edelleen.",
+    "connection_mode_logged_in_only_initiator_hint": "Valinnainen. Tavalliset RustDesk-asiakkaat tarvitsevat voimassa olevan NeoDesk-tili-istunnon PunchHole- tai relay-yhteyksien aloittamiseen. NeoDesk Viewer säilyy käytettävissä paneelin todennuksella; kohdelaitteen salasana tai hyväksyntä vaaditaan edelleen.",
     "connection_mode_operator_only_outbound": "Salli lähtevät istunnot vain ylläpitäjille ja operaattoreille",
-    "connection_mode_operator_only_outbound_hint": "Valinnainen. Tavallisten RustDesk-asiakkaiden on käytettävä aktiivista NeoDesk-istuntoa, jolla on device.connect-oikeus, PunchHole- tai relay-yhteyksien aloittamiseen. Hyväksytyt laitteet eivät voi aloittaa yhteyksiä ilman tätä kirjautumista; Web Remote on edelleen käytettävissä paneelin todennuksella.",
+    "connection_mode_operator_only_outbound_hint": "Valinnainen. Tavallisten RustDesk-asiakkaiden on käytettävä aktiivista NeoDesk-istuntoa, jolla on device.connect-oikeus, PunchHole- tai relay-yhteyksien aloittamiseen. Hyväksytyt laitteet eivät voi aloittaa yhteyksiä ilman tätä kirjautumista; NeoDesk Viewer on edelleen käytettävissä paneelin todennuksella.",
     "restart_required_title": "Käynnistetäänkö liittyvät NeoDesk-palvelut uudelleen? Aktiiviset yhteydet saattavat katketa lyhyesti.",
     "restart_required_message": "Asetukset tallennettu. Käynnistetäänkö kyseinen palvelu uudelleen nyt?",
     "restart_required_waiting": "Odotetaan konsolin palaamista verkkoon…",
@@ -1731,7 +1731,7 @@
       "oidc_effect": "Koskee seuraavaa kirjautumista. Jo kirjautuneet käyttäjät pysyvät kirjautuneina.",
       "totp_note": "Joka kirjautumisella annat myös koodin puhelimesi sovelluksesta, kuten Google Authenticator, Microsoft Authenticator tai Authy.",
       "require_2fa": "Vaadi kaksivaiheinen kirjautuminen",
-      "require_2fa_hint": "Paikallinen tili ilman kaksivaiheista kirjautumista ottaa sen käyttöön heti seuraavan salasanakirjautumisen jälkeen eikä voi sitä ennen tehdä muuta; työpöytäsovellus ja API hylkäävät sen siihen asti. Hakemisto- ja kertakirjautumistilit jätetään niiden palveluntarjoajalle.",
+      "require_2fa_hint": "Paikallinen tili ilman kaksivaiheista kirjautumista ottaa sen käyttöön heti seuraavan salasanakirjautumisen jälkeen eikä voi sitä ennen tehdä muuta; NeoDesk Desktop ja API hylkäävät sen siihen asti. Hakemisto- ja kertakirjautumistilit jätetään niiden palveluntarjoajalle.",
       "ldap_enabled_hint": "Hakemistosi käyttäjät kirjautuvat hakemiston käyttäjätunnuksella ja salasanalla. Jokainen tili käyttää yhtä kirjautumistapaa, joten hakemistotilit eivät voi käyttää tässä konsolissa asetettua salasanaa.",
       "attrs_note": "Oletukset toimivat useimmiten. Muuta niitä vain, jos nimet tai sähköpostiosoitteet tulevat väärin tai tyhjinä.",
       "single_session": "Yksi istunto tiliä kohden",
@@ -1988,10 +1988,10 @@
       "website_help": "Koko osoite, esimerkiksi https://example.com.",
       "console_preview": "Konsolin esikatselu",
       "client_preview": "Client app preview",
-      "product_name_help": "Näkyy konsolissa, sähköposteissa, asiakkaillesi näkyvillä sivuilla ja työpöytäsovelluksessa. Tyhjä käyttää nimeä NeoDesk.",
-      "client_name_differs": "Työpöytäsovellukset näyttävät yhä nimen ”{name}”, kunnes tallennat nimen tähän.",
-      "client_accent_differs": "Työpöytäsovellukset käyttävät yhä väriä {color}, kunnes tallennat korostusvärin tähän.",
-      "accent_help": "Painikkeet, linkit ja korostukset konsolissa, sähköposteissa ja työpöytäsovelluksessa. Tyhjä käyttää NeoDeskin värejä. Lisää värejä on Ulkoasu-välilehdellä.",
+      "product_name_help": "Näkyy konsolissa, sähköposteissa, asiakkaillesi näkyvillä sivuilla ja sovelluksissa NeoDesk Desktop ja NeoDesk Companion. Tyhjä käyttää nimeä NeoDesk.",
+      "client_name_differs": "NeoDesk Desktop ja NeoDesk Companion näyttävät yhä nimen ”{name}”, kunnes tallennat nimen tähän.",
+      "client_accent_differs": "NeoDesk Desktop ja NeoDesk Companion käyttävät yhä väriä {color}, kunnes tallennat korostusvärin tähän.",
+      "accent_help": "Painikkeet, linkit ja korostukset konsolissa, sähköposteissa ja sovelluksissa NeoDesk Desktop ja NeoDesk Companion. Tyhjä käyttää NeoDeskin värejä. Lisää värejä on Ulkoasu-välilehdellä.",
       "picture_type": "Valitse tiedosto, joka on jotakin näistä tyypeistä: {types}.",
       "refused_mode": "Valitse brändäystilaksi NeoDesk tai ”Oma brändi”.",
       "refused_upload_target": "Tälle asetukselle ei voi ladata kuvia."
@@ -3954,7 +3954,7 @@
     "login_subheading": "Kirjautumisen alaotsikko",
     "login_subheading_placeholder": "Kirjaudu tilillesi",
     "login_bg_inherit": "Sama kuin konsoli",
-    "companion_page_title": "Agentin lataussivu",
+    "companion_page_title": "Lataussivu",
     "companion_page_desc": "Muokkaa NeoDesk Companion -sovelluksen julkista lataussivua, jonka käyttäjät näkevät.",
     "companion_page_show_powered": "Näytä \"Powered by NeoDesk\"",
     "companion_page_show_powered_hint": "Näytä NeoDesk-merkintä latausportaalin alatunnisteessa.",
@@ -4036,7 +4036,7 @@
     "logo_type_default": "NeoDesk-logo",
     "powered_by_neodesk": "Toteutettu NeoDeskilla",
     "mode_title": "Brändäystila",
-    "mode_desc": "Kenen nimi, logo ja värit näkyvät konsolissa, sen sähköposteissa, julkisilla sivuilla ja työpöytäsovelluksessa.",
+    "mode_desc": "Kenen nimi, logo ja värit näkyvät konsolissa, sen sähköposteissa, julkisilla sivuilla ja sovelluksissa NeoDesk Desktop ja NeoDesk Companion.",
     "mode_neodesk_hint": "Kaikkialla näkyvät NeoDeskin nimi, logo ja värit. Oma brändisi säilyy tallessa, mutta sitä ei käytetä.",
     "mode_custom": "Oma brändi",
     "mode_custom_hint": "Nimeäsi, logojasi, värejäsi ja yhteystietojasi käytetään kaikkialla. Sähköposteissa ja asiakkaillesi näkyvillä sivuilla on ”Powered by NeoDesk” -merkki.",
@@ -4050,7 +4050,7 @@
     "mail_logo": "Logo sähköposteihin",
     "mail_logo_hint": "PNG, JPEG tai GIF. Ilman sitä käytetään logoasi.",
     "remove_picture": "Poista kuva",
-    "client_logo_unfit": "Työpöytäsovellus hyväksyy PNG-, JPEG- tai WebP-tiedoston, jonka koko on enintään 512 KiB. Se säilyttää nykyisen logonsa."
+    "client_logo_unfit": "NeoDesk Desktop ja NeoDesk Companion hyväksyvät PNG-, JPEG- tai WebP-tiedoston, jonka koko on enintään 512 KiB. Ne säilyttävät nykyisen logonsa."
   },
   "device_detail": {
     "tab_overview": "Yleiskatsaus",
@@ -6250,7 +6250,7 @@
     "address_book_no_peers": "No contacts yet — add a device ID or import organization devices.",
     "address_book_show_json": "Advanced JSON",
     "address_book_hide_json": "Structured editor",
-    "address_book_password_vault_hint": "Valmiit unattended-salasanat tallennetaan salattuina NeoDesk-tietokantaan (AES-GCM), ei osoitekirjan JSON-iin. Aseta sama pysyvä salasana jokaiselle työasemalle. Joka näkee yhteystiedon, voi saada esiasetuksen yhteydessä (RustDesk AB / Web Remote).",
+    "address_book_password_vault_hint": "Valmiit unattended-salasanat tallennetaan salattuina NeoDesk-tietokantaan (AES-GCM), ei osoitekirjan JSON-iin. Aseta sama pysyvä salasana jokaiselle työasemalle. Joka näkee yhteystiedon, voi saada esiasetuksen yhteydessä (RustDesk AB / NeoDesk Viewer).",
     "address_book_peer_id_required": "Anna laitetunnus ennen salasanan asettamista",
     "address_book_preset_password": "Esiasetettu salasana",
     "address_book_password_set": "Asetettu",
@@ -9620,7 +9620,7 @@
       },
       "platforms": {
         "title": "Windows, Linux ja macOS",
-        "body": "Yksi konsoli agenteille alustoilla, joita tiimisi jo tukee."
+        "body": "Yksi konsoli sovelluksille NeoDesk Desktop ja NeoDesk Companion alustoilla, joita tiimisi jo tukee."
       }
     },
     "prev": "Edellinen dia",
