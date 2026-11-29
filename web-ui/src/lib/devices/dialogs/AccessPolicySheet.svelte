@@ -1,9 +1,9 @@
 <!--
   Access policy of one device: unattended access, a schedule and the
   operators allowed to connect without asking, as the server's caller check
-  and the receiver apply them (A279). A side sheet (long form). The
+  and the Companion apply them (A279). A side sheet (long form). The
   schedule fields show only with the schedule on. The sheet sets no
-  password: a receiver has none, and the server never hands a password
+  password: the Companion has none, and the server never hands a password
   saved here to a device.
 -->
 <script lang="ts">

@@ -16,7 +16,7 @@ import { getViewerData, type ViewerData } from '#lib/api/remote.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { link } from '#lib/nav.ts';
 import { isGuestMode, isRemoteTarget, transportOf } from './access.ts';
-import { loadRdClient } from './rdclient.ts';
+import { loadViewerClient } from './viewer-client.ts';
 import { Viewer } from './viewer.svelte.ts';
 
 export type OpenResult = 'opened' | 'standalone' | 'problem' | 'signin';
@@ -75,7 +75,7 @@ export class ConsoleSessions {
 			if (isGuestMode(caps) || isRemoteTarget(caps) || !data.user) return 'standalone';
 			if (this.viewer && transportOf(caps) !== this.viewer.transport) return 'standalone';
 			if (!this.viewer) {
-				await loadRdClient({
+				await loadViewerClient({
 					deviceId: data.deviceId,
 					capabilities: caps,
 					guestToken: data.guestToken,

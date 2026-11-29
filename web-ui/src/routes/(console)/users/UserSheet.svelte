@@ -24,7 +24,7 @@
 	import { listStrategies, type Strategy } from '#lib/api/strategies.ts';
 	import { getDeviceScope } from '#lib/api/settings.ts';
 	import { placeHref } from '#lib/settings/tabs.ts';
-	import { isAdminRole } from '#lib/clients/agents.ts';
+	import { isAdminRole } from '#lib/clients/companion.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import {

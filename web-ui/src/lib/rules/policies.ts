@@ -101,11 +101,11 @@ function normalize(kind: FieldKind | undefined, value: unknown): unknown {
 
 /** Which app applies which of a device group's settings, as field ids in page order */
 export interface WhoApplies {
-	/** Both the desktop app and the receiver app */
+	/** Both NeoDesk Desktop and NeoDesk Companion */
 	both: string[];
-	/** Only the desktop app */
+	/** Only NeoDesk Desktop */
 	desktop: string[];
-	/** Only the receiver app */
+	/** Only NeoDesk Companion */
 	receiver: string[];
 	/** No app */
 	none: string[];

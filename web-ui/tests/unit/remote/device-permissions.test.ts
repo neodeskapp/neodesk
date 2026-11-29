@@ -47,7 +47,7 @@ class FakeClient {
 }
 
 const sheet = vi.hoisted(() => ({ open: false }));
-vi.mock('../../../src/lib/remote/rdclient.ts', () => ({
+vi.mock('../../../src/lib/remote/viewer-client.ts', () => ({
 	createClient: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => new FakeClient(canvas, opts),
 	fileSheet: () => ({
 		open: () => (sheet.open = true),

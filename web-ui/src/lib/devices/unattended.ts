@@ -1,5 +1,5 @@
 /**
- * What a receiver does with a staff member who connects without someone at
+ * What NeoDesk Companion does with a staff member who connects without someone at
  * the computer clicking Allow, in one sentence for the device page. The
  * same precedence as the server's rule (neodesk-server/policy/unattended,
  * UNATTENDED-CONTRACT.md): steps 1 to 3 decide whether staff may connect
@@ -8,7 +8,7 @@
  * tests/unit/devices-unattended.test.ts runs the shared rule vectors
  * against it where they fit.
  *
- *   receiverSentence('attended', [], { unattended_enabled: true, ... }, t)
+ *   companionSentence('attended', [], { unattended_enabled: true, ... }, t)
  *     // "Staff can connect without asking, Mon to Fri 8:00 to 18:00."
  */
 
@@ -27,9 +27,12 @@ export interface UnattendedAccess {
 
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-/** Whether the device runs the receiver app (it reports itself as NeoDesk Support) */
-export function isReceiver(d: { device_type?: unknown; remote_target?: unknown }): boolean {
-	return !d.remote_target && String(d.device_type ?? '') === 'neodesk-support';
+/** The device types NeoDesk Companion reports: neodesk-support (the name the server keeps), neodesk-companion */
+const COMPANION_TYPES: readonly string[] = ['neodesk-support', 'neodesk-companion'];
+
+/** Whether the device runs NeoDesk Companion */
+export function isCompanionDevice(d: { device_type?: unknown; remote_target?: unknown }): boolean {
+	return !d.remote_target && COMPANION_TYPES.includes(String(d.device_type ?? ''));
 }
 
 /** A comma list as the server keeps it, without blanks */
@@ -173,7 +176,7 @@ export function scheduleText(access: UnattendedAccess, t: T, viewerZone?: string
  * The sentence for the device page: who may connect without asking and
  * when, or that someone at the computer must click Allow.
  */
-export function receiverSentence(
+export function companionSentence(
 	mode: string | null | undefined,
 	orgOperators: readonly string[],
 	access: UnattendedAccess | null,

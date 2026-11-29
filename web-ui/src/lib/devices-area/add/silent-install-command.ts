@@ -1,8 +1,8 @@
 /**
- * The silent install of the NeoDesk app (the receiver) as the Receiver
- * app tab shows it: the MSI properties and the msiexec command. The same
- * rules as console/routes/receiverapp/msi.go, which writes install.cmd;
- * tested in tests/unit/devices-area/receiver-command.test.ts.
+ * The silent install of NeoDesk Companion as the Silent install tab shows
+ * it: the MSI properties and the msiexec command. The same rules as
+ * console/routes/silentinstall/msi.go, which writes install.cmd;
+ * tested in tests/unit/devices-area/silent-install-command.test.ts.
  *
  * Property contract with the client's MSI:
  *   SERVER  ID server, host[:port]
@@ -12,9 +12,9 @@
  *   GROUP   folder id or name; the token's own folder wins
  */
 
-export const MSI_NAME = 'neodesk-support.msi';
+export const MSI_NAME = 'neodesk-companion.msi';
 
-export interface ReceiverValues {
+export interface SilentInstallValues {
 	idServer: string;
 	key: string;
 	api: string;
@@ -30,7 +30,7 @@ export function msiValue(value: string): string {
 }
 
 /** The properties in the contract's order, empty ones left out */
-export function properties(v: ReceiverValues): { name: string; value: string }[] {
+export function properties(v: SilentInstallValues): { name: string; value: string }[] {
 	const list = [
 		{ name: 'SERVER', value: v.idServer.trim() },
 		{ name: 'KEY', value: v.key.trim() },
@@ -41,8 +41,8 @@ export function properties(v: ReceiverValues): { name: string; value: string }[]
 	return list.filter((p) => p.value !== '');
 }
 
-/** msiexec /i neodesk-support.msi /qn SERVER=... KEY=... API=... TOKEN=... [GROUP=...] */
-export function installCommand(v: ReceiverValues): string {
+/** msiexec /i neodesk-companion.msi /qn SERVER=... KEY=... API=... TOKEN=... [GROUP=...] */
+export function installCommand(v: SilentInstallValues): string {
 	return [
 		'msiexec',
 		'/i',
@@ -59,6 +59,6 @@ export function tokenLooksRight(token: string): boolean {
 
 /** The processors the release has MSIs for, as words: x86_64 is "64-bit (x64)", aarch64 "ARM64" */
 export const ARCH_LABEL: Readonly<Record<string, string>> = {
-	x86_64: 'receiver_app.arch_x64',
-	aarch64: 'receiver_app.arch_arm64'
+	x86_64: 'silent_install.arch_x64',
+	aarch64: 'silent_install.arch_arm64'
 };

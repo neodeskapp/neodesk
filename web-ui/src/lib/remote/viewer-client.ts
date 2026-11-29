@@ -1,5 +1,5 @@
 /**
- * The remote desktop client: the protocol, video, audio, input, clipboard
+ * NeoDesk Viewer's remote desktop client: the protocol, video, audio, input, clipboard
  * and file transfer code in ./client/ (RDClient for RustDesk devices,
  * CDAPSession, MeshSession and RemoteTargetSession for the other
  * transports, the file transfer sheet). This module is the edge the viewer
@@ -295,7 +295,7 @@ let loading: Promise<void> | null = null;
 let mockClient: ClientCtor | null = null;
 
 /** Load the client once per page; the mock only when `mock` is set */
-export function loadRdClient(opts: LoadOptions): Promise<void> {
+export function loadViewerClient(opts: LoadOptions): Promise<void> {
 	setGlobals(opts);
 	loading ??= importClient()
 		.then(async (m) => {

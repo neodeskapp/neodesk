@@ -36,7 +36,7 @@
 			: state === 'permission'
 				? tf(
 						'remote.clipboard_permission_hint',
-						'Copy and paste work. Allow clipboard access once, and what you copy here is on the remote computer as soon as you come back to the viewer.'
+						'Copy and paste work. Allow clipboard access once, and what you copy here reaches the remote computer as soon as you come back to the Viewer.'
 					)
 				: off === 'device'
 					? tf(

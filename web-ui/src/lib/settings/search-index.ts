@@ -300,18 +300,18 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'quicksupport',
-		'qs-receiver-section',
-		'quick_support_receiver.title',
+		'qs-companion-section',
+		'quick_support_companion.title',
 		'',
-		['quick_support_receiver.description'],
+		['quick_support_companion.description'],
 		'server.config'
 	],
 	[
 		'quicksupport',
-		'qs-receiver-offer',
-		'quick_support_receiver.offer',
-		'quick_support_receiver.title',
-		['quick_support_receiver.offer_help'],
+		'qs-companion-offer',
+		'quick_support_companion.offer',
+		'quick_support_companion.title',
+		['quick_support_companion.offer_help'],
 		'server.config'
 	],
 	['general', 'server-info', 'settings.server_info', '', [], ''],
@@ -662,64 +662,57 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	[
 		'brand',
 		'branding-agent',
-		'branding.agent_title',
+		'branding.companion_page_title',
 		'',
-		['branding.agent_desc', 'branding.bg_image_hint'],
+		['branding.companion_page_desc', 'branding.bg_image_hint'],
 		''
 	],
-	['brand', 'branding-agent', 'settings.appearance.background_type', 'branding.agent_title', [], ''],
-	['brand', 'agent-bg-color', 'branding.bg_color', 'branding.agent_title', [], ''],
-	['brand', 'agent-bg-gradient', 'branding.bg_gradient', 'branding.agent_title', [], ''],
+	['brand', 'branding-agent', 'settings.appearance.background_type', 'branding.companion_page_title', [], ''],
+	['brand', 'agent-bg-color', 'branding.bg_color', 'branding.companion_page_title', [], ''],
+	['brand', 'agent-bg-gradient', 'branding.bg_gradient', 'branding.companion_page_title', [], ''],
 	[
 		'brand',
 		'agent-bg-image-file',
 		'branding.bg_image_upload',
-		'branding.agent_title',
+		'branding.companion_page_title',
 		['branding.bg_image_hint'],
 		''
 	],
-	['brand', 'agent-bg-image-url', 'branding.bg_image_url', 'branding.agent_title', [], ''],
+	['brand', 'agent-bg-image-url', 'branding.bg_image_url', 'branding.companion_page_title', [], ''],
 	[
 		'brand',
 		'agent-show-powered',
-		'branding.agent_show_powered',
-		'branding.agent_title',
-		['branding.agent_show_powered_hint'],
+		'branding.companion_page_show_powered',
+		'branding.companion_page_title',
+		['branding.companion_page_show_powered_hint'],
 		''
 	],
 	[
 		'brand',
-		'branding-rdclient',
-		'settings.appearance.rdclient',
+		'branding-viewer',
+		'settings.appearance.viewer',
 		'',
-		['settings.appearance.rdclient_note', 'branding.bg_image_hint'],
+		['settings.appearance.viewer_note', 'branding.bg_image_hint'],
 		''
 	],
-	[
-		'brand',
-		'branding-rdclient',
-		'settings.appearance.background_type',
-		'settings.appearance.rdclient',
-		[],
-		''
-	],
-	['brand', 'rdclient-bg-color', 'branding.bg_color', 'settings.appearance.rdclient', [], ''],
-	['brand', 'rdclient-bg-gradient', 'branding.bg_gradient', 'settings.appearance.rdclient', [], ''],
+	['brand', 'branding-viewer', 'settings.appearance.background_type', 'settings.appearance.viewer', [], ''],
+	['brand', 'rdclient-bg-color', 'branding.bg_color', 'settings.appearance.viewer', [], ''],
+	['brand', 'rdclient-bg-gradient', 'branding.bg_gradient', 'settings.appearance.viewer', [], ''],
 	[
 		'brand',
 		'rdclient-bg-image-file',
 		'branding.bg_image_upload',
-		'settings.appearance.rdclient',
+		'settings.appearance.viewer',
 		['branding.bg_image_hint'],
 		''
 	],
-	['brand', 'rdclient-bg-image-url', 'branding.bg_image_url', 'settings.appearance.rdclient', [], ''],
-	['brand', 'rdclient-bg-size', 'branding.bg_size', 'settings.appearance.rdclient', [], ''],
+	['brand', 'rdclient-bg-image-url', 'branding.bg_image_url', 'settings.appearance.viewer', [], ''],
+	['brand', 'rdclient-bg-size', 'branding.bg_size', 'settings.appearance.viewer', [], ''],
 	[
 		'brand',
 		'rdclient-bg-overlay',
 		'branding.bg_overlay',
-		'settings.appearance.rdclient',
+		'settings.appearance.viewer',
 		['branding.bg_overlay_hint'],
 		''
 	],
@@ -1677,14 +1670,14 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	branding:
 		'bg-blur bg-blur-value bg-color bg-color-panel bg-color-picker bg-effects-group bg-file-name bg-gradient bg-gradient-panel bg-image-file bg-image-library bg-image-panel bg-image-url bg-overlay bg-overlay-group bg-overlay-value bg-size bg-upload-status branding-background branding-background-title branding-builtin-themes branding-colors-title branding-css branding-css-title branding-custom-colors branding-danger-title branding-export-btn branding-fonts branding-fonts-title branding-form branding-ie-status branding-ie-title branding-import-export branding-import-input branding-profile-apply-btn branding-profile-delete-btn branding-profile-duplicate-btn branding-profile-menu branding-profile-new-btn branding-profile-save-btn branding-profile-select branding-profile-status branding-profiles branding-profiles-title branding-readability-alert branding-readability-text branding-reset-btn branding-revert-btn branding-save-btn branding-theme branding-theme-apply branding-theme-gallery branding-theme-select branding-theme-title branding-toc color-accentBlue color-accentGreen color-accentPurple color-accentRed color-accentYellow color-bgElevated color-bgPrimary color-bgSecondary color-bgTertiary color-borderPrimary color-borderSecondary color-textPrimary color-textSecondary custom-css font-body-clear font-body-current font-body-dropdown font-body-search font-body-slot font-body-value font-heading-clear font-heading-current font-heading-dropdown font-heading-search font-heading-slot font-heading-value font-local-count font-local-info font-local-list font-source-google font-source-label font-source-local font-source-upload font-upload-file font-upload-name theme-mode-selector',
 	brand:
-		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-name branding-agent branding-agent-title branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-rdclient branding-rdclient-title cb-contact-title cb-look-title client-app client-app-accent client-app-company client-app-email client-app-logo client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
+		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-name branding-agent branding-agent-title branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-viewer branding-viewer-title cb-contact-title cb-look-title client-app client-app-accent client-app-company client-app-email client-app-logo client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
 	email:
 		'email-from-name email-identity email-identity-save email-organisation email-preview-kind email-preview-lang email-preview-send email-previews email-smtp-alert email-smtp-auth email-smtp-auth-fields email-smtp-form email-smtp-from email-smtp-host email-smtp-pass email-smtp-port email-smtp-save-btn email-smtp-secure email-smtp-user email-support-email email-support-url email-title email-unsubscribed',
 	time: 'time-billing-month-hint time-billing-timezone time-billing-timezone-custom time-check-status time-clock-advanced time-clock-detail time-clock-last-error time-clock-max-skew time-clock-ntp-server time-clock-ntp-servers time-clock-offset time-clock-os-sync time-clock-require-sync time-clock-settings-form time-clock-trust-os time-custom-zone time-detect-timezone-btn time-ntp time-ntp-title time-save-clock-settings-btn time-side-title time-timesync-check-btn time-zone time-zone-now time-zone-title',
 	meshcentral:
 		'mesh-agents-online mesh-body mesh-cert-banner mesh-cert-state mesh-copy-server-id mesh-download-msh mesh-group-add mesh-groups-form mesh-groups-list mesh-groups-status mesh-groups-title mesh-install mesh-msh-name mesh-recordings mesh-recordings-table mesh-server-id mesh-settings-panel mesh-state mesh-status-enabled mesh-title',
 	quicksupport:
-		'qs-feedback-add qs-feedback-enabled qs-feedback-questions qs-feedback-section qs-receiver-offer qs-receiver-section',
+		'qs-companion-offer qs-companion-section qs-feedback-add qs-feedback-enabled qs-feedback-questions qs-feedback-section',
 	policies:
 		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
 	'server-backups':

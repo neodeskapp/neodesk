@@ -174,7 +174,7 @@
 			<ShowWhen id={deviceId} when={oneDevice}>
 				<Field
 					label={tf('automation.device_id', 'Device ID')}
-					hint={tf('automation.device_id_hint', 'The ID the device shows in its NeoDesk app.')}
+					hint={tf('automation.device_id_hint', 'The ID shown in the device list.')}
 					error={form.errors.scope_device_id}
 					width="medium"
 				>

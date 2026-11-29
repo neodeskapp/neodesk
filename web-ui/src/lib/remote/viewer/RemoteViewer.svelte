@@ -431,7 +431,7 @@
 {#if phone}
 	<main class="phone-gate">
 		<div class="phone-card">
-			<h1 class="phone-title">{tf('remote_viewer.phone_title', 'The web viewer needs a larger screen')}</h1>
+			<h1 class="phone-title">{tf('remote_viewer.phone_title', 'NeoDesk Viewer needs a larger screen')}</h1>
 			<p class="phone-body">
 				{tf(
 					'remote_viewer.phone_body',

@@ -150,7 +150,7 @@ export const InviteDevice = v.object({
 	folder_name: Text,
 	online: Bool,
 	joined_at: Text,
-	/** What it runs: "neodesk-support" for the receiver app, "neodesk" for the desktop app, "" until it says */
+	/** What it runs: "neodesk-support" for NeoDesk Companion, "neodesk" for NeoDesk Desktop, "" until it says */
 	device_type: Text
 });
 export type InviteDevice = v.InferOutput<typeof InviteDevice>;

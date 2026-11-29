@@ -2,7 +2,7 @@
   Settings › Quick support (server.config): the feedback form the quick
   support app shows the person after a session they allowed, and whether
   the app offers to keep NeoDesk on the computer afterwards (Offer to
-  install after quick support, GET/PUT /api/support/receiver-offer). One draft
+  install after quick support, GET/PUT /api/support/companion-offer). One draft
   with one save bar (PATTERN.md rule 1): the switch and the questions. A
   question is added and changed in a dialog (lib/support/QuestionDialog),
   moved and removed in its row; Save sends the whole form
@@ -13,9 +13,9 @@
 <script lang="ts">
 	import {
 		getFeedbackForm,
-		getReceiverOffer,
+		getCompanionOffer,
 		saveFeedbackForm,
-		saveReceiverOffer
+		saveCompanionOffer
 	} from '#lib/api/feedback.ts';
 	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
@@ -54,7 +54,7 @@
 	interface Values {
 		enabled: boolean;
 		questions: FeedbackQuestion[];
-		receiver: boolean;
+		companion: boolean;
 		[key: string]: unknown;
 	}
 
@@ -68,12 +68,12 @@
 	};
 
 	const draft = new SettingsDraft<Values>(
-		{ enabled: false, questions: [], receiver: true },
+		{ enabled: false, questions: [], companion: true },
 		{
 			enabled: { label: tf('quick_support_feedback.enabled', 'Ask for feedback'), format: onOff },
 			questions: { label: tf('quick_support_feedback.questions', 'Questions'), format: count },
-			receiver: {
-				label: tf('quick_support_receiver.offer', 'Offer to install after quick support'),
+			companion: {
+				label: tf('quick_support_companion.offer', 'Offer to install after quick support'),
 				format: onOff
 			}
 		}
@@ -90,8 +90,8 @@
 
 	async function loadForm() {
 		try {
-			const [form, receiver] = await Promise.all([getFeedbackForm(), getReceiverOffer()]);
-			draft.load({ enabled: form.enabled, questions: form.questions, receiver });
+			const [form, companion] = await Promise.all([getFeedbackForm(), getCompanionOffer()]);
+			draft.load({ enabled: form.enabled, questions: form.questions, companion });
 			loadError = '';
 			loaded = true;
 		} catch (err) {
@@ -161,21 +161,21 @@
 		}
 		const values = $state.snapshot(draft.values) as Values;
 		const formChanged = draft.isChanged('enabled') || draft.isChanged('questions');
-		const receiverChanged = draft.isChanged('receiver');
+		const companionChanged = draft.isChanged('companion');
 		await saveAndConfirm(draft, async () => {
 			let saved = { enabled: draft.loaded.enabled, questions: draft.loaded.questions };
-			let receiver = draft.loaded.receiver;
+			let companion = draft.loaded.companion;
 			if (formChanged)
 				saved = await saveFeedbackForm({ enabled: values.enabled, questions: values.questions });
-			if (receiverChanged) receiver = await saveReceiverOffer(values.receiver);
+			if (companionChanged) companion = await saveCompanionOffer(values.companion);
 			// New questions get their ids from the server
-			draft.load({ enabled: saved.enabled, questions: saved.questions, receiver });
+			draft.load({ enabled: saved.enabled, questions: saved.questions, companion });
 		});
 	}
 
 	const sections = $derived([
 		{ id: 'qs-feedback-section', label: tf('quick_support_feedback.title', 'Feedback after quick support') },
-		{ id: 'qs-receiver-section', label: tf('quick_support_receiver.title', 'Keep NeoDesk on the computer') }
+		{ id: 'qs-companion-section', label: tf('quick_support_companion.title', 'Keep NeoDesk on the computer') }
 	]);
 </script>
 
@@ -195,7 +195,7 @@
 				title={tf('quick_support_feedback.title', 'Feedback after quick support')}
 				description={tf(
 					'quick_support_feedback.description',
-					'When a session the person allowed has ended, the quick support app asks them these questions. Answering is up to them.'
+					'When a session the person allowed has ended, NeoDesk Companion asks them these questions. Answering is up to them.'
 				)}
 				consequence={tf(
 					'quick_support_feedback.effect',
@@ -216,7 +216,7 @@
 					label={tf('quick_support_feedback.enabled', 'Ask for feedback')}
 					help={tf(
 						'quick_support_feedback.enabled_help',
-						'The person sees a short form after the session, in the quick support app.'
+						'The person sees a short form after the session, in NeoDesk Companion.'
 					)}
 					checked={v.enabled}
 					onchange={toggle}
@@ -310,27 +310,27 @@
 				</SettingRow>
 			</SettingsGroup>
 			<SettingsGroup
-				id="qs-receiver-section"
-				title={tf('quick_support_receiver.title', 'Keep NeoDesk on the computer')}
+				id="qs-companion-section"
+				title={tf('quick_support_companion.title', 'Keep NeoDesk on the computer')}
 				description={tf(
-					'quick_support_receiver.description',
-					'After the session the quick support app can ask the person whether to keep NeoDesk on the computer. If they agree, it installs the NeoDesk app and the computer joins this server, also when new computers need a token or approval.'
+					'quick_support_companion.description',
+					'After the session the Companion can ask the person whether to keep NeoDesk on the computer. If they agree, NeoDesk Companion gets installed and the computer joins this server, also when new computers need a token or approval.'
 				)}
 				consequence={tf(
-					'quick_support_receiver.effect',
+					'quick_support_companion.effect',
 					'Applies to quick support sessions that start from now on.'
 				)}
 			>
 				<SettingRow
-					id="qs-receiver-offer"
-					label={tf('quick_support_receiver.offer', 'Offer to install after quick support')}
+					id="qs-companion-offer"
+					label={tf('quick_support_companion.offer', 'Offer to install after quick support')}
 					help={tf(
-						'quick_support_receiver.offer_help',
+						'quick_support_companion.offer_help',
 						'The person is asked after the feedback. Installing needs administrator rights on the computer.'
 					)}
-					checked={v.receiver}
-					onchange={(on: boolean) => draft.set('receiver', on)}
-					changed={draft.isChanged('receiver')}
+					checked={v.companion}
+					onchange={(on: boolean) => draft.set('companion', on)}
+					changed={draft.isChanged('companion')}
 				/>
 			</SettingsGroup>
 		{/if}

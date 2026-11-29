@@ -5,7 +5,7 @@
   organization. Then five groups (connection, features, security, network,
   updates), each saying whether the organization set anything, when a
   change takes effect, and, for the four groups only devices apply, which
-  of their settings the NeoDesk app and the receiver app apply and which
+  of their settings NeoDesk Desktop and NeoDesk Companion apply and which
   none applies yet (GET /api/panel/policies/<org>/resolved,
   desktop_app_applies and receiver_applies; lib/rules/policies.ts
   whoApplies, lib/rules/policy-words.ts appliesWords).
@@ -148,7 +148,7 @@
 			case 'connection.mode':
 				return tf(
 					'policies.help_mode',
-					"What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and the NeoDesk app refuses its own permanent password too. The NeoDesk app keeps its own password in the other two modes; the receiver app has none."
+					"What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and NeoDesk Desktop refuses its own permanent password too. NeoDesk Desktop keeps its own password in the other two modes; NeoDesk Companion has none."
 				);
 			case 'connection.max_session_duration':
 				return tf(
@@ -198,7 +198,7 @@
 			case 'security.allow_uninstall':
 				return tf(
 					'policies.help_allow_uninstall',
-					'Off: people at these computers cannot remove the NeoDesk app. Not set allows it.'
+					'Off: people at these computers cannot remove NeoDesk. Not set allows it.'
 				);
 			case 'network.block_direct_p2p':
 				return tf(
@@ -218,7 +218,7 @@
 			case 'update.auto_update':
 				return tf(
 					'policies.help_auto_update',
-					'The desktop app on these devices installs updates by itself.'
+					'NeoDesk Desktop on these devices installs updates by itself.'
 				);
 			case 'update.channel':
 				return tf('policies.update_channel_hint', 'Which releases the devices install.');

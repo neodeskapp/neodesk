@@ -264,7 +264,7 @@
 		openStacked: 'Open a dialog over the sheet',
 		sheetTitle: 'Add RDP/VNC target',
 		sheetSub:
-			'A computer without the NeoDesk client. People connect to it in the browser, through this server.',
+			'A computer without NeoDesk Desktop or NeoDesk Companion. People connect to it in the browser, through this server.',
 		displayName: 'Display name',
 		displayNameHint: 'How it appears in the device list.',
 		connection: 'Connection',
@@ -327,7 +327,7 @@
 		nTitle: 'Two-factor sign-in is off',
 		nTitleMsg: 'Anyone with a password can sign in.',
 		loadingRequests: 'Loading requests…',
-		noRequests: 'No help requests. They appear here when someone asks for help from the desktop app.',
+		noRequests: 'No help requests. They appear here when someone asks for help from NeoDesk Companion.',
 		couldNotLoad: 'Could not load requests.',
 		tryAgain: 'Try again',
 		serverDetails: 'Server details',

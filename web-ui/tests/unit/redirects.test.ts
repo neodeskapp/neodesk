@@ -59,8 +59,8 @@ describe('the old addresses', () => {
 		expect(go('/keys')).toBe('/devices/add?tab=manual');
 		expect(go('/tokens')).toBe('/devices/add?tab=tokens');
 		expect(go('/pairing')).toBe('/devices/add?tab=pairing');
-		expect(go('/agents')).toBe('/devices/add?tab=agents');
-		expect(go('/generator')).toBe('/devices/add?tab=agents');
+		expect(go('/agents')).toBe('/devices/add?tab=companion');
+		expect(go('/generator')).toBe('/devices/add?tab=companion');
 		expect(go('/Keys#key-file')).toBe('/devices/add?tab=manual#key-file');
 		expect(go('/tokens?guide=computer')).toBe('/devices/add?tab=tokens&guide=computer');
 		// Enter a pairing code opens its dialog on the Pairing codes tab
@@ -69,6 +69,30 @@ describe('the old addresses', () => {
 		// The overview itself stays
 		expect(go('/')).toBeNull();
 		expect(go('/?activateAgent=0')).toBeNull();
+	});
+
+	test('the app rename: the old tabs and #ids of NeoDesk Companion, Silent install and NeoDesk Viewer', () => {
+		// Bookmarks and links in mails sent before the rename
+		expect(go('/devices/add?tab=agents')).toBe('/devices/add?tab=companion');
+		expect(go('/Devices/Add?tab=Agents')).toBe('/devices/add?tab=companion');
+		expect(go('/devices/add?tab=receiver')).toBe('/devices/add?tab=silent-install');
+		expect(go('/devices/add?tab=receiver&x=1#silent-install-token')).toBe(
+			'/devices/add?tab=silent-install&x=1#silent-install-token'
+		);
+		expect(go('/settings?tab=brand#branding-rdclient')).toBe('/settings?tab=brand#branding-viewer');
+		expect(go('/settings#branding-rdclient')).toBe('/settings?tab=brand#branding-viewer');
+		expect(go('/settings?tab=quicksupport#qs-receiver-offer')).toBe(
+			'/settings?tab=quicksupport#qs-companion-section'
+		);
+		expect(go('/settings?tab=quicksupport#qs-receiver-section')).toBe(
+			'/settings?tab=quicksupport#qs-companion-section'
+		);
+		// The new addresses and the other tabs stay
+		expect(go('/devices/add?tab=companion')).toBeNull();
+		expect(go('/devices/add?tab=silent-install')).toBeNull();
+		expect(go('/devices/add?tab=tokens')).toBeNull();
+		expect(go('/devices/add')).toBeNull();
+		expect(go('/settings?tab=brand#branding-viewer')).toBeNull();
 	});
 
 	test('a rule that needs a #id is for the app alone: without the #id nothing moves', () => {

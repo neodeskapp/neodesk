@@ -5,7 +5,7 @@ import {
 	ServerStatus,
 	countOpenHelpRequests,
 	getDeviceStats,
-	listPendingAgents
+	listPendingCompanions
 } from '../../../src/lib/api/dashboard.ts';
 import {
 	clientHostFixed,
@@ -127,7 +127,7 @@ describe('what waits for someone', () => {
 			success: true,
 			data: [{ device_id: 'A1B2C3', hostname: 'reception', extra: 1 }, { device_id: 7 }]
 		});
-		expect(await listPendingAgents()).toEqual([
+		expect(await listPendingCompanions()).toEqual([
 			{ device_id: 'A1B2C3', hostname: 'reception' },
 			{ device_id: '7', hostname: '' }
 		]);
@@ -219,13 +219,19 @@ describe('client values', () => {
 	});
 });
 
-describe('support agent pairing code', () => {
+describe('NeoDesk Companion pairing code', () => {
 	const code = (o: Record<string, unknown>) =>
 		JSON.stringify({ type: 'neodesk-agent-pairing', version: 1, device_id: ' 123456789 ', ...o });
 
-	test('a code from the agent gives its device ID', () => {
+	test('a code from the Companion gives its device ID', () => {
 		expect(readPairingCode(code({}), 'console.example.com')).toBe('123456789');
 		expect(readPairingCode(code({ server: 'https://console.example.com/x' }), 'console.example.com')).toBe(
+			'123456789'
+		);
+	});
+
+	test('the type neodesk-companion-pairing is read like neodesk-agent-pairing', () => {
+		expect(readPairingCode(code({ type: 'neodesk-companion-pairing' }), 'console.example.com')).toBe(
 			'123456789'
 		);
 	});

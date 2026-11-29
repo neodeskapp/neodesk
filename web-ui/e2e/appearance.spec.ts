@@ -1,6 +1,6 @@
 /**
  * Appearance rules on the console's own pages (BUGS L358, L359, L361): the
- * stylesheet's rules for the console background, the web remote client's
+ * stylesheet's rules for the console background, NeoDesk Viewer's
  * background and the text font reach the pages' markup. The rules are the
  * ones the server writes for these settings (console/branding
  * console_css_test.go); they are added to the served stylesheet here, so
@@ -48,7 +48,7 @@ test('the console background shows behind the console pages, under their content
 	await expect(page.locator('.shell-sidebar')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
-test('the web remote client background shows behind its device list', async ({ page }) => {
+test("NeoDesk Viewer's background shows behind its device list", async ({ page }) => {
 	await withRules(page, wallpaper('body:has(> #bd-root .desk)', '#bd-root .desk', '#304050'));
 	await page.goto(`${UI}/remote`);
 	await expect(page.locator('.desk')).toBeVisible();

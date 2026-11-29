@@ -1,7 +1,8 @@
 /**
- * Support agents (/agents) without a DOM: turning the server's error codes
- * into sentences, the old strings' {{name}} placeholders, and who may open
- * the page. Tested in tests/unit/clients/agents.test.ts.
+ * The NeoDesk Companion tab (/devices/add?tab=companion) without a DOM:
+ * turning the server's error codes into sentences, the old strings' {{name}}
+ * placeholders, and who may open the page. Tested in
+ * tests/unit/clients/pages.test.ts.
  */
 
 /** The roles requireAdmin lets through (routes/generator.routes.js; DECISIONS R7) */

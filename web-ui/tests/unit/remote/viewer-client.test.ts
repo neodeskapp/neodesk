@@ -31,7 +31,7 @@ vi.mock('../../../src/lib/remote/client/renderer.ts', () => ({ RDRenderer: stub(
 const MOCK_MODULE = '../../../src/lib/remote/client/mock-session.ts';
 vi.mock('../../../src/lib/remote/client/mock-session.ts', () => ({ MockRemoteSession: stub('mock') }));
 
-type Mod = typeof import('../../../src/lib/remote/rdclient.ts');
+type Mod = typeof import('../../../src/lib/remote/viewer-client.ts');
 
 async function fresh(): Promise<Mod> {
 	vi.resetModules();
@@ -39,18 +39,18 @@ async function fresh(): Promise<Mod> {
 	made.length = 0;
 	imported.length = 0;
 	Reflect.deleteProperty(window, '__mockRemote');
-	return import('../../../src/lib/remote/rdclient.ts');
+	return import('../../../src/lib/remote/viewer-client.ts');
 }
 
 const caps = { transport: 'rd' };
 const load = (m: Mod, deviceId: string, mock: { scenario: string } | null = null) =>
-	m.loadRdClient({ deviceId, capabilities: caps, guestToken: '', csrfToken: 't', mock });
+	m.loadViewerClient({ deviceId, capabilities: caps, guestToken: '', csrfToken: 't', mock });
 const w = window as unknown as Record<string, unknown>;
 
 describe('loading the remote client', () => {
 	// The first import of the loader (i18n, capabilities) takes a few seconds on a busy machine
 	beforeAll(async () => {
-		await import('../../../src/lib/remote/rdclient.ts');
+		await import('../../../src/lib/remote/viewer-client.ts');
 	}, 30_000);
 
 	beforeEach(() => {

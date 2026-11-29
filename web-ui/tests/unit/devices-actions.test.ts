@@ -268,7 +268,7 @@ describe('what the actions send', () => {
 		expect(devicesApi.changeDeviceId).toHaveBeenCalledWith('900100001', 'NEWID123');
 	});
 
-	test('the change ID dialog says that only the NeoDesk client follows the change', async () => {
+	test('the change ID dialog says that only NeoDesk Desktop and the Companion follow the change', async () => {
 		as('device.change_id');
 		await act.changeId(dev());
 		expect(prompt).toHaveBeenCalledWith(expect.objectContaining({ message: 'devices.change_id_stock_note' }));
@@ -397,7 +397,7 @@ describe('what the actions send', () => {
 });
 
 describe('desktop app links (L423)', () => {
-	test('Open in NeoDesk hands the ID to neodesk://, Open in RustDesk to rustdesk://', () => {
+	test('Open in NeoDesk Desktop hands the ID to neodesk://, Open in RustDesk to rustdesk://', () => {
 		as('device.view', 'device.connect');
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
 		const menu = act.deviceMenu(dev({ id: '123 456' })).flat();

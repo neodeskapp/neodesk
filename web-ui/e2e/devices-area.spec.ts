@@ -48,24 +48,23 @@ for (const role of ROLES) {
 			// Devices are found with the top bar's search; the page has none of its own
 			await expect(main(page).getByRole('search')).toHaveCount(0);
 			await expect(page.locator('.devices-now')).toHaveCount(can('device.view') ? 1 : 0);
-			// Agents pair with a one-time code; the QR scanner opens from that dialog
+			// The Companion pairs with a one-time code; the QR scanner opens from that dialog
 			await expect(main(page).getByRole('button', { name: 'Pair with code' })).toHaveCount(
 				can('enrollment.approve') ? 1 : 0
 			);
-			await expect(main(page).getByRole('button', { name: 'Activate support agent' })).toHaveCount(0);
 			await expect(main(page).getByRole('link', { name: 'Open server status' })).toHaveCount(
 				nav.has('server-management:overview') ? 1 : 0
 			);
-			// Support agents and the server key are tabs of Devices › Add computers;
-			// each link shows when the role gets its tab (agents: the admin roles,
+			// The Companion and the server key are tabs of Devices › Add computers;
+			// each link shows when the role gets its tab (companion: the admin roles,
 			// manual setup: everyone)
 			const tabs = addTabs({ can, role });
-			expect(tabs.includes('agents')).toBe(role !== 'operator' && role !== 'viewer');
+			expect(tabs.includes('companion')).toBe(role !== 'operator' && role !== 'viewer');
 			expect(tabs).toContain('manual');
-			const agents = main(page).getByRole('link', { name: /^Support agents/ });
-			await expect(agents).toHaveCount(tabs.includes('agents') ? 1 : 0);
-			if (tabs.includes('agents'))
-				await expect(agents).toHaveAttribute('href', /\/devices\/add\?tab=agents$/);
+			const companion = main(page).getByRole('link', { name: /^NeoDesk Companion/ });
+			await expect(companion).toHaveCount(tabs.includes('companion') ? 1 : 0);
+			if (tabs.includes('companion'))
+				await expect(companion).toHaveAttribute('href', /\/devices\/add\?tab=companion$/);
 			const keys = main(page).getByRole('link', { name: 'Server key and QR code' });
 			await expect(keys).toHaveCount(tabs.includes('manual') ? 1 : 0);
 			if (tabs.includes('manual')) await expect(keys).toHaveAttribute('href', /\/devices\/add\?tab=manual$/);
@@ -154,8 +153,8 @@ for (const role of ROLES) {
 			}
 
 			// The agent's QR code can still be read: the scanner replaces the dialog
-			await dialog.getByRole('button', { name: 'Scan agent QR' }).click();
-			const scanner = page.getByRole('dialog', { name: 'Scan agent QR' });
+			await dialog.getByRole('button', { name: 'Scan Companion QR' }).click();
+			const scanner = page.getByRole('dialog', { name: 'Scan Companion QR' });
 			await expect(scanner).toBeVisible();
 			await expect(dialog).toBeHidden();
 			await expectNoAxeViolations(page);

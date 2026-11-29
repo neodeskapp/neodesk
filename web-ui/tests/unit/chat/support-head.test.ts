@@ -112,7 +112,7 @@ beforeAll(() => {
 			close_note: 'Note (optional)',
 			close_resolve_help: "Also mark the computer's open help request as resolved",
 			reach_none: 'Their chat window is closed.',
-			reach_app: 'The person sees your messages in the NeoDesk app now.',
+			reach_app: 'The person sees your messages now.',
 			ticket_linked: 'Ticket {id}'
 		}
 	} as never);
@@ -210,7 +210,7 @@ describe('whether the message reaches them', () => {
 	test('nothing while their chat window is open', () => {
 		show();
 		expect(screen.queryByText('Their chat window is closed.')).toBeNull();
-		expect(screen.queryByText('The person sees your messages in the NeoDesk app now.')).toBeNull();
+		expect(screen.queryByText('The person sees your messages now.')).toBeNull();
 	});
 
 	test('a warning while nothing takes it', () => {

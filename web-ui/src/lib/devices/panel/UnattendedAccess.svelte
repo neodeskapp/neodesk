@@ -1,6 +1,6 @@
 <!--
-  Unattended access (Overview, receivers only): one sentence of what the
-  receiver does with staff who connect without someone at the computer
+  Unattended access (Overview, NeoDesk Companion only): one sentence of what
+  the Companion does with staff who connect without someone at the computer
   clicking Allow, from the organization's connection mode and allowed
   operators (the resolved policy) and the device's access policy, with the
   same precedence as the server's check (lib/devices/unattended.ts).
@@ -16,7 +16,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import { editAccessPolicy, may } from '../actions.svelte.ts';
 	import type { PanelDevice } from '../panel-logic.ts';
-	import { accessFromAnswer, receiverSentence } from '../unattended.ts';
+	import { accessFromAnswer, companionSentence } from '../unattended.ts';
 	import PanelSection from './PanelSection.svelte';
 
 	let { device }: { device: PanelDevice } = $props();
@@ -44,7 +44,7 @@
 				operators =
 					ops?.source === 'organization' && Array.isArray(ops.value) ? ops.value.map((x) => String(x)) : [];
 			}
-			if (!ctrl.signal.aborted) sentence = receiverSentence(mode, operators, accessFromAnswer(policy), t);
+			if (!ctrl.signal.aborted) sentence = companionSentence(mode, operators, accessFromAnswer(policy), t);
 		})().catch(() => {
 			if (!ctrl.signal.aborted) sentence = '';
 		});

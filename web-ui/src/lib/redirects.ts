@@ -64,9 +64,20 @@ export const REDIRECTS: readonly Redirect[] = [
 	{ from: '/keys', to: '/devices/add?tab=manual' },
 	{ from: '/tokens', to: '/devices/add?tab=tokens' },
 	{ from: '/pairing', to: '/devices/add?tab=pairing' },
-	{ from: '/agents', to: '/devices/add?tab=agents' },
-	{ from: '/generator', to: '/devices/add?tab=agents' },
-	{ from: '/', query: { activateAgent: '1' }, to: '/devices/add?tab=pairing&pair=1' }
+	{ from: '/agents', to: '/devices/add?tab=companion' },
+	{ from: '/generator', to: '/devices/add?tab=companion' },
+	{ from: '/', query: { activateAgent: '1' }, to: '/devices/add?tab=pairing&pair=1' },
+	// The app rename (2026-11-29): Support agents is NeoDesk Companion, the
+	// Receiver app tab is Silent install, the web remote client's background
+	// is NeoDesk Viewer's
+	{ from: '/devices/add', tab: 'agents', to: '/devices/add?tab=companion' },
+	{ from: '/devices/add', tab: 'receiver', to: '/devices/add?tab=silent-install' },
+	{ from: '/settings', hash: ['branding-rdclient'], to: '/settings?tab=brand#branding-viewer' },
+	{
+		from: '/settings',
+		hash: ['qs-receiver-section', 'qs-receiver-offer'],
+		to: '/settings?tab=quicksupport#qs-companion-section'
+	}
 ];
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
