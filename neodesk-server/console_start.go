@@ -93,6 +93,8 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		ClientIP:      cfg.ClientIP,
 		Metrics:       newConsoleMetrics(cfg),
 		MetricsAccess: metricsAccess(cfg),
+		// The settings page shows them (GET /api/settings/metrics)
+		MetricsSettings: consoleMetricsSettings(cfg, os.Getenv),
 	})
 	if err != nil {
 		_ = sdb.Close()

@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -191,5 +194,84 @@ func TestRelayNodeMetricsEndpoint(t *testing.T) {
 	}
 	if code, _ := get("/other", "node-scrape-1"); code != http.StatusNotFound {
 		t.Errorf("/other on the metrics port = %d, want 404", code)
+	}
+}
+
+// The settings page's metrics settings are what the configuration took
+// from the environment: groups turned off and the listener, buckets and
+// token named as set there, a value the server refused as the default,
+// and the token only as set.
+func TestConsoleMetricsSettingsFollowTheEnvironment(t *testing.T) {
+	for _, name := range []string{"METRICS_ENABLED", "METRICS_RUNTIME", "METRICS_HTTP", "METRICS_RENDEZVOUS",
+		"METRICS_RELAY", "METRICS_DB", "METRICS_AUTH", "METRICS_EVENTS", "METRICS_JOBS", "METRICS_CONSOLE",
+		"METRICS_HTTP_BUCKETS", "METRICS_LISTEN", "METRICS_PUBLIC", "METRICS_IP_ALLOWLIST", "METRICS_TOKEN"} {
+		t.Setenv(name, "")
+	}
+	const token = "tok-8d1e-not-for-the-page"
+	t.Setenv("METRICS_DB", "off")
+	t.Setenv("METRICS_JOBS", "N")
+	t.Setenv("METRICS_RUNTIME", "maybe")
+	t.Setenv("METRICS_LISTEN", "21130")
+	t.Setenv("METRICS_HTTP_BUCKETS", "0.1, 0.5,2")
+	t.Setenv("METRICS_IP_ALLOWLIST", "10.0.0.0/8, 192.0.2.7")
+	t.Setenv("METRICS_TOKEN", token)
+	cfg := config.DefaultConfig()
+	cfg.LoadEnv()
+	got := consoleMetricsSettings(cfg, os.Getenv)
+
+	if !got.Enabled || !got.Console || got.Listen != ":21130" || got.APIPort != cfg.APIPort {
+		t.Errorf("enabled %v, console %v, listen %q, API port %d", got.Enabled, got.Console, got.Listen, got.APIPort)
+	}
+	type row struct {
+		Key, EnvVar    string
+		Value, Default any
+		FromEnv        bool
+	}
+	defaultBuckets := config.DefaultMetricsHTTPBuckets
+	want := []row{
+		{"enabled", "METRICS_ENABLED", true, true, false},
+		{"runtime", "METRICS_RUNTIME", true, true, false},
+		{"http", "METRICS_HTTP", true, true, false},
+		{"rendezvous", "METRICS_RENDEZVOUS", true, true, false},
+		{"relay", "METRICS_RELAY", true, true, false},
+		{"db", "METRICS_DB", false, true, true},
+		{"auth", "METRICS_AUTH", true, true, false},
+		{"events", "METRICS_EVENTS", true, true, false},
+		{"jobs", "METRICS_JOBS", false, true, true},
+		{"console", "METRICS_CONSOLE", true, true, false},
+		{"http_buckets", "METRICS_HTTP_BUCKETS", []float64{0.1, 0.5, 2}, defaultBuckets, true},
+		{"listen", "METRICS_LISTEN", ":21130", "", true},
+		{"public", "METRICS_PUBLIC", false, false, false},
+		{"ip_allowlist", "METRICS_IP_ALLOWLIST", []string{"10.0.0.0/8", "192.0.2.7"}, []string{}, true},
+		{"token", "METRICS_TOKEN", true, false, true},
+	}
+	if len(got.Settings) != len(want) {
+		t.Fatalf("%d settings, want %d", len(got.Settings), len(want))
+	}
+	for i, w := range want {
+		s := got.Settings[i]
+		if g := (row{s.Key, s.EnvVar, s.Value, s.Default, s.FromEnv}); !reflect.DeepEqual(g, w) {
+			t.Errorf("setting %d: %+v, want %+v", i, g, w)
+		}
+	}
+	raw, err := json.Marshal(got.Settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), token) {
+		t.Errorf("the settings hold the token: %s", raw)
+	}
+
+	// Buckets the server refused leave the default in force
+	t.Setenv("METRICS_HTTP_BUCKETS", "1,0.5")
+	t.Setenv("METRICS_TOKEN", "")
+	cfg = config.DefaultConfig()
+	cfg.LoadEnv()
+	got = consoleMetricsSettings(cfg, os.Getenv)
+	if b := got.Settings[10]; b.FromEnv || !reflect.DeepEqual(b.Value, defaultBuckets) {
+		t.Errorf("refused buckets: %+v", b)
+	}
+	if tok := got.Settings[14]; tok.Value != false || tok.FromEnv {
+		t.Errorf("no token: %+v", tok)
 	}
 }

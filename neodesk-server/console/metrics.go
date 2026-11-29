@@ -1,8 +1,11 @@
 package console
 
 import (
+	"net"
 	"net/http"
+	"strconv"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
@@ -66,4 +69,26 @@ func (s *Server) measured() http.Handler {
 		}
 		return ""
 	})
+}
+
+// metricsSettings are the server's metrics settings with the console's
+// own address (unless the caller named one), for the settings page; nil
+// without settings.
+func (s *Server) metricsSettings(in *kit.MetricsSettings) *kit.MetricsSettings {
+	if in == nil {
+		return nil
+	}
+	out := *in
+	if out.ConsoleAddr != nil {
+		return &out
+	}
+	out.ConsoleAddr = func() (int, bool) {
+		_, port, err := net.SplitHostPort(s.net.addr)
+		if err != nil {
+			return 0, false
+		}
+		n, _ := strconv.Atoi(port)
+		return n, s.net.cert != nil
+	}
+	return &out
 }

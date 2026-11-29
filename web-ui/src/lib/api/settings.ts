@@ -68,6 +68,46 @@ export function getSettingSources(signal?: AbortSignal): Promise<SettingSources>
 	return api(wrapped(SettingSources), '/api/panel/settings/sources', { signal });
 }
 
+/* ── Prometheus metrics (read-only) ── */
+
+/**
+ * One metrics setting as the server read it at its start: its variable,
+ * the value in force and the built-in default. Switches are booleans, the
+ * buckets numbers, the allowlist a list, the listener an address ('' for
+ * the API port), the token only whether it is set.
+ */
+export const MetricsSetting = v.object({
+	key: v.string(),
+	env_var: v.string(),
+	value: v.unknown(),
+	default: v.optional(v.unknown()),
+	value_source: v.picklist(['environment', 'default'])
+});
+export type MetricsSetting = v.InferOutput<typeof MetricsSetting>;
+
+/** Where /metrics answers: the server's API port or its own listener, the console's port */
+export const MetricsEndpoint = v.object({
+	target: v.picklist(['server', 'console']),
+	port: v.optional(v.number()),
+	address: v.optional(v.string()),
+	https: v.optional(v.boolean())
+});
+export type MetricsEndpoint = v.InferOutput<typeof MetricsEndpoint>;
+
+/** `available` is false when the server named no settings (a console on its own) */
+export const MetricsSettings = v.object({
+	available: v.boolean(),
+	enabled: v.boolean(),
+	settings: v.array(MetricsSetting),
+	endpoints: v.array(MetricsEndpoint)
+});
+export type MetricsSettings = v.InferOutput<typeof MetricsSettings>;
+
+/** The server's Prometheus metrics settings, read-only (server.config) */
+export function getMetricsSettings(signal?: AbortSignal): Promise<MetricsSettings> {
+	return api(wrapped(MetricsSettings), '/api/settings/metrics', { signal });
+}
+
 /* ── General ── */
 
 export const ServerInfo = v.looseObject({

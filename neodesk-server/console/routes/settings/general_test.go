@@ -108,7 +108,7 @@ func TestGuards(t *testing.T) {
 			"GET /api/settings/connection-mode", "PUT /api/settings/connection-mode", "POST /api/settings/connection-mode/restart",
 			"GET /api/settings/public-endpoints", "PUT /api/settings/public-endpoints",
 			"GET /api/settings/email/smtp", "PUT /api/settings/email/smtp", "POST /api/settings/email/smtp/test",
-			"GET /api/panel/settings/sources",
+			"GET /api/panel/settings/sources", "GET /api/settings/metrics",
 		}
 		denied := s.As("viewer")
 		admin := s.As("admin")
