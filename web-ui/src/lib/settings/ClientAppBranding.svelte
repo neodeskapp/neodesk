@@ -67,6 +67,10 @@
 
 	let revision = $state('');
 	let loaded = $state(false);
+	// The fields are in the draft once the stored values are (register): until
+	// then they are disabled, as loading would replace what was typed, and
+	// after a failed load a save would not send them
+	let ready = $state(false);
 	let loadError = $state<string | null>(null);
 
 	const of = (what: string) => `${t('settings.branding.client_app')}: ${what}`;
@@ -131,6 +135,7 @@
 			const b = await getClientBranding();
 			revision = b.revision;
 			register(b);
+			ready = true;
 			loadError = null;
 		} catch (err) {
 			loadError = `${t('client_branding.load_failed')} ${err instanceof Error ? err.message : ''}`.trim();
@@ -185,6 +190,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					maxlength={256}
 					class="wide-44"
 					bind:value={() => text('client.support_contact'), (x) => setValue('client.support_contact', x)}
@@ -199,6 +205,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="tel"
 					maxlength={256}
 					dir="ltr"
@@ -210,6 +217,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="email"
 					maxlength={256}
 					dir="ltr"
@@ -226,6 +234,7 @@
 			{#snippet control(f)}<Input
 					id={f.id}
 					describedby={f.describedby}
+					disabled={!ready}
 					type="url"
 					maxlength={512}
 					dir="ltr"
