@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
@@ -219,6 +220,11 @@ type Config struct {
 	EnrollmentModeFromEnv     bool // EnrollmentMode came from ENROLLMENT_MODE
 	EnrollmentModeEnvOverride bool // ENROLLMENT_MODE_ENV_OVERRIDE=Y: the environment wins at every start
 
+	// serverKeyCheck is whether punch-hole and relay requests must carry
+	// the server's public key (ServerKeyCheck). The start decides it
+	// once and stores it (ServerKeyCheckKey).
+	serverKeyCheck atomic.Bool
+
 	// CDAP Gateway
 	CDAPPort        int  // WebSocket gateway port (default 21122)
 	CDAPEnabled     bool // Enable CDAP gateway (default true)
@@ -253,6 +259,10 @@ const (
 	// PersistedConnectionSettingsKey is the shared server_config key used by
 	// the panel's split-Docker connection strategy API.
 	PersistedConnectionSettingsKey = "connection_strategy"
+	// ServerKeyCheckKey is the server_config row of the server key check:
+	// "on" or "off". The first start of a new install stores "on", the
+	// first start of this version on an existing install "off".
+	ServerKeyCheckKey = "server_key_check"
 	// MaxP2PFallbackMs bounds panel-managed runtime changes. Environment and
 	// CLI values retain their historical parsing behavior for compatibility.
 	MaxP2PFallbackMs = 30000
@@ -269,6 +279,18 @@ type ConnectionSettings struct {
 	OperatorOnlyOutbound    bool   `json:"operator_only_outbound"`
 	P2PFirst                bool   `json:"p2p_first,omitempty"`
 	AlwaysUseRelay          bool   `json:"always_use_relay,omitempty"`
+}
+
+// ServerKeyCheck reports whether punch-hole and relay requests without
+// the server's public key (licence_key) are refused, as hbbs and hbbr
+// refuse them. Off, they are accepted.
+func (c *Config) ServerKeyCheck() bool {
+	return c != nil && c.serverKeyCheck.Load()
+}
+
+// SetServerKeyCheck turns the server key check on or off.
+func (c *Config) SetServerKeyCheck(on bool) {
+	c.serverKeyCheck.Store(on)
 }
 
 // ConnectionSettings returns a consistent snapshot of the live connection

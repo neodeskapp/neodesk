@@ -2128,6 +2128,17 @@
       "token_help": "Ein Token, das Prometheus im Authorization-Header schickt. Es wird hier nie angezeigt.",
       "token_set": "Gesetzt",
       "token_not_set": "Nicht gesetzt"
+    },
+    "server_key": {
+      "title": "Server-Schlüssel",
+      "note": "Ob Geräte den Schlüssel dieses Servers zum Verbinden brauchen, wie bei einem RustDesk-Server.",
+      "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
+      "require_label": "Server-Schlüssel verlangen",
+      "require_help": "Geräte ohne den Schlüssel dieses Servers können sich nicht verbinden. Geräte, die mit einem Einladungslink oder in der Client-Einrichtung eingerichtet wurden, haben den Schlüssel.",
+      "off_hint": "Geräte ohne den Schlüssel dieses Servers können sich weiterhin verbinden.",
+      "off_count": "Geräte, die sich seit {since} ohne ihn verbunden haben: {count}.",
+      "turn_on": "Schlüssel verlangen",
+      "turned_on": "Geräte brauchen jetzt den Server-Schlüssel zum Verbinden."
     }
   },
   "audit": {
@@ -2540,7 +2551,8 @@
     "action_integration_deleted": "Integration gelöscht",
     "action_integration_tested": "Integration getestet",
     "action_integration_secret_rotated": "Geheimnis der Integration erneuert",
-    "action_integration_redelivered": "Zustellung der Integration erneut gesendet"
+    "action_integration_redelivered": "Zustellung der Integration erneut gesendet",
+    "action_server_key_check_changed": "Prüfung des Server-Schlüssels geändert"
   },
   "generator": {
     "alpha_badge": "ALPHA",

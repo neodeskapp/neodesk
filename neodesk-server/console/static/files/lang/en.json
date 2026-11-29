@@ -2136,6 +2136,17 @@
             "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
             "token_set": "Set",
             "token_not_set": "Not set"
+        },
+        "server_key": {
+            "title": "Server key",
+            "note": "Whether devices need this server's key to connect, as on a RustDesk server.",
+            "effect": "Applies to the next connection. Sessions that are open stay.",
+            "require_label": "Require the server key",
+            "require_help": "Devices without this server's key can't connect. Devices set up with an invite link or Client setup have the key.",
+            "off_hint": "Devices without this server's key can still connect.",
+            "off_count": "Devices that connected without it since {since}: {count}.",
+            "turn_on": "Require the key",
+            "turned_on": "Devices now need the server key to connect."
         }
     },
     "audit": {
@@ -2548,7 +2559,8 @@
         "action_integration_deleted": "Integration deleted",
         "action_integration_tested": "Integration tested",
         "action_integration_secret_rotated": "Integration secret renewed",
-        "action_integration_redelivered": "Integration delivery sent again"
+        "action_integration_redelivered": "Integration delivery sent again",
+        "action_server_key_check_changed": "Server key check changed"
     },
     "generator": {
         "alpha_badge": "ALPHA",

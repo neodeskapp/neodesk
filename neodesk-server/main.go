@@ -42,6 +42,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/reload"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	sigServer "github.com/neodeskapp/neodesk/neodesk-server/signal"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
@@ -479,6 +480,18 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	if cfg.EnrollmentMode != "" && cfg.EnrollmentMode != "open" {
 		log.Printf("Enrollment restriction active: mode=%s (new devices need token/approval)", cfg.EnrollmentMode)
 	}
+	switch source, err := applyServerKeyCheck(cfg, database, keyExisted); {
+	case err != nil:
+		log.Printf("WARN: Failed to read the server key check: %v (devices without the server's key are accepted)", err)
+	case source == "new install":
+		log.Printf("Server key check: on (new install). Devices need the server's key to connect")
+	case source == "existing install":
+		log.Printf("Server key check: off (existing install). Devices without the server's key keep connecting; Settings > Joining turns the check on")
+	case cfg.ServerKeyCheck():
+		log.Printf("Server key check: on")
+	default:
+		log.Printf("Server key check: off")
+	}
 
 	// Initialize security modules
 	cfg.BlocklistFile = blocklistFile(cfg)
@@ -700,12 +713,17 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 			// Console events reach the sockets and services of every pod
 			sig.EventBus().Join(ctx, clusterRT.cfg.Name, cluster.NewEventLink(clusterRT.valkey))
 		}
+		// The licence_key of punch-hole and relay requests, as hbbs and
+		// hbbr check it
+		keyCheck := serverkey.New(kp.PublicKeyBase64(), cfg.ServerKeyCheck)
+		sig.SetServerKeyCheck(keyCheck)
 		if err := sig.Start(ctx); err != nil {
 			logging.Fatalf("Failed to start signal server: %v", err)
 		}
 		defer sig.Stop()
 
 		relaySrv := relay.New(cfg)
+		relaySrv.SetServerKeyCheck(keyCheck)
 		if sharedTickets != nil {
 			relaySrv.SetTicketClaims(sharedTickets)
 			relaySrv.SetCluster(clusterRT.mesh, clusterRT.kv)
@@ -769,6 +787,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		apiSrv.SetFleetLease(func() bool { return clusterRT.leases.Held(leaseFleetScheduler) })
 		apiSrv.SetJWTManager(jwtManager)
 		apiSrv.SetKeyPair(kp)
+		apiSrv.SetServerKeyCheck(keyCheck)
 		apiSrv.SetTimeSyncService(timeSyncSvc)
 		apiSrv.SetBillingService(billingSvc)
 		vaultKey := cfg.OrgPeerVaultKey
@@ -937,6 +956,9 @@ func reloadEnvConfig(cfg *config.Config, database db.Database) error {
 	log.Printf("[reload] Reloading configuration from environment")
 	cfg.LoadEnv()
 	_, err := applyEnrollmentMode(cfg, database)
+	if _, keyErr := applyServerKeyCheck(cfg, database, true); keyErr != nil {
+		log.Printf("[reload] WARN: reading the server key check: %v", keyErr)
+	}
 	applyPersistedTimeSyncConfig(cfg, database)
 	applyPersistedConnectionSettings(cfg, database)
 	applySavedCDAPEnabled(cfg, database)
@@ -1038,6 +1060,40 @@ func freshInstall(database db.Database, keyExisted bool) bool {
 func keyPairExists(keyFile string) bool {
 	_, err := os.Stat(keyFile)
 	return err == nil || !os.IsNotExist(err)
+}
+
+// applyServerKeyCheck sets whether punch-hole and relay requests must
+// carry the server's key (config.ServerKeyCheck) from the database, and
+// says where it came from: "database", or, at the first start of this
+// version, "new install" (on) or "existing install" (off), which it
+// stores. A new install is the one freshInstall finds, as for the
+// enrollment mode: the key pair was made by this start and the database
+// has no account and no device. Any other install may have clients set
+// up with the address alone, which must keep connecting after the
+// upgrade. A database that can't be read leaves the check off.
+func applyServerKeyCheck(cfg *config.Config, database db.Database, keyExisted bool) (string, error) {
+	stored, err := database.GetConfig(config.ServerKeyCheckKey)
+	if err != nil {
+		cfg.SetServerKeyCheck(false)
+		return "", err
+	}
+	switch strings.TrimSpace(stored) {
+	case "on":
+		cfg.SetServerKeyCheck(true)
+		return "database", nil
+	case "off":
+		cfg.SetServerKeyCheck(false)
+		return "database", nil
+	}
+	value, source := "on", "new install"
+	if !freshInstall(database, keyExisted) {
+		value, source = "off", "existing install"
+	}
+	cfg.SetServerKeyCheck(value == "on")
+	if err := database.SetConfig(config.ServerKeyCheckKey, value); err != nil {
+		return source, err
+	}
+	return source, nil
 }
 
 // openAuditLog is the server's event log: it keeps the events in the

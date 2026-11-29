@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Klíč serveru",
+      "note": "Zda zařízení potřebují k připojení klíč tohoto serveru, jako u serveru RustDesk.",
+      "effect": "Platí pro další připojení. Otevřené relace zůstanou.",
+      "require_label": "Vyžadovat klíč serveru",
+      "require_help": "Zařízení bez klíče tohoto serveru se nemohou připojit. Zařízení nastavená pozvánkou nebo v Nastavení klienta klíč mají.",
+      "off_hint": "Zařízení bez klíče tohoto serveru se stále mohou připojit.",
+      "off_count": "Zařízení, která se bez něj připojila od {since}: {count}.",
+      "turn_on": "Vyžadovat klíč",
+      "turned_on": "Zařízení teď k připojení potřebují klíč serveru."
     }
   },
   "audit": {
@@ -2540,7 +2551,8 @@
     "action_integration_deleted": "Integrace smazána",
     "action_integration_tested": "Integrace otestována",
     "action_integration_secret_rotated": "Tajný klíč integrace obnoven",
-    "action_integration_redelivered": "Doručení integrace odesláno znovu"
+    "action_integration_redelivered": "Doručení integrace odesláno znovu",
+    "action_server_key_check_changed": "Kontrola klíče serveru změněna"
   },
   "generator": {
     "alpha_badge": "ALPHA",

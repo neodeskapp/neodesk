@@ -37,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 
 	"github.com/coder/websocket"
@@ -210,6 +211,10 @@ type Server struct {
 	// admissionNow is the clock of quick support admissions
 	// (companion_admission.go); nil is time.Now. Tests set it.
 	admissionNow func() time.Time
+
+	// keyCheck counts the devices that connect without the server's key
+	// (server_key_check.go); nil for none
+	keyCheck *serverkey.Check
 }
 
 // SetPanelStore attaches the panel data source for RustDesk group/folder sync.
@@ -704,6 +709,9 @@ func (s *Server) routes() *http.ServeMux {
 	// Enrollment mode management (Dual Key System - admin only)
 	mux.HandleFunc("GET /api/enrollment/mode", s.requireRole(auth.RoleAdmin, s.handleGetEnrollmentMode))
 	mux.HandleFunc("PUT /api/enrollment/mode", s.broadcasts(eventsModule.SettingsConfig, s.requireRole(auth.RoleAdmin, s.handleSetEnrollmentMode)))
+	// Whether punch-hole and relay requests must carry the server's key
+	mux.HandleFunc("GET /api/server-key-check", s.requirePermission(auth.PermServerConfig, s.handleGetServerKeyCheck))
+	mux.HandleFunc("PUT /api/server-key-check", s.broadcasts(eventsModule.SettingsConfig, s.requirePermission(auth.PermServerConfig, s.handleSetServerKeyCheck)))
 
 	// Enrollment — device self-registration (public, no auth, rate-limited via M-07)
 	mux.HandleFunc("POST /api/devices/register", s.rateLimitPublic(s.enrollmentLimiter, s.handleDeviceRegister))

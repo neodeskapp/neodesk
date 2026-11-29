@@ -418,6 +418,29 @@ export function saveEnrollment(body: { rich_approve: boolean; tag_picker: boolea
 	return api(wrapped(Enrollment), '/api/settings/enrollment', { method: 'PUT', body });
 }
 
+/**
+ * The server key check: whether devices need the server's key to connect.
+ * While it is off, how many devices connected without the key since
+ * counting_since (ISO time).
+ */
+export const ServerKeyCheck = v.looseObject({
+	enforced: v.optional(v.boolean(), false),
+	devices_without_key: v.optional(v.number(), 0),
+	counting_since: v.optional(v.string(), '')
+});
+export type ServerKeyCheck = v.InferOutput<typeof ServerKeyCheck>;
+
+export function getServerKeyCheck(signal?: AbortSignal): Promise<ServerKeyCheck> {
+	return api(wrapped(ServerKeyCheck), '/api/settings/server-key-check', { signal });
+}
+
+export function saveServerKeyCheck(enforced: boolean): Promise<ServerKeyCheck> {
+	return api(wrapped(ServerKeyCheck), '/api/settings/server-key-check', {
+		method: 'PUT',
+		body: { enforced }
+	});
+}
+
 export const ClientSessions = v.looseObject({
 	expiry_days: OptNum,
 	sliding: v.optional(v.nullable(v.boolean())),
