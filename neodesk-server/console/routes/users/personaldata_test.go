@@ -227,6 +227,9 @@ func TestErasure(t *testing.T) {
 }
 
 func erasure(t *testing.T, w *pdWorld, choice string) {
+	// The operator put another account's recording under legal hold: the
+	// hold stays without the name
+	exec(t, w.World, `UPDATE recording_recordings SET hold_ms = 1700000100000, hold_reason = 'Case 7', hold_by = 'e2e_operator', hold_by_id = 5 WHERE id = 'bb22bb22bb22bb22'`)
 	operator := w.As("operator")
 	admin := w.As("admin")
 	preview := admin.Do("GET", "/api/users/5/personal-data", "")
@@ -288,6 +291,7 @@ func erasure(t *testing.T, w *pdWorld, choice string) {
 		"the entry naming the person":  `SELECT COUNT(*) FROM audit_log WHERE action = 'note' AND details = 'Asked Erased account about the printer; e2e_operatorx is someone else' AND user_id = 6`,
 		"the operator's ended session": `SELECT COUNT(*) FROM panel_sessions WHERE username = 'Erased account' AND user_id IS NULL AND ip_address IS NULL`,
 		"another account's recording":  `SELECT COUNT(*) FROM recording_recordings WHERE id = 'bb22bb22bb22bb22' AND username = 'e2e_viewer'`,
+		"the hold the person set":      `SELECT COUNT(*) FROM recording_recordings WHERE id = 'bb22bb22bb22bb22' AND hold_ms = 1700000100000 AND hold_reason = 'Case 7' AND hold_by = 'Erased account' AND hold_by_id IS NULL`,
 	}
 	for what, query := range stays {
 		if n := count(query); n != 1 {
@@ -382,4 +386,37 @@ func personalDataRefusals(t *testing.T, w *pdWorld) {
 	if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM audit_log WHERE action = 'user_erased'`); n != "0" {
 		t.Error("a refused erasure wrote an audit entry")
 	}
+}
+
+// A recording of the person's sessions under legal hold stops the
+// erasure, whichever the recordings choice: the check and the refusal
+// list it with its device, time and reason, and nothing changes.
+func TestErasureStopsAtHeldRecordings(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newPDWorld(t, routetest.Options{DB: db})
+		exec(t, w.World, `UPDATE recording_recordings SET hold_ms = 1700000100000, hold_reason = 'Case 42', hold_by = 'e2e_admin', hold_by_id = 1 WHERE id = 'aa11aa11aa11aa11'`)
+		admin := w.As("admin")
+		held := `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_ms":1700000000000,"reason":"Case 42","by":"e2e_admin"}]`
+		check := admin.Do("GET", "/api/users/5/personal-data", "")
+		expectHas(t, "check", check, 200, `"erase":{"allowed":false,"code":"personal_data_held"`)
+		expectHas(t, "check list", check, 200, held)
+		expectHas(t, "export of a held account", check, 200, `"export":{"allowed":true}`)
+		for _, choice := range []string{"delete", "keep"} {
+			got := admin.Do("POST", "/api/users/5/erase", pdBody(pdPassword, choice))
+			expectHas(t, choice, got, 409, `"code":"personal_data_held"`)
+			expectHas(t, choice+" list", got, 409, held)
+		}
+		if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM users WHERE id = 5`); n != "1" {
+			t.Fatal("a held recording let the account be erased")
+		}
+		if by := text(t, w.World, `SELECT username FROM recording_recordings WHERE id = 'aa11aa11aa11aa11'`); by != "e2e_operator" {
+			t.Errorf("the held recording changed: %q", by)
+		}
+		if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM audit_log WHERE action = 'user_erased' OR details LIKE 'Erased account%'`); n != "0" {
+			t.Error("a refused erasure changed the audit log")
+		}
+		// Lifting the hold lets it go on
+		exec(t, w.World, `UPDATE recording_recordings SET hold_ms = NULL WHERE id = 'aa11aa11aa11aa11'`)
+		expectHas(t, "after the hold", admin.Do("POST", "/api/users/5/erase", pdBody(pdPassword, "keep")), 200, `"success":true`)
+	})
 }

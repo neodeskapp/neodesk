@@ -193,6 +193,7 @@ var nameRefs = []nameRef{
 	{"pending_registrations", "approved_by"},
 	{"help_requests", "handled_by"},
 	{"recording_rules", "updated_by"},
+	{"recording_recordings", "hold_by"},
 	{"device_tokens", "created_by"},
 	{"org_address_books", "updated_by"},
 	{"org_peer_credentials", "updated_by"},

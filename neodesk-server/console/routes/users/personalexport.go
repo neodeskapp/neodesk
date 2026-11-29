@@ -407,6 +407,9 @@ type exportedRecording struct {
 	DurationMS int64  `json:"duration_ms"`
 	Size       int64  `json:"size"`
 	EndReason  string `json:"end_reason"`
+	// Held says the recording is under legal hold, HoldReason why
+	Held       bool   `json:"held"`
+	HoldReason string `json:"hold_reason,omitempty"`
 }
 
 func (h *handlers) exportRecordings(ctx context.Context, p person) (any, error) {
@@ -421,7 +424,7 @@ func (h *handlers) exportRecordings(ctx context.Context, p person) (any, error) 
 	for _, r := range list {
 		out = append(out, exportedRecording{ID: r.ID, DeviceID: r.DeviceID, DeviceName: r.DeviceName, SessionID: r.SessionID,
 			Kind: r.Kind, Source: r.Source, Mode: r.Mode, State: r.State, StartedMS: r.StartedMS, EndedMS: r.EndedMS,
-			DurationMS: r.DurationMS, Size: r.Size, EndReason: r.EndReason})
+			DurationMS: r.DurationMS, Size: r.Size, EndReason: r.EndReason, Held: r.Held, HoldReason: r.HoldReason})
 	}
 	return out, nil
 }

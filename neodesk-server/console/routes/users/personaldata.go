@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -111,9 +112,32 @@ type heldRecording struct {
 	By         string `json:"by"`
 }
 
-// heldOf are the recordings of the list that are under legal hold.
+// heldOf are the recordings of the list that are under legal hold
+// (recordings.Service.Held), the oldest first.
 func (h *handlers) heldOf(ctx context.Context, list []*recordings.Recording) ([]heldRecording, error) {
-	return []heldRecording{}, nil
+	out := []heldRecording{}
+	if len(list) == 0 || h.d.Recordings == nil {
+		return out, nil
+	}
+	ids := make([]string, len(list))
+	for i, r := range list {
+		ids[i] = r.ID
+	}
+	held, err := h.d.Recordings.Held(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(held, func(i, j int) bool {
+		if held[i].StartedMS != held[j].StartedMS {
+			return held[i].StartedMS < held[j].StartedMS
+		}
+		return held[i].ID < held[j].ID
+	})
+	for _, r := range held {
+		out = append(out, heldRecording{ID: r.ID, DeviceID: r.DeviceID, DeviceName: r.DeviceName, StartedMS: r.StartedMS,
+			Reason: r.HoldReason, By: r.HoldBy})
+	}
+	return out, nil
 }
 
 // pdTarget is the account of the path and the caller's, with the

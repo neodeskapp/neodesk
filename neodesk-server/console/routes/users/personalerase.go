@@ -470,6 +470,11 @@ func forgetOwn(ctx context.Context, c *columns, p person) (int64, error) {
 			signIns += n
 		}
 	}
+	// Legal holds the person set keep the hold without the name
+	if _, err := c.exec(ctx, "recording_recordings", []string{"hold_by_id"},
+		`UPDATE recording_recordings SET hold_by_id = NULL WHERE hold_by_id = ?`, p.ID); err != nil {
+		return 0, err
+	}
 	for _, table := range []string{"agent_bundles", "agent_templates"} {
 		if _, err := c.exec(ctx, table, []string{"created_by"}, `UPDATE `+table+` SET created_by = NULL WHERE created_by = ?`, p.ID); err != nil {
 			return 0, err
