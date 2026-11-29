@@ -12,9 +12,9 @@ import (
 // opened the relay session to deviceID (A271). It answers the account, or
 // 0 and the API server's refusal code (session_not_open, too_late,
 // already_used). The API server answers once per session.
-func (s *Sessions) CallerAccount(ctx context.Context, deviceID, session string) (int64, string, error) {
+func (s *Sessions) CallerAccount(ctx context.Context, deviceID, session, secret string) (int64, string, error) {
 	resp, err := s.api.Request(ctx, http.MethodPost, "/support/caller",
-		goapi.Body(map[string]string{"device_id": deviceID, "session": session}),
+		goapi.Body(map[string]string{"device_id": deviceID, "session": session, "secret": secret}),
 		goapi.ValidateStatus(func(int) bool { return true }))
 	if err != nil {
 		return 0, "", fmt.Errorf("POST /support/caller: %w", err)

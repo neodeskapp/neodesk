@@ -63,7 +63,7 @@ func (t *PairTickets) Authorize(ctx context.Context, tk relay.Ticket) error {
 		leg  *wire.Leg
 	}{{sp.Acceptor, accept}, {sp.Dialer, dial}} {
 		go func() {
-			err := h.push(ctx, p.node, tk.UUID, tk.Initiator, tk.Target, tk.Account, tk.ConsoleSession, tk.Expires, p.leg)
+			err := h.push(ctx, p.node, tk.UUID, tk.Initiator, tk.Target, tk.Account, tk.ConsoleSession, tk.CallerSecretHash, tk.Expires, p.leg)
 			errs <- [2]any{p.node, err}
 		}()
 	}

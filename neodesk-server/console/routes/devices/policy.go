@@ -1,7 +1,9 @@
 package devices
 
 import (
+	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/api"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -22,20 +24,75 @@ func (h *handlers) accessPolicy(w http.ResponseWriter, r *http.Request) {
 }
 
 // saveAccessPolicy answers PUT /api/devices/{id}/access-policy: the body
-// goes to the server as it is.
+// goes to the server as it is, as the signed-in account (the server asks
+// for an admin role again and records the account), and a save goes to
+// the audit log.
 func (h *handlers) saveAccessPolicy(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.foundOr(w, r, h.failWith(w, r, "Save access policy error:", "Failed to save access policy")); !ok {
 		return
 	}
-	answer(w, r, http.StatusOK, h.api.SaveAccessPolicy(r.Context(), r.PathValue("id"), jsreq.Body(r)))
+	user := kit.User(r)
+	if user == nil {
+		answer(w, r, http.StatusForbidden, forbidden{Error: "forbidden"})
+		return
+	}
+	id := r.PathValue("id")
+	body := jsreq.Body(r)
+	out := h.api.SaveAccessPolicy(r.Context(), id, body, goapi.As(api.Identity{Username: user.Username, Role: user.Role}))
+	if out.Get("success") == true {
+		if err := h.d.LogAction(r, "access_policy_updated", "Access policy of device "+id+" saved; "+accessPolicySummary(body)); err != nil {
+			h.log.Warn("Audit entry access_policy_updated failed:", err)
+		}
+	}
+	answer(w, r, http.StatusOK, out)
 }
 
-// deleteAccessPolicy answers DELETE /api/devices/{id}/access-policy.
+// deleteAccessPolicy answers DELETE /api/devices/{id}/access-policy, as
+// saveAccessPolicy does.
 func (h *handlers) deleteAccessPolicy(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.foundOr(w, r, h.failWith(w, r, "Delete access policy error:", "Failed to delete access policy")); !ok {
 		return
 	}
-	answer(w, r, http.StatusOK, h.api.DeleteAccessPolicy(r.Context(), r.PathValue("id")))
+	user := kit.User(r)
+	if user == nil {
+		answer(w, r, http.StatusForbidden, forbidden{Error: "forbidden"})
+		return
+	}
+	id := r.PathValue("id")
+	out := h.api.DeleteAccessPolicy(r.Context(), id, goapi.As(api.Identity{Username: user.Username, Role: user.Role}))
+	if out.Get("success") == true {
+		if err := h.d.LogAction(r, "access_policy_deleted", "Access policy of device "+id+" deleted"); err != nil {
+			h.log.Warn("Audit entry access_policy_deleted failed:", err)
+		}
+	}
+	answer(w, r, http.StatusOK, out)
+}
+
+// accessPolicySummary is what a save set, as key=value fields of an audit
+// entry; values lose ";" and "=", so no value reads as another field.
+func accessPolicySummary(body any) string {
+	o, _ := body.(*goapi.Object)
+	field := func(name string) string {
+		if o == nil {
+			return ""
+		}
+		return auditValue(fmt.Sprint(o.Get(name)))
+	}
+	return strings.Join([]string{
+		"unattended=" + field("unattended_enabled"),
+		"schedule=" + field("schedule_enabled"),
+		"days=" + field("schedule_days"),
+		"start=" + field("schedule_start_time"),
+		"end=" + field("schedule_end_time"),
+		"timezone=" + field("schedule_timezone"),
+		"operators=" + field("allowed_operators"),
+	}, "; ")
+}
+
+// auditValue is a value for a key=value field of an audit entry: ";" and
+// "=" become "," and ":", and line breaks spaces.
+func auditValue(v string) string {
+	return strings.NewReplacer(";", ",", "=", ":", "\r", " ", "\n", " ").Replace(v)
 }
 
 // connectPassword answers GET /api/devices/{id}/connect-password with the

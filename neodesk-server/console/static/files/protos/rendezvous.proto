@@ -196,6 +196,12 @@ message RelayResponse {
   bytes socket_addr_v6 = 10;
   int32 upnp_port = 11;
   string webrtc_sdp_answer = 12;
+  // The one-time caller secret of the relay session (NeoDesk): signal sets
+  // it only on the RelayResponse it sends the controller over a secure
+  // channel and clears any value a device put in. The controller copies it
+  // into LoginRequest.nd_caller_secret. The Go server reads and writes it
+  // as an unknown field (signal/caller_secret.go).
+  string nd_caller_secret = 1001;
 }
 
 message SoftwareUpdate {

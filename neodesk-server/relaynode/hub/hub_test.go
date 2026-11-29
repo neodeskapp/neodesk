@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/hub"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/internal/fakestore"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
@@ -398,5 +399,45 @@ func TestANodeReportsOnlyItsOwnSessions(t *testing.T) {
 	}
 	if e, err := rec.Wait("ended", 2*time.Second); err != nil || e.UUID != "sess-before-restart" {
 		t.Fatalf("ended of a recorded session: %+v, %v", e, err)
+	}
+}
+
+// TestATicketIsNotTakenOverByAnotherSession: central keeps the ticket of
+// the first push for a uuid; a push of the same uuid for another account
+// or console session is refused even when the node acks it (all web
+// viewers share the initiator panel-web-remote, so the pair alone doesn't
+// tell their sessions apart), and the live session still names the first
+// account and its secret. The same session's retry is accepted and its
+// secret replaces the earlier one (second review).
+func TestATicketIsNotTakenOverByAnotherSession(t *testing.T) {
+	st := fakestore.New()
+	rec := fakestore.NewRecorder()
+	h, pin := startHub(t, st, func(c *hub.Config) { c.Events, c.Audit = rec, rec })
+	c, id := enrolled(t, h, st, pin, "tok-take")
+	ackAll(c)
+	tickets := h.Tickets(id)
+	ticket := func(account int64, session, secretHash string) relay.Ticket {
+		return relay.Ticket{UUID: "sess-take", Initiator: "panel-web-remote", Target: "222", Account: account, ConsoleSession: session, CallerSecretHash: secretHash, Expires: time.Now().Add(30 * time.Second)}
+	}
+	if err := tickets.Authorize(context.Background(), ticket(5, "console-a", "hash-a")); err != nil {
+		t.Fatal(err)
+	}
+	for _, other := range []relay.Ticket{ticket(9, "console-b", "hash-b"), ticket(5, "console-b", "hash-b"), ticket(0, "", "")} {
+		if err := tickets.Authorize(context.Background(), other); !errors.Is(err, hub.ErrRejected) {
+			t.Fatalf("push for account %d session %q: got %v, want ErrRejected", other.Account, other.ConsoleSession, err)
+		}
+	}
+	if err := tickets.Authorize(context.Background(), ticket(5, "console-a", "hash-retry")); err != nil {
+		t.Fatalf("the same session's retry: %v", err)
+	}
+	if err := c.Write(wire.Started{UUID: "sess-take"}, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rec.Wait("started", 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	pair, ok := tickets.Live("sess-take")
+	if !ok || pair.Account != 5 || pair.ConsoleSession != "console-a" || pair.CallerSecretHash != "hash-retry" {
+		t.Fatalf("live session %+v %v, want account 5, console-a, hash-retry", pair, ok)
 	}
 }

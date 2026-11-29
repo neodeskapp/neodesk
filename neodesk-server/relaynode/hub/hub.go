@@ -99,9 +99,12 @@ type ticket struct {
 	target    string
 	account   int64
 	session   string
-	expires   time.Time
-	live      bool
-	since     time.Time
+	// secretHash is the hash of the ticket's caller secret (relay.Ticket),
+	// kept on central with the account
+	secretHash string
+	expires    time.Time
+	live       bool
+	since      time.Time
 	// leg is the node's role in a session over two nodes ("" for one
 	// node): the dialing node's started and ended don't reach Events,
 	// the accepting node's do

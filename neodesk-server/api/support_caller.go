@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
 
 // Quick support callers (A271): the quick support app lets the person
@@ -27,17 +29,22 @@ const supportCallerMaxAge = 60 * time.Second
 
 func (s *Server) supportCallerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/support/caller", s.inProcessOnly(s.handleSupportCaller))
+	mux.HandleFunc("POST /api/unattended/caller", s.inProcessOnly(s.handleUnattendedCaller))
 }
 
-// POST /api/support/caller with {device_id, session}: the console account
-// whose browser viewer opened the live relay session to device_id, once
-// per session and only in the session's first minute. Refusals are 409
-// with error session_not_open (no live session to this device from a
-// signed-in browser viewer), too_late or already_used.
+// POST /api/support/caller with {device_id, session, secret}: the console
+// account whose browser viewer opened the live relay session to device_id,
+// once per session and only in the session's first minute, when secret is
+// the caller secret signal handed that viewer for the session. Refusals
+// are 409 with error session_not_open (no live session to this device from
+// a signed-in browser viewer), no_secret, wrong_secret, too_late or
+// already_used. The secret is checked before the claim, so a wrong guess
+// doesn't spend the real caller's claim.
 func (s *Server) handleSupportCaller(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		DeviceID string `json:"device_id"`
 		Session  string `json:"session"`
+		Secret   string `json:"secret"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_json"})
@@ -54,6 +61,10 @@ func (s *Server) handleSupportCaller(w http.ResponseWriter, r *http.Request) {
 	pair, live := s.signinLive(session)
 	if !live || pair.Target != device || pair.Initiator != webRemoteInitiator || pair.Account <= 0 || pair.ConsoleSession == "" {
 		refuse("session_not_open")
+		return
+	}
+	if bad := relay.CheckCallerSecret(pair, body.Secret); bad != "" {
+		refuse(bad)
 		return
 	}
 	now := s.signinNow()

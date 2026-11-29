@@ -51,6 +51,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/listen"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
@@ -114,10 +115,10 @@ type Options struct {
 	ServerDB string
 	// SignalProof returns the frame the web client's bridge writes first on
 	// its connection to the signal server of this process, for the bridge
-	// of the account with the id, 0 for a guest
-	// (signal.Server.PanelProofFor). nil: the bridge sends none, and the
-	// signal server treats it as any client.
-	SignalProof func(userID int64, consoleSession string) []byte
+	// of the account with the id, 0 for a guest, and whether the browser's
+	// upgrade came over HTTPS (signal.Server.PanelProofForBrowser). nil:
+	// the bridge sends none, and the signal server treats it as any client.
+	SignalProof func(userID int64, consoleSession string, https bool) []byte
 	// PublicRelay is told the relay the console's settings name after each
 	// save of the public endpoints, so the signal server of this process
 	// gives devices that relay (config.Config.SetPublicRelayServer). nil
@@ -333,8 +334,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		WebUI: host,
 		GoAPI: api,
 		Audit: audit,
-		Log:   kit.NewLogger(cfg.LogLevel, cfg.Production),
-		Jobs:  s.jobs,
+		// The unattended sessions the server vouched for, until the relay
+		// ends them (RelayEnded)
+		Unattended: onboard.NewUnattendedBook(nil),
+		Log:        kit.NewLogger(cfg.LogLevel, cfg.Production),
+		Jobs:       s.jobs,
 
 		Leases:    opts.Leases,
 		Clustered: opts.Clustered,
@@ -522,7 +526,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
-	// What the tickets of the receiver app add to the tickets tables (A277)
+	// What the tickets of NeoDesk Companion add to the tickets tables (A277)
 	if err := tickets.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
@@ -590,6 +594,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 			AllowMissing: envvar.SwitchOr(getenv("ND_ALLOW_MISSING_ORIGIN"), false),
 		},
 		ClientIP:  cfg.TrustProxy.ClientIP,
+		Secure:    func(r *http.Request) bool { return cfg.TrustProxy.Scheme(r) == "https" },
 		SessionID: sessions.CookieSessionID,
 	})
 	// A session that ends takes its sockets along (A239)
@@ -682,6 +687,11 @@ func (s *Server) Router() *kit.Router { return s.router }
 // Early is the table of the client and device API routes, which sit
 // before the request language and the CSRF gate (steps 12 and 13).
 func (s *Server) Early() *kit.Router { return s.early }
+
+// RelayEnded is the relay's end of the relay session uuid: an unattended
+// session the console vouched for gets its end in the audit log, with how
+// long it ran.
+func (s *Server) RelayEnded(uuid string) { s.deps.Unattended.End(uuid) }
 
 // Deps is what the route groups were registered with.
 func (s *Server) Deps() *kit.Deps { return s.deps }

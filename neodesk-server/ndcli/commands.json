@@ -2636,7 +2636,7 @@
      "help": "The device ID (see devices list)"
     }
    ],
-   "permission": "device.edit",
+   "permission": "org.edit",
    "destructive": true
   },
   {
@@ -2650,7 +2650,7 @@
     }
    ],
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
-   "permission": "device.edit"
+   "permission": "org.edit"
   },
   {
    "name": "devices activity",
@@ -10590,6 +10590,10 @@
   {
    "route": "POST /api/nd/transfers/{id}/cancel",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "POST /api/nd/unattended/caller",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
    "route": "POST /api/onboard/join",

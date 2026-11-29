@@ -33,6 +33,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
+	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
@@ -176,9 +177,14 @@ type Server struct {
 	deviceVault *devicevault.Vault
 	// signinUses are the sessions that used their saved sign-in
 	signinUses signinUses
-	// callerUses are the relay sessions whose quick support caller the
-	// server vouched for (support_caller.go), once each
+	// callerUses are the relay sessions whose quick support or unattended
+	// caller the server vouched for (support_caller.go,
+	// unattended_caller.go), once each, whichever route asks
 	callerUses signinUses
+	// relayEnded hears of the relay's session ends (unattended_caller.go)
+	relayEnded relayEndedHook
+	// nodeLive finds the sessions of relay nodes (SetNodeLive)
+	nodeLive atomic.Pointer[func(uuid string) (relay.LivePair, bool)]
 	// consoleLogins are the desktop sign-ins through the web console
 	// (console_device_login.go)
 	consoleLogins consoleLogins
@@ -200,7 +206,7 @@ type Server struct {
 	// fleet is the fleet scheduler's state (fleet_queue.go)
 	fleet fleetState
 	// admissionNow is the clock of quick support admissions
-	// (receiver_admission.go); nil is time.Now. Tests set it.
+	// (companion_admission.go); nil is time.Now. Tests set it.
 	admissionNow func() time.Time
 }
 
@@ -482,8 +488,10 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/peers/{id}/linked", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleLinkedPeers)))
 	mux.HandleFunc("POST /api/peers/{id}/wol", s.requirePermission(auth.PermDeviceConnect, s.scopedDevice(s.handleWakeOnLan)))
 	mux.HandleFunc("GET /api/peers/{id}/access-policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetAccessPolicy)))
-	mux.HandleFunc("PUT /api/peers/{id}/access-policy", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.handleSaveAccessPolicy)))
-	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleAdmin, s.scopedDevice(s.handleDeleteAccessPolicy)))
+	// Who may connect without asking is the organization policy's kind of
+	// right: an admin-level role with org.edit, as the console asks
+	mux.HandleFunc("PUT /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleSaveAccessPolicy))))
+	mux.HandleFunc("DELETE /api/peers/{id}/access-policy", s.requireRole(auth.RoleGlobalAdmin, s.requirePermission(auth.PermOrgEdit, s.scopedDevice(s.handleDeleteAccessPolicy))))
 	mux.HandleFunc("GET /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceView, s.handleGetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))
@@ -2670,11 +2678,16 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The device's organization, "" for none: the console reads the
+	// organization's connection mode and operators from it to say what
+	// the receiver does
+	orgID, _ := s.db.GetDeviceOrgID(id)
 	policy, err := s.db.GetAccessPolicy(id)
 	if err != nil {
 		// No policy = defaults (all disabled)
 		writeJSON(w, http.StatusOK, map[string]any{
 			"peer_id":             id,
+			"org_id":              orgID,
 			"unattended_enabled":  false,
 			"password_set":        false,
 			"schedule_enabled":    false,
@@ -2689,7 +2702,10 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, policy)
+	writeJSON(w, http.StatusOK, struct {
+		*db.AccessPolicy
+		OrgID string `json:"org_id"`
+	}{policy, orgID})
 }
 
 func (s *Server) handleSaveAccessPolicy(w http.ResponseWriter, r *http.Request) {
@@ -2728,6 +2744,13 @@ func (s *Server) handleSaveAccessPolicy(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
+	// The schedule counts in an IANA time zone the caller check knows: a
+	// zone it does not know would refuse every unattended connection
+	if tz := strings.TrimSpace(body.ScheduleTimezone); tz != "" && unattended.Zone(tz) == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "unknown schedule_timezone: " + tz})
+		return
+	}
+
 	// Validate schedule days
 	validDays := map[string]bool{"mon": true, "tue": true, "wed": true, "thu": true, "fri": true, "sat": true, "sun": true}
 	if body.ScheduleDays != "" {
@@ -2746,9 +2769,12 @@ func (s *Server) handleSaveAccessPolicy(w http.ResponseWriter, r *http.Request) 
 		ScheduleDays:      body.ScheduleDays,
 		ScheduleStartTime: body.ScheduleStartTime,
 		ScheduleEndTime:   body.ScheduleEndTime,
-		ScheduleTimezone:  body.ScheduleTimezone,
+		ScheduleTimezone:  strings.TrimSpace(body.ScheduleTimezone),
 		AllowedOperators:  body.AllowedOperators,
-		UpdatedBy:         s.remoteIP(r),
+		// Who changed it: the signed-in account (the console's account
+		// for a call through the console), and when
+		UpdatedBy: actorFromCtx(r),
+		UpdatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 
 	// Hash password if provided

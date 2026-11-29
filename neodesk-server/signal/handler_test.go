@@ -1210,7 +1210,7 @@ func TestPanelWebRemoteCanRelayToWSTarget(t *testing.T) {
 	resp := srv.requestRelayTCP(&pb.RequestRelay{
 		Id:   "WSTGT397",
 		Uuid: "panel-to-ws-relay-uuid",
-	}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, true)
+	}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, &tcpPunchConn{panel: true})
 
 	rr := resp.GetRelayResponse()
 	if rr == nil {
@@ -1831,7 +1831,7 @@ func TestPanelWebClientCanPunchHoleWithoutPeer(t *testing.T) {
 	// Web Remote: the panel's bridge has no RegisterPeer for the browser.
 	// P2P-first may return nil while forwarding to the target; unauthorized always
 	// returns PunchHoleResponse{Failure: ID_NOT_EXIST}.
-	resp := srv.punchHoleRequestTCP(&pb.PunchHoleRequest{Id: "TGTWEB1"}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, true)
+	resp := srv.punchHoleRequestTCP(&pb.PunchHoleRequest{Id: "TGTWEB1"}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, &tcpPunchConn{panel: true})
 	if phr := resp.GetPunchHoleResponse(); phr != nil && phr.Failure == pb.PunchHoleResponse_ID_NOT_EXIST {
 		t.Fatal("the panel's PunchHole must not be refused as unauthorized")
 	}
@@ -1848,7 +1848,7 @@ func TestPanelWebClientCanRequestRelayWithoutPeer(t *testing.T) {
 	resp := srv.requestRelayTCP(&pb.RequestRelay{
 		Id:   "TGTWEB2",
 		Uuid: "web-remote-relay-uuid",
-	}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, true)
+	}, udpAddr("127.0.0.1", 51000), peer.ConnTCP, &tcpPunchConn{panel: true})
 	rr := resp.GetRelayResponse()
 	if rr == nil {
 		t.Fatalf("expected RelayResponse, got %+v", resp)

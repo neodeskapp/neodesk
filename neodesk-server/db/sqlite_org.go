@@ -511,7 +511,7 @@ func (s *SQLiteDB) GetOrgSetting(orgID, key string) (string, error) {
 		`SELECT value FROM org_settings WHERE org_id = ? AND key = ?`, orgID, key,
 	).Scan(&value)
 	if err == sql.ErrNoRows {
-		return "", fmt.Errorf("org setting not found: %s/%s", orgID, key)
+		return "", fmt.Errorf("org setting not found: %s/%s: %w", orgID, key, err)
 	}
 	return value, err
 }

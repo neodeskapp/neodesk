@@ -388,7 +388,7 @@ func (pg *PostgresDB) GetOrgSetting(orgID, key string) (string, error) {
 		`SELECT value FROM org_settings WHERE org_id = $1 AND key = $2`, orgID, key,
 	).Scan(&value)
 	if err == pgx.ErrNoRows {
-		return "", fmt.Errorf("org setting not found: %s/%s", orgID, key)
+		return "", fmt.Errorf("org setting not found: %s/%s: %w", orgID, key, err)
 	}
 	return value, err
 }

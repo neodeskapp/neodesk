@@ -2,9 +2,11 @@ package signal
 
 import (
 	"net"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	cryptopkg "github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -14,9 +16,11 @@ import (
 
 // TestRelayTicketNamesThePanelAccount: the relay ticket of a session the
 // panel's web client opens for a signed-in account names that account,
-// and the session is live under it once both sides claimed the ticket. A
-// saved sign-in is handed out only to the account whose own session is
-// live (L469).
+// as the pending entry of its punch recorded it, and the session is live
+// under it once both sides claimed the ticket. Without such an entry the
+// address a device's RelayResponse names gives no account, also when a
+// signed-in web client sits at that address (security review): the
+// device chooses that address.
 func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 	srv, _ := newTestSignalServer(t, config.EnrollmentModeOpen)
 	initiatorAddr := udpAddr("127.0.0.1", 51857)
@@ -35,24 +39,50 @@ func TestRelayTicketNamesThePanelAccount(t *testing.T) {
 	}()
 	srv.tcpPunchConns.Store(normalizeAddrKey(initiatorAddr.String()), &tcpPunchConn{conn: server, createdAt: time.Now()})
 	srv.panelConns.Store(normalizeAddrKey(initiatorAddr.String()), &panelConn{conn: server, userID: 42})
-
-	const relayUUID = "l469-panel-account-uuid"
-	srv.handleRelayResponseForward(&pb.RendezvousMessage{
-		Union: &pb.RendezvousMessage_RelayResponse{
-			RelayResponse: &pb.RelayResponse{
-				SocketAddr: cryptopkg.EncodeAddr(initiatorAddr),
-				Uuid:       relayUUID,
-				Union:      &pb.RelayResponse_Id{Id: "TGTSIGNIN1"},
+	forward := func(relayUUID string) relay.LivePair {
+		t.Helper()
+		srv.handleRelayResponseForward(&pb.RendezvousMessage{
+			Union: &pb.RendezvousMessage_RelayResponse{
+				RelayResponse: &pb.RelayResponse{
+					SocketAddr: cryptopkg.EncodeAddr(initiatorAddr),
+					Uuid:       relayUUID,
+					Union:      &pb.RelayResponse_Id{Id: "TGTSIGNIN1"},
+				},
 			},
-		},
-	}, targetAddr)
-
-	if !relay.ClaimRelayPair(relayUUID) || !relay.ClaimRelayPair(relayUUID) {
-		t.Fatal("both sides claim the ticket")
+		}, targetAddr)
+		if !relay.ClaimRelayPair(relayUUID) || !relay.ClaimRelayPair(relayUUID) {
+			t.Fatal("both sides claim the ticket")
+		}
+		pair, ok := relay.New(nil).Live(relayUUID)
+		if !ok {
+			t.Fatal("the session is not live")
+		}
+		return pair
 	}
-	pair, ok := relay.New(nil).Live(relayUUID)
-	if !ok || pair.Account != 42 || pair.Target != "TGTSIGNIN1" || pair.Initiator != panelWebRemoteInitiatorID {
-		t.Fatalf("live session %+v %v, want account 42 to TGTSIGNIN1 from %s", pair, ok, panelWebRemoteInitiatorID)
+
+	if pair := forward("panel-account-no-pending"); pair.Account != 0 || pair.Initiator != panelWebRemoteInitiatorID {
+		t.Fatalf("without a pending entry: %+v, want no account", pair)
+	}
+
+	// What the web client's punch request records
+	srv.storePendingRelayFor("TGTSIGNIN1", initiatorAddr, initiatorAddr, "", panelWebRemoteInitiatorID, 42, "console-42", nil)
+	if pair := forward("l469-panel-account-uuid"); pair.Account != 42 || pair.ConsoleSession != "console-42" || pair.Target != "TGTSIGNIN1" || pair.Initiator != panelWebRemoteInitiatorID {
+		t.Fatalf("live session %+v, want account 42 to TGTSIGNIN1 from %s", pair, panelWebRemoteInitiatorID)
+	}
+}
+
+// TestAPendingEntryKeepsNoAccountOfAnEarlierOne: a later punch from the
+// same address without an account (a guest's bridge on a reused loopback
+// port: every web viewer is panel-web-remote) does not inherit the
+// account an earlier entry of that address named (security review).
+func TestAPendingEntryKeepsNoAccountOfAnEarlierOne(t *testing.T) {
+	srv, _ := newTestSignalServer(t, config.EnrollmentModeOpen)
+	addr := udpAddr("127.0.0.1", 51900)
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 42, "console-42", nil)
+	srv.storePendingRelayFor("TGTGUEST1", addr, addr, "", panelWebRemoteInitiatorID, 0, "", nil)
+	p := srv.getPendingRelay("TGTGUEST1", addr)
+	if p == nil || p.account != 0 || p.consoleSession != "" {
+		t.Fatalf("the guest's entry %+v inherited the staff account", p)
 	}
 }
 
@@ -113,5 +143,68 @@ func TestARelayResponseAfterTheViewerLeftIsForwardedUnderItsTicket(t *testing.T)
 	}
 	if pair, ok := relay.New(nil).Live(relayUUID); !ok || pair.Account != 42 {
 		t.Fatalf("live session %+v %v, want account 42", pair, ok)
+	}
+}
+
+// TestThePunchFallbackTicketNamesTheDesktopAccount: a desktop app signed
+// in to NeoDesk punches a hole to a device; the device answers with its
+// own RelayResponse, a relay it starts itself (the fallback from a direct
+// connection, and what a receiver does for every punch hole), also with
+// the server's P2P-first timer running.
+// The ticket that answer makes names the desktop app's account, as a
+// ticket made at RequestRelay does, so the unattended caller check can
+// vouch for it (UNATTENDED-CONTRACT.md).
+func TestThePunchFallbackTicketNamesTheDesktopAccount(t *testing.T) {
+	for _, path := range []struct {
+		name  string
+		punch func(srv *Server, target, token string, initiator *net.UDPAddr)
+	}{
+		{"over UDP", func(srv *Server, target, token string, initiator *net.UDPAddr) {
+			srv.handlePunchHoleRequest(&pb.PunchHoleRequest{Id: target, Token: token}, initiator)
+		}},
+		{"over TCP", func(srv *Server, target, token string, initiator *net.UDPAddr) {
+			srv.handlePunchHoleRequestTCP(&pb.PunchHoleRequest{Id: target, Token: token}, initiator)
+		}},
+		{"over UDP P2P-first", func(srv *Server, target, token string, initiator *net.UDPAddr) {
+			srv.cfg.P2PFirst = true
+			srv.handlePunchHoleRequest(&pb.PunchHoleRequest{Id: target, Token: token}, initiator)
+		}},
+		{"over TCP P2P-first", func(srv *Server, target, token string, initiator *net.UDPAddr) {
+			srv.cfg.P2PFirst = true
+			srv.handlePunchHoleRequestTCP(&pb.PunchHoleRequest{Id: target, Token: token}, initiator)
+		}},
+	} {
+		t.Run(path.name, func(t *testing.T) {
+			srv, database := newTestSignalServer(t, config.EnrollmentModeOpen)
+			srv.cfg.P2PFirst = false
+			srv.localIP.Store("198.51.100.20")
+			_, targetAddr := attachTestUDPPair(t, srv)
+			target := map[string]string{
+				"over UDP": "FALLBKUDP", "over TCP": "FALLBKTCP",
+				"over UDP P2P-first": "FALLBKUDPP", "over TCP P2P-first": "FALLBKTCPP",
+			}[path.name]
+			putOnlinePeer(srv, target, targetAddr.IP.String(), targetAddr.Port, peer.ConnUDP)
+			userID, token := signedInController(t, database, "fallback-"+strings.ReplaceAll(path.name, " ", "-"))
+			initiator := udpAddr("203.0.113.72", 51001+len(path.name))
+
+			path.punch(srv, target, token, initiator)
+			relayUUID := "punch-fallback-" + uuid.NewString()
+			srv.handleRelayResponseForward(&pb.RendezvousMessage{
+				Union: &pb.RendezvousMessage_RelayResponse{
+					RelayResponse: &pb.RelayResponse{
+						SocketAddr: cryptopkg.EncodeAddr(initiator),
+						Uuid:       relayUUID,
+						Union:      &pb.RelayResponse_Id{Id: target},
+					},
+				},
+			}, targetAddr)
+			if !relay.ClaimRelayPair(relayUUID) || !relay.ClaimRelayPair(relayUUID) {
+				t.Fatal("both sides claim the ticket")
+			}
+			pair, ok := relay.New(nil).Live(relayUUID)
+			if !ok || pair.Account != userID || pair.Target != target || pair.Initiator == panelWebRemoteInitiatorID || pair.ConsoleSession != "" {
+				t.Fatalf("live session %+v %v, want account %d to %s from the desktop app", pair, ok, userID, target)
+			}
+		})
 	}
 }

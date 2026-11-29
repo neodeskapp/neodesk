@@ -31,10 +31,11 @@ func TestSupportCallerNamesTheAccountOfAFreshBrowserSession(t *testing.T) {
 			"sess-nodate": {Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "console-1"},
 		}
 		p, ok := pairs[uuid]
+		p.CallerSecretHash = relay.CallerSecretHash("secret-of-" + uuid)
 		return p, ok
 	}
 	ask := func(device, session string) (int, string) {
-		return asConsole(t, srv, http.MethodPost, "/api/support/caller", `{"device_id":"`+device+`","session":"`+session+`"}`)
+		return asConsole(t, srv, http.MethodPost, "/api/support/caller", `{"device_id":"`+device+`","session":"`+session+`","secret":"secret-of-`+session+`"}`)
 	}
 	for _, c := range []struct {
 		device, session, want, why string
@@ -68,5 +69,34 @@ func TestSupportCallerNamesTheAccountOfAFreshBrowserSession(t *testing.T) {
 	if status, body := listenerCall(t, srv, http.MethodPost, "/api/support/caller", `{"device_id":"PEERAAA1","session":"sess-a"}`,
 		map[string]string{"X-API-Key": testAPIKey}); status != http.StatusNotFound {
 		t.Errorf("on the listener: %d %s, want 404", status, body)
+	}
+}
+
+// TestCallerChecksNeedTheCallerSecret: both caller routes refuse a relay
+// session presented without the caller secret signal handed its initiator,
+// or with a wrong one, before the claim: the real caller still gets in
+// after a wrong guess (security review).
+func TestCallerChecksNeedTheCallerSecret(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	now := time.Unix(1_800_000_000, 0)
+	srv.now = func() time.Time { return now }
+	srv.signinLiveFn = func(uuid string) (relay.LivePair, bool) {
+		return relay.LivePair{Initiator: webRemoteInitiator, Target: "PEERAAA1", Account: 5, ConsoleSession: "console-1",
+			CallerSecretHash: relay.CallerSecretHash("right-" + uuid), Since: now.Add(-time.Second)}, true
+	}
+	for _, route := range []string{"/api/support/caller", "/api/unattended/caller"} {
+		session := "s" + strings.ReplaceAll(route, "/", "-")
+		ask := func(secret string) (int, string) {
+			return asConsole(t, srv, http.MethodPost, route, `{"device_id":"PEERAAA1","session":"`+session+`","secret":"`+secret+`"}`)
+		}
+		if status, body := ask(""); status != http.StatusConflict || !strings.Contains(body, `"no_secret"`) {
+			t.Errorf("%s without a secret: %d %s, want 409 no_secret", route, status, body)
+		}
+		if status, body := ask("guessed"); status != http.StatusConflict || !strings.Contains(body, `"wrong_secret"`) {
+			t.Errorf("%s with a wrong secret: %d %s, want 409 wrong_secret", route, status, body)
+		}
+		if status, body := ask("right-" + session); status != http.StatusOK {
+			t.Errorf("%s with the secret after wrong guesses: %d %s, want 200", route, status, body)
+		}
 	}
 }

@@ -111,7 +111,7 @@ var fixedSteps = []fixedStep{
 	// group with an access list goes only with user.edit (L47).
 	{"node", "178 DELETE /api/device-groups/g-ops {} as operator", "L47"},
 	// The audit log after the steps of DE5, DE6, DGR2, DGR5, UM33, RV59
-	// and L47
+	// and L47, and with the access policy changes (A279)
 	{"node", "459 audit", "DE5, DE6, DGR2, DGR5, UM33, RV59, L47"},
 	// The scope check does not take bulk-delete for a device id: no lookup
 	// of a device of that name, and the made-up server's bulk-delete device

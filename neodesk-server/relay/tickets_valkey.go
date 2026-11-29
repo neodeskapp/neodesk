@@ -20,13 +20,14 @@ import (
 //
 // Keys, all under the store's prefix:
 //
-//	relay:t:<uuid>      hash {i, t, a, s, c}: the ticket and its claims.
+//	relay:t:<uuid>      hash {i, t, a, s, h, c}: the ticket, the hash of
+//	                    its caller secret and its claims.
 //	                    Expires at the ticket's expiry (PEXPIREAT), at most
 //	                    config.RelayPairTimeout after it was issued.
 //	relay:used:<uuid>   tombstone of a spent or revoked ticket, so the UUID
 //	                    can't be authorized again (replay). Expires when the
 //	                    ticket would have expired.
-//	relay:live:<uuid>   hash {i, t, a, s, since}: the running session.
+//	relay:live:<uuid>   hash {i, t, a, s, h, since}: the running session.
 //	                    Deleted by End; expires after liveMaxAge for a
 //	                    session whose end the relay never reported.
 //	relay:peer:<peer>   set of the UUIDs of a peer's tickets, for
@@ -123,18 +124,22 @@ local now = tonumber(tm[1]) * 1000 + math.floor(tonumber(tm[2]) / 1000)
 
 // authorizeScript issues a ticket. KEYS: ticket, used, peer set of the
 // initiator, peer set of the target. ARGV: initiator, target, account,
-// session, expiry (unix ms), uuid, channel. Returns 1 when issued or an
-// identical retry, 0 when refused.
+// session, expiry (unix ms), uuid, channel, caller secret hash. Returns 1
+// when issued or an identical retry (which replaces the hash), 0 when
+// refused.
 var authorizeScript = redis.NewScript(luaNow + `
 if redis.call('EXISTS', KEYS[2]) == 1 then return 0 end
 local cur = redis.call('HMGET', KEYS[1], 'i', 't', 'a', 's')
 if cur[1] then
-  if cur[1] == ARGV[1] and cur[2] == ARGV[2] and cur[3] == ARGV[3] and cur[4] == ARGV[4] then return 1 end
+  if cur[1] == ARGV[1] and cur[2] == ARGV[2] and cur[3] == ARGV[3] and cur[4] == ARGV[4] then
+    if ARGV[8] ~= '' then redis.call('HSET', KEYS[1], 'h', ARGV[8]) end
+    return 1
+  end
   return 0
 end
 local exp = tonumber(ARGV[5])
 if exp <= now then return 1 end
-redis.call('HSET', KEYS[1], 'i', ARGV[1], 't', ARGV[2], 'a', ARGV[3], 's', ARGV[4], 'c', 0)
+redis.call('HSET', KEYS[1], 'i', ARGV[1], 't', ARGV[2], 'a', ARGV[3], 's', ARGV[4], 'h', ARGV[8], 'c', 0)
 redis.call('PEXPIREAT', KEYS[1], exp)
 for k = 3, 4 do
   redis.call('SADD', KEYS[k], ARGV[6])
@@ -157,11 +162,11 @@ if c == 0 then
   return 1
 end
 ` + luaNow + `
-local f = redis.call('HMGET', KEYS[1], 'i', 't', 'a', 's')
+local f = redis.call('HMGET', KEYS[1], 'i', 't', 'a', 's', 'h')
 local ttl = redis.call('PTTL', KEYS[1])
 redis.call('DEL', KEYS[1])
 if ttl > 0 then redis.call('SET', KEYS[2], '1', 'PX', ttl) end
-redis.call('HSET', KEYS[3], 'i', f[1], 't', f[2], 'a', f[3], 's', f[4], 'since', now)
+redis.call('HSET', KEYS[3], 'i', f[1], 't', f[2], 'a', f[3], 's', f[4], 'h', f[5] or '', 'since', now)
 redis.call('PEXPIRE', KEYS[3], ARGV[1])
 return 1
 `)
@@ -214,7 +219,7 @@ func (s *ValkeyTickets) Authorize(ctx context.Context, t Ticket) error {
 	keys := []string{s.ticketKey(t.UUID), s.usedKey(t.UUID), s.peerKey(t.Initiator), s.peerKey(t.Target)}
 	issued, err := authorizeScript.Run(ctx, s.client, keys,
 		t.Initiator, t.Target, strconv.FormatInt(t.Account, 10), t.ConsoleSession,
-		expires.UnixMilli(), t.UUID, s.authChannel()).Int()
+		expires.UnixMilli(), t.UUID, s.authChannel(), t.CallerSecretHash).Int()
 	if err != nil {
 		return unavailable("authorize", err)
 	}
@@ -292,11 +297,12 @@ func (s *ValkeyTickets) Live(uuid string) (LivePair, bool) {
 	account, _ := strconv.ParseInt(f["a"], 10, 64)
 	since, _ := strconv.ParseInt(f["since"], 10, 64)
 	return LivePair{
-		Initiator:      f["i"],
-		Target:         f["t"],
-		Account:        account,
-		ConsoleSession: f["s"],
-		Since:          time.UnixMilli(since),
+		Initiator:        f["i"],
+		Target:           f["t"],
+		Account:          account,
+		ConsoleSession:   f["s"],
+		CallerSecretHash: f["h"],
+		Since:            time.UnixMilli(since),
 	}, true
 }
 

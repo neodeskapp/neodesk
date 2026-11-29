@@ -17,14 +17,15 @@ import (
 // true with the release that does.
 const desktopAppReadsPolicies = false
 
-// companionApplies are the settings, per group, that the receiver app (the
-// NeoDesk app installed with the receiver MSI) applies from GET
-// /api/nd/device-policy since neodesk-client#28: session approval, and
-// whether people at the computer can remove the app. It checks every five
-// minutes. It applies no other setting.
+// companionApplies are the settings, per group, that NeoDesk Companion
+// (installed with its MSI) applies from GET
+// /api/nd/device-policy: session approval and whether people at the
+// computer can remove the app since neodesk-client#28, and the accounts
+// that may connect without asking (A279), which the server's caller check
+// applies too. It checks every five minutes. It applies no other setting.
 var companionApplies = map[string][]string{
 	"connection": {"mode"},
-	"security":   {"allow_uninstall"},
+	"security":   {"allow_uninstall", "allowed_operators"},
 }
 
 // serverGroups are the groups the server applies itself (package policy,
@@ -55,7 +56,7 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 //	    server_value?, server_setting?: {label_key, href}}}}}
 //
 // device_app_applies is whether the full desktop app applies the group;
-// receiver_applies names the group's settings the receiver app applies
+// receiver_applies names the group's settings NeoDesk Companion applies
 // (companionApplies), [] for none. "none" is a setting without a rule:
 // each device keeps its own. Only
 // block_direct_p2p has a server-wide setting, the connection strategy:
