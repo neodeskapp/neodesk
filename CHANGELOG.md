@@ -69,6 +69,9 @@
 - METRICS_PUBLIC and METRICS_IP_ALLOWLIST let callers reach /metrics,
   /api/health/detail and /api/server/stats again. The API asked them
   for credentials before the metrics rules were checked.
+- Behind a trusted proxy the metrics rules check the forwarded client:
+  an allowlisted proxy address no longer lets every client read
+  /metrics, /api/health/detail and /api/server/stats.
 - A scrape no longer queries the database each time: the banned count
   is cached for 10 seconds.
 

@@ -301,10 +301,10 @@ func (s *Server) metricsGuard(h http.HandlerFunc) http.HandlerFunc {
 			h(w, r)
 			return
 		}
-		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if ip == "" {
-			ip = r.RemoteAddr
-		}
+		// The client as the API sees it (TRUST_PROXY and TRUSTED_PROXIES),
+		// as the outside gate does: behind a proxy its own address would
+		// let every client in
+		ip := s.remoteIP(r)
 		if len(allowlist) > 0 && ipInAllowlist(ip, allowlist) {
 			h(w, r)
 			return

@@ -243,3 +243,40 @@ func TestMetricsListenMovesMetricsOffTheAPIPort(t *testing.T) {
 		t.Errorf("/metrics on the listener from outside the allowlist = %d, want 401", rec.Code)
 	}
 }
+
+// Behind a trusted proxy the metrics rules check the forwarded client, as
+// the outside gate does: an allowlisted client gets in, the proxy's own
+// address does not let every client in, and an untrusted host cannot
+// claim an allowlisted address.
+func TestMetricsAllowlistBehindATrustedProxy(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.TrustProxy = true
+	nets, err := config.ParseTrustedProxies("10.0.0.5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.TrustedProxies = nets
+	cfg.MetricsAllowlist = "198.51.100.7,10.0.0.5"
+	database := testSetupDB(t)
+	defer database.Close()
+	srv := New(cfg, database, peer.NewMap(), nil, "1.0.0-test")
+	srv.SetMetrics(metrics.NewCollector())
+	h := srv.ListenerHandler()
+	for _, c := range []struct {
+		remote, forwarded string
+		want              int
+	}{
+		{"10.0.0.5:4000", "198.51.100.7", http.StatusOK},
+		{"10.0.0.5:4000", "203.0.113.9", http.StatusUnauthorized},
+		{"203.0.113.20:4000", "198.51.100.7", http.StatusUnauthorized},
+	} {
+		req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+		req.RemoteAddr = c.remote
+		req.Header.Set("X-Forwarded-For", c.forwarded)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("GET /metrics from %s for %s = %d, want %d", c.remote, c.forwarded, rec.Code, c.want)
+		}
+	}
+}
