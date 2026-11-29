@@ -2363,6 +2363,7 @@
         "action_advanced_config_saved": "Advanced settings saved",
         "action_alert_rule_created": "Alert rule created",
         "action_alert_rule_deleted": "Alert rule deleted",
+        "action_alert_rule_channels_changed": "Alert rule channels changed",
         "action_api_login_banned_device": "Client sign-in from a banned device",
         "action_api_login_blocked": "Client sign-in blocked",
         "action_api_login_failed": "Client sign-in failed",

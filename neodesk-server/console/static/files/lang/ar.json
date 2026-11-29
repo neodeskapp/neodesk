@@ -2362,6 +2362,7 @@
     "action_advanced_config_saved": "تم حفظ الإعدادات المتقدمة",
     "action_alert_rule_created": "تم إنشاء قاعدة تنبيه",
     "action_alert_rule_deleted": "تم حذف قاعدة تنبيه",
+    "action_alert_rule_channels_changed": "تم تغيير قنوات قاعدة تنبيه",
     "action_api_login_banned_device": "تسجيل دخول عميل من جهاز محظور",
     "action_api_login_blocked": "تم حظر تسجيل دخول عميل",
     "action_api_login_failed": "فشل تسجيل دخول عميل",

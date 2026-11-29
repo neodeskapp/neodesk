@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Gelişmiş ayarlar kaydedildi",
     "action_alert_rule_created": "Uyarı kuralı oluşturuldu",
     "action_alert_rule_deleted": "Uyarı kuralı silindi",
+    "action_alert_rule_channels_changed": "Uyarı kuralının kanalları değiştirildi",
     "action_api_login_banned_device": "Yasaklı cihazdan istemci oturum açma",
     "action_api_login_blocked": "İstemci oturum açması engellendi",
     "action_api_login_failed": "İstemci oturum açması başarısız",

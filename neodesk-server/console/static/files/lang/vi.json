@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Đã lưu cài đặt nâng cao",
     "action_alert_rule_created": "Đã tạo quy tắc cảnh báo",
     "action_alert_rule_deleted": "Đã xóa quy tắc cảnh báo",
+    "action_alert_rule_channels_changed": "Đã thay đổi kênh của quy tắc cảnh báo",
     "action_api_login_banned_device": "Máy khách đăng nhập từ thiết bị bị cấm",
     "action_api_login_blocked": "Đã chặn đăng nhập máy khách",
     "action_api_login_failed": "Máy khách đăng nhập thất bại",

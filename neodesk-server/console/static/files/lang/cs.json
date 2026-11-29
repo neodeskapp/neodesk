@@ -2355,6 +2355,7 @@
     "action_advanced_config_saved": "Pokročilá nastavení uložena",
     "action_alert_rule_created": "Pravidlo upozornění vytvořeno",
     "action_alert_rule_deleted": "Pravidlo upozornění smazáno",
+    "action_alert_rule_channels_changed": "Kanály pravidla upozornění změněny",
     "action_api_login_banned_device": "Přihlášení klienta ze zablokovaného zařízení",
     "action_api_login_blocked": "Přihlášení klienta zablokováno",
     "action_api_login_failed": "Přihlášení klienta selhalo",

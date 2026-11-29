@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Speciális beállítások mentve",
     "action_alert_rule_created": "Riasztási szabály létrehozva",
     "action_alert_rule_deleted": "Riasztási szabály törölve",
+    "action_alert_rule_channels_changed": "Riasztási szabály csatornái módosítva",
     "action_api_login_banned_device": "Kliensbejelentkezés tiltott eszközről",
     "action_api_login_blocked": "Kliensbejelentkezés letiltva",
     "action_api_login_failed": "Sikertelen kliensbejelentkezés",

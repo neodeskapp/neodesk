@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Розширені налаштування збережено",
     "action_alert_rule_created": "Правило сповіщень створено",
     "action_alert_rule_deleted": "Правило сповіщень видалено",
+    "action_alert_rule_channels_changed": "Змінено канали правила сповіщень",
     "action_api_login_banned_device": "Вхід клієнта із заблокованого пристрою",
     "action_api_login_blocked": "Вхід клієнта заблоковано",
     "action_api_login_failed": "Невдалий вхід клієнта",

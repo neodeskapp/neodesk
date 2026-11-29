@@ -2355,6 +2355,7 @@
     "action_advanced_config_saved": "高级设置已保存",
     "action_alert_rule_created": "告警规则已创建",
     "action_alert_rule_deleted": "告警规则已删除",
+    "action_alert_rule_channels_changed": "告警规则的渠道已更改",
     "action_api_login_banned_device": "客户端从已封禁的设备登录",
     "action_api_login_blocked": "客户端登录被阻止",
     "action_api_login_failed": "客户端登录失败",
