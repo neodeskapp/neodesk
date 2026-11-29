@@ -14,6 +14,10 @@ const (
 	StaleClient  = 30 * time.Minute
 )
 
+// sweepBatch is how many expired recordings of an organization one sweep
+// deletes at most; the next sweep, a minute later, goes on.
+var sweepBatch = 500
+
 // SweepResult is what a sweep did.
 type SweepResult struct {
 	// Interrupted are the recordings it ended because no piece came.
@@ -24,7 +28,7 @@ type SweepResult struct {
 
 // Sweep ends the recordings whose upload stopped (a closed tab, a
 // computer that went away) and deletes the recordings older than their
-// organization's retention.
+// organization's retention. A recording under a legal hold stays.
 func (s *Service) Sweep(ctx context.Context) (SweepResult, error) {
 	var out SweepResult
 	now := s.now()
@@ -61,13 +65,19 @@ func (s *Service) Sweep(ctx context.Context) (SweepResult, error) {
 			continue
 		}
 		cutoff := now.Add(-time.Duration(days) * 24 * time.Hour).UnixMilli()
-		old, err := s.query(ctx, `WHERE org_id = ? AND state <> ? AND started_ms < ? ORDER BY started_ms LIMIT 500`,
-			org, StateRecording, cutoff)
+		// Held recordings stay out of the query, not after its limit, so
+		// many of them can't keep the others from going
+		old, err := s.query(ctx, `WHERE org_id = ? AND state <> ? AND started_ms < ? AND `+notHeldSQL+` ORDER BY started_ms LIMIT ?`,
+			org, StateRecording, cutoff, sweepBatch)
 		if err != nil {
 			return out, err
 		}
 		for _, r := range old {
 			if err := s.Delete(ctx, r); err != nil {
+				// a hold set since the query keeps it
+				if err == ErrHeld {
+					continue
+				}
 				s.warn("Expired recording not deleted:", err.Error())
 				continue
 			}
