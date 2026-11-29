@@ -1,0 +1,154 @@
+# Prometheus alert rules for NeoDesk.
+#
+# Load this file through rule_files in prometheus.yml. The rules expect the
+# scrape jobs to be named neodesk-* (neodesk-server, neodesk-console,
+# neodesk-relay), as in prometheus.yml next to this file. If your jobs have
+# other names, change the job selector in NeoDeskTargetDown and
+# NeoDeskMemoryGrowth.
+
+groups:
+  - name: neodesk-availability
+    rules:
+      - alert: NeoDeskTargetDown
+        expr: up{job=~"neodesk.*"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NeoDesk target {{ $labels.instance }} is down"
+          description: >-
+            Prometheus has not been able to scrape {{ $labels.instance }}
+            (job {{ $labels.job }}) for 5 minutes. The process may be down, or
+            /metrics refuses the scrape (check METRICS_TOKEN or
+            METRICS_IP_ALLOWLIST).
+
+      - alert: NeoDeskDevicesDroppedOffline
+        expr: |
+          sum by (instance) (neodesk_peers_online)
+            < 0.75 * sum by (instance) (neodesk_peers_online offset 15m)
+          and
+          sum by (instance) (neodesk_peers_online offset 15m) >= 10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Many devices went offline on {{ $labels.instance }}"
+          description: >-
+            {{ $value }} devices are online on {{ $labels.instance }}, more than
+            25% fewer than 15 minutes ago. Check the signal ports, the network
+            in front of the server and recent restarts.
+
+  - name: neodesk-api
+    rules:
+      - alert: NeoDeskAPIErrorRate
+        expr: |
+          sum by (instance) (rate(neodesk_http_requests_total{status="5xx"}[5m]))
+            /
+          sum by (instance) (rate(neodesk_http_requests_total[5m]))
+            > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NeoDesk answers more than 5% of requests with server errors on {{ $labels.instance }}"
+          description: >-
+            {{ $value | humanizePercentage }} of the HTTP requests on
+            {{ $labels.instance }} ended with a 5xx status over the last 10
+            minutes. The API dashboard shows which routes fail; the server log
+            has the errors.
+
+      - alert: NeoDeskAPILatencyHigh
+        # Websockets, tunnels and streams stay open for minutes, so they are
+        # left out of the quantile.
+        expr: |
+          histogram_quantile(0.95,
+            sum by (instance, le) (
+              rate(neodesk_http_request_duration_seconds_bucket{route!~".*/(ws|tunnel|stream)/.*|.*/terminal"}[5m])
+            )
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NeoDesk API is slow on {{ $labels.instance }}"
+          description: >-
+            95% of requests on {{ $labels.instance }} take up to
+            {{ $value | humanizeDuration }}, more than 1 second, for the last 10
+            minutes. Look at the slowest routes on the API dashboard and the
+            database latency on the runtime dashboard.
+
+      - alert: NeoDeskClientAPIRateLimited
+        expr: sum by (instance, limit) (rate(neodesk_client_api_dropped_total[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NeoDesk turns away client API requests on {{ $labels.instance }}"
+          description: >-
+            The client API on {{ $labels.instance }} drops
+            {{ $value | humanize }} requests per second because of the
+            per-{{ $labels.limit }} rate limit. A misbehaving client or a scan
+            is the usual cause; many devices behind one address can also hit
+            the address limit.
+
+  - name: neodesk-relay
+    rules:
+      - alert: NeoDeskRelaySaturated
+        expr: sum by (instance) (rate(neodesk_bandwidth_throttle_hits_total[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Relay on {{ $labels.instance }} keeps hitting its bandwidth limit"
+          description: >-
+            The bandwidth limit slowed relay sessions on {{ $labels.instance }}
+            {{ $value | humanize }} times per second for the last 10 minutes.
+            Raise the limit, add a relay node, or check for a single session
+            using the whole line.
+
+      # NeoDesk exports no relay capacity, so a session limit has to come from
+      # you. To alert when a relay gets close to the sessions it can carry,
+      # set the number and remove the comment signs:
+      #
+      # - alert: NeoDeskRelaySaturated
+      #   expr: sum by (instance) (neodesk_relay_active_sessions) > 900
+      #   for: 10m
+      #   labels:
+      #     severity: warning
+      #   annotations:
+      #     summary: "Relay on {{ $labels.instance }} is close to its session capacity"
+      #     description: >-
+      #       {{ $value }} relay sessions are open on {{ $labels.instance }}.
+
+  - name: neodesk-resources
+    rules:
+      - alert: NeoDeskMemoryGrowth
+        expr: |
+          process_resident_memory_bytes{job=~"neodesk.*"}
+            > 1.5 * (process_resident_memory_bytes{job=~"neodesk.*"} offset 6h)
+          and
+          process_resident_memory_bytes{job=~"neodesk.*"} > 1073741824
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NeoDesk memory keeps growing on {{ $labels.instance }}"
+          description: >-
+            {{ $labels.instance }} uses {{ $value | humanize1024 }}B of RAM, more
+            than 1 GiB and over 50% more than 6 hours ago. If it keeps growing
+            without more devices or sessions, report it with the runtime
+            dashboard attached.
+
+  - name: neodesk-jobs
+    rules:
+      - alert: NeoDeskJobFailing
+        expr: neodesk_job_last_run_success == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "NeoDesk job {{ $labels.name }} fails on {{ $labels.instance }}"
+          description: >-
+            The last run of the background job {{ $labels.name }} on
+            {{ $labels.instance }} failed, and it has not succeeded since
+            for at least 30 minutes. The server log names the error.

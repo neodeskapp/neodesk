@@ -1,0 +1,78 @@
+# Prometheus scrape config for NeoDesk.
+#
+# Targets (see the NeoDesk metrics docs for every setting):
+#   server      /metrics on the API port, or on METRICS_LISTEN when set
+#               (the examples use 21130). The API port is 21114 by default
+#               and 21121 in the Docker image (-api-port 21121); there 21114
+#               only answers stock RustDesk clients.
+#   console     /metrics on the console port 3375 (the HTTPS port with TLS)
+#   relay node  /metrics on NODE_METRICS_PORT (off until set, example 21130)
+#
+# Every target asks for one of:
+#   - a bearer token: METRICS_TOKEN on the NeoDesk side, the same value in
+#     the file named by credentials_file below. This is what the jobs here use.
+#   - the scraper's IP in METRICS_IP_ALLOWLIST (IPs and CIDRs, comma
+#     separated). Then delete the authorization blocks below. Example for
+#     Prometheus on the same Docker network:
+#       METRICS_IP_ALLOWLIST=172.18.0.0/16
+#   - METRICS_PUBLIC=on, which opens /metrics to everyone. Only behind a
+#     firewall.
+#
+# The paths below are the ones the docker-compose.yml next to this folder
+# uses: this folder is mounted at /etc/prometheus and the token at
+# /run/secrets/metrics_token.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+rule_files:
+  - neodesk-alerts.yml
+
+# To send alerts somewhere, run an Alertmanager and point Prometheus at it:
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # NeoDesk server: signal, relay, API. The Docker image serves the API,
+  # and /metrics, on 21121; a server started without -api-port uses 21114.
+  # With METRICS_LISTEN=:21130 on the server, scrape neodesk:21130 instead.
+  - job_name: neodesk-server
+    metrics_path: /metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    static_configs:
+      - targets: ["neodesk:21121"]
+
+  # Web console. With HTTPS_ENABLED=true use scheme: https and the HTTPS
+  # port (5443 in the stock compose file), plus tls_config if the
+  # certificate is self-signed:
+  #   tls_config:
+  #     insecure_skip_verify: true
+  - job_name: neodesk-console
+    metrics_path: /metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    static_configs:
+      - targets: ["neodesk:3375"]
+
+  # Relay nodes (MODE=node with NODE_METRICS_PORT=21130). List them in
+  # targets/relay-nodes.yml; Prometheus picks up changes to that file
+  # without a restart. The file ships empty, so nothing is scraped until
+  # you add a node.
+  - job_name: neodesk-relay
+    metrics_path: /metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    file_sd_configs:
+      - files:
+          - targets/relay-nodes.yml
