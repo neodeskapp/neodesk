@@ -1,148 +1,116 @@
-// Package metrics provides Prometheus-compatible metrics exposition.
-// Implements the text exposition format without external dependencies.
-// Endpoint: GET /metrics
+// Package metrics is the server's Prometheus exposition, built on
+// prometheus/client_golang. Each process target (the server's API, the
+// console, a relay node) has its own Collector with its own registry.
+//
+// A Collector always has neodesk_uptime_seconds and neodesk_build_info.
+// The groups of Settings add the rest: go_* and process_* (Runtime), and
+// the recorders of the other groups, which are nil while their group is
+// off. Every recorder method is safe to call on nil, so the code that
+// records does not check the switches.
 package metrics
 
 import (
-	"fmt"
 	"io"
-	"runtime"
-	"sync/atomic"
+	"net/http"
+	"sync"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/prometheus/common/expfmt"
 )
 
-// Collector gathers metrics from all server components.
+// Settings say which groups of metrics a Collector has.
+type Settings struct {
+	Runtime    bool // go_* and process_*
+	HTTP       bool // neodesk_http_*
+	Rendezvous bool // neodesk_rendezvous_*
+	Relay      bool // neodesk_relay_bytes_total, neodesk_relay_session_duration_seconds
+	DB         bool // neodesk_db_*
+	Auth       bool // neodesk_auth_*
+	Events     bool // neodesk_events_*
+	Jobs       bool // neodesk_job_*
+	// HTTPBuckets are the bounds of the HTTP latency histogram (seconds);
+	// nil is DefaultHTTPBuckets.
+	HTTPBuckets []float64
+	// Version is the build's version, the label of neodesk_build_info.
+	Version string
+}
+
+// DefaultHTTPBuckets are the HTTP latency buckets without a setting.
+var DefaultHTTPBuckets = prometheus.DefBuckets
+
+// AllOn are Settings with every group on: the default.
+func AllOn() Settings {
+	return Settings{Runtime: true, HTTP: true, Rendezvous: true, Relay: true, DB: true, Auth: true, Events: true, Jobs: true}
+}
+
+// Collector is the metrics of one target.
 type Collector struct {
 	startTime time.Time
+	settings  Settings
+	reg       *prometheus.Registry
 
-	// Counters (monotonically increasing)
-	TotalRegistrations atomic.Int64
-	TotalExpired       atomic.Int64
-	TotalRelaySessions atomic.Int64
-	ThrottleHits       atomic.Int64
-	AuditEvents        atomic.Int64
-	// Client API calls (heartbeat, sysinfo) refused by the address's or
-	// the device's rate limit
-	ClientAPIDropsAddress atomic.Int64
-	ClientAPIDropsDevice  atomic.Int64
-
-	// Gauges (current values) - set by periodic collection
-	PeersTotal    atomic.Int64
-	PeersOnline   atomic.Int64
-	PeersDegraded atomic.Int64
-	PeersCritical atomic.Int64
-	PeersOffline  atomic.Int64
-	PeersBanned   atomic.Int64
-	PeersUDP      atomic.Int64
-	PeersTCP      atomic.Int64
-	PeersWS       atomic.Int64
-
-	RelayActiveSessions  atomic.Int64
-	BlocklistCount       atomic.Int64
-	EventSubscribers     atomic.Int64
-	BillingPendingRelays atomic.Int64
-	Goroutines           atomic.Int64
-	MemAllocBytes        atomic.Int64
-	MemSysBytes          atomic.Int64
+	serverOnce sync.Once
+	server     *serverCollector
+	// ClientAPIDropsAddress and ClientAPIDropsDevice count client API
+	// calls (heartbeat, sysinfo) refused by the address's or the device's
+	// rate limit: neodesk_client_api_dropped_total.
+	ClientAPIDropsAddress atomicCounter
+	ClientAPIDropsDevice  atomicCounter
 }
 
-// NewCollector creates a new metrics collector.
-func NewCollector() *Collector {
-	return &Collector{
-		startTime: time.Now(),
+// New returns a Collector with the groups that s switches on.
+func New(s Settings) *Collector {
+	c := &Collector{startTime: time.Now(), settings: s, reg: prometheus.NewRegistry()}
+	c.reg.MustRegister(prometheus.NewGaugeFunc(prometheus.GaugeOpts{
+		Name: "neodesk_uptime_seconds",
+		Help: "Server uptime in seconds",
+	}, func() float64 { return time.Since(c.startTime).Seconds() }))
+	version := s.Version
+	if version == "" {
+		version = "unknown"
 	}
+	info := prometheus.NewGauge(prometheus.GaugeOpts{
+		Name:        "neodesk_build_info",
+		Help:        "The running NeoDesk build; always 1",
+		ConstLabels: prometheus.Labels{"version": version},
+	})
+	info.Set(1)
+	c.reg.MustRegister(info)
+	if s.Runtime {
+		c.reg.MustRegister(
+			collectors.NewGoCollector(),
+			collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
+		)
+	}
+	return c
 }
 
-// WritePrometheus writes all metrics in Prometheus text exposition format.
-func (c *Collector) WritePrometheus(w io.Writer) {
-	// Runtime metrics
-	var mem runtime.MemStats
-	runtime.ReadMemStats(&mem)
-	c.Goroutines.Store(int64(runtime.NumGoroutine()))
-	c.MemAllocBytes.Store(int64(mem.Alloc))
-	c.MemSysBytes.Store(int64(mem.Sys))
+// NewCollector returns a Collector with every group on.
+func NewCollector() *Collector { return New(AllOn()) }
 
-	// Process info
-	writeGauge(w, "neodesk_uptime_seconds", "Server uptime in seconds",
-		time.Since(c.startTime).Seconds())
+// Settings returns the groups the Collector was made with.
+func (c *Collector) Settings() Settings { return c.settings }
 
-	// Peer gauges
-	writeGaugeInt(w, "neodesk_peers_total", "Total registered peers",
-		c.PeersTotal.Load())
-	writeGaugeInt(w, "neodesk_peers_online", "Currently online peers",
-		c.PeersOnline.Load())
-	writeGaugeInt(w, "neodesk_peers_degraded", "Peers in degraded state",
-		c.PeersDegraded.Load())
-	writeGaugeInt(w, "neodesk_peers_critical", "Peers in critical state",
-		c.PeersCritical.Load())
-	writeGaugeInt(w, "neodesk_peers_offline", "Peers in offline state",
-		c.PeersOffline.Load())
-	writeGaugeInt(w, "neodesk_peers_banned", "Banned peers",
-		c.PeersBanned.Load())
+// Registry is the Collector's registry, for collectors of other packages.
+func (c *Collector) Registry() *prometheus.Registry { return c.reg }
 
-	// Transport breakdown
-	writeGaugeInt(w, "neodesk_peers_udp", "Peers connected via UDP",
-		c.PeersUDP.Load())
-	writeGaugeInt(w, "neodesk_peers_tcp", "Peers connected via TCP",
-		c.PeersTCP.Load())
-	writeGaugeInt(w, "neodesk_peers_ws", "Peers connected via WebSocket",
-		c.PeersWS.Load())
-
-	// Registration counters
-	writeCounter(w, "neodesk_registrations_total", "Total peer registrations",
-		c.TotalRegistrations.Load())
-	writeCounter(w, "neodesk_expired_total", "Total expired peers",
-		c.TotalExpired.Load())
-
-	// Relay metrics
-	writeGaugeInt(w, "neodesk_relay_active_sessions", "Active relay sessions",
-		c.RelayActiveSessions.Load())
-	writeCounter(w, "neodesk_relay_sessions_total", "Total relay sessions",
-		c.TotalRelaySessions.Load())
-	writeCounter(w, "neodesk_bandwidth_throttle_hits_total", "Bandwidth throttle events",
-		c.ThrottleHits.Load())
-
-	// Security
-	writeGaugeInt(w, "neodesk_blocklist_entries", "Blocklist entry count",
-		c.BlocklistCount.Load())
-
-	// Events
-	writeGaugeInt(w, "neodesk_event_subscribers", "Active WebSocket event subscribers",
-		c.EventSubscribers.Load())
-	writeCounter(w, "neodesk_audit_events_total", "Total audit events logged",
-		c.AuditEvents.Load())
-
-	fmt.Fprintf(w, "# HELP neodesk_client_api_dropped_total Client API calls (heartbeat, sysinfo) refused by a rate limit\n")
-	fmt.Fprintf(w, "# TYPE neodesk_client_api_dropped_total counter\n")
-	fmt.Fprintf(w, "neodesk_client_api_dropped_total{limit=\"address\"} %d\n", c.ClientAPIDropsAddress.Load())
-	fmt.Fprintf(w, "neodesk_client_api_dropped_total{limit=\"device\"} %d\n", c.ClientAPIDropsDevice.Load())
-
-	writeGaugeInt(w, "neodesk_billing_pending_relays", "Billing relay UUIDs awaiting pairing",
-		c.BillingPendingRelays.Load())
-
-	// Go runtime
-	writeGaugeInt(w, "neodesk_goroutines", "Number of goroutines",
-		c.Goroutines.Load())
-	writeGaugeInt(w, "neodesk_memory_alloc_bytes", "Memory allocated (bytes)",
-		c.MemAllocBytes.Load())
-	writeGaugeInt(w, "neodesk_memory_sys_bytes", "Memory obtained from OS (bytes)",
-		c.MemSysBytes.Load())
+// Handler serves the metrics in the Prometheus text format. It does not
+// check who asks: the callers put their access rules in front of it.
+func (c *Collector) Handler() http.Handler {
+	return promhttp.HandlerFor(c.reg, promhttp.HandlerOpts{ErrorHandling: promhttp.ContinueOnError})
 }
 
-func writeGauge(w io.Writer, name, help string, value float64) {
-	fmt.Fprintf(w, "# HELP %s %s\n", name, help)
-	fmt.Fprintf(w, "# TYPE %s gauge\n", name)
-	fmt.Fprintf(w, "%s %g\n", name, value)
-}
-
-func writeGaugeInt(w io.Writer, name, help string, value int64) {
-	fmt.Fprintf(w, "# HELP %s %s\n", name, help)
-	fmt.Fprintf(w, "# TYPE %s gauge\n", name)
-	fmt.Fprintf(w, "%s %d\n", name, value)
-}
-
-func writeCounter(w io.Writer, name, help string, value int64) {
-	fmt.Fprintf(w, "# HELP %s %s\n", name, help)
-	fmt.Fprintf(w, "# TYPE %s counter\n", name)
-	fmt.Fprintf(w, "%s %d\n", name, value)
+// WritePrometheus writes every metric in the Prometheus text format.
+func (c *Collector) WritePrometheus(w io.Writer) error {
+	families, err := c.reg.Gather()
+	enc := expfmt.NewEncoder(w, expfmt.NewFormat(expfmt.TypeTextPlain))
+	for _, f := range families {
+		if encErr := enc.Encode(f); encErr != nil {
+			return encErr
+		}
+	}
+	return err
 }

@@ -113,6 +113,7 @@ type Server struct {
 	joinUnproved unprovedAudit
 	eventBus     *eventsModule.Bus
 	metrics      *metrics.Collector
+	banned       bannedCount // the banned count of the metrics (metricsState)
 	jwtManager   *auth.JWTManager
 	loginLimiter *ratelimit.IPLimiter
 	// heartbeatLimiter is the ceiling per source address of the client
@@ -312,7 +313,7 @@ func (s *Server) metricsGuard(h http.HandlerFunc) http.HandlerFunc {
 		}
 		// Fall back to standard auth middleware (JWT / API key), for a
 		// caller that holds metrics.view.
-		s.authMiddleware(s.requirePermission(auth.PermMetricsView, h)).ServeHTTP(w, r)
+		s.authMiddlewareStrict(s.requirePermission(auth.PermMetricsView, h)).ServeHTTP(w, r)
 	}
 }
 
@@ -362,9 +363,13 @@ func (s *Server) SetReadiness(ready func() (bool, string)) {
 	}
 }
 
-// SetMetrics sets the Prometheus metrics collector.
+// SetMetrics sets the Prometheus metrics collector. The server's gauges
+// are read from this server on every scrape (metricsState).
 func (s *Server) SetMetrics(m *metrics.Collector) {
 	s.metrics = m
+	if m != nil {
+		m.SetServerState(s.metricsState)
+	}
 }
 
 // SetJWTManager sets the JWT manager for auth.
@@ -876,7 +881,10 @@ func (s *Server) routes() *http.ServeMux {
 	// Prometheus metrics. Gated via H-03 — see handleMetrics for the actual
 	// IP-allowlist / auth check. We register a wrapper here that enforces the
 	// policy before any metric data is exposed.
-	mux.HandleFunc("GET /metrics", s.metricsGuard(s.handleMetrics))
+	// Without a collector (METRICS_ENABLED=off) /metrics is not found.
+	if s.metrics != nil {
+		mux.HandleFunc("GET /metrics", s.metricsGuard(s.handleMetrics))
+	}
 
 	// Catch-all: return JSON 404 for unmatched routes.
 	// Go's default ServeMux returns HTML which breaks RustDesk (Dart) client parsing.
@@ -2469,78 +2477,90 @@ func (s *Server) handleAuditEvents(w http.ResponseWriter, r *http.Request) {
 
 // --- Metrics Handler ---
 
-// handleMetrics serves Prometheus text exposition format metrics.
+// handleMetrics serves the Prometheus metrics. metricsGuard checks the
+// caller first.
 // GET /metrics
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	if s.metrics == nil {
 		http.Error(w, "metrics not available", http.StatusServiceUnavailable)
 		return
 	}
+	s.metrics.Handler().ServeHTTP(w, r)
+}
 
-	// Refresh gauge values from current state
+// bannedCountTTL is how long a scrape reuses the banned count from the
+// database: a scrape does not query the database each time.
+const bannedCountTTL = 10 * time.Second
+
+// bannedCount is the cached number of banned devices in the database.
+type bannedCount struct {
+	mu    sync.Mutex
+	at    time.Time
+	value int64
+	ok    bool
+}
+
+// metricsState reads the server's gauges and counters for a scrape: the
+// device map's counts in one pass (no copy of the devices) and the banned
+// count of the database at most every bannedCountTTL.
+func (s *Server) metricsState() metrics.ServerState {
+	var st metrics.ServerState
 	if s.peers != nil {
-		peerStats := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
-		snap := s.peers.GetAllSnapshots(
-			config.DegradedThreshold,
-			config.CriticalThreshold,
-		)
-		var online, degraded, critical, offline int64
-		for _, p := range snap {
-			switch p.Status {
-			case peer.StatusOnline:
-				online++
-			case peer.StatusDegraded:
-				degraded++
-			case peer.StatusCritical:
-				critical++
-			default:
-				offline++
-			}
+		ps := s.peers.GetStats(config.DegradedThreshold, config.CriticalThreshold)
+		st.PeersTotal = int64(ps.Total)
+		st.PeersOnline = int64(ps.Online)
+		st.PeersDegraded = int64(ps.Degraded)
+		st.PeersCritical = int64(ps.Critical)
+		st.PeersOffline = int64(ps.Total - ps.Online - ps.Degraded - ps.Critical)
+		st.PeersUDP = int64(ps.UDP)
+		st.PeersTCP = int64(ps.TCP)
+		st.PeersWS = int64(ps.WS)
+		st.PeersBanned = int64(ps.Banned)
+		if n, ok := s.cachedBannedCount(); ok {
+			st.PeersBanned = n
 		}
-		s.metrics.PeersTotal.Store(int64(len(snap)))
-		s.metrics.PeersOnline.Store(online)
-		s.metrics.PeersDegraded.Store(degraded)
-		s.metrics.PeersCritical.Store(critical)
-		s.metrics.PeersOffline.Store(offline)
-		s.metrics.PeersUDP.Store(int64(peerStats.UDP))
-		s.metrics.PeersTCP.Store(int64(peerStats.TCP))
-		s.metrics.PeersWS.Store(int64(peerStats.WS))
-		banned := int64(peerStats.Banned)
-		if n, err := s.db.GetBannedPeerCount(); err == nil {
-			banned = int64(n)
-		}
-		s.metrics.PeersBanned.Store(banned)
-		s.metrics.TotalRegistrations.Store(s.peers.TotalRegistrations())
-		s.metrics.TotalExpired.Store(s.peers.TotalExpired())
+		st.Registrations = s.peers.TotalRegistrations()
+		st.Expired = s.peers.TotalExpired()
 	}
-
 	if s.bwLimiter != nil {
-		s.metrics.ThrottleHits.Store(s.bwLimiter.Stats().ThrottleHits)
+		st.ThrottleHits = s.bwLimiter.Stats().ThrottleHits
 	}
-
 	if s.auditLog != nil {
-		s.metrics.AuditEvents.Store(s.auditLog.Logged())
+		st.AuditEvents = s.auditLog.Logged()
 	}
-
 	if s.relay != nil {
-		s.metrics.RelayActiveSessions.Store(s.relay.ActiveSessions.Load())
-		s.metrics.TotalRelaySessions.Store(s.relay.TotalRelayed.Load())
+		st.RelayActiveSessions = s.relay.ActiveSessions.Load()
+		st.RelaySessions = s.relay.TotalRelayed.Load()
 	}
-
 	if s.billing != nil {
-		s.metrics.BillingPendingRelays.Store(int64(s.billing.PendingRelayCount()))
+		st.BillingPendingRelays = int64(s.billing.PendingRelayCount())
 	}
-
 	if s.blocklist != nil {
-		s.metrics.BlocklistCount.Store(int64(s.blocklist.Count()))
+		st.BlocklistEntries = int64(s.blocklist.Count())
 	}
-
 	if s.eventBus != nil {
-		s.metrics.EventSubscribers.Store(int64(s.eventBus.Count()))
+		st.EventSubscribers = int64(s.eventBus.Count())
 	}
+	return st
+}
 
-	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-	s.metrics.WritePrometheus(w)
+// cachedBannedCount is the database's banned count, queried at most every
+// bannedCountTTL; ok is false while the database has not answered.
+func (s *Server) cachedBannedCount() (int64, bool) {
+	if s.db == nil {
+		return 0, false
+	}
+	c := &s.banned
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.at.IsZero() && time.Since(c.at) < bannedCountTTL {
+		return c.value, c.ok
+	}
+	c.at = time.Now()
+	if n, err := s.db.GetBannedPeerCount(); err == nil {
+		c.value, c.ok = int64(n), true
+	}
+	return c.value, c.ok
 }
 
 // --- WebSocket Events Handler ---

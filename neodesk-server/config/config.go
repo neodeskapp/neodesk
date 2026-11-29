@@ -5,6 +5,7 @@ package config
 import (
 	"fmt"
 	"log"
+	"math"
 	"net"
 	"net/url"
 	"os"
@@ -174,6 +175,31 @@ type Config struct {
 	MetricsAllowlist string
 	MetricsPublic    bool
 
+	// Prometheus metrics (metrics package). MetricsEnabled is the master
+	// switch of every /metrics endpoint (METRICS_ENABLED); the others
+	// switch one group of metrics each and are on by default.
+	MetricsEnabled    bool // METRICS_ENABLED
+	MetricsRuntime    bool // METRICS_RUNTIME: go_* and process_*
+	MetricsHTTP       bool // METRICS_HTTP: neodesk_http_*
+	MetricsRendezvous bool // METRICS_RENDEZVOUS: neodesk_rendezvous_*
+	MetricsRelay      bool // METRICS_RELAY: relay bytes and session lengths
+	MetricsDB         bool // METRICS_DB: neodesk_db_*
+	MetricsAuth       bool // METRICS_AUTH: neodesk_auth_*
+	MetricsEvents     bool // METRICS_EVENTS: neodesk_events_*
+	MetricsJobs       bool // METRICS_JOBS: neodesk_job_*
+	MetricsConsole    bool // METRICS_CONSOLE: the console's own /metrics
+	// MetricsHTTPBuckets is METRICS_HTTP_BUCKETS: the bounds (seconds) of
+	// the HTTP latency histogram, comma separated; empty is the default
+	// (GetMetricsHTTPBuckets).
+	MetricsHTTPBuckets string
+	// MetricsListen is METRICS_LISTEN: host:port, :port or port of a
+	// listener that serves the server's /metrics instead of the API port.
+	// Empty: /metrics stays on the API port.
+	MetricsListen string
+	// MetricsToken is METRICS_TOKEN: a bearer token every metrics endpoint
+	// accepts besides the allowlist and API keys. Empty: none.
+	MetricsToken string
+
 	// TLS for signal/relay/api (Phase 3 + Phase 21)
 	TLSSignal bool // Enable TLS on TCP signal (:21116) and WS signal (:21118)
 	TLSRelay  bool // Enable TLS on TCP relay (:21117) and WS relay (:21119)
@@ -307,6 +333,16 @@ func DefaultConfig() *Config {
 	panelCIDRs, _ := ParseTrustedProxies(DefaultPanelSignalProxyCIDRs)
 	return &Config{
 		SignalPort:                21116,
+		MetricsEnabled:            true,
+		MetricsRuntime:            true,
+		MetricsHTTP:               true,
+		MetricsRendezvous:         true,
+		MetricsRelay:              true,
+		MetricsDB:                 true,
+		MetricsAuth:               true,
+		MetricsEvents:             true,
+		MetricsJobs:               true,
+		MetricsConsole:            true,
 		RelayPort:                 21117,
 		APIPort:                   DefaultAPIPort,
 		Mode:                      "all",
@@ -583,6 +619,25 @@ func (c *Config) LoadEnv() {
 		c.MetricsAllowlist = v
 	}
 	readSwitch("METRICS_PUBLIC", &c.MetricsPublic)
+	readSwitch("METRICS_ENABLED", &c.MetricsEnabled)
+	readSwitch("METRICS_RUNTIME", &c.MetricsRuntime)
+	readSwitch("METRICS_HTTP", &c.MetricsHTTP)
+	readSwitch("METRICS_RENDEZVOUS", &c.MetricsRendezvous)
+	readSwitch("METRICS_RELAY", &c.MetricsRelay)
+	readSwitch("METRICS_DB", &c.MetricsDB)
+	readSwitch("METRICS_AUTH", &c.MetricsAuth)
+	readSwitch("METRICS_EVENTS", &c.MetricsEvents)
+	readSwitch("METRICS_JOBS", &c.MetricsJobs)
+	readSwitch("METRICS_CONSOLE", &c.MetricsConsole)
+	if v, ok := os.LookupEnv("METRICS_HTTP_BUCKETS"); ok {
+		c.MetricsHTTPBuckets = strings.TrimSpace(v)
+	}
+	if v, ok := os.LookupEnv("METRICS_LISTEN"); ok {
+		c.MetricsListen = strings.TrimSpace(v)
+	}
+	if v, ok := os.LookupEnv("METRICS_TOKEN"); ok {
+		c.MetricsToken = strings.TrimSpace(v)
+	}
 	readSwitch("TLS_SIGNAL", &c.TLSSignal)
 	readSwitch("TLS_RELAY", &c.TLSRelay)
 	readSwitch("TLS_API", &c.TLSApi)
@@ -856,6 +911,65 @@ func (c *Config) GetMetricsAllowlist() []string {
 		}
 	}
 	return result
+}
+
+// DefaultMetricsHTTPBuckets are the bounds (seconds) of the HTTP latency
+// histogram without METRICS_HTTP_BUCKETS: Prometheus' default buckets.
+var DefaultMetricsHTTPBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10}
+
+// GetMetricsHTTPBuckets returns the bounds of the HTTP latency histogram:
+// METRICS_HTTP_BUCKETS, or the default when it is empty or not a list of
+// positive, ascending numbers (logged).
+func (c *Config) GetMetricsHTTPBuckets() []float64 {
+	buckets, err := ParseMetricsBuckets(c.MetricsHTTPBuckets)
+	if err != nil {
+		log.Printf("[config] METRICS_HTTP_BUCKETS=%q: %v; the default buckets apply", c.MetricsHTTPBuckets, err)
+		return append([]float64(nil), DefaultMetricsHTTPBuckets...)
+	}
+	if buckets == nil {
+		return append([]float64(nil), DefaultMetricsHTTPBuckets...)
+	}
+	return buckets
+}
+
+// ParseMetricsBuckets reads a comma separated list of histogram bounds in
+// seconds. Empty gives nil. Every bound has to be a positive number and
+// larger than the one before.
+func ParseMetricsBuckets(v string) ([]float64, error) {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return nil, nil
+	}
+	var out []float64
+	for _, part := range strings.Split(v, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		f, err := strconv.ParseFloat(part, 64)
+		if err != nil || f <= 0 || math.IsInf(f, 0) || math.IsNaN(f) {
+			return nil, fmt.Errorf("%q is not a positive number of seconds", part)
+		}
+		if len(out) > 0 && f <= out[len(out)-1] {
+			return nil, fmt.Errorf("%v does not come after %v: list the bounds in ascending order", f, out[len(out)-1])
+		}
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+// MetricsListenAddr is the address of the separate metrics listener
+// (METRICS_LISTEN), "" when there is none. A bare port listens on every
+// address.
+func (c *Config) MetricsListenAddr() string {
+	v := strings.TrimSpace(c.MetricsListen)
+	if v == "" {
+		return ""
+	}
+	if _, err := strconv.Atoi(v); err == nil {
+		return ":" + v
+	}
+	return v
 }
 
 // HasTLSCert returns true if both TLS certificate and key files are configured.
