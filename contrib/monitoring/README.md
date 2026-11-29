@@ -60,8 +60,9 @@ one of the compose files in `install/`.
    docker inspect neodesk --format '{{range $k, $v := .NetworkSettings.Networks}}{{println $k}}{{end}}'
    ```
 
-   The install script's stack uses `docker_neodesk-net`; a stack started
-   from `install/` in the repository uses `install_neodesk-net`.
+   The install script's stack uses `docker_neodesk-net`. In the
+   repository's `install/` folder, `docker-compose.quick.single.yml` makes
+   `install_neodesk-net` and `docker-compose.single.yml` makes `neodesk-net`.
 
 4. Start it:
 

@@ -75,11 +75,7 @@
           "uid": "${datasource}"
         },
         "definition": "label_values(neodesk_build_info, instance)",
-        "query": {
-          "query": "label_values(neodesk_build_info, instance)",
-          "refId": "PrometheusVariableQueryEditor-VariableQuery",
-          "qryType": 1
-        },
+        "query": "label_values(neodesk_build_info, instance)",
         "current": {},
         "hide": 0,
         "refresh": 2,
@@ -561,7 +557,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "go_gc_duration_seconds{instance=~\"$instance\", quantile=\"1\"}",
+          "expr": "go_gc_duration_seconds{instance=~\"$instance\", quantile=~\"1|1.0\"}",
           "legendFormat": "{{instance}} longest",
           "refId": "B",
           "range": true,
