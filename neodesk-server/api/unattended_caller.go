@@ -24,7 +24,7 @@ import (
 //
 // The relay session is the anchor, as for quick support callers: signal
 // names the account on the ticket (the console's browser viewer with its
-// console session, or a desktop app signed in with a client session
+// console session, or NeoDesk Desktop signed in with a client session
 // token), the relay pairs exactly two sides on it, and a spent uuid is
 // never issued again. One claim per uuid is shared with the quick support
 // route, so a session is vouched once, whichever route asks.
@@ -99,7 +99,7 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 			via = viaConsole
 		}
 	default:
-		// A desktop app signed in to NeoDesk: signal took the account
+		// NeoDesk Desktop signed in to NeoDesk: signal took the account
 		// from its client session token
 		via = viaDesktop
 	}

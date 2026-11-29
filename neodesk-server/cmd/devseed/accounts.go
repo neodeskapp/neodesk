@@ -122,7 +122,7 @@ func makeAccounts(ctx context.Context, db *database, svc *authn.Service, passwor
 // issueTokens issues the device tokens, as the console issues them for a
 // device it admitted (IssueDeviceToken, held by no account and without an
 // expiry), and the operator token of the owner's account, as the console
-// issues it when a desktop client signs in as an operator
+// issues it when NeoDesk Desktop signs in as an operator
 // (GenerateSignInToken, valid for API_TOKEN_EXPIRY_DAYS (7) days). Each is
 // 64 hex characters, stored as its SHA-256 only. A token file that exists
 // is kept. A token is written only to its file (mode 0600), never printed.

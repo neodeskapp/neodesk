@@ -1,8 +1,8 @@
 // Package ndapi is the device API of the console under /api/nd
-// (routes/bd-api.routes.js): the routes the NeoDesk agent and the
-// desktop client call. Devices register and send heartbeats, ask for
+// (routes/bd-api.routes.js): the routes the NeoDesk agent and
+// NeoDesk Desktop call. Devices register and send heartbeats, ask for
 // relay sessions to another device and look at the devices online, raise
-// help requests and chat; the desktop client in operator mode lists the
+// help requests and chat; NeoDesk Desktop in operator mode lists the
 // devices, the help requests and its own sessions; the web app's
 // notification bell lists help requests and registrations to approve.
 //

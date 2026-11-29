@@ -1,6 +1,6 @@
 <!--
-  Help requests (/help-requests): someone pressed the help button in the
-  desktop app. The table lists them (waiting and accepted first by
+  Help requests (/help-requests): someone pressed the help button in
+  NeoDesk Desktop. The table lists them (waiting and accepted first by
   default); an operator accepts one, connects and marks it resolved. A
   click on a row opens the device panel. Beside the table: requests by
   status (each part filters the table) and opened/resolved per day.

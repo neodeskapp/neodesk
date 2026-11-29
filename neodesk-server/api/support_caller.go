@@ -9,7 +9,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
 
-// Quick support callers (A271): the quick support app lets the person
+// Quick support callers (A271): the Companion lets the person
 // accept a connection by click only when the server vouches that the
 // connection is a signed-in helper's browser viewer. The app asks the
 // console with its session token (POST /api/support/session/caller, wire

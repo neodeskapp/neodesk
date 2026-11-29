@@ -1,7 +1,7 @@
 // Package brandmode names the server's branding mode and where it is
 // stored. The mode is one setting for the whole server, and both branding
 // stores obey it: the console's appearance (console/branding) and the
-// client branding the API server sends to desktop clients (api).
+// client branding the API server sends to the NeoDesk apps (api).
 //
 // The mode is the row "branding_mode" of server_config, the table both
 // sides read. See console/branding/storage.md.

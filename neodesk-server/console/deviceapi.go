@@ -12,7 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/listen"
 )
 
-// The NeoDesk app's calls to the server's API that arrive at the console's
+// The NeoDesk apps' calls to the server's API that arrive at the console's
 // port. An app installed with API=https://<console host> (the console behind
 // a TLS proxy) sends every call there instead of the API port. The console
 // answers most of them itself: sign-in, address book, plain heartbeats and
@@ -114,7 +114,7 @@ func (s *Server) newDeviceAPI() {
 	})
 }
 
-// serveDeviceAPI answers a call of the NeoDesk app that only the server's
+// serveDeviceAPI answers a call of a NeoDesk app that only the server's
 // API can answer with the API, and returns false for any other request.
 func (s *Server) serveDeviceAPI(w http.ResponseWriter, r *http.Request) bool {
 	if s.net.deviceAPI == nil || !forDeviceAPI(r) {

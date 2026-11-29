@@ -14,7 +14,7 @@ import (
 )
 
 // Help requests live on the API server. A device raises one here (newer
-// agents do it over CDAP); the desktop client in operator mode lists,
+// agents do it over CDAP); NeoDesk Desktop in operator mode lists,
 // accepts and resolves them. The API server publishes each change on its
 // event bus, which package statuspush passes to the browsers and the
 // help request mail job reads; nothing here adds to that.

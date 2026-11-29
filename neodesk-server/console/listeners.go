@@ -45,7 +45,7 @@ type listeners struct {
 	addr         string
 	redirectAddr string
 	clientAPI    *listen.ClientAPI
-	// deviceAPI answers the NeoDesk app's calls on the console's port that
+	// deviceAPI answers the NeoDesk apps' calls on the console's port that
 	// only the server's API can answer (deviceapi.go); it never listens
 	deviceAPI *listen.ClientAPI
 	// limits are the console listener's time limits; nil means

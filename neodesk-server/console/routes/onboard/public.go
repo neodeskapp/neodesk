@@ -115,7 +115,7 @@ func (h *handlers) publicCode(w http.ResponseWriter, r *http.Request) {
 const (
 	// stateWaiting: the code still works; nobody used it yet.
 	stateWaiting = "waiting"
-	// stateOpened: the quick support app took the code and asks the person.
+	// stateOpened: the Companion took the code and asks the person.
 	stateOpened = "opened"
 	// stateAllowed: the person let the supporter in.
 	stateAllowed = "allowed"
@@ -124,7 +124,7 @@ const (
 )
 
 // publicState answers GET /api/onboard/public/{code}/state with
-// {success, state}: whether the quick support app took the link, so the
+// {success, state}: whether the Companion took the link, so the
 // open page can stop offering the download. A spent support code answers
 // for its session; any other code that cannot be used is the usual 404.
 func (h *handlers) publicState(w http.ResponseWriter, r *http.Request) {

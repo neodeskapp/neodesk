@@ -7,7 +7,7 @@ each other:
 
 | | Console appearance (this package) | Client branding (the server) |
 |---|---|---|
-| What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What desktop clients show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
+| What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What the NeoDesk apps show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
 | Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_revision` in `server_config` |
 | Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`handleSaveBranding` in `api/branding_handlers.go`) |
 | Read by | the console and its pages, `/css/branding.css`, the mails, `/api/nd/appearance`, `/api/nd/branding` (name, accent) | `GET /api/branding` of the Go API, enrollment, pairing, the heartbeat of RustDesk clients, `/api/nd/branding` (support contact) |
@@ -57,10 +57,10 @@ appearance, uploads stored as the logo is
 | `iconUrl` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `faviconSvg`, then the NeoDesk mark |
 | `mailLogoUrl` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
 
-The icon does not reach the desktop clients yet: the client branding has
+The icon does not reach the NeoDesk apps yet: the client branding has
 no field for it.
 
-`GET /api/nd/branding` (`bd-api.routes.js:525`) answers desktop clients
+`GET /api/nd/branding` (`bd-api.routes.js:525`) answers the NeoDesk apps
 with the name and the accent of the console appearance (`appName` as
 `company_name`, `colors.accentBlue` as `accent_color`) and the support
 contact of the client branding (`branding_support_contact` as
@@ -96,9 +96,9 @@ Who obeys it:
   stored, for the settings page, the export and a backup.
 - Client branding: `loadBrandingConfig` in `api/branding_handlers.go`
   returns `defaultBrandingConfig()` in NeoDesk mode, with revision "0",
-  which tells a desktop client there is nothing of the server's own to
+  which tells a NeoDesk app there is nothing of the server's own to
   apply. `GET /api/branding/stored` (admin) returns what is stored.
-  The answer names the mode (`mode`) and says whether a desktop client
+  The answer names the mode (`mode`) and says whether a NeoDesk app
   must show the badge (`powered_by`, the server's decision). The same
   object goes out with enrollment and pairing. Its ETag is made of the
   revision, the mode and the badge, because the last two can change

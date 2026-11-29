@@ -68,7 +68,7 @@ export const REDIRECTS: readonly Redirect[] = [
 	{ from: '/generator', to: '/devices/add?tab=companion' },
 	{ from: '/', query: { activateAgent: '1' }, to: '/devices/add?tab=pairing&pair=1' },
 	// The app rename (2026-11-29): Support agents is NeoDesk Companion, the
-	// Receiver app tab is Silent install, the web remote client's background
+	// Receiver app tab is Silent install, the Viewer's background
 	// is NeoDesk Viewer's
 	{ from: '/devices/add', tab: 'agents', to: '/devices/add?tab=companion' },
 	{ from: '/devices/add', tab: 'receiver', to: '/devices/add?tab=silent-install' },

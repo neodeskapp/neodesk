@@ -797,7 +797,7 @@ func (s *Server) routes() *http.ServeMux {
 	// users on first login.
 	mux.HandleFunc("GET /api/auth/sso/status", s.handleSSOStatus)
 
-	// Branding (GET is public for desktop clients, POST is admin)
+	// Branding (GET is public for the NeoDesk apps, POST is admin)
 	mux.HandleFunc("GET /api/branding", s.rateLimitPublic(s.brandingLimiter, s.handleGetBranding))
 	mux.HandleFunc("GET /api/branding/stored", s.requireRole(auth.RoleAdmin, s.handleGetStoredBranding))
 	mux.HandleFunc("POST /api/branding", s.broadcasts(eventsModule.SettingsBranding, s.requireRole(auth.RoleAdmin, s.handleSaveBranding)))
@@ -887,7 +887,7 @@ func (s *Server) routes() *http.ServeMux {
 		s.meshGw.RegisterRoutes(mux)
 	}
 
-	// NeoDesk desktop client management WebSocket (no API key — device auth)
+	// NeoDesk app management WebSocket (no API key — device auth)
 	mux.HandleFunc("GET /ws/nd-mgmt/{device_id}", s.handleNdMgmt)
 	// Management REST endpoints: status asks device.view. Send hands the
 	// agent any message, so it asks the agent's strongest tool, its
@@ -2733,7 +2733,7 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 
 	// The device's organization, "" for none: the console reads the
 	// organization's connection mode and operators from it to say what
-	// the receiver does
+	// the Companion does
 	orgID, _ := s.db.GetDeviceOrgID(id)
 	policy, err := s.db.GetAccessPolicy(id)
 	if err != nil {

@@ -1,6 +1,6 @@
 <!--
   Connection mode (Overview): only on clients that can switch between the
-  full client and incoming-only, or the support agent (one line that it
+  full client and incoming-only, or the Companion (one line that it
   stays incoming-only). The form needs device.connection_mode; the reason
   goes into the audit log and is required.
 -->

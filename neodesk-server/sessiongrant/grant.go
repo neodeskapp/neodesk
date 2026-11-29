@@ -1,5 +1,5 @@
 // Package sessiongrant signs short-lived, target-bound grants for passive
-// Support Agent sessions. It is intentionally transport-neutral so relay,
+// Companion sessions. It is intentionally transport-neutral so relay,
 // CDAP, and future compatibility adapters can apply the same authorization
 // decision.
 package sessiongrant

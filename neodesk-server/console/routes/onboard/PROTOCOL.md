@@ -1,6 +1,6 @@
-# Quick support app protocol
+# Companion protocol for quick support
 
-What the NeoDesk quick support app sends to the console and what it gets
+What NeoDesk Companion sends to the console and what it gets
 back. The client (neodeskapp/neodesk-client, `src/onboard/support.rs` and
 `src/onboard/caller.rs`) and this package keep to this file.
 

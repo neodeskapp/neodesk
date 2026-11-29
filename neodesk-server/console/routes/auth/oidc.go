@@ -211,7 +211,7 @@ func exchangeText(v any) string {
 // An answer that leads to a console session goes only to the browser whose
 // cookie holds the callback's state, and the cookie then holds the
 // one-time code; any other browser goes back to the sign-in page. Other
-// answers, such as the desktop client's result page, go to any browser.
+// answers, such as NeoDesk Desktop's result page, go to any browser.
 func (h *handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
 	// The browser's address goes with the call, so the server's audit
 	// entry of the sign-in names the browser, not 127.0.0.1 (L357)
@@ -317,7 +317,7 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	case user.Role.String != "":
 		sessionRole.String = user.Role.String
 	}
-	// Accounts for the desktop client only get no console session, as at
+	// Accounts for NeoDesk Desktop only get no console session, as at
 	// the password sign-in
 	if sessionRole.String == "pro" {
 		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "auth.pro_only_account", nil))

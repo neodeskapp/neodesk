@@ -1,5 +1,5 @@
 # NeoDesk — OPTIONAL / developer toolchain (Windows)
-# Production servers import signed NeoDesk-Client releases; do not require this.
+# Production servers import signed neodesk-client releases; do not require this.
 # Use only with NEODESK_CLIENT_GENERATOR_MODE=embedded for maintainer builds.
 [CmdletBinding()]
 param(

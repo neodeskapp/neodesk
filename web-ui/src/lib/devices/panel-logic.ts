@@ -111,7 +111,7 @@ export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | '
 export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files';
 
 /**
- * The agent's views. None for the support agent, RDP/VNC targets (no
+ * The agent's views. None for the Companion, RDP/VNC targets (no
  * agent) and deleted devices (the server no longer answers for them);
  * Files needs agent.files, Files on NeoDesk agents (its route does).
  */
@@ -970,7 +970,7 @@ export function usageSource(d: PanelDevice): UsageSource {
 export interface ConnectionModeView {
 	/** Show the section at all */
 	shown: boolean;
-	/** The support agent: one line that it stays incoming-only */
+	/** The Companion: one line that it stays incoming-only */
 	locked: boolean;
 	effective: string;
 	desired: string;

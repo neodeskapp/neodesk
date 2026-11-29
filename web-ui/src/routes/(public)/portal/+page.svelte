@@ -1,5 +1,5 @@
 <!--
-  /portal: the support agent's download page for the people who need help
+  /portal: the Companion's download page for the people who need help
   (views/downloads-portal.ejs). The installers of the latest imported
   release, the one for this computer first in line; when there is none,
   why (no release imported yet, files missing) in plain words.

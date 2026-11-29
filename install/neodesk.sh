@@ -6398,8 +6398,8 @@ CREDEOF
 # Build Functions
 #===============================================================================
 
-# Legacy source staging of the old support agent. The generator downloads
-# NeoDesk-Client templates into data/modules/neodesk-companion-generator/
+# Legacy source staging of the old Support Agent. The generator downloads
+# neodesk-client templates into data/modules/neodesk-companion-generator/
 # (neodesk-support-generator/ before the NeoDesk Companion rename, moved on
 # the first start). Kept as a no-op so older install/update call sites do
 # not fail.
@@ -6408,9 +6408,9 @@ stage_support_agent_source() {
     return 0
 }
 
-# Optional developer toolchain for local embedded NeoDesk-Client builds.
+# Optional developer toolchain for local embedded neodesk-client builds.
 # Production installs should import the latest NeoDesk Companion release in
-# the console instead: signed releases come from GitHub (NeoDesk-Client),
+# the console instead: signed releases come from GitHub (neodesk-client),
 # not from this host.
 do_install_build_toolchain() {
     print_header

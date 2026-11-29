@@ -48,7 +48,7 @@ type brandingAnswer struct {
 }
 
 // branding answers GET /api/nd/branding: the company's name and colour
-// for the desktop client from the console's appearance, the support
+// for NeoDesk Desktop from the console's appearance, the support
 // contact from the client branding (Service.ClientSupportContact, which
 // obeys the branding mode), and the public appearance. When the
 // appearance cannot be made the defaults go out, never an error.

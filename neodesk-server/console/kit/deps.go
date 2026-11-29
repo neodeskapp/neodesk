@@ -124,7 +124,7 @@ type Deps struct {
 	Mail *mail.Service
 	// Alerts is the alert rules engine (services/alertRulesEngine.js).
 	Alerts *alerts.Engine
-	// Generator is the support client generator: bundles, the template
+	// Generator is the NeoDesk Companion generator: bundles, the template
 	// module, the client builder and the build queue
 	// (services/agentBundleService.js, supportGeneratorModule.js,
 	// clientBuilderService.js, clientTemplateWorker.js).

@@ -104,6 +104,6 @@ it gave none: a route can then wait for two requests of up to 5 seconds.
 | commercialization | billing clock settings (`services/billingClockConfigService.js`) | `UpsertEnvKey` five times on the console's `.env`, `RestartServer`, `IsDockerSplitDeployment` |
 | restart (`services/restartCoordinator.js`) | rollback and confirm | `SetConnectionMode(ctx, mode.Input())`, `RestartServer` |
 | updater (`services/updateService.js`) | channel, web app folder, env merge, build | `UpsertEnvKey`, `ParseEnvLines`, `MergeEnvFile`, `BuildEnvSubstitutions`, `ReadProductVersion`, `ReadEmbeddedServerVersion` |
-| generator worker (`services/clientTemplateWorker.js`) | support client build | `ResolvePublicKey`; `services/customTxtBuilder.js`, which is not in this package |
+| generator worker (`services/clientTemplateWorker.js`) | Companion build | `ResolvePublicKey`; `services/customTxtBuilder.js`, which is not in this package |
 | installers | `scripts/merge-env.js`, called by `neodesk.sh` | `MergeEnvFile`; needs a command of the server binary when Node goes |
 | config (`config/config.js`) | start | `ReadProductVersion(fs, projectRoot, consoleDir, "0.0.0")` for the app version |

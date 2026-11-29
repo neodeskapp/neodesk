@@ -5,7 +5,7 @@ import "github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 // ProductCompanion is the one product the generator builds: NeoDesk
 // Companion. Its value is the product name rows, profiles and the signed
 // configuration have carried since before the rename, which templates
-// built before it read; it stays. Rows of the old Go support agent
+// built before it read; it stays. Rows of the old Go Support Agent
 // ("agent", "support-agent", ...) and of the RdClient desktop product,
 // which is gone, count as this product, and so does the new name
 // neodesk-companion.

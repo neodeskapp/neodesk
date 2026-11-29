@@ -431,7 +431,7 @@ func (s *Server) clientBrowserSignIns() string {
 
 // neodeskMarkSVG is the NeoDesk mark for dark backgrounds
 // (lead/brand/mark-on-dark.svg), the icon of the console sign-in's button
-// in the desktop app.
+// in NeoDesk Desktop.
 const neodeskMarkSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 44 44" role="img" aria-label="NeoDesk"><title>NeoDesk</title><defs><clipPath id="ndk"><circle cx="38" cy="26" r="16"/></clipPath></defs><g><rect x="10" y="22" width="32" height="32" rx="10" fill="#58a6ff"/><circle cx="38" cy="26" r="16" fill="#a3e635"/><rect x="10" y="22" width="32" height="32" rx="10" fill="#3fd0c4" clip-path="url(#ndk)"/></g></svg>`
 
 // handleClientLogout handles logout for RustDesk clients.
@@ -1135,7 +1135,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		resp["sysinfo"] = true
 	}
 
-	// Support Agent branding is fetched through NeoDesk's richer API. Do not
+	// The Companion's branding is fetched through NeoDesk's richer API. Do not
 	// push generic RustDesk config_options to an incoming-only client: those
 	// options can contain connection or lockdown settings that conflict with
 	// its signed profile. Connection mode itself is never placed here.

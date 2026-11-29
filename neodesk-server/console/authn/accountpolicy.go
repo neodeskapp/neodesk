@@ -15,12 +15,12 @@ import (
 // sign-in (a temporary password does that too), and that it sets up
 // two-factor sign-in there. The console keeps them in its own table
 // account_security, one row per account that has a rule; no row is no
-// rule. The API server reads the same table for the desktop client's and
+// rule. The API server reads the same table for NeoDesk Desktop's and
 // the API's sign-ins.
 //
 // Browsers an account signed in from are in known_browsers (browsers.go).
 
-// The answer of a desktop client's or the API's sign-in for an account
+// The answer of NeoDesk Desktop's or the API's sign-in for an account
 // that must choose a new password first: those sign-ins have no step for
 // it, which the web console's sign-in does.
 const (

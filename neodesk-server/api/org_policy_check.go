@@ -123,7 +123,7 @@ var policySettings = map[string]map[string]policyRule{
 		"password_max_age_days":    policyWhole(0, 365),
 		"allowed_operators":        policyList("account names", policyAnyName),
 		// allow_uninstall false: people on the device can't remove the
-		// NeoDesk app (the receiver blocks its uninstall); unset allows it
+		// NeoDesk app (the Companion blocks its uninstall); unset allows it
 		"allow_uninstall": policySwitch,
 	},
 	"network": {

@@ -13,7 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
 
-// The guards of the routes devices call (agents, the desktop client) are
+// The guards of the routes devices call (agents, NeoDesk Desktop) are
 // the middleware of middleware/deviceAuth.js under their old names. A
 // device proves itself with an access token bound to its id; the header
 // X-Device-Id names a device and proves nothing. The checks themselves are

@@ -7,7 +7,7 @@
 //     device token, and is approved, named and put into the invite's
 //     folder.
 //   - quick support sessions (support codes): made by accounts with
-//     device.connect, one hour and one use; the quick support app redeems
+//     device.connect, one hour and one use; the Companion redeems
 //     the code and gets a session token that opens only its own session's
 //     routes (/api/support/session...): report the device, the person's
 //     consent, the session password for the supporter, the end.
@@ -54,7 +54,7 @@ type handlers struct {
 	d        *kit.Deps
 	codes    *onboard.Codes
 	sessions *onboard.Sessions
-	// callers is what the server answered the quick support apps about
+	// callers is what the server answered the Companions about
 	// their callers, for the helpers' viewers (A273)
 	callers *onboard.CallerBook
 	// feedback is the answers after quick support
@@ -181,7 +181,7 @@ func RegisterWith(d *kit.Deps, opts Options) {
 	e.Post("/api/support/session/password", h.appPassword, h.requireSessionToken)
 	e.Post("/api/support/session/end", h.appEnd, h.requireSessionToken)
 	e.Post("/api/support/session/caller", h.appCaller, h.requireSessionToken)
-	// A receiver asks whether the server vouches for an unattended caller
+	// A Companion asks whether the server vouches for an unattended caller
 	// (A279); the device token's routes are on the main table, as the
 	// device policy's
 	r.Post("/api/nd/unattended/caller", h.unattendedCaller, d.RequireDeviceToken, d.RequireTokenDeviceMatch)

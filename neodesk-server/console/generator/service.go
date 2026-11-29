@@ -95,7 +95,7 @@ type Options struct {
 	Logger Logger
 }
 
-// Service is the support client generator: bundle profiles, the
+// Service is the NeoDesk Companion generator: bundle profiles, the
 // template module, the client builder and the build queue. It is safe
 // for concurrent use.
 type Service struct {

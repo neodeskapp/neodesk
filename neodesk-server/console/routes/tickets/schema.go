@@ -7,7 +7,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The columns the receiver app's tickets add to the tables the Node
+// The columns the Companion's tickets add to the tables the Node
 // console made (A277):
 //
 //   - tickets.source: who opened the ticket, "staff" in the console or

@@ -468,7 +468,7 @@ func textOnColor(hex string) string {
 // wrote (backgroundCSS, generateFontCSS) aim at the markup of the old
 // console: body.app-page, body.rd-desk-body and --font-family, which no
 // page has now. These rules paint the console background behind the
-// console's pages (the shell, .shell), the web remote client's background
+// console's pages (the shell, .shell), the Viewer's background
 // behind its device list (/remote, .desk) and set the text font as the
 // console's --font. They are "" when none of the three is set.
 func consoleCSS(branding *Object) string {

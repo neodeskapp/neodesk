@@ -21,7 +21,7 @@
  *   openSnapshotViewer(d)        CDAP snapshot viewer in a new tab (device.connect)
  *   createGuestLink(devices)     time-limited link without sign-in (guest.create)
  *   runTask(d)                   Fleet > Tasks with the new-task form for this device: install,
- *                                copy a file, script, ... (org.manage_devices; NeoDesk app devices
+ *                                copy a file, script, ... (org.manage_devices; NeoDesk Desktop devices
  *                                only, not banned)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
@@ -127,7 +127,7 @@ const ids = (devices: readonly DeviceLike[]) => devices.map((d) => d.id);
 
 /* ── Who may do what (the same checks as the old page) ── */
 
-/** The device types of the NeoDesk app (neodesk_desktop from older servers) */
+/** The device types of NeoDesk Desktop (neodesk_desktop from older servers) */
 const NEODESK_APP_TYPES = new Set(['neodesk', 'neodesk_desktop']);
 
 export const may = {
@@ -154,9 +154,9 @@ export const may = {
 	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit'),
 	/**
 	 * Fleet tasks (install, copy a file, script, registry, update, restart)
-	 * reach the NeoDesk app in its check-in, and only that app runs them:
+	 * reach NeoDesk Desktop in its check-in, and only that app runs them:
 	 * not stock RustDesk, MeshAgent or mobile devices, and the server refuses
-	 * them for the quick support app (NeoDesk Support). A banned device gets
+	 * them for the Companion. A banned device gets
 	 * no commands.
 	 */
 	runTask: (d: DeviceLike) =>
@@ -215,7 +215,7 @@ export async function connectInBrowser(d: DeviceLike): Promise<boolean> {
 	return true;
 }
 
-/** Hand the ID to the desktop app on this computer: NeoDesk, or stock RustDesk when asked for */
+/** Hand the ID to the desktop app on this computer: NeoDesk Desktop, or stock RustDesk when asked for */
 export function connectInApp(d: DeviceLike, app: DesktopApp = 'neodesk'): boolean {
 	if (!may.connectApp(d)) return false;
 	window.open(appLink(d.id, app), '_blank');

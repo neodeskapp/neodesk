@@ -17,7 +17,7 @@ var hidePoweredBy atomic.Bool
 // HidePoweredBy reports whether this server may hide the "Powered by
 // NeoDesk" badge that custom branding carries. It may not: the answer is
 // false for every server. The console, the mails, the public pages and the
-// branding sent to desktop clients all ask here, on the server; a browser
+// branding sent to the NeoDesk apps all ask here, on the server; a browser
 // or a client never decides.
 func HidePoweredBy() bool {
 	return hidePoweredBy.Load()

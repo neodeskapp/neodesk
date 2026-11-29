@@ -1,5 +1,5 @@
 // Package devicelogin holds the console's side of "Sign in with NeoDesk":
-// the desktop app signs in through the web console in the browser
+// NeoDesk Desktop signs in through the web console in the browser
 // instead of taking a password. The API server keeps the requests
 // (api/console_device_login.go); the page /authorize-device/<request id>
 // shows the person signed in here which computer asks, and Allow or Deny
@@ -193,7 +193,7 @@ func describe(req Request) string {
 // not_found for a request that is unknown or over, 409 already_decided
 // with its state for one that was decided, 409 with the account's code
 // (account_disabled, totp_setup_required, password_change_required) when
-// the account may not sign in to the desktop app now; the request then
+// the account may not sign in to NeoDesk Desktop now; the request then
 // stays open.
 func (h *handlers) decide(allow bool) http.HandlerFunc {
 	verb, action := "deny", ActionDenied

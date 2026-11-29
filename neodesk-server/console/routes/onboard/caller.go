@@ -68,7 +68,7 @@ func sessionLabel(session string) string {
 }
 
 // appCaller answers POST /api/support/session/caller with the body
-// {session}: the quick support app got a connection without the session
+// {session}: the Companion got a connection without the session
 // password through the relay session it names, and asks whether a
 // signed-in helper of the console opened it (A271). The server vouches
 // only when the person allowed quick support, the relay session runs to
@@ -128,7 +128,7 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 		notVouched(refused)
 		return
 	}
-	// The entries are about the helper; the quick support app asked, no
+	// The entries are about the helper; the Companion asked, no
 	// account did it (L341)
 	refuseAccount := func(why string) {
 		if h.d.Audit != nil {
@@ -201,7 +201,7 @@ func (h *handlers) appCaller(w http.ResponseWriter, r *http.Request) {
 type deviceCallerAnswer struct {
 	Success bool   `json:"success"`
 	State   string `json:"state"`
-	// AppHTTPS is whether the quick support app's last request came over
+	// AppHTTPS is whether the Companion's last request came over
 	// HTTPS; left out when the console has not heard from it since it
 	// started
 	AppHTTPS *bool `json:"app_https,omitempty"`

@@ -8,7 +8,7 @@
 // and are served from a cache that LoadBranding fills at start and after
 // every change. Profiles live in branding_profiles. Neither table is
 // shared with the signal server; storage.md says how these settings relate
-// to the "client branding" the server keeps for desktop clients.
+// to the "client branding" the server keeps for the NeoDesk apps.
 //
 // Settings arrive as JSON and may hold anything. The cleaning rules treat
 // values the way the console's JavaScript did (a number where text was

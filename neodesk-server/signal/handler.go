@@ -327,7 +327,7 @@ func (s *Server) peerPublicKey(peerID string, entry *peer.Entry) []byte {
 }
 
 // requiresRelayOnlyCompatibility keeps the temporary RustDesk-compatible
-// support-agent path on relay transport. Direct transport has no equivalent
+// Companion path on relay transport. Direct transport has no equivalent
 // server-bound session grant yet, so allowing P2P would create an
 // authorization bypass around the passive-session policy.
 func (s *Server) requiresRelayOnlyCompatibility(peerID string) bool {
@@ -2221,7 +2221,7 @@ func (s *Server) handleRelayResponseForward(msg *pb.RendezvousMessage, senderAdd
 	// / exact addr / panel proxy / shared-NAT flag — never multi-peer FindByIP.
 	initiatorID := ""
 	// The account behind the punch request goes on the ticket, as at
-	// RequestRelay: the desktop app's client token, or the web client's
+	// RequestRelay: NeoDesk Desktop's client token, or the web client's
 	// proof, as the pending entry of the punch recorded them
 	var account int64
 	consoleSession := ""
