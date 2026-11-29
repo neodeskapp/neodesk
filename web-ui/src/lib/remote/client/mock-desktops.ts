@@ -1619,7 +1619,7 @@ export class DesktopSkin {
 		);
 		const greet =
 			(now.getHours() < 12 ? 'Good morning, ' : now.getHours() < 18 ? 'Good afternoon, ' : 'Good evening, ') +
-			this.user.split(/[._]/)[0];
+			greetName(this.user);
 		text(
 			ctx,
 			greet,
@@ -2224,4 +2224,10 @@ export class DesktopSkin {
 		});
 		ctx.textAlign = 'left';
 	}
+}
+
+/** The name an intranet greets: the first part of the account that is more than an initial (h.lindner: Lindner) */
+function greetName(user: string): string {
+	const name = user.split(/[._]/).find((p) => p.length > 1) ?? user;
+	return name.charAt(0).toUpperCase() + name.slice(1);
 }
