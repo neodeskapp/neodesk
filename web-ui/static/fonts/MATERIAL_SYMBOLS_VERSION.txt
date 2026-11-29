@@ -6,7 +6,7 @@ Source SHA-256: f7837ba8573d9a7a74931618ced8307bc81f96d49af296bf6c8052c772ed5282
 Font version: Version 2.978
 Axes: FILL=0, GRAD=0, opsz=20, wght=400
 License: Apache License 2.0
-Built by: web-ui/scripts/build-material-symbols.py (same source and axes as the desktop client)
+Built by: web-ui/scripts/build-material-symbols.py (same source and axes as NeoDesk Desktop)
 Icon count: 161
 
 File: MaterialSymbolsOutlined.woff2

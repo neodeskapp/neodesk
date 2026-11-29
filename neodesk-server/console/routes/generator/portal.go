@@ -138,7 +138,7 @@ func (h *handlers) page(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	ok(w, r, goapi.NewObject(
 		"publicId", row.PublicID(),
-		"companyName", jsString(or(or(prop(brand, "company_name"), value(gb, "appName")), "NeoDesk Support")),
+		"companyName", jsString(or(or(prop(brand, "company_name"), value(gb, "appName")), "NeoDesk")),
 		"shortText", jsString(or(prop(brand, "short_text"), "")),
 		"logo", logo,
 		"contact", goapi.NewObject(

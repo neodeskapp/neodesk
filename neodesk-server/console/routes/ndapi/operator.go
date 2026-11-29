@@ -115,7 +115,7 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		if named == "" {
 			named = "unknown"
 		}
-		err = h.d.Audit.Write(ctx, userID, "operator_login", "Operator login from desktop client ("+named+")", ip)
+		err = h.d.Audit.Write(ctx, userID, "operator_login", "Operator login from NeoDesk Desktop ("+named+")", ip)
 	}
 	if err != nil {
 		h.serverError(w, r, "Operator login error:", err, "Authentication failed")

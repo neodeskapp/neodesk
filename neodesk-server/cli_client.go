@@ -74,8 +74,8 @@ func handToClient(args []string, c clientCall) (code int, handled bool) {
 		if forward, kind, ok := clientLink(args[0]); ok {
 			path, found := c.find()
 			if !found {
-				fmt.Fprintf(c.stderr, "neodesk: this is a NeoDesk %s link for the desktop client, which is not on this machine (%s).\n", kind, clientCommand)
-				fmt.Fprintf(c.stderr, "Install the NeoDesk desktop client, then run: neodesk --join '%s'\n", args[0])
+				fmt.Fprintf(c.stderr, "neodesk: this is a NeoDesk %s link for NeoDesk Desktop, which is not on this machine (%s).\n", kind, clientCommand)
+				fmt.Fprintf(c.stderr, "Install NeoDesk Desktop, then run: neodesk --join '%s'\n", args[0])
 				return ndcli.ExitUsage, true
 			}
 			return c.run(path, forward), true
@@ -86,7 +86,7 @@ func handToClient(args []string, c clientCall) (code int, handled bool) {
 	}
 	path, ok := c.find()
 	if !ok {
-		fmt.Fprintf(c.stderr, "neodesk: %s is an option of the NeoDesk desktop client, which is not on this machine (%s).\n", args[0], clientCommand)
+		fmt.Fprintf(c.stderr, "neodesk: %s is an option of NeoDesk Desktop, which is not on this machine (%s).\n", args[0], clientCommand)
 		fmt.Fprintln(c.stderr, "neodesk is the server's command line here; neodesk --help lists its commands.")
 		return ndcli.ExitUsage, true
 	}

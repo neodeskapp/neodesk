@@ -119,7 +119,7 @@ def write_version(font_path, names):
         f"Font version: {version}",
         "Axes: " + ", ".join(f"{k}={v}" for k, v in sorted(AXES.items())),
         "License: Apache License 2.0",
-        "Built by: web-ui/scripts/build-material-symbols.py (same source and axes as the desktop client)",
+        "Built by: web-ui/scripts/build-material-symbols.py (same source and axes as NeoDesk Desktop)",
         f"Icon count: {len(names)}",
         "",
         "File: MaterialSymbolsOutlined.woff2",

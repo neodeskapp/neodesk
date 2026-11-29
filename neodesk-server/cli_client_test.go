@@ -139,7 +139,7 @@ func TestAClientOptionWithoutTheClientSaysSo(t *testing.T) {
 	dir, record := fakeSetup(t)
 	for _, flag := range []string{"--join", "--service", "--password"} {
 		code, stdout, stderr := runAsNeodesk(t, dir, flag, "x")
-		if code == 0 || !strings.Contains(stderr, "desktop client") || !strings.Contains(stderr, clientCommand) {
+		if code == 0 || !strings.Contains(stderr, "NeoDesk Desktop") || !strings.Contains(stderr, clientCommand) {
 			t.Errorf("neodesk %s without the client: exit %d\nstdout %q\nstderr %q", flag, code, stdout, stderr)
 		}
 		if _, err := os.Stat(record); err == nil {
@@ -211,7 +211,7 @@ func TestABareLinkGoesToTheClient(t *testing.T) {
 			t.Errorf("%s: handled %v, exit %d, ran %q, want %q", link, handled, code, ran, want)
 		}
 		code, handled, ran, stderr := call([]string{link}, false)
-		if !handled || code != ndcli.ExitUsage || ran != nil || !strings.Contains(stderr, "neodesk --join") || !strings.Contains(stderr, "desktop client") {
+		if !handled || code != ndcli.ExitUsage || ran != nil || !strings.Contains(stderr, "neodesk --join") || !strings.Contains(stderr, "NeoDesk Desktop") {
 			t.Errorf("%s without the client: handled %v, exit %d, stderr %q", link, handled, code, stderr)
 		}
 		if code, handled, ran, _ := call([]string{link, "devices"}, true); handled || code != 0 || ran != nil {
@@ -237,7 +237,7 @@ func TestABareLinkWithoutTheClientSaysSo(t *testing.T) {
 	if code != ndcli.ExitUsage || !strings.Contains(stderr, "neodesk --join") || !strings.Contains(stderr, clientCommand) {
 		t.Errorf("a support link without the client: exit %d, %q", code, stderr)
 	}
-	if _, _, stderr := runAsNeodesk(t, dir, "https://desk.example.com/s/ABCDEF23/x"); strings.Contains(stderr, "desktop client") {
+	if _, _, stderr := runAsNeodesk(t, dir, "https://desk.example.com/s/ABCDEF23/x"); strings.Contains(stderr, "NeoDesk Desktop") {
 		t.Errorf("a look-alike named the client: %q", stderr)
 	}
 }

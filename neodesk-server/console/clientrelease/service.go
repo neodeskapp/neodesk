@@ -517,7 +517,7 @@ func (s *Service) readRelease(ctx context.Context, repo string) ([]byte, error) 
 	if newestPre != nil {
 		return newestPre, nil
 	}
-	return nil, fmt.Errorf("%s has no published release or pre-release of the desktop app", repo)
+	return nil, fmt.Errorf("%s has no published release or pre-release of NeoDesk Desktop", repo)
 }
 
 // statusError is an answer other than 200.

@@ -53,7 +53,7 @@ func (s *Server) handleIssueSupportSessionGrant(w http.ResponseWriter, r *http.R
 		return
 	}
 	if !isPassiveSupportPeer(peerInfo) {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "peer is not a passive support agent"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "peer is not a NeoDesk Companion"})
 		return
 	}
 	if peerInfo.Disabled || peerInfo.SoftDeleted {
