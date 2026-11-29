@@ -8,6 +8,7 @@
 	import { untrack } from 'svelte';
 	import { addOrgMember, createOrgUser, listAvailableUsers, type ServerUser } from '#lib/api/orgs.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { roleLabel } from '#lib/people/users.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -34,8 +35,7 @@
 	});
 
 	function serverRole(r: string): string {
-		const key = `users.role_${r}`;
-		return t(key) === key ? r : t(key);
+		return roleLabel(r, t);
 	}
 	const userOptions = $derived([
 		{ value: '', label: t('organizations.select_user_placeholder') },

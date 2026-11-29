@@ -38,6 +38,7 @@
 	} from '#lib/api/settings.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { roleLabel } from '#lib/people/users.ts';
+	import { loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -50,6 +51,7 @@
 	import { SettingsDraft, saveAndConfirm, type Change } from '#lib/ui/settings/draft.svelte.ts';
 	import { partsWithChanges, saveInParts } from '../general.ts';
 	import { sessionProblems } from '../signin.ts';
+	import { passkeyRoles } from '../signin-roles.ts';
 	import { sourceInfo, sourceRow, type SourceInfo } from '../sources.ts';
 
 	const canConfig = can('server.config');
@@ -64,7 +66,7 @@
 		max_days: number | null;
 		two_factor_required: boolean;
 		passkey_signin: boolean;
-		/** The roles that must sign in with a passkey, comma-separated in the order of PASSKEY_ROLES */
+		/** The roles that must sign in with a passkey, comma-separated in the order of passkeyRoles */
 		passkey_roles: string;
 		single_session: boolean;
 		impersonation_mail: boolean;
@@ -110,8 +112,6 @@
 	const title = (p: Part) => t(TITLES[p]);
 
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
-	/** The roles that can be asked to sign in with a passkey, in the order shown */
-	const PASSKEY_ROLES = ['super_admin', 'server_admin', 'global_admin', 'operator', 'viewer', 'guest_issuer'];
 	const rolesOf = (v: unknown) =>
 		String(v ?? '')
 			.split(',')
@@ -194,6 +194,8 @@
 					getInactiveAccounts(),
 					getSecurityNotices(),
 					getPasskeyPolicy(),
+					// Custom roles keep their place and label in the passkey rule
+					loadCustomRoles(),
 					getSettingSources()
 						.then((s) => (sources = s))
 						.catch(() => (sources = {}))
@@ -210,7 +212,9 @@
 				max_days: Number(sessions.max_days ?? 30),
 				two_factor_required: twoFactor,
 				passkey_signin: passkeys.signin,
-				passkey_roles: PASSKEY_ROLES.filter((r) => passkeys.required_roles.includes(r)).join(','),
+				passkey_roles: passkeyRoles(passkeys.required_roles)
+					.filter((r) => passkeys.required_roles.includes(r))
+					.join(','),
 				single_session: consoleSessions.single_session,
 				impersonation_mail: impersonation.notice_mail,
 				inactive_on: inactiveRule.days > 0,
@@ -468,9 +472,14 @@
 									const now = new Set(rolesOf(v.passkey_roles));
 									if (on) now.add(role);
 									else now.delete(role);
-									draft.set('passkey_roles', PASSKEY_ROLES.filter((r) => now.has(r)).join(','));
+									draft.set(
+										'passkey_roles',
+										passkeyRoles([...now])
+											.filter((r) => now.has(r))
+											.join(',')
+									);
 								}}
-								choices={PASSKEY_ROLES.map((r) => ({
+								choices={passkeyRoles(rolesOf(v.passkey_roles)).map((r) => ({
 									id: `passkey-role-${r}`,
 									value: r,
 									title: roleLabel(r, t)

@@ -47,6 +47,7 @@
 		passwordProblem,
 		providerOf,
 		roleChoices,
+		roleDescription,
 		usernameFromEmail,
 		usernameProblem
 	} from '#lib/people/users.ts';
@@ -93,7 +94,7 @@
 		roleChoices(session.user?.role, user).map((c) => ({
 			value: c.role,
 			title: roleLabel(c.role),
-			description: t(`users.role_desc_${c.role}`),
+			description: roleDescription(c.role, t),
 			disabled: c.disabled
 		}))
 	);
