@@ -12,6 +12,8 @@ export interface GuestLinkInput {
 	ttl_minutes: number;
 	view_only: boolean;
 	label: string;
+	/** Record the link's sessions where the device's rule is "on request" */
+	record?: boolean;
 }
 
 const Created = v.pipe(

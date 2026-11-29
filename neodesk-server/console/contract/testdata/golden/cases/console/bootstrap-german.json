@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=561147d7951acefb"
+      "stringsUrl": "/api/console/strings/de?v=a8b6fea49085cd35"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=561147d7951acefb"
+      "stringsUrl": "/api/console/strings/de?v=a8b6fea49085cd35"
      },
      "nav": [
       {
@@ -2436,7 +2436,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=561147d7951acefb"
+      "stringsUrl": "/api/console/strings/de?v=a8b6fea49085cd35"
      },
      "nav": [
       {
@@ -2665,6 +2665,16 @@
          "text": "App-Nutzung"
         },
         {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
+        },
+        {
          "core": true,
          "countId": null,
          "external": false,
@@ -2747,6 +2757,16 @@
          "keywords": "branding brand logo name sign-in page download page client app white label",
          "page": "settings:brand",
          "text": "Branding"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
         }
        ],
        "text": "Einstellungen"
@@ -2848,7 +2868,11 @@
       "mesh.terminal",
       "mesh.power",
       "mesh.files",
-      "user.security"
+      "user.security",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -3460,7 +3484,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=561147d7951acefb"
+      "stringsUrl": "/api/console/strings/de?v=a8b6fea49085cd35"
      },
      "nav": [
       {
@@ -3697,6 +3721,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App-Nutzung"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
         },
         {
          "core": true,
@@ -3964,6 +3998,16 @@
          "countId": null,
          "external": false,
          "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
          "href": "/languages",
          "keywords": "languages translations i18n",
          "page": "languages",
@@ -4086,7 +4130,11 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

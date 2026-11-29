@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=cd8f75e383d4dec6"
+      "stringsUrl": "/api/console/strings/ar?v=7c0e968ad05541b7"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=cd8f75e383d4dec6"
+      "stringsUrl": "/api/console/strings/ar?v=7c0e968ad05541b7"
      },
      "nav": [
       {
@@ -1710,6 +1710,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "مراقبة النشاط"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "التسجيلات"
         },
         {
          "core": true,
@@ -1977,6 +1987,16 @@
          "countId": null,
          "external": false,
          "group": "وحدة التحكم",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "التسجيلات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
          "href": "/languages",
          "keywords": "languages translations i18n",
          "page": "languages",
@@ -2099,7 +2119,11 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

@@ -39,6 +39,16 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import Version from '#lib/ui/Version.svelte';
 	import LiveStatus from '#lib/ui/LiveStatus.svelte';
+	import { getUsage, type Usage } from '#lib/api/recordings.ts';
+	import { tf } from '#lib/i18n/i18n.svelte.ts';
+
+	/* What the session recordings take on their storage (Settings, Recordings) */
+	let recUsage = $state.raw<Usage | null>(null);
+	$effect(() => {
+		void getUsage()
+			.then((u) => (recUsage = u))
+			.catch(() => (recUsage = null));
+	});
 
 	const TICK_MS = 2000;
 	/** Ticks between server status checks (10 s) */
@@ -281,6 +291,58 @@
 				</dl>
 			{/if}
 		</section>
+
+		{#if recUsage}
+			<section class="section" aria-labelledby="sm-recordings-title" id="sm-recordings">
+				<div class="section-head">
+					<h2 id="sm-recordings-title">{tf('recordings.title', 'Recordings')}</h2>
+				</div>
+				<dl class="facts side-facts">
+					<dt>{tf('recordings.usage', 'In use')}</dt>
+					<dd>
+						{tf('recordings.usage_line', '{count} recordings, {size}', {
+							count: recUsage.count,
+							size: formatBytes(recUsage.bytes)
+						})}
+						{#if recUsage.cap_bytes > 0}
+							<Meter
+								value={recUsage.bytes}
+								max={recUsage.cap_bytes}
+								text={`${recUsage.percent}%`}
+								high={recUsage.warn_percent}
+								full={100}
+							/>
+						{/if}
+						{#if recUsage.full}
+							<span class="sub"
+								><Status
+									tone="danger"
+									label={tf('recordings.full_short', 'Full: new recordings are refused')}
+								/></span
+							>
+						{:else if recUsage.warning}
+							<span class="sub"
+								><Status
+									tone="warning"
+									label={tf('recordings.warning_notice', 'The recording storage is {percent}% full.', {
+										percent: recUsage.percent
+									})}
+								/></span
+							>
+						{/if}
+					</dd>
+					<dt>{tf('recordings.storage', 'Where recordings are kept')}</dt>
+					<dd>
+						{recUsage.storage === 's3'
+							? tf('recordings.storage_s3', 'S3-compatible storage')
+							: tf('recordings.storage_folder', 'A folder on this server')}
+						<a class="sub" href={link('/settings?tab=recordings#rec-storage-section')}
+							>{tf('recordings.settings_link', 'Rules and storage')}</a
+						>
+					</dd>
+				</dl>
+			</section>
+		{/if}
 
 		{#if sideReady}
 			<section class="section" aria-labelledby="sm-uptime-title">

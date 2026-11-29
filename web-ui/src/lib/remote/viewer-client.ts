@@ -152,6 +152,8 @@ export interface RemoteClient {
 	/** Keeps the device's clipboard out of the operator's (the device is asked too) */
 	setDisableClipboard?(on: boolean): void;
 	setViewOnly?(on: boolean): void;
+	/** Tells the device that this session is recorded, so the person there sees it */
+	setRecordStatus?(on: boolean): void;
 	setAudioMuted?(muted: boolean): void;
 	setBackgroundFps?(fps: number): void;
 	setSessionActive?(active: boolean): void;

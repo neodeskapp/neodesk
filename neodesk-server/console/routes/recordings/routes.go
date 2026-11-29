@@ -1,0 +1,284 @@
+// Package recordings holds the routes of the recordings kept on the
+// server (package console/recordings):
+//
+//   - the browser viewer asks whether a session is recorded, starts a
+//     recording, uploads it in pieces while the session runs and ends it;
+//   - the console lists, plays, downloads and deletes recordings, edits
+//     the rules (off, on request, always) and the storage;
+//   - the NeoDesk app on a computer asks its rule and uploads the
+//     recording it makes (POST /api/record, the RustDesk record upload,
+//     with the device's token).
+package recordings
+
+import (
+	"context"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
+)
+
+// The permissions of the recordings.
+const (
+	// PermView lists recordings and plays them.
+	PermView = auth.PermRecordingView
+	// PermDownload downloads a recording as a file.
+	PermDownload = auth.PermRecordingDownload
+	// PermDelete deletes recordings.
+	PermDelete = auth.PermRecordingDelete
+	// PermManage edits the rules: off, on request or always, and the
+	// retention.
+	PermManage = auth.PermRecordingManage
+)
+
+// connectPermissions are the permissions of the sessions the browser
+// records: remote control, remote targets, and the terminals.
+var connectPermissions = []string{"device.connect", "remote_target.connect", "agent.terminal", "cdap.terminal", "mesh.terminal"}
+
+type handlers struct {
+	d   *kit.Deps
+	rec *recordings.Service
+	log *kit.Logger
+	now func() time.Time
+
+	// watched remembers who watched which recording when, so seeking
+	// (many range requests) writes one audit entry, not one per request
+	mu      sync.Mutex
+	watched map[string]time.Time
+}
+
+// Register adds the group's routes. Without a recordings service (a
+// console started without one in tests) it adds none.
+func Register(d *kit.Deps) {
+	if d.Recordings == nil {
+		return
+	}
+	h := &handlers{d: d, rec: d.Recordings, log: d.Log.Child("RECORDINGS"), now: time.Now, watched: map[string]time.Time{}}
+	r := d.Router
+	connect := d.RequireAnyPermission(connectPermissions...)
+
+	// The browser viewer
+	r.Get("/api/recordings/rule", h.rule, d.RequireAuth, connect)
+	r.Post("/api/recordings", h.start, d.RequireAuth, connect)
+	// A guest link's recording brings its upload token instead of a session
+	r.Put("/api/recordings/{id}/upload/{pos}", h.withToken(h.piece, d.RequireAuth, connect))
+	r.Post("/api/recordings/{id}/end", h.withToken(h.end, d.RequireAuth, connect))
+	r.Get("/api/recordings/guest/rule", h.guestRuleRoute)
+	r.Post("/api/recordings/guest", h.guestStart)
+
+	// The console
+	view := d.RequirePermission(PermView)
+	manage := d.RequirePermission(PermManage)
+	server := d.RequirePermission("server.config")
+	r.Get("/api/recordings", h.list, d.RequireAuth, view)
+	r.Get("/api/recordings/rules", h.rules, d.RequireAuth, d.RequireAnyPermission(PermManage, PermView))
+	r.Put("/api/recordings/rules", h.setRule, d.RequireAuth, manage)
+	r.Delete("/api/recordings/rules/{scope}", h.deleteRule, d.RequireAuth, manage)
+	r.Get("/api/recordings/storage", h.storage, d.RequireAuth, server)
+	r.Put("/api/recordings/storage", h.saveStorage, d.RequireAuth, server)
+	r.Post("/api/recordings/storage/check", h.checkStorage, d.RequireAuth, server)
+	r.Get("/api/recordings/usage", h.usage, d.RequireAuth, d.RequireAnyPermission("server.config", "metrics.view", PermView))
+	r.Get("/api/recordings/{id}", h.get, d.RequireAuth, view)
+	r.Get("/api/recordings/{id}/media", h.media, d.RequireAuth, view)
+	r.Get("/api/recordings/{id}/download", h.download, d.RequireAuth, d.RequirePermission(PermDownload))
+	r.Delete("/api/recordings/{id}", h.remove, d.RequireAuth, d.RequirePermission(PermDelete))
+
+	// The NeoDesk app on a computer, with its device token
+	device := []kit.Middleware{d.RequireDeviceToken, d.RequireTokenDeviceMatch}
+	r.Get("/api/nd/recording-rule", h.deviceRule, device...)
+	d.Early.Post("/api/record", h.clientUpload, d.RequireDeviceToken)
+
+	if d.Jobs != nil {
+		d.Jobs.Add("recordings sweep", func(ctx context.Context) {
+			tick := time.NewTicker(time.Minute)
+			defer tick.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-tick.C:
+					if d.Held(kit.LeaseRecordingsSweep) {
+						h.sweep(ctx)
+					}
+				}
+			}
+		})
+	}
+}
+
+// withToken runs next behind the guards, or without them for a request
+// that brings an upload token (X-Recording-Token): a guest link's
+// recording, which own checks against the token.
+func (h *handlers) withToken(next http.HandlerFunc, guards ...kit.Middleware) http.HandlerFunc {
+	var guarded http.Handler = next
+	for i := len(guards) - 1; i >= 0; i-- {
+		guarded = guards[i](guarded)
+	}
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Recording-Token") != "" {
+			next(w, r)
+			return
+		}
+		guarded.ServeHTTP(w, r)
+	}
+}
+
+// sweep ends recordings whose upload stopped and deletes expired ones,
+// with an audit entry for each.
+func (h *handlers) sweep(ctx context.Context) {
+	res, err := h.rec.Sweep(ctx)
+	if err != nil {
+		h.log.Warn("Recordings sweep:", err.Error())
+	}
+	for _, r := range res.Interrupted {
+		_ = h.d.Audit.Write(ctx, 0, "recording_interrupted", "Recording "+r.ID+" of device "+r.DeviceID+" ended: no more pieces came", "")
+	}
+	for _, r := range res.Expired {
+		_ = h.d.Audit.Write(ctx, 0, "recording_expired", "Recording "+r.ID+" of device "+r.DeviceID+" deleted after its retention", "")
+	}
+}
+
+// refuse answers a refusal of the service in the request's language
+// (recordings.err_<code>), with its code.
+func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
+	if ref := recordings.IsRefusal(err); ref != nil {
+		key := "recordings.err_" + strings.TrimPrefix(ref.Code, "recording_")
+		text := kit.T(r, key, nil)
+		if text == key || text == "" {
+			text = ref.English
+		}
+		kit.FailCode(w, r, ref.Status, text, ref.Code)
+		return
+	}
+	var problem *recordings.SettingsProblem
+	if asProblem(err, &problem) {
+		kit.FailCode(w, r, http.StatusBadRequest, problem.Field+" "+problem.Reason, "recording_bad_setting")
+		return
+	}
+	h.log.Error("Recordings error:", err.Error())
+	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
+}
+
+// device is a device or remote target the request may reach, with what
+// the rules need; ok false when it answered already.
+type target struct {
+	id, name, org string
+	groups        []string
+	object        *goapi.Object
+}
+
+// reach finds the device and checks the account sees it: 404 for a device
+// that doesn't exist, 403 for one outside the account's scope.
+func (h *handlers) reach(w http.ResponseWriter, r *http.Request, id string) (*target, bool) {
+	ctx := r.Context()
+	id = strings.TrimSpace(id)
+	if id == "" || len(id) > 128 {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "recordings.err_device_missing", nil), "recording_device_missing")
+		return nil, false
+	}
+	device := h.d.Backend.GetDeviceByID(ctx, id, false)
+	if device == nil {
+		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "recordings.err_device_not_found", nil), "recording_device_not_found")
+		return nil, false
+	}
+	if user := kit.User(r); user != nil {
+		allowed, err := h.d.DeviceGroups.UserCanAccessDevice(ctx, user, device)
+		if err != nil {
+			h.refuse(w, r, err)
+			return nil, false
+		}
+		if !allowed {
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
+			return nil, false
+		}
+	}
+	return h.targetOf(ctx, id, device), true
+}
+
+func (h *handlers) targetOf(ctx context.Context, id string, device *goapi.Object) *target {
+	t := &target{id: id, object: device}
+	if device != nil {
+		t.org = device.Str("org_id")
+		if t.org == "" && !strings.HasPrefix(id, "rt_") {
+			t.org = h.orgOf(ctx, id)
+		}
+		for _, key := range []string{"display_name", "hostname", "name"} {
+			if v := device.Str(key); v != "" {
+				t.name = v
+				break
+			}
+		}
+	}
+	if !strings.HasPrefix(id, "rt_") && h.d.DeviceGroups != nil {
+		if groups, err := h.d.DeviceGroups.DeviceGroupsForPeer(ctx, id); err == nil {
+			for _, g := range groups {
+				if guid := g.Str("guid"); guid != "" {
+					t.groups = append(t.groups, guid)
+				}
+			}
+		}
+	}
+	return t
+}
+
+// orgOf is the organization of a device as the API server has it (the
+// console's device object leaves it out), "" for none.
+func (h *handlers) orgOf(ctx context.Context, id string) string {
+	if h.d.GoAPI == nil {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	resp, err := h.d.GoAPI.Get(ctx, "/peers/"+goapi.EncodeURIComponent(id))
+	if err != nil {
+		return ""
+	}
+	org, _ := goapi.Dig(resp.Data(), "org_id").(string)
+	return org
+}
+
+// ruleFor is the rule in force for a device. The organization's policy
+// switch "Allow session recording" (features.allow_recording) off wins:
+// the device's sessions are not recorded, whatever the rules say.
+func (h *handlers) ruleFor(ctx context.Context, t *target) (recordings.Resolved, bool, error) {
+	res, err := h.rec.Resolve(ctx, recordings.Target{DeviceID: t.id, OrgID: t.org, Groups: t.groups})
+	if err != nil {
+		return res, false, err
+	}
+	if h.policyForbids(ctx, t.id) {
+		return recordings.Resolved{Mode: recordings.ModeOff, Source: "policy", RetentionDays: res.RetentionDays}, true, nil
+	}
+	return res, false, nil
+}
+
+// policyForbids says the device's organization policy has "Allow session
+// recording" off.
+func (h *handlers) policyForbids(ctx context.Context, deviceID string) bool {
+	if h.d.GoAPI == nil || strings.HasPrefix(deviceID, "rt_") {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	resp, err := h.d.GoAPI.Get(ctx, "/peers/"+goapi.EncodeURIComponent(deviceID)+"/policy")
+	if err != nil {
+		return false
+	}
+	allowed, isBool := goapi.Dig(resp.Data(), "features", "allow_recording").(bool)
+	return isBool && !allowed
+}
+
+// sessionOf is the open connection session of a device, the newest; nil
+// when the server knows none (a remote target, a terminal of an agent).
+func (h *handlers) sessionOf(ctx context.Context, deviceID string) *int64 {
+	var id int64
+	err := h.d.Store.QueryRow(ctx, `SELECT id FROM peer_connection_sessions WHERE host_id = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1`, deviceID).Scan(&id)
+	if err != nil {
+		return nil
+	}
+	return &id
+}

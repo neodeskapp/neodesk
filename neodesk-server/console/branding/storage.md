@@ -7,8 +7,8 @@ each other:
 
 | | Console appearance (this package) | Client branding (the server) |
 |---|---|---|
-| What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What the NeoDesk apps show: company name, phone, e-mail, website, accent colour, support contact, a logo, colours |
-| Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_revision` in `server_config` |
+| What it is | How the web console, its mails and its public pages look: name, description, logos, icon, theme, colours, wallpapers, sign-in page, custom CSS | What the NeoDesk apps show: company name, phone, e-mail, website, accent colour, support contact, a logo, an app icon, colours |
+| Storage | table `branding_config` (one row per setting), profiles in `branding_profiles` | keys `branding_company_name`, `branding_phone`, `branding_email`, `branding_website`, `branding_accent_color`, `branding_support_contact`, `branding_colors`, `branding_logo`, `branding_icon`, `branding_revision` in `server_config` |
 | Written by | `SaveBranding`, `ResetBranding` (Node: `services/brandingService.js`) | `POST /api/branding` of the Go API (`handleSaveBranding` in `api/branding_handlers.go`) |
 | Read by | the console and its pages, `/css/branding.css`, the mails, `/api/nd/appearance`, `/api/nd/branding` (name, accent) | `GET /api/branding` of the Go API, enrollment, pairing, the heartbeat of RustDesk clients, `/api/nd/branding` (support contact) |
 | Revision | `Service.Revision()`, a hash of the rows in effect | `branding_revision`, written at every save and at a switch of the mode |
@@ -26,7 +26,7 @@ to `POST /api/settings/branding` and then the client part to
 | Short description | `appDescription` | |
 | Logo for light backgrounds | `logoType`, `logoUrl` and the other logo settings | `logo`, when the picked file is PNG, JPEG or WebP of at most 512 KiB |
 | Logo for dark backgrounds | `logoDarkUrl` | |
-| Square icon | `iconUrl` | |
+| Square icon | `iconUrl` | `icon`, when the picked file is a PNG of at most 512 KiB |
 | Logo for mails | `mailLogoUrl` | |
 | Accent colour | `colors.accentBlue` | `accent_color` |
 | Phone, e-mail, website, support contact | | `phone`, `email`, `website`, `support_contact` |
@@ -41,6 +41,16 @@ to `POST /api/settings/branding` and then the client part to
   limits (`brandingMaxLogoBytes` and `allowedLogoMimes` in
   `api/branding_handlers.go`). Otherwise the clients keep their logo and
   the row says so. There is no other way left to set the clients' logo.
+  When the logo was a picture and is none any more (NeoDesk's own, a
+  text, an icon or SVG code again), the save removes the clients' logo
+  too (`clear_logo`).
+- The square icon works the same way, with the client branding's own
+  limit: a PNG of at most 512 KiB (`validateBrandingIcon`, which checks
+  the file's PNG signature too, not only the type the caller names).
+  Remove picture and Save remove it from the client branding as well
+  (`clear_icon`). The clients get it in `GET /api/branding`, enrollment
+  and pairing as `"icon": {"mime": "image/png", "data_base64": "..."}`,
+  left out when there is none and in NeoDesk mode. There is no URL form.
 - The other colours of the console stay on the Appearance tab. The
   accent colour applies in every theme, not only with the custom one
   (`brandAccentCSS`), and the palettes `/console-boot.js` sends carry it.
@@ -64,8 +74,9 @@ appearance, uploads stored as the logo is
 | `iconUrl` | PNG, SVG | `/branding/favicon.svg`, which every page names as its icon; without one `faviconSvg`, then the NeoDesk mark |
 | `mailLogoUrl` | PNG, JPEG, GIF | `MailLogo`, the logo in the head of every mail; without one the uploaded logo |
 
-The icon does not reach the NeoDesk apps yet: the client branding has
-no field for it.
+A PNG icon of at most 512 KiB is the NeoDesk apps' app icon too
+(`icon` of the client branding, see above); an SVG or a larger PNG is the
+console's only, and the row says the clients keep their icon.
 
 `GET /api/nd/branding` (`bd-api.routes.js:525`) answers the NeoDesk apps
 with the name and the accent of the console appearance (`appName` as

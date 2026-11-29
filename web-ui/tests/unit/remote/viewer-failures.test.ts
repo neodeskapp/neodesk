@@ -56,6 +56,14 @@ class FakeClient {
 	getMonitors = () => [];
 }
 
+// The recording rule asks the server; here nothing must be recorded
+vi.mock('../../../src/lib/remote/recording/provider.ts', () => ({
+	prepare: vi.fn(async () => {}),
+	takePrepared: vi.fn(() => null),
+	ruleOf: vi.fn(async () => ({ may_record: true, must_record: false, mode: 'on_request' })),
+	unavailable: (err: unknown) => err
+}));
+
 vi.mock('../../../src/lib/remote/viewer-client.ts', () => ({
 	createClient: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => new FakeClient(canvas, opts),
 	fileSheet: () => null,

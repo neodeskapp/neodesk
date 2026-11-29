@@ -43,6 +43,9 @@ const (
 	LeaseScheduledBackups = "scheduled-backups"
 	// LeaseNetworkMonitor: the network monitor's polls
 	LeaseNetworkMonitor = "network-monitor"
+	// LeaseRecordingsSweep: ending recordings whose upload stopped and
+	// deleting the ones past their retention (routes/recordings)
+	LeaseRecordingsSweep = "recordings-sweep"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

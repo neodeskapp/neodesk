@@ -32,6 +32,8 @@ func TestPermissionNeedsNameWhatTheCodeMakesTrue(t *testing.T) {
 		"mesh.files":             view,
 		"mesh.power":             view,
 		"agent.files":            view,
+		"recording.download":     {{"recording.view", "recordings_page"}},
+		"recording.delete":       {{"recording.view", "recordings_page"}},
 	}
 	if got := PermissionNeeds(); !reflect.DeepEqual(got, want) {
 		t.Errorf("permission needs:\n got  %v\n want %v", got, want)

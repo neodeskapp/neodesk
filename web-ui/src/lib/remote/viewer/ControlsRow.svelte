@@ -23,6 +23,7 @@
 	import ClipboardStatus from './ClipboardStatus.svelte';
 	import DisplayMenu from './DisplayMenu.svelte';
 	import MenuChoice from './MenuChoice.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { isMacPlatform } from './clipboard-keys.ts';
 	import ToolMenu from './ToolMenu.svelte';
 
@@ -198,7 +199,18 @@
 			{#if hasPackage && packageText}
 				<span class="package-badge" title={packageTitle}>{packageText}</span>
 			{/if}
-			{#if recording}
+			{#if recording && s?.mustRecord}
+				<span
+					class="toolbar-btn recording recorded-note"
+					title={tf(
+						'recordings.must_record',
+						'This session is recorded from start to end; the recording cannot be stopped.'
+					)}
+					><Icon name="fiber_manual_record" /><span class="st-label"
+						>{tf('recordings.recorded', 'Recorded')}</span
+					></span
+				>
+			{:else if recording}
 				<Button
 					class="toolbar-btn recording"
 					icon="stop_circle"
@@ -411,6 +423,7 @@
 							<MenuChoice
 								kind="checkbox"
 								checked={s?.viewOnly ?? false}
+								icon="visibility"
 								disabled={!(s?.allowed.keyboard ?? true)}
 								hint={tf('remote_viewer.view_only_hint', 'See the screen without controlling it')}
 								onselect={() => viewer.toggleViewOnly()}>{tf('remote.view_only', 'View only')}</MenuChoice
@@ -418,6 +431,7 @@
 							<MenuChoice
 								kind="checkbox"
 								checked={s?.toggles.blockInput ?? false}
+								icon="block"
 								hint={tf(
 									'remote_viewer.block_input_hint',
 									"People at the device can't use their mouse or keyboard"
@@ -429,6 +443,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.privacy ?? false}
+							icon="visibility_off"
 							hint={tf('remote_viewer.privacy_hint', 'The screen at the device goes dark while you work')}
 							onselect={() => viewer.setToggle('privacy', !(s?.toggles.privacy ?? false))}
 							>{tf('remote.privacy_mode', 'Privacy mode')}</MenuChoice
@@ -436,13 +451,21 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={recording}
-							hint={tf('remote_viewer.record_hint', 'Saves a video of this session')}
+							icon="radio_button_checked"
+							disabled={!!s?.mustRecord}
+							hint={s?.mustRecord
+								? tf(
+										'recordings.must_record',
+										'This session is recorded from start to end; the recording cannot be stopped.'
+									)
+								: tf('recordings.record_hint', 'Keeps a video of this session on the server')}
 							onselect={() => viewer.toggleRecording()}
 							>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
 						>
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.disableClipboard ?? false}
+							icon="content_paste_off"
 							hint={tf('remote_viewer.clipboard_off_hint', 'Copy and paste between the two computers stops')}
 							onselect={() => viewer.setToggle('disableClipboard', !(s?.toggles.disableClipboard ?? false))}
 							>{tf('remote.disable_clipboard', 'Disable clipboard')}</MenuChoice
@@ -450,6 +473,7 @@
 						<MenuChoice
 							kind="checkbox"
 							checked={s?.toggles.lockAfter ?? false}
+							icon="lock"
 							hint={tf('remote_viewer.lock_after_hint', 'The device locks when you disconnect')}
 							onselect={() => viewer.setToggle('lockAfter', !(s?.toggles.lockAfter ?? false))}
 							>{tf('remote.lock_after_session', 'Lock after session')}</MenuChoice
@@ -620,6 +644,13 @@
 	.group + .group {
 		padding-inline-start: var(--space-2);
 		border-inline-start: 1px solid var(--rule);
+	}
+	/* A session that is always recorded: no stop button, only the note */
+	.recorded-note {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		color: var(--danger);
 	}
 	.package-badge {
 		padding-inline-end: var(--space-1);

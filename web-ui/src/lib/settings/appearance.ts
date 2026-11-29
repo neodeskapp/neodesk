@@ -476,6 +476,38 @@ export function textOn(hex: string): string {
 	return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#ffffff';
 }
 
+/** The second surface of the built-in themes (tokens.css), where a palette names none */
+const SURFACE = { light: '#f3f4f4', dark: '#1b1e1e' };
+
+/**
+ * A brand accent as the light or the dark theme shows it, for the
+ * previews: the colour itself when it has 4.5:1 as text on the theme's
+ * second surface, else the nearest shade that has, mixed toward black on
+ * the light theme and toward white on the dark one in twentieths. The
+ * server does the same for the console (readableAccent in
+ * console/branding/css.go); the custom theme shows the colour as it is.
+ */
+export function readableAccent(accent: string, dark: boolean, surface = ''): string {
+	const from = rgb(accent.trim());
+	const ground = luminance(isHex(surface) ? surface.trim() : dark ? SURFACE.dark : SURFACE.light);
+	if (!from || ground === null) return accent;
+	const toward = dark ? 255 : 0;
+	for (let step = 0; step < 20; step++) {
+		const shade =
+			'#' +
+			from
+				.map((v) =>
+					Math.floor(v + ((toward - v) * step) / 20 + 0.5)
+						.toString(16)
+						.padStart(2, '0')
+				)
+				.join('');
+		const l = luminance(shade) ?? 0;
+		if ((Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05) >= 4.5) return shade;
+	}
+	return dark ? '#ffffff' : '#000000';
+}
+
 /** A font family for CSS: quotes taken out, the console font after it */
 export function fontStack(family: string): string {
 	const f = family.replace(/["'\\;{}<>]/g, '').trim();

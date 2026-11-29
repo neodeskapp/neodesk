@@ -123,6 +123,31 @@ describe('the console preview', () => {
 		expect(accent()).toBe('#1f6feb');
 	}, 20_000);
 
+	test('shows the accent in the shade the theme shows: lighter on dark, darker on light, as it is where it reads', async () => {
+		// A navy on the dark theme, as the server shades it (readableAccent in console/branding/css.go)
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
+			answer({}, { themeMode: 'dark', colors: { accentBlue: '#1e3a8a' } })
+		);
+		await loaded();
+		expect(accent()).toBe('#7889b9');
+		const field = screen.getByLabelText('client_branding.accent_color', {
+			selector: 'input:not([type=color])'
+		});
+		// The dark theme's own blue reads there and stays
+		await fireEvent.input(field, { target: { value: '#58a6ff' } });
+		expect(accent()).toBe('#58a6ff');
+		cleanup();
+		await loaded(AppearanceTab);
+		expect(accent()).toBe('#7889b9');
+		cleanup();
+		// The same blue on the light theme
+		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
+			answer({}, { themeMode: 'light', colors: { accentBlue: '#58a6ff' } })
+		);
+		await loaded();
+		expect(accent()).toBe('#396ca6');
+	}, 20_000);
+
 	test('on the Branding tab has every stored colour with the custom theme', async () => {
 		vi.mocked(settingsApi.getBranding).mockImplementation(async () =>
 			answer({}, { themeMode: 'custom', colors: { accentBlue: '#c2410c', bgPrimary: '#fff7ed' } })
@@ -271,6 +296,8 @@ describe('a logo file picked before the logo became a text', () => {
 		await save(user);
 		await vi.waitFor(() => expect(settingsApi.saveBranding).toHaveBeenCalledTimes(1));
 		await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
-		expect(clientApi.saveClientBranding).not.toHaveBeenCalled();
+		// The logo is a text now, so the clients lose the picture they had (branding-client-logo.test.ts)
+		expect(clientApi.saveClientBranding).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(clientApi.saveClientBranding).mock.calls[0]![0]).not.toHaveProperty('logo');
 	}, 20_000);
 });

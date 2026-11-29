@@ -71,10 +71,13 @@ func TestSave(t *testing.T) {
 		t.Errorf("sent: %v", calls)
 	}
 	for body, sent := range map[string]string{
-		`{"clear_logo":1,"logo":{"mime":"image/png"}}`: `{"clear_logo":true}`,
-		`{"clear_logo":0,"logo":""}`:                   `{}`,
-		`[1,2]`:                                        `{}`,
-		`{}`:                                           `{}`,
+		`{"clear_logo":1,"logo":{"mime":"image/png"}}`:                                           `{"clear_logo":true}`,
+		`{"clear_logo":0,"logo":""}`:                                                             `{}`,
+		`{"clear_icon":1,"icon":{"mime":"image/png"}}`:                                           `{"clear_icon":true}`,
+		`{"clear_icon":0,"icon":""}`:                                                             `{}`,
+		`{"icon":{"mime":"image/png","data_base64":"iVBORw0KGgo="},"logo":{"mime":"image/png"}}`: `{"logo":{"mime":"image/png"},"icon":{"mime":"image/png","data_base64":"iVBORw0KGgo="}}`,
+		`[1,2]`: `{}`,
+		`{}`:    `{}`,
 	} {
 		admin.Do("POST", "/api/client-branding", body)
 		if calls := api.Calls(); len(calls) != 1 || calls[0] != "POST /api/branding "+sent {
@@ -98,5 +101,23 @@ func TestSave(t *testing.T) {
 	}
 	if res := admin.Do("POST", "/api/client-branding", "company_name=x", "Content-Type", "application/x-www-form-urlencoded"); res.Status != http.StatusUnsupportedMediaType {
 		t.Errorf("a form: %d %s", res.Status, res.Body)
+	}
+}
+
+// A logo and an icon at the API server's limit, 512 KiB each, go through
+// in one save: the console's body limit takes them.
+func TestSaveLogoAndIconAtTheLimit(t *testing.T) {
+	w, api := newWorld(t)
+	admin := w.As("admin")
+	api.On("POST /api/branding", http.StatusOK, `{"success":true,"revision":"1"}`)
+	// 512 KiB as base64
+	big := strings.Repeat("A", 4*((512*1024+2)/3))
+	body := `{"company_name":"` + strings.Repeat("N", 256) + `","logo":{"mime":"image/png","data_base64":"` + big + `"},"icon":{"mime":"image/png","data_base64":"` + big + `"}}`
+	if res := admin.Do("POST", "/api/client-branding", body); res.Status != http.StatusOK {
+		t.Fatalf("save: %d %.200s", res.Status, res.Body)
+	}
+	calls := api.Calls()
+	if len(calls) != 1 || !strings.Contains(calls[0], `"logo":{"mime":"image/png","data_base64":"`+big+`"}`) || !strings.Contains(calls[0], `"icon":{"mime":"image/png","data_base64":"`+big+`"}`) {
+		t.Errorf("sent %d calls, the logo and the icon not both in full", len(calls))
 	}
 }

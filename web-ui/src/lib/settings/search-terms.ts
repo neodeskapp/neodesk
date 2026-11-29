@@ -27,6 +27,8 @@ export const TAB_TERMS: Readonly<Record<string, string>> = {
 	time: 'time zeit uhr clock',
 	meshcentral: 'mesh meshcentral meshagent',
 	quicksupport: 'quick support schnellhilfe feedback rückmeldung survey umfrage',
+	recordings:
+		'recording recordings record video session playback retention s3 minio bucket aufzeichnung aufzeichnungen aufnahme aufbewahrung speicher',
 	'server-config-files': 'server advanced erweitert expert config konfiguration dateien',
 	policies: 'policy policies organization richtlinie richtlinien organisation',
 	permissions: 'role roles permission rights access rolle rollen berechtigung rechte zugriff'

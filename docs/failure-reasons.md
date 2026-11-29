@@ -30,6 +30,10 @@ Where the codes come from:
   (`POST /api/support/devices/{id}/caller`, A273): the person has not
   clicked Allow yet, the console is not on HTTPS, or the computer's NeoDesk
   is too old to accept by click.
+- The recordings (`POST /api/recordings` and the upload of its pieces):
+  a session that is always recorded doesn't open when its recording can't
+  start (`recording_required`) and ends when the server stops taking it
+  (`recording_failed`); the server's reason goes under Details.
 
 The texts are the `failure.<reason>.what`, `.why`, `.todo` keys of the
 console's language files (`todo_ask` for someone who may not unblock).
@@ -366,6 +370,22 @@ code and the language files say the same.
 | what | The connection to {name} dropped. | Die Verbindung zu {name} ist abgebrochen. |
 | why | The network between this browser, the server and {name} was interrupted. | Das Netzwerk zwischen diesem Browser, dem Server und {name} wurde unterbrochen. |
 | todo | Reconnect. If it keeps happening, check the network of the computer. | Verbinde dich neu. Wenn es wieder passiert, prüfe das Netzwerk des Computers. |
+
+## `recording_required`
+
+| Part | English | German |
+| --- | --- | --- |
+| what | {name} is recorded, and the recording could not start. | {name} wird aufgezeichnet, und die Aufzeichnung konnte nicht starten. |
+| why | Every session to {name} is recorded. The server could not start the recording, so the session did not open. Details shows the reason. | Jede Sitzung zu {name} wird aufgezeichnet. Der Server konnte die Aufzeichnung nicht starten, deshalb wurde die Sitzung nicht geöffnet. Die Details nennen den Grund. |
+| todo | Ask an administrator to check the recording storage in Settings, Recordings, then reconnect. | Bitte einen Administrator, den Speicher für Aufzeichnungen unter Einstellungen, Aufzeichnungen zu prüfen, und verbinde dich dann neu. |
+
+## `recording_failed`
+
+| Part | English | German |
+| --- | --- | --- |
+| what | The session to {name} ended because its recording stopped. | Die Sitzung zu {name} wurde beendet, weil ihre Aufzeichnung abgebrochen ist. |
+| why | Every session to {name} is recorded, and the server stopped taking the recording. | Jede Sitzung zu {name} wird aufgezeichnet, und der Server hat die Aufzeichnung nicht mehr angenommen. |
+| todo | Ask an administrator to check the recording storage in Settings, Recordings, then reconnect. | Bitte einen Administrator, den Speicher für Aufzeichnungen unter Einstellungen, Aufzeichnungen zu prüfen, und verbinde dich dann neu. |
 
 ## `unknown`
 

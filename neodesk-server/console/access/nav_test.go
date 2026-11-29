@@ -147,7 +147,7 @@ func TestNavSettingsTabs(t *testing.T) {
 			tabs = append(tabs, strings.TrimPrefix(page, "settings:"))
 		}
 	}
-	if got := strings.Join(tabs, ","); got != "general,auth,ldap,sso,joining,branding,brand,email,time,meshcentral,quicksupport" {
+	if got := strings.Join(tabs, ","); got != "general,auth,ldap,sso,joining,branding,brand,email,time,meshcentral,quicksupport,recordings" {
 		t.Errorf("settings tabs %s", got)
 	}
 	hrefs := map[string]NavPage{}
@@ -187,7 +187,7 @@ func TestNavSettingsTabs(t *testing.T) {
 // wrong (Security checks), and Billing is one page there with its tabs.
 func TestNavActivitySection(t *testing.T) {
 	pages, _ := sectionPages("activity")
-	if got := strings.Join(pages, ","); got != "security-audit,security-checks,activity,reports,billing" {
+	if got := strings.Join(pages, ","); got != "security-audit,security-checks,activity,recordings,reports,billing" {
 		t.Errorf("activity section has %s", got)
 	}
 	hrefs := map[string]NavPage{}
@@ -353,7 +353,7 @@ func TestNavSectionsAndActivePage(t *testing.T) {
 		ids = append(ids, section.ID)
 		total += len(section.Pages)
 	}
-	if strings.Join(ids, ",") != "devices,support,people,activity,rules,server,settings" || total != 47 {
+	if strings.Join(ids, ",") != "devices,support,people,activity,rules,server,settings" || total != 49 {
 		t.Errorf("admin sees sections %v with %d pages", ids, total)
 	}
 	if nav.ActivePage != nil || nav.ActiveSection != nil {

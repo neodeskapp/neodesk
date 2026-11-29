@@ -2928,6 +2928,15 @@ export class RDSession {
 	}
 
 	/**
+	 * Tells the device that this session is recorded (Misc
+	 * client_record_status): the NeoDesk app shows the person there that
+	 * the session is recorded.
+	 */
+	setRecordStatus(on: boolean): void {
+		this._sendPeerMessage(this.proto.buildMisc('clientRecordStatus', !!on));
+	}
+
+	/**
 	 * Mark whether this client is the active tab in the multi-session viewer.
 	 * Gates keyboard/mouse capture, inbound clipboard, and audio playback.
 	 */
