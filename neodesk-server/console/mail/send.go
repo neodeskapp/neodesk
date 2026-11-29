@@ -305,6 +305,40 @@ var errNotRendered = errors.New("the mail was not laid out by brandmail")
 
 // sendBuilt hands a rendered mail to the transport.
 func (s *Service) sendBuilt(ctx context.Context, t *transporter, to []string, list bool, built brandmail.Built) error {
+	return s.sendBuiltWith(ctx, t, to, list, built, nil)
+}
+
+// Attachment is a file a mail carries.
+type Attachment = message.Attachment
+
+// ErrNoSMTP is the error of SendWithFiles while email is not set up.
+var ErrNoSMTP = errors.New("email is not set up")
+
+// SendWithFiles sends a branded mail with files to one address and, unlike
+// SendEmail, returns why it could not: ErrNoSMTP without a configuration,
+// else what the mail server or the connection to it said.
+func (s *Service) SendWithFiles(ctx context.Context, to string, m brandmail.Mail, files []Attachment) error {
+	if strings.TrimSpace(m.Subject) == "" || strings.TrimSpace(m.Heading) == "" {
+		return errors.New("a mail without subject or heading")
+	}
+	t := s.transporterFor(ctx)
+	if t == nil {
+		return ErrNoSMTP
+	}
+	if m.T == nil {
+		m.T, m.Lang = s.Translator(m.Lang)
+	}
+	err := s.sendBuiltWith(ctx, t, []string{to}, true, brandmail.Render(m, s.Branding(ctx), ""), files)
+	if err != nil {
+		s.log.Error("Send failed: " + err.Error())
+		return err
+	}
+	s.log.Info("Sent message to 1 recipient(s)")
+	return nil
+}
+
+// sendBuiltWith is sendBuilt with files.
+func (s *Service) sendBuiltWith(ctx context.Context, t *transporter, to []string, list bool, built brandmail.Built, files []Attachment) error {
 	if !built.Rendered() {
 		return errNotRendered
 	}
@@ -339,6 +373,7 @@ func (s *Service) sendBuilt(ctx context.Context, t *transporter, to []string, li
 		Text:            &text,
 		HTML:            &html,
 		Inline:          built.Inline,
+		Attachments:     files,
 		Lang:            built.Lang,
 		ReplyTo:         replyTo,
 		Headers:         headers,

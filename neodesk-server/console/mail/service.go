@@ -62,6 +62,8 @@ type Outgoing struct {
 	HTML *string
 	// Inline are the images the HTML shows by Content-ID.
 	Inline []Inline
+	// Attachments are the files the mail carries.
+	Attachments []Attachment
 	// Lang is the language the mail is written in, for its
 	// Content-Language header; "" leaves the header out.
 	Lang string

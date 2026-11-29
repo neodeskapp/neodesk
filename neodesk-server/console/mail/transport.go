@@ -96,7 +96,9 @@ func (t *SMTP) Send(ctx context.Context, settings Settings, mail Outgoing) error
 		Text:    mail.Text,
 		HTML:    mail.HTML,
 		Inline:  mail.Inline,
-		Lang:    mail.Lang,
+
+		Attachments: mail.Attachments,
+		Lang:        mail.Lang,
 
 		ReplyTo:         mail.ReplyTo,
 		Headers:         mail.Headers,
