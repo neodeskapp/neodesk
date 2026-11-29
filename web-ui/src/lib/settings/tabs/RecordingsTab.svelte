@@ -663,6 +663,7 @@
 							<Input
 								id={f.id}
 								describedby={f.describedby}
+								width="short"
 								type="number"
 								min="0"
 								step="0.1"
@@ -684,6 +685,7 @@
 							<Input
 								id={f.id}
 								describedby={f.describedby}
+								width="short"
 								type="number"
 								min="1"
 								max="99"

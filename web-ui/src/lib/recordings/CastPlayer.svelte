@@ -167,7 +167,7 @@
 	{#if error}
 		<p class="cast-error" role="alert">{error}</p>
 	{/if}
-	<div class="cast-screen terminal-box" bind:this={host} role="img" aria-label={label}></div>
+	<div class="cast-screen" bind:this={host} role="img" aria-label={label}></div>
 	<div class="cast-controls">
 		<Button
 			size="sm"
@@ -192,6 +192,7 @@
 		<span class="cast-time mono">{clock(at * 1000)} / {clock((cast?.duration ?? 0) * 1000)}</span>
 		<Select
 			small
+			width="short"
 			aria-label={tf('recordings.speed', 'Speed')}
 			options={speeds}
 			bind:value={() => speed, (v) => setSpeed(Number(v ?? 1))}
@@ -206,7 +207,11 @@
 		gap: var(--space-2);
 		min-width: 0;
 	}
+	/* xterm measures its cells in this font: the page's own font would spread the text out */
 	.cast-screen {
+		font-family: var(--mono);
+		background: #111414;
+		color: #e3e6e6;
 		min-height: 320px;
 		overflow: auto;
 		border-radius: var(--radius-md);
