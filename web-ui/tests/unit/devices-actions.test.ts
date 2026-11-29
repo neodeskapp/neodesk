@@ -466,6 +466,30 @@ describe('row menu', () => {
 		expect(ids(dev()).slice(-1)).toEqual(['delete']);
 	});
 
+	test('Create task opens the fleet task form for the NeoDesk app only', async () => {
+		navigated.length = 0;
+		as('device.view', 'org.manage_devices');
+		const neodesk = (over: Partial<act.DeviceLike> = {}) => dev({ device_type: 'neodesk', ...over });
+		expect(ids(neodesk())).toEqual(['details', 'run-task']);
+		for (const type of ['neodesk-support', 'rustdesk', 'mesh_agent', 'mobile'])
+			expect(ids(dev({ device_type: type }))).not.toContain('run-task');
+		expect(ids(neodesk({ banned: true }))).not.toContain('run-task');
+		await act
+			.deviceMenu(neodesk({ id: '123 456' }))
+			.flat()
+			.find((i) => i.id === 'run-task')!
+			.run();
+		expect(navigated).toEqual(['/fleet?tab=tasks&task_for=123%20456']);
+	});
+
+	test('no Create task without fleet rights', async () => {
+		navigated.length = 0;
+		as('device.view', 'device.edit');
+		expect(ids(dev({ device_type: 'neodesk' }))).not.toContain('run-task');
+		await expect(act.runTask(dev({ device_type: 'neodesk' }))).resolves.toBe(false);
+		expect(navigated).toEqual([]);
+	});
+
 	test('the token item asks, then issues the token', async () => {
 		as('device.edit');
 		const entry = act

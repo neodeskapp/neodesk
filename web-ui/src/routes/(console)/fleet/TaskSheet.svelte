@@ -2,7 +2,8 @@
   Create or edit a task (old fleet.js taskForm): name and type, the devices
   and when it runs (right away, once at a time, or on a cron schedule; the
   time field shows only for the last two), the script, and retries and the
-  time limit. Without fleet on the server the sheet opens with a note and
+  time limit. A new task can start with its devices filled in (the device
+  list's Create task). Without fleet on the server the sheet opens with a note and
   Save is off.
 -->
 <script lang="ts">
@@ -32,23 +33,26 @@
 	interface Props {
 		/** null: a new task */
 		task: Task | null;
+		/** The devices a new task starts with (the device list's Create task) */
+		targets?: string;
 		unavailable: boolean;
 		onclose: () => void;
 		onsaved: () => void;
 	}
 
-	let { task, unavailable, onclose, onsaved }: Props = $props();
+	let { task, targets = '', unavailable, onclose, onsaved }: Props = $props();
 
 	const uid = $props.id();
 	const noteId = `${uid}-note`;
 	const whenId = `${uid}-when`;
 	const editing = untrack(() => task);
+	const startTargets = untrack(() => targets);
 
 	const form = createForm({
 		initial: {
 			name: editing?.name ?? '',
 			type: (editing && taskType(editing)) || 'script',
-			targets: editing ? taskTargets(editing) : '',
+			targets: editing ? taskTargets(editing) : startTargets,
 			schedule_type: editing?.schedule_type || 'immediate',
 			schedule_value:
 				editing?.schedule_type === 'once'

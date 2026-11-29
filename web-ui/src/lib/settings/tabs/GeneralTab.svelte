@@ -8,9 +8,11 @@
   (lib/settings/sources.ts); an address the environment locks can't be
   changed here. An empty address field says under it which address
   clients get instead (from the client setup the server hands out). The
-  page has no side column, so its rows are two columns on a wide screen;
-  the server information follows the settings. Without server.config only
-  the server information.
+  Prometheus metrics settings follow, read-only (MetricsSettings.svelte):
+  they live in the environment file and take a restart. The page has no
+  side column, so its rows are two columns on a wide screen; the server
+  information follows the settings. Without server.config only the server
+  information.
 
   Element ids are the old page's (the rows carry them): links
   (/settings#public-server-id) and the settings search (search-index.ts)
@@ -65,6 +67,7 @@
 		type GeneralPart,
 		type GeneralValues
 	} from '../general.ts';
+	import MetricsSettings from '../MetricsSettings.svelte';
 	import { onRestartCanceled, showRestartPrompt } from '../restart.svelte.ts';
 	import { sourceInfo, sourceRow, type SourceInfo } from '../sources.ts';
 
@@ -361,6 +364,7 @@
 	const sections = $derived([
 		{ id: 'public-endpoints', label: t('settings.public_endpoints_title') },
 		{ id: 'connection-mode-section', label: t('settings.connection_mode_title') },
+		{ id: 'metrics-settings', label: tf('settings.metrics.title', 'Prometheus metrics') },
 		{ id: 'server-info', label: t('settings.server_info') }
 	]);
 
@@ -653,6 +657,8 @@
 					<p class="form-hint" id="connection-mode-info">{t('settings.general.conn_ports_hint')}</p>
 				</div>
 			</SettingsGroup>
+
+			<MetricsSettings />
 
 			<!-- Facts about this server after the settings, the setup guide beside them -->
 			<div class="general-foot">

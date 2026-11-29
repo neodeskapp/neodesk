@@ -20,6 +20,9 @@
  *   connectInApp(d, app?)        neodesk://<id>, or rustdesk://<id> for stock RustDesk (device.connect)
  *   openSnapshotViewer(d)        CDAP snapshot viewer in a new tab (device.connect)
  *   createGuestLink(devices)     time-limited link without sign-in (guest.create)
+ *   runTask(d)                   Fleet > Tasks with the new-task form for this device: install,
+ *                                copy a file, script, ... (org.manage_devices; NeoDesk app devices
+ *                                only, not banned)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
  *
@@ -89,6 +92,7 @@ import { ICONS } from '#lib/util/display.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isMesh, watchable, type DeviceLike } from './model.ts';
+import { newTaskUrl } from '#lib/canvas/fleet.ts';
 
 export type { DeviceLike } from './model.ts';
 
@@ -123,6 +127,9 @@ const ids = (devices: readonly DeviceLike[]) => devices.map((d) => d.id);
 
 /* ── Who may do what (the same checks as the old page) ── */
 
+/** The device types of the NeoDesk app (neodesk_desktop from older servers) */
+const NEODESK_APP_TYPES = new Set(['neodesk', 'neodesk_desktop']);
+
 export const may = {
 	connect: (d: DeviceLike) =>
 		!d.soft_deleted &&
@@ -144,7 +151,20 @@ export const may = {
 	 * Who may connect without asking is the organization policy's kind of
 	 * right: the server lets only admins with org.edit change it
 	 */
-	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit')
+	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit'),
+	/**
+	 * Fleet tasks (install, copy a file, script, registry, update, restart)
+	 * reach the NeoDesk app in its check-in, and only that app runs them:
+	 * not stock RustDesk, MeshAgent or mobile devices, and the server refuses
+	 * them for the quick support app (NeoDesk Support). A banned device gets
+	 * no commands.
+	 */
+	runTask: (d: DeviceLike) =>
+		!d.soft_deleted &&
+		!d.banned &&
+		!d.remote_target &&
+		NEODESK_APP_TYPES.has(String(d.device_type ?? '').toLowerCase()) &&
+		can('org.manage_devices')
 };
 
 /* ── Opening and connecting ── */
@@ -223,6 +243,18 @@ export async function createGuestLink(devices: readonly DeviceLike[]): Promise<b
 		}
 	});
 	return done === true;
+}
+
+/**
+ * Fleet > Tasks with the new-task form open and this device as its target
+ * (install software, copy a file, run a script, ...). Resolves false when
+ * the device takes no fleet tasks or the role can't add one.
+ */
+export async function runTask(d: DeviceLike): Promise<boolean> {
+	if (!may.runTask(d)) return false;
+	// eslint-disable-next-line svelte/no-navigation-without-resolve -- link() adds the base
+	await goto(link(newTaskUrl(d.id)));
+	return true;
 }
 
 export function showDetails(d: DeviceLike): void {
@@ -1068,6 +1100,7 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 				item('access-policy', t('devices.access_policy'), ICONS.access_policy, () => editAccessPolicy(d))
 			);
 	}
+	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
 	if (may.signin(d))
 		manage.push(item('signin', t('devices.signin_action'), ICONS.password, () => editSignin(d)));
 	if (can('device.change_id'))

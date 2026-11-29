@@ -183,6 +183,9 @@ type Deps struct {
 	// Sites is the server's sites and relay nodes (package sitedata); nil
 	// for a console without the server's database.
 	Sites *sitedata.Service
+	// Metrics are the server's Prometheus metrics settings, for the
+	// settings page to show; nil when the server handed the console none.
+	Metrics *MetricsSettings
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

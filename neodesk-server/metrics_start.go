@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
 
@@ -58,6 +60,53 @@ func newConsoleMetrics(cfg *config.Config) *metrics.Collector {
 // account.
 func metricsAccess(cfg *config.Config) metrics.Access {
 	return metrics.Access{Public: cfg.MetricsPublic, Allowlist: cfg.GetMetricsAllowlist(), Token: cfg.MetricsToken}
+}
+
+// consoleMetricsSettings are the metrics settings in force for the
+// console's settings page: each value as cfg holds it after config.Load,
+// its built-in default (config.DefaultConfig) and whether the environment
+// (getenv) set it. A variable the server did not take (a switch that is
+// not on or off, buckets it refused) counts as not set: the default
+// applies. METRICS_TOKEN goes in as whether it is set.
+func consoleMetricsSettings(cfg *config.Config, getenv func(string) string) *kit.MetricsSettings {
+	def := config.DefaultConfig()
+	set := func(name string) bool { return strings.TrimSpace(getenv(name)) != "" }
+	switchSet := func(name string) bool {
+		_, ok := envvar.Switch(getenv(name))
+		return set(name) && ok
+	}
+	toggle := func(key, name string, value, fallback bool) kit.MetricsSetting {
+		return kit.MetricsSetting{Key: key, EnvVar: name, Value: value, Default: fallback, FromEnv: switchSet(name)}
+	}
+	buckets, err := config.ParseMetricsBuckets(getenv("METRICS_HTTP_BUCKETS"))
+	allowlist := cfg.GetMetricsAllowlist()
+	if allowlist == nil {
+		allowlist = []string{}
+	}
+	return &kit.MetricsSettings{
+		Enabled: cfg.MetricsEnabled,
+		Console: cfg.MetricsConsole,
+		APIPort: cfg.APIPort,
+		Listen:  cfg.MetricsListenAddr(),
+		Settings: []kit.MetricsSetting{
+			toggle("enabled", "METRICS_ENABLED", cfg.MetricsEnabled, def.MetricsEnabled),
+			toggle("runtime", "METRICS_RUNTIME", cfg.MetricsRuntime, def.MetricsRuntime),
+			toggle("http", "METRICS_HTTP", cfg.MetricsHTTP, def.MetricsHTTP),
+			toggle("rendezvous", "METRICS_RENDEZVOUS", cfg.MetricsRendezvous, def.MetricsRendezvous),
+			toggle("relay", "METRICS_RELAY", cfg.MetricsRelay, def.MetricsRelay),
+			toggle("db", "METRICS_DB", cfg.MetricsDB, def.MetricsDB),
+			toggle("auth", "METRICS_AUTH", cfg.MetricsAuth, def.MetricsAuth),
+			toggle("events", "METRICS_EVENTS", cfg.MetricsEvents, def.MetricsEvents),
+			toggle("jobs", "METRICS_JOBS", cfg.MetricsJobs, def.MetricsJobs),
+			toggle("console", "METRICS_CONSOLE", cfg.MetricsConsole, def.MetricsConsole),
+			{Key: "http_buckets", EnvVar: "METRICS_HTTP_BUCKETS", Value: cfg.GetMetricsHTTPBuckets(),
+				Default: config.DefaultMetricsHTTPBuckets, FromEnv: err == nil && len(buckets) > 0},
+			{Key: "listen", EnvVar: "METRICS_LISTEN", Value: cfg.MetricsListenAddr(), Default: "", FromEnv: set("METRICS_LISTEN")},
+			toggle("public", "METRICS_PUBLIC", cfg.MetricsPublic, def.MetricsPublic),
+			{Key: "ip_allowlist", EnvVar: "METRICS_IP_ALLOWLIST", Value: allowlist, Default: []string{}, FromEnv: len(allowlist) > 0},
+			{Key: "token", EnvVar: "METRICS_TOKEN", Value: cfg.MetricsToken != "", Default: false, FromEnv: cfg.MetricsToken != ""},
+		},
+	}
 }
 
 // nodeMetricsAddr is the address of a relay node's metrics listener:

@@ -160,6 +160,10 @@ type Options struct {
 	// (METRICS_PUBLIC, METRICS_IP_ALLOWLIST, METRICS_TOKEN); everyone else
 	// needs a sign-in or API token with metrics.view.
 	MetricsAccess metrics.Access
+	// MetricsSettings are the server's metrics settings as it read them at
+	// its start, which the settings page shows (GET /api/settings/metrics).
+	// nil: the page says the server named none.
+	MetricsSettings *kit.MetricsSettings
 }
 
 // Server is the console's HTTP server.
@@ -659,6 +663,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if mdns := getenv("PANEL_MDNS"); mdns != "" && envvar.SwitchOr(mdns, true) && !opts.Clustered {
 		s.jobs.Add("mDNS announcement", func(ctx context.Context) { discovery.NewMDNS(s.announced(lan)).Run(ctx) })
 	}
+	s.deps.Metrics = s.metricsSettings(opts.MetricsSettings)
 	registerRoutes(s.deps, backups)
 	s.registerMetrics(opts.Metrics, opts.MetricsAccess)
 	registerSockets(s.deps, opts.SignalProof)
