@@ -207,7 +207,7 @@
 		{ id: 'branding-identity', label: t('settings.appearance.identity') },
 		{ id: 'branding-footer', label: t('branding.footer_title') },
 		{ id: 'branding-login', label: t('branding.login_title') },
-		{ id: 'branding-agent', label: t('branding.agent_title') },
+		{ id: 'branding-agent', label: t('branding.companion_page_title') },
 		{ id: 'branding-viewer', label: t('settings.appearance.viewer') },
 		...(canEdit ? [{ id: 'client-app', label: t('settings.branding.client_app') }] : [])
 	]);
@@ -689,21 +689,21 @@
 
 		<SettingsGroup
 			id="branding-agent"
-			title={t('branding.agent_title')}
-			description={t('branding.agent_desc')}
+			title={t('branding.companion_page_title')}
+			description={t('branding.companion_page_desc')}
 		>
 			<BackgroundFields
 				{form}
 				prefix="agent-bg"
 				field="agentBg"
 				types={['none', 'color', 'gradient', 'image']}
-				typeHelp={tf('settings.brand.agent_bg_help', 'What shows behind the download page.')}
+				typeHelp={tf('settings.brand.companion_page_bg_help', 'What shows behind the download page.')}
 				disabled={!canEdit}
 			/>
 			<SettingRow
 				id="agent-show-powered"
-				label={t('branding.agent_show_powered')}
-				help={t('branding.agent_show_powered_hint')}
+				label={t('branding.companion_page_show_powered')}
+				help={t('branding.companion_page_show_powered_hint')}
 				checked={v.agentShowPoweredBy}
 				onchange={(on) => setValue('agentShowPoweredBy', on)}
 				disabled={!canEdit}

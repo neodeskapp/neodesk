@@ -662,29 +662,29 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	[
 		'brand',
 		'branding-agent',
-		'branding.agent_title',
+		'branding.companion_page_title',
 		'',
-		['branding.agent_desc', 'branding.bg_image_hint'],
+		['branding.companion_page_desc', 'branding.bg_image_hint'],
 		''
 	],
-	['brand', 'branding-agent', 'settings.appearance.background_type', 'branding.agent_title', [], ''],
-	['brand', 'agent-bg-color', 'branding.bg_color', 'branding.agent_title', [], ''],
-	['brand', 'agent-bg-gradient', 'branding.bg_gradient', 'branding.agent_title', [], ''],
+	['brand', 'branding-agent', 'settings.appearance.background_type', 'branding.companion_page_title', [], ''],
+	['brand', 'agent-bg-color', 'branding.bg_color', 'branding.companion_page_title', [], ''],
+	['brand', 'agent-bg-gradient', 'branding.bg_gradient', 'branding.companion_page_title', [], ''],
 	[
 		'brand',
 		'agent-bg-image-file',
 		'branding.bg_image_upload',
-		'branding.agent_title',
+		'branding.companion_page_title',
 		['branding.bg_image_hint'],
 		''
 	],
-	['brand', 'agent-bg-image-url', 'branding.bg_image_url', 'branding.agent_title', [], ''],
+	['brand', 'agent-bg-image-url', 'branding.bg_image_url', 'branding.companion_page_title', [], ''],
 	[
 		'brand',
 		'agent-show-powered',
-		'branding.agent_show_powered',
-		'branding.agent_title',
-		['branding.agent_show_powered_hint'],
+		'branding.companion_page_show_powered',
+		'branding.companion_page_title',
+		['branding.companion_page_show_powered_hint'],
 		''
 	],
 	[
