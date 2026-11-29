@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 )
 
 // Redirect is the plain port of a console in HTTPS mode: every request,
@@ -98,11 +99,13 @@ func ownHost(r *http.Request) (string, bool) {
 // says to open the console with https:// and asks the administrator to
 // set PANEL_PUBLIC_HOST, instead of a redirect to a host the console would
 // have to guess. The page is plain HTML in English, with no script and
-// nothing of the request in it. CONNECT is closed without an answer, and
+// nothing of the request in it. A server in custom branding mode ends it
+// with the "Powered by NeoDesk" line; the page's policy allows no image. CONNECT is closed without an answer, and
 // a target the redirect refuses is refused the same way.
 func PublicHostPage(httpsPort int) http.Handler {
-	page := publicHostPage(httpsPort)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		shown, _ := poweredby.Shown()
+		page := publicHostPage(httpsPort, shown)
 		Served(r)
 		if r.Method == http.MethodConnect {
 			closeUnanswered(w)
@@ -125,8 +128,9 @@ func PublicHostPage(httpsPort int) http.Handler {
 	})
 }
 
-// publicHostPage is the page of PublicHostPage.
-func publicHostPage(httpsPort int) string {
+// publicHostPage is the page of PublicHostPage. poweredBy is the server's
+// answer to whether its pages carry the badge.
+func publicHostPage(httpsPort int, poweredBy bool) string {
 	open := "Open it with https:// at the address you use for this server."
 	if httpsPort > 0 && httpsPort != 443 {
 		open = "Open it with https:// and port " + strconv.Itoa(httpsPort) + " at the address you use for this server."
@@ -142,6 +146,7 @@ func publicHostPage(httpsPort int) string {
 <h1>This console uses HTTPS</h1>
 <p>` + open + `</p>
 <p>Administrators: set PANEL_PUBLIC_HOST to the host name or address of this console and restart it. This port then sends browsers to HTTPS.</p>
+` + poweredby.TextHTML(poweredBy, "") + `
 </body>
 </html>
 `

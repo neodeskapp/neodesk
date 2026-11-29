@@ -315,6 +315,18 @@ describe('notices, branding and the compact sign-in', () => {
 		expect(document.body).toHaveClass('login-page', 'login-layout-classic');
 	});
 
+	test('the "Powered by" line gives way to the badge the layout draws (custom branding)', () => {
+		reply('/api/auth/oidc/status', { body: { enabled: false } });
+		const w = window as unknown as { __ND_BOOT__?: Record<string, unknown> };
+		w.__ND_BOOT__ = { poweredBy: true };
+		try {
+			render(LoginView, { page: page({ appName: 'Acme' }), query: readLoginQuery(''), go: vi.fn() });
+			expect(document.querySelector('.login-version')).toBeNull();
+		} finally {
+			delete w.__ND_BOOT__;
+		}
+	});
+
 	test('text from branding is text, never markup', () => {
 		reply('/api/auth/oidc/status', { body: { enabled: false } });
 		const evil = '<img src=x onerror="window.__pwned=1">';

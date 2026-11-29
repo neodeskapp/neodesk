@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/mailcatalog"
 )
 
@@ -291,13 +292,21 @@ func (h *handlers) pageTexts(r *http.Request, addr string) (func(string) string,
 }
 
 // unsubscribeAnswer is the small page of the link, in the brand's
-// palette.
+// palette. A server in custom branding mode ends it with the "Powered by
+// NeoDesk" badge, its alternative text in the page's language.
 func (h *handlers) unsubscribeAnswer(w http.ResponseWriter, status int, lang, title, text, form string) {
 	e := html.EscapeString
+	label := ""
+	if tr, _ := h.d.Mail.Translator(lang); tr != nil {
+		if label = tr(poweredby.LabelKey, nil); label == poweredby.LabelKey {
+			label = ""
+		}
+	}
+	badge := poweredby.HTML(h.d.Branding != nil && h.d.Branding.PoweredBy(), label, poweredby.Auto)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex")
 	w.WriteHeader(status)
 	_, _ = w.Write([]byte(`<!DOCTYPE html><html lang="` + e(lang) + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>` + e(title) + `</title></head>` +
-		`<body style="margin: 0; padding: 48px 16px; font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.5;"><main style="max-width: 560px; margin: 0 auto;"><h1 style="font-size: 24px;">` + e(title) + `</h1><p>` + e(text) + `</p>` + form + `</main></body></html>`))
+		`<body style="margin: 0; padding: 48px 16px; font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.5;"><main style="max-width: 560px; margin: 0 auto;"><h1 style="font-size: 24px;">` + e(title) + `</h1><p>` + e(text) + `</p>` + form + badge + `</main></body></html>`))
 }

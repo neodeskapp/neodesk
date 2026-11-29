@@ -57,6 +57,7 @@
 		signInErrorText,
 		type LoginQuery
 	} from './login.ts';
+	import { poweredByShown } from './powered-by.ts';
 	import { safeReturnPath } from './returnUrl.ts';
 
 	interface Props {
@@ -645,7 +646,7 @@
 						onclick={() => (a11y.open = true)}>{t('accessibility.title')}</Button
 					>
 				</div>
-				{#if page.branding.showPoweredBy}
+				{#if page.branding.showPoweredBy && !poweredByShown()}
 					<p class="login-version">
 						{t('branding.powered_by')} <span translate="no">NeoDesk</span>
 						{page.appVersion}
@@ -665,8 +666,8 @@
 <style>
 	.login-root {
 		display: flex;
-		min-height: 100vh;
-		min-height: 100dvh;
+		min-height: calc(100vh - var(--powered-by-h, 0px));
+		min-height: calc(100dvh - var(--powered-by-h, 0px));
 	}
 	/* One column: the form in the middle of the page (a little above it), the
 	   language and version at the bottom, both on the same left edge */
