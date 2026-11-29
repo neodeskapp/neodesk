@@ -17,12 +17,12 @@ import (
 // true with the release that does.
 const desktopAppReadsPolicies = false
 
-// receiverApplies are the settings, per group, that the receiver app (the
+// companionApplies are the settings, per group, that the receiver app (the
 // NeoDesk app installed with the receiver MSI) applies from GET
 // /api/nd/device-policy since neodesk-client#28: session approval, and
 // whether people at the computer can remove the app. It checks every five
 // minutes. It applies no other setting.
-var receiverApplies = map[string][]string{
+var companionApplies = map[string][]string{
 	"connection": {"mode"},
 	"security":   {"allow_uninstall"},
 }
@@ -56,7 +56,7 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 //
 // device_app_applies is whether the full desktop app applies the group;
 // receiver_applies names the group's settings the receiver app applies
-// (receiverApplies), [] for none. "none" is a setting without a rule:
+// (companionApplies), [] for none. "none" is a setting without a rule:
 // each device keeps its own. Only
 // block_direct_p2p has a server-wide setting, the connection strategy:
 // with "Always through the relay" no connection goes direct.
@@ -82,7 +82,7 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
 		appliedBy, timing, appApplies := "device", "device_next_check", desktopAppReadsPolicies
 		receiver := []any{}
-		for _, name := range receiverApplies[group.Group] {
+		for _, name := range companionApplies[group.Group] {
 			receiver = append(receiver, name)
 		}
 		if serverGroups[group.Group] {

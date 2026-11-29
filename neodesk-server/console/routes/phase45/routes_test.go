@@ -33,7 +33,7 @@ func TestActivate(t *testing.T) {
 			t.Fatal(err)
 		}
 		admin := w.As("admin")
-		activate := func(body string) routetest.Answer { return admin.Do("POST", "/api/agent-pairing/activate", body) }
+		activate := func(body string) routetest.Answer { return admin.Do("POST", "/api/companion-pairing/activate", body) }
 
 		res := activate(`{"device_id":" agent-1 ","display_name":" Desk ","folder_id":"` + itoa(folder) + `x"}`)
 		if res.Status != http.StatusOK || res.Body != `{"success":true,"device_id":"agent-1"}` {
@@ -73,7 +73,7 @@ func TestActivate(t *testing.T) {
 		if res := activate(`{"device_id":{"toString":1}}`); res.Status != http.StatusInternalServerError {
 			t.Errorf("device id that cannot be text: %d %s", res.Status, res.Body)
 		}
-		if res := w.As("server_admin").Do("POST", "/api/agent-pairing/activate", `{"device_id":"agent-2"}`); res.Status != http.StatusForbidden {
+		if res := w.As("server_admin").Do("POST", "/api/companion-pairing/activate", `{"device_id":"agent-2"}`); res.Status != http.StatusForbidden {
 			t.Errorf("server_admin: %d %s", res.Status, res.Body)
 		}
 		audit := strings.Join(w.AuditRows(), "\n")
@@ -110,7 +110,7 @@ func TestActivateKeepsToTheDeviceScope(t *testing.T) {
 			t.Fatalf("assign: %d %s", res.Status, res.Body)
 		}
 		api.Calls()
-		activate := func(body string) routetest.Answer { return operator.Do("POST", "/api/agent-pairing/activate", body) }
+		activate := func(body string) routetest.Answer { return operator.Do("POST", "/api/companion-pairing/activate", body) }
 		noDevice := `{"success":false,"error":"You don't have access to this device."}`
 		noFolder := `{"success":false,"error":"You don't have permission to do this. Ask an administrator."}`
 
@@ -138,7 +138,7 @@ func TestActivateKeepsToTheDeviceScope(t *testing.T) {
 		if res := activate(`{"device_id":"agent-open","display_name":"Desk"}`); res.Status != http.StatusOK {
 			t.Errorf("rename a device in scope: %d %s", res.Status, res.Body)
 		}
-		if res := admin.Do("POST", "/api/agent-pairing/activate", `{"device_id":"agent-closed","folder_id":1}`); res.Status != http.StatusOK {
+		if res := admin.Do("POST", "/api/companion-pairing/activate", `{"device_id":"agent-closed","folder_id":1}`); res.Status != http.StatusOK {
 			t.Errorf("the admin: %d %s", res.Status, res.Body)
 		}
 		if got := rowsOf(t, db, "SELECT device_id || ':' || folder_id FROM device_folder_assignments ORDER BY device_id"); got != "agent-closed:1,agent-new:2" {
@@ -189,7 +189,7 @@ func TestDownload(t *testing.T) {
 			res.Header.Get("RateLimit-Limit") != "5" || res.Header.Get("RateLimit-Remaining") != "4" {
 			t.Errorf("installers without a cache: %s, limit %q, remaining %q", res.Body, res.Header.Get("RateLimit-Limit"), res.Header.Get("RateLimit-Remaining"))
 		}
-		dir := filepath.Join(w.DataDir, "modules", "neodesk-support-releases", "support-v1.0.0")
+		dir := filepath.Join(w.DataDir, "modules", "neodesk-companion-releases", "support-v1.0.0")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -197,7 +197,7 @@ func TestDownload(t *testing.T) {
 			t.Fatal(err)
 		}
 		visitor := w.SignedOut()
-		res := visitor.Do("GET", "/downloads/generic-agent/support-v1.0.0/agent.zip", "")
+		res := visitor.Do("GET", "/downloads/companion/support-v1.0.0/agent.zip", "")
 		if res.Status != http.StatusOK || res.Body != "0123456789" ||
 			res.Header.Get("Content-Disposition") != `attachment; filename="agent.zip"` ||
 			res.Header.Get("Content-Type") != "application/zip" || res.Header.Get("Accept-Ranges") != "bytes" || res.Header.Get("ETag") == "" {
@@ -206,10 +206,10 @@ func TestDownload(t *testing.T) {
 		if part := visitor.Do("GET", "/downloads/generic-agent/support-v1.0.0/agent.zip", "", "Range", "bytes=2-4"); part.Status != http.StatusPartialContent || part.Body != "234" {
 			t.Errorf("range: %d %q", part.Status, part.Body)
 		}
-		if again := visitor.Do("GET", "/downloads/generic-agent/support-v1.0.0/agent.zip", "", "If-None-Match", res.Header.Get("ETag")); again.Status != http.StatusNotModified {
+		if again := visitor.Do("GET", "/downloads/companion/support-v1.0.0/agent.zip", "", "If-None-Match", res.Header.Get("ETag")); again.Status != http.StatusNotModified {
 			t.Errorf("with its ETag: %d", again.Status)
 		}
-		missing := visitor.Do("GET", "/downloads/generic-agent/support-v1.0.0/other.zip", "")
+		missing := visitor.Do("GET", "/downloads/companion/support-v1.0.0/other.zip", "")
 		if missing.Status != http.StatusNotFound || missing.Body != "Agent release asset not found" || missing.Header.Get("Content-Type") != "text/html; charset=utf-8" {
 			t.Errorf("missing: %d %v %q", missing.Status, missing.Header, missing.Body)
 		}
@@ -228,7 +228,7 @@ func TestDownload(t *testing.T) {
 // A release cache without a manifest is reported as incomplete.
 func TestInstallersOfAnIncompleteCache(t *testing.T) {
 	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
-	dir := filepath.Join(w.DataDir, "modules", "neodesk-support-releases", "support-v1.0.0")
+	dir := filepath.Join(w.DataDir, "modules", "neodesk-companion-releases", "support-v1.0.0")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -317,11 +317,11 @@ func TestTemplatesWithoutTheirTable(t *testing.T) {
 		if res := w.SignedOut().Do("POST", "/api/nd/enroll", `{"enrollment_token":"tok","device_id":"dev"}`); res.Status != http.StatusUnauthorized || res.Body != `{"success":false,"error":"invalid_token"}` {
 			t.Errorf("enroll: %d %s", res.Status, res.Body)
 		}
-		res := w.As("admin").Do("GET", "/api/agent-templates", "")
+		res := w.As("admin").Do("GET", "/api/companion-templates", "")
 		if res.Status != http.StatusInternalServerError || !strings.HasPrefix(res.Body, `{"success":false,"error":"`) || !strings.HasSuffix(res.Body, `","templates":[]}`) || !strings.Contains(res.Body, "agent_templates") {
 			t.Errorf("list: %d %s", res.Status, res.Body)
 		}
-		res = w.As("admin").Do("POST", "/api/agent-templates", `{"name":"Front desk"}`)
+		res = w.As("admin").Do("POST", "/api/companion-templates", `{"name":"Front desk"}`)
 		if res.Status != http.StatusInternalServerError || res.Body != `{"success":false,"error":"Internal Server Error"}` {
 			t.Errorf("create: %d %s", res.Status, res.Body)
 		}
@@ -332,11 +332,61 @@ func TestTemplatesWithoutTheirTable(t *testing.T) {
 func TestTemplateNameTaken(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		admin := routetest.New(t, routetest.Options{DB: db}).As("admin")
-		if res := admin.Do("POST", "/api/agent-templates", `{"name":"Front desk"}`); res.Status != http.StatusCreated {
+		if res := admin.Do("POST", "/api/companion-templates", `{"name":"Front desk"}`); res.Status != http.StatusCreated {
 			t.Fatalf("first: %d %s", res.Status, res.Body)
 		}
-		if res := admin.Do("POST", "/api/agent-templates", `{"name":"Front desk","description":"again"}`); res.Status != http.StatusConflict || res.Body != `{"success":false,"error":"name_exists"}` {
+		if res := admin.Do("POST", "/api/companion-templates", `{"name":"Front desk","description":"again"}`); res.Status != http.StatusConflict || res.Body != `{"success":false,"error":"name_exists"}` {
 			t.Errorf("taken: %d %s", res.Status, res.Body)
 		}
 	})
+}
+
+// Links handed out before the rename name /downloads/generic-agent/: it
+// answers what /downloads/companion/ answers, and the installer list
+// hands out the new address. The routes only the console and the command
+// line called are gone under their old names.
+func TestOldAddressesAfterTheRename(t *testing.T) {
+	w := routetest.New(t, routetest.Options{DB: storetest.Migrated(t)})
+	dir := filepath.Join(w.DataDir, "modules", "neodesk-companion-releases", "companion-v0.0.13")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"schema_version":1,"sku":"neodesk-companion","assets":[{"name":"neodesk-companion-generic-windows-x86_64.exe","platform":"windows","arch":"x86_64","format":"exe"}]}`
+	for name, body := range map[string]string{"manifest.json": manifest, "neodesk-companion-generic-windows-x86_64.exe": "exe bytes"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	visitor := w.SignedOut()
+	installers := visitor.Do("GET", "/api/portal/installers", "")
+	if !strings.Contains(installers.Body, `"url":"http://`) || !strings.Contains(installers.Body, `/downloads/companion/companion-v0.0.13/neodesk-companion-generic-windows-x86_64.exe"`) {
+		t.Fatalf("installers: %s, want the new address", installers.Body)
+	}
+	for _, name := range []string{"neodesk-companion-generic-windows-x86_64.exe", "missing.exe"} {
+		fresh := visitor.Do("GET", "/downloads/companion/companion-v0.0.13/"+name, "")
+		old := visitor.Do("GET", "/downloads/generic-agent/companion-v0.0.13/"+name, "")
+		if fresh.Status != old.Status || fresh.Body != old.Body || fresh.Header.Get("Content-Disposition") != old.Header.Get("Content-Disposition") ||
+			fresh.Header.Get("Content-Type") != old.Header.Get("Content-Type") {
+			t.Errorf("%s: new address %d %v %q, old address %d %v %q", name, fresh.Status, fresh.Header, fresh.Body, old.Status, old.Header, old.Body)
+		}
+	}
+	if res := visitor.Do("GET", "/downloads/generic-agent/companion-v0.0.13/neodesk-companion-generic-windows-x86_64.exe", ""); res.Status != http.StatusOK || res.Body != "exe bytes" {
+		t.Errorf("old download address: %d %q", res.Status, res.Body)
+	}
+
+	admin := w.As("admin")
+	for _, req := range [][2]string{
+		{"GET", "/api/agent-templates"}, {"POST", "/api/agent-templates"}, {"DELETE", "/api/agent-templates/1"},
+		{"GET", "/api/agent-releases"}, {"GET", "/api/agent-releases/signing-status"}, {"POST", "/api/agent-releases/sync"},
+		{"POST", "/api/agent-pairing/activate"},
+	} {
+		if res := admin.Do(req[0], req[1], `{"name":"x","device_id":"abc"}`); res.Status != http.StatusNotFound {
+			t.Errorf("%s %s after the rename: %d %s, want 404", req[0], req[1], res.Status, res.Body)
+		}
+	}
+	for _, req := range [][2]string{{"GET", "/api/companion-templates"}, {"GET", "/api/companion-releases"}, {"GET", "/api/companion-releases/signing-status"}} {
+		if res := admin.Do(req[0], req[1], ""); res.Status != http.StatusOK {
+			t.Errorf("%s %s: %d %s", req[0], req[1], res.Status, res.Body)
+		}
+	}
 }

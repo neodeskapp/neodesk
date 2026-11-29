@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/agentreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -22,11 +22,11 @@ import (
 
 type releaseList struct {
 	Success  bool                    `json:"success"`
-	Releases []agentreleases.Release `json:"releases"`
+	Releases []companionreleases.Release `json:"releases"`
 }
 
-// listReleases answers GET /api/agent-releases: the releases in the local
-// cache, highest tag first.
+// listReleases answers GET /api/companion-releases: the releases in the
+// local cache, highest version first.
 func (h *handlers) listReleases(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, releaseList{Success: true, Releases: h.releases.ListCached()})
 }
@@ -37,7 +37,7 @@ type signingStatus struct {
 	Source      string `json:"source"`
 }
 
-// signingStatus answers GET /api/agent-releases/signing-status: which key
+// signingStatus answers GET /api/companion-releases/signing-status: which key
 // release manifests must be signed with, and where it comes from.
 func (h *handlers) signingStatus(w http.ResponseWriter, r *http.Request) {
 	source := "bundled"
@@ -58,7 +58,7 @@ type syncAnswer struct {
 // the request does not stop it.
 const importTimeout = 30 * time.Minute
 
-// syncRelease answers POST /api/agent-releases/sync: it imports the newest
+// syncRelease answers POST /api/companion-releases/sync: it imports the newest
 // release from GitHub. A release the cache holds already, or one whose
 // tag is not newer than the cache's, is 409 with the error's code and
 // tag; every other failure is 502 with the reason.
@@ -68,13 +68,13 @@ func (h *handlers) syncRelease(w http.ResponseWriter, r *http.Request) {
 	imported, err := h.releases.ImportLatest(ctx)
 	if err != nil {
 		status := http.StatusBadGateway
-		if errors.Is(err, agentreleases.ErrAlreadyImported) || errors.Is(err, agentreleases.ErrNotNewer) {
+		if errors.Is(err, companionreleases.ErrAlreadyImported) || errors.Is(err, companionreleases.ErrNotNewer) {
 			status = http.StatusConflict
 		}
 		fail(w, r, status, err.Error())
 		return
 	}
-	_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported generic Support Agent release "+imported.Tag)
+	_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported NeoDesk Companion release "+imported.Tag)
 	kit.JSON(w, r, http.StatusCreated, syncAnswer{Success: true, Tag: imported.Tag, Manifest: imported.Manifest})
 }
 
@@ -85,8 +85,8 @@ type activated struct {
 	DeviceID string `json:"device_id"`
 }
 
-// activate answers POST /api/agent-pairing/activate {device_id,
-// display_name, folder_id}: a generic agent that waits for approval is
+// activate answers POST /api/companion-pairing/activate {device_id,
+// display_name, folder_id}: a generic Companion that waits for approval is
 // approved under the name, one that is known already gets the name, and
 // the device goes into the folder when one is named. A known device must
 // be in the account's device scope and the folder open to it. A failure
@@ -201,8 +201,9 @@ func (h *handlers) mayFill(w http.ResponseWriter, r *http.Request, folderID floa
 	return rights.Change
 }
 
-// download answers GET /downloads/generic-agent/{tag}/{name} with a file
-// of a cached release, as an attachment. Anyone may load it.
+// download answers GET /downloads/companion/{tag}/{name}, and the same
+// under /downloads/generic-agent/, with a file of a cached release, as an
+// attachment. Anyone may load it.
 func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 	file := h.releases.ResolveAsset(r.PathValue("tag"), r.PathValue("name"))
 	if file == "" {
@@ -273,7 +274,7 @@ func (h *handlers) installers(w http.ResponseWriter, r *http.Request) {
 		if isObject && object.Has("name") {
 			name = jsreq.String(object.Get("name"))
 		}
-		item.Set("url", base+"/downloads/generic-agent/"+goapi.EncodeURIComponent(latest.Tag)+"/"+goapi.EncodeURIComponent(name))
+		item.Set("url", base+DownloadPrefix+goapi.EncodeURIComponent(latest.Tag)+"/"+goapi.EncodeURIComponent(name))
 		format := goapi.Dig(asset, "format")
 		if !goapi.Truthy(format) {
 			format = "portable"

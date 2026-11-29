@@ -30,7 +30,7 @@ func Register(d *kit.Deps) {
 	config := d.RequirePermission("server.config")
 	connect := d.RequirePermission("device.connect")
 	view := d.RequirePermission("device.view")
-	page := d.Limits.RDClientPage.Middleware
+	page := d.Limits.ViewerPage.Middleware
 
 	r := d.Router
 	r.Get("/api/mesh/status", h.status, d.RequireAuth)

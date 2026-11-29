@@ -700,3 +700,24 @@ func TestFleetAuditsActionsNotDevices(t *testing.T) {
 		t.Errorf("PEERAAA1 has %d commands, want the scans, the resources and the task", len(pending))
 	}
 }
+
+// The Companion reports neodesk-companion since the rename and
+// neodesk-support before; both are the Companion, which takes no fleet
+// tasks. NeoDesk Desktop is not.
+func TestCompanionUnderBothProductNames(t *testing.T) {
+	srv, database := fleetServer(t)
+	for device, sku := range map[string]string{"COMPOLD01": "neodesk-support", "COMPNEW01": "neodesk-companion", "DESKTOP01": "neodesk-desktop"} {
+		if err := database.UpsertPeer(&db.Peer{ID: device, Hostname: device, OS: "Windows", Status: "OFFLINE"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: device, Kind: "identity", Status: "ok",
+			Payload: `{"product_sku":"` + sku + `"}`, CollectedAt: "2026-11-27T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for device, want := range map[string]bool{"COMPOLD01": true, "COMPNEW01": true, "DESKTOP01": false} {
+		if got := srv.isSupportAgent(device); got != want {
+			t.Errorf("%s: Companion %v, want %v", device, got, want)
+		}
+	}
+}

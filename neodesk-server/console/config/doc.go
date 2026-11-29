@@ -140,7 +140,7 @@
 //	RATE_LIMIT_WINDOW_MS     60000                 limits.NewSet lists the rate limit settings:
 //	RATE_LIMIT_MAX           100                   LOGIN_RATE_LIMIT_MAX, PANEL_READ_RATE_LIMIT_MAX,
 //	...                                            WIDGET_RATE_LIMIT_MAX, PANEL_PREFERENCE_RATE_LIMIT_MAX,
-//	                                               RDCLIENT_PAGE_RATE_LIMIT_MAX, UPLOAD_RATE_LIMIT_MAX,
+//	                                               VIEWER_PAGE_RATE_LIMIT_MAX, UPLOAD_RATE_LIMIT_MAX,
 //	                                               FILE_ACCESS_RATE_LIMIT_MAX.
 //	DEFAULT_ADMIN_USERNAME   admin                 authn.SettingsFromEnv lists the sign-in settings: the first account
 //	DEFAULT_ADMIN_PASSWORD   file or generated     (also FORCE_PASSWORD_UPDATE, DOCKER_ADMIN_BOOTSTRAP_WAIT_MS,

@@ -57,7 +57,7 @@ func Register(d *kit.Deps) {
 func register(d *kit.Deps, scope scopeFunc, device deviceFunc) {
 	h := &handlers{api: d.GoAPI, guests: d.GuestAccess, scope: scope, device: device}
 	create := d.RequirePermission("guest.create")
-	page := d.Limits.RDClientPage.Middleware
+	page := d.Limits.ViewerPage.Middleware
 
 	r := d.Router
 	// For operators

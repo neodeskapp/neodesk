@@ -258,19 +258,19 @@ func (c *Context) RequireAnyPermission(permissions ...string) Decision {
 	return refuseJSON(statusForbidden, MsgPermissionDenied(permissions...), "")
 }
 
-// RequireRdClientAuth is RequireAuth for the remote client pages: people
-// without a session go to the remote client's own sign-in page, and an
+// RequireViewerAuth is RequireAuth for the pages of NeoDesk Viewer: people
+// without a session go to the Viewer's own sign-in page, and an
 // optional permission is checked. returnQuery is the request's "return"
 // query parameter when it was given once as text, else "".
-func (c *Context) RequireRdClientAuth(permission, originalURL, returnQuery string) Decision {
+func (c *Context) RequireViewerAuth(permission, originalURL, returnQuery string) Decision {
 	if c.UserID == 0 {
 		if IsAPIRequest(originalURL) {
 			return refuseJSON(statusUnauthorized, MsgLoginRequired, "")
 		}
-		return redirect(RdClientLoginRedirect(originalURL, returnQuery))
+		return redirect(ViewerLoginRedirect(originalURL, returnQuery))
 	}
 	if c.HasUser && c.Role == rolePro {
-		d := redirect(RdClientLoginRedirect(originalURL, returnQuery))
+		d := redirect(ViewerLoginRedirect(originalURL, returnQuery))
 		if IsAPIRequest(originalURL) {
 			d = refuseJSON(statusForbidden, MsgProAccount, "")
 		}

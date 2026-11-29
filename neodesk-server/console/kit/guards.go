@@ -77,19 +77,19 @@ func (d *Deps) RequireAnyPermission(permissions ...string) Middleware {
 	}
 }
 
-// RequireRdClientAuth is RequireAuth for the remote client: people
+// RequireViewerAuth is RequireAuth for NeoDesk Viewer: people
 // without a session go to /remote/login with the way back, and a
 // permission is checked when one is named ("" for none).
-func (d *Deps) RequireRdClientAuth(permission string) Middleware {
+func (d *Deps) RequireViewerAuth(permission string) Middleware {
 	return func(next http.Handler) http.Handler {
 		return &permissionGuard{need: permission, Handler: d.guard(next, func(r *http.Request) access.Decision {
-			return Access(r).RequireRdClientAuth(permission, httpx.OriginalURL(r), singleQueryValue(r.URL.RawQuery, "return"))
+			return Access(r).RequireViewerAuth(permission, httpx.OriginalURL(r), singleQueryValue(r.URL.RawQuery, "return"))
 		})}
 	}
 }
 
 // permissionGuard is what RequirePermission, RequireAnyPermission and
-// RequireRdClientAuth put in front of a route: the guard, with the
+// RequireViewerAuth put in front of a route: the guard, with the
 // permission it asks for ("a or b" for any of several, "" for none),
 // which the route table keeps (Route.Permissions).
 type permissionGuard struct {

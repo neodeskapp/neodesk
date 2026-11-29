@@ -898,7 +898,7 @@ func TestOracleRequireGuards(t *testing.T) {
 						case "requirePermission":
 							d = c.RequirePermission(arg, originalURL)
 						case "requireRdClientAuth":
-							d = c.RequireRdClientAuth(arg, originalURL, returnQuery)
+							d = c.RequireViewerAuth(arg, originalURL, returnQuery)
 						default:
 							t.Fatalf("unknown guard %s", guard.Name)
 						}
@@ -934,7 +934,7 @@ func TestOracleRequireGuards(t *testing.T) {
 	}
 }
 
-func TestOracleRdClientReturnURL(t *testing.T) {
+func TestOracleViewerReturnURL(t *testing.T) {
 	var v struct {
 		Cases []struct {
 			Input  string  `json:"input"`
@@ -947,15 +947,15 @@ func TestOracleRdClientReturnURL(t *testing.T) {
 		t.Fatalf("only %d cases", len(v.Cases))
 	}
 	for _, c := range v.Cases {
-		got, ok := NormalizeRdClientReturnURL(c.Input)
+		got, ok := NormalizeViewerReturnURL(c.Input)
 		switch {
 		case c.Output == nil && ok:
-			t.Errorf("NormalizeRdClientReturnURL(%q) = %q, Node refuses", c.Input, got)
+			t.Errorf("NormalizeViewerReturnURL(%q) = %q, Node refuses", c.Input, got)
 		case c.Output != nil && (!ok || got != *c.Output):
-			t.Errorf("NormalizeRdClientReturnURL(%q) = %q, %v; Node says %q", c.Input, got, ok, *c.Output)
+			t.Errorf("NormalizeViewerReturnURL(%q) = %q, %v; Node says %q", c.Input, got, ok, *c.Output)
 		}
-		if IsSafeRdClientReturnURL(c.Input) != c.Safe {
-			t.Errorf("IsSafeRdClientReturnURL(%q) = %v, Node says %v", c.Input, !c.Safe, c.Safe)
+		if IsSafeViewerReturnURL(c.Input) != c.Safe {
+			t.Errorf("IsSafeViewerReturnURL(%q) = %v, Node says %v", c.Input, !c.Safe, c.Safe)
 		}
 	}
 }

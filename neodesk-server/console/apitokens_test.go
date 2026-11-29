@@ -598,7 +598,7 @@ func TestAReadOnlyTokenListsAgentTemplatesWithoutTheirTokens(t *testing.T) {
 	}
 	reader, _ := w.makeToken("super_admin", `{"name":"r","permissions":["enrollment.manage"],"expires_in_days":1}`)
 	writer, _ := w.makeToken("super_admin", `{"name":"w","permissions":["enrollment.manage"],"read_only":false,"expires_in_days":1}`)
-	res := w.bearer(reader).get("/api/agent-templates")
+	res := w.bearer(reader).get("/api/companion-templates")
 	if res.status != 200 || !strings.Contains(res.body, `"name":"office"`) || strings.Contains(res.body, secret) {
 		t.Errorf("a read-only token's list: %d %s", res.status, res.body)
 	}
@@ -606,7 +606,7 @@ func TestAReadOnlyTokenListsAgentTemplatesWithoutTheirTokens(t *testing.T) {
 		t.Errorf("the read-only list does not show the token's start: %s", res.body)
 	}
 	for who, a := range map[string]*agent{"a read-write token": w.bearer(writer), "a browser": w.agent().signIn("super_admin")} {
-		if res := a.get("/api/agent-templates"); res.status != 200 || !strings.Contains(res.body, secret) {
+		if res := a.get("/api/companion-templates"); res.status != 200 || !strings.Contains(res.body, secret) {
 			t.Errorf("%s does not get the whole token: %d %s", who, res.status, res.body)
 		}
 	}

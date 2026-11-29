@@ -51,6 +51,10 @@ func TestClassifyNeoDeskSupportSKU(t *testing.T) {
 	if got := classifyNeoDeskDevice("neodesk-desktop", "normal"); got != "neodesk" {
 		t.Fatalf("full client classified as %q", got)
 	}
+	// The Companion's product since the rename is the same device type
+	if got := classifyNeoDeskDevice("neodesk-companion", "normal"); got != "neodesk-support" {
+		t.Fatalf("neodesk-companion classified as %q", got)
+	}
 }
 
 func TestAbDataFieldPresent(t *testing.T) {

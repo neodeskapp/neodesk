@@ -1,14 +1,14 @@
 // Package phase45 holds the routes of routes/phase4_5.routes.js: the
 // profile of the signed-in operator and what a consent popup shows about
-// them, agent templates and enrollment with a template, the releases of
-// the generic Support Agent with their downloads, the pairing of such an
-// agent, and the installer list of the public portal.
+// them, Companion templates and enrollment with a template, the releases
+// of the generic NeoDesk Companion with their downloads, the pairing of a
+// Companion, and the installer list of the public portal.
 package phase45
 
 import (
 	"net/http"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/agentreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
@@ -16,7 +16,7 @@ import (
 type handlers struct {
 	d        *kit.Deps
 	log      *kit.Logger
-	releases *agentreleases.Service
+	releases *companionreleases.Service
 }
 
 // Register adds the group's routes, in the order of the Node file.
@@ -28,28 +28,35 @@ func Register(d *kit.Deps) {
 	h := &handlers{
 		d:   d,
 		log: d.Log.Child("phase4_5"),
-		releases: agentreleases.New(agentreleases.Options{
-			DataDir:   d.Config.DataDir,
-			Repo:      getenv("NEODESK_SUPPORT_RELEASE_REPO"),
-			PublicKey: getenv("NEODESK_SUPPORT_RELEASE_PUBLIC_KEY"),
-		}),
+		releases: companionreleases.New(companionreleases.OptionsFrom(d.Config.DataDir, getenv)),
 	}
 	manage, approve := d.RequirePermission("enrollment.manage"), d.RequirePermission("enrollment.approve")
 	r := d.Router
 	r.Get("/api/users/me/profile", h.profile, d.RequireAuth)
 	r.Put("/api/users/me/profile", h.saveProfile, d.RequireAuth)
 	r.Get("/api/nd/operator-info", h.operatorInfo)
-	r.Get("/api/agent-templates", h.templates, d.RequireAuth, manage)
-	r.Post("/api/agent-templates", h.createTemplate, d.RequireAuth, manage)
-	r.Delete("/api/agent-templates/{id}", h.deleteTemplate, d.RequireAuth, manage)
-	r.Get("/api/agent-releases", h.listReleases, d.RequireAuth, manage)
-	r.Get("/api/agent-releases/signing-status", h.signingStatus, d.RequireAuth, manage)
-	r.Post("/api/agent-releases/sync", h.syncRelease, d.RequireAuth, manage)
-	r.Post("/api/agent-pairing/activate", h.activate, d.RequireAuth, approve)
-	r.Get("/downloads/generic-agent/{tag}/{name}", h.download, d.Limits.FileAccess.Middleware)
+	r.Get("/api/companion-templates", h.templates, d.RequireAuth, manage)
+	r.Post("/api/companion-templates", h.createTemplate, d.RequireAuth, manage)
+	r.Delete("/api/companion-templates/{id}", h.deleteTemplate, d.RequireAuth, manage)
+	r.Get("/api/companion-releases", h.listReleases, d.RequireAuth, manage)
+	r.Get("/api/companion-releases/signing-status", h.signingStatus, d.RequireAuth, manage)
+	r.Post("/api/companion-releases/sync", h.syncRelease, d.RequireAuth, manage)
+	r.Post("/api/companion-pairing/activate", h.activate, d.RequireAuth, approve)
+	r.Get(DownloadPrefix+"{tag}/{name}", h.download, d.Limits.FileAccess.Middleware)
+	// The address of the downloads before the rename, which download
+	// pages and links people kept still name.
+	r.Get(OldDownloadPrefix+"{tag}/{name}", h.download, d.Limits.FileAccess.Middleware)
 	r.Post("/api/nd/enroll", h.enroll)
 	r.Get("/api/portal/installers", h.installers, d.Limits.FileAccess.Middleware)
 }
+
+// The addresses a file of an imported Companion release is served at:
+// the one the installer list hands out and the one from before the
+// rename, with the release's tag and the file's name behind.
+const (
+	DownloadPrefix    = "/downloads/companion/"
+	OldDownloadPrefix = "/downloads/generic-agent/"
+)
 
 // field is req.body?.[key] as JavaScript saw it: Undefined when the body
 // has no such member.

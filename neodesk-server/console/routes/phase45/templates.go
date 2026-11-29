@@ -36,7 +36,7 @@ type templateListFailure struct {
 	Templates []any  `json:"templates"`
 }
 
-// templates answers GET /api/agent-templates: every template, the newest
+// templates answers GET /api/companion-templates: every template, the newest
 // first. A failed read answers 500 with the database's message. A
 // read-only API token gets each enrollment token as its first eight
 // characters and "…": the token admits a device, which a token that may
@@ -70,7 +70,7 @@ type templateCreated struct {
 	EnrollmentToken string `json:"enrollment_token"`
 }
 
-// createTemplate answers POST /api/agent-templates {name, description,
+// createTemplate answers POST /api/companion-templates {name, description,
 // config}: a name is needed (trimmed, at most 100 UTF-16 units), the
 // description is cut to 500, config is kept when it is an object or a
 // list. The answer 201 carries the new token, 48 hex digits. A name that is
@@ -148,7 +148,7 @@ func newEnrollmentToken() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// deleteTemplate answers DELETE /api/agent-templates/{id}: the id must be
+// deleteTemplate answers DELETE /api/companion-templates/{id}: the id must be
 // a positive number, and then the store cannot delete it.
 func (h *handlers) deleteTemplate(w http.ResponseWriter, r *http.Request) {
 	id, ok := jsreq.ParseInt(r.PathValue("id"), 10)

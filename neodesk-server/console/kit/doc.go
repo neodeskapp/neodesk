@@ -144,12 +144,12 @@
 //
 // The guards are methods of Deps with the names of middleware/auth.js:
 // RequireAuth, RequireAdmin, RequireRole(role), RequirePermission(p),
-// RequireAnyPermission(a, b), RequireRdClientAuth(p). They answer what the
+// RequireAnyPermission(a, b), RequireViewerAuth(p). They answer what the
 // Node middleware answered (guards.go lists the answers). Rate limiters go
 // in the same list, at the place they had in the Node route:
 // d.Limits.Upload.Middleware, d.Limits.FileAccess.Middleware,
 // d.Limits.PasswordChange.Middleware, d.Limits.Login.Middleware,
-// d.Limits.RDClientPage.Middleware.
+// d.Limits.ViewerPage.Middleware.
 //
 // Inside a handler, kit.HasPermission(r, "device.edit") is
 // requestHasPermission(req, 'device.edit').

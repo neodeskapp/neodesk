@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-negative",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/-1"
+  "path": "/api/companion-templates/-1"
  },
  "recordings": 2,
  "answers": [

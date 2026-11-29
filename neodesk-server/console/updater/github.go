@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/agentreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 )
 
 const (
@@ -31,10 +31,10 @@ const (
 
 // downloadHosts are the hosts a release file may come from or be
 // redirected to: the site and the hosts GitHub serves release files from
-// (the list of console/agentreleases).
+// (the list of console/companionreleases).
 var downloadHosts = func() map[string]bool {
 	hosts := map[string]bool{}
-	for _, host := range agentreleases.GithubHosts() {
+	for _, host := range companionreleases.GithubHosts() {
 		if host != "api.github.com" {
 			hosts[host] = true
 		}

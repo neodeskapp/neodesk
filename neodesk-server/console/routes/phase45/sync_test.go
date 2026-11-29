@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/agentreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -41,10 +41,10 @@ func TestSyncFailure(t *testing.T) {
 		} {
 			h := &handlers{
 				d:        &kit.Deps{Audit: auditlog.New(db), Store: db},
-				releases: agentreleases.New(agentreleases.Options{DataDir: t.TempDir(), HTTP: c.transport}),
+				releases: companionreleases.New(companionreleases.Options{DataDir: t.TempDir(), HTTP: c.transport}),
 			}
 			rec := httptest.NewRecorder()
-			h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/agent-releases/sync", nil))
+			h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/companion-releases/sync", nil))
 			if rec.Code != http.StatusBadGateway || rec.Body.String() != c.want {
 				t.Errorf("%s: %d %s", c.name, rec.Code, rec.Body.String())
 			}
@@ -73,12 +73,12 @@ func TestSyncOutlivesTheRequest(t *testing.T) {
 	})
 	h := &handlers{
 		d:        &kit.Deps{Audit: auditlog.New(db), Store: db},
-		releases: agentreleases.New(agentreleases.Options{DataDir: t.TempDir(), HTTP: transport}),
+		releases: companionreleases.New(companionreleases.Options{DataDir: t.TempDir(), HTTP: transport}),
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	rec := httptest.NewRecorder()
-	h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/agent-releases/sync", nil).WithContext(ctx))
+	h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/companion-releases/sync", nil).WithContext(ctx))
 	if !called || seen != nil {
 		t.Fatalf("the import ran %v with the context ended by %v; want it to run on a live context", called, seen)
 	}
@@ -102,7 +102,7 @@ func TestSyncRefusalOfTheCacheIsAConflict(t *testing.T) {
 			{"not newer", "support-v2.0.0", `{"success":false,"error":"generic_agent_release_not_newer:support-v1.2.0"}`},
 		} {
 			dataDir := t.TempDir()
-			folder := filepath.Join(dataDir, "modules", "neodesk-support-releases", c.cached)
+			folder := filepath.Join(dataDir, "modules", "neodesk-companion-releases", c.cached)
 			if err := os.MkdirAll(folder, 0o755); err != nil {
 				t.Fatal(err)
 			}
@@ -117,10 +117,10 @@ func TestSyncRefusalOfTheCacheIsAConflict(t *testing.T) {
 			})
 			h := &handlers{
 				d:        &kit.Deps{Audit: auditlog.New(db), Store: db},
-				releases: agentreleases.New(agentreleases.Options{DataDir: dataDir, HTTP: transport}),
+				releases: companionreleases.New(companionreleases.Options{DataDir: dataDir, HTTP: transport}),
 			}
 			rec := httptest.NewRecorder()
-			h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/agent-releases/sync", nil))
+			h.syncRelease(rec, httptest.NewRequest(http.MethodPost, "/api/companion-releases/sync", nil))
 			if rec.Code != http.StatusConflict || rec.Body.String() != c.want {
 				t.Errorf("%s: %d %s, want 409 %s", c.name, rec.Code, rec.Body.String(), c.want)
 			}

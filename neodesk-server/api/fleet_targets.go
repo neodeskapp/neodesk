@@ -10,12 +10,20 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
-// supportAgentSKU is the product of the quick support agent, which takes
-// no command but collect.metrics.
-const supportAgentSKU = "neodesk-support"
+// companionSKU is the product NeoDesk Companion reports, which takes no
+// command but collect.metrics; oldCompanionSKU is what it reported before
+// the rename, which installed apps still send.
+const (
+	companionSKU    = "neodesk-companion"
+	oldCompanionSKU = "neodesk-support"
+)
+
+// isCompanionSKU reports whether a reported product is the Companion's,
+// under either name.
+func isCompanionSKU(sku string) bool { return sku == companionSKU || sku == oldCompanionSKU }
 
 // isSupportAgent reports whether the device last identified itself as the
-// support agent.
+// Companion.
 func (s *Server) isSupportAgent(deviceID string) bool {
 	snapshot, err := s.db.GetTelemetrySnapshot(deviceID, "identity")
 	if err != nil || snapshot == nil {
@@ -24,7 +32,7 @@ func (s *Server) isSupportAgent(deviceID string) bool {
 	var identity struct {
 		ProductSKU string `json:"product_sku"`
 	}
-	return json.Unmarshal([]byte(snapshot.Payload), &identity) == nil && identity.ProductSKU == supportAgentSKU
+	return json.Unmarshal([]byte(snapshot.Payload), &identity) == nil && isCompanionSKU(identity.ProductSKU)
 }
 
 // fleetTargetError is a target text that names something unknown or a

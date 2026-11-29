@@ -9,10 +9,6 @@
    "summary": "What people did on devices: the activity agents report"
   },
   {
-   "name": "agents",
-   "summary": "NeoDesk agent releases, templates and installer files"
-  },
-  {
    "name": "api-tokens",
    "summary": "API tokens for scripts, this command line and AI agents"
   },
@@ -55,6 +51,10 @@
   {
    "name": "client-branding",
    "summary": "Name, logo and links the desktop clients show"
+  },
+  {
+   "name": "companion",
+   "summary": "NeoDesk Companion: releases, templates, installer files and the silent install"
   },
   {
    "name": "cross-platform",
@@ -317,40 +317,40 @@
    "permission": "audit.view"
   },
   {
-   "name": "agents installers",
-   "summary": "List the agent installer files this server serves.",
+   "name": "companion installers",
+   "summary": "List the NeoDesk Companion installer files this server serves.",
    "route": "GET /api/portal/installers"
   },
   {
-   "name": "agents release-signing",
-   "summary": "Show whether agent releases are signed and checked.",
-   "route": "GET /api/agent-releases/signing-status",
+   "name": "companion release-signing",
+   "summary": "Show whether NeoDesk Companion releases are signed and checked.",
+   "route": "GET /api/companion-releases/signing-status",
    "permission": "enrollment.manage"
   },
   {
-   "name": "agents releases",
-   "summary": "List the NeoDesk agent releases this server keeps.",
-   "route": "GET /api/agent-releases",
+   "name": "companion releases",
+   "summary": "List the NeoDesk Companion releases this server keeps.",
+   "route": "GET /api/companion-releases",
    "permission": "enrollment.manage"
   },
   {
-   "name": "agents releases-sync",
-   "summary": "Fetch the newest agent release from GitHub.",
-   "route": "POST /api/agent-releases/sync",
+   "name": "companion releases-sync",
+   "summary": "Fetch the newest NeoDesk Companion release from GitHub.",
+   "route": "POST /api/companion-releases/sync",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "permission": "enrollment.manage"
   },
   {
-   "name": "agents template-create",
-   "summary": "Make an agent template: settings new agents start with.",
-   "route": "POST /api/agent-templates",
+   "name": "companion template-create",
+   "summary": "Make a Companion template: settings new Companions start with.",
+   "route": "POST /api/companion-templates",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "permission": "enrollment.manage"
   },
   {
-   "name": "agents template-delete",
-   "summary": "Delete an agent template.",
-   "route": "DELETE /api/agent-templates/{id}",
+   "name": "companion template-delete",
+   "summary": "Delete a Companion template.",
+   "route": "DELETE /api/companion-templates/{id}",
    "args": [
     {
      "name": "id",
@@ -361,15 +361,15 @@
    "destructive": true
   },
   {
-   "name": "agents templates",
-   "summary": "List agent templates.",
-   "route": "GET /api/agent-templates",
+   "name": "companion templates",
+   "summary": "List Companion templates.",
+   "route": "GET /api/companion-templates",
    "permission": "enrollment.manage"
   },
   {
-   "name": "agents receiver-installer",
-   "summary": "Download the NeoDesk app's MSI with an install.cmd for this server as a zip (use --output).",
-   "route": "POST /api/panel/receiver/installer",
+   "name": "companion silent-installer",
+   "summary": "Download the NeoDesk Companion MSI with an install.cmd for this server as a zip (use --output).",
+   "route": "POST /api/panel/companion/installer",
    "flags": [
     {
      "name": "enrollment-token",
@@ -396,13 +396,13 @@
    "permission": "enrollment.manage",
    "secrets": true,
    "examples": [
-    "neodesk agents receiver-installer --enrollment-token-stdin --group 12 --output neodesk-support.zip"
+    "neodesk companion silent-installer --enrollment-token-stdin --group 12 --output neodesk-companion.zip"
    ]
   },
   {
-   "name": "agents receiver-setup",
-   "summary": "Show the values of a silent install of the NeoDesk app and the MSI it uses.",
-   "route": "GET /api/panel/receiver/setup",
+   "name": "companion silent-setup",
+   "summary": "Show the values of a silent install of NeoDesk Companion and the MSI it uses.",
+   "route": "GET /api/panel/companion/setup",
    "permission": "enrollment.manage"
   },
   {
@@ -5086,8 +5086,8 @@
   },
   {
    "name": "pairing activate",
-   "summary": "Approve a waiting agent under a name.",
-   "route": "POST /api/agent-pairing/activate",
+   "summary": "Approve a waiting NeoDesk Companion under a name.",
+   "route": "POST /api/companion-pairing/activate",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "permission": "enrollment.approve"
   },
@@ -7478,21 +7478,21 @@
    "permission": "server.config"
   },
   {
-   "name": "support receiver-offer",
-   "summary": "Show whether quick support offers to keep the NeoDesk app on the computer afterwards.",
-   "route": "GET /api/support/receiver-offer",
+   "name": "support companion-offer",
+   "summary": "Show whether quick support offers to keep NeoDesk Companion on the computer afterwards.",
+   "route": "GET /api/support/companion-offer",
    "permission": "server.config"
   },
   {
-   "name": "support receiver-offer-set",
-   "summary": "Turn the offer to keep the NeoDesk app after quick support on or off.",
-   "route": "PUT /api/support/receiver-offer",
+   "name": "support companion-offer-set",
+   "summary": "Turn the offer to keep NeoDesk Companion after quick support on or off.",
+   "route": "PUT /api/support/companion-offer",
    "flags": [
     {
      "name": "enabled",
      "in": "body",
      "type": "bool",
-     "help": "true to offer the app after a session, false to offer nothing",
+     "help": "true to offer the Companion after a session, false to offer nothing",
      "required": true
     }
    ],
@@ -10141,7 +10141,7 @@
   },
   {
    "route": "GET /downloads/generic-agent/{tag}/{name}",
-   "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
+   "reason": "Used by the person who got a link or the device that joins with it, not by an admin. The address from before the NeoDesk Companion rename; links people kept still name it."
   },
   {
    "route": "GET /generator",
@@ -10842,6 +10842,10 @@
   {
    "route": "POST /mail/unsubscribe",
    "reason": "The one-click unsubscribe of a notification mail, for its reader and their mail client."
+  },
+  {
+   "route": "GET /downloads/companion/{tag}/{name}",
+   "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   }
  ]
 }

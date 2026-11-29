@@ -2,7 +2,7 @@
  "id": "phase4-5/activate-short-device",
  "request": {
   "method": "POST",
-  "path": "/api/agent-pairing/activate",
+  "path": "/api/companion-pairing/activate",
   "body": {
    "device_id": "ab"
   }

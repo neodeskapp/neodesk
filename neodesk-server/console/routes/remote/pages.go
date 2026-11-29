@@ -90,7 +90,7 @@ func (h *handlers) loginInfo(w http.ResponseWriter, r *http.Request) {
 	if text, ok := reqquery.Of(r).Get("return").IsText(); ok {
 		requested = text
 	}
-	target, ok := access.NormalizeRdClientReturnURL(requested)
+	target, ok := access.NormalizeViewerReturnURL(requested)
 	if !ok {
 		target = "/remote"
 	}

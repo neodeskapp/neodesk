@@ -2,7 +2,7 @@
  "id": "phase4-5/activate-unknown-device",
  "request": {
   "method": "POST",
-  "path": "/api/agent-pairing/activate",
+  "path": "/api/companion-pairing/activate",
   "body": {
    "device_id": "contract-unknown-1",
    "display_name": "Front desk"

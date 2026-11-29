@@ -2,7 +2,7 @@
  "id": "phase4-5/template-delete-with-a-space",
  "request": {
   "method": "DELETE",
-  "path": "/api/agent-templates/%205"
+  "path": "/api/companion-templates/%205"
  },
  "recordings": 2,
  "answers": [

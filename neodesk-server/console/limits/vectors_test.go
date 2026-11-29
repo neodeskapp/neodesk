@@ -180,7 +180,7 @@ func sampleRoutes(set *Set) http.Handler {
 		case get && (route == "/api/users/avatars" || avatarRoute.MatchString(route)):
 			limiter = set.PanelRead
 		case get && remoteRoute.MatchString(route):
-			limiter = set.RDClientPage
+			limiter = set.ViewerPage
 		case post && route == "/api/files/upload":
 			limiter = set.Upload
 		case get && fileRoute.MatchString(route):

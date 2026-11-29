@@ -354,6 +354,11 @@ func TestSetFromEnvironment(t *testing.T) {
 			t.Errorf("%s: %v / %d, want %v / %d", l.Name(), l.Window(), l.Max(), want.window, want.max)
 		}
 	}
+	// The Viewer's limit under its new name wins over the old one
+	viewer := newSet(&clock{}, map[string]string{"VIEWER_PAGE_RATE_LIMIT_MAX": "21", "RDCLIENT_PAGE_RATE_LIMIT_MAX": "16"})
+	if viewer.ViewerPage.Max() != 21 {
+		t.Errorf("VIEWER_PAGE_RATE_LIMIT_MAX=21 next to the old name: %d", viewer.ViewerPage.Max())
+	}
 	// Options may be left out
 	bare := NewSet(Options{})
 	if rec := hit(bare.Login.Middleware(http.HandlerFunc(ok)), request("POST", "/x", "203.0.113.1")); rec.Code != 200 || rec.Header().Get("RateLimit-Limit") != "5" {
@@ -388,7 +393,7 @@ func TestKeys(t *testing.T) {
 	r.Header.Set("X-User", "7")
 	for l, want := range map[*Limiter]string{set.SessionRead: "session-read:7", set.PanelRead: "panel-read:7", set.PanelPreference: "pref:7",
 		set.API: "203.0.113.5", set.Widget: "203.0.113.5", set.Login: "203.0.113.5", set.Upload: "203.0.113.5", set.FileAccess: "203.0.113.5", set.Register: "203.0.113.5",
-		set.RDClientPage: "203.0.113.5", set.PasswordChange: "password:7"} {
+		set.ViewerPage: "203.0.113.5", set.PasswordChange: "password:7"} {
 		if got := l.cfg.Key(r); got != want {
 			t.Errorf("%s: key %q, want %q", l.Name(), got, want)
 		}

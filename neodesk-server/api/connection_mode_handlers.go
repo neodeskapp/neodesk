@@ -147,7 +147,7 @@ func (s *Server) connectionModeEligibility(peer *db.Peer) (controllable, support
 		return false, false
 	}
 	identity := s.verifiedIdentity(peer.ID)
-	if identity.ProductSKU == "neodesk-support" {
+	if isCompanionSKU(identity.ProductSKU) {
 		return false, true
 	}
 	if identity.ProductSKU == "" && (identity.ConnMode == db.ConnectionModeIncomingOnly || strings.EqualFold(peer.DeviceType, "neodesk-support")) {
@@ -231,11 +231,11 @@ func (s *Server) classifyPeerFromClient(deviceID, productSKU, connMode string, t
 
 func (s *Server) withholdClientStrategy(deviceID string, body clientHeartbeatRequest, peerDeviceType string, envelopeVerified bool) bool {
 	if envelopeVerified {
-		if body.ProductSKU == "neodesk-support" || body.ConnMode == db.ConnectionModeIncomingOnly {
+		if isCompanionSKU(body.ProductSKU) || body.ConnMode == db.ConnectionModeIncomingOnly {
 			return true
 		}
 	} else if identity := s.verifiedIdentity(deviceID); identity.ProductSKU != "" || identity.ConnMode != "" {
-		if identity.ProductSKU == "neodesk-support" || identity.ConnMode == db.ConnectionModeIncomingOnly {
+		if isCompanionSKU(identity.ProductSKU) || identity.ConnMode == db.ConnectionModeIncomingOnly {
 			return true
 		}
 	} else if classifyNeoDeskDevice(body.ProductSKU, body.ConnMode) == "neodesk-support" || strings.EqualFold(peerDeviceType, "neodesk-support") {

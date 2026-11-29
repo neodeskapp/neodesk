@@ -1922,13 +1922,13 @@ func isSupportAgentEnrollment(req *EnrollmentRequest) bool {
 		return false
 	}
 	switch strings.ToLower(strings.TrimSpace(req.DeviceType)) {
-	case "os_agent", "support-agent", "support_agent":
+	case "os_agent", "support-agent", "support_agent", "companion", "neodesk-companion":
 		return true
 	}
 	for _, tag := range strings.FieldsFunc(strings.ToLower(req.Tags), func(r rune) bool {
 		return r == ',' || r == ';' || r == '|' || r == ' ' || r == '\t' || r == '\n'
 	}) {
-		if tag == "support-agent" || tag == "support_agent" {
+		if tag == "support-agent" || tag == "support_agent" || tag == "companion" || tag == "neodesk-companion" {
 			return true
 		}
 	}

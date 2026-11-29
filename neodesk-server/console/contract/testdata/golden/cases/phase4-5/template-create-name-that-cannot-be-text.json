@@ -2,7 +2,7 @@
  "id": "phase4-5/template-create-name-that-cannot-be-text",
  "request": {
   "method": "POST",
-  "path": "/api/agent-templates",
+  "path": "/api/companion-templates",
   "body": {
    "name": {
     "toString": 1
