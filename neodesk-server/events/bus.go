@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -116,7 +117,21 @@ type Bus struct {
 	// the other instances.
 	origin string
 	out    chan []byte
+
+	// Counts for the metrics (Published, DroppedSlow, DroppedCluster)
+	published, droppedSlow, droppedCluster atomic.Int64
 }
+
+// Published is the number of events published here.
+func (b *Bus) Published() int64 { return b.published.Load() }
+
+// DroppedSlow is the number of events dropped for a subscriber whose
+// channel was full, counted once per subscriber.
+func (b *Bus) DroppedSlow() int64 { return b.droppedSlow.Load() }
+
+// DroppedCluster is the number of events not sent to the other instances
+// because the queue to them was full.
+func (b *Bus) DroppedCluster() int64 { return b.droppedCluster.Load() }
 
 // NewBus creates a new event bus.
 func NewBus() *Bus {
@@ -158,6 +173,7 @@ func (b *Bus) Unsubscribe(sub *Subscriber) {
 func (b *Bus) Publish(evt Event) {
 	evt.Timestamp = time.Now()
 	evt.Remote = false
+	b.published.Add(1)
 	b.deliver(evt)
 	b.forward(evt)
 }
@@ -174,6 +190,7 @@ func (b *Bus) deliver(evt Event) {
 		case sub.Ch <- evt:
 		default:
 			// Subscriber is slow — drop event to avoid blocking
+			b.droppedSlow.Add(1)
 			log.Printf("[events] Dropped event %s for slow subscriber %d", evt.Type, sub.id)
 		}
 	}

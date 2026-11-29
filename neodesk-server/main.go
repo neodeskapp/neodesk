@@ -37,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/productversion"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 	"github.com/neodeskapp/neodesk/neodesk-server/meshcentral"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/reload"
@@ -355,6 +356,11 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	defer clusterRT.close()
 	startedAt := time.Now()
 
+	// The metrics before the database, which times its statements with
+	// them (METRICS_DB)
+	mc := newMetricsCollector(cfg)
+	db.SetMetrics(mc.DB())
+
 	// Initialize database
 	swapRestoredDatabase(cfg.DBPath)
 	moveAsideRustDeskDatabase(cfg.DBPath)
@@ -433,8 +439,11 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	}
 
 	// Periodic cleanup for optional availability history.
-	go runAvailabilityHistoryCleanup(database, clusterRT.leases)
-	go runConnectionSessionCleanup(database, clusterRT.leases)
+	if ps, ok := database.(db.PoolStatser); ok {
+		mc.DB().AddPool(ps.PoolStats)
+	}
+	go runAvailabilityHistoryCleanup(database, clusterRT.leases, mc.Jobs())
+	go runConnectionSessionCleanup(database, clusterRT.leases, mc.Jobs())
 
 	log.Printf("Database initialized successfully")
 
@@ -585,9 +594,6 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		log.Printf("Audit logging to %s", cfg.AuditLogFile)
 	}
 
-	// Initialize metrics collector
-	mc := newMetricsCollector(cfg)
-
 	// Initialize config reload handler (SIGHUP on Unix, admin command on Windows)
 	reloadHandler := reload.NewHandler()
 	if cfg.BlocklistFile != "" {
@@ -666,6 +672,8 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		sig.SetRateLimiter(ipLimiter)
 		sig.SetAuditLogger(auditLogger)
 		sig.SetBillingService(billingSvc)
+		sig.SetMetrics(mc.Rendezvous())
+		mc.SetEventSource(sig.EventBus())
 		// Several instances share their relay tickets through Valkey, so a
 		// ticket issued here can be claimed by the relay of another pod
 		var sharedTickets *relay.ValkeyTickets
@@ -698,6 +706,7 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 		clusterRT.relay = relaySrv
 		clusterRT.signal = sig
 		relaySrv.SetBandwidthLimiter(bwLimiter)
+		relaySrv.SetMetrics(mc.Relay())
 		if connLimiter != nil {
 			relaySrv.SetConnLimiter(connLimiter)
 		}
@@ -1050,18 +1059,19 @@ func initialAdminPassword(given string) string {
 
 // runAvailabilityHistoryCleanup deletes expired peer_availability_events when
 // the optional feature is enabled, at the start and every hour.
-func runAvailabilityHistoryCleanup(database db.Database, leases cluster.Leases) {
+func runAvailabilityHistoryCleanup(database db.Database, leases cluster.Leases, jobs *metrics.JobMetrics) {
 	ticker := time.NewTicker(1 * time.Hour)
 	defer ticker.Stop()
-	cleanupAvailabilityHistory(database, leases)
+	cleanupAvailabilityHistory(database, leases, jobs)
 	for range ticker.C {
-		cleanupAvailabilityHistory(database, leases)
+		cleanupAvailabilityHistory(database, leases, jobs)
 	}
 }
 
 // cleanupAvailabilityHistory is one run of runAvailabilityHistoryCleanup;
-// an instance that doesn't hold its lease skips it.
-func cleanupAvailabilityHistory(database db.Database, leases cluster.Leases) {
+// an instance that doesn't hold its lease skips it. A run that cleans up
+// is reported to jobs (availability_history_cleanup).
+func cleanupAvailabilityHistory(database db.Database, leases cluster.Leases, jobs *metrics.JobMetrics) {
 	if !leases.Held(leaseAvailabilityCleanup) {
 		return
 	}
@@ -1073,6 +1083,7 @@ func cleanupAvailabilityHistory(database db.Database, leases cluster.Leases) {
 		days = db.DefaultAvailabilityHistoryRetention
 	}
 	n, err := database.CleanupOldAvailabilityEvents(time.Duration(days) * 24 * time.Hour)
+	jobs.Ran("availability_history_cleanup", err)
 	if err != nil {
 		log.Printf("WARN: availability history cleanup: %v", err)
 		return
@@ -1084,24 +1095,26 @@ func cleanupAvailabilityHistory(database db.Database, leases cluster.Leases) {
 
 // runConnectionSessionCleanup deletes old Metrics connection-session rows,
 // at the start and every hour.
-func runConnectionSessionCleanup(database db.Database, leases cluster.Leases) {
+func runConnectionSessionCleanup(database db.Database, leases cluster.Leases, jobs *metrics.JobMetrics) {
 	ticker := time.NewTicker(1 * time.Hour)
 	defer ticker.Stop()
-	cleanupConnectionSessions(database, leases)
+	cleanupConnectionSessions(database, leases, jobs)
 	for range ticker.C {
-		cleanupConnectionSessions(database, leases)
+		cleanupConnectionSessions(database, leases, jobs)
 	}
 }
 
 // cleanupConnectionSessions is one run of runConnectionSessionCleanup; an
-// instance that doesn't hold its lease skips it.
-func cleanupConnectionSessions(database db.Database, leases cluster.Leases) {
+// instance that doesn't hold its lease skips it. A run is reported to jobs
+// (connection_session_cleanup).
+func cleanupConnectionSessions(database db.Database, leases cluster.Leases, jobs *metrics.JobMetrics) {
 	if !leases.Held(leaseConnectionSessionCleanup) {
 		return
 	}
 	n, err := database.CleanupOldPeerConnectionSessions(
 		time.Duration(db.DefaultConnectionSessionRetentionDays) * 24 * time.Hour,
 	)
+	jobs.Ran("connection_session_cleanup", err)
 	if err != nil {
 		log.Printf("WARN: connection session cleanup: %v", err)
 		return

@@ -23,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
@@ -128,18 +129,19 @@ func (s *Server) tcpPunchConnForPeer(peerID string) *tcpPunchConn {
 
 // Server is the main signal server instance.
 type Server struct {
-	cfg       *config.Config
-	kp        *crypto.KeyPair
-	db        db.Database
-	peers     *peer.Map
-	blocklist *security.Blocklist
-	limiter   *ratelimit.IPLimiter
-	eventBus  *events.Bus
-	auditLog  *audit.Logger
-	udpConn   *net.UDPConn
-	tcpLn     net.Listener
-	natLn     net.Listener
-	wsHTTP    *http.Server // WebSocket signal listener
+	rendezvous *metrics.RendezvousMetrics // nil: METRICS_RENDEZVOUS off (metrics.go)
+	cfg        *config.Config
+	kp         *crypto.KeyPair
+	db         db.Database
+	peers      *peer.Map
+	blocklist  *security.Blocklist
+	limiter    *ratelimit.IPLimiter
+	eventBus   *events.Bus
+	auditLog   *audit.Logger
+	udpConn    *net.UDPConn
+	tcpLn      net.Listener
+	natLn      net.Listener
+	wsHTTP     *http.Server // WebSocket signal listener
 	// draining is set by Drain: the listeners are closed on purpose, and
 	// the loops that read them end
 	draining atomic.Bool
@@ -1293,6 +1295,7 @@ func (s *Server) cleanupTCPPunchConns() {
 // that pod's socket, the only one its NAT lets through.
 func (s *Server) sendUDP(msg *pb.RendezvousMessage, addr *net.UDPAddr) bool {
 	if s != nil && msg != nil && addr != nil {
+		s.countRendezvousFailure(msg)
 		if pod := s.remoteUDPOwner(addr); pod != "" {
 			return s.call(pod, "signal.send-udp", remoteMsg{Addr: addr.String(), Msg: marshalMsg(msg)})
 		}

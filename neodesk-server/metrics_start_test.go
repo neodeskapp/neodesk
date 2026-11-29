@@ -1,0 +1,119 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
+)
+
+// exercise records one of everything the collector's recorders take.
+func exercise(mc *metrics.Collector) {
+	mc.Rendezvous().Request(metrics.RendezvousRelay, "udp")()
+	mc.Rendezvous().Failure(metrics.RendezvousRelay, "offline")
+	mc.Relay().Bytes(10)
+	mc.Relay().SessionEnded(time.Second)
+	mc.DB().Query("sqlite", "query", time.Millisecond, false)
+	mc.Auth().Login(metrics.LoginSuccess)
+	mc.Jobs().Ran("x", nil)
+	mc.SetEventSource(fakeEvents{})
+}
+
+type fakeEvents struct{}
+
+func (fakeEvents) Published() int64      { return 1 }
+func (fakeEvents) DroppedSlow() int64    { return 1 }
+func (fakeEvents) DroppedCluster() int64 { return 1 }
+
+func families(t *testing.T, mc *metrics.Collector) string {
+	t.Helper()
+	var out bytes.Buffer
+	if err := mc.WritePrometheus(&out); err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
+}
+
+// Each METRICS_* switch turns its own group off, and only that group.
+func TestEveryMetricsSwitchTurnsItsGroupOff(t *testing.T) {
+	groups := []struct {
+		env    string
+		set    func(*config.Config, bool)
+		prefix string
+	}{
+		{"METRICS_RUNTIME", func(c *config.Config, v bool) { c.MetricsRuntime = v }, "go_goroutines"},
+		{"METRICS_HTTP", func(c *config.Config, v bool) { c.MetricsHTTP = v }, ""},
+		{"METRICS_RENDEZVOUS", func(c *config.Config, v bool) { c.MetricsRendezvous = v }, "neodesk_rendezvous_"},
+		{"METRICS_RELAY", func(c *config.Config, v bool) { c.MetricsRelay = v }, "neodesk_relay_bytes_total"},
+		{"METRICS_DB", func(c *config.Config, v bool) { c.MetricsDB = v }, "neodesk_db_"},
+		{"METRICS_AUTH", func(c *config.Config, v bool) { c.MetricsAuth = v }, "neodesk_auth_"},
+		{"METRICS_EVENTS", func(c *config.Config, v bool) { c.MetricsEvents = v }, "neodesk_events_"},
+		{"METRICS_JOBS", func(c *config.Config, v bool) { c.MetricsJobs = v }, "neodesk_job_"},
+	}
+	for _, g := range groups {
+		t.Run(g.env, func(t *testing.T) {
+			cfg := config.DefaultConfig()
+			g.set(cfg, false)
+			mc := newMetricsCollector(cfg)
+			exercise(mc)
+			out := families(t, mc)
+			if g.env == "METRICS_HTTP" {
+				if mc.HTTP() != nil {
+					t.Error("METRICS_HTTP=off still has an HTTP recorder")
+				}
+			} else if strings.Contains(out, "\n"+g.prefix) {
+				t.Errorf("%s=off still writes %s", g.env, g.prefix)
+			}
+			for _, other := range groups {
+				if other.env == g.env || other.prefix == "" {
+					continue
+				}
+				if !strings.Contains(out, "\n"+other.prefix) {
+					t.Errorf("%s=off also took away %s", g.env, other.prefix)
+				}
+			}
+		})
+	}
+	cfg := config.DefaultConfig()
+	if newMetricsCollector(cfg).HTTP() == nil {
+		t.Error("METRICS_HTTP on has no HTTP recorder")
+	}
+	cfg.MetricsEnabled = false
+	if newMetricsCollector(cfg) != nil {
+		t.Error("METRICS_ENABLED=off still makes a collector")
+	}
+}
+
+type failingCleanup struct{ cleanupCounter }
+
+func (f *failingCleanup) CleanupOldPeerConnectionSessions(time.Duration) (int64, error) {
+	return 0, errors.New("disk full")
+}
+
+// The cleanup jobs report their runs: success, failure, and nothing for
+// an instance that skips the run for want of the lease.
+func TestCleanupJobsReportTheirRuns(t *testing.T) {
+	mc := metrics.New(metrics.Settings{Jobs: true})
+	cleanupAvailabilityHistory(&cleanupCounter{}, cluster.Solo{}, mc.Jobs())
+	cleanupConnectionSessions(&failingCleanup{}, cluster.Solo{}, mc.Jobs())
+	cleanupConnectionSessions(&cleanupCounter{}, noLease{}, mc.Jobs())
+	out := families(t, mc)
+	for _, want := range []string{
+		`neodesk_job_last_run_success{name="availability_history_cleanup"} 1`,
+		`neodesk_job_runs_total{name="availability_history_cleanup",result="success"} 1`,
+		`neodesk_job_last_run_success{name="connection_session_cleanup"} 0`,
+		`neodesk_job_runs_total{name="connection_session_cleanup",result="failure"} 1`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("metrics lack %s:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, `neodesk_job_last_success_timestamp_seconds{name="connection_session_cleanup"}`) {
+		t.Error("a failed job has a last success")
+	}
+}

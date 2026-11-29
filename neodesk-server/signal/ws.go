@@ -292,7 +292,9 @@ func (s *Server) wsSignalLoop(wsc *codec.WSConn) {
 				continue
 			}
 			s.registerWSPunchConn(remoteAddr, wsc)
+			done := s.observeRendezvous(msg, "ws")
 			resp := s.handlePunchHoleRequestTCPWithHint(msg.GetPunchHoleRequest(), fakeAddr, peer.ConnWS)
+			done(resp)
 			if resp != nil {
 				wsc.WriteMessage(resp)
 			}
@@ -325,7 +327,9 @@ func (s *Server) wsSignalLoop(wsc *codec.WSConn) {
 				continue
 			}
 			s.registerWSPunchConn(remoteAddr, wsc)
+			done := s.observeRendezvous(msg, "ws")
 			resp := s.handleRequestRelayTCP(msg.GetRequestRelay(), fakeAddr, peer.ConnWS)
+			done(resp)
 			if resp != nil {
 				wsc.WriteMessage(resp)
 			}

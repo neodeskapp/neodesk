@@ -298,6 +298,7 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 				map[string]string{"reason": "2fa_required", "client_id": body.ID})
 		}
 
+		notePending2FA(r)
 		writeJSON(w, http.StatusOK, map[string]any{
 			"type":     "email_check",
 			"tfa_type": "tfa_check",
@@ -342,6 +343,7 @@ func (s *Server) handleClientTFAVerify(w http.ResponseWriter, clientIP, totpCode
 
 	// Validate TOTP code length (6 digits)
 	if len(totpCode) != 6 {
+		s.twoFactorFailed(nil)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid verification code"})
 		return
 	}
@@ -361,6 +363,7 @@ func (s *Server) handleClientTFAVerify(w http.ResponseWriter, clientIP, totpCode
 			s.auditLog.Log(audit.ActionAuthLoginFailed, clientIP, sess.username,
 				map[string]string{"reason": "invalid_totp", "client_id": sess.clientID})
 		}
+		s.twoFactorFailed(nil)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid verification code"})
 		return
 	}
