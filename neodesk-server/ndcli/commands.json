@@ -102,7 +102,7 @@
   },
   {
    "name": "generator",
-   "summary": "The support client generator: bundles and builds"
+   "summary": "The NeoDesk Companion generator: bundles and builds"
   },
   {
    "name": "guest-links",
@@ -142,7 +142,7 @@
   },
   {
    "name": "pairing",
-   "summary": "Pairing codes for agents"
+   "summary": "Pairing codes for NeoDesk Desktop and NeoDesk Companion"
   },
   {
    "name": "panel-access",
@@ -3764,7 +3764,7 @@
   },
   {
    "name": "generator bundle",
-   "summary": "Show one support client bundle.",
+   "summary": "Show one NeoDesk Companion bundle.",
    "route": "GET /api/generator/bundles/{bundleId}",
    "args": [
     {
@@ -3775,13 +3775,13 @@
   },
   {
    "name": "generator bundle-create",
-   "summary": "Make a support client bundle.",
+   "summary": "Make a NeoDesk Companion bundle.",
    "route": "POST /api/generator/bundles",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "generator bundle-delete",
-   "summary": "Delete a support client bundle.",
+   "summary": "Delete a NeoDesk Companion bundle.",
    "route": "DELETE /api/generator/bundles/{bundleId}",
    "args": [
     {
@@ -3806,7 +3806,7 @@
   },
   {
    "name": "generator bundle-set",
-   "summary": "Change a support client bundle.",
+   "summary": "Change a NeoDesk Companion bundle.",
    "route": "PUT /api/generator/bundles/{bundleId}",
    "args": [
     {
@@ -3818,7 +3818,7 @@
   },
   {
    "name": "generator bundles",
-   "summary": "List support client bundles.",
+   "summary": "List NeoDesk Companion bundles.",
    "route": "GET /api/generator/bundles"
   },
   {
@@ -5027,7 +5027,7 @@
   },
   {
    "name": "organizations user-create",
-   "summary": "Make a user of an organization (desktop client sign-in).",
+   "summary": "Make a user of an organization (NeoDesk Desktop sign-in).",
    "route": "POST /api/panel/org/{id}/users",
    "args": [
     {
@@ -5120,13 +5120,13 @@
   },
   {
    "name": "pairing host",
-   "summary": "Show the address agents pair with.",
+   "summary": "Show the address NeoDesk Desktop and NeoDesk Companion pair with.",
    "route": "GET /api/panel/pairing/host",
    "permission": "enrollment.approve"
   },
   {
    "name": "pairing list",
-   "summary": "List pairing codes for agents.",
+   "summary": "List pairing codes for NeoDesk Desktop and NeoDesk Companion.",
    "route": "GET /api/panel/pairing/codes",
    "permission": "enrollment.approve"
   },
@@ -10269,15 +10269,15 @@
   },
   {
    "route": "POST /api/chat/device/files",
-   "reason": "Called by the NeoDesk app's chat window with its device token, not by people."
+   "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
   {
    "route": "GET /api/chat/device/files/{fileId}",
-   "reason": "Called by the NeoDesk app's chat window with its device token, not by people."
+   "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
   {
    "route": "GET /api/chat/device/helper/picture",
-   "reason": "Called by the NeoDesk app's chat window with its device token, not by people."
+   "reason": "Called by the chat window of NeoDesk Desktop and NeoDesk Companion with its device token, not by people."
   },
   {
    "route": "POST /api/chat/upload",

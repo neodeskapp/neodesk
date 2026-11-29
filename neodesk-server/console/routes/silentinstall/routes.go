@@ -141,8 +141,7 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 // refusal is {success:false, error, code}: error in the request's
-// language (silent_install.errors.<code>, else the key from before the
-// rename, receiver_app.errors.<code>), the code itself without one.
+// language (silent_install.errors.<code>), the code itself without one.
 type refusal struct {
 	Success bool   `json:"success"`
 	Error   string `json:"error"`
@@ -150,12 +149,10 @@ type refusal struct {
 }
 
 func fail(w http.ResponseWriter, r *http.Request, status int, code string) {
-	text := code
-	for _, key := range []string{"silent_install.errors." + code, "receiver_app.errors." + code} {
-		if t := kit.T(r, key, nil); t != "" && t != key {
-			text = t
-			break
-		}
+	key := "silent_install.errors." + code
+	text := kit.T(r, key, nil)
+	if text == "" || text == key {
+		text = code
 	}
 	kit.JSON(w, r, status, refusal{Error: text, Code: code})
 }

@@ -251,6 +251,8 @@ OLD_TARGET="/Applications/NeoDesk Support Agent.app"
 PLIST="/Library/LaunchDaemons/sk.neode.neodesk-support-agent.plist"
 if [ -z "$APP" ]; then echo "NeoDesk app bundle not found" >&2; exit 1; fi
 if [ "$(id -u)" -ne 0 ]; then exec sudo "$0" "$@"; fi
+launchctl bootout system "$PLIST" 2>/dev/null || true
+rm -f "$PLIST"
 rm -rf "$TARGET" "$OLD_TARGET"
 ditto "$APP" "$TARGET"
 if [ "` + shellBool(o.InstallService) + `" = 1 ]; then

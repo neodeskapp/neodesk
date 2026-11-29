@@ -396,7 +396,7 @@ func unixInstallerAsRenamed(t *testing.T, kind, node string) string {
 		r = strings.NewReplacer(
 			"TARGET=\"/Applications/NeoDesk Support Agent.app\"\n",
 			"TARGET=\"/Applications/NeoDesk Companion.app\"\nOLD_TARGET=\"/Applications/NeoDesk Support Agent.app\"\n",
-			"rm -rf \"$TARGET\"\n", "rm -rf \"$TARGET\" \"$OLD_TARGET\"\n",
+			"rm -rf \"$TARGET\"\n", "launchctl bootout system \"$PLIST\" 2>/dev/null || true\nrm -f \"$PLIST\"\nrm -rf \"$TARGET\" \"$OLD_TARGET\"\n",
 			"rm -rf \"/Applications/NeoDesk Support Agent.app\"\n", "rm -rf \"/Applications/NeoDesk Companion.app\" \"/Applications/NeoDesk Support Agent.app\"\n",
 			"NeoDesk Support Agent installed.", "NeoDesk Companion installed.",
 			"NeoDesk Support Agent removed.", "NeoDesk Companion removed.",
