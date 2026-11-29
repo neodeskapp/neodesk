@@ -9626,7 +9626,7 @@
       "support_subject": "{server} の {sender} がサポートを申し出ています",
       "support_heading": "サポートセッションの準備ができました",
       "support_intro": "{server} の {sender} があなたをサポートしたいと考えています。",
-      "support_steps": "サポートが必要なコンピューターでこのリンクを開いてください。小さなアプリをダウンロードして開き、許可をクリックします。何もインストールされません。",
+      "support_steps": "サポートが必要なコンピューターでこのリンクを開いてください。NeoDesk Companion をダウンロードして開き、許可をクリックします。何もインストールされません。",
       "support_button": "サポートセッションを開始",
       "support_expires": "このリンクは {expires} まで、1 回だけ使えます。",
       "footer": "{server} のために {host} から送信されました。心当たりがない場合は、このメールを無視してください。",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

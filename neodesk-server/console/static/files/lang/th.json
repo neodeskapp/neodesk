@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} จาก {server} ต้องการช่วยเหลือคุณ",
       "support_heading": "เซสชันการช่วยเหลือของคุณพร้อมแล้ว",
       "support_intro": "{sender} จาก {server} ต้องการช่วยเหลือคุณ",
-      "support_steps": "เปิดลิงก์นี้บนคอมพิวเตอร์ที่คุณต้องการความช่วยเหลือ ดาวน์โหลดแอปขนาดเล็ก เปิดแอป แล้วคลิก อนุญาต ไม่มีการติดตั้งสิ่งใด",
+      "support_steps": "เปิดลิงก์นี้บนคอมพิวเตอร์ที่คุณต้องการความช่วยเหลือ ดาวน์โหลด NeoDesk Companion เปิดแอป แล้วคลิก อนุญาต ไม่มีการติดตั้งสิ่งใด",
       "support_button": "เริ่มเซสชันการช่วยเหลือ",
       "support_expires": "ลิงก์ใช้ได้ครั้งเดียว ถึง {expires}",
       "footer": "ส่งโดย {host} ในนามของ {server} หากคุณไม่ได้คาดว่าจะได้รับอีเมลนี้ คุณไม่ต้องสนใจได้",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

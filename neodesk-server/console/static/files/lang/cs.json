@@ -9626,7 +9626,7 @@
       "support_subject": "{sender} ze {server} vám chce pomoci",
       "support_heading": "Vaše relace podpory je připravena",
       "support_intro": "{sender} ze {server} vám chce pomoci.",
-      "support_steps": "Otevřete tento odkaz na počítači, se kterým potřebujete pomoct. Stáhněte malou aplikaci, otevřete ji a klikněte na Povolit. Nic se neinstaluje.",
+      "support_steps": "Otevřete tento odkaz na počítači, se kterým potřebujete pomoct. Stáhněte aplikaci NeoDesk Companion, otevřete ji a klikněte na Povolit. Nic se neinstaluje.",
       "support_button": "Zahájit relaci podpory",
       "support_expires": "Odkaz funguje jednou, do {expires}.",
       "footer": "Odesláno z {host} pro {server}. Pokud jste tento e-mail nečekali, můžete ho ignorovat.",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

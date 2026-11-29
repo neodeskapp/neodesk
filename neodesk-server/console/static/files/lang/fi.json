@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} ({server}) haluaa auttaa sinua",
       "support_heading": "Tukiistuntosi on valmis",
       "support_intro": "{sender} ({server}) haluaa auttaa sinua.",
-      "support_steps": "Avaa tämä linkki tietokoneella, johon tarvitset apua. Lataa pieni sovellus, avaa se ja napsauta Salli. Mitään ei asenneta.",
+      "support_steps": "Avaa tämä linkki tietokoneella, johon tarvitset apua. Lataa NeoDesk Companion, avaa se ja napsauta Salli. Mitään ei asenneta.",
       "support_button": "Aloita tukiistunto",
       "support_expires": "Linkki toimii kerran, {expires} asti.",
       "footer": "Lähettäjä {host} palvelimen {server} puolesta. Jos et odottanut tätä viestiä, voit jättää sen huomiotta.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

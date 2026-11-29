@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} dari {server} ingin membantu Anda",
       "support_heading": "Sesi dukungan Anda sudah siap",
       "support_intro": "{sender} dari {server} ingin membantu Anda.",
-      "support_steps": "Buka tautan ini di komputer yang perlu dibantu. Unduh aplikasi kecilnya, buka, lalu klik Izinkan. Tidak ada yang dipasang.",
+      "support_steps": "Buka tautan ini di komputer yang perlu dibantu. Unduh NeoDesk Companion, buka, lalu klik Izinkan. Tidak ada yang dipasang.",
       "support_button": "Mulai sesi dukungan",
       "support_expires": "Tautan ini berlaku sekali, sampai {expires}.",
       "footer": "Dikirim oleh {host} untuk {server}. Jika Anda tidak menunggu email ini, abaikan saja.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

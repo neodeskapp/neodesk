@@ -9626,7 +9626,7 @@
       "support_subject": "{server}의 {sender}님이 도와드리려고 합니다",
       "support_heading": "지원 세션이 준비되었습니다",
       "support_intro": "{server}의 {sender}님이 도와드리려고 합니다.",
-      "support_steps": "도움이 필요한 컴퓨터에서 이 링크를 여세요. 작은 앱을 내려받아 열고 허용을 클릭하세요. 아무것도 설치되지 않습니다.",
+      "support_steps": "도움이 필요한 컴퓨터에서 이 링크를 여세요. NeoDesk Companion을 내려받아 열고 허용을 클릭하세요. 아무것도 설치되지 않습니다.",
       "support_button": "지원 세션 시작",
       "support_expires": "이 링크는 {expires}까지 한 번 사용할 수 있습니다.",
       "footer": "{server}을(를) 위해 {host}에서 보냈습니다. 예상하지 못한 메일이라면 무시해도 됩니다.",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

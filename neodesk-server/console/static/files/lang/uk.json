@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} з {server} хоче вам допомогти",
       "support_heading": "Ваш сеанс підтримки готовий",
       "support_intro": "{sender} з {server} хоче вам допомогти.",
-      "support_steps": "Відкрийте це посилання на комп'ютері, з яким потрібна допомога. Завантажте невеликий застосунок, відкрийте його і натисніть Дозволити. Нічого не встановлюється.",
+      "support_steps": "Відкрийте це посилання на комп'ютері, з яким потрібна допомога. Завантажте застосунок NeoDesk Companion, відкрийте його і натисніть Дозволити. Нічого не встановлюється.",
       "support_button": "Почати сеанс підтримки",
       "support_expires": "Посилання працює один раз, до {expires}.",
       "footer": "Надіслано з {host} для {server}. Якщо ви не очікували цього листа, просто ігноруйте його.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

@@ -9626,7 +9626,7 @@
       "support_subject": "{server} 的 {sender} 想帮助你",
       "support_heading": "你的支持会话已准备好",
       "support_intro": "{server} 的 {sender} 想帮助你。",
-      "support_steps": "在需要帮助的电脑上打开这个链接。下载这个小应用,打开它并点击“允许”。不会安装任何东西。",
+      "support_steps": "在需要帮助的电脑上打开这个链接。下载 NeoDesk Companion ,打开它并点击“允许”。不会安装任何东西。",
       "support_button": "开始支持会话",
       "support_expires": "链接只能用一次,有效期至 {expires}。",
       "footer": "由 {host} 代表 {server} 发送。如果你没有预料到这封邮件,可以忽略它。",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

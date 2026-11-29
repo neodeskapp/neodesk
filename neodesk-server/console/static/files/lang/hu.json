@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} ({server}) segíteni szeretne neked",
       "support_heading": "A támogatási munkameneted kész",
       "support_intro": "{sender} ({server}) segíteni szeretne neked.",
-      "support_steps": "Nyisd meg ezt a linket azon a számítógépen, amelyhez segítség kell. Töltsd le a kis alkalmazást, nyisd meg, és kattints az Engedélyezés gombra. Semmi sem települ.",
+      "support_steps": "Nyisd meg ezt a linket azon a számítógépen, amelyhez segítség kell. Töltsd le a NeoDesk Companion alkalmazást, nyisd meg, és kattints az Engedélyezés gombra. Semmi sem települ.",
       "support_button": "A támogatási munkamenet indítása",
       "support_expires": "A link egyszer működik, {expires}-ig.",
       "footer": "Küldte: {host}, a(z) {server} nevében. Ha nem vártad ezt a levelet, figyelmen kívül hagyhatod.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

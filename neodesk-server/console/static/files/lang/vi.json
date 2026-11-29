@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} từ {server} muốn giúp bạn",
       "support_heading": "Phiên hỗ trợ của bạn đã sẵn sàng",
       "support_intro": "{sender} từ {server} muốn giúp bạn.",
-      "support_steps": "Mở liên kết này trên máy tính bạn cần được giúp. Tải ứng dụng nhỏ, mở nó và bấm Cho phép. Không có gì được cài đặt.",
+      "support_steps": "Mở liên kết này trên máy tính bạn cần được giúp. Tải NeoDesk Companion, mở nó và bấm Cho phép. Không có gì được cài đặt.",
       "support_button": "Bắt đầu phiên hỗ trợ",
       "support_expires": "Liên kết dùng được một lần, đến {expires}.",
       "footer": "Gửi bởi {host} cho {server}. Nếu bạn không chờ email này, bạn có thể bỏ qua.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

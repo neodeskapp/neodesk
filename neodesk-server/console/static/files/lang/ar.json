@@ -9633,7 +9633,7 @@
       "support_subject": "{sender} من {server} يريد مساعدتك",
       "support_heading": "جلسة الدعم جاهزة",
       "support_intro": "{sender} من {server} يريد مساعدتك.",
-      "support_steps": "افتح هذا الرابط على الكمبيوتر الذي تحتاج المساعدة فيه. نزّل التطبيق الصغير وافتحه وانقر على سماح. لا يُثبَّت أي شيء.",
+      "support_steps": "افتح هذا الرابط على الكمبيوتر الذي تحتاج المساعدة فيه. نزّل NeoDesk Companion وافتحه وانقر على سماح. لا يُثبَّت أي شيء.",
       "support_button": "ابدأ جلسة الدعم",
       "support_expires": "يعمل الرابط مرة واحدة، حتى {expires}.",
       "footer": "أرسله {host} نيابة عن {server}. إذا لم تكن تتوقع هذه الرسالة، يمكنك تجاهلها.",
@@ -9687,7 +9687,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

@@ -9632,7 +9632,7 @@
       "support_subject": "{server} ekibinden {sender} size yardım etmek istiyor",
       "support_heading": "Destek oturumunuz hazır",
       "support_intro": "{server} ekibinden {sender} size yardım etmek istiyor.",
-      "support_steps": "Bu bağlantıyı yardıma ihtiyacınız olan bilgisayarda açın. Küçük uygulamayı indirin, açın ve İzin ver'e tıklayın. Hiçbir şey kurulmaz.",
+      "support_steps": "Bu bağlantıyı yardıma ihtiyacınız olan bilgisayarda açın. NeoDesk Companion'ı indirin, açın ve İzin ver'e tıklayın. Hiçbir şey kurulmaz.",
       "support_button": "Destek oturumunu başlat",
       "support_expires": "Bağlantı bir kez, {expires} tarihine kadar çalışır.",
       "footer": "{server} için {host} tarafından gönderildi. Bu e-postayı beklemiyorsanız yok sayabilirsiniz.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

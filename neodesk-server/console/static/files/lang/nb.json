@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} fra {server} vil hjelpe deg",
       "support_heading": "Støtteøkten din er klar",
       "support_intro": "{sender} fra {server} vil hjelpe deg.",
-      "support_steps": "Åpne denne lenken på datamaskinen du trenger hjelp med. Last ned den lille appen, åpne den og klikk Tillat. Ingenting blir installert.",
+      "support_steps": "Åpne denne lenken på datamaskinen du trenger hjelp med. Last ned NeoDesk Companion, åpne den og klikk Tillat. Ingenting blir installert.",
       "support_button": "Start støtteøkten",
       "support_expires": "Lenken virker én gang, til {expires}.",
       "footer": "Sendt av {host} for {server}. Hvis du ikke ventet denne e-posten, kan du se bort fra den.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

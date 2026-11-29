@@ -9626,7 +9626,7 @@
       "support_subject": "{sender} von {server} möchte dir helfen",
       "support_heading": "Deine Hilfesitzung ist bereit",
       "support_intro": "{sender} von {server} möchte dir helfen.",
-      "support_steps": "Öffne diesen Link auf dem Computer, bei dem du Hilfe brauchst. Lade die kleine App herunter, öffne sie und klicke auf Erlauben. Es wird nichts installiert.",
+      "support_steps": "Öffne diesen Link auf dem Computer, bei dem du Hilfe brauchst. Lade NeoDesk Companion herunter, öffne es und klicke auf Erlauben. Es wird nichts installiert.",
       "support_button": "Hilfesitzung starten",
       "support_expires": "Der Link gilt einmal, bis {expires}.",
       "footer": "Gesendet von {host} für {server}. Wenn du diese E-Mail nicht erwartet hast, kannst du sie ignorieren.",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Schnellhilfe",
       "title": "Schnellhilfe",
-      "text": "Schick diesen Link an die Person, die Hilfe braucht. Sie lädt eine kleine App herunter und klickt auf Erlauben, dann kannst du dich verbinden. Der Link gilt einmal und eine Stunde.",
+      "text": "Schick diesen Link an die Person, die Hilfe braucht. Sie lädt eine kleine App herunter, NeoDesk Companion, und klickt auf Erlauben, dann kannst du dich verbinden. Der Link gilt einmal und eine Stunde.",
       "creating": "Link wird erstellt…",
       "create_failed": "Der Link konnte nicht erstellt werden. Versuche es erneut.",
       "the_person": "die Person",

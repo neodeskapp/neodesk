@@ -9626,7 +9626,7 @@
       "support_subject": "{sender} de {server} quer ajudá-lo",
       "support_heading": "A sua sessão de suporte está pronta",
       "support_intro": "{sender} de {server} quer ajudá-lo.",
-      "support_steps": "Abra esta ligação no computador com que precisa de ajuda. Transfira a pequena aplicação, abra-a e clique em Permitir. Nada é instalado.",
+      "support_steps": "Abra esta ligação no computador com que precisa de ajuda. Transfira o NeoDesk Companion, abra-o e clique em Permitir. Nada é instalado.",
       "support_button": "Iniciar a sessão de suporte",
       "support_expires": "A ligação funciona uma vez, até {expires}.",
       "footer": "Enviado por {host} para {server}. Se não esperava este e-mail, pode ignorá-lo.",
@@ -9680,7 +9680,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",

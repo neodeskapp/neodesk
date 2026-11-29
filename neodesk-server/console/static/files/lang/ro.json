@@ -9632,7 +9632,7 @@
       "support_subject": "{sender} de la {server} vrea să te ajute",
       "support_heading": "Sesiunea ta de asistență este gata",
       "support_intro": "{sender} de la {server} vrea să te ajute.",
-      "support_steps": "Deschide acest link pe calculatorul la care ai nevoie de ajutor. Descarcă aplicația mică, deschide-o și apasă Permite. Nu se instalează nimic.",
+      "support_steps": "Deschide acest link pe calculatorul la care ai nevoie de ajutor. Descarcă aplicația NeoDesk Companion, deschide-o și apasă Permite. Nu se instalează nimic.",
       "support_button": "Pornește sesiunea de asistență",
       "support_expires": "Linkul funcționează o singură dată, până la {expires}.",
       "footer": "Trimis de {host} pentru {server}. Dacă nu te așteptai la acest e-mail, îl poți ignora.",
@@ -9686,7 +9686,7 @@
     "support": {
       "button": "Quick support",
       "title": "Quick support",
-      "text": "Send this link to the person who needs help. They download a small app and click Allow, then you can connect. The link works once, for one hour.",
+      "text": "Send this link to the person who needs help. They download NeoDesk Companion and click Allow, then you can connect. The link works once, for one hour.",
       "creating": "Making a link…",
       "create_failed": "Couldn't make the link. Try again.",
       "the_person": "the person",
