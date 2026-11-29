@@ -282,6 +282,32 @@ func updateTicket(ctx context.Context, db *store.DB, id jsbind.Value, changes []
 	return nil
 }
 
+// closedStatus reports whether a ticket with the status is done with:
+// resolved or closed.
+func closedStatus(status string) bool { return status == "resolved" || status == "closed" }
+
+// reopenTicket opens a resolved or closed ticket again: it sets the
+// status (open or in_progress), clears the times it was resolved and
+// closed, and moves its time of change. reopened is false when the ticket
+// is not resolved or closed (any more), and nothing changed then.
+func reopenTicket(ctx context.Context, db *store.DB, id jsbind.Value, status string) (reopened bool, err error) {
+	now := store.NowSQL(db.Dialect())
+	args, err := jsbind.Args(db.Dialect(), 2, jsbind.String(status), id)
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	res, err := db.Exec(ctx, "UPDATE tickets SET status = ?, resolved_at = NULL, closed_at = NULL, updated_at = "+now+
+		" WHERE id = ? AND status IN ('resolved', 'closed')", args...)
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	return n > 0, nil
+}
+
 // deleteTicket removes a ticket with its comments and attachment rows, in
 // three statements that are not one transaction.
 func deleteTicket(ctx context.Context, db *store.DB, id jsbind.Value) error {

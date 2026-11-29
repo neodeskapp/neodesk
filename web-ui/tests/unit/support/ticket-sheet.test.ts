@@ -128,3 +128,36 @@ describe('an internal note', () => {
 		expect(head.textContent).toMatch(/,\s*tickets\.internal_label/);
 	});
 });
+
+describe('reopening', () => {
+	test.each([
+		['open', false],
+		['in_progress', false],
+		['resolved', true],
+		['closed', true]
+	])('a ticket that is %s offers Reopen ticket: %s', async (state, shown) => {
+		const calls: string[] = [];
+		vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = String(input);
+			calls.push(`${init?.method ?? 'GET'} ${url}`);
+			if (url.endsWith('/reopen')) state = 'open';
+			const body = url.endsWith('/reopen')
+				? { success: true }
+				: { id: 3, title: 'Kiosk', status: state, priority: 'high', comments: [], attachments: [] };
+			return new Response(JSON.stringify(body), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			});
+		});
+		signIn('operator', ['device.view', 'device.edit']);
+		render(TicketSheet, props);
+		await vi.waitFor(() => expect(screen.queryByText('tickets.no_comments')).not.toBeNull());
+		const button = screen.queryByRole('button', { name: 'tickets.reopen' });
+		expect(!!button).toBe(shown);
+		if (!button) return;
+		button.click();
+		await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'tickets.reopen' })).toBeNull());
+		expect(calls.filter((c) => c.startsWith('POST'))).toEqual(['POST /api/tickets/3/reopen']);
+		expect(screen.queryByRole('button', { name: 'tickets.mark_in_progress' })).not.toBeNull();
+	});
+});

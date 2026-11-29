@@ -212,6 +212,11 @@ export async function updateTicket(id: number, changes: TicketChanges): Promise<
 	await api(Ok, `/api/tickets/${id}`, { method: 'PATCH', body: changes });
 }
 
+/** Open a resolved or closed ticket again: status open, its resolved and closed times cleared */
+export async function reopenTicket(id: number): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/reopen`, { method: 'POST' });
+}
+
 export async function deleteTicket(id: number): Promise<void> {
 	await api(Ok, `/api/tickets/${id}`, { method: 'DELETE' });
 }

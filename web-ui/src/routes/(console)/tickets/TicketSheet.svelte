@@ -15,6 +15,7 @@
 		attachmentUrl,
 		getTicket,
 		MAX_ATTACHMENT_BYTES,
+		reopenTicket,
 		updateTicket,
 		uploadAttachment,
 		type Ticket,
@@ -112,11 +113,13 @@
 		untrack(() => void load());
 	});
 
-	async function change(changes: TicketChanges) {
+	/** Change the ticket (or, with 'reopen', open it again) and reload it */
+	async function change(changes: TicketChanges | 'reopen') {
 		if (busy || !ticket) return;
 		busy = true;
 		try {
-			await updateTicket(ticket.id, changes);
+			if (changes === 'reopen') await reopenTicket(ticket.id);
+			else await updateTicket(ticket.id, changes);
 			await load();
 			onchanged();
 			say(t('tickets.updated_success'));
@@ -131,7 +134,8 @@
 	}
 
 	function run(a: StatusAction) {
-		if (a.kind === 'status') void change({ status: a.status });
+		if (a.kind === 'reopen') void change('reopen');
+		else if (a.kind === 'status') void change({ status: a.status });
 		else if (a.kind === 'assign') void change({ assigned_to: me });
 		else void change({ assigned_to: null });
 	}
@@ -139,6 +143,7 @@
 	function actionLabel(a: StatusAction): string {
 		if (a.kind === 'assign') return t('tickets.assign_to_me');
 		if (a.kind === 'unassign') return t('tickets.unassign');
+		if (a.kind === 'reopen') return t('tickets.reopen');
 		if (a.status === 'in_progress') return t('tickets.mark_in_progress');
 		if (a.status === 'resolved') return t('tickets.mark_resolved');
 		return t('tickets.close_ticket');

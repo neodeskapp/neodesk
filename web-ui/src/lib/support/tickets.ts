@@ -123,13 +123,18 @@ export function safeKey(value: string): string {
 }
 
 export type StatusAction =
+	| { kind: 'reopen' }
 	| { kind: 'status'; status: 'in_progress' | 'resolved' | 'closed' }
 	| { kind: 'assign' }
 	| { kind: 'unassign' };
 
-/** The status and assignee buttons a ticket offers, in the old order */
+/**
+ * The status and assignee buttons a ticket offers, in the old order; a
+ * resolved or closed ticket offers to open it again first
+ */
 export function statusActions(t: Pick<Ticket, 'status' | 'assigned_to'>, me: string): StatusAction[] {
 	const out: StatusAction[] = [];
+	if (t.status === 'resolved' || t.status === 'closed') out.push({ kind: 'reopen' });
 	if (t.status === 'open') out.push({ kind: 'status', status: 'in_progress' });
 	if (t.status === 'open' || t.status === 'in_progress') out.push({ kind: 'status', status: 'resolved' });
 	if (t.status !== 'closed') out.push({ kind: 'status', status: 'closed' });
