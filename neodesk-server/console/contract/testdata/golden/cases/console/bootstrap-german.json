@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=47672456614718ac"
+      "stringsUrl": "/api/console/strings/de?v=01aef90971f2af80"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=47672456614718ac"
+      "stringsUrl": "/api/console/strings/de?v=01aef90971f2af80"
      },
      "nav": [
       {
@@ -2436,7 +2436,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=47672456614718ac"
+      "stringsUrl": "/api/console/strings/de?v=01aef90971f2af80"
      },
      "nav": [
       {
@@ -2665,6 +2665,16 @@
          "text": "App-Nutzung"
         },
         {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
+        },
+        {
          "core": true,
          "countId": null,
          "external": false,
@@ -2747,6 +2757,16 @@
          "keywords": "branding brand logo name sign-in page download page client app white label",
          "page": "settings:brand",
          "text": "Branding"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
         }
        ],
        "text": "Einstellungen"
@@ -3464,7 +3484,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=47672456614718ac"
+      "stringsUrl": "/api/console/strings/de?v=01aef90971f2af80"
      },
      "nav": [
       {
@@ -3701,6 +3721,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App-Nutzung"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
         },
         {
          "core": true,
@@ -3962,6 +3992,16 @@
          "keywords": "quick support feedback form questions survey",
          "page": "settings:quicksupport",
          "text": "Schnellhilfe"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
         },
         {
          "core": false,
