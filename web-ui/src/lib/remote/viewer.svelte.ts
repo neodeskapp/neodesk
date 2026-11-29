@@ -567,13 +567,35 @@ export class Viewer {
 	 * guest link has no console session to ask with and connects as before.
 	 */
 	private async whenRecordable(s: ViewerSession): Promise<boolean> {
-		if (this.guest || this.data.mockRemote) return true;
+		if (this.data.mockRemote) return true;
 		const client = s.client;
 		try {
-			await prepare({ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' });
+			// A guest is told before the session starts that it is recorded (A297)
+			await prepare(
+				{ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' },
+				this.guest
+					? {
+							guest: true,
+							confirm: () =>
+								confirm({
+									title: tf('recordings.guest_title', 'This session is recorded'),
+									message: tf(
+										'recordings.guest_message',
+										'Every session to {name} is recorded on the server. The person who sent you this link can watch the recording.',
+										{ name: s.label }
+									),
+									confirmLabel: tf('recordings.guest_continue', 'Continue')
+								})
+						}
+					: {}
+			);
 			return s.client === client && !s.closed;
 		} catch (err) {
 			if (s.client !== client || s.closed) return false;
+			if (err instanceof RecordingUnavailable && err.reason === 'recording_declined') {
+				this.cancel(s);
+				return false;
+			}
 			const why = unavailable(err);
 			s.lastError = why.message;
 			s.endInfo = { reason: why.message, meta: null, at: Date.now(), step: s.stepId };
@@ -588,7 +610,8 @@ export class Viewer {
 		const upload = takePrepared({ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' });
 		if (!upload) return;
 		if (!s.allowed.recording) {
-			upload.abandon('device_refused');
+			// The audit log and the session history say it ran unrecorded
+			void upload.finish('device_refused', 0);
 			toast.info(
 				tf('recordings.device_refused', '{name} does not allow recording, so this session is not recorded.', {
 					name: s.label

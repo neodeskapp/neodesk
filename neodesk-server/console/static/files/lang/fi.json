@@ -11526,6 +11526,13 @@
     "warn": "Varoita kohdassa",
     "warn_help": "Prosenttiosuus rajasta, jossa konsoli varoittaa: täällä, Tallenteissa ja palvelimen tilassa.",
     "warning_notice": "Tallenteiden tila on {percent} % täynnä.",
-    "watch": "Katso tallenne"
+    "watch": "Katso tallenne",
+    "guest_title": "Tämä istunto tallennetaan",
+    "guest_message": "Jokainen istunto laitteeseen {name} tallennetaan palvelimelle. Linkin lähettäjä voi katsoa tallenteen.",
+    "guest_continue": "Jatka",
+    "declined": "Istunto ei alkanut: se olisi tallennettu.",
+    "state_unrecorded": "Ei tallennettu: tietokone ei salli tallennusta",
+    "guest_record": "Tallenna tämän linkin istunnot",
+    "guest_record_hint": "Kun laite tallennetaan pyynnöstä. Aina tallennettavat laitteet tallennetaan joka tapauksessa; vieras saa tietää sen ennen istunnon alkua."
   }
 }

@@ -11526,6 +11526,13 @@
     "warn": "Uyarı eşiği",
     "warn_help": "Konsolun uyardığı sınır yüzdesi: burada, Kayıtlar'da ve sunucu durumunda.",
     "warning_notice": "Kayıt depolaması %{percent} dolu.",
-    "watch": "Kaydı izle"
+    "watch": "Kaydı izle",
+    "guest_title": "Bu oturum kaydediliyor",
+    "guest_message": "{name} ile her oturum sunucuda kaydediliyor. Bu bağlantıyı gönderen kişi kaydı izleyebilir.",
+    "guest_continue": "Devam",
+    "declined": "Oturum başlamadı: kaydedilecekti.",
+    "state_unrecorded": "Kaydedilmedi: bilgisayar kayda izin vermiyor",
+    "guest_record": "Bu bağlantının oturumlarını kaydet",
+    "guest_record_hint": "Bir cihazın isteğe bağlı kaydedildiği yerde. Her zaman kaydedilen cihazlar zaten kaydedilir; misafir oturum başlamadan önce bunu öğrenir."
   }
 }

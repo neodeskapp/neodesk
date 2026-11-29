@@ -11526,6 +11526,13 @@
     "warn": "Peringatkan pada",
     "warn_help": "Persen dari batas saat konsol memberi peringatan: di sini, di Rekaman, dan di status server.",
     "warning_notice": "Penyimpanan rekaman sudah {percent}% penuh.",
-    "watch": "Tonton rekaman"
+    "watch": "Tonton rekaman",
+    "guest_title": "Sesi ini direkam",
+    "guest_message": "Setiap sesi ke {name} direkam di server. Orang yang mengirim tautan ini dapat menonton rekamannya.",
+    "guest_continue": "Lanjutkan",
+    "declined": "Sesi tidak dimulai: sesi ini akan direkam.",
+    "state_unrecorded": "Tidak direkam: komputer tidak mengizinkan perekaman",
+    "guest_record": "Rekam sesi tautan ini",
+    "guest_record_hint": "Jika perangkat direkam atas permintaan. Perangkat yang selalu direkam tetap direkam; tamu diberi tahu sebelum sesi dimulai."
   }
 }

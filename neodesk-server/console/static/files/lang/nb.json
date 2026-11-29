@@ -11526,6 +11526,13 @@
     "warn": "Varsle ved",
     "warn_help": "Prosent av grensen der konsollen varsler: her, under Opptak og i serverstatus.",
     "warning_notice": "Lagringen for opptak er {percent} % full.",
-    "watch": "Se opptaket"
+    "watch": "Se opptaket",
+    "guest_title": "Denne økten tas opp",
+    "guest_message": "Hver økt til {name} tas opp på serveren. Den som sendte deg denne lenken, kan se opptaket.",
+    "guest_continue": "Fortsett",
+    "declined": "Økten startet ikke: den ville blitt tatt opp.",
+    "state_unrecorded": "Ikke tatt opp: datamaskinen tillater ikke opptak",
+    "guest_record": "Ta opp øktene fra denne lenken",
+    "guest_record_hint": "Der en enhet tas opp på forespørsel. Enheter som alltid tas opp, tas opp uansett; gjesten får vite det før økten starter."
   }
 }

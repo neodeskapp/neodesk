@@ -161,11 +161,43 @@ export async function startRecording(
 }
 
 /** Uploads the piece of the file that starts at pos; mediaMs is the length up to its end */
+/**
+ * A guest link's session: whether it is recorded (the guest link's token
+ * in the cookie decides which devices it may ask about)
+ */
+export function getGuestRule(deviceId: string, signal?: AbortSignal): Promise<Rule> {
+	return api(wrapped(Rule), '/api/recordings/guest/rule', {
+		query: { device_id: deviceId },
+		signal,
+		allowAnonymous: true
+	});
+}
+
+/**
+ * Starts the recording of a guest link's session. The answer's
+ * upload_token lets this one recording take its pieces and its end, and
+ * nothing else.
+ */
+export async function startGuestRecording(
+	body: StartInput
+): Promise<{ recording: Recording; mode: string; piece_max: number; upload_token: string }> {
+	return api(
+		wrapped(v.looseObject({ recording: Recording, mode: Str, piece_max: Num, upload_token: Str })),
+		'/api/recordings/guest',
+		{ method: 'POST', body, allowAnonymous: true }
+	);
+}
+
+function tokenHeader(token?: string): Record<string, string> {
+	return token ? { 'X-Recording-Token': token } : {};
+}
+
 export async function uploadPiece(
 	id: string,
 	pos: number,
 	piece: Blob,
-	mediaMs: number
+	mediaMs: number,
+	token?: string
 ): Promise<{ size: number }> {
 	return api(
 		wrapped(v.looseObject({ size: Num, duration_ms: Num })),
@@ -173,16 +205,25 @@ export async function uploadPiece(
 		{
 			method: 'PUT',
 			body: new Blob([piece], { type: 'application/octet-stream' }),
-			headers: { 'X-Recording-Ms': String(Math.max(0, Math.round(mediaMs))) }
+			headers: { 'X-Recording-Ms': String(Math.max(0, Math.round(mediaMs))), ...tokenHeader(token) },
+			allowAnonymous: !!token
 		}
 	);
 }
 
-export function endRecording(id: string, durationMs: number, reason: string, keepalive = false) {
+export function endRecording(
+	id: string,
+	durationMs: number,
+	reason: string,
+	keepalive = false,
+	token?: string
+) {
 	return api(Ok, `/api/recordings/${enc(id)}/end`, {
 		method: 'POST',
 		body: { duration_ms: Math.max(0, Math.round(durationMs)), reason },
-		keepalive
+		keepalive,
+		headers: tokenHeader(token),
+		allowAnonymous: !!token
 	});
 }
 

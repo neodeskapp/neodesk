@@ -11526,6 +11526,13 @@
     "warn": "Varna vid",
     "warn_help": "Procent av gränsen där konsolen varnar: här, under Inspelningar och i serverstatus.",
     "warning_notice": "Lagringen för inspelningar är {percent} % full.",
-    "watch": "Titta på inspelningen"
+    "watch": "Titta på inspelningen",
+    "guest_title": "Den här sessionen spelas in",
+    "guest_message": "Varje session till {name} spelas in på servern. Den som skickade länken kan titta på inspelningen.",
+    "guest_continue": "Fortsätt",
+    "declined": "Sessionen startade inte: den skulle ha spelats in.",
+    "state_unrecorded": "Inte inspelad: datorn tillåter inte inspelning",
+    "guest_record": "Spela in sessionerna för den här länken",
+    "guest_record_hint": "Där en enhet spelas in på begäran. Enheter som alltid spelas in spelas in ändå; gästen får veta det innan sessionen startar."
   }
 }

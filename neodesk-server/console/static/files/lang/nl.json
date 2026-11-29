@@ -11520,6 +11520,13 @@
     "warn": "Waarschuwen bij",
     "warn_help": "Percentage van het maximum waarbij de console waarschuwt: hier, bij Opnames en in de serverstatus.",
     "warning_notice": "De opslag voor opnames is voor {percent}% vol.",
-    "watch": "Opname bekijken"
+    "watch": "Opname bekijken",
+    "guest_title": "Deze sessie wordt opgenomen",
+    "guest_message": "Elke sessie naar {name} wordt op de server opgenomen. Wie je deze link stuurde, kan de opname bekijken.",
+    "guest_continue": "Doorgaan",
+    "declined": "De sessie is niet gestart: ze zou zijn opgenomen.",
+    "state_unrecorded": "Niet opgenomen: de computer staat opnemen niet toe",
+    "guest_record": "De sessies van deze link opnemen",
+    "guest_record_hint": "Waar een apparaat op verzoek wordt opgenomen. Apparaten die altijd worden opgenomen, worden hoe dan ook opgenomen; de gast hoort het voordat de sessie start."
   }
 }

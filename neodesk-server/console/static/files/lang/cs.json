@@ -11520,6 +11520,13 @@
     "warn": "Varovat při",
     "warn_help": "Procento limitu, od kterého konzole varuje: zde, v Nahrávkách a ve stavu serveru.",
     "warning_notice": "Úložiště nahrávek je zaplněno na {percent} %.",
-    "watch": "Přehrát nahrávku"
+    "watch": "Přehrát nahrávku",
+    "guest_title": "Tato relace se nahrává",
+    "guest_message": "Každá relace k {name} se nahrává na serveru. Kdo vám poslal tento odkaz, může nahrávku sledovat.",
+    "guest_continue": "Pokračovat",
+    "declined": "Relace nezačala: byla by nahrávána.",
+    "state_unrecorded": "Nenahráno: počítač nepovoluje nahrávání",
+    "guest_record": "Nahrávat relace tohoto odkazu",
+    "guest_record_hint": "Tam, kde se zařízení nahrává na vyžádání. Zařízení nahrávaná vždy se nahrávají tak jako tak; host se to dozví před začátkem relace."
   }
 }

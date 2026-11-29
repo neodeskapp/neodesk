@@ -43,6 +43,8 @@ export function stateLabel(state: string): string {
 			return tf('recordings.state_finished', 'Finished');
 		case 'interrupted':
 			return tf('recordings.state_interrupted', 'Broken off');
+		case 'unrecorded':
+			return tf('recordings.state_unrecorded', 'Not recorded: the computer does not allow recording');
 	}
 	return state;
 }

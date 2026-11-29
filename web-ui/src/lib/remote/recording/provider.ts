@@ -13,7 +13,7 @@
  */
 
 import { ApiError } from '#lib/api/client.ts';
-import { getRule, type Rule } from '#lib/api/recordings.ts';
+import { getGuestRule, getRule, type Rule } from '#lib/api/recordings.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 import { RecordingUnavailable, setRecordingProvider, type SessionTap, type TapSession } from './tap.ts';
 import { TerminalRecorder } from './terminal.ts';
@@ -74,10 +74,17 @@ function kindOf(session: TapSession): 'screen' | 'rdp' | 'vnc' | 'mesh' | 'termi
  * Before a session opens: resolves when it may start. A session that must
  * be recorded gets its recording started here; a refusal rejects.
  */
-export async function prepare(session: TapSession): Promise<void> {
+export interface PrepareOptions {
+	/** A guest link's session: the guest link's rule, and its own upload credential */
+	guest?: boolean;
+	/** Asked before a recorded session starts; false keeps the session from opening */
+	confirm?: () => Promise<boolean>;
+}
+
+export async function prepare(session: TapSession, opts: PrepareOptions = {}): Promise<void> {
 	let rule: Rule;
 	try {
-		rule = await ruleOf(session.deviceId);
+		rule = opts.guest ? await getGuestRule(session.deviceId) : await ruleOf(session.deviceId);
 	} catch (err) {
 		// Without the rule nothing is known to require a recording: a server
 		// from before recordings answers 404, and the session starts
@@ -85,11 +92,16 @@ export async function prepare(session: TapSession): Promise<void> {
 		throw unavailable(err);
 	}
 	if (!rule.must_record) return;
+	if (opts.confirm && !(await opts.confirm()))
+		throw new RecordingUnavailable(
+			'recording_declined',
+			tf('recordings.declined', 'The session did not start: it would have been recorded.')
+		);
 	try {
 		const kind = kindOf(session);
 		const upload = await RecordingUpload.start(
 			{ device_id: session.deviceId, kind, format: kind === 'terminal' ? 'cast' : 'webm' },
-			{ onFail: failed(session) }
+			{ onFail: failed(session), guest: opts.guest }
 		);
 		const old = prepared.get(key(session));
 		old?.abandon('replaced');

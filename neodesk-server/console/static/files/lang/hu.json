@@ -11526,6 +11526,13 @@
     "warn": "Figyelmeztetés ennél",
     "warn_help": "A korlát százaléka, amelytől a konzol figyelmeztet: itt, a Felvételeknél és a szerver állapotában.",
     "warning_notice": "A felvételek tárhelye {percent}%-ig megtelt.",
-    "watch": "Felvétel megtekintése"
+    "watch": "Felvétel megtekintése",
+    "guest_title": "Ez a munkamenet rögzítésre kerül",
+    "guest_message": "Minden {name} felé irányuló munkamenetet a szerver rögzít. Aki ezt a linket küldte, megnézheti a felvételt.",
+    "guest_continue": "Tovább",
+    "declined": "A munkamenet nem indult el: rögzítésre került volna.",
+    "state_unrecorded": "Nincs rögzítve: a számítógép nem engedi a rögzítést",
+    "guest_record": "A link munkameneteinek rögzítése",
+    "guest_record_hint": "Ahol egy eszközt kérésre rögzítünk. A mindig rögzített eszközök így is rögzítésre kerülnek; a vendég a munkamenet előtt értesül róla."
   }
 }

@@ -11520,6 +11520,13 @@
     "warn": "Avisar em",
     "warn_help": "Porcentagem do limite a partir da qual o console avisa: aqui, em Gravações e no status do servidor.",
     "warning_notice": "O armazenamento das gravações está {percent}% cheio.",
-    "watch": "Assistir à gravação"
+    "watch": "Assistir à gravação",
+    "guest_title": "Esta sessão é gravada",
+    "guest_message": "Toda sessão com {name} é gravada no servidor. Quem enviou este link pode assistir à gravação.",
+    "guest_continue": "Continuar",
+    "declined": "A sessão não começou: ela teria sido gravada.",
+    "state_unrecorded": "Não gravada: o computador não permite gravação",
+    "guest_record": "Gravar as sessões deste link",
+    "guest_record_hint": "Onde um dispositivo é gravado sob pedido. Dispositivos gravados sempre são gravados de qualquer forma; o convidado fica sabendo antes de a sessão começar."
   }
 }

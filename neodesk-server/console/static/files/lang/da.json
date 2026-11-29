@@ -11526,6 +11526,13 @@
     "warn": "Advar ved",
     "warn_help": "Procent af grænsen, hvor konsollen advarer: her, under Optagelser og i serverstatus.",
     "warning_notice": "Lageret til optagelser er {percent} % fuldt.",
-    "watch": "Se optagelse"
+    "watch": "Se optagelse",
+    "guest_title": "Denne session optages",
+    "guest_message": "Hver session til {name} optages på serveren. Den, der sendte dig dette link, kan se optagelsen.",
+    "guest_continue": "Fortsæt",
+    "declined": "Sessionen startede ikke: den ville være blevet optaget.",
+    "state_unrecorded": "Ikke optaget: computeren tillader ikke optagelse",
+    "guest_record": "Optag sessionerne fra dette link",
+    "guest_record_hint": "Hvor en enhed optages efter ønske. Enheder, der altid optages, optages under alle omstændigheder; gæsten får det at vide, før sessionen starter."
   }
 }

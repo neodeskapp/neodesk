@@ -11524,6 +11524,13 @@
     "warn": "Avertir à",
     "warn_help": "Pourcentage de la limite à partir duquel la console avertit : ici, dans Enregistrements et dans l'état du serveur.",
     "warning_notice": "Le stockage des enregistrements est plein à {percent} %.",
-    "watch": "Voir l'enregistrement"
+    "watch": "Voir l'enregistrement",
+    "guest_title": "Cette session est enregistrée",
+    "guest_message": "Chaque session vers {name} est enregistrée sur le serveur. La personne qui vous a envoyé ce lien peut regarder l'enregistrement.",
+    "guest_continue": "Continuer",
+    "declined": "La session n'a pas démarré : elle aurait été enregistrée.",
+    "state_unrecorded": "Non enregistrée : l'ordinateur n'autorise pas l'enregistrement",
+    "guest_record": "Enregistrer les sessions de ce lien",
+    "guest_record_hint": "Là où un appareil est enregistré sur demande. Les appareils toujours enregistrés le sont de toute façon ; l'invité est prévenu avant le début de la session."
   }
 }

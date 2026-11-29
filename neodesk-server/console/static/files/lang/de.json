@@ -11520,6 +11520,13 @@
     "warn": "Warnen bei",
     "warn_help": "Prozent der Grenze, ab dem die Konsole warnt: hier, unter Aufzeichnungen und im Serverstatus.",
     "warning_notice": "Der Speicher für Aufzeichnungen ist zu {percent} % voll.",
-    "watch": "Aufzeichnung ansehen"
+    "watch": "Aufzeichnung ansehen",
+    "guest_title": "Diese Sitzung wird aufgezeichnet",
+    "guest_message": "Jede Sitzung zu {name} wird auf dem Server aufgezeichnet. Die Person, die dir diesen Link geschickt hat, kann die Aufzeichnung ansehen.",
+    "guest_continue": "Weiter",
+    "declined": "Die Sitzung wurde nicht gestartet: Sie wäre aufgezeichnet worden.",
+    "state_unrecorded": "Nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
+    "guest_record": "Die Sitzungen dieses Links aufzeichnen",
+    "guest_record_hint": "Wo ein Gerät auf Wunsch aufgezeichnet wird. Geräte, die immer aufgezeichnet werden, werden ohnehin aufgezeichnet; der Gast erfährt es, bevor die Sitzung startet."
   }
 }

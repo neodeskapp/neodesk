@@ -11520,6 +11520,13 @@
     "warn": "警告阈值",
     "warn_help": "控制台发出警告时达到上限的百分比：显示在这里、录制页面和服务器状态中。",
     "warning_notice": "录制存储已使用 {percent}%。",
-    "watch": "观看录制"
+    "watch": "观看录制",
+    "guest_title": "此会话会被录制",
+    "guest_message": "与 {name} 的每个会话都会在服务器上录制。给你发送此链接的人可以观看录制。",
+    "guest_continue": "继续",
+    "declined": "会话没有开始：它会被录制。",
+    "state_unrecorded": "未录制：计算机不允许录制",
+    "guest_record": "录制此链接的会话",
+    "guest_record_hint": "适用于按需录制的设备。始终录制的设备无论如何都会录制；访客会在会话开始前得知。"
   }
 }

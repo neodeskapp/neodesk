@@ -13,6 +13,7 @@
 import { ApiError } from '#lib/api/client.ts';
 import {
 	endRecording,
+	startGuestRecording,
 	startRecording,
 	uploadPiece,
 	type Recording,
@@ -34,6 +35,8 @@ export interface UploadHooks {
 	now?: () => number;
 	/** Pause before a retry (tests) */
 	wait?: (ms: number) => Promise<void>;
+	/** A guest link's session: the recording is started with the guest link and uploads with its own token */
+	guest?: boolean;
 }
 
 interface Piece {
@@ -62,14 +65,21 @@ export class RecordingUpload {
 	private ended = false;
 	private lastMs = 0;
 	private readonly hooks: UploadHooks;
+	/** A guest recording's upload token, '' for an account's */
+	private readonly token: string;
 
-	private constructor(recording: Recording, hooks: UploadHooks) {
+	private constructor(recording: Recording, hooks: UploadHooks, token = '') {
 		this.recording = recording;
 		this.hooks = hooks;
+		this.token = token;
 	}
 
 	/** Starts a recording on the server; throws the server's refusal (ApiError) */
 	static async start(input: StartInput, hooks: UploadHooks = {}): Promise<RecordingUpload> {
+		if (hooks.guest) {
+			const out = await startGuestRecording(input);
+			return new RecordingUpload(out.recording, hooks, out.upload_token);
+		}
 		const out = await startRecording(input);
 		return new RecordingUpload(out.recording, hooks);
 	}
@@ -149,7 +159,7 @@ export class RecordingUpload {
 			}
 			const piece: Piece = current;
 			try {
-				const out = await uploadPiece(this.id, this.sent, piece.blob, piece.ms);
+				const out = await uploadPiece(this.id, this.sent, piece.blob, piece.ms, this.token || undefined);
 				this.sent = out.size;
 				current = null;
 				pause = 500;
@@ -200,7 +210,7 @@ export class RecordingUpload {
 		await this.flush();
 		this.ended = true;
 		try {
-			await endRecording(this.id, durationMs ?? this.lastMs, reason);
+			await endRecording(this.id, durationMs ?? this.lastMs, reason, false, this.token || undefined);
 		} catch {
 			/* the server ends it itself after two minutes without a piece */
 		}
@@ -210,6 +220,6 @@ export class RecordingUpload {
 	abandon(reason: string): void {
 		if (this.ended) return;
 		this.ended = true;
-		void endRecording(this.id, this.lastMs, reason, true).catch(() => {});
+		void endRecording(this.id, this.lastMs, reason, true, this.token || undefined).catch(() => {});
 	}
 }

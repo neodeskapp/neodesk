@@ -11520,6 +11520,13 @@
     "warn": "Avisar al",
     "warn_help": "Porcentaje del límite a partir del cual la consola avisa: aquí, en Grabaciones y en el estado del servidor.",
     "warning_notice": "El almacenamiento de grabaciones está al {percent} %.",
-    "watch": "Ver grabación"
+    "watch": "Ver grabación",
+    "guest_title": "Esta sesión se graba",
+    "guest_message": "Todas las sesiones con {name} se graban en el servidor. La persona que te envió este enlace puede ver la grabación.",
+    "guest_continue": "Continuar",
+    "declined": "La sesión no empezó: se habría grabado.",
+    "state_unrecorded": "No grabada: el equipo no permite grabar",
+    "guest_record": "Grabar las sesiones de este enlace",
+    "guest_record_hint": "Donde un dispositivo se graba a petición. Los dispositivos que se graban siempre se graban igualmente; el invitado lo sabe antes de que empiece la sesión."
   }
 }

@@ -11526,6 +11526,13 @@
     "warn": "Avertizează la",
     "warn_help": "Procentul din limită de la care consola avertizează: aici, la Înregistrări și în starea serverului.",
     "warning_notice": "Spațiul pentru înregistrări este plin în proporție de {percent}%.",
-    "watch": "Vezi înregistrarea"
+    "watch": "Vezi înregistrarea",
+    "guest_title": "Această sesiune este înregistrată",
+    "guest_message": "Fiecare sesiune către {name} este înregistrată pe server. Persoana care ți-a trimis acest link poate viziona înregistrarea.",
+    "guest_continue": "Continuă",
+    "declined": "Sesiunea nu a pornit: ar fi fost înregistrată.",
+    "state_unrecorded": "Neînregistrată: computerul nu permite înregistrarea",
+    "guest_record": "Înregistrează sesiunile acestui link",
+    "guest_record_hint": "Acolo unde un dispozitiv este înregistrat la cerere. Dispozitivele înregistrate mereu sunt înregistrate oricum; oaspetele află înainte să înceapă sesiunea."
   }
 }

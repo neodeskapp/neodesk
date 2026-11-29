@@ -11520,6 +11520,13 @@
         "warn": "Warn at",
         "warn_help": "Percent of the cap at which the console warns: here, on Recordings and on Server status.",
         "warning_notice": "The recording storage is {percent}% full.",
-        "watch": "Watch recording"
+        "watch": "Watch recording",
+        "guest_title": "This session is recorded",
+        "guest_message": "Every session to {name} is recorded on the server. The person who sent you this link can watch the recording.",
+        "guest_continue": "Continue",
+        "declined": "The session did not start: it would have been recorded.",
+        "state_unrecorded": "Not recorded: the computer does not allow recording",
+        "guest_record": "Record the sessions of this link",
+        "guest_record_hint": "Where a device is recorded on request. Devices recorded always are recorded anyway; the guest is told before the session starts."
     }
 }

@@ -8,9 +8,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../../src/lib/api/client.ts';
 
-const calls: { pos: number; text: string; ms: number }[] = [];
+const calls: { pos: number; text: string; ms: number; token?: string }[] = [];
 let script: ((pos: number, text: string) => unknown)[] = [];
-let ended: { id: string; ms: number; reason: string }[] = [];
+let ended: { id: string; ms: number; reason: string; token?: string }[] = [];
 
 vi.mock('../../../src/lib/api/recordings.ts', () => ({
 	startRecording: vi.fn(async () => ({
@@ -18,17 +18,25 @@ vi.mock('../../../src/lib/api/recordings.ts', () => ({
 		mode: 'always',
 		piece_max: 1 << 24
 	})),
-	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob, ms: number) => {
+	startGuestRecording: vi.fn(async () => ({
+		recording: { id: 'feedface01234567' },
+		mode: 'always',
+		piece_max: 1 << 24,
+		upload_token: 'guest-token'
+	})),
+	uploadPiece: vi.fn(async (_id: string, pos: number, blob: Blob, ms: number, token?: string) => {
 		const text = await blob.text();
-		calls.push({ pos, text, ms });
+		calls.push({ pos, text, ms, ...(token ? { token } : {}) });
 		const step = script.shift();
 		if (step) return step(pos, text);
 		return { size: pos + text.length };
 	}),
-	endRecording: vi.fn(async (id: string, ms: number, reason: string) => {
-		ended.push({ id, ms, reason });
-		return { success: true };
-	})
+	endRecording: vi.fn(
+		async (id: string, ms: number, reason: string, _keepalive?: boolean, token?: string) => {
+			ended.push({ id, ms, reason, ...(token ? { token } : {}) });
+			return { success: true };
+		}
+	)
 }));
 
 const { RecordingUpload, FAIL_AFTER_MS } = await import('../../../src/lib/remote/recording/upload.ts');
@@ -56,6 +64,23 @@ describe('RecordingUpload', () => {
 		expect(calls.map((c) => c.text).join('')).toBe('hello world');
 		expect(up.uploaded).toBe(11);
 		expect(ended).toEqual([{ id: 'abcdef0123456789', ms: 200, reason: 'closed' }]);
+	});
+
+	test("a guest link's recording starts with the guest link and sends its own token", async () => {
+		const up = await RecordingUpload.start({ device_id: '1', kind: 'screen' }, { guest: true });
+		expect(up.id).toBe('feedface01234567');
+		up.push(new TextEncoder().encode('abc'), 50);
+		await up.finish('closed');
+		expect(calls).toEqual([{ pos: 0, text: 'abc', ms: 50, token: 'guest-token' }]);
+		expect(ended).toEqual([{ id: 'feedface01234567', ms: 50, reason: 'closed', token: 'guest-token' }]);
+	});
+
+	test("an account's recording sends no token", async () => {
+		const up = await RecordingUpload.start({ device_id: '1', kind: 'screen' });
+		up.push(new TextEncoder().encode('abc'), 50);
+		await up.finish('closed');
+		expect(calls[0].token).toBeUndefined();
+		expect(ended[0].token).toBeUndefined();
 	});
 
 	test('a piece the server took although its answer got lost is not sent again', async () => {

@@ -11520,6 +11520,13 @@
     "warn": "Ostrzegaj przy",
     "warn_help": "Procent limitu, od którego konsola ostrzega: tutaj, w Nagraniach i w stanie serwera.",
     "warning_notice": "Miejsce na nagrania jest zapełnione w {percent}%.",
-    "watch": "Obejrzyj nagranie"
+    "watch": "Obejrzyj nagranie",
+    "guest_title": "Ta sesja jest nagrywana",
+    "guest_message": "Każda sesja z {name} jest nagrywana na serwerze. Osoba, która wysłała ci ten link, może obejrzeć nagranie.",
+    "guest_continue": "Dalej",
+    "declined": "Sesja się nie rozpoczęła: byłaby nagrywana.",
+    "state_unrecorded": "Nie nagrano: komputer nie zezwala na nagrywanie",
+    "guest_record": "Nagrywaj sesje tego linku",
+    "guest_record_hint": "Tam, gdzie urządzenie jest nagrywane na żądanie. Urządzenia nagrywane zawsze są nagrywane i tak; gość dowie się o tym przed rozpoczęciem sesji."
   }
 }

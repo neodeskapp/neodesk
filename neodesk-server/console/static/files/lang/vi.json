@@ -11526,6 +11526,13 @@
     "warn": "Cảnh báo tại",
     "warn_help": "Phần trăm giới hạn mà bảng điều khiển bắt đầu cảnh báo: ở đây, trong Bản ghi và trong trạng thái máy chủ.",
     "warning_notice": "Bộ nhớ bản ghi đã đầy {percent}%.",
-    "watch": "Xem bản ghi"
+    "watch": "Xem bản ghi",
+    "guest_title": "Phiên này được ghi lại",
+    "guest_message": "Mọi phiên tới {name} đều được ghi trên máy chủ. Người gửi liên kết này cho bạn có thể xem bản ghi.",
+    "guest_continue": "Tiếp tục",
+    "declined": "Phiên chưa bắt đầu: nó sẽ được ghi lại.",
+    "state_unrecorded": "Không được ghi: máy tính không cho phép ghi lại",
+    "guest_record": "Ghi lại các phiên của liên kết này",
+    "guest_record_hint": "Khi thiết bị được ghi khi yêu cầu. Thiết bị luôn được ghi vẫn được ghi; khách được báo trước khi phiên bắt đầu."
   }
 }

@@ -285,7 +285,9 @@
 {#snippet sDuration(s: ConnectionSession)}
 	{@const rec = recordingOf({ ...s, host_id: device.id }, recordings)}
 	{duration(s)}
-	{#if rec}<a class="dp-sub" href={link(`/recordings?id=${encodeURIComponent(rec.id)}`)}
+	{#if rec?.state === 'unrecorded'}<span class="dp-sub"
+			>{tf('recordings.state_unrecorded', 'Not recorded: the computer does not allow recording')}</span
+		>{:else if rec}<a class="dp-sub" href={link(`/recordings?id=${encodeURIComponent(rec.id)}`)}
 			>{tf('recordings.watch', 'Watch recording')}</a
 		>{/if}
 {/snippet}

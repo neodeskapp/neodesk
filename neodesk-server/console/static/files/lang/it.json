@@ -11520,6 +11520,13 @@
     "warn": "Avvisa al",
     "warn_help": "Percentuale del limite oltre la quale la console avvisa: qui, in Registrazioni e nello stato del server.",
     "warning_notice": "Lo spazio per le registrazioni è pieno al {percent}%.",
-    "watch": "Guarda la registrazione"
+    "watch": "Guarda la registrazione",
+    "guest_title": "Questa sessione viene registrata",
+    "guest_message": "Ogni sessione verso {name} viene registrata sul server. Chi ti ha inviato questo link può guardare la registrazione.",
+    "guest_continue": "Continua",
+    "declined": "La sessione non è partita: sarebbe stata registrata.",
+    "state_unrecorded": "Non registrata: il computer non consente la registrazione",
+    "guest_record": "Registra le sessioni di questo link",
+    "guest_record_hint": "Dove un dispositivo viene registrato su richiesta. I dispositivi registrati sempre lo sono comunque; l'ospite viene avvisato prima che la sessione inizi."
   }
 }
