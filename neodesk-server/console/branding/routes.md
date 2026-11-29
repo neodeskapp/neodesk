@@ -76,7 +76,7 @@ of a full backup). The writes are in `console/routes/settings`
 | Route | Node | Go |
 |---|---|---|
 | `GET /api/nd/server-info` | bd-api.routes.js:161 | `b.Text("appName")` (or the configured app name when empty), `s.Revision()` |
-| `GET /api/nd/branding` | :525 | `b`, `s.GetPublicAppearance()`. `company_name` is appName or "NeoDesk", `accent_color` is `colors.accentBlue` or "#3b82f6", `support_contact` is always "" (no such setting). An error of GetPublicAppearance means the three-field fallback answer |
+| `GET /api/nd/branding` | :525 | `b`, `s.GetPublicAppearance()`. `company_name` is appName or "NeoDesk", `accent_color` is `colors.accentBlue` or "#3b82f6", `support_contact` is `s.ClientSupportContact()`: the client branding's `branding_support_contact` in custom mode, "" in NeoDesk mode or without one (Node always sent "", BUGS BR6). An error of GetPublicAppearance means the three-field fallback answer |
 | `GET /api/nd/appearance` | :550 | `s.GetPublicAppearance()`; on error the fixed fallback object of the route (revision "fallback") |
 | `GET /api/auth/login-page` | auth.routes.js:91 | `appName`: `s.AppName(config app name)`, and "NeoDesk" when that is empty too. `branding`: `s.SignInBranding()`, the whole object as the route sent it. The capacity badge (`attestationSummary`, auth.routes.js:51) takes `s.GetBranding().Text("appName")` as the brand name |
 | `GET /console-boot.js` | console.routes.js:94 (`publicBoot`), :187 | `themeMode`: `s.ThemeMode()`, `palettes`: `s.BootPalettes()`, `brandingRevision`: `s.Revision()` |
