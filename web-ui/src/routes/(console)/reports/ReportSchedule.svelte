@@ -223,9 +223,7 @@
 		{#if stopped}
 			<Notice tone="warning" message={stopped} />
 		{:else if info.status.last_error}
-			<p class="state-error last-error">
-				{t('reports.schedule_last_failed', { error: info.status.last_error })}
-			</p>
+			<Notice tone="danger" message={t('reports.schedule_last_failed', { error: info.status.last_error })} />
 		{/if}
 		{#if stored}
 			<p class="runs"><span>{nextLine}</span><span>{lastLine}</span></p>
@@ -276,7 +274,10 @@
 			</div>
 
 			<div class="recipients">
-				<p class="section-note" id="{uid}-accounts-help">{t('reports.schedule_accounts_help')}</p>
+				<div>
+					<p class="group-label" aria-hidden="true">{t('reports.schedule_accounts')}</p>
+					<p class="section-note" id="{uid}-accounts-help">{t('reports.schedule_accounts_help')}</p>
+				</div>
 				<RecordPicker
 					id="{uid}-accounts"
 					legend={t('reports.schedule_accounts')}
@@ -298,12 +299,18 @@
 						onchange={(list) => (v.emails = list)}
 					/>
 				</div>
-				{#if errors.recipients}<p class="state-error" role="alert">{errors.recipients}</p>{/if}
+				{#if errors.recipients}<p class="recipients-error" role="alert">{errors.recipients}</p>{/if}
 			</div>
 
 			<Field label={t('reports.format')} hint={t('reports.schedule_format_help')} width="medium">
 				{#snippet children(f)}
-					<Select id={f.id} describedby={f.describedby} options={formatOptions} bind:value={v.format} />
+					<Select
+						id={f.id}
+						describedby={f.describedby}
+						width={f.width}
+						options={formatOptions}
+						bind:value={v.format}
+					/>
 				{/snippet}
 			</Field>
 
@@ -349,8 +356,11 @@
 		gap: var(--space-3);
 	}
 	.group-label {
-		margin: 0 0 var(--space-2);
+		margin: 0 0 var(--space-1);
 		font-weight: 600;
+	}
+	.recipients .section-note {
+		margin: 0;
 	}
 	.runs {
 		display: flex;
@@ -360,8 +370,10 @@
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 	}
-	.last-error {
-		margin: var(--space-2) 0 0;
+	.recipients-error {
+		margin: 0;
+		color: var(--danger);
+		font-size: var(--text-sm);
 	}
 	.owner {
 		margin: 0;
