@@ -1,7 +1,11 @@
 ## [Unreleased]
 
-### Changed
-- _(none yet)_
+### Added
+- Prometheus: Settings, General shows the metrics settings the server
+  started with, read-only: each group's switch, the buckets, the
+  separate port, who may read /metrics (the token only as set), where
+  /metrics answers and whether each value comes from the environment
+  file or the built-in default.
 
 ---
 

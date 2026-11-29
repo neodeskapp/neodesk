@@ -3,8 +3,9 @@
 // availability history, the audit log, enrollment, the directory and
 // single sign-on settings, client sessions, the configuration file
 // editor, the connection mode, the public endpoints, the SMTP settings,
-// and the console's branding: the settings and the appearance model, the
-// profiles, the uploaded backgrounds, the built-in themes and the fonts
+// the Prometheus metrics settings (read-only), and the console's
+// branding: the settings and the appearance model, the profiles, the
+// uploaded backgrounds, the built-in themes and the fonts
 // for anyone signed in, the stylesheet and favicon for everyone, and
 // saving, importing, uploading and the font downloads for branding.edit.
 // Backup and restore are in routes/settingsbackup, updates and the
@@ -97,6 +98,7 @@ func Register(d *kit.Deps) {
 	r.Get("/api/settings/email/smtp", h.getSMTP, d.RequireAuth, server)
 	r.Put("/api/settings/email/smtp", h.saveSMTP, d.RequireAuth, server)
 	r.Get("/api/panel/settings/sources", g.sources, d.RequireAuth, server)
+	r.Get("/api/settings/metrics", g.getMetrics, d.RequireAuth, server)
 	r.Post("/api/settings/email/smtp/test", h.testSMTP, d.RequireAuth, server)
 	h.registerMails(server)
 }

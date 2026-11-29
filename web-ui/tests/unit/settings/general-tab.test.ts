@@ -55,6 +55,7 @@ function routes(extra: Record<string, unknown> = {}) {
 			'connection_mode.same_nat_relay': { value_source: 'stored', locked: false, default: true },
 			'connection_mode.mode': { value_source: 'stored', locked: false, default: 'p2p_first' }
 		},
+		'GET /api/settings/metrics': { available: false, enabled: false, settings: [], endpoints: [] },
 		...extra
 	});
 }

@@ -6566,6 +6566,12 @@
    "permission": "server.config"
   },
   {
+   "name": "settings metrics",
+   "summary": "Show the Prometheus metrics settings the server started with and where /metrics answers.",
+   "route": "GET /api/settings/metrics",
+   "permission": "server.config"
+  },
+  {
    "name": "settings connection-mode",
    "summary": "Show how clients connect: peer to peer or through the relay.",
    "route": "GET /api/settings/connection-mode",
