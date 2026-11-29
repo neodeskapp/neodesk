@@ -47,8 +47,10 @@ type brandingAnswer struct {
 	Appearance *branding.Object `json:"appearance,omitempty"`
 }
 
-// branding answers GET /api/nd/branding: the company's name, colour and
-// contact for the desktop client, with the public appearance. When the
+// branding answers GET /api/nd/branding: the company's name and colour
+// for the desktop client from the console's appearance, the support
+// contact from the client branding (Service.ClientSupportContact, which
+// obeys the branding mode), and the public appearance. When the
 // appearance cannot be made the defaults go out, never an error.
 func (h *handlers) branding(w http.ResponseWriter, r *http.Request) {
 	b := h.d.Branding.GetBranding()
@@ -62,7 +64,7 @@ func (h *handlers) branding(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, brandingAnswer{
 		CompanyName:    orValue(member(b, "appName"), "NeoDesk"),
 		AccentColor:    orValue(member(colors, "accentBlue"), "#3b82f6"),
-		SupportContact: orValue(member(b, "supportContact"), ""),
+		SupportContact: h.d.Branding.ClientSupportContact(r.Context()),
 		Appearance:     appearance,
 	})
 }
