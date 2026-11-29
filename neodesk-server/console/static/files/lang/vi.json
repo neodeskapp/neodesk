@@ -11903,7 +11903,7 @@
     "watermark_off": "Tắt hình mờ",
     "watermark_inherit": "Hình mờ theo quy tắc rộng hơn",
     "watermark_guest": "Khách",
-    "watermark_help": "Bật hình mờ: trình xem trên trình duyệt hiển thị tên người kết nối, thời gian và ID thiết bị trên hình ảnh và trong bản ghi, và không thể ẩn đi. Thiết bị theo quy tắc riêng, nếu không thì theo nhóm (bật được ưu tiên), nếu không thì theo tổ chức, nếu không thì theo toàn máy chủ. Không có quy tắc thì tắt."
+    "watermark_help": "Bật hình mờ: NeoDesk Viewer trên trình duyệt hiển thị tên người kết nối, thời gian và ID thiết bị trên hình ảnh và trong bản ghi, và không thể ẩn đi. Thiết bị theo quy tắc riêng, nếu không thì theo nhóm (bật được ưu tiên), nếu không thì theo tổ chức, nếu không thì theo toàn máy chủ. Không có quy tắc thì tắt."
   },
   "channels": {
     "msg": {

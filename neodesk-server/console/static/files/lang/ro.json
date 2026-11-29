@@ -11903,7 +11903,7 @@
     "watermark_off": "Filigran dezactivat",
     "watermark_inherit": "Filigran din regula mai largă",
     "watermark_guest": "Invitat",
-    "watermark_help": "Filigran activat: vizualizatorul din browser afișează numele persoanei conectate, ora și ID-ul dispozitivului peste imagine și în înregistrări și nu poate fi ascuns. Un dispozitiv urmează propria regulă, altfel pe cea a grupurilor sale (activat câștigă), altfel pe cea a organizației, altfel pe cea a întregului server. Fără regulă este dezactivat."
+    "watermark_help": "Filigran activat: NeoDesk Viewer din browser afișează numele persoanei conectate, ora și ID-ul dispozitivului peste imagine și în înregistrări și nu poate fi ascuns. Un dispozitiv urmează propria regulă, altfel pe cea a grupurilor sale (activat câștigă), altfel pe cea a organizației, altfel pe cea a întregului server. Fără regulă este dezactivat."
   },
   "channels": {
     "msg": {

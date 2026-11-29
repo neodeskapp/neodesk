@@ -11903,7 +11903,7 @@
     "watermark_off": "Vattenstämpel av",
     "watermark_inherit": "Vattenstämpel från den bredare regeln",
     "watermark_guest": "Gäst",
-    "watermark_help": "Vattenstämpel på: webbläsarvisaren visar namnet på personen som är ansluten, tiden och enhets-ID:t över bilden och i inspelningarna, och den går inte att dölja. En enhet följer sin egen regel, annars sina gruppers (på vinner), annars sin organisations, annars hela serverns. Utan regel är den av."
+    "watermark_help": "Vattenstämpel på: NeoDesk Viewer i webbläsaren visar namnet på personen som är ansluten, tiden och enhets-ID:t över bilden och i inspelningarna, och den går inte att dölja. En enhet följer sin egen regel, annars sina gruppers (på vinner), annars sin organisations, annars hela serverns. Utan regel är den av."
   },
   "channels": {
     "msg": {

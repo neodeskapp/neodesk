@@ -11897,7 +11897,7 @@
     "watermark_off": "Filigrana disattivata",
     "watermark_inherit": "Filigrana dalla regola più ampia",
     "watermark_guest": "Ospite",
-    "watermark_help": "Filigrana attiva: il visualizzatore nel browser mostra il nome della persona collegata, l'ora e l'ID del dispositivo sopra l'immagine e nelle sue registrazioni, e non si può nascondere. Un dispositivo segue la propria regola, altrimenti quella dei suoi gruppi (attiva vince), altrimenti quella della sua organizzazione, altrimenti quella di tutto il server. Senza regola è disattivata."
+    "watermark_help": "Filigrana attiva: NeoDesk Viewer nel browser mostra il nome della persona collegata, l'ora e l'ID del dispositivo sopra l'immagine e nelle sue registrazioni, e non si può nascondere. Un dispositivo segue la propria regola, altrimenti quella dei suoi gruppi (attiva vince), altrimenti quella della sua organizzazione, altrimenti quella di tutto il server. Senza regola è disattivata."
   },
   "channels": {
     "msg": {

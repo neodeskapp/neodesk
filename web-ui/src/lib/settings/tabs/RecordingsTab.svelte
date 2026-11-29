@@ -401,7 +401,7 @@
 						' ' +
 						tf(
 							'recordings.watermark_help',
-							"Watermark on: the browser viewer shows the name of the person connected, the time and the device ID over the picture and in its recordings, and they can't hide it. A device follows its own rule, else its groups (on wins), else its organization, else the whole server. Without a rule it is off."
+							"Watermark on: NeoDesk Viewer in the browser shows the name of the person connected, the time and the device ID over the picture and in its recordings, and they can't hide it. A device follows its own rule, else its groups (on wins), else its organization, else the whole server. Without a rule it is off."
 						)}
 					group
 				>

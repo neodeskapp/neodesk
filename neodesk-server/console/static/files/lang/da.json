@@ -11903,7 +11903,7 @@
     "watermark_off": "Vandmærke fra",
     "watermark_inherit": "Vandmærke fra den bredere regel",
     "watermark_guest": "Gæst",
-    "watermark_help": "Vandmærke til: browserfremviseren viser navnet på den tilsluttede person, klokkeslættet og enheds-ID'et over billedet og i optagelserne, og det kan ikke skjules. En enhed følger sin egen regel, ellers sine grupper (til vinder), ellers sin organisation, ellers hele serveren. Uden en regel er det fra."
+    "watermark_help": "Vandmærke til: NeoDesk Viewer i browseren viser navnet på den tilsluttede person, klokkeslættet og enheds-ID'et over billedet og i optagelserne, og det kan ikke skjules. En enhed følger sin egen regel, ellers sine grupper (til vinder), ellers sin organisation, ellers hele serveren. Uden en regel er det fra."
   },
   "channels": {
     "msg": {

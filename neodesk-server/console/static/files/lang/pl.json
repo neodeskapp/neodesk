@@ -11897,7 +11897,7 @@
     "watermark_off": "Znak wodny wyłączony",
     "watermark_inherit": "Znak wodny z szerszej reguły",
     "watermark_guest": "Gość",
-    "watermark_help": "Znak wodny włączony: przeglądarka w przeglądarce pokazuje imię i nazwisko połączonej osoby, czas i ID urządzenia na obrazie i w nagraniach, i nie można go ukryć. Urządzenie stosuje własną regułę, w przeciwnym razie reguły swoich grup (włączony wygrywa), w przeciwnym razie swojej organizacji, w przeciwnym razie całego serwera. Bez reguły jest wyłączony."
+    "watermark_help": "Znak wodny włączony: NeoDesk Viewer w przeglądarce pokazuje imię i nazwisko połączonej osoby, czas i ID urządzenia na obrazie i w nagraniach, i nie można go ukryć. Urządzenie stosuje własną regułę, w przeciwnym razie reguły swoich grup (włączony wygrywa), w przeciwnym razie swojej organizacji, w przeciwnym razie całego serwera. Bez reguły jest wyłączony."
   },
   "channels": {
     "msg": {

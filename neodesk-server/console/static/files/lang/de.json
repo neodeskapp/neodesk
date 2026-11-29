@@ -11895,9 +11895,9 @@
     "watermark": "Wasserzeichen",
     "watermark_on": "Wasserzeichen an",
     "watermark_off": "Wasserzeichen aus",
-    "watermark_inherit": "Wasserzeichen aus der übergeordneten Regel",
+    "watermark_inherit": "Wasserzeichen aus der weiteren Regel",
     "watermark_guest": "Gast",
-    "watermark_help": "Wasserzeichen an: Der Browser-Viewer zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus."
+    "watermark_help": "Wasserzeichen an: NeoDesk Viewer im Browser zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus."
   },
   "channels": {
     "msg": {

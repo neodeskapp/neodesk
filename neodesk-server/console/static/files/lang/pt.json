@@ -11897,7 +11897,7 @@
     "watermark_off": "Marca d'água desativada",
     "watermark_inherit": "Marca d'água da regra mais ampla",
     "watermark_guest": "Convidado",
-    "watermark_help": "Marca d'água ativada: o visualizador no navegador mostra o nome da pessoa conectada, a hora e o ID do dispositivo sobre a imagem e nas gravações, e não pode ser ocultada. Um dispositivo segue a própria regra, senão a dos seus grupos (ativada vence), senão a da sua organização, senão a do servidor inteiro. Sem regra, fica desativada."
+    "watermark_help": "Marca d'água ativada: o NeoDesk Viewer no navegador mostra o nome da pessoa conectada, a hora e o ID do dispositivo sobre a imagem e nas gravações, e não pode ser ocultada. Um dispositivo segue a própria regra, senão a dos seus grupos (ativada vence), senão a da sua organização, senão a do servidor inteiro. Sem regra, fica desativada."
   },
   "channels": {
     "msg": {

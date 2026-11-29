@@ -11903,7 +11903,7 @@
     "watermark_off": "Tanda air nonaktif",
     "watermark_inherit": "Tanda air dari aturan yang lebih luas",
     "watermark_guest": "Tamu",
-    "watermark_help": "Tanda air aktif: penampil browser menampilkan nama orang yang terhubung, waktu, dan ID perangkat di atas gambar dan dalam rekamannya, dan tidak dapat disembunyikan. Perangkat mengikuti aturannya sendiri, jika tidak aturan grupnya (aktif menang), jika tidak organisasinya, jika tidak seluruh server. Tanpa aturan, tanda air nonaktif."
+    "watermark_help": "Tanda air aktif: NeoDesk Viewer di browser menampilkan nama orang yang terhubung, waktu, dan ID perangkat di atas gambar dan dalam rekamannya, dan tidak dapat disembunyikan. Perangkat mengikuti aturannya sendiri, jika tidak aturan grupnya (aktif menang), jika tidak organisasinya, jika tidak seluruh server. Tanpa aturan, tanda air nonaktif."
   },
   "channels": {
     "msg": {

@@ -11903,7 +11903,7 @@
     "watermark_off": "Vesileima pois",
     "watermark_inherit": "Vesileima laajemmasta säännöstä",
     "watermark_guest": "Vieras",
-    "watermark_help": "Vesileima päällä: selaimen katseluohjelma näyttää yhdistetyn henkilön nimen, kellonajan ja laitteen tunnuksen kuvan päällä ja tallenteissa, eikä sitä voi piilottaa. Laite noudattaa omaa sääntöään, muuten ryhmiensä sääntöjä (päällä voittaa), muuten organisaationsa, muuten koko palvelimen sääntöä. Ilman sääntöä se on pois."
+    "watermark_help": "Vesileima päällä: selaimen NeoDesk Viewer näyttää yhdistetyn henkilön nimen, kellonajan ja laitteen tunnuksen kuvan päällä ja tallenteissa, eikä sitä voi piilottaa. Laite noudattaa omaa sääntöään, muuten ryhmiensä sääntöjä (päällä voittaa), muuten organisaationsa, muuten koko palvelimen sääntöä. Ilman sääntöä se on pois."
   },
   "channels": {
     "msg": {
