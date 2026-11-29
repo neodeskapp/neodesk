@@ -30,7 +30,7 @@ export type IndexRow = readonly [
 	label: string,
 	section: string,
 	hints: readonly string[],
-	need: '' | 'server.config' | 'branding.edit' | 'super_admin'
+	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'super_admin'
 ];
 
 /** Roles and permissions: the role picker, the views and one row per permission */
@@ -1728,6 +1728,136 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['policies.update_channel_hint'],
 		''
 	],
+	[
+		'recordings',
+		'rec-rules-section',
+		'recordings.rules_title',
+		'',
+		['recordings.rules_desc'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-rules-list',
+		'recordings.rules_list',
+		'recordings.rules_title',
+		['recordings.rules_desc'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-rule-add',
+		'recordings.add_rule',
+		'recordings.rules_title',
+		['recordings.add_rule_help'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-storage-section',
+		'recordings.storage_title',
+		'',
+		['recordings.storage_desc'],
+		'server.config'
+	],
+	['recordings', 'rec-usage', 'recordings.usage', 'recordings.storage_title', [], 'server.config'],
+	[
+		'recordings',
+		'rec-storage-kind',
+		'recordings.storage',
+		'recordings.storage_title',
+		['recordings.storage_s3'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-folder',
+		'recordings.folder',
+		'recordings.storage_title',
+		['recordings.folder_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-endpoint',
+		'recordings.s3_endpoint',
+		'recordings.storage_title',
+		['recordings.s3_endpoint_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-region',
+		'recordings.s3_region',
+		'recordings.storage_title',
+		['recordings.s3_region_help'],
+		'server.config'
+	],
+	['recordings', 'rec-s3-bucket', 'recordings.s3_bucket', 'recordings.storage_title', [], 'server.config'],
+	[
+		'recordings',
+		'rec-s3-prefix',
+		'recordings.s3_prefix',
+		'recordings.storage_title',
+		['recordings.s3_prefix_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-path-style',
+		'recordings.s3_path_style',
+		'recordings.storage_title',
+		['recordings.s3_path_style_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-access-key',
+		'recordings.s3_access_key',
+		'recordings.storage_title',
+		[],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-secret',
+		'recordings.s3_secret',
+		'recordings.storage_title',
+		['recordings.s3_secret_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-encrypt',
+		'recordings.encrypt',
+		'recordings.storage_title',
+		['recordings.encrypt_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-cap',
+		'recordings.cap',
+		'recordings.storage_title',
+		['recordings.cap_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-warn',
+		'recordings.warn',
+		'recordings.storage_title',
+		['recordings.warn_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-check',
+		'recordings.check',
+		'recordings.storage_title',
+		['recordings.check_help'],
+		'server.config'
+	],
 	...PERMISSION_ROWS
 ];
 
@@ -1759,6 +1889,8 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 		'backup-contents-title backup-create backup-create-title backup-danger backup-download-btn backup-download-status backup-part-env backup-part-server_keys backup-prune-now backup-restore backup-restore-title backup-retention-all backup-retention-count backup-retention-input backup-retention-save backup-side-title backup-smb-domain backup-smb-host backup-smb-mount-path backup-smb-password backup-smb-share backup-smb-status backup-smb-test-btn backup-smb-username backup-stat-backend backup-stat-database backup-stat-env backup-stat-folders backup-stat-groups backup-stat-keys backup-stat-settings backup-stat-strategies backup-stat-uploads backup-stat-users backup-stats backup-summary restore-actions restore-database restore-env restore-file-hint restore-file-input restore-godb restore-json-note restore-options restore-options-hint restore-result restore-secrets restore-start-btn restore-status restore-uploads scheduled-backup-destination-type scheduled-backup-details scheduled-backup-enabled scheduled-backup-form scheduled-backup-interval scheduled-backup-panel scheduled-backup-path scheduled-backup-path-group scheduled-backup-retention scheduled-backup-run-btn scheduled-backup-smb-form scheduled-backup-smb-panel scheduled-backup-status scheduled-backup-test-btn scheduled-backup-time scheduled-backup-title smb-title update-backups-list update-backups-panel',
 	'server-updates':
 		'update-alerts update-available-heading update-backup-toggle update-changelog update-channel-active-badge update-channel-branch update-channel-development update-channel-docker-hint update-channel-effect update-channel-panel update-channel-select update-channel-stable update-channel-panel-title update-check-btn update-details-section update-docker-commands update-docker-desc update-docker-images update-docker-info update-docker-install-note update-files-summary update-install-blocked-hint update-install-btn update-local-version update-progress update-progress-fill update-progress-text update-rebuild-server-btn update-remote-version update-stale-detail update-stale-warning update-status-badge update-status-desc update-status-headline update-status-row updates-side-title',
+	recordings:
+		'rec-cap rec-check rec-encrypt rec-folder rec-rule-add rec-rules-list rec-rules-section rec-s3 rec-s3-access-key rec-s3-bucket rec-s3-endpoint rec-s3-path-style rec-s3-prefix rec-s3-region rec-s3-secret rec-storage-kind rec-storage-section rec-usage rec-warn',
 	permissions: PERMISSION_ROWS.map((r) => r[1]).join(' '),
 	'server-config-files':
 		'advanced-config-file-list advanced-config-meta advanced-config-path advanced-config-placeholder advanced-config-reload advanced-config-restart advanced-config-restart-hint advanced-config-save advanced-config-textarea advanced-config-toolbar advanced-files-label advanced-restart-desc advanced-restart-title advanced-config advanced-config-title advanced-restart-zone'

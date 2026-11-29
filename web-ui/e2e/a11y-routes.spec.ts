@@ -43,6 +43,7 @@ const CONSOLE: Record<string, string> = {
 	'/(console)/policies/[[orgId]]': '/policies',
 	'/(console)/registrations': '/registrations',
 	'/(console)/remote/sessions': '/remote/sessions',
+	'/(console)/recordings': '/recordings',
 	'/(console)/reports': '/reports',
 	'/(console)/resource-control': '/resource-control',
 	'/(console)/scaling': '/scaling',

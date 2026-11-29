@@ -213,6 +213,16 @@ export const FAILURE_TEXTS = {
 		why: 'The network between this browser, the server and {name} was interrupted.',
 		todo: 'Reconnect. If it keeps happening, check the network of the computer.'
 	},
+	recording_required: {
+		what: '{name} is recorded, and the recording could not start.',
+		why: 'Every session to {name} is recorded. The server could not start the recording, so the session did not open. Details shows the reason.',
+		todo: 'Ask an administrator to check the recording storage in Settings, Recordings, then reconnect.'
+	},
+	recording_failed: {
+		what: 'The session to {name} ended because its recording stopped.',
+		why: 'Every session to {name} is recorded, and the server stopped taking the recording.',
+		todo: 'Ask an administrator to check the recording storage in Settings, Recordings, then reconnect.'
+	},
 	unknown: {
 		what: 'Could not connect to {name}.',
 		why: 'The cause is not known. The details below show what this browser saw.',

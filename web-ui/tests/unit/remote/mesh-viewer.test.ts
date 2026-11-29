@@ -12,6 +12,14 @@ import { MeshSession, type MeshSessionOptions } from '../../../src/lib/remote/cl
 
 const g = { NeoViewer, MeshSession };
 
+// The recording rule asks the server; here nothing must be recorded
+vi.mock('../../../src/lib/remote/recording/provider.ts', () => ({
+	prepare: vi.fn(async () => {}),
+	takePrepared: vi.fn(() => null),
+	ruleOf: vi.fn(async () => ({ may_record: true, must_record: false, mode: 'on_request' })),
+	unavailable: (err: unknown) => err
+}));
+
 vi.mock('../../../src/lib/remote/viewer-client.ts', async () => {
 	const mesh = await import('../../../src/lib/remote/client/mesh-adapter.ts');
 	return {

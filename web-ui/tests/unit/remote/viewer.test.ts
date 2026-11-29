@@ -53,6 +53,14 @@ class FakeClient {
 	selectWindowsSession = vi.fn();
 }
 
+// The recording rule asks the server; here nothing must be recorded
+vi.mock('../../../src/lib/remote/recording/provider.ts', () => ({
+	prepare: vi.fn(async () => {}),
+	takePrepared: vi.fn(() => null),
+	ruleOf: vi.fn(async () => ({ may_record: true, must_record: false, mode: 'on_request' })),
+	unavailable: (err: unknown) => err
+}));
+
 vi.mock('../../../src/lib/remote/viewer-client.ts', () => ({
 	createClient: (canvas: HTMLCanvasElement, opts: Record<string, unknown>) => new FakeClient(canvas, opts),
 	fileSheet: () => null,
@@ -116,8 +124,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('remote viewer sessions', () => {
-	test('connects with the server key and the account name, then walks the steps', () => {
+	test('connects with the server key and the account name, then walks the steps', async () => {
 		const { s, c } = setup();
+		// The rule check before connecting answers first
+		for (let i = 0; i < 5; i++) await Promise.resolve();
 		expect(c.connect).toHaveBeenCalled();
 		expect(c.opts).toMatchObject({ deviceId: '900100012', serverPubKey: 'KEY', myName: 'demo_ui_admin' });
 		expect(s.view).toBe('connecting');

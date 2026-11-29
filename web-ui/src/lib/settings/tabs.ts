@@ -25,7 +25,8 @@ export const TABS = [
 	'email',
 	'time',
 	'meshcentral',
-	'quicksupport'
+	'quicksupport',
+	'recordings'
 ] as const;
 export type TabId = (typeof TABS)[number];
 
@@ -57,7 +58,8 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
 	email: 'settings.tab_email',
 	time: 'settings.tab_time',
 	meshcentral: 'nav.meshcentral',
-	quicksupport: 'settings.tab_quicksupport'
+	quicksupport: 'settings.tab_quicksupport',
+	recordings: 'recordings.title'
 };
 
 /**

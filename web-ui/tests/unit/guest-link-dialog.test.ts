@@ -20,11 +20,22 @@ describe('guest link dialog', () => {
 	])('with view only offered %s the link asks view_only %s', async (offered, sent) => {
 		const create = vi.fn(async (_input: GuestLinkInput) => ({ url: 'http://x/g', expiresAt: '' }));
 		render(GuestLinkDialog, { ids: ['a'], viewOnly: offered, create, settle: () => {} });
-		expect(!!screen.queryByRole('checkbox')).toBe(offered);
+		expect(!!screen.queryByRole('checkbox', { name: 'guest_access.view_only' })).toBe(offered);
 		expect(!!screen.queryByText(/limited to watching/)).toBe(!offered);
 		await userEvent.setup().click(screen.getByRole('button', { name: 'guest_access.create' }));
 		await vi.waitFor(() => expect(create).toHaveBeenCalled());
 		expect(create.mock.calls[0]![0].view_only).toBe(sent);
+		expect(create.mock.calls[0]![0]).not.toHaveProperty('record');
+	});
+
+	test('Record the sessions of this link asks the server to record them', async () => {
+		const create = vi.fn(async (_input: GuestLinkInput) => ({ url: 'http://x/g', expiresAt: '' }));
+		render(GuestLinkDialog, { ids: ['a'], viewOnly: false, create, settle: () => {} });
+		const user = userEvent.setup();
+		await user.click(screen.getByRole('checkbox', { name: /Record the sessions of this link/ }));
+		await user.click(screen.getByRole('button', { name: 'guest_access.create' }));
+		await vi.waitFor(() => expect(create).toHaveBeenCalled());
+		expect(create.mock.calls[0]![0].record).toBe(true);
 	});
 
 	test('mesh and CDAP devices can be kept to watching, RustDesk devices cannot', () => {
