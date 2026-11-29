@@ -221,6 +221,12 @@ Everything is on [neode.sk/docs](https://neode.sk/docs):
 | Running the server | [Configuration](https://neode.sk/docs/operations/configuration), [hardening](https://neode.sk/docs/operations/security), [updating](https://neode.sk/docs/operations/updating), [backup](https://neode.sk/docs/operations/backup), [troubleshooting](https://neode.sk/docs/operations/troubleshooting) |
 | Development | [Contributing](https://neode.sk/docs/development/contributing), [building from source](https://neode.sk/docs/development/building), [architecture](https://neode.sk/docs/development/architecture), [the HTTP API](https://neode.sk/docs/development/api) |
 
+## Sponsors
+
+<a href="https://bulwarkmail.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sponsors/bulwark-on-dark.svg"><img src="docs/assets/sponsors/bulwark-on-light.svg" alt="Bulwark" height="40"></picture></a>
+
+[Bulwark](https://bulwarkmail.org) is self-hosted webmail for Stalwart Mail Server, with mail, calendar, contacts and files in one browser client.
+
 ## License
 
 [AGPL-3.0](LICENSE). Copyright, the legal notice and the component licenses are in [NOTICE.md](NOTICE.md).
