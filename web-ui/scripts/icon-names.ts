@@ -20,8 +20,10 @@
  * - variables, properties and maps named like icon:
  *   const themeIcon = $derived(...), { icon: 'home' }, const ICON = { done: 'check_circle' }
  * - what a function named like icon returns: fileIcon(e), getFileIcon(entry)
- * - the argument given for a parameter named like icon:
+ * - the argument given for a parameter named like icon, or for one the body
+ *   draws as an icon (Icon's name, an attribute named like icon):
  *   function addItem(label, icon, action) {...} addItem(t(...), 'folder_open', ...)
+ *   {#snippet iconBox(name: string)}<Icon {name} />{/snippet} {@render iconBox('forum')}
  * - icon spans in markup or built in strings, and CSS content: 'expand_more'
  * In code, every quoted name counts except the ones it is compared with,
  * translation keys and object keys, so
@@ -237,7 +239,52 @@ function tagEnd(code: string, i: number): number {
 	return limit;
 }
 
-/** Parameter positions named like icon, per function declared in the code */
+/** Index after the {/snippet} that closes the snippet whose head ends at i */
+function snippetEnd(code: string, i: number): number {
+	const marks = /\{#snippet\b|\{\/snippet\}/g;
+	marks.lastIndex = i;
+	let depth = 1;
+	for (let m = marks.exec(code); m; m = marks.exec(code)) {
+		depth += m[0] === '{/snippet}' ? -1 : 1;
+		if (depth === 0) return m.index + m[0].length;
+	}
+	return code.length;
+}
+
+/** The body of a function or snippet whose parameter list closes at close; after is what follows it */
+function bodyAfter(code: string, close: number, after: string, snippet: boolean): string {
+	if (snippet) return code.slice(close, snippetEnd(code, close));
+	let k = close + after.length;
+	if (code.charAt(k - 1) !== '{') {
+		while (/\s/.test(code.charAt(k))) k++;
+		if (code.charAt(k) !== '{' && !after.includes('=>')) k = code.indexOf('{', k);
+		if (k < 0) return '';
+		if (code.charAt(k) !== '{') return expressionAt(code, k, ';');
+		k++;
+	}
+	return code.slice(k - 1, closeOf(code, k - 1));
+}
+
+/** Whether a body draws the parameter as an icon: <Icon name={p}>, <Icon {name}>, someIcon={p} */
+function drawsAsIcon(body: string, param: string): boolean {
+	const bare = (expr: string) => expr.replace(/\s+/g, '') === `{${param}}`;
+	for (const m of body.matchAll(ICON_TAG)) {
+		const start = m.index + m[0].length;
+		const tag = body.slice(start, tagEnd(body, start));
+		for (const attr of tag.matchAll(/(?<![\w$:-])name=(?=\{)/g)) {
+			const at = attr.index + attr[0].length;
+			if (bare(tag.slice(at, closeOf(tag, at)))) return true;
+		}
+		if (param === 'name' && /(?<![\w$=])\{\s*name\s*\}/.test(tag)) return true;
+	}
+	for (const m of body.matchAll(ICON_ATTR)) {
+		const at = m.index + m[0].length;
+		if (body.charAt(at) === '{' && bare(body.slice(at, closeOf(body, at)))) return true;
+	}
+	return false;
+}
+
+/** Parameter positions that take an icon name, per function or snippet declared in the code */
 function iconParams(code: string): Map<string, number> {
 	const found = new Map<string, number>();
 	for (const { re, body } of DECLARATIONS) {
@@ -246,9 +293,16 @@ function iconParams(code: string): Map<string, number> {
 			if (fn === undefined || KEYWORDS.has(fn) || found.has(fn)) continue;
 			const open = m.index + m[0].length - 1;
 			const close = closeOf(code, open);
-			if (!body.test(code.slice(close, close + 200))) continue;
-			const params = splitTopLevel(code.slice(open + 1, close - 1));
-			const at = params.findIndex((p) => ICONISH_WORD.test(/^\s*(?:\.\.\.)?([\w$]*)/.exec(p)?.[1] ?? ''));
+			const after = body.exec(code.slice(close, close + 200));
+			if (!after) continue;
+			const params = splitTopLevel(code.slice(open + 1, close - 1)).map(
+				(p) => /^\s*(?:\.\.\.)?([\w$]*)/.exec(p)?.[1] ?? ''
+			);
+			let at = params.findIndex((p) => ICONISH_WORD.test(p));
+			if (at < 0) {
+				const text = bodyAfter(code, close, after[0], m[0].startsWith('#snippet'));
+				at = params.findIndex((p) => p !== '' && drawsAsIcon(text, p));
+			}
 			if (at >= 0) found.set(fn, at);
 		}
 	}

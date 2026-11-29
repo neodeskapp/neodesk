@@ -119,6 +119,26 @@ describe('icon name scan', () => {
 		]);
 	});
 
+	test('reads what is passed for a parameter the body draws as an icon, like the chat list', () => {
+		const text = `{#snippet iconBox(name: string)}
+	<span class="row-icon" aria-hidden="true"><Icon {name} /></span>
+{/snippet}
+{#snippet badge(label: string, glyph: string)}<Tag {label} icon={glyph} />{/snippet}
+{#snippet mark(kind: string, g: string)}<Icon name={ g } class={kind} />{/snippet}
+{@render iconBox(found?.kind === 'support' ? 'computer' : 'forum')}
+{@render badge('Shared', 'share')}
+{@render mark('small', 'pin')}`;
+		expect(scan(text)).toEqual(['computer', 'forum', 'pin', 'share']);
+	});
+
+	test('leaves out what is passed for a parameter the body only shows as text', () => {
+		const text = `{#snippet row(name: string, icon: string)}<Icon {icon} /><span>{name}</span>{/snippet}
+{#snippet label(name: string)}<span title={name}>{name}</span><Icon name="info" />{/snippet}
+{@render row('primary', 'star')}
+{@render label('other_name')}`;
+		expect(scan(text)).toEqual(['info', 'star']);
+	});
+
 	test('reads CSS content in a Svelte style block', () => {
 		const text = `<details><summary>x</summary></details>
 <style>
