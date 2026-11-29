@@ -96,8 +96,9 @@
 	);
 	let useRecovery = $state(false);
 	/** ?username= fills it (a sign-in link from the user's page) */
-	let username = $state(untrack(() => query.username ?? ''));
-	let password = $state('');
+	// The demo signs in without typing: both fields are filled
+	let username = $state(untrack(() => (__ND_DEMO__ ? 'admin' : (query.username ?? ''))));
+	let password = $state(__ND_DEMO__ ? 'demo' : '');
 	let remember = $state(false);
 	let shown = $state(false);
 	let code = $state('');
@@ -405,6 +406,16 @@
 				<p class="login-subtitle">{host}</p>
 			{/if}
 
+			{#if __ND_DEMO__}
+				<Notice
+					class="login-notice"
+					role="status"
+					message={tf(
+						'demo.login_hint',
+						'This is a demo. Click Sign in, no password needed. Nothing you change leaves your browser.'
+					)}
+				/>
+			{/if}
 			{#if query.expired && !error}
 				<Notice
 					class="login-notice"

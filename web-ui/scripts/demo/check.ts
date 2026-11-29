@@ -1,0 +1,96 @@
+/* eslint-disable no-console -- a command-line tool that reports what it found */
+/**
+ * Walks a running demo (the demo build with its data, served by
+ * nginx.conf): signs in with the button, opens every page, its tabs and
+ * rows, and lists what went wrong: answers the recording lacks ("[demo] no
+ * recorded answer"), answers the console didn't expect, errors on the page
+ * and requests that left the page. Exits 1 when it found any.
+ *
+ *   ND_URL=http://nd-demo-web node scripts/demo/check.ts
+ */
+import { chromium } from '@playwright/test';
+import fs from 'node:fs';
+
+const BASE = process.env.ND_URL ?? 'http://127.0.0.1:25190';
+const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string }[];
+const SHOTS = process.env.ND_SHOTS;
+
+const problems = new Map<string, string>();
+let where = '';
+const note = (text: string) => {
+	const key = text.slice(0, 300);
+	if (!problems.has(key)) problems.set(key, where);
+};
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+page.on('console', (m) => {
+	if (m.type() === 'error' || m.type() === 'warning') note(`${m.type()}: ${m.text()}`);
+});
+page.on('pageerror', (e) => note(`pageerror: ${e.message}`));
+page.on('request', (r) => {
+	const u = new URL(r.url());
+	if (u.origin !== new URL(BASE).origin) note(`left the page: ${r.method()} ${r.url()}`);
+	else if (r.method() !== 'GET') note(`sent: ${r.method()} ${u.pathname}`);
+	else if (u.pathname.startsWith('/api/') && r.resourceType() !== 'image')
+		note(`reached the host: GET ${u.pathname}`);
+});
+page.on('response', (r) => {
+	if (r.status() >= 400) note(`http ${r.status()}: ${new URL(r.url()).pathname}`);
+});
+page.on('dialog', (d) => void d.accept());
+
+const settle = async () => {
+	await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => null);
+	await page.waitForTimeout(400);
+};
+
+where = '/login';
+await page.goto('/login');
+await settle();
+if (SHOTS) await page.screenshot({ path: `${SHOTS}/login.png` });
+await page
+	.getByRole('button', { name: /sign in/i })
+	.first()
+	.click();
+await page.waitForURL((u) => !/\/login$/.test(u.pathname), { timeout: 15_000 });
+await settle();
+
+const paths = ROUTES.filter((r) => !/\[|\(public\)|\(remote\)/.test(r.id)).map(
+	(r) => r.id.replace(/\/\([^)]+\)/g, '') || '/'
+);
+paths.push(
+	'/remote/900100001',
+	'/remote/session/900100002',
+	'/organizations/c9889b6f-088d-4aee-996f-8c830ef4a2b0',
+	'/users/2'
+);
+
+for (const path of paths) {
+	where = path;
+	await page.goto(path).catch((e) => note(`goto failed: ${e.message}`));
+	await settle();
+	if (/\/login$/.test(new URL(page.url()).pathname)) note('signed out');
+	if (SHOTS) await page.screenshot({ path: `${SHOTS}/${path.replace(/\W+/g, '_') || 'home'}.png` });
+	const tabs = Math.min(await page.locator('main [role="tab"]').count(), 25);
+	for (let i = 0; i < tabs; i++) {
+		const tab = page.locator('main [role="tab"]').nth(i);
+		if (!(await tab.isVisible().catch(() => false))) continue;
+		where = `${path} tab ${(await tab.textContent())?.trim()}`;
+		await tab.click({ timeout: 2000 }).catch(() => null);
+		await settle();
+	}
+	where = `${path} first row`;
+	const row = page.locator('main table tbody tr').first();
+	if (await row.isVisible().catch(() => false)) {
+		await row.click({ timeout: 2000 }).catch(() => null);
+		await settle();
+		await page.keyboard.press('Escape');
+	}
+}
+
+await browser.close();
+for (const [p, at] of problems) console.log(`${at}\n    ${p}`);
+console.log(`${problems.size} problems`);
+process.exit(problems.size ? 1 : 0);

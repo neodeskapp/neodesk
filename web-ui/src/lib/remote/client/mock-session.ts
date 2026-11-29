@@ -28,6 +28,10 @@
  * pass-through decoder, so layouts, windows of their own, paused and slow
  * background displays and the per-display numbers can be reviewed. What the
  * device last received is in window.__ndMockDevice for the end-to-end tests.
+ *
+ * In the public demo (window.__ndDemoDevices names the device) each device
+ * draws a desktop of its own instead of the review desktop: Windows, macOS,
+ * Linux, a server or a phone, with its host name and user (mock-desktops.ts).
  */
 import type {
 	ClientOptions,
@@ -44,6 +48,16 @@ import {
 	type FileSheetUpload
 } from './file-modal.ts';
 import { LocalFiles, type LocalEntry, type LocalWalk, type NativeUploadFile } from './local-files.ts';
+import {
+	DesktopSkin,
+	FONT,
+	MONO,
+	demoDevice,
+	pad2,
+	type MockMonitor,
+	type MockWindow,
+	type TrayInfo
+} from './mock-desktops.ts';
 import { displayAt, type DisplayZoom } from './display-layout.ts';
 import {
 	RDDisplayStreams,
@@ -222,13 +236,31 @@ class MockFileTransfer implements FileSheetTransfer {
 	enabled = false;
 	showHidden = false;
 	currentPath = '';
+	/** The home folder the sheet opens in, and the device's path separator */
+	_home = '/home/demo';
+	_sep = '/';
 	_tree: MockTree = remoteTree();
 	_nextId = 1;
 	_jobs = new Map<number, MockJob>();
 	_saveDownload: ((fileName: string, blob: Blob) => unknown) | null = null;
 
-	constructor(client: MockRemoteSession) {
+	constructor(client: MockRemoteSession, skin: DesktopSkin | null = null) {
 		this.client = client;
+		if (skin) {
+			this._home = skin.home;
+			this._sep = skin.sep;
+			this._tree = skin.tree;
+		}
+	}
+
+	/** A path's folder: everything before its last separator */
+	_parent(path: string): string {
+		return path.replace(/[\\/][^\\/]+$/, '');
+	}
+
+	/** A path's last part */
+	_name(path: string): string {
+		return String(path).split(/[\\/]/).pop() ?? '';
 	}
 
 	_emit(event: string, ...args: unknown[]): void {
@@ -245,7 +277,7 @@ class MockFileTransfer implements FileSheetTransfer {
 	}
 
 	browseDir(path: string): void {
-		const target = path && this._tree[path] ? path : '/home/demo';
+		const target = path && this._tree[path] ? path : this._home;
 		this._emit('file_connecting');
 		this._emit('file_browsing');
 		setTimeout(() => {
@@ -264,21 +296,21 @@ class MockFileTransfer implements FileSheetTransfer {
 	}
 
 	browseParent(): void {
-		const p = this.currentPath || '/home/demo';
-		const up = p.replace(/\/[^/]+$/, '') || '/home/demo';
-		this.browseDir(this._tree[up] ? up : '/home/demo');
+		const p = this.currentPath || this._home;
+		const up = this._parent(p) || this._home;
+		this.browseDir(this._tree[up] ? up : this._home);
 	}
 
 	createDir(path: string): void {
-		const name = String(path).split('/').pop() ?? '';
+		const name = this._name(path);
 		(this._tree[this.currentPath] || []).push({ name, isDir: true });
-		this._tree[this.currentPath + '/' + name] = [];
+		this._tree[this.currentPath + this._sep + name] = [];
 		this._emit('file_action');
 	}
 
 	_removeEntry(path: string): void {
-		const dir = path.replace(/\/[^/]+$/, '');
-		const name = path.split('/').pop();
+		const dir = this._parent(path);
+		const name = this._name(path);
 		this._tree[dir] = (this._tree[dir] || []).filter((e) => e.name !== name);
 		this._emit('file_action');
 	}
@@ -292,8 +324,8 @@ class MockFileTransfer implements FileSheetTransfer {
 	}
 
 	rename(path: string, newName: string): void {
-		const dir = path.replace(/\/[^/]+$/, '');
-		const name = path.split('/').pop();
+		const dir = this._parent(path);
+		const name = this._name(path);
 		for (const e of this._tree[dir] || []) if (e.name === name) e.name = newName;
 		this._emit('file_action');
 	}
@@ -334,7 +366,7 @@ class MockFileTransfer implements FileSheetTransfer {
 	uploadFile(file: FileSheetUpload, dir: string): void {
 		const name = file?.name || 'file';
 		const size = file?.size || 64 * KB;
-		const target = dir || this.currentPath || '/home/demo';
+		const target = dir || this.currentPath || this._home;
 		this._run('upload', name, size, () => {
 			const list = this._listAt(target);
 			if (!list.some((e) => e.name === name)) list.push({ name, isDir: false, size });
@@ -343,7 +375,7 @@ class MockFileTransfer implements FileSheetTransfer {
 	}
 
 	uploadFolder(walk: LocalWalk, dir: string): void {
-		const target = dir || this.currentPath || '/home/demo';
+		const target = dir || this.currentPath || this._home;
 		const size = walk.files.reduce((a, f) => a + (f.size || 0), 0) || 64 * KB;
 		this._run(
 			'upload',
@@ -352,7 +384,7 @@ class MockFileTransfer implements FileSheetTransfer {
 			() => {
 				const list = this._listAt(target);
 				if (!list.some((e) => e.name === walk.rootName)) list.push({ name: walk.rootName, isDir: true });
-				this._tree[target + '/' + walk.rootName] = walk.files.map((f) => ({
+				this._tree[target + this._sep + walk.rootName] = walk.files.map((f) => ({
 					name: f.name,
 					isDir: false,
 					size: f.size
@@ -394,48 +426,8 @@ class MockFileTransfer implements FileSheetTransfer {
 
 /* ── The made-up desktop ── */
 
-const FONT = '"IBM Plex Sans", system-ui, sans-serif';
-const MONO = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
 const TITLE_H = 34;
 const TASKBAR_H = 48;
-
-function pad2(n: number): string {
-	return String(n).padStart(2, '0');
-}
-
-interface MockMonitor {
-	name: string;
-	/** Place on the desktop */
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-	primary?: boolean;
-	/** Two tones of the wallpaper */
-	wall: [string, string];
-	/** Virtual displays: the index RustDesk gives them */
-	vIndex?: number;
-}
-
-interface MockWindow {
-	id: string;
-	title: string;
-	kind: 'files' | 'terminal' | 'browser';
-	monitor: number;
-	x: number;
-	y: number;
-	w: number;
-	h: number;
-	/** Its button on the taskbar, set while the taskbar is drawn */
-	_task?: { x: number; y: number; w: number; h: number };
-}
-
-/** What the tray shows: what the viewer asked for */
-interface TrayInfo {
-	codec: string;
-	quality: string;
-	fps: string;
-}
 
 class MockDesktop {
 	monitors: MockMonitor[] = [
@@ -508,6 +500,18 @@ class MockDesktop {
 	overlay: 'cad' | 'lock' | null = null;
 	banners: Record<string, string | null> = {};
 	drag: { win: MockWindow; dx: number; dy: number } | null = null;
+	/** The demo device's own desktop; null draws the review desktop */
+	skin: DesktopSkin | null;
+
+	constructor(skin: DesktopSkin | null = null) {
+		this.skin = skin;
+		if (!skin) return;
+		this.monitors = skin.monitors();
+		this.windows = skin.windows();
+		this.z = this.windows.map((w) => w.id);
+		this.focusId = skin.focus();
+		this.term = skin.intro();
+	}
 
 	allMonitors(): MockMonitor[] {
 		return this.monitors.concat(this.virtual);
@@ -525,7 +529,7 @@ class MockDesktop {
 	windowsOn(m: number): MockWindow[] {
 		return this.z
 			.map((id) => this.windows.find((w) => w.id === id))
-			.filter((w): w is MockWindow => !!w && w.monitor === m);
+			.filter((w): w is MockWindow => !!w && w.monitor === m && !w.hidden);
 	}
 
 	hit(x: number, y: number, m = this.current): { win: MockWindow; title: boolean } | null {
@@ -554,8 +558,10 @@ class MockDesktop {
 			if (key === 'Escape') this.overlay = null;
 			return;
 		}
+		if (this.skin?.key(key)) return;
 		const term = this.windows.find((w) => w.id === 'term');
-		if (this.focusId !== 'term' && term) {
+		if ((this.focusId !== 'term' || term?.hidden) && term) {
+			term.hidden = false;
 			this.raise(term);
 			if (term.monitor !== this.current)
 				this.note('Typing goes to the terminal on Display ' + (term.monitor + 1));
@@ -574,6 +580,14 @@ class MockDesktop {
 
 	run(cmd: string): void {
 		const c = cmd.trim();
+		if (this.skin) {
+			this.term.push(this.skin.prompt() + cmd);
+			const lines = this.skin.run(cmd);
+			if (!lines) this.term = [];
+			else this.term.push(...lines);
+			if (this.term.length > 200) this.term.splice(0, this.term.length - 200);
+			return;
+		}
 		this.term.push('demo@build-server:~$ ' + cmd);
 		if (!c) return;
 		let out: string[];
@@ -606,6 +620,18 @@ class MockDesktop {
 	draw(ctx: CanvasRenderingContext2D, w: number, h: number, tray: TrayInfo, idx = this.current): void {
 		const m = this.monitor(idx);
 		const now = new Date();
+		if (this.skin) {
+			if (this.overlay === 'lock') {
+				this.skin.wallpaper(ctx, w, h, m);
+				this.drawLock(ctx, w, h, now, this.skin.user);
+				return;
+			}
+			this.skin.draw(this, ctx, w, h, idx, tray);
+			this.drawBanners(ctx, w);
+			if (idx === this.current) this.drawNotes(ctx, w, h);
+			if (this.overlay === 'cad') this.drawCad(ctx, w, h);
+			return;
+		}
 		// Wallpaper: two tones and a few soft shapes
 		const g = ctx.createLinearGradient(0, 0, w, h);
 		g.addColorStop(0, m.wall[0]);
@@ -868,15 +894,19 @@ class MockDesktop {
 		});
 	}
 
-	drawLock(ctx: CanvasRenderingContext2D, w: number, h: number, now: Date): void {
+	drawLock(ctx: CanvasRenderingContext2D, w: number, h: number, now: Date, user = ''): void {
 		ctx.fillStyle = 'rgba(0,0,0,0.45)';
 		ctx.fillRect(0, 0, w, h);
 		ctx.fillStyle = '#ffffff';
 		ctx.font = '300 120px ' + FONT;
 		ctx.textAlign = 'center';
 		ctx.fillText(pad2(now.getHours()) + ':' + pad2(now.getMinutes()), w / 2, h / 2 - 20);
+		if (user) {
+			ctx.font = '600 26px ' + FONT;
+			ctx.fillText(user, w / 2, h / 2 + 40);
+		}
 		ctx.font = '22px ' + FONT;
-		ctx.fillText('Locked. Click or press a key to sign in again.', w / 2, h / 2 + 40);
+		ctx.fillText('Locked. Click or press a key to sign in again.', w / 2, h / 2 + (user ? 84 : 40));
 		ctx.textAlign = 'left';
 	}
 }
@@ -1016,8 +1046,11 @@ export class MockRemoteSession implements RemoteClient {
 		this.canvas = canvas;
 		this.renderer = new RDRenderer(canvas);
 		this.renderer.setScaleMode(opts.scaleMode || 'fit');
-		this.fileTransfer = new MockFileTransfer(this);
-		this.desktop = new MockDesktop();
+		// A device the demo names gets a desktop of its own (mock-desktops.ts)
+		const device = demoDevice(this.deviceId);
+		const skin = device ? new DesktopSkin(device) : null;
+		this.fileTransfer = new MockFileTransfer(this, skin);
+		this.desktop = new MockDesktop(skin);
 		this._quality = opts.qualityPreset || 'best';
 		this._fpsMode = opts.fpsMode || 'adaptive';
 		this._codec = opts.preferCodec && opts.preferCodec !== 'Auto' ? opts.preferCodec : 'VP9';
@@ -1505,8 +1538,12 @@ export class MockRemoteSession implements RemoteClient {
 			this._cursorAt(gx, gy);
 			if (d.drag) {
 				const m = d.monitor(d.drag.win.monitor);
+				const area = d.skin?.area(m.height) ?? { top: 0, bottom: m.height - TASKBAR_H };
+				const titleH = d.skin?.look.titleH ?? TITLE_H;
 				d.drag.win.x = Math.max(-d.drag.win.w + 80, Math.min(m.width - 80, gx - m.x - d.drag.dx));
-				d.drag.win.y = Math.max(0, Math.min(m.height - TASKBAR_H - TITLE_H, gy - m.y - d.drag.dy));
+				d.drag.win.y = Math.max(area.top, Math.min(area.bottom - titleH, gy - m.y - d.drag.dy));
+				// A maximized window dragged by its title bar keeps its new place
+				delete d.drag.win.restore;
 			}
 			return;
 		}
@@ -1520,6 +1557,10 @@ export class MockRemoteSession implements RemoteClient {
 		d.current = idx;
 		const m = d.monitor(idx);
 		const p = { x: gx - m.x, y: gy - m.y };
+		if (d.skin) {
+			d.drag = d.skin.click(p.x, p.y, idx);
+			return;
+		}
 		if (p.y >= m.height - TASKBAR_H) {
 			const task = d.windows.find((w) => w._task && p.x >= w._task.x && p.x <= w._task.x + w._task.w);
 			if (task) {
@@ -1659,8 +1700,9 @@ export class MockRemoteSession implements RemoteClient {
 
 	sendChat(text: string): void {
 		this.desktop.note('Message: ' + String(text).slice(0, 38));
+		const tail = this.desktop.skin ? '' : ' (mock reply)';
 		this._after(1400, () =>
-			this._emit('chat', 'Seen on the device: "' + String(text).slice(0, 60) + '" (mock reply)')
+			this._emit('chat', 'Seen on the device: "' + String(text).slice(0, 60) + '"' + tail)
 		);
 	}
 
@@ -1893,7 +1935,7 @@ export class MockRemoteSession implements RemoteClient {
 	getWindowsSessions(): WindowsSessions {
 		return {
 			sessions: [
-				{ sid: 1, name: 'Console (demo)' },
+				{ sid: 1, name: 'Console (' + (this.desktop.skin?.user ?? 'demo') + ')' },
 				{ sid: 2, name: 'Remote session 2 (alex)' }
 			],
 			currentSid: this._sid
