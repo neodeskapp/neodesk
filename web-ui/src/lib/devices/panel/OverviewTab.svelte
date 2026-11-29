@@ -34,7 +34,7 @@
 		usageSource,
 		type PanelDevice
 	} from '../panel-logic.ts';
-	import { isReceiver } from '../unattended.ts';
+	import { isCompanionDevice } from '../unattended.ts';
 	import ConnectionMode from './ConnectionMode.svelte';
 	import PanelSection from './PanelSection.svelte';
 	import SitePinDialog from './SitePinDialog.svelte';
@@ -292,7 +292,7 @@
 	<ConnectionMode {device} view={conn} />
 {/if}
 
-{#if isReceiver(device) && !device.soft_deleted}
+{#if isCompanionDevice(device) && !device.soft_deleted}
 	<UnattendedAccess {device} />
 {/if}
 

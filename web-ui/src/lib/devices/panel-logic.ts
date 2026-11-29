@@ -208,7 +208,7 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 
 	if (isCompanion(identityOf(d))) {
 		out.support = true;
-		// Who may connect without asking is the receiver's one setting here (A279)
+		// Who may connect without asking is the Companion's one setting here (A279)
 		if (can('org.edit') && OFFER_ACCESS_POLICY) out.manage.push('access-policy');
 		return out;
 	}
