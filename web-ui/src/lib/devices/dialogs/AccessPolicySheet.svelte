@@ -214,8 +214,6 @@
 <style>
 	.updated {
 		margin: 0;
-	}
-	.updated {
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 	}
