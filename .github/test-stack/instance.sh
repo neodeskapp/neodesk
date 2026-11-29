@@ -55,6 +55,19 @@ export DEFAULT_ADMIN_USERNAME=admin DEFAULT_ADMIN_PASSWORD="$ADMIN_PW" INIT_ADMI
 export DB_TYPE=sqlite DB_URL="$DB_PATH" SQLITE_AUTH_DB_MODE=
 export CONSOLE_DIR=/repo/web-nodejs CONSOLE_DEBUG_ROUTING=1
 
+# The goldens and the e2e suites hold the answers of an install in open
+# enrollment, nothing saved: the mode an install that ran before keeps. A
+# key pair made before the first start marks the instance as one; a fresh
+# install would start managed.
+node -e '
+const crypto = require("crypto"), fs = require("fs");
+const { privateKey, publicKey } = crypto.generateKeyPairSync("ed25519");
+const seed = privateKey.export({ format: "der", type: "pkcs8" }).subarray(-32);
+const pub = publicKey.export({ format: "der", type: "spki" }).subarray(-32);
+fs.writeFileSync("/opt/rustdesk/id_ed25519", Buffer.concat([seed, pub]).toString("base64"), { mode: 0o600 });
+fs.writeFileSync("/opt/rustdesk/id_ed25519.pub", pub.toString("base64"));
+'
+
 pids=()
 stop() { kill "${pids[@]}" 2>/dev/null || true; wait 2>/dev/null || true; exit 0; }
 trap stop TERM INT

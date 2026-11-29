@@ -206,12 +206,15 @@ type Config struct {
 	TLSApi    bool // Enable TLS on HTTP API (:21114) — opt-in, not automatic
 
 	// Dual Key System - Enrollment Mode
-	// "open" (default) - Accept all device registrations (backward compatible)
+	// "open" - Accept all device registrations
 	// "managed" - New devices need to be approved or have a valid token
 	// "locked" - Only devices with valid tokens can register
 	// ENROLLMENT_MODE is the first default: it applies while the database
 	// holds no mode, and the start stores it. A mode saved in the console
 	// wins over it, unless ENROLLMENT_MODE_ENV_OVERRIDE=Y forces it.
+	// Without any of these the first start of a fresh install stores
+	// managed; an install that ran before keeps the built-in open (the
+	// start's startEnrollmentMode).
 	EnrollmentMode            string
 	EnrollmentModeFromEnv     bool // EnrollmentMode came from ENROLLMENT_MODE
 	EnrollmentModeEnvOverride bool // ENROLLMENT_MODE_ENV_OVERRIDE=Y: the environment wins at every start
@@ -353,7 +356,7 @@ func DefaultConfig() *Config {
 		ClientSessionSliding:      true,
 		ClientSessionMaxDays:      30,
 		RelayMaxConnsIP:           20,
-		EnrollmentMode:            EnrollmentModeOpen, // Backward compatible default
+		EnrollmentMode:            EnrollmentModeOpen, // Installs that ran before; a fresh one starts managed
 		PanelSignalProxyCIDRs:     panelCIDRs,
 		CDAPPort:                  21122,
 		CDAPEnabled:               true, // Enabled by default; set CDAP_ENABLED=N for minimal installs
