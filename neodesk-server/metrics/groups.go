@@ -128,7 +128,7 @@ func newDBMetrics(reg prometheus.Registerer) *DBMetrics {
 	m := &DBMetrics{
 		duration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
 			Name:    "neodesk_db_query_duration_seconds",
-			Help:    "Time of a database statement until its first result, by driver and operation",
+			Help:    "Time of a database statement, by driver and operation: until its first result on SQLite, until its rows are read on PostgreSQL",
 			Buckets: []float64{0.0001, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5},
 		}, []string{"driver", "op"}),
 		errors: prometheus.NewCounterVec(prometheus.CounterOpts{
