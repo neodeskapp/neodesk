@@ -84,6 +84,7 @@
 		brandingPayload,
 		isHex,
 		paletteColors,
+		readableAccent,
 		type ThemeMode
 	} from '../appearance.ts';
 	import BackgroundFields from '../BackgroundFields.svelte';
@@ -129,13 +130,13 @@
 	/* ── Theme and colours ── */
 
 	/** The palette the console shows for a mode (system follows this device) */
+	const looksDark = (mode: ThemeMode | 'light' | 'dark') =>
+		mode === 'dark' ||
+		(mode !== 'light' &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia('(prefers-color-scheme: dark)').matches);
 	function lookPalette(mode: ThemeMode | 'light' | 'dark'): Record<string, string> {
-		const dark =
-			mode === 'dark' ||
-			(mode !== 'light' &&
-				typeof window.matchMedia === 'function' &&
-				window.matchMedia('(prefers-color-scheme: dark)').matches);
-		return (dark ? theme.palettes.dark : theme.palettes.light) ?? {};
+		return (looksDark(mode) ? theme.palettes.dark : theme.palettes.light) ?? {};
 	}
 
 	function usePalette(palette: Record<string, string>) {
@@ -173,11 +174,11 @@
 		// In NeoDesk mode the stored colours are not used
 		if (form.mode !== 'custom') return lookPalette(shownMode);
 		if (v.themeMode !== 'custom') {
-			// the accent colour is the brand's: it applies in every theme
+			// the accent colour is the brand's: it applies in every theme, in a shade that reads there
 			const accent = v.colors.accentBlue;
-			return isHex(accent)
-				? { ...lookPalette(v.themeMode), accentBlue: accent.trim() }
-				: lookPalette(v.themeMode);
+			const look = lookPalette(v.themeMode);
+			const dark = looksDark(v.themeMode);
+			return isHex(accent) ? { ...look, accentBlue: readableAccent(accent, dark, look.bgSecondary) } : look;
 		}
 		const out: Record<string, string> = { ...lookPalette('light') };
 		for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
