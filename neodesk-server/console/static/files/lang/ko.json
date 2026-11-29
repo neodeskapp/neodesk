@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "서버 키",
+      "note": "RustDesk 서버처럼 장치가 연결할 때 이 서버의 키가 필요한지 여부입니다.",
+      "effect": "다음 연결부터 적용됩니다. 열려 있는 세션은 그대로입니다.",
+      "require_label": "서버 키 요구",
+      "require_help": "이 서버의 키가 없는 장치는 연결할 수 없습니다. 초대 링크나 클라이언트 설정으로 설정한 장치에는 키가 있습니다.",
+      "off_hint": "이 서버의 키가 없는 장치도 아직 연결할 수 있습니다.",
+      "off_count": "{since} 이후 키 없이 연결한 장치: {count}대.",
+      "turn_on": "키 요구",
+      "turned_on": "이제 장치가 연결하려면 서버 키가 필요합니다."
     }
   },
   "audit": {
@@ -2541,6 +2552,7 @@
     "action_integration_tested": "연동 테스트됨",
     "action_integration_secret_rotated": "연동 비밀 키 갱신됨",
     "action_integration_redelivered": "연동 전송 다시 보냄",
+    "action_server_key_check_changed": "서버 키 확인 변경됨",
     "action_recording_started": "녹화 시작됨",
     "action_recording_watched": "녹화 시청됨",
     "action_recording_downloaded": "녹화 다운로드됨",

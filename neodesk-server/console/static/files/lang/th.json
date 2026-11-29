@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "คีย์ของเซิร์ฟเวอร์",
+      "note": "อุปกรณ์ต้องใช้คีย์ของเซิร์ฟเวอร์นี้เพื่อเชื่อมต่อหรือไม่ เหมือนเซิร์ฟเวอร์ RustDesk",
+      "effect": "มีผลกับการเชื่อมต่อครั้งถัดไป เซสชันที่เปิดอยู่ยังคงอยู่",
+      "require_label": "บังคับใช้คีย์ของเซิร์ฟเวอร์",
+      "require_help": "อุปกรณ์ที่ไม่มีคีย์ของเซิร์ฟเวอร์นี้เชื่อมต่อไม่ได้ อุปกรณ์ที่ตั้งค่าด้วยลิงก์เชิญหรือการตั้งค่าไคลเอนต์มีคีย์อยู่แล้ว",
+      "off_hint": "อุปกรณ์ที่ไม่มีคีย์ของเซิร์ฟเวอร์นี้ยังเชื่อมต่อได้",
+      "off_count": "อุปกรณ์ที่เชื่อมต่อโดยไม่มีคีย์นี้ตั้งแต่ {since}: {count}",
+      "turn_on": "บังคับใช้คีย์",
+      "turned_on": "ตอนนี้อุปกรณ์ต้องใช้คีย์ของเซิร์ฟเวอร์เพื่อเชื่อมต่อ"
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "ทดสอบการผสานรวมแล้ว",
     "action_integration_secret_rotated": "ต่ออายุรหัสลับของการผสานรวมแล้ว",
     "action_integration_redelivered": "ส่งการนำส่งของการผสานรวมอีกครั้งแล้ว",
+    "action_server_key_check_changed": "เปลี่ยนการตรวจสอบคีย์ของเซิร์ฟเวอร์แล้ว",
     "action_recording_started": "เริ่มการบันทึกแล้ว",
     "action_recording_watched": "ดูการบันทึกแล้ว",
     "action_recording_downloaded": "ดาวน์โหลดการบันทึกแล้ว",

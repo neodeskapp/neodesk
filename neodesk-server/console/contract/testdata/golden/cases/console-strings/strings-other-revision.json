@@ -642,6 +642,7 @@
       "action_role_permissions_changed": "Rollenberechtigungen geändert",
       "action_security_notices_changed": "Einstellungen der Sicherheitshinweise geändert",
       "action_server_file_read_refused": "Lesen einer Serverdatei abgelehnt",
+      "action_server_key_check_changed": "Prüfung des Server-Schlüssels geändert",
       "action_server_service_control": "Serverdienst gesteuert",
       "action_server_start": "Server gestartet",
       "action_server_stop": "Server gestoppt",
@@ -9342,6 +9343,17 @@
       "restart_timeout": "Neustart wurde gesendet, aber die Konsole hat nicht rechtzeitig geantwortet. Systemd/NSSM-Protokolle prüfen und manuell neu laden.",
       "save_password": "Passwort ändern",
       "server_info": "Serverinformationen",
+      "server_key": {
+       "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
+       "note": "Ob Geräte den Schlüssel dieses Servers zum Verbinden brauchen, wie bei einem RustDesk-Server.",
+       "off_count": "Geräte, die sich seit {since} ohne ihn verbunden haben: {count}.",
+       "off_hint": "Geräte ohne den Schlüssel dieses Servers können sich weiterhin verbinden.",
+       "require_help": "Geräte ohne den Schlüssel dieses Servers können sich nicht verbinden. Geräte, die mit einem Einladungslink oder in der Client-Einrichtung eingerichtet wurden, haben den Schlüssel.",
+       "require_label": "Server-Schlüssel verlangen",
+       "title": "Server-Schlüssel",
+       "turn_on": "Schlüssel verlangen",
+       "turned_on": "Geräte brauchen jetzt den Server-Schlüssel zum Verbinden."
+      },
       "side": {
        "backup_failed": "Die letzte geplante Sicherung ist fehlgeschlagen: {error}",
        "backup_kept": "Gespeichert in",
@@ -12070,6 +12082,7 @@
       "action_role_permissions_changed": "Rollenberechtigungen geändert",
       "action_security_notices_changed": "Einstellungen der Sicherheitshinweise geändert",
       "action_server_file_read_refused": "Lesen einer Serverdatei abgelehnt",
+      "action_server_key_check_changed": "Prüfung des Server-Schlüssels geändert",
       "action_server_service_control": "Serverdienst gesteuert",
       "action_server_start": "Server gestartet",
       "action_server_stop": "Server gestoppt",
@@ -20770,6 +20783,17 @@
       "restart_timeout": "Neustart wurde gesendet, aber die Konsole hat nicht rechtzeitig geantwortet. Systemd/NSSM-Protokolle prüfen und manuell neu laden.",
       "save_password": "Passwort ändern",
       "server_info": "Serverinformationen",
+      "server_key": {
+       "effect": "Gilt ab der nächsten Verbindung. Offene Sitzungen bleiben.",
+       "note": "Ob Geräte den Schlüssel dieses Servers zum Verbinden brauchen, wie bei einem RustDesk-Server.",
+       "off_count": "Geräte, die sich seit {since} ohne ihn verbunden haben: {count}.",
+       "off_hint": "Geräte ohne den Schlüssel dieses Servers können sich weiterhin verbinden.",
+       "require_help": "Geräte ohne den Schlüssel dieses Servers können sich nicht verbinden. Geräte, die mit einem Einladungslink oder in der Client-Einrichtung eingerichtet wurden, haben den Schlüssel.",
+       "require_label": "Server-Schlüssel verlangen",
+       "title": "Server-Schlüssel",
+       "turn_on": "Schlüssel verlangen",
+       "turned_on": "Geräte brauchen jetzt den Server-Schlüssel zum Verbinden."
+      },
       "side": {
        "backup_failed": "Die letzte geplante Sicherung ist fehlgeschlagen: {error}",
        "backup_kept": "Gespeichert in",

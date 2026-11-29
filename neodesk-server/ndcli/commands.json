@@ -1112,6 +1112,88 @@
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
+   "name": "billing rules",
+   "summary": "Show the billing rules of the server: idle time, free short sessions, minimum charge, cap, work report and the rounding of new packages.",
+   "route": "GET /api/panel/billing/rules",
+   "permission": "billing.view"
+  },
+  {
+   "name": "billing rules-set",
+   "summary": "Change the billing rules of the server (sessions that end after the change follow them).",
+   "route": "PUT /api/panel/billing/rules",
+   "flags": [
+    {
+     "name": "idle-exclude",
+     "in": "body",
+     "type": "bool",
+     "field": "idle_exclude",
+     "help": "leave stretches without input on the device out of the billed time (left out: unchanged)"
+    },
+    {
+     "name": "idle-threshold-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "idle_threshold_minutes",
+     "help": "how long a stretch without input has to be to count as idle, 1 to 120 minutes"
+    },
+    {
+     "name": "idle-bill-threshold",
+     "in": "body",
+     "type": "bool",
+     "field": "idle_bill_threshold",
+     "help": "still bill the first threshold minutes of an idle stretch; off leaves out the whole stretch"
+    },
+    {
+     "name": "free-seconds",
+     "in": "body",
+     "type": "int",
+     "field": "free_seconds",
+     "help": "sessions shorter than this are not billed, 0 to 3600 seconds (0: off)"
+    },
+    {
+     "name": "minimum-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "minimum_minutes",
+     "help": "every billed session counts at least this long, 0 to 1440 minutes (0: off)"
+    },
+    {
+     "name": "cap-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "cap_minutes",
+     "help": "a session never bills more than this, 0 to 10080 minutes (0: off)"
+    },
+    {
+     "name": "require-work-report",
+     "in": "body",
+     "type": "bool",
+     "field": "require_work_report",
+     "help": "a finished session waits for the technician's work report"
+    },
+    {
+     "name": "default-rounding-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "default_rounding_minutes",
+     "help": "the rounding step a new package starts with, 1 to 240 minutes"
+    }
+   ],
+   "permission": "billing.manage"
+  },
+  {
+   "name": "billing session",
+   "summary": "Show one billed session with its pauses, the idle time left out and the rules that changed its minutes.",
+   "route": "GET /api/panel/billing/sessions/{sessionId}",
+   "args": [
+    {
+     "name": "sessionId",
+     "help": "The session's id"
+    }
+   ],
+   "permission": "billing.view"
+  },
+  {
    "name": "billing sessions",
    "summary": "List billed sessions.",
    "route": "GET /api/panel/billing/sessions",
@@ -7102,6 +7184,31 @@
    "permission": "server.config and enrollment.manage"
   },
   {
+   "name": "settings server-key-check",
+   "summary": "Show whether devices need the server's key to connect.",
+   "route": "GET /api/settings/server-key-check",
+   "permission": "server.config",
+   "description": "While enforced is false, devices_without_key counts the devices that connected without the key since counting_since."
+  },
+  {
+   "name": "settings server-key-check-set",
+   "summary": "Require the server's key from connecting devices, or stop requiring it.",
+   "route": "PUT /api/settings/server-key-check",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "enforced",
+     "in": "body",
+     "type": "bool",
+     "help": "refuse devices that connect without the server's key",
+     "required": true
+    }
+   ],
+   "examples": [
+    "neodesk settings server-key-check-set --enforced true"
+   ]
+  },
+  {
    "name": "settings file",
    "summary": "Show an advanced settings file.",
    "route": "GET /api/settings/advanced/files/{id}",
@@ -10680,6 +10787,10 @@
   {
    "route": "POST /api/audit/alarm",
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/billing/activity",
+   "reason": "The controlled device reports its stretches without input for billing; only the NeoDesk client sends it, checked by the device id and uuid."
   },
   {
    "route": "POST /api/audit/conn",

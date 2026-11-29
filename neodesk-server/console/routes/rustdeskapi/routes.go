@@ -122,6 +122,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/audit/file", h.reportFile)
 	r.Get("/api/audit/file", h.files, auth)
 	r.Post("/api/audit/alarm", h.reportAlarm)
+	r.Post("/api/billing/activity", h.billingActivity)
 	r.Get("/api/audit/alarm", h.alarms, auth)
 	r.Get("/api/user-groups", h.userGroups, auth)
 	r.Post("/api/user-groups", h.saveUserGroup, auth, requireAdmin)

@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Cheia serverului",
+      "note": "Dacă dispozitivele au nevoie de cheia acestui server pentru a se conecta, ca la un server RustDesk.",
+      "effect": "Se aplică următoarei conexiuni. Sesiunile deschise rămân.",
+      "require_label": "Solicită cheia serverului",
+      "require_help": "Dispozitivele fără cheia acestui server nu se pot conecta. Dispozitivele configurate cu un link de invitație sau din Configurarea clientului au cheia.",
+      "off_hint": "Dispozitivele fără cheia acestui server se pot conecta în continuare.",
+      "off_count": "Dispozitive care s-au conectat fără ea din {since}: {count}.",
+      "turn_on": "Solicită cheia",
+      "turned_on": "Dispozitivele au acum nevoie de cheia serverului pentru a se conecta."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Integrare testată",
     "action_integration_secret_rotated": "Secretul integrării reînnoit",
     "action_integration_redelivered": "Livrarea integrării retrimisă",
+    "action_server_key_check_changed": "Verificarea cheii serverului a fost modificată",
     "action_recording_started": "Înregistrare pornită",
     "action_recording_watched": "Înregistrare vizionată",
     "action_recording_downloaded": "Înregistrare descărcată",

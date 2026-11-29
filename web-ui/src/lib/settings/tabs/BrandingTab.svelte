@@ -235,11 +235,12 @@
 				window.matchMedia('(prefers-color-scheme: dark)').matches);
 		const out: Record<string, string> = { ...((dark ? theme.palettes.dark : theme.palettes.light) ?? {}) };
 		if (!custom) return out;
-		if (v.themeMode === 'custom')
-			for (const [k, c] of Object.entries(v.colors))
-				if (isHex(c)) out[k] = c.trim();
-				// the accent colour is the brand's: it applies in every theme
-				else if (isHex(v.colors.accentBlue)) out.accentBlue = v.colors.accentBlue.trim();
+		if (v.themeMode === 'custom') {
+			for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
+		} else if (isHex(v.colors.accentBlue)) {
+			// the accent colour is the brand's: it applies in every theme
+			out.accentBlue = v.colors.accentBlue.trim();
+		}
 		return out;
 	});
 

@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "सर्वर कुंजी",
+      "note": "क्या डिवाइसों को कनेक्ट करने के लिए इस सर्वर की कुंजी चाहिए, जैसे RustDesk सर्वर पर।",
+      "effect": "अगले कनेक्शन पर लागू होता है। खुले सत्र बने रहते हैं।",
+      "require_label": "सर्वर कुंजी आवश्यक करें",
+      "require_help": "इस सर्वर की कुंजी के बिना डिवाइस कनेक्ट नहीं हो सकते। आमंत्रण लिंक या क्लाइंट सेटअप से सेट किए गए डिवाइसों के पास कुंजी होती है।",
+      "off_hint": "इस सर्वर की कुंजी के बिना डिवाइस अभी भी कनेक्ट हो सकते हैं।",
+      "off_count": "{since} से इसके बिना कनेक्ट हुए डिवाइस: {count}।",
+      "turn_on": "कुंजी आवश्यक करें",
+      "turned_on": "अब डिवाइसों को कनेक्ट करने के लिए सर्वर कुंजी चाहिए।"
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "एकीकरण का परीक्षण किया गया",
     "action_integration_secret_rotated": "एकीकरण का सीक्रेट नवीनीकृत किया गया",
     "action_integration_redelivered": "एकीकरण डिलीवरी फिर से भेजी गई",
+    "action_server_key_check_changed": "सर्वर कुंजी जाँच बदली गई",
     "action_recording_started": "रिकॉर्डिंग शुरू हुई",
     "action_recording_watched": "रिकॉर्डिंग देखी गई",
     "action_recording_downloaded": "रिकॉर्डिंग डाउनलोड हुई",

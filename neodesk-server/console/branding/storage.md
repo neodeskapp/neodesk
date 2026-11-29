@@ -110,7 +110,9 @@ Who obeys it:
 
 Two settings are no part of a brand and apply in both modes: `themeMode`
 (light, dark and "as the visitor's system" are all NeoDesk's palettes)
-and `appearanceSchemaVersion`.
+and `appearanceSchemaVersion`. The custom theme is the hoster's
+colours: while it is the stored theme, NeoDesk mode shows the system
+theme, and the Appearance tab offers only the other three there.
 
 A server gets its mode at the first load after the upgrade
 (`Service.loadMode`): `custom` when its stored branding differs from the

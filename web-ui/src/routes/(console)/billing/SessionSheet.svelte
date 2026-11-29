@@ -1,11 +1,18 @@
 <!--
   One billable session: its facts, the work report, and the IDs under a
   closed "Technical details". A running session leaves the amounts out and
-  says when its time is counted. Footer: Write report (when it waits for
+  says when its time is counted. The idle time left out and the rules
+  that changed the billed minutes come with the facts, and the pauses the
+  device reported are listed under them (loaded with the sheet). Footer: Write report (when it waits for
   one and billing.reports allows it), then Close.
 -->
 <script lang="ts">
-	import type { BillingSession, WorkReport } from '#lib/api/billing.ts';
+	import {
+		sessionBreakdown,
+		type Breakdown,
+		type BillingSession,
+		type WorkReport
+	} from '#lib/api/billing.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { formatMinutes, formatMoney, STATUS_TONE } from '#lib/serverarea/billing.ts';
@@ -39,6 +46,26 @@
 	} = $props();
 
 	const running = $derived(s.status === 'active');
+
+	let breakdown = $state<Breakdown | null>(null);
+	$effect(() => {
+		const id = s.id;
+		const ctl = new AbortController();
+		breakdown = null;
+		sessionBreakdown(id, ctl.signal).then(
+			(b) => (breakdown = b),
+			() => {}
+		);
+		return () => ctl.abort();
+	});
+	const pauses = $derived(breakdown?.pauses ?? []);
+	const RULE_WORDS: Record<string, [string, string]> = {
+		free: ['commercialization.rules.applied_free', 'Not billed: shorter than the free time'],
+		minimum: ['commercialization.rules.applied_minimum', 'Raised to the minimum charge'],
+		cap: ['commercialization.rules.applied_cap', 'Cut to the cap per session']
+	};
+	const ruleWords = (r: string) => (RULE_WORDS[r] ? tf(RULE_WORDS[r][0], RULE_WORDS[r][1]) : r);
+	const seconds = (n: unknown) => formatMinutes(Math.round((Number(n) || 0) / 60));
 	const money = (amount: unknown) => formatMoney(amount, s.currency, i18n.locale);
 	const operator = $derived(s.operator_name || s.operator_id);
 
@@ -63,6 +90,16 @@
 				value: running ? notYet : formatMinutes(s.billed_minutes)
 			}
 		];
+		if (breakdown && (breakdown.unbilled_seconds || pauses.length))
+			out.push({
+				label: tf('commercialization.rules.idle_left_out', 'Idle time left out'),
+				value: seconds(breakdown.unbilled_seconds)
+			});
+		if (breakdown?.rules.length)
+			out.push({
+				label: tf('commercialization.rules.applied', 'Rules applied'),
+				value: [...new Set(breakdown.rules)].map(ruleWords).join('; ')
+			});
 		if (s.billing_phase)
 			out.push({
 				label: t('commercialization.sessions.phase'),
@@ -153,6 +190,31 @@
 <Sheet title={t('commercialization.ui.session_details')} subtitle={s.device_name || s.device_id} {onclose}>
 	<div class="stack">
 		<Facts items={facts} />
+		{#if pauses.length}
+			<section class="report" aria-labelledby="pauses-{s.id}">
+				<h3 id="pauses-{s.id}">{tf('commercialization.rules.pauses', 'Pauses')}</h3>
+				<ul class="pauses">
+					{#each pauses as p (p.from)}
+						<li>
+							<span><Time value={p.from} relative={false} /></span>
+							<span class="muted"
+								>{seconds(p.seconds)}{#if !p.to}, {tf(
+										'commercialization.rules.pause_running',
+										'still idle'
+									)}{/if}</span
+							>
+							<span class={p.unbilled_seconds ? '' : 'muted'}
+								>{p.unbilled_seconds
+									? tf('commercialization.rules.pause_unbilled', '{time} not billed', {
+											time: seconds(p.unbilled_seconds)
+										})
+									: tf('commercialization.rules.pause_billed', 'billed')}</span
+							>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 		<section class="report" aria-labelledby="report-{s.id}">
 			<h3 id="report-{s.id}">{t('commercialization.report.title')}</h3>
 			{#if report}
@@ -191,6 +253,20 @@
 	.report h3 {
 		margin: 0;
 		font-size: var(--text-md);
+	}
+	.pauses {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-sm);
+	}
+	.pauses li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
 	}
 	.muted {
 		margin: 0;

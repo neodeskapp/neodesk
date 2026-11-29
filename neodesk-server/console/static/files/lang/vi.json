@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Khóa máy chủ",
+      "note": "Thiết bị có cần khóa của máy chủ này để kết nối hay không, giống như trên máy chủ RustDesk.",
+      "effect": "Áp dụng cho kết nối tiếp theo. Các phiên đang mở vẫn giữ nguyên.",
+      "require_label": "Yêu cầu khóa máy chủ",
+      "require_help": "Thiết bị không có khóa của máy chủ này không thể kết nối. Thiết bị được thiết lập bằng liên kết mời hoặc Thiết lập ứng dụng khách đã có khóa.",
+      "off_hint": "Thiết bị không có khóa của máy chủ này vẫn có thể kết nối.",
+      "off_count": "Thiết bị đã kết nối không có khóa này kể từ {since}: {count}.",
+      "turn_on": "Yêu cầu khóa",
+      "turned_on": "Giờ thiết bị cần khóa máy chủ để kết nối."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Đã kiểm tra tích hợp",
     "action_integration_secret_rotated": "Đã làm mới khóa bí mật của tích hợp",
     "action_integration_redelivered": "Đã gửi lại lượt chuyển của tích hợp",
+    "action_server_key_check_changed": "Đã thay đổi kiểm tra khóa máy chủ",
     "action_recording_started": "Đã bắt đầu ghi",
     "action_recording_watched": "Đã xem bản ghi",
     "action_recording_downloaded": "Đã tải xuống bản ghi",

@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Sunucu anahtarı",
+      "note": "Cihazların bağlanmak için bu sunucunun anahtarına ihtiyaç duyup duymadığı, bir RustDesk sunucusunda olduğu gibi.",
+      "effect": "Bir sonraki bağlantı için geçerlidir. Açık oturumlar kalır.",
+      "require_label": "Sunucu anahtarını zorunlu kıl",
+      "require_help": "Bu sunucunun anahtarı olmayan cihazlar bağlanamaz. Davet bağlantısıyla veya İstemci kurulumuyla kurulan cihazlarda anahtar vardır.",
+      "off_hint": "Bu sunucunun anahtarı olmayan cihazlar hâlâ bağlanabilir.",
+      "off_count": "{since} tarihinden beri anahtar olmadan bağlanan cihazlar: {count}.",
+      "turn_on": "Anahtarı zorunlu kıl",
+      "turned_on": "Cihazların bağlanmak için artık sunucu anahtarına ihtiyacı var."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Entegrasyon test edildi",
     "action_integration_secret_rotated": "Entegrasyon gizli anahtarı yenilendi",
     "action_integration_redelivered": "Entegrasyon teslimatı yeniden gönderildi",
+    "action_server_key_check_changed": "Sunucu anahtarı denetimi değiştirildi",
     "action_recording_started": "Kayıt başlatıldı",
     "action_recording_watched": "Kayıt izlendi",
     "action_recording_downloaded": "Kayıt indirildi",

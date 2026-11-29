@@ -2135,6 +2135,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "مفتاح الخادم",
+      "note": "هل تحتاج الأجهزة إلى مفتاح هذا الخادم للاتصال، كما في خادم RustDesk.",
+      "effect": "يسري على الاتصال التالي. تبقى الجلسات المفتوحة.",
+      "require_label": "طلب مفتاح الخادم",
+      "require_help": "لا يمكن للأجهزة التي لا تملك مفتاح هذا الخادم الاتصال. الأجهزة التي أُعدّت برابط دعوة أو من إعداد العميل لديها المفتاح.",
+      "off_hint": "لا تزال الأجهزة التي لا تملك مفتاح هذا الخادم قادرة على الاتصال.",
+      "off_count": "الأجهزة التي اتصلت بدونه منذ {since}: {count}.",
+      "turn_on": "طلب المفتاح",
+      "turned_on": "تحتاج الأجهزة الآن إلى مفتاح الخادم للاتصال."
     }
   },
   "audit": {
@@ -2548,6 +2559,7 @@
     "action_integration_tested": "تم اختبار تكامل",
     "action_integration_secret_rotated": "تم تجديد سر تكامل",
     "action_integration_redelivered": "تمت إعادة إرسال تسليم تكامل",
+    "action_server_key_check_changed": "تم تغيير فحص مفتاح الخادم",
     "action_recording_started": "بدأ التسجيل",
     "action_recording_watched": "تمت مشاهدة التسجيل",
     "action_recording_downloaded": "تم تنزيل التسجيل",

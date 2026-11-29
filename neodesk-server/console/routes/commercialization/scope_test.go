@@ -19,7 +19,8 @@ import (
 // The contracts of device groups and folders are listed when the group is
 // open to the operator, those of an organization when it holds device b,
 // and the exports hold the rows of device b, which the API server gets as
-// device_ids (L48). The admin gets the API server's answers as they are.
+// device_ids (L48). One session with its breakdown is refused for another
+// device's session. The admin gets the API server's answers as they are.
 func TestBillingKeepsToTheDeviceScope(t *testing.T) {
 	sessions := `{"sessions":[{"id":"s1","device_id":"a","status":"pending_report"},{"id":"s2","device_id":"b","status":"pending_report"},{"id":"s3","device_id":"c","status":"closed"}]}`
 	api := routetest.NewAPI()
@@ -84,6 +85,10 @@ func TestBillingKeepsToTheDeviceScope(t *testing.T) {
 		{"GET", "/api/panel/billing/check?device_id=b&device_id=a", 403, `{"success":false,"error":"errors.forbidden"}`, ""},
 		{"GET", "/api/panel/billing/sessions/pending?device_id=b", 200, `{"session":{"device":"b"}}`, "GET /api/billing/sessions/pending?device_id=b"},
 		{"GET", "/api/panel/billing/sessions/pending?device_id=c", 403, `{"success":false,"error":"errors.forbidden"}`, ""},
+		// one session with its breakdown: the lookup is the call itself
+		{"GET", "/api/panel/billing/sessions/s2", 200, `{"session":{"id":"s2","device_id":"b","operator_name":"e2e_operator","status":"pending_report"},"device":{"id":"b"}}`, ""},
+		{"GET", "/api/panel/billing/sessions/s1", 403, `{"success":false,"error":"errors.forbidden"}`, ""},
+		{"GET", "/api/panel/billing/sessions/s9", 403, `{"success":false,"error":"errors.forbidden"}`, ""},
 		{"POST", "/api/panel/billing/sessions/s2/report", 200, `{"ok":"true"}`, "POST /api/billing/sessions/s2/report"},
 		{"POST", "/api/panel/billing/sessions/s4/report", 200, `{"ok":"true"}`, "POST /api/billing/sessions/s4/report"},
 		{"POST", "/api/panel/billing/sessions/s1/report", 403, `{"success":false,"error":"errors.forbidden"}`, ""},

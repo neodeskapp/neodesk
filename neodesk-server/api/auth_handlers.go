@@ -1663,6 +1663,7 @@ func (s *Server) authMiddlewareStrict(next http.Handler) http.Handler {
 			path == "/api/audit/conn" && r.Method == http.MethodPost ||
 			path == "/api/audit/file" && r.Method == http.MethodPost ||
 			path == "/api/audit/alarm" && r.Method == http.MethodPost ||
+			path == "/api/billing/activity" && r.Method == http.MethodPost ||
 			path == "/api/org/login" ||
 			path == "/api/auth/oidc/status" || path == "/api/auth/oidc/authorize" || path == "/api/auth/oidc/callback" ||
 			path == "/api/auth/oidc/session" || path == "/api/auth/oidc/exchange" || path == "/api/auth/sso/status" ||

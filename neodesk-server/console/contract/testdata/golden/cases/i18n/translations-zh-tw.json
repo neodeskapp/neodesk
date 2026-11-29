@@ -643,6 +643,7 @@
        "action_role_permissions_changed": "角色權限已變更",
        "action_security_notices_changed": "Security notice settings changed",
        "action_server_file_read_refused": "已拒絕讀取伺服器檔案",
+       "action_server_key_check_changed": "已變更伺服器金鑰檢查",
        "action_server_service_control": "已控制伺服器服務",
        "action_server_start": "伺服器已啟動",
        "action_server_stop": "伺服器已停止",
@@ -9347,6 +9348,17 @@
        "restart_timeout": "重啓命令已發送，但控制檯未及時響應。請檢查 systemd/NSSM 日誌並手動重載。",
        "save_password": "更新密碼",
        "server_info": "服務器信息",
+       "server_key": {
+        "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
+        "note": "裝置連線時是否需要此伺服器的金鑰，與 RustDesk 伺服器相同。",
+        "off_count": "自 {since} 起未帶金鑰連線的裝置：{count}。",
+        "off_hint": "沒有此伺服器金鑰的裝置仍可連線。",
+        "require_help": "沒有此伺服器金鑰的裝置無法連線。透過邀請連結或用戶端設定設定的裝置已有金鑰。",
+        "require_label": "要求伺服器金鑰",
+        "title": "伺服器金鑰",
+        "turn_on": "要求金鑰",
+        "turned_on": "裝置現在需要伺服器金鑰才能連線。"
+       },
        "side": {
         "backup_failed": "上次排程備份失敗：{error}",
         "backup_kept": "儲存到",
@@ -12078,6 +12090,7 @@
        "action_role_permissions_changed": "角色權限已變更",
        "action_security_notices_changed": "Security notice settings changed",
        "action_server_file_read_refused": "已拒絕讀取伺服器檔案",
+       "action_server_key_check_changed": "已變更伺服器金鑰檢查",
        "action_server_service_control": "已控制伺服器服務",
        "action_server_start": "伺服器已啟動",
        "action_server_stop": "伺服器已停止",
@@ -20782,6 +20795,17 @@
        "restart_timeout": "重啓命令已發送，但控制檯未及時響應。請檢查 systemd/NSSM 日誌並手動重載。",
        "save_password": "更新密碼",
        "server_info": "服務器信息",
+       "server_key": {
+        "effect": "對下一次連線生效。已開啟的工作階段維持不變。",
+        "note": "裝置連線時是否需要此伺服器的金鑰，與 RustDesk 伺服器相同。",
+        "off_count": "自 {since} 起未帶金鑰連線的裝置：{count}。",
+        "off_hint": "沒有此伺服器金鑰的裝置仍可連線。",
+        "require_help": "沒有此伺服器金鑰的裝置無法連線。透過邀請連結或用戶端設定設定的裝置已有金鑰。",
+        "require_label": "要求伺服器金鑰",
+        "title": "伺服器金鑰",
+        "turn_on": "要求金鑰",
+        "turned_on": "裝置現在需要伺服器金鑰才能連線。"
+       },
        "side": {
         "backup_failed": "上次排程備份失敗：{error}",
         "backup_kept": "儲存到",

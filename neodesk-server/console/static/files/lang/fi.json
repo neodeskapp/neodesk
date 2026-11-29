@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Palvelimen avain",
+      "note": "Tarvitsevatko laitteet tämän palvelimen avaimen yhdistääkseen, kuten RustDesk-palvelimella.",
+      "effect": "Koskee seuraavaa yhteyttä. Avoimet istunnot pysyvät.",
+      "require_label": "Vaadi palvelimen avain",
+      "require_help": "Laitteet ilman tämän palvelimen avainta eivät voi yhdistää. Kutsulinkillä tai Asiakasohjelman asetuksissa määritetyillä laitteilla on avain.",
+      "off_hint": "Laitteet ilman tämän palvelimen avainta voivat yhä yhdistää.",
+      "off_count": "Laitteet, jotka ovat yhdistäneet ilman sitä {since} jälkeen: {count}.",
+      "turn_on": "Vaadi avain",
+      "turned_on": "Laitteet tarvitsevat nyt palvelimen avaimen yhdistääkseen."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Integraatio testattu",
     "action_integration_secret_rotated": "Integraation salaisuus uusittu",
     "action_integration_redelivered": "Integraation toimitus lähetetty uudelleen",
+    "action_server_key_check_changed": "Palvelimen avaimen tarkistus muutettu",
     "action_recording_started": "Tallennus aloitettu",
     "action_recording_watched": "Tallenne katsottu",
     "action_recording_downloaded": "Tallenne ladattu",

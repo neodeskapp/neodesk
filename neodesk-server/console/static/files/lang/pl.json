@@ -2128,6 +2128,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Klucz serwera",
+      "note": "Czy urządzenia potrzebują klucza tego serwera, aby się połączyć, tak jak na serwerze RustDesk.",
+      "effect": "Dotyczy następnego połączenia. Otwarte sesje zostają.",
+      "require_label": "Wymagaj klucza serwera",
+      "require_help": "Urządzenia bez klucza tego serwera nie mogą się połączyć. Urządzenia skonfigurowane linkiem z zaproszeniem lub w Konfiguracji klienta mają klucz.",
+      "off_hint": "Urządzenia bez klucza tego serwera nadal mogą się łączyć.",
+      "off_count": "Urządzenia, które połączyły się bez niego od {since}: {count}.",
+      "turn_on": "Wymagaj klucza",
+      "turned_on": "Urządzenia potrzebują teraz klucza serwera, aby się połączyć."
     }
   },
   "audit": {
@@ -2541,6 +2552,7 @@
     "action_integration_tested": "Przetestowano integrację",
     "action_integration_secret_rotated": "Odnowiono sekret integracji",
     "action_integration_redelivered": "Ponownie wysłano dostawę integracji",
+    "action_server_key_check_changed": "Zmieniono sprawdzanie klucza serwera",
     "action_recording_started": "Rozpoczęto nagrywanie",
     "action_recording_watched": "Obejrzano nagranie",
     "action_recording_downloaded": "Pobrano nagranie",

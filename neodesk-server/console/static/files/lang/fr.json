@@ -2132,6 +2132,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Clé du serveur",
+      "note": "Indique si les appareils ont besoin de la clé de ce serveur pour se connecter, comme sur un serveur RustDesk.",
+      "effect": "S'applique à la prochaine connexion. Les sessions ouvertes restent.",
+      "require_label": "Exiger la clé du serveur",
+      "require_help": "Les appareils sans la clé de ce serveur ne peuvent pas se connecter. Les appareils configurés avec un lien d'invitation ou la Configuration du client ont la clé.",
+      "off_hint": "Les appareils sans la clé de ce serveur peuvent encore se connecter.",
+      "off_count": "Appareils connectés sans elle depuis {since} : {count}.",
+      "turn_on": "Exiger la clé",
+      "turned_on": "Les appareils ont désormais besoin de la clé du serveur pour se connecter."
     }
   },
   "audit": {
@@ -2545,6 +2556,7 @@
     "action_integration_tested": "Intégration testée",
     "action_integration_secret_rotated": "Secret de l'intégration renouvelé",
     "action_integration_redelivered": "Envoi de l'intégration relancé",
+    "action_server_key_check_changed": "Vérification de la clé du serveur modifiée",
     "action_recording_started": "Enregistrement démarré",
     "action_recording_watched": "Enregistrement visionné",
     "action_recording_downloaded": "Enregistrement téléchargé",

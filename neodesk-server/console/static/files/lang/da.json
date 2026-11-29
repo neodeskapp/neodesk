@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Servernøgle",
+      "note": "Om enheder skal have denne servers nøgle for at oprette forbindelse, som på en RustDesk-server.",
+      "effect": "Gælder for den næste forbindelse. Åbne sessioner bliver.",
+      "require_label": "Kræv servernøglen",
+      "require_help": "Enheder uden denne servers nøgle kan ikke oprette forbindelse. Enheder, der er sat op med et invitationslink eller Klientopsætning, har nøglen.",
+      "off_hint": "Enheder uden denne servers nøgle kan stadig oprette forbindelse.",
+      "off_count": "Enheder, der har oprettet forbindelse uden den siden {since}: {count}.",
+      "turn_on": "Kræv nøglen",
+      "turned_on": "Enheder skal nu have servernøglen for at oprette forbindelse."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Integration testet",
     "action_integration_secret_rotated": "Integrationens hemmelighed fornyet",
     "action_integration_redelivered": "Integrationslevering sendt igen",
+    "action_server_key_check_changed": "Kontrol af servernøgle ændret",
     "action_recording_started": "Optagelse startet",
     "action_recording_watched": "Optagelse set",
     "action_recording_downloaded": "Optagelse downloadet",

@@ -2134,6 +2134,17 @@
       "token_help": "A token Prometheus sends in the Authorization header. It is never shown here.",
       "token_set": "Set",
       "token_not_set": "Not set"
+    },
+    "server_key": {
+      "title": "Szerverkulcs",
+      "note": "Kell-e az eszközöknek ennek a szervernek a kulcsa a csatlakozáshoz, mint egy RustDesk-szerveren.",
+      "effect": "A következő kapcsolatra érvényes. A nyitott munkamenetek maradnak.",
+      "require_label": "Szerverkulcs megkövetelése",
+      "require_help": "Az ennek a szervernek a kulcsa nélküli eszközök nem tudnak csatlakozni. A meghívólinkkel vagy a Kliens beállítása oldalon beállított eszközöknél megvan a kulcs.",
+      "off_hint": "Az ennek a szervernek a kulcsa nélküli eszközök továbbra is csatlakozhatnak.",
+      "off_count": "Eszközök, amelyek {since} óta nélküle csatlakoztak: {count}.",
+      "turn_on": "Kulcs megkövetelése",
+      "turned_on": "Az eszközöknek mostantól kell a szerverkulcs a csatlakozáshoz."
     }
   },
   "audit": {
@@ -2547,6 +2558,7 @@
     "action_integration_tested": "Integráció tesztelve",
     "action_integration_secret_rotated": "Integráció titkos kulcsa megújítva",
     "action_integration_redelivered": "Integrációs kézbesítés újraküldve",
+    "action_server_key_check_changed": "Szerverkulcs-ellenőrzés módosítva",
     "action_recording_started": "Rögzítés elindítva",
     "action_recording_watched": "Felvétel megtekintve",
     "action_recording_downloaded": "Felvétel letöltve",

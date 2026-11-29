@@ -2,6 +2,7 @@ package billing
 
 import (
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -118,8 +119,15 @@ func (s *Service) settleCrossingMonth(a *activeSession) {
 		if rawSecs < 0 {
 			rawSecs = 0
 		}
+		rules := s.rulesForContract(a.ContractID)
+		unbilled := unbilledSeconds(s.sessionPauses(a.ID), a.StartedAt, boundary, now, rules)
+		prior := 0
+		if sess, err := s.db.GetBillingSession(a.ID); err == nil && sess != nil {
+			prior = sess.BilledMinutes
+		}
 		roundMin := s.roundMinForContract(a.ContractID)
-		billedMin := roundUpMinutes(rawSecs, roundMin)
+		billedMin, rule := billedMinutes(rawSecs-unbilled, roundMin, prior, 0, false, rules)
+		s.recordRules(a.ID, unbilled, rule)
 		includedUsed := min(billedMin, a.RemainingAtStart)
 		overageMin := 0
 		if billedMin > a.RemainingAtStart {
@@ -179,6 +187,19 @@ func (s *Service) settleCrossingMonth(a *activeSession) {
 			cur.Phase = PhaseIncluded
 		}
 		s.mu.Unlock()
+	}
+}
+
+// recordRules notes in the ledger the idle seconds a stretch left out
+// and the rule that changed its minutes.
+func (s *Service) recordRules(sessionID string, unbilled int, rule string) {
+	if unbilled > 0 {
+		_ = s.db.InsertBillingLedgerEntry(&db.BillingSessionLedger{
+			SessionID: sessionID, EventType: LedgerUnbilledIdle, Details: strconv.Itoa(unbilled),
+		})
+	}
+	if rule != "" {
+		_ = s.db.InsertBillingLedgerEntry(&db.BillingSessionLedger{SessionID: sessionID, EventType: LedgerRule, Details: rule})
 	}
 }
 
