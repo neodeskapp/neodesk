@@ -602,6 +602,7 @@
       "action_recording_downloaded": "錄製已下載",
       "action_recording_expired": "錄製在保留期滿後已刪除",
       "action_recording_interrupted": "錄製中斷",
+      "action_recording_refused_by_device": "工作階段未錄製：電腦不允許錄製",
       "action_recording_rule_deleted": "錄製規則已移除",
       "action_recording_rule_saved": "錄製規則已儲存",
       "action_recording_started": "錄製已開始",

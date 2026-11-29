@@ -608,6 +608,7 @@
       "action_recording_downloaded": "Aufzeichnung heruntergeladen",
       "action_recording_expired": "Aufzeichnung nach Ablauf der Aufbewahrung gelöscht",
       "action_recording_interrupted": "Aufzeichnung abgebrochen",
+      "action_recording_refused_by_device": "Sitzung nicht aufgezeichnet: Der Computer erlaubt keine Aufzeichnung",
       "action_recording_rule_deleted": "Aufzeichnungsregel entfernt",
       "action_recording_rule_saved": "Aufzeichnungsregel gespeichert",
       "action_recording_started": "Aufzeichnung gestartet",
