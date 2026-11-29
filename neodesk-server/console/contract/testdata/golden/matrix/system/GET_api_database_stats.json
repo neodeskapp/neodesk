@@ -334,6 +334,14 @@
       },
       {
        "count": 0,
+       "name": "device_password_policies"
+      },
+      {
+       "count": 0,
+       "name": "device_passwords"
+      },
+      {
+       "count": 0,
        "name": "device_sealed_signin"
       },
       {

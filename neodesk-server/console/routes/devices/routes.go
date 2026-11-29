@@ -113,6 +113,17 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/devices/{id}/signin", h.signinClear, d.RequireAuth)
 	r.Post("/api/devices/{id}/signin/use", h.signinUseAnswer, d.RequireAuth)
 
+	// Device passwords set from the console (devicepassword.go): the
+	// handlers check the permissions, and the writes and Show the scope,
+	// so their refusals reach the audit log
+	r.Get("/api/devices/{id}/password", h.devicePasswordStatus, d.RequireAuth)
+	r.Put("/api/devices/{id}/password", h.devicePasswordSet, d.RequireAuth)
+	r.Delete("/api/devices/{id}/password", h.devicePasswordRemove, d.RequireAuth)
+	r.Post("/api/devices/{id}/password/reveal", h.devicePasswordReveal, d.RequireAuth)
+	r.Post("/api/device-passwords/bulk", h.devicePasswordBulk, d.RequireAuth)
+	r.Get("/api/device-password-policies", h.devicePasswordPolicies, d.RequireAuth, d.RequirePermission("device.password_set"))
+	r.Put("/api/device-password-policies", h.devicePasswordPolicySet, d.RequireAuth, d.RequirePermission("device.password_set"))
+
 	// The agent's console tools: each asks its tool's permission and client
 	// feature (agentTools), and agentRequest asks them again
 	r.Get("/api/devices/{id}/services", h.services, d.RequireAuth, h.needs("services.list"))
@@ -158,7 +169,7 @@ func (h *handlers) deviceInScope(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if signinPath(r) {
+		if signinPath(r) || devicePasswordPath(r) {
 			next.ServeHTTP(w, r)
 			return
 		}

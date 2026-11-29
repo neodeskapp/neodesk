@@ -302,6 +302,11 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	if policy, ok := s.accessPolicyWire(deviceID); ok {
 		payload["access_policy"] = policy
 	}
+	// The password the console set, while it waits for the device, sealed
+	// once more to the device's key
+	if push := s.devicePasswordPush(deviceID); push != nil {
+		payload["device_password"] = push
+	}
 	var deliverID string
 	if command, err := s.db.DeliverableConnectionModeCommand(deviceID, time.Now().UTC()); err != nil {
 		log.Printf("[api] connection mode delivery for %s: %v", deviceID, err)

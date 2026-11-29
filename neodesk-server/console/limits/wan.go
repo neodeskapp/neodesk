@@ -74,6 +74,7 @@ var wanMethods = map[string][]string{
 	"/api/peers/list":                    {"*"},
 	"/api/nd/register-request":           {"POST"},
 	"/api/nd/register-status":            {"GET"},
+	"/api/device-password/answer":        {"POST"},
 }
 
 // wanPatterns are the paths with a parameter. They take GET only.

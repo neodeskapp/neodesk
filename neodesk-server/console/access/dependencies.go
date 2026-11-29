@@ -16,6 +16,9 @@ import "github.com/neodeskapp/neodesk/neodesk-server/auth"
 //   - billing_page: only used on Billing, shown with billing.view.
 //   - signin_use_connects: the server refuses to use a saved sign-in
 //     without device.connect as well.
+//   - device_password_use_connects: the server answers a device's
+//     password question from the console's password only for an account
+//     with device.connect as well.
 //   - cdap_terminal_command: the permission is only checked inside the
 //     command route, which needs cdap.command.
 //   - recordings_page: only used on Recordings, which lists with
@@ -58,6 +61,13 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// devices/signin.go set/change/clear take /api/devices/{id}/signin;
 	// the form is in the device panel (lib/devices/panel-logic.ts)
 	auth.PermDeviceSigninManage: {{auth.PermDeviceView, "devices_page"}},
+	// api/device_passwords.go: the answer routes sit behind
+	// requirePermission(device.connect) and device.password_use
+	auth.PermDevicePasswordUse: {{auth.PermDeviceConnect, "device_password_use_connects"}},
+	// devices/devicepassword.go set, remove and Show take
+	// /api/devices/{id}/password; the sheet is in the device panel
+	auth.PermDevicePasswordSet:  {{auth.PermDeviceView, "devices_page"}},
+	auth.PermDevicePasswordView: {{auth.PermDeviceView, "devices_page"}},
 	// Remote targets are rows of GET /api/devices (devices/list.go); the
 	// console calls no list of its own (web-ui/src/lib/api/remoteTargets.ts
 	// has none), and their actions are in lib/devices/actions.svelte.ts and

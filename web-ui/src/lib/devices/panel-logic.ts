@@ -159,6 +159,7 @@ export type ActionId =
 	| 'groups'
 	| 'access-policy'
 	| 'signin'
+	| 'device-password'
 	| 'change-id'
 	| 'issue-token'
 	| 'ban'
@@ -229,6 +230,11 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 	// The organization policy's kind of right: admins with org.edit (A279)
 	if (can('org.edit') && OFFER_ACCESS_POLICY && !d.remote_target) out.manage.push('access-policy');
 	if (can('device.signin_manage') && !d.remote_target) out.manage.push('signin');
+	if (
+		!d.remote_target &&
+		(can('device.password_set') || can('device.password_view') || can('device.password_use'))
+	)
+		out.manage.push('device-password');
 	if (can('device.change_id')) out.manage.push('change-id');
 	if (can('device.edit') && !d.banned) out.manage.push('issue-token');
 	if (can('device.ban')) out.manage.push(d.banned ? 'unban' : 'ban');

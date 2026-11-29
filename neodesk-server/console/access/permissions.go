@@ -256,6 +256,9 @@ var LaterUIPermissions = []string{
 	// Recordings kept on the server: the Recordings page, its download
 	// and delete buttons, and the rules
 	"recording.view", "recording.download", "recording.delete", "recording.manage",
+	// Device passwords set from the console: the device panel offers its
+	// sheet and Show by them
+	"device.password_set", "device.password_use", "device.password_view",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the

@@ -30,7 +30,7 @@ export type IndexRow = readonly [
 	label: string,
 	section: string,
 	hints: readonly string[],
-	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'super_admin'
+	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'device.password_set' | 'super_admin'
 ];
 
 /** Roles and permissions: the role picker, the views and one row per permission */
@@ -1875,6 +1875,31 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['settings.passkey_roles_hint'],
 		'server.config'
 	],
+	// Rules > Policies: device passwords of the organization's computers
+	[
+		'policies',
+		'pol-device-password-generate',
+		'devices.device_password_policy_generate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_generate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-rotate-days',
+		'devices.device_password_policy_rotate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_rotate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-after-session',
+		'devices.device_password_policy_after_session',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_after_session_hint'],
+		'device.password_set'
+	],
 	...PERMISSION_ROWS
 ];
 
@@ -1901,7 +1926,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	quicksupport:
 		'qs-companion-offer qs-companion-section qs-feedback-add qs-feedback-enabled qs-feedback-questions qs-feedback-section',
 	policies:
-		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
+		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-device-password-after-session pol-device-password-generate pol-device-password-rotate-days pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
 	'server-backups':
 		'backup-contents-title backup-create backup-create-title backup-danger backup-download-btn backup-download-status backup-part-env backup-part-server_keys backup-prune-now backup-restore backup-restore-title backup-retention-all backup-retention-count backup-retention-input backup-retention-save backup-side-title backup-smb-domain backup-smb-host backup-smb-mount-path backup-smb-password backup-smb-share backup-smb-status backup-smb-test-btn backup-smb-username backup-stat-backend backup-stat-database backup-stat-env backup-stat-folders backup-stat-groups backup-stat-keys backup-stat-settings backup-stat-strategies backup-stat-uploads backup-stat-users backup-stats backup-summary restore-actions restore-database restore-env restore-file-hint restore-file-input restore-godb restore-json-note restore-options restore-options-hint restore-result restore-secrets restore-start-btn restore-status restore-uploads scheduled-backup-destination-type scheduled-backup-details scheduled-backup-enabled scheduled-backup-form scheduled-backup-interval scheduled-backup-panel scheduled-backup-path scheduled-backup-path-group scheduled-backup-retention scheduled-backup-run-btn scheduled-backup-smb-form scheduled-backup-smb-panel scheduled-backup-status scheduled-backup-test-btn scheduled-backup-time scheduled-backup-title smb-title update-backups-list update-backups-panel',
 	'server-updates':

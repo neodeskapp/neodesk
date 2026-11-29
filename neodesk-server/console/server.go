@@ -783,6 +783,26 @@ func (s *Server) Early() *kit.Router { return s.early }
 // long it ran.
 func (s *Server) RelayEnded(uuid string) { s.deps.Unattended.End(uuid) }
 
+// DevicePasswordEvent writes an audit entry of device passwords set from
+// the console that the server's API made: what a device reported, a use
+// to connect, a change a policy made. actor is the account's username, ""
+// for the server itself.
+func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	ctx := context.Background()
+	var user int64
+	if actor != "" && s.deps.Authn != nil {
+		if a, err := s.deps.Authn.UserByUsername(ctx, actor); err == nil && a != nil {
+			user = a.ID.V
+		}
+	}
+	if err := s.deps.Audit.Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
 // Deps is what the route groups were registered with.
 func (s *Server) Deps() *kit.Deps { return s.deps }
 

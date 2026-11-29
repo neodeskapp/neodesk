@@ -839,6 +839,9 @@ var serverTables = map[string]bool{
 	// and expire, so a restored one is no use past its expiry.
 	"sites": true, "site_networks": true, "relay_nodes": true, "site_enrollment_tokens": true,
 	"site_pins": true, "site_reachability": true,
+	// Device passwords set from the console, sealed with the device vault
+	// key file, and their policies
+	"device_passwords": true, "device_password_policies": true,
 }
 
 // dumpHasServerTables reports whether a dump holds any of the server's own

@@ -48,9 +48,11 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// 43 of the Node console, the NeoDesk agent's terminal and files (L388),
 	// the two of saved sign-in, which no role but the super admins has
 	// (L469), chat.access as four chat permissions (A242), Manage teams, and
-	// user.security and user.impersonate, and the four of the recordings
-	if len(auth.AllPermissions) != 57 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 57", len(auth.AllPermissions))
+	// user.security and user.impersonate, the four of the recordings, and
+	// the three of device passwords set from the console, which no role but
+	// the super admins has
+	if len(auth.AllPermissions) != 60 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 60", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)

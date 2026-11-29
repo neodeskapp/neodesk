@@ -97,6 +97,7 @@ describe('permission gates per role', () => {
 			'groups',
 			'access-policy',
 			'signin',
+			'device-password',
 			'change-id',
 			'issue-token',
 			'ban'
@@ -114,6 +115,14 @@ describe('permission gates per role', () => {
 		expect(panelActions(device(), (p) => p === 'device.signin_manage').manage).toEqual(['signin']);
 		const target = device({ id: 'rt_1', remote_target: true, device_type: 'rdp' });
 		expect(panelActions(target, admin).manage).not.toContain('signin');
+	});
+
+	test('Device password with any of its three permissions, not for an RDP/VNC target', () => {
+		expect(panelActions(device(), canFor('operator')).manage).not.toContain('device-password');
+		for (const perm of ['device.password_set', 'device.password_use', 'device.password_view'])
+			expect(panelActions(device(), (p) => p === perm).manage).toEqual(['device-password']);
+		const target = device({ id: 'rt_1', remote_target: true, device_type: 'rdp' });
+		expect(panelActions(target, canFor('admin')).manage).not.toContain('device-password');
 	});
 
 	test('Access policy with org.edit, as the organization policy (A279, security review)', () => {
@@ -136,6 +145,7 @@ describe('permission gates per role', () => {
 			'groups',
 			'access-policy',
 			'signin',
+			'device-password',
 			'change-id',
 			'unban'
 		]);

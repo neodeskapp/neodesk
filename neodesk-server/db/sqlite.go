@@ -720,6 +720,7 @@ func (s *SQLiteDB) migrateSchema() error {
 	}
 	statements = append(statements, fleetSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
 	statements = append(statements, sqliteSitesSchema...)
+	statements = append(statements, devicePasswordSchema("INTEGER")...)
 
 	for _, stmt := range statements {
 		if _, err := s.db.Exec(stmt); err != nil {
@@ -1290,6 +1291,9 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM device_sealed_signin WHERE device_id = ?`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -1936,6 +1940,12 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		// The saved sign-in is sealed for the device's ID: it does not open
 		// under another one, so it goes, and so does one the new ID left
 		{`DELETE FROM device_signin WHERE device_id = ? OR device_id = ?`, []any{oldID, newID}},
+		// So is the console's device password; the device keeps the
+		// password it took, and its policy follows it
+		{`DELETE FROM device_passwords WHERE device_id = ? OR device_id = ?`, []any{oldID, newID}},
+		{`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = ? AND EXISTS
+			(SELECT 1 FROM device_password_policies WHERE target_type = 'device' AND target_id = ?)`, []any{newID, oldID}},
+		{`UPDATE device_password_policies SET target_id = ? WHERE target_type = 'device' AND target_id = ?`, []any{newID, oldID}},
 		// Whether its NeoDesk opens sealed sign-ins stays with the device
 		{`DELETE FROM device_sealed_signin WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = ?)`, []any{newID, oldID}},

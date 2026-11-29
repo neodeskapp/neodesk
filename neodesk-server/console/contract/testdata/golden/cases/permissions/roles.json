@@ -191,7 +191,10 @@
        "recording.view",
        "recording.download",
        "recording.delete",
-       "recording.manage"
+       "recording.manage",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view"
       ],
       "requires": {
        "agent.files": [
@@ -237,6 +240,24 @@
         }
        ],
        "device.edit": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.password_set": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.password_use": [
+        {
+         "permission": "device.connect",
+         "reason": "device_password_use_connects"
+        }
+       ],
+       "device.password_view": [
         {
          "permission": "device.view",
          "reason": "devices_page"
@@ -359,6 +380,9 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.password_set",
+         "device.password_use",
+         "device.password_view",
          "device.signin_manage",
          "device.signin_use",
          "device.view",
@@ -425,6 +449,9 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.password_set",
+         "device.password_use",
+         "device.password_view",
          "device.signin_manage",
          "device.signin_use",
          "device.view",
@@ -614,6 +641,9 @@
          "device.connection_mode": "pro_devices",
          "device.delete": "pro_devices",
          "device.edit": "pro_devices",
+         "device.password_set": "pro_devices",
+         "device.password_use": "pro_devices",
+         "device.password_view": "pro_devices",
          "device.signin_manage": "pro_devices",
          "device.signin_use": "pro_devices",
          "device.view": "pro_devices",
