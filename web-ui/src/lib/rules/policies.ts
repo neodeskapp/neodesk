@@ -54,7 +54,9 @@ export const FIELDS: Readonly<Record<Section, Readonly<Record<string, FieldKind>
 		password_require_special: { kind: 'switch' },
 		password_max_age_days: { kind: 'whole', min: 0, max: 365 },
 		allowed_operators: { kind: 'list', entry: 'name' },
-		allow_uninstall: { kind: 'switch' }
+		allow_uninstall: { kind: 'switch' },
+		allow_shell: { kind: 'switch' },
+		shell_login: { kind: 'choice', options: ['account', 'device_password'] }
 	},
 	network: {
 		block_direct_p2p: { kind: 'switch' },
@@ -107,6 +109,8 @@ export interface WhoApplies {
 	desktop: string[];
 	/** Only NeoDesk Companion */
 	companion: string[];
+	/** NeoDesk on servers without a desktop, with the server's shell check (may also be in another list) */
+	headless?: string[];
 	/** No app */
 	none: string[];
 }
@@ -115,14 +119,15 @@ export interface WhoApplies {
  * Who applies the settings of a group the devices apply
  * (desktop_app_applies, receiver_applies); null for a group the server
  * applies or one not loaded. A server that only says device_app_applies
- * means NeoDesk Desktop applies all of the group.
+ * means the desktop app applies all of the group.
  */
 export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoApplies | null {
 	const g = r?.[group];
 	if (!g || g.applied_by !== 'device') return null;
 	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
 	const companion = new Set(g.receiver_applies);
-	const out: WhoApplies = { both: [], desktop: [], companion: [], none: [] };
+	const headless = new Set(g.headless_applies);
+	const out: WhoApplies = { both: [], desktop: [], companion: [], headless: [], none: [] };
 	for (const name of Object.keys(FIELDS[group])) {
 		const by = desktop.has(name)
 			? companion.has(name)
@@ -131,7 +136,10 @@ export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoAppli
 			: companion.has(name)
 				? 'companion'
 				: 'none';
-		out[by].push(`${group}.${name}`);
+		const id = `${group}.${name}`;
+		// A setting only servers without a desktop apply is applied, not "by no app"
+		if (headless.has(name)) out.headless?.push(id);
+		if (by !== 'none' || !headless.has(name)) out[by].push(id);
 	}
 	return out;
 }

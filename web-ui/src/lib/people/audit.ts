@@ -119,7 +119,15 @@ const DETAIL_PHRASES: readonly [RegExp, string][] = [
 	[/^Device group (?<name>.+) saved$/, 'audit.detail_device_group_saved'],
 	[/^Unattended session to device (?<device>\S+) started$/, 'audit.detail_unattended_started'],
 	[/^Unattended session to device (?<device>\S+) ended$/, 'audit.detail_unattended_ended'],
-	[/^Unattended session to device (?<device>\S+) refused$/, 'audit.detail_unattended_refused']
+	[/^Unattended session to device (?<device>\S+) refused$/, 'audit.detail_unattended_refused'],
+	[/^Shell session to device (?<device>\S+) started$/, 'audit.detail_shell_started'],
+	[/^Shell session to device (?<device>\S+) ended$/, 'audit.detail_shell_ended'],
+	[/^Shell session to device (?<device>\S+) refused$/, 'audit.detail_shell_refused'],
+	[/^File session to device (?<device>\S+) started$/, 'audit.detail_files_started'],
+	[/^File session to device (?<device>\S+) ended$/, 'audit.detail_files_ended'],
+	[/^File session to device (?<device>\S+) refused$/, 'audit.detail_files_refused'],
+	[/^Shell user of device (?<device>\S+) changed$/, 'audit.detail_shell_user_changed'],
+	[/^Shell user of device (?<device>\S+) reset$/, 'audit.detail_shell_user_reset']
 ];
 
 /** A translation, or null when the language has no string for the key */
@@ -147,7 +155,14 @@ const VALUES: Readonly<Record<string, string>> = {
 	ask_always: 'audit.value_ask_always',
 	not_enabled: 'audit.value_not_enabled',
 	outside_schedule: 'audit.value_outside_schedule',
-	operator_not_allowed: 'audit.value_operator_not_allowed'
+	operator_not_allowed: 'audit.value_operator_not_allowed',
+	// Why the server refused a shell or file caller of a device without a desktop
+	not_headless: 'audit.value_not_headless',
+	password_login: 'audit.value_password_login',
+	shell_off: 'audit.value_shell_off',
+	files_off: 'audit.value_files_off',
+	feature_off: 'audit.value_feature_off',
+	no_shell_user: 'audit.value_no_shell_user'
 };
 
 function fieldValue(value: string, t: T): string {

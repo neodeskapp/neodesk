@@ -26,14 +26,19 @@ var peerIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{3,64}$`)
 //     empty or longer than 128, 403; a token the API server does not find
 //     good for the device counts as none;
 //  3. neither: 401;
-//  4. a signed-in account needs device.connect (403; a failed lookup
-//     counts as no);
+//  4. a signed-in account needs device.connect or device.shell (403; a
+//     failed lookup counts as no);
 //  5. the handshake, then the bridge's own checks (the limit of the
 //     client's address as the TRUST_PROXY setting gives it).
 //
 // The bridge reads the frames of a guest and of an account with a device
-// scope, and ends on a request for a device the link or the scope does
-// not hold.
+// scope, and on /ws/rendezvous also of an account without one of the two
+// permissions, and ends on a request for a device the link or the scope
+// does not hold, or on /ws/rendezvous of a kind the account may not open:
+// a terminal session needs device.shell, every other kind device.connect;
+// a guest never opens a terminal. The device decides what a session is by
+// its login, so a device without a desktop asks the server again
+// (/api/nd/shell/caller).
 func (s *Service) serve(u *ws.Upgrade, label string) {
 	pathname := u.Path
 	if !u.CheckOrigin("ws-proxy " + pathname) {
@@ -71,12 +76,11 @@ func (s *Service) serve(u *ws.Upgrade, label string) {
 	var signedIn *account
 	if hasUser {
 		role := sess.UserRole()
-		allowed, err := u.RoleHasPermission(role, "device.connect")
+		connect, shell, err := sessionKinds(u, role)
 		if err != nil {
 			logf("WARN: WS proxy: permission lookup failed: %s", err.Error())
-			allowed = false
 		}
-		if !allowed {
+		if !connect && !shell {
 			if role == "" {
 				role = "unknown"
 			}
@@ -85,6 +89,7 @@ func (s *Service) serve(u *ws.Upgrade, label string) {
 			return
 		}
 		signedIn = s.newAccount(u, sess)
+		signedIn.connect, signedIn.shell = connect, shell
 	}
 	target := s.signalAddr
 	messageTransport := false
@@ -255,4 +260,19 @@ func (s *Service) validate(ctx context.Context, token, peerID string) (any, erro
 		return nil, err
 	}
 	return resp.Data(), nil
+}
+
+// sessionKinds is what a role may open through the bridge: screen and
+// file sessions with device.connect, terminal sessions with device.shell
+// (A281). A failed lookup counts as no.
+func sessionKinds(u *ws.Upgrade, role string) (connect, shell bool, err error) {
+	connect, err = u.RoleHasPermission(role, "device.connect")
+	if err != nil {
+		return false, false, err
+	}
+	shell, err = u.RoleHasPermission(role, "device.shell")
+	if err != nil {
+		return false, false, err
+	}
+	return connect, shell, nil
 }

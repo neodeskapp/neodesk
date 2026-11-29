@@ -29,6 +29,7 @@ function resolved(stored: Record<string, Record<string, unknown>> = {}): Resolve
 			device_app_applies: false,
 			desktop_app_applies: [],
 			receiver_applies: [],
+			headless_applies: [],
 			timing: group === 'network' ? 'server_minute' : 'device_next_check',
 			fields: {}
 		});
@@ -220,8 +221,10 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		r.security = {
 			...r.security!,
 			desktop_app_applies: ['allowed_operators'],
-			receiver_applies: ['allow_uninstall', 'allowed_operators']
+			receiver_applies: ['allow_uninstall', 'allowed_operators'],
+			headless_applies: ['allow_shell', 'shell_login']
 		};
+		r.features = { ...r.features!, headless_applies: ['allow_file_transfer'] };
 		return r;
 	}
 
@@ -231,12 +234,14 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			both: ['connection.mode'],
 			desktop: [],
 			companion: [],
+			headless: [],
 			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper']
 		});
 		expect(whoApplies('security', r)).toEqual({
 			both: ['security.allowed_operators'],
 			desktop: [],
 			companion: ['security.allow_uninstall'],
+			headless: ['security.allow_shell', 'security.shell_login'],
 			none: [
 				'security.require_2fa',
 				'security.password_min_length',
@@ -244,7 +249,8 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 				'security.password_max_age_days'
 			]
 		});
-		expect(whoApplies('features', r)?.none).toHaveLength(4);
+		expect(whoApplies('features', r)?.none).toHaveLength(3);
+		expect(whoApplies('features', r)?.headless).toEqual(['features.allow_file_transfer']);
 		expect(whoApplies('network', r)).toBeNull();
 		expect(whoApplies('connection', null)).toBeNull();
 	});
@@ -256,6 +262,7 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			both: [],
 			desktop: ['update.auto_update', 'update.channel'],
 			companion: [],
+			headless: [],
 			none: []
 		});
 	});
@@ -265,10 +272,15 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(appliesWords(whoApplies('security', r)!)).toBe(
 			"NeoDesk Desktop and NeoDesk Companion apply policies.allowed_operators, NeoDesk Desktop only when it's enrolled and the console is on HTTPS. " +
 				'Only NeoDesk Companion applies policies.allow_uninstall. ' +
+				'NeoDesk on servers without a desktop applies policies.allow_shell and policies.shell_login. ' +
 				"The other settings here aren't applied by any app yet."
 		);
-		expect(appliesWords(whoApplies('features', r)!)).toBe(
+		expect(appliesWords(whoApplies('features', resolved())!)).toBe(
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
+		);
+		expect(appliesWords(whoApplies('features', r)!)).toBe(
+			'NeoDesk on servers without a desktop applies policies.allow_file_transfer. ' +
+				"The other settings here aren't applied by any app yet."
 		);
 		expect(
 			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], companion: [], none: [] })

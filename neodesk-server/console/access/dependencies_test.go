@@ -37,6 +37,7 @@ func TestPermissionNeedsNameWhatTheCodeMakesTrue(t *testing.T) {
 		"device.password_use":    {{"device.connect", "device_password_use_connects"}},
 		"device.password_set":    view,
 		"device.password_view":   view,
+		"device.shell":           view,
 	}
 	if got := PermissionNeeds(); !reflect.DeepEqual(got, want) {
 		t.Errorf("permission needs:\n got  %v\n want %v", got, want)

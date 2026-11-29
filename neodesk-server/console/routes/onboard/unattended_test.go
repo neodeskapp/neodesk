@@ -52,7 +52,7 @@ func (rc *receiver) ask(session string, https bool, header ...string) answer {
 func (w *world) inOrg(t *testing.T, device string, policies map[string]string) {
 	t.Helper()
 	org := "org-" + device
-	if err := w.gdb.CreateOrganization(&db.Organization{ID: org, Name: "Org " + device, Slug: org}); err != nil {
+	if err := w.gdb.CreateOrganization(&db.Organization{ID: org, Name: "Org " + device, Slug: org, Settings: "{}"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.gdb.AssignDeviceToOrg(&db.OrgDevice{OrgID: org, DeviceID: device}); err != nil {

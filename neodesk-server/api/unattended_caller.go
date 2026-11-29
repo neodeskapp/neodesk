@@ -41,7 +41,7 @@ const (
 // minute, when secret is the caller secret signal handed the initiator
 // (checked before the claim), with the device's inputs of the rule:
 //
-//	200 {account, via, mode, org_operators, access}
+//	200 {account, via, mode, org_operators, access, shell}
 //	409 {error, account?}   session_not_open, no_secret, wrong_secret,
 //	                        too_late, already_used, no_account
 //
@@ -139,12 +139,21 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		policy = nil
 	}
+	// The shell check of a device without a desktop (A282) asks the same
+	// session; the console decides which rule applies
+	shell, err := s.shellCallerBlock(device, policies)
+	if err != nil {
+		log.Printf("[unattended] shell of %s: %v", device, err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"account":       pair.Account,
 		"via":           via,
 		"mode":          mode,
 		"org_operators": operators,
 		"access":        unattended.FromDB(policy),
+		"shell":         shell,
 	})
 }
 

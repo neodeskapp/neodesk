@@ -182,6 +182,10 @@ func (h *handlers) unattendedCaller(w http.ResponseWriter, r *http.Request) {
 // unattendedEnded writes the end of a vouched unattended session, with how
 // long it ran.
 func (h *handlers) unattendedEnded(v onboard.Vouched, ended time.Time) {
+	if v.Kind != "" {
+		h.shellEnded(v, ended)
+		return
+	}
 	if h.d.Audit == nil {
 		return
 	}

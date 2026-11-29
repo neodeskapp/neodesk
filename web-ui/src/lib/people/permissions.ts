@@ -44,7 +44,8 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 			'mesh.power',
 			'cdap.command',
 			'cdap.terminal',
-			'cdap.files'
+			'cdap.files',
+			'device.shell'
 		],
 		// Making a guest link connects nobody: the summary says "make guest links"
 		apart: ['guest.create']

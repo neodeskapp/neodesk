@@ -19,6 +19,9 @@ import (
 type rendezvousRequest struct {
 	// ID is the request's id, "" when it has none.
 	ID string
+	// Terminal says the request opens a terminal session (conn_type
+	// TERMINAL), which needs device.shell instead of device.connect.
+	Terminal bool
 }
 
 // rendezvousMessage is what the check reads of a decoded
@@ -43,10 +46,10 @@ func decodeRendezvous(payload []byte) (*rendezvousMessage, error) {
 	}
 	out := &rendezvousMessage{}
 	if req := msg.GetPunchHoleRequest(); req != nil {
-		out.PunchHoleRequest = &rendezvousRequest{ID: req.GetId()}
+		out.PunchHoleRequest = &rendezvousRequest{ID: req.GetId(), Terminal: req.GetConnType() == pb.ConnType_TERMINAL}
 	}
 	if req := msg.GetRequestRelay(); req != nil {
-		out.RequestRelay = &rendezvousRequest{ID: req.GetId()}
+		out.RequestRelay = &rendezvousRequest{ID: req.GetId(), Terminal: req.GetConnType() == pb.ConnType_TERMINAL}
 	}
 	switch msg.GetUnion().(type) {
 	case *pb.RendezvousMessage_PunchHoleRequest, *pb.RendezvousMessage_RequestRelay, *pb.RendezvousMessage_Hc:
@@ -96,5 +99,6 @@ func guestTargetMatches(m *rendezvousMessage, peerID string) bool {
 	if req == nil {
 		req = m.RequestRelay
 	}
-	return req == nil || req.ID == peerID
+	// A guest link opens the screen and files, never a shell
+	return req == nil || (req.ID == peerID && !req.Terminal)
 }

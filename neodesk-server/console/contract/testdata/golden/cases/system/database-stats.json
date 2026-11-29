@@ -414,6 +414,10 @@
       },
       {
        "count": 0,
+       "name": "headless_devices"
+      },
+      {
+       "count": 0,
        "name": "help_requests"
       },
       {

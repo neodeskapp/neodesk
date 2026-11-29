@@ -26,7 +26,7 @@ func TestRolesNameTheTicksTheCodeFixes(t *testing.T) {
 		`"remote_target.view":"pro_devices","remote_target.connect":"pro_devices",` +
 		`"remote_target.edit":"pro_devices","remote_target.delete":"pro_devices","remote_target.test":"pro_devices",` +
 		`"user.create":"assigns_no_role","user.delete":"assigns_no_role","org.manage_devices":"pro_devices",` +
-		`"device.password_set":"pro_devices","device.password_use":"pro_devices","device.password_view":"pro_devices"`
+		`"device.password_set":"pro_devices","device.password_use":"pro_devices","device.password_view":"pro_devices","device.shell":"pro_devices"`
 	noRole := `{"user.create":"assigns_no_role","user.delete":"assigns_no_role"}`
 	want := `{"success":true,"data":{"roles":[{"name":"super_admin","fixed":{}},{"name":"global_admin","fixed":{}},` +
 		`{"name":"operator","fixed":` + noRole + `},{"name":"guest_issuer","fixed":` + noRole + `},` +

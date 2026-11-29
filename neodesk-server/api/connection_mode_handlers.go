@@ -28,6 +28,9 @@ type verifiedDeviceIdentity struct {
 	ConnMode     string   `json:"conn_mode"`
 	Capabilities []string `json:"capabilities"`
 	Schema       int      `json:"schema"`
+	// ShellUser and ShellRoot of a device without a desktop (A283)
+	ShellUser string `json:"shell_user,omitempty"`
+	ShellRoot bool   `json:"shell_root,omitempty"`
 }
 
 func (s *Server) handleGetConnectionMode(w http.ResponseWriter, r *http.Request) {
@@ -183,12 +186,16 @@ func (s *Server) rememberVerifiedIdentity(deviceID string, body clientHeartbeatR
 	if body.ProductSKU == "" && body.ConnMode == "" && len(body.Capabilities) == 0 {
 		return
 	}
-	payload, err := json.Marshal(verifiedDeviceIdentity{
+	identity := verifiedDeviceIdentity{
 		ProductSKU:   body.ProductSKU,
 		ConnMode:     body.ConnMode,
 		Capabilities: body.Capabilities,
 		Schema:       body.TelemetrySchema,
-	})
+	}
+	if body.ProductSKU == headlessSKU {
+		identity.ShellUser, identity.ShellRoot = shellUserOf(body.ShellUser), body.ShellRoot
+	}
+	payload, err := json.Marshal(identity)
 	if err != nil {
 		return
 	}

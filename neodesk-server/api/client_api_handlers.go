@@ -65,6 +65,12 @@ type clientHeartbeatRequest struct {
 	// DevicePassword is what the device reports about the password the
 	// console set (device_passwords.go); counts only when verified
 	DevicePassword *devicePasswordReport `json:"device_password"`
+	// ShellUser and ShellRoot: a device without a desktop (product
+	// neodesk-headless) names the account it was joined to run its shell
+	// as, and whether it takes root from the console (A283). They count
+	// only inside the signed envelope.
+	ShellUser string `json:"shell_user"`
+	ShellRoot bool   `json:"shell_root"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -78,6 +84,10 @@ func classifyNeoDeskDevice(productSKU, connMode string) string {
 	case productSKU == "neodesk-desktop":
 		// Incoming-only is a reversible desktop policy, not the Companion.
 		return "neodesk"
+	case productSKU == headlessSKU:
+		// NeoDesk Headless, the service-only package for servers without a
+		// desktop (A282)
+		return headlessSKU
 	}
 	if connMode == "incoming-only" {
 		return "neodesk-support"

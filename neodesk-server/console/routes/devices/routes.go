@@ -104,6 +104,9 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/devices/{id}/access-policy", h.deleteAccessPolicy, d.RequireAuth, d.RequireAdmin, d.RequirePermission("org.edit"))
 	r.Get("/api/devices/{id}/connect-password", h.connectPassword, d.RequireAuth, d.RequirePermission("device.connect"))
 	r.Post("/api/devices/{id}/connect-password/answer", h.connectPasswordAnswer, d.RequireAuth, d.RequirePermission("device.connect"))
+	// The shell of a device without a desktop (shell.go, A283)
+	r.Get("/api/devices/{id}/shell", h.shellStatus, d.RequireAuth, view)
+	r.Put("/api/devices/{id}/shell-user", h.setShellUser, d.RequireAuth, edit)
 
 	// Saved sign-in (signin.go): the handlers check the permissions, and the
 	// writes and the use the scope, so their refusals reach the audit log

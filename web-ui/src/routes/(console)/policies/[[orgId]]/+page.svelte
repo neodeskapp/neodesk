@@ -204,6 +204,16 @@
 					'policies.help_allow_uninstall',
 					'Off: people at these computers cannot remove NeoDesk. Not set allows it.'
 				);
+			case 'security.allow_shell':
+				return tf(
+					'policies.help_allow_shell',
+					'Off: nobody opens a terminal on these devices without a desktop. Not set allows it.'
+				);
+			case 'security.shell_login':
+				return tf(
+					'policies.help_shell_login',
+					'How a terminal or file session on a device without a desktop gets in: with the permission of the console account, or with the device password. Not set uses the console account.'
+				);
 			case 'network.block_direct_p2p':
 				return tf(
 					'policies.help_block_p2p',
