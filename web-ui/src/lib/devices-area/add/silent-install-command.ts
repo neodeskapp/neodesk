@@ -1,7 +1,7 @@
 /**
- * The silent install of the NeoDesk app (the receiver) as the Receiver
- * app tab shows it: the MSI properties and the msiexec command. The same
- * rules as console/routes/receiverapp/msi.go, which writes install.cmd;
+ * The silent install of NeoDesk Companion as the Silent install tab shows
+ * it: the MSI properties and the msiexec command. The same rules as
+ * console/routes/silentinstall/msi.go, which writes install.cmd;
  * tested in tests/unit/devices-area/silent-install-command.test.ts.
  *
  * Property contract with the client's MSI:
@@ -12,7 +12,7 @@
  *   GROUP   folder id or name; the token's own folder wins
  */
 
-export const MSI_NAME = 'neodesk-support.msi';
+export const MSI_NAME = 'neodesk-companion.msi';
 
 export interface SilentInstallValues {
 	idServer: string;
@@ -41,7 +41,7 @@ export function properties(v: SilentInstallValues): { name: string; value: strin
 	return list.filter((p) => p.value !== '');
 }
 
-/** msiexec /i neodesk-support.msi /qn SERVER=... KEY=... API=... TOKEN=... [GROUP=...] */
+/** msiexec /i neodesk-companion.msi /qn SERVER=... KEY=... API=... TOKEN=... [GROUP=...] */
 export function installCommand(v: SilentInstallValues): string {
 	return [
 		'msiexec',

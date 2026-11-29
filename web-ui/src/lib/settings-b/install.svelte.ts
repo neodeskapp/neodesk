@@ -231,11 +231,14 @@ export class InstallRun {
 		);
 		if (result.agentRebuildDeferred) {
 			this.logLine(
-				`Support Agent rebuild deferred until the console restarts (${result.agentRebuildRemoteSHA?.slice(0, 7) || 'pending'}).`
+				`NeoDesk Companion rebuild deferred until the console restarts (${result.agentRebuildRemoteSHA?.slice(0, 7) || 'pending'}).`
 			);
 		} else if (result.agentRebuildQueued) {
 			this.logLine(
-				say('updates.companion_rebuild_queued', 'Support Agent generator rebuild queued.')
+				say(
+					'updates.companion_rebuild_queued',
+					'Rebuild of {{count}} NeoDesk Companion bundle(s) queued ({{staged}}/{{paths}} source files synced).'
+				)
 					.replace('{{count}}', String(result.agentRebuildBundles ?? '?'))
 					.replace('{{staged}}', String(result.agentSourcesStaged ?? 0))
 					.replace('{{paths}}', String(result.agentSourcePaths ?? 0))
@@ -244,7 +247,7 @@ export class InstallRun {
 		for (const f of result.failed ?? []) {
 			this.logLine(
 				f.file === 'support-agent-source-sync'
-					? `${say('updates.companion_source_sync_failed', 'Support Agent source sync failed.')} ${f.error ?? ''}`
+					? `${say('updates.companion_source_sync_failed', 'Syncing the NeoDesk Companion sources failed, so the bundle rebuild may be incomplete.')} ${f.error ?? ''}`
 					: `${f.file}: ${f.error ?? ''}`
 			);
 		}

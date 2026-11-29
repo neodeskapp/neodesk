@@ -177,7 +177,7 @@
 		: tf('devices.remote_add_title', 'Add RDP/VNC target')}
 	subtitle={tf(
 		'devices.remote_sheet_desc',
-		'A computer without the NeoDesk client. People connect to it in the browser, through this server.'
+		'A computer without NeoDesk Desktop or NeoDesk Companion. People connect to it in the browser, through this server.'
 	)}
 	{status}
 	statusTone={tone}

@@ -1,8 +1,8 @@
 <!--
-  Devices › Add computers › Support agents (/devices/add?tab=agents; /agents
-  and /generator before): the signed agent release this server serves on its download
-  page, how to set an agent up, where people get it, and where its name
-  and logo come from.
+  Devices › Add computers › NeoDesk Companion (/devices/add?tab=companion;
+  /agents, /generator and ?tab=agents before): the signed Companion release
+  this server serves on its download page, how to set the Companion up,
+  where people get it, and where its name and logo come from.
 
   The page needs one of the four admin roles (requireAdmin, DECISIONS R7).
   Reading and importing the release need enrollment.manage; Pair with code
@@ -172,7 +172,8 @@
 				<section class="section" aria-labelledby="companion-links-title">
 					<div class="section-head"><h2 id="companion-links-title">{t('companion.get_title')}</h2></div>
 					<p class="section-note">{t('companion.portal_hint')}</p>
-					<span class="portal-field"><ValueField value={portal} label={t('companion.portal_address')} /></span>
+					<span class="portal-field"><ValueField value={portal} label={t('companion.portal_address')} /></span
+					>
 					<div {@attach externalLinks}>
 						<RowList>
 							<ListRow
@@ -194,7 +195,9 @@
 				</section>
 
 				<section class="section" aria-labelledby="companion-branding-title">
-					<div class="section-head"><h2 id="companion-branding-title">{t('companion.branding_title')}</h2></div>
+					<div class="section-head">
+						<h2 id="companion-branding-title">{t('companion.branding_title')}</h2>
+					</div>
 					<p class="section-note">{t('companion.branding_body')}</p>
 					{#if can('branding.edit')}
 						<p class="branding-link">

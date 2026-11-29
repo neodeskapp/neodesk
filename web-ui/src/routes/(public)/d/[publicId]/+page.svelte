@@ -56,7 +56,9 @@
 		if (!bundle || bundle.product.hidden) return '';
 		if (bundle.product.label) return bundle.product.label;
 		// NeoDesk Desktop: agent-client, and rdclient bundles made before RdClient desktop went away
-		return DESKTOP_TYPES.includes(bundle.product.type) ? t('download.product_desktop') : t('download.product_companion');
+		return DESKTOP_TYPES.includes(bundle.product.type)
+			? t('download.product_desktop')
+			: t('download.product_companion');
 	});
 
 	const contact = $derived.by<Fact[]>(() => {

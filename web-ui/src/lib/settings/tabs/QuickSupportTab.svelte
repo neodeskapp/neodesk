@@ -195,7 +195,7 @@
 				title={tf('quick_support_feedback.title', 'Feedback after quick support')}
 				description={tf(
 					'quick_support_feedback.description',
-					'When a session the person allowed has ended, the quick support app asks them these questions. Answering is up to them.'
+					'When a session the person allowed has ended, NeoDesk Companion asks them these questions. Answering is up to them.'
 				)}
 				consequence={tf(
 					'quick_support_feedback.effect',
@@ -216,7 +216,7 @@
 					label={tf('quick_support_feedback.enabled', 'Ask for feedback')}
 					help={tf(
 						'quick_support_feedback.enabled_help',
-						'The person sees a short form after the session, in the quick support app.'
+						'The person sees a short form after the session, in NeoDesk Companion.'
 					)}
 					checked={v.enabled}
 					onchange={toggle}
@@ -314,7 +314,7 @@
 				title={tf('quick_support_companion.title', 'Keep NeoDesk on the computer')}
 				description={tf(
 					'quick_support_companion.description',
-					'After the session the quick support app can ask the person whether to keep NeoDesk on the computer. If they agree, it installs the NeoDesk app and the computer joins this server, also when new computers need a token or approval.'
+					'After the session the Companion can ask the person whether to keep NeoDesk on the computer. If they agree, NeoDesk Companion gets installed and the computer joins this server, also when new computers need a token or approval.'
 				)}
 				consequence={tf(
 					'quick_support_companion.effect',

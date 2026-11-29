@@ -4,7 +4,7 @@
  * must show that the organization has no rule yet ("Not set" in every
  * control), set the rule with one choice in the control, save it with the
  * save bar, confirm what was saved, and say plainly, once on the group,
- * that no NeoDesk app applies the Connection group yet. Once with the
+ * that neither NeoDesk Desktop nor the Companion applies the Connection group yet. Once with the
  * mouse, once by keyboard alone. Each test makes its own organization and
  * deletes it, so the browsers never share one.
  */
@@ -15,9 +15,10 @@ import { UI } from './roles.ts';
 test.use({ role: 'super_admin' });
 
 const LOAD = { timeout: 30_000 };
-const NOT_APPLIED = 'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.';
+const NOT_APPLIED =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 const RECEIVER_SOME =
-	"So far only the receiver app applies part of this group: Session approval. The NeoDesk desktop app doesn't apply this group yet. The other settings are saved and handed to devices that ask.";
+	"So far only NeoDesk Companion applies part of this group: Session approval. NeoDesk Desktop doesn't apply this group yet. The other settings are saved and handed to devices that ask.";
 const ATTENDED = 'Attended: the person at the device must accept';
 
 async function csrf(page: Page): Promise<string> {
@@ -68,17 +69,19 @@ async function tabTo(page: Page, target: Locator, max = 250): Promise<void> {
 
 const group = (page: Page, name: string) => page.locator(`#pol-${name}`);
 
-/** Before: no rule, the notice that only the receiver app applies part of Connection, none on Network */
+/** Before: no rule, the notice that only the Companion applies part of Connection, none on Network */
 async function expectNoRuleYet(page: Page): Promise<void> {
 	const connection = group(page, 'connection');
 	await expect(page.getByLabel('Session approval', { exact: true })).toHaveValue('', LOAD);
 	// Nothing to remove yet
 	await expect(connection.getByRole('button', { name: /^Remove all rules of this group/ })).toHaveCount(0);
-	// Said once, on the group: the receiver app applies Session approval, the desktop app nothing
+	// Said once, on the group: the Companion applies Session approval, Desktop nothing
 	await expect(connection.getByText(RECEIVER_SOME)).toHaveCount(1);
 	await expect(connection.getByText(NOT_APPLIED)).toHaveCount(0);
-	await expect(connection.getByText('No NeoDesk app applies this yet.')).toHaveCount(0);
-	// The receiver app gets it at its next check
+	await expect(
+		connection.getByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')
+	).toHaveCount(0);
+	// The Companion gets it at its next check
 	await expect(connection.getByText('Devices get this when they next ask for their policy.')).toHaveCount(1);
 	await expect(group(page, 'network').getByText(NOT_APPLIED)).toHaveCount(0);
 	await expect(
@@ -105,7 +108,7 @@ async function expectSaved(page: Page, id: string): Promise<void> {
 		connection.getByRole('button', { name: 'Remove all rules of this group: Connection' })
 	).toBeVisible();
 	await expect(page.locator('#pol-connection-mode')).toHaveClass(/is-set/);
-	// The rule is saved, and the page still says only the receiver app applies it
+	// The rule is saved, and the page still says only the Companion applies it
 	await expect(connection.getByText(RECEIVER_SOME)).toBeVisible();
 	await expect(page.locator('.changes-bar')).toHaveCount(0);
 	await expect(page.locator('#pol-audit')).toContainText('Connection', LOAD);

@@ -153,8 +153,8 @@ for (const role of ROLES) {
 			}
 
 			// The agent's QR code can still be read: the scanner replaces the dialog
-			await dialog.getByRole('button', { name: 'Scan agent QR' }).click();
-			const scanner = page.getByRole('dialog', { name: 'Scan agent QR' });
+			await dialog.getByRole('button', { name: 'Scan Companion QR' }).click();
+			const scanner = page.getByRole('dialog', { name: 'Scan Companion QR' });
 			await expect(scanner).toBeVisible();
 			await expect(dialog).toBeHidden();
 			await expectNoAxeViolations(page);

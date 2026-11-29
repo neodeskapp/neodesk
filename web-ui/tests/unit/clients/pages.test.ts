@@ -1,5 +1,5 @@
 /**
- * The logic of Client setup, Device tokens, Pairing codes, Support agents
+ * The logic of Client setup, Device tokens, Pairing codes, NeoDesk Companion
  * and Client app branding (lib/clients/*.ts): warnings, next steps, token
  * status and filters, the pairing countdown, release errors, the branding
  * colours, logo checks and save body, and the links that leave the console.

@@ -1,23 +1,27 @@
 <!--
-  Devices › Add computers › Receiver app (/devices/add?tab=receiver;
-  enrollment.manage): install the NeoDesk app on a computer without anyone
-  clicking through it. The admin gives a token (pasted, or made here with
+  Devices › Add computers › Silent install (/devices/add?tab=silent-install,
+  ?tab=receiver before; enrollment.manage): install NeoDesk Companion on a
+  computer without anyone clicking through it. The admin gives a token (pasted, or made here with
   the token dialog, which starts on a rollout token for many computers,
   A278, and also picks the folder and the policies) and
   optionally a folder, and gets the silent msiexec command and a download:
-  the generic Support Agent release's MSI as neodesk-support.msi with an
-  install.cmd that runs the command (console/routes/receiverapp). The MSI
-  comes from the release imported on Support agents; without one the page
+  the Companion release's MSI as neodesk-companion.msi with an install.cmd
+  that runs the command (console/routes/silentinstall). The MSI comes from
+  the release imported on the NeoDesk Companion tab; without one the page
   says where to import it.
 
-  Its own tab and not a part of Support agents: that tab is about the
-  generic agent release and pairing a waiting agent, this one is a token
+  Its own tab and not a part of the NeoDesk Companion tab: that tab is about
+  the Companion release and pairing a waiting Companion, this one is a token
   and a command for an install that joins on its own. It reuses the
   release imported there.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { downloadInstaller, getSilentInstallSetup, type SilentInstallSetup } from '#lib/api/silent-install.ts';
+	import {
+		downloadInstaller,
+		getSilentInstallSetup,
+		type SilentInstallSetup
+	} from '#lib/api/silent-install.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import type { NewToken } from '#lib/api/tokens.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -33,7 +37,13 @@
 	import States from '#lib/ui/States.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import { folderOptions, loadPlaces, type Places } from './placement.ts';
-	import { ARCH_LABEL, MSI_NAME, installCommand, properties, tokenLooksRight } from './silent-install-command.ts';
+	import {
+		ARCH_LABEL,
+		MSI_NAME,
+		installCommand,
+		properties,
+		tokenLooksRight
+	} from './silent-install-command.ts';
 	import TokenDialog from './TokenDialog.svelte';
 
 	let setup = $state.raw<SilentInstallSetup | null>(null);
@@ -124,7 +134,9 @@
 		<div class="page-cols">
 			<div class="page-main">
 				<section class="section" aria-labelledby="silent-install-token-title">
-					<div class="section-head"><h2 id="silent-install-token-title">{t('silent_install.token_title')}</h2></div>
+					<div class="section-head">
+						<h2 id="silent-install-token-title">{t('silent_install.token_title')}</h2>
+					</div>
 					<p class="section-note">{t('silent_install.token_note')}</p>
 					<Field
 						label={t('silent_install.token')}
@@ -170,7 +182,7 @@
 					{#if !setup.release}
 						<Notice tone="warning">
 							{t('silent_install.no_release')}
-							<a href={link('/devices/add?tab=agents')}>{t('nav.companion')}</a>
+							<a href={link('/devices/add?tab=companion')}>{t('nav.companion')}</a>
 						</Notice>
 					{:else}
 						<p class="section-note">{t('silent_install.install_note', { msi: MSI_NAME })}</p>

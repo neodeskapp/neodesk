@@ -167,7 +167,8 @@ async function openPage() {
 const group = (name: string) => screen.getByRole('heading', { name }).closest('section') as HTMLElement;
 /** An on/off setting's Not set / On / Off choice */
 const choice = (label: string) => screen.getByRole('radiogroup', { name: label });
-const NOTICE = 'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.';
+const NOTICE =
+	'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.';
 
 describe('policies page', () => {
 	test('server_admin (no org.edit) reads everything but can set nothing and writes nothing', async () => {
@@ -257,7 +258,7 @@ describe('policies page', () => {
 			within(group('policies.features_title')).getByRole('link', { name: 'Open access rules' })
 		).toHaveAttribute('href', '/app/devices#access-rules');
 		// Said on the group only, never again on each of its rows
-		expect(screen.queryByText('No NeoDesk app applies this yet.')).toBeNull();
+		expect(screen.queryByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')).toBeNull();
 		expect(document.getElementById('pol-features-allow-audio')).not.toHaveTextContent(/applies this/);
 	});
 
@@ -279,7 +280,7 @@ describe('policies page', () => {
 				within(box).getByText('Devices get this when they next ask for their policy.')
 			).toBeInTheDocument();
 		}
-		expect(within(group('policies.features_title')).queryByText(/Companion/)).toBeNull();
+		expect(within(group('policies.features_title')).queryByText(/only NeoDesk Companion applies/)).toBeNull();
 	});
 
 	test('once an app applies the device groups, the notice is gone', async () => {
@@ -291,7 +292,9 @@ describe('policies page', () => {
 				'Devices get this when they next ask for their policy.'
 			)
 		).toBeInTheDocument();
-		expect(screen.queryByText(/No NeoDesk app applies this group yet/)).toBeNull();
+		expect(
+			screen.queryByText(/Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet/)
+		).toBeNull();
 	});
 
 	test('no internal key is on screen; the filter still finds a setting by it', async () => {

@@ -1,5 +1,5 @@
 /**
- * The remote desktop client: the protocol, video, audio, input, clipboard
+ * NeoDesk Viewer's remote desktop client: the protocol, video, audio, input, clipboard
  * and file transfer code in ./client/ (RDClient for RustDesk devices,
  * CDAPSession, MeshSession and RemoteTargetSession for the other
  * transports, the file transfer sheet). This module is the edge the viewer

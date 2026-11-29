@@ -231,7 +231,9 @@ describe('NeoDesk Companion pairing code', () => {
 	});
 
 	test('the type neodesk-companion-pairing is read like neodesk-agent-pairing', () => {
-		expect(readPairingCode(code({ type: 'neodesk-companion-pairing' }), 'console.example.com')).toBe('123456789');
+		expect(readPairingCode(code({ type: 'neodesk-companion-pairing' }), 'console.example.com')).toBe(
+			'123456789'
+		);
 	});
 
 	test('anything else is refused', () => {

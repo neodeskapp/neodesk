@@ -196,7 +196,7 @@
 			case 'security.allow_uninstall':
 				return tf(
 					'policies.help_allow_uninstall',
-					'Off: people at these computers cannot remove the NeoDesk app. Not set allows it.'
+					'Off: people at these computers cannot remove NeoDesk. Not set allows it.'
 				);
 			case 'network.block_direct_p2p':
 				return tf(
@@ -216,7 +216,7 @@
 			case 'update.auto_update':
 				return tf(
 					'policies.help_auto_update',
-					'The desktop app on these devices installs updates by itself.'
+					'NeoDesk Desktop on these devices installs updates by itself.'
 				);
 			case 'update.channel':
 				return tf('policies.update_channel_hint', 'Which releases the devices install.');
@@ -790,7 +790,7 @@
 								{:else}
 									{tf(
 										'policies.not_applied_yet',
-										'No NeoDesk app applies this group yet. It is saved and handed to devices that ask.'
+										'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 									)}
 								{/if}
 							</p>

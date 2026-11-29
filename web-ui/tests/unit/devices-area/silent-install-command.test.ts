@@ -1,6 +1,6 @@
 /**
- * The silent install of the receiver app: the properties and the command
- * the Receiver app tab shows, the same as install.cmd in the download.
+ * The silent install of NeoDesk Companion: the properties and the command
+ * the Silent install tab shows, the same as install.cmd in the download.
  */
 import { describe, expect, test } from 'vitest';
 import {
@@ -18,10 +18,10 @@ const values = {
 	group: 0
 };
 
-describe('the silent install of the receiver app', () => {
+describe('the silent install of NeoDesk Companion', () => {
 	test('names SERVER, KEY, API and TOKEN in that order, GROUP only with a folder', () => {
 		expect(installCommand(values)).toBe(
-			'msiexec /i neodesk-support.msi /qn SERVER=support.example.com:21116 KEY=abc+/= API=https://support.example.com TOKEN=0123456789abcdef0123456789abcdef'
+			'msiexec /i neodesk-companion.msi /qn SERVER=support.example.com:21116 KEY=abc+/= API=https://support.example.com TOKEN=0123456789abcdef0123456789abcdef'
 		);
 		expect(installCommand({ ...values, group: 12 })).toMatch(
 			/ TOKEN=0123456789abcdef0123456789abcdef GROUP=12$/

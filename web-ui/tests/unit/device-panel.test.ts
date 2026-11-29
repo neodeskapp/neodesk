@@ -222,9 +222,9 @@ describe('permission gates per role', () => {
 			const d = device({ connection_mode: { controllable: false, [flag]: true } });
 			expect(connectionModeOf(d, canFor('admin')).locked, flag).toBe(true);
 		}
-		expect(connectionModeOf(device({ connection_mode: { controllable: true } }), canFor('admin')).locked).toBe(
-			false
-		);
+		expect(
+			connectionModeOf(device({ connection_mode: { controllable: true } }), canFor('admin')).locked
+		).toBe(false);
 	});
 });
 

@@ -4,7 +4,7 @@
   computer or for many (a rollout token, A278): many needs the number of
   computers (100 to start with) and an expiry (30 days to start with,
   never "No expiration"); the kind can't change afterwards. kind picks the
-  choice a new token starts on (the Receiver app tab starts on many). A quick create with plain
+  choice a new token starts on (the Silent install tab starts on many). A quick create with plain
   fields: a centred dialog. Creating shows the new token right after
   (CreatedDialog). Folder and policies are optional: a computer that joins
   with the token goes into the folder and gets the organization's

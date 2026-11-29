@@ -233,7 +233,7 @@
 				<Notice tone="warning"
 					>{tf(
 						'remote_dashboard.phone_note',
-						'The web viewer needs a larger screen. On this phone, devices open in the RustDesk app.'
+						'NeoDesk Viewer needs a larger screen. On this phone, open devices in the RustDesk app instead.'
 					)}</Notice
 				>
 			{/if}

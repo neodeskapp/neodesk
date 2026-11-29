@@ -695,14 +695,7 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['settings.appearance.viewer_note', 'branding.bg_image_hint'],
 		''
 	],
-	[
-		'brand',
-		'branding-viewer',
-		'settings.appearance.background_type',
-		'settings.appearance.viewer',
-		[],
-		''
-	],
+	['brand', 'branding-viewer', 'settings.appearance.background_type', 'settings.appearance.viewer', [], ''],
 	['brand', 'rdclient-bg-color', 'branding.bg_color', 'settings.appearance.viewer', [], ''],
 	['brand', 'rdclient-bg-gradient', 'branding.bg_gradient', 'settings.appearance.viewer', [], ''],
 	[

@@ -152,7 +152,7 @@
 				<p>
 					{tf(
 						'remote_viewer.window_without_viewer',
-						'This window shows a display of a remote session. Open it from the viewer with Open in a window of its own.'
+						'This window shows a display of a remote session. Open it from the Viewer with Open in a window of its own.'
 					)}
 				</p>
 			</div>

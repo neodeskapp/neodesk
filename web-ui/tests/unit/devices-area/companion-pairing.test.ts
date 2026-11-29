@@ -1,6 +1,6 @@
 /**
- * Add computers › Support agents, step 3: agents pair with a one-time code now. The
- * step is plain text (agents.step3 has no {page} placeholder any more), and
+ * Add computers › NeoDesk Companion, step 3: the Companion pairs with a one-time code. The
+ * step is plain text (companion.step3 has no {page} placeholder any more), and
  * "Pair with code" opens the pairing dialog on the Pairing codes tab, for the people who
  * may create codes (enrollment.approve).
  */
@@ -9,18 +9,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceState: vi.fn() }));
-vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/app/devices/add?tab=agents') } }));
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/app/devices/add?tab=companion') } }));
 
 import Page from '../../../src/lib/devices-area/add/Companion.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
 
 const STEP3 =
-	'Open Pair with code, generate a one-time code, and enter it in the agent together with this server’s address.';
+	"Open Pair with code, generate a one-time code, and enter it in the Companion together with this server's address.";
 
 beforeEach(() => {
 	setStrings('en', 'ltr', {
-		agents: { step3: STEP3, pair_activate: 'Pair with code' }
+		companion: { step3: STEP3, pair_activate: 'Pair with code' }
 	} as unknown as Parameters<typeof setStrings>[2]);
 	vi.stubGlobal('fetch', async (input: string) => {
 		const url = new URL(input, location.origin);
@@ -49,7 +49,7 @@ function as(permissions: string[]) {
 	session.user = { id: 1, username: 'demo', role: 'admin', preferredLanguage: null, avatarVersion: null };
 }
 
-describe('pairing on the support agents page', () => {
+describe('pairing on the NeoDesk Companion tab', () => {
 	test('step 3 is the sentence as written, without a link or a leftover placeholder', () => {
 		as(['enrollment.approve']);
 		render(Page);
@@ -57,7 +57,7 @@ describe('pairing on the support agents page', () => {
 		expect(step.closest('li')?.textContent?.trim()).toBe(STEP3);
 		expect(step.closest('li')?.querySelector('a')).toBeNull();
 		expect(document.body.textContent).not.toContain('{page}');
-		expect(screen.queryByRole('link', { name: 'nav.activate_agent' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'nav.enter_pairing_code' })).toBeNull();
 	});
 
 	test('Pair with code opens the pairing dialog on the Pairing codes tab', () => {
