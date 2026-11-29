@@ -310,6 +310,41 @@ func (s *Service) AssessAppearanceReadability(branding any) (out *Object, err er
 	return s.assessReadability(branding), nil
 }
 
+// colourPairIssues are the issues of assessReadability about pairs of
+// stored colours.
+var colourPairIssues = map[string]bool{"page-text": true, "card-text": true, "muted-text": true, "button-primary": true}
+
+// SettingsReadability is AssessAppearanceReadability for the settings
+// page: of the stored colours it reports only what a page shows. They show
+// with the custom theme. The light, dark and system themes are the
+// built-in palettes, which take the accent alone, in a shade that reads on
+// them and with black or white text on it, whichever reads better
+// (brandAccentCSS), so a warning about white text on the stored accent
+// would name a pair no page has. The issues about backgrounds stay.
+func (s *Service) SettingsReadability(branding any) (out *Object, err error) {
+	defer catch(&err)
+	out = s.assessReadability(branding)
+	settings := branding
+	if !Truthy(settings) {
+		settings = s.GetBranding()
+	}
+	if normalizeThemeMode(property(settings, "themeMode")) == "custom" {
+		return out, nil
+	}
+	issues, _ := property(out, "issues").([]any)
+	kept, ok := []any{}, true
+	for _, issue := range issues {
+		if id, _ := property(issue, "id").(string); colourPairIssues[id] {
+			continue
+		}
+		if property(issue, "severity") == "error" {
+			ok = false
+		}
+		kept = append(kept, issue)
+	}
+	return object("ok", ok, "issues", kept), nil
+}
+
 func (s *Service) assessReadability(input any) *Object {
 	branding := input
 	if !Truthy(branding) {
