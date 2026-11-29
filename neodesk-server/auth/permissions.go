@@ -103,6 +103,14 @@ const (
 	PermBillingManage  = "billing.manage"
 	PermBillingReports = "billing.reports"
 	PermBillingExport  = "billing.export"
+
+	// Recordings kept on the server: list and play them, download them
+	// as files, delete them, and edit the rules (off, on request, always)
+	// and the retention. The storage settings are server.config.
+	PermRecordingView     = "recording.view"
+	PermRecordingDownload = "recording.download"
+	PermRecordingDelete   = "recording.delete"
+	PermRecordingManage   = "recording.manage"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -124,6 +132,7 @@ var AllPermissions = []string{
 	PermChatSupport, PermChatTeam, PermChatAssign, PermChatCannedManage, PermChatTeamsManage,
 	PermBrandingEdit,
 	PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
+	PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -172,6 +181,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermEnrollmentManage, PermEnrollmentApprove,
 		PermBrandingEdit,
 		PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
+		PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 	}),
 
 	RoleOperator: buildPermMap([]string{

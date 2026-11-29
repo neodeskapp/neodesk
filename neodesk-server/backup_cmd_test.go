@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -93,6 +94,82 @@ func TestBackupCommand(t *testing.T) {
 
 		if code := subcommands["backup"].run([]string{"--out", out, "extra"}, strings.NewReader(""), &stdout, &stderr); code != 2 {
 			t.Errorf("backup with an extra argument: %d, want 2", code)
+		}
+	})
+}
+
+// TestBackupLeavesRecordingsOutUnlessAsked: the full backup holds neither
+// the session recordings nor the recordings key; --recordings copies both
+// into a folder beside the archive.
+func TestBackupLeavesRecordingsOutUnlessAsked(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, sdb *store.DB) {
+		sdb = storetest.Prepare(t, sdb, storetest.GoServerFirst)
+		dir := t.TempDir()
+		data := filepath.Join(dir, "data")
+		for key, value := range map[string]string{
+			"KEYS_PATH": filepath.Join(dir, "keys"), "DATA_DIR": data, "CONSOLE_DIR": filepath.Join(dir, "console"),
+			"DATABASE_URL": "", "DB_URL": "", "DB_TYPE": "", "DB_PATH": "", "DOCKER": "false",
+		} {
+			t.Setenv(key, value)
+		}
+		dsn := storetest.DSN(t, sdb)
+		if sdb.IsPostgres() {
+			t.Setenv("DATABASE_URL", dsn)
+		} else {
+			t.Setenv("DB_PATH", dsn)
+		}
+		base := console.RecordingsDir(data, dsn, "", sdb.IsPostgres())
+		piece := filepath.Join(base, "recordings", "0123456789abcdef", "p", "000000000000000")
+		if err := os.MkdirAll(filepath.Dir(piece), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(piece, []byte("RECORDED-SCREEN"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(base, "recordings.key"), []byte("KEY\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		out := filepath.Join(dir, "out")
+		var stdout, stderr strings.Builder
+		if code := subcommands["backup"].run([]string{"--out", out}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+			t.Fatalf("backup: %d %q", code, stderr.String())
+		}
+		path := strings.TrimSpace(stdout.String())
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Contains(raw, []byte("RECORDED-SCREEN")) || bytes.Contains(raw, []byte("recordings.key")) {
+			t.Fatal("the archive holds a recording or the recordings key")
+		}
+		files, err := backup.ExtractTarGz(raw, backup.Limits{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range files.Names() {
+			if strings.Contains(name, "recordings") || strings.HasSuffix(name, "000000000000000") {
+				t.Fatalf("the archive holds %s", name)
+			}
+		}
+		if _, err := os.Stat(strings.TrimSuffix(path, ".tar.gz") + "-recordings"); !os.IsNotExist(err) {
+			t.Fatalf("a recordings folder without --recordings: %v", err)
+		}
+
+		stdout.Reset()
+		if code := subcommands["backup"].run([]string{"--out", filepath.Join(dir, "out2"), "--recordings"}, strings.NewReader(""), &stdout, &stderr); code != 0 {
+			t.Fatalf("backup --recordings: %d %q", code, stderr.String())
+		}
+		lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
+		if len(lines) != 2 {
+			t.Fatalf("output %q", stdout.String())
+		}
+		copied, err := os.ReadFile(filepath.Join(lines[1], "recordings", "0123456789abcdef", "p", "000000000000000"))
+		if err != nil || string(copied) != "RECORDED-SCREEN" {
+			t.Fatalf("copied recording: %q %v", copied, err)
+		}
+		if key, err := os.ReadFile(filepath.Join(lines[1], "recordings.key")); err != nil || string(key) != "KEY\n" {
+			t.Fatalf("copied key: %q %v", key, err)
 		}
 	})
 }

@@ -2,6 +2,7 @@ package kit
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
@@ -186,6 +187,9 @@ type Deps struct {
 	// Metrics are the server's Prometheus metrics settings, for the
 	// settings page to show; nil when the server handed the console none.
 	Metrics *MetricsSettings
+	// Recordings keeps the recordings of remote sessions on the server
+	// (package recordings); nil for a console started without them.
+	Recordings *recordings.Service
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

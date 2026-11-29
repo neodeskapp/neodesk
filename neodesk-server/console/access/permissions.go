@@ -253,6 +253,9 @@ var LaterUIPermissions = []string{
 	"device.signin_use", "device.signin_manage",
 	// User management: sign-in security of other accounts and "Sign in as"
 	"user.security", "user.impersonate",
+	// Recordings kept on the server: the Recordings page, its download
+	// and delete buttons, and the rules
+	"recording.view", "recording.download", "recording.delete", "recording.manage",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the

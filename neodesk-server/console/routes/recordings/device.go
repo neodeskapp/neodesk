@@ -1,0 +1,198 @@
+package recordings
+
+import (
+	"database/sql"
+	"fmt"
+	"io"
+	"net/http"
+	"path"
+	"strconv"
+	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
+)
+
+// deviceRule answers GET /api/nd/recording-rule for the device of the
+// token: whether its sessions are recorded. The NeoDesk app records the
+// sessions of a computer whose rule is "always" itself, uploads them with
+// POST /api/record, and refuses a session it can't record.
+func (h *handlers) deviceRule(w http.ResponseWriter, r *http.Request) {
+	device := kit.Device(r)
+	if device == nil {
+		kit.JSON(w, r, http.StatusUnauthorized, clientError{Error: "Bearer access token required"})
+		return
+	}
+	ctx := r.Context()
+	t := h.targetOf(ctx, device.DeviceID, h.d.Backend.GetDeviceByID(ctx, device.DeviceID, false))
+	res, forbids, err := h.ruleFor(ctx, t)
+	if err != nil {
+		h.refuse(w, r, err)
+		return
+	}
+	kit.JSON(w, r, http.StatusOK, answerOf(t.id, res, forbids))
+}
+
+// clientError is what the RustDesk record upload reads: any answer with
+// "error" stops the upload, and the recording stays on the computer.
+type clientError struct {
+	Error string `json:"error"`
+	Code  string `json:"code,omitempty"`
+}
+
+// clientFile is a file name the app may upload under: a base name of
+// letters, digits, "_", "-" and ".", ending in .webm or .mp4.
+func clientFile(name string) (string, bool) {
+	if name == "" || len(name) > 200 || path.Base(name) != name {
+		return "", false
+	}
+	for _, c := range name {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-' || c == '.') {
+			return "", false
+		}
+	}
+	switch strings.ToLower(path.Ext(name)) {
+	case ".webm":
+		return "webm", true
+	case ".mp4":
+		return "mp4", true
+	}
+	return "", false
+}
+
+func (h *handlers) clientRefuse(w http.ResponseWriter, r *http.Request, err error) {
+	if ref := recordings.IsRefusal(err); ref != nil {
+		httpx.WriteJSON(w, r, ref.Status, clientError{Error: ref.English, Code: ref.Code})
+		return
+	}
+	h.log.Error("Recording upload error:", err.Error())
+	httpx.WriteJSON(w, r, http.StatusInternalServerError, clientError{Error: "The server could not store the recording."})
+}
+
+// clientUpload answers POST /api/record?type=&file=, the record upload
+// of the RustDesk client, with the device's token: the NeoDesk app on a
+// computer uploads the recording it makes of a session there.
+//
+//	type=new&file=<name>                        a new recording
+//	type=part&file=&offset=&length= <bytes>     the next bytes of the file
+//	type=tail&file=&offset=0&length= <bytes>    the file's rewritten header; the recording ends
+//	type=remove&file=                           the app dropped the file (too short)
+//
+// Every answer is JSON; a refusal has "error", which stops the app's
+// upload. Recording off for the device refuses "new" with
+// recording_off.
+func (h *handlers) clientUpload(w http.ResponseWriter, r *http.Request) {
+	device := kit.Device(r)
+	if device == nil {
+		httpx.WriteJSON(w, r, http.StatusUnauthorized, clientError{Error: "Bearer access token required"})
+		return
+	}
+	q := r.URL.Query()
+	format, ok := clientFile(q.Get("file"))
+	if !ok {
+		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "file must be the name of a .webm or .mp4 recording", Code: "recording_bad_file"})
+		return
+	}
+	file := q.Get("file")
+	ctx := r.Context()
+	switch q.Get("type") {
+	case "new":
+		t := h.targetOf(ctx, device.DeviceID, h.d.Backend.GetDeviceByID(ctx, device.DeviceID, false))
+		res, _, err := h.ruleFor(ctx, t)
+		if err != nil {
+			h.clientRefuse(w, r, err)
+			return
+		}
+		if res.Mode == recordings.ModeOff {
+			h.clientRefuse(w, r, recordings.ErrOff)
+			return
+		}
+		session := h.sessionOf(ctx, t.id)
+		username := ""
+		if session != nil {
+			var name sql.NullString
+			if err := h.d.Store.QueryRow(ctx, `SELECT username FROM peer_connection_sessions WHERE id = ?`, *session).Scan(&name); err == nil {
+				username = name.String
+			}
+		}
+		rec, err := h.rec.Begin(ctx, recordings.Start{
+			DeviceID:   t.id,
+			DeviceName: t.name,
+			OrgID:      t.org,
+			SessionID:  session,
+			Kind:       recordings.KindClient,
+			Source:     "client",
+			Format:     format,
+			Username:   username,
+			Mode:       res.Mode,
+			ClientFile: file,
+		})
+		if err != nil {
+			if ref := recordings.IsRefusal(err); ref != nil && res.Mode == recordings.ModeAlways {
+				_ = h.d.Audit.Write(ctx, 0, "recording_unavailable", fmt.Sprintf("Device %s can't upload the recording of a session: %s", t.id, ref.Code), kit.ClientIP(r))
+			}
+			h.clientRefuse(w, r, err)
+			return
+		}
+		_ = h.d.Audit.Write(ctx, 0, "recording_started", fmt.Sprintf("Recording %s of device %s started (client)", rec.ID, t.id), kit.ClientIP(r))
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{"id": rec.ID})
+	case "part", "tail":
+		rec, err := h.rec.ByClientFile(ctx, device.DeviceID, file)
+		if err != nil {
+			h.clientRefuse(w, r, err)
+			return
+		}
+		offset, err1 := strconv.ParseInt(q.Get("offset"), 10, 64)
+		length, err2 := strconv.ParseInt(q.Get("length"), 10, 64)
+		if err1 != nil || err2 != nil || offset < 0 || length < 0 {
+			httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "offset and length must be numbers", Code: "recording_bad_piece"})
+			return
+		}
+		limit := int64(recordings.MaxPiece)
+		if q.Get("type") == "tail" {
+			limit = recordings.MaxHead
+		}
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit+1))
+		if err != nil || int64(len(data)) > limit {
+			h.clientRefuse(w, r, recordings.ErrPieceSize)
+			return
+		}
+		if int64(len(data)) != length {
+			httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "the body doesn't have the length the request names", Code: "recording_bad_piece"})
+			return
+		}
+		if q.Get("type") == "part" {
+			if _, err := h.rec.AddPiece(ctx, rec, offset, data, 0); err != nil {
+				h.clientRefuse(w, r, err)
+				return
+			}
+			httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
+			return
+		}
+		if offset != 0 {
+			httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "the tail starts at offset 0", Code: "recording_bad_piece"})
+			return
+		}
+		if err := h.rec.SetHead(ctx, rec, data, int64(len(data))); err != nil {
+			h.clientRefuse(w, r, err)
+			return
+		}
+		if _, err := h.rec.Finish(ctx, rec, recordings.StateFinished, "closed", 0); err != nil {
+			h.clientRefuse(w, r, err)
+			return
+		}
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
+	case "remove":
+		rec, err := h.rec.ByClientFile(ctx, device.DeviceID, file)
+		if err == nil {
+			if err := h.rec.Delete(ctx, rec); err != nil {
+				h.clientRefuse(w, r, err)
+				return
+			}
+		}
+		httpx.WriteJSON(w, r, http.StatusOK, map[string]any{})
+	default:
+		httpx.WriteJSON(w, r, http.StatusBadRequest, clientError{Error: "type must be new, part, tail or remove", Code: "recording_bad_type"})
+	}
+}

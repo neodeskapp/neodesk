@@ -153,6 +153,10 @@
    "summary": "Organization policies and device attestation"
   },
   {
+   "name": "recordings",
+   "summary": "Session recordings kept on the server: list, download, delete, rules and storage"
+  },
+  {
    "name": "registrations",
    "summary": "Devices that asked to register"
   },
@@ -5413,6 +5417,294 @@
    "permission": "org.edit"
   },
   {
+   "name": "recordings list",
+   "summary": "List recordings, newest first: device, person, kind, length and size.",
+   "route": "GET /api/recordings",
+   "description": "Only recordings of the devices you see. Times are milliseconds since 1970 (UTC); --json shows every field.",
+   "flags": [
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "only devices whose ID or name contains this"
+    },
+    {
+     "name": "person",
+     "in": "query",
+     "type": "string",
+     "help": "only recordings by accounts whose name contains this"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "started on or after this date (2026-11-29) or time (RFC 3339)"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "started on or before this date or time"
+    },
+    {
+     "name": "device-id",
+     "in": "query",
+     "type": "string",
+     "help": "only this device",
+     "field": "device_id"
+    },
+    {
+     "name": "session-id",
+     "in": "query",
+     "type": "int",
+     "help": "only this connection session",
+     "field": "session_id"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, 1 to 500 (default 100)"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    }
+   ],
+   "permission": "recording.view",
+   "rows": "data.recordings",
+   "columns": [
+    "id",
+    "device_id",
+    "device_name",
+    "username",
+    "kind",
+    "state",
+    "duration_ms",
+    "size"
+   ],
+   "examples": [
+    "neodesk recordings list --device reception --from 2026-11-01",
+    "neodesk recordings list --person anna --json"
+   ]
+  },
+  {
+   "name": "recordings show",
+   "summary": "Show one recording.",
+   "route": "GET /api/recordings/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.view"
+  },
+  {
+   "name": "recordings download",
+   "summary": "Download a recording as a file (use --output): WebM or MP4 video, or a terminal session as asciicast text.",
+   "route": "GET /api/recordings/{id}/download",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.download",
+   "description": "Each download is in the audit log.",
+   "examples": [
+    "neodesk recordings download 3f2a... --output session.webm"
+   ]
+  },
+  {
+   "name": "recordings delete",
+   "summary": "Delete a recording and its file.",
+   "route": "DELETE /api/recordings/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.delete",
+   "destructive": true
+  },
+  {
+   "name": "recordings rule",
+   "summary": "Show whether sessions to a device are recorded: off, on request or always, and where that comes from.",
+   "route": "GET /api/recordings/rule",
+   "flags": [
+    {
+     "name": "device-id",
+     "in": "query",
+     "type": "string",
+     "help": "the device",
+     "field": "device_id",
+     "required": true
+    }
+   ],
+   "permission": "device.connect or remote_target.connect or agent.terminal or cdap.terminal or mesh.terminal"
+  },
+  {
+   "name": "recordings rules",
+   "summary": "List the recording rules of the server, organizations, device groups and devices.",
+   "route": "GET /api/recordings/rules",
+   "permission": "recording.manage or recording.view",
+   "rows": "data.rules",
+   "columns": [
+    "scope",
+    "scope_id",
+    "mode",
+    "retention_days",
+    "updated_by"
+   ]
+  },
+  {
+   "name": "recordings rule-set",
+   "summary": "Set a recording rule: off, on request or always, and for the server or an organization the retention in days.",
+   "route": "PUT /api/recordings/rules",
+   "description": "A device's rule wins over its groups' (the strictest group wins), then its organization's, then the server's. Retention 0 keeps recordings until someone deletes them.",
+   "flags": [
+    {
+     "name": "scope",
+     "in": "body",
+     "type": "string",
+     "help": "what the rule is for",
+     "enum": [
+      "server",
+      "org",
+      "group",
+      "device"
+     ],
+     "required": true
+    },
+    {
+     "name": "scope-id",
+     "in": "body",
+     "type": "string",
+     "help": "the organization ID, device group GUID or device ID (not for server)",
+     "field": "scope_id"
+    },
+    {
+     "name": "mode",
+     "in": "body",
+     "type": "string",
+     "help": "off, on_request or always; left out keeps only a retention",
+     "enum": [
+      "off",
+      "on_request",
+      "always"
+     ]
+    },
+    {
+     "name": "retention-days",
+     "in": "body",
+     "type": "int",
+     "help": "days to keep recordings (server and org only), 0 for until deleted",
+     "field": "retention_days"
+    }
+   ],
+   "permission": "recording.manage",
+   "examples": [
+    "neodesk recordings rule-set --scope org --scope-id acme --mode always --retention-days 30"
+   ]
+  },
+  {
+   "name": "recordings rule-delete",
+   "summary": "Remove a recording rule: the wider rule applies again.",
+   "route": "DELETE /api/recordings/rules/{scope}",
+   "args": [
+    {
+     "name": "scope",
+     "help": "server, org, group or device"
+    }
+   ],
+   "flags": [
+    {
+     "name": "scope-id",
+     "in": "query",
+     "type": "string",
+     "help": "the organization ID, device group GUID or device ID",
+     "field": "scope_id"
+    }
+   ],
+   "permission": "recording.manage",
+   "destructive": true
+  },
+  {
+   "name": "recordings storage",
+   "summary": "Show where recordings are kept, the size cap and the usage, and try the storage.",
+   "route": "GET /api/recordings/storage",
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings storage-set",
+   "summary": "Change where recordings are kept, encryption and the size cap.",
+   "route": "PUT /api/recordings/storage",
+   "description": "Recordings that exist stay where they are. For S3 give the bucket with -F s3='{\"endpoint\":\"https://s3.example.com\",\"region\":\"eu-central-1\",\"bucket\":\"recordings\",\"prefix\":\"\",\"path_style\":true,\"access_key\":\"...\"}' and the secret with --s3-secret.",
+   "flags": [
+    {
+     "name": "storage",
+     "in": "body",
+     "type": "string",
+     "help": "folder or s3",
+     "enum": [
+      "folder",
+      "s3"
+     ]
+    },
+    {
+     "name": "folder",
+     "in": "body",
+     "type": "string",
+     "help": "an absolute path; empty for the folder beside the database"
+    },
+    {
+     "name": "s3-secret",
+     "in": "body",
+     "type": "string",
+     "help": "the S3 secret key, stored encrypted; prefer --s3-secret-stdin",
+     "field": "s3_secret",
+     "secret": true
+    },
+    {
+     "name": "encrypt",
+     "in": "body",
+     "type": "bool",
+     "help": "encrypt new recordings with the recordings key"
+    },
+    {
+     "name": "cap-bytes",
+     "in": "body",
+     "type": "int",
+     "help": "the size cap in bytes, 0 for none",
+     "field": "cap_bytes"
+    },
+    {
+     "name": "warn-percent",
+     "in": "body",
+     "type": "int",
+     "help": "warn at this share of the cap, 1 to 99 (default 90)",
+     "field": "warn_percent"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings storage-check",
+   "summary": "Try the storage: write, read and remove a small file.",
+   "route": "POST /api/recordings/storage/check",
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings usage",
+   "summary": "Show what the recordings take on the storage against the size cap.",
+   "route": "GET /api/recordings/usage",
+   "permission": "server.config or metrics.view or recording.view"
+  },
+  {
    "name": "registrations approve",
    "summary": "Approve a registration.",
    "route": "PUT /api/registrations/{id}/approve",
@@ -9946,6 +10238,10 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
+   "route": "GET /api/nd/recording-rule",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
    "route": "GET /api/nd/register-status",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
@@ -10026,6 +10322,10 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
+   "route": "GET /api/recordings/{id}/media",
+   "reason": "The player's address in the web console; use recordings download."
+  },
+  {
    "route": "GET /api/remote/desk",
    "reason": "Part of the remote viewer, which runs in the browser."
   },
@@ -10096,6 +10396,18 @@
   {
    "route": "GET /api/tickets/nd/{id}",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/record",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/recordings",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
+  },
+  {
+   "route": "POST /api/recordings/{id}/end",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
   },
   {
    "route": "POST /api/tickets/nd/{id}/comments",
@@ -10744,6 +11056,10 @@
   {
    "route": "PUT /api/nd/smtp",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "PUT /api/recordings/{id}/upload/{pos}",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
   },
   {
    "route": "PUT /api/settings/two-factor",
