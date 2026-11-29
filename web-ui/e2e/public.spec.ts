@@ -103,6 +103,47 @@ test.describe('sign-in page', () => {
 		await ctx.close();
 	});
 
+	test('beside the picture panel the "Powered by NeoDesk" badge sits under the form column', async ({
+		browser
+	}) => {
+		const { ctx, page, problems } = await visitor(browser);
+		// A server in custom branding mode with one picture beside the form
+		await page.route('**/console-boot.js*', async (r) => {
+			const res = await r.fetch();
+			await r.fulfill({ response: res, body: (await res.text()) + '\nwindow.__ND_BOOT__.poweredBy = true;' });
+		});
+		await page.route('**/api/auth/login-page*', async (r) => {
+			const res = await r.fetch();
+			const body = await res.json();
+			body.branding = { ...body.branding, loginPromoMode: 'single' };
+			await r.fulfill({ response: res, json: body });
+		});
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(`${UI}/login?autoLaunch=0`);
+		const badge = page.locator('.powered-by-badge img');
+		await expect(badge).toBeVisible();
+		const box = async (selector: string) => {
+			const b = await page.locator(selector).boundingBox();
+			if (!b) throw new Error(`${selector} is not drawn`);
+			return b;
+		};
+		const middle = (b: { x: number; width: number }) => b.x + b.width / 2;
+		const promo = await box('.login-promo');
+		const form = await box('.login-main');
+		const beside = await box('.powered-by-badge img');
+		// In the middle of the form's column, clear of the picture, which reaches the window's bottom
+		expect(Math.abs(middle(beside) - middle(form))).toBeLessThanOrEqual(1);
+		expect(beside.x).toBeGreaterThanOrEqual(promo.x + promo.width);
+		expect(Math.round(promo.y + promo.height)).toBe(900);
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(900);
+		// Narrower than the picture panel shows: one column, the badge in the page's middle
+		await page.setViewportSize({ width: 800, height: 900 });
+		await expect(page.locator('.login-promo')).toBeHidden();
+		expect(Math.abs(middle(await box('.powered-by-badge img')) - 400)).toBeLessThanOrEqual(1);
+		expect(problems()).toEqual([]);
+		await ctx.close();
+	});
+
 	test('the desktop sign-in lists no accounts (S4)', async ({ browser }) => {
 		const { ctx, page, problems } = await visitor(browser);
 		await page.goto(`${UI}/login?desktop=1`);

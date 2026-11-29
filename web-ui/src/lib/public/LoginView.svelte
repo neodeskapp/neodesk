@@ -836,6 +836,18 @@
 		min-height: calc(100vh - var(--powered-by-h, 0px));
 		min-height: calc(100dvh - var(--powered-by-h, 0px));
 	}
+	/* With the picture panel beside the form (PromoPanel shows from 900 px),
+	   the picture runs to the bottom of the window, and the "Powered by
+	   NeoDesk" badge the layout draws after this page sits under the form's
+	   column, not across both */
+	@media (min-width: 900px) {
+		.login-root > :global(.login-promo) {
+			margin-bottom: calc(-1 * var(--powered-by-h, 0px));
+		}
+		.login-root:has(> :global(.login-promo)) + :global(.powered-by-badge) {
+			margin-inline-start: 50%;
+		}
+	}
 	/* One column: the form in the middle of the page (a little above it), the
 	   language and version at the bottom, both on the same left edge */
 	.login-main {
