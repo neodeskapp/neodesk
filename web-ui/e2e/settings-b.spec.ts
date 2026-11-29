@@ -235,6 +235,9 @@ test.describe('system settings tasks', () => {
 		await expect(page.getByRole('button', { name: /Save number|Delete older backups now/ })).toHaveCount(0);
 		await page.goto(`${UI}/settings?tab=updates`);
 		await expect(page).toHaveURL(/\/server\/updates$/, START);
+		// The address changes before the page's code has loaded; leaving then aborts
+		// that load, and Firefox logs the failed import as a console error
+		await expect(page.locator('#update-remote-version')).toBeVisible(START);
 		await page.goto(`${UI}/settings?tab=advanced`);
 		await expect(page).toHaveURL(/\/server\/config-files$/, START);
 		await expect(page.getByRole('heading', { level: 1, name: 'Configuration files' })).toBeVisible(START);
