@@ -98,7 +98,7 @@ func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, e
 		return users.InactiveMail(t, code, zone, s.Base, user, 90, week), nil
 	case "scheduled-report":
 		month := time.Date(s.Now.Year(), s.Now.Month(), 1, 0, 0, 0, 0, zone)
-		return reports.ScheduledReportMail(t, code, zone, s.Base, "Devices by site", "Jana Weber", 12, month.AddDate(0, -1, 0), month, true), nil
+		return reports.ScheduledReportMail(t, code, zone, s.Base, "Fleet", "Jana Weber", 12, month.AddDate(0, -1, 0), month, true), nil
 	case "security-signin", "security-password", "security-two-factor", "security-email":
 		all := securitymail.PreviewMails(t, code, user, s.Base, s.Now)
 		return all[map[string]int{"security-signin": 0, "security-password": 1, "security-two-factor": 2, "security-email": 3}[kind]], nil
