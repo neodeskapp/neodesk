@@ -97,7 +97,12 @@ func (h *handlers) commentChanged(r *http.Request, t *ticket, c *storedComment, 
 	if !internal && t.fromDevice() {
 		h.tellDevice(r, t, t.Status.String)
 	}
-	h.audit(r, "ticket_comment_"+action, "Ticket #"+number(t.ID)+": comment #"+number(c.ID))
+	details := "Ticket #" + number(t.ID) + ": comment #" + number(c.ID)
+	if action == commentDeleted {
+		h.audit(r, "ticket_comment_deleted", details)
+	} else {
+		h.audit(r, "ticket_comment_edited", details)
+	}
 	comment := map[string]any{"id": number(c.ID), "action": action, "internal": internal}
 	for k, v := range extra {
 		comment[k] = v
