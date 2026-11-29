@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Pengaturan lanjutan disimpan",
     "action_alert_rule_created": "Aturan peringatan dibuat",
     "action_alert_rule_deleted": "Aturan peringatan dihapus",
+    "action_alert_rule_channels_changed": "Kanal aturan peringatan diubah",
     "action_api_login_banned_device": "Klien masuk dari perangkat yang diblokir",
     "action_api_login_blocked": "Upaya masuk klien diblokir",
     "action_api_login_failed": "Klien gagal masuk",

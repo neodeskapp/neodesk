@@ -2359,6 +2359,7 @@
     "action_advanced_config_saved": "Paramètres avancés enregistrés",
     "action_alert_rule_created": "Règle d'alerte créée",
     "action_alert_rule_deleted": "Règle d'alerte supprimée",
+    "action_alert_rule_channels_changed": "Canaux de la règle d'alerte modifiés",
     "action_api_login_banned_device": "Connexion client depuis un appareil banni",
     "action_api_login_blocked": "Connexion client bloquée",
     "action_api_login_failed": "Échec de la connexion client",

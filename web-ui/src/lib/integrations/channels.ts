@@ -272,7 +272,7 @@ export function channelProblems(v: ChannelValues): Partial<Record<ChannelFormFie
 	const name = v.name.trim();
 	if (!name) out.name = 'name_missing';
 	else if ([...name].length > MAX_NAME) out.name = 'name_long';
-	if (!v.events.length) out.events = 'events_missing';
+	// No events is fine: such a channel gets what alert rules and workflow steps send to it by name
 	if (v.scope_type && !v.scope_id) out.scope_id = 'scope_missing';
 	for (const f of fieldsOf(v.kind)) {
 		const raw = f.type === 'secret' ? v[f.key] : v[f.key].trim();

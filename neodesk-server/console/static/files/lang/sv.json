@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Avancerade inställningar sparade",
     "action_alert_rule_created": "Larmregel skapad",
     "action_alert_rule_deleted": "Larmregel borttagen",
+    "action_alert_rule_channels_changed": "Larmregelns kanaler ändrade",
     "action_api_login_banned_device": "Klientinloggning från en spärrad enhet",
     "action_api_login_blocked": "Klientinloggning blockerad",
     "action_api_login_failed": "Klientinloggning misslyckades",

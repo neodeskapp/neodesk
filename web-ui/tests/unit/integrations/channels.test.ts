@@ -111,11 +111,10 @@ describe('a new channel', () => {
 		expect(withKind(fresh({ priority: '4' }), 'slack').priority).toBe('');
 	});
 
-	test('needs a service, a name, events and each required field', () => {
+	test('needs a service, a name and each required field, but no events', () => {
 		expect(channelProblems(fresh({ events: [] }))).toEqual({
 			kind: 'kind_missing',
-			name: 'name_missing',
-			events: 'events_missing'
+			name: 'name_missing'
 		});
 		expect(channelProblems(fresh({ kind: 'slack', name: 'Ops' }))).toEqual({ webhook_url: 'value_missing' });
 		expect(channelProblems(withKind(fresh({ name: 'Phone' }), 'pushover'))).toEqual({

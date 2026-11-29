@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "บันทึกการตั้งค่าขั้นสูงแล้ว",
     "action_alert_rule_created": "สร้างกฎการแจ้งเตือนแล้ว",
     "action_alert_rule_deleted": "ลบกฎการแจ้งเตือนแล้ว",
+    "action_alert_rule_channels_changed": "เปลี่ยนช่องทางของกฎการแจ้งเตือนแล้ว",
     "action_api_login_banned_device": "ไคลเอนต์ลงชื่อเข้าใช้จากอุปกรณ์ที่ถูกแบน",
     "action_api_login_blocked": "บล็อกการลงชื่อเข้าใช้ของไคลเอนต์แล้ว",
     "action_api_login_failed": "ไคลเอนต์ลงชื่อเข้าใช้ไม่สำเร็จ",

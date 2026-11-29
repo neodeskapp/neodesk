@@ -2355,6 +2355,7 @@
     "action_advanced_config_saved": "고급 설정 저장됨",
     "action_alert_rule_created": "알림 규칙 생성됨",
     "action_alert_rule_deleted": "알림 규칙 삭제됨",
+    "action_alert_rule_channels_changed": "알림 규칙의 채널 변경됨",
     "action_api_login_banned_device": "차단된 장치에서 클라이언트 로그인",
     "action_api_login_blocked": "클라이언트 로그인 차단됨",
     "action_api_login_failed": "클라이언트 로그인 실패",

@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Avancerede indstillinger gemt",
     "action_alert_rule_created": "Advarselsregel oprettet",
     "action_alert_rule_deleted": "Advarselsregel slettet",
+    "action_alert_rule_channels_changed": "Alarmreglens kanaler ændret",
     "action_api_login_banned_device": "Klientlogin fra en spærret enhed",
     "action_api_login_blocked": "Klientlogin blokeret",
     "action_api_login_failed": "Klientlogin mislykkedes",

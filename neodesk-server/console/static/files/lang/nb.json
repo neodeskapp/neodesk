@@ -2361,6 +2361,7 @@
     "action_advanced_config_saved": "Avanserte innstillinger lagret",
     "action_alert_rule_created": "Varselregel opprettet",
     "action_alert_rule_deleted": "Varselregel slettet",
+    "action_alert_rule_channels_changed": "Varselregelens kanaler endret",
     "action_api_login_banned_device": "Klientpålogging fra en utestengt enhet",
     "action_api_login_blocked": "Klientpålogging blokkert",
     "action_api_login_failed": "Klientpålogging mislyktes",

@@ -2355,6 +2355,7 @@
     "action_advanced_config_saved": "Definições avançadas guardadas",
     "action_alert_rule_created": "Regra de alarme criada",
     "action_alert_rule_deleted": "Regra de alarme eliminada",
+    "action_alert_rule_channels_changed": "Canais da regra de alerta alterados",
     "action_api_login_banned_device": "Início de sessão do cliente a partir de um dispositivo banido",
     "action_api_login_blocked": "Início de sessão do cliente bloqueado",
     "action_api_login_failed": "Início de sessão do cliente falhado",

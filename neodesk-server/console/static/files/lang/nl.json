@@ -2355,6 +2355,7 @@
     "action_advanced_config_saved": "Geavanceerde instellingen opgeslagen",
     "action_alert_rule_created": "Alarmregel aangemaakt",
     "action_alert_rule_deleted": "Alarmregel verwijderd",
+    "action_alert_rule_channels_changed": "Kanalen van de meldingsregel gewijzigd",
     "action_api_login_banned_device": "Clientaanmelding vanaf een geblokkeerd apparaat",
     "action_api_login_blocked": "Clientaanmelding geblokkeerd",
     "action_api_login_failed": "Clientaanmelding mislukt",
