@@ -33,9 +33,17 @@ export type IndexRow = readonly [
 	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'device.password_set' | 'super_admin'
 ];
 
-/** Roles and permissions: the role picker, the views and one row per permission */
+/** Roles and permissions: the role picker, New role, the views and one row per permission */
 const PERMISSION_ROWS: readonly IndexRow[] = [
 	['permissions', 'perm-role', 'permissions.pick_role', '', ['permissions.page_description'], 'super_admin'],
+	[
+		'permissions',
+		'perm-new-role',
+		'permissions.new_role_title',
+		'',
+		['permissions.start_copy_hint'],
+		'super_admin'
+	],
 	[
 		'permissions',
 		'perm-views',

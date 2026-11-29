@@ -46,6 +46,7 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'pol-connection-mode': 'consent approval accept zustimmung freigabe annehmen',
 	'pol-features-allow-clipboard': 'clipboard zwischenablage',
 	...PERMISSION_KEYS,
+	'perm-new-role': 'custom role create add copy own eigene rolle neue rolle erstellen kopieren',
 	// General
 	'public-endpoints': 'address domain hostname adresse domäne host',
 	'public-server-id': 'hbbs id server rendezvous address adresse',

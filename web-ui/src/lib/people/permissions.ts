@@ -7,11 +7,13 @@
  * the bodies of the batch save and its undo.
  *
  * A permission's state in the draft is its override: true (allowed),
- * false (not allowed) or null (the role's default).
+ * false (not allowed) or null (the role's default). A custom role has no
+ * defaults: its draft holds true or false for every permission, what the
+ * role has.
  */
 
 import type { Change } from '#lib/ui/settings/draft.svelte.ts';
-import type { PermissionNeed, RoleChange, RoleInfo, RoleOverride } from '#lib/api/roles.ts';
+import type { PermissionNeed, RoleChange, RoleInfo, RoleOverride, RoleUses } from '#lib/api/roles.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -180,6 +182,30 @@ export function draftValues(
 	return Object.fromEntries(all.map((p) => [p, overrides.has(p) ? (overrides.get(p) as boolean) : null]));
 }
 
+/**
+ * The draft's values for a custom role: true for what it has, false for
+ * the rest; a permission the code fixes for the role is off.
+ */
+export function customDraftValues(
+	all: readonly string[],
+	has: ReadonlySet<string>,
+	fixed: Readonly<Record<string, string>> = {}
+): Record<string, Ovr> {
+	return Object.fromEntries(all.map((p) => [p, !fixed[p] && has.has(p)]));
+}
+
+/** The draft's values for any role: a custom role's from what it has, a built-in role's from its overrides */
+export function roleDraftValues(
+	role: Pick<RoleInfo, 'name' | 'custom' | 'fixed'>,
+	all: readonly string[],
+	overrides: readonly RoleOverride[],
+	has: ReadonlySet<string>
+): Record<string, Ovr> {
+	return role.custom
+		? customDraftValues(all, has, role.fixed)
+		: draftValues(all, overrideMap(overrides, role.name));
+}
+
 /** ?role= when it names a role, else the first role that can be changed, else the first */
 export function pickRole<R extends { name: string; is_super_admin: boolean }>(
 	roles: readonly R[],
@@ -198,10 +224,11 @@ export function defaultOn(perm: string, role: Pick<RoleInfo, 'permissions' | 'fi
 /**
  * What the role has with the unsaved changes: a permission the draft did
  * not change is as the server says, a changed one is its new override or
- * the role's default, a fixed one is off. Super admin roles have everything.
+ * the role's default, a fixed one is off. Super admin roles have everything;
+ * a custom role has what its draft says.
  */
 export function liveEffective(
-	role: Pick<RoleInfo, 'permissions' | 'fixed' | 'is_super_admin'>,
+	role: Pick<RoleInfo, 'permissions' | 'fixed' | 'is_super_admin'> & { custom?: boolean },
 	server: ReadonlySet<string>,
 	loaded: Readonly<Record<string, Ovr>>,
 	values: Readonly<Record<string, Ovr>>,
@@ -211,6 +238,10 @@ export function liveEffective(
 	const out = new Set<string>();
 	for (const p of all) {
 		if (role.fixed[p]) continue;
+		if (role.custom) {
+			if (values[p] === true) out.add(p);
+			continue;
+		}
 		const v = values[p] ?? null;
 		const on = v !== (loaded[p] ?? null) ? (v ?? role.permissions.includes(p)) : server.has(p);
 		if (on) out.add(p);
@@ -226,6 +257,19 @@ export function toggleValue(on: boolean, saved: Ovr, byDefault: boolean): Ovr {
 	if (saved !== null && on === saved) return saved;
 	if (on === byDefault) return null;
 	return on;
+}
+
+/**
+ * The value a switch sets for the role: a custom role's is the switch
+ * itself, a built-in role's an override or its default (toggleValue).
+ */
+export function switchValue(
+	role: Pick<RoleInfo, 'permissions' | 'fixed'> & { custom?: boolean },
+	perm: string,
+	on: boolean,
+	saved: Ovr
+): Ovr {
+	return role.custom ? on : toggleValue(on, saved, defaultOn(perm, role));
 }
 
 /** The permissions a permission needs that are off now; one the code fixes for the role can't be turned on */
@@ -350,4 +394,55 @@ function groupSummary(
 		can.push(key('change'));
 		if (see.length) cant.push(key('cant_see'));
 	} else cant.push(key('cant_any'));
+}
+
+/**
+ * What still uses a custom role, as list items in the console's language:
+ * "3 accounts", "1 API key", "the LDAP settings". A part of Settings the
+ * console has no words for is named as the server does.
+ */
+export function roleUsesList(uses: RoleUses, t: T): string[] {
+	const out: string[] = [];
+	const count = (n: number, one: string, many: string) =>
+		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: n });
+	if (uses.accounts > 0) out.push(count(uses.accounts, 'uses_accounts_one', 'uses_accounts'));
+	if (uses.api_keys > 0) out.push(count(uses.api_keys, 'uses_keys_one', 'uses_keys'));
+	// ldap, oidc, saml (with SCIM) and passkeys
+	for (const part of uses.settings) out.push(translated(t, `permissions.uses_${part}`, part));
+	return out;
+}
+
+/**
+ * The line under the summary sentence: allowed of all, and for a
+ * built-in role how many differ from the default. A custom role has no
+ * default, so its line names only what it has.
+ */
+export function countLineKey(role: { custom?: boolean }): string {
+	return role.custom ? 'permissions.role_summary_custom' : 'permissions.role_summary';
+}
+
+/** The longest label and description of a custom role, as the server checks them (auth/custom_roles.go) */
+export const ROLE_LABEL_MAX = 60;
+export const ROLE_DESCRIPTION_MAX = 300;
+
+/**
+ * Why the server refused to make or change a custom role, in the
+ * console's language: the name is taken, the server has its 50 roles, or
+ * the role would have a permission the signed-in account lacks (the
+ * server names it after a colon). Other refusals keep the server's text.
+ */
+export function roleErrorText(err: { code?: string | null; message?: string }, t: T): string {
+	const message = err.message ?? '';
+	switch (err.code) {
+		case 'role_label_taken':
+			return t('permissions.err_label_taken');
+		case 'role_limit':
+			return t('permissions.err_role_limit', { count: 50 });
+		case 'permission_not_held': {
+			const perm = message.includes(': ') ? message.slice(message.lastIndexOf(': ') + 2).trim() : '';
+			return perm ? t('permissions.err_not_held', { name: permLabel(perm, t) }) : message;
+		}
+		default:
+			return message || t('permissions.save_failed');
+	}
 }
