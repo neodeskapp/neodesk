@@ -9,7 +9,9 @@
   last_name, has_avatar, avatar_version }); its picture is used unless
   `picture` is set ('' for none). A user object with an id but neither
   has_avatar nor avatar_version (chat people, assignees, senders) takes
-  its picture from the list of who has one (state/avatars). presence:
+  its picture from the list of who has one (state/avatars); so does
+  { username } alone, found by username (ticket assignees, org members).
+  A plain string is only a name and never gets a picture. presence:
   puts the presence dot on the bottom end corner; presenceLabel names it
   for screen readers.
 -->
@@ -39,7 +41,7 @@
 			typeof user === 'object' &&
 			user.has_avatar === undefined &&
 			user.avatar_version === undefined &&
-			/^\d+$/.test(String(user.id ?? ''))
+			(/^\d+$/.test(String(user.id ?? '')) || (user.id == null && !!user.username))
 	);
 	$effect(() => {
 		if (askList) refreshAvatarDirectory();
@@ -48,8 +50,9 @@
 		if (picture !== undefined) return picture;
 		if (!user || typeof user !== 'object') return '';
 		if (!askList) return avatarUrl(user);
-		const version = avatarDirectory.versions.get(String(user.id));
-		return version ? avatarUrl({ id: user.id, avatar_version: version }) : '';
+		const id = user.id != null ? String(user.id) : avatarDirectory.ids.get(String(user.username));
+		const version = id ? avatarDirectory.versions.get(id) : undefined;
+		return id && version ? avatarUrl({ id, avatar_version: version }) : '';
 	});
 	const letters = $derived(initials(name, i18n.locale));
 	const color = $derived(avatarColor(name));
