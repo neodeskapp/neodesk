@@ -4071,11 +4071,12 @@
     "logo_dark": "Logotyp för mörka bakgrunder",
     "logo_dark_hint": "Visas där bakgrunden är mörk. Utan en används din logotyp.",
     "icon": "Kvadratisk ikon",
-    "icon_hint": "Används som ikon på webbläsarfliken och som appikon. En kvadratisk PNG eller SVG.",
+    "icon_hint": "Används som ikon på webbläsarfliken. En kvadratisk PNG eller SVG. En PNG på upp till 512 KiB är också skrivbordsklientens appikon.",
     "mail_logo": "Logotyp för e-post",
     "mail_logo_hint": "PNG, JPEG eller GIF. Utan en används din logotyp.",
     "remove_picture": "Ta bort bild",
-    "client_logo_unfit": "Skrivbordsklienten tar PNG, JPEG eller WebP upp till 512 KiB. Den behåller sin nuvarande logotyp."
+    "client_logo_unfit": "Skrivbordsklienten tar PNG, JPEG eller WebP upp till 512 KiB. Den behåller sin nuvarande logotyp.",
+    "client_icon_unfit": "Skrivbordsklienten tar en PNG på upp till 512 KiB som ikon. Den behåller sin nuvarande ikon."
   },
   "device_detail": {
     "tab_overview": "Översikt",

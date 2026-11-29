@@ -4065,11 +4065,12 @@
     "logo_dark": "暗い背景用のロゴ",
     "logo_dark_hint": "背景が暗い場所に表示されます。ない場合は通常のロゴが使用されます。",
     "icon": "正方形のアイコン",
-    "icon_hint": "ブラウザのタブのアイコンとアプリのアイコンに使用されます。正方形の PNG または SVG。",
+    "icon_hint": "ブラウザのタブのアイコンに使用されます。正方形の PNG または SVG。512 KiB までの PNG はデスクトップクライアントのアプリアイコンにもなります。",
     "mail_logo": "メール用のロゴ",
     "mail_logo_hint": "PNG、JPEG または GIF。ない場合は通常のロゴが使用されます。",
     "remove_picture": "画像を削除",
-    "client_logo_unfit": "デスクトップクライアントは 512 KiB までの PNG、JPEG、WebP に対応しています。現在のロゴがそのまま使用されます。"
+    "client_logo_unfit": "デスクトップクライアントは 512 KiB までの PNG、JPEG、WebP に対応しています。現在のロゴがそのまま使用されます。",
+    "client_icon_unfit": "デスクトップクライアントのアイコンには 512 KiB までの PNG が使えます。現在のアイコンがそのまま使用されます。"
   },
   "device_detail": {
     "tab_overview": "概要",

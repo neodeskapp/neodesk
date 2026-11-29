@@ -557,6 +557,7 @@
 						label={t('branding.icon')}
 						help={t('branding.icon_hint')}
 						disabled={!canEdit}
+						note={form.iconUnfitForClient ? t('branding.client_icon_unfit') : ''}
 					/>
 					<PictureRow
 						{form}

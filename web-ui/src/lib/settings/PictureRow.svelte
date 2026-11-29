@@ -22,7 +22,9 @@
 		help,
 		disabled = false,
 		/** The picture's background in the thumbnail: a dark logo shows on dark */
-		dark = false
+		dark = false,
+		/** A line under the picker, such as that the desktop client keeps its own picture */
+		note = ''
 	}: {
 		form: AppearanceForm;
 		field: Exclude<PictureField, 'logoUrl'>;
@@ -31,6 +33,7 @@
 		help: string;
 		disabled?: boolean;
 		dark?: boolean;
+		note?: string;
 	} = $props();
 
 	const draft = $derived(form.draft);
@@ -135,6 +138,7 @@
 		{#if form.pending(field)}<p class="row-line">
 				{t('settings.appearance.logo_pending', { name: form.pending(field)?.name ?? '' })}
 			</p>{/if}
+		{#if note}<p class="row-line" id="{id}-note">{note}</p>{/if}
 	{/snippet}
 </SettingRow>
 

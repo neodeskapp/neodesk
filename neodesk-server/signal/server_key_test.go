@@ -41,6 +41,15 @@ func keyedPunch(key string) *pb.PunchHoleRequest {
 	return &pb.PunchHoleRequest{Id: "TGTKEY1", LicenceKey: key, ForceRelay: true}
 }
 
+// typoIn is the key with its first character changed: another key every
+// time, where a changed last character is the same key once in 16.
+func typoIn(key string) string {
+	if key[0] == 'A' {
+		return "B" + key[1:]
+	}
+	return "A" + key[1:]
+}
+
 // The RustDesk client shows "Key mismatch" for LICENSE_MISMATCH: a new
 // install refuses a punch-hole request with another key or none, over
 // TCP and UDP, as hbbs does.
@@ -50,7 +59,7 @@ func TestPunchHoleWithoutTheServerKeyIsRefused(t *testing.T) {
 	for name, licence := range map[string]string{
 		"another server's key": "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=",
 		"no key":               "",
-		"the key with a typo":  key[:len(key)-2] + "A=",
+		"the key with a typo":  typoIn(key),
 	} {
 		resp := srv.handlePunchHoleRequestTCP(keyedPunch(licence), from)
 		if failure, ok := punchFailure(resp); !ok || failure != pb.PunchHoleResponse_LICENSE_MISMATCH {

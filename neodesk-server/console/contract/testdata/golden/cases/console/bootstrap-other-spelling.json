@@ -626,7 +626,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d504694f874612ae"
+      "stringsUrl": "/api/console/strings/en?v=e02114e7fac86cf4"
      },
      "nav": [
       {
@@ -1499,7 +1499,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=d504694f874612ae"
+      "stringsUrl": "/api/console/strings/en?v=e02114e7fac86cf4"
      },
      "nav": [
       {
@@ -1736,16 +1736,6 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App usage"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "",
-         "href": "/recordings",
-         "keywords": "recordings session recording video playback replay audit",
-         "page": "recordings",
-         "text": "Recordings"
         },
         {
          "core": true,
@@ -2007,16 +1997,6 @@
          "keywords": "quick support feedback form questions survey",
          "page": "settings:quicksupport",
          "text": "Quick support"
-        },
-        {
-         "core": false,
-         "countId": null,
-         "external": false,
-         "group": "Console",
-         "href": "/settings?tab=recordings",
-         "keywords": "recordings recording storage s3 retention encryption rules",
-         "page": "settings:recordings",
-         "text": "Recordings"
         },
         {
          "core": false,

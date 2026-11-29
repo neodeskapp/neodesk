@@ -4071,11 +4071,12 @@
     "logo_dark": "Logo for mørke bakgrunner",
     "logo_dark_hint": "Vises der bakgrunnen er mørk. Uten en brukes logoen din.",
     "icon": "Kvadratisk ikon",
-    "icon_hint": "Brukes som ikon på nettleserfanen og som appikon. En kvadratisk PNG eller SVG.",
+    "icon_hint": "Brukes som ikon på nettleserfanen. En kvadratisk PNG eller SVG. En PNG på opptil 512 KiB er også skrivebordsklientens appikon.",
     "mail_logo": "Logo for e-post",
     "mail_logo_hint": "PNG, JPEG eller GIF. Uten en brukes logoen din.",
     "remove_picture": "Fjern bilde",
-    "client_logo_unfit": "Skrivebordsklienten tar PNG, JPEG eller WebP opptil 512 KiB. Den beholder den nåværende logoen."
+    "client_logo_unfit": "Skrivebordsklienten tar PNG, JPEG eller WebP opptil 512 KiB. Den beholder den nåværende logoen.",
+    "client_icon_unfit": "Skrivebordsklienten tar en PNG på opptil 512 KiB som ikon. Den beholder det nåværende ikonet."
   },
   "device_detail": {
     "tab_overview": "Oversikt",

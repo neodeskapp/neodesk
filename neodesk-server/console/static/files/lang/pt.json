@@ -4065,11 +4065,12 @@
     "logo_dark": "Logótipo para fundos escuros",
     "logo_dark_hint": "Mostrado onde o fundo é escuro. Sem ele, é usado o seu logótipo.",
     "icon": "Ícone quadrado",
-    "icon_hint": "Usado como ícone do separador do navegador e da aplicação. Um PNG ou SVG quadrado.",
+    "icon_hint": "Usado como ícone do separador do navegador. Um PNG ou SVG quadrado. Um PNG até 512 KiB é também o ícone do cliente de ambiente de trabalho.",
     "mail_logo": "Logótipo para e-mails",
     "mail_logo_hint": "PNG, JPEG ou GIF. Sem ele, é usado o seu logótipo.",
     "remove_picture": "Remover imagem",
-    "client_logo_unfit": "O cliente de ambiente de trabalho aceita PNG, JPEG ou WebP até 512 KiB. Mantém o logótipo atual."
+    "client_logo_unfit": "O cliente de ambiente de trabalho aceita PNG, JPEG ou WebP até 512 KiB. Mantém o logótipo atual.",
+    "client_icon_unfit": "O cliente de ambiente de trabalho aceita como ícone um PNG até 512 KiB. Mantém o ícone atual."
   },
   "device_detail": {
     "tab_overview": "Visão geral",

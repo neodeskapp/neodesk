@@ -4065,11 +4065,12 @@
     "logo_dark": "Logo per sfondi scuri",
     "logo_dark_hint": "Mostrato dove lo sfondo è scuro. Se manca, viene usato il vostro logo.",
     "icon": "Icona quadrata",
-    "icon_hint": "Usata come icona della scheda del browser e dell'app. Un PNG o SVG quadrato.",
+    "icon_hint": "Usata come icona della scheda del browser. Un PNG o SVG quadrato. Un PNG fino a 512 KiB è anche l'icona del client desktop.",
     "mail_logo": "Logo per le e-mail",
     "mail_logo_hint": "PNG, JPEG o GIF. Se manca, viene usato il vostro logo.",
     "remove_picture": "Rimuovi immagine",
-    "client_logo_unfit": "Il client desktop accetta PNG, JPEG o WebP fino a 512 KiB. Mantiene il logo attuale."
+    "client_logo_unfit": "Il client desktop accetta PNG, JPEG o WebP fino a 512 KiB. Mantiene il logo attuale.",
+    "client_icon_unfit": "Il client desktop accetta come icona un PNG fino a 512 KiB. Mantiene l'icona attuale."
   },
   "device_detail": {
     "tab_overview": "Panoramica",

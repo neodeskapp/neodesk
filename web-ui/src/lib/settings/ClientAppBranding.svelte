@@ -4,10 +4,10 @@
   support agents show. Its fields are part of the Branding tab's draft
   ("client." fields of AppearanceForm), so the tab's one save bar lists and
   saves them with the rest (POST /api/client-branding for these). The
-  product name, the accent colour and the logo are the tab's own fields,
-  which the save gives the client app too (MergedClient); the client's
-  stored values of them stay in the draft without a row, so a save that
-  leaves them alone sends them back as they are. A preview
+  product name, the accent colour, the logo and the square icon are the
+  tab's own fields, which the save gives the client app too (MergedClient);
+  the client's stored values of them stay in the draft without a row, so a
+  save that leaves them alone sends them back as they are. A preview
   (ClientAppPreview) follows the fields as people type: in the tab's side
   column from 1200 px, at the end of the group below that. Clients pick
   changes up when they next check in.
@@ -15,7 +15,7 @@
   Needs branding.edit (both calls): without it the group is left out.
 -->
 <script module lang="ts">
-	import type { BrandingLogo } from '#lib/api/clientBranding.ts';
+	import type { BrandingIcon, BrandingLogo } from '#lib/api/clientBranding.ts';
 
 	export const CLIENT = 'client.';
 
@@ -27,6 +27,7 @@
 		'client.website': string;
 		'client.accent_color': string;
 		'client.logo': Partial<BrandingLogo> | null;
+		'client.icon': Partial<BrandingIcon> | null;
 	}
 </script>
 
@@ -61,7 +62,8 @@
 			'client.email': b?.email ?? '',
 			'client.website': b?.website ?? '',
 			'client.accent_color': b?.accent_color || DEFAULT_ACCENT,
-			'client.logo': b?.logo && (b.logo.data_base64 || b.logo.url) ? { ...b.logo } : null
+			'client.logo': b?.logo && (b.logo.data_base64 || b.logo.url) ? { ...b.logo } : null,
+			'client.icon': b?.icon?.data_base64 ? { ...b.icon } : null
 		};
 	}
 
@@ -92,7 +94,7 @@
 					const accent = merged.accent_color ?? String(v['client.accent_color'] ?? '');
 					return accent === '' || isHex(accent) ? null : t('client_branding.accent_invalid');
 				},
-				save: async (v, _before, merged) => {
+				save: async (v, before, merged) => {
 					const now = v as unknown as ClientValues;
 					// What the tab's own fields give the client app goes into the draft
 					// before it is sent: when this save fails after the appearance was
@@ -101,6 +103,9 @@
 					if (merged.accent_color !== undefined)
 						setValue('client.accent_color', merged.accent_color || DEFAULT_ACCENT);
 					if (merged.logo) setValue('client.logo', merged.logo);
+					// A removed icon is no icon in the draft: the next Save clears it again
+					const icon = merged.clear_icon ? null : (merged.icon ?? now['client.icon']);
+					if (merged.icon || merged.clear_icon) setValue('client.icon', icon);
 					const body = {
 						company_name: merged.company_name ?? now['client.company_name'],
 						support_contact: now['client.support_contact'],
@@ -109,7 +114,9 @@
 						website: now['client.website'],
 						accent_color: merged.accent_color ?? now['client.accent_color'],
 						logo: merged.logo ?? now['client.logo'],
-						clearLogo: false
+						clearLogo: false,
+						icon,
+						clearIcon: !icon && !!before['client.icon']
 					};
 					const saved = await saveClientBranding(brandingPayload(body)).catch((err: unknown) => {
 						throw new Error(
@@ -127,7 +134,8 @@
 				'client.email': { label: of(t('client_branding.email')) },
 				'client.website': { label: of(t('client_branding.website')) },
 				'client.accent_color': { label: of(t('client_branding.accent_color')) },
-				'client.logo': { label: of(t('client_branding.logo')), format: pictureWords }
+				'client.logo': { label: of(t('client_branding.logo')), format: pictureWords },
+				'client.icon': { label: of(t('branding.icon')), format: pictureWords }
 			}
 		);
 	}
