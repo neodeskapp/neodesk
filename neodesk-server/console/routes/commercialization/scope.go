@@ -359,3 +359,35 @@ func withoutParameter(query, name string) string {
 	}
 	return strings.Join(kept, "&")
 }
+
+// sessionDetail answers one session with its device and the breakdown of
+// its billing (pauses, idle time left out, the rules that changed its
+// minutes). An account limited to some devices gets 403 for a session
+// of a device outside them.
+func (h *handlers) sessionDetail(w http.ResponseWriter, r *http.Request) {
+	apiPath := goapipath.PathOf(r, "/billing/sessions/{sessionId}")
+	plain := func(w http.ResponseWriter, r *http.Request) {
+		goapipath.ProxyToGo(h.api, w, r, http.MethodGet, apiPath)
+	}
+	scope, err := h.scope(r)
+	if err != nil {
+		h.log.Error("Billing device scope error:", err)
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
+		return
+	}
+	if _, err := apiPath(); err != nil || scope.Unlimited() {
+		plain(w, r)
+		return
+	}
+	session, err := h.api.GetBillingSession(r.Context(), r.PathValue("sessionId"))
+	if err != nil {
+		status, data := goapipath.FailureOf(err, "Go server unreachable")
+		goapipath.WriteJSON(w, r, status, data)
+		return
+	}
+	if session == nil || !scope.Has(session.DeviceID()) {
+		outOfScope(w, r)
+		return
+	}
+	plain(w, r)
+}
