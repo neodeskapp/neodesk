@@ -3309,9 +3309,16 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 			}
 		}
 	}
-	if _, err := s.db.StartPeerConnectionSession(sess); err != nil {
+	sessionID, err := s.db.StartPeerConnectionSession(sess)
+	if err != nil {
 		log.Printf("[signal] connection session record failed: %v", err)
 		return
+	}
+	if s.eventBus != nil && sessionID > 0 {
+		s.eventBus.Publish(events.Event{Type: events.EventConnectionStarted, Data: map[string]string{
+			"session_id": strconv.FormatInt(sessionID, 10), "host_id": sess.HostID, "peer_id": sess.PeerID,
+			"peer_name": sess.PeerName, "username": sess.Username, "transport": sess.Transport, "relay_uuid": sess.RelayUUID,
+		}})
 	}
 	// admitRoute noted the route before this row existed
 	if via := RelayVia(sess.RelayUUID); sess.RelayUUID != "" && via != "" {

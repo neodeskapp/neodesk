@@ -15,6 +15,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"io/fs"
 	"net/http"
 	"os"
@@ -487,6 +488,31 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		},
 		Branding: func() brandmail.Branding { return brandmail.Of(s.deps.Branding) },
 	})
+	// The outgoing integrations: the event queue, webhooks and what later
+	// parts build on them (package integrations)
+	if err := integrations.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// the key file sits with the server's keys, next to the device vault's
+	keyDir := cfg.KeysPath
+	if keyDir == "" {
+		keyDir = cfg.DataDir
+	}
+	box, err := integrations.LoadBox(keyDir)
+	if err != nil {
+		s.deps.Log.Child("INTEGRATIONS").Error("Secrets of integrations can't be stored or read:", err)
+	}
+	s.deps.Integrations = integrations.New(integrations.Options{
+		DB: opts.Store, Box: box, BaseURL: s.deps.Mail.GetPanelBaseURL,
+		Audit: func(ctx context.Context, action, details string) {
+			if s.deps.Audit != nil {
+				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
+			}
+		},
+		Logger: s.deps.Log.Child("INTEGRATIONS"),
+	})
+	s.jobs.Add("integrations", s.deps.Integrations.Run)
+	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
@@ -499,6 +525,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Logger:  s.deps.Log.Child("AlertEngine"),
 		Context: alertWork,
 		Lease:   lease(kit.LeaseAlertSweep),
+		// alert.raised for webhooks and channels
+		Integrations: s.deps.Integrations,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()

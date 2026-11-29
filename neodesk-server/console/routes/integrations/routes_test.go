@@ -1,0 +1,266 @@
+package integrations_test
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+
+	core "github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+func data(t *testing.T, res routetest.Answer, into any) {
+	t.Helper()
+	if res.Status != http.StatusOK {
+		t.Fatalf("status %d: %s", res.Status, res.Body)
+	}
+	var out struct {
+		Success bool            `json:"success"`
+		Data    json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(res.Body), &out); err != nil || !out.Success {
+		t.Fatalf("answer %s (%v)", res.Body, err)
+	}
+	if into != nil {
+		if err := json.Unmarshal(out.Data, into); err != nil {
+			t.Fatalf("data %s: %v", out.Data, err)
+		}
+	}
+}
+
+type view struct {
+	ID      string            `json:"id"`
+	Kind    string            `json:"kind"`
+	Name    string            `json:"name"`
+	URL     string            `json:"url"`
+	Events  []string          `json:"events"`
+	Enabled bool              `json:"enabled"`
+	Secret  string            `json:"secret"`
+	Headers map[string]string `json:"headers"`
+	Notice  string            `json:"notice"`
+}
+
+// Webhooks are server settings: only an account with server.config sees
+// or changes them. Secrets and header values come back masked, except
+// the new secret in the answer that made it; sending the mask keeps them.
+// Every change writes an audit entry that holds no secret.
+func TestWebhooksNeedServerConfigAndKeepSecretsMasked(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		for _, role := range []string{"viewer", "operator"} {
+			if res := w.As(role).Do("GET", "/api/integrations/targets", ""); res.Status != http.StatusForbidden {
+				t.Errorf("%s lists webhooks: %d", role, res.Status)
+			}
+			if res := w.As(role).Do("POST", "/api/integrations/targets", `{"kind":"webhook"}`); res.Status != http.StatusForbidden {
+				t.Errorf("%s creates a webhook: %d", role, res.Status)
+			}
+		}
+		a := w.As("admin")
+		var made view
+		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"Ops","url":"https://hooks.example.com/in",
+			"events":["alert.raised","ticket.created"],"headers":{"Authorization":"Bearer s3cr3t-token"}}`), &made)
+		if !strings.HasPrefix(made.Secret, "whsec_") || made.Headers["Authorization"] != core.Mask {
+			t.Fatalf("created: %+v", made)
+		}
+		var got view
+		data(t, a.Do("GET", "/api/integrations/targets/"+made.ID, ""), &got)
+		if got.Secret != core.Mask || got.Headers["Authorization"] != core.Mask || got.URL != "https://hooks.example.com/in" {
+			t.Fatalf("read back: %+v", got)
+		}
+		data(t, a.Do("PATCH", "/api/integrations/targets/"+made.ID, `{"name":"Ops 2","secret":"********","headers":{"Authorization":"********","X-Team":"blue"}}`), &got)
+		if got.Name != "Ops 2" || len(got.Headers) != 2 {
+			t.Fatalf("changed: %+v", got)
+		}
+		tg, err := w.Server.Deps().Integrations.Target(t.Context(), made.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		o, err := w.Server.Deps().Integrations.Open(tg)
+		if err != nil || o.Secret != made.Secret || o.Headers["Authorization"] != "Bearer s3cr3t-token" || o.Headers["X-Team"] != "blue" {
+			t.Fatalf("the mask did not keep the values: %+v %v", o, err)
+		}
+		var rotated struct{ Secret string }
+		data(t, a.Do("POST", "/api/integrations/targets/"+made.ID+"/secret", "{}"), &rotated)
+		if !strings.HasPrefix(rotated.Secret, "whsec_") || rotated.Secret == made.Secret {
+			t.Fatalf("rotated: %q", rotated.Secret)
+		}
+		data(t, a.Do("PATCH", "/api/integrations/targets/"+made.ID, `{"enabled":false}`), nil)
+		data(t, a.Do("DELETE", "/api/integrations/targets/"+made.ID, ""), nil)
+		if res := a.Do("GET", "/api/integrations/targets/"+made.ID, ""); res.Status != http.StatusNotFound {
+			t.Errorf("deleted webhook: %d", res.Status)
+		}
+
+		rows := strings.Join(w.AuditRows(), "\n")
+		for _, action := range []string{"integration_created|", "integration_changed|", "integration_secret_rotated|", "integration_disabled|", "integration_deleted|"} {
+			if !strings.Contains(rows, action) {
+				t.Errorf("no %s entry in:\n%s", action, rows)
+			}
+		}
+		for _, secret := range []string{made.Secret, rotated.Secret, "s3cr3t-token"} {
+			if strings.Contains(rows, secret) {
+				t.Errorf("a secret is in the audit log:\n%s", rows)
+			}
+		}
+		// the sealed values in the table aren't the secrets either
+		dump := ""
+		r, _ := db.Query(t.Context(), `SELECT secret_sealed || headers_sealed FROM integration_targets`)
+		for r.Next() {
+			var s string
+			_ = r.Scan(&s)
+			dump += s
+		}
+		r.Close()
+		if strings.Contains(dump, "s3cr3t") || strings.Contains(dump, "whsec_") {
+			t.Error("secrets stored in clear")
+		}
+	})
+}
+
+// The address rule: loopback, link-local, multicast, unspecified and the
+// metadata service are refused when a webhook is saved.
+func TestWebhookAddressesAreChecked(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		a := routetest.New(t, routetest.Options{DB: db}).As("admin")
+		for _, url := range []string{"http://127.0.0.1:9000/x", "http://localhost/x", "http://169.254.169.254/latest", "http://[::1]/",
+			"http://0.0.0.0/", "http://224.0.0.1/", "http://[fe80::1]/", "ftp://example.com/", "https://u:p@example.com/"} {
+			res := a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"x","url":"`+url+`","events":["alert.raised"]}`)
+			if res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_url") {
+				t.Errorf("%s: %d %s", url, res.Status, res.Body)
+			}
+		}
+		res := a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"x","url":"http://10.0.0.7:8080/hook","events":["alert.raised"]}`)
+		if res.Status != http.StatusOK {
+			t.Errorf("a LAN address is refused: %s", res.Body)
+		}
+		res = a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"x","url":"https://a.example/","events":["nope"]}`)
+		if res.Status != http.StatusBadRequest || !strings.Contains(res.Body, "invalid_events") {
+			t.Errorf("an unknown event: %d %s", res.Status, res.Body)
+		}
+	})
+}
+
+// The test button sends one signed webhook.test, the delivery log shows
+// it with the answer, and redeliver sends it again.
+func TestTestButtonDeliveryLogAndRedeliver(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		svc := w.Server.Deps().Integrations
+		svc.UseGuard(&core.Guard{AllowLoopback: true})
+		var mu sync.Mutex
+		var bodies []string
+		var sigs []string
+		rcv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			b, _ := io.ReadAll(r.Body)
+			mu.Lock()
+			bodies = append(bodies, string(b))
+			sigs = append(sigs, r.Header.Get(core.HeaderSignature))
+			mu.Unlock()
+			rw.WriteHeader(http.StatusAccepted)
+			_, _ = rw.Write([]byte("thanks"))
+		}))
+		defer rcv.Close()
+		a := w.As("admin")
+		var made view
+		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"Lab","url":"`+rcv.URL+`","events":["device.offline"]}`), &made)
+		var delivery map[string]any
+		data(t, a.Do("POST", "/api/integrations/targets/"+made.ID+"/test", "{}"), &delivery)
+		if delivery["status"] != "succeeded" || delivery["last_status"] != float64(202) || delivery["response_excerpt"] != "thanks" {
+			t.Fatalf("test delivery: %v", delivery)
+		}
+		mu.Lock()
+		if len(bodies) != 1 || !strings.Contains(bodies[0], `"type":"webhook.test"`) || !strings.HasPrefix(sigs[0], "sha256=") {
+			t.Fatalf("received %v %v", bodies, sigs)
+		}
+		mu.Unlock()
+		var log struct {
+			Deliveries []map[string]any `json:"deliveries"`
+		}
+		data(t, a.Do("GET", "/api/integrations/targets/"+made.ID+"/deliveries", ""), &log)
+		if len(log.Deliveries) != 1 || log.Deliveries[0]["id"] != delivery["id"] {
+			t.Fatalf("log: %v", log)
+		}
+		var one struct {
+			Event map[string]any `json:"event"`
+		}
+		data(t, a.Do("GET", "/api/integrations/deliveries/"+delivery["id"].(string), ""), &one)
+		if one.Event["type"] != "webhook.test" {
+			t.Fatalf("delivery event: %v", one)
+		}
+		data(t, a.Do("POST", "/api/integrations/deliveries/"+delivery["id"].(string)+"/redeliver", "{}"), nil)
+		svc.Step(t.Context(), nil, nil)
+		mu.Lock()
+		n := len(bodies)
+		mu.Unlock()
+		if n != 2 {
+			t.Fatalf("%d requests after redeliver", n)
+		}
+		rows := strings.Join(w.AuditRows(), "\n")
+		if !strings.Contains(rows, "integration_tested|") || !strings.Contains(rows, "integration_redelivered|") {
+			t.Errorf("audit:\n%s", rows)
+		}
+	})
+}
+
+// Ticket changes in the console reach the queue: created, commented with
+// the comment and whether it is internal, changed, closed.
+func TestTicketChangesAreQueued(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := routetest.New(t, routetest.Options{DB: db})
+		a := w.As("admin")
+		res := a.Do("POST", "/api/tickets", `{"title":"Printer jams","priority":"high"}`)
+		if res.Status != http.StatusCreated {
+			t.Fatalf("create: %d %s", res.Status, res.Body)
+		}
+		var made struct {
+			Ticket struct {
+				ID json.Number `json:"id"`
+			} `json:"ticket"`
+		}
+		_ = json.Unmarshal([]byte(res.Body), &made)
+		id := made.Ticket.ID.String()
+		if r := a.Do("POST", "/api/tickets/"+id+"/comments", `{"body":"Looking at it","is_internal":true}`); r.Status != http.StatusCreated {
+			t.Fatalf("comment: %d %s", r.Status, r.Body)
+		}
+		if r := a.Do("PATCH", "/api/tickets/"+id, `{"assigned_to":"admin"}`); r.Status != http.StatusOK {
+			t.Fatalf("assign: %d %s", r.Status, r.Body)
+		}
+		if r := a.Do("PATCH", "/api/tickets/"+id, `{"status":"closed"}`); r.Status != http.StatusOK {
+			t.Fatalf("close: %d %s", r.Status, r.Body)
+		}
+		rows, err := db.Query(t.Context(), `SELECT type, body FROM integration_events ORDER BY created_ms, id`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var types []string
+		var bodies []map[string]any
+		for rows.Next() {
+			var ty, body string
+			_ = rows.Scan(&ty, &body)
+			var ev map[string]any
+			_ = json.Unmarshal([]byte(body), &ev)
+			types = append(types, ty)
+			bodies = append(bodies, ev)
+		}
+		rows.Close()
+		if strings.Join(types, ",") != "ticket.created,ticket.commented,ticket.changed,ticket.closed" {
+			t.Fatalf("queued %v", types)
+		}
+		comment := bodies[1]["data"].(map[string]any)["comment"].(map[string]any)
+		if comment["body"] != "Looking at it" || comment["internal"] != true {
+			t.Errorf("comment event: %v", comment)
+		}
+		closed := bodies[3]["data"].(map[string]any)
+		if closed["status"] != "closed" || closed["previous_status"] != "open" || closed["origin"] != "console" || closed["title"] != "Printer jams" {
+			t.Errorf("closed event: %v", closed)
+		}
+		if link, _ := bodies[0]["link"].(string); link != "" && !strings.HasSuffix(link, "/tickets?ticket="+id) {
+			t.Errorf("link %v", bodies[0]["link"])
+		}
+	})
+}

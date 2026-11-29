@@ -3,7 +3,9 @@ package chat
 import (
 	"context"
 	"database/sql"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -47,6 +49,16 @@ type mailTexts interface {
 // the instance that holds the lease.
 func RunWaitMail(ctx context.Context, d *kit.Deps) {
 	hub := HubOf(d)
+	if d.Integrations != nil {
+		hub.onWaiting.Store(&waitingHook{fn: func(ctx context.Context, c chatstore.Conversation, preview string) {
+			d.Integrations.Emit(ctx, integrations.Event{
+				Type: integrations.ChatWaiting, Device: &integrations.Device{ID: c.ID}, Subject: preview,
+				Link: integrations.ChatLink(c.ID), Key: "chat.waiting:" + c.ID + ":" + strconv.FormatInt(c.WaitingSinceMs, 10),
+				Data: map[string]any{"conversation_id": c.ID, "waiting_since": time.UnixMilli(c.WaitingSinceMs).UTC().Format(time.RFC3339),
+					"message": preview, "assignee_id": c.AssigneeID},
+			})
+		}})
+	}
 	tick := time.NewTicker(time.Minute)
 	defer tick.Stop()
 	for {
@@ -101,12 +113,27 @@ func (h *Hub) mailWaiting(ctx context.Context, mailer waitMailer, server string,
 				return err
 			}
 		}
+		if hook := h.onWaiting.Load(); hook != nil {
+			preview := ""
+			if settings.MailPreview {
+				if msg, err := st.Get(ctx, c.LastMessageID); err == nil && msg.From.Kind == chatstore.KindDevice && !msg.Deleted() {
+					preview = cutChars(strings.Join(strings.Fields(msg.Text), " "), mailPreview)
+				}
+			}
+			hook.fn(ctx, c, preview)
+		}
 		// One mail per wait, also when nobody could be told
 		if err := st.MarkMailed(ctx, c.ID); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// waitingHook hears of every person who waited long enough: the
+// integrations' chat.waiting.
+type waitingHook struct {
+	fn func(ctx context.Context, c chatstore.Conversation, preview string)
 }
 
 // account is a console account the mail may go to.
