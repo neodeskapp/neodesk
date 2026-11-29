@@ -171,7 +171,7 @@
 	<div class="cast-controls">
 		<Button
 			size="sm"
-			icon={playing ? 'pause' : 'play_arrow'}
+			icon={playing ? undefined : 'play_arrow'}
 			disabled={!cast}
 			onclick={toggle}
 			aria-label={playing ? tf('recordings.pause', 'Pause') : tf('recordings.play', 'Play')}
