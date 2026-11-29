@@ -104,11 +104,12 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// device group with billing.manage, and the remote viewer work reports
 	// with billing.reports (remote/viewer.go)
 	auth.PermBillingExport: {{auth.PermBillingView, "billing_page"}},
-	// routes/recordings: download and delete act on a recording of the
+	// routes/recordings: download, delete and hold act on a recording of the
 	// Recordings page (routes/(console)/recordings), which lists with
 	// recording.view; the session history's links open that page too
 	auth.PermRecordingDownload: {{auth.PermRecordingView, "recordings_page"}},
 	auth.PermRecordingDelete:   {{auth.PermRecordingView, "recordings_page"}},
+	auth.PermRecordingHold:     {{auth.PermRecordingView, "recordings_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that
