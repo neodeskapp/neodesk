@@ -64,13 +64,13 @@ func freeBlock(t *testing.T) int {
 		base := 30000 + (int(b[0])<<8|int(b[1]))%20000
 		ok := true
 		for p := base - 1; p <= base+3 && ok; p++ {
-			ln, err := net.Listen("tcp", fmt.Sprintf(":%d", p))
+			ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
 			if err != nil {
 				ok = false
 				continue
 			}
 			ln.Close()
-			u, err := net.ListenUDP("udp", &net.UDPAddr{Port: p})
+			u, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: p})
 			if err != nil {
 				ok = false
 				continue
