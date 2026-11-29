@@ -652,7 +652,18 @@ export class Viewer {
 	 * guest link has no console session to ask with and connects as before.
 	 */
 	private async whenRecordable(s: ViewerSession): Promise<boolean> {
-		if (this.data.mockRemote) return true;
+		if (this.data.mockRemote) {
+			// The dev mock records nothing, but shows the watermark its rule asks for
+			if (!this.guest) {
+				try {
+					const rule = await ruleOf(s.deviceId);
+					s.watermark = rule.watermark ? { name: this.watermarkName(''), deviceId: s.deviceId } : null;
+				} catch {
+					/* no rule: no watermark */
+				}
+			}
+			return true;
+		}
 		const client = s.client;
 		try {
 			// A guest is told before the session starts that it is recorded (A297)
