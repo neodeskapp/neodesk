@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>NeoDesk</Name>
+  <Repository>ghcr.io/neodeskapp/neodesk:latest</Repository>
+  <Registry>https://github.com/neodeskapp/neodesk/pkgs/container/neodesk</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/neodeskapp/neodesk/issues</Support>
+  <Project>https://neode.sk</Project>
+  <ReadMe>https://neode.sk/docs/getting-started/docker</ReadMe>
+  <Overview>
+NeoDesk is a self-hosted server for RustDesk and NeoDesk remote desktop clients: the ID server, the relay, the API for clients and a web console in one container.
+
+Open the console at http://[server]:3375 and sign in as admin. Unless you set an admin password below, the first start makes a random one; print it in the container's console with: neodesk-show-admin-credentials
+
+Set Relay address to the address clients reach this server at: the server's LAN address for devices in your network, or your public address or DNS name for devices on the internet. For devices outside your network, forward 21115 to 21117 and 21121 over TCP and 21116 over UDP on your router. Keep the console's port off the internet unless a reverse proxy with TLS is in front of it.
+
+Clients trust the server's key pair in the data folder. If you delete it, every client needs the new key.
+  </Overview>
+  <Category>Network:Management Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:3375]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/neodeskapp/neodesk/main/unraid/neodesk.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/neodeskapp/neodesk/main/unraid/neodesk.png</Icon>
+  <ExtraParams>--restart=unless-stopped --security-opt=no-new-privileges:true --cap-drop=ALL --cap-add=SETUID --cap-add=SETGID --cap-add=CHOWN --cap-add=FOWNER --cap-add=KILL</ExtraParams>
+  <PostArgs/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web console" Target="3375" Default="3375" Mode="tcp" Description="The web console, plain HTTP." Type="Port" Display="always" Required="true" Mask="false">3375</Config>
+  <Config Name="Web console HTTPS" Target="5443" Default="5443" Mode="tcp" Description="The web console over HTTPS, only with HTTPS_ENABLED=true." Type="Port" Display="advanced" Required="false" Mask="false">5443</Config>
+  <Config Name="API for clients without an API server" Target="21114" Default="21114" Mode="tcp" Description="The API for RustDesk clients whose API server field is empty." Type="Port" Display="always" Required="true" Mask="false">21114</Config>
+  <Config Name="NAT type test" Target="21115" Default="21115" Mode="tcp" Description="NAT type test." Type="Port" Display="always" Required="true" Mask="false">21115</Config>
+  <Config Name="Signal TCP" Target="21116" Default="21116" Mode="tcp" Description="ID server (signal), TCP." Type="Port" Display="always" Required="true" Mask="false">21116</Config>
+  <Config Name="Signal UDP" Target="21116" Default="21116" Mode="udp" Description="ID server (signal), UDP." Type="Port" Display="always" Required="true" Mask="false">21116</Config>
+  <Config Name="Relay" Target="21117" Default="21117" Mode="tcp" Description="Relay, TCP." Type="Port" Display="always" Required="true" Mask="false">21117</Config>
+  <Config Name="WebSocket signal" Target="21118" Default="21118" Mode="tcp" Description="Signal over WebSocket, for web clients." Type="Port" Display="always" Required="true" Mask="false">21118</Config>
+  <Config Name="WebSocket relay" Target="21119" Default="21119" Mode="tcp" Description="Relay over WebSocket, for web clients." Type="Port" Display="always" Required="true" Mask="false">21119</Config>
+  <Config Name="Client API" Target="21121" Default="21121" Mode="tcp" Description="The HTTP API: RustDesk clients send their system information and sign-ins here. Not the console." Type="Port" Display="always" Required="true" Mask="false">21121</Config>
+  <Config Name="CDAP gateway" Target="21122" Default="21122" Mode="tcp" Description="CDAP gateway, for custom devices and agents." Type="Port" Display="advanced" Required="false" Mask="false">21122</Config>
+  <Config Name="Relay node control" Target="21123" Default="21123" Mode="tcp" Description="Control port for relay nodes at your other sites." Type="Port" Display="advanced" Required="false" Mask="false">21123</Config>
+  <Config Name="Server data" Target="/opt/neodesk/data" Default="/mnt/user/appdata/neodesk/data" Mode="rw" Description="The server's key pair, its database and its keys. Clients trust the key pair here: keep this folder in your backups." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/neodesk/data</Config>
+  <Config Name="Console data" Target="/app/data" Default="/mnt/user/appdata/neodesk/console" Mode="rw" Description="The console's own files, such as uploaded pictures, fonts and support agent builds." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/neodesk/console</Config>
+  <Config Name="Relay address" Target="RELAY_SERVERS" Default="" Mode="" Description="The address clients reach this server at (LAN address, public address or DNS name). Empty, the container looks up its public address at every start." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Admin username" Target="ADMIN_USERNAME" Default="admin" Mode="" Description="The admin account made at the first start." Type="Variable" Display="advanced" Required="false" Mask="false">admin</Config>
+  <Config Name="Admin password" Target="ADMIN_PASSWORD" Default="" Mode="" Description="The admin's password at the first start, at least 8 characters. Empty, the first start makes a random one (neodesk-show-admin-credentials prints it). Only used while the data folder is empty." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Trust proxy" Target="TRUST_PROXY" Default="" Mode="" Description="1 when the console is behind one reverse proxy." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="PUID" Target="PUID" Default="10001" Mode="" Description="User ID the server runs as and that owns the data folders. Not 0." Type="Variable" Display="advanced" Required="false" Mask="false">10001</Config>
+  <Config Name="PGID" Target="PGID" Default="10001" Mode="" Description="Group ID the server runs as and that owns the data folders. Not 0." Type="Variable" Display="advanced" Required="false" Mask="false">10001</Config>
+</Container>
