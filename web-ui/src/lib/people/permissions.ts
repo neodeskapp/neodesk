@@ -117,7 +117,13 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 	},
 	{
 		id: 'recordings',
-		permissions: ['recording.view', 'recording.download', 'recording.delete', 'recording.manage'],
+		permissions: [
+			'recording.view',
+			'recording.download',
+			'recording.delete',
+			'recording.manage',
+			'recording.hold'
+		],
 		see: ['recording.view']
 	}
 ];

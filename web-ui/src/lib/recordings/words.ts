@@ -95,11 +95,15 @@ export function isText(r: Pick<Recording, 'format'>): boolean {
 	return r.format === 'cast';
 }
 
+/** The legal hold filter: every recording, the held ones, the others */
+export type HoldFilter = '' | 'held' | 'not_held';
+
 export interface Filters {
 	device: string;
 	person: string;
 	from: string;
 	to: string;
+	hold?: HoldFilter;
 }
 
 /** The filters as the list's query: empty fields are left out */
@@ -109,7 +113,19 @@ export function listQuery(f: Filters, page: number, pageSize: number): ListQuery
 	if (f.person.trim()) q.person = f.person.trim();
 	if (/^\d{4}-\d{2}-\d{2}$/.test(f.from)) q.from = f.from;
 	if (/^\d{4}-\d{2}-\d{2}$/.test(f.to)) q.to = f.to;
+	if (f.hold === 'held') q.held = 'true';
+	if (f.hold === 'not_held') q.held = 'false';
 	return q;
+}
+
+/** "Held since 29.11.2026, 10:00 by anna: Case 2026-17", for the hold's tooltip */
+export function holdLine(r: Pick<Recording, 'held' | 'hold_ms' | 'hold_by' | 'hold_reason'>): string {
+	if (!r.held) return '';
+	return tf('recordings.held_line', 'Held since {when} by {name}: {reason}', {
+		when: r.hold_ms ? new Date(r.hold_ms).toLocaleString() : '-',
+		name: r.hold_by || '-',
+		reason: r.hold_reason
+	});
 }
 
 /**

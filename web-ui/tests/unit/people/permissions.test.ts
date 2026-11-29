@@ -32,6 +32,11 @@ describe('permission groups', () => {
 		expect(groups.find((g) => g.id === 'other')).toBeUndefined();
 	});
 
+	test('legal holds go with the recordings, not under Other', () => {
+		const groups = permissionGroups(['recording.view', 'recording.hold']);
+		expect(groups).toEqual([{ id: 'recordings', permissions: ['recording.view', 'recording.hold'] }]);
+	});
+
 	test('labels: the translation, else the code or the capitalised group id', () => {
 		const t = (k: string) => ({ 'permissions.perm_device_view': 'View devices' })[k] ?? k;
 		expect(permLabel('device.view', t)).toBe('View devices');

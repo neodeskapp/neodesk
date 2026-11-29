@@ -231,6 +231,8 @@ export const ICONS = {
 	access_policy: 'shield',
 	ban: 'block',
 	unban: 'lock_open',
+	hold: 'lock',
+	release: 'lock_open',
 	delete: 'delete',
 	delete_forever: 'delete_forever',
 	restore: 'restore_from_trash',
