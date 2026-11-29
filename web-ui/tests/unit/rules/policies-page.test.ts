@@ -313,6 +313,21 @@ describe('policies page', () => {
 		).toBeInTheDocument();
 	});
 
+	test('Session approval says what each mode does in both apps, and when the NeoDesk app takes its own password', async () => {
+		signIn('global_admin', EDITOR);
+		await openPage();
+		const row = document.getElementById('pol-connection-mode') as HTMLElement;
+		expect(row).toHaveTextContent(/^.*What NeoDesk does when staff connect\./);
+		expect(row).not.toHaveTextContent('What the receiver app does');
+		// Always ask: the NeoDesk app refuses its own permanent password; the other modes keep it
+		expect(row).toHaveTextContent(
+			'Always ask: someone at the computer always has to click Allow, and the NeoDesk app refuses its own permanent password too.'
+		);
+		expect(row).toHaveTextContent(
+			'The NeoDesk app keeps its own password in the other two modes; the receiver app has none.'
+		);
+	});
+
 	test('no internal key is on screen; the filter still finds a setting by it', async () => {
 		signIn('global_admin', EDITOR);
 		const user = userEvent.setup();

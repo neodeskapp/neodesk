@@ -6863,7 +6863,7 @@
     "col_source": "Ändrad från",
     "audit_failed": "Det gick inte att läsa in de senaste ändringarna.",
     "save_failed_groups": "Inte sparat: {groups}.",
-    "help_mode": "Vad mottagarappen gör när personalen ansluter. Deltog: någon vid datorn klickar på Tillåt, om inte datorns åtkomstpolicy slår på oövervakad åtkomst. Obevakad: personal som är inloggad i NeoDesk och får ansluta till datorn kommer in utan att fråga och utan lösenord. Fråga alltid: någon vid datorn måste alltid klicka på Tillåt.",
+    "help_mode": "Vad NeoDesk gör när personalen ansluter. Deltog: någon vid datorn klickar på Tillåt, om inte datorns åtkomstpolicy slår på oövervakad åtkomst. Obevakad: personal som är inloggad i NeoDesk och får ansluta till datorn kommer in utan att fråga och utan lösenord. Fråga alltid: någon vid datorn måste alltid klicka på Tillåt, och NeoDesk-appen avvisar även sitt eget permanenta lösenord. I de två andra lägena behåller NeoDesk-appen sitt eget lösenord; mottagarappen har inget.",
     "help_max_session": "En fjärrsession avslutas efter så här många minuter, från 0 till 1440.",
     "help_idle_lock": "Enheten låses efter så här många minuter utan inmatning, från 0 till 120.",
     "help_wallpaper": "Om skrivbordsbakgrunden syns medan någon är ansluten.",

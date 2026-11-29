@@ -6857,7 +6857,7 @@
     "col_source": "Změněno z",
     "audit_failed": "Poslední změny se nepodařilo načíst.",
     "save_failed_groups": "Neuloženo: {groups}.",
-    "help_mode": "Co aplikace příjemce udělá, když se připojí pracovníci. S asistencí: někdo u počítače klikne na Povolit, pokud pravidlo přístupu počítače nezapne bezobslužný přístup. Bezobslužné: pracovníci přihlášení do NeoDesk, kteří se smějí k počítači připojit, se dostanou dovnitř bez ptaní a bez hesla. Vždy se zeptat: někdo u počítače musí pokaždé kliknout na Povolit.",
+    "help_mode": "Co NeoDesk udělá, když se připojí pracovníci. S asistencí: někdo u počítače klikne na Povolit, pokud pravidlo přístupu počítače nezapne bezobslužný přístup. Bezobslužné: pracovníci přihlášení do NeoDesk, kteří se smějí k počítači připojit, se dostanou dovnitř bez ptaní a bez hesla. Vždy se zeptat: někdo u počítače musí pokaždé kliknout na Povolit a aplikace NeoDesk odmítne i své vlastní trvalé heslo. V ostatních dvou režimech si aplikace NeoDesk ponechá své vlastní heslo; aplikace příjemce žádné nemá.",
     "help_max_session": "Vzdálená relace skončí po tomto počtu minut, od 0 do 1440.",
     "help_idle_lock": "Zařízení se zamkne po tomto počtu minut bez vstupu, od 0 do 120.",
     "help_wallpaper": "Zda je během připojení vidět tapeta plochy.",

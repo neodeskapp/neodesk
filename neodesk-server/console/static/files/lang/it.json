@@ -6857,7 +6857,7 @@
     "col_source": "Modificato da",
     "audit_failed": "Impossibile caricare le modifiche recenti.",
     "save_failed_groups": "Non salvato: {groups}.",
-    "help_mode": "Cosa fa l'app ricevente quando il personale si connette. Assistita: qualcuno al computer fa clic su Consenti, a meno che il criterio di accesso del computer non attivi l'accesso non presidiato. Non assistita: il personale che ha effettuato l'accesso a NeoDesk e può connettersi al computer entra senza chiedere e senza password. Chiedi sempre: qualcuno al computer deve sempre fare clic su Consenti.",
+    "help_mode": "Cosa fa NeoDesk quando il personale si connette. Assistita: qualcuno al computer fa clic su Consenti, a meno che il criterio di accesso del computer non attivi l'accesso non presidiato. Non assistita: il personale che ha effettuato l'accesso a NeoDesk e può connettersi al computer entra senza chiedere e senza password. Chiedi sempre: qualcuno al computer deve sempre fare clic su Consenti, e l'app NeoDesk rifiuta anche la propria password permanente. Nelle altre due modalità l'app NeoDesk mantiene la propria password; l'app ricevente non ne ha.",
     "help_max_session": "Una sessione remota termina dopo questo numero di minuti, da 0 a 1440.",
     "help_idle_lock": "Il dispositivo si blocca dopo questo numero di minuti senza input, da 0 a 120.",
     "help_wallpaper": "Se lo sfondo del desktop si vede mentre qualcuno è connesso.",

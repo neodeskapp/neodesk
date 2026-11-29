@@ -7219,7 +7219,7 @@
         "col_source": "Changed from",
         "audit_failed": "Could not load the recent changes.",
         "save_failed_groups": "Not saved: {groups}.",
-        "help_mode": "What the receiver app does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow.",
+        "help_mode": "What NeoDesk does when staff connect. Attended: someone at the computer clicks Allow, unless the computer's access policy turns on unattended access. Unattended: staff signed in to NeoDesk who may connect to the computer get in without asking, with no password. Always ask: someone at the computer always has to click Allow, and the NeoDesk app refuses its own permanent password too. The NeoDesk app keeps its own password in the other two modes; the receiver app has none.",
         "help_max_session": "A remote session ends after this many minutes, from 0 to 1440.",
         "help_idle_lock": "The device locks after this many minutes without input, from 0 to 120.",
         "help_wallpaper": "Whether the desktop picture shows while someone connects.",
