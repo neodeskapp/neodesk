@@ -44,6 +44,13 @@ to `POST /api/settings/branding` and then the client part to
 - The other colours of the console stay on the Appearance tab. The
   accent colour applies in every theme, not only with the custom one
   (`brandAccentCSS`), and the palettes `/console-boot.js` sends carry it.
+  The light and the dark theme each show it in a shade that reads as
+  text there (`readableAccent`): the stored colour when it has 4.5:1 on
+  the theme's second surface, else the nearest darker shade on the light
+  theme and the nearest lighter one on the dark theme, with black or
+  white text on it. The custom theme shows the stored colours as they
+  are, and the settings page reports their contrast for that theme only
+  (`SettingsReadability`).
 - A write past the settings page, such as `POST /api/branding` of the API
   or a restored backup, changes one store only.
 

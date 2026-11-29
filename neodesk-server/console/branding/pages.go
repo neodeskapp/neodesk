@@ -89,14 +89,16 @@ func (s *Service) ThemeMode() string {
 // BootPalettes returns the built-in palettes as /console-boot.js sends
 // them: {light, dark}. The browser sets one of them on the page when
 // someone picks light or dark for themselves, so the accent colour of the
-// branding in effect (brandAccentCSS) is laid over both.
+// branding in effect is laid over both, each in the shade that reads on
+// that theme (brandAccentCSS).
 func (s *Service) BootPalettes() *Object {
 	light, dark := s.palette("light"), s.palette("dark")
 	if accent := brandAccent(property(s.GetBranding(), "colors")); accent != "" {
-		for _, shade := range accentShades(accent, false) {
+		surfaces := s.accentSurfaces()
+		for _, shade := range accentShades(accent, false, surfaces.light) {
 			light.Set(shade[0], shade[1])
 		}
-		for _, shade := range accentShades(accent, true) {
+		for _, shade := range accentShades(accent, true, surfaces.dark) {
 			dark.Set(shade[0], shade[1])
 		}
 	}
