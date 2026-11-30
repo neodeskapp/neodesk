@@ -9004,6 +9004,18 @@
    "permission": "device.view"
   },
   {
+   "name": "tickets reopen",
+   "summary": "Open a resolved or closed ticket again.",
+   "route": "POST /api/tickets/{id}/reopen",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    }
+   ],
+   "permission": "device.edit"
+  },
+  {
    "name": "tickets stats",
    "summary": "Count tickets by status and priority.",
    "route": "GET /api/tickets/stats",

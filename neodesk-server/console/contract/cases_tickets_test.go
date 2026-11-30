@@ -179,6 +179,16 @@ func init() {
 		contract.Case{Name: "update-resolve", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"status": "resolved", "device_id": "  ", "assigned_to": nil}},
 		contract.Case{Name: "update-close", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"status": "closed", "device_id": nil}},
 		contract.Case{Name: "read-own-after-close", Path: "/api/tickets/{own}"},
+		// Reopen came with the Go console: its goldens were recorded from
+		// Go (CONTRACT_RECORD_NEW). Admin resolves and closes the ticket
+		// again afterwards, so the cases after these see it as before
+		contract.Case{Name: "reopen", Method: "POST", Path: "/api/tickets/{own}/reopen", Body: map[string]any{}},
+		contract.Case{Name: "read-own-after-reopen", Path: "/api/tickets/{own}"},
+		contract.Case{Name: "reopen-again", Method: "POST", Path: "/api/tickets/{own}/reopen", Body: map[string]any{}},
+		contract.Case{Name: "reopen-missing", Method: "POST", Path: "/api/tickets/999999999/reopen", Body: map[string]any{}},
+		contract.Case{Name: "reopen-without-csrf-token", Method: "POST", Path: "/api/tickets/{own}/reopen", Body: map[string]any{}, NoCSRF: true},
+		contract.Case{Name: "reopen-resolve-again", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"status": "resolved"}, As: "admin"},
+		contract.Case{Name: "reopen-close-again", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"status": "closed"}, As: "admin"},
 		contract.Case{Name: "update-nothing", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"id": 1, "created_by": "nobody"}},
 		contract.Case{Name: "update-bad-status", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"status": "done"}},
 		contract.Case{Name: "update-bad-priority", Method: "PATCH", Path: "/api/tickets/{own}", Body: map[string]any{"priority": "urgent"}},

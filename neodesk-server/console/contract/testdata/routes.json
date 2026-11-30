@@ -903,6 +903,7 @@
   {"id":"GET /scim/v2/Groups/:id","method":"GET","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
   {"id":"PUT /scim/v2/Groups/:id","method":"PUT","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
   {"id":"PATCH /scim/v2/Groups/:id","method":"PATCH","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
-  {"id":"DELETE /scim/v2/Groups/:id","method":"DELETE","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"}
+  {"id":"DELETE /scim/v2/Groups/:id","method":"DELETE","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
+  {"id":"POST /api/tickets/:id(\\d+)/reopen","method":"POST","path":"/api/tickets/:id(\\d+)/reopen","app":"console","group":"tickets","csrf":"gate","file":"console/routes/tickets/routes.go"}
  ]
 }

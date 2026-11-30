@@ -230,9 +230,9 @@ describe('status actions', () => {
 			);
 		expect(kinds('open', '')).toEqual(['in_progress', 'resolved', 'closed', 'assign']);
 		expect(kinds('in_progress', 'me')).toEqual(['resolved', 'closed', 'unassign']);
-		expect(kinds('resolved', 'other')).toEqual(['closed', 'assign', 'unassign']);
-		expect(kinds('closed', '')).toEqual(['assign']);
-		expect(kinds('closed', '', '')).toEqual([]);
+		expect(kinds('resolved', 'other')).toEqual(['reopen', 'closed', 'assign', 'unassign']);
+		expect(kinds('closed', '')).toEqual(['reopen', 'assign']);
+		expect(kinds('closed', '', '')).toEqual(['reopen']);
 	});
 
 	test('tones and safe keys', () => {
