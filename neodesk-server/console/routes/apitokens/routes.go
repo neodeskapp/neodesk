@@ -9,6 +9,7 @@
 //	DELETE /api/panel/api-tokens/{id}         revoke (one's own; super admins any)
 //	GET    /api/users/{id}/api-tokens         an account's tokens (user.view), for the user's page
 //	DELETE /api/users/{id}/api-tokens/{tokenId}  revoke one of them (user.security, an account the caller may change)
+//	GET    /api/openapi.json                  the OpenAPI description of the API, for anyone
 //
 // Making a token needs a browser session: a token never makes another,
 // so a stolen token cannot outlive its own revocation. What a token made
@@ -47,6 +48,8 @@ func Register(d *kit.Deps) {
 	// Another account's tokens on the user's page (account.go)
 	r.Get("/api/users/{id}/api-tokens", h.accountTokens, d.RequireAuth, d.RequirePermission("user.view"))
 	r.Delete("/api/users/{id}/api-tokens/{tokenId}", h.revokeAccountToken, d.RequireAuth, d.RequirePermission("user.security"))
+	// The OpenAPI description of the API, for anyone (openapi.go)
+	r.Get("/api/openapi.json", h.spec)
 }
 
 // admin lets the four admin roles through, by the account's role: a
