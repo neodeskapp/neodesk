@@ -25,7 +25,16 @@ vi.mock('#lib/api/reports.ts', async (orig) => ({
 	listScheduleRecipients: vi.fn(async () => [
 		{ username: 'anna', has_email: true },
 		{ username: 'ben', has_email: false }
-	])
+	]),
+	listReportFields: vi.fn(async () => ({
+		fields: [
+			{ key: 'customer', label: 'Customer', type: 'text', org_id: '', restricted: false },
+			{ key: 'site', label: 'Site', type: 'text', org_id: 'acme', restricted: false },
+			{ key: 'site', label: 'Standort', type: 'text', org_id: 'globex', restricted: false }
+		],
+		types: ['devices', 'security'],
+		max_columns: 2
+	}))
 }));
 
 import * as api from '../../../src/lib/api/reports.ts';
@@ -99,7 +108,18 @@ describe('schedule values', () => {
 			time: '07:30',
 			users: ['anna'],
 			emails: ['board@example.com'],
-			format: 'csv'
+			format: 'csv',
+			fields: [],
+			groupBy: ''
+		});
+		expect(scheduleValues({ ...weekly, fields: ['customer'], group_by: 'customer' })).toMatchObject({
+			fields: ['customer'],
+			groupBy: 'customer'
+		});
+		// a new schedule starts with the device fields of the saved report
+		expect(scheduleValues(null, { fields: ['tags'], groupBy: 'customer' })).toMatchObject({
+			fields: ['tags'],
+			groupBy: 'customer'
 		});
 		expect(scheduleValues(null)).toMatchObject({
 			enabled: true,
@@ -122,6 +142,10 @@ describe('schedule values', () => {
 			time_of_day: '07:30',
 			recipients: [{ user: 'anna' }, { email: 'board@example.com' }],
 			format: 'csv'
+		});
+		expect(scheduleBody({ ...values, fields: ['customer'], groupBy: 'customer' })).toMatchObject({
+			fields: ['customer'],
+			group_by: 'customer'
 		});
 		expect(scheduleBody({ ...values, frequency: 'monthly', day: 31 })).toMatchObject({ day: 31 });
 		expect(scheduleBody({ ...values, frequency: 'monthly' })).not.toHaveProperty('weekday');
@@ -212,6 +236,49 @@ describe('Schedule section', () => {
 		]);
 		expect(await screen.findByText('Schedule saved.')).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Send now' })).toBeTruthy();
+	});
+
+	test('a schedule of a device report keeps device field columns and a grouping', async () => {
+		vi.mocked(api.getReportSchedule).mockResolvedValue(info());
+		vi.mocked(api.saveReportSchedule).mockResolvedValue(info({ schedule: { ...weekly, owner: 'admin' } }));
+		const user = userEvent.setup();
+		render(ReportSchedule, {
+			reportId: '7',
+			name: 'Fleet',
+			type: 'devices',
+			fieldDefaults: { fields: ['customer'], groupBy: '' }
+		});
+		const save = await screen.findByRole('button', { name: 'Save schedule' });
+		// the saved report's columns come first; two fields with one key are one choice
+		expect(screen.getByRole('checkbox', { name: 'Customer' })).toHaveProperty('checked', true);
+		expect(screen.getAllByRole('checkbox', { name: 'Site' })).toHaveLength(1);
+		expect(screen.queryByRole('checkbox', { name: 'Standort' })).toBeNull();
+		await user.click(screen.getByRole('checkbox', { name: 'Site' }));
+		await user.selectOptions(screen.getByLabelText(/Group devices by/), 'site');
+		await user.click(screen.getByRole('checkbox', { name: /anna/ }));
+		await user.click(save);
+		await waitFor(() => expect(api.saveReportSchedule).toHaveBeenCalledTimes(1));
+		expect(vi.mocked(api.saveReportSchedule).mock.calls[0]?.[1]).toMatchObject({
+			fields: ['customer', 'site'],
+			group_by: 'site'
+		});
+	});
+
+	test('a full list of columns says so, and a report without devices has no field picker', async () => {
+		vi.mocked(api.getReportSchedule).mockResolvedValue(info());
+		render(ReportSchedule, {
+			reportId: '7',
+			name: 'Fleet',
+			type: 'security',
+			fieldDefaults: { fields: ['customer', 'site'], groupBy: '' }
+		});
+		await screen.findByRole('button', { name: 'Save schedule' });
+		expect(screen.getByText(/the most a report shows/)).toBeTruthy();
+		cleanup();
+		// a report that lists no devices has no device fields
+		render(ReportSchedule, { reportId: '7', name: 'Tickets', type: 'tickets' });
+		await screen.findByRole('button', { name: 'Save schedule' });
+		expect(screen.queryByRole('checkbox', { name: 'Customer' })).toBeNull();
 	});
 
 	test('a failed send shows with its reason, and the time zone with the time', async () => {
