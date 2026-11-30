@@ -2818,7 +2818,12 @@
     "action_maintenance_window_started": "Fenêtre de maintenance commencée",
     "action_maintenance_window_ended": "Fenêtre de maintenance terminée",
     "action_maintenance_window_ended_early": "Fenêtre de maintenance terminée plus tôt",
-    "action_maintenance_window_extended": "Fenêtre de maintenance prolongée"
+    "action_maintenance_window_extended": "Fenêtre de maintenance prolongée",
+    "action_device_field_created": "Champ d'appareil créé",
+    "action_device_field_changed": "Champ d'appareil modifié",
+    "action_device_field_deleted": "Champ d'appareil supprimé",
+    "action_device_fields_reordered": "Champs d'appareil réordonnés",
+    "action_device_field_value_changed": "Valeur d'un champ d'appareil modifiée"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3858,7 +3863,9 @@
     "erased_account": "Compte effacé",
     "can_user_personal_data": "Peut exporter et effacer les données personnelles des utilisateurs",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Un rôle créé dans Rôles et autorisations."
+    "role_desc_custom": "Un rôle créé dans Rôles et autorisations.",
+    "can_device_fields_edit": "Peut définir les valeurs des champs d'appareil",
+    "can_device_fields_restricted": "Peut voir les champs d'appareil restreints"
   },
   "folders": {
     "title": "Dossiers",
@@ -6541,7 +6548,11 @@
     "uses_passkeys": "les paramètres de connexion par clé d'accès",
     "err_label_taken": "Un autre rôle porte ce nom.",
     "err_role_limit": "Un serveur peut avoir au plus {count} rôles personnalisés.",
-    "err_not_held": "Vous ne pouvez pas donner à un rôle une autorisation que vous n'avez pas : {name}."
+    "err_not_held": "Vous ne pouvez pas donner à un rôle une autorisation que vous n'avez pas : {name}.",
+    "perm_device_fields_edit": "Modifier les champs d'appareil",
+    "help_device_fields_edit": "Définir et effacer les valeurs des champs d'appareil, pour un ou plusieurs appareils. Avec un rôle au niveau du serveur, ou en tant que propriétaire ou administrateur d'une organisation, définir aussi ses champs.",
+    "perm_device_fields_restricted": "Voir les champs d'appareil restreints",
+    "help_device_fields_restricted": "Voir les champs marqués comme restreints, comme les prix de contrat ou les notes internes, et leurs valeurs."
   },
   "tokens": {
     "title": "Jetons d'appareil",
@@ -12834,5 +12845,36 @@
     "custom_minutes": "Minutes",
     "default_name": "Maintenance",
     "start_button": "Lancer"
+  },
+  "customfields": {
+    "err_not_found": "Ce champ d'appareil n'existe pas.",
+    "err_label_required": "Un champ a besoin d'un libellé.",
+    "err_label_too_long": "Ce libellé est trop long.",
+    "err_bad_type": "Choisissez un type de champ dans la liste.",
+    "err_help_too_long": "Ce texte d'aide est trop long.",
+    "err_choices_required": "Un champ à choix a besoin d'au moins une valeur.",
+    "err_too_many_choices": "La liste contient trop de valeurs.",
+    "err_choice_label_required": "Chaque valeur de la liste a besoin d'un libellé.",
+    "err_choice_label_separator": "Une valeur de la liste ne peut pas contenir de point-virgule.",
+    "err_choice_duplicate": "La liste contient deux fois la même valeur.",
+    "err_bad_key": "Une clé commence par une lettre minuscule, suivie de lettres minuscules, de chiffres et de tirets bas.",
+    "err_too_many_fields": "Il peut y avoir au plus {max} champs.",
+    "err_key_taken": "Un autre champ a déjà la clé {key}.",
+    "err_bad_default": "La valeur par défaut ne convient pas au champ.",
+    "err_key_fixed": "La clé d'un champ ne peut pas changer.",
+    "err_org_fixed": "Un champ ne peut pas passer à une autre organisation.",
+    "err_type_misfit": "{count} valeurs enregistrées ne conviennent pas à ce changement. Rien n'a été modifié.",
+    "err_bad_order": "L'ordre doit nommer chaque champ une seule fois.",
+    "err_value_too_long": "La valeur de {key} est trop longue.",
+    "err_value_misfit": "La valeur de {key} ne correspond pas à son type.",
+    "err_value_not_a_choice": "{key} n'a pas cette valeur dans sa liste.",
+    "err_unknown_field": "Aucun champ d'appareil n'a la clé {key}.",
+    "err_bad_filter": "Ce filtre de champ n'est pas valide.",
+    "err_has_values": "{count} appareils ont une valeur dans ce champ. Confirmez pour les supprimer aussi.",
+    "err_device_not_found": "Cet appareil n'existe pas : {key}.",
+    "err_bad_body": "La requête n'est pas valide.",
+    "err_required": "{key} est obligatoire et ne peut pas être vidé.",
+    "err_unknown_org": "Cette organisation n'existe pas.",
+    "err_too_many_devices": "Trop d'appareils pour une seule modification."
   }
 }

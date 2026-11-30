@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Finestra di manutenzione iniziata",
     "action_maintenance_window_ended": "Finestra di manutenzione terminata",
     "action_maintenance_window_ended_early": "Finestra di manutenzione terminata in anticipo",
-    "action_maintenance_window_extended": "Finestra di manutenzione prolungata"
+    "action_maintenance_window_extended": "Finestra di manutenzione prolungata",
+    "action_device_field_created": "Campo dispositivo creato",
+    "action_device_field_changed": "Campo dispositivo modificato",
+    "action_device_field_deleted": "Campo dispositivo eliminato",
+    "action_device_fields_reordered": "Campi dispositivo riordinati",
+    "action_device_field_value_changed": "Valore di un campo dispositivo modificato"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Account cancellato",
     "can_user_personal_data": "Può esportare e cancellare i dati personali degli utenti",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Un ruolo creato in Ruoli e autorizzazioni."
+    "role_desc_custom": "Un ruolo creato in Ruoli e autorizzazioni.",
+    "can_device_fields_edit": "Può impostare i valori dei campi dispositivo",
+    "can_device_fields_restricted": "Può vedere i campi dispositivo riservati"
   },
   "folders": {
     "title": "Cartelle",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "le impostazioni di accesso con passkey",
     "err_label_taken": "Un altro ruolo ha questo nome.",
     "err_role_limit": "Un server può avere al massimo {count} ruoli personalizzati.",
-    "err_not_held": "Non puoi dare a un ruolo un'autorizzazione che non hai: {name}."
+    "err_not_held": "Non puoi dare a un ruolo un'autorizzazione che non hai: {name}.",
+    "perm_device_fields_edit": "Modificare i campi dispositivo",
+    "help_device_fields_edit": "Impostare e cancellare i valori dei campi dispositivo, su uno o più dispositivi. Con un ruolo a livello di server, o come proprietario o amministratore di un'organizzazione, anche definirne i campi.",
+    "perm_device_fields_restricted": "Vedere i campi dispositivo riservati",
+    "help_device_fields_restricted": "Vedere i campi contrassegnati come riservati, come prezzi di contratto o note interne, e i loro valori."
   },
   "notifications": {
     "title": "Notifiche",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minuti",
     "default_name": "Manutenzione",
     "start_button": "Avvia"
+  },
+  "customfields": {
+    "err_not_found": "Questo campo dispositivo non esiste.",
+    "err_label_required": "Un campo ha bisogno di un'etichetta.",
+    "err_label_too_long": "L'etichetta è troppo lunga.",
+    "err_bad_type": "Scegli un tipo di campo dall'elenco.",
+    "err_help_too_long": "Il testo di aiuto è troppo lungo.",
+    "err_choices_required": "Un campo a scelta ha bisogno di almeno un valore.",
+    "err_too_many_choices": "L'elenco ha troppi valori.",
+    "err_choice_label_required": "Ogni valore dell'elenco ha bisogno di un'etichetta.",
+    "err_choice_label_separator": "Un valore dell'elenco non può contenere un punto e virgola.",
+    "err_choice_duplicate": "L'elenco contiene due volte lo stesso valore.",
+    "err_bad_key": "Una chiave inizia con una lettera minuscola, seguita da lettere minuscole, cifre e trattini bassi.",
+    "err_too_many_fields": "Possono esserci al massimo {max} campi.",
+    "err_key_taken": "Un altro campo ha già la chiave {key}.",
+    "err_bad_default": "Il valore predefinito non è adatto al campo.",
+    "err_key_fixed": "La chiave di un campo non può cambiare.",
+    "err_org_fixed": "Un campo non può passare a un'altra organizzazione.",
+    "err_type_misfit": "{count} valori salvati non sono adatti a questa modifica. Non è cambiato nulla.",
+    "err_bad_order": "L'ordine deve nominare ogni campo una volta.",
+    "err_value_too_long": "Il valore di {key} è troppo lungo.",
+    "err_value_misfit": "Il valore di {key} non corrisponde al suo tipo.",
+    "err_value_not_a_choice": "{key} non ha questo valore nel suo elenco.",
+    "err_unknown_field": "Nessun campo dispositivo ha la chiave {key}.",
+    "err_bad_filter": "Questo filtro di campo non è valido.",
+    "err_has_values": "{count} dispositivi hanno un valore in questo campo. Conferma per eliminarli insieme.",
+    "err_device_not_found": "Questo dispositivo non esiste: {key}.",
+    "err_bad_body": "La richiesta non è valida.",
+    "err_required": "{key} è obbligatorio e non può essere svuotato.",
+    "err_unknown_org": "Questa organizzazione non esiste.",
+    "err_too_many_devices": "Troppi dispositivi per una sola modifica."
   }
 }

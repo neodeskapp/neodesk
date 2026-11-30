@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Fereastră de mentenanță începută",
     "action_maintenance_window_ended": "Fereastră de mentenanță încheiată",
     "action_maintenance_window_ended_early": "Fereastră de mentenanță încheiată mai devreme",
-    "action_maintenance_window_extended": "Fereastră de mentenanță prelungită"
+    "action_maintenance_window_extended": "Fereastră de mentenanță prelungită",
+    "action_device_field_created": "Câmp de dispozitiv creat",
+    "action_device_field_changed": "Câmp de dispozitiv modificat",
+    "action_device_field_deleted": "Câmp de dispozitiv șters",
+    "action_device_fields_reordered": "Câmpuri de dispozitiv reordonate",
+    "action_device_field_value_changed": "Valoarea unui câmp de dispozitiv modificată"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Cont șters",
     "can_user_personal_data": "Poate exporta și șterge datele personale ale utilizatorilor",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Un rol creat în Roluri și permisiuni."
+    "role_desc_custom": "Un rol creat în Roluri și permisiuni.",
+    "can_device_fields_edit": "Poate seta valorile câmpurilor de dispozitiv",
+    "can_device_fields_restricted": "Poate vedea câmpurile de dispozitiv restricționate"
   },
   "folders": {
     "title": "Foldere",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "setările de autentificare cu cheie de acces",
     "err_label_taken": "Alt rol are acest nume.",
     "err_role_limit": "Un server poate avea cel mult {count} roluri proprii.",
-    "err_not_held": "Nu puteți da unui rol o permisiune pe care nu o aveți: {name}."
+    "err_not_held": "Nu puteți da unui rol o permisiune pe care nu o aveți: {name}.",
+    "perm_device_fields_edit": "Editare câmpuri de dispozitiv",
+    "help_device_fields_edit": "Setarea și golirea valorilor câmpurilor de dispozitiv, pentru unul sau mai multe dispozitive. Cu un rol la nivel de server, sau ca proprietar ori administrator al unei organizații, și definirea câmpurilor ei.",
+    "perm_device_fields_restricted": "Vizualizare câmpuri de dispozitiv restricționate",
+    "help_device_fields_restricted": "Vezi câmpurile marcate ca restricționate, cum ar fi prețuri de contract sau note interne, și valorile lor."
   },
   "notifications": {
     "title": "Notificări",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Minute",
     "default_name": "Mentenanță",
     "start_button": "Porniți"
+  },
+  "customfields": {
+    "err_not_found": "Acest câmp de dispozitiv nu există.",
+    "err_label_required": "Un câmp are nevoie de o etichetă.",
+    "err_label_too_long": "Eticheta este prea lungă.",
+    "err_bad_type": "Alege un tip de câmp din listă.",
+    "err_help_too_long": "Textul de ajutor este prea lung.",
+    "err_choices_required": "Un câmp de selecție are nevoie de cel puțin o valoare.",
+    "err_too_many_choices": "Lista are prea multe valori.",
+    "err_choice_label_required": "Fiecare valoare din listă are nevoie de o etichetă.",
+    "err_choice_label_separator": "O valoare din listă nu poate conține punct și virgulă.",
+    "err_choice_duplicate": "Lista conține aceeași valoare de două ori.",
+    "err_bad_key": "O cheie începe cu o literă mică, urmată de litere mici, cifre și liniuțe de subliniere.",
+    "err_too_many_fields": "Pot exista cel mult {max} câmpuri.",
+    "err_key_taken": "Alt câmp are deja cheia {key}.",
+    "err_bad_default": "Valoarea implicită nu se potrivește câmpului.",
+    "err_key_fixed": "Cheia unui câmp nu se poate schimba.",
+    "err_org_fixed": "Un câmp nu se poate muta la altă organizație.",
+    "err_type_misfit": "{count} valori salvate nu se potrivesc acestei modificări. Nu s-a schimbat nimic.",
+    "err_bad_order": "Ordinea trebuie să numească fiecare câmp o dată.",
+    "err_value_too_long": "Valoarea lui {key} este prea lungă.",
+    "err_value_misfit": "Valoarea lui {key} nu se potrivește tipului său.",
+    "err_value_not_a_choice": "{key} nu are această valoare în lista sa.",
+    "err_unknown_field": "Niciun câmp de dispozitiv nu are cheia {key}.",
+    "err_bad_filter": "Acest filtru de câmp nu este valid.",
+    "err_has_values": "{count} dispozitive au o valoare în acest câmp. Confirmă pentru a le șterge și pe ele.",
+    "err_device_not_found": "Acest dispozitiv nu există: {key}.",
+    "err_bad_body": "Cererea nu este validă.",
+    "err_required": "{key} este obligatoriu și nu poate fi golit.",
+    "err_unknown_org": "Această organizație nu există.",
+    "err_too_many_devices": "Prea multe dispozitive pentru o singură modificare."
   }
 }

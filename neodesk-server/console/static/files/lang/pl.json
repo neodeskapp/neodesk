@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Rozpoczęto okno serwisowe",
     "action_maintenance_window_ended": "Zakończono okno serwisowe",
     "action_maintenance_window_ended_early": "Okno serwisowe zakończono wcześniej",
-    "action_maintenance_window_extended": "Przedłużono okno serwisowe"
+    "action_maintenance_window_extended": "Przedłużono okno serwisowe",
+    "action_device_field_created": "Utworzono pole urządzenia",
+    "action_device_field_changed": "Zmieniono pole urządzenia",
+    "action_device_field_deleted": "Usunięto pole urządzenia",
+    "action_device_fields_reordered": "Zmieniono kolejność pól urządzeń",
+    "action_device_field_value_changed": "Zmieniono wartość pola urządzenia"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3854,7 +3859,9 @@
     "erased_account": "Usunięte konto",
     "can_user_personal_data": "Może eksportować i usuwać dane osobowe użytkowników",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Rola utworzona w Role i uprawnienia."
+    "role_desc_custom": "Rola utworzona w Role i uprawnienia.",
+    "can_device_fields_edit": "Może ustawiać wartości pól urządzeń",
+    "can_device_fields_restricted": "Może widzieć pola urządzeń z ograniczeniem"
   },
   "folders": {
     "title": "Foldery",
@@ -6537,7 +6544,11 @@
     "uses_passkeys": "ustawienia logowania kluczem dostępu",
     "err_label_taken": "Inna rola ma tę nazwę.",
     "err_role_limit": "Serwer może mieć najwyżej {count} własnych ról.",
-    "err_not_held": "Nie możesz dać roli uprawnienia, którego sam nie masz: {name}."
+    "err_not_held": "Nie możesz dać roli uprawnienia, którego sam nie masz: {name}.",
+    "perm_device_fields_edit": "Edytowanie pól urządzeń",
+    "help_device_fields_edit": "Ustawianie i czyszczenie wartości pól urządzeń, dla jednego lub wielu urządzeń. Z rolą na poziomie serwera albo jako właściciel lub administrator organizacji także definiowanie jej pól.",
+    "perm_device_fields_restricted": "Widok pól urządzeń z ograniczeniem",
+    "help_device_fields_restricted": "Widzieć pola oznaczone jako ograniczone, na przykład ceny umów lub notatki wewnętrzne, i ich wartości."
   },
   "tokens": {
     "title": "Tokeny urządzeń",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minuty",
     "default_name": "Konserwacja",
     "start_button": "Rozpocznij"
+  },
+  "customfields": {
+    "err_not_found": "To pole urządzenia nie istnieje.",
+    "err_label_required": "Pole potrzebuje etykiety.",
+    "err_label_too_long": "Ta etykieta jest za długa.",
+    "err_bad_type": "Wybierz typ pola z listy.",
+    "err_help_too_long": "Ten tekst pomocy jest za długi.",
+    "err_choices_required": "Pole wyboru potrzebuje co najmniej jednej wartości.",
+    "err_too_many_choices": "Lista ma za dużo wartości.",
+    "err_choice_label_required": "Każda wartość listy potrzebuje etykiety.",
+    "err_choice_label_separator": "Wartość listy nie może zawierać średnika.",
+    "err_choice_duplicate": "Lista zawiera tę samą wartość dwa razy.",
+    "err_bad_key": "Klucz zaczyna się od małej litery, po której następują małe litery, cyfry i podkreślenia.",
+    "err_too_many_fields": "Może być najwyżej {max} pól.",
+    "err_key_taken": "Inne pole ma już klucz {key}.",
+    "err_bad_default": "Wartość domyślna nie pasuje do pola.",
+    "err_key_fixed": "Klucza pola nie można zmienić.",
+    "err_org_fixed": "Pole nie może przejść do innej organizacji.",
+    "err_type_misfit": "{count} zapisanych wartości nie pasuje do tej zmiany. Nic nie zostało zmienione.",
+    "err_bad_order": "Kolejność musi wymieniać każde pole raz.",
+    "err_value_too_long": "Wartość {key} jest za długa.",
+    "err_value_misfit": "Wartość {key} nie pasuje do jego typu.",
+    "err_value_not_a_choice": "{key} nie ma takiej wartości na swojej liście.",
+    "err_unknown_field": "Żadne pole urządzenia nie ma klucza {key}.",
+    "err_bad_filter": "Ten filtr pola jest nieprawidłowy.",
+    "err_has_values": "{count} urządzeń ma wartość w tym polu. Potwierdź, aby je też usunąć.",
+    "err_device_not_found": "To urządzenie nie istnieje: {key}.",
+    "err_bad_body": "Żądanie jest nieprawidłowe.",
+    "err_required": "{key} jest wymagane i nie można go wyczyścić.",
+    "err_unknown_org": "Ta organizacja nie istnieje.",
+    "err_too_many_devices": "Za dużo urządzeń na jedną zmianę."
   }
 }

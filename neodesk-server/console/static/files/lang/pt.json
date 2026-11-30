@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Janela de manutenção iniciada",
     "action_maintenance_window_ended": "Janela de manutenção encerrada",
     "action_maintenance_window_ended_early": "Janela de manutenção encerrada antes do previsto",
-    "action_maintenance_window_extended": "Janela de manutenção prorrogada"
+    "action_maintenance_window_extended": "Janela de manutenção prorrogada",
+    "action_device_field_created": "Campo de dispositivo criado",
+    "action_device_field_changed": "Campo de dispositivo alterado",
+    "action_device_field_deleted": "Campo de dispositivo excluído",
+    "action_device_fields_reordered": "Campos de dispositivo reordenados",
+    "action_device_field_value_changed": "Valor de um campo de dispositivo alterado"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Conta apagada",
     "can_user_personal_data": "Pode exportar e apagar os dados pessoais dos utilizadores",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Uma função criada em Funções e permissões."
+    "role_desc_custom": "Uma função criada em Funções e permissões.",
+    "can_device_fields_edit": "Pode definir os valores dos campos de dispositivo",
+    "can_device_fields_restricted": "Pode ver os campos de dispositivo restritos"
   },
   "folders": {
     "title": "Pastas",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "as configurações de início de sessão com chave de acesso",
     "err_label_taken": "Outra função tem este nome.",
     "err_role_limit": "Um servidor pode ter no máximo {count} funções personalizadas.",
-    "err_not_held": "Não pode dar a uma função uma permissão que você não tem: {name}."
+    "err_not_held": "Não pode dar a uma função uma permissão que você não tem: {name}.",
+    "perm_device_fields_edit": "Editar campos de dispositivo",
+    "help_device_fields_edit": "Definir e limpar os valores dos campos de dispositivo, em um ou vários dispositivos. Com uma função de nível de servidor, ou como proprietário ou administrador de uma organização, também definir os seus campos.",
+    "perm_device_fields_restricted": "Ver campos de dispositivo restritos",
+    "help_device_fields_restricted": "Ver os campos marcados como restritos, como preços de contrato ou notas internas, e os seus valores."
   },
   "notifications": {
     "title": "Notificações",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minutos",
     "default_name": "Manutenção",
     "start_button": "Iniciar"
+  },
+  "customfields": {
+    "err_not_found": "Este campo de dispositivo não existe.",
+    "err_label_required": "Um campo precisa de um rótulo.",
+    "err_label_too_long": "O rótulo é longo demais.",
+    "err_bad_type": "Escolha um tipo de campo da lista.",
+    "err_help_too_long": "O texto de ajuda é longo demais.",
+    "err_choices_required": "Um campo de escolha precisa de pelo menos um valor.",
+    "err_too_many_choices": "A lista tem valores demais.",
+    "err_choice_label_required": "Cada valor da lista precisa de um rótulo.",
+    "err_choice_label_separator": "Um valor da lista não pode conter ponto e vírgula.",
+    "err_choice_duplicate": "A lista tem o mesmo valor duas vezes.",
+    "err_bad_key": "Uma chave começa com uma letra minúscula, seguida de letras minúsculas, dígitos e sublinhados.",
+    "err_too_many_fields": "Pode haver no máximo {max} campos.",
+    "err_key_taken": "Outro campo já tem a chave {key}.",
+    "err_bad_default": "O valor padrão não serve para o campo.",
+    "err_key_fixed": "A chave de um campo não pode mudar.",
+    "err_org_fixed": "Um campo não pode mudar para outra organização.",
+    "err_type_misfit": "{count} valores salvos não servem para esta alteração. Nada foi alterado.",
+    "err_bad_order": "A ordem deve nomear cada campo uma vez.",
+    "err_value_too_long": "O valor de {key} é longo demais.",
+    "err_value_misfit": "O valor de {key} não corresponde ao seu tipo.",
+    "err_value_not_a_choice": "{key} não tem esse valor na sua lista.",
+    "err_unknown_field": "Nenhum campo de dispositivo tem a chave {key}.",
+    "err_bad_filter": "Esse filtro de campo não é válido.",
+    "err_has_values": "{count} dispositivos têm um valor neste campo. Confirme para excluí-los também.",
+    "err_device_not_found": "Este dispositivo não existe: {key}.",
+    "err_bad_body": "A solicitação não é válida.",
+    "err_required": "{key} é obrigatório e não pode ser esvaziado.",
+    "err_unknown_org": "Esta organização não existe.",
+    "err_too_many_devices": "Dispositivos demais para uma só alteração."
   }
 }

@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "ช่วงบำรุงรักษาเริ่มแล้ว",
     "action_maintenance_window_ended": "ช่วงบำรุงรักษาสิ้นสุดแล้ว",
     "action_maintenance_window_ended_early": "จบช่วงบำรุงรักษาก่อนกำหนด",
-    "action_maintenance_window_extended": "ขยายช่วงบำรุงรักษาแล้ว"
+    "action_maintenance_window_extended": "ขยายช่วงบำรุงรักษาแล้ว",
+    "action_device_field_created": "สร้างฟิลด์อุปกรณ์แล้ว",
+    "action_device_field_changed": "เปลี่ยนฟิลด์อุปกรณ์แล้ว",
+    "action_device_field_deleted": "ลบฟิลด์อุปกรณ์แล้ว",
+    "action_device_fields_reordered": "จัดลำดับฟิลด์อุปกรณ์ใหม่แล้ว",
+    "action_device_field_value_changed": "เปลี่ยนค่าฟิลด์อุปกรณ์แล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "บัญชีที่ถูกลบ",
     "can_user_personal_data": "ส่งออกและลบข้อมูลส่วนบุคคลของผู้ใช้ได้",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "บทบาทที่สร้างในบทบาทและสิทธิ์"
+    "role_desc_custom": "บทบาทที่สร้างในบทบาทและสิทธิ์",
+    "can_device_fields_edit": "ตั้งค่าฟิลด์อุปกรณ์ได้",
+    "can_device_fields_restricted": "ดูฟิลด์อุปกรณ์ที่จำกัดได้"
   },
   "folders": {
     "title": "โฟลเดอร์",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "การตั้งค่าการลงชื่อเข้าใช้ด้วยพาสคีย์",
     "err_label_taken": "มีบทบาทอื่นใช้ชื่อนี้แล้ว",
     "err_role_limit": "เซิร์ฟเวอร์มีบทบาทที่กำหนดเองได้สูงสุด {count} บทบาท",
-    "err_not_held": "คุณไม่สามารถให้สิทธิ์ที่คุณไม่มีแก่บทบาทได้: {name}"
+    "err_not_held": "คุณไม่สามารถให้สิทธิ์ที่คุณไม่มีแก่บทบาทได้: {name}",
+    "perm_device_fields_edit": "แก้ไขฟิลด์อุปกรณ์",
+    "help_device_fields_edit": "ตั้งค่าและล้างค่าฟิลด์อุปกรณ์ บนอุปกรณ์เครื่องเดียวหรือหลายเครื่อง เมื่อมีบทบาทระดับเซิร์ฟเวอร์ หรือเป็นเจ้าของหรือผู้ดูแลขององค์กร ยังกำหนดฟิลด์ขององค์กรได้ด้วย",
+    "perm_device_fields_restricted": "ดูฟิลด์อุปกรณ์ที่จำกัด",
+    "help_device_fields_restricted": "ดูฟิลด์ที่ทำเครื่องหมายว่าจำกัด เช่น ราคาสัญญาหรือบันทึกภายใน และค่าของฟิลด์เหล่านั้น"
   },
   "notifications": {
     "title": "การแจ้งเตือน",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "นาที",
     "default_name": "การบำรุงรักษา",
     "start_button": "เริ่ม"
+  },
+  "customfields": {
+    "err_not_found": "ไม่มีฟิลด์อุปกรณ์นี้",
+    "err_label_required": "ฟิลด์ต้องมีป้ายกำกับ",
+    "err_label_too_long": "ป้ายกำกับยาวเกินไป",
+    "err_bad_type": "เลือกประเภทฟิลด์จากรายการ",
+    "err_help_too_long": "ข้อความช่วยเหลือยาวเกินไป",
+    "err_choices_required": "ฟิลด์ตัวเลือกต้องมีอย่างน้อยหนึ่งค่า",
+    "err_too_many_choices": "รายการมีค่ามากเกินไป",
+    "err_choice_label_required": "ทุกค่าในรายการต้องมีป้ายกำกับ",
+    "err_choice_label_separator": "ค่าในรายการต้องไม่มีเครื่องหมายอัฒภาค",
+    "err_choice_duplicate": "รายการมีค่าเดียวกันสองครั้ง",
+    "err_bad_key": "คีย์ขึ้นต้นด้วยตัวพิมพ์เล็ก ตามด้วยตัวพิมพ์เล็ก ตัวเลข และขีดล่าง",
+    "err_too_many_fields": "มีฟิลด์ได้ไม่เกิน {max} ฟิลด์",
+    "err_key_taken": "มีฟิลด์อื่นใช้คีย์ {key} อยู่แล้ว",
+    "err_bad_default": "ค่าเริ่มต้นไม่เข้ากับฟิลด์",
+    "err_key_fixed": "เปลี่ยนคีย์ของฟิลด์ไม่ได้",
+    "err_org_fixed": "ย้ายฟิลด์ไปยังองค์กรอื่นไม่ได้",
+    "err_type_misfit": "ค่าที่บันทึกไว้ {count} ค่าไม่เข้ากับการเปลี่ยนแปลงนี้ ไม่มีการเปลี่ยนแปลงใด",
+    "err_bad_order": "ลำดับต้องระบุทุกฟิลด์หนึ่งครั้ง",
+    "err_value_too_long": "ค่าของ {key} ยาวเกินไป",
+    "err_value_misfit": "ค่าของ {key} ไม่ตรงกับประเภท",
+    "err_value_not_a_choice": "{key} ไม่มีค่านี้ในรายการ",
+    "err_unknown_field": "ไม่มีฟิลด์อุปกรณ์ที่ใช้คีย์ {key}",
+    "err_bad_filter": "ตัวกรองฟิลด์นี้ไม่ถูกต้อง",
+    "err_has_values": "อุปกรณ์ {count} เครื่องมีค่าในฟิลด์นี้ ยืนยันเพื่อลบค่าเหล่านั้นด้วย",
+    "err_device_not_found": "ไม่มีอุปกรณ์นี้: {key}",
+    "err_bad_body": "คำขอไม่ถูกต้อง",
+    "err_required": "{key} เป็นฟิลด์บังคับและล้างค่าไม่ได้",
+    "err_unknown_org": "ไม่มีองค์กรนี้",
+    "err_too_many_devices": "อุปกรณ์มากเกินไปสำหรับการเปลี่ยนแปลงครั้งเดียว"
   }
 }

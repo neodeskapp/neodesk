@@ -2821,7 +2821,12 @@
     "action_maintenance_window_started": "بدأت نافذة صيانة",
     "action_maintenance_window_ended": "انتهت نافذة صيانة",
     "action_maintenance_window_ended_early": "أُنهيت نافذة صيانة مبكرًا",
-    "action_maintenance_window_extended": "تم تمديد نافذة صيانة"
+    "action_maintenance_window_extended": "تم تمديد نافذة صيانة",
+    "action_device_field_created": "تم إنشاء حقل جهاز",
+    "action_device_field_changed": "تم تغيير حقل جهاز",
+    "action_device_field_deleted": "تم حذف حقل جهاز",
+    "action_device_fields_reordered": "تمت إعادة ترتيب حقول الأجهزة",
+    "action_device_field_value_changed": "تم تغيير قيمة حقل جهاز"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3844,7 +3849,9 @@
     "erased_account": "حساب ممحو",
     "can_user_personal_data": "يمكنه تصدير البيانات الشخصية للمستخدمين ومحوها",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "دور أُنشئ في الأدوار والصلاحيات."
+    "role_desc_custom": "دور أُنشئ في الأدوار والصلاحيات.",
+    "can_device_fields_edit": "يمكنه تعيين قيم حقول الأجهزة",
+    "can_device_fields_restricted": "يمكنه رؤية حقول الأجهزة المقيّدة"
   },
   "folders": {
     "title": "المجلدات",
@@ -9091,7 +9098,11 @@
     "uses_passkeys": "إعدادات تسجيل الدخول بمفتاح المرور",
     "err_label_taken": "دور آخر يحمل هذا الاسم.",
     "err_role_limit": "يمكن أن يكون للخادم {count} دورًا مخصصًا على الأكثر.",
-    "err_not_held": "لا يمكنك منح دور صلاحية لا تملكها: {name}."
+    "err_not_held": "لا يمكنك منح دور صلاحية لا تملكها: {name}.",
+    "perm_device_fields_edit": "تعديل حقول الأجهزة",
+    "help_device_fields_edit": "تعيين قيم حقول الأجهزة ومسحها، لجهاز واحد أو لأجهزة كثيرة. مع دور على مستوى الخادم، أو كمالك أو مسؤول لمؤسسة، تحديد حقولها أيضًا.",
+    "perm_device_fields_restricted": "عرض حقول الأجهزة المقيّدة",
+    "help_device_fields_restricted": "عرض الحقول المعلّمة كمقيّدة، مثل أسعار العقود أو الملاحظات الداخلية، وقيمها."
   },
   "notifications": {
     "title": "إشعارات",
@@ -12837,5 +12848,36 @@
     "custom_minutes": "الدقائق",
     "default_name": "صيانة",
     "start_button": "بدء"
+  },
+  "customfields": {
+    "err_not_found": "حقل الجهاز هذا غير موجود.",
+    "err_label_required": "يحتاج الحقل إلى تسمية.",
+    "err_label_too_long": "التسمية طويلة جدًا.",
+    "err_bad_type": "اختر نوع حقل من القائمة.",
+    "err_help_too_long": "نص المساعدة طويل جدًا.",
+    "err_choices_required": "يحتاج حقل الاختيار إلى قيمة واحدة على الأقل.",
+    "err_too_many_choices": "القائمة فيها قيم كثيرة جدًا.",
+    "err_choice_label_required": "تحتاج كل قيمة في القائمة إلى تسمية.",
+    "err_choice_label_separator": "لا يمكن أن تحتوي قيمة في القائمة على فاصلة منقوطة.",
+    "err_choice_duplicate": "القائمة تحتوي على القيمة نفسها مرتين.",
+    "err_bad_key": "يبدأ المفتاح بحرف صغير، تليه حروف صغيرة وأرقام وشرطات سفلية.",
+    "err_too_many_fields": "يمكن أن يكون هناك {max} حقلًا على الأكثر.",
+    "err_key_taken": "حقل آخر يستخدم المفتاح {key} بالفعل.",
+    "err_bad_default": "القيمة الافتراضية لا تناسب الحقل.",
+    "err_key_fixed": "لا يمكن تغيير مفتاح الحقل.",
+    "err_org_fixed": "لا يمكن نقل الحقل إلى مؤسسة أخرى.",
+    "err_type_misfit": "{count} من القيم المحفوظة لا تناسب هذا التغيير. لم يتغير شيء.",
+    "err_bad_order": "يجب أن يذكر الترتيب كل حقل مرة واحدة.",
+    "err_value_too_long": "قيمة {key} طويلة جدًا.",
+    "err_value_misfit": "قيمة {key} لا تناسب نوعه.",
+    "err_value_not_a_choice": "لا توجد هذه القيمة في قائمة {key}.",
+    "err_unknown_field": "لا يوجد حقل جهاز بالمفتاح {key}.",
+    "err_bad_filter": "عامل تصفية الحقل هذا غير صالح.",
+    "err_has_values": "لدى {count} من الأجهزة قيمة في هذا الحقل. أكّد لحذفها أيضًا.",
+    "err_device_not_found": "هذا الجهاز غير موجود: {key}.",
+    "err_bad_body": "الطلب غير صالح.",
+    "err_required": "{key} مطلوب ولا يمكن إفراغه.",
+    "err_unknown_org": "هذه المؤسسة غير موجودة.",
+    "err_too_many_devices": "أجهزة كثيرة جدًا لتغيير واحد."
   }
 }

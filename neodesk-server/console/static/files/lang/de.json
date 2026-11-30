@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Wartungsfenster begonnen",
     "action_maintenance_window_ended": "Wartungsfenster beendet",
     "action_maintenance_window_ended_early": "Wartungsfenster vorzeitig beendet",
-    "action_maintenance_window_extended": "Wartungsfenster verlängert"
+    "action_maintenance_window_extended": "Wartungsfenster verlängert",
+    "action_device_field_created": "Gerätefeld erstellt",
+    "action_device_field_changed": "Gerätefeld geändert",
+    "action_device_field_deleted": "Gerätefeld gelöscht",
+    "action_device_fields_reordered": "Gerätefelder neu sortiert",
+    "action_device_field_value_changed": "Wert eines Gerätefelds geändert"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Gelöschtes Konto",
     "can_user_personal_data": "Kann personenbezogene Daten von Benutzern exportieren und löschen",
     "page_erase_consequence": "Das Konto wird gelöscht, und der Name der Person wird aus den Einträgen entfernt, die bleiben. Gesperrte Aufzeichnungen (Legal Hold) verhindern das.",
-    "role_desc_custom": "Eine unter Rollen und Berechtigungen erstellte Rolle."
+    "role_desc_custom": "Eine unter Rollen und Berechtigungen erstellte Rolle.",
+    "can_device_fields_edit": "Kann Werte von Gerätefeldern setzen",
+    "can_device_fields_restricted": "Kann eingeschränkte Gerätefelder sehen"
   },
   "folders": {
     "title": "Ordner",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "den Einstellungen zur Passkey-Anmeldung",
     "err_label_taken": "Eine andere Rolle hat diesen Namen.",
     "err_role_limit": "Ein Server kann höchstens {count} eigene Rollen haben.",
-    "err_not_held": "Du kannst einer Rolle keine Berechtigung geben, die du selbst nicht hast: {name}."
+    "err_not_held": "Du kannst einer Rolle keine Berechtigung geben, die du selbst nicht hast: {name}.",
+    "perm_device_fields_edit": "Gerätefelder bearbeiten",
+    "help_device_fields_edit": "Werte von Gerätefeldern setzen und leeren, für ein Gerät oder viele. Mit einer Rolle auf Serverebene oder als Inhaber oder Admin einer Organisation auch deren Felder festlegen.",
+    "perm_device_fields_restricted": "Eingeschränkte Gerätefelder sehen",
+    "help_device_fields_restricted": "Felder sehen, die als eingeschränkt markiert sind, etwa Vertragspreise oder interne Notizen, und ihre Werte."
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minuten",
     "default_name": "Wartung",
     "start_button": "Starten"
+  },
+  "customfields": {
+    "err_not_found": "Dieses Gerätefeld gibt es nicht.",
+    "err_label_required": "Ein Feld braucht eine Bezeichnung.",
+    "err_label_too_long": "Die Bezeichnung ist zu lang.",
+    "err_bad_type": "Wähle einen Feldtyp aus der Liste.",
+    "err_help_too_long": "Der Hilfetext ist zu lang.",
+    "err_choices_required": "Ein Auswahlfeld braucht mindestens einen Wert.",
+    "err_too_many_choices": "Die Liste hat zu viele Werte.",
+    "err_choice_label_required": "Jeder Wert der Liste braucht eine Bezeichnung.",
+    "err_choice_label_separator": "Ein Wert der Liste darf kein Semikolon enthalten.",
+    "err_choice_duplicate": "Die Liste enthält denselben Wert zweimal.",
+    "err_bad_key": "Ein Schlüssel beginnt mit einem Kleinbuchstaben, danach folgen Kleinbuchstaben, Ziffern und Unterstriche.",
+    "err_too_many_fields": "Es kann höchstens {max} Felder geben.",
+    "err_key_taken": "Ein anderes Feld hat schon den Schlüssel {key}.",
+    "err_bad_default": "Der Standardwert passt nicht zum Feld.",
+    "err_key_fixed": "Der Schlüssel eines Felds lässt sich nicht ändern.",
+    "err_org_fixed": "Ein Feld kann nicht in eine andere Organisation wechseln.",
+    "err_type_misfit": "{count} gespeicherte Werte passen nicht zu dieser Änderung. Es wurde nichts geändert.",
+    "err_bad_order": "Die Reihenfolge muss jedes Feld genau einmal nennen.",
+    "err_value_too_long": "Der Wert von {key} ist zu lang.",
+    "err_value_misfit": "Der Wert von {key} passt nicht zu seinem Typ.",
+    "err_value_not_a_choice": "{key} hat diesen Wert nicht in seiner Liste.",
+    "err_unknown_field": "Kein Gerätefeld hat den Schlüssel {key}.",
+    "err_bad_filter": "Dieser Feldfilter ist ungültig.",
+    "err_has_values": "{count} Geräte haben einen Wert in diesem Feld. Bestätige, um sie mitzulöschen.",
+    "err_device_not_found": "Dieses Gerät gibt es nicht: {key}.",
+    "err_bad_body": "Die Anfrage ist ungültig.",
+    "err_required": "{key} ist ein Pflichtfeld und kann nicht geleert werden.",
+    "err_unknown_org": "Diese Organisation gibt es nicht.",
+    "err_too_many_devices": "Zu viele Geräte für eine Änderung."
   }
 }

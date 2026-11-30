@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "维护窗口已开始",
     "action_maintenance_window_ended": "维护窗口已结束",
     "action_maintenance_window_ended_early": "维护窗口已提前结束",
-    "action_maintenance_window_extended": "已延长维护窗口"
+    "action_maintenance_window_extended": "已延长维护窗口",
+    "action_device_field_created": "已创建设备字段",
+    "action_device_field_changed": "已更改设备字段",
+    "action_device_field_deleted": "已删除设备字段",
+    "action_device_fields_reordered": "已重新排序设备字段",
+    "action_device_field_value_changed": "已更改设备字段值"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "已删除的账户",
     "can_user_personal_data": "可以导出和删除用户的个人数据",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "在“角色与权限”中创建的角色。"
+    "role_desc_custom": "在“角色与权限”中创建的角色。",
+    "can_device_fields_edit": "可以设置设备字段的值",
+    "can_device_fields_restricted": "可以查看受限设备字段"
   },
   "folders": {
     "title": "文件夹",
@@ -6520,7 +6527,11 @@
     "uses_passkeys": "通行密钥登录设置",
     "err_label_taken": "另一个角色已使用此名称。",
     "err_role_limit": "一台服务器最多可有 {count} 个自定义角色。",
-    "err_not_held": "您不能给角色一个您自己没有的权限：{name}。"
+    "err_not_held": "您不能给角色一个您自己没有的权限：{name}。",
+    "perm_device_fields_edit": "编辑设备字段",
+    "help_device_fields_edit": "为一台或多台设备设置和清除设备字段的值。拥有服务器级角色，或作为组织的所有者或管理员时，还可定义其字段。",
+    "perm_device_fields_restricted": "查看受限设备字段",
+    "help_device_fields_restricted": "查看标记为受限的字段（如合同价格或内部备注）及其值。"
   },
   "tokens": {
     "title": "设备令牌",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "分钟",
     "default_name": "维护",
     "start_button": "开始"
+  },
+  "customfields": {
+    "err_not_found": "没有这个设备字段。",
+    "err_label_required": "字段需要一个标签。",
+    "err_label_too_long": "标签太长。",
+    "err_bad_type": "请从列表中选择字段类型。",
+    "err_help_too_long": "帮助文本太长。",
+    "err_choices_required": "选项字段至少需要一个值。",
+    "err_too_many_choices": "列表中的值太多。",
+    "err_choice_label_required": "列表中的每个值都需要标签。",
+    "err_choice_label_separator": "列表中的值不能包含分号。",
+    "err_choice_duplicate": "列表中有重复的值。",
+    "err_bad_key": "键以小写字母开头，后面是小写字母、数字和下划线。",
+    "err_too_many_fields": "最多可以有 {max} 个字段。",
+    "err_key_taken": "另一个字段已经使用了键 {key}。",
+    "err_bad_default": "默认值与字段不符。",
+    "err_key_fixed": "字段的键不能更改。",
+    "err_org_fixed": "字段不能移到另一个组织。",
+    "err_type_misfit": "有 {count} 个已保存的值不符合此更改。未做任何更改。",
+    "err_bad_order": "顺序必须把每个字段列出一次。",
+    "err_value_too_long": "{key} 的值太长。",
+    "err_value_misfit": "{key} 的值与其类型不符。",
+    "err_value_not_a_choice": "{key} 的列表中没有这个值。",
+    "err_unknown_field": "没有键为 {key} 的设备字段。",
+    "err_bad_filter": "此字段筛选条件无效。",
+    "err_has_values": "有 {count} 台设备在此字段中有值。确认后将一并删除。",
+    "err_device_not_found": "没有这台设备：{key}。",
+    "err_bad_body": "请求无效。",
+    "err_required": "{key} 为必填项，不能清空。",
+    "err_unknown_org": "没有这个组织。",
+    "err_too_many_devices": "一次更改的设备太多。"
   }
 }

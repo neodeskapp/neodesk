@@ -29,6 +29,14 @@ const dayMS = 24 * 60 * 60 * 1000
 // v is what JSON gave (text, a number, true or false, a list, null) or
 // text from CSV or the command line. null, "" and an empty list clear.
 func (f *Field) Parse(v any) (Parsed, error) {
+	p, err := f.parse(v)
+	if r := IsRefusal(err); r != nil && r.Key == "" {
+		r.Key = f.Key
+	}
+	return p, err
+}
+
+func (f *Field) parse(v any) (Parsed, error) {
 	if isEmptyInput(v) {
 		return Parsed{Empty: true}, nil
 	}

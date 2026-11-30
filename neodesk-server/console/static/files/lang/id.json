@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Jendela pemeliharaan dimulai",
     "action_maintenance_window_ended": "Jendela pemeliharaan berakhir",
     "action_maintenance_window_ended_early": "Jendela pemeliharaan diakhiri lebih awal",
-    "action_maintenance_window_extended": "Jendela pemeliharaan diperpanjang"
+    "action_maintenance_window_extended": "Jendela pemeliharaan diperpanjang",
+    "action_device_field_created": "Kolom perangkat dibuat",
+    "action_device_field_changed": "Kolom perangkat diubah",
+    "action_device_field_deleted": "Kolom perangkat dihapus",
+    "action_device_fields_reordered": "Kolom perangkat diurutkan ulang",
+    "action_device_field_value_changed": "Nilai kolom perangkat diubah"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Akun terhapus",
     "can_user_personal_data": "Dapat mengekspor dan menghapus data pribadi pengguna",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Peran yang dibuat di Peran dan izin."
+    "role_desc_custom": "Peran yang dibuat di Peran dan izin.",
+    "can_device_fields_edit": "Dapat mengatur nilai kolom perangkat",
+    "can_device_fields_restricted": "Dapat melihat kolom perangkat terbatas"
   },
   "folders": {
     "title": "Folder",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "pengaturan masuk dengan passkey",
     "err_label_taken": "Peran lain sudah memakai nama ini.",
     "err_role_limit": "Server dapat memiliki paling banyak {count} peran khusus.",
-    "err_not_held": "Anda tidak dapat memberi peran izin yang tidak Anda miliki: {name}."
+    "err_not_held": "Anda tidak dapat memberi peran izin yang tidak Anda miliki: {name}.",
+    "perm_device_fields_edit": "Edit kolom perangkat",
+    "help_device_fields_edit": "Mengatur dan mengosongkan nilai kolom perangkat, untuk satu atau banyak perangkat. Dengan peran tingkat server, atau sebagai pemilik atau admin organisasi, juga menentukan kolomnya.",
+    "perm_device_fields_restricted": "Lihat kolom perangkat terbatas",
+    "help_device_fields_restricted": "Melihat kolom yang ditandai terbatas, seperti harga kontrak atau catatan internal, beserta nilainya."
   },
   "notifications": {
     "title": "Pemberitahuan",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Menit",
     "default_name": "Pemeliharaan",
     "start_button": "Mulai"
+  },
+  "customfields": {
+    "err_not_found": "Kolom perangkat ini tidak ada.",
+    "err_label_required": "Kolom memerlukan label.",
+    "err_label_too_long": "Label terlalu panjang.",
+    "err_bad_type": "Pilih jenis kolom dari daftar.",
+    "err_help_too_long": "Teks bantuan terlalu panjang.",
+    "err_choices_required": "Kolom pilihan memerlukan setidaknya satu nilai.",
+    "err_too_many_choices": "Daftar memiliki terlalu banyak nilai.",
+    "err_choice_label_required": "Setiap nilai dalam daftar memerlukan label.",
+    "err_choice_label_separator": "Nilai dalam daftar tidak boleh berisi titik koma.",
+    "err_choice_duplicate": "Daftar memiliki nilai yang sama dua kali.",
+    "err_bad_key": "Kunci diawali huruf kecil, lalu huruf kecil, angka, dan garis bawah.",
+    "err_too_many_fields": "Paling banyak ada {max} kolom.",
+    "err_key_taken": "Kolom lain sudah memakai kunci {key}.",
+    "err_bad_default": "Nilai bawaan tidak cocok dengan kolom.",
+    "err_key_fixed": "Kunci kolom tidak dapat diubah.",
+    "err_org_fixed": "Kolom tidak dapat pindah ke organisasi lain.",
+    "err_type_misfit": "{count} nilai tersimpan tidak cocok dengan perubahan ini. Tidak ada yang diubah.",
+    "err_bad_order": "Urutan harus menyebut setiap kolom satu kali.",
+    "err_value_too_long": "Nilai {key} terlalu panjang.",
+    "err_value_misfit": "Nilai {key} tidak cocok dengan jenisnya.",
+    "err_value_not_a_choice": "{key} tidak memiliki nilai ini dalam daftarnya.",
+    "err_unknown_field": "Tidak ada kolom perangkat dengan kunci {key}.",
+    "err_bad_filter": "Filter kolom ini tidak valid.",
+    "err_has_values": "{count} perangkat memiliki nilai di kolom ini. Konfirmasi untuk menghapusnya juga.",
+    "err_device_not_found": "Perangkat ini tidak ada: {key}.",
+    "err_bad_body": "Permintaan tidak valid.",
+    "err_required": "{key} wajib diisi dan tidak dapat dikosongkan.",
+    "err_unknown_org": "Organisasi ini tidak ada.",
+    "err_too_many_devices": "Terlalu banyak perangkat untuk satu perubahan."
   }
 }

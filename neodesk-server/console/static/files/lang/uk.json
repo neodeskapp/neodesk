@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Вікно обслуговування почалося",
     "action_maintenance_window_ended": "Вікно обслуговування завершилося",
     "action_maintenance_window_ended_early": "Вікно обслуговування завершено достроково",
-    "action_maintenance_window_extended": "Вікно обслуговування подовжено"
+    "action_maintenance_window_extended": "Вікно обслуговування подовжено",
+    "action_device_field_created": "Поле пристрою створено",
+    "action_device_field_changed": "Поле пристрою змінено",
+    "action_device_field_deleted": "Поле пристрою видалено",
+    "action_device_fields_reordered": "Порядок полів пристроїв змінено",
+    "action_device_field_value_changed": "Значення поля пристрою змінено"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Стертий обліковий запис",
     "can_user_personal_data": "Може експортувати та стирати персональні дані користувачів",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Роль, створена в розділі Ролі та дозволи."
+    "role_desc_custom": "Роль, створена в розділі Ролі та дозволи.",
+    "can_device_fields_edit": "Може встановлювати значення полів пристроїв",
+    "can_device_fields_restricted": "Може бачити обмежені поля пристроїв"
   },
   "folders": {
     "title": "Папки",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "налаштування входу з ключем доступу",
     "err_label_taken": "Інша роль уже має цю назву.",
     "err_role_limit": "Сервер може мати щонайбільше {count} власних ролей.",
-    "err_not_held": "Ви не можете дати ролі дозвіл, якого не маєте самі: {name}."
+    "err_not_held": "Ви не можете дати ролі дозвіл, якого не маєте самі: {name}.",
+    "perm_device_fields_edit": "Редагування полів пристроїв",
+    "help_device_fields_edit": "Встановлювати й очищати значення полів пристроїв для одного чи багатьох пристроїв. З роллю рівня сервера або як власник чи адміністратор організації також визначати її поля.",
+    "perm_device_fields_restricted": "Перегляд обмежених полів пристроїв",
+    "help_device_fields_restricted": "Бачити поля, позначені як обмежені, наприклад ціни договорів чи внутрішні нотатки, та їхні значення."
   },
   "notifications": {
     "title": "Сповіщення",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Хвилини",
     "default_name": "Обслуговування",
     "start_button": "Почати"
+  },
+  "customfields": {
+    "err_not_found": "Такого поля пристрою немає.",
+    "err_label_required": "Полю потрібна назва.",
+    "err_label_too_long": "Назва задовга.",
+    "err_bad_type": "Виберіть тип поля зі списку.",
+    "err_help_too_long": "Текст довідки задовгий.",
+    "err_choices_required": "Полю вибору потрібне хоча б одне значення.",
+    "err_too_many_choices": "У списку забагато значень.",
+    "err_choice_label_required": "Кожному значенню списку потрібна назва.",
+    "err_choice_label_separator": "Значення списку не може містити крапку з комою.",
+    "err_choice_duplicate": "У списку двічі те саме значення.",
+    "err_bad_key": "Ключ починається з малої літери, далі йдуть малі літери, цифри та підкреслення.",
+    "err_too_many_fields": "Полів може бути щонайбільше {max}.",
+    "err_key_taken": "Інше поле вже має ключ {key}.",
+    "err_bad_default": "Типове значення не підходить до поля.",
+    "err_key_fixed": "Ключ поля не можна змінити.",
+    "err_org_fixed": "Поле не можна перенести до іншої організації.",
+    "err_type_misfit": "{count} збережених значень не підходять до цієї зміни. Нічого не змінено.",
+    "err_bad_order": "Порядок має назвати кожне поле один раз.",
+    "err_value_too_long": "Значення {key} задовге.",
+    "err_value_misfit": "Значення {key} не відповідає його типу.",
+    "err_value_not_a_choice": "У списку {key} немає такого значення.",
+    "err_unknown_field": "Жодне поле пристрою не має ключа {key}.",
+    "err_bad_filter": "Цей фільтр поля недійсний.",
+    "err_has_values": "{count} пристроїв мають значення в цьому полі. Підтвердьте, щоб видалити і їх.",
+    "err_device_not_found": "Такого пристрою немає: {key}.",
+    "err_bad_body": "Запит недійсний.",
+    "err_required": "{key} обов'язкове, і його не можна очистити.",
+    "err_unknown_org": "Такої організації немає.",
+    "err_too_many_devices": "Забагато пристроїв для однієї зміни."
   }
 }

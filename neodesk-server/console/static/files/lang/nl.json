@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Onderhoudsvenster gestart",
     "action_maintenance_window_ended": "Onderhoudsvenster beëindigd",
     "action_maintenance_window_ended_early": "Onderhoudsvenster eerder beëindigd",
-    "action_maintenance_window_extended": "Onderhoudsvenster verlengd"
+    "action_maintenance_window_extended": "Onderhoudsvenster verlengd",
+    "action_device_field_created": "Apparaatveld aangemaakt",
+    "action_device_field_changed": "Apparaatveld gewijzigd",
+    "action_device_field_deleted": "Apparaatveld verwijderd",
+    "action_device_fields_reordered": "Apparaatvelden opnieuw geordend",
+    "action_device_field_value_changed": "Waarde van een apparaatveld gewijzigd"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Gewist account",
     "can_user_personal_data": "Kan persoonsgegevens van gebruikers exporteren en wissen",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Een rol gemaakt onder Rollen en machtigingen."
+    "role_desc_custom": "Een rol gemaakt onder Rollen en machtigingen.",
+    "can_device_fields_edit": "Kan waarden van apparaatvelden instellen",
+    "can_device_fields_restricted": "Kan beperkte apparaatvelden zien"
   },
   "folders": {
     "title": "Mappen",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "de instellingen voor aanmelden met passkey",
     "err_label_taken": "Een andere rol heeft deze naam.",
     "err_role_limit": "Een server kan hoogstens {count} eigen rollen hebben.",
-    "err_not_held": "U kunt een rol geen machtiging geven die u zelf niet hebt: {name}."
+    "err_not_held": "U kunt een rol geen machtiging geven die u zelf niet hebt: {name}.",
+    "perm_device_fields_edit": "Apparaatvelden bewerken",
+    "help_device_fields_edit": "Waarden van apparaatvelden instellen en wissen, voor één of meer apparaten. Met een rol op serverniveau, of als eigenaar of beheerder van een organisatie, ook de velden ervan bepalen.",
+    "perm_device_fields_restricted": "Beperkte apparaatvelden zien",
+    "help_device_fields_restricted": "De velden zien die als beperkt zijn gemarkeerd, zoals contractprijzen of interne notities, en hun waarden."
   },
   "notifications": {
     "title": "Meldingen",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minuten",
     "default_name": "Onderhoud",
     "start_button": "Starten"
+  },
+  "customfields": {
+    "err_not_found": "Dit apparaatveld bestaat niet.",
+    "err_label_required": "Een veld heeft een label nodig.",
+    "err_label_too_long": "Dat label is te lang.",
+    "err_bad_type": "Kies een veldtype uit de lijst.",
+    "err_help_too_long": "Die helptekst is te lang.",
+    "err_choices_required": "Een keuzeveld heeft minstens één waarde nodig.",
+    "err_too_many_choices": "De lijst heeft te veel waarden.",
+    "err_choice_label_required": "Elke waarde van de lijst heeft een label nodig.",
+    "err_choice_label_separator": "Een waarde van de lijst mag geen puntkomma bevatten.",
+    "err_choice_duplicate": "De lijst bevat dezelfde waarde twee keer.",
+    "err_bad_key": "Een sleutel begint met een kleine letter, gevolgd door kleine letters, cijfers en onderstrepingstekens.",
+    "err_too_many_fields": "Er kunnen hoogstens {max} velden zijn.",
+    "err_key_taken": "Een ander veld heeft al de sleutel {key}.",
+    "err_bad_default": "De standaardwaarde past niet bij het veld.",
+    "err_key_fixed": "De sleutel van een veld kan niet veranderen.",
+    "err_org_fixed": "Een veld kan niet naar een andere organisatie verhuizen.",
+    "err_type_misfit": "{count} opgeslagen waarden passen niet bij deze wijziging. Er is niets gewijzigd.",
+    "err_bad_order": "De volgorde moet elk veld één keer noemen.",
+    "err_value_too_long": "De waarde van {key} is te lang.",
+    "err_value_misfit": "De waarde van {key} past niet bij het type.",
+    "err_value_not_a_choice": "{key} heeft deze waarde niet in de lijst.",
+    "err_unknown_field": "Geen apparaatveld heeft de sleutel {key}.",
+    "err_bad_filter": "Dat veldfilter is ongeldig.",
+    "err_has_values": "{count} apparaten hebben een waarde in dit veld. Bevestig om ze ook te verwijderen.",
+    "err_device_not_found": "Dit apparaat bestaat niet: {key}.",
+    "err_bad_body": "Het verzoek is ongeldig.",
+    "err_required": "{key} is verplicht en kan niet leeggemaakt worden.",
+    "err_unknown_org": "Deze organisatie bestaat niet.",
+    "err_too_many_devices": "Te veel apparaten voor één wijziging."
   }
 }

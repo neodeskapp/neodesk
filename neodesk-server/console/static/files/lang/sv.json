@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Underhållsfönster startat",
     "action_maintenance_window_ended": "Underhållsfönster avslutat",
     "action_maintenance_window_ended_early": "Underhållsfönster avslutat i förtid",
-    "action_maintenance_window_extended": "Underhållsfönster förlängt"
+    "action_maintenance_window_extended": "Underhållsfönster förlängt",
+    "action_device_field_created": "Enhetsfält skapat",
+    "action_device_field_changed": "Enhetsfält ändrat",
+    "action_device_field_deleted": "Enhetsfält borttaget",
+    "action_device_fields_reordered": "Enhetsfält omsorterade",
+    "action_device_field_value_changed": "Värde i enhetsfält ändrat"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Raderat konto",
     "can_user_personal_data": "Kan exportera och radera användares personuppgifter",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "En roll som skapats under Roller och behörigheter."
+    "role_desc_custom": "En roll som skapats under Roller och behörigheter.",
+    "can_device_fields_edit": "Kan ange värden i enhetsfält",
+    "can_device_fields_restricted": "Kan se begränsade enhetsfält"
   },
   "folders": {
     "title": "Mappar",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "inställningarna för inloggning med nyckel",
     "err_label_taken": "En annan roll har det här namnet.",
     "err_role_limit": "En server kan ha högst {count} egna roller.",
-    "err_not_held": "Du kan inte ge en roll en behörighet som du inte har själv: {name}."
+    "err_not_held": "Du kan inte ge en roll en behörighet som du inte har själv: {name}.",
+    "perm_device_fields_edit": "Redigera enhetsfält",
+    "help_device_fields_edit": "Ange och rensa värden i enhetsfält, för en eller flera enheter. Med en roll på servernivå, eller som ägare eller administratör för en organisation, även definiera dess fält.",
+    "perm_device_fields_restricted": "Se begränsade enhetsfält",
+    "help_device_fields_restricted": "Se fält som är markerade som begränsade, till exempel avtalspriser eller interna anteckningar, och deras värden."
   },
   "notifications": {
     "title": "Aviseringar",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Minuter",
     "default_name": "Underhåll",
     "start_button": "Starta"
+  },
+  "customfields": {
+    "err_not_found": "Det här enhetsfältet finns inte.",
+    "err_label_required": "Ett fält behöver en etikett.",
+    "err_label_too_long": "Etiketten är för lång.",
+    "err_bad_type": "Välj en fälttyp i listan.",
+    "err_help_too_long": "Hjälptexten är för lång.",
+    "err_choices_required": "Ett valfält behöver minst ett värde.",
+    "err_too_many_choices": "Listan har för många värden.",
+    "err_choice_label_required": "Varje värde i listan behöver en etikett.",
+    "err_choice_label_separator": "Ett värde i listan får inte innehålla semikolon.",
+    "err_choice_duplicate": "Listan har samma värde två gånger.",
+    "err_bad_key": "En nyckel börjar med en liten bokstav följd av små bokstäver, siffror och understreck.",
+    "err_too_many_fields": "Det kan finnas högst {max} fält.",
+    "err_key_taken": "Ett annat fält har redan nyckeln {key}.",
+    "err_bad_default": "Standardvärdet passar inte fältet.",
+    "err_key_fixed": "Ett fälts nyckel kan inte ändras.",
+    "err_org_fixed": "Ett fält kan inte flytta till en annan organisation.",
+    "err_type_misfit": "{count} sparade värden passar inte den här ändringen. Inget ändrades.",
+    "err_bad_order": "Ordningen måste nämna varje fält en gång.",
+    "err_value_too_long": "Värdet för {key} är för långt.",
+    "err_value_misfit": "Värdet för {key} passar inte dess typ.",
+    "err_value_not_a_choice": "{key} har inte det värdet i sin lista.",
+    "err_unknown_field": "Inget enhetsfält har nyckeln {key}.",
+    "err_bad_filter": "Det fältfiltret är ogiltigt.",
+    "err_has_values": "{count} enheter har ett värde i det här fältet. Bekräfta för att ta bort dem också.",
+    "err_device_not_found": "Den här enheten finns inte: {key}.",
+    "err_bad_body": "Begäran är ogiltig.",
+    "err_required": "{key} är obligatoriskt och kan inte tömmas.",
+    "err_unknown_org": "Den här organisationen finns inte.",
+    "err_too_many_devices": "För många enheter för en ändring."
   }
 }
