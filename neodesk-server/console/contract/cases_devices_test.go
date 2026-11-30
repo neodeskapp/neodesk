@@ -369,7 +369,9 @@ func init() {
 		contract.Case{Name: "change-id-taken", Method: "POST", Path: "/api/devices/900100019/change-id", Body: map[string]any{"newId": "900100018"}},
 		contract.Case{Name: "change-id-deleted", Method: "POST", Path: "/api/devices/900100019/change-id", Body: map[string]any{"newId": "900100030"}},
 		contract.Case{Name: "change-id", Method: "POST", Path: "/api/devices/900100019/change-id", Body: map[string]any{"newId": "900199019"}},
-		contract.Case{Name: "one-after-change-id", Path: "/api/devices/900199019"},
+		// The id of its device group depends on how many groups the cases
+		// before made (the field groups of device-fields add some)
+		contract.Case{Name: "one-after-change-id", Path: "/api/devices/900199019", Volatile: []string{"~data.groups[*].id"}},
 		contract.Case{Name: "change-id-back", Method: "POST", Path: "/api/devices/900199019/change-id", Body: map[string]any{"newId": "900100019"}},
 		contract.Case{Name: "one-with-the-old-id", Path: "/api/devices/900199019"},
 
