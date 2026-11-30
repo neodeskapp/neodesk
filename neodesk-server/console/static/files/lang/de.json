@@ -9003,7 +9003,7 @@
     "role_saved": "{role} ist gespeichert.",
     "role_deleted": "{role} ist gelöscht.",
     "in_use_title": "{role} wird noch verwendet",
-    "in_use_message": "Sie lässt sich löschen, sobald nichts sie mehr verwendet. Noch verwendet von: {list}.",
+    "in_use_message": "Die Rolle lässt sich löschen, sobald nichts sie mehr verwendet. Noch verwendet von: {list}.",
     "delete_title": "Löschen",
     "delete_role_desc": "Löscht die Rolle und ihre Berechtigungen. Eine Rolle, die ein Konto, ein API-Schlüssel oder eine Anmeldeeinstellung verwendet, lässt sich nicht löschen.",
     "delete_role": "Rolle löschen…",
