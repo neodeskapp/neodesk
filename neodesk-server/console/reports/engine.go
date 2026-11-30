@@ -104,9 +104,15 @@ type Filters struct {
 	// one is left out of the security report (namesADevice). nil keeps
 	// every entry.
 	Outside map[string]bool
+	// Fields are the device fields the device lists show (DeviceFields);
+	// nil shows none. Only the reports of TakesDeviceFields read them.
+	Fields *DeviceFields
 	// from and to are the range as the statements bind it (see bound),
 	// set by Generate.
 	from, to string
+	// text holds the lists whose CSV differs from their JSON, by section:
+	// the device lists with field columns, their values as text.
+	text map[string][]any
 }
 
 // RangeError is the error for a from or to that is no date or time.
@@ -140,7 +146,9 @@ func bound(v jsbind.Value, name string) (string, error) {
 }
 
 // JSON is JSON.stringify of the filters: the members that are not
-// undefined, in the order from, to.
+// undefined, in the order from, to; then the keys of the field columns
+// (fields) and the key the devices are grouped by (group_by) when the
+// report shows device fields.
 func (f Filters) JSON() string {
 	out := []byte{'{'}
 	for _, m := range []struct {
@@ -156,6 +164,23 @@ func (f Filters) JSON() string {
 		out = appendQuoted(out, m.key)
 		out = append(out, ':')
 		out = append(out, m.value.JSON()...)
+	}
+	if f.Fields.active() {
+		if len(out) > 1 {
+			out = append(out, ',')
+		}
+		out = append(out, `"fields":[`...)
+		for i, key := range f.Fields.Columns {
+			if i > 0 {
+				out = append(out, ',')
+			}
+			out = appendQuoted(out, key)
+		}
+		out = append(out, ']')
+		if f.Fields.GroupBy != "" {
+			out = append(out, `,"group_by":`...)
+			out = appendQuoted(out, f.Fields.GroupBy)
+		}
 	}
 	return string(append(out, '}'))
 }
@@ -240,6 +265,10 @@ func (e *Engine) Generate(ctx context.Context, typ jsbind.Value, f Filters) (*Re
 		if f.to, err = bound(f.To, "to"); err != nil {
 			return nil, err
 		}
+		if !TakesDeviceFields(entry.key) {
+			f.Fields = nil
+		}
+		f.text = map[string][]any{}
 		data, err := entry.generate(e, ctx, f)
 		if err != nil {
 			return nil, err
@@ -283,14 +312,24 @@ func (e *Engine) devices(ctx context.Context, f Filters) (*goapi.Object, error) 
 		}
 	}
 	total := float64(len(peers))
-	return goapi.NewObject(
+	data := goapi.NewObject(
 		"total_devices", total,
 		"online", online,
 		"offline", total-online,
 		"banned", banned,
 		"platform_distribution", platforms.counts,
 		"stats", stats,
-	), nil
+	)
+	if f.Fields.active() {
+		text, err := e.deviceFieldsOf(ctx, f.Fields, peers, data)
+		if err != nil {
+			return nil, err
+		}
+		for section, rows := range text {
+			f.text[section] = rows
+		}
+	}
+	return data, nil
 }
 
 // appUsage is an entry of the activity report's top applications.
@@ -401,10 +440,22 @@ func (e *Engine) security(ctx context.Context, f Filters) (*goapi.Object, error)
 		return nil, err
 	}
 	banned := []any{}
+	var bannedRows []*goapi.Object
+	var bannedIDs []string
 	for _, p := range peers {
 		if p.banned {
-			banned = append(banned, goapi.NewObject("id", p.id, "hostname", p.hostname, "ip", p.ip, "ban_reason", p.banReason))
+			row := goapi.NewObject("id", p.id, "hostname", p.hostname, "ip", p.ip, "ban_reason", p.banReason)
+			banned = append(banned, row)
+			bannedRows, bannedIDs = append(bannedRows, row), append(bannedIDs, e.clock.String(p.id))
 		}
+	}
+	if f.Fields.active() {
+		r, err := f.Fields.withFields(ctx, bannedRows, bannedIDs)
+		if err != nil {
+			return nil, err
+		}
+		banned = list(r.json)
+		f.text["banned_devices"] = list(r.text)
 	}
 
 	audit, err := e.auditLogs(ctx, 100, 0, f)
@@ -424,12 +475,16 @@ func (e *Engine) security(ctx context.Context, f Filters) (*goapi.Object, error)
 		audit = kept
 	}
 
-	return goapi.NewObject(
+	data := goapi.NewObject(
 		"dlp", goapi.NewObject("stats", stats, "recent_events", objects(recent, 20)),
 		"banned_devices", banned,
 		"audit_log_count", float64(len(audit)),
 		"recent_audit", objects(audit, 20),
-	), nil
+	)
+	if f.Fields.active() {
+		data.Set("device_fields", f.Fields.describe())
+	}
+	return data, nil
 }
 
 // namesADevice reports whether a text names one of the devices: one of

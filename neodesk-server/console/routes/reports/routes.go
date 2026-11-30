@@ -10,6 +10,10 @@
 // engine.Filters: their tickets and the tickets of no device, the audit
 // entries that name no device outside its scope), and reads the saved
 // reports it saved itself.
+//
+// The reports that list devices show device fields the account sees as
+// extra columns and group their devices by one (fields.go); GET
+// /api/reports/device-fields lists the fields an account can pick.
 package reports
 
 import (
@@ -26,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	engine "github.com/neodeskapp/neodesk/neodesk-server/console/reports"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -57,6 +62,7 @@ func Register(d *kit.Deps) {
 	h := newHandlers(d)
 	r := d.Router
 	r.Get("/types", h.types, requireSession)
+	r.Get("/device-fields", h.deviceFields, requireSession)
 	r.Post("/generate", h.generate, requireSession)
 	r.Post("/generate/csv", h.generateCSV, requireSession)
 	r.Get("/saved", h.listSaved, requireSession)
@@ -204,16 +210,27 @@ func (h *handlers) types(w http.ResponseWriter, r *http.Request) {
 }
 
 // generated is the report the body asks for, of the devices the account
-// may see. It answers itself and returns nil when there is none: 400
-// without a type, for a type there is no report of and for a range that
-// is no time (the engine's text), 500 with failed for anything else.
+// may see, with the device fields it asks for (fieldsOfBody). It answers
+// itself and returns nil when there is none: 400 without a type, for a
+// type there is no report of and for a range that is no time (the
+// engine's text), 400 with the code of devicefields for a field the
+// account doesn't see, 500 with failed for anything else.
 func (h *handlers) generated(w http.ResponseWriter, r *http.Request, body middleware.JSONObject, logPrefix, failed string) *engine.Report {
 	typ := jsbind.Of(body.Get("type"))
 	if !typ.Truthy() {
 		fail(w, r, http.StatusBadRequest, "Report type is required")
 		return nil
 	}
-	report, err := h.reportFor(r.Context(), kit.User(r), typ, filtersOf(body))
+	filters := filtersOf(body)
+	if typ.IsString() {
+		fields, err := h.fieldsOfBody(r, typ.Str(), body)
+		if err != nil {
+			fieldroutes.Refuse(h.d, w, r, err)
+			return nil
+		}
+		filters.Fields = fields
+	}
+	report, err := h.reportFor(r.Context(), kit.User(r), typ, filters)
 	if err != nil {
 		h.log.Error(logPrefix, err)
 		var unknown *engine.UnknownTypeError
@@ -244,7 +261,7 @@ func (h *handlers) reportFor(ctx context.Context, user *session.User, typ jsbind
 }
 
 // generate answers POST /api/reports/generate with the body {type, from?,
-// to?}.
+// to?, fields?, group_by?}.
 func (h *handlers) generate(w http.ResponseWriter, r *http.Request) {
 	if report := h.generated(w, r, kit.Body(r), "generate error:", "Failed to generate report"); report != nil {
 		kit.JSON(w, r, http.StatusOK, report)
@@ -341,7 +358,7 @@ func (h *handlers) getSaved(w http.ResponseWriter, r *http.Request) {
 }
 
 // save answers POST /api/reports/save with the body {type, title?, from?,
-// to?}: it generates the report and stores it, with the title "<label> —
+// to?, fields?, group_by?}: it generates the report and stores it, with the title "<label> —
 // <time>" when the body has none, null or "". A title that is no text is
 // 400.
 func (h *handlers) save(w http.ResponseWriter, r *http.Request) {

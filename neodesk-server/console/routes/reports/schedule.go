@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reportschedule"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/accountmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -155,6 +156,8 @@ type scheduleBody struct {
 	Users      []string    `json:"users"`
 	Emails     []string    `json:"emails"`
 	Format     string      `json:"format"`
+	Fields     []string    `json:"fields"`
+	GroupBy    string      `json:"group_by"`
 }
 
 // plainEmail is an address a schedule mails: one address, nothing a mail
@@ -253,7 +256,9 @@ type storeError struct{ error }
 func (e storeError) Unwrap() error { return e.error }
 
 // saveSchedule answers PUT /api/reports/saved/{id}/schedule with the body
-// {enabled?, frequency, weekday?, day?, time_of_day, recipients, format?}.
+// {enabled?, frequency, weekday?, day?, time_of_day, recipients, format?,
+// fields?, group_by?}. The device fields count for a report that lists
+// devices and must be fields the account sees.
 // The account that saves becomes the schedule's owner. The timing counts
 // from this save when it changed: the first run is the next slot.
 func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
@@ -284,6 +289,14 @@ func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("schedule save error:", err)
 		fail(w, r, http.StatusInternalServerError, "Failed to save the schedule")
 		return
+	}
+	fields, err := h.pickFields(ctx, fieldroutes.ViewerOf(h.d, r), report.Str("report_type"), cleanKeys(body.Fields), strings.TrimSpace(body.GroupBy), true)
+	if err != nil {
+		fieldroutes.Refuse(h.d, w, r, err)
+		return
+	}
+	if fields != nil {
+		s.Fields, s.GroupBy = fields.Columns, fields.GroupBy
 	}
 	user := kit.User(r)
 	s.Owner, s.OwnerID = user.Username, user.ID

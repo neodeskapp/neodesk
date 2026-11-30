@@ -18,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	engine "github.com/neodeskapp/neodesk/neodesk-server/console/reports"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/accountmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -188,7 +189,7 @@ func (h *handlers) ownerOf(ctx context.Context, s Schedule) (*session.User, erro
 
 // mainSections are the lists a report's CSV holds, the first that has
 // rows: the report's main table, as the Reports page downloads it.
-var mainSections = []string{"top_applications", "targets", "banned_devices", "recent_alerts"}
+var mainSections = []string{"top_applications", "targets", "banned_devices", "recent_alerts", "devices"}
 
 // csvOf is the CSV of a report: its main table, else its one row of
 // values; "" for a report without either.
@@ -236,10 +237,18 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 		return 0, mail.ErrNoSMTP
 	}
 	typ := row.Str("report_type")
-	report, err := h.reportFor(ctx, owner, jsbind.String(typ), engine.Filters{
+	filters := engine.Filters{
 		From: jsbind.String(store.ISOTime(from)),
 		To:   jsbind.String(store.ISOTime(to.Add(-time.Millisecond))),
-	})
+	}
+	if len(s.Fields) > 0 || s.GroupBy != "" {
+		// the fields the owner sees now: one it lost is left out
+		filters.Fields, err = h.pickFields(ctx, fieldroutes.ViewerOfUser(ctx, h.d, owner), typ, s.Fields, s.GroupBy, false)
+		if err != nil {
+			return 0, fmt.Errorf("the report could not be made: %w", err)
+		}
+	}
+	report, err := h.reportFor(ctx, owner, jsbind.String(typ), filters)
 	if err != nil {
 		return 0, fmt.Errorf("the report could not be made: %w", err)
 	}

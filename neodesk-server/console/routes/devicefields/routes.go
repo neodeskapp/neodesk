@@ -37,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 )
 
 type handlers struct {
@@ -71,20 +72,44 @@ func Register(d *kit.Deps) {
 
 // ViewerOf is what the request's account may see and do with fields.
 func ViewerOf(d *kit.Deps, r *http.Request) *devicefields.Viewer {
-	v := &devicefields.Viewer{
-		UserID:     kit.UserID(r),
-		Restricted: kit.HasPermission(r, devicefields.PermRestricted),
-		Edit:       kit.HasPermission(r, devicefields.PermEdit),
-	}
-	user := kit.User(r)
+	v := &devicefields.Viewer{UserID: kit.UserID(r)}
+	fillViewer(r.Context(), d, v, kit.User(r), func(p string) bool { return kit.HasPermission(r, p) }, kit.RoleTrusted(r))
+	return v
+}
+
+// ViewerOfUser is what a stored account may see and do with fields, for
+// work done on its behalf without a request of it, like a scheduled
+// report: its permissions from its role as the database has it now (the
+// role's overrides and custom roles included, as kit.HasPermission reads
+// them), its organizations, and every organization for a server-level
+// role. nil sees no restricted field and no organization's.
+func ViewerOfUser(ctx context.Context, d *kit.Deps, user *session.User) *devicefields.Viewer {
+	v := &devicefields.Viewer{}
 	if user == nil {
 		return v
 	}
-	if access.IsAdminRole(user.Role) && kit.RoleTrusted(r) {
+	v.UserID = user.ID
+	has := func(p string) bool { return access.RoleHasPermission(user.Role, p) }
+	if d.Access != nil {
+		c := d.Access.Load(ctx, access.Session{UserID: user.ID, HasUser: true, Role: user.Role})
+		has = c.HasPermission
+	}
+	fillViewer(ctx, d, v, user, has, true)
+	return v
+}
+
+// fillViewer sets what an account may do with fields: has tells its
+// permissions, trusted whether its role may be trusted for the
+// server-level rights (kit.RoleTrusted).
+func fillViewer(ctx context.Context, d *kit.Deps, v *devicefields.Viewer, user *session.User, has func(string) bool, trusted bool) {
+	v.Restricted, v.Edit = has(devicefields.PermRestricted), has(devicefields.PermEdit)
+	if user == nil {
+		return
+	}
+	if access.IsAdminRole(user.Role) && trusted {
 		v.AllOrgs, v.ManageServer = true, true
 	}
-	v.Orgs, v.ManagedOrgs = devicefields.Memberships(r.Context(), d.Store, user.ID, user.Username)
-	return v
+	v.Orgs, v.ManagedOrgs = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
 }
 
 // refuse answers an error (Refuse).

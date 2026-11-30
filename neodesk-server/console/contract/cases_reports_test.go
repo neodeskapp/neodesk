@@ -87,6 +87,19 @@ func init() {
 		generate("activity-from-an-object", map[string]any{"type": "activity", "from": map[string]any{"a": 1}}),
 		generate("activity-from-falsy", map[string]any{"type": "activity", "from": 0, "to": ""}, activity...),
 
+		// Device fields: the seed defines none, so every key is unknown; a
+		// report that lists no devices ignores them
+		{Name: "device-fields", Path: "/api/reports/device-fields"},
+		generate("devices-field-unknown", map[string]any{"type": "devices", "fields": []any{"nope"}}),
+		generate("devices-fields-as-text", map[string]any{"type": "devices", "fields": "customer, nope"}),
+		generate("devices-field-no-text", map[string]any{"type": "devices", "fields": []any{5}}),
+		generate("devices-fields-a-number", map[string]any{"type": "devices", "fields": 5}),
+		generate("devices-group-by-unknown", map[string]any{"type": "devices", "group_by": "nope"}),
+		generate("devices-group-by-a-list", map[string]any{"type": "devices", "group_by": []any{"nope"}}),
+		generate("devices-no-fields", map[string]any{"type": "devices", "fields": []any{}, "group_by": ""}, devices...),
+		generate("security-field-unknown", map[string]any{"type": "security", "fields": []any{"nope"}}),
+		generate("tickets-fields-ignored", map[string]any{"type": "tickets", "fields": []any{"nope"}, "group_by": "nope"}),
+
 		csv("csv-devices", map[string]any{"type": "devices"}, "$"),
 		csv("csv-tickets", map[string]any{"type": "tickets"}),
 		csv("csv-inventory", map[string]any{"type": "inventory"}),
@@ -104,6 +117,7 @@ func init() {
 		csv("csv-type-unknown", map[string]any{"type": "nope"}),
 		csv("csv-type-in-a-list", map[string]any{"type": []any{"tickets"}}),
 		csv("csv-activity-from-a-flag", map[string]any{"type": "activity", "from": true}),
+		csv("csv-devices-field-unknown", map[string]any{"type": "devices", "section": "devices", "fields": []any{"nope"}}),
 
 		{Name: "saved", Path: "/api/reports/saved", Volatile: []string{"~[*].payload"}},
 		{Name: "saved-tickets-report", Path: "/api/reports/saved/2", Roles: few},
