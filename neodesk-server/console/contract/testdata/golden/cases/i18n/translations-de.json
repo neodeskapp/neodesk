@@ -1645,6 +1645,11 @@
        "widgets_heading": "Werte und Steuerungen"
       },
       "channels": {
+       "flow": {
+        "alert_hint": "Ohne Auswahl geht der Alarm an jeden Kanal, der „Workflow-Alarm“ abonniert.",
+        "alert_message_hint": "Ohne Nachricht nennt der Alarm den Namen des Schritts.",
+        "message_hint": "Ohne Auswahl geht die Nachricht an jeden Kanal, der „Workflow-Nachricht“ abonniert."
+       },
        "msg": {
         "alert_acknowledged": "Alarm bestätigt: {subject}",
         "alert_raised": "Alarm: {subject}",
@@ -1671,6 +1676,36 @@
         "unknown_device": "Ein unbekanntes Gerät",
         "workflow_alert": "Workflow-Alarm: {subject}",
         "workflow_message": "Nachricht vom Workflow {subject}"
+       },
+       "notify": {
+        "chat_hint": "Jeder angehakte Kanal bekommt eine Nachricht, wenn eine Person die eingestellten Minuten auf eine Antwort gewartet hat, zur selben Zeit wie die Mail.",
+        "chat_no_effect": "Wirkt nicht, solange die Mail bei Wartezeit ausgeschaltet ist.",
+        "help_hint": "Jeder angehakte Kanal bekommt zu jeder neuen Hilfeanfrage eine Nachricht, zusätzlich zur Mail.",
+        "label": "Benachrichtigungskanäle",
+        "none": "keine",
+        "not_saved": "Die übrigen Einstellungen sind gespeichert, die Benachrichtigungskanäle nicht."
+       },
+       "pick": {
+        "deleted": "Gelöschter Kanal",
+        "deleted_hint": "Diesen Kanal gibt es nicht mehr. Nimm den Haken heraus, um ihn zu entfernen.",
+        "load_failed": "Die Benachrichtigungskanäle konnten nicht geladen werden.",
+        "loading": "Kanäle werden geladen…",
+        "none": "Noch keine Benachrichtigungskanäle.",
+        "set_up": "Richte einen unter Einstellungen › Integrationen ein",
+        "set_up_admin": "Wer die Servereinstellungen ändern darf, kann unter Einstellungen › Integrationen einen einrichten.",
+        "switched_off": "{service}, ausgeschaltet"
+       },
+       "rules": {
+        "addresses_many": "{count} Adressen",
+        "addresses_one": "{count} Adresse",
+        "channels": "Kanäle",
+        "channels_failed": "Die Regel ist gespeichert, ihre Kanäle nicht.",
+        "channels_hint": "Ein Alarm geht auch an jeden Kanal, der alle Alarme bekommt; die musst du hier nicht auswählen.",
+        "email_invalid": "{address} ist keine gültige E-Mail-Adresse.",
+        "emails": "E-Mail-Adressen",
+        "emails_hint": "Trenne die Adressen mit Kommas oder Zeilenumbrüchen. Mails gehen nur hinaus, wenn der E-Mail-Versand eingerichtet ist.",
+        "section": "Empfänger",
+        "smtp_link": "E-Mail-Einstellungen öffnen"
        },
        "ui": {
         "add": "Benachrichtigungskanal hinzufügen",
@@ -4426,6 +4461,7 @@
        "palette_hint": "Klicke auf einen Schritt, um ihn hinzuzufügen, oder zieh ihn auf die Fläche.",
        "palette_label": "Workflow-Schritte",
        "prop_channel": "Senden an",
+       "prop_channels": "Kanäle",
        "prop_choose_step": "Schritt wählen",
        "prop_connect": "Verbinden",
        "prop_connect_to": "Verbinden mit",
@@ -4451,6 +4487,7 @@
        "prop_script": "Skript",
        "prop_seconds": "Wartezeit in Sekunden",
        "prop_service": "Name des Dienstes",
+       "prop_severity": "Schweregrad",
        "prop_shell": "Shell",
        "prop_source": "Quellpfad oder Adresse",
        "prop_start_time": "Von",
@@ -13920,6 +13957,11 @@
        "widgets_heading": "Werte und Steuerungen"
       },
       "channels": {
+       "flow": {
+        "alert_hint": "Ohne Auswahl geht der Alarm an jeden Kanal, der „Workflow-Alarm“ abonniert.",
+        "alert_message_hint": "Ohne Nachricht nennt der Alarm den Namen des Schritts.",
+        "message_hint": "Ohne Auswahl geht die Nachricht an jeden Kanal, der „Workflow-Nachricht“ abonniert."
+       },
        "msg": {
         "alert_acknowledged": "Alarm bestätigt: {subject}",
         "alert_raised": "Alarm: {subject}",
@@ -13946,6 +13988,36 @@
         "unknown_device": "Ein unbekanntes Gerät",
         "workflow_alert": "Workflow-Alarm: {subject}",
         "workflow_message": "Nachricht vom Workflow {subject}"
+       },
+       "notify": {
+        "chat_hint": "Jeder angehakte Kanal bekommt eine Nachricht, wenn eine Person die eingestellten Minuten auf eine Antwort gewartet hat, zur selben Zeit wie die Mail.",
+        "chat_no_effect": "Wirkt nicht, solange die Mail bei Wartezeit ausgeschaltet ist.",
+        "help_hint": "Jeder angehakte Kanal bekommt zu jeder neuen Hilfeanfrage eine Nachricht, zusätzlich zur Mail.",
+        "label": "Benachrichtigungskanäle",
+        "none": "keine",
+        "not_saved": "Die übrigen Einstellungen sind gespeichert, die Benachrichtigungskanäle nicht."
+       },
+       "pick": {
+        "deleted": "Gelöschter Kanal",
+        "deleted_hint": "Diesen Kanal gibt es nicht mehr. Nimm den Haken heraus, um ihn zu entfernen.",
+        "load_failed": "Die Benachrichtigungskanäle konnten nicht geladen werden.",
+        "loading": "Kanäle werden geladen…",
+        "none": "Noch keine Benachrichtigungskanäle.",
+        "set_up": "Richte einen unter Einstellungen › Integrationen ein",
+        "set_up_admin": "Wer die Servereinstellungen ändern darf, kann unter Einstellungen › Integrationen einen einrichten.",
+        "switched_off": "{service}, ausgeschaltet"
+       },
+       "rules": {
+        "addresses_many": "{count} Adressen",
+        "addresses_one": "{count} Adresse",
+        "channels": "Kanäle",
+        "channels_failed": "Die Regel ist gespeichert, ihre Kanäle nicht.",
+        "channels_hint": "Ein Alarm geht auch an jeden Kanal, der alle Alarme bekommt; die musst du hier nicht auswählen.",
+        "email_invalid": "{address} ist keine gültige E-Mail-Adresse.",
+        "emails": "E-Mail-Adressen",
+        "emails_hint": "Trenne die Adressen mit Kommas oder Zeilenumbrüchen. Mails gehen nur hinaus, wenn der E-Mail-Versand eingerichtet ist.",
+        "section": "Empfänger",
+        "smtp_link": "E-Mail-Einstellungen öffnen"
        },
        "ui": {
         "add": "Benachrichtigungskanal hinzufügen",
@@ -16701,6 +16773,7 @@
        "palette_hint": "Klicke auf einen Schritt, um ihn hinzuzufügen, oder zieh ihn auf die Fläche.",
        "palette_label": "Workflow-Schritte",
        "prop_channel": "Senden an",
+       "prop_channels": "Kanäle",
        "prop_choose_step": "Schritt wählen",
        "prop_connect": "Verbinden",
        "prop_connect_to": "Verbinden mit",
@@ -16726,6 +16799,7 @@
        "prop_script": "Skript",
        "prop_seconds": "Wartezeit in Sekunden",
        "prop_service": "Name des Dienstes",
+       "prop_severity": "Schweregrad",
        "prop_shell": "Shell",
        "prop_source": "Quellpfad oder Adresse",
        "prop_start_time": "Von",
