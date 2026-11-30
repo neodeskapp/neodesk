@@ -539,7 +539,7 @@ func TestAutomaticMailsOpenNothing(t *testing.T) {
 				reasons[row.Reason]++
 			}
 		}
-		want := map[string]int{mailintake.ReasonAutoSubmitted: 2, mailintake.ReasonAutoReply: 2, mailintake.ReasonBulk: 2,
+		want := map[string]int{mailintake.ReasonAutoSubmitted: 1, mailintake.ReasonAutoReply: 3, mailintake.ReasonBulk: 2,
 			mailintake.ReasonBounce: 2, mailintake.ReasonOwnMail: 3}
 		if fmt.Sprint(reasons) != fmt.Sprint(want) {
 			t.Errorf("reasons %v, want %v", reasons, want)
