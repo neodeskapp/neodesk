@@ -55,6 +55,7 @@
 		type FieldCondition
 	} from '#lib/devices/fields.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { yesNoWords } from '#lib/devicefields/words.ts';
 	import { link } from '#lib/nav.ts';
 	import { heldFor, heldText } from '#lib/maintenance/model.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
@@ -479,7 +480,7 @@
 	}
 
 	/* A field column's cell: the value as text (never markup), the dash of Empty for none */
-	const yesNo = $derived({ yes: t('common.yes'), no: t('common.no') });
+	const yesNo = $derived(yesNoWords());
 	const noneText = $derived(tf('common.none', 'None'));
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a cache of cell snippets, not state
 	const fieldCells = new Map<string, { def: FieldDef; cell: Column<Device>['cell'] }>();

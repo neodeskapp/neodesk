@@ -15,6 +15,7 @@
  */
 
 import type { FieldDef } from '#lib/api/deviceFieldList.ts';
+import { formatValue, type Value, type ValueWords } from '#lib/devicefields/model.ts';
 import type { SortState, SortValue } from '#lib/ui/table.ts';
 
 export type FieldOp = 'eq' | 'contains' | 'min' | 'max' | 'empty' | 'notempty';
@@ -234,11 +235,11 @@ export function fieldSortValue(field: FieldDef, v: unknown): SortValue {
 }
 
 /** A value as a cell shows it: yes/no in words, several choices joined by "; " */
-export function fieldValueText(field: FieldDef, v: unknown, yesNo: { yes: string; no: string }): string {
+export function fieldValueText(field: FieldDef, v: unknown, words: ValueWords): string {
 	if (!hasValue(v)) return '';
-	if (field.type === 'yesno') return v === true ? yesNo.yes : yesNo.no;
-	if (Array.isArray(v)) return v.map(String).join('; ');
-	return String(v);
+	if (field.type === 'yesno') return v === true ? words.yes : words.no;
+	// Numbers and dates as the device panel writes them
+	return formatValue(field, v as Value, words);
 }
 
 /** The text of a device's text, long text and link values, in lower case, for the search */

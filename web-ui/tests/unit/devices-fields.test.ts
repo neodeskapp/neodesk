@@ -239,10 +239,14 @@ describe('sorting a field column', () => {
 
 describe('showing and searching values', () => {
 	test('fieldValueText', () => {
-		const yesNo = { yes: 'Yes', no: 'No' };
+		const yesNo = { yes: 'Yes', no: 'No', locale: 'en-US' };
 		expect(fieldValueText(def('m', 'yesno'), false, yesNo)).toBe('No');
 		expect(fieldValueText(def('m', 'yesno'), true, yesNo)).toBe('Yes');
-		expect(fieldValueText(def('t', 'choice', { multiple: true }), ['A', 'B'], yesNo)).toBe('A; B');
+		expect(fieldValueText(def('t', 'choice', { multiple: true }), ['A', 'B'], yesNo)).toBe('A, B');
+		// Dates and numbers as the device panel writes them
+		expect(fieldValueText(def('d', 'date'), '2027-01-13', yesNo)).toBe('Jan 13, 2027');
+		expect(fieldValueText(def('d', 'date'), '2027-01-13', { ...yesNo, locale: 'de' })).toBe('13.01.2027');
+		expect(fieldValueText(def('n', 'number'), 1234.5, yesNo)).toBe('1,234.5');
 		expect(fieldValueText(def('n', 'number'), 0, yesNo)).toBe('0');
 		expect(fieldValueText(def('n', 'number'), null, yesNo)).toBe('');
 	});
