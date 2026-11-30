@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -292,5 +293,37 @@ func TestStartUpSyncFollowsTheNewestRelease(t *testing.T) {
 	s2.SetReleaseTag(func() string { return tag })
 	if ref := s2.defaultSyncRef(); ref != nil {
 		t.Errorf("with NEODESK_CLIENT_REF: %v", ref)
+	}
+}
+
+// A build on GitHub Actions gets the console's public key, which checks
+// the signed config; a client workflow from before the input refuses it
+// (422) and gets the dispatch without it.
+func TestGithubActionsBuildSendsTheSigningKey(t *testing.T) {
+	for _, old := range []bool{false, true} {
+		var bodies []string
+		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
+			if r.Method == http.MethodPost && strings.HasSuffix(r.URL.String(), "/actions/workflows/companion-build.yml/dispatches") {
+				raw, _ := io.ReadAll(r.Body)
+				bodies = append(bodies, string(raw))
+				if old && strings.Contains(string(raw), "signing_public_key") {
+					return reply(422, []byte(`{"message":"Unexpected inputs provided: [\"signing_public_key\"]"}`))
+				}
+				return reply(204, nil)
+			}
+			return reply(500, nil)
+		}}
+		s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return nil }})
+		request := goapi.NewObject("generationId", "gen1", "signed_config_b64", "cfg", "signing_public_key", "KEY=")
+		_, _ = s.runGithubActionsBuild(context.Background(), request, "", t.TempDir())
+		if len(bodies) == 0 || !strings.Contains(bodies[0], `"signing_public_key":"KEY="`) {
+			t.Fatalf("old %v: first dispatch %v", old, bodies)
+		}
+		if old && (len(bodies) != 2 || strings.Contains(bodies[1], "signing_public_key") || !strings.Contains(bodies[1], `"config_b64":"cfg"`)) {
+			t.Errorf("an older workflow: dispatches %v", bodies)
+		}
+		if !old && len(bodies) != 1 {
+			t.Errorf("a current workflow: %d dispatches", len(bodies))
+		}
 	}
 }
