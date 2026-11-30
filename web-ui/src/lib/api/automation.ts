@@ -41,7 +41,14 @@ export const AlertRule = v.looseObject({
 	/** Mail addresses separated by commas; '' for none */
 	notify_emails: Str,
 	created_by: Str,
-	created_at: Str
+	created_at: Str,
+	/** The rule's last change; a rule off longer than 30 days gets a hint */
+	updated_at: v.optional(Str),
+	/** Set while the rule is paused: when the pause ends, and who paused it */
+	paused_until_ms: v.optional(Num),
+	paused_by: v.optional(Str),
+	/** How many devices the rule is muted for; absent or null for none */
+	muted_devices: v.optional(Num)
 });
 export type AlertRule = v.InferOutput<typeof AlertRule>;
 
@@ -78,6 +85,56 @@ export async function updateRule(id: string, body: Partial<RuleBody>): Promise<v
 
 export async function deleteRule(id: string): Promise<void> {
 	await request(`/api/automation/rules/${enc(id)}`, { method: 'DELETE' });
+}
+
+/* ── Pausing a rule, or muting it for one device (routes/automation/snooze.go) ── */
+
+/** The end of a pause or mute, as the server takes it */
+export interface SnoozeEnd {
+	until_ms: number;
+}
+
+/** Pauses the rule until then; a paused rule gets the new end */
+export async function pauseRule(id: string, end: SnoozeEnd): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/pause`, { method: 'POST', body: end });
+}
+
+/** Ends the pause now; 409 when the rule is not paused */
+export async function resumeRule(id: string): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/pause`, { method: 'DELETE' });
+}
+
+/** Mutes the rule for one device until then */
+export async function muteRule(id: string, deviceId: string, end: SnoozeEnd): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/mute`, {
+		method: 'POST',
+		body: { device_id: deviceId, ...end }
+	});
+}
+
+/** Ends the mute for the device now */
+export async function unmuteRule(id: string, deviceId: string): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/mute`, {
+		method: 'DELETE',
+		query: { device_id: deviceId }
+	});
+}
+
+export const Snooze = v.looseObject({
+	id: Id,
+	rule_id: Id,
+	/** '' when the whole rule is paused, else the device it is muted for */
+	device_id: Str,
+	until_ms: Num,
+	created_by: Str,
+	created_ms: Num,
+	rule_name: Str
+});
+export type Snooze = v.InferOutput<typeof Snooze>;
+
+/** The pauses and mutes that last, the ones that end first first */
+export async function listSnoozes(signal?: AbortSignal): Promise<Snooze[]> {
+	return api(listIn(Snooze, 'snoozes'), '/api/automation/snoozes', { signal });
 }
 
 export const Alert = v.looseObject({
