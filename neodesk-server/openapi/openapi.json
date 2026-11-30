@@ -108,6 +108,10 @@
    "description": "Screen, keyboard, mouse, clipboard and terminal of a NeoDesk agent"
   },
   {
+   "name": "device-fields",
+   "description": "Fields admins define for devices (customer, contract, warranty date) and their values"
+  },
+  {
    "name": "device-files",
    "description": "Files on a device with a NeoDesk agent"
   },
@@ -97464,6 +97468,1150 @@
     "x-permission": "device.view",
     "x-command": "neodesk maintenance devices"
    }
+  },
+  "/api/device-fields": {
+   "get": {
+    "operationId": "deviceFieldsList",
+    "summary": "List the device fields the account sees: the server's, then each organization's",
+    "description": "Restricted fields only with device.fields_restricted (a manager sees their definitions, never values); an organization's fields only for its members and the server-level roles.",
+    "tags": [
+     "device-fields"
+    ],
+    "responses": {
+     "200": {
+      "description": "The fields and what the account may do",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "fields": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/DeviceField"
+             }
+            },
+            "can_edit": {
+             "type": "boolean"
+            },
+            "can_manage_server": {
+             "type": "boolean"
+            },
+            "managed_orgs": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "sees_restricted": {
+             "type": "boolean"
+            },
+            "limits": {
+             "type": "object"
+            },
+            "types": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           },
+           "required": [
+            "fields"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk device-fields list"
+   },
+   "post": {
+    "operationId": "deviceFieldsCreate",
+    "summary": "Add a device field for the whole server or one organization",
+    "description": "At most 50 fields for the server and 50 per organization. Server fields need a server-level role; an organization's owners and admins add its fields. Writes device_field_created to the audit log.",
+    "tags": [
+     "device-fields"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceFieldInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The new field",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "$ref": "#/components/schemas/DeviceField"
+            }
+           },
+           "required": [
+            "field"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The key is taken (device_field_key_taken) or the scope has 50 fields (device_field_too_many_fields)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields add"
+   }
+  },
+  "/api/device-fields/order": {
+   "put": {
+    "operationId": "deviceFieldsOrder",
+    "summary": "Put the server's or an organization's device fields in a new order",
+    "description": "ids must name every field of the scope once. Writes device_fields_reordered to the audit log.",
+    "tags": [
+     "device-fields"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "org_id": {
+          "type": "string"
+         },
+         "ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The field list, as GET /api/device-fields",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields order"
+   }
+  },
+  "/api/device-fields/values": {
+   "get": {
+    "operationId": "deviceFieldsValues",
+    "summary": "List device field values of a selection of devices, or of the devices a filter keeps",
+    "description": "Only devices and fields the account sees. A filter by a field the account doesn't see is refused like one by a key that doesn't exist. Numbers and dates compare as numbers and dates.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "device",
+      "in": "query",
+      "description": "A device ID; repeat for more (left out: every device the account sees)",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true
+     },
+     {
+      "name": "f",
+      "in": "query",
+      "description": "A condition key:operator:value (eq, contains, min, max) or key:empty, key:notempty; repeat to combine",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The values by device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "keys": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "devices": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "device_id": {
+                "type": "string"
+               },
+               "values": {
+                "type": "object",
+                "additionalProperties": {
+                 "$ref": "#/components/schemas/DeviceFieldValue"
+                }
+               }
+              }
+             }
+            },
+            "total": {
+             "type": "integer"
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "A named device doesn't exist or the account doesn't see it (device_field_device_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk device-fields values"
+   }
+  },
+  "/api/device-fields/bulk": {
+   "post": {
+    "operationId": "deviceFieldsBulk",
+    "summary": "Set or clear one field on many devices",
+    "description": "Every device must be one the account sees. Devices outside the field's organization are skipped and listed. One audit entry per changed value.",
+    "tags": [
+     "device-fields"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "devices": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 10000
+         },
+         "key": {
+          "type": "string"
+         },
+         "value": {
+          "$ref": "#/components/schemas/DeviceFieldValue"
+         },
+         "clear": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "devices",
+         "key"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "What changed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string"
+            },
+            "changed": {
+             "type": "integer"
+            },
+            "unchanged": {
+             "type": "integer"
+            },
+            "skipped": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "A device doesn't exist or the account doesn't see it (device_field_device_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields bulk"
+   }
+  },
+  "/api/device-fields/{id}": {
+   "get": {
+    "operationId": "deviceFieldsGet",
+    "summary": "Show one device field, with how many devices have a value of it (for a manager)",
+    "description": "value_count only for accounts that manage the field.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The field ID",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The field",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "$ref": "#/components/schemas/DeviceField"
+            }
+           },
+           "required": [
+            "field"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such field, or one the account doesn't see (device_field_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk device-fields show"
+   },
+   "patch": {
+    "operationId": "deviceFieldsChange",
+    "summary": "Change a device field",
+    "description": "A new type, one value instead of several, or a value taken off a choice list must fit every stored value; otherwise nothing changes. A renamed choice is renamed on every device. Writes device_field_changed to the audit log.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The field ID",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceFieldInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The changed field and how many values were converted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "$ref": "#/components/schemas/DeviceField"
+            },
+            "converted": {
+             "type": "integer"
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such field (device_field_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Stored values don't fit the change (device_field_type_misfit, with count)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields change"
+   },
+   "delete": {
+    "operationId": "deviceFieldsDelete",
+    "summary": "Delete a device field and every device's value of it",
+    "description": "When devices have a value it needs confirm=true. Writes device_field_deleted to the audit log with the number of values.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The field ID",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "confirm",
+      "in": "query",
+      "description": "true deletes the values too",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "What was deleted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "deleted": {
+             "type": "integer"
+            },
+            "values": {
+             "type": "integer"
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such field (device_field_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Devices have a value and confirm=true is missing (device_field_has_values, with count)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields delete"
+   }
+  },
+  "/api/devices/{id}/fields": {
+   "get": {
+    "operationId": "deviceFieldsOfDevice",
+    "summary": "Show a device's fields and values",
+    "description": "The fields the account sees that apply to the device.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The device's fields",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "device_id": {
+             "type": "string"
+            },
+            "fields": {
+             "type": "array",
+             "items": {
+              "allOf": [
+               {
+                "$ref": "#/components/schemas/DeviceField"
+               },
+               {
+                "type": "object",
+                "properties": {
+                 "value": {
+                  "$ref": "#/components/schemas/DeviceFieldValue"
+                 },
+                 "stored": {
+                  "type": "boolean",
+                  "description": "false: the device has the default"
+                 },
+                 "updated_ms": {
+                  "type": "integer"
+                 },
+                 "can_edit": {
+                  "type": "boolean"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "changed": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "device_id",
+            "fields"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such device, or one the account doesn't see (device_field_device_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk device-fields get"
+   },
+   "put": {
+    "operationId": "deviceFieldsSetOnDevice",
+    "summary": "Set or clear a device's field values",
+    "description": "Every value is checked first; one that doesn't fit changes nothing. A required field can't be cleared. One audit entry per changed value (a restricted field's without the values).",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device ID",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "values": {
+          "type": "object",
+          "additionalProperties": {
+           "$ref": "#/components/schemas/DeviceFieldValue"
+          },
+          "description": "key to value; null or \"\" clears"
+         }
+        },
+        "required": [
+         "values"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The device's fields after the change",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "device_id": {
+             "type": "string"
+            },
+            "fields": {
+             "type": "array",
+             "items": {
+              "allOf": [
+               {
+                "$ref": "#/components/schemas/DeviceField"
+               },
+               {
+                "type": "object",
+                "properties": {
+                 "value": {
+                  "$ref": "#/components/schemas/DeviceFieldValue"
+                 },
+                 "stored": {
+                  "type": "boolean",
+                  "description": "false: the device has the default"
+                 },
+                 "updated_ms": {
+                  "type": "integer"
+                 },
+                 "can_edit": {
+                  "type": "boolean"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "changed": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "device_id",
+            "fields"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body or a value doesn't fit; code device_field_<reason>, such as device_field_value_misfit, device_field_unknown_field (also for a field the account doesn't see), device_field_required",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such device (device_field_device_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields set"
+   }
   }
  },
  "components": {
@@ -108976,6 +110124,176 @@
       ]
      }
     }
+   },
+   "DeviceFieldChoice": {
+    "type": "object",
+    "description": "One value of a choice field's list. Its id stays when it is renamed.",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 80
+     }
+    },
+    "required": [
+     "id",
+     "label"
+    ]
+   },
+   "DeviceField": {
+    "type": "object",
+    "description": "A device field definition. org_id is empty for a field of the whole server.",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "org_id": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+      "description": "Set once; the name in the API, CSV and the command line"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "longtext",
+       "number",
+       "date",
+       "yesno",
+       "link",
+       "choice"
+      ]
+     },
+     "help": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "default": {
+      "description": "The value a device has without a stored one (null for none), in the form of the field's values"
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "restricted": {
+      "type": "boolean",
+      "description": "Only accounts with device.fields_restricted see it and its values"
+     },
+     "personal": {
+      "type": "boolean",
+      "description": "Its values are personal data of the account that entered them"
+     },
+     "multiple": {
+      "type": "boolean",
+      "description": "A choice field that holds several values"
+     },
+     "choices": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DeviceFieldChoice"
+      }
+     },
+     "position": {
+      "type": "integer"
+     },
+     "created_ms": {
+      "type": "integer"
+     },
+     "updated_ms": {
+      "type": "integer"
+     },
+     "can_manage": {
+      "type": "boolean",
+      "description": "The account may change and delete it"
+     }
+    },
+    "required": [
+     "id",
+     "org_id",
+     "key",
+     "label",
+     "type",
+     "required",
+     "restricted",
+     "personal",
+     "multiple",
+     "choices"
+    ]
+   },
+   "DeviceFieldInput": {
+    "type": "object",
+    "properties": {
+     "org_id": {
+      "type": "string",
+      "description": "On create: the organization whose devices have it (empty: the whole server); can't change"
+     },
+     "key": {
+      "type": "string",
+      "description": "On create; can't change"
+     },
+     "label": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "longtext",
+       "number",
+       "date",
+       "yesno",
+       "link",
+       "choice"
+      ]
+     },
+     "help": {
+      "type": "string"
+     },
+     "default": {
+      "description": "null or \"\" for none"
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "restricted": {
+      "type": "boolean"
+     },
+     "personal": {
+      "type": "boolean"
+     },
+     "multiple": {
+      "type": "boolean"
+     },
+     "choices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer",
+         "description": "An existing value's id keeps (and renames) it; leave out for a new one"
+        },
+        "label": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "label"
+       ]
+      }
+     }
+    }
+   },
+   "DeviceFieldValue": {
+    "description": "A value as JSON gives it: text for text, long text, link, date (2026-12-31) and a single choice (its label); a number; true or false; a list of labels for a choice field that holds several"
    }
   },
   "responses": {
