@@ -224,7 +224,9 @@
     "saml_password_signin_off": "此伺服器已關閉密碼登入。請使用單一登入或通行金鑰登入。",
     "saml_failed": "未接受透過您組織的登入。請再試一次，或請管理員檢查 SAML 設定。",
     "saml_no_account": "您在此主控台還沒有帳戶。請管理員新增，或允許單一登入建立帳戶。",
-    "saml_off": "此伺服器已關閉透過組織登入。"
+    "saml_off": "此伺服器已關閉透過組織登入。",
+    "network_not_allowed": "無法從您的網路登入此主控台。",
+    "signed_out_network": "由於無法從您的網路使用此主控台，您已被登出。"
   },
   "dashboard": {
     "title": "儀表板",
@@ -1837,7 +1839,18 @@
       "single_session_on": "新的登入會讓該帳戶的另一個瀏覽器登出。",
       "sessions_any": "一個帳戶可同時在任意數量的瀏覽器和裝置上登入。",
       "sessions_up_to": "一個帳戶最多可同時在 {max} 個瀏覽器和裝置上登入。",
-      "single_session_env_source": "在環境檔案（{name}={value}）中設定。請在那裡移除，才能使用此開關。"
+      "single_session_env_source": "在環境檔案（{name}={value}）中設定。請在那裡移除，才能使用此開關。",
+      "allow_from_title": "允許的網路",
+      "allow_from_note": "只有這些位址和範圍可以登入主控台。留空：所有網路。",
+      "allow_from_effect": "立即生效。從清單以外登入的人會被登出。",
+      "allow_from": "位址和範圍",
+      "allow_from_hint": "每行一個，例如 192.0.2.10 或 198.51.100.0/24。不影響 API 權杖和 NeoDesk 應用程式。",
+      "allow_from_your_address": "您的位址：{address}",
+      "allow_from_env_error": "無法讀取 {name}（{error}），因此只有本機可以登入。",
+      "allow_from_invalid": "「{entry}」不是 IP 位址，也不是 198.51.100.0/24 這類範圍。",
+      "allow_from_too_many": "清單最多可有 {max} 個項目。",
+      "allow_from_lockout": "您自己的位址 {address} 不在清單中，儲存後會立即被登出。請先加入它。",
+      "allow_from_env_locked": "允許的網路由環境檔案中的 {name} 設定，請在那裡修改。"
     },
     "backup_tab": {
       "create_title": "建立備份",
@@ -2781,6 +2794,10 @@
     "action_scim_group_created": "SCIM 建立了使用者群組",
     "action_scim_group_updated": "SCIM 變更了使用者群組",
     "action_scim_group_deleted": "SCIM 刪除了使用者群組",
+    "action_login_network_refused": "拒絕登入：網路未獲允許",
+    "action_session_outside_network": "已登出：網路未獲允許",
+    "action_console_allow_from_changed": "已變更允許的網路",
+    "action_console_allow_from_cleared": "已在伺服器上清除允許的網路",
     "action_audit_retention_changed": "稽核記錄保留期限已變更",
     "action_audit_verified": "稽核記錄已檢查",
     "action_login_second_factor": "登入等待兩步驟驗證",

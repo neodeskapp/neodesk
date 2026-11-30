@@ -220,7 +220,9 @@
     "saml_password_signin_off": "El inicio de sesión con contraseña está desactivado en este servidor. Inicia sesión con inicio de sesión único o una llave de acceso.",
     "saml_failed": "No se aceptó el inicio de sesión a través de tu organización. Inténtalo de nuevo o pide a un administrador que revise los ajustes de SAML.",
     "saml_no_account": "Aún no tienes cuenta en esta consola. Pide a un administrador que la cree o que permita que el inicio de sesión único cree cuentas.",
-    "saml_off": "El inicio de sesión a través de tu organización está desactivado en este servidor."
+    "saml_off": "El inicio de sesión a través de tu organización está desactivado en este servidor.",
+    "network_not_allowed": "No puedes iniciar sesión en esta consola desde tu red.",
+    "signed_out_network": "Se cerró tu sesión porque esta consola no se puede usar desde tu red."
   },
   "dashboard": {
     "title": "Panel",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Un nuevo inicio de sesión cierra la sesión del otro navegador de la cuenta.",
       "sessions_any": "Una cuenta puede tener la sesión iniciada en cualquier número de navegadores y dispositivos a la vez.",
       "sessions_up_to": "Una cuenta puede tener la sesión iniciada en hasta {max} navegadores y dispositivos a la vez.",
-      "single_session_env_source": "Definido en el archivo de entorno ({name}={value}). Quítelo de allí para usar este interruptor."
+      "single_session_env_source": "Definido en el archivo de entorno ({name}={value}). Quítelo de allí para usar este interruptor.",
+      "allow_from_title": "Redes permitidas",
+      "allow_from_note": "Solo estas direcciones y rangos pueden iniciar sesión en la consola. Vacío: cualquier red.",
+      "allow_from_effect": "Se aplica al instante. Se cierra la sesión de quienes la iniciaron fuera de la lista.",
+      "allow_from": "Direcciones y rangos",
+      "allow_from_hint": "Una por línea, por ejemplo 192.0.2.10 o 198.51.100.0/24. No afecta a los tokens de API ni a las apps de NeoDesk.",
+      "allow_from_your_address": "Tu dirección: {address}",
+      "allow_from_env_error": "No se puede leer {name} ({error}), así que solo este equipo puede iniciar sesión.",
+      "allow_from_invalid": "\"{entry}\" no es una dirección IP ni un rango como 198.51.100.0/24.",
+      "allow_from_too_many": "La lista puede tener como máximo {max} entradas.",
+      "allow_from_lockout": "Tu propia dirección {address} no está en la lista, así que se cerraría tu sesión al instante. Añádela primero.",
+      "allow_from_env_locked": "{name} en el archivo de entorno define las redes permitidas. Cámbialo allí."
     },
     "backup_tab": {
       "create_title": "Crear una copia de seguridad",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Grupo de usuarios creado por SCIM",
     "action_scim_group_updated": "Grupo de usuarios cambiado por SCIM",
     "action_scim_group_deleted": "Grupo de usuarios eliminado por SCIM",
+    "action_login_network_refused": "Inicio de sesión rechazado: red no permitida",
+    "action_session_outside_network": "Sesión cerrada: red no permitida",
+    "action_console_allow_from_changed": "Redes permitidas cambiadas",
+    "action_console_allow_from_cleared": "Redes permitidas vaciadas en el servidor",
     "action_audit_retention_changed": "Retención de la auditoría cambiada",
     "action_audit_verified": "Registro de auditoría comprobado",
     "action_login_second_factor": "Inicio de sesión esperando el segundo factor",

@@ -220,7 +220,9 @@
     "saml_password_signin_off": "Přihlášení heslem je na tomto serveru vypnuté. Přihlaste se jednotným přihlášením nebo přístupovým klíčem.",
     "saml_failed": "Přihlášení přes vaši organizaci nebylo přijato. Zkuste to znovu nebo požádejte správce o kontrolu nastavení SAML.",
     "saml_no_account": "V této konzoli zatím nemáte účet. Požádejte správce, aby ho přidal, nebo aby povolil vytváření účtů jednotným přihlášením.",
-    "saml_off": "Přihlášení přes organizaci je na tomto serveru vypnuté."
+    "saml_off": "Přihlášení přes organizaci je na tomto serveru vypnuté.",
+    "network_not_allowed": "Z vaší sítě se k této konzoli nelze přihlásit.",
+    "signed_out_network": "Byli jste odhlášeni, protože tuto konzoli nelze z vaší sítě používat."
   },
   "dashboard": {
     "title": "Nástěnka",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Nové přihlášení odhlásí druhý prohlížeč účtu.",
       "sessions_any": "Účet může být současně přihlášen na libovolném počtu prohlížečů a zařízení.",
       "sessions_up_to": "Účet může být současně přihlášen nejvýše na {max} prohlížečích a zařízeních.",
-      "single_session_env_source": "Nastaveno v souboru prostředí ({name}={value}). Pokud chcete použít tento přepínač, odstraňte to tam."
+      "single_session_env_source": "Nastaveno v souboru prostředí ({name}={value}). Pokud chcete použít tento přepínač, odstraňte to tam.",
+      "allow_from_title": "Povolené sítě",
+      "allow_from_note": "K konzoli se mohou přihlásit jen tyto adresy a rozsahy. Prázdné: každá síť.",
+      "allow_from_effect": "Platí okamžitě. Kdo je přihlášen mimo seznam, bude odhlášen.",
+      "allow_from": "Adresy a rozsahy",
+      "allow_from_hint": "Jedna na řádek, například 192.0.2.10 nebo 198.51.100.0/24. Na tokeny API a aplikace NeoDesk se to nevztahuje.",
+      "allow_from_your_address": "Vaše adresa: {address}",
+      "allow_from_env_error": "{name} nelze přečíst ({error}), proto se může přihlásit jen tento počítač.",
+      "allow_from_invalid": "„{entry}“ není adresa IP ani rozsah jako 198.51.100.0/24.",
+      "allow_from_too_many": "Seznam může mít nejvýše {max} položek.",
+      "allow_from_lockout": "Vaše vlastní adresa {address} v seznamu není, takže byste byli hned odhlášeni. Nejprve ji přidejte.",
+      "allow_from_env_locked": "Povolené sítě nastavuje {name} v souboru prostředí. Změňte to tam."
     },
     "backup_tab": {
       "create_title": "Vytvořit zálohu",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Skupina uživatelů vytvořena přes SCIM",
     "action_scim_group_updated": "Skupina uživatelů změněna přes SCIM",
     "action_scim_group_deleted": "Skupina uživatelů smazána přes SCIM",
+    "action_login_network_refused": "Přihlášení odmítnuto: síť není povolena",
+    "action_session_outside_network": "Odhlášeno: síť není povolena",
+    "action_console_allow_from_changed": "Povolené sítě změněny",
+    "action_console_allow_from_cleared": "Povolené sítě vymazány na serveru",
     "action_audit_retention_changed": "Doba uchování auditu změněna",
     "action_audit_verified": "Auditní protokol zkontrolován",
     "action_login_second_factor": "Přihlášení čeká na dvoufázové ověření",

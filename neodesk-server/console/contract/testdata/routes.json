@@ -889,6 +889,8 @@
   {"id":"GET /api/settings/saml/test","method":"GET","path":"/api/settings/saml/test","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
   {"id":"GET /api/settings/password-signin","method":"GET","path":"/api/settings/password-signin","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
   {"id":"PUT /api/settings/password-signin","method":"PUT","path":"/api/settings/password-signin","app":"console","group":"saml","csrf":"gate","file":"console/routes/settings/saml.go"},
+  {"id":"GET /api/settings/console-allow-from","method":"GET","path":"/api/settings/console-allow-from","app":"console","group":"console-allow-from","csrf":"gate","file":"console/routes/settings/consoleallowfrom.go"},
+  {"id":"PUT /api/settings/console-allow-from","method":"PUT","path":"/api/settings/console-allow-from","app":"console","group":"console-allow-from","csrf":"gate","file":"console/routes/settings/consoleallowfrom.go"},
   {"id":"GET /scim/v2/ServiceProviderConfig","method":"GET","path":"/scim/v2/ServiceProviderConfig","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
   {"id":"GET /scim/v2/ResourceTypes","method":"GET","path":"/scim/v2/ResourceTypes","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
   {"id":"GET /scim/v2/Schemas","method":"GET","path":"/scim/v2/Schemas","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},

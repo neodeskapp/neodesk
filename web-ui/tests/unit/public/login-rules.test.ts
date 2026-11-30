@@ -94,6 +94,14 @@ describe('the address', () => {
 		expect(readLoginQuery('?error=username_collision').oidcError).toBe('username_collision');
 	});
 
+	test('the code the server sends for a single sign-on from outside the allowed networks', () => {
+		expect(readLoginQuery('?error=network_not_allowed').oidcError).toBe('network_not_allowed');
+		setStrings('en', 'ltr', {
+			auth: { oidc_error: 'SSO failed.', network_not_allowed: 'Not from your network.' }
+		});
+		expect(oidcErrorText('network_not_allowed')).toBe('Not from your network.');
+	});
+
 	test('the code the server sends for a disabled account (L107)', () => {
 		expect(readLoginQuery('?error=account_disabled').oidcError).toBe('account_disabled');
 		setStrings('en', 'ltr', { auth: { oidc_error: 'SSO failed.', account_disabled: 'Disabled.' } });

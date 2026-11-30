@@ -11,6 +11,12 @@
   value comes from (lib/settings/sources.ts); SESSION_MAX_PER_USER in the
   server's environment locks "One session per account".
 
+  Allowed networks: the addresses and ranges that may sign in to the
+  console, one per line. CONSOLE_ALLOW_FROM in the server's environment
+  decides over it and makes the field read only; the server refuses a
+  list that leaves out the address the saving browser comes from, and
+  the row shows that address.
+
   Your own password and two-factor sign-in are on Your account
   (lib/account/PasswordAndTwoFactor.svelte); directory (LDAP), single
   sign-on and joining are tabs of their own (LdapTab, SsoTab, JoiningTab).
@@ -23,16 +29,19 @@
 	import { getConsoleSessions, saveConsoleSessions } from '#lib/api/sessions.ts';
 	import {
 		getClientSessions,
+		getConsoleAllowFrom,
 		getInactiveAccounts,
 		getSecurityNotices,
 		getSettingSources,
 		getPasskeyPolicy,
 		getTwoFactorPolicy,
 		saveClientSessions,
+		saveConsoleAllowFrom,
 		savePasskeyPolicy,
 		saveInactiveAccounts,
 		saveSecurityNotices,
 		saveTwoFactorPolicy,
+		type ConsoleAllowFrom,
 		type InactiveAccounts,
 		type SettingSources
 	} from '#lib/api/settings.ts';
@@ -44,6 +53,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import ShowWhen from '#lib/ui/ShowWhen.svelte';
 	import States from '#lib/ui/States.svelte';
+	import Textarea from '#lib/ui/Textarea.svelte';
 	import ChangesBar from '#lib/ui/settings/ChangesBar.svelte';
 	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
@@ -69,6 +79,8 @@
 		/** The roles that must sign in with a passkey, comma-separated in the order of passkeyRoles */
 		passkey_roles: string;
 		single_session: boolean;
+		/** The allowed networks, one entry per line; '' for every network */
+		allow_from: string;
 		impersonation_mail: boolean;
 		inactive_on: boolean;
 		inactive_days: number | null;
@@ -80,12 +92,20 @@
 	}
 
 	type Part =
-		'sessions' | 'two_factor' | 'passkeys' | 'single_session' | 'impersonation' | 'inactive' | 'notices';
+		| 'sessions'
+		| 'two_factor'
+		| 'passkeys'
+		| 'single_session'
+		| 'allow_from'
+		| 'impersonation'
+		| 'inactive'
+		| 'notices';
 	const ORDER: readonly Part[] = [
 		'sessions',
 		'two_factor',
 		'passkeys',
 		'single_session',
+		'allow_from',
 		'impersonation',
 		'inactive',
 		'notices'
@@ -96,6 +116,7 @@
 		two_factor: ['two_factor_required'],
 		passkeys: ['passkey_signin', 'passkey_roles'],
 		single_session: ['single_session'],
+		allow_from: ['allow_from'],
 		impersonation: ['impersonation_mail'],
 		inactive: ['inactive_on', 'inactive_days'],
 		notices: NOTICES
@@ -105,6 +126,7 @@
 		two_factor: 'settings.signin.require_2fa',
 		passkeys: 'settings.passkeys_title',
 		single_session: 'settings.signin.single_session',
+		allow_from: 'settings.signin.allow_from_title',
 		impersonation: 'settings.signin.impersonation_mail',
 		inactive: 'settings.inactive_label',
 		notices: 'settings.notices.title'
@@ -115,6 +137,11 @@
 	const rolesOf = (v: unknown) =>
 		String(v ?? '')
 			.split(',')
+			.filter(Boolean);
+	/** The entries of the allowed networks as the field holds them: one per line */
+	const entriesOf = (v: unknown) =>
+		String(v ?? '')
+			.split(/[\s,]+/)
 			.filter(Boolean);
 	const roleList = (v: unknown) =>
 		rolesOf(v)
@@ -129,6 +156,7 @@
 			passkey_signin: true,
 			passkey_roles: '',
 			single_session: false,
+			allow_from: '',
 			impersonation_mail: true,
 			inactive_on: false,
 			inactive_days: 90,
@@ -145,6 +173,10 @@
 			passkey_signin: { label: t('settings.passkey_signin'), format: onOff },
 			passkey_roles: { label: t('settings.passkey_roles'), format: roleList },
 			single_session: { label: t('settings.signin.single_session'), format: onOff },
+			allow_from: {
+				label: t('settings.signin.allow_from_title'),
+				format: (v) => entriesOf(v).join(', ') || tf('settings_ui.empty', 'empty')
+			},
 			impersonation_mail: { label: t('settings.signin.impersonation_mail'), format: onOff },
 			inactive_on: { label: t('settings.inactive_label'), format: onOff },
 			inactive_days: { label: t('settings.inactive_days') },
@@ -164,6 +196,8 @@
 	let offLimit = $state(DEFAULT_MAX_PER_USER);
 	/** SESSION_MAX_PER_USER as the older answer says it, for servers without sources */
 	let sessionEnv = $state<{ value: string; limit: number } | null>(null);
+	/** The allowed networks as the server reads them; null for a server without them */
+	let allowFrom = $state.raw<ConsoleAllowFrom | null>(null);
 	/** The server's bounds for the inactive accounts rule and how early it warns */
 	let inactive = $state.raw<InactiveAccounts>({ days: 0, notice_days: 7, min_days: 14, max_days: 3650 });
 
@@ -185,7 +219,7 @@
 
 	async function loadForm() {
 		try {
-			const [sessions, twoFactor, consoleSessions, impersonation, inactiveRule, notices, passkeys] =
+			const [sessions, twoFactor, consoleSessions, impersonation, inactiveRule, notices, passkeys, networks] =
 				await Promise.all([
 					getClientSessions(),
 					getTwoFactorPolicy(),
@@ -194,6 +228,8 @@
 					getInactiveAccounts(),
 					getSecurityNotices(),
 					getPasskeyPolicy(),
+					// A server without the allowed networks has no row for them
+					getConsoleAllowFrom().catch(() => null),
 					// Custom roles keep their place and label in the passkey rule
 					loadCustomRoles(),
 					getSettingSources()
@@ -206,6 +242,7 @@
 					? { value: String(consoleSessions.env_value ?? ''), limit: consoleSessions.limit }
 					: null;
 			inactive = inactiveRule;
+			allowFrom = networks;
 			draft.load({
 				expiry_days: Number(sessions.expiry_days ?? 7),
 				sliding: sessions.sliding !== false,
@@ -216,6 +253,7 @@
 					.filter((r) => passkeys.required_roles.includes(r))
 					.join(','),
 				single_session: consoleSessions.single_session,
+				allow_from: (networks?.saved ?? []).join('\n'),
 				impersonation_mail: impersonation.notice_mail,
 				inactive_on: inactiveRule.days > 0,
 				inactive_days: inactiveRule.days > 0 ? inactiveRule.days : 90,
@@ -246,6 +284,7 @@
 				required_roles: rolesOf(values.passkey_roles)
 			});
 		else if (part === 'single_session') await saveConsoleSessions(values.single_session);
+		else if (part === 'allow_from') await saveConsoleAllowFrom(entriesOf(values.allow_from).join('\n'));
 		else if (part === 'impersonation') await saveImpersonationSettings(values.impersonation_mail);
 		else if (part === 'inactive')
 			await saveInactiveAccounts(values.inactive_on ? Number(values.inactive_days) : 0);
@@ -335,6 +374,41 @@
 		return { checked: limit === 1, help, source: { kind: 'environment' as const, text } };
 	});
 	const SESSION_ENV = 'SESSION_MAX_PER_USER';
+
+	const NETWORK_ENV = 'CONSOLE_ALLOW_FROM';
+	/** The field's placeholder: an address and a range, one per line */
+	const NETWORK_EXAMPLE = '192.0.2.10\n198.51.100.0/24';
+	/** CONSOLE_ALLOW_FROM locks the allowed networks: the field shows its list, read only */
+	const networkInfo = $derived.by(() => {
+		const info = src('console_allow_from.allow_from');
+		if (info.lockedBy || allowFrom?.source !== 'env') return info;
+		return {
+			...info,
+			lockedBy: NETWORK_ENV,
+			source: {
+				kind: 'environment' as const,
+				text: tf('settings_ui.source_env_locked', 'Set in the environment file ({name}), change it there', {
+					name: NETWORK_ENV
+				})
+			}
+		};
+	});
+	const networkLocked = $derived(networkInfo.lockedBy !== '');
+	const networkHelp = $derived(
+		[
+			t('settings.signin.allow_from_hint'),
+			allowFrom?.your_address
+				? t('settings.signin.allow_from_your_address', { address: allowFrom.your_address })
+				: ''
+		]
+			.filter(Boolean)
+			.join(' ')
+	);
+	const networkError = $derived(
+		networkLocked && allowFrom?.env_error
+			? t('settings.signin.allow_from_env_error', { name: NETWORK_ENV, error: allowFrom.env_error })
+			: ''
+	);
 
 	function days(e: Event): number | null {
 		const raw = (e.currentTarget as HTMLInputElement).value;
@@ -548,6 +622,46 @@
 					</SettingRow>
 				</ShowWhen>
 			</SettingsGroup>
+
+			{#if allowFrom}
+				{@const networks = sourceRow(draft, 'allow_from', networkInfo, (d) =>
+					Array.isArray(d) ? d.join('\n') : ''
+				)}
+				<SettingsGroup
+					id="console-allow-from-section"
+					title={t('settings.signin.allow_from_title')}
+					description={t('settings.signin.allow_from_note')}
+					consequence={t('settings.signin.allow_from_effect')}
+				>
+					<SettingRow
+						id="console-allow-from"
+						label={t('settings.signin.allow_from')}
+						help={networkHelp}
+						error={networkError}
+						disabled={networkLocked}
+						keyName={NETWORK_ENV}
+						terms={[NETWORK_ENV, 'IP', 'CIDR', 'allowlist', 'firewall']}
+						{...networks}
+						onreset={networkLocked ? undefined : networks.onreset}
+					>
+						{#snippet control(f)}
+							<Textarea
+								id={f.id}
+								describedby={f.describedby}
+								invalid={f.invalid}
+								class="mono"
+								rows={4}
+								spellcheck="false"
+								autocomplete="off"
+								placeholder={NETWORK_EXAMPLE}
+								disabled={networkLocked}
+								value={networkLocked ? (allowFrom?.allow_from ?? []).join('\n') : v.allow_from}
+								oninput={(e) => draft.set('allow_from', (e.currentTarget as HTMLTextAreaElement).value)}
+							/>
+						{/snippet}
+					</SettingRow>
+				</SettingsGroup>
+			{/if}
 
 			<SettingsGroup
 				id="security-notices"

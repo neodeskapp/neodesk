@@ -220,7 +220,9 @@
     "saml_password_signin_off": "此服务器已关闭密码登录。请使用单点登录或通行密钥登录。",
     "saml_failed": "未接受通过您组织的登录。请重试，或请管理员检查 SAML 设置。",
     "saml_no_account": "您在此控制台还没有账户。请管理员添加，或允许单点登录创建账户。",
-    "saml_off": "此服务器已关闭通过组织登录。"
+    "saml_off": "此服务器已关闭通过组织登录。",
+    "network_not_allowed": "无法从您的网络登录此控制台。",
+    "signed_out_network": "由于无法从您的网络使用此控制台，您已被注销。"
   },
   "dashboard": {
     "title": "仪表板",
@@ -1833,7 +1835,18 @@
       "single_session_on": "新的登录会让该账户的另一个浏览器退出登录。",
       "sessions_any": "一个账户可同时在任意数量的浏览器和设备上登录。",
       "sessions_up_to": "一个账户最多可同时在 {max} 个浏览器和设备上登录。",
-      "single_session_env_source": "在环境文件（{name}={value}）中设置。请在那里删除，才能使用此开关。"
+      "single_session_env_source": "在环境文件（{name}={value}）中设置。请在那里删除，才能使用此开关。",
+      "allow_from_title": "允许的网络",
+      "allow_from_note": "只有这些地址和范围可以登录控制台。留空：所有网络。",
+      "allow_from_effect": "立即生效。从列表以外登录的人会被注销。",
+      "allow_from": "地址和范围",
+      "allow_from_hint": "每行一个，例如 192.0.2.10 或 198.51.100.0/24。不影响 API 令牌和 NeoDesk 应用。",
+      "allow_from_your_address": "您的地址：{address}",
+      "allow_from_env_error": "无法读取 {name}（{error}），因此只有本机可以登录。",
+      "allow_from_invalid": "“{entry}”不是 IP 地址，也不是 198.51.100.0/24 这类范围。",
+      "allow_from_too_many": "列表最多可有 {max} 个条目。",
+      "allow_from_lockout": "您自己的地址 {address} 不在列表中，保存后会立即被注销。请先添加它。",
+      "allow_from_env_locked": "允许的网络由环境文件中的 {name} 设置，请在那里修改。"
     },
     "backup_tab": {
       "create_title": "创建备份",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "SCIM 创建了用户组",
     "action_scim_group_updated": "SCIM 更改了用户组",
     "action_scim_group_deleted": "SCIM 删除了用户组",
+    "action_login_network_refused": "拒绝登录：网络未获允许",
+    "action_session_outside_network": "已注销：网络未获允许",
+    "action_console_allow_from_changed": "已更改允许的网络",
+    "action_console_allow_from_cleared": "已在服务器上清除允许的网络",
     "action_audit_retention_changed": "审计日志保留期已更改",
     "action_audit_verified": "审计日志已检查",
     "action_login_second_factor": "登录等待两步验证",

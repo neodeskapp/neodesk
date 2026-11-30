@@ -379,6 +379,35 @@ export function savePasskeyPolicy(body: { signin: boolean; required_roles: strin
 	return api(Ok, '/api/settings/passkeys', { method: 'PUT', body });
 }
 
+/**
+ * Settings › Sign-in › Allowed networks: the addresses and ranges that may
+ * sign in to the console. CONSOLE_ALLOW_FROM in the server's environment
+ * (source "env") decides over the saved list, which the page then shows
+ * read only.
+ */
+export const ConsoleAllowFrom = v.looseObject({
+	/** The list in force; empty: every network */
+	allow_from: v.optional(v.array(v.string()), []),
+	source: v.optional(v.string(), 'none'),
+	env_value: v.optional(v.nullable(v.string()), null),
+	/** Why CONSOLE_ALLOW_FROM can't be read; only this machine may sign in then */
+	env_error: v.optional(v.string(), ''),
+	/** The list saved here */
+	saved: v.optional(v.array(v.string()), []),
+	/** The address the server sees this browser at */
+	your_address: v.optional(v.string(), '')
+});
+export type ConsoleAllowFrom = v.InferOutput<typeof ConsoleAllowFrom>;
+
+export function getConsoleAllowFrom(signal?: AbortSignal): Promise<ConsoleAllowFrom> {
+	return api(wrapped(ConsoleAllowFrom), '/api/settings/console-allow-from', { signal });
+}
+
+/** Saves the list, entries one per line; refused when it leaves out your own address */
+export function saveConsoleAllowFrom(allowFrom: string) {
+	return api(Ok, '/api/settings/console-allow-from', { method: 'PUT', body: { allow_from: allowFrom } });
+}
+
 /** Settings › Sign-in › Security notices: which mails people get about their own account */
 export const SecurityNotices = v.looseObject({
 	new_signin: v.optional(v.boolean(), true),

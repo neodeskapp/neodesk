@@ -214,12 +214,23 @@ func exchangeText(v any) string {
 // one-time code; any other browser goes back to the sign-in page. Other
 // answers, such as NeoDesk Desktop's result page, go to any browser.
 func (h *handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
+	held, _ := cookie.Get(r, oidcCookie)
+	state, _ := queryText(r, "state")
+	// A sign-in to the console (this browser started it here) from
+	// outside the console network restriction ends before the identity
+	// provider's code is exchanged. NeoDesk Desktop's sign-ins come back
+	// here too: API_ALLOW_FROM is theirs, not this list
+	if sameText(held, state) {
+		if inside, err := h.inNetwork(r); err != nil || !inside {
+			h.clearOIDCCookie(w, r)
+			h.answerOutside(w, r, "oidc", answerPage, err)
+			return
+		}
+	}
 	// The browser's address goes with the call, so the server's audit
 	// entry of the sign-in names the browser, not 127.0.0.1 (L357)
 	answer := h.d.GoAPI.ProxyOIDCCallback(authn.WithClientAddress(r.Context(), kit.ClientIP(r)), callbackQuery(r))
 	if code := sessionCode(answer.Location); code != "" {
-		held, _ := cookie.Get(r, oidcCookie)
-		state, _ := queryText(r, "state")
 		if !sameText(held, state) {
 			h.log.Warn("[OIDC] Callback of a sign-in this browser did not start")
 			kit.Redirect(w, r, oidcInvalid)

@@ -7760,6 +7760,33 @@
    "permission": "server.config"
   },
   {
+   "name": "settings console-allow-from",
+   "summary": "Show the networks that may sign in to the console.",
+   "description": "allow_from is the list in force, empty for every network; source says what decides it: setting (Settings, Sign-in), env (CONSOLE_ALLOW_FROM in the server's environment, env_value) or none. saved is the list saved in the settings, your_address the address the server sees you at.",
+   "route": "GET /api/settings/console-allow-from",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings console-allow-from-set",
+   "summary": "Set the networks that may sign in to the console.",
+   "description": "IPv4 and IPv6 addresses and CIDR ranges, separated by commas; an empty list lets every network sign in again. It applies at once: console sessions from outside the list end. A list without your own address is refused, and so is a save while CONSOLE_ALLOW_FROM sets the list. API tokens are not affected. Needs a full token. Locked out: run neodesk local console-allow-from clear on the server.",
+   "route": "PUT /api/settings/console-allow-from",
+   "flags": [
+    {
+     "name": "allow-from",
+     "in": "body",
+     "type": "string",
+     "help": "addresses and ranges, comma-separated; empty for every network",
+     "required": true,
+     "field": "allow_from"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings console-allow-from-set --allow-from 192.0.2.0/24,2001:db8::/32"
+   ]
+  },
+  {
    "name": "settings device-scope",
    "summary": "Show whether new accounts see every device or only those given to them.",
    "route": "GET /api/settings/device-scope",

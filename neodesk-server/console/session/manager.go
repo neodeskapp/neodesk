@@ -74,6 +74,9 @@ type Manager struct {
 	onError       func(w http.ResponseWriter, r *http.Request, err error)
 	now           func() time.Time
 	cleanupLease  func() bool
+	// allowed is the console network restriction (RestrictAddresses);
+	// nil lets every address keep its session.
+	allowed func(ctx context.Context, ip string) bool
 	endHooks
 }
 
@@ -122,6 +125,17 @@ func New(ctx context.Context, opts Options) (*Manager, error) {
 
 // Policy is the policy in force.
 func (m *Manager) Policy() Policy { return m.policy }
+
+// RestrictAddresses gives the manager the console network restriction:
+// allowed reports whether a client address (the address under
+// TRUST_PROXY, as the sign-in limits take it) may keep a signed-in
+// session. A request of a signed-in session from any other address ends
+// the session (ReasonOutsideNetwork) and goes on signed out; the browser
+// is told why (Notice), and websockets (Load) get no session. Call it
+// before the manager serves requests.
+func (m *Manager) RestrictAddresses(allowed func(ctx context.Context, ip string) bool) {
+	m.allowed = allowed
+}
 
 // ClientMeta collects what sign-in records about the client: its address,
 // its user agent and its fingerprint. fingerprint is the one from the
@@ -230,6 +244,11 @@ func (m *Manager) load(r *http.Request) (s *Session, expired string, err error) 
 		return empty, "", err
 	}
 	if ended == "" {
+		if s.signedInLocked() && m.allowed != nil {
+			if ip := m.trust.ClientIP(r); !m.allowed(r.Context(), ip) {
+				return m.endOutside(r, s, id, ip)
+			}
+		}
 		return s, "", nil
 	}
 	if s.signedInLocked() {
@@ -240,6 +259,28 @@ func (m *Manager) load(r *http.Request) (s *Session, expired string, err error) 
 		return nil, "", err
 	}
 	empty.cookieID = id
+	return empty, "", nil
+}
+
+// endOutside ends a signed-in session whose request came from an address
+// outside the console network restriction, writes the audit entry and
+// gives the request an empty session that tells the browser why
+// (Middleware answers it with Notice of ReasonOutsideNetwork).
+func (m *Manager) endOutside(r *http.Request, s *Session, id, ip string) (*Session, string, error) {
+	userID := s.UserID()
+	if err := m.endRow(r.Context(), id, ReasonOutsideNetwork); err != nil {
+		return nil, "", err
+	}
+	if m.audit != nil {
+		m.audit(r.Context(), userID, "session_outside_network",
+			"Signed out: the address "+cleanIP(ip)+" is outside the console network restriction", ip)
+	}
+	empty, err := m.newSession(r)
+	if err != nil {
+		return nil, "", err
+	}
+	empty.cookieID = id
+	empty.notice = ReasonOutsideNetwork
 	return empty, "", nil
 }
 
@@ -497,7 +538,7 @@ const endedNoticeFor = 10 * time.Minute
 // NoticeText is the English text of a notice code (Notice), ok false for
 // a code that is none.
 func NoticeText(code string) (text string, ok bool) {
-	for _, reason := range []string{ReasonSignedOut, ReasonEndedByAdmin, ReasonReplaced, ReasonLimit, ReasonRevoked} {
+	for _, reason := range []string{ReasonSignedOut, ReasonEndedByAdmin, ReasonReplaced, ReasonLimit, ReasonRevoked, ReasonOutsideNetwork} {
 		if c, t, _ := Notice(reason); c == code {
 			return t, true
 		}
@@ -530,6 +571,8 @@ func Notice(reason string) (code, text string, ok bool) {
 		return "session_limit", "You were signed out because this account signed in on more browsers than this server allows.", true
 	case ReasonRevoked:
 		return "session_revoked", "You were signed out because the account's password, two-factor sign-in or access changed. Please sign in again.", true
+	case ReasonOutsideNetwork:
+		return "session_outside_network", "You were signed out because this console can't be used from your network.", true
 	}
 	return "", "", false
 }

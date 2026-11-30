@@ -192,6 +192,12 @@
        "locked": false,
        "value_source": "stored"
       },
+      "console_allow_from.allow_from": {
+       "default": [],
+       "env_var": "CONSOLE_ALLOW_FROM",
+       "locked": false,
+       "value_source": "default"
+      },
       "console_sessions.single_session": {
        "default": false,
        "env_var": "SESSION_MAX_PER_USER",
@@ -398,6 +404,12 @@
        "default": true,
        "locked": false,
        "value_source": "stored"
+      },
+      "console_allow_from.allow_from": {
+       "default": [],
+       "env_var": "CONSOLE_ALLOW_FROM",
+       "locked": false,
+       "value_source": "default"
       },
       "console_sessions.single_session": {
        "default": false,

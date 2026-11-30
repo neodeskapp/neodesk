@@ -220,7 +220,9 @@
     "saml_password_signin_off": "O início de sessão com palavra-passe está desligado neste servidor. Inicia sessão com início de sessão único ou uma chave de acesso.",
     "saml_failed": "O início de sessão através da tua organização não foi aceite. Tenta outra vez ou pede a um administrador que verifique as definições SAML.",
     "saml_no_account": "Ainda não tens conta nesta consola. Pede a um administrador que a crie ou que deixe o início de sessão único criar contas.",
-    "saml_off": "O início de sessão através da organização está desligado neste servidor."
+    "saml_off": "O início de sessão através da organização está desligado neste servidor.",
+    "network_not_allowed": "Não é possível iniciar sessão nesta consola a partir da sua rede.",
+    "signed_out_network": "A sua sessão foi terminada porque esta consola não pode ser usada a partir da sua rede."
   },
   "dashboard": {
     "title": "Painel",
@@ -1833,7 +1835,18 @@
       "single_session_on": "Uma nova entrada termina a sessão do outro navegador da conta.",
       "sessions_any": "Uma conta pode ter sessão iniciada em qualquer número de navegadores e dispositivos ao mesmo tempo.",
       "sessions_up_to": "Uma conta pode ter sessão iniciada em até {max} navegadores e dispositivos ao mesmo tempo.",
-      "single_session_env_source": "Definido no ficheiro de ambiente ({name}={value}). Remova-o lá para usar este interruptor."
+      "single_session_env_source": "Definido no ficheiro de ambiente ({name}={value}). Remova-o lá para usar este interruptor.",
+      "allow_from_title": "Redes permitidas",
+      "allow_from_note": "Só estes endereços e intervalos podem iniciar sessão na consola. Vazio: todas as redes.",
+      "allow_from_effect": "Aplica-se de imediato. Quem tem sessão iniciada fora da lista é desligado.",
+      "allow_from": "Endereços e intervalos",
+      "allow_from_hint": "Um por linha, por exemplo 192.0.2.10 ou 198.51.100.0/24. Não afeta os tokens de API nem as apps NeoDesk.",
+      "allow_from_your_address": "O seu endereço: {address}",
+      "allow_from_env_error": "Não é possível ler {name} ({error}), por isso só esta máquina pode iniciar sessão.",
+      "allow_from_invalid": "\"{entry}\" não é um endereço IP nem um intervalo como 198.51.100.0/24.",
+      "allow_from_too_many": "A lista pode ter no máximo {max} entradas.",
+      "allow_from_lockout": "O seu próprio endereço {address} não está na lista, por isso seria desligado de imediato. Adicione-o primeiro.",
+      "allow_from_env_locked": "{name} no ficheiro de ambiente define as redes permitidas. Altere-o lá."
     },
     "backup_tab": {
       "create_title": "Criar uma cópia de segurança",
@@ -2777,6 +2790,10 @@
     "action_scim_group_created": "Grupo de utilizadores criado por SCIM",
     "action_scim_group_updated": "Grupo de utilizadores alterado por SCIM",
     "action_scim_group_deleted": "Grupo de utilizadores eliminado por SCIM",
+    "action_login_network_refused": "Início de sessão recusado: rede não permitida",
+    "action_session_outside_network": "Sessão terminada: rede não permitida",
+    "action_console_allow_from_changed": "Redes permitidas alteradas",
+    "action_console_allow_from_cleared": "Redes permitidas limpas no servidor",
     "action_audit_retention_changed": "Retenção da auditoria alterada",
     "action_audit_verified": "Registo de auditoria verificado",
     "action_login_second_factor": "Início de sessão à espera do segundo fator",

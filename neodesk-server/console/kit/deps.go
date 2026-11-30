@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/allowfrom"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/avatars"
@@ -75,6 +76,10 @@ type Deps struct {
 	Chat *chatstore.Store
 	// Sessions is the session manager (sign-in, sign-out, session list).
 	Sessions *session.Manager
+	// Network is the console network restriction: the addresses that may
+	// sign in to the console (Settings, Sign-in, CONSOLE_ALLOW_FROM). nil
+	// lets everyone in.
+	Network *allowfrom.Service
 	// Authn is the sign-in service: passwords, the second factor, lockouts,
 	// access tokens and device tokens (services/authService.js).
 	Authn *authn.Service

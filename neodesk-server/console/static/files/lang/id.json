@@ -226,7 +226,9 @@
     "saml_password_signin_off": "Masuk dengan kata sandi dimatikan di server ini. Masuk dengan single sign-on atau passkey.",
     "saml_failed": "Masuk melalui organisasi Anda tidak diterima. Coba lagi, atau minta admin memeriksa pengaturan SAML.",
     "saml_no_account": "Anda belum punya akun di konsol ini. Minta admin menambahkannya, atau mengizinkan single sign-on membuat akun.",
-    "saml_off": "Masuk melalui organisasi dimatikan di server ini."
+    "saml_off": "Masuk melalui organisasi dimatikan di server ini.",
+    "network_not_allowed": "Anda tidak dapat masuk ke konsol ini dari jaringan Anda.",
+    "signed_out_network": "Anda telah dikeluarkan karena konsol ini tidak dapat digunakan dari jaringan Anda."
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1839,7 +1841,18 @@
       "single_session_on": "Masuk yang baru mengeluarkan browser lain dari akun.",
       "sessions_any": "Satu akun dapat masuk di berapa pun browser dan perangkat sekaligus.",
       "sessions_up_to": "Satu akun dapat masuk di paling banyak {max} browser dan perangkat sekaligus.",
-      "single_session_env_source": "Diatur di file environment ({name}={value}). Hapus di sana untuk memakai sakelar ini."
+      "single_session_env_source": "Diatur di file environment ({name}={value}). Hapus di sana untuk memakai sakelar ini.",
+      "allow_from_title": "Jaringan yang diizinkan",
+      "allow_from_note": "Hanya alamat dan rentang ini yang dapat masuk ke konsol. Kosong: semua jaringan.",
+      "allow_from_effect": "Berlaku seketika. Orang yang masuk dari luar daftar akan dikeluarkan.",
+      "allow_from": "Alamat dan rentang",
+      "allow_from_hint": "Satu per baris, misalnya 192.0.2.10 atau 198.51.100.0/24. Token API dan aplikasi NeoDesk tidak terpengaruh.",
+      "allow_from_your_address": "Alamat Anda: {address}",
+      "allow_from_env_error": "{name} tidak dapat dibaca ({error}), jadi hanya mesin ini yang dapat masuk.",
+      "allow_from_invalid": "\"{entry}\" bukan alamat IP atau rentang seperti 198.51.100.0/24.",
+      "allow_from_too_many": "Daftar dapat berisi paling banyak {max} entri.",
+      "allow_from_lockout": "Alamat Anda sendiri {address} tidak ada dalam daftar, jadi Anda akan langsung dikeluarkan. Tambahkan dulu.",
+      "allow_from_env_locked": "{name} di file lingkungan menetapkan jaringan yang diizinkan. Ubah di sana."
     },
     "backup_tab": {
       "create_title": "Buat cadangan",
@@ -2783,6 +2796,10 @@
     "action_scim_group_created": "Grup pengguna dibuat oleh SCIM",
     "action_scim_group_updated": "Grup pengguna diubah oleh SCIM",
     "action_scim_group_deleted": "Grup pengguna dihapus oleh SCIM",
+    "action_login_network_refused": "Masuk ditolak: jaringan tidak diizinkan",
+    "action_session_outside_network": "Dikeluarkan: jaringan tidak diizinkan",
+    "action_console_allow_from_changed": "Jaringan yang diizinkan diubah",
+    "action_console_allow_from_cleared": "Jaringan yang diizinkan dikosongkan di server",
     "action_audit_retention_changed": "Retensi audit diubah",
     "action_audit_verified": "Log audit diperiksa",
     "action_login_second_factor": "Upaya masuk menunggu langkah kedua",

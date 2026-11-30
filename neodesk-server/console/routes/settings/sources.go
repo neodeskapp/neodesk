@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"runtime"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/allowfrom"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/billingclock"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -63,6 +64,10 @@ func (g *general) sources(w http.ResponseWriter, r *http.Request) {
 	}
 	g.serverConfigSources(ctx, out)
 	if err := g.consoleSessionSources(ctx, out); err != nil {
+		g.serverError(w, r, "Settings sources error", err)
+		return
+	}
+	if err := g.consoleAllowFromSources(ctx, out); err != nil {
 		g.serverError(w, r, "Settings sources error", err)
 		return
 	}
@@ -215,6 +220,31 @@ func (g *general) consoleSessionSources(ctx context.Context, out map[string]sett
 		src.ValueSource = sourceStored
 	}
 	out["console_sessions.single_session"] = src
+	return nil
+}
+
+// consoleAllowFromSources: CONSOLE_ALLOW_FROM decides over the saved list
+// of allowed networks (allowfrom.Service.Rule).
+func (g *general) consoleAllowFromSources(ctx context.Context, out map[string]settingSource) error {
+	if g.d.Network == nil {
+		return nil
+	}
+	rule, err := g.d.Network.Rule(ctx)
+	if err != nil {
+		return err
+	}
+	_, saved, err := g.d.Network.Saved(ctx)
+	if err != nil {
+		return err
+	}
+	src := settingSource{ValueSource: sourceDefault, EnvVar: allowfrom.EnvVar, Default: []string{}}
+	switch {
+	case rule.EnvValue != "":
+		src.ValueSource, src.Locked = sourceEnvironment, true
+	case saved:
+		src.ValueSource = sourceStored
+	}
+	out["console_allow_from.allow_from"] = src
 	return nil
 }
 
