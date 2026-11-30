@@ -94,6 +94,7 @@
        "org.manage_users",
        "recording.delete",
        "recording.download",
+       "recording.hold",
        "recording.manage",
        "recording.view",
        "remote_target.connect",

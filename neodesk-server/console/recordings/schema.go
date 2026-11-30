@@ -11,7 +11,9 @@ import (
 // milliseconds since 1970 (UTC) in BIGINT columns.
 //
 //   - recording_recordings: one row per recording, what it records and
-//     where its pieces are.
+//     where its pieces are, and its legal hold (hold_ms: when the hold was
+//     set, NULL or 0 for none; hold_reason, hold_by and hold_by_id: why
+//     and by which account). A held recording is never deleted.
 //   - recording_pieces: the pieces in order, by their place (pos) in the
 //     recording's bytes.
 //   - recording_rules: off, on request or always, and the watermark (on,
@@ -48,7 +50,11 @@ var tables = []struct{ name, sqlite, postgres string }{
 			client_file TEXT NOT NULL DEFAULT '',
 			end_reason TEXT NOT NULL DEFAULT '',
 			guest_link TEXT NOT NULL DEFAULT '',
-			upload_token_hash TEXT NOT NULL DEFAULT ''
+			upload_token_hash TEXT NOT NULL DEFAULT '',
+			hold_ms INTEGER,
+			hold_reason TEXT NOT NULL DEFAULT '',
+			hold_by TEXT NOT NULL DEFAULT '',
+			hold_by_id INTEGER
 		)`,
 		`CREATE TABLE IF NOT EXISTS recording_recordings (
 			id TEXT PRIMARY KEY,
@@ -78,7 +84,11 @@ var tables = []struct{ name, sqlite, postgres string }{
 			client_file TEXT NOT NULL DEFAULT '',
 			end_reason TEXT NOT NULL DEFAULT '',
 			guest_link TEXT NOT NULL DEFAULT '',
-			upload_token_hash TEXT NOT NULL DEFAULT ''
+			upload_token_hash TEXT NOT NULL DEFAULT '',
+			hold_ms BIGINT,
+			hold_reason TEXT NOT NULL DEFAULT '',
+			hold_by TEXT NOT NULL DEFAULT '',
+			hold_by_id BIGINT
 		)`},
 	{"recording_pieces",
 		`CREATE TABLE IF NOT EXISTS recording_pieces (
@@ -146,6 +156,16 @@ func Ensure(ctx context.Context, db *store.DB) error {
 	}
 	if err := addColumn(ctx, db, "recording_rules", "watermark", "TEXT NOT NULL DEFAULT ''"); err != nil {
 		return err
+	}
+	for _, c := range []struct{ name, sqlite, postgres string }{
+		{"hold_ms", "INTEGER", "BIGINT"},
+		{"hold_reason", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"},
+		{"hold_by", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"},
+		{"hold_by_id", "INTEGER", "BIGINT"},
+	} {
+		if err := addColumn(ctx, db, "recording_recordings", c.name, db.Pick(c.sqlite, c.postgres)); err != nil {
+			return err
+		}
 	}
 	for _, q := range indexes {
 		if _, err := db.Exec(ctx, q); err != nil {

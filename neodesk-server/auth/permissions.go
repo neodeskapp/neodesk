@@ -125,6 +125,11 @@ const (
 	PermRecordingDownload = "recording.download"
 	PermRecordingDelete   = "recording.delete"
 	PermRecordingManage   = "recording.manage"
+	// PermRecordingHold sets and lifts legal holds on recordings: a held
+	// recording outlives its retention and can't be deleted. Seeing a hold
+	// needs only recording.view. Only the super admins hold it unless a
+	// role is given it.
+	PermRecordingHold = "recording.hold"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -149,6 +154,7 @@ var AllPermissions = []string{
 	PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 	PermDevicePasswordSet, PermDevicePasswordUse, PermDevicePasswordView,
 	PermDeviceShell,
+	PermRecordingHold,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.

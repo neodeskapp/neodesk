@@ -159,6 +159,7 @@
        "org.manage_users",
        "recording.delete",
        "recording.download",
+       "recording.hold",
        "recording.manage",
        "recording.view",
        "remote_target.connect",
@@ -314,6 +315,7 @@
        "org.manage_users",
        "recording.delete",
        "recording.download",
+       "recording.hold",
        "recording.manage",
        "recording.view",
        "remote_target.connect",
@@ -429,6 +431,7 @@
        "org.manage_users",
        "recording.delete",
        "recording.download",
+       "recording.hold",
        "recording.manage",
        "recording.view",
        "remote_target.connect",
@@ -507,7 +510,8 @@
        "device.password_set",
        "device.password_use",
        "device.password_view",
-       "device.shell"
+       "device.shell",
+       "recording.hold"
       ]
      },
      "success": true

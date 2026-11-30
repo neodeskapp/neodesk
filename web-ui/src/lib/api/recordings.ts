@@ -5,8 +5,9 @@
  * deleting, the rules (off, on request, always, and the watermark) and
  * the storage settings.
  * Listing and playing need recording.view, downloading recording.download,
- * deleting recording.delete, the rules recording.manage, the storage
- * server.config. Answers are `{ success, data }`.
+ * deleting recording.delete, legal holds recording.hold, the rules
+ * recording.manage, the storage server.config. Answers are
+ * `{ success, data }`.
  */
 
 import * as v from 'valibot';
@@ -65,7 +66,12 @@ export const Recording = v.looseObject({
 	stored: Num,
 	encrypted: Bool,
 	storage: Str,
-	end_reason: Str
+	end_reason: Str,
+	/** Under a legal hold: kept past its retention, and nobody can delete it */
+	held: Bool,
+	hold_ms: MaybeNum,
+	hold_reason: Str,
+	hold_by: Str
 });
 export type Recording = v.InferOutput<typeof Recording>;
 
@@ -242,6 +248,8 @@ export interface ListQuery {
 	to?: string;
 	device_id?: string;
 	session_id?: number;
+	/** 'true': only held recordings, 'false': only those without a hold */
+	held?: 'true' | 'false';
 	limit?: number;
 	offset?: number;
 }
@@ -265,6 +273,23 @@ export async function getRecording(id: string, signal?: AbortSignal): Promise<Re
 
 export function deleteRecording(id: string) {
 	return api(Ok, `/api/recordings/${enc(id)}`, { method: 'DELETE' });
+}
+
+/** Puts a recording on legal hold, or gives a held one a new reason */
+export async function holdRecording(id: string, reason: string): Promise<Recording> {
+	const out = await api(wrapped(v.looseObject({ recording: Recording })), `/api/recordings/${enc(id)}/hold`, {
+		method: 'PUT',
+		body: { reason }
+	});
+	return out.recording;
+}
+
+/** Lifts the legal hold of a recording */
+export async function releaseRecording(id: string): Promise<Recording> {
+	const out = await api(wrapped(v.looseObject({ recording: Recording })), `/api/recordings/${enc(id)}/hold`, {
+		method: 'DELETE'
+	});
+	return out.recording;
 }
 
 /** The address the player reads (byte ranges, so it can seek) */

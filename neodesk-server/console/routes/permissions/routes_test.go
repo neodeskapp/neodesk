@@ -43,7 +43,8 @@ const requires = `{` +
 	`"device.password_set":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"device.password_use":[{"permission":"device.connect","reason":"device_password_use_connects"}],` +
 	`"device.password_view":[{"permission":"device.view","reason":"devices_page"}],` +
-	`"device.shell":[{"permission":"device.view","reason":"devices_page"}]` +
+	`"device.shell":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"recording.hold":[{"permission":"recording.view","reason":"recordings_page"}]` +
 	`}`
 
 func TestGuards(t *testing.T) {

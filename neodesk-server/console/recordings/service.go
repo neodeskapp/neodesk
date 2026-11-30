@@ -106,6 +106,15 @@ type Recording struct {
 	// GuestLink is the guest access link whose session this is, "" for an
 	// account's (the account is the link's maker)
 	GuestLink string `json:"guest_link"`
+	// Held: the recording is under a legal hold and is not deleted, by
+	// the retention or by anyone, until the hold is lifted. HoldMS is when
+	// the hold was set, HoldReason why, HoldBy and HoldByID the account
+	// that set it.
+	Held       bool   `json:"held"`
+	HoldMS     *int64 `json:"hold_ms"`
+	HoldReason string `json:"hold_reason"`
+	HoldBy     string `json:"hold_by"`
+	HoldByID   *int64 `json:"hold_by_id"`
 
 	// what the service needs and the API doesn't answer
 	plain        int64
@@ -145,6 +154,12 @@ var (
 		"A piece can have at most 16 MB."}
 	ErrNotYours = &Refusal{"recording_not_yours", http.StatusForbidden,
 		"Only the session that started this recording can add to it."}
+	ErrHeld = &Refusal{"recording_held", http.StatusConflict,
+		"This recording is under a legal hold and can't be deleted. Lift the hold first."}
+	ErrNotHeld = &Refusal{"recording_not_held", http.StatusConflict,
+		"This recording has no legal hold."}
+	ErrHoldReason = &Refusal{"recording_hold_reason", http.StatusBadRequest,
+		"Say why the recording is held, in at most 500 characters."}
 	ErrKeyMissing = &Refusal{"recording_key_missing", http.StatusServiceUnavailable,
 		"The recordings key can't be read, so recordings can't be encrypted. Check the file recordings.key beside the database."}
 )
@@ -647,15 +662,15 @@ func truncate(s string, n int) string {
 
 const recordingColumns = `id, org_id, device_id, device_name, session_id, kind, source, format, mime, user_id, username,
 	mode, state, started_ms, ended_ms, last_ms, duration_ms, size, stored, head_len, head_replaces, storage, location,
-	key_id, client_file, end_reason, guest_link, upload_token_hash`
+	key_id, client_file, end_reason, guest_link, upload_token_hash, hold_ms, hold_reason, hold_by, hold_by_id`
 
 func scanRecording(scan func(dest ...any) error) (*Recording, error) {
 	r := &Recording{}
-	var session, user, ended sql.NullInt64
+	var session, user, ended, holdMS, holdBy sql.NullInt64
 	if err := scan(&r.ID, &r.OrgID, &r.DeviceID, &r.DeviceName, &session, &r.Kind, &r.Source, &r.Format, &r.Mime,
 		&user, &r.Username, &r.Mode, &r.State, &r.StartedMS, &ended, &r.LastMS, &r.DurationMS, &r.plain, &r.Stored,
 		&r.headLen, &r.headReplaces, &r.Storage, &r.Location, &r.KeyID, &r.ClientFile, &r.EndReason,
-		&r.GuestLink, &r.tokenHash); err != nil {
+		&r.GuestLink, &r.tokenHash, &holdMS, &r.HoldReason, &r.HoldBy, &holdBy); err != nil {
 		return nil, err
 	}
 	if session.Valid {
@@ -669,6 +684,14 @@ func scanRecording(scan func(dest ...any) error) (*Recording, error) {
 	if ended.Valid {
 		v := ended.Int64
 		r.EndedMS = &v
+	}
+	if holdMS.Valid && holdMS.Int64 > 0 {
+		v := holdMS.Int64
+		r.HoldMS, r.Held = &v, true
+	}
+	if holdBy.Valid {
+		v := holdBy.Int64
+		r.HoldByID = &v
 	}
 	r.Encrypted = r.KeyID != ""
 	r.Size = r.plain
@@ -718,6 +741,9 @@ type Filter struct {
 	Person string
 	// SessionID limits the list to one connection session.
 	SessionID *int64
+	// Held true lists only recordings under a legal hold, false only
+	// those without one; nil lists both.
+	Held *bool
 	// FromMS and ToMS limit the start time; 0 is open.
 	FromMS, ToMS  int64
 	Limit, Offset int
@@ -749,6 +775,13 @@ func (s *Service) List(ctx context.Context, f Filter) ([]*Recording, int, error)
 	if f.SessionID != nil {
 		where = append(where, `session_id = ?`)
 		args = append(args, *f.SessionID)
+	}
+	if f.Held != nil {
+		if *f.Held {
+			where = append(where, heldSQL)
+		} else {
+			where = append(where, notHeldSQL)
+		}
 	}
 	if f.FromMS > 0 {
 		where = append(where, `started_ms >= ?`)
@@ -800,10 +833,19 @@ func escapeLike(s string) string {
 }
 
 // Delete removes a recording and its pieces. Pieces the storage can't
-// remove now are logged; the row goes in any case.
+// remove now are logged; the row goes in any case. A recording under a
+// legal hold is refused with ErrHeld, whatever r says: the hold is read
+// again under the recording's lock, which Hold takes too.
 func (s *Service) Delete(ctx context.Context, r *Recording) error {
 	unlock := s.lock(r.ID)
 	defer unlock()
+	cur, err := s.Get(ctx, r.ID)
+	if err != nil {
+		return err
+	}
+	if cur.Held {
+		return ErrHeld
+	}
 	if st, err := s.storageOf(ctx, r); err == nil {
 		if err := st.DeleteAll(ctx, r.ID); err != nil {
 			s.warn("Recording pieces not removed:", err.Error())
@@ -813,7 +855,7 @@ func (s *Service) Delete(ctx context.Context, r *Recording) error {
 		if _, err := tx.Exec(ctx, `DELETE FROM recording_pieces WHERE recording_id = ?`, r.ID); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `DELETE FROM recording_recordings WHERE id = ?`, r.ID)
+		_, err := tx.Exec(ctx, `DELETE FROM recording_recordings WHERE id = ? AND `+notHeldSQL, r.ID)
 		return err
 	})
 }

@@ -51,9 +51,10 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// (L469), chat.access as four chat permissions (A242), Manage teams, and
 	// user.security and user.impersonate, the four of the recordings, and
 	// the three of device passwords set from the console, which no role but
-	// the super admins has, and Open a shell on devices (A281)
-	if len(auth.AllPermissions) != 61 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 61", len(auth.AllPermissions))
+	// the super admins has, Open a shell on devices (A281), and legal holds
+	// on recordings, which no role but the super admins has
+	if len(auth.AllPermissions) != 62 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 62", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)
