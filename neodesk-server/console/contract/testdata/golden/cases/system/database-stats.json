@@ -190,6 +190,10 @@
       },
       {
        "count": 0,
+       "name": "alert_rule_fields"
+      },
+      {
+       "count": 0,
        "name": "alert_rules"
       },
       {
@@ -319,6 +323,10 @@
       {
        "count": 0,
        "name": "device_connection_policies"
+      },
+      {
+       "count": 0,
+       "name": "device_field_alerts"
       },
       {
        "count": 0,
