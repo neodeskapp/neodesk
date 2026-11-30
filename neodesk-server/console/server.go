@@ -39,6 +39,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/csrf"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/discovery"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/filetransfer"
@@ -641,6 +642,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
+	// The fields admins define for devices, and their values
+	s.deps.DeviceFields = devicefields.New(opts.Store)
 	// Recordings of remote sessions, their rules and storage settings
 	if err := recordings.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
