@@ -617,10 +617,6 @@ type Threaded struct {
 	Headers []message.Header
 }
 
-// ErrNoSMTP says a mail was not sent because the server has no mail
-// server set up.
-var ErrNoSMTP = errors.New("no SMTP configuration")
-
 // SendThreaded sends a mail of a conversation, laid out like every other
 // mail of the server. Unlike SendEmail it answers what went wrong, so the
 // caller can try again.
