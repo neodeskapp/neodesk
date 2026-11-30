@@ -2351,6 +2351,8 @@
     "action_ticket_created": "Ticket créé",
     "action_ticket_updated": "Ticket modifié",
     "action_ticket_reopened": "Ticket rouvert",
+    "action_ticket_comment_edited": "Commentaire de ticket modifié",
+    "action_ticket_comment_deleted": "Commentaire de ticket supprimé",
     "action_ticket_deleted": "Ticket supprimé",
     "action_server_start": "Serveur démarré",
     "action_config_changed": "Configuration modifiée",
@@ -4755,7 +4757,16 @@
     "opened_at_computer": "Ouvert par {name} sur l'ordinateur {device}",
     "opened_at_computer_unnamed": "Ouvert sur l'ordinateur {device}",
     "at_computer_named": "{name}, sur l'ordinateur",
-    "at_computer": "La personne sur l'ordinateur"
+    "at_computer": "La personne sur l'ordinateur",
+    "comment_actions": "Actions pour votre commentaire",
+    "comment_delete": "Supprimer…",
+    "comment_edit_label": "Votre commentaire",
+    "comment_edited": "modifié",
+    "comment_edited_at": "Modifié le {time}",
+    "comment_delete_title": "Supprimer ce commentaire ?",
+    "comment_delete_confirm": "Le commentaire disparaît pour tous ceux qui voient ce ticket. Son texte n’est conservé nulle part.",
+    "comment_saved": "Commentaire enregistré.",
+    "comment_deleted": "Commentaire supprimé."
   },
   "activity": {
     "title": "Utilisation des applications",

@@ -8914,6 +8914,49 @@
    ]
   },
   {
+   "name": "tickets comment-delete",
+   "summary": "Delete a comment you wrote. Its text is not kept.",
+   "route": "DELETE /api/tickets/{id}/comments/{cid}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    },
+    {
+     "name": "cid",
+     "help": "The comment ID (see tickets comments)"
+    }
+   ],
+   "permission": "device.edit",
+   "destructive": true
+  },
+  {
+   "name": "tickets comment-edit",
+   "summary": "Change the text of a comment you wrote.",
+   "route": "PATCH /api/tickets/{id}/comments/{cid}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    },
+    {
+     "name": "cid",
+     "help": "The comment ID (see tickets comments)"
+    }
+   ],
+   "permission": "device.edit",
+   "flags": [
+    {
+     "name": "text",
+     "in": "body",
+     "type": "string",
+     "help": "the new text",
+     "required": true,
+     "field": "body"
+    }
+   ]
+  },
+  {
    "name": "tickets comments",
    "summary": "List a ticket's comments.",
    "route": "GET /api/tickets/{id}/comments",

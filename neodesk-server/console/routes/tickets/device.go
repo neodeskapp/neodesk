@@ -78,6 +78,9 @@ type deviceComment struct {
 	From       string      `json:"from"`
 	Body       string      `json:"body"`
 	CreatedAt  store.Time  `json:"created_at"`
+	// EditedAt is when staff last changed the text, null while it was
+	// never edited
+	EditedAt store.Time `json:"edited_at"`
 }
 
 // deviceFile is a file of a ticket as the computer gets it.
@@ -382,7 +385,7 @@ func deviceFileOf(a attachment) deviceFile {
 
 // deviceCommentOf is a public comment as the computer gets it.
 func (h *handlers) deviceCommentOf(ctx context.Context, t *ticket, c comment) deviceComment {
-	out := deviceComment{ID: c.ID, From: c.From, Body: c.Body, CreatedAt: c.CreatedAt}
+	out := deviceComment{ID: c.ID, From: c.From, Body: c.Body, CreatedAt: c.CreatedAt, EditedAt: c.EditedAt}
 	if c.From == sourceDevice {
 		out.AuthorName = t.Reporter.String
 	} else {

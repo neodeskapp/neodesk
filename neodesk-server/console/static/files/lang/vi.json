@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Đã tạo ticket",
     "action_ticket_updated": "Đã thay đổi ticket",
     "action_ticket_reopened": "Đã mở lại ticket",
+    "action_ticket_comment_edited": "Đã sửa bình luận ticket",
+    "action_ticket_comment_deleted": "Đã xóa bình luận ticket",
     "action_ticket_deleted": "Đã xóa ticket",
     "action_server_start": "Máy chủ đã khởi động",
     "action_config_changed": "Cấu hình đã thay đổi",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "{name} tạo trên máy tính {device}",
     "opened_at_computer_unnamed": "Tạo trên máy tính {device}",
     "at_computer_named": "{name}, tại máy tính",
-    "at_computer": "Người dùng tại máy tính"
+    "at_computer": "Người dùng tại máy tính",
+    "comment_actions": "Thao tác cho bình luận của bạn",
+    "comment_delete": "Xóa…",
+    "comment_edit_label": "Bình luận của bạn",
+    "comment_edited": "đã sửa",
+    "comment_edited_at": "Đã sửa lúc {time}",
+    "comment_delete_title": "Xóa bình luận này?",
+    "comment_delete_confirm": "Bình luận sẽ bị xóa với mọi người xem được phiếu này. Nội dung không được lưu ở bất kỳ đâu.",
+    "comment_saved": "Đã lưu bình luận.",
+    "comment_deleted": "Đã xóa bình luận."
   },
   "activity": {
     "title": "Giám sát hoạt động",

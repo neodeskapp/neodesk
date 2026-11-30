@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Sag oprettet",
     "action_ticket_updated": "Sag ændret",
     "action_ticket_reopened": "Sag genåbnet",
+    "action_ticket_comment_edited": "Kommentar til sag redigeret",
+    "action_ticket_comment_deleted": "Kommentar til sag slettet",
     "action_ticket_deleted": "Sag slettet",
     "action_server_start": "Server startet",
     "action_config_changed": "Konfiguration ændret",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Oprettet af {name} på computeren {device}",
     "opened_at_computer_unnamed": "Oprettet på computeren {device}",
     "at_computer_named": "{name}, ved computeren",
-    "at_computer": "Personen ved computeren"
+    "at_computer": "Personen ved computeren",
+    "comment_actions": "Handlinger for din kommentar",
+    "comment_delete": "Slet…",
+    "comment_edit_label": "Din kommentar",
+    "comment_edited": "redigeret",
+    "comment_edited_at": "Redigeret {time}",
+    "comment_delete_title": "Slet denne kommentar?",
+    "comment_delete_confirm": "Kommentaren fjernes for alle, der kan se denne sag. Teksten gemmes ingen steder.",
+    "comment_saved": "Kommentar gemt.",
+    "comment_deleted": "Kommentar slettet."
   },
   "activity": {
     "title": "Aktivitetsovervågning",

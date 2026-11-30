@@ -61,7 +61,7 @@ func register(d *kit.Deps, h *handlers) {
 	canRead := d.RequirePermission("device.view")
 	canWrite := d.RequirePermission("device.edit")
 	upload, files := d.Limits.Upload.Middleware, d.Limits.FileAccess.Middleware
-	id, aid := kit.Digits("id"), kit.Digits("aid")
+	id, aid, cid := kit.Digits("id"), kit.Digits("aid"), kit.Digits("cid")
 	attachmentBody := middleware.AttachmentBody(func(w http.ResponseWriter, r *http.Request, status int, err error) {
 		d.WebUI.ServerError(w, r, err, status)
 	})
@@ -75,6 +75,8 @@ func register(d *kit.Deps, h *handlers) {
 	r.Post("/{id}/reopen", h.reopen, id, requireAuth, canWrite)
 	r.Post("/{id}/comments", h.addComment, id, upload, requireAuth, canWrite)
 	r.Get("/{id}/comments", h.comments, id, requireAuth, canRead)
+	r.Patch("/{id}/comments/{cid}", h.editComment, id, cid, upload, requireAuth, canWrite)
+	r.Delete("/{id}/comments/{cid}", h.deleteComment, id, cid, upload, requireAuth, canWrite)
 	// The body of an upload is read by this route, after the checks: up
 	// to 35 MB of JSON for a file of 25 MB
 	r.Post("/{id}/attachments", h.attach, id, upload, requireAuth, canWrite, attachmentBody)

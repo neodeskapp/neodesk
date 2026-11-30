@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Tiket dibuat",
     "action_ticket_updated": "Tiket diubah",
     "action_ticket_reopened": "Tiket dibuka kembali",
+    "action_ticket_comment_edited": "Komentar tiket diedit",
+    "action_ticket_comment_deleted": "Komentar tiket dihapus",
     "action_ticket_deleted": "Tiket dihapus",
     "action_server_start": "Server dimulai",
     "action_config_changed": "Konfigurasi diubah",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Dibuka oleh {name} di komputer {device}",
     "opened_at_computer_unnamed": "Dibuka di komputer {device}",
     "at_computer_named": "{name}, di komputer",
-    "at_computer": "Orang di komputer"
+    "at_computer": "Orang di komputer",
+    "comment_actions": "Tindakan untuk komentar Anda",
+    "comment_delete": "Hapus…",
+    "comment_edit_label": "Komentar Anda",
+    "comment_edited": "diedit",
+    "comment_edited_at": "Diedit {time}",
+    "comment_delete_title": "Hapus komentar ini?",
+    "comment_delete_confirm": "Komentar dihapus bagi semua yang dapat melihat tiket ini. Teksnya tidak disimpan di mana pun.",
+    "comment_saved": "Komentar disimpan.",
+    "comment_deleted": "Komentar dihapus."
   },
   "activity": {
     "title": "Pemantauan Aktivitas",

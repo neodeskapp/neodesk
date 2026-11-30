@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Tichet creat",
     "action_ticket_updated": "Tichet modificat",
     "action_ticket_reopened": "Tichet redeschis",
+    "action_ticket_comment_edited": "Comentariu de tichet editat",
+    "action_ticket_comment_deleted": "Comentariu de tichet șters",
     "action_ticket_deleted": "Tichet șters",
     "action_server_start": "Server pornit",
     "action_config_changed": "Configurație modificată",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Deschis de {name} pe calculatorul {device}",
     "opened_at_computer_unnamed": "Deschis pe calculatorul {device}",
     "at_computer_named": "{name}, la calculator",
-    "at_computer": "Persoana de la calculator"
+    "at_computer": "Persoana de la calculator",
+    "comment_actions": "Acțiuni pentru comentariul dvs.",
+    "comment_delete": "Ștergeți…",
+    "comment_edit_label": "Comentariul dvs.",
+    "comment_edited": "editat",
+    "comment_edited_at": "Editat la {time}",
+    "comment_delete_title": "Ștergeți acest comentariu?",
+    "comment_delete_confirm": "Comentariul dispare pentru toți cei care văd acest tichet. Textul său nu este păstrat nicăieri.",
+    "comment_saved": "Comentariu salvat.",
+    "comment_deleted": "Comentariu șters."
   },
   "activity": {
     "title": "Monitorizarea activității",

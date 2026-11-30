@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Tiketti luotu",
     "action_ticket_updated": "Tikettiä muutettu",
     "action_ticket_reopened": "Tiketti avattu uudelleen",
+    "action_ticket_comment_edited": "Tiketin kommenttia muokattu",
+    "action_ticket_comment_deleted": "Tiketin kommentti poistettu",
     "action_ticket_deleted": "Tiketti poistettu",
     "action_server_start": "Palvelin käynnistetty",
     "action_config_changed": "Määritys muutettu",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "Avannut {name} tietokoneella {device}",
     "opened_at_computer_unnamed": "Avattu tietokoneella {device}",
     "at_computer_named": "{name}, tietokoneella",
-    "at_computer": "Tietokoneen käyttäjä"
+    "at_computer": "Tietokoneen käyttäjä",
+    "comment_actions": "Kommenttisi toiminnot",
+    "comment_delete": "Poista…",
+    "comment_edit_label": "Kommenttisi",
+    "comment_edited": "muokattu",
+    "comment_edited_at": "Muokattu {time}",
+    "comment_delete_title": "Poistetaanko tämä kommentti?",
+    "comment_delete_confirm": "Kommentti poistuu kaikilta, jotka näkevät tämän tiketin. Sen tekstiä ei säilytetä missään.",
+    "comment_saved": "Kommentti tallennettu.",
+    "comment_deleted": "Kommentti poistettu."
   },
   "activity": {
     "title": "Toiminnan seuranta",

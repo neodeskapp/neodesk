@@ -27,11 +27,12 @@ var randomPart = regexp.MustCompile(`^([0-9]+)_[0-9a-f]{16}_`)
 
 // The members the receiver app's tickets added to the answers Node gave
 // (A277): a ticket's source and reporter, and in a computer's list its
-// last reply, unread and replies; a comment's sender; the new ticket in
+// last reply, unread and replies; a comment's sender and the time it
+// was edited (edited_at, which came later); the new ticket in
 // the answer to a computer's ticket. All come last in their object.
 var (
 	addedTicketMembers  = regexp.MustCompile(`,"source":"(?:staff|device)","reporter":(?:null|"(?:[^"\\]|\\.)*")(?:,"last_reply_at":(?:null|"[^"]*"),"unread":(?:true|false),"replies":[0-9]+)?`)
-	addedCommentMembers = regexp.MustCompile(`,"from":"(?:staff|device)"`)
+	addedCommentMembers = regexp.MustCompile(`,"from":"(?:staff|device)"(?:,"edited_at":(?:null|"[^"]*"))?`)
 	addedNewTicket      = regexp.MustCompile(`,"ticket":\{.*\}\}$`)
 )
 

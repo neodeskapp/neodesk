@@ -2353,6 +2353,8 @@
     "action_ticket_created": "Jegy létrehozva",
     "action_ticket_updated": "Jegy módosítva",
     "action_ticket_reopened": "Jegy újranyitva",
+    "action_ticket_comment_edited": "Jegymegjegyzés szerkesztve",
+    "action_ticket_comment_deleted": "Jegymegjegyzés törölve",
     "action_ticket_deleted": "Jegy törölve",
     "action_server_start": "Szerver elindítva",
     "action_config_changed": "Konfiguráció módosítva",
@@ -4740,7 +4742,16 @@
     "opened_at_computer": "{name} nyitotta a(z) {device} számítógépen",
     "opened_at_computer_unnamed": "A(z) {device} számítógépen nyitották",
     "at_computer_named": "{name}, a számítógépnél",
-    "at_computer": "A számítógépnél ülő személy"
+    "at_computer": "A számítógépnél ülő személy",
+    "comment_actions": "Megjegyzése műveletei",
+    "comment_delete": "Törlés…",
+    "comment_edit_label": "Az Ön megjegyzése",
+    "comment_edited": "szerkesztve",
+    "comment_edited_at": "Szerkesztve: {time}",
+    "comment_delete_title": "Törli ezt a megjegyzést?",
+    "comment_delete_confirm": "A megjegyzés mindenki számára eltűnik, aki látja ezt a jegyet. A szövegét sehol nem őrizzük meg.",
+    "comment_saved": "Megjegyzés mentve.",
+    "comment_deleted": "Megjegyzés törölve."
   },
   "activity": {
     "title": "Tevékenységfigyelés",

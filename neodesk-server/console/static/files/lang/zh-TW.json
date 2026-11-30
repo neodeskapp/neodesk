@@ -2351,6 +2351,8 @@
     "action_ticket_created": "工單已建立",
     "action_ticket_updated": "工單已變更",
     "action_ticket_reopened": "工單已重新開啟",
+    "action_ticket_comment_edited": "工單留言已編輯",
+    "action_ticket_comment_deleted": "工單留言已刪除",
     "action_ticket_deleted": "工單已刪除",
     "action_server_start": "伺服器已啟動",
     "action_config_changed": "設定已變更",
@@ -4755,7 +4757,16 @@
     "opened_at_computer": "由 {name} 在電腦 {device} 上建立",
     "opened_at_computer_unnamed": "在電腦 {device} 上建立",
     "at_computer_named": "{name}（電腦）",
-    "at_computer": "電腦前的使用者"
+    "at_computer": "電腦前的使用者",
+    "comment_actions": "您的留言的操作",
+    "comment_delete": "刪除…",
+    "comment_edit_label": "您的留言",
+    "comment_edited": "已編輯",
+    "comment_edited_at": "編輯於 {time}",
+    "comment_delete_title": "要刪除這則留言嗎?",
+    "comment_delete_confirm": "所有能看到此工單的人都將看不到這則留言。留言內容不會保留在任何地方。",
+    "comment_saved": "已儲存留言。",
+    "comment_deleted": "已刪除留言。"
   },
   "activity": {
     "title": "活動監控",

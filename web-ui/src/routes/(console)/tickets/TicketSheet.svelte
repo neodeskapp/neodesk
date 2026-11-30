@@ -4,6 +4,8 @@
   comment field sits between the scrolling body and the footer, so it
   stays in view and keeps a half-written comment while the ticket reloads.
   Footer: Delete (start), Edit, Close. Results go in the status line.
+  Your own comments have a menu with Edit (in place, Save and Cancel) and
+  Delete (asks first); an edited comment says so next to its time.
 
   A device ID opens the device panel, which takes the sheet's place (one
   sheet at a time); closing the panel returns to the list.
@@ -13,6 +15,8 @@
 	import {
 		addComment,
 		attachmentUrl,
+		deleteComment,
+		editComment,
 		getTicket,
 		MAX_ATTACHMENT_BYTES,
 		reopenTicket,
@@ -20,10 +24,11 @@
 		uploadAttachment,
 		type Ticket,
 		type TicketChanges,
+		type TicketComment,
 		type TicketDetail
 	} from '#lib/api/tickets.ts';
 	import { ApiError } from '#lib/api/client.ts';
-	import { formatBytes } from '#lib/i18n/format.ts';
+	import { formatBytes, formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openDevice } from '#lib/state/devicePanel.svelte.ts';
 	import { can, session } from '#lib/state/session.svelte.ts';
@@ -31,18 +36,22 @@
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
+	import MenuButton from '#lib/ui/MenuButton.svelte';
+	import MenuItem from '#lib/ui/MenuItem.svelte';
 	import RowList from '#lib/ui/RowList.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Status from '#lib/ui/Status.svelte';
 	import Tag from '#lib/ui/Tag.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import Time from '#lib/ui/Time.svelte';
+	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import User from '#lib/ui/User.svelte';
 	import { ICONS } from '#lib/util/display.ts';
 	import {
 		byComputer,
 		fromComputer,
 		isOverdue,
+		ownComment,
 		priorityTone,
 		safeKey,
 		statusActions,
@@ -75,6 +84,10 @@
 	let commentField = $state<HTMLTextAreaElement | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let sheetEl = $state<HTMLElement | null>(null);
+	/** The comment being edited in place, with its new text */
+	let editing = $state<{ id: number; text: string } | null>(null);
+	let editError = $state<string | undefined>(undefined);
+	let editField = $state<HTMLTextAreaElement | null>(null);
 
 	const canEdit = $derived(can('device.edit'));
 	const canOpenDevice = $derived(can('device.view'));
@@ -191,6 +204,79 @@
 			await uploadAttachment(ticket.id, file);
 			await load();
 			say(tf('tickets.attach_done', '{name} attached.', { name: file.name }));
+		} catch (err) {
+			say(message(err), 'error');
+		} finally {
+			busy = false;
+		}
+	}
+
+	/** Back on the comment's menu button after editing it, or on the comment field */
+	async function focusComment(id: number) {
+		await tick();
+		(
+			sheetEl?.querySelector<HTMLElement>(`[data-comment="${id}"] [aria-haspopup="menu"]`) ?? commentField
+		)?.focus();
+	}
+
+	async function startEdit(c: TicketComment) {
+		editing = { id: c.id, text: c.body };
+		editError = undefined;
+		await tick();
+		editField?.focus();
+	}
+
+	function cancelEdit() {
+		const id = editing?.id;
+		editing = null;
+		editError = undefined;
+		if (id !== undefined) void focusComment(id);
+	}
+
+	async function saveEdit(e?: SubmitEvent) {
+		e?.preventDefault();
+		if (busy || !ticket || !editing) return;
+		const text = editing.text.trim();
+		if (!text) {
+			editError = t('tickets.comment_required');
+			say(t('tickets.comment_required'), 'error');
+			editField?.focus();
+			return;
+		}
+		busy = true;
+		const id = editing.id;
+		try {
+			await editComment(ticket.id, id, text);
+			editing = null;
+			editError = undefined;
+			await load();
+			say(t('tickets.comment_saved'));
+			void focusComment(id);
+		} catch (err) {
+			say(message(err), 'error');
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function removeComment(c: TicketComment) {
+		if (busy || !ticket) return;
+		const ok = await confirm({
+			title: t('tickets.comment_delete_title'),
+			message: t('tickets.comment_delete_confirm'),
+			confirmLabel: t('actions.delete'),
+			confirmIcon: ICONS.delete,
+			danger: true
+		});
+		if (!ok || !ticket) return;
+		busy = true;
+		try {
+			await deleteComment(ticket.id, c.id);
+			if (editing?.id === c.id) editing = null;
+			await load();
+			say(t('tickets.comment_deleted'));
+			await tick();
+			commentField?.focus();
 		} catch (err) {
 			say(message(err), 'error');
 		} finally {
@@ -355,7 +441,7 @@
 					{#if ticket.comments.length}
 						<ul class="ticket-comments">
 							{#each ticket.comments as c (c.id)}
-								<li class={['comment', c.is_internal && 'is-internal']}>
+								<li class={['comment', c.is_internal && 'is-internal']} data-comment={c.id}>
 									<div class="comment-main">
 										<span class="comment-head">
 											<!-- The comma sits with the author, not a gap away in the row -->
@@ -368,14 +454,55 @@
 														size="sm"
 													/>{/if},</span
 											>
-											<!-- So is the comma after the time of an internal note -->
+											<!-- So is the comma after the time of an edited comment or an internal note -->
 											<span class="comment-when"
-												><Time value={c.created_at} />{#if c.is_internal},{/if}</span
-											>{#if c.is_internal}<span class="internal-label">{t('tickets.internal_label')}</span
+												><Time value={c.created_at} />{#if c.edited_at || c.is_internal},{/if}</span
+											>{#if c.edited_at}<span
+													class="comment-edited"
+													title={t('tickets.comment_edited_at', { time: formatDate(c.edited_at) })}
+													>{t('tickets.comment_edited')}{#if c.is_internal},{/if}</span
+												>{/if}{#if c.is_internal}<span class="internal-label"
+													>{t('tickets.internal_label')}</span
 												>{/if}
 										</span>
-										<p class="ticket-text">{c.body}</p>
+										{#if editing && editing.id === c.id}
+											<form class="comment-edit" onsubmit={saveEdit} novalidate>
+												<label class="sr-only" for="{uid}-edit-{c.id}"
+													>{t('tickets.comment_edit_label')}</label
+												>
+												<Textarea
+													id="{uid}-edit-{c.id}"
+													rows={3}
+													maxlength={2000}
+													bind:element={editField}
+													bind:value={editing.text}
+													invalid={!!editError}
+													oninput={() => (editError = undefined)}
+												/>
+												<div class="comment-edit-row">
+													<Button size="sm" disabled={busy} onclick={cancelEdit}>{t('actions.cancel')}</Button
+													>
+													<Button size="sm" variant="primary" type="submit" {busy}>{t('actions.save')}</Button
+													>
+												</div>
+											</form>
+										{:else}
+											<p class="ticket-text">{c.body}</p>
+										{/if}
 									</div>
+									{#if canEdit && ownComment(c, me) && !(editing && editing.id === c.id)}
+										<MenuButton kebab label={t('tickets.comment_actions')} align="end" disabled={busy}>
+											<MenuItem icon={ICONS.edit} onselect={() => void startEdit(c)}
+												>{t('actions.edit')}</MenuItem
+											>
+											<MenuItem
+												icon={ICONS.delete}
+												danger
+												haspopup="dialog"
+												onselect={() => void removeComment(c)}>{t('tickets.comment_delete')}</MenuItem
+											>
+										</MenuButton>
+									{/if}
 								</li>
 							{/each}
 						</ul>
@@ -481,8 +608,30 @@
 		border-top: 1px solid var(--rule);
 	}
 	.comment {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
 		padding: var(--row-pad-y) var(--row-pad-x);
 		border-bottom: 1px solid var(--rule);
+	}
+	.comment-main {
+		flex: 1;
+		min-width: 0;
+	}
+	.comment-edit {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin-top: var(--space-1);
+	}
+	.comment-edit :global(textarea) {
+		min-height: calc(2 * var(--control-h));
+		resize: vertical;
+	}
+	.comment-edit-row {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--space-2);
 	}
 	.comment .ticket-text {
 		margin-top: 2px;

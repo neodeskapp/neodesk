@@ -2347,6 +2347,8 @@
     "action_ticket_created": "Utworzono zgłoszenie",
     "action_ticket_updated": "Zmieniono zgłoszenie",
     "action_ticket_reopened": "Ponownie otwarto zgłoszenie",
+    "action_ticket_comment_edited": "Edytowano komentarz zgłoszenia",
+    "action_ticket_comment_deleted": "Usunięto komentarz zgłoszenia",
     "action_ticket_deleted": "Usunięto zgłoszenie",
     "action_server_start": "Uruchomiono serwer",
     "action_config_changed": "Zmieniono konfigurację",
@@ -4751,7 +4753,16 @@
     "opened_at_computer": "Utworzone przez: {name}, na komputerze {device}",
     "opened_at_computer_unnamed": "Utworzone na komputerze {device}",
     "at_computer_named": "{name}, przy komputerze",
-    "at_computer": "Osoba przy komputerze"
+    "at_computer": "Osoba przy komputerze",
+    "comment_actions": "Działania dla twojego komentarza",
+    "comment_delete": "Usuń…",
+    "comment_edit_label": "Twój komentarz",
+    "comment_edited": "edytowano",
+    "comment_edited_at": "Edytowano {time}",
+    "comment_delete_title": "Usunąć ten komentarz?",
+    "comment_delete_confirm": "Komentarz zniknie dla wszystkich, którzy widzą to zgłoszenie. Jego treść nie jest nigdzie przechowywana.",
+    "comment_saved": "Zapisano komentarz.",
+    "comment_deleted": "Usunięto komentarz."
   },
   "activity": {
     "title": "Monitorowanie aktywności",
