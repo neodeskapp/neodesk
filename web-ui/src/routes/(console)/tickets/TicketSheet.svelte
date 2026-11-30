@@ -8,7 +8,8 @@
   Delete (asks first); an edited comment says so next to its time.
 
   A device ID opens the device panel, which takes the sheet's place (one
-  sheet at a time); closing the panel returns to the list.
+  sheet at a time); closing the panel returns to the list. The device's
+  field values (GET /api/devices/{id}/fields) show under it, read-only.
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
@@ -28,6 +29,10 @@
 		type TicketDetail
 	} from '#lib/api/tickets.ts';
 	import { ApiError } from '#lib/api/client.ts';
+	import { getDeviceFields } from '#lib/api/deviceFields.ts';
+	import FieldValues from '#lib/devicefields/FieldValues.svelte';
+	import { shownValues, type ShownValue } from '#lib/devicefields/model.ts';
+	import { yesNoWords } from '#lib/devicefields/words.ts';
 	import { formatBytes, formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openDevice } from '#lib/state/devicePanel.svelte.ts';
@@ -128,6 +133,32 @@
 		void id;
 		untrack(() => void load());
 	});
+
+	/* The device's fields: again when the ticket names another device */
+	let deviceValues = $state.raw<ShownValue[]>([]);
+	const deviceId = $derived(ticket?.device_id ?? '');
+	$effect(() => {
+		const d = deviceId;
+		untrack(() => void loadDeviceFields(d));
+	});
+
+	async function loadDeviceFields(d: string): Promise<void> {
+		if (!d || !canOpenDevice) {
+			deviceValues = [];
+			return;
+		}
+		try {
+			const fields = await getDeviceFields(d);
+			if (deviceId !== d) return;
+			deviceValues = shownValues(
+				fields,
+				Object.fromEntries(fields.map((f) => [f.key, f.value])),
+				yesNoWords()
+			);
+		} catch {
+			if (deviceId === d) deviceValues = [];
+		}
+	}
 
 	/** Change the ticket (or, with 'reopen', open it again) and reload it */
 	async function change(changes: TicketChanges | 'reopen') {
@@ -367,6 +398,10 @@
 					</dd>
 					<dt>{t('tickets.device')}</dt>
 					<dd>{@render deviceValue(ticket.device_id)}</dd>
+					{#if ticket.device_id && deviceValues.length}
+						<dt>{tf('customfields.device_fields', 'Device fields')}</dt>
+						<dd><FieldValues values={deviceValues} /></dd>
+					{/if}
 					<dt>{t('tickets.created_by')}</dt>
 					<dd>
 						{#if fromComputer(ticket)}{@render atComputer(ticket.reporter)}{:else if fromMail(ticket)}<span

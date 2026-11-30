@@ -8,7 +8,8 @@
   Data: GET /api/help/requests (newest 200) every 5 s while the tab is
   visible, on Refresh and on a help_request panel event. The list and its
   actions need chat.support (P17, A242): without it the page says so in one line
-  instead of a list that fails.
+  instead of a list that fails. Under each device: the values of its
+  device fields (GET /api/device-fields/values, once and on Refresh).
 
   Quick support (device.connect): a button that opens the Quick support
   dialog, a link to the feedback people gave after it (help-requests/feedback),
@@ -24,6 +25,8 @@
 		type HelpRequest
 	} from '#lib/api/helpRequests.ts';
 	import { ApiError } from '#lib/api/client.ts';
+	import FieldValues from '#lib/devicefields/FieldValues.svelte';
+	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
 	import { formatNumber, formatRelative, parseDate } from '#lib/i18n/format.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -115,6 +118,14 @@
 			throw err;
 		}
 	}
+
+	// The device fields' values under each device: once, and on Refresh (not on every poll)
+	const fieldValues = new DeviceFieldValues();
+	$effect(() => {
+		if (!allowed) return;
+		untrack(() => void fieldValues.load());
+		return onRefresh(() => void fieldValues.load());
+	});
 
 	/** Pushes held while live updates are paused: the list stays as it is until shown */
 	const held = new HeldPushes(load);
@@ -335,7 +346,11 @@
 
 {#snippet deviceCell(r: HelpRequest)}{@render deviceLine(r)}<span class="cell-sub"
 		><ValueCopy value={r.device_id} copy={false} /></span
-	>{/snippet}
+	>{#if r.device_id}<FieldValues
+			values={fieldValues.of(r.device_id)}
+			max={3}
+			class="hr-fields"
+		/>{/if}{/snippet}
 
 {#snippet ageCell(r: HelpRequest)}<Time value={r.created_at} empty={t('common.not_available')} />{/snippet}
 

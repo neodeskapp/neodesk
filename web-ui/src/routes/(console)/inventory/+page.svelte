@@ -6,7 +6,9 @@
   name filters the table) and the devices short of disk space or memory.
 
   Data: GET /api/inventory, every page, on load and on Refresh (the top
-  bar's or the page's). The search runs here on that list.
+  bar's or the page's). The search runs here on that list. The device
+  fields' values (GET /api/device-fields/values) load beside it; a Fields
+  column shows the first three of a device when any device has one.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -26,9 +28,11 @@
 		type OsFamily
 	} from '#lib/devices-area/inventory.ts';
 	import { joinSentences } from '#lib/devices-area/sentences.ts';
+	import FieldValues from '#lib/devicefields/FieldValues.svelte';
+	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
 	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -52,12 +56,14 @@
 	let loading = $state(false);
 	let loadError = $state<string | null>(null);
 	let inflight: AbortController | null = null;
+	const fieldValues = new DeviceFieldValues();
 
 	async function load(): Promise<void> {
 		inflight?.abort();
 		const ctrl = new AbortController();
 		inflight = ctrl;
 		loading = true;
+		void fieldValues.load(ctrl.signal);
 		try {
 			const out = await listInventory(ctrl.signal);
 			if (inflight !== ctrl) return;
@@ -162,6 +168,16 @@
 			align: 'num',
 			sortValue: (r) => r.disk_count
 		},
+		...(fieldValues.any
+			? [
+					{
+						id: 'fields',
+						class: 'col-fields',
+						label: tf('customfields.fields_title', 'Fields'),
+						cell: fieldsCell
+					} satisfies Column<InventoryRow>
+				]
+			: []),
 		{
 			id: 'updated',
 			class: 'col-updated',
@@ -207,6 +223,10 @@
 		/>{/if}{/snippet}
 
 {#snippet updatedCell(r: InventoryRow)}<Time value={updatedAt(r)} />{/snippet}
+
+{#snippet fieldsCell(r: InventoryRow)}{@const values = fieldValues.of(
+		r.device_id
+	)}{#if values.length}<FieldValues {values} max={3} />{:else}<Empty />{/if}{/snippet}
 
 <div class="page page-wide inventory-page">
 	<div class="page-head">
@@ -392,6 +412,10 @@
 		color: var(--text-muted);
 		white-space: nowrap;
 	}
+	.inventory-table :global(:is(th, td).col-fields) {
+		min-width: 12rem;
+		max-width: 22rem;
+	}
 	/* CPU and disks are also in each device's report */
 	@container invtable (max-width: 1000px) {
 		.inventory-table :global(.col-disks),
@@ -440,6 +464,12 @@
 			display: block;
 			grid-column: 1 / -1;
 			min-width: 0;
+		}
+		.inventory-table :global(tbody tr:not(.state-row) > .col-fields) {
+			display: block;
+			grid-column: 1 / -1;
+			min-width: 0;
+			max-width: none;
 		}
 		.cell-sub.memory-detail {
 			display: none;
