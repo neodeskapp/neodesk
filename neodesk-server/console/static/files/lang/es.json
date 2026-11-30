@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Paneles compartidos publicados",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Paquete mágico enviado",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "Con qué rapidez su navegador descarga 1 MB del servidor.",
     "run_speed_test": "Iniciar prueba de velocidad",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Envía desde el servidor un paquete de activación a un equipo en suspensión de su red.",
+    "wol_desc": "Envía un paquete de activación a un equipo en suspensión. Lo envía el nodo de retransmisión de la sede del equipo si está conectado; si no, el servidor.",
     "wol_sent": "Paquete mágico enviado",
     "hash_title": "Hash",
     "hash_desc": "El hash MD5, SHA-1, SHA-256 o SHA-512 de un texto.",
@@ -6976,7 +6977,7 @@
     "http_run": "Comprobar dirección",
     "dns_run": "Consultar",
     "whois_run": "Consultar registros",
-    "broadcast_hint": "Déjelo vacío para usar 255.255.255.255. El paquete solo llega a equipos de la propia red del servidor.",
+    "broadcast_hint": "Déjelo vacío para usar 255.255.255.255. Se usa cuando el servidor envía el paquete, que entonces solo llega a equipos de la propia red del servidor.",
     "wol_run": "Enviar paquete de activación",
     "hash_run": "Calcular hash",
     "length_hint": "De 4 a 128 caracteres.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Marca de agua de la regla más amplia",
     "watermark_guest": "Invitado",
     "watermark_help": "Marca de agua activada: NeoDesk Viewer en el navegador muestra el nombre de la persona conectada, la hora y el ID del dispositivo sobre la imagen y en sus grabaciones, y no se puede ocultar. Un dispositivo sigue su propia regla, si no la de sus grupos (activada gana), si no la de su organización, si no la de todo el servidor. Sin regla está desactivada."
+  },
+  "wake": {
+    "via_node": "El nodo de retransmisión {node} de la sede {site} envió el paquete de activación a su red.",
+    "no_device": "El servidor envió un paquete de activación a {mac} a través de {broadcast}. Ningún equipo de una sede tiene esta dirección.",
+    "no_site": "El servidor envió el paquete de activación. Este equipo no pertenece a ninguna sede.",
+    "no_node": "El servidor envió el paquete de activación. La sede {site} no tiene nodo de retransmisión.",
+    "node_offline": "El servidor envió el paquete de activación. El nodo de retransmisión {node} de la sede {site} está desconectado.",
+    "node_outdated": "El servidor envió el paquete de activación. El nodo de retransmisión {node} de la sede {site} necesita una actualización antes de poder enviarlo.",
+    "node_failed": "El servidor envió el paquete de activación. El nodo de retransmisión {node} de la sede {site} no pudo enviarlo.",
+    "server_only": "Un paquete del servidor solo llega a equipos de la propia red del servidor."
   },
   "channels": {
     "msg": {

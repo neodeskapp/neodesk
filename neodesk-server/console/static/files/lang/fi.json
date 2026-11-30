@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Jaettuja koontinäyttöjä julkaistu",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Taikapaketti lähetetty",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Kuinka nopeasti selaimesi lataa 1 MB palvelimelta.",
     "run_speed_test": "Suorita nopeustesti",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Lähettää palvelimelta herätyspaketin lepotilassa olevaan tietokoneeseen palvelimen verkossa.",
+    "wol_desc": "Lähettää herätyspaketin lepotilassa olevaan tietokoneeseen. Sen lähettää tietokoneen toimipaikan välityssolmu, kun se on online-tilassa, muuten palvelin.",
     "wol_sent": "Taikapaketti lähetetty",
     "hash_title": "Tiiviste",
     "hash_desc": "Tekstin MD5-, SHA-1-, SHA-256- tai SHA-512-tiiviste.",
@@ -6982,7 +6983,7 @@
     "http_run": "Tarkista osoite",
     "dns_run": "Hae",
     "whois_run": "Hae tietueet",
-    "broadcast_hint": "Jätä tyhjäksi, niin käytetään osoitetta 255.255.255.255. Paketti tavoittaa vain palvelimen omassa verkossa olevat tietokoneet.",
+    "broadcast_hint": "Jätä tyhjäksi, niin käytetään osoitetta 255.255.255.255. Käytetään, kun palvelin lähettää paketin. Paketti tavoittaa silloin vain palvelimen omassa verkossa olevat tietokoneet.",
     "wol_run": "Lähetä herätyspaketti",
     "hash_run": "Laske tiiviste",
     "length_hint": "4–128 merkkiä.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Vesileima laajemmasta säännöstä",
     "watermark_guest": "Vieras",
     "watermark_help": "Vesileima päällä: selaimen NeoDesk Viewer näyttää yhdistetyn henkilön nimen, kellonajan ja laitteen tunnuksen kuvan päällä ja tallenteissa, eikä sitä voi piilottaa. Laite noudattaa omaa sääntöään, muuten ryhmiensä sääntöjä (päällä voittaa), muuten organisaationsa, muuten koko palvelimen sääntöä. Ilman sääntöä se on pois."
+  },
+  "wake": {
+    "via_node": "Välityssolmu {node} toimipaikassa {site} lähetti herätyspaketin omaan verkkoonsa.",
+    "no_device": "Palvelin lähetti herätyspaketin osoitteeseen {mac} osoitteen {broadcast} kautta. Millään toimipaikan tietokoneella ei ole tätä osoitetta.",
+    "no_site": "Palvelin lähetti herätyspaketin. Tämä tietokone ei kuulu mihinkään toimipaikkaan.",
+    "no_node": "Palvelin lähetti herätyspaketin. Toimipaikassa {site} ei ole välityssolmua.",
+    "node_offline": "Palvelin lähetti herätyspaketin. Välityssolmu {node} toimipaikassa {site} on offline-tilassa.",
+    "node_outdated": "Palvelin lähetti herätyspaketin. Välityssolmu {node} toimipaikassa {site} tarvitsee päivityksen, ennen kuin se voi lähettää paketin.",
+    "node_failed": "Palvelin lähetti herätyspaketin. Välityssolmu {node} toimipaikassa {site} ei voinut lähettää sitä.",
+    "server_only": "Palvelimelta lähetetty paketti tavoittaa vain palvelimen omassa verkossa olevat tietokoneet."
   },
   "channels": {
     "msg": {

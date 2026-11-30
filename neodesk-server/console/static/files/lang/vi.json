@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Đã xuất bản bảng thông tin được chia sẻ",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Gói ma thuật đã được gửi",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Tốc độ trình duyệt của bạn tải 1 MB từ máy chủ.",
     "run_speed_test": "Chạy kiểm tra tốc độ",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Gửi gói đánh thức từ máy chủ tới một máy tính đang ngủ trong mạng của máy chủ.",
+    "wol_desc": "Gửi gói đánh thức tới một máy tính đang ngủ. Nút chuyển tiếp tại địa điểm của máy tính sẽ gửi gói khi nút đó trực tuyến, nếu không thì máy chủ gửi.",
     "wol_sent": "Gói ma thuật đã được gửi",
     "hash_title": "Mã băm",
     "hash_desc": "Mã băm MD5, SHA-1, SHA-256 hoặc SHA-512 của một đoạn văn bản.",
@@ -6982,7 +6983,7 @@
     "http_run": "Kiểm tra địa chỉ",
     "dns_run": "Tra cứu",
     "whois_run": "Tra cứu bản ghi",
-    "broadcast_hint": "Để trống để dùng 255.255.255.255. Gói chỉ tới được các máy tính trong mạng của chính máy chủ.",
+    "broadcast_hint": "Để trống để dùng 255.255.255.255. Dùng khi máy chủ gửi gói, và khi đó gói chỉ tới được các máy tính trong mạng của chính máy chủ.",
     "wol_run": "Gửi gói đánh thức",
     "hash_run": "Tính mã băm",
     "length_hint": "Từ 4 đến 128 ký tự.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Hình mờ theo quy tắc rộng hơn",
     "watermark_guest": "Khách",
     "watermark_help": "Bật hình mờ: NeoDesk Viewer trên trình duyệt hiển thị tên người kết nối, thời gian và ID thiết bị trên hình ảnh và trong bản ghi, và không thể ẩn đi. Thiết bị theo quy tắc riêng, nếu không thì theo nhóm (bật được ưu tiên), nếu không thì theo tổ chức, nếu không thì theo toàn máy chủ. Không có quy tắc thì tắt."
+  },
+  "wake": {
+    "via_node": "Nút chuyển tiếp {node} tại địa điểm {site} đã gửi gói đánh thức vào mạng của nó.",
+    "no_device": "Máy chủ đã gửi gói đánh thức đến {mac} qua {broadcast}. Không có máy tính nào tại các địa điểm có địa chỉ này.",
+    "no_site": "Máy chủ đã gửi gói đánh thức. Máy tính này không thuộc địa điểm nào.",
+    "no_node": "Máy chủ đã gửi gói đánh thức. Địa điểm {site} không có nút chuyển tiếp.",
+    "node_offline": "Máy chủ đã gửi gói đánh thức. Nút chuyển tiếp {node} tại địa điểm {site} đang ngoại tuyến.",
+    "node_outdated": "Máy chủ đã gửi gói đánh thức. Nút chuyển tiếp {node} tại địa điểm {site} cần được cập nhật trước khi có thể gửi gói.",
+    "node_failed": "Máy chủ đã gửi gói đánh thức. Nút chuyển tiếp {node} tại địa điểm {site} không gửi được gói.",
+    "server_only": "Gói từ máy chủ chỉ tới được các máy tính trong mạng của chính máy chủ."
   },
   "channels": {
     "msg": {

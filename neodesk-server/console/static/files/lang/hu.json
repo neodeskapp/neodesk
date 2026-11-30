@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Megosztott irányítópultok közzétéve",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Varázscsomag elküldve",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Milyen gyorsan tölt le a böngészője 1 MB-ot a kiszolgálóról.",
     "run_speed_test": "Sebességteszt indítása",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Ébresztőcsomagot küld a kiszolgálóról egy alvó számítógépnek a kiszolgáló hálózatában.",
+    "wol_desc": "Ébresztőcsomagot küld egy alvó számítógépnek. Ha a számítógép telephelyén online egy továbbító csomópont, az küldi el, különben a kiszolgáló.",
     "wol_sent": "Varázscsomag elküldve",
     "hash_title": "Hash",
     "hash_desc": "Egy szöveg MD5, SHA-1, SHA-256 vagy SHA-512 hash-e.",
@@ -6982,7 +6983,7 @@
     "http_run": "Cím ellenőrzése",
     "dns_run": "Lekérdezés",
     "whois_run": "Rekordok lekérdezése",
-    "broadcast_hint": "Hagyja üresen a 255.255.255.255 használatához. A csomag csak a kiszolgáló saját hálózatában lévő számítógépeket éri el.",
+    "broadcast_hint": "Hagyja üresen a 255.255.255.255 használatához. Akkor érvényes, ha a kiszolgáló küldi a csomagot, amely így csak a kiszolgáló saját hálózatában lévő számítógépeket éri el.",
     "wol_run": "Ébresztőcsomag küldése",
     "hash_run": "Hash kiszámítása",
     "length_hint": "4–128 karakter.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Vízjel a tágabb szabályból",
     "watermark_guest": "Vendég",
     "watermark_help": "Vízjel be: a böngészőben futó NeoDesk Viewer a kapcsolódó személy nevét, az időt és az eszközazonosítót a kép fölött és a felvételeiben is mutatja, és nem lehet elrejteni. Egy eszköz a saját szabályát követi, különben a csoportjaiét (a be nyer), különben a szervezetéét, különben az egész szerverét. Szabály nélkül ki van kapcsolva."
+  },
+  "wake": {
+    "via_node": "A(z) {site} telephely {node} továbbító csomópontja elküldte az ébresztőcsomagot a saját hálózatába.",
+    "no_device": "A kiszolgáló ébresztőcsomagot küldött ide: {mac}, ezen keresztül: {broadcast}. Egyetlen telephelyen sincs ilyen című számítógép.",
+    "no_site": "A kiszolgáló elküldte az ébresztőcsomagot. Ez a számítógép egyik telephelyhez sem tartozik.",
+    "no_node": "A kiszolgáló elküldte az ébresztőcsomagot. A(z) {site} telephelynek nincs továbbító csomópontja.",
+    "node_offline": "A kiszolgáló elküldte az ébresztőcsomagot. A(z) {site} telephely {node} továbbító csomópontja offline.",
+    "node_outdated": "A kiszolgáló elküldte az ébresztőcsomagot. A(z) {site} telephely {node} továbbító csomópontját frissíteni kell, mielőtt csomagot küldhetne.",
+    "node_failed": "A kiszolgáló elküldte az ébresztőcsomagot. A(z) {site} telephely {node} továbbító csomópontja nem tudta elküldeni.",
+    "server_only": "A kiszolgálóról küldött csomag csak a kiszolgáló saját hálózatában lévő számítógépeket éri el."
   },
   "channels": {
     "msg": {

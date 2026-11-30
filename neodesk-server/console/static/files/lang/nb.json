@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Delte dashbord publisert",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Magisk pakke sendt",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Hvor raskt nettleseren din laster ned 1 MB fra serveren.",
     "run_speed_test": "Kjør hastighetstest",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Sender en vekkepakke fra serveren til en datamaskin i hvilemodus på nettverket dens.",
+    "wol_desc": "Sender en vekkepakke til en datamaskin i hvilemodus. Relénoden på datamaskinens sted sender den når den er tilkoblet, ellers serveren.",
     "wol_sent": "Magisk pakke sendt",
     "hash_title": "Hash",
     "hash_desc": "MD5-, SHA-1-, SHA-256- eller SHA-512-hashen av en tekst.",
@@ -6982,7 +6983,7 @@
     "http_run": "Sjekk adresse",
     "dns_run": "Slå opp",
     "whois_run": "Slå opp poster",
-    "broadcast_hint": "La stå tomt for 255.255.255.255. Pakken når bare datamaskiner på serverens eget nettverk.",
+    "broadcast_hint": "La stå tomt for 255.255.255.255. Brukes når serveren sender pakken, som da bare når datamaskiner på serverens eget nettverk.",
     "wol_run": "Send vekkepakke",
     "hash_run": "Beregn hash",
     "length_hint": "4 til 128 tegn.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Vannmerke fra den bredere regelen",
     "watermark_guest": "Gjest",
     "watermark_help": "Vannmerke på: NeoDesk Viewer i nettleseren viser navnet på personen som er koblet til, klokkeslettet og enhets-ID-en over bildet og i opptakene, og det kan ikke skjules. En enhet følger sin egen regel, ellers gruppenes (på vinner), ellers organisasjonens, ellers hele serverens. Uten regel er det av."
+  },
+  "wake": {
+    "via_node": "Relénoden {node} på stedet {site} sendte vekkepakken ut på nettverket sitt.",
+    "no_device": "Serveren sendte en vekkepakke til {mac} via {broadcast}. Ingen datamaskin på et sted har denne adressen.",
+    "no_site": "Serveren sendte vekkepakken. Denne datamaskinen hører ikke til noe sted.",
+    "no_node": "Serveren sendte vekkepakken. Stedet {site} har ingen relénode.",
+    "node_offline": "Serveren sendte vekkepakken. Relénoden {node} på stedet {site} er frakoblet.",
+    "node_outdated": "Serveren sendte vekkepakken. Relénoden {node} på stedet {site} må oppdateres før den kan sende en.",
+    "node_failed": "Serveren sendte vekkepakken. Relénoden {node} på stedet {site} kunne ikke sende den.",
+    "server_only": "En pakke fra serveren når bare datamaskiner på serverens eget nettverk."
   },
   "channels": {
     "msg": {

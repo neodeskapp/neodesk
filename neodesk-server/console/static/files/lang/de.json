@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Geteilte Dashboards veröffentlicht",
     "action_relay_node_token_created": "Beitrittsschlüssel für Relay-Knoten erstellt",
     "action_relay_node_revoked": "Relay-Knoten widerrufen",
+    "action_wake_on_lan": "Weckpaket gesendet",
     "action_relay_node_renamed": "Relay-Knoten umbenannt",
     "action_relay_node_enrolled": "Relay-Knoten beigetreten",
     "action_relay_node_auth_failed": "Relay-Knoten abgewiesen",
@@ -6909,7 +6910,7 @@
     "speed_desc": "Wie schnell dein Browser 1 MB vom Server herunterlädt.",
     "run_speed_test": "Test starten",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Sendet vom Server ein Weckpaket an einen schlafenden Computer in seinem Netzwerk.",
+    "wol_desc": "Sendet ein Weckpaket an einen schlafenden Computer. Ist am Standort des Computers ein Relay-Knoten online, sendet er es, sonst der Server.",
     "wol_sent": "Magic Packet gesendet",
     "hash_title": "Hash",
     "hash_desc": "Der MD5-, SHA-1-, SHA-256- oder SHA-512-Hash eines Textes.",
@@ -6976,7 +6977,7 @@
     "http_run": "Adresse prüfen",
     "dns_run": "Abfragen",
     "whois_run": "Einträge abfragen",
-    "broadcast_hint": "Leer lassen für 255.255.255.255. Das Paket erreicht nur Computer im Netzwerk des Servers.",
+    "broadcast_hint": "Leer lassen für 255.255.255.255. Gilt, wenn der Server das Paket sendet; es erreicht dann nur Computer im Netzwerk des Servers.",
     "wol_run": "Weckpaket senden",
     "hash_run": "Hash berechnen",
     "length_hint": "4 bis 128 Zeichen.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Wasserzeichen aus der weiteren Regel",
     "watermark_guest": "Gast",
     "watermark_help": "Wasserzeichen an: NeoDesk Viewer im Browser zeigt den Namen der verbundenen Person, die Uhrzeit und die Geräte-ID über dem Bild und in seinen Aufzeichnungen, und sie kann es nicht ausblenden. Ein Gerät folgt seiner eigenen Regel, sonst seinen Gruppen (an gewinnt), sonst seiner Organisation, sonst dem ganzen Server. Ohne Regel ist es aus."
+  },
+  "wake": {
+    "via_node": "Der Relay-Knoten {node} am Standort {site} hat das Weckpaket in sein Netzwerk gesendet.",
+    "no_device": "Der Server hat ein Weckpaket an {mac} über {broadcast} gesendet. Kein Computer an einem Standort hat diese Adresse.",
+    "no_site": "Der Server hat das Weckpaket gesendet. Dieser Computer gehört zu keinem Standort.",
+    "no_node": "Der Server hat das Weckpaket gesendet. Der Standort {site} hat keinen Relay-Knoten.",
+    "node_offline": "Der Server hat das Weckpaket gesendet. Der Relay-Knoten {node} am Standort {site} ist offline.",
+    "node_outdated": "Der Server hat das Weckpaket gesendet. Der Relay-Knoten {node} am Standort {site} braucht ein Update, bevor er eines senden kann.",
+    "node_failed": "Der Server hat das Weckpaket gesendet. Der Relay-Knoten {node} am Standort {site} konnte es nicht senden.",
+    "server_only": "Ein Paket vom Server erreicht nur Computer im Netzwerk des Servers."
   },
   "channels": {
     "msg": {

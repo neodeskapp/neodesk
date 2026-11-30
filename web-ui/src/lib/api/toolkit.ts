@@ -11,6 +11,7 @@
 
 import * as v from 'valibot';
 import { api, ApiError, clientMessages, request } from './client.ts';
+import { WakeRoute } from '#lib/util/wake-route.ts';
 
 const OptNum = v.optional(v.nullable(v.number()));
 const OptStr = v.optional(v.nullable(v.string()));
@@ -128,7 +129,8 @@ export function whois(domain: string) {
 	return post(DnsRecords, '/api/toolkit/whois', { domain });
 }
 
-const WolSent = v.looseObject({ mac: OptStr, broadcast: OptStr });
+/** Where the packet went, and where it left from (WakeRoute): a relay node or the server */
+const WolSent = v.looseObject({ mac: OptStr, broadcast: OptStr, ...WakeRoute.entries });
 export function wakeOnLan(mac: string, broadcast: string) {
 	return post(WolSent, '/api/toolkit/wol', { mac, broadcast });
 }

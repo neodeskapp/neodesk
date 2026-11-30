@@ -2661,6 +2661,7 @@
         "action_dashboards_shared_changed": "Shared dashboards published",
         "action_relay_node_token_created": "Relay node enrollment string created",
         "action_relay_node_revoked": "Relay node revoked",
+        "action_wake_on_lan": "Wake-up packet sent",
         "action_relay_node_renamed": "Relay node renamed",
         "action_relay_node_enrolled": "Relay node joined",
         "action_relay_node_auth_failed": "Relay node refused",
@@ -7295,7 +7296,7 @@
         "speed_desc": "How fast your browser downloads 1 MB from the server.",
         "run_speed_test": "Run speed test",
         "wol_title": "Wake-on-LAN",
-        "wol_desc": "Sends a wake-up packet from the server to a sleeping computer in its network.",
+        "wol_desc": "Sends a wake-up packet to a sleeping computer. The relay node at the computer’s site sends it when one is online, otherwise the server.",
         "wol_sent": "Magic packet sent",
         "hash_title": "Hash",
         "hash_desc": "The MD5, SHA-1, SHA-256 or SHA-512 hash of a text.",
@@ -7362,7 +7363,7 @@
         "http_run": "Check address",
         "dns_run": "Look up",
         "whois_run": "Look up records",
-        "broadcast_hint": "Leave empty for 255.255.255.255. The packet only reaches computers in the server's own network.",
+        "broadcast_hint": "Leave empty for 255.255.255.255. Used when the server sends the packet, which then only reaches computers in the server’s own network.",
         "wol_run": "Send wake-up packet",
         "hash_run": "Calculate hash",
         "length_hint": "4 to 128 characters.",
@@ -11898,6 +11899,16 @@
         "watermark_inherit": "Watermark from the wider rule",
         "watermark_guest": "Guest",
         "watermark_help": "Watermark on: NeoDesk Viewer in the browser shows the name of the person connected, the time and the device ID over the picture and in its recordings, and they can't hide it. A device follows its own rule, else its groups (on wins), else its organization, else the whole server. Without a rule it is off."
+    },
+    "wake": {
+        "via_node": "The relay node {node} at the site {site} sent the wake-up packet into its network.",
+        "no_device": "The server sent a wake-up packet to {mac} through {broadcast}. No computer at a site has this address.",
+        "no_site": "The server sent the wake-up packet. This computer belongs to no site.",
+        "no_node": "The server sent the wake-up packet. The site {site} has no relay node.",
+        "node_offline": "The server sent the wake-up packet. The relay node {node} at the site {site} is offline.",
+        "node_outdated": "The server sent the wake-up packet. The relay node {node} at the site {site} needs an update before it can send one.",
+        "node_failed": "The server sent the wake-up packet. The relay node {node} at the site {site} could not send it.",
+        "server_only": "A packet from the server only reaches computers in the server’s own network."
     },
     "channels": {
         "msg": {

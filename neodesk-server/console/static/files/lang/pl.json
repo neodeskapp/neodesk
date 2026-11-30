@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Opublikowano udostępnione pulpity",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Pakiet magiczny wysłany",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -7222,7 +7223,7 @@
     "speed_desc": "Jak szybko przeglądarka pobiera 1 MB z serwera.",
     "run_speed_test": "Uruchom test szybkości",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Wysyła z serwera pakiet wybudzający do uśpionego komputera w jego sieci.",
+    "wol_desc": "Wysyła pakiet wybudzający do uśpionego komputera. Wysyła go węzeł przekaźnikowy w lokalizacji komputera, gdy jest online, a w przeciwnym razie serwer.",
     "wol_sent": "Pakiet magiczny wysłany",
     "hash_title": "Skrót",
     "hash_desc": "Skrót MD5, SHA-1, SHA-256 lub SHA-512 tekstu.",
@@ -7289,7 +7290,7 @@
     "http_run": "Sprawdź adres",
     "dns_run": "Wyszukaj",
     "whois_run": "Wyszukaj rekordy",
-    "broadcast_hint": "Pozostaw puste, aby użyć 255.255.255.255. Pakiet dociera tylko do komputerów w sieci serwera.",
+    "broadcast_hint": "Pozostaw puste, aby użyć 255.255.255.255. Dotyczy wysyłania pakietu przez serwer. Pakiet dociera wtedy tylko do komputerów w sieci serwera.",
     "wol_run": "Wyślij pakiet wybudzający",
     "hash_run": "Oblicz skrót",
     "length_hint": "Od 4 do 128 znaków.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Znak wodny z szerszej reguły",
     "watermark_guest": "Gość",
     "watermark_help": "Znak wodny włączony: NeoDesk Viewer w przeglądarce pokazuje imię i nazwisko połączonej osoby, czas i ID urządzenia na obrazie i w nagraniach, i nie można go ukryć. Urządzenie stosuje własną regułę, w przeciwnym razie reguły swoich grup (włączony wygrywa), w przeciwnym razie swojej organizacji, w przeciwnym razie całego serwera. Bez reguły jest wyłączony."
+  },
+  "wake": {
+    "via_node": "Węzeł przekaźnikowy {node} w lokalizacji {site} wysłał pakiet wybudzający do swojej sieci.",
+    "no_device": "Serwer wysłał pakiet wybudzający do {mac} przez {broadcast}. Żaden komputer w lokalizacjach nie ma tego adresu.",
+    "no_site": "Serwer wysłał pakiet wybudzający. Ten komputer nie należy do żadnej lokalizacji.",
+    "no_node": "Serwer wysłał pakiet wybudzający. Lokalizacja {site} nie ma węzła przekaźnikowego.",
+    "node_offline": "Serwer wysłał pakiet wybudzający. Węzeł przekaźnikowy {node} w lokalizacji {site} jest offline.",
+    "node_outdated": "Serwer wysłał pakiet wybudzający. Węzeł przekaźnikowy {node} w lokalizacji {site} wymaga aktualizacji, zanim będzie mógł go wysłać.",
+    "node_failed": "Serwer wysłał pakiet wybudzający. Węzeł przekaźnikowy {node} w lokalizacji {site} nie mógł go wysłać.",
+    "server_only": "Pakiet z serwera dociera tylko do komputerów w sieci serwera."
   },
   "channels": {
     "msg": {

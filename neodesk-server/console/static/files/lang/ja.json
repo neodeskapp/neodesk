@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "共有ダッシュボードを公開しました",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "マジックパケットが送信されました",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "お使いのブラウザーがサーバーから 1 MB をダウンロードする速さです。",
     "run_speed_test": "速度テストを実行",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "サーバーと同じネットワーク内のスリープ中のコンピューターに、サーバーからウェイクアップパケットを送信します。",
+    "wol_desc": "スリープ中のコンピューターにウェイクアップパケットを送信します。コンピューターの拠点のリレーノードがオンラインならそのノードが送信し、そうでなければサーバーが送信します。",
     "wol_sent": "マジックパケットが送信されました",
     "hash_title": "ハッシュ",
     "hash_desc": "テキストの MD5、SHA-1、SHA-256、SHA-512 ハッシュです。",
@@ -6976,7 +6977,7 @@
     "http_run": "アドレスをチェック",
     "dns_run": "検索",
     "whois_run": "レコードを検索",
-    "broadcast_hint": "空欄の場合は 255.255.255.255 を使用します。パケットはサーバーと同じネットワーク内のコンピューターにのみ届きます。",
+    "broadcast_hint": "空欄の場合は 255.255.255.255 を使用します。サーバーがパケットを送信する場合に使われ、その場合パケットはサーバーと同じネットワーク内のコンピューターにのみ届きます。",
     "wol_run": "ウェイクアップパケットを送信",
     "hash_run": "ハッシュを計算",
     "length_hint": "4～128 文字です。",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "透かしは上位のルールに従う",
     "watermark_guest": "ゲスト",
     "watermark_help": "透かしオン: ブラウザーの NeoDesk Viewer は接続した人の名前、時刻、デバイス ID を画面の上と録画に表示し、非表示にはできません。デバイスは自身のルールに従い、なければグループのルール（オンが優先）、なければ組織、なければサーバー全体のルールに従います。ルールがなければオフです。"
+  },
+  "wake": {
+    "via_node": "拠点 {site} のリレーノード {node} が、ウェイクアップパケットを自身のネットワークに送信しました。",
+    "no_device": "サーバーは {broadcast} 経由で {mac} にウェイクアップパケットを送信しました。このアドレスを持つコンピューターはどの拠点にもありません。",
+    "no_site": "サーバーがウェイクアップパケットを送信しました。このコンピューターはどの拠点にも属していません。",
+    "no_node": "サーバーがウェイクアップパケットを送信しました。拠点 {site} にはリレーノードがありません。",
+    "node_offline": "サーバーがウェイクアップパケットを送信しました。拠点 {site} のリレーノード {node} はオフラインです。",
+    "node_outdated": "サーバーがウェイクアップパケットを送信しました。拠点 {site} のリレーノード {node} は、送信する前に更新が必要です。",
+    "node_failed": "サーバーがウェイクアップパケットを送信しました。拠点 {site} のリレーノード {node} は送信できませんでした。",
+    "server_only": "サーバーから送信したパケットは、サーバーと同じネットワーク内のコンピューターにのみ届きます。"
   },
   "channels": {
     "msg": {

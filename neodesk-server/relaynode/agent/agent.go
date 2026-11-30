@@ -21,6 +21,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
+	"github.com/neodeskapp/neodesk/neodesk-server/wol"
 )
 
 const (
@@ -356,6 +357,9 @@ func (a *Agent) hello(nodeID, token string, local net.Addr) wire.Hello {
 		NodeID: nodeID, Token: token, Version: a.cfg.Version,
 		LanAddr: lan, PublicAddr: a.cfg.PublicAddr, WSLanAddr: wsLan, WSPublicAddr: wsPublic,
 	}
+	// Named also with NODE_WAKE=N: the node then answers a wake with its
+	// refusal, so central can tell a node that won't from one too old to
+	h.Features = append(h.Features, wire.FeatureWake)
 	if a.LegAddr() != nil {
 		h.LegLanAddr = legAddrFor(a.cfg.LegLanAddr, lan, a.cfg.LegPort)
 		h.LegPublicAddr = legAddrFor(a.cfg.LegPublicAddr, a.cfg.PublicAddr, a.cfg.LegPort)
@@ -446,6 +450,12 @@ func (a *Agent) handle(c *wire.Conn, f wire.Frame) error {
 		if f.Decode(&m) == nil {
 			go a.probe(c, m)
 		}
+	case wire.TypeWake:
+		var m wire.Wake
+		if err := f.Decode(&m); err != nil {
+			return err
+		}
+		return c.Write(a.wake(m), writeTimeout)
 	case wire.TypeError:
 		var e wire.Error
 		_ = f.Decode(&e)
@@ -493,6 +503,48 @@ func (a *Agent) authorize(m wire.Authorize) wire.Ack {
 	}
 	a.pending[m.UUID] = pendingTicket{initiator: m.Initiator, expires: now.Add(config.RelayPairTimeout)}
 	a.mu.Unlock()
+	return wire.Ack{ID: m.ID, OK: true}
+}
+
+// wake sends the wake-on-LAN packet central asked for into the node's LAN.
+// The node sends only for a device at its own site, the one central's
+// welcome named: a request that names another site is refused, whatever
+// MAC it carries. Wake frames come over the control connection only, which
+// is pinned to central's certificate, so nobody else can ask.
+func (a *Agent) wake(m wire.Wake) wire.Ack {
+	a.mu.Lock()
+	revoked := a.revoked
+	site := ""
+	if a.state != nil {
+		site = a.state.SiteID
+	}
+	a.mu.Unlock()
+	refuse := func(why string) wire.Ack {
+		a.cfg.Logf("[node] Refused a wake-on-LAN packet for %s (device %s, site %s): %s", m.MAC, m.Device, m.SiteID, why)
+		return wire.Ack{ID: m.ID, Err: why}
+	}
+	if revoked {
+		return refuse(wire.WakeRefusedRevoked)
+	}
+	if a.cfg.NoWake {
+		return refuse(wire.WakeRefusedOff)
+	}
+	if site == "" || m.SiteID != site {
+		return refuse(wire.WakeRefusedSite)
+	}
+	mac, err := wol.ParseMAC(m.MAC)
+	if err != nil {
+		return refuse(wire.WakeRefusedMAC)
+	}
+	send := a.cfg.SendWake
+	if send == nil {
+		send = wol.SendOnLAN
+	}
+	if err := send(mac); err != nil {
+		a.cfg.Logf("[node] Wake-on-LAN packet for %s (device %s) not sent: %v", wol.Format(mac), m.Device, err)
+		return wire.Ack{ID: m.ID, Err: wire.WakeFailedSend}
+	}
+	a.cfg.Logf("[node] Sent a wake-on-LAN packet for %s (device %s)", wol.Format(mac), m.Device)
 	return wire.Ack{ID: m.ID, OK: true}
 }
 

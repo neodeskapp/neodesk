@@ -62,6 +62,9 @@ type Options struct {
 	// SSLTimeout is how long a certificate check may take to connect and
 	// shake hands. 0 means 8 seconds.
 	SSLTimeout time.Duration
+	// Wake is how wake-on-LAN finds the device of an address and its
+	// site's relay node; the zero value is the running server's.
+	Wake Wake
 }
 
 type handlers struct {
@@ -72,6 +75,8 @@ type handlers struct {
 	random io.Reader
 	// sslTimeout bounds connecting and the handshake of a certificate check
 	sslTimeout time.Duration
+	d          *kit.Deps
+	wake       Wake
 }
 
 // Register adds the group's routes.
@@ -81,6 +86,7 @@ func Register(d *kit.Deps) { RegisterWith(d, Options{}) }
 // source of the caller.
 func RegisterWith(d *kit.Deps, o Options) {
 	h := newHandlers(d.Log.Child("TOOLKIT"), o)
+	h.d, h.wake = d, o.Wake
 	r := d.Router
 	// Every tool asks device.connect, the toolkit section's permission
 	connect := d.RequirePermission("device.connect")

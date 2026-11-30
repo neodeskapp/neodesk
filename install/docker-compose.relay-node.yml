@@ -46,6 +46,10 @@
 #                                      empty (default: off)
 #   NODE_FORWARD_LISTEN=192.168.1.20   address the forward ports listen on
 #                                      (default: the host of NODE_LAN_ADDR)
+#   NODE_WAKE=N                        the node sends no wake-on-LAN packets
+#                                      for the site's computers (default:
+#                                      it sends the ones the central server
+#                                      asks for)
 #   NEODESK_IMAGE_TAG=3.6.56           pin a release (default: latest)
 #
 # Ports the node listens on: 21117 (relay, TCP) and 21119 (relay over
@@ -57,7 +61,10 @@
 # the central server.
 #
 # On Linux, network_mode: host (in place of the ports below) lets the node
-# see the devices' own addresses; Docker's published ports work too.
+# see the devices' own addresses; Docker's published ports work too. Use
+# network_mode: host when the node is to wake the site's computers: a
+# wake-on-LAN packet is a broadcast, and from a container with published
+# ports it stays inside Docker's network.
 #
 # Logs:   docker compose logs -f relay-node
 # Update: docker compose pull && docker compose up -d
@@ -112,6 +119,8 @@ services:
       # access to the central server
       - NODE_FORWARD=${NODE_FORWARD:-}
       - NODE_FORWARD_LISTEN=${NODE_FORWARD_LISTEN:-}
+      # N: send no wake-on-LAN packets for the site's computers
+      - NODE_WAKE=${NODE_WAKE:-}
       - NEODESK_SUPERVISOR=docker
       # Optional: map neodesk to a bind mount's owner. Default 10001.
       - PUID=${PUID:-10001}

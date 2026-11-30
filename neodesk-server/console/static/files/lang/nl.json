@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Gedeelde dashboards gepubliceerd",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Wake-on-LAN-pakket verzonden",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "Hoe snel uw browser 1 MB van de server downloadt.",
     "run_speed_test": "Snelheidstest starten",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Stuurt vanaf de server een wekpakket naar een slapende computer in het netwerk van de server.",
+    "wol_desc": "Stuurt een wekpakket naar een slapende computer. De relay-node op de locatie van de computer stuurt het als die online is, anders de server.",
     "wol_sent": "Wake-on-LAN-pakket verzonden",
     "hash_title": "Hash",
     "hash_desc": "De MD5-, SHA-1-, SHA-256- of SHA-512-hash van een tekst.",
@@ -6976,7 +6977,7 @@
     "http_run": "Adres controleren",
     "dns_run": "Opzoeken",
     "whois_run": "Records opzoeken",
-    "broadcast_hint": "Laat leeg voor 255.255.255.255. Het pakket bereikt alleen computers in het eigen netwerk van de server.",
+    "broadcast_hint": "Laat leeg voor 255.255.255.255. Geldt als de server het pakket stuurt, dat dan alleen computers in het eigen netwerk van de server bereikt.",
     "wol_run": "Wekpakket versturen",
     "hash_run": "Hash berekenen",
     "length_hint": "4 tot 128 tekens.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Watermerk uit de bredere regel",
     "watermark_guest": "Gast",
     "watermark_help": "Watermerk aan: NeoDesk Viewer in de browser toont de naam van de verbonden persoon, de tijd en de apparaat-ID over het beeld en in de opnames, en het kan niet worden verborgen. Een apparaat volgt zijn eigen regel, anders die van zijn groepen (aan wint), anders die van zijn organisatie, anders die van de hele server. Zonder regel staat het uit."
+  },
+  "wake": {
+    "via_node": "De relay-node {node} op de locatie {site} heeft het wekpakket in zijn netwerk gestuurd.",
+    "no_device": "De server heeft een wekpakket naar {mac} gestuurd via {broadcast}. Geen computer op een locatie heeft dit adres.",
+    "no_site": "De server heeft het wekpakket gestuurd. Deze computer hoort bij geen enkele locatie.",
+    "no_node": "De server heeft het wekpakket gestuurd. De locatie {site} heeft geen relay-node.",
+    "node_offline": "De server heeft het wekpakket gestuurd. De relay-node {node} op de locatie {site} is offline.",
+    "node_outdated": "De server heeft het wekpakket gestuurd. De relay-node {node} op de locatie {site} heeft een update nodig voordat hij er een kan sturen.",
+    "node_failed": "De server heeft het wekpakket gestuurd. De relay-node {node} op de locatie {site} kon het niet sturen.",
+    "server_only": "Een pakket van de server bereikt alleen computers in het eigen netwerk van de server."
   },
   "channels": {
     "msg": {

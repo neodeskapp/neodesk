@@ -89,6 +89,7 @@ import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { appLink, APP_NAMES, type DesktopApp } from '#lib/util/app-links.ts';
 import { ICONS } from '#lib/util/display.ts';
+import { wakeRouteText } from '#lib/util/wake-route.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
@@ -998,7 +999,14 @@ export async function meshPower(d: DeviceLike, action: meshApi.MeshPowerAction):
 	});
 	if (!ok) return false;
 	try {
-		await meshApi.meshPower(d.id, action);
+		const sent = await meshApi.meshPower(d.id, action);
+		if (sent.transport === 'wol') {
+			// A wake-on-LAN packet: say whether the site's relay node or the server sent it
+			const route = wakeRouteText(sent, tf);
+			if (route.tone === 'warning') toast.warning(route.text);
+			else toast.success(route.text);
+			return true;
+		}
 		toast.success(tf('mesh.power_sent', 'Power command sent'));
 		return true;
 	} catch (err) {

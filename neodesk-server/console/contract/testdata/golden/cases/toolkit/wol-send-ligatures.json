@@ -102,7 +102,9 @@
     "json": {
      "data": {
       "broadcast": "255.255.255.255",
-      "mac": "FF:FF:FF:FF:FF:FF"
+      "mac": "FF:FF:FF:FF:FF:FF",
+      "reason": "no_device",
+      "via": "server"
      },
      "success": true
     }

@@ -39,6 +39,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
+	"github.com/neodeskapp/neodesk/neodesk-server/wake"
+	"github.com/neodeskapp/neodesk/neodesk-server/wol"
 
 	"github.com/coder/websocket"
 	"golang.org/x/crypto/bcrypt"
@@ -87,6 +89,9 @@ type ldapAuthProvider interface {
 
 // Server is the HTTP API server.
 type Server struct {
+	// wake routes wake-on-LAN packets through relay nodes; nil uses the
+	// running hub's router (wake.Default)
+	wake *wake.Router
 	// readiness says whether the pod takes traffic (SetReadiness); nil
 	// means always
 	readiness atomic.Pointer[func() (bool, string)]
@@ -2684,7 +2689,8 @@ func (s *Server) handleWakeOnLan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := sendWOLPacket(mac); err != nil {
+	route, err := s.sendWake(r.Context(), peer, mac)
+	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{
 			"success": false,
 			"error":   fmt.Sprintf("Failed to send WOL packet: %v", err),
@@ -2693,9 +2699,45 @@ func (s *Server) handleWakeOnLan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if s.auditLog != nil {
-		s.auditLog.Log(audit.ActionPeerUpdated, s.eventActor(r), id, map[string]string{"action": "wol", "mac": mac})
+		s.auditLog.Log(audit.ActionPeerUpdated, s.eventActor(r), id, route.Fields(map[string]string{"action": "wol", "mac": mac}))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "mac": mac})
+	writeJSON(w, http.StatusOK, route.Members(map[string]any{"success": true, "mac": mac}))
+}
+
+// wolSendLocal sends a magic packet from this server; tests replace it.
+var wolSendLocal = sendWOLPacket
+
+// wakeRouter is the router wake-on-LAN packets go through: the server's
+// own when set (tests), else the running relay node hub's, nil for none.
+func (s *Server) wakeRouter() *wake.Router {
+	if s.wake != nil {
+		return s.wake
+	}
+	return wake.Default()
+}
+
+// sendWake sends the wake-on-LAN packet of mac for the device: through
+// the relay node of the device's site when one is online and can, else
+// from this server as before sites. A device without a site of its own
+// that is linked to another device (a mesh agent next to a NeoDesk client)
+// is at the linked device's site.
+func (s *Server) sendWake(ctx context.Context, peer *db.Peer, mac string) (wake.Result, error) {
+	local := func() error { return wolSendLocal(mac) }
+	addr, err := wol.ParseMAC(mac)
+	if err != nil || peer == nil {
+		// The server's own send says what is wrong with the address
+		return wake.Result{Via: wake.ViaServer, Reason: wake.ReasonNoDevice}, local()
+	}
+	router := s.wakeRouter()
+	dev := wake.Device{ID: peer.ID, IP: peer.IP}
+	if peer.LinkedPeerID != "" && !router.HasSite(dev) {
+		if linked, _ := s.db.GetPeer(peer.LinkedPeerID); linked != nil {
+			if other := (wake.Device{ID: linked.ID, IP: linked.IP}); router.HasSite(other) {
+				dev = other
+			}
+		}
+	}
+	return router.Send(ctx, dev, addr, local)
 }
 
 // sendWOLPacket sends a Wake-on-LAN magic packet to the given MAC address.

@@ -2659,6 +2659,7 @@
     "action_dashboards_shared_changed": "Dasbor bersama diterbitkan",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Paket ajaib terkirim",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6915,7 +6916,7 @@
     "speed_desc": "Seberapa cepat browser Anda mengunduh 1 MB dari server.",
     "run_speed_test": "Jalankan tes kecepatan",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Mengirim paket bangun dari server ke komputer yang sedang tidur di jaringannya.",
+    "wol_desc": "Mengirim paket bangun ke komputer yang sedang tidur. Node relay di lokasi komputer itu yang mengirimnya jika sedang online, jika tidak, server.",
     "wol_sent": "Paket ajaib terkirim",
     "hash_title": "Hash",
     "hash_desc": "Hash MD5, SHA-1, SHA-256, atau SHA-512 dari sebuah teks.",
@@ -6982,7 +6983,7 @@
     "http_run": "Periksa alamat",
     "dns_run": "Cari",
     "whois_run": "Cari catatan",
-    "broadcast_hint": "Biarkan kosong untuk 255.255.255.255. Paket hanya menjangkau komputer di jaringan server itu sendiri.",
+    "broadcast_hint": "Biarkan kosong untuk 255.255.255.255. Dipakai saat server mengirim paket, yang kemudian hanya menjangkau komputer di jaringan server itu sendiri.",
     "wol_run": "Kirim paket bangun",
     "hash_run": "Hitung hash",
     "length_hint": "4 sampai 128 karakter.",
@@ -11904,6 +11905,16 @@
     "watermark_inherit": "Tanda air dari aturan yang lebih luas",
     "watermark_guest": "Tamu",
     "watermark_help": "Tanda air aktif: NeoDesk Viewer di browser menampilkan nama orang yang terhubung, waktu, dan ID perangkat di atas gambar dan dalam rekamannya, dan tidak dapat disembunyikan. Perangkat mengikuti aturannya sendiri, jika tidak aturan grupnya (aktif menang), jika tidak organisasinya, jika tidak seluruh server. Tanpa aturan, tanda air nonaktif."
+  },
+  "wake": {
+    "via_node": "Node relay {node} di lokasi {site} mengirim paket bangun ke jaringannya.",
+    "no_device": "Server mengirim paket bangun ke {mac} melalui {broadcast}. Tidak ada komputer di lokasi mana pun yang memiliki alamat ini.",
+    "no_site": "Server mengirim paket bangun. Komputer ini tidak termasuk dalam lokasi mana pun.",
+    "no_node": "Server mengirim paket bangun. Lokasi {site} tidak punya node relay.",
+    "node_offline": "Server mengirim paket bangun. Node relay {node} di lokasi {site} sedang offline.",
+    "node_outdated": "Server mengirim paket bangun. Node relay {node} di lokasi {site} perlu diperbarui sebelum dapat mengirimnya.",
+    "node_failed": "Server mengirim paket bangun. Node relay {node} di lokasi {site} tidak dapat mengirimnya.",
+    "server_only": "Paket dari server hanya menjangkau komputer di jaringan server itu sendiri."
   },
   "channels": {
     "msg": {

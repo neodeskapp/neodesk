@@ -439,10 +439,10 @@ func TestWakeOnLAN(t *testing.T) {
 		want   string
 		to     string
 	}{
-		{`{"mac":"aa:bb:cc:dd:ee:0f"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255"}}`, "255.255.255.255:9"},
-		{`{"mac":"AA-BB-CC-DD-EE-0F","broadcast":"192.168.1.255"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"192.168.1.255"}}`, "192.168.1.255:9"},
-		{`{"mac":"aabbccddee0f","broadcast":""}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255"}}`, "255.255.255.255:9"},
-		{`{"mac":"aabbccddee0f","broadcast":7}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255"}}`, "255.255.255.255:9"},
+		{`{"mac":"aa:bb:cc:dd:ee:0f"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255","via":"server","reason":"no_device"}}`, "255.255.255.255:9"},
+		{`{"mac":"AA-BB-CC-DD-EE-0F","broadcast":"192.168.1.255"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"192.168.1.255","via":"server","reason":"no_device"}}`, "192.168.1.255:9"},
+		{`{"mac":"aabbccddee0f","broadcast":""}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255","via":"server","reason":"no_device"}}`, "255.255.255.255:9"},
+		{`{"mac":"aabbccddee0f","broadcast":7}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"255.255.255.255","via":"server","reason":"no_device"}}`, "255.255.255.255:9"},
 		// A broadcast address is an IPv4 address the guard lets through: no
 		// name, no IPv6 address, no loopback (SC8)
 		{`{"mac":"aabbccddee0f","broadcast":"office.test"}`, 400, `{"success":false,"error":"Invalid broadcast address"}`, ""},
@@ -450,7 +450,7 @@ func TestWakeOnLAN(t *testing.T) {
 		{`{"mac":"aabbccddee0f","broadcast":"::1"}`, 400, `{"success":false,"error":"Invalid broadcast address"}`, ""},
 		{`{"mac":"aabbccddee0f","broadcast":"ff02::1"}`, 400, `{"success":false,"error":"Invalid broadcast address"}`, ""},
 		{`{"mac":"aabbccddee0f","broadcast":"127.1"}`, 400, `{"success":false,"error":"Invalid broadcast address"}`, ""},
-		{`{"mac":"aabbccddee0f","broadcast":"10.255.255.255"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"10.255.255.255"}}`, "10.255.255.255:9"},
+		{`{"mac":"aabbccddee0f","broadcast":"10.255.255.255"}`, 200, `{"success":true,"data":{"mac":"AA:BB:CC:DD:EE:0F","broadcast":"10.255.255.255","via":"server","reason":"no_device"}}`, "10.255.255.255:9"},
 		{`{}`, 400, `{"success":false,"error":"MAC address is required"}`, ""},
 		{`{"mac":""}`, 400, `{"success":false,"error":"MAC address is required"}`, ""},
 		{`{"mac":112233445566}`, 400, `{"success":false,"error":"MAC address is required"}`, ""},

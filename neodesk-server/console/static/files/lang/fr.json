@@ -2657,6 +2657,7 @@
     "action_dashboards_shared_changed": "Tableaux de bord partagés publiés",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Magic packet sent",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -7226,7 +7227,7 @@
     "speed_desc": "La vitesse à laquelle votre navigateur télécharge 1 MB depuis le serveur.",
     "run_speed_test": "Lancer le test de débit",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Envoie depuis le serveur un paquet de réveil à un ordinateur en veille de son réseau.",
+    "wol_desc": "Envoie un paquet de réveil à un ordinateur en veille. Le nœud relais du site de l'ordinateur l'envoie s'il est en ligne, sinon le serveur.",
     "wol_sent": "Magic packet sent",
     "hash_title": "Hachage",
     "hash_desc": "Le hachage MD5, SHA-1, SHA-256 ou SHA-512 d'un texte.",
@@ -7293,7 +7294,7 @@
     "http_run": "Vérifier l'adresse",
     "dns_run": "Rechercher",
     "whois_run": "Rechercher les enregistrements",
-    "broadcast_hint": "Laissez vide pour utiliser 255.255.255.255. Le paquet n'atteint que les ordinateurs du réseau du serveur.",
+    "broadcast_hint": "Laissez vide pour utiliser 255.255.255.255. Sert quand le serveur envoie le paquet, qui n'atteint alors que les ordinateurs du réseau du serveur.",
     "wol_run": "Envoyer le paquet de réveil",
     "hash_run": "Calculer le hachage",
     "length_hint": "De 4 à 128 caractères.",
@@ -11902,6 +11903,16 @@
     "watermark_inherit": "Filigrane selon la règle plus large",
     "watermark_guest": "Invité",
     "watermark_help": "Filigrane activé : NeoDesk Viewer dans le navigateur affiche le nom de la personne connectée, l'heure et l'ID de l'appareil sur l'image et dans ses enregistrements, sans possibilité de le masquer. Un appareil suit sa propre règle, sinon celle de ses groupes (activé l'emporte), sinon celle de son organisation, sinon celle de tout le serveur. Sans règle, il est désactivé."
+  },
+  "wake": {
+    "via_node": "Le nœud relais {node} du site {site} a envoyé le paquet de réveil dans son réseau.",
+    "no_device": "Le serveur a envoyé un paquet de réveil à {mac} via {broadcast}. Aucun ordinateur d'un site n'a cette adresse.",
+    "no_site": "Le serveur a envoyé le paquet de réveil. Cet ordinateur n'appartient à aucun site.",
+    "no_node": "Le serveur a envoyé le paquet de réveil. Le site {site} n'a pas de nœud relais.",
+    "node_offline": "Le serveur a envoyé le paquet de réveil. Le nœud relais {node} du site {site} est hors ligne.",
+    "node_outdated": "Le serveur a envoyé le paquet de réveil. Le nœud relais {node} du site {site} doit être mis à jour avant de pouvoir en envoyer un.",
+    "node_failed": "Le serveur a envoyé le paquet de réveil. Le nœud relais {node} du site {site} n'a pas pu l'envoyer.",
+    "server_only": "Un paquet envoyé par le serveur n'atteint que les ordinateurs du réseau du serveur."
   },
   "channels": {
     "msg": {

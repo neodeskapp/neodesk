@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "공유 대시보드 게시됨",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "매직 패킷이 전송되었습니다.",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "브라우저가 서버에서 1 MB를 내려받는 속도입니다.",
     "run_speed_test": "속도 테스트 실행",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "서버에서 같은 네트워크의 절전 중인 컴퓨터로 깨우기 패킷을 보냅니다.",
+    "wol_desc": "절전 중인 컴퓨터로 깨우기 패킷을 보냅니다. 컴퓨터가 있는 사이트의 릴레이 노드가 온라인이면 그 노드가 보내고, 아니면 서버가 보냅니다.",
     "wol_sent": "매직 패킷이 전송되었습니다.",
     "hash_title": "해시",
     "hash_desc": "텍스트의 MD5, SHA-1, SHA-256 또는 SHA-512 해시입니다.",
@@ -6976,7 +6977,7 @@
     "http_run": "주소 점검",
     "dns_run": "조회",
     "whois_run": "레코드 조회",
-    "broadcast_hint": "비워 두면 255.255.255.255를 사용합니다. 패킷은 서버와 같은 네트워크의 컴퓨터에만 전달됩니다.",
+    "broadcast_hint": "비워 두면 255.255.255.255를 사용합니다. 서버가 패킷을 보낼 때 사용되며, 이 경우 패킷은 서버와 같은 네트워크의 컴퓨터에만 전달됩니다.",
     "wol_run": "깨우기 패킷 보내기",
     "hash_run": "해시 계산",
     "length_hint": "4~128자입니다.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "상위 규칙의 워터마크",
     "watermark_guest": "게스트",
     "watermark_help": "워터마크 켜짐: 브라우저의 NeoDesk Viewer가 연결한 사람의 이름, 시간, 장치 ID를 화면 위와 녹화에 표시하며 숨길 수 없습니다. 장치는 자체 규칙을 따르고, 없으면 그룹 규칙(켜짐이 우선), 없으면 조직, 없으면 서버 전체 규칙을 따릅니다. 규칙이 없으면 꺼져 있습니다."
+  },
+  "wake": {
+    "via_node": "사이트 {site}의 릴레이 노드 {node}이(가) 자체 네트워크로 깨우기 패킷을 보냈습니다.",
+    "no_device": "서버가 {broadcast}을(를) 통해 {mac}에 깨우기 패킷을 보냈습니다. 어느 사이트에도 이 주소를 가진 컴퓨터가 없습니다.",
+    "no_site": "서버가 깨우기 패킷을 보냈습니다. 이 컴퓨터는 어느 사이트에도 속하지 않습니다.",
+    "no_node": "서버가 깨우기 패킷을 보냈습니다. 사이트 {site}에 릴레이 노드가 없습니다.",
+    "node_offline": "서버가 깨우기 패킷을 보냈습니다. 사이트 {site}의 릴레이 노드 {node}이(가) 오프라인입니다.",
+    "node_outdated": "서버가 깨우기 패킷을 보냈습니다. 사이트 {site}의 릴레이 노드 {node}은(는) 패킷을 보내려면 먼저 업데이트해야 합니다.",
+    "node_failed": "서버가 깨우기 패킷을 보냈습니다. 사이트 {site}의 릴레이 노드 {node}이(가) 패킷을 보내지 못했습니다.",
+    "server_only": "서버에서 보낸 패킷은 서버와 같은 네트워크의 컴퓨터에만 전달됩니다."
   },
   "channels": {
     "msg": {

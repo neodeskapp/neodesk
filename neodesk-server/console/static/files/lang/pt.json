@@ -2653,6 +2653,7 @@
     "action_dashboards_shared_changed": "Painéis partilhados publicados",
     "action_relay_node_token_created": "Relay node enrollment string created",
     "action_relay_node_revoked": "Relay node revoked",
+    "action_wake_on_lan": "Pacote mágico enviado",
     "action_relay_node_renamed": "Relay node renamed",
     "action_relay_node_enrolled": "Relay node joined",
     "action_relay_node_auth_failed": "Relay node refused",
@@ -6909,7 +6910,7 @@
     "speed_desc": "A velocidade com que o seu navegador baixa 1 MB do servidor.",
     "run_speed_test": "Executar teste de velocidade",
     "wol_title": "Wake-on-LAN",
-    "wol_desc": "Envia do servidor um pacote de ativação para um computador em suspensão na rede dele.",
+    "wol_desc": "Envia um pacote de ativação para um computador em suspensão. Envia-o o nó de retransmissão do local do computador, se estiver online; caso contrário, o servidor.",
     "wol_sent": "Pacote mágico enviado",
     "hash_title": "Hash",
     "hash_desc": "O hash MD5, SHA-1, SHA-256 ou SHA-512 de um texto.",
@@ -6976,7 +6977,7 @@
     "http_run": "Verificar endereço",
     "dns_run": "Consultar",
     "whois_run": "Consultar registros",
-    "broadcast_hint": "Deixe vazio para usar 255.255.255.255. O pacote só chega a computadores na rede do próprio servidor.",
+    "broadcast_hint": "Deixe vazio para usar 255.255.255.255. Aplica-se quando o servidor envia o pacote, que então só chega a computadores na rede do próprio servidor.",
     "wol_run": "Enviar pacote de ativação",
     "hash_run": "Calcular hash",
     "length_hint": "De 4 a 128 caracteres.",
@@ -11898,6 +11899,16 @@
     "watermark_inherit": "Marca d'água da regra mais ampla",
     "watermark_guest": "Convidado",
     "watermark_help": "Marca d'água ativada: o NeoDesk Viewer no navegador mostra o nome da pessoa conectada, a hora e o ID do dispositivo sobre a imagem e nas gravações, e não pode ser ocultada. Um dispositivo segue a própria regra, senão a dos seus grupos (ativada vence), senão a da sua organização, senão a do servidor inteiro. Sem regra, fica desativada."
+  },
+  "wake": {
+    "via_node": "O nó de retransmissão {node} no local {site} enviou o pacote de ativação para a sua rede.",
+    "no_device": "O servidor enviou um pacote de ativação para {mac} através de {broadcast}. Nenhum computador num local tem este endereço.",
+    "no_site": "O servidor enviou o pacote de ativação. Este computador não pertence a nenhum local.",
+    "no_node": "O servidor enviou o pacote de ativação. O local {site} não tem nó de retransmissão.",
+    "node_offline": "O servidor enviou o pacote de ativação. O nó de retransmissão {node} no local {site} está offline.",
+    "node_outdated": "O servidor enviou o pacote de ativação. O nó de retransmissão {node} no local {site} precisa de uma atualização antes de o poder enviar.",
+    "node_failed": "O servidor enviou o pacote de ativação. O nó de retransmissão {node} no local {site} não conseguiu enviá-lo.",
+    "server_only": "Um pacote do servidor só chega a computadores na rede do próprio servidor."
   },
   "channels": {
     "msg": {

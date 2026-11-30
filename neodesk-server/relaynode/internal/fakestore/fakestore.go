@@ -59,6 +59,15 @@ func New() *Store {
 	}
 }
 
+// AddSite adds a site of the organization.
+func (s *Store) AddSite(id, org string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.sites[id] == nil {
+		s.sites[id] = &hub.Site{ID: id, OrgID: org, Name: id}
+	}
+}
+
 // AddToken makes token valid once for site.
 func (s *Store) AddToken(token, site string) {
 	s.mu.Lock()

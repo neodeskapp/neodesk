@@ -6,6 +6,7 @@
 
 import * as v from 'valibot';
 import { api, request, Ok } from './client.ts';
+import { WakeRoute } from '#lib/util/wake-route.ts';
 
 const enc = encodeURIComponent;
 
@@ -16,8 +17,19 @@ export function meshExec(id: string, command: string, shell: boolean) {
 	return api(Ok, `/api/mesh/devices/${enc(id)}/exec`, { method: 'POST', body: { command, shell } });
 }
 
+/**
+ * The answer to a power action. A wake of a computer whose agent is
+ * offline goes out as a wake-on-LAN packet (transport "wol") and says
+ * where it left from: the relay node of the computer's site or the server.
+ */
+const PowerSent = v.looseObject({
+	success: v.optional(v.boolean()),
+	transport: v.optional(v.nullable(v.string())),
+	...WakeRoute.entries
+});
+
 export function meshPower(id: string, action: MeshPowerAction) {
-	return api(Ok, `/api/mesh/devices/${enc(id)}/power`, { method: 'POST', body: { action } });
+	return api(PowerSent, `/api/mesh/devices/${enc(id)}/power`, { method: 'POST', body: { action } });
 }
 
 /** A path the share answers with, at the top level or under data */
