@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"net/http"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -66,7 +67,9 @@ type SheetRow struct {
 // names it), import_bad_csv (Count is the line), import_too_many_rows.
 func ReadCSV(data []byte) (*Sheet, error) {
 	if len(data) > MaxImportBytes {
-		return nil, bad("import_too_large", "The file is larger than %d MB", MaxImportBytes>>20)
+		r := bad("import_too_large", "The file is larger than %d MB", MaxImportBytes>>20)
+		r.Status, r.Count = http.StatusRequestEntityTooLarge, MaxImportBytes>>20
+		return nil, r
 	}
 	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	if !utf8.Valid(data) {
