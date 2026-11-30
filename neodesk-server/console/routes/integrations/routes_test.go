@@ -288,6 +288,21 @@ func TestRuleChannelsAndChannelNames(t *testing.T) {
 		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"ntfy","name":"alarm phone","events":[],"settings":{"topic":"neodesk"}}`), &quiet)
 		data(t, a.Do("POST", "/api/integrations/targets", `{"kind":"webhook","name":"Hook","url":"https://hooks.example.com/in","events":["alert.raised"]}`), &hook)
 
+		// kind takes a list, with or without spaces after the commas
+		for _, q := range []string{"slack,ntfy", "slack,%20ntfy", "%20slack%20,%20ntfy%20,"} {
+			var listed struct {
+				Targets []view `json:"targets"`
+			}
+			data(t, a.Do("GET", "/api/integrations/targets?kind="+q, ""), &listed)
+			var kinds []string
+			for _, tg := range listed.Targets {
+				kinds = append(kinds, tg.Kind)
+			}
+			if len(kinds) != 2 || strings.Contains(strings.Join(kinds, ","), "webhook") {
+				t.Errorf("kind=%s lists %v", q, kinds)
+			}
+		}
+
 		res := a.Do("GET", "/api/integrations/channels", "")
 		var names struct {
 			Channels []map[string]any `json:"channels"`
