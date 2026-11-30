@@ -12490,7 +12490,9 @@
       "signin_locked_out": "Verrouillé après des échecs de connexion",
       "signin_second_factor_required": "Connexion en attente du second facteur",
       "signin_second_factor_failed": "Second facteur refusé",
-      "alert_summary": "Heures de silence terminées : {subject}"
+      "alert_summary": "Heures de silence terminées : {subject}",
+      "maintenance_started": "Maintenance commencée : {subject}",
+      "maintenance_ended": "Maintenance terminée : {subject}"
     },
     "pick": {
       "deleted": "Canal supprimé",
@@ -12795,7 +12797,7 @@
     "started_toast": "Fenêtre de maintenance « {name} » lancée",
     "name": "Nom",
     "scope": "Appareils",
-    "scope_hint": "ID d'appareils, noms de groupes, tag:nom, site:id ou org:nom, un par ligne ou séparés par des virgules. all désigne tout le serveur.",
+    "scope_hint": "ID d'appareils, noms de groupes, tag:nom, site:id ou org:id, un par ligne ou séparés par des virgules. all désigne tout le serveur.",
     "section_when": "Quand",
     "kind_label": "Fréquence",
     "kind_now": "À partir de maintenant",
@@ -12864,6 +12866,11 @@
       "more": "Et {count} de plus. La console les liste toutes."
     },
     "event_alert_summary": "Résumé des heures de silence",
+    "channel_held": "Alertes retenues",
+    "event_maintenance_started": "Fenêtre de maintenance commencée",
+    "event_maintenance_ended": "Fenêtre de maintenance terminée",
+    "fleet_hold": "Retenir les alertes de ces appareils pendant la tâche",
+    "fleet_hold_hint": "Ouvre une fenêtre de maintenance du début de la tâche jusqu'au rapport de son dernier appareil, plus 15 minutes. Un appareil qui n'est pas revenu déclenche alors son alerte.",
     "rule_paused_until_by": "En pause jusqu'au {time} par {name}",
     "rule_paused_until": "En pause jusqu'au {time}",
     "rule_muted_one": "Muette pour 1 appareil",

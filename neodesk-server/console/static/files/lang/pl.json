@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Zablokowano po nieudanych logowaniach",
       "signin_second_factor_required": "Logowanie czeka na drugi składnik",
       "signin_second_factor_failed": "Drugi składnik odrzucony",
-      "alert_summary": "Koniec godzin ciszy: {subject}"
+      "alert_summary": "Koniec godzin ciszy: {subject}",
+      "maintenance_started": "Rozpoczęto serwis: {subject}",
+      "maintenance_ended": "Zakończono serwis: {subject}"
     },
     "pick": {
       "deleted": "Usunięty kanał",
@@ -12791,7 +12793,7 @@
     "started_toast": "Okno konserwacji „{name}” uruchomione",
     "name": "Nazwa",
     "scope": "Urządzenia",
-    "scope_hint": "Identyfikatory urządzeń, nazwy grup, tag:nazwa, site:id lub org:nazwa, jedno w wierszu albo rozdzielone przecinkami. all to cały serwer.",
+    "scope_hint": "Identyfikatory urządzeń, nazwy grup, tag:nazwa, site:id lub org:id, jedno w wierszu albo rozdzielone przecinkami. all to cały serwer.",
     "section_when": "Kiedy",
     "kind_label": "Uruchamianie",
     "kind_now": "Od teraz",
@@ -12860,6 +12862,11 @@
       "more": "I {count} więcej. Konsola pokazuje wszystkie."
     },
     "event_alert_summary": "Podsumowanie godzin ciszy",
+    "channel_held": "Wstrzymane alerty",
+    "event_maintenance_started": "Rozpoczęto okno serwisowe",
+    "event_maintenance_ended": "Zakończono okno serwisowe",
+    "fleet_hold": "Wstrzymaj alerty tych urządzeń, dopóki zadanie trwa",
+    "fleet_hold_hint": "Otwiera okno serwisowe od startu zadania do zgłoszenia ostatniego urządzenia, plus 15 minut. Urządzenie, które wtedy nie wróciło, i tak zgłosi alert.",
     "rule_paused_until_by": "Wstrzymana do {time} przez {name}",
     "rule_paused_until": "Wstrzymana do {time}",
     "rule_muted_one": "Wyciszona dla 1 urządzenia",

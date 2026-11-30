@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Terkunci setelah gagal masuk",
       "signin_second_factor_required": "Masuk menunggu faktor kedua",
       "signin_second_factor_failed": "Faktor kedua ditolak",
-      "alert_summary": "Jam tenang berakhir: {subject}"
+      "alert_summary": "Jam tenang berakhir: {subject}",
+      "maintenance_started": "Pemeliharaan dimulai: {subject}",
+      "maintenance_ended": "Pemeliharaan berakhir: {subject}"
     },
     "pick": {
       "deleted": "Saluran yang dihapus",
@@ -12797,7 +12799,7 @@
     "started_toast": "Jendela pemeliharaan \"{name}\" dimulai",
     "name": "Nama",
     "scope": "Perangkat",
-    "scope_hint": "ID perangkat, nama grup, tag:nama, site:id, atau org:nama, satu per baris atau dipisahkan koma. all berarti seluruh server.",
+    "scope_hint": "ID perangkat, nama grup, tag:nama, site:id, atau org:id, satu per baris atau dipisahkan koma. all berarti seluruh server.",
     "section_when": "Kapan",
     "kind_label": "Berjalan",
     "kind_now": "Mulai sekarang",
@@ -12866,6 +12868,11 @@
       "more": "Dan {count} lagi. Konsol menampilkan semuanya."
     },
     "event_alert_summary": "Ringkasan jam tenang",
+    "channel_held": "Peringatan ditahan",
+    "event_maintenance_started": "Jendela pemeliharaan dimulai",
+    "event_maintenance_ended": "Jendela pemeliharaan berakhir",
+    "fleet_hold": "Tahan peringatan perangkat ini selama tugas berjalan",
+    "fleet_hold_hint": "Membuka jendela pemeliharaan dari awal tugas sampai perangkat terakhirnya melapor, ditambah 15 menit. Perangkat yang belum kembali tetap memicu peringatannya.",
     "rule_paused_until_by": "Dijeda hingga {time} oleh {name}",
     "rule_paused_until": "Dijeda hingga {time}",
     "rule_muted_one": "Dibisukan untuk 1 perangkat",

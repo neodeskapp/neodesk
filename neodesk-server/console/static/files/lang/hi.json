@@ -12492,7 +12492,9 @@
       "signin_locked_out": "विफल साइन-इन के बाद लॉक किया गया",
       "signin_second_factor_required": "साइन-इन दूसरे फ़ैक्टर की प्रतीक्षा में",
       "signin_second_factor_failed": "दूसरा फ़ैक्टर अस्वीकृत",
-      "alert_summary": "शांत समय खत्म: {subject}"
+      "alert_summary": "शांत समय खत्म: {subject}",
+      "maintenance_started": "रखरखाव शुरू: {subject}",
+      "maintenance_ended": "रखरखाव समाप्त: {subject}"
     },
     "pick": {
       "deleted": "हटाया गया चैनल",
@@ -12797,7 +12799,7 @@
     "started_toast": "रखरखाव विंडो \"{name}\" शुरू हुई",
     "name": "नाम",
     "scope": "डिवाइस",
-    "scope_hint": "डिवाइस ID, समूह नाम, tag:नाम, site:id या org:नाम, हर पंक्ति में एक या कॉमा से अलग। all का अर्थ पूरा सर्वर है।",
+    "scope_hint": "डिवाइस ID, समूह नाम, tag:नाम, site:id या org:id, हर पंक्ति में एक या कॉमा से अलग। all का अर्थ पूरा सर्वर है।",
     "section_when": "कब",
     "kind_label": "चलना",
     "kind_now": "अभी से",
@@ -12866,6 +12868,11 @@
       "more": "और {count} अन्य। कंसोल में सभी दिखते हैं।"
     },
     "event_alert_summary": "शांत समय का सारांश",
+    "channel_held": "रोके गए अलर्ट",
+    "event_maintenance_started": "रखरखाव विंडो शुरू",
+    "event_maintenance_ended": "रखरखाव विंडो समाप्त",
+    "fleet_hold": "कार्य चलने तक इन डिवाइसों के अलर्ट रोकें",
+    "fleet_hold_hint": "कार्य शुरू होने से आखिरी डिवाइस के रिपोर्ट करने तक, और 15 मिनट और, एक रखरखाव विंडो खोलता है। जो डिवाइस तब तक वापस नहीं आया, वह अलर्ट देगा।",
     "rule_paused_until_by": "{name} द्वारा {time} तक रोका गया",
     "rule_paused_until": "{time} तक रोका गया",
     "rule_muted_one": "1 डिवाइस के लिए म्यूट",

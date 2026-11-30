@@ -12490,7 +12490,9 @@
       "signin_locked_out": "多次登入失敗後已鎖定",
       "signin_second_factor_required": "登入正在等待第二道驗證",
       "signin_second_factor_failed": "第二道驗證遭拒",
-      "alert_summary": "靜音時段結束：{subject}"
+      "alert_summary": "靜音時段結束：{subject}",
+      "maintenance_started": "維護已開始：{subject}",
+      "maintenance_ended": "維護已結束：{subject}"
     },
     "pick": {
       "deleted": "已刪除的頻道",
@@ -12795,7 +12797,7 @@
     "started_toast": "維護視窗「{name}」已啟動",
     "name": "名稱",
     "scope": "裝置",
-    "scope_hint": "裝置 ID、群組名稱、tag:名稱、site:ID 或 org:名稱，每行一個或以逗號分隔。all 表示整部伺服器。",
+    "scope_hint": "裝置 ID、群組名稱、tag:名稱、site:ID 或 org:ID，每行一個或以逗號分隔。all 表示整部伺服器。",
     "section_when": "時間",
     "kind_label": "執行方式",
     "kind_now": "從現在開始",
@@ -12864,6 +12866,11 @@
       "more": "另外還有 {count} 則。主控台中列出了全部。"
     },
     "event_alert_summary": "靜音時段摘要",
+    "channel_held": "暫緩的警示",
+    "event_maintenance_started": "維護時段開始",
+    "event_maintenance_ended": "維護時段結束",
+    "fleet_hold": "工作執行期間暫緩這些裝置的警示",
+    "fleet_hold_hint": "從工作開始到最後一台裝置回報結果，再加 15 分鐘，開啟一個維護時段。屆時仍未恢復的裝置照常警示。",
     "rule_paused_until_by": "已由 {name} 暫停至 {time}",
     "rule_paused_until": "已暫停至 {time}",
     "rule_muted_one": "已對 1 台裝置靜音",

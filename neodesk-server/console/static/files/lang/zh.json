@@ -12486,7 +12486,9 @@
       "signin_locked_out": "多次登录失败后已锁定",
       "signin_second_factor_required": "登录正在等待第二重验证",
       "signin_second_factor_failed": "第二重验证被拒绝",
-      "alert_summary": "静默时段结束：{subject}"
+      "alert_summary": "静默时段结束：{subject}",
+      "maintenance_started": "维护已开始：{subject}",
+      "maintenance_ended": "维护已结束：{subject}"
     },
     "pick": {
       "deleted": "已删除的渠道",
@@ -12791,7 +12793,7 @@
     "started_toast": "维护窗口“{name}”已启动",
     "name": "名称",
     "scope": "设备",
-    "scope_hint": "设备 ID、组名、tag:名称、site:ID 或 org:名称，每行一个或用逗号分隔。all 表示整个服务器。",
+    "scope_hint": "设备 ID、组名、tag:名称、site:ID 或 org:ID，每行一个或用逗号分隔。all 表示整个服务器。",
     "section_when": "时间",
     "kind_label": "运行方式",
     "kind_now": "从现在开始",
@@ -12860,6 +12862,11 @@
       "more": "另外还有 {count} 条。控制台中列出了全部。"
     },
     "event_alert_summary": "静默时段摘要",
+    "channel_held": "暂缓的告警",
+    "event_maintenance_started": "维护窗口开始",
+    "event_maintenance_ended": "维护窗口结束",
+    "fleet_hold": "任务运行期间暂缓这些设备的告警",
+    "fleet_hold_hint": "从任务开始到最后一台设备报告结果，再加 15 分钟，打开一个维护窗口。届时仍未恢复的设备照常告警。",
     "rule_paused_until_by": "已由 {name} 暂停至 {time}",
     "rule_paused_until": "已暂停至 {time}",
     "rule_muted_one": "已对 1 台设备静音",

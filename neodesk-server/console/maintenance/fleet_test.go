@@ -1,0 +1,80 @@
+package maintenance
+
+import (
+	"context"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// The window of a fleet task holds its devices until the last one
+// reported and the grace time after; a device that didn't come back from
+// the task then alerts. The start and the end go to the integrations as
+// maintenance.started and maintenance.ended, once.
+func TestAFleetTaskWindowEndsWhenItsLastDeviceReported(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		addOfflineRule(t, db)
+		now := time.Now().Truncate(time.Second)
+		c := &clock{t: now}
+		f := &fleet{}
+		f.set(offlineSince("PC000001", now.Add(-10*time.Minute)))
+		r := newRig(t, db, c, f)
+		var mu sync.Mutex
+		var events []integrations.Event
+		r.svc.o.Emit = func(_ context.Context, ev integrations.Event) {
+			mu.Lock()
+			events = append(events, ev)
+			mu.Unlock()
+		}
+		var doneAt time.Time
+		r.svc.o.FleetDone = func(_ context.Context, id string) (time.Time, bool) {
+			if id != "42" || doneAt.IsZero() {
+				return time.Time{}, false
+			}
+			return doneAt, true
+		}
+		addWindow(t, db, &Window{ID: "mw_task", Name: "Fleet task Updates", Scope: "PC000001", Schedule: Once, Source: SourceFleetTask,
+			FleetTaskID: "42", StartMS: now.Add(-20 * time.Minute).UnixMilli(), GraceMin: 15, CreatedMS: 1})
+		r.svc.Sweep(context.Background())
+		r.sweep(t)
+
+		// Two hours on, the task still runs: still held
+		c.set(now.Add(2 * time.Hour))
+		r.svc.Sweep(context.Background())
+		r.sweep(t)
+		if n := r.mail.n.Load(); n != 0 {
+			t.Fatalf("%d mails while the task runs", n)
+		}
+		// The last device reported at +2h; 10 minutes later is grace
+		doneAt = now.Add(2 * time.Hour)
+		c.set(doneAt.Add(10 * time.Minute))
+		r.svc.Sweep(context.Background())
+		r.sweep(t)
+		if n := r.mail.n.Load(); n != 0 {
+			t.Fatalf("%d mails in the grace time", n)
+		}
+		c.set(doneAt.Add(16 * time.Minute))
+		r.svc.Sweep(context.Background())
+		r.svc.Sweep(context.Background())
+		r.sweep(t)
+		if n := r.mail.n.Load(); n != 1 {
+			t.Fatalf("%d mails after the grace time, want 1", n)
+		}
+		w, _ := GetWindow(context.Background(), db, "mw_task")
+		if w.EndMS != doneAt.UnixMilli() {
+			t.Errorf("end %d, want the time the last device reported", w.EndMS)
+		}
+		var types []string
+		for _, ev := range events {
+			types = append(types, string(ev.Type))
+		}
+		if len(events) != 2 || events[0].Type != integrations.MaintenanceStarted || events[1].Type != integrations.MaintenanceEnded ||
+			events[1].Data["held_alerts"] != 1 || events[1].Data["fleet_task_id"] != "42" {
+			t.Fatalf("events %v %+v", types, events)
+		}
+	})
+}

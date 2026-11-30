@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Bloqueado após inícios de sessão falhados",
       "signin_second_factor_required": "Início de sessão a aguardar o segundo fator",
       "signin_second_factor_failed": "Segundo fator recusado",
-      "alert_summary": "Horário silencioso encerrado: {subject}"
+      "alert_summary": "Horário silencioso encerrado: {subject}",
+      "maintenance_started": "Manutenção iniciada: {subject}",
+      "maintenance_ended": "Manutenção encerrada: {subject}"
     },
     "pick": {
       "deleted": "Canal excluído",
@@ -12791,7 +12793,7 @@
     "started_toast": "Janela de manutenção \"{name}\" iniciada",
     "name": "Nome",
     "scope": "Dispositivos",
-    "scope_hint": "IDs de dispositivos, nomes de grupos, tag:nome, site:id ou org:nome, um por linha ou separados por vírgulas. all é o servidor inteiro.",
+    "scope_hint": "IDs de dispositivos, nomes de grupos, tag:nome, site:id ou org:id, um por linha ou separados por vírgulas. all é o servidor inteiro.",
     "section_when": "Quando",
     "kind_label": "Repetição",
     "kind_now": "A partir de agora",
@@ -12860,6 +12862,11 @@
       "more": "E mais {count}. O console lista todos."
     },
     "event_alert_summary": "Resumo do horário silencioso",
+    "channel_held": "Alertas retidos",
+    "event_maintenance_started": "Janela de manutenção iniciada",
+    "event_maintenance_ended": "Janela de manutenção encerrada",
+    "fleet_hold": "Reter os alertas destes dispositivos enquanto a tarefa é executada",
+    "fleet_hold_hint": "Abre uma janela de manutenção do início da tarefa até o último dispositivo responder, mais 15 minutos. Um dispositivo que não voltou ainda dispara seu alerta.",
     "rule_paused_until_by": "Pausada até {time} por {name}",
     "rule_paused_until": "Pausada até {time}",
     "rule_muted_one": "Silenciada para 1 dispositivo",

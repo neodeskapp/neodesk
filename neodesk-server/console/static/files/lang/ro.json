@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Blocat după autentificări eșuate",
       "signin_second_factor_required": "Autentificarea așteaptă al doilea factor",
       "signin_second_factor_failed": "Al doilea factor refuzat",
-      "alert_summary": "Orele de liniște s-au încheiat: {subject}"
+      "alert_summary": "Orele de liniște s-au încheiat: {subject}",
+      "maintenance_started": "Mentenanță începută: {subject}",
+      "maintenance_ended": "Mentenanță încheiată: {subject}"
     },
     "pick": {
       "deleted": "Canal șters",
@@ -12797,7 +12799,7 @@
     "started_toast": "Fereastra de mentenanță „{name}” a pornit",
     "name": "Nume",
     "scope": "Dispozitive",
-    "scope_hint": "ID-uri de dispozitive, nume de grupuri, tag:nume, site:id sau org:nume, câte unul pe linie sau separate prin virgule. all înseamnă tot serverul.",
+    "scope_hint": "ID-uri de dispozitive, nume de grupuri, tag:nume, site:id sau org:id, câte unul pe linie sau separate prin virgule. all înseamnă tot serverul.",
     "section_when": "Când",
     "kind_label": "Rulare",
     "kind_now": "De acum",
@@ -12866,6 +12868,11 @@
       "more": "Și încă {count}. Consola le afișează pe toate."
     },
     "event_alert_summary": "Rezumatul orelor de liniște",
+    "channel_held": "Alerte reținute",
+    "event_maintenance_started": "Fereastră de mentenanță începută",
+    "event_maintenance_ended": "Fereastră de mentenanță încheiată",
+    "fleet_hold": "Reține alertele acestor dispozitive cât rulează sarcina",
+    "fleet_hold_hint": "Deschide o fereastră de mentenanță de la pornirea sarcinii până raportează ultimul dispozitiv, plus 15 minute. Un dispozitiv care nu a revenit atunci tot declanșează alerta.",
     "rule_paused_until_by": "Pusă pe pauză până la {time} de {name}",
     "rule_paused_until": "Pusă pe pauză până la {time}",
     "rule_muted_one": "Silențioasă pentru 1 dispozitiv",

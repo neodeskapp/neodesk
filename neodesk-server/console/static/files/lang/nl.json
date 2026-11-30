@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Geblokkeerd na mislukte aanmeldingen",
       "signin_second_factor_required": "Aanmelding wacht op de tweede factor",
       "signin_second_factor_failed": "Tweede factor geweigerd",
-      "alert_summary": "Stille uren voorbij: {subject}"
+      "alert_summary": "Stille uren voorbij: {subject}",
+      "maintenance_started": "Onderhoud gestart: {subject}",
+      "maintenance_ended": "Onderhoud beëindigd: {subject}"
     },
     "pick": {
       "deleted": "Verwijderd kanaal",
@@ -12791,7 +12793,7 @@
     "started_toast": "Onderhoudsvenster \"{name}\" gestart",
     "name": "Naam",
     "scope": "Apparaten",
-    "scope_hint": "Apparaat-ID's, groepsnamen, tag:naam, site:id of org:naam, één per regel of gescheiden door komma's. all is de hele server.",
+    "scope_hint": "Apparaat-ID's, groepsnamen, tag:naam, site:id of org:id, één per regel of gescheiden door komma's. all is de hele server.",
     "section_when": "Wanneer",
     "kind_label": "Loopt",
     "kind_now": "Vanaf nu",
@@ -12860,6 +12862,11 @@
       "more": "En nog {count}. De console toont ze allemaal."
     },
     "event_alert_summary": "Samenvatting van de stille uren",
+    "channel_held": "Tegengehouden waarschuwingen",
+    "event_maintenance_started": "Onderhoudsvenster gestart",
+    "event_maintenance_ended": "Onderhoudsvenster beëindigd",
+    "fleet_hold": "Waarschuwingen van deze apparaten tegenhouden zolang de taak loopt",
+    "fleet_hold_hint": "Opent een onderhoudsvenster vanaf de start van de taak tot het laatste apparaat zich meldt, plus 15 minuten. Een apparaat dat dan niet terug is, geeft toch zijn waarschuwing.",
     "rule_paused_until_by": "Gepauzeerd tot {time} door {name}",
     "rule_paused_until": "Gepauzeerd tot {time}",
     "rule_muted_one": "Gedempt voor 1 apparaat",

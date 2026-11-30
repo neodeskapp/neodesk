@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Nach fehlgeschlagenen Anmeldungen gesperrt",
       "signin_second_factor_required": "Anmeldung wartet auf den zweiten Faktor",
       "signin_second_factor_failed": "Zweiter Faktor abgewiesen",
-      "alert_summary": "Ruhezeiten vorbei: {subject}"
+      "alert_summary": "Ruhezeiten vorbei: {subject}",
+      "maintenance_started": "Wartung begonnen: {subject}",
+      "maintenance_ended": "Wartung beendet: {subject}"
     },
     "pick": {
       "deleted": "Gelöschter Kanal",
@@ -12791,7 +12793,7 @@
     "started_toast": "Wartungsfenster „{name}“ gestartet",
     "name": "Name",
     "scope": "Geräte",
-    "scope_hint": "Geräte-IDs, Gruppennamen, tag:Name, site:ID oder org:Name, eins pro Zeile oder durch Kommas getrennt. all ist der ganze Server.",
+    "scope_hint": "Geräte-IDs, Gruppennamen, tag:Name, site:ID oder org:ID, eins pro Zeile oder durch Kommas getrennt. all ist der ganze Server.",
     "section_when": "Wann",
     "kind_label": "Läuft",
     "kind_now": "Ab jetzt",
@@ -12860,6 +12862,11 @@
       "more": "Und {count} weitere. Die Konsole zeigt alle."
     },
     "event_alert_summary": "Zusammenfassung der Ruhezeiten",
+    "channel_held": "Zurückgehaltene Alarme",
+    "event_maintenance_started": "Wartungsfenster begonnen",
+    "event_maintenance_ended": "Wartungsfenster beendet",
+    "fleet_hold": "Alarme dieser Geräte zurückhalten, solange die Aufgabe läuft",
+    "fleet_hold_hint": "Öffnet ein Wartungsfenster vom Start der Aufgabe, bis sich ihr letztes Gerät meldet, plus 15 Minuten. Ein Gerät, das dann nicht zurück ist, meldet seinen Alarm trotzdem.",
     "rule_paused_until_by": "Pausiert bis {time} von {name}",
     "rule_paused_until": "Pausiert bis {time}",
     "rule_muted_one": "Für 1 Gerät stummgeschaltet",

@@ -15,7 +15,11 @@ const (
 	AlertAcknowledged Type = "alert.acknowledged"
 	// AlertSummary is what an alert rule recorded in its quiet hours, in
 	// one event when they end; it goes to the rule's channels.
-	AlertSummary         Type = "alert.summary"
+	AlertSummary Type = "alert.summary"
+	// MaintenanceStarted and MaintenanceEnded are the start and end of a
+	// run of a maintenance window.
+	MaintenanceStarted   Type = "maintenance.started"
+	MaintenanceEnded     Type = "maintenance.ended"
 	DeviceOnline         Type = "device.online"
 	DeviceOffline        Type = "device.offline"
 	DeviceDeleted        Type = "device.deleted"
@@ -65,6 +69,7 @@ var Types = []Type{
 	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
 	SignInSecondFactorRequired, SignInSecondFactorFailed,
 	AlertSummary,
+	MaintenanceStarted, MaintenanceEnded,
 }
 
 // KnownType reports whether t is one of Types.
@@ -149,6 +154,7 @@ func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
 func WorkflowsLink() string       { return "/fleet?tab=builder" }
 func AuditLink() string           { return "/security-audit" }
+func MaintenanceLink() string     { return "/automation?tab=maintenance" }
 
 // IntegrationsLink is the Integrations tab of the settings.
 func IntegrationsLink() string { return "/settings?tab=integrations" }

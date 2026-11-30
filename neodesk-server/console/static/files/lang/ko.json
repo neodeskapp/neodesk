@@ -12486,7 +12486,9 @@
       "signin_locked_out": "로그인 실패로 잠김",
       "signin_second_factor_required": "로그인이 2단계 인증을 기다리는 중",
       "signin_second_factor_failed": "2단계 인증 거부됨",
-      "alert_summary": "조용한 시간 종료: {subject}"
+      "alert_summary": "조용한 시간 종료: {subject}",
+      "maintenance_started": "유지 관리 시작: {subject}",
+      "maintenance_ended": "유지 관리 종료: {subject}"
     },
     "pick": {
       "deleted": "삭제된 채널",
@@ -12791,7 +12793,7 @@
     "started_toast": "유지 관리 창 \"{name}\"을(를) 시작했습니다",
     "name": "이름",
     "scope": "장치",
-    "scope_hint": "장치 ID, 그룹 이름, tag:이름, site:ID 또는 org:이름을 한 줄에 하나씩 또는 쉼표로 구분해 입력하세요. all은 서버 전체입니다.",
+    "scope_hint": "장치 ID, 그룹 이름, tag:이름, site:ID 또는 org:ID 한 줄에 하나씩 또는 쉼표로 구분해 입력하세요. all은 서버 전체입니다.",
     "section_when": "시기",
     "kind_label": "실행",
     "kind_now": "지금부터",
@@ -12860,6 +12862,11 @@
       "more": "그 외 {count}개. 콘솔에서 모두 볼 수 있습니다."
     },
     "event_alert_summary": "조용한 시간 요약",
+    "channel_held": "보류된 경고",
+    "event_maintenance_started": "유지 관리 기간 시작",
+    "event_maintenance_ended": "유지 관리 기간 종료",
+    "fleet_hold": "작업이 실행되는 동안 이 장치들의 경고 보류",
+    "fleet_hold_hint": "작업 시작부터 마지막 장치가 보고할 때까지, 그리고 15분 더 유지 관리 기간을 엽니다. 그때까지 돌아오지 않은 장치는 경고를 보냅니다.",
     "rule_paused_until_by": "{name}님이 {time}까지 일시 중지함",
     "rule_paused_until": "{time}까지 일시 중지됨",
     "rule_muted_one": "기기 1대에서 음소거됨",

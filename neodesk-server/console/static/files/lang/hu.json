@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Zárolva sikertelen bejelentkezések után",
       "signin_second_factor_required": "A bejelentkezés a második faktorra vár",
       "signin_second_factor_failed": "Második faktor elutasítva",
-      "alert_summary": "Csendes órák vége: {subject}"
+      "alert_summary": "Csendes órák vége: {subject}",
+      "maintenance_started": "Karbantartás elkezdődött: {subject}",
+      "maintenance_ended": "Karbantartás véget ért: {subject}"
     },
     "pick": {
       "deleted": "Törölt csatorna",
@@ -12797,7 +12799,7 @@
     "started_toast": "A(z) „{name}” karbantartási ablak elindult",
     "name": "Név",
     "scope": "Eszközök",
-    "scope_hint": "Eszközazonosítók, csoportnevek, tag:név, site:azonosító vagy org:név, soronként egy vagy vesszővel elválasztva. Az all a teljes szerver.",
+    "scope_hint": "Eszközazonosítók, csoportnevek, tag:név, site:azonosító vagy org:azonosító, soronként egy vagy vesszővel elválasztva. Az all a teljes szerver.",
     "section_when": "Mikor",
     "kind_label": "Futás",
     "kind_now": "Mostantól",
@@ -12866,6 +12868,11 @@
       "more": "És még {count}. A konzol mindet mutatja."
     },
     "event_alert_summary": "A csendes órák összefoglalója",
+    "channel_held": "Visszatartott riasztások",
+    "event_maintenance_started": "Karbantartási időszak elkezdődött",
+    "event_maintenance_ended": "Karbantartási időszak véget ért",
+    "fleet_hold": "Az eszközök riasztásainak visszatartása, amíg a feladat fut",
+    "fleet_hold_hint": "Karbantartási időszakot nyit a feladat indulásától addig, amíg az utolsó eszköz jelent, plusz 15 percig. Az az eszköz, amely addig nem tér vissza, akkor is riaszt.",
     "rule_paused_until_by": "Szüneteltetve eddig: {time}, {name} által",
     "rule_paused_until": "Szüneteltetve eddig: {time}",
     "rule_muted_one": "Némítva 1 eszköznél",

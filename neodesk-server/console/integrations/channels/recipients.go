@@ -141,6 +141,9 @@ func Router(db *store.DB) integrations.Router {
 	}
 }
 
+// stringList is list for any list of texts in an event's data.
+func stringList(v any) []string { return list(v) }
+
 // list reads a list of ids from an event's data: a JSON list, or one text
 // with commas.
 func list(v any) []string {

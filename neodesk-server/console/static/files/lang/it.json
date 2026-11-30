@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Bloccato dopo accessi non riusciti",
       "signin_second_factor_required": "Accesso in attesa del secondo fattore",
       "signin_second_factor_failed": "Secondo fattore rifiutato",
-      "alert_summary": "Ore di silenzio finite: {subject}"
+      "alert_summary": "Ore di silenzio finite: {subject}",
+      "maintenance_started": "Manutenzione iniziata: {subject}",
+      "maintenance_ended": "Manutenzione terminata: {subject}"
     },
     "pick": {
       "deleted": "Canale eliminato",
@@ -12791,7 +12793,7 @@
     "started_toast": "Finestra di manutenzione \"{name}\" avviata",
     "name": "Nome",
     "scope": "Dispositivi",
-    "scope_hint": "ID dei dispositivi, nomi dei gruppi, tag:nome, site:id o org:nome, uno per riga o separati da virgole. all è tutto il server.",
+    "scope_hint": "ID dei dispositivi, nomi dei gruppi, tag:nome, site:id o org:id, uno per riga o separati da virgole. all è tutto il server.",
     "section_when": "Quando",
     "kind_label": "Ripetizione",
     "kind_now": "Da adesso",
@@ -12860,6 +12862,11 @@
       "more": "E altri {count}. La console li elenca tutti."
     },
     "event_alert_summary": "Riepilogo delle ore di silenzio",
+    "channel_held": "Avvisi trattenuti",
+    "event_maintenance_started": "Finestra di manutenzione iniziata",
+    "event_maintenance_ended": "Finestra di manutenzione terminata",
+    "fleet_hold": "Trattieni gli avvisi di questi dispositivi mentre l'attività è in corso",
+    "fleet_hold_hint": "Apre una finestra di manutenzione dall'avvio dell'attività finché l'ultimo dispositivo non risponde, più 15 minuti. Un dispositivo che non è tornato genera comunque il suo avviso.",
     "rule_paused_until_by": "In pausa fino a {time} da {name}",
     "rule_paused_until": "In pausa fino a {time}",
     "rule_muted_one": "Silenziata per 1 dispositivo",

@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Başarısız oturum açmalardan sonra kilitlendi",
       "signin_second_factor_required": "Oturum açma ikinci faktörü bekliyor",
       "signin_second_factor_failed": "İkinci faktör reddedildi",
-      "alert_summary": "Sessiz saatler bitti: {subject}"
+      "alert_summary": "Sessiz saatler bitti: {subject}",
+      "maintenance_started": "Bakım başladı: {subject}",
+      "maintenance_ended": "Bakım sona erdi: {subject}"
     },
     "pick": {
       "deleted": "Silinmiş kanal",
@@ -12797,7 +12799,7 @@
     "started_toast": "\"{name}\" bakım penceresi başlatıldı",
     "name": "Ad",
     "scope": "Cihazlar",
-    "scope_hint": "Cihaz kimlikleri, grup adları, tag:ad, site:kimlik veya org:ad; her satıra bir tane ya da virgülle ayrılmış. all tüm sunucudur.",
+    "scope_hint": "Cihaz kimlikleri, grup adları, tag:ad, site:kimlik veya org:kimlik; her satıra bir tane ya da virgülle ayrılmış. all tüm sunucudur.",
     "section_when": "Ne zaman",
     "kind_label": "Çalışma",
     "kind_now": "Şimdiden",
@@ -12866,6 +12868,11 @@
       "more": "Ve {count} tane daha. Konsol hepsini listeler."
     },
     "event_alert_summary": "Sessiz saatlerin özeti",
+    "channel_held": "Bekletilen uyarılar",
+    "event_maintenance_started": "Bakım penceresi başladı",
+    "event_maintenance_ended": "Bakım penceresi sona erdi",
+    "fleet_hold": "Görev çalışırken bu cihazların uyarılarını beklet",
+    "fleet_hold_hint": "Görevin başlangıcından son cihaz raporlayana kadar, artı 15 dakika boyunca bir bakım penceresi açar. O zamana kadar geri dönmeyen cihaz yine uyarı verir.",
     "rule_paused_until_by": "{name} tarafından {time} tarihine kadar duraklatıldı",
     "rule_paused_until": "{time} tarihine kadar duraklatıldı",
     "rule_muted_one": "1 cihaz için sessize alındı",

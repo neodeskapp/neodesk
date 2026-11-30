@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Bị khóa sau các lần đăng nhập thất bại",
       "signin_second_factor_required": "Đăng nhập đang chờ yếu tố thứ hai",
       "signin_second_factor_failed": "Yếu tố thứ hai bị từ chối",
-      "alert_summary": "Hết giờ yên lặng: {subject}"
+      "alert_summary": "Hết giờ yên lặng: {subject}",
+      "maintenance_started": "Bắt đầu bảo trì: {subject}",
+      "maintenance_ended": "Kết thúc bảo trì: {subject}"
     },
     "pick": {
       "deleted": "Kênh đã xóa",
@@ -12797,7 +12799,7 @@
     "started_toast": "Đã bắt đầu khung bảo trì \"{name}\"",
     "name": "Tên",
     "scope": "Thiết bị",
-    "scope_hint": "ID thiết bị, tên nhóm, tag:tên, site:id hoặc org:tên, mỗi dòng một mục hoặc cách nhau bằng dấu phẩy. all là toàn bộ máy chủ.",
+    "scope_hint": "ID thiết bị, tên nhóm, tag:tên, site:id hoặc org:id, mỗi dòng một mục hoặc cách nhau bằng dấu phẩy. all là toàn bộ máy chủ.",
     "section_when": "Khi nào",
     "kind_label": "Chạy",
     "kind_now": "Từ bây giờ",
@@ -12866,6 +12868,11 @@
       "more": "Và {count} cảnh báo khác. Bảng điều khiển liệt kê tất cả."
     },
     "event_alert_summary": "Tóm tắt giờ yên lặng",
+    "channel_held": "Cảnh báo bị giữ lại",
+    "event_maintenance_started": "Khung bảo trì bắt đầu",
+    "event_maintenance_ended": "Khung bảo trì kết thúc",
+    "fleet_hold": "Giữ cảnh báo của các thiết bị này khi tác vụ đang chạy",
+    "fleet_hold_hint": "Mở khung bảo trì từ lúc tác vụ bắt đầu đến khi thiết bị cuối cùng báo về, cộng thêm 15 phút. Thiết bị chưa quay lại khi đó vẫn báo cảnh báo.",
     "rule_paused_until_by": "Tạm dừng đến {time} bởi {name}",
     "rule_paused_until": "Tạm dừng đến {time}",
     "rule_muted_one": "Đã tắt tiếng cho 1 thiết bị",

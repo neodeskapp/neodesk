@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -37,6 +38,11 @@ type Options struct {
 	// Summary sends the summary of a rule's quiet hours (mail and
 	// channels); nil sends none.
 	Summary func(ctx context.Context, s *Summary)
+	// FleetDone reports whether the fleet task of a window is done (its
+	// last device reported, or the task is gone) and when; nil never.
+	FleetDone func(ctx context.Context, taskID string) (at time.Time, done bool)
+	// Emit hands an event to the integrations; nil for none.
+	Emit func(ctx context.Context, ev integrations.Event)
 	// RefreshEvery is how long the devices of the windows are kept before
 	// they are read again. Zero means 30 seconds.
 	RefreshEvery time.Duration
@@ -274,6 +280,7 @@ func (s *Service) Sweep(ctx context.Context) {
 	now := s.o.Now()
 	s.resumeSnoozes(ctx, now)
 	s.sendSummaries(ctx, now)
+	s.closeFleetWindows(ctx, now)
 	windows, err := ListWindows(ctx, s.o.DB)
 	if err != nil {
 		s.logError("Maintenance windows not read:", err)
@@ -334,6 +341,62 @@ func (s *Service) heldIn(ctx context.Context, windowID string, fromMS, toMS int6
 	return n
 }
 
-// started and ended are the hooks for what else a start and an end do.
-func (s *Service) started(context.Context, *Window, Run)    {}
-func (s *Service) ended(context.Context, *Window, Run, int) {}
+// started and ended tell the integrations: maintenance.started and
+// maintenance.ended.
+func (s *Service) started(ctx context.Context, w *Window, r Run) {
+	s.emit(ctx, integrations.MaintenanceStarted, w, r, map[string]any{})
+}
+
+func (s *Service) ended(ctx context.Context, w *Window, r Run, held int) {
+	s.emit(ctx, integrations.MaintenanceEnded, w, r, map[string]any{"held_alerts": held})
+}
+
+func (s *Service) emit(ctx context.Context, ty integrations.Type, w *Window, r Run, data map[string]any) {
+	if s.o.Emit == nil {
+		return
+	}
+	data["window_id"], data["window_name"], data["note"] = w.ID, w.Name, w.Note
+	data["scope"], data["schedule"] = SplitScope(w.Scope), w.Schedule
+	data["start"], data["end"] = r.Start.UTC().Format(time.RFC3339), r.End.UTC().Format(time.RFC3339)
+	data["grace_minutes"] = w.GraceMin
+	if w.FleetTaskID != "" {
+		data["fleet_task_id"] = w.FleetTaskID
+	}
+	s.o.Emit(ctx, integrations.Event{Type: ty, Subject: w.Name, Link: integrations.MaintenanceLink(),
+		Key: string(ty) + ":" + w.ID + ":" + strconv.FormatInt(r.Start.UnixMilli(), 10), Data: data})
+}
+
+// closeFleetWindows ends the open window of each fleet task whose last
+// device reported, at the time it reported; the grace time follows.
+func (s *Service) closeFleetWindows(ctx context.Context, now time.Time) {
+	if s.o.FleetDone == nil {
+		return
+	}
+	windows, err := ListWindows(ctx, s.o.DB)
+	if err != nil {
+		return
+	}
+	for _, w := range windows {
+		if w.Source != SourceFleetTask || w.Schedule != Once || w.EndMS != 0 || w.StartMS > now.UnixMilli() {
+			continue
+		}
+		at, done := s.o.FleetDone(ctx, w.FleetTaskID)
+		if limit := time.UnixMilli(w.StartMS).Add(openTaskLimit); !done && now.After(limit) {
+			at, done = limit, true
+		}
+		if !done {
+			continue
+		}
+		end := at.UnixMilli()
+		if end <= w.StartMS {
+			end = w.StartMS + 1
+		}
+		res, err := s.o.DB.Exec(ctx, `UPDATE maintenance_windows SET end_ms = ?, updated_ms = ? WHERE id = ? AND end_ms = 0`, end, now.UnixMilli(), w.ID)
+		if err != nil {
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 1 {
+			s.Invalidate()
+		}
+	}
+}

@@ -18558,7 +18558,10 @@
                "signin.blocked",
                "signin.locked_out",
                "signin.second_factor_required",
-               "signin.second_factor_failed"
+               "signin.second_factor_failed",
+               "alert.summary",
+               "maintenance.started",
+               "maintenance.ended"
               ]
              },
              "description": "In the order the console lists them"
@@ -29678,6 +29681,16 @@
           "minimum": 10,
           "maximum": 3600,
           "default": 300
+         },
+         "hold_alerts": {
+          "type": "boolean",
+          "description": "Types update, install, restart and script, run now or once: open a maintenance window for the task's devices from its start until its last device reports, plus the grace time. The answer then carries it as maintenance_window. The API server never sees this field."
+         },
+         "hold_grace_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "The grace time of that window in minutes, 15 unless set"
          }
         },
         "required": [
@@ -109677,7 +109690,10 @@
         "signin.blocked",
         "signin.locked_out",
         "signin.second_factor_required",
-        "signin.second_factor_failed"
+        "signin.second_factor_failed",
+        "alert.summary",
+        "maintenance.started",
+        "maintenance.ended"
        ]
       },
       "description": "The events to subscribe to; a webhook needs at least one, a channel may have none and then gets only what names it (an alert rule's channels, a workflow step)"
