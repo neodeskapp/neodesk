@@ -491,7 +491,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		},
 	})
 	s.deps.Generator.SetReleaseTag(s.deps.CompanionUpdates.LatestTag)
-	s.jobs.Add("companion release import", s.deps.CompanionUpdates.Run)
+	// NEODESK_COMPANION_AUTO_IMPORT=off keeps the console from asking
+	// GitHub by itself (test instances, installations without internet);
+	// importing by hand still works
+	if envvar.SwitchOr(getenv("NEODESK_COMPANION_AUTO_IMPORT"), true) {
+		s.jobs.Add("companion release import", s.deps.CompanionUpdates.Run)
+	}
 	s.jobs.Add("companion versions", s.deps.CompanionUpdates.RunFlush)
 	s.deps.DeviceGroups = devicegroups.New(devicegroups.Options{DB: opts.Store, Access: s.deps.Access})
 	s.deps.Backend = goapi.NewBackend(api, devicegroups.DeviceStore{Groups: s.deps.DeviceGroups})

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
@@ -44,6 +45,29 @@ func TestUpdateFilesOnTheClientAPIPort(t *testing.T) {
 		body, _ := io.ReadAll(rec.Body)
 		if rec.Code != 200 || string(body) != "sig" {
 			t.Errorf("%s: %d %q", c.path, rec.Code, body)
+		}
+	}
+}
+
+// The automatic import of Companion releases is a job of the console
+// unless NEODESK_COMPANION_AUTO_IMPORT turns it off, as the test instances
+// do: they must not import a real release from GitHub while the suites run.
+func TestAutomaticImportCanBeTurnedOff(t *testing.T) {
+	for _, value := range []string{"", "on", "1"} {
+		w := newWorld(t, setup{env: map[string]string{"NEODESK_COMPANION_AUTO_IMPORT": value}})
+		if !slices.Contains(w.s.Jobs().Names(), "companion release import") {
+			t.Errorf("NEODESK_COMPANION_AUTO_IMPORT=%q: no automatic import, jobs = %q", value, w.s.Jobs().Names())
+		}
+	}
+	for _, value := range []string{"off", "0", "no", "FALSE"} {
+		w := newWorld(t, setup{env: map[string]string{"NEODESK_COMPANION_AUTO_IMPORT": value}})
+		names := w.s.Jobs().Names()
+		if slices.Contains(names, "companion release import") {
+			t.Errorf("NEODESK_COMPANION_AUTO_IMPORT=%q: the automatic import runs, jobs = %q", value, names)
+		}
+		// The versions installed Companions report are still kept
+		if !slices.Contains(names, "companion versions") {
+			t.Errorf("NEODESK_COMPANION_AUTO_IMPORT=%q: jobs = %q", value, names)
 		}
 	}
 }
