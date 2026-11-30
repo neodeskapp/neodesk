@@ -2,6 +2,7 @@ package mailintake
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	consolemail "github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/message"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 )
 
 // SinkName is the sink's name in the integrations' deliveries.
@@ -154,7 +156,7 @@ func (k *sink) Deliver(ctx context.Context, d *integrations.Delivery, ev integra
 	}
 	id := outID(d, m.Address)
 	out := consolemail.Threaded{
-		To: t.Email, Mail: s.mailOf(kind, m, t, ev), MessageID: id,
+		To: t.Email, Mail: s.mailOf(ctx, kind, m, t, ev), MessageID: id,
 		Headers: []message.Header{{Name: TicketHeader, Value: itoa(t.ID)}, {Name: "X-Auto-Response-Suppress", Value: "All"}},
 	}
 	for _, known := range ids {
@@ -196,7 +198,7 @@ func (s *Service) saveOut(ctx context.Context, row *Message) {
 
 // mailOf is what a mail about a ticket says, in the console's default
 // language.
-func (s *Service) mailOf(kind string, m *Mailbox, t *Ticket, ev integrations.Event) brandmail.Mail {
+func (s *Service) mailOf(ctx context.Context, kind string, m *Mailbox, t *Ticket, ev integrations.Event) brandmail.Mail {
 	var translate brandmail.Translate
 	lang := ""
 	if s.o.Mail != nil {
@@ -204,8 +206,23 @@ func (s *Service) mailOf(kind string, m *Mailbox, t *Ticket, ev integrations.Eve
 	}
 	return TicketMail(kind, translate, lang, MailFacts{
 		Number: t.ID, Title: t.Title, Address: m.Address, Status: text(ev.Data["status"]),
-		Author: text(mapOf(ev.Data["comment"])["author"]), Comment: text(mapOf(ev.Data["comment"])["body"]),
+		Author: s.staffName(ctx, text(mapOf(ev.Data["comment"])["author"])), Comment: text(mapOf(ev.Data["comment"])["body"]),
 	})
+}
+
+// staffName is how a mail names the staff member with the user name:
+// their first and last name when the account has them, else the user
+// name. A person outside reads the mail, and a login name is not theirs
+// to see where a name is known.
+func (s *Service) staffName(ctx context.Context, username string) string {
+	if username == "" {
+		return username
+	}
+	var first, last sql.NullString
+	if err := s.o.DB.QueryRow(ctx, `SELECT first_name, last_name FROM users WHERE username = ?`, username).Scan(&first, &last); err != nil {
+		return username
+	}
+	return people.Name(first.String, last.String, username)
 }
 
 func mapOf(v any) map[string]any {

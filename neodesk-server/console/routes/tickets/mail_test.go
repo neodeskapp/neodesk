@@ -400,6 +400,19 @@ func TestStaffAnswersAndStatusAreMailed(t *testing.T) {
 			!strings.Contains(answer.Mail.Heading, "e2e_operator") || answer.Mail.ReplyTo != supportAddress {
 			t.Errorf("answer %+v", answer)
 		}
+		// an account with a name is named by it, not by its login
+		if _, err := db.Exec(context.Background(), `INSERT INTO users (id, username, password_hash, role, first_name, last_name)
+			VALUES (5, 'e2e_operator', 'x', 'operator', ' Mara ', 'Jensen')`); err != nil {
+			t.Fatal(err)
+		}
+		d.want(d.do("operator", "POST", path+"/comments", `{"body":"Named now"}`), 201, "")
+		d.deliver()
+		named := d.out.take()
+		if len(named) != 1 || named[0].Mail.Heading != "Mara Jensen answered your ticket" || named[0].Mail.QuoteLabel != "Mara Jensen wrote:" ||
+			strings.Contains(named[0].Mail.Preheader, "e2e_operator") {
+			t.Fatalf("the mail of a named account: %+v", named)
+		}
+		answer = named[0]
 		var marked bool
 		for _, h := range answer.Headers {
 			marked = marked || (h.Name == mailintake.TicketHeader && h.Value == fmt.Sprint(id))
@@ -432,7 +445,7 @@ func TestStaffAnswersAndStatusAreMailed(t *testing.T) {
 		for _, row := range d.log() {
 			kinds = append(kinds, row.Direction+":"+row.Outcome)
 		}
-		if got := strings.Join(kinds, " "); strings.Count(got, "out:sent") != 3 || strings.Count(got, "in:comment") != 1 || strings.Count(got, "in:ticket") != 1 {
+		if got := strings.Join(kinds, " "); strings.Count(got, "out:sent") != 4 || strings.Count(got, "in:comment") != 1 || strings.Count(got, "in:ticket") != 1 {
 			t.Errorf("log %s", got)
 		}
 	})
