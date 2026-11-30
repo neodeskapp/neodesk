@@ -1,6 +1,6 @@
 // Package integrations holds the routes of the outgoing integrations'
-// core (package console/integrations): the webhooks and notification
-// channels ("targets"), their delivery log, the test button and
+// core (package console/integrations): the webhooks, notification
+// channels and syslog targets ("targets"), their delivery log, the test button and
 // redelivery. Every route needs server.config, the permission of the
 // other server settings, and every change writes an audit entry. Secrets
 // are answered masked; a secret sent back masked keeps the stored value.
@@ -220,7 +220,11 @@ func (h *handlers) test(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	_ = h.d.LogAction(r, "integration_tested", t.Kind+" "+t.ID+" ("+t.Name+"): "+d.Status+" "+strconv.Itoa(d.LastStatus))
+	outcome := d.Status
+	if d.LastStatus != 0 { // syslog targets have no HTTP status
+		outcome += " " + strconv.Itoa(d.LastStatus)
+	}
+	_ = h.d.LogAction(r, "integration_tested", t.Kind+" "+t.ID+" ("+t.Name+"): "+outcome)
 	kit.OK(w, r, d)
 }
 

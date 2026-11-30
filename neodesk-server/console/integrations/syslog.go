@@ -1,0 +1,607 @@
+package integrations
+
+import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// A syslog target sends events to a SIEM or log server as RFC 5424
+// messages: over TCP with TLS (RFC 5425, the default port 6514), plain
+// TCP (octet counting, RFC 6587) or UDP (RFC 5426, one message per
+// datagram). The message is the webhook payload as JSON, or a CEF line.
+// Its own sink (syslogSinkName) sends each target's events in the order
+// they were emitted and keeps what a target that is down missed until it
+// is back (OrderedSink).
+//
+// The address is "tls://host:port", "tcp://host:port" or "udp://host:port".
+// Settings:
+//
+//	format           "json" (default) or "cef"
+//	facility         0 to 23, default 13 (log audit)
+//	app_name         the APP-NAME field, default "neodesk"
+//	hostname         the HOSTNAME field, default the server's name
+//	ca_pem           certificates (PEM) the receiver's certificate must
+//	                 chain to, instead of the system's
+//	tls_server_name  the name the receiver's certificate must have,
+//	                 instead of the address's host
+//
+// UDP can't tell whether a message arrived: an attempt counts as done when
+// it was sent. Over TCP a message counts as done when it was written; a
+// receiver that went away is noticed before the next batch.
+
+// KindSyslog is the kind of a syslog target.
+const KindSyslog = "syslog"
+
+const syslogSinkName = "syslog"
+
+// Default ports by scheme.
+var syslogPorts = map[string]string{"tls": "6514", "tcp": "514", "udp": "514"}
+
+const (
+	syslogDialTimeout  = 10 * time.Second
+	syslogWriteTimeout = 10 * time.Second
+	// syslogUDPMax is the largest message sent over UDP; a larger one
+	// can't go that way and is given up.
+	syslogUDPMax = 65000
+	// syslogIdle closes a connection nothing was sent on for this long.
+	syslogIdle = 5 * time.Minute
+)
+
+func init() { RegisterPreset(syslogPreset{}) }
+
+type syslogPreset struct{}
+
+func (syslogPreset) Kind() string     { return KindSyslog }
+func (syslogPreset) SinkName() string { return syslogSinkName }
+
+func (syslogPreset) Request(context.Context, *Target, Opened, Payload, []byte) (*http.Request, error) {
+	return nil, errors.New("a syslog target is not sent over HTTP")
+}
+
+// CheckAddress takes tls://, tcp:// or udp:// with a host the guard allows
+// and a port (the scheme's default when none is given).
+func (syslogPreset) CheckAddress(g *Guard, raw string) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" || syslogPorts[u.Scheme] == "" {
+		return "", &BlockedError{Message: "Enter an address that starts with tls://, tcp:// or udp://, like tls://siem.example.com:6514."}
+	}
+	if u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
+		return "", &BlockedError{Message: "A syslog address is the scheme, the host and the port only."}
+	}
+	if err := g.CheckHost(u.Hostname()); err != nil {
+		return "", err
+	}
+	port := u.Port()
+	if port == "" {
+		port = syslogPorts[u.Scheme]
+	}
+	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
+		return "", &BlockedError{Message: "The port is a number from 1 to 65535."}
+	}
+	return u.Scheme + "://" + net.JoinHostPort(u.Hostname(), port), nil
+}
+
+// SyslogSettings are a syslog target's settings, defaults filled in.
+type SyslogSettings struct {
+	Format        string
+	Facility      int
+	AppName       string
+	Hostname      string
+	CAPEM         string
+	TLSServerName string
+}
+
+func syslogSettings(t *Target) (SyslogSettings, error) {
+	st := SyslogSettings{Format: "json", Facility: 13, AppName: "neodesk"}
+	m := t.Settings
+	if v, ok := m["format"]; ok && v != nil && v != "" {
+		f, _ := v.(string)
+		if f != "json" && f != "cef" {
+			return st, invalid("settings", "The format is json or cef.")
+		}
+		st.Format = f
+	}
+	if v, ok := m["facility"]; ok && v != nil && v != "" {
+		n, ok := number(v)
+		if !ok || n < 0 || n > 23 || n != float64(int(n)) {
+			return st, invalid("settings", "The facility is a whole number from 0 to 23.")
+		}
+		st.Facility = int(n)
+	}
+	if v, ok := m["app_name"].(string); ok && v != "" {
+		if !printASCII(v) || len(v) > 48 {
+			return st, invalid("settings", "The app name has at most 48 letters, digits or signs, without spaces.")
+		}
+		st.AppName = v
+	}
+	if v, ok := m["hostname"].(string); ok && v != "" {
+		if !printASCII(v) || len(v) > 255 {
+			return st, invalid("settings", "The host name has at most 255 letters, digits or signs, without spaces.")
+		}
+		st.Hostname = v
+	}
+	if v, ok := m["ca_pem"].(string); ok && strings.TrimSpace(v) != "" {
+		if !x509.NewCertPool().AppendCertsFromPEM([]byte(v)) {
+			return st, invalid("settings", "The CA certificates are no PEM certificates.")
+		}
+		st.CAPEM = v
+	}
+	if v, ok := m["tls_server_name"].(string); ok && v != "" {
+		st.TLSServerName = strings.TrimSpace(v)
+	}
+	return st, nil
+}
+
+func number(v any) (float64, bool) {
+	switch n := v.(type) {
+	case float64:
+		return n, true
+	case int:
+		return float64(n), true
+	case json.Number:
+		f, err := n.Float64()
+		return f, err == nil
+	case string:
+		f, err := strconv.ParseFloat(strings.TrimSpace(n), 64)
+		return f, err == nil
+	}
+	return 0, false
+}
+
+func printASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < 33 || s[i] > 126 {
+			return false
+		}
+	}
+	return true
+}
+
+// Validate checks the settings and that only TLS targets name
+// certificates.
+func (syslogPreset) Validate(t *Target, _ Opened) error {
+	st, err := syslogSettings(t)
+	if err != nil {
+		return err
+	}
+	if (st.CAPEM != "" || st.TLSServerName != "") && !strings.HasPrefix(t.URL, "tls://") {
+		return invalid("settings", "CA certificates and a certificate name are for tls:// addresses only.")
+	}
+	return nil
+}
+
+// Send makes one attempt over a connection of its own: the test button.
+func (p syslogPreset) Send(ctx context.Context, s *Service, t *Target, _ Opened, deliveryID string, ev Event) Attempt {
+	st, err := syslogSettings(t)
+	if err != nil {
+		return Attempt{Err: err.Error(), Final: true}
+	}
+	msg, err := syslogMessage(s, t, st, deliveryID, ev)
+	if err != nil {
+		return Attempt{Err: err.Error(), Final: true}
+	}
+	start := time.Now()
+	c, err := dialSyslog(ctx, guardOf(s), t, st)
+	if err != nil {
+		return Attempt{Err: err.Error(), Duration: time.Since(start), Final: IsBlocked(err)}
+	}
+	defer c.Close()
+	if err := c.write(msg); err != nil {
+		return Attempt{Err: err.Error(), Duration: time.Since(start)}
+	}
+	return Attempt{OK: true, Duration: time.Since(start)}
+}
+
+func guardOf(s *Service) *Guard {
+	if s == nil {
+		return DefaultGuard
+	}
+	return s.o.Guard
+}
+
+// syslogSink delivers to the syslog targets, keeping a connection per
+// target.
+type syslogSink struct {
+	s     *Service
+	mu    sync.Mutex
+	conns map[string]*syslogConn
+}
+
+func (k *syslogSink) Name() string { return syslogSinkName }
+
+func (k *syslogSink) Targets(ctx context.Context, ev Event) ([]string, error) {
+	if ev.Type == WebhookTest {
+		return nil, nil
+	}
+	ts, err := listTargets(ctx, k.s.o.DB, []string{KindSyslog})
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, t := range ts {
+		if t.Enabled && t.Wants(ev.Type) && k.s.InScope(ctx, t.ScopeType, t.ScopeID, ev) {
+			out = append(out, t.ID)
+		}
+	}
+	return out, nil
+}
+
+func (k *syslogSink) Gone(context.Context, string, string) {}
+
+func (k *syslogSink) Deliver(ctx context.Context, d *Delivery, ev Event) Attempt {
+	n, a := k.DeliverBatch(ctx, d.TargetID, []*Delivery{d}, []Event{ev})
+	if n == 1 {
+		return Attempt{OK: true}
+	}
+	return a
+}
+
+func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*Delivery, evs []Event) (int, Attempt) {
+	t, err := loadTarget(ctx, k.s.o.DB, targetID)
+	if errors.Is(err, ErrNotFound) {
+		return 0, Attempt{Err: "the integration was deleted", Final: true}
+	}
+	if err != nil {
+		return 0, Attempt{Err: "the integration can't be read"}
+	}
+	if !t.Enabled {
+		return 0, Attempt{Err: "the integration is switched off", Final: true}
+	}
+	st, err := syslogSettings(t)
+	if err != nil {
+		return 0, Attempt{Err: err.Error()}
+	}
+	start := time.Now()
+	c, err := k.conn(ctx, t, st)
+	if err != nil {
+		return 0, Attempt{Err: err.Error(), Duration: time.Since(start)}
+	}
+	for i, ev := range evs {
+		if ctx.Err() != nil {
+			return i, Attempt{Err: "stopped"}
+		}
+		msg, err := syslogMessage(k.s, t, st, ds[i].ID, ev)
+		if err != nil {
+			return i, Attempt{Err: err.Error(), Final: true}
+		}
+		if err := c.write(msg); err != nil {
+			k.drop(t.ID)
+			var final bool
+			if errors.Is(err, errTooLarge) {
+				final = true
+			}
+			return i, Attempt{Err: err.Error(), Duration: time.Since(start), Final: final}
+		}
+	}
+	return len(evs), Attempt{OK: true, Duration: time.Since(start)}
+}
+
+// conn is the target's open connection, a new one when there is none,
+// the target changed or the receiver closed it.
+func (k *syslogSink) conn(ctx context.Context, t *Target, st SyslogSettings) (*syslogConn, error) {
+	k.mu.Lock()
+	if k.conns == nil {
+		k.conns = map[string]*syslogConn{}
+	}
+	for id, c := range k.conns {
+		if time.Since(c.used) > syslogIdle {
+			c.Close()
+			delete(k.conns, id)
+		}
+	}
+	c := k.conns[t.ID]
+	if c != nil && (c.version != t.Updated || !c.alive()) {
+		c.Close()
+		delete(k.conns, t.ID)
+		c = nil
+	}
+	k.mu.Unlock()
+	if c != nil {
+		return c, nil
+	}
+	c, err := dialSyslog(ctx, k.s.o.Guard, t, st)
+	if err != nil {
+		return nil, err
+	}
+	k.mu.Lock()
+	k.conns[t.ID] = c
+	k.mu.Unlock()
+	return c, nil
+}
+
+func (k *syslogSink) drop(id string) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if c := k.conns[id]; c != nil {
+		c.Close()
+		delete(k.conns, id)
+	}
+}
+
+// syslogConn is a connection to a syslog receiver.
+type syslogConn struct {
+	raw     net.Conn // the TCP or UDP connection under TLS
+	w       net.Conn // what messages are written to
+	stream  bool     // TCP or TLS: octet counting
+	version int64    // the target's updated_ms it was made for
+	used    time.Time
+}
+
+var errTooLarge = errors.New("the message is too large for UDP")
+
+func dialSyslog(ctx context.Context, g *Guard, t *Target, st SyslogSettings) (*syslogConn, error) {
+	scheme, addr, _ := strings.Cut(t.URL, "://")
+	network := "tcp"
+	if scheme == "udp" {
+		network = "udp"
+	}
+	raw, err := g.DialContext(ctx, network, addr, syslogDialTimeout)
+	if err != nil {
+		return nil, fmt.Errorf("can't connect: %s", cleanDialError(err))
+	}
+	c := &syslogConn{raw: raw, w: raw, stream: network == "tcp", version: t.Updated, used: time.Now()}
+	if scheme == "tls" {
+		host, _, _ := net.SplitHostPort(addr)
+		cfg := &tls.Config{MinVersion: tls.VersionTLS12, ServerName: host}
+		if st.TLSServerName != "" {
+			cfg.ServerName = st.TLSServerName
+		}
+		if st.CAPEM != "" {
+			pool := x509.NewCertPool()
+			pool.AppendCertsFromPEM([]byte(st.CAPEM))
+			cfg.RootCAs = pool
+		}
+		tc := tls.Client(raw, cfg)
+		_ = raw.SetDeadline(time.Now().Add(syslogDialTimeout))
+		if err := tc.HandshakeContext(ctx); err != nil {
+			raw.Close()
+			return nil, fmt.Errorf("TLS: %s", cleanDialError(err))
+		}
+		_ = raw.SetDeadline(time.Time{})
+		c.w = tc
+	}
+	return c, nil
+}
+
+func cleanDialError(err error) string {
+	if IsBlocked(err) {
+		return err.Error()
+	}
+	var op *net.OpError
+	if errors.As(err, &op) && op.Err != nil {
+		return op.Err.Error()
+	}
+	return err.Error()
+}
+
+func (c *syslogConn) Close() { _ = c.w.Close() }
+
+// alive reports whether a stream connection is still open: a receiver
+// that closed it, or sent anything (it never should), ends it.
+func (c *syslogConn) alive() bool {
+	if !c.stream {
+		return true
+	}
+	var b [1]byte
+	_ = c.raw.SetReadDeadline(time.Now().Add(time.Millisecond))
+	n, err := c.raw.Read(b[:])
+	_ = c.raw.SetReadDeadline(time.Time{})
+	if n > 0 {
+		return false
+	}
+	var ne net.Error
+	return errors.As(err, &ne) && ne.Timeout()
+}
+
+func (c *syslogConn) write(msg []byte) error {
+	c.used = time.Now()
+	if c.stream {
+		msg = append([]byte(strconv.Itoa(len(msg))+" "), msg...)
+	} else if len(msg) > syslogUDPMax {
+		return errTooLarge
+	}
+	_ = c.w.SetWriteDeadline(time.Now().Add(syslogWriteTimeout))
+	_, err := c.w.Write(msg)
+	if err != nil {
+		return fmt.Errorf("can't send: %s", cleanDialError(err))
+	}
+	return nil
+}
+
+// Severities of RFC 5424.
+const (
+	sevWarning = 4
+	sevNotice  = 5
+	sevInfo    = 6
+)
+
+// severityOf is an event's syslog severity: warning for what someone
+// should look at, notice for failed sign-in steps, informational for the
+// rest.
+func severityOf(t Type) int {
+	switch t {
+	case SignInLockedOut, SignInBlocked, AlertRaised:
+		return sevWarning
+	case SignInFailed, SignInSecondFactorFailed:
+		return sevNotice
+	}
+	return sevInfo
+}
+
+// syslogMessage is the RFC 5424 message of an event: header, no
+// structured data, and the payload as JSON or a CEF line.
+func syslogMessage(s *Service, t *Target, st SyslogSettings, deliveryID string, ev Event) ([]byte, error) {
+	host := st.Hostname
+	name, base, version := "NeoDesk", "", ""
+	if s != nil {
+		name, base, version = s.ServerName(), s.BaseURL(), s.Version()
+	}
+	if host == "" {
+		host = headerField(name, 255)
+	}
+	at := ev.OccurredAt
+	if at.IsZero() {
+		at = time.Now()
+	}
+	var body []byte
+	switch st.Format {
+	case "cef":
+		body = []byte(cefLine(ev, version))
+	default:
+		var err error
+		body, err = json.Marshal(Payload{Version: PayloadVersion, DeliveryID: deliveryID, Event: ev, Server: ServerRef{Name: name, URL: base}})
+		if err != nil {
+			return nil, errors.New("the event can't be encoded")
+		}
+	}
+	head := fmt.Sprintf("<%d>1 %s %s %s - %s - ", st.Facility*8+severityOf(ev.Type),
+		at.UTC().Format("2006-01-02T15:04:05.000000Z"), host, headerField(st.AppName, 48), headerField(string(ev.Type), 32))
+	return append([]byte(head), body...), nil
+}
+
+// headerField is s as a header field of RFC 5424: printable ASCII without
+// spaces, at most n bytes, "-" when nothing is left.
+func headerField(s string, n int) string {
+	var b strings.Builder
+	for i := 0; i < len(s) && b.Len() < n; i++ {
+		c := s[i]
+		if c == ' ' {
+			c = '_'
+		}
+		if c >= 33 && c <= 126 {
+			b.WriteByte(c)
+		}
+	}
+	if b.Len() == 0 {
+		return "-"
+	}
+	return b.String()
+}
+
+// CEF severities (0 to 10) of the syslog ones.
+var cefSeverity = map[int]int{sevWarning: 7, sevNotice: 5, sevInfo: 3}
+
+// cefLine is an event as ArcSight's Common Event Format:
+// CEF:0|NeoDesk|NeoDesk Server|version|type|subject|severity|extension.
+// Audit entries carry the entry's fields, its chain number and hash.
+func cefLine(ev Event, version string) string {
+	if version == "" {
+		version = "-"
+	}
+	subject := ev.Subject
+	if subject == "" {
+		subject = string(ev.Type)
+	}
+	var ext []string
+	add := func(k, v string) {
+		if v != "" {
+			ext = append(ext, k+"="+cefValue(v))
+		}
+	}
+	// a custom field and its label, both only with a value
+	custom := func(k, label, v string) {
+		if v != "" {
+			add(k+"Label", label)
+			add(k, v)
+		}
+	}
+	add("rt", strconv.FormatInt(ev.OccurredAt.UnixMilli(), 10))
+	add("externalId", ev.ID)
+	if ev.Device != nil {
+		custom("cs4", "deviceId", ev.Device.ID)
+		add("dhost", ev.Device.Name)
+	}
+	if a, ok := auditDataOf(ev); ok {
+		add("act", a.Action)
+		add("suser", a.Username)
+		if a.UserID != nil {
+			add("suid", strconv.FormatInt(*a.UserID, 10))
+		}
+		add("duser", a.TargetUsername)
+		if a.TargetUserID != nil {
+			add("duid", strconv.FormatInt(*a.TargetUserID, 10))
+		}
+		if a.IP != nil {
+			if ip := net.ParseIP(*a.IP); ip != nil {
+				add("src", ip.String())
+			}
+		}
+		if a.Details != nil {
+			add("msg", *a.Details)
+		}
+		custom("cn1", "chainSeq", strconv.FormatInt(a.Seq, 10))
+		custom("cs1", "entryHash", a.Hash)
+		custom("cs2", "prevHash", a.PrevHash)
+	}
+	if in, ok := signInDataOf(ev); ok {
+		custom("cs3", "signInMethod", in.Method)
+		custom("cs5", "secondFactor", in.SecondFactor)
+		custom("cs6", "channel", in.Channel)
+		if ev.Type == SignInSucceeded {
+			add("outcome", "success")
+		} else {
+			add("outcome", "failure")
+		}
+	}
+	add("request", ev.Link)
+	return "CEF:0|NeoDesk|NeoDesk Server|" + cefHeader(version) + "|" + cefHeader(string(ev.Type)) + "|" + cefHeader(subject) + "|" +
+		strconv.Itoa(cefSeverity[severityOf(ev.Type)]) + "|" + strings.Join(ext, " ")
+}
+
+// auditDataOf reads an event's "audit" data, as made or as read back from
+// the queue's JSON.
+func auditDataOf(ev Event) (AuditData, bool) {
+	switch a := ev.Data["audit"].(type) {
+	case AuditData:
+		return a, true
+	case nil:
+		return AuditData{}, false
+	default:
+		raw, err := json.Marshal(a)
+		if err != nil {
+			return AuditData{}, false
+		}
+		var out AuditData
+		if json.Unmarshal(raw, &out) != nil {
+			return AuditData{}, false
+		}
+		return out, true
+	}
+}
+
+// signInDataOf reads an event's "signin" data.
+func signInDataOf(ev Event) (SignIn, bool) {
+	switch v := ev.Data["signin"].(type) {
+	case SignIn:
+		return v, true
+	case nil:
+		return SignIn{}, false
+	default:
+		raw, err := json.Marshal(v)
+		if err != nil {
+			return SignIn{}, false
+		}
+		var out SignIn
+		if json.Unmarshal(raw, &out) != nil {
+			return SignIn{}, false
+		}
+		return out, true
+	}
+}
+
+var cefHeaderEscape = strings.NewReplacer(`\`, `\\`, `|`, `\|`, "\r", " ", "\n", " ")
+var cefValueEscape = strings.NewReplacer(`\`, `\\`, `=`, `\=`, "\r", `\r`, "\n", `\n`)
+
+func cefHeader(s string) string { return cefHeaderEscape.Replace(s) }
+func cefValue(s string) string  { return cefValueEscape.Replace(s) }

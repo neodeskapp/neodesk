@@ -213,14 +213,22 @@ func (s *Service) apply(ctx context.Context, t *Target, in Input, opened Opened)
 			if len(raw) > 2000 {
 				return invalid("url", "The address is too long.")
 			}
-			u, err := s.o.Guard.CheckURL(raw)
-			if err != nil {
-				return invalid("url", err.Error())
+			if c, ok := PresetFor(t.Kind).(AddressChecker); ok {
+				addr, err := c.CheckAddress(s.o.Guard, raw)
+				if err != nil {
+					return invalid("url", err.Error())
+				}
+				t.URL = addr
+			} else {
+				u, err := s.o.Guard.CheckURL(raw)
+				if err != nil {
+					return invalid("url", err.Error())
+				}
+				t.URL = u.String()
 			}
-			t.URL = u.String()
 		}
 	}
-	if t.Kind == KindWebhook && t.URL == "" {
+	if (t.Kind == KindWebhook || t.Kind == KindSyslog) && t.URL == "" {
 		return invalid("url", "Enter the address the events are sent to.")
 	}
 	if in.Events != nil {
