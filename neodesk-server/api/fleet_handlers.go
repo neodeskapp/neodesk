@@ -394,6 +394,12 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 			task.Type = strings.TrimSpace(body.text("task_type"))
 		}
 	}
+	// A task that targets devices by a field the caller doesn't see is
+	// changed only by an account that sees it
+	if !fresh && s.maskFleetTargets(r, task.Targets) != task.Targets {
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "This task targets devices by device fields you can't see", "code": "device_field_targets_locked"})
+		return nil
+	}
 	set("targets", &task.Targets, true)
 	if task.Targets == "" && body.has("device_id") {
 		task.Targets = strings.TrimSpace(body.text("device_id"))
@@ -577,7 +583,7 @@ func (s *Server) handleListFleetTasks(w http.ResponseWriter, r *http.Request) {
 	out := make([]fleetTaskJSON, 0, len(tasks))
 	for _, t := range tasks {
 		if s.fleetTaskVisible(r, t) {
-			out = append(out, fleetTaskOut(t))
+			out = append(out, fleetTaskOut(s.fleetTaskMasked(r, t)))
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "tasks": out})
@@ -611,14 +617,14 @@ func (s *Server) handleCreateFleetTask(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	s.auditFleet(r, audit.ActionFleetTaskCreated, strconv.FormatInt(task.ID, 10), fleetTaskDetails(task, map[string]string{
+	s.auditFleet(r, audit.ActionFleetTaskCreated, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), map[string]string{
 		"devices": strconv.Itoa(len(targets.Devices)), "devices_queued": strconv.Itoa(queued)}))
 	saved, _ := fleet.GetFleetTask(task.ID)
 	if saved == nil {
 		saved = task
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{
-		"success": true, "id": task.ID, "task": fleetTaskOut(saved), "devices": targets.Devices,
+		"success": true, "id": task.ID, "task": fleetTaskOut(s.fleetTaskMasked(r, saved)), "devices": targets.Devices,
 		"queued": queued, "skipped": nonNil(skipped),
 	})
 }
@@ -640,7 +646,7 @@ func (s *Server) handleGetFleetTask(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "load fleet task")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "task": task, "runs": s.fleetRunsOut(runs)})
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "task": s.fleetTaskMasked(r, task), "runs": s.fleetRunsOut(runs)})
 }
 
 func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
@@ -659,8 +665,8 @@ func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "update fleet task")
 		return
 	}
-	s.auditFleet(r, audit.ActionFleetTaskChanged, strconv.FormatInt(task.ID, 10), fleetTaskDetails(task, nil))
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "id": task.ID, "task": task})
+	s.auditFleet(r, audit.ActionFleetTaskChanged, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), nil))
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "id": task.ID, "task": s.fleetTaskMasked(r, task)})
 }
 
 func (s *Server) handleDeleteFleetTask(w http.ResponseWriter, r *http.Request) {
@@ -672,7 +678,7 @@ func (s *Server) handleDeleteFleetTask(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, err, "delete fleet task")
 		return
 	}
-	s.auditFleet(r, audit.ActionFleetTaskDeleted, strconv.FormatInt(task.ID, 10), fleetTaskDetails(task, nil))
+	s.auditFleet(r, audit.ActionFleetTaskDeleted, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), nil))
 	writeJSON(w, http.StatusOK, map[string]any{"success": true})
 }
 
@@ -775,7 +781,7 @@ func (s *Server) handleRetryFleetTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	status, _ := fleet.RefreshFleetTaskStatus(task.ID)
-	s.auditFleet(r, audit.ActionFleetTaskRetried, strconv.FormatInt(task.ID, 10), fleetTaskDetails(task, map[string]string{
+	s.auditFleet(r, audit.ActionFleetTaskRetried, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), map[string]string{
 		"devices_queued": strconv.Itoa(queued)}))
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "queued": queued, "status": status})
 }
@@ -1058,4 +1064,17 @@ func (s *Server) handleFleetAgentSoftware(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "count": len(body.Software)})
+}
+
+// fleetTaskMasked is a copy of the task with its targets as the caller may
+// read them (maskFleetTargets); with no request, as the audit log keeps
+// them.
+func (s *Server) fleetTaskMasked(r *http.Request, task *db.FleetTask) *db.FleetTask {
+	masked := s.maskFleetTargets(r, task.Targets)
+	if masked == task.Targets {
+		return task
+	}
+	copied := *task
+	copied.Targets = masked
+	return &copied
 }
