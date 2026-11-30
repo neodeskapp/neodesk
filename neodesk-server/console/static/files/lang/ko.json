@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "보고서 일정 삭제됨",
     "action_report_schedule_sent": "예약된 보고서 발송됨",
     "action_report_schedule_failed": "예약된 보고서 발송 실패",
-    "action_report_schedule_stopped": "보고서 일정 중지됨"
+    "action_report_schedule_stopped": "보고서 일정 중지됨",
+    "action_audit_verified": "감사 로그 검사됨",
+    "action_audit_retention_changed": "감사 로그 보존 기간 변경됨"
   },
   "generator": {
     "alpha_badge": "ALPHA",

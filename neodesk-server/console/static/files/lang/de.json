@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "Berichtszeitplan entfernt",
     "action_report_schedule_sent": "Geplanter Bericht gesendet",
     "action_report_schedule_failed": "Geplanter Bericht fehlgeschlagen",
-    "action_report_schedule_stopped": "Berichtszeitplan angehalten"
+    "action_report_schedule_stopped": "Berichtszeitplan angehalten",
+    "action_audit_verified": "Audit-Protokoll geprüft",
+    "action_audit_retention_changed": "Aufbewahrung des Audit-Protokolls geändert"
   },
   "generator": {
     "alpha_badge": "ALPHA",

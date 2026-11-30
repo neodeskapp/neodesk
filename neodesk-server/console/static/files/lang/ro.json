@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Programarea raportului eliminată",
     "action_report_schedule_sent": "Raport programat trimis",
     "action_report_schedule_failed": "Raport programat eșuat",
-    "action_report_schedule_stopped": "Programarea raportului oprită"
+    "action_report_schedule_stopped": "Programarea raportului oprită",
+    "action_audit_verified": "Jurnal de audit verificat",
+    "action_audit_retention_changed": "Păstrarea auditului modificată"
   },
   "generator": {
     "alpha_badge": "ALPHA",

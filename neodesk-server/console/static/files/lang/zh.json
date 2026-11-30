@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "报表发送计划已删除",
     "action_report_schedule_sent": "定时报表已发送",
     "action_report_schedule_failed": "定时报表发送失败",
-    "action_report_schedule_stopped": "报表发送计划已停止"
+    "action_report_schedule_stopped": "报表发送计划已停止",
+    "action_audit_verified": "审计日志已检查",
+    "action_audit_retention_changed": "审计日志保留期已更改"
   },
   "generator": {
     "alpha_badge": "ALPHA",

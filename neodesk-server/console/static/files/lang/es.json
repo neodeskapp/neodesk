@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "Programación de informe quitada",
     "action_report_schedule_sent": "Informe programado enviado",
     "action_report_schedule_failed": "Informe programado fallido",
-    "action_report_schedule_stopped": "Programación de informe detenida"
+    "action_report_schedule_stopped": "Programación de informe detenida",
+    "action_audit_verified": "Registro de auditoría comprobado",
+    "action_audit_retention_changed": "Retención de la auditoría cambiada"
   },
   "generator": {
     "alpha_badge": "ALPHA",

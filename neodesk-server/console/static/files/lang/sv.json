@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Rapportschema borttaget",
     "action_report_schedule_sent": "Schemalagd rapport skickad",
     "action_report_schedule_failed": "Schemalagd rapport misslyckades",
-    "action_report_schedule_stopped": "Rapportschema stoppat"
+    "action_report_schedule_stopped": "Rapportschema stoppat",
+    "action_audit_verified": "Granskningsloggen kontrollerad",
+    "action_audit_retention_changed": "Lagringstid för granskningsloggen ändrad"
   },
   "generator": {
     "alpha_badge": "ALPHA",

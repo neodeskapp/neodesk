@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Jelentésütemezés eltávolítva",
     "action_report_schedule_sent": "Ütemezett jelentés elküldve",
     "action_report_schedule_failed": "Ütemezett jelentés sikertelen",
-    "action_report_schedule_stopped": "Jelentésütemezés leállt"
+    "action_report_schedule_stopped": "Jelentésütemezés leállt",
+    "action_audit_verified": "Auditnapló ellenőrizve",
+    "action_audit_retention_changed": "Audit megőrzési ideje módosítva"
   },
   "generator": {
     "alpha_badge": "ALPHA",

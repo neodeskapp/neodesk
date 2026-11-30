@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "रिपोर्ट शेड्यूल हटाया गया",
     "action_report_schedule_sent": "शेड्यूल की गई रिपोर्ट भेजी गई",
     "action_report_schedule_failed": "शेड्यूल की गई रिपोर्ट विफल",
-    "action_report_schedule_stopped": "रिपोर्ट शेड्यूल रुका"
+    "action_report_schedule_stopped": "रिपोर्ट शेड्यूल रुका",
+    "action_audit_verified": "ऑडिट लॉग जाँचा गया",
+    "action_audit_retention_changed": "ऑडिट रखने की अवधि बदली गई"
   },
   "generator": {
     "alpha_badge": "ALPHA",

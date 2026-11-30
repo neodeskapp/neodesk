@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "レポートのスケジュールを削除",
     "action_report_schedule_sent": "スケジュールレポートを送信",
     "action_report_schedule_failed": "スケジュールレポートの送信に失敗",
-    "action_report_schedule_stopped": "レポートのスケジュールを停止"
+    "action_report_schedule_stopped": "レポートのスケジュールを停止",
+    "action_audit_verified": "監査ログをチェック",
+    "action_audit_retention_changed": "監査ログの保持期間を変更"
   },
   "generator": {
     "alpha_badge": "ALPHA",

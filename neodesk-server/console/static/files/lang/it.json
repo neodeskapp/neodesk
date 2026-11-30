@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "Pianificazione del report rimossa",
     "action_report_schedule_sent": "Report pianificato inviato",
     "action_report_schedule_failed": "Report pianificato non riuscito",
-    "action_report_schedule_stopped": "Pianificazione del report interrotta"
+    "action_report_schedule_stopped": "Pianificazione del report interrotta",
+    "action_audit_verified": "Registro di controllo verificato",
+    "action_audit_retention_changed": "Conservazione del registro di controllo modificata"
   },
   "generator": {
     "alpha_badge": "ALPHA",

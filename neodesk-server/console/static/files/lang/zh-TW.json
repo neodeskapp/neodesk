@@ -2772,7 +2772,9 @@
     "action_report_schedule_removed": "報表排程已移除",
     "action_report_schedule_sent": "排程報表已寄送",
     "action_report_schedule_failed": "排程報表寄送失敗",
-    "action_report_schedule_stopped": "報表排程已停止"
+    "action_report_schedule_stopped": "報表排程已停止",
+    "action_audit_verified": "稽核記錄已檢查",
+    "action_audit_retention_changed": "稽核記錄保留期限已變更"
   },
   "generator": {
     "alpha_badge": "ALPHA",

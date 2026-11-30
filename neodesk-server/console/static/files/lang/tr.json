@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Rapor zamanlaması kaldırıldı",
     "action_report_schedule_sent": "Zamanlanmış rapor gönderildi",
     "action_report_schedule_failed": "Zamanlanmış rapor başarısız oldu",
-    "action_report_schedule_stopped": "Rapor zamanlaması durdu"
+    "action_report_schedule_stopped": "Rapor zamanlaması durdu",
+    "action_audit_verified": "Denetim günlüğü kontrol edildi",
+    "action_audit_retention_changed": "Denetim saklama süresi değiştirildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",

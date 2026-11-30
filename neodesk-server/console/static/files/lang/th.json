@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "นำกำหนดการรายงานออกแล้ว",
     "action_report_schedule_sent": "ส่งรายงานตามกำหนดการแล้ว",
     "action_report_schedule_failed": "รายงานตามกำหนดการล้มเหลว",
-    "action_report_schedule_stopped": "กำหนดการรายงานหยุดแล้ว"
+    "action_report_schedule_stopped": "กำหนดการรายงานหยุดแล้ว",
+    "action_audit_verified": "ตรวจสอบบันทึกการตรวจสอบแล้ว",
+    "action_audit_retention_changed": "เปลี่ยนระยะเก็บบันทึกการตรวจสอบแล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",

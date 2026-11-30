@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "Agendamento de relatório removido",
     "action_report_schedule_sent": "Relatório agendado enviado",
     "action_report_schedule_failed": "Falha no relatório agendado",
-    "action_report_schedule_stopped": "Agendamento de relatório parado"
+    "action_report_schedule_stopped": "Agendamento de relatório parado",
+    "action_audit_verified": "Registo de auditoria verificado",
+    "action_audit_retention_changed": "Retenção da auditoria alterada"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Raportin ajastus poistettu",
     "action_report_schedule_sent": "Ajastettu raportti lähetetty",
     "action_report_schedule_failed": "Ajastettu raportti epäonnistui",
-    "action_report_schedule_stopped": "Raportin ajastus pysähtyi"
+    "action_report_schedule_stopped": "Raportin ajastus pysähtyi",
+    "action_audit_verified": "Tarkastusloki tarkistettu",
+    "action_audit_retention_changed": "Tarkastuslokin säilytysaikaa muutettu"
   },
   "generator": {
     "alpha_badge": "ALPHA",

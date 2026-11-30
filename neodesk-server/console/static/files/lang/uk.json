@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Розклад звіту видалено",
     "action_report_schedule_sent": "Звіт за розкладом надіслано",
     "action_report_schedule_failed": "Помилка надсилання звіту за розкладом",
-    "action_report_schedule_stopped": "Розклад звіту зупинено"
+    "action_report_schedule_stopped": "Розклад звіту зупинено",
+    "action_audit_verified": "Журнал аудиту перевірено",
+    "action_audit_retention_changed": "Термін зберігання аудиту змінено"
   },
   "generator": {
     "alpha_badge": "ALPHA",

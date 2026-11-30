@@ -2772,7 +2772,9 @@
     "action_report_schedule_removed": "Planification de rapport supprimée",
     "action_report_schedule_sent": "Rapport planifié envoyé",
     "action_report_schedule_failed": "Échec du rapport planifié",
-    "action_report_schedule_stopped": "Planification de rapport arrêtée"
+    "action_report_schedule_stopped": "Planification de rapport arrêtée",
+    "action_audit_verified": "Journal d'audit vérifié",
+    "action_audit_retention_changed": "Rétention de l'audit modifiée"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Đã xóa lịch gửi báo cáo",
     "action_report_schedule_sent": "Đã gửi báo cáo theo lịch",
     "action_report_schedule_failed": "Gửi báo cáo theo lịch thất bại",
-    "action_report_schedule_stopped": "Lịch gửi báo cáo đã dừng"
+    "action_report_schedule_stopped": "Lịch gửi báo cáo đã dừng",
+    "action_audit_verified": "Đã xác minh nhật ký kiểm tra",
+    "action_audit_retention_changed": "Đã thay đổi thời gian lưu giữ nhật ký kiểm tra"
   },
   "generator": {
     "alpha_badge": "ALPHA",

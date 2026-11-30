@@ -2776,7 +2776,9 @@
         "action_report_schedule_removed": "Report schedule removed",
         "action_report_schedule_sent": "Scheduled report sent",
         "action_report_schedule_failed": "Scheduled report failed",
-        "action_report_schedule_stopped": "Report schedule stopped"
+        "action_report_schedule_stopped": "Report schedule stopped",
+        "action_audit_verified": "Audit log checked",
+        "action_audit_retention_changed": "Audit retention changed"
     },
     "generator": {
         "alpha_badge": "ALPHA",

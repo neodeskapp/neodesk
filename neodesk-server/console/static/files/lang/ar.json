@@ -2775,7 +2775,9 @@
     "action_report_schedule_removed": "تمت إزالة جدول تقرير",
     "action_report_schedule_sent": "تم إرسال تقرير مجدول",
     "action_report_schedule_failed": "فشل تقرير مجدول",
-    "action_report_schedule_stopped": "توقف جدول تقرير"
+    "action_report_schedule_stopped": "توقف جدول تقرير",
+    "action_audit_verified": "تم فحص سجل التدقيق",
+    "action_audit_retention_changed": "تم تغيير مدة الاحتفاظ بسجل التدقيق"
   },
   "generator": {
     "alpha_badge": "ALPHA",

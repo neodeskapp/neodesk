@@ -2768,7 +2768,9 @@
     "action_report_schedule_removed": "Plán reportu odebrán",
     "action_report_schedule_sent": "Naplánovaný report odeslán",
     "action_report_schedule_failed": "Naplánovaný report selhal",
-    "action_report_schedule_stopped": "Plán reportu zastaven"
+    "action_report_schedule_stopped": "Plán reportu zastaven",
+    "action_audit_verified": "Auditní protokol zkontrolován",
+    "action_audit_retention_changed": "Doba uchování auditu změněna"
   },
   "generator": {
     "alpha_badge": "ALPHA",

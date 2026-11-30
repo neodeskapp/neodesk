@@ -2774,7 +2774,9 @@
     "action_report_schedule_removed": "Rapporttidsplan fjernet",
     "action_report_schedule_sent": "Planlagt rapport sendt",
     "action_report_schedule_failed": "Planlagt rapport mislyktes",
-    "action_report_schedule_stopped": "Rapporttidsplan stoppet"
+    "action_report_schedule_stopped": "Rapporttidsplan stoppet",
+    "action_audit_verified": "Revisjonsloggen kontrollert",
+    "action_audit_retention_changed": "Oppbevaring av revisjonsloggen endret"
   },
   "generator": {
     "alpha_badge": "ALPHA",
