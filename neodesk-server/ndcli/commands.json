@@ -2603,9 +2603,32 @@
      "type": "string",
      "help": "devices with this tag join by themselves",
      "field": "tag_filter"
+    },
+    {
+     "name": "source-type",
+     "field": "source_type",
+     "in": "body",
+     "type": "string",
+     "enum": [
+      "manual",
+      "tag",
+      "field"
+     ],
+     "help": "how devices join: by hand, by the tag of --tag-filter, or by the conditions of --field-filter"
+    },
+    {
+     "name": "field-filter",
+     "field": "field_filter",
+     "in": "body",
+     "type": "list",
+     "help": "with --source-type field: conditions key:operator:value (eq, contains, min, max) or key:empty and key:notempty, comma separated; a device joins when it meets every one"
     }
    ],
-   "permission": "device.edit"
+   "permission": "device.edit",
+   "examples": [
+    "neodesk device-groups save --name \"Acme laptops\" --source-type field --field-filter customer:eq:Acme,form_factor:eq:Laptop"
+   ],
+   "description": "A field group's conditions may only name device fields you see. A group whose conditions name fields you don't see keeps them: send them as device-groups list shows them, or leave the source type and filter out."
   },
   {
    "name": "device-tokens bind",
@@ -6677,6 +6700,19 @@
      "in": "body",
      "type": "string",
      "help": "end date"
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "list",
+     "help": "device fields to add as columns, by key, comma separated (Devices and Security reports)"
+    },
+    {
+     "name": "group-by",
+     "field": "group_by",
+     "in": "body",
+     "type": "string",
+     "help": "device field to group the devices by, by key (Devices report)"
     }
    ]
   },
@@ -6703,6 +6739,19 @@
      "in": "body",
      "type": "string",
      "help": "end date"
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "list",
+     "help": "device fields to add as columns, by key, comma separated (Devices and Security reports)"
+    },
+    {
+     "name": "group-by",
+     "field": "group_by",
+     "in": "body",
+     "type": "string",
+     "help": "device field to group the devices by, by key (Devices report)"
     }
    ]
   },
@@ -6735,6 +6784,19 @@
      "in": "body",
      "type": "string",
      "help": "end date"
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "list",
+     "help": "device fields to add as columns, by key, comma separated (Devices and Security reports)"
+    },
+    {
+     "name": "group-by",
+     "field": "group_by",
+     "in": "body",
+     "type": "string",
+     "help": "device field to group the devices by, by key (Devices report)"
     }
    ]
   },
@@ -6880,6 +6942,19 @@
      "enum": [
       "csv"
      ]
+    },
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "list",
+     "help": "device fields to add as columns, by key, comma separated (Devices and Security reports)"
+    },
+    {
+     "name": "group-by",
+     "field": "group_by",
+     "in": "body",
+     "type": "string",
+     "help": "device field to group the devices by, by key (Devices report)"
     }
    ],
    "permission": "audit.view, as super_admin, admin or global_admin",
@@ -11894,6 +11969,13 @@
    ],
    "permission": "enrollment.manage",
    "description": "Only presets of fields you see are shown."
+  },
+  {
+   "name": "reports device-fields",
+   "summary": "List the device fields a report can show.",
+   "route": "GET /api/reports/device-fields",
+   "permission": "audit.view",
+   "description": "Only the fields you see: restricted fields need \"See restricted device fields\", an organization's fields membership of it or a server-level role."
   }
  ],
  "excluded": [
