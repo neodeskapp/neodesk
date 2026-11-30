@@ -106,9 +106,9 @@ func withFieldKeys(ctx context.Context, h *handlers, rules []record) ([]record, 
 				return nil, err
 			}
 		}
-		var value jsbind.Value = jsbind.Null
+		var value any
 		if key, ok := keys[rule.text("id")]; ok {
-			value = jsbind.String(key)
+			value = key
 		}
 		rules[i] = record{
 			columns: append(append([]string{}, rule.columns...), "condition_field"),
@@ -117,12 +117,6 @@ func withFieldKeys(ctx context.Context, h *handlers, rules []record) ([]record, 
 	}
 	return rules, nil
 }
-
-// jsonValue is a column that goes out as its JSON.
-type jsonValue struct{ v jsbind.Value }
-
-// MarshalJSON implements json.Marshaler.
-func (j jsonValue) MarshalJSON() ([]byte, error) { return []byte(j.v.JSON()), nil }
 
 // checkSoon checks a date field rule beside the request, so that a new
 // rule alerts for the dates in range at once instead of the next day.

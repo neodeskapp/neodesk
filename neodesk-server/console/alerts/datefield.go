@@ -36,7 +36,17 @@ import (
 // key may save a rule about it (package routes/automation).
 //
 // A device raises one alert per date, not one per day: device_field_alerts
-// keeps the date each rule last alerted for, per device and field. A
+// keeps the date each rule last alerted for, per device and field.
+//
+// The alerts go through the Gate like every other condition. A paused
+// rule, or one muted for the device, writes nothing and notes nothing, so
+// the date alerts once after the pause. A maintenance window holds the
+// alert: it is written marked as held, sent nowhere, and noted as held
+// (device_field_alerts.held), so the window holds it once. A held alert
+// doesn't count as raised: the first check after the window and its grace
+// time sends it, once, and the job checks every hour while such a date
+// waits. Quiet hours write the alert marked for their summary, and it
+// counts as raised. A
 // device alerts again when its date changes to another date that is
 // within range; a date that leaves the range and comes back unchanged
 // stays quiet. A rule that is checked the first time alerts once for
@@ -296,15 +306,35 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 	message := DateFieldMessage(name, f, date, left, days)
 	severity := rule.Severity.Or(jsbind.String("warning"))
 	ruleID := int64(rule.ID.ToNumber())
+
+	// The Gate first, as for every other condition: a paused or muted rule
+	// writes nothing (the date alerts once after the pause), a maintenance
+	// window holds the alert, quiet hours record it for their summary
+	var decision Decision
+	if e.opts.Gate != nil {
+		sev, _ := jsString(severity)
+		decision = e.opts.Gate.Decide(ctx, Due{RuleID: rule.ID.ToString(), DeviceID: device, Severity: sev, At: at})
+	}
+	if decision.Drop {
+		return false, nil
+	}
+	held, newer := 0, "device_field_alerts.date_value <> excluded.date_value"
+	if decision.Hold != nil {
+		held = 1
+	} else {
+		// A date that was held is sent once the window is over
+		newer += " OR device_field_alerts.held = 1"
+	}
+
 	var triggeredAt string
 	err = e.opts.DB.InTx(ctx, func(tx *store.Tx) error {
 		// The row and the alert are one step: of two instances that check
 		// at once, one writes the row and the other finds it
-		res, err := tx.Exec(ctx, `INSERT INTO device_field_alerts (rule_id, device_id, field_id, date_value, alerted_ms)
-			VALUES (?, ?, ?, ?, ?)
-			ON CONFLICT (rule_id, device_id, field_id) DO UPDATE SET date_value = excluded.date_value, alerted_ms = excluded.alerted_ms
-			WHERE device_field_alerts.date_value <> excluded.date_value`,
-			ruleID, device, f.ID, date, at.UnixMilli())
+		res, err := tx.Exec(ctx, `INSERT INTO device_field_alerts (rule_id, device_id, field_id, date_value, held, alerted_ms)
+			VALUES (?, ?, ?, ?, ?, ?)
+			ON CONFLICT (rule_id, device_id, field_id) DO UPDATE SET date_value = excluded.date_value, held = excluded.held, alerted_ms = excluded.alerted_ms
+			WHERE `+newer,
+			ruleID, device, f.ID, date, held, at.UnixMilli())
 		if err != nil {
 			return fmt.Errorf("note the alert of a date field: %w", err)
 		}
@@ -313,10 +343,21 @@ func (e *Engine) raiseDateAlert(ctx context.Context, rule Rule, f *devicefields.
 		}
 		ok = true
 		triggeredAt, err = CreateAlert(ctx, tx, NewAlert{RuleID: rule.ID, DeviceID: jsbind.String(device), Severity: severity, Message: jsbind.String(message)})
-		return err
+		if err != nil || (decision.Hold == nil && !decision.Quiet) {
+			return err
+		}
+		return txStore{tx: tx}.markAlert(ctx, rule.ID, jsbind.String(device), decision)
 	})
 	if err != nil || !ok {
 		return false, err
+	}
+	if decision.Hold != nil {
+		e.log.Info("ALERT held by maintenance window " + decision.Hold.WindowName + ": " + message + " for " + device)
+		return true, nil
+	}
+	if decision.Quiet {
+		e.log.Info("ALERT recorded in quiet hours: " + message + " for " + device)
+		return true, nil
 	}
 	e.log.Info("ALERT fired: " + message + " for " + device)
 	if e.opts.Integrations != nil {
@@ -376,30 +417,58 @@ func plural(n int64, word string) string {
 // RunDateFields is the console's "date field alerts" job: once an hour it
 // looks whether the day has changed since its last check (by the engine's
 // clock, in its time zone) and checks the date field rules when it has,
-// the first time an hour after the start. A tick while the lease is
+// the first time an hour after the start, and every hour while a held
+// date waits to be sent. A tick while the lease is
 // elsewhere checks nothing; a check that fails is tried again an hour
 // later.
 func (e *Engine) RunDateFields(ctx context.Context) {
 	ticker := time.NewTicker(e.opts.DateFieldsEvery)
 	defer ticker.Stop()
-	e.dateFieldsOn(ctx, ticker.C)
+	// Each tick carries the engine's clock
+	times := make(chan time.Time)
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
+			select {
+			case times <- e.now():
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+	e.dateFieldsOn(ctx, times)
 }
 
-// dateFieldsOn runs the job on ticks until ctx ends.
+// heldDates reports whether a maintenance window held the alert of a date
+// that has not been sent since.
+func (e *Engine) heldDates(ctx context.Context) bool {
+	var one int
+	err := e.opts.DB.QueryRow(ctx, `SELECT 1 FROM device_field_alerts WHERE held = 1 LIMIT 1`).Scan(&one)
+	return err == nil
+}
+
+// dateFieldsOn runs the job until ctx ends: a tick is the time to check
+// at.
 func (e *Engine) dateFieldsOn(ctx context.Context, ticks <-chan time.Time) {
 	last := int64(math.MinInt64)
+	var now time.Time
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticks:
+		case now = <-ticks:
 		}
 		if e.opts.DateFieldsLease != nil && !e.opts.DateFieldsLease() {
 			continue
 		}
-		now := e.now()
 		day := dayOf(now, e.opts.Location)
-		if day == last {
+		// Once a day, and every tick while a maintenance window held a
+		// date: it goes out with the first tick after the window
+		if day == last && !e.heldDates(ctx) {
 			continue
 		}
 		n, err := e.CheckDateFieldsAt(ctx, now, "")

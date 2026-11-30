@@ -236,9 +236,10 @@ last in both orders, `create alert_rule_fields` and then
 - `alert_rule_fields` holds the field key an alert rule of the type
   `date_field_within` watches, one row per rule; it goes with its rule.
 - `device_field_alerts` holds the date such a rule last raised an alert
-  for, per rule, device and field, so that a device alerts once per date.
-  The rows go with their rule and their field, and with the device when it
-  is deleted.
+  for, per rule, device and field, so that a device alerts once per date;
+  `held` is 1 while a maintenance window held that alert and it wasn't
+  sent yet. The rows go with their rule and their field, and with the
+  device when it is deleted.
 
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them:

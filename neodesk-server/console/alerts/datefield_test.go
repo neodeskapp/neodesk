@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -339,9 +340,9 @@ func TestDateFieldJobChecksOnceADay(t *testing.T) {
 		w.rule("until", 5, nil)
 
 		now := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC)
-		held := true
-		w.engine.now = func() time.Time { return now }
-		w.engine.opts.DateFieldsLease = func() bool { return held }
+		var held atomic.Bool
+		held.Store(true)
+		w.engine.opts.DateFieldsLease = held.Load
 		ticks := make(chan time.Time)
 		ctx, cancel := context.WithCancel(context.Background())
 		done := make(chan struct{})
@@ -367,13 +368,13 @@ func TestDateFieldJobChecksOnceADay(t *testing.T) {
 			t.Fatalf("after ticks on one day: alerts for %v, want [A]", got)
 		}
 		now = now.Add(24 * time.Hour)
-		held = false
+		held.Store(false)
 		tick()
 		tick()
 		if got := devicesAlerted(); !reflect.DeepEqual(got, []string{"A"}) {
 			t.Fatalf("without the lease: alerts for %v, want [A]", got)
 		}
-		held = true
+		held.Store(true)
 		tick()
 		tick()
 		cancel()
