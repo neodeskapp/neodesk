@@ -13,20 +13,44 @@
   the rule took, the status line says so and the sheet stays open (a
   second Save updates the rule it just made).
 
+  Quiet hours (off by default): days, from and to, time zone (the
+  server's by default), whether a summary goes out when they end, and
+  which severities go out at once anyway. Saved after the rule and its
+  channels with PUT when they changed, removed with DELETE when switched
+  off.
+
   Unticking Enabled on a rule that is on asks first whether a pause would
   do (SnoozeDialog). A pause picked keeps the rule on and is saved right
   after the rule; "Turn off for good" unticks it.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { createRule, pauseRule, updateRule, type AlertRule } from '#lib/api/automation.ts';
+	import {
+		clearQuietHours,
+		createRule,
+		pauseRule,
+		setQuietHours,
+		updateRule,
+		type AlertRule,
+		type QuietHoursBody
+	} from '#lib/api/automation.ts';
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
 	import { formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import {
+		BYPASS_CHOICES,
+		quietBody,
+		quietForm,
+		sameQuiet,
+		WEEKDAYS,
+		type QuietCheck,
+		type Weekday
+	} from '#lib/maintenance/quiet-hours.ts';
 	import { snoozeQuestion, type SnoozeAnswer } from '#lib/maintenance/rule-snooze.ts';
+	import { timeZoneOptions } from '#lib/people/time-zones.ts';
 	import SnoozeDialog from '#lib/maintenance/SnoozeDialog.svelte';
 	import {
 		CONDITION_TYPES,
@@ -67,6 +91,47 @@
 	const uid = $props.id();
 	const limitId = `${uid}-limit`;
 	const deviceId = `${uid}-device`;
+
+	/* ── Quiet hours: saved after the rule ── */
+
+	let quiet = $state(untrack(() => quietForm(rule?.quiet_hours)));
+	/** The quiet hours as the server has them; null for none */
+	let storedQuiet = $state.raw<QuietHoursBody | null>(
+		untrack(() => {
+			const qh = rule?.quiet_hours;
+			if (!qh) return null;
+			return {
+				days: qh.days,
+				start_time: qh.start_time,
+				end_time: qh.end_time,
+				time_zone: qh.time_zone,
+				summary: qh.summary === 'drop' ? 'drop' : 'send',
+				bypass_severity: qh.bypass_severity
+			};
+		})
+	);
+	let quietError = $state<{ field: string; message: string } | null>(null);
+
+	function quietMessage(check: QuietCheck & { ok: false }): string {
+		if (check.field === 'days') return t('maintenance.rule_quiet_days_required');
+		if (check.field === 'same') return t('maintenance.rule_quiet_same_time');
+		return t('maintenance.rule_quiet_time_invalid');
+	}
+
+	function toggleQuietDay(day: Weekday, on: boolean) {
+		quiet.days = on ? [...quiet.days.filter((d) => d !== day), day] : quiet.days.filter((d) => d !== day);
+		quietError = null;
+	}
+
+	const zoneOptions = $derived(timeZoneOptions(t('maintenance.rule_quiet_zone_server'), quiet.zone));
+	const summaryOptions = $derived([
+		{ value: 'send', label: t('maintenance.rule_quiet_summary_send') },
+		{ value: 'drop', label: t('maintenance.rule_quiet_summary_drop') }
+	]);
+	const bypassOptions = $derived([
+		...BYPASS_CHOICES.map((b) => ({ value: b, label: t(`maintenance.rule_quiet_bypass_${b || 'none'}`) })),
+		...(quiet.bypass === 'info' ? [{ value: 'info', label: t('maintenance.rule_quiet_bypass_info') }] : [])
+	]);
 
 	/* ── Turning the rule off: a pause instead? ── */
 
@@ -148,6 +213,12 @@
 		submit: async (v) => {
 			const check = ruleBody(oneDevice ? v : { ...v, scope_device_id: '' });
 			if (!check.ok) throw new FormError(t('automation.threshold_required'), check.field);
+			const quietCheck = quietBody(quiet);
+			if (quiet.on && !quietCheck.ok) {
+				quietError = { field: quietCheck.field, message: quietMessage(quietCheck) };
+				throw new FormError(quietError.message);
+			}
+			const wantQuiet = quiet.on && quietCheck.ok ? quietCheck.body : null;
 			let id = rule?.id || madeId;
 			try {
 				if (id) await updateRule(id, check.body);
@@ -166,6 +237,19 @@
 					onchanged?.();
 					throw new FormError(
 						`${t('channels.rules.channels_failed')} ${err instanceof Error ? err.message : ''}`.trim()
+					);
+				}
+			}
+			// Quiet hours only when they changed
+			if (id && !sameQuiet(wantQuiet, storedQuiet)) {
+				try {
+					if (wantQuiet) await setQuietHours(id, wantQuiet);
+					else await clearQuietHours(id);
+					storedQuiet = wantQuiet;
+				} catch (err) {
+					onchanged?.();
+					throw new FormError(
+						`${t('maintenance.rule_quiet_failed')} ${err instanceof Error ? err.message : ''}`.trim()
 					);
 				}
 			}
@@ -350,6 +434,68 @@
 				testid="rule-channels"
 			/>
 		</FormSection>
+		<FormSection title={t('maintenance.rule_quiet_title')}>
+			<Checkbox
+				label={t('maintenance.rule_quiet_on')}
+				hint={t('maintenance.rule_quiet_on_hint')}
+				aria-controls="{uid}-quiet"
+				bind:checked={quiet.on}
+				onchange={() => (quietError = null)}
+			/>
+			<ShowWhen id="{uid}-quiet" when={quiet.on}>
+				<div class="quiet-days" role="group" aria-labelledby="{uid}-quiet-days">
+					<span class="scope-label" id="{uid}-quiet-days">{t('maintenance.rule_quiet_days')}</span>
+					<div class="day-row">
+						{#each WEEKDAYS as day (day)}
+							<Checkbox
+								inline
+								label={t(`days.${day}`)}
+								checked={quiet.days.includes(day)}
+								onchange={(e) => toggleQuietDay(day, (e.currentTarget as HTMLInputElement).checked)}
+							/>
+						{/each}
+					</div>
+					{#if quietError?.field === 'days'}<p class="quiet-error" role="alert">{quietError.message}</p>{/if}
+				</div>
+				<div class="quiet-times">
+					<Field
+						label={t('maintenance.rule_quiet_from')}
+						error={quietError?.field === 'start' ? quietError.message : undefined}
+					>
+						{#snippet children(f)}
+							<Input {...f} type="time" bind:value={quiet.start} oninput={() => (quietError = null)} />
+						{/snippet}
+					</Field>
+					<Field
+						label={t('maintenance.rule_quiet_to')}
+						hint={t('maintenance.rule_quiet_to_hint')}
+						error={quietError?.field === 'end' || quietError?.field === 'same'
+							? quietError.message
+							: undefined}
+					>
+						{#snippet children(f)}
+							<Input {...f} type="time" bind:value={quiet.end} oninput={() => (quietError = null)} />
+						{/snippet}
+					</Field>
+				</div>
+				<Field label={t('maintenance.rule_quiet_zone')} width="host">
+					{#snippet children(f)}<Select {...f} options={zoneOptions} bind:value={quiet.zone} />{/snippet}
+				</Field>
+				<div class="scope">
+					<p class="scope-label" id="{uid}-quiet-summary">{t('maintenance.rule_quiet_summary_label')}</p>
+					<ChoiceSegments
+						id="{uid}-quiet-summary-choice"
+						labelledby="{uid}-quiet-summary"
+						options={summaryOptions}
+						value={quiet.summary}
+						onchange={(v) => (quiet.summary = v === 'drop' ? 'drop' : 'send')}
+					/>
+				</div>
+				<Field label={t('maintenance.rule_quiet_bypass')} width="medium">
+					{#snippet children(f)}<Select {...f} options={bypassOptions} bind:value={quiet.bypass} />{/snippet}
+				</Field>
+			</ShowWhen>
+		</FormSection>
 	</form>
 	{#snippet footer()}
 		<Button class="sheet-footer-start" onclick={onclose}>{t('actions.cancel')}</Button>
@@ -401,5 +547,28 @@
 	.scope-label {
 		margin: 0;
 		font-weight: 600;
+	}
+	.quiet-days {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	.day-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-4);
+	}
+	.quiet-error {
+		margin: 0;
+		color: var(--danger);
+		font-size: var(--text-sm);
+	}
+	.quiet-times {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+	}
+	.quiet-times > :global(.form-group) {
+		margin: 0;
 	}
 </style>
