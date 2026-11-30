@@ -93,6 +93,30 @@ func TestFieldGroupsKeepRestrictedFieldsHidden(t *testing.T) {
 		t.Fatalf("PC1's groups for the operator: %s", members.Data)
 	}
 
+	// The device list carries the field group on PC1, without its filter
+	var list struct {
+		Devices []struct {
+			ID     string `json:"id"`
+			Groups []struct {
+				GUID       string `json:"guid"`
+				SourceType string `json:"source_type"`
+			} `json:"groups"`
+		} `json:"devices"`
+	}
+	devices := operator.Do("GET", "/api/devices", "")
+	_ = json.Unmarshal(read(t, devices).Data, &list)
+	inGroup := map[string]bool{}
+	for _, d := range list.Devices {
+		for _, m := range d.Groups {
+			if m.GUID == g.GUID && m.SourceType == "field" {
+				inGroup[d.ID] = true
+			}
+		}
+	}
+	if !inGroup["PC1"] || len(inGroup) != 1 || strings.Contains(devices.Body, "price") {
+		t.Fatalf("the device list's field group members: %v in %s", inGroup, devices.Body)
+	}
+
 	// Renaming with the filter as shown keeps the stored one
 	renamed := saveGroup(t, operator, 200, `{"guid":"`+g.GUID+`","name":"Large contracts","source_type":"field","field_filter":["customer:notempty"]}`)
 	if strings.Contains(renamed.TagFilter, "price") || renamed.Hidden != 1 {

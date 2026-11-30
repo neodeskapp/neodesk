@@ -157,3 +157,31 @@ func (h *handlers) fieldGroupsOf(r *http.Request, groups []*goapi.Object, id str
 	}
 	return out, nil
 }
+
+// fieldMemberships are the field groups the account may see that take in
+// each device of ids, as rows of guid, name and kind (no filter), for the
+// device list's groups. A failed read gives none.
+func (h *handlers) fieldMemberships(r *http.Request, ids []string) map[string][]*goapi.Object {
+	if h.d.DeviceFields == nil || len(ids) == 0 {
+		return nil
+	}
+	groups, err := h.visibleGroups(r)
+	if err != nil {
+		return nil
+	}
+	out := map[string][]*goapi.Object{}
+	for _, group := range groups {
+		if !isFieldGroupRow(group) {
+			continue
+		}
+		matched, err := h.d.DeviceFields.GroupMembers(r.Context(), jsTextOf(or(devicegroups.Plain(group.Get("tag_filter")), "")), ids)
+		if err != nil || len(matched) == 0 {
+			continue
+		}
+		row := goapi.NewObject("guid", group.Get("guid"), "name", group.Get("name"), "source_type", devicefields.GroupSource)
+		for _, id := range matched {
+			out[id] = append(out[id], row)
+		}
+	}
+	return out
+}
