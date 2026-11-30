@@ -20,6 +20,7 @@ import type { AccessPolicy, AccessPolicyInput, DeviceGroup, Folder } from '#lib/
 import type { RemoteTargetInput, RemoteTargetReadiness } from '#lib/api/remoteTargets.ts';
 import type { GuestLinkInput } from '#lib/api/guest.ts';
 import type { SigninForm, SigninInput, SigninStatus } from '#lib/api/savedSignin.ts';
+import type { WindowBody } from '#lib/api/maintenance.ts';
 import type { DeviceLike } from './model.ts';
 
 export interface Memberships {
@@ -99,6 +100,8 @@ export interface AskMap {
 	'port-relay': { props: { device: DeviceLike; udp: boolean }; result: true };
 	/** Pick a folder: its id, or 0 for no folder */
 	'move-folder': { props: { count: number; folders: Folder[]; current: number | null }; result: number };
+	/** Start maintenance on one or more devices: the action sends the window */
+	maintenance: { props: { devices: DeviceLike[]; start: (body: WindowBody) => Promise<void> }; result: true };
 	/** Tags for one or more devices: what to add and what to take off */
 	tags: { props: { devices: DeviceLike[]; known: string[] }; result: { add: string[]; remove: string[] } };
 }

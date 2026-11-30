@@ -1,12 +1,15 @@
 <!--
-  Alerts and automation (/automation, ?tab=alerts|commands). Three tabs:
-  alert rules (create, edit, enable or disable, delete), the alerts they
-  raised (filter by severity, acknowledge) and remote commands (send, read
-  the result). Each tab loads its list when it opens.
+  Alerts and automation (/automation, ?tab=alerts|commands|maintenance).
+  Four tabs: alert rules (create, edit, enable or disable, delete), the
+  alerts they raised (filter by severity, show the ones a maintenance
+  window held, acknowledge), remote commands (send, read the result) and
+  maintenance windows (the running and upcoming ones; create, edit, end
+  now, extend, delete). Each tab loads its list when it opens.
 
   Who: server.config, for the page route and every call (command payloads
   and results come from scripts run on devices); the commands tab also
-  needs device.connect. Other roles get the 403 text and the page asks the
+  needs device.connect, the maintenance tab device.view and its changes
+  org.manage_devices. Other roles get the 403 text and the page asks the
   server for nothing.
 -->
 <script lang="ts">
@@ -25,6 +28,27 @@
 		type Command
 	} from '#lib/api/automation.ts';
 	import { allRuleChannels, listChannels, type ChannelName } from '#lib/api/channels.ts';
+	import {
+		deleteWindow,
+		endWindow,
+		extendWindow,
+		listWindows,
+		type MaintenanceWindow
+	} from '#lib/api/maintenance.ts';
+	import {
+		canEnd,
+		canExtend,
+		devicesText,
+		EXTEND_MINUTES,
+		lengthText,
+		listed,
+		refusalText,
+		runText,
+		scheduleText,
+		scopeSummary,
+		stateKey,
+		stateTone
+	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -43,6 +67,7 @@
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
 	import MenuButton from '#lib/ui/MenuButton.svelte';
@@ -54,6 +79,7 @@
 	import Status from '#lib/ui/Status.svelte';
 	import Table from '#lib/ui/Table.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
+	import Tag from '#lib/ui/Tag.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
@@ -62,6 +88,7 @@
 	import { ICONS } from '#lib/util/display.ts';
 	import CommandDialog from './CommandDialog.svelte';
 	import CommandSheet from './CommandSheet.svelte';
+	import MaintenanceSheet from './MaintenanceSheet.svelte';
 	import RuleSheet from './RuleSheet.svelte';
 
 	$effect(() => setPageTitle(t('nav.automation')));
@@ -71,14 +98,19 @@
 	const canCommand = $derived(allowed && can('device.connect'));
 	/** Rules, acknowledging alerts and sending commands need Automation at write */
 	const canEdit = $derived(canWrite('server.config'));
+	/** Maintenance windows: listed with device.view, changed with org.manage_devices */
+	const canMaintenance = $derived(allowed && can('device.view'));
+	const canManageWindows = $derived(canMaintenance && canWrite('org.manage_devices'));
 	const message = (err: unknown) => (err instanceof Error ? err.message : '');
 
 	/* ── Tabs, kept in ?tab= ── */
 
-	let tab = $state<AutomationTab>(untrack(() => tabFrom(page.url.searchParams.get('tab'), canCommand)));
+	let tab = $state<AutomationTab>(
+		untrack(() => tabFrom(page.url.searchParams.get('tab'), canCommand, canMaintenance))
+	);
 
 	function selectTab(id: string) {
-		tab = tabFrom(id, canCommand);
+		tab = tabFrom(id, canCommand, canMaintenance);
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own URL with ?tab=
 		replaceState(urlForTab(new URL(location.href), tab), page.state);
 	}
@@ -98,6 +130,7 @@
 	function load(which: AutomationTab) {
 		if (which === 'rules') void loadRules();
 		else if (which === 'alerts') void loadAlerts();
+		else if (which === 'maintenance') void loadWindows();
 		else void loadCommands();
 	}
 
@@ -241,12 +274,14 @@
 	let alertsLoaded = $state(false);
 	let alertsError = $state<string | null>(null);
 	let severity = $state('');
+	/** The alerts a maintenance window held are listed too (the server leaves them out by default) */
+	let showHeld = $state(false);
 	let alertSeq = 0;
 
 	async function loadAlerts() {
 		const mine = ++alertSeq;
 		try {
-			const list = await listAlerts(severity);
+			const list = await listAlerts(severity, showHeld);
 			if (mine !== alertSeq) return;
 			alerts = list;
 			alertsError = null;
@@ -260,6 +295,11 @@
 
 	function setSeverity(next: string) {
 		severity = next;
+		void loadAlerts();
+	}
+
+	function setShowHeld(next: boolean) {
+		showHeld = next;
 		void loadAlerts();
 	}
 
@@ -376,10 +416,126 @@
 		}
 	]);
 
+	/* ── Maintenance windows ── */
+
+	let windows = $state.raw<MaintenanceWindow[]>([]);
+	let serverZone = $state('');
+	let windowsLoaded = $state(false);
+	let windowsError = $state<string | null>(null);
+	let windowSheet = $state<{ window: MaintenanceWindow | null } | null>(null);
+	let windowMenuFor = $state<string | null>(null);
+	let windowSeq = 0;
+
+	async function loadWindows() {
+		const mine = ++windowSeq;
+		try {
+			const out = await listWindows();
+			if (mine !== windowSeq) return;
+			windows = listed(out.windows);
+			serverZone = out.serverZone;
+			windowsError = null;
+		} catch (err) {
+			if (mine !== windowSeq) return;
+			windowsError = refusalText(err, t, t('maintenance.load_failed'));
+		} finally {
+			if (mine === windowSeq) windowsLoaded = true;
+		}
+	}
+
+	async function endNow(w: MaintenanceWindow) {
+		const ok = await confirm({
+			title: t('maintenance.end_confirm_title'),
+			message: t('maintenance.end_confirm', { name: w.name, grace: lengthText(w.grace_min) }),
+			confirmLabel: t('maintenance.end_now'),
+			confirmIcon: ICONS.stop
+		});
+		if (!ok) return;
+		try {
+			await endWindow(w.id);
+			toast.success(t('maintenance.ended_toast', { name: w.name }));
+		} catch (err) {
+			toast.error(refusalText(err, t, t('maintenance.action_failed')));
+		}
+		void loadWindows();
+	}
+
+	async function extend(w: MaintenanceWindow, minutes: number) {
+		try {
+			await extendWindow(w.id, minutes);
+			toast.success(t('maintenance.extended_toast', { name: w.name, length: lengthText(minutes) }));
+		} catch (err) {
+			toast.error(refusalText(err, t, t('maintenance.action_failed')));
+		}
+		void loadWindows();
+	}
+
+	async function removeWindow(w: MaintenanceWindow) {
+		const ok = await confirm({
+			title: t('maintenance.delete'),
+			message: t('maintenance.delete_confirm', { name: w.name }),
+			confirmLabel: t('maintenance.delete_menu'),
+			confirmIcon: ICONS.delete,
+			danger: true
+		});
+		if (!ok) return;
+		try {
+			await deleteWindow(w.id);
+			toast.success(t('maintenance.deleted_toast', { name: w.name }));
+		} catch (err) {
+			toast.error(refusalText(err, t, t('maintenance.action_failed')));
+		}
+		void loadWindows();
+	}
+
+	const windowColumns = $derived<Column<MaintenanceWindow>[]>([
+		{
+			id: 'name',
+			label: t('maintenance.col_name'),
+			cell: windowNameCell,
+			primary: true,
+			sortValue: (w) => w.name.toLowerCase(),
+			class: 'col-name'
+		},
+		{
+			id: 'devices',
+			label: t('maintenance.col_devices'),
+			cell: windowDevicesCell,
+			sortValue: (w) => w.devices
+		},
+		{ id: 'run', label: t('maintenance.col_run'), cell: windowRunCell, sortValue: (w) => w.run_start_ms },
+		{
+			id: 'state',
+			label: t('maintenance.col_state'),
+			cell: windowStateCell,
+			sortValue: (w) => ['running', 'grace', 'upcoming', 'over'].indexOf(w.state)
+		},
+		{
+			id: 'held',
+			label: t('maintenance.col_held'),
+			cell: windowHeldCell,
+			align: 'num',
+			sortValue: (w) => w.held
+		},
+		{
+			id: 'created_by',
+			label: t('maintenance.col_created_by'),
+			cell: windowCreatorCell,
+			sortValue: (w) => w.created_by.toLowerCase()
+		},
+		{
+			id: 'actions',
+			label: t('common.actions'),
+			labelHidden: true,
+			cell: windowActionsCell,
+			align: 'actions'
+		}
+	]);
+
 	const tabs = $derived([
 		{ id: 'rules', label: t('automation.rules') },
 		{ id: 'alerts', label: t('automation.alerts') },
-		...(canCommand ? [{ id: 'commands', label: t('automation.commands') }] : [])
+		...(canCommand ? [{ id: 'commands', label: t('automation.commands') }] : []),
+		...(canMaintenance ? [{ id: 'maintenance', label: t('maintenance.tab') }] : [])
 	]);
 </script>
 
@@ -447,7 +603,12 @@
 			label={a.acknowledged_by
 				? t('automation.acknowledged_by', { name: a.acknowledged_by })
 				: t('automation.acknowledged')}
-		/>{:else}<Status tone="waiting" label={t('automation.unacknowledged')} />{/if}{/snippet}
+		/>{:else}<Status tone="waiting" label={t('automation.unacknowledged')} />{/if}{#if a.held_by}<span
+			class="cell-sub alert-mark"
+			><Tag icon="build" label={t('maintenance.held_by', { name: a.held_by })} /></span
+		>{:else if a.quiet}<span class="cell-sub alert-mark"
+			><Tag icon="bedtime" label={t('maintenance.quiet_badge')} /></span
+		>{/if}{/snippet}
 {#snippet alertActionsCell(a: Alert)}{#if canEdit && !isAcknowledged(a)}<Button
 			size="sm"
 			icon={ICONS.accept}
@@ -469,6 +630,53 @@
 {#snippet commandActionsCell(c: Command)}<Button size="sm" onclick={() => (openCommand = c)}
 		>{c.has_result || c.result ? t('automation.view_result') : t('automation.details')}</Button
 	>{/snippet}
+
+<!-- Maintenance windows -->
+{#snippet windowNameCell(w: MaintenanceWindow)}<span class="strong">{w.name}</span>{#if w.note}<span
+			class="cell-sub">{w.note}</span
+		>{/if}{#if w.source === 'devices' || w.source === 'fleet_task'}<span class="cell-sub"
+			>{t(`maintenance.source_${w.source}`)}</span
+		>{/if}{/snippet}
+{#snippet windowDevicesCell(w: MaintenanceWindow)}{devicesText(w, t)}{#if w.devices >= 0}<span
+			class="cell-sub mono"
+			title={w.scope}>{scopeSummary(w.scope)}</span
+		>{/if}{/snippet}
+{#snippet windowRunCell(w: MaintenanceWindow)}{runText(w, t)}{#if scheduleText(w, t)}<span class="cell-sub"
+			>{scheduleText(w, t)}</span
+		>{/if}{/snippet}
+{#snippet windowStateCell(w: MaintenanceWindow)}<Status
+		tone={stateTone(w.state)}
+		label={t(stateKey(w.state))}
+	/>{/snippet}
+{#snippet windowHeldCell(w: MaintenanceWindow)}{formatNumber(w.held)}{/snippet}
+{#snippet windowCreatorCell(w: MaintenanceWindow)}{#if w.created_by}{w.created_by}{:else}<Empty
+		/>{/if}{/snippet}
+{#snippet windowActionsCell(w: MaintenanceWindow)}{#if canManageWindows && w.can_edit}<Button
+			size="sm"
+			onclick={() => (windowSheet = { window: w })}>{t('actions.edit')}</Button
+		><MenuButton
+			kebab
+			label={t('maintenance.window_actions', { name: w.name })}
+			bind:open={
+				() => windowMenuFor === w.id,
+				(v) => (windowMenuFor = v ? w.id : windowMenuFor === w.id ? null : windowMenuFor)
+			}
+		>
+			{#if canEnd(w)}
+				<MenuItem icon={ICONS.stop} onselect={() => void endNow(w)}>{t('maintenance.end_now')}…</MenuItem>
+			{/if}
+			{#if canExtend(w)}
+				{#each EXTEND_MINUTES as m (m)}
+					<MenuItem icon={ICONS.add} onselect={() => void extend(w, m)}
+						>{t('maintenance.extend_by', { length: lengthText(m) })}</MenuItem
+					>
+				{/each}
+			{/if}
+			{#if canEnd(w) || canExtend(w)}<MenuDivider />{/if}
+			<MenuItem icon={ICONS.delete} danger onselect={() => void removeWindow(w)}
+				>{t('maintenance.delete_menu')}…</MenuItem
+			>
+		</MenuButton>{/if}{/snippet}
 
 {#if !allowed}
 	<NoAccess />
@@ -512,12 +720,20 @@
 				{:else if id === 'alerts'}
 					<div class="panel">
 						<p class="note">{t('automation.alerts_note')}</p>
-						<SegmentedFilter
-							label={t('automation.severity')}
-							options={severityOptions}
-							value={severity}
-							onchange={setSeverity}
-						/>
+						<div class="filters">
+							<SegmentedFilter
+								label={t('automation.severity')}
+								options={severityOptions}
+								value={severity}
+								onchange={setSeverity}
+							/>
+							<Checkbox
+								inline
+								label={t('maintenance.show_held')}
+								checked={showHeld}
+								onchange={(e) => setShowHeld(e.currentTarget.checked)}
+							/>
+						</div>
 						{#if alertsLoaded && !alertsError && alerts.length}
 							<CountLine
 								text={t(alerts.length === 1 ? 'automation.alerts_count_one' : 'automation.alerts_count_many')}
@@ -535,6 +751,41 @@
 							error={alertsError}
 							onretry={() => void loadAlerts()}
 							emptyText={severity ? t('automation.no_alerts_filtered') : t('automation.no_alerts_hint')}
+						/>
+					</div>
+				{:else if id === 'maintenance'}
+					<div class="panel">
+						<div class="panel-head">
+							<p class="note">{t('maintenance.note')}</p>
+							{#if canManageWindows}
+								<Button variant="primary" icon={ICONS.add} onclick={() => (windowSheet = { window: null })}
+									>{t('maintenance.new_window')}</Button
+								>
+							{/if}
+						</div>
+						{#if windowsLoaded && !windowsError && windows.length}
+							<CountLine
+								text={t(
+									windows.length === 1 ? 'maintenance.windows_count_one' : 'maintenance.windows_count_many'
+								)}
+								values={{ count: windows.length }}
+							/>
+						{/if}
+						<Table
+							rows={windows}
+							columns={windowColumns}
+							key={(w) => w.id}
+							label={t('maintenance.tab')}
+							onrowclick={canManageWindows
+								? (w) => {
+										if (w.can_edit) windowSheet = { window: w };
+									}
+								: undefined}
+							loading={!windowsLoaded}
+							loadingText={t('maintenance.loading')}
+							error={windowsError}
+							onretry={() => void loadWindows()}
+							emptyText={t('maintenance.empty')}
 						/>
 					</div>
 				{:else}
@@ -595,6 +846,18 @@
 	<CommandSheet command={openCommand} onclose={() => (openCommand = null)} />
 {/if}
 
+{#if windowSheet}
+	<MaintenanceSheet
+		window={windowSheet.window}
+		{serverZone}
+		onclose={() => (windowSheet = null)}
+		onsaved={() => {
+			windowSheet = null;
+			void loadWindows();
+		}}
+	/>
+{/if}
+
 <style>
 	.panel {
 		display: flex;
@@ -619,6 +882,15 @@
 	}
 	.strong {
 		font-weight: 600;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-5);
+	}
+	.alert-mark {
+		margin-top: var(--space-1);
 	}
 	.automation-page :global(.cell-sub) {
 		display: block;

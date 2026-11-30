@@ -49,6 +49,9 @@ vi.mock('#lib/api/mesh.ts', () => ({
 vi.mock('#lib/api/guest.ts', () => ({
 	createGuestLink: vi.fn(async () => ({ url: 'http://x/g', expiresAt: '' }))
 }));
+vi.mock('#lib/api/maintenance.ts', () => ({
+	createWindow: vi.fn(async () => ({ id: 'w1' }))
+}));
 vi.mock('#lib/ui/dialogs.svelte.ts', () => ({
 	confirm: vi.fn(async () => true),
 	prompt: vi.fn(async () => 'NEWID123')
@@ -84,6 +87,8 @@ vi.mock('../../src/lib/devices/ask.svelte.ts', () => ({
 		if (kind === 'guest-link')
 			await props.create!({ peer_ids: ['a'], ttl_minutes: 60, view_only: true, label: '' });
 		if (kind === 'mesh-command') await props.run!('whoami', true);
+		if (kind === 'maintenance')
+			await props.start!({ devices: ['a'], minutes: 60, name: 'Patch', note: '', source: 'devices' });
 		if (kind in answers) return answers[kind];
 		return defaults[kind] ?? true;
 	})
@@ -93,6 +98,7 @@ import * as devicesApi from '#lib/api/devices.ts';
 import * as targetsApi from '#lib/api/remoteTargets.ts';
 import * as meshApi from '#lib/api/mesh.ts';
 import * as guestApi from '#lib/api/guest.ts';
+import * as maintenanceApi from '#lib/api/maintenance.ts';
 import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 import { goto } from '$app/navigation';
 import { dismissAll, toasts } from '#lib/ui/toasts.svelte.ts';
@@ -470,7 +476,7 @@ describe('row menu', () => {
 		navigated.length = 0;
 		as('device.view', 'org.manage_devices');
 		const neodesk = (over: Partial<act.DeviceLike> = {}) => dev({ device_type: 'neodesk', ...over });
-		expect(ids(neodesk())).toEqual(['details', 'run-task']);
+		expect(ids(neodesk())).toEqual(['details', 'run-task', 'maintenance']);
 		for (const type of ['neodesk-support', 'rustdesk', 'mesh_agent', 'mobile'])
 			expect(ids(dev({ device_type: type }))).not.toContain('run-task');
 		expect(ids(neodesk({ banned: true }))).not.toContain('run-task');
@@ -480,6 +486,41 @@ describe('row menu', () => {
 			.find((i) => i.id === 'run-task')!
 			.run();
 		expect(navigated).toEqual(['/fleet?tab=tasks&task_for=123%20456']);
+	});
+
+	test('Start maintenance: org.manage_devices, not for deleted devices or RDP/VNC targets', async () => {
+		as('device.view', 'org.manage_devices');
+		expect(ids(dev({ device_type: 'rustdesk' }))).toContain('maintenance');
+		expect(ids(dev({ soft_deleted: true }))).not.toContain('maintenance');
+		expect(ids(dev({ remote_target: true }))).not.toContain('maintenance');
+		vi.mocked(maintenanceApi.createWindow).mockClear();
+		await act
+			.deviceMenu(dev())
+			.flat()
+			.find((i) => i.id === 'maintenance')!
+			.run();
+		expect(vi.mocked(ask).mock.lastCall?.[0]).toBe('maintenance');
+		expect(maintenanceApi.createWindow).toHaveBeenCalledWith({
+			devices: ['a'],
+			minutes: 60,
+			name: 'Patch',
+			note: '',
+			source: 'devices'
+		});
+		// Several selected devices go to one dialog, without the deleted ones
+		await expect(
+			act.startMaintenance([dev({ id: 'a' }), dev({ id: 'b', soft_deleted: true })])
+		).resolves.toBe(true);
+		const props = vi.mocked(ask).mock.lastCall?.[1] as { devices: act.DeviceLike[] };
+		expect(props.devices.map((d) => d.id)).toEqual(['a']);
+	});
+
+	test('no Start maintenance without org.manage_devices', async () => {
+		as('device.view', 'device.edit');
+		expect(ids(dev())).not.toContain('maintenance');
+		vi.mocked(ask).mockClear();
+		await expect(act.startMaintenance([dev()])).resolves.toBe(false);
+		expect(ask).not.toHaveBeenCalled();
 	});
 
 	test('no Create task without fleet rights', async () => {

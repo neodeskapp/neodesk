@@ -10,6 +10,11 @@
   (deviceChanges), and on "Show deleted". Status changes arrive on
   /ws/device-status and are merged into the list in batches.
 
+  Maintenance: GET /api/maintenance/devices with each load says which
+  devices a maintenance window holds now; those rows get an icon whose
+  tooltip names the window and until when. Start maintenance (selected
+  devices, or a row's menu) opens a dialog for a window from now.
+
   URL: ?open=<id> opens the panel and follows the open device (lib/devices/url.ts);
   ?search= fills the search; ?status=online|offline|banned|mesh_agent picks the status filter.
 -->
@@ -30,8 +35,10 @@
 		type DeviceGroup,
 		type Folder
 	} from '#lib/api/devices.ts';
+	import { heldDevices, type HeldDevices } from '#lib/api/maintenance.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { heldFor, heldText } from '#lib/maintenance/model.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
 	import { deviceChanges, deviceMenu, devicesChanged } from '#lib/devices/actions.svelte.ts';
 	import { preloadDialogs } from '#lib/devices/ask.svelte.ts';
@@ -58,6 +65,8 @@
 	import { poll, socket } from '#lib/state/live.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import Tip from '#lib/ui/Tip.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import ColumnChooser from '#lib/ui/ColumnChooser.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
@@ -148,6 +157,16 @@
 	}
 
 	const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
+
+	/** The devices a maintenance window holds now; null until known or when the server has none */
+	let maintenanceHeld = $state.raw<HeldDevices | null>(null);
+	const loadHeld = () =>
+		quiet(
+			heldDevices().then(
+				(h) => (maintenanceHeld = h),
+				() => (maintenanceHeld = null)
+			)
+		);
 	/** Pushes held while live updates are paused: the list stays as it is until shown */
 	const held = new HeldPushes(loadDevices);
 	let listEl = $state<HTMLElement | null>(null);
@@ -157,6 +176,8 @@
 
 	// The list: now, every 60 s while the tab is visible, once when it is shown again
 	$effect(() => poll(loadDevices, { every: 60_000 }));
+	// Which devices are in maintenance, as often
+	$effect(() => poll(loadHeld, { every: 60_000 }));
 	// What filters and menus need, in parallel with the list
 	// The folder and group list is drawn once both have answered (or failed),
 	// so the groups don't move down when the folders arrive
@@ -177,6 +198,7 @@
 		untrack(() => {
 			void quiet(loadDevices());
 			void loadTags();
+			void loadHeld();
 		});
 	});
 
@@ -483,7 +505,8 @@
 	const canEdit = $derived(can('device.edit'));
 	const canDelete = $derived(can('device.delete'));
 	const canGuest = $derived(can('guest.create'));
-	const selectable = $derived(canEdit || canDelete || canGuest);
+	const canMaintenance = $derived(act.may.maintenance({ id: '' }));
+	const selectable = $derived(canEdit || canDelete || canGuest || canMaintenance);
 	const selected = $derived(selection.size ? filtered.filter((d) => selection.has(d.id)) : []);
 	const selectedLive = $derived(selected.filter((d) => !d.soft_deleted && !d.remote_target));
 
@@ -696,7 +719,11 @@
 
 {#snippet nameCell(d: Device)}<span class="device-name">{deviceName(d) || '–'}</span>{#if d.soft_deleted}<span
 			class="row-note">{t('devices.deleted_badge')}</span
-		>{/if}{/snippet}
+		>{:else}{@const h = heldFor(d.id, maintenanceHeld)}{#if h}<Tip
+				text={heldText(h, t)}
+				class="maintenance-mark"
+				><Icon name="build" /><span class="sr-only">{t('maintenance.in_maintenance')}</span></Tip
+			>{/if}{/if}{/snippet}
 
 <!-- An empty server: where the first computers come from (Managed mode holds new ones under Join requests) -->
 {#snippet firstSteps()}
@@ -859,6 +886,15 @@
 									disabled={!selectedLive.length}
 									onclick={() => bulk(act.chooseFolder)}
 									>{tf('devices.move_to_folder', 'Move to folder')}</Button
+								>
+							{/if}
+							{#if canMaintenance}
+								<Button
+									class="bulk-maintenance"
+									size="sm"
+									icon="build"
+									disabled={!selectedLive.length}
+									onclick={() => bulk(act.startMaintenance)}>{t('maintenance.start_action')}</Button
 								>
 							{/if}
 							{#if canGuest}
@@ -1147,6 +1183,15 @@
 		color: var(--text-muted);
 		font-size: var(--text-sm);
 		font-weight: 400;
+	}
+	.devices-page :global(.maintenance-mark) {
+		display: inline-flex;
+		margin-inline-start: var(--space-2);
+		vertical-align: middle;
+		color: var(--warning);
+	}
+	.devices-page :global(.maintenance-mark .material-icons) {
+		font-size: 18px;
 	}
 	.tags-cell {
 		display: block;

@@ -21,6 +21,7 @@
 	import PortRelaySheet from './dialogs/PortRelaySheet.svelte';
 	import DevicePasswordSheet from './dialogs/DevicePasswordSheet.svelte';
 	import ShellUserDialog from './dialogs/ShellUserDialog.svelte';
+	import MaintenanceDialog from './dialogs/MaintenanceDialog.svelte';
 </script>
 
 {#each askRequests.items as r (r.id)}
@@ -58,5 +59,7 @@
 		<DevicePasswordSheet {...r.props} settle={r.settle} />
 	{:else if r.kind === 'shell-user'}
 		<ShellUserDialog {...r.props} settle={r.settle} />
+	{:else if r.kind === 'maintenance'}
+		<MaintenanceDialog {...r.props} settle={r.settle} />
 	{/if}
 {/each}

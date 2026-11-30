@@ -91,12 +91,30 @@ export const Alert = v.looseObject({
 	triggered_at: Str,
 	acknowledged: Bool,
 	acknowledged_by: Str,
-	acknowledged_at: Str
+	acknowledged_at: Str,
+	/** The maintenance window that held the alert instead of sending it */
+	held_by: Str,
+	held_window_id: Str,
+	/** Recorded in its rule's quiet hours, not sent */
+	quiet: Bool
 });
 export type Alert = v.InferOutput<typeof Alert>;
 
-export async function listAlerts(severity: string, signal?: AbortSignal): Promise<Alert[]> {
-	return api(listIn(Alert, 'alerts', 'data'), '/api/automation/alerts', { query: { severity }, signal });
+/**
+ * The query of the alert list. The server leaves out the alerts a
+ * maintenance window held unless held=include.
+ */
+export function alertsQuery(severity: string, showHeld = false): Record<string, string> {
+	const query: Record<string, string> = { severity };
+	if (showHeld) query.held = 'include';
+	return query;
+}
+
+export async function listAlerts(severity: string, showHeld = false, signal?: AbortSignal): Promise<Alert[]> {
+	return api(listIn(Alert, 'alerts', 'data'), '/api/automation/alerts', {
+		query: alertsQuery(severity, showHeld),
+		signal
+	});
 }
 
 export async function acknowledgeAlert(id: string): Promise<void> {
