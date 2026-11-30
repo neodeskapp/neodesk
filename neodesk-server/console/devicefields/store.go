@@ -561,44 +561,13 @@ type Stored struct {
 // nil reads every device. The answer maps device, then field id.
 func (s *Service) StoredValues(ctx context.Context, fields []*Field, deviceIDs []string) (map[string]map[int64]Stored, error) {
 	out := map[string]map[int64]Stored{}
-	if len(fields) == 0 || (deviceIDs != nil && len(deviceIDs) == 0) {
-		return out, nil
-	}
-	ids := make([]any, 0, len(fields))
-	for _, f := range fields {
-		ids = append(ids, f.ID)
-	}
-	query := `SELECT device_id, field_id, value, updated_ms, updated_by_id FROM device_field_values WHERE field_id IN (` + placeholders(len(ids)) + `)`
-	args := ids
-	var want map[string]bool
-	if deviceIDs != nil {
-		if len(deviceIDs) <= 500 {
-			query += ` AND device_id IN (` + placeholders(len(deviceIDs)) + `)`
-			for _, d := range deviceIDs {
-				args = append(args, d)
-			}
-		} else {
-			want = make(map[string]bool, len(deviceIDs))
-			for _, d := range deviceIDs {
-				want[d] = true
-			}
-		}
-	}
-	rows, err := s.db.Query(ctx, query, args...)
-	if err != nil {
-		return nil, fmt.Errorf("device fields: read values: %w", err)
-	}
-	defer rows.Close()
-	for rows.Next() {
+	err := s.readValues(ctx, `device_id, field_id, value, updated_ms, updated_by_id`, fields, deviceIDs, func(rows *sql.Rows) (string, error) {
 		var device string
 		var field int64
 		var v Stored
 		var by sql.NullInt64
 		if err := rows.Scan(&device, &field, &v.Value, &v.UpdatedMS, &by); err != nil {
-			return nil, fmt.Errorf("device fields: read values: %w", err)
-		}
-		if want != nil && !want[device] {
-			continue
+			return "", err
 		}
 		v.UpdatedBy = by.Int64
 		m := out[device]
@@ -607,8 +576,92 @@ func (s *Service) StoredValues(ctx context.Context, fields []*Field, deviceIDs [
 			out[device] = m
 		}
 		m[field] = v
+		return device, nil
+	}, func(device string) { delete(out, device) })
+	return out, err
+}
+
+// storedText reads the stored values of fields for devices as text, by
+// device and then field id: StoredValues without who changed them when.
+func (s *Service) storedText(ctx context.Context, fields []*Field, deviceIDs []string) (map[string]map[int64]string, error) {
+	out := make(map[string]map[int64]string, len(deviceIDs))
+	err := s.readValues(ctx, `device_id, field_id, value`, fields, deviceIDs, func(rows *sql.Rows) (string, error) {
+		var device, value string
+		var field int64
+		if err := rows.Scan(&device, &field, &value); err != nil {
+			return "", err
+		}
+		m := out[device]
+		if m == nil {
+			m = make(map[int64]string, len(fields))
+			out[device] = m
+		}
+		m[field] = value
+		return device, nil
+	}, func(device string) { delete(out, device) })
+	return out, err
+}
+
+// Reading the values of a list of devices: up to inBatch device ids go
+// into one query, a longer list into several; a list of more than
+// readAll ids reads every value of the fields and keeps those of the
+// devices of the list (one scan is quicker then than many lookups).
+const (
+	inBatch = 500
+	readAll = 4000
+)
+
+// readValues runs scan on every row of device_field_values (the columns
+// given) of fields and deviceIDs (nil for every device). scan returns the
+// row's device; forget takes out what scan kept of a device that a read
+// of every value found but the list doesn't name.
+func (s *Service) readValues(ctx context.Context, columns string, fields []*Field, deviceIDs []string, scan func(*sql.Rows) (string, error), forget func(string)) error {
+	if len(fields) == 0 || (deviceIDs != nil && len(deviceIDs) == 0) {
+		return nil
 	}
-	return out, rows.Err()
+	fieldIDs := make([]any, 0, len(fields))
+	for _, f := range fields {
+		fieldIDs = append(fieldIDs, f.ID)
+	}
+	base := `SELECT ` + columns + ` FROM device_field_values WHERE field_id IN (` + placeholders(len(fieldIDs)) + `)`
+	run := func(query string, args []any, want map[string]bool) error {
+		rows, err := s.db.Query(ctx, query, args...)
+		if err != nil {
+			return fmt.Errorf("device fields: read values: %w", err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			device, err := scan(rows)
+			if err != nil {
+				return fmt.Errorf("device fields: read values: %w", err)
+			}
+			if want != nil && !want[device] {
+				forget(device)
+			}
+		}
+		return rows.Err()
+	}
+	if deviceIDs == nil {
+		return run(base, fieldIDs, nil)
+	}
+	if len(deviceIDs) > readAll {
+		want := make(map[string]bool, len(deviceIDs))
+		for _, d := range deviceIDs {
+			want[d] = true
+		}
+		return run(base, fieldIDs, want)
+	}
+	for start := 0; start < len(deviceIDs); start += inBatch {
+		batch := deviceIDs[start:min(start+inBatch, len(deviceIDs))]
+		args := append(make([]any, 0, len(fieldIDs)+len(batch)), fieldIDs...)
+		for _, d := range batch {
+			args = append(args, d)
+		}
+		if err := run(base+` AND device_id IN (`+placeholders(len(batch))+`)`, args, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Values are the values of the fields the viewer sees for devices, by
@@ -631,7 +684,7 @@ func (s *Service) values(ctx context.Context, v *Viewer, deviceIDs []string, org
 	if len(fields) == 0 {
 		return out, fields, nil
 	}
-	stored, err := s.StoredValues(ctx, fields, deviceIDs)
+	stored, err := s.storedText(ctx, fields, deviceIDs)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -648,11 +701,11 @@ func (s *Service) values(ctx context.Context, v *Viewer, deviceIDs []string, org
 			}
 			value := f.stored
 			if sv, ok := row[f.ID]; ok {
-				value = sv.Value
+				value = sv
 			}
 			if shown := f.Value(value); shown != nil || (orgNulls && f.OrgID != "") {
 				if m == nil {
-					m = map[string]any{}
+					m = make(map[string]any, len(fields))
 				}
 				m[f.Key] = shown
 			}

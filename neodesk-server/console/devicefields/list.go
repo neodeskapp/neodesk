@@ -1,6 +1,7 @@
 package devicefields
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"math"
@@ -133,6 +134,8 @@ type sortKey struct {
 	num   float64
 	text  string
 	empty bool
+	// coll is text's collation key (SortByValue)
+	coll []byte
 }
 
 func (f *Field) sortKey(value any) sortKey {
@@ -185,10 +188,18 @@ func (f *Field) sortKey(value any) sortKey {
 // values keep their order.
 func (f *Field) SortByValue(ids []string, values map[string]map[string]any, descending bool) {
 	keys := make(map[string]sortKey, len(ids))
-	for _, id := range ids {
-		keys[id] = f.sortKey(values[id][f.Key])
-	}
+	// Text compares by collation keys, made once per value: comparing
+	// with the collator itself makes the keys again on every comparison
 	order := collate.New(language.English, collate.Numeric, collate.IgnoreCase)
+	var buf collate.Buffer
+	for _, id := range ids {
+		k := f.sortKey(values[id][f.Key])
+		if f.textual() && !k.empty {
+			k.coll = append([]byte(nil), order.KeyFromString(&buf, k.text)...)
+			buf.Reset()
+		}
+		keys[id] = k
+	}
 	sort.SliceStable(ids, func(i, j int) bool {
 		a, b := keys[ids[i]], keys[ids[j]]
 		if a.empty || b.empty {
@@ -196,7 +207,7 @@ func (f *Field) SortByValue(ids []string, values map[string]map[string]any, desc
 		}
 		var c int
 		if f.textual() {
-			c = order.CompareString(a.text, b.text)
+			c = bytes.Compare(a.coll, b.coll)
 		} else if a.num < b.num {
 			c = -1
 		} else if a.num > b.num {
