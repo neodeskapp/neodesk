@@ -1,8 +1,8 @@
 <!--
   Settings (/settings). Each tab is a sub-page: ?tab=general (or none),
   auth, ldap, sso, joining, branding (Appearance), brand (Branding), email,
-  time, meshcentral, quicksupport, recordings, integrations, listed in
-  the sidebar; an unknown tab is General. Directory (LDAP), Single sign-on,
+  time, meshcentral, quicksupport, recordings, integrations,
+  device-fields, listed in the sidebar; an unknown tab is General. Directory (LDAP), Single sign-on,
   Joining, Email, Time, MeshCentral, Quick support and Integrations need server.config; anyone else who
   opens one gets one sentence. Backup, Updates and Advanced are pages of the Server section
   now (/server/...); their old addresses lead there (lib/redirects.ts).
@@ -79,7 +79,8 @@
 		meshcentral: () => import('#lib/settings/tabs/MeshCentralTab.svelte'),
 		quicksupport: () => import('#lib/settings/tabs/QuickSupportTab.svelte'),
 		recordings: () => import('#lib/settings/tabs/RecordingsTab.svelte'),
-		integrations: () => import('#lib/settings/tabs/IntegrationsTab.svelte')
+		integrations: () => import('#lib/settings/tabs/IntegrationsTab.svelte'),
+		'device-fields': () => import('#lib/settings/tabs/DeviceFieldsTab.svelte')
 	};
 
 	/** Bumped by Retry when a tab's code could not be loaded */

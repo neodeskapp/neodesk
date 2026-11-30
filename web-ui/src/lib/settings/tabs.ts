@@ -27,7 +27,8 @@ export const TABS = [
 	'meshcentral',
 	'quicksupport',
 	'recordings',
-	'integrations'
+	'integrations',
+	'device-fields'
 ] as const;
 export type TabId = (typeof TABS)[number];
 
@@ -62,7 +63,8 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
 	meshcentral: 'nav.meshcentral',
 	quicksupport: 'settings.tab_quicksupport',
 	recordings: 'recordings.title',
-	integrations: 'integrations.title'
+	integrations: 'integrations.title',
+	'device-fields': 'customfields.tab_title'
 };
 
 /**
@@ -122,6 +124,7 @@ export function tabDescKey(tab: TabId, canServerConfig: boolean): string {
 	if (tab === 'auth')
 		return canServerConfig ? 'settings.page.auth_rules_desc' : 'settings.page.auth_desc_viewer';
 	if (tab === 'integrations') return 'integrations.description';
+	if (tab === 'device-fields') return 'customfields.tab_desc';
 	return `settings.page.${tab}_desc`;
 }
 
