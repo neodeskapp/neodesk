@@ -265,3 +265,42 @@ func TestCustomRoleTakesLegalHold(t *testing.T) {
 		t.Errorf("global admin gave a role with recording.hold: %d %s", res.status, res.body)
 	}
 }
+
+// TestCustomRoleTakesPersonalData: user.personal_data, which only the
+// super admins hold by default, can be given to a custom role. The role
+// then gets past the permission check of the personal data routes, a role
+// without it is refused, and a Global admin, which lacks it, can neither
+// make such a role nor give one.
+func TestCustomRoleTakesPersonalData(t *testing.T) {
+	w, _ := roleWorld(t)
+	admin := w.agent().signIn("super_admin")
+	if res := admin.get("/api/panel/roles"); res.status != 200 || !strings.Contains(res.body, `"user.personal_data"`) {
+		t.Fatalf("the role list doesn't offer user.personal_data: %d %s", res.status, res.body)
+	}
+	officer := createRole(t, admin, `{"label":"Privacy officer","permissions":["user.view","user.personal_data"]}`)
+	viewer := createRole(t, admin, `{"label":"People viewer","permissions":["user.view"]}`)
+	for role, want := range map[string]bool{officer: true, viewer: false, "global_admin": false} {
+		got, err := w.s.Deps().Access.RoleHasEffectivePermission(context.Background(), role, "user.personal_data")
+		if err != nil || got != want {
+			t.Errorf("%s has user.personal_data: %v %v, want %v", role, got, err, want)
+		}
+	}
+
+	// The check asks for user.personal_data before it looks for the
+	// account: the officer gets to the lookup, the viewer is refused
+	if res := w.account(44, officer).get("/api/users/999999/personal-data"); res.status != 404 {
+		t.Errorf("officer: %d %s, want 404", res.status, res.body)
+	}
+	if res := w.account(45, viewer).get("/api/users/999999/personal-data"); res.status != 403 {
+		t.Errorf("viewer: %d %s, want 403", res.status, res.body)
+	}
+
+	global := w.agent().signIn("global_admin")
+	if res := global.post("/api/panel/roles", `{"label":"Mine","permissions":["user.view","user.personal_data"]}`); res.status == 200 {
+		t.Errorf("global admin made a role with user.personal_data: %s", res.body)
+	}
+	res := global.post("/api/users", `{"username":"officer1","password":"long-enough-1","role":"`+officer+`"}`)
+	if res.status != 403 {
+		t.Errorf("global admin gave a role with user.personal_data: %d %s", res.status, res.body)
+	}
+}
