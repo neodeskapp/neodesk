@@ -90,6 +90,18 @@ func (h *Hub) mailWaiting(ctx context.Context, mailer waitMailer, server string,
 		return err
 	}
 	for _, c := range due {
+		// The channels first: a mail server that refuses the mail must not
+		// keep them from hearing of the wait. The event carries the wait's
+		// key, so a round that is tried again tells them once.
+		if hook := h.onWaiting.Load(); hook != nil {
+			preview := ""
+			if settings.MailPreview {
+				if msg, err := st.Get(ctx, c.LastMessageID); err == nil && msg.From.Kind == chatstore.KindDevice && !msg.Deleted() {
+					preview = cutChars(strings.Join(strings.Fields(msg.Text), " "), mailPreview)
+				}
+			}
+			hook.fn(ctx, c, preview)
+		}
 		to, err := h.waitRecipients(ctx, c)
 		if err != nil {
 			return err
@@ -112,15 +124,6 @@ func (h *Hub) mailWaiting(ctx context.Context, mailer waitMailer, server string,
 			if _, err := mailer.SendEmail(ctx, mail.Email{To: []string{a.Email}, Mail: m}); err != nil {
 				return err
 			}
-		}
-		if hook := h.onWaiting.Load(); hook != nil {
-			preview := ""
-			if settings.MailPreview {
-				if msg, err := st.Get(ctx, c.LastMessageID); err == nil && msg.From.Kind == chatstore.KindDevice && !msg.Deleted() {
-					preview = cutChars(strings.Join(strings.Fields(msg.Text), " "), mailPreview)
-				}
-			}
-			hook.fn(ctx, c, preview)
 		}
 		// One mail per wait, also when nobody could be told
 		if err := st.MarkMailed(ctx, c.ID); err != nil {

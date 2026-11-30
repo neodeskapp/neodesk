@@ -12158,7 +12158,8 @@
       "time_zone_default": "De tijdzone van de server",
       "time_zone_hint": "Tijden in de berichten staan in deze tijdzone.",
       "title": "Meldingskanalen",
-      "where": "Waar plaatsen"
+      "where": "Waar plaatsen",
+      "events_none": "Alleen wat meldingsregels en workflowstappen ernaar sturen"
     }
   },
   "integrations": {

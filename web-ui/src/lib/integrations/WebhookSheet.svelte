@@ -235,7 +235,10 @@
 				</div>
 			{:else}
 				<p class="section-hint">
-					{tf('webhooks.secret_made', 'The server makes the signing secret and shows it once, after Add.')}
+					{tf(
+						'webhooks.secret_made',
+						'The server makes the signing secret and shows it once, after you add the webhook.'
+					)}
 				</p>
 			{/if}
 			<Checkbox

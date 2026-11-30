@@ -12164,7 +12164,8 @@
       "time_zone_default": "Serverns tidszon",
       "time_zone_hint": "Tider i meddelandena anges i den här tidszonen.",
       "title": "Aviseringskanaler",
-      "where": "Vart det ska skickas"
+      "where": "Vart det ska skickas",
+      "events_none": "Bara det som larmregler och arbetsflödessteg skickar till den"
     }
   },
   "integrations": {

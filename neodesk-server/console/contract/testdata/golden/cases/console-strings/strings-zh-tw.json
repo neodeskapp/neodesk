@@ -1730,6 +1730,7 @@
        "events_hint": "此處勾選的每個事件都會向該管道傳送一則訊息。快速選擇可一鍵勾選一組事件。",
        "events_more_many": "及另外 {count} 個",
        "events_more_one": "及另外 {count} 個",
+       "events_none": "僅接收警示規則和工作流程步驟傳送的內容",
        "field_access_token": "存取權杖",
        "field_api_token": "API 權杖",
        "field_app_token_gotify": "應用程式權杖",

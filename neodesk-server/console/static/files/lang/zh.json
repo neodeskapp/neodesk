@@ -12158,7 +12158,8 @@
       "time_zone_default": "服务器时区",
       "time_zone_hint": "消息中的时间按此时区显示。",
       "title": "通知渠道",
-      "where": "发送目标"
+      "where": "发送目标",
+      "events_none": "仅接收警报规则和工作流步骤发送的内容"
     }
   },
   "integrations": {

@@ -12164,7 +12164,8 @@
       "time_zone_default": "Serverens tidszone",
       "time_zone_hint": "Tidspunkter i beskederne angives i denne tidszone.",
       "title": "Notifikationskanaler",
-      "where": "Hvor der skal sendes til"
+      "where": "Hvor der skal sendes til",
+      "events_none": "Kun det, som alarmregler og workflow-trin sender til den"
     }
   },
   "integrations": {

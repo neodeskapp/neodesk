@@ -12164,7 +12164,8 @@
       "time_zone_default": "A szerver időzónája",
       "time_zone_hint": "Az üzenetekben szereplő időpontok ebben az időzónában jelennek meg.",
       "title": "Értesítési csatornák",
-      "where": "Hová küldje"
+      "where": "Hová küldje",
+      "events_none": "Csak az, amit a riasztási szabályok és a munkafolyamat-lépések küldenek neki"
     }
   },
   "integrations": {

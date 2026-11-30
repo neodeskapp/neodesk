@@ -12158,7 +12158,8 @@
             "time_zone_default": "The server’s time zone",
             "time_zone_hint": "Times in the messages are given in this time zone.",
             "title": "Notification channels",
-            "where": "Where to post"
+            "where": "Where to post",
+            "events_none": "Only what alert rules and workflow steps send to it"
         }
     },
     "integrations": {
@@ -12286,7 +12287,7 @@
         "secret_docs": "How to check the signature",
         "secret_kept": "The signing secret is stored encrypted and was shown once. Make a new one if it got lost or leaked; the old one stops working then.",
         "secret_label": "Signing secret of {name}",
-        "secret_made": "The server makes the signing secret and shows it once, after Add.",
+        "secret_made": "The server makes the signing secret and shows it once, after you add the webhook.",
         "secret_once": "This is the only time the secret is shown. Copy it now and give it to the receiving system.",
         "secret_title_new": "Webhook added: copy its signing secret",
         "secret_title_rotated": "New signing secret",
