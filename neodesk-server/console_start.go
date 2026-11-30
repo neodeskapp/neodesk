@@ -129,6 +129,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetDevicePasswordEvents(func(e api.DevicePasswordEvent) {
 		srv.DevicePasswordEvent(e.Actor, e.DeviceID, e.Action, e.Details, e.IP)
 	})
+	// A computer that joins with an enrollment token gets the token's
+	// device field presets, which the console keeps
+	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
+		srv.ApplyEnrollmentPresets(e.TokenID, e.TokenName, e.DeviceID, e.OrgID)
+	})
 	// The desktop sign-in through the console sends the app to the
 	// console's page (DECISIONS A276)
 	if mail := srv.Deps().Mail; mail != nil {
@@ -139,6 +144,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
+		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetDeviceChat(nil)
 		apiSrv.SetOutsideHandler(nil)
 		setAPIProxy(apiSrv.ListenerHandler())

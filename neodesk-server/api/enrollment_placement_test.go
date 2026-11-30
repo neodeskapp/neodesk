@@ -24,6 +24,8 @@ type placementFixture struct {
 	org           string
 	folderStore   db.PanelGroupStore
 	createdTokens int
+	// sdb is the database as the console opens it
+	sdb *store.DB
 }
 
 func placementStores(t *testing.T, mode string, test func(t *testing.T, f *placementFixture)) {
@@ -46,7 +48,7 @@ func placementStores(t *testing.T, mode string, test func(t *testing.T, f *place
 		if err := database.CreateOrganization(org); err != nil {
 			t.Fatal(err)
 		}
-		test(t, &placementFixture{srv: srv, lab: lab.ID, office: office.ID, org: org.ID, folderStore: folders})
+		test(t, &placementFixture{srv: srv, lab: lab.ID, office: office.ID, org: org.ID, folderStore: folders, sdb: sdb})
 	})
 }
 

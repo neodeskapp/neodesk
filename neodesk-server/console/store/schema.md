@@ -12,8 +12,9 @@ look in JSON as it did from Node.
 
 ## What Migrate does
 
-- It creates the 55 tables and their indexes when they are missing, from the
-  files in `schema/sqlite` and `schema/postgres` (one file per table).
+- It creates the 60 tables and their indexes when they are missing, from the
+  files in `schema/sqlite` and `schema/postgres` (one file per table): the
+  55 tables of Node and the 5 the Go console added (see below).
   `panel_sessions` is not among them: the session package creates it.
   `agent_templates` is among them since upstream 3.5.264 created it at start
   (before that only the first request of a template route made it, BUGS D11):
@@ -48,7 +49,7 @@ process waits until the first is finished.
 
 Migrate logs through the `logging` package with the component `DB`:
 
-    [DB] Migration: created 55 tables: peer, device_inventory, ...
+    [DB] Migration: created 60 tables: peer, device_inventory, ...
     [DB] Migration: added users.first_name
     [DB] Migration: added the default row to user_groups
     [DB] Migration: hashed 3 access tokens
@@ -198,6 +199,35 @@ after `create user_dashboards` in both orders (package
 
 None of them has a foreign key, so a restore can fill them in any order;
 the alert rules' routes delete a rule's snoozes and quiet hours with it.
+
+The device field tables are not in Node either. Their steps
+`create device_field_defs`, `create device_field_values` and
+`create device_field_presets` come after the `maintenance_` tables, last in
+both orders (package `console/devicefields`):
+
+- `device_field_defs` holds the fields an admin defines for devices: a key,
+  a label, a type, the default value in its stored form, the flags
+  `required`, `restricted`, `personal` and `multiple`, a choice field's
+  list as JSON with stable ids (`next_choice` is the next id), the
+  position, and `org_id` (`''` for a field of the whole server). The key
+  is unique per organization (`UNIQUE (org_id, field_key)`); the package
+  keeps a server field's key apart from every organization's.
+- `device_field_values` holds one device's value of one field: `value` in
+  its stored form (text, a number as Go formats it, a date as 2026-12-31,
+  `true`/`false`, a choice as the ids of its values joined by commas) and
+  `value_num` beside it for filters and sorting (the number, a date's days
+  since 1970, 1 or 0, a single choice's id; NULL for text). `updated_by_id`
+  is the account that set it, NULL for the server.
+- `device_field_presets` holds the values an enrollment token presets:
+  `token_id` is the token's id in `device_tokens` (no foreign key, because
+  the signal server may create that table after the console), `value` the
+  stored form. A computer that joins with the token gets each preset for a
+  field that has no value on it yet; a field of an organization only from
+  a token of that organization.
+
+Values and presets go with their field (`ON DELETE CASCADE`, and the
+package deletes them itself, since SQLite enforces foreign keys only with
+the pragma).
 
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them:
@@ -394,7 +424,8 @@ PostgreSQL; `users.totp_secret` is `NOT NULL` in Go's PostgreSQL shape.
 - Node logged only some added columns. Migrate logs every change.
 - `access_tokens.token_kind` is not in Node (BUGS RV1), nor are `users.disabled`
   (L107), `audit_log.target_user_id` with its index, and the tables
-  `user_preferences` and `user_dashboards` and the `maintenance_` tables.
+  `user_preferences` and `user_dashboards` the `maintenance_` tables, and `device_field_defs`,
+  `device_field_values` and `device_field_presets`.
 - Access tokens are kept as their hash only: Migrate rewrites `token` of
   every row that holds the token itself (BUGS RV128).
 - The scheduled backup's network share login (`scheduled_backup_smb` in

@@ -391,6 +391,9 @@ func (s *Service) Update(ctx context.Context, id int64, in Input) (*Change, erro
 		if err != nil {
 			return err
 		}
+		if err := convertPresets(ctx, tx, before, &after); err != nil {
+			return err
+		}
 		after.UpdatedMS = s.nowMS()
 		choices, _ := json.Marshal(after.Choices)
 		if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET label = ?, type = ?, help = ?, default_value = ?, required = ?, restricted = ?, personal = ?, multiple = ?,
@@ -460,6 +463,52 @@ func convertValues(ctx context.Context, tx *store.Tx, before, after *Field) (int
 	return len(rewrites), nil
 }
 
+// convertPresets rewrites the presets of enrollment tokens for a field
+// whose type, list or number of values changed: a preset that fits the
+// new field takes its stored form, one that doesn't fit goes (presets
+// don't hold a change back the way values do).
+func convertPresets(ctx context.Context, tx *store.Tx, before, after *Field) error {
+	if !needsCheck(before, after) {
+		return nil
+	}
+	rows, err := tx.Query(ctx, `SELECT token_id, value FROM device_field_presets WHERE field_id = ?`, before.ID)
+	if err != nil {
+		return err
+	}
+	type rewrite struct {
+		token int64
+		p     Parsed
+		ok    bool
+	}
+	var rewrites []rewrite
+	for rows.Next() {
+		var token int64
+		var stored string
+		if err := rows.Scan(&token, &stored); err != nil {
+			rows.Close()
+			return err
+		}
+		p, ok := after.fits(before, stored)
+		rewrites = append(rewrites, rewrite{token, p, ok && !p.Empty})
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, w := range rewrites {
+		if !w.ok {
+			if _, err := tx.Exec(ctx, `DELETE FROM device_field_presets WHERE field_id = ? AND token_id = ?`, before.ID, w.token); err != nil {
+				return err
+			}
+			continue
+		}
+		if _, err := tx.Exec(ctx, `UPDATE device_field_presets SET value = ? WHERE field_id = ? AND token_id = ?`, w.p.Stored, before.ID, w.token); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // needsCheck reports whether a change of a field can make stored values
 // misfit: another type, one value instead of several, or a value gone
 // from the list.
@@ -491,6 +540,9 @@ func (s *Service) Delete(ctx context.Context, id int64) (*Field, int, error) {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `DELETE FROM device_field_values WHERE field_id = ?`, id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM device_field_presets WHERE field_id = ?`, id); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `DELETE FROM device_field_defs WHERE id = ?`, id)

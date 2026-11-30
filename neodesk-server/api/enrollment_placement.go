@@ -3,7 +3,8 @@ package api
 // Where a device that enrolls with an enrollment token goes. A token can
 // name a folder (device group) and an organization, whose policies then
 // apply to the device (GET /api/peers/{id}/policy finds them through the
-// organization). The registration may name a group of its own (the
+// organization), and preset device field values, which the console keeps
+// and writes (SetEnrollmentPresets). The registration may name a group of its own (the
 // Companion MSI's GROUP property); it counts only next to a token that
 // admitted the device, and the token's own folder wins over it.
 
@@ -75,6 +76,30 @@ func (s *Server) placeEnrolledDevice(tok *db.DeviceToken, deviceID, group string
 			log.Printf("[API] Put %s into organization %s of its enrollment token: %v", deviceID, tok.OrgID, err)
 		}
 	}
+	if fn := s.enrollmentPresets.Load(); fn != nil && tok.ID > 0 {
+		(*fn)(EnrollmentPresets{TokenID: tok.ID, TokenName: tok.Name, DeviceID: deviceID, OrgID: tok.OrgID})
+	}
+}
+
+// EnrollmentPresets names a device that joined with an enrollment token,
+// for the token's device field presets: the token, the device, and the
+// organization the token put it into ("" for none).
+type EnrollmentPresets struct {
+	TokenID   int64
+	TokenName string
+	DeviceID  string
+	OrgID     string
+}
+
+// SetEnrollmentPresets names who gives a device that joined with a token
+// the token's device field presets (the console, which keeps the fields);
+// nil for nobody. It runs before the enrollment answers.
+func (s *Server) SetEnrollmentPresets(fn func(EnrollmentPresets)) {
+	if fn == nil {
+		s.enrollmentPresets.Store(nil)
+		return
+	}
+	s.enrollmentPresets.Store(&fn)
 }
 
 // tokenPlacementOK checks the folder and the organization a token is
