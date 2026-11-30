@@ -7655,7 +7655,7 @@
    "get": {
     "operationId": "deviceGroupsList",
     "summary": "List device groups",
-    "description": "Answers the groups the account may see, without the groups that hold a folder's access list.",
+    "description": "Answers the groups the account may see, without the groups that hold a folder's access list. A field group carries field_filter (the conditions on fields the account sees), field_filter_hidden (how many it doesn't see) and filter_locked; its tag_filter holds only the conditions the account sees.",
     "tags": [
      "device-groups"
     ],
@@ -7710,7 +7710,7 @@
    "post": {
     "operationId": "deviceGroupsSave",
     "summary": "Create a device group, or change one when guid is given",
-    "description": "Without guid it makes a group; with guid it changes that one and keeps a note and team ID the body leaves out. Changing the access lists needs the right to change the group's access. A folder's group can't be changed here.",
+    "description": "Without guid it makes a group; with guid it changes that one and keeps a note and team ID the body leaves out. Changing the access lists needs the right to change the group's access. A folder's group can't be changed here. A field group (source_type field) takes in the devices whose device field values meet its conditions; an account that sees only part of the devices makes no tag or field group.",
     "tags": [
      "device-groups"
     ],
@@ -7744,10 +7744,11 @@
           "type": "string",
           "enum": [
            "manual",
-           "tag"
+           "tag",
+           "field"
           ],
           "default": "manual",
-          "description": "tag makes a group that holds every device with its tag"
+          "description": "tag makes a group that holds every device with its tag, field one that holds every device whose device field values meet field_filter"
          },
          "dynamic": {
           "type": "boolean",
@@ -7777,6 +7778,49 @@
           },
           "description": "GUIDs of the user groups whose members may see the group's devices",
           "maxItems": 100
+         },
+         "field_filter": {
+          "description": "The conditions of a field group: a list of key:op:value (ops eq, contains, min, max; key:empty and key:notempty) or of {key, op, value}, or text with one condition per line. A device joins when it meets every one. Only fields the account sees may be named; a stored filter that names fields the account doesn't see stays and must be sent as the list shows it (else 403 device_field_group_filter_locked).",
+          "oneOf": [
+           {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "object",
+               "properties": {
+                "key": {
+                 "type": "string"
+                },
+                "op": {
+                 "type": "string",
+                 "enum": [
+                  "eq",
+                  "contains",
+                  "min",
+                  "max",
+                  "empty",
+                  "notempty"
+                 ]
+                },
+                "value": {}
+               },
+               "required": [
+                "key",
+                "op"
+               ]
+              }
+             ]
+            }
+           },
+           {
+            "type": "string"
+           }
+          ]
          }
         },
         "required": [
@@ -43336,6 +43380,18 @@
          "to": {
           "type": "string",
           "description": "End of the period: a date (the end of that day in UTC) or an ISO time; none when empty"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 20,
+          "description": "Device fields to add as columns of the device lists, by key (devices and security reports); only fields the account sees, else 400 device_field_unknown_field"
+         },
+         "group_by": {
+          "type": "string",
+          "description": "A device field to group the devices by, by key (devices report)"
          }
         },
         "required": [
@@ -43444,6 +43500,18 @@
          "section": {
           "type": "string",
           "description": "The list in the report's data to export, such as banned_devices or recent_audit"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 20,
+          "description": "Device fields to add as columns of the device lists, by key (devices and security reports); only fields the account sees, else 400 device_field_unknown_field"
+         },
+         "group_by": {
+          "type": "string",
+          "description": "A device field to group the devices by, by key (devices report)"
          }
         },
         "required": [
@@ -43553,6 +43621,18 @@
          "title": {
           "type": "string",
           "description": "The label and time of the report when missing, null or empty"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 20,
+          "description": "Device fields to add as columns of the device lists, by key (devices and security reports); only fields the account sees, else 400 device_field_unknown_field"
+         },
+         "group_by": {
+          "type": "string",
+          "description": "A device field to group the devices by, by key (devices report)"
          }
         },
         "required": [
@@ -44162,6 +44242,18 @@
            "csv"
           ],
           "description": "The attached file; pdf is refused"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 20,
+          "description": "Device fields to add as columns of the device lists, by key (devices and security reports); only fields the account sees, else 400 device_field_unknown_field"
+         },
+         "group_by": {
+          "type": "string",
+          "description": "A device field to group the devices by, by key (devices report)"
          }
         },
         "required": [
@@ -44754,6 +44846,77 @@
     },
     "x-permission": "audit.view",
     "x-command": "neodesk reports trends"
+   }
+  },
+  "/api/reports/device-fields": {
+   "get": {
+    "operationId": "reportsDeviceFields",
+    "summary": "List the device fields a report can show",
+    "description": "The device fields the account sees, which it may pick as report columns and to group by: the server's first, then each organization's. Restricted fields need device.fields_restricted; an organization's fields membership of it or a server-level role. Fields of different organizations can share a key.",
+    "tags": [
+     "reports"
+    ],
+    "x-permission": "audit.view",
+    "x-command": "neodesk reports device-fields",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "fields": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "key": {
+              "type": "string"
+             },
+             "label": {
+              "type": "string"
+             },
+             "type": {
+              "type": "string"
+             },
+             "org_id": {
+              "type": "string"
+             },
+             "restricted": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "key",
+             "label",
+             "type",
+             "org_id",
+             "restricted"
+            ]
+           }
+          },
+          "types": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "The report types that show device fields"
+          },
+          "max_columns": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "fields",
+          "types",
+          "max_columns"
+         ]
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/reports/types": {
