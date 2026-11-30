@@ -616,6 +616,12 @@ func (s *Service) StoredValues(ctx context.Context, fields []*Field, deviceIDs [
 // a stored value has the field's default; a field of an organization only
 // shows on that organization's devices. Empty values are left out.
 func (s *Service) Values(ctx context.Context, v *Viewer, deviceIDs []string) (map[string]map[string]any, []*Field, error) {
+	return s.values(ctx, v, deviceIDs, false)
+}
+
+// values is Values; orgNulls keeps an organization's field without a
+// value as nil on the organization's devices (ListValues).
+func (s *Service) values(ctx context.Context, v *Viewer, deviceIDs []string, orgNulls bool) (map[string]map[string]any, []*Field, error) {
 	all, err := s.Fields(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -644,7 +650,7 @@ func (s *Service) Values(ctx context.Context, v *Viewer, deviceIDs []string) (ma
 			if sv, ok := row[f.ID]; ok {
 				value = sv.Value
 			}
-			if shown := f.Value(value); shown != nil {
+			if shown := f.Value(value); shown != nil || (orgNulls && f.OrgID != "") {
 				if m == nil {
 					m = map[string]any{}
 				}

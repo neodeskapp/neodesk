@@ -3,12 +3,15 @@ package devices
 import (
 	"math"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
 )
@@ -19,16 +22,34 @@ var sortFields = map[string]bool{
 	"os": true, "version": true, "username": true, "note": true,
 }
 
+// fieldSortPrefix starts a sortBy that orders the list by a device field:
+// field.<key>.
+const fieldSortPrefix = "field."
+
 // list answers GET /api/devices: the devices of the server and the remote
 // targets, with their folder and their device groups, those the account
 // may see, filtered and ordered as the query says (search, status,
 // hasNotes, includeDeleted, sortBy, sortOrder; no pages). A parameter the
 // query gives as a list or an object is ignored.
+//
+// Device fields (console/devicefields), for the fields the account sees:
+// each device has "fields", its values by key (left out when the account
+// sees no field; an organization's field without a value is null on the
+// organization's devices). f (repeated, key:op:value) keeps the devices
+// whose values meet every condition, and refuses a key the account
+// doesn't see like one that doesn't exist (400 device_field_unknown_field).
+// sortBy=field.<key> orders by the field's values, devices without one
+// last; a key the account doesn't see is ignored like any unknown sortBy.
+// The search also finds the values of text, long text and link fields.
+// Remote targets have no fields and meet no field condition.
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	filters := goapi.DeviceFilters{SortBy: "last_online", SortOrder: "desc"}
+	fieldSort := ""
 	if s, ok := jsreq.Query(r, "sortBy").(string); ok && sortFields[s] {
 		filters.SortBy = s
+	} else if ok && strings.HasPrefix(s, fieldSortPrefix) && h.d.DeviceFields != nil {
+		fieldSort = strings.TrimPrefix(s, fieldSortPrefix)
 	}
 	if order, ok := jsreq.Query(r, "sortOrder").(string); ok {
 		if lower := jsbind.ToLower(order); lower == "asc" || lower == "desc" {
@@ -40,10 +61,42 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	filters.Status, _ = jsreq.Query(r, "status").(string)
 	filters.HasNotes = jsreq.Query(r, "hasNotes") == "true"
 
+	fields := h.d.DeviceFields
+	var viewer *devicefields.Viewer
+	var conds []devicefields.Condition
+	if fields != nil {
+		viewer = fieldroutes.ViewerOf(h.d, r)
+		var err error
+		if conds, err = devicefields.ParseConditions(r.URL.Query()["f"]); err == nil && len(conds) > 0 {
+			var all []*devicefields.Field
+			if all, err = fields.Fields(ctx); err == nil {
+				err = devicefields.Check(all, viewer, conds)
+			}
+		}
+		if err != nil {
+			fieldroutes.Refuse(h.d, w, r, err)
+			return
+		}
+		if filters.Search != "" {
+			found, err := fields.Search(ctx, viewer, filters.Search)
+			if err != nil {
+				h.serverError(w, r, "Get devices error:", err)
+				return
+			}
+			filters.SearchAlso = func(device *goapi.Object) bool { return found(idText(device)) }
+		}
+	}
+
 	devices, err := h.visible(r, h.backend.GetAllDevices(ctx, filters))
 	if err != nil {
 		h.serverError(w, r, "Get devices error:", err)
 		return
+	}
+	if fields != nil {
+		if devices, err = h.withFields(r, viewer, devices, conds, fieldSort, filters.SortOrder == "desc"); err != nil {
+			fieldroutes.Refuse(h.d, w, r, err)
+			return
+		}
 	}
 	ids := make([]string, len(devices))
 	for i, device := range devices {
@@ -64,6 +117,61 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	answer(w, r, http.StatusOK, devicesAnswer{Success: true, Data: deviceList{Devices: devices, Total: len(devices)}})
+}
+
+// withFields keeps the devices whose field values meet conds, gives each
+// its values ("fields", when the viewer sees any field) and orders them by
+// the field sortKey when it names one the viewer sees.
+func (h *handlers) withFields(r *http.Request, v *devicefields.Viewer, devices []*goapi.Object, conds []devicefields.Condition, sortKey string, descending bool) ([]*goapi.Object, error) {
+	ctx := r.Context()
+	byID := make(map[string]*goapi.Object, len(devices))
+	ids := make([]string, 0, len(devices))
+	for _, device := range devices {
+		id := idText(device)
+		byID[id] = device
+		if !devicefields.Fieldless(id) {
+			ids = append(ids, id)
+		}
+	}
+	if len(conds) > 0 {
+		kept, err := h.d.DeviceFields.Match(ctx, v, conds, ids)
+		if err != nil {
+			return nil, err
+		}
+		ids = kept
+		devices = make([]*goapi.Object, len(ids))
+		for i, id := range ids {
+			devices[i] = byID[id]
+		}
+	}
+	values, visible, err := h.d.DeviceFields.ListValues(ctx, v, ids)
+	if err != nil {
+		return nil, err
+	}
+	if len(visible) == 0 {
+		return devices, nil
+	}
+	for _, device := range devices {
+		m := values[idText(device)]
+		if m == nil {
+			m = map[string]any{}
+		}
+		device.Set("fields", m)
+	}
+	f := devicefields.ByKey(visible, sortKey)
+	if sortKey == "" || f == nil {
+		return devices, nil
+	}
+	order := make([]string, len(devices))
+	for i, device := range devices {
+		order[i] = idText(device)
+	}
+	f.SortByValue(order, values, descending)
+	sorted := make([]*goapi.Object, len(order))
+	for i, id := range order {
+		sorted[i] = byID[id]
+	}
+	return sorted, nil
 }
 
 type devicesAnswer struct {
