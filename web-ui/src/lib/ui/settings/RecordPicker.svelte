@@ -20,6 +20,8 @@
 		value: string;
 		label: string;
 		hint?: string;
+		/** Not to be ticked now (a list that is full); a ticked one can still be unticked */
+		disabled?: boolean;
 	}
 </script>
 
@@ -61,7 +63,8 @@
 			.map((v) => ({
 				value: v,
 				label: unknownLabel(v),
-				hint: undefined
+				hint: undefined,
+				disabled: false
 			}))
 	]);
 
@@ -81,7 +84,7 @@
 			label={o.label}
 			hint={compact ? undefined : o.hint}
 			checked={value.includes(o.value)}
-			{disabled}
+			disabled={disabled || (!!o.disabled && !value.includes(o.value))}
 			onchange={(e) => toggle(o.value, (e.currentTarget as HTMLInputElement).checked)}
 		/>
 	{/each}

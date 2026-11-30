@@ -17,6 +17,10 @@ const Str = v.pipe(
 export interface ReportFilters {
 	from?: string | undefined;
 	to?: string | undefined;
+	/** Keys of device fields shown as columns of the device lists */
+	fields?: string[] | undefined;
+	/** Key of the device field the Devices report groups by */
+	group_by?: string | undefined;
 }
 
 export const Report = v.looseObject({
@@ -95,6 +99,37 @@ export function deleteSavedReport(id: number | string) {
 	return request(`/api/reports/saved/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
 }
 
+/* ── Device fields a report can show ── */
+
+export const ReportField = v.looseObject({
+	key: v.string(),
+	label: Str,
+	type: Str,
+	org_id: Str,
+	restricted: v.optional(v.boolean(), false)
+});
+export type ReportField = v.InferOutput<typeof ReportField>;
+
+export const ReportFields = v.looseObject({
+	/** The fields the account sees; fields of different organizations can share a key */
+	fields: v.pipe(
+		v.optional(v.nullable(v.array(ReportField)), null),
+		v.transform((list) => list ?? [])
+	),
+	/** The report types that show device fields */
+	types: v.pipe(
+		v.optional(v.nullable(v.array(v.string())), null),
+		v.transform((list) => list ?? [])
+	),
+	max_columns: v.optional(v.number(), 20)
+});
+export type ReportFields = v.InferOutput<typeof ReportFields>;
+
+/** Needs audit.view, like every report */
+export function listReportFields(signal?: AbortSignal): Promise<ReportFields> {
+	return api(ReportFields, '/api/reports/device-fields', { signal });
+}
+
 /* ── Schedules: a saved report mailed every day, week or month ── */
 
 const NullableStr = v.pipe(
@@ -123,7 +158,13 @@ export const ReportSchedule = v.looseObject({
 	),
 	format: Str,
 	/** The account the schedule runs as: recipients get what it may see */
-	owner: Str
+	owner: Str,
+	/** Device field columns and grouping, for a report that lists devices */
+	fields: v.pipe(
+		v.optional(v.nullable(v.array(v.string())), null),
+		v.transform((list) => list ?? [])
+	),
+	group_by: Str
 });
 export type ReportSchedule = v.InferOutput<typeof ReportSchedule>;
 
@@ -153,6 +194,8 @@ export interface ScheduleBody {
 	time_of_day: string;
 	recipients: ScheduleRecipient[];
 	format: string;
+	fields?: string[];
+	group_by?: string;
 }
 
 function schedulePath(id: number | string, rest = ''): string {

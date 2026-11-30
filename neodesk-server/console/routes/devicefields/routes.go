@@ -37,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 )
 
 type handlers struct {
@@ -71,20 +72,44 @@ func Register(d *kit.Deps) {
 
 // ViewerOf is what the request's account may see and do with fields.
 func ViewerOf(d *kit.Deps, r *http.Request) *devicefields.Viewer {
-	v := &devicefields.Viewer{
-		UserID:     kit.UserID(r),
-		Restricted: kit.HasPermission(r, devicefields.PermRestricted),
-		Edit:       kit.HasPermission(r, devicefields.PermEdit),
-	}
-	user := kit.User(r)
+	v := &devicefields.Viewer{UserID: kit.UserID(r)}
+	fillViewer(r.Context(), d, v, kit.User(r), func(p string) bool { return kit.HasPermission(r, p) }, kit.RoleTrusted(r))
+	return v
+}
+
+// ViewerOfUser is what a stored account may see and do with fields, for
+// work done on its behalf without a request of it, like a scheduled
+// report: its permissions from its role as the database has it now (the
+// role's overrides and custom roles included, as kit.HasPermission reads
+// them), its organizations, and every organization for a server-level
+// role. nil sees no restricted field and no organization's.
+func ViewerOfUser(ctx context.Context, d *kit.Deps, user *session.User) *devicefields.Viewer {
+	v := &devicefields.Viewer{}
 	if user == nil {
 		return v
 	}
-	if access.IsAdminRole(user.Role) && kit.RoleTrusted(r) {
+	v.UserID = user.ID
+	has := func(p string) bool { return access.RoleHasPermission(user.Role, p) }
+	if d.Access != nil {
+		c := d.Access.Load(ctx, access.Session{UserID: user.ID, HasUser: true, Role: user.Role})
+		has = c.HasPermission
+	}
+	fillViewer(ctx, d, v, user, has, true)
+	return v
+}
+
+// fillViewer sets what an account may do with fields: has tells its
+// permissions, trusted whether its role may be trusted for the
+// server-level rights (kit.RoleTrusted).
+func fillViewer(ctx context.Context, d *kit.Deps, v *devicefields.Viewer, user *session.User, has func(string) bool, trusted bool) {
+	v.Restricted, v.Edit = has(devicefields.PermRestricted), has(devicefields.PermEdit)
+	if user == nil {
+		return
+	}
+	if access.IsAdminRole(user.Role) && trusted {
 		v.AllOrgs, v.ManageServer = true, true
 	}
-	v.Orgs, v.ManagedOrgs = devicefields.Memberships(r.Context(), d.Store, user.ID, user.Username)
-	return v
+	v.Orgs, v.ManagedOrgs = devicefields.Memberships(ctx, d.Store, user.ID, user.Username)
 }
 
 // refuse answers an error (Refuse).
@@ -555,8 +580,8 @@ func (h *handlers) setDevice(w http.ResponseWriter, r *http.Request) {
 	orgs := devicefields.DeviceOrgs(r.Context(), h.d.Store, []string{id})[id]
 	var sets []devicefields.Set
 	for _, key := range sortedKeys(b.Values) {
-		f := devicefields.ByKey(visible, key)
-		if f == nil || (f.OrgID != "" && !orgs[f.OrgID]) {
+		f := devicefields.ForDevice(visible, key, orgs)
+		if f == nil {
 			h.refuse(w, r, unknownKey(key))
 			return
 		}
@@ -639,8 +664,16 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	f := devicefields.ByKey(devicefields.Visible(all, v), strings.TrimSpace(b.Key))
-	if f == nil {
+	// fields of several organizations can share the key: each device gets
+	// the one of its organization
+	key := strings.TrimSpace(b.Key)
+	var fields []*devicefields.Field
+	for _, f := range devicefields.Visible(all, v) {
+		if f.Key == key {
+			fields = append(fields, f)
+		}
+	}
+	if len(fields) == 0 {
 		h.refuse(w, r, unknownKey(b.Key))
 		return
 	}
@@ -648,14 +681,18 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 	if b.Clear {
 		value = nil
 	}
-	p, err := f.Parse(value)
-	if err != nil {
-		h.refuse(w, r, err)
-		return
-	}
-	if p.Empty && f.Required {
-		h.refuse(w, r, required(f))
-		return
+	parsed := map[int64]devicefields.Parsed{}
+	for _, f := range fields {
+		p, err := f.Parse(value)
+		if err != nil {
+			h.refuse(w, r, err)
+			return
+		}
+		if p.Empty && f.Required {
+			h.refuse(w, r, required(f))
+			return
+		}
+		parsed[f.ID] = p
 	}
 	byID, _, err := h.visibleDevices(r)
 	if err != nil {
@@ -671,17 +708,18 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var orgs map[string]map[string]bool
-	if f.OrgID != "" {
+	if len(fields) > 1 || fields[0].OrgID != "" {
 		orgs = devicefields.DeviceOrgs(r.Context(), h.d.Store, ids)
 	}
 	skipped := []string{}
 	var sets []devicefields.Set
 	for _, id := range ids {
-		if f.OrgID != "" && !orgs[id][f.OrgID] {
+		f := devicefields.ForDevice(fields, key, orgs[id])
+		if f == nil {
 			skipped = append(skipped, id)
 			continue
 		}
-		sets = append(sets, devicefields.Set{Field: f, DeviceID: id, Value: p})
+		sets = append(sets, devicefields.Set{Field: f, DeviceID: id, Value: parsed[f.ID]})
 	}
 	changed, err := h.fields.Write(r.Context(), sets, kit.UserID(r))
 	if err != nil {
@@ -689,7 +727,7 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.auditValues(r, changed)
-	kit.OK(w, r, map[string]any{"key": f.Key, "changed": len(changed), "unchanged": len(sets) - len(changed), "skipped": skipped})
+	kit.OK(w, r, map[string]any{"key": key, "changed": len(changed), "unchanged": len(sets) - len(changed), "skipped": skipped})
 }
 
 func unique(list []string) []string {

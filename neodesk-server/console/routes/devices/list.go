@@ -107,8 +107,9 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		// The device list goes out with empty groups
 		groups = nil
 	}
+	byFields := h.fieldMemberships(r, ids)
 	for i, device := range devices {
-		device.Set("groups", rowsOf(groups[ids[i]]))
+		device.Set("groups", rowsOf(append(groups[ids[i]], byFields[ids[i]]...)))
 	}
 	// The site each device is at, on a server that has sites
 	if find := h.d.Sites.Finder(); find != nil {
@@ -352,8 +353,10 @@ func (h *handlers) device(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if groups, err := h.groups.DeviceGroupsForPeer(ctx, id); err == nil && len(groups) > 0 {
-		device.Set("groups", rowsOf(groups))
+	if groups, err := h.groups.DeviceGroupsForPeer(ctx, id); err == nil {
+		if groups = append(groups, h.fieldMemberships(r, []string{id})[id]...); len(groups) > 0 {
+			device.Set("groups", rowsOf(groups))
+		}
 	}
 	// Its site and site pin, on a server that has sites
 	if h.d.Sites.Finder() != nil {

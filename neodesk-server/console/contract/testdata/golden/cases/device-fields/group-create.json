@@ -1,0 +1,81 @@
+{
+ "id": "device-fields/group-create",
+ "request": {
+  "method": "POST",
+  "path": "/api/device-groups",
+  "body": {
+   "field_filter": [
+    "contract_customer:notempty",
+    "contract_price:min:100"
+   ],
+   "name": "Contract big customers",
+   "source_type": "field"
+  },
+  "notes": [
+   "sent as admin in every role's turn"
+  ]
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "signed-out",
+    "pro",
+    "guest_issuer",
+    "viewer",
+    "operator",
+    "global_admin",
+    "server_admin",
+    "super_admin",
+    "admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.created_at",
+    "data.guid",
+    "data.id"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "allowed_groups": [],
+      "allowed_users": [],
+      "created": true,
+      "field_filter": [
+       "contract_customer:notempty",
+       "contract_price:min:100"
+      ],
+      "field_filter_hidden": 0,
+      "filter_locked": false,
+      "guid": "<volatile>",
+      "name": "Contract big customers",
+      "source_type": "field",
+      "tag_filter": "contract_customer:notempty\ncontract_price:min:100"
+     },
+     "success": true
+    }
+   }
+  }
+ ]
+}

@@ -186,6 +186,101 @@ describe('reports', () => {
 	test('the CSV exports the main table of the report', () => {
 		expect(csvSection({ targets: [], top_applications: [{}] })).toBe('top_applications');
 		expect(csvSection({ total: 1 })).toBeUndefined();
+		expect(csvSection({ total_devices: 1, devices: [{ id: 'PC1' }] })).toBe('devices');
+	});
+
+	test('device fields: the device list with its field columns and the groups of the grouping field', () => {
+		const blocks = reportBlocks(
+			'devices',
+			{
+				total_devices: 2,
+				platform_distribution: {},
+				device_fields: [
+					{ key: 'customer', label: 'Customer', type: 'text', column: 'field_customer', group: true },
+					{ key: 'tags', label: 'Tags', type: 'choice', column: 'field_tags', group: false },
+					{ key: 'price', label: 'Price', type: 'number', column: 'field_price', group: false },
+					{ key: 'leased', label: 'Leased', type: 'yesno', column: 'field_leased', group: false }
+				],
+				devices: [
+					{
+						id: 'PC1',
+						hostname: 'One',
+						platform: 'Windows',
+						online: true,
+						banned: false,
+						field_customer: 'Acme',
+						field_tags: ['Gold', 'Silver'],
+						field_price: 1200,
+						field_leased: true
+					},
+					{
+						id: 'PC2',
+						hostname: 'Two',
+						platform: 'Linux',
+						online: false,
+						banned: true,
+						field_customer: null,
+						field_tags: null,
+						field_price: null,
+						field_leased: false
+					}
+				],
+				groups: [
+					{ value: 'Acme', devices: 1, online: 1, offline: 0, banned: 0 },
+					{ value: null, devices: 1, online: 0, offline: 1, banned: 1 }
+				]
+			},
+			t,
+			''
+		);
+		const groups = blocks[2] as Extract<Block, { kind: 'section' }>;
+		expect(groups.title).toBe('customfields.report_groups_title');
+		const groupTable = groups.blocks[0] as Extract<Block, { kind: 'table' }>;
+		expect(groupTable.columns[0]).toEqual({ label: 'Customer' });
+		expect(groupTable.rows.map((r) => r[0])).toEqual([
+			{ kind: 'text', text: 'Acme' },
+			{ kind: 'text', text: 'customfields.report_no_value' }
+		]);
+		const list = (blocks[3] as Extract<Block, { kind: 'section' }>).blocks[0] as Extract<
+			Block,
+			{ kind: 'table' }
+		>;
+		expect(list.columns.map((c) => c.label).slice(4)).toEqual(['Customer', 'Tags', 'Price', 'Leased']);
+		expect(list.rows[0]!.slice(3)).toEqual([
+			{ kind: 'status', tone: 'good', text: 'reports.online' },
+			{ kind: 'text', text: 'Acme' },
+			{ kind: 'text', text: 'Gold; Silver' },
+			{ kind: 'text', text: '1,200' },
+			{ kind: 'text', text: 'common.yes' }
+		]);
+		expect(list.rows[1]!.slice(3)).toEqual([
+			{ kind: 'status', tone: 'danger', text: 'reports.banned' },
+			{ kind: 'empty' },
+			{ kind: 'empty' },
+			{ kind: 'empty' },
+			{ kind: 'text', text: 'common.no' }
+		]);
+		// without device fields the report is as before: no device list
+		expect(reportBlocks('devices', { total_devices: 1, platform_distribution: {} }, t, '')).toHaveLength(2);
+	});
+
+	test('the banned devices of the security report get the field columns', () => {
+		const blocks = reportBlocks(
+			'security',
+			{
+				dlp: { stats: {} },
+				device_fields: [{ key: 'customer', label: 'Customer', type: 'text', column: 'field_customer' }],
+				banned_devices: [{ id: 'PC2', hostname: 'Two', ip: '', ban_reason: 'Lost', field_customer: 'Zeta' }]
+			},
+			t,
+			''
+		);
+		const table = (blocks[1] as Extract<Block, { kind: 'section' }>).blocks[0] as Extract<
+			Block,
+			{ kind: 'table' }
+		>;
+		expect(table.columns.at(-1)).toEqual({ label: 'Customer', num: false });
+		expect(table.rows[0]!.at(-1)).toEqual({ kind: 'text', text: 'Zeta' });
 	});
 
 	test('period sentence and filters', () => {
@@ -195,6 +290,11 @@ describe('reports', () => {
 		);
 		expect(reportFilters('', '2026-11-09')).toEqual({ to: '2026-11-09T23:59:59.999Z' });
 		expect(reportFilters('', '')).toEqual({});
+		expect(reportFilters('', '', ['customer', 'tags'], 'customer')).toEqual({
+			fields: ['customer', 'tags'],
+			group_by: 'customer'
+		});
+		expect(reportFilters('', '', [], '')).toEqual({});
 	});
 
 	test('"Saved by" is split around the date so the date can be a time element', () => {

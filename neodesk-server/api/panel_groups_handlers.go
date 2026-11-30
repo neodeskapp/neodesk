@@ -29,6 +29,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"net/http"
 	"strconv"
 	"strings"
@@ -60,15 +61,21 @@ func (s *Server) requirePanelGroupStore(w http.ResponseWriter) (db.PanelGroupSto
 
 // panelGroupView is the JSON shape the console renders.
 type panelGroupView struct {
-	GUID          string   `json:"guid"`
-	Name          string   `json:"name"`
-	Note          string   `json:"note"`
-	TeamID        string   `json:"team_id"`
-	SourceType    string   `json:"source_type"`
-	TagFilter     string   `json:"tag_filter"`
-	MemberCount   int      `json:"member_count"`
-	AllowedUsers  []string `json:"allowed_users"`
-	AllowedGroups []string `json:"allowed_groups"`
+	GUID       string `json:"guid"`
+	Name       string `json:"name"`
+	Note       string `json:"note"`
+	TeamID     string `json:"team_id"`
+	SourceType string `json:"source_type"`
+	TagFilter  string `json:"tag_filter"`
+	// FieldFilter, FieldFilterHidden and FilterLocked are a field group's
+	// filter as the caller may see it (fieldgroups.go); TagFilter then
+	// holds the same conditions.
+	FieldFilter       []string `json:"field_filter,omitempty"`
+	FieldFilterHidden int      `json:"field_filter_hidden,omitempty"`
+	FilterLocked      bool     `json:"filter_locked,omitempty"`
+	MemberCount       int      `json:"member_count"`
+	AllowedUsers      []string `json:"allowed_users"`
+	AllowedGroups     []string `json:"allowed_groups"`
 }
 
 // handlePanelDeviceGroupsList lists the groups with their access lists
@@ -96,6 +103,7 @@ func (s *Server) handlePanelDeviceGroupsList(w http.ResponseWriter, r *http.Requ
 		userGroups = s.consoleUserGroupGUIDs(user.ID)
 	}
 	out := make([]panelGroupView, 0, len(groups))
+	var viewer *devicefields.Viewer
 	for _, g := range groups {
 		acl, aclErr := store.GetDeviceGroupACL(g.GUID)
 		if visible != nil && aclErr == nil && acl != nil && !panelAccessAllowed(user, role, userGroups, acl.AllowedUsers, acl.AllowedUserGroups) {
@@ -110,6 +118,10 @@ func (s *Server) handlePanelDeviceGroupsList(w http.ResponseWriter, r *http.Requ
 			TagFilter:     g.TagFilter,
 			AllowedUsers:  []string{},
 			AllowedGroups: []string{},
+		}
+		if g.SourceType == devicefields.GroupSource {
+			view.TagFilter, view.FieldFilter, view.FieldFilterHidden = s.fieldFilterView(r, &viewer, g.TagFilter)
+			view.FilterLocked = view.FieldFilterHidden > 0
 		}
 		if peers, err := store.ListDeviceGroupPeerIDs(g.GUID); err == nil {
 			view.MemberCount = len(onlyVisible(peers, visible))
@@ -127,12 +139,16 @@ func (s *Server) handlePanelDeviceGroupsList(w http.ResponseWriter, r *http.Requ
 // are nil when the body leaves them out: an update then keeps the stored
 // ones.
 type panelGroupBody struct {
-	GUID          string    `json:"guid"`
-	Name          string    `json:"name"`
-	Note          *string   `json:"note"`
-	TeamID        *string   `json:"team_id"`
-	SourceType    string    `json:"source_type"`
-	TagFilter     string    `json:"tag_filter"`
+	GUID       string  `json:"guid"`
+	Name       string  `json:"name"`
+	Note       *string `json:"note"`
+	TeamID     *string `json:"team_id"`
+	SourceType string  `json:"source_type"`
+	TagFilter  string  `json:"tag_filter"`
+	// FieldFilter is a field group's filter: a list of key:op:value or of
+	// {key, op, value}, or text with one condition per line. Without it a
+	// field group takes tag_filter.
+	FieldFilter   any       `json:"field_filter"`
 	AllowedUsers  *[]string `json:"allowed_users"`
 	AllowedGroups *[]string `json:"allowed_groups"`
 	// The console's form also accepts a single comma-separated string.
@@ -173,12 +189,16 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		body.Name = body.Name[:80]
 	}
 	sourceType := "manual"
-	if body.SourceType == "tag" {
-		sourceType = "tag"
+	if body.SourceType == "tag" || body.SourceType == devicefields.GroupSource {
+		sourceType = body.SourceType
 	}
 	tagFilter := ""
 	if sourceType == "tag" {
 		tagFilter = truncStr(strings.TrimSpace(body.TagFilter), 50)
+	}
+	var fieldFilter any = body.TagFilter
+	if body.FieldFilter != nil {
+		fieldFilter = body.FieldFilter
 	}
 	var note, teamID string
 	if body.Note != nil {
@@ -199,8 +219,16 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		if (len(accessNames(users)) > 0 || len(accessNames(groups)) > 0) && !s.mayChangeAccessLists(w, r) {
 			return
 		}
-		if sourceType == "tag" && !s.mayMakeTagGroup(w, r) {
+		if (sourceType == "tag" || sourceType == devicefields.GroupSource) && !s.mayMakeTagGroup(w, r) {
 			return
+		}
+		if sourceType == devicefields.GroupSource {
+			checked, err := s.checkFieldGroupFilter(r, fieldFilter, nil)
+			if err != nil {
+				fieldFilterRefusal(w, err)
+				return
+			}
+			tagFilter = checked
 		}
 		g := &db.DeviceGroup{
 			Name:       body.Name,
@@ -227,6 +255,18 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		}
 		if !s.panelGroupOpenTo(w, r, body.GUID) {
 			return
+		}
+		if sourceType != devicefields.GroupSource && s.lockedFieldGroup(r, existing) {
+			fieldFilterRefusal(w, devicefields.FilterLocked())
+			return
+		}
+		if sourceType == devicefields.GroupSource {
+			checked, err := s.checkFieldGroupFilter(r, fieldFilter, existing)
+			if err != nil {
+				fieldFilterRefusal(w, err)
+				return
+			}
+			tagFilter = checked
 		}
 		if body.Note == nil {
 			note = existing.Note
@@ -255,7 +295,7 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		if (!sameAccessNames(users, storedUsers) || !sameAccessNames(groups, storedGroups)) && !s.mayChangeAccessLists(w, r) {
 			return
 		}
-		if sourceType == "tag" && (existing.SourceType != "tag" || existing.TagFilter != tagFilter) && !s.mayMakeTagGroup(w, r) {
+		if (sourceType == "tag" || sourceType == devicefields.GroupSource) && (existing.SourceType != sourceType || existing.TagFilter != tagFilter) && !s.mayMakeTagGroup(w, r) {
 			return
 		}
 		update := &db.DeviceGroup{
@@ -295,7 +335,7 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 	if created {
 		status = http.StatusCreated
 	}
-	writeJSON(w, status, map[string]any{
+	answer := map[string]any{
 		"guid":           body.GUID,
 		"name":           body.Name,
 		"source_type":    sourceType,
@@ -303,7 +343,13 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		"allowed_users":  allowedUsers,
 		"allowed_groups": allowedGroups,
 		"created":        created,
-	})
+	}
+	if sourceType == devicefields.GroupSource {
+		var viewer *devicefields.Viewer
+		text, list, hidden := s.fieldFilterView(r, &viewer, tagFilter)
+		answer["tag_filter"], answer["field_filter"], answer["field_filter_hidden"], answer["filter_locked"] = text, list, hidden, hidden > 0
+	}
+	writeJSON(w, status, answer)
 }
 
 func (s *Server) handlePanelDeviceGroupsDelete(w http.ResponseWriter, r *http.Request) {

@@ -108,7 +108,11 @@
 						{#each data.dynamic as g (g.guid)}
 							<li class="row">
 								<span>{g.name}</span>
-								{#if g.tag_filter}<span class="sub">{t('devices.tag_filter')}: {g.tag_filter}</span>{/if}
+								{#if g.source_type === 'field'}
+									{#if g.field_filter?.length}<span class="sub"
+											>{t('customfields.group_conditions')}: {g.field_filter.join(', ')}</span
+										>{/if}
+								{:else if g.tag_filter}<span class="sub">{t('devices.tag_filter')}: {g.tag_filter}</span>{/if}
 							</li>
 						{/each}
 					</ul>

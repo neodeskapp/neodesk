@@ -32,7 +32,8 @@ import (
 //     what the delete takes), preferences, dashboards and per-account
 //     settings go.
 //   - Other records that name the person as the one who made, changed or
-//     handled them (nameRefs) name erasedName instead.
+//     handled them (nameRefs) name erasedName instead. Device field values
+//     the person set stay, set by no one (updated_by_id).
 //
 // Recordings of the sessions the person ran are deleted or kept without
 // the name, as the admin chose (recordingChoice); one under legal hold
@@ -135,6 +136,13 @@ func anonymise(ctx context.Context, q store.Querier, p person) (erased, []string
 	}
 	n, err := c.exec(ctx, "device_connection_mode_commands", []string{"operator_id"},
 		`UPDATE device_connection_mode_commands SET operator_id = ? WHERE operator_id = ?`, erasedName, p.Username)
+	if err != nil {
+		return out, nil, err
+	}
+	out.OtherRecords += n
+	// Device field values it set stay, set by no one
+	n, err = c.exec(ctx, "device_field_values", []string{"updated_by_id"},
+		`UPDATE device_field_values SET updated_by_id = NULL WHERE updated_by_id = ?`, p.ID)
 	if err != nil {
 		return out, nil, err
 	}

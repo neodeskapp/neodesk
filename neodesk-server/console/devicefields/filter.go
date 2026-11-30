@@ -70,15 +70,8 @@ func unknownField(key string) *Refusal {
 	return r
 }
 
-// check finds the field of a condition among those the viewer sees and
-// checks that the operator and the value fit its type. It returns the
-// value as a number for min, max and eq on numbers, dates, yes/no and a
-// choice.
-func (c Condition) check(fields []*Field) (*Field, float64, error) {
-	f := ByKey(fields, c.Key)
-	if f == nil {
-		return nil, 0, unknownField(c.Key)
-	}
+// checkOn checks that the operator and the value fit the field f.
+func (c Condition) checkOn(f *Field) (*Field, float64, error) {
 	badOp := func() (*Field, float64, error) {
 		r := bad("bad_filter", "The operator %s doesn't work on %s", c.Op, f.Label)
 		r.Key = f.Key
@@ -134,12 +127,49 @@ func (c Condition) check(fields []*Field) (*Field, float64, error) {
 	return f, 0, nil
 }
 
+// checked is a condition on one field, with its value as a number.
+type checked struct {
+	c   Condition
+	f   *Field
+	num float64
+}
+
+// checkAll checks a condition against every field the viewer sees under
+// its key. Two organizations may each have a field with the same key; the
+// condition then applies to each on its own organization's devices, and
+// it must fit at least one of them: those it doesn't fit are left out. A
+// key no visible field has is the refusal unknown_field.
+func (c Condition) checkAll(visible []*Field) ([]checked, error) {
+	var out []checked
+	var firstErr error
+	for _, f := range visible {
+		if f.Key != c.Key {
+			continue
+		}
+		_, num, err := c.checkOn(f)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		out = append(out, checked{c, f, num})
+	}
+	if len(out) == 0 {
+		if firstErr == nil {
+			firstErr = unknownField(c.Key)
+		}
+		return nil, firstErr
+	}
+	return out, nil
+}
+
 // Check checks conditions against the fields the viewer sees, without
 // reading any value.
 func Check(fields []*Field, v *Viewer, conds []Condition) error {
 	visible := Visible(fields, v)
 	for _, c := range conds {
-		if _, _, err := c.check(visible); err != nil {
+		if _, err := c.checkAll(visible); err != nil {
 			return err
 		}
 	}
@@ -151,7 +181,9 @@ func Check(fields []*Field, v *Viewer, conds []Condition) error {
 // viewer sees; any other key is the refusal unknown_field. A device
 // without a stored value is judged by the field's default. A field of an
 // organization meets no condition on a device outside the organization,
-// not even empty.
+// not even empty. When fields of several organizations share the key, a
+// device meets the condition when the field of one of its organizations
+// does.
 //
 // Numbers and dates compare in the database as numbers (value_num), so
 // 9 is less than 10 and 2026-12-01 comes before 2027-01-01.
@@ -164,20 +196,17 @@ func (s *Service) Match(ctx context.Context, v *Viewer, conds []Condition, candi
 		return nil, err
 	}
 	visible := Visible(all, v)
-	type checked struct {
-		c   Condition
-		f   *Field
-		num float64
-	}
-	var list []checked
+	var list [][]checked
 	orgFields := false
 	for _, c := range conds {
-		f, num, err := c.check(visible)
+		items, err := c.checkAll(visible)
 		if err != nil {
 			return nil, err
 		}
-		orgFields = orgFields || f.OrgID != ""
-		list = append(list, checked{c, f, num})
+		for _, item := range items {
+			orgFields = orgFields || item.f.OrgID != ""
+		}
+		list = append(list, items)
 	}
 	keep := make(map[string]bool, len(candidates))
 	for _, id := range candidates {
@@ -187,22 +216,27 @@ func (s *Service) Match(ctx context.Context, v *Viewer, conds []Condition, candi
 	if orgFields {
 		orgs = DeviceOrgs(ctx, s.db, nil)
 	}
-	for _, item := range list {
-		match, withRow, err := s.matchOne(ctx, item.f, item.c, item.num)
-		if err != nil {
-			return nil, err
-		}
-		byDefault := item.f.defaultMeets(item.c, item.num)
-		for id := range keep {
-			ok := false
-			if !applies(item.f, orgs[id]) {
-				ok = false
-			} else if withRow[id] {
-				ok = match[id]
-			} else {
-				ok = byDefault
+	for _, items := range list {
+		meets := map[string]bool{}
+		for _, item := range items {
+			match, withRow, err := s.matchOne(ctx, item.f, item.c, item.num)
+			if err != nil {
+				return nil, err
 			}
-			if !ok {
+			byDefault := item.f.defaultMeets(item.c, item.num)
+			for id := range keep {
+				if meets[id] || !applies(item.f, orgs[id]) {
+					continue
+				}
+				if withRow[id] {
+					meets[id] = match[id]
+				} else {
+					meets[id] = byDefault
+				}
+			}
+		}
+		for id := range keep {
+			if !meets[id] {
 				delete(keep, id)
 			}
 		}

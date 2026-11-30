@@ -6,17 +6,21 @@
   left out and a hint says what is missing. The schedule runs as the
   account that saved it last, so the recipients get what that account may
   see; the server turns it off when that account is disabled or may no
-  longer read reports, and the form says so.
+  longer read reports, and the form says so. For a report that lists
+  devices the schedule keeps its device field columns and grouping; a run
+  leaves out a field its owner no longer sees.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import {
 		deleteReportSchedule,
 		getReportSchedule,
+		listReportFields,
 		listScheduleRecipients,
 		saveReportSchedule,
 		sendReportNow,
 		type RecipientAccount,
+		type ReportFields,
 		type ScheduleInfo
 	} from '#lib/api/reports.ts';
 	import { formatDate } from '#lib/i18n/format.ts';
@@ -46,20 +50,26 @@
 	import ListEditor from '#lib/ui/settings/ListEditor.svelte';
 	import RecordPicker from '#lib/ui/settings/RecordPicker.svelte';
 	import { ICONS } from '#lib/util/display.ts';
+	import ReportFieldPicker from './ReportFieldPicker.svelte';
 
 	interface Props {
 		/** The saved report's id and name */
 		reportId: string;
 		name: string;
+		/** The saved report's type: the reports that list devices take device fields */
+		type?: string;
+		/** The device fields a new schedule starts with: those the saved report was made with */
+		fieldDefaults?: { fields: string[]; groupBy: string };
 		/** A schedule was saved or removed: the list of saved reports shows it */
 		onchange?: () => void;
 	}
 
-	let { reportId, name, onchange }: Props = $props();
+	let { reportId, name, type = '', fieldDefaults = { fields: [], groupBy: '' }, onchange }: Props = $props();
 	const uid = $props.id();
 
 	let info = $state.raw<ScheduleInfo | null>(null);
 	let accounts = $state.raw<RecipientAccount[]>([]);
+	let fieldInfo = $state.raw<ReportFields | null>(null);
 	let loadError = $state('');
 	let v = $state<ScheduleValues>(scheduleValues(null));
 	/** Errors show once a save was tried */
@@ -76,7 +86,7 @@
 
 	function apply(next: ScheduleInfo) {
 		info = next;
-		v = scheduleValues(next.schedule);
+		v = scheduleValues(next.schedule, fieldDefaults);
 		tried = false;
 	}
 
@@ -85,9 +95,15 @@
 		info = null;
 		status = { message: '', tone: 'neutral' };
 		try {
-			const [next, list] = await Promise.all([getReportSchedule(id), listScheduleRecipients()]);
+			const [next, list, fields] = await Promise.all([
+				getReportSchedule(id),
+				listScheduleRecipients(),
+				// the schedule works without fields: their picker stays hidden
+				listReportFields().catch(() => null)
+			]);
 			if (id !== reportId) return;
 			accounts = list;
+			fieldInfo = fields;
 			apply(next);
 		} catch (err) {
 			if (id === reportId) loadError = t('reports.schedule_load_failed', { error: words(err) });
@@ -120,6 +136,7 @@
 			label: a.has_email ? a.username : a.username + ' (' + t('reports.schedule_no_address') + ')'
 		}))
 	);
+	const takesFields = $derived(!!fieldInfo?.types.includes(type) && !!fieldInfo.fields.length);
 	const stopped = $derived(info ? scheduleStoppedText(info.status.stopped, stored?.owner ?? '', t) : '');
 	/**
 	 * A time of the schedule on the server's clock, with the zone's name: the
@@ -316,6 +333,16 @@
 				</div>
 				{#if errors.recipients}<p class="recipients-error" role="alert">{errors.recipients}</p>{/if}
 			</div>
+
+			{#if takesFields && fieldInfo}
+				<ReportFieldPicker
+					fields={fieldInfo.fields}
+					max={fieldInfo.max_columns}
+					bind:columns={v.fields}
+					bind:groupBy={v.groupBy}
+					note={t('customfields.report_schedule_fields_note')}
+				/>
+			{/if}
 
 			<Field label={t('reports.format')} hint={t('reports.schedule_format_help')} width="medium">
 				{#snippet children(f)}

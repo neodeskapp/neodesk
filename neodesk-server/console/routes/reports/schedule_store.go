@@ -52,6 +52,11 @@ type Schedule struct {
 	Recipients []Recipient `json:"recipients"`
 	// Format is the file the mail carries: "csv".
 	Format string `json:"format"`
+	// Fields are the keys of the device field columns and GroupBy the key
+	// the devices are grouped by, for a report that lists devices
+	// (reports.TakesDeviceFields). A run shows those its owner sees then.
+	Fields  []string `json:"fields,omitempty"`
+	GroupBy string   `json:"group_by,omitempty"`
 	// Owner is the account that saved the schedule. The report is made of
 	// what it may see, and the schedule stops when it may no longer read
 	// reports.

@@ -84,9 +84,13 @@ func formulaAsText(s string) string {
 
 // CSVRows are the rows the CSV export writes for a report, as the route
 // chose them: the list data[section] when there is one, otherwise one
-// row of the top-level values that are not objects, or none.
+// row of the top-level values that are not objects, or none. A device
+// list with field columns has their values as text (Field.Text).
 func (r *Report) CSVRows(section jsbind.Value) []any {
 	if section.Truthy() {
+		if rows, ok := r.Filters.text[section.ToString()]; ok {
+			return rows
+		}
 		if list, ok := r.Data.Get(section.ToString()).([]any); ok {
 			return list
 		}

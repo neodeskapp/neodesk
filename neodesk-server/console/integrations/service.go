@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -106,6 +107,9 @@ type Options struct {
 	ServerName func() string
 	// Version is the server's version, for the CEF header ("" for none).
 	Version func() string
+	// Fields is the service of the devices' fields, for the values a
+	// device's events carry; nil or a nil service: no fields.
+	Fields func() *devicefields.Service
 	// Audit writes an entry the server makes on its own (a target switched
 	// off after failures).
 	Audit  func(ctx context.Context, action, details string)
@@ -281,6 +285,12 @@ func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 		ev.OccurredAt = s.o.Now()
 	}
 	ev.OccurredAt = ev.OccurredAt.UTC()
+	if ev.Device != nil {
+		// the field values are filled per target as the event goes out
+		d := *ev.Device
+		d.Fields = nil
+		ev.Device = &d
+	}
 	if ev.Device != nil && ev.Device.ID != "" {
 		if ev.Device.Name == "" {
 			ev.Device.Name = s.deviceName(ctx, ev.Device.ID)

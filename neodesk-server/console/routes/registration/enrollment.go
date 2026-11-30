@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -200,7 +201,7 @@ func (h *handlers) applyGroups(r *http.Request, deviceID string, groupGUIDs any)
 		if !devicegroups.GroupAllowedForUser(group, accessUser) {
 			continue
 		}
-		if orValue(devicegroups.Plain(group.Get("source_type")), "manual") == "tag" {
+		if kind := orValue(devicegroups.Plain(group.Get("source_type")), "manual"); kind == "tag" || kind == devicefields.GroupSource {
 			continue
 		}
 		guid := jsreq.String(devicegroups.Plain(group.Get("guid")))

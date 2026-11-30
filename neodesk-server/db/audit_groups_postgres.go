@@ -336,7 +336,7 @@ func (pg *PostgresDB) CreateDeviceGroup(g *DeviceGroup) error {
 	}
 	st := normalizeSourceType(g.SourceType)
 	tf := ""
-	if st == "tag" {
+	if st == "tag" || st == "field" {
 		tf = g.TagFilter
 	}
 	_, err := pg.pool.Exec(pg.ctx,

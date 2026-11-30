@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
 )
 
@@ -292,7 +293,8 @@ func (s *Service) withUserGroups(ctx context.Context, user *ScopeUser) (*ScopeUs
 // GroupPeerIDs returns the ids of the devices in a device group. A group
 // that mirrors a folder has the devices of that folder and nothing else.
 // Any other group has its stored members and, when it follows a tag, every
-// device carrying the tag. A failed read of the stored members counts as
+// device carrying the tag, and when it selects by device fields, every
+// device whose values meet its filter. A failed read of the stored members counts as
 // none here, where the answer is only counted.
 func (s *Service) GroupPeerIDs(ctx context.Context, group DeviceGroup, devices []Device) map[string]struct{} {
 	ids, _ := s.groupPeerIDs(ctx, group, devices)
@@ -326,6 +328,19 @@ func (s *Service) groupPeerIDs(ctx context.Context, group DeviceGroup, devices [
 			if hasTag(device, group.TagFilter) {
 				ids[device.ID] = struct{}{}
 			}
+		}
+	}
+	if group.SourceType == devicefields.GroupSource && group.TagFilter != "" && len(devices) > 0 {
+		candidates := make([]string, len(devices))
+		for i, device := range devices {
+			candidates[i] = device.ID
+		}
+		matched, matchErr := s.fields.GroupMembers(ctx, group.TagFilter, candidates)
+		if matchErr != nil && err == nil {
+			err = fmt.Errorf("match the fields of device group %s: %w", group.GUID, matchErr)
+		}
+		for _, id := range matched {
+			ids[id] = struct{}{}
 		}
 	}
 	return ids, err

@@ -83,7 +83,8 @@
 	}
 	let over = $state<string | null>(null);
 
-	const isTagGroup = (g: DeviceGroup) => (g.source_type || 'manual') === 'tag';
+	/** Tag groups and field groups take their devices by a rule, not by dropping */
+	const isRuleGroup = (g: DeviceGroup) => ['tag', 'field'].includes(g.source_type || 'manual');
 	const folderColor = (c: string | undefined) =>
 		/^#[0-9a-f]{3,8}$/i.test(c ?? '') ? (c as string) : 'var(--text-muted)';
 
@@ -100,7 +101,7 @@
 		if (target.kind === 'all-groups') return scope.kind === 'group';
 		if (target.kind === 'group') {
 			const g = groups.find((x) => x.guid === target.guid);
-			return !!g && !isTagGroup(g);
+			return !!g && !isRuleGroup(g);
 		}
 		return true;
 	}

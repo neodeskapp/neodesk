@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 )
 
@@ -72,10 +73,12 @@ passkey credentials or session ids, nor the media of recordings.
 Files:
 `
 
-// buildExport writes the ZIP of the account's personal data.
-func (h *handlers) buildExport(ctx context.Context, p person, by int64, now time.Time) ([]byte, error) {
+// buildExport writes the ZIP of the account's personal data. viewer is
+// the account that asked for it: device fields it doesn't see are left
+// out.
+func (h *handlers) buildExport(ctx context.Context, p person, viewer *devicefields.Viewer, by int64, now time.Time) ([]byte, error) {
 	c := newColumns(h.d.Store)
-	files, err := h.exportFiles(ctx, c, p)
+	files, err := h.exportFiles(ctx, c, p, viewer)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +125,7 @@ func (pt part) rows(ctx context.Context, c *columns, key, table, where string, n
 	return nil
 }
 
-func (h *handlers) exportFiles(ctx context.Context, c *columns, p person) ([]exportFile, error) {
+func (h *handlers) exportFiles(ctx context.Context, c *columns, p person, viewer *devicefields.Viewer) ([]exportFile, error) {
 	var files []exportFile
 	add := func(name, about string, build func() (any, error)) error {
 		data, err := build()
@@ -146,6 +149,7 @@ func (h *handlers) exportFiles(ctx context.Context, c *columns, p person) ([]exp
 		{"recordings.json", "The recordings of the sessions the account ran: device, times, length and size. Not the media.", func() (any, error) { return h.exportRecordings(ctx, p) }},
 		{"tickets.json", "Tickets the account opened, was assigned or commented on, its comments and the files it attached.", func() (any, error) { return h.exportTickets(ctx, c, p) }},
 		{"chat.json", "Chat conversations the account is part of with their messages, the messages it wrote in other conversations, its reactions and its own canned replies.", func() (any, error) { return h.exportChat(ctx, c, p) }},
+		{"device-fields.json", "Values the account entered in device fields marked as personal data: the field, the device, the value and when it was set.", func() (any, error) { return h.exportDeviceFields(ctx, p, viewer) }},
 		{"other-records.json", "Other records that name the account as the one who made, changed or handled them (saved reports, alert rules, device passwords and more), counted by table.", func() (any, error) { return h.exportOther(ctx, c, p) }},
 	}
 	for _, s := range steps {
@@ -560,5 +564,65 @@ func (h *handlers) exportOther(ctx context.Context, c *columns, p person) (any, 
 			out = append(out, otherRecord{Table: ref.table, Column: ref.column, Rows: n})
 		}
 	}
+	// Device field values the account set last, of every field
+	n, err := c.count(ctx, "device_field_values", `updated_by_id = ?`, []string{"updated_by_id"}, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	if n > 0 {
+		out = append(out, otherRecord{Table: "device_field_values", Column: "updated_by_id", Rows: n})
+	}
 	return out, nil
+}
+
+// exportedFieldValue is a value the account entered in a device field
+// marked as personal data, as the export lists it.
+type exportedFieldValue struct {
+	FieldKey  string `json:"field_key"`
+	Label     string `json:"label"`
+	DeviceID  string `json:"device_id"`
+	Value     string `json:"value"`
+	UpdatedMS int64  `json:"updated_ms"`
+}
+
+// exportDeviceFields lists the values the account set last of the
+// personal fields the viewer sees. Values of other fields are no personal
+// data: the export only counts them (other-records.json).
+func (h *handlers) exportDeviceFields(ctx context.Context, p person, viewer *devicefields.Viewer) (any, error) {
+	out := []exportedFieldValue{}
+	if h.d.DeviceFields == nil {
+		return out, nil
+	}
+	all, err := h.d.DeviceFields.Fields(ctx)
+	if err != nil {
+		return nil, err
+	}
+	personal := map[int64]*devicefields.Field{}
+	for _, f := range devicefields.Visible(all, viewer) {
+		if f.Personal {
+			personal[f.ID] = f
+		}
+	}
+	if len(personal) == 0 {
+		return out, nil
+	}
+	rows, err := h.d.Store.Query(ctx, `SELECT field_id, device_id, value, updated_ms FROM device_field_values
+		WHERE updated_by_id = ? ORDER BY device_id, field_id`, p.ID)
+	if err != nil {
+		return nil, fmt.Errorf("read device_field_values: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, updated int64
+		var device, value string
+		if err := rows.Scan(&id, &device, &value, &updated); err != nil {
+			return nil, err
+		}
+		f := personal[id]
+		if f == nil {
+			continue
+		}
+		out = append(out, exportedFieldValue{FieldKey: f.Key, Label: f.Label, DeviceID: device, Value: f.Text(value), UpdatedMS: updated})
+	}
+	return out, rows.Err()
 }

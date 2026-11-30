@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -34,6 +35,8 @@ type Service struct {
 	roles      *roleCache
 	now        func() time.Time
 	peerExists func(ctx context.Context, id string) (bool, error)
+	// fields judges the members of field groups.
+	fields *devicefields.Service
 
 	scopeEnvRestricted bool
 	scopeMu            sync.Mutex
@@ -54,6 +57,7 @@ func New(db *store.DB, roles RoleSource, opts Options) *Service {
 		roles:              newRoleCache(roles, now),
 		now:                now,
 		peerExists:         opts.PeerExists,
+		fields:             devicefields.New(db),
 		scopeEnvRestricted: strings.ToLower(opts.DeviceScopeDefault) == "restricted",
 	}
 	s.data = s

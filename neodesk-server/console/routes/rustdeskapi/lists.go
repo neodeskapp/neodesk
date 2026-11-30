@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -620,9 +621,13 @@ func bodyMap(r *http.Request) map[string]any {
 	return m
 }
 
+// msgFieldGroup refuses a field group here.
+const msgFieldGroup = "Field groups are made and changed in the console"
+
 // saveDeviceGroup answers POST /api/device-group: with a guid an update,
 // else a new group; the answer is the group's row. A name, guid, note,
-// team id or tag filter that is no text is refused with 400.
+// team id or tag filter that is no text is refused with 400, and so is a
+// field group, new or stored.
 func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	payload := devicegroups.NormalizeGroupPayload(bodyMap(r))
@@ -637,6 +642,24 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 	if payload.SourceType == "tag" && payload.TagFilter == "" {
 		fail(w, r, http.StatusBadRequest, "Tag filter is required for dynamic groups")
 		return
+	}
+	// Field groups are made and changed in the console, which checks their
+	// filter against the fields the account sees
+	if payload.SourceType == devicefields.GroupSource {
+		fail(w, r, http.StatusBadRequest, msgFieldGroup)
+		return
+	}
+	if payload.GUID != "" {
+		stored, err := h.d.DeviceGroups.DeviceGroupByGUID(ctx, payload.GUID)
+		if err != nil {
+			h.groupLog.Error("Create/update error:", err.Error())
+			fail(w, r, http.StatusInternalServerError, msgServerError)
+			return
+		}
+		if stored != nil && devicegroups.Plain(stored.Get("source_type")) == devicefields.GroupSource {
+			fail(w, r, http.StatusBadRequest, msgFieldGroup)
+			return
+		}
 	}
 	text := func(s *string, max int) jsbind.Value {
 		if s == nil {

@@ -751,7 +751,7 @@
 	/** A device is in at most one manual group: dropping on one replaces it; "All groups" takes it out of the open one */
 	async function dropOnGroup(d: Device, target: DropTarget) {
 		const manual = (d.groups ?? [])
-			.filter((g) => (g.source_type || 'manual') !== 'tag')
+			.filter((g) => !['tag', 'field'].includes(g.source_type || 'manual'))
 			.map((g) => g.guid ?? '');
 		try {
 			if (target.kind === 'all-groups') {

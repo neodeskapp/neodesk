@@ -262,6 +262,40 @@ func TestVisibility(t *testing.T) {
 	})
 }
 
+// Two organizations may each have a field with one key. A filter by the
+// key looks at the field of each device's own organization, for a viewer
+// that sees both.
+func TestFilterByAKeyOfTwoOrganizations(t *testing.T) {
+	each(t, func(t *testing.T, s *devicefields.Service, db *store.DB) {
+		ctx := context.Background()
+		for _, q := range []string{
+			`INSERT INTO organizations (id, name, slug) VALUES ('acme', 'Acme', 'acme'), ('globex', 'Globex', 'globex')`,
+			`INSERT INTO org_devices (org_id, device_id) VALUES ('acme', 'A'), ('globex', 'G'), ('globex', 'H')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		acme := create(t, s, devicefields.Input{OrgID: ptr("acme"), Key: ptr("site"), Label: ptr("Acme site"), Type: ptr("text")})
+		globex := create(t, s, devicefields.Input{OrgID: ptr("globex"), Key: ptr("site"), Label: ptr("Globex site"), Type: ptr("text")})
+		set(t, s, acme, "A", "Berlin")
+		set(t, s, globex, "G", "Berlin")
+		set(t, s, globex, "H", "Paris")
+		devices := []string{"A", "G", "H"}
+		both := &devicefields.Viewer{AllOrgs: true}
+		if got := match(t, s, both, devices, "site:eq:Berlin"); !reflect.DeepEqual(got, []string{"A", "G"}) {
+			t.Errorf("site Berlin: %v", got)
+		}
+		if got := match(t, s, both, devices, "site:notempty"); !reflect.DeepEqual(got, devices) {
+			t.Errorf("site not empty: %v", got)
+		}
+		// a member of Globex sees Globex's field alone
+		if got := match(t, s, &devicefields.Viewer{Orgs: map[string]bool{"globex": true}}, devices, "site:eq:Berlin"); !reflect.DeepEqual(got, []string{"G"}) {
+			t.Errorf("site Berlin for Globex: %v", got)
+		}
+	})
+}
+
 // Keys are unique within a scope and across the server and an
 // organization; the limits hold.
 func TestDefinitionRules(t *testing.T) {

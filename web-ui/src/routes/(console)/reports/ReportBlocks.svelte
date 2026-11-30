@@ -20,8 +20,35 @@
 	type Row = { key: string; cells: Cell[] };
 	const EMPTY: Cell = { kind: 'empty' };
 
-	/* One snippet per column position (the Table gives a cell snippet only the row) */
-	const COLUMN_CELLS = [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15];
+	/* One snippet per column position (the Table gives a cell snippet only the row): enough for a device list with every field column a report shows */
+	const COLUMN_CELLS = [
+		c0,
+		c1,
+		c2,
+		c3,
+		c4,
+		c5,
+		c6,
+		c7,
+		c8,
+		c9,
+		c10,
+		c11,
+		c12,
+		c13,
+		c14,
+		c15,
+		c16,
+		c17,
+		c18,
+		c19,
+		c20,
+		c21,
+		c22,
+		c23,
+		c24,
+		c25
+	];
 
 	function tableColumns(b: TableBlock): Column<Row>[] {
 		return b.columns.slice(0, COLUMN_CELLS.length).map((c, i) => ({
@@ -59,6 +86,16 @@
 {#snippet c13(r: Row)}{@render cell(r.cells[13] ?? EMPTY)}{/snippet}
 {#snippet c14(r: Row)}{@render cell(r.cells[14] ?? EMPTY)}{/snippet}
 {#snippet c15(r: Row)}{@render cell(r.cells[15] ?? EMPTY)}{/snippet}
+{#snippet c16(r: Row)}{@render cell(r.cells[16] ?? EMPTY)}{/snippet}
+{#snippet c17(r: Row)}{@render cell(r.cells[17] ?? EMPTY)}{/snippet}
+{#snippet c18(r: Row)}{@render cell(r.cells[18] ?? EMPTY)}{/snippet}
+{#snippet c19(r: Row)}{@render cell(r.cells[19] ?? EMPTY)}{/snippet}
+{#snippet c20(r: Row)}{@render cell(r.cells[20] ?? EMPTY)}{/snippet}
+{#snippet c21(r: Row)}{@render cell(r.cells[21] ?? EMPTY)}{/snippet}
+{#snippet c22(r: Row)}{@render cell(r.cells[22] ?? EMPTY)}{/snippet}
+{#snippet c23(r: Row)}{@render cell(r.cells[23] ?? EMPTY)}{/snippet}
+{#snippet c24(r: Row)}{@render cell(r.cells[24] ?? EMPTY)}{/snippet}
+{#snippet c25(r: Row)}{@render cell(r.cells[25] ?? EMPTY)}{/snippet}
 
 {#snippet render(list: Block[], depth: number)}
 	{#each list as b, i (i)}

@@ -15,10 +15,13 @@
 		deleteSavedReport,
 		generateReport,
 		getSavedReport,
+		listReportFields,
 		listReportSchedules,
 		listSavedReports,
 		reportCsv,
 		saveReport,
+		type ReportFields,
+		type ReportFilters,
 		type SavedReport
 	} from '#lib/api/reports.ts';
 	import { formatDate } from '#lib/i18n/format.ts';
@@ -33,6 +36,7 @@
 		reportBlocks,
 		reportFilters,
 		savedByParts,
+		savedFieldChoice,
 		typeLabel
 	} from '#lib/people/reports.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
@@ -53,6 +57,7 @@
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { ICONS } from '#lib/util/display.ts';
 	import ReportBlocks from './ReportBlocks.svelte';
+	import ReportFieldPicker from './ReportFieldPicker.svelte';
 	import ReportSchedule from './ReportSchedule.svelte';
 	import Trends from '#lib/people/Trends.svelte';
 
@@ -65,6 +70,10 @@
 	let from = $state('');
 	let to = $state('');
 	let generating = $state<string | null>(null);
+	/** The device fields the account may add to the device lists, null until loaded or when they can't be read */
+	let fieldInfo = $state.raw<ReportFields | null>(null);
+	let columns = $state<string[]>([]);
+	let groupBy = $state('');
 
 	/** What is shown */
 	interface Shown {
@@ -108,9 +117,21 @@
 		}
 	}
 
+	async function loadFields() {
+		try {
+			fieldInfo = await listReportFields();
+		} catch {
+			// the reports work without fields: the picker stays hidden
+			fieldInfo = null;
+		}
+	}
+
 	$effect(() => {
 		if (!allowed) return;
-		untrack(() => void loadSaved());
+		untrack(() => {
+			void loadSaved();
+			void loadFields();
+		});
 		return onRefresh(() => void loadSaved());
 	});
 
@@ -134,7 +155,8 @@
 	async function generate(type: string) {
 		if (generating) return;
 		generating = type;
-		const filters = reportFilters(from, to);
+		const withFields = !!fieldInfo?.types.includes(type);
+		const filters = reportFilters(from, to, withFields ? columns : [], withFields ? groupBy : '');
 		try {
 			const r = await generateReport(type, filters);
 			await show({
@@ -189,7 +211,7 @@
 			return;
 		}
 		try {
-			const csv = await reportCsv(r.type, r.filters as { from?: string; to?: string }, csvSection(r.data));
+			const csv = await reportCsv(r.type, r.filters as ReportFilters, csvSection(r.data));
 			download(csv, 'text/csv', `report_${r.type}_${day}.csv`);
 		} catch (err) {
 			toast.error(t('reports.download_failed', { error: err instanceof Error ? err.message : '' }));
@@ -211,7 +233,7 @@
 		if (!name) return;
 		status = { message: t('reports.saving'), tone: 'neutral' };
 		try {
-			const out = await saveReport(r.type, name, r.filters as { from?: string; to?: string });
+			const out = await saveReport(r.type, name, r.filters as ReportFilters);
 			current = { ...r, savedId: String(out.id), title: name };
 			status = { message: t('reports.saved_ok', { title: name }), tone: 'ok' };
 			void loadSaved();
@@ -281,6 +303,15 @@
 						</label>
 						<span class="hint" id="{uid}-period-hint">{t('reports.period_hint')}</span>
 					</fieldset>
+					{#if fieldInfo?.fields.length}
+						<ReportFieldPicker
+							fields={fieldInfo.fields}
+							max={fieldInfo.max_columns}
+							bind:columns
+							bind:groupBy
+							note={t('customfields.report_fields_note')}
+						/>
+					{/if}
 					<div class="types">
 						<RowList>
 							{#each REPORT_TYPES as type (type)}
@@ -329,6 +360,8 @@
 						<ReportSchedule
 							reportId={current.savedId}
 							name={current.title}
+							type={current.type}
+							fieldDefaults={savedFieldChoice(current.filters)}
 							onchange={() => void loadScheduled()}
 						/>
 					{/if}

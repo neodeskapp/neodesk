@@ -340,7 +340,7 @@ func (s *SQLiteDB) CreateDeviceGroup(g *DeviceGroup) error {
 	}
 	st := normalizeSourceType(g.SourceType)
 	tf := ""
-	if st == "tag" {
+	if st == "tag" || st == "field" {
 		tf = g.TagFilter
 	}
 	_, err := s.db.Exec(
@@ -517,10 +517,12 @@ func auditOffset(offset int) int {
 	return offset
 }
 
-// normalizeSourceType coerces a device group source type to "tag" or "manual".
+// normalizeSourceType coerces a device group source type to "tag",
+// "field" (a field group, console/devicefields.GroupSource, whose
+// tag_filter holds its field filter) or "manual".
 func normalizeSourceType(src string) string {
-	if src == "tag" {
-		return "tag"
+	if src == "tag" || src == "field" {
+		return src
 	}
 	return "manual"
 }

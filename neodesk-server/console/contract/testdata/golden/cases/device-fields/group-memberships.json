@@ -1,0 +1,461 @@
+{
+ "id": "device-fields/group-memberships",
+ "request": {
+  "method": "GET",
+  "path": "/api/devices/900100001/groups"
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "signed-out",
+    "pro"
+   ],
+   "status": 401,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.groups[*].created_at",
+    "data.groups[*].guid",
+    "data.groups[*].id",
+    "data.groups[*].member_count",
+    "data.memberships[*].created_at",
+    "data.memberships[*].guid",
+    "data.memberships[*].id",
+    "data.memberships[*].member_count"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "code": "session_required",
+     "error": "Unauthorized. Please log in.",
+     "success": false
+    }
+   }
+  },
+  {
+   "roles": [
+    "guest_issuer",
+    "viewer",
+    "operator",
+    "server_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": [
+     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
+    ],
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.groups[*].created_at",
+    "data.groups[*].guid",
+    "data.groups[*].id",
+    "data.groups[*].member_count",
+    {
+     "path": "data.groups[4].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "data.groups[5].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "data.groups[6].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    "data.memberships[*].created_at",
+    "data.memberships[*].guid",
+    "data.memberships[*].id",
+    "data.memberships[*].member_count",
+    {
+     "path": "data.memberships[*].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "groups": [
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "All laptops",
+        "note": "",
+        "source_type": "tag",
+        "tag_filter": "laptop",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "field_filter": [
+         "contract_customer:notempty"
+        ],
+        "field_filter_hidden": 1,
+        "filter_locked": true,
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Contract big customers",
+        "note": "",
+        "source_type": "field",
+        "tag_filter": "contract_customer:notempty",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Critical servers",
+        "note": "",
+        "source_type": "tag",
+        "tag_filter": "critical",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Default",
+        "note": "Default device group",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Harbor Logistics",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Lab Collective",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Northwind Clinic",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Support team devices",
+        "note": "",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": ""
+       }
+      ],
+      "memberships": [
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Northwind Clinic",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       }
+      ]
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
+    "global_admin",
+    "super_admin",
+    "admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": [
+     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
+    ],
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.groups[*].created_at",
+    "data.groups[*].guid",
+    "data.groups[*].id",
+    "data.groups[*].member_count",
+    {
+     "path": "data.groups[4].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "data.groups[5].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "data.groups[6].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    "data.memberships[*].created_at",
+    "data.memberships[*].guid",
+    "data.memberships[*].id",
+    "data.memberships[*].member_count",
+    {
+     "path": "data.memberships[*].team_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "groups": [
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "All laptops",
+        "note": "",
+        "source_type": "tag",
+        "tag_filter": "laptop",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "field_filter": [
+         "contract_customer:notempty",
+         "contract_price:min:100"
+        ],
+        "field_filter_hidden": 0,
+        "filter_locked": false,
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Contract big customers",
+        "note": "",
+        "source_type": "field",
+        "tag_filter": "contract_customer:notempty\ncontract_price:min:100",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Critical servers",
+        "note": "",
+        "source_type": "tag",
+        "tag_filter": "critical",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Default",
+        "note": "Default device group",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": ""
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Harbor Logistics",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Lab Collective",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Northwind Clinic",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       },
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Support team devices",
+        "note": "",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": ""
+       }
+      ],
+      "memberships": [
+       {
+        "allowed_groups": [],
+        "allowed_user_groups": [],
+        "allowed_users": [],
+        "created_at": "<volatile>",
+        "guid": "<volatile>",
+        "id": 0,
+        "member_count": 0,
+        "name": "Demo Northwind Clinic",
+        "note": "Default group created with organization (commercialization)",
+        "source_type": "manual",
+        "tag_filter": "",
+        "team_id": "<volatile>"
+       }
+      ]
+     },
+     "success": true
+    }
+   }
+  }
+ ]
+}

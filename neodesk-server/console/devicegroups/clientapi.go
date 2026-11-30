@@ -12,6 +12,7 @@ import (
 	"golang.org/x/text/language"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -38,7 +39,8 @@ func GroupAllowedForUser(group *goapi.Object, user *access.ScopeUser) bool {
 // GroupPeerIDList is getGroupPeerIds in the order of its set: a group that
 // stands for a folder has the devices of the list in that folder; any
 // other has its stored members, then the devices of the list that carry
-// its tag when it follows one. A failed read of the members is no member.
+// its tag when it follows one, or whose field values meet its filter when
+// it selects by fields. A failed read of the members is no member.
 func (s *Service) GroupPeerIDList(ctx context.Context, group *goapi.Object, devices []*goapi.Object) []string {
 	var ids []string
 	seen := map[string]bool{}
@@ -74,6 +76,16 @@ func (s *Service) GroupPeerIDList(ctx context.Context, group *goapi.Object, devi
 					break
 				}
 			}
+		}
+	}
+	if textOr(group.Get("source_type"), "manual") == devicefields.GroupSource && len(scoped) > 0 {
+		candidates := make([]string, len(scoped))
+		for i, d := range scoped {
+			candidates[i] = d.ID
+		}
+		matched, _ := devicefields.New(s.db).GroupMembers(ctx, textOr(group.Get("tag_filter"), ""), candidates)
+		for _, id := range matched {
+			add(id)
 		}
 	}
 	return ids

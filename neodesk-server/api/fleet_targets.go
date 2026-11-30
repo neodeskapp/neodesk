@@ -1,7 +1,9 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"net/http"
 	"sort"
 	"strings"
@@ -108,10 +110,14 @@ func (g *fleetGroups) find(ref string) *db.DeviceGroup {
 	return nil
 }
 
-// members are the device ids of a group: its members, or the devices
-// with its tag for a tag group.
+// members are the device ids of a group: its members, the devices with
+// its tag for a tag group, or the devices whose field values meet its
+// filter for a field group.
 func (g *fleetGroups) members(group *db.DeviceGroup) []string {
 	var ids []string
+	if group.SourceType == devicefields.GroupSource {
+		return g.s.fieldGroupMembers(context.Background(), group.TagFilter, g.s.allPeerIDs())
+	}
 	if group.SourceType == "tag" && group.TagFilter != "" {
 		peers, _ := g.s.db.ListPeersByTag(group.TagFilter)
 		for _, p := range peers {
@@ -156,8 +162,14 @@ func (s *Server) handleResolveFleetTargets(w http.ResponseWriter, r *http.Reques
 }
 
 // resolveFleetTargets reads a task's target text: device ids, device
-// group names, org:<id>, group:<name or guid> and tag:<tag>. With a
-// request, only what the caller may see counts. A name that is nothing
+// group names, org:<id>, group:<name or guid>, tag:<tag> and
+// field:<key>:<op>:<value> (the devices whose device field meets the
+// condition, devicefields.ParseConditions; several field targets add up,
+// like every other target). With a request, only what the caller may see
+// counts, devices and fields alike: a field target on a field the caller
+// doesn't see is refused like one on a field that doesn't exist. A
+// scheduled run (no request) judges with every field, as it does with
+// every device. A name that is nothing
 // the caller may see is refused (400), and so is a Companion named by
 // its id (403); one a group, tag or organization brings in is skipped.
 func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleetTargetOptions) (*fleetTargets, *fleetTargetError) {
@@ -217,6 +229,14 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 			peers, _ := s.db.ListPeersByTag(value)
 			for _, p := range peers {
 				picks = append(picks, pick{id: p.ID})
+			}
+		case kind == "field" && value != "":
+			ids, ferr := s.fleetFieldTarget(r, token, value)
+			if ferr != nil {
+				return nil, ferr
+			}
+			for _, id := range ids {
+				picks = append(picks, pick{id: id})
 			}
 		default:
 			if p, err := s.db.GetPeer(token); err == nil && p != nil && !p.SoftDeleted {
@@ -352,4 +372,93 @@ func (s *Server) fleetOrgDevices(orgID string) ([]string, map[string]string, err
 	}
 	sort.Strings(ids)
 	return ids, orgOf, nil
+}
+
+// allPeerIDs are the ids of the devices that are not deleted, in order.
+func (s *Server) allPeerIDs() []string {
+	peers, err := s.db.ListPeers(false)
+	if err != nil {
+		return nil
+	}
+	ids := make([]string, 0, len(peers))
+	for _, p := range peers {
+		ids = append(ids, p.ID)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+// fleetFieldTarget resolves a target field:<key>:<op>:<value>: the devices
+// whose field meets the condition, judged with what the caller sees of
+// the fields (every field without a request).
+func (s *Server) fleetFieldTarget(r *http.Request, token, condition string) ([]string, *fleetTargetError) {
+	refused := func(err error) *fleetTargetError {
+		ref := devicefields.IsRefusal(err)
+		if ref == nil {
+			return &fleetTargetError{status: http.StatusInternalServerError, message: "Could not read the device fields"}
+		}
+		return &fleetTargetError{status: http.StatusBadRequest, message: ref.English, code: "device_field_" + ref.Code, names: []string{token}}
+	}
+	fields := s.fields()
+	if fields == nil {
+		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "Unknown devices or groups: " + token, code: "unknown_targets", names: []string{token}}
+	}
+	conds, err := devicefields.ParseConditions([]string{condition})
+	if err != nil {
+		return nil, refused(err)
+	}
+	viewer := devicefields.System
+	if r != nil {
+		viewer = s.fieldViewer(r)
+	}
+	ids, err := fields.Match(context.Background(), viewer, conds, s.allPeerIDs())
+	if err != nil {
+		return nil, refused(err)
+	}
+	return ids, nil
+}
+
+// hiddenFieldTarget stands in a target text for a field target on a field
+// the reader doesn't see.
+const hiddenFieldTarget = "field:(hidden)"
+
+// maskFleetTargets is a target text as the caller may read it: a field
+// target on a field it doesn't see is replaced by hiddenFieldTarget (one
+// on a key no field has stays: it hides nothing). With
+// no request it is the text the audit log keeps, without targets on
+// restricted fields. A text without field targets stays as it is.
+func (s *Server) maskFleetTargets(r *http.Request, text string) string {
+	if !strings.Contains(strings.ToLower(text), "field:") {
+		return text
+	}
+	fields := s.fields()
+	var all, visible []*devicefields.Field
+	if fields != nil {
+		var err error
+		if all, err = fields.Fields(context.Background()); err == nil {
+			viewer := &devicefields.Viewer{AllOrgs: true}
+			if r != nil {
+				viewer = s.fieldViewer(r)
+			}
+			visible = devicefields.Visible(all, viewer)
+		}
+	}
+	tokens := splitTargets(text)
+	changed := false
+	for i, token := range tokens {
+		kind, value, prefixed := strings.Cut(token, ":")
+		if !prefixed || strings.ToLower(kind) != "field" {
+			continue
+		}
+		key, _, _ := strings.Cut(strings.TrimSpace(value), ":")
+		key = strings.TrimSpace(key)
+		if devicefields.ByKey(all, key) != nil && devicefields.ByKey(visible, key) == nil {
+			tokens[i] = hiddenFieldTarget
+			changed = true
+		}
+	}
+	if !changed {
+		return text
+	}
+	return strings.Join(tokens, ", ")
 }

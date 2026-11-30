@@ -132,6 +132,120 @@ function genericTable(rows: Record<string, unknown>[], t: T): Block {
 
 const section = (title: string, ...blocks: Block[]): Block => ({ kind: 'section', title, blocks });
 
+/* ── Device fields in the device lists ── */
+
+/** A device field column of a report: data.device_fields */
+export interface FieldColumn {
+	key: string;
+	label: string;
+	type: string;
+	/** The member of a device row that holds the value */
+	column: string;
+	/** The field the Devices report groups by */
+	group: boolean;
+}
+
+export function fieldColumns(d: Record<string, unknown>): FieldColumn[] {
+	return arr(d.device_fields)
+		.filter((c) => typeof c.key === 'string' && c.key)
+		.map((c) => ({
+			key: String(c.key),
+			label: String(c.label ?? c.key),
+			type: String(c.type ?? ''),
+			column: typeof c.column === 'string' && c.column ? c.column : `field_${String(c.key)}`,
+			group: c.group === true
+		}));
+}
+
+/**
+ * A device field's value as text: several choices joined by "; ", yes/no
+ * in words, numbers and dates in the viewer's format. The values of a
+ * group come as the server's text ("true", "120", "2026-11-30").
+ */
+export function fieldValueText(v: unknown, type: string, t: T): string {
+	if (v === null || v === undefined || v === '') return '';
+	if (Array.isArray(v)) return v.map(String).join('; ');
+	if (type === 'yesno' && (v === true || v === 'true')) return t('common.yes');
+	if (type === 'yesno' && (v === false || v === 'false')) return t('common.no');
+	if (type === 'number' && !Number.isNaN(Number(v))) return formatNumber(Number(v));
+	if (type === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return formatDay(v);
+	return typeof v === 'object' ? JSON.stringify(v) : String(v);
+}
+
+function fieldCells(row: Record<string, unknown>, cols: FieldColumn[], t: T): Cell[] {
+	return cols.map((c) => text(fieldValueText(row[c.column], c.type, t)));
+}
+
+function deviceState(row: Record<string, unknown>, t: T): Cell {
+	if (row.banned === true) return { kind: 'status', tone: 'danger', text: t('reports.banned') };
+	return row.online === true
+		? { kind: 'status', tone: 'good', text: t('reports.online') }
+		: { kind: 'status', tone: 'neutral', text: t('reports.offline') };
+}
+
+/** The Devices report's device list and its groups, when it shows device fields */
+function deviceFieldBlocks(d: Record<string, unknown>, t: T): Block[] {
+	if (!Array.isArray(d.devices)) return [];
+	const cols = fieldColumns(d);
+	const devices = arr(d.devices);
+	const out: Block[] = [];
+	const by = cols.find((c) => c.group);
+	if (by && Array.isArray(d.groups)) {
+		const groups = arr(d.groups);
+		out.push(
+			section(
+				t('customfields.report_groups_title', { field: by.label }),
+				groups.length
+					? {
+							kind: 'table',
+							columns: [
+								{ label: by.label },
+								{ label: t('reports.devices'), num: true },
+								{ label: t('reports.online'), num: true },
+								{ label: t('reports.offline'), num: true },
+								{ label: t('reports.banned'), num: true }
+							],
+							rows: groups.map((g) => [
+								g.value === null || g.value === undefined || g.value === ''
+									? { kind: 'text', text: t('customfields.report_no_value') }
+									: text(fieldValueText(g.value, by.type, t)),
+								text(num(g.devices)),
+								text(num(g.online)),
+								text(num(g.offline)),
+								text(num(g.banned))
+							])
+						}
+					: { kind: 'state', text: t('reports.no_rows') }
+			)
+		);
+	}
+	out.push(
+		section(
+			t('customfields.report_devices_title'),
+			devices.length
+				? {
+						kind: 'table',
+						columns: [
+							{ label: t('reports.device_id') },
+							{ label: t('reports.device_name') },
+							{ label: t('reports.platform') },
+							{ label: t('reports.status') },
+							...cols.map((c) => ({ label: c.label, num: c.type === 'number' }))
+						],
+						rows: devices.map((r) => [
+							value(r.id),
+							text(r.hostname),
+							text(r.platform),
+							deviceState(r, t),
+							...fieldCells(r, cols, t)
+						])
+					}
+				: { kind: 'state', text: t('reports.no_rows') }
+		)
+	);
+	return out;
+}
+
 type Renderer = (d: Record<string, unknown>, t: T, auditHref: string) => Block[];
 
 const RENDERERS: Record<string, Renderer> = {
@@ -148,7 +262,8 @@ const RENDERERS: Record<string, Renderer> = {
 		section(
 			t('reports.platforms'),
 			countTable(d.platform_distribution, t('reports.platform'), t('reports.devices'), t)
-		)
+		),
+		...deviceFieldBlocks(d, t)
 	],
 	activity: (d, t) => {
 		// Reports saved before a field fix carry *_ms fields
@@ -195,6 +310,7 @@ const RENDERERS: Record<string, Renderer> = {
 	security: (d, t, auditHref) => {
 		const dlp = obj(obj(d.dlp).stats);
 		const banned = arr(d.banned_devices);
+		const cols = fieldColumns(d);
 		const audit = arr(d.recent_audit);
 		const dlpEvents = arr(obj(d.dlp).recent_events);
 		const out: Block[] = [
@@ -215,9 +331,16 @@ const RENDERERS: Record<string, Renderer> = {
 								{ label: t('reports.device_id') },
 								{ label: t('reports.device_name') },
 								{ label: t('reports.ip_address') },
-								{ label: t('reports.ban_reason') }
+								{ label: t('reports.ban_reason') },
+								...cols.map((c) => ({ label: c.label, num: c.type === 'number' }))
 							],
-							rows: banned.map((b) => [value(b.id), text(b.hostname), value(b.ip), text(b.ban_reason)])
+							rows: banned.map((b) => [
+								value(b.id),
+								text(b.hostname),
+								value(b.ip),
+								text(b.ban_reason),
+								...fieldCells(b, cols, t)
+							])
 						}
 					: { kind: 'state', text: t('reports.no_banned') }
 			),
@@ -421,9 +544,9 @@ export function reportBlocks(type: string, data: Record<string, unknown>, t: T, 
 	}
 }
 
-/** The list the CSV export flattens: the report's main table */
+/** The list the CSV export flattens: the report's main table, as the server's scheduled mails pick it */
 export function csvSection(data: Record<string, unknown>): string | undefined {
-	return ['top_applications', 'targets', 'banned_devices', 'recent_alerts'].find(
+	return ['top_applications', 'targets', 'banned_devices', 'recent_alerts', 'devices'].find(
 		(k) => Array.isArray(data[k]) && (data[k] as unknown[]).length
 	);
 }
@@ -443,9 +566,47 @@ export function periodText(filters: Record<string, unknown> | undefined, t: T): 
 	return t('reports.period_all');
 }
 
-/** The filters the API gets for the two date fields ("to" covers the whole day) */
-export function reportFilters(from: string, to: string): { from?: string; to?: string } {
-	return { ...(from ? { from } : {}), ...(to ? { to: `${to}T23:59:59.999Z` } : {}) };
+/**
+ * The filters the API gets for the two date fields ("to" covers the whole
+ * day), and the device field columns and grouping when there are any
+ */
+export function reportFilters(
+	from: string,
+	to: string,
+	fields: readonly string[] = [],
+	groupBy = ''
+): { from?: string; to?: string; fields?: string[]; group_by?: string } {
+	return {
+		...(from ? { from } : {}),
+		...(to ? { to: `${to}T23:59:59.999Z` } : {}),
+		...(fields.length ? { fields: [...fields] } : {}),
+		...(groupBy ? { group_by: groupBy } : {})
+	};
+}
+
+/** The device fields to pick from: one entry per key, named by its first field */
+export function fieldOptions(
+	fields: readonly { key: string; label: string }[]
+): { value: string; label: string }[] {
+	const seen = new Set<string>();
+	const out: { value: string; label: string }[] = [];
+	for (const f of fields) {
+		if (seen.has(f.key)) continue;
+		seen.add(f.key);
+		out.push({ value: f.key, label: f.label || f.key });
+	}
+	return out;
+}
+
+/** The device fields of a report's filters: the keys of the columns and the grouping */
+export function savedFieldChoice(filters: Record<string, unknown> | undefined): {
+	fields: string[];
+	groupBy: string;
+} {
+	const list = Array.isArray(filters?.fields)
+		? filters.fields.filter((k): k is string => typeof k === 'string')
+		: [];
+	return { fields: list, groupBy: typeof filters?.group_by === 'string' ? filters.group_by : '' };
 }
 
 /* ── Schedules ── */
@@ -465,6 +626,9 @@ export interface ScheduleValues {
 	users: string[];
 	emails: string[];
 	format: string;
+	/** Device field columns and the field to group by, for a report that lists devices */
+	fields: string[];
+	groupBy: string;
 }
 
 interface StoredSchedule {
@@ -475,14 +639,22 @@ interface StoredSchedule {
 	time_of_day: string;
 	recipients: readonly { user?: string | undefined; email?: string | undefined }[];
 	format: string;
+	fields?: readonly string[] | undefined;
+	group_by?: string | undefined;
 }
 
 function knownFrequency(frequency: string): string {
 	return (SCHEDULE_FREQUENCIES as readonly string[]).includes(frequency) ? frequency : 'monthly';
 }
 
-/** The form of a stored schedule; without one, a new schedule: on, on the 1st of every month at 08:00 */
-export function scheduleValues(stored: StoredSchedule | null | undefined): ScheduleValues {
+/**
+ * The form of a stored schedule; without one, a new schedule: on, on the
+ * 1st of every month at 08:00, with the device fields of the saved report
+ */
+export function scheduleValues(
+	stored: StoredSchedule | null | undefined,
+	fields: { fields: string[]; groupBy: string } = { fields: [], groupBy: '' }
+): ScheduleValues {
 	if (!stored) {
 		return {
 			enabled: true,
@@ -492,7 +664,9 @@ export function scheduleValues(stored: StoredSchedule | null | undefined): Sched
 			time: '08:00',
 			users: [],
 			emails: [],
-			format: 'csv'
+			format: 'csv',
+			fields: [...fields.fields],
+			groupBy: fields.groupBy
 		};
 	}
 	return {
@@ -503,7 +677,9 @@ export function scheduleValues(stored: StoredSchedule | null | undefined): Sched
 		time: stored.time_of_day,
 		users: stored.recipients.flatMap((r) => (r.user ? [r.user] : [])),
 		emails: stored.recipients.flatMap((r) => (!r.user && r.email ? [r.email] : [])),
-		format: stored.format || 'csv'
+		format: stored.format || 'csv',
+		fields: [...(stored.fields ?? [])],
+		groupBy: stored.group_by ?? ''
 	};
 }
 
@@ -541,7 +717,9 @@ export function scheduleBody(v: ScheduleValues) {
 		...(v.frequency === 'monthly' ? { day: v.day } : {}),
 		time_of_day: v.time,
 		recipients,
-		format: v.format
+		format: v.format,
+		...(v.fields.length ? { fields: [...v.fields] } : {}),
+		...(v.groupBy ? { group_by: v.groupBy } : {})
 	};
 }
 

@@ -38,6 +38,14 @@
 // and the body. Notification channels are Presets that turn the payload
 // into a chat message (RegisterPreset); other connectors register a Sink.
 //
+// The event of a device carries the device's field values (package
+// devicefields) under device.fields, by key, in a webhook's payload and
+// in a syslog target's JSON. They are read as each delivery goes out
+// (fields.go), not kept in the queue: never a restricted field, a field of
+// an organization only on that organization's devices, and for a target
+// scoped to an organization only the fields of the server and of that
+// organization. Chat messages and CEF lines leave them out.
+//
 // A target gets the events it subscribes to, within its scope. A Router
 // (AddRouter) names targets that get one event besides: the channels of
 // the alert rule that raised an alert, the channels a workflow step
