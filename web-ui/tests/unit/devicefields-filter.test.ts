@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conditionText, operatorsFor, parseCondition, takesValue } from '#lib/api/devicefields.ts';
+import { conditionText, operatorsFor, parseCondition, takesValue } from '#lib/api/deviceFieldPicker.ts';
 
 describe('field filter conditions', () => {
 	it('reads key:op:value with colons in the value', () => {

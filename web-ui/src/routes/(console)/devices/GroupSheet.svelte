@@ -13,7 +13,7 @@
 		parseCondition,
 		type Condition,
 		type DeviceField
-	} from '#lib/api/devicefields.ts';
+	} from '#lib/api/deviceFieldPicker.ts';
 	import { saveDeviceGroup, type DeviceGroup } from '#lib/api/devices.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
