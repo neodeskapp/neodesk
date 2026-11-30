@@ -2,17 +2,20 @@
   Reports (/reports, audit.view): pick a period, generate one of seven
   reports, read it as tables, download it (JSON, or the main table as CSV)
   and save a copy. Saved copies in the side column open again; super_admin,
-  admin and global_admin save and delete them (the server's role check).
+  admin and global_admin save and delete them (the server's role check) and
+  set a schedule that mails an opened copy's report (ReportSchedule).
   Trends of the last 14 days under the report. There is no "you can only
   view this page" line: generating a report changes nothing, so everyone
   who opens the page can do its main task.
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { page } from '$app/state';
 	import {
 		deleteSavedReport,
 		generateReport,
 		getSavedReport,
+		listReportSchedules,
 		listSavedReports,
 		reportCsv,
 		saveReport,
@@ -50,6 +53,7 @@
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { ICONS } from '#lib/util/display.ts';
 	import ReportBlocks from './ReportBlocks.svelte';
+	import ReportSchedule from './ReportSchedule.svelte';
 	import Trends from '#lib/people/Trends.svelte';
 
 	const allowed = can('audit.view');
@@ -81,8 +85,22 @@
 	let saved = $state.raw<SavedReport[] | null>(null);
 	let savedError = $state(false);
 
+	/** The ids of the saved reports that are mailed on a schedule (for the roles that see schedules) */
+	let scheduled = $state.raw<ReadonlySet<string>>(new Set());
+
+	async function loadScheduled() {
+		if (!canManage) return;
+		try {
+			const rows = await listReportSchedules();
+			scheduled = new Set(rows.filter((r) => r.enabled).map((r) => String(r.report_id)));
+		} catch {
+			// the tags are an extra: the list of saved reports stands without them
+		}
+	}
+
 	async function loadSaved() {
 		savedError = false;
+		void loadScheduled();
 		try {
 			saved = await listSavedReports();
 		} catch {
@@ -94,6 +112,15 @@
 		if (!allowed) return;
 		untrack(() => void loadSaved());
 		return onRefresh(() => void loadSaved());
+	});
+
+	// ?saved=<id>: the link of a scheduled report's mail opens that report
+	$effect(() => {
+		const id = page.url.searchParams.get('saved');
+		if (!allowed || !id || !/^\d+$/.test(id)) return;
+		untrack(() => {
+			if (current?.savedId !== id) void openSaved({ id });
+		});
 	});
 
 	async function show(next: Shown) {
@@ -125,7 +152,7 @@
 		}
 	}
 
-	async function openSaved(r: SavedReport) {
+	async function openSaved(r: Pick<SavedReport, 'id'>) {
 		try {
 			const full = await getSavedReport(r.id);
 			const type = full.report_type || full.type;
@@ -298,6 +325,13 @@
 							<CodeBlock code={JSON.stringify(current.data, null, 2)} title={t('reports.raw_json')} />
 						</Disclosure>
 					</section>
+					{#if canManage && current.savedId}
+						<ReportSchedule
+							reportId={current.savedId}
+							name={current.title}
+							onchange={() => void loadScheduled()}
+						/>
+					{/if}
 				{/if}
 
 				<Trends />
@@ -323,7 +357,8 @@
 							{#each saved as r (r.id)}
 								{@const name = r.title || r.name || typeLabel(r.report_type || r.type, t)}
 								{#snippet sub()}<span class="saved-type"
-										><Tag label={typeLabel(r.report_type || r.type, t)} /></span
+										><Tag label={typeLabel(r.report_type || r.type, t)} />{#if scheduled.has(String(r.id))}
+											<Tag label={t('reports.scheduled_tag')} />{/if}</span
 									><span class="saved-by"
 										>{#if r.created_by}{@const [before, after] = savedByParts(r.created_by, t)}{before}<Time
 												value={r.created_at}

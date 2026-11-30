@@ -17,6 +17,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/impersonate"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/emailchange"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
@@ -26,7 +27,7 @@ import (
 // title settings.email.preview_kind_<kind with _ for ->.
 var Kinds = []string{
 	"invite", "support", "account-invite", "reset", "reset-self", "email-confirm", "email-notice",
-	"expiry", "inactive", "security-signin", "security-password", "security-two-factor", "security-email",
+	"expiry", "inactive", "scheduled-report", "security-signin", "security-password", "security-two-factor", "security-email",
 	"security-alert-new-device", "security-alert-join-request", "security-alert-failed-signin",
 	"impersonation", "chat", "alert", "help", "test",
 }
@@ -95,6 +96,9 @@ func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, e
 		return users.ExpiryMail(t, code, zone, s.Base, user, week), nil
 	case "inactive":
 		return users.InactiveMail(t, code, zone, s.Base, user, 90, week), nil
+	case "scheduled-report":
+		month := time.Date(s.Now.Year(), s.Now.Month(), 1, 0, 0, 0, 0, zone)
+		return reports.ScheduledReportMail(t, code, zone, s.Base, "Fleet", "Jana Weber", 12, month.AddDate(0, -1, 0), month, true), nil
 	case "security-signin", "security-password", "security-two-factor", "security-email":
 		all := securitymail.PreviewMails(t, code, user, s.Base, s.Now)
 		return all[map[string]int{"security-signin": 0, "security-password": 1, "security-two-factor": 2, "security-email": 3}[kind]], nil
