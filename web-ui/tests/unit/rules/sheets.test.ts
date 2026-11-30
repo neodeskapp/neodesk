@@ -128,6 +128,7 @@ describe('rule sheet', () => {
 			severity: 'warning',
 			scope_device_id: '900100001',
 			cooldown_secs: 300,
+			notify_emails: '',
 			created_by: '',
 			created_at: ''
 		};

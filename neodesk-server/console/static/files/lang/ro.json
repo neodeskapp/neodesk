@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "Grup de utilizatori creat de SCIM",
     "action_scim_group_updated": "Grup de utilizatori modificat de SCIM",
     "action_scim_group_deleted": "Grup de utilizatori șters de SCIM",
+    "action_audit_retention_changed": "Păstrarea auditului modificată",
+    "action_audit_verified": "Jurnal de audit verificat",
     "action_report_schedule_saved": "Programarea raportului salvată",
     "action_report_schedule_removed": "Programarea raportului eliminată",
     "action_report_schedule_sent": "Raport programat trimis",
@@ -7625,6 +7627,8 @@
     "prop_message": "Mesaj",
     "prop_channel": "Trimitere către",
     "prop_recipient": "Destinatar",
+    "prop_severity": "Severitate",
+    "prop_channels": "Canale",
     "prop_workflow_id": "ID workflow",
     "prop_seconds": "Așteptare în secunde",
     "prop_expression": "Expresie de filtrare",
@@ -12011,6 +12015,41 @@
       "unknown_device": "Un dispozitiv necunoscut",
       "label_by": "De către",
       "label_from": "De la"
+    },
+    "pick": {
+      "deleted": "Canal șters",
+      "deleted_hint": "Acest canal nu mai există. Debifați-l pentru a-l elimina.",
+      "switched_off": "{service}, dezactivat",
+      "loading": "Se încarcă canalele…",
+      "none": "Nu există încă niciun canal de notificare.",
+      "set_up": "Configurați unul în Setări › Integrări",
+      "set_up_admin": "Cine poate modifica setările serverului poate configura unul în Setări › Integrări.",
+      "load_failed": "Canalele de notificare nu au putut fi încărcate."
+    },
+    "rules": {
+      "section": "Destinatari",
+      "emails": "Adrese de e-mail",
+      "emails_hint": "Separați adresele prin virgule sau rânduri noi. E-mailul pleacă doar dacă trimiterea de e-mailuri este configurată.",
+      "smtp_link": "Deschide setările de e-mail",
+      "email_invalid": "{address} nu este o adresă de e-mail validă.",
+      "channels": "Canale",
+      "channels_hint": "O alertă merge și la fiecare canal care primește toate alertele, deci pe acestea nu trebuie să le alegeți aici.",
+      "channels_failed": "Regula este salvată, canalele ei nu.",
+      "addresses_one": "{count} adresă",
+      "addresses_many": "{count} adrese"
+    },
+    "flow": {
+      "alert_hint": "Fără alegere, alerta merge la fiecare canal abonat la Alertă flux de lucru.",
+      "message_hint": "Fără alegere, mesajul merge la fiecare canal abonat la Mesaj flux de lucru.",
+      "alert_message_hint": "Fără mesaj, alerta afișează numele pasului."
+    },
+    "notify": {
+      "label": "Canale de notificare",
+      "help_hint": "Fiecare canal bifat primește un mesaj pentru fiecare cerere nouă de ajutor, pe lângă e-mail.",
+      "chat_hint": "Fiecare canal bifat primește un mesaj când o persoană a așteptat un răspuns minutele setate, odată cu e-mailul.",
+      "chat_no_effect": "Nu are efect cât timp e-mailul de așteptare este dezactivat.",
+      "not_saved": "Celelalte setări sunt salvate, canalele de notificare nu.",
+      "none": "niciunul"
     },
     "ui": {
       "add": "Adăugați un canal de notificare",

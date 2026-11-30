@@ -6,6 +6,7 @@
  */
 
 import type { Alert, AlertRule, RuleBody } from '#lib/api/automation.ts';
+import { checkAddresses } from '#lib/channels/model.ts';
 import type { Tone } from '#lib/util/display.ts';
 
 export const TABS = ['rules', 'alerts', 'commands'] as const;
@@ -104,6 +105,8 @@ export interface RuleValues {
 	severity: string;
 	scope_device_id: string;
 	enabled: boolean;
+	/** The mail addresses as typed: separated by commas or line breaks */
+	notify_emails: string;
 }
 
 export function ruleValues(r: AlertRule | null): RuleValues {
@@ -116,19 +119,29 @@ export function ruleValues(r: AlertRule | null): RuleValues {
 		severity: r?.severity || 'warning',
 		scope_device_id: r?.scope_device_id ?? '',
 		// A new rule starts on
-		enabled: r ? r.enabled : true
+		enabled: r ? r.enabled : true,
+		notify_emails: r?.notify_emails ?? ''
 	};
 }
 
-export type RuleCheck = { ok: true; body: RuleBody } | { ok: false; field: 'name' | 'condition_value' };
+export type RuleCheck =
+	| { ok: true; body: RuleBody }
+	| { ok: false; field: 'name' | 'condition_value' }
+	| { ok: false; field: 'notify_emails'; address: string };
 
-/** The body to save, or the field to fix. A custom rule has no limit: its stored value stays (or 0). */
+/**
+ * The body to save, or the field to fix. A custom rule has no limit: its
+ * stored value stays (or 0). The mail addresses go as notify_emails,
+ * joined with ", "; the first one the server would refuse is named.
+ */
 export function ruleBody(v: RuleValues): RuleCheck {
 	const name = v.name.trim();
 	if (!name) return { ok: false, field: 'name' };
 	const n = v.condition_value;
 	const has = typeof n === 'number' && Number.isFinite(n);
 	if (v.condition_type !== 'custom' && !has) return { ok: false, field: 'condition_value' };
+	const mail = checkAddresses(v.notify_emails);
+	if (!mail.ok) return { ok: false, field: 'notify_emails', address: mail.address };
 	return {
 		ok: true,
 		body: {
@@ -139,7 +152,8 @@ export function ruleBody(v: RuleValues): RuleCheck {
 			condition_value: has ? n : 0,
 			severity: v.severity,
 			scope_device_id: v.scope_device_id.trim() || null,
-			enabled: v.enabled
+			enabled: v.enabled,
+			notify_emails: mail.value
 		}
 	};
 }

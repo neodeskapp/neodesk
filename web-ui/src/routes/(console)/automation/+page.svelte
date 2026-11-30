@@ -24,6 +24,8 @@
 		type AlertRule,
 		type Command
 	} from '#lib/api/automation.ts';
+	import { allRuleChannels, listChannels, type ChannelName } from '#lib/api/channels.ts';
+	import { recipientSummary } from '#lib/channels/model.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
@@ -105,7 +107,34 @@
 	let rulesLoaded = $state(false);
 	let rulesError = $state<string | null>(null);
 
+	/** The channels by name and each rule's channels, for the recipients column; empty when they fail */
+	let channelNames = $state.raw<ChannelName[]>([]);
+	let ruleChannels = $state.raw<Record<string, string[]>>({});
+	let namesLoaded = false;
+
+	async function loadRecipients() {
+		try {
+			const [names, map] = await Promise.all([
+				namesLoaded ? Promise.resolve(channelNames) : listChannels(),
+				allRuleChannels()
+			]);
+			channelNames = names;
+			ruleChannels = map;
+			namesLoaded = true;
+		} catch {
+			// The column then shows the mail addresses only
+		}
+	}
+
+	const recipientsOf = (r: AlertRule) =>
+		recipientSummary(r.notify_emails, ruleChannels[r.id] ?? [], channelNames, {
+			addresses: (count) =>
+				t(count === 1 ? 'channels.rules.addresses_one' : 'channels.rules.addresses_many', { count }),
+			deleted: t('channels.pick.deleted')
+		});
+
 	async function loadRules() {
+		void loadRecipients();
 		try {
 			rules = await listRules();
 			rulesError = null;
@@ -184,6 +213,12 @@
 			label: t('automation.scope_device'),
 			cell: scopeCell,
 			sortValue: (r) => r.scope_device_id ?? ''
+		},
+		{
+			id: 'recipients',
+			label: t('channels.rules.section'),
+			cell: recipientsCell,
+			sortValue: (r) => recipientsOf(r).toLowerCase()
 		},
 		{
 			id: 'enabled',
@@ -367,6 +402,8 @@
 {#snippet scopeCell(r: AlertRule)}{#if r.scope_device_id}<ValueCopy value={r.scope_device_id} />{:else}{t(
 			'automation.scope_all'
 		)}{/if}{/snippet}
+{#snippet recipientsCell(r: AlertRule)}{@const text = recipientsOf(r)}{#if text}{text}{:else}<Empty
+		/>{/if}{/snippet}
 {#snippet enabledCell(r: AlertRule)}<BooleanStatus
 		value={r.enabled}
 		on={t('automation.enabled')}
@@ -536,6 +573,7 @@
 	<RuleSheet
 		rule={ruleSheet.rule}
 		onclose={() => (ruleSheet = null)}
+		onchanged={() => void loadRules()}
 		onsaved={() => {
 			ruleSheet = null;
 			void loadRules();

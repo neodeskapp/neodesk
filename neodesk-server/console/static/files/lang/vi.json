@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM đã tạo nhóm người dùng",
     "action_scim_group_updated": "SCIM đã sửa nhóm người dùng",
     "action_scim_group_deleted": "SCIM đã xóa nhóm người dùng",
+    "action_audit_retention_changed": "Đã thay đổi thời gian lưu giữ nhật ký kiểm tra",
+    "action_audit_verified": "Đã xác minh nhật ký kiểm tra",
     "action_report_schedule_saved": "Đã lưu lịch gửi báo cáo",
     "action_report_schedule_removed": "Đã xóa lịch gửi báo cáo",
     "action_report_schedule_sent": "Đã gửi báo cáo theo lịch",
@@ -7625,6 +7627,8 @@
     "prop_message": "Tin nhắn",
     "prop_channel": "Gửi đến",
     "prop_recipient": "Người nhận",
+    "prop_severity": "Mức độ nghiêm trọng",
+    "prop_channels": "Kênh",
     "prop_workflow_id": "ID quy trình",
     "prop_seconds": "Thời gian chờ tính bằng giây",
     "prop_expression": "Biểu thức lọc",
@@ -12011,6 +12015,41 @@
       "unknown_device": "Một thiết bị không xác định",
       "label_by": "Bởi",
       "label_from": "Từ"
+    },
+    "pick": {
+      "deleted": "Kênh đã xóa",
+      "deleted_hint": "Kênh này không còn tồn tại. Bỏ chọn để gỡ nó.",
+      "switched_off": "{service}, đã tắt",
+      "loading": "Đang tải kênh…",
+      "none": "Chưa có kênh thông báo nào.",
+      "set_up": "Thiết lập trong Cài đặt › Tích hợp",
+      "set_up_admin": "Người được phép thay đổi cài đặt máy chủ có thể thiết lập trong Cài đặt › Tích hợp.",
+      "load_failed": "Không thể tải các kênh thông báo."
+    },
+    "rules": {
+      "section": "Người nhận",
+      "emails": "Địa chỉ email",
+      "emails_hint": "Phân tách các địa chỉ bằng dấu phẩy hoặc xuống dòng. Email chỉ được gửi khi đã thiết lập gửi email.",
+      "smtp_link": "Mở cài đặt email",
+      "email_invalid": "{address} không phải là địa chỉ email hợp lệ.",
+      "channels": "Kênh",
+      "channels_hint": "Cảnh báo cũng được gửi tới mọi kênh nhận tất cả cảnh báo, nên không cần chọn các kênh đó ở đây.",
+      "channels_failed": "Đã lưu quy tắc, nhưng chưa lưu các kênh của nó.",
+      "addresses_one": "{count} địa chỉ",
+      "addresses_many": "{count} địa chỉ"
+    },
+    "flow": {
+      "alert_hint": "Nếu không chọn, cảnh báo được gửi tới mọi kênh đăng ký Cảnh báo quy trình.",
+      "message_hint": "Nếu không chọn, tin nhắn được gửi tới mọi kênh đăng ký Tin nhắn quy trình.",
+      "alert_message_hint": "Nếu không có tin nhắn, cảnh báo sẽ ghi tên bước."
+    },
+    "notify": {
+      "label": "Kênh thông báo",
+      "help_hint": "Mỗi kênh được chọn nhận một tin nhắn cho mỗi yêu cầu trợ giúp mới, ngoài email.",
+      "chat_hint": "Mỗi kênh được chọn nhận một tin nhắn khi có người đã chờ trả lời đủ số phút đã đặt, cùng lúc với email.",
+      "chat_no_effect": "Không có tác dụng khi email chờ đang tắt.",
+      "not_saved": "Đã lưu các cài đặt khác, chưa lưu các kênh thông báo.",
+      "none": "không có"
     },
     "ui": {
       "add": "Thêm kênh thông báo",

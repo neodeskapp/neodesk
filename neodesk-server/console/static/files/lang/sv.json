@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "Användargrupp skapad av SCIM",
     "action_scim_group_updated": "Användargrupp ändrad av SCIM",
     "action_scim_group_deleted": "Användargrupp borttagen av SCIM",
+    "action_audit_retention_changed": "Lagringstid för granskningsloggen ändrad",
+    "action_audit_verified": "Granskningsloggen kontrollerad",
     "action_report_schedule_saved": "Rapportschema sparat",
     "action_report_schedule_removed": "Rapportschema borttaget",
     "action_report_schedule_sent": "Schemalagd rapport skickad",
@@ -7625,6 +7627,8 @@
     "prop_message": "Meddelande",
     "prop_channel": "Skicka till",
     "prop_recipient": "Mottagare",
+    "prop_severity": "Allvarlighetsgrad",
+    "prop_channels": "Kanaler",
     "prop_workflow_id": "Arbetsflödes-ID",
     "prop_seconds": "Väntetid i sekunder",
     "prop_expression": "Filteruttryck",
@@ -12011,6 +12015,41 @@
       "unknown_device": "En okänd enhet",
       "label_by": "Av",
       "label_from": "Från"
+    },
+    "pick": {
+      "deleted": "Borttagen kanal",
+      "deleted_hint": "Den här kanalen finns inte längre. Avmarkera den för att ta bort den.",
+      "switched_off": "{service}, avstängd",
+      "loading": "Läser in kanaler …",
+      "none": "Inga aviseringskanaler än.",
+      "set_up": "Skapa en under Inställningar › Integrationer",
+      "set_up_admin": "Den som får ändra serverinställningarna kan skapa en under Inställningar › Integrationer.",
+      "load_failed": "Aviseringskanalerna kunde inte läsas in."
+    },
+    "rules": {
+      "section": "Mottagare",
+      "emails": "E-postadresser",
+      "emails_hint": "Skilj adresserna åt med kommatecken eller radbrytningar. E-post skickas bara när e-postutskick är konfigurerat.",
+      "smtp_link": "Öppna e-postinställningar",
+      "email_invalid": "{address} är inte en giltig e-postadress.",
+      "channels": "Kanaler",
+      "channels_hint": "Ett larm går också till varje kanal som tar emot alla larm, så de behöver inte väljas här.",
+      "channels_failed": "Regeln är sparad, men inte dess kanaler.",
+      "addresses_one": "{count} adress",
+      "addresses_many": "{count} adresser"
+    },
+    "flow": {
+      "alert_hint": "Utan val går larmet till varje kanal som prenumererar på Arbetsflödeslarm.",
+      "message_hint": "Utan val går meddelandet till varje kanal som prenumererar på Arbetsflödesmeddelande.",
+      "alert_message_hint": "Utan meddelande anger larmet stegets namn."
+    },
+    "notify": {
+      "label": "Aviseringskanaler",
+      "help_hint": "Varje markerad kanal får ett meddelande för varje ny hjälpbegäran, utöver e-posten.",
+      "chat_hint": "Varje markerad kanal får ett meddelande när någon har väntat de inställda minuterna på svar, samtidigt som e-posten.",
+      "chat_no_effect": "Har ingen effekt så länge väntemejlet är avstängt.",
+      "not_saved": "De övriga inställningarna är sparade, aviseringskanalerna är det inte.",
+      "none": "inga"
     },
     "ui": {
       "add": "Lägg till aviseringskanal",

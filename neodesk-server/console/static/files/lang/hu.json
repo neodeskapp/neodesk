@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM felhasználócsoportot hozott létre",
     "action_scim_group_updated": "SCIM módosította a felhasználócsoportot",
     "action_scim_group_deleted": "SCIM törölte a felhasználócsoportot",
+    "action_audit_retention_changed": "Audit megőrzési ideje módosítva",
+    "action_audit_verified": "Auditnapló ellenőrizve",
     "action_report_schedule_saved": "Jelentésütemezés mentve",
     "action_report_schedule_removed": "Jelentésütemezés eltávolítva",
     "action_report_schedule_sent": "Ütemezett jelentés elküldve",
@@ -7625,6 +7627,8 @@
     "prop_message": "Üzenet",
     "prop_channel": "Küldés ide",
     "prop_recipient": "Címzett",
+    "prop_severity": "Súlyosság",
+    "prop_channels": "Csatornák",
     "prop_workflow_id": "Munkafolyamat-azonosító",
     "prop_seconds": "Várakozás másodpercben",
     "prop_expression": "Szűrőkifejezés",
@@ -12011,6 +12015,41 @@
       "unknown_device": "Ismeretlen eszköz",
       "label_by": "Ki",
       "label_from": "Kitől"
+    },
+    "pick": {
+      "deleted": "Törölt csatorna",
+      "deleted_hint": "Ez a csatorna már nem létezik. A pipa kivételével eltávolíthatja.",
+      "switched_off": "{service}, kikapcsolva",
+      "loading": "Csatornák betöltése…",
+      "none": "Még nincs értesítési csatorna.",
+      "set_up": "Hozzon létre egyet a Beállítások › Integrációk alatt",
+      "set_up_admin": "Aki módosíthatja a szerver beállításait, létrehozhat egyet a Beállítások › Integrációk alatt.",
+      "load_failed": "Az értesítési csatornákat nem sikerült betölteni."
+    },
+    "rules": {
+      "section": "Címzettek",
+      "emails": "E-mail-címek",
+      "emails_hint": "A címeket vesszővel vagy sortöréssel válassza el. Levél csak akkor megy ki, ha az e-mail-küldés be van állítva.",
+      "smtp_link": "E-mail-beállítások megnyitása",
+      "email_invalid": "{address} nem érvényes e-mail-cím.",
+      "channels": "Csatornák",
+      "channels_hint": "A riasztás minden olyan csatornára is elmegy, amely minden riasztást fogad, ezeket itt nem kell kiválasztani.",
+      "channels_failed": "A szabály mentve, a csatornái nem.",
+      "addresses_one": "{count} cím",
+      "addresses_many": "{count} cím"
+    },
+    "flow": {
+      "alert_hint": "Választás nélkül a riasztás minden olyan csatornára megy, amely feliratkozott a Munkafolyamat-riasztásra.",
+      "message_hint": "Választás nélkül az üzenet minden olyan csatornára megy, amely feliratkozott a Munkafolyamat-üzenetre.",
+      "alert_message_hint": "Üzenet nélkül a riasztás a lépés nevét mutatja."
+    },
+    "notify": {
+      "label": "Értesítési csatornák",
+      "help_hint": "Minden bejelölt csatorna üzenetet kap minden új segítségkérésről, a levél mellett.",
+      "chat_hint": "Minden bejelölt csatorna üzenetet kap, amikor valaki a beállított percig várt válaszra, a levéllel egy időben.",
+      "chat_no_effect": "Nincs hatása, amíg a várakozási levél ki van kapcsolva.",
+      "not_saved": "A többi beállítás mentve, az értesítési csatornák nem.",
+      "none": "nincs"
     },
     "ui": {
       "add": "Értesítési csatorna hozzáadása",

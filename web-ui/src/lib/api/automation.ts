@@ -38,6 +38,8 @@ export const AlertRule = v.looseObject({
 	severity: Str,
 	scope_device_id: NullableText,
 	cooldown_secs: Num,
+	/** Mail addresses separated by commas; '' for none */
+	notify_emails: Str,
 	created_by: Str,
 	created_at: Str
 });
@@ -56,10 +58,18 @@ export interface RuleBody {
 	severity: string;
 	scope_device_id: string | null;
 	enabled: boolean;
+	/** Plain addresses joined with ", "; '' for none */
+	notify_emails: string;
 }
 
-export async function createRule(body: RuleBody): Promise<void> {
-	await request('/api/automation/rules', { method: 'POST', body });
+const Created = v.looseObject({
+	rule: v.optional(v.nullable(v.looseObject({ id: v.optional(v.nullable(Id)) })))
+});
+
+/** Creates the rule; answers its id, '' when the answer has none */
+export async function createRule(body: RuleBody): Promise<string> {
+	const out = await api(Created, '/api/automation/rules', { method: 'POST', body });
+	return out.rule?.id ?? '';
 }
 
 export async function updateRule(id: string, body: Partial<RuleBody>): Promise<void> {

@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM loi käyttäjäryhmän",
     "action_scim_group_updated": "SCIM muutti käyttäjäryhmää",
     "action_scim_group_deleted": "SCIM poisti käyttäjäryhmän",
+    "action_audit_retention_changed": "Tarkastuslokin säilytysaikaa muutettu",
+    "action_audit_verified": "Tarkastusloki tarkistettu",
     "action_report_schedule_saved": "Raportin ajastus tallennettu",
     "action_report_schedule_removed": "Raportin ajastus poistettu",
     "action_report_schedule_sent": "Ajastettu raportti lähetetty",
@@ -7625,6 +7627,8 @@
     "prop_message": "Viesti",
     "prop_channel": "Lähetä kohteeseen",
     "prop_recipient": "Vastaanottaja",
+    "prop_severity": "Vakavuus",
+    "prop_channels": "Kanavat",
     "prop_workflow_id": "Työnkulun tunnus",
     "prop_seconds": "Odotus sekunteina",
     "prop_expression": "Suodatinlauseke",
@@ -12011,6 +12015,41 @@
       "unknown_device": "Tuntematon laite",
       "label_by": "Tekijä",
       "label_from": "Lähettäjä"
+    },
+    "pick": {
+      "deleted": "Poistettu kanava",
+      "deleted_hint": "Tätä kanavaa ei enää ole. Poista valinta, niin se poistuu.",
+      "switched_off": "{service}, pois päältä",
+      "loading": "Ladataan kanavia…",
+      "none": "Ilmoituskanavia ei ole vielä.",
+      "set_up": "Luo kanava kohdassa Asetukset › Integraatiot",
+      "set_up_admin": "Palvelimen asetuksia muokkaava henkilö voi luoda kanavan kohdassa Asetukset › Integraatiot.",
+      "load_failed": "Ilmoituskanavia ei voitu ladata."
+    },
+    "rules": {
+      "section": "Vastaanottajat",
+      "emails": "Sähköpostiosoitteet",
+      "emails_hint": "Erota osoitteet pilkuilla tai rivinvaihdoilla. Viesti lähtee vain, kun sähköpostin lähetys on määritetty.",
+      "smtp_link": "Avaa sähköpostiasetukset",
+      "email_invalid": "{address} ei ole kelvollinen sähköpostiosoite.",
+      "channels": "Kanavat",
+      "channels_hint": "Hälytys menee myös jokaiselle kanavalle, joka ottaa vastaan kaikki hälytykset, joten niitä ei tarvitse valita tässä.",
+      "channels_failed": "Sääntö on tallennettu, sen kanavat eivät.",
+      "addresses_one": "{count} osoite",
+      "addresses_many": "{count} osoitetta"
+    },
+    "flow": {
+      "alert_hint": "Ilman valintaa hälytys menee jokaiselle kanavalle, joka tilaa Työnkulun hälytyksen.",
+      "message_hint": "Ilman valintaa viesti menee jokaiselle kanavalle, joka tilaa Työnkulun viestin.",
+      "alert_message_hint": "Ilman viestiä hälytys kertoo vaiheen nimen."
+    },
+    "notify": {
+      "label": "Ilmoituskanavat",
+      "help_hint": "Jokainen valittu kanava saa viestin jokaisesta uudesta avunpyynnöstä sähköpostin lisäksi.",
+      "chat_hint": "Jokainen valittu kanava saa viestin, kun henkilö on odottanut vastausta asetetut minuutit, samaan aikaan kuin sähköposti.",
+      "chat_no_effect": "Ei vaikutusta, kun odotusviesti on pois päältä.",
+      "not_saved": "Muut asetukset on tallennettu, ilmoituskanavat eivät.",
+      "none": "ei mitään"
     },
     "ui": {
       "add": "Lisää ilmoituskanava",

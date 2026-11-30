@@ -2768,6 +2768,8 @@
     "action_scim_group_created": "Groupe d’utilisateurs créé par SCIM",
     "action_scim_group_updated": "Groupe d’utilisateurs modifié par SCIM",
     "action_scim_group_deleted": "Groupe d’utilisateurs supprimé par SCIM",
+    "action_audit_retention_changed": "Rétention de l'audit modifiée",
+    "action_audit_verified": "Journal d'audit vérifié",
     "action_report_schedule_saved": "Planification de rapport enregistrée",
     "action_report_schedule_removed": "Planification de rapport supprimée",
     "action_report_schedule_sent": "Rapport planifié envoyé",
@@ -7936,6 +7938,8 @@
     "prop_message": "Message",
     "prop_channel": "Envoyer à",
     "prop_recipient": "Destinataire",
+    "prop_severity": "Gravité",
+    "prop_channels": "Canaux",
     "prop_workflow_id": "ID du workflow",
     "prop_seconds": "Attente en secondes",
     "prop_expression": "Expression de filtre",
@@ -12009,6 +12013,41 @@
       "unknown_device": "Un appareil inconnu",
       "label_by": "Par",
       "label_from": "De"
+    },
+    "pick": {
+      "deleted": "Canal supprimé",
+      "deleted_hint": "Ce canal n’existe plus. Décochez-le pour le retirer.",
+      "switched_off": "{service}, désactivé",
+      "loading": "Chargement des canaux…",
+      "none": "Aucun canal de notification pour l’instant.",
+      "set_up": "Créez-en un dans Paramètres › Intégrations",
+      "set_up_admin": "Une personne autorisée à modifier les paramètres du serveur peut en créer un dans Paramètres › Intégrations.",
+      "load_failed": "Les canaux de notification n’ont pas pu être chargés."
+    },
+    "rules": {
+      "section": "Destinataires",
+      "emails": "Adresses e-mail",
+      "emails_hint": "Séparez les adresses par des virgules ou des retours à la ligne. Le message ne part que si l’envoi d’e-mails est configuré.",
+      "smtp_link": "Ouvrir les paramètres e-mail",
+      "email_invalid": "{address} n’est pas une adresse e-mail valide.",
+      "channels": "Canaux",
+      "channels_hint": "Une alerte va aussi à chaque canal qui reçoit toutes les alertes ; inutile de les choisir ici.",
+      "channels_failed": "La règle est enregistrée, mais pas ses canaux.",
+      "addresses_one": "{count} adresse",
+      "addresses_many": "{count} adresses"
+    },
+    "flow": {
+      "alert_hint": "Sans choix, l’alerte va à chaque canal abonné à « Alerte de workflow ».",
+      "message_hint": "Sans choix, le message va à chaque canal abonné à « Message de workflow ».",
+      "alert_message_hint": "Sans message, l’alerte indique le nom de l’étape."
+    },
+    "notify": {
+      "label": "Canaux de notification",
+      "help_hint": "Chaque canal coché reçoit un message pour chaque nouvelle demande d’aide, en plus de l’e-mail.",
+      "chat_hint": "Chaque canal coché reçoit un message quand une personne a attendu une réponse pendant les minutes définies, en même temps que l’e-mail.",
+      "chat_no_effect": "Sans effet tant que l’e-mail d’attente est désactivé.",
+      "not_saved": "Les autres paramètres sont enregistrés, pas les canaux de notification.",
+      "none": "aucun"
     },
     "ui": {
       "add": "Ajouter un canal de notification",

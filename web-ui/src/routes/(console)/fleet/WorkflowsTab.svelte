@@ -21,6 +21,9 @@
 		saveWorkflow,
 		type WorkflowSummary
 	} from '#lib/api/fleet.ts';
+	import { listChannels, type ChannelName } from '#lib/api/channels.ts';
+	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
+	import { joinIds, splitIds } from '#lib/channels/model.ts';
 	import NodeCanvas, { type PortRef } from '#lib/canvas/NodeCanvas.svelte';
 	import type { WorkflowEditor } from '#lib/canvas/workflow-editor.svelte.ts';
 	import {
@@ -41,6 +44,7 @@
 	} from '#lib/canvas/workflow.ts';
 	import { formatPercent } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { labelFor } from '#lib/rules/automation.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -248,6 +252,24 @@
 		node.config[key] = value;
 	}
 
+	/* ── Notification channels, for the steps that pick them; loaded once one is selected ── */
+
+	let channels = $state.raw<ChannelName[] | null>(null);
+	let channelsError = $state('');
+	let channelsAsked = false;
+	$effect(() => {
+		if (!selected || !(STEP_FIELDS[selected.type] ?? []).some((f) => f.kind === 'channels')) return;
+		if (channelsAsked) return;
+		channelsAsked = true;
+		listChannels().then(
+			(list) => (channels = list),
+			(err: unknown) => {
+				channelsAsked = false;
+				channelsError = `${t('channels.pick.load_failed')} ${message(err)}`.trim();
+			}
+		);
+	});
+
 	const targets = $derived(
 		selected ? editor.doc.nodes.filter((n) => n.id !== selected.id && hasInput(n)) : []
 	);
@@ -387,35 +409,55 @@
 							/>{/snippet}
 					</Field>
 					{#each STEP_FIELDS[selected.type] ?? [] as field (field.key)}
-						<Field label={tf(`fleet.prop_${field.key}`, field.label)}>
-							{#snippet children(f)}
-								{#if field.kind === 'select'}
-									<Select
-										{...f}
-										options={(field.options ?? []).map((o) => ({ value: o, label: o }))}
-										value={selected.config[field.key] || field.options?.[0] || ''}
-										onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
-									/>
-								{:else if field.kind === 'script'}
-									<Textarea
-										{...f}
-										class="mono"
-										rows={5}
-										spellcheck="false"
-										value={selected.config[field.key] ?? ''}
-										onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
-									/>
-								{:else}
-									<Input
-										{...f}
-										class={field.mono ? 'mono' : ''}
-										placeholder={field.placeholder}
-										value={selected.config[field.key] ?? ''}
-										onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
-									/>
-								{/if}
-							{/snippet}
-						</Field>
+						{#if field.kind === 'channels'}
+							<ChannelPicker
+								{channels}
+								error={channelsError}
+								value={splitIds(selected.config[field.key])}
+								label={tf(`fleet.prop_${field.key}`, field.label)}
+								hint={field.hint ? t(field.hint) : undefined}
+								testid="step-{field.key}"
+								onchange={(ids) => setConfig(selected, field.key, joinIds(ids))}
+							/>
+						{:else}
+							<Field
+								id="step-{field.key}"
+								label={tf(`fleet.prop_${field.key}`, field.label)}
+								hint={field.hint ? t(field.hint) : undefined}
+								required={field.required}
+							>
+								{#snippet children(f)}
+									{#if field.kind === 'select'}
+										<Select
+											{...f}
+											options={(field.options ?? []).map((o) => ({
+												value: o,
+												label: field.optionLabels ? labelFor(t, field.optionLabels, o) : o
+											}))}
+											value={selected.config[field.key] || field.defaultValue || field.options?.[0] || ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
+										/>
+									{:else if field.kind === 'script'}
+										<Textarea
+											{...f}
+											class="mono"
+											rows={5}
+											spellcheck="false"
+											value={selected.config[field.key] ?? ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
+										/>
+									{:else}
+										<Input
+											{...f}
+											class={field.mono ? 'mono' : ''}
+											placeholder={field.placeholder}
+											value={selected.config[field.key] ?? ''}
+											onchange={(e) => setConfig(selected, field.key, e.currentTarget.value)}
+										/>
+									{/if}
+								{/snippet}
+							</Field>
+						{/if}
 					{/each}
 
 					<div class="props-wires">

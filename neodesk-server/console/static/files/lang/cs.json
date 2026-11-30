@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Skupina uživatelů vytvořena přes SCIM",
     "action_scim_group_updated": "Skupina uživatelů změněna přes SCIM",
     "action_scim_group_deleted": "Skupina uživatelů smazána přes SCIM",
+    "action_audit_retention_changed": "Doba uchování auditu změněna",
+    "action_audit_verified": "Auditní protokol zkontrolován",
     "action_report_schedule_saved": "Plán reportu uložen",
     "action_report_schedule_removed": "Plán reportu odebrán",
     "action_report_schedule_sent": "Naplánovaný report odeslán",
@@ -7619,6 +7621,8 @@
     "prop_message": "Zpráva",
     "prop_channel": "Odeslat do",
     "prop_recipient": "Příjemce",
+    "prop_severity": "Závažnost",
+    "prop_channels": "Kanály",
     "prop_workflow_id": "ID workflow",
     "prop_seconds": "Čekání v sekundách",
     "prop_expression": "Výraz filtru",
@@ -12005,6 +12009,41 @@
       "unknown_device": "Neznámé zařízení",
       "label_by": "Kdo",
       "label_from": "Od"
+    },
+    "pick": {
+      "deleted": "Smazaný kanál",
+      "deleted_hint": "Tento kanál už neexistuje. Zrušte zaškrtnutí a odeberete ho.",
+      "switched_off": "{service}, vypnutý",
+      "loading": "Načítání kanálů…",
+      "none": "Zatím nejsou žádné kanály oznámení.",
+      "set_up": "Nastavte ho v Nastavení › Integrace",
+      "set_up_admin": "Nastavit ho v Nastavení › Integrace může ten, kdo smí měnit nastavení serveru.",
+      "load_failed": "Kanály oznámení se nepodařilo načíst."
+    },
+    "rules": {
+      "section": "Příjemci",
+      "emails": "E-mailové adresy",
+      "emails_hint": "Adresy oddělte čárkami nebo zalomením řádku. E-mail odejde, jen když je nastavené odesílání e-mailů.",
+      "smtp_link": "Otevřít nastavení e-mailu",
+      "email_invalid": "{address} není platná e-mailová adresa.",
+      "channels": "Kanály",
+      "channels_hint": "Upozornění jde také do každého kanálu, který přijímá všechna upozornění, takže ty zde vybírat nemusíte.",
+      "channels_failed": "Pravidlo je uložené, jeho kanály ne.",
+      "addresses_one": "{count} adresa",
+      "addresses_many": "{count} adres"
+    },
+    "flow": {
+      "alert_hint": "Bez výběru jde upozornění do každého kanálu, který odebírá Upozornění pracovního postupu.",
+      "message_hint": "Bez výběru jde zpráva do každého kanálu, který odebírá Zprávu pracovního postupu.",
+      "alert_message_hint": "Bez zprávy upozornění uvede název kroku."
+    },
+    "notify": {
+      "label": "Kanály oznámení",
+      "help_hint": "Každý zaškrtnutý kanál dostane zprávu o každé nové žádosti o pomoc, vedle e-mailu.",
+      "chat_hint": "Každý zaškrtnutý kanál dostane zprávu, když člověk čeká nastavené minuty na odpověď, ve stejnou chvíli jako e-mail.",
+      "chat_no_effect": "Nemá žádný účinek, dokud je e-mail o čekání vypnutý.",
+      "not_saved": "Ostatní nastavení jsou uložená, kanály oznámení ne.",
+      "none": "žádné"
     },
     "ui": {
       "add": "Přidat kanál oznámení",

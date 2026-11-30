@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Gruppo utenti creato da SCIM",
     "action_scim_group_updated": "Gruppo utenti modificato da SCIM",
     "action_scim_group_deleted": "Gruppo utenti eliminato da SCIM",
+    "action_audit_retention_changed": "Conservazione del registro di controllo modificata",
+    "action_audit_verified": "Registro di controllo verificato",
     "action_report_schedule_saved": "Pianificazione del report salvata",
     "action_report_schedule_removed": "Pianificazione del report rimossa",
     "action_report_schedule_sent": "Report pianificato inviato",
@@ -7619,6 +7621,8 @@
     "prop_message": "Messaggio",
     "prop_channel": "Invia a",
     "prop_recipient": "Destinatario",
+    "prop_severity": "Gravità",
+    "prop_channels": "Canali",
     "prop_workflow_id": "ID del workflow",
     "prop_seconds": "Attesa in secondi",
     "prop_expression": "Espressione di filtro",
@@ -12005,6 +12009,41 @@
       "unknown_device": "Un dispositivo sconosciuto",
       "label_by": "Da",
       "label_from": "Da chi"
+    },
+    "pick": {
+      "deleted": "Canale eliminato",
+      "deleted_hint": "Questo canale non esiste più. Togli la spunta per rimuoverlo.",
+      "switched_off": "{service}, disattivato",
+      "loading": "Caricamento dei canali…",
+      "none": "Ancora nessun canale di notifica.",
+      "set_up": "Configurane uno in Impostazioni › Integrazioni",
+      "set_up_admin": "Chi può modificare le impostazioni del server può configurarne uno in Impostazioni › Integrazioni.",
+      "load_failed": "Impossibile caricare i canali di notifica."
+    },
+    "rules": {
+      "section": "Destinatari",
+      "emails": "Indirizzi email",
+      "emails_hint": "Separa gli indirizzi con virgole o a capo. L’email parte solo se l’invio delle email è configurato.",
+      "smtp_link": "Apri le impostazioni email",
+      "email_invalid": "{address} non è un indirizzo email valido.",
+      "channels": "Canali",
+      "channels_hint": "Un avviso va anche a ogni canale che riceve tutti gli avvisi, quindi non serve sceglierli qui.",
+      "channels_failed": "La regola è salvata, i suoi canali no.",
+      "addresses_one": "{count} indirizzo",
+      "addresses_many": "{count} indirizzi"
+    },
+    "flow": {
+      "alert_hint": "Senza scelta, l’avviso va a ogni canale iscritto ad Avviso del flusso di lavoro.",
+      "message_hint": "Senza scelta, il messaggio va a ogni canale iscritto a Messaggio del flusso di lavoro.",
+      "alert_message_hint": "Senza messaggio, l’avviso riporta il nome del passaggio."
+    },
+    "notify": {
+      "label": "Canali di notifica",
+      "help_hint": "Ogni canale spuntato riceve un messaggio per ogni nuova richiesta di aiuto, oltre all’email.",
+      "chat_hint": "Ogni canale spuntato riceve un messaggio quando una persona ha atteso una risposta per i minuti impostati, insieme all’email.",
+      "chat_no_effect": "Non ha effetto finché l’email di attesa è disattivata.",
+      "not_saved": "Le altre impostazioni sono salvate, i canali di notifica no.",
+      "none": "nessuno"
     },
     "ui": {
       "add": "Aggiungi canale di notifica",
