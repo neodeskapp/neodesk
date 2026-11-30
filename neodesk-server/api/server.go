@@ -201,6 +201,9 @@ type Server struct {
 	// enrollmentPresets gives a device that joined with a token the
 	// token's device field presets (enrollment_placement.go)
 	enrollmentPresets atomic.Pointer[func(EnrollmentPresets)]
+	// companionUpdates answers an installed Companion's heartbeat with its
+	// update (SetCompanionUpdates)
+	companionUpdates atomic.Pointer[func(context.Context, CompanionUpdateQuery) *CompanionUpdate]
 	// nodeLive finds the sessions of relay nodes (SetNodeLive)
 	nodeLive atomic.Pointer[func(uuid string) (relay.LivePair, bool)]
 	// consoleLogins are the desktop sign-ins through the web console

@@ -74,6 +74,13 @@ type clientHeartbeatRequest struct {
 	// only inside the signed envelope.
 	ShellUser string `json:"shell_user"`
 	ShellRoot bool   `json:"shell_root"`
+	// CompanionKind, CompanionVersion and CompanionBundle: an installed
+	// Companion that updates itself names its kind (generic or
+	// embedded), the Companion version it runs and, embedded, its
+	// profile. The answer carries companion_update (companion_updates.go).
+	CompanionKind    string `json:"companion_kind"`
+	CompanionVersion string `json:"companion_version"`
+	CompanionBundle  string `json:"companion_bundle"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -1192,6 +1199,14 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 			resp["strategy"] = map[string]any{
 				"config_options": opts,
 			}
+		}
+	}
+
+	// An installed Companion learns of its update in the sealed answer
+	// to its verified heartbeat
+	if envelopeVerified {
+		if update := s.companionUpdate(r.Context(), deviceID, body); update != nil {
+			resp["companion_update"] = update
 		}
 	}
 

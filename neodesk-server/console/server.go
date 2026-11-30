@@ -37,6 +37,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/csrf"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
@@ -474,6 +476,23 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		ArtifactDir: cfg.CompanionArtifactDir, Embedded: cfg.GeneratorEmbedded, WorkerEnabled: cfg.CompanionBuildWorker,
 		PollInterval: cfg.CompanionBuildPoll, Cooldown: cfg.CompanionBuildCooldown, Logger: s.deps.Log,
 	})
+	// Installed Companions update from this server: the releases it
+	// imports by itself and the embedded builds it makes of them
+	s.deps.CompanionUpdates = companionupdates.New(companionupdates.Options{
+		Releases:  companionreleases.New(companionreleases.OptionsFrom(cfg.DataDir, getenv)),
+		Generator: s.deps.Generator,
+		DataDir:   cfg.DataDir,
+		Lease:     lease(kit.LeaseCompanionImport),
+		Log:       s.deps.Log.Child("COMPANION"),
+		Audit: func(ctx context.Context, action, details string) {
+			if s.deps.Audit != nil {
+				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
+			}
+		},
+	})
+	s.deps.Generator.SetReleaseTag(s.deps.CompanionUpdates.LatestTag)
+	s.jobs.Add("companion release import", s.deps.CompanionUpdates.Run)
+	s.jobs.Add("companion versions", s.deps.CompanionUpdates.RunFlush)
 	s.deps.DeviceGroups = devicegroups.New(devicegroups.Options{DB: opts.Store, Access: s.deps.Access})
 	s.deps.Backend = goapi.NewBackend(api, devicegroups.DeviceStore{Groups: s.deps.DeviceGroups})
 	s.deps.SetupGuide = s.newSetupGuide(opts.Store, api)
