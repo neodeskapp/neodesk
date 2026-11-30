@@ -52,6 +52,7 @@ const GROUPS: Readonly<Record<string, () => string>> = {
 	quick_support: () => tf('webhooks.group_quick_support', 'Quick support'),
 	chat: () => tf('webhooks.group_chat', 'Chat'),
 	workflow: () => tf('webhooks.group_workflow', 'Workflows'),
+	maintenance: () => tf('maintenance.tab', 'Maintenance'),
 	audit: () => tf('auditforward.group_audit', 'Audit log'),
 	signin: () => tf('auditforward.group_signins', 'Sign-ins')
 };
