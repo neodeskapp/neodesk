@@ -225,7 +225,7 @@ func (h *handlers) scheduleFrom(ctx context.Context, body scheduleBody) (Schedul
 				return s, fmt.Errorf("There is no account %q", user)
 			}
 			if err != nil {
-				return s, err
+				return s, storeError{err}
 			}
 			add(Recipient{User: name})
 		case address != "":
@@ -246,6 +246,12 @@ func (h *handlers) scheduleFrom(ctx context.Context, body scheduleBody) (Schedul
 	return s, nil
 }
 
+// storeError is a database error behind a schedule check: the server's
+// fault, not the schedule's.
+type storeError struct{ error }
+
+func (e storeError) Unwrap() error { return e.error }
+
 // saveSchedule answers PUT /api/reports/saved/{id}/schedule with the body
 // {enabled?, frequency, weekday?, day?, time_of_day, recipients, format?}.
 // The account that saves becomes the schedule's owner. The timing counts
@@ -262,6 +268,10 @@ func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s, err := h.scheduleFrom(ctx, body)
+	if err != nil && !errors.As(err, new(storeError)) {
+		fail(w, r, http.StatusBadRequest, err.Error())
+		return
+	}
 	var old *Schedule
 	if err == nil {
 		old, err = loadSchedule(ctx, h.db, id)
@@ -271,7 +281,8 @@ func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
 		st, err = loadStatus(ctx, h.db, id)
 	}
 	if err != nil {
-		fail(w, r, http.StatusBadRequest, err.Error())
+		h.log.Error("schedule save error:", err)
+		fail(w, r, http.StatusInternalServerError, "Failed to save the schedule")
 		return
 	}
 	user := kit.User(r)
