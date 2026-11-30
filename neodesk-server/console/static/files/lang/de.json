@@ -12158,7 +12158,8 @@
       "time_zone_default": "Zeitzone des Servers",
       "time_zone_hint": "Zeiten in den Nachrichten werden in dieser Zeitzone angegeben.",
       "title": "Benachrichtigungskanäle",
-      "where": "Wohin senden"
+      "where": "Wohin senden",
+      "events_none": "Nur, was Warnregeln und Workflow-Schritte an ihn senden"
     }
   },
   "integrations": {
@@ -12286,7 +12287,7 @@
     "secret_docs": "So prüfst du die Signatur",
     "secret_kept": "Das Signaturgeheimnis ist verschlüsselt gespeichert und wurde einmal angezeigt. Erstelle ein neues, wenn es verloren gegangen oder nach außen gelangt ist; das alte funktioniert dann nicht mehr.",
     "secret_label": "Signaturgeheimnis von {name}",
-    "secret_made": "Der Server erstellt das Signaturgeheimnis und zeigt es nach Hinzufügen einmal an.",
+    "secret_made": "Der Server erstellt das Signaturgeheimnis und zeigt es einmal an, nachdem du den Webhook hinzugefügt hast.",
     "secret_once": "Das Geheimnis wird nur dieses eine Mal angezeigt. Kopiere es jetzt und gib es an den Empfänger weiter.",
     "secret_title_new": "Webhook hinzugefügt: Kopiere sein Signaturgeheimnis",
     "secret_title_rotated": "Neues Signaturgeheimnis",

@@ -12164,7 +12164,8 @@
       "time_zone_default": "Sunucunun saat dilimi",
       "time_zone_hint": "Mesajlardaki saatler bu saat diliminde gösterilir.",
       "title": "Bildirim kanalları",
-      "where": "Nereye gönderilsin"
+      "where": "Nereye gönderilsin",
+      "events_none": "Yalnızca uyarı kurallarının ve iş akışı adımlarının gönderdikleri"
     }
   },
   "integrations": {

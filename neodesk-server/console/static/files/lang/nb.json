@@ -12164,7 +12164,8 @@
       "time_zone_default": "Serverens tidssone",
       "time_zone_hint": "Klokkeslett i meldingene oppgis i denne tidssonen.",
       "title": "Varslingskanaler",
-      "where": "Hvor det skal sendes"
+      "where": "Hvor det skal sendes",
+      "events_none": "Bare det varselregler og trinn i arbeidsflyter sender til den"
     }
   },
   "integrations": {

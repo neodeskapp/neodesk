@@ -12158,7 +12158,8 @@
       "time_zone_default": "Strefa czasowa serwera",
       "time_zone_hint": "Godziny w wiadomościach są podawane w tej strefie czasowej.",
       "title": "Kanały powiadomień",
-      "where": "Gdzie wysyłać"
+      "where": "Gdzie wysyłać",
+      "events_none": "Tylko to, co wysyłają do niego reguły alertów i kroki przepływów pracy"
     }
   },
   "integrations": {

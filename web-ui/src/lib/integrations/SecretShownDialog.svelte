@@ -46,7 +46,7 @@
 			'Every delivery carries X-NeoDesk-Signature: sha256= and the HMAC-SHA256 of the timestamp, a dot and the body, made with this secret.'
 		)}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href={`${DOCS_URL}/console/webhooks`} target="_blank" rel="noopener noreferrer"
+		<a href={`${DOCS_URL}/console/settings/webhooks#check-the-signature`} target="_blank" rel="noopener noreferrer"
 			>{tf('webhooks.secret_docs', 'How to check the signature')}</a
 		>
 	</p>

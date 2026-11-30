@@ -134,7 +134,9 @@
 	>{/snippet}
 
 {#snippet eventsCell(x: Target)}<span class="channel-events" title={x.events.map(eventLabel).join('\n')}
-		>{eventsShort(x.events, eventLabel, more)}</span
+		>{x.events.length
+			? eventsShort(x.events, eventLabel, more)
+			: tf('channels.ui.events_none', 'Only what alert rules and workflow steps send to it')}</span
 	>{/snippet}
 
 {#snippet stateCell(x: Target)}{@const s = targetState(x)}<Status

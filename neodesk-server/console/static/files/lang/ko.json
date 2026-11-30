@@ -12158,7 +12158,8 @@
       "time_zone_default": "서버 시간대",
       "time_zone_hint": "메시지의 시간은 이 시간대로 표시됩니다.",
       "title": "알림 채널",
-      "where": "게시할 곳"
+      "where": "게시할 곳",
+      "events_none": "알림 규칙과 워크플로 단계가 보내는 것만"
     }
   },
   "integrations": {

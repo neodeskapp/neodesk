@@ -12158,7 +12158,8 @@
       "time_zone_default": "Časové pásmo serveru",
       "time_zone_hint": "Časy ve zprávách jsou uvedeny v tomto časovém pásmu.",
       "title": "Kanály oznámení",
-      "where": "Kam posílat"
+      "where": "Kam posílat",
+      "events_none": "Jen to, co mu pošlou pravidla upozornění a kroky pracovních postupů"
     }
   },
   "integrations": {

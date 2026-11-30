@@ -12164,7 +12164,8 @@
       "time_zone_default": "Fusul orar al serverului",
       "time_zone_hint": "Orele din mesaje sunt date în acest fus orar.",
       "title": "Canale de notificare",
-      "where": "Unde se trimite"
+      "where": "Unde se trimite",
+      "events_none": "Doar ce îi trimit regulile de alertă și pașii fluxurilor de lucru"
     }
   },
   "integrations": {

@@ -12164,7 +12164,8 @@
       "time_zone_default": "Múi giờ của máy chủ",
       "time_zone_hint": "Thời gian trong tin nhắn được hiển thị theo múi giờ này.",
       "title": "Kênh thông báo",
-      "where": "Gửi tới đâu"
+      "where": "Gửi tới đâu",
+      "events_none": "Chỉ những gì quy tắc cảnh báo và các bước quy trình gửi tới"
     }
   },
   "integrations": {

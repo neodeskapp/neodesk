@@ -12158,7 +12158,8 @@
       "time_zone_default": "Fuso horário do servidor",
       "time_zone_hint": "Os horários nas mensagens são dados neste fuso horário.",
       "title": "Canais de notificação",
-      "where": "Onde publicar"
+      "where": "Onde publicar",
+      "events_none": "Apenas o que as regras de alerta e os passos de fluxo de trabalho lhe enviam"
     }
   },
   "integrations": {

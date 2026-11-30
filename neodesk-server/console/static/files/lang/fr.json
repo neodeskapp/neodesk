@@ -12162,7 +12162,8 @@
       "time_zone_default": "Fuseau horaire du serveur",
       "time_zone_hint": "Les heures des messages sont données dans ce fuseau horaire.",
       "title": "Canaux de notification",
-      "where": "Où publier"
+      "where": "Où publier",
+      "events_none": "Uniquement ce que les règles d'alerte et les étapes de workflow lui envoient"
     }
   },
   "integrations": {

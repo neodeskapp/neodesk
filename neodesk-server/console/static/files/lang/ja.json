@@ -12158,7 +12158,8 @@
       "time_zone_default": "サーバーのタイムゾーン",
       "time_zone_hint": "メッセージ内の時刻はこのタイムゾーンで表示されます。",
       "title": "通知先",
-      "where": "投稿先"
+      "where": "投稿先",
+      "events_none": "アラートルールとワークフローのステップが送るものだけ"
     }
   },
   "integrations": {

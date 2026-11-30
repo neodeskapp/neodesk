@@ -12164,7 +12164,8 @@
       "time_zone_default": "Zona waktu server",
       "time_zone_hint": "Waktu dalam pesan ditampilkan dalam zona waktu ini.",
       "title": "Saluran notifikasi",
-      "where": "Tempat pengiriman"
+      "where": "Tempat pengiriman",
+      "events_none": "Hanya yang dikirim oleh aturan peringatan dan langkah alur kerja"
     }
   },
   "integrations": {

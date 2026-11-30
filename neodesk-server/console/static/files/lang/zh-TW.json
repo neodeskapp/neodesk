@@ -12162,7 +12162,8 @@
       "time_zone_default": "伺服器時區",
       "time_zone_hint": "訊息中的時間依此時區顯示。",
       "title": "通知管道",
-      "where": "傳送目標"
+      "where": "傳送目標",
+      "events_none": "僅接收警示規則和工作流程步驟傳送的內容"
     }
   },
   "integrations": {

@@ -12158,7 +12158,8 @@
       "time_zone_default": "Zona horaria del servidor",
       "time_zone_hint": "Las horas de los mensajes se dan en esta zona horaria.",
       "title": "Canales de notificaciones",
-      "where": "Dónde publicar"
+      "where": "Dónde publicar",
+      "events_none": "Solo lo que le envían las reglas de alerta y los pasos de flujo de trabajo"
     }
   },
   "integrations": {
