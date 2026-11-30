@@ -77,6 +77,8 @@ export interface TokenInput {
 	org_id?: string;
 	/** 'rollout' for many computers (needs max_uses of 1 or more and expires_in); left out: one computer. Only when creating */
 	kind?: 'rollout';
+	/** Device field values every computer that joins gets, by key; null takes a preset away (device.fields_edit) */
+	field_presets?: Record<string, string | null>;
 }
 
 export async function createToken(body: TokenInput): Promise<NewToken | null> {
