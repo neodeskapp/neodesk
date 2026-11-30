@@ -12793,7 +12793,7 @@
         "started_toast": "Maintenance window \"{name}\" started",
         "name": "Name",
         "scope": "Devices",
-        "scope_hint": "Device IDs, group names, tag:name, site:id or org:name, one per line or separated by commas. all is the whole server.",
+        "scope_hint": "Device IDs, group names, tag:name, site:id or org:id, one per line or separated by commas. all is the whole server.",
         "section_when": "When",
         "kind_label": "Runs",
         "kind_now": "From now",

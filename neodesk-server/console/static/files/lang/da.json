@@ -12799,7 +12799,7 @@
     "started_toast": "Vedligeholdelsesvinduet \"{name}\" startet",
     "name": "Navn",
     "scope": "Enheder",
-    "scope_hint": "Enheds-id'er, gruppenavne, tag:navn, site:id eller org:navn, én pr. linje eller adskilt med kommaer. all er hele serveren.",
+    "scope_hint": "Enheds-id'er, gruppenavne, tag:navn, site:id eller org:id, én pr. linje eller adskilt med kommaer. all er hele serveren.",
     "section_when": "Hvornår",
     "kind_label": "Kører",
     "kind_now": "Fra nu",

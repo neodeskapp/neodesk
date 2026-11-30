@@ -12793,7 +12793,7 @@
     "started_toast": "Wartungsfenster „{name}“ gestartet",
     "name": "Name",
     "scope": "Geräte",
-    "scope_hint": "Geräte-IDs, Gruppennamen, tag:Name, site:ID oder org:Name, eins pro Zeile oder durch Kommas getrennt. all ist der ganze Server.",
+    "scope_hint": "Geräte-IDs, Gruppennamen, tag:Name, site:ID oder org:ID, eins pro Zeile oder durch Kommas getrennt. all ist der ganze Server.",
     "section_when": "Wann",
     "kind_label": "Läuft",
     "kind_now": "Ab jetzt",

@@ -12799,7 +12799,7 @@
     "started_toast": "Huoltoikkuna \"{name}\" aloitettu",
     "name": "Nimi",
     "scope": "Laitteet",
-    "scope_hint": "Laitetunnukset, ryhmien nimet, tag:nimi, site:tunnus tai org:nimi, yksi per rivi tai pilkuilla eroteltuna. all on koko palvelin.",
+    "scope_hint": "Laitetunnukset, ryhmien nimet, tag:nimi, site:tunnus tai org:tunnus, yksi per rivi tai pilkuilla eroteltuna. all on koko palvelin.",
     "section_when": "Milloin",
     "kind_label": "Toistuu",
     "kind_now": "Nyt alkaen",

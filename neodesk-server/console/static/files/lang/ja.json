@@ -12793,7 +12793,7 @@
     "started_toast": "メンテナンスウィンドウ「{name}」を開始しました",
     "name": "名前",
     "scope": "デバイス",
-    "scope_hint": "デバイス ID、グループ名、tag:名前、site:ID、org:名前を 1 行に 1 つ、またはカンマ区切りで入力します。all はサーバー全体です。",
+    "scope_hint": "デバイス ID、グループ名、tag:名前、site:ID、org:ID 1 行に 1 つ、またはカンマ区切りで入力します。all はサーバー全体です。",
     "section_when": "日時",
     "kind_label": "実行",
     "kind_now": "今から",

@@ -12797,7 +12797,7 @@
     "started_toast": "維護視窗「{name}」已啟動",
     "name": "名稱",
     "scope": "裝置",
-    "scope_hint": "裝置 ID、群組名稱、tag:名稱、site:ID 或 org:名稱，每行一個或以逗號分隔。all 表示整部伺服器。",
+    "scope_hint": "裝置 ID、群組名稱、tag:名稱、site:ID 或 org:ID，每行一個或以逗號分隔。all 表示整部伺服器。",
     "section_when": "時間",
     "kind_label": "執行方式",
     "kind_now": "從現在開始",

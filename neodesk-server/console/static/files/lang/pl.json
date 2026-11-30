@@ -12793,7 +12793,7 @@
     "started_toast": "Okno konserwacji „{name}” uruchomione",
     "name": "Nazwa",
     "scope": "Urządzenia",
-    "scope_hint": "Identyfikatory urządzeń, nazwy grup, tag:nazwa, site:id lub org:nazwa, jedno w wierszu albo rozdzielone przecinkami. all to cały serwer.",
+    "scope_hint": "Identyfikatory urządzeń, nazwy grup, tag:nazwa, site:id lub org:id, jedno w wierszu albo rozdzielone przecinkami. all to cały serwer.",
     "section_when": "Kiedy",
     "kind_label": "Uruchamianie",
     "kind_now": "Od teraz",

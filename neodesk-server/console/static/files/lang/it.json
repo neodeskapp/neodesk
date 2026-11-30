@@ -12793,7 +12793,7 @@
     "started_toast": "Finestra di manutenzione \"{name}\" avviata",
     "name": "Nome",
     "scope": "Dispositivi",
-    "scope_hint": "ID dei dispositivi, nomi dei gruppi, tag:nome, site:id o org:nome, uno per riga o separati da virgole. all è tutto il server.",
+    "scope_hint": "ID dei dispositivi, nomi dei gruppi, tag:nome, site:id o org:id, uno per riga o separati da virgole. all è tutto il server.",
     "section_when": "Quando",
     "kind_label": "Ripetizione",
     "kind_now": "Da adesso",

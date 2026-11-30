@@ -12799,7 +12799,7 @@
     "started_toast": "\"{name}\" bakım penceresi başlatıldı",
     "name": "Ad",
     "scope": "Cihazlar",
-    "scope_hint": "Cihaz kimlikleri, grup adları, tag:ad, site:kimlik veya org:ad; her satıra bir tane ya da virgülle ayrılmış. all tüm sunucudur.",
+    "scope_hint": "Cihaz kimlikleri, grup adları, tag:ad, site:kimlik veya org:kimlik; her satıra bir tane ya da virgülle ayrılmış. all tüm sunucudur.",
     "section_when": "Ne zaman",
     "kind_label": "Çalışma",
     "kind_now": "Şimdiden",

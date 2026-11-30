@@ -12793,7 +12793,7 @@
     "started_toast": "Onderhoudsvenster \"{name}\" gestart",
     "name": "Naam",
     "scope": "Apparaten",
-    "scope_hint": "Apparaat-ID's, groepsnamen, tag:naam, site:id of org:naam, één per regel of gescheiden door komma's. all is de hele server.",
+    "scope_hint": "Apparaat-ID's, groepsnamen, tag:naam, site:id of org:id, één per regel of gescheiden door komma's. all is de hele server.",
     "section_when": "Wanneer",
     "kind_label": "Loopt",
     "kind_now": "Vanaf nu",

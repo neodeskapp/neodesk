@@ -12799,7 +12799,7 @@
     "started_toast": "Fereastra de mentenanță „{name}” a pornit",
     "name": "Nume",
     "scope": "Dispozitive",
-    "scope_hint": "ID-uri de dispozitive, nume de grupuri, tag:nume, site:id sau org:nume, câte unul pe linie sau separate prin virgule. all înseamnă tot serverul.",
+    "scope_hint": "ID-uri de dispozitive, nume de grupuri, tag:nume, site:id sau org:id, câte unul pe linie sau separate prin virgule. all înseamnă tot serverul.",
     "section_when": "Când",
     "kind_label": "Rulare",
     "kind_now": "De acum",

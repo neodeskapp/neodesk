@@ -12799,7 +12799,7 @@
     "started_toast": "A(z) „{name}” karbantartási ablak elindult",
     "name": "Név",
     "scope": "Eszközök",
-    "scope_hint": "Eszközazonosítók, csoportnevek, tag:név, site:azonosító vagy org:név, soronként egy vagy vesszővel elválasztva. Az all a teljes szerver.",
+    "scope_hint": "Eszközazonosítók, csoportnevek, tag:név, site:azonosító vagy org:azonosító, soronként egy vagy vesszővel elválasztva. Az all a teljes szerver.",
     "section_when": "Mikor",
     "kind_label": "Futás",
     "kind_now": "Mostantól",

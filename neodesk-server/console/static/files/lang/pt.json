@@ -12793,7 +12793,7 @@
     "started_toast": "Janela de manutenção \"{name}\" iniciada",
     "name": "Nome",
     "scope": "Dispositivos",
-    "scope_hint": "IDs de dispositivos, nomes de grupos, tag:nome, site:id ou org:nome, um por linha ou separados por vírgulas. all é o servidor inteiro.",
+    "scope_hint": "IDs de dispositivos, nomes de grupos, tag:nome, site:id ou org:id, um por linha ou separados por vírgulas. all é o servidor inteiro.",
     "section_when": "Quando",
     "kind_label": "Repetição",
     "kind_now": "A partir de agora",

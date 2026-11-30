@@ -12799,7 +12799,7 @@
     "started_toast": "Đã bắt đầu khung bảo trì \"{name}\"",
     "name": "Tên",
     "scope": "Thiết bị",
-    "scope_hint": "ID thiết bị, tên nhóm, tag:tên, site:id hoặc org:tên, mỗi dòng một mục hoặc cách nhau bằng dấu phẩy. all là toàn bộ máy chủ.",
+    "scope_hint": "ID thiết bị, tên nhóm, tag:tên, site:id hoặc org:id, mỗi dòng một mục hoặc cách nhau bằng dấu phẩy. all là toàn bộ máy chủ.",
     "section_when": "Khi nào",
     "kind_label": "Chạy",
     "kind_now": "Từ bây giờ",

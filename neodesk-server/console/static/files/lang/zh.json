@@ -12793,7 +12793,7 @@
     "started_toast": "维护窗口“{name}”已启动",
     "name": "名称",
     "scope": "设备",
-    "scope_hint": "设备 ID、组名、tag:名称、site:ID 或 org:名称，每行一个或用逗号分隔。all 表示整个服务器。",
+    "scope_hint": "设备 ID、组名、tag:名称、site:ID 或 org:ID，每行一个或用逗号分隔。all 表示整个服务器。",
     "section_when": "时间",
     "kind_label": "运行方式",
     "kind_now": "从现在开始",

@@ -12793,7 +12793,7 @@
     "started_toast": "Ventana de mantenimiento «{name}» iniciada",
     "name": "Nombre",
     "scope": "Dispositivos",
-    "scope_hint": "ID de dispositivos, nombres de grupos, tag:nombre, site:id u org:nombre, uno por línea o separados por comas. all es todo el servidor.",
+    "scope_hint": "ID de dispositivos, nombres de grupos, tag:nombre, site:id u org:id, uno por línea o separados por comas. all es todo el servidor.",
     "section_when": "Cuándo",
     "kind_label": "Se repite",
     "kind_now": "Desde ahora",

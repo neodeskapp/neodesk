@@ -12793,7 +12793,7 @@
     "started_toast": "Okno údržby „{name}“ spuštěno",
     "name": "Název",
     "scope": "Zařízení",
-    "scope_hint": "ID zařízení, názvy skupin, tag:název, site:id nebo org:název, jedno na řádek nebo oddělené čárkami. all je celý server.",
+    "scope_hint": "ID zařízení, názvy skupin, tag:název, site:id nebo org:id, jedno na řádek nebo oddělené čárkami. all je celý server.",
     "section_when": "Kdy",
     "kind_label": "Spouštění",
     "kind_now": "Od teď",

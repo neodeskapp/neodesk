@@ -12799,7 +12799,7 @@
     "started_toast": "Jendela pemeliharaan \"{name}\" dimulai",
     "name": "Nama",
     "scope": "Perangkat",
-    "scope_hint": "ID perangkat, nama grup, tag:nama, site:id, atau org:nama, satu per baris atau dipisahkan koma. all berarti seluruh server.",
+    "scope_hint": "ID perangkat, nama grup, tag:nama, site:id, atau org:id, satu per baris atau dipisahkan koma. all berarti seluruh server.",
     "section_when": "Kapan",
     "kind_label": "Berjalan",
     "kind_now": "Mulai sekarang",

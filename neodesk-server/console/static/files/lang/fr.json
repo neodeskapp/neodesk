@@ -12797,7 +12797,7 @@
     "started_toast": "Fenêtre de maintenance « {name} » lancée",
     "name": "Nom",
     "scope": "Appareils",
-    "scope_hint": "ID d'appareils, noms de groupes, tag:nom, site:id ou org:nom, un par ligne ou séparés par des virgules. all désigne tout le serveur.",
+    "scope_hint": "ID d'appareils, noms de groupes, tag:nom, site:id ou org:id, un par ligne ou séparés par des virgules. all désigne tout le serveur.",
     "section_when": "Quand",
     "kind_label": "Fréquence",
     "kind_now": "À partir de maintenant",

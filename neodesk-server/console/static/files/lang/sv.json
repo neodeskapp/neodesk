@@ -12799,7 +12799,7 @@
     "started_toast": "Underhållsfönstret \"{name}\" startat",
     "name": "Namn",
     "scope": "Enheter",
-    "scope_hint": "Enhets-ID:n, gruppnamn, tag:namn, site:id eller org:namn, en per rad eller avgränsade med kommatecken. all är hela servern.",
+    "scope_hint": "Enhets-ID:n, gruppnamn, tag:namn, site:id eller org:id, en per rad eller avgränsade med kommatecken. all är hela servern.",
     "section_when": "När",
     "kind_label": "Körs",
     "kind_now": "Från nu",

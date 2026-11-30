@@ -12793,7 +12793,7 @@
     "started_toast": "유지 관리 창 \"{name}\"을(를) 시작했습니다",
     "name": "이름",
     "scope": "장치",
-    "scope_hint": "장치 ID, 그룹 이름, tag:이름, site:ID 또는 org:이름을 한 줄에 하나씩 또는 쉼표로 구분해 입력하세요. all은 서버 전체입니다.",
+    "scope_hint": "장치 ID, 그룹 이름, tag:이름, site:ID 또는 org:ID 한 줄에 하나씩 또는 쉼표로 구분해 입력하세요. all은 서버 전체입니다.",
     "section_when": "시기",
     "kind_label": "실행",
     "kind_now": "지금부터",
