@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM loi käyttäjäryhmän",
     "action_scim_group_updated": "SCIM muutti käyttäjäryhmää",
     "action_scim_group_deleted": "SCIM poisti käyttäjäryhmän",
+    "action_audit_retention_changed": "Tarkastuslokin säilytysaikaa muutettu",
+    "action_audit_verified": "Tarkastusloki tarkistettu",
     "action_report_schedule_saved": "Raportin ajastus tallennettu",
     "action_report_schedule_removed": "Raportin ajastus poistettu",
     "action_report_schedule_sent": "Ajastettu raportti lähetetty",

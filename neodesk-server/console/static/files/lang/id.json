@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "Grup pengguna dibuat oleh SCIM",
     "action_scim_group_updated": "Grup pengguna diubah oleh SCIM",
     "action_scim_group_deleted": "Grup pengguna dihapus oleh SCIM",
+    "action_audit_retention_changed": "Retensi audit diubah",
+    "action_audit_verified": "Log audit diperiksa",
     "action_report_schedule_saved": "Jadwal laporan disimpan",
     "action_report_schedule_removed": "Jadwal laporan dihapus",
     "action_report_schedule_sent": "Laporan terjadwal dikirim",

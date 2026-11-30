@@ -2772,6 +2772,8 @@
         "action_scim_group_created": "User group made by SCIM",
         "action_scim_group_updated": "User group changed by SCIM",
         "action_scim_group_deleted": "User group deleted by SCIM",
+        "action_audit_retention_changed": "Audit retention changed",
+        "action_audit_verified": "Audit log checked",
         "action_report_schedule_saved": "Report schedule saved",
         "action_report_schedule_removed": "Report schedule removed",
         "action_report_schedule_sent": "Scheduled report sent",

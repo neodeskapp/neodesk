@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM kullanıcı grubu oluşturdu",
     "action_scim_group_updated": "SCIM kullanıcı grubunu değiştirdi",
     "action_scim_group_deleted": "SCIM kullanıcı grubunu sildi",
+    "action_audit_retention_changed": "Denetim saklama süresi değiştirildi",
+    "action_audit_verified": "Denetim günlüğü kontrol edildi",
     "action_report_schedule_saved": "Rapor zamanlaması kaydedildi",
     "action_report_schedule_removed": "Rapor zamanlaması kaldırıldı",
     "action_report_schedule_sent": "Zamanlanmış rapor gönderildi",

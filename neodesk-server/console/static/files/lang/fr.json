@@ -2768,6 +2768,8 @@
     "action_scim_group_created": "Groupe d’utilisateurs créé par SCIM",
     "action_scim_group_updated": "Groupe d’utilisateurs modifié par SCIM",
     "action_scim_group_deleted": "Groupe d’utilisateurs supprimé par SCIM",
+    "action_audit_retention_changed": "Rétention de l'audit modifiée",
+    "action_audit_verified": "Journal d'audit vérifié",
     "action_report_schedule_saved": "Planification de rapport enregistrée",
     "action_report_schedule_removed": "Planification de rapport supprimée",
     "action_report_schedule_sent": "Rapport planifié envoyé",

@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "Brukergruppe opprettet av SCIM",
     "action_scim_group_updated": "Brukergruppe endret av SCIM",
     "action_scim_group_deleted": "Brukergruppe slettet av SCIM",
+    "action_audit_retention_changed": "Oppbevaring av revisjonsloggen endret",
+    "action_audit_verified": "Revisjonsloggen kontrollert",
     "action_report_schedule_saved": "Rapporttidsplan lagret",
     "action_report_schedule_removed": "Rapporttidsplan fjernet",
     "action_report_schedule_sent": "Planlagt rapport sendt",

@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM створив групу користувачів",
     "action_scim_group_updated": "SCIM змінив групу користувачів",
     "action_scim_group_deleted": "SCIM видалив групу користувачів",
+    "action_audit_retention_changed": "Термін зберігання аудиту змінено",
+    "action_audit_verified": "Журнал аудиту перевірено",
     "action_report_schedule_saved": "Розклад звіту збережено",
     "action_report_schedule_removed": "Розклад звіту видалено",
     "action_report_schedule_sent": "Звіт за розкладом надіслано",

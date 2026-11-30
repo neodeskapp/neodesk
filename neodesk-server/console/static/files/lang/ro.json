@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "Grup de utilizatori creat de SCIM",
     "action_scim_group_updated": "Grup de utilizatori modificat de SCIM",
     "action_scim_group_deleted": "Grup de utilizatori șters de SCIM",
+    "action_audit_retention_changed": "Păstrarea auditului modificată",
+    "action_audit_verified": "Jurnal de audit verificat",
     "action_report_schedule_saved": "Programarea raportului salvată",
     "action_report_schedule_removed": "Programarea raportului eliminată",
     "action_report_schedule_sent": "Raport programat trimis",

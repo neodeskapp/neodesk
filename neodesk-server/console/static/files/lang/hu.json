@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM felhasználócsoportot hozott létre",
     "action_scim_group_updated": "SCIM módosította a felhasználócsoportot",
     "action_scim_group_deleted": "SCIM törölte a felhasználócsoportot",
+    "action_audit_retention_changed": "Audit megőrzési ideje módosítva",
+    "action_audit_verified": "Auditnapló ellenőrizve",
     "action_report_schedule_saved": "Jelentésütemezés mentve",
     "action_report_schedule_removed": "Jelentésütemezés eltávolítva",
     "action_report_schedule_sent": "Ütemezett jelentés elküldve",

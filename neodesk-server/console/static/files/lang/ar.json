@@ -2771,6 +2771,8 @@
     "action_scim_group_created": "أنشأ SCIM مجموعة مستخدمين",
     "action_scim_group_updated": "غيّر SCIM مجموعة مستخدمين",
     "action_scim_group_deleted": "حذف SCIM مجموعة مستخدمين",
+    "action_audit_retention_changed": "تم تغيير مدة الاحتفاظ بسجل التدقيق",
+    "action_audit_verified": "تم فحص سجل التدقيق",
     "action_report_schedule_saved": "تم حفظ جدول تقرير",
     "action_report_schedule_removed": "تمت إزالة جدول تقرير",
     "action_report_schedule_sent": "تم إرسال تقرير مجدول",

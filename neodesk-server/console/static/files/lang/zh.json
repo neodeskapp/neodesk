@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "SCIM 创建了用户组",
     "action_scim_group_updated": "SCIM 更改了用户组",
     "action_scim_group_deleted": "SCIM 删除了用户组",
+    "action_audit_retention_changed": "审计日志保留期已更改",
+    "action_audit_verified": "审计日志已检查",
     "action_report_schedule_saved": "报表发送计划已保存",
     "action_report_schedule_removed": "报表发送计划已删除",
     "action_report_schedule_sent": "定时报表已发送",

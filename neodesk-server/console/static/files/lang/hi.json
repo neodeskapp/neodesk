@@ -2770,6 +2770,8 @@
     "action_scim_group_created": "SCIM ने यूज़र समूह बनाया",
     "action_scim_group_updated": "SCIM ने यूज़र समूह बदला",
     "action_scim_group_deleted": "SCIM ने यूज़र समूह हटाया",
+    "action_audit_retention_changed": "ऑडिट रखने की अवधि बदली गई",
+    "action_audit_verified": "ऑडिट लॉग जाँचा गया",
     "action_report_schedule_saved": "रिपोर्ट शेड्यूल सहेजा गया",
     "action_report_schedule_removed": "रिपोर्ट शेड्यूल हटाया गया",
     "action_report_schedule_sent": "शेड्यूल की गई रिपोर्ट भेजी गई",

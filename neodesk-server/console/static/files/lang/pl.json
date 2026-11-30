@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Grupa użytkowników utworzona przez SCIM",
     "action_scim_group_updated": "Grupa użytkowników zmieniona przez SCIM",
     "action_scim_group_deleted": "Grupa użytkowników usunięta przez SCIM",
+    "action_audit_retention_changed": "Zmieniono okres przechowywania audytu",
+    "action_audit_verified": "Sprawdzono dziennik audytu",
     "action_report_schedule_saved": "Zapisano harmonogram raportu",
     "action_report_schedule_removed": "Usunięto harmonogram raportu",
     "action_report_schedule_sent": "Wysłano zaplanowany raport",

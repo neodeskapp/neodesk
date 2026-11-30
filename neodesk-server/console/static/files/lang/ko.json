@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "SCIM이 사용자 그룹을 만듦",
     "action_scim_group_updated": "SCIM이 사용자 그룹을 변경함",
     "action_scim_group_deleted": "SCIM이 사용자 그룹을 삭제함",
+    "action_audit_retention_changed": "감사 로그 보존 기간 변경됨",
+    "action_audit_verified": "감사 로그 검사됨",
     "action_report_schedule_saved": "보고서 일정 저장됨",
     "action_report_schedule_removed": "보고서 일정 삭제됨",
     "action_report_schedule_sent": "예약된 보고서 발송됨",

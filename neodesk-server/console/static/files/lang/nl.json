@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Gebruikersgroep gemaakt door SCIM",
     "action_scim_group_updated": "Gebruikersgroep gewijzigd door SCIM",
     "action_scim_group_deleted": "Gebruikersgroep verwijderd door SCIM",
+    "action_audit_retention_changed": "Bewaartermijn van het auditlogboek gewijzigd",
+    "action_audit_verified": "Auditlogboek gecontroleerd",
     "action_report_schedule_saved": "Rapportschema opgeslagen",
     "action_report_schedule_removed": "Rapportschema verwijderd",
     "action_report_schedule_sent": "Gepland rapport verstuurd",

@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Grupo de utilizadores criado por SCIM",
     "action_scim_group_updated": "Grupo de utilizadores alterado por SCIM",
     "action_scim_group_deleted": "Grupo de utilizadores eliminado por SCIM",
+    "action_audit_retention_changed": "Retenção da auditoria alterada",
+    "action_audit_verified": "Registo de auditoria verificado",
     "action_report_schedule_saved": "Agendamento de relatório guardado",
     "action_report_schedule_removed": "Agendamento de relatório removido",
     "action_report_schedule_sent": "Relatório agendado enviado",

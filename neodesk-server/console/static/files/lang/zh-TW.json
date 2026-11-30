@@ -2768,6 +2768,8 @@
     "action_scim_group_created": "SCIM 建立了使用者群組",
     "action_scim_group_updated": "SCIM 變更了使用者群組",
     "action_scim_group_deleted": "SCIM 刪除了使用者群組",
+    "action_audit_retention_changed": "稽核記錄保留期限已變更",
+    "action_audit_verified": "稽核記錄已檢查",
     "action_report_schedule_saved": "報表排程已儲存",
     "action_report_schedule_removed": "報表排程已移除",
     "action_report_schedule_sent": "排程報表已寄送",

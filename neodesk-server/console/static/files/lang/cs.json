@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Skupina uživatelů vytvořena přes SCIM",
     "action_scim_group_updated": "Skupina uživatelů změněna přes SCIM",
     "action_scim_group_deleted": "Skupina uživatelů smazána přes SCIM",
+    "action_audit_retention_changed": "Doba uchování auditu změněna",
+    "action_audit_verified": "Auditní protokol zkontrolován",
     "action_report_schedule_saved": "Plán reportu uložen",
     "action_report_schedule_removed": "Plán reportu odebrán",
     "action_report_schedule_sent": "Naplánovaný report odeslán",

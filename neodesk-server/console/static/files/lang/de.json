@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "Benutzergruppe per SCIM angelegt",
     "action_scim_group_updated": "Benutzergruppe per SCIM geändert",
     "action_scim_group_deleted": "Benutzergruppe per SCIM gelöscht",
+    "action_audit_retention_changed": "Aufbewahrung des Audit-Protokolls geändert",
+    "action_audit_verified": "Audit-Protokoll geprüft",
     "action_report_schedule_saved": "Berichtszeitplan gespeichert",
     "action_report_schedule_removed": "Berichtszeitplan entfernt",
     "action_report_schedule_sent": "Geplanter Bericht gesendet",

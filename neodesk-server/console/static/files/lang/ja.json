@@ -2764,6 +2764,8 @@
     "action_scim_group_created": "SCIM がユーザーグループを作成",
     "action_scim_group_updated": "SCIM がユーザーグループを変更",
     "action_scim_group_deleted": "SCIM がユーザーグループを削除",
+    "action_audit_retention_changed": "監査ログの保持期間を変更",
+    "action_audit_verified": "監査ログをチェック",
     "action_report_schedule_saved": "レポートのスケジュールを保存",
     "action_report_schedule_removed": "レポートのスケジュールを削除",
     "action_report_schedule_sent": "スケジュールレポートを送信",
