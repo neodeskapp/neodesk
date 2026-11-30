@@ -202,6 +202,10 @@
       },
       {
        "count": 0,
+       "name": "audit_chain"
+      },
+      {
+       "count": 0,
        "name": "audit_connections"
       },
       {

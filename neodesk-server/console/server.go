@@ -255,6 +255,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// without Secure, and pages do not ask the browser to upgrade.
 	secure := cfg.HTTPS && s.net.cert != nil
 
+	// every audit entry is sealed into a hash chain (auditlog/chain.go):
+	// the columns come first, the entries from before are sealed in the
+	// background once the jobs start
+	if err := auditlog.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
 	audit := auditlog.New(opts.Store)
 	if secretNotice != "" {
 		if err := audit.Write(ctx, 0, "session_secret_replaced", secretNotice, ""); err != nil {
@@ -535,6 +541,13 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, err
 	}
 	s.deps.Integrations.AddRouter(channels.Router(opts.Store))
+	s.jobs.Add("audit chain", func(ctx context.Context) {
+		if n, err := auditlog.Seal(ctx, opts.Store); err != nil {
+			s.deps.Log.Child("AUDIT").Error("Sealing the audit log:", err)
+		} else if n > 0 {
+			s.deps.Log.Child("AUDIT").Info(fmt.Sprintf("Sealed %d audit entries into the hash chain", n))
+		}
+	})
 	s.jobs.Add("integrations", s.deps.Integrations.Run)
 	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
 	// Alert mails and evaluations beside a request end with the console:

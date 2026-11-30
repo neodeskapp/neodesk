@@ -2,6 +2,8 @@ package audit
 
 import (
 	"log"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -15,10 +17,43 @@ type Store interface {
 	PruneServerEvents(cutoff time.Time) (int64, error)
 }
 
-// RetentionDays is how long the store keeps an event: once an hour the
-// writer deletes older ones, as the console's housekeeping keeps its audit
-// log (DECISIONS A93, A124).
+// RetentionDays is how long the store keeps an event where no retention
+// is set: once an hour the writer deletes older ones, as the console's
+// housekeeping keeps its audit log (DECISIONS A93, A124).
 const RetentionDays = 90
+
+// RetentionKey is the server_config key of the days the server events and
+// the console's audit log are kept (console/auditlog.RetentionKey): a
+// whole number from 0 to MaxRetentionDays, 0 for keeping them until
+// someone deletes them.
+const RetentionKey = "activity_retention_days"
+
+// MaxRetentionDays is the longest retention the setting takes.
+const MaxRetentionDays = 3650
+
+// configReader is a store that has the server's settings; db.Database is
+// one.
+type configReader interface {
+	GetConfig(key string) (string, error)
+}
+
+// retentionOf is the retention the store's settings hold, RetentionDays
+// when none is set or it can't be read.
+func retentionOf(store Store) int {
+	c, ok := store.(configReader)
+	if !ok {
+		return RetentionDays
+	}
+	value, err := c.GetConfig(RetentionKey)
+	if err != nil {
+		return RetentionDays
+	}
+	days, err := strconv.Atoi(strings.TrimSpace(value))
+	if err != nil || days < 0 || days > MaxRetentionDays {
+		return RetentionDays
+	}
+	return days
+}
 
 const (
 	// queueSize is how many events wait for the writer before Log waits.
@@ -163,11 +198,15 @@ func pruneStore(store Store, mayPrune func() bool) {
 	if mayPrune != nil && !mayPrune() {
 		return
 	}
-	n, err := store.PruneServerEvents(time.Now().AddDate(0, 0, -RetentionDays))
+	days := retentionOf(store)
+	if days == 0 {
+		return // kept until someone deletes them
+	}
+	n, err := store.PruneServerEvents(time.Now().AddDate(0, 0, -days))
 	if err != nil {
 		log.Printf("[audit] WARN: pruning the server events: %v", err)
 	} else if n > 0 {
-		log.Printf("[audit] Removed %d server events older than %d days", n, RetentionDays)
+		log.Printf("[audit] Removed %d server events older than %d days", n, days)
 	}
 }
 
