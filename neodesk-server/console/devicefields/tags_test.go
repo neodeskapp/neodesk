@@ -79,6 +79,10 @@ func TestTagGroups(t *testing.T) {
 	if s.Key != "site_2" || s.ExistingKey != "site" || len(s.Conflicts) != 1 || s.Convertible() {
 		t.Fatalf("site %+v", s)
 	}
+	// The label starts with a capital letter, the name stays as written
+	if g := byName["customer name"]; g.Label != "Customer Name" || byName["customer_name"].Label != "Customer_name" || s.Label != "Site" || s.Name != "site" {
+		t.Fatalf("labels %q %q %q", g.Label, byName["customer_name"].Label, s.Label)
+	}
 	if n := byName["note"]; len(n.TooLong) != 1 || n.Convertible() {
 		t.Fatalf("note %+v", n)
 	}

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Tags of the form name:value can become fields: one text field per name,
@@ -176,7 +177,7 @@ func TagGroups(devices []TagDevice, fields []*Field) []*TagGroup {
 		g := groups[id]
 		tg := &TagGroup{Name: mostUsed(g.spellings), Type: TypeText, Devices: []TagGroupDevice{}, Values: []string{},
 			Conflicts: []TagGroupDevice{}, TooLong: []TagGroupDevice{}}
-		tg.Label = tg.Name
+		tg.Label = upperFirst(tg.Name)
 		if chars(tg.Label) > MaxLabel {
 			tg.Label = string([]rune(tg.Label)[:MaxLabel])
 		}
@@ -212,6 +213,15 @@ func TagGroups(devices []TagDevice, fields []*Field) []*TagGroup {
 		out = append(out, tg)
 	}
 	return out
+}
+
+// upperFirst is s with its first letter in upper case: a label proposed
+// from the tag "cost center" reads "Cost center".
+func upperFirst(s string) string {
+	for i, r := range s {
+		return string(unicode.ToUpper(r)) + s[i+utf8.RuneLen(r):]
+	}
+	return s
 }
 
 func fieldHasKey(fields []*Field, key string) bool {
