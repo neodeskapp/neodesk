@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "レポートのスケジュールを削除",
     "action_report_schedule_sent": "スケジュールレポートを送信",
     "action_report_schedule_failed": "スケジュールレポートの送信に失敗",
-    "action_report_schedule_stopped": "レポートのスケジュールを停止"
+    "action_report_schedule_stopped": "レポートのスケジュールを停止",
+    "action_maintenance_window_created": "メンテナンス期間を作成しました",
+    "action_maintenance_window_changed": "メンテナンス期間を変更しました",
+    "action_maintenance_window_deleted": "メンテナンス期間を削除しました",
+    "action_maintenance_window_started": "メンテナンス期間が始まりました",
+    "action_maintenance_window_ended": "メンテナンス期間が終わりました",
+    "action_maintenance_window_ended_early": "メンテナンス期間を早めに終了しました",
+    "action_maintenance_window_extended": "メンテナンス期間を延長しました"
   },
   "generator": {
     "alpha_badge": "ALPHA",

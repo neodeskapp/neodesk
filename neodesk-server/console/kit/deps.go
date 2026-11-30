@@ -29,6 +29,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/limits"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
@@ -135,6 +136,9 @@ type Deps struct {
 	Mail *mail.Service
 	// Alerts is the alert rules engine (services/alertRulesEngine.js).
 	Alerts *alerts.Engine
+	// Maintenance holds the alerts of devices in maintenance windows back
+	// (package console/maintenance).
+	Maintenance *maintenance.Service
 	// Generator is the NeoDesk Companion generator: bundles, the template
 	// module, the client builder and the build queue
 	// (services/agentBundleService.js, supportGeneratorModule.js,

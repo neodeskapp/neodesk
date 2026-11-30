@@ -287,6 +287,7 @@ func sqliteSteps() []step {
 	s = append(s, auditTargets("INTEGER DEFAULT NULL")...)
 	s = append(s, createTable("user_preferences"))
 	s = append(s, createTable("user_dashboards"))
+	s = append(s, createTables(maintenanceTables...)...)
 	return s
 }
 
@@ -376,6 +377,7 @@ func postgresSteps() []step {
 	s = append(s, auditTargets("BIGINT DEFAULT NULL")...)
 	s = append(s, createTable("user_preferences"))
 	s = append(s, createTable("user_dashboards"))
+	s = append(s, createTables(maintenanceTables...)...)
 	return s
 }
 
@@ -561,6 +563,14 @@ func createTable(table string) step {
 			return nil
 		},
 	}
+}
+
+// maintenanceTables are the tables of the maintenance windows, the
+// snoozed alert rules and the rules' quiet hours (package
+// console/maintenance). Node had none of them.
+var maintenanceTables = []string{
+	"maintenance_windows", "maintenance_occurrences", "maintenance_alert_marks",
+	"maintenance_snoozes", "maintenance_quiet_hours",
 }
 
 func createTables(tables ...string) []step {

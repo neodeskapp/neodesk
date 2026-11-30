@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "Programación de informe quitada",
     "action_report_schedule_sent": "Informe programado enviado",
     "action_report_schedule_failed": "Informe programado fallido",
-    "action_report_schedule_stopped": "Programación de informe detenida"
+    "action_report_schedule_stopped": "Programación de informe detenida",
+    "action_maintenance_window_created": "Ventana de mantenimiento creada",
+    "action_maintenance_window_changed": "Ventana de mantenimiento cambiada",
+    "action_maintenance_window_deleted": "Ventana de mantenimiento eliminada",
+    "action_maintenance_window_started": "Ventana de mantenimiento iniciada",
+    "action_maintenance_window_ended": "Ventana de mantenimiento terminada",
+    "action_maintenance_window_ended_early": "Ventana de mantenimiento terminada antes de tiempo",
+    "action_maintenance_window_extended": "Ventana de mantenimiento ampliada"
   },
   "generator": {
     "alpha_badge": "ALPHA",

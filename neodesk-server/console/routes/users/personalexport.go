@@ -208,6 +208,14 @@ func (h *handlers) exportAccount(ctx context.Context, c *columns, p person) (any
 			return nil, err
 		}
 	}
+	for _, t := range []struct{ key, table string }{
+		{"maintenance_windows", "maintenance_windows"},
+		{"paused_alert_rules", "maintenance_snoozes"},
+	} {
+		if err := out.rows(ctx, c, t.key, t.table, `created_by_id = ?`, []string{"created_by_id"}, p.ID); err != nil {
+			return nil, err
+		}
+	}
 	id := strconv.FormatInt(p.ID, 10)
 	if err := out.rows(ctx, c, "desktop", "settings", `key IN (?, ?)`, []string{"key"}, "desktop_layout_"+id, "desktop_wallpaper_"+id); err != nil {
 		return nil, err

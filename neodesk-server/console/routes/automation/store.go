@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
@@ -248,11 +249,22 @@ func updateRule(ctx context.Context, db *store.DB, id jsbind.Value, changes []ch
 	return q.exec(ctx, db, "update alert rule "+id.ToString())
 }
 
-// deleteRule removes a rule; the database removes its alerts with it.
+// deleteRule removes a rule; the database removes its alerts with it, and
+// its pauses, mutes, quiet hours and the marks of its alerts go too.
 func deleteRule(ctx context.Context, db *store.DB, id jsbind.Value) error {
 	var q query
 	q.add("DELETE FROM alert_rules WHERE id = ?", id)
-	return q.exec(ctx, db, "delete alert rule "+id.ToString())
+	if err := q.exec(ctx, db, "delete alert rule "+id.ToString()); err != nil {
+		return err
+	}
+	for _, table := range []string{"maintenance_snoozes", "maintenance_quiet_hours", "maintenance_alert_marks"} {
+		var del query
+		del.add("DELETE FROM "+table+" WHERE rule_id = ?", jsbind.Number(id.ToNumber()))
+		if err := del.exec(ctx, db, "delete the maintenance rows of alert rule "+id.ToString()); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // alertFilter narrows the alert history. A text that is
@@ -263,11 +275,26 @@ type alertFilter struct {
 	Acknowledged jsbind.Value
 	// Limit is the number of rows, from 1 to maxRows
 	Limit int
+	// Held is "" to leave out the alerts a maintenance window held,
+	// "include" to list them with the others and "only" for them alone.
+	Held string
 }
 
 // listAlerts returns the alert history with the name of each alert's
-// rule, the alert triggered last first.
+// rule, the alert triggered last first. An alert that was not sent gets
+// held_by and held_window_id (the maintenance window that held it) or
+// quiet: true (recorded in its rule's quiet hours).
 func listAlerts(ctx context.Context, db *store.DB, filter alertFilter) ([]record, error) {
+	alerts, err := listAlertRows(ctx, db, filter)
+	if err != nil || len(alerts) == 0 {
+		return alerts, err
+	}
+	return withMarks(ctx, db, alerts)
+}
+
+const heldAlerts = "SELECT alert_id FROM maintenance_alert_marks WHERE kind = 'window'"
+
+func listAlertRows(ctx context.Context, db *store.DB, filter alertFilter) ([]record, error) {
 	var q query
 	q.add("SELECT h.*, r.name as rule_name FROM alert_history h LEFT JOIN alert_rules r ON h.rule_id = r.id WHERE 1=1")
 	if filter.DeviceID != "" {
@@ -279,9 +306,70 @@ func listAlerts(ctx context.Context, db *store.DB, filter alertFilter) ([]record
 	if !filter.Acknowledged.IsUndefined() {
 		q.add(" AND h.acknowledged = ?", filter.Acknowledged)
 	}
+	switch filter.Held {
+	case "":
+		q.add(" AND h.id NOT IN (" + heldAlerts + ")")
+	case "only":
+		q.add(" AND h.id IN (" + heldAlerts + ")")
+	}
 	q.add(" ORDER BY h.triggered_at DESC LIMIT ?", jsbind.Number(float64(filter.Limit)))
 	return q.rows(ctx, db, "list the alert history")
 }
+
+// withMarks adds what maintenance_alert_marks says about the alerts.
+func withMarks(ctx context.Context, db *store.DB, alerts []record) ([]record, error) {
+	var q query
+	q.add("SELECT alert_id, kind, window_id, window_name FROM maintenance_alert_marks WHERE alert_id IN (0")
+	for _, a := range alerts {
+		q.add(", ?", a.number("id"))
+	}
+	q.add(")")
+	text, args, err := q.args(db)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := db.Query(ctx, text, args...)
+	if err != nil {
+		return nil, fmt.Errorf("read the marks of the alerts: %w", err)
+	}
+	defer rows.Close()
+	type mark struct{ kind, windowID, windowName string }
+	marks := map[string]mark{}
+	for rows.Next() {
+		var id int64
+		var m mark
+		if err := rows.Scan(&id, &m.kind, &m.windowID, &m.windowName); err != nil {
+			return nil, err
+		}
+		marks[strconv.FormatInt(id, 10)] = m
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for i, a := range alerts {
+		m, ok := marks[a.text("id")]
+		if !ok {
+			continue
+		}
+		columns := append([]string(nil), a.columns...)
+		values := append([]any(nil), a.values...)
+		if m.kind == "window" {
+			columns = append(columns, "held_by", "held_window_id")
+			values = append(values, jsonText(m.windowName), jsonText(m.windowID))
+		} else {
+			columns = append(columns, "quiet")
+			values = append(values, jsonFlag(true))
+		}
+		alerts[i] = record{columns: columns, values: values}
+	}
+	return alerts, nil
+}
+
+// jsonText is a column that goes out as a text.
+type jsonText string
+
+// MarshalJSON implements json.Marshaler.
+func (t jsonText) MarshalJSON() ([]byte, error) { return json.Marshal(string(t)) }
 
 // acknowledgeAlert marks the alert as acknowledged by username, now,
 // unless it is acknowledged already: the first acknowledgement stays.

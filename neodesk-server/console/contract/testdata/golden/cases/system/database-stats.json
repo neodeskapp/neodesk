@@ -474,6 +474,26 @@
       },
       {
        "count": 0,
+       "name": "maintenance_alert_marks"
+      },
+      {
+       "count": 0,
+       "name": "maintenance_occurrences"
+      },
+      {
+       "count": 0,
+       "name": "maintenance_quiet_hours"
+      },
+      {
+       "count": 0,
+       "name": "maintenance_snoozes"
+      },
+      {
+       "count": 0,
+       "name": "maintenance_windows"
+      },
+      {
+       "count": 0,
        "name": "network_checks"
       },
       {

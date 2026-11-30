@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Raportin ajastus poistettu",
     "action_report_schedule_sent": "Ajastettu raportti lähetetty",
     "action_report_schedule_failed": "Ajastettu raportti epäonnistui",
-    "action_report_schedule_stopped": "Raportin ajastus pysähtyi"
+    "action_report_schedule_stopped": "Raportin ajastus pysähtyi",
+    "action_maintenance_window_created": "Huoltoikkuna luotu",
+    "action_maintenance_window_changed": "Huoltoikkunaa muutettu",
+    "action_maintenance_window_deleted": "Huoltoikkuna poistettu",
+    "action_maintenance_window_started": "Huoltoikkuna alkoi",
+    "action_maintenance_window_ended": "Huoltoikkuna päättyi",
+    "action_maintenance_window_ended_early": "Huoltoikkuna lopetettu etuajassa",
+    "action_maintenance_window_extended": "Huoltoikkunaa jatkettu"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -577,6 +577,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
+	// Maintenance windows hold the alerts of their devices back
+	s.deps.Maintenance = s.newMaintenance(api, lease(maintenanceLease))
 	s.deps.Alerts = alerts.New(alerts.Options{
 		DB:   opts.Store,
 		Mail: s.deps.Mail,
@@ -588,6 +590,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Lease:   lease(kit.LeaseAlertSweep),
 		// alert.raised for webhooks and channels
 		Integrations: s.deps.Integrations,
+		Gate:         s.deps.Maintenance,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()
@@ -595,6 +598,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		s.deps.Alerts.Wait()
 	})
 	s.jobs.Add("alert sweep", s.deps.Alerts.Run)
+	s.jobs.Add("maintenance windows", s.deps.Maintenance.Run)
 	// Messages the API server stores for agents reach the chat's sockets
 	s.jobs.Add("chat events", func(ctx context.Context) { chat.HubOf(s.deps).WatchEvents(ctx, api.Events) })
 	// A computer whose credential ends loses its chat socket (L539)

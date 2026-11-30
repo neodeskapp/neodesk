@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Programarea raportului eliminată",
     "action_report_schedule_sent": "Raport programat trimis",
     "action_report_schedule_failed": "Raport programat eșuat",
-    "action_report_schedule_stopped": "Programarea raportului oprită"
+    "action_report_schedule_stopped": "Programarea raportului oprită",
+    "action_maintenance_window_created": "Fereastră de mentenanță creată",
+    "action_maintenance_window_changed": "Fereastră de mentenanță modificată",
+    "action_maintenance_window_deleted": "Fereastră de mentenanță ștearsă",
+    "action_maintenance_window_started": "Fereastră de mentenanță începută",
+    "action_maintenance_window_ended": "Fereastră de mentenanță încheiată",
+    "action_maintenance_window_ended_early": "Fereastră de mentenanță încheiată mai devreme",
+    "action_maintenance_window_extended": "Fereastră de mentenanță prelungită"
   },
   "generator": {
     "alpha_badge": "ALPHA",

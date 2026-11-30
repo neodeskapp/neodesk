@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Jelentésütemezés eltávolítva",
     "action_report_schedule_sent": "Ütemezett jelentés elküldve",
     "action_report_schedule_failed": "Ütemezett jelentés sikertelen",
-    "action_report_schedule_stopped": "Jelentésütemezés leállt"
+    "action_report_schedule_stopped": "Jelentésütemezés leállt",
+    "action_maintenance_window_created": "Karbantartási időszak létrehozva",
+    "action_maintenance_window_changed": "Karbantartási időszak módosítva",
+    "action_maintenance_window_deleted": "Karbantartási időszak törölve",
+    "action_maintenance_window_started": "Karbantartási időszak elkezdődött",
+    "action_maintenance_window_ended": "Karbantartási időszak véget ért",
+    "action_maintenance_window_ended_early": "Karbantartási időszak idő előtt lezárva",
+    "action_maintenance_window_extended": "Karbantartási időszak meghosszabbítva"
   },
   "generator": {
     "alpha_badge": "ALPHA",

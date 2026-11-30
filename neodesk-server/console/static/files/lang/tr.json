@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Rapor zamanlaması kaldırıldı",
     "action_report_schedule_sent": "Zamanlanmış rapor gönderildi",
     "action_report_schedule_failed": "Zamanlanmış rapor başarısız oldu",
-    "action_report_schedule_stopped": "Rapor zamanlaması durdu"
+    "action_report_schedule_stopped": "Rapor zamanlaması durdu",
+    "action_maintenance_window_created": "Bakım penceresi oluşturuldu",
+    "action_maintenance_window_changed": "Bakım penceresi değiştirildi",
+    "action_maintenance_window_deleted": "Bakım penceresi silindi",
+    "action_maintenance_window_started": "Bakım penceresi başladı",
+    "action_maintenance_window_ended": "Bakım penceresi sona erdi",
+    "action_maintenance_window_ended_early": "Bakım penceresi erken bitirildi",
+    "action_maintenance_window_extended": "Bakım penceresi uzatıldı"
   },
   "generator": {
     "alpha_badge": "ALPHA",

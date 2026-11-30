@@ -470,6 +470,14 @@ func forgetOwn(ctx context.Context, c *columns, p person) (int64, error) {
 			signIns += n
 		}
 	}
+	// Maintenance windows and paused rules the person made keep running
+	// without the name
+	for _, table := range []string{"maintenance_windows", "maintenance_snoozes"} {
+		if _, err := c.exec(ctx, table, []string{"created_by", "created_by_id"},
+			`UPDATE `+table+` SET created_by = ?, created_by_id = 0 WHERE created_by_id = ?`, erasedName, p.ID); err != nil {
+			return 0, err
+		}
+	}
 	// Legal holds the person set keep the hold without the name
 	if _, err := c.exec(ctx, "recording_recordings", []string{"hold_by_id"},
 		`UPDATE recording_recordings SET hold_by_id = NULL WHERE hold_by_id = ?`, p.ID); err != nil {

@@ -14,9 +14,10 @@ type alertList struct {
 	Total  int      `json:"total"`
 }
 
-// alerts answers GET alerts?device_id=&severity=&acknowledged=&limit=:
+// alerts answers GET alerts?device_id=&severity=&acknowledged=&held=&limit=:
 // the alert history with the name of each alert's rule, the alert
-// triggered last first.
+// triggered last first. The alerts a maintenance window held are left out
+// unless held is "include" (with the others) or "only".
 //
 // Each filter is one text, and an empty one does not filter. acknowledged
 // is "true" for the acknowledged alerts and "false" for the rest. The
@@ -32,6 +33,13 @@ func (h *handlers) alerts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		filter.Acknowledged = flag(h.db, text == "true")
+	}
+	if text, given, err := jsbind.QueryText(r.URL.RawQuery, "held"); given {
+		if err != nil || text != "" && text != "include" && text != "only" {
+			fail(w, r, http.StatusBadRequest, "Invalid held")
+			return
+		}
+		filter.Held = text
 	}
 	limit, ok := limitOf(r)
 	if !ok {

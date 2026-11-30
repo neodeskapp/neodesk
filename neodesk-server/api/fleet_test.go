@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
@@ -103,7 +105,7 @@ func TestFleetRoutesNeedManageDevices(t *testing.T) {
 			continue
 		}
 		n++
-		if strings.HasSuffix(pattern, "/task-result") || strings.HasSuffix(pattern, "/software") {
+		if strings.HasSuffix(pattern, "/task-result") || strings.HasSuffix(pattern, "/software") || strings.HasSuffix(pattern, "/targets/resolve") {
 			if !g.has("requireConsoleCaller") {
 				t.Errorf("%s does not ask for the console", pattern)
 			}
@@ -116,8 +118,8 @@ func TestFleetRoutesNeedManageDevices(t *testing.T) {
 			t.Errorf("%s does not check the organization", pattern)
 		}
 	}
-	if n != 24 {
-		t.Errorf("%d fleet routes, want 24 (every path the console passes on)", n)
+	if n != 25 {
+		t.Errorf("%d fleet routes, want 25 (every path the console passes on, and the targets the console resolves)", n)
 	}
 
 	srv, _ := fleetServer(t)
@@ -786,5 +788,41 @@ func TestFleetWorkflowSendsAlertsAndMessages(t *testing.T) {
 	}
 	if got := published(); len(got) != 0 {
 		t.Errorf("a stopped run sent %d notices", len(got))
+	}
+}
+
+// The console resolves the devices of a maintenance window as a task's:
+// Companions and empty groups count, unknown names are refused, and only
+// the console may ask.
+func TestResolveFleetTargetsForTheConsole(t *testing.T) {
+	srv, database := fleetServer(t)
+	makeCompanion(t, database, "SUPPORT9")
+	if err := database.UpdatePeerTags("PEERBBB2", "lab"); err != nil {
+		t.Fatal(err)
+	}
+	resolve := func(targets string) (int, map[string]any) {
+		raw, _ := json.Marshal(map[string]any{"targets": targets})
+		status, body := asConsole(t, srv, http.MethodPost, "/api/fleet/targets/resolve", string(raw))
+		return status, decode(t, body)
+	}
+	status, out := resolve("SUPPORT9, tag:lab, org:org-b")
+	if status != http.StatusOK || fmt.Sprint(out["devices"]) != "[SUPPORT9 PEERBBB2 PEERCCC3]" {
+		t.Errorf("Companion, tag and organization: %d %v", status, out)
+	}
+	status, out = resolve("tag:nobody-has-this")
+	if status != http.StatusOK || fmt.Sprint(out["devices"]) != "[]" {
+		t.Errorf("an empty tag: %d %v", status, out)
+	}
+	status, out = resolve("PEERAAA1, NOPE1234")
+	if status != http.StatusBadRequest || out["code"] != "unknown_targets" {
+		t.Errorf("an unknown device: %d %v", status, out)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/fleet/targets/resolve", strings.NewReader(`{"targets":"PEERAAA1"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.RemoteAddr = "203.0.113.9:50000"
+	rec := httptest.NewRecorder()
+	srv.ListenerHandler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden && rec.Code != http.StatusUnauthorized {
+		t.Errorf("a caller from outside: %d", rec.Code)
 	}
 }

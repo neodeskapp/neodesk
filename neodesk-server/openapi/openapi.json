@@ -418,6 +418,10 @@
   {
    "name": "recordings",
    "description": "Session recordings kept on the server: list, download, delete, legal holds, rules and storage"
+  },
+  {
+   "name": "maintenance",
+   "description": "Maintenance windows that hold the alerts of devices while they are worked on"
   }
  ],
  "paths": {
@@ -96769,6 +96773,697 @@
      }
     ]
    }
+  },
+  "/api/maintenance/windows": {
+   "get": {
+    "operationId": "maintenanceWindows",
+    "summary": "List the maintenance windows you see",
+    "description": "Running ones first, then upcoming by start, then past ones. An account sees only windows whose devices all lie in its device scope.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "state",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "running",
+        "upcoming",
+        "over"
+       ]
+      },
+      "description": "Only windows in this state; running includes the grace time"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The windows",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "windows": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/MaintenanceWindow"
+             }
+            },
+            "total": {
+             "type": "integer"
+            },
+            "server_zone": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "windows"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "device.view",
+    "x-command": "neodesk maintenance windows"
+   },
+   "post": {
+    "operationId": "maintenanceWindowCreate",
+    "summary": "Create a maintenance window",
+    "description": "While it runs, no alert rule sends an alert for its devices; the alerts are written as held. After its end and grace time a device still offline alerts once. Writes maintenance_window_created to the audit log.",
+    "tags": [
+     "maintenance"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaintenanceWindowBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The window as it is stored",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "window": {
+             "$ref": "#/components/schemas/MaintenanceWindow"
+            }
+           },
+           "required": [
+            "window"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A field is wrong (codes maintenance_name, maintenance_schedule, maintenance_scope_empty, maintenance_unknown_targets, ...)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "description": "A device outside your device scope (maintenance_scope), or the whole server without server.config (maintenance_whole_server)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk maintenance window-create"
+   }
+  },
+  "/api/maintenance/windows/{id}": {
+   "get": {
+    "operationId": "maintenanceWindow",
+    "summary": "Show one maintenance window and the devices it holds now",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The window ID (see maintenance windows)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The window",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "window": {
+             "$ref": "#/components/schemas/MaintenanceWindow"
+            },
+            "device_ids": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           },
+           "required": [
+            "window"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such window you can see (maintenance_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "device.view",
+    "x-command": "neodesk maintenance window"
+   },
+   "patch": {
+    "operationId": "maintenanceWindowUpdate",
+    "summary": "Change a maintenance window",
+    "description": "The fields given are changed, with the checks of the create. Writes maintenance_window_changed to the audit log.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The window ID (see maintenance windows)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaintenanceWindowBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The window",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "window": {
+             "$ref": "#/components/schemas/MaintenanceWindow"
+            }
+           },
+           "required": [
+            "window"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A field is wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such window you can see (maintenance_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk maintenance window-update"
+   },
+   "delete": {
+    "operationId": "maintenanceWindowDelete",
+    "summary": "Delete a maintenance window",
+    "description": "The alerts it held stay, with its name. Writes maintenance_window_deleted to the audit log.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The window ID (see maintenance windows)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleSuccess"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such window you can see (maintenance_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk maintenance window-delete",
+    "x-destructive": true
+   }
+  },
+  "/api/maintenance/windows/{id}/end": {
+   "post": {
+    "operationId": "maintenanceWindowEnd",
+    "summary": "End the running maintenance window now",
+    "description": "Its grace time follows. For a repeating window only the run that is on ends. Writes maintenance_window_ended_early to the audit log.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The window ID (see maintenance windows)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The window",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "window": {
+             "$ref": "#/components/schemas/MaintenanceWindow"
+            }
+           },
+           "required": [
+            "window"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such window you can see (maintenance_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The window is not running (maintenance_not_running)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk maintenance window-end"
+   }
+  },
+  "/api/maintenance/windows/{id}/extend": {
+   "post": {
+    "operationId": "maintenanceWindowExtend",
+    "summary": "Extend the running maintenance window",
+    "description": "The run that is on, or in its grace time, ends that many minutes later. Writes maintenance_window_extended to the audit log.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The window ID (see maintenance windows)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080
+         }
+        },
+        "required": [
+         "minutes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The window",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "window": {
+             "$ref": "#/components/schemas/MaintenanceWindow"
+            }
+           },
+           "required": [
+            "window"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Minutes out of range (maintenance_extend)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such window you can see (maintenance_not_found)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The window is not running (maintenance_not_running)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk maintenance window-extend"
+   }
+  },
+  "/api/maintenance/devices": {
+   "get": {
+    "operationId": "maintenanceDevices",
+    "summary": "List the devices a maintenance window holds now",
+    "description": "Devices in your device scope only. A window for the whole server is answered as all.",
+    "tags": [
+     "maintenance"
+    ],
+    "parameters": [
+     {
+      "name": "device_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only this device"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The held devices",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "devices": {
+             "type": "object",
+             "additionalProperties": {
+              "type": "object",
+              "properties": {
+               "window_id": {
+                "type": "string"
+               },
+               "window_name": {
+                "type": "string"
+               },
+               "until_ms": {
+                "type": "integer"
+               },
+               "grace": {
+                "type": "boolean"
+               }
+              }
+             }
+            },
+            "all": {
+             "type": [
+              "object",
+              "null"
+             ]
+            }
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "device.view",
+    "x-command": "neodesk maintenance devices"
+   }
   }
  },
  "components": {
@@ -108085,6 +108780,202 @@
      "success",
      "error"
     ]
+   },
+   "MaintenanceWindow": {
+    "type": "object",
+    "description": "A maintenance window, with its state now.",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "scope": {
+      "type": "string",
+      "description": "The devices, one per line, as a fleet task names its targets (device IDs, group names, org:, group:, tag:) and site:<id>; all for the whole server"
+     },
+     "schedule": {
+      "type": "string",
+      "enum": [
+       "once",
+       "weekly",
+       "cron"
+      ]
+     },
+     "start_ms": {
+      "type": "integer"
+     },
+     "end_ms": {
+      "type": "integer",
+      "description": "0 for the open window of a fleet task"
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "start_time": {
+      "type": "string"
+     },
+     "duration_min": {
+      "type": "integer"
+     },
+     "cron": {
+      "type": "string"
+     },
+     "time_zone": {
+      "type": "string",
+      "description": "Its own time zone; empty for the server's"
+     },
+     "grace_min": {
+      "type": "integer"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "",
+       "devices",
+       "fleet_task"
+      ]
+     },
+     "fleet_task_id": {
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "created_ms": {
+      "type": "integer"
+     },
+     "updated_ms": {
+      "type": "integer"
+     },
+     "zone": {
+      "type": "string",
+      "description": "The zone its times are read in"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "grace",
+       "upcoming",
+       "over"
+      ]
+     },
+     "run_start_ms": {
+      "type": "integer"
+     },
+     "run_end_ms": {
+      "type": "integer"
+     },
+     "devices": {
+      "type": "integer",
+      "description": "How many devices it holds now; -1 for the whole server"
+     },
+     "held": {
+      "type": "integer",
+      "description": "How many alerts it held"
+     },
+     "can_edit": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "scope",
+     "schedule",
+     "state"
+    ]
+   },
+   "MaintenanceWindowBody": {
+    "type": "object",
+    "description": "A window to create or the fields to change.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 2000
+     },
+     "scope": {
+      "type": "string",
+      "description": "Devices, groups, org:, group:, tag:, site:, separated by commas or lines; all for the whole server (needs server.config)"
+     },
+     "devices": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Device IDs, in place of scope"
+     },
+     "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10080,
+      "description": "Start now and run this many minutes"
+     },
+     "schedule": {
+      "type": "string",
+      "enum": [
+       "once",
+       "weekly",
+       "cron"
+      ]
+     },
+     "start_ms": {
+      "type": "integer"
+     },
+     "end_ms": {
+      "type": "integer"
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Weekdays of a weekly window: mon, tue, ..."
+     },
+     "start_time": {
+      "type": "string",
+      "description": "HH:MM of a weekly window"
+     },
+     "duration_min": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10080,
+      "description": "Length of each run of a weekly or cron window, on the wall clock"
+     },
+     "cron": {
+      "type": "string",
+      "description": "Five-field cron expression"
+     },
+     "time_zone": {
+      "type": "string",
+      "description": "IANA zone; empty for the server's"
+     },
+     "grace_min": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440,
+      "description": "Minutes after the end before a device still offline alerts; 15 unless set"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "",
+       "devices"
+      ]
+     }
+    }
    }
   },
   "responses": {
@@ -108468,6 +109359,10 @@
   {
    "route": "PUT /api/peers/{id}/signin",
    "reason": "Only the console calls it, inside the server process; from outside it answers 404."
+  },
+  {
+   "route": "POST /api/fleet/targets/resolve",
+   "reason": "Only the console calls it, inside the server process, to resolve the devices of a maintenance window; from outside it answers 403."
   }
  ]
 }

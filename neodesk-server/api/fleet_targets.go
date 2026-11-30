@@ -125,12 +125,46 @@ func (g *fleetGroups) members(group *db.DeviceGroup) []string {
 	return ids
 }
 
+// fleetTargetOptions change what resolveFleetTargets keeps. The zero value
+// is what a fleet task takes.
+type fleetTargetOptions struct {
+	// keepCompanions keeps NeoDesk Companion devices, also one named by
+	// its id: a maintenance window holds their alerts as any device's.
+	keepCompanions bool
+	// allowEmpty answers a text whose groups have no devices (yet) with
+	// no devices instead of refusing it.
+	allowEmpty bool
+}
+
+// handleResolveFleetTargets answers POST /api/fleet/targets/resolve with
+// the body {"targets": "<text>"}: the devices a target text names now,
+// Companions and empty groups included, as {"devices": [...]}. The
+// console's maintenance windows name their devices as fleet tasks do and
+// resolve them here; a text that names something unknown is refused as a
+// task's would be (400, code unknown_targets).
+func (s *Server) handleResolveFleetTargets(w http.ResponseWriter, r *http.Request) {
+	body, ok := readFleetBody(w, r)
+	if !ok {
+		return
+	}
+	targets, terr := s.resolveFleetTargets(r, body.text("targets"), fleetTargetOptions{keepCompanions: true, allowEmpty: true})
+	if terr != nil {
+		terr.write(w)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "devices": nonNil(targets.Devices)})
+}
+
 // resolveFleetTargets reads a task's target text: device ids, device
 // group names, org:<id>, group:<name or guid> and tag:<tag>. With a
 // request, only what the caller may see counts. A name that is nothing
 // the caller may see is refused (400), and so is a Companion named by
 // its id (403); one a group, tag or organization brings in is skipped.
-func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTargets, *fleetTargetError) {
+func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleetTargetOptions) (*fleetTargets, *fleetTargetError) {
+	var opt fleetTargetOptions
+	if len(opts) > 0 {
+		opt = opts[0]
+	}
 	tokens := splitTargets(text)
 	if len(tokens) == 0 {
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "Enter at least one device ID or group"}
@@ -232,7 +266,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTarget
 			}
 			continue
 		}
-		if s.isCompanion(p.id) {
+		if !opt.keepCompanions && s.isCompanion(p.id) {
 			if p.explicit {
 				restricted = append(restricted, p.id)
 			} else {
@@ -252,7 +286,7 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string) (*fleetTarget
 		return nil, &fleetTargetError{status: http.StatusForbidden,
 			message: "NeoDesk Companion takes no fleet tasks: " + strings.Join(restricted, ", "), code: "support_agent_restricted", names: restricted}
 	}
-	if len(out.Devices) == 0 {
+	if len(out.Devices) == 0 && !opt.allowEmpty {
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "The devices and groups named have no devices", code: "no_devices"}
 	}
 	return out, nil

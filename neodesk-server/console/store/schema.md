@@ -174,6 +174,31 @@ accessibility settings (package `console/accessibility`). A row of
 itself: `boards` is the JSON of the layout (package `console/dashboards`).
 Both rows go with their account (`ON DELETE CASCADE`).
 
+The five `maintenance_` tables are not in Node either; their steps come
+after `create user_dashboards` in both orders (package
+`console/maintenance`). Times in them are milliseconds since 1970, UTC.
+
+- `maintenance_windows`: a maintenance window. `scope` names its devices
+  as a fleet task names its targets, one per line, or is `all`;
+  `schedule` is `once` (`start_ms`, `end_ms`; an `end_ms` of 0 is the
+  open window of a fleet task), `weekly` (`days`, `start_time`,
+  `duration_min`) or `cron` (`cron`, `duration_min`), read in `time_zone`
+  or the server's zone. `cut_from_ms` and `cut_to_ms` end the run that
+  started at `cut_from_ms` early or later.
+- `maintenance_occurrences`: one row per run of a window, which makes
+  the announcement of its start and end happen once in a cluster.
+- `maintenance_alert_marks`: the rows of `alert_history` that were not
+  sent, by `alert_id`: `kind` `window` (held by the window `window_id`,
+  named `window_name` so the name outlives the window) or `quiet`
+  (recorded in the rule's quiet hours; `summarized_ms` is when the
+  summary took it, `summary_claim` the instance that did).
+- `maintenance_snoozes`: a rule paused until `until_ms` (`device_id`
+  empty) or muted for one device.
+- `maintenance_quiet_hours`: a rule's quiet hours, one row per rule.
+
+None of them has a foreign key, so a restore can fill them in any order;
+the alert rules' routes delete a rule's snoozes and quiet hours with it.
+
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them:
 
@@ -369,7 +394,7 @@ PostgreSQL; `users.totp_secret` is `NOT NULL` in Go's PostgreSQL shape.
 - Node logged only some added columns. Migrate logs every change.
 - `access_tokens.token_kind` is not in Node (BUGS RV1), nor are `users.disabled`
   (L107), `audit_log.target_user_id` with its index, and the tables
-  `user_preferences` and `user_dashboards`.
+  `user_preferences` and `user_dashboards` and the `maintenance_` tables.
 - Access tokens are kept as their hash only: Migrate rewrites `token` of
   every row that holds the token itself (BUGS RV128).
 - The scheduled backup's network share login (`scheduled_backup_smb` in

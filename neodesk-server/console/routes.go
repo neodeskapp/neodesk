@@ -35,6 +35,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/keys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/languages"
 	mailintakeroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/mailintake"
+	maintenanceroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/meshcentral"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/ndapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/network"
@@ -189,4 +190,5 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage
 	scimroutes.Register(d)                    // SCIM 2.0 provisioning at /scim/v2, for SCIM tokens
+	maintenanceroutes.Register(d)             // maintenance windows that hold the alerts of their devices
 }
