@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Huoltoikkuna alkoi",
     "action_maintenance_window_ended": "Huoltoikkuna päättyi",
     "action_maintenance_window_ended_early": "Huoltoikkuna lopetettu etuajassa",
-    "action_maintenance_window_extended": "Huoltoikkunaa jatkettu"
+    "action_maintenance_window_extended": "Huoltoikkunaa jatkettu",
+    "action_device_field_created": "Laitekenttä luotu",
+    "action_device_field_changed": "Laitekenttää muutettu",
+    "action_device_field_deleted": "Laitekenttä poistettu",
+    "action_device_fields_reordered": "Laitekenttien järjestystä muutettu",
+    "action_device_field_value_changed": "Laitekentän arvoa muutettu"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Poistettu tili",
     "can_user_personal_data": "Voi viedä ja poistaa käyttäjien henkilötiedot",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Roolit ja oikeudet -sivulla luotu rooli."
+    "role_desc_custom": "Roolit ja oikeudet -sivulla luotu rooli.",
+    "can_device_fields_edit": "Voi asettaa laitekenttien arvoja",
+    "can_device_fields_restricted": "Voi nähdä rajoitetut laitekentät"
   },
   "folders": {
     "title": "Kansiot",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "pääsyavainkirjautumisen asetukset",
     "err_label_taken": "Toisella roolilla on tämä nimi.",
     "err_role_limit": "Palvelimella voi olla enintään {count} omaa roolia.",
-    "err_not_held": "Et voi antaa roolille oikeutta, jota sinulla ei ole: {name}."
+    "err_not_held": "Et voi antaa roolille oikeutta, jota sinulla ei ole: {name}.",
+    "perm_device_fields_edit": "Muokkaa laitekenttiä",
+    "help_device_fields_edit": "Aseta ja tyhjennä laitekenttien arvoja yhdelle tai monelle laitteelle. Palvelintason roolilla tai organisaation omistajana tai ylläpitäjänä myös määritä sen kentät.",
+    "perm_device_fields_restricted": "Näe rajoitetut laitekentät",
+    "help_device_fields_restricted": "Näe rajoitetuiksi merkityt kentät, kuten sopimushinnat tai sisäiset muistiinpanot, ja niiden arvot."
   },
   "notifications": {
     "title": "Ilmoitukset",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Minuutit",
     "default_name": "Huolto",
     "start_button": "Aloita"
+  },
+  "customfields": {
+    "err_not_found": "Tätä laitekenttää ei ole.",
+    "err_label_required": "Kenttä tarvitsee nimen.",
+    "err_label_too_long": "Nimi on liian pitkä.",
+    "err_bad_type": "Valitse kentän tyyppi luettelosta.",
+    "err_help_too_long": "Ohjeteksti on liian pitkä.",
+    "err_choices_required": "Valintakenttä tarvitsee vähintään yhden arvon.",
+    "err_too_many_choices": "Luettelossa on liian monta arvoa.",
+    "err_choice_label_required": "Luettelon jokainen arvo tarvitsee nimen.",
+    "err_choice_label_separator": "Luettelon arvo ei voi sisältää puolipistettä.",
+    "err_choice_duplicate": "Luettelossa on sama arvo kahdesti.",
+    "err_bad_key": "Avain alkaa pienellä kirjaimella, jota seuraa pieniä kirjaimia, numeroita ja alaviivoja.",
+    "err_too_many_fields": "Kenttiä voi olla enintään {max}.",
+    "err_key_taken": "Toisella kentällä on jo avain {key}.",
+    "err_bad_default": "Oletusarvo ei sovi kenttään.",
+    "err_key_fixed": "Kentän avainta ei voi muuttaa.",
+    "err_org_fixed": "Kenttää ei voi siirtää toiseen organisaatioon.",
+    "err_type_misfit": "{count} tallennettua arvoa ei sovi tähän muutokseen. Mitään ei muutettu.",
+    "err_bad_order": "Järjestyksen on mainittava jokainen kenttä kerran.",
+    "err_value_too_long": "Kentän {key} arvo on liian pitkä.",
+    "err_value_misfit": "Kentän {key} arvo ei sovi sen tyyppiin.",
+    "err_value_not_a_choice": "Kentän {key} luettelossa ei ole tätä arvoa.",
+    "err_unknown_field": "Millään laitekentällä ei ole avainta {key}.",
+    "err_bad_filter": "Tämä kenttäsuodatin ei kelpaa.",
+    "err_has_values": "{count} laitteella on arvo tässä kentässä. Vahvista, niin ne poistetaan myös.",
+    "err_device_not_found": "Tätä laitetta ei ole: {key}.",
+    "err_bad_body": "Pyyntö ei kelpaa.",
+    "err_required": "{key} on pakollinen eikä sitä voi tyhjentää.",
+    "err_unknown_org": "Tätä organisaatiota ei ole.",
+    "err_too_many_devices": "Liian monta laitetta yhteen muutokseen."
   }
 }

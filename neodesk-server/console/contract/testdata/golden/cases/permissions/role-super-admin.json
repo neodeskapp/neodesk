@@ -73,6 +73,8 @@
        "device.connection_mode",
        "device.delete",
        "device.edit",
+       "device.fields_edit",
+       "device.fields_restricted",
        "device.password_set",
        "device.password_use",
        "device.password_view",

@@ -21,6 +21,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/csrf"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/filetransfer"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/generator"
@@ -212,6 +213,9 @@ type Deps struct {
 	// MailIntake reads mailboxes into tickets and mails the people who
 	// wrote in (package mailintake); nil for a console without it.
 	MailIntake *mailintake.Service
+	// DeviceFields keeps the fields admins define for devices and their
+	// values.
+	DeviceFields *devicefields.Service
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

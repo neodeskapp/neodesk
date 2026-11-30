@@ -2818,7 +2818,12 @@
     "action_maintenance_window_started": "維護時段已開始",
     "action_maintenance_window_ended": "維護時段已結束",
     "action_maintenance_window_ended_early": "維護時段已提前結束",
-    "action_maintenance_window_extended": "已延長維護時段"
+    "action_maintenance_window_extended": "已延長維護時段",
+    "action_device_field_created": "已建立裝置欄位",
+    "action_device_field_changed": "已變更裝置欄位",
+    "action_device_field_deleted": "已刪除裝置欄位",
+    "action_device_fields_reordered": "已重新排序裝置欄位",
+    "action_device_field_value_changed": "已變更裝置欄位值"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3858,7 +3863,9 @@
     "erased_account": "已刪除的帳戶",
     "can_user_personal_data": "可以匯出和刪除使用者的個人資料",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "在「角色與權限」中建立的角色。"
+    "role_desc_custom": "在「角色與權限」中建立的角色。",
+    "can_device_fields_edit": "可以設定裝置欄位的值",
+    "can_device_fields_restricted": "可以檢視受限裝置欄位"
   },
   "folders": {
     "title": "資料夾",
@@ -6541,7 +6548,11 @@
     "uses_passkeys": "通行金鑰登入設定",
     "err_label_taken": "另一個角色已使用此名稱。",
     "err_role_limit": "一台伺服器最多可有 {count} 個自訂角色。",
-    "err_not_held": "您不能給角色一個您自己沒有的權限：{name}。"
+    "err_not_held": "您不能給角色一個您自己沒有的權限：{name}。",
+    "perm_device_fields_edit": "編輯裝置欄位",
+    "help_device_fields_edit": "為一台或多台裝置設定和清除裝置欄位的值。擁有伺服器層級角色，或身為組織的擁有者或管理員時，也可定義其欄位。",
+    "perm_device_fields_restricted": "檢視受限裝置欄位",
+    "help_device_fields_restricted": "檢視標示為受限的欄位（如合約價格或內部備註）及其值。"
   },
   "tokens": {
     "title": "設備令牌",
@@ -12834,5 +12845,36 @@
     "custom_minutes": "分鐘",
     "default_name": "維護",
     "start_button": "開始"
+  },
+  "customfields": {
+    "err_not_found": "沒有這個裝置欄位。",
+    "err_label_required": "欄位需要一個標籤。",
+    "err_label_too_long": "標籤太長。",
+    "err_bad_type": "請從清單中選擇欄位類型。",
+    "err_help_too_long": "說明文字太長。",
+    "err_choices_required": "選項欄位至少需要一個值。",
+    "err_too_many_choices": "清單中的值太多。",
+    "err_choice_label_required": "清單中的每個值都需要標籤。",
+    "err_choice_label_separator": "清單中的值不能包含分號。",
+    "err_choice_duplicate": "清單中有重複的值。",
+    "err_bad_key": "鍵以小寫字母開頭，後面是小寫字母、數字和底線。",
+    "err_too_many_fields": "最多可以有 {max} 個欄位。",
+    "err_key_taken": "另一個欄位已經使用了鍵 {key}。",
+    "err_bad_default": "預設值與欄位不符。",
+    "err_key_fixed": "欄位的鍵不能變更。",
+    "err_org_fixed": "欄位不能移到另一個組織。",
+    "err_type_misfit": "有 {count} 個已儲存的值不符合此變更。未做任何變更。",
+    "err_bad_order": "順序必須把每個欄位列出一次。",
+    "err_value_too_long": "{key} 的值太長。",
+    "err_value_misfit": "{key} 的值與其類型不符。",
+    "err_value_not_a_choice": "{key} 的清單中沒有這個值。",
+    "err_unknown_field": "沒有鍵為 {key} 的裝置欄位。",
+    "err_bad_filter": "此欄位篩選條件無效。",
+    "err_has_values": "有 {count} 台裝置在此欄位中有值。確認後將一併刪除。",
+    "err_device_not_found": "沒有這台裝置：{key}。",
+    "err_bad_body": "請求無效。",
+    "err_required": "{key} 為必填，不能清空。",
+    "err_unknown_org": "沒有這個組織。",
+    "err_too_many_devices": "一次變更的裝置太多。"
   }
 }

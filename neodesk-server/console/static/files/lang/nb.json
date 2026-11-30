@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Vedlikeholdsvindu startet",
     "action_maintenance_window_ended": "Vedlikeholdsvindu avsluttet",
     "action_maintenance_window_ended_early": "Vedlikeholdsvindu avsluttet før tiden",
-    "action_maintenance_window_extended": "Vedlikeholdsvindu forlenget"
+    "action_maintenance_window_extended": "Vedlikeholdsvindu forlenget",
+    "action_device_field_created": "Enhetsfelt opprettet",
+    "action_device_field_changed": "Enhetsfelt endret",
+    "action_device_field_deleted": "Enhetsfelt slettet",
+    "action_device_fields_reordered": "Enhetsfelt sortert på nytt",
+    "action_device_field_value_changed": "Verdi i enhetsfelt endret"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Slettet konto",
     "can_user_personal_data": "Kan eksportere og slette personopplysninger om brukere",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "En rolle opprettet under Roller og tillatelser."
+    "role_desc_custom": "En rolle opprettet under Roller og tillatelser.",
+    "can_device_fields_edit": "Kan angi verdier i enhetsfelt",
+    "can_device_fields_restricted": "Kan se begrensede enhetsfelt"
   },
   "folders": {
     "title": "Mapper",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "innstillingene for pålogging med passnøkkel",
     "err_label_taken": "En annen rolle har dette navnet.",
     "err_role_limit": "En server kan ha høyst {count} egne roller.",
-    "err_not_held": "Du kan ikke gi en rolle en tillatelse du ikke har selv: {name}."
+    "err_not_held": "Du kan ikke gi en rolle en tillatelse du ikke har selv: {name}.",
+    "perm_device_fields_edit": "Rediger enhetsfelt",
+    "help_device_fields_edit": "Angi og tømme verdier i enhetsfelt, for én eller mange enheter. Med en rolle på servernivå, eller som eier eller administrator av en organisasjon, også definere feltene dens.",
+    "perm_device_fields_restricted": "Se begrensede enhetsfelt",
+    "help_device_fields_restricted": "Se felt som er merket som begrenset, som kontraktspriser eller interne notater, og verdiene deres."
   },
   "notifications": {
     "title": "Varsler",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Minutter",
     "default_name": "Vedlikehold",
     "start_button": "Start"
+  },
+  "customfields": {
+    "err_not_found": "Dette enhetsfeltet finnes ikke.",
+    "err_label_required": "Et felt trenger en etikett.",
+    "err_label_too_long": "Etiketten er for lang.",
+    "err_bad_type": "Velg en felttype fra listen.",
+    "err_help_too_long": "Hjelpeteksten er for lang.",
+    "err_choices_required": "Et valgfelt trenger minst én verdi.",
+    "err_too_many_choices": "Listen har for mange verdier.",
+    "err_choice_label_required": "Hver verdi i listen trenger en etikett.",
+    "err_choice_label_separator": "En verdi i listen kan ikke inneholde semikolon.",
+    "err_choice_duplicate": "Listen har den samme verdien to ganger.",
+    "err_bad_key": "En nøkkel starter med en liten bokstav, fulgt av små bokstaver, sifre og understreker.",
+    "err_too_many_fields": "Det kan være høyst {max} felt.",
+    "err_key_taken": "Et annet felt har allerede nøkkelen {key}.",
+    "err_bad_default": "Standardverdien passer ikke til feltet.",
+    "err_key_fixed": "Nøkkelen til et felt kan ikke endres.",
+    "err_org_fixed": "Et felt kan ikke flytte til en annen organisasjon.",
+    "err_type_misfit": "{count} lagrede verdier passer ikke til denne endringen. Ingenting ble endret.",
+    "err_bad_order": "Rekkefølgen må nevne hvert felt én gang.",
+    "err_value_too_long": "Verdien av {key} er for lang.",
+    "err_value_misfit": "Verdien av {key} passer ikke til typen.",
+    "err_value_not_a_choice": "{key} har ikke denne verdien i listen sin.",
+    "err_unknown_field": "Ingen enhetsfelt har nøkkelen {key}.",
+    "err_bad_filter": "Det feltfilteret er ugyldig.",
+    "err_has_values": "{count} enheter har en verdi i dette feltet. Bekreft for å slette dem også.",
+    "err_device_not_found": "Denne enheten finnes ikke: {key}.",
+    "err_bad_body": "Forespørselen er ugyldig.",
+    "err_required": "{key} er påkrevd og kan ikke tømmes.",
+    "err_unknown_org": "Denne organisasjonen finnes ikke.",
+    "err_too_many_devices": "For mange enheter for én endring."
   }
 }

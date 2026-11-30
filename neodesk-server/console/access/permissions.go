@@ -262,6 +262,9 @@ var LaterUIPermissions = []string{
 	"device.password_set", "device.password_use", "device.password_view",
 	// Legal holds on recordings: the hold and lift buttons of a recording
 	"recording.hold",
+	// Device fields: the Fields card's edit, bulk edit, and the restricted
+	// fields
+	"device.fields_edit", "device.fields_restricted",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the

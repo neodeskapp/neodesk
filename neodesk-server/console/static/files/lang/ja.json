@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "メンテナンス期間が始まりました",
     "action_maintenance_window_ended": "メンテナンス期間が終わりました",
     "action_maintenance_window_ended_early": "メンテナンス期間を早めに終了しました",
-    "action_maintenance_window_extended": "メンテナンス期間を延長しました"
+    "action_maintenance_window_extended": "メンテナンス期間を延長しました",
+    "action_device_field_created": "デバイスフィールドを作成しました",
+    "action_device_field_changed": "デバイスフィールドを変更しました",
+    "action_device_field_deleted": "デバイスフィールドを削除しました",
+    "action_device_fields_reordered": "デバイスフィールドを並べ替えました",
+    "action_device_field_value_changed": "デバイスフィールドの値を変更しました"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "消去されたアカウント",
     "can_user_personal_data": "ユーザーの個人データをエクスポートおよび消去できる",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "ロールと権限で作成されたロール。"
+    "role_desc_custom": "ロールと権限で作成されたロール。",
+    "can_device_fields_edit": "デバイスフィールドの値を設定できる",
+    "can_device_fields_restricted": "制限付きデバイスフィールドを表示できる"
   },
   "folders": {
     "title": "フォルダー",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "パスキーでのサインインの設定",
     "err_label_taken": "この名前は別のロールで使われています。",
     "err_role_limit": "サーバーに作成できるカスタムロールは最大 {count} 個です。",
-    "err_not_held": "自分が持っていない権限をロールに付与することはできません: {name}。"
+    "err_not_held": "自分が持っていない権限をロールに付与することはできません: {name}。",
+    "perm_device_fields_edit": "デバイスフィールドの編集",
+    "help_device_fields_edit": "1台または複数のデバイスでデバイスフィールドの値を設定・消去します。サーバーレベルのロール、または組織のオーナーや管理者であれば、その組織のフィールドも定義できます。",
+    "perm_device_fields_restricted": "制限付きデバイスフィールドの表示",
+    "help_device_fields_restricted": "契約価格や社内メモなど、制限付きとしてマークされたフィールドとその値を表示します。"
   },
   "notifications": {
     "title": "通知",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "分",
     "default_name": "メンテナンス",
     "start_button": "開始"
+  },
+  "customfields": {
+    "err_not_found": "このデバイスフィールドはありません。",
+    "err_label_required": "フィールドにはラベルが必要です。",
+    "err_label_too_long": "ラベルが長すぎます。",
+    "err_bad_type": "一覧からフィールドの種類を選んでください。",
+    "err_help_too_long": "ヘルプテキストが長すぎます。",
+    "err_choices_required": "選択フィールドには少なくとも1つの値が必要です。",
+    "err_too_many_choices": "一覧の値が多すぎます。",
+    "err_choice_label_required": "一覧の各値にはラベルが必要です。",
+    "err_choice_label_separator": "一覧の値にセミコロンは使えません。",
+    "err_choice_duplicate": "一覧に同じ値が2回あります。",
+    "err_bad_key": "キーは小文字で始まり、その後に小文字、数字、アンダースコアが続きます。",
+    "err_too_many_fields": "フィールドは最大{max}個までです。",
+    "err_key_taken": "別のフィールドがすでにキー{key}を使っています。",
+    "err_bad_default": "既定値がフィールドに合いません。",
+    "err_key_fixed": "フィールドのキーは変更できません。",
+    "err_org_fixed": "フィールドを別の組織に移すことはできません。",
+    "err_type_misfit": "保存済みの値{count}件がこの変更に合いません。何も変更されていません。",
+    "err_bad_order": "並び順にはすべてのフィールドを1回ずつ指定してください。",
+    "err_value_too_long": "{key}の値が長すぎます。",
+    "err_value_misfit": "{key}の値が種類に合いません。",
+    "err_value_not_a_choice": "{key}の一覧にこの値はありません。",
+    "err_unknown_field": "キー{key}のデバイスフィールドはありません。",
+    "err_bad_filter": "このフィールドフィルターは無効です。",
+    "err_has_values": "{count}台のデバイスにこのフィールドの値があります。それらも削除するには確認してください。",
+    "err_device_not_found": "このデバイスはありません: {key}",
+    "err_bad_body": "リクエストが無効です。",
+    "err_required": "{key}は必須のため空にできません。",
+    "err_unknown_org": "この組織はありません。",
+    "err_too_many_devices": "1回の変更にはデバイスが多すぎます。"
   }
 }

@@ -31,12 +31,14 @@ var consoleRoleMap = map[string][]string{
 		"billing.view", "billing.manage", "billing.reports", "billing.export",
 		"recording.view", "recording.download", "recording.delete", "recording.manage",
 		"device.shell",
+		"device.fields_edit", "device.fields_restricted",
 	},
 	"operator": {
 		"device.view", "device.connect", "device.edit", "device.connection_mode",
 		"remote_target.view", "remote_target.connect", "remote_target.test", "guest.create", "user.view",
 		"audit.view", "metrics.view", "cdap.view", "cdap.command", "mesh.power", "chat.support", "chat.team", "chat.assign",
 		"org.manage_devices", "billing.view", "billing.reports",
+		"device.fields_edit",
 	},
 	"viewer":       {"device.view", "remote_target.view", "audit.view", "metrics.view", "cdap.view", "chat.support", "chat.team"},
 	"guest_issuer": {"device.view", "guest.create"},
@@ -53,9 +55,9 @@ func TestRoleHasPermissionForEveryRoleAndPermission(t *testing.T) {
 	// the three of device passwords set from the console, which no role but
 	// the super admins has, Open a shell on devices (A281), legal holds on
 	// recordings, and exporting and erasing personal data, which no role
-	// but the super admins has
-	if len(auth.AllPermissions) != 63 {
-		t.Fatalf("the server knows %d permissions, the console's contract was written for 63", len(auth.AllPermissions))
+	// but the super admins has, and the two of device fields
+	if len(auth.AllPermissions) != 65 {
+		t.Fatalf("the server knows %d permissions, the console's contract was written for 65", len(auth.AllPermissions))
 	}
 	for role, granted := range consoleRoleMap {
 		want := newPermissionSet(granted)

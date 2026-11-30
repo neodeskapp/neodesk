@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Khung bảo trì đã bắt đầu",
     "action_maintenance_window_ended": "Khung bảo trì đã kết thúc",
     "action_maintenance_window_ended_early": "Đã kết thúc khung bảo trì sớm",
-    "action_maintenance_window_extended": "Đã gia hạn khung bảo trì"
+    "action_maintenance_window_extended": "Đã gia hạn khung bảo trì",
+    "action_device_field_created": "Đã tạo trường thiết bị",
+    "action_device_field_changed": "Đã thay đổi trường thiết bị",
+    "action_device_field_deleted": "Đã xóa trường thiết bị",
+    "action_device_fields_reordered": "Đã sắp xếp lại các trường thiết bị",
+    "action_device_field_value_changed": "Đã thay đổi giá trị trường thiết bị"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Tài khoản đã xóa",
     "can_user_personal_data": "Có thể xuất và xóa dữ liệu cá nhân của người dùng",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Vai trò được tạo trong Vai trò và quyền."
+    "role_desc_custom": "Vai trò được tạo trong Vai trò và quyền.",
+    "can_device_fields_edit": "Có thể đặt giá trị trường thiết bị",
+    "can_device_fields_restricted": "Có thể xem các trường thiết bị bị hạn chế"
   },
   "folders": {
     "title": "Thư mục",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "cài đặt đăng nhập bằng khóa truy cập",
     "err_label_taken": "Một vai trò khác đã có tên này.",
     "err_role_limit": "Một máy chủ có tối đa {count} vai trò tùy chỉnh.",
-    "err_not_held": "Bạn không thể cấp cho vai trò một quyền mà bạn không có: {name}."
+    "err_not_held": "Bạn không thể cấp cho vai trò một quyền mà bạn không có: {name}.",
+    "perm_device_fields_edit": "Sửa trường thiết bị",
+    "help_device_fields_edit": "Đặt và xóa giá trị của các trường thiết bị, cho một hoặc nhiều thiết bị. Với vai trò cấp máy chủ, hoặc là chủ sở hữu hay quản trị viên của một tổ chức, cũng định nghĩa các trường của tổ chức đó.",
+    "perm_device_fields_restricted": "Xem các trường thiết bị bị hạn chế",
+    "help_device_fields_restricted": "Xem các trường được đánh dấu là hạn chế, như giá hợp đồng hoặc ghi chú nội bộ, và giá trị của chúng."
   },
   "notifications": {
     "title": "Thông báo",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Phút",
     "default_name": "Bảo trì",
     "start_button": "Bắt đầu"
+  },
+  "customfields": {
+    "err_not_found": "Trường thiết bị này không tồn tại.",
+    "err_label_required": "Trường cần có nhãn.",
+    "err_label_too_long": "Nhãn quá dài.",
+    "err_bad_type": "Chọn một loại trường trong danh sách.",
+    "err_help_too_long": "Văn bản trợ giúp quá dài.",
+    "err_choices_required": "Trường lựa chọn cần ít nhất một giá trị.",
+    "err_too_many_choices": "Danh sách có quá nhiều giá trị.",
+    "err_choice_label_required": "Mỗi giá trị trong danh sách cần có nhãn.",
+    "err_choice_label_separator": "Giá trị trong danh sách không được chứa dấu chấm phẩy.",
+    "err_choice_duplicate": "Danh sách có cùng một giá trị hai lần.",
+    "err_bad_key": "Khóa bắt đầu bằng chữ thường, sau đó là chữ thường, chữ số và dấu gạch dưới.",
+    "err_too_many_fields": "Có thể có tối đa {max} trường.",
+    "err_key_taken": "Một trường khác đã có khóa {key}.",
+    "err_bad_default": "Giá trị mặc định không phù hợp với trường.",
+    "err_key_fixed": "Không thể đổi khóa của trường.",
+    "err_org_fixed": "Không thể chuyển trường sang tổ chức khác.",
+    "err_type_misfit": "{count} giá trị đã lưu không phù hợp với thay đổi này. Không có gì thay đổi.",
+    "err_bad_order": "Thứ tự phải nêu mỗi trường một lần.",
+    "err_value_too_long": "Giá trị của {key} quá dài.",
+    "err_value_misfit": "Giá trị của {key} không khớp với loại của nó.",
+    "err_value_not_a_choice": "{key} không có giá trị này trong danh sách.",
+    "err_unknown_field": "Không có trường thiết bị nào có khóa {key}.",
+    "err_bad_filter": "Bộ lọc trường này không hợp lệ.",
+    "err_has_values": "{count} thiết bị có giá trị trong trường này. Xác nhận để xóa cả chúng.",
+    "err_device_not_found": "Thiết bị này không tồn tại: {key}.",
+    "err_bad_body": "Yêu cầu không hợp lệ.",
+    "err_required": "{key} là bắt buộc và không thể để trống.",
+    "err_unknown_org": "Tổ chức này không tồn tại.",
+    "err_too_many_devices": "Quá nhiều thiết bị cho một thay đổi."
   }
 }

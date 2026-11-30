@@ -20,6 +20,7 @@ import (
 	dashboardroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/dashboards"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/dataguard"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/desktop"
+	devicefieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicelogin"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/devices"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/filetransfer"
@@ -191,4 +192,5 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage
 	scimroutes.Register(d)                    // SCIM 2.0 provisioning at /scim/v2, for SCIM tokens
 	maintenanceroutes.Register(d)             // maintenance windows that hold the alerts of their devices
+	devicefieldroutes.Register(d)             // fields admins define for devices, and their values
 }

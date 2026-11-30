@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "रखरखाव विंडो शुरू हुई",
     "action_maintenance_window_ended": "रखरखाव विंडो समाप्त हुई",
     "action_maintenance_window_ended_early": "रखरखाव विंडो जल्दी समाप्त की गई",
-    "action_maintenance_window_extended": "रखरखाव विंडो बढ़ाई गई"
+    "action_maintenance_window_extended": "रखरखाव विंडो बढ़ाई गई",
+    "action_device_field_created": "डिवाइस फ़ील्ड बनाया गया",
+    "action_device_field_changed": "डिवाइस फ़ील्ड बदला गया",
+    "action_device_field_deleted": "डिवाइस फ़ील्ड हटाया गया",
+    "action_device_fields_reordered": "डिवाइस फ़ील्ड का क्रम बदला गया",
+    "action_device_field_value_changed": "डिवाइस फ़ील्ड का मान बदला गया"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "मिटाया गया खाता",
     "can_user_personal_data": "उपयोगकर्ताओं का व्यक्तिगत डेटा निर्यात कर सकता है और मिटा सकता है",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "भूमिकाएँ और अनुमतियाँ में बनाई गई भूमिका।"
+    "role_desc_custom": "भूमिकाएँ और अनुमतियाँ में बनाई गई भूमिका।",
+    "can_device_fields_edit": "डिवाइस फ़ील्ड के मान सेट कर सकता है",
+    "can_device_fields_restricted": "प्रतिबंधित डिवाइस फ़ील्ड देख सकता है"
   },
   "folders": {
     "title": "फ़ोल्डर",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "पासकी साइन-इन सेटिंग्स",
     "err_label_taken": "किसी दूसरी भूमिका का यही नाम है।",
     "err_role_limit": "एक सर्वर में अधिकतम {count} कस्टम भूमिकाएँ हो सकती हैं।",
-    "err_not_held": "आप किसी भूमिका को ऐसी अनुमति नहीं दे सकते जो आपके पास नहीं है: {name}।"
+    "err_not_held": "आप किसी भूमिका को ऐसी अनुमति नहीं दे सकते जो आपके पास नहीं है: {name}।",
+    "perm_device_fields_edit": "डिवाइस फ़ील्ड संपादित करें",
+    "help_device_fields_edit": "एक या कई डिवाइस पर डिवाइस फ़ील्ड के मान सेट करें और साफ़ करें। सर्वर-स्तरीय भूमिका के साथ, या किसी संगठन के स्वामी या एडमिन के रूप में, उसके फ़ील्ड भी तय करें।",
+    "perm_device_fields_restricted": "प्रतिबंधित डिवाइस फ़ील्ड देखें",
+    "help_device_fields_restricted": "प्रतिबंधित चिह्नित फ़ील्ड, जैसे अनुबंध मूल्य या आंतरिक नोट, और उनके मान देखें।"
   },
   "notifications": {
     "title": "सूचनाएं",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "मिनट",
     "default_name": "रखरखाव",
     "start_button": "शुरू करें"
+  },
+  "customfields": {
+    "err_not_found": "यह डिवाइस फ़ील्ड मौजूद नहीं है।",
+    "err_label_required": "फ़ील्ड को एक लेबल चाहिए।",
+    "err_label_too_long": "लेबल बहुत लंबा है।",
+    "err_bad_type": "सूची से फ़ील्ड का प्रकार चुनें।",
+    "err_help_too_long": "सहायता पाठ बहुत लंबा है।",
+    "err_choices_required": "चयन फ़ील्ड को कम से कम एक मान चाहिए।",
+    "err_too_many_choices": "सूची में बहुत अधिक मान हैं।",
+    "err_choice_label_required": "सूची के हर मान को एक लेबल चाहिए।",
+    "err_choice_label_separator": "सूची के मान में अर्धविराम नहीं हो सकता।",
+    "err_choice_duplicate": "सूची में एक ही मान दो बार है।",
+    "err_bad_key": "कुंजी एक छोटे अक्षर से शुरू होती है, फिर छोटे अक्षर, अंक और अंडरस्कोर आते हैं।",
+    "err_too_many_fields": "अधिकतम {max} फ़ील्ड हो सकते हैं।",
+    "err_key_taken": "किसी दूसरे फ़ील्ड के पास पहले से कुंजी {key} है।",
+    "err_bad_default": "डिफ़ॉल्ट मान फ़ील्ड से मेल नहीं खाता।",
+    "err_key_fixed": "फ़ील्ड की कुंजी बदली नहीं जा सकती।",
+    "err_org_fixed": "फ़ील्ड किसी दूसरे संगठन में नहीं जा सकता।",
+    "err_type_misfit": "{count} सहेजे गए मान इस बदलाव से मेल नहीं खाते। कुछ नहीं बदला गया।",
+    "err_bad_order": "क्रम में हर फ़ील्ड का नाम एक बार होना चाहिए।",
+    "err_value_too_long": "{key} का मान बहुत लंबा है।",
+    "err_value_misfit": "{key} का मान उसके प्रकार से मेल नहीं खाता।",
+    "err_value_not_a_choice": "{key} की सूची में यह मान नहीं है।",
+    "err_unknown_field": "किसी डिवाइस फ़ील्ड की कुंजी {key} नहीं है।",
+    "err_bad_filter": "यह फ़ील्ड फ़िल्टर मान्य नहीं है।",
+    "err_has_values": "{count} डिवाइस में इस फ़ील्ड का मान है। उन्हें भी हटाने के लिए पुष्टि करें।",
+    "err_device_not_found": "यह डिवाइस मौजूद नहीं है: {key}।",
+    "err_bad_body": "अनुरोध मान्य नहीं है।",
+    "err_required": "{key} आवश्यक है और खाली नहीं किया जा सकता।",
+    "err_unknown_org": "यह संगठन मौजूद नहीं है।",
+    "err_too_many_devices": "एक बदलाव के लिए बहुत अधिक डिवाइस।"
   }
 }

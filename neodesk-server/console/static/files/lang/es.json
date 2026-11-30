@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Ventana de mantenimiento iniciada",
     "action_maintenance_window_ended": "Ventana de mantenimiento terminada",
     "action_maintenance_window_ended_early": "Ventana de mantenimiento terminada antes de tiempo",
-    "action_maintenance_window_extended": "Ventana de mantenimiento ampliada"
+    "action_maintenance_window_extended": "Ventana de mantenimiento ampliada",
+    "action_device_field_created": "Campo de dispositivo creado",
+    "action_device_field_changed": "Campo de dispositivo cambiado",
+    "action_device_field_deleted": "Campo de dispositivo eliminado",
+    "action_device_fields_reordered": "Campos de dispositivo reordenados",
+    "action_device_field_value_changed": "Valor de un campo de dispositivo cambiado"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Cuenta borrada",
     "can_user_personal_data": "Puede exportar y borrar los datos personales de los usuarios",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Un rol creado en Roles y permisos."
+    "role_desc_custom": "Un rol creado en Roles y permisos.",
+    "can_device_fields_edit": "Puede establecer los valores de los campos de dispositivo",
+    "can_device_fields_restricted": "Puede ver los campos de dispositivo restringidos"
   },
   "folders": {
     "title": "Carpetas",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "los ajustes de inicio de sesión con llave de acceso",
     "err_label_taken": "Otro rol tiene este nombre.",
     "err_role_limit": "Un servidor puede tener como máximo {count} roles propios.",
-    "err_not_held": "No puede dar a un rol un permiso que usted no tiene: {name}."
+    "err_not_held": "No puede dar a un rol un permiso que usted no tiene: {name}.",
+    "perm_device_fields_edit": "Editar campos de dispositivo",
+    "help_device_fields_edit": "Establecer y borrar los valores de los campos de dispositivo, en uno o varios dispositivos. Con un rol de nivel de servidor, o como propietario o administrador de una organización, también definir sus campos.",
+    "perm_device_fields_restricted": "Ver campos de dispositivo restringidos",
+    "help_device_fields_restricted": "Ver los campos marcados como restringidos, como precios de contrato o notas internas, y sus valores."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minutos",
     "default_name": "Mantenimiento",
     "start_button": "Iniciar"
+  },
+  "customfields": {
+    "err_not_found": "Este campo de dispositivo no existe.",
+    "err_label_required": "Un campo necesita una etiqueta.",
+    "err_label_too_long": "La etiqueta es demasiado larga.",
+    "err_bad_type": "Elige un tipo de campo de la lista.",
+    "err_help_too_long": "El texto de ayuda es demasiado largo.",
+    "err_choices_required": "Un campo de selección necesita al menos un valor.",
+    "err_too_many_choices": "La lista tiene demasiados valores.",
+    "err_choice_label_required": "Cada valor de la lista necesita una etiqueta.",
+    "err_choice_label_separator": "Un valor de la lista no puede contener punto y coma.",
+    "err_choice_duplicate": "La lista tiene el mismo valor dos veces.",
+    "err_bad_key": "Una clave empieza con una letra minúscula, seguida de letras minúsculas, dígitos y guiones bajos.",
+    "err_too_many_fields": "Puede haber como máximo {max} campos.",
+    "err_key_taken": "Otro campo ya tiene la clave {key}.",
+    "err_bad_default": "El valor predeterminado no encaja con el campo.",
+    "err_key_fixed": "La clave de un campo no puede cambiar.",
+    "err_org_fixed": "Un campo no puede pasar a otra organización.",
+    "err_type_misfit": "{count} valores guardados no encajan con este cambio. No se cambió nada.",
+    "err_bad_order": "El orden debe nombrar cada campo una vez.",
+    "err_value_too_long": "El valor de {key} es demasiado largo.",
+    "err_value_misfit": "El valor de {key} no encaja con su tipo.",
+    "err_value_not_a_choice": "{key} no tiene ese valor en su lista.",
+    "err_unknown_field": "Ningún campo de dispositivo tiene la clave {key}.",
+    "err_bad_filter": "Ese filtro de campo no es válido.",
+    "err_has_values": "{count} dispositivos tienen un valor en este campo. Confirma para borrarlos también.",
+    "err_device_not_found": "Este dispositivo no existe: {key}.",
+    "err_bad_body": "La solicitud no es válida.",
+    "err_required": "{key} es obligatorio y no se puede vaciar.",
+    "err_unknown_org": "Esta organización no existe.",
+    "err_too_many_devices": "Demasiados dispositivos para un solo cambio."
   }
 }

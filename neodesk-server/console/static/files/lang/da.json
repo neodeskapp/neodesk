@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Vedligeholdelsesvindue startet",
     "action_maintenance_window_ended": "Vedligeholdelsesvindue afsluttet",
     "action_maintenance_window_ended_early": "Vedligeholdelsesvindue afsluttet før tid",
-    "action_maintenance_window_extended": "Vedligeholdelsesvindue forlænget"
+    "action_maintenance_window_extended": "Vedligeholdelsesvindue forlænget",
+    "action_device_field_created": "Enhedsfelt oprettet",
+    "action_device_field_changed": "Enhedsfelt ændret",
+    "action_device_field_deleted": "Enhedsfelt slettet",
+    "action_device_fields_reordered": "Enhedsfelter sorteret om",
+    "action_device_field_value_changed": "Værdi i enhedsfelt ændret"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Slettet konto",
     "can_user_personal_data": "Kan eksportere og slette brugeres personoplysninger",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "En rolle oprettet under Roller og tilladelser."
+    "role_desc_custom": "En rolle oprettet under Roller og tilladelser.",
+    "can_device_fields_edit": "Kan angive værdier i enhedsfelter",
+    "can_device_fields_restricted": "Kan se begrænsede enhedsfelter"
   },
   "folders": {
     "title": "Mapper",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "indstillingerne for login med adgangsnøgle",
     "err_label_taken": "En anden rolle har dette navn.",
     "err_role_limit": "En server kan højst have {count} egne roller.",
-    "err_not_held": "Du kan ikke give en rolle en tilladelse, du ikke selv har: {name}."
+    "err_not_held": "Du kan ikke give en rolle en tilladelse, du ikke selv har: {name}.",
+    "perm_device_fields_edit": "Rediger enhedsfelter",
+    "help_device_fields_edit": "Angive og rydde værdier i enhedsfelter, for én eller mange enheder. Med en rolle på serverniveau eller som ejer eller administrator af en organisation også definere dens felter.",
+    "perm_device_fields_restricted": "Se begrænsede enhedsfelter",
+    "help_device_fields_restricted": "Se felter markeret som begrænsede, fx kontraktpriser eller interne noter, og deres værdier."
   },
   "notifications": {
     "title": "Meddelelser",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Minutter",
     "default_name": "Vedligeholdelse",
     "start_button": "Start"
+  },
+  "customfields": {
+    "err_not_found": "Dette enhedsfelt findes ikke.",
+    "err_label_required": "Et felt skal have en etiket.",
+    "err_label_too_long": "Etiketten er for lang.",
+    "err_bad_type": "Vælg en felttype på listen.",
+    "err_help_too_long": "Hjælpeteksten er for lang.",
+    "err_choices_required": "Et valgfelt skal have mindst én værdi.",
+    "err_too_many_choices": "Listen har for mange værdier.",
+    "err_choice_label_required": "Hver værdi på listen skal have en etiket.",
+    "err_choice_label_separator": "En værdi på listen må ikke indeholde semikolon.",
+    "err_choice_duplicate": "Listen har den samme værdi to gange.",
+    "err_bad_key": "En nøgle starter med et lille bogstav efterfulgt af små bogstaver, cifre og understreger.",
+    "err_too_many_fields": "Der kan højst være {max} felter.",
+    "err_key_taken": "Et andet felt har allerede nøglen {key}.",
+    "err_bad_default": "Standardværdien passer ikke til feltet.",
+    "err_key_fixed": "Et felts nøgle kan ikke ændres.",
+    "err_org_fixed": "Et felt kan ikke flytte til en anden organisation.",
+    "err_type_misfit": "{count} gemte værdier passer ikke til denne ændring. Intet blev ændret.",
+    "err_bad_order": "Rækkefølgen skal nævne hvert felt én gang.",
+    "err_value_too_long": "Værdien af {key} er for lang.",
+    "err_value_misfit": "Værdien af {key} passer ikke til dens type.",
+    "err_value_not_a_choice": "{key} har ikke denne værdi på sin liste.",
+    "err_unknown_field": "Intet enhedsfelt har nøglen {key}.",
+    "err_bad_filter": "Det feltfilter er ugyldigt.",
+    "err_has_values": "{count} enheder har en værdi i dette felt. Bekræft for også at slette dem.",
+    "err_device_not_found": "Denne enhed findes ikke: {key}.",
+    "err_bad_body": "Anmodningen er ugyldig.",
+    "err_required": "{key} er påkrævet og kan ikke tømmes.",
+    "err_unknown_org": "Denne organisation findes ikke.",
+    "err_too_many_devices": "For mange enheder til én ændring."
   }
 }

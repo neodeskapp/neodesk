@@ -2822,7 +2822,12 @@
         "action_maintenance_window_started": "Maintenance window started",
         "action_maintenance_window_ended": "Maintenance window ended",
         "action_maintenance_window_ended_early": "Maintenance window ended early",
-        "action_maintenance_window_extended": "Maintenance window extended"
+        "action_maintenance_window_extended": "Maintenance window extended",
+        "action_device_field_created": "Device field created",
+        "action_device_field_changed": "Device field changed",
+        "action_device_field_deleted": "Device field deleted",
+        "action_device_fields_reordered": "Device fields reordered",
+        "action_device_field_value_changed": "Device field value changed"
     },
     "generator": {
         "alpha_badge": "ALPHA",
@@ -3862,7 +3867,9 @@
         "erased_account": "Erased account",
         "can_user_personal_data": "Can export and erase the personal data of users",
         "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-        "role_desc_custom": "A role made under Roles and permissions."
+        "role_desc_custom": "A role made under Roles and permissions.",
+        "can_device_fields_edit": "Can set the values of device fields",
+        "can_device_fields_restricted": "Can see restricted device fields"
     },
     "folders": {
         "title": "Folders",
@@ -6598,7 +6605,11 @@
         "uses_passkeys": "the passkey sign-in settings",
         "err_label_taken": "Another role has this name.",
         "err_role_limit": "A server can have at most {count} custom roles.",
-        "err_not_held": "You can't give a role a permission you don't have: {name}."
+        "err_not_held": "You can't give a role a permission you don't have: {name}.",
+        "perm_device_fields_edit": "Edit device fields",
+        "help_device_fields_edit": "Set and clear the values of device fields, on one device or many. With a server-level role, or as an owner or admin of an organization, also define its fields.",
+        "perm_device_fields_restricted": "See restricted device fields",
+        "help_device_fields_restricted": "See the fields marked restricted, such as contract prices or internal notes, and their values."
     },
     "tokens": {
         "title": "Device Tokens",
@@ -12830,5 +12841,36 @@
         "custom_minutes": "Minutes",
         "default_name": "Maintenance",
         "start_button": "Start"
+    },
+    "customfields": {
+        "err_not_found": "No such device field.",
+        "err_label_required": "A field needs a label.",
+        "err_label_too_long": "That label is too long.",
+        "err_bad_type": "Pick a field type from the list.",
+        "err_help_too_long": "That help text is too long.",
+        "err_choices_required": "A choice field needs at least one value.",
+        "err_too_many_choices": "The list has too many values.",
+        "err_choice_label_required": "Every value of the list needs a label.",
+        "err_choice_label_separator": "A value of the list can't contain a semicolon.",
+        "err_choice_duplicate": "The list has the same value twice.",
+        "err_bad_key": "A key is a lowercase letter, then lowercase letters, digits and underscores.",
+        "err_too_many_fields": "There can be at most {max} fields.",
+        "err_key_taken": "Another field already has the key {key}.",
+        "err_bad_default": "The default value doesn't fit the field.",
+        "err_key_fixed": "A field's key can't change.",
+        "err_org_fixed": "A field can't move to another organization.",
+        "err_type_misfit": "{count} stored values don't fit this change. Nothing was changed.",
+        "err_bad_order": "The order must name every field once.",
+        "err_value_too_long": "The value of {key} is too long.",
+        "err_value_misfit": "The value of {key} doesn't fit its type.",
+        "err_value_not_a_choice": "{key} has no such value in its list.",
+        "err_unknown_field": "No device field has the key {key}.",
+        "err_bad_filter": "That field filter isn't valid.",
+        "err_has_values": "{count} devices have a value of this field. Confirm to delete them too.",
+        "err_device_not_found": "No such device: {key}.",
+        "err_bad_body": "The request isn't valid.",
+        "err_required": "{key} is required and can't be cleared.",
+        "err_unknown_org": "No such organization.",
+        "err_too_many_devices": "Too many devices for one change."
     }
 }

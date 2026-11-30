@@ -2814,7 +2814,12 @@
     "action_maintenance_window_started": "Okno údržby začalo",
     "action_maintenance_window_ended": "Okno údržby skončilo",
     "action_maintenance_window_ended_early": "Okno údržby ukončeno předčasně",
-    "action_maintenance_window_extended": "Okno údržby prodlouženo"
+    "action_maintenance_window_extended": "Okno údržby prodlouženo",
+    "action_device_field_created": "Pole zařízení vytvořeno",
+    "action_device_field_changed": "Pole zařízení změněno",
+    "action_device_field_deleted": "Pole zařízení smazáno",
+    "action_device_fields_reordered": "Pořadí polí zařízení změněno",
+    "action_device_field_value_changed": "Hodnota pole zařízení změněna"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3837,7 +3842,9 @@
     "erased_account": "Vymazaný účet",
     "can_user_personal_data": "Může exportovat a vymazat osobní údaje uživatelů",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Role vytvořená v Role a oprávnění."
+    "role_desc_custom": "Role vytvořená v Role a oprávnění.",
+    "can_device_fields_edit": "Může nastavovat hodnoty polí zařízení",
+    "can_device_fields_restricted": "Může vidět omezená pole zařízení"
   },
   "folders": {
     "title": "Složky",
@@ -9084,7 +9091,11 @@
     "uses_passkeys": "nastavení přihlášení přístupovým klíčem",
     "err_label_taken": "Tento název už má jiná role.",
     "err_role_limit": "Server může mít nejvýše {count} vlastních rolí.",
-    "err_not_held": "Nemůžete roli dát oprávnění, které sami nemáte: {name}."
+    "err_not_held": "Nemůžete roli dát oprávnění, které sami nemáte: {name}.",
+    "perm_device_fields_edit": "Upravovat pole zařízení",
+    "help_device_fields_edit": "Nastavovat a mazat hodnoty polí zařízení, pro jedno nebo více zařízení. S rolí na úrovni serveru nebo jako vlastník či správce organizace také definovat její pole.",
+    "perm_device_fields_restricted": "Vidět omezená pole zařízení",
+    "help_device_fields_restricted": "Vidět pole označená jako omezená, například ceny smluv nebo interní poznámky, a jejich hodnoty."
   },
   "notifications": {
     "title": "Oznámení",
@@ -12830,5 +12841,36 @@
     "custom_minutes": "Minuty",
     "default_name": "Údržba",
     "start_button": "Spustit"
+  },
+  "customfields": {
+    "err_not_found": "Toto pole zařízení neexistuje.",
+    "err_label_required": "Pole potřebuje popisek.",
+    "err_label_too_long": "Popisek je příliš dlouhý.",
+    "err_bad_type": "Vyberte typ pole ze seznamu.",
+    "err_help_too_long": "Text nápovědy je příliš dlouhý.",
+    "err_choices_required": "Pole výběru potřebuje alespoň jednu hodnotu.",
+    "err_too_many_choices": "Seznam má příliš mnoho hodnot.",
+    "err_choice_label_required": "Každá hodnota seznamu potřebuje popisek.",
+    "err_choice_label_separator": "Hodnota seznamu nesmí obsahovat středník.",
+    "err_choice_duplicate": "Seznam obsahuje stejnou hodnotu dvakrát.",
+    "err_bad_key": "Klíč začíná malým písmenem, za ním následují malá písmena, číslice a podtržítka.",
+    "err_too_many_fields": "Polí může být nejvýše {max}.",
+    "err_key_taken": "Jiné pole už má klíč {key}.",
+    "err_bad_default": "Výchozí hodnota se k poli nehodí.",
+    "err_key_fixed": "Klíč pole nelze změnit.",
+    "err_org_fixed": "Pole nemůže přejít do jiné organizace.",
+    "err_type_misfit": "{count} uložených hodnot se k této změně nehodí. Nic se nezměnilo.",
+    "err_bad_order": "Pořadí musí uvést každé pole jednou.",
+    "err_value_too_long": "Hodnota {key} je příliš dlouhá.",
+    "err_value_misfit": "Hodnota {key} neodpovídá jeho typu.",
+    "err_value_not_a_choice": "{key} nemá tuto hodnotu ve svém seznamu.",
+    "err_unknown_field": "Žádné pole zařízení nemá klíč {key}.",
+    "err_bad_filter": "Tento filtr pole není platný.",
+    "err_has_values": "{count} zařízení má v tomto poli hodnotu. Potvrďte, chcete-li je smazat také.",
+    "err_device_not_found": "Toto zařízení neexistuje: {key}.",
+    "err_bad_body": "Požadavek není platný.",
+    "err_required": "{key} je povinné a nelze ho vymazat.",
+    "err_unknown_org": "Tato organizace neexistuje.",
+    "err_too_many_devices": "Příliš mnoho zařízení pro jednu změnu."
   }
 }

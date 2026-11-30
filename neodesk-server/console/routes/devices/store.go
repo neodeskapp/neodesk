@@ -206,6 +206,7 @@ func clearDeletedDevice(ctx context.Context, db *store.DB, id string) error {
 			`DELETE FROM activity_sessions WHERE device_id = ?`,
 			`DELETE FROM activity_summaries WHERE device_id = ?`,
 			`DELETE FROM user_peer_grants WHERE peer_id = ?`,
+			`DELETE FROM device_field_values WHERE device_id = ?`,
 		} {
 			if _, err := tx.Exec(ctx, query, id); err != nil {
 				return fmt.Errorf("clear the rows of deleted device %s: %w", id, err)

@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=1d490f744b1dfe91"
+      "stringsUrl": "/api/console/strings/ar?v=9155bda6d758f7c7"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=1d490f744b1dfe91"
+      "stringsUrl": "/api/console/strings/ar?v=9155bda6d758f7c7"
      },
      "nav": [
       {
@@ -2138,7 +2138,9 @@
       "device.password_set",
       "device.password_use",
       "device.password_view",
-      "recording.hold"
+      "recording.hold",
+      "device.fields_edit",
+      "device.fields_restricted"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

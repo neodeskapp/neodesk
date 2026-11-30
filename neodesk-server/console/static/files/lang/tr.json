@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Bakım penceresi başladı",
     "action_maintenance_window_ended": "Bakım penceresi sona erdi",
     "action_maintenance_window_ended_early": "Bakım penceresi erken bitirildi",
-    "action_maintenance_window_extended": "Bakım penceresi uzatıldı"
+    "action_maintenance_window_extended": "Bakım penceresi uzatıldı",
+    "action_device_field_created": "Cihaz alanı oluşturuldu",
+    "action_device_field_changed": "Cihaz alanı değiştirildi",
+    "action_device_field_deleted": "Cihaz alanı silindi",
+    "action_device_fields_reordered": "Cihaz alanları yeniden sıralandı",
+    "action_device_field_value_changed": "Cihaz alanı değeri değiştirildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Silinmiş hesap",
     "can_user_personal_data": "Kullanıcıların kişisel verilerini dışa aktarabilir ve silebilir",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "Roller ve izinler altında oluşturulan bir rol."
+    "role_desc_custom": "Roller ve izinler altında oluşturulan bir rol.",
+    "can_device_fields_edit": "Cihaz alanlarının değerlerini ayarlayabilir",
+    "can_device_fields_restricted": "Kısıtlı cihaz alanlarını görebilir"
   },
   "folders": {
     "title": "Klasörler",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "geçiş anahtarıyla oturum açma ayarları",
     "err_label_taken": "Bu ad başka bir rolde var.",
     "err_role_limit": "Bir sunucuda en fazla {count} özel rol olabilir.",
-    "err_not_held": "Bir role sizde olmayan bir izni veremezsiniz: {name}."
+    "err_not_held": "Bir role sizde olmayan bir izni veremezsiniz: {name}.",
+    "perm_device_fields_edit": "Cihaz alanlarını düzenle",
+    "help_device_fields_edit": "Bir veya birçok cihazda cihaz alanlarının değerlerini ayarla ve temizle. Sunucu düzeyinde bir rolle ya da bir kuruluşun sahibi veya yöneticisi olarak alanlarını da tanımla.",
+    "perm_device_fields_restricted": "Kısıtlı cihaz alanlarını gör",
+    "help_device_fields_restricted": "Sözleşme fiyatları veya iç notlar gibi kısıtlı olarak işaretlenmiş alanları ve değerlerini gör."
   },
   "notifications": {
     "title": "Bildirimler",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Dakika",
     "default_name": "Bakım",
     "start_button": "Başlat"
+  },
+  "customfields": {
+    "err_not_found": "Böyle bir cihaz alanı yok.",
+    "err_label_required": "Bir alanın etiketi olmalı.",
+    "err_label_too_long": "Etiket çok uzun.",
+    "err_bad_type": "Listeden bir alan türü seç.",
+    "err_help_too_long": "Yardım metni çok uzun.",
+    "err_choices_required": "Bir seçim alanının en az bir değeri olmalı.",
+    "err_too_many_choices": "Listede çok fazla değer var.",
+    "err_choice_label_required": "Listenin her değerinin bir etiketi olmalı.",
+    "err_choice_label_separator": "Listedeki bir değer noktalı virgül içeremez.",
+    "err_choice_duplicate": "Listede aynı değer iki kez var.",
+    "err_bad_key": "Anahtar küçük bir harfle başlar, ardından küçük harfler, rakamlar ve alt çizgiler gelir.",
+    "err_too_many_fields": "En fazla {max} alan olabilir.",
+    "err_key_taken": "Başka bir alan zaten {key} anahtarına sahip.",
+    "err_bad_default": "Varsayılan değer alana uymuyor.",
+    "err_key_fixed": "Bir alanın anahtarı değiştirilemez.",
+    "err_org_fixed": "Bir alan başka bir kuruluşa taşınamaz.",
+    "err_type_misfit": "{count} kayıtlı değer bu değişikliğe uymuyor. Hiçbir şey değişmedi.",
+    "err_bad_order": "Sıralama her alanı bir kez anmalı.",
+    "err_value_too_long": "{key} değeri çok uzun.",
+    "err_value_misfit": "{key} değeri türüne uymuyor.",
+    "err_value_not_a_choice": "{key} listesinde böyle bir değer yok.",
+    "err_unknown_field": "Hiçbir cihaz alanı {key} anahtarına sahip değil.",
+    "err_bad_filter": "Bu alan filtresi geçerli değil.",
+    "err_has_values": "{count} cihazın bu alanda değeri var. Onları da silmek için onayla.",
+    "err_device_not_found": "Böyle bir cihaz yok: {key}.",
+    "err_bad_body": "İstek geçerli değil.",
+    "err_required": "{key} zorunlu ve boşaltılamaz.",
+    "err_unknown_org": "Böyle bir kuruluş yok.",
+    "err_too_many_devices": "Tek bir değişiklik için çok fazla cihaz."
   }
 }

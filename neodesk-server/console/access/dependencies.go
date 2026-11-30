@@ -113,6 +113,10 @@ var permissionNeeds = map[string][]PermissionNeed{
 	auth.PermRecordingDownload: {{auth.PermRecordingView, "recordings_page"}},
 	auth.PermRecordingDelete:   {{auth.PermRecordingView, "recordings_page"}},
 	auth.PermRecordingHold:     {{auth.PermRecordingView, "recordings_page"}},
+	// routes/devicefields: every value route and the field list need
+	// device.view; the Fields card and bulk edit are on All devices
+	auth.PermDeviceFieldsEdit:       {{auth.PermDeviceView, "devices_page"}},
+	auth.PermDeviceFieldsRestricted: {{auth.PermDeviceView, "devices_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

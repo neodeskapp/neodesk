@@ -2820,7 +2820,12 @@
     "action_maintenance_window_started": "Karbantartási időszak elkezdődött",
     "action_maintenance_window_ended": "Karbantartási időszak véget ért",
     "action_maintenance_window_ended_early": "Karbantartási időszak idő előtt lezárva",
-    "action_maintenance_window_extended": "Karbantartási időszak meghosszabbítva"
+    "action_maintenance_window_extended": "Karbantartási időszak meghosszabbítva",
+    "action_device_field_created": "Eszközmező létrehozva",
+    "action_device_field_changed": "Eszközmező módosítva",
+    "action_device_field_deleted": "Eszközmező törölve",
+    "action_device_fields_reordered": "Eszközmezők átrendezve",
+    "action_device_field_value_changed": "Eszközmező értéke módosítva"
   },
   "generator": {
     "alpha_badge": "ALPHA",
@@ -3843,7 +3848,9 @@
     "erased_account": "Törölt fiók",
     "can_user_personal_data": "Exportálhatja és törölheti a felhasználók személyes adatait",
     "page_erase_consequence": "The account goes, and the person's name is removed from the records that stay. Recordings under legal hold stop it.",
-    "role_desc_custom": "A Szerepkörök és jogosultságok oldalon létrehozott szerepkör."
+    "role_desc_custom": "A Szerepkörök és jogosultságok oldalon létrehozott szerepkör.",
+    "can_device_fields_edit": "Beállíthatja az eszközmezők értékeit",
+    "can_device_fields_restricted": "Láthatja a korlátozott eszközmezőket"
   },
   "folders": {
     "title": "Mappák",
@@ -9090,7 +9097,11 @@
     "uses_passkeys": "a jelkulcsos bejelentkezés beállításai",
     "err_label_taken": "Egy másik szerepkörnek már ez a neve.",
     "err_role_limit": "Egy szerveren legfeljebb {count} saját szerepkör lehet.",
-    "err_not_held": "Nem adhat egy szerepkörnek olyan jogosultságot, amellyel Ön nem rendelkezik: {name}."
+    "err_not_held": "Nem adhat egy szerepkörnek olyan jogosultságot, amellyel Ön nem rendelkezik: {name}.",
+    "perm_device_fields_edit": "Eszközmezők szerkesztése",
+    "help_device_fields_edit": "Eszközmezők értékeinek beállítása és törlése egy vagy több eszközön. Szerverszintű szerepkörrel, vagy egy szervezet tulajdonosaként vagy adminjaként a mezőinek meghatározása is.",
+    "perm_device_fields_restricted": "Korlátozott eszközmezők megtekintése",
+    "help_device_fields_restricted": "A korlátozottként megjelölt mezők, például szerződéses árak vagy belső jegyzetek, és értékeik megtekintése."
   },
   "notifications": {
     "title": "Értesítések",
@@ -12836,5 +12847,36 @@
     "custom_minutes": "Perc",
     "default_name": "Karbantartás",
     "start_button": "Indítás"
+  },
+  "customfields": {
+    "err_not_found": "Ez az eszközmező nem létezik.",
+    "err_label_required": "A mezőnek címke kell.",
+    "err_label_too_long": "A címke túl hosszú.",
+    "err_bad_type": "Válassz mezőtípust a listából.",
+    "err_help_too_long": "A súgószöveg túl hosszú.",
+    "err_choices_required": "A választómezőnek legalább egy érték kell.",
+    "err_too_many_choices": "A listában túl sok érték van.",
+    "err_choice_label_required": "A lista minden értékének címke kell.",
+    "err_choice_label_separator": "A lista értéke nem tartalmazhat pontosvesszőt.",
+    "err_choice_duplicate": "A listában kétszer szerepel ugyanaz az érték.",
+    "err_bad_key": "A kulcs kisbetűvel kezdődik, utána kisbetűk, számjegyek és aláhúzásjelek jönnek.",
+    "err_too_many_fields": "Legfeljebb {max} mező lehet.",
+    "err_key_taken": "Egy másik mezőnek már {key} a kulcsa.",
+    "err_bad_default": "Az alapértelmezett érték nem illik a mezőhöz.",
+    "err_key_fixed": "A mező kulcsa nem változhat.",
+    "err_org_fixed": "A mező nem kerülhet át másik szervezethez.",
+    "err_type_misfit": "{count} mentett érték nem illik ehhez a módosításhoz. Semmi sem változott.",
+    "err_bad_order": "A sorrendnek minden mezőt egyszer kell megneveznie.",
+    "err_value_too_long": "A(z) {key} értéke túl hosszú.",
+    "err_value_misfit": "A(z) {key} értéke nem illik a típusához.",
+    "err_value_not_a_choice": "A(z) {key} listájában nincs ilyen érték.",
+    "err_unknown_field": "Egyik eszközmezőnek sem {key} a kulcsa.",
+    "err_bad_filter": "Ez a mezőszűrő érvénytelen.",
+    "err_has_values": "{count} eszköznek van értéke ebben a mezőben. Erősítsd meg, hogy azok is törlődjenek.",
+    "err_device_not_found": "Ez az eszköz nem létezik: {key}.",
+    "err_bad_body": "A kérés érvénytelen.",
+    "err_required": "A(z) {key} kötelező, és nem üríthető.",
+    "err_unknown_org": "Ez a szervezet nem létezik.",
+    "err_too_many_devices": "Túl sok eszköz egy módosításhoz."
   }
 }

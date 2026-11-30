@@ -135,6 +135,15 @@ const (
 	// needs only recording.view. Only the super admins hold it unless a
 	// role is given it.
 	PermRecordingHold = "recording.hold"
+
+	// Device fields (console/devicefields): PermDeviceFieldsEdit sets and
+	// clears the values of the fields an account sees, and with a
+	// server-level role (or as an organization's owner or admin) defines
+	// fields. The roles that edit devices hold it. PermDeviceFieldsRestricted
+	// sees the fields marked restricted and their values; the super admins
+	// and global admins hold it.
+	PermDeviceFieldsEdit       = "device.fields_edit"
+	PermDeviceFieldsRestricted = "device.fields_restricted"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -160,6 +169,7 @@ var AllPermissions = []string{
 	PermDevicePasswordSet, PermDevicePasswordUse, PermDevicePasswordView,
 	PermDeviceShell,
 	PermRecordingHold,
+	PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -210,6 +220,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
 		PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 		PermDeviceShell,
+		PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
 	}),
 
 	RoleOperator: buildPermMap([]string{
@@ -223,6 +234,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermChatSupport, PermChatTeam, PermChatAssign,
 		PermOrgManageDevices,
 		PermBillingView, PermBillingReports,
+		PermDeviceFieldsEdit,
 	}),
 	RoleViewer: buildPermMap([]string{
 		PermDeviceView,
