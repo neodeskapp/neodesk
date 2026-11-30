@@ -1,6 +1,6 @@
 <!--
-  A device's field values, read-only and compact: name and value side by
-  side, wrapping as the room allows (a table cell, a ticket's facts). A
+  A device's field values, read-only and compact: one line per value,
+  name and value, wrapping at word ends (a table cell, a ticket's facts). A
   link opens in a new tab; restricted values carry a small marker. `max`
   shows that many and says how many more there are; the device page has
   them all. Nothing is drawn without a value.
@@ -51,30 +51,31 @@
 {/if}
 
 <style>
+	/* One line per value, wrapping at word ends: it sits in narrow table cells too */
 	.field-values {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 2px var(--space-3);
+		flex-direction: column;
 		margin: 0;
 		font-size: var(--text-sm);
 		min-width: 0;
 	}
 	.fv {
-		display: inline-flex;
-		gap: var(--space-1);
+		display: block;
 		min-width: 0;
-		max-width: 100%;
+		overflow-wrap: break-word;
+	}
+	dt,
+	dd {
+		display: inline;
 	}
 	dt {
 		color: var(--text-muted);
 	}
 	dt::after {
-		content: ':';
+		content: ': ';
 	}
 	dd {
 		margin: 0;
-		min-width: 0;
-		overflow-wrap: anywhere;
 	}
 	.fv-restricted {
 		margin-inline-start: var(--space-1);
@@ -82,6 +83,7 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		color: var(--text-muted);
+		white-space: nowrap;
 	}
 	.fv-more {
 		color: var(--text-muted);
