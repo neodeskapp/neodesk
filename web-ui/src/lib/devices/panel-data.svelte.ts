@@ -1,7 +1,7 @@
 /**
  * What one open device panel loads besides the device: the inventory report,
  * a day of availability history, connection sessions, the agent's live
- * views, the folder list and the known tags. Each part loads the first time
+ * views, the folder list, the known tags and the device fields. Each part loads the first time
  * its tab needs it and stays for the panel's life (switching tabs doesn't
  * load again; Retry and Refresh do). Results of an older request are dropped
  * when a newer one for the same part has started.
@@ -15,6 +15,7 @@
 import { ApiError } from '#lib/api/client.ts';
 import * as agentApi from '#lib/api/device-agent.ts';
 import type { AgentResult, AgentView, Availability, ConnectionSession } from '#lib/api/device-agent.ts';
+import { getDeviceFields, type DeviceField } from '#lib/api/deviceFields.ts';
 import { listFolders, listTags, type Folder } from '#lib/api/devices.ts';
 import {
 	inventoryView,
@@ -77,6 +78,8 @@ export class PanelData {
 	});
 	folders = $state.raw<Folder[] | null>(null);
 	tags = $state.raw<string[]>([]);
+	/** The device fields the account sees on this device (the Fields tab shows when there is one) */
+	fields = $state.raw<Loadable<DeviceField[]>>(idle());
 
 	#seq: Record<string, number> = {};
 	/** The device as the panel last loaded it */
@@ -198,6 +201,27 @@ export class PanelData {
 		} catch {
 			this.tags = [];
 		}
+	}
+
+	/**
+	 * The device's fields and values. A failure leaves the list empty, so
+	 * the panel shows no Fields tab rather than an error on every device
+	 */
+	async loadFields(): Promise<void> {
+		const current = this.#next('fields');
+		this.fields = { state: 'loading', value: this.fields.value, error: '' };
+		try {
+			const value = await getDeviceFields(this.id);
+			if (current()) this.fields = { state: 'ready', value, error: '' };
+		} catch (err) {
+			if (current()) this.fields = { state: 'error', value: this.fields.value, error: message(err) };
+		}
+	}
+
+	/** The fields as a save answered them */
+	setFields(value: DeviceField[]): void {
+		this.#next('fields');
+		this.fields = { state: 'ready', value, error: '' };
 	}
 
 	/** A tag just added is a suggestion from now on */

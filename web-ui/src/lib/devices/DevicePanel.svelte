@@ -2,8 +2,9 @@
   The device panel: one sheet for one device, opened from any page
   (DevicePanelHost mounts it while devicePanel.id is set). Header with the
   name, ID, status, platform and user; tabs Overview, Hardware, Metrics,
-  Live data, Tags and notes, Actions (each only when it applies to the
-  device and the person); a footer whose buttons keep their place.
+  Live data, Tags and notes, Fields, Actions (each only when it applies to
+  the device and the person; Fields when the device has a device field the
+  person sees); a footer whose buttons keep their place.
 
   Edit mode (devicePanel.mode 'edit') turns the top of Overview into a
   form: display name, user, note, folder, tags, one Save that sends only
@@ -70,6 +71,7 @@
 	} from './panel-logic.ts';
 	import ActionsTab from './panel/ActionsTab.svelte';
 	import EditForm from './panel/EditForm.svelte';
+	import FieldsTab from './panel/FieldsTab.svelte';
 	import HardwareTab from './panel/HardwareTab.svelte';
 	import LiveTab from './panel/LiveTab.svelte';
 	import MetricsTab from './panel/MetricsTab.svelte';
@@ -86,6 +88,7 @@
 		metrics: 'device_detail.tab_metrics',
 		live: 'device_detail.tab_live',
 		tags: 'device_detail.tab_tags',
+		fields: 'customfields.fields_title',
 		actions: 'device_detail.tab_actions'
 	};
 	const NO_SLOTS: FooterSlots = { edit: false, editTarget: false, connect: false };
@@ -105,7 +108,8 @@
 	clearStatus();
 
 	const slots = $derived(device ? footerSlots(device, can) : NO_SLOTS);
-	const tabIds = $derived(device ? panelTabs(device, can) : []);
+	const hasFields = $derived((data.fields.value?.length ?? 0) > 0);
+	const tabIds = $derived(device ? panelTabs(device, can, hasFields) : []);
 	const current = $derived<PanelTab>(tabIds.includes(tab) ? tab : 'overview');
 	const tabItems = $derived<TabItem[]>(tabIds.map((x) => ({ id: x, label: t(TAB_KEYS[x]) })));
 	const views = $derived(device ? liveViews(device, can) : []);
@@ -159,6 +163,19 @@
 	// Folder names for Overview
 	$effect(() => {
 		void data.loadFolders();
+	});
+
+	// The device fields, whether there is a Fields tab; again when something changed the device
+	// (not on every reload: the booleans change only when the device does)
+	const deviceLoaded = $derived(!!device);
+	const isRemote = $derived(!!device?.remote_target);
+	$effect(() => {
+		void devicePanel.revision;
+		const remote = isRemote;
+		const loaded = deviceLoaded;
+		untrack(() => {
+			if (loaded && !remote) void data.loadFields();
+		});
 	});
 
 	/* ── Edit mode ── */
@@ -390,6 +407,8 @@
 							<LiveTab device={d} {data} {views} bind:view={liveView} />
 						{:else if cur === 'tags'}
 							<TagsTab device={d} {data} />
+						{:else if cur === 'fields'}
+							<FieldsTab device={d} {data} />
 						{:else if cur === 'actions'}
 							<ActionsTab device={d} {run} onedit={startEdit} />
 						{/if}

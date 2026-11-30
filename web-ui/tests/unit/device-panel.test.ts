@@ -164,6 +164,24 @@ describe('permission gates per role', () => {
 		expect(panelTabs(d, canFor('admin'))).not.toContain('live');
 	});
 
+	test('Fields shows after Tags and notes when the device has a device field the person sees', () => {
+		const can = canFor('viewer');
+		expect(panelTabs(device(), can, true)).toEqual([
+			'overview',
+			'hardware',
+			'metrics',
+			'live',
+			'tags',
+			'fields'
+		]);
+		expect(panelTabs(device(), can, false)).not.toContain('fields');
+		expect(panelTabs(device(), canFor('admin'), true).slice(-2)).toEqual(['fields', 'actions']);
+		// RDP/VNC targets have no device fields
+		expect(panelTabs(device({ id: 'rt_1', remote_target: true }), canFor('admin'), true)).not.toContain(
+			'fields'
+		);
+	});
+
 	test('RDP/VNC target: no hardware, metrics or live data; its own edit and connect permissions', () => {
 		const d = device({ id: 'rt_1', remote_target: true, device_type: 'rdp' });
 		expect(panelTabs(d, canFor('admin'))).toEqual(['overview', 'tags', 'actions']);
