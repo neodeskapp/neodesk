@@ -1,10 +1,19 @@
 <!--
-  New or edit a device group: its name, whether devices join by a tag
-  (dynamic) or by hand, and who may see it. The tag field shows only for a
-  dynamic group.
+  New or edit a device group: its name, how devices join (by hand, by a
+  tag, or by their device field values), and who may see it. The tag field
+  shows only for a tag group, the conditions only for a field group. A
+  field group whose filter names fields the account doesn't see keeps its
+  filter: the conditions show read-only, with how many are hidden.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import {
+		conditionText,
+		listDeviceFields,
+		parseCondition,
+		type Condition,
+		type DeviceField
+	} from '#lib/api/devicefields.ts';
 	import { saveDeviceGroup, type DeviceGroup } from '#lib/api/devices.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
@@ -12,13 +21,16 @@
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import Input from '#lib/ui/Input.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import ShowWhen from '#lib/ui/ShowWhen.svelte';
 	import { createForm } from '#lib/ui/form.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
+	import FieldFilterEditor from './FieldFilterEditor.svelte';
 
 	let {
 		group,
@@ -32,6 +44,17 @@
 	/** Who may see the group is managing accounts: user.edit. Without it the lists go back as they are */
 	const editsAccess = can('user.edit');
 
+	let fields = $state.raw<DeviceField[]>([]);
+	$effect(() => {
+		listDeviceFields().then(
+			(f) => (fields = f),
+			() => (fields = [])
+		);
+	});
+	/** The filter names fields the account doesn't see: it stays as it is */
+	const locked = untrack(() => group?.source_type === 'field' && !!group?.filter_locked);
+	const hidden = untrack(() => Number(group?.field_filter_hidden ?? 0));
+
 	$effect(() => {
 		if (!editsAccess) return;
 		listUserGroups().then(
@@ -43,22 +66,31 @@
 	const form = createForm({
 		initial: untrack(() => ({
 			name: group?.name ?? '',
-			dynamic: (group?.source_type || 'manual') === 'tag',
-			tag: group?.tag_filter ?? '',
+			kind: (['tag', 'field'].includes(group?.source_type ?? '') ? group?.source_type : 'manual') as
+				'manual' | 'tag' | 'field',
+			tag: group?.source_type === 'tag' ? (group?.tag_filter ?? '') : '',
+			conditions: (group?.source_type === 'field' ? (group?.field_filter ?? []) : []).map(
+				parseCondition
+			) as Condition[],
 			allowedUsers: (group?.allowed_users ?? []).join(', '),
 			allowedGroups: [...(group?.allowed_groups ?? [])]
 		})),
 		validate: (v) => ({
 			name: v.name.trim() ? undefined : t('common.name_required'),
-			tag: v.dynamic && !v.tag.trim() ? t('devices.group_tag_required') : undefined
+			tag: v.kind === 'tag' && !v.tag.trim() ? t('devices.group_tag_required') : undefined,
+			conditions:
+				v.kind === 'field' && !locked && !v.conditions.length
+					? t('customfields.err_group_filter_required')
+					: undefined
 		}),
 		submit: async (v) => {
 			const teamId = (group as { team_id?: unknown } | null)?.team_id;
 			await saveDeviceGroup({
 				guid: group?.guid ?? '',
 				name: v.name.trim(),
-				source_type: v.dynamic ? 'tag' : 'manual',
-				tag_filter: v.tag.trim(),
+				source_type: v.kind,
+				tag_filter: v.kind === 'tag' ? v.tag.trim() : '',
+				...(v.kind === 'field' ? { field_filter: v.conditions.map(conditionText) } : {}),
 				allowed_users: v.allowedUsers,
 				allowed_groups: v.allowedGroups,
 				...(typeof teamId === 'string' && teamId ? { team_id: teamId } : {})
@@ -93,16 +125,35 @@
 			{/snippet}
 		</Field>
 		<FormSection title={tf('devices.group_section_members', 'Members')}>
-			<Checkbox
-				label={t('devices.dynamic_group')}
-				hint={tf(
-					'devices.dynamic_group_off_hint',
-					'When off, you add devices yourself, for example by dragging them onto the group.'
-				)}
-				aria-controls="{uid}-tag"
-				bind:checked={form.values.dynamic}
+			<ChoiceList
+				label={t('customfields.group_kind')}
+				choices={[
+					{
+						value: 'manual',
+						title: t('customfields.group_kind_manual'),
+						description: tf(
+							'devices.dynamic_group_off_hint',
+							'When off, you add devices yourself, for example by dragging them onto the group.'
+						),
+						disabled: locked
+					},
+					{
+						value: 'tag',
+						title: t('customfields.group_kind_tag'),
+						description: t('devices.dynamic_group_hint'),
+						controls: `${uid}-tag`,
+						disabled: locked
+					},
+					{
+						value: 'field',
+						title: t('customfields.group_kind_field'),
+						description: t('customfields.group_kind_field_hint'),
+						controls: `${uid}-fields`
+					}
+				]}
+				bind:value={form.values.kind}
 			/>
-			<ShowWhen id="{uid}-tag" when={form.values.dynamic}>
+			<ShowWhen id="{uid}-tag" when={form.values.kind === 'tag'}>
 				<Field label={t('devices.tag_filter')} hint={t('devices.dynamic_group_hint')} error={form.errors.tag}>
 					{#snippet children(f)}
 						<Input
@@ -118,6 +169,24 @@
 						</datalist>
 					{/snippet}
 				</Field>
+			</ShowWhen>
+			<ShowWhen id="{uid}-fields" when={form.values.kind === 'field'}>
+				<div class="block" role="group" aria-labelledby="{uid}-cond">
+					<span class="label" id="{uid}-cond">{t('customfields.group_conditions')}</span>
+					<p class="hint" id="{uid}-cond-hint">{t('customfields.group_conditions_hint')}</p>
+					{#if locked}
+						<Notice message={t('customfields.group_hidden_conditions', { count: hidden })} />
+					{:else if !fields.length}
+						<p class="hint">{t('customfields.group_no_fields')}</p>
+					{/if}
+					<FieldFilterEditor
+						{fields}
+						bind:conditions={form.values.conditions}
+						disabled={locked}
+						describedby="{uid}-cond-hint"
+					/>
+					{#if form.errors.conditions}<p class="error" role="alert">{form.errors.conditions}</p>{/if}
+				</div>
 			</ShowWhen>
 		</FormSection>
 		{#if editsAccess}
@@ -178,6 +247,11 @@
 	.hint {
 		margin: 0;
 		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+	.error {
+		margin: 0;
+		color: var(--danger);
 		font-size: var(--text-sm);
 	}
 	.pick {

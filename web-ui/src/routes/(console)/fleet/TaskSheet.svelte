@@ -139,7 +139,11 @@
 				/>{/snippet}
 		</Field>
 		<FormSection title={t('fleet.section_where_when')}>
-			<Field label={t('fleet.target_devices')} hint={t('fleet.target_hint')} error={form.errors.targets}>
+			<Field
+				label={t('fleet.target_devices')}
+				hint={t('customfields.fleet_target_hint')}
+				error={form.errors.targets}
+			>
 				{#snippet children(f)}<Input
 						{...f}
 						class="mono"

@@ -317,6 +317,12 @@ export async function listTags(signal?: AbortSignal): Promise<string[]> {
 
 export const DeviceGroup = v.looseObject({
 	...DeviceGroupRow.entries,
+	/** A field group's conditions the account sees, as key:op:value */
+	field_filter: v.optional(v.array(v.string())),
+	/** How many conditions name fields the account doesn't see */
+	field_filter_hidden: v.optional(v.number()),
+	/** The filter names fields the account doesn't see, so it can't change it */
+	filter_locked: v.optional(v.boolean()),
 	member_count: v.optional(v.number()),
 	allowed_users: v.optional(v.array(v.string())),
 	allowed_groups: v.optional(v.array(v.string()))
@@ -452,8 +458,10 @@ export interface DeviceGroupInput {
 	/** Set when editing; empty creates a group */
 	guid: string;
 	name: string;
-	source_type: 'manual' | 'tag';
+	source_type: 'manual' | 'tag' | 'field';
 	tag_filter: string;
+	/** A field group's conditions, key:op:value */
+	field_filter?: string[];
 	/** Comma-separated usernames, as the old console sends them */
 	allowed_users: string;
 	allowed_groups: string[];

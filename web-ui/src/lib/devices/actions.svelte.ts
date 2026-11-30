@@ -503,7 +503,7 @@ export async function manageGroups(d: DeviceLike): Promise<boolean> {
 			const r = await devicesApi.getDeviceMemberships(d.id);
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a local lookup, not state
 			const member = new Set(r.memberships.map((g) => g.guid ?? ''));
-			const isTag = (g: devicesApi.DeviceGroup) => (g.source_type || 'manual') === 'tag';
+			const isTag = (g: devicesApi.DeviceGroup) => ['tag', 'field'].includes(g.source_type || 'manual');
 			const groups = r.groups.filter((g) => !!g.guid);
 			return {
 				manual: groups.filter((g) => !isTag(g)),
