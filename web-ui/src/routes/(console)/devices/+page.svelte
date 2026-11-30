@@ -785,6 +785,7 @@
 	/** Set field: the devices it sets the field on */
 	let fieldBulkFor = $state.raw<string[] | null>(null);
 	const canSetFields = $derived(fieldsCanEdit && can('device.fields_edit') && fieldDefs.length > 0);
+	const fieldTransferCode = lazy(() => import('./FieldTransferSheet.svelte'));
 
 	let folderDialog = $state<{ folder: Folder | null } | null>(null);
 	let groupSheet = $state<{ group: DeviceGroup | null } | null>(null);
@@ -792,6 +793,7 @@
 	const passwordsSheetCode = lazy(() => import('#lib/devices/DevicePasswordsSheet.svelte'));
 	let passwordsFor = $state.raw<{ type: 'folder' | 'group'; id: string; name: string } | null>(null);
 	let manageTags = $state(false);
+	let fieldTransfer = $state(false);
 
 	async function removeFolder(f: Folder) {
 		const ok = await confirm({
@@ -985,6 +987,11 @@
 					onoption={setColumnOption}
 					label={t('devices.columns')}
 				/>
+				<MenuButton kebab class="devices-more" label={t('customfields.toolbar_more')} align="end">
+					<MenuItem class="act-field-transfer" icon={ICONS.download} onselect={() => (fieldTransfer = true)}
+						>{t('customfields.transfer_menu')}</MenuItem
+					>
+				</MenuButton>
 			</div>
 		</div>
 
@@ -1210,6 +1217,12 @@
 				devicesChanged();
 			}}
 		/>
+	{/await}
+{/if}
+
+{#if fieldTransfer}
+	{#await fieldTransferCode.open(() => (fieldTransfer = false)) then { default: FieldTransferSheet }}
+		<FieldTransferSheet onclose={() => (fieldTransfer = false)} />
 	{/await}
 {/if}
 

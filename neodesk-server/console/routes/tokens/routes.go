@@ -9,20 +9,25 @@ package tokens
 
 import (
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
 
 type handlers struct {
 	api *goapi.Client
+	d   *kit.Deps
 }
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI}
+	h := &handlers{api: d.GoAPI, d: d}
 	r := d.Router
 	manage := d.RequirePermission("enrollment.manage")
 	r.Get("/api/panel/tokens", h.list, d.RequireAuth, manage)
@@ -31,6 +36,7 @@ func Register(d *kit.Deps) {
 	r.Put("/api/panel/tokens/{id}", h.update, d.RequireAuth, manage)
 	r.Delete("/api/panel/tokens/{id}", h.revoke, d.RequireAuth, manage)
 	r.Post("/api/panel/tokens/{id}/bind", h.bind, d.RequireAuth, manage)
+	r.Get("/api/panel/tokens/{id}/field-presets", h.presets, d.RequireAuth, manage)
 	r.Get("/api/panel/enrollment/mode", h.mode, d.RequireAuth, manage)
 	r.Put("/api/panel/enrollment/mode", h.setMode, d.RequireAuth, manage)
 }
@@ -43,6 +49,13 @@ func answer(w http.ResponseWriter, r *http.Request, result *goapi.Object) {
 		return
 	}
 	kit.JSON(w, r, http.StatusOK, result)
+}
+
+// worked reports whether the API server did what was asked: no refusal,
+// and no error named in its answer.
+func worked(result *goapi.Object) bool {
+	_, _, refused := jsreq.Refusal(result)
+	return !refused && result.Bool("success")
 }
 
 // safeID reads an id of the path or body as the client checks it: trimmed,
@@ -65,9 +78,30 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 }
 
 // create answers POST /api/panel/tokens. The body goes to the API server
-// as it is: name, max_uses, expires_in, note.
+// as it is: name, max_uses, expires_in, note, folder_id, org_id, kind.
+// field_presets are checked before and stored after (presets.go).
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
-	answer(w, r, h.api.CreateDeviceToken(r.Context(), jsreq.Body(r)))
+	body := jsreq.Body(r)
+	org := strings.TrimSpace(jsreq.StringOr(jsreq.Prop(body, "org_id"), ""))
+	values, given, err := h.presetsOf(r)
+	if err != nil {
+		fieldroutes.Refuse(h.d, w, r, err)
+		return
+	}
+	var checked map[*devicefields.Field]devicefields.Parsed
+	if given {
+		var ok bool
+		if checked, ok = h.checkPresets(w, r, org, values); !ok {
+			return
+		}
+	}
+	result := h.api.CreateDeviceToken(r.Context(), body)
+	if worked(result) && given {
+		if id := tokenIDOf(result); id > 0 {
+			h.storePresets(r, id, org, checked)
+		}
+	}
+	answer(w, r, result)
 }
 
 // generateBulk answers POST /api/panel/tokens/generate-bulk with the body
@@ -77,13 +111,56 @@ func (h *handlers) generateBulk(w http.ResponseWriter, r *http.Request) {
 }
 
 // update answers PUT /api/panel/tokens/{id} with the body name, max_uses,
-// note.
+// note, folder_id, org_id. field_presets are checked before against the
+// token's organization (the body's org_id, else the token's) and stored
+// after; a token that moves to another organization loses the presets of
+// the old one's fields (presets.go).
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	id, ok := safeID(w, r, r.PathValue("id"), "tokenId")
 	if !ok {
 		return
 	}
-	answer(w, r, h.api.UpdateDeviceToken(r.Context(), id, jsreq.Body(r)))
+	body := jsreq.Body(r)
+	values, given, err := h.presetsOf(r)
+	if err != nil {
+		fieldroutes.Refuse(h.d, w, r, err)
+		return
+	}
+	orgValue := jsreq.Prop(body, "org_id")
+	moves := orgValue != nil && h.d.DeviceFields != nil
+	org := strings.TrimSpace(jsreq.StringOr(orgValue, ""))
+	var checked map[*devicefields.Field]devicefields.Parsed
+	if given {
+		if orgValue == nil {
+			current := h.api.GetDeviceToken(r.Context(), id)
+			if _, _, refused := jsreq.Refusal(current); refused {
+				answer(w, r, current)
+				return
+			}
+			if data := current.Object("data"); data != nil {
+				org = strings.TrimSpace(data.Str("org_id"))
+			}
+		}
+		if checked, ok = h.checkPresets(w, r, org, values); !ok {
+			return
+		}
+	}
+	result := h.api.UpdateDeviceToken(r.Context(), id, body)
+	if worked(result) {
+		n, _ := strconv.ParseInt(id, 10, 64)
+		switch {
+		case n <= 0:
+		case given:
+			h.storePresets(r, n, org, checked)
+		case moves:
+			changes, err := h.d.DeviceFields.PrunePresets(r.Context(), n, org)
+			if err != nil {
+				h.d.Log.Error("Device field presets of token", id+":", err.Error())
+			}
+			h.auditPresets(r, n, changes)
+		}
+	}
+	answer(w, r, result)
 }
 
 // revoke answers DELETE /api/panel/tokens/{id}.

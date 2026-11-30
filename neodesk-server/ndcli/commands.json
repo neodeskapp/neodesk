@@ -141,6 +141,10 @@
    "summary": "Tickets by mail: the mailboxes the server reads, their test and their log"
   },
   {
+   "name": "maintenance",
+   "summary": "Maintenance windows that hold the alerts of devices while they are worked on"
+  },
+  {
    "name": "mesh",
    "summary": "MeshCentral devices, groups and recordings"
   },
@@ -259,10 +263,6 @@
   {
    "name": "users",
    "summary": "Console accounts: create, change, disable, delete"
-  },
-  {
-   "name": "maintenance",
-   "summary": "Maintenance windows that hold the alerts of devices while they are worked on"
   }
  ],
  "commands": [
@@ -2661,9 +2661,17 @@
      "in": "body",
      "type": "string",
      "help": "a note"
+    },
+    {
+     "name": "field-presets",
+     "field": "field_presets",
+     "in": "body",
+     "type": "json",
+     "help": "device field values every computer that joins with it gets, by key: {\"customer\":\"Acme\",\"tier\":\"Gold\"}; null takes a preset away (needs device.fields_edit)"
     }
    ],
-   "secrets": true
+   "secrets": true,
+   "description": "Field presets fill device fields that have no value on the computer yet; a field of an organization only on a token of that organization."
   },
   {
    "name": "device-tokens create-many",
@@ -2760,8 +2768,16 @@
      "in": "body",
      "type": "string",
      "help": "note"
+    },
+    {
+     "name": "field-presets",
+     "field": "field_presets",
+     "in": "body",
+     "type": "json",
+     "help": "device field values every computer that joins with it gets, by key: {\"customer\":\"Acme\",\"tier\":\"Gold\"}; null takes a preset away (needs device.fields_edit)"
     }
-   ]
+   ],
+   "description": "Field presets fill device fields that have no value on the computer yet; a field of an organization only on a token of that organization."
   },
   {
    "name": "devices access-policy",
@@ -11794,6 +11810,90 @@
     }
    ],
    "permission": "server.config"
+  },
+  {
+   "name": "device-fields export",
+   "summary": "Export device field values as CSV: id, then one column per field key (use --output).",
+   "route": "GET /api/device-fields/export",
+   "permission": "device.view",
+   "flags": [
+    {
+     "name": "filter",
+     "field": "f",
+     "in": "query",
+     "type": "string",
+     "help": "keep the devices that match key:operator:value (eq, contains, min, max, or key:empty and key:notempty); repeat to combine"
+    },
+    {
+     "name": "keys",
+     "in": "query",
+     "type": "string",
+     "help": "the fields to export, keys separated by commas (left out: every field you see)"
+    },
+    {
+     "name": "sep",
+     "in": "query",
+     "type": "string",
+     "enum": [
+      "comma",
+      "semicolon"
+     ],
+     "help": "the separator (left out: comma)"
+    }
+   ],
+   "description": "The file has the values set on each device, not defaults, and only fields you see. A text a spreadsheet would read as a formula gets a single quote in front; the import takes it off again.",
+   "examples": [
+    "neodesk device-fields export --output fields.csv",
+    "neodesk device-fields export --keys customer,warranty --filter customer:eq:Acme --sep semicolon --output acme.csv"
+   ]
+  },
+  {
+   "name": "device-fields import",
+   "summary": "Import device field values from a CSV file (id, then one column per field key); try it with --dry-run first.",
+   "route": "POST /api/device-fields/import",
+   "permission": "device.fields_edit",
+   "upload": "file",
+   "flags": [
+    {
+     "name": "dry-run",
+     "field": "dry_run",
+     "in": "query",
+     "type": "bool",
+     "help": "change nothing; list per line what would change, what doesn't fit and unknown devices"
+    },
+    {
+     "name": "skip-bad-rows",
+     "field": "skip_bad_rows",
+     "in": "query",
+     "type": "bool",
+     "help": "import the lines without problems and leave the others out (without it, any problem refuses the import)"
+    },
+    {
+     "name": "plan-id",
+     "field": "plan_id",
+     "in": "query",
+     "type": "string",
+     "help": "the plan_id of the dry run: refuse when the import would now do something else"
+    }
+   ],
+   "description": "An empty cell leaves the value as it is, a cell with just - clears it. A choice field's several values are separated by ;. The file takes a comma, a semicolon or a tab between cells, at most 2 MB and 10,000 devices. A column that is no key of a field you see refuses the import.",
+   "examples": [
+    "neodesk device-fields import --file fields.csv --dry-run",
+    "neodesk device-fields import --file fields.csv --skip-bad-rows"
+   ]
+  },
+  {
+   "name": "device-tokens field-presets",
+   "summary": "Show the device field values a device token presets.",
+   "route": "GET /api/panel/tokens/{id}/field-presets",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device token ID (see device-tokens list)"
+    }
+   ],
+   "permission": "enrollment.manage",
+   "description": "Only presets of fields you see are shown."
   }
  ],
  "excluded": [

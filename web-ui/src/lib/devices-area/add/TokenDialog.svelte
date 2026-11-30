@@ -42,6 +42,8 @@
 	import Select from '#lib/ui/Select.svelte';
 	import { FormError, createForm } from '#lib/ui/form.svelte.ts';
 	import { folderOptions, keepKnown, loadPlaces, orgOptions, type Places } from './placement.ts';
+	import { presetBody, type FieldDef } from '#lib/api/deviceFieldTransfer.ts';
+	import TokenFieldPresets from './TokenFieldPresets.svelte';
 
 	let {
 		token,
@@ -65,6 +67,10 @@
 	});
 	const folderChoices = $derived(folderOptions(places.folders, t('onboard.invite.no_folder')));
 	const orgChoices = $derived(orgOptions(places.orgs, t('tokens.no_policies')));
+
+	/** Device field presets: the text per key and the fields the block shows */
+	let presetValues = $state<Record<string, string>>({});
+	let presetShown = $state.raw<FieldDef[]>([]);
 
 	const editing = $derived(!!token);
 	/** An unlimited token (0) stays unlimited: the field keeps 0 and says what it means */
@@ -100,6 +106,8 @@
 			// Only what a picker showed: a list the account can't read leaves the token's as it is
 			if (places.folders.length) body.folder_id = Number(keepKnown(v.folder, folderChoices, '0')) || 0;
 			if (places.orgs.length) body.org_id = keepKnown(v.org, orgChoices, '');
+			const presets = presetBody(presetShown, presetValues);
+			if (presets && (token || Object.values(presets).some((p) => p !== null))) body.field_presets = presets;
 			try {
 				if (token) {
 					await updateToken(token.id, body);
@@ -233,6 +241,12 @@
 				<Input {...f} maxlength={512} autocomplete="off" bind:value={form.values.note} />
 			{/snippet}
 		</Field>
+		<TokenFieldPresets
+			tokenId={token?.id ?? null}
+			org={places.orgs.length ? keepKnown(form.values.org, orgChoices, '') : (token?.org_id ?? '')}
+			bind:values={presetValues}
+			bind:shown={presetShown}
+		/>
 		<FormStatus status={form.status} />
 	</form>
 	{#snippet footer()}

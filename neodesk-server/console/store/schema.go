@@ -289,6 +289,7 @@ func sqliteSteps() []step {
 	s = append(s, createTable("user_dashboards"))
 	s = append(s, createTables(maintenanceTables...)...)
 	s = append(s, createTables("device_field_defs", "device_field_values")...)
+	s = append(s, createTable("device_field_presets"))
 	return s
 }
 
@@ -380,6 +381,7 @@ func postgresSteps() []step {
 	s = append(s, createTable("user_dashboards"))
 	s = append(s, createTables(maintenanceTables...)...)
 	s = append(s, createTables("device_field_defs", "device_field_values")...)
+	s = append(s, createTable("device_field_presets"))
 	return s
 }
 

@@ -194,6 +194,9 @@ type Server struct {
 	callerUses signinUses
 	// relayEnded hears of the relay's session ends (unattended_caller.go)
 	relayEnded relayEndedHook
+	// enrollmentPresets gives a device that joined with a token the
+	// token's device field presets (enrollment_placement.go)
+	enrollmentPresets atomic.Pointer[func(EnrollmentPresets)]
 	// nodeLive finds the sessions of relay nodes (SetNodeLive)
 	nodeLive atomic.Pointer[func(uuid string) (relay.LivePair, bool)]
 	// consoleLogins are the desktop sign-ins through the web console

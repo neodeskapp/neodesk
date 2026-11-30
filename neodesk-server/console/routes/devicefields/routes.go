@@ -9,6 +9,8 @@
 //	POST   /api/device-fields/bulk         set or clear one field on many devices
 //	GET    /api/device-fields/tag-conversion  tags name:value as fields: a preview (tags.go)
 //	POST   /api/device-fields/tag-conversion  create the chosen fields from tags
+//	GET    /api/device-fields/export       the values as a CSV file (csv.go)
+//	POST   /api/device-fields/import       a CSV file of values: a dry run, or the import (csv.go)
 //	GET    /api/device-fields/{id}         one field, with how many devices have a value
 //	PATCH  /api/device-fields/{id}         change a field
 //	DELETE /api/device-fields/{id}         delete a field and its values (?confirm=true when devices have one)
@@ -58,6 +60,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/device-fields/tag-conversion", h.tagPreview, d.RequireAuth, edit)
 	r.Post("/api/device-fields/tag-conversion", h.tagConvert, d.RequireAuth, edit)
 	r.Post("/api/device-fields/bulk", h.bulk, d.RequireAuth, edit)
+	r.Get("/api/device-fields/export", h.export, d.RequireAuth, view)
+	r.Post("/api/device-fields/import", h.importValues, d.RequireAuth, edit)
 	r.Get("/api/device-fields/{id}", h.get, d.RequireAuth, view)
 	r.Patch("/api/device-fields/{id}", h.update, d.RequireAuth, edit)
 	r.Delete("/api/device-fields/{id}", h.remove, d.RequireAuth, edit)
@@ -88,9 +92,10 @@ func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
 	Refuse(h.d, w, r, err)
 }
 
-// Refuse answers a refusal of console/devicefields with its code and the
-// text of customfields.err_<code> in the request's language, the English
-// text when the language has none; any other error is a server error.
+// Refuse answers an error of the package as the device field routes do:
+// a refusal with its code (device_field_<code>) and the text of
+// customfields.err_<code> in the request's language, any other error as
+// a server error. Other route groups that check device fields use it.
 func Refuse(d *kit.Deps, w http.ResponseWriter, r *http.Request, err error) {
 	if ref := devicefields.IsRefusal(err); ref != nil {
 		key := "customfields.err_" + ref.Code

@@ -889,6 +889,38 @@ func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string
 	}
 }
 
+// ApplyEnrollmentPresets gives a device that joined with an enrollment
+// token the token's device field presets, for the fields without a value
+// on the device (devicefields.Service.ApplyPresets), with one audit entry
+// per value; a restricted field's entry doesn't hold the value. The API
+// server calls it when it placed the device (api.SetEnrollmentPresets).
+func (s *Server) ApplyEnrollmentPresets(tokenID int64, tokenName, deviceID, orgID string) {
+	if s.deps.DeviceFields == nil {
+		return
+	}
+	ctx := context.Background()
+	changed, err := s.deps.DeviceFields.ApplyPresets(ctx, tokenID, deviceID, orgID)
+	if err != nil {
+		logging.Logf("console", "WARN: device field presets of enrollment token %d for device %s: %v", tokenID, deviceID, err)
+		return
+	}
+	if s.deps.Audit == nil {
+		return
+	}
+	for _, c := range changed {
+		f := c.Field
+		var details string
+		if f.Restricted {
+			details = fmt.Sprintf("Device field %q of device %s preset by enrollment token %d %q (restricted field, values not logged)", f.Key, deviceID, tokenID, tokenName)
+		} else {
+			details = fmt.Sprintf("Device field %q of device %s preset by enrollment token %d %q: %q", f.Key, deviceID, tokenID, tokenName, f.Text(c.New))
+		}
+		if err := s.deps.Audit.Write(ctx, 0, "device_field_value_changed", details, ""); err != nil {
+			logging.Logf("console", "WARN: audit entry of a device field preset of device %s: %v", deviceID, err)
+		}
+	}
+}
+
 // Deps is what the route groups were registered with.
 func (s *Server) Deps() *kit.Deps { return s.deps }
 

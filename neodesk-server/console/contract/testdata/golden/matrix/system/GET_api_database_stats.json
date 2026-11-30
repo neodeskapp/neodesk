@@ -326,6 +326,10 @@
       },
       {
        "count": 0,
+       "name": "device_field_presets"
+      },
+      {
+       "count": 0,
        "name": "device_field_values"
       },
       {
