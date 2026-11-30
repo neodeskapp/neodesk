@@ -299,7 +299,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 60 {
+		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 62 {
 			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
 		}
 	})
@@ -512,7 +512,7 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		}
 		kept := []string{}
 		for _, p := range list {
-			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" {
+			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") {
 				kept = append(kept, p)
 			}
 		}
