@@ -111,7 +111,7 @@ var NavSections = []NavSection{
 		navPage("permissions", "roles rights access", "/permissions", "nav.permissions", withRule(navSuperAdmin)),
 	}},
 	{ID: "activity", Label: "nav.activity", Icon: "history", Pages: []NavPage{
-		navPage("security-audit", "audit log who banned events server events", "/security-audit", "security_audit.tab_audit_log", withPermission("audit.view"), core),
+		navPage("security-audit", "audit log who banned events server events forwarding siem syslog retention hash chain verify", "/security-audit", "security_audit.tab_audit_log", withPermission("audit.view"), core),
 		navPage("security-checks", "security checks hardening vulnerabilities", "/security-checks", "security_audit.tab_checks", withPermission("audit.view"), core),
 		navPage("activity", "app usage activity monitoring", "/activity", "activity.title", withPermission("audit.view")),
 		// Session recordings kept on the server (routes/recordings)
