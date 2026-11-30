@@ -31,7 +31,9 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 			creator = user.Username
 		}
 		body.Set("created_by", creator)
-		resp, err := h.api.Request(r.Context(), http.MethodPost, "/fleet/tasks", goapi.Body(body))
+		// the API server's task route
+		path := "/fleet/tasks"
+		resp, err := h.api.Request(r.Context(), http.MethodPost, path, goapi.Body(body))
 		if err != nil {
 			status, data := goapipath.FailureOf(err, "Internal server error")
 			goapipath.WriteJSON(w, r, status, data)
