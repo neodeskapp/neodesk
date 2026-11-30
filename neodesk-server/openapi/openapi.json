@@ -18558,7 +18558,10 @@
                "signin.blocked",
                "signin.locked_out",
                "signin.second_factor_required",
-               "signin.second_factor_failed"
+               "signin.second_factor_failed",
+               "alert.summary",
+               "maintenance.started",
+               "maintenance.ended"
               ]
              },
              "description": "In the order the console lists them"
@@ -109687,7 +109690,10 @@
         "signin.blocked",
         "signin.locked_out",
         "signin.second_factor_required",
-        "signin.second_factor_failed"
+        "signin.second_factor_failed",
+        "alert.summary",
+        "maintenance.started",
+        "maintenance.ended"
        ]
       },
       "description": "The events to subscribe to; a webhook needs at least one, a channel may have none and then gets only what names it (an alert rule's channels, a workflow step)"
