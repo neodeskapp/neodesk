@@ -40,6 +40,12 @@ type Viewer struct {
 // backups, enrollment). Nothing it reads goes to an account.
 var System = &Viewer{AllOrgs: true, Restricted: true, Edit: true, ManageServer: true}
 
+// Outside is what may leave the server for a receiver that is no account
+// (a webhook, a SIEM): the fields of the server and of every organization,
+// an organization's only on its own devices (Service.Values), and never a
+// restricted field. It edits nothing.
+var Outside = &Viewer{AllOrgs: true}
+
 // Sees reports whether the viewer sees the field and its values.
 func (v *Viewer) Sees(f *Field) bool {
 	if v == nil {
