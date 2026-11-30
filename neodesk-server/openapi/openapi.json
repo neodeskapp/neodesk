@@ -8308,7 +8308,7 @@
    "get": {
     "operationId": "devicesList",
     "summary": "List devices with their status, folder and groups",
-    "description": "Answers every device the account may see, the remote targets after the clients. No pages: the list is whole.",
+    "description": "Answers every device the account may see, the remote targets after the clients. No pages: the list is whole. Each device has the values of the device fields the account sees in fields (left out when it sees none).",
     "tags": [
      "devices"
     ],
@@ -8316,7 +8316,7 @@
      {
       "name": "search",
       "in": "query",
-      "description": "Only devices whose ID, user, hostname or note contains this, in any case",
+      "description": "Only devices whose ID, user, hostname or note contains this, in any case, or a value of a text, long text or link device field the account sees",
       "schema": {
        "type": "string"
       }
@@ -8359,18 +8359,26 @@
      {
       "name": "sortBy",
       "in": "query",
-      "description": "Order by this field, compared as text",
+      "description": "Order by this field, compared as text, or by a device field the account sees: field.<key> (numbers and dates as numbers, choices in the order of their list, devices without a value last). A field the account doesn't see is ignored like any other unknown value.",
       "schema": {
-       "type": "string",
-       "enum": [
-        "last_online",
-        "id",
-        "hostname",
-        "created_at",
-        "os",
-        "version",
-        "username",
-        "note"
+       "anyOf": [
+        {
+         "type": "string",
+         "enum": [
+          "last_online",
+          "id",
+          "hostname",
+          "created_at",
+          "os",
+          "version",
+          "username",
+          "note"
+         ]
+        },
+        {
+         "type": "string",
+         "pattern": "^field\\.[a-z][a-z0-9_]{0,39}$"
+        }
        ],
        "default": "last_online"
       }
@@ -8386,6 +8394,20 @@
        ],
        "default": "desc"
       }
+     },
+     {
+      "name": "f",
+      "in": "query",
+      "description": "A device field condition, key:operator:value: eq, contains (text), min and max (numbers and dates), or key:empty and key:notempty. Repeat it to combine; a device must meet every one. A key the account doesn't see is refused like one that doesn't exist (device_field_unknown_field). Remote targets meet no condition.",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 20
+      },
+      "style": "form",
+      "explode": true
      }
     ],
     "responses": {
@@ -8423,6 +8445,16 @@
           "success",
           "data"
          ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A field filter that doesn't fit; code device_field_<reason>: device_field_unknown_field (also for a field the account doesn't see), device_field_bad_filter, device_field_value_misfit, device_field_value_not_a_choice",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
         }
        }
       }
@@ -103701,6 +103733,13 @@
        "null"
       ],
       "description": "Only on servers with sites: the site it is at, {id, name}"
+     },
+     "fields": {
+      "type": "object",
+      "description": "The values of the device fields the account sees, by key (defaults applied); only when it sees any field. A field of the device's organization without a value is null; one of another organization is left out.",
+      "additionalProperties": {
+       "$ref": "#/components/schemas/DeviceFieldValue"
+      }
      }
     }
    },

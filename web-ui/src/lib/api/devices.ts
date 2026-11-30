@@ -80,7 +80,12 @@ export const Device = v.looseObject({
 	/** An RDP or VNC target that is switched off (see listedDevice) */
 	disabled: v.optional(v.boolean(), false),
 	/** The site the device is at; only on a server that has sites (undefined otherwise) */
-	site: v.optional(v.nullable(SiteRef))
+	site: v.optional(v.nullable(SiteRef)),
+	/**
+	 * Its device field values by key, of the fields the account sees
+	 * (lib/devices/fields.ts); missing when it sees none
+	 */
+	fields: v.optional(v.nullable(v.record(v.string(), v.unknown())))
 });
 export type Device = v.InferOutput<typeof Device>;
 

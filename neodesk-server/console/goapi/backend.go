@@ -98,8 +98,11 @@ type DeviceFilters struct {
 	// always listed.
 	IncludeDeleted bool
 	// Search keeps devices whose id, username, hostname or note contains
-	// the text, whatever the case.
+	// the text, whatever the case, or for which SearchAlso reports true.
 	Search string
+	// SearchAlso finds the search in more of a device (the values of its
+	// device fields); nil for nothing more.
+	SearchAlso func(device *Object) bool
 	// Status keeps "online", "offline" (not online and not banned) or
 	// "banned" devices. Anything else keeps all.
 	Status string
@@ -177,7 +180,7 @@ func (b *Backend) GetAllDevices(ctx context.Context, filters DeviceFilters) []*O
 					return true
 				}
 			}
-			return false
+			return filters.SearchAlso != nil && filters.SearchAlso(p)
 		})
 	}
 	switch filters.Status {

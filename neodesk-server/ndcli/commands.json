@@ -3041,7 +3041,7 @@
      "name": "search",
      "in": "query",
      "type": "string",
-     "help": "only devices whose ID, name, user or note contains this"
+     "help": "only devices whose ID, name, user, note or a text field value you see contains this"
     },
     {
      "name": "status",
@@ -3057,17 +3057,7 @@
      "name": "sort-by",
      "in": "query",
      "type": "string",
-     "help": "order by this field",
-     "enum": [
-      "last_online",
-      "id",
-      "hostname",
-      "created_at",
-      "os",
-      "version",
-      "username",
-      "note"
-     ],
+     "help": "order by last_online, id, hostname, created_at, os, version, username or note, or by a device field: field.<key>",
      "field": "sortBy"
     },
     {
@@ -3087,6 +3077,13 @@
      "type": "bool",
      "help": "list deleted devices too",
      "field": "includeDeleted"
+    },
+    {
+     "name": "filter",
+     "field": "f",
+     "in": "query",
+     "type": "string",
+     "help": "a device field condition, key:operator:value with eq, contains, min, max, or key:empty and key:notempty; repeat to combine"
     }
    ],
    "permission": "device.view",
@@ -3103,8 +3100,10 @@
    "examples": [
     "neodesk devices list",
     "neodesk devices list --status online --search office",
-    "neodesk devices list --json"
-   ]
+    "neodesk devices list --json",
+    "neodesk devices list --filter customer:eq:Acme --filter warranty:max:2027-01-31 --sort-by field.warranty --json"
+   ],
+   "description": "Each device carries the values of the device fields you see under fields. A filter or sort by a field you don't see is refused or ignored like one by a key that doesn't exist."
   },
   {
    "name": "devices password",

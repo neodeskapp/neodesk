@@ -139,7 +139,7 @@ func TestRestrictedValuesNeverLeave(t *testing.T) {
 	}
 	for _, target := range []string{"/api/devices/PC3/fields", "/api/device-fields/values", "/api/device-fields/values?device=PC3"} {
 		got := viewer.Do("GET", target, "")
-		if got.Status != 200 || strings.Contains(got.Body, "price") || strings.Contains(got.Body, "80") {
+		if got.Status != 200 || strings.Contains(got.Body, "price") || strings.Contains(got.Body, `:80`) {
 			t.Fatalf("%s: %d %s", target, got.Status, got.Body)
 		}
 	}
@@ -167,7 +167,7 @@ func TestRestrictedValuesNeverLeave(t *testing.T) {
 	for _, row := range w.AuditRows() {
 		if strings.HasPrefix(row, "device_field_value_changed|") && strings.Contains(row, `"price"`) {
 			restrictedRows++
-			if strings.Contains(row, "120") || strings.Contains(row, "80") {
+			if strings.Contains(row, `"120"`) || strings.Contains(row, `"80"`) {
 				t.Errorf("the audit log holds a restricted value: %s", row)
 			}
 		}

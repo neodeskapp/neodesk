@@ -17,9 +17,13 @@
 
   URL: ?open=<id> opens the panel and follows the open device (lib/devices/url.ts);
   ?search= fills the search; ?status=online|offline|banned|mesh_agent picks the status filter.
+  Device fields (lib/devices/fields.ts) stay in the address as they change: ?fc= the field
+  columns shown, ?f=key:op:value (repeated) the field filters, ?sortBy=field.<key>&sortOrder=
+  a sort by a field column. GET /api/device-fields says which fields the account sees; their
+  values come with each device.
 -->
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { createRawSnippet, tick, untrack } from 'svelte';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
 	import { pushState, replaceState } from '$app/navigation';
@@ -36,6 +40,20 @@
 		type Folder
 	} from '#lib/api/devices.ts';
 	import { heldDevices, type HeldDevices } from '#lib/api/maintenance.ts';
+	import { listDeviceFields, type FieldDef } from '#lib/api/deviceFieldList.ts';
+	import {
+		fieldColumnId,
+		fieldKeyOf,
+		fieldSearchText,
+		fieldSortValue,
+		fieldValueText,
+		filterByFields,
+		knownFieldState,
+		readFieldUrl,
+		seenFields,
+		writeFieldUrl,
+		type FieldCondition
+	} from '#lib/devices/fields.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { heldFor, heldText } from '#lib/maintenance/model.ts';
@@ -96,6 +114,7 @@
 	import AccessRules from './AccessRules.svelte';
 	import ScopeList, { type DropTarget } from './ScopeList.svelte';
 	import TagFilter from './TagFilter.svelte';
+	import FieldFilter from './FieldFilter.svelte';
 	import LiveStatus from '#lib/ui/LiveStatus.svelte';
 	import NewEntries from '#lib/ui/NewEntries.svelte';
 	import { HeldPushes } from '#lib/state/held-pushes.svelte.ts';
@@ -174,6 +193,19 @@
 	const loadGroups = () => quiet(first('groups', () => listDeviceGroups()).then((g) => (groups = g)));
 	const loadTags = () => quiet(first('tags', () => listTags()).then((x) => (knownTags = x)));
 
+	/* Device fields the account sees (their values come with the devices) */
+	let fieldDefs = $state.raw<FieldDef[]>([]);
+	let fieldsCanEdit = $state(false);
+	let fieldsLoaded = $state(false);
+	const loadFields = () =>
+		first('fields', () => listDeviceFields())
+			.then((list) => {
+				fieldDefs = seenFields(list.fields, list.sees_restricted);
+				fieldsCanEdit = list.can_edit;
+			})
+			.catch(() => (fieldDefs = []))
+			.finally(() => (fieldsLoaded = true));
+
 	// The list: now, every 60 s while the tab is visible, once when it is shown again
 	$effect(() => poll(loadDevices, { every: 60_000 }));
 	// Which devices are in maintenance, as often
@@ -186,6 +218,7 @@
 		untrack(() => {
 			void Promise.all([loadFolders(), loadGroups()]).then(() => (scopesReady = true));
 			void loadTags();
+			void loadFields();
 		});
 	});
 
@@ -199,6 +232,7 @@
 			void quiet(loadDevices());
 			void loadTags();
 			void loadHeld();
+			void loadFields();
 		});
 	});
 
@@ -250,7 +284,28 @@
 	);
 	let scope = $state.raw<Scope>({ kind: 'all' });
 	let tagFilter = $state.raw<string[]>([]);
-	let sort = $state<SortState | null>({ column: 'last_online', dir: 'desc' });
+	const urlFields = readFieldUrl(urlParams);
+	/** Field columns shown (keys); the address wins over the stored choice */
+	const PREF_FIELD_COLUMNS = 'devices-field-columns';
+	let fieldColumns = $state<string[]>(
+		urlFields.columns.length
+			? urlFields.columns
+			: readJsonPref<string[]>(PREF_FIELD_COLUMNS, []).filter((x) => typeof x === 'string')
+	);
+	let fieldConds = $state.raw<FieldCondition[]>(urlFields.conditions);
+	let sort = $state<SortState | null>(urlFields.sort ?? { column: 'last_online', dir: 'desc' });
+
+	// Once the fields are known, what the account doesn't see stops counting
+	$effect(() => {
+		if (!fieldsLoaded) return;
+		const defs = fieldDefs;
+		untrack(() => {
+			const known = knownFieldState({ columns: fieldColumns, conditions: fieldConds, sort }, defs);
+			if (known.columns.length !== fieldColumns.length) fieldColumns = known.columns;
+			if (known.conditions.length !== fieldConds.length) fieldConds = known.conditions;
+			if (known.sort !== sort) sort = known.sort ?? { column: 'last_online', dir: 'desc' };
+		});
+	});
 	let selection = $state.raw(new Set<string>());
 
 	// Typing stays instant; the list follows a moment later (sooner for short lists)
@@ -262,19 +317,28 @@
 		return () => clearTimeout(timer);
 	});
 
-	// Search text per device, built once per loaded device (not per keystroke)
-	const textCache = new WeakMap<Device, string>();
-	function textOf(d: Device): string {
-		let s = textCache.get(d);
-		if (s === undefined) {
-			s = searchText(d);
-			textCache.set(d, s);
-		}
-		return s;
-	}
+	// Search text per device, built once per loaded device (not per keystroke), with
+	// the text of its text, long text and link fields
+	const textOf = $derived.by(() => {
+		const defs = fieldDefs;
+		const textCache = new WeakMap<Device, string>();
+		return (d: Device): string => {
+			let s = textCache.get(d);
+			if (s === undefined) {
+				const extra = fieldSearchText(d, defs);
+				s = extra ? `${searchText(d)} ${extra}` : searchText(d);
+				textCache.set(d, s);
+			}
+			return s;
+		};
+	});
 
 	const filters = $derived<Filters>({ query, status, scope, tags: tagFilter, showDeleted });
-	const filtered = $derived(filterDevices(devices, filters, groups, textOf));
+	const filtered = $derived(
+		filterByFields(filterDevices(devices, filters, groups, textOf), fieldConds, fieldDefs)
+	);
+	/** The field filters wait for the fields, so the list doesn't show everything first */
+	const fieldsPending = $derived(fieldConds.length > 0 && !fieldsLoaded);
 	const counts = $derived(countDevices(devices, folders, groups));
 	const liveCount = $derived(devices.reduce((n, d) => n + (d.soft_deleted ? 0 : 1), 0));
 	const long = $derived(filtered.length > LONG);
@@ -327,7 +391,8 @@
 			const step = panelToUrl(urlOpen, id, pushed);
 			if (!step) return;
 			// This page's own URL with ?open= changed: resolve() is for route paths
-			const next = withOpen(page.url, step.do === 'back' ? null : step.id);
+			// The address bar, not page.url: it has the field parameters written since
+			const next = withOpen(new URL(location.href), step.do === 'back' ? null : step.id);
 			const state: PanelState =
 				step.do !== 'back' && step.id && (step.do === 'push' || pushed) ? { devicesOpen: step.id } : {};
 			/* eslint-disable svelte/no-navigation-without-resolve */
@@ -335,6 +400,20 @@
 			else if (step.do === 'replace') replaceState(next, state);
 			else history.back();
 			/* eslint-enable svelte/no-navigation-without-resolve */
+		});
+	});
+
+	// Field columns, filters and a field sort go into the address as they change
+	$effect(() => {
+		const next = writeFieldUrl(new URL(location.href), {
+			columns: fieldColumns,
+			conditions: fieldConds,
+			sort
+		});
+		untrack(() => {
+			if (next.href === location.href) return;
+			/* eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own URL */
+			replaceState(next, page.state);
 		});
 	});
 
@@ -357,6 +436,15 @@
 	);
 
 	function setColumn(id: string, visible: boolean) {
+		const key = fieldKeyOf(id);
+		if (key) {
+			fieldColumns = visible
+				? [...fieldColumns.filter((k) => k !== key), key]
+				: fieldColumns.filter((k) => k !== key);
+			writeJsonPref(PREF_FIELD_COLUMNS, fieldColumns);
+			if (!visible && sort?.column === id) sort = { column: 'last_online', dir: 'desc' };
+			return;
+		}
 		if (OPT_IN.includes(id)) {
 			shownColumns = visible
 				? [...shownColumns.filter((c) => c !== id), id]
@@ -389,6 +477,57 @@
 		osDetails = on;
 		writePref(PREF_OS_DETAILS, on ? '1' : '0');
 	}
+
+	/* A field column's cell: the value as text (never markup), the dash of Empty for none */
+	const yesNo = $derived({ yes: t('common.yes'), no: t('common.no') });
+	const noneText = $derived(tf('common.none', 'None'));
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a cache of cell snippets, not state
+	const fieldCells = new Map<string, { def: FieldDef; cell: Column<Device>['cell'] }>();
+	function fieldCell(def: FieldDef): Column<Device>['cell'] {
+		const kept = fieldCells.get(def.key);
+		if (kept && kept.def === def) return kept.cell;
+		const cell = createRawSnippet((row: () => Device) => ({
+			render: () => '<span class="field-cell"></span>',
+			setup: (element) => {
+				const node = element as HTMLElement;
+				$effect(() => {
+					const text = fieldValueText(def, row().fields?.[def.key], yesNo);
+					node.replaceChildren();
+					if (text) {
+						node.textContent = text;
+						node.title = def.type === 'longtext' ? text : '';
+						return;
+					}
+					const empty = document.createElement('span');
+					empty.className = 'value-empty';
+					const dash = document.createElement('span');
+					dash.setAttribute('aria-hidden', 'true');
+					dash.textContent = '–';
+					const sr = document.createElement('span');
+					sr.className = 'sr-only';
+					sr.textContent = noneText;
+					empty.append(dash, sr);
+					node.append(empty);
+					node.title = '';
+				});
+			}
+		}));
+		fieldCells.set(def.key, { def, cell });
+		return cell;
+	}
+
+	const fieldColumnList = $derived<Column<Device>[]>(
+		fieldDefs.map((def) => ({
+			id: fieldColumnId(def.key),
+			label: def.label,
+			cell: fieldCell(def),
+			sortValue: (d: Device) => fieldSortValue(def, d.fields?.[def.key]),
+			align: def.type === 'number' ? ('num' as const) : undefined,
+			hideable: true,
+			visible: fieldColumns.includes(def.key),
+			class: `col-field col-field-${def.type}`
+		}))
+	);
 
 	const columns = $derived<Column<Device>[]>([
 		{ id: 'id', label: t('devices.id'), cell: idCell, sortValue: (d) => d.id, class: 'col-id' },
@@ -456,6 +595,7 @@
 					}
 				]
 			: []),
+		...fieldColumnList,
 		{
 			id: 'actions',
 			label: t('devices.actions'),
@@ -506,7 +646,9 @@
 	const canDelete = $derived(can('device.delete'));
 	const canGuest = $derived(can('guest.create'));
 	const canMaintenance = $derived(act.may.maintenance({ id: '' }));
-	const selectable = $derived(canEdit || canDelete || canGuest || canMaintenance);
+	const selectable = $derived(
+		canEdit || canDelete || canGuest || canMaintenance || (fieldsCanEdit && can('device.fields_edit'))
+	);
 	const selected = $derived(selection.size ? filtered.filter((d) => selection.has(d.id)) : []);
 	const selectedLive = $derived(selected.filter((d) => !d.soft_deleted && !d.remote_target));
 
@@ -639,6 +781,10 @@
 	const groupSheetCode = lazy(() => import('./GroupSheet.svelte'));
 	const billingSheetCode = lazy(() => import('./GroupBillingSheet.svelte'));
 	const tagsSheetCode = lazy(() => import('./ManageTagsSheet.svelte'));
+	const fieldBulkCode = lazy(() => import('./FieldBulkDialog.svelte'));
+	/** Set field: the devices it sets the field on */
+	let fieldBulkFor = $state.raw<string[] | null>(null);
+	const canSetFields = $derived(fieldsCanEdit && can('device.fields_edit') && fieldDefs.length > 0);
 
 	let folderDialog = $state<{ folder: Folder | null } | null>(null);
 	let groupSheet = $state<{ group: DeviceGroup | null } | null>(null);
@@ -829,6 +975,9 @@
 					onchange={(next) => (tagFilter = next)}
 					onmanage={canEdit ? () => (manageTags = true) : undefined}
 				/>
+				{#if fieldDefs.length}
+					<FieldFilter fields={fieldDefs} conditions={fieldConds} onchange={(next) => (fieldConds = next)} />
+				{/if}
 				<ColumnChooser
 					{columns}
 					onchange={setColumn}
@@ -863,7 +1012,7 @@
 		</aside>
 
 		<section class="devices-list" aria-label={t('devices.title')}>
-			{#if selected.length || (loaded && isFiltered(filters))}
+			{#if selected.length || (loaded && (isFiltered(filters) || fieldConds.length > 0))}
 				<div class="list-head" role="status">
 					{#if selected.length}
 						<CountLine
@@ -895,6 +1044,16 @@
 									icon="build"
 									disabled={!selectedLive.length}
 									onclick={() => bulk(act.startMaintenance)}>{t('maintenance.start_action')}</Button
+								>
+							{/if}
+							{#if canSetFields}
+								<Button
+									class="bulk-field"
+									size="sm"
+									icon="edit_note"
+									disabled={!selectedLive.length}
+									onclick={() => (fieldBulkFor = selectedLive.map((d) => d.id))}
+									>{t('customfields.bulk_set')}</Button
 								>
 							{/if}
 							{#if canGuest}
@@ -951,7 +1110,7 @@
 					selectLabel={(d) => t('table.select_row', { name: deviceName(d) || d.id })}
 					onrowclick={(d) => openDevice(d.id)}
 					{rowClass}
-					loading={!loaded}
+					loading={!loaded || fieldsPending}
 					error={loadError && !devices.length ? loadError : null}
 					onretry={() => void quiet(loadDevices())}
 					emptyText={devices.length ? t('devices.empty_text') : t('devices.empty_none')}
@@ -1034,6 +1193,21 @@
 				if (from && tagFilter.includes(from))
 					tagFilter = to ? tagFilter.map((x) => (x === from ? to : x)) : tagFilter.filter((x) => x !== from);
 				await Promise.all([loadTags(), loadGroups(), quiet(loadDevices())]);
+			}}
+		/>
+	{/await}
+{/if}
+
+{#if fieldBulkFor}
+	{#await fieldBulkCode.open(() => (fieldBulkFor = null)) then { default: FieldBulkDialog }}
+		<FieldBulkDialog
+			devices={fieldBulkFor}
+			fields={fieldDefs}
+			onclose={() => (fieldBulkFor = null)}
+			onsaved={() => {
+				fieldBulkFor = null;
+				clearSelection();
+				devicesChanged();
 			}}
 		/>
 	{/await}
@@ -1209,6 +1383,19 @@
 	}
 	.devices-table :global(tr.dragging) {
 		opacity: 0.5;
+	}
+	/* Field columns: one line each, a long text cut with "…" (the whole text in its tooltip) */
+	.devices-table :global(td.col-field) {
+		max-width: 16rem;
+	}
+	.devices-table :global(.field-cell) {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.devices-table :global(.field-cell .value-empty) {
+		color: var(--text-muted);
 	}
 
 	/* A long list: every row one line high, so the table can render only the rows on screen.

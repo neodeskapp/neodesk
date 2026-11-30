@@ -83,10 +83,15 @@ func ViewerOf(d *kit.Deps, r *http.Request) *devicefields.Viewer {
 	return v
 }
 
-// refuse answers a refusal of the package with its code and the text of
-// customfields.err_<code> in the request's language, the English text
-// when the language has none; any other error is a server error.
+// refuse answers an error (Refuse).
 func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
+	Refuse(h.d, w, r, err)
+}
+
+// Refuse answers a refusal of console/devicefields with its code and the
+// text of customfields.err_<code> in the request's language, the English
+// text when the language has none; any other error is a server error.
+func Refuse(d *kit.Deps, w http.ResponseWriter, r *http.Request, err error) {
 	if ref := devicefields.IsRefusal(err); ref != nil {
 		key := "customfields.err_" + ref.Code
 		text := kit.T(r, key, kit.Vars("count", ref.Count, "key", ref.Key, "max", devicefields.MaxFields))
@@ -103,7 +108,7 @@ func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
 		kit.JSON(w, r, ref.Status, body)
 		return
 	}
-	h.d.Log.Error("Device fields error:", err.Error())
+	d.Log.Error("Device fields error:", err.Error())
 	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 }
 
