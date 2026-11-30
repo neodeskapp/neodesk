@@ -7625,6 +7625,8 @@
     "prop_message": "Mesaj",
     "prop_channel": "Gönderilecek yer",
     "prop_recipient": "Alıcı",
+    "prop_severity": "Önem derecesi",
+    "prop_channels": "Kanallar",
     "prop_workflow_id": "İş akışı kimliği",
     "prop_seconds": "Saniye cinsinden bekleme",
     "prop_expression": "Filtre ifadesi",
@@ -12011,6 +12013,41 @@
       "unknown_device": "Bilinmeyen bir cihaz",
       "label_by": "Yapan",
       "label_from": "Kimden"
+    },
+    "pick": {
+      "deleted": "Silinmiş kanal",
+      "deleted_hint": "Bu kanal artık yok. Kaldırmak için işaretini kaldırın.",
+      "switched_off": "{service}, kapalı",
+      "loading": "Kanallar yükleniyor…",
+      "none": "Henüz bildirim kanalı yok.",
+      "set_up": "Ayarlar › Entegrasyonlar bölümünden bir tane kurun",
+      "set_up_admin": "Sunucu ayarlarını değiştirebilen biri Ayarlar › Entegrasyonlar bölümünden bir tane kurabilir.",
+      "load_failed": "Bildirim kanalları yüklenemedi."
+    },
+    "rules": {
+      "section": "Alıcılar",
+      "emails": "E-posta adresleri",
+      "emails_hint": "Adresleri virgülle veya satır sonuyla ayırın. E-posta yalnızca e-posta gönderimi kuruluysa gider.",
+      "smtp_link": "E-posta ayarlarını aç",
+      "email_invalid": "{address} geçerli bir e-posta adresi değil.",
+      "channels": "Kanallar",
+      "channels_hint": "Uyarı, tüm uyarıları alan her kanala da gider; bunları burada seçmeniz gerekmez.",
+      "channels_failed": "Kural kaydedildi, kanalları kaydedilmedi.",
+      "addresses_one": "{count} adres",
+      "addresses_many": "{count} adres"
+    },
+    "flow": {
+      "alert_hint": "Seçim yapılmazsa uyarı, İş akışı uyarısına abone olan her kanala gider.",
+      "message_hint": "Seçim yapılmazsa mesaj, İş akışı mesajına abone olan her kanala gider.",
+      "alert_message_hint": "Mesaj yoksa uyarı adımın adını gösterir."
+    },
+    "notify": {
+      "label": "Bildirim kanalları",
+      "help_hint": "İşaretli her kanal, e-postaya ek olarak her yeni yardım isteği için bir mesaj alır.",
+      "chat_hint": "Biri ayarlanan dakika kadar yanıt beklediğinde, işaretli her kanal e-postayla aynı anda bir mesaj alır.",
+      "chat_no_effect": "Bekleme e-postası kapalıyken etkisi yoktur.",
+      "not_saved": "Diğer ayarlar kaydedildi, bildirim kanalları kaydedilmedi.",
+      "none": "yok"
     },
     "ui": {
       "add": "Bildirim kanalı ekle",

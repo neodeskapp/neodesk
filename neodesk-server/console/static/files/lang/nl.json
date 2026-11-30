@@ -7619,6 +7619,8 @@
     "prop_message": "Bericht",
     "prop_channel": "Verzenden naar",
     "prop_recipient": "Ontvanger",
+    "prop_severity": "Ernst",
+    "prop_channels": "Kanalen",
     "prop_workflow_id": "Workflow-ID",
     "prop_seconds": "Wachttijd in seconden",
     "prop_expression": "Filterexpressie",
@@ -12005,6 +12007,41 @@
       "unknown_device": "Een onbekend apparaat",
       "label_by": "Door",
       "label_from": "Van"
+    },
+    "pick": {
+      "deleted": "Verwijderd kanaal",
+      "deleted_hint": "Dit kanaal bestaat niet meer. Vink het uit om het te verwijderen.",
+      "switched_off": "{service}, uitgeschakeld",
+      "loading": "Kanalen laden…",
+      "none": "Nog geen meldingskanalen.",
+      "set_up": "Stel er een in via Instellingen › Integraties",
+      "set_up_admin": "Wie de serverinstellingen mag wijzigen, kan er een instellen via Instellingen › Integraties.",
+      "load_failed": "De meldingskanalen konden niet worden geladen."
+    },
+    "rules": {
+      "section": "Ontvangers",
+      "emails": "E-mailadressen",
+      "emails_hint": "Scheid de adressen met komma’s of regeleinden. Mail gaat alleen uit als het verzenden van e-mail is ingesteld.",
+      "smtp_link": "E-mailinstellingen openen",
+      "email_invalid": "{address} is geen geldig e-mailadres.",
+      "channels": "Kanalen",
+      "channels_hint": "Een waarschuwing gaat ook naar elk kanaal dat alle waarschuwingen ontvangt; die hoeft u hier niet te kiezen.",
+      "channels_failed": "De regel is opgeslagen, de kanalen niet.",
+      "addresses_one": "{count} adres",
+      "addresses_many": "{count} adressen"
+    },
+    "flow": {
+      "alert_hint": "Zonder keuze gaat de waarschuwing naar elk kanaal dat is geabonneerd op Workflowwaarschuwing.",
+      "message_hint": "Zonder keuze gaat het bericht naar elk kanaal dat is geabonneerd op Workflowbericht.",
+      "alert_message_hint": "Zonder bericht noemt de waarschuwing de naam van de stap."
+    },
+    "notify": {
+      "label": "Meldingskanalen",
+      "help_hint": "Elk aangevinkt kanaal krijgt een bericht bij elk nieuw hulpverzoek, naast de mail.",
+      "chat_hint": "Elk aangevinkt kanaal krijgt een bericht als iemand de ingestelde minuten op een antwoord heeft gewacht, tegelijk met de mail.",
+      "chat_no_effect": "Heeft geen effect zolang de wachtmail uit staat.",
+      "not_saved": "De andere instellingen zijn opgeslagen, de meldingskanalen niet.",
+      "none": "geen"
     },
     "ui": {
       "add": "Meldingskanaal toevoegen",

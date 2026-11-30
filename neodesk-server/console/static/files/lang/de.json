@@ -7619,6 +7619,8 @@
     "prop_message": "Nachricht",
     "prop_channel": "Senden an",
     "prop_recipient": "Empfänger",
+    "prop_severity": "Schweregrad",
+    "prop_channels": "Kanäle",
     "prop_workflow_id": "Workflow-ID",
     "prop_seconds": "Wartezeit in Sekunden",
     "prop_expression": "Filterausdruck",
@@ -12005,6 +12007,41 @@
       "unknown_device": "Ein unbekanntes Gerät",
       "label_by": "Von",
       "label_from": "Von wem"
+    },
+    "pick": {
+      "deleted": "Gelöschter Kanal",
+      "deleted_hint": "Diesen Kanal gibt es nicht mehr. Nimm den Haken heraus, um ihn zu entfernen.",
+      "switched_off": "{service}, ausgeschaltet",
+      "loading": "Kanäle werden geladen…",
+      "none": "Noch keine Benachrichtigungskanäle.",
+      "set_up": "Richte einen unter Einstellungen › Integrationen ein",
+      "set_up_admin": "Wer die Servereinstellungen ändern darf, kann unter Einstellungen › Integrationen einen einrichten.",
+      "load_failed": "Die Benachrichtigungskanäle konnten nicht geladen werden."
+    },
+    "rules": {
+      "section": "Empfänger",
+      "emails": "E-Mail-Adressen",
+      "emails_hint": "Trenne die Adressen mit Kommas oder Zeilenumbrüchen. Mails gehen nur hinaus, wenn der E-Mail-Versand eingerichtet ist.",
+      "smtp_link": "E-Mail-Einstellungen öffnen",
+      "email_invalid": "{address} ist keine gültige E-Mail-Adresse.",
+      "channels": "Kanäle",
+      "channels_hint": "Ein Alarm geht auch an jeden Kanal, der alle Alarme bekommt; die musst du hier nicht auswählen.",
+      "channels_failed": "Die Regel ist gespeichert, ihre Kanäle nicht.",
+      "addresses_one": "{count} Adresse",
+      "addresses_many": "{count} Adressen"
+    },
+    "flow": {
+      "alert_hint": "Ohne Auswahl geht der Alarm an jeden Kanal, der „Workflow-Alarm“ abonniert.",
+      "message_hint": "Ohne Auswahl geht die Nachricht an jeden Kanal, der „Workflow-Nachricht“ abonniert.",
+      "alert_message_hint": "Ohne Nachricht nennt der Alarm den Namen des Schritts."
+    },
+    "notify": {
+      "label": "Benachrichtigungskanäle",
+      "help_hint": "Jeder angehakte Kanal bekommt zu jeder neuen Hilfeanfrage eine Nachricht, zusätzlich zur Mail.",
+      "chat_hint": "Jeder angehakte Kanal bekommt eine Nachricht, wenn eine Person die eingestellten Minuten auf eine Antwort gewartet hat, zur selben Zeit wie die Mail.",
+      "chat_no_effect": "Wirkt nicht, solange die Mail bei Wartezeit ausgeschaltet ist.",
+      "not_saved": "Die übrigen Einstellungen sind gespeichert, die Benachrichtigungskanäle nicht.",
+      "none": "keine"
     },
     "ui": {
       "add": "Benachrichtigungskanal hinzufügen",

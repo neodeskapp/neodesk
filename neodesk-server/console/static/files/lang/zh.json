@@ -7915,6 +7915,8 @@
     "prop_message": "消息",
     "prop_channel": "发送到",
     "prop_recipient": "收件人",
+    "prop_severity": "严重性",
+    "prop_channels": "渠道",
     "prop_workflow_id": "工作流 ID",
     "prop_seconds": "等待时间（秒）",
     "prop_expression": "筛选表达式",
@@ -12005,6 +12007,41 @@
       "unknown_device": "未知设备",
       "label_by": "操作人",
       "label_from": "来自"
+    },
+    "pick": {
+      "deleted": "已删除的渠道",
+      "deleted_hint": "此渠道已不存在。取消勾选即可移除。",
+      "switched_off": "{service}，已关闭",
+      "loading": "正在加载渠道…",
+      "none": "还没有通知渠道。",
+      "set_up": "在“设置 › 集成”中设置一个",
+      "set_up_admin": "可以更改服务器设置的人可在“设置 › 集成”中设置一个。",
+      "load_failed": "无法加载通知渠道。"
+    },
+    "rules": {
+      "section": "收件人",
+      "emails": "邮件地址",
+      "emails_hint": "用逗号或换行分隔地址。只有在设置好邮件发送后才会发出邮件。",
+      "smtp_link": "打开邮件设置",
+      "email_invalid": "{address} 不是有效的邮件地址。",
+      "channels": "渠道",
+      "channels_hint": "警报也会发送到接收所有警报的每个渠道，因此无需在此选择它们。",
+      "channels_failed": "规则已保存，但其渠道未保存。",
+      "addresses_one": "{count} 个地址",
+      "addresses_many": "{count} 个地址"
+    },
+    "flow": {
+      "alert_hint": "未选择时，警报会发送到订阅“工作流警报”的每个渠道。",
+      "message_hint": "未选择时，消息会发送到订阅“工作流消息”的每个渠道。",
+      "alert_message_hint": "没有消息时，警报会显示步骤名称。"
+    },
+    "notify": {
+      "label": "通知渠道",
+      "help_hint": "每个勾选的渠道都会在邮件之外，为每个新的帮助请求收到一条消息。",
+      "chat_hint": "有人等待回复达到设定的分钟数时，每个勾选的渠道会与邮件同时收到一条消息。",
+      "chat_no_effect": "等待邮件关闭时不起作用。",
+      "not_saved": "其他设置已保存，通知渠道未保存。",
+      "none": "无"
     },
     "ui": {
       "add": "添加通知渠道",

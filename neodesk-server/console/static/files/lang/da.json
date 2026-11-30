@@ -7625,6 +7625,8 @@
     "prop_message": "Besked",
     "prop_channel": "Send til",
     "prop_recipient": "Modtager",
+    "prop_severity": "Alvorlighed",
+    "prop_channels": "Kanaler",
     "prop_workflow_id": "Workflow-ID",
     "prop_seconds": "Ventetid i sekunder",
     "prop_expression": "Filterudtryk",
@@ -12011,6 +12013,41 @@
       "unknown_device": "En ukendt enhed",
       "label_by": "Af",
       "label_from": "Fra"
+    },
+    "pick": {
+      "deleted": "Slettet kanal",
+      "deleted_hint": "Denne kanal findes ikke længere. Fjern fluebenet for at fjerne den.",
+      "switched_off": "{service}, slået fra",
+      "loading": "Indlæser kanaler…",
+      "none": "Der er ingen notifikationskanaler endnu.",
+      "set_up": "Opret en under Indstillinger › Integrationer",
+      "set_up_admin": "En, der må ændre serverindstillingerne, kan oprette en under Indstillinger › Integrationer.",
+      "load_failed": "Notifikationskanalerne kunne ikke indlæses."
+    },
+    "rules": {
+      "section": "Modtagere",
+      "emails": "Mailadresser",
+      "emails_hint": "Adskil adresserne med kommaer eller linjeskift. Mail sendes kun, når afsendelse af e-mail er sat op.",
+      "smtp_link": "Åbn e-mailindstillinger",
+      "email_invalid": "{address} er ikke en gyldig mailadresse.",
+      "channels": "Kanaler",
+      "channels_hint": "En alarm går også til alle kanaler, der modtager alle alarmer, så dem behøver du ikke vælge her.",
+      "channels_failed": "Reglen er gemt, men dens kanaler er ikke.",
+      "addresses_one": "{count} adresse",
+      "addresses_many": "{count} adresser"
+    },
+    "flow": {
+      "alert_hint": "Uden valg går alarmen til alle kanaler, der abonnerer på Workflow-alarm.",
+      "message_hint": "Uden valg går beskeden til alle kanaler, der abonnerer på Workflow-besked.",
+      "alert_message_hint": "Uden besked angiver alarmen trinnets navn."
+    },
+    "notify": {
+      "label": "Notifikationskanaler",
+      "help_hint": "Hver markeret kanal får en besked om hver ny hjælpeanmodning, ud over mailen.",
+      "chat_hint": "Hver markeret kanal får en besked, når en person har ventet de angivne minutter på svar, samtidig med mailen.",
+      "chat_no_effect": "Har ingen virkning, så længe ventemailen er slået fra.",
+      "not_saved": "De øvrige indstillinger er gemt, notifikationskanalerne er ikke.",
+      "none": "ingen"
     },
     "ui": {
       "add": "Tilføj notifikationskanal",

@@ -8005,6 +8005,8 @@
         "prop_message": "Message",
         "prop_channel": "Send to",
         "prop_recipient": "Recipient",
+        "prop_severity": "Severity",
+        "prop_channels": "Channels",
         "prop_workflow_id": "Workflow ID",
         "prop_seconds": "Wait in seconds",
         "prop_expression": "Filter expression",
@@ -12005,6 +12007,41 @@
             "unknown_device": "An unknown device",
             "label_by": "By",
             "label_from": "From"
+        },
+        "pick": {
+            "deleted": "Deleted channel",
+            "deleted_hint": "This channel no longer exists. Untick it to remove it.",
+            "switched_off": "{service}, switched off",
+            "loading": "Loading channels…",
+            "none": "No notification channels yet.",
+            "set_up": "Set one up in Settings › Integrations",
+            "set_up_admin": "Someone who may change the server settings can set one up in Settings › Integrations.",
+            "load_failed": "The notification channels could not be loaded."
+        },
+        "rules": {
+            "section": "Recipients",
+            "emails": "Mail addresses",
+            "emails_hint": "Separate the addresses with commas or line breaks. Mail goes out only while email sending is set up.",
+            "smtp_link": "Open email settings",
+            "email_invalid": "{address} is not a valid mail address.",
+            "channels": "Channels",
+            "channels_hint": "An alert also goes to every channel that takes all alerts, so those don't need to be picked here.",
+            "channels_failed": "The rule is saved, its channels are not.",
+            "addresses_one": "{count} address",
+            "addresses_many": "{count} addresses"
+        },
+        "flow": {
+            "alert_hint": "Without a pick, the alert goes to every channel that subscribes to Workflow alert.",
+            "message_hint": "Without a pick, the message goes to every channel that subscribes to Workflow message.",
+            "alert_message_hint": "Without a message, the alert says the step's name."
+        },
+        "notify": {
+            "label": "Notification channels",
+            "help_hint": "Each ticked channel gets a message for every new help request, besides the mail.",
+            "chat_hint": "Each ticked channel gets a message when a person has waited the set minutes for an answer, at the same time as the mail.",
+            "chat_no_effect": "Has no effect while the waiting mail is off.",
+            "not_saved": "The other settings are saved, the notification channels are not.",
+            "none": "none"
         },
         "ui": {
             "add": "Add notification channel",

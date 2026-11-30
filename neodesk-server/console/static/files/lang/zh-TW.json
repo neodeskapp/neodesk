@@ -7936,6 +7936,8 @@
     "prop_message": "訊息",
     "prop_channel": "傳送至",
     "prop_recipient": "收件者",
+    "prop_severity": "嚴重性",
+    "prop_channels": "頻道",
     "prop_workflow_id": "工作流程 ID",
     "prop_seconds": "等待時間（秒）",
     "prop_expression": "篩選運算式",
@@ -12009,6 +12011,41 @@
       "unknown_device": "未知的裝置",
       "label_by": "操作者",
       "label_from": "來自"
+    },
+    "pick": {
+      "deleted": "已刪除的頻道",
+      "deleted_hint": "此頻道已不存在。取消勾選即可移除。",
+      "switched_off": "{service}，已關閉",
+      "loading": "正在載入頻道…",
+      "none": "尚無通知頻道。",
+      "set_up": "在「設定 › 整合」中設定一個",
+      "set_up_admin": "可變更伺服器設定的人可在「設定 › 整合」中設定一個。",
+      "load_failed": "無法載入通知頻道。"
+    },
+    "rules": {
+      "section": "收件者",
+      "emails": "郵件地址",
+      "emails_hint": "以逗號或換行分隔地址。只有在設定好郵件寄送時才會寄出郵件。",
+      "smtp_link": "開啟郵件設定",
+      "email_invalid": "{address} 不是有效的郵件地址。",
+      "channels": "頻道",
+      "channels_hint": "警示也會送到接收所有警示的每個頻道，因此不需在此選取它們。",
+      "channels_failed": "規則已儲存，但其頻道未儲存。",
+      "addresses_one": "{count} 個地址",
+      "addresses_many": "{count} 個地址"
+    },
+    "flow": {
+      "alert_hint": "未選取時，警示會送到訂閱「工作流程警示」的每個頻道。",
+      "message_hint": "未選取時，訊息會送到訂閱「工作流程訊息」的每個頻道。",
+      "alert_message_hint": "沒有訊息時，警示會顯示步驟名稱。"
+    },
+    "notify": {
+      "label": "通知頻道",
+      "help_hint": "每個勾選的頻道都會在郵件之外，為每個新的協助請求收到一則訊息。",
+      "chat_hint": "有人等待回覆達設定的分鐘數時，每個勾選的頻道會與郵件同時收到一則訊息。",
+      "chat_no_effect": "等待郵件關閉時沒有作用。",
+      "not_saved": "其他設定已儲存，通知頻道未儲存。",
+      "none": "無"
     },
     "ui": {
       "add": "新增通知管道",

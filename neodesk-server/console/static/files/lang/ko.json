@@ -7619,6 +7619,8 @@
     "prop_message": "메시지",
     "prop_channel": "보낼 곳",
     "prop_recipient": "받는 사람",
+    "prop_severity": "심각도",
+    "prop_channels": "채널",
     "prop_workflow_id": "워크플로 ID",
     "prop_seconds": "대기 시간(초)",
     "prop_expression": "필터 식",
@@ -12005,6 +12007,41 @@
       "unknown_device": "알 수 없는 기기",
       "label_by": "수행자",
       "label_from": "보낸 사람"
+    },
+    "pick": {
+      "deleted": "삭제된 채널",
+      "deleted_hint": "이 채널은 더 이상 없습니다. 선택을 해제하면 제거됩니다.",
+      "switched_off": "{service}, 꺼짐",
+      "loading": "채널을 불러오는 중…",
+      "none": "아직 알림 채널이 없습니다.",
+      "set_up": "설정 › 연동에서 만드세요",
+      "set_up_admin": "서버 설정을 변경할 수 있는 사람이 설정 › 연동에서 만들 수 있습니다.",
+      "load_failed": "알림 채널을 불러올 수 없습니다."
+    },
+    "rules": {
+      "section": "받는 사람",
+      "emails": "메일 주소",
+      "emails_hint": "주소는 쉼표나 줄바꿈으로 구분하세요. 메일 발송이 설정된 경우에만 메일이 나갑니다.",
+      "smtp_link": "이메일 설정 열기",
+      "email_invalid": "{address}은(는) 올바른 메일 주소가 아닙니다.",
+      "channels": "채널",
+      "channels_hint": "알림은 모든 알림을 받는 채널에도 전달되므로 그 채널은 여기서 고를 필요가 없습니다.",
+      "channels_failed": "규칙은 저장되었지만 채널은 저장되지 않았습니다.",
+      "addresses_one": "주소 {count}개",
+      "addresses_many": "주소 {count}개"
+    },
+    "flow": {
+      "alert_hint": "선택하지 않으면 '워크플로 알림'을 구독하는 모든 채널로 알림이 갑니다.",
+      "message_hint": "선택하지 않으면 '워크플로 메시지'를 구독하는 모든 채널로 메시지가 갑니다.",
+      "alert_message_hint": "메시지가 없으면 알림에 단계 이름이 표시됩니다."
+    },
+    "notify": {
+      "label": "알림 채널",
+      "help_hint": "선택한 각 채널은 메일과 별도로 새 도움 요청마다 메시지를 받습니다.",
+      "chat_hint": "누군가 설정한 시간 동안 답을 기다리면 선택한 각 채널이 메일과 같은 때에 메시지를 받습니다.",
+      "chat_no_effect": "대기 메일이 꺼져 있는 동안에는 효과가 없습니다.",
+      "not_saved": "다른 설정은 저장되었지만 알림 채널은 저장되지 않았습니다.",
+      "none": "없음"
     },
     "ui": {
       "add": "알림 채널 추가",

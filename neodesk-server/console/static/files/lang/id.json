@@ -7625,6 +7625,8 @@
     "prop_message": "Pesan",
     "prop_channel": "Kirim ke",
     "prop_recipient": "Penerima",
+    "prop_severity": "Tingkat keparahan",
+    "prop_channels": "Saluran",
     "prop_workflow_id": "ID workflow",
     "prop_seconds": "Tunggu dalam detik",
     "prop_expression": "Ekspresi filter",
@@ -12011,6 +12013,41 @@
       "unknown_device": "Perangkat tidak dikenal",
       "label_by": "Oleh",
       "label_from": "Dari"
+    },
+    "pick": {
+      "deleted": "Saluran yang dihapus",
+      "deleted_hint": "Saluran ini sudah tidak ada. Hapus centangnya untuk menghapusnya.",
+      "switched_off": "{service}, dimatikan",
+      "loading": "Memuat saluran…",
+      "none": "Belum ada saluran notifikasi.",
+      "set_up": "Siapkan di Pengaturan › Integrasi",
+      "set_up_admin": "Orang yang boleh mengubah pengaturan server dapat menyiapkannya di Pengaturan › Integrasi.",
+      "load_failed": "Saluran notifikasi tidak dapat dimuat."
+    },
+    "rules": {
+      "section": "Penerima",
+      "emails": "Alamat email",
+      "emails_hint": "Pisahkan alamat dengan koma atau baris baru. Email hanya dikirim jika pengiriman email sudah disiapkan.",
+      "smtp_link": "Buka pengaturan email",
+      "email_invalid": "{address} bukan alamat email yang valid.",
+      "channels": "Saluran",
+      "channels_hint": "Peringatan juga dikirim ke setiap saluran yang menerima semua peringatan, jadi saluran itu tidak perlu dipilih di sini.",
+      "channels_failed": "Aturan tersimpan, salurannya tidak.",
+      "addresses_one": "{count} alamat",
+      "addresses_many": "{count} alamat"
+    },
+    "flow": {
+      "alert_hint": "Tanpa pilihan, peringatan dikirim ke setiap saluran yang berlangganan Peringatan alur kerja.",
+      "message_hint": "Tanpa pilihan, pesan dikirim ke setiap saluran yang berlangganan Pesan alur kerja.",
+      "alert_message_hint": "Tanpa pesan, peringatan menyebut nama langkah."
+    },
+    "notify": {
+      "label": "Saluran notifikasi",
+      "help_hint": "Setiap saluran yang dicentang mendapat pesan untuk setiap permintaan bantuan baru, selain email.",
+      "chat_hint": "Setiap saluran yang dicentang mendapat pesan saat seseorang sudah menunggu jawaban selama menit yang diatur, bersamaan dengan email.",
+      "chat_no_effect": "Tidak berpengaruh selama email tunggu dimatikan.",
+      "not_saved": "Pengaturan lain tersimpan, saluran notifikasi tidak.",
+      "none": "tidak ada"
     },
     "ui": {
       "add": "Tambah saluran notifikasi",

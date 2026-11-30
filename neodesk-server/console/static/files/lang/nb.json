@@ -7625,6 +7625,8 @@
     "prop_message": "Melding",
     "prop_channel": "Send til",
     "prop_recipient": "Mottaker",
+    "prop_severity": "Alvorlighetsgrad",
+    "prop_channels": "Kanaler",
     "prop_workflow_id": "Arbeidsflyt-ID",
     "prop_seconds": "Ventetid i sekunder",
     "prop_expression": "Filteruttrykk",
@@ -12011,6 +12013,41 @@
       "unknown_device": "En ukjent enhet",
       "label_by": "Av",
       "label_from": "Fra"
+    },
+    "pick": {
+      "deleted": "Slettet kanal",
+      "deleted_hint": "Denne kanalen finnes ikke lenger. Fjern haken for å fjerne den.",
+      "switched_off": "{service}, slått av",
+      "loading": "Laster inn kanaler …",
+      "none": "Ingen varslingskanaler ennå.",
+      "set_up": "Sett opp en under Innstillinger › Integrasjoner",
+      "set_up_admin": "Den som kan endre serverinnstillingene, kan sette opp en under Innstillinger › Integrasjoner.",
+      "load_failed": "Varslingskanalene kunne ikke lastes inn."
+    },
+    "rules": {
+      "section": "Mottakere",
+      "emails": "E-postadresser",
+      "emails_hint": "Skill adressene med komma eller linjeskift. E-post sendes bare når e-postutsending er satt opp.",
+      "smtp_link": "Åpne e-postinnstillinger",
+      "email_invalid": "{address} er ikke en gyldig e-postadresse.",
+      "channels": "Kanaler",
+      "channels_hint": "Et varsel går også til alle kanaler som tar imot alle varsler, så de trenger du ikke velge her.",
+      "channels_failed": "Regelen er lagret, kanalene dens er ikke.",
+      "addresses_one": "{count} adresse",
+      "addresses_many": "{count} adresser"
+    },
+    "flow": {
+      "alert_hint": "Uten valg går varselet til alle kanaler som abonnerer på Arbeidsflytvarsel.",
+      "message_hint": "Uten valg går meldingen til alle kanaler som abonnerer på Arbeidsflytmelding.",
+      "alert_message_hint": "Uten melding oppgir varselet navnet på trinnet."
+    },
+    "notify": {
+      "label": "Varslingskanaler",
+      "help_hint": "Hver avkrysset kanal får en melding for hver ny hjelpeforespørsel, i tillegg til e-posten.",
+      "chat_hint": "Hver avkrysset kanal får en melding når en person har ventet de angitte minuttene på svar, samtidig med e-posten.",
+      "chat_no_effect": "Har ingen virkning så lenge ventee-posten er slått av.",
+      "not_saved": "De andre innstillingene er lagret, varslingskanalene er ikke.",
+      "none": "ingen"
     },
     "ui": {
       "add": "Legg til varslingskanal",

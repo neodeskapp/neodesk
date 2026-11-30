@@ -7619,6 +7619,8 @@
     "prop_message": "Mensaje",
     "prop_channel": "Enviar a",
     "prop_recipient": "Destinatario",
+    "prop_severity": "Gravedad",
+    "prop_channels": "Canales",
     "prop_workflow_id": "ID del workflow",
     "prop_seconds": "Espera en segundos",
     "prop_expression": "Expresión de filtro",
@@ -12005,6 +12007,41 @@
       "unknown_device": "Un dispositivo desconocido",
       "label_by": "Por",
       "label_from": "De"
+    },
+    "pick": {
+      "deleted": "Canal eliminado",
+      "deleted_hint": "Este canal ya no existe. Desmárcalo para quitarlo.",
+      "switched_off": "{service}, desactivado",
+      "loading": "Cargando canales…",
+      "none": "Aún no hay canales de notificación.",
+      "set_up": "Configura uno en Ajustes › Integraciones",
+      "set_up_admin": "Quien pueda cambiar los ajustes del servidor puede configurar uno en Ajustes › Integraciones.",
+      "load_failed": "No se pudieron cargar los canales de notificación."
+    },
+    "rules": {
+      "section": "Destinatarios",
+      "emails": "Direcciones de correo",
+      "emails_hint": "Separa las direcciones con comas o saltos de línea. El correo solo se envía si el envío de correo está configurado.",
+      "smtp_link": "Abrir ajustes de correo",
+      "email_invalid": "{address} no es una dirección de correo válida.",
+      "channels": "Canales",
+      "channels_hint": "Una alerta también va a todos los canales que reciben todas las alertas, así que no hace falta elegirlos aquí.",
+      "channels_failed": "La regla está guardada, sus canales no.",
+      "addresses_one": "{count} dirección",
+      "addresses_many": "{count} direcciones"
+    },
+    "flow": {
+      "alert_hint": "Sin selección, la alerta va a todos los canales suscritos a Alerta de flujo de trabajo.",
+      "message_hint": "Sin selección, el mensaje va a todos los canales suscritos a Mensaje de flujo de trabajo.",
+      "alert_message_hint": "Sin mensaje, la alerta muestra el nombre del paso."
+    },
+    "notify": {
+      "label": "Canales de notificación",
+      "help_hint": "Cada canal marcado recibe un mensaje por cada nueva solicitud de ayuda, además del correo.",
+      "chat_hint": "Cada canal marcado recibe un mensaje cuando una persona ha esperado los minutos fijados una respuesta, a la vez que el correo.",
+      "chat_no_effect": "No tiene efecto mientras el correo de espera esté desactivado.",
+      "not_saved": "Los demás ajustes están guardados, los canales de notificación no.",
+      "none": "ninguno"
     },
     "ui": {
       "add": "Añadir canal de notificaciones",

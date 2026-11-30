@@ -7932,6 +7932,8 @@
     "prop_message": "Wiadomość",
     "prop_channel": "Wyślij do",
     "prop_recipient": "Odbiorca",
+    "prop_severity": "Ważność",
+    "prop_channels": "Kanały",
     "prop_workflow_id": "ID przepływu pracy",
     "prop_seconds": "Czas oczekiwania w sekundach",
     "prop_expression": "Wyrażenie filtru",
@@ -12005,6 +12007,41 @@
       "unknown_device": "Nieznane urządzenie",
       "label_by": "Przez",
       "label_from": "Od"
+    },
+    "pick": {
+      "deleted": "Usunięty kanał",
+      "deleted_hint": "Ten kanał już nie istnieje. Odznacz go, aby go usunąć.",
+      "switched_off": "{service}, wyłączony",
+      "loading": "Ładowanie kanałów…",
+      "none": "Nie ma jeszcze kanałów powiadomień.",
+      "set_up": "Skonfiguruj go w Ustawienia › Integracje",
+      "set_up_admin": "Osoba, która może zmieniać ustawienia serwera, może go skonfigurować w Ustawienia › Integracje.",
+      "load_failed": "Nie udało się wczytać kanałów powiadomień."
+    },
+    "rules": {
+      "section": "Odbiorcy",
+      "emails": "Adresy e-mail",
+      "emails_hint": "Oddziel adresy przecinkami lub nowymi wierszami. Wiadomość zostanie wysłana tylko wtedy, gdy wysyłanie e-maili jest skonfigurowane.",
+      "smtp_link": "Otwórz ustawienia e-mail",
+      "email_invalid": "{address} nie jest prawidłowym adresem e-mail.",
+      "channels": "Kanały",
+      "channels_hint": "Alert trafia też do każdego kanału, który odbiera wszystkie alerty, więc tych nie trzeba tu wybierać.",
+      "channels_failed": "Reguła jest zapisana, jej kanały nie.",
+      "addresses_one": "{count} adres",
+      "addresses_many": "{count} adresy"
+    },
+    "flow": {
+      "alert_hint": "Bez wyboru alert trafia do każdego kanału, który subskrybuje Alert przepływu pracy.",
+      "message_hint": "Bez wyboru wiadomość trafia do każdego kanału, który subskrybuje Wiadomość przepływu pracy.",
+      "alert_message_hint": "Bez wiadomości alert podaje nazwę kroku."
+    },
+    "notify": {
+      "label": "Kanały powiadomień",
+      "help_hint": "Każdy zaznaczony kanał dostaje wiadomość o każdej nowej prośbie o pomoc, oprócz e-maila.",
+      "chat_hint": "Każdy zaznaczony kanał dostaje wiadomość, gdy ktoś czeka na odpowiedź ustawioną liczbę minut, w tym samym czasie co e-mail.",
+      "chat_no_effect": "Nie działa, dopóki e-mail o oczekiwaniu jest wyłączony.",
+      "not_saved": "Pozostałe ustawienia są zapisane, kanały powiadomień nie.",
+      "none": "brak"
     },
     "ui": {
       "add": "Dodaj kanał powiadomień",

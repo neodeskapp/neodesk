@@ -12,6 +12,9 @@
   in the save bar until Save, the toast names it, each option says what it
   does. That no mail goes out without email sending is said once on the
   group, with its link; nobody to mail is said under the main option.
+  Accounts with server.config also pick the notification channels that
+  get a message for each new help request (they subscribe to
+  help_request.opened); they are saved after the mail options and rules.
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
@@ -23,8 +26,11 @@
 		smtpConfigured,
 		type BillingRules
 	} from '#lib/api/billing.ts';
+	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
+	import { HELP_REQUEST_OPENED, Subscriptions } from '#lib/channels/subscriptions.svelte.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Select from '#lib/ui/Select.svelte';
@@ -36,6 +42,11 @@
 	import { RULE_RANGE, ruleErrors, ruleFormat, ruleLabel, wholeNumber, type RuleKey } from './rules.ts';
 
 	let { open = false, canManage }: { open?: boolean; canManage: boolean } = $props();
+
+	/** The channels for help requests are server settings (server.config), not billing ones */
+	const showChannels = can('server.config');
+	const canChannels = $derived(showChannels && canWrite('server.config'));
+	const subs = new Subscriptions(HELP_REQUEST_OPENED);
 
 	// svelte-ignore state_referenced_locally
 	let isOpen = $state(open);
@@ -51,6 +62,8 @@
 		notify_assigned_operators: boolean;
 		fallback_alert_email: boolean;
 		include_folder_in_subject: boolean;
+		/** The channels subscribed to help_request.opened */
+		channels: string[];
 	} & BillingRules;
 	const RULE_KEYS = [
 		'idle_exclude',
@@ -76,6 +89,7 @@
 			notify_assigned_operators: true,
 			fallback_alert_email: true,
 			include_folder_in_subject: true,
+			channels: [],
 			default_rounding_minutes: 10,
 			require_work_report: false,
 			free_seconds: 0,
@@ -87,6 +101,7 @@
 		},
 		{
 			...Object.fromEntries(KEYS.map((k) => [k, { label: label(k) }])),
+			channels: { label: t('channels.notify.label'), format: (v) => subs.names(v as string[]) },
 			...Object.fromEntries(
 				RULE_KEYS.map((k) => [k, { label: ruleLabel(k), format: (v: unknown) => ruleFormat(k, v) }])
 			)
@@ -102,8 +117,12 @@
 		);
 		loadError = false;
 		try {
-			const [mail, rules] = await Promise.all([getEmailConfig(), getBillingRules()]);
-			draft.load({ ...mail, ...rules });
+			const [mail, rules, channels] = await Promise.all([
+				getEmailConfig(),
+				getBillingRules(),
+				showChannels ? subs.load() : Promise.resolve([])
+			]);
+			draft.load({ ...mail, ...rules, channels });
 			ready = true;
 		} catch {
 			loadError = true;
@@ -166,20 +185,33 @@
 		Object.fromEntries(keys.map((k) => [k, draft.values[k]])) as Pick<Values, K>;
 	const among = (keys: readonly string[], fields: string[]) => fields.some((f) => keys.includes(f));
 
-	/** Saves the mail options and the rules, each only when one of its fields changed */
+	/** Saves the mail options, the rules and the channels, each only when one of its fields changed */
 	async function save(changes: { field: string }[]) {
 		const fields = changes.map((c) => c.field);
 		const mail = among(KEYS, fields);
 		if (mail) await saveEmailConfig(pick(KEYS));
-		if (!among(RULE_KEYS, fields)) return;
+		const saved = (keys: readonly string[]) => fields.filter((f) => keys.includes(f));
+		if (among(RULE_KEYS, fields)) {
+			try {
+				await saveBillingRules(pick(RULE_KEYS));
+			} catch (err) {
+				if (!mail) throw err;
+				const why = err instanceof Error ? err.message : '';
+				throw new PartlySaved(
+					`${tf('commercialization.rules.not_saved', 'The mail options are saved, the billing rules are not.')} ${why}`.trim(),
+					saved(KEYS)
+				);
+			}
+		}
+		if (!fields.includes('channels')) return;
 		try {
-			await saveBillingRules(pick(RULE_KEYS));
+			await subs.save(draft.values.channels);
 		} catch (err) {
-			if (!mail) throw err;
+			if (fields.length === 1) throw err;
 			const why = err instanceof Error ? err.message : '';
 			throw new PartlySaved(
-				`${tf('commercialization.rules.not_saved', 'The mail options are saved, the billing rules are not.')} ${why}`.trim(),
-				fields.filter((f) => (KEYS as readonly string[]).includes(f))
+				`${t('channels.notify.not_saved')} ${why}`.trim(),
+				fields.filter((f) => f !== 'channels')
 			);
 		}
 	}
@@ -363,11 +395,34 @@
 						{@render row('fallback_alert_email')}
 						{@render row('include_folder_in_subject')}
 					{/if}
+					{#if showChannels}
+						<SettingRow
+							id="billing-notif-channels"
+							label={t('channels.notify.label')}
+							help={t('channels.notify.help_hint')}
+							group
+							disabled={!canChannels}
+							changed={draft.isChanged('channels')}
+						>
+							{#snippet control(f)}
+								<ChannelPicker
+									channels={subs.channels}
+									error={subs.error}
+									labelledby={f.labelledby}
+									describedby={f.describedby}
+									disabled={!canChannels}
+									testid="help-request-channels"
+									value={draft.values.channels}
+									onchange={(ids) => draft.set('channels', [...ids])}
+								/>
+							{/snippet}
+						</SettingRow>
+					{/if}
 				</SettingsGroup>
 			{/if}
 		</div>
 	</Disclosure>
-	{#if canManage && ready}
+	{#if (canManage || canChannels) && ready}
 		<ChangesBar
 			{draft}
 			saveLabel={t('commercialization.notifications.save')}
