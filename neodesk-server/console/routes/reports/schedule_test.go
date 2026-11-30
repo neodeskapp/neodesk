@@ -724,3 +724,21 @@ func TestScheduleSaveChecks(t *testing.T) {
 		t.Errorf("%d schedule rows after the report was deleted: %v", left, err)
 	}
 }
+
+// TestScheduleSaveBlamesTheServerForADatabaseError: when the stored
+// schedule can't be read, the save answers 500 without the database's
+// text, not 400 as if the schedule were wrong.
+func TestScheduleSaveBlamesTheServerForADatabaseError(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w, _ := scheduleWorld(t, db, nil, true)
+		admin := w.As("admin")
+		id := savedReport(t, admin, "devices", "Fleet")
+		if _, err := db.Exec(t.Context(), `ALTER TABLE settings RENAME TO settings_away`); err != nil {
+			t.Fatal(err)
+		}
+		got := admin.Do("PUT", "/api/reports/saved/"+strconv.Itoa(id)+"/schedule", dailyAtEight)
+		if got.Status != 500 || strings.Contains(got.Body, "settings") {
+			t.Fatalf("save with the settings unreadable: %d %s", got.Status, got.Body)
+		}
+	})
+}
