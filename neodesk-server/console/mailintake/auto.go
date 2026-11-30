@@ -38,8 +38,13 @@ func Automatic(p *Parsed) string {
 	if h.Get(TicketHeader) != "" {
 		return ReasonOwnMail
 	}
-	// RFC 3834: everything but "no" is automatic
+	// RFC 3834: everything but "no" is automatic. "auto-replied" is an
+	// answer to a mail, such as an out-of-office reply; the rest was sent
+	// on a system's own account.
 	if v := strings.ToLower(strings.TrimSpace(h.Get("Auto-Submitted"))); v != "" && !strings.HasPrefix(v, "no") {
+		if strings.HasPrefix(v, "auto-replied") {
+			return ReasonAutoReply
+		}
 		return ReasonAutoSubmitted
 	}
 	for _, name := range autoHeaders {
