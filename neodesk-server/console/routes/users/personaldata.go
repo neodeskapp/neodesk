@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
+	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/stepup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -292,6 +293,12 @@ func (h *handlers) erasureCounts(ctx context.Context, p person, recs int) (erasu
 		}
 		out.OtherRecords += n
 	}
+	// Device field values it set, which stay set by no one
+	n, err := c.count(ctx, "device_field_values", `updated_by_id = ?`, []string{"updated_by_id"}, p.ID)
+	if err != nil {
+		return out, err
+	}
+	out.OtherRecords += n
 	return out, nil
 }
 
@@ -440,7 +447,7 @@ func (h *handlers) exportPersonalData(w http.ResponseWriter, r *http.Request) {
 	if !h.proven(w, r, t.caller, body.Password, body.Code) {
 		return
 	}
-	zipped, err := h.buildExport(r.Context(), t.person, kit.ActorID(r), h.now())
+	zipped, err := h.buildExport(r.Context(), t.person, fieldroutes.ViewerOf(h.d, r), kit.ActorID(r), h.now())
 	if err != nil {
 		h.serverError(w, r, "Personal data export error:", err)
 		return

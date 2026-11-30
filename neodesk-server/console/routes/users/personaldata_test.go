@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
@@ -462,4 +463,128 @@ func TestErasureRechecksHoldsAtTheErasure(t *testing.T) {
 			})
 		})
 	}
+}
+
+// pdFields gives the person's world device fields with values: a personal
+// text field, a personal choice field of several values and a restricted
+// personal field set by the operator, a field that is no personal data
+// set by the operator, and a value of the personal text field another
+// account set.
+func pdFields(t *testing.T, w *pdWorld) {
+	t.Helper()
+	ctx := context.Background()
+	fields := w.Server.Deps().DeviceFields
+	yes := true
+	create := func(in devicefields.Input) *devicefields.Field {
+		t.Helper()
+		f, err := fields.Create(ctx, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	str := func(s string) *string { return &s }
+	badge := create(devicefields.Input{Key: str("badge"), Label: str("Badge number"), Type: str("text"), Personal: &yes})
+	shifts := create(devicefields.Input{Key: str("shifts"), Label: str("Shifts"), Type: str("choice"), Personal: &yes, Multiple: &yes,
+		Choices: &[]devicefields.ChoiceInput{{Label: "Early"}, {Label: "Late"}}})
+	secret := create(devicefields.Input{Key: str("home_phone"), Label: str("Home phone"), Type: str("text"), Personal: &yes, Restricted: &yes})
+	asset := create(devicefields.Input{Key: str("asset"), Label: str("Asset tag"), Type: str("text")})
+	set := func(f *devicefields.Field, device string, v any, by int64) {
+		t.Helper()
+		p, err := f.Parse(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fields.Write(ctx, []devicefields.Set{{Field: f, DeviceID: device, Value: p}}, by); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(badge, "900100001", "B-1701", pdOperator)
+	set(shifts, "900100001", []any{"Early", "Late"}, pdOperator)
+	set(secret, "900100001", "+49 30 5550123", pdOperator)
+	set(asset, "900100001", "ASSET-4711", pdOperator)
+	set(badge, "900100002", "B-9999", 6)
+}
+
+// The export lists the values the person set of the personal fields the
+// caller sees, with field, device, value as text and time, and counts
+// the others; values of other fields and values others set are not in
+// it.
+func TestPersonalDataExportHasPersonalFieldValues(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newPDWorld(t, routetest.Options{DB: db, Roles: routetest.Overrides{"global_admin": {"user.personal_data": true, "device.fields_restricted": false}}})
+		pdFields(t, w)
+		got := w.As("admin").Do("POST", "/api/users/5/personal-data/export", pdBody(pdPassword, ""))
+		if got.Status != http.StatusOK {
+			t.Fatalf("export: %d %.300s", got.Status, got.Body)
+		}
+		files := unzip(t, got.Body)
+		var listed []map[string]any
+		if err := json.Unmarshal([]byte(files["device-fields.json"]), &listed); err != nil {
+			t.Fatalf("device-fields.json: %v\n%s", err, files["device-fields.json"])
+		}
+		byKey := map[string]map[string]any{}
+		for _, v := range listed {
+			byKey[v["field_key"].(string)] = v
+		}
+		if len(listed) != 3 || len(byKey) != 3 {
+			t.Errorf("values %v, want badge, shifts and home_phone", listed)
+		}
+		if v := byKey["badge"]; v["label"] != "Badge number" || v["device_id"] != "900100001" || v["value"] != "B-1701" || v["updated_ms"].(float64) <= 0 {
+			t.Errorf("badge %v", v)
+		}
+		if v := byKey["shifts"]; v["value"] != "Early; Late" {
+			t.Errorf("shifts %v", v)
+		}
+		if v := byKey["home_phone"]; v["value"] != "+49 30 5550123" {
+			t.Errorf("home_phone %v", v)
+		}
+		all := strings.Join(values(files), "\n")
+		for what, value := range map[string]string{"the field that is no personal data": "ASSET-4711", "another account's value": "B-9999"} {
+			if strings.Contains(all, value) {
+				t.Errorf("the export holds %s", what)
+			}
+		}
+		if !strings.Contains(files["README.txt"], "device-fields.json") {
+			t.Error("README.txt doesn't list device-fields.json")
+		}
+		if !strings.Contains(files["other-records.json"], `"device_field_values"`) || !strings.Contains(files["other-records.json"], `"rows": 4`) {
+			t.Errorf("other-records.json doesn't count the four values:\n%s", files["other-records.json"])
+		}
+
+		// A caller without the restricted fields gets the export without them
+		got = w.As("global_admin").Do("POST", "/api/users/5/personal-data/export", pdBody(pdPassword, ""))
+		if got.Status != http.StatusOK {
+			t.Fatalf("export by the global admin: %d %.300s", got.Status, got.Body)
+		}
+		body := unzip(t, got.Body)["device-fields.json"]
+		if strings.Contains(body, "home_phone") || strings.Contains(body, "5550123") || !strings.Contains(body, "B-1701") {
+			t.Errorf("export by a caller without restricted fields:\n%s", body)
+		}
+	})
+}
+
+// Erasing the account keeps the device field values it set, of every
+// field, set by no one.
+func TestErasureKeepsFieldValuesWithoutTheAccount(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newPDWorld(t, routetest.Options{DB: db})
+		pdFields(t, w)
+		admin := w.As("admin")
+		expectHas(t, "check counts", admin.Do("GET", "/api/users/5/personal-data", ""), 200, `"other_records":5`)
+		got := admin.Do("POST", "/api/users/5/erase", pdBody(pdPassword, "keep"))
+		if got.Status != http.StatusOK {
+			t.Fatalf("erase: %d %s", got.Status, got.Body)
+		}
+		for query, want := range map[string]string{
+			`SELECT CAST(COUNT(*) AS TEXT) FROM device_field_values WHERE updated_by_id = 5`:                                   "0",
+			`SELECT CAST(COUNT(*) AS TEXT) FROM device_field_values WHERE updated_by_id IS NULL AND device_id = '900100001'`:   "4",
+			`SELECT CAST(COUNT(*) AS TEXT) FROM device_field_values WHERE value IN ('B-1701', 'ASSET-4711', '+49 30 5550123')`: "3",
+			`SELECT CAST(COUNT(*) AS TEXT) FROM device_field_values WHERE updated_by_id = 6 AND value = 'B-9999'`:              "1",
+		} {
+			if n := text(t, w.World, query); n != want {
+				t.Errorf("%s: %s, want %s", query, n, want)
+			}
+		}
+	})
 }
