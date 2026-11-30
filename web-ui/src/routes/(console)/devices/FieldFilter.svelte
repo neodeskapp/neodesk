@@ -187,9 +187,10 @@
 		aria-controls={popupId}
 		onclick={() => (open ? close() : void show())}
 	>
-		<span>{t('customfields.list_filter_button')}</span>{#if conditions.length}<span class="summary"
-				>: {conditions.length}</span
-			>{/if}<Icon name="expand_more" class="btn-caret" />
+		<!-- One span: the button spaces its children apart, the count belongs to the word -->
+		<span
+			>{t('customfields.list_filter_button')}{#if conditions.length}: {conditions.length}{/if}</span
+		><Icon name="expand_more" class="btn-caret" />
 	</Button>
 	<div
 		bind:this={popup}
