@@ -6,7 +6,9 @@
   name filters the table) and the devices short of disk space or memory.
 
   Data: GET /api/inventory, every page, on load and on Refresh (the top
-  bar's or the page's). The search runs here on that list.
+  bar's or the page's). The search runs here on that list. The device
+  fields' values (GET /api/device-fields/values) load beside it; the first
+  three of a device show under its name.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -26,6 +28,8 @@
 		type OsFamily
 	} from '#lib/devices-area/inventory.ts';
 	import { joinSentences } from '#lib/devices-area/sentences.ts';
+	import FieldValues from '#lib/devicefields/FieldValues.svelte';
+	import { DeviceFieldValues } from '#lib/devicefields/values.svelte.ts';
 	import { openDeviceAt } from '#lib/devices/panel.svelte.ts';
 	import { formatBytes, formatNumber } from '#lib/i18n/format.ts';
 	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
@@ -52,12 +56,14 @@
 	let loading = $state(false);
 	let loadError = $state<string | null>(null);
 	let inflight: AbortController | null = null;
+	const fieldValues = new DeviceFieldValues();
 
 	async function load(): Promise<void> {
 		inflight?.abort();
 		const ctrl = new AbortController();
 		inflight = ctrl;
 		loading = true;
+		void fieldValues.load(ctrl.signal);
 		try {
 			const out = await listInventory(ctrl.signal);
 			if (inflight !== ctrl) return;
@@ -188,11 +194,14 @@
 	const label = (r: InventoryRow) => rowName(r) || r.device_id;
 </script>
 
-{#snippet deviceCell(r: InventoryRow)}<span class="device"
-		><span class="device-name">{rowName(r) || r.device_id}</span>{#if rowName(r)}<span class="cell-sub mono"
+{#snippet deviceCell(r: InventoryRow)}<div class="device">
+		<span class="device-name">{rowName(r) || r.device_id}</span>{#if rowName(r)}<span class="cell-sub mono"
 				>{r.device_id}</span
-			>{/if}{#if r.os}<span class="cell-sub phone-only">{osText(r)}</span>{/if}</span
-	>{/snippet}
+			>{/if}{#if r.os}<span class="cell-sub phone-only">{osText(r)}</span>{/if}<FieldValues
+			values={fieldValues.of(r.device_id)}
+			max={3}
+		/>
+	</div>{/snippet}
 
 {#snippet osCell(r: InventoryRow)}<Platform platform={r.os ? osText(r) : ''} />{/snippet}
 

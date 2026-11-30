@@ -632,7 +632,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -1433,7 +1433,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -2306,7 +2306,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -2570,6 +2570,16 @@
          "keywords": "branding brand logo name sign-in page download page client app white label",
          "page": "settings:brand",
          "text": "Branding"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Device fields"
         },
         {
          "core": false,
@@ -3270,7 +3280,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -3601,6 +3611,16 @@
          "keywords": "recordings recording storage s3 retention encryption rules",
          "page": "settings:recordings",
          "text": "Recordings"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Device fields"
         }
        ],
        "text": "Settings"
@@ -4320,7 +4340,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -5427,7 +5447,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -5955,6 +5975,16 @@
          "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
          "page": "settings:integrations",
          "text": "Integrations"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Device fields"
         },
         {
          "core": false,
@@ -6706,7 +6736,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -7234,6 +7264,16 @@
          "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
          "page": "settings:integrations",
          "text": "Integrations"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Device fields"
         },
         {
          "core": false,

@@ -98612,6 +98612,221 @@
     "x-permission": "device.fields_edit",
     "x-command": "neodesk device-fields set"
    }
+  },
+  "/api/device-fields/tag-conversion": {
+   "get": {
+    "operationId": "deviceFieldsTagPreview",
+    "summary": "Show which tags name:value could become device fields, with the devices and values",
+    "description": "Tags of the devices the account sees, grouped by name in any letter case. Needs a server-level role with device.fields_edit.",
+    "tags": [
+     "device-fields"
+    ],
+    "responses": {
+     "200": {
+      "description": "The tag groups",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "groups": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/DeviceFieldTagGroup"
+             }
+            },
+            "field_count": {
+             "type": "integer",
+             "description": "How many fields the server has of its own"
+            },
+            "max_fields": {
+             "type": "integer"
+            },
+            "max_text": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "groups"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields tags"
+   },
+   "post": {
+    "operationId": "deviceFieldsFromTags",
+    "summary": "Turn tags name:value into device fields and set each device's value from its tag",
+    "description": "Creates a text field of the whole server per chosen name, with key and label as given or as proposed, and sets each device's value. Everything is checked first; a refusal changes nothing. The tags stay as they are. Writes device_field_created per field and device_field_value_changed per value to the audit log. Needs a server-level role with device.fields_edit.",
+    "tags": [
+     "device-fields"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "The tag name"
+            },
+            "key": {
+             "type": "string",
+             "description": "Left out: the proposed one"
+            },
+            "label": {
+             "type": "string",
+             "description": "Left out: the proposed one"
+            }
+           },
+           "required": [
+            "name"
+           ]
+          }
+         }
+        },
+        "required": [
+         "fields"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The new fields and how many values were set",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "fields": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/DeviceField"
+             }
+            },
+            "values": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "fields",
+            "values"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No names (device_field_bad_body), a name no device has (device_field_tag_not_found) or a key that isn't one (device_field_bad_key)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A device has two values of a name or one too long (device_field_tag_conflict, with count), a key is taken (device_field_key_taken) or the server would have more than 50 fields (device_field_too_many_fields)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields from-tags"
+   }
   }
  },
  "components": {
@@ -110294,6 +110509,123 @@
    },
    "DeviceFieldValue": {
     "description": "A value as JSON gives it: text for text, long text, link, date (2026-12-31) and a single choice (its label); a number; true or false; a list of labels for a choice field that holds several"
+   },
+   "DeviceFieldTagGroup": {
+    "type": "object",
+    "description": "The tags name:value with one name (any letter case) and the text field they would become",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The tag name as most devices write it"
+     },
+     "key": {
+      "type": "string",
+      "description": "The proposed key: no field has it and no other group takes it"
+     },
+     "label": {
+      "type": "string",
+      "description": "The proposed label"
+     },
+     "type": {
+      "type": "string",
+      "const": "text"
+     },
+     "existing_key": {
+      "type": "string",
+      "description": "The key the name would have had, when a field has it already"
+     },
+     "devices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "device_id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "device_id",
+        "values"
+       ]
+      }
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The distinct values, in order"
+     },
+     "conflicts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "device_id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "device_id",
+        "values"
+       ]
+      },
+      "description": "Devices with more than one value; the group can't be converted"
+     },
+     "too_long": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "device_id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "device_id",
+        "values"
+       ]
+      },
+      "description": "Devices whose value is longer than a text field takes; the group can't be converted"
+     }
+    },
+    "required": [
+     "name",
+     "key",
+     "label",
+     "type",
+     "devices",
+     "values",
+     "conflicts",
+     "too_long"
+    ]
    }
   },
   "responses": {

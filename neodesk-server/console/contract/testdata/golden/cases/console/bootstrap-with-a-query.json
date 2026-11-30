@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -1504,7 +1504,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=9ee96eb997790cbd"
+      "stringsUrl": "/api/console/strings/en?v=18d11227c106ffc5"
      },
      "nav": [
       {
@@ -2032,6 +2032,16 @@
          "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
          "page": "settings:integrations",
          "text": "Integrations"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Console",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Device fields"
         },
         {
          "core": false,

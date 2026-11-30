@@ -107,7 +107,7 @@ export function banLine(d: PanelDevice): { key: string; user: string; at: Date |
 
 /* ── Tabs and views ── */
 
-export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | 'actions';
+export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | 'fields' | 'actions';
 export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files';
 
 /**
@@ -124,13 +124,16 @@ export function liveViews(d: PanelDevice, can: Can): LiveView[] {
 
 /**
  * Tabs in order. RDP/VNC targets have no client to report hardware, usage
- * or live data, so they get Overview, Tags and notes, and Actions.
+ * or live data, so they get Overview, Tags and notes, and Actions. Fields
+ * shows when the device has a device field the person sees (hasFields);
+ * RDP/VNC targets have none.
  */
-export function panelTabs(d: PanelDevice, can: Can): PanelTab[] {
+export function panelTabs(d: PanelDevice, can: Can, hasFields = false): PanelTab[] {
 	const tabs: PanelTab[] = ['overview'];
 	if (!d.remote_target) tabs.push('hardware', 'metrics');
 	if (liveViews(d, can).length) tabs.push('live');
 	tabs.push('tags');
+	if (hasFields && !d.remote_target) tabs.push('fields');
 	if (actionCount(panelActions(d, can)) > 0) tabs.push('actions');
 	return tabs;
 }

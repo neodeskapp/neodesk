@@ -31,6 +31,8 @@ export const TAB_TERMS: Readonly<Record<string, string>> = {
 		'recording recordings record video session playback retention s3 minio bucket aufzeichnung aufzeichnungen aufnahme aufbewahrung speicher',
 	integrations:
 		'integrations integrationen webhook webhooks http post callback events ereignisse signature signatur hmac notification channels benachrichtigung kanäle slack teams discord ntfy gotify pushover',
+	'device-fields':
+		'device fields custom fields customer contract warranty asset number inventory tags gerätefelder felder eigene felder kunde vertrag garantie inventarnummer',
 	'server-config-files': 'server advanced erweitert expert config konfiguration dateien',
 	'audit-forwarding': 'audit log protokoll siem syslog weiterleitung forwarding',
 	policies: 'policy policies organization richtlinie richtlinien organisation',

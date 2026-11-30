@@ -30,7 +30,14 @@ export type IndexRow = readonly [
 	label: string,
 	section: string,
 	hints: readonly string[],
-	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'device.password_set' | 'super_admin'
+	need:
+		| ''
+		| 'server.config'
+		| 'branding.edit'
+		| 'recording.manage'
+		| 'device.password_set'
+		| 'device.fields_edit'
+		| 'super_admin'
 ];
 
 /** Roles and permissions: the role picker, New role, the views and one row per permission */
@@ -2030,6 +2037,30 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
 	[
+		'device-fields',
+		'device-fields-server',
+		'customfields.server_title',
+		'',
+		['customfields.server_desc', 'customfields.tab_desc'],
+		'device.fields_edit'
+	],
+	[
+		'device-fields',
+		'device-fields-server-add',
+		'customfields.add',
+		'customfields.server_title',
+		['customfields.none'],
+		'device.fields_edit'
+	],
+	[
+		'device-fields',
+		'device-fields-tags',
+		'customfields.tags_button',
+		'customfields.server_title',
+		['customfields.tags_desc'],
+		'device.fields_edit'
+	],
+	[
 		'integrations',
 		'channels-add',
 		'channels.ui.add',
@@ -2096,6 +2127,7 @@ export const TAB_IDS: Readonly<Record<string, string>> = {
 	recordings:
 		'rec-cap rec-check rec-encrypt rec-folder rec-rule-add rec-rules-list rec-rules-section rec-s3 rec-s3-access-key rec-s3-bucket rec-s3-endpoint rec-s3-path-style rec-s3-prefix rec-s3-region rec-s3-secret rec-storage-kind rec-storage-section rec-usage rec-warn',
 	integrations: 'channels-add channels-section integrations-notice webhooks-add webhooks-section',
+	'device-fields': 'device-fields-server device-fields-server-add device-fields-tags',
 	permissions: PERMISSION_ROWS.map((r) => r[1]).join(' '),
 	'server-config-files':
 		'advanced-config-file-list advanced-config-meta advanced-config-path advanced-config-placeholder advanced-config-reload advanced-config-restart advanced-config-restart-hint advanced-config-save advanced-config-textarea advanced-config-toolbar advanced-files-label advanced-restart-desc advanced-restart-title advanced-config advanced-config-title advanced-restart-zone'

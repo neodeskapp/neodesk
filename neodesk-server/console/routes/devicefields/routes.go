@@ -7,6 +7,8 @@
 //	PUT    /api/device-fields/order        the order of the server's or an organization's fields
 //	GET    /api/device-fields/values       values of devices: a selection, or a filter
 //	POST   /api/device-fields/bulk         set or clear one field on many devices
+//	GET    /api/device-fields/tag-conversion  tags name:value as fields: a preview (tags.go)
+//	POST   /api/device-fields/tag-conversion  create the chosen fields from tags
 //	GET    /api/device-fields/{id}         one field, with how many devices have a value
 //	PATCH  /api/device-fields/{id}         change a field
 //	DELETE /api/device-fields/{id}         delete a field and its values (?confirm=true when devices have one)
@@ -53,6 +55,8 @@ func Register(d *kit.Deps) {
 	r.Post("/api/device-fields", h.create, d.RequireAuth, edit)
 	r.Put("/api/device-fields/order", h.reorder, d.RequireAuth, edit)
 	r.Get("/api/device-fields/values", h.values, d.RequireAuth, view)
+	r.Get("/api/device-fields/tag-conversion", h.tagPreview, d.RequireAuth, edit)
+	r.Post("/api/device-fields/tag-conversion", h.tagConvert, d.RequireAuth, edit)
 	r.Post("/api/device-fields/bulk", h.bulk, d.RequireAuth, edit)
 	r.Get("/api/device-fields/{id}", h.get, d.RequireAuth, view)
 	r.Patch("/api/device-fields/{id}", h.update, d.RequireAuth, edit)

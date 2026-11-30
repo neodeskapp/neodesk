@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=9155bda6d758f7c7"
+      "stringsUrl": "/api/console/strings/ar?v=53502105ebc3fbd0"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=9155bda6d758f7c7"
+      "stringsUrl": "/api/console/strings/ar?v=53502105ebc3fbd0"
      },
      "nav": [
       {
@@ -2001,6 +2001,16 @@
          "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
          "page": "settings:integrations",
          "text": "التكاملات"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "وحدة التحكم",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "حقول الأجهزة"
         },
         {
          "core": false,
