@@ -98827,6 +98827,402 @@
     "x-permission": "device.fields_edit",
     "x-command": "neodesk device-fields from-tags"
    }
+  },
+  "/api/automation/rules/{id}/pause": {
+   "post": {
+    "operationId": "automationRulePause",
+    "summary": "Pause an alert rule until a time",
+    "description": "It raises no alert until then, and turns itself back on at that time with the audit entry alert_rule_resumed_automatically. Writes alert_rule_paused.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SnoozeBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The pause",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "snooze": {
+           "$ref": "#/components/schemas/Snooze"
+          }
+         },
+         "required": [
+          "success",
+          "snooze"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No time in the next 366 days",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-pause"
+   },
+   "delete": {
+    "operationId": "automationRuleResume",
+    "summary": "End the pause of an alert rule now",
+    "description": "Writes alert_rule_resumed to the audit log.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutomationSuccess"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The rule is not paused",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-resume"
+   }
+  },
+  "/api/automation/rules/{id}/mute": {
+   "post": {
+    "operationId": "automationRuleMute",
+    "summary": "Mute an alert rule for one device until a time",
+    "description": "Writes alert_rule_muted_for_device to the audit log.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/SnoozeBody"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "device_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "device_id"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The mute",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "snooze": {
+           "$ref": "#/components/schemas/Snooze"
+          }
+         },
+         "required": [
+          "success",
+          "snooze"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No device, or no time in the next 366 days",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-mute"
+   },
+   "delete": {
+    "operationId": "automationRuleUnmute",
+    "summary": "End the mute of an alert rule for one device now",
+    "description": "Writes alert_rule_unmuted_for_device to the audit log.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     },
+     {
+      "name": "device_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutomationSuccess"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The rule is not muted for the device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-unmute"
+   }
+  },
+  "/api/automation/snoozes": {
+   "get": {
+    "operationId": "automationSnoozes",
+    "summary": "List the paused and muted alert rules",
+    "description": "The ones that end first first.",
+    "tags": [
+     "automation"
+    ],
+    "responses": {
+     "200": {
+      "description": "The pauses and mutes",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "snoozes": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Snooze"
+           }
+          },
+          "total": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "success",
+          "snoozes"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk automation snoozes"
+   }
   }
  },
  "components": {
@@ -110626,6 +111022,52 @@
      "conflicts",
      "too_long"
     ]
+   },
+   "Snooze": {
+    "type": "object",
+    "description": "An alert rule paused until a time (device_id empty) or muted for one device.",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "rule_id": {
+      "type": "integer"
+     },
+     "device_id": {
+      "type": "string"
+     },
+     "until_ms": {
+      "type": "integer"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "created_ms": {
+      "type": "integer"
+     },
+     "rule_name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "rule_id",
+     "device_id",
+     "until_ms"
+    ]
+   },
+   "SnoozeBody": {
+    "type": "object",
+    "description": "Until when: until_ms, or minutes from now. At most 366 days.",
+    "properties": {
+     "until_ms": {
+      "type": "integer"
+     },
+     "minutes": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
    }
   },
   "responses": {
