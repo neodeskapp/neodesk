@@ -92,9 +92,10 @@ func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
 	Refuse(h.d, w, r, err)
 }
 
-// Refuse answers a refusal of console/devicefields with its code and the
-// text of customfields.err_<code> in the request's language, the English
-// text when the language has none; any other error is a server error.
+// Refuse answers an error of the package as the device field routes do:
+// a refusal with its code (device_field_<code>) and the text of
+// customfields.err_<code> in the request's language, any other error as
+// a server error. Other route groups that check device fields use it.
 func Refuse(d *kit.Deps, w http.ResponseWriter, r *http.Request, err error) {
 	if ref := devicefields.IsRefusal(err); ref != nil {
 		key := "customfields.err_" + ref.Code
