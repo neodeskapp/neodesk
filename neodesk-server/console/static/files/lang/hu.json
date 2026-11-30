@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Riasztási szabály némítva egy eszköznél",
     "action_alert_rule_unmuted_for_device": "Riasztási szabály némítása feloldva egy eszköznél",
     "action_alert_rule_unmuted_automatically": "Riasztási szabály némítása lejárt egy eszköznél",
+    "action_alert_rule_quiet_hours_set": "Riasztási szabály csendes órái beállítva",
+    "action_alert_rule_quiet_hours_removed": "Riasztási szabály csendes órái törölve",
     "action_device_field_created": "Eszközmező létrehozva",
     "action_device_field_changed": "Eszközmező módosítva",
     "action_device_field_deleted": "Eszközmező törölve",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Bejelentkezés elutasítva: zárolva",
       "signin_locked_out": "Zárolva sikertelen bejelentkezések után",
       "signin_second_factor_required": "A bejelentkezés a második faktorra vár",
-      "signin_second_factor_failed": "Második faktor elutasítva"
+      "signin_second_factor_failed": "Második faktor elutasítva",
+      "alert_summary": "Csendes órák vége: {subject}"
     },
     "pick": {
       "deleted": "Törölt csatorna",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Perc",
     "default_name": "Karbantartás",
     "start_button": "Indítás",
+    "summary_mail": {
+      "subject": "{server}: {count} riasztás a(z) {rule} szabálytól a csendes órákban",
+      "preheader": "A(z) {rule} riasztási szabály {count} riasztást rögzített a csendes órákban.",
+      "heading": "A(z) {rule} csendes órái véget értek",
+      "lead": "A csendes órákban a(z) {rule} riasztási szabály elküldés nélkül rögzítette ezeket a riasztásokat.",
+      "more": "És még {count}. A konzol mindet mutatja."
+    },
+    "event_alert_summary": "A csendes órák összefoglalója",
     "rule_paused_until_by": "Szüneteltetve eddig: {time}, {name} által",
     "rule_paused_until": "Szüneteltetve eddig: {time}",
     "rule_muted_one": "Némítva 1 eszköznél",

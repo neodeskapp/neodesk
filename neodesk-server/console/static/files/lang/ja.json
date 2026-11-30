@@ -2821,6 +2821,8 @@
     "action_alert_rule_muted_for_device": "デバイスのアラートルールをミュートしました",
     "action_alert_rule_unmuted_for_device": "デバイスのアラートルールのミュートを解除しました",
     "action_alert_rule_unmuted_automatically": "デバイスのアラートルールのミュートが終了しました",
+    "action_alert_rule_quiet_hours_set": "アラートルールの静音時間を設定しました",
+    "action_alert_rule_quiet_hours_removed": "アラートルールの静音時間を削除しました",
     "action_device_field_created": "デバイスフィールドを作成しました",
     "action_device_field_changed": "デバイスフィールドを変更しました",
     "action_device_field_deleted": "デバイスフィールドを削除しました",
@@ -12481,7 +12483,8 @@
       "signin_blocked": "サインイン拒否: ロック中",
       "signin_locked_out": "サインイン失敗が続いたためロックされました",
       "signin_second_factor_required": "サインインは2段階目を待っています",
-      "signin_second_factor_failed": "2段階目が拒否されました"
+      "signin_second_factor_failed": "2段階目が拒否されました",
+      "alert_summary": "静音時間終了: {subject}"
     },
     "pick": {
       "deleted": "削除されたチャンネル",
@@ -12847,6 +12850,14 @@
     "custom_minutes": "分",
     "default_name": "メンテナンス",
     "start_button": "開始",
+    "summary_mail": {
+      "subject": "{server}: 静音時間中の {rule} のアラート {count} 件",
+      "preheader": "アラートルール {rule} は静音時間中に {count} 件のアラートを記録しました。",
+      "heading": "{rule} の静音時間が終わりました",
+      "lead": "静音時間中、アラートルール {rule} はこれらのアラートを送信せずに記録しました。",
+      "more": "ほか {count} 件。すべてコンソールに表示されます。"
+    },
+    "event_alert_summary": "静音時間のまとめ",
     "rule_paused_until_by": "{name} が {time} まで一時停止",
     "rule_paused_until": "{time} まで一時停止中",
     "rule_muted_one": "1 台のデバイスでミュート中",

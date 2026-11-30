@@ -2821,6 +2821,8 @@
     "action_alert_rule_muted_for_device": "Regla de alerta silenciada para un dispositivo",
     "action_alert_rule_unmuted_for_device": "Silencio de la regla de alerta quitado para un dispositivo",
     "action_alert_rule_unmuted_automatically": "Silencio de la regla de alerta vencido para un dispositivo",
+    "action_alert_rule_quiet_hours_set": "Horas de silencio de una regla de alerta definidas",
+    "action_alert_rule_quiet_hours_removed": "Horas de silencio de una regla de alerta eliminadas",
     "action_device_field_created": "Campo de dispositivo creado",
     "action_device_field_changed": "Campo de dispositivo cambiado",
     "action_device_field_deleted": "Campo de dispositivo eliminado",
@@ -12481,7 +12483,8 @@
       "signin_blocked": "Inicio de sesión rechazado: bloqueado",
       "signin_locked_out": "Bloqueado tras inicios de sesión fallidos",
       "signin_second_factor_required": "Inicio de sesión a la espera del segundo factor",
-      "signin_second_factor_failed": "Segundo factor rechazado"
+      "signin_second_factor_failed": "Segundo factor rechazado",
+      "alert_summary": "Horas de silencio terminadas: {subject}"
     },
     "pick": {
       "deleted": "Canal eliminado",
@@ -12847,6 +12850,14 @@
     "custom_minutes": "Minutos",
     "default_name": "Mantenimiento",
     "start_button": "Iniciar",
+    "summary_mail": {
+      "subject": "{server}: {count} alertas de {rule} en sus horas de silencio",
+      "preheader": "La regla de alerta {rule} registró {count} alertas durante sus horas de silencio.",
+      "heading": "Las horas de silencio de {rule} han terminado",
+      "lead": "Durante sus horas de silencio, la regla de alerta {rule} registró estas alertas sin enviarlas.",
+      "more": "Y {count} más. La consola las muestra todas."
+    },
+    "event_alert_summary": "Resumen de las horas de silencio",
     "rule_paused_until_by": "En pausa hasta {time} por {name}",
     "rule_paused_until": "En pausa hasta {time}",
     "rule_muted_one": "Silenciada para 1 dispositivo",

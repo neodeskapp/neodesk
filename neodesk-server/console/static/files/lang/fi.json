@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Hälytyssääntö mykistetty laitteelta",
     "action_alert_rule_unmuted_for_device": "Hälytyssäännön mykistys poistettu laitteelta",
     "action_alert_rule_unmuted_automatically": "Hälytyssäännön mykistys päättyi laitteelta",
+    "action_alert_rule_quiet_hours_set": "Hälytyssäännön hiljaiset tunnit asetettu",
+    "action_alert_rule_quiet_hours_removed": "Hälytyssäännön hiljaiset tunnit poistettu",
     "action_device_field_created": "Laitekenttä luotu",
     "action_device_field_changed": "Laitekenttää muutettu",
     "action_device_field_deleted": "Laitekenttä poistettu",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Kirjautuminen estetty: lukittu",
       "signin_locked_out": "Lukittu epäonnistuneiden kirjautumisten jälkeen",
       "signin_second_factor_required": "Kirjautuminen odottaa toista vaihetta",
-      "signin_second_factor_failed": "Toinen vaihe hylätty"
+      "signin_second_factor_failed": "Toinen vaihe hylätty",
+      "alert_summary": "Hiljaiset tunnit ohi: {subject}"
     },
     "pick": {
       "deleted": "Poistettu kanava",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Minuutit",
     "default_name": "Huolto",
     "start_button": "Aloita",
+    "summary_mail": {
+      "subject": "{server}: {count} hälytystä säännöstä {rule} hiljaisina tunteina",
+      "preheader": "Hälytyssääntö {rule} kirjasi {count} hälytystä hiljaisten tuntien aikana.",
+      "heading": "Säännön {rule} hiljaiset tunnit ovat ohi",
+      "lead": "Hiljaisten tuntien aikana hälytyssääntö {rule} kirjasi nämä hälytykset lähettämättä niitä.",
+      "more": "Ja {count} lisää. Konsoli näyttää ne kaikki."
+    },
+    "event_alert_summary": "Hiljaisten tuntien yhteenveto",
     "rule_paused_until_by": "Keskeytetty {time} asti, keskeyttäjä {name}",
     "rule_paused_until": "Keskeytetty {time} asti",
     "rule_muted_one": "Mykistetty 1 laitteelle",

@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Advarselsregel slået fra for en enhed",
     "action_alert_rule_unmuted_for_device": "Advarselsregel slået til igen for en enhed",
     "action_alert_rule_unmuted_automatically": "Advarselsregel for en enhed slog sig selv til igen",
+    "action_alert_rule_quiet_hours_set": "Stille timer for en advarselsregel indstillet",
+    "action_alert_rule_quiet_hours_removed": "Stille timer for en advarselsregel fjernet",
     "action_device_field_created": "Enhedsfelt oprettet",
     "action_device_field_changed": "Enhedsfelt ændret",
     "action_device_field_deleted": "Enhedsfelt slettet",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Login afvist: låst",
       "signin_locked_out": "Låst efter mislykkede login",
       "signin_second_factor_required": "Login venter på den anden faktor",
-      "signin_second_factor_failed": "Anden faktor afvist"
+      "signin_second_factor_failed": "Anden faktor afvist",
+      "alert_summary": "Stille timer forbi: {subject}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Minutter",
     "default_name": "Vedligeholdelse",
     "start_button": "Start",
+    "summary_mail": {
+      "subject": "{server}: {count} advarsler fra {rule} i de stille timer",
+      "preheader": "Advarselsreglen {rule} registrerede {count} advarsler i de stille timer.",
+      "heading": "De stille timer for {rule} er forbi",
+      "lead": "I de stille timer registrerede advarselsreglen {rule} disse advarsler uden at sende dem.",
+      "more": "Og {count} mere. Konsollen viser dem alle."
+    },
+    "event_alert_summary": "Opsummering af stille timer",
     "rule_paused_until_by": "Sat på pause til {time} af {name}",
     "rule_paused_until": "Sat på pause til {time}",
     "rule_muted_one": "Lydløs for 1 enhed",

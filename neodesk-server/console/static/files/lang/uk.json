@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Правило сповіщень вимкнено для пристрою",
     "action_alert_rule_unmuted_for_device": "Правило сповіщень знову ввімкнено для пристрою",
     "action_alert_rule_unmuted_automatically": "Вимкнення правила сповіщень для пристрою завершилося",
+    "action_alert_rule_quiet_hours_set": "Тихі години правила сповіщень налаштовано",
+    "action_alert_rule_quiet_hours_removed": "Тихі години правила сповіщень видалено",
     "action_device_field_created": "Поле пристрою створено",
     "action_device_field_changed": "Поле пристрою змінено",
     "action_device_field_deleted": "Поле пристрою видалено",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Вхід відхилено: заблоковано",
       "signin_locked_out": "Заблоковано після невдалих входів",
       "signin_second_factor_required": "Вхід очікує другого фактора",
-      "signin_second_factor_failed": "Другий фактор відхилено"
+      "signin_second_factor_failed": "Другий фактор відхилено",
+      "alert_summary": "Тихі години закінчилися: {subject}"
     },
     "pick": {
       "deleted": "Видалений канал",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Хвилини",
     "default_name": "Обслуговування",
     "start_button": "Почати",
+    "summary_mail": {
+      "subject": "{server}: {count} сповіщень правила {rule} у тихі години",
+      "preheader": "Правило сповіщень {rule} записало {count} сповіщень у тихі години.",
+      "heading": "Тихі години правила {rule} закінчилися",
+      "lead": "Протягом тихих годин правило сповіщень {rule} записало ці сповіщення, не надсилаючи їх.",
+      "more": "І ще {count}. У консолі видно всі."
+    },
+    "event_alert_summary": "Підсумок тихих годин",
     "rule_paused_until_by": "Призупинено до {time}, {name}",
     "rule_paused_until": "Призупинено до {time}",
     "rule_muted_one": "Вимкнено сповіщення для 1 пристрою",

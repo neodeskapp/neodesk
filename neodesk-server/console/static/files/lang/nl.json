@@ -2821,6 +2821,8 @@
     "action_alert_rule_muted_for_device": "Waarschuwingsregel gedempt voor een apparaat",
     "action_alert_rule_unmuted_for_device": "Demping van waarschuwingsregel opgeheven voor een apparaat",
     "action_alert_rule_unmuted_automatically": "Demping van waarschuwingsregel verlopen voor een apparaat",
+    "action_alert_rule_quiet_hours_set": "Stille uren van een waarschuwingsregel ingesteld",
+    "action_alert_rule_quiet_hours_removed": "Stille uren van een waarschuwingsregel verwijderd",
     "action_device_field_created": "Apparaatveld aangemaakt",
     "action_device_field_changed": "Apparaatveld gewijzigd",
     "action_device_field_deleted": "Apparaatveld verwijderd",
@@ -12481,7 +12483,8 @@
       "signin_blocked": "Aanmelding geweigerd: geblokkeerd",
       "signin_locked_out": "Geblokkeerd na mislukte aanmeldingen",
       "signin_second_factor_required": "Aanmelding wacht op de tweede factor",
-      "signin_second_factor_failed": "Tweede factor geweigerd"
+      "signin_second_factor_failed": "Tweede factor geweigerd",
+      "alert_summary": "Stille uren voorbij: {subject}"
     },
     "pick": {
       "deleted": "Verwijderd kanaal",
@@ -12847,6 +12850,14 @@
     "custom_minutes": "Minuten",
     "default_name": "Onderhoud",
     "start_button": "Starten",
+    "summary_mail": {
+      "subject": "{server}: {count} waarschuwingen van {rule} in de stille uren",
+      "preheader": "De waarschuwingsregel {rule} heeft tijdens de stille uren {count} waarschuwingen vastgelegd.",
+      "heading": "De stille uren van {rule} zijn voorbij",
+      "lead": "Tijdens de stille uren heeft de waarschuwingsregel {rule} deze waarschuwingen vastgelegd zonder ze te versturen.",
+      "more": "En nog {count}. De console toont ze allemaal."
+    },
+    "event_alert_summary": "Samenvatting van de stille uren",
     "rule_paused_until_by": "Gepauzeerd tot {time} door {name}",
     "rule_paused_until": "Gepauzeerd tot {time}",
     "rule_muted_one": "Gedempt voor 1 apparaat",

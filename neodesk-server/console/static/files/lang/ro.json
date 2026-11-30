@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Regulă de alertă dezactivată pentru un dispozitiv",
     "action_alert_rule_unmuted_for_device": "Regulă de alertă reactivată pentru un dispozitiv",
     "action_alert_rule_unmuted_automatically": "Dezactivarea regulii de alertă pentru un dispozitiv a expirat",
+    "action_alert_rule_quiet_hours_set": "Ore de liniște setate pentru o regulă de alertă",
+    "action_alert_rule_quiet_hours_removed": "Ore de liniște eliminate pentru o regulă de alertă",
     "action_device_field_created": "Câmp de dispozitiv creat",
     "action_device_field_changed": "Câmp de dispozitiv modificat",
     "action_device_field_deleted": "Câmp de dispozitiv șters",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Autentificare refuzată: blocat",
       "signin_locked_out": "Blocat după autentificări eșuate",
       "signin_second_factor_required": "Autentificarea așteaptă al doilea factor",
-      "signin_second_factor_failed": "Al doilea factor refuzat"
+      "signin_second_factor_failed": "Al doilea factor refuzat",
+      "alert_summary": "Orele de liniște s-au încheiat: {subject}"
     },
     "pick": {
       "deleted": "Canal șters",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Minute",
     "default_name": "Mentenanță",
     "start_button": "Porniți",
+    "summary_mail": {
+      "subject": "{server}: {count} alerte de la {rule} în orele de liniște",
+      "preheader": "Regula de alertă {rule} a înregistrat {count} alerte în orele de liniște.",
+      "heading": "Orele de liniște ale {rule} s-au încheiat",
+      "lead": "În orele de liniște, regula de alertă {rule} a înregistrat aceste alerte fără să le trimită.",
+      "more": "Și încă {count}. Consola le afișează pe toate."
+    },
+    "event_alert_summary": "Rezumatul orelor de liniște",
     "rule_paused_until_by": "Pusă pe pauză până la {time} de {name}",
     "rule_paused_until": "Pusă pe pauză până la {time}",
     "rule_muted_one": "Silențioasă pentru 1 dispozitiv",

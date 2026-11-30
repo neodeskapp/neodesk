@@ -4,12 +4,16 @@ import (
 	"context"
 	"net/http"
 	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/billingclock"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 )
 
@@ -102,6 +106,34 @@ func (s *Server) newMaintenance(api *goapi.Client, lease func() bool) *maintenan
 		},
 		Logger: d.Log.Child("Maintenance"),
 		Lease:  lease,
+		Summary: func(ctx context.Context, sum *maintenance.Summary) {
+			s.sendQuietSummary(ctx, sum)
+		},
+	})
+}
+
+// sendQuietSummary mails the summary of a rule's quiet hours to its
+// recipients and hands it to its channels as alert.summary.
+func (s *Server) sendQuietSummary(ctx context.Context, sum *maintenance.Summary) {
+	d := s.deps
+	items := make([]mail.AlertSummaryItem, 0, len(sum.Items))
+	var lines []string
+	for _, it := range sum.Items {
+		items = append(items, mail.AlertSummaryItem{DeviceID: it.DeviceID, Severity: it.Severity, Message: it.Message, TriggeredAt: it.TriggeredAt})
+		lines = append(lines, it.Message)
+	}
+	if d.Mail != nil {
+		if _, err := d.Mail.SendAlertSummary(ctx, mail.AlertSummary{RuleName: sum.RuleName, NotifyEmails: sum.NotifyEmails, Items: items}); err != nil {
+			d.Log.Child("Maintenance").Error("Quiet hours summary mail failed:", err)
+		}
+	}
+	if len(lines) > 20 {
+		lines = append(lines[:20], "…")
+	}
+	d.Integrations.Emit(ctx, integrations.Event{
+		Type: integrations.AlertSummary, Subject: sum.RuleName, Link: integrations.AlertsLink(),
+		Data: map[string]any{"rule_id": strconv.FormatInt(sum.RuleID, 10), "rule_name": sum.RuleName,
+			"count": len(sum.Items), "alerts": sum.Items, "text": strings.Join(lines, "\n")},
 	})
 }
 

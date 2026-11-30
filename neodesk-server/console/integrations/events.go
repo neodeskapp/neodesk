@@ -11,8 +11,11 @@ type Type string
 
 // The events integrations can receive.
 const (
-	AlertRaised          Type = "alert.raised"
-	AlertAcknowledged    Type = "alert.acknowledged"
+	AlertRaised       Type = "alert.raised"
+	AlertAcknowledged Type = "alert.acknowledged"
+	// AlertSummary is what an alert rule recorded in its quiet hours, in
+	// one event when they end; it goes to the rule's channels.
+	AlertSummary         Type = "alert.summary"
 	DeviceOnline         Type = "device.online"
 	DeviceOffline        Type = "device.offline"
 	DeviceDeleted        Type = "device.deleted"
@@ -61,6 +64,7 @@ var Types = []Type{
 	AuditEntry,
 	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
 	SignInSecondFactorRequired, SignInSecondFactorFailed,
+	AlertSummary,
 }
 
 // KnownType reports whether t is one of Types.

@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Varslingsregel dempet for en enhet",
     "action_alert_rule_unmuted_for_device": "Demping av varslingsregel opphevet for en enhet",
     "action_alert_rule_unmuted_automatically": "Demping av varslingsregel for en enhet utløp",
+    "action_alert_rule_quiet_hours_set": "Stille timer for en varslingsregel satt",
+    "action_alert_rule_quiet_hours_removed": "Stille timer for en varslingsregel fjernet",
     "action_device_field_created": "Enhetsfelt opprettet",
     "action_device_field_changed": "Enhetsfelt endret",
     "action_device_field_deleted": "Enhetsfelt slettet",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Pålogging avvist: låst",
       "signin_locked_out": "Låst etter mislykkede pålogginger",
       "signin_second_factor_required": "Pålogging venter på den andre faktoren",
-      "signin_second_factor_failed": "Andre faktor avvist"
+      "signin_second_factor_failed": "Andre faktor avvist",
+      "alert_summary": "Stille timer over: {subject}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Minutter",
     "default_name": "Vedlikehold",
     "start_button": "Start",
+    "summary_mail": {
+      "subject": "{server}: {count} varsler fra {rule} i de stille timene",
+      "preheader": "Varslingsregelen {rule} registrerte {count} varsler i de stille timene.",
+      "heading": "De stille timene for {rule} er over",
+      "lead": "I de stille timene registrerte varslingsregelen {rule} disse varslene uten å sende dem.",
+      "more": "Og {count} til. Konsollen viser alle."
+    },
+    "event_alert_summary": "Sammendrag av stille timer",
     "rule_paused_until_by": "Satt på pause til {time} av {name}",
     "rule_paused_until": "Satt på pause til {time}",
     "rule_muted_one": "Dempet for 1 enhet",

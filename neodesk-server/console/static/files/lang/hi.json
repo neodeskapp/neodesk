@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "किसी डिवाइस के लिए अलर्ट नियम म्यूट किया गया",
     "action_alert_rule_unmuted_for_device": "किसी डिवाइस के लिए अलर्ट नियम का म्यूट हटाया गया",
     "action_alert_rule_unmuted_automatically": "किसी डिवाइस के लिए अलर्ट नियम का म्यूट समाप्त हुआ",
+    "action_alert_rule_quiet_hours_set": "अलर्ट नियम का शांत समय तय किया गया",
+    "action_alert_rule_quiet_hours_removed": "अलर्ट नियम का शांत समय हटाया गया",
     "action_device_field_created": "डिवाइस फ़ील्ड बनाया गया",
     "action_device_field_changed": "डिवाइस फ़ील्ड बदला गया",
     "action_device_field_deleted": "डिवाइस फ़ील्ड हटाया गया",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "साइन-इन अस्वीकृत: लॉक है",
       "signin_locked_out": "विफल साइन-इन के बाद लॉक किया गया",
       "signin_second_factor_required": "साइन-इन दूसरे फ़ैक्टर की प्रतीक्षा में",
-      "signin_second_factor_failed": "दूसरा फ़ैक्टर अस्वीकृत"
+      "signin_second_factor_failed": "दूसरा फ़ैक्टर अस्वीकृत",
+      "alert_summary": "शांत समय खत्म: {subject}"
     },
     "pick": {
       "deleted": "हटाया गया चैनल",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "मिनट",
     "default_name": "रखरखाव",
     "start_button": "शुरू करें",
+    "summary_mail": {
+      "subject": "{server}: शांत समय में {rule} के {count} अलर्ट",
+      "preheader": "अलर्ट नियम {rule} ने शांत समय में {count} अलर्ट दर्ज किए।",
+      "heading": "{rule} का शांत समय खत्म हुआ",
+      "lead": "शांत समय के दौरान अलर्ट नियम {rule} ने ये अलर्ट बिना भेजे दर्ज किए।",
+      "more": "और {count} अन्य। कंसोल में सभी दिखते हैं।"
+    },
+    "event_alert_summary": "शांत समय का सारांश",
     "rule_paused_until_by": "{name} द्वारा {time} तक रोका गया",
     "rule_paused_until": "{time} तक रोका गया",
     "rule_muted_one": "1 डिवाइस के लिए म्यूट",

@@ -1,0 +1,28 @@
+package mail
+
+import (
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// The summary of quiet hours is one mail listing every alert, up to 50,
+// with the rest counted.
+func TestAlertSummaryMailListsTheAlerts(t *testing.T) {
+	w := (&Service{}).words()
+	sum := AlertSummary{RuleName: "Offline", NotifyEmails: "ops@example.org"}
+	for i := 0; i < 52; i++ {
+		sum.Items = append(sum.Items, AlertSummaryItem{DeviceID: "PC" + strconv.Itoa(i), Severity: "warning", Message: "Offline: offline_duration = 900", TriggeredAt: "2026-12-01T23:00:00Z"})
+	}
+	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Base: "https://desk.example.org", Zone: time.UTC})
+	if m.Subject != "Fernhill: 52 alerts of Offline in its quiet hours" {
+		t.Errorf("subject %q", m.Subject)
+	}
+	if len(m.Details) != 51 || !strings.Contains(m.Details[0], "PC0 (Warning): Offline") || m.Details[50] != "And 2 more. The console lists them all." {
+		t.Errorf("details %d, first %q, last %q", len(m.Details), m.Details[0], m.Details[len(m.Details)-1])
+	}
+	if m.Link != "https://desk.example.org/automation?tab=alerts" {
+		t.Errorf("link %q", m.Link)
+	}
+}

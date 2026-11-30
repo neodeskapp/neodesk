@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Đã tắt tiếng quy tắc cảnh báo cho một thiết bị",
     "action_alert_rule_unmuted_for_device": "Đã bật lại tiếng quy tắc cảnh báo cho một thiết bị",
     "action_alert_rule_unmuted_automatically": "Thời gian tắt tiếng quy tắc cảnh báo cho thiết bị đã hết",
+    "action_alert_rule_quiet_hours_set": "Đã đặt giờ yên lặng cho quy tắc cảnh báo",
+    "action_alert_rule_quiet_hours_removed": "Đã xóa giờ yên lặng của quy tắc cảnh báo",
     "action_device_field_created": "Đã tạo trường thiết bị",
     "action_device_field_changed": "Đã thay đổi trường thiết bị",
     "action_device_field_deleted": "Đã xóa trường thiết bị",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Từ chối đăng nhập: đã bị khóa",
       "signin_locked_out": "Bị khóa sau các lần đăng nhập thất bại",
       "signin_second_factor_required": "Đăng nhập đang chờ yếu tố thứ hai",
-      "signin_second_factor_failed": "Yếu tố thứ hai bị từ chối"
+      "signin_second_factor_failed": "Yếu tố thứ hai bị từ chối",
+      "alert_summary": "Hết giờ yên lặng: {subject}"
     },
     "pick": {
       "deleted": "Kênh đã xóa",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Phút",
     "default_name": "Bảo trì",
     "start_button": "Bắt đầu",
+    "summary_mail": {
+      "subject": "{server}: {count} cảnh báo của {rule} trong giờ yên lặng",
+      "preheader": "Quy tắc cảnh báo {rule} đã ghi lại {count} cảnh báo trong giờ yên lặng.",
+      "heading": "Giờ yên lặng của {rule} đã kết thúc",
+      "lead": "Trong giờ yên lặng, quy tắc cảnh báo {rule} đã ghi lại các cảnh báo này mà không gửi đi.",
+      "more": "Và {count} cảnh báo khác. Bảng điều khiển liệt kê tất cả."
+    },
+    "event_alert_summary": "Tóm tắt giờ yên lặng",
     "rule_paused_until_by": "Tạm dừng đến {time} bởi {name}",
     "rule_paused_until": "Tạm dừng đến {time}",
     "rule_muted_one": "Đã tắt tiếng cho 1 thiết bị",

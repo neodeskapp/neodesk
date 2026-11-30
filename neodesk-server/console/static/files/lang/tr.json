@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Uyarı kuralı bir cihaz için sessize alındı",
     "action_alert_rule_unmuted_for_device": "Uyarı kuralının bir cihaz için sesi açıldı",
     "action_alert_rule_unmuted_automatically": "Uyarı kuralının bir cihaz için sessizliği sona erdi",
+    "action_alert_rule_quiet_hours_set": "Bir uyarı kuralının sessiz saatleri ayarlandı",
+    "action_alert_rule_quiet_hours_removed": "Bir uyarı kuralının sessiz saatleri kaldırıldı",
     "action_device_field_created": "Cihaz alanı oluşturuldu",
     "action_device_field_changed": "Cihaz alanı değiştirildi",
     "action_device_field_deleted": "Cihaz alanı silindi",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Oturum açma reddedildi: kilitli",
       "signin_locked_out": "Başarısız oturum açmalardan sonra kilitlendi",
       "signin_second_factor_required": "Oturum açma ikinci faktörü bekliyor",
-      "signin_second_factor_failed": "İkinci faktör reddedildi"
+      "signin_second_factor_failed": "İkinci faktör reddedildi",
+      "alert_summary": "Sessiz saatler bitti: {subject}"
     },
     "pick": {
       "deleted": "Silinmiş kanal",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Dakika",
     "default_name": "Bakım",
     "start_button": "Başlat",
+    "summary_mail": {
+      "subject": "{server}: {rule} kuralının sessiz saatlerdeki {count} uyarısı",
+      "preheader": "{rule} uyarı kuralı sessiz saatlerde {count} uyarı kaydetti.",
+      "heading": "{rule} için sessiz saatler sona erdi",
+      "lead": "Sessiz saatlerde {rule} uyarı kuralı bu uyarıları göndermeden kaydetti.",
+      "more": "Ve {count} tane daha. Konsol hepsini listeler."
+    },
+    "event_alert_summary": "Sessiz saatlerin özeti",
     "rule_paused_until_by": "{name} tarafından {time} tarihine kadar duraklatıldı",
     "rule_paused_until": "{time} tarihine kadar duraklatıldı",
     "rule_muted_one": "1 cihaz için sessize alındı",

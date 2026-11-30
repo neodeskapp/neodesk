@@ -68,6 +68,9 @@ func Register(d *kit.Deps) {
 	r.Post("/rules/{id}/mute", h.muteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Delete("/rules/{id}/mute", h.unmuteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Get("/snoozes", h.snoozes, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Get("/rules/{id}/quiet-hours", h.quietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Put("/rules/{id}/quiet-hours", h.setQuietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/quiet-hours", h.clearQuietHours, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 
 	r.Get("/alerts", h.alerts, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Post("/alerts/{id}/ack", h.acknowledge, id, notOnDeviceMount, d.RequireAuth, canConfigure)
@@ -133,11 +136,14 @@ type ruleList struct {
 
 // rules answers GET rules: every alert rule, the newest first. A paused
 // rule carries paused_until_ms and paused_by, a rule muted for devices
-// muted_devices.
+// muted_devices, a rule with quiet hours quiet_hours.
 func (h *handlers) rules(w http.ResponseWriter, r *http.Request) {
 	rules, err := listRules(r.Context(), h.db)
 	if err == nil {
 		rules, err = withSnoozes(r.Context(), h.db, rules)
+	}
+	if err == nil {
+		rules, err = withQuietHours(r.Context(), h.db, rules)
 	}
 	if err != nil {
 		h.serverError(w, r, "Rules list error", err)

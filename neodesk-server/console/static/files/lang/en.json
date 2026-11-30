@@ -2829,6 +2829,8 @@
         "action_alert_rule_muted_for_device": "Alert rule muted for a device",
         "action_alert_rule_unmuted_for_device": "Alert rule unmuted for a device",
         "action_alert_rule_unmuted_automatically": "Alert rule unmuted itself for a device",
+        "action_alert_rule_quiet_hours_set": "Quiet hours of an alert rule set",
+        "action_alert_rule_quiet_hours_removed": "Quiet hours of an alert rule removed",
         "action_device_field_created": "Device field created",
         "action_device_field_changed": "Device field changed",
         "action_device_field_deleted": "Device field deleted",
@@ -12481,7 +12483,8 @@
             "signin_blocked": "Sign-in refused: locked out",
             "signin_locked_out": "Locked out after failed sign-ins",
             "signin_second_factor_required": "Sign-in waiting for the second factor",
-            "signin_second_factor_failed": "Second factor refused"
+            "signin_second_factor_failed": "Second factor refused",
+            "alert_summary": "Quiet hours over: {subject}"
         },
         "pick": {
             "deleted": "Deleted channel",
@@ -12847,6 +12850,14 @@
         "custom_minutes": "Minutes",
         "default_name": "Maintenance",
         "start_button": "Start",
+        "summary_mail": {
+            "subject": "{server}: {count} alerts of {rule} in its quiet hours",
+            "preheader": "The alert rule {rule} recorded {count} alerts while its quiet hours lasted.",
+            "heading": "Quiet hours of {rule} are over",
+            "lead": "While its quiet hours lasted, the alert rule {rule} recorded these alerts without sending them.",
+            "more": "And {count} more. The console lists them all."
+        },
+        "event_alert_summary": "Quiet hours summary",
         "rule_paused_until_by": "Paused until {time} by {name}",
         "rule_paused_until": "Paused until {time}",
         "rule_muted_one": "Muted for 1 device",

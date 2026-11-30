@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "Larmregel tystad för en enhet",
     "action_alert_rule_unmuted_for_device": "Tystnad av larmregel hävd för en enhet",
     "action_alert_rule_unmuted_automatically": "Tystnad av larmregel för en enhet löpte ut",
+    "action_alert_rule_quiet_hours_set": "Tysta timmar för en larmregel inställda",
+    "action_alert_rule_quiet_hours_removed": "Tysta timmar för en larmregel borttagna",
     "action_device_field_created": "Enhetsfält skapat",
     "action_device_field_changed": "Enhetsfält ändrat",
     "action_device_field_deleted": "Enhetsfält borttaget",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "Inloggning nekad: låst",
       "signin_locked_out": "Låst efter misslyckade inloggningar",
       "signin_second_factor_required": "Inloggning väntar på den andra faktorn",
-      "signin_second_factor_failed": "Andra faktorn nekad"
+      "signin_second_factor_failed": "Andra faktorn nekad",
+      "alert_summary": "Tysta timmar över: {subject}"
     },
     "pick": {
       "deleted": "Borttagen kanal",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "Minuter",
     "default_name": "Underhåll",
     "start_button": "Starta",
+    "summary_mail": {
+      "subject": "{server}: {count} larm från {rule} under tysta timmar",
+      "preheader": "Larmregeln {rule} registrerade {count} larm under de tysta timmarna.",
+      "heading": "De tysta timmarna för {rule} är över",
+      "lead": "Under de tysta timmarna registrerade larmregeln {rule} de här larmen utan att skicka dem.",
+      "more": "Och {count} till. Konsolen visar alla."
+    },
+    "event_alert_summary": "Sammanfattning av tysta timmar",
     "rule_paused_until_by": "Pausad till {time} av {name}",
     "rule_paused_until": "Pausad till {time}",
     "rule_muted_one": "Tystad för 1 enhet",

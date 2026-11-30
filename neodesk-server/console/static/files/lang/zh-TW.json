@@ -2825,6 +2825,8 @@
     "action_alert_rule_muted_for_device": "已為裝置靜音警示規則",
     "action_alert_rule_unmuted_for_device": "已為裝置取消警示規則靜音",
     "action_alert_rule_unmuted_automatically": "裝置的警示規則靜音已到期",
+    "action_alert_rule_quiet_hours_set": "已設定警示規則的靜音時段",
+    "action_alert_rule_quiet_hours_removed": "已移除警示規則的靜音時段",
     "action_device_field_created": "已建立裝置欄位",
     "action_device_field_changed": "已變更裝置欄位",
     "action_device_field_deleted": "已刪除裝置欄位",
@@ -12485,7 +12487,8 @@
       "signin_blocked": "登入遭拒：已鎖定",
       "signin_locked_out": "多次登入失敗後已鎖定",
       "signin_second_factor_required": "登入正在等待第二道驗證",
-      "signin_second_factor_failed": "第二道驗證遭拒"
+      "signin_second_factor_failed": "第二道驗證遭拒",
+      "alert_summary": "靜音時段結束：{subject}"
     },
     "pick": {
       "deleted": "已刪除的頻道",
@@ -12851,6 +12854,14 @@
     "custom_minutes": "分鐘",
     "default_name": "維護",
     "start_button": "開始",
+    "summary_mail": {
+      "subject": "{server}：{rule} 在靜音時段內的 {count} 則警示",
+      "preheader": "警示規則 {rule} 在靜音時段內記錄了 {count} 則警示。",
+      "heading": "{rule} 的靜音時段已結束",
+      "lead": "在靜音時段內，警示規則 {rule} 記錄了這些警示但未傳送。",
+      "more": "另外還有 {count} 則。主控台中列出了全部。"
+    },
+    "event_alert_summary": "靜音時段摘要",
     "rule_paused_until_by": "已由 {name} 暫停至 {time}",
     "rule_paused_until": "已暫停至 {time}",
     "rule_muted_one": "已對 1 台裝置靜音",

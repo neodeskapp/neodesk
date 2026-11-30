@@ -2828,6 +2828,8 @@
     "action_alert_rule_muted_for_device": "تم كتم قاعدة تنبيه لجهاز",
     "action_alert_rule_unmuted_for_device": "تم إلغاء كتم قاعدة تنبيه لجهاز",
     "action_alert_rule_unmuted_automatically": "انتهى كتم قاعدة تنبيه لجهاز",
+    "action_alert_rule_quiet_hours_set": "تم تعيين ساعات الهدوء لقاعدة تنبيه",
+    "action_alert_rule_quiet_hours_removed": "تمت إزالة ساعات الهدوء من قاعدة تنبيه",
     "action_device_field_created": "تم إنشاء حقل جهاز",
     "action_device_field_changed": "تم تغيير حقل جهاز",
     "action_device_field_deleted": "تم حذف حقل جهاز",
@@ -12488,7 +12490,8 @@
       "signin_blocked": "رُفض تسجيل الدخول: محظور",
       "signin_locked_out": "حُظر بعد محاولات تسجيل دخول فاشلة",
       "signin_second_factor_required": "تسجيل الدخول بانتظار العامل الثاني",
-      "signin_second_factor_failed": "رُفض العامل الثاني"
+      "signin_second_factor_failed": "رُفض العامل الثاني",
+      "alert_summary": "انتهت ساعات الهدوء: {subject}"
     },
     "pick": {
       "deleted": "قناة محذوفة",
@@ -12854,6 +12857,14 @@
     "custom_minutes": "الدقائق",
     "default_name": "صيانة",
     "start_button": "بدء",
+    "summary_mail": {
+      "subject": "{server}: {count} تنبيهات من {rule} خلال ساعات الهدوء",
+      "preheader": "سجّلت قاعدة التنبيه {rule} عدد {count} من التنبيهات خلال ساعات الهدوء.",
+      "heading": "انتهت ساعات الهدوء لـ {rule}",
+      "lead": "خلال ساعات الهدوء، سجّلت قاعدة التنبيه {rule} هذه التنبيهات دون إرسالها.",
+      "more": "و{count} أخرى. تعرضها وحدة التحكم كلها."
+    },
+    "event_alert_summary": "ملخص ساعات الهدوء",
     "rule_paused_until_by": "متوقفة مؤقتًا حتى {time} بواسطة {name}",
     "rule_paused_until": "متوقفة مؤقتًا حتى {time}",
     "rule_muted_one": "مكتومة لجهاز واحد",

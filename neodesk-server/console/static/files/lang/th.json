@@ -2827,6 +2827,8 @@
     "action_alert_rule_muted_for_device": "ปิดเสียงกฎการแจ้งเตือนสำหรับอุปกรณ์",
     "action_alert_rule_unmuted_for_device": "เลิกปิดเสียงกฎการแจ้งเตือนสำหรับอุปกรณ์",
     "action_alert_rule_unmuted_automatically": "การปิดเสียงกฎการแจ้งเตือนสำหรับอุปกรณ์หมดเวลาแล้ว",
+    "action_alert_rule_quiet_hours_set": "ตั้งช่วงเวลาเงียบของกฎการแจ้งเตือนแล้ว",
+    "action_alert_rule_quiet_hours_removed": "ลบช่วงเวลาเงียบของกฎการแจ้งเตือนแล้ว",
     "action_device_field_created": "สร้างฟิลด์อุปกรณ์แล้ว",
     "action_device_field_changed": "เปลี่ยนฟิลด์อุปกรณ์แล้ว",
     "action_device_field_deleted": "ลบฟิลด์อุปกรณ์แล้ว",
@@ -12487,7 +12489,8 @@
       "signin_blocked": "ปฏิเสธการลงชื่อเข้าใช้: ถูกล็อก",
       "signin_locked_out": "ถูกล็อกหลังลงชื่อเข้าใช้ไม่สำเร็จ",
       "signin_second_factor_required": "การลงชื่อเข้าใช้รอปัจจัยที่สอง",
-      "signin_second_factor_failed": "ปัจจัยที่สองถูกปฏิเสธ"
+      "signin_second_factor_failed": "ปัจจัยที่สองถูกปฏิเสธ",
+      "alert_summary": "ช่วงเวลาเงียบสิ้นสุด: {subject}"
     },
     "pick": {
       "deleted": "ช่องที่ถูกลบ",
@@ -12853,6 +12856,14 @@
     "custom_minutes": "นาที",
     "default_name": "การบำรุงรักษา",
     "start_button": "เริ่ม",
+    "summary_mail": {
+      "subject": "{server}: การแจ้งเตือน {count} รายการจาก {rule} ในช่วงเวลาเงียบ",
+      "preheader": "กฎการแจ้งเตือน {rule} บันทึกการแจ้งเตือน {count} รายการระหว่างช่วงเวลาเงียบ",
+      "heading": "ช่วงเวลาเงียบของ {rule} สิ้นสุดแล้ว",
+      "lead": "ในช่วงเวลาเงียบ กฎการแจ้งเตือน {rule} บันทึกการแจ้งเตือนเหล่านี้ไว้โดยไม่ได้ส่ง",
+      "more": "และอีก {count} รายการ ดูทั้งหมดได้ในคอนโซล"
+    },
+    "event_alert_summary": "สรุปช่วงเวลาเงียบ",
     "rule_paused_until_by": "หยุดชั่วคราวถึง {time} โดย {name}",
     "rule_paused_until": "หยุดชั่วคราวถึง {time}",
     "rule_muted_one": "ปิดเสียงสำหรับ 1 อุปกรณ์",

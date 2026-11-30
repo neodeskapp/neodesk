@@ -2825,6 +2825,8 @@
     "action_alert_rule_muted_for_device": "Règle d'alerte mise en sourdine pour un appareil",
     "action_alert_rule_unmuted_for_device": "Sourdine d'une règle d'alerte levée pour un appareil",
     "action_alert_rule_unmuted_automatically": "Sourdine d'une règle d'alerte expirée pour un appareil",
+    "action_alert_rule_quiet_hours_set": "Heures de silence d'une règle d'alerte définies",
+    "action_alert_rule_quiet_hours_removed": "Heures de silence d'une règle d'alerte supprimées",
     "action_device_field_created": "Champ d'appareil créé",
     "action_device_field_changed": "Champ d'appareil modifié",
     "action_device_field_deleted": "Champ d'appareil supprimé",
@@ -12485,7 +12487,8 @@
       "signin_blocked": "Connexion refusée : verrouillé",
       "signin_locked_out": "Verrouillé après des échecs de connexion",
       "signin_second_factor_required": "Connexion en attente du second facteur",
-      "signin_second_factor_failed": "Second facteur refusé"
+      "signin_second_factor_failed": "Second facteur refusé",
+      "alert_summary": "Heures de silence terminées : {subject}"
     },
     "pick": {
       "deleted": "Canal supprimé",
@@ -12851,6 +12854,14 @@
     "custom_minutes": "Minutes",
     "default_name": "Maintenance",
     "start_button": "Lancer",
+    "summary_mail": {
+      "subject": "{server} : {count} alertes de {rule} pendant ses heures de silence",
+      "preheader": "La règle d'alerte {rule} a enregistré {count} alertes pendant ses heures de silence.",
+      "heading": "Les heures de silence de {rule} sont terminées",
+      "lead": "Pendant ses heures de silence, la règle d'alerte {rule} a enregistré ces alertes sans les envoyer.",
+      "more": "Et {count} de plus. La console les liste toutes."
+    },
+    "event_alert_summary": "Résumé des heures de silence",
     "rule_paused_until_by": "En pause jusqu'au {time} par {name}",
     "rule_paused_until": "En pause jusqu'au {time}",
     "rule_muted_one": "Muette pour 1 appareil",

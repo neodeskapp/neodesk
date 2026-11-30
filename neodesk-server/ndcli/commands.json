@@ -11710,6 +11710,91 @@
    "summary": "List the alert rules that are paused or muted for a device, and until when.",
    "route": "GET /api/automation/snoozes",
    "permission": "server.config"
+  },
+  {
+   "name": "automation rule-quiet-hours",
+   "summary": "Show the quiet hours of an alert rule.",
+   "route": "GET /api/automation/rules/{id}/quiet-hours",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "automation rule-quiet-hours-set",
+   "summary": "Set the quiet hours of an alert rule: its alerts are recorded but not sent, and one summary goes out when they end.",
+   "route": "PUT /api/automation/rules/{id}/quiet-hours",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "description": "days are the weekdays the quiet hours start on; an end_time at or before start_time is on the next day. summary is send (the default) or drop. Alerts of bypass_severity (info, warning or critical) and above are sent at once all the same. Times are read in the server's time zone unless time_zone is set.",
+   "flags": [
+    {
+     "name": "days",
+     "in": "body",
+     "type": "list",
+     "help": "weekdays, like mon,tue",
+     "required": true
+    },
+    {
+     "name": "start",
+     "in": "body",
+     "type": "string",
+     "help": "start time, HH:MM",
+     "required": true,
+     "field": "start_time"
+    },
+    {
+     "name": "end",
+     "in": "body",
+     "type": "string",
+     "help": "end time, HH:MM",
+     "required": true,
+     "field": "end_time"
+    },
+    {
+     "name": "summary",
+     "in": "body",
+     "type": "string",
+     "help": "send or drop"
+    },
+    {
+     "name": "bypass",
+     "in": "body",
+     "type": "string",
+     "help": "lowest severity sent at once",
+     "field": "bypass_severity"
+    },
+    {
+     "name": "time-zone",
+     "in": "body",
+     "type": "string",
+     "help": "a time zone such as Europe/Berlin",
+     "field": "time_zone"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation rule-quiet-hours-set 7 --days mon,tue,wed,thu,fri --start 20:00 --end 07:00 --bypass critical"
+   ]
+  },
+  {
+   "name": "automation rule-quiet-hours-remove",
+   "summary": "Remove the quiet hours of an alert rule.",
+   "route": "DELETE /api/automation/rules/{id}/quiet-hours",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "permission": "server.config"
   }
  ],
  "excluded": [
@@ -13239,6 +13324,18 @@
   },
   {
    "route": "GET /api/nd/snoozes",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "GET /api/nd/rules/{id}/quiet-hours",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "PUT /api/nd/rules/{id}/quiet-hours",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "DELETE /api/nd/rules/{id}/quiet-hours",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   }
  ]

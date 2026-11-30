@@ -2821,6 +2821,8 @@
     "action_alert_rule_muted_for_device": "Warnregel für ein Gerät stummgeschaltet",
     "action_alert_rule_unmuted_for_device": "Stummschaltung einer Warnregel für ein Gerät aufgehoben",
     "action_alert_rule_unmuted_automatically": "Stummschaltung einer Warnregel für ein Gerät abgelaufen",
+    "action_alert_rule_quiet_hours_set": "Ruhezeiten einer Warnregel festgelegt",
+    "action_alert_rule_quiet_hours_removed": "Ruhezeiten einer Warnregel entfernt",
     "action_device_field_created": "Gerätefeld erstellt",
     "action_device_field_changed": "Gerätefeld geändert",
     "action_device_field_deleted": "Gerätefeld gelöscht",
@@ -12481,7 +12483,8 @@
       "signin_blocked": "Anmeldung abgewiesen: gesperrt",
       "signin_locked_out": "Nach fehlgeschlagenen Anmeldungen gesperrt",
       "signin_second_factor_required": "Anmeldung wartet auf den zweiten Faktor",
-      "signin_second_factor_failed": "Zweiter Faktor abgewiesen"
+      "signin_second_factor_failed": "Zweiter Faktor abgewiesen",
+      "alert_summary": "Ruhezeiten vorbei: {subject}"
     },
     "pick": {
       "deleted": "Gelöschter Kanal",
@@ -12847,6 +12850,14 @@
     "custom_minutes": "Minuten",
     "default_name": "Wartung",
     "start_button": "Starten",
+    "summary_mail": {
+      "subject": "{server}: {count} Alarme von {rule} in den Ruhezeiten",
+      "preheader": "Die Warnregel {rule} hat während ihrer Ruhezeiten {count} Alarme aufgezeichnet.",
+      "heading": "Die Ruhezeiten von {rule} sind vorbei",
+      "lead": "Während ihrer Ruhezeiten hat die Warnregel {rule} diese Alarme aufgezeichnet, ohne sie zu senden.",
+      "more": "Und {count} weitere. Die Konsole zeigt alle."
+    },
+    "event_alert_summary": "Zusammenfassung der Ruhezeiten",
     "rule_paused_until_by": "Pausiert bis {time} von {name}",
     "rule_paused_until": "Pausiert bis {time}",
     "rule_muted_one": "Für 1 Gerät stummgeschaltet",

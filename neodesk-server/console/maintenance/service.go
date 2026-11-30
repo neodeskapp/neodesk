@@ -34,6 +34,9 @@ type Options struct {
 	// Lease reports whether this instance runs the sweep of Run; nil
 	// always does.
 	Lease func() bool
+	// Summary sends the summary of a rule's quiet hours (mail and
+	// channels); nil sends none.
+	Summary func(ctx context.Context, s *Summary)
 	// RefreshEvery is how long the devices of the windows are kept before
 	// they are read again. Zero means 30 seconds.
 	RefreshEvery time.Duration
@@ -223,7 +226,8 @@ func (s *Service) HoldFor(ctx context.Context, deviceID string, t time.Time) *Wi
 
 // Decide is the alerts.Gate: a paused rule, or one muted for the device,
 // writes nothing; an alert for a device that a window holds is written as
-// held by it.
+// held by it; one in its rule's quiet hours is written to go out in the
+// summary.
 func (s *Service) Decide(ctx context.Context, due alerts.Due) alerts.Decision {
 	at := due.At
 	if at.IsZero() {
@@ -234,6 +238,9 @@ func (s *Service) Decide(ctx context.Context, due alerts.Due) alerts.Decision {
 	}
 	if w := s.HoldFor(ctx, due.DeviceID, at); w != nil {
 		return alerts.Decision{Hold: &alerts.Hold{WindowID: w.ID, WindowName: w.Name}}
+	}
+	if rule, err := strconv.ParseInt(due.RuleID, 10, 64); err == nil && s.quietFor(ctx, rule, due.Severity, at) {
+		return alerts.Decision{Quiet: true}
 	}
 	return alerts.Decision{}
 }
@@ -266,6 +273,7 @@ func (s *Service) Sweep(ctx context.Context) {
 	defer s.sweeping.Unlock()
 	now := s.o.Now()
 	s.resumeSnoozes(ctx, now)
+	s.sendSummaries(ctx, now)
 	windows, err := ListWindows(ctx, s.o.DB)
 	if err != nil {
 		s.logError("Maintenance windows not read:", err)

@@ -2821,6 +2821,8 @@
     "action_alert_rule_muted_for_device": "已为设备静音告警规则",
     "action_alert_rule_unmuted_for_device": "已为设备取消告警规则静音",
     "action_alert_rule_unmuted_automatically": "设备的告警规则静音已到期",
+    "action_alert_rule_quiet_hours_set": "已设置告警规则的静默时段",
+    "action_alert_rule_quiet_hours_removed": "已移除告警规则的静默时段",
     "action_device_field_created": "已创建设备字段",
     "action_device_field_changed": "已更改设备字段",
     "action_device_field_deleted": "已删除设备字段",
@@ -12481,7 +12483,8 @@
       "signin_blocked": "登录被拒绝：已锁定",
       "signin_locked_out": "多次登录失败后已锁定",
       "signin_second_factor_required": "登录正在等待第二重验证",
-      "signin_second_factor_failed": "第二重验证被拒绝"
+      "signin_second_factor_failed": "第二重验证被拒绝",
+      "alert_summary": "静默时段结束：{subject}"
     },
     "pick": {
       "deleted": "已删除的渠道",
@@ -12847,6 +12850,14 @@
     "custom_minutes": "分钟",
     "default_name": "维护",
     "start_button": "开始",
+    "summary_mail": {
+      "subject": "{server}：{rule} 在静默时段内的 {count} 条告警",
+      "preheader": "告警规则 {rule} 在静默时段内记录了 {count} 条告警。",
+      "heading": "{rule} 的静默时段已结束",
+      "lead": "在静默时段内，告警规则 {rule} 记录了这些告警但未发送。",
+      "more": "另外还有 {count} 条。控制台中列出了全部。"
+    },
+    "event_alert_summary": "静默时段摘要",
     "rule_paused_until_by": "已由 {name} 暂停至 {time}",
     "rule_paused_until": "已暂停至 {time}",
     "rule_muted_one": "已对 1 台设备静音",
