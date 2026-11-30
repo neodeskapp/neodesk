@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mailintake"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"io/fs"
 	"net/http"
@@ -628,6 +629,20 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err := tickets.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// Tickets by mail: the mailboxes the server reads, and the mails to
+	// the people who wrote in, sent from the integrations' queue
+	if err := mailintake.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	s.deps.MailIntake = mailintake.New(mailintake.Options{
+		DB: opts.Store, Box: s.deps.Integrations.Box(), Mail: s.deps.Mail,
+		Tickets: tickets.NewMail(s.deps, chat.HubOf(s.deps).ToDevice),
+		Dial:    mailintake.DialIMAP(s.deps.Integrations.Guard()),
+		Lease:   lease(kit.LeaseMailIntake),
+		Logger:  s.deps.Log.Child("MAILINTAKE"),
+	})
+	s.deps.Integrations.AddSink(s.deps.MailIntake.Sink())
+	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
 	// The links that let a person choose a password (invites, resets)
 	if err := passwordlinks.Ensure(ctx, opts.Store); err != nil {
 		return nil, err

@@ -36,10 +36,12 @@ export interface Ticket {
 	closed_at: string;
 	created_at: string;
 	updated_at: string;
-	/** 'device' when the person at the computer opened it in the app, else 'staff' */
+	/** 'device' when the person at the computer opened it in the app, 'mail' when a mail did, else 'staff' */
 	source: string;
-	/** The name the person at the computer gave; '' for none */
+	/** The name the person at the computer gave, or the sender of the mail (their name, else their address); '' for none */
 	reporter: string;
+	/** The address of the person who wrote in, for a ticket a mail opened; '' for others */
+	requester_email: string;
 }
 
 export interface TicketComment {
@@ -48,7 +50,7 @@ export interface TicketComment {
 	body: string;
 	is_internal: boolean;
 	created_at: string;
-	/** 'device' when the person at the computer wrote it, else 'staff' */
+	/** 'device' when the person at the computer wrote it, 'mail' for a mail (author: the sender's name), else 'staff' */
 	from: string;
 	/** When its author last changed the text; '' while it was never edited */
 	edited_at: string;
@@ -86,7 +88,8 @@ const TicketEntries = {
 	created_at: Text,
 	updated_at: Text,
 	source: Text,
-	reporter: Text
+	reporter: Text,
+	requester_email: Text
 };
 
 type RawTicket = v.InferOutput<v.LooseObjectSchema<typeof TicketEntries, undefined>>;
@@ -108,7 +111,8 @@ function clean(o: RawTicket): Ticket {
 		created_at: s(o.created_at),
 		updated_at: s(o.updated_at),
 		source: o.source || 'staff',
-		reporter: s(o.reporter)
+		reporter: s(o.reporter),
+		requester_email: s(o.requester_email)
 	};
 }
 

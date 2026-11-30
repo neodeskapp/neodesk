@@ -26,13 +26,14 @@ func uploads(w *replay.World) string {
 var randomPart = regexp.MustCompile(`^([0-9]+)_[0-9a-f]{16}_`)
 
 // The members the receiver app's tickets added to the answers Node gave
-// (A277): a ticket's source and reporter, and in a computer's list its
+// (A277) and the mail intake: a ticket's source, reporter and the address
+// of the person who wrote in, and in a computer's list its
 // last reply, unread and replies; a comment's sender and the time it
 // was edited (edited_at, which came later); the new ticket in
 // the answer to a computer's ticket. All come last in their object.
 var (
-	addedTicketMembers  = regexp.MustCompile(`,"source":"(?:staff|device)","reporter":(?:null|"(?:[^"\\]|\\.)*")(?:,"last_reply_at":(?:null|"[^"]*"),"unread":(?:true|false),"replies":[0-9]+)?`)
-	addedCommentMembers = regexp.MustCompile(`,"from":"(?:staff|device)"(?:,"edited_at":(?:null|"[^"]*"))?`)
+	addedTicketMembers  = regexp.MustCompile(`,"source":"(?:staff|device|mail)","reporter":(?:null|"(?:[^"\\]|\\.)*"),"requester_email":(?:null|"(?:[^"\\]|\\.)*")(?:,"last_reply_at":(?:null|"[^"]*"),"unread":(?:true|false),"replies":[0-9]+)?`)
+	addedCommentMembers = regexp.MustCompile(`,"from":"(?:staff|device|mail)"(?:,"edited_at":(?:null|"[^"]*"))?`)
 	addedNewTicket      = regexp.MustCompile(`,"ticket":\{.*\}\}$`)
 )
 

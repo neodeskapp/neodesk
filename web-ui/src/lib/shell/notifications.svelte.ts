@@ -1,7 +1,8 @@
 /**
  * The bell in the top bar (public/js/notif-center.js): help requests,
  * devices asking to join, and tickets the people at computers opened or
- * replied to (A277), newest first, at most ten; unread ones counted.
+ * replied to (A277) or mails opened or answered (tickets by email), newest
+ * first, at most ten; unread ones counted.
  *
  * Loaded at start, every 30 s while the tab is visible (poll() pauses in a
  * hidden tab), when the list opens, and when the panel events say something
@@ -10,6 +11,7 @@
  */
 
 import { ApiError } from '#lib/api/client.ts';
+import { t } from '#lib/i18n/i18n.svelte.ts';
 import { poll } from '#lib/state/live.ts';
 import {
 	NOTIFICATION_LIMIT,
@@ -122,7 +124,8 @@ export function onPanelEvent(payload: Record<string, unknown>): void {
 		status: status || 'pending',
 		read: false,
 		created_at: createdAt,
-		reporter: ''
+		reporter: '',
+		source: ''
 	};
 	const rest = notifications.items.filter((i) => i.id !== item.id);
 	if (rest.length === notifications.items.length) notifications.unread += 1;
@@ -143,6 +146,8 @@ export interface NotificationView {
 	deviceId: string;
 	platform: string;
 	detail: string;
+	/** A ticket a mail opened, or a reply that came by mail */
+	byMail: boolean;
 }
 
 function looksLikeAddress(part: string): boolean {
@@ -164,15 +169,18 @@ export function describe(item: Notification): NotificationView {
 	const title = item.title;
 	const name = item.hostname || (title && title !== deviceId ? title : '');
 	if (item.kind === 'ticket' || item.kind === 'ticket_reply') {
-		// A ticket the person at a computer opened, or their reply: who, the computer, the title
+		// A ticket the person at a computer opened, or their reply: who, the computer, the title.
+		// One from a mail names the sender and no computer.
+		const byMail = item.source === 'mail';
 		return {
 			kind: item.kind,
 			isRegistration: false,
 			link: safeLink(item.link, '/tickets'),
 			name: item.reporter,
-			deviceId,
+			deviceId: byMail ? '' : deviceId,
 			platform: '',
-			detail: item.kind === 'ticket' ? title : item.message
+			detail: item.kind === 'ticket' ? title : item.message,
+			byMail
 		};
 	}
 	if (isRegistration) {
@@ -190,7 +198,8 @@ export function describe(item: Notification): NotificationView {
 			name,
 			deviceId,
 			platform,
-			detail: [platform, ip].filter(Boolean).join(', ')
+			detail: [platform, ip].filter(Boolean).join(', '),
+			byMail: false
 		};
 	}
 	return {
@@ -200,6 +209,25 @@ export function describe(item: Notification): NotificationView {
 		name: name || (deviceId ? '' : title),
 		deviceId,
 		platform: item.platform,
-		detail: item.message
+		detail: item.message,
+		byMail: false
 	};
+}
+
+/**
+ * The first line of a row: what it is. A ticket or reply from a mail says
+ * who wrote in ("Erika Muster wrote in by mail"); the name then needs no
+ * line of its own.
+ */
+export function kindText(view: Pick<NotificationView, 'kind' | 'byMail' | 'name'>): string {
+	if (view.byMail && (view.kind === 'ticket' || view.kind === 'ticket_reply')) {
+		const name = view.name.trim();
+		if (view.kind === 'ticket')
+			return name ? t('mailintake.bell_ticket', { name }) : t('mailintake.bell_ticket_unnamed');
+		return name ? t('mailintake.bell_reply', { name }) : t('mailintake.bell_reply_unnamed');
+	}
+	if (view.kind === 'registration') return t('notifications.kind_registration');
+	if (view.kind === 'ticket') return t('notifications.kind_ticket');
+	if (view.kind === 'ticket_reply') return t('notifications.kind_ticket_reply');
+	return t('notifications.help_request');
 }

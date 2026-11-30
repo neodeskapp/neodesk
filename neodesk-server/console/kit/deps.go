@@ -3,6 +3,7 @@ package kit
 import (
 	"context"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mailintake"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"net/http"
 
@@ -199,6 +200,9 @@ type Deps struct {
 	// Emit queues an event for webhooks, notification channels and the
 	// other connectors. A nil service drops events.
 	Integrations *integrations.Service
+	// MailIntake reads mailboxes into tickets and mails the people who
+	// wrote in (package mailintake); nil for a console without it.
+	MailIntake *mailintake.Service
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

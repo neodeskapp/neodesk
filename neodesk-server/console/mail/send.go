@@ -593,3 +593,105 @@ func publicHost(value string) string {
 // escapeHTML is the console's escapeHtml: &, <, > and the double quote.
 // The single quote stays.
 var escapeHTML = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace
+
+// Threaded is a mail that belongs to a conversation by mail: a ticket's
+// mails to the person who wrote in. The sender chooses its Message-ID, so
+// a reply can be matched to it, and names the mails it follows.
+type Threaded struct {
+	// To is the one recipient.
+	To string
+	// Mail is what the mail says; its ReplyTo is where answers go.
+	Mail brandmail.Mail
+	// MessageID is the mail's Message-ID in angle brackets.
+	MessageID string
+	// InReplyTo is the Message-ID of the mail this one answers, and
+	// References the conversation's Message-IDs, oldest first; both may
+	// be empty.
+	InReplyTo  string
+	References []string
+	// AutoSubmitted is the Auto-Submitted header: "auto-replied" for an
+	// answer the server writes on its own to a mail, "auto-generated"
+	// for a notice of its own, "" for what a person wrote.
+	AutoSubmitted string
+	// Headers are more header lines.
+	Headers []message.Header
+}
+
+// SendThreaded sends a mail of a conversation, laid out like every other
+// mail of the server. Unlike SendEmail it answers what went wrong, so the
+// caller can try again.
+func (s *Service) SendThreaded(ctx context.Context, m Threaded) error {
+	if strings.TrimSpace(m.Mail.Subject) == "" || strings.TrimSpace(m.Mail.Heading) == "" {
+		return errors.New("a mail without subject or heading")
+	}
+	if !plainAddress(strings.TrimSpace(m.To)) {
+		return errors.New("the recipient is no mail address")
+	}
+	t := s.transporterFor(ctx)
+	if t == nil {
+		return ErrNoSMTP
+	}
+	if t.refusal != nil {
+		return t.refusal
+	}
+	if m.Mail.T == nil {
+		m.Mail.T, m.Mail.Lang = s.Translator(m.Mail.Lang)
+	}
+	// The header below says what kind of mail it is
+	m.Mail.Automatic = false
+	b := s.Branding(ctx)
+	built := brandmail.Render(m.Mail, b, "")
+	if !built.Rendered() {
+		return errNotRendered
+	}
+	sender, err := s.sender(t)
+	if err != nil {
+		return err
+	}
+	replyTo := strings.TrimSpace(built.ReplyTo)
+	if replyTo == "" || !plainAddress(replyTo) {
+		replyTo = b.Contact.Email
+	}
+	var headers []message.Header
+	if m.AutoSubmitted != "" {
+		headers = append(headers, message.Header{Name: "Auto-Submitted", Value: m.AutoSubmitted})
+	}
+	if m.InReplyTo != "" {
+		headers = append(headers, message.Header{Name: "In-Reply-To", Value: m.InReplyTo})
+	}
+	if len(m.References) > 0 {
+		headers = append(headers, message.Header{Name: "References", Value: strings.Join(m.References, " ")})
+	}
+	headers = append(headers, m.Headers...)
+	text, html := built.Text, built.HTML
+	return s.opts.Transport.Send(ctx, t.settings, Outgoing{
+		From:            withName(wellFormed(sender), FromName(s.LoadIdentity(ctx), b)),
+		To:              []string{strings.TrimSpace(m.To)},
+		Subject:         built.Subject,
+		Text:            &text,
+		HTML:            &html,
+		Inline:          built.Inline,
+		Lang:            built.Lang,
+		ReplyTo:         replyTo,
+		Headers:         headers,
+		MessageIDDomain: messageIDDomain(sender, s.GetPanelBaseURL()),
+		MessageID:       m.MessageID,
+	})
+}
+
+// SenderAddress is the address the server's mails come from, in lower
+// case; "" without a mail server set up.
+func (s *Service) SenderAddress(ctx context.Context) string {
+	t := s.transporterFor(ctx)
+	if t == nil {
+		return ""
+	}
+	sender, err := s.sender(t)
+	if err != nil {
+		return ""
+	}
+	if i := strings.LastIndexByte(sender, '<'); i >= 0 {
+		sender = strings.TrimSuffix(sender[i+1:], ">")
+	}
+	return strings.ToLower(strings.TrimSpace(sender))
+}

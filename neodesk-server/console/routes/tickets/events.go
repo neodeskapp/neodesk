@@ -1,6 +1,7 @@
 package tickets
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
@@ -19,10 +20,15 @@ const (
 // now, what changed and, for a comment, the comment. Internal comments
 // carry internal: true; receivers decide what to do with them.
 func (h *handlers) emit(r *http.Request, ty integrations.Type, id jsbind.Value, origin string, extra map[string]any) {
+	h.emitCtx(r.Context(), ty, id, origin, extra)
+}
+
+// emitCtx is emit for a change no request made (a mail).
+func (h *handlers) emitCtx(ctx context.Context, ty integrations.Type, id jsbind.Value, origin string, extra map[string]any) {
 	if h.d.Integrations == nil {
 		return
 	}
-	t, err := ticketByID(r.Context(), h.db, id)
+	t, err := ticketByID(ctx, h.db, id)
 	if err != nil || t == nil {
 		return
 	}
@@ -38,7 +44,7 @@ func (h *handlers) emit(r *http.Request, ty integrations.Type, id jsbind.Value, 
 	if t.DeviceID.String != "" {
 		ev.Device = &integrations.Device{ID: t.DeviceID.String}
 	}
-	h.d.Integrations.Emit(r.Context(), ev)
+	h.d.Integrations.Emit(ctx, ev)
 }
 
 // statusEvent is the event of a change: ticket.closed when the status

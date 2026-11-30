@@ -27,8 +27,10 @@ export interface Notification {
 	status: string;
 	read: boolean;
 	created_at: string;
-	/** Tickets from computers: the name the person at the computer gave */
+	/** Tickets: the name the person at the computer gave, or the sender of the mail */
 	reporter: string;
+	/** Tickets: where they came from, 'device' or 'mail'; '' for other kinds */
+	source: string;
 }
 
 export const Notification = v.pipe(
@@ -45,7 +47,8 @@ export const Notification = v.pipe(
 		status: Text,
 		read: BoolLike,
 		created_at: Text,
-		reporter: Text
+		reporter: Text,
+		source: Text
 	}),
 	v.transform((n): Notification => ({
 		id: n.id,
@@ -60,7 +63,8 @@ export const Notification = v.pipe(
 		status: n.status ?? '',
 		read: n.read ?? false,
 		created_at: n.created_at ?? '',
-		reporter: n.reporter ?? ''
+		reporter: n.reporter ?? '',
+		source: n.source ?? ''
 	}))
 );
 

@@ -105,6 +105,7 @@
       "priority": "high",
       "replies": 1,
       "reporter": null,
+      "requester_email": null,
       "resolved_at": null,
       "sla_due_at": "<volatile>",
       "source": "device",

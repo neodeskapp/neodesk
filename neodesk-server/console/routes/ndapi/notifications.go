@@ -108,6 +108,7 @@ func ticketNotification(n tickets.Notice, read map[string]bool) *goapi.Object {
 		"hostname", "",
 		"reporter", n.Reporter,
 		"ticket_id", float64(n.TicketID),
+		"source", n.Source,
 	)
 }
 

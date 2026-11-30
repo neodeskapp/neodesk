@@ -3,6 +3,7 @@ import { setCsrfToken, setUnauthorizedHandler } from '../../../src/lib/api/clien
 import {
 	POLL_MS,
 	describe as describeRow,
+	kindText,
 	markAllRead,
 	markRead,
 	notifications,
@@ -203,8 +204,51 @@ describe('rows', () => {
 		status: '',
 		read: false,
 		created_at: '',
-		reporter: ''
+		reporter: '',
+		source: ''
 	};
+
+	test('a ticket or a reply from a mail names the sender in its first line, and no computer', () => {
+		const ticket = describeRow({
+			...base,
+			id: 'ticket:40',
+			kind: 'ticket',
+			title: 'VPN does not connect',
+			reporter: 'Erika Muster',
+			device_id: '',
+			source: 'mail',
+			link: '/tickets?ticket=40'
+		});
+		expect(ticket).toMatchObject({
+			byMail: true,
+			name: 'Erika Muster',
+			deviceId: '',
+			detail: 'VPN does not connect'
+		});
+		expect(kindText(ticket)).toBe('mailintake.bell_ticket');
+		const reply = describeRow({
+			...base,
+			id: 'ticket_reply:41',
+			kind: 'ticket_reply',
+			message: 'Still broken',
+			reporter: 'Erika Muster',
+			source: 'mail'
+		});
+		expect(kindText(reply)).toBe('mailintake.bell_reply');
+		// One from a computer keeps the computer's words
+		const fromComputer = describeRow({
+			...base,
+			kind: 'ticket',
+			reporter: 'Erika',
+			device_id: '9',
+			source: 'device'
+		});
+		expect(fromComputer.byMail).toBe(false);
+		expect(kindText(fromComputer)).toBe('notifications.kind_ticket');
+		expect(kindText(describeRow({ ...base, kind: 'ticket_reply', source: 'device' }))).toBe(
+			'notifications.kind_ticket_reply'
+		);
+	});
 
 	test('a ticket from a computer names the person, the computer and the title, and opens the ticket', () => {
 		const ticket = describeRow({

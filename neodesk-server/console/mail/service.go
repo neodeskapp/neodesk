@@ -74,6 +74,9 @@ type Outgoing struct {
 	// MessageIDDomain is the Message-ID's domain where it is not the
 	// sender's; "" is the sender's.
 	MessageIDDomain string
+	// MessageID is the mail's Message-ID where the sender chose it
+	// (SendThreaded); "" has one made.
+	MessageID string
 }
 
 // Transport does what nodemailer did: Send delivers one message over a

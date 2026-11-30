@@ -1,6 +1,7 @@
 package tickets
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
@@ -174,6 +175,11 @@ func (h *handlers) attach(w http.ResponseWriter, r *http.Request) {
 // as application/octet-stream. commentID is the comment the file came
 // with, undefined for none.
 func (h *handlers) storeFile(r *http.Request, t *ticket, name, mimetype string, file []byte, uploadedBy string, commentID jsbind.Value) (jsbind.Cell, error) {
+	return h.keepFile(r.Context(), t, name, mimetype, file, uploadedBy, commentID)
+}
+
+// keepFile is storeFile for a file no request brought (a mail's).
+func (h *handlers) keepFile(ctx context.Context, t *ticket, name, mimetype string, file []byte, uploadedBy string, commentID jsbind.Value) (jsbind.Cell, error) {
 	random := make([]byte, 8)
 	if _, err := h.random(random); err != nil {
 		return jsbind.Cell{}, err
@@ -190,7 +196,7 @@ func (h *handlers) storeFile(r *http.Request, t *ticket, name, mimetype string, 
 	if mediaType(mimetype) {
 		mediatype = mimetype
 	}
-	id, err := addAttachment(r.Context(), h.db, t.id(), name, jsbind.String(mediatype), len(file), stored, uploadedBy, commentID)
+	id, err := addAttachment(ctx, h.db, t.id(), name, jsbind.String(mediatype), len(file), stored, uploadedBy, commentID)
 	if err != nil {
 		// A file without a row is reached by nothing
 		_ = os.Remove(storagePath)
