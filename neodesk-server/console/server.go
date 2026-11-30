@@ -582,6 +582,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
 	// Maintenance windows hold the alerts of their devices back
 	s.deps.Maintenance = s.newMaintenance(api, lease(maintenanceLease))
+	// The fields admins define for devices, and their values
+	s.deps.DeviceFields = devicefields.New(opts.Store)
 	s.deps.Alerts = alerts.New(alerts.Options{
 		DB:   opts.Store,
 		Mail: s.deps.Mail,
@@ -594,6 +596,9 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		// alert.raised for webhooks and channels
 		Integrations: s.deps.Integrations,
 		Gate:         s.deps.Maintenance,
+		// the rules that watch a date field, checked once a day
+		DeviceFields:    s.deps.DeviceFields,
+		DateFieldsLease: lease(kit.LeaseDateFieldAlerts),
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()
@@ -602,6 +607,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.jobs.Add("alert sweep", s.deps.Alerts.Run)
 	s.jobs.Add("maintenance windows", s.deps.Maintenance.Run)
+	s.jobs.Add("date field alerts", s.deps.Alerts.RunDateFields)
 	// Messages the API server stores for agents reach the chat's sockets
 	s.jobs.Add("chat events", func(ctx context.Context) { chat.HubOf(s.deps).WatchEvents(ctx, api.Events) })
 	// A computer whose credential ends loses its chat socket (L539)
@@ -644,8 +650,6 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
-	// The fields admins define for devices, and their values
-	s.deps.DeviceFields = devicefields.New(opts.Store)
 	// Recordings of remote sessions, their rules and storage settings
 	if err := recordings.Ensure(ctx, opts.Store); err != nil {
 		return nil, err

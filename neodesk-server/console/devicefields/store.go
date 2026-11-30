@@ -838,10 +838,18 @@ func (s *Service) Write(ctx context.Context, sets []Set, by int64) ([]Changed, e
 	return changed, nil
 }
 
-// ForgetDevice removes the stored values of a device deleted for good.
+// ForgetDevice removes the stored values of a device deleted for good, and
+// the dates the date field rules alerted for on it.
 func (s *Service) ForgetDevice(ctx context.Context, deviceID string) error {
-	_, err := s.db.Exec(ctx, `DELETE FROM device_field_values WHERE device_id = ?`, deviceID)
-	return err
+	for _, query := range []string{
+		`DELETE FROM device_field_values WHERE device_id = ?`,
+		`DELETE FROM device_field_alerts WHERE device_id = ?`,
+	} {
+		if _, err := s.db.Exec(ctx, query, deviceID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func numArg(n *float64) any {

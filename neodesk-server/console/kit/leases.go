@@ -12,6 +12,9 @@ type Leases interface {
 const (
 	// LeaseAlertSweep: the alert rules' sweep every minute (alerts.Engine.Run)
 	LeaseAlertSweep = "alert-sweep"
+	// LeaseDateFieldAlerts: the daily check of the alert rules that watch
+	// a date field (alerts.Engine.RunDateFields)
+	LeaseDateFieldAlerts = "date-field-alerts"
 	// LeaseSecurityAlerts: the security alerts' sweep every minute
 	// (securityalerts.Service.Run)
 	LeaseSecurityAlerts = "security-alerts"

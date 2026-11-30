@@ -12,9 +12,9 @@ look in JSON as it did from Node.
 
 ## What Migrate does
 
-- It creates the 60 tables and their indexes when they are missing, from the
+- It creates the 67 tables and their indexes when they are missing, from the
   files in `schema/sqlite` and `schema/postgres` (one file per table): the
-  55 tables of Node and the 5 the Go console added (see below).
+  55 tables of Node and the 12 the Go console added (see below).
   `panel_sessions` is not among them: the session package creates it.
   `agent_templates` is among them since upstream 3.5.264 created it at start
   (before that only the first request of a template route made it, BUGS D11):
@@ -49,7 +49,7 @@ process waits until the first is finished.
 
 Migrate logs through the `logging` package with the component `DB`:
 
-    [DB] Migration: created 60 tables: peer, device_inventory, ...
+    [DB] Migration: created 67 tables: peer, device_inventory, ...
     [DB] Migration: added users.first_name
     [DB] Migration: added the default row to user_groups
     [DB] Migration: hashed 3 access tokens
@@ -202,7 +202,7 @@ the alert rules' routes delete a rule's snoozes and quiet hours with it.
 
 The device field tables are not in Node either. Their steps
 `create device_field_defs`, `create device_field_values` and
-`create device_field_presets` come after the `maintenance_` tables, last in
+`create device_field_presets` come after the `maintenance_` tables in
 both orders (package `console/devicefields`):
 
 - `device_field_defs` holds the fields an admin defines for devices: a key,
@@ -228,6 +228,17 @@ both orders (package `console/devicefields`):
 Values and presets go with their field (`ON DELETE CASCADE`, and the
 package deletes them itself, since SQLite enforces foreign keys only with
 the pragma).
+
+Two tables of the date field alert rules (package `console/alerts`) come
+last in both orders, `create alert_rule_fields` and then
+`create device_field_alerts`:
+
+- `alert_rule_fields` holds the field key an alert rule of the type
+  `date_field_within` watches, one row per rule; it goes with its rule.
+- `device_field_alerts` holds the date such a rule last raised an alert
+  for, per rule, device and field, so that a device alerts once per date.
+  The rows go with their rule and their field, and with the device when it
+  is deleted.
 
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them:
@@ -424,8 +435,9 @@ PostgreSQL; `users.totp_secret` is `NOT NULL` in Go's PostgreSQL shape.
 - Node logged only some added columns. Migrate logs every change.
 - `access_tokens.token_kind` is not in Node (BUGS RV1), nor are `users.disabled`
   (L107), `audit_log.target_user_id` with its index, and the tables
-  `user_preferences` and `user_dashboards` the `maintenance_` tables, and `device_field_defs`,
-  `device_field_values` and `device_field_presets`.
+  `user_preferences` and `user_dashboards`, the `maintenance_` tables,
+  `device_field_defs`, `device_field_values`, `device_field_presets`,
+  `alert_rule_fields` and `device_field_alerts`.
 - Access tokens are kept as their hash only: Migrate rewrites `token` of
   every row that holds the token itself (BUGS RV128).
 - The scheduled backup's network share login (`scheduled_backup_smb` in
