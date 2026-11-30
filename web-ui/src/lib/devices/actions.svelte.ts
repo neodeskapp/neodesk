@@ -23,6 +23,8 @@
  *   runTask(d)                   Fleet > Tasks with the new-task form for this device: install,
  *                                copy a file, script, ... (org.manage_devices; NeoDesk Desktop devices
  *                                only, not banned)
+ *   startMaintenance(devices)    dialog: a maintenance window from now that holds the devices'
+ *                                alerts (org.manage_devices, at write; not deleted, not RDP/VNC targets)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
  *
@@ -78,12 +80,13 @@ import * as devicesApi from '#lib/api/devices.ts';
 import * as targetsApi from '#lib/api/remoteTargets.ts';
 import * as meshApi from '#lib/api/mesh.ts';
 import * as guestApi from '#lib/api/guest.ts';
+import * as maintenanceApi from '#lib/api/maintenance.ts';
 import type { RemoteTargetInput } from '#lib/api/remoteTargets.ts';
 import { goto } from '$app/navigation';
 import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 import { link } from '#lib/nav.ts';
 import { sessionPath, standalonePath } from '#lib/remote/console-sessions.svelte.ts';
-import { can } from '#lib/state/session.svelte.ts';
+import { can, canWrite } from '#lib/state/session.svelte.ts';
 import { closeDevice, devicePanel, openDevice, refreshDevice } from '#lib/state/devicePanel.svelte.ts';
 import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
@@ -94,6 +97,7 @@ import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
+import { refusalText } from '#lib/maintenance/model.ts';
 
 export type { DeviceLike } from './model.ts';
 
@@ -173,7 +177,9 @@ export const may = {
 		!d.banned &&
 		!d.remote_target &&
 		NEODESK_APP_TYPES.has(String(d.device_type ?? '').toLowerCase()) &&
-		can('org.manage_devices')
+		can('org.manage_devices'),
+	/** A maintenance window holds the alerts of devices; RDP/VNC targets raise none */
+	maintenance: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && canWrite('org.manage_devices')
 };
 
 /* ── Opening and connecting ── */
@@ -288,6 +294,29 @@ export async function runTask(d: DeviceLike): Promise<boolean> {
 	// eslint-disable-next-line svelte/no-navigation-without-resolve -- link() adds the base
 	await goto(link(newTaskUrl(d.id)));
 	return true;
+}
+
+/**
+ * A maintenance window from now for these devices: their alerts are held
+ * until it ends and its grace time is over. The dialog asks for the name,
+ * the length and a note.
+ */
+export async function startMaintenance(devices: readonly DeviceLike[]): Promise<boolean> {
+	const list = devices.filter(may.maintenance);
+	if (!list.length) return false;
+	const done = await ask('maintenance', {
+		devices: [...list],
+		start: async (body) => {
+			try {
+				await maintenanceApi.createWindow(body);
+			} catch (err) {
+				throw new Error(refusalText(err, t, t('maintenance.save_failed')), { cause: err });
+			}
+			toast.success(t('maintenance.started_toast', { name: body.name ?? '' }));
+			devicesChanged(...ids(list));
+		}
+	});
+	return done === true;
 }
 
 export function showDetails(d: DeviceLike): void {
@@ -1153,6 +1182,8 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 			);
 	}
 	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
+	if (may.maintenance(d))
+		manage.push(item('maintenance', t('maintenance.start_action'), 'build', () => startMaintenance([d])));
 	if (may.signin(d))
 		manage.push(item('signin', t('devices.signin_action'), ICONS.password, () => editSignin(d)));
 	if (may.devicePassword(d))

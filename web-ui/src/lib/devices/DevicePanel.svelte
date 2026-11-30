@@ -25,11 +25,16 @@
   them. Confirmations sit on top of the panel.
 
   The device reloads every 15 s while the panel shows (not in a hidden
-  tab) and whenever devicePanel.revision changes.
+  tab) and whenever devicePanel.revision changes. With it, the panel asks
+  whether a maintenance window holds the device's alerts now; a banner
+  under the header then names the window and until when.
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
+	import { heldDevices, type HeldDevice } from '#lib/api/maintenance.ts';
+	import { heldFor, heldText } from '#lib/maintenance/model.ts';
+	import { link } from '#lib/nav.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openChat } from '#lib/chat/panel.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -37,6 +42,7 @@
 	import { closeDevice, devicePanel } from '#lib/state/devicePanel.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Platform from '#lib/ui/Platform.svelte';
 	import Sheet, { type SheetParts } from '#lib/ui/Sheet.svelte';
 	import States from '#lib/ui/States.svelte';
@@ -108,9 +114,22 @@
 
 	/* ── Loading ── */
 
+	/** The maintenance window that holds the device's alerts now, or null */
+	let held = $state.raw<HeldDevice | null>(null);
+	async function loadHeld(n: number): Promise<void> {
+		try {
+			const h = heldFor(id, await heldDevices(id));
+			if (n === seq) held = h;
+		} catch {
+			// No banner when the server can't say (an older server, no device.view)
+			if (n === seq) held = null;
+		}
+	}
+
 	let seq = 0;
 	async function load(): Promise<void> {
 		const n = ++seq;
+		void loadHeld(n);
 		try {
 			const d = await getDevice(id);
 			if (n !== seq) return;
@@ -312,6 +331,16 @@
 					{#if device.username}<span class="dp-user">{device.username}</span>{/if}
 				</p>
 			{/if}
+			{#if held}
+				<Notice tone="warning" class="dp-maintenance" role="status">
+					<p>
+						{heldText(held, t)}
+						{#if can('server.config')}<a href={link('/automation?tab=maintenance')}
+								>{t('maintenance.open_windows')}</a
+							>{/if}
+					</p>
+				</Notice>
+			{/if}
 		</div>
 		<IconButton
 			icon="close"
@@ -459,6 +488,12 @@
 	}
 	.dp-user {
 		overflow-wrap: anywhere;
+	}
+	.dp-header :global(.dp-maintenance) {
+		margin-top: var(--space-3);
+	}
+	.dp-header :global(.dp-maintenance p) {
+		margin: 0;
 	}
 
 	/* Tabs stay put; only the open tab scrolls */

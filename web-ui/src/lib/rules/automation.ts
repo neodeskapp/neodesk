@@ -1,20 +1,25 @@
 /**
  * Alerts and automation without a DOM: the choices the forms offer, tones
  * for severities and command states, the rule body and its checks, and the
- * page's tab in the URL (?tab=alerts|commands; rules is the default and
- * leaves the parameter out).
+ * page's tab in the URL (?tab=alerts|commands|maintenance; rules is the
+ * default and leaves the parameter out).
  */
 
 import type { Alert, AlertRule, RuleBody } from '#lib/api/automation.ts';
 import { checkAddresses } from '#lib/channels/model.ts';
 import type { Tone } from '#lib/util/display.ts';
 
-export const TABS = ['rules', 'alerts', 'commands'] as const;
+export const TABS = ['rules', 'alerts', 'commands', 'maintenance'] as const;
 export type AutomationTab = (typeof TABS)[number];
 
-/** The tab of ?tab=; commands only when the account may send them (device.connect besides server.config) */
-export function tabFrom(param: string | null, commands = true): AutomationTab {
+/**
+ * The tab of ?tab=; commands only when the account may send them
+ * (device.connect besides server.config), maintenance only when it may
+ * see devices (device.view)
+ */
+export function tabFrom(param: string | null, commands = true, maintenance = true): AutomationTab {
 	if (param === 'commands' && !commands) return 'rules';
+	if (param === 'maintenance' && !maintenance) return 'rules';
 	return (TABS as readonly string[]).includes(param ?? '') ? (param as AutomationTab) : 'rules';
 }
 
