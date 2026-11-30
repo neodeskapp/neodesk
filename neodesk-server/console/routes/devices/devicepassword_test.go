@@ -17,6 +17,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
 // devicePasswordTest is made up and opens nothing.
@@ -191,6 +193,52 @@ func TestDevicePasswordRefusesTokensAndAccountsWithoutIt(t *testing.T) {
 			if !auditHas(rows, want[0], want[1]) {
 				t.Errorf("no audit entry %s %q in %v", want[0], want[1], rows)
 			}
+		}
+	})
+}
+
+// TestDevicePasswordRemoveForgetsWithEitherSpelling: on a device whose
+// NeoDesk client takes passwords from the console, Remove asks the device
+// to remove it, and Remove with forget, as the console page (forget=1) or
+// the command line (forget=true) sends it, only forgets the server's copy.
+func TestDevicePasswordRemoveForgetsWithEitherSpelling(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, sdb *store.DB) {
+		w, gdb := signinWorld(t, sdb, nil)
+		admin := w.As("super_admin")
+		identity := `{"product_sku":"neodesk-desktop","capabilities":["` + devicevault.PasswordCapability + `"]}`
+		if err := gdb.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: "SIGNC1", Kind: db.VerifiedIdentityKind, Status: "ok",
+			Payload: identity, CollectedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {
+			t.Fatal(err)
+		}
+		set := func() {
+			t.Helper()
+			if got := admin.Do(http.MethodPut, "/api/devices/SIGNC1/password", `{"password":"`+devicePasswordTest+`"}`); got.Status != http.StatusOK {
+				t.Fatalf("set: %d %s", got.Status, got.Body)
+			}
+		}
+
+		set()
+		if got := admin.Do(http.MethodDelete, "/api/devices/SIGNC1/password", ""); got.Status != http.StatusOK {
+			t.Fatalf("remove: %d %s", got.Status, got.Body)
+		}
+		if row, _ := gdb.GetDevicePassword("SIGNC1"); row == nil || row.Op != db.DevicePasswordOpClear {
+			t.Fatalf("remove did not ask the device to clear it: %+v", row)
+		}
+		for _, forget := range []string{"1", "true"} {
+			if _, err := gdb.DeleteDevicePassword("SIGNC1"); err != nil {
+				t.Fatal(err)
+			}
+			set()
+			if got := admin.Do(http.MethodDelete, "/api/devices/SIGNC1/password?forget="+forget, ""); got.Status != http.StatusOK || !strings.Contains(got.Body, `"set":false`) {
+				t.Fatalf("forget=%s: %d %s", forget, got.Status, got.Body)
+			}
+			if row, _ := gdb.GetDevicePassword("SIGNC1"); row != nil {
+				t.Fatalf("forget=%s left a row, the device was asked to remove it: %+v", forget, row)
+			}
+		}
+		if rows := w.AuditRows(); !auditHas(rows, "device_password_removed", "Device password of SIGNC1 removed; the device is asked to remove it") ||
+			!auditHas(rows, "device_password_removed", "Device password of SIGNC1 forgotten by the server; the device keeps it") {
+			t.Errorf("audit entries: %v", rows)
 		}
 	})
 }

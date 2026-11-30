@@ -3121,11 +3121,12 @@
      "type": "string",
      "required": true,
      "enum": [
+      "device",
       "group",
       "folder",
       "org"
      ],
-     "help": "what the devices belong to",
+     "help": "what the devices belong to, or device for one device",
      "field": "target_type"
     },
     {

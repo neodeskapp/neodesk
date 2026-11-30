@@ -11476,7 +11476,7 @@
    "delete": {
     "operationId": "devicesPasswordRemove",
     "summary": "Remove the device password the console set; the device is asked to remove it too",
-    "description": "The device is asked with its next heartbeat; the answer has op clear and state pending until it did. The server only forgets its copy, and the device keeps the password, with forget=1, for a device whose client can't take passwords from the console, for a password someone changed at the device, and when a removal is waiting already. Written to the audit log. The console passes the server's refusal on as {\"success\": false, \"error\": code}.",
+    "description": "The device is asked with its next heartbeat; the answer has op clear and state pending until it did. The server only forgets its copy, and the device keeps the password, with forget=true, for a device whose client can't take passwords from the console, for a password someone changed at the device, and when a removal is waiting already. Written to the audit log. The console passes the server's refusal on as {\"success\": false, \"error\": code}.",
     "tags": [
      "devices"
     ],
@@ -11493,12 +11493,9 @@
      {
       "name": "forget",
       "in": "query",
-      "description": "1 to only forget the server's copy; any other value, true included, asks the device to remove the password",
+      "description": "true (or 1) to only forget the server's copy; the device keeps the password",
       "schema": {
-       "type": "string",
-       "enum": [
-        "1"
-       ]
+       "type": "boolean"
       }
      }
     ],
