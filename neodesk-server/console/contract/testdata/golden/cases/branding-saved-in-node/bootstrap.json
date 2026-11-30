@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=24da6fe8b3f04a97"
+      "stringsUrl": "/api/console/strings/en?v=cf55ac40a5b69e53"
      },
      "nav": [
       {
@@ -1432,7 +1432,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=24da6fe8b3f04a97"
+      "stringsUrl": "/api/console/strings/en?v=cf55ac40a5b69e53"
      },
      "nav": [
       {
@@ -1559,7 +1559,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit log"
         },
@@ -2305,7 +2305,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=24da6fe8b3f04a97"
+      "stringsUrl": "/api/console/strings/en?v=cf55ac40a5b69e53"
      },
      "nav": [
       {
@@ -2489,7 +2489,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit log"
         },
@@ -3268,7 +3268,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=24da6fe8b3f04a97"
+      "stringsUrl": "/api/console/strings/en?v=cf55ac40a5b69e53"
      },
      "nav": [
       {
@@ -3482,7 +3482,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit log"
         },

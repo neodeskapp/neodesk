@@ -48,6 +48,13 @@ var otherMeaning = map[string]string{
 	"auth.pro_only_account": "RustDesk's desktop client",
 	"users.role_hint":       "RustDesk's desktop client API",
 	"users.role_desc_pro":   "RustDesk's desktop client",
+	// the server that takes a syslog target's messages
+	"auditforward.ca_pem_hint":          "a syslog receiver",
+	"auditforward.error_host_empty":     "a syslog receiver",
+	"auditforward.host_hint":            "a syslog receiver",
+	"auditforward.state_off_gone":       "a syslog receiver",
+	"auditforward.test_ok_udp":          "a syslog receiver",
+	"auditforward.tls_server_name_hint": "a syslog receiver",
 }
 
 // The English texts of the console name the apps NeoDesk Desktop, NeoDesk

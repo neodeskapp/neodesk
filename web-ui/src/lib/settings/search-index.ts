@@ -2021,11 +2021,36 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['channels.ui.sheet_desc'],
 		'server.config'
 	],
+	[
+		'audit-forwarding',
+		'audit-retention',
+		'auditforward.retention_label',
+		'auditforward.retention_title',
+		['auditforward.retention_note'],
+		'server.config'
+	],
+	[
+		'audit-forwarding',
+		'audit-chain',
+		'auditforward.chain_check',
+		'auditforward.chain_title',
+		['auditforward.chain_note'],
+		'server.config'
+	],
+	[
+		'audit-forwarding',
+		'siem-targets',
+		'auditforward.targets_title',
+		'',
+		['auditforward.targets_note'],
+		'server.config'
+	],
 	...PERMISSION_ROWS
 ];
 
 /** Space-separated element ids per tab or page, for #<id> links into another one */
 export const TAB_IDS: Readonly<Record<string, string>> = {
+	'audit-forwarding': 'audit-chain audit-retention audit-retention-days siem-targets',
 	account:
 		'api-tokens confirm-password current-password email email-new new-password passkey-new-name passkey-password passkeys scim-provisioning password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
 	general:
