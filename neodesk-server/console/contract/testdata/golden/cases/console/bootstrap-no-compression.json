@@ -632,7 +632,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=56355e986703bcb4"
+      "stringsUrl": "/api/console/strings/en?v=6e945ee4934ae3f6"
      },
      "nav": [
       {
@@ -1503,7 +1503,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=56355e986703bcb4"
+      "stringsUrl": "/api/console/strings/en?v=6e945ee4934ae3f6"
      },
      "nav": [
       {
@@ -2160,6 +2160,7 @@
       "device.signin_manage",
       "user.security",
       "user.impersonate",
+      "user.personal_data",
       "recording.view",
       "recording.download",
       "recording.delete",
