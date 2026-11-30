@@ -447,7 +447,7 @@ func (s *Service) SyncSource(ctx context.Context, repo, ref any, force bool) (Sy
 // generation of every live bundle. The bundles keep handing out their
 // current builds until the new ones are all ready.
 func (s *Service) SyncAndQueueRebuilds(ctx context.Context, force bool) (*goapi.Object, error) {
-	result, err := s.SyncSource(ctx, nil, nil, force)
+	result, err := s.syncRelease(ctx, s.defaultSyncRef(), force)
 	if err != nil {
 		return nil, err
 	}
