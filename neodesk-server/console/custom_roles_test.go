@@ -223,3 +223,45 @@ func TestCustomRoleInUseCannotBeDeleted(t *testing.T) {
 		}
 	}
 }
+
+// TestCustomRoleTakesLegalHold: recording.hold, which only the super
+// admins hold by default, can be given to a custom role like any other
+// permission. The role then sets holds and a role without it is refused.
+// A Global admin, which lacks it, can neither make such a role nor give
+// one.
+func TestCustomRoleTakesLegalHold(t *testing.T) {
+	w, _ := roleWorld(t)
+	admin := w.agent().signIn("super_admin")
+	if res := admin.get("/api/panel/roles"); res.status != 200 || !strings.Contains(res.body, `"recording.hold"`) {
+		t.Fatalf("the role list doesn't offer recording.hold: %d %s", res.status, res.body)
+	}
+	keeper := createRole(t, admin, `{"label":"Records keeper","permissions":["recording.view","recording.hold"]}`)
+	reader := createRole(t, admin, `{"label":"Records reader","permissions":["recording.view"]}`)
+	for role, want := range map[string]bool{keeper: true, reader: false, "global_admin": false} {
+		got, err := w.s.Deps().Access.RoleHasEffectivePermission(context.Background(), role, "recording.hold")
+		if err != nil || got != want {
+			t.Errorf("%s has recording.hold: %v %v, want %v", role, got, err, want)
+		}
+	}
+
+	// The hold route asks for recording.hold before it looks for the
+	// recording: the keeper gets to the lookup, the reader is refused
+	body := `{"reason":"Case 1"}`
+	keeperAgent := w.account(42, keeper)
+	if res := keeperAgent.do("PUT", "/api/recordings/rec-none/hold", body, "Content-Type", "application/json", "X-CSRF-Token", keeperAgent.csrf()); res.status != 404 || !strings.Contains(res.body, "recording_not_found") {
+		t.Errorf("keeper: %d %s, want 404 recording_not_found", res.status, res.body)
+	}
+	readerAgent := w.account(43, reader)
+	if res := readerAgent.do("PUT", "/api/recordings/rec-none/hold", body, "Content-Type", "application/json", "X-CSRF-Token", readerAgent.csrf()); res.status != 403 {
+		t.Errorf("reader: %d %s, want 403", res.status, res.body)
+	}
+
+	global := w.agent().signIn("global_admin")
+	if res := global.post("/api/panel/roles", `{"label":"Mine","permissions":["recording.view","recording.hold"]}`); res.status == 200 {
+		t.Errorf("global admin made a role with recording.hold: %s", res.body)
+	}
+	res := global.post("/api/users", `{"username":"keeper1","password":"long-enough-1","role":"`+keeper+`"}`)
+	if res.status != 403 {
+		t.Errorf("global admin gave a role with recording.hold: %d %s", res.status, res.body)
+	}
+}
