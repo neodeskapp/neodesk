@@ -4,11 +4,13 @@
   first, with how many devices it holds: policies reach only devices in an
   organization. Then five groups (connection, features, security, network,
   updates), each saying whether the organization set anything, when a
-  change takes effect, and, for the four groups only devices apply, which
-  of their settings NeoDesk Desktop and NeoDesk Companion apply and which
-  none applies yet (GET /api/panel/policies/<org>/resolved,
-  desktop_app_applies and receiver_applies; lib/rules/policies.ts
-  whoApplies, lib/rules/policy-words.ts appliesWords).
+  change takes effect, and, for the groups devices apply wholly or in part,
+  which of their settings NeoDesk Desktop and NeoDesk Companion apply,
+  from which version, that RustDesk apps apply none, and which none
+  applies yet (GET /api/panel/policies/<org>/resolved,
+  desktop_app_applies, receiver_applies and server_applies;
+  lib/rules/policies.ts whoApplies, lib/rules/policy-words.ts appliesWords
+  and clientWords).
 
   Every setting's control is always there, with "not set" inside it
   (settings-pass-2.md rule B): a select whose first choice is "Not set", a
@@ -76,6 +78,8 @@
 	import {
 		appliesWords,
 		choiceLabel,
+		clientWords,
+		fieldList,
 		fieldLabel,
 		offWord as policyOff,
 		onWord as policyOn,
@@ -177,6 +181,11 @@
 				return tf('policies.help_audio', "Whether the operator hears the device's sound during a session.");
 			case 'features.allow_recording':
 				return tf('policies.help_recording', 'Whether a session may be recorded.');
+			case 'features.allow_printing':
+				return tf(
+					'policies.help_printing',
+					"Whether the operator may print from the device on a printer at their own computer. Only Windows devices offer this. Turning off file transfer doesn't turn it off."
+				);
 			case 'security.require_2fa':
 				return tf('policies.help_2fa', 'Unattended access to these devices needs a second sign-in step.');
 			case 'security.password_min_length':
@@ -534,7 +543,7 @@
 	/** An emptied list is no rule: an empty list limits nothing, like no rule */
 	const listValue = (list: string[]) => (list.length ? list : null);
 
-	/** Who applies which of a device group's settings; null for the network group */
+	/** Who applies which of a device group's settings; null for a group the server applies whole */
 	const who = (g: Section) => whoApplies(g, resolved);
 	/** A device group none of whose settings any app applies */
 	const noneApplies = (g: Section) => {
@@ -543,12 +552,22 @@
 	};
 
 	/** When a change takes effect; nothing while no app applies the group (its notice says so) */
-	const groupTiming = (g: Section) =>
-		resolved?.[g]?.timing === 'server_minute'
-			? t('policies.effect_server')
-			: noneApplies(g)
-				? undefined
-				: tf('policies.effect_device_next', 'Devices get this when they next ask for their policy.');
+	const groupTiming = (g: Section) => {
+		const timing = resolved?.[g]?.timing;
+		if (timing === 'server_minute') return t('policies.effect_server');
+		if (timing === 'server_minute_and_device_next_check') {
+			const w = who(g);
+			const device = w ? [...new Set([...w.both, ...w.desktop, ...w.companion, ...(w.headless ?? [])])] : [];
+			return tf(
+				'policies.effect_server_and_device',
+				'The server applies {server} to new connections within a minute. Devices get {device} when they next ask for their policy.',
+				{ server: fieldList(w?.server ?? []), device: fieldList(device) }
+			);
+		}
+		return noneApplies(g)
+			? undefined
+			: tf('policies.effect_device_next', 'Devices get this when they next ask for their policy.');
+	};
 
 	/* ── Options ── */
 
@@ -734,12 +753,6 @@
 				}
 			: undefined}
 		resetLabel={tf('policies.remove_rule', 'Remove the rule')}
-		noEffect={field === 'network.ip_allowlist'
-			? tf(
-					'policies.ip_ranges_not_applied',
-					'Nothing applies this yet: the server stores the ranges but does not check connections against them.'
-				)
-			: undefined}
 	>
 		{#snippet control(f)}{@render editor(field, f)}{/snippet}
 	</SettingRow>
@@ -798,19 +811,10 @@
 				{#snippet note()}
 					{@const w = who(g)}
 					{#if w}
+						{@const clients = clientWords(w)}
 						<Notice tone={w.none.length ? 'warning' : 'info'} class="group-notice">
 							<p>{appliesWords(w)}</p>
-							{#if g === 'features'}
-								<p>
-									{tf(
-										'policies.sound_today',
-										"To turn sound off in sessions today, use an access rule with Sound off under Devices, or switch off Sound in a person's console access."
-									)}
-									<a href={link('/devices#access-rules')}
-										>{tf('policies.open_access_rules', 'Open access rules')}</a
-									>
-								</p>
-							{/if}
+							{#if clients}<p>{clients}</p>{/if}
 						</Notice>
 					{/if}
 				{/snippet}
