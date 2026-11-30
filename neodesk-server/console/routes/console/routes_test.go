@@ -426,6 +426,8 @@ var (
 		"recordings": "recordings", "settings:recordings": "recordings",
 		// Outgoing webhooks and notification channels
 		"settings:integrations": "integrations",
+		// The fields admins define for devices
+		"settings:device-fields": "device fields",
 	}
 	// changedPages stay in the navigation with another address, label,
 	// keywords and tab: the comparison keeps the page and its place and
