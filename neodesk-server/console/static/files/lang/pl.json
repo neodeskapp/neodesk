@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "Usunięto harmonogram raportu",
     "action_report_schedule_sent": "Wysłano zaplanowany raport",
     "action_report_schedule_failed": "Nie udało się wysłać zaplanowanego raportu",
-    "action_report_schedule_stopped": "Zatrzymano harmonogram raportu"
+    "action_report_schedule_stopped": "Zatrzymano harmonogram raportu",
+    "action_maintenance_window_created": "Utworzono okno serwisowe",
+    "action_maintenance_window_changed": "Zmieniono okno serwisowe",
+    "action_maintenance_window_deleted": "Usunięto okno serwisowe",
+    "action_maintenance_window_started": "Rozpoczęto okno serwisowe",
+    "action_maintenance_window_ended": "Zakończono okno serwisowe",
+    "action_maintenance_window_ended_early": "Okno serwisowe zakończono wcześniej",
+    "action_maintenance_window_extended": "Przedłużono okno serwisowe"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Rapportschema borttaget",
     "action_report_schedule_sent": "Schemalagd rapport skickad",
     "action_report_schedule_failed": "Schemalagd rapport misslyckades",
-    "action_report_schedule_stopped": "Rapportschema stoppat"
+    "action_report_schedule_stopped": "Rapportschema stoppat",
+    "action_maintenance_window_created": "Underhållsfönster skapat",
+    "action_maintenance_window_changed": "Underhållsfönster ändrat",
+    "action_maintenance_window_deleted": "Underhållsfönster borttaget",
+    "action_maintenance_window_started": "Underhållsfönster startat",
+    "action_maintenance_window_ended": "Underhållsfönster avslutat",
+    "action_maintenance_window_ended_early": "Underhållsfönster avslutat i förtid",
+    "action_maintenance_window_extended": "Underhållsfönster förlängt"
   },
   "generator": {
     "alpha_badge": "ALPHA",

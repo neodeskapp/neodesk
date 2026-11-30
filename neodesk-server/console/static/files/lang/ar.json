@@ -2814,7 +2814,14 @@
     "action_report_schedule_removed": "تمت إزالة جدول تقرير",
     "action_report_schedule_sent": "تم إرسال تقرير مجدول",
     "action_report_schedule_failed": "فشل تقرير مجدول",
-    "action_report_schedule_stopped": "توقف جدول تقرير"
+    "action_report_schedule_stopped": "توقف جدول تقرير",
+    "action_maintenance_window_created": "تم إنشاء نافذة صيانة",
+    "action_maintenance_window_changed": "تم تغيير نافذة صيانة",
+    "action_maintenance_window_deleted": "تم حذف نافذة صيانة",
+    "action_maintenance_window_started": "بدأت نافذة صيانة",
+    "action_maintenance_window_ended": "انتهت نافذة صيانة",
+    "action_maintenance_window_ended_early": "أُنهيت نافذة صيانة مبكرًا",
+    "action_maintenance_window_extended": "تم تمديد نافذة صيانة"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2811,7 +2811,14 @@
     "action_report_schedule_removed": "報表排程已移除",
     "action_report_schedule_sent": "排程報表已寄送",
     "action_report_schedule_failed": "排程報表寄送失敗",
-    "action_report_schedule_stopped": "報表排程已停止"
+    "action_report_schedule_stopped": "報表排程已停止",
+    "action_maintenance_window_created": "已建立維護時段",
+    "action_maintenance_window_changed": "已變更維護時段",
+    "action_maintenance_window_deleted": "已刪除維護時段",
+    "action_maintenance_window_started": "維護時段已開始",
+    "action_maintenance_window_ended": "維護時段已結束",
+    "action_maintenance_window_ended_early": "維護時段已提前結束",
+    "action_maintenance_window_extended": "已延長維護時段"
   },
   "generator": {
     "alpha_badge": "ALPHA",

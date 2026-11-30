@@ -255,6 +255,10 @@
   {
    "name": "users",
    "summary": "Console accounts: create, change, disable, delete"
+  },
+  {
+   "name": "maintenance",
+   "summary": "Maintenance windows that hold the alerts of devices while they are worked on"
   }
  ],
  "commands": [
@@ -636,7 +640,7 @@
   },
   {
    "name": "automation alerts",
-   "summary": "List alerts. Filter with -q, like -q severity=critical.",
+   "summary": "List alerts. Filter with -q, like -q severity=critical. Alerts a maintenance window held are left out; -q held=include lists them too, -q held=only alone.",
    "route": "GET /api/automation/alerts",
    "permission": "server.config"
   },
@@ -11055,6 +11059,157 @@
    "examples": [
     "neodesk settings password-signin-set --off false"
    ]
+  },
+  {
+   "name": "maintenance windows",
+   "summary": "List the maintenance windows you see: running ones first, then upcoming, then past ones.",
+   "route": "GET /api/maintenance/windows",
+   "flags": [
+    {
+     "name": "state",
+     "in": "query",
+     "type": "string",
+     "help": "running, upcoming or over"
+    }
+   ],
+   "permission": "device.view",
+   "examples": [
+    "neodesk maintenance windows --state running"
+   ]
+  },
+  {
+   "name": "maintenance window",
+   "summary": "Show one maintenance window and the devices it holds now.",
+   "route": "GET /api/maintenance/windows/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The window ID"
+    }
+   ],
+   "permission": "device.view"
+  },
+  {
+   "name": "maintenance window-create",
+   "summary": "Create a maintenance window. While it runs, no alert rule sends an alert for its devices; the alerts are written as held.",
+   "route": "POST /api/maintenance/windows",
+   "description": "The devices are named as a fleet task's targets: device IDs, group names, org:<id>, group:<name>, tag:<tag>, site:<id>, or all for the whole server (needs server.config). --minutes starts the window now. A window that runs once takes start_ms and end_ms; a repeating one takes schedule weekly with days, start_time and duration_min, or schedule cron with cron and duration_min. Times are read in the server's time zone unless time_zone is set. grace_min (15 unless set) is how long after the end a device may still be offline before it alerts. Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "flags": [
+    {
+     "name": "name",
+     "in": "body",
+     "type": "string",
+     "help": "what the window is for",
+     "required": true
+    },
+    {
+     "name": "scope",
+     "in": "body",
+     "type": "string",
+     "help": "the devices, groups, organizations, tags or sites, separated by commas"
+    },
+    {
+     "name": "minutes",
+     "in": "body",
+     "type": "int",
+     "help": "start now and run this many minutes"
+    },
+    {
+     "name": "note",
+     "in": "body",
+     "type": "string",
+     "help": "a note for the people who see the window"
+    },
+    {
+     "name": "grace",
+     "in": "body",
+     "type": "int",
+     "help": "the grace time in minutes",
+     "field": "grace_min"
+    }
+   ],
+   "permission": "org.manage_devices",
+   "examples": [
+    "neodesk maintenance window-create --name \"Patch night\" --scope \"group:Berlin office\" --minutes 120",
+    "neodesk maintenance window-create --data '{\"name\":\"Weekly updates\",\"scope\":\"tag:servers\",\"schedule\":\"weekly\",\"days\":[\"sat\"],\"start_time\":\"22:00\",\"duration_min\":480}'"
+   ]
+  },
+  {
+   "name": "maintenance window-update",
+   "summary": "Change a maintenance window. Give the fields to change.",
+   "route": "PATCH /api/maintenance/windows/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The window ID"
+    }
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "org.manage_devices"
+  },
+  {
+   "name": "maintenance window-delete",
+   "summary": "Delete a maintenance window. The alerts it held stay, with its name.",
+   "route": "DELETE /api/maintenance/windows/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The window ID"
+    }
+   ],
+   "permission": "org.manage_devices",
+   "destructive": true
+  },
+  {
+   "name": "maintenance window-end",
+   "summary": "End the running maintenance window now. Its grace time follows.",
+   "route": "POST /api/maintenance/windows/{id}/end",
+   "args": [
+    {
+     "name": "id",
+     "help": "The window ID"
+    }
+   ],
+   "permission": "org.manage_devices"
+  },
+  {
+   "name": "maintenance window-extend",
+   "summary": "Extend the running maintenance window.",
+   "route": "POST /api/maintenance/windows/{id}/extend",
+   "args": [
+    {
+     "name": "id",
+     "help": "The window ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "minutes",
+     "in": "body",
+     "type": "int",
+     "help": "how many minutes longer it runs",
+     "required": true
+    }
+   ],
+   "permission": "org.manage_devices",
+   "examples": [
+    "neodesk maintenance window-extend mw_1a2b3c --minutes 30"
+   ]
+  },
+  {
+   "name": "maintenance devices",
+   "summary": "List the devices a maintenance window holds now.",
+   "route": "GET /api/maintenance/devices",
+   "flags": [
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "only this device",
+     "field": "device_id"
+    }
+   ],
+   "permission": "device.view"
   }
  ],
  "excluded": [

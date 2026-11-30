@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"strconv"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -117,18 +119,29 @@ func GetAlertRules(ctx context.Context, q store.Querier, filter RuleFilter) ([]R
 
 // GetRecentAlert reports whether the rule raised an alert for the device
 // in the last cooldown seconds, by the database's clock (dbAdapter
-// getRecentAlert). The three values are bound as the Node database
+// getRecentAlert). Alerts a maintenance window held don't count. The three values are bound as the Node database
 // drivers bound them, so a device id or a cooldown of an odd type fails
 // or matches nothing as it did.
 func GetRecentAlert(ctx context.Context, q store.Querier, ruleID, deviceID, cooldown jsbind.Value) (bool, error) {
+	return recentAlert(ctx, q, ruleID, deviceID, cooldown, "NOT IN")
+}
+
+// GetRecentHeldAlert is GetRecentAlert for the alerts a maintenance window
+// held, which GetRecentAlert leaves out.
+func GetRecentHeldAlert(ctx context.Context, q store.Querier, ruleID, deviceID, cooldown jsbind.Value) (bool, error) {
+	return recentAlert(ctx, q, ruleID, deviceID, cooldown, "IN")
+}
+
+func recentAlert(ctx context.Context, q store.Querier, ruleID, deviceID, cooldown jsbind.Value, held string) (bool, error) {
+	marks := ` AND id ` + held + ` (SELECT alert_id FROM maintenance_alert_marks WHERE kind = 'window')`
 	query := q.Pick(
 		`SELECT id FROM alert_history
 		 WHERE rule_id = ? AND device_id = ?
-		   AND datetime(triggered_at) > datetime('now', '-' || ? || ' seconds')
+		   AND datetime(triggered_at) > datetime('now', '-' || ? || ' seconds')`+marks+`
 		 ORDER BY triggered_at DESC LIMIT 1`,
 		`SELECT id FROM alert_history
 		 WHERE rule_id = ? AND device_id = ?
-		   AND triggered_at > NOW() - INTERVAL '1 second' * ?
+		   AND triggered_at > NOW() - INTERVAL '1 second' * ?`+marks+`
 		 ORDER BY triggered_at DESC LIMIT 1`)
 	args, err := jsbind.Args(q.Dialect(), 3, ruleID, deviceID, cooldown)
 	if err != nil {
@@ -261,4 +274,53 @@ func (s txStore) recentAlert(ctx context.Context, ruleID, deviceID, cooldown jsb
 
 func (s txStore) createAlert(ctx context.Context, alert NewAlert) (string, error) {
 	return CreateAlert(ctx, s.tx, alert)
+}
+
+// markStore writes and checks the marks of alerts that were not sent. The
+// database's step has it; a store without it sends every alert.
+type markStore interface {
+	recentHeld(ctx context.Context, ruleID, deviceID, cooldown jsbind.Value) (bool, error)
+	markAlert(ctx context.Context, ruleID, deviceID jsbind.Value, d Decision) error
+}
+
+func (s txStore) recentHeld(ctx context.Context, ruleID, deviceID, cooldown jsbind.Value) (bool, error) {
+	if s.tx.Dialect() != store.Postgres {
+		return GetRecentHeldAlert(ctx, s.tx, ruleID, deviceID, cooldown)
+	}
+	if _, err := s.tx.Exec(ctx, "SAVEPOINT held_check"); err != nil {
+		return false, fmt.Errorf("look for a recent held alert: %w", err)
+	}
+	recent, err := GetRecentHeldAlert(ctx, s.tx, ruleID, deviceID, cooldown)
+	end := "RELEASE SAVEPOINT held_check"
+	if err != nil {
+		end = "ROLLBACK TO SAVEPOINT held_check"
+	}
+	if _, endErr := s.tx.Exec(ctx, end); endErr != nil && err == nil {
+		err = fmt.Errorf("look for a recent held alert: %w", endErr)
+	}
+	return recent, err
+}
+
+// markAlert marks the alert just written: the newest of the rule and the
+// device, which the cooldown step holds the lock for.
+func (s txStore) markAlert(ctx context.Context, ruleID, deviceID jsbind.Value, d Decision) error {
+	args, err := jsbind.Args(s.tx.Dialect(), 2, ruleID, deviceID)
+	if err != nil {
+		return err
+	}
+	var id int64
+	if err := s.tx.QueryRow(ctx, `SELECT MAX(id) FROM alert_history WHERE rule_id = ? AND device_id = ?`, args...).Scan(&id); err != nil {
+		return fmt.Errorf("find the alert to mark: %w", err)
+	}
+	kind, windowID, windowName := "quiet", "", ""
+	if d.Hold != nil {
+		kind, windowID, windowName = "window", d.Hold.WindowID, d.Hold.WindowName
+	}
+	rule, _ := strconv.ParseInt(ruleID.ToString(), 10, 64)
+	_, err = s.tx.Exec(ctx, `INSERT INTO maintenance_alert_marks (alert_id, kind, rule_id, device_id, window_id, window_name, created_ms)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`, id, kind, rule, deviceID.ToString(), windowID, windowName, time.Now().UnixMilli())
+	if err != nil {
+		return fmt.Errorf("mark the alert: %w", err)
+	}
+	return nil
 }

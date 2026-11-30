@@ -10,7 +10,8 @@ import (
 )
 
 // goTables are the tables the Go console adds on top of what Node set up.
-var goTables = []string{"user_preferences", "user_dashboards"}
+var goTables = []string{"user_preferences", "user_dashboards",
+	"maintenance_windows", "maintenance_occurrences", "maintenance_alert_marks", "maintenance_snoozes", "maintenance_quiet_hours"}
 
 // createGoTables creates the tables the Go console adds on a reference
 // database, from the same schema files Migrate runs, so that its catalog

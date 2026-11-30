@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "Berichtszeitplan entfernt",
     "action_report_schedule_sent": "Geplanter Bericht gesendet",
     "action_report_schedule_failed": "Geplanter Bericht fehlgeschlagen",
-    "action_report_schedule_stopped": "Berichtszeitplan angehalten"
+    "action_report_schedule_stopped": "Berichtszeitplan angehalten",
+    "action_maintenance_window_created": "Wartungsfenster erstellt",
+    "action_maintenance_window_changed": "Wartungsfenster geändert",
+    "action_maintenance_window_deleted": "Wartungsfenster gelöscht",
+    "action_maintenance_window_started": "Wartungsfenster begonnen",
+    "action_maintenance_window_ended": "Wartungsfenster beendet",
+    "action_maintenance_window_ended_early": "Wartungsfenster vorzeitig beendet",
+    "action_maintenance_window_extended": "Wartungsfenster verlängert"
   },
   "generator": {
     "alpha_badge": "ALPHA",

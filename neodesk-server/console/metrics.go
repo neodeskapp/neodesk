@@ -33,6 +33,10 @@ func (s *Server) registerMetrics(c *metrics.Collector, access metrics.Access) {
 	if s.deps.Authn != nil {
 		s.deps.Authn.SetMetrics(c.Auth())
 	}
+	// held alerts per maintenance window, running windows, paused rules
+	if s.deps.Maintenance != nil {
+		c.Registry().MustRegister(s.deps.Maintenance.Collector())
+	}
 	d := s.deps
 	s.router.NoSection().Get(metricsPath, s.serveMetrics, d.RequireAuth, d.RequirePermission("metrics.view"))
 }

@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "Agendamento de relatório removido",
     "action_report_schedule_sent": "Relatório agendado enviado",
     "action_report_schedule_failed": "Falha no relatório agendado",
-    "action_report_schedule_stopped": "Agendamento de relatório parado"
+    "action_report_schedule_stopped": "Agendamento de relatório parado",
+    "action_maintenance_window_created": "Janela de manutenção criada",
+    "action_maintenance_window_changed": "Janela de manutenção alterada",
+    "action_maintenance_window_deleted": "Janela de manutenção excluída",
+    "action_maintenance_window_started": "Janela de manutenção iniciada",
+    "action_maintenance_window_ended": "Janela de manutenção encerrada",
+    "action_maintenance_window_ended_early": "Janela de manutenção encerrada antes do previsto",
+    "action_maintenance_window_extended": "Janela de manutenção prorrogada"
   },
   "generator": {
     "alpha_badge": "ALPHA",

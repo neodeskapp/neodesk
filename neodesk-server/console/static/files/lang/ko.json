@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "보고서 일정 삭제됨",
     "action_report_schedule_sent": "예약된 보고서 발송됨",
     "action_report_schedule_failed": "예약된 보고서 발송 실패",
-    "action_report_schedule_stopped": "보고서 일정 중지됨"
+    "action_report_schedule_stopped": "보고서 일정 중지됨",
+    "action_maintenance_window_created": "유지 관리 기간 생성됨",
+    "action_maintenance_window_changed": "유지 관리 기간 변경됨",
+    "action_maintenance_window_deleted": "유지 관리 기간 삭제됨",
+    "action_maintenance_window_started": "유지 관리 기간 시작됨",
+    "action_maintenance_window_ended": "유지 관리 기간 종료됨",
+    "action_maintenance_window_ended_early": "유지 관리 기간을 일찍 종료함",
+    "action_maintenance_window_extended": "유지 관리 기간 연장됨"
   },
   "generator": {
     "alpha_badge": "ALPHA",

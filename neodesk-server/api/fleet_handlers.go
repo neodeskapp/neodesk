@@ -52,6 +52,9 @@ func (s *Server) fleetRoutes(mux *http.ServeMux) {
 	// the agent's token as device_id
 	mux.HandleFunc("POST /api/fleet/task-result", s.requireConsoleCaller(s.handleFleetAgentTaskResult))
 	mux.HandleFunc("POST /api/fleet/software", s.requireConsoleCaller(s.handleFleetAgentSoftware))
+	// The devices a target text names, for the console's maintenance
+	// windows
+	mux.HandleFunc("POST /api/fleet/targets/resolve", s.requireConsoleCaller(s.handleResolveFleetTargets))
 }
 
 // ── Request helpers ────────────────────────────────────────────────────

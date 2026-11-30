@@ -1,0 +1,196 @@
+package maintenance_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// fakeAPI stands in for the API server: devices D1 to D4, D1 and D2 in
+// the group "lab", and the fleet tasks' resolution of targets.
+var fakeAPI = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	switch {
+	case r.Method == http.MethodGet && r.URL.Path == "/api/peers":
+		_, _ = w.Write([]byte(`[{"id":"D1"},{"id":"D2"},{"id":"D3"},{"id":"D4"}]`))
+	case r.Method == http.MethodPost && r.URL.Path == "/api/fleet/targets/resolve":
+		var body struct {
+			Targets string `json:"targets"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		var devices, unknown []string
+		for _, token := range strings.Split(body.Targets, "\n") {
+			switch token {
+			case "D1", "D2", "D3", "D4":
+				devices = append(devices, token)
+			case "group:lab":
+				devices = append(devices, "D1", "D2")
+			default:
+				unknown = append(unknown, token)
+			}
+		}
+		if len(unknown) > 0 {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]any{"error": "Unknown devices or groups", "code": "unknown_targets", "names": unknown})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "devices": devices})
+	default:
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"error":"not found"}`))
+	}
+})
+
+func newWorld(t *testing.T, db *store.DB) *replay.World {
+	t.Helper()
+	restricted := func(cfg *config.Config) { cfg.DeviceScopeDefault = "restricted" }
+	w := replay.NewWorldWithAPI(t, db, restricted, replay.RoleOverrides{
+		"operator": {"org.manage_devices": true, "device.view": true},
+	}, fakeAPI)
+	// The operator sees D1 alone
+	if _, err := db.Exec(context.Background(), "INSERT INTO user_peer_grants (user_id, peer_id) VALUES (?, 'D1')", replay.Users["operator"].ID); err != nil {
+		t.Fatal(err)
+	}
+	return w
+}
+
+func send(w *replay.World, role, method, path, body string) replay.Answer {
+	req := replay.Request{Role: role, Method: method, Path: path}
+	if body != "" {
+		req.Body = replay.Text(body)
+	}
+	return w.Do(req)
+}
+
+func windowIDs(t *testing.T, body string) []string {
+	t.Helper()
+	var out struct {
+		Data struct {
+			Windows []struct {
+				ID   string `json:"id"`
+				Name string `json:"name"`
+			} `json:"windows"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(body), &out); err != nil {
+		t.Fatalf("%s: %v", body, err)
+	}
+	var names []string
+	for _, w := range out.Data.Windows {
+		names = append(names, w.Name)
+	}
+	return names
+}
+
+func createdID(t *testing.T, body string) string {
+	t.Helper()
+	var out struct {
+		Data struct {
+			Window struct {
+				ID string `json:"id"`
+			} `json:"window"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(body), &out); err != nil || out.Data.Window.ID == "" {
+		t.Fatalf("no window in %s", body)
+	}
+	return out.Data.Window.ID
+}
+
+// An account that sees only some devices can't make a window that covers
+// others, also not through a group or the whole server, and doesn't see
+// the windows of devices it can't see.
+func TestWindowsStayInsideTheDeviceScope(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		window := func(name, scope string) string {
+			return `{"name":"` + name + `","scope":"` + scope + `","minutes":60}`
+		}
+		if got := send(w, "operator", "POST", "/api/maintenance/windows", window("Mine", "D1")); got.Status != 201 {
+			t.Fatalf("the operator's window for D1: %d %s", got.Status, got.Body)
+		}
+		for _, c := range []struct{ scope, code string }{
+			{"D2", "maintenance_scope"},
+			{"D1, D3", "maintenance_scope"},
+			{"group:lab", "maintenance_scope"},
+			{"all", "maintenance_whole_server"},
+		} {
+			got := send(w, "operator", "POST", "/api/maintenance/windows", window("Too wide", c.scope))
+			if got.Status != 403 || !strings.Contains(got.Body, `"code":"`+c.code+`"`) {
+				t.Errorf("the operator's window for %s: %d %s, want 403 %s", c.scope, got.Status, got.Body, c.code)
+			}
+		}
+		got := send(w, "admin", "POST", "/api/maintenance/windows", window("Other office", "D2, D3"))
+		if got.Status != 201 {
+			t.Fatalf("the admin's window: %d %s", got.Status, got.Body)
+		}
+		other := createdID(t, got.Body)
+		if got := send(w, "admin", "POST", "/api/maintenance/windows", window("Everything", "all")); got.Status != 201 {
+			t.Fatalf("the admin's window for the whole server: %d %s", got.Status, got.Body)
+		}
+
+		if got := send(w, "operator", "GET", "/api/maintenance/windows", ""); got.Status != 200 || strings.Join(windowIDs(t, got.Body), ",") != "Mine" {
+			t.Errorf("the operator's list: %d %s, want Mine alone", got.Status, got.Body)
+		}
+		if got := send(w, "admin", "GET", "/api/maintenance/windows", ""); len(windowIDs(t, got.Body)) != 3 {
+			t.Errorf("the admin's list: %s, want three windows", got.Body)
+		}
+		for _, c := range []struct{ method, path, body string }{
+			{"GET", "/api/maintenance/windows/" + other, ""},
+			{"PATCH", "/api/maintenance/windows/" + other, `{"scope":"D1"}`},
+			{"POST", "/api/maintenance/windows/" + other + "/end", "{}"},
+			{"POST", "/api/maintenance/windows/" + other + "/extend", `{"minutes":30}`},
+			{"DELETE", "/api/maintenance/windows/" + other, ""},
+		} {
+			if got := send(w, "operator", c.method, c.path, c.body); got.Status != 404 {
+				t.Errorf("%s %s as the operator: %d %s, want 404", c.method, c.path, got.Status, got.Body)
+			}
+		}
+		// The device list's icon: the operator learns about D1 only
+		got = send(w, "operator", "GET", "/api/maintenance/devices", "")
+		if got.Status != 200 || !strings.Contains(got.Body, `"D1":{`) || strings.Contains(got.Body, `"D2"`) {
+			t.Errorf("the operator's held devices: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "operator", "POST", "/api/maintenance/windows", window("Typo", "D9")); got.Status != 400 || !strings.Contains(got.Body, "maintenance_unknown_targets") {
+			t.Errorf("an unknown device: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "viewer", "POST", "/api/maintenance/windows", window("Viewer", "D1")); got.Status != 403 {
+			t.Errorf("a viewer makes a window: %d %s", got.Status, got.Body)
+		}
+	})
+}
+
+// Ending a running window early and extending it change its run, with an
+// audit entry each.
+func TestEndAndExtend(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Reboots","scope":"D1","minutes":30,"grace_min":5}`)
+		if got.Status != 201 {
+			t.Fatalf("create: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/extend", `{"minutes":30}`); got.Status != 200 || !strings.Contains(got.Body, `"state":"running"`) {
+			t.Fatalf("extend: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 200 || !strings.Contains(got.Body, `"state":"grace"`) {
+			t.Fatalf("end: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 409 {
+			t.Errorf("end again: %d %s", got.Status, got.Body)
+		}
+		actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%' ORDER BY id", nil)
+		for _, want := range []string{"maintenance_window_created", "maintenance_window_started", "maintenance_window_extended", "maintenance_window_ended_early", "maintenance_window_ended"} {
+			if !strings.Contains(actions, `"`+want+`"`) {
+				t.Errorf("audit %s, want %s", actions, want)
+			}
+		}
+	})
+}

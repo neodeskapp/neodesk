@@ -2811,7 +2811,14 @@
     "action_report_schedule_removed": "Planification de rapport supprimée",
     "action_report_schedule_sent": "Rapport planifié envoyé",
     "action_report_schedule_failed": "Échec du rapport planifié",
-    "action_report_schedule_stopped": "Planification de rapport arrêtée"
+    "action_report_schedule_stopped": "Planification de rapport arrêtée",
+    "action_maintenance_window_created": "Fenêtre de maintenance créée",
+    "action_maintenance_window_changed": "Fenêtre de maintenance modifiée",
+    "action_maintenance_window_deleted": "Fenêtre de maintenance supprimée",
+    "action_maintenance_window_started": "Fenêtre de maintenance commencée",
+    "action_maintenance_window_ended": "Fenêtre de maintenance terminée",
+    "action_maintenance_window_ended_early": "Fenêtre de maintenance terminée plus tôt",
+    "action_maintenance_window_extended": "Fenêtre de maintenance prolongée"
   },
   "generator": {
     "alpha_badge": "ALPHA",

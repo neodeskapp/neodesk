@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "นำกำหนดการรายงานออกแล้ว",
     "action_report_schedule_sent": "ส่งรายงานตามกำหนดการแล้ว",
     "action_report_schedule_failed": "รายงานตามกำหนดการล้มเหลว",
-    "action_report_schedule_stopped": "กำหนดการรายงานหยุดแล้ว"
+    "action_report_schedule_stopped": "กำหนดการรายงานหยุดแล้ว",
+    "action_maintenance_window_created": "สร้างช่วงบำรุงรักษาแล้ว",
+    "action_maintenance_window_changed": "เปลี่ยนช่วงบำรุงรักษาแล้ว",
+    "action_maintenance_window_deleted": "ลบช่วงบำรุงรักษาแล้ว",
+    "action_maintenance_window_started": "ช่วงบำรุงรักษาเริ่มแล้ว",
+    "action_maintenance_window_ended": "ช่วงบำรุงรักษาสิ้นสุดแล้ว",
+    "action_maintenance_window_ended_early": "จบช่วงบำรุงรักษาก่อนกำหนด",
+    "action_maintenance_window_extended": "ขยายช่วงบำรุงรักษาแล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2815,7 +2815,14 @@
         "action_report_schedule_removed": "Report schedule removed",
         "action_report_schedule_sent": "Scheduled report sent",
         "action_report_schedule_failed": "Scheduled report failed",
-        "action_report_schedule_stopped": "Report schedule stopped"
+        "action_report_schedule_stopped": "Report schedule stopped",
+        "action_maintenance_window_created": "Maintenance window created",
+        "action_maintenance_window_changed": "Maintenance window changed",
+        "action_maintenance_window_deleted": "Maintenance window deleted",
+        "action_maintenance_window_started": "Maintenance window started",
+        "action_maintenance_window_ended": "Maintenance window ended",
+        "action_maintenance_window_ended_early": "Maintenance window ended early",
+        "action_maintenance_window_extended": "Maintenance window extended"
     },
     "generator": {
         "alpha_badge": "ALPHA",

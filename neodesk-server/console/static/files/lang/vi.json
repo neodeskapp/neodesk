@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Đã xóa lịch gửi báo cáo",
     "action_report_schedule_sent": "Đã gửi báo cáo theo lịch",
     "action_report_schedule_failed": "Gửi báo cáo theo lịch thất bại",
-    "action_report_schedule_stopped": "Lịch gửi báo cáo đã dừng"
+    "action_report_schedule_stopped": "Lịch gửi báo cáo đã dừng",
+    "action_maintenance_window_created": "Đã tạo khung bảo trì",
+    "action_maintenance_window_changed": "Đã thay đổi khung bảo trì",
+    "action_maintenance_window_deleted": "Đã xóa khung bảo trì",
+    "action_maintenance_window_started": "Khung bảo trì đã bắt đầu",
+    "action_maintenance_window_ended": "Khung bảo trì đã kết thúc",
+    "action_maintenance_window_ended_early": "Đã kết thúc khung bảo trì sớm",
+    "action_maintenance_window_extended": "Đã gia hạn khung bảo trì"
   },
   "generator": {
     "alpha_badge": "ALPHA",

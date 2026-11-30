@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Rapporttidsplan fjernet",
     "action_report_schedule_sent": "Planlagt rapport sendt",
     "action_report_schedule_failed": "Planlagt rapport mislykkedes",
-    "action_report_schedule_stopped": "Rapporttidsplan stoppet"
+    "action_report_schedule_stopped": "Rapporttidsplan stoppet",
+    "action_maintenance_window_created": "Vedligeholdelsesvindue oprettet",
+    "action_maintenance_window_changed": "Vedligeholdelsesvindue ændret",
+    "action_maintenance_window_deleted": "Vedligeholdelsesvindue slettet",
+    "action_maintenance_window_started": "Vedligeholdelsesvindue startet",
+    "action_maintenance_window_ended": "Vedligeholdelsesvindue afsluttet",
+    "action_maintenance_window_ended_early": "Vedligeholdelsesvindue afsluttet før tid",
+    "action_maintenance_window_extended": "Vedligeholdelsesvindue forlænget"
   },
   "generator": {
     "alpha_badge": "ALPHA",

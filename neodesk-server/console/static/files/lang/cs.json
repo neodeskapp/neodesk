@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "Plán reportu odebrán",
     "action_report_schedule_sent": "Naplánovaný report odeslán",
     "action_report_schedule_failed": "Naplánovaný report selhal",
-    "action_report_schedule_stopped": "Plán reportu zastaven"
+    "action_report_schedule_stopped": "Plán reportu zastaven",
+    "action_maintenance_window_created": "Okno údržby vytvořeno",
+    "action_maintenance_window_changed": "Okno údržby změněno",
+    "action_maintenance_window_deleted": "Okno údržby smazáno",
+    "action_maintenance_window_started": "Okno údržby začalo",
+    "action_maintenance_window_ended": "Okno údržby skončilo",
+    "action_maintenance_window_ended_early": "Okno údržby ukončeno předčasně",
+    "action_maintenance_window_extended": "Okno údržby prodlouženo"
   },
   "generator": {
     "alpha_badge": "ALPHA",

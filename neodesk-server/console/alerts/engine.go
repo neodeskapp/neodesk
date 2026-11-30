@@ -23,6 +23,14 @@
 // is the specification, and what it did with the text "95", a list or an
 // empty value is what happens here.
 //
+// A Gate (package console/maintenance) can hold an alert back before it
+// is written. An alert for a device in a running maintenance window is
+// written with a mark that names the window, and goes to no mail and no
+// integration; it keeps a cooldown of its own, and the alerts it holds
+// don't count for the cooldown of the alerts that are sent. So a device
+// still offline when the window and its grace time are over raises its
+// alert with the next sweep, once.
+//
 // Nothing in the package runs on its own. The routes call EvaluateRules
 // and EvaluateTelemetry (usually through EvaluateInBackground), and the
 // console's job registry calls Sweep once a minute when it is told to.
@@ -117,6 +125,38 @@ type Options struct {
 	// Integrations gets an alert.raised event for every alert raised; nil
 	// for none.
 	Integrations *integrations.Service
+	// Gate decides what happens to an alert before it is written; nil
+	// sends every alert.
+	Gate Gate
+}
+
+// Gate decides what happens to an alert that is due.
+type Gate interface {
+	Decide(ctx context.Context, due Due) Decision
+}
+
+// Due is an alert a rule is about to raise.
+type Due struct {
+	RuleID, DeviceID, Severity string
+	// At is the engine's clock.
+	At time.Time
+}
+
+// Decision is what a Gate decided about an alert. The zero value sends it.
+type Decision struct {
+	// Drop writes nothing: the rule is paused, or muted for the device.
+	Drop bool
+	// Hold writes the alert marked as held by the window and sends
+	// nothing.
+	Hold *Hold
+	// Quiet writes the alert marked as recorded in the rule's quiet hours;
+	// it is sent later in one summary.
+	Quiet bool
+}
+
+// Hold names the maintenance window that holds an alert.
+type Hold struct {
+	WindowID, WindowName string
 }
 
 // Engine evaluates alert rules. It is safe for concurrent use.
@@ -271,6 +311,18 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 		}
 		cooldown = jsMax(cooldown, minCooldownSecs)
 
+		severity := rule.Severity.Or(jsbind.String("warning"))
+		var decision Decision
+		if e.opts.Gate != nil {
+			ruleID, _ := jsString(rule.ID)
+			device, _ := jsString(deviceID)
+			sev, _ := jsString(severity)
+			decision = e.opts.Gate.Decide(ctx, Due{RuleID: ruleID, DeviceID: device, Severity: sev, At: e.now()})
+		}
+		if decision.Drop {
+			continue
+		}
+
 		// The check and the insert are one step, so reports that arrive
 		// together raise one alert
 		var (
@@ -278,12 +330,21 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			inCooldown           bool
 			textErr              error
 		)
-		severity := rule.Severity.Or(jsbind.String("warning"))
 		err = e.store.cooldownStep(ctx, rule.ID, deviceID, func(s alertStore) error {
 			// A check that fails does not hold the alert back
 			if recent, err := s.recentAlert(ctx, rule.ID, deviceID, jsbind.Number(cooldown)); err == nil && recent {
 				inCooldown = true
 				return nil
+			}
+			// While a window holds the device, the held alerts keep their
+			// own cooldown
+			if decision.Hold != nil {
+				if held, ok := s.(markStore); ok {
+					if recent, err := held.recentHeld(ctx, rule.ID, deviceID, jsbind.Number(cooldown)); err == nil && recent {
+						inCooldown = true
+						return nil
+					}
+				}
 			}
 			var t texts
 			message = t.of(rule.Name) + ": " + metricType + " = " + jsbind.NumberString(metric) +
@@ -295,7 +356,13 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 			// cooldown is checked against
 			var err error
 			triggeredAt, err = s.createAlert(ctx, NewAlert{RuleID: rule.ID, DeviceID: deviceID, Severity: severity, Message: jsbind.String(message)})
-			return err
+			if err != nil || (decision.Hold == nil && !decision.Quiet) {
+				return err
+			}
+			if marks, ok := s.(markStore); ok {
+				return marks.markAlert(ctx, rule.ID, deviceID, decision)
+			}
+			return nil
 		})
 		if textErr != nil {
 			return textErr
@@ -309,6 +376,14 @@ func (e *Engine) evaluateAgainst(ctx context.Context, rules []Rule, deviceID jsb
 		}
 		if err != nil {
 			e.log.Error("Failed to create alert: " + jsbind.Message(err))
+			continue
+		}
+		if decision.Hold != nil {
+			e.log.Info("ALERT held by maintenance window " + decision.Hold.WindowName + ": " + message + " for " + device)
+			continue
+		}
+		if decision.Quiet {
+			e.log.Info("ALERT recorded in quiet hours: " + message + " for " + device)
 			continue
 		}
 		e.log.Info("ALERT fired: " + message + " for " + device)

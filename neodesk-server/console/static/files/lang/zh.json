@@ -2807,7 +2807,14 @@
     "action_report_schedule_removed": "报表发送计划已删除",
     "action_report_schedule_sent": "定时报表已发送",
     "action_report_schedule_failed": "定时报表发送失败",
-    "action_report_schedule_stopped": "报表发送计划已停止"
+    "action_report_schedule_stopped": "报表发送计划已停止",
+    "action_maintenance_window_created": "已创建维护窗口",
+    "action_maintenance_window_changed": "已更改维护窗口",
+    "action_maintenance_window_deleted": "已删除维护窗口",
+    "action_maintenance_window_started": "维护窗口已开始",
+    "action_maintenance_window_ended": "维护窗口已结束",
+    "action_maintenance_window_ended_early": "维护窗口已提前结束",
+    "action_maintenance_window_extended": "已延长维护窗口"
   },
   "generator": {
     "alpha_badge": "ALPHA",

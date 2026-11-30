@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "रिपोर्ट शेड्यूल हटाया गया",
     "action_report_schedule_sent": "शेड्यूल की गई रिपोर्ट भेजी गई",
     "action_report_schedule_failed": "शेड्यूल की गई रिपोर्ट विफल",
-    "action_report_schedule_stopped": "रिपोर्ट शेड्यूल रुका"
+    "action_report_schedule_stopped": "रिपोर्ट शेड्यूल रुका",
+    "action_maintenance_window_created": "रखरखाव विंडो बनाई गई",
+    "action_maintenance_window_changed": "रखरखाव विंडो बदली गई",
+    "action_maintenance_window_deleted": "रखरखाव विंडो हटाई गई",
+    "action_maintenance_window_started": "रखरखाव विंडो शुरू हुई",
+    "action_maintenance_window_ended": "रखरखाव विंडो समाप्त हुई",
+    "action_maintenance_window_ended_early": "रखरखाव विंडो जल्दी समाप्त की गई",
+    "action_maintenance_window_extended": "रखरखाव विंडो बढ़ाई गई"
   },
   "generator": {
     "alpha_badge": "ALPHA",

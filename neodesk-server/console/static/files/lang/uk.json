@@ -2813,7 +2813,14 @@
     "action_report_schedule_removed": "Розклад звіту видалено",
     "action_report_schedule_sent": "Звіт за розкладом надіслано",
     "action_report_schedule_failed": "Помилка надсилання звіту за розкладом",
-    "action_report_schedule_stopped": "Розклад звіту зупинено"
+    "action_report_schedule_stopped": "Розклад звіту зупинено",
+    "action_maintenance_window_created": "Вікно обслуговування створено",
+    "action_maintenance_window_changed": "Вікно обслуговування змінено",
+    "action_maintenance_window_deleted": "Вікно обслуговування видалено",
+    "action_maintenance_window_started": "Вікно обслуговування почалося",
+    "action_maintenance_window_ended": "Вікно обслуговування завершилося",
+    "action_maintenance_window_ended_early": "Вікно обслуговування завершено достроково",
+    "action_maintenance_window_extended": "Вікно обслуговування подовжено"
   },
   "generator": {
     "alpha_badge": "ALPHA",
