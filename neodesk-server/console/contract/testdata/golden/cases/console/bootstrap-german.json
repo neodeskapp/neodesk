@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=b0cbc2cc0bc3dda3"
+      "stringsUrl": "/api/console/strings/de?v=ff640cb42f201a71"
      },
      "nav": [
       {
@@ -1473,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=b0cbc2cc0bc3dda3"
+      "stringsUrl": "/api/console/strings/de?v=ff640cb42f201a71"
      },
      "nav": [
       {
@@ -1737,6 +1737,16 @@
          "keywords": "branding brand logo name sign-in page download page client app white label",
          "page": "settings:brand",
          "text": "Branding"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Gerätefelder"
         },
         {
          "core": false,
@@ -2437,7 +2447,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=b0cbc2cc0bc3dda3"
+      "stringsUrl": "/api/console/strings/de?v=ff640cb42f201a71"
      },
      "nav": [
       {
@@ -2768,6 +2778,16 @@
          "keywords": "recordings recording storage s3 retention encryption rules",
          "page": "settings:recordings",
          "text": "Aufzeichnungen"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Gerätefelder"
         }
        ],
        "text": "Einstellungen"
@@ -3487,7 +3507,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=b0cbc2cc0bc3dda3"
+      "stringsUrl": "/api/console/strings/de?v=ff640cb42f201a71"
      },
      "nav": [
       {
@@ -4015,6 +4035,16 @@
          "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
          "page": "settings:integrations",
          "text": "Integrationen"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=device-fields",
+         "keywords": "device fields custom fields customer contract warranty asset inventory tags",
+         "page": "settings:device-fields",
+         "text": "Gerätefelder"
         },
         {
          "core": false,
