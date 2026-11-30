@@ -5050,7 +5050,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "حقل التاريخ"
   },
   "file_transfer": {
     "title": "نقل الملفات",
@@ -13183,6 +13184,18 @@
     "report_groups_title": "الأجهزة حسب {field}",
     "report_devices_title": "الأجهزة مع حقولها",
     "report_no_value": "بلا قيمة",
-    "err_too_many_columns": "يمكن للتقرير عرض ما يصل إلى {count} من أعمدة الحقول."
+    "err_too_many_columns": "يمكن للتقرير عرض ما يصل إلى {count} من أعمدة الحقول.",
+    "err_alert_field": "اختر حقل تاريخ للقاعدة.",
+    "err_alert_days": "أدخل عددًا صحيحًا من الأيام بين 0 و{max}.",
+    "alert_field": "حقل التاريخ",
+    "alert_field_pick": "اختر حقل تاريخ",
+    "alert_field_hint": "ينبّه كل جهاز مرة واحدة عندما يدخل تاريخه ضمن الأيام أدناه. والتاريخ الذي مضى ينبّه مرة واحدة أيضًا.",
+    "alert_restricted_hint": "حقل مقيّد: تقول تنبيهاته إن التاريخ اقترب دون ذكر التاريخ.",
+    "alert_days": "عدد الأيام مسبقًا",
+    "alert_days_hint": "0 ينبّه في اليوم نفسه، و{max} حدًا أقصى.",
+    "alert_days_unit": "أيام",
+    "alert_checked": "يُفحص مرة في اليوم وبعد حفظ القاعدة مباشرة. ينبّه كل جهاز مرة واحدة لكل تاريخ.",
+    "alert_no_fields": "لا توجد حقول تاريخ يمكنك رؤيتها بعد.",
+    "alert_fields_failed": "تعذّر تحميل حقول التاريخ."
   }
 }

@@ -5043,7 +5043,8 @@
     "checked_usage": "Geprüft bei jeder Auslastungsmeldung eines Geräts.",
     "checked_disk": "Geprüft, wenn ein Gerät sein Inventar schickt.",
     "checked_idle": "Geprüft bei jeder Aktivitätsmeldung eines Geräts.",
-    "checked_offline": "Einmal pro Minute geprüft."
+    "checked_offline": "Einmal pro Minute geprüft.",
+    "type_date_field_within": "Datumsfeld"
   },
   "file_transfer": {
     "title": "Dashboard",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Geräte nach {field}",
     "report_devices_title": "Geräte mit ihren Feldern",
     "report_no_value": "Kein Wert",
-    "err_too_many_columns": "Ein Bericht kann bis zu {count} Feldspalten zeigen."
+    "err_too_many_columns": "Ein Bericht kann bis zu {count} Feldspalten zeigen.",
+    "err_alert_field": "Wähle ein Datumsfeld für die Regel.",
+    "err_alert_days": "Gib eine ganze Zahl von Tagen zwischen 0 und {max} ein.",
+    "alert_field": "Datumsfeld",
+    "alert_field_pick": "Datumsfeld wählen",
+    "alert_field_hint": "Jedes Gerät meldet sich einmal, wenn sein Datum in die Tage unten rückt. Ein schon vergangenes Datum meldet sich auch einmal.",
+    "alert_restricted_hint": "Ein eingeschränktes Feld: Seine Meldungen sagen, dass das Datum naht, und lassen das Datum weg.",
+    "alert_days": "Tage vorher",
+    "alert_days_hint": "0 meldet sich am Tag selbst, höchstens {max}.",
+    "alert_days_unit": "Tage",
+    "alert_checked": "Wird einmal am Tag geprüft und direkt nachdem du die Regel speicherst. Jedes Gerät meldet sich einmal pro Datum.",
+    "alert_no_fields": "Es gibt noch keine Datumsfelder, die du sehen kannst.",
+    "alert_fields_failed": "Die Datumsfelder konnten nicht geladen werden."
   }
 }

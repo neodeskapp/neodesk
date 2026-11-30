@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Pole s datem"
   },
   "file_transfer": {
     "title": "Přenos souborů",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Zařízení podle pole {field}",
     "report_devices_title": "Zařízení s jejich poli",
     "report_no_value": "Bez hodnoty",
-    "err_too_many_columns": "Sestava může zobrazit nejvýše {count} sloupců polí."
+    "err_too_many_columns": "Sestava může zobrazit nejvýše {count} sloupců polí.",
+    "err_alert_field": "Vyberte pro pravidlo pole s datem.",
+    "err_alert_days": "Zadejte celý počet dní od 0 do {max}.",
+    "alert_field": "Pole s datem",
+    "alert_field_pick": "Vyberte pole s datem",
+    "alert_field_hint": "Každé zařízení upozorní jednou, když se jeho datum dostane do počtu dní níže. Datum, které už uplynulo, upozorní také jednou.",
+    "alert_restricted_hint": "Omezené pole: upozornění říkají, že se datum blíží, a datum vynechávají.",
+    "alert_days": "Dní předem",
+    "alert_days_hint": "0 upozorní přímo v ten den, nejvýše {max}.",
+    "alert_days_unit": "dní",
+    "alert_checked": "Kontroluje se jednou denně a hned po uložení pravidla. Každé zařízení upozorní jednou pro každé datum.",
+    "alert_no_fields": "Zatím tu nejsou žádná pole s datem, která můžete vidět.",
+    "alert_fields_failed": "Pole s datem se nepodařilo načíst."
   }
 }

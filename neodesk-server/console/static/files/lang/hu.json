@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Dátummező"
   },
   "file_transfer": {
     "title": "Fájlátvitel",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Eszközök {field} szerint",
     "report_devices_title": "Eszközök a mezőikkel",
     "report_no_value": "Nincs érték",
-    "err_too_many_columns": "Egy jelentés legfeljebb {count} mezőoszlopot mutathat."
+    "err_too_many_columns": "Egy jelentés legfeljebb {count} mezőoszlopot mutathat.",
+    "err_alert_field": "Válassz dátummezőt a szabályhoz.",
+    "err_alert_days": "Adj meg egész számú napot 0 és {max} között.",
+    "alert_field": "Dátummező",
+    "alert_field_pick": "Válassz dátummezőt",
+    "alert_field_hint": "Minden eszköz egyszer riaszt, amikor a dátuma az alábbi napokon belülre kerül. A már elmúlt dátum is egyszer riaszt.",
+    "alert_restricted_hint": "Korlátozott mező: a riasztásai jelzik, hogy közeleg a dátum, de a dátumot nem mutatják.",
+    "alert_days": "Nappal előtte",
+    "alert_days_hint": "0 esetén aznap riaszt, legfeljebb {max}.",
+    "alert_days_unit": "nap",
+    "alert_checked": "Naponta egyszer ellenőrizzük, és rögtön a szabály mentése után. Minden eszköz dátumonként egyszer riaszt.",
+    "alert_no_fields": "Még nincs olyan dátummező, amelyet láthatsz.",
+    "alert_fields_failed": "A dátummezőket nem sikerült betölteni."
   }
 }

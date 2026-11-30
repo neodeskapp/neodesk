@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Päivämääräkenttä"
   },
   "file_transfer": {
     "title": "Tiedoston siirto",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Laitteet kentän {field} mukaan",
     "report_devices_title": "Laitteet ja niiden kentät",
     "report_no_value": "Ei arvoa",
-    "err_too_many_columns": "Raportti voi näyttää enintään {count} kenttäsaraketta."
+    "err_too_many_columns": "Raportti voi näyttää enintään {count} kenttäsaraketta.",
+    "err_alert_field": "Valitse säännölle päivämääräkenttä.",
+    "err_alert_days": "Anna kokonainen määrä päiviä väliltä 0–{max}.",
+    "alert_field": "Päivämääräkenttä",
+    "alert_field_pick": "Valitse päivämääräkenttä",
+    "alert_field_hint": "Jokainen laite hälyttää kerran, kun sen päivämäärä osuu alla olevien päivien sisään. Jo mennyt päivämäärä hälyttää myös kerran.",
+    "alert_restricted_hint": "Rajoitettu kenttä: sen hälytykset kertovat, että päivämäärä lähestyy, mutta jättävät päivämäärän pois.",
+    "alert_days": "Päivää etukäteen",
+    "alert_days_hint": "0 hälyttää samana päivänä, enintään {max}.",
+    "alert_days_unit": "päivää",
+    "alert_checked": "Tarkistetaan kerran päivässä ja heti, kun tallennat säännön. Jokainen laite hälyttää kerran kustakin päivämäärästä.",
+    "alert_no_fields": "Näkyviä päivämääräkenttiä ei vielä ole.",
+    "alert_fields_failed": "Päivämääräkenttiä ei voitu ladata."
   }
 }

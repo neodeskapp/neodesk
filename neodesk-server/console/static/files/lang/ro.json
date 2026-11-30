@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Câmp de dată"
   },
   "file_transfer": {
     "title": "Transfer de fișiere",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Dispozitive după {field}",
     "report_devices_title": "Dispozitive cu câmpurile lor",
     "report_no_value": "Fără valoare",
-    "err_too_many_columns": "Un raport poate afișa cel mult {count} coloane de câmpuri."
+    "err_too_many_columns": "Un raport poate afișa cel mult {count} coloane de câmpuri.",
+    "err_alert_field": "Alege un câmp de dată pentru regulă.",
+    "err_alert_days": "Introdu un număr întreg de zile între 0 și {max}.",
+    "alert_field": "Câmp de dată",
+    "alert_field_pick": "Alege un câmp de dată",
+    "alert_field_hint": "Fiecare dispozitiv alertează o dată când data lui intră în zilele de mai jos. O dată deja trecută alertează și ea o dată.",
+    "alert_restricted_hint": "Un câmp restricționat: alertele spun că data se apropie și omit data.",
+    "alert_days": "Zile înainte",
+    "alert_days_hint": "0 alertează chiar în ziua respectivă, cel mult {max}.",
+    "alert_days_unit": "zile",
+    "alert_checked": "Se verifică o dată pe zi și imediat după ce salvezi regula. Fiecare dispozitiv alertează o dată pentru fiecare dată.",
+    "alert_no_fields": "Încă nu există câmpuri de dată pe care să le poți vedea.",
+    "alert_fields_failed": "Câmpurile de dată nu au putut fi încărcate."
   }
 }

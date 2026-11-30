@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Datumfält"
   },
   "file_transfer": {
     "title": "Filöverföring",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Enheter efter {field}",
     "report_devices_title": "Enheter med sina fält",
     "report_no_value": "Inget värde",
-    "err_too_many_columns": "En rapport kan visa upp till {count} fältkolumner."
+    "err_too_many_columns": "En rapport kan visa upp till {count} fältkolumner.",
+    "err_alert_field": "Välj ett datumfält för regeln.",
+    "err_alert_days": "Ange ett heltal dagar från 0 till {max}.",
+    "alert_field": "Datumfält",
+    "alert_field_pick": "Välj ett datumfält",
+    "alert_field_hint": "Varje enhet larmar en gång när dess datum hamnar inom dagarna nedan. Ett datum som redan har passerat larmar också en gång.",
+    "alert_restricted_hint": "Ett begränsat fält: larmen säger att datumet närmar sig och utelämnar datumet.",
+    "alert_days": "Dagar före",
+    "alert_days_hint": "0 larmar samma dag, högst {max}.",
+    "alert_days_unit": "dagar",
+    "alert_checked": "Kontrolleras en gång om dagen och direkt när du sparar regeln. Varje enhet larmar en gång per datum.",
+    "alert_no_fields": "Det finns inga datumfält som du kan se ännu.",
+    "alert_fields_failed": "Datumfälten kunde inte läsas in."
   }
 }

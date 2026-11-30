@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "日期字段"
   },
   "file_transfer": {
     "title": "文件传输",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "按 {field} 分组的设备",
     "report_devices_title": "设备及其字段",
     "report_no_value": "无值",
-    "err_too_many_columns": "一个报告最多可显示 {count} 个字段列。"
+    "err_too_many_columns": "一个报告最多可显示 {count} 个字段列。",
+    "err_alert_field": "请为规则选择一个日期字段。",
+    "err_alert_days": "请输入 0 到 {max} 之间的整数天数。",
+    "alert_field": "日期字段",
+    "alert_field_pick": "选择日期字段",
+    "alert_field_hint": "每台设备在其日期进入下方天数范围时提醒一次。已经过去的日期也会提醒一次。",
+    "alert_restricted_hint": "受限字段：提醒只说明日期临近，不显示具体日期。",
+    "alert_days": "提前天数",
+    "alert_days_hint": "0 表示当天提醒，最多 {max}。",
+    "alert_days_unit": "天",
+    "alert_checked": "每天检查一次，保存规则后也会立即检查。每台设备每个日期只提醒一次。",
+    "alert_no_fields": "还没有你能看到的日期字段。",
+    "alert_fields_failed": "无法加载日期字段。"
   }
 }

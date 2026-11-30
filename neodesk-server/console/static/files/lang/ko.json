@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "날짜 필드"
   },
   "file_transfer": {
     "title": "파일 전송",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "{field}별 장치",
     "report_devices_title": "장치와 필드",
     "report_no_value": "값 없음",
-    "err_too_many_columns": "보고서에는 필드 열을 최대 {count}개까지 표시할 수 있습니다."
+    "err_too_many_columns": "보고서에는 필드 열을 최대 {count}개까지 표시할 수 있습니다.",
+    "err_alert_field": "규칙에 사용할 날짜 필드를 선택하세요.",
+    "err_alert_days": "0에서 {max} 사이의 정수로 일수를 입력하세요.",
+    "alert_field": "날짜 필드",
+    "alert_field_pick": "날짜 필드 선택",
+    "alert_field_hint": "각 기기는 날짜가 아래 일수 안에 들어오면 한 번 알림을 보냅니다. 이미 지난 날짜도 한 번 알림을 보냅니다.",
+    "alert_restricted_hint": "제한된 필드: 알림은 날짜가 가까워졌다는 것만 알리고 날짜는 보여주지 않습니다.",
+    "alert_days": "며칠 전",
+    "alert_days_hint": "0이면 당일에 알림을 보냅니다. 최대 {max}.",
+    "alert_days_unit": "일",
+    "alert_checked": "하루에 한 번, 그리고 규칙을 저장한 직후에 확인합니다. 각 기기는 날짜마다 한 번 알림을 보냅니다.",
+    "alert_no_fields": "아직 볼 수 있는 날짜 필드가 없습니다.",
+    "alert_fields_failed": "날짜 필드를 불러오지 못했습니다."
   }
 }

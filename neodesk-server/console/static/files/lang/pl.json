@@ -5060,7 +5060,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Pole daty"
   },
   "file_transfer": {
     "title": "Przesyłanie plików",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Urządzenia według pola {field}",
     "report_devices_title": "Urządzenia z ich polami",
     "report_no_value": "Brak wartości",
-    "err_too_many_columns": "Raport może pokazać maksymalnie {count} kolumn pól."
+    "err_too_many_columns": "Raport może pokazać maksymalnie {count} kolumn pól.",
+    "err_alert_field": "Wybierz pole daty dla reguły.",
+    "err_alert_days": "Podaj całkowitą liczbę dni od 0 do {max}.",
+    "alert_field": "Pole daty",
+    "alert_field_pick": "Wybierz pole daty",
+    "alert_field_hint": "Każde urządzenie zgłasza alert raz, gdy jego data znajdzie się w podanej niżej liczbie dni. Data, która już minęła, też zgłasza alert raz.",
+    "alert_restricted_hint": "Pole zastrzeżone: alerty mówią, że data się zbliża, ale jej nie podają.",
+    "alert_days": "Dni wcześniej",
+    "alert_days_hint": "0 zgłasza alert w sam dzień, najwyżej {max}.",
+    "alert_days_unit": "dni",
+    "alert_checked": "Sprawdzana raz dziennie i zaraz po zapisaniu reguły. Każde urządzenie zgłasza alert raz na datę.",
+    "alert_no_fields": "Nie ma jeszcze pól daty, które możesz zobaczyć.",
+    "alert_fields_failed": "Nie udało się wczytać pól daty."
   }
 }

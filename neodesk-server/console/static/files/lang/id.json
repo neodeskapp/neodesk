@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Kolom tanggal"
   },
   "file_transfer": {
     "title": "Pemindahan Berkas",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Perangkat menurut {field}",
     "report_devices_title": "Perangkat beserta kolomnya",
     "report_no_value": "Tanpa nilai",
-    "err_too_many_columns": "Sebuah laporan dapat menampilkan hingga {count} kolom tabel."
+    "err_too_many_columns": "Sebuah laporan dapat menampilkan hingga {count} kolom tabel.",
+    "err_alert_field": "Pilih kolom tanggal untuk aturan ini.",
+    "err_alert_days": "Masukkan jumlah hari berupa bilangan bulat dari 0 sampai {max}.",
+    "alert_field": "Kolom tanggal",
+    "alert_field_pick": "Pilih kolom tanggal",
+    "alert_field_hint": "Setiap perangkat memberi peringatan sekali saat tanggalnya masuk dalam jumlah hari di bawah. Tanggal yang sudah lewat juga memberi peringatan sekali.",
+    "alert_restricted_hint": "Kolom terbatas: peringatannya menyebut tanggalnya sudah dekat tanpa menampilkan tanggalnya.",
+    "alert_days": "Hari sebelumnya",
+    "alert_days_hint": "0 memberi peringatan pada hari itu juga, paling banyak {max}.",
+    "alert_days_unit": "hari",
+    "alert_checked": "Diperiksa sekali sehari dan tepat setelah aturan disimpan. Setiap perangkat memberi peringatan sekali per tanggal.",
+    "alert_no_fields": "Belum ada kolom tanggal yang bisa Anda lihat.",
+    "alert_fields_failed": "Kolom tanggal tidak dapat dimuat."
   }
 }

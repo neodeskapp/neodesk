@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Campo data"
   },
   "file_transfer": {
     "title": "Trasferimento file",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Dispositivi per {field}",
     "report_devices_title": "Dispositivi con i loro campi",
     "report_no_value": "Nessun valore",
-    "err_too_many_columns": "Un report può mostrare fino a {count} colonne di campi."
+    "err_too_many_columns": "Un report può mostrare fino a {count} colonne di campi.",
+    "err_alert_field": "Scegli un campo data per la regola.",
+    "err_alert_days": "Inserisci un numero intero di giorni da 0 a {max}.",
+    "alert_field": "Campo data",
+    "alert_field_pick": "Scegli un campo data",
+    "alert_field_hint": "Ogni dispositivo genera un avviso una volta quando la sua data rientra nei giorni qui sotto. Anche una data già passata genera un avviso una volta.",
+    "alert_restricted_hint": "Un campo riservato: i suoi avvisi dicono che la data si avvicina e non riportano la data.",
+    "alert_days": "Giorni prima",
+    "alert_days_hint": "0 avvisa il giorno stesso, al massimo {max}.",
+    "alert_days_unit": "giorni",
+    "alert_checked": "Controllata una volta al giorno e subito dopo aver salvato la regola. Ogni dispositivo avvisa una volta per data.",
+    "alert_no_fields": "Non ci sono ancora campi data che puoi vedere.",
+    "alert_fields_failed": "Impossibile caricare i campi data."
   }
 }

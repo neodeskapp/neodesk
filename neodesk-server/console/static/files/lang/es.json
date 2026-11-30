@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Campo de fecha"
   },
   "file_transfer": {
     "title": "Panel",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Dispositivos por {field}",
     "report_devices_title": "Dispositivos con sus campos",
     "report_no_value": "Sin valor",
-    "err_too_many_columns": "Un informe puede mostrar hasta {count} columnas de campos."
+    "err_too_many_columns": "Un informe puede mostrar hasta {count} columnas de campos.",
+    "err_alert_field": "Elige un campo de fecha para la regla.",
+    "err_alert_days": "Introduce un número entero de días entre 0 y {max}.",
+    "alert_field": "Campo de fecha",
+    "alert_field_pick": "Elegir un campo de fecha",
+    "alert_field_hint": "Cada dispositivo avisa una vez cuando su fecha entra en los días de abajo. Una fecha ya pasada también avisa una vez.",
+    "alert_restricted_hint": "Un campo restringido: sus alertas dicen que la fecha se acerca y omiten la fecha.",
+    "alert_days": "Días antes",
+    "alert_days_hint": "0 avisa el mismo día, como máximo {max}.",
+    "alert_days_unit": "días",
+    "alert_checked": "Se comprueba una vez al día y justo después de guardar la regla. Cada dispositivo avisa una vez por fecha.",
+    "alert_no_fields": "Todavía no hay campos de fecha que puedas ver.",
+    "alert_fields_failed": "No se pudieron cargar los campos de fecha."
   }
 }

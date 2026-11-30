@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "ฟิลด์วันที่"
   },
   "file_transfer": {
     "title": "การถ่ายโอนไฟล์",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "อุปกรณ์ตาม {field}",
     "report_devices_title": "อุปกรณ์พร้อมฟิลด์",
     "report_no_value": "ไม่มีค่า",
-    "err_too_many_columns": "รายงานแสดงคอลัมน์ฟิลด์ได้สูงสุด {count} คอลัมน์"
+    "err_too_many_columns": "รายงานแสดงคอลัมน์ฟิลด์ได้สูงสุด {count} คอลัมน์",
+    "err_alert_field": "เลือกฟิลด์วันที่สำหรับกฎนี้",
+    "err_alert_days": "ป้อนจำนวนวันเป็นจำนวนเต็มตั้งแต่ 0 ถึง {max}",
+    "alert_field": "ฟิลด์วันที่",
+    "alert_field_pick": "เลือกฟิลด์วันที่",
+    "alert_field_hint": "แต่ละอุปกรณ์จะแจ้งเตือนครั้งเดียวเมื่อวันที่เข้ามาอยู่ในจำนวนวันด้านล่าง วันที่ที่ผ่านไปแล้วก็แจ้งเตือนครั้งเดียวเช่นกัน",
+    "alert_restricted_hint": "ฟิลด์ที่จำกัดสิทธิ์: การแจ้งเตือนจะบอกว่าใกล้ถึงวันที่แล้ว แต่ไม่แสดงวันที่",
+    "alert_days": "จำนวนวันล่วงหน้า",
+    "alert_days_hint": "0 แจ้งเตือนในวันนั้นเลย สูงสุด {max}",
+    "alert_days_unit": "วัน",
+    "alert_checked": "ตรวจวันละครั้ง และทันทีหลังบันทึกกฎ แต่ละอุปกรณ์แจ้งเตือนครั้งเดียวต่อหนึ่งวันที่",
+    "alert_no_fields": "ยังไม่มีฟิลด์วันที่ที่คุณมองเห็นได้",
+    "alert_fields_failed": "โหลดฟิลด์วันที่ไม่ได้"
   }
 }
