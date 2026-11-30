@@ -322,6 +322,14 @@
       },
       {
        "count": 0,
+       "name": "device_field_defs"
+      },
+      {
+       "count": 0,
+       "name": "device_field_values"
+      },
+      {
+       "count": 0,
        "name": "device_folder_assignments"
       },
       {

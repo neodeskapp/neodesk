@@ -197,7 +197,9 @@
        "device.password_use",
        "device.password_view",
        "device.shell",
-       "recording.hold"
+       "recording.hold",
+       "device.fields_edit",
+       "device.fields_restricted"
       ],
       "requires": {
        "agent.files": [
@@ -243,6 +245,18 @@
         }
        ],
        "device.edit": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.fields_edit": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.fields_restricted": [
         {
          "permission": "device.view",
          "reason": "devices_page"
@@ -401,6 +415,8 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.fields_edit",
+         "device.fields_restricted",
          "device.password_set",
          "device.password_use",
          "device.password_view",
@@ -473,6 +489,8 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.fields_edit",
+         "device.fields_restricted",
          "device.password_set",
          "device.password_use",
          "device.password_view",
@@ -566,6 +584,8 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.fields_edit",
+         "device.fields_restricted",
          "device.shell",
          "device.view",
          "enrollment.approve",
@@ -617,6 +637,7 @@
          "device.connect",
          "device.connection_mode",
          "device.edit",
+         "device.fields_edit",
          "device.view",
          "guest.create",
          "mesh.power",
@@ -669,6 +690,8 @@
          "device.connection_mode": "pro_devices",
          "device.delete": "pro_devices",
          "device.edit": "pro_devices",
+         "device.fields_edit": "pro_devices",
+         "device.fields_restricted": "pro_devices",
          "device.password_set": "pro_devices",
          "device.password_use": "pro_devices",
          "device.password_view": "pro_devices",
