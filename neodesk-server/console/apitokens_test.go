@@ -330,6 +330,24 @@ func TestATokenOnlyWorksFromItsAllowList(t *testing.T) {
 	}
 }
 
+// The console's allowed networks (Settings, Sign-in) are for browser
+// sign-ins and sessions: a token from outside them still works, while a
+// browser session from the same address ends.
+func TestATokenIsNotHeldToTheConsolesAllowedNetworks(t *testing.T) {
+	w := tokenWorld(t)
+	value, _ := w.makeToken("super_admin", `{"name":"script","permissions":["audit.view"],"expires_in_days":1}`)
+	browser := w.agent().signIn("super_admin")
+	if err := w.s.Deps().Network.Save(context.Background(), "192.0.2.0/24"); err != nil {
+		t.Fatal(err)
+	}
+	if res := w.bearer(value).get("/api/zz/audit-view"); res.status != 200 {
+		t.Errorf("token from outside the allowed networks: %d %s", res.status, res.body)
+	}
+	if res := browser.get("/api/zz/audit-view"); res.status != 401 || !strings.Contains(res.body, "session_outside_network") {
+		t.Errorf("browser session from outside the allowed networks: %d %s", res.status, res.body)
+	}
+}
+
 func TestAReadOnlyTokenOnlyReads(t *testing.T) {
 	w := tokenWorld(t)
 	read, _ := w.makeToken("super_admin", `{"name":"r","permissions":["device.view","device.edit"],"expires_in_days":1}`)
