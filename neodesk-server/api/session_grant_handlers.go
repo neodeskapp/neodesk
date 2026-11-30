@@ -32,7 +32,7 @@ type supportSessionGrantResponse struct {
 }
 
 // handleIssueSupportSessionGrant mints a short-lived, operator-bound grant for
-// an inbound Support Agent session. Device credentials can never call this
+// an inbound Companion session. Device credentials can never call this
 // endpoint: the route requires an authenticated operator role.
 func (s *Server) handleIssueSupportSessionGrant(w http.ResponseWriter, r *http.Request) {
 	deviceID := strings.TrimSpace(r.PathValue("id"))
@@ -53,7 +53,7 @@ func (s *Server) handleIssueSupportSessionGrant(w http.ResponseWriter, r *http.R
 		return
 	}
 	if !isPassiveSupportPeer(peerInfo) {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "peer is not a passive support agent"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "peer is not a NeoDesk Companion"})
 		return
 	}
 	if peerInfo.Disabled || peerInfo.SoftDeleted {

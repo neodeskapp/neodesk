@@ -1,7 +1,7 @@
 /**
  * Where a computer that joins with a device token goes: a folder and an
- * organization whose policies it gets. The token dialog and the Receiver
- * app tab offer both as optional pickers; a list the account can't read
+ * organization whose policies it gets. The token dialog and the Silent
+ * install tab offer both as optional pickers; a list the account can't read
  * is empty, and its picker stays away.
  */
 

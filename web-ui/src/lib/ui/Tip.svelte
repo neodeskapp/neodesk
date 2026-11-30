@@ -4,7 +4,10 @@
   focus and on hover. It stays while the pointer is on it, Escape closes
   it, and screen readers hear it as the content's description. Used by
   Status and Tag; `class` goes on the focusable wrapper, so it can be the
-  component's own root.
+  component's own root. The box opens below, at the content's start, and
+  at its end instead when it would cross the end of the area that clips it
+  (a table's scroll box, else the window): a tag in a table's last column
+  keeps its text in view.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -13,6 +16,33 @@
 
 	const id = $props.id();
 	let open = $state(false);
+	let box = $state<HTMLElement | null>(null);
+	let flip = $state(false);
+
+	/** The nearest ancestor that clips what overflows it, else the window */
+	function clipOf(el: HTMLElement): { left: number; right: number } {
+		for (let p = el.parentElement; p; p = p.parentElement) {
+			const o = getComputedStyle(p);
+			if (/(auto|scroll|hidden|clip)/.test(o.overflowX)) {
+				const r = p.getBoundingClientRect();
+				if (r.width > 0) return { left: r.left, right: r.right };
+			}
+		}
+		return { left: 0, right: document.documentElement.clientWidth || window.innerWidth };
+	}
+
+	// Measured once the box shows at the start side; a closed box goes back there
+	$effect(() => {
+		if (!open || !box) {
+			flip = false;
+			return;
+		}
+		const el = box;
+		const rtl = getComputedStyle(el).direction === 'rtl';
+		const r = el.getBoundingClientRect();
+		const clip = clipOf(el);
+		flip = rtl ? r.left < clip.left : r.right > clip.right;
+	});
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || !open) return;
@@ -32,7 +62,14 @@
 	onblur={() => (open = false)}
 	onpointerenter={() => (open = true)}
 	onpointerleave={() => (open = false)}
-	{onkeydown}>{@render children()}<span class="tip-box" role="tooltip" {id} hidden={!open}>{text}</span></span
+	{onkeydown}
+	>{@render children()}<span
+		class={['tip-box', flip && 'tip-end']}
+		role="tooltip"
+		{id}
+		hidden={!open}
+		bind:this={box}>{text}</span
+	></span
 >
 
 <style>
@@ -58,6 +95,10 @@
 		line-height: 1.4;
 		white-space: normal;
 		text-align: start;
+	}
+	.tip-box.tip-end {
+		inset-inline-start: auto;
+		inset-inline-end: 0;
 	}
 	.tip-box[hidden] {
 		display: none;

@@ -9,7 +9,7 @@
 import type { DeviceDetail } from '#lib/api/devices.ts';
 import type { AvailabilityEvent } from '#lib/api/device-agent.ts';
 import { parseDate } from '#lib/i18n/format.ts';
-import { OFFER_ACCESS_POLICY, deviceState, isMesh, type DeviceLike } from './model.ts';
+import { OFFER_ACCESS_POLICY, deviceState, isHeadless, isMesh, type DeviceLike } from './model.ts';
 
 type Can = (permission: string) => boolean;
 type Obj = Record<string, unknown>;
@@ -111,7 +111,7 @@ export type PanelTab = 'overview' | 'hardware' | 'metrics' | 'live' | 'tags' | '
 export type LiveView = 'services' | 'processes' | 'events' | 'activity' | 'files';
 
 /**
- * The agent's views. None for the support agent, RDP/VNC targets (no
+ * The agent's views. None for the Companion, RDP/VNC targets (no
  * agent) and deleted devices (the server no longer answers for them);
  * Files needs agent.files, Files on NeoDesk agents (its route does).
  */
@@ -159,6 +159,7 @@ export type ActionId =
 	| 'groups'
 	| 'access-policy'
 	| 'signin'
+	| 'device-password'
 	| 'change-id'
 	| 'issue-token'
 	| 'ban'
@@ -166,7 +167,10 @@ export type ActionId =
 	| 'delete'
 	| 'delete-target'
 	| 'restore'
-	| 'permanent-delete';
+	| 'permanent-delete'
+	| 'shell-terminal'
+	| 'shell-files'
+	| 'shell-user';
 
 export interface PanelActions {
 	connect: ActionId[];
@@ -203,8 +207,13 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 		return out;
 	}
 	const connect = can('device.connect');
-	if (connect) out.connect.push('connect-web', 'connect-desktop', 'connect-rustdesk', 'cdap-viewer');
-	if (can('guest.create')) out.connect.push('guest-access');
+	// A server without a desktop takes a terminal and its files, no screen (A282)
+	if (isHeadless(d)) {
+		if (can('device.shell')) out.connect.push('shell-terminal', 'shell-files');
+	} else {
+		if (connect) out.connect.push('connect-web', 'connect-desktop', 'connect-rustdesk', 'cdap-viewer');
+		if (can('guest.create')) out.connect.push('guest-access');
+	}
 
 	if (isCompanion(identityOf(d))) {
 		out.support = true;
@@ -226,9 +235,15 @@ export function panelActions(d: PanelDevice, can: Can): PanelActions {
 	}
 
 	if (can('device.edit')) out.manage.push('edit', 'groups');
+	if (isHeadless(d) && can('device.edit') && can('device.shell')) out.manage.push('shell-user');
 	// The organization policy's kind of right: admins with org.edit (A279)
 	if (can('org.edit') && OFFER_ACCESS_POLICY && !d.remote_target) out.manage.push('access-policy');
 	if (can('device.signin_manage') && !d.remote_target) out.manage.push('signin');
+	if (
+		!d.remote_target &&
+		(can('device.password_set') || can('device.password_view') || can('device.password_use'))
+	)
+		out.manage.push('device-password');
 	if (can('device.change_id')) out.manage.push('change-id');
 	if (can('device.edit') && !d.banned) out.manage.push('issue-token');
 	if (can('device.ban')) out.manage.push(d.banned ? 'unban' : 'ban');
@@ -264,6 +279,8 @@ export interface FooterSlots {
 	/** Edit opens the RDP/VNC target sheet instead */
 	editTarget: boolean;
 	connect: boolean;
+	/** The second slot opens a terminal instead (a device without a desktop) */
+	terminal?: boolean;
 }
 
 export function footerSlots(d: PanelDevice, can: Can): FooterSlots {
@@ -272,7 +289,14 @@ export function footerSlots(d: PanelDevice, can: Can): FooterSlots {
 	return {
 		edit: !deleted && !target && !isCompanion(identityOf(d)) && can('device.edit'),
 		editTarget: !deleted && target && can('remote_target.edit'),
-		connect: !deleted && (target ? !d.disabled && can('remote_target.connect') : can('device.connect'))
+		connect:
+			!deleted &&
+			(target
+				? !d.disabled && can('remote_target.connect')
+				: isHeadless(d)
+					? can('device.shell')
+					: can('device.connect')),
+		...(!deleted && isHeadless(d) ? { terminal: true } : {})
 	};
 }
 
@@ -970,7 +994,7 @@ export function usageSource(d: PanelDevice): UsageSource {
 export interface ConnectionModeView {
 	/** Show the section at all */
 	shown: boolean;
-	/** The support agent: one line that it stays incoming-only */
+	/** The Companion: one line that it stays incoming-only */
 	locked: boolean;
 	effective: string;
 	desired: string;

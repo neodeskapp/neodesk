@@ -24,6 +24,7 @@ const rule = (over: Partial<AlertRule> = {}): AlertRule => ({
 	severity: 'critical',
 	scope_device_id: null,
 	cooldown_secs: 300,
+	notify_emails: '',
 	created_by: 'admin',
 	created_at: '',
 	...over
@@ -58,6 +59,21 @@ describe('rule form', () => {
 	test('the body sends the enabled switch as it is', () => {
 		const check = ruleBody({ ...ruleValues(null), name: 'x', condition_value: 80, enabled: false });
 		expect(check.ok && check.body.enabled).toBe(false);
+	});
+
+	test('the mail addresses go as notify_emails joined with ", "; a bad one is named', () => {
+		const base = { ...ruleValues(null), name: 'x', condition_value: 80 };
+		const check = ruleBody({ ...base, notify_emails: 'ops@x.de\n oncall@y.de,' });
+		expect(check.ok && check.body.notify_emails).toBe('ops@x.de, oncall@y.de');
+		const none = ruleBody(base);
+		expect(none.ok && none.body.notify_emails).toBe('');
+		expect(ruleBody({ ...base, notify_emails: 'ops@x.de, Ops <a@b.de>' })).toEqual({
+			ok: false,
+			field: 'notify_emails',
+			address: 'Ops <a@b.de>'
+		});
+		// An edited rule shows its stored addresses
+		expect(ruleValues(rule({ notify_emails: 'a@x.de, b@y.de' })).notify_emails).toBe('a@x.de, b@y.de');
 	});
 
 	test('name and threshold are required, except the threshold of a custom rule', () => {

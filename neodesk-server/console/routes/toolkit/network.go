@@ -12,19 +12,32 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ssrfguard"
+	"github.com/neodeskapp/neodesk/neodesk-server/wake"
 )
 
 var macPattern = regexp.MustCompile(`^[0-9A-F]{12}$`)
 
+// wolData says where the packet went and where it left from: Via is "node"
+// (the relay node Node of the device's site Site sent it into its LAN;
+// Broadcast is then "") or "server" (this server sent it to Broadcast, and
+// Reason says why no node did; Node is then the node that could not).
 type wolData struct {
-	MAC       string `json:"mac"`
-	Broadcast jsText `json:"broadcast"`
+	MAC       string    `json:"mac"`
+	Broadcast jsText    `json:"broadcast"`
+	Via       string    `json:"via"`
+	Device    string    `json:"device,omitempty"`
+	Site      *wake.Ref `json:"site,omitempty"`
+	Node      *wake.Ref `json:"node,omitempty"`
+	Reason    string    `json:"reason,omitempty"`
+	Detail    string    `json:"detail,omitempty"`
 }
 
 // wol answers POST /api/toolkit/wol with the body {"mac":"aa:bb:cc:dd:ee:ff",
 // "broadcast":"192.168.1.255"}: it sends the wake-on-LAN packet for the
 // address to UDP port 9 of the broadcast address, 255.255.255.255 when
-// none is given. The broadcast address must be an IPv4 address the guard
+// none is given. When the address is a known device's and that device is
+// at a site with a relay node online, the node sends the packet into its
+// LAN instead (wakeDevice); the answer says which path it took. The broadcast address must be an IPv4 address the guard
 // for the network tools lets through: not loopback, link-local or 0.0.0.0.
 func (h *handlers) wol(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
@@ -62,15 +75,27 @@ func (h *handlers) wol(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, refusalText(err, "Invalid broadcast address"))
 		return
 	}
-	if err := h.sendMagic(r.Context(), packet, broadcast); err != nil {
-		kit.JSON(w, r, http.StatusOK, failed{Error: err.Error()})
-		return
-	}
 	pairs := make([]string, 6)
 	for i := range pairs {
 		pairs[i] = cleaned[2*i : 2*i+2]
 	}
-	kit.OK(w, r, wolData{MAC: strings.Join(pairs, ":"), Broadcast: jsText(broadcast)})
+	shown := strings.Join(pairs, ":")
+	// A device with this address that is at a site gets the packet from
+	// the site's relay node; every other address from this server
+	dev := h.wakeDevice(r, address)
+	route, err := h.wake.router().Send(r.Context(), dev, address, func() error {
+		return h.sendMagic(r.Context(), packet, broadcast)
+	})
+	if err != nil {
+		kit.JSON(w, r, http.StatusOK, failed{Error: err.Error()})
+		return
+	}
+	h.logWake(r, shown, dev, route)
+	data := wolData{MAC: shown, Broadcast: jsText(broadcast), Via: route.Via, Device: dev.ID, Site: route.Site, Node: route.Node, Reason: route.Reason, Detail: route.Detail}
+	if route.Via == wake.ViaNode {
+		data.Broadcast = ""
+	}
+	kit.OK(w, r, data)
 }
 
 const wolPort = 9

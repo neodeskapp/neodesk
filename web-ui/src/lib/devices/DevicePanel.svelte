@@ -30,7 +30,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openChat } from '#lib/chat/panel.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import { poll } from '#lib/state/live.ts';
@@ -45,7 +45,7 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { createForm, type Form } from '#lib/ui/form.svelte.ts';
-	import { connectInBrowser, editRemoteTarget } from './actions.svelte.ts';
+	import { connectInBrowser, editRemoteTarget, openTerminal } from './actions.svelte.ts';
 	import { deviceName } from './model.ts';
 	import { saveEdit } from './panel-actions.svelte.ts';
 	import { PanelData } from './panel-data.svelte.ts';
@@ -279,7 +279,9 @@
 	}
 
 	function connect() {
-		if (device) void connectInBrowser(device);
+		if (!device) return;
+		if (slots.terminal) void openTerminal(device);
+		else void connectInBrowser(device);
 	}
 
 	/* ── Footer status line ── */
@@ -395,8 +397,12 @@
 		{/if}
 		{#if slots.connect}
 			<span class="dp-slot" data-slot="connect">
-				<Button variant="primary" icon="connect" inert={editing || undefined} onclick={connect}
-					>{t('actions.connect')}</Button
+				<Button
+					variant="primary"
+					icon={slots.terminal ? 'terminal' : 'connect'}
+					inert={editing || undefined}
+					onclick={connect}
+					>{slots.terminal ? tf('headless.terminal', 'Terminal') : t('actions.connect')}</Button
 				>
 				{#if slots.edit}
 					{@render cancelButton()}

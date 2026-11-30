@@ -6,6 +6,8 @@
 -->
 <script lang="ts">
 	import BrandLogo from '#lib/shell/BrandLogo.svelte';
+	import { logoAddress, logoPicture } from '#lib/shell/logo.ts';
+	import { theme } from '#lib/state/theme.svelte.ts';
 	import Icon from '#lib/ui/Icon.svelte';
 	import type { PublicBranding } from '#lib/api/remote.ts';
 
@@ -18,9 +20,9 @@
 			? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(branding.logoSvg)}`
 			: ''
 	);
-	const imgSrc = $derived(
-		branding?.logoUrl && /^(\/(?!\/)|https?:\/\/)/i.test(branding.logoUrl) ? branding.logoUrl : ''
-	);
+	const imgSrc = $derived(logoAddress(branding?.logoUrl));
+	// The logo for dark backgrounds in place of a picture logo while the page is dark
+	const dark = $derived(theme.shown === 'dark');
 </script>
 
 <span class="remote-brand">
@@ -33,9 +35,13 @@
 				>{/if}</span
 		>
 	{:else if type === 'svg' && svgSrc}
-		<img class="logo-img" src={svgSrc} alt="" /><span class="logo-name">{appName}</span>
+		<img class="logo-img" src={logoPicture(svgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+			class="logo-name">{appName}</span
+		>
 	{:else if type === 'image' && imgSrc}
-		<img class="logo-img" src={imgSrc} alt="" /><span class="logo-name">{appName}</span>
+		<img class="logo-img" src={logoPicture(imgSrc, branding?.logoDarkUrl, dark)} alt="" /><span
+			class="logo-name">{appName}</span
+		>
 	{:else}
 		<Icon name={branding?.logoIcon || 'dns'} /><span class="logo-name">{appName}</span>
 	{/if}

@@ -27,7 +27,12 @@ export const TAB_TERMS: Readonly<Record<string, string>> = {
 	time: 'time zeit uhr clock',
 	meshcentral: 'mesh meshcentral meshagent',
 	quicksupport: 'quick support schnellhilfe feedback rückmeldung survey umfrage',
+	recordings:
+		'recording recordings record video session playback retention s3 minio bucket aufzeichnung aufzeichnungen aufnahme aufbewahrung speicher',
+	integrations:
+		'integrations integrationen webhook webhooks http post callback events ereignisse signature signatur hmac notification channels benachrichtigung kanäle slack teams discord ntfy gotify pushover',
 	'server-config-files': 'server advanced erweitert expert config konfiguration dateien',
+	'audit-forwarding': 'audit log protokoll siem syslog weiterleitung forwarding',
 	policies: 'policy policies organization richtlinie richtlinien organisation',
 	permissions: 'role roles permission rights access rolle rollen berechtigung rechte zugriff'
 };
@@ -42,6 +47,7 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'pol-connection-mode': 'consent approval accept zustimmung freigabe annehmen',
 	'pol-features-allow-clipboard': 'clipboard zwischenablage',
 	...PERMISSION_KEYS,
+	'perm-new-role': 'custom role create add copy own eigene rolle neue rolle erstellen kopieren',
 	// General
 	'public-endpoints': 'address domain hostname adresse domäne host',
 	'public-server-id': 'hbbs id server rendezvous address adresse',
@@ -64,6 +70,9 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'mesh-groups-form': 'meshcentral mesh groups gruppen',
 	'mesh-msh-name': 'msh meshagent',
 	'mesh-recordings': 'recording aufzeichnung',
+	'audit-retention': 'retention keep delete days cleanup aufbewahrung löschen tage',
+	'audit-chain': 'hash chain verify tamper integrity prüfen manipulation integrität kette',
+	'siem-targets': 'siem syslog splunk graylog elastic sentinel qradar arcsight cef rsyslog weiterleiten',
 	'metrics-settings': 'prometheus grafana monitoring metrics scrape überwachung metriken',
 	'metrics-token': 'bearer token authorization',
 	'metrics-listen': 'port listener address adresse',
@@ -79,6 +88,11 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'color-accentBlue': 'primary brand colour color hauptfarbe markenfarbe',
 	'branding-identity': 'company firm name logo firma name',
 	'brand-name': 'company title product name firmenname titel',
+	'branding-mode-choice': 'white label own custom neodesk eigenes branding modus',
+	'brand-icon': 'favicon app icon symbol',
+	'mail-logo': 'email mail logo e-mail',
+	'logo-dark': 'dark mode logo dunkel',
+	'brand-accent': 'accent color colour primary farbe akzent',
 	'logo-text-input': 'logo wordmark schriftzug',
 	'logo-image-file': 'logo upload png svg hochladen',
 	'logo-image-url': 'logo url link',
@@ -153,6 +167,8 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'email-smtp-pass': 'smtp password passwort kennwort',
 	'email-smtp-from': 'sender from absender',
 	'email-smtp-alert': 'alerts notifications warnungen benachrichtigungen',
+	'email-mail-intake':
+		'tickets by email mail intake imap mailbox inbox support address helpdesk tickets per e-mail postfach posteingang support-adresse',
 	// Time
 	'time-billing-timezone': 'timezone tz zeitzone',
 	'time-clock-ntp-servers': 'ntp clock sync zeitsynchronisation',

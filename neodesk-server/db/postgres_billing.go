@@ -31,28 +31,30 @@ func (pg *PostgresDB) CreateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = 10
 	}
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`,
-		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency,
+		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())`,
+		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules),
 	)
 	return err
 }
 
 func (pg *PostgresDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	var p BillingPackage
+	var rules string
 	err := pg.pool.QueryRow(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, created_at, updated_at
+		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = $1`, id,
-	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &p.CreatedAt, &p.UpdatedAt)
+	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
+	p.Rules = decodeRuleOverrides(rules)
 	return &p, nil
 }
 
 func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, created_at, updated_at
+		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`,
 	)
 	if err != nil {
@@ -63,9 +65,11 @@ func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 	var out []*BillingPackage
 	for rows.Next() {
 		var p BillingPackage
-		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &p.CreatedAt, &p.UpdatedAt); err != nil {
+		var rules string
+		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt); err != nil {
 			return nil, err
 		}
+		p.Rules = decodeRuleOverrides(rules)
 		out = append(out, &p)
 	}
 	return out, rows.Err()
@@ -76,9 +80,9 @@ func (pg *PostgresDB) UpdateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = 10
 	}
 	_, err := pg.pool.Exec(pg.ctx,
-		`UPDATE billing_packages SET name = $1, description = $2, included_minutes = $3, rounding_minutes = $4, overage_rate = $5, currency = $6, updated_at = NOW()
-		 WHERE id = $7`,
-		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, p.ID,
+		`UPDATE billing_packages SET name = $1, description = $2, included_minutes = $3, rounding_minutes = $4, overage_rate = $5, currency = $6, rules = $7, updated_at = NOW()
+		 WHERE id = $8`,
+		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
 	)
 	return err
 }

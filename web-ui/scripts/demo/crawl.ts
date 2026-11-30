@@ -24,7 +24,15 @@ const PASSWORD = fs
 	.readFileSync(process.env.ND_PASSWORD_FILE ?? '/stack/secrets/admin_password', 'utf8')
 	.trim();
 const OUT = process.argv[2] ?? 'demo/snapshot.json.gz';
-const capturedAt = Date.now();
+/** ND_PROBE_ONLY=1: keep the recording in OUT and only ask the source's paths again */
+const PROBE_ONLY = process.env.ND_PROBE_ONLY === '1';
+const earlier = PROBE_ONLY
+	? (JSON.parse(zlib.gunzipSync(fs.readFileSync(OUT)).toString('utf8')) as {
+			capturedAt: number;
+			answers: Record<string, Answer>;
+		})
+	: null;
+const capturedAt = earlier?.capturedAt ?? Date.now();
 const ROUTES = JSON.parse(fs.readFileSync('build/routes.json', 'utf8')) as { id: string; pattern: string }[];
 
 interface Answer {
@@ -34,7 +42,7 @@ interface Answer {
 }
 
 /** Server answers the demo replays, by method-less "path?query" */
-const answers: Record<string, Answer> = {};
+const answers: Record<string, Answer> = earlier?.answers ?? {};
 /** Asset paths of the build itself, served by the static host */
 const isAsset = (p: string) => /^\/(_app|_ui|fonts|favicon|robots\.txt|routes\.json|redirects\.json)/.test(p);
 
@@ -124,41 +132,51 @@ async function clickAll(selector: string, limit: number, after?: () => Promise<v
 }
 
 let pages = 0;
-while (queue.length && pages < 400) {
-	const path = queue.shift() ?? '/';
-	visited.add(path);
-	pages++;
-	console.log(`[${pages}] ${path} (${queue.length} queued, ${Object.keys(answers).length} answers)`);
-	await page.goto(path).catch(() => null);
-	await settle();
-	if (/\/login$/.test(new URL(page.url()).pathname)) {
-		console.log('  signed out, signing in again');
-		await signIn();
+async function crawlQueue(): Promise<void> {
+	while (queue.length && pages < 400) {
+		const path = queue.shift() ?? '/';
+		visited.add(path);
+		pages++;
+		console.log(`[${pages}] ${path} (${queue.length} queued, ${Object.keys(answers).length} answers)`);
 		await page.goto(path).catch(() => null);
 		await settle();
-	}
-	for (const a of await page
-		.locator('a[href]')
-		.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
-		if (a) add(a);
-	}
-	if (/^\/remote\//.test(path)) {
-		await page.waitForTimeout(3000);
-		continue;
-	}
-	// Tabs (settings sections, device tabs) and the rows that open a panel
-	await clickAll('main [role="tab"]', 30, async () => {
+		if (/\/login$/.test(new URL(page.url()).pathname)) {
+			console.log('  signed out, signing in again');
+			await signIn();
+			await page.goto(path).catch(() => null);
+			await settle();
+		}
 		for (const a of await page
 			.locator('a[href]')
 			.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
 			if (a) add(a);
 		}
-	});
-	await clickAll('main table tbody tr', 6, async () => {
-		await clickAll('[role="dialog"] [role="tab"], aside [role="tab"]', 15);
-		await page.keyboard.press('Escape').catch(() => null);
-	});
+		if (/^\/remote\//.test(path)) {
+			await page.waitForTimeout(3000);
+			continue;
+		}
+		// Tabs (settings sections, device tabs) and the rows that open a panel
+		await clickAll('main [role="tab"]', 30, async () => {
+			for (const a of await page
+				.locator('a[href]')
+				.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
+				if (a) add(a);
+			}
+		});
+		await clickAll('main table tbody tr', 6, async () => {
+			await clickAll('[role="dialog"] [role="tab"], aside [role="tab"]', 15);
+			await page.keyboard.press('Escape').catch(() => null);
+		});
+	}
 }
+if (!PROBE_ONLY) await crawlQueue();
+
+// Detail pages the lists lead to by a click, not a link: one of each record
+for (const id of idsOf('/api/panel/org')) add(`/organizations/${id}`);
+for (const id of idsOf('/api/users').slice(0, 6)) add(`/users/${id}`);
+for (const id of idsOf('/api/cdap/devices').slice(0, 4)) add(`/cdap/devices/${id}`);
+for (const id of idsOf('/api/panel/org')) add(`/policies/${id}`);
+if (!PROBE_ONLY) await crawlQueue();
 
 /* ── Probe: every GET path in the source, with the IDs the lists hold ── */
 const srcPaths = new Set<string>();
@@ -167,7 +185,12 @@ const walk = (dir: string): void => {
 		const f = `${dir}/${e.name}`;
 		if (e.isDirectory()) walk(f);
 		else if (/\.(ts|svelte)$/.test(e.name) && !/\.test\./.test(e.name)) {
-			for (const m of fs.readFileSync(f, 'utf8').matchAll(/['`](\/api\/[^'`?\s]+)/g)) {
+			let text = fs.readFileSync(f, 'utf8');
+			// Paths built by a helper: const base = (id: string) => `/api/panel/org/${enc(id)}`;
+			for (const h of text.matchAll(/const (\w+) = \([^)]*\) => `(\/api\/[^`]+)`/g)) {
+				text = text.replaceAll(new RegExp(String.raw`\$\{${h[1]}\([^)]*\)\}`, 'g'), h[2] ?? '');
+			}
+			for (const m of text.matchAll(/['`](\/api\/[^'`?\s]+)/g)) {
 				srcPaths.add((m[1] ?? '').replace(/\$\{[^}]*\}/g, '{}'));
 			}
 		}
@@ -199,6 +222,10 @@ function idsOf(listPath: string): string[] {
 }
 
 const deviceIds = idsOf('/api/devices');
+/** The console's languages, for paths that take a language code */
+const bootAnswer = answers['/api/console/bootstrap']?.body as
+	{ lang?: { available?: { code: string }[] } } | undefined;
+const langCodes = (bootAnswer?.lang?.available ?? []).map((l) => l.code);
 const probes = new Set<string>();
 for (const p of srcPaths) {
 	// A GET that ends the session or starts something
@@ -212,6 +239,7 @@ for (const p of srcPaths) {
 	const list = parts.slice(0, i).join('/');
 	let ids = idsOf(list);
 	if (/\/(devices|inventory|activity|viewer)$/.test(list)) ids = [...new Set([...ids, ...deviceIds])];
+	if (/\/(translations|languages|strings)$/.test(list)) ids = [...new Set([...ids, ...langCodes])];
 	for (const id of ids.slice(0, 30)) {
 		const one = [...parts];
 		one[i] = encodeURIComponent(id);
@@ -244,7 +272,9 @@ for (const path of probes) {
 console.log(`probe added ${found} answers`);
 
 /* ── The bootstrap in every language: its navigation comes translated ── */
-const csrf = { 'X-CSRF-Token': boot?.csrfToken ?? '', Accept: 'application/json' };
+// This session's token (a recording loaded for ND_PROBE_ONLY holds an old one)
+const live = (await (await ctx.request.get('/api/console/bootstrap')).json()) as { csrfToken?: string };
+const csrf = { 'X-CSRF-Token': live.csrfToken ?? '', Accept: 'application/json' };
 for (const l of boot?.lang?.available ?? []) {
 	await ctx.request.post(`/api/i18n/set/${l.code}`, { headers: csrf, data: {} });
 	const r = await ctx.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });

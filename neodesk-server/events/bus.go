@@ -30,7 +30,10 @@ const (
 	EventBlocklistRemove   EventType = "blocklist_remove"
 	EventServerStats       EventType = "server_stats"
 	EventEnrollmentPending EventType = "enrollment_pending"
-	EventHelpRequest       EventType = "help_request"
+	// EventDeviceApproved: a pending device was let in (console approval,
+	// a deploy token, a join request), with its id in "device_id"
+	EventDeviceApproved EventType = "device_approved"
+	EventHelpRequest    EventType = "help_request"
 	// EventDeviceCredentialsEnded: a device's token was revoked or
 	// replaced, its key replaced or the device banned; data "id" names the
 	// device when it is known. The console closes the device's chat
@@ -40,6 +43,24 @@ const (
 	// mode): data "what" names the settings an instance changed
 	// (SettingsConfig and the others), "code" a language for SettingsI18n.
 	EventSettingsChanged EventType = "settings_changed"
+	// EventConnectionStarted: the signal server recorded a remote session
+	// (data: session_id, host_id, peer_id, peer_name, username, transport,
+	// relay_uuid). The same session can be reported again while its row
+	// is debounced; session_id stays the same.
+	EventConnectionStarted EventType = "connection_started"
+	// EventConnectionEnded: a session through the relay ended (data:
+	// relay_uuid).
+	EventConnectionEnded EventType = "connection_ended"
+
+	// EventWorkflowAlert and EventWorkflowMessage are the "Send alert"
+	// and "Send message" steps of a fleet workflow that ran. Data:
+	// workflow_id, workflow (its name), step, message, severity (alerts),
+	// devices (the IDs the step was reached with, separated by ", "),
+	// channels (the IDs of the notification channels picked, separated by
+	// commas; none for every channel that takes the event), org_id,
+	// started_by.
+	EventWorkflowAlert   EventType = "workflow_alert"
+	EventWorkflowMessage EventType = "workflow_message"
 )
 
 // What an EventSettingsChanged names.
@@ -144,12 +165,18 @@ func NewBus() *Bus {
 // matching that type will be sent. The returned Subscriber should be closed
 // with Unsubscribe when done.
 func (b *Bus) Subscribe(filter EventType) *Subscriber {
+	return b.SubscribeBuffered(filter, 64)
+}
+
+// SubscribeBuffered is Subscribe with room for n events, for a subscriber
+// that must not miss events in a burst (the integrations' queue).
+func (b *Bus) SubscribeBuffered(filter EventType, n int) *Subscriber {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
 	b.nextID++
 	sub := &Subscriber{
-		Ch:     make(chan Event, 64), // buffered to avoid blocking publishers
+		Ch:     make(chan Event, n), // buffered to avoid blocking publishers
 		Filter: filter,
 		id:     b.nextID,
 	}

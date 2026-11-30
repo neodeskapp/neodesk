@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
@@ -69,6 +70,8 @@ type HubOptions struct {
 type Hub struct {
 	opts  HubOptions
 	relay *Relay
+	// onWaiting is told of each person who waited long enough (RunWaitMail)
+	onWaiting atomic.Pointer[waitingHook]
 
 	mu      sync.Mutex
 	members map[*member]struct{}

@@ -1,11 +1,11 @@
 /**
  * The remote viewer's sessions: one tab per device, each with its own
- * client (RDClient, CDAP, mesh, RDP/VNC gateway or the dev mock), its
+ * client (RDSession, CDAP, mesh, RDP/VNC gateway or the dev mock), its
  * connection state in plain words, its chat and its viewer settings. Port
  * of the session manager in public/js/remote.js; the page components
  * render this state and call these methods.
  *
- * The clients are the wrapped legacy scripts (rdclient.ts); nothing here
+ * The clients are the wrapped legacy scripts (viewer-client.ts); nothing here
  * puts them into $state (they are large mutable objects with their own
  * timers), only what the page shows.
  */
@@ -83,6 +83,12 @@ import {
 } from './display-prefs.ts';
 import { CODECS, fpsForMode, loadPrefs, presetForQuality, savePrefs, type ViewerPrefs } from './prefs.ts';
 import { secureStore } from './secure-store.ts';
+import { ScreenRecorder } from './recording/screen.ts';
+import type { WatermarkInfo } from './recording/watermark.ts';
+import { prepare, ruleOf, takePrepared, unavailable } from './recording/provider.ts';
+import { RecordingUnavailable, type SessionKind } from './recording/tap.ts';
+import type { RecordingUpload } from './recording/upload.ts';
+import type { TerminalFiles } from './terminal/files.ts';
 import {
 	classifyEnd,
 	detailRows,
@@ -160,16 +166,25 @@ export interface DevicePermissions {
 	clipboard: boolean;
 	file: boolean;
 	restart: boolean;
+	/** The device's "Allow recording session": off wins over every rule */
+	recording: boolean;
 }
 
-const ALL_ALLOWED: DevicePermissions = { keyboard: true, clipboard: true, file: true, restart: true };
+const ALL_ALLOWED: DevicePermissions = {
+	keyboard: true,
+	clipboard: true,
+	file: true,
+	restart: true,
+	recording: true
+};
 
 /** PermissionInfo.Permission values (message.proto) the viewer follows */
 const DEVICE_PERMISSIONS: Record<number, keyof DevicePermissions> = {
 	0: 'keyboard',
 	2: 'clipboard',
 	4: 'file',
-	5: 'restart'
+	5: 'restart',
+	6: 'recording'
 };
 
 /** The wait before the viewer signs in by itself, so the first picture of the screen is there */
@@ -323,6 +338,8 @@ export class ViewerSession {
 	autoplayBlocked = $state(false);
 	audioMuted = $state(false);
 	recording = $state(false);
+	/** The rule says always: the session is recorded from start to end and the recording can't be stopped */
+	mustRecord = $state(false);
 	meshServerRecord = $state(false);
 	viewOnly = $state(false);
 	/** What the device lets this session use (PermissionInfo messages) */
@@ -366,9 +383,28 @@ export class ViewerSession {
 	started = false;
 	slowTimer: ReturnType<typeof setTimeout> | null = null;
 	endTimer: ReturnType<typeof setTimeout> | null = null;
-	mediaRecorder: MediaRecorder | null = null;
-	recordedChunks: Blob[] = [];
+	/** The recording on the server while the session is recorded (recording/screen.ts) */
+	recorder: ScreenRecorder | null = null;
+	recordStarting = false;
+	/**
+	 * The watermark the device's rule asks for, null without one: shown over
+	 * the picture and drawn into the recording. The viewer has no control
+	 * that turns it off.
+	 */
+	watermark = $state.raw<WatermarkInfo | null>(null);
 	touch: TouchInput | null = null;
+
+	/**
+	 * A screen session, or a terminal session with a device without a
+	 * desktop (A282): a shell in the console's terminal, and its files
+	 */
+	kind = $state<'screen' | 'terminal'>('screen');
+	/** The device password typed for a terminal session, '' to let the server vouch */
+	terminalPassword = '';
+	/** The files of a terminal session, made when the sheet first opens */
+	terminalFiles: TerminalFiles | null = null;
+	/** Ends a terminal session's shell (its panel sets it): Disconnect in the bar */
+	terminalStop: (() => void) | null = null;
 
 	constructor(deviceId: string, name: string, platform: string, prefs: ViewerPrefs) {
 		this.deviceId = deviceId;
@@ -492,10 +528,71 @@ export class Viewer {
 		return this.sessions.map((s) => s.deviceId);
 	}
 
+	/* ── Terminal sessions (A282) ── */
+
+	/** What a terminal session's connection needs (remote/terminal/connect.ts) */
+	terminalConnection(s: ViewerSession): {
+		deviceId: string;
+		serverPubKey?: string;
+		connection?: unknown;
+		myName: string;
+	} {
+		return {
+			deviceId: s.deviceId,
+			serverPubKey: this.data.serverPubKey,
+			connection: this.data.connection,
+			myName: this.data.user?.name || 'NeoDesk Web'
+		};
+	}
+
+	/** The file sheet of a terminal session, on a file connection of its own */
+	private async openTerminalFiles(
+		s: ViewerSession,
+		files: NonNullable<ReturnType<typeof fileSheet>>
+	): Promise<void> {
+		if (!s.terminalFiles) {
+			const { TerminalFiles } = await import('./terminal/files.ts');
+			s.terminalFiles ??= new TerminalFiles({
+				deviceId: s.deviceId,
+				serverPubKey: this.data.serverPubKey,
+				connection: this.data.connection,
+				myName: this.data.user?.name || 'NeoDesk Web',
+				password: () => s.terminalPassword
+			});
+		}
+		if (s.closed) return;
+		this.sheet = 'files';
+		files.open({ deviceId: s.deviceId, client: s.terminalFiles });
+		files._el?.querySelector<HTMLElement>('.ft-modal-close')?.focus();
+		this.resize();
+	}
+
+	/** A terminal session's state as its tab shows it */
+	terminalState(s: ViewerSession, state: 'loading' | 'connecting' | 'open' | 'closed' | 'error'): void {
+		if (state === 'open') {
+			s.view = 'streaming';
+			s.everStreamed = true;
+			s.connectedAt ??= Date.now();
+			if (this.openFilesOnConnect && this.isActive(s)) {
+				this.openFilesOnConnect = false;
+				this.openSheet('files');
+			}
+		} else if (state === 'closed' || state === 'error') {
+			s.view = 'ended';
+		} else {
+			s.view = 'connecting';
+		}
+	}
+
 	/* ── Opening and closing tabs ── */
 
 	/** A new tab (or the existing one) for a device */
-	open(deviceId: string, name = '', platform = '', opts: { filesOnConnect?: boolean } = {}): void {
+	open(
+		deviceId: string,
+		name = '',
+		platform = '',
+		opts: { filesOnConnect?: boolean; kind?: 'screen' | 'terminal' } = {}
+	): void {
 		if (!peerAllowed(this.data.capabilities, this.data.deviceId, deviceId)) {
 			console.warn('Guest access: refused session outside allowlist', deviceId);
 			return;
@@ -508,6 +605,10 @@ export class Viewer {
 		if (opts.filesOnConnect) this.openFilesOnConnect = true;
 		const s = new ViewerSession(deviceId, name, platform, loadPrefs(this.userId));
 		s.display = loadDisplayPrefs(this.userId, deviceId);
+		if (opts.kind === 'terminal' && this.transport === 'rd') {
+			s.kind = 'terminal';
+			s.started = true;
+		}
 		if (!videoDecodingSupported()) {
 			const insecure =
 				location.protocol === 'http:' &&
@@ -526,7 +627,162 @@ export class Viewer {
 		if (s.started || s.closed) return;
 		s.started = true;
 		this.startConnecting(s);
-		this.connectClient(s);
+		void this.whenRecordable(s).then((ok) => {
+			if (ok) this.connectClient(s);
+		});
+	}
+
+	/** The kind of session the recordings call this transport */
+	recordingKind(): Exclude<SessionKind, 'terminal'> {
+		switch (this.transport) {
+			case 'mesh':
+				return 'mesh';
+			case 'rdp':
+				return 'rdp';
+			case 'vnc':
+				return 'vnc';
+			default:
+				return 'screen';
+		}
+	}
+
+	/**
+	 * Before connecting: a session the rule says is always recorded gets its
+	 * recording started on the server, and doesn't open when that fails. A
+	 * guest link has no console session to ask with and connects as before.
+	 */
+	private async whenRecordable(s: ViewerSession): Promise<boolean> {
+		if (this.data.mockRemote) {
+			// The dev mock records nothing, but shows the watermark its rule asks for
+			if (!this.guest) {
+				try {
+					const rule = await ruleOf(s.deviceId);
+					s.watermark = rule.watermark ? { name: this.watermarkName(''), deviceId: s.deviceId } : null;
+				} catch {
+					/* no rule: no watermark */
+				}
+			}
+			return true;
+		}
+		const client = s.client;
+		try {
+			// A guest is told before the session starts that it is recorded (A297)
+			const rule = await prepare(
+				{ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' },
+				this.guest
+					? {
+							guest: true,
+							confirm: () =>
+								confirm({
+									title: tf('recordings.guest_title', 'This session is recorded'),
+									message: tf(
+										'recordings.guest_message',
+										'Every session to {name} is recorded on the server. The person who sent you this link can watch the recording.',
+										{ name: s.label }
+									),
+									confirmLabel: tf('recordings.guest_continue', 'Continue')
+								})
+						}
+					: {}
+			);
+			s.watermark = rule?.watermark
+				? { name: this.watermarkName(rule.guest_name), deviceId: s.deviceId }
+				: null;
+			return s.client === client && !s.closed;
+		} catch (err) {
+			if (s.client !== client || s.closed) return false;
+			if (err instanceof RecordingUnavailable && err.reason === 'recording_declined') {
+				this.cancel(s);
+				return false;
+			}
+			const why = unavailable(err);
+			s.lastError = why.message;
+			s.endInfo = { reason: why.message, meta: null, at: Date.now(), step: s.stepId };
+			this.showFailure(s, 'recording_required');
+			return false;
+		}
+	}
+
+	/** The name the watermark shows: the signed-in operator, or a guest link's guest */
+	private watermarkName(guestName: string): string {
+		if (this.guest) return guestName.trim() || tf('recordings.watermark_guest', 'Guest');
+		return this.data.user?.name || tf('recordings.watermark_guest', 'Guest');
+	}
+
+	/** The session shows its picture: a session that must be recorded starts recording now */
+	private startRequiredRecording(s: ViewerSession): void {
+		if (s.recorder || s.recordStarting) return;
+		const upload = takePrepared({ kind: this.recordingKind(), deviceId: s.deviceId, sessionId: '' });
+		if (!upload) return;
+		if (!s.allowed.recording) {
+			// The audit log and the session history say it ran unrecorded
+			void upload.finish('device_refused', 0);
+			toast.info(
+				tf('recordings.device_refused', '{name} does not allow recording, so this session is not recorded.', {
+					name: s.label
+				})
+			);
+			return;
+		}
+		s.mustRecord = true;
+		void this.beginRecording(s, upload);
+	}
+
+	/** Starts the recorder of the canvas; with upload the server started the recording already */
+	private async beginRecording(s: ViewerSession, upload: RecordingUpload | null): Promise<void> {
+		const canvas = (this.tilesShown(s) ? s.client?.displayCanvas?.(s.activeDisplay) : null) ?? s.canvas;
+		if (!canvas) {
+			upload?.abandon('no_picture');
+			return;
+		}
+		s.recordStarting = true;
+		try {
+			const rec = await ScreenRecorder.start({
+				canvas,
+				upload: upload ?? undefined,
+				start: upload ? undefined : { device_id: s.deviceId, kind: this.recordingKind() },
+				watermark: s.watermark,
+				onFail: (err) => this.recordingFailed(s, err)
+			});
+			if (s.closed) {
+				void rec.stop('closed');
+				return;
+			}
+			s.recorder = rec;
+			s.recording = true;
+			// The person at the computer sees that the session is recorded
+			s.client?.setRecordStatus?.(true);
+		} catch (err) {
+			s.recording = false;
+			toast.error(unavailable(err).message);
+			if (s.mustRecord) this.recordingFailed(s, err instanceof Error ? err : new Error(String(err)));
+		} finally {
+			s.recordStarting = false;
+		}
+	}
+
+	/** The upload broke off: a session that must be recorded ends, any other stops recording */
+	private recordingFailed(s: ViewerSession, err: Error): void {
+		const rec = s.recorder;
+		s.recorder = null;
+		s.recording = false;
+		rec?.abandon('upload_failed');
+		s.client?.setRecordStatus?.(false);
+		if (s.mustRecord && !s.closed) {
+			const why = err instanceof RecordingUnavailable ? err : unavailable(err);
+			s.lastError = why.message;
+			s.endInfo = { reason: why.message, meta: null, at: Date.now(), step: s.stepId };
+			try {
+				s.client?.disconnect();
+			} catch {
+				/* gone */
+			}
+			this.showFailure(s, 'recording_failed');
+			return;
+		}
+		toast.error(
+			tf('recordings.upload_failed', 'The recording stopped: the server does not take it any more.')
+		);
 	}
 
 	private connectClient(s: ViewerSession): void {
@@ -594,16 +850,13 @@ export class Viewer {
 		} catch {
 			/* gone already */
 		}
+		s.terminalFiles?.close();
+		s.terminalFiles = null;
 		const files = fileSheet();
 		if (files?.isOpen() && files._session && (files._session as { deviceId?: string }).deviceId === deviceId)
 			files.close();
-		if (s.mediaRecorder?.state === 'recording') {
-			try {
-				s.mediaRecorder.stop();
-			} catch {
-				/* stopped */
-			}
-		}
+		void s.recorder?.stop('closed');
+		s.recorder = null;
 		s.touch?.stop();
 		this.closeDisplayWindows(s);
 		const index = this.sessions.indexOf(s);
@@ -632,13 +885,8 @@ export class Viewer {
 			} catch {
 				/* gone */
 			}
-			if (s.mediaRecorder?.state === 'recording') {
-				try {
-					s.mediaRecorder.stop();
-				} catch {
-					/* stopped */
-				}
-			}
+			s.recorder?.abandon('page_closed');
+			s.recorder = null;
 		}
 	}
 
@@ -653,8 +901,14 @@ export class Viewer {
 		s.cdapFallback = false;
 		s.billing = null;
 		s.autoplayBlocked = false;
+		void s.recorder?.stop('reconnect');
+		s.recorder = null;
+		s.recording = false;
+		s.mustRecord = false;
 		this.startConnecting(s);
-		this.connectClient(s);
+		void this.whenRecordable(s).then((ok) => {
+			if (ok) this.connectClient(s);
+		});
 	}
 
 	cancel(s: ViewerSession): void {
@@ -671,6 +925,12 @@ export class Viewer {
 	/** Disconnect (controls row): the session ends by you */
 	disconnect(): void {
 		const s = this.active;
+		// A terminal session has no screen client: its panel ends the shell
+		if (s?.kind === 'terminal') {
+			s.endedBy = 'user';
+			s.terminalStop?.();
+			return;
+		}
 		if (!s?.client) return;
 		s.endedBy = 'user';
 		s.client.disconnect();
@@ -841,7 +1101,7 @@ export class Viewer {
 					s.rememberedPassword = mine;
 				} else {
 					// Nothing to sign in with: ask the device without a password while the form shows,
-					// as the desktop client does, so someone there can accept (L515)
+					// as NeoDesk Desktop does, so someone there can accept (L515)
 					void c.askWithoutPassword?.();
 				}
 				if (this.isActive(s)) void tick().then(() => s.focus?.password());
@@ -1027,6 +1287,16 @@ export class Viewer {
 			c.setDisableClipboard?.(!on || s.toggles.disableClipboard);
 		} else if (key === 'file' && !on && this.sheet === 'files' && this.isActive(s)) {
 			this.closeSheet();
+		} else if (key === 'recording' && !on && s.recorder) {
+			// The device's switch wins over every rule: the recording ends
+			void s.recorder.stop('device_refused');
+			s.recorder = null;
+			s.recording = false;
+			toast.info(
+				tf('recordings.device_refused', '{name} does not allow recording, so this session is not recorded.', {
+					name: s.label
+				})
+			);
 		}
 	}
 
@@ -1070,6 +1340,7 @@ export class Viewer {
 				this.syncMediaCapture();
 				this.attachTouch(s);
 				this.syncTouch();
+				this.startRequiredRecording(s);
 				break;
 			case 'disconnected':
 			case 'error':
@@ -1766,54 +2037,51 @@ export class Viewer {
 		this.syncTouch();
 	}
 
+	/**
+	 * Record the session (controls row): on request the recording starts and
+	 * stops here and goes to the server; a session that must be recorded
+	 * can't be stopped.
+	 */
 	toggleRecording(): void {
 		const s = this.active;
-		if (!s) return;
-		if (s.mediaRecorder?.state === 'recording') {
-			s.mediaRecorder.stop();
+		if (!s || s.recordStarting) return;
+		if (s.recorder) {
+			if (s.mustRecord) {
+				toast.info(
+					tf(
+						'recordings.must_record',
+						'This session is recorded from start to end; the recording cannot be stopped.'
+					)
+				);
+				return;
+			}
+			const rec = s.recorder;
+			s.recorder = null;
 			s.recording = false;
+			s.client?.setRecordStatus?.(false);
+			void rec.stop('stopped');
 			return;
 		}
-		if (this.transport === 'mesh') {
-			s.meshServerRecord = !s.meshServerRecord;
+		if (!s.allowed.recording) {
 			toast.info(
-				s.meshServerRecord
-					? tf('mesh.recording_server_on', 'Server recording enabled — reconnecting…')
-					: tf('mesh.recording_server_off', 'Server recording disabled — reconnecting…')
+				tf('recordings.device_refused', '{name} does not allow recording, so this session is not recorded.', {
+					name: s.label
+				})
 			);
-			this.reconnect(s);
 			return;
 		}
-		try {
-			// In the arranged and grid layouts, the display worked on
-			const canvas = (this.tilesShown(s) ? s.client?.displayCanvas?.(s.activeDisplay) : null) ?? s.canvas;
-			if (!canvas) return;
-			const stream = canvas.captureStream(30);
-			s.recordedChunks = [];
-			const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) =>
-				MediaRecorder.isTypeSupported(m)
-			);
-			const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
-			rec.ondataavailable = (e) => {
-				if (e.data.size > 0) s.recordedChunks.push(e.data);
-			};
-			rec.onstop = () => {
-				const blob = new Blob(s.recordedChunks, { type: mime || 'video/webm' });
-				const url = URL.createObjectURL(blob);
-				const a = document.createElement('a');
-				a.href = url;
-				a.download = `neodesk-${s.deviceId}-${Date.now()}.webm`;
-				a.click();
-				URL.revokeObjectURL(url);
-				s.mediaRecorder = null;
-				s.recording = false;
-			};
-			rec.start(1000);
-			s.mediaRecorder = rec;
-			s.recording = true;
-		} catch (err) {
-			console.warn('[Remote] Recording not supported:', err);
-		}
+		void (async () => {
+			try {
+				const rule = await ruleOf(s.deviceId);
+				if (!rule.may_record) {
+					toast.info(tf('recordings.err_off', 'Recording is off for this computer.'));
+					return;
+				}
+			} catch {
+				/* the start below says why */
+			}
+			await this.beginRecording(s, null);
+		})();
 	}
 
 	/* ── Screens ── */
@@ -2221,6 +2489,10 @@ export class Viewer {
 		if (name === 'files') {
 			if (!s.allowed.file) {
 				toast.warning(tf('remote.feature_off', 'This is turned off for your account on this server.'));
+				return;
+			}
+			if (s.kind === 'terminal') {
+				if (files) void this.openTerminalFiles(s, files);
 				return;
 			}
 			if (!s.client?.fileTransfer && this.transport !== 'cdap') {

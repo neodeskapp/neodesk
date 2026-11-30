@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -23,7 +24,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-//  Branding configuration — served to desktop clients (public, no auth)
+//  Branding configuration — served to the NeoDesk apps (public, no auth)
 // ---------------------------------------------------------------------------
 
 const (
@@ -31,13 +32,26 @@ const (
 	brandingMaxFieldLen   = 256
 	brandingMaxWebsiteLen = 512
 	brandingMaxLogoBytes  = 512 * 1024
+	// brandingMaxIconBytes is the largest icon, decoded. It is the logo's.
+	brandingMaxIconBytes = brandingMaxLogoBytes
+	// brandingMaxSaveBytes is the largest body of POST /api/branding: a
+	// logo and an icon at their limits as base64 (4/3 of each, 1.33 MiB
+	// together) with the text fields beside them.
+	brandingMaxSaveBytes = 4 * brandingMaxLogoBytes
 )
 
-// BrandingLogo is an optional image payload for NeoDesk desktop clients.
+// BrandingLogo is an optional image payload for the NeoDesk apps.
 type BrandingLogo struct {
 	Mime       string `json:"mime,omitempty"`
 	DataBase64 string `json:"data_base64,omitempty"`
 	URL        string `json:"url,omitempty"`
+}
+
+// BrandingIcon is the square app icon for NeoDesk desktop clients: a PNG,
+// embedded. There is no URL form.
+type BrandingIcon struct {
+	Mime       string `json:"mime"`
+	DataBase64 string `json:"data_base64"`
 }
 
 // BrandingNeoDeskProfile lists fields NeoDesk clients should apply.
@@ -57,7 +71,7 @@ type BrandingProfiles struct {
 }
 
 // BrandingConfig is the payload returned by GET /api/branding.
-// Desktop clients fetch this to apply company theming.
+// NeoDesk Desktop and the Companion fetch this to apply company theming.
 // Legacy fields are preserved for older clients / enrollment payloads.
 type BrandingConfig struct {
 	SchemaVersion int    `json:"schema_version"`
@@ -80,6 +94,7 @@ type BrandingConfig struct {
 	AccentColor    string            `json:"accent_color"`
 	SupportContact string            `json:"support_contact"`
 	Logo           *BrandingLogo     `json:"logo,omitempty"`
+	Icon           *BrandingIcon     `json:"icon,omitempty"`
 	Colors         map[string]string `json:"colors,omitempty"`
 	Profiles       BrandingProfiles  `json:"profiles"`
 	SyncModes      []SyncModeOption  `json:"sync_modes"`
@@ -109,12 +124,12 @@ var (
 )
 
 func defaultNeoDeskApply() []string {
-	return []string{"company_name", "phone", "email", "website", "logo", "accent_color", "powered_by"}
+	return []string{"company_name", "phone", "email", "website", "logo", "icon", "accent_color", "powered_by"}
 }
 
 // defaultBrandingConfig is the client branding of NeoDesk itself: what a
 // server in NeoDesk mode sends, and what the stored values are laid over.
-// Its revision "0" tells a desktop client that there is no branding of the
+// Its revision "0" tells a NeoDesk app that there is no branding of the
 // server's own to apply.
 func defaultBrandingConfig() BrandingConfig {
 	return BrandingConfig{
@@ -227,6 +242,12 @@ func (s *Server) storedBrandingConfig() BrandingConfig {
 			cfg.Logo = &logo
 		}
 	}
+	if v, err := s.db.GetConfig("branding_icon"); err == nil && v != "" {
+		var icon BrandingIcon
+		if json.Unmarshal([]byte(v), &icon) == nil && icon.DataBase64 != "" {
+			cfg.Icon = &icon
+		}
+	}
 	if v, err := s.db.GetConfig("branding_revision"); err == nil && v != "" {
 		cfg.Revision = v
 	}
@@ -315,6 +336,41 @@ func validateBrandingLogo(logo *BrandingLogo) error {
 			return fmt.Errorf("logo.url is too long")
 		}
 	}
+	return nil
+}
+
+// pngSignature is how every PNG file starts.
+var pngSignature = []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}
+
+// validateBrandingIcon checks an icon a save names: a PNG, by its mime
+// and by its bytes, of at most brandingMaxIconBytes decoded. An icon
+// without mime and data removes the stored one, as clear_icon does.
+func validateBrandingIcon(icon *BrandingIcon) error {
+	icon.Mime = strings.ToLower(strings.TrimSpace(icon.Mime))
+	icon.DataBase64 = strings.TrimSpace(icon.DataBase64)
+	if icon.Mime == "" && icon.DataBase64 == "" {
+		return nil
+	}
+	if icon.DataBase64 == "" {
+		return fmt.Errorf("icon.data_base64 is required")
+	}
+	if icon.Mime != "image/png" {
+		return fmt.Errorf("icon.mime must be image/png")
+	}
+	raw, err := base64.StdEncoding.DecodeString(icon.DataBase64)
+	if err != nil {
+		raw, err = base64.RawStdEncoding.DecodeString(icon.DataBase64)
+		if err != nil {
+			return fmt.Errorf("icon.data_base64 is invalid")
+		}
+	}
+	if len(raw) > brandingMaxIconBytes {
+		return fmt.Errorf("icon must be at most 512 KiB")
+	}
+	if !bytes.HasPrefix(raw, pngSignature) {
+		return fmt.Errorf("icon must be a PNG file")
+	}
+	icon.DataBase64 = base64.StdEncoding.EncodeToString(raw)
 	return nil
 }
 
@@ -409,7 +465,7 @@ func (s *Server) handleGetBranding(w http.ResponseWriter, r *http.Request) {
 // handleSaveBranding saves branding configuration. Admin only.
 // POST /api/branding
 func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, brandingMaxLogoBytes*2)
+	r.Body = http.MaxBytesReader(w, r.Body, brandingMaxSaveBytes)
 	var req struct {
 		CompanyName    *string           `json:"company_name"`
 		Phone          *string           `json:"phone"`
@@ -420,6 +476,8 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 		Colors         map[string]string `json:"colors"`
 		Logo           *BrandingLogo     `json:"logo"`
 		ClearLogo      *bool             `json:"clear_logo"`
+		Icon           *BrandingIcon     `json:"icon"`
+		ClearIcon      *bool             `json:"clear_icon"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -434,6 +492,13 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Logo != nil {
 		if err := validateBrandingLogo(req.Logo); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+	clearIcon := req.ClearIcon != nil && *req.ClearIcon
+	if req.Icon != nil && !clearIcon {
+		if err := validateBrandingIcon(req.Icon); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -500,6 +565,14 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if clearIcon || (req.Icon != nil && req.Icon.DataBase64 == "") {
+		_ = s.db.DeleteConfig("branding_icon")
+	} else if req.Icon != nil {
+		if data, err := json.Marshal(req.Icon); err == nil {
+			s.db.SetConfig("branding_icon", string(data))
+		}
+	}
+
 	revision := strconv.FormatInt(time.Now().UnixMilli(), 10)
 	s.db.SetConfig("branding_revision", revision)
 
@@ -525,10 +598,10 @@ func (s *Server) handleGetStoredBranding(w http.ResponseWriter, r *http.Request)
 }
 
 // ---------------------------------------------------------------------------
-//  Device enrollment — desktop client self-registration
+//  Device enrollment — a NeoDesk app registers itself
 // ---------------------------------------------------------------------------
 
-// EnrollmentRequest is sent by the NeoDesk desktop client on first connect.
+// EnrollmentRequest is sent by a NeoDesk app on first connect.
 type EnrollmentRequest struct {
 	DeviceID   string `json:"device_id"`
 	UUID       string `json:"uuid"`
@@ -553,7 +626,7 @@ type EnrollmentRequest struct {
 	RendezvousPK []byte `json:"-"`
 }
 
-// EnrollmentResponse is returned to the desktop client.
+// EnrollmentResponse is returned to the app.
 type EnrollmentResponse struct {
 	Status            string          `json:"status"` // approved, pending, rejected
 	DeviceID          string          `json:"device_id"`
@@ -608,7 +681,7 @@ func checkEnrollmentFields(req *EnrollmentRequest) string {
 	return ""
 }
 
-// handleDeviceRegister handles desktop client self-registration.
+// handleDeviceRegister handles a NeoDesk app's self-registration.
 // POST /api/devices/register
 //
 // In "open" mode: device is immediately approved.
@@ -631,19 +704,19 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if isSupportAgentEnrollment(&req) {
-		// A Support Agent is a pre-configured passive endpoint. Unlike generic
+	if isCompanionEnrollment(&req) {
+		// A Companion is a pre-configured passive endpoint. Unlike generic
 		// open enrollment, it must prove possession of its installation key
 		// before it can reserve a device ID, enter the pending queue, or bind
 		// bundle metadata. This prevents a public endpoint from being used to
-		// pre-register somebody else's Support Agent identity.
+		// pre-register somebody else's Companion identity.
 		if strings.TrimSpace(req.UUID) == "" ||
 			strings.TrimSpace(req.BundleID) == "" ||
 			strings.TrimSpace(req.PublicKey) == "" {
 			resp := EnrollmentResponse{
 				Status:   "rejected",
 				DeviceID: req.DeviceID,
-				Message:  "support-agent enrollment requires uuid, bundle_id, and public_key",
+				Message:  "NeoDesk Companion enrollment requires uuid, bundle_id, and public_key",
 			}
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
@@ -654,7 +727,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			resp := EnrollmentResponse{
 				Status:   "rejected",
 				DeviceID: req.DeviceID,
-				Message:  "valid support-agent installation proof is required",
+				Message:  "valid NeoDesk Companion installation proof is required",
 			}
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusForbidden)
@@ -744,7 +817,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 		} else {
 			_, boundKeyErr = s.loadNdMgmtPublicKey(req.DeviceID)
 		}
-		if isSupportAgentEnrollment(&req) {
+		if isCompanionEnrollment(&req) {
 			bundleID := normalizeEnrollmentBundleID(req.BundleID)
 			boundBundleID, _ := s.db.GetConfig(deviceBundleIDPrefix + req.DeviceID)
 			boundBundleID = normalizeEnrollmentBundleID(boundBundleID)
@@ -754,7 +827,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			}
 			if boundBundleID == "" {
 				if err := s.db.SetConfig(deviceBundleIDPrefix+req.DeviceID, bundleID); err != nil {
-					http.Error(w, "failed to bind support-agent bundle", http.StatusInternalServerError)
+					http.Error(w, "failed to bind NeoDesk Companion bundle", http.StatusInternalServerError)
 					return
 				}
 			}
@@ -894,7 +967,7 @@ func (s *Server) handleDeviceRegister(w http.ResponseWriter, r *http.Request) {
 			s.answerAdmission(w, &req, admission, clientIP, "managed")
 			return
 		}
-		// Each support-agent installation registers without a shared bundle token.
+		// Each Companion installation registers without a shared bundle token.
 		// Operator approval issues a unique device_token per device.
 		if err := s.storePendingDevice(&req, clientIP); err != nil {
 			resp := EnrollmentResponse{
@@ -2004,7 +2077,7 @@ func normalizeEnrollmentBundleID(raw string) string {
 	return bundleID
 }
 
-func isSupportAgentEnrollment(req *EnrollmentRequest) bool {
+func isCompanionEnrollment(req *EnrollmentRequest) bool {
 	if req == nil {
 		return false
 	}
@@ -2165,7 +2238,7 @@ func normalizeEnrollmentTags(raw string) string {
 }
 
 // handleDeviceSelfAccessPolicy lets an enrolled device say whether it keeps
-// a local password. The password itself never leaves the Support Agent: the
+// a local password. The password itself never leaves the Companion: the
 // server keeps only a non-verifier marker for UI/audit status. The rest of
 // the access policy (unattended access, schedule, allowed operators) is
 // the admin's: the device's unattended_enabled is read and ignored.

@@ -109,8 +109,12 @@
 	import SettingsPage from '#lib/ui/settings/SettingsPage.svelte';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import type { Column } from '#lib/ui/table.ts';
+	import DevicePasswordPolicy from '#lib/devices/DevicePasswordPolicy.svelte';
+	import DevicePasswordsSheet from '#lib/devices/DevicePasswordsSheet.svelte';
 
 	const allowed = $derived(isAdminRole(session.user?.role));
+	/** The device passwords sheet of the organization is open */
+	let passwordsOpen = $state(false);
 	const canEdit = $derived(canWrite('org.edit'));
 
 	/* ── Organizations ── */
@@ -199,6 +203,16 @@
 				return tf(
 					'policies.help_allow_uninstall',
 					'Off: people at these computers cannot remove NeoDesk. Not set allows it.'
+				);
+			case 'security.allow_shell':
+				return tf(
+					'policies.help_allow_shell',
+					'Off: nobody opens a terminal on these devices without a desktop. Not set allows it.'
+				);
+			case 'security.shell_login':
+				return tf(
+					'policies.help_shell_login',
+					'How a terminal or file session on a device without a desktop gets in: with the permission of the console account, or with the device password. Not set uses the console account.'
 				);
 			case 'network.block_direct_p2p':
 				return tf(
@@ -525,7 +539,7 @@
 	/** A device group none of whose settings any app applies */
 	const noneApplies = (g: Section) => {
 		const w = who(g);
-		return !!w && !w.both.length && !w.desktop.length && !w.receiver.length;
+		return !!w && !w.both.length && !w.desktop.length && !w.companion.length;
 	};
 
 	/** When a change takes effect; nothing while no app applies the group (its notice says so) */
@@ -813,6 +827,25 @@
 				{#each groupFields(g) as field (field)}{@render row(field)}{/each}
 			</SettingsGroup>
 		{/each}
+
+		{#if can('device.password_set')}
+			<section class="policy-audit" id="pol-device-password" aria-labelledby="pol-device-password-title">
+				<h2 id="pol-device-password-title">{t('devices.device_password_org_title')}</h2>
+				<p class="section-note">{t('devices.device_password_org_desc')}</p>
+				<DevicePasswordPolicy targetType="org" targetId={org.id} idPrefix="pol-device-password" />
+				<div>
+					<Button onclick={() => (passwordsOpen = true)}>{t('devices.device_password_bulk_now')}</Button>
+				</div>
+			</section>
+			{#if passwordsOpen}
+				<DevicePasswordsSheet
+					targetType="org"
+					targetId={org.id}
+					name={org.name}
+					onclose={() => (passwordsOpen = false)}
+				/>
+			{/if}
+		{/if}
 
 		<section class="policy-audit" id="pol-audit" aria-labelledby="pol-audit-title">
 			<h2 id="pol-audit-title">{t('policies.audit_title')}</h2>

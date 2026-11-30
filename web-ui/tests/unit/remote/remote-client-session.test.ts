@@ -6,14 +6,14 @@
  */
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import nacl from 'tweetnacl';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import { RDClipboard } from '../../../src/lib/remote/client/clipboard.ts';
 import { RDCompress } from '../../../src/lib/remote/client/compress.ts';
 import { RDFileConnection } from '../../../src/lib/remote/client/file-connection.ts';
 import { LoginResponse } from '../../../src/lib/remote/client/generated/protos.ts';
 import { RemoteTargetSession } from '../../../src/lib/remote/client/remote-target.ts';
 
-const g = { RDClient, RDFileConnection, RDClipboard, RDCompress };
+const g = { RDSession, RDFileConnection, RDClipboard, RDCompress };
 
 beforeEach(() => {
 	// jsdom has no 2D canvas; the renderer copes with a missing context
@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 async function client(opts: Record<string, unknown> = {}) {
-	const c = new g.RDClient(document.createElement('canvas'), { deviceId: '900100012', ...opts });
+	const c = new g.RDSession(document.createElement('canvas'), { deviceId: '900100012', ...opts });
 	await c.proto.load();
 	return c;
 }
@@ -699,7 +699,7 @@ describe('the file transfer session asks for a second factor', () => {
 			silent.f._handleLoginResponse(LoginResponse.fromObject({ error: '2FA Required' }));
 			silent.f.submit2FA('123456');
 			await vi.advanceTimersByTimeAsync(30_000);
-			expect(silent.outcome()).toBe('File transfer login timeout (30s)');
+			expect(silent.outcome()).toBe('900100012 did not answer in time.');
 		} finally {
 			vi.useRealTimers();
 		}

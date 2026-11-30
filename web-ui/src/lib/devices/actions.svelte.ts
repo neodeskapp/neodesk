@@ -21,7 +21,7 @@
  *   openSnapshotViewer(d)        CDAP snapshot viewer in a new tab (device.connect)
  *   createGuestLink(devices)     time-limited link without sign-in (guest.create)
  *   runTask(d)                   Fleet > Tasks with the new-task form for this device: install,
- *                                copy a file, script, ... (org.manage_devices; NeoDesk app devices
+ *                                copy a file, script, ... (org.manage_devices; NeoDesk Desktop devices
  *                                only, not banned)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
@@ -89,9 +89,10 @@ import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { appLink, APP_NAMES, type DesktopApp } from '#lib/util/app-links.ts';
 import { ICONS } from '#lib/util/display.ts';
+import { wakeRouteText } from '#lib/util/wake-route.ts';
 import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
-import { OFFER_ACCESS_POLICY, deviceLabel, isMesh, watchable, type DeviceLike } from './model.ts';
+import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
 
 export type { DeviceLike } from './model.ts';
@@ -127,7 +128,7 @@ const ids = (devices: readonly DeviceLike[]) => devices.map((d) => d.id);
 
 /* ── Who may do what (the same checks as the old page) ── */
 
-/** The device types of the NeoDesk app (neodesk_desktop from older servers) */
+/** The device types of NeoDesk Desktop (neodesk_desktop from older servers) */
 const NEODESK_APP_TYPES = new Set(['neodesk', 'neodesk_desktop']);
 
 export const may = {
@@ -135,6 +136,9 @@ export const may = {
 		!d.soft_deleted &&
 		(d.remote_target ? !d.disabled && can('remote_target.connect') : can('device.connect')),
 	connectApp: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.connect'),
+	/** A terminal and its files on a device without a desktop (A282) */
+	shell: (d: DeviceLike) => !d.soft_deleted && isHeadless(d) && can('device.shell'),
+	shellUser: (d: DeviceLike) => !d.soft_deleted && isHeadless(d) && can('device.edit') && can('device.shell'),
 	guestLink: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('guest.create'),
 	edit: (d: DeviceLike) => !d.soft_deleted && can('device.edit'),
 	editTarget: (d: DeviceLike) => !!d.remote_target && can('remote_target.edit'),
@@ -147,6 +151,11 @@ export const may = {
 	connectionMode: (d: DeviceLike) => !d.soft_deleted && !d.banned && can('device.connection_mode'),
 	/** Saved sign-in: the computers the viewer connects to, not RDP/VNC targets */
 	signin: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('device.signin_manage'),
+	/** Device password set from the console: the computers the viewer connects to */
+	devicePassword: (d: DeviceLike) =>
+		!d.soft_deleted &&
+		!d.remote_target &&
+		(can('device.password_set') || can('device.password_view') || can('device.password_use')),
 	/**
 	 * Who may connect without asking is the organization policy's kind of
 	 * right: the server lets only admins with org.edit change it
@@ -154,9 +163,9 @@ export const may = {
 	accessPolicy: (d: DeviceLike) => !d.soft_deleted && !d.remote_target && can('org.edit'),
 	/**
 	 * Fleet tasks (install, copy a file, script, registry, update, restart)
-	 * reach the NeoDesk app in its check-in, and only that app runs them:
+	 * reach NeoDesk Desktop in its check-in, and only that app runs them:
 	 * not stock RustDesk, MeshAgent or mobile devices, and the server refuses
-	 * them for the quick support app (NeoDesk Support). A banned device gets
+	 * them for the Companion. A banned device gets
 	 * no commands.
 	 */
 	runTask: (d: DeviceLike) =>
@@ -215,7 +224,31 @@ export async function connectInBrowser(d: DeviceLike): Promise<boolean> {
 	return true;
 }
 
-/** Hand the ID to the desktop app on this computer: NeoDesk, or stock RustDesk when asked for */
+/**
+ * A terminal session in the viewer, inside the console, on a device
+ * without a desktop; with files, the file sheet opens once it's in
+ */
+export async function openTerminal(d: DeviceLike, opts: { files?: boolean } = {}): Promise<boolean> {
+	if (!may.shell(d)) return false;
+	try {
+		const query = opts.files ? '?session=terminal&panel=files' : '?session=terminal';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- link() adds the base
+		await goto(link(sessionPath(d.id) + query));
+	} finally {
+		if (devicePanel.id) closeDevice();
+	}
+	return true;
+}
+
+/** Changes the account a device without a desktop runs its shell as */
+export async function changeShellUser(d: DeviceLike): Promise<boolean> {
+	if (!may.shellUser(d)) return false;
+	const done = await ask('shell-user', { device: d });
+	if (done) devicesChanged(d.id);
+	return done === true;
+}
+
+/** Hand the ID to the desktop app on this computer: NeoDesk Desktop, or stock RustDesk when asked for */
 export function connectInApp(d: DeviceLike, app: DesktopApp = 'neodesk'): boolean {
 	if (!may.connectApp(d)) return false;
 	window.open(appLink(d.id, app), '_blank');
@@ -490,6 +523,11 @@ export async function editSignin(d: DeviceLike): Promise<boolean> {
 		}
 	});
 	return done === true;
+}
+
+export async function editDevicePassword(d: DeviceLike): Promise<boolean> {
+	if (!may.devicePassword(d)) return false;
+	return (await ask('device-password', { device: d })) === true;
 }
 
 export async function editAccessPolicy(d: DeviceLike): Promise<boolean> {
@@ -961,7 +999,14 @@ export async function meshPower(d: DeviceLike, action: meshApi.MeshPowerAction):
 	});
 	if (!ok) return false;
 	try {
-		await meshApi.meshPower(d.id, action);
+		const sent = await meshApi.meshPower(d.id, action);
+		if (sent.transport === 'wol') {
+			// A wake-on-LAN packet: say whether the site's relay node or the server sent it
+			const route = wakeRouteText(sent, tf);
+			if (route.tone === 'warning') toast.warning(route.text);
+			else toast.success(route.text);
+			return true;
+		}
 		toast.success(tf('mesh.power_sent', 'Power command sent'));
 		return true;
 	} catch (err) {
@@ -1072,12 +1117,19 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 	}
 
 	const connect: MenuEntry[] = [];
-	if (canConnect)
+	const headless = isHeadless(d);
+	if (headless && may.shell(d)) {
+		connect.push(
+			item('shell-terminal', tf('headless.terminal', 'Terminal'), ICONS.terminal, () => openTerminal(d)),
+			item('shell-files', tf('headless.files', 'Files'), ICONS.files, () => openTerminal(d, { files: true }))
+		);
+	}
+	if (canConnect && !headless)
 		connect.push(item('web-remote', t('actions.web_remote'), ICONS.connect, () => connectInBrowser(d)));
-	if (can('guest.create'))
+	if (can('guest.create') && !headless)
 		connect.push(item('guest-access', t('guest_access.menu'), ICONS.guest_link, () => createGuestLink([d])));
 	const viewers: MenuEntry[] = [];
-	if (canConnect) {
+	if (canConnect && !headless) {
 		viewers.push(item('cdap-viewer', t('actions.cdap_viewer'), ICONS.snapshot, () => openSnapshotViewer(d)));
 		const open = (app: DesktopApp) => t('actions.open_in_app', { app: APP_NAMES[app] });
 		viewers.push(
@@ -1103,6 +1155,12 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
 	if (may.signin(d))
 		manage.push(item('signin', t('devices.signin_action'), ICONS.password, () => editSignin(d)));
+	if (may.devicePassword(d))
+		manage.push(
+			item('device-password', t('devices.device_password_action'), ICONS.password, () =>
+				editDevicePassword(d)
+			)
+		);
 	if (can('device.change_id'))
 		manage.push(item('change-id', t('devices.change_id'), ICONS.rename, () => changeId(d)));
 	if (may.issueToken(d))

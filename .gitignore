@@ -20,8 +20,7 @@ downloads/
 eggs/
 .eggs/
 # Python distutils 'lib/' build output (root-level only — must NOT match
-# Tauri/SolidJS client src/lib directories like
-# neodesk-agent-client/src/lib or neodesk-mgmt/src/lib).
+# Tauri/SolidJS client src/lib directories like neodesk-mgmt/src/lib).
 /lib/
 /lib64/
 parts/
@@ -162,40 +161,12 @@ test_api.sh
 build_windows.sh
 _write_readme.py
 
-# --- NeoDesk desktop clients / agents (legacy local trees — not shipped via panel) ---
+# --- Legacy local trees (not shipped via panel) ---
 # Active sources may live only on disk as *_old after local renames; keep out of git.
 neodesk-mgmt/
 neodesk-mgmt_old/
-neodesk-agent/
-neodesk-agent_old/
-neodesk-agent-client/
-neodesk-agent-client_old/
 neodesk-desktop/
 neodesk-desktop_old/
-rdclient-desktop/
-rdclient-desktop_old/
-# neodesk-agent-client/ binaries (if tree is restored later)
-neodesk-agent-client/src-tauri/binaries/**
-!neodesk-agent-client/src-tauri/binaries/.gitkeep
-neodesk-agent-client_old/src-tauri/binaries/**
-!neodesk-agent-client_old/src-tauri/binaries/.gitkeep
-
-# --- NeoDesk Agent binaries & config (compiled locally) ---
-neodesk-agent/neodesk-agent
-neodesk-agent/neodesk-agent-*
-neodesk-agent/*.exe
-neodesk-agent/deploy-config.json
-neodesk-agent/*.json
-neodesk-agent/create_key.py
-neodesk-agent/fix_devid.py
-neodesk-agent/fix_type.py
-neodesk-agent/update_config.py
-!neodesk-agent/package.json
-neodesk-agent_old/neodesk-agent
-neodesk-agent_old/neodesk-agent-*
-neodesk-agent_old/*.exe
-neodesk-agent_old/*.json
-!neodesk-agent_old/package.json
 
 # --- NeoDesk Go server binaries (compiled locally) ---
 neodesk-server/neodesk-server

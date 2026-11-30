@@ -1,0 +1,4 @@
+{
+  "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+  "Operations": [{"op": "add", "path": "members", "value": [{"value": "USER_ID", "display": "test.user@okta.local"}]}]
+}

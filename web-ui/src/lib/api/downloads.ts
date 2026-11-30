@@ -15,7 +15,7 @@ const Installer = v.looseObject({
 });
 export type Installer = v.InferOutput<typeof Installer>;
 
-/** GET /api/portal/installers: the support agent's latest imported release; `reason` explains an empty list */
+/** GET /api/portal/installers: the Companion's latest imported release; `reason` explains an empty list */
 export const Installers = v.looseObject({
 	success: v.optional(v.boolean()),
 	release: v.optional(v.nullable(v.string()), null),

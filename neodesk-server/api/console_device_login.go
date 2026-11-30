@@ -1,6 +1,6 @@
 package api
 
-// Sign in with NeoDesk: the desktop app signs in through the web console
+// Sign in with NeoDesk: NeoDesk Desktop signs in through the web console
 // in the browser instead of taking a password.
 //
 //  1. The app sends POST /api/oidc/auth with op "NeoDesk", its device id,
@@ -59,7 +59,7 @@ const (
 	consoleLoginMethod = "console_device_login"
 )
 
-// The answers the desktop app shows as they are.
+// The answers NeoDesk Desktop shows as they are.
 const (
 	consoleLoginDeclinedMsg = "Sign-in was declined in the browser"
 	consoleLoginExpiredMsg  = "This sign-in request has expired. Start the sign-in again."
@@ -362,7 +362,7 @@ func (s *Server) consoleLoginNow() time.Time {
 
 // SetConsoleAddress tells the server where people reach the console that
 // runs in this process: address(host) is the console's base URL, built
-// for the host name the desktop app reached this server at when nothing
+// for the host name NeoDesk Desktop reached this server at when nothing
 // names the console's address. nil when no console runs here.
 func (s *Server) SetConsoleAddress(address func(host string) string) {
 	s.consoleAddressMu.Lock()
@@ -397,7 +397,7 @@ func isLoopbackHost(host string) bool {
 // PANEL_PUBLIC_URL or PUBLIC_URL, as the single sign-on's redirects use
 // them; else the console in this process names it (PANEL_PUBLIC_URL,
 // PUBLIC_URL, PANEL_PUBLIC_HOST, with the console's scheme and port);
-// else the console in this process at the host name the desktop app
+// else the console in this process at the host name NeoDesk Desktop
 // reached this server at, which the console checks is an IP address or a
 // host name. A loopback host counts only for an app on this machine. ""
 // when no console runs here and nothing names one.

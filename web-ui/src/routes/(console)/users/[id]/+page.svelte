@@ -21,6 +21,7 @@
 	import { goto } from '$app/navigation';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listUserApiTokens, revokeUserApiToken, type ApiToken } from '#lib/api/apiTokens.ts';
+	import { userPasskeys, type Passkey } from '#lib/api/passkeys.ts';
 	import { listUserSecurityEvents, type SecurityEvent } from '#lib/api/security-events.ts';
 	import {
 		getEffectiveScope,
@@ -47,7 +48,14 @@
 	import { actionLabel as auditLabel } from '#lib/people/audit.ts';
 	import { runUserAction } from '#lib/people/run-user-action.ts';
 	import { SessionsList } from '#lib/people/sessions-list.svelte.ts';
-	import { actionLabel, mayViewAs, userActionGroups, type UserActionId } from '#lib/people/user-actions.ts';
+	import {
+		actionLabel,
+		mayErase,
+		mayExportData,
+		mayViewAs,
+		userActionGroups,
+		type UserActionId
+	} from '#lib/people/user-actions.ts';
 	import {
 		accessLines,
 		auditHref,
@@ -55,7 +63,8 @@
 		permissionSentences,
 		signInFacts
 	} from '#lib/people/user-page.ts';
-	import { mayChangeUser, providerOf } from '#lib/people/users.ts';
+	import { mayChangeUser, providerOf, roleDescription, roleLabel as labelOfRole } from '#lib/people/users.ts';
+	import { loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { onRefresh, setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can, sectionWritable, session } from '#lib/state/session.svelte.ts';
@@ -78,6 +87,7 @@
 	import DeleteUserDialog from '../DeleteUserDialog.svelte';
 	import ResetPasswordDialog from '../ResetPasswordDialog.svelte';
 	import SignInAsDialog from '../SignInAsDialog.svelte';
+	import PersonalDataDialog from '../PersonalDataDialog.svelte';
 	import UserOrgsSheet from '../UserOrgsSheet.svelte';
 	import UserSheet from '../UserSheet.svelte';
 	import ProfileDialog from './ProfileDialog.svelte';
@@ -100,13 +110,13 @@
 		canSecurity,
 		canWithdraw,
 		canViewAs,
-		canTeamChat: can('chat.team')
+		canTeamChat: can('chat.team'),
+		canExportData: mayExportData(),
+		canErase: mayErase()
 	};
 
 	function roleLabel(role: string): string {
-		const key = `users.role_${role}`;
-		const text = t(key);
-		return text === key ? role : text;
+		return labelOfRole(role, t);
 	}
 	function providerLabel(provider: string): string {
 		const key = `users.provider_${provider}`;
@@ -171,6 +181,16 @@
 			activityError = true;
 		}
 	}
+	/** The account's passkeys and security keys, by name; Reset two-factor sign-in removes them */
+	let passkeys = $state.raw<Passkey[] | null>(null);
+	async function loadPasskeys() {
+		try {
+			passkeys = await userPasskeys(userId);
+		} catch {
+			passkeys = null;
+		}
+	}
+
 	async function loadEvents() {
 		eventsError = false;
 		try {
@@ -183,6 +203,7 @@
 	async function loadAll() {
 		if (!(await loadUser()) || !user) return;
 		const id = user.id;
+		void loadPasskeys();
 		void getEffectiveScope(id).then(
 			(s) => (scope = s),
 			() => (scope = 'error')
@@ -217,6 +238,8 @@
 			scope = orgs = undefined;
 			tokens = activity = events = null;
 			void loadAll();
+			// A custom role by its label, and in the role choices of the sheet
+			void loadCustomRoles();
 		});
 	});
 	$effect(() => onRefresh(() => void loadAll()));
@@ -236,6 +259,8 @@
 	let orgsOpen = $state(false);
 	let sessionsOpen = $state(false);
 	let viewingAs = $state(false);
+	/** Export personal data or Erase account is open */
+	let personalMode = $state<'export' | 'erase' | null>(null);
 	let accessFor = $state.raw<{ subject: AccessSubject; name: string; role?: string } | null>(null);
 
 	const actionGroups = $derived(
@@ -275,6 +300,10 @@
 			case 'delete':
 				deleting = true;
 				return;
+			case 'export_data':
+			case 'erase':
+				personalMode = id === 'erase' ? 'erase' : 'export';
+				return;
 		}
 		const changed = await runUserAction(id, u);
 		if (changed === 'gone') backToList();
@@ -291,7 +320,8 @@
 	const CONSEQUENCE: Partial<Record<UserActionId, string>> = {
 		withdraw_invite: 'users.page_withdraw_consequence',
 		disable: 'users.page_disable_consequence',
-		delete: 'users.page_delete_consequence'
+		delete: 'users.page_delete_consequence',
+		erase: 'users.page_erase_consequence'
 	};
 	const dangerRows = $derived<DangerRow[]>(
 		(dangerGroup?.actions ?? []).map((a) => ({
@@ -448,8 +478,8 @@
 
 					<section class="section" id="role" aria-labelledby="role-title">
 						<h2 id="role-title">{t('users.page_role', { role: roleLabel(u.role) })}</h2>
-						{#if t(`users.role_desc_${u.role}`) !== `users.role_desc_${u.role}`}
-							<p class="section-note">{t(`users.role_desc_${u.role}`)}</p>
+						{#if roleDescription(u.role, t)}
+							<p class="section-note">{roleDescription(u.role, t)}</p>
 						{/if}
 						{#if !sentenceGroups.length}
 							<p class="note">{t('users.page_role_nothing')}</p>
@@ -500,6 +530,21 @@
 								</li>
 							{/each}
 						</ul>
+						{#if passkeys?.length}
+							<h3 class="passkeys-title">{t('account.passkeys')}</h3>
+							<ul class="lines">
+								{#each passkeys as p (p.id)}
+									<li>
+										{p.name}
+										<Tag label={p.synced ? t('account.passkey_synced') : t('account.passkey_device_bound')} />
+										<span class="muted"
+											>{t('account.passkey_last_used')}
+											<Time value={p.last_used_at || null} empty={t('account.passkey_never_used')} /></span
+										>
+									</li>
+								{/each}
+							</ul>
+						{/if}
 					</section>
 
 					<section class="section" id="sessions" aria-labelledby="sessions-title">
@@ -716,6 +761,17 @@
 	{#if user && viewingAs}
 		<SignInAsDialog {user} onclose={() => (viewingAs = false)} />
 	{/if}
+	{#if user && personalMode}
+		<PersonalDataDialog
+			{user}
+			mode={personalMode}
+			onclose={() => (personalMode = null)}
+			onerased={() => {
+				personalMode = null;
+				backToList();
+			}}
+		/>
+	{/if}
 	{#if user && orgsOpen}
 		<UserOrgsSheet {user} onclose={() => (orgsOpen = false)} onchanged={(next) => (orgs = next)} />
 	{/if}
@@ -779,6 +835,13 @@
 		max-width: var(--measure);
 		margin: 0;
 		padding-inline-start: var(--space-5);
+	}
+	.passkeys-title {
+		margin: var(--space-4) 0 var(--space-2);
+		font-size: var(--text-md);
+	}
+	.muted {
+		color: var(--text-muted);
 	}
 	.lines.states {
 		padding: 0;

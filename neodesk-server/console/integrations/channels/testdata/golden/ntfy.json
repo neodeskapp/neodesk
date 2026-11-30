@@ -1,0 +1,25 @@
+{
+  "body": {
+    "actions": [
+      {
+        "action": "view",
+        "label": "Open in Fernhill Desk",
+        "url": "https://desk.example/devices?open=123456789"
+      }
+    ],
+    "click": "https://desk.example/devices?open=123456789",
+    "message": "CPU is at 97 % \u003c!channel\u003e *now* [link](https://evil.example) @everyone\nDevice: PC-7 (123456789)\nSeverity: Critical\nFernhill Desk, 3 December 2026, 01:12 CET",
+    "priority": 4,
+    "tags": [
+      "rotating_light"
+    ],
+    "title": "Alert: CPU above 90 %",
+    "topic": "neodesk-ops"
+  },
+  "headers": {
+    "Authorization": "Bearer tk_ntfysecret",
+    "Content-Type": "application/json"
+  },
+  "method": "POST",
+  "url": "https://ntfy.example.com/"
+}

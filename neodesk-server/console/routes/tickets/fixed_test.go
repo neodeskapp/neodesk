@@ -225,6 +225,21 @@ var (
 	invalidPriority = `{"error":"Invalid priority. Valid: low, medium, high, critical"}`
 )
 
+// Reopening: a change to open of a closed ticket opens it again, which
+// clears the times it was resolved and closed and writes ticket_reopened
+// for the status and ticket_updated for the other columns. Node kept the
+// times and wrote one ticket_updated: the After puts that back, so the
+// steps after it see Node's rows.
+var _ = ticketFixes.Add("reopen", map[string]replay.Fix{
+	`admin PATCH /api/tickets/2 {"title":"All at once","description":"d","status":"open","priority":"low","category":"general","assigned_to":"e2e_operator","sla_due_at":"2031-05-06T07:08:09.000Z","device_id":"D3"}`: {
+		Status: 200, Answer: `{"success":true}`, After: replay.Write(
+			"UPDATE tickets SET resolved_at = <now>, closed_at = <now> WHERE id = 2",
+			"DELETE FROM audit_log WHERE action = 'ticket_updated' AND details = 'Ticket #2 updated: title, description, priority, category, assigned_to, sla_due_at, device_id'",
+			"DELETE FROM audit_log WHERE action = 'ticket_reopened' AND details = 'Ticket #2 reopened (was closed)'",
+			updated("2", "title, description, status, priority, category, assigned_to, sla_due_at, device_id"),
+		)},
+})
+
 // TK3: a change checks status and priority whenever they are there.
 var _ = ticketFixes.Add("TK3", map[string]replay.Fix{
 	`admin PATCH /api/tickets/2 {"status":""}`:     {Status: 400, Answer: invalidStatus, After: set("status", "", "")},

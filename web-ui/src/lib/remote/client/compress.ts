@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - zstd compression helpers
+ * NeoDesk Viewer - zstd compression helpers
  * Shared by file transfer and clipboard sync (RustDesk wire format).
  */
 import { ZstdTooLarge, zstdDecompress } from './zstd.ts';

@@ -136,7 +136,31 @@ const (
 	// passwordLoginTimeout: the directory did not answer before the
 	// sign-in's deadline. Nothing was written.
 	passwordLoginTimeout
+	// passwordLoginOff: a super admin turned password sign-in off for
+	// everyone (Settings, Sign-in; A286). The password is not looked at.
+	passwordLoginOff
 )
+
+// configPasswordSignInOff is the server_config key of the switch that
+// turns password sign-in off (console/authn PasswordSignInOffKey).
+const configPasswordSignInOff = "password_signin_off"
+
+// passwordSignInOff reports whether password sign-in is off.
+func (s *Server) passwordSignInOff() bool {
+	if s.db == nil {
+		return false
+	}
+	v, err := s.db.GetConfig(configPasswordSignInOff)
+	return err == nil && v == "true"
+}
+
+// writePasswordSignInOff answers a password sign-in while it is off.
+func writePasswordSignInOff(w http.ResponseWriter) {
+	writeJSON(w, http.StatusForbidden, map[string]string{
+		"error": "Password sign-in is turned off on this server. Sign in with single sign-on or a passkey in the web console (Sign in with NeoDesk in the desktop app).",
+		"code":  "password_signin_off",
+	})
+}
 
 // storeProviderFields keeps the email address and display name the
 // directory or single sign-on gave at this sign-in on the account; a
@@ -187,6 +211,9 @@ func (s *Server) authenticatePasswordLogin(username, password, clientIP string) 
 // deadline of ctx (directoryContext): a directory that answers too late
 // gives passwordLoginTimeout, and nothing is written for it.
 func (s *Server) authenticatePasswordLoginContext(ctx context.Context, username, password, clientIP string) passwordLoginResult {
+	if s.passwordSignInOff() {
+		return passwordLoginResult{Status: passwordLoginOff}
+	}
 	user, err := s.db.GetUser(username)
 	if err != nil {
 		return passwordLoginResult{Status: passwordLoginInternal}
@@ -197,7 +224,7 @@ func (s *Server) authenticatePasswordLoginContext(ctx context.Context, username,
 		provider = user.AuthProvider
 	}
 
-	if user != nil && provider == db.AuthProviderOIDC {
+	if user != nil && (provider == db.AuthProviderOIDC || provider == db.AuthProviderSAML || provider == db.AuthProviderSCIM) {
 		if s.auditLog != nil {
 			s.auditLog.Log(audit.ActionAuthLoginFailed, clientIP, username, map[string]string{"reason": "oidc_account_password_login"})
 		}

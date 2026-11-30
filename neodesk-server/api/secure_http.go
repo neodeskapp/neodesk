@@ -58,7 +58,7 @@ func (s *Server) secureEnvelopeMiddleware(next http.Handler) http.Handler {
 		envelopeRaw := raw
 		var wrapped secureHTTPEnvelopeRequest
 		if json.Unmarshal(raw, &wrapped) == nil && len(wrapped.NeoDeskEnvelope) > 0 {
-			// NeoDesk Client wraps secure HTTP requests in the same
+			// NeoDesk Desktop wraps secure HTTP requests in the same
 			// neodesk_envelope object used by heartbeat responses.
 			envelopeRaw = wrapped.NeoDeskEnvelope
 		}

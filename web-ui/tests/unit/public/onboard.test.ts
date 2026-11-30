@@ -298,7 +298,7 @@ describe('the welcome page of an invite', () => {
 		for (const agent of [WIN, LINUX, MAC]) {
 			ua = agent;
 			render(CodePage, { code: 'ABCD2345', kind: 'support' });
-			const open = await screen.findAllByRole('link', { name: 'onboard.public.open_support_app' });
+			const open = await screen.findAllByRole('link', { name: 'onboard.public.open_in_companion' });
 			expect(open).toHaveLength(1);
 			expect(open[0]).toHaveAttribute('href', 'neodesk://support/desk.example.com/ABCD2345');
 			expect(screen.queryByRole('link', { name: 'onboard.public.open_app' })).toBeNull();
@@ -335,7 +335,7 @@ describe('the welcome page of an invite', () => {
 		await screen.findByRole('heading', { level: 1 });
 		const header = document.querySelector('header.code-brand');
 		expect(header?.querySelector('.brand-logo-mark')).not.toBeNull();
-		expect(header?.textContent?.trim()).toBe('Acme IT Service');
+		expect(header?.querySelector('.brand-name')?.textContent?.trim()).toBe('Acme IT Service');
 	});
 });
 
@@ -351,7 +351,7 @@ describe('NeoDesk on this computer', () => {
 			})
 		};
 		render(CodePage, { code: 'ABCD2345', kind: 'support' });
-		const open = await screen.findAllByRole('link', { name: 'onboard.public.open_support_app' });
+		const open = await screen.findAllByRole('link', { name: 'onboard.public.open_in_companion' });
 		expect(open).toHaveLength(1);
 		expect(open[0]).toHaveClass('main-open');
 		expect(screen.getByText('onboard.public.installed_note')).toBeInTheDocument();

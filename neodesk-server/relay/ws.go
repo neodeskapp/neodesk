@@ -20,7 +20,7 @@ import (
 )
 
 // MaxWSRelayMessage is the max WebSocket binary message size for relay data.
-// Matches RustDesk / support-agent MaxPeerFrameSize (16 MiB).
+// Matches the MaxPeerFrameSize of RustDesk and the Companion (16 MiB).
 const MaxWSRelayMessage = 16 * 1024 * 1024
 
 // wsFirstReadNs bounds the wait for a WebSocket client's first message
@@ -146,6 +146,11 @@ func (s *Server) handleWSRelayUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if s.relayKeyRefused(rr, remoteAddr) {
+		wsc.Close()
+		return
+	}
+
 	uuid := rr.Uuid
 	if s.meet != nil && uuid != "" {
 		if !s.awaitTicket(uuid, remoteAddr) {
@@ -172,11 +177,13 @@ func (s *Server) handleWSRelayUpgrade(w http.ResponseWriter, r *http.Request) {
 	// WS message per Write, and io.Copy's ~32 KiB buffer splits large encrypted
 	// video frames — clients then fail with decryption error.
 	s.pairIncomingConn(&pendingConn{
-		ws:        ws,
-		remote:    remoteAddr,
-		transport: relayTransportWS,
-		created:   timeNow(),
-		done:      make(chan struct{}),
+		ws:          ws,
+		remote:      remoteAddr,
+		transport:   relayTransportWS,
+		created:     timeNow(),
+		done:        make(chan struct{}),
+		keyless:     !s.keyCheck.Matches(rr.GetLicenceKey()),
+		namesTarget: rr.GetId() != "",
 	}, uuid)
 }
 

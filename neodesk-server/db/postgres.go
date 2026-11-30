@@ -466,6 +466,17 @@ func (pg *PostgresDB) Migrate() error {
 			UNIQUE(role, permission)
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_role_permissions_role ON role_permissions(role)`,
+		// Custom roles: their permissions are granted rows in role_permissions
+		`CREATE TABLE IF NOT EXISTS custom_roles (
+			name        TEXT PRIMARY KEY,
+			label       TEXT NOT NULL,
+			description TEXT NOT NULL DEFAULT '',
+			created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			created_by  TEXT NOT NULL DEFAULT '',
+			updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_by  TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_roles_label ON custom_roles(lower(label))`,
 
 		// Saved sign-in details of a device's operating system account,
 		// sealed with crypto/devicevault (the key is not in the database)
@@ -487,6 +498,15 @@ func (pg *PostgresDB) Migrate() error {
 			device_id TEXT PRIMARY KEY,
 			source    TEXT NOT NULL DEFAULT '',
 			since     TEXT NOT NULL DEFAULT ''
+		)`,
+		// The account a device without a desktop runs its shell as, when
+		// the console set one (A283); the one the device reports at join
+		// is in its verified identity
+		`CREATE TABLE IF NOT EXISTS headless_devices (
+			device_id  TEXT PRIMARY KEY,
+			shell_user TEXT NOT NULL DEFAULT '',
+			updated_at TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT ''
 		)`,
 		`CREATE TABLE IF NOT EXISTS access_policies (
 			peer_id TEXT PRIMARY KEY,
@@ -752,6 +772,7 @@ func (pg *PostgresDB) Migrate() error {
 	}
 	statements = append(statements, fleetSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
 	statements = append(statements, postgresSitesSchema...)
+	statements = append(statements, devicePasswordSchema("BIGINT")...)
 
 	for _, stmt := range statements {
 		if _, err := pg.pool.Exec(pg.ctx, stmt); err != nil {
@@ -789,6 +810,7 @@ func (pg *PostgresDB) Migrate() error {
 		`ALTER TABLE peers ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE users ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rounding_minutes INTEGER NOT NULL DEFAULT 10`,
+		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rules TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_contracts ADD COLUMN IF NOT EXISTS current_period_ym TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_period_totals ADD COLUMN IF NOT EXISTS included_limit_snapshot INTEGER NOT NULL DEFAULT 0`,
 		// users: when the password or the second factor last changed
@@ -812,6 +834,9 @@ func (pg *PostgresDB) Migrate() error {
 		`ALTER TABLE peer_metrics ADD COLUMN IF NOT EXISTS net_tx_bps REAL`,
 		// peer_connection_sessions: how a session was relayed (sites and relay nodes)
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS relay_via TEXT NOT NULL DEFAULT ''`,
+		// peer_connection_sessions: "terminal" or "files" for a session a
+		// device without a desktop let in (A284), "" for the others
+		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_metrics ALTER COLUMN cpu_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN memory_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN disk_usage DROP NOT NULL`,
@@ -1156,6 +1181,12 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 	if _, err := tx.Exec(pg.ctx, `DELETE FROM device_sealed_signin WHERE device_id = $1`, id); err != nil {
 		return err
 	}
+	if _, err := tx.Exec(pg.ctx, `DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = $1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(pg.ctx, `DELETE FROM headless_devices WHERE device_id = $1`, id); err != nil {
+		return err
+	}
 	return tx.Commit(pg.ctx)
 }
 
@@ -1485,7 +1516,7 @@ func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*P
 
 	rows, err := pg.pool.Query(ctx,
 		`SELECT id, host_id, peer_id, peer_name, peer_ip, username, transport, relay_uuid,
-		        started_at, ended_at, source, relay_via
+		        started_at, ended_at, source, relay_via, kind
 		 FROM peer_connection_sessions
 		 WHERE host_id = $1
 		 ORDER BY started_at DESC, id DESC
@@ -1504,7 +1535,7 @@ func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*P
 		if err := rows.Scan(
 			&sess.ID, &sess.HostID, &sess.PeerID, &sess.PeerName, &sess.PeerIP,
 			&sess.Username, &sess.Transport, &sess.RelayUUID,
-			&sess.StartedAt, &ended, &sess.Source, &sess.RelayVia,
+			&sess.StartedAt, &ended, &sess.Source, &sess.RelayVia, &sess.Kind,
 		); err != nil {
 			return nil, err
 		}
@@ -1666,10 +1697,20 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		// The saved sign-in is sealed for the device's ID: it does not open
 		// under another one, so it goes, and so does one the new ID left
 		{`DELETE FROM device_signin WHERE device_id = $1 OR device_id = $2`, []any{oldID, newID}},
+		// So is the console's device password; the device keeps the
+		// password it took, and its policy follows it
+		{`DELETE FROM device_passwords WHERE device_id = $1 OR device_id = $2`, []any{oldID, newID}},
+		{`DELETE FROM device_password_policies WHERE target_type = 'device' AND target_id = $1 AND EXISTS
+			(SELECT 1 FROM device_password_policies WHERE target_type = 'device' AND target_id = $2)`, []any{newID, oldID}},
+		{`UPDATE device_password_policies SET target_id = $1 WHERE target_type = 'device' AND target_id = $2`, []any{newID, oldID}},
 		// Whether its NeoDesk opens sealed sign-ins stays with the device
 		{`DELETE FROM device_sealed_signin WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM device_sealed_signin WHERE device_id = $2)`, []any{newID, oldID}},
 		{`UPDATE device_sealed_signin SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		// The shell user stays with the device
+		{`DELETE FROM headless_devices WHERE device_id = $1 AND EXISTS
+			(SELECT 1 FROM headless_devices WHERE device_id = $2)`, []any{newID, oldID}},
+		{`UPDATE headless_devices SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
@@ -2163,6 +2204,12 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 	if _, err := pg.pool.Exec(pg.ctx,
 		`DELETE FROM org_users WHERE server_user_id = $1 AND server_user_id > 0`, id); err != nil {
 		return fmt.Errorf("db: DeleteUser org cleanup: %w", err)
+	}
+	// The web console's passkeys of the account
+	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = $1`, `DELETE FROM passkey_user_handles WHERE user_id = $1`} {
+		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
 	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)
 	return err

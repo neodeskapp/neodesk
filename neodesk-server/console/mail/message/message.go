@@ -56,6 +56,11 @@ type Mail struct {
 	// they are ignored, and a mail without them is built as nodemailer
 	// builds it.
 	Inline []Inline
+	// Attachments are files the mail carries. With any, the message is a
+	// multipart/mixed of the bodies and the files; a file whose name or
+	// type could break a header is left out. A mail without them is built
+	// as nodemailer builds it.
+	Attachments []Attachment
 	// Lang is the language the mail is written in ("de", "zh-TW"), for a
 	// Content-Language header. Empty, or anything that is no language tag,
 	// leaves the header out.
@@ -69,7 +74,14 @@ type Mail struct {
 	// MessageIDDomain is the domain of the Message-ID, where it should
 	// not be the sender's (a sender at localhost). Empty is the sender's.
 	MessageIDDomain string
+	// MessageID is the Message-ID the mail gets, in angle brackets, for a
+	// mail whose replies have to be recognised (a ticket's mails). Empty,
+	// or anything that is no Message-ID, has one made.
+	MessageID string
 }
+
+// presetID is what a preset Message-ID may be.
+var presetID = regexp.MustCompile(`^<[A-Za-z0-9._-]{1,120}@[a-z0-9.-]{1,200}>$`)
 
 // Header is one more header line of a message.
 type Header struct{ Name, Value string }
@@ -184,6 +196,21 @@ func Build(mail Mail, opts Options) (*Message, error) {
 		relatedBoundary = "--_NmP-" + more + "-Part_2"
 	}
 
+	var files []Attachment
+	for _, file := range mail.Attachments {
+		if file.usable() {
+			files = append(files, file)
+		}
+	}
+	mixedBoundary := ""
+	if len(files) > 0 {
+		more, err := b.randomHex(8)
+		if err != nil {
+			return nil, err
+		}
+		mixedBoundary = "--_NmP-" + more + "-Part_3"
+	}
+
 	from := validUTF8(mail.From)
 	to := make([]string, len(mail.To))
 	for i, value := range mail.To {
@@ -217,6 +244,9 @@ func Build(mail Mail, opts Options) (*Message, error) {
 		}
 	}
 	message.MessageID = "<" + strings.Join(id, "-") + "@" + domain + ">"
+	if presetID.MatchString(mail.MessageID) {
+		message.MessageID = mail.MessageID
+	}
 
 	if len(message.EnvelopeTo) > MaxRecipients {
 		// the text is nodemailer's, capital letter included
@@ -269,13 +299,27 @@ func Build(mail Mail, opts Options) (*Message, error) {
 	rootEncoding := ""
 	if root.content != "" {
 		rootEncoding = transferEncoding(root.content)
+	}
+	if rootEncoding != "" && mixedBoundary == "" {
 		add("Content-Transfer-Encoding", rootEncoding)
 	}
 	add("Date", formatDate(date))
 	add("MIME-Version", "1.0")
-	add("Content-Type", root.contentType)
+	if mixedBoundary == "" {
+		add("Content-Type", root.contentType)
+	} else {
+		add("Content-Type", `multipart/mixed; boundary="`+mixedBoundary+`"`)
+	}
 
 	raw := []byte(strings.Join(headers, "\r\n") + "\r\n\r\n")
+	if mixedBoundary != "" {
+		// the bodies, as they would be the whole message, are the first part
+		raw = append(raw, "--"+mixedBoundary+"\r\n"+foldLines("Content-Type: "+root.contentType)+"\r\n"...)
+		if rootEncoding != "" {
+			raw = append(raw, foldLines("Content-Transfer-Encoding: "+rootEncoding)+"\r\n"...)
+		}
+		raw = append(raw, "\r\n"...)
+	}
 	raw = append(raw, encodeBody(root.content, rootEncoding)...)
 	if relatedBoundary != "" && len(parts) == 1 {
 		raw = append(raw, relatedBody...)
@@ -297,6 +341,9 @@ func Build(mail Mail, opts Options) (*Message, error) {
 			raw = append(raw, encodeBody(p.content, encoding)...)
 		}
 		raw = append(raw, "\r\n--"+boundary+"--\r\n"...)
+	}
+	if mixedBoundary != "" {
+		raw = append(endsWithNewline(raw), attached(mixedBoundary, files)...)
 	}
 	message.Raw = endsWithNewline(raw)
 	return message, nil

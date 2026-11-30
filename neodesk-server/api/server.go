@@ -37,7 +37,10 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
+	"github.com/neodeskapp/neodesk/neodesk-server/wake"
+	"github.com/neodeskapp/neodesk/neodesk-server/wol"
 
 	"github.com/coder/websocket"
 	"golang.org/x/crypto/bcrypt"
@@ -86,6 +89,9 @@ type ldapAuthProvider interface {
 
 // Server is the HTTP API server.
 type Server struct {
+	// wake routes wake-on-LAN packets through relay nodes; nil uses the
+	// running hub's router (wake.Default)
+	wake *wake.Router
 	// readiness says whether the pod takes traffic (SetReadiness); nil
 	// means always
 	readiness atomic.Pointer[func() (bool, string)]
@@ -179,6 +185,9 @@ type Server struct {
 	deviceVault *devicevault.Vault
 	// signinUses are the sessions that used their saved sign-in
 	signinUses signinUses
+	// devicePasswords are the hook and scheduler of device passwords set
+	// from the console (device_passwords.go)
+	devicePasswords devicePasswordState
 	// callerUses are the relay sessions whose quick support or unattended
 	// caller the server vouched for (support_caller.go,
 	// unattended_caller.go), once each, whichever route asks
@@ -210,6 +219,10 @@ type Server struct {
 	// admissionNow is the clock of quick support admissions
 	// (companion_admission.go); nil is time.Now. Tests set it.
 	admissionNow func() time.Time
+
+	// keyCheck counts the devices that connect without the server's key
+	// (server_key_check.go); nil for none
+	keyCheck *serverkey.Check
 }
 
 // SetPanelStore attaches the panel data source for RustDesk group/folder sync.
@@ -507,6 +520,9 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/peers/{id}/connection-mode", s.requirePermission(auth.PermDeviceConnectionMode, s.handleSetConnectionMode))
 	mux.HandleFunc("POST /api/peers/{id}/session-grant", s.requirePermission(auth.PermDeviceConnect, s.handleIssueSupportSessionGrant))
 	mux.HandleFunc("GET /api/peers/{id}/policy", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerPolicy)))
+	// The shell of a device without a desktop (A283): who it runs as
+	mux.HandleFunc("GET /api/peers/{id}/shell", s.requirePermission(auth.PermDeviceView, s.scopedDevice(s.handleGetPeerShell)))
+	mux.HandleFunc("PUT /api/peers/{id}/shell", s.requirePermission(auth.PermDeviceEdit, s.requirePermission(auth.PermDeviceShell, s.scopedDevice(s.handlePutPeerShell))))
 
 	// Manually configured RDP/VNC targets.
 	mux.HandleFunc("GET /api/remote-targets", s.requirePermission(auth.PermRemoteTargetView, s.handleListRemoteTargets))
@@ -704,6 +720,9 @@ func (s *Server) routes() *http.ServeMux {
 	// Enrollment mode management (Dual Key System - admin only)
 	mux.HandleFunc("GET /api/enrollment/mode", s.requireRole(auth.RoleAdmin, s.handleGetEnrollmentMode))
 	mux.HandleFunc("PUT /api/enrollment/mode", s.broadcasts(eventsModule.SettingsConfig, s.requireRole(auth.RoleAdmin, s.handleSetEnrollmentMode)))
+	// Whether punch-hole and relay requests must carry the server's key
+	mux.HandleFunc("GET /api/server-key-check", s.requirePermission(auth.PermServerConfig, s.handleGetServerKeyCheck))
+	mux.HandleFunc("PUT /api/server-key-check", s.broadcasts(eventsModule.SettingsConfig, s.requirePermission(auth.PermServerConfig, s.handleSetServerKeyCheck)))
 
 	// Enrollment — device self-registration (public, no auth, rate-limited via M-07)
 	mux.HandleFunc("POST /api/devices/register", s.rateLimitPublic(s.enrollmentLimiter, s.handleDeviceRegister))
@@ -754,6 +773,9 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/billing/reports", s.requirePermission(auth.PermBillingView, s.handleListBillingReports))
 	mux.HandleFunc("GET /api/billing/reports/export", s.requirePermission(auth.PermBillingExport, s.handleExportBillingReports))
 	mux.HandleFunc("POST /api/billing/sessions/{id}/report", s.requirePermission(auth.PermBillingReports, s.handleSubmitBillingReport))
+	mux.HandleFunc("GET /api/billing/rules", s.requirePermission(auth.PermBillingView, s.handleGetBillingRules))
+	mux.HandleFunc("PUT /api/billing/rules", s.requirePermission(auth.PermBillingManage, s.handleSetBillingRules))
+	mux.HandleFunc("POST /api/billing/activity", s.rateLimitPublic(s.auditWriteLimiter, s.handleBillingActivity))
 	mux.HandleFunc("GET /api/billing/currencies", s.requirePermission(auth.PermBillingView, s.handleListBillingCurrencies))
 	mux.HandleFunc("PUT /api/billing/currencies/{code}", s.requirePermission(auth.PermBillingManage, s.handleUpsertBillingCurrency))
 
@@ -786,7 +808,7 @@ func (s *Server) routes() *http.ServeMux {
 	// users on first login.
 	mux.HandleFunc("GET /api/auth/sso/status", s.handleSSOStatus)
 
-	// Branding (GET is public for desktop clients, POST is admin)
+	// Branding (GET is public for the NeoDesk apps, POST is admin)
 	mux.HandleFunc("GET /api/branding", s.rateLimitPublic(s.brandingLimiter, s.handleGetBranding))
 	mux.HandleFunc("GET /api/branding/stored", s.requireRole(auth.RoleAdmin, s.handleGetStoredBranding))
 	mux.HandleFunc("POST /api/branding", s.broadcasts(eventsModule.SettingsBranding, s.requireRole(auth.RoleAdmin, s.handleSaveBranding)))
@@ -803,6 +825,7 @@ func (s *Server) routes() *http.ServeMux {
 	s.onboardRoutes(mux)
 	s.connectAnswerRoutes(mux)
 	s.signinRoutes(mux)
+	s.devicePasswordRoutes(mux)
 	s.supportCallerRoutes(mux)
 	// Fleet tasks, resources, workflows and compliance (fleet_handlers.go)
 	s.fleetRoutes(mux)
@@ -876,7 +899,7 @@ func (s *Server) routes() *http.ServeMux {
 		s.meshGw.RegisterRoutes(mux)
 	}
 
-	// NeoDesk desktop client management WebSocket (no API key — device auth)
+	// NeoDesk app management WebSocket (no API key — device auth)
 	mux.HandleFunc("GET /ws/nd-mgmt/{device_id}", s.handleNdMgmt)
 	// Management REST endpoints: status asks device.view. Send hands the
 	// agent any message, so it asks the agent's strongest tool, its
@@ -977,6 +1000,7 @@ func (s *Server) Start(ctx context.Context) error {
 		return err
 	}
 	s.startFleetScheduler()
+	s.startDevicePasswordScheduler()
 	s.startDerivedListener(useTLS)
 
 	s.wg.Add(1)
@@ -1054,6 +1078,7 @@ func (s *Server) Stop() {
 		s.metricsSrv.Shutdown(ctx)
 	}
 	s.stopFleetScheduler()
+	s.stopDevicePasswordScheduler()
 	s.wg.Wait()
 	log.Printf("[api] Stopped")
 }
@@ -2664,7 +2689,8 @@ func (s *Server) handleWakeOnLan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := sendWOLPacket(mac); err != nil {
+	route, err := s.sendWake(r.Context(), peer, mac)
+	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{
 			"success": false,
 			"error":   fmt.Sprintf("Failed to send WOL packet: %v", err),
@@ -2673,9 +2699,45 @@ func (s *Server) handleWakeOnLan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if s.auditLog != nil {
-		s.auditLog.Log(audit.ActionPeerUpdated, s.eventActor(r), id, map[string]string{"action": "wol", "mac": mac})
+		s.auditLog.Log(audit.ActionPeerUpdated, s.eventActor(r), id, route.Fields(map[string]string{"action": "wol", "mac": mac}))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "mac": mac})
+	writeJSON(w, http.StatusOK, route.Members(map[string]any{"success": true, "mac": mac}))
+}
+
+// wolSendLocal sends a magic packet from this server; tests replace it.
+var wolSendLocal = sendWOLPacket
+
+// wakeRouter is the router wake-on-LAN packets go through: the server's
+// own when set (tests), else the running relay node hub's, nil for none.
+func (s *Server) wakeRouter() *wake.Router {
+	if s.wake != nil {
+		return s.wake
+	}
+	return wake.Default()
+}
+
+// sendWake sends the wake-on-LAN packet of mac for the device: through
+// the relay node of the device's site when one is online and can, else
+// from this server as before sites. A device without a site of its own
+// that is linked to another device (a mesh agent next to a NeoDesk client)
+// is at the linked device's site.
+func (s *Server) sendWake(ctx context.Context, peer *db.Peer, mac string) (wake.Result, error) {
+	local := func() error { return wolSendLocal(mac) }
+	addr, err := wol.ParseMAC(mac)
+	if err != nil || peer == nil {
+		// The server's own send says what is wrong with the address
+		return wake.Result{Via: wake.ViaServer, Reason: wake.ReasonNoDevice}, local()
+	}
+	router := s.wakeRouter()
+	dev := wake.Device{ID: peer.ID, IP: peer.IP}
+	if peer.LinkedPeerID != "" && !router.HasSite(dev) {
+		if linked, _ := s.db.GetPeer(peer.LinkedPeerID); linked != nil {
+			if other := (wake.Device{ID: linked.ID, IP: linked.IP}); router.HasSite(other) {
+				dev = other
+			}
+		}
+	}
+	return router.Send(ctx, dev, addr, local)
 }
 
 // sendWOLPacket sends a Wake-on-LAN magic packet to the given MAC address.
@@ -2722,7 +2784,7 @@ func (s *Server) handleGetAccessPolicy(w http.ResponseWriter, r *http.Request) {
 
 	// The device's organization, "" for none: the console reads the
 	// organization's connection mode and operators from it to say what
-	// the receiver does
+	// the Companion does
 	orgID, _ := s.db.GetDeviceOrgID(id)
 	policy, err := s.db.GetAccessPolicy(id)
 	if err != nil {

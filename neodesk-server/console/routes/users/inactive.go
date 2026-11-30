@@ -30,7 +30,7 @@ import (
 //
 // Left alone: disabled accounts, accounts with the exception (Edit, "Keep
 // this account even when it isn't used", for service accounts), pro and
-// device accounts (they sign in through the desktop client, which the
+// device accounts (they sign in through NeoDesk Desktop, which the
 // last sign-in does not always see), accounts whose invite is still open,
 // and the last Super admin that can sign in.
 

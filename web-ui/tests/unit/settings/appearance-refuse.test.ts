@@ -30,7 +30,7 @@ const stored = vi.hoisted(() => ({
 
 vi.mock('#lib/api/settings.ts', async (orig) => ({
 	...(await orig<typeof import('../../../src/lib/api/settings.ts')>()),
-	getBranding: vi.fn(async () => ({ data: stored.data, readability: null })),
+	getBranding: vi.fn(async () => ({ data: stored.data, readability: null, mode: 'custom' })),
 	listBackgrounds: vi.fn(async () => []),
 	listLocalFonts: vi.fn(async () => []),
 	listProfiles: vi.fn(async () => []),
@@ -97,11 +97,23 @@ describe('appearanceProblems', () => {
 		const saved = base({ bgGradient: 'javascriptalert(1))' });
 		const v = base({
 			themeMode: 'dark',
-			colors: { ...saved.colors, accentBlue: '#12345g' },
+			colors: { ...saved.colors, accentRed: '#12345g' },
 			bgGradient: 'javascriptalert(1))',
 			loginBgColor: 'nope'
 		});
 		expect(appearanceProblems(v, saved, { pendingLogo: false })).toEqual({});
+	});
+
+	test("the accent colour is the brand's and checked in every theme", () => {
+		const saved = base();
+		for (const themeMode of ['system', 'light', 'dark', 'custom'] as const) {
+			const v = base({ themeMode, colors: { ...saved.colors, accentBlue: '#12345g' } });
+			expect(appearanceProblems(v, saved, { pendingLogo: false }), themeMode).toEqual({
+				'colors.accentBlue': 'settings.appearance.refused_color'
+			});
+		}
+		const ok = base({ themeMode: 'light', colors: { ...saved.colors, accentBlue: '#c2410c' } });
+		expect(appearanceProblems(ok, saved, { pendingLogo: false })).toEqual({});
 	});
 
 	test('a logo kind without its content', () => {

@@ -364,6 +364,50 @@ export function saveTwoFactorPolicy(required: boolean) {
 	return api(Ok, '/api/settings/two-factor', { method: 'PUT', body: { required } });
 }
 
+/** Settings › Sign-in › Passkeys: sign-in without a password, and the roles that must use a passkey */
+export const PasskeyPolicy = v.looseObject({
+	signin: v.optional(v.boolean(), true),
+	required_roles: v.optional(v.array(v.string()), [])
+});
+export type PasskeyPolicy = v.InferOutput<typeof PasskeyPolicy>;
+
+export async function getPasskeyPolicy(signal?: AbortSignal): Promise<PasskeyPolicy> {
+	return api(wrapped(PasskeyPolicy), '/api/settings/passkeys', { signal });
+}
+
+export function savePasskeyPolicy(body: { signin: boolean; required_roles: string[] }) {
+	return api(Ok, '/api/settings/passkeys', { method: 'PUT', body });
+}
+
+/**
+ * Settings › Sign-in › Allowed networks: the addresses and ranges that may
+ * sign in to the console. CONSOLE_ALLOW_FROM in the server's environment
+ * (source "env") decides over the saved list, which the page then shows
+ * read only.
+ */
+export const ConsoleAllowFrom = v.looseObject({
+	/** The list in force; empty: every network */
+	allow_from: v.optional(v.array(v.string()), []),
+	source: v.optional(v.string(), 'none'),
+	env_value: v.optional(v.nullable(v.string()), null),
+	/** Why CONSOLE_ALLOW_FROM can't be read; only this machine may sign in then */
+	env_error: v.optional(v.string(), ''),
+	/** The list saved here */
+	saved: v.optional(v.array(v.string()), []),
+	/** The address the server sees this browser at */
+	your_address: v.optional(v.string(), '')
+});
+export type ConsoleAllowFrom = v.InferOutput<typeof ConsoleAllowFrom>;
+
+export function getConsoleAllowFrom(signal?: AbortSignal): Promise<ConsoleAllowFrom> {
+	return api(wrapped(ConsoleAllowFrom), '/api/settings/console-allow-from', { signal });
+}
+
+/** Saves the list, entries one per line; refused when it leaves out your own address */
+export function saveConsoleAllowFrom(allowFrom: string) {
+	return api(Ok, '/api/settings/console-allow-from', { method: 'PUT', body: { allow_from: allowFrom } });
+}
+
 /** Settings › Sign-in › Security notices: which mails people get about their own account */
 export const SecurityNotices = v.looseObject({
 	new_signin: v.optional(v.boolean(), true),
@@ -416,6 +460,29 @@ export function getEnrollment(signal?: AbortSignal): Promise<Enrollment> {
 /** The approval options; the enrollment mode is set on Device tokens (lib/api/enrollment.ts) */
 export function saveEnrollment(body: { rich_approve: boolean; tag_picker: boolean }) {
 	return api(wrapped(Enrollment), '/api/settings/enrollment', { method: 'PUT', body });
+}
+
+/**
+ * The server key check: whether devices need the server's key to connect.
+ * While it is off, how many devices connected without the key since
+ * counting_since (ISO time).
+ */
+export const ServerKeyCheck = v.looseObject({
+	enforced: v.optional(v.boolean(), false),
+	devices_without_key: v.optional(v.number(), 0),
+	counting_since: v.optional(v.string(), '')
+});
+export type ServerKeyCheck = v.InferOutput<typeof ServerKeyCheck>;
+
+export function getServerKeyCheck(signal?: AbortSignal): Promise<ServerKeyCheck> {
+	return api(wrapped(ServerKeyCheck), '/api/settings/server-key-check', { signal });
+}
+
+export function saveServerKeyCheck(enforced: boolean): Promise<ServerKeyCheck> {
+	return api(wrapped(ServerKeyCheck), '/api/settings/server-key-check', {
+		method: 'PUT',
+		body: { enforced }
+	});
 }
 
 export const ClientSessions = v.looseObject({
@@ -502,7 +569,10 @@ export type Readability = v.InferOutput<typeof Readability>;
 const BrandingAnswer = v.looseObject({
 	data: v.record(v.string(), v.unknown()),
 	readability: Readability,
-	revision: v.optional(v.nullable(v.union([v.string(), v.number()])))
+	revision: v.optional(v.nullable(v.union([v.string(), v.number()]))),
+	/** The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
+	mode: v.optional(v.picklist(['neodesk', 'custom']), 'neodesk'),
+	canHidePoweredBy: v.optional(v.boolean(), false)
 });
 export type BrandingAnswer = v.InferOutput<typeof BrandingAnswer>;
 
@@ -514,12 +584,17 @@ export function saveBranding(body: Branding): Promise<BrandingAnswer> {
 	return api(BrandingAnswer, '/api/settings/branding', { method: 'POST', body });
 }
 
-export async function uploadLogo(file: File): Promise<string> {
+/** Upload a picture of the branding: the logo, or with `target` the dark logo, the icon or the mail logo */
+export async function uploadLogo(
+	file: File,
+	target: 'logoUrl' | 'logoDarkUrl' | 'iconUrl' | 'mailLogoUrl' = 'logoUrl'
+): Promise<string> {
 	const form = new FormData();
 	form.append('logo', file);
 	const out = await api(v.looseObject({ url: v.string() }), '/api/settings/branding/upload-logo', {
 		method: 'POST',
-		body: form
+		body: form,
+		...(target === 'logoUrl' ? {} : { query: { for: target } })
 	});
 	return out.url;
 }

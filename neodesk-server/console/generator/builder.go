@@ -22,7 +22,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The client builder: a pinned snapshot of the NeoDesk-Client source
+// The client builder: a pinned snapshot of the neodesk-client source
 // below DataDir/modules/neodesk-client-builder, kept up to date from
 // GitHub with git, and a build provider that compiles the client with the
 // signed Support configuration inside (services/clientBuilderService.js).

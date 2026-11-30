@@ -84,7 +84,7 @@ func SecurityHeaders(opts SecurityOptions) func(http.Handler) http.Handler {
 	}
 }
 
-// desktopOrigins are the origins of the desktop client's webview:
+// desktopOrigins are the origins of NeoDesk Desktop's webview:
 // tauri://localhost on macOS and Linux, https://tauri.localhost on
 // Windows. No other origin gets CORS.
 var desktopOrigins = map[string]bool{
@@ -96,7 +96,7 @@ var desktopOrigins = map[string]bool{
 // OPTIONS carries it, although it has no body.
 const noContentTag = `W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"`
 
-// CORS lets the desktop client's webview call the API: for a request under
+// CORS lets NeoDesk Desktop's webview call the API: for a request under
 // /api/ whose Origin is one of desktopOrigins it adds the Access-Control
 // headers. Every OPTIONS request under /api/ ends here with 204, whatever
 // its origin.

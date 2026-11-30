@@ -12,9 +12,16 @@
   to the server, and Reset in the danger zone. Each asks first when there
   are unsaved changes, as it replaces them.
 
+  In NeoDesk mode (the branding mode, Settings › Branding) only the default
+  theme stays, which applies in both modes; the rest is the hoster's own
+  branding and hidden, with a line that leads to the Branding tab.
+
   Everyone may look; branding.edit may change (the rows are read-only
   otherwise, and the parts that only change things are left out). Element
   ids are the old page's, for links and the settings search.
+
+  Nothing can be changed before the appearance has loaded, or after it
+  failed to (see BrandingTab).
 -->
 <script lang="ts">
 	import {
@@ -38,6 +45,7 @@
 		type BuiltinTheme
 	} from '#lib/api/settings.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import { theme } from '#lib/state/theme.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -69,13 +77,14 @@
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
-	import { AppearanceForm, applyToConsole } from '../appearance-form.svelte.ts';
+	import { AppearanceForm } from '../appearance-form.svelte.ts';
 	import {
 		COLOR_GROUPS,
 		brandingFromServer,
 		brandingPayload,
 		isHex,
 		paletteColors,
+		readableAccent,
 		type ThemeMode
 	} from '../appearance.ts';
 	import BackgroundFields from '../BackgroundFields.svelte';
@@ -121,13 +130,13 @@
 	/* ── Theme and colours ── */
 
 	/** The palette the console shows for a mode (system follows this device) */
+	const looksDark = (mode: ThemeMode | 'light' | 'dark') =>
+		mode === 'dark' ||
+		(mode !== 'light' &&
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia('(prefers-color-scheme: dark)').matches);
 	function lookPalette(mode: ThemeMode | 'light' | 'dark'): Record<string, string> {
-		const dark =
-			mode === 'dark' ||
-			(mode !== 'light' &&
-				typeof window.matchMedia === 'function' &&
-				window.matchMedia('(prefers-color-scheme: dark)').matches);
-		return (dark ? theme.palettes.dark : theme.palettes.light) ?? {};
+		return (looksDark(mode) ? theme.palettes.dark : theme.palettes.light) ?? {};
 	}
 
 	function usePalette(palette: Record<string, string>) {
@@ -150,8 +159,27 @@
 			usePalette(lookPalette(prev));
 	}
 
+	/**
+	 * The default theme as the row shows it. The custom theme is the
+	 * hoster's colours: NeoDesk mode does not apply them and shows the
+	 * system theme while it is the stored one (inEffect in
+	 * console/branding/mode.go), so the row says System and leaves the
+	 * choice out. Picking a theme there replaces the stored one.
+	 */
+	const shownMode = $derived<ThemeMode>(
+		form.mode !== 'custom' && v.themeMode === 'custom' ? 'system' : v.themeMode
+	);
+
 	const previewPalette = $derived.by(() => {
-		if (v.themeMode !== 'custom') return lookPalette(v.themeMode);
+		// In NeoDesk mode the stored colours are not used
+		if (form.mode !== 'custom') return lookPalette(shownMode);
+		if (v.themeMode !== 'custom') {
+			// the accent colour is the brand's: it applies in every theme, in a shade that reads there
+			const accent = v.colors.accentBlue;
+			const look = lookPalette(v.themeMode);
+			const dark = looksDark(v.themeMode);
+			return isHex(accent) ? { ...look, accentBlue: readableAccent(accent, dark, look.bgSecondary) } : look;
+		}
 		const out: Record<string, string> = { ...lookPalette('light') };
 		for (const [k, c] of Object.entries(v.colors)) if (isHex(c)) out[k] = c.trim();
 		return out;
@@ -335,7 +363,7 @@
 			if (r.data) {
 				const next = brandingFromServer(r.data);
 				form.fill(next);
-				applyToConsole(brandingPayload(next), r.revision);
+				form.show(next, r.revision);
 			} else {
 				await form.reloadFromServer(r.revision);
 			}
@@ -485,20 +513,27 @@
 		if (canEdit) void loadProfiles();
 	});
 
+	/** The branding mode as saved: in NeoDesk mode only the default theme is the console's to choose */
+	const custom = $derived(form.mode === 'custom');
+
 	const sections = $derived([
 		{ id: 'branding-theme', label: t('theme.title') },
-		...(v.themeMode === 'custom'
-			? [{ id: 'branding-custom-colors', label: t('settings.appearance.custom_colors') }]
-			: []),
-		{ id: 'branding-fonts', label: t('branding.typography_title') },
-		{ id: 'branding-background', label: t('settings.appearance.console_background') },
-		{ id: 'branding-css', label: tf('settings.appearance.advanced', 'Advanced') },
-		...(canEdit
-			? [
-					{ id: 'branding-profiles', label: t('settings.appearance.profiles') },
-					{ id: 'branding-import-export', label: t('branding.import_export_title') }
-				]
-			: [])
+		...(!custom
+			? []
+			: [
+					...(v.themeMode === 'custom'
+						? [{ id: 'branding-custom-colors', label: t('settings.appearance.custom_colors') }]
+						: []),
+					{ id: 'branding-fonts', label: t('branding.typography_title') },
+					{ id: 'branding-background', label: t('settings.appearance.console_background') },
+					{ id: 'branding-css', label: tf('settings.appearance.advanced', 'Advanced') },
+					...(canEdit
+						? [
+								{ id: 'branding-profiles', label: t('settings.appearance.profiles') },
+								{ id: 'branding-import-export', label: t('branding.import_export_title') }
+							]
+						: [])
+				])
 	]);
 </script>
 
@@ -510,14 +545,15 @@
 			'The console with the choices on this page. After you save, everyone sees them the next time they load a page.'
 		)}
 	</p>
+	<!-- In NeoDesk mode the console shows NeoDesk's own branding -->
 	<ThemePreview
 		palette={previewPalette}
-		mode={v.themeMode}
-		name={v.appName}
-		logoType={v.logoType}
-		logoSrc={v.logoUrl}
-		fontHeading={v.fontHeading}
-		fontBody={v.fontBody}
+		mode={shownMode}
+		name={custom ? v.appName : 'NeoDesk'}
+		logoType={custom ? v.logoType : 'default'}
+		logoSrc={custom ? v.logoUrl : ''}
+		fontHeading={custom ? v.fontHeading : ''}
+		fontBody={custom ? v.fontBody : ''}
 	/>
 {/snippet}
 
@@ -593,335 +629,359 @@
 	{bar}
 	class="appearance-tab side-rows side-sticky"
 >
-	<fieldset class="branding-form" disabled={!canEdit} aria-busy={!form.loaded}>
+	<fieldset class="branding-form" disabled={!canEdit || !form.loaded} aria-busy={!form.loaded}>
 		<legend class="sr-only">{t('settings.tab_branding')}</legend>
-
-		<SettingsGroup
-			id="branding-theme"
-			title={t('theme.title')}
-			description={t('settings.appearance.theme_note')}
-		>
-			<SettingRow
-				id="theme-mode-selector"
-				label={tf('settings.appearance.theme_default', 'Default theme')}
-				help={tf(
-					'settings.appearance.theme_default_help',
-					'What everyone sees, unless they pick light or dark for themselves in the top bar.'
-				)}
-				group
-				{...edit('themeMode')}
+		<!-- Not children of the fieldset itself: see BrandingTab, a Chromium problem
+		     with a fieldset's own children -->
+		<div class="branding-form-body">
+			<SettingsGroup
+				id="branding-theme"
+				title={t('theme.title')}
+				description={t('settings.appearance.theme_note')}
 			>
-				{#snippet control(f)}
-					<!-- Four short choices in one line; what the picked one does is the line under them -->
-					<ChoiceSegments
-						id={f.id}
-						labelledby={f.labelledby}
-						describedby={[f.describedby, 'theme-mode-what'].filter(Boolean).join(' ')}
-						disabled={!canEdit}
-						value={v.themeMode}
-						onchange={(mode) => onMode(mode as ThemeMode)}
-						options={[
-							{ value: 'system', label: t('theme.auto') },
-							{ value: 'light', label: t('theme.light') },
-							{ value: 'dark', label: t('theme.dark') },
-							{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }
-						]}
-					/>
-					<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[v.themeMode])}</p>
-				{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="branding-theme-select"
-				label={t('branding.builtin_themes')}
-				help="{t('settings.appearance.builtin_hint')} {t('settings.appearance.builtin_effect')}"
-			>
-				{#snippet control(f)}
-					<div class="inline-controls" id="branding-builtin-themes">
-						<Select
+				<SettingRow
+					id="theme-mode-selector"
+					label={tf('settings.appearance.theme_default', 'Default theme')}
+					help={tf(
+						'settings.appearance.theme_default_help',
+						'What everyone sees, unless they pick light or dark for themselves in the top bar.'
+					)}
+					group
+					{...edit('themeMode')}
+				>
+					{#snippet control(f)}
+						<!-- Short choices in one line; what the picked one does is the line under them -->
+						<ChoiceSegments
 							id={f.id}
-							bind:element={themeSelect}
-							bind:value={themePick}
-							disabled={themesFailed || !canEdit}
-							describedby={f.describedby}
+							labelledby={f.labelledby}
+							describedby={[f.describedby, 'theme-mode-what'].filter(Boolean).join(' ')}
+							disabled={!canEdit}
+							value={shownMode}
+							onchange={(mode) => onMode(mode as ThemeMode)}
 							options={[
-								{ value: '', label: t('settings.appearance.pick_theme') },
-								...themes.map((x) => ({ value: x.id, label: x.name || x.id }))
+								{ value: 'system', label: t('theme.auto') },
+								{ value: 'light', label: t('theme.light') },
+								{ value: 'dark', label: t('theme.dark') },
+								...(custom
+									? [{ value: 'custom', label: t('theme.custom'), controls: 'branding-custom-colors' }]
+									: [])
 							]}
 						/>
-						<Button id="branding-theme-apply" busy={themeBusy} onclick={() => void applyPickedTheme()}
-							>{t('settings.appearance.apply_theme')}</Button
-						>
-					</div>
-				{/snippet}
-			</SettingRow>
-		</SettingsGroup>
-
-		<ShowWhen id="branding-custom-colors" when={v.themeMode === 'custom'}>
-			<SettingsGroup
-				id="branding-colors"
-				title={t('settings.appearance.custom_colors')}
-				description={t('settings.appearance.custom_colors_note')}
-			>
-				{#snippet actions()}
-					{#if canEdit}
-						<Button size="sm" onclick={() => usePalette(lookPalette('light'))}
-							>{t('settings.appearance.start_light')}</Button
-						>
-						<Button size="sm" onclick={() => usePalette(lookPalette('dark'))}
-							>{t('settings.appearance.start_dark')}</Button
-						>
-					{/if}
-				{/snippet}
-				{#each COLOR_GROUPS as group (group.legend)}
-					{#if !filter.active}<h3 class="color-legend">{t(group.legend)}</h3>{/if}
-					<div class="color-rows">
-						{#each group.colors as [key, labelKey] (key)}
-							{@const field = `colors.${key}`}
-							<SettingRow
-								id="color-{key}"
-								label={t(`settings.appearance.${labelKey}`)}
-								error={form.refusedAt(field)}
-								{...edit(field)}
-							>
-								{#snippet control(f)}
-									<ColorField
-										id={f.id}
-										describedby={f.describedby}
-										invalid={f.invalid}
-										disabled={!canEdit}
-										label={t(`settings.appearance.${labelKey}`)}
-										bind:value={() => String(values[field] ?? ''), (c) => setValue(field, c)}
-									/>
-								{/snippet}
-							</SettingRow>
-						{/each}
-					</div>
-				{/each}
-			</SettingsGroup>
-		</ShowWhen>
-
-		<SettingsGroup
-			id="branding-fonts"
-			title={t('branding.typography_title')}
-			description={t('branding.typography_desc')}
-		>
-			<!-- Where the two font fields search: no setting, so it is not saved; on the
-			     grid like the rows, so its choices line up with the fields they steer -->
-			<div class="plain-row" id="font-source" data-search-skip>
-				<div class="plain-row-text">
-					<span class="font-source-label" id="font-source-label">{t('settings.appearance.font_source')}</span>
-					<CountLine class="font-local-info">
-						<strong id="font-local-count">{localFonts?.length ?? 0}</strong>
-						{t('branding.font_downloaded_count')}
-					</CountLine>
-				</div>
-				<div class="plain-row-controls">
-					<SegmentedFilter
-						label={t('settings.appearance.font_source')}
-						bind:value={fontSource}
-						options={[
-							{ value: 'google', label: t('branding.font_google') },
-							{ value: 'local', label: t('branding.font_local') },
-							{ value: 'upload', label: t('branding.font_upload') }
-						]}
-					/>
-					{#if fontSource === 'google'}
-						<div id="font-source-google">
-							<SegmentedFilter
-								label={t('settings.appearance.font_category')}
-								bind:value={fontCategory}
-								options={FONT_CATEGORIES}
-							/>
-						</div>
-					{/if}
-				</div>
-				{#if fontSource !== 'google'}
-					<div class="plain-row-extra">
-						{#if fontSource === 'local'}
-							<div id="font-source-local">
-								{#if localError}
-									<p class="state is-error">{localError}</p>
-								{:else if localFonts && !localFonts.length}
-									<RowList><ListRow empty title={t('branding.font_local_empty')} /></RowList>
-								{:else if localFonts}
-									<RowList label={t('branding.font_local')}>
-										{#each localFonts as font (font.family)}
-											<ListRow title={font.family}>
-												{#snippet actions()}
-													{#if canEdit}
-														<Button
-															size="sm"
-															variant="danger-quiet"
-															onclick={() => void removeFont(font.family)}>{t('branding.font_delete')}</Button
-														>
-													{/if}
-												{/snippet}
-											</ListRow>
-										{/each}
-									</RowList>
-								{/if}
+						<p class="control-line" id="theme-mode-what">{t(MODE_WHAT[shownMode])}</p>
+					{/snippet}
+				</SettingRow>
+				<div class="custom-row" hidden={!custom}>
+					<SettingRow
+						id="branding-theme-select"
+						label={t('branding.builtin_themes')}
+						help="{t('settings.appearance.builtin_hint')} {t('settings.appearance.builtin_effect')}"
+					>
+						{#snippet control(f)}
+							<div class="inline-controls" id="branding-builtin-themes">
+								<Select
+									id={f.id}
+									bind:element={themeSelect}
+									bind:value={themePick}
+									disabled={themesFailed || !canEdit}
+									describedby={f.describedby}
+									options={[
+										{ value: '', label: t('settings.appearance.pick_theme') },
+										...themes.map((x) => ({ value: x.id, label: x.name || x.id }))
+									]}
+								/>
+								<Button id="branding-theme-apply" busy={themeBusy} onclick={() => void applyPickedTheme()}
+									>{t('settings.appearance.apply_theme')}</Button
+								>
 							</div>
-						{:else}
-							<div id="font-source-upload" class="font-upload">
-								<Field id="font-upload-name" label={t('branding.font_upload_name')}>
-									{#snippet children(f)}<Input {...f} maxlength={80} bind:value={fontUploadName} />{/snippet}
-								</Field>
-								<div class="form-group">
-									<label class="form-label" for="font-upload-file">{t('branding.font_upload_choose')}</label>
-									<FilePicker
-										id="font-upload-file"
-										accept=".woff2,.ttf,font/woff2,font/ttf"
-										bind:files={fontFiles}
-										bind:element={fontPicker}
-										describedby="font-upload-file-effect"
-										onchange={() => void onFontFile()}
+						{/snippet}
+					</SettingRow>
+				</div>
+				{#if !custom}<p class="mode-kept" id="appearance-mode-kept">
+						{t('branding.mode_kept')}
+						<a href={link('/settings?tab=brand')}>{t('settings.tab_brand')}</a>
+					</p>{/if}
+			</SettingsGroup>
+
+			<div class="custom-part" hidden={!custom}>
+				<ShowWhen id="branding-custom-colors" when={v.themeMode === 'custom'}>
+					<SettingsGroup
+						id="branding-colors"
+						title={t('settings.appearance.custom_colors')}
+						description={t('settings.appearance.custom_colors_note')}
+					>
+						{#snippet actions()}
+							{#if canEdit}
+								<Button size="sm" onclick={() => usePalette(lookPalette('light'))}
+									>{t('settings.appearance.start_light')}</Button
+								>
+								<Button size="sm" onclick={() => usePalette(lookPalette('dark'))}
+									>{t('settings.appearance.start_dark')}</Button
+								>
+							{/if}
+						{/snippet}
+						{#each COLOR_GROUPS as group (group.legend)}
+							{#if !filter.active}<h3 class="color-legend">{t(group.legend)}</h3>{/if}
+							<div class="color-rows">
+								{#each group.colors as [key, labelKey] (key)}
+									{@const field = `colors.${key}`}
+									<SettingRow
+										id="color-{key}"
+										label={t(`settings.appearance.${labelKey}`)}
+										error={form.refusedAt(field)}
+										{...edit(field)}
+									>
+										{#snippet control(f)}
+											<ColorField
+												id={f.id}
+												describedby={f.describedby}
+												invalid={f.invalid}
+												disabled={!canEdit}
+												label={t(`settings.appearance.${labelKey}`)}
+												bind:value={() => String(values[field] ?? ''), (c) => setValue(field, c)}
+											/>
+										{/snippet}
+									</SettingRow>
+								{/each}
+							</div>
+						{/each}
+					</SettingsGroup>
+				</ShowWhen>
+
+				<SettingsGroup
+					id="branding-fonts"
+					title={t('branding.typography_title')}
+					description={t('branding.typography_desc')}
+				>
+					<!-- Where the two font fields search: no setting, so it is not saved; on the
+			     grid like the rows, so its choices line up with the fields they steer -->
+					<div class="plain-row" id="font-source" data-search-skip>
+						<div class="plain-row-text">
+							<span class="font-source-label" id="font-source-label"
+								>{t('settings.appearance.font_source')}</span
+							>
+							<CountLine class="font-local-info">
+								<strong id="font-local-count">{localFonts?.length ?? 0}</strong>
+								{t('branding.font_downloaded_count')}
+							</CountLine>
+						</div>
+						<div class="plain-row-controls">
+							<SegmentedFilter
+								label={t('settings.appearance.font_source')}
+								bind:value={fontSource}
+								options={[
+									{ value: 'google', label: t('branding.font_google') },
+									{ value: 'local', label: t('branding.font_local') },
+									{ value: 'upload', label: t('branding.font_upload') }
+								]}
+							/>
+							{#if fontSource === 'google'}
+								<div id="font-source-google">
+									<SegmentedFilter
+										label={t('settings.appearance.font_category')}
+										bind:value={fontCategory}
+										options={FONT_CATEGORIES}
 									/>
-									<p class="form-hint" id="font-upload-file-effect">
-										{t('settings.appearance.font_upload_effect')}
-									</p>
 								</div>
+							{/if}
+						</div>
+						{#if fontSource !== 'google'}
+							<div class="plain-row-extra">
+								{#if fontSource === 'local'}
+									<div id="font-source-local">
+										{#if localError}
+											<p class="state is-error">{localError}</p>
+										{:else if localFonts && !localFonts.length}
+											<RowList><ListRow empty title={t('branding.font_local_empty')} /></RowList>
+										{:else if localFonts}
+											<RowList label={t('branding.font_local')}>
+												{#each localFonts as font (font.family)}
+													<ListRow title={font.family}>
+														{#snippet actions()}
+															{#if canEdit}
+																<Button
+																	size="sm"
+																	variant="danger-quiet"
+																	onclick={() => void removeFont(font.family)}
+																	>{t('branding.font_delete')}</Button
+																>
+															{/if}
+														{/snippet}
+													</ListRow>
+												{/each}
+											</RowList>
+										{/if}
+									</div>
+								{:else}
+									<div id="font-source-upload" class="font-upload">
+										<Field id="font-upload-name" label={t('branding.font_upload_name')}>
+											{#snippet children(f)}<Input
+													{...f}
+													maxlength={80}
+													bind:value={fontUploadName}
+												/>{/snippet}
+										</Field>
+										<div class="form-group">
+											<label class="form-label" for="font-upload-file"
+												>{t('branding.font_upload_choose')}</label
+											>
+											<FilePicker
+												id="font-upload-file"
+												accept=".woff2,.ttf,font/woff2,font/ttf"
+												bind:files={fontFiles}
+												bind:element={fontPicker}
+												describedby="font-upload-file-effect"
+												onchange={() => void onFontFile()}
+											/>
+											<p class="form-hint" id="font-upload-file-effect">
+												{t('settings.appearance.font_upload_effect')}
+											</p>
+										</div>
+									</div>
+								{/if}
 							</div>
 						{/if}
 					</div>
-				{/if}
-			</div>
-			<SettingRow
-				id="font-heading-search"
-				label={t('branding.font_heading')}
-				help={t('branding.font_heading_hint')}
-				{...edit('fontHeading')}
-			>
-				{#snippet control(f)}
-					<FontPicker
-						slot="heading"
-						bare
-						inputId={f.id}
-						describedby={f.describedby}
-						bind:value={() => String(values.fontHeading ?? ''), (font) => setValue('fontHeading', font)}
-						source={fontSource === 'google' ? 'google' : 'local'}
-						category={fontCategory === 'all' ? '' : fontCategory}
-						{canEdit}
-						disabled={!canEdit}
-						ondownload={() => void loadLocalFonts()}
-					/>
-				{/snippet}
-			</SettingRow>
-			<SettingRow
-				id="font-body-search"
-				label={t('branding.font_body')}
-				help={t('branding.font_body_hint')}
-				{...edit('fontBody')}
-			>
-				{#snippet control(f)}
-					<FontPicker
-						slot="body"
-						bare
-						inputId={f.id}
-						describedby={f.describedby}
-						bind:value={() => String(values.fontBody ?? ''), (font) => setValue('fontBody', font)}
-						source={fontSource === 'google' ? 'google' : 'local'}
-						category={fontCategory === 'all' ? '' : fontCategory}
-						{canEdit}
-						disabled={!canEdit}
-						ondownload={() => void loadLocalFonts()}
-					/>
-				{/snippet}
-			</SettingRow>
-		</SettingsGroup>
-
-		<SettingsGroup
-			id="branding-background"
-			title={t('settings.appearance.console_background')}
-			description={t('branding.background_desc')}
-		>
-			<BackgroundFields
-				{form}
-				prefix="bg"
-				field="bg"
-				types={['none', 'color', 'gradient', 'image']}
-				typeHelp={tf('settings.appearance.bg_type_help', 'What shows behind the console pages.')}
-				showSize
-				library={bgLibrary}
-				effects={['bg-effects-group', 'bg-overlay-group']}
-				disabled={!canEdit}
-			>
-				<ShowWhen id="bg-effects-group" when={v.bgType !== 'none'}>
 					<SettingRow
-						id="bg-blur"
-						label={t('branding.bg_blur')}
-						help={tf('settings.appearance.blur_help', 'Blurs the background so the pages stand out.')}
-						{...edit('bgBlur')}
+						id="font-heading-search"
+						label={t('branding.font_heading')}
+						help={t('branding.font_heading_hint')}
+						{...edit('fontHeading')}
 					>
-						{#snippet control(f)}<RangeField
-								{...f}
-								unit="px"
-								min={0}
-								max={30}
+						{#snippet control(f)}
+							<FontPicker
+								slot="heading"
+								bare
+								inputId={f.id}
+								describedby={f.describedby}
+								bind:value={() => String(values.fontHeading ?? ''), (font) => setValue('fontHeading', font)}
+								source={fontSource === 'google' ? 'google' : 'local'}
+								category={fontCategory === 'all' ? '' : fontCategory}
+								{canEdit}
 								disabled={!canEdit}
-								bind:value={() => Number(values.bgBlur ?? 0), (n) => setValue('bgBlur', n)}
-							/>{/snippet}
+								ondownload={() => void loadLocalFonts()}
+							/>
+						{/snippet}
 					</SettingRow>
-				</ShowWhen>
-				<ShowWhen id="bg-overlay-group" when={v.bgType !== 'none'}>
 					<SettingRow
-						id="bg-overlay"
-						label={t('branding.bg_overlay')}
-						help={t('branding.bg_overlay_hint')}
-						{...edit('bgOverlay')}
+						id="font-body-search"
+						label={t('branding.font_body')}
+						help={t('branding.font_body_hint')}
+						{...edit('fontBody')}
 					>
-						{#snippet control(f)}<RangeField
-								{...f}
-								unit="%"
-								min={0}
-								max={90}
-								step={5}
+						{#snippet control(f)}
+							<FontPicker
+								slot="body"
+								bare
+								inputId={f.id}
+								describedby={f.describedby}
+								bind:value={() => String(values.fontBody ?? ''), (font) => setValue('fontBody', font)}
+								source={fontSource === 'google' ? 'google' : 'local'}
+								category={fontCategory === 'all' ? '' : fontCategory}
+								{canEdit}
 								disabled={!canEdit}
-								bind:value={() => Number(values.bgOverlay ?? 0), (n) => setValue('bgOverlay', n)}
-							/>{/snippet}
+								ondownload={() => void loadLocalFonts()}
+							/>
+						{/snippet}
 					</SettingRow>
-				</ShowWhen>
-			</BackgroundFields>
-		</SettingsGroup>
+				</SettingsGroup>
 
-		<div class="advanced" id="branding-css" hidden={filter.active && !filter.shown.get('custom-css')}>
-			<Disclosure title={tf('settings.appearance.advanced', 'Advanced')} bind:open={advancedOpen}>
-				<div class="advanced-body">
-					<p class="advanced-note">
-						{tf(
-							'settings.appearance.advanced_note',
-							'Settings most consoles never change. A wrong value can spoil how the console and the sign-in page look.'
-						)}
-					</p>
-					<div class="advanced-rows">
-						<SettingRow
-							id="custom-css"
-							label={t('branding.custom_css_title')}
-							help="{t('branding.custom_css_desc')} {t('branding.custom_css_hint')}"
-							error={form.refusedAt('customCss')}
-							{...edit('customCss')}
-						>
-							{#snippet control(f)}
-								<Textarea
-									id={f.id}
-									describedby={f.describedby}
-									invalid={f.invalid}
-									disabled={!canEdit}
-									class="mono"
-									rows={10}
-									spellcheck={false}
-									bind:value={() => String(values.customCss ?? ''), (css) => setValue('customCss', css)}
-								/>
-							{/snippet}
-						</SettingRow>
-					</div>
+				<SettingsGroup
+					id="branding-background"
+					title={t('settings.appearance.console_background')}
+					description={t('branding.background_desc')}
+				>
+					<BackgroundFields
+						{form}
+						prefix="bg"
+						field="bg"
+						types={['none', 'color', 'gradient', 'image']}
+						typeHelp={tf('settings.appearance.bg_type_help', 'What shows behind the console pages.')}
+						showSize
+						library={bgLibrary}
+						effects={['bg-effects-group', 'bg-overlay-group']}
+						disabled={!canEdit}
+					>
+						<ShowWhen id="bg-effects-group" when={v.bgType !== 'none'}>
+							<SettingRow
+								id="bg-blur"
+								label={t('branding.bg_blur')}
+								help={tf('settings.appearance.blur_help', 'Blurs the background so the pages stand out.')}
+								{...edit('bgBlur')}
+							>
+								{#snippet control(f)}<RangeField
+										{...f}
+										unit="px"
+										min={0}
+										max={30}
+										disabled={!canEdit}
+										bind:value={() => Number(values.bgBlur ?? 0), (n) => setValue('bgBlur', n)}
+									/>{/snippet}
+							</SettingRow>
+						</ShowWhen>
+						<ShowWhen id="bg-overlay-group" when={v.bgType !== 'none'}>
+							<SettingRow
+								id="bg-overlay"
+								label={t('branding.bg_overlay')}
+								help={t('branding.bg_overlay_hint')}
+								{...edit('bgOverlay')}
+							>
+								{#snippet control(f)}<RangeField
+										{...f}
+										unit="%"
+										min={0}
+										max={90}
+										step={5}
+										disabled={!canEdit}
+										bind:value={() => Number(values.bgOverlay ?? 0), (n) => setValue('bgOverlay', n)}
+									/>{/snippet}
+							</SettingRow>
+						</ShowWhen>
+					</BackgroundFields>
+				</SettingsGroup>
+
+				<div class="advanced" id="branding-css" hidden={filter.active && !filter.shown.get('custom-css')}>
+					<Disclosure title={tf('settings.appearance.advanced', 'Advanced')} bind:open={advancedOpen}>
+						<div class="advanced-body">
+							<p class="advanced-note">
+								{tf(
+									'settings.appearance.advanced_note',
+									'Settings most consoles never change. A wrong value can spoil how the console and the sign-in page look.'
+								)}
+							</p>
+							<div class="advanced-rows">
+								<SettingRow
+									id="custom-css"
+									label={t('branding.custom_css_title')}
+									help="{t('branding.custom_css_desc')} {t('branding.custom_css_code_pages')} {t(
+										'branding.custom_css_hint'
+									)}"
+									error={form.refusedAt('customCss')}
+									{...edit('customCss')}
+								>
+									{#snippet control(f)}
+										<Textarea
+											id={f.id}
+											describedby={f.describedby}
+											invalid={f.invalid}
+											disabled={!canEdit}
+											class="mono"
+											rows={10}
+											spellcheck={false}
+											bind:value={() => String(values.customCss ?? ''), (css) => setValue('customCss', css)}
+										/>
+									{/snippet}
+								</SettingRow>
+							</div>
+						</div>
+					</Disclosure>
 				</div>
-			</Disclosure>
+			</div>
 		</div>
 	</fieldset>
 
 	{#if canEdit}
 		<!-- Actions, no settings: out of the way while the filter looks for settings -->
-		<div class="actions-part" hidden={filter.active}>
+		<div class="actions-part" hidden={filter.active || !custom}>
 			<SettingsGroup
 				id="branding-profiles"
 				title={t('settings.appearance.profiles')}
@@ -1003,6 +1063,21 @@
 </SettingsBody>
 
 <style>
+	.custom-part {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+	.custom-part[hidden],
+	.custom-row[hidden] {
+		display: none;
+	}
+	.mode-kept {
+		margin: 0;
+		padding: var(--space-3) var(--row-pad-x, 0);
+		max-width: var(--measure);
+		color: var(--text-muted);
+	}
 	/* A changed row is tinted, and so is the picked theme: muted text would lose its contrast on both */
 	:global(.appearance-tab .setting-row.is-changed) .control-line {
 		color: var(--text);
@@ -1013,13 +1088,16 @@
 		font-size: var(--text-sm);
 	}
 	.branding-form {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-6);
 		min-width: 0;
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+	.branding-form-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		min-width: 0;
 	}
 	.preview-note,
 	.advanced-note {

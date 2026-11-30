@@ -1,10 +1,11 @@
 <!--
   Tickets (/tickets): issues tracked until they are solved. The table
   lists every ticket the user may see (viewers: the ones assigned to
-  them); search, status, priority and "From computers" narrow it. A
-  ticket the person at a computer opened in the app says so under its
-  title, with their name and a link to the computer (A277). A click on a
-  row, or ?ticket=<id> (the bell's link), opens the
+  them); search, status, priority and the source ("From computers", "By
+  mail") narrow it. A ticket the person at a computer opened in the app
+  says so under its title, with their name and a link to the computer
+  (A277); one a mail opened says who sent it, with their address. A click
+  on a row, or ?ticket=<id> (the bell's link), opens the
   ticket in a wide sheet (facts, status actions, attachments, comments);
   New ticket and Edit open the form sheet. Beside the table: tickets by
   status (each part filters), open tickets by priority, and the overdue
@@ -55,6 +56,7 @@
 		filterTickets,
 		isFiltered,
 		isOverdue,
+		mailMark,
 		openByPriority,
 		overdueTickets,
 		priorityTone,
@@ -107,9 +109,12 @@
 	let search = $state('');
 	let status = $state<StatusFilter>('');
 	let priority = $state<PriorityFilter>('');
-	// ?source=device: the tickets people opened at their computers
+	// ?source=device: the tickets people opened at their computers; ?source=mail: the ones mails opened
 	let source = $state<SourceFilter>(
-		untrack(() => (page.url.searchParams.get('source') === 'device' ? 'device' : ''))
+		untrack(() => {
+			const from = page.url.searchParams.get('source');
+			return from === 'device' || from === 'mail' ? from : '';
+		})
 	);
 	let sort = $state<SortState | null>(null);
 	const filters = $derived({ status, priority, search, source });
@@ -132,11 +137,16 @@
 	]);
 	const sourceOptions = $derived([
 		{ value: '' as const, label: t('tickets.source_all') },
-		{ value: 'device' as const, label: t('tickets.source_device') }
+		{ value: 'device' as const, label: t('tickets.source_device') },
+		{ value: 'mail' as const, label: t('tickets.source_mail') }
 	]);
 	const markText = $derived({
 		named: t('tickets.opened_at_computer'),
 		unnamed: t('tickets.opened_at_computer_unnamed')
+	});
+	const mailText = $derived({
+		named: t('tickets.opened_by_mail'),
+		unnamed: t('tickets.opened_by_mail_unnamed')
 	});
 
 	/* ── Sheets ── */
@@ -299,9 +309,12 @@
 		label={t(`tickets.priority_${safeKey(x.priority)}`)}
 	/>{/snippet}
 
-{#snippet titleCell(x: Ticket)}{@const mark = computerMark(x, markText)}<span class="ticket-title"
-		>{x.title}</span
-	>{#if isOverdue(x)}<span class="cell-sub sla-overdue">{t('tickets.sla_overdue')}</span>{/if}{#if mark}<span
+{#snippet titleCell(x: Ticket)}{@const mark = computerMark(x, markText)}{@const byMail = mailMark(
+		x,
+		mailText
+	)}<span class="ticket-title">{x.title}</span>{#if isOverdue(x)}<span class="cell-sub sla-overdue"
+			>{t('tickets.sla_overdue')}</span
+		>{/if}{#if byMail}<span class="cell-sub from-computer from-mail">{byMail}</span>{/if}{#if mark}<span
 			class="cell-sub from-computer"
 			>{mark.before}{#if mark.device}{#if canOpenDevice}<Button
 						variant="link"

@@ -95,7 +95,7 @@ func (h *Hub) push(ctx context.Context, nodeID, uuid, initiator, target string, 
 	if wait <= 0 {
 		return unavailable("no time left")
 	}
-	if err := nc.c.Write(msg, wait); err != nil {
+	if err := nc.write(msg, wait); err != nil {
 		nc.close()
 		return unavailable("send failed")
 	}

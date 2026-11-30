@@ -146,7 +146,7 @@ func (h *handlers) checkImport(r *http.Request, plan *importPlan) error {
 		}
 		// Role
 		role := importRole(row.Role)
-		if !assignableRoles[role] {
+		if !assignable(role) {
 			problem(row, "users.import_role_unknown", "role", row.Role)
 		} else {
 			ok, known := mayGive[role]
@@ -195,11 +195,18 @@ func (h *handlers) checkImport(r *http.Request, plan *importPlan) error {
 }
 
 // importRole is a role as a line writes it, as the server names it: an
-// empty one is viewer, "Super admin" is super_admin.
+// empty one is viewer, "Super admin" is super_admin, a custom role's name
+// in the console its stable name.
 func importRole(text string) string {
 	role := strings.ToLower(strings.TrimSpace(text))
 	if role == "" {
 		return "viewer"
+	}
+	// A custom role by its name in the console
+	for _, custom := range auth.CustomRoles() {
+		if strings.EqualFold(custom.Label, strings.TrimSpace(text)) {
+			return custom.Name
+		}
 	}
 	return strings.NewReplacer(" ", "_", "-", "_").Replace(role)
 }

@@ -11,6 +11,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
@@ -211,14 +212,25 @@ func exchangeText(v any) string {
 // An answer that leads to a console session goes only to the browser whose
 // cookie holds the callback's state, and the cookie then holds the
 // one-time code; any other browser goes back to the sign-in page. Other
-// answers, such as the desktop client's result page, go to any browser.
+// answers, such as NeoDesk Desktop's result page, go to any browser.
 func (h *handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
+	held, _ := cookie.Get(r, oidcCookie)
+	state, _ := queryText(r, "state")
+	// A sign-in to the console (this browser started it here) from
+	// outside the console network restriction ends before the identity
+	// provider's code is exchanged. NeoDesk Desktop's sign-ins come back
+	// here too: API_ALLOW_FROM is theirs, not this list
+	if sameText(held, state) {
+		if inside, err := h.inNetwork(r); err != nil || !inside {
+			h.clearOIDCCookie(w, r)
+			h.answerOutside(w, r, "oidc", answerPage, err)
+			return
+		}
+	}
 	// The browser's address goes with the call, so the server's audit
 	// entry of the sign-in names the browser, not 127.0.0.1 (L357)
 	answer := h.d.GoAPI.ProxyOIDCCallback(authn.WithClientAddress(r.Context(), kit.ClientIP(r)), callbackQuery(r))
 	if code := sessionCode(answer.Location); code != "" {
-		held, _ := cookie.Get(r, oidcCookie)
-		state, _ := queryText(r, "state")
 		if !sameText(held, state) {
 			h.log.Warn("[OIDC] Callback of a sign-in this browser did not start")
 			kit.Redirect(w, r, oidcInvalid)
@@ -268,13 +280,16 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	h.clearOIDCCookie(w, r)
 	exchange := h.d.GoAPI.ExchangeOIDCCode(r.Context(), code)
 	data := exchange.Object("data")
+	client := "; ip=" + kit.ClientIP(r)
 	if !exchange.Bool("success") || !data.Bool("token") || !data.Bool("username") {
 		h.log.Warn("[OIDC] Exchange rejected by Go server")
+		h.auditOIDCRefused(r, "OIDC sign-in refused: the code was not accepted"+client)
 		kit.Redirect(w, r, oidcInvalid)
 		return
 	}
 	if state, _ := data.Get("state").(string); !sameText(held, code) && !sameText(held, state) {
 		h.log.Warn("[OIDC] Session code of a sign-in this browser did not start")
+		h.auditOIDCRefused(r, "OIDC sign-in refused: started in another browser"+client)
 		kit.Redirect(w, r, oidcInvalid)
 		return
 	}
@@ -288,10 +303,12 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	role, _ := data.Get("role").(string)
 	user, err := h.authn.OIDCUser(r.Context(), exchangeText(data.Get("username")), role)
 	if errors.Is(err, authn.ErrUsernameCollision) {
+		h.auditOIDCRefused(r, "OIDC username collision: "+auditlog.RedactUsername(exchangeText(data.Get("username")))+client)
 		kit.Redirect(w, r, oidcCollision)
 		return
 	}
 	if errors.Is(err, authn.ErrAccountDisabled) {
+		h.auditOIDCRefused(r, "Account disabled (OIDC): "+auditlog.RedactUsername(exchangeText(data.Get("username")))+client)
 		kit.Redirect(w, r, oidcDisabled)
 		return
 	}
@@ -317,7 +334,7 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	case user.Role.String != "":
 		sessionRole.String = user.Role.String
 	}
-	// Accounts for the desktop client only get no console session, as at
+	// Accounts for NeoDesk Desktop only get no console session, as at
 	// the password sign-in
 	if sessionRole.String == "pro" {
 		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "auth.pro_only_account", nil))
@@ -352,4 +369,12 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 		h.log.Error("OIDC post-auth bookkeeping error:", err)
 	}
 	kit.Redirect(w, r, returnTo)
+}
+
+// auditOIDCRefused writes the audit entry of a single sign-on the console
+// refused after the identity provider let it through.
+func (h *handlers) auditOIDCRefused(r *http.Request, details string) {
+	if err := h.audit(r, 0, "login_failed", details); err != nil {
+		h.log.Warn("Audit entry of a refused single sign-on failed:", err)
+	}
 }

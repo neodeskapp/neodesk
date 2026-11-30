@@ -25,7 +25,9 @@ export const TABS = [
 	'email',
 	'time',
 	'meshcentral',
-	'quicksupport'
+	'quicksupport',
+	'recordings',
+	'integrations'
 ] as const;
 export type TabId = (typeof TABS)[number];
 
@@ -42,7 +44,8 @@ export const ADMIN_TABS: readonly TabId[] = [
 	'email',
 	'time',
 	'meshcentral',
-	'quicksupport'
+	'quicksupport',
+	'integrations'
 ];
 
 /** The tab's name: page title, breadcrumb and search results */
@@ -57,7 +60,9 @@ export const TAB_TITLE: Readonly<Record<TabId, string>> = {
 	email: 'settings.tab_email',
 	time: 'settings.tab_time',
 	meshcentral: 'nav.meshcentral',
-	quicksupport: 'settings.tab_quicksupport'
+	quicksupport: 'settings.tab_quicksupport',
+	recordings: 'recordings.title',
+	integrations: 'integrations.title'
 };
 
 /**
@@ -86,6 +91,13 @@ export const PAGES = {
 		section: 'nav.section_server',
 		need: 'server.config'
 	},
+	/* Security audit › Forwarding: retention and the chain check read with audit.view, SIEM targets need server.config */
+	'audit-forwarding': {
+		href: '/security-audit?tab=forwarding',
+		title: 'auditforward.search_place',
+		section: 'nav.activity',
+		need: 'server.config'
+	},
 	/* An organization's policies: the four admin roles (requireAdmin), whatever their permissions */
 	policies: { href: '/policies', title: 'nav.policies', section: 'nav.section_rules', need: 'admin' },
 	permissions: {
@@ -109,6 +121,7 @@ export function tabDescKey(tab: TabId, canServerConfig: boolean): string {
 	// Your own password and two-factor sign-in are on Your account, not here
 	if (tab === 'auth')
 		return canServerConfig ? 'settings.page.auth_rules_desc' : 'settings.page.auth_desc_viewer';
+	if (tab === 'integrations') return 'integrations.description';
 	return `settings.page.${tab}_desc`;
 }
 

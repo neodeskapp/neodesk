@@ -96,7 +96,7 @@ func (t *PairTickets) cancel(uuid string) {
 		}
 		h.mu.Unlock()
 		if nc := h.conn(id); nc != nil {
-			_ = nc.c.Write(wire.Cancel{UUID: uuid}, closeTimeout)
+			_ = nc.write(wire.Cancel{UUID: uuid}, closeTimeout)
 		}
 	}
 }

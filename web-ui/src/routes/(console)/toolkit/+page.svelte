@@ -13,7 +13,7 @@
 	import { page } from '$app/state';
 	import * as tk from '#lib/api/toolkit.ts';
 	import { formatBytes, formatDate, formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { can, sectionWritable } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -34,6 +34,7 @@
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import type { Column } from '#lib/ui/table.ts';
 	import { ICONS } from '#lib/util/display.ts';
+	import { wakeRouteText, type WakeRouteText } from '#lib/util/wake-route.ts';
 	import {
 		certTone,
 		containerRunning,
@@ -189,7 +190,7 @@
 
 	let wolMac = $state('');
 	let wolBroadcast = $state('');
-	const wolRun = $state(idle<{ mac: string; broadcast: string }>());
+	const wolRun = $state(idle<WakeRouteText>());
 	function doWol() {
 		clear('wol-mac');
 		const mac = wolMac.trim();
@@ -197,7 +198,7 @@
 		const broadcast = wolBroadcast.trim() || '255.255.255.255';
 		void run(wolRun, async () => {
 			const d = await tk.wakeOnLan(mac, broadcast);
-			return { mac: d.mac ?? mac, broadcast: d.broadcast ?? broadcast };
+			return wakeRouteText(d, tf, { mac: d.mac ?? mac, broadcast: d.broadcast || broadcast });
 		});
 	}
 
@@ -765,13 +766,7 @@
 								{#snippet result()}
 									{@render failed(wolRun)}
 									{#if wolRun.data}
-										<Notice
-											tone="ok"
-											message={t('toolkit.wol_sent_to', {
-												mac: wolRun.data.mac,
-												broadcast: wolRun.data.broadcast
-											})}
-										/>
+										<Notice tone={wolRun.data.tone} message={wolRun.data.text} />
 									{/if}
 								{/snippet}
 							</Tool>

@@ -50,6 +50,8 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		// A242: what Support chat and Team chat both use, and Team chat's own
 		"DELETE /api/chat/canned/{id} -> no section",
 		"DELETE /api/chat/team/teams/{id} -> team-chat",
+		"DELETE /scim/v2/Groups/{id} -> users",
+		"DELETE /scim/v2/Users/{id} -> users",
 		"GET /api/chat/canned -> no section",
 		"GET /api/chat/conversations/{id} -> no section",
 		"GET /api/chat/files/{fileId} -> no section",
@@ -61,9 +63,18 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		"GET /api/chat/team -> team-chat",
 		"GET /api/chat/team/teams -> team-chat",
 		"GET /api/users/{id}/avatar -> no section",
+		"GET /scim/v2/Groups -> users",
+		"GET /scim/v2/Groups/{id} -> users",
+		"GET /scim/v2/ResourceTypes -> users",
+		"GET /scim/v2/Schemas -> users",
+		"GET /scim/v2/ServiceProviderConfig -> users",
+		"GET /scim/v2/Users -> users",
+		"GET /scim/v2/Users/{id} -> users",
 		"PATCH /api/chat/canned/{id} -> no section",
 		"PATCH /api/chat/team/groups/{id} -> team-chat",
 		"PATCH /api/chat/team/teams/{id} -> team-chat",
+		"PATCH /scim/v2/Groups/{id} -> users",
+		"PATCH /scim/v2/Users/{id} -> users",
 		"POST /api/chat/canned -> no section",
 		"POST /api/chat/team/direct -> team-chat",
 		"POST /api/chat/team/groups -> team-chat",
@@ -74,9 +85,15 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		// leaves an admin's Users at read takes it away; the route itself
 		// also needs user.impersonate (only super admins by default) and
 		// refuses the caller's own account and any with as many rights or more
+		// Erasing an account's personal data, at write like Sign in as
+		"POST /api/users/{id}/erase -> users at write",
 		"POST /api/users/{id}/impersonate -> users at write",
+		"POST /scim/v2/Groups -> users",
+		"POST /scim/v2/Users -> users",
 		"PUT /api/chat/me -> no section",
 		"PUT /api/chat/settings -> no section",
+		"PUT /scim/v2/Groups/{id} -> users",
+		"PUT /scim/v2/Users/{id} -> users",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("routes with their own section:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

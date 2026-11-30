@@ -1,0 +1,100 @@
+{
+ "id": "scim/revoke-token",
+ "request": {
+  "method": "DELETE",
+  "path": "/api/panel/api-tokens/{scim_token_id}"
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "super_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    {
+     "path": "data.created_at",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "data.expires_at",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "data.hint",
+     "pattern": "^[9aA+/_=-]{17}…$"
+    },
+    {
+     "path": "data.id",
+     "pattern": "^[9aA+/_=-]{12}$"
+    },
+    {
+     "path": "data.last_used_at",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "data.revoked_at",
+     "format": "9999-99-99A99:99:99A"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "allow_list": [],
+      "created_at": "<volatile>",
+      "ended": {
+       "device_tokens": 0,
+       "guest_links": 0,
+       "invites": 0,
+       "organization_invitations": 0,
+       "pairing_codes": 0,
+       "share_links": 0,
+       "support_sessions": 0
+      },
+      "expires_at": "<volatile>",
+      "hint": "<volatile>",
+      "id": "<volatile>",
+      "last_used_at": "<volatile>",
+      "last_used_ip": "<client-ip>",
+      "name": "Entra ID",
+      "permissions": [
+       "user.create",
+       "user.delete",
+       "user.edit",
+       "user.view"
+      ],
+      "read_only": false,
+      "revoked_at": "<volatile>",
+      "revoked_by": "e2e_super_admin",
+      "scope": "scim",
+      "state": "revoked",
+      "user_id": 6,
+      "username": "e2e_super_admin"
+     },
+     "success": true
+    }
+   }
+  }
+ ]
+}

@@ -2,10 +2,10 @@
 # NeoDesk — OPTIONAL / developer toolchain (Linux only)
 #
 # Production NeoDesk servers do NOT build NeoDesk Companion locally.
-# Import signed releases from NeoDesk-Client (NeoDesk Companion › Import latest release).
+# Import signed releases from neodesk-client (NeoDesk Companion › Import latest release).
 #
 # This script is for maintainers who set NEODESK_CLIENT_GENERATOR_MODE=embedded
-# and compile incoming-only NeoDesk-Client artifacts on the panel host.
+# and compile incoming-only neodesk-client artifacts on the panel host.
 # Idempotent — safe to re-run.
 #
 # Local targets are host-only:
@@ -26,7 +26,7 @@
 #   FLUTTER_ROOT       Flutter installation root (default: /opt/flutter-3.24.5)
 #   FLUTTER_VERSION    Flutter version (default: 3.24.5)
 #   VCPKG_ROOT         vcpkg installation root (default: /opt/vcpkg)
-#   VCPKG_COMMIT_ID    pinned vcpkg commit used by NeoDesk-Client
+#   VCPKG_COMMIT_ID    pinned vcpkg commit used by neodesk-client
 
 set -euo pipefail
 
@@ -124,7 +124,7 @@ case "$PKG" in
 esac
 
 # ---------------------------------------------------------------------------
-# 1b) NeoDesk-Client Flutter SDK and vcpkg
+# 1b) neodesk-client Flutter SDK and vcpkg
 # ---------------------------------------------------------------------------
 
 # Resolve the SHA-256 for a Flutter release archive from Flutter's own release

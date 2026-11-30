@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	eventsModule "github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 )
@@ -23,7 +24,7 @@ import (
 //
 // The relay session is the anchor, as for quick support callers: signal
 // names the account on the ticket (the console's browser viewer with its
-// console session, or a desktop app signed in with a client session
+// console session, or NeoDesk Desktop signed in with a client session
 // token), the relay pairs exactly two sides on it, and a spent uuid is
 // never issued again. One claim per uuid is shared with the quick support
 // route, so a session is vouched once, whichever route asks.
@@ -40,7 +41,7 @@ const (
 // minute, when secret is the caller secret signal handed the initiator
 // (checked before the claim), with the device's inputs of the rule:
 //
-//	200 {account, via, mode, org_operators, access}
+//	200 {account, via, mode, org_operators, access, shell}
 //	409 {error, account?}   session_not_open, no_secret, wrong_secret,
 //	                        too_late, already_used, no_account
 //
@@ -98,7 +99,7 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 			via = viaConsole
 		}
 	default:
-		// A desktop app signed in to NeoDesk: signal took the account
+		// NeoDesk Desktop signed in to NeoDesk: signal took the account
 		// from its client session token
 		via = viaDesktop
 	}
@@ -138,12 +139,21 @@ func (s *Server) handleUnattendedCaller(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		policy = nil
 	}
+	// The shell check of a device without a desktop (A282) asks the same
+	// session; the console decides which rule applies
+	shell, err := s.shellCallerBlock(device, policies)
+	if err != nil {
+		log.Printf("[unattended] shell of %s: %v", device, err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"account":       pair.Account,
 		"via":           via,
 		"mode":          mode,
 		"org_operators": operators,
 		"access":        unattended.FromDB(policy),
+		"shell":         shell,
 	})
 }
 
@@ -176,5 +186,8 @@ func (s *Server) RelayEnded(uuid string) {
 	}
 	if fn := s.relayEnded.fn.Load(); fn != nil {
 		(*fn)(uuid)
+	}
+	if s.eventBus != nil && uuid != "" {
+		s.eventBus.Publish(eventsModule.Event{Type: eventsModule.EventConnectionEnded, Data: map[string]string{"relay_uuid": uuid}})
 	}
 }

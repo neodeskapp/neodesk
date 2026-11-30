@@ -64,6 +64,8 @@ export const ApiToken = v.object({
 	permissions: List,
 	read_only: v.optional(v.boolean(), true),
 	allow_list: List,
+	/** "scim" for a SCIM provisioning token; servers before it send none */
+	scope: v.optional(v.string(), ''),
 	state: v.optional(v.picklist(['active', 'expired', 'revoked']), 'active'),
 	created_at: Text,
 	expires_at: Text,
@@ -111,6 +113,8 @@ export interface ApiTokenInput {
 	name: string;
 	permissions: string[];
 	read_only: boolean;
+	/** "scim" makes a SCIM provisioning token (the server sets its permissions) */
+	scope?: 'scim';
 	/** A date (2027-01-31) */
 	expires_at: string;
 	allow_list: string[];

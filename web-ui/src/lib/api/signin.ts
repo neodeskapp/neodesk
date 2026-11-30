@@ -31,6 +31,7 @@ export const LoginPage = v.object({
 		logoType: v.string(),
 		logoSvg: v.string(),
 		logoUrl: v.string(),
+		logoDarkUrl: v.optional(v.string()),
 		logoText: v.string(),
 		logoTextAccent: v.string(),
 		logoIcon: v.optional(v.string(), ''),
@@ -62,6 +63,14 @@ export const SignInResult = v.looseObject({
 	totpSetupRequired: v.optional(v.boolean(), false),
 	/** An admin requires a new password: choose it before the sign-in ends */
 	passwordChangeRequired: v.optional(v.boolean(), false),
+	/** The account's role must sign in with a passkey and it has none: add one first */
+	passkeySetupRequired: v.optional(v.boolean(), false),
+	/**
+	 * With totpRequired: how the account can give its second factor
+	 * ("passkey", "totp", "recovery"). Servers before passkeys send none:
+	 * the app's code and a recovery code then.
+	 */
+	methods: v.optional(v.array(v.string())),
 	redirect: v.optional(v.string())
 });
 export type SignInResult = v.InferOutput<typeof SignInResult>;

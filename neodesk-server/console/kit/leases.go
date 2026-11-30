@@ -12,6 +12,9 @@ type Leases interface {
 const (
 	// LeaseAlertSweep: the alert rules' sweep every minute (alerts.Engine.Run)
 	LeaseAlertSweep = "alert-sweep"
+	// LeaseSecurityAlerts: the security alerts' sweep every minute
+	// (securityalerts.Service.Run)
+	LeaseSecurityAlerts = "security-alerts"
 	// LeaseChatWaitMail: the mails about people waiting in the chat
 	LeaseChatWaitMail = "chat-wait-mail"
 	// LeaseHelpRequestMail: the mail for each help request event
@@ -40,6 +43,19 @@ const (
 	LeaseScheduledBackups = "scheduled-backups"
 	// LeaseNetworkMonitor: the network monitor's polls
 	LeaseNetworkMonitor = "network-monitor"
+	// LeaseRecordingsSweep: ending recordings whose upload stopped and
+	// deleting the ones past their retention (routes/recordings)
+	LeaseRecordingsSweep = "recordings-sweep"
+	// LeaseReportSchedules: mailing the saved reports whose schedule is due
+	// (routes/reports)
+	LeaseReportSchedules = "report-schedules"
+	// LeaseMailIntake: reading the mailboxes of the mail intake
+	// (mailintake.Service.Run)
+	LeaseMailIntake = "mail-intake"
+	// LeaseAuditForward: turning new audit entries into integration
+	// events, in the order of the audit log's chain
+	// (integrations.Service.RunAuditFeed)
+	LeaseAuditForward = "audit-forward"
 )
 
 // Held reports whether this instance runs the job of the lease name now.

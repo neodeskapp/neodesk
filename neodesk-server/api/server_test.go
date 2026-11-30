@@ -42,6 +42,9 @@ func testSetupDB(t *testing.T) db.Database {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Closed before the folder is removed: Windows cannot remove an open
+	// file. A test's own Close before then does no harm.
+	t.Cleanup(func() { database.Close() })
 	database.Migrate()
 	hash := sha256.Sum256([]byte(testAPIKey))
 	if err := database.CreateAPIKey(&db.APIKey{

@@ -6,27 +6,39 @@
   6, 7 and 11): the waiting mail is a switch plus its minutes (the server
   stores 0 for no mail); quoting says it has no effect while no mail goes
   out; one line says whom the settings reach; a wrong number is named at
-  its field; the toast names what was saved.
+  its field; the toast names what was saved. Under the mail, the
+  notification channels that get a message when a person waits (they
+  subscribe to chat.waiting), saved after the other settings. The server
+  tells them together with the mail, so they have no effect while the
+  waiting mail is off.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
+	import { CHAT_WAITING, Subscriptions } from '#lib/channels/subscriptions.svelte.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import States from '#lib/ui/States.svelte';
 	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
-	import { SettingsDraft, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
+	import { PartlySaved, SettingsDraft, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
 	import * as api from './api.ts';
 	import { chat } from './client.svelte.ts';
 
 	let { onclose }: { onclose: () => void } = $props();
 
-	type Values = { mail: boolean; minutes: number; preview: boolean; computers: boolean };
+	type Values = { mail: boolean; minutes: number; preview: boolean; computers: boolean; channels: string[] };
+
+	/** The channels are offered to accounts that may change them (server.config) */
+	const showChannels = can('server.config');
+	const subs = new Subscriptions(CHAT_WAITING);
 
 	const draft = new SettingsDraft<Values>(
-		{ mail: true, minutes: 15, preview: true, computers: true },
+		{ mail: true, minutes: 15, preview: true, computers: true, channels: [] },
 		{
+			channels: { label: t('channels.notify.label'), format: (v) => subs.names(v as string[]) },
 			mail: { label: tf('chat.mail_waiting', 'Mail when a person waits for an answer') },
 			minutes: { label: tf('chat.mail_minutes', 'Minutes to wait') },
 			preview: { label: t('chat.mail_preview') },
@@ -39,12 +51,20 @@
 	let minutesError = $state('');
 
 	async function load() {
+		const channels = showChannels ? subs.load() : Promise.resolve([]);
 		try {
 			const s = await api.loadServerSettings();
 			const n = s.mail_after_minutes;
-			draft.load({ mail: n > 0, minutes: n > 0 ? n : 15, preview: s.mail_preview, computers: s.computers });
+			draft.load({
+				mail: n > 0,
+				minutes: n > 0 ? n : 15,
+				preview: s.mail_preview,
+				computers: s.computers,
+				channels: await channels
+			});
 		} catch {
 			// The defaults the server uses until something is saved
+			draft.load({ ...draft.values, channels: await channels });
 		}
 		minutesText = String(draft.values.minutes);
 		loaded = true;
@@ -67,13 +87,23 @@
 			minutesError = tf('chat.mail_minutes_invalid', 'Enter a number of minutes from 1 to 10080.');
 			return;
 		}
-		const ok = await saveAndConfirm(draft, () =>
-			api.saveServerSettings({
-				mail_after_minutes: draft.values.mail ? n : 0,
-				mail_preview: draft.values.preview,
-				computers: draft.values.computers
-			})
-		);
+		const ok = await saveAndConfirm(draft, async (changes) => {
+			const others = changes.filter((c) => c.field !== 'channels').map((c) => c.field);
+			if (others.length)
+				await api.saveServerSettings({
+					mail_after_minutes: draft.values.mail ? n : 0,
+					mail_preview: draft.values.preview,
+					computers: draft.values.computers
+				});
+			if (others.length === changes.length) return;
+			try {
+				await subs.save(draft.values.channels);
+			} catch (err) {
+				if (!others.length) throw err;
+				const why = err instanceof Error ? err.message : '';
+				throw new PartlySaved(`${t('channels.notify.not_saved')} ${why}`.trim(), others);
+			}
+		});
 		if (ok) {
 			chat.listVersion++;
 			onclose();
@@ -139,6 +169,28 @@
 					? undefined
 					: tf('chat.mail_preview_no_effect', 'Has no effect while no mail is sent.')}
 			/>
+			{#if showChannels}
+				<SettingRow
+					id="chat-channels"
+					label={t('channels.notify.label')}
+					help={t('channels.notify.chat_hint')}
+					group
+					changed={draft.isChanged('channels')}
+					noEffect={draft.values.mail ? undefined : t('channels.notify.chat_no_effect')}
+				>
+					{#snippet control(f)}
+						<ChannelPicker
+							channels={subs.channels}
+							error={subs.error}
+							labelledby={f.labelledby}
+							describedby={f.describedby}
+							testid="chat-channels"
+							value={draft.values.channels}
+							onchange={(ids) => draft.set('channels', [...ids])}
+						/>
+					{/snippet}
+				</SettingRow>
+			{/if}
 			<SettingRow
 				id="chat-computers"
 				label={t('chat.computers')}

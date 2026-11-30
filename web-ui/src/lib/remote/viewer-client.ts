@@ -1,6 +1,6 @@
 /**
  * NeoDesk Viewer's remote desktop client: the protocol, video, audio, input, clipboard
- * and file transfer code in ./client/ (RDClient for RustDesk devices,
+ * and file transfer code in ./client/ (RDSession for RustDesk devices,
  * CDAPSession, MeshSession and RemoteTargetSession for the other
  * transports, the file transfer sheet). This module is the edge the viewer
  * uses: it sets the page globals the client reads, loads the client once
@@ -27,7 +27,7 @@ import type { MessageInit } from './client/generated/protos.ts';
 import type { RDInputRenderer } from './client/input.ts';
 import type { Transport } from './states.ts';
 
-/* ── The client's surface (RDClient; CDAPSession, MeshSession, RemoteTargetSession and the mock copy it) ── */
+/* ── The client's surface (RDSession; CDAPSession, MeshSession, RemoteTargetSession and the mock copy it) ── */
 
 export interface Monitor {
 	idx: number;
@@ -65,7 +65,7 @@ export interface WindowsSessions {
 }
 
 export interface ClientStats {
-	/** RDClient */
+	/** RDSession */
 	video?: { codec?: string | null; currentCodec?: string | null };
 	renderer?: { fps?: number; remoteWidth?: number; remoteHeight?: number };
 	/** CDAPSession */
@@ -79,7 +79,7 @@ export interface ClientStats {
 export interface RemoteClient {
 	readonly state?: string;
 	readonly _state?: string;
-	/** RDClient: the device proved its identity and encrypts (the other clients go through the server) */
+	/** RDSession: the device proved its identity and encrypts (the other clients go through the server) */
 	readonly encrypted?: boolean;
 	viewOnly?: boolean;
 	/** Not on mesh sessions */
@@ -99,44 +99,44 @@ export interface RemoteClient {
 	disconnect(): void;
 	authenticate(password: string): unknown;
 	/*
-	 * The rest depends on the transport: RDClient has all of them, CDAP most,
+	 * The rest depends on the transport: RDSession has all of them, CDAP most,
 	 * the RDP/VNC gateway a few and a mesh session almost none. Call them
 	 * with ?. so a missing one does nothing.
 	 */
 	submit2FA?(code: string): void;
 	sendChat?(text: string): void;
 	sendCtrlAltDel?(): void;
-	/** RDClient: one control key (the saved sign-in's Tab and Return) */
+	/** RDSession: one control key (the saved sign-in's Tab and Return) */
 	sendKeyPress?(key: 'Tab' | 'Return'): boolean;
-	/** RDClient: sign in with the server's answer to the device's question; the page holds no password (L454) */
+	/** RDSession: sign in with the server's answer to the device's question; the page holds no password (L454) */
 	authenticateWith?(answer: LoginAnswer): Promise<boolean>;
-	/** RDClient: ask the device without a password while the form shows, so someone there can accept (L515) */
+	/** RDSession: ask the device without a password while the form shows, so someone there can accept (L515) */
 	askWithoutPassword?(): Promise<void>;
 	/** The dev mock: the server's answers it stands in for (reach, unblock, the quick support session) */
 	mockServer?: {
 		reach(): Promise<DeviceReach>;
 		unblock(): Promise<void>;
 		support(): Promise<DeviceSupport>;
-		/** What the quick support app was told about this viewer (A273) */
+		/** What the Companion was told about this viewer (A273) */
 		caller?(): Promise<SupportCaller | null>;
 		/** How long the viewer waits for the person to accept, when shorter than CONSENT_WAIT_MS */
 		consentWait?(): number | undefined;
 	};
-	/** RDClient: the relay session's id, which the server knows as this viewer's open session */
+	/** RDSession: the relay session's id, which the server knows as this viewer's open session */
 	readonly relayUUID?: string;
-	/** RDClient: what the device said about itself at the sign-in (PeerInfo) */
+	/** RDSession: what the device said about itself at the sign-in (PeerInfo) */
 	readonly peerInfo?: {
 		platform?: string;
 		username?: string;
 		sasEnabled?: boolean;
 		platformAdditions?: string;
 	} | null;
-	/** RDClient: a NeoDesk request to the device (the sealed sign-in) */
+	/** RDSession: a NeoDesk request to the device (the sealed sign-in) */
 	sendPluginRequest?(id: string, content: Uint8Array): boolean;
 	sendLockScreen?(): void;
 	sendRestartRemoteDevice?(): void;
 	sendRefreshScreen?(): void;
-	/** RDClient and the mock take text and a PNG image (false when it could not go); the others text only */
+	/** RDSession and the mock take text and a PNG image (false when it could not go); the others text only */
 	sendClipboard?(value: string | { text?: string; pngBlob?: Blob | null }): unknown;
 	sendText?(text: string): boolean | undefined;
 	resetKeyboard?(): void;
@@ -152,13 +152,15 @@ export interface RemoteClient {
 	/** Keeps the device's clipboard out of the operator's (the device is asked too) */
 	setDisableClipboard?(on: boolean): void;
 	setViewOnly?(on: boolean): void;
+	/** Tells the device that this session is recorded, so the person there sees it */
+	setRecordStatus?(on: boolean): void;
 	setAudioMuted?(muted: boolean): void;
 	setBackgroundFps?(fps: number): void;
 	setSessionActive?(active: boolean): void;
 	getMonitors?(): Monitor[];
 	switchMonitor?(idx: number): void;
 	/*
-	 * Several displays at once (RDClient with RustDesk 1.2.4 or later, and the
+	 * Several displays at once (RDSession with RustDesk 1.2.4 or later, and the
 	 * mock): a display shown on its own canvas has its own decoder, screen and
 	 * mouse; the device streams exactly the displays shown (display-streams.ts)
 	 */
@@ -278,7 +280,7 @@ async function importClient(): Promise<ClientModules> {
 	]);
 	return {
 		clients: {
-			rd: client.RDClient,
+			rd: client.RDSession,
 			cdap: cdap.CDAPSession,
 			mesh: mesh.MeshSession,
 			target: target.RemoteTargetSession
@@ -309,7 +311,7 @@ export function loadViewerClient(opts: LoadOptions): Promise<void> {
 	return loading;
 }
 
-/** The client for a transport (RDClient for RustDesk peers; the mock replaces all of them) */
+/** The client for a transport (RDSession for RustDesk peers; the mock replaces all of them) */
 export function createClient(
 	canvas: HTMLCanvasElement,
 	opts: ClientOptions,

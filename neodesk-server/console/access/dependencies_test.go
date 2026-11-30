@@ -26,12 +26,20 @@ func TestPermissionNeedsNameWhatTheCodeMakesTrue(t *testing.T) {
 		"remote_target.test":     view,
 		"user.create":            {{"user.view", "users_page"}},
 		"user.delete":            {{"user.view", "users_page"}},
+		"user.personal_data":     {{"user.view", "users_page"}},
 		"billing.export":         {{"billing.view", "billing_page"}},
 		"cdap.terminal":          {{"cdap.command", "cdap_terminal_command"}},
 		"mesh.terminal":          view,
 		"mesh.files":             view,
 		"mesh.power":             view,
 		"agent.files":            view,
+		"recording.download":     {{"recording.view", "recordings_page"}},
+		"recording.delete":       {{"recording.view", "recordings_page"}},
+		"recording.hold":         {{"recording.view", "recordings_page"}},
+		"device.password_use":    {{"device.connect", "device_password_use_connects"}},
+		"device.password_set":    view,
+		"device.password_view":   view,
+		"device.shell":           view,
 	}
 	if got := PermissionNeeds(); !reflect.DeepEqual(got, want) {
 		t.Errorf("permission needs:\n got  %v\n want %v", got, want)

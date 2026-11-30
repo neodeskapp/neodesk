@@ -66,8 +66,15 @@
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
 	import UserActionMenuItems from '#lib/people/UserActionMenuItems.svelte';
 	import { runUserAction } from '#lib/people/run-user-action.ts';
-	import { mayViewAs, userActionGroups, type UserActionId } from '#lib/people/user-actions.ts';
+	import {
+		mayErase,
+		mayExportData,
+		mayViewAs,
+		userActionGroups,
+		type UserActionId
+	} from '#lib/people/user-actions.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
+	import { customRoles, loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { takeIntent } from '#lib/shell/intent.svelte.ts';
 	import {
 		assignableRoles,
@@ -76,7 +83,7 @@
 		groupNote,
 		providerOf,
 		roleLabel as labelOfRole,
-		ROLE_ORDER,
+		roleOrder,
 		scopeText,
 		signInStates,
 		twoFactorStatus
@@ -131,6 +138,7 @@
 	import ImportSheet from './ImportSheet.svelte';
 	import ResetPasswordDialog from './ResetPasswordDialog.svelte';
 	import SignInAsDialog from './SignInAsDialog.svelte';
+	import PersonalDataDialog from './PersonalDataDialog.svelte';
 	import UserGroupDialog from './UserGroupDialog.svelte';
 	import UserOrgsSheet from './UserOrgsSheet.svelte';
 	import UserSheet from './UserSheet.svelte';
@@ -161,7 +169,9 @@
 		canSecurity,
 		canWithdraw,
 		canViewAs,
-		canTeamChat: can('chat.team')
+		canTeamChat: can('chat.team'),
+		canExportData: mayExportData(),
+		canErase: mayErase()
 	};
 
 	/* ── Labels ── */
@@ -250,6 +260,8 @@
 			void loadUsers();
 			void loadGroups();
 			void loadInvites();
+			// Custom roles by their label in the list, the filter and the sheets
+			void loadCustomRoles();
 		});
 		// Others add and change accounts: the list loads again every 30 s while on screen
 		const stop = reloadWhileShown(() => Promise.all([loadUsers(), loadGroups(), loadInvites()]));
@@ -346,10 +358,12 @@
 	/* Filter choices: roles and sign-in methods the list has (and the one chosen) */
 	const roleOptions = $derived([
 		{ value: '', label: t('users.filter_role_any') },
-		...ROLE_ORDER.filter((r) => r === view.role || users.some((u) => u.role === r)).map((r) => ({
-			value: r as string,
-			label: roleLabel(r)
-		}))
+		...roleOrder()
+			.filter((r) => r === view.role || users.some((u) => u.role === r))
+			.map((r) => ({
+				value: r as string,
+				label: roleLabel(r)
+			}))
 	]);
 	const orgOptions = $derived([
 		{ value: '', label: t('users.filter_org_any') },
@@ -459,6 +473,8 @@
 	let orgsFor = $state.raw<ConsoleUser | null>(null);
 	let sessionsFor = $state.raw<ConsoleUser | null>(null);
 	let viewAsFor = $state.raw<ConsoleUser | null>(null);
+	/** Export personal data or Erase account, for this account */
+	let personalFor = $state.raw<{ user: ConsoleUser; mode: 'export' | 'erase' } | null>(null);
 	let groupDialog = $state<{ group: UserGroupRow | null } | null>(null);
 	let accessFor = $state.raw<{ subject: AccessSubject; name: string; role?: string } | null>(null);
 
@@ -495,6 +511,10 @@
 				return;
 			case 'delete':
 				deleteFor = u;
+				return;
+			case 'export_data':
+			case 'erase':
+				personalFor = { user: u, mode: id === 'erase' ? 'erase' : 'export' };
 				return;
 		}
 		const changed = await runUserAction(id, u);
@@ -997,6 +1017,15 @@
 									<dd>{t(`users.role_desc_${r}`)}</dd>
 								</div>
 							{/each}
+							{#each customRoles.list as r (r.name)}
+								<div>
+									<dt>{r.label}</dt>
+									<dd>
+										{r.description ||
+											tf('users.role_desc_custom', 'A role made under Roles and permissions.')}
+									</dd>
+								</div>
+							{/each}
 						</dl>
 						<p class="section-note">
 							{t('users.role_note')}
@@ -1085,6 +1114,19 @@
 
 	{#if viewAsFor}
 		<SignInAsDialog user={viewAsFor} onclose={() => (viewAsFor = null)} />
+	{/if}
+
+	{#if personalFor}
+		<PersonalDataDialog
+			user={personalFor.user}
+			mode={personalFor.mode}
+			onclose={() => (personalFor = null)}
+			onerased={() => {
+				personalFor = null;
+				void loadUsers();
+				void loadGroups();
+			}}
+		/>
 	{/if}
 
 	{#if orgsFor}

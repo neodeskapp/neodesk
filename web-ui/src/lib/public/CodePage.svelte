@@ -8,7 +8,10 @@
   mail first, then what Windows or a Mac asks), the short code for a
   NeoDesk that is
   already installed, a warning when the console is not on HTTPS, the other
-  systems' downloads folded away, and until when the link works. A phone
+  systems' downloads folded away, and until when the link works. Next to
+  the company the header names the address the page was loaded from, as
+  the browser has it: the server's answer, its branding and its language
+  files can't hide or replace it. A phone
   gets the link to copy or mail to oneself. A code that cannot be used
   (wrong, expired, used, revoked, or of the other kind) shows one plain
   message: the server tells these apart for nobody.
@@ -142,7 +145,7 @@
 	const taken = $derived(linkState !== 'waiting');
 	const stateText = $derived(taken ? t(`onboard.public.state_${linkState}`, vars) : '');
 	const openLabel = $derived(
-		data?.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_support_app'
+		data?.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_in_companion'
 	);
 	/** NeoDesk is there: open the link in it first, the download second */
 	const openFirst = $derived(installed && main.kind === 'download' && !!data?.deep_link);
@@ -180,7 +183,16 @@
 			? `${file}. ${t('onboard.public.publisher', { publisher: data.publisher })}`
 			: file;
 	});
+	/** Stands in for the address so the sentence can be split around it */
+	const MARK = '\u0001';
 	const here = typeof location === 'undefined' ? '' : location.href;
+	/** The address the page was loaded from: the browser's, not one the server or its branding names */
+	const origin = typeof location === 'undefined' ? '' : location.host;
+	/** "Link from {host}" around the address; a translation without {host} still gets it after its text */
+	const originText = $derived.by(() => {
+		const [before = '', ...rest] = t('onboard.public.link_from', { host: MARK }).split(MARK);
+		return rest.length ? { before, after: rest.join('') } : { before: before ? before + ' ' : '', after: '' };
+	});
 	/**
 	 * Open NeoDesk with the join link: on a Mac right after the install
 	 * steps, elsewhere in the box for a NeoDesk that is already there. The
@@ -204,8 +216,6 @@
 		codeCopier.dispose();
 		addressCopier.dispose();
 	});
-	/** Stands in for the address so the sentence can be split around it */
-	const MARK = '\u0001';
 </script>
 
 {#snippet copyable(value: string, copier: Copier)}
@@ -227,7 +237,17 @@
 </svelte:head>
 
 {#snippet brand()}
-	<header class="code-brand"><BrandLogo name={server || 'NeoDesk'} /></header>
+	<header class="code-brand">
+		<div class="code-brand-logo"><BrandLogo name={server || 'NeoDesk'} /></div>
+		{#if origin}
+			<p class="code-origin">
+				<Icon name="link" />
+				<span class="code-origin-text"
+					>{originText.before}<strong dir="ltr">{origin}</strong>{originText.after}</span
+				>
+			</p>
+		{/if}
+	</header>
 {/snippet}
 
 {#snippet stepList(items: readonly string[], cls: string)}
@@ -365,7 +385,7 @@
 						<div class="open-app">
 							<Button href={data.deep_link} class="open-neodesk"
 								>{t(
-									data.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_support_app'
+									data.kind === 'join' ? 'onboard.public.open_app' : 'onboard.public.open_in_companion'
 								)}</Button
 							>
 						</div>
@@ -396,15 +416,40 @@
 <style>
 	.code-brand {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-5);
 		min-height: 32px;
 	}
+	.code-origin {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0;
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+	.code-origin-text {
+		overflow-wrap: anywhere;
+	}
+	.code-origin strong {
+		color: var(--text);
+		font-weight: 600;
+	}
 	/* The full logo 28 px high, as on the sign-in page; another name gets the mark and the name */
-	.code-brand > :global(.brand-logo-full) {
+	.code-brand-logo {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0;
+	}
+	.code-brand-logo > :global(.brand-logo-full) {
 		width: auto;
 		height: 28px;
 	}
-	.code-brand > :global(.brand-logo-mark) {
+	.code-brand-logo > :global(.brand-logo-mark) {
 		width: 28px;
 		height: 28px;
 	}

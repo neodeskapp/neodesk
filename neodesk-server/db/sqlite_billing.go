@@ -60,9 +60,9 @@ func (s *SQLiteDB) CreateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = 10
 	}
 	_, err := s.db.Exec(
-		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
-		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency,
+		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules),
 	)
 	return err
 }
@@ -72,13 +72,15 @@ func (s *SQLiteDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	defer s.mu.RUnlock()
 	var p BillingPackage
 	var createdAt, updatedAt sql.NullString
+	var rules string
 	err := s.db.QueryRow(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = ?`, id,
-	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &createdAt, &updatedAt)
+	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &createdAt, &updatedAt)
 	if err != nil {
 		return nil, err
 	}
+	p.Rules = decodeRuleOverrides(rules)
 	p.CreatedAt = parseSQLiteTime(createdAt.String)
 	p.UpdatedAt = parseSQLiteTime(updatedAt.String)
 	return &p, nil
@@ -88,7 +90,7 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	rows, err := s.db.Query(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`)
 	if err != nil {
 		return nil, err
@@ -98,9 +100,11 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 	for rows.Next() {
 		var p BillingPackage
 		var createdAt, updatedAt sql.NullString
-		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &createdAt, &updatedAt); err != nil {
+		var rules string
+		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &createdAt, &updatedAt); err != nil {
 			return nil, err
 		}
+		p.Rules = decodeRuleOverrides(rules)
 		p.CreatedAt = parseSQLiteTime(createdAt.String)
 		p.UpdatedAt = parseSQLiteTime(updatedAt.String)
 		out = append(out, &p)
@@ -115,8 +119,8 @@ func (s *SQLiteDB) UpdateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = 10
 	}
 	_, err := s.db.Exec(
-		`UPDATE billing_packages SET name=?, description=?, included_minutes=?, rounding_minutes=?, overage_rate=?, currency=?, updated_at=datetime('now') WHERE id=?`,
-		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, p.ID,
+		`UPDATE billing_packages SET name=?, description=?, included_minutes=?, rounding_minutes=?, overage_rate=?, currency=?, rules=?, updated_at=datetime('now') WHERE id=?`,
+		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
 	)
 	return err
 }

@@ -1,7 +1,7 @@
 package onboard
 
 // Feedback after quick support: the form an admin sets up in the console
-// and the answers the person who got help gives in the quick support app
+// and the answers the person who got help gives in the Companion
 // once the session ended. The form is a row of the console's settings
 // table; each answer is a record the API server keeps under
 // support_feedback_<session id>, like the session records. Wire format of

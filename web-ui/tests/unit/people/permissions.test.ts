@@ -20,8 +20,21 @@ describe('permission groups', () => {
 
 	test('a server that lists nothing gets every known group', () => {
 		const groups = permissionGroups([]);
-		expect(groups.map((g) => g.id)).toEqual(['connect', 'manage', 'support', 'people', 'server', 'billing']);
+		expect(groups.map((g) => g.id)).toEqual([
+			'connect',
+			'manage',
+			'support',
+			'people',
+			'server',
+			'billing',
+			'recordings'
+		]);
 		expect(groups.find((g) => g.id === 'other')).toBeUndefined();
+	});
+
+	test('legal holds go with the recordings, not under Other', () => {
+		const groups = permissionGroups(['recording.view', 'recording.hold']);
+		expect(groups).toEqual([{ id: 'recordings', permissions: ['recording.view', 'recording.hold'] }]);
 	});
 
 	test('labels: the translation, else the code or the capitalised group id', () => {

@@ -81,7 +81,7 @@ func (c Console) Link(kind, code string) string {
 	return c.JoinLink(code)
 }
 
-// DeepLink is the link the desktop client takes:
+// DeepLink is the link NeoDesk Desktop takes:
 // neodesk://join/<host[:port]>/<code>, or support instead of join,
 // with ?http=1 for a console on plain HTTP.
 func (c Console) DeepLink(kind, code string) string {

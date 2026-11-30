@@ -84,7 +84,8 @@ func TestComputersTicketsGoToTheConsole(t *testing.T) {
 }
 
 // TestTheDevicePolicyGoesToTheConsole: NeoDesk Companion asks for its
-// policy (A277) and about an unattended caller (A279) at the API port,
+// policy (A277), about an unattended caller (A279) and, without a
+// desktop, about a shell caller (A282) at the API port,
 // where it reaches its chat and tickets. Only those routes of /api/nd go
 // to the console; the others stay the API's.
 func TestTheDevicePolicyGoesToTheConsole(t *testing.T) {
@@ -100,6 +101,9 @@ func TestTheDevicePolicyGoesToTheConsole(t *testing.T) {
 		"/api/nd/unattended/caller/":       false,
 		"/api/nd/unattended":               false,
 		"/api/nd/api/nd/unattended/caller": false,
+		"/api/nd/shell/caller":             true,
+		"/api/nd/shell/caller/":            false,
+		"/api/nd/shell":                    false,
 	} {
 		chat, socket := deviceChatRequest(httptest.NewRequest("GET", path, nil))
 		if chat != want || socket {

@@ -1,7 +1,7 @@
 // Package brandmode names the server's branding mode and where it is
 // stored. The mode is one setting for the whole server, and both branding
 // stores obey it: the console's appearance (console/branding) and the
-// client branding the API server sends to desktop clients (api).
+// client branding the API server sends to the NeoDesk apps (api).
 //
 // The mode is the row "branding_mode" of server_config, the table both
 // sides read. See console/branding/storage.md.
@@ -40,13 +40,14 @@ const (
 var ClientKeys = []string{
 	"branding_company_name", "branding_phone", "branding_email", "branding_website",
 	"branding_accent_color", "branding_support_contact", "branding_colors", "branding_logo",
+	"branding_icon",
 }
 
 // ClientCustomised reports whether the stored client branding differs
 // from the defaults. get returns the stored value of a server_config key,
 // "" when there is none. It decides the mode of a server that has none
-// stored yet: a server that was given a name, a contact, a colour or a
-// logo of its own starts in custom mode.
+// stored yet: a server that was given a name, a contact, a colour, a logo
+// or an icon of its own starts in custom mode.
 func ClientCustomised(get func(key string) string) bool {
 	for _, key := range ClientKeys {
 		value := strings.TrimSpace(get(key))
@@ -72,7 +73,7 @@ func ClientCustomised(get func(key string) string) bool {
 					return true
 				}
 			}
-		case "branding_logo":
+		case "branding_logo", "branding_icon":
 			var logo struct {
 				DataBase64 string `json:"data_base64"`
 				URL        string `json:"url"`

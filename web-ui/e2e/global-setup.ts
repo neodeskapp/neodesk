@@ -1,4 +1,4 @@
-import { chromium, type FullConfig } from '@playwright/test';
+import { chromium, type Browser, type FullConfig } from '@playwright/test';
 import fs from 'node:fs';
 import { ROLES, authFile, type Role } from './roles.ts';
 
@@ -72,6 +72,27 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 		}
 		await ctx.close();
 	}
+	if (available.includes('super_admin')) await customBranding(browser, baseURL);
 	await browser.close();
 	fs.writeFileSync('e2e/.auth/available.json', JSON.stringify(available));
+}
+
+/**
+ * Switch the test server to custom branding, as a hoster's server runs:
+ * Settings › Branding and Appearance show the hoster's settings only then
+ * (in NeoDesk mode they are hidden, which the unit tests cover). Nothing
+ * else is stored; the settings stay NeoDesk's.
+ */
+async function customBranding(browser: Browser, baseURL: string): Promise<void> {
+	const ctx = await browser.newContext({ baseURL, storageState: authFile('super_admin') });
+	const boot = await ctx.request.get('/api/console/bootstrap', { headers: { Accept: 'application/json' } });
+	const { csrfToken, branding } = (await boot.json()) as { csrfToken: string; branding: { mode?: string } };
+	if (branding.mode !== 'custom') {
+		const r = await ctx.request.post('/api/settings/branding', {
+			headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken },
+			data: { brandingMode: 'custom' }
+		});
+		if (!r.ok()) throw new Error(`switch to custom branding: ${r.status()} ${await r.text()}`);
+	}
+	await ctx.close();
 }

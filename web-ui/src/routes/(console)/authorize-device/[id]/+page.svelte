@@ -1,5 +1,5 @@
 <!--
-  /authorize-device/<request id>: Sign in with NeoDesk. The desktop app
+  /authorize-device/<request id>: Sign in with NeoDesk. NeoDesk Desktop
   opens this page in the browser; someone not signed in to the console
   signs in first (the server sends them to /login and back here). The
   page shows which computer asks (its name, system, NeoDesk ID, the

@@ -3,6 +3,7 @@ package console_test
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -298,7 +299,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 51 {
+		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 60 {
 			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
 		}
 	})
@@ -334,6 +335,10 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 		w := world(t, db)
 		ctx := context.Background()
 		w.Server.Deps().Branding.LoadBranding(ctx)
+		// what is saved is in effect in custom mode
+		if err := w.Server.Deps().Branding.SetMode(ctx, brandmode.Custom); err != nil {
+			t.Fatal(err)
+		}
 		viewer := w.As("viewer")
 		appName := func() any {
 			return decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["appName"]
@@ -348,6 +353,15 @@ func TestBrandingSavedShowsAtOnce(t *testing.T) {
 		}
 		if name, after := appName(), bootRevision(t, viewer.Do("GET", "/console-boot.js", "").Body); name != "Written past it" || after == before {
 			t.Errorf("after a save: appName %v, revision %q before and %q after", name, before, after)
+		}
+		// The logo for dark backgrounds goes out with the logo
+		dark := branding.NewObject()
+		dark.Set("logoDarkUrl", "/uploads/logo-00000000000000aa.png")
+		if err := w.Server.Deps().Branding.SaveBranding(ctx, dark); err != nil {
+			t.Fatal(err)
+		}
+		if got := decode(t, viewer.Do("GET", "/api/console/bootstrap", "").Body)["branding"].(map[string]any)["logoDarkUrl"]; got != "/uploads/logo-00000000000000aa.png" {
+			t.Errorf("bootstrap logoDarkUrl = %v, want the saved one", got)
 		}
 	})
 }
@@ -408,6 +422,10 @@ var (
 		"settings:brand": "L494", "devices-add": "L494", "agents": "L494", "pairing": "L494", "activate-agent": "L494",
 		// Sites and their relay nodes, which Node never had
 		"sites": "sites",
+		// Recordings kept on the server: the page and its settings tab
+		"recordings": "recordings", "settings:recordings": "recordings",
+		// Outgoing webhooks and notification channels
+		"settings:integrations": "integrations",
 	}
 	// changedPages stay in the navigation with another address, label,
 	// keywords and tab: the comparison keeps the page and its place and
@@ -485,15 +503,16 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 	case "permissions":
 		// A242: Node's chat.access is chat.support, chat.team, chat.assign
 		// and chat.canned_manage now; the chat's own tests pin them. Node had
-		// no user.security and user.impersonate either (user management of
-		// 26 Nov 2026); TestBootstrap counts them
+		// no user.security, user.impersonate and user.personal_data either
+		// (user management of 26 Nov 2026) and no recording permissions (recordings kept on the
+		// server, 29 Nov 2026); TestBootstrap counts them
 		var list []string
 		if json.Unmarshal(raw, &list) != nil {
 			return raw
 		}
 		kept := []string{}
 		for _, p := range list {
-			if !strings.HasPrefix(p, "chat.") && p != "user.security" && p != "user.impersonate" {
+			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" {
 				kept = append(kept, p)
 			}
 		}

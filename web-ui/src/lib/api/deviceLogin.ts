@@ -1,5 +1,5 @@
 /**
- * Sign in with NeoDesk (/authorize-device/<id>): the desktop app opens
+ * Sign in with NeoDesk (/authorize-device/<id>): NeoDesk Desktop opens
  * this page, and the person signed in here allows or denies the sign-in
  * of that computer to their account. The server keeps the request for
  * five minutes and decides it once.

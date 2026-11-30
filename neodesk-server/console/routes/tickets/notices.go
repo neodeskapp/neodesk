@@ -14,7 +14,8 @@ import (
 )
 
 // The bell of the web app tells staff when the person at a computer opens
-// a ticket or replies to one (A277). Its route (ndapi notifications)
+// a ticket or replies to one (A277), and when a mail opens a ticket or
+// answers one (package mailintake). Its route (ndapi notifications)
 // takes them from here, for an account that may read the ticket: with
 // device.view, a viewer only the tickets assigned to it, a limited account
 // only those of its devices.
@@ -39,7 +40,9 @@ type Notice struct {
 	DeviceID string
 	Reporter string
 	// Message is the ticket's description or the reply
-	Message   string
+	Message string
+	// Source is where it came from: "device" or "mail"
+	Source    string
 	CreatedAt store.Time
 }
 
@@ -59,15 +62,15 @@ func Notices(r *http.Request, d *kit.Deps) ([]Notice, error) {
 	}
 	db := d.Store
 	created, err := notices(ctx, db, NoticeTicket,
-		`SELECT t.id, t.id, t.title, t.device_id, t.reporter, t.description, t.created_at, t.assigned_to FROM tickets t
-		WHERE t.source = 'device' ORDER BY t.created_at DESC, t.id DESC LIMIT `+strconv.Itoa(maxNotices))
+		`SELECT t.id, t.id, t.title, t.device_id, t.reporter, t.description, t.created_at, t.assigned_to, t.source FROM tickets t
+		WHERE t.source IN ('device', 'mail') ORDER BY t.created_at DESC, t.id DESC LIMIT `+strconv.Itoa(maxNotices))
 	if err != nil {
 		return nil, err
 	}
 	replies, err := notices(ctx, db, NoticeTicketReply,
-		`SELECT c.id, t.id, t.title, t.device_id, t.reporter, c.body, c.created_at, t.assigned_to FROM ticket_comments c
+		`SELECT c.id, t.id, t.title, t.device_id, CASE WHEN c.from_kind = 'mail' THEN c.author ELSE t.reporter END, c.body, c.created_at, t.assigned_to, c.from_kind FROM ticket_comments c
 		JOIN tickets t ON t.id = c.ticket_id
-		WHERE c.from_kind = 'device' AND t.source = 'device' ORDER BY c.created_at DESC, c.id DESC LIMIT `+strconv.Itoa(maxNotices))
+		WHERE (c.from_kind = 'device' AND t.source = 'device') OR c.from_kind = 'mail' ORDER BY c.created_at DESC, c.id DESC LIMIT `+strconv.Itoa(maxNotices))
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +108,7 @@ func notices(ctx context.Context, db *store.DB, kind, query string) ([]notice, e
 		var n notice
 		var id int64
 		var device, reporter, message store.NullString
-		if err := rows.Scan(&id, &n.TicketID, &n.Title, &device, &reporter, &message, &n.CreatedAt, &n.assignee); err != nil {
+		if err := rows.Scan(&id, &n.TicketID, &n.Title, &device, &reporter, &message, &n.CreatedAt, &n.assignee, &n.Source); err != nil {
 			return nil, fmt.Errorf("ticket notices: %w", err)
 		}
 		n.ID, n.Kind = kind+":"+strconv.FormatInt(id, 10), kind

@@ -9,6 +9,12 @@
   Undo, since visibility decides who sees which devices. Each row says
   where its value comes from (lib/settings/sources.ts).
 
+  Server key: whether devices need the server's key to connect. The
+  server turns it on at the first start of a new install and leaves it
+  off on an install that had devices before; while it is off, a line
+  says how many devices connected without the key, with a button that
+  turns it on at once.
+
   Element ids are the old page's (the rows and groups carry them), for
   links and the settings search.
 -->
@@ -18,15 +24,20 @@
 		getAvailabilityHistory,
 		getDeviceScope,
 		getEnrollment,
+		getServerKeyCheck,
 		getSettingSources,
 		saveAvailabilityHistory,
 		saveDeviceScope,
 		saveEnrollment,
+		saveServerKeyCheck,
+		type ServerKeyCheck,
 		type SettingSources
 	} from '#lib/api/settings.ts';
+	import { formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -36,6 +47,7 @@
 	import SettingRow from '#lib/ui/settings/SettingRow.svelte';
 	import SettingsBody from '#lib/ui/settings/SettingsBody.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
+	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import { SettingsDraft, saveAndConfirm, type Change } from '#lib/ui/settings/draft.svelte.ts';
 	import { partsWithChanges, saveInParts } from '../general.ts';
 	import { wholeInRange } from '../numbers.ts';
@@ -54,18 +66,21 @@
 		scope: 'open' | 'restricted';
 		availability_enabled: boolean;
 		availability_days: number | null;
+		key_check: boolean;
 		[key: string]: unknown;
 	}
 
-	type Part = 'approvals' | 'scope' | 'availability';
-	const ORDER: readonly Part[] = ['approvals', 'scope', 'availability'];
+	type Part = 'approvals' | 'keycheck' | 'scope' | 'availability';
+	const ORDER: readonly Part[] = ['approvals', 'keycheck', 'scope', 'availability'];
 	const PARTS: Record<Part, readonly string[]> = {
 		approvals: ['rich_approve', 'tag_picker'],
+		keycheck: ['key_check'],
 		scope: ['scope'],
 		availability: ['availability_enabled', 'availability_days']
 	};
 	const TITLES: Record<Part, [string, string]> = {
 		approvals: ['settings.joining.approval_title', 'Approving a device'],
+		keycheck: ['settings.server_key.title', 'Server key'],
 		scope: ['settings.device_scope_title', 'Device visibility default'],
 		availability: ['settings.availability_history_title', 'Availability history']
 	};
@@ -82,7 +97,8 @@
 			tag_picker: true,
 			scope: 'open',
 			availability_enabled: false,
-			availability_days: 30
+			availability_days: 30,
+			key_check: false
 		},
 		{
 			join_mode: { label: t('tokens.enrollment_mode'), format: modeName },
@@ -90,7 +106,8 @@
 			tag_picker: { label: t('settings.enrollment_tag_picker'), format: onOff },
 			scope: { label: t('settings.device_scope_title'), format: scopeName },
 			availability_enabled: { label: t('settings.availability_history_enable'), format: onOff },
-			availability_days: { label: t('settings.general.retention_label') }
+			availability_days: { label: t('settings.general.retention_label') },
+			key_check: { label: tf('settings.server_key.require_label', 'Require the server key'), format: onOff }
 		}
 	);
 	$effect(() => draft.track());
@@ -99,6 +116,9 @@
 	let loadError = $state('');
 	let pendingCount = $state(0);
 	let sources = $state.raw<SettingSources>({});
+	/** The check as the server has it: the hint shows while it is off */
+	let keyCheck = $state.raw<ServerKeyCheck | null>(null);
+	let turningOn = $state(false);
 
 	const v = $derived(draft.values);
 	const daysProblem = $derived(
@@ -107,10 +127,11 @@
 
 	async function loadForm() {
 		try {
-			const [enrollment, scope, availability] = await Promise.all([
+			const [enrollment, scope, availability, check] = await Promise.all([
 				getEnrollment(),
 				getDeviceScope(),
 				getAvailabilityHistory(),
+				getServerKeyCheck(),
 				getSettingSources()
 					.then((s) => (sources = s))
 					.catch(() => (sources = {}))
@@ -123,8 +144,10 @@
 				tag_picker: enrollment.tag_picker !== false,
 				scope,
 				availability_enabled: availability.enabled === true,
-				availability_days: Number(availability.retention_days) || 30
+				availability_days: Number(availability.retention_days) || 30,
+				key_check: check.enforced
 			});
+			keyCheck = check;
 			loadError = '';
 			loaded = true;
 		} catch (err) {
@@ -136,6 +159,7 @@
 	async function savePart(part: Part, values: Values) {
 		if (part === 'approvals')
 			await saveEnrollment({ rich_approve: values.rich_approve, tag_picker: values.tag_picker });
+		else if (part === 'keycheck') keyCheck = await saveServerKeyCheck(values.key_check);
 		else if (part === 'scope') await saveDeviceScope(values.scope);
 		else await saveAvailabilityHistory(values.availability_enabled, Number(values.availability_days));
 	}
@@ -176,11 +200,27 @@
 		if (canConfig) void loadForm();
 	});
 
+	/** The hint's button: turns the check on at once */
+	async function requireKey() {
+		if (turningOn) return;
+		turningOn = true;
+		try {
+			await saveServerKeyCheck(true);
+			toast.success(tf('settings.server_key.turned_on', 'Devices now need the server key to connect.'));
+			await loadForm();
+		} catch (err) {
+			toast.error(errText(err));
+		} finally {
+			turningOn = false;
+		}
+	}
+
 	const modeInfo = $derived(sourceInfo(sources['enrollment.mode']));
 
 	const sections = $derived([
 		{ id: 'joining-mode-section', label: t('tokens.enrollment_mode') },
 		{ id: 'enrollment-settings-section', label: title('approvals') },
+		{ id: 'server-key-check-section', label: title('keycheck') },
 		{ id: 'device-scope-settings-panel', label: t('settings.device_scope_title') },
 		{ id: 'availability-history-settings-panel', label: t('settings.availability_history_title') }
 	]);
@@ -272,6 +312,56 @@
 								'settings.joining.tags_needs_form',
 								'Has no effect while the full approval form is off: Approve then asks for no tags.'
 							)}
+				/>
+			</SettingsGroup>
+
+			<SettingsGroup
+				id="server-key-check-section"
+				title={title('keycheck')}
+				description={tf(
+					'settings.server_key.note',
+					"Whether devices need this server's key to connect, as on a RustDesk server."
+				)}
+				consequence={tf(
+					'settings.server_key.effect',
+					'Applies to the next connection. Sessions that are open stay.'
+				)}
+			>
+				{#snippet note()}
+					{#if keyCheck && !keyCheck.enforced}
+						<Notice id="server-key-check-hint">
+							<p class="key-hint">
+								<span
+									>{tf(
+										'settings.server_key.off_hint',
+										"Devices without this server's key can still connect."
+									)}
+									{#if keyCheck.counting_since}{tf(
+											'settings.server_key.off_count',
+											'Devices that connected without it since {since}: {count}.',
+											{
+												since: formatDate(keyCheck.counting_since),
+												count: keyCheck.devices_without_key
+											}
+										)}{/if}</span
+								>
+								<Button size="sm" busy={turningOn} onclick={requireKey}
+									>{tf('settings.server_key.turn_on', 'Require the key')}</Button
+								>
+							</p>
+						</Notice>
+					{/if}
+				{/snippet}
+				<SettingRow
+					id="server-key-check"
+					label={tf('settings.server_key.require_label', 'Require the server key')}
+					help={tf(
+						'settings.server_key.require_help',
+						"Devices without this server's key can't connect. Devices set up with an invite link or Client setup have the key."
+					)}
+					checked={v.key_check}
+					onchange={(on) => draft.set('key_check', on)}
+					changed={draft.isChanged('key_check')}
 				/>
 			</SettingsGroup>
 
@@ -388,6 +478,13 @@
 	:global(.show-when.setting-rows-when) {
 		gap: 0;
 		margin-bottom: 0;
+	}
+	.key-hint {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
 	}
 	.group-line {
 		margin: 0;

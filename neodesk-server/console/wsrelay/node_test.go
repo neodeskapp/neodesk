@@ -103,12 +103,19 @@ func (c *fakeClock) Advance(d time.Duration) {
 }
 
 // oraclePermission is the permission lookup of the oracle: admin and
-// operator have device.connect, "throw" makes the lookup fail.
+// operator have device.connect, admin and shellop device.shell, "throw"
+// makes the lookup fail.
 func oraclePermission(_ context.Context, role, permission string) (bool, error) {
 	if role == "throw" {
 		return false, fmt.Errorf("lookup failed")
 	}
-	return permission == "device.connect" && (role == "admin" || role == "operator"), nil
+	switch permission {
+	case "device.connect":
+		return role == "admin" || role == "operator", nil
+	case "device.shell":
+		return role == "admin" || role == "shellop", nil
+	}
+	return false, nil
 }
 
 type relayRecording struct {

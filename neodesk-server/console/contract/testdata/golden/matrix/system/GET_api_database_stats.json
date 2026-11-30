@@ -202,6 +202,10 @@
       },
       {
        "count": 0,
+       "name": "audit_chain"
+      },
+      {
+       "count": 0,
        "name": "audit_connections"
       },
       {
@@ -254,6 +258,10 @@
       },
       {
        "count": 0,
+       "name": "channel_rule_targets"
+      },
+      {
+       "count": 0,
        "name": "chat_canned"
       },
       {
@@ -302,6 +310,10 @@
       },
       {
        "count": 0,
+       "name": "custom_roles"
+      },
+      {
+       "count": 0,
        "name": "device_connection_mode_commands"
       },
       {
@@ -331,6 +343,14 @@
       {
        "count": 0,
        "name": "device_inventory"
+      },
+      {
+       "count": 0,
+       "name": "device_password_policies"
+      },
+      {
+       "count": 0,
+       "name": "device_passwords"
       },
       {
        "count": 0,
@@ -406,6 +426,10 @@
       },
       {
        "count": 0,
+       "name": "headless_devices"
+      },
+      {
+       "count": 0,
        "name": "help_requests"
       },
       {
@@ -414,11 +438,39 @@
       },
       {
        "count": 0,
+       "name": "integration_cursors"
+      },
+      {
+       "count": 0,
+       "name": "integration_deliveries"
+      },
+      {
+       "count": 0,
+       "name": "integration_events"
+      },
+      {
+       "count": 0,
+       "name": "integration_targets"
+      },
+      {
+       "count": 0,
        "name": "known_browsers"
       },
       {
        "count": 0,
        "name": "login_attempts"
+      },
+      {
+       "count": 0,
+       "name": "mailintake_mailboxes"
+      },
+      {
+       "count": 0,
+       "name": "mailintake_messages"
+      },
+      {
+       "count": 0,
+       "name": "mailintake_tickets"
       },
       {
        "count": 0,
@@ -470,6 +522,14 @@
       },
       {
        "count": 0,
+       "name": "passkey_credentials"
+      },
+      {
+       "count": 0,
+       "name": "passkey_user_handles"
+      },
+      {
+       "count": 0,
        "name": "password_links"
       },
       {
@@ -502,6 +562,18 @@
       },
       {
        "count": 0,
+       "name": "recording_pieces"
+      },
+      {
+       "count": 0,
+       "name": "recording_recordings"
+      },
+      {
+       "count": 0,
+       "name": "recording_rules"
+      },
+      {
+       "count": 0,
        "name": "relay_nodes"
       },
       {
@@ -523,6 +595,18 @@
       {
        "count": 0,
        "name": "saved_reports"
+      },
+      {
+       "count": 0,
+       "name": "scim_groups"
+      },
+      {
+       "count": 0,
+       "name": "scim_users"
+      },
+      {
+       "count": 0,
+       "name": "security_alert_items"
       },
       {
        "count": 0,

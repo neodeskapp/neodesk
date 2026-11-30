@@ -71,7 +71,7 @@ describe('groups by what a person does', () => {
 		for (const p of ['cdap.view', 'enrollment.approve', 'device.signin_manage'])
 			expect(PERMISSION_GROUPS.find((g) => g.permissions.includes(p))?.id).toBe('manage');
 		expect(PERMISSION_GROUPS.find((g) => g.permissions.includes('branding.edit'))?.id).toBe('server');
-		for (const p of ['user.security', 'user.impersonate'])
+		for (const p of ['user.security', 'user.impersonate', 'user.personal_data'])
 			expect(PERMISSION_GROUPS.find((g) => g.permissions.includes(p))?.id).toBe('people');
 		expect(PERMISSION_GROUPS.find((g) => g.permissions.includes('chat.teams_manage'))?.id).toBe('support');
 	});

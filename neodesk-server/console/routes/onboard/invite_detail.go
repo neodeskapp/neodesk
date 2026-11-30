@@ -23,8 +23,8 @@ type inviteDevice struct {
 	Online     bool   `json:"online"`
 	JoinedAt   string `json:"joined_at"`
 	// DeviceType is what the computer runs as its NeoDesk reports it:
-	// "neodesk-support" for the receiver app, "neodesk" for the full
-	// desktop app, "" until it says
+	// "neodesk-support" for the Companion, "neodesk" for NeoDesk
+	// Desktop, "" until it says
 	DeviceType string `json:"device_type"`
 }
 

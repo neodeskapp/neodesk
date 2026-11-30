@@ -23,6 +23,18 @@ async function permissions(page: Page): Promise<string[]> {
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** Whether the server shows its own branding (custom mode) or NeoDesk's */
+async function customBranding(page: Page): Promise<boolean> {
+	return page.evaluate(async () => {
+		const r = await fetch('/api/console/bootstrap', {
+			credentials: 'same-origin',
+			headers: { Accept: 'application/json' }
+		});
+		const boot = (await r.json()) as { branding: { mode?: string } };
+		return boot.branding.mode === 'custom';
+	});
+}
+
 for (const role of ROLES) {
 	test.describe(`settings as ${role}`, () => {
 		test.use({ role });
@@ -35,6 +47,8 @@ for (const role of ROLES) {
 			const perms = await permissions(page);
 			const config = perms.includes('server.config');
 			const branding = perms.includes('branding.edit');
+			// In NeoDesk mode the hoster's own branding is hidden on both tabs
+			const custom = await customBranding(page);
 
 			await expect(page.locator('#server-info')).toBeVisible();
 			await expect(page.locator('#public-server-id')).toHaveCount(config ? 1 : 0);
@@ -62,7 +76,10 @@ for (const role of ROLES) {
 			await expect(page.locator('#brand-name')).toHaveCount(0);
 			await expect(page.locator('#branding-profiles')).toHaveCount(branding ? 1 : 0);
 			await expect(page.locator('#branding-import-export')).toHaveCount(branding ? 1 : 0);
-			await expect(page.getByRole('button', { name: /Reset appearance/ })).toHaveCount(branding ? 1 : 0);
+			await expect(page.getByRole('button', { name: /Reset appearance/ })).toHaveCount(
+				branding && custom ? 1 : 0
+			);
+			await expect(page.locator('#appearance-mode-kept')).toHaveCount(custom ? 0 : 1);
 			await expectNoAxeViolations(page);
 
 			await page.goto(`${UI}/settings?tab=brand`);
@@ -70,7 +87,9 @@ for (const role of ROLES) {
 			const name = page.locator('#brand-name-control');
 			if (branding) await expect(name).toBeEnabled();
 			else await expect(name).toBeDisabled();
-			await expect(page.locator('#branding-login')).toBeVisible();
+			await expect(page.locator('#branding-mode')).toBeVisible();
+			if (custom) await expect(page.locator('#branding-login')).toBeVisible();
+			else await expect(page.locator('#branding-login')).toBeHidden();
 			await expect(page.locator('#client-app')).toHaveCount(branding ? 1 : 0);
 			await expect(page.locator('#branding-theme')).toHaveCount(0);
 			await expectNoAxeViolations(page);
@@ -169,6 +188,57 @@ test.describe('settings forms (super admin)', () => {
 			lost.push(...here.map((b) => `${tab}: ${b}`));
 		}
 		expect(lost, 'submit buttons that belong to no form').toEqual([]);
+	});
+});
+
+test.describe('the branding mode and back (admin)', () => {
+	test.use({ role: 'admin' });
+
+	// Chromium lost the box of the mode's row when a node inside it went away
+	// in the frame in which the custom groups were hidden: the row's "Changed,
+	// not saved" line after NeoDesk, your own branding and NeoDesk again. The
+	// row kept its place in the page and drew nothing until the next load.
+	// The groups are no children of the form's fieldset for that
+	// (BrandingTab.svelte). The saved mode is answered as NeoDesk for this
+	// page alone, so the test saves nothing.
+	test('the mode stays on the page when you pick your own branding and go back', async ({ page }) => {
+		await page.route('**/api/settings/branding', async (route) => {
+			if (route.request().method() !== 'GET') return route.fallback();
+			const answer = await route.fetch();
+			const body = (await answer.json()) as Record<string, unknown>;
+			await route.fulfill({ response: answer, json: { ...body, mode: 'neodesk' } });
+		});
+		await page.goto(`${UI}/settings?tab=brand`);
+		await expect(page.locator('.branding-form[aria-busy="false"]')).toBeVisible({ timeout: 20_000 });
+		test.skip(
+			await page.getByRole('radio', { name: 'NeoDesk', exact: true }).isDisabled(),
+			'needs branding.edit'
+		);
+		const neodesk = page.getByRole('radio', { name: 'NeoDesk', exact: true });
+		const own = page.getByRole('radio', { name: 'Your own branding', exact: true });
+		const row = page.locator('#branding-mode-choice');
+		await expect(neodesk).toBeChecked();
+		await expect(page.locator('#branding-identity')).toBeHidden();
+
+		for (let round = 0; round < 2; round++) {
+			await own.check();
+			await expect(page.locator('#branding-identity')).toBeVisible();
+			await expect(row).toContainText('Changed, not saved');
+			await neodesk.check();
+			await expect(page.locator('#branding-identity')).toBeHidden();
+			await expect(row).not.toContainText('Changed, not saved');
+			// The row is still laid out: it has a box, and its radios can be reached
+			await expect(row).toBeVisible();
+			await expect(own).toBeVisible();
+			const box = await row.boundingBox();
+			expect(box?.height ?? 0).toBeGreaterThan(40);
+		}
+		// Undo takes the same way back
+		await own.check();
+		await row.getByRole('button', { name: /^Undo change/ }).click();
+		await expect(neodesk).toBeChecked();
+		await expect(row).toBeVisible();
+		await expect(own).toBeVisible();
 	});
 });
 

@@ -15,12 +15,24 @@
   the server's accounts (S4); the browser's saved sign-ins fill the
   username. ?username= fills the username field (the user's page's
   "Copy sign-in link"); it only fills it.
+
+  Passkeys: "Sign in with a passkey" signs in without a user name or
+  password where the browser offers passkeys; in the second step a passkey
+  works next to the app's code (the server names what the account can
+  use); a role an admin requires a passkey of adds one before the sign-in
+  ends.
+
+  SAML: a button to the identity provider when it is on. While a super
+  admin has turned password sign-in off (A286), the password form is not
+  shown: single sign-on and passkeys sign in.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { setCsrfToken } from '#lib/api/client.ts';
 	import { saveLanguage } from '#lib/api/console.ts';
+	import { addPasskey, PasskeyCancelled, passkeysSupported, signInWithPasskey } from '#lib/api/passkeys.ts';
 	import { passwordResetAvailable } from '#lib/api/passwordlinks.ts';
+	import { getSamlStatus, samlStartUrl, type SamlStatus } from '#lib/api/saml.ts';
 	import {
 		changeRequiredPassword,
 		enableRequiredTotp,
@@ -32,7 +44,8 @@
 		verifyTotp,
 		type LoginPage,
 		type OidcStatus,
-		type RequiredTotpSetup
+		type RequiredTotpSetup,
+		type SignInResult
 	} from '#lib/api/signin.ts';
 	import { i18n, switchLanguage, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
@@ -81,7 +94,16 @@
 	const host = typeof location !== 'undefined' ? location.host : '';
 	const mode = $derived(compact ? 'classic' : page.branding.loginPromoMode);
 
-	let step = $state<'password' | 'totp' | 'change' | 'setup' | 'codes'>('password');
+	let step = $state<'password' | 'totp' | 'change' | 'setup' | 'passkey-setup' | 'codes'>('password');
+	/** The browser can use passkeys on this page */
+	const canPasskey = passkeysSupported();
+	/** What the account can give as its second factor; servers before passkeys name none */
+	let methods = $state<string[]>(['totp', 'recovery']);
+	const totpOffered = $derived(methods.includes('totp'));
+	const passkeyOffered = $derived(canPasskey && methods.includes('passkey'));
+	const recoveryOffered = $derived(methods.includes('recovery'));
+	/** The name of the passkey a role requires, added during the sign-in */
+	let passkeyName = $state('');
 	/** The new password an admin asked for, twice */
 	let newPassword = $state('');
 	let newAgain = $state('');
@@ -107,6 +129,9 @@
 	let error = $state('');
 	let missing = $state<'username' | 'password' | 'code' | null>(null);
 	let oidc = $state<OidcStatus | null>(null);
+	let saml = $state<SamlStatus | null>(null);
+	/** The password form works; servers before the switch say nothing: it does */
+	const passwordOn = $derived(saml?.password_signin !== false);
 	/** Off to the identity provider ("Prefer SSO"): the form is hidden meanwhile */
 	let leaving = $state(false);
 	/** The console can send mail, so Forgot password is offered */
@@ -139,6 +164,10 @@
 		const ctrl = new AbortController();
 		passwordResetAvailable(ctrl.signal).then(
 			(available) => (resetAvailable = available),
+			() => undefined
+		);
+		getSamlStatus(ctrl.signal).then(
+			(status) => (saml = status),
 			() => undefined
 		);
 		getOidcStatus(ctrl.signal)
@@ -184,22 +213,8 @@
 				clientFingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
-			if (res.totpRequired) {
-				busy = false;
-				await showTotp();
-				return;
-			}
-			if (res.passwordChangeRequired) {
-				busy = false;
-				showChange();
-				return;
-			}
-			if (res.totpSetupRequired) {
-				busy = false;
-				await showSetup();
-				return;
-			}
-			done(res.redirect);
+			busy = false;
+			await nextStep(res);
 		} catch (err) {
 			busy = false;
 			error = signInErrorText(err, 'auth.login_failed');
@@ -209,9 +224,88 @@
 		}
 	}
 
+	/** Goes on with what a step's answer asks for, or leaves the page when the sign-in is done */
+	async function nextStep(res: SignInResult) {
+		if (res.totpRequired) {
+			methods = res.methods ?? ['totp', 'recovery'];
+			await showTotp();
+		} else if (res.passwordChangeRequired) {
+			showChange();
+		} else if (res.passkeySetupRequired) {
+			showPasskeySetup();
+		} else if (res.totpSetupRequired) {
+			await showSetup();
+		} else {
+			done(res.redirect);
+		}
+	}
+
+	/** The passkey error worth a sentence; a closed browser dialog says that it was closed */
+	function passkeyError(err: unknown, fallbackKey: string): string {
+		if (err instanceof PasskeyCancelled) return t('auth.passkey_cancelled');
+		return signInErrorText(err, fallbackKey);
+	}
+
+	/** Signs in with a passkey: without a user name, or as the second step after the password */
+	async function usePasskey(second: boolean) {
+		if (busy) return;
+		error = '';
+		missing = null;
+		busy = true;
+		try {
+			const res = await signInWithPasskey({
+				...(second ? { step: 'second' as const } : {}),
+				clientFingerprint: fingerprint,
+				...(query.returnPath ? { return: query.returnPath } : {})
+			});
+			busy = false;
+			await nextStep({ ...res, totpRequired: false });
+		} catch (err) {
+			busy = false;
+			error = passkeyError(err, 'auth.passkey_not_accepted');
+		}
+	}
+
+	/** The account's role must sign in with a passkey: it adds one before the sign-in ends */
+	function showPasskeySetup() {
+		step = 'passkey-setup';
+		passkeyName = '';
+		error = '';
+		missing = null;
+	}
+
+	async function submitPasskeySetup(e: SubmitEvent) {
+		e.preventDefault();
+		if (busy) return;
+		error = '';
+		const name = passkeyName.trim() || t('account.passkey_default_name');
+		busy = true;
+		try {
+			const res = await addPasskey(name, {
+				anonymous: true,
+				...(query.returnPath ? { return: query.returnPath } : {})
+			});
+			busy = false;
+			if (res.recoveryCodes.length > 0) {
+				recoveryCodes = res.recoveryCodes;
+				afterCodes = res.redirect;
+				step = 'codes';
+				return;
+			}
+			done(res.redirect);
+		} catch (err) {
+			busy = false;
+			error = passkeyError(err, 'auth.passkey_not_accepted');
+		}
+	}
+
 	async function showTotp() {
 		step = 'totp';
-		useRecovery = false;
+		// Only recovery codes left to offer (a passkey this browser can't use): straight to them
+		useRecovery =
+			!methods.includes('totp') &&
+			!(canPasskey && methods.includes('passkey')) &&
+			methods.includes('recovery');
 		code = '';
 		recovery = '';
 		error = '';
@@ -248,11 +342,7 @@
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
 			busy = false;
-			if (res.totpSetupRequired) {
-				await showSetup();
-				return;
-			}
-			done(res.redirect);
+			await nextStep(res);
 		} catch (err) {
 			busy = false;
 			error = signInErrorText(err, 'auth.login_failed');
@@ -343,12 +433,8 @@
 				clientFingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
-			if (res.passwordChangeRequired) {
-				busy = false;
-				showChange();
-				return;
-			}
-			done(res.redirect);
+			busy = false;
+			await nextStep({ ...res, totpRequired: false });
 		} catch (err) {
 			busy = false;
 			error = signInErrorText(err, 'auth.totp_invalid_code');
@@ -432,7 +518,10 @@
 					{tf('auth.sso_redirecting', 'Opening the sign-in of your organisation…')}
 				</p>
 			{:else if step === 'password'}
-				<form class="login-form" novalidate onsubmit={submitPassword}>
+				{#if !passwordOn}
+					<Notice class="login-notice" message={t('auth.saml_password_signin_off')} />
+				{/if}
+				<form class="login-form" novalidate onsubmit={submitPassword} hidden={!passwordOn}>
 					<Field label={t('auth.username')} id="username">
 						{#snippet children(f)}
 							<Input
@@ -484,8 +573,27 @@
 					{/if}
 					<Button type="submit" variant="primary" block {busy}>{t('auth.login')}</Button>
 				</form>
-				{#if resetAvailable}
+				{#if resetAvailable && passwordOn}
 					<p class="login-forgot"><a href={link('/set-password')}>{t('auth.forgot_password')}</a></p>
+				{/if}
+				{#if canPasskey}
+					<div class="login-sso">
+						{#if passwordOn}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
+						<Button block icon="password" onclick={() => void usePasskey(false)}
+							>{t('auth.passkey_sign_in')}</Button
+						>
+					</div>
+				{/if}
+
+				{#if saml?.enabled}
+					<div class="login-sso">
+						{#if passwordOn || canPasskey}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
+						<Button href={samlStartUrl(query.returnPath)} block
+							>{saml.display_name
+								? t('auth.login_sso_with', { provider: saml.display_name })
+								: t('auth.login_sso')}</Button
+						>
+					</div>
 				{/if}
 
 				{#if !compact && oidc?.enabled}
@@ -573,6 +681,30 @@
 						>
 					</p>
 				</form>
+			{:else if step === 'passkey-setup'}
+				<form class="login-form" novalidate onsubmit={submitPasskeySetup}>
+					<div class="totp-header">
+						<h2 class="totp-title">{t('auth.passkey_setup_title')}</h2>
+						<p class="totp-subtitle">{t('auth.passkey_setup_required')}</p>
+					</div>
+					{#if canPasskey}
+						<Field label={t('account.passkey_name')} id="passkey-name" hint={t('account.passkey_name_hint')}>
+							{#snippet children(f)}
+								<Input {...f} maxlength={64} autocomplete="off" bind:value={passkeyName} />
+							{/snippet}
+						</Field>
+						<Button type="submit" variant="primary" block icon="password" {busy}
+							>{t('account.passkey_add')}</Button
+						>
+					{:else}
+						<Notice tone="warning" message={t('auth.passkey_unavailable')} />
+					{/if}
+					<p class="totp-links">
+						<Button variant="link" onclick={() => void backToPassword()}
+							>{t('auth.totp_back_to_login')}</Button
+						>
+					</p>
+				</form>
 			{:else if step === 'codes'}
 				<div class="login-form">
 					<Notice tone="warning" message={t('settings.totp_recovery_warning')} />
@@ -588,10 +720,26 @@
 					<div class="totp-header">
 						<h2 class="totp-title">{t('auth.totp_title')}</h2>
 						<p class="totp-subtitle" id="{uid}-totp-sub">
-							{t('auth.totp_subtitle')}
-							{tf('auth.totp_sixth_digit', 'Signs in as soon as you type the sixth digit.')}
+							{#if totpOffered}
+								{t('auth.totp_subtitle')}
+								{tf('auth.totp_sixth_digit', 'Signs in as soon as you type the sixth digit.')}
+							{:else}
+								{t('auth.passkey_second_subtitle')}
+							{/if}
 						</p>
 					</div>
+					{#if passkeyOffered && !useRecovery}
+						<Button
+							variant={totpOffered ? 'secondary' : 'primary'}
+							block
+							icon="password"
+							{busy}
+							onclick={() => void usePasskey(true)}>{t('auth.passkey_use')}</Button
+						>
+						{#if totpOffered}<p class="login-divider"><span>{t('auth.or')}</span></p>{/if}
+					{:else if methods.includes('passkey') && !canPasskey && !useRecovery}
+						<Notice tone="warning" message={t('auth.passkey_unavailable')} />
+					{/if}
 					{#if useRecovery}
 						<Field label={t('auth.totp_recovery_code')} id="recovery-code">
 							{#snippet children(f)}
@@ -608,7 +756,7 @@
 								/>
 							{/snippet}
 						</Field>
-					{:else}
+					{:else if totpOffered}
 						<Field label={t('auth.totp_code')} id="totp-code">
 							{#snippet children(f)}
 								<Input
@@ -625,11 +773,19 @@
 							{/snippet}
 						</Field>
 					{/if}
-					<Button type="submit" variant="primary" block {busy}>{t('auth.totp_verify')}</Button>
+					{#if useRecovery || totpOffered}
+						<Button type="submit" variant="primary" block {busy}>{t('auth.totp_verify')}</Button>
+					{/if}
 					<p class="totp-links">
-						<Button variant="link" onclick={() => void toggleRecovery()}
-							>{useRecovery ? t('auth.totp_use_code') : t('auth.totp_use_recovery')}</Button
-						>
+						{#if recoveryOffered || useRecovery}
+							<Button variant="link" onclick={() => void toggleRecovery()}
+								>{useRecovery
+									? totpOffered
+										? t('auth.totp_use_code')
+										: t('auth.passkey_use')
+									: t('auth.totp_use_recovery')}</Button
+							>
+						{/if}
 						<Button variant="link" onclick={() => void backToPassword()}
 							>{t('auth.totp_back_to_login')}</Button
 						>
@@ -679,6 +835,18 @@
 		display: flex;
 		min-height: calc(100vh - var(--powered-by-h, 0px));
 		min-height: calc(100dvh - var(--powered-by-h, 0px));
+	}
+	/* With the picture panel beside the form (PromoPanel shows from 900 px),
+	   the picture runs to the bottom of the window, and the "Powered by
+	   NeoDesk" badge the layout draws after this page sits under the form's
+	   column, not across both */
+	@media (min-width: 900px) {
+		.login-root > :global(.login-promo) {
+			margin-bottom: calc(-1 * var(--powered-by-h, 0px));
+		}
+		.login-root:has(> :global(.login-promo)) + :global(.powered-by-badge) {
+			margin-inline-start: 50%;
+		}
 	}
 	/* One column: the form in the middle of the page (a little above it), the
 	   language and version at the bottom, both on the same left edge */

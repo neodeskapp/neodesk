@@ -102,6 +102,22 @@ func (s *Server) handleConnectPasswordAnswer(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "salt_and_challenge_required"})
 		return
 	}
+	// The password the console set for the device comes first, for an
+	// account with Use device passwords (device_passwords.go)
+	if s.roleHolds(getRoleFromCtx(r), auth.PermDevicePasswordUse) {
+		q := loginQuestion{Salt: body.Salt, Challenge: body.Challenge}
+		answer, found, err := s.devicePasswordAnswer(r, peerID, q.Salt, q.Challenge, "browser")
+		if err != nil {
+			log.Printf("[device-password] connect answer for %s: %v", peerID, err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
+			return
+		}
+		if found {
+			w.Header().Set("Cache-Control", "no-store")
+			writeJSON(w, http.StatusOK, map[string]any{"password_set": true, "answer": base64.StdEncoding.EncodeToString(answer), "source": "device_password"})
+			return
+		}
+	}
 	plain, orgID, found, err := s.orgConnectPassword(r, peerID)
 	if err != nil {
 		log.Printf("[org] connect password answer for %s: %v", peerID, err)

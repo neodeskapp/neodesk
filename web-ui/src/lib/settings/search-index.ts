@@ -30,12 +30,20 @@ export type IndexRow = readonly [
 	label: string,
 	section: string,
 	hints: readonly string[],
-	need: '' | 'server.config' | 'branding.edit' | 'super_admin'
+	need: '' | 'server.config' | 'branding.edit' | 'recording.manage' | 'device.password_set' | 'super_admin'
 ];
 
-/** Roles and permissions: the role picker, the views and one row per permission */
+/** Roles and permissions: the role picker, New role, the views and one row per permission */
 const PERMISSION_ROWS: readonly IndexRow[] = [
 	['permissions', 'perm-role', 'permissions.pick_role', '', ['permissions.page_description'], 'super_admin'],
+	[
+		'permissions',
+		'perm-new-role',
+		'permissions.new_role_title',
+		'',
+		['permissions.start_copy_hint'],
+		'super_admin'
+	],
 	[
 		'permissions',
 		'perm-views',
@@ -508,7 +516,23 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['branding.identity_desc', 'branding.logo_desc'],
 		''
 	],
+	[
+		'brand',
+		'branding-mode-choice',
+		'branding.mode_title',
+		'',
+		['branding.mode_desc', 'branding.mode_custom_hint'],
+		''
+	],
 	['brand', 'brand-name', 'branding.app_name', 'settings.appearance.identity', [], ''],
+	[
+		'brand',
+		'brand-description',
+		'branding.description',
+		'settings.appearance.identity',
+		['branding.description_hint'],
+		''
+	],
 	[
 		'brand',
 		'branding-identity',
@@ -565,6 +589,24 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['branding.logo_image_url_hint'],
 		''
 	],
+	[
+		'brand',
+		'logo-dark',
+		'branding.logo_dark',
+		'settings.appearance.identity',
+		['branding.logo_dark_hint'],
+		''
+	],
+	['brand', 'brand-icon', 'branding.icon', 'settings.appearance.identity', ['branding.icon_hint'], ''],
+	[
+		'brand',
+		'mail-logo',
+		'branding.mail_logo',
+		'settings.appearance.identity',
+		['branding.mail_logo_hint'],
+		''
+	],
+	['brand', 'brand-accent', 'client_branding.accent_color', 'settings.appearance.identity', [], ''],
 	[
 		'branding',
 		'branding-fonts',
@@ -836,6 +878,22 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'joining',
+		'server-key-check-section',
+		'settings.server_key.title',
+		'',
+		['settings.server_key.note'],
+		'server.config'
+	],
+	[
+		'joining',
+		'server-key-check',
+		'settings.server_key.require_label',
+		'settings.server_key.title',
+		['settings.server_key.require_help'],
+		'server.config'
+	],
+	[
+		'joining',
 		'enrollment-mode',
 		'tokens.mode_open',
 		'tokens.enrollment_mode',
@@ -1018,6 +1076,22 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'settings.signin.single_session',
 		'settings.signin.console_title',
 		['settings.signin.single_session_hint'],
+		'server.config'
+	],
+	[
+		'auth',
+		'console-allow-from-section',
+		'settings.signin.allow_from_title',
+		'',
+		['settings.signin.allow_from_note', 'settings.signin.allow_from_effect'],
+		'server.config'
+	],
+	[
+		'auth',
+		'console-allow-from',
+		'settings.signin.allow_from',
+		'settings.signin.allow_from_title',
+		['settings.signin.allow_from_hint'],
 		'server.config'
 	],
 	[
@@ -1443,6 +1517,14 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['settings.email.support_url_hint'],
 		'server.config'
 	],
+	[
+		'email',
+		'email-mail-intake',
+		'mailintake.title',
+		'',
+		['mailintake.note', 'mailintake.how_ticket'],
+		'server.config'
+	],
 	['time', 'time-billing-timezone', 'settings.time.billing_timezone', '', [], 'server.config'],
 	// Your own time zone (Your account, Preferences) has the same label: it
 	// comes after the console's, so a search for the time zone lists that first
@@ -1509,14 +1591,6 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'brand',
-		'client-app-company',
-		'client_branding.company_name',
-		'settings.branding.client_app',
-		['client_branding.company_hint'],
-		'branding.edit'
-	],
-	[
-		'brand',
 		'client-app-support',
 		'client_branding.support_contact',
 		'settings.branding.client_app',
@@ -1531,22 +1605,6 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		'client_branding.website',
 		'settings.branding.client_app',
 		[],
-		'branding.edit'
-	],
-	[
-		'brand',
-		'client-app-accent',
-		'client_branding.accent_color',
-		'settings.branding.client_app',
-		['client_branding.accent_hint'],
-		'branding.edit'
-	],
-	[
-		'brand',
-		'client-app-logo',
-		'client_branding.logo',
-		'settings.branding.client_app',
-		['client_branding.logo_hint'],
 		'branding.edit'
 	],
 	// Rules > Policies: the settings of the organization picked on the page
@@ -1664,6 +1722,22 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 	],
 	[
 		'policies',
+		'pol-security-allow-shell',
+		'policies.allow_shell',
+		'policies.security_title',
+		['policies.help_allow_shell'],
+		''
+	],
+	[
+		'policies',
+		'pol-security-shell-login',
+		'policies.shell_login',
+		'policies.security_title',
+		['policies.help_shell_login'],
+		''
+	],
+	[
+		'policies',
 		'pol-network-block-direct-p2p',
 		'policies.block_direct_p2p',
 		'policies.network_title',
@@ -1702,37 +1776,326 @@ export const SEARCH_INDEX: readonly IndexRow[] = [
 		['policies.update_channel_hint'],
 		''
 	],
+	[
+		'recordings',
+		'rec-rules-section',
+		'recordings.rules_title',
+		'',
+		['recordings.rules_desc'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-rules-list',
+		'recordings.rules_list',
+		'recordings.rules_title',
+		['recordings.rules_desc'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-rule-add',
+		'recordings.add_rule',
+		'recordings.rules_title',
+		['recordings.add_rule_help'],
+		'recording.manage'
+	],
+	[
+		'recordings',
+		'rec-storage-section',
+		'recordings.storage_title',
+		'',
+		['recordings.storage_desc'],
+		'server.config'
+	],
+	['recordings', 'rec-usage', 'recordings.usage', 'recordings.storage_title', [], 'server.config'],
+	[
+		'recordings',
+		'rec-storage-kind',
+		'recordings.storage',
+		'recordings.storage_title',
+		['recordings.storage_s3'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-folder',
+		'recordings.folder',
+		'recordings.storage_title',
+		['recordings.folder_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-endpoint',
+		'recordings.s3_endpoint',
+		'recordings.storage_title',
+		['recordings.s3_endpoint_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-region',
+		'recordings.s3_region',
+		'recordings.storage_title',
+		['recordings.s3_region_help'],
+		'server.config'
+	],
+	['recordings', 'rec-s3-bucket', 'recordings.s3_bucket', 'recordings.storage_title', [], 'server.config'],
+	[
+		'recordings',
+		'rec-s3-prefix',
+		'recordings.s3_prefix',
+		'recordings.storage_title',
+		['recordings.s3_prefix_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-path-style',
+		'recordings.s3_path_style',
+		'recordings.storage_title',
+		['recordings.s3_path_style_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-access-key',
+		'recordings.s3_access_key',
+		'recordings.storage_title',
+		[],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-s3-secret',
+		'recordings.s3_secret',
+		'recordings.storage_title',
+		['recordings.s3_secret_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-encrypt',
+		'recordings.encrypt',
+		'recordings.storage_title',
+		['recordings.encrypt_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-cap',
+		'recordings.cap',
+		'recordings.storage_title',
+		['recordings.cap_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-warn',
+		'recordings.warn',
+		'recordings.storage_title',
+		['recordings.warn_help'],
+		'server.config'
+	],
+	[
+		'recordings',
+		'rec-check',
+		'recordings.check',
+		'recordings.storage_title',
+		['recordings.check_help'],
+		'server.config'
+	],
+	['account', 'passkeys', 'account.passkeys', '', ['account.passkeys_note'], ''],
+	[
+		'auth',
+		'passkey-signin',
+		'settings.passkey_signin',
+		'settings.signin.console_title',
+		['settings.passkey_signin_hint'],
+		'server.config'
+	],
+	[
+		'auth',
+		'passkey-required-roles',
+		'settings.passkey_roles',
+		'settings.signin.console_title',
+		['settings.passkey_roles_hint'],
+		'server.config'
+	],
+	// Rules > Policies: device passwords of the organization's computers
+	[
+		'policies',
+		'pol-device-password-generate',
+		'devices.device_password_policy_generate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_generate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-rotate-days',
+		'devices.device_password_policy_rotate',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_rotate_hint'],
+		'device.password_set'
+	],
+	[
+		'policies',
+		'pol-device-password-after-session',
+		'devices.device_password_policy_after_session',
+		'devices.device_password_org_title',
+		['devices.device_password_policy_after_session_hint'],
+		'device.password_set'
+	],
+	[
+		'sso',
+		'saml-form',
+		'settings.saml_title',
+		'',
+		['settings.saml_note', 'settings.saml_needs_https'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-console',
+		'settings.saml_console_title',
+		'settings.saml_title',
+		['settings.saml_console_note'],
+		'server.config'
+	],
+	['sso', 'saml-enabled', 'settings.saml_enabled', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-display-name',
+		'settings.saml_display_name',
+		'settings.saml_title',
+		['settings.saml_display_name_hint'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-metadata',
+		'settings.saml_metadata',
+		'settings.saml_title',
+		['settings.saml_metadata_url_hint', 'settings.saml_metadata_file'],
+		'server.config'
+	],
+	[
+		'sso',
+		'saml-attr-username',
+		'settings.saml_attr_username',
+		'settings.saml_title',
+		['settings.saml_attr_username_hint'],
+		'server.config'
+	],
+	['sso', 'saml-attr-email', 'settings.saml_attr_email', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-attr-name', 'settings.saml_attr_name', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-attr-groups', 'settings.saml_attr_groups', 'settings.saml_title', [], 'server.config'],
+	['sso', 'saml-default-role', 'settings.oidc_default_role', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-group-role-map',
+		'settings.oidc_group_role_map',
+		'settings.saml_title',
+		['settings.oidc_group_role_map_hint'],
+		'server.config'
+	],
+	['sso', 'saml-allow-signup', 'settings.saml_allow_signup', 'settings.saml_title', [], 'server.config'],
+	[
+		'sso',
+		'saml-test',
+		'settings.saml_test',
+		'settings.saml_title',
+		['settings.saml_test_none'],
+		'server.config'
+	],
+	[
+		'sso',
+		'password-signin',
+		'settings.saml_password_title',
+		'',
+		['settings.saml_password_note', 'settings.saml_password_way_back'],
+		'server.config'
+	],
+	['account', 'scim-provisioning', 'api_tokens.scim_title', '', ['api_tokens.scim_side_note'], ''],
+	['integrations', 'webhooks-section', 'webhooks.title', '', ['webhooks.description'], 'server.config'],
+	[
+		'integrations',
+		'webhooks-add',
+		'webhooks.add',
+		'webhooks.title',
+		['webhooks.sheet_desc'],
+		'server.config'
+	],
+	['integrations', 'channels-section', 'channels.ui.title', '', ['channels.ui.description'], 'server.config'],
+	[
+		'integrations',
+		'channels-add',
+		'channels.ui.add',
+		'channels.ui.title',
+		['channels.ui.sheet_desc'],
+		'server.config'
+	],
+	[
+		'audit-forwarding',
+		'audit-retention',
+		'auditforward.retention_label',
+		'auditforward.retention_title',
+		['auditforward.retention_note'],
+		'server.config'
+	],
+	[
+		'audit-forwarding',
+		'audit-chain',
+		'auditforward.chain_check',
+		'auditforward.chain_title',
+		['auditforward.chain_note'],
+		'server.config'
+	],
+	[
+		'audit-forwarding',
+		'siem-targets',
+		'auditforward.targets_title',
+		'',
+		['auditforward.targets_note'],
+		'server.config'
+	],
 	...PERMISSION_ROWS
 ];
 
 /** Space-separated element ids per tab or page, for #<id> links into another one */
 export const TAB_IDS: Readonly<Record<string, string>> = {
+	'audit-forwarding': 'audit-chain audit-retention audit-retention-days siem-targets',
 	account:
-		'api-tokens confirm-password current-password email email-new new-password password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
+		'api-tokens confirm-password current-password email email-new new-password passkey-new-name passkey-password passkeys scim-provisioning password password-requirements preferences preferences-accessibility preferences-language preferences-theme preferences-time-zone preferences-time-zone-control profile profile-picture profile-status profile-status-control req-length security-events sessions two-factor',
 	general:
 		'conn-allow-shared-nat-initiator conn-logged-in-only-initiator conn-mode-p2p conn-mode-relay conn-operator-only-outbound conn-p2p-fallback-ms conn-same-nat-relay connection-diagram connection-diagram-title connection-mode connection-mode-advanced connection-mode-effect connection-mode-fields connection-mode-form connection-mode-info connection-mode-section connection-mode-source connection-mode-title db-path general-form general-save go-server-version metrics-auth metrics-console metrics-db metrics-docs metrics-enabled metrics-endpoints metrics-events metrics-http metrics-http-buckets metrics-ip-allowlist metrics-jobs metrics-listen metrics-public metrics-relay metrics-rendezvous metrics-runtime metrics-settings metrics-token public-api-url public-endpoints public-endpoints-form public-endpoints-title public-relay-server public-server-id server-info server-info-title uptime',
-	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',
+	auth: 'client-sessions-expiry-days client-sessions-form client-sessions-max-days client-sessions-max-group client-sessions-settings-section client-sessions-sliding console-allow-from console-allow-from-section console-sessions-form console-signin-section for-everyone-title impersonation-mail inactive-accounts inactive-accounts-days inactive-accounts-days-group passkey-required-roles passkey-role-global_admin passkey-role-guest_issuer passkey-role-operator passkey-role-server_admin passkey-role-super_admin passkey-role-viewer passkey-signin require-two-factor security-notice-email_changed security-notice-new_signin security-notice-password_changed security-notice-two_factor_changed security-notices single-session two-factor-policy-form',
 	ldap: 'auth-panel-ldap ldap-advanced ldap-allow-signup ldap-attrs ldap-base-dn ldap-bind ldap-bind-dn ldap-bind-password ldap-bind-search-fields ldap-config-fields ldap-conn-timeout ldap-connection ldap-default-role ldap-direct-bind ldap-direct-bind-dn ldap-direct-bind-fields ldap-enabled ldap-form ldap-group-attr-name ldap-group-base-dn ldap-group-filter ldap-group-role-map ldap-groups ldap-host ldap-port ldap-skip-tls-verify ldap-start-tls ldap-test-btn ldap-test-result ldap-use-tls ldap-user-attr-email ldap-user-attr-id ldap-user-attr-name ldap-user-filter',
-	sso: 'auth-panel-oidc oidc-accounts oidc-advanced oidc-allow-signup oidc-allowed-private-cidrs oidc-authorization-url oidc-auto-discovery oidc-claim-email oidc-claim-groups oidc-claim-name oidc-claim-username oidc-claims oidc-client-id oidc-client-secret oidc-config-fields oidc-default-role oidc-display-name oidc-enabled oidc-form oidc-group-role-map oidc-issuer-url oidc-manual-endpoints oidc-panel-url oidc-prefer-sso oidc-provider oidc-redirect-url oidc-redirect-url-warning oidc-roles oidc-scopes oidc-test-btn oidc-test-result oidc-token-url oidc-use-pkce oidc-userinfo-url',
+	sso: 'auth-panel-oidc oidc-accounts oidc-advanced oidc-allow-signup oidc-allowed-private-cidrs oidc-authorization-url oidc-auto-discovery oidc-claim-email oidc-claim-groups oidc-claim-name oidc-claim-username oidc-claims oidc-client-id oidc-client-secret oidc-config-fields oidc-default-role oidc-display-name oidc-enabled oidc-form oidc-group-role-map oidc-issuer-url oidc-manual-endpoints oidc-panel-url oidc-prefer-sso oidc-provider oidc-redirect-url oidc-redirect-url-warning oidc-roles oidc-scopes oidc-test-btn oidc-test-result oidc-token-url oidc-use-pkce oidc-userinfo-url password-signin saml-allow-signup saml-attr-email saml-attr-groups saml-attr-name saml-attr-username saml-attributes saml-console saml-default-role saml-display-name saml-enabled saml-form saml-group-role-map saml-metadata saml-roles saml-test',
 	joining:
-		'availability-history-enabled availability-history-form availability-history-retention availability-history-settings-panel availability-retention-group availability-title device-scope device-scope-form device-scope-open device-scope-restricted device-scope-settings-panel device-scope-title device-scope-warning enrollment-mode enrollment-pending-hint enrollment-rich-approve enrollment-settings-section enrollment-tag-picker joining-mode-section joining-mode-title',
+		'availability-history-enabled availability-history-form availability-history-retention availability-history-settings-panel availability-retention-group availability-title device-scope device-scope-form device-scope-open device-scope-restricted device-scope-settings-panel device-scope-title device-scope-warning enrollment-mode enrollment-pending-hint enrollment-rich-approve enrollment-settings-section enrollment-tag-picker joining-mode-section joining-mode-title server-key-check server-key-check-hint server-key-check-section',
 	branding:
 		'bg-blur bg-blur-value bg-color bg-color-panel bg-color-picker bg-effects-group bg-file-name bg-gradient bg-gradient-panel bg-image-file bg-image-library bg-image-panel bg-image-url bg-overlay bg-overlay-group bg-overlay-value bg-size bg-upload-status branding-background branding-background-title branding-builtin-themes branding-colors-title branding-css branding-css-title branding-custom-colors branding-danger-title branding-export-btn branding-fonts branding-fonts-title branding-form branding-ie-status branding-ie-title branding-import-export branding-import-input branding-profile-apply-btn branding-profile-delete-btn branding-profile-duplicate-btn branding-profile-menu branding-profile-new-btn branding-profile-save-btn branding-profile-select branding-profile-status branding-profiles branding-profiles-title branding-readability-alert branding-readability-text branding-reset-btn branding-revert-btn branding-save-btn branding-theme branding-theme-apply branding-theme-gallery branding-theme-select branding-theme-title branding-toc color-accentBlue color-accentGreen color-accentPurple color-accentRed color-accentYellow color-bgElevated color-bgPrimary color-bgSecondary color-bgTertiary color-borderPrimary color-borderSecondary color-textPrimary color-textSecondary custom-css font-body-clear font-body-current font-body-dropdown font-body-search font-body-slot font-body-value font-heading-clear font-heading-current font-heading-dropdown font-heading-search font-heading-slot font-heading-value font-local-count font-local-info font-local-list font-source-google font-source-label font-source-local font-source-upload font-upload-file font-upload-name theme-mode-selector',
 	brand:
-		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-name branding-agent branding-agent-title branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-viewer branding-viewer-title cb-contact-title cb-look-title client-app client-app-accent client-app-company client-app-email client-app-logo client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
+		'agent-bg-color agent-bg-color-panel agent-bg-color-picker agent-bg-file-name agent-bg-gradient agent-bg-gradient-panel agent-bg-image-file agent-bg-image-panel agent-bg-image-url agent-bg-upload-status agent-show-powered brand-accent brand-accent-client brand-description brand-icon brand-name brand-name-client branding-agent branding-agent-title branding-custom branding-footer branding-footer-title branding-identity branding-identity-title branding-login branding-login-title branding-mode branding-mode-choice branding-mode-kept branding-viewer branding-viewer-title cb-contact-title client-app client-app-email client-app-phone client-app-support client-app-title client-app-website footer-text login-bg-color login-bg-color-panel login-bg-color-picker login-bg-config login-bg-file-name login-bg-gradient login-bg-gradient-panel login-bg-image-file login-bg-image-panel login-bg-image-url login-bg-overlay login-bg-overlay-group login-bg-overlay-value login-bg-upload-status login-promo-mode-selector login-slides-add login-slides-list login-slides-max-hint login-slides-panel login-slides-restore login-subtitle login-title logo-client-unfit logo-dark logo-dark-panel logo-file-name logo-icon-name logo-icon-panel logo-image-file logo-image-panel logo-image-url logo-svg-input logo-svg-panel logo-text-accent logo-text-input logo-text-panel mail-logo rdclient-bg-color rdclient-bg-color-panel rdclient-bg-color-picker rdclient-bg-file-name rdclient-bg-gradient rdclient-bg-gradient-panel rdclient-bg-image-file rdclient-bg-image-panel rdclient-bg-image-url rdclient-bg-overlay rdclient-bg-overlay-group rdclient-bg-overlay-value rdclient-bg-size rdclient-bg-upload-status show-powered',
 	email:
-		'email-from-name email-identity email-identity-save email-organisation email-preview-kind email-preview-lang email-preview-send email-previews email-smtp-alert email-smtp-auth email-smtp-auth-fields email-smtp-form email-smtp-from email-smtp-host email-smtp-pass email-smtp-port email-smtp-save-btn email-smtp-secure email-smtp-user email-support-email email-support-url email-title email-unsubscribed',
+		'email-from-name email-identity email-identity-save email-mail-intake email-mail-intake-add email-organisation email-preview-kind email-preview-lang email-preview-send email-previews email-smtp-alert email-smtp-auth email-smtp-auth-fields email-smtp-form email-smtp-from email-smtp-host email-smtp-pass email-smtp-port email-smtp-save-btn email-smtp-secure email-smtp-user email-support-email email-support-url email-title email-unsubscribed',
 	time: 'time-billing-month-hint time-billing-timezone time-billing-timezone-custom time-check-status time-clock-advanced time-clock-detail time-clock-last-error time-clock-max-skew time-clock-ntp-server time-clock-ntp-servers time-clock-offset time-clock-os-sync time-clock-require-sync time-clock-settings-form time-clock-trust-os time-custom-zone time-detect-timezone-btn time-ntp time-ntp-title time-save-clock-settings-btn time-side-title time-timesync-check-btn time-zone time-zone-now time-zone-title',
 	meshcentral:
 		'mesh-agents-online mesh-body mesh-cert-banner mesh-cert-state mesh-copy-server-id mesh-download-msh mesh-group-add mesh-groups-form mesh-groups-list mesh-groups-status mesh-groups-title mesh-install mesh-msh-name mesh-recordings mesh-recordings-table mesh-server-id mesh-settings-panel mesh-state mesh-status-enabled mesh-title',
 	quicksupport:
 		'qs-companion-offer qs-companion-section qs-feedback-add qs-feedback-enabled qs-feedback-questions qs-feedback-section',
 	policies:
-		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-update-auto-update pol-update-channel',
+		'pol-connection-idle-lock-timeout pol-connection-max-session-duration pol-connection-mode pol-connection-wallpaper pol-device-password-after-session pol-device-password-generate pol-device-password-rotate-days pol-features-allow-audio pol-features-allow-clipboard pol-features-allow-file-transfer pol-features-allow-recording pol-network-allowed-relay-servers pol-network-block-direct-p2p pol-network-ip-allowlist pol-security-allow-shell pol-security-allow-uninstall pol-security-allowed-operators pol-security-password-max-age-days pol-security-password-min-length pol-security-password-require-special pol-security-require-2fa pol-security-shell-login pol-update-auto-update pol-update-channel',
 	'server-backups':
 		'backup-contents-title backup-create backup-create-title backup-danger backup-download-btn backup-download-status backup-part-env backup-part-server_keys backup-prune-now backup-restore backup-restore-title backup-retention-all backup-retention-count backup-retention-input backup-retention-save backup-side-title backup-smb-domain backup-smb-host backup-smb-mount-path backup-smb-password backup-smb-share backup-smb-status backup-smb-test-btn backup-smb-username backup-stat-backend backup-stat-database backup-stat-env backup-stat-folders backup-stat-groups backup-stat-keys backup-stat-settings backup-stat-strategies backup-stat-uploads backup-stat-users backup-stats backup-summary restore-actions restore-database restore-env restore-file-hint restore-file-input restore-godb restore-json-note restore-options restore-options-hint restore-result restore-secrets restore-start-btn restore-status restore-uploads scheduled-backup-destination-type scheduled-backup-details scheduled-backup-enabled scheduled-backup-form scheduled-backup-interval scheduled-backup-panel scheduled-backup-path scheduled-backup-path-group scheduled-backup-retention scheduled-backup-run-btn scheduled-backup-smb-form scheduled-backup-smb-panel scheduled-backup-status scheduled-backup-test-btn scheduled-backup-time scheduled-backup-title smb-title update-backups-list update-backups-panel',
 	'server-updates':
 		'update-alerts update-available-heading update-backup-toggle update-changelog update-channel-active-badge update-channel-branch update-channel-development update-channel-docker-hint update-channel-effect update-channel-panel update-channel-select update-channel-stable update-channel-panel-title update-check-btn update-details-section update-docker-commands update-docker-desc update-docker-images update-docker-info update-docker-install-note update-files-summary update-install-blocked-hint update-install-btn update-local-version update-progress update-progress-fill update-progress-text update-rebuild-server-btn update-remote-version update-stale-detail update-stale-warning update-status-badge update-status-desc update-status-headline update-status-row updates-side-title',
+	recordings:
+		'rec-cap rec-check rec-encrypt rec-folder rec-rule-add rec-rules-list rec-rules-section rec-s3 rec-s3-access-key rec-s3-bucket rec-s3-endpoint rec-s3-path-style rec-s3-prefix rec-s3-region rec-s3-secret rec-storage-kind rec-storage-section rec-usage rec-warn',
+	integrations: 'channels-add channels-section integrations-notice webhooks-add webhooks-section',
 	permissions: PERMISSION_ROWS.map((r) => r[1]).join(' '),
 	'server-config-files':
 		'advanced-config-file-list advanced-config-meta advanced-config-path advanced-config-placeholder advanced-config-reload advanced-config-restart advanced-config-restart-hint advanced-config-save advanced-config-textarea advanced-config-toolbar advanced-files-label advanced-restart-desc advanced-restart-title advanced-config advanced-config-title advanced-restart-zone'

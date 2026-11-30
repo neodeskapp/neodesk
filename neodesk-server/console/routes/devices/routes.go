@@ -104,6 +104,9 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/devices/{id}/access-policy", h.deleteAccessPolicy, d.RequireAuth, d.RequireAdmin, d.RequirePermission("org.edit"))
 	r.Get("/api/devices/{id}/connect-password", h.connectPassword, d.RequireAuth, d.RequirePermission("device.connect"))
 	r.Post("/api/devices/{id}/connect-password/answer", h.connectPasswordAnswer, d.RequireAuth, d.RequirePermission("device.connect"))
+	// The shell of a device without a desktop (shell.go, A283)
+	r.Get("/api/devices/{id}/shell", h.shellStatus, d.RequireAuth, view)
+	r.Put("/api/devices/{id}/shell-user", h.setShellUser, d.RequireAuth, edit)
 
 	// Saved sign-in (signin.go): the handlers check the permissions, and the
 	// writes and the use the scope, so their refusals reach the audit log
@@ -112,6 +115,17 @@ func Register(d *kit.Deps) {
 	r.Patch("/api/devices/{id}/signin", h.signinChange, d.RequireAuth)
 	r.Delete("/api/devices/{id}/signin", h.signinClear, d.RequireAuth)
 	r.Post("/api/devices/{id}/signin/use", h.signinUseAnswer, d.RequireAuth)
+
+	// Device passwords set from the console (devicepassword.go): the
+	// handlers check the permissions, and the writes and Show the scope,
+	// so their refusals reach the audit log
+	r.Get("/api/devices/{id}/password", h.devicePasswordStatus, d.RequireAuth)
+	r.Put("/api/devices/{id}/password", h.devicePasswordSet, d.RequireAuth)
+	r.Delete("/api/devices/{id}/password", h.devicePasswordRemove, d.RequireAuth)
+	r.Post("/api/devices/{id}/password/reveal", h.devicePasswordReveal, d.RequireAuth)
+	r.Post("/api/device-passwords/bulk", h.devicePasswordBulk, d.RequireAuth)
+	r.Get("/api/device-password-policies", h.devicePasswordPolicies, d.RequireAuth, d.RequirePermission("device.password_set"))
+	r.Put("/api/device-password-policies", h.devicePasswordPolicySet, d.RequireAuth, d.RequirePermission("device.password_set"))
 
 	// The agent's console tools: each asks its tool's permission and client
 	// feature (agentTools), and agentRequest asks them again
@@ -158,7 +172,7 @@ func (h *handlers) deviceInScope(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if signinPath(r) {
+		if signinPath(r) || devicePasswordPath(r) {
 			next.ServeHTTP(w, r)
 			return
 		}

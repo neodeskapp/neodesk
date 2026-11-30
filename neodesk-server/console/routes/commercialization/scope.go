@@ -326,7 +326,7 @@ func (h *handlers) reportInScope(pattern string) http.HandlerFunc {
 
 // ownSession reports whether a billing session is the caller's: its
 // operator_name (the console account the signal server recorded for a web
-// client or a signed-in desktop client) or its operator_id is the caller's
+// client or a signed-in NeoDesk Desktop) or its operator_id is the caller's
 // name. A session that names another account or none is not.
 func ownSession(r *http.Request, session *goapi.BillingSession) bool {
 	me := kit.User(r).Username
@@ -358,4 +358,36 @@ func withoutParameter(query, name string) string {
 		}
 	}
 	return strings.Join(kept, "&")
+}
+
+// sessionDetail answers one session with its device and the breakdown of
+// its billing (pauses, idle time left out, the rules that changed its
+// minutes). An account limited to some devices gets 403 for a session
+// of a device outside them.
+func (h *handlers) sessionDetail(w http.ResponseWriter, r *http.Request) {
+	apiPath := goapipath.PathOf(r, "/billing/sessions/{sessionId}")
+	plain := func(w http.ResponseWriter, r *http.Request) {
+		goapipath.ProxyToGo(h.api, w, r, http.MethodGet, apiPath)
+	}
+	scope, err := h.scope(r)
+	if err != nil {
+		h.log.Error("Billing device scope error:", err)
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
+		return
+	}
+	if _, err := apiPath(); err != nil || scope.Unlimited() {
+		plain(w, r)
+		return
+	}
+	session, err := h.api.GetBillingSession(r.Context(), r.PathValue("sessionId"))
+	if err != nil {
+		status, data := goapipath.FailureOf(err, "Go server unreachable")
+		goapipath.WriteJSON(w, r, status, data)
+		return
+	}
+	if session == nil || !scope.Has(session.DeviceID()) {
+		outOfScope(w, r)
+		return
+	}
+	plain(w, r)
 }

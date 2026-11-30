@@ -59,11 +59,22 @@ func TestResetPasswordCanTurnOffTwoFactor(t *testing.T) {
 		t.Fatal("a reset without --reset-two-factor turned two-factor sign-in off")
 	}
 
+	// The console's passkeys of the account go with it
+	if _, err := db.Exec(`CREATE TABLE passkey_credentials (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO passkey_credentials (user_id) SELECT id FROM users WHERE username = 'admin'`); err != nil {
+		t.Fatal(err)
+	}
 	status, out = run("--reset-two-factor", "admin")
 	if want := "Password updated and two-factor sign-in turned off for admin; its console sessions were signed out.\n"; status != 0 || out != want {
 		t.Fatalf("reset with --reset-two-factor: %d %q, want %q", status, out, want)
 	}
 	if enabled, secret, codes := twoFactor(); enabled || secret != "" || codes.Valid {
 		t.Fatalf("two-factor sign-in after --reset-two-factor: enabled %v, secret %q, codes %v", enabled, secret, codes)
+	}
+	var passkeys int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM passkey_credentials`).Scan(&passkeys); err != nil || passkeys != 0 {
+		t.Fatalf("%d passkeys left after --reset-two-factor: %v", passkeys, err)
 	}
 }

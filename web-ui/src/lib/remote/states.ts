@@ -88,7 +88,7 @@ export function stepText(id: StepId, name: string, transport: Transport): StepTe
 	}
 }
 
-/** Transport log lines to steps (RDClient, CDAP, mesh and the gateway all log in English) */
+/** Transport log lines to steps (RDSession, CDAP, mesh and the gateway all log in English) */
 export function stepFromLog(msg: unknown): StepId | null {
 	const m = String(msg ?? '').toLowerCase();
 	if (/login successful|no password required|video codec|streaming/.test(m)) return 'screen';
@@ -159,7 +159,7 @@ export interface CloseMeta {
 	closeReason?: string;
 	peerReason?: string;
 	cdapFallback?: boolean;
-	/** The client's close: a login waited for the device's answer (RDClientDisconnectInfo) */
+	/** The client's close: a login waited for the device's answer (RDSessionDisconnectInfo) */
 	loginUnanswered?: boolean;
 	/** Who closed: the device ('peer'), the relay, the client */
 	source?: string;

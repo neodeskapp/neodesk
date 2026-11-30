@@ -25,6 +25,10 @@ const (
 	providerLocal = "local"
 	providerLDAP  = "ldap"
 	providerOIDC  = "oidc"
+	providerSAML  = "saml"
+	// providerSCIM: made by SCIM provisioning (console/scim); SAML and
+	// OIDC sign it in as their own
+	providerSCIM = "scim"
 )
 
 // FailureUsernameCollision is the failure code of a sign-in whose password
@@ -50,6 +54,20 @@ const FailureAccountDisabled = "account_disabled"
 // for it.
 const FailureDirectoryTimeout = "directory_timeout"
 
+// FailurePasswordSignInOff is a password sign-in while a super admin has
+// turned password sign-in off for everyone (PasswordSignInOffKey, A286).
+// The password is not looked at.
+const FailurePasswordSignInOff = "password_signin_off"
+
+// PasswordSignInOffKey is the server_config key of that switch: "true"
+// turns password sign-in off. The server's command line turns it back on
+// (neodesk-server password-sign-in on).
+const PasswordSignInOffKey = "password_signin_off"
+
+// PasswordSignInOffMessage is the answer of the desktop client's and the
+// API's sign-ins while it is off.
+const PasswordSignInOffMessage = "Password sign-in is turned off on this server. Sign in with single sign-on or a passkey in the web console (Sign in with NeoDesk in the desktop app)."
+
 // rolePro marks accounts for the RustDesk desktop client only. They cannot
 // sign in to the console.
 const rolePro = "pro"
@@ -73,6 +91,10 @@ type User struct {
 	// password before it gets a session (an admin required it, or gave it
 	// a temporary password). It is not part of the JSON.
 	PasswordChangeRequired bool
+	// PasskeySetupRequired says the account's role must sign in with a
+	// passkey (PasskeyRequiredFor) and it has none: it adds one before it
+	// gets a session. It is not part of the JSON.
+	PasskeySetupRequired bool
 	// nullPartialToken adds "goPartialToken": null to the JSON. The answer
 	// for a local account with two-factor sign-in carries it, and sessions
 	// that wait for the second factor store it.
@@ -126,15 +148,15 @@ type Outcome struct {
 // IsFailure reports whether the outcome is a refusal with a code.
 func (o Outcome) IsFailure() bool { return o.Failure != "" }
 
-// normalizeAuthProvider returns "ldap", "oidc" or "local" for the provider
-// of an account or of the signal server's answer. Anything unknown is
-// "local".
+// normalizeAuthProvider returns "ldap", "oidc", "saml" or "local" for the
+// provider of an account or of the signal server's answer. Anything
+// unknown is "local".
 func normalizeAuthProvider(provider string) string {
 	if provider == "" {
 		return providerLocal
 	}
 	switch value := asciiLower(jsTrim(provider)); value {
-	case providerLDAP, providerOIDC:
+	case providerLDAP, providerOIDC, providerSAML, providerSCIM:
 		return value
 	}
 	return providerLocal
@@ -142,7 +164,7 @@ func normalizeAuthProvider(provider string) string {
 
 func isExternalAuthProvider(provider string) bool {
 	p := normalizeAuthProvider(provider)
-	return p == providerLDAP || p == providerOIDC
+	return p == providerLDAP || p == providerOIDC || p == providerSAML || p == providerSCIM
 }
 
 // goAccept is what the signal server answered to a sign-in it accepted.
@@ -395,6 +417,16 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 	if result == nil {
 		return Outcome{Failure: FailureProOnly}, nil
 	}
+	// A passkey is a second factor like the app (passkey.go), and a role
+	// that must use one adds one first
+	factors, err := s.secondFactorsOf(ctx, user)
+	if err != nil {
+		return Outcome{}, err
+	}
+	if factors.Passkeys > 0 {
+		result.TOTPRequired = true
+	}
+	result.PasskeySetupRequired = factors.PasskeyRequired && factors.Passkeys == 0
 	if normalizeAuthProvider(user.AuthProvider.String) == providerLocal {
 		policy, err := s.AccountPolicy(ctx, user.ID.V)
 		if err != nil {
@@ -408,10 +440,11 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 					return Outcome{}, err
 				}
 			}
-			result.TOTPSetupRequired = required
+			// The passkey the role asks for is the second factor then
+			result.TOTPSetupRequired = required && !result.PasskeySetupRequired
 		}
 	}
-	if !result.TOTPRequired && !result.TOTPSetupRequired && !result.PasswordChangeRequired {
+	if !result.TOTPRequired && !result.TOTPSetupRequired && !result.PasswordChangeRequired && !result.PasskeySetupRequired {
 		if err := touchLastLogin(ctx, s.db, user.ID.V); err != nil {
 			return Outcome{}, err
 		}
@@ -463,6 +496,11 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 // sign-in also when the request goes away: the account may exist there
 // already.
 func (s *Service) Authenticate(ctx context.Context, username, password string) (Outcome, error) {
+	if off, err := s.PasswordSignInOff(ctx); err != nil {
+		return Outcome{}, err
+	} else if off {
+		return Outcome{Failure: FailurePasswordSignInOff}, nil
+	}
 	outcome, err := s.authenticate(ctx, username, password)
 	if err == nil {
 		s.countSignIn(outcome)
@@ -505,7 +543,7 @@ func (s *Service) authenticate(ctx context.Context, username, password string) (
 	}
 
 	switch normalizeAuthProvider(user.AuthProvider.String) {
-	case providerOIDC:
+	case providerOIDC, providerSAML, providerSCIM:
 		s.log.Info(fmt.Sprintf("[AUTH] Login failed: '%s' is an SSO account (password login not allowed)", logName(username)))
 		return Outcome{}, nil
 	case providerLDAP:

@@ -1,4 +1,4 @@
-// Package remote holds the data the web remote client asks for
+// Package remote holds the data the Viewer asks for
 // (routes/remote.routes.js of the old console): the sign-in and guest
 // pages' data, the remote dashboard's check, everything the viewer needs
 // for one device, the old addresses that redirect, and the remote

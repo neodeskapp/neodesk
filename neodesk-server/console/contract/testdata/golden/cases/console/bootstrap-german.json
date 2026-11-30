@@ -398,6 +398,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -599,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=82819cf4cac91097"
+      "stringsUrl": "/api/console/strings/de?v=3802fa7d37551780"
      },
      "nav": [
       {
@@ -726,7 +727,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit-Protokoll"
         },
@@ -1270,6 +1271,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -1471,7 +1473,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=82819cf4cac91097"
+      "stringsUrl": "/api/console/strings/de?v=3802fa7d37551780"
      },
      "nav": [
       {
@@ -1655,7 +1657,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit-Protokoll"
         },
@@ -2232,6 +2234,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -2433,7 +2436,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=82819cf4cac91097"
+      "stringsUrl": "/api/console/strings/de?v=3802fa7d37551780"
      },
      "nav": [
       {
@@ -2637,7 +2640,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit-Protokoll"
         },
@@ -2660,6 +2663,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App-Nutzung"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
         },
         {
          "core": true,
@@ -2744,6 +2757,16 @@
          "keywords": "branding brand logo name sign-in page download page client app white label",
          "page": "settings:brand",
          "text": "Branding"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
         }
        ],
        "text": "Einstellungen"
@@ -2845,7 +2868,11 @@
       "mesh.terminal",
       "mesh.power",
       "mesh.files",
-      "user.security"
+      "user.security",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
@@ -3255,6 +3282,7 @@
       "appName": "NeoDesk",
       "canHidePoweredBy": false,
       "footerText": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
@@ -3456,7 +3484,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=82819cf4cac91097"
+      "stringsUrl": "/api/console/strings/de?v=3802fa7d37551780"
      },
      "nav": [
       {
@@ -3670,7 +3698,7 @@
          "external": false,
          "group": "",
          "href": "/security-audit",
-         "keywords": "audit log who banned events server events",
+         "keywords": "audit log who banned events server events forwarding siem syslog retention hash chain verify",
          "page": "security-audit",
          "text": "Audit-Protokoll"
         },
@@ -3693,6 +3721,16 @@
          "keywords": "app usage activity monitoring",
          "page": "activity",
          "text": "App-Nutzung"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/recordings",
+         "keywords": "recordings session recording video playback replay audit",
+         "page": "recordings",
+         "text": "Aufzeichnungen"
         },
         {
          "core": true,
@@ -3960,6 +3998,26 @@
          "countId": null,
          "external": false,
          "group": "Konsole",
+         "href": "/settings?tab=recordings",
+         "keywords": "recordings recording storage s3 retention encryption rules",
+         "page": "settings:recordings",
+         "text": "Aufzeichnungen"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
+         "href": "/settings?tab=integrations",
+         "keywords": "integrations webhooks notification channels slack teams discord ntfy gotify pushover events",
+         "page": "settings:integrations",
+         "text": "Integrationen"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "Konsole",
          "href": "/languages",
          "keywords": "languages translations i18n",
          "page": "languages",
@@ -4082,7 +4140,16 @@
       "device.signin_use",
       "device.signin_manage",
       "user.security",
-      "user.impersonate"
+      "user.impersonate",
+      "user.personal_data",
+      "recording.view",
+      "recording.download",
+      "recording.delete",
+      "recording.manage",
+      "device.password_set",
+      "device.password_use",
+      "device.password_view",
+      "recording.hold"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

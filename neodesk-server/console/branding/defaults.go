@@ -89,7 +89,7 @@ var appearanceSections = []struct {
 	name string
 	keys []string
 }{
-	{"identity", []string{"appName", "appDescription", "logoType", "logoIcon", "logoSvg", "logoUrl", "logoText", "logoTextAccent", "faviconSvg"}},
+	{"identity", []string{"appName", "appDescription", "logoType", "logoIcon", "logoSvg", "logoUrl", "logoText", "logoTextAccent", "faviconSvg", "logoDarkUrl", "iconUrl", "mailLogoUrl"}},
 	{"typography", []string{"fontHeading", "fontBody"}},
 	{"palette", []string{"themeMode", "colors"}},
 	{"console", []string{"bgType", "bgColor", "bgGradient", "bgImageUrl", "bgBlur", "bgOverlay", "bgSize"}},
@@ -153,6 +153,14 @@ var defaultSettings = [][2]string{
 	{"rdclientBgImageUrl", ""},
 	{"rdclientBgOverlay", ""},
 	{"rdclientBgSize", "cover"},
+	// The pictures of a custom branding next to the logo, each an upload
+	// stored as the logo is (StoreLogo): the logo for dark backgrounds, the
+	// square icon (favicon) and the logo for mails. They are newer than the
+	// recordings of the Node console, which is why they come last and the
+	// oracle tests compare only the recorded settings (recordedOnly).
+	{"logoDarkUrl", ""},
+	{"iconUrl", ""},
+	{"mailLogoUrl", ""},
 }
 
 // isSetting reports whether key is one of the settings.

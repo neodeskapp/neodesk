@@ -36,6 +36,8 @@ export interface AskMap {
 	ban: { props: { device: DeviceLike }; result: string };
 	/** Delete one device: which kind of delete */
 	delete: { props: { device: DeviceLike }; result: { hard: boolean; revoke: boolean } };
+	/** The account a device without a desktop runs its shell as (A283) */
+	'shell-user': { props: { device: DeviceLike }; result: true };
 	/** Phone: open the web viewer anyway, or hand the ID to the RustDesk app */
 	'connect-choice': { props: { device: DeviceLike; app: boolean }; result: 'web' | 'app' };
 	'guest-link': {
@@ -92,6 +94,8 @@ export interface AskMap {
 		result: true;
 	};
 	'mesh-terminal': { props: { device: DeviceLike }; result: true };
+	/** Device password set from the console: the sheet saves on its own */
+	'device-password': { props: { device: DeviceLike }; result: true };
 	'port-relay': { props: { device: DeviceLike; udp: boolean }; result: true };
 	/** Pick a folder: its id, or 0 for no folder */
 	'move-folder': { props: { count: number; folders: Folder[]; current: number | null }; result: number };

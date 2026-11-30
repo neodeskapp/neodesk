@@ -171,6 +171,7 @@
 
 <SettingsGroup
 	id="email-identity"
+	class="mails-group"
 	title={t('settings.email.identity_title')}
 	description={t('settings.email.identity_note')}
 >
@@ -241,6 +242,7 @@
 
 <SettingsGroup
 	id="email-previews"
+	class="mails-group"
 	title={t('settings.email.previews_title')}
 	description={t('settings.email.previews_note')}
 >
@@ -300,6 +302,7 @@
 
 <SettingsGroup
 	id="email-unsubscribed"
+	class="mails-group"
 	title={t('settings.email.unsubscribed_title')}
 	description={t('settings.email.unsubscribed_note')}
 >
@@ -328,6 +331,10 @@
 </SettingsGroup>
 
 <style>
+	/* No setting rows in these groups: their content takes the rows' side padding, so it lines up with the headings */
+	:global(.mails-group > .group-rows) {
+		padding-inline: var(--row-pad-x);
+	}
 	.mails-form {
 		display: grid;
 		gap: var(--space-4);

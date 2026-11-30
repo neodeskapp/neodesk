@@ -459,6 +459,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	case passwordLoginTimeout:
 		writeDirectoryTimeout(w)
 		return
+	case passwordLoginOff:
+		writePasswordSignInOff(w)
+		return
 	case passwordLoginOIDC:
 		s.countFailedSignIn(clientIP, userKey)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "This account uses single sign-on. Please log in with your identity provider."})
@@ -479,6 +482,10 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.passwordChangeDue(user) {
 		writePasswordChangeDue(w)
+		return
+	}
+	if s.passkeyDue(user) {
+		writePasskeyDue(w)
 		return
 	}
 
@@ -1304,16 +1311,11 @@ func (s *Server) handleListAPIKeys(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
-// keyRoles are the roles an API key can be given.
-var keyRoles = []string{
-	auth.RoleSuperAdmin, auth.RoleAdmin, auth.RoleServerAdmin, auth.RoleGlobalAdmin,
-	auth.RoleOperator, auth.RoleViewer, auth.RolePro, auth.RoleGuestIssuer,
-}
-
 // givesSomeRole reports whether a caller of role may give at least one
-// role (auth.CanAssignRole).
+// role (auth.CanAssignRole). An API key can be given every role an account
+// can, the custom roles included.
 func givesSomeRole(role string) bool {
-	for _, target := range keyRoles {
+	for _, target := range auth.AssignableRoles() {
 		if auth.CanAssignRole(role, target) {
 			return true
 		}
@@ -1663,6 +1665,7 @@ func (s *Server) authMiddlewareStrict(next http.Handler) http.Handler {
 			path == "/api/audit/conn" && r.Method == http.MethodPost ||
 			path == "/api/audit/file" && r.Method == http.MethodPost ||
 			path == "/api/audit/alarm" && r.Method == http.MethodPost ||
+			path == "/api/billing/activity" && r.Method == http.MethodPost ||
 			path == "/api/org/login" ||
 			path == "/api/auth/oidc/status" || path == "/api/auth/oidc/authorize" || path == "/api/auth/oidc/callback" ||
 			path == "/api/auth/oidc/session" || path == "/api/auth/oidc/exchange" || path == "/api/auth/sso/status" ||

@@ -1,5 +1,5 @@
 /**
- * Feedback after quick support: the form the quick support app shows the
+ * Feedback after quick support: the form the Companion shows the
  * person once the session ended (server.config sets it up) and the answers
  * (device.connect, the quick support permission, reads them). The app's
  * side is in neodesk-server/console/routes/onboard/PROTOCOL.md.

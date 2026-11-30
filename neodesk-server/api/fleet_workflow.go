@@ -13,6 +13,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
 )
 
@@ -149,6 +150,17 @@ type wfAction struct {
 	delay    int
 }
 
+// wfNotice is a "Send alert" or "Send message" step a run reached: what
+// goes to the notification channels.
+type wfNotice struct {
+	alert    bool
+	step     string
+	message  string
+	severity string
+	channels []string
+	devices  []string
+}
+
 // wfPlan is what a workflow run would do: lines to show, problems that
 // stop it, and the tasks it makes.
 type wfPlan struct {
@@ -158,6 +170,7 @@ type wfPlan struct {
 	lines    []string
 	problems []string
 	actions  []*wfAction
+	notices  []wfNotice
 	byKey    map[string]*wfAction
 	seen     map[int64]bool
 	orgID    string
@@ -420,12 +433,48 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 		p.say(depth, "%s: the output of each device is kept with its task", label)
 		return devices, delay, false
 
-	case "result_alert":
-		p.say(depth, "%s: not run; alerts are not sent yet", label)
-		return devices, delay, false
-
-	case "action_message":
-		p.say(depth, "%s: not run; messages to the device's user are not sent yet", label)
+	case "result_alert", "action_message":
+		// Both go to the notification channels (Settings, Integrations):
+		// the ones picked in the step, or without a pick every channel
+		// that takes the workflows' alerts or messages.
+		notice := wfNotice{alert: n.Type == "result_alert", step: label, message: strings.TrimSpace(n.Config["message"]),
+			channels: wfChannelIDs(n.Config["channels"]), devices: devices}
+		what := "a message"
+		if notice.alert {
+			what = "an alert"
+			switch sev := strings.ToLower(strings.TrimSpace(n.Config["severity"])); sev {
+			case "info", "warning", "critical":
+				notice.severity = sev
+			case "":
+				notice.severity = "warning"
+			default:
+				p.problem(depth, "%s: the severity is info, warning or critical", label)
+				return nil, delay, true
+			}
+		}
+		if notice.message == "" {
+			if !notice.alert {
+				p.problem(depth, "%s: enter the message to send", label)
+				return nil, delay, true
+			}
+			notice.message = label
+		}
+		if len(notice.message) > 2000 {
+			p.problem(depth, "%s: the message has more than 2000 characters", label)
+			return nil, delay, true
+		}
+		p.notices = append(p.notices, notice)
+		to := "every notification channel that takes workflow " + map[bool]string{true: "alerts", false: "messages"}[notice.alert]
+		if len(notice.channels) == 1 {
+			to = "1 notification channel"
+		} else if len(notice.channels) > 1 {
+			to = fmt.Sprintf("%d notification channels", len(notice.channels))
+		}
+		if delay > 0 {
+			p.say(depth, "%s: sends %s to %s when the run starts (a wait before it delays tasks only)", label, what, to)
+		} else {
+			p.say(depth, "%s: sends %s to %s", label, what, to)
+		}
 		return devices, delay, false
 
 	case "result_chain":
@@ -583,6 +632,7 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		}
 		return strings.Join(p.lines, "\n"), ids, p.problems
 	}
+	s.sendWorkflowNotices(actor, wf, name, p)
 	fleet := s.db.Fleet()
 	for _, a := range p.actions {
 		task := &db.FleetTask{
@@ -610,6 +660,44 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		p.say(0, "Task #%d %q queued on %d devices; each runs it with its next check-in.", task.ID, a.name, queued)
 	}
 	return strings.Join(p.lines, "\n"), ids, nil
+}
+
+// wfChannelIDs reads the channels a step names: IDs separated by commas.
+func wfChannelIDs(raw string) []string {
+	var out []string
+	for _, id := range strings.Split(raw, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// sendWorkflowNotices publishes the "Send alert" and "Send message" steps
+// of a run on the event bus. The console's integrations deliver them to
+// the notification channels.
+func (s *Server) sendWorkflowNotices(actor string, wf *db.FleetWorkflow, name string, p *wfPlan) {
+	if s.eventBus == nil {
+		if len(p.notices) > 0 {
+			p.say(0, "Alerts and messages were not sent: this server has no notification channels.")
+		}
+		return
+	}
+	for _, n := range p.notices {
+		ty := events.EventWorkflowMessage
+		if n.alert {
+			ty = events.EventWorkflowAlert
+		}
+		id := ""
+		if wf.ID > 0 {
+			id = strconv.FormatInt(wf.ID, 10)
+		}
+		s.eventBus.Publish(events.Event{Type: ty, Data: map[string]string{
+			"workflow_id": id, "workflow": name, "step": n.step, "message": n.message, "severity": n.severity,
+			"devices": strings.Join(n.devices, ", "), "channels": strings.Join(n.channels, ","),
+			"org_id": p.orgID, "started_by": actor,
+		}})
+	}
 }
 
 // ── Routes ─────────────────────────────────────────────────────────────

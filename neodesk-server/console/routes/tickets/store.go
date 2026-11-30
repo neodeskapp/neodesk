@@ -41,13 +41,16 @@ type ticket struct {
 	// DeviceRead is when the computer last read the ticket, NULL while it
 	// has something new to read
 	DeviceRead store.Time `json:"-"`
+	// RequesterEmail is the address of the person who wrote in, for a
+	// ticket a mail opened (source "mail"); they get the ticket's mails
+	RequesterEmail store.NullString `json:"requester_email"`
 }
 
-const ticketColumns = "id, title, description, status, priority, category, device_id, created_by, assigned_to, sla_due_at, resolved_at, closed_at, created_at, updated_at, source, reporter, device_read_at"
+const ticketColumns = "id, title, description, status, priority, category, device_id, created_by, assigned_to, sla_due_at, resolved_at, closed_at, created_at, updated_at, source, reporter, device_read_at, requester_email"
 
 func (t *ticket) dest() []any {
 	return []any{&t.ID, &t.Title, &t.Description, &t.Status, &t.Priority, &t.Category, &t.DeviceID, &t.CreatedBy, &t.AssignedTo,
-		&t.SLADueAt, &t.ResolvedAt, &t.ClosedAt, &t.CreatedAt, &t.UpdatedAt, &t.Source, &t.Reporter, &t.DeviceRead}
+		&t.SLADueAt, &t.ResolvedAt, &t.ClosedAt, &t.CreatedAt, &t.UpdatedAt, &t.Source, &t.Reporter, &t.DeviceRead, &t.RequesterEmail}
 }
 
 // fromDevice reports whether the app on the computer opened the ticket.
@@ -57,6 +60,8 @@ func (t *ticket) fromDevice() bool { return t.Source == sourceDevice }
 const (
 	sourceStaff  = "staff"
 	sourceDevice = "device"
+	// sourceMail: a mail to a mailbox of the mail intake
+	sourceMail = "mail"
 )
 
 // id is the ticket's id as a statement parameter.
@@ -203,6 +208,8 @@ type newTicket struct {
 	Title, Description, Priority, Category, DeviceID, CreatedBy, AssignedTo, SLADueAt jsbind.Value
 	Source                                                                            string
 	Reporter                                                                          jsbind.Value
+	// RequesterEmail is the sender's address of a ticket from a mail
+	RequesterEmail jsbind.Value
 }
 
 // insertRow runs an INSERT and returns the new row's id as the old
@@ -237,6 +244,12 @@ func createTicket(ctx context.Context, db *store.DB, data newTicket) (jsbind.Cel
 			"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at, source, reporter, device_read_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "+store.NowSQL(db.Dialect())+")",
 			data.Title, data.Description, data.Priority, data.Category, data.DeviceID, data.CreatedBy, data.AssignedTo, data.SLADueAt,
 			jsbind.String(sourceDevice), data.Reporter.Or(jsbind.Null))
+	}
+	if data.Source == sourceMail {
+		return insertRow(ctx, db, "create ticket",
+			"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at, source, reporter, requester_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			data.Title, data.Description, data.Priority, data.Category, data.DeviceID, data.CreatedBy, data.AssignedTo, data.SLADueAt,
+			jsbind.String(sourceMail), data.Reporter.Or(jsbind.Null), data.RequesterEmail.Or(jsbind.Null))
 	}
 	return insertRow(ctx, db, "create ticket",
 		"INSERT INTO tickets (title, description, priority, category, device_id, created_by, assigned_to, sla_due_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -282,6 +295,32 @@ func updateTicket(ctx context.Context, db *store.DB, id jsbind.Value, changes []
 	return nil
 }
 
+// closedStatus reports whether a ticket with the status is done with:
+// resolved or closed.
+func closedStatus(status string) bool { return status == "resolved" || status == "closed" }
+
+// reopenTicket opens a resolved or closed ticket again: it sets the
+// status (open or in_progress), clears the times it was resolved and
+// closed, and moves its time of change. reopened is false when the ticket
+// is not resolved or closed (any more), and nothing changed then.
+func reopenTicket(ctx context.Context, db *store.DB, id jsbind.Value, status string) (reopened bool, err error) {
+	now := store.NowSQL(db.Dialect())
+	args, err := jsbind.Args(db.Dialect(), 2, jsbind.String(status), id)
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	res, err := db.Exec(ctx, "UPDATE tickets SET status = ?, resolved_at = NULL, closed_at = NULL, updated_at = "+now+
+		" WHERE id = ? AND status IN ('resolved', 'closed')", args...)
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("reopen ticket %s: %w", id.ToString(), err)
+	}
+	return n > 0, nil
+}
+
 // deleteTicket removes a ticket with its comments and attachment rows, in
 // three statements that are not one transaction.
 func deleteTicket(ctx context.Context, db *store.DB, id jsbind.Value) error {
@@ -309,9 +348,12 @@ type comment struct {
 	Body       string      `json:"body"`
 	IsInternal store.Bool  `json:"is_internal"`
 	CreatedAt  store.Time  `json:"created_at"`
-	// From is who wrote it: "staff" or "device"; last, after what the
-	// Node console answered
+	// From is who wrote it: "staff", "device" or "mail" (the person who
+	// wrote in by mail); last, after what the Node console answered
 	From string `json:"from"`
+	// EditedAt is when its author last changed the text, null while it
+	// was never edited
+	EditedAt store.Time `json:"edited_at"`
 }
 
 // ticketComments lists a ticket's comments, oldest first.
@@ -321,7 +363,7 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", doing, err)
 	}
-	rows, err := store.Select(ctx, db, "SELECT id, ticket_id, author, body, is_internal, created_at, from_kind FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at ASC, id ASC", args...)
+	rows, err := store.Select(ctx, db, "SELECT id, ticket_id, author, body, is_internal, created_at, from_kind, edited_at FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at ASC, id ASC", args...)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", doing, err)
 	}
@@ -329,7 +371,7 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 	comments := []comment{}
 	for rows.Next() {
 		var c comment
-		if err := rows.Scan(&c.ID, &c.TicketID, &c.Author, &c.Body, &c.IsInternal, &c.CreatedAt, &c.From); err != nil {
+		if err := rows.Scan(&c.ID, &c.TicketID, &c.Author, &c.Body, &c.IsInternal, &c.CreatedAt, &c.From, &c.EditedAt); err != nil {
 			return nil, fmt.Errorf("%s: %w", doing, err)
 		}
 		comments = append(comments, c)
@@ -341,7 +383,8 @@ func ticketComments(ctx context.Context, db *store.DB, ticketID jsbind.Value) ([
 }
 
 // addComment inserts a comment, moves the ticket's time of change and
-// returns the comment's id. from is sourceStaff or sourceDevice.
+// returns the comment's id. from is sourceStaff, sourceDevice or
+// sourceMail.
 func addComment(ctx context.Context, db *store.DB, ticketID jsbind.Value, author, body string, internal bool, from string) (jsbind.Cell, error) {
 	flag := jsbind.Bool(internal)
 	if !db.IsPostgres() {
@@ -352,22 +395,80 @@ func addComment(ctx context.Context, db *store.DB, ticketID jsbind.Value, author
 	}
 	insert := "INSERT INTO ticket_comments (ticket_id, author, body, is_internal) VALUES (?, ?, ?, ?)"
 	values := []jsbind.Value{ticketID, jsbind.String(author), jsbind.String(body), flag}
-	if from == sourceDevice {
+	if from == sourceDevice || from == sourceMail {
 		insert = "INSERT INTO ticket_comments (ticket_id, author, body, is_internal, from_kind) VALUES (?, ?, ?, ?, ?)"
-		values = append(values, jsbind.String(sourceDevice))
+		values = append(values, jsbind.String(from))
 	}
 	id, err := insertRow(ctx, db, "add a comment to ticket "+ticketID.ToString(), insert, values...)
 	if err != nil {
 		return id, err
 	}
+	return id, touchTicket(ctx, db, ticketID)
+}
+
+// touchTicket moves a ticket's time of change.
+func touchTicket(ctx context.Context, db *store.DB, ticketID jsbind.Value) error {
 	args, err := jsbind.Args(db.Dialect(), 1, ticketID)
 	if err == nil {
 		_, err = db.Exec(ctx, "UPDATE tickets SET updated_at = "+store.NowSQL(db.Dialect())+" WHERE id = ?", args...)
 	}
 	if err != nil {
-		return id, fmt.Errorf("touch ticket %s: %w", ticketID.ToString(), err)
+		return fmt.Errorf("touch ticket %s: %w", ticketID.ToString(), err)
 	}
-	return id, nil
+	return nil
+}
+
+// storedComment is what a change of a comment needs to know of it: its
+// ticket, who wrote it and whether it is internal.
+type storedComment struct {
+	ID, TicketID jsbind.Cell
+	Author       string
+	// From is "staff" or "device"
+	From       string
+	IsInternal store.Bool
+}
+
+// commentByID returns the comment with the id, nil when there is none.
+func commentByID(ctx context.Context, db *store.DB, id jsbind.Value) (*storedComment, error) {
+	doing := "load comment " + id.ToString()
+	args, err := jsbind.Args(db.Dialect(), 1, id)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", doing, err)
+	}
+	var c storedComment
+	switch err := store.SelectRow(ctx, db, "SELECT id, ticket_id, author, from_kind, is_internal FROM ticket_comments WHERE id = ?", args...).
+		Scan(&c.ID, &c.TicketID, &c.Author, &c.From, &c.IsInternal); {
+	case errors.Is(err, sql.ErrNoRows):
+		return nil, nil
+	case err != nil:
+		return nil, fmt.Errorf("%s: %w", doing, err)
+	}
+	return &c, nil
+}
+
+// editComment puts a new text in a comment, notes when it was edited and
+// moves its ticket's time of change. The old text is not kept anywhere.
+func editComment(ctx context.Context, db *store.DB, id, ticketID jsbind.Value, body string) error {
+	args, err := jsbind.Args(db.Dialect(), 2, jsbind.String(body), id)
+	if err == nil {
+		_, err = db.Exec(ctx, "UPDATE ticket_comments SET body = ?, edited_at = "+store.NowSQL(db.Dialect())+" WHERE id = ?", args...)
+	}
+	if err != nil {
+		return fmt.Errorf("edit comment %s: %w", id.ToString(), err)
+	}
+	return touchTicket(ctx, db, ticketID)
+}
+
+// deleteComment removes a comment and moves its ticket's time of change.
+func deleteComment(ctx context.Context, db *store.DB, id, ticketID jsbind.Value) error {
+	args, err := jsbind.Args(db.Dialect(), 1, id)
+	if err == nil {
+		_, err = db.Exec(ctx, "DELETE FROM ticket_comments WHERE id = ?", args...)
+	}
+	if err != nil {
+		return fmt.Errorf("delete comment %s: %w", id.ToString(), err)
+	}
+	return touchTicket(ctx, db, ticketID)
 }
 
 // attachment is a row of ticket_attachments. StoragePath names the file

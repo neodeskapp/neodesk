@@ -2,6 +2,7 @@ package chat
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -242,6 +243,50 @@ func TestWaitMailIsBranded(t *testing.T) {
 		}
 		if built.Subject != "dev1 is waiting for an answer in the chat" || !strings.Contains(built.Text, "Chat notifications") {
 			t.Errorf("subject %q, text %q", built.Subject, built.Text)
+		}
+	})
+}
+
+// refusingMails is a mail server that refuses every mail.
+type refusingMails struct{ tried int }
+
+func (r *refusingMails) SendEmail(context.Context, mail.Email) (bool, error) {
+	r.tried++
+	return false, errors.New("the mail server refuses the mail")
+}
+func (r *refusingMails) GetPanelBaseURL() string { return "https://console.example" }
+
+// TestWaitingReachesTheChannelsWhenTheMailFails: the hook the notification
+// channels hang on hears of a person who waits also while the mail server
+// refuses the mail about it.
+func TestWaitingReachesTheChannelsWhenTheMailFails(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		if err := chatstore.Ensure(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		scope := realScope(t, db)
+		if _, err := db.Exec(ctx, `UPDATE users SET email = ? WHERE username = ?`, "anna@example.test", "anna"); err != nil {
+			t.Fatal(err)
+		}
+		now := time.Date(2026, 11, 25, 10, 0, 0, 0, time.UTC)
+		clock := now.Add(-20 * time.Minute)
+		st := chatstore.New(db, func() time.Time { return clock })
+		hub := NewHub(HubOptions{Store: st, Scope: scope, Holds: func(context.Context, string, string) (bool, error) { return true, nil }})
+		if _, err := st.Post(ctx, chatstore.Message{ConversationID: "dev1", From: chatstore.Device("dev1", "reception-01"), Text: "The printer blinks red"}, nil); err != nil {
+			t.Fatal(err)
+		}
+		var heard []string
+		hub.onWaiting.Store(&waitingHook{fn: func(_ context.Context, c chatstore.Conversation, preview string) {
+			heard = append(heard, c.ID+": "+preview)
+		}})
+		mails := &refusingMails{}
+		err := hub.mailWaiting(ctx, mails, "NeoDesk", texts(t), now)
+		if err == nil || mails.tried == 0 {
+			t.Fatalf("the mail should have been tried and refused: %v, %d tries", err, mails.tried)
+		}
+		if len(heard) != 1 || heard[0] != "dev1: The printer blinks red" {
+			t.Errorf("the channels heard %q", heard)
 		}
 	})
 }

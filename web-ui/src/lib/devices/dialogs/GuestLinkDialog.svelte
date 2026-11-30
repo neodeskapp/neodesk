@@ -35,6 +35,8 @@
 	let ttl = $state(120);
 	let label = $state('');
 	let viewOnly = $state(untrack(() => viewOnlyOffered));
+	/** Record the link's sessions where the device's rule is "on request" (A297) */
+	let record = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	let link = $state<{ url: string; expiresAt: string } | null>(null);
@@ -50,7 +52,8 @@
 				peer_ids: ids,
 				ttl_minutes: minutes,
 				view_only: viewOnlyOffered && viewOnly,
-				label: label.trim()
+				label: label.trim(),
+				...(record ? { record: true } : {})
 			});
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
@@ -90,6 +93,14 @@
 				)}
 			</p>
 		{/if}
+		<Checkbox
+			label={tf('recordings.guest_record', 'Record the sessions of this link')}
+			hint={tf(
+				'recordings.guest_record_hint',
+				'Where a device is recorded on request. Devices recorded always are recorded anyway; the guest is told before the session starts.'
+			)}
+			bind:checked={record}
+		/>
 		{#if link}
 			<div class="block result">
 				<h3 class="label">{t('guest_access.url')}</h3>

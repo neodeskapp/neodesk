@@ -2,13 +2,18 @@ package kit
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mailintake"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/allowfrom"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/avatars"
@@ -71,6 +76,10 @@ type Deps struct {
 	Chat *chatstore.Store
 	// Sessions is the session manager (sign-in, sign-out, session list).
 	Sessions *session.Manager
+	// Network is the console network restriction: the addresses that may
+	// sign in to the console (Settings, Sign-in, CONSOLE_ALLOW_FROM). nil
+	// lets everyone in.
+	Network *allowfrom.Service
 	// Authn is the sign-in service: passwords, the second factor, lockouts,
 	// access tokens and device tokens (services/authService.js).
 	Authn *authn.Service
@@ -79,6 +88,9 @@ type Deps struct {
 	CSRF *csrf.Protector
 	// Access decides permissions, panel access and device scope.
 	Access *access.Service
+	// CustomRoles keeps the custom roles in the server's database. nil
+	// (a test without one) answers the custom role routes with 503.
+	CustomRoles db.CustomRoleStore
 	// Limits holds the rate limiters: d.Limits.Upload.Middleware goes on
 	// a route like uploadLimiter did.
 	Limits *limits.Set
@@ -123,7 +135,7 @@ type Deps struct {
 	Mail *mail.Service
 	// Alerts is the alert rules engine (services/alertRulesEngine.js).
 	Alerts *alerts.Engine
-	// Generator is the support client generator: bundles, the template
+	// Generator is the NeoDesk Companion generator: bundles, the template
 	// module, the client builder and the build queue
 	// (services/agentBundleService.js, supportGeneratorModule.js,
 	// clientBuilderService.js, clientTemplateWorker.js).
@@ -186,6 +198,16 @@ type Deps struct {
 	// Metrics are the server's Prometheus metrics settings, for the
 	// settings page to show; nil when the server handed the console none.
 	Metrics *MetricsSettings
+	// Recordings keeps the recordings of remote sessions on the server
+	// (package recordings); nil for a console started without them.
+	Recordings *recordings.Service
+	// Integrations is the event core of the outgoing integrations:
+	// Emit queues an event for webhooks, notification channels and the
+	// other connectors. A nil service drops events.
+	Integrations *integrations.Service
+	// MailIntake reads mailboxes into tickets and mails the people who
+	// wrote in (package mailintake); nil for a console without it.
+	MailIntake *mailintake.Service
 }
 
 // At returns the same Deps with both route tables mounted at prefix, for

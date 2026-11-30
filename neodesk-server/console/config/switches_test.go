@@ -21,7 +21,7 @@ func consoleSwitches() []consoleSwitch {
 		{"RUSTDESK_API_PROXY", func(c *Config) bool { return c.ClientAPIProxy }, true},
 		{"CONSOLE_DEBUG_ROUTING", func(c *Config) bool { return c.DebugRouting }, false},
 		{"DOCKER", func(c *Config) bool { return c.Docker }, false},
-		{"AGENT_BUILD_WORKER", func(c *Config) bool { return c.AgentBuildWorker }, true},
+		{"AGENT_BUILD_WORKER", func(c *Config) bool { return c.CompanionBuildWorker }, true},
 	}
 }
 

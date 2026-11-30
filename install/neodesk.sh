@@ -1,7 +1,7 @@
 #!/bin/bash
 #===============================================================================
 #
-#   NeoDesk Console Manager v3.6.31
+#   NeoDesk Console Manager v3.7.58
 #   All-in-One Interactive Tool for Linux
 #
 #   Features:
@@ -39,7 +39,7 @@
 set -e
 
 # Version
-VERSION="3.6.31"
+VERSION="3.7.58"
 # Bump when installer control-flow changes must apply mid-session after Update.
 NEODESK_SH_REVISION="20261125-console-port-3375-309"
 # Where people ask for help: the NeoDesk Discord
@@ -6398,8 +6398,8 @@ CREDEOF
 # Build Functions
 #===============================================================================
 
-# Legacy source staging of the old support agent. The generator downloads
-# NeoDesk-Client templates into data/modules/neodesk-companion-generator/
+# Legacy source staging of the old Support Agent. The generator downloads
+# neodesk-client templates into data/modules/neodesk-companion-generator/
 # (neodesk-support-generator/ before the NeoDesk Companion rename, moved on
 # the first start). Kept as a no-op so older install/update call sites do
 # not fail.
@@ -6408,16 +6408,16 @@ stage_support_agent_source() {
     return 0
 }
 
-# Optional developer toolchain for local embedded NeoDesk-Client builds.
+# Optional developer toolchain for local embedded neodesk-client builds.
 # Production installs should import the latest NeoDesk Companion release in
-# the console instead: signed releases come from GitHub (NeoDesk-Client),
+# the console instead: signed releases come from GitHub (neodesk-client),
 # not from this host.
 do_install_build_toolchain() {
     print_header
     echo -e "${WHITE}${BOLD}══════════ COMPANION BUILD TOOLCHAIN (OPTIONAL / DEV) ══════════${NC}"
     echo ""
     echo "  Production: use NeoDesk Companion › Import latest release"
-    echo "  (signed NeoDesk Companion releases from NeoDesk-Client)."
+    echo "  (signed NeoDesk Companion releases from neodeskapp/neodesk-client)."
     echo "  This host does NOT need Flutter/Cargo for that path."
     echo ""
     echo "  This menu is for maintainers who set"

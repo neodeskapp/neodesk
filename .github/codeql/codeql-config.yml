@@ -5,8 +5,6 @@ paths-ignore:
   - neodesk-mgmt
   # MeshAgent tunnel TLS pin (checkServerIdentity); not default chain validation.
   - neodesk-server/meshcentral/assets/neocore.js
-  # Vendored wry cookie read helpers (copy Secure from platform cookies).
-  - rdclient-desktop/vendor/wry/**
 
 query-filters:
   # --- OIDC discovery/test fetch with SSRF validation (validateOIDCFetchURL + DNS resolve) ---
@@ -34,34 +32,11 @@ query-filters:
         - neodesk-server/api/auth_handlers.go
         - neodesk-server/main.go
 
-  # --- Agent mTLS / self-signed relay in controlled deployments ---
-  - exclude:
-      id: go/disabled-certificate-check
-      paths:
-        - neodesk-agent/agent/agent.go
-        # API cert pinning uses VerifyPeerCertificate; development-only
-        # insecure TLS is additionally gated by !release and explicit opt-in.
-
-  # --- On-prem TLS opt-in (env / tls_strict UI); default remains strict ---
-  - exclude:
-      id: rust/disabled-certificate-check
-      paths:
-        - neodesk-agent-client/src-tauri/src/tls.rs
-        - rdclient-desktop/src-tauri/src/server_probe.rs
-
   # --- Test golden vectors + Tauri handler registration FP (not production secrets) ---
   - exclude:
       id: rust/hard-coded-cryptographic-value
       paths:
         - neodesk-desktop/src/crypto.rs
-        - neodesk-agent-client/src-tauri/src/settings_lock.rs
-        - neodesk-agent-client/src-tauri/src/lib.rs
-
-  # --- Vendored wry: copies Secure flag from platform cookies (read path) ---
-  - exclude:
-      id: rust/insecure-cookie
-      paths:
-        - rdclient-desktop/vendor/wry/**
 
   # --- Relay conn limit clamped to int32 before NewConnLimiter ---
   - exclude:

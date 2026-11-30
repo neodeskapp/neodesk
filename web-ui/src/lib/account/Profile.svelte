@@ -7,9 +7,10 @@
   single sign-on provider).
 -->
 <script lang="ts">
-	import { has, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { MAX_AVATAR_BYTES, removeMyAvatar, uploadMyAvatar } from '#lib/api/users.ts';
+	import { roleTitle } from '#lib/people/users.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import { setDirectoryVersion } from '#lib/state/avatars.svelte.ts';
 	import { myPresence, setPresence, PRESENCE_VALUES } from '#lib/state/presence.svelte.ts';
@@ -30,14 +31,7 @@
 				}
 			: null
 	);
-	const role = $derived.by(() => {
-		const r = user?.role ?? '';
-		if (!r) return '';
-		const key = `users.role_${r}`;
-		if (has(key)) return t(key);
-		const words = r.replace(/_/g, ' ');
-		return words.charAt(0).toUpperCase() + words.slice(1);
-	});
+	const role = $derived(user?.role ? roleTitle(user.role, t) : '');
 	const choices = $derived(PRESENCE_VALUES.map((s) => ({ value: s, label: t(`chat.presence_${s}`) })));
 
 	let input = $state<HTMLInputElement | null>(null);

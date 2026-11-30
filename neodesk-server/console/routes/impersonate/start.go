@@ -1,6 +1,7 @@
 package impersonate
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/impersonation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/stepup"
 )
 
 // The reason's length in characters.
@@ -58,17 +60,14 @@ func byToken(r *http.Request) bool {
 var refusedToken = &impersonation.Refusal{Code: "impersonation_token", Key: "impersonation.refused_token",
 	English: "API tokens and the command line can't sign in as other accounts. Use the console in a browser."}
 
-// proof is how the admin proves to be the admin when starting: the
-// password of a local account, the two-factor code when two-factor
-// sign-in is on. An account of a directory or single sign-on has no
-// console password; it needs two-factor sign-in.
-type proof struct {
-	Password bool `json:"password"`
-	Code     bool `json:"code"`
-}
+// proof is how the admin proves to be the admin when starting
+// (console/stepup): the password of a local account, the two-factor code
+// when two-factor sign-in is on. An account of a directory or single
+// sign-on has no console password; it needs two-factor sign-in.
+type proof = stepup.Needs
 
-func proofOf(admin *authn.Account) proof {
-	return proof{Password: !authn.IsExternalAccount(admin), Code: admin.TOTPEnabled.True()}
+func (h *handlers) proofOf(ctx context.Context, admin *authn.Account) (proof, error) {
+	return stepup.NeedsOf(ctx, h.d.Authn, admin)
 }
 
 // checkAnswer is the answer of GET /api/users/{id}/impersonation.
@@ -105,7 +104,12 @@ func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
 	if done {
 		return
 	}
-	data := checkData{Username: target.Username, Needs: proofOf(admin),
+	needs, err := h.proofOf(ctx, admin)
+	if err != nil {
+		h.serverError(w, r, "Impersonation check error:", err)
+		return
+	}
+	data := checkData{Username: target.Username, Needs: needs,
 		Minutes: int(impersonation.Period.Minutes()), MaxMinutes: int(impersonation.MaxPeriod.Minutes())}
 	why, err := h.mayStart(r, admin, target)
 	if err != nil {
@@ -153,7 +157,11 @@ func (h *handlers) mayStart(r *http.Request, admin, target *authn.Account) (*imp
 		return &impersonation.Refusal{Code: "impersonation_active", Key: "impersonation.refused_active",
 			English: "You are viewing NeoDesk as another account already. Stop that first."}, nil
 	}
-	if needs := proofOf(admin); !needs.Password && !needs.Code {
+	needs, err := h.proofOf(r.Context(), admin)
+	if err != nil {
+		return nil, err
+	}
+	if !needs.Password && !needs.Code {
 		return &impersonation.Refusal{Code: "impersonation_needs_two_factor", Key: "impersonation.refused_needs_two_factor",
 			English: "Your account signs in with {provider}, so the console can't check your password. Turn on two-factor sign-in to use Sign in as.",
 			Vars:    kit.Vars("provider", providerName(admin.AuthProvider.String))}, nil
@@ -165,7 +173,7 @@ func providerName(provider string) string {
 	switch strings.ToLower(strings.TrimSpace(provider)) {
 	case "ldap":
 		return "LDAP"
-	case "oidc":
+	case "oidc", "saml", "scim":
 		return "single sign-on"
 	}
 	return provider
@@ -232,65 +240,31 @@ func (h *handlers) start(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, startAnswer{Success: true, Data: statusOf(&imp, target.Username)})
 }
 
-// proven checks the admin's password and two-factor code, and answers
-// when they don't fit.
+// proven checks the admin's password and two-factor code (console/stepup),
+// and answers when they don't fit.
 func (h *handlers) proven(w http.ResponseWriter, r *http.Request, admin *authn.Account, password, code interface{ Str() (string, bool) }) bool {
-	needs := proofOf(admin)
 	passwordText, _ := password.Str()
 	codeText, _ := code.Str()
-	codeText = strings.TrimSpace(codeText)
-	if needs.Password && passwordText == "" {
-		h.failKey(w, r, http.StatusBadRequest, "impersonation_password_required", "impersonation.password_required", "Enter your password.")
-		return false
-	}
-	if needs.Code && codeText == "" {
-		h.failKey(w, r, http.StatusBadRequest, "impersonation_code_required", "impersonation.code_required", "Enter the code from your authenticator app.")
-		return false
-	}
-	ctx := r.Context()
-	ip := kit.ClientIP(r)
-	lockout, err := h.d.Authn.CheckBruteForce(ctx, admin.Username, ip)
+	res, err := stepup.Check(r.Context(), h.d.Authn, admin, kit.ClientIP(r), passwordText, strings.TrimSpace(codeText))
 	if err != nil {
 		h.serverError(w, r, "Impersonation start error:", err)
 		return false
 	}
-	if lockout.Blocked {
-		w.Header().Set("Retry-After", strconv.FormatInt(max(lockout.RetryAfter, 60), 10))
+	switch res.Reason {
+	case "":
+		return true
+	case stepup.PasswordRequired:
+		h.failKey(w, r, http.StatusBadRequest, "impersonation_password_required", "impersonation.password_required", "Enter your password.")
+	case stepup.CodeRequired:
+		h.failKey(w, r, http.StatusBadRequest, "impersonation_code_required", "impersonation.code_required", "Enter the code from your authenticator app.")
+	case stepup.Locked:
+		w.Header().Set("Retry-After", strconv.FormatInt(res.RetryAfter, 10))
 		fail(w, r, http.StatusTooManyRequests, "account_locked", kit.T(r, "auth.too_many_attempts", nil))
-		return false
+	case stepup.WrongPassword:
+		// 400, not 401: the admin is still signed in
+		h.failKey(w, r, http.StatusBadRequest, "impersonation_wrong_password", "impersonation.wrong_password", "That is not your password.")
+	case stepup.WrongCode:
+		h.failKey(w, r, http.StatusBadRequest, "impersonation_wrong_code", "impersonation.wrong_code", "That code is not right. Enter the current code from your authenticator app.")
 	}
-	if needs.Password {
-		valid, err := h.d.Authn.VerifyPassword(ctx, passwordText, admin.PasswordHash.String)
-		if err != nil {
-			h.serverError(w, r, "Impersonation start error:", err)
-			return false
-		}
-		if !valid {
-			h.failedAttempt(r, admin)
-			// 400, not 401: the admin is still signed in
-			h.failKey(w, r, http.StatusBadRequest, "impersonation_wrong_password", "impersonation.wrong_password", "That is not your password.")
-			return false
-		}
-	}
-	if needs.Code {
-		valid, err := h.d.Authn.VerifyTOTPCode(ctx, admin.ID.V, codeText)
-		if err != nil {
-			h.serverError(w, r, "Impersonation start error:", err)
-			return false
-		}
-		if !valid {
-			h.failedAttempt(r, admin)
-			h.failKey(w, r, http.StatusBadRequest, "impersonation_wrong_code", "impersonation.wrong_code", "That code is not right. Enter the current code from your authenticator app.")
-			return false
-		}
-	}
-	return true
-}
-
-// failedAttempt counts a wrong password or code as a failed sign-in of the
-// admin at the client's address.
-func (h *handlers) failedAttempt(r *http.Request, admin *authn.Account) {
-	if err := h.d.Authn.RecordAttempt(r.Context(), admin.Username, kit.ClientIP(r), false); err != nil {
-		h.log.Warn("Recording a failed impersonation attempt failed:", err)
-	}
+	return res.OK
 }

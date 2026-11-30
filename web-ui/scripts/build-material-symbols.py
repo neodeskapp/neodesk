@@ -3,7 +3,7 @@
 
 The console draws Material Symbols Outlined at optical size 20, weight 400,
 grade 0, fill 0 (src/lib/styles/base.css, .material-icons), the same
-instance the desktop client ships (neodesk-client flutter/tool/
+instance NeoDesk Desktop ships (neodesk-client flutter/tool/
 build_symbols.py, same source commit). It types glyph names, so the
 subset keeps the ligatures from the names' letters to their icons.
 
@@ -119,7 +119,7 @@ def write_version(font_path, names):
         f"Font version: {version}",
         "Axes: " + ", ".join(f"{k}={v}" for k, v in sorted(AXES.items())),
         "License: Apache License 2.0",
-        "Built by: web-ui/scripts/build-material-symbols.py (same source and axes as the desktop client)",
+        "Built by: web-ui/scripts/build-material-symbols.py (same source and axes as NeoDesk Desktop)",
         f"Icon count: {len(names)}",
         "",
         "File: MaterialSymbolsOutlined.woff2",

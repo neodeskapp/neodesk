@@ -43,6 +43,7 @@
 	import { attachClipboardKeys } from './clipboard-keys.ts';
 	import { claimViewerWindow, releaseViewerWindow, VIEWER_CHANNEL } from '#lib/remote/viewer-window.ts';
 	import SessionPanel from './SessionPanel.svelte';
+	import TerminalPanel from '../terminal/TerminalPanel.svelte';
 	import Sheets from './Sheets.svelte';
 
 	interface Props {
@@ -258,7 +259,8 @@
 		started = true;
 		const q = new URLSearchParams(location.search);
 		viewer.open(data.deviceId, data.device.name, data.device.platform, {
-			filesOnConnect: q.get('panel') === 'files'
+			filesOnConnect: q.get('panel') === 'files',
+			kind: q.get('session') === 'terminal' ? 'terminal' : 'screen'
 		});
 		if (!viewer.guest) {
 			const extra = addFromHash(location.hash);
@@ -558,7 +560,11 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="viewer-container" {@attach observeSize} onmousedown={() => void viewer.syncClipboard()}>
 			{#each viewer.sessions as s (s.deviceId)}
-				<SessionPanel {viewer} session={s} active={s.deviceId === viewer.activeId} />
+				{#if s.kind === 'terminal'}
+					<TerminalPanel {viewer} session={s} active={s.deviceId === viewer.activeId} />
+				{:else}
+					<SessionPanel {viewer} session={s} active={s.deviceId === viewer.activeId} />
+				{/if}
 			{/each}
 		</div>
 		<!-- The side sheet; file-modal.js mounts the file transfer sheet in here too -->

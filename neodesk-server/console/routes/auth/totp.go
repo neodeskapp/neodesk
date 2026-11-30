@@ -186,7 +186,7 @@ func (h *handlers) totpDisable(w http.ResponseWriter, r *http.Request) {
 // this too.
 func (h *handlers) totpRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 	code := kit.Body(r).Get("code")
-	if !code.Truthy() || !hasLength(code, totpCodeLength) {
+	if !code.Truthy() || !hasLength(code, totpCodeLength) && !passkeyProof(code) {
 		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "auth.totp_invalid_code", nil))
 		return
 	}
@@ -256,4 +256,11 @@ func (h *handlers) totpStatus(w http.ResponseWriter, r *http.Request) {
 		answer.Enabled, answer.DisableWith = user.TOTPEnabled.True(), disableWith(user)
 	}
 	kit.JSON(w, r, http.StatusOK, answer)
+}
+
+// passkeyProof reports whether a value of the body is a passkey proof,
+// which counts where the app's code does (authn.VerifyTOTPCode).
+func passkeyProof(v interface{ Str() (string, bool) }) bool {
+	text, ok := v.Str()
+	return ok && authn.IsPasskeyProof(text)
 }

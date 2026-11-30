@@ -49,9 +49,10 @@ func TestPasswordStepOfATwoFactorAccount(t *testing.T) {
 		if at := w.text(`SELECT CAST(last_login AS TEXT) FROM users WHERE id = ?`, alice); at != "" {
 			t.Errorf("the password step noted a sign-in on the account: %q", at)
 		}
-		if rows := w.audit(); len(rows) != 0 {
-			t.Errorf("the password step wrote audit entries: %v", rows)
-		}
+		// the password step is audited as a step, not as a sign-in
+		equal(t, "audit of the password step", w.audit(), []string{
+			fmt.Sprintf("login_second_factor|Password accepted, second factor due; ip=127.0.0.1; ua=auth-test/1|127.0.0.1|%d", alice),
+		})
 		// The success is noted once the code is right (RV122)
 		if rows := w.attempts(); len(rows) != 0 {
 			t.Errorf("the password step noted an attempt: %v", rows)
@@ -103,11 +104,14 @@ func TestSecondFactor(t *testing.T) {
 			t.Error("the sign-in is not noted on the account")
 		}
 		want(t, "a code after sign-in", a.post("/api/auth/totp/verify", `{"code":"123456"}`), http.StatusBadRequest, noPendingSignIn)
+		step := fmt.Sprintf("login_second_factor|Password accepted, second factor due; ip=127.0.0.1; ua=auth-test/1|127.0.0.1|%d", alice)
 		equal(t, "audit", w.audit(), []string{
+			step,
 			fmt.Sprintf("totp_failed|Method: totp|127.0.0.1|%d", alice),
 			fmt.Sprintf("totp_failed|Method: totp|127.0.0.1|%d", alice),
 			fmt.Sprintf("totp_failed|Method: totp|127.0.0.1|%d", alice),
 			fmt.Sprintf("totp_failed|Method: totp|127.0.0.1|%d", alice),
+			step,
 			fmt.Sprintf("totp_failed|Method: recovery|127.0.0.1|%d", alice),
 			fmt.Sprintf("totp_failed|Method: recovery|127.0.0.1|%d", alice),
 			fmt.Sprintf("login|User logged in (2FA: totp (local)); ip=127.0.0.1; ua=auth-test/1|127.0.0.1|%d", alice),

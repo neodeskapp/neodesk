@@ -33,6 +33,7 @@
 	import PairingCodes from '#lib/devices-area/add/PairingCodes.svelte';
 	import Companion from '#lib/devices-area/add/Companion.svelte';
 	import SilentInstall from '#lib/devices-area/add/SilentInstall.svelte';
+	import HeadlessServer from '#lib/devices-area/add/HeadlessServer.svelte';
 	import { can, session } from '#lib/state/session.svelte.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
@@ -88,6 +89,8 @@
 					<Companion />
 				{:else if current === 'silent-install'}
 					<SilentInstall />
+				{:else if current === 'server'}
+					<HeadlessServer />
 				{:else}
 					<ManualSetup />
 				{/if}

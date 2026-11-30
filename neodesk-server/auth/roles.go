@@ -48,6 +48,9 @@ func RoleLevel(role string) int {
 	case RoleDevice:
 		return 0
 	default:
+		if IsCustomRole(role) {
+			return CustomRoleLevel
+		}
 		return 0
 	}
 }
@@ -72,16 +75,18 @@ func CanAssignRole(callerRole, targetRole string) bool {
 		return true
 
 	// Global Admin can assign roles below global_admin
-	// (operator, viewer, pro — NOT super_admin, server_admin, global_admin, admin)
+	// (operator, viewer, pro, guest_issuer and the custom roles — NOT
+	// super_admin, server_admin, global_admin, admin). Whether the caller
+	// holds every permission of the role is checked on top (MayGiveRole).
 	case callerRole == RoleGlobalAdmin:
 		return targetRole == RoleOperator || targetRole == RoleViewer || targetRole == RolePro ||
-			targetRole == RoleGuestIssuer
+			targetRole == RoleGuestIssuer || IsCustomRole(targetRole)
 
 	// Server Admin cannot assign any roles
 	case callerRole == RoleServerAdmin:
 		return false
 
-	// Operator, viewer, pro cannot assign any roles
+	// Operator, viewer, pro and the custom roles cannot assign any roles
 	default:
 		return false
 	}
@@ -103,12 +108,13 @@ func IsDeviceRole(role string) bool {
 	return role == RoleDevice
 }
 
-// ValidRole returns true if the given string is a recognised role.
+// ValidRole returns true if the given string is a recognised role: a
+// built-in one or a custom role this process knows.
 func ValidRole(r string) bool {
 	switch r {
 	case RoleSuperAdmin, RoleServerAdmin, RoleGlobalAdmin,
 		RoleAdmin, RoleOperator, RoleViewer, RolePro, RoleGuestIssuer:
 		return true
 	}
-	return false
+	return IsCustomRole(r)
 }

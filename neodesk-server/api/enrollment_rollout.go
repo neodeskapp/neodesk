@@ -1,7 +1,7 @@
 package api
 
 // Rollout tokens (A278): an enrollment token for many computers, made for
-// a rollout of the receiver MSI to a whole fleet. It admits computers
+// a rollout of the Companion's MSI to a whole fleet. It admits computers
 // until it expires, max_uses computers joined or an admin revoked it.
 // Each computer that joins gets its own device token, as with a token of
 // one computer; the rollout token itself is never bound to a device and

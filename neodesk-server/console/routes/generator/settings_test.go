@@ -32,9 +32,9 @@ func TestSettings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if cfg.GeneratorEmbedded != c.embedded || cfg.AgentBuildWorker != c.worker || cfg.AgentBuildPoll != c.poll ||
-			cfg.AgentBuildCooldown != c.cooldown || cfg.AgentArtifactDir != c.dir {
-			t.Errorf("%v: %v %v %v %v %q", c.env, cfg.GeneratorEmbedded, cfg.AgentBuildWorker, cfg.AgentBuildPoll, cfg.AgentBuildCooldown, cfg.AgentArtifactDir)
+		if cfg.GeneratorEmbedded != c.embedded || cfg.CompanionBuildWorker != c.worker || cfg.CompanionBuildPoll != c.poll ||
+			cfg.CompanionBuildCooldown != c.cooldown || cfg.CompanionArtifactDir != c.dir {
+			t.Errorf("%v: %v %v %v %v %q", c.env, cfg.GeneratorEmbedded, cfg.CompanionBuildWorker, cfg.CompanionBuildPoll, cfg.CompanionBuildCooldown, cfg.CompanionArtifactDir)
 		}
 	}
 }

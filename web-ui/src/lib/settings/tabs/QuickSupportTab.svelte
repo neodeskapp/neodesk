@@ -1,6 +1,6 @@
 <!--
   Settings › Quick support (server.config): the feedback form the quick
-  support app shows the person after a session they allowed, and whether
+  Companion shows the person after a session they allowed, and whether
   the app offers to keep NeoDesk on the computer afterwards (Offer to
   install after quick support, GET/PUT /api/support/companion-offer). One draft
   with one save bar (PATTERN.md rule 1): the switch and the questions. A

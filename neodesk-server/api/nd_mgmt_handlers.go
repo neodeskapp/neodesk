@@ -1,10 +1,10 @@
 package api
 
-// NeoDesk Desktop Client Management WebSocket
+// NeoDesk app management WebSocket
 //
 // Endpoint: GET /ws/nd-mgmt/{device_id}
 //
-// This WebSocket channel replaces CDAP for desktop clients. It provides:
+// This WebSocket channel replaces CDAP for the NeoDesk apps. It provides:
 //   - Device identification (the server marks the peer as neodesk_desktop)
 //   - Real-time management commands (remote-start, config-push, revoke)
 //   - Heartbeat keep-alive (the WS connection itself proves liveness)
@@ -43,7 +43,7 @@ type ndMgmtMessage struct {
 	Payload   json.RawMessage `json:"payload,omitempty"`
 }
 
-// ndMgmtSession tracks a single connected NeoDesk desktop client.
+// ndMgmtSession tracks a single connected NeoDesk app.
 type ndMgmtSession struct {
 	DeviceID  string
 	Conn      *websocket.Conn
@@ -191,7 +191,7 @@ func (h *ndMgmtHub) Remove(s *ndMgmtSession) {
 	}
 }
 
-// IsConnected checks if a NeoDesk desktop client is connected.
+// IsConnected checks if a NeoDesk app is connected.
 func (h *ndMgmtHub) IsConnected(deviceID string) bool {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
@@ -437,7 +437,7 @@ func (s *Server) handleNdMgmtSend(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// handleNdMgmtConnected returns all connected NeoDesk desktop clients.
+// handleNdMgmtConnected returns all connected NeoDesk apps.
 // Route: GET /api/nd/mgmt/connected
 func (s *Server) handleNdMgmtConnected(w http.ResponseWriter, r *http.Request) {
 	ids := mgmtHub.ConnectedDevices()

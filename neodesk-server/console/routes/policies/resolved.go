@@ -33,6 +33,15 @@ var companionApplies = map[string][]string{
 	"security":   {"allow_uninstall", "allowed_operators"},
 }
 
+// headlessApplies are the settings, per group, that NeoDesk on a server
+// without a desktop applies together with the server's shell check
+// (A281): whether its shell opens, how a caller gets in, and whether file
+// sessions are allowed.
+var headlessApplies = map[string][]string{
+	"features": {"allow_file_transfer"},
+	"security": {"allow_shell", "shell_login"},
+}
+
 // serverGroups are the groups the server applies itself (package policy,
 // signal routing, with a cache of a minute): the device app has nothing
 // to do for them.
@@ -56,6 +65,7 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 //
 //	{<group>: {set, applied_by: "server"|"device", device_app_applies,
 //	  desktop_app_applies: [<field>...], receiver_applies: [<field>...],
+//	  headless_applies: [<field>...],
 //	  timing: "server_minute"|"device_next_check",
 //	  fields: {<field>: {value, source: "organization"|"server"|"none",
 //	    server_value?, server_setting?: {label_key, href}}}}}
@@ -89,9 +99,10 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
 		appliedBy, timing := "device", "device_next_check"
-		desktop, receiver := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
+		desktop, companion := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
+		headless := names(headlessApplies[group.Group])
 		if serverGroups[group.Group] {
-			appliedBy, timing, desktop, receiver = "server", "server_minute", []any{}, []any{}
+			appliedBy, timing, desktop, companion, headless = "server", "server_minute", []any{}, []any{}, []any{}
 		}
 		whole := len(group.Fields) > 0 && len(desktop) == len(group.Fields)
 		fields := goapi.NewObject()
@@ -113,7 +124,8 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 			"applied_by", appliedBy,
 			"device_app_applies", whole,
 			"desktop_app_applies", desktop,
-			"receiver_applies", receiver,
+			"receiver_applies", companion,
+			"headless_applies", headless,
 			"timing", timing,
 			"fields", fields,
 		))

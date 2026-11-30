@@ -20,6 +20,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
@@ -77,6 +79,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/users/{id}/unlock", h.unlock, d.RequireAuth, security)
 	r.Put("/api/users/{id}/two-factor-required", h.setTwoFactorRequired, d.RequireAuth, security)
 	r.Post("/api/users/{id}/two-factor/reset", h.resetTwoFactor, d.RequireAuth, security)
+	r.Get("/api/users/{id}/passkeys", h.userPasskeys, d.RequireAuth, d.RequirePermission("user.view"))
 	r.Post("/api/users/{id}/recovery-codes/invalidate", h.invalidateRecoveryCodes, d.RequireAuth, security)
 	// Before the routes of /api/users/{id}, which would take "me" for an id.
 	// The signed-in account's own address (Your account); API tokens are
@@ -97,6 +100,11 @@ func Register(d *kit.Deps) {
 	r.Get("/api/users/{id}/effective-scope", h.effectiveScope, d.RequireAuth, d.RequirePermission("user.view"))
 	r.Delete("/api/users/{id}", h.remove, d.RequireAuth, d.RequirePermission("user.delete"))
 	r.Get("/api/users/{id}/delete-preview", h.deletePreview, d.RequireAuth, d.RequirePermission("user.delete"))
+	// Export and erasure of the account's personal data (personaldata.go)
+	personal := d.RequirePermission(auth.PermUserPersonalData)
+	r.Get("/api/users/{id}/personal-data", h.personalData, d.RequireAuth, personal)
+	r.Post("/api/users/{id}/personal-data/export", h.exportPersonalData, d.RequireAuth, personal)
+	r.SectionLevel("users", access.LevelWrite).Post("/api/users/{id}/erase", h.erase, d.RequireAuth, personal)
 	r.Post("/api/users/{id}/reset-password", h.resetPassword, d.RequireAuth, d.RequirePermission("user.edit"))
 	r.Get("/api/users/{id}/sessions", h.userSessions, d.RequireAuth, d.RequirePermission("user.edit"))
 	r.Delete("/api/users/{id}/sessions/{sessionId}", h.endUserSession, d.RequireAuth, d.RequirePermission("user.edit"))

@@ -5,10 +5,21 @@
   condition's help says when the server checks it; the device ID field
   shows only for "One device". Enter in a field saves; refusals go on the
   field and in the status line.
+
+  Recipients: mail addresses (one field, separated by commas or line
+  breaks, each checked as the server checks it) and the notification
+  channels the rule's alerts go to besides those that take every alert.
+  Saving writes the rule, then its channels when they changed; when only
+  the rule took, the status line says so and the sheet stays open (a
+  second Save updates the rule it just made).
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createRule, updateRule, type AlertRule } from '#lib/api/automation.ts';
+	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
+	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
+	import { sameIds } from '#lib/channels/model.ts';
+	import { link } from '#lib/nav.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		CONDITION_TYPES,
@@ -28,12 +39,23 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import Textarea from '#lib/ui/Textarea.svelte';
 	import ShowWhen from '#lib/ui/ShowWhen.svelte';
 	import { createForm, FormError } from '#lib/ui/form.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 
-	let { rule, onclose, onsaved }: { rule: AlertRule | null; onclose: () => void; onsaved: () => void } =
-		$props();
+	let {
+		rule,
+		onclose,
+		onsaved,
+		onchanged
+	}: {
+		rule: AlertRule | null;
+		onclose: () => void;
+		onsaved: () => void;
+		/** The rule was saved but the sheet stays open (its channels were not) */
+		onchanged?: () => void;
+	} = $props();
 
 	const uid = $props.id();
 	const limitId = `${uid}-limit`;
@@ -42,13 +64,46 @@
 	/** "One device": the rule watches the device whose ID is typed; else every device */
 	let oneDevice = $state(untrack(() => !!rule?.scope_device_id));
 
+	/* ── Channels: loaded apart from the rule, saved after it ── */
+
+	let channels = $state.raw<ChannelName[] | null>(null);
+	let channelsError = $state('');
+	/** The rule's channels as stored; null until known (a new rule has none) */
+	let storedIds = $state.raw<string[] | null>(untrack(() => (rule ? null : [])));
+	let pickedIds = $state<string[]>([]);
+	/** The id of the rule this sheet made, so that a second Save updates it */
+	let madeId = $state('');
+
+	$effect(() => {
+		const id = untrack(() => rule?.id);
+		const ctrl = new AbortController();
+		Promise.all([listChannels(ctrl.signal), id ? getRuleChannels(id, ctrl.signal) : Promise.resolve([])])
+			.then(([list, ids]) => {
+				channels = list;
+				storedIds = ids;
+				pickedIds = [...ids];
+			})
+			.catch((err: unknown) => {
+				if (ctrl.signal.aborted) return;
+				channelsError = `${t('channels.pick.load_failed')} ${err instanceof Error ? err.message : ''}`.trim();
+			});
+		return () => ctrl.abort();
+	});
+
 	const form = createForm({
 		initial: untrack(() => ruleValues(rule)),
 		validate: (v) => {
 			const check = ruleBody(v);
-			const errors: { name?: string; condition_value?: string; scope_device_id?: string } = {};
+			const errors: {
+				name?: string;
+				condition_value?: string;
+				scope_device_id?: string;
+				notify_emails?: string;
+			} = {};
 			if (!check.ok) {
 				if (check.field === 'name') errors.name = t('automation.name_required');
+				else if (check.field === 'notify_emails')
+					errors.notify_emails = t('channels.rules.email_invalid', { address: check.address });
 				else errors.condition_value = t('automation.threshold_required');
 			}
 			if (oneDevice && !v.scope_device_id.trim())
@@ -61,13 +116,26 @@
 		submit: async (v) => {
 			const check = ruleBody(oneDevice ? v : { ...v, scope_device_id: '' });
 			if (!check.ok) throw new FormError(t('automation.threshold_required'), check.field);
+			let id = rule?.id || madeId;
 			try {
-				if (rule) await updateRule(rule.id, check.body);
-				else await createRule(check.body);
+				if (id) await updateRule(id, check.body);
+				else id = madeId = await createRule(check.body);
 			} catch (err) {
 				throw new FormError(
 					`${t('automation.rule_save_failed')} ${err instanceof Error ? err.message : ''}`.trim()
 				);
+			}
+			// Channels only once known, and only when the pick changed
+			if (storedIds && !sameIds(storedIds, pickedIds)) {
+				try {
+					if (!id) throw new Error('');
+					storedIds = await setRuleChannels(id, [...pickedIds]);
+				} catch (err) {
+					onchanged?.();
+					throw new FormError(
+						`${t('channels.rules.channels_failed')} ${err instanceof Error ? err.message : ''}`.trim()
+					);
+				}
 			}
 			toast.success(t('automation.rule_saved', { name: check.body.name }));
 			onsaved();
@@ -205,6 +273,37 @@
 				bind:checked={form.values.enabled}
 			/>
 		</FormSection>
+		<FormSection title={t('channels.rules.section')}>
+			<div class="field-with-link">
+				<Field
+					id="rule-notify-emails"
+					label={t('channels.rules.emails')}
+					hint={t('channels.rules.emails_hint')}
+					error={form.errors.notify_emails}
+					width="host"
+				>
+					{#snippet children(f)}
+						<Textarea
+							{...f}
+							class="mono"
+							rows={2}
+							autocomplete="off"
+							spellcheck={false}
+							bind:value={form.values.notify_emails}
+						/>
+					{/snippet}
+				</Field>
+				<a class="form-hint" href={link('/settings?tab=email')}>{t('channels.rules.smtp_link')}</a>
+			</div>
+			<ChannelPicker
+				{channels}
+				error={channelsError}
+				bind:value={pickedIds}
+				label={t('channels.rules.channels')}
+				hint={t('channels.rules.channels_hint')}
+				testid="rule-channels"
+			/>
+		</FormSection>
 	</form>
 	{#snippet footer()}
 		<Button class="sheet-footer-start" onclick={onclose}>{t('actions.cancel')}</Button>
@@ -226,6 +325,18 @@
 	}
 	.unit {
 		color: var(--text-muted);
+	}
+	.field-with-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	.field-with-link :global(.form-group) {
+		margin-bottom: 0;
+	}
+	.form-hint {
+		font-size: var(--text-sm);
+		align-self: flex-start;
 	}
 	.scope {
 		display: flex;

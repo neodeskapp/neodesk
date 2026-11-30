@@ -46,7 +46,7 @@ func readUpload(w http.ResponseWriter, r *http.Request, field string, limit int6
 	return up, true
 }
 
-// acceptImage is the filter of the logo and background uploads: the
+// acceptImage is the filter of the background uploads: the
 // content type the client named must be a picture type.
 func acceptImage(file *middleware.UploadedFile) error {
 	if !branding.AcceptImageUpload(file.MIMEType) {
@@ -70,11 +70,28 @@ type logoAnswer struct {
 }
 
 // uploadLogo answers POST /api/settings/branding/upload-logo with the
-// picture in the field "logo" (2 MB at most). The logo this service stored
-// before goes when the settings point to it; the settings themselves are
-// not changed.
+// picture in the field "logo" (2 MB at most). The query parameter "for"
+// names the setting the picture is for (branding.PictureSetting): logoUrl,
+// the default, logoDarkUrl, iconUrl or mailLogoUrl, each with its own
+// picture types (branding.AcceptPicture). The picture this service stored
+// before for that setting goes when the settings point to it; the settings
+// themselves are not changed.
 func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
-	up, ok := readUpload(w, r, "logo", branding.LogoMaxBytes, "File too large (max 2 MB)", acceptImage)
+	target := r.URL.Query().Get("for")
+	if target == "" {
+		target = "logoUrl"
+	}
+	if !branding.PictureSetting(target) {
+		kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, "Invalid upload target"))
+		return
+	}
+	accept := func(file *middleware.UploadedFile) error {
+		if !branding.AcceptPicture(target, file.MIMEType) {
+			return errors.New("Invalid file type")
+		}
+		return nil
+	}
+	up, ok := readUpload(w, r, "logo", branding.LogoMaxBytes, "File too large (max 2 MB)", accept)
 	if !ok {
 		return
 	}
@@ -84,8 +101,12 @@ func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 		failMessage(w, r, http.StatusBadRequest, err, "Upload failed")
 		return
 	}
-	b.RemovePreviousLogo(stored)
-	_ = h.d.LogAction(r, "branding_logo_upload", "Uploaded logo: "+stored)
+	b.RemovePreviousPicture(target, stored)
+	details := "Uploaded logo: " + stored
+	if target != "logoUrl" {
+		details += " (" + target + ")"
+	}
+	_ = h.d.LogAction(r, "branding_logo_upload", details)
 	kit.JSON(w, r, http.StatusOK, logoAnswer{Success: true, URL: "/uploads/" + stored})
 }
 

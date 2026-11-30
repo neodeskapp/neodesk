@@ -15,6 +15,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/mailintake"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"io/fs"
 	"net/http"
 	"os"
@@ -25,6 +29,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/allowfrom"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authimport"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
@@ -52,15 +57,19 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/poweredby"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/qr"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/remoterelay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/restart"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/tickets"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/scim"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/servermgmt"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
@@ -148,7 +157,7 @@ type Options struct {
 	updaterOptions func(*updater.Options)
 	// ClientIP is the server's rule for a client's address
 	// (config.Config.ClientIP: forwarded headers only from TRUSTED_PROXIES
-	// with TRUST_PROXY on). The NeoDesk app's calls the console's port
+	// with TRUST_PROXY on). The NeoDesk apps' calls the console's port
 	// hands to the server's API count clients by it (deviceapi.go), as the
 	// API's port does. nil counts every client by its socket's address.
 	ClientIP func(r *http.Request) string
@@ -248,6 +257,12 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// without Secure, and pages do not ask the browser to upgrade.
 	secure := cfg.HTTPS && s.net.cert != nil
 
+	// every audit entry is sealed into a hash chain (auditlog/chain.go):
+	// the columns come first, the entries from before are sealed in the
+	// background once the jobs start
+	if err := auditlog.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
 	audit := auditlog.New(opts.Store)
 	if secretNotice != "" {
 		if err := audit.Write(ctx, 0, "session_secret_replaced", secretNotice, ""); err != nil {
@@ -292,6 +307,18 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("session store: %w", err)
 	}
+	// The console network restriction ends the sessions of browsers
+	// outside it; the sign-in routes refuse them (package allowfrom)
+	network := allowfrom.New(opts.Store, getenv)
+	sessions.RestrictAddresses(func(ctx context.Context, ip string) bool {
+		rule, err := network.Rule(ctx)
+		if err != nil {
+			// The request reads the same database: it fails there too
+			logging.Logf("console", "WARN: console network restriction: %v", err)
+			return true
+		}
+		return rule.Allows(ip)
+	})
 	protector, err := csrf.New(csrf.Options{
 		Secret:        secret,
 		HTTPS:         cfg.HTTPS,
@@ -336,13 +363,15 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	api := goapi.New(opts.API, goapi.WithHost(cfg.APIHost), goapi.WithEventBus(opts.Events), goapi.WithActor(accountName), goapi.WithToken(tokenName))
 
 	s.deps = &kit.Deps{
-		Router:   s.router,
-		Early:    s.early,
-		Config:   cfg,
-		Store:    opts.Store,
-		Sessions: sessions,
-		CSRF:     protector,
-		Access:   access.New(opts.Store, access.NewDBRoleSource(opts.Roles), access.Options{DeviceScopeDefault: cfg.DeviceScopeDefault}),
+		Router:      s.router,
+		Early:       s.early,
+		Config:      cfg,
+		Store:       opts.Store,
+		Sessions:    sessions,
+		Network:     network,
+		CSRF:        protector,
+		Access:      access.New(opts.Store, access.NewDBRoleSource(opts.Roles), access.Options{DeviceScopeDefault: cfg.DeviceScopeDefault}),
+		CustomRoles: customRoleStore(opts.Roles),
 		Limits: limits.NewSet(limits.Options{
 			ClientIP: cfg.TrustProxy.ClientIP,
 			UserKey:  userKey,
@@ -360,7 +389,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 
 		Leases:    opts.Leases,
 		Clustered: opts.Clustered,
-		KV:        opts.KV,
+		KV:        kvOrMemory(opts.KV),
 		Sites:     sitedata.New(opts.Data),
 	}
 	s.deps.ServerInfo = serverinfo.New(serverinfo.Options{
@@ -441,8 +470,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	})
 	s.deps.Generator = generator.New(generator.Options{
 		DB: opts.Store, ServerInfo: s.deps.ServerInfo, DataDir: cfg.DataDir, ConsoleDir: cfg.ConsoleDir,
-		ArtifactDir: cfg.AgentArtifactDir, Embedded: cfg.GeneratorEmbedded, WorkerEnabled: cfg.AgentBuildWorker,
-		PollInterval: cfg.AgentBuildPoll, Cooldown: cfg.AgentBuildCooldown, Logger: s.deps.Log,
+		ArtifactDir: cfg.CompanionArtifactDir, Embedded: cfg.GeneratorEmbedded, WorkerEnabled: cfg.CompanionBuildWorker,
+		PollInterval: cfg.CompanionBuildPoll, Cooldown: cfg.CompanionBuildCooldown, Logger: s.deps.Log,
 	})
 	s.deps.DeviceGroups = devicegroups.New(devicegroups.Options{DB: opts.Store, Access: s.deps.Access})
 	s.deps.Backend = goapi.NewBackend(api, devicegroups.DeviceStore{Groups: s.deps.DeviceGroups})
@@ -487,6 +516,64 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		},
 		Branding: func() brandmail.Branding { return brandmail.Of(s.deps.Branding) },
 	})
+	// The outgoing integrations: the event queue, webhooks and what later
+	// parts build on them (package integrations)
+	if err := integrations.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// the key file sits with the server's keys, next to the device vault's
+	keyDir := cfg.KeysPath
+	if keyDir == "" {
+		keyDir = cfg.DataDir
+	}
+	box, err := integrations.LoadBox(keyDir)
+	if err != nil {
+		s.deps.Log.Child("INTEGRATIONS").Error("Secrets of integrations can't be stored or read:", err)
+	}
+	s.deps.Integrations = integrations.New(integrations.Options{
+		DB: opts.Store, Box: box, BaseURL: s.deps.Mail.GetPanelBaseURL, Version: func() string { return cfg.Version },
+		Audit: func(ctx context.Context, action, details string) {
+			if s.deps.Audit != nil {
+				_ = s.deps.Audit.Write(ctx, 0, action, details, "")
+			}
+		},
+		Logger: s.deps.Log.Child("INTEGRATIONS"),
+		// the name people gave the console (Branding), as the mails say it
+		ServerName: func() string { return brandmail.Of(s.deps.Branding).Name() },
+	})
+	// The notification channels: Slack, Teams, Discord, ntfy, Gotify, Pushover
+	channels.Register(channels.Options{
+		Texts: func() *i18n.Bundle {
+			if s.deps.I18n == nil {
+				return nil
+			}
+			return s.deps.I18n.Bundle
+		},
+		Guard: s.deps.Integrations.Guard,
+	})
+	// An alert also goes to the channels its rule names, a workflow's
+	// "Send alert" and "Send message" to the channels the step names
+	if err := channels.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	s.deps.Integrations.AddRouter(channels.Router(opts.Store))
+	s.jobs.Add("audit chain", func(ctx context.Context) {
+		if n, err := auditlog.Seal(ctx, opts.Store); err != nil {
+			s.deps.Log.Child("AUDIT").Error("Sealing the audit log:", err)
+		} else if n > 0 {
+			s.deps.Log.Child("AUDIT").Info(fmt.Sprintf("Sealed %d audit entries into the hash chain", n))
+		}
+	})
+	s.jobs.Add("integrations", s.deps.Integrations.Run)
+	s.jobs.Add("integrations bridge", func(ctx context.Context) { s.deps.Integrations.Bridge(ctx, opts.Events) })
+	// every audit entry and sign-in goes to the targets that want it, in
+	// the order of the audit log's chain; one instance hands them out
+	if s.deps.Audit != nil {
+		s.deps.Audit.SetNotify(s.deps.Integrations.PokeAudit)
+	}
+	s.jobs.Add("audit forwarding", func(ctx context.Context) {
+		s.deps.Integrations.RunAuditFeed(ctx, lease(kit.LeaseAuditForward))
+	})
 	// Alert mails and evaluations beside a request end with the console:
 	// the job below cancels them and waits for them when the jobs stop.
 	alertWork, stopAlertWork := context.WithCancel(context.Background())
@@ -499,6 +586,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Logger:  s.deps.Log.Child("AlertEngine"),
 		Context: alertWork,
 		Lease:   lease(kit.LeaseAlertSweep),
+		// alert.raised for webhooks and channels
+		Integrations: s.deps.Integrations,
 	})
 	s.jobs.Add("alert engine", func(ctx context.Context) {
 		<-ctx.Done()
@@ -548,10 +637,34 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		return nil, fmt.Errorf("chat: %w", err)
 	}
 	s.deps.Chat = chatstore.New(opts.Store, nil)
+	// Recordings of remote sessions, their rules and storage settings
+	if err := recordings.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	recordingsDir := RecordingsDir(cfg.DataDir, cfg.DBPath, opts.ServerDB, opts.Store.IsPostgres())
+	s.deps.Recordings = recordings.New(opts.Store, recordings.Options{
+		KeyPath:       filepath.Join(recordingsDir, recordings.KeyFileName),
+		DefaultFolder: filepath.Join(recordingsDir, "recordings"),
+		Warn:          s.deps.Log.Child("RECORDINGS").Warn,
+	})
 	// What the tickets of NeoDesk Companion add to the tickets tables (A277)
 	if err := tickets.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// Tickets by mail: the mailboxes the server reads, and the mails to
+	// the people who wrote in, sent from the integrations' queue
+	if err := mailintake.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	s.deps.MailIntake = mailintake.New(mailintake.Options{
+		DB: opts.Store, Box: s.deps.Integrations.Box(), Mail: s.deps.Mail,
+		Tickets: tickets.NewMail(s.deps, chat.HubOf(s.deps).ToDevice),
+		Dial:    mailintake.DialIMAP(s.deps.Integrations.Guard()),
+		Lease:   lease(kit.LeaseMailIntake),
+		Logger:  s.deps.Log.Child("MAILINTAKE"),
+	})
+	s.deps.Integrations.AddSink(s.deps.MailIntake.Sink())
+	s.jobs.Add("mail intake", s.deps.MailIntake.Run)
 	// The links that let a person choose a password (invites, resets)
 	if err := passwordlinks.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
@@ -559,6 +672,15 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// What an admin requires of one account's sign-in, and the browsers
 	// accounts signed in from
 	if err := authn.EnsureAccountTables(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// The accounts' passkeys and security keys
+	if err := passkeys.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	// What SCIM provisioning keeps: the external ids of accounts and the
+	// user groups it made
+	if err := scim.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
 	// End dates, inactivity exceptions and email address changes
@@ -569,6 +691,29 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if err := people.Ensure(ctx, opts.Store); err != nil {
 		return nil, err
 	}
+	// The security alerts: new devices, join requests and repeated failed
+	// sign-ins, as digests on the Alerts tab and in the admins' mail
+	if err := securityalerts.Ensure(ctx, opts.Store); err != nil {
+		return nil, err
+	}
+	security := securityalerts.New(securityalerts.Options{
+		DB:           opts.Store,
+		Mail:         securityalerts.DepsMailer(s.deps),
+		Texts:        securityalerts.DefaultTexts(s.deps),
+		NewDevices:   securityalerts.PeersSince(opts.Store),
+		JoinRequests: securityalerts.JoinRequestsOf(registrations.New(opts.Store, api).Notifications),
+		ApprovedJoin: securityalerts.ApprovedJoins(opts.Store),
+		// Devices and join requests from before the first start with the
+		// alerts are no news
+		Since:  securityalerts.Started(ctx, opts.Store, time.Now()),
+		Logger: s.deps.Log.Child("SecurityAlerts"),
+		Lease:  lease(kit.LeaseSecurityAlerts),
+	})
+	s.deps.Authn.OnFailureLimit(func(ctx context.Context, l authn.FailureLimit) {
+		security.FailedSignIns(ctx, l)
+		lockedOutEntry(ctx, s.deps.Audit, l)
+	})
+	s.jobs.Add("security alerts", security.Run)
 	// Once: the history of the chat of version 1 into its conversations
 	if r, err := s.deps.Chat.ImportLegacy(ctx); err != nil {
 		return nil, fmt.Errorf("chat: import the history of version 1: %w", err)
@@ -717,6 +862,26 @@ func (s *Server) Early() *kit.Router { return s.early }
 // long it ran.
 func (s *Server) RelayEnded(uuid string) { s.deps.Unattended.End(uuid) }
 
+// DevicePasswordEvent writes an audit entry of device passwords set from
+// the console that the server's API made: what a device reported, a use
+// to connect, a change a policy made. actor is the account's username, ""
+// for the server itself.
+func (s *Server) DevicePasswordEvent(actor, deviceID, action, details, ip string) {
+	if s.deps.Audit == nil {
+		return
+	}
+	ctx := context.Background()
+	var user int64
+	if actor != "" && s.deps.Authn != nil {
+		if a, err := s.deps.Authn.UserByUsername(ctx, actor); err == nil && a != nil {
+			user = a.ID.V
+		}
+	}
+	if err := s.deps.Audit.Write(ctx, user, action, details, ip); err != nil {
+		logging.Logf("console", "WARN: audit entry %s of device %s: %v", action, deviceID, err)
+	}
+}
+
 // Deps is what the route groups were registered with.
 func (s *Server) Deps() *kit.Deps { return s.deps }
 
@@ -730,7 +895,7 @@ func (s *Server) Jobs() *jobs.Registry { return s.jobs }
 // passes the pipeline like a plain request. The routing report
 // (routing.go), when switched on, answers before all of them, a request
 // under ClientAPIPath goes to the client API (clientapipath.go), and the
-// NeoDesk app's calls that only the server's API answers go to it
+// NeoDesk apps' calls that only the server's API answers go to it
 // (deviceapi.go).
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.serveOpenMetrics(w, r) {
@@ -858,4 +1023,23 @@ func readSetting(db *store.DB) func(ctx context.Context, key string) (string, bo
 		}
 		return value.String, value.Valid, rows.Err()
 	}
+}
+
+// kvOrMemory is the cluster's key-value store, or one in this process for
+// a console that runs alone: the routes share one, so what one keeps
+// (a SAML sign-in's request, a test result) another finds.
+func kvOrMemory(kv cluster.KV) cluster.KV {
+	if kv == nil {
+		return cluster.NewMemKV()
+	}
+	return kv
+}
+
+// customRoleStore is the server's database as the keeper of the custom
+// roles, nil when the role store is none (a test without the database).
+func customRoleStore(roles access.OverrideStore) db.CustomRoleStore {
+	if store, ok := roles.(db.CustomRoleStore); ok {
+		return store
+	}
+	return nil
 }

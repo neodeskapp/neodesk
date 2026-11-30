@@ -13,7 +13,7 @@ import (
 // of the binary, neodesk.ps1 and the image as a link), or as
 // `neodesk-server cli ...` with any name.
 // Called neodesk, it hands the installer's options to neodesk-setup
-// (cli_setup.go) and the desktop client's to /usr/bin/neodesk
+// (cli_setup.go) and NeoDesk Desktop's to /usr/bin/neodesk
 // (cli_client.go).
 
 // cliName reports whether the program was started as neodesk.
@@ -25,7 +25,7 @@ func cliName(arg0 string) bool {
 }
 
 // runCLI runs the command line, neodesk-setup for the installer's options
-// or the desktop client for its own. `neodesk local ...` reads the server's env file first, as the
+// or NeoDesk Desktop for its own. `neodesk local ...` reads the server's env file first, as the
 // server's own commands do; the other commands talk to a console and
 // leave it alone.
 func runCLI(args []string) int {

@@ -2,7 +2,7 @@
  * The overview's rules without a DOM: what the server status means, what
  * goes into "Needs attention", the device share, the port list, the text
  * that "Copy all" and the Windows install script copy, and reading the
- * support agent's pairing QR code.
+ * Companion's pairing QR code.
  */
 
 import type { ClientConfig, DeviceStats, ServerStatus } from '#lib/api/dashboard.ts';

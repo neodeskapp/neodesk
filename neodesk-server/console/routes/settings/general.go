@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"net/http"
 	"os"
 	"runtime"
@@ -29,10 +30,15 @@ type general struct {
 	// cacheVersion is the version and the start in milliseconds
 	// (app.locals.cacheVersion).
 	cacheVersion string
+	// passwordNotices mails the super admins that password sign-in was
+	// turned off or on; nil sends nothing.
+	passwordNotices func(ctx context.Context, off bool, how string)
 }
 
 func newGeneral(d *kit.Deps, log *kit.Logger) *general {
 	g := &general{d: d, log: log, started: time.Now()}
+	notices := securitymail.New(d)
+	g.passwordNotices = notices.PasswordSignInChanged
 	var consoleDir, dataDir, keysPath string
 	getenv := func(string) string { return "" }
 	if d.Config != nil {

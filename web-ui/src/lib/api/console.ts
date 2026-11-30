@@ -59,7 +59,9 @@ export const Bootstrap = v.object({
 		/* The account's accessibility settings, null when it never saved any (older servers send none) */
 		accessibility: v.optional(v.nullable(v.looseObject({}))),
 		/** First and last name, else the username (older servers send none) */
-		displayName: v.optional(v.string())
+		displayName: v.optional(v.string()),
+		/** A custom role's name in the console (older servers and built-in roles send none) */
+		roleLabel: v.optional(v.string())
 	}),
 	permissions: v.array(v.string()),
 	/* Older servers send none */
@@ -82,10 +84,15 @@ export const Bootstrap = v.object({
 		logoIcon: v.optional(v.string(), ''),
 		logoSvg: v.optional(v.string(), ''),
 		logoUrl: v.optional(v.string(), ''),
+		/* The logo for dark backgrounds, shown instead while the console is dark */
+		logoDarkUrl: v.optional(v.string()),
 		logoText: v.optional(v.string(), ''),
 		logoTextAccent: v.optional(v.string(), ''),
 		footerText: v.optional(v.string(), ''),
 		showPoweredBy: v.optional(v.boolean(), true),
+		/* The branding mode, and whether this server may hide the "Powered by NeoDesk" badge */
+		mode: v.optional(v.picklist(['neodesk', 'custom'])),
+		canHidePoweredBy: v.optional(v.boolean()),
 		revision: v.union([v.string(), v.number()])
 	}),
 	palettes: v.object({ light: Palette, dark: Palette }),

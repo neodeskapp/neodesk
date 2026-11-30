@@ -157,8 +157,8 @@ func TestTheDeviceRoutesComeLast(t *testing.T) {
 	for _, route := range g.router.Routes() {
 		paths = append(paths, route.Method+" "+route.Path)
 	}
-	want := "GET /api/tickets, GET /api/tickets/stats, POST /api/tickets, GET /api/tickets/{id}, PATCH /api/tickets/{id}, DELETE /api/tickets/{id}, " +
-		"POST /api/tickets/{id}/comments, GET /api/tickets/{id}/comments, POST /api/tickets/{id}/attachments, GET /api/tickets/{id}/attachments, GET /api/tickets/attachments/{aid}, " +
+	want := "GET /api/tickets, GET /api/tickets/stats, POST /api/tickets, GET /api/tickets/{id}, PATCH /api/tickets/{id}, DELETE /api/tickets/{id}, POST /api/tickets/{id}/reopen, " +
+		"POST /api/tickets/{id}/comments, GET /api/tickets/{id}/comments, PATCH /api/tickets/{id}/comments/{cid}, DELETE /api/tickets/{id}/comments/{cid}, POST /api/tickets/{id}/attachments, GET /api/tickets/{id}/attachments, GET /api/tickets/attachments/{aid}, " +
 		"POST /api/tickets/nd, GET /api/tickets/nd, GET /api/tickets/nd/{id}, POST /api/tickets/nd/{id}/comments, GET /api/tickets/nd/{id}/attachments/{aid}, POST /api/tickets/nd/{id}/read"
 	if got := strings.Join(paths, ", "); got != want {
 		t.Errorf("routes: %s\nwant:   %s", got, want)

@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jobs"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
@@ -33,7 +34,7 @@ const IntegrationInterval = time.Hour
 const PendingRegistrationDays = 30
 
 // RetentionDays is how many days the hourly run keeps the rows of the
-// audit log, the client audit tables, the alert history, the remote
+// client audit tables, the alert history, the remote
 // commands, the app usage sessions and summaries, the data loss
 // prevention events and the network checks.
 const RetentionDays = 90
@@ -63,11 +64,10 @@ var expiring = []struct{ table, column string }{
 }
 
 // integrationStatements delete heartbeat metrics older than 7 days, client
-// audit rows and audit log rows older than RetentionDays, pending
-// registrations older than PendingRegistrationDays and then the rows of
-// the expiring tables older than RetentionDays, in this order. The
-// console writes the audit log only in the column's own format, so its
-// rows compare as text, by the index on created_at.
+// audit rows older than RetentionDays, pending registrations older than
+// PendingRegistrationDays and then the rows of the expiring tables older
+// than RetentionDays, in this order. The audit log goes between the
+// client audit rows and the registrations (Integration).
 var integrationStatements = func() map[store.Dialect][]string {
 	days := strconv.Itoa(RetentionDays)
 	sqliteCutoff := "datetime('now', '-" + days + " days')"
@@ -78,7 +78,6 @@ var integrationStatements = func() map[store.Dialect][]string {
 			`DELETE FROM audit_connections WHERE ` + sqliteOlder(RetentionDays),
 			`DELETE FROM audit_files WHERE ` + sqliteOlder(RetentionDays),
 			`DELETE FROM audit_alarms WHERE ` + sqliteOlder(RetentionDays),
-			`DELETE FROM audit_log WHERE created_at < ` + sqliteCutoff,
 			`DELETE FROM pending_registrations WHERE status = 'pending' AND ` + sqliteOlder(PendingRegistrationDays),
 		},
 		store.Postgres: {
@@ -86,7 +85,6 @@ var integrationStatements = func() map[store.Dialect][]string {
 			`DELETE FROM audit_connections WHERE created_at < ` + postgresCutoff,
 			`DELETE FROM audit_files WHERE created_at < ` + postgresCutoff,
 			`DELETE FROM audit_alarms WHERE created_at < ` + postgresCutoff,
-			`DELETE FROM audit_log WHERE created_at < ` + postgresCutoff,
 			`DELETE FROM pending_registrations WHERE status = 'pending' AND created_at < NOW() - INTERVAL '` + strconv.Itoa(PendingRegistrationDays) + ` days'`,
 		},
 	}
@@ -98,21 +96,33 @@ var integrationStatements = func() map[store.Dialect][]string {
 }()
 
 // Integration deletes heartbeat metrics older than 7 days, the client
-// audit rows (connections, file transfers, alarms) and the rows of the
-// console's audit log older than RetentionDays, the pending registrations
+// audit rows (connections, file transfers, alarms) older than
+// RetentionDays, the rows of the console's audit log older than the
+// retention setting (auditlog.Prune, auditlog.RetentionDays), the pending registrations
 // older than PendingRegistrationDays, and the alert history, remote
 // commands, app usage sessions and summaries, data loss prevention events
 // and network checks older than RetentionDays, by the database's clock.
 // The first statement that fails ends the run with its error; the tables
 // after it are left for the next run.
 func Integration(ctx context.Context, db *store.DB) error {
-	for _, query := range integrationStatements[db.Dialect()] {
+	for i, query := range integrationStatements[db.Dialect()] {
 		if _, err := db.Exec(ctx, query); err != nil {
 			return fmt.Errorf("integration housekeeping: %w", err)
+		}
+		// the audit log after the client audit tables, by its own
+		// retention and keeping its hash chain checkable
+		if i == auditLogAfter {
+			if _, err := auditlog.Prune(ctx, db, auditlog.RetentionDays(ctx, db)); err != nil {
+				return fmt.Errorf("integration housekeeping: %w", err)
+			}
 		}
 	}
 	return nil
 }
+
+// auditLogAfter is the statement after which the audit log is pruned:
+// the last of the client audit tables.
+const auditLogAfter = 3
 
 // Options are the settings of the jobs.
 type Options struct {

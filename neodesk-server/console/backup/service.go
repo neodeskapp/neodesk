@@ -823,13 +823,13 @@ var serverTables = map[string]bool{
 	"billing_packages": true, "billing_period_totals": true, "billing_session_ledger": true,
 	"billing_sessions": true, "billing_work_reports": true, "blocklist_entries": true, "chat_groups": true,
 	"chat_messages": true, "client_sessions": true, "device_connection_mode_commands": true,
-	"device_connection_policies": true, "device_sealed_signin": true, "device_signin": true, "device_telemetry_commands": true, "device_telemetry_snapshots": true,
+	"device_connection_policies": true, "device_sealed_signin": true, "device_signin": true, "device_telemetry_commands": true, "device_telemetry_snapshots": true, "headless_devices": true,
 	"device_tokens": true, "fleet_compliance": true, "fleet_device_resources": true, "fleet_resources": true,
 	"fleet_task_runs": true, "fleet_tasks": true, "fleet_workflow_runs": true, "fleet_workflows": true,
 	"help_requests": true, "id_change_history": true, "org_address_books": true,
 	"org_devices": true, "org_invitations": true, "org_peer_credentials": true, "org_settings": true,
 	"org_users": true, "organizations": true, "peer_availability_events": true, "peer_connection_sessions": true,
-	"peers": true, "remote_targets": true, "role_permissions": true, "server_config": true, "server_events": true,
+	"peers": true, "remote_targets": true, "role_permissions": true, "custom_roles": true, "server_config": true, "server_events": true,
 	// server_instances rows of a restored dump are long past their last_seen,
 	// so the start check ignores them
 	"server_instances": true,
@@ -839,6 +839,9 @@ var serverTables = map[string]bool{
 	// and expire, so a restored one is no use past its expiry.
 	"sites": true, "site_networks": true, "relay_nodes": true, "site_enrollment_tokens": true,
 	"site_pins": true, "site_reachability": true,
+	// Device passwords set from the console, sealed with the device vault
+	// key file, and their policies
+	"device_passwords": true, "device_password_policies": true,
 }
 
 // dumpHasServerTables reports whether a dump holds any of the server's own

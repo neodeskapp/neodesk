@@ -441,3 +441,31 @@ func TestATicketIsNotTakenOverByAnotherSession(t *testing.T) {
 		t.Fatalf("live session %+v %v, want account 5, console-a, hash-retry", pair, ok)
 	}
 }
+
+// slowStateStore takes its time to save a node's state, like a busy
+// database.
+type slowStateStore struct{ *fakestore.Store }
+
+func (s slowStateStore) UpdateRelayNodeState(id, version, lan, public string, seen time.Time) error {
+	time.Sleep(300 * time.Millisecond)
+	return s.Store.UpdateRelayNodeState(id, version, lan, public, seen)
+}
+
+// TestANodeIsOnlineWhenItReadsTheWelcome: a node opens its forwards as soon
+// as it reads the welcome, so central has it online by then, also when
+// saving its state is slow. Before, the welcome went out first and the
+// node's first forward was refused as not online.
+func TestANodeIsOnlineWhenItReadsTheWelcome(t *testing.T) {
+	st := fakestore.New()
+	h, pin := startHubWith(t, slowStateStore{st}, nil)
+	st.AddToken("tok-slow", "site-1")
+	c := rawNode(t, h, pin)
+	f := hello(t, c, wire.Hello{Token: "tok-slow", Version: "test"})
+	var w wire.Welcome
+	if f.Type != wire.TypeWelcome || f.Decode(&w) != nil || w.NodeID == "" {
+		t.Fatalf("got %s %s, want welcome", f.Type, f.Body)
+	}
+	if !h.Online(w.NodeID) {
+		t.Fatal("the node is not online when it reads its welcome")
+	}
+}

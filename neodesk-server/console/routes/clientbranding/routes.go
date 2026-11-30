@@ -1,5 +1,5 @@
 // Package clientbranding holds the routes of Main, Client Branding: the
-// branding that NeoDesk desktop clients and RustDesk clients get from
+// branding that NeoDesk Desktop and RustDesk clients get from
 // the API server (GET /api/branding there), which the API server keeps in
 // its server_config. It is not the console's own appearance, which is in
 // console/branding (see its storage.md).
@@ -8,20 +8,18 @@ package clientbranding
 import (
 	"net/http"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
 
 type handlers struct {
-	api      *goapi.Client
-	branding *branding.Service
+	api *goapi.Client
 }
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI, branding: d.Branding}
+	h := &handlers{api: d.GoAPI}
 	r := d.Router
 	edit := d.RequirePermission("branding.edit")
 	r.Get("/api/client-branding", h.get, d.RequireAuth, edit)
@@ -56,8 +54,12 @@ var payloadKeys = []string{"company_name", "phone", "email", "website", "accent_
 
 // save answers POST /api/client-branding: the fields of the body go to
 // the API server, with clear_logo: true when the body asks for it, else
-// the logo when it has one. The answer carries the API server's answer as
-// data and its revision.
+// the logo when it has one, and the same for the icon (clear_icon, icon).
+// The answer carries the API server's answer as data and its revision.
+//
+// A logo and an icon at the API server's limit (512 KiB each) are 1.4 MB
+// as base64, which the console's body limit (middleware.DefaultBodyLimit,
+// 2 MB) takes.
 func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	body, _ := jsreq.Body(r).(*goapi.Object)
 	payload := goapi.NewObject()
@@ -71,15 +73,15 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	} else if logo := body.Get("logo"); goapi.Truthy(logo) {
 		payload.Set("logo", logo)
 	}
+	if goapi.Truthy(body.Get("clear_icon")) {
+		payload.Set("clear_icon", true)
+	} else if icon := body.Get("icon"); goapi.Truthy(icon) {
+		payload.Set("icon", icon)
+	}
 	result := h.api.SaveBranding(r.Context(), payload)
 	if !goapi.Truthy(result.Get("success")) {
 		failed(w, r, result, "Failed to save branding on NeoDesk server")
 		return
-	}
-	// A server whose client branding got a name, contact or logo of its
-	// own shows its branding (see branding.Service.DeriveMode)
-	if h.branding != nil {
-		h.branding.DeriveMode(r.Context())
 	}
 	// revision: result.data?.revision || result.revision, left out when
 	// neither is there

@@ -19,7 +19,16 @@ import { PAGES, TABS, placeHref, type PlaceId } from '../src/lib/settings/tabs.t
 const SHOWN_LATER: Readonly<Record<string, string>> = {
 	'font-upload-name': 'Fonts to search: Upload custom',
 	'font-upload-file': 'Fonts to search: Upload custom',
-	'backup-danger': 'Backups: the first update backup'
+	'backup-danger': 'Backups: the first update backup',
+	'show-powered': 'Branding: a server that may hide the "Powered by NeoDesk" badge',
+	'agent-show-powered': 'Branding: a server that may hide the "Powered by NeoDesk" badge',
+	'rec-s3-endpoint': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-region': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-bucket': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-prefix': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-path-style': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-access-key': 'Recordings: Where recordings are kept set to S3',
+	'rec-s3-secret': 'Recordings: Where recordings are kept set to S3'
 };
 
 test.use({ role: 'super_admin' });

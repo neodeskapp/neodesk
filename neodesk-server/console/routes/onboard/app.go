@@ -123,7 +123,7 @@ func (h *handlers) companionOfferFor(ctx context.Context, sessionID string) comp
 }
 
 // redeemSupport answers POST /api/support/redeem with the body {code}:
-// the quick support app spends the code and gets its session token, the
+// the Companion spends the code and gets its session token, the
 // supporter's name and how to reach the server.
 func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 	var body struct {
@@ -155,7 +155,7 @@ func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sess = remembered
 	}
-	h.auditAs(r, 0, "quick_support_opened", "The quick support app opened session "+sess.ID+" of "+sess.CreatedBy)
+	h.auditAs(r, 0, "quick_support_opened", "NeoDesk Companion opened quick support session "+sess.ID+" of "+sess.CreatedBy)
 	kit.JSON(w, r, http.StatusOK, redeemAnswer{
 		Success: true, SessionToken: token, Session: appAnswerOf(sess).Session,
 		Supporter: h.personName(r.Context(), sess.CreatedByID, sess.CreatedBy), Company: h.serverName(),
@@ -165,7 +165,7 @@ func (h *handlers) redeemSupport(w http.ResponseWriter, r *http.Request) {
 }
 
 // auditAs writes an audit entry in the name of the account userID; 0 is
-// none, for what a device or the quick support app did, which no account
+// none, for what a device or the Companion did, which no account
 // did. The details name the supporter.
 func (h *handlers) auditAs(r *http.Request, userID int64, action, details string) {
 	if h.d.Audit == nil {
@@ -316,6 +316,6 @@ func (h *handlers) appEnd(w http.ResponseWriter, r *http.Request) {
 		appFail(w, r, http.StatusInternalServerError, "server_error", "")
 		return
 	}
-	h.auditAs(r, 0, "quick_support_ended", "The quick support app on device "+sess.DeviceID+" ended session "+sess.ID+" of "+sess.CreatedBy)
+	h.auditAs(r, 0, "quick_support_ended", "NeoDesk Companion on device "+sess.DeviceID+" ended quick support session "+sess.ID+" of "+sess.CreatedBy)
 	kit.JSON(w, r, http.StatusOK, map[string]bool{"success": true})
 }

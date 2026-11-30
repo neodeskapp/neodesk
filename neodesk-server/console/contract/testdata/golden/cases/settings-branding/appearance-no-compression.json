@@ -75,6 +75,7 @@
    "body": {
     "kind": "json",
     "json": {
+     "canHidePoweredBy": false,
      "data": {
       "advanced": {
        "customCssEnabled": false
@@ -288,6 +289,7 @@
       "glassColor": "#161b22",
       "glassEnabled": "false",
       "glassOpacity": "55",
+      "iconUrl": "",
       "loginBgColor": "",
       "loginBgGradient": "",
       "loginBgImageUrl": "",
@@ -334,12 +336,14 @@
       ],
       "loginSubtitle": "",
       "loginTitle": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mailLogoUrl": "",
       "rdclientBgColor": "",
       "rdclientBgGradient": "",
       "rdclientBgImageUrl": "",
@@ -349,6 +353,7 @@
       "showPoweredBy": "true",
       "themeMode": "system"
      },
+     "mode": "neodesk",
      "readability": {
       "issues": [],
       "ok": true

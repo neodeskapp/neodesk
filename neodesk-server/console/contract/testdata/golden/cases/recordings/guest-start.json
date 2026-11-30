@@ -1,0 +1,92 @@
+{
+ "id": "recordings/guest-start",
+ "request": {
+  "method": "POST",
+  "path": "/api/recordings/guest?guest=%7Bsecret%3Agtoken%7D",
+  "body": {
+   "device_id": "900100001",
+   "kind": "screen"
+  }
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "signed-out"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    "data.recording.duration_ms",
+    "data.recording.ended_ms",
+    {
+     "path": "data.recording.guest_link",
+     "pattern": "^[9aA+/_=-]{16}$"
+    },
+    "data.recording.id",
+    "data.recording.last_ms",
+    "data.recording.session_id",
+    "data.recording.started_ms"
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "mode": "always",
+      "piece_max": 16777216,
+      "recording": {
+       "device_id": "900100001",
+       "device_name": "demo-reception-01",
+       "duration_ms": 0,
+       "encrypted": true,
+       "end_reason": "",
+       "ended_ms": null,
+       "format": "webm",
+       "guest_link": "<volatile>",
+       "held": false,
+       "hold_by": "",
+       "hold_by_id": null,
+       "hold_ms": null,
+       "hold_reason": "",
+       "id": "<volatile>",
+       "kind": "screen",
+       "last_ms": 0,
+       "mime": "",
+       "mode": "always",
+       "org_id": "",
+       "session_id": null,
+       "size": 0,
+       "source": "guest",
+       "started_ms": 0,
+       "state": "recording",
+       "storage": "folder",
+       "stored": 0,
+       "user_id": 5,
+       "username": "e2e_admin"
+      },
+      "upload_token": "{secret:gup}"
+     },
+     "success": true
+    }
+   }
+  }
+ ]
+}

@@ -23,6 +23,7 @@
 	import ClipboardStatus from './ClipboardStatus.svelte';
 	import DisplayMenu from './DisplayMenu.svelte';
 	import MenuChoice from './MenuChoice.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { isMacPlatform } from './clipboard-keys.ts';
 	import ToolMenu from './ToolMenu.svelte';
 
@@ -40,11 +41,15 @@
 	/** This computer is a Mac: Cmd as Ctrl is offered */
 	const mac = isMacPlatform();
 	const s = $derived(viewer.active);
+	// A terminal session (devices without a desktop) has no picture, keyboard
+	// menu, clipboard, chat or restart: only Files and the session itself.
+	// It is recorded as text by its own rule (recording/connect.ts)
+	const terminal = $derived(s?.kind === 'terminal');
 	const monitors = $derived(s?.monitors ?? []);
 	const vd = $derived(s?.virtualDisplays ?? { supported: false });
 	// One Displays menu for every device; it leaves out what the device can't do
 	const displaysMenu = $derived(
-		!!s?.together || monitors.length > 1 || (s?.displays.length ?? 0) > 1 || !!vd.supported
+		!terminal && (!!s?.together || monitors.length > 1 || (s?.displays.length ?? 0) > 1 || !!vd.supported)
 	);
 	const winSessions = $derived(s?.windowsSessions ?? { sessions: [], currentSid: 0 });
 	const check = $derived(viewer.billingCheck);
@@ -77,7 +82,7 @@
 	const recording = $derived(!!(s?.recording || s?.meshServerRecord));
 	const clipState = $derived(viewer.clipboard.state());
 	// The clipboard shows when it needs a click or is off on its own; view only says so itself
-	const clipShown = $derived(clipState !== 'on' && viewer.clipboardOff() !== 'view_only');
+	const clipShown = $derived(!terminal && clipState !== 'on' && viewer.clipboardOff() !== 'view_only');
 	const anyState = $derived(
 		(hasPackage && !!packageText) ||
 			recording ||
@@ -198,7 +203,18 @@
 			{#if hasPackage && packageText}
 				<span class="package-badge" title={packageTitle}>{packageText}</span>
 			{/if}
-			{#if recording}
+			{#if recording && s?.mustRecord}
+				<span
+					class="toolbar-btn recording recorded-note"
+					title={tf(
+						'recordings.must_record',
+						'This session is recorded from start to end; the recording cannot be stopped.'
+					)}
+					><Icon name="fiber_manual_record" /><span class="st-label"
+						>{tf('recordings.recorded', 'Recorded')}</span
+					></span
+				>
+			{:else if recording}
 				<Button
 					class="toolbar-btn recording"
 					icon="stop_circle"
@@ -261,7 +277,7 @@
 	{/if}
 
 	<div class="group">
-		{#if !watchOnly}
+		{#if !watchOnly && !terminal}
 			<span class="tool-anchor" bind:this={keysAnchor}>
 				<ToolMenu
 					label={tf('remote_viewer.keyboard', 'Keyboard')}
@@ -369,151 +385,173 @@
 		{/if}
 
 		<!-- Every setting of the session in one place: the picture, then what is switched on or off -->
-		<ToolMenu
-			label={tf('remote_viewer.settings', 'Settings')}
-			hint={tf('remote_viewer.settings_hint', 'Picture quality, view only, privacy mode, recording and more')}
-			icon="settings"
-			menuClass="display-menu"
-		>
-			<div class="display-grid">
-				<div role="group" aria-labelledby="{uid}-q">
-					<div class="menu-label" id="{uid}-q">{tf('remote.image_quality', 'Image quality')}</div>
-					{#each QUALITIES as q (q)}
-						<MenuChoice checked={s?.prefs.quality === q} onselect={() => viewer.setPref('quality', q)}
-							>{qualityLabel(q)}</MenuChoice
+		{#if !terminal}
+			<ToolMenu
+				label={tf('remote_viewer.settings', 'Settings')}
+				hint={tf(
+					'remote_viewer.settings_hint',
+					'Picture quality, view only, privacy mode, recording and more'
+				)}
+				icon="settings"
+				menuClass="display-menu"
+			>
+				<div class="display-grid">
+					<div role="group" aria-labelledby="{uid}-q">
+						<div class="menu-label" id="{uid}-q">{tf('remote.image_quality', 'Image quality')}</div>
+						{#each QUALITIES as q (q)}
+							<MenuChoice checked={s?.prefs.quality === q} onselect={() => viewer.setPref('quality', q)}
+								>{qualityLabel(q)}</MenuChoice
+							>
+						{/each}
+					</div>
+					<div role="group" aria-labelledby="{uid}-scale">
+						<div class="menu-label" id="{uid}-scale">{tf('remote.scale_mode', 'Scaling')}</div>
+						{#each SCALES as m (m)}
+							<MenuChoice checked={s?.prefs.scale === m} onselect={() => viewer.setPref('scale', m)}
+								>{scaleLabel(m)}</MenuChoice
+							>
+						{/each}
+					</div>
+					<div role="group" aria-labelledby="{uid}-opt">
+						<div class="menu-label" id="{uid}-opt">{tf('remote_viewer.display_options', 'Options')}</div>
+						<MenuChoice
+							kind="checkbox"
+							checked={s?.toggles.showCursor ?? true}
+							onselect={() => viewer.setToggle('showCursor', !(s?.toggles.showCursor ?? true))}
+							>{tf('remote.show_cursor', 'Show remote cursor')}</MenuChoice
 						>
-					{/each}
-				</div>
-				<div role="group" aria-labelledby="{uid}-scale">
-					<div class="menu-label" id="{uid}-scale">{tf('remote.scale_mode', 'Scaling')}</div>
-					{#each SCALES as m (m)}
-						<MenuChoice checked={s?.prefs.scale === m} onselect={() => viewer.setPref('scale', m)}
-							>{scaleLabel(m)}</MenuChoice
+						<MenuChoice kind="checkbox" checked={s?.audioMuted ?? false} onselect={() => viewer.toggleAudio()}
+							>{tf('remote_viewer.mute', 'Mute sound')}</MenuChoice
 						>
-					{/each}
-				</div>
-				<div role="group" aria-labelledby="{uid}-opt">
-					<div class="menu-label" id="{uid}-opt">{tf('remote_viewer.display_options', 'Options')}</div>
-					<MenuChoice
-						kind="checkbox"
-						checked={s?.toggles.showCursor ?? true}
-						onselect={() => viewer.setToggle('showCursor', !(s?.toggles.showCursor ?? true))}
-						>{tf('remote.show_cursor', 'Show remote cursor')}</MenuChoice
-					>
-					<MenuChoice kind="checkbox" checked={s?.audioMuted ?? false} onselect={() => viewer.toggleAudio()}
-						>{tf('remote_viewer.mute', 'Mute sound')}</MenuChoice
-					>
-				</div>
-				<div class="span-all" role="group" aria-labelledby="{uid}-sess">
-					<div class="menu-label" id="{uid}-sess">{tf('remote_viewer.session_settings', 'This session')}</div>
-					<div class="session-grid">
-						{#if !watchOnly}
+					</div>
+					<div class="span-all" role="group" aria-labelledby="{uid}-sess">
+						<div class="menu-label" id="{uid}-sess">
+							{tf('remote_viewer.session_settings', 'This session')}
+						</div>
+						<div class="session-grid">
+							{#if !watchOnly}
+								<MenuChoice
+									kind="checkbox"
+									checked={s?.viewOnly ?? false}
+									icon="visibility"
+									disabled={!(s?.allowed.keyboard ?? true)}
+									hint={tf('remote_viewer.view_only_hint', 'See the screen without controlling it')}
+									onselect={() => viewer.toggleViewOnly()}>{tf('remote.view_only', 'View only')}</MenuChoice
+								>
+								<MenuChoice
+									kind="checkbox"
+									checked={s?.toggles.blockInput ?? false}
+									icon="block"
+									hint={tf(
+										'remote_viewer.block_input_hint',
+										"People at the device can't use their mouse or keyboard"
+									)}
+									onselect={() => viewer.setToggle('blockInput', !(s?.toggles.blockInput ?? false))}
+									>{tf('remote.block_input', 'Block user input')}</MenuChoice
+								>
+							{/if}
 							<MenuChoice
 								kind="checkbox"
-								checked={s?.viewOnly ?? false}
-								disabled={!(s?.allowed.keyboard ?? true)}
-								hint={tf('remote_viewer.view_only_hint', 'See the screen without controlling it')}
-								onselect={() => viewer.toggleViewOnly()}>{tf('remote.view_only', 'View only')}</MenuChoice
+								checked={s?.toggles.privacy ?? false}
+								icon="visibility_off"
+								hint={tf('remote_viewer.privacy_hint', 'The screen at the device goes dark while you work')}
+								onselect={() => viewer.setToggle('privacy', !(s?.toggles.privacy ?? false))}
+								>{tf('remote.privacy_mode', 'Privacy mode')}</MenuChoice
 							>
 							<MenuChoice
 								kind="checkbox"
-								checked={s?.toggles.blockInput ?? false}
+								checked={recording}
+								icon="radio_button_checked"
+								disabled={!!s?.mustRecord}
+								hint={s?.mustRecord
+									? tf(
+											'recordings.must_record',
+											'This session is recorded from start to end; the recording cannot be stopped.'
+										)
+									: tf('recordings.record_hint', 'Keeps a video of this session on the server')}
+								onselect={() => viewer.toggleRecording()}
+								>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
+							>
+							<MenuChoice
+								kind="checkbox"
+								checked={s?.toggles.disableClipboard ?? false}
+								icon="content_paste_off"
 								hint={tf(
-									'remote_viewer.block_input_hint',
-									"People at the device can't use their mouse or keyboard"
+									'remote_viewer.clipboard_off_hint',
+									'Copy and paste between the two computers stops'
 								)}
-								onselect={() => viewer.setToggle('blockInput', !(s?.toggles.blockInput ?? false))}
-								>{tf('remote.block_input', 'Block user input')}</MenuChoice
+								onselect={() => viewer.setToggle('disableClipboard', !(s?.toggles.disableClipboard ?? false))}
+								>{tf('remote.disable_clipboard', 'Disable clipboard')}</MenuChoice
 							>
-						{/if}
-						<MenuChoice
-							kind="checkbox"
-							checked={s?.toggles.privacy ?? false}
-							hint={tf('remote_viewer.privacy_hint', 'The screen at the device goes dark while you work')}
-							onselect={() => viewer.setToggle('privacy', !(s?.toggles.privacy ?? false))}
-							>{tf('remote.privacy_mode', 'Privacy mode')}</MenuChoice
-						>
-						<MenuChoice
-							kind="checkbox"
-							checked={recording}
-							hint={tf('remote_viewer.record_hint', 'Saves a video of this session')}
-							onselect={() => viewer.toggleRecording()}
-							>{tf('remote_viewer.record_session', 'Record the session')}</MenuChoice
-						>
-						<MenuChoice
-							kind="checkbox"
-							checked={s?.toggles.disableClipboard ?? false}
-							hint={tf('remote_viewer.clipboard_off_hint', 'Copy and paste between the two computers stops')}
-							onselect={() => viewer.setToggle('disableClipboard', !(s?.toggles.disableClipboard ?? false))}
-							>{tf('remote.disable_clipboard', 'Disable clipboard')}</MenuChoice
-						>
-						<MenuChoice
-							kind="checkbox"
-							checked={s?.toggles.lockAfter ?? false}
-							hint={tf('remote_viewer.lock_after_hint', 'The device locks when you disconnect')}
-							onselect={() => viewer.setToggle('lockAfter', !(s?.toggles.lockAfter ?? false))}
-							>{tf('remote.lock_after_session', 'Lock after session')}</MenuChoice
-						>
-					</div>
-				</div>
-				<div class="span-all advanced-row">
-					<MenuChoice
-						kind="action"
-						icon={advanced ? 'expand_less' : 'expand_more'}
-						expanded={advanced}
-						hint={tf('remote_viewer.advanced_hint', 'Frame rate, keyboard mode and codec')}
-						onselect={toggleAdvanced}
-						>{advanced
-							? tf('remote_viewer.advanced_hide', 'Hide advanced settings')
-							: tf('remote_viewer.advanced_show', 'Show advanced settings')}</MenuChoice
-					>
-				</div>
-				{#if advanced}
-					<div role="group" aria-labelledby="{uid}-fps">
-						<div class="menu-label" id="{uid}-fps">{tf('remote_viewer.frame_rate', 'Frame rate')}</div>
-						{#each FPS_MODES as m (m)}
-							<MenuChoice
-								checked={(s?.prefs.fpsMode ?? 'adaptive') === m}
-								onselect={() => viewer.setPref('fpsMode', m)}
-								>{#if m === 'adaptive'}{tf('remote_viewer.fps_adaptive', 'Adaptive')}{:else}<span
-										translate="no">{m} fps</span
-									>{/if}</MenuChoice
-							>
-						{/each}
-					</div>
-					<div role="group" aria-labelledby="{uid}-kb">
-						<div class="menu-label" id="{uid}-kb">{tf('remote.keyboard_mode', 'Keyboard mode')}</div>
-						{#each KEYBOARD_MODES as m (m)}
-							<MenuChoice
-								checked={(s?.prefs.keyboardMode ?? 'Auto') === m}
-								onselect={() => viewer.setPref('keyboardMode', m)}>{keyboardLabel(m)}</MenuChoice
-							>
-						{/each}
-						{#if mac}
 							<MenuChoice
 								kind="checkbox"
-								checked={s?.prefs.cmdAsCtrl ?? true}
-								onselect={() => viewer.setPref('cmdAsCtrl', !(s?.prefs.cmdAsCtrl ?? true))}
-								>{tf('remote.cmd_as_ctrl', 'Send Cmd as Ctrl for common shortcuts')}</MenuChoice
+								checked={s?.toggles.lockAfter ?? false}
+								icon="lock"
+								hint={tf('remote_viewer.lock_after_hint', 'The device locks when you disconnect')}
+								onselect={() => viewer.setToggle('lockAfter', !(s?.toggles.lockAfter ?? false))}
+								>{tf('remote.lock_after_session', 'Lock after session')}</MenuChoice
 							>
-						{/if}
+						</div>
 					</div>
-					<div role="group" aria-labelledby="{uid}-codec">
-						<div class="menu-label" id="{uid}-codec">{tf('remote.codec', 'Codec')}</div>
-						{#each viewer.codecChoices as c (c)}
-							<MenuChoice checked={s?.prefs.codec === c} onselect={() => viewer.setPref('codec', c)}
-								>{#if c === 'Auto'}{tf('remote.codec_auto', 'Auto')}{:else}<span translate="no">{c}</span
-									>{/if}</MenuChoice
-							>
-						{/each}
+					<div class="span-all advanced-row">
+						<MenuChoice
+							kind="action"
+							icon={advanced ? 'expand_less' : 'expand_more'}
+							expanded={advanced}
+							hint={tf('remote_viewer.advanced_hint', 'Frame rate, keyboard mode and codec')}
+							onselect={toggleAdvanced}
+							>{advanced
+								? tf('remote_viewer.advanced_hide', 'Hide advanced settings')
+								: tf('remote_viewer.advanced_show', 'Show advanced settings')}</MenuChoice
+						>
 					</div>
-				{/if}
-			</div>
-		</ToolMenu>
+					{#if advanced}
+						<div role="group" aria-labelledby="{uid}-fps">
+							<div class="menu-label" id="{uid}-fps">{tf('remote_viewer.frame_rate', 'Frame rate')}</div>
+							{#each FPS_MODES as m (m)}
+								<MenuChoice
+									checked={(s?.prefs.fpsMode ?? 'adaptive') === m}
+									onselect={() => viewer.setPref('fpsMode', m)}
+									>{#if m === 'adaptive'}{tf('remote_viewer.fps_adaptive', 'Adaptive')}{:else}<span
+											translate="no">{m} fps</span
+										>{/if}</MenuChoice
+								>
+							{/each}
+						</div>
+						<div role="group" aria-labelledby="{uid}-kb">
+							<div class="menu-label" id="{uid}-kb">{tf('remote.keyboard_mode', 'Keyboard mode')}</div>
+							{#each KEYBOARD_MODES as m (m)}
+								<MenuChoice
+									checked={(s?.prefs.keyboardMode ?? 'Auto') === m}
+									onselect={() => viewer.setPref('keyboardMode', m)}>{keyboardLabel(m)}</MenuChoice
+								>
+							{/each}
+							{#if mac}
+								<MenuChoice
+									kind="checkbox"
+									checked={s?.prefs.cmdAsCtrl ?? true}
+									onselect={() => viewer.setPref('cmdAsCtrl', !(s?.prefs.cmdAsCtrl ?? true))}
+									>{tf('remote.cmd_as_ctrl', 'Send Cmd as Ctrl for common shortcuts')}</MenuChoice
+								>
+							{/if}
+						</div>
+						<div role="group" aria-labelledby="{uid}-codec">
+							<div class="menu-label" id="{uid}-codec">{tf('remote.codec', 'Codec')}</div>
+							{#each viewer.codecChoices as c (c)}
+								<MenuChoice checked={s?.prefs.codec === c} onselect={() => viewer.setPref('codec', c)}
+									>{#if c === 'Auto'}{tf('remote.codec_auto', 'Auto')}{:else}<span translate="no">{c}</span
+										>{/if}</MenuChoice
+								>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</ToolMenu>
+		{/if}
 	</div>
 
 	<div class="group">
-		{#if !watchOnly && !narrow}
+		{#if !watchOnly && !narrow && !terminal}
 			<Button
 				class="toolbar-btn"
 				icon="chat"
@@ -524,6 +562,8 @@
 				onclick={() => viewer.toggleSheet('chat')}
 				><span class="tb-label">{tf('remote.chat', 'Chat')}</span></Button
 			>
+		{/if}
+		{#if !watchOnly && !narrow}
 			<Button
 				class="toolbar-btn"
 				icon="folder_open"
@@ -544,9 +584,11 @@
 			buttonId={SHEET_BUTTONS.info}
 		>
 			{#if !watchOnly && narrow}
-				<MenuItem icon="chat" onselect={() => viewer.toggleSheet('chat')}
-					>{tf('remote.chat', 'Chat')}</MenuItem
-				>
+				{#if !terminal}
+					<MenuItem icon="chat" onselect={() => viewer.toggleSheet('chat')}
+						>{tf('remote.chat', 'Chat')}</MenuItem
+					>
+				{/if}
 				<MenuItem
 					icon="folder_open"
 					disabled={!(s?.allowed.file ?? true)}
@@ -570,7 +612,7 @@
 					>{tf('remote_viewer.open_in_new_tab', 'Open in new tab')}</MenuItem
 				>
 			{/if}
-			{#if !watchOnly && (s?.allowed.restart ?? true)}
+			{#if !watchOnly && !terminal && (s?.allowed.restart ?? true)}
 				<MenuDivider />
 				<MenuItem icon="restart_alt" danger onselect={() => void viewer.restartRemote()}
 					>{tf('remote.restart_remote', 'Restart remote device')}</MenuItem
@@ -620,6 +662,13 @@
 	.group + .group {
 		padding-inline-start: var(--space-2);
 		border-inline-start: 1px solid var(--rule);
+	}
+	/* A session that is always recorded: no stop button, only the note */
+	.recorded-note {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		color: var(--danger);
 	}
 	.package-badge {
 		padding-inline-end: var(--space-1);

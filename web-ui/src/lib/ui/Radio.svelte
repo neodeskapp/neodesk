@@ -15,6 +15,8 @@
 		group?: V | undefined;
 		name: string;
 		hint?: string;
+		/** The label is a name that stays as it is in every language (translate="no") */
+		noTranslateLabel?: boolean;
 		class?: string;
 		element?: HTMLInputElement | null;
 	}
@@ -25,6 +27,7 @@
 		group = $bindable(),
 		name,
 		hint,
+		noTranslateLabel = false,
 		class: cls = '',
 		element = $bindable(null),
 		id: givenId,
@@ -52,7 +55,7 @@
 			onchange?.(e);
 		}}
 	/>
-	<span class="check-label" id="{id}-label">{label}</span>
+	<span class="check-label" id="{id}-label" translate={noTranslateLabel ? 'no' : undefined}>{label}</span>
 	{#if hint}<span class="form-hint" id="{id}-hint">{hint}</span>{/if}
 </label>
 

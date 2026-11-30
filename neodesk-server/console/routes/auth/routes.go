@@ -71,7 +71,11 @@ func newHandlers(d *kit.Deps) *handlers {
 func Register(d *kit.Deps) {
 	h := newHandlers(d)
 	r := d.Router
-	r.Post("/api/auth/login", h.login, d.Limits.Login.Middleware)
+	// Every step of a sign-in checks the console network restriction
+	// first (allowedNetwork, network.go); the OIDC callback checks it for
+	// the console's own sign-ins only, as NeoDesk Desktop's come back
+	// there too
+	r.Post("/api/auth/login", h.login, d.Limits.Login.Middleware, h.allowedNetwork("password", answerJSON))
 	r.Post("/api/auth/logout", h.logout)
 	r.Get("/api/auth/verify", h.verify, d.RequireAuth)
 	r.Get("/api/auth/sessions", h.sessionList, d.RequireAuth)
@@ -83,19 +87,19 @@ func Register(d *kit.Deps) {
 	r.Get("/logout", h.logoutPage)
 	r.Post("/logout", h.logoutForm)
 	r.Get("/api/auth/oidc/status", h.oidcStatus)
-	r.Get("/api/auth/oidc/authorize", h.oidcAuthorize)
+	r.Get("/api/auth/oidc/authorize", h.oidcAuthorize, h.allowedNetwork("oidc", answerPage))
 	r.Get("/api/auth/oidc/callback", h.oidcCallback)
 	r.Get("/api/oidc/callback", h.oidcCallback)
-	r.Get("/api/auth/oidc/session", h.oidcSession)
-	r.Post("/api/auth/totp/verify", h.totpVerify, d.Limits.TOTPVerify.Middleware)
+	r.Get("/api/auth/oidc/session", h.oidcSession, h.allowedNetwork("oidc", answerPage))
+	r.Post("/api/auth/totp/verify", h.totpVerify, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("second factor", answerJSON))
 	r.Post("/api/auth/totp/setup", h.totpSetup, d.RequireAuth)
 	r.Post("/api/auth/totp/enable", h.totpEnable, d.RequireAuth)
 	r.Post("/api/auth/totp/disable", h.totpDisable, d.RequireAuth)
 	r.Get("/api/auth/totp/status", h.totpStatus, d.RequireAuth)
 	r.Post("/api/auth/totp/recovery-codes", h.totpRecoveryCodes, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
-	r.Post("/api/auth/totp/required/setup", h.requiredSetup, d.Limits.TOTPVerify.Middleware)
-	r.Post("/api/auth/totp/required/enable", h.requiredEnable, d.Limits.TOTPVerify.Middleware)
-	r.Post("/api/auth/password/required", h.requiredPassword, d.Limits.TOTPVerify.Middleware)
+	r.Post("/api/auth/totp/required/setup", h.requiredSetup, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("second factor set-up", answerJSON))
+	r.Post("/api/auth/totp/required/enable", h.requiredEnable, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("second factor set-up", answerJSON))
+	r.Post("/api/auth/password/required", h.requiredPassword, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("password change", answerJSON))
 	r.Get("/api/auth/login-page", h.loginPage)
 	r.Post("/api/auth/password-link/lookup", h.passwordLinkLookup, passwordLinkLimit(d)...)
 	r.Post("/api/auth/password-link/redeem", h.passwordLinkRedeem, passwordLinkLimit(d)...)
@@ -103,6 +107,22 @@ func Register(d *kit.Deps) {
 	r.Post("/api/auth/email-change/confirm", h.emailChangeConfirm, passwordLinkLimit(d)...)
 	r.Get("/api/auth/password-reset/available", h.passwordResetAvailable)
 	r.Post("/api/auth/password-reset/request", h.passwordResetRequest, passwordLinkLimit(d)...)
+	// Passkeys and security keys (passkey.go)
+	r.Get("/api/auth/passkeys", h.passkeyListRoute, d.RequireAuth)
+	r.Post("/api/auth/passkeys/register/options", h.passkeyRegisterOptions, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("passkey", answerJSON))
+	r.Post("/api/auth/passkeys/register", h.passkeyRegister, d.Limits.TOTPVerify.Middleware, h.allowedNetwork("passkey", answerJSON))
+	r.Patch("/api/auth/passkeys/{id}", h.passkeyRename, d.RequireAuth)
+	r.Delete("/api/auth/passkeys/{id}", h.passkeyRemove, d.RequireAuth)
+	r.Post("/api/auth/passkeys/signin/options", h.passkeySignInOptions, d.Limits.Login.Middleware, h.allowedNetwork("passkey", answerJSON))
+	r.Post("/api/auth/passkeys/signin", h.passkeySignIn, d.Limits.Login.Middleware, h.allowedNetwork("passkey", answerJSON))
+	r.Post("/api/auth/passkeys/confirm/options", h.passkeyConfirmOptions, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
+	r.Post("/api/auth/passkeys/confirm", h.passkeyConfirm, d.RequireAuth, d.Limits.TOTPVerify.Middleware)
+	// SAML 2.0 (saml.go)
+	r.Get("/api/auth/saml/status", h.samlStatus)
+	r.Get("/api/auth/saml/login", h.samlLogin, d.Limits.Login.Middleware, h.allowedNetwork("saml", answerPage))
+	r.Get("/api/auth/saml/test", h.samlTest, d.RequireAuth, d.RequirePermission("server.config"))
+	r.Post("/api/auth/saml/acs", h.samlACS, d.Limits.Login.Middleware, h.allowedNetwork("saml", answerPage))
+	r.Get("/api/auth/saml/metadata", h.samlMetadata)
 
 	// The Node console runs the same clean-up while it is still there. Both
 	// delete by a rule on time, so a second run finds nothing left to do.

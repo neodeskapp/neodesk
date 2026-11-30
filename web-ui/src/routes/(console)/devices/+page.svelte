@@ -620,6 +620,8 @@
 	let folderDialog = $state<{ folder: Folder | null } | null>(null);
 	let groupSheet = $state<{ group: DeviceGroup | null } | null>(null);
 	let billingFor = $state.raw<DeviceGroup | null>(null);
+	const passwordsSheetCode = lazy(() => import('#lib/devices/DevicePasswordsSheet.svelte'));
+	let passwordsFor = $state.raw<{ type: 'folder' | 'group'; id: string; name: string } | null>(null);
 	let manageTags = $state(false);
 
 	async function removeFolder(f: Folder) {
@@ -827,6 +829,8 @@
 					oneditgroup={(g) => (groupSheet = { group: g })}
 					ondeletegroup={removeGroup}
 					onbilling={(g) => (billingFor = g)}
+					canPasswords={can('device.password_set')}
+					onpasswords={(target) => (passwordsFor = target)}
 					ondrop={onDrop}
 				/>{/if}
 		</aside>
@@ -967,6 +971,16 @@
 	{/await}
 {/if}
 
+{#if passwordsFor}
+	{#await passwordsSheetCode.open(() => (passwordsFor = null)) then { default: DevicePasswordsSheet }}
+		<DevicePasswordsSheet
+			targetType={passwordsFor.type}
+			targetId={passwordsFor.id}
+			name={passwordsFor.name}
+			onclose={() => (passwordsFor = null)}
+		/>
+	{/await}
+{/if}
 {#if billingFor}
 	{#await billingSheetCode.open(() => (billingFor = null)) then { default: GroupBillingSheet }}
 		<GroupBillingSheet group={billingFor} onclose={() => (billingFor = null)} />

@@ -167,7 +167,64 @@ func (s *Service) RecordAttempt(ctx context.Context, username, ip string, succes
 // console's database driver made of it (see CheckBruteForceFor). A nil
 // name fails like the NULL it stands for.
 func (s *Service) RecordAttemptFor(ctx context.Context, name any, ip string, success bool) error {
-	return recordLoginAttempt(ctx, s.db, name, attemptAddress(ip), success)
+	address := attemptAddress(ip)
+	if err := recordLoginAttempt(ctx, s.db, name, address, success); err != nil {
+		return err
+	}
+	if !success {
+		s.checkFailureLimits(ctx, name, address)
+	}
+	return nil
+}
+
+// FailureLimit is a name or an address whose failed sign-ins reached a
+// limit within Settings.AttemptWindowMinutes: an account name with
+// Settings.MaxFailedAttempts failures from any addresses, or an address
+// with Settings.IPRateLimit failures for any names. One of Account and
+// Address is set.
+type FailureLimit struct {
+	Account       string
+	Address       string
+	Failures      int64
+	WindowMinutes int
+	// Limit is the limit that was reached: Failures equals it at the
+	// failure that reached it.
+	Limit int
+}
+
+// OnFailureLimit names what happens after a failed sign-in that leaves
+// its name or its address at or over the limit: the console raises its
+// security alert. It is told again for every failure while the count
+// stays there.
+func (s *Service) OnFailureLimit(f func(ctx context.Context, l FailureLimit)) {
+	s.onFailureLimit.Store(f)
+}
+
+// checkFailureLimits counts the failures of the name and of the address
+// within the window and tells OnFailureLimit about each that is at its
+// limit. A count that fails is logged.
+func (s *Service) checkFailureLimits(ctx context.Context, name any, address string) {
+	f, _ := s.onFailureLimit.Load().(func(context.Context, FailureLimit))
+	if f == nil {
+		return
+	}
+	window := s.set.AttemptWindowMinutes
+	if account, ok := name.(string); ok && account != "" && s.set.MaxFailedAttempts > 0 {
+		n, err := countRecentFailed(ctx, s.db, "username", account, window)
+		if err != nil {
+			s.log.Warn("Counting failed sign-ins failed:", err.Error())
+		} else if n >= int64(s.set.MaxFailedAttempts) {
+			f(ctx, FailureLimit{Account: account, Failures: n, WindowMinutes: window, Limit: s.set.MaxFailedAttempts})
+		}
+	}
+	if address != "" && s.set.IPRateLimit > 0 {
+		n, err := countRecentFailed(ctx, s.db, "ip_address", address, window)
+		if err != nil {
+			s.log.Warn("Counting failed sign-ins failed:", err.Error())
+		} else if n >= int64(s.set.IPRateLimit) {
+			f(ctx, FailureLimit{Address: address, Failures: n, WindowMinutes: window, Limit: s.set.IPRateLimit})
+		}
+	}
 }
 
 // attemptAddress is the address a sign-in attempt counts for. An IPv6

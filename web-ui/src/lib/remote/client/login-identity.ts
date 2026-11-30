@@ -1,5 +1,5 @@
 /**
- * Who this browser is to a device, once per connection. The desktop client
+ * Who this browser is to a device, once per connection. NeoDesk Desktop
  * 1.5 latches the scope of a connection's first login (login_scope_digest in
  * src/server/connection.rs: my_id and the session's kind) and closes the
  * connection on a later login whose scope differs (L530). So every login of

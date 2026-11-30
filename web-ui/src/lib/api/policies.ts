@@ -91,12 +91,14 @@ export const ResolvedGroup = v.looseObject({
 	set: v.boolean(),
 	/** Who applies the group: the server itself, or the device that asks for its policy */
 	applied_by: v.picklist(['server', 'device']),
-	/** The full desktop app applies every setting of the group */
+	/** NeoDesk Desktop applies every setting of the group */
 	device_app_applies: v.boolean(),
 	/** The group's settings NeoDesk Desktop applies (session approval, staff who may connect without asking) */
 	desktop_app_applies: v.optional(v.array(v.string()), []),
 	/** The group's settings NeoDesk Companion applies (those and removing the app) */
 	receiver_applies: v.optional(v.array(v.string()), []),
+	/** Settings NeoDesk on a server without a desktop applies, with the server's shell check */
+	headless_applies: v.optional(v.array(v.string()), []),
 	/** When a change takes effect: "server_minute" or "device_next_check" */
 	timing: v.string(),
 	fields: v.record(v.string(), ResolvedField)

@@ -4,7 +4,7 @@
  * drawing, audio or media recorder: the parts the client touches are fakes.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 
 beforeEach(() => {
 	vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -24,7 +24,7 @@ async function streaming(opts: Record<string, unknown> = {}) {
 	const frame = document.createElement('div');
 	const canvas = document.createElement('canvas');
 	frame.append(canvas);
-	const c = new RDClient(canvas, { deviceId: '900100012', disableAudio: true, ...opts });
+	const c = new RDSession(canvas, { deviceId: '900100012', disableAudio: true, ...opts });
 	await c.proto.load();
 	c.conn.sendRelay = () => {};
 	vi.spyOn(c.renderer, 'startRenderLoop').mockImplementation(() => {});
@@ -99,7 +99,7 @@ describe("the device's sound format", () => {
 
 describe('the relay socket fails', () => {
 	test('the session ends with a reason in words, not "undefined" or "[object Event]"', async () => {
-		const c = new RDClient(document.createElement('canvas'), { deviceId: '900100012' });
+		const c = new RDSession(document.createElement('canvas'), { deviceId: '900100012' });
 		vi.spyOn(c.conn, 'connectRendezvous').mockResolvedValue({} as WebSocket);
 		vi.spyOn(c.conn, 'sendRendezvous').mockImplementation(() => {});
 		vi.spyOn(c.conn, 'closeRendezvous').mockImplementation(() => {});

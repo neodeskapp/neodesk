@@ -1,0 +1,12 @@
+{
+  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+  "id": "USER_ID",
+  "userName": "test.user@okta.local",
+  "name": {"givenName": "Another", "familyName": "User"},
+  "emails": [{"primary": true, "value": "test.user@okta.local", "type": "work"}],
+  "displayName": "Another User",
+  "locale": "en-US",
+  "externalId": "00ujl29u0le5T6Aj10h7",
+  "groups": [],
+  "active": true
+}

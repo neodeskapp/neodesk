@@ -24,7 +24,7 @@ import (
 // modeNeutral are the settings that are no part of a brand. They apply in
 // both modes, and a server that changed only these is not customised.
 var modeNeutral = map[string]bool{
-	"themeMode":               true, // light, dark or the visitor's own: all three are NeoDesk's palettes
+	"themeMode":               true, // light, dark or the visitor's own: all three are NeoDesk's palettes (inEffect for "custom")
 	"appearanceSchemaVersion": true,
 }
 
@@ -51,6 +51,14 @@ func customised(stored *Object) bool {
 // inEffect returns the settings in effect for stored settings in a mode.
 // hide is the gate's answer: whether this server may hide the badge.
 //
+// The theme applies in both modes, but only light, dark and system: the
+// custom theme is the hoster's colours, which NeoDesk mode does not apply.
+// With it stored, NeoDesk mode shows the default theme, the visitor's own.
+// (The stylesheet would lay the empty default colours over the dark
+// palette otherwise, and a console with a light custom theme would turn
+// dark at the switch to NeoDesk mode.) The stored theme stays, and is back
+// with custom mode.
+//
 // showPoweredBy and agentShowPoweredBy, the two switches of the "Powered
 // by NeoDesk" line, are on in both results: by default in NeoDesk mode,
 // where the line is NeoDesk's own version line, and forced in custom mode.
@@ -63,6 +71,9 @@ func inEffect(stored *Object, mode string, hide bool) *Object {
 			if value, ok := stored.Get(key); ok {
 				out.Set(key, value)
 			}
+		}
+		if normalizeThemeMode(property(out, "themeMode")) == "custom" {
+			out.Set("themeMode", property(DefaultBranding(), "themeMode"))
 		}
 		return out
 	}
@@ -114,6 +125,30 @@ func (s *Service) DownloadPoweredBy() bool {
 	return s.Custom() && s.GetBranding().Text("agentShowPoweredBy") != "false"
 }
 
+// ClientSupportContact returns the support contact of the client branding
+// (server_config key branding_support_contact, written by POST
+// /api/branding of the API server) as the NeoDesk apps are given it: the
+// stored value in custom mode, "" in NeoDesk mode, as the API server's
+// defaultBrandingConfig has it. "" also when nothing is stored or the row
+// can't be read.
+//
+// The mode is the service's own (Mode), so this follows the same switch
+// as the console's appearance. A server without a branding_mode row gets
+// one at the service's first load (loadMode); before that load the mode
+// is NeoDesk and the answer "". The value itself is read at every call,
+// because the API server writes it past the console.
+func (s *Service) ClientSupportContact(ctx context.Context) string {
+	if !s.Custom() {
+		return ""
+	}
+	value, _, err := readConfig(ctx, s.opts.DB, "branding_support_contact")
+	if err != nil {
+		s.opts.Logf("[Branding] Failed to read the client support contact: %v", err)
+		return ""
+	}
+	return value
+}
+
 // StoredBranding returns the settings as the hoster stored them, over the
 // defaults, whatever the mode: what the settings page edits, and what an
 // export and a backup carry. The object is shared and must not be changed.
@@ -130,7 +165,7 @@ func (s *Service) StoredBranding() *Object {
 // SetMode stores the branding mode and reloads the cache, so the next
 // read anywhere shows the other branding. The stored settings stay as they
 // are: back in custom mode they apply again. The client branding gets a new
-// revision, so desktop clients fetch it again.
+// revision, so the NeoDesk apps fetch it again.
 func (s *Service) SetMode(ctx context.Context, mode string) error {
 	if !brandmode.Valid(mode) {
 		return fmt.Errorf("branding mode %q: must be %s or %s", mode, brandmode.NeoDesk, brandmode.Custom)
@@ -146,10 +181,9 @@ func (s *Service) SetMode(ctx context.Context, mode string) error {
 // DeriveMode sets the mode from what is stored, as the first load after
 // an upgrade does: custom when the console's settings or the client
 // branding differ from the defaults, NeoDesk otherwise. It returns the
-// mode. Two callers: the restore of a backup that carries settings but no
-// mode, and, while the settings page has no control for the mode, every
-// write of the settings, so a server whose branding is edited keeps
-// showing it.
+// mode. The restore of a backup that carries settings but no mode calls
+// it. A save of the settings never changes the mode: that is the mode
+// control of Settings, Branding (SetMode).
 func (s *Service) DeriveMode(ctx context.Context) string {
 	if s.pinned != "" {
 		return s.pinned
@@ -261,7 +295,7 @@ func (s *Service) writeMode(ctx context.Context, mode string, newRevision bool) 
 	if !newRevision {
 		return nil
 	}
-	// The desktop clients compare this revision and fetch the client
+	// The NeoDesk apps compare this revision and fetch the client
 	// branding again when it moved
 	if _, err := db.Exec(ctx, upsert, "branding_revision", fmt.Sprintf("%d", s.opts.Now().UnixMilli())); err != nil {
 		return err

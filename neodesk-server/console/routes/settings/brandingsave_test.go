@@ -79,7 +79,7 @@ func TestSaveBranding(t *testing.T) {
 		w := world(t, db)
 		admin := w.As("admin")
 		res := admin.Do("POST", "/api/settings/branding", `{"themeMode":"light","colors":{"accentBlue":"#123456"}}`)
-		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision" {
+		if res.Status != http.StatusOK || keyOrder(t, res.Body) != "success,data,appearance,readability,revision,mode,canHidePoweredBy" {
 			t.Fatalf("theme save: %d %s", res.Status, res.Body)
 		}
 		if got := lastAudit(t, w); got != "theme_toggle|Theme switched to light|127.0.0.1|1" {
@@ -279,6 +279,12 @@ func TestASaveReachesEveryReader(t *testing.T) {
 					t.Errorf("%s: %d, %q not in %.300s", reader.path, res.Status, want, res.Body)
 				}
 			}
+		}
+		// The pages of quick support and invite links ask for the stylesheet
+		// without the administrator's own CSS; the palette stays
+		if res := visitor.Do("GET", "/css/branding.css?custom=0", ""); res.Status != http.StatusOK ||
+			strings.Contains(res.Body, ".reached-everywhere") || !strings.Contains(res.Body, "color-scheme") {
+			t.Errorf("/css/branding.css?custom=0: %d %.300s", res.Status, res.Body)
 		}
 		if got := visitor.Do("GET", "/css/branding.css", "").Header.Get("X-Branding-Revision"); got != revision {
 			t.Errorf("X-Branding-Revision %q, want %q", got, revision)

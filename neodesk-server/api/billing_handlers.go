@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -50,7 +52,10 @@ func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Reque
 		body.Currency = "PLN"
 	}
 	if body.RoundingMinutes <= 0 {
-		body.RoundingMinutes = 10
+		body.RoundingMinutes = s.defaultRounding()
+	}
+	if !s.packageRulesValid(w, body.Rules) {
+		return
 	}
 	if err := s.db.CreateBillingPackage(&body); err != nil {
 		writeInternalError(w, err, "CreateBillingPackage")
@@ -62,12 +67,28 @@ func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Reque
 // PUT /api/billing/packages/{id}
 func (s *Server) handleUpdateBillingPackage(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	var body db.BillingPackage
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err == nil {
+		err = json.Unmarshal(raw, &body)
+	}
+	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
 	body.ID = id
+	// A body without "rules" keeps the package's rules
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &keys) == nil {
+		if _, named := keys["rules"]; !named {
+			if old, err := s.db.GetBillingPackage(id); err == nil && old != nil {
+				body.Rules = old.Rules
+			}
+		}
+	}
+	if !s.packageRulesValid(w, body.Rules) {
+		return
+	}
 	if err := s.db.UpdateBillingPackage(&body); err != nil {
 		writeInternalError(w, err, "UpdateBillingPackage")
 		return
@@ -297,7 +318,11 @@ func (s *Server) handleGetBillingSession(w http.ResponseWriter, r *http.Request)
 			}
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"session": sess, "device": device})
+	out := map[string]any{"session": sess, "device": device}
+	if s.billing != nil {
+		out["breakdown"] = s.billing.Breakdown(sess)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // GET /api/billing/reports
@@ -713,4 +738,100 @@ func uniqueStrings(in []string) []string {
 		out = append(out, s)
 	}
 	return out
+}
+
+// defaultRounding is the rounding a package gets when it names none.
+func (s *Server) defaultRounding() int {
+	if s.billing == nil {
+		return 10
+	}
+	return s.billing.ServerRules().DefaultRoundingMinutes
+}
+
+// packageRulesValid answers 400 when the rules a package sets are out of
+// bounds.
+func (s *Server) packageRulesValid(w http.ResponseWriter, o *db.BillingRuleOverrides) bool {
+	server := billing.DefaultRules(10, false)
+	if s.billing != nil {
+		server = s.billing.ServerRules()
+	}
+	if err := billing.ValidateOverrides(server, o); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return false
+	}
+	return true
+}
+
+// GET /api/billing/rules
+func (s *Server) handleGetBillingRules(w http.ResponseWriter, r *http.Request) {
+	if s.billing == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "billing not enabled"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"rules": s.billing.ServerRules()})
+}
+
+// PUT /api/billing/rules
+func (s *Server) handleSetBillingRules(w http.ResponseWriter, r *http.Request) {
+	if s.billing == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "billing not enabled"})
+		return
+	}
+	// Rules the body leaves out keep their stored value
+	rules := s.billing.ServerRules()
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&rules); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	if err := s.billing.SaveServerRules(rules); err != nil {
+		if errors.Is(err, billing.ErrInvalidRules) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeInternalError(w, err, "SaveServerRules")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"rules": rules})
+}
+
+// POST /api/billing/activity: the client on a controlled device reports a
+// stretch without remote input ("idle", after idle_seconds without it)
+// or its end ("active", the stretch was idle_seconds long) on the
+// connection of relay_uuid, the relay of its billable session. Public, like
+// the audit posts: the device id and uuid have to match a known device.
+func (s *Server) handleBillingActivity(w http.ResponseWriter, r *http.Request) {
+	var body map[string]any
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<14)).Decode(&body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	hostID := truncStr(coerceStr(body["id"]), maxIDLen)
+	if hostID == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required"})
+		return
+	}
+	state := coerceStr(body["state"])
+	if state != "idle" && state != "active" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "state must be idle or active"})
+		return
+	}
+	secs, ok := body["idle_seconds"].(float64)
+	if !ok || secs < 0 || secs > 7*24*3600 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "idle_seconds is required"})
+		return
+	}
+	if !s.auditFromKnownDevice(w, hostID, body) {
+		return
+	}
+	if s.billing == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"billed": false})
+		return
+	}
+	billed, err := s.billing.RecordActivity(hostID, truncStr(coerceStr(body["peer_id"]), maxIDLen),
+		truncStr(coerceStr(body["relay_uuid"]), 64), state, int(secs))
+	if err != nil {
+		writeInternalError(w, err, "RecordActivity")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"billed": billed})
 }

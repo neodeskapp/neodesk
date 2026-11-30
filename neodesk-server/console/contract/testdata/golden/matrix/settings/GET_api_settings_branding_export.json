@@ -113,12 +113,6 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
-   "volatile": [
-    {
-     "path": "appearance.revision",
-     "pattern": "^[9aA+/_=-]{8}$"
-    }
-   ],
    "body": {
     "kind": "json",
     "json": {
@@ -271,7 +265,7 @@
         "warningMuted": ""
        }
       },
-      "revision": "<volatile>",
+      "revision": "e3b0c442",
       "surfaces": {
        "glassBlur": "16",
        "glassColor": "#161b22",
@@ -335,6 +329,7 @@
       "glassColor": "#161b22",
       "glassEnabled": "false",
       "glassOpacity": "55",
+      "iconUrl": "",
       "loginBgColor": "",
       "loginBgGradient": "",
       "loginBgImageUrl": "",
@@ -381,12 +376,14 @@
       ],
       "loginSubtitle": "",
       "loginTitle": "",
+      "logoDarkUrl": "",
       "logoIcon": "dns",
       "logoSvg": "",
       "logoText": "",
       "logoTextAccent": "",
       "logoType": "default",
       "logoUrl": "",
+      "mailLogoUrl": "",
       "rdclientBgColor": "",
       "rdclientBgGradient": "",
       "rdclientBgImageUrl": "",

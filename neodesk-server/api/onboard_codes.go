@@ -103,7 +103,7 @@ const (
 )
 
 // refusalCode is the machine-readable reason of a refusal, which the
-// console and the desktop client turn into their own words
+// console and NeoDesk Desktop turn into their own words
 // (console/reasons): device_revoked, device_blocked, device_banned,
 // device_removed, device_rejected, other_machine, key_changed and
 // join_proof.
@@ -605,6 +605,9 @@ func (s *Server) admitOnboardDevice(r *http.Request, dev *onboardDevice, proved 
 	case existing.DeviceType == onboardDeviceType && dev.Temporary:
 		// The temporary device of an earlier session: this session owns
 		// it now and removes it after itself.
+		if err := s.restartTemporaryDevice(req, s.remoteIP(r)); err != nil {
+			return false, fmt.Errorf("take over device: %w", err)
+		}
 		created = true
 	case existing.DeviceType == onboardDeviceType:
 		// A computer that had quick support joins for good: it stops
@@ -631,6 +634,24 @@ func (s *Server) admitOnboardDevice(r *http.Request, dev *onboardDevice, proved 
 		})
 	}
 	return created, nil
+}
+
+// restartTemporaryDevice makes the temporary device an earlier quick
+// support session left behind new again: its row, its live entry and the
+// key that session's app registered go. The app brings no key to a
+// session, so a key the server still held for the ID could only make the
+// signal server refuse the app (key_changed) with nothing an administrator
+// could approve. The session admits a temporary device, not its key: the
+// ID is the app's own and never a joined computer's.
+func (s *Server) restartTemporaryDevice(req *EnrollmentRequest, ip string) error {
+	if err := s.db.HardDeletePeer(req.DeviceID); err != nil {
+		return err
+	}
+	s.forgetSecureDeviceState(req.DeviceID)
+	if s.peers != nil {
+		s.peers.Remove(req.DeviceID)
+	}
+	return s.createPeerFromEnrollment(req, ip, true)
 }
 
 // handleOnboardRedeem spends one use of a code of the kind. With a

@@ -17,7 +17,14 @@ export const ImpersonationCheck = v.looseObject({
 	code: v.optional(v.string(), ''),
 	error: v.optional(v.string(), ''),
 	username: Text,
-	needs: v.looseObject({ password: v.boolean(), code: v.boolean() }),
+	needs: v.looseObject({
+		password: v.boolean(),
+		code: v.boolean(),
+		/** The admin has a passkey, which counts as the code (servers before passkeys say nothing) */
+		passkey: v.optional(v.boolean(), false),
+		/** The admin's authenticator app's code counts */
+		app: v.optional(v.boolean(), true)
+	}),
 	minutes: v.optional(v.number(), 15),
 	max_minutes: v.optional(v.number(), 30),
 	notice_mail: v.optional(v.boolean(), false)

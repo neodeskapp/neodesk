@@ -50,7 +50,7 @@
   },
   {
    "name": "client-branding",
-   "summary": "Name, logo and links the desktop clients show"
+   "summary": "Name, logo and links NeoDesk Desktop and the Companion show"
   },
   {
    "name": "companion",
@@ -113,6 +113,10 @@
    "summary": "Help requests sent from devices"
   },
   {
+   "name": "integrations",
+   "summary": "Webhooks and notification channels: where events go, the delivery log"
+  },
+  {
    "name": "inventory",
    "summary": "Hardware and software inventory of devices"
   },
@@ -127,6 +131,10 @@
   {
    "name": "languages",
    "summary": "The console's languages and translations"
+  },
+  {
+   "name": "mail-intake",
+   "summary": "Tickets by mail: the mailboxes the server reads, their test and their log"
   },
   {
    "name": "mesh",
@@ -151,6 +159,10 @@
   {
    "name": "policies",
    "summary": "Organization policies and device attestation"
+  },
+  {
+   "name": "recordings",
+   "summary": "Session recordings kept on the server: list, download, delete, legal holds, rules and storage"
   },
   {
    "name": "registrations",
@@ -206,7 +218,7 @@
   },
   {
    "name": "strategies",
-   "summary": "Strategies: settings pushed to desktop clients"
+   "summary": "Strategies: settings pushed to clients"
   },
   {
    "name": "support",
@@ -572,6 +584,44 @@
    "permission": "audit.view"
   },
   {
+   "name": "audit retention",
+   "summary": "Show how many days the audit log and the server events are kept.",
+   "description": "0 days means they are kept until someone deletes them.",
+   "route": "GET /api/settings/audit/retention",
+   "permission": "audit.view"
+  },
+  {
+   "name": "audit retention-set",
+   "summary": "Set how many days the audit log and the server events are kept.",
+   "description": "A whole number from 0 to 3650; 0 keeps them until someone deletes them. The hourly clean-up deletes older entries and keeps the audit log's hash chain checkable.",
+   "route": "PUT /api/settings/audit/retention",
+   "flags": [
+    {
+     "name": "days",
+     "in": "body",
+     "type": "int",
+     "help": "days to keep, 0 to keep everything",
+     "required": true
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk audit retention-set --days 365",
+    "neodesk audit retention-set --days 0"
+   ]
+  },
+  {
+   "name": "audit verify",
+   "summary": "Check the audit log's hash chain and name the first entry that doesn't fit.",
+   "description": "Every audit entry stores a hash over its content and the hash of the entry before it. The check walks the chain from the oldest entry retention left; it ends with an error naming the first entry that was changed, or that follows a removed one. Each check writes an audit entry.",
+   "route": "POST /api/settings/audit/verify",
+   "permission": "audit.view",
+   "examples": [
+    "neodesk audit verify",
+    "neodesk audit verify --json"
+   ]
+  },
+  {
    "name": "automation alert-ack",
    "summary": "Acknowledge an alert.",
    "route": "POST /api/automation/alerts/{id}/ack",
@@ -653,7 +703,7 @@
   },
   {
    "name": "automation rule-create",
-   "summary": "Create an alert rule. Give it as --data JSON, shaped like the rules automation rules lists.",
+   "summary": "Create an alert rule. Give it as --data JSON, shaped like the rules automation rules lists. notify_emails takes the mail addresses its alerts go to, separated by commas.",
    "route": "POST /api/automation/rules",
    "permission": "server.config",
    "examples": [
@@ -1111,6 +1161,88 @@
    ],
    "permission": "billing.reports",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
+  },
+  {
+   "name": "billing rules",
+   "summary": "Show the billing rules of the server: idle time, free short sessions, minimum charge, cap, work report and the rounding of new packages.",
+   "route": "GET /api/panel/billing/rules",
+   "permission": "billing.view"
+  },
+  {
+   "name": "billing rules-set",
+   "summary": "Change the billing rules of the server (sessions that end after the change follow them).",
+   "route": "PUT /api/panel/billing/rules",
+   "flags": [
+    {
+     "name": "idle-exclude",
+     "in": "body",
+     "type": "bool",
+     "field": "idle_exclude",
+     "help": "leave stretches without input on the device out of the billed time (left out: unchanged)"
+    },
+    {
+     "name": "idle-threshold-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "idle_threshold_minutes",
+     "help": "how long a stretch without input has to be to count as idle, 1 to 120 minutes"
+    },
+    {
+     "name": "idle-bill-threshold",
+     "in": "body",
+     "type": "bool",
+     "field": "idle_bill_threshold",
+     "help": "still bill the first threshold minutes of an idle stretch; off leaves out the whole stretch"
+    },
+    {
+     "name": "free-seconds",
+     "in": "body",
+     "type": "int",
+     "field": "free_seconds",
+     "help": "sessions shorter than this are not billed, 0 to 3600 seconds (0: off)"
+    },
+    {
+     "name": "minimum-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "minimum_minutes",
+     "help": "every billed session counts at least this long, 0 to 1440 minutes (0: off)"
+    },
+    {
+     "name": "cap-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "cap_minutes",
+     "help": "a session never bills more than this, 0 to 10080 minutes (0: off)"
+    },
+    {
+     "name": "require-work-report",
+     "in": "body",
+     "type": "bool",
+     "field": "require_work_report",
+     "help": "a finished session waits for the technician's work report"
+    },
+    {
+     "name": "default-rounding-minutes",
+     "in": "body",
+     "type": "int",
+     "field": "default_rounding_minutes",
+     "help": "the rounding step a new package starts with, 1 to 240 minutes"
+    }
+   ],
+   "permission": "billing.manage"
+  },
+  {
+   "name": "billing session",
+   "summary": "Show one billed session with its pauses, the idle time left out and the rules that changed its minutes.",
+   "route": "GET /api/panel/billing/sessions/{sessionId}",
+   "args": [
+    {
+     "name": "sessionId",
+     "help": "The session's id"
+    }
+   ],
+   "permission": "billing.view"
   },
   {
    "name": "billing sessions",
@@ -1871,14 +2003,14 @@
   },
   {
    "name": "client-branding set",
-   "summary": "Change the name, logo and links the desktop clients show.",
+   "summary": "Change the name, logo and links NeoDesk Desktop and the Companion show.",
    "route": "POST /api/client-branding",
    "permission": "branding.edit",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "client-branding show",
-   "summary": "Show the name, logo and links the desktop clients show.",
+   "summary": "Show the name, logo and links NeoDesk Desktop and the Companion show.",
    "route": "GET /api/client-branding",
    "permission": "branding.edit"
   },
@@ -2967,6 +3099,169 @@
    ]
   },
   {
+   "name": "devices password",
+   "summary": "Show whether the console set a device's password, whether the device took it, who set it and when (never the password).",
+   "route": "GET /api/devices/{id}/password",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "permission": "device.password_set"
+  },
+  {
+   "name": "devices password-bulk",
+   "summary": "Set the device passwords of every device in a group, folder or organization: a generated one for each, or the same for all.",
+   "route": "POST /api/device-passwords/bulk",
+   "flags": [
+    {
+     "name": "target-type",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "enum": [
+      "group",
+      "folder",
+      "org"
+     ],
+     "help": "what the devices belong to",
+     "field": "target_type"
+    },
+    {
+     "name": "target-id",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "the group's guid, the folder's number or the organization's ID",
+     "field": "target_id"
+    },
+    {
+     "name": "mode",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "enum": [
+      "generate",
+      "same"
+     ],
+     "help": "generate: each device its own password; same: --password for all"
+    },
+    {
+     "name": "password",
+     "in": "body",
+     "type": "string",
+     "secret": true,
+     "help": "the password for mode same; prefer --password-stdin"
+    }
+   ],
+   "permission": "device.password_set"
+  },
+  {
+   "name": "devices password-policies",
+   "summary": "List the device password policies: generate a password per device, change it every few days, change it after each session.",
+   "route": "GET /api/device-password-policies",
+   "permission": "device.password_set"
+  },
+  {
+   "name": "devices password-policy-set",
+   "summary": "Set how the server keeps the device passwords of a device, group, folder or organization; all off removes the policy.",
+   "route": "PUT /api/device-password-policies",
+   "flags": [
+    {
+     "name": "target-type",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "enum": [
+      "device",
+      "group",
+      "folder",
+      "org"
+     ],
+     "help": "what the policy is for",
+     "field": "target_type"
+    },
+    {
+     "name": "target-id",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "the device ID, the group's guid, the folder's number or the organization's ID",
+     "field": "target_id"
+    },
+    {
+     "name": "generate",
+     "in": "body",
+     "type": "bool",
+     "help": "give each device that can take one its own generated password"
+    },
+    {
+     "name": "rotate-days",
+     "in": "body",
+     "type": "int",
+     "help": "change the password every this many days, 0 for never",
+     "field": "rotate_days"
+    },
+    {
+     "name": "rotate-after-session",
+     "in": "body",
+     "type": "bool",
+     "help": "change the password after each session to the device",
+     "field": "rotate_after_session"
+    }
+   ],
+   "permission": "device.password_set"
+  },
+  {
+   "name": "devices password-remove",
+   "summary": "Remove the device password the console set; the device is asked to remove it too.",
+   "route": "DELETE /api/devices/{id}/password",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "forget",
+     "in": "query",
+     "type": "bool",
+     "help": "only forget the server's copy; the device keeps the password"
+    }
+   ],
+   "permission": "device.password_set",
+   "destructive": true
+  },
+  {
+   "name": "devices password-set",
+   "summary": "Set a device's permanent password from the console, typed or generated by the server; the device gets only an encrypted check value.",
+   "route": "PUT /api/devices/{id}/password",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "password",
+     "in": "body",
+     "type": "string",
+     "secret": true,
+     "help": "the password, at least 8 characters; prefer --password-stdin"
+    },
+    {
+     "name": "generate",
+     "in": "body",
+     "type": "bool",
+     "help": "let the server generate a password instead"
+    }
+   ],
+   "permission": "device.password_set"
+  },
+  {
    "name": "devices processes",
    "summary": "List the processes on a device (NeoDesk agent).",
    "route": "GET /api/devices/{id}/processes",
@@ -3055,6 +3350,40 @@
     }
    ],
    "permission": "device.view"
+  },
+  {
+   "name": "devices shell",
+   "summary": "Show who a device without a desktop runs its shell as, and where that comes from.",
+   "route": "GET /api/devices/{id}/shell",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "permission": "device.view"
+  },
+  {
+   "name": "devices shell-user",
+   "summary": "Set the account a device without a desktop runs its shell as; an empty name goes back to the one it was joined with.",
+   "route": "PUT /api/devices/{id}/shell-user",
+   "args": [
+    {
+     "name": "id",
+     "help": "The device ID (see devices list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "shell-user",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "field": "shell_user",
+     "help": "the account, such as ops; root only on a device joined with --shell-user root"
+    }
+   ],
+   "permission": "device.edit and device.shell"
   },
   {
    "name": "devices signin",
@@ -4006,6 +4335,193 @@
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
+   "name": "integrations create",
+   "summary": "Add a webhook or notification channel. A webhook without a secret gets one, shown only in this answer.",
+   "route": "POST /api/integrations/targets",
+   "examples": [
+    "neodesk integrations create -f kind=webhook -f name=Ops -f url=https://hooks.example.com/neodesk -F 'events=[\"alert.raised\",\"device.offline\"]'",
+    "neodesk integrations create -f kind=slack -f name=Ops -F 'events=[\"alert.raised\",\"help_request.opened\"]' -F 'secrets={\"webhook_url\":\"https://hooks.slack.com/services/T000/B000/XXXX\"}'",
+    "neodesk integrations create -f kind=teams -f name=Helpdesk -F 'events=[\"help_request.opened\",\"chat.waiting\"]' -F 'secrets={\"webhook_url\":\"<webhook URL of the workflow>\"}' -F 'settings={\"language\":\"de\",\"time_zone\":\"Europe/Berlin\"}'",
+    "neodesk integrations create -f kind=discord -f name=Alerts -F 'events=[\"alert.raised\"]' -F 'secrets={\"webhook_url\":\"https://discord.com/api/webhooks/<id>/<token>\"}'",
+    "neodesk integrations create -f kind=ntfy -f name=Phone -F 'events=[\"alert.raised\"]' -F 'settings={\"topic\":\"neodesk-alerts\",\"priority\":4}'",
+    "neodesk integrations create -f kind=gotify -f name=Gotify -F 'events=[\"alert.raised\"]' -F 'settings={\"server\":\"https://gotify.example.com\"}' -F 'secrets={\"token\":\"<application token>\"}'",
+    "neodesk integrations create -f kind=pushover -f name=On-call -F 'events=[\"alert.raised\"]' -F 'secrets={\"user_key\":\"<user or group key>\",\"app_token\":\"<API token>\"}'",
+    "neodesk integrations create -f kind=syslog -f name=SIEM -f url=tls://siem.example.com:6514 -F 'events=[\"audit.entry\",\"signin.succeeded\",\"signin.failed\",\"signin.locked_out\"]' -F 'settings={\"format\":\"cef\"}'"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: kind, name, url, events (list), scope_type (organization or device_group), scope_id, headers (object), secret, settings (object), secrets (object), enabled. Notification channels have a kind of their own and no url: slack, teams and discord take secrets.webhook_url; ntfy takes settings.topic and optionally settings.server (https://ntfy.sh without), settings.priority (1 to 5) and secrets.token; gotify takes settings.server, secrets.token and optionally settings.priority (0 to 10); pushover takes secrets.user_key, secrets.app_token and optionally settings.priority (-2 to 1). Every channel can set settings.language (a console language) and settings.time_zone (such as Europe/Berlin) for its messages.",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations delete",
+   "summary": "Delete a webhook or channel. Deliveries still waiting for it are cancelled.",
+   "route": "DELETE /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "integrations deliveries",
+   "summary": "List the newest deliveries of a webhook or channel: status, attempts, answer.",
+   "route": "GET /api/integrations/targets/{id}/deliveries",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 200 (default 50)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations delivery",
+   "summary": "Show one delivery with the event it carried.",
+   "route": "GET /api/integrations/deliveries/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The delivery's ID (see integrations deliveries)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations events",
+   "summary": "List the events webhooks and channels can subscribe to.",
+   "route": "GET /api/integrations/events",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations list",
+   "summary": "List the webhooks and notification channels, with secrets masked.",
+   "route": "GET /api/integrations/targets",
+   "flags": [
+    {
+     "name": "kind",
+     "in": "query",
+     "type": "string",
+     "help": "only this kind, or several separated by commas (webhook, slack, ...)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations redeliver",
+   "summary": "Send a delivery again.",
+   "route": "POST /api/integrations/deliveries/{id}/redeliver",
+   "args": [
+    {
+     "name": "id",
+     "help": "The delivery's ID (see integrations deliveries)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rotate-secret",
+   "summary": "Give a webhook a new signing secret. The answer is the only time it is shown.",
+   "route": "POST /api/integrations/targets/{id}/secret",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "integrations show",
+   "summary": "Show one webhook or channel, with secrets masked.",
+   "route": "GET /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations test",
+   "summary": "Send a test event to a webhook or channel now and show the answer.",
+   "route": "POST /api/integrations/targets/{id}/test",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations update",
+   "summary": "Change a webhook or channel. Give the fields to change; a secret sent as ******** stays as it is.",
+   "route": "PATCH /api/integrations/targets/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The integration's ID (see integrations list)"
+    }
+   ],
+   "examples": [
+    "neodesk integrations update <id> -F enabled=false"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations channels",
+   "summary": "List the notification channels by name, for picking them in an alert rule or a workflow step.",
+   "route": "GET /api/integrations/channels",
+   "permission": "server.config or org.manage_devices"
+  },
+  {
+   "name": "integrations rule-channels",
+   "summary": "List the notification channels of every alert rule that has some.",
+   "route": "GET /api/integrations/rule-channels",
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rule-channels-get",
+   "summary": "Show the notification channels an alert rule's alerts go to.",
+   "route": "GET /api/integrations/rule-channels/{ruleId}",
+   "args": [
+    {
+     "name": "ruleId",
+     "help": "The alert rule's ID (see automation rules)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "integrations rule-channels-set",
+   "summary": "Set the notification channels an alert rule's alerts go to. An empty list removes them.",
+   "route": "PUT /api/integrations/rule-channels/{ruleId}",
+   "args": [
+    {
+     "name": "ruleId",
+     "help": "The alert rule's ID (see automation rules)"
+    }
+   ],
+   "examples": [
+    "neodesk integrations rule-channels-set 4 -F 'channels=[\"<channel id>\",\"<channel id>\"]'"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. The channels' IDs come from integrations channels. An alert of the rule goes to these channels and to every channel that subscribes to alert.raised, once each. Mail addresses are the rule's own field: automation rule-update <id> -f notify_emails=ops@example.com,oncall@example.com.",
+   "permission": "server.config"
+  },
+  {
    "name": "inventory get",
    "summary": "Show one device's hardware and software.",
    "route": "GET /api/inventory/{id}",
@@ -4297,6 +4813,107 @@
      "help": "The language code, like de"
     }
    ]
+  },
+  {
+   "name": "mail-intake create",
+   "summary": "Add a mailbox the server reads over IMAP. A mail to it opens a ticket, a reply becomes a comment.",
+   "route": "POST /api/integrations/mail-intake/mailboxes",
+   "examples": [
+    "neodesk mail-intake create -f name=Support -f address=support@example.com -f host=imap.example.com -f username=support@example.com -f password=..."
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: name, address (the support address, where answers go), host, port (993, or 143 with starttls), security (tls or starttls), tls_verify, username, password, folder (INBOX), enabled, confirm (mail the sender the ticket's number), priority and category (what a ticket from a mail starts with). The mailbox is read from the mails that arrive after it was added; older mail opens no tickets.",
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake delete",
+   "summary": "Delete a mailbox. Its tickets stay, but get no more mails.",
+   "route": "DELETE /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config",
+   "destructive": true
+  },
+  {
+   "name": "mail-intake list",
+   "summary": "List the mailboxes, with the password masked and how the last poll went.",
+   "route": "GET /api/integrations/mail-intake/mailboxes",
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake log",
+   "summary": "List the newest mails a mailbox read and sent: what became of each and why.",
+   "route": "GET /api/integrations/mail-intake/mailboxes/{id}/log",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, at most 500 (default 100)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake run",
+   "summary": "Read a mailbox's new mails now instead of waiting for the next poll.",
+   "route": "POST /api/integrations/mail-intake/mailboxes/{id}/run",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake show",
+   "summary": "Show one mailbox, with the password masked.",
+   "route": "GET /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake test",
+   "summary": "Connect to a mailbox, sign in and open its folder; shows what the mail server answered.",
+   "route": "POST /api/integrations/mail-intake/mailboxes/{id}/test",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "mail-intake update",
+   "summary": "Change a mailbox. Give the fields to change; a password sent as ******** stays as it is.",
+   "route": "PATCH /api/integrations/mail-intake/mailboxes/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The mailbox's ID (see mail-intake list)"
+    }
+   ],
+   "examples": [
+    "neodesk mail-intake update <id> -F enabled=false"
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing. Fields: name, address (the support address, where answers go), host, port (993, or 143 with starttls), security (tls or starttls), tls_verify, username, password, folder (INBOX), enabled, confirm (mail the sender the ticket's number), priority and category (what a ticket from a mail starts with).",
+   "permission": "server.config"
   },
   {
    "name": "mesh agent-config",
@@ -5422,6 +6039,356 @@
    "permission": "org.edit"
   },
   {
+   "name": "recordings list",
+   "summary": "List recordings, newest first: device, person, kind, length and size.",
+   "route": "GET /api/recordings",
+   "description": "Only recordings of the devices you see. Times are milliseconds since 1970 (UTC); --json shows every field.",
+   "flags": [
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "only devices whose ID or name contains this"
+    },
+    {
+     "name": "person",
+     "in": "query",
+     "type": "string",
+     "help": "only recordings by accounts whose name contains this"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "started on or after this date (2026-11-29) or time (RFC 3339)"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "started on or before this date or time"
+    },
+    {
+     "name": "device-id",
+     "in": "query",
+     "type": "string",
+     "help": "only this device",
+     "field": "device_id"
+    },
+    {
+     "name": "session-id",
+     "in": "query",
+     "type": "int",
+     "help": "only this connection session",
+     "field": "session_id"
+    },
+    {
+     "name": "held",
+     "in": "query",
+     "type": "string",
+     "help": "true: only recordings under a legal hold, false: only those without one",
+     "enum": [
+      "true",
+      "false"
+     ]
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many, 1 to 500 (default 100)"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    }
+   ],
+   "permission": "recording.view",
+   "rows": "data.recordings",
+   "columns": [
+    "id",
+    "device_id",
+    "device_name",
+    "username",
+    "kind",
+    "state",
+    "duration_ms",
+    "size",
+    "held"
+   ],
+   "examples": [
+    "neodesk recordings list --device reception --from 2026-11-01",
+    "neodesk recordings list --person anna --json",
+    "neodesk recordings list --held true"
+   ]
+  },
+  {
+   "name": "recordings show",
+   "summary": "Show one recording.",
+   "route": "GET /api/recordings/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.view"
+  },
+  {
+   "name": "recordings download",
+   "summary": "Download a recording as a file (use --output): WebM or MP4 video, or a terminal session as asciicast text.",
+   "route": "GET /api/recordings/{id}/download",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.download",
+   "description": "Each download is in the audit log.",
+   "examples": [
+    "neodesk recordings download 3f2a... --output session.webm"
+   ]
+  },
+  {
+   "name": "recordings delete",
+   "summary": "Delete a recording and its file.",
+   "route": "DELETE /api/recordings/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.delete",
+   "destructive": true,
+   "description": "A recording under a legal hold is refused until the hold is lifted (recordings release)."
+  },
+  {
+   "name": "recordings hold",
+   "summary": "Put a recording on legal hold, with a reason, or change the reason of a hold.",
+   "route": "PUT /api/recordings/{id}/hold",
+   "description": "A held recording is kept past its retention and can't be deleted until the hold is lifted. Setting and changing a hold are in the audit log with the reason.",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "reason",
+     "in": "body",
+     "type": "string",
+     "help": "why the recording is held, at most 500 characters",
+     "required": true
+    }
+   ],
+   "permission": "recording.hold",
+   "examples": [
+    "neodesk recordings hold 3f2a... --reason \"Case 2026-17, keep until the court decides\""
+   ]
+  },
+  {
+   "name": "recordings release",
+   "summary": "Lift the legal hold of a recording: its retention applies again and it can be deleted.",
+   "route": "DELETE /api/recordings/{id}/hold",
+   "description": "Lifting a hold is in the audit log with the reason the hold had.",
+   "args": [
+    {
+     "name": "id",
+     "help": "The recording ID"
+    }
+   ],
+   "permission": "recording.hold"
+  },
+  {
+   "name": "recordings rule",
+   "summary": "Show whether sessions to a device are recorded: off, on request or always, and where that comes from.",
+   "route": "GET /api/recordings/rule",
+   "flags": [
+    {
+     "name": "device-id",
+     "in": "query",
+     "type": "string",
+     "help": "the device",
+     "field": "device_id",
+     "required": true
+    }
+   ],
+   "permission": "device.connect or remote_target.connect or agent.terminal or cdap.terminal or mesh.terminal"
+  },
+  {
+   "name": "recordings rules",
+   "summary": "List the recording rules of the server, organizations, device groups and devices.",
+   "route": "GET /api/recordings/rules",
+   "permission": "recording.manage or recording.view",
+   "rows": "data.rules",
+   "columns": [
+    "scope",
+    "scope_id",
+    "mode",
+    "watermark",
+    "retention_days",
+    "updated_by"
+   ]
+  },
+  {
+   "name": "recordings rule-set",
+   "summary": "Set a recording rule: off, on request or always, the watermark, and for the server or an organization the retention in days.",
+   "route": "PUT /api/recordings/rules",
+   "description": "A device's rule wins over its groups' (the strictest group wins), then its organization's, then the server's. The watermark is resolved the same way, and among groups on wins over off. Saving a rule replaces it: a value left out is taken from the wider rule. Retention 0 keeps recordings until someone deletes them.",
+   "flags": [
+    {
+     "name": "scope",
+     "in": "body",
+     "type": "string",
+     "help": "what the rule is for",
+     "enum": [
+      "server",
+      "org",
+      "group",
+      "device"
+     ],
+     "required": true
+    },
+    {
+     "name": "scope-id",
+     "in": "body",
+     "type": "string",
+     "help": "the organization ID, device group GUID or device ID (not for server)",
+     "field": "scope_id"
+    },
+    {
+     "name": "mode",
+     "in": "body",
+     "type": "string",
+     "help": "off, on_request or always; left out keeps only a retention",
+     "enum": [
+      "off",
+      "on_request",
+      "always"
+     ]
+    },
+    {
+     "name": "watermark",
+     "in": "body",
+     "type": "string",
+     "help": "on or off: the browser viewer shows the operator's name, the time and the device ID over the picture and in the recording; left out takes the wider rule's",
+     "enum": [
+      "on",
+      "off"
+     ]
+    },
+    {
+     "name": "retention-days",
+     "in": "body",
+     "type": "int",
+     "help": "days to keep recordings (server and org only), 0 for until deleted",
+     "field": "retention_days"
+    }
+   ],
+   "permission": "recording.manage",
+   "examples": [
+    "neodesk recordings rule-set --scope org --scope-id acme --mode always --retention-days 30"
+   ]
+  },
+  {
+   "name": "recordings rule-delete",
+   "summary": "Remove a recording rule: the wider rule applies again.",
+   "route": "DELETE /api/recordings/rules/{scope}",
+   "args": [
+    {
+     "name": "scope",
+     "help": "server, org, group or device"
+    }
+   ],
+   "flags": [
+    {
+     "name": "scope-id",
+     "in": "query",
+     "type": "string",
+     "help": "the organization ID, device group GUID or device ID",
+     "field": "scope_id"
+    }
+   ],
+   "permission": "recording.manage",
+   "destructive": true
+  },
+  {
+   "name": "recordings storage",
+   "summary": "Show where recordings are kept, the size cap and the usage, and try the storage.",
+   "route": "GET /api/recordings/storage",
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings storage-set",
+   "summary": "Change where recordings are kept, encryption and the size cap.",
+   "route": "PUT /api/recordings/storage",
+   "description": "Recordings that exist stay where they are. For S3 give the bucket with -F s3='{\"endpoint\":\"https://s3.example.com\",\"region\":\"eu-central-1\",\"bucket\":\"recordings\",\"prefix\":\"\",\"path_style\":true,\"access_key\":\"...\"}' and the secret with --s3-secret.",
+   "flags": [
+    {
+     "name": "storage",
+     "in": "body",
+     "type": "string",
+     "help": "folder or s3",
+     "enum": [
+      "folder",
+      "s3"
+     ]
+    },
+    {
+     "name": "folder",
+     "in": "body",
+     "type": "string",
+     "help": "an absolute path; empty for the folder beside the database"
+    },
+    {
+     "name": "s3-secret",
+     "in": "body",
+     "type": "string",
+     "help": "the S3 secret key, stored encrypted; prefer --s3-secret-stdin",
+     "field": "s3_secret",
+     "secret": true
+    },
+    {
+     "name": "encrypt",
+     "in": "body",
+     "type": "bool",
+     "help": "encrypt new recordings with the recordings key"
+    },
+    {
+     "name": "cap-bytes",
+     "in": "body",
+     "type": "int",
+     "help": "the size cap in bytes, 0 for none",
+     "field": "cap_bytes"
+    },
+    {
+     "name": "warn-percent",
+     "in": "body",
+     "type": "int",
+     "help": "warn at this share of the cap, 1 to 99 (default 90)",
+     "field": "warn_percent"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings storage-check",
+   "summary": "Try the storage: write, read and remove a small file.",
+   "route": "POST /api/recordings/storage/check",
+   "permission": "server.config"
+  },
+  {
+   "name": "recordings usage",
+   "summary": "Show what the recordings take on the storage against the size cap.",
+   "route": "GET /api/recordings/usage",
+   "permission": "server.config or metrics.view or recording.view"
+  },
+  {
    "name": "registrations approve",
    "summary": "Approve a registration.",
    "route": "PUT /api/registrations/{id}/approve",
@@ -5776,6 +6743,133 @@
    ]
   },
   {
+   "name": "reports schedule",
+   "summary": "Show a kept report's schedule, its last run and its next.",
+   "route": "GET /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-delete",
+   "summary": "Remove a kept report's schedule.",
+   "route": "DELETE /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin",
+   "destructive": true
+  },
+  {
+   "name": "reports schedule-recipients",
+   "summary": "List the accounts a schedule can mail.",
+   "route": "GET /api/reports/schedule-recipients",
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-send",
+   "summary": "Mail a kept report to its schedule's recipients now.",
+   "description": "Sends the report for the period a run at this moment covers: the day before for a daily schedule, the seven days before for a weekly one, the last full month for a monthly one. It works while the schedule is off and does not replace the period's own run.",
+   "route": "POST /api/reports/saved/{id}/schedule/send",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
+   "name": "reports schedule-set",
+   "summary": "Mail a kept report to people every day, week or month.",
+   "description": "Sets the whole schedule, and you become its owner: the recipients get the report as your account may see it, and the schedule stops when your account is disabled or may no longer read reports. Each mail carries the report for the period that just ended, as a CSV file. The time of day is read in the server's time zone.",
+   "route": "PUT /api/reports/saved/{id}/schedule",
+   "args": [
+    {
+     "name": "id",
+     "help": "The report ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "frequency",
+     "in": "body",
+     "type": "string",
+     "help": "how often: daily, weekly or monthly",
+     "required": true,
+     "enum": [
+      "daily",
+      "weekly",
+      "monthly"
+     ]
+    },
+    {
+     "name": "weekday",
+     "in": "body",
+     "type": "int",
+     "help": "the day of a weekly schedule, 0 (Sunday) to 6"
+    },
+    {
+     "name": "day",
+     "in": "body",
+     "type": "int",
+     "help": "the day of a monthly schedule, 1 to 31 (the last day in a shorter month)"
+    },
+    {
+     "name": "time",
+     "in": "body",
+     "type": "string",
+     "help": "the time of day in the server's time zone, like 08:00",
+     "field": "time_of_day",
+     "required": true
+    },
+    {
+     "name": "users",
+     "in": "body",
+     "type": "list",
+     "help": "accounts to mail, comma separated, like anna,ben"
+    },
+    {
+     "name": "emails",
+     "in": "body",
+     "type": "list",
+     "help": "other addresses to mail, comma separated"
+    },
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "turn the schedule on or off (left out: on)"
+    },
+    {
+     "name": "format",
+     "in": "body",
+     "type": "string",
+     "help": "the attached file: csv",
+     "enum": [
+      "csv"
+     ]
+    }
+   ],
+   "permission": "audit.view, as super_admin, admin or global_admin",
+   "examples": [
+    "neodesk reports schedule-set 12 --frequency monthly --day 1 --time 07:00 --users anna --emails board@example.com"
+   ]
+  },
+  {
+   "name": "reports schedules",
+   "summary": "List the schedules of the kept reports.",
+   "route": "GET /api/reports/schedules",
+   "permission": "audit.view, as super_admin, admin or global_admin"
+  },
+  {
    "name": "reports trends",
    "summary": "Show trends over time: devices, sessions, alerts.",
    "route": "GET /api/reports/trends",
@@ -5958,6 +7052,59 @@
    "route": "GET /api/settings/restart-status"
   },
   {
+   "name": "roles create",
+   "summary": "Make a custom role, from a list of permissions or as a copy of a role (super admins).",
+   "route": "POST /api/panel/roles",
+   "description": "The role gets a stable name, custom_ and a word from the label, that role maps and the API use; it stays when the role is renamed. Give --permissions or --copy-from, or neither for a role without permissions. Every permission must be one your account has. A server keeps at most 50 custom roles.",
+   "flags": [
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the name the console shows, up to 60 characters",
+     "required": true
+    },
+    {
+     "name": "description",
+     "in": "body",
+     "type": "string",
+     "help": "what the role is for, up to 300 characters"
+    },
+    {
+     "name": "permissions",
+     "in": "body",
+     "type": "list",
+     "help": "the permissions, comma separated, like device.view,audit.view"
+    },
+    {
+     "name": "copy-from",
+     "in": "body",
+     "type": "string",
+     "help": "a role whose permissions the new role starts with, like operator",
+     "field": "copy_from"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "examples": [
+    "neodesk roles create --label Helpdesk --permissions device.view,device.connect,chat.support",
+    "neodesk roles create --label \"Night shift\" --copy-from operator"
+   ]
+  },
+  {
+   "name": "roles delete",
+   "summary": "Delete a custom role that nothing uses any more.",
+   "route": "DELETE /api/panel/roles/{role}",
+   "description": "A role that accounts, API keys or the LDAP, single sign-on, SAML or passkey settings still name is refused with what uses it. Built-in roles can't be deleted.",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name, like custom_helpdesk"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "destructive": true
+  },
+  {
    "name": "roles list",
    "summary": "List the roles with their levels. roles permissions <role> shows what a role may do.",
    "route": "GET /api/panel/roles",
@@ -6042,6 +7189,54 @@
    "examples": [
     "neodesk roles permissions operator"
    ]
+  },
+  {
+   "name": "roles update",
+   "summary": "Rename a custom role or change its description or permissions.",
+   "route": "PATCH /api/panel/roles/{role}",
+   "description": "--permissions replaces all of the role's permissions. When they change, every account with the role is signed out. The stable name stays. Built-in roles can't be renamed.",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name, like custom_helpdesk"
+    }
+   ],
+   "flags": [
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the new name the console shows"
+    },
+    {
+     "name": "description",
+     "in": "body",
+     "type": "string",
+     "help": "the new description"
+    },
+    {
+     "name": "permissions",
+     "in": "body",
+     "type": "list",
+     "help": "all permissions the role has from now on, comma separated"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "examples": [
+    "neodesk roles update custom_helpdesk --label \"Helpdesk team\""
+   ]
+  },
+  {
+   "name": "roles uses",
+   "summary": "Show what still uses a custom role: accounts, API keys and sign-in settings.",
+   "route": "GET /api/panel/roles/{role}/uses",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions"
   },
   {
    "name": "scaling capacity",
@@ -6536,13 +7731,13 @@
   },
   {
    "name": "settings client-sessions",
-   "summary": "Show how long desktop client sign-ins last.",
+   "summary": "Show how long client sign-ins last.",
    "route": "GET /api/settings/client-sessions",
    "permission": "server.config"
   },
   {
    "name": "settings client-sessions-set",
-   "summary": "Set how long desktop client sign-ins last.",
+   "summary": "Set how long client sign-ins last.",
    "route": "PUT /api/settings/client-sessions",
    "flags": [
     {
@@ -6625,6 +7820,33 @@
    "permission": "server.config"
   },
   {
+   "name": "settings console-allow-from",
+   "summary": "Show the networks that may sign in to the console.",
+   "description": "allow_from is the list in force, empty for every network; source says what decides it: setting (Settings, Sign-in), env (CONSOLE_ALLOW_FROM in the server's environment, env_value) or none. saved is the list saved in the settings, your_address the address the server sees you at.",
+   "route": "GET /api/settings/console-allow-from",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings console-allow-from-set",
+   "summary": "Set the networks that may sign in to the console.",
+   "description": "IPv4 and IPv6 addresses and CIDR ranges, separated by commas; an empty list lets every network sign in again. It applies at once: console sessions from outside the list end. A list without your own address is refused, and so is a save while CONSOLE_ALLOW_FROM sets the list. API tokens are not affected. Needs a full token. Locked out: run neodesk local console-allow-from clear on the server.",
+   "route": "PUT /api/settings/console-allow-from",
+   "flags": [
+    {
+     "name": "allow-from",
+     "in": "body",
+     "type": "string",
+     "help": "addresses and ranges, comma-separated; empty for every network",
+     "required": true,
+     "field": "allow_from"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings console-allow-from-set --allow-from 192.0.2.0/24,2001:db8::/32"
+   ]
+  },
+  {
    "name": "settings device-scope",
    "summary": "Show whether new accounts see every device or only those given to them.",
    "route": "GET /api/settings/device-scope",
@@ -6673,6 +7895,31 @@
     }
    ],
    "permission": "server.config and enrollment.manage"
+  },
+  {
+   "name": "settings server-key-check",
+   "summary": "Show whether devices need the server's key to connect.",
+   "route": "GET /api/settings/server-key-check",
+   "permission": "server.config",
+   "description": "While enforced is false, devices_without_key counts the devices that connected without the key since counting_since."
+  },
+  {
+   "name": "settings server-key-check-set",
+   "summary": "Require the server's key from connecting devices, or stop requiring it.",
+   "route": "PUT /api/settings/server-key-check",
+   "permission": "server.config",
+   "flags": [
+    {
+     "name": "enforced",
+     "in": "body",
+     "type": "bool",
+     "help": "refuse devices that connect without the server's key",
+     "required": true
+    }
+   ],
+   "examples": [
+    "neodesk settings server-key-check-set --enforced true"
+   ]
   },
   {
    "name": "settings file",
@@ -7336,7 +8583,7 @@
   },
   {
    "name": "strategies create",
-   "summary": "Make a strategy: settings pushed to desktop clients.",
+   "summary": "Make a strategy: settings pushed to clients.",
    "route": "POST /api/panel/strategies",
    "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
    "permission": "device.edit"
@@ -7481,7 +8728,7 @@
   },
   {
    "name": "support feedback-form",
-   "summary": "Show the feedback form the quick support app asks after a session.",
+   "summary": "Show the feedback form NeoDesk Companion asks after a quick support session.",
    "route": "GET /api/support/feedback/form",
    "permission": "server.config"
   },
@@ -7860,6 +9107,49 @@
    ]
   },
   {
+   "name": "tickets comment-delete",
+   "summary": "Delete a comment you wrote. Its text is not kept.",
+   "route": "DELETE /api/tickets/{id}/comments/{cid}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    },
+    {
+     "name": "cid",
+     "help": "The comment ID (see tickets comments)"
+    }
+   ],
+   "permission": "device.edit",
+   "destructive": true
+  },
+  {
+   "name": "tickets comment-edit",
+   "summary": "Change the text of a comment you wrote.",
+   "route": "PATCH /api/tickets/{id}/comments/{cid}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    },
+    {
+     "name": "cid",
+     "help": "The comment ID (see tickets comments)"
+    }
+   ],
+   "permission": "device.edit",
+   "flags": [
+    {
+     "name": "text",
+     "in": "body",
+     "type": "string",
+     "help": "the new text",
+     "required": true,
+     "field": "body"
+    }
+   ]
+  },
+  {
    "name": "tickets comments",
    "summary": "List a ticket's comments.",
    "route": "GET /api/tickets/{id}/comments",
@@ -7948,6 +9238,18 @@
    "summary": "List tickets. Filter with -q, like -q status=open.",
    "route": "GET /api/tickets",
    "permission": "device.view"
+  },
+  {
+   "name": "tickets reopen",
+   "summary": "Open a resolved or closed ticket again.",
+   "route": "POST /api/tickets/{id}/reopen",
+   "args": [
+    {
+     "name": "id",
+     "help": "The ticket number (see tickets list)"
+    }
+   ],
+   "permission": "device.edit"
   },
   {
    "name": "tickets stats",
@@ -8167,6 +9469,7 @@
    "summary": "Send a wake-on-LAN packet.",
    "route": "POST /api/toolkit/wol",
    "permission": "device.connect",
+   "description": "When the address belongs to a device at a site whose relay node is online, the node sends the packet into the site's network. Otherwise the server sends it to the broadcast address, which only reaches computers in the server's own network. The answer says which: via is node or server, with the node and the site, or with the reason no node sent it.",
    "flags": [
     {
      "name": "mac",
@@ -8179,7 +9482,7 @@
      "name": "broadcast",
      "in": "body",
      "type": "string",
-     "help": "the broadcast address, like 192.168.1.255"
+     "help": "the broadcast address when the server sends the packet, like 192.168.1.255"
     }
    ]
   },
@@ -8886,6 +10189,65 @@
    "permission": "user.delete"
   },
   {
+   "name": "users personal-data",
+   "summary": "Show what exporting or erasing an account's personal data takes and what erasing removes.",
+   "route": "GET /api/users/{id}/personal-data",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "permission": "user.personal_data",
+   "description": "The answer says whether the export and the erasure are allowed (and why not), what they ask of you, what erasing changes as counts, and the recordings under legal hold that stop the erasure."
+  },
+  {
+   "name": "users export-personal-data",
+   "summary": "Export everything the server stores about an account as a zip (needs the console).",
+   "route": "POST /api/users/{id}/personal-data/export",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "permission": "user.personal_data",
+   "description": "The server refuses API tokens here: exporting and erasing personal data need a person in the console who confirms with their own password (and two-factor code), as Sign in as does. Run it to see that answer; do it in the console from the account's menu on Users.",
+   "examples": [
+    "neodesk users export-personal-data 7 --output anna.zip"
+   ]
+  },
+  {
+   "name": "users erase",
+   "summary": "Erase an account and its personal data in the records that stay (needs the console).",
+   "route": "POST /api/users/{id}/erase",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "recordings",
+     "in": "body",
+     "type": "string",
+     "help": "delete: the recordings of the sessions it ran go; keep: they stay without the name",
+     "required": true,
+     "enum": [
+      "delete",
+      "keep"
+     ]
+    }
+   ],
+   "permission": "user.personal_data",
+   "destructive": true,
+   "description": "The server refuses API tokens here: exporting and erasing personal data need a person in the console who confirms with their own password (and two-factor code), as Sign in as does. Run it to see that answer; do it in the console from the account's menu on Users.",
+   "examples": [
+    "neodesk users erase 7 --recordings keep --yes"
+   ]
+  },
+  {
    "name": "users import",
    "summary": "Make accounts from a CSV file.",
    "route": "POST /api/users/import",
@@ -9135,7 +10497,7 @@
     }
    ],
    "permission": "user.security",
-   "description": "The answer says for each ID what happened: changed, unchanged, or refused with the reason. Their sessions go on until then; the desktop client and the API refuse them until they chose the new password in the web console.",
+   "description": "The answer says for each ID what happened: changed, unchanged, or refused with the reason. Their sessions go on until then; NeoDesk Desktop and the API refuse them until they chose the new password in the web console.",
    "examples": [
     "neodesk users require-password-change --ids 12,14"
    ]
@@ -9228,7 +10590,7 @@
    ],
    "permission": "user.security",
    "destructive": true,
-   "description": "The secret and the recovery codes go and the account's sessions end. Where nothing requires two-factor sign-in, this turns it off."
+   "description": "The secret, the recovery codes and the passkeys go and the account's sessions end. Where nothing requires two-factor sign-in, this turns it off."
   },
   {
    "name": "users scope",
@@ -9519,6 +10881,180 @@
    ],
    "permission": "user.security",
    "description": "What the token made that is still open ends with it. Only for an account you may change."
+  },
+  {
+   "name": "settings passkeys",
+   "summary": "Show whether passkeys sign in without a password, and which roles must use one.",
+   "description": "signin is Sign in with a passkey alone (on by default); required_roles lists the roles whose accounts must sign in with a passkey or security key.",
+   "route": "GET /api/settings/passkeys",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings passkeys-set",
+   "summary": "Turn sign-in with a passkey alone on or off, or set the roles that must use a passkey.",
+   "description": "Off: passkeys stay a second factor after the password. A role in the list must sign in with a passkey or security key; its accounts without one add one at their next sign-in, and the authenticator app's code no longer counts for them once they have one. Needs a full token.",
+   "route": "PUT /api/settings/passkeys",
+   "flags": [
+    {
+     "name": "signin",
+     "in": "body",
+     "type": "bool",
+     "help": "a passkey may sign in without the password"
+    },
+    {
+     "name": "required-roles",
+     "in": "body",
+     "type": "list",
+     "field": "required_roles",
+     "help": "roles that must use a passkey, comma separated: super_admin, server_admin, global_admin, operator, viewer, guest_issuer (empty: none)"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings passkeys-set --required-roles super_admin,server_admin"
+   ]
+  },
+  {
+   "name": "users passkeys",
+   "summary": "List an account's passkeys and security keys.",
+   "description": "Names, when each was added and last used, and whether it is synced. users reset-two-factor removes them with the rest of the account's second factor.",
+   "route": "GET /api/users/{id}/passkeys",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "rows": "data",
+   "columns": [
+    "id",
+    "name",
+    "synced",
+    "passwordless",
+    "created_at",
+    "last_used_at"
+   ],
+   "permission": "user.view"
+  },
+  {
+   "name": "settings saml",
+   "summary": "Show the SAML single sign-on settings, the identity provider and the console's addresses for it.",
+   "description": "console holds the entity ID, the ACS address and the metadata address to give the identity provider; idp is what the imported metadata names, with its signing certificates; https says whether the console's address is HTTPS, which SAML needs.",
+   "route": "GET /api/settings/saml",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings saml-set",
+   "summary": "Set the SAML single sign-on settings and import the identity provider's metadata.",
+   "description": "--metadata-url fetches the metadata now; for a metadata file, give --data '{\"metadata_xml\": \"...\"}' or --data @body.json. Assertions must be signed by the identity provider. Groups map to roles as for OIDC: Group=role|Group=role. Needs a full token.",
+   "route": "PUT /api/settings/saml",
+   "flags": [
+    {
+     "name": "enabled",
+     "in": "body",
+     "type": "bool",
+     "help": "sign in with SAML (needs metadata)"
+    },
+    {
+     "name": "display-name",
+     "in": "body",
+     "type": "string",
+     "help": "the name on the sign-in button",
+     "field": "display_name"
+    },
+    {
+     "name": "metadata-url",
+     "in": "body",
+     "type": "string",
+     "help": "the identity provider's metadata address, fetched now",
+     "field": "metadata_url"
+    },
+    {
+     "name": "attr-username",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the username (empty: the NameID)",
+     "field": "attr_username"
+    },
+    {
+     "name": "attr-email",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the email address",
+     "field": "attr_email"
+    },
+    {
+     "name": "attr-name",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the name",
+     "field": "attr_name"
+    },
+    {
+     "name": "attr-groups",
+     "in": "body",
+     "type": "string",
+     "help": "attribute with the groups",
+     "field": "attr_groups"
+    },
+    {
+     "name": "default-role",
+     "in": "body",
+     "type": "string",
+     "help": "role without a matching group: super_admin, server_admin, global_admin, operator, viewer, guest_issuer",
+     "field": "default_role"
+    },
+    {
+     "name": "group-role-map",
+     "in": "body",
+     "type": "string",
+     "help": "groups to roles, as Group=role|Group=role",
+     "field": "group_role_map"
+    },
+    {
+     "name": "allow-signup",
+     "in": "body",
+     "type": "bool",
+     "help": "make an account at a person's first sign-in",
+     "field": "allow_signup"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings saml-set --metadata-url https://idp.example.com/metadata --enabled true --display-name Example"
+   ]
+  },
+  {
+   "name": "settings saml-test",
+   "summary": "Show your last SAML test sign-in: whether it passed, and the attributes the identity provider sent.",
+   "description": "The test itself runs in the browser: Test sign-in in Settings, Single sign-on, SAML.",
+   "route": "GET /api/settings/saml/test",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings password-signin",
+   "summary": "Show whether password sign-in is on, and whether you may turn it off.",
+   "description": "why says what is missing when may_turn_off is false: role (only a super admin), no_sso (SAML or OIDC is off) or no_test (no single sign-on worked in your session in the last 30 minutes).",
+   "route": "GET /api/settings/password-signin",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings password-signin-set",
+   "summary": "Turn password sign-in back on, or off for everyone.",
+   "description": "Turning it off needs a super admin with SAML or OIDC on and a single sign-on that worked in their own session, so with an API token it is refused. If the identity provider is down while it is off, run neodesk-server password-sign-in on on the server. Needs a full token.",
+   "route": "PUT /api/settings/password-signin",
+   "flags": [
+    {
+     "name": "off",
+     "in": "body",
+     "type": "bool",
+     "help": "true turns password sign-in off for everyone, false turns it back on"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings password-signin-set --off false"
+   ]
   }
  ],
  "excluded": [
@@ -9955,6 +11491,10 @@
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {
+   "route": "GET /api/nd/recording-rule",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
    "route": "GET /api/nd/register-status",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
@@ -10035,6 +11575,14 @@
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
   {
+   "route": "GET /api/recordings/guest/rule",
+   "reason": "Called by the browser viewer of a guest link, which has no console account."
+  },
+  {
+   "route": "GET /api/recordings/{id}/media",
+   "reason": "The player's address in the web console; use recordings download."
+  },
+  {
    "route": "GET /api/remote/desk",
    "reason": "Part of the remote viewer, which runs in the browser."
   },
@@ -10105,6 +11653,30 @@
   {
    "route": "GET /api/tickets/nd/{id}",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/device-password/answer",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/devices/{id}/password/reveal",
+   "reason": "Showing a device password needs a person in the console who proves themselves with a second factor; scripts and tokens never get it."
+  },
+  {
+   "route": "POST /api/record",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/recordings",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
+  },
+  {
+   "route": "POST /api/recordings/guest",
+   "reason": "Called by the browser viewer of a guest link, which has no console account."
+  },
+  {
+   "route": "POST /api/recordings/{id}/end",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
   },
   {
    "route": "POST /api/tickets/nd/{id}/comments",
@@ -10227,6 +11799,10 @@
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
   {
+   "route": "POST /api/billing/activity",
+   "reason": "The controlled device reports its stretches without input for billing; only the NeoDesk client sends it, checked by the device id and uuid."
+  },
+  {
    "route": "POST /api/audit/conn",
    "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   },
@@ -10316,15 +11892,15 @@
   },
   {
    "route": "GET /api/device-login/{id}",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/device-login/{id}/approve",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/device-login/{id}/deny",
-   "reason": "The desktop app's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
+   "reason": "NeoDesk Desktop's sign-in is allowed or denied by a person in the browser, on the page the app opens; the console refuses API tokens there."
   },
   {
    "route": "POST /api/devices/{id}/signin/use",
@@ -10611,6 +12187,10 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
+   "route": "POST /api/nd/shell/caller",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
    "route": "POST /api/onboard/join",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
   },
@@ -10755,6 +12335,10 @@
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   },
   {
+   "route": "PUT /api/recordings/{id}/upload/{pos}",
+   "reason": "The browser viewer starts its recording here while it records a session; use the console."
+  },
+  {
    "route": "PUT /api/settings/two-factor",
    "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
@@ -10865,6 +12449,122 @@
   {
    "route": "GET /downloads/companion/{tag}/{name}",
    "reason": "Used by the person who got a link or the device that joins with it, not by an admin."
+  },
+  {
+   "route": "GET /api/auth/passkeys",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/register/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/register",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "PATCH /api/auth/passkeys/{id}",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "DELETE /api/auth/passkeys/{id}",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/signin/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/signin",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/confirm/options",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "POST /api/auth/passkeys/confirm",
+   "reason": "Passkeys are made and used in the browser (WebAuthn); API tokens cannot use them."
+  },
+  {
+   "route": "GET /api/auth/saml/status",
+   "reason": "For the sign-in page: whether SAML and password sign-in are on."
+  },
+  {
+   "route": "GET /api/auth/saml/login",
+   "reason": "Starts a SAML sign-in in the browser, which the identity provider sends back."
+  },
+  {
+   "route": "GET /api/auth/saml/test",
+   "reason": "Starts a SAML test sign-in in the browser; settings saml-test shows the result."
+  },
+  {
+   "route": "POST /api/auth/saml/acs",
+   "reason": "Where the identity provider posts its answer from the browser."
+  },
+  {
+   "route": "GET /api/auth/saml/metadata",
+   "reason": "The console's SAML metadata, for the identity provider to read."
+  },
+  {
+   "route": "GET /scim/v2/ServiceProviderConfig",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/ResourceTypes",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Schemas",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Users",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "POST /scim/v2/Users",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PUT /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PATCH /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "DELETE /scim/v2/Users/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Groups",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "POST /scim/v2/Groups",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "GET /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PUT /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "PATCH /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "DELETE /scim/v2/Groups/{id}",
+   "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
   }
  ]
 }

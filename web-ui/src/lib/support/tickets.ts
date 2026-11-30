@@ -4,13 +4,13 @@
  * these.
  */
 
-import type { Ticket } from '#lib/api/tickets.ts';
+import type { Ticket, TicketAttachment, TicketComment } from '#lib/api/tickets.ts';
 import { parseDate } from '#lib/i18n/format.ts';
 
 export type StatusFilter = '' | 'open' | 'in_progress' | 'resolved' | 'closed';
 export type PriorityFilter = '' | 'critical' | 'high' | 'medium' | 'low';
-/** '' every ticket, 'device' the ones people opened at their computer */
-export type SourceFilter = '' | 'device';
+/** '' every ticket, 'device' the ones people opened at their computer, 'mail' the ones a mail opened */
+export type SourceFilter = '' | 'device' | 'mail';
 
 export interface TicketFilters {
 	status: StatusFilter;
@@ -28,9 +28,60 @@ export function fromComputer(t: Pick<Ticket, 'source'>): boolean {
 	return t.source === 'device';
 }
 
+/** A mail to a support mailbox opened it (Settings, Email, Tickets by email) */
+export function fromMail(t: Pick<Ticket, 'source'>): boolean {
+	return t.source === 'mail';
+}
+
+/**
+ * The line under the title of a ticket a mail opened: "Opened by mail
+ * from Erika Muster (erika@example.com)", or with the address alone when
+ * the mail named no sender (the reporter is then the address). Other
+ * tickets get none.
+ */
+export function mailMark(
+	t: Pick<Ticket, 'source' | 'reporter' | 'requester_email'>,
+	text: { named: string; unnamed: string }
+): string | null {
+	if (!fromMail(t)) return null;
+	const address = t.requester_email.trim();
+	const name = t.reporter.trim();
+	if (name && name.toLowerCase() !== address.toLowerCase())
+		return text.named.replaceAll('{name}', name).replaceAll('{address}', address);
+	return text.unnamed.replaceAll('{address}', address || name);
+}
+
+/**
+ * The names that wrote in by mail on a ticket: its sender and the authors
+ * of its comments from mails. A file of the ticket uploaded by one of them
+ * came with a mail (the server keeps the sender's name as uploaded_by).
+ */
+export function mailNames(
+	t: Pick<Ticket, 'source' | 'reporter'> & { comments: readonly Pick<TicketComment, 'from' | 'author'>[] }
+): Set<string> {
+	const out = new Set<string>();
+	if (fromMail(t) && t.reporter.trim()) out.add(t.reporter.trim());
+	for (const c of t.comments) if (c.from === 'mail' && c.author.trim()) out.add(c.author.trim());
+	return out;
+}
+
+/** A file that came with a mail */
+export function fileByMail(a: Pick<TicketAttachment, 'uploaded_by'>, names: ReadonlySet<string>): boolean {
+	return names.has(a.uploaded_by.trim());
+}
+
 /** What the app on a computer wrote: its author is agent:<device id> */
 export function byComputer(author: string): boolean {
 	return author.startsWith('agent:');
+}
+
+/**
+ * A comment the signed-in account wrote in the console: only its author
+ * may edit or delete it (admins included), and never one the person at the
+ * computer wrote.
+ */
+export function ownComment(c: Pick<TicketComment, 'from' | 'author'>, me: string): boolean {
+	return !!me && c.from !== 'device' && !byComputer(c.author) && c.author === me;
 }
 
 /**
@@ -123,13 +174,18 @@ export function safeKey(value: string): string {
 }
 
 export type StatusAction =
+	| { kind: 'reopen' }
 	| { kind: 'status'; status: 'in_progress' | 'resolved' | 'closed' }
 	| { kind: 'assign' }
 	| { kind: 'unassign' };
 
-/** The status and assignee buttons a ticket offers, in the old order */
+/**
+ * The status and assignee buttons a ticket offers, in the old order; a
+ * resolved or closed ticket offers to open it again first
+ */
 export function statusActions(t: Pick<Ticket, 'status' | 'assigned_to'>, me: string): StatusAction[] {
 	const out: StatusAction[] = [];
+	if (t.status === 'resolved' || t.status === 'closed') out.push({ kind: 'reopen' });
 	if (t.status === 'open') out.push({ kind: 'status', status: 'in_progress' });
 	if (t.status === 'open' || t.status === 'in_progress') out.push({ kind: 'status', status: 'resolved' });
 	if (t.status !== 'closed') out.push({ kind: 'status', status: 'closed' });

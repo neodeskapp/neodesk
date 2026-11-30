@@ -9,7 +9,15 @@
 
 import { isAdminRole } from '#lib/clients/companion.ts';
 
-export const ADD_TABS = ['invites', 'tokens', 'pairing', 'companion', 'silent-install', 'manual'] as const;
+export const ADD_TABS = [
+	'invites',
+	'tokens',
+	'pairing',
+	'companion',
+	'silent-install',
+	'server',
+	'manual'
+] as const;
 export type AddTab = (typeof ADD_TABS)[number];
 
 /** The tab's name */
@@ -19,6 +27,7 @@ export const ADD_TAB_TITLE: Readonly<Record<AddTab, string>> = {
 	pairing: 'nav.pairing',
 	companion: 'nav.companion',
 	'silent-install': 'silent_install.tab',
+	server: 'headless.add_tab',
 	manual: 'devices_add.tab_manual'
 };
 
@@ -29,6 +38,7 @@ export const ADD_TAB_DESC: Readonly<Record<AddTab, string>> = {
 	pairing: 'pairing.subtitle',
 	companion: 'companion.page_description',
 	'silent-install': 'silent_install.page_description',
+	server: 'headless.add_description',
 	manual: 'keys.page_description'
 };
 
@@ -46,6 +56,8 @@ const NEEDS: Readonly<Record<AddTab, (c: AddTabContext) => boolean>> = {
 	companion: (c) => isAdminRole(c.role),
 	// The download names a device token: what Device tokens asks
 	'silent-install': (c) => c.can('enrollment.manage'),
+	// A server without a desktop joins with an invite link (A282)
+	server: (c) => c.can('enrollment.approve'),
 	// The values a client needs: a session is enough
 	manual: () => true
 };

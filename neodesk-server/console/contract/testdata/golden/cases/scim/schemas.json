@@ -1,0 +1,151 @@
+{
+ "id": "scim/schemas",
+ "request": {
+  "method": "GET",
+  "path": "/scim/v2/Schemas",
+  "notes": [
+   "header Authorization: Bearer {secret:scim_token}",
+   "header Content-Type: application/scim+json",
+   "no CSRF token",
+   "no cookies"
+  ]
+ },
+ "recordings": 2,
+ "answers": [
+  {
+   "roles": [
+    "super_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/scim+json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "body": {
+    "kind": "json",
+    "json": {
+     "Resources": [
+      {
+       "attributes": [
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "immutable",
+         "name": "userName",
+         "required": true,
+         "returned": "default",
+         "type": "string",
+         "uniqueness": "none"
+        },
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "readWrite",
+         "name": "displayName",
+         "required": false,
+         "returned": "default",
+         "type": "string",
+         "uniqueness": "none"
+        },
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "readWrite",
+         "name": "externalId",
+         "required": false,
+         "returned": "default",
+         "type": "string",
+         "uniqueness": "none"
+        },
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "readWrite",
+         "name": "active",
+         "required": false,
+         "returned": "default",
+         "type": "boolean",
+         "uniqueness": "none"
+        },
+        {
+         "multiValued": true,
+         "mutability": "readWrite",
+         "name": "emails",
+         "required": false,
+         "returned": "default",
+         "type": "complex"
+        },
+        {
+         "multiValued": true,
+         "mutability": "readOnly",
+         "name": "groups",
+         "required": false,
+         "returned": "default",
+         "type": "complex"
+        }
+       ],
+       "id": "urn:ietf:params:scim:schemas:core:2.0:User",
+       "name": "User",
+       "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Schema"
+       ]
+      },
+      {
+       "attributes": [
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "readWrite",
+         "name": "displayName",
+         "required": true,
+         "returned": "default",
+         "type": "string",
+         "uniqueness": "none"
+        },
+        {
+         "caseExact": false,
+         "multiValued": false,
+         "mutability": "readWrite",
+         "name": "externalId",
+         "required": false,
+         "returned": "default",
+         "type": "string",
+         "uniqueness": "none"
+        },
+        {
+         "multiValued": true,
+         "mutability": "readWrite",
+         "name": "members",
+         "required": false,
+         "returned": "default",
+         "type": "complex"
+        }
+       ],
+       "id": "urn:ietf:params:scim:schemas:core:2.0:Group",
+       "name": "Group",
+       "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Schema"
+       ]
+      }
+     ],
+     "itemsPerPage": 2,
+     "schemas": [
+      "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+     ],
+     "startIndex": 1,
+     "totalResults": 2
+    }
+   }
+  }
+ ]
+}

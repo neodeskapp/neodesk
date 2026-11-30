@@ -231,8 +231,9 @@ func (s *Server) ensureOIDCUser(result *auth.OIDCResult, cfg *auth.OIDCConfig) (
 	}
 
 	// A single sign-on never takes over a local or directory account of the
-	// same name, like the password sign-in, which refuses such a name.
-	if user.AuthProvider != db.AuthProviderOIDC {
+	// same name, like the password sign-in, which refuses such a name. An
+	// account SCIM provisioning made is the provider's to sign in.
+	if user.AuthProvider != db.AuthProviderOIDC && user.AuthProvider != db.AuthProviderSCIM {
 		log.Printf("[OIDC] Refused sign-on as %q: the account signs in with %q", result.Username, user.AuthProvider)
 		return nil, "username_collision"
 	}

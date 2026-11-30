@@ -21,6 +21,37 @@ type UnattendedPair struct {
 	Mode         string             `json:"mode"`
 	OrgOperators []string           `json:"org_operators"`
 	Access       *unattended.Access `json:"access"`
+	// Shell is what the shell check of a device without a desktop needs
+	// (A282); nil from an API server that predates it
+	Shell *ShellFacts `json:"shell"`
+}
+
+// ShellFacts are the device's shell facts of the caller answer: whether
+// it has no desktop, the account its shell runs as ("" for none), whether
+// it takes root, and the organization's shell settings.
+type ShellFacts struct {
+	Headless     bool   `json:"headless"`
+	User         string `json:"user"`
+	RootAllowed  bool   `json:"root_allowed"`
+	Allowed      bool   `json:"allowed"`
+	Login        string `json:"login"`
+	FilesAllowed bool   `json:"files_allowed"`
+}
+
+// MarkShellSession tells the API server that the session of a device
+// without a desktop was vouched for as kind ("terminal" or "files"), so
+// its connection session carries the kind and the account (A284).
+func (s *Sessions) MarkShellSession(ctx context.Context, deviceID, session, kind, username string) error {
+	resp, err := s.api.Request(ctx, http.MethodPost, "/shell/session",
+		goapi.Body(map[string]string{"device_id": deviceID, "session": session, "kind": kind, "username": username}),
+		goapi.ValidateStatus(func(int) bool { return true }))
+	if err != nil {
+		return fmt.Errorf("POST /shell/session: %w", err)
+	}
+	if resp.Status != http.StatusOK {
+		return fmt.Errorf("POST /shell/session: the API server answered %d", resp.Status)
+	}
+	return nil
 }
 
 // UnattendedCaller asks the API server about the relay session to
@@ -64,6 +95,11 @@ type Vouched struct {
 	Helper string
 	Via    string
 	Since  time.Time
+	// Kind is "" for an unattended session, "terminal" or "files" for one
+	// of a device without a desktop (A284)
+	Kind string
+	// RunAs is the account a terminal session runs as
+	RunAs string
 }
 
 // vouchedMaxAge is how long the book keeps a session the relay never

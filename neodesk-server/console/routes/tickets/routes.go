@@ -15,6 +15,7 @@
 package tickets
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -60,7 +61,7 @@ func register(d *kit.Deps, h *handlers) {
 	canRead := d.RequirePermission("device.view")
 	canWrite := d.RequirePermission("device.edit")
 	upload, files := d.Limits.Upload.Middleware, d.Limits.FileAccess.Middleware
-	id, aid := kit.Digits("id"), kit.Digits("aid")
+	id, aid, cid := kit.Digits("id"), kit.Digits("aid"), kit.Digits("cid")
 	attachmentBody := middleware.AttachmentBody(func(w http.ResponseWriter, r *http.Request, status int, err error) {
 		d.WebUI.ServerError(w, r, err, status)
 	})
@@ -71,8 +72,11 @@ func register(d *kit.Deps, h *handlers) {
 	r.Get("/{id}", h.get, id, requireAuth, canRead)
 	r.Patch("/{id}", h.update, id, requireAuth, canWrite)
 	r.Delete("/{id}", h.remove, id, upload, requireAuth, canWrite)
+	r.Post("/{id}/reopen", h.reopen, id, requireAuth, canWrite)
 	r.Post("/{id}/comments", h.addComment, id, upload, requireAuth, canWrite)
 	r.Get("/{id}/comments", h.comments, id, requireAuth, canRead)
+	r.Patch("/{id}/comments/{cid}", h.editComment, id, cid, upload, requireAuth, canWrite)
+	r.Delete("/{id}/comments/{cid}", h.deleteComment, id, cid, upload, requireAuth, canWrite)
 	// The body of an upload is read by this route, after the checks: up
 	// to 35 MB of JSON for a file of 25 MB
 	r.Post("/{id}/attachments", h.attach, id, upload, requireAuth, canWrite, attachmentBody)
@@ -368,6 +372,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.audit(r, "ticket_created", "Ticket #"+number(id)+": "+rawTitle.Str())
+	h.emit(r, integrations.TicketCreated, id.Value(), originConsole, nil)
 	h.log.Info("#" + number(id) + " created by " + user.Username + ": " + rawTitle.Str())
 	kit.JSON(w, r, http.StatusCreated, created{Success: true, Ticket: createdTicket{ID: id, Title: title}})
 }
@@ -514,6 +519,16 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// A new status of open or in progress on a resolved or closed ticket
+	// opens it again, as POST /reopen does
+	reopening := body.Has("status") && closedStatus(t.Status.String) && !closedStatus(status.Str())
+	if reopening {
+		if reopening, err = reopenTicket(r.Context(), h.db, t.id(), status.Str()); err != nil {
+			h.serverError(w, r, "Update error", err)
+			return
+		}
+	}
+
 	var changes []change
 	for _, column := range []string{"title", "description", "status", "priority", "category", "assigned_to", "sla_due_at", "device_id"} {
 		if !body.Has(column) {
@@ -545,12 +560,71 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		h.tellDevice(r, t, status.Str())
 	}
 	columns := make([]string, len(changes))
+	var others []string
 	for i, c := range changes {
 		columns[i] = c.column
+		if c.column != "status" {
+			others = append(others, c.column)
+		}
 	}
-	h.audit(r, "ticket_updated", "Ticket #"+number(t.ID)+" updated: "+strings.Join(columns, ", "))
+	extra := map[string]any{"changed": columns, "previous_status": t.Status.String}
+	if reopening {
+		// The reopening has its own entry; the other columns, if any, keep
+		// theirs
+		h.audit(r, "ticket_reopened", reopenedDetails(t))
+		if len(others) > 0 {
+			h.audit(r, "ticket_updated", "Ticket #"+number(t.ID)+" updated: "+strings.Join(others, ", "))
+		}
+		extra["reopened"] = true
+	} else {
+		h.audit(r, "ticket_updated", "Ticket #"+number(t.ID)+" updated: "+strings.Join(columns, ", "))
+	}
+	newStatus := t.Status.String
+	if body.Has("status") {
+		newStatus = jsbind.Of(body.Get("status")).Str()
+	}
+	h.emit(r, statusEvent(t.Status.String, newStatus), t.id(), originConsole, extra)
 	h.log.Info("#" + number(t.ID) + " updated by " + kit.User(r).Username)
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// reopen answers POST /api/tickets/{id}/reopen: a resolved or closed
+// ticket is open again, without the times it was resolved and closed.
+// 409 for a ticket that is open or in progress.
+func (h *handlers) reopen(w http.ResponseWriter, r *http.Request) {
+	t, err := h.ticketOf(r)
+	if err != nil {
+		h.serverError(w, r, "Reopen error", err)
+		return
+	}
+	if t == nil {
+		fail(w, r, http.StatusNotFound, "Ticket not found")
+		return
+	}
+	reopened := false
+	if closedStatus(t.Status.String) {
+		if reopened, err = reopenTicket(r.Context(), h.db, t.id(), "open"); err != nil {
+			h.serverError(w, r, "Reopen error", err)
+			return
+		}
+	}
+	if !reopened {
+		fail(w, r, http.StatusConflict, "Ticket is not resolved or closed")
+		return
+	}
+	if t.fromDevice() {
+		h.tellDevice(r, t, "open")
+	}
+	h.audit(r, "ticket_reopened", reopenedDetails(t))
+	h.emit(r, integrations.TicketChanged, t.id(), originConsole, map[string]any{"changed": []string{"status"}, "previous_status": t.Status.String, "reopened": true})
+	h.log.Info("#" + number(t.ID) + " reopened by " + kit.User(r).Username)
+	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// reopenedDetails is the audit text of a ticket opened again; t is the
+// ticket as it was before.
+func reopenedDetails(t *ticket) string {
+	return "Ticket #" + number(t.ID) + " reopened (was " + t.Status.String + ")"
 }
 
 // utf16Length is s.length in JavaScript: the number of UTF-16 units.

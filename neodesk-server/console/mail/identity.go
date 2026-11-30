@@ -113,7 +113,7 @@ func (s *Service) SaveIdentity(ctx context.Context, i Identity) (Identity, error
 
 // clientBranding reads the client branding's company name, e-mail and
 // website (Client Branding, in server_config), which stand in for the
-// identity's empty fields: admins fill them in for the desktop clients.
+// identity's empty fields: admins fill them in for the NeoDesk apps.
 // In NeoDesk mode the client branding is not applied anywhere, so nothing
 // stands in.
 func (s *Service) clientBranding(ctx context.Context) (company, email, website string) {

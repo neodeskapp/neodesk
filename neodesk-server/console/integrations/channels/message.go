@@ -1,0 +1,336 @@
+package channels
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+)
+
+// Severities of a message. Alerts carry theirs; a test and everything else
+// have none.
+const (
+	SeverityInfo     = "info"
+	SeverityWarning  = "warning"
+	SeverityCritical = "critical"
+)
+
+// Fact is one labelled value of a message ("Device", "PC-7 (123456789)").
+type Fact struct {
+	Label string
+	Value string
+}
+
+// Message is an event as a person reads it in a channel.
+type Message struct {
+	// Title says what happened in one line.
+	Title string
+	// Text is what the event carries in words: the alert's message, what
+	// the person wrote. Often empty.
+	Text  string
+	Facts []Fact
+	// Link leads to the alert, device or ticket in the console, "" when
+	// the console's address isn't known. LinkLabel is the button's text.
+	Link      string
+	LinkLabel string
+	// Severity is info, warning or critical for alerts, "" otherwise.
+	Severity string
+	// When is the event's time in the channel's zone and language.
+	When string
+	// Server is the server's name.
+	Server string
+}
+
+// Footer is the line under a message: the server and the time.
+func (m Message) Footer() string {
+	if m.Server == "" {
+		return m.When
+	}
+	return m.Server + ", " + m.When
+}
+
+// english are the texts of the messages in English, for a console without
+// language files and for a key a language file lacks. The language files
+// hold the same keys.
+var english = map[string]string{
+	"channels.msg.alert_raised":           "Alert: {subject}",
+	"channels.msg.alert_acknowledged":     "Alert acknowledged: {subject}",
+	"channels.msg.device_online":          "{device} is online",
+	"channels.msg.device_offline":         "{device} is offline",
+	"channels.msg.device_deleted":         "{device} was deleted",
+	"channels.msg.device_id_changed":      "Device ID changed from {old} to {new}",
+	"channels.msg.device_join_requested":  "{device} asks to join",
+	"channels.msg.help_request_opened":    "Help request from {device}",
+	"channels.msg.help_request_closed":    "Help request from {device} closed",
+	"channels.msg.ticket_created":         "New ticket #{id}: {subject}",
+	"channels.msg.ticket_changed":         "Ticket #{id} changed: {subject}",
+	"channels.msg.ticket_commented":       "New comment on ticket #{id}: {subject}",
+	"channels.msg.ticket_closed":          "Ticket #{id} closed: {subject}",
+	"channels.msg.session_started":        "Remote session to {device} started",
+	"channels.msg.session_ended":          "Remote session to {device} ended",
+	"channels.msg.quick_support_feedback": "Quick support feedback for {subject}",
+	"channels.msg.chat_waiting":           "Someone is waiting in the chat",
+	"channels.msg.workflow_alert":         "Workflow alert: {subject}",
+	"channels.msg.workflow_message":       "Message from the workflow {subject}",
+	"channels.msg.test":                   "Test from {server}",
+	"channels.msg.test_text":              "This is a test message for the channel {name}. Alerts and other events arrive here.",
+	"channels.msg.open":                   "Open in {server}",
+	"channels.msg.unknown_device":         "An unknown device",
+	"channels.msg.label_by":               "By",
+	"channels.msg.label_from":             "From",
+	// labels the console has already
+	"automation.device":            "Device",
+	"automation.severity":          "Severity",
+	"automation.severity_info":     "Info",
+	"automation.severity_warning":  "Warning",
+	"automation.severity_critical": "Critical",
+	"tickets.status":               "Status",
+	"tickets.priority":             "Priority",
+	"devices.ip_address":           "IP address",
+	"nav.devices":                  "Devices",
+}
+
+// labels are the keys of the facts' labels. Most are words the console
+// has already.
+var labels = map[string]string{
+	"device": "automation.device", "severity": "automation.severity", "status": "tickets.status",
+	"priority": "tickets.priority", "address": "devices.ip_address", "devices": "nav.devices",
+	"by": "channels.msg.label_by", "from": "channels.msg.label_from",
+}
+
+// words say the texts in one language.
+type words struct {
+	lang string
+	b    *i18n.Bundle
+}
+
+func (o Options) words(lang string) words {
+	var b *i18n.Bundle
+	if o.Texts != nil {
+		b = o.Texts()
+	}
+	if b == nil {
+		return words{lang: "en"}
+	}
+	if lang == "" || !b.Has(lang) {
+		lang = b.DefaultLang
+	}
+	return words{lang: lang, b: b}
+}
+
+// say is the text of key with each {name} of pairs filled in.
+func (w words) say(key string, pairs ...string) string {
+	if w.b != nil {
+		vars := make([]any, len(pairs))
+		for i, p := range pairs {
+			vars[i] = p
+		}
+		if out := w.b.Translate(w.lang, key, i18n.V(vars...)); out != key {
+			return out
+		}
+	}
+	out := english[key]
+	for i := 0; i+1 < len(pairs); i += 2 {
+		out = strings.ReplaceAll(out, "{"+pairs[i]+"}", pairs[i+1])
+	}
+	return out
+}
+
+// titles are the title keys of the events.
+var titles = map[integrations.Type]string{
+	integrations.AlertRaised:          "alert_raised",
+	integrations.AlertAcknowledged:    "alert_acknowledged",
+	integrations.DeviceOnline:         "device_online",
+	integrations.DeviceOffline:        "device_offline",
+	integrations.DeviceDeleted:        "device_deleted",
+	integrations.DeviceIDChanged:      "device_id_changed",
+	integrations.JoinRequested:        "device_join_requested",
+	integrations.HelpRequestOpened:    "help_request_opened",
+	integrations.HelpRequestClosed:    "help_request_closed",
+	integrations.TicketCreated:        "ticket_created",
+	integrations.TicketChanged:        "ticket_changed",
+	integrations.TicketCommented:      "ticket_commented",
+	integrations.TicketClosed:         "ticket_closed",
+	integrations.SessionStarted:       "session_started",
+	integrations.SessionEnded:         "session_ended",
+	integrations.QuickSupportFeedback: "quick_support_feedback",
+	integrations.ChatWaiting:          "chat_waiting",
+	integrations.WebhookTest:          "test",
+	integrations.WorkflowAlert:        "workflow_alert",
+	integrations.WorkflowMessage:      "workflow_message",
+	integrations.AuditEntry:           "audit_entry",
+	integrations.SignInSucceeded:      "signin_succeeded",
+	integrations.SignInFailed:         "signin_failed",
+	integrations.SignInBlocked:        "signin_blocked",
+	integrations.SignInLockedOut:      "signin_locked_out",
+	// the two step names don't fit the column above
+	integrations.SignInSecondFactorRequired: "signin_second_factor_required",
+	integrations.SignInSecondFactorFailed:   "signin_second_factor_failed",
+}
+
+// HasTitle reports whether an event type has a message of its own.
+func HasTitle(ty integrations.Type) bool {
+	_, ok := titles[ty]
+	return ok
+}
+
+// str is a value of an event's data as text.
+func str(v any) string {
+	switch x := v.(type) {
+	case string:
+		return strings.TrimSpace(x)
+	case float64:
+		return strconv.FormatFloat(x, 'f', -1, 64)
+	case bool:
+		return strconv.FormatBool(x)
+	case nil:
+		return ""
+	}
+	return ""
+}
+
+// oneLine is s on one line.
+func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// Compose writes the message of a delivery for a channel, in the
+// channel's language and time zone.
+func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message {
+	w := o.words(strings.TrimSpace(text(t.Settings["language"])))
+	loc := o.Local
+	if zone := strings.TrimSpace(text(t.Settings["time_zone"])); zone != "" {
+		loc = brandmail.Zone(zone)
+	} else if loc == nil {
+		loc = brandmail.Zone("")
+	}
+	ev := p.Event
+	data := ev.Data
+	if data == nil {
+		data = map[string]any{}
+	}
+	server := p.Server.Name
+	if server == "" {
+		server = "NeoDesk"
+	}
+	m := Message{Server: server, Link: ev.Link, When: brandmail.DateTime(ev.OccurredAt, w.lang, loc)}
+	if m.Link != "" {
+		m.LinkLabel = w.say("channels.msg.open", "server", server)
+	}
+
+	device, hasDevice := "", false
+	if ev.Device != nil && ev.Device.ID != "" && ev.Type != integrations.ChatWaiting {
+		hasDevice = true
+		name := ev.Device.Name
+		if name == "" {
+			name = str(data["hostname"])
+		}
+		device = ev.Device.ID
+		if name != "" && name != ev.Device.ID {
+			device = name + " (" + ev.Device.ID + ")"
+		}
+	} else if host := str(data["hostname"]); host != "" {
+		device = host
+	}
+	titleDevice := device
+	if titleDevice == "" {
+		titleDevice = w.say("channels.msg.unknown_device")
+	}
+	subject := oneLine(ev.Subject)
+	vars := []string{
+		"device", titleDevice, "subject", subject, "server", server, "name", t.Name, "event", string(ev.Type),
+		"id", str(data["id"]), "old", str(data["old_id"]), "new", str(data["new_id"]),
+	}
+	fact := func(label, value string) {
+		if value != "" {
+			m.Facts = append(m.Facts, Fact{Label: w.say(labels[label]), Value: value})
+		}
+	}
+	deviceFact := func() {
+		if hasDevice {
+			fact("device", device)
+		}
+	}
+	severity := func() {
+		switch s := strings.ToLower(str(data["severity"])); s {
+		case SeverityInfo, SeverityWarning, SeverityCritical:
+			m.Severity = s
+			fact("severity", w.say("automation.severity_"+s))
+		case "":
+		default:
+			fact("severity", str(data["severity"]))
+		}
+	}
+
+	key, known := titles[ev.Type]
+	switch ev.Type {
+	case integrations.AlertRaised:
+		m.Text = str(data["message"])
+		deviceFact()
+		severity()
+	case integrations.AlertAcknowledged:
+		m.Text = str(data["message"])
+		deviceFact()
+		severity()
+		fact("by", str(data["acknowledged_by"]))
+	case integrations.DeviceDeleted, integrations.DeviceOnline, integrations.DeviceOffline:
+	case integrations.DeviceIDChanged:
+	case integrations.JoinRequested:
+		fact("address", str(data["ip"]))
+	case integrations.HelpRequestOpened:
+		m.Text = str(data["message"])
+	case integrations.HelpRequestClosed:
+		fact("status", str(data["status"]))
+		fact("by", str(data["handled_by"]))
+	case integrations.TicketCreated, integrations.TicketChanged, integrations.TicketClosed, integrations.TicketCommented:
+		if ev.Type == integrations.TicketCommented {
+			if c, ok := data["comment"].(map[string]any); ok {
+				m.Text = str(c["body"])
+				fact("by", str(c["author"]))
+			}
+		} else if ev.Type == integrations.TicketCreated {
+			m.Text = str(data["description"])
+		}
+		fact("status", str(data["status"]))
+		fact("priority", str(data["priority"]))
+		deviceFact()
+	case integrations.SessionStarted, integrations.SessionEnded:
+		from := str(data["from_name"])
+		if id := str(data["from_id"]); id != "" {
+			if from != "" && from != id {
+				from += " (" + id + ")"
+			} else {
+				from = id
+			}
+		}
+		fact("from", from)
+		fact("by", str(data["username"]))
+	case integrations.QuickSupportFeedback:
+		fact("from", str(data["name"]))
+		deviceFact()
+	case integrations.ChatWaiting:
+		m.Text = str(data["message"])
+	case integrations.WebhookTest:
+		m.Text = w.say("channels.msg.test_text", vars...)
+	case integrations.WorkflowAlert, integrations.WorkflowMessage:
+		m.Text = str(data["message"])
+		severity()
+		fact("devices", str(data["devices"]))
+	}
+	if !known {
+		// an event a newer core knows and this package doesn't yet
+		m.Text = str(data["message"])
+		deviceFact()
+		m.Title = string(ev.Type)
+		if subject != "" {
+			m.Title += ": " + subject
+		}
+		return m
+	}
+	m.Title = oneLine(w.say("channels.msg."+key, vars...))
+	if subject == "" {
+		// "Alert: " without a rule name reads broken
+		m.Title = strings.TrimRight(strings.TrimSpace(m.Title), ":：")
+	}
+	return m
+}

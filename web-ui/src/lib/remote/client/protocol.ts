@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - Protocol Handler
+ * NeoDesk Viewer - Protocol Handler
  * Implements RustDesk rendezvous and peer-to-peer protocol using protobuf
  */
 import JMuxer from 'jmuxer';
@@ -147,6 +147,17 @@ export interface RDFileTransferLoginOptions {
 	myName?: string;
 	dir?: string | null;
 	showHidden?: boolean;
+	/** The relay session's caller secret from its RelayResponse (LoginRequest.nd_caller_secret) */
+	callerSecret?: string;
+}
+
+export interface RDTerminalLoginOptions {
+	username?: string;
+	myId?: string;
+	myName?: string;
+	/** A persistent terminal service to come back to, '' for a new one */
+	serviceId?: string;
+	callerSecret?: string;
 }
 
 /** A clipboard entry as RDClipboard decodes it; at least one value is required */
@@ -434,7 +445,25 @@ export class RDProtocol {
 				fileTransfer: {
 					dir: opts.dir != null ? opts.dir : '',
 					showHidden: !!opts.showHidden
-				}
+				},
+				...(opts.callerSecret ? { ndCallerSecret: opts.callerSecret } : {})
+			}
+		};
+	}
+
+	/** LoginRequest for a terminal session (connection type TERMINAL) */
+	buildTerminalLoginRequest(passwordHash: Uint8Array, opts: RDTerminalLoginOptions = {}): hbb.MessageInit {
+		return {
+			loginRequest: {
+				username: opts.username || '',
+				password: passwordHash,
+				myId: opts.myId || 'web-client-terminal',
+				myName: opts.myName || 'NeoDesk Web',
+				myPlatform: 'Web',
+				version: RDProtocol.CLIENT_VERSION,
+				sessionId: Date.now(),
+				terminal: { serviceId: opts.serviceId || '' },
+				...(opts.callerSecret ? { ndCallerSecret: opts.callerSecret } : {})
 			}
 		};
 	}

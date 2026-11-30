@@ -110,6 +110,9 @@ func TestScopeAndInternalComments(t *testing.T) {
 		g.want(g.do("operator", "GET", "/api/tickets/attachments/2", ""), 404, `{"error":"Attachment not found"}`)
 		g.want(g.do("operator", "PATCH", "/api/tickets/2", `{"status":"closed"}`), 404, `{"error":"Ticket not found"}`)
 		g.want(g.do("operator", "DELETE", "/api/tickets/2", ""), 404, `{"error":"Ticket not found"}`)
+		g.want(g.do("admin", "PATCH", "/api/tickets/2", `{"status":"closed"}`), 200, "")
+		g.want(g.do("operator", "POST", "/api/tickets/2/reopen", ""), 404, `{"error":"Ticket not found"}`)
+		g.want(g.do("admin", "PATCH", "/api/tickets/2", `{"status":"open"}`), 200, "")
 		g.want(g.do("operator", "POST", "/api/tickets/2/comments", `{"body":"hi"}`), 404, "")
 		g.want(g.do("operator", "POST", "/api/tickets/2/attachments", `{"filename":"x.txt","data":"aGVsbG8="}`), 404, "")
 		const outside = `{"error":"Device is outside your device scope"}`

@@ -32,6 +32,7 @@ describe('settings tabs in the URL', () => {
 		expect([...ADMIN_TABS].sort()).toEqual([
 			'auth',
 			'email',
+			'integrations',
 			'joining',
 			'ldap',
 			'meshcentral',
@@ -46,6 +47,7 @@ describe('settings tabs in the URL', () => {
 		expect(tabAllowed('auth', false)).toBe(false);
 		expect(tabAllowed('email', false)).toBe(false);
 		expect(tabAllowed('time', false)).toBe(false);
+		expect(tabAllowed('integrations', false)).toBe(false);
 	});
 
 	test('General has no ?tab=, the others keep the old names', () => {
@@ -61,6 +63,8 @@ describe('settings tabs in the URL', () => {
 		// The sign-in rules only: your own password is on Your account
 		expect(tabDescKey('auth', true)).toBe('settings.page.auth_rules_desc');
 		expect(tabDescKey('branding', false)).toBe('settings.page.branding_desc');
+		// Integrations keeps its strings under its own prefix
+		expect(tabDescKey('integrations', true)).toBe('integrations.description');
 	});
 });
 
@@ -100,7 +104,7 @@ describe('old links into settings', () => {
 		expect(placeOfId('login-promo-mode-selector')).toBe('brand');
 		expect(placeOfId('agent-show-powered')).toBe('brand');
 		expect(placeOfId('rdclient-bg-color')).toBe('brand');
-		expect(placeOfId('client-app-accent')).toBe('brand');
+		expect(placeOfId('brand-accent')).toBe('brand');
 		expect(placeOfId('color-accentBlue')).toBe('branding');
 		expect(placeOfId('font-body-search')).toBe('branding');
 		expect(placeOfId('branding-css')).toBe('branding');

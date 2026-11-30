@@ -294,15 +294,20 @@ func (h *Hub) serve(raw net.Conn) {
 		h.refuse(c, ip, hello.NodeID, code, msg)
 		return
 	}
-	if err := c.Write(wire.Welcome{NodeID: node.ID, SiteID: site.ID, OrgID: site.OrgID, Name: node.Name, ServerPK: h.cfg.ServerPK}, writeTimeout); err != nil {
-		c.Close()
+	// Online before the welcome: the node may open its forwards as soon as
+	// it reads it, and central would refuse them as not online
+	nc := &nodeConn{h: h, nodeID: node.ID, c: c, ip: ip, key: wire.PublicKeyBase64(key), hello: hello, acks: make(map[uint64]chan wire.Ack),
+		welcomed: make(chan struct{}), done: make(chan struct{})}
+	h.register(nc, node.SiteID)
+	err = c.Write(wire.Welcome{NodeID: node.ID, SiteID: site.ID, OrgID: site.OrgID, Name: node.Name, ServerPK: h.cfg.ServerPK}, writeTimeout)
+	close(nc.welcomed)
+	if err != nil {
+		h.unregister(nc)
 		return
 	}
 	if err := h.cfg.Store.UpdateRelayNodeState(node.ID, hello.Version, hello.LanAddr, hello.PublicAddr, h.cfg.Now()); err != nil {
 		h.cfg.Logf("[nodes] node %s: save state: %v", node.ID, err)
 	}
-	nc := &nodeConn{h: h, nodeID: node.ID, c: c, ip: ip, key: wire.PublicKeyBase64(key), hello: hello, acks: make(map[uint64]chan wire.Ack), done: make(chan struct{})}
-	h.register(nc, node.SiteID)
 	h.cfg.Logf("[nodes] Node %s (%s) connected from %s, version %s", node.ID, node.Name, ip, hello.Version)
 	nc.run()
 	h.unregister(nc)

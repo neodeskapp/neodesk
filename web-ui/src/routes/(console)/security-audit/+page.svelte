@@ -1,12 +1,14 @@
 <!--
   Audit log (/security-audit, audit.view): the console audit log and the
-  server's own events. Each tab loads when it is first opened. Your own
+  server's own events, and Forwarding: how long both are kept, the check
+  of the audit log's hash chain and the SIEM targets. Each tab loads when
+  it is first opened. Your own
   sessions are on Your account (/account#sessions; ?tab=sessions leads
   there, lib/redirects.ts). The security checks and the hardening settings
   are on Security checks (/security-checks); their old addresses
   (?tab=overview, hardening, vulnerabilities) lead there (lib/redirects.ts).
 
-  URL: ?tab=audit|events follows the open tab; on the audit log
+  URL: ?tab=audit|events|forwarding follows the open tab; on the audit log
   ?q= and ?type= fill the search and the filter and follow them.
 -->
 <script lang="ts">
@@ -22,6 +24,7 @@
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import AuditLogTab from './AuditLogTab.svelte';
 	import EventsTab from './EventsTab.svelte';
+	import ForwardingTab from './ForwardingTab.svelte';
 
 	const allowed = can('audit.view');
 	const params = untrack(() => page.url.searchParams);
@@ -66,7 +69,8 @@
 
 	const tabs = $derived([
 		{ id: 'audit', label: t('security_audit.tab_audit_log') },
-		{ id: 'events', label: t('security_audit.tab_server_events') }
+		{ id: 'events', label: t('security_audit.tab_server_events') },
+		{ id: 'forwarding', label: t('auditforward.tab') }
 	]);
 </script>
 
@@ -99,6 +103,9 @@
 							{/if}
 							{#if opened.has('events')}
 								<div hidden={current !== 'events'}><EventsTab /></div>
+							{/if}
+							{#if opened.has('forwarding')}
+								<div hidden={current !== 'forwarding'}><ForwardingTab /></div>
 							{/if}
 						</div>
 					{/key}

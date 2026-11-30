@@ -62,6 +62,8 @@ type Outgoing struct {
 	HTML *string
 	// Inline are the images the HTML shows by Content-ID.
 	Inline []Inline
+	// Attachments are the files the mail carries.
+	Attachments []Attachment
 	// Lang is the language the mail is written in, for its
 	// Content-Language header; "" leaves the header out.
 	Lang string
@@ -72,6 +74,9 @@ type Outgoing struct {
 	// MessageIDDomain is the Message-ID's domain where it is not the
 	// sender's; "" is the sender's.
 	MessageIDDomain string
+	// MessageID is the mail's Message-ID where the sender chose it
+	// (SendThreaded); "" has one made.
+	MessageID string
 }
 
 // Transport does what nodemailer did: Send delivers one message over a
@@ -204,3 +209,7 @@ func logLine(level string, args []any) {
 	}
 	logging.Logf("Email", "%s%s", level, auditlog.SanitizeLogValue(strings.Join(parts, " ")))
 }
+
+// UseTransport sets how mails go out from now on. Call it before the
+// service sends anything: a test that stands in for the mail server does.
+func (s *Service) UseTransport(t Transport) { s.opts.Transport = t }

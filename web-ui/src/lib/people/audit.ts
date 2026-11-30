@@ -13,8 +13,12 @@ import type { AuditRow } from '#lib/api/audit.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
-/** The audit log page (/security-audit): the log and the server's events; your own sessions are on Your account */
-export const AUDIT_TABS = ['audit', 'events'] as const;
+/**
+ * The audit log page (/security-audit): the log, the server's events, and
+ * forwarding (retention, the hash chain check, SIEM targets); your own
+ * sessions are on Your account
+ */
+export const AUDIT_TABS = ['audit', 'events', 'forwarding'] as const;
 export type AuditTab = (typeof AUDIT_TABS)[number];
 
 /** ?tab= as a tab, anything else the audit log. The checks moved to /security-checks (lib/redirects.ts) */
@@ -45,13 +49,14 @@ const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
 	bans: (a) => /(^|_)(un)?ban|banned|blocklist|ip_block/.test(a),
 	signins: (a) => /^(login|logout|auth_|session_|2fa_|password_)/.test(a),
 	failed: (a) => /(login|auth)(_login)?_failed/.test(a),
-	devices: (a) => /^(device_|devices_|enrollment_|folder_|peer_|remote_|registration|unattended_)/.test(a),
+	devices: (a) =>
+		/^(device_|devices_|enrollment_|folder_|peer_|remote_|registration|unattended_|recording_)/.test(a),
 	people: (a) =>
 		/^(user_|role_|permission|group_|org_|organization_|invite|impersonation_|email_|password_|temporary_password|two_factor_|recovery_codes_)/.test(
 			a
 		),
 	settings: (a) =>
-		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy)/.test(
+		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy|audit_retention|integration_)/.test(
 			a
 		)
 };
@@ -118,7 +123,15 @@ const DETAIL_PHRASES: readonly [RegExp, string][] = [
 	[/^Device group (?<name>.+) saved$/, 'audit.detail_device_group_saved'],
 	[/^Unattended session to device (?<device>\S+) started$/, 'audit.detail_unattended_started'],
 	[/^Unattended session to device (?<device>\S+) ended$/, 'audit.detail_unattended_ended'],
-	[/^Unattended session to device (?<device>\S+) refused$/, 'audit.detail_unattended_refused']
+	[/^Unattended session to device (?<device>\S+) refused$/, 'audit.detail_unattended_refused'],
+	[/^Shell session to device (?<device>\S+) started$/, 'audit.detail_shell_started'],
+	[/^Shell session to device (?<device>\S+) ended$/, 'audit.detail_shell_ended'],
+	[/^Shell session to device (?<device>\S+) refused$/, 'audit.detail_shell_refused'],
+	[/^File session to device (?<device>\S+) started$/, 'audit.detail_files_started'],
+	[/^File session to device (?<device>\S+) ended$/, 'audit.detail_files_ended'],
+	[/^File session to device (?<device>\S+) refused$/, 'audit.detail_files_refused'],
+	[/^Shell user of device (?<device>\S+) changed$/, 'audit.detail_shell_user_changed'],
+	[/^Shell user of device (?<device>\S+) reset$/, 'audit.detail_shell_user_reset']
 ];
 
 /** A translation, or null when the language has no string for the key */
@@ -146,7 +159,14 @@ const VALUES: Readonly<Record<string, string>> = {
 	ask_always: 'audit.value_ask_always',
 	not_enabled: 'audit.value_not_enabled',
 	outside_schedule: 'audit.value_outside_schedule',
-	operator_not_allowed: 'audit.value_operator_not_allowed'
+	operator_not_allowed: 'audit.value_operator_not_allowed',
+	// Why the server refused a shell or file caller of a device without a desktop
+	not_headless: 'audit.value_not_headless',
+	password_login: 'audit.value_password_login',
+	shell_off: 'audit.value_shell_off',
+	files_off: 'audit.value_files_off',
+	feature_off: 'audit.value_feature_off',
+	no_shell_user: 'audit.value_no_shell_user'
 };
 
 function fieldValue(value: string, t: T): string {

@@ -6,12 +6,17 @@ import {
 	computerMark,
 	countByStatus,
 	createdIsOld,
+	fileByMail,
 	filterTickets,
+	fromMail,
+	mailMark,
+	mailNames,
 	isFiltered,
 	fromComputer,
 	isOverdue,
 	openByPriority,
 	overdueTickets,
+	ownComment,
 	priorityTone,
 	safeKey,
 	statusActions,
@@ -38,6 +43,7 @@ function ticket(id: number, extra: Partial<Ticket> = {}): Ticket {
 		updated_at: '',
 		source: 'staff',
 		reporter: '',
+		requester_email: '',
 		...extra
 	};
 }
@@ -72,6 +78,16 @@ describe('ticket schemas', () => {
 			]
 		});
 		expect(d.comments.map((c) => c.is_internal)).toEqual([true, false]);
+		expect(d.comments.map((c) => c.edited_at)).toEqual(['', '']);
+		const edited = v.parse(DetailSchema, {
+			id: 3,
+			title: 'x',
+			comments: [
+				{ id: 1, author: 'a', body: 'hi', edited_at: '2026-11-29 10:00:00' },
+				{ id: 2, edited_at: null }
+			]
+		});
+		expect(edited.comments.map((c) => c.edited_at)).toEqual(['2026-11-29 10:00:00', '']);
 		expect(d.attachments[0]).toMatchObject({ id: 9, size_bytes: 12 });
 		expect(v.parse(DetailSchema, { id: 4, title: 'y' }).comments).toEqual([]);
 	});
@@ -191,6 +207,14 @@ describe('the mark of a ticket from a computer', () => {
 		expect(byComputer('agent:900100001')).toBe(true);
 		expect(byComputer('admin')).toBe(false);
 	});
+
+	test('only the author may change a comment, never one from the computer', () => {
+		expect(ownComment({ from: 'staff', author: 'demo' }, 'demo')).toBe(true);
+		expect(ownComment({ from: 'staff', author: 'other' }, 'demo')).toBe(false);
+		expect(ownComment({ from: 'device', author: 'demo' }, 'demo')).toBe(false);
+		expect(ownComment({ from: 'staff', author: 'agent:900100001' }, 'agent:900100001')).toBe(false);
+		expect(ownComment({ from: 'staff', author: '' }, '')).toBe(false);
+	});
 });
 
 describe('overdue and counts', () => {
@@ -230,9 +254,9 @@ describe('status actions', () => {
 			);
 		expect(kinds('open', '')).toEqual(['in_progress', 'resolved', 'closed', 'assign']);
 		expect(kinds('in_progress', 'me')).toEqual(['resolved', 'closed', 'unassign']);
-		expect(kinds('resolved', 'other')).toEqual(['closed', 'assign', 'unassign']);
-		expect(kinds('closed', '')).toEqual(['assign']);
-		expect(kinds('closed', '', '')).toEqual([]);
+		expect(kinds('resolved', 'other')).toEqual(['reopen', 'closed', 'assign', 'unassign']);
+		expect(kinds('closed', '')).toEqual(['reopen', 'assign']);
+		expect(kinds('closed', '', '')).toEqual(['reopen']);
 	});
 
 	test('tones and safe keys', () => {
@@ -298,5 +322,61 @@ describe('ticket API', () => {
 		});
 		expect(id).toBe(8);
 		expect(body).toEqual({ title: 'x', description: '', priority: 'low', category: 'general' });
+	});
+});
+
+describe('a ticket a mail opened', () => {
+	const text = { named: 'Opened by mail from {name} ({address})', unnamed: 'Opened by mail from {address}' };
+
+	test('the schema keeps the address of the person who wrote in', () => {
+		const t = v.parse(TicketSchema, {
+			id: 9,
+			title: 'VPN',
+			source: 'mail',
+			reporter: 'Erika Muster',
+			requester_email: 'erika@example.com',
+			created_by: 'mail:erika@example.com'
+		});
+		expect(t).toMatchObject({
+			source: 'mail',
+			reporter: 'Erika Muster',
+			requester_email: 'erika@example.com'
+		});
+		expect(v.parse(TicketSchema, { id: 10, title: 'Old' }).requester_email).toBe('');
+	});
+
+	test('says who sent it and from which address', () => {
+		const t = ticket(9, { source: 'mail', reporter: 'Erika Muster', requester_email: 'erika@example.com' });
+		expect(fromMail(t)).toBe(true);
+		expect(mailMark(t, text)).toBe('Opened by mail from Erika Muster (erika@example.com)');
+	});
+
+	test('a mail without a name has the address once', () => {
+		const t = ticket(9, {
+			source: 'mail',
+			reporter: 'erika@example.com',
+			requester_email: 'erika@example.com'
+		});
+		expect(mailMark(t, text)).toBe('Opened by mail from erika@example.com');
+	});
+
+	test("other tickets get no line, a computer's ticket neither", () => {
+		expect(mailMark(ticket(1), text)).toBeNull();
+		expect(mailMark(ticket(2, { source: 'device', reporter: 'Erika' }), text)).toBeNull();
+	});
+
+	test('files that came with a mail are told by the names that wrote in by mail', () => {
+		const names = mailNames({
+			source: 'mail',
+			reporter: 'Erika Muster',
+			comments: [
+				{ from: 'mail', author: 'Max Muster' },
+				{ from: 'staff', author: 'admin' }
+			]
+		});
+		expect([...names]).toEqual(['Erika Muster', 'Max Muster']);
+		expect(fileByMail({ uploaded_by: 'Max Muster' }, names)).toBe(true);
+		expect(fileByMail({ uploaded_by: 'admin' }, names)).toBe(false);
+		expect([...mailNames({ source: 'staff', reporter: 'Erika Muster', comments: [] })]).toEqual([]);
 	});
 });

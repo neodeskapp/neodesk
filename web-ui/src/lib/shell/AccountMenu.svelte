@@ -11,8 +11,10 @@
   The button is the avatar at the end of the top bar, at every width.
 -->
 <script lang="ts">
-	import { t, tf, has } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { i18n } from '#lib/i18n/i18n.svelte.ts';
+	import { roleTitle } from '#lib/people/users.ts';
+	import { isCustomRoleName, loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
 	import { mayMakeTokens } from '#lib/people/apiTokens.ts';
@@ -51,13 +53,10 @@
 	);
 	/** The display name: first and last name, else the username */
 	const name = $derived(user?.displayName || user?.username || '');
-	const role = $derived.by(() => {
-		const r = user?.role ?? '';
-		if (!r) return '';
-		const key = `users.role_${r}`;
-		if (has(key)) return t(key);
-		const words = r.replace(/_/g, ' ');
-		return words.charAt(0).toUpperCase() + words.slice(1);
+	const role = $derived(user?.role ? roleTitle(user.role, t) : '');
+	// A custom role reads as its label once the console knows it
+	$effect(() => {
+		if (isCustomRoleName(user?.role)) void loadCustomRoles();
 	});
 	const statusLabel = (s: string) => t(`chat.presence_${s}`);
 	const THEMES: { value: ThemeChoice; key: string }[] = [

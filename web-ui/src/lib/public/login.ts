@@ -16,7 +16,8 @@ export interface LoginQuery {
 	expired: boolean;
 	/**
 	 * ?reason=: why it ended, when another browser, an admin, the session
-	 * limit or a change to the account ended it (A239); null otherwise.
+	 * limit, a change to the account (A239) or the allowed networks ended
+	 * it; null otherwise.
 	 */
 	endedBy: EndedBy | null;
 	/**
@@ -53,7 +54,8 @@ export const ENDED_BY = {
 	session_ended_by_admin: 'auth.signed_out_by_admin',
 	session_replaced: 'auth.signed_out_replaced',
 	session_limit: 'auth.signed_out_limit',
-	session_revoked: 'auth.signed_out_account_changed'
+	session_revoked: 'auth.signed_out_account_changed',
+	session_outside_network: 'auth.signed_out_network'
 } as const;
 export type EndedBy = keyof typeof ENDED_BY;
 
@@ -61,8 +63,12 @@ function endedBy(reason: string | null): EndedBy | null {
 	return reason && Object.hasOwn(ENDED_BY, reason) ? (reason as EndedBy) : null;
 }
 
-/** The codes besides oidc_* that the server's single sign-on sends back */
-const SSO_CODES = ['username_collision', 'account_disabled'];
+/**
+ * The codes besides oidc_* and saml_* that the server's single sign-on sends
+ * back; network_not_allowed: the console's allowed networks leave this
+ * browser out
+ */
+const SSO_CODES = ['username_collision', 'account_disabled', 'network_not_allowed'];
 
 export function readLoginQuery(search: string): LoginQuery {
 	const q = new URLSearchParams(search);
@@ -71,7 +77,8 @@ export function readLoginQuery(search: string): LoginQuery {
 		returnPath: safeReturnPath(q.get('return')),
 		expired: q.get('expired') === '1' || q.get('expired') === 'true',
 		endedBy: endedBy(q.get('reason')),
-		oidcError: error && (/^oidc_[a-z_]{1,40}$/.test(error) || SSO_CODES.includes(error)) ? error : null,
+		oidcError:
+			error && (/^(oidc|saml)_[a-z_]{1,40}$/.test(error) || SSO_CODES.includes(error)) ? error : null,
 		ssoFailed: error !== null,
 		autoLaunch: q.get('autoLaunch') !== '0',
 		desktop: q.get('desktop') === '1',

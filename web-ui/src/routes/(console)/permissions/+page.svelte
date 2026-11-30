@@ -16,6 +16,13 @@
   default, a second role to compare with, and per permission which roles
   have it. Super admin roles always have everything (a note says so).
 
+  Custom roles (made with New role…, after the built-in roles in the
+  picker) have no defaults: a tick is what the role has, so there is no
+  "changed" mark, no reset and no "differs from the default" view; saving
+  signs out the accounts with the role. They can be renamed and deleted
+  (not while an account, API key or sign-in setting uses them); any role
+  can be copied into a new one.
+
   URL: ?role= opens that role and follows the picker; #perm-<key> (the
   settings search) opens a permission's row.
 -->
@@ -25,22 +32,27 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import {
+		deleteRole,
 		listOverrides,
 		listRoles,
 		roleEffective,
+		roleInUse,
+		roleUses,
 		saveRoleChanges,
+		type CustomRoleAnswer,
 		type PermissionNeed,
 		type RoleInfo,
-		type RoleOverride
+		type RoleOverride,
+		type RoleUses
 	} from '#lib/api/roles.ts';
 	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		batchBody,
 		brokenBy,
 		compareWith,
+		countLineKey,
 		defaultOn,
 		differsFromDefault,
-		draftValues,
 		groupDesc,
 		groupTitle,
 		liveEffective,
@@ -51,14 +63,18 @@
 		permLabel,
 		permRowId,
 		pickRole,
+		roleDraftValues,
 		roleSummary,
+		roleUsesList,
 		rolesWith,
-		toggleValue,
+		switchValue,
 		undoBody,
 		type Ovr
 	} from '#lib/people/permissions.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
+	import { setCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import DangerZone from '#lib/ui/DangerZone.svelte';
@@ -66,7 +82,7 @@
 	import Select from '#lib/ui/Select.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Switch from '#lib/ui/Switch.svelte';
-	import { confirm } from '#lib/ui/dialogs.svelte.ts';
+	import { alert, confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import ChangesBar from '#lib/ui/settings/ChangesBar.svelte';
 	import SettingRow, { type Dependency } from '#lib/ui/settings/SettingRow.svelte';
@@ -76,6 +92,7 @@
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
 	import { roleLabel, roleOptions } from '#lib/ui/settings/pickers.ts';
 	import { ICONS } from '#lib/util/display.ts';
+	import RoleDialog from './RoleDialog.svelte';
 
 	const allowed = session.isSuperAdmin;
 
@@ -90,6 +107,9 @@
 	let compareRole = $state('');
 	let diffOnly = $state(false);
 	let resetting = $state(false);
+	let deleting = $state(false);
+	/** The open New role, Copy or Rename dialog */
+	let dialog = $state.raw<{ mode: 'create' | 'rename'; role: RoleInfo | null } | null>(null);
 	/** Draws the role picker again when switching was cancelled */
 	let pickerKey = $state(0);
 
@@ -105,6 +125,8 @@
 			: new Set<string>()
 	);
 	const overridden = $derived(all.filter((p) => (draft.values[p] ?? null) !== null).length);
+	/** A custom role: no defaults, so no changed marks, reset or "differs" view */
+	const custom = $derived(!!current?.custom);
 	const stored = $derived([...overrideMap(overrides, role).keys()]);
 	const other = $derived(compareRole ? (effective.get(compareRole) ?? new Set<string>()) : null);
 	const otherRole = $derived(roles.find((r) => r.name === compareRole) ?? null);
@@ -127,7 +149,10 @@
 			: ''
 	);
 
-	/** The draft's words for each permission: its name, and "allowed" or "default (allowed)" */
+	/**
+	 * The draft's words for each permission: its name, and "allowed" or
+	 * "default (allowed)"; a custom role has no default, only allowed or not
+	 */
 	function describe(r: RoleInfo) {
 		draft.describe(
 			Object.fromEntries(
@@ -137,7 +162,9 @@
 						label: permLabel(p, t),
 						format: (v: unknown) =>
 							v === null || v === undefined
-								? tf('permissions.val_default', 'default ({value})', { value: yesNo(defaultOn(p, r)) })
+								? r.custom
+									? yesNo(false)
+									: tf('permissions.val_default', 'default ({value})', { value: yesNo(defaultOn(p, r)) })
 								: typeof v === 'boolean'
 									? yesNo(v)
 									: inWords(v)
@@ -149,8 +176,12 @@
 
 	function openRole(name: string) {
 		const r = roles.find((x) => x.name === name);
-		draft.load(draftValues(all, overrideMap(overrides, name)));
-		if (r) describe(r);
+		if (!r) {
+			draft.load({});
+			return;
+		}
+		draft.load(roleDraftValues(r, all, overrides, effective.get(name) ?? new Set()));
+		describe(r);
 	}
 
 	async function readRoles() {
@@ -223,7 +254,105 @@
 
 	function setPerm(perm: string, on: boolean) {
 		if (!current) return;
-		draft.set(perm, toggleValue(on, draft.loaded[perm] ?? null, defaultOn(perm, current)));
+		draft.set(perm, switchValue(current, perm, on, draft.loaded[perm] ?? null));
+	}
+
+	/* ── Custom roles: new, copy, rename, delete ── */
+
+	/** The new role is in the picker and opens, after the question about unsaved changes */
+	async function created(answer: CustomRoleAnswer) {
+		dialog = null;
+		toast.success(tf('permissions.role_created', '{role} is created.', { role: answer.label }));
+		try {
+			await readRoles();
+		} catch {
+			phase = 'error';
+			return;
+		}
+		await selectRole(answer.name);
+	}
+
+	/** A new name or description changes no permission: the draft stays */
+	function renamed(answer: CustomRoleAnswer) {
+		dialog = null;
+		roles = roles.map((r) =>
+			r.name === answer.name ? { ...r, label: answer.label, description: answer.description } : r
+		);
+		setCustomRoles(roles);
+		toast.success(tf('permissions.role_saved', '{role} is saved.', { role: answer.label }));
+	}
+
+	function saved(answer: CustomRoleAnswer) {
+		if (dialog?.mode === 'rename') renamed(answer);
+		else void created(answer);
+	}
+
+	/** Says what still uses the role, so it can't be deleted yet */
+	function showInUse(label: string, uses: RoleUses) {
+		return alert({
+			title: tf('permissions.in_use_title', '{role} is still in use', { role: label }),
+			message: tf(
+				'permissions.in_use_message',
+				'It can be deleted once nothing uses it. Still using it: {list}.',
+				{
+					list: lister('conjunction')(roleUsesList(uses, t))
+				}
+			)
+		});
+	}
+
+	async function removeRole() {
+		if (!current?.custom) return;
+		const name = current.name;
+		const label = roleLabel(name, t);
+		deleting = true;
+		try {
+			// A role in use can't be deleted: say so before asking
+			const uses = await roleUses(name).catch(() => null);
+			if (uses?.in_use) {
+				await showInUse(label, uses);
+				return;
+			}
+			const ok = await confirm({
+				title: tf('permissions.delete_role_title', 'Delete {role}?', { role: label }),
+				message:
+					tf(
+						'permissions.delete_role_message',
+						"The role and its permissions are deleted. This can't be undone."
+					) +
+					(draft.dirty ? ` ${tf('permissions.reset_unsaved', 'Your unsaved changes are dropped too.')}` : ''),
+				confirmLabel: tf('permissions.delete_role_confirm', 'Delete role'),
+				confirmIcon: ICONS.delete,
+				danger: true
+			});
+			if (!ok) return;
+			try {
+				await deleteRole(name);
+			} catch (err) {
+				const inUse = roleInUse(err);
+				if (inUse) await showInUse(label, inUse);
+				else
+					toast.error(
+						`${tf('permissions.delete_failed', 'Could not delete the role.')} ${err instanceof Error ? err.message : ''}`.trim()
+					);
+				return;
+			}
+			toast.success(tf('permissions.role_deleted', '{role} is deleted.', { role: label }));
+			roles = roles.filter((r) => r.name !== name);
+			setCustomRoles(roles);
+			effective.delete(name);
+			overrides = overrides.filter((o) => o.role !== name);
+			if (compareRole === name) compareRole = '';
+			role = pickRole(roles, null);
+			openRole(role);
+			const url = new URL(location.href);
+			url.searchParams.set('role', role);
+			// This page's own address with another ?role=
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			replaceState(url, page.state);
+		} finally {
+			deleting = false;
+		}
 	}
 
 	async function save() {
@@ -385,7 +514,7 @@
 					.map((g) => ({
 						...g,
 						shown: g.permissions.filter(
-							(p) => !diffOnly || differsFromDefault(p, current, live, draft.values)
+							(p) => !diffOnly || custom || differsFromDefault(p, current, live, draft.values)
 						)
 					}))
 					.filter((g) => g.shown.length)
@@ -423,6 +552,15 @@
 							}}
 						/>
 					{/key}
+					<div class="perm-role-new">
+						<Button
+							id="perm-new-role"
+							icon={ICONS.add}
+							size="sm"
+							onclick={() => (dialog = { mode: 'create', role: null })}
+							>{tf('permissions.new_role', 'New role…')}</Button
+						>
+					</div>
 				</div>
 				{#if current}
 					<!-- What the role can do now, beside the picker: the first thing to read after picking -->
@@ -430,6 +568,9 @@
 						<h2 class="perm-scope-title">
 							{tf('permissions.summary_title_named', 'What {role} can do', { role: roleLabel(role, t) })}
 						</h2>
+						{#if current.custom && current.description}
+							<p class="perm-description">{current.description}</p>
+						{/if}
 						{#if current.is_super_admin}
 							<p>{t('permissions.locked_desc')}</p>
 						{:else}
@@ -438,10 +579,38 @@
 									{tf('permissions.summary_unsaved', 'With your unsaved changes.')}
 								</p>{/if}
 							<CountLine
-								text={t('permissions.role_summary')}
+								text={t(countLineKey(current))}
 								values={{ granted: live.size, total: all.length, changed: overridden }}
 							/>
 						{/if}
+						{#if current.custom}
+							<p class="perm-muted" id="perm-custom-name">
+								{tf('permissions.custom_name', 'Name in role maps and the API: {name}', {
+									name: current.name
+								})}
+							</p>
+							<p class="perm-muted">
+								{tf('permissions.custom_signout', 'Saving changes signs out the accounts with this role.')}
+							</p>
+						{/if}
+						<div class="perm-role-actions">
+							{#if current.custom}
+								<Button
+									id="perm-rename-role"
+									icon={ICONS.rename}
+									size="sm"
+									onclick={() => (dialog = { mode: 'rename', role: current })}
+									>{tf('permissions.rename_role', 'Rename…')}</Button
+								>
+							{/if}
+							<Button
+								id="perm-copy-role"
+								icon={ICONS.copy}
+								size="sm"
+								onclick={() => (dialog = { mode: 'create', role: current })}
+								>{tf('permissions.copy_role', 'Copy…')}</Button
+							>
+						</div>
 					</div>
 				{/if}
 			</div>
@@ -460,11 +629,13 @@
 		<!-- The views in one line under the filter: what differs, and a second role to compare with -->
 		<div id="perm-views" class="perm-views" role="group" aria-labelledby="perm-views-title">
 			<h2 id="perm-views-title" class="sr-only">{tf('permissions.views_title', 'Views')}</h2>
-			<Switch
-				id="perm-diff-only"
-				label={tf('permissions.diff_only', 'Only show what differs from the default')}
-				bind:checked={diffOnly}
-			/>
+			{#if !custom}
+				<Switch
+					id="perm-diff-only"
+					label={tf('permissions.diff_only', 'Only show what differs from the default')}
+					bind:checked={diffOnly}
+				/>
+			{/if}
 			<div class="perm-compare-pick">
 				<label for="perm-compare">{tf('permissions.compare_label', 'Compare with')}</label>
 				<Select
@@ -483,7 +654,7 @@
 			</div>
 		</div>
 
-		{#if diffOnly && !shownGroups.length}
+		{#if diffOnly && !custom && !shownGroups.length}
 			<p class="perm-muted">
 				{tf('permissions.diff_none', 'Nothing differs from the default for this role.')}
 			</p>
@@ -511,7 +682,7 @@
 						disabled={!!fixedBy}
 						onchange={(on) => setPerm(perm, on)}
 						changed={draft.isChanged(perm)}
-						source={v !== null
+						source={v !== null && !custom
 							? {
 									kind: 'here',
 									text: defaultOn(perm, current)
@@ -519,7 +690,7 @@
 										: tf('permissions.src_changed_off', 'Changed for this role. The default is not allowed.')
 								}
 							: null}
-						onreset={v !== null ? () => draft.set(perm, null) : undefined}
+						onreset={v !== null && !custom ? () => draft.set(perm, null) : undefined}
 						resetLabel={tf('permissions.back_default', 'Back to the default')}
 						noEffect={fixedBy ? t(`permissions.fixed_${fixedBy}`) : undefined}
 						needs={notesOf(perm, current)}
@@ -556,8 +727,24 @@
 			</SettingsGroup>
 		{/each}
 
-		<!-- Only while the role has a saved change: a reset with nothing to reset is a dead button (rule F) -->
-		{#if stored.length}
+		{#if custom}
+			<DangerZone
+				title={tf('permissions.delete_title', 'Delete')}
+				rows={[
+					{
+						title: tf('permissions.delete_role_confirm', 'Delete role'),
+						consequence: tf(
+							'permissions.delete_role_desc',
+							"Deletes the role and its permissions. A role that an account, an API key or a sign-in setting uses can't be deleted."
+						),
+						action: tf('permissions.delete_role', 'Delete role…'),
+						onclick: () => void removeRole(),
+						busy: deleting
+					}
+				]}
+			/>
+			<!-- Only while the role has a saved change: a reset with nothing to reset is a dead button (rule F) -->
+		{:else if stored.length}
 			<DangerZone
 				title={t('permissions.danger_title')}
 				rows={[
@@ -575,6 +762,10 @@
 
 	{#snippet bar()}<ChangesBar {draft} onsave={save} />{/snippet}
 </SettingsPage>
+
+{#if dialog}
+	<RoleDialog mode={dialog.mode} role={dialog.role} {roles} onsaved={saved} onclose={() => (dialog = null)} />
+{/if}
 
 <style>
 	.perm-scope {
@@ -604,8 +795,18 @@
 	.perm-summary p {
 		margin: 0 0 var(--space-2);
 	}
-	.perm-sentence {
+	.perm-sentence,
+	.perm-description {
 		max-width: var(--measure);
+	}
+	.perm-role-new {
+		margin-top: var(--space-3);
+	}
+	.perm-role-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-3);
 	}
 	/* The picker and what the role can do side by side once both fit */
 	@media (min-width: 1100px) {

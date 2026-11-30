@@ -27,10 +27,11 @@ func (s *Service) AppName(fallback string) string {
 }
 
 // SignInBranding returns the "branding" object of GET
-// /api/auth/login-page: the logo, the sign-in texts, the layout
-// (loginPromoMode: classic, single or slides), the slides when the layout
-// is slides (an empty list otherwise, each slide with its overlay as a
-// number), the footer text and showPoweredBy as a boolean.
+// /api/auth/login-page: the logo and the logo for dark backgrounds, the
+// sign-in texts, the layout (loginPromoMode: classic, single or slides),
+// the slides when the layout is slides (an empty list otherwise, each
+// slide with its overlay as a number), the footer text and showPoweredBy
+// as a boolean.
 func (s *Service) SignInBranding() *Object {
 	b := s.GetBranding()
 	// the cache holds one of classic, single and slides
@@ -63,6 +64,8 @@ func (s *Service) SignInBranding() *Object {
 		"logoIcon", orEmpty(b, "logoIcon"),
 		"logoSvg", orEmpty(b, "logoSvg"),
 		"logoUrl", orEmpty(b, "logoUrl"),
+		// the logo for dark backgrounds, shown instead while the page is dark
+		"logoDarkUrl", orEmpty(b, "logoDarkUrl"),
 		"logoText", orEmpty(b, "logoText"),
 		"logoTextAccent", orEmpty(b, "logoTextAccent"),
 		"loginTitle", orEmpty(b, "loginTitle"),
@@ -83,10 +86,23 @@ func (s *Service) ThemeMode() string {
 	return "system"
 }
 
-// BootPalettes returns the built-in palettes as /console-boot.js and the
-// bootstrap send them: {light, dark}.
+// BootPalettes returns the built-in palettes as /console-boot.js sends
+// them: {light, dark}. The browser sets one of them on the page when
+// someone picks light or dark for themselves, so the accent colour of the
+// branding in effect is laid over both, each in the shade that reads on
+// that theme (brandAccentCSS).
 func (s *Service) BootPalettes() *Object {
-	return object("light", s.palette("light"), "dark", s.palette("dark"))
+	light, dark := s.palette("light"), s.palette("dark")
+	if accent := brandAccent(property(s.GetBranding(), "colors")); accent != "" {
+		surfaces := s.accentSurfaces()
+		for _, shade := range accentShades(accent, false, surfaces.light) {
+			light.Set(shade[0], shade[1])
+		}
+		for _, shade := range accentShades(accent, true, surfaces.dark) {
+			dark.Set(shade[0], shade[1])
+		}
+	}
+	return object("light", light, "dark", dark)
 }
 
 // BootstrapBranding returns the "branding" object of GET
@@ -105,6 +121,7 @@ func (s *Service) BootstrapBranding(fallbackAppName string) *Object {
 		"logoIcon", orEmpty(b, "logoIcon"),
 		"logoSvg", orEmpty(b, "logoSvg"),
 		"logoUrl", orEmpty(b, "logoUrl"),
+		"logoDarkUrl", orEmpty(b, "logoDarkUrl"),
 		"logoText", orEmpty(b, "logoText"),
 		"logoTextAccent", orEmpty(b, "logoTextAccent"),
 		"footerText", orEmpty(b, "footerText"),

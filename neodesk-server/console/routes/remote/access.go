@@ -94,6 +94,11 @@ func (h *handlers) requireRemoteAccess(next http.Handler) http.Handler {
 		permission := "device.connect"
 		if target {
 			permission = "remote_target.connect"
+		} else if kit.UserID(r) != 0 && !kit.HasPermission(r, permission) && kit.HasPermission(r, "device.shell") {
+			// An account with only Open a shell on devices gets the viewer
+			// for terminal sessions; the browser bridge lets it open no
+			// other kind (A281)
+			permission = "device.shell"
 		}
 		r = r.WithContext(context.WithValue(r.Context(), grantsKey{}, g))
 		if (kit.UserID(r) != 0 && kit.HasPermission(r, permission)) || target {

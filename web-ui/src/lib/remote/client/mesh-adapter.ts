@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client — MeshCentral transport adapter.
+ * NeoDesk Viewer — MeshCentral transport adapter.
  * Uses NeoViewer (MNG_KVM) over meshrelay.
  */
 import type { ViewerCapabilities } from '../access.ts';

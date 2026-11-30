@@ -251,8 +251,17 @@ var LaterUIPermissions = []string{
 	// Saved sign-in (L469): the device panel offers its sheet and the
 	// viewer its Sign in button by them
 	"device.signin_use", "device.signin_manage",
-	// User management: sign-in security of other accounts and "Sign in as"
-	"user.security", "user.impersonate",
+	// User management: sign-in security of other accounts, "Sign in as",
+	// and exporting and erasing an account's personal data
+	"user.security", "user.impersonate", "user.personal_data",
+	// Recordings kept on the server: the Recordings page, its download
+	// and delete buttons, and the rules
+	"recording.view", "recording.download", "recording.delete", "recording.manage",
+	// Device passwords set from the console: the device panel offers its
+	// sheet and Show by them
+	"device.password_set", "device.password_use", "device.password_view",
+	// Legal holds on recordings: the hold and lift buttons of a recording
+	"recording.hold",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the

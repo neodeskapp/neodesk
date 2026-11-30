@@ -32,12 +32,20 @@ const requires = `{` +
 	`"remote_target.test":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"user.create":[{"permission":"user.view","reason":"users_page"}],` +
 	`"user.delete":[{"permission":"user.view","reason":"users_page"}],` +
+	`"user.personal_data":[{"permission":"user.view","reason":"users_page"}],` +
 	`"cdap.terminal":[{"permission":"cdap.command","reason":"cdap_terminal_command"}],` +
 	`"mesh.terminal":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"mesh.files":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"mesh.power":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"agent.files":[{"permission":"device.view","reason":"devices_page"}],` +
-	`"billing.export":[{"permission":"billing.view","reason":"billing_page"}]` +
+	`"billing.export":[{"permission":"billing.view","reason":"billing_page"}],` +
+	`"recording.download":[{"permission":"recording.view","reason":"recordings_page"}],` +
+	`"recording.delete":[{"permission":"recording.view","reason":"recordings_page"}],` +
+	`"device.password_set":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"device.password_use":[{"permission":"device.connect","reason":"device_password_use_connects"}],` +
+	`"device.password_view":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"device.shell":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"recording.hold":[{"permission":"recording.view","reason":"recordings_page"}]` +
 	`}`
 
 func TestGuards(t *testing.T) {

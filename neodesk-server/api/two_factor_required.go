@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -17,7 +18,7 @@ const configRequireTwoFactor = "require_two_factor"
 // twoFactorSetupDue reports whether the account may not sign in here yet:
 // the switch is on and it is a local account without two-factor sign-in.
 // It sets it up at its next password sign-in to the web console; this API
-// and the desktop client have no step for that.
+// and NeoDesk Desktop have no step for that.
 func (s *Server) twoFactorSetupDue(user *db.User) bool {
 	if user == nil || user.TOTPEnabled || s.db == nil || auth.IsProRole(user.Role) {
 		return false
@@ -25,9 +26,15 @@ func (s *Server) twoFactorSetupDue(user *db.User) bool {
 	if provider := user.AuthProvider; provider != "" && provider != db.AuthProviderLocal {
 		return false
 	}
-	// The web console's admins can require it of one account
-	if rules, err := s.db.AccountSignInRules(user.ID); err == nil && rules.TwoFactorRequired {
-		return true
+	// A passkey is a second factor: the account has one. The web
+	// console's admins can require it of one account
+	if rules, err := s.db.AccountSignInRules(user.ID); err == nil {
+		if rules.Passkeys > 0 {
+			return false
+		}
+		if rules.TwoFactorRequired {
+			return true
+		}
 	}
 	value, err := s.db.GetConfig(configRequireTwoFactor)
 	return err == nil && value == "true"
@@ -61,5 +68,50 @@ func writeTwoFactorSetupDue(w http.ResponseWriter) {
 	writeJSON(w, http.StatusForbidden, map[string]string{
 		"error": "Two-factor sign-in is required for this account. Sign in to the web console once to set it up.",
 		"code":  "totp_setup_required",
+	})
+}
+
+// configPasskeyRoles is the server_config key of the roles whose accounts
+// must sign in with a passkey or security key (Settings, Sign-in, in the
+// web console; console/authn PasskeyRequiredRolesKey).
+const configPasskeyRoles = "passkey_required_roles"
+
+// passkeyDue reports whether the account signs in with a passkey, which
+// this API and the desktop client's password sign-in can't ask for: its
+// only second factor is a passkey, or its role must use one. It signs in
+// through the web console instead (the desktop app's Sign in with
+// NeoDesk goes there).
+func (s *Server) passkeyDue(user *db.User) bool {
+	if user == nil || s.db == nil || auth.IsProRole(user.Role) {
+		return false
+	}
+	if rules, err := s.db.AccountSignInRules(user.ID); err == nil && rules.Passkeys > 0 && !user.TOTPEnabled {
+		return true
+	}
+	value, err := s.db.GetConfig(configPasskeyRoles)
+	if err != nil || value == "" {
+		return false
+	}
+	var roles []string
+	if json.Unmarshal([]byte(value), &roles) != nil {
+		return false
+	}
+	role := user.Role
+	if role == auth.RoleAdmin {
+		role = auth.RoleSuperAdmin
+	}
+	for _, r := range roles {
+		if r == role {
+			return true
+		}
+	}
+	return false
+}
+
+// writePasskeyDue answers a sign-in that passkeyDue refuses.
+func writePasskeyDue(w http.ResponseWriter) {
+	writeJSON(w, http.StatusForbidden, map[string]string{
+		"error": "This account signs in with a passkey or security key. Sign in through the web console instead (Sign in with NeoDesk in the desktop app).",
+		"code":  "passkey_required",
 	})
 }

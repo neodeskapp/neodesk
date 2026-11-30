@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { formatBytes } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { shownName } from '#lib/people/erased.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -99,7 +100,7 @@
 		data-id={msg.id}
 		role="group"
 		tabindex="-1"
-		aria-label={t('chat.message_from', { name: msg.from.name || '?' })}
+		aria-label={t('chat.message_from', { name: shownName(msg.from.name) || '?' })}
 	>
 		{#if first && !mine}
 			<div class="chat-msg-head">
@@ -108,7 +109,7 @@
 				{:else}
 					<span class="chat-device-mark" aria-hidden="true"><Icon name="computer" /></span>
 				{/if}
-				<span class="chat-msg-name">{msg.from.name}</span>
+				<span class="chat-msg-name">{shownName(msg.from.name)}</span>
 			</div>
 		{/if}
 		{#snippet meta()}
@@ -129,7 +130,7 @@
 				{:else}
 					{#if msg.reply_to}
 						<button type="button" class="chat-quote" onclick={() => msg.reply_to && onquote(msg.reply_to.id)}>
-							<span class="chat-quote-name">{msg.reply_to.from_name}</span>
+							<span class="chat-quote-name">{shownName(msg.reply_to.from_name)}</span>
 							<span class="chat-quote-text"
 								>{msg.reply_to.deleted ? t('chat.message_deleted') : msg.reply_to.preview}</span
 							>

@@ -4,7 +4,7 @@ package api
 // name a folder (device group) and an organization, whose policies then
 // apply to the device (GET /api/peers/{id}/policy finds them through the
 // organization). The registration may name a group of its own (the
-// receiver MSI's GROUP property); it counts only next to a token that
+// Companion MSI's GROUP property); it counts only next to a token that
 // admitted the device, and the token's own folder wins over it.
 
 import (

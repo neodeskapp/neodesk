@@ -425,7 +425,7 @@ func (s *Server) syncFleetResources(actor, deviceID string, resources []*db.Flee
 			}
 		}
 	}
-	if s.isSupportAgent(deviceID) {
+	if s.isCompanion(deviceID) {
 		return false
 	}
 	id, err := s.queueFleetCommand(deviceID, fleetResourcesCommand,
@@ -603,7 +603,7 @@ func (s *Server) scheduleFleetScans(now time.Time) int {
 				continue
 			}
 		}
-		if s.isSupportAgent(device) {
+		if s.isCompanion(device) {
 			continue
 		}
 		if _, err := s.queueFleetScan("fleet-schedule", device, false); err == nil {

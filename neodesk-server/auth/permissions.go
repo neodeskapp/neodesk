@@ -29,6 +29,14 @@ const (
 	PermRemoteTargetDelete  = "remote_target.delete"
 	PermRemoteTargetTest    = "remote_target.test"
 
+	// Device passwords set from the console: set, generate, change and
+	// remove them and their policies; connect with them without seeing
+	// them; show them readable. Only the super admins hold them unless a
+	// role is given them.
+	PermDevicePasswordSet  = "device.password_set"
+	PermDevicePasswordUse  = "device.password_use"
+	PermDevicePasswordView = "device.password_view"
+
 	// User management permissions
 	PermUserView   = "user.view"
 	PermUserCreate = "user.create"
@@ -43,6 +51,11 @@ const (
 	// account with fewer rights, read-only. Only the super admins hold it
 	// unless a role is given it.
 	PermUserImpersonate = "user.impersonate"
+	// PermUserPersonalData is exporting everything the server keeps about
+	// one account as a file, and erasing the account with its personal
+	// data in the records that stay. Only the super admins hold it unless
+	// a role is given it.
+	PermUserPersonalData = "user.personal_data"
 
 	// Server configuration
 	PermServerConfig      = "server.config"      // read/write server_config
@@ -78,6 +91,12 @@ const (
 	PermAgentTerminal = "agent.terminal"
 	PermAgentFiles    = "agent.files"
 
+	// PermDeviceShell opens a shell on a device in the web viewer's
+	// terminal session (A281), apart from Connect to devices: a devices
+	// without a desktop vouches it, and the browser bridge lets a terminal
+	// session through only with it.
+	PermDeviceShell = "device.shell"
+
 	// Enrollment
 	PermEnrollmentManage  = "enrollment.manage"
 	PermEnrollmentApprove = "enrollment.approve"
@@ -103,6 +122,19 @@ const (
 	PermBillingManage  = "billing.manage"
 	PermBillingReports = "billing.reports"
 	PermBillingExport  = "billing.export"
+
+	// Recordings kept on the server: list and play them, download them
+	// as files, delete them, and edit the rules (off, on request, always)
+	// and the retention. The storage settings are server.config.
+	PermRecordingView     = "recording.view"
+	PermRecordingDownload = "recording.download"
+	PermRecordingDelete   = "recording.delete"
+	PermRecordingManage   = "recording.manage"
+	// PermRecordingHold sets and lifts legal holds on recordings: a held
+	// recording outlives its retention and can't be deleted. Seeing a hold
+	// needs only recording.view. Only the super admins hold it unless a
+	// role is given it.
+	PermRecordingHold = "recording.hold"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -113,7 +145,7 @@ var AllPermissions = []string{
 	PermRemoteTargetView, PermRemoteTargetConnect, PermRemoteTargetEdit,
 	PermRemoteTargetDelete, PermRemoteTargetTest,
 	PermUserView, PermUserCreate, PermUserEdit, PermUserDelete,
-	PermUserSecurity, PermUserImpersonate,
+	PermUserSecurity, PermUserImpersonate, PermUserPersonalData,
 	PermServerConfig, PermServerKeys, PermServerAttestation,
 	PermOrgCreate, PermOrgEdit, PermOrgDelete, PermOrgManageUsers, PermOrgManageDevices,
 	PermAuditView, PermMetricsView, PermBlocklistEdit,
@@ -124,6 +156,10 @@ var AllPermissions = []string{
 	PermChatSupport, PermChatTeam, PermChatAssign, PermChatCannedManage, PermChatTeamsManage,
 	PermBrandingEdit,
 	PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
+	PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
+	PermDevicePasswordSet, PermDevicePasswordUse, PermDevicePasswordView,
+	PermDeviceShell,
+	PermRecordingHold,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -172,6 +208,8 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermEnrollmentManage, PermEnrollmentApprove,
 		PermBrandingEdit,
 		PermBillingView, PermBillingManage, PermBillingReports, PermBillingExport,
+		PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
+		PermDeviceShell,
 	}),
 
 	RoleOperator: buildPermMap([]string{

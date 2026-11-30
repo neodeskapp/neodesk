@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client — touch and touchpad input for tablet / fold devices.
+ * NeoDesk Viewer — touch and touchpad input for tablet / fold devices.
  */
 import type { MessageInit } from './generated/protos.ts';
 import { RDInput, toDesktop, type RDInputRenderer, type RDRemotePoint } from './input.ts';

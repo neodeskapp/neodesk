@@ -42,6 +42,18 @@
 // A failed write is an error for the caller. Whether it fails the request
 // is the route's choice: most Node routes ignore it, some answer 500.
 //
+// # The hash chain
+//
+// Every entry is sealed into a hash chain (chain.go): it gets the next
+// chain number, the hash of the entry before it and its own SHA-256 over
+// its content and that hash, in one transaction with its insert, under a
+// lock all instances share. Rows written another way are sealed in the
+// order of their id the next time anything is sealed. Verify walks the
+// chain and names the first entry that doesn't fit; Prune deletes the
+// oldest entries only and keeps the last deleted entry's number and hash
+// as the anchor, so retention doesn't break the check. RetentionDays is
+// the setting both the audit log and the server events are kept by.
+//
 // # Redaction
 //
 // RedactDetails, RedactUsername, SanitizeLogValue, RedactURL and

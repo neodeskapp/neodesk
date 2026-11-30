@@ -9,6 +9,9 @@
   leaves it, and that line shows over the top of the screen for a few
   seconds each time the screen takes focus other than by a click or a tap
   (from Tab, or from the viewer as the picture starts).
+
+  With the watermark on in the device's rule, the watermark lies over the
+  picture (Watermark.svelte), with no control to hide it.
 -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
@@ -27,6 +30,7 @@
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 	import type { Viewer, ViewerSession } from '#lib/remote/viewer.svelte.ts';
 	import DisplayStage from './DisplayStage.svelte';
+	import Watermark from './Watermark.svelte';
 
 	let { viewer, session: s, active }: { viewer: Viewer; session: ViewerSession; active: boolean } = $props();
 
@@ -219,6 +223,7 @@
 			onscreenpress={onCanvasPress}
 		/>
 	{/if}
+	{#if s.watermark && view === 'streaming'}<Watermark info={s.watermark} />{/if}
 	<p id="{uid}-keys" class={['screen-keys', keysHint && view === 'streaming' && 'is-shown']}>
 		{tf(
 			'remote_viewer.screen_keys',

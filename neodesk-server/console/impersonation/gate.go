@@ -71,6 +71,7 @@ var deniedPermissions = map[string]bool{
 	auth.PermMeshTerminal:        true,
 	auth.PermMeshFiles:           true,
 	auth.PermMeshPower:           true,
+	auth.PermDeviceShell:         true,
 }
 
 // deniedRoutes are reads an impersonation may not make, by the route's
@@ -82,6 +83,7 @@ var deniedRoutes = map[string]string{
 	"/api/users/me/sessions":        "signed-in devices",
 	"/api/auth/sessions":            "signed-in devices",
 	"/api/users/me/security-events": "sign-in history",
+	"/api/auth/passkeys":            "passkeys",
 	// The person's API tokens
 	"/api/panel/api-tokens":             "API tokens",
 	"/api/panel/api-tokens/current":     "API tokens",

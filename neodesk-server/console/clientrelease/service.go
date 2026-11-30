@@ -459,7 +459,7 @@ func (s *Service) fetchGitHub(ctx context.Context) (*release, error) {
 }
 
 // companionTag reports whether a tag is a release of the fork's other app,
-// the generic support agent (support-v*, later companion-v*), whose files
+// the generic Companion (support-v*, later companion-v*), whose files
 // are no desktop packages and which has no SHA256SUMS.sig.
 func companionTag(tag string) bool {
 	return strings.HasPrefix(tag, "support-v") || strings.HasPrefix(tag, "companion-v")
@@ -467,7 +467,7 @@ func companionTag(tag string) bool {
 
 // readRelease reads the JSON of the release to use: the tag EnvTag names,
 // else the latest release when it is a desktop release. When the latest
-// release is the support agent's, or the fork has published no stable
+// release is the Companion's, or the fork has published no stable
 // release (GitHub answers 404 for latest), it takes the newest stable
 // desktop release of the list, else the newest desktop pre-release; each
 // no draft and with a tag that can name a folder.
@@ -517,7 +517,7 @@ func (s *Service) readRelease(ctx context.Context, repo string) ([]byte, error) 
 	if newestPre != nil {
 		return newestPre, nil
 	}
-	return nil, fmt.Errorf("%s has no published release or pre-release of the desktop app", repo)
+	return nil, fmt.Errorf("%s has no published release or pre-release of NeoDesk Desktop", repo)
 }
 
 // statusError is an answer other than 200.

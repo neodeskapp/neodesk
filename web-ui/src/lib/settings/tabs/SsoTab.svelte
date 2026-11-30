@@ -14,6 +14,9 @@
 
   Element ids are the old page's (the rows carry them), for links and the
   settings search.
+
+  Below OIDC: SAML (SamlPanel) and the switch that turns password sign-in
+  off (PasswordSignInPanel), each with its own save.
 -->
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
@@ -36,7 +39,9 @@
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
 	import { SettingsDraft, saveAndConfirm } from '#lib/ui/settings/draft.svelte.ts';
 	import { SettingsFilter } from '#lib/ui/settings/filter.svelte.ts';
+	import PasswordSignInPanel from '../PasswordSignInPanel.svelte';
 	import RoleMapEditor from '../RoleMapEditor.svelte';
+	import SamlPanel from '../SamlPanel.svelte';
 	import {
 		formatRoleMap,
 		oidcFromServer,
@@ -284,7 +289,9 @@
 		{ id: 'oidc-form', label: tf('settings.sso.signin_title', 'Single sign-on') },
 		{ id: 'oidc-provider', label: t('settings.oidc_provider') },
 		{ id: 'oidc-accounts', label: tf('settings.sso.accounts_title', 'Accounts') },
-		{ id: 'oidc-roles', label: t('settings.oidc_role_mapping') }
+		{ id: 'oidc-roles', label: t('settings.oidc_role_mapping') },
+		{ id: 'saml-form', label: t('settings.saml_title') },
+		{ id: 'password-signin', label: t('settings.saml_password_title') }
 	]);
 
 	/** The default role as a list of names; the chosen role's sentence goes under it */
@@ -649,6 +656,8 @@
 					{/snippet}
 				</SettingRow>
 			</SettingsGroup>
+			<SamlPanel roles={roleOptions} />
+			<PasswordSignInPanel />
 		{/if}
 	</SettingsBody>
 {/if}

@@ -493,7 +493,7 @@ func TestOperatorLogin(t *testing.T) {
 				t.Errorf("%s: %d %s, want %s", c.user, status, body, c.want)
 			}
 		}
-		if rows := w.AuditRows(); len(rows) != 1 || !strings.HasPrefix(rows[0], "operator_login|Operator login from desktop client (OPDESK1)|") {
+		if rows := w.AuditRows(); len(rows) != 1 || !strings.HasPrefix(rows[0], "operator_login|Operator login from NeoDesk Desktop (OPDESK1)|") {
 			t.Errorf("audit %q", rows)
 		}
 		// Failed attempts lock the account

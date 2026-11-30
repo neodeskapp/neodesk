@@ -28,6 +28,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations/channels"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/devicemount"
@@ -325,6 +326,8 @@ func (h *handlers) deleteRule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Rule not found")
 		return
 	}
+	// the rule's notification channels go with it
+	channels.ForgetRule(r.Context(), h.db, rule.text("id"))
 	_ = h.d.LogAction(r, "alert_rule_deleted", "Rule #"+rule.text("id")+": "+rule.text("name"))
 	h.log.Info("Rule #" + rule.text("id") + " deleted")
 	kit.JSON(w, r, http.StatusOK, done{Success: true})

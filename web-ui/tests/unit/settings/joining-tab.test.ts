@@ -140,3 +140,46 @@ describe('one save for the rest', () => {
 		expect(document.getElementById('enrollment-tag-picker')).toHaveTextContent(/full approval form is off/);
 	});
 });
+
+describe('the server key', () => {
+	const KEY = '/api/settings/server-key-check';
+
+	test('off on an upgraded install: a line with the count and a button that turns it on at once', async () => {
+		let enforced = false;
+		const server = routes({
+			[`GET ${KEY}`]: () => ({ enforced, devices_without_key: 4, counting_since: '2026-11-22T10:00:00Z' }),
+			[`PUT ${KEY}`]: (body: unknown) => {
+				enforced = (body as { enforced: boolean }).enforced;
+				return { enforced, devices_without_key: 4, counting_since: '2026-11-22T10:00:00Z' };
+			}
+		});
+		const user = userEvent.setup();
+		render(JoiningTab);
+		const hint = await vi.waitFor(() => {
+			const el = document.getElementById('server-key-check-hint');
+			if (!el) throw new Error('no hint');
+			return el;
+		});
+		expect(hint).toHaveTextContent(/Devices that connected without it since .*: 4\./);
+		expect(screen.getByRole('checkbox', { name: /Require the server key/ })).not.toBeChecked();
+		await user.click(screen.getByRole('button', { name: 'Require the key' }));
+		await vi.waitFor(() => expect(server.sent('PUT', KEY)).toEqual([{ enforced: true }]));
+		await vi.waitFor(() => expect(document.getElementById('server-key-check-hint')).toBeNull());
+		expect(screen.getByRole('checkbox', { name: /Require the server key/ })).toBeChecked();
+	});
+
+	test('on: no line; turning it off goes through the save bar', async () => {
+		const server = routes({
+			[`GET ${KEY}`]: { enforced: true, devices_without_key: 0, counting_since: '2026-11-22T10:00:00Z' }
+		});
+		const user = userEvent.setup();
+		render(JoiningTab);
+		const box = await screen.findByRole('checkbox', { name: /Require the server key/ });
+		await vi.waitFor(() => expect(box).toBeChecked());
+		expect(document.getElementById('server-key-check-hint')).toBeNull();
+		await user.click(box);
+		expect(server.sent('PUT', KEY)).toEqual([]);
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		await vi.waitFor(() => expect(server.sent('PUT', KEY)).toEqual([{ enforced: false }]));
+	});
+});

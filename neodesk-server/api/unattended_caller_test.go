@@ -87,7 +87,8 @@ func TestUnattendedCallerNamesTheAccountAndHowItCame(t *testing.T) {
 	}
 	status, out := ask("u-console")
 	got, _ := json.Marshal(out)
-	if status != http.StatusOK || string(got) != `{"access":{"allowed_operators":["anna"],"schedule_days":[],"schedule_enabled":false,"schedule_end":"","schedule_start":"","schedule_timezone":"","unattended_enabled":true},"account":5,"mode":"unattended","org_operators":["anna","ben"],"via":"console"}` {
+	if status != http.StatusOK || string(got) != `{"access":{"allowed_operators":["anna"],"schedule_days":[],"schedule_enabled":false,"schedule_end":"","schedule_start":"","schedule_timezone":"","unattended_enabled":true},"account":5,"mode":"unattended","org_operators":["anna","ben"],`+
+		`"shell":{"allowed":true,"files_allowed":true,"headless":false,"login":"account","root_allowed":false,"user":""},"via":"console"}` {
 		t.Fatalf("the browser viewer's session: %d %s", status, got)
 	}
 	if status, out := ask("u-console"); status != http.StatusConflict || out["error"] != "already_used" || out["account"] != float64(5) {

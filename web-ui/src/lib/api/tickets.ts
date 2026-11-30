@@ -36,10 +36,12 @@ export interface Ticket {
 	closed_at: string;
 	created_at: string;
 	updated_at: string;
-	/** 'device' when the person at the computer opened it in the app, else 'staff' */
+	/** 'device' when the person at the computer opened it in the app, 'mail' when a mail did, else 'staff' */
 	source: string;
-	/** The name the person at the computer gave; '' for none */
+	/** The name the person at the computer gave, or the sender of the mail (their name, else their address); '' for none */
 	reporter: string;
+	/** The address of the person who wrote in, for a ticket a mail opened; '' for others */
+	requester_email: string;
 }
 
 export interface TicketComment {
@@ -48,8 +50,10 @@ export interface TicketComment {
 	body: string;
 	is_internal: boolean;
 	created_at: string;
-	/** 'device' when the person at the computer wrote it, else 'staff' */
+	/** 'device' when the person at the computer wrote it, 'mail' for a mail (author: the sender's name), else 'staff' */
 	from: string;
+	/** When its author last changed the text; '' while it was never edited */
+	edited_at: string;
 }
 
 export interface TicketAttachment {
@@ -84,7 +88,8 @@ const TicketEntries = {
 	created_at: Text,
 	updated_at: Text,
 	source: Text,
-	reporter: Text
+	reporter: Text,
+	requester_email: Text
 };
 
 type RawTicket = v.InferOutput<v.LooseObjectSchema<typeof TicketEntries, undefined>>;
@@ -106,7 +111,8 @@ function clean(o: RawTicket): Ticket {
 		created_at: s(o.created_at),
 		updated_at: s(o.updated_at),
 		source: o.source || 'staff',
-		reporter: s(o.reporter)
+		reporter: s(o.reporter),
+		requester_email: s(o.requester_email)
 	};
 }
 
@@ -119,7 +125,8 @@ const CommentSchema = v.pipe(
 		body: Text,
 		is_internal: BoolLike,
 		created_at: Text,
-		from: Text
+		from: Text,
+		edited_at: Text
 	}),
 	v.transform((c): TicketComment => ({
 		id: c.id,
@@ -127,7 +134,8 @@ const CommentSchema = v.pipe(
 		body: s(c.body),
 		is_internal: c.is_internal ?? false,
 		created_at: s(c.created_at),
-		from: c.from || 'staff'
+		from: c.from || 'staff',
+		edited_at: s(c.edited_at)
 	}))
 );
 
@@ -212,12 +220,27 @@ export async function updateTicket(id: number, changes: TicketChanges): Promise<
 	await api(Ok, `/api/tickets/${id}`, { method: 'PATCH', body: changes });
 }
 
+/** Open a resolved or closed ticket again: status open, its resolved and closed times cleared */
+export async function reopenTicket(id: number): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/reopen`, { method: 'POST' });
+}
+
 export async function deleteTicket(id: number): Promise<void> {
 	await api(Ok, `/api/tickets/${id}`, { method: 'DELETE' });
 }
 
 export async function addComment(id: number, body: string, internal: boolean): Promise<void> {
 	await api(Ok, `/api/tickets/${id}/comments`, { method: 'POST', body: { body, is_internal: internal } });
+}
+
+/** Change the text of a comment; only its author may (the internal flag stays) */
+export async function editComment(id: number, commentId: number, body: string): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/comments/${commentId}`, { method: 'PATCH', body: { body } });
+}
+
+/** Delete a comment; only its author may, and its text is not kept */
+export async function deleteComment(id: number, commentId: number): Promise<void> {
+	await api(Ok, `/api/tickets/${id}/comments/${commentId}`, { method: 'DELETE' });
 }
 
 /** Read a file as base64 (without the data: prefix), as the attachment API takes it */

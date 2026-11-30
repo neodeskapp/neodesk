@@ -70,6 +70,12 @@ type Config struct {
 	Version string
 	Logf    func(format string, args ...any) // log.Printf when nil
 	Ready   func()                           // called once the relay listens
+	// NoWake is NODE_WAKE=N: the node sends no wake-on-LAN packets and
+	// refuses the ones central asks for.
+	NoWake bool
+	// SendWake sends the magic packet of a MAC into the node's LAN (tests);
+	// wol.SendOnLAN when nil.
+	SendWake func(mac net.HardwareAddr) error
 
 	StatsInterval time.Duration // 30 s when 0
 	IdleTimeout   time.Duration // 45 s when 0: silence from central ends the connection
@@ -92,6 +98,7 @@ func ConfigFromEnv(getenv func(string) string, relayCfg *config.Config) Config {
 	fwdAPI, _ := strconv.Atoi(getenv("NODE_FORWARD_API_PORT"))
 	return Config{
 		Forward:           envOn(getenv("NODE_FORWARD")),
+		NoWake:            envOff(getenv("NODE_WAKE")),
 		ForwardSignalPort: fwdSignal,
 		ForwardAPIPort:    fwdAPI,
 		ForwardListen:     getenv("NODE_FORWARD_LISTEN"),
@@ -112,6 +119,15 @@ func ConfigFromEnv(getenv func(string) string, relayCfg *config.Config) Config {
 func envOn(v string) bool {
 	switch strings.ToLower(strings.TrimSpace(v)) {
 	case "y", "yes", "true", "on", "1":
+		return true
+	}
+	return false
+}
+
+// envOff is a switch that is on unless it is turned off.
+func envOff(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "n", "no", "false", "off", "0":
 		return true
 	}
 	return false

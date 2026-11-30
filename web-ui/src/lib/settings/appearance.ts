@@ -71,12 +71,17 @@ export const DEFAULT_SLIDES: readonly Slide[] = ['free', 'remote', 'secure', 'pl
 
 export interface BrandingValues {
 	appName: string;
+	appDescription: string;
 	logoType: LogoType;
 	logoIcon: string;
 	logoSvg: string;
 	logoUrl: string;
 	logoText: string;
 	logoTextAccent: string;
+	/** The pictures of a custom branding next to the logo, uploads like the logo (PICTURES) */
+	logoDarkUrl: string;
+	iconUrl: string;
+	mailLogoUrl: string;
 	fontHeading: string;
 	fontBody: string;
 	colors: Record<ColorKey, string>;
@@ -150,12 +155,16 @@ export function brandingFromServer(d: Record<string, unknown>): BrandingValues {
 	const mode = d.themeMode === 'auto' ? 'dark' : d.themeMode;
 	return {
 		appName: s(d.appName),
+		appDescription: s(d.appDescription),
 		logoType: pick(d.logoType, ['default', 'text', 'icon', 'svg', 'image'], 'default'),
 		logoIcon: s(d.logoIcon, 'dns'),
 		logoSvg: s(d.logoSvg),
 		logoUrl: s(d.logoUrl),
 		logoText: s(d.logoText),
 		logoTextAccent: s(d.logoTextAccent),
+		logoDarkUrl: s(d.logoDarkUrl),
+		iconUrl: s(d.iconUrl),
+		mailLogoUrl: s(d.mailLogoUrl),
 		fontHeading: s(d.fontHeading),
 		fontBody: s(d.fontBody),
 		colors,
@@ -234,12 +243,16 @@ export function brandingPayload(v: BrandingValues): Record<string, unknown> {
 	}
 	return {
 		appName: v.appName || 'NeoDesk',
+		appDescription: v.appDescription.trim(),
 		logoType: v.logoType,
 		logoIcon: v.logoIcon || 'dns',
 		logoSvg: v.logoSvg,
 		logoUrl: v.logoUrl,
 		logoText: v.logoText,
 		logoTextAccent: v.logoTextAccent,
+		logoDarkUrl: v.logoDarkUrl,
+		iconUrl: v.iconUrl,
+		mailLogoUrl: v.mailLogoUrl,
 		fontHeading: v.fontHeading,
 		fontBody: v.fontBody,
 		colors,
@@ -355,11 +368,12 @@ export function appearanceProblems(
 	};
 	const changed = (a: string, b: string | undefined) => a.trim() !== (b ?? '').trim();
 
-	if (v.themeMode === 'custom') {
-		for (const k of COLOR_KEYS) {
-			const c = (v.colors[k] ?? '').trim();
-			if (c && !HEX_COLOR.test(c) && changed(c, saved.colors[k])) refuse(`colors.${k}`, 'refused_color');
-		}
+	// The accent colour is the brand's (Settings › Branding) and applies in
+	// every theme; the other colours only with the custom one
+	for (const k of COLOR_KEYS) {
+		if (v.themeMode !== 'custom' && k !== 'accentBlue') continue;
+		const c = (v.colors[k] ?? '').trim();
+		if (c && !HEX_COLOR.test(c) && changed(c, saved.colors[k])) refuse(`colors.${k}`, 'refused_color');
 	}
 	const backgrounds = [
 		['bgType', 'bgColor', 'bgGradient', 'bgImageUrl'],
@@ -462,6 +476,38 @@ export function textOn(hex: string): string {
 	return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#ffffff';
 }
 
+/** The second surface of the built-in themes (tokens.css), where a palette names none */
+const SURFACE = { light: '#f3f4f4', dark: '#1b1e1e' };
+
+/**
+ * A brand accent as the light or the dark theme shows it, for the
+ * previews: the colour itself when it has 4.5:1 as text on the theme's
+ * second surface, else the nearest shade that has, mixed toward black on
+ * the light theme and toward white on the dark one in twentieths. The
+ * server does the same for the console (readableAccent in
+ * console/branding/css.go); the custom theme shows the colour as it is.
+ */
+export function readableAccent(accent: string, dark: boolean, surface = ''): string {
+	const from = rgb(accent.trim());
+	const ground = luminance(isHex(surface) ? surface.trim() : dark ? SURFACE.dark : SURFACE.light);
+	if (!from || ground === null) return accent;
+	const toward = dark ? 255 : 0;
+	for (let step = 0; step < 20; step++) {
+		const shade =
+			'#' +
+			from
+				.map((v) =>
+					Math.floor(v + ((toward - v) * step) / 20 + 0.5)
+						.toString(16)
+						.padStart(2, '0')
+				)
+				.join('');
+		const l = luminance(shade) ?? 0;
+		if ((Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05) >= 4.5) return shade;
+	}
+	return dark ? '#ffffff' : '#000000';
+}
+
 /** A font family for CSS: quotes taken out, the console font after it */
 export function fontStack(family: string): string {
 	const f = family.replace(/["'\\;{}<>]/g, '').trim();
@@ -471,6 +517,23 @@ export function fontStack(family: string): string {
 /** Logo and background checks the old page made before uploading */
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
 export const LOGO_MAX = 2 * 1024 * 1024;
+
+/**
+ * The pictures of the branding that upload through the logo's address
+ * (?for=), each with the field that names the file waiting for Save and
+ * the types the server takes (branding.AcceptPicture), all under LOGO_MAX.
+ */
+export const PICTURES = {
+	logoUrl: { upload: 'logoUpload', types: LOGO_TYPES },
+	logoDarkUrl: { upload: 'logoDarkUpload', types: LOGO_TYPES },
+	iconUrl: { upload: 'iconUpload', types: ['image/png', 'image/svg+xml'] },
+	mailLogoUrl: { upload: 'mailLogoUpload', types: ['image/png', 'image/jpeg', 'image/gif'] }
+} as const;
+export type PictureField = keyof typeof PICTURES;
+export const PICTURE_FIELDS = Object.keys(PICTURES) as PictureField[];
+
+/** The branding mode (console/branding/storage.md): NeoDesk's own, or the hoster's */
+export type BrandingMode = 'neodesk' | 'custom';
 export const BG_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 export const BG_MAX = 8 * 1024 * 1024;
 

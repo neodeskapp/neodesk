@@ -1,8 +1,8 @@
-// Package unattended decides whether a vouched caller may reach a receiver
+// Package unattended decides whether a vouched caller may reach a Companion
 // without someone at the computer clicking Allow: the rule of the
 // unattended access contract (lead/receiver-app/UNATTENDED-CONTRACT.md,
 // A279). The server's caller check and the console's device page use this
-// one function; the receiver app applies the same rule from its own copy
+// one function; the Companion applies the same rule from its own copy
 // of the policy, and testdata/rule-vectors.json holds the cases both sides
 // must agree on.
 package unattended

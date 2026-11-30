@@ -41,6 +41,7 @@ const token = (over: Partial<ApiToken>): ApiToken => ({
 	permissions: ['device.view'],
 	read_only: true,
 	allow_list: [],
+	scope: '',
 	state: 'active',
 	created_at: '2026-11-23T10:00:00Z',
 	expires_at: '2026-12-23T10:00:00Z',

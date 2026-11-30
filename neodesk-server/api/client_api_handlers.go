@@ -62,6 +62,15 @@ type clientHeartbeatRequest struct {
 	Telemetry         json.RawMessage `json:"telemetry"`
 	TelemetryEnvelope json.RawMessage `json:"telemetry_envelope"`
 	NeoDeskEnvelope   json.RawMessage `json:"neodesk_envelope"`
+	// DevicePassword is what the device reports about the password the
+	// console set (device_passwords.go); counts only when verified
+	DevicePassword *devicePasswordReport `json:"device_password"`
+	// ShellUser and ShellRoot: a device without a desktop (product
+	// neodesk-headless) names the account it was joined to run its shell
+	// as, and whether it takes root from the console (A283). They count
+	// only inside the signed envelope.
+	ShellUser string `json:"shell_user"`
+	ShellRoot bool   `json:"shell_root"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -75,6 +84,10 @@ func classifyNeoDeskDevice(productSKU, connMode string) string {
 	case productSKU == "neodesk-desktop":
 		// Incoming-only is a reversible desktop policy, not the Companion.
 		return "neodesk"
+	case productSKU == headlessSKU:
+		// NeoDesk Headless, the service-only package for servers without a
+		// desktop (A282)
+		return headlessSKU
 	}
 	if connMode == "incoming-only" {
 		return "neodesk-support"
@@ -257,6 +270,9 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 	case passwordLoginTimeout:
 		writeDirectoryTimeout(w)
 		return
+	case passwordLoginOff:
+		writePasswordSignInOff(w)
+		return
 	case passwordLoginOIDC:
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "This account uses single sign-on. Please log in with your identity provider."})
 		return
@@ -275,6 +291,10 @@ func (s *Server) handleClientLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.passwordChangeDue(user) {
 		writePasswordChangeDue(w)
+		return
+	}
+	if s.passkeyDue(user) {
+		writePasskeyDue(w)
 		return
 	}
 
@@ -431,7 +451,7 @@ func (s *Server) clientBrowserSignIns() string {
 
 // neodeskMarkSVG is the NeoDesk mark for dark backgrounds
 // (lead/brand/mark-on-dark.svg), the icon of the console sign-in's button
-// in the desktop app.
+// in NeoDesk Desktop.
 const neodeskMarkSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 44 44" role="img" aria-label="NeoDesk"><title>NeoDesk</title><defs><clipPath id="ndk"><circle cx="38" cy="26" r="16"/></clipPath></defs><g><rect x="10" y="22" width="32" height="32" rx="10" fill="#58a6ff"/><circle cx="38" cy="26" r="16" fill="#a3e635"/><rect x="10" y="22" width="32" height="32" rx="10" fill="#3fd0c4" clip-path="url(#ndk)"/></g></svg>`
 
 // handleClientLogout handles logout for RustDesk clients.
@@ -1069,6 +1089,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		s.rememberSecureClientKey(deviceID, responsePublicKey)
 		s.rememberVerifiedIdentity(deviceID, body)
 		s.processConnectionModeAck(deviceID, body)
+		s.processDevicePasswordReport(deviceID, body.DevicePassword)
 	} else {
 		s.rememberUnverifiedIdentity(deviceID, body)
 	}
@@ -1135,7 +1156,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		resp["sysinfo"] = true
 	}
 
-	// Support Agent branding is fetched through NeoDesk's richer API. Do not
+	// The Companion's branding is fetched through NeoDesk's richer API. Do not
 	// push generic RustDesk config_options to an incoming-only client: those
 	// options can contain connection or lockdown settings that conflict with
 	// its signed profile. Connection mode itself is never placed here.
@@ -1169,6 +1190,7 @@ var rustDeskStrategyOptionKeys = map[string]struct{}{
 	"enable-camera":         {},
 	"enable-remote-restart": {},
 	"enable-block-input":    {},
+	"enable-privacy-mode":   {},
 }
 
 // Levels of an access rule for one device, from the weakest: a rule for a

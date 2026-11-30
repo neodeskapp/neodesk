@@ -28,6 +28,9 @@ type verifiedDeviceIdentity struct {
 	ConnMode     string   `json:"conn_mode"`
 	Capabilities []string `json:"capabilities"`
 	Schema       int      `json:"schema"`
+	// ShellUser and ShellRoot of a device without a desktop (A283)
+	ShellUser string `json:"shell_user,omitempty"`
+	ShellRoot bool   `json:"shell_root,omitempty"`
 }
 
 func (s *Server) handleGetConnectionMode(w http.ResponseWriter, r *http.Request) {
@@ -183,12 +186,16 @@ func (s *Server) rememberVerifiedIdentity(deviceID string, body clientHeartbeatR
 	if body.ProductSKU == "" && body.ConnMode == "" && len(body.Capabilities) == 0 {
 		return
 	}
-	payload, err := json.Marshal(verifiedDeviceIdentity{
+	identity := verifiedDeviceIdentity{
 		ProductSKU:   body.ProductSKU,
 		ConnMode:     body.ConnMode,
 		Capabilities: body.Capabilities,
 		Schema:       body.TelemetrySchema,
-	})
+	}
+	if body.ProductSKU == headlessSKU {
+		identity.ShellUser, identity.ShellRoot = shellUserOf(body.ShellUser), body.ShellRoot
+	}
+	payload, err := json.Marshal(identity)
 	if err != nil {
 		return
 	}
@@ -301,6 +308,11 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	// proved itself, sealed to its key
 	if policy, ok := s.accessPolicyWire(deviceID); ok {
 		payload["access_policy"] = policy
+	}
+	// The password the console set, while it waits for the device, sealed
+	// once more to the device's key
+	if push := s.devicePasswordPush(deviceID); push != nil {
+		payload["device_password"] = push
 	}
 	var deliverID string
 	if command, err := s.db.DeliverableConnectionModeCommand(deviceID, time.Now().UTC()); err != nil {

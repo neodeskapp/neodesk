@@ -1,6 +1,6 @@
-# Quick support app protocol
+# Companion protocol for quick support
 
-What the NeoDesk quick support app sends to the console and what it gets
+What NeoDesk Companion sends to the console and what it gets
 back. The client (neodeskapp/neodesk-client, `src/onboard/support.rs` and
 `src/onboard/caller.rs`) and this package keep to this file.
 
@@ -28,6 +28,19 @@ after the end (below, "Feedback after the session").
 The helper's viewer has one route of its own here, with the console
 session of a signed-in account: `POST /api/support/devices/{id}/caller`
 (below, "What the helper's viewer learns").
+
+## How the person sees who helps
+
+The redeem answer's `company` is the console's product name from its
+branding. An admin sets it freely, so it can read like any company or
+address. The server's own name is the host of the console address the app
+talks to: the host of the link it opened, or of the console it was set up
+with. No answer of these routes carries a name that replaces it, and
+branding never changes the console address in the links, the file names
+and `console`. The app must show that host next to the company on every
+screen of the session ("Link from desk.example.com"), never the company
+alone. The page of the link (`/s/<code>`) shows the address the browser
+loaded it from in its header, next to the company.
 
 ## The caller check (A271)
 
@@ -468,3 +481,63 @@ The Companion lets the caller in without Allow only for a `200` whose
 is the relay session it asked about, when its own rule with
 `helper_username` as the caller allows it too. Anything else, no answer
 within 5 seconds included, means the Allow prompt as before.
+
+## Shell and file callers (A281 to A284)
+
+NeoDesk's service-only package on a server without a desktop has nobody
+at the computer to click Allow. It says what it is in its signed
+heartbeat (`product_sku: "neodesk-headless"`, with `shell_user` and
+`shell_root`), and asks this route about a relayed terminal or file
+session without a password, with the same token rules and caller secret
+as the unattended check above:
+
+```
+POST /api/nd/shell/caller
+Authorization: Bearer <device token>
+X-Device-Id: <device id>
+{"session": "<relay uuid>", "secret": "<caller secret>", "kind": "terminal" | "files"}
+```
+
+Another `kind` is `400 {"error":"invalid_body"}`. The checks, in order:
+
+| Check | Refusal `reason` |
+|---|---|
+| HTTPS, the live relay session to the token's device, the caller secret, the first 60 seconds, one claim (shared with the unattended and quick support checks), an account on the ticket | as for the unattended check |
+| The device's last signed heartbeat names the service-only package | `not_headless` |
+| The organization's `security.shell_login` is not `device_password` (then the device asks its password) | `password_login` |
+| terminal: `security.allow_shell` is not false; files: `features.allow_file_transfer` is not false | `shell_off`, `files_off` |
+| The account exists, is not disabled, has Open a shell on devices (both kinds: files act with the shell account's rights) and sees the device | `no_permission` |
+| The account's client features leave terminal (terminal) or file transfer (files) on | `feature_off` |
+| The account is in the organization's and the device's allowed operators, where those have names | `operator_not_allowed` |
+| The device has a shell user (the console's, else the one it was joined with) | `no_shell_user` |
+
+Session approval and the schedule don't apply: they are about a person
+at the computer. Vouched:
+
+```
+200
+{"success":true,"vouched":true,"device_id":"723456781","session":"<relay uuid>",
+ "kind":"terminal","helper":"Ada Admin","helper_username":"ada","via":"console",
+ "run_as":"ops"}
+```
+
+The device runs the shell as `run_as`, and does a file session in a
+helper process that starts as `run_as` (its uid, gid and groups) before it
+opens any path; a helper that can't start that way refuses the session and
+never falls back to root. The device takes root only when it was joined to
+take root. The server writes
+`shell_session_started` (files: `headless_files_started`) before it
+answers (a failed write is `500 audit_failed`), marks the connection
+session with the kind and the account, and writes `shell_session_ended`
+(`headless_files_ended`) with `duration_s` when the relay ends the
+session. Every refusal with an account is `shell_caller_refused`.
+
+The device gets the account the console set, and the organization's
+settings, in the `shell` block of `GET /api/nd/device-policy`:
+
+```
+"shell": {"user": "deploy", "allowed": true, "login": "account", "files_allowed": true}
+```
+
+`user` is empty when the console set none; the device then keeps the one
+it was joined with.

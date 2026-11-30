@@ -18,6 +18,13 @@ const (
 	TypeLegFailed = "leg_failed" // N
 	TypePing      = "ping"       // C
 	TypePong      = "pong"       // N
+	TypeWake      = "wake"       // C, answered with ack
+)
+
+// Features a node names in its hello: what it can do beyond the protocol
+// every node speaks. Central asks a node only for what it named.
+const (
+	FeatureWake = "wake" // sends wake-on-LAN packets on its LAN (Wake)
 )
 
 // Error codes central sends before it closes.
@@ -46,6 +53,19 @@ type Hello struct {
 	// node's leg listener (NODE_LEG_PORT), "" when it has none there
 	LegLanAddr    string `json:"leg_lan_addr,omitempty"`
 	LegPublicAddr string `json:"leg_public_addr,omitempty"`
+	// Features are the Feature* the node has; a node from before features
+	// sends none
+	Features []string `json:"features,omitempty"`
+}
+
+// Has reports whether the node named the feature.
+func (h Hello) Has(feature string) bool {
+	for _, f := range h.Features {
+		if f == feature {
+			return true
+		}
+	}
+	return false
 }
 
 func (Hello) Type() string { return TypeHello }
@@ -104,6 +124,29 @@ type Ack struct {
 }
 
 func (Ack) Type() string { return TypeAck }
+
+// Reasons a node refuses a Wake, in its ack's Err.
+const (
+	WakeRefusedSite    = "wrong_site"  // the device is at another site than the node
+	WakeRefusedMAC     = "bad_mac"     // MAC is no hardware address
+	WakeRefusedRevoked = "revoked"     // the node was revoked
+	WakeRefusedOff     = "disabled"    // the node's owner turned wake-on-LAN off (NODE_WAKE=N)
+	WakeFailedSend     = "send_failed" // no packet left the node
+)
+
+// Wake asks the node to send the wake-on-LAN packet of MAC into its LAN.
+// SiteID is the site of the device the packet is for: the node sends only
+// when that is its own site. Device is the device's id, for the node's
+// log. The node answers with an Ack of the same ID. Central sends it only
+// to a node whose hello named FeatureWake: an older node would ignore it.
+type Wake struct {
+	ID     uint64 `json:"id"`
+	SiteID string `json:"site_id"`
+	MAC    string `json:"mac"`
+	Device string `json:"device,omitempty"`
+}
+
+func (Wake) Type() string { return TypeWake }
 
 // Revoke drops the node's unclaimed tickets that involve Peer.
 type Revoke struct {

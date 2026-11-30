@@ -17,14 +17,14 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The desktop client's operator mode: sign-in, the device list, and the
+// NeoDesk Desktop's operator mode: sign-in, the device list, and the
 // record of the operator's remote sessions.
 
 // operatorLogin answers POST /api/nd/operator/login {username, password,
-// device_id}: an account's access token that stores the device id, for the
-// desktop client in operator mode. It is no device token: the device
+// device_id}: an account's access token that stores the device id, for
+// NeoDesk Desktop in operator mode. It is no device token: the device
 // routes refuse it. Only an account with the role admin or
-// operator and without a second factor gets one: the desktop client has
+// operator and without a second factor gets one: NeoDesk Desktop has
 // no step that asks for the second factor (DECISIONS A37). The sign-in
 // lockout counts here as at every sign-in.
 func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
@@ -36,8 +36,8 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip := clientIP(r)
-	// The API server's sign-in, when Authenticate asks it, counts the
-	// desktop client's address
+	// The API server's sign-in, when Authenticate asks it, counts
+	// NeoDesk Desktop's address
 	ctx := authn.WithClientAddress(r.Context(), ip)
 	brute, err := h.d.Authn.CheckBruteForce(ctx, username, ip)
 	if err != nil {
@@ -65,6 +65,9 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		refuse(http.StatusConflict, goapi.NewObject(
 			"error", "Username collision: a local account with this name already exists", "code", "username_collision"))
 		return
+	case outcome.Failure == authn.FailurePasswordSignInOff:
+		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject("error", authn.PasswordSignInOffMessage, "code", authn.FailurePasswordSignInOff))
+		return
 	case outcome.Failure == authn.FailureDirectoryTimeout:
 		kit.JSON(w, r, http.StatusGatewayTimeout, goapi.NewObject(
 			"error", "The directory server took too long to answer", "code", authn.FailureDirectoryTimeout))
@@ -85,6 +88,10 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 	if user.TOTPRequired {
 		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject(
 			"error", "Two-factor authentication is required for this account", "code", "totp_required"))
+		return
+	}
+	if user.PasskeySetupRequired {
+		kit.JSON(w, r, http.StatusForbidden, goapi.NewObject("error", authn.PasskeyDueMessage, "code", authn.PasskeyDueCode))
 		return
 	}
 	if user.TOTPSetupRequired {
@@ -115,7 +122,7 @@ func (h *handlers) operatorLogin(w http.ResponseWriter, r *http.Request) {
 		if named == "" {
 			named = "unknown"
 		}
-		err = h.d.Audit.Write(ctx, userID, "operator_login", "Operator login from desktop client ("+named+")", ip)
+		err = h.d.Audit.Write(ctx, userID, "operator_login", "Operator login from NeoDesk Desktop ("+named+")", ip)
 	}
 	if err != nil {
 		h.serverError(w, r, "Operator login error:", err, "Authentication failed")

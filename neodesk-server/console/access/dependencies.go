@@ -16,8 +16,13 @@ import "github.com/neodeskapp/neodesk/neodesk-server/auth"
 //   - billing_page: only used on Billing, shown with billing.view.
 //   - signin_use_connects: the server refuses to use a saved sign-in
 //     without device.connect as well.
+//   - device_password_use_connects: the server answers a device's
+//     password question from the console's password only for an account
+//     with device.connect as well.
 //   - cdap_terminal_command: the permission is only checked inside the
 //     command route, which needs cdap.command.
+//   - recordings_page: only used on Recordings, which lists with
+//     recording.view.
 type PermissionNeed struct {
 	Permission string `json:"permission"`
 	Reason     string `json:"reason"`
@@ -56,6 +61,13 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// devices/signin.go set/change/clear take /api/devices/{id}/signin;
 	// the form is in the device panel (lib/devices/panel-logic.ts)
 	auth.PermDeviceSigninManage: {{auth.PermDeviceView, "devices_page"}},
+	// api/device_passwords.go: the answer routes sit behind
+	// requirePermission(device.connect) and device.password_use
+	auth.PermDevicePasswordUse: {{auth.PermDeviceConnect, "device_password_use_connects"}},
+	// devices/devicepassword.go set, remove and Show take
+	// /api/devices/{id}/password; the sheet is in the device panel
+	auth.PermDevicePasswordSet:  {{auth.PermDeviceView, "devices_page"}},
+	auth.PermDevicePasswordView: {{auth.PermDeviceView, "devices_page"}},
 	// Remote targets are rows of GET /api/devices (devices/list.go); the
 	// console calls no list of its own (web-ui/src/lib/api/remoteTargets.ts
 	// has none), and their actions are in lib/devices/actions.svelte.ts and
@@ -71,6 +83,9 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// GET /api/panel/user-groups lets device.edit read
 	auth.PermUserCreate: {{auth.PermUserView, "users_page"}},
 	auth.PermUserDelete: {{auth.PermUserView, "users_page"}},
+	// users/personaldata.go: Export personal data and Erase account are
+	// in the account's menu on Users and on the user's page
+	auth.PermUserPersonalData: {{auth.PermUserView, "users_page"}},
 	// cdap/routes.go: cdap.terminal is checked in the command handler
 	// only, which sits behind RequirePermission("cdap.command")
 	auth.PermCDAPTerminal: {{auth.PermCDAPCommand, "cdap_terminal_command"}},
@@ -82,12 +97,22 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// lib/devices/panel-actions.svelte.ts and panel-logic.ts: the file
 	// browser of the device panel
 	auth.PermAgentFiles: {{auth.PermDeviceView, "devices_page"}},
+	// lib/devices/actions.svelte.ts and panel-logic.ts: Terminal on All
+	// devices and in the device panel; devices/shell.go takes
+	// /api/devices/{id}/shell-user
+	auth.PermDeviceShell: {{auth.PermDeviceView, "devices_page"}},
 	// commercialization/routes.go: the two export routes; the button is on
 	// Billing only (routes/(console)/billing). billing.manage and
 	// billing.reports are left out: All devices offers billing for a
 	// device group with billing.manage, and the remote viewer work reports
 	// with billing.reports (remote/viewer.go)
 	auth.PermBillingExport: {{auth.PermBillingView, "billing_page"}},
+	// routes/recordings: download, delete and hold act on a recording of the
+	// Recordings page (routes/(console)/recordings), which lists with
+	// recording.view; the session history's links open that page too
+	auth.PermRecordingDownload: {{auth.PermRecordingView, "recordings_page"}},
+	auth.PermRecordingDelete:   {{auth.PermRecordingView, "recordings_page"}},
+	auth.PermRecordingHold:     {{auth.PermRecordingView, "recordings_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

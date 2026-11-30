@@ -1,8 +1,10 @@
 /**
  * The page globals the remote client reads. The viewer's loader
  * (../viewer-client.ts) sets the NeoDesk object, t and the __ values before
- * a client starts; the RdClient desktop shell (Tauri) adds __TAURI__ and
- * __NEODESK_RDCLIENT_DESKTOP__; the dev mock reads and sets its own.
+ * a client starts; the desktop shell (Tauri) of the old RdClient desktop
+ * product, which installed copies still run, adds __TAURI__ and
+ * __NEODESK_RDCLIENT_DESKTOP__ (the shell sets that name, so it stays); the
+ * dev mock reads and sets its own.
  * Everything is optional: a value that is not there reads as undefined.
  */
 import type { ViewerCapabilities } from '../access.ts';

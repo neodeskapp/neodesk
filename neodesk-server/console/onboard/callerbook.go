@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// What the server answered a quick support app that asked about a
+// What the server answered a Companion that asked about a
 // connection's caller (A271, A273), as the helper's viewer reads it.
 const (
 	// CallerVouched: the person sees Allow.
@@ -39,7 +39,7 @@ type appScheme struct {
 }
 
 // CallerBook remembers, in memory, what the server answered the quick
-// support apps about their callers, by relay session, and whether each
+// Companions about their callers, by relay session, and whether each
 // app's last request came over HTTPS. The app polls every few seconds, so
 // the scheme is known again soon after a restart.
 type CallerBook struct {

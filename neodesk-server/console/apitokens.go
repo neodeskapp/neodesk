@@ -203,7 +203,7 @@ func showsWholeKey(r *http.Request) bool {
 // access or how people sign in. A token reaches them only when it is
 // full: a token with fewer permissions than its account could otherwise
 // make an account with more than the token holds and sign in as it.
-var accountChanges = regexp.MustCompile(`^(/api/nd)?/api/(users(/.*)?|panel/(user-groups|access|role-permissions)(/.*)?|panel/org/[^/]+/(users|members|invite|invitations)(/.*)?|tenants/[^/]+/users(/.*)?|settings/(ldap|oidc|two-factor|console-sessions|device-scope|client-sessions|enrollment|inactive-accounts)(/.*)?)$`)
+var accountChanges = regexp.MustCompile(`^(/api/nd)?/api/(users(/.*)?|panel/(user-groups|access|role-permissions)(/.*)?|panel/org/[^/]+/(users|members|invite|invitations)(/.*)?|tenants/[^/]+/users(/.*)?|settings/(ldap|oidc|two-factor|console-sessions|device-scope|client-sessions|enrollment|inactive-accounts|passkeys|saml|password-signin|console-allow-from)(/.*)?)$`)
 
 // secretRoutes read or replace the server's secrets: the full backup
 // holds the password hashes, the keys and the session secret, a restore
@@ -240,6 +240,18 @@ func (s *Server) tokenAccess(w http.ResponseWriter, r *http.Request, loaded *acc
 		loaded.DropFromCap(auth.PermServerConfig)
 	}
 	path := strings.ToLower(strings.TrimSuffix(httpx.RawPath(r), "/"))
+	// A SCIM token provisions accounts and does nothing else; the SCIM
+	// routes take no other token
+	scim := path == "/scim/v2" || strings.HasPrefix(path, "/scim/v2/")
+	if scope := use.Token.Scope; (scope == admintoken.ScopeSCIM) != scim {
+		msg := "This token is for SCIM provisioning and works only at /scim/v2"
+		if scim {
+			msg = "SCIM provisioning needs a SCIM token: make one under API tokens"
+		}
+		s.auditRefusal(r, use.Token, kit.ClientIP(r), "scope, "+r.Method+" "+httpx.RawPath(r))
+		httpx.WriteJSON(w, r, http.StatusForbidden, tokenRefusal{Error: msg, Code: "token_scope"})
+		return false
+	}
 	if secretRequest(r.Method, path) && (!use.Full || use.Token.ReadOnly) {
 		s.auditRefusal(r, use.Token, kit.ClientIP(r), "the server's secrets, "+r.Method+" "+httpx.RawPath(r))
 		httpx.WriteJSON(w, r, http.StatusForbidden, tokenRefusal{Error: msgSecrets, Code: access.CodeTokenNotFull})

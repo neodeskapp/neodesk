@@ -23,14 +23,12 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The roles an account can be given here.
-var assignableRoles = map[string]bool{
-	"super_admin": true, "admin": true, "server_admin": true, "global_admin": true,
-	"operator": true, "viewer": true, "pro": true, "guest_issuer": true,
-}
+// assignable reports whether an account can be given the role here: a
+// built-in role or a custom role (auth.ValidRole).
+func assignable(role string) bool { return auth.ValidRole(role) }
 
-// validRole is VALID_USER_ROLES.has(role).
-func validRole(v jsbind.Value) bool { return v.IsString() && assignableRoles[v.Str()] }
+// validRole is VALID_USER_ROLES.has(role), with the custom roles.
+func validRole(v jsbind.Value) bool { return v.IsString() && assignable(v.Str()) }
 
 // canAssignRole is canAssignUserRole: whether the caller may give an
 // account the target role (access.Service.MayGiveRole). The super admin
@@ -597,7 +595,7 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 	if err != nil {
 		return nil, err
 	}
-	external := provider == "ldap" || provider == "oidc"
+	external := provider == "ldap" || provider == "oidc" || provider == "saml" || provider == "scim"
 	if external && password.Truthy() || provider == "ldap" && role.Truthy() {
 		return nil, sayKey(r, http.StatusBadRequest, "users.provider_managed_hint")
 	}

@@ -3,6 +3,7 @@ package tickets
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -12,7 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// The routes of the app on the computer (the receiver, and the desktop
+// The routes of the app on the computer (the Companion, and the desktop
 // agent before it), which takes its device token instead of a session.
 // All are below the mount /api/tickets, and the server's API port hands
 // them to the console as it does the computer's chat (api/device_chat.go).
@@ -77,6 +78,9 @@ type deviceComment struct {
 	From       string      `json:"from"`
 	Body       string      `json:"body"`
 	CreatedAt  store.Time  `json:"created_at"`
+	// EditedAt is when staff last changed the text, null while it was
+	// never edited
+	EditedAt store.Time `json:"edited_at"`
 }
 
 // deviceFile is a file of a ticket as the computer gets it.
@@ -269,6 +273,7 @@ func (h *handlers) createFromAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.log.Info("#" + number(id) + " created by agent " + device + ": " + title)
+	h.emit(r, integrations.TicketCreated, id.Value(), originDevice, nil)
 	kit.JSON(w, r, http.StatusCreated, agentCreated{Success: true, TicketID: id, Ticket: out[0]})
 }
 
@@ -380,7 +385,7 @@ func deviceFileOf(a attachment) deviceFile {
 
 // deviceCommentOf is a public comment as the computer gets it.
 func (h *handlers) deviceCommentOf(ctx context.Context, t *ticket, c comment) deviceComment {
-	out := deviceComment{ID: c.ID, From: c.From, Body: c.Body, CreatedAt: c.CreatedAt}
+	out := deviceComment{ID: c.ID, From: c.From, Body: c.Body, CreatedAt: c.CreatedAt, EditedAt: c.EditedAt}
 	if c.From == sourceDevice {
 		out.AuthorName = t.Reporter.String
 	} else {
@@ -450,6 +455,9 @@ func (h *handlers) commentFromAgent(w http.ResponseWriter, r *http.Request) {
 			out = h.deviceCommentOf(r.Context(), t, c)
 		}
 	}
+	h.emit(r, integrations.TicketCommented, t.id(), originDevice, map[string]any{
+		"comment": map[string]any{"id": number(id), "author": agentName(device), "body": content, "internal": false},
+	})
 	kit.JSON(w, r, http.StatusCreated, deviceCommented{Success: true, Comment: out})
 }
 

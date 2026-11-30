@@ -5,7 +5,7 @@
  * never the message.
  */
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { RDClient } from '../../../src/lib/remote/client/client.ts';
+import { RDSession } from '../../../src/lib/remote/client/client.ts';
 import { LoginResponse } from '../../../src/lib/remote/client/generated/protos.ts';
 import { RDPunchHoleResponse } from '../../../src/lib/remote/client/punchhole-response.ts';
 
@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 async function client() {
-	const c = new RDClient(document.createElement('canvas'), { deviceId: '828416401' });
+	const c = new RDSession(document.createElement('canvas'), { deviceId: '828416401' });
 	await c.proto.load();
 	const errors: [unknown, Record<string, unknown>][] = [];
 	const logins: unknown[] = [];

@@ -5,6 +5,7 @@
  * the components use these; tests/unit/chat cover them.
  */
 
+import { shownName } from '#lib/people/erased.ts';
 import type { LastMessage, Message, Party, ReadMark, SystemEvent } from './types.ts';
 
 /** One conversation as the browser holds it */
@@ -185,7 +186,7 @@ export function lastLine(last: LastMessage | null, t: Translate): string {
 		}
 	}
 	const text = last.text || (last.files ? t('chat.files_count', { count: last.files }) : '');
-	return last.from_kind === 'user' && last.from_name ? `${last.from_name}: ${text}` : text;
+	return last.from_kind === 'user' && last.from_name ? `${shownName(last.from_name)}: ${text}` : text;
 }
 
 /** Text with http(s) links as separate parts; anything else stays text */

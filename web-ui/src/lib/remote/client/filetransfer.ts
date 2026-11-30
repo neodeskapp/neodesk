@@ -1,5 +1,5 @@
 /**
- * NeoDesk Web Remote Client - File Transfer Module
+ * NeoDesk Viewer - File Transfer Module
  * Handles RustDesk file transfer protocol: browse, download, upload, manage
  *
  * Protocol flow (RustDesk client io_loop — operator pulls from / pushes to peer):
@@ -301,6 +301,12 @@ export interface RDFileDirEvent {
 /** file_browsing and file_browse_timeout */
 export interface RDFileBrowseEvent {
 	path: string;
+}
+
+/** file_browse_error: the device answered a folder listing with an error */
+export interface RDFileBrowseErrorEvent {
+	path: string;
+	error: string;
 }
 
 /** file_connect_error */
@@ -2285,6 +2291,20 @@ export class RDFileTransfer {
 		}
 
 		const transfer = this._transfers.get(id);
+		// A listing the device refused (its listings answer as job 0): say
+		// so now instead of waiting for the browse timeout
+		if (!transfer && this._browseTimeout && this._browsePending != null) {
+			clearTimeout(this._browseTimeout);
+			this._browseTimeout = null;
+			this._browseTimedOut = false;
+			const path = this._browsePending;
+			this._browsePending = null;
+			this._emit('file_browse_error', {
+				path,
+				error: String(error.error || '')
+			} satisfies RDFileBrowseErrorEvent);
+			return;
+		}
 		const fileName = transfer ? transfer.fileName : 'unknown';
 
 		if (transfer) {

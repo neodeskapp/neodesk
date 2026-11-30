@@ -9,7 +9,7 @@ import (
 )
 
 // The badge for the pages the server writes itself (the unsubscribe page,
-// the result page of a desktop client's sign-in, the "use HTTPS" page, the
+// the result page of NeoDesk Desktop's sign-in, the "use HTTPS" page, the
 // page of a redirect). Every such page calls one of the two functions
 // here; none builds the badge itself.
 

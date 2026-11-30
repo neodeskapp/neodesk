@@ -107,10 +107,21 @@ export interface StepField {
 	key: string;
 	/** fleet.prop_<key> and its English fallback */
 	label: string;
-	kind: 'text' | 'select' | 'script';
+	/**
+	 * channels: notification channels picked from a list, stored as their
+	 * ids joined with commas (joinIds in lib/channels); none picked is ''
+	 */
+	kind: 'text' | 'select' | 'script' | 'channels';
 	placeholder?: string;
 	mono?: boolean;
 	options?: readonly string[];
+	/** A select's value while the step has none (else its first option) */
+	defaultValue?: string;
+	/** A select's options are labelled by labelFor(t, optionLabels, value) of lib/rules/automation */
+	optionLabels?: string;
+	/** Translation key of the sentence under the field */
+	hint?: string;
+	required?: boolean;
 }
 
 const F = (key: string, label: string, placeholder = '', mono = false): StepField => ({
@@ -125,6 +136,18 @@ const S = (key: string, label: string, options: readonly string[]): StepField =>
 	label,
 	kind: 'select',
 	options
+});
+
+/**
+ * Where the "Send alert" and "Send message" steps go: the channels picked,
+ * or without a pick every channel that subscribes to workflow.alert or
+ * workflow.message (the hint says which)
+ */
+const CHANNELS = (hint: string): StepField => ({
+	key: 'channels',
+	label: 'Channels',
+	kind: 'channels',
+	hint
 });
 
 /** The settings of each step type, besides its name (old buildPropsForm) */
@@ -163,8 +186,17 @@ export const STEP_FIELDS: Readonly<Record<string, readonly StepField[]>> = {
 		F('source', 'Source path or address', '', true),
 		F('destination', 'Destination path', '', true)
 	],
-	action_message: [F('message', 'Message')],
-	result_alert: [S('channel', 'Send to', ['console', 'email', 'webhook']), F('recipient', 'Recipient')],
+	action_message: [{ ...F('message', 'Message'), required: true }, CHANNELS('channels.flow.message_hint')],
+	// The old channel (console, email, webhook) and recipient of a saved step are ignored
+	result_alert: [
+		{ ...F('message', 'Message'), hint: 'channels.flow.alert_message_hint' },
+		{
+			...S('severity', 'Severity', ['info', 'warning', 'critical']),
+			defaultValue: 'warning',
+			optionLabels: 'severity'
+		},
+		CHANNELS('channels.flow.alert_hint')
+	],
 	result_chain: [F('workflow_id', 'Workflow ID', '', true)],
 	transform_delay: [F('seconds', 'Wait in seconds', '10')],
 	transform_filter: [F('expression', 'Filter expression', '', true)]

@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/ratelimit"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 )
@@ -64,7 +65,7 @@ type pendingUUID struct {
 	advertisedAddr  string
 	createdAt       time.Time
 	// account is the console account behind the punch request
-	// (controllerAccount: the web client's proof or the desktop app's
+	// (controllerAccount: the web client's proof or NeoDesk Desktop's
 	// client token; 0 for none) and consoleSession the console session
 	// the web client's proof named, so a relay ticket the target's
 	// RelayResponse makes later names them like one made at RequestRelay.
@@ -254,6 +255,10 @@ type Server struct {
 
 	// fwd is which addresses came through which relay node (forward.go).
 	fwd forwards
+
+	// keyCheck compares the licence_key of punch-hole requests with the
+	// server's key (server_key.go); nil checks nothing.
+	keyCheck *serverkey.Check
 }
 
 // New creates a new signal server instance.
@@ -512,6 +517,7 @@ func (s *Server) Start(ctx context.Context) error {
 	go s.heartbeatCleaner()
 	go s.cleanupTCPPunchConns()
 	s.startPeerIDChangeListener()
+	s.startApprovalListener()
 	s.maybeWarnSharedNATRelayDisabled()
 
 	return nil

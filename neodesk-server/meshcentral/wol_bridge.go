@@ -69,3 +69,31 @@ func normalizeMAC(mac string) string {
 	mac = strings.ReplaceAll(mac, "-", ":")
 	return strings.ToLower(mac)
 }
+
+// PeersWithMAC lists the mesh devices whose last agent messages name the
+// hardware address (any spelling), by device id.
+func PeersWithMAC(database db.Database, mac string) []string {
+	want := strings.ToLower(strings.NewReplacer(":", "", "-", "", ".", "").Replace(strings.TrimSpace(mac)))
+	if want == "" {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, prefix := range []string{"mesh_last_msg_", "mesh_coreinfo_"} {
+		rows, err := database.ListConfigByPrefix(prefix)
+		if err != nil {
+			continue
+		}
+		for _, row := range rows {
+			id := strings.TrimPrefix(row.Key, prefix)
+			if id == "" || seen[id] {
+				continue
+			}
+			if got := strings.ReplaceAll(macFromMeshJSON(row.Value), ":", ""); got == want {
+				seen[id] = true
+				out = append(out, id)
+			}
+		}
+	}
+	return out
+}

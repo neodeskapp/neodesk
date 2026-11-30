@@ -45,6 +45,34 @@ func TestAlertSweepRuns(t *testing.T) {
 	}
 }
 
+// TestSecurityAlertsRun pins that the security alerts are a job of every
+// console, with their table made at start: they need no setting.
+func TestSecurityAlertsRun(t *testing.T) {
+	cfg := &config.Config{
+		Host: "127.0.0.1", DataDir: t.TempDir(), UploadsDir: t.TempDir(),
+		LangDir: "static/files/lang", WebUIDir: t.TempDir(), DefaultLanguage: "en",
+		Getenv: func(key string) string {
+			if key == "SESSION_SECRET" {
+				return testSecret
+			}
+			return ""
+		},
+	}
+	db := storetest.Migrated(t)
+	s, err := New(context.Background(), Options{Config: cfg, Store: db, API: http.NotFoundHandler()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Stop)
+	if names := s.Jobs().Names(); !slices.Contains(names, "security alerts") {
+		t.Errorf("the security alerts must run, jobs = %q", names)
+	}
+	var n int
+	if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FROM security_alert_items`).Scan(&n); err != nil {
+		t.Errorf("the table of the security alerts: %v", err)
+	}
+}
+
 // writeCertificate writes a certificate and its key as PEM files and
 // returns their paths.
 func writeCertificate(t *testing.T, cert tls.Certificate) (certPath, keyPath string) {

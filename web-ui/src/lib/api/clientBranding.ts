@@ -1,7 +1,7 @@
 /**
  * Client app branding (routes/client-branding.routes.js, Go /api/branding):
- * the name, contact details, accent colour and logo NeoDesk clients and
- * support agents show. Needs branding.edit.
+ * the name, contact details, accent colour, logo and icon NeoDesk clients
+ * and Companions show. Needs branding.edit.
  */
 
 import * as v from 'valibot';
@@ -22,6 +22,13 @@ export const BrandingLogo = v.object({
 });
 export type BrandingLogo = v.InferOutput<typeof BrandingLogo>;
 
+/** The client app's square icon: a PNG, embedded */
+export const BrandingIcon = v.object({
+	mime: Text,
+	data_base64: Text
+});
+export type BrandingIcon = v.InferOutput<typeof BrandingIcon>;
+
 export const ClientBranding = v.object({
 	company_name: Text,
 	phone: Text,
@@ -30,7 +37,8 @@ export const ClientBranding = v.object({
 	support_contact: Text,
 	accent_color: Text,
 	revision: Text,
-	logo: v.optional(v.nullable(BrandingLogo), null)
+	logo: v.optional(v.nullable(BrandingLogo), null),
+	icon: v.optional(v.nullable(BrandingIcon))
 });
 export type ClientBranding = v.InferOutput<typeof ClientBranding>;
 
@@ -53,6 +61,8 @@ export interface BrandingInput {
 	accent_color: string;
 	logo?: { mime: string; data_base64?: string; url?: string };
 	clear_logo?: true;
+	icon?: { mime: string; data_base64: string };
+	clear_icon?: true;
 }
 
 /** Saves and resolves what the server keeps (its revision is the save time) */

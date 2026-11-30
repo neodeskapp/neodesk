@@ -123,8 +123,14 @@ var policySettings = map[string]map[string]policyRule{
 		"password_max_age_days":    policyWhole(0, 365),
 		"allowed_operators":        policyList("account names", policyAnyName),
 		// allow_uninstall false: people on the device can't remove the
-		// NeoDesk app (the receiver blocks its uninstall); unset allows it
+		// NeoDesk app (the Companion blocks its uninstall); unset allows it
 		"allow_uninstall": policySwitch,
+		// Devices without a desktop (A281): allow_shell false turns
+		// their shell off; shell_login device_password makes them ask
+		// the device password instead of the server's vouch. Unset:
+		// allowed, with the vouch
+		"allow_shell": policySwitch,
+		"shell_login": policyChoice("account", "device_password"),
 	},
 	"network": {
 		"block_direct_p2p":      policySwitch,

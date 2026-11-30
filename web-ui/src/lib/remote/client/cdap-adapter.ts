@@ -1,7 +1,7 @@
 /**
- * NeoDesk Web Remote Client — CDAP Transport Adapter
+ * NeoDesk Viewer — CDAP Transport Adapter
  *
- * Drop-in replacement for `RDClient` when the target device is a
+ * Drop-in replacement for `RDSession` when the target device is a
  * NeoDesk OS-agent (CDAP transport). Exposes the same public surface
  * (`connect`, `disconnect`, `authenticate`, `verify2fa`, event emitter
  * with `state`/`log`/`session_start`/`disconnected`/`error`/`stats`)
@@ -328,7 +328,7 @@ export interface CDAPStatsEvent {
 	transport: 'cdap';
 }
 
-/** The RDClient input surface the toolbar calls */
+/** The RDSession input surface the toolbar calls */
 export interface CDAPInputShim {
 	start(): void;
 	stop(): void;
@@ -452,7 +452,7 @@ export class CDAPSession {
 		this.canvas = canvas;
 		this.ctx = canvas.getContext('2d');
 
-		// Public RDClient-compatible stubs so the shared toolbar code
+		// Public RDSession-compatible stubs so the shared toolbar code
 		// does not crash.
 		this.input = {
 			start: () => {
@@ -573,7 +573,7 @@ export class CDAPSession {
 		this._emit('state', s);
 	}
 
-	// ── Public API (RDClient-compatible) ─────────────────────────────
+	// ── Public API (RDSession-compatible) ─────────────────────────────
 
 	async connect(): Promise<void> {
 		this._setState('connecting');
@@ -664,7 +664,7 @@ export class CDAPSession {
 		return Promise.resolve();
 	}
 
-	// RDClient toolbar-shim methods. Most are no-ops because the
+	// RDSession toolbar-shim methods. Most are no-ops because the
 	// CDAP transport renegotiates quality/cursor/etc. via dedicated
 	// control messages instead of in-band login options. They MUST
 	// exist so the shared toolbar code in the viewer does not throw

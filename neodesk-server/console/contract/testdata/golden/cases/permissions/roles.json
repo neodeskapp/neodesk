@@ -156,6 +156,7 @@
        "user.delete",
        "user.security",
        "user.impersonate",
+       "user.personal_data",
        "server.config",
        "server.keys",
        "server.attestation",
@@ -187,7 +188,16 @@
        "billing.view",
        "billing.manage",
        "billing.reports",
-       "billing.export"
+       "billing.export",
+       "recording.view",
+       "recording.download",
+       "recording.delete",
+       "recording.manage",
+       "device.password_set",
+       "device.password_use",
+       "device.password_view",
+       "device.shell",
+       "recording.hold"
       ],
       "requires": {
        "agent.files": [
@@ -238,6 +248,30 @@
          "reason": "devices_page"
         }
        ],
+       "device.password_set": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.password_use": [
+        {
+         "permission": "device.connect",
+         "reason": "device_password_use_connects"
+        }
+       ],
+       "device.password_view": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
+       "device.shell": [
+        {
+         "permission": "device.view",
+         "reason": "devices_page"
+        }
+       ],
        "device.signin_manage": [
         {
          "permission": "device.view",
@@ -274,6 +308,24 @@
          "reason": "devices_page"
         }
        ],
+       "recording.delete": [
+        {
+         "permission": "recording.view",
+         "reason": "recordings_page"
+        }
+       ],
+       "recording.download": [
+        {
+         "permission": "recording.view",
+         "reason": "recordings_page"
+        }
+       ],
+       "recording.hold": [
+        {
+         "permission": "recording.view",
+         "reason": "recordings_page"
+        }
+       ],
        "remote_target.connect": [
         {
          "permission": "device.view",
@@ -305,6 +357,12 @@
         }
        ],
        "user.delete": [
+        {
+         "permission": "user.view",
+         "reason": "users_page"
+        }
+       ],
+       "user.personal_data": [
         {
          "permission": "user.view",
          "reason": "users_page"
@@ -343,6 +401,10 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.password_set",
+         "device.password_use",
+         "device.password_view",
+         "device.shell",
          "device.signin_manage",
          "device.signin_use",
          "device.view",
@@ -358,6 +420,11 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.hold",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",
@@ -370,6 +437,7 @@
          "user.delete",
          "user.edit",
          "user.impersonate",
+         "user.personal_data",
          "user.security",
          "user.view"
         ]
@@ -405,6 +473,10 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.password_set",
+         "device.password_use",
+         "device.password_view",
+         "device.shell",
          "device.signin_manage",
          "device.signin_use",
          "device.view",
@@ -420,6 +492,11 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.hold",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",
@@ -432,6 +509,7 @@
          "user.delete",
          "user.edit",
          "user.impersonate",
+         "user.personal_data",
          "user.security",
          "user.view"
         ]
@@ -488,6 +566,7 @@
          "device.connection_mode",
          "device.delete",
          "device.edit",
+         "device.shell",
          "device.view",
          "enrollment.approve",
          "enrollment.manage",
@@ -501,6 +580,10 @@
          "org.edit",
          "org.manage_devices",
          "org.manage_users",
+         "recording.delete",
+         "recording.download",
+         "recording.manage",
+         "recording.view",
          "remote_target.connect",
          "remote_target.delete",
          "remote_target.edit",
@@ -586,6 +669,10 @@
          "device.connection_mode": "pro_devices",
          "device.delete": "pro_devices",
          "device.edit": "pro_devices",
+         "device.password_set": "pro_devices",
+         "device.password_use": "pro_devices",
+         "device.password_view": "pro_devices",
+         "device.shell": "pro_devices",
          "device.signin_manage": "pro_devices",
          "device.signin_use": "pro_devices",
          "device.view": "pro_devices",
