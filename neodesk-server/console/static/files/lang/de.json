@@ -12191,7 +12191,14 @@
       "open": "In {server} öffnen",
       "unknown_device": "Ein unbekanntes Gerät",
       "label_by": "Von",
-      "label_from": "Von wem"
+      "label_from": "Von wem",
+      "audit_entry": "Audit-Log: {subject}",
+      "signin_succeeded": "Erfolgreiche Anmeldung",
+      "signin_failed": "Fehlgeschlagene Anmeldung",
+      "signin_blocked": "Anmeldung abgewiesen: gesperrt",
+      "signin_locked_out": "Nach fehlgeschlagenen Anmeldungen gesperrt",
+      "signin_second_factor_required": "Anmeldung wartet auf den zweiten Faktor",
+      "signin_second_factor_failed": "Zweiter Faktor abgewiesen"
     },
     "pick": {
       "deleted": "Gelöschter Kanal",

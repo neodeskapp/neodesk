@@ -12197,7 +12197,14 @@
       "open": "Відкрити в {server}",
       "unknown_device": "Невідомий пристрій",
       "label_by": "Хто",
-      "label_from": "Від"
+      "label_from": "Від",
+      "audit_entry": "Журнал аудиту: {subject}",
+      "signin_succeeded": "Успішний вхід",
+      "signin_failed": "Невдалий вхід",
+      "signin_blocked": "Вхід відхилено: заблоковано",
+      "signin_locked_out": "Заблоковано після невдалих входів",
+      "signin_second_factor_required": "Вхід очікує другого фактора",
+      "signin_second_factor_failed": "Другий фактор відхилено"
     },
     "pick": {
       "deleted": "Видалений канал",

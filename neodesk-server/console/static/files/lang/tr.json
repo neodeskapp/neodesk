@@ -12197,7 +12197,14 @@
       "open": "{server} içinde aç",
       "unknown_device": "Bilinmeyen bir cihaz",
       "label_by": "Yapan",
-      "label_from": "Kimden"
+      "label_from": "Kimden",
+      "audit_entry": "Denetim günlüğü: {subject}",
+      "signin_succeeded": "Başarılı oturum açma",
+      "signin_failed": "Başarısız oturum açma",
+      "signin_blocked": "Oturum açma reddedildi: kilitli",
+      "signin_locked_out": "Başarısız oturum açmalardan sonra kilitlendi",
+      "signin_second_factor_required": "Oturum açma ikinci faktörü bekliyor",
+      "signin_second_factor_failed": "İkinci faktör reddedildi"
     },
     "pick": {
       "deleted": "Silinmiş kanal",

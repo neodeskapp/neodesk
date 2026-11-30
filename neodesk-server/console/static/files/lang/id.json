@@ -12197,7 +12197,14 @@
       "open": "Buka di {server}",
       "unknown_device": "Perangkat tidak dikenal",
       "label_by": "Oleh",
-      "label_from": "Dari"
+      "label_from": "Dari",
+      "audit_entry": "Log audit: {subject}",
+      "signin_succeeded": "Berhasil masuk",
+      "signin_failed": "Gagal masuk",
+      "signin_blocked": "Masuk ditolak: terkunci",
+      "signin_locked_out": "Terkunci setelah gagal masuk",
+      "signin_second_factor_required": "Masuk menunggu faktor kedua",
+      "signin_second_factor_failed": "Faktor kedua ditolak"
     },
     "pick": {
       "deleted": "Saluran yang dihapus",

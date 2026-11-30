@@ -12191,7 +12191,14 @@
       "open": "在 {server} 中打开",
       "unknown_device": "未知设备",
       "label_by": "操作人",
-      "label_from": "来自"
+      "label_from": "来自",
+      "audit_entry": "审计日志：{subject}",
+      "signin_succeeded": "登录成功",
+      "signin_failed": "登录失败",
+      "signin_blocked": "登录被拒绝：已锁定",
+      "signin_locked_out": "多次登录失败后已锁定",
+      "signin_second_factor_required": "登录正在等待第二重验证",
+      "signin_second_factor_failed": "第二重验证被拒绝"
     },
     "pick": {
       "deleted": "已删除的渠道",

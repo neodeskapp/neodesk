@@ -12191,7 +12191,14 @@
       "open": "Otevřít v {server}",
       "unknown_device": "Neznámé zařízení",
       "label_by": "Kdo",
-      "label_from": "Od"
+      "label_from": "Od",
+      "audit_entry": "Protokol auditu: {subject}",
+      "signin_succeeded": "Úspěšné přihlášení",
+      "signin_failed": "Neúspěšné přihlášení",
+      "signin_blocked": "Přihlášení odmítnuto: zablokováno",
+      "signin_locked_out": "Zablokováno po neúspěšných přihlášeních",
+      "signin_second_factor_required": "Přihlášení čeká na druhý faktor",
+      "signin_second_factor_failed": "Druhý faktor odmítnut"
     },
     "pick": {
       "deleted": "Smazaný kanál",

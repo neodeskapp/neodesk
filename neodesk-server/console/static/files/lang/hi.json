@@ -12197,7 +12197,14 @@
       "open": "{server} में खोलें",
       "unknown_device": "एक अज्ञात डिवाइस",
       "label_by": "द्वारा",
-      "label_from": "प्रेषक"
+      "label_from": "प्रेषक",
+      "audit_entry": "ऑडिट लॉग: {subject}",
+      "signin_succeeded": "सफल साइन-इन",
+      "signin_failed": "विफल साइन-इन",
+      "signin_blocked": "साइन-इन अस्वीकृत: लॉक है",
+      "signin_locked_out": "विफल साइन-इन के बाद लॉक किया गया",
+      "signin_second_factor_required": "साइन-इन दूसरे फ़ैक्टर की प्रतीक्षा में",
+      "signin_second_factor_failed": "दूसरा फ़ैक्टर अस्वीकृत"
     },
     "pick": {
       "deleted": "हटाया गया चैनल",

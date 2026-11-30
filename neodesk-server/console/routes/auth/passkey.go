@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
@@ -641,7 +642,7 @@ func (h *handlers) passkeySignIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if user.Disabled.True() || h.authn.AccountEnded(ctx, user) {
-		if err := h.audit(r, 0, "login_failed", "Account disabled (passkey): "+user.Username+client); err != nil {
+		if err := h.audit(r, 0, "login_failed", "Account disabled (passkey): "+auditlog.RedactUsername(user.Username)+client); err != nil {
 			h.log.Warn("Audit entry of a refused passkey failed:", err)
 		}
 		refuseDisabled(w, r)

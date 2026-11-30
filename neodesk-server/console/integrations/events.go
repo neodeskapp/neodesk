@@ -32,6 +32,17 @@ const (
 	// message" steps of a fleet workflow.
 	WorkflowAlert   Type = "workflow.alert"
 	WorkflowMessage Type = "workflow.message"
+	// AuditEntry is an entry of the audit log that is no sign-in, as it
+	// is stored (masked), with its place in the hash chain.
+	AuditEntry Type = "audit.entry"
+	// The sign-ins: audit entries of sign-in steps, with how the person
+	// signed in. Every audit entry is either an AuditEntry or one of these.
+	SignInSucceeded            Type = "signin.succeeded"
+	SignInFailed               Type = "signin.failed"
+	SignInBlocked              Type = "signin.blocked"
+	SignInLockedOut            Type = "signin.locked_out"
+	SignInSecondFactorRequired Type = "signin.second_factor_required"
+	SignInSecondFactorFailed   Type = "signin.second_factor_failed"
 	// WebhookTest is what the test button sends. It goes to the one
 	// integration tested and can't be subscribed to.
 	WebhookTest Type = "webhook.test"
@@ -47,6 +58,9 @@ var Types = []Type{
 	SessionStarted, SessionEnded,
 	QuickSupportFeedback, ChatWaiting,
 	WorkflowAlert, WorkflowMessage,
+	AuditEntry,
+	SignInSucceeded, SignInFailed, SignInBlocked, SignInLockedOut,
+	SignInSecondFactorRequired, SignInSecondFactorFailed,
 }
 
 // KnownType reports whether t is one of Types.
@@ -122,6 +136,7 @@ func HelpRequestsLink() string    { return "/help-requests" }
 func RegistrationsLink() string   { return "/registrations" }
 func AlertsLink() string          { return "/automation" }
 func WorkflowsLink() string       { return "/fleet?tab=builder" }
+func AuditLink() string           { return "/security-audit" }
 
 // IntegrationsLink is the Integrations tab of the settings.
 func IntegrationsLink() string { return "/settings?tab=integrations" }

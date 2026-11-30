@@ -12197,7 +12197,14 @@
       "open": "Avaa palvelussa {server}",
       "unknown_device": "Tuntematon laite",
       "label_by": "Tekijä",
-      "label_from": "Lähettäjä"
+      "label_from": "Lähettäjä",
+      "audit_entry": "Tarkastusloki: {subject}",
+      "signin_succeeded": "Onnistunut kirjautuminen",
+      "signin_failed": "Epäonnistunut kirjautuminen",
+      "signin_blocked": "Kirjautuminen estetty: lukittu",
+      "signin_locked_out": "Lukittu epäonnistuneiden kirjautumisten jälkeen",
+      "signin_second_factor_required": "Kirjautuminen odottaa toista vaihetta",
+      "signin_second_factor_failed": "Toinen vaihe hylätty"
     },
     "pick": {
       "deleted": "Poistettu kanava",

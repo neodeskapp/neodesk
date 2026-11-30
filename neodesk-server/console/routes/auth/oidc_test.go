@@ -270,9 +270,11 @@ func TestSingleSignOnLeavesOtherAccountsAlone(t *testing.T) {
 		if n := w.int(`SELECT COUNT(*) FROM panel_sessions WHERE user_id IS NOT NULL`); n != 0 {
 			t.Errorf("%d signed-in sessions", n)
 		}
-		if rows := w.audit(); len(rows) != 0 {
-			t.Errorf("audit: %v", rows)
-		}
+		// each refusal is a failed sign-in, the name masked
+		equal(t, "audit", w.audit(), []string{
+			"login_failed|OIDC username collision: a***n; ip=127.0.0.1|127.0.0.1|0",
+			"login_failed|OIDC username collision: c***l; ip=127.0.0.1|127.0.0.1|0",
+		})
 	})
 }
 

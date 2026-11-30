@@ -12197,7 +12197,14 @@
       "open": "Åpne i {server}",
       "unknown_device": "En ukjent enhet",
       "label_by": "Av",
-      "label_from": "Fra"
+      "label_from": "Fra",
+      "audit_entry": "Revisjonslogg: {subject}",
+      "signin_succeeded": "Vellykket pålogging",
+      "signin_failed": "Mislykket pålogging",
+      "signin_blocked": "Pålogging avvist: låst",
+      "signin_locked_out": "Låst etter mislykkede pålogginger",
+      "signin_second_factor_required": "Pålogging venter på den andre faktoren",
+      "signin_second_factor_failed": "Andre faktor avvist"
     },
     "pick": {
       "deleted": "Slettet kanal",

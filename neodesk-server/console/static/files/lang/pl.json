@@ -12191,7 +12191,14 @@
       "open": "Otwórz w {server}",
       "unknown_device": "Nieznane urządzenie",
       "label_by": "Przez",
-      "label_from": "Od"
+      "label_from": "Od",
+      "audit_entry": "Dziennik audytu: {subject}",
+      "signin_succeeded": "Udane logowanie",
+      "signin_failed": "Nieudane logowanie",
+      "signin_blocked": "Logowanie odrzucone: zablokowane",
+      "signin_locked_out": "Zablokowano po nieudanych logowaniach",
+      "signin_second_factor_required": "Logowanie czeka na drugi składnik",
+      "signin_second_factor_failed": "Drugi składnik odrzucony"
     },
     "pick": {
       "deleted": "Usunięty kanał",

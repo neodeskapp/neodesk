@@ -12198,7 +12198,14 @@
       "open": "فتح في {server}",
       "unknown_device": "جهاز غير معروف",
       "label_by": "بواسطة",
-      "label_from": "من"
+      "label_from": "من",
+      "audit_entry": "سجل التدقيق: {subject}",
+      "signin_succeeded": "تسجيل دخول ناجح",
+      "signin_failed": "فشل تسجيل الدخول",
+      "signin_blocked": "رُفض تسجيل الدخول: محظور",
+      "signin_locked_out": "حُظر بعد محاولات تسجيل دخول فاشلة",
+      "signin_second_factor_required": "تسجيل الدخول بانتظار العامل الثاني",
+      "signin_second_factor_failed": "رُفض العامل الثاني"
     },
     "pick": {
       "deleted": "قناة محذوفة",

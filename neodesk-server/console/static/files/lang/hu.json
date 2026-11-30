@@ -12197,7 +12197,14 @@
       "open": "Megnyitás itt: {server}",
       "unknown_device": "Ismeretlen eszköz",
       "label_by": "Ki",
-      "label_from": "Kitől"
+      "label_from": "Kitől",
+      "audit_entry": "Naplózás: {subject}",
+      "signin_succeeded": "Sikeres bejelentkezés",
+      "signin_failed": "Sikertelen bejelentkezés",
+      "signin_blocked": "Bejelentkezés elutasítva: zárolva",
+      "signin_locked_out": "Zárolva sikertelen bejelentkezések után",
+      "signin_second_factor_required": "A bejelentkezés a második faktorra vár",
+      "signin_second_factor_failed": "Második faktor elutasítva"
     },
     "pick": {
       "deleted": "Törölt csatorna",

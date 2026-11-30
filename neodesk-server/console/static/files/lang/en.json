@@ -12191,7 +12191,14 @@
             "open": "Open in {server}",
             "unknown_device": "An unknown device",
             "label_by": "By",
-            "label_from": "From"
+            "label_from": "From",
+            "audit_entry": "Audit log: {subject}",
+            "signin_succeeded": "Successful sign-in",
+            "signin_failed": "Failed sign-in",
+            "signin_blocked": "Sign-in refused: locked out",
+            "signin_locked_out": "Locked out after failed sign-ins",
+            "signin_second_factor_required": "Sign-in waiting for the second factor",
+            "signin_second_factor_failed": "Second factor refused"
         },
         "pick": {
             "deleted": "Deleted channel",

@@ -12191,7 +12191,14 @@
       "open": "{server}에서 열기",
       "unknown_device": "알 수 없는 기기",
       "label_by": "수행자",
-      "label_from": "보낸 사람"
+      "label_from": "보낸 사람",
+      "audit_entry": "감사 로그: {subject}",
+      "signin_succeeded": "로그인 성공",
+      "signin_failed": "로그인 실패",
+      "signin_blocked": "로그인 거부: 잠김",
+      "signin_locked_out": "로그인 실패로 잠김",
+      "signin_second_factor_required": "로그인이 2단계 인증을 기다리는 중",
+      "signin_second_factor_failed": "2단계 인증 거부됨"
     },
     "pick": {
       "deleted": "삭제된 채널",

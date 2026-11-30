@@ -118,14 +118,19 @@ type Options struct {
 // Service is the event core: Emit puts events into the queue in the
 // database, Run hands them to the sinks and delivers them.
 type Service struct {
-	o      Options
-	id     string
-	nudge  chan struct{}
-	mu     sync.RWMutex
-	sinks  map[string]Sink
-	order  []string
-	routes []Router
-	jitter func() float64
+	o     Options
+	id    string
+	nudge chan struct{}
+	// auditNudge wakes the audit feed (PokeAudit)
+	auditNudge chan struct{}
+	// idleAdvanced is when the audit feed last moved its cursor with no
+	// target wanting the entries
+	idleAdvanced time.Time
+	mu           sync.RWMutex
+	sinks        map[string]Sink
+	order        []string
+	routes       []Router
+	jitter       func() float64
 }
 
 // New makes the service. Call Ensure on the database first.
@@ -149,7 +154,7 @@ func New(o Options) *Service {
 		o.ServerName = func() string { return "NeoDesk" }
 	}
 	s := &Service{
-		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), sinks: map[string]Sink{},
+		o: o, id: uuid.NewString(), nudge: make(chan struct{}, 1), auditNudge: make(chan struct{}, 1), sinks: map[string]Sink{},
 		jitter: func() float64 { return rand.Float64()*2 - 1 },
 	}
 	s.AddSink(&endpoints{s: s})
@@ -259,7 +264,9 @@ func (s *Service) Emit(ctx context.Context, ev Event) {
 func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 	ctx = context.WithoutCancel(ctx)
 	if ev.ID == "" {
-		ev.ID = "evt_" + newID()
+		// time-ordered: events emitted one after the other sort in that
+		// order (the ordered sinks deliver by it)
+		ev.ID = "evt_" + orderedID()
 	}
 	if ev.OccurredAt.IsZero() {
 		ev.OccurredAt = s.o.Now()
@@ -452,7 +459,7 @@ func (s *Service) FanOut(ctx context.Context) (int, error) {
 				if _, err := s.o.DB.Exec(ctx, `INSERT INTO integration_deliveries
 					(id, sink, target_id, event_id, event_type, status, attempts, next_ms, created_ms, updated_ms)
 					VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?) ON CONFLICT DO NOTHING`,
-					"dlv_"+newID(), k.Name(), t, ev.ID, string(ev.Type), now, now, now); err != nil {
+					"dlv_"+orderedID(), k.Name(), t, ev.ID, string(ev.Type), now, now, now); err != nil {
 					return handled, err
 				}
 			}
@@ -694,5 +701,15 @@ func clip(s string, n int) string {
 }
 
 func newID() string { return uuid.NewString() }
+
+// orderedID is a UUIDv7: its text sorts by the time it was made, and ids
+// made one after the other in this process sort in that order.
+func orderedID() string {
+	id, err := uuid.NewV7()
+	if err != nil {
+		return uuid.NewString()
+	}
+	return id.String()
+}
 
 func queryEscape(s string) string { return url.QueryEscape(s) }

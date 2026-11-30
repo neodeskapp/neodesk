@@ -438,6 +438,10 @@
       },
       {
        "count": 0,
+       "name": "integration_cursors"
+      },
+      {
+       "count": 0,
        "name": "integration_deliveries"
       },
       {

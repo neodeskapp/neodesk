@@ -12195,7 +12195,14 @@
       "open": "Ouvrir dans {server}",
       "unknown_device": "Un appareil inconnu",
       "label_by": "Par",
-      "label_from": "De"
+      "label_from": "De",
+      "audit_entry": "Journal d'audit : {subject}",
+      "signin_succeeded": "Connexion réussie",
+      "signin_failed": "Échec de connexion",
+      "signin_blocked": "Connexion refusée : verrouillé",
+      "signin_locked_out": "Verrouillé après des échecs de connexion",
+      "signin_second_factor_required": "Connexion en attente du second facteur",
+      "signin_second_factor_failed": "Second facteur refusé"
     },
     "pick": {
       "deleted": "Canal supprimé",

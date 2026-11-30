@@ -12191,7 +12191,14 @@
       "open": "Abrir em {server}",
       "unknown_device": "Um dispositivo desconhecido",
       "label_by": "Por",
-      "label_from": "De"
+      "label_from": "De",
+      "audit_entry": "Registo de auditoria: {subject}",
+      "signin_succeeded": "Início de sessão bem-sucedido",
+      "signin_failed": "Início de sessão falhado",
+      "signin_blocked": "Início de sessão recusado: bloqueado",
+      "signin_locked_out": "Bloqueado após inícios de sessão falhados",
+      "signin_second_factor_required": "Início de sessão a aguardar o segundo fator",
+      "signin_second_factor_failed": "Segundo fator recusado"
     },
     "pick": {
       "deleted": "Canal excluído",
