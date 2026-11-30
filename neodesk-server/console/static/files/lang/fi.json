@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Lukittu epäonnistuneiden kirjautumisten jälkeen",
       "signin_second_factor_required": "Kirjautuminen odottaa toista vaihetta",
       "signin_second_factor_failed": "Toinen vaihe hylätty",
-      "alert_summary": "Hiljaiset tunnit ohi: {subject}"
+      "alert_summary": "Hiljaiset tunnit ohi: {subject}",
+      "maintenance_started": "Huolto alkoi: {subject}",
+      "maintenance_ended": "Huolto päättyi: {subject}"
     },
     "pick": {
       "deleted": "Poistettu kanava",
@@ -12866,6 +12868,11 @@
       "more": "Ja {count} lisää. Konsoli näyttää ne kaikki."
     },
     "event_alert_summary": "Hiljaisten tuntien yhteenveto",
+    "channel_held": "Pidätetyt hälytykset",
+    "event_maintenance_started": "Huoltoikkuna alkoi",
+    "event_maintenance_ended": "Huoltoikkuna päättyi",
+    "fleet_hold": "Pidätä näiden laitteiden hälytykset tehtävän ajan",
+    "fleet_hold_hint": "Avaa huoltoikkunan tehtävän alusta siihen asti, kun sen viimeinen laite raportoi, ja 15 minuuttia lisää. Laite, joka ei ole silloin palannut, hälyttää silti.",
     "rule_paused_until_by": "Keskeytetty {time} asti, keskeyttäjä {name}",
     "rule_paused_until": "Keskeytetty {time} asti",
     "rule_muted_one": "Mykistetty 1 laitteelle",

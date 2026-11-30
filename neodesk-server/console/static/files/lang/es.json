@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Bloqueado tras inicios de sesión fallidos",
       "signin_second_factor_required": "Inicio de sesión a la espera del segundo factor",
       "signin_second_factor_failed": "Segundo factor rechazado",
-      "alert_summary": "Horas de silencio terminadas: {subject}"
+      "alert_summary": "Horas de silencio terminadas: {subject}",
+      "maintenance_started": "Mantenimiento iniciado: {subject}",
+      "maintenance_ended": "Mantenimiento terminado: {subject}"
     },
     "pick": {
       "deleted": "Canal eliminado",
@@ -12860,6 +12862,11 @@
       "more": "Y {count} más. La consola las muestra todas."
     },
     "event_alert_summary": "Resumen de las horas de silencio",
+    "channel_held": "Alertas retenidas",
+    "event_maintenance_started": "Ventana de mantenimiento iniciada",
+    "event_maintenance_ended": "Ventana de mantenimiento terminada",
+    "fleet_hold": "Retener las alertas de estos dispositivos mientras se ejecuta la tarea",
+    "fleet_hold_hint": "Abre una ventana de mantenimiento desde el inicio de la tarea hasta que informa su último dispositivo, más 15 minutos. Un dispositivo que no haya vuelto entonces sigue lanzando su alerta.",
     "rule_paused_until_by": "En pausa hasta {time} por {name}",
     "rule_paused_until": "En pausa hasta {time}",
     "rule_muted_one": "Silenciada para 1 dispositivo",

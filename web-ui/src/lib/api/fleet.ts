@@ -150,6 +150,8 @@ export interface TaskInput {
 	script: string;
 	retries: number;
 	timeout: number;
+	/** New tasks only: open a maintenance window for the devices while it runs */
+	hold_alerts?: boolean;
 }
 
 export function listTasks(status: string, signal?: AbortSignal): Promise<Task[]> {

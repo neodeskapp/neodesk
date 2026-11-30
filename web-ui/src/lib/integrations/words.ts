@@ -11,6 +11,9 @@ import type { HeaderProblem, TargetState, WebhookProblem } from './webhooks.ts';
 const EVENTS: Readonly<Record<string, () => string>> = {
 	'alert.raised': () => tf('webhooks.event_alert_raised', 'Alert raised'),
 	'alert.acknowledged': () => tf('webhooks.event_alert_acknowledged', 'Alert acknowledged'),
+	'alert.summary': () => tf('maintenance.event_alert_summary', 'Quiet hours summary'),
+	'maintenance.started': () => tf('maintenance.event_maintenance_started', 'Maintenance window started'),
+	'maintenance.ended': () => tf('maintenance.event_maintenance_ended', 'Maintenance window ended'),
 	'device.online': () => tf('webhooks.event_device_online', 'Device online'),
 	'device.offline': () => tf('webhooks.event_device_offline', 'Device offline'),
 	'device.deleted': () => tf('webhooks.event_device_deleted', 'Device deleted'),

@@ -12486,7 +12486,9 @@
       "signin_locked_out": "サインイン失敗が続いたためロックされました",
       "signin_second_factor_required": "サインインは2段階目を待っています",
       "signin_second_factor_failed": "2段階目が拒否されました",
-      "alert_summary": "静音時間終了: {subject}"
+      "alert_summary": "静音時間終了: {subject}",
+      "maintenance_started": "メンテナンス開始: {subject}",
+      "maintenance_ended": "メンテナンス終了: {subject}"
     },
     "pick": {
       "deleted": "削除されたチャンネル",
@@ -12860,6 +12862,11 @@
       "more": "ほか {count} 件。すべてコンソールに表示されます。"
     },
     "event_alert_summary": "静音時間のまとめ",
+    "channel_held": "保留したアラート",
+    "event_maintenance_started": "メンテナンス期間の開始",
+    "event_maintenance_ended": "メンテナンス期間の終了",
+    "fleet_hold": "タスクの実行中はこれらのデバイスのアラートを保留する",
+    "fleet_hold_hint": "タスクの開始から最後のデバイスが報告するまで、さらに 15 分間メンテナンス期間を開きます。その時点で戻っていないデバイスはアラートを出します。",
     "rule_paused_until_by": "{name} が {time} まで一時停止",
     "rule_paused_until": "{time} まで一時停止中",
     "rule_muted_one": "1 台のデバイスでミュート中",

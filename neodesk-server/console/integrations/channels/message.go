@@ -58,6 +58,9 @@ var english = map[string]string{
 	"channels.msg.alert_raised":           "Alert: {subject}",
 	"channels.msg.alert_acknowledged":     "Alert acknowledged: {subject}",
 	"channels.msg.alert_summary":          "Quiet hours over: {subject}",
+	"channels.msg.maintenance_started":    "Maintenance started: {subject}",
+	"channels.msg.maintenance_ended":      "Maintenance ended: {subject}",
+	"maintenance.channel_held":            "Alerts held",
 	"channels.msg.device_online":          "{device} is online",
 	"channels.msg.device_offline":         "{device} is offline",
 	"channels.msg.device_deleted":         "{device} was deleted",
@@ -99,6 +102,7 @@ var labels = map[string]string{
 	"device": "automation.device", "severity": "automation.severity", "status": "tickets.status",
 	"priority": "tickets.priority", "address": "devices.ip_address", "devices": "nav.devices",
 	"by": "channels.msg.label_by", "from": "channels.msg.label_from",
+	"held": "maintenance.channel_held",
 }
 
 // words say the texts in one language.
@@ -144,6 +148,8 @@ var titles = map[integrations.Type]string{
 	integrations.AlertRaised:          "alert_raised",
 	integrations.AlertAcknowledged:    "alert_acknowledged",
 	integrations.AlertSummary:         "alert_summary",
+	integrations.MaintenanceStarted:   "maintenance_started",
+	integrations.MaintenanceEnded:     "maintenance_ended",
 	integrations.DeviceOnline:         "device_online",
 	integrations.DeviceOffline:        "device_offline",
 	integrations.DeviceDeleted:        "device_deleted",
@@ -272,6 +278,12 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		severity()
 	case integrations.AlertSummary:
 		m.Text = str(data["text"])
+	case integrations.MaintenanceStarted, integrations.MaintenanceEnded:
+		m.Text = str(data["note"])
+		fact("devices", strings.Join(stringList(data["scope"]), ", "))
+		if ev.Type == integrations.MaintenanceEnded {
+			fact("held", str(data["held_alerts"]))
+		}
 	case integrations.AlertAcknowledged:
 		m.Text = str(data["message"])
 		deviceFact()

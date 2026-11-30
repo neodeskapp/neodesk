@@ -12486,7 +12486,9 @@
             "signin_locked_out": "Locked out after failed sign-ins",
             "signin_second_factor_required": "Sign-in waiting for the second factor",
             "signin_second_factor_failed": "Second factor refused",
-            "alert_summary": "Quiet hours over: {subject}"
+            "alert_summary": "Quiet hours over: {subject}",
+            "maintenance_started": "Maintenance started: {subject}",
+            "maintenance_ended": "Maintenance ended: {subject}"
         },
         "pick": {
             "deleted": "Deleted channel",
@@ -12860,6 +12862,11 @@
             "more": "And {count} more. The console lists them all."
         },
         "event_alert_summary": "Quiet hours summary",
+        "channel_held": "Alerts held",
+        "event_maintenance_started": "Maintenance window started",
+        "event_maintenance_ended": "Maintenance window ended",
+        "fleet_hold": "Hold alerts for these devices while the task runs",
+        "fleet_hold_hint": "Opens a maintenance window from the task's start until its last device reports, plus 15 minutes. A device that hasn't come back then still raises its alert.",
         "rule_paused_until_by": "Paused until {time} by {name}",
         "rule_paused_until": "Paused until {time}",
         "rule_muted_one": "Muted for 1 device",

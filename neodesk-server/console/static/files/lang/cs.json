@@ -12486,7 +12486,9 @@
       "signin_locked_out": "Zablokováno po neúspěšných přihlášeních",
       "signin_second_factor_required": "Přihlášení čeká na druhý faktor",
       "signin_second_factor_failed": "Druhý faktor odmítnut",
-      "alert_summary": "Doba klidu skončila: {subject}"
+      "alert_summary": "Doba klidu skončila: {subject}",
+      "maintenance_started": "Údržba začala: {subject}",
+      "maintenance_ended": "Údržba skončila: {subject}"
     },
     "pick": {
       "deleted": "Smazaný kanál",
@@ -12860,6 +12862,11 @@
       "more": "A dalších {count}. Konzole je zobrazí všechna."
     },
     "event_alert_summary": "Souhrn doby klidu",
+    "channel_held": "Zadržená upozornění",
+    "event_maintenance_started": "Okno údržby začalo",
+    "event_maintenance_ended": "Okno údržby skončilo",
+    "fleet_hold": "Zadržet upozornění těchto zařízení, dokud úloha běží",
+    "fleet_hold_hint": "Otevře okno údržby od začátku úlohy, dokud se neozve její poslední zařízení, plus 15 minut. Zařízení, které se pak nevrátí, upozornění stejně vyvolá.",
     "rule_paused_until_by": "Pozastaveno do {time} uživatelem {name}",
     "rule_paused_until": "Pozastaveno do {time}",
     "rule_muted_one": "Ztlumeno pro 1 zařízení",

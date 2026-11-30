@@ -3,6 +3,7 @@ package console
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"runtime"
 	"strconv"
 	"strings"
@@ -109,6 +110,10 @@ func (s *Server) newMaintenance(api *goapi.Client, lease func() bool) *maintenan
 		Summary: func(ctx context.Context, sum *maintenance.Summary) {
 			s.sendQuietSummary(ctx, sum)
 		},
+		Emit: func(ctx context.Context, ev integrations.Event) { d.Integrations.Emit(ctx, ev) },
+		FleetDone: func(ctx context.Context, taskID string) (time.Time, bool) {
+			return fleetTaskDone(ctx, api, taskID)
+		},
 	})
 }
 
@@ -135,6 +140,52 @@ func (s *Server) sendQuietSummary(ctx context.Context, sum *maintenance.Summary)
 		Data: map[string]any{"rule_id": strconv.FormatInt(sum.RuleID, 10), "rule_name": sum.RuleName,
 			"count": len(sum.Items), "alerts": sum.Items, "text": strings.Join(lines, "\n")},
 	})
+}
+
+// fleetTaskDone reports whether every device of a fleet task reported
+// (none of its runs waits for its device) and when the last one did. A
+// task that is gone is done now; one whose runs are not queued yet is not.
+func fleetTaskDone(ctx context.Context, api *goapi.Client, taskID string) (time.Time, bool) {
+	resp, err := api.Get(ctx, "/fleet/tasks/"+url.PathEscape(taskID))
+	if err != nil {
+		if goapi.AsError(err).Status() == http.StatusNotFound {
+			return time.Now(), true
+		}
+		return time.Time{}, false
+	}
+	body, ok := resp.Data().(*goapi.Object)
+	if !ok {
+		return time.Time{}, false
+	}
+	runs, _ := body.Get("runs").([]any)
+	if len(runs) == 0 {
+		return time.Time{}, false
+	}
+	var last time.Time
+	for _, item := range runs {
+		run, ok := item.(*goapi.Object)
+		if !ok {
+			continue
+		}
+		switch status, _ := run.Get("status").(string); status {
+		case "pending", "running":
+			return time.Time{}, false
+		}
+		for _, key := range []string{"finished_at", "updated_at"} {
+			if text, _ := run.Get(key).(string); text != "" {
+				if at, err := time.Parse(time.RFC3339Nano, text); err == nil {
+					if at.After(last) {
+						last = at
+					}
+					break
+				}
+			}
+		}
+	}
+	if last.IsZero() {
+		last = time.Now()
+	}
+	return last, true
 }
 
 // maintenanceLease is the lease name of the maintenance sweep: it runs

@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Låst efter misslyckade inloggningar",
       "signin_second_factor_required": "Inloggning väntar på den andra faktorn",
       "signin_second_factor_failed": "Andra faktorn nekad",
-      "alert_summary": "Tysta timmar över: {subject}"
+      "alert_summary": "Tysta timmar över: {subject}",
+      "maintenance_started": "Underhåll startat: {subject}",
+      "maintenance_ended": "Underhåll avslutat: {subject}"
     },
     "pick": {
       "deleted": "Borttagen kanal",
@@ -12866,6 +12868,11 @@
       "more": "Och {count} till. Konsolen visar alla."
     },
     "event_alert_summary": "Sammanfattning av tysta timmar",
+    "channel_held": "Hållna larm",
+    "event_maintenance_started": "Underhållsfönster startat",
+    "event_maintenance_ended": "Underhållsfönster avslutat",
+    "fleet_hold": "Håll larm för de här enheterna medan uppgiften körs",
+    "fleet_hold_hint": "Öppnar ett underhållsfönster från uppgiftens start tills dess sista enhet rapporterar, plus 15 minuter. En enhet som inte är tillbaka då larmar ändå.",
     "rule_paused_until_by": "Pausad till {time} av {name}",
     "rule_paused_until": "Pausad till {time}",
     "rule_muted_one": "Tystad för 1 enhet",

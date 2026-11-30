@@ -12492,7 +12492,9 @@
       "signin_locked_out": "ถูกล็อกหลังลงชื่อเข้าใช้ไม่สำเร็จ",
       "signin_second_factor_required": "การลงชื่อเข้าใช้รอปัจจัยที่สอง",
       "signin_second_factor_failed": "ปัจจัยที่สองถูกปฏิเสธ",
-      "alert_summary": "ช่วงเวลาเงียบสิ้นสุด: {subject}"
+      "alert_summary": "ช่วงเวลาเงียบสิ้นสุด: {subject}",
+      "maintenance_started": "เริ่มการบำรุงรักษา: {subject}",
+      "maintenance_ended": "สิ้นสุดการบำรุงรักษา: {subject}"
     },
     "pick": {
       "deleted": "ช่องที่ถูกลบ",
@@ -12866,6 +12868,11 @@
       "more": "และอีก {count} รายการ ดูทั้งหมดได้ในคอนโซล"
     },
     "event_alert_summary": "สรุปช่วงเวลาเงียบ",
+    "channel_held": "การแจ้งเตือนที่พักไว้",
+    "event_maintenance_started": "ช่วงบำรุงรักษาเริ่มแล้ว",
+    "event_maintenance_ended": "ช่วงบำรุงรักษาสิ้นสุดแล้ว",
+    "fleet_hold": "พักการแจ้งเตือนของอุปกรณ์เหล่านี้ระหว่างที่งานทำงาน",
+    "fleet_hold_hint": "เปิดช่วงบำรุงรักษาตั้งแต่งานเริ่มจนอุปกรณ์สุดท้ายรายงานผล บวกอีก 15 นาที อุปกรณ์ที่ยังไม่กลับมาในตอนนั้นจะยังแจ้งเตือน",
     "rule_paused_until_by": "หยุดชั่วคราวถึง {time} โดย {name}",
     "rule_paused_until": "หยุดชั่วคราวถึง {time}",
     "rule_muted_one": "ปิดเสียงสำหรับ 1 อุปกรณ์",

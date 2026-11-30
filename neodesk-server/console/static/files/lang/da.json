@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Låst efter mislykkede login",
       "signin_second_factor_required": "Login venter på den anden faktor",
       "signin_second_factor_failed": "Anden faktor afvist",
-      "alert_summary": "Stille timer forbi: {subject}"
+      "alert_summary": "Stille timer forbi: {subject}",
+      "maintenance_started": "Vedligeholdelse startet: {subject}",
+      "maintenance_ended": "Vedligeholdelse afsluttet: {subject}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -12866,6 +12868,11 @@
       "more": "Og {count} mere. Konsollen viser dem alle."
     },
     "event_alert_summary": "Opsummering af stille timer",
+    "channel_held": "Tilbageholdte advarsler",
+    "event_maintenance_started": "Vedligeholdelsesvindue startet",
+    "event_maintenance_ended": "Vedligeholdelsesvindue afsluttet",
+    "fleet_hold": "Hold advarsler for disse enheder tilbage, mens opgaven kører",
+    "fleet_hold_hint": "Åbner et vedligeholdelsesvindue fra opgavens start, til dens sidste enhed melder tilbage, plus 15 minutter. En enhed, der ikke er tilbage da, udløser stadig sin advarsel.",
     "rule_paused_until_by": "Sat på pause til {time} af {name}",
     "rule_paused_until": "Sat på pause til {time}",
     "rule_muted_one": "Lydløs for 1 enhed",

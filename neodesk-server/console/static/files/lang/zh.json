@@ -12486,7 +12486,9 @@
       "signin_locked_out": "多次登录失败后已锁定",
       "signin_second_factor_required": "登录正在等待第二重验证",
       "signin_second_factor_failed": "第二重验证被拒绝",
-      "alert_summary": "静默时段结束：{subject}"
+      "alert_summary": "静默时段结束：{subject}",
+      "maintenance_started": "维护已开始：{subject}",
+      "maintenance_ended": "维护已结束：{subject}"
     },
     "pick": {
       "deleted": "已删除的渠道",
@@ -12860,6 +12862,11 @@
       "more": "另外还有 {count} 条。控制台中列出了全部。"
     },
     "event_alert_summary": "静默时段摘要",
+    "channel_held": "暂缓的告警",
+    "event_maintenance_started": "维护窗口开始",
+    "event_maintenance_ended": "维护窗口结束",
+    "fleet_hold": "任务运行期间暂缓这些设备的告警",
+    "fleet_hold_hint": "从任务开始到最后一台设备报告结果，再加 15 分钟，打开一个维护窗口。届时仍未恢复的设备照常告警。",
     "rule_paused_until_by": "已由 {name} 暂停至 {time}",
     "rule_paused_until": "已暂停至 {time}",
     "rule_muted_one": "已对 1 台设备静音",

@@ -12492,7 +12492,9 @@
       "signin_locked_out": "Låst etter mislykkede pålogginger",
       "signin_second_factor_required": "Pålogging venter på den andre faktoren",
       "signin_second_factor_failed": "Andre faktor avvist",
-      "alert_summary": "Stille timer over: {subject}"
+      "alert_summary": "Stille timer over: {subject}",
+      "maintenance_started": "Vedlikehold startet: {subject}",
+      "maintenance_ended": "Vedlikehold avsluttet: {subject}"
     },
     "pick": {
       "deleted": "Slettet kanal",
@@ -12866,6 +12868,11 @@
       "more": "Og {count} til. Konsollen viser alle."
     },
     "event_alert_summary": "Sammendrag av stille timer",
+    "channel_held": "Holdte varsler",
+    "event_maintenance_started": "Vedlikeholdsvindu startet",
+    "event_maintenance_ended": "Vedlikeholdsvindu avsluttet",
+    "fleet_hold": "Hold varsler for disse enhetene mens oppgaven kjører",
+    "fleet_hold_hint": "Åpner et vedlikeholdsvindu fra oppgavens start til den siste enheten melder tilbake, pluss 15 minutter. En enhet som ikke er tilbake da, varsler likevel.",
     "rule_paused_until_by": "Satt på pause til {time} av {name}",
     "rule_paused_until": "Satt på pause til {time}",
     "rule_muted_one": "Dempet for 1 enhet",

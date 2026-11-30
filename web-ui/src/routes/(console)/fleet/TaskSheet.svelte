@@ -18,7 +18,9 @@
 		taskType
 	} from '#lib/canvas/fleet.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { canHold, holdChosen } from '#lib/maintenance/fleet-hold.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -86,7 +88,8 @@
 							? onceToServer(v.schedule_value.trim())
 							: v.schedule_value.trim(),
 				script: v.script,
-				...taskNumbers(v.retries, v.timeout)
+				...taskNumbers(v.retries, v.timeout),
+				...(editing ? {} : { hold_alerts: holdChosen(v.type, v.schedule_type, holdPick) })
 			};
 			try {
 				await saveTask(editing?.id ?? null, body);
@@ -108,6 +111,9 @@
 		}))
 	);
 	const cron = $derived(form.values.schedule_type === 'cron');
+	/** "Hold alerts" as the person ticked it; null keeps the type's default */
+	let holdPick = $state<boolean | null>(null);
+	const holdOffered = $derived(!editing && canHold(form.values.type, form.values.schedule_type));
 </script>
 
 <Sheet
@@ -179,6 +185,14 @@
 						/>{/snippet}
 				</Field>
 			</ShowWhen>
+			{#if holdOffered}
+				<Checkbox
+					label={t('maintenance.fleet_hold')}
+					hint={t('maintenance.fleet_hold_hint')}
+					checked={holdChosen(form.values.type, form.values.schedule_type, holdPick)}
+					onchange={(e) => (holdPick = e.currentTarget.checked)}
+				/>
+			{/if}
 		</FormSection>
 		<FormSection title={t('fleet.section_script')}>
 			<Field label={t('fleet.script_content')} hint={t('fleet.script_hint')}>

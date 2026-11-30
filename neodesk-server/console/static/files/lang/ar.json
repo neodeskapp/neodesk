@@ -12493,7 +12493,9 @@
       "signin_locked_out": "حُظر بعد محاولات تسجيل دخول فاشلة",
       "signin_second_factor_required": "تسجيل الدخول بانتظار العامل الثاني",
       "signin_second_factor_failed": "رُفض العامل الثاني",
-      "alert_summary": "انتهت ساعات الهدوء: {subject}"
+      "alert_summary": "انتهت ساعات الهدوء: {subject}",
+      "maintenance_started": "بدأت الصيانة: {subject}",
+      "maintenance_ended": "انتهت الصيانة: {subject}"
     },
     "pick": {
       "deleted": "قناة محذوفة",
@@ -12867,6 +12869,11 @@
       "more": "و{count} أخرى. تعرضها وحدة التحكم كلها."
     },
     "event_alert_summary": "ملخص ساعات الهدوء",
+    "channel_held": "التنبيهات المحجوزة",
+    "event_maintenance_started": "بدأت نافذة صيانة",
+    "event_maintenance_ended": "انتهت نافذة صيانة",
+    "fleet_hold": "احجز تنبيهات هذه الأجهزة أثناء تشغيل المهمة",
+    "fleet_hold_hint": "يفتح نافذة صيانة من بداية المهمة حتى يبلغ آخر جهاز، مع 15 دقيقة إضافية. الجهاز الذي لم يعد حينها يطلق تنبيهه كالمعتاد.",
     "rule_paused_until_by": "متوقفة مؤقتًا حتى {time} بواسطة {name}",
     "rule_paused_until": "متوقفة مؤقتًا حتى {time}",
     "rule_muted_one": "مكتومة لجهاز واحد",

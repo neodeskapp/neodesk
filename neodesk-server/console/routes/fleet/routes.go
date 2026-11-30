@@ -39,7 +39,7 @@ func Register(d *kit.Deps) {
 		filter{param: "deviceId", key: "device_id", id: true},
 	), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}", h.pass("GET", "/fleet/tasks/{taskId}"), manage...)
-	r.Post("/api/panel/fleet/tasks", h.create("/fleet/tasks"), manage...)
+	r.Post("/api/panel/fleet/tasks", h.createTask(d), manage...)
 	r.Put("/api/panel/fleet/tasks/{taskId}", h.passBody("PUT", "/fleet/tasks/{taskId}"), manage...)
 	r.Delete("/api/panel/fleet/tasks/{taskId}", h.pass("DELETE", "/fleet/tasks/{taskId}"), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}/output", h.pass("GET", "/fleet/tasks/{taskId}/output"), manage...)
