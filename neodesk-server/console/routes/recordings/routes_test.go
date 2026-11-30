@@ -179,6 +179,9 @@ func TestPermissionsOfTheConsole(t *testing.T) {
 		t.Fatalf("list without recording.view: %d", got.Status)
 	}
 	viewer := w.As("viewer")
+	if got := viewer.Do("GET", "/api/recordings?session_id=abc", ""); got.Status != 400 || read(t, got).Code != "recording_bad_session" {
+		t.Fatalf("a session_id that isn't a number: %d %s", got.Status, got.Body)
+	}
 	list := viewer.Do("GET", "/api/recordings?device=pc-one", "")
 	if list.Status != 200 || !strings.Contains(list.Body, rec.ID) {
 		t.Fatalf("list: %d %s", list.Status, list.Body)
@@ -240,6 +243,12 @@ func TestRulesDecide(t *testing.T) {
 	}
 	if got := admin.Do("PUT", "/api/recordings/rules", `{"scope":"device","scope_id":"PC2","mode":"sometimes"}`); got.Status != 400 {
 		t.Fatalf("a bad mode: %d", got.Status)
+	}
+	for _, scope := range []string{"device", "group", "org"} {
+		got := admin.Do("DELETE", "/api/recordings/rules/"+scope, "")
+		if e := read(t, got); got.Status != 400 || e.Code != "recording_bad_setting" {
+			t.Fatalf("delete a %s rule without scope_id: %d %s", scope, got.Status, got.Body)
+		}
 	}
 	if got := admin.Do("DELETE", "/api/recordings/rules/device?scope_id=PC2", ""); got.Status != 200 {
 		t.Fatalf("delete rule: %d %s", got.Status, got.Body)

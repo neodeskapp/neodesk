@@ -40026,7 +40026,7 @@
      {
       "name": "session_id",
       "in": "query",
-      "description": "Only this connection session; a value that is not a number is ignored",
+      "description": "Only this connection session, by its number",
       "schema": {
        "type": "integer"
       }
@@ -40100,7 +40100,7 @@
       }
      },
      "400": {
-      "description": "from or to is not a date or time (code recording_bad_date), or held is not true or false (code recording_bad_held)",
+      "description": "from or to is not a date or time (code recording_bad_date), held is not true or false (code recording_bad_held), or session_id is not a number (code recording_bad_session)",
       "content": {
        "application/json": {
         "schema": {
@@ -40478,7 +40478,7 @@
      {
       "name": "scope_id",
       "in": "query",
-      "description": "The organization ID, device group GUID or device ID; ignored for server",
+      "description": "The organization ID, device group GUID or device ID; ignored for server, required otherwise",
       "schema": {
        "type": "string"
       }
@@ -40508,7 +40508,7 @@
       }
      },
      "400": {
-      "description": "scope is not server, org, group or device (code recording_bad_setting)",
+      "description": "scope is not server, org, group or device, or scope_id is missing for org, group or device (code recording_bad_setting)",
       "content": {
        "application/json": {
         "schema": {
@@ -40619,7 +40619,7 @@
    "put": {
     "operationId": "recordingsStorageSet",
     "summary": "Change where recordings are kept, encryption and the size cap",
-    "description": "Give only the settings that change; the others stay. Recordings that exist stay where they are. Switching to s3 needs an endpoint, a bucket, an access key and a secret key, saved or in this body. Answers the settings and usage as GET does. Writes recording_storage_saved to the audit log, naming the settings that changed but never the secret.",
+    "description": "Give only the settings that change; the others stay. Recordings that exist stay where they are. Switching to s3, and changing s3 or s3_secret while s3 is the storage, needs an endpoint, a bucket, an access key and a secret key, saved or in this body. Answers the settings and usage as GET does. Writes recording_storage_saved to the audit log, naming the settings that changed but never the secret.",
     "tags": [
      "recordings"
     ],

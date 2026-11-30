@@ -807,3 +807,38 @@ func TestSettingsChecks(t *testing.T) {
 		}
 	})
 }
+
+// TestSettingsKeepTheBucketInUseComplete: while S3 is the storage, a
+// change of only the bucket or only its secret is checked like choosing
+// S3; while the folder is, an unfinished bucket may be saved.
+func TestSettingsKeepTheBucketInUseComplete(t *testing.T) {
+	each(t, func(t *testing.T, s *Service, c *clock, dir string) {
+		ctx := context.Background()
+		str := func(v string) *string { return &v }
+		if err := s.SaveSettings(ctx, SettingsChange{S3: &S3Config{Endpoint: "https://s3.example"}}); err != nil {
+			t.Fatalf("an unfinished bucket while the folder is in use: %v", err)
+		}
+		full := S3Config{Endpoint: "https://s3.example", Bucket: "b", AccessKey: "a"}
+		if err := s.SaveSettings(ctx, SettingsChange{Storage: str("s3"), S3: &full, S3Secret: str("SECRET")}); err != nil {
+			t.Fatal(err)
+		}
+		for _, b := range []struct {
+			c     SettingsChange
+			field string
+		}{
+			{SettingsChange{S3: &S3Config{Endpoint: "https://s3.example", AccessKey: "a"}}, "s3.bucket"},
+			{SettingsChange{S3Secret: str("")}, "s3.secret_key"},
+		} {
+			var p *SettingsProblem
+			if err := s.SaveSettings(ctx, b.c); !errors.As(err, &p) || p.Field != b.field {
+				t.Fatalf("%+v: %v", b.c, err)
+			}
+		}
+		if set, _ := s.Settings(ctx); set.Storage != "s3" || set.S3.Bucket != "b" || !set.S3SecretSet {
+			t.Fatalf("a refused change was saved: %+v", set)
+		}
+		if err := s.SaveSettings(ctx, SettingsChange{S3: &S3Config{Endpoint: "https://s3.example", Bucket: "c", AccessKey: "a"}}); err != nil {
+			t.Fatalf("a complete bucket with the saved secret: %v", err)
+		}
+	})
+}
