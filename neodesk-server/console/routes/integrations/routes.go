@@ -89,8 +89,10 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var kinds []string
-	if k := strings.TrimSpace(r.URL.Query().Get("kind")); k != "" {
-		kinds = strings.Split(k, ",")
+	for _, k := range strings.Split(r.URL.Query().Get("kind"), ",") {
+		if k = strings.TrimSpace(k); k != "" {
+			kinds = append(kinds, k)
+		}
 	}
 	ts, err := s.Targets(r.Context(), kinds...)
 	if err != nil {
