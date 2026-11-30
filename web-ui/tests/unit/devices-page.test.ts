@@ -3,7 +3,7 @@
  * pushes and a reload every 60 s), so the head offers no Sync status
  * button, and opening the page asks nothing of POST /api/sync-status.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -19,6 +19,9 @@ import { setLivePaused } from '../../src/lib/state/live-updates.svelte.ts';
 
 let requests: string[] = [];
 let devices: object[] = [];
+/** GET /api/device-fields answers this (none: the route answers without data) */
+let fieldList: object | null = null;
+let bodies: Record<string, unknown> = {};
 
 class QuietSocket extends EventTarget {
 	static last: QuietSocket | null = null;
@@ -35,11 +38,18 @@ class QuietSocket extends EventTarget {
 beforeEach(() => {
 	requests = [];
 	devices = [];
+	fieldList = null;
+	bodies = {};
 	vi.stubGlobal('WebSocket', QuietSocket);
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 		const url = new URL(input, location.origin);
 		requests.push(`${init.method ?? 'GET'} ${url.pathname}`);
-		const data = url.pathname === '/api/devices' ? { success: true, data: { devices } } : { success: true };
+		if (typeof init.body === 'string') bodies[`${init.method} ${url.pathname}`] = JSON.parse(init.body);
+		let data: object =
+			url.pathname === '/api/devices' ? { success: true, data: { devices } } : { success: true };
+		if (url.pathname === '/api/device-fields' && fieldList) data = { success: true, data: fieldList };
+		if (url.pathname === '/api/device-fields/bulk')
+			data = { success: true, data: { key: 'customer', changed: 2, unchanged: 0, skipped: [] } };
 		return new Response(JSON.stringify(data), {
 			status: 200,
 			headers: { 'Content-Type': 'application/json' }
@@ -63,7 +73,8 @@ const early = () => ({
 			devices: Promise.resolve(null),
 			folders: Promise.resolve(null),
 			groups: Promise.resolve(null),
-			tags: Promise.resolve(null)
+			tags: Promise.resolve(null),
+			fields: Promise.resolve(null)
 		}
 	}
 });
@@ -179,5 +190,84 @@ describe('Platform column', () => {
 		expect(screen.queryByText('Windows 11')).toBeNull();
 		expect(localStorage.getItem('devices-os-details')).toBe('1');
 		localStorage.removeItem('devices-os-details');
+	});
+});
+
+describe('device fields in the list', () => {
+	const FIELDS = {
+		fields: [
+			{ id: 1, key: 'customer', label: 'Customer', type: 'text' },
+			{ id: 2, key: 'seats', label: 'Seats', type: 'number' },
+			{ id: 3, key: 'secret', label: 'Contract code', type: 'text', restricted: true }
+		],
+		can_edit: true,
+		sees_restricted: false
+	};
+	const DEVICES = [
+		{ id: 'PC1', hostname: 'desk-1', tags: [], fields: { customer: 'Acme Berlin', seats: 120 } },
+		{ id: 'PC2', hostname: 'desk-2', tags: [], fields: { customer: 'Initech', seats: 9 } },
+		{ id: 'PC3', hostname: 'desk-3', tags: [], fields: { customer: 'Globex', seats: 10 } }
+	];
+
+	afterEach(() => {
+		pageUrl.url = new URL('http://localhost/app/devices');
+		localStorage.removeItem('devices-field-columns');
+	});
+
+	test('a link with field columns, a field filter and a field sort shows that list', async () => {
+		pageUrl.url = new URL(
+			'http://localhost/app/devices?fc=customer&f=seats:min:10&sortBy=field.seats&sortOrder=desc'
+		);
+		fieldList = FIELDS;
+		devices = DEVICES;
+		render(Page, early());
+		await screen.findByText('Acme Berlin');
+		expect(screen.getByRole('columnheader', { name: /Customer/ })).toBeInTheDocument();
+		expect(screen.queryByRole('columnheader', { name: /Seats/ })).toBeNull();
+		expect(screen.getByText('Globex')).toBeInTheDocument();
+		expect(screen.queryByText('Initech')).toBeNull();
+		// Sorted by seats, descending: PC1 (120) before PC3 (10)
+		const rows = screen.getAllByRole('row').map((r) => r.textContent ?? '');
+		const first = rows.findIndex((t) => t.includes('PC1'));
+		const second = rows.findIndex((t) => t.includes('PC3'));
+		expect(first).toBeGreaterThan(-1);
+		expect(first).toBeLessThan(second);
+		// A restricted field the account doesn't see is no column to pick
+		await userEvent.click(screen.getByRole('button', { name: 'devices.columns' }));
+		expect(screen.getByRole('checkbox', { name: 'Seats' })).toBeInTheDocument();
+		expect(screen.queryByRole('checkbox', { name: 'Contract code' })).toBeNull();
+	});
+
+	test('the search finds text field values', async () => {
+		fieldList = FIELDS;
+		devices = DEVICES;
+		render(Page, early());
+		await screen.findByText('desk-2');
+		await userEvent.type(screen.getByRole('searchbox'), 'initech');
+		await vi.waitFor(() => expect(screen.queryByText('desk-1')).toBeNull());
+		expect(screen.getByText('desk-2')).toBeInTheDocument();
+	});
+
+	test('Set field sets the value on the selected devices', async () => {
+		session.permissions = ['device.view', 'device.edit', 'device.fields_edit'];
+		fieldList = FIELDS;
+		devices = DEVICES;
+		render(Page, early());
+		await screen.findByText('desk-1');
+		const boxes = screen.getAllByRole('checkbox', { name: /table\.select_row/ });
+		await userEvent.click(boxes[0] as HTMLElement);
+		await userEvent.click(boxes[1] as HTMLElement);
+		await userEvent.click(await screen.findByRole('button', { name: 'customfields.bulk_set' }));
+		const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 });
+		await userEvent.type(
+			within(dialog).getByRole('textbox', { name: 'customfields.list_value' }),
+			'Umbrella'
+		);
+		await userEvent.click(within(dialog).getByRole('button', { name: 'customfields.bulk_apply' }));
+		await vi.waitFor(() => expect(bodies['POST /api/device-fields/bulk']).toBeDefined());
+		const body = bodies['POST /api/device-fields/bulk'] as { devices: string[]; key: string; value: unknown };
+		expect(body.key).toBe('customer');
+		expect(body.value).toBe('Umbrella');
+		expect([...body.devices].sort()).toEqual(['PC1', 'PC2']);
 	});
 });
