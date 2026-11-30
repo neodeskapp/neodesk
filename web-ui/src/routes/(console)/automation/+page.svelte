@@ -22,10 +22,15 @@
 		listAlerts,
 		listCommands,
 		listRules,
+		listSnoozes,
+		muteRule,
+		pauseRule,
+		resumeRule,
 		updateRule,
 		type Alert,
 		type AlertRule,
-		type Command
+		type Command,
+		type Snooze
 	} from '#lib/api/automation.ts';
 	import { allRuleChannels, listChannels, type ChannelName } from '#lib/api/channels.ts';
 	import {
@@ -50,7 +55,7 @@
 		stateTone
 	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
+	import { formatDate, formatNumber } from '#lib/i18n/format.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		commandTone,
@@ -62,6 +67,13 @@
 		urlForTab,
 		type AutomationTab
 	} from '#lib/rules/automation.ts';
+	import {
+		snoozeQuestion,
+		snoozeStatus,
+		type SnoozeAnswer,
+		type SnoozeQuestion
+	} from '#lib/maintenance/rule-snooze.ts';
+	import SnoozeDialog from '#lib/maintenance/SnoozeDialog.svelte';
 	import { onRefresh, setPageTitle } from '#lib/shell/page.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
@@ -88,6 +100,8 @@
 	import { ICONS } from '#lib/util/display.ts';
 	import CommandDialog from './CommandDialog.svelte';
 	import CommandSheet from './CommandSheet.svelte';
+	import DeviceMutes from './DeviceMutes.svelte';
+	import LongOffHint from './LongOffHint.svelte';
 	import MaintenanceSheet from './MaintenanceSheet.svelte';
 	import RuleSheet from './RuleSheet.svelte';
 
@@ -168,6 +182,7 @@
 
 	async function loadRules() {
 		void loadRecipients();
+		void loadSnoozes();
 		try {
 			rules = await listRules();
 			rulesError = null;
@@ -183,6 +198,11 @@
 
 	async function toggleRule(r: AlertRule) {
 		const enable = !r.enabled;
+		// Turning a rule off asks first whether a pause would do
+		if (!enable) {
+			snoozeAsk = { question: snoozeQuestion('turn_off', t, { rule: r.name }), rule: r };
+			return;
+		}
 		try {
 			await updateRule(r.id, { enabled: enable });
 			toast.success(
@@ -192,6 +212,73 @@
 		} catch (err) {
 			toast.error(`${t('automation.rule_save_failed')} ${message(err)}`.trim());
 		}
+	}
+
+	/* ── Pause a rule, mute it for one device ── */
+
+	/** The pauses and mutes that last; empty when they fail to load */
+	let snoozes = $state.raw<Snooze[]>([]);
+
+	async function loadSnoozes() {
+		try {
+			snoozes = await listSnoozes();
+		} catch {
+			// The status column still says which rules are paused or muted
+		}
+	}
+
+	let snoozeAsk = $state.raw<{
+		question: SnoozeQuestion;
+		rule: { id: string; name: string };
+		device?: string;
+	} | null>(null);
+
+	const snoozeTime = (ms: number) => formatDate(ms);
+
+	async function answerSnooze(answer: SnoozeAnswer) {
+		const ask = snoozeAsk;
+		snoozeAsk = null;
+		if (!ask) return;
+		const { rule, device, question } = ask;
+		try {
+			if (answer === 'off') {
+				await updateRule(rule.id, { enabled: false });
+				toast.success(t('automation.rule_disabled_toast', { name: rule.name }));
+			} else if (question.kind === 'mute' && device) {
+				await muteRule(rule.id, device, answer);
+				toast.success(
+					t('maintenance.rule_muted_toast', { name: rule.name, device, time: snoozeTime(answer.until_ms) })
+				);
+			} else {
+				await pauseRule(rule.id, answer);
+				toast.success(
+					t('maintenance.rule_paused_toast', { name: rule.name, time: snoozeTime(answer.until_ms) })
+				);
+			}
+		} catch (err) {
+			toast.error(`${t('automation.rule_save_failed')} ${message(err)}`.trim());
+		}
+		void loadRules();
+	}
+
+	async function resume(r: AlertRule) {
+		try {
+			await resumeRule(r.id);
+			toast.success(t('maintenance.rule_resumed_toast', { name: r.name }));
+		} catch (err) {
+			toast.error(`${t('automation.rule_save_failed')} ${message(err)}`.trim());
+		}
+		void loadRules();
+	}
+
+	function askMute(a: Alert) {
+		if (!a.rule_id || !a.device_id) return;
+		const name = a.rule_name || a.rule_id;
+		snoozeAsk = {
+			question: snoozeQuestion('mute', t, { rule: name, device: a.device_id }),
+			rule: { id: a.rule_id, name },
+			device: a.device_id
+		};
 	}
 
 	async function removeRule(r: AlertRule) {
@@ -304,6 +391,7 @@
 	}
 
 	let acking = $state<string | null>(null);
+	let alertMenuFor = $state<string | null>(null);
 	async function ack(a: Alert) {
 		acking = a.id;
 		try {
@@ -560,11 +648,15 @@
 		)}{/if}{/snippet}
 {#snippet recipientsCell(r: AlertRule)}{@const text = recipientsOf(r)}{#if text}{text}{:else}<Empty
 		/>{/if}{/snippet}
-{#snippet enabledCell(r: AlertRule)}<BooleanStatus
-		value={r.enabled}
-		on={t('automation.enabled')}
-		off={t('automation.disabled')}
-	/>{/snippet}
+{#snippet enabledCell(r: AlertRule)}{@const sz = snoozeStatus(
+		r,
+		t,
+		snoozeTime
+	)}{#if r.enabled && sz.paused}<Status tone="waiting" label={sz.paused} />{:else}<BooleanStatus
+			value={r.enabled}
+			on={t('automation.enabled')}
+			off={t('automation.disabled')}
+		/>{/if}{#if sz.muted}<span class="cell-sub">{sz.muted}</span>{/if}{/snippet}
 {#snippet ruleActionsCell(r: AlertRule)}{#if canEdit}<Button
 			size="sm"
 			onclick={() => (ruleSheet = { rule: r })}>{t('actions.edit')}</Button
@@ -576,6 +668,19 @@
 				(v) => (ruleMenuFor = v ? r.id : ruleMenuFor === r.id ? null : ruleMenuFor)
 			}
 		>
+			{#if r.enabled}
+				<MenuItem
+					icon="pause"
+					haspopup="dialog"
+					onselect={() => (snoozeAsk = { question: snoozeQuestion('pause', t, { rule: r.name }), rule: r })}
+					>{t('maintenance.rule_pause_menu')}…</MenuItem
+				>
+				{#if r.paused_until_ms}
+					<MenuItem icon={ICONS.run} onselect={() => void resume(r)}
+						>{t('maintenance.rule_resume_menu')}</MenuItem
+					>
+				{/if}
+			{/if}
 			<MenuItem icon={r.enabled ? ICONS.disable : ICONS.enable} onselect={() => void toggleRule(r)}
 				>{r.enabled ? t('automation.disable_rule') : t('automation.enable_rule')}</MenuItem
 			>
@@ -614,7 +719,18 @@
 			icon={ICONS.accept}
 			busy={acking === a.id}
 			onclick={() => void ack(a)}>{t('automation.acknowledge')}</Button
-		>{/if}{/snippet}
+		>{/if}{#if canEdit && a.rule_id && a.device_id}<MenuButton
+			kebab
+			label={t('maintenance.alert_actions', { name: a.rule_name || a.rule_id })}
+			bind:open={
+				() => alertMenuFor === a.id,
+				(v) => (alertMenuFor = v ? a.id : alertMenuFor === a.id ? null : alertMenuFor)
+			}
+		>
+			<MenuItem icon="volume_off" haspopup="dialog" onselect={() => askMute(a)}
+				>{t('maintenance.alert_mute_menu')}…</MenuItem
+			>
+		</MenuButton>{/if}{/snippet}
 
 <!-- Commands -->
 {#snippet sentCell(c: Command)}<Time value={c.created_at} />{#if c.created_by}<span class="cell-sub"
@@ -702,6 +818,7 @@
 							{/if}
 						</div>
 						{#if rulesLoaded && !rulesError && rules.length}
+							<LongOffHint {rules} onopen={canEdit ? (r) => (ruleSheet = { rule: r }) : undefined} />
 							<CountLine text={rulesCountText} values={{ count: rules.length, enabled: enabledRules }} />
 						{/if}
 						<Table
@@ -716,6 +833,7 @@
 							onretry={() => void loadRules()}
 							emptyText={t('automation.no_rules_hint')}
 						/>
+						<DeviceMutes {snoozes} {canEdit} onchanged={() => void loadRules()} />
 					</div>
 				{:else if id === 'alerts'}
 					<div class="panel">
@@ -830,6 +948,10 @@
 			void loadRules();
 		}}
 	/>
+{/if}
+
+{#if snoozeAsk}
+	<SnoozeDialog question={snoozeAsk.question} onanswer={answerSnooze} onclose={() => (snoozeAsk = null)} />
 {/if}
 
 {#if sendOpen}

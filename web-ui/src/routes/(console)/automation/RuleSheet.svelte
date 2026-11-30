@@ -12,15 +12,22 @@
   Saving writes the rule, then its channels when they changed; when only
   the rule took, the status line says so and the sheet stays open (a
   second Save updates the rule it just made).
+
+  Unticking Enabled on a rule that is on asks first whether a pause would
+  do (SnoozeDialog). A pause picked keeps the rule on and is saved right
+  after the rule; "Turn off for good" unticks it.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { createRule, updateRule, type AlertRule } from '#lib/api/automation.ts';
+	import { createRule, pauseRule, updateRule, type AlertRule } from '#lib/api/automation.ts';
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
 	import ChannelPicker from '#lib/channels/ChannelPicker.svelte';
 	import { sameIds } from '#lib/channels/model.ts';
 	import { link } from '#lib/nav.ts';
+	import { formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { snoozeQuestion, type SnoozeAnswer } from '#lib/maintenance/rule-snooze.ts';
+	import SnoozeDialog from '#lib/maintenance/SnoozeDialog.svelte';
 	import {
 		CONDITION_TYPES,
 		checkedWhenKey,
@@ -60,6 +67,31 @@
 	const uid = $props.id();
 	const limitId = `${uid}-limit`;
 	const deviceId = `${uid}-device`;
+
+	/* ── Turning the rule off: a pause instead? ── */
+
+	/** The rule was on when the sheet opened: unticking Enabled asks first */
+	const wasOn = untrack(() => !!rule?.enabled);
+	let askTurnOff = $state(false);
+	/** The end of a pause picked instead of turning the rule off; saved after the rule */
+	let pauseUntil = $state<number | null>(null);
+
+	function enabledChanged() {
+		if (form.values.enabled || !wasOn) return;
+		// Stays on until the question is answered
+		form.values.enabled = true;
+		askTurnOff = true;
+	}
+
+	function answerTurnOff(answer: SnoozeAnswer) {
+		askTurnOff = false;
+		if (answer === 'off') {
+			pauseUntil = null;
+			form.values.enabled = false;
+		} else {
+			pauseUntil = answer.until_ms;
+		}
+	}
 
 	/** "One device": the rule watches the device whose ID is typed; else every device */
 	let oneDevice = $state(untrack(() => !!rule?.scope_device_id));
@@ -134,6 +166,17 @@
 					onchanged?.();
 					throw new FormError(
 						`${t('channels.rules.channels_failed')} ${err instanceof Error ? err.message : ''}`.trim()
+					);
+				}
+			}
+			if (pauseUntil !== null && id && form.values.enabled) {
+				try {
+					await pauseRule(id, { until_ms: pauseUntil });
+					pauseUntil = null;
+				} catch (err) {
+					onchanged?.();
+					throw new FormError(
+						`${t('maintenance.rule_pause_failed')} ${err instanceof Error ? err.message : ''}`.trim()
 					);
 				}
 			}
@@ -268,9 +311,12 @@
 			</Field>
 			<Checkbox
 				label={t('automation.enabled')}
-				hint={t('automation.enabled_hint')}
+				hint={pauseUntil !== null && form.values.enabled
+					? t('maintenance.rule_pause_on_save', { time: formatDate(pauseUntil) })
+					: t('automation.enabled_hint')}
 				effect={t('automation.rule_effect')}
 				bind:checked={form.values.enabled}
+				onchange={enabledChanged}
 			/>
 		</FormSection>
 		<FormSection title={t('channels.rules.section')}>
@@ -312,6 +358,14 @@
 		>
 	{/snippet}
 </Sheet>
+
+{#if askTurnOff}
+	<SnoozeDialog
+		question={snoozeQuestion('turn_off', t, { rule: form.values.name || rule?.name || '' })}
+		onanswer={answerTurnOff}
+		onclose={() => (askTurnOff = false)}
+	/>
+{/if}
 
 <style>
 	/* Addresses, IDs, lists and JSON in the monospace font */

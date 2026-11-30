@@ -1,0 +1,248 @@
+package automation
+
+import (
+	"context"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// snoozeBody is what pause and mute take: the end as until_ms, or
+// minutes from now.
+type snoozeBody struct {
+	UntilMS  *int64 `json:"until_ms"`
+	Minutes  *int   `json:"minutes"`
+	DeviceID string `json:"device_id"`
+}
+
+// until reads the end of a pause or mute: in the future, at most a year
+// away. ok is false for anything else.
+func (b snoozeBody) until(now time.Time) (time.Time, bool) {
+	var end time.Time
+	switch {
+	case b.UntilMS != nil:
+		end = time.UnixMilli(*b.UntilMS)
+	case b.Minutes != nil:
+		end = now.Add(time.Duration(*b.Minutes) * time.Minute)
+	default:
+		return time.Time{}, false
+	}
+	if !end.After(now) || end.Sub(now) > maintenance.MaxSnooze {
+		return time.Time{}, false
+	}
+	return end, true
+}
+
+// snoozeRule loads the rule of the address for pause and mute; it answers
+// 404 itself.
+func (h *handlers) snoozeRule(w http.ResponseWriter, r *http.Request) (*record, int64, bool) {
+	id, ok := idOf(r)
+	if !ok {
+		fail(w, r, http.StatusNotFound, "Rule not found")
+		return nil, 0, false
+	}
+	rule, err := ruleByID(r.Context(), h.db, id)
+	if err != nil {
+		h.serverError(w, r, "Rule pause error", err)
+		return nil, 0, false
+	}
+	if rule == nil {
+		fail(w, r, http.StatusNotFound, "Rule not found")
+		return nil, 0, false
+	}
+	n, _ := strconv.ParseInt(rule.text("id"), 10, 64)
+	return rule, n, true
+}
+
+func (h *handlers) now() time.Time { return time.Now() }
+
+func whenText(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+
+// pauseRule answers POST rules/{id}/pause {until_ms | minutes}: the rule
+// raises no alert until then, and turns itself back on at that time with
+// an audit entry. A rule paused already gets the new end. Audit entry
+// "alert_rule_paused".
+func (h *handlers) pauseRule(w http.ResponseWriter, r *http.Request) {
+	rule, id, ok := h.snoozeRule(w, r)
+	if !ok {
+		return
+	}
+	var b snoozeBody
+	_ = kit.Bind(r, &b)
+	now := h.now()
+	until, ok := b.until(now)
+	if !ok {
+		fail(w, r, http.StatusBadRequest, "Pick a time in the next 366 days")
+		return
+	}
+	sz := &maintenance.Snooze{RuleID: id, UntilMS: until.UnixMilli(), CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli()}
+	if user := kit.User(r); user != nil {
+		sz.CreatedBy = user.Username
+	}
+	if err := maintenance.SetSnooze(r.Context(), h.db, sz); err != nil {
+		h.serverError(w, r, "Rule pause error", err)
+		return
+	}
+	h.invalidate()
+	_ = h.d.LogAction(r, "alert_rule_paused", "Rule #"+rule.text("id")+": "+rule.text("name")+", until "+whenText(until))
+	kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "snooze": sz})
+}
+
+// resumeRule answers DELETE rules/{id}/pause: the pause ends now. A rule
+// that is not paused is 409. Audit entry "alert_rule_resumed".
+func (h *handlers) resumeRule(w http.ResponseWriter, r *http.Request) {
+	rule, id, ok := h.snoozeRule(w, r)
+	if !ok {
+		return
+	}
+	was, err := maintenance.ClearSnooze(r.Context(), h.db, id, "", h.now())
+	if err != nil {
+		h.serverError(w, r, "Rule resume error", err)
+		return
+	}
+	if !was {
+		fail(w, r, http.StatusConflict, "The rule is not paused")
+		return
+	}
+	h.invalidate()
+	_ = h.d.LogAction(r, "alert_rule_resumed", "Rule #"+rule.text("id")+": "+rule.text("name"))
+	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// muteRule answers POST rules/{id}/mute {device_id, until_ms | minutes}:
+// the rule raises no alert for that device until then. Audit entry
+// "alert_rule_muted_for_device".
+func (h *handlers) muteRule(w http.ResponseWriter, r *http.Request) {
+	rule, id, ok := h.snoozeRule(w, r)
+	if !ok {
+		return
+	}
+	var b snoozeBody
+	_ = kit.Bind(r, &b)
+	device := strings.TrimSpace(b.DeviceID)
+	if device == "" || len(device) > 200 {
+		fail(w, r, http.StatusBadRequest, "device_id is required")
+		return
+	}
+	scope, err := h.deviceScope(r)
+	if err != nil {
+		h.serverError(w, r, "Rule mute error", err)
+		return
+	}
+	if !scope.Has(device) {
+		fail(w, r, http.StatusForbidden, "Device is outside your device scope")
+		return
+	}
+	now := h.now()
+	until, ok := b.until(now)
+	if !ok {
+		fail(w, r, http.StatusBadRequest, "Pick a time in the next 366 days")
+		return
+	}
+	sz := &maintenance.Snooze{RuleID: id, DeviceID: device, UntilMS: until.UnixMilli(), CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli()}
+	if user := kit.User(r); user != nil {
+		sz.CreatedBy = user.Username
+	}
+	if err := maintenance.SetSnooze(r.Context(), h.db, sz); err != nil {
+		h.serverError(w, r, "Rule mute error", err)
+		return
+	}
+	h.invalidate()
+	_ = h.d.LogAction(r, "alert_rule_muted_for_device", "Rule #"+rule.text("id")+": "+rule.text("name")+", device "+device+", until "+whenText(until))
+	kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "snooze": sz})
+}
+
+// unmuteRule answers DELETE rules/{id}/mute?device_id=: the mute ends
+// now. Audit entry "alert_rule_unmuted_for_device".
+func (h *handlers) unmuteRule(w http.ResponseWriter, r *http.Request) {
+	rule, id, ok := h.snoozeRule(w, r)
+	if !ok {
+		return
+	}
+	device, _, _ := jsbind.QueryText(r.URL.RawQuery, "device_id")
+	if device == "" {
+		fail(w, r, http.StatusBadRequest, "device_id is required")
+		return
+	}
+	was, err := maintenance.ClearSnooze(r.Context(), h.db, id, device, h.now())
+	if err != nil {
+		h.serverError(w, r, "Rule unmute error", err)
+		return
+	}
+	if !was {
+		fail(w, r, http.StatusConflict, "The rule is not muted for this device")
+		return
+	}
+	h.invalidate()
+	_ = h.d.LogAction(r, "alert_rule_unmuted_for_device", "Rule #"+rule.text("id")+": "+rule.text("name")+", device "+device)
+	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// snoozes answers GET snoozes: the pauses and mutes that last, the ones
+// that end first first, each with its rule's name.
+func (h *handlers) snoozes(w http.ResponseWriter, r *http.Request) {
+	list, err := maintenance.ActiveSnoozes(r.Context(), h.db, h.now())
+	if err != nil {
+		h.serverError(w, r, "Snoozes error", err)
+		return
+	}
+	kit.JSON(w, r, http.StatusOK, map[string]any{"snoozes": list, "total": len(list)})
+}
+
+func (h *handlers) invalidate() {
+	if h.d.Maintenance != nil {
+		h.d.Maintenance.Invalidate()
+	}
+}
+
+// withSnoozes adds to each rule that is paused paused_until_ms and
+// paused_by, and to each rule muted for devices muted_devices (how many).
+func withSnoozes(ctx context.Context, db *store.DB, rules []record) ([]record, error) {
+	list, err := maintenance.ActiveSnoozes(ctx, db, time.Now())
+	if err != nil || len(list) == 0 {
+		return rules, err
+	}
+	paused := map[int64]*maintenance.Snooze{}
+	muted := map[int64]int{}
+	for _, sz := range list {
+		if sz.DeviceID == "" {
+			paused[sz.RuleID] = sz
+		} else {
+			muted[sz.RuleID]++
+		}
+	}
+	for i, rule := range rules {
+		id, _ := strconv.ParseInt(rule.text("id"), 10, 64)
+		sz, isPaused := paused[id]
+		n := muted[id]
+		if !isPaused && n == 0 {
+			continue
+		}
+		columns := append([]string(nil), rule.columns...)
+		values := append([]any(nil), rule.values...)
+		if isPaused {
+			columns = append(columns, "paused_until_ms", "paused_by")
+			values = append(values, jsonNumber(sz.UntilMS), jsonText(sz.CreatedBy))
+		}
+		if n > 0 {
+			columns = append(columns, "muted_devices")
+			values = append(values, jsonNumber(int64(n)))
+		}
+		rules[i] = record{columns: columns, values: values}
+	}
+	return rules, nil
+}
+
+// jsonNumber is a column that goes out as a number.
+type jsonNumber int64
+
+// MarshalJSON implements json.Marshaler.
+func (n jsonNumber) MarshalJSON() ([]byte, error) {
+	return []byte(strconv.FormatInt(int64(n), 10)), nil
+}

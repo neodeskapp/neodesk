@@ -63,6 +63,12 @@ func Register(d *kit.Deps) {
 	r.Patch("/rules/{id}", h.updateRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Delete("/rules/{id}", h.deleteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 
+	r.Post("/rules/{id}/pause", h.pauseRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/pause", h.resumeRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Post("/rules/{id}/mute", h.muteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Delete("/rules/{id}/mute", h.unmuteRule, id, notOnDeviceMount, d.RequireAuth, canConfigure)
+	r.Get("/snoozes", h.snoozes, notOnDeviceMount, d.RequireAuth, canConfigure)
+
 	r.Get("/alerts", h.alerts, notOnDeviceMount, d.RequireAuth, canConfigure)
 	r.Post("/alerts/{id}/ack", h.acknowledge, id, notOnDeviceMount, d.RequireAuth, canConfigure)
 
@@ -125,9 +131,14 @@ type ruleList struct {
 	Total int      `json:"total"`
 }
 
-// rules answers GET rules: every alert rule, the newest first.
+// rules answers GET rules: every alert rule, the newest first. A paused
+// rule carries paused_until_ms and paused_by, a rule muted for devices
+// muted_devices.
 func (h *handlers) rules(w http.ResponseWriter, r *http.Request) {
 	rules, err := listRules(r.Context(), h.db)
+	if err == nil {
+		rules, err = withSnoozes(r.Context(), h.db, rules)
+	}
 	if err != nil {
 		h.serverError(w, r, "Rules list error", err)
 		return

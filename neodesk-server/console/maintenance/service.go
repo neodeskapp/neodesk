@@ -221,12 +221,16 @@ func (s *Service) HoldFor(ctx context.Context, deviceID string, t time.Time) *Wi
 	return holder
 }
 
-// Decide is the alerts.Gate: an alert for a device that a window holds is
-// written as held by it.
+// Decide is the alerts.Gate: a paused rule, or one muted for the device,
+// writes nothing; an alert for a device that a window holds is written as
+// held by it.
 func (s *Service) Decide(ctx context.Context, due alerts.Due) alerts.Decision {
 	at := due.At
 	if at.IsZero() {
 		at = s.o.Now()
+	}
+	if s.snoozed(ctx, due.RuleID, due.DeviceID, at) {
+		return alerts.Decision{Drop: true}
 	}
 	if w := s.HoldFor(ctx, due.DeviceID, at); w != nil {
 		return alerts.Decision{Hold: &alerts.Hold{WindowID: w.ID, WindowName: w.Name}}
@@ -252,8 +256,8 @@ func (s *Service) Run(ctx context.Context) {
 	}
 }
 
-// Sweep announces the runs that started and ended since the last sweep:
-// an audit entry each. Every announcement is claimed in the database
+// Sweep turns paused rules back on whose time came, and announces the runs
+// that started and ended since the last sweep: an audit entry each. Every announcement is claimed in the database
 // first, so two instances that sweep at once announce it once.
 func (s *Service) Sweep(ctx context.Context) {
 	if !s.sweeping.TryLock() {
@@ -261,6 +265,7 @@ func (s *Service) Sweep(ctx context.Context) {
 	}
 	defer s.sweeping.Unlock()
 	now := s.o.Now()
+	s.resumeSnoozes(ctx, now)
 	windows, err := ListWindows(ctx, s.o.DB)
 	if err != nil {
 		s.logError("Maintenance windows not read:", err)

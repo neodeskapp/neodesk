@@ -11602,6 +11602,114 @@
    "examples": [
     "neodesk device-fields from-tags --fields '[{\"name\":\"customer\"}]'"
    ]
+  },
+  {
+   "name": "automation rule-pause",
+   "summary": "Pause an alert rule until a time. It turns itself back on then, with an audit entry.",
+   "route": "POST /api/automation/rules/{id}/pause",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "minutes",
+     "in": "body",
+     "type": "int",
+     "help": "how long, in minutes from now"
+    },
+    {
+     "name": "until",
+     "in": "body",
+     "type": "int",
+     "help": "until when, in milliseconds since 1970",
+     "field": "until_ms"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation rule-pause 7 --minutes 240"
+   ]
+  },
+  {
+   "name": "automation rule-resume",
+   "summary": "End the pause of an alert rule now.",
+   "route": "DELETE /api/automation/rules/{id}/pause",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "automation rule-mute",
+   "summary": "Mute an alert rule for one device until a time.",
+   "route": "POST /api/automation/rules/{id}/mute",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "device",
+     "in": "body",
+     "type": "string",
+     "help": "the device ID",
+     "required": true,
+     "field": "device_id"
+    },
+    {
+     "name": "minutes",
+     "in": "body",
+     "type": "int",
+     "help": "how long, in minutes from now"
+    },
+    {
+     "name": "until",
+     "in": "body",
+     "type": "int",
+     "help": "until when, in milliseconds since 1970",
+     "field": "until_ms"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk automation rule-mute 7 --device 123456789 --minutes 60"
+   ]
+  },
+  {
+   "name": "automation rule-unmute",
+   "summary": "End the mute of an alert rule for one device now.",
+   "route": "DELETE /api/automation/rules/{id}/mute",
+   "args": [
+    {
+     "name": "id",
+     "help": "The rule ID"
+    }
+   ],
+   "flags": [
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "the device ID",
+     "required": true,
+     "field": "device_id"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
+   "name": "automation snoozes",
+   "summary": "List the alert rules that are paused or muted for a device, and until when.",
+   "route": "GET /api/automation/snoozes",
+   "permission": "server.config"
   }
  ],
  "excluded": [
@@ -13112,6 +13220,26 @@
   {
    "route": "DELETE /scim/v2/Groups/{id}",
    "reason": "SCIM 2.0 provisioning, for identity providers such as Entra ID and Okta with a SCIM token; API tokens of the command line don't reach it."
+  },
+  {
+   "route": "POST /api/nd/rules/{id}/pause",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "DELETE /api/nd/rules/{id}/pause",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "POST /api/nd/rules/{id}/mute",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "DELETE /api/nd/rules/{id}/mute",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "GET /api/nd/snoozes",
+   "reason": "Called by NeoDesk agents and clients with a device token, not by people."
   }
  ]
 }
