@@ -555,8 +555,8 @@ func (h *handlers) setDevice(w http.ResponseWriter, r *http.Request) {
 	orgs := devicefields.DeviceOrgs(r.Context(), h.d.Store, []string{id})[id]
 	var sets []devicefields.Set
 	for _, key := range sortedKeys(b.Values) {
-		f := devicefields.ByKey(visible, key)
-		if f == nil || (f.OrgID != "" && !orgs[f.OrgID]) {
+		f := devicefields.ForDevice(visible, key, orgs)
+		if f == nil {
 			h.refuse(w, r, unknownKey(key))
 			return
 		}
@@ -639,8 +639,16 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, err)
 		return
 	}
-	f := devicefields.ByKey(devicefields.Visible(all, v), strings.TrimSpace(b.Key))
-	if f == nil {
+	// fields of several organizations can share the key: each device gets
+	// the one of its organization
+	key := strings.TrimSpace(b.Key)
+	var fields []*devicefields.Field
+	for _, f := range devicefields.Visible(all, v) {
+		if f.Key == key {
+			fields = append(fields, f)
+		}
+	}
+	if len(fields) == 0 {
 		h.refuse(w, r, unknownKey(b.Key))
 		return
 	}
@@ -648,14 +656,18 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 	if b.Clear {
 		value = nil
 	}
-	p, err := f.Parse(value)
-	if err != nil {
-		h.refuse(w, r, err)
-		return
-	}
-	if p.Empty && f.Required {
-		h.refuse(w, r, required(f))
-		return
+	parsed := map[int64]devicefields.Parsed{}
+	for _, f := range fields {
+		p, err := f.Parse(value)
+		if err != nil {
+			h.refuse(w, r, err)
+			return
+		}
+		if p.Empty && f.Required {
+			h.refuse(w, r, required(f))
+			return
+		}
+		parsed[f.ID] = p
 	}
 	byID, _, err := h.visibleDevices(r)
 	if err != nil {
@@ -671,17 +683,18 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var orgs map[string]map[string]bool
-	if f.OrgID != "" {
+	if len(fields) > 1 || fields[0].OrgID != "" {
 		orgs = devicefields.DeviceOrgs(r.Context(), h.d.Store, ids)
 	}
 	skipped := []string{}
 	var sets []devicefields.Set
 	for _, id := range ids {
-		if f.OrgID != "" && !orgs[id][f.OrgID] {
+		f := devicefields.ForDevice(fields, key, orgs[id])
+		if f == nil {
 			skipped = append(skipped, id)
 			continue
 		}
-		sets = append(sets, devicefields.Set{Field: f, DeviceID: id, Value: p})
+		sets = append(sets, devicefields.Set{Field: f, DeviceID: id, Value: parsed[f.ID]})
 	}
 	changed, err := h.fields.Write(r.Context(), sets, kit.UserID(r))
 	if err != nil {
@@ -689,7 +702,7 @@ func (h *handlers) bulk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.auditValues(r, changed)
-	kit.OK(w, r, map[string]any{"key": f.Key, "changed": len(changed), "unchanged": len(sets) - len(changed), "skipped": skipped})
+	kit.OK(w, r, map[string]any{"key": key, "changed": len(changed), "unchanged": len(sets) - len(changed), "skipped": skipped})
 }
 
 func unique(list []string) []string {

@@ -301,3 +301,28 @@ func itoa(n int64) string {
 	b, _ := json.Marshal(n)
 	return string(b)
 }
+
+// Acme and Globex may each have a field with one key. Setting it by key,
+// on one device or in bulk, sets the field of each device's own
+// organization.
+func TestSetAKeyOfTwoOrganizations(t *testing.T) {
+	w := newWorld(t, nil)
+	admin := w.As("super_admin")
+	createField(t, admin, `{"key":"site","label":"Acme site","type":"text","org_id":"acme"}`)
+	createField(t, admin, `{"key":"site","label":"Globex site","type":"text","org_id":"globex"}`)
+	mustDo(t, admin, 200, "PUT", "/api/devices/PC3/fields", `{"values":{"site":"Paris"}}`)
+	got := mustDo(t, admin, 200, "POST", "/api/device-fields/bulk", `{"devices":["PC1","PC2","PC3"],"key":"site","value":"Berlin"}`)
+	var d struct {
+		Changed int      `json:"changed"`
+		Skipped []string `json:"skipped"`
+	}
+	if err := json.Unmarshal(got.Data, &d); err != nil || d.Changed != 2 || len(d.Skipped) != 1 || d.Skipped[0] != "PC2" {
+		t.Fatalf("bulk: %s", got.Data)
+	}
+	for _, id := range []string{"PC1", "PC3"} {
+		values := mustDo(t, admin, 200, "GET", "/api/devices/"+id+"/fields", "")
+		if !strings.Contains(string(values.Data), `"value":"Berlin"`) {
+			t.Errorf("%s: %s", id, values.Data)
+		}
+	}
+}
