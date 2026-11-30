@@ -11573,6 +11573,35 @@
    "examples": [
     "neodesk device-fields bulk --devices 111,222,333 --key customer --value Acme"
    ]
+  },
+  {
+   "name": "device-fields tags",
+   "summary": "Show which tags name:value could become device fields, with the devices and values.",
+   "route": "GET /api/device-fields/tag-conversion",
+   "permission": "device.fields_edit",
+   "description": "Tags are grouped by name in any letter case. Each group proposes a key and a label for a text field of the whole server, and lists the devices that have two values of it, which keep it from being converted. Needs a server-level role.",
+   "examples": [
+    "neodesk device-fields tags --json"
+   ]
+  },
+  {
+   "name": "device-fields from-tags",
+   "summary": "Turn tags name:value into device fields and set each device's value from its tag.",
+   "route": "POST /api/device-fields/tag-conversion",
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "fields",
+     "in": "body",
+     "type": "json",
+     "required": true,
+     "help": "the tag names to convert: [{\"name\":\"customer\"},{\"name\":\"room\",\"key\":\"room_number\",\"label\":\"Room number\"}]; key and label left out take the proposed ones"
+    }
+   ],
+   "description": "Creates a text field of the whole server per name. A name with a device that has two values, a key that is taken, or more fields than the server may have changes nothing. The tags stay as they are. Needs a server-level role.",
+   "examples": [
+    "neodesk device-fields from-tags --fields '[{\"name\":\"customer\"}]'"
+   ]
   }
  ],
  "excluded": [
