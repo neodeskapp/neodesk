@@ -215,6 +215,7 @@ func TestTheRoutesAtBothMounts(t *testing.T) {
 	for _, mount := range []string{"/api/automation", "/api/nd"} {
 		for _, route := range []string{
 			"GET %s/rules", "POST %s/rules", "GET %s/rules/{id}", "PATCH %s/rules/{id}", "DELETE %s/rules/{id}",
+			"POST %s/rules/{id}/pause", "DELETE %s/rules/{id}/pause", "POST %s/rules/{id}/mute", "DELETE %s/rules/{id}/mute",
 			"GET %s/alerts", "POST %s/alerts/{id}/ack",
 			"POST %s/commands", "GET %s/commands", "GET %s/commands/{id}",
 			"GET %s/commands (device)", "POST %s/commands/{id}/result",
