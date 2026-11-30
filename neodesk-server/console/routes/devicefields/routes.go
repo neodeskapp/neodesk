@@ -9,6 +9,8 @@
 //	POST   /api/device-fields/bulk         set or clear one field on many devices
 //	GET    /api/device-fields/tag-conversion  tags name:value as fields: a preview (tags.go)
 //	POST   /api/device-fields/tag-conversion  create the chosen fields from tags
+//	GET    /api/device-fields/export       the values as a CSV file (csv.go)
+//	POST   /api/device-fields/import       a CSV file of values: a dry run, or the import (csv.go)
 //	GET    /api/device-fields/{id}         one field, with how many devices have a value
 //	PATCH  /api/device-fields/{id}         change a field
 //	DELETE /api/device-fields/{id}         delete a field and its values (?confirm=true when devices have one)
@@ -58,6 +60,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/device-fields/tag-conversion", h.tagPreview, d.RequireAuth, edit)
 	r.Post("/api/device-fields/tag-conversion", h.tagConvert, d.RequireAuth, edit)
 	r.Post("/api/device-fields/bulk", h.bulk, d.RequireAuth, edit)
+	r.Get("/api/device-fields/export", h.export, d.RequireAuth, view)
+	r.Post("/api/device-fields/import", h.importValues, d.RequireAuth, edit)
 	r.Get("/api/device-fields/{id}", h.get, d.RequireAuth, view)
 	r.Patch("/api/device-fields/{id}", h.update, d.RequireAuth, edit)
 	r.Delete("/api/device-fields/{id}", h.remove, d.RequireAuth, edit)
