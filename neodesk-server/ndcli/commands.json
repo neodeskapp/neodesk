@@ -73,6 +73,10 @@
    "summary": "Screen, keyboard, mouse, clipboard and terminal of a NeoDesk agent"
   },
   {
+   "name": "device-fields",
+   "summary": "Fields admins define for devices (customer, contract, warranty date) and their values"
+  },
+  {
    "name": "device-files",
    "summary": "Files on a device with a NeoDesk agent"
   },
@@ -11211,6 +11215,364 @@
     }
    ],
    "permission": "device.view"
+  },
+  {
+   "name": "device-fields list",
+   "summary": "List the device fields you see: the server's, then each organization's.",
+   "route": "GET /api/device-fields",
+   "permission": "device.view",
+   "columns": [
+    "id",
+    "key",
+    "label",
+    "type",
+    "org_id",
+    "required",
+    "restricted"
+   ],
+   "description": "Restricted fields show only with \"See restricted device fields\", and an organization's fields only to its members and the server-level roles."
+  },
+  {
+   "name": "device-fields show",
+   "summary": "Show one device field, with how many devices have a value of it.",
+   "route": "GET /api/device-fields/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The field ID (device-fields list shows it)"
+    }
+   ],
+   "permission": "device.view"
+  },
+  {
+   "name": "device-fields add",
+   "summary": "Add a device field for the whole server or one organization.",
+   "route": "POST /api/device-fields",
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "key",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "for the command line, the API and CSV: lowercase letters, digits and underscores, at most 40; it can't change later"
+    },
+    {
+     "name": "type",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "the type of its values",
+     "enum": [
+      "text",
+      "longtext",
+      "number",
+      "date",
+      "yesno",
+      "link",
+      "choice"
+     ]
+    },
+    {
+     "name": "org-id",
+     "field": "org_id",
+     "in": "body",
+     "type": "string",
+     "help": "the organization whose devices have it (left out: the whole server)"
+    },
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the name people see, at most 80 characters",
+     "required": true
+    },
+    {
+     "name": "help-text",
+     "field": "help",
+     "in": "body",
+     "type": "string",
+     "help": "a help text under the field, at most 300 characters"
+    },
+    {
+     "name": "default",
+     "in": "body",
+     "type": "string",
+     "help": "the value a device has until one is set (empty: none)"
+    },
+    {
+     "name": "required",
+     "in": "body",
+     "type": "bool",
+     "help": "a device's value can't be cleared"
+    },
+    {
+     "name": "restricted",
+     "in": "body",
+     "type": "bool",
+     "help": "only accounts with \"See restricted device fields\" see it and its values"
+    },
+    {
+     "name": "personal",
+     "in": "body",
+     "type": "bool",
+     "help": "the values are personal data: an account's personal data export has the values it entered"
+    },
+    {
+     "name": "multiple",
+     "in": "body",
+     "type": "bool",
+     "help": "a choice field holds several values of its list"
+    },
+    {
+     "name": "choices",
+     "in": "body",
+     "type": "json",
+     "help": "the list of a choice field, in order: [{\"label\":\"Gold\"},{\"id\":2,\"label\":\"Silver\"}]; an id keeps (and renames) a value that exists"
+    }
+   ],
+   "description": "The server and each organization have at most 50 fields. Fields of the whole server need a server-level role; an organization's owners and admins add fields of their organization.",
+   "examples": [
+    "neodesk device-fields add --key customer --label Customer --type text",
+    "neodesk device-fields add --key tier --label Tier --type choice --choices '[{\"label\":\"Gold\"},{\"label\":\"Silver\"}]'",
+    "neodesk device-fields add --key warranty --label \"Warranty until\" --type date --org-id acme"
+   ]
+  },
+  {
+   "name": "device-fields change",
+   "summary": "Change a device field: label, type, help, default, required, restricted, the choice list.",
+   "route": "PATCH /api/device-fields/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The field ID (device-fields list shows it)"
+    }
+   ],
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "type",
+     "in": "body",
+     "type": "string",
+     "help": "a new type; every stored value must fit it",
+     "enum": [
+      "text",
+      "longtext",
+      "number",
+      "date",
+      "yesno",
+      "link",
+      "choice"
+     ]
+    },
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the name people see, at most 80 characters"
+    },
+    {
+     "name": "help-text",
+     "field": "help",
+     "in": "body",
+     "type": "string",
+     "help": "a help text under the field, at most 300 characters"
+    },
+    {
+     "name": "default",
+     "in": "body",
+     "type": "string",
+     "help": "the value a device has until one is set (empty: none)"
+    },
+    {
+     "name": "required",
+     "in": "body",
+     "type": "bool",
+     "help": "a device's value can't be cleared"
+    },
+    {
+     "name": "restricted",
+     "in": "body",
+     "type": "bool",
+     "help": "only accounts with \"See restricted device fields\" see it and its values"
+    },
+    {
+     "name": "personal",
+     "in": "body",
+     "type": "bool",
+     "help": "the values are personal data: an account's personal data export has the values it entered"
+    },
+    {
+     "name": "multiple",
+     "in": "body",
+     "type": "bool",
+     "help": "a choice field holds several values of its list"
+    },
+    {
+     "name": "choices",
+     "in": "body",
+     "type": "json",
+     "help": "the list of a choice field, in order: [{\"label\":\"Gold\"},{\"id\":2,\"label\":\"Silver\"}]; an id keeps (and renames) a value that exists"
+    }
+   ],
+   "description": "A new type, one value instead of several, or a value taken off a choice list must fit every stored value; otherwise nothing changes and the answer counts the values that don't fit. A renamed choice is renamed on every device."
+  },
+  {
+   "name": "device-fields delete",
+   "summary": "Delete a device field and every device's value of it.",
+   "route": "DELETE /api/device-fields/{id}",
+   "args": [
+    {
+     "name": "id",
+     "help": "The field ID (device-fields list shows it)"
+    }
+   ],
+   "permission": "device.fields_edit",
+   "destructive": true,
+   "flags": [
+    {
+     "name": "confirm",
+     "in": "query",
+     "type": "string",
+     "enum": [
+      "true"
+     ],
+     "help": "true: delete it although devices have a value (without it the answer counts them)"
+    }
+   ],
+   "examples": [
+    "neodesk device-fields delete 4 --confirm true --yes"
+   ]
+  },
+  {
+   "name": "device-fields order",
+   "summary": "Put the server's or an organization's device fields in a new order.",
+   "route": "PUT /api/device-fields/order",
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "ids",
+     "in": "body",
+     "type": "json",
+     "required": true,
+     "help": "every field ID of the scope once, in the new order: [3,1,2]"
+    },
+    {
+     "name": "org-id",
+     "field": "org_id",
+     "in": "body",
+     "type": "string",
+     "help": "the organization (left out: the server's fields)"
+    }
+   ]
+  },
+  {
+   "name": "device-fields values",
+   "summary": "List device field values of a selection of devices, or of the devices a filter keeps.",
+   "route": "GET /api/device-fields/values",
+   "permission": "device.view",
+   "flags": [
+    {
+     "name": "device",
+     "in": "query",
+     "type": "string",
+     "help": "a device ID; repeat for more (left out: every device you see)"
+    },
+    {
+     "name": "filter",
+     "field": "f",
+     "in": "query",
+     "type": "string",
+     "help": "key:operator:value with eq, contains, min, max, or key:empty and key:notempty; repeat to combine"
+    }
+   ],
+   "description": "Values of fields you don't see are left out, and a filter by such a field is refused like one by a key that doesn't exist. Numbers and dates compare as numbers and dates.",
+   "examples": [
+    "neodesk device-fields values --device 123456789",
+    "neodesk device-fields values --filter warranty:max:2027-01-31 --filter customer:eq:Acme --json"
+   ]
+  },
+  {
+   "name": "device-fields get",
+   "summary": "Show a device's fields and values.",
+   "route": "GET /api/devices/{device}/fields",
+   "args": [
+    {
+     "name": "device",
+     "help": "The device ID"
+    }
+   ],
+   "permission": "device.view",
+   "columns": [
+    "key",
+    "label",
+    "type",
+    "value",
+    "stored"
+   ]
+  },
+  {
+   "name": "device-fields set",
+   "summary": "Set or clear a device's field values.",
+   "route": "PUT /api/devices/{device}/fields",
+   "args": [
+    {
+     "name": "device",
+     "help": "The device ID"
+    }
+   ],
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "values",
+     "in": "body",
+     "type": "json",
+     "required": true,
+     "help": "{\"key\": value}; null or \"\" clears a value"
+    }
+   ],
+   "description": "Every value is checked first; one that doesn't fit its field changes nothing. Each change goes into the audit log with the old and the new value (a restricted field's only that it changed).",
+   "examples": [
+    "neodesk device-fields set 123456789 --values '{\"customer\":\"Acme\",\"warranty\":\"2027-03-31\"}'"
+   ]
+  },
+  {
+   "name": "device-fields bulk",
+   "summary": "Set or clear one field on many devices.",
+   "route": "POST /api/device-fields/bulk",
+   "permission": "device.fields_edit",
+   "flags": [
+    {
+     "name": "devices",
+     "in": "body",
+     "type": "list",
+     "required": true,
+     "help": "the device IDs, separated by commas or repeated"
+    },
+    {
+     "name": "key",
+     "in": "body",
+     "type": "string",
+     "required": true,
+     "help": "the field's key"
+    },
+    {
+     "name": "value",
+     "in": "body",
+     "type": "string",
+     "help": "the value (a choice field with several values: separated by ;)"
+    },
+    {
+     "name": "clear",
+     "in": "body",
+     "type": "bool",
+     "help": "clear the value instead"
+    }
+   ],
+   "description": "Devices outside the field's organization are skipped and listed.",
+   "examples": [
+    "neodesk device-fields bulk --devices 111,222,333 --key customer --value Acme"
+   ]
   }
  ],
  "excluded": [
