@@ -204,6 +204,10 @@ type Service struct {
 	mu      sync.Mutex
 	probeOK time.Time // when the storage last took a probe
 	locks   map[string]*sync.Mutex
+
+	// afterHoldCheck, when a test sets it, runs in EraseAccount between
+	// the hold check and the change
+	afterHoldCheck func()
 }
 
 // New returns the service. A key file that can't be read or made leaves
@@ -839,6 +843,11 @@ func escapeLike(s string) string {
 func (s *Service) Delete(ctx context.Context, r *Recording) error {
 	unlock := s.lock(r.ID)
 	defer unlock()
+	return s.deleteLocked(ctx, r)
+}
+
+// deleteLocked is Delete for a caller that holds the recording's lock.
+func (s *Service) deleteLocked(ctx context.Context, r *Recording) error {
 	cur, err := s.Get(ctx, r.ID)
 	if err != nil {
 		return err

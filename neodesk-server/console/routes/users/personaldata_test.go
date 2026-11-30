@@ -13,7 +13,9 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -419,4 +421,45 @@ func TestErasureStopsAtHeldRecordings(t *testing.T) {
 		exec(t, w.World, `UPDATE recording_recordings SET hold_ms = NULL WHERE id = 'aa11aa11aa11aa11'`)
 		expectHas(t, "after the hold", admin.Do("POST", "/api/users/5/erase", pdBody(pdPassword, "keep")), 200, `"success":true`)
 	})
+}
+
+// TestErasureRechecksHoldsAtTheErasure: a legal hold set on one of the
+// person's recordings after the checks of an erasure passed, before the
+// recordings are deleted or lose the account, stops the erasure with the
+// 409 and the list: the held recording keeps its media and its owner,
+// and the account and the audit log stay as they were.
+func TestErasureRechecksHoldsAtTheErasure(t *testing.T) {
+	for _, choice := range []string{"delete", "keep"} {
+		t.Run(choice, func(t *testing.T) {
+			storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+				w := newPDWorld(t, routetest.Options{DB: db})
+				recs := w.Server.Deps().Recordings
+				users.SetBeforeErase(func(r *http.Request) {
+					rec, err := recs.Get(r.Context(), "aa11aa11aa11aa11")
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, _, err := recs.Hold(r.Context(), rec, "Case 43", recordings.HoldBy{Name: "e2e_admin", ID: 1}); err != nil {
+						t.Fatal(err)
+					}
+				})
+				t.Cleanup(func() { users.SetBeforeErase(nil) })
+				got := w.As("admin").Do("POST", "/api/users/5/erase", pdBody(pdPassword, choice))
+				expectHas(t, "erasure", got, 409, `"code":"personal_data_held"`)
+				expectHas(t, "list", got, 409, `"held":[{"id":"aa11aa11aa11aa11","device_id":"900100001","device_name":"Front desk","started_ms":1700000000000,"reason":"Case 43","by":"e2e_admin"}]`)
+				if by := text(t, w.World, `SELECT COALESCE(CAST(user_id AS TEXT), '') || ' ' || username FROM recording_recordings WHERE id = 'aa11aa11aa11aa11'`); by != "5 e2e_operator" {
+					t.Errorf("the held recording lost its owner: %q", by)
+				}
+				if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM users WHERE id = 5`); n != "1" {
+					t.Error("the account was erased past a hold")
+				}
+				if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM access_tokens WHERE user_id = 5`); n != "1" {
+					t.Error("the refused erasure took the client sign-ins")
+				}
+				if n := text(t, w.World, `SELECT CAST(COUNT(*) AS TEXT) FROM audit_log WHERE action = 'user_erased'`); n != "0" {
+					t.Error("a refused erasure wrote user_erased")
+				}
+			})
+		})
+	}
 }

@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"path/filepath"
@@ -133,11 +134,17 @@ func (h *handlers) heldOf(ctx context.Context, list []*recordings.Recording) ([]
 		}
 		return held[i].ID < held[j].ID
 	})
+	return listHeld(held), nil
+}
+
+// listHeld is held recordings as the console lists them, in their order.
+func listHeld(held []*recordings.Recording) []heldRecording {
+	out := []heldRecording{}
 	for _, r := range held {
 		out = append(out, heldRecording{ID: r.ID, DeviceID: r.DeviceID, DeviceName: r.DeviceName, StartedMS: r.StartedMS,
 			Reason: r.HoldReason, By: r.HoldBy})
 	}
-	return out, nil
+	return out
 }
 
 // pdTarget is the account of the path and the caller's, with the
@@ -451,6 +458,10 @@ func (h *handlers) exportPersonalData(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(zipped)
 }
 
+// beforeErase, when a test sets it, runs after the checks of an erasure
+// and before the erasure itself.
+var beforeErase func(*http.Request)
+
 // erase answers POST /api/users/{id}/erase.
 func (h *handlers) erase(w http.ResponseWriter, r *http.Request) {
 	if byToken(r) {
@@ -477,7 +488,7 @@ func (h *handlers) erase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	recs, held, err := h.recordingsOf(ctx, t.person.ID)
+	_, held, err := h.recordingsOf(ctx, t.person.ID)
 	if err != nil {
 		h.serverError(w, r, "Erase account error:", err)
 		return
@@ -489,7 +500,16 @@ func (h *handlers) erase(w http.ResponseWriter, r *http.Request) {
 	if !h.proven(w, r, t.caller, body.Password, body.Code) {
 		return
 	}
-	out, err := h.eraseChecked(r, t, recs, choice)
+	if beforeErase != nil {
+		beforeErase(r)
+	}
+	out, err := h.eraseChecked(r, t, choice)
+	var heldErr *recordings.HeldError
+	if errors.As(err, &heldErr) {
+		// A hold came after the check above
+		answer(w, r, pdHeld.status, pdFailure{Error: pdHeld.text(r), Code: pdHeld.code, Held: listHeld(heldErr.Held)})
+		return
+	}
 	if err != nil {
 		h.serverError(w, r, "Erase account error:", err)
 		return
@@ -500,13 +520,30 @@ func (h *handlers) erase(w http.ResponseWriter, r *http.Request) {
 	}{true, out})
 }
 
-// eraseChecked erases an account the checks let go: its running sessions
-// end, what a delete takes goes, the recordings go or lose the name as
-// chosen, the records that stay lose the person (anonymise), and one
-// audit entry names who erased and the account's ID.
-func (h *handlers) eraseChecked(r *http.Request, t *pdTarget, recs []*recordings.Recording, choice string) (erased, error) {
+// eraseChecked erases an account the checks let go: the recordings go or
+// lose the name as chosen, its running sessions end, what a delete takes
+// goes, the records that stay lose the person (anonymise), and one audit
+// entry names who erased and the account's ID.
+//
+// The recordings come first, in one step with a second hold check
+// (recordings.Service.EraseAccount): a hold set since the check of the
+// route stops the erasure with *recordings.HeldError before anything
+// changed.
+func (h *handlers) eraseChecked(r *http.Request, t *pdTarget, choice string) (erased, error) {
 	ctx := r.Context()
 	p := t.person
+	var deleted, kept int64
+	if h.d.Recordings != nil {
+		n, err := h.d.Recordings.EraseAccount(ctx, p.ID, choice == recordingsDelete)
+		if err != nil {
+			return erased{}, err
+		}
+		if choice == recordingsDelete {
+			deleted = n
+		} else {
+			kept = n
+		}
+	}
 	if err := h.endSessions(r, p.ID, false); err != nil {
 		return erased{}, err
 	}
@@ -514,23 +551,6 @@ func (h *handlers) eraseChecked(r *http.Request, t *pdTarget, recs []*recordings
 	// organization memberships and unassigns the open tickets
 	if err := h.leftovers(r, t.user); err != nil {
 		return erased{}, err
-	}
-	var deleted, kept int64
-	if h.d.Recordings != nil {
-		if choice == recordingsDelete {
-			for _, rec := range recs {
-				if err := h.d.Recordings.Delete(ctx, rec); err != nil {
-					return erased{}, err
-				}
-				deleted++
-			}
-		} else {
-			n, err := h.d.Recordings.Unname(ctx, p.ID)
-			if err != nil {
-				return erased{}, err
-			}
-			kept = n
-		}
 	}
 	var out erased
 	var files []string
