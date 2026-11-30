@@ -10,6 +10,7 @@
 //	disk_usage        the fullest disk in percent, from an inventory
 //	idle_duration     seconds without input, from an activity report
 //	offline_duration  seconds since a device was last seen, from the sweep
+//	date_field_within a date field of the device, once a day (datefield.go)
 //	custom            never checked: it has nothing to compare
 //
 // The operators are gt, gte, lt, lte, eq and neq. A rule whose value is no
@@ -33,7 +34,8 @@
 //
 // Nothing in the package runs on its own. The routes call EvaluateRules
 // and EvaluateTelemetry (usually through EvaluateInBackground), and the
-// console's job registry calls Sweep once a minute when it is told to.
+// console's job registry calls Sweep once a minute when it is told to, and
+// RunDateFields checks the date field rules once a day.
 package alerts
 
 import (
@@ -46,6 +48,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
@@ -128,6 +131,15 @@ type Options struct {
 	// Gate decides what happens to an alert before it is written; nil
 	// sends every alert.
 	Gate Gate
+	// DeviceFields holds the date fields the date field rules watch
+	// (datefield.go); nil checks none.
+	DeviceFields *devicefields.Service
+	// DateFieldsEvery is how often RunDateFields looks whether the day
+	// has changed. Zero means DateFieldCheckEvery.
+	DateFieldsEvery time.Duration
+	// DateFieldsLease reports whether this instance checks the date field
+	// rules for the installation; nil always checks.
+	DateFieldsLease func() bool
 }
 
 // Gate decides what happens to an alert that is due.
@@ -208,6 +220,9 @@ func New(opts Options) *Engine {
 	}
 	if e.opts.SweepEvery <= 0 {
 		e.opts.SweepEvery = SweepInterval
+	}
+	if e.opts.DateFieldsEvery <= 0 {
+		e.opts.DateFieldsEvery = DateFieldCheckEvery
 	}
 	return e
 }

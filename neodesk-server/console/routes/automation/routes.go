@@ -145,6 +145,9 @@ func (h *handlers) rules(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		rules, err = withQuietHours(r.Context(), h.db, rules)
 	}
+	if err == nil {
+		rules, err = withFieldKeys(r.Context(), h, rules)
+	}
 	if err != nil {
 		h.serverError(w, r, "Rules list error", err)
 		return
@@ -162,10 +165,11 @@ type ruleCreated struct {
 // scope_device_id?, cooldown_secs?, notify_emails?, enabled?} and the
 // rule as it is stored.
 //
-// The name has to be a text that is not blank, the type one of six and
+// The name has to be a text that is not blank, the type one of seven and
 // the comparison, when given, one of six, and the fields of wrongType
 // have their type. A severity that is none of the three is "warning". A
-// rule is on unless enabled is false, 0, "0" or "false".
+// rule is on unless enabled is false, 0, "0" or "false". A rule of the
+// type date_field_within also takes condition_field (datefield.go).
 func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	get := func(key string) jsbind.Value { return jsbind.Of(body.Get(key)) }
@@ -175,8 +179,9 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	conditionType := get("condition_type")
-	if !oneOf(conditionTypes, conditionType) {
-		fail(w, r, http.StatusBadRequest, "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, custom")
+	dateRule := conditionType.IsString() && conditionType.Str() == alerts.RuleTypeDateField
+	if !oneOf(conditionTypes, conditionType) && !dateRule {
+		fail(w, r, http.StatusBadRequest, "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, date_field_within, custom")
 		return
 	}
 	op := get("condition_op")
@@ -186,6 +191,26 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 	}
 	if refused := wrongType(body); refused != "" {
 		fail(w, r, http.StatusBadRequest, refused)
+		return
+	}
+	var fieldKey string
+	if dateRule {
+		key, ok := fieldKeyOf(body)
+		if !ok {
+			failDate(w, r, refuseField)
+			return
+		}
+		if ref := h.checkDateField(r, key, true); ref != nil {
+			failDate(w, r, ref)
+			return
+		}
+		if days := get("condition_value"); !days.IsUndefined() && !days.IsNull() && !validDays(days) {
+			failDate(w, r, refuseDays)
+			return
+		}
+		fieldKey, op = key, jsbind.String("lte")
+	} else if field := get("condition_field"); !field.IsUndefined() && !field.IsNull() {
+		fail(w, r, http.StatusBadRequest, "Invalid condition_field")
 		return
 	}
 
@@ -211,9 +236,23 @@ func (h *handlers) createRule(w http.ResponseWriter, r *http.Request) {
 		Enabled:        !turnedOff(get("enabled")),
 		CreatedBy:      kit.User(r).Username,
 	})
+	if err == nil && dateRule {
+		id := int64(rule.number("id").ToNumber())
+		if err = alerts.SetRuleField(r.Context(), h.db, id, fieldKey); err != nil {
+			_ = deleteRule(r.Context(), h.db, rule.number("id"))
+		} else {
+			var rules []record
+			if rules, err = withFieldKeys(r.Context(), h, []record{*rule}); err == nil {
+				rule = &rules[0]
+			}
+		}
+	}
 	if err != nil {
 		h.serverError(w, r, "Rule create error", err)
 		return
+	}
+	if dateRule {
+		h.checkSoon(rule.text("id"))
 	}
 	_ = h.d.LogAction(r, "alert_rule_created", "Rule: "+name.Str())
 	h.log.Info("Alert rule created: " + name.Str())
@@ -236,7 +275,12 @@ func (h *handlers) rule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Rule not found")
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, rule)
+	rules, err := withFieldKeys(r.Context(), h, []record{*rule})
+	if err != nil {
+		h.serverError(w, r, "Rule get error", err)
+		return
+	}
+	kit.JSON(w, r, http.StatusOK, rules[0])
 }
 
 // updateRule answers PATCH rules/{id}: every member of the body that
@@ -245,7 +289,8 @@ func (h *handlers) rule(w http.ResponseWriter, r *http.Request) {
 // 300 seconds, as on a new rule. The name has to be a text that is not blank, the type, the
 // comparison and the severity one of theirs, the fields of wrongType have
 // their type, and condition_value is not null. enabled is read as on a
-// new rule: off for false, 0, "0" and "false".
+// new rule: off for false, 0, "0" and "false". A rule that is or becomes
+// of the type date_field_within is checked as datefield.go says.
 func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	id, ok := idOf(r)
 	if !ok {
@@ -276,7 +321,7 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Has("condition_type") {
 		conditionType := jsbind.Of(body.Get("condition_type"))
-		if !oneOf(conditionTypes, conditionType) {
+		if !oneOf(conditionTypes, conditionType) && !(conditionType.IsString() && conditionType.Str() == alerts.RuleTypeDateField) {
 			fail(w, r, http.StatusBadRequest, "Invalid condition_type")
 			return
 		}
@@ -303,6 +348,20 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Invalid condition_value")
 		return
 	}
+	date, ok := h.dateChange(w, r, rule, body)
+	if !ok {
+		return
+	}
+	if date.isDate && (body.Has("condition_op") || rule.text("condition_op") != "lte") {
+		// The comparison of a date field rule is always lte
+		kept := changes[:0]
+		for _, c := range changes {
+			if c.column != "condition_op" {
+				kept = append(kept, c)
+			}
+		}
+		changes = append(kept, change{"condition_op", jsbind.String("lte")})
+	}
 	for _, column := range []string{"condition_value", "severity", "scope_device_id", "cooldown_secs", "notify_emails"} {
 		if body.Has(column) {
 			value := jsbind.Of(body.Get(column))
@@ -316,9 +375,16 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if body.Has("enabled") {
 		changes = append(changes, change{"enabled", flag(h.db, !turnedOff(jsbind.Of(body.Get("enabled"))))})
 	}
-	if err := updateRule(r.Context(), h.db, rule.number("id"), changes); err != nil {
+	err = updateRule(r.Context(), h.db, rule.number("id"), changes)
+	if err == nil {
+		err = date.store(r.Context(), h)
+	}
+	if err != nil {
 		h.serverError(w, r, "Rule update error", err)
 		return
+	}
+	if date.isDate {
+		h.checkSoon(rule.text("id"))
 	}
 	h.log.Info("Rule #" + rule.text("id") + " updated")
 	kit.JSON(w, r, http.StatusOK, done{Success: true})

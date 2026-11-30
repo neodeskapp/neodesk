@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Datofelt"
   },
   "file_transfer": {
     "title": "Filoverføring",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Enheter etter {field}",
     "report_devices_title": "Enheter med feltene sine",
     "report_no_value": "Ingen verdi",
-    "err_too_many_columns": "En rapport kan vise opptil {count} feltkolonner."
+    "err_too_many_columns": "En rapport kan vise opptil {count} feltkolonner.",
+    "err_alert_field": "Velg et datofelt for regelen.",
+    "err_alert_days": "Skriv inn et helt antall dager fra 0 til {max}.",
+    "alert_field": "Datofelt",
+    "alert_field_pick": "Velg et datofelt",
+    "alert_field_hint": "Hver enhet varsler én gang når datoen kommer innenfor dagene nedenfor. En dato som allerede er passert, varsler også én gang.",
+    "alert_restricted_hint": "Et begrenset felt: varslene sier at datoen nærmer seg, og utelater datoen.",
+    "alert_days": "Dager før",
+    "alert_days_hint": "0 varsler på selve dagen, høyst {max}.",
+    "alert_days_unit": "dager",
+    "alert_checked": "Sjekkes én gang om dagen og rett etter at du lagrer regelen. Hver enhet varsler én gang per dato.",
+    "alert_no_fields": "Det finnes ingen datofelt du kan se ennå.",
+    "alert_fields_failed": "Datofeltene kunne ikke lastes inn."
   }
 }

@@ -496,7 +496,8 @@ func TestFailures(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		seedOne(t, db)
 		w := newWorld(t, db)
-		for _, statement := range []string{"DROP TABLE alert_history", "DROP TABLE alert_rules", "DROP TABLE remote_commands"} {
+		// The tables of the date field rules hang on alert_rules and go first
+		for _, statement := range []string{"DROP TABLE alert_history", "DROP TABLE device_field_alerts", "DROP TABLE alert_rule_fields", "DROP TABLE alert_rules", "DROP TABLE remote_commands"} {
 			if _, err := db.Exec(context.Background(), statement); err != nil {
 				t.Fatal(err)
 			}

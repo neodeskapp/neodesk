@@ -72,6 +72,7 @@ const rule: AlertRule = {
 	scope_device_id: null,
 	cooldown_secs: 300,
 	notify_emails: 'ops@x.de',
+	condition_field: null,
 	created_by: '',
 	created_at: ''
 };

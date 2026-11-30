@@ -106,7 +106,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, custom"
+     "error": "Invalid condition_type. Valid: cpu_usage, memory_usage, disk_usage, offline_duration, idle_duration, date_field_within, custom"
     }
    }
   }

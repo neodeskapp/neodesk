@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { AlertRule } from '../../../src/lib/api/automation.ts';
 import {
+	checkedWhenKey,
 	commandTone,
 	isAcknowledged,
 	labelFor,
@@ -25,6 +26,7 @@ const rule = (over: Partial<AlertRule> = {}): AlertRule => ({
 	scope_device_id: null,
 	cooldown_secs: 300,
 	notify_emails: '',
+	condition_field: null,
 	created_by: 'admin',
 	created_at: '',
 	...over
@@ -144,5 +146,50 @@ describe('display', () => {
 	test('long payloads are cut for the table', () => {
 		expect(truncate('a'.repeat(41))).toBe('a'.repeat(40) + '…');
 		expect(truncate('short')).toBe('short');
+	});
+});
+
+describe('date field rules', () => {
+	const base = {
+		...ruleValues(null),
+		name: 'Warranty',
+		condition_type: 'date_field_within',
+		condition_value: 30
+	};
+
+	test('need a date field and a whole number of days from 0 to 3650', () => {
+		expect(ruleBody({ ...base, condition_field: '' })).toEqual({ ok: false, field: 'condition_field' });
+		for (const days of [-1, 1.5, 3651, null])
+			expect(ruleBody({ ...base, condition_field: 'warranty_end', condition_value: days })).toEqual({
+				ok: false,
+				field: 'condition_value'
+			});
+		for (const days of [0, 3650])
+			expect(ruleBody({ ...base, condition_field: 'k', condition_value: days }).ok).toBe(true);
+	});
+
+	test('send the key and compare with lte, whatever the comparison field held', () => {
+		const check = ruleBody({ ...base, condition_field: 'warranty_end', condition_op: 'gt' });
+		expect(check.ok && check.body.condition_field).toBe('warranty_end');
+		expect(check.ok && check.body.condition_op).toBe('lte');
+		expect(check.ok && check.body.condition_value).toBe(30);
+	});
+
+	test('other rules send no key, an edited date rule shows its key', () => {
+		const cpu = ruleBody({
+			...ruleValues(null),
+			name: 'x',
+			condition_value: 80,
+			condition_field: 'warranty_end'
+		});
+		expect(cpu.ok && 'condition_field' in cpu.body).toBe(false);
+		const edited = ruleValues(rule({ condition_type: 'date_field_within', condition_field: 'lease_end' }));
+		expect(edited.condition_field).toBe('lease_end');
+		expect(ruleValues(rule()).condition_field).toBe('');
+	});
+
+	test('count in days and are checked once a day', () => {
+		expect(unitKey('date_field_within')).toBe('customfields.alert_days_unit');
+		expect(checkedWhenKey('date_field_within')?.key).toBe('customfields.alert_checked');
 	});
 });

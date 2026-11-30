@@ -1474,6 +1474,7 @@
            "disk_usage",
            "offline_duration",
            "idle_duration",
+           "date_field_within",
            "custom"
           ]
          },
@@ -1491,7 +1492,11 @@
          },
          "condition_value": {
           "type": "number",
-          "description": "0 when not given"
+          "description": "0 when not given; for date_field_within the days ahead, a whole number from 0 to 3650"
+         },
+         "condition_field": {
+          "type": "string",
+          "description": "For date_field_within only, and needed there: the key of a date field. The account must see every date field with the key (restricted ones need device.fields_restricted); a key it doesn't see is refused like one no field has, with the code device_field_alert_field"
          },
          "severity": {
           "type": "string",
@@ -1745,6 +1750,7 @@
            "disk_usage",
            "offline_duration",
            "idle_duration",
+           "date_field_within",
            "custom"
           ]
          },
@@ -1761,7 +1767,11 @@
          },
          "condition_value": {
           "type": "number",
-          "description": "Not null"
+          "description": "Not null; for date_field_within the days ahead, a whole number from 0 to 3650"
+         },
+         "condition_field": {
+          "type": "string",
+          "description": "For date_field_within only, and needed there: the key of a date field. The account must see every date field with the key (restricted ones need device.fields_restricted); a key it doesn't see is refused like one no field has, with the code device_field_alert_field"
          },
          "severity": {
           "type": "string",
@@ -100409,8 +100419,10 @@
        "disk_usage",
        "offline_duration",
        "idle_duration",
+       "date_field_within",
        "custom"
-      ]
+      ],
+      "description": "date_field_within watches a date field of the devices: condition_field names it, condition_value is the days ahead, and the comparison is lte"
      },
      "condition_op": {
       "type": "string",
@@ -100448,6 +100460,13 @@
      "notify_emails": {
       "type": "string",
       "description": "Addresses separated by commas that get the alert mail, \"\" for none"
+     },
+     "condition_field": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Only on rules of the type date_field_within: the key of the date field the rule watches, null when its field key is gone"
      },
      "created_by": {
       "type": [

@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "日付フィールド"
   },
   "file_transfer": {
     "title": "ファイル転送",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "{field} 別のデバイス",
     "report_devices_title": "デバイスとそのフィールド",
     "report_no_value": "値なし",
-    "err_too_many_columns": "レポートに表示できるフィールド列は {count} 個までです。"
+    "err_too_many_columns": "レポートに表示できるフィールド列は {count} 個までです。",
+    "err_alert_field": "ルールの日付フィールドを選んでください。",
+    "err_alert_days": "0〜{max} の整数で日数を入力してください。",
+    "alert_field": "日付フィールド",
+    "alert_field_pick": "日付フィールドを選択",
+    "alert_field_hint": "各デバイスは、日付が下の日数以内に入ったときに一度だけアラートを出します。すでに過ぎた日付も一度アラートを出します。",
+    "alert_restricted_hint": "制限付きフィールド: アラートは日付が近いことだけを伝え、日付そのものは載せません。",
+    "alert_days": "何日前",
+    "alert_days_hint": "0 は当日にアラートを出します。最大 {max}。",
+    "alert_days_unit": "日",
+    "alert_checked": "1 日に 1 回、およびルールの保存直後にチェックします。各デバイスは日付ごとに一度だけアラートを出します。",
+    "alert_no_fields": "表示できる日付フィールドはまだありません。",
+    "alert_fields_failed": "日付フィールドを読み込めませんでした。"
   }
 }

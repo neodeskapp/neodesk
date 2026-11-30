@@ -5043,7 +5043,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Datumveld"
   },
   "file_transfer": {
     "title": "Bestandsoverdracht",
@@ -13176,6 +13177,18 @@
     "report_groups_title": "Apparaten per {field}",
     "report_devices_title": "Apparaten met hun velden",
     "report_no_value": "Geen waarde",
-    "err_too_many_columns": "Een rapport kan maximaal {count} veldkolommen tonen."
+    "err_too_many_columns": "Een rapport kan maximaal {count} veldkolommen tonen.",
+    "err_alert_field": "Kies een datumveld voor de regel.",
+    "err_alert_days": "Voer een geheel aantal dagen in van 0 tot {max}.",
+    "alert_field": "Datumveld",
+    "alert_field_pick": "Kies een datumveld",
+    "alert_field_hint": "Elk apparaat geeft één keer een melding wanneer de datum binnen de dagen hieronder valt. Een datum die al voorbij is, geeft ook één keer een melding.",
+    "alert_restricted_hint": "Een beperkt veld: de meldingen zeggen dat de datum nadert en laten de datum weg.",
+    "alert_days": "Dagen vooraf",
+    "alert_days_hint": "0 meldt op de dag zelf, hoogstens {max}.",
+    "alert_days_unit": "dagen",
+    "alert_checked": "Wordt één keer per dag gecontroleerd en direct nadat je de regel opslaat. Elk apparaat meldt één keer per datum.",
+    "alert_no_fields": "Er zijn nog geen datumvelden die je kunt zien.",
+    "alert_fields_failed": "De datumvelden konden niet worden geladen."
   }
 }

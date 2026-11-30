@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Tarih alanı"
   },
   "file_transfer": {
     "title": "Dosya Aktarımı",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "{field} alanına göre cihazlar",
     "report_devices_title": "Alanlarıyla birlikte cihazlar",
     "report_no_value": "Değer yok",
-    "err_too_many_columns": "Bir rapor en fazla {count} alan sütunu gösterebilir."
+    "err_too_many_columns": "Bir rapor en fazla {count} alan sütunu gösterebilir.",
+    "err_alert_field": "Kural için bir tarih alanı seçin.",
+    "err_alert_days": "0 ile {max} arasında tam sayı olarak gün girin.",
+    "alert_field": "Tarih alanı",
+    "alert_field_pick": "Bir tarih alanı seçin",
+    "alert_field_hint": "Her cihaz, tarihi aşağıdaki gün sayısına girdiğinde bir kez uyarı verir. Geçmiş bir tarih de bir kez uyarı verir.",
+    "alert_restricted_hint": "Kısıtlı bir alan: uyarıları tarihin yaklaştığını söyler ama tarihi göstermez.",
+    "alert_days": "Kaç gün önce",
+    "alert_days_hint": "0 aynı gün uyarır, en fazla {max}.",
+    "alert_days_unit": "gün",
+    "alert_checked": "Günde bir kez ve kuralı kaydettikten hemen sonra kontrol edilir. Her cihaz her tarih için bir kez uyarır.",
+    "alert_no_fields": "Henüz görebileceğiniz bir tarih alanı yok.",
+    "alert_fields_failed": "Tarih alanları yüklenemedi."
   }
 }

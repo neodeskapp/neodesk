@@ -5064,7 +5064,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Champ de date"
   },
   "file_transfer": {
     "title": "Transfert de fichiers",
@@ -13180,6 +13181,18 @@
     "report_groups_title": "Appareils par {field}",
     "report_devices_title": "Appareils avec leurs champs",
     "report_no_value": "Aucune valeur",
-    "err_too_many_columns": "Un rapport peut afficher jusqu'à {count} colonnes de champs."
+    "err_too_many_columns": "Un rapport peut afficher jusqu'à {count} colonnes de champs.",
+    "err_alert_field": "Choisissez un champ de date pour la règle.",
+    "err_alert_days": "Saisissez un nombre entier de jours entre 0 et {max}.",
+    "alert_field": "Champ de date",
+    "alert_field_pick": "Choisir un champ de date",
+    "alert_field_hint": "Chaque appareil déclenche une alerte une fois quand sa date entre dans le nombre de jours ci-dessous. Une date déjà passée déclenche aussi une alerte une fois.",
+    "alert_restricted_hint": "Un champ restreint : ses alertes indiquent que la date approche, sans donner la date.",
+    "alert_days": "Jours avant",
+    "alert_days_hint": "0 déclenche l'alerte le jour même, {max} au maximum.",
+    "alert_days_unit": "jours",
+    "alert_checked": "Vérifiée une fois par jour, et juste après l'enregistrement de la règle. Chaque appareil déclenche une alerte une fois par date.",
+    "alert_no_fields": "Il n'y a encore aucun champ de date visible pour vous.",
+    "alert_fields_failed": "Impossible de charger les champs de date."
   }
 }

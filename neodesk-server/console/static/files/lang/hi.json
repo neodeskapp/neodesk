@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "तारीख फ़ील्ड"
   },
   "file_transfer": {
     "title": "दस्तावेज हस्तांतरण",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "{field} के अनुसार डिवाइस",
     "report_devices_title": "अपने फ़ील्ड के साथ डिवाइस",
     "report_no_value": "कोई मान नहीं",
-    "err_too_many_columns": "एक रिपोर्ट अधिकतम {count} फ़ील्ड कॉलम दिखा सकती है।"
+    "err_too_many_columns": "एक रिपोर्ट अधिकतम {count} फ़ील्ड कॉलम दिखा सकती है।",
+    "err_alert_field": "नियम के लिए कोई तारीख फ़ील्ड चुनें।",
+    "err_alert_days": "0 से {max} के बीच दिनों की पूर्ण संख्या डालें।",
+    "alert_field": "तारीख फ़ील्ड",
+    "alert_field_pick": "तारीख फ़ील्ड चुनें",
+    "alert_field_hint": "हर डिवाइस एक बार अलर्ट देता है जब उसकी तारीख नीचे दिए दिनों के भीतर आती है। बीत चुकी तारीख भी एक बार अलर्ट देती है।",
+    "alert_restricted_hint": "प्रतिबंधित फ़ील्ड: इसके अलर्ट बताते हैं कि तारीख पास है, पर तारीख नहीं दिखाते।",
+    "alert_days": "कितने दिन पहले",
+    "alert_days_hint": "0 उसी दिन अलर्ट देता है, अधिकतम {max}।",
+    "alert_days_unit": "दिन",
+    "alert_checked": "दिन में एक बार और नियम सहेजने के ठीक बाद जाँचा जाता है। हर डिवाइस हर तारीख के लिए एक बार अलर्ट देता है।",
+    "alert_no_fields": "अभी कोई ऐसा तारीख फ़ील्ड नहीं है जिसे आप देख सकें।",
+    "alert_fields_failed": "तारीख फ़ील्ड लोड नहीं हो सके।"
   }
 }

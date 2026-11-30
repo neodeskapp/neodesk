@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Поле дати"
   },
   "file_transfer": {
     "title": "Передача файлів",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Пристрої за полем {field}",
     "report_devices_title": "Пристрої з їхніми полями",
     "report_no_value": "Без значення",
-    "err_too_many_columns": "Звіт може показувати до {count} стовпців полів."
+    "err_too_many_columns": "Звіт може показувати до {count} стовпців полів.",
+    "err_alert_field": "Виберіть поле дати для правила.",
+    "err_alert_days": "Введіть ціле число днів від 0 до {max}.",
+    "alert_field": "Поле дати",
+    "alert_field_pick": "Виберіть поле дати",
+    "alert_field_hint": "Кожен пристрій сповіщає один раз, коли його дата потрапляє в кількість днів нижче. Дата, що вже минула, теж сповіщає один раз.",
+    "alert_restricted_hint": "Обмежене поле: його сповіщення кажуть, що дата наближається, але не показують дату.",
+    "alert_days": "Днів наперед",
+    "alert_days_hint": "0 сповіщає в сам день, щонайбільше {max}.",
+    "alert_days_unit": "днів",
+    "alert_checked": "Перевіряється раз на день і одразу після збереження правила. Кожен пристрій сповіщає один раз для кожної дати.",
+    "alert_no_fields": "Поки що немає полів дати, які ви можете бачити.",
+    "alert_fields_failed": "Не вдалося завантажити поля дати."
   }
 }

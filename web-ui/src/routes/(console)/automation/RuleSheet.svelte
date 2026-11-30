@@ -1,8 +1,11 @@
 <!--
   Create or edit an alert rule: name and description, what it watches
   (condition; comparison and threshold with its unit for every kind but
-  Custom; all devices or one), and the alert (severity, on or off). The
-  condition's help says when the server checks it; the device ID field
+  Custom; a date field and the days ahead for "Date field"; all devices
+  or one), and the alert (severity, on or off). The
+  condition's help says when the server checks it. The date fields are
+  loaded when that kind is first picked: the date fields the account sees
+  (GET /api/device-fields). The device ID field
   shows only for "One device". Enter in a field saves; refusals go on the
   field and in the status line.
 
@@ -28,10 +31,12 @@
 	import {
 		clearQuietHours,
 		createRule,
+		listDateFields,
 		pauseRule,
 		setQuietHours,
 		updateRule,
 		type AlertRule,
+		type DateField,
 		type QuietHoursBody
 	} from '#lib/api/automation.ts';
 	import { getRuleChannels, listChannels, setRuleChannels, type ChannelName } from '#lib/api/channels.ts';
@@ -55,6 +60,8 @@
 	import {
 		CONDITION_TYPES,
 		checkedWhenKey,
+		DATE_FIELD_TYPE,
+		MAX_DATE_FIELD_DAYS,
 		labelFor,
 		OPERATORS,
 		ruleBody,
@@ -90,6 +97,7 @@
 
 	const uid = $props.id();
 	const limitId = `${uid}-limit`;
+	const dateId = `${uid}-date`;
 	const deviceId = `${uid}-device`;
 
 	/* ── Quiet hours: saved after the rule ── */
@@ -187,12 +195,31 @@
 		return () => ctrl.abort();
 	});
 
+	/* ── Date fields: loaded the first time the kind is picked ── */
+
+	let dateFields = $state.raw<DateField[] | null>(null);
+	let dateFieldsError = $state('');
+	let dateFieldsAsked = false;
+
+	$effect(() => {
+		if (form.values.condition_type !== DATE_FIELD_TYPE || dateFieldsAsked) return;
+		dateFieldsAsked = true;
+		listDateFields()
+			.then((list) => (dateFields = list))
+			.catch((err: unknown) => {
+				dateFields = [];
+				dateFieldsError =
+					`${tf('customfields.alert_fields_failed', "The date fields couldn't be loaded.")} ${err instanceof Error ? err.message : ''}`.trim();
+			});
+	});
+
 	const form = createForm({
 		initial: untrack(() => ruleValues(rule)),
 		validate: (v) => {
 			const check = ruleBody(v);
 			const errors: {
 				name?: string;
+				condition_field?: string;
 				condition_value?: string;
 				scope_device_id?: string;
 				notify_emails?: string;
@@ -201,6 +228,14 @@
 				if (check.field === 'name') errors.name = t('automation.name_required');
 				else if (check.field === 'notify_emails')
 					errors.notify_emails = t('channels.rules.email_invalid', { address: check.address });
+				else if (check.field === 'condition_field')
+					errors.condition_field = tf('customfields.err_alert_field', 'Pick a date field for the rule.');
+				else if (v.condition_type === DATE_FIELD_TYPE)
+					errors.condition_value = tf(
+						'customfields.err_alert_days',
+						'Enter a whole number of days from 0 to {max}.',
+						{ max: MAX_DATE_FIELD_DAYS }
+					);
 				else errors.condition_value = t('automation.threshold_required');
 			}
 			if (oneDevice && !v.scope_device_id.trim())
@@ -270,6 +305,17 @@
 	});
 
 	const custom = $derived(form.values.condition_type === 'custom');
+	const dateRule = $derived(form.values.condition_type === DATE_FIELD_TYPE);
+	/** The date fields to pick from; a stored key the list lacks (deleted, or out of sight) stays as it is */
+	const dateOptions = $derived.by(() => {
+		const list = (dateFields ?? []).map((f) => ({ value: f.key, label: `${f.label} (${f.key})` }));
+		const key = form.values.condition_field;
+		if (key && !list.some((o) => o.value === key)) list.unshift({ value: key, label: key });
+		return [{ value: '', label: tf('customfields.alert_field_pick', 'Choose a date field') }, ...list];
+	});
+	const pickedRestricted = $derived(
+		!!dateFields?.find((f) => f.key === form.values.condition_field && f.restricted)
+	);
 	const checkedWhen = $derived(checkedWhenKey(form.values.condition_type));
 	const unit = $derived(unitKey(form.values.condition_type));
 
@@ -323,18 +369,55 @@
 					/>
 				{/snippet}
 			</Field>
-			<!-- A custom rule has no limit: comparison and threshold show for the other kinds only -->
-			<ShowWhen id={limitId} when={!custom}>
-				<Field label={t('automation.condition_op')} width="medium">
-					{#snippet children(f)}<Select
-							{...f}
-							options={opOptions}
-							bind:value={form.values.condition_op}
-						/>{/snippet}
-				</Field>
+			<!-- A date field rule watches one date field, picked from the fields the account sees -->
+			<ShowWhen id={dateId} when={dateRule}>
 				<Field
-					label={t('automation.condition_value')}
-					hint={t('automation.threshold_hint')}
+					label={tf('customfields.alert_field', 'Date field')}
+					hint={pickedRestricted
+						? tf(
+								'customfields.alert_restricted_hint',
+								'A restricted field: its alerts say that the date is near and leave the date out.'
+							)
+						: tf(
+								'customfields.alert_field_hint',
+								'Each device alerts once when its date comes within the days below. A date already past alerts once too.'
+							)}
+					error={form.errors.condition_field || dateFieldsError || undefined}
+					width="host"
+				>
+					{#snippet children(f)}
+						<Select
+							{...f}
+							options={dateOptions}
+							disabled={dateFields === null}
+							bind:value={form.values.condition_field}
+						/>
+					{/snippet}
+				</Field>
+				{#if dateFields !== null && dateFields.length === 0 && !dateFieldsError}
+					<p class="no-fields">
+						{tf('customfields.alert_no_fields', 'There are no date fields you can see yet.')}
+					</p>
+				{/if}
+			</ShowWhen>
+			<!-- A custom rule has no limit: comparison and threshold show for the other kinds only; a date field rule has days and no comparison -->
+			<ShowWhen id={limitId} when={!custom}>
+				{#if !dateRule}
+					<Field label={t('automation.condition_op')} width="medium">
+						{#snippet children(f)}<Select
+								{...f}
+								options={opOptions}
+								bind:value={form.values.condition_op}
+							/>{/snippet}
+					</Field>
+				{/if}
+				<Field
+					label={dateRule ? tf('customfields.alert_days', 'Days ahead') : t('automation.condition_value')}
+					hint={dateRule
+						? tf('customfields.alert_days_hint', '0 alerts on the day itself, at most {max}.', {
+								max: MAX_DATE_FIELD_DAYS
+							})
+						: t('automation.threshold_hint')}
 					error={form.errors.condition_value}
 				>
 					{#snippet children(f)}
@@ -344,7 +427,9 @@
 								describedby={[unit ? `${uid}-unit` : '', f.describedby].filter(Boolean).join(' ') ||
 									undefined}
 								type="number"
-								step="any"
+								step={dateRule ? 1 : 'any'}
+								min={dateRule ? 0 : undefined}
+								max={dateRule ? MAX_DATE_FIELD_DAYS : undefined}
 								width="short"
 								bind:value={form.values.condition_value}
 							/>
@@ -570,5 +655,10 @@
 	}
 	.quiet-times > :global(.form-group) {
 		margin: 0;
+	}
+	.no-fields {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
 	}
 </style>

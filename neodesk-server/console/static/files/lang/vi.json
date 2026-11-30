@@ -5049,7 +5049,8 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute."
+    "checked_offline": "Checked once a minute.",
+    "type_date_field_within": "Trường ngày"
   },
   "file_transfer": {
     "title": "Truyền tệp",
@@ -13182,6 +13183,18 @@
     "report_groups_title": "Thiết bị theo {field}",
     "report_devices_title": "Thiết bị cùng các trường",
     "report_no_value": "Không có giá trị",
-    "err_too_many_columns": "Một báo cáo có thể hiển thị tối đa {count} cột trường."
+    "err_too_many_columns": "Một báo cáo có thể hiển thị tối đa {count} cột trường.",
+    "err_alert_field": "Chọn một trường ngày cho quy tắc.",
+    "err_alert_days": "Nhập số ngày là số nguyên từ 0 đến {max}.",
+    "alert_field": "Trường ngày",
+    "alert_field_pick": "Chọn trường ngày",
+    "alert_field_hint": "Mỗi thiết bị cảnh báo một lần khi ngày của nó nằm trong số ngày bên dưới. Ngày đã qua cũng cảnh báo một lần.",
+    "alert_restricted_hint": "Trường hạn chế: cảnh báo cho biết ngày sắp đến nhưng không ghi ngày.",
+    "alert_days": "Số ngày trước",
+    "alert_days_hint": "0 cảnh báo đúng ngày đó, tối đa {max}.",
+    "alert_days_unit": "ngày",
+    "alert_checked": "Được kiểm tra mỗi ngày một lần và ngay sau khi bạn lưu quy tắc. Mỗi thiết bị cảnh báo một lần cho mỗi ngày.",
+    "alert_no_fields": "Chưa có trường ngày nào mà bạn có thể xem.",
+    "alert_fields_failed": "Không tải được các trường ngày."
   }
 }

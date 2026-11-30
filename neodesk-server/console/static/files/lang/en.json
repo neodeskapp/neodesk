@@ -5121,7 +5121,8 @@
         "checked_usage": "Checked with each usage report from a device.",
         "checked_disk": "Checked when a device sends its inventory.",
         "checked_idle": "Checked with each activity report from a device.",
-        "checked_offline": "Checked once a minute."
+        "checked_offline": "Checked once a minute.",
+        "type_date_field_within": "Date field"
     },
     "file_transfer": {
         "title": "File Transfer",
@@ -13176,6 +13177,18 @@
         "report_groups_title": "Devices by {field}",
         "report_devices_title": "Devices with their fields",
         "report_no_value": "No value",
-        "err_too_many_columns": "A report can show up to {count} field columns."
+        "err_too_many_columns": "A report can show up to {count} field columns.",
+        "err_alert_field": "Pick a date field for the rule.",
+        "err_alert_days": "Enter a whole number of days from 0 to {max}.",
+        "alert_field": "Date field",
+        "alert_field_pick": "Choose a date field",
+        "alert_field_hint": "Each device alerts once when its date comes within the days below. A date already past alerts once too.",
+        "alert_restricted_hint": "A restricted field: its alerts say that the date is near and leave the date out.",
+        "alert_days": "Days ahead",
+        "alert_days_hint": "0 alerts on the day itself, at most {max}.",
+        "alert_days_unit": "days",
+        "alert_checked": "Checked once a day, and right after you save the rule. Each device alerts once per date.",
+        "alert_no_fields": "There are no date fields you can see yet.",
+        "alert_fields_failed": "The date fields couldn't be loaded."
     }
 }
