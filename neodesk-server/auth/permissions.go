@@ -51,6 +51,11 @@ const (
 	// account with fewer rights, read-only. Only the super admins hold it
 	// unless a role is given it.
 	PermUserImpersonate = "user.impersonate"
+	// PermUserPersonalData is exporting everything the server keeps about
+	// one account as a file, and erasing the account with its personal
+	// data in the records that stay. Only the super admins hold it unless
+	// a role is given it.
+	PermUserPersonalData = "user.personal_data"
 
 	// Server configuration
 	PermServerConfig      = "server.config"      // read/write server_config
@@ -140,7 +145,7 @@ var AllPermissions = []string{
 	PermRemoteTargetView, PermRemoteTargetConnect, PermRemoteTargetEdit,
 	PermRemoteTargetDelete, PermRemoteTargetTest,
 	PermUserView, PermUserCreate, PermUserEdit, PermUserDelete,
-	PermUserSecurity, PermUserImpersonate,
+	PermUserSecurity, PermUserImpersonate, PermUserPersonalData,
 	PermServerConfig, PermServerKeys, PermServerAttestation,
 	PermOrgCreate, PermOrgEdit, PermOrgDelete, PermOrgManageUsers, PermOrgManageDevices,
 	PermAuditView, PermMetricsView, PermBlocklistEdit,

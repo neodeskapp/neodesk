@@ -156,6 +156,7 @@
        "user.delete",
        "user.security",
        "user.impersonate",
+       "user.personal_data",
        "server.config",
        "server.keys",
        "server.attestation",
@@ -360,6 +361,12 @@
          "permission": "user.view",
          "reason": "users_page"
         }
+       ],
+       "user.personal_data": [
+        {
+         "permission": "user.view",
+         "reason": "users_page"
+        }
        ]
       },
       "roles": [
@@ -430,6 +437,7 @@
          "user.delete",
          "user.edit",
          "user.impersonate",
+         "user.personal_data",
          "user.security",
          "user.view"
         ]
@@ -501,6 +509,7 @@
          "user.delete",
          "user.edit",
          "user.impersonate",
+         "user.personal_data",
          "user.security",
          "user.view"
         ]

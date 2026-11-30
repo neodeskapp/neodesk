@@ -83,6 +83,9 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// GET /api/panel/user-groups lets device.edit read
 	auth.PermUserCreate: {{auth.PermUserView, "users_page"}},
 	auth.PermUserDelete: {{auth.PermUserView, "users_page"}},
+	// users/personaldata.go: Export personal data and Erase account are
+	// in the account's menu on Users and on the user's page
+	auth.PermUserPersonalData: {{auth.PermUserView, "users_page"}},
 	// cdap/routes.go: cdap.terminal is checked in the command handler
 	// only, which sits behind RequirePermission("cdap.command")
 	auth.PermCDAPTerminal: {{auth.PermCDAPCommand, "cdap_terminal_command"}},

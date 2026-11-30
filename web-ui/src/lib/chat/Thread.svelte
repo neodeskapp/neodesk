@@ -18,6 +18,7 @@
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { formatDate } from '#lib/i18n/format.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { shownName } from '#lib/people/erased.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -215,7 +216,7 @@
 	function spoken(m: Message): string {
 		if (m.event) return eventText(m.event, t);
 		const body = m.text.trim() || m.attachments.map((a) => a.name).join(', ');
-		return body ? tf('chat.said', '{name}: {text}', { name: m.from.name || '?', text: body }) : '';
+		return body ? tf('chat.said', '{name}: {text}', { name: shownName(m.from.name) || '?', text: body }) : '';
 	}
 
 	async function showQuoted(id: string, ms = 1600) {

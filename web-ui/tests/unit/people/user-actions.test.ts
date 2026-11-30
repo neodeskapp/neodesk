@@ -145,6 +145,26 @@ describe('the actions on an account', () => {
 		expect(ids({ ...ADMIN, canTeamChat: false }, true)).not.toContain('message');
 	});
 
+	test('Export personal data and Erase account need user.personal_data, and erasing is never your own account', () => {
+		const pd = { ...ADMIN, canExportData: true, canErase: true };
+		expect(shape(userActionGroups(account(), pd, FACTS))).toEqual([
+			'account: edit copy_link export_data',
+			'access: orgs access sign_in_as',
+			'security: reset_password require_change require_2fa sessions',
+			'danger: disable delete erase'
+		]);
+		const own = shape(userActionGroups(account({ id: 1, role: 'super_admin' }), pd, FACTS));
+		expect(own[0]).toBe('account: edit copy_link export_data');
+		expect(own.join(' ')).not.toContain('erase');
+		// Without the permission neither shows
+		expect(shape(userActionGroups(account(), ADMIN, FACTS)).join(' ')).not.toMatch(/export_data|erase/);
+		// Nor on an account above your own
+		const global = { ...pd, meId: '4', myRole: 'global_admin' };
+		expect(shape(userActionGroups(account({ role: 'super_admin' }), global, FACTS)).join(' ')).not.toMatch(
+			/export_data|erase/
+		);
+	});
+
 	test('the list adds the way to the page first', () => {
 		expect(
 			userActionGroups(account(), VIEWER, { ...FACTS, withOpen: true })[0]!.actions.map((a) => a.id)

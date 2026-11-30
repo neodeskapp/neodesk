@@ -10180,6 +10180,65 @@
    "permission": "user.delete"
   },
   {
+   "name": "users personal-data",
+   "summary": "Show what exporting or erasing an account's personal data takes and what erasing removes.",
+   "route": "GET /api/users/{id}/personal-data",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "permission": "user.personal_data",
+   "description": "The answer says whether the export and the erasure are allowed (and why not), what they ask of you, what erasing changes as counts, and the recordings under legal hold that stop the erasure."
+  },
+  {
+   "name": "users export-personal-data",
+   "summary": "Export everything the server stores about an account as a zip (needs the console).",
+   "route": "POST /api/users/{id}/personal-data/export",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "permission": "user.personal_data",
+   "description": "The server refuses API tokens here: exporting and erasing personal data need a person in the console who confirms with their own password (and two-factor code), as Sign in as does. Run it to see that answer; do it in the console from the account's menu on Users.",
+   "examples": [
+    "neodesk users export-personal-data 7 --output anna.zip"
+   ]
+  },
+  {
+   "name": "users erase",
+   "summary": "Erase an account and its personal data in the records that stay (needs the console).",
+   "route": "POST /api/users/{id}/erase",
+   "args": [
+    {
+     "name": "id",
+     "help": "The account ID (see users list)"
+    }
+   ],
+   "flags": [
+    {
+     "name": "recordings",
+     "in": "body",
+     "type": "string",
+     "help": "delete: the recordings of the sessions it ran go; keep: they stay without the name",
+     "required": true,
+     "enum": [
+      "delete",
+      "keep"
+     ]
+    }
+   ],
+   "permission": "user.personal_data",
+   "destructive": true,
+   "description": "The server refuses API tokens here: exporting and erasing personal data need a person in the console who confirms with their own password (and two-factor code), as Sign in as does. Run it to see that answer; do it in the console from the account's menu on Users.",
+   "examples": [
+    "neodesk users erase 7 --recordings keep --yes"
+   ]
+  },
+  {
    "name": "users import",
    "summary": "Make accounts from a CSV file.",
    "route": "POST /api/users/import",

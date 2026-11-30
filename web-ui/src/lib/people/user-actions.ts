@@ -38,7 +38,9 @@ export type UserActionId =
 	| 'sessions'
 	| 'withdraw_invite'
 	| 'disable'
-	| 'delete';
+	| 'delete'
+	| 'export_data'
+	| 'erase';
 
 export interface UserAction {
 	id: UserActionId;
@@ -72,6 +74,10 @@ export interface ActionRights {
 	canViewAs: boolean;
 	/** The person may use Team chat (chat.team) */
 	canTeamChat: boolean;
+	/** Export personal data (user.personal_data; mayExportData) */
+	canExportData?: boolean;
+	/** Erase account (user.personal_data and Users at write; mayErase) */
+	canErase?: boolean;
 }
 
 /** What the place knows about the account besides the list's fields */
@@ -94,6 +100,16 @@ export interface ActionFacts {
  */
 export function mayViewAs(): boolean {
 	return can('user.impersonate') && sectionWritable();
+}
+
+/** Export personal data: user.personal_data; the server decides per account */
+export function mayExportData(): boolean {
+	return can('user.personal_data');
+}
+
+/** Erase account: user.personal_data and the Users section at write, as the server asks */
+export function mayErase(): boolean {
+	return can('user.personal_data') && sectionWritable();
 }
 
 const A = (
@@ -143,6 +159,8 @@ export function userActionGroups(
 	if (r.canTeamChat && f.teamChat && !self && !u.disabled)
 		account.push(A('message', 'act-message', 'chat', 'users.send_message'));
 	account.push(A('copy_link', 'act-copy-link', ICONS.link, 'users.copy_sign_in_link'));
+	if (r.canExportData && changeable)
+		account.push(A('export_data', 'act-export-data', ICONS.download, 'personal_data.export_menu'));
 
 	const access: UserAction[] = [
 		A('orgs', 'act-orgs', ICONS.organization, 'users.organizations_menu'),
@@ -185,6 +203,8 @@ export function userActionGroups(
 	if (disableable && !u.disabled)
 		danger.push(A('disable', 'act-disable', ICONS.disable, 'users.disable_menu_ask'));
 	if (deletable) danger.push(A('delete', 'act-delete', ICONS.delete, 'users.delete_menu', true));
+	if (r.canErase && changeable && !self)
+		danger.push(A('erase', 'act-erase', ICONS.delete, 'personal_data.erase_menu', true));
 
 	const groups: UserActionGroup[] = [
 		{ id: 'account', cls: 'group-account', label: 'users.menu_group_account', actions: account },

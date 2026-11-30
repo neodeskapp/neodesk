@@ -109,6 +109,7 @@
        "user.delete",
        "user.edit",
        "user.impersonate",
+       "user.personal_data",
        "user.security",
        "user.view"
       ],
