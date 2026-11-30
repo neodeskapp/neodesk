@@ -8,11 +8,15 @@
 <script lang="ts">
 	import { t, has } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { customRole, customRoleFallback } from '#lib/state/custom-roles.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 
 	const role = $derived(session.user?.role ?? '');
-	const roleLabel = $derived(has(`users.role_${role}`) ? t(`users.role_${role}`) : role.replace(/_/g, ' '));
+	const roleLabel = $derived(
+		customRole(role)?.label ??
+			(has(`users.role_${role}`) ? t(`users.role_${role}`) : customRoleFallback(role).replace(/_/g, ' '))
+	);
 	// The sentence with the name in bold, wherever the language puts it
 	const parts = $derived(t('errors.signed_in_as', { user: '\u0001', role: roleLabel }).split('\u0001'));
 </script>

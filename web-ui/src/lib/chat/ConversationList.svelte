@@ -15,6 +15,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { roleLabel } from '#lib/people/users.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -469,7 +470,7 @@
 									</span>
 									<span class="row-meta">
 										{#if person}<span>{t(`chat.presence_${status(person)}`)}</span><span
-												>{t(`users.role_${person.role}`)}</span
+												>{roleLabel(person.role, t)}</span
 											>{:else}<span>{t('chat.member_count', { count: c.people.length })}</span>{/if}
 									</span>
 								</span>
@@ -500,8 +501,7 @@
 								<span class="row-main">
 									<span class="row-top"><span class="row-name">{p.name}</span></span>
 									<span class="row-meta"
-										><span>{t(`chat.presence_${status(p)}`)}</span><span>{t(`users.role_${p.role}`)}</span
-										></span
+										><span>{t(`chat.presence_${status(p)}`)}</span><span>{roleLabel(p.role, t)}</span></span
 									>
 								</span>
 							</button>

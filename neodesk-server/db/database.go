@@ -951,6 +951,9 @@ type Database interface {
 	DeleteRolePermission(role, permission string) error
 	HasRolePermission(role, permission string) (bool, error)
 
+	// Custom roles (custom_roles, their permissions in role_permissions)
+	CustomRoleStore
+
 	// Org-scoped device queries (RBAC Phase 52 — data scoping)
 	ListPeersForOrg(orgID string, includeDeleted bool) ([]*Peer, error)
 	ListPeersForOrgPaginated(orgID string, includeDeleted bool, limit, offset int) ([]*Peer, int, error)

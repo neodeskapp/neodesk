@@ -68,6 +68,7 @@
 	import { runUserAction } from '#lib/people/run-user-action.ts';
 	import { mayViewAs, userActionGroups, type UserActionId } from '#lib/people/user-actions.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
+	import { customRoles, loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import { takeIntent } from '#lib/shell/intent.svelte.ts';
 	import {
 		assignableRoles,
@@ -76,7 +77,7 @@
 		groupNote,
 		providerOf,
 		roleLabel as labelOfRole,
-		ROLE_ORDER,
+		roleOrder,
 		scopeText,
 		signInStates,
 		twoFactorStatus
@@ -250,6 +251,8 @@
 			void loadUsers();
 			void loadGroups();
 			void loadInvites();
+			// Custom roles by their label in the list, the filter and the sheets
+			void loadCustomRoles();
 		});
 		// Others add and change accounts: the list loads again every 30 s while on screen
 		const stop = reloadWhileShown(() => Promise.all([loadUsers(), loadGroups(), loadInvites()]));
@@ -346,10 +349,12 @@
 	/* Filter choices: roles and sign-in methods the list has (and the one chosen) */
 	const roleOptions = $derived([
 		{ value: '', label: t('users.filter_role_any') },
-		...ROLE_ORDER.filter((r) => r === view.role || users.some((u) => u.role === r)).map((r) => ({
-			value: r as string,
-			label: roleLabel(r)
-		}))
+		...roleOrder()
+			.filter((r) => r === view.role || users.some((u) => u.role === r))
+			.map((r) => ({
+				value: r as string,
+				label: roleLabel(r)
+			}))
 	]);
 	const orgOptions = $derived([
 		{ value: '', label: t('users.filter_org_any') },
@@ -995,6 +1000,15 @@
 								<div>
 									<dt>{roleLabel(r)}</dt>
 									<dd>{t(`users.role_desc_${r}`)}</dd>
+								</div>
+							{/each}
+							{#each customRoles.list as r (r.name)}
+								<div>
+									<dt>{r.label}</dt>
+									<dd>
+										{r.description ||
+											tf('users.role_desc_custom', 'A role made under Roles and permissions.')}
+									</dd>
 								</div>
 							{/each}
 						</dl>

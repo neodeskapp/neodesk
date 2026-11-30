@@ -388,6 +388,10 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	if err := database.EnsureClientSessionsSchema(); err != nil {
 		logging.Fatalf("Failed to ensure client_sessions schema: %v", err)
 	}
+	// The role checks know the custom roles from here on
+	if err := db.LoadCustomRoles(database); err != nil {
+		log.Printf("[roles] Reading the custom roles failed: %v", err)
+	}
 
 	// Load or generate Ed25519 keypair. A key pair that was there before
 	// this start marks an install that ran before (or a RustDesk server's
@@ -633,6 +637,9 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	// Context for graceful shutdown
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	// Custom roles made or deleted on another cluster node, or by this
+	// process, reach the role checks within a few seconds
+	db.SyncCustomRoles(ctx, database, db.CustomRoleSyncInterval)
 	// The console asks for a restart after a confirmed restart, an update
 	// or a restore, when a supervisor starts the process again (DECISIONS
 	// A30).

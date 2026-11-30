@@ -2,11 +2,13 @@
  * Roles and permission overrides (routes/permissions.routes.js, a proxy to
  * the Go server's /api/roles and /api/role-permissions). Reading roles needs
  * user.view, reading overrides server.config; changing them needs a super
- * admin (commit 024540ff).
+ * admin (commit 024540ff). Custom roles (console/routes/permissions/custom.go)
+ * are made, renamed and deleted here too, by super admins.
  */
 
 import * as v from 'valibot';
-import { api, Ok, wrapped } from './client.ts';
+import { setCustomRoles } from '#lib/state/custom-roles.svelte.ts';
+import { api, ApiError, Ok, wrapped } from './client.ts';
 
 const Strings = v.pipe(
 	v.optional(v.nullable(v.array(v.string())), null),
@@ -27,12 +29,25 @@ export const RoleInfo = v.looseObject({
 		v.optional(v.nullable(v.boolean()), false),
 		v.transform((b) => !!b)
 	),
-	/** The role's defaults */
+	/** The role's defaults; what a custom role has, since it has no defaults */
 	permissions: Strings,
 	/** Permissions the code fixes for the role, each with the rule's name: a tick there has no effect */
 	fixed: v.pipe(
 		v.optional(v.nullable(v.record(v.string(), v.string())), null),
 		v.transform((f) => f ?? {})
+	),
+	/** A role a super admin made: its label and description are what the console shows */
+	custom: v.pipe(
+		v.optional(v.nullable(v.boolean()), false),
+		v.transform((b) => !!b)
+	),
+	label: v.pipe(
+		v.optional(v.nullable(v.string()), ''),
+		v.transform((s) => s ?? '')
+	),
+	description: v.pipe(
+		v.optional(v.nullable(v.string()), ''),
+		v.transform((s) => s ?? '')
 	)
 });
 export type RoleInfo = v.InferOutput<typeof RoleInfo>;
@@ -61,7 +76,10 @@ export async function listRoles(
 		'/api/panel/roles',
 		{ signal }
 	);
-	return { roles: out.roles ?? [], all: out.all_permissions, requires: out.requires };
+	const roles = out.roles ?? [];
+	// Every role list of the console names custom roles by label
+	setCustomRoles(roles);
+	return { roles, all: out.all_permissions, requires: out.requires };
 }
 
 /** What the role has now: defaults with the overrides applied */
@@ -141,4 +159,87 @@ export async function saveRoleChanges(
 		previous: out.previous.map((c) => ({ permission: c.permission, granted: c.granted })),
 		permissions: out.permissions
 	};
+}
+
+/* ── Custom roles ── */
+
+/** A custom role as the role routes answer it */
+const CustomRoleAnswer = v.looseObject({
+	name: v.string(),
+	label: v.string(),
+	description: v.pipe(
+		v.optional(v.nullable(v.string()), ''),
+		v.transform((s) => s ?? '')
+	),
+	permissions: Strings,
+	signed_out: v.pipe(
+		v.optional(v.nullable(v.number()), 0),
+		v.transform((n) => n ?? 0)
+	)
+});
+export type CustomRoleAnswer = v.InferOutput<typeof CustomRoleAnswer>;
+
+/** What still names a custom role; settings are "ldap", "oidc", "saml" (with SCIM) and "passkeys" */
+export const RoleUses = v.looseObject({
+	accounts: v.pipe(
+		v.optional(v.nullable(v.number()), 0),
+		v.transform((n) => n ?? 0)
+	),
+	api_keys: v.pipe(
+		v.optional(v.nullable(v.number()), 0),
+		v.transform((n) => n ?? 0)
+	),
+	settings: Strings,
+	in_use: v.pipe(
+		v.optional(v.nullable(v.boolean()), false),
+		v.transform((b) => !!b)
+	)
+});
+export type RoleUses = v.InferOutput<typeof RoleUses>;
+
+/**
+ * Make a custom role: with the permissions given, or with what copyFrom
+ * (any role) has now. The server answers 409 role_label_taken or
+ * role_limit, and 403 permission_not_held. Needs a super admin
+ */
+export function createRole(body: {
+	label: string;
+	description?: string;
+	permissions?: string[];
+	copyFrom?: string;
+}): Promise<CustomRoleAnswer> {
+	const { copyFrom, ...rest } = body;
+	return api(wrapped(CustomRoleAnswer), '/api/panel/roles', {
+		method: 'POST',
+		body: copyFrom ? { label: rest.label, description: rest.description, copy_from: copyFrom } : rest
+	});
+}
+
+/** Rename a custom role or change its description; signed_out counts the accounts signed out. Needs a super admin */
+export function updateRole(
+	name: string,
+	body: { label?: string; description?: string; permissions?: string[] }
+): Promise<CustomRoleAnswer> {
+	return api(wrapped(CustomRoleAnswer), `/api/panel/roles/${encodeURIComponent(name)}`, {
+		method: 'PATCH',
+		body
+	});
+}
+
+/** Delete a custom role. One still in use answers 409 role_in_use (roleInUse reads what uses it). Needs a super admin */
+export function deleteRole(name: string) {
+	return api(Ok, `/api/panel/roles/${encodeURIComponent(name)}`, { method: 'DELETE' });
+}
+
+/** What still names a custom role. Needs a super admin */
+export function roleUses(name: string, signal?: AbortSignal): Promise<RoleUses> {
+	return api(wrapped(RoleUses), `/api/panel/roles/${encodeURIComponent(name)}/uses`, { signal });
+}
+
+/** What uses the role, when a delete was refused because the role is in use; null for any other error */
+export function roleInUse(err: unknown): RoleUses | null {
+	if (!(err instanceof ApiError) || err.code !== 'role_in_use') return null;
+	const uses = (err.data as { uses?: unknown } | null)?.uses;
+	const parsed = v.safeParse(RoleUses, uses ?? {});
+	return parsed.success ? parsed.output : null;
 }

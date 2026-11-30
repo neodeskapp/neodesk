@@ -6,6 +6,14 @@
  */
 
 import type { ConsoleUser, EffectiveScope, UserOrg } from '#lib/api/users.ts';
+import {
+	customRole,
+	customRoleFallback,
+	customRoles,
+	isCustomRoleName,
+	type CustomRoleRef
+} from '#lib/state/custom-roles.svelte.ts';
+import { session } from '#lib/state/session.svelte.ts';
 
 /**
  * Roles in the order the picker shows them. "admin" is the older name of
@@ -33,11 +41,42 @@ export const DESCRIBED_ROLES = [
 	'pro'
 ] as const;
 
-/** A role's label in the language, else its name as it is (a role the console doesn't know) */
+/**
+ * A role's label: a custom role's label as its maker named it, a built-in
+ * role's in the language, else its name as it is (a role the console
+ * doesn't know; a custom role it can't list reads as its word).
+ */
 export function roleLabel(role: string, t: (key: string) => string): string {
+	const custom = customRole(role);
+	if (custom) return custom.label;
 	const key = `users.role_${role}`;
 	const text = t(key);
-	return text === key ? role : text;
+	return text === key ? customRoleFallback(role) : text;
+}
+
+/**
+ * A role's label for a heading or the account menu: as roleLabel, but a
+ * role the console doesn't know reads as words ("help_desk" as "Help desk")
+ */
+export function roleTitle(role: string, t: (key: string) => string): string {
+	const label = roleLabel(role, t);
+	if (label !== role) return label;
+	const words = role.replace(/_/g, ' ');
+	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A role's sentence: a custom role's description, a built-in role's in the language, '' without one */
+export function roleDescription(role: string, t: (key: string) => string): string {
+	const custom = customRole(role);
+	if (custom) return custom.description;
+	const key = `users.role_desc_${role}`;
+	const text = t(key);
+	return text === key ? '' : text;
+}
+
+/** The built-in roles in the order of the pickers, then the custom roles (by label, as the server lists them) */
+export function roleOrder(custom: readonly CustomRoleRef[] = customRoles.list): string[] {
+	return [...ROLE_ORDER, ...custom.map((r) => r.name)];
 }
 
 const SUPER_ROLES = new Set(['super_admin', 'admin']);
@@ -46,10 +85,28 @@ export function isSuperRole(role: string | null | undefined): boolean {
 	return SUPER_ROLES.has(String(role ?? ''));
 }
 
-/** Roles the signed-in person may give (canAssignUserRole in routes/users.routes.js) */
-export function assignableRoles(myRole: string | null | undefined): string[] {
-	if (isSuperRole(myRole)) return [...ROLE_ORDER];
-	if (myRole === 'global_admin') return ['viewer', 'guest_issuer', 'operator', 'pro'];
+/**
+ * Roles the signed-in person may give (auth.CanAssignRole and MayGiveRole
+ * on the server): super admins every role, global admins four built-in
+ * ones and the custom roles that have no permission they lack (held, the
+ * permissions of the signed-in account).
+ */
+export function assignableRoles(
+	myRole: string | null | undefined,
+	custom: readonly CustomRoleRef[] = customRoles.list,
+	held: readonly string[] = session.permissions
+): string[] {
+	if (isSuperRole(myRole)) return roleOrder(custom);
+	if (myRole === 'global_admin') {
+		const mine = new Set(held);
+		return [
+			'viewer',
+			'guest_issuer',
+			'operator',
+			'pro',
+			...custom.filter((r) => r.permissions.every((p) => mine.has(p))).map((r) => r.name)
+		];
+	}
 	return [];
 }
 
@@ -90,10 +147,15 @@ export function roleChoices(
 	const allowed = new Set(assignableRoles(myRole));
 	const current = user ? user.role : 'viewer';
 	const locked = !!user && providerOf(user) === 'ldap';
-	return ROLE_ORDER.filter((r) => allowed.has(r) || r === current).map((role) => ({
-		role,
-		disabled: locked || !allowed.has(role)
-	}));
+	const order = roleOrder();
+	// A custom role the console can't list stays visible as the account's role
+	if (isCustomRoleName(current) && !order.includes(current)) order.push(current);
+	return order
+		.filter((r) => allowed.has(r) || r === current)
+		.map((role) => ({
+			role,
+			disabled: locked || !allowed.has(role)
+		}));
 }
 
 export function providerOf(user: Pick<ConsoleUser, 'auth_provider'>): string {

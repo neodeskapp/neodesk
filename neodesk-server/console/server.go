@@ -349,13 +349,14 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	api := goapi.New(opts.API, goapi.WithHost(cfg.APIHost), goapi.WithEventBus(opts.Events), goapi.WithActor(accountName), goapi.WithToken(tokenName))
 
 	s.deps = &kit.Deps{
-		Router:   s.router,
-		Early:    s.early,
-		Config:   cfg,
-		Store:    opts.Store,
-		Sessions: sessions,
-		CSRF:     protector,
-		Access:   access.New(opts.Store, access.NewDBRoleSource(opts.Roles), access.Options{DeviceScopeDefault: cfg.DeviceScopeDefault}),
+		Router:      s.router,
+		Early:       s.early,
+		Config:      cfg,
+		Store:       opts.Store,
+		Sessions:    sessions,
+		CSRF:        protector,
+		Access:      access.New(opts.Store, access.NewDBRoleSource(opts.Roles), access.Options{DeviceScopeDefault: cfg.DeviceScopeDefault}),
+		CustomRoles: customRoleStore(opts.Roles),
 		Limits: limits.NewSet(limits.Options{
 			ClientIP: cfg.TrustProxy.ClientIP,
 			UserKey:  userKey,
@@ -992,4 +993,13 @@ func kvOrMemory(kv cluster.KV) cluster.KV {
 		return cluster.NewMemKV()
 	}
 	return kv
+}
+
+// customRoleStore is the server's database as the keeper of the custom
+// roles, nil when the role store is none (a test without the database).
+func customRoleStore(roles access.OverrideStore) db.CustomRoleStore {
+	if store, ok := roles.(db.CustomRoleStore); ok {
+		return store
+	}
+	return nil
 }

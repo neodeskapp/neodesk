@@ -9,6 +9,7 @@
 -->
 <script lang="ts">
 	import { has, t } from '#lib/i18n/i18n.svelte.ts';
+	import { customRole, customRoleFallback } from '#lib/state/custom-roles.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CodeBlock from '#lib/ui/CodeBlock.svelte';
 
@@ -44,8 +45,10 @@
 	const text = $derived(routeMessage || t(`errors.${kind}_message`));
 	const roleLabel = $derived.by(() => {
 		if (!user) return '';
+		const custom = customRole(user.role);
+		if (custom) return custom.label;
 		const key = `users.role_${user.role}`;
-		return has(key) ? t(key) : user.role.replace(/_/g, ' ');
+		return has(key) ? t(key) : customRoleFallback(user.role).replace(/_/g, ' ');
 	});
 	/** "You are signed in as {user} with the role {role}.", the name in bold */
 	const signedInParts = $derived.by(() => {

@@ -1311,16 +1311,11 @@ func (s *Server) handleListAPIKeys(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
-// keyRoles are the roles an API key can be given.
-var keyRoles = []string{
-	auth.RoleSuperAdmin, auth.RoleAdmin, auth.RoleServerAdmin, auth.RoleGlobalAdmin,
-	auth.RoleOperator, auth.RoleViewer, auth.RolePro, auth.RoleGuestIssuer,
-}
-
 // givesSomeRole reports whether a caller of role may give at least one
-// role (auth.CanAssignRole).
+// role (auth.CanAssignRole). An API key can be given every role an account
+// can, the custom roles included.
 func givesSomeRole(role string) bool {
-	for _, target := range keyRoles {
+	for _, target := range auth.AssignableRoles() {
 		if auth.CanAssignRole(role, target) {
 			return true
 		}

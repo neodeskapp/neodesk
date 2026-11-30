@@ -59,7 +59,9 @@ export const Bootstrap = v.object({
 		/* The account's accessibility settings, null when it never saved any (older servers send none) */
 		accessibility: v.optional(v.nullable(v.looseObject({}))),
 		/** First and last name, else the username (older servers send none) */
-		displayName: v.optional(v.string())
+		displayName: v.optional(v.string()),
+		/** A custom role's name in the console (older servers and built-in roles send none) */
+		roleLabel: v.optional(v.string())
 	}),
 	permissions: v.array(v.string()),
 	/* Older servers send none */

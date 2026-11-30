@@ -310,6 +310,10 @@
       },
       {
        "count": 0,
+       "name": "custom_roles"
+      },
+      {
+       "count": 0,
        "name": "device_connection_mode_commands"
       },
       {

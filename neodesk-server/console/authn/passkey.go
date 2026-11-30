@@ -158,13 +158,13 @@ func ParsePasskeyRoles(value string) []string {
 }
 
 // PasskeyRoleChoice reports whether a role may be named in the list: the
-// console's roles that sign in to it.
+// console's roles that sign in to it, the custom roles included.
 func PasskeyRoleChoice(role string) bool {
 	switch role {
 	case auth.RoleSuperAdmin, auth.RoleServerAdmin, auth.RoleGlobalAdmin, auth.RoleOperator, auth.RoleViewer, auth.RoleGuestIssuer:
 		return true
 	}
-	return false
+	return auth.IsCustomRole(role)
 }
 
 // PasskeyRequiredRoles returns the roles that must sign in with a passkey.

@@ -2,6 +2,7 @@ package console
 
 import (
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"net/http"
 	"time"
 
@@ -65,6 +66,9 @@ type bootstrapUser struct {
 	// DisplayName is first and last name, else the username: the name
 	// the account menu shows.
 	DisplayName string `json:"displayName"`
+	// RoleLabel is a custom role's name in the console, left out for a
+	// built-in role: accounts that may not list the roles show it.
+	RoleLabel string `json:"roleLabel,omitempty"`
 }
 
 type bootstrapLang struct {
@@ -109,6 +113,7 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 			Username:      user.Username,
 			DisplayName:   people.NameOf(ctx, h.d.Store, user.ID, user.Username),
 			Role:          user.Role,
+			RoleLabel:     customRoleLabel(user.Role),
 			AvatarVersion: h.d.Avatars.GetAvatarVersion(ctx, kit.UserID(r)),
 		},
 		Permissions:   c.GrantedConsolePermissions(),
@@ -187,4 +192,12 @@ func languageList(bundle *i18n.Bundle) ([]*i18n.Object, error) {
 		out = append(out, l)
 	}
 	return out, nil
+}
+
+// customRoleLabel is the label of a custom role, "" for any other role.
+func customRoleLabel(role string) string {
+	if custom, ok := auth.LookupCustomRole(role); ok {
+		return custom.Label
+	}
+	return ""
 }

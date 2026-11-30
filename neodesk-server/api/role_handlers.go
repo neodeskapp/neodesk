@@ -25,22 +25,19 @@ type roleInfo struct {
 	IsSuperAdmin  bool     `json:"is_super_admin"`
 	IsServerLevel bool     `json:"is_server_level"`
 	Permissions   []string `json:"permissions"`
+	// Custom marks a custom role. Its Permissions are the ones it has,
+	// Label and Description what the Permissions page calls it.
+	Custom      bool   `json:"custom,omitempty"`
+	Label       string `json:"label,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
-// handleListRoles returns all built-in roles with their default permission sets.
+// handleListRoles returns the built-in roles with their default permission
+// sets, then the custom roles with theirs.
 //
 //	GET /api/roles
 func (s *Server) handleListRoles(w http.ResponseWriter, r *http.Request) {
-	roles := []string{
-		auth.RoleSuperAdmin,
-		auth.RoleAdmin,
-		auth.RoleServerAdmin,
-		auth.RoleGlobalAdmin,
-		auth.RoleOperator,
-		auth.RoleViewer,
-		auth.RoleGuestIssuer,
-		auth.RolePro,
-	}
+	roles := auth.BuiltInRoles
 
 	result := make([]roleInfo, 0, len(roles))
 	for _, role := range roles {
@@ -54,6 +51,32 @@ func (s *Server) handleListRoles(w http.ResponseWriter, r *http.Request) {
 			IsSuperAdmin:  auth.IsSuperAdminRole(role),
 			IsServerLevel: auth.IsServerLevel(role),
 			Permissions:   perms,
+		})
+	}
+
+	// The custom roles follow, by label, with the permissions they have
+	for _, custom := range auth.CustomRoles() {
+		perms := []string{}
+		if s.db != nil {
+			overrides, err := s.db.ListRolePermissions(custom.Name)
+			if err != nil {
+				log.Printf("[api] Failed to read the permissions of role %s: %v", custom.Name, err)
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to read role permissions"})
+				return
+			}
+			set := map[string]bool{}
+			for _, o := range overrides {
+				set[o.Permission] = o.Granted
+			}
+			perms = inPermissionOrder(set)
+		}
+		result = append(result, roleInfo{
+			Name:        custom.Name,
+			Level:       auth.RoleLevel(custom.Name),
+			Permissions: perms,
+			Custom:      true,
+			Label:       custom.Label,
+			Description: custom.Description,
 		})
 	}
 
@@ -145,12 +168,7 @@ func (s *Server) handleListRolePermissionOverrides(w http.ResponseWriter, r *htt
 
 	var result []override
 
-	roles := []string{
-		auth.RoleSuperAdmin, auth.RoleAdmin, auth.RoleServerAdmin,
-		auth.RoleGlobalAdmin, auth.RoleOperator, auth.RoleViewer, auth.RoleGuestIssuer, auth.RolePro,
-	}
-
-	for _, role := range roles {
+	for _, role := range auth.AssignableRoles() {
 		if roleFilter != "" && role != roleFilter {
 			continue
 		}
@@ -214,6 +232,9 @@ func (s *Server) handleSetRolePermission(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	if refuseCustomRole(w, body.Role) {
+		return
+	}
 	// Cannot modify super_admin/admin permissions
 	if auth.IsSuperAdminRole(body.Role) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Cannot override super admin permissions"})
@@ -246,6 +267,9 @@ func (s *Server) handleDeleteRolePermission(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid permission"})
 		return
 	}
+	if refuseCustomRole(w, role) {
+		return
+	}
 
 	if err := s.db.DeleteRolePermission(role, permission); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to delete override"})
@@ -253,4 +277,15 @@ func (s *Server) handleDeleteRolePermission(w http.ResponseWriter, r *http.Reque
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// refuseCustomRole answers 400 for a custom role: its permissions change
+// in the console (/api/panel/roles and the override routes there), which
+// signs out its accounts and writes the audit entry.
+func refuseCustomRole(w http.ResponseWriter, role string) bool {
+	if !auth.IsCustomRole(role) {
+		return false
+	}
+	writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Change a custom role on the Permissions page or with /api/panel/roles"})
+	return true
 }

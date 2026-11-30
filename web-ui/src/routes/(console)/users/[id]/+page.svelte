@@ -56,7 +56,8 @@
 		permissionSentences,
 		signInFacts
 	} from '#lib/people/user-page.ts';
-	import { mayChangeUser, providerOf } from '#lib/people/users.ts';
+	import { mayChangeUser, providerOf, roleDescription, roleLabel as labelOfRole } from '#lib/people/users.ts';
+	import { loadCustomRoles } from '#lib/state/custom-roles.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { onRefresh, setPageTitle } from '#lib/shell/page.svelte.ts';
 	import { can, sectionWritable, session } from '#lib/state/session.svelte.ts';
@@ -105,9 +106,7 @@
 	};
 
 	function roleLabel(role: string): string {
-		const key = `users.role_${role}`;
-		const text = t(key);
-		return text === key ? role : text;
+		return labelOfRole(role, t);
 	}
 	function providerLabel(provider: string): string {
 		const key = `users.provider_${provider}`;
@@ -229,6 +228,8 @@
 			scope = orgs = undefined;
 			tokens = activity = events = null;
 			void loadAll();
+			// A custom role by its label, and in the role choices of the sheet
+			void loadCustomRoles();
 		});
 	});
 	$effect(() => onRefresh(() => void loadAll()));
@@ -460,8 +461,8 @@
 
 					<section class="section" id="role" aria-labelledby="role-title">
 						<h2 id="role-title">{t('users.page_role', { role: roleLabel(u.role) })}</h2>
-						{#if t(`users.role_desc_${u.role}`) !== `users.role_desc_${u.role}`}
-							<p class="section-note">{t(`users.role_desc_${u.role}`)}</p>
+						{#if roleDescription(u.role, t)}
+							<p class="section-note">{roleDescription(u.role, t)}</p>
 						{/if}
 						{#if !sentenceGroups.length}
 							<p class="note">{t('users.page_role_nothing')}</p>

@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
@@ -81,6 +82,9 @@ type Deps struct {
 	CSRF *csrf.Protector
 	// Access decides permissions, panel access and device scope.
 	Access *access.Service
+	// CustomRoles keeps the custom roles in the server's database. nil
+	// (a test without one) answers the custom role routes with 503.
+	CustomRoles db.CustomRoleStore
 	// Limits holds the rate limiters: d.Limits.Upload.Middleware goes on
 	// a route like uploadLimiter did.
 	Limits *limits.Set

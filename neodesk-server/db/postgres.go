@@ -466,6 +466,17 @@ func (pg *PostgresDB) Migrate() error {
 			UNIQUE(role, permission)
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_role_permissions_role ON role_permissions(role)`,
+		// Custom roles: their permissions are granted rows in role_permissions
+		`CREATE TABLE IF NOT EXISTS custom_roles (
+			name        TEXT PRIMARY KEY,
+			label       TEXT NOT NULL,
+			description TEXT NOT NULL DEFAULT '',
+			created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			created_by  TEXT NOT NULL DEFAULT '',
+			updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_by  TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_roles_label ON custom_roles(lower(label))`,
 
 		// Saved sign-in details of a device's operating system account,
 		// sealed with crypto/devicevault (the key is not in the database)

@@ -148,6 +148,30 @@ func (s *Service) MayGiveRole(ctx context.Context, caller, target string) (bool,
 	return true, nil
 }
 
+// MissingPermission returns the first of the permissions that an account
+// of the role caller does not hold in effect, or that the API token of the
+// request (admintoken.FromContext) was not given, and "" when it holds them
+// all. Making or changing a custom role checks the role's permissions with
+// it: nobody makes a role with more than they have. A failed lookup is an
+// error; the caller refuses.
+func (s *Service) MissingPermission(ctx context.Context, caller string, permissions []string) (string, error) {
+	use := admintoken.FromContext(ctx)
+	capped := use != nil && use.Token != nil && !use.Full
+	for _, p := range permissions {
+		if capped && (p == auth.PermServerConfig || !use.Token.Has(p)) {
+			return p, nil
+		}
+		mine, err := s.RoleHasEffectivePermission(ctx, caller, p)
+		if err != nil {
+			return "", err
+		}
+		if !mine {
+			return p, nil
+		}
+	}
+	return "", nil
+}
+
 // MayChangeAccount is the package's MayChangeAccount with MayGiveRole for
 // the target's role: the caller's own account, or one whose role the
 // caller may give.

@@ -6886,6 +6886,59 @@
    "route": "GET /api/settings/restart-status"
   },
   {
+   "name": "roles create",
+   "summary": "Make a custom role, from a list of permissions or as a copy of a role (super admins).",
+   "route": "POST /api/panel/roles",
+   "description": "The role gets a stable name, custom_ and a word from the label, that role maps and the API use; it stays when the role is renamed. Give --permissions or --copy-from, or neither for a role without permissions. Every permission must be one your account has. A server keeps at most 50 custom roles.",
+   "flags": [
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the name the console shows, up to 60 characters",
+     "required": true
+    },
+    {
+     "name": "description",
+     "in": "body",
+     "type": "string",
+     "help": "what the role is for, up to 300 characters"
+    },
+    {
+     "name": "permissions",
+     "in": "body",
+     "type": "list",
+     "help": "the permissions, comma separated, like device.view,audit.view"
+    },
+    {
+     "name": "copy-from",
+     "in": "body",
+     "type": "string",
+     "help": "a role whose permissions the new role starts with, like operator",
+     "field": "copy_from"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "examples": [
+    "neodesk roles create --label Helpdesk --permissions device.view,device.connect,chat.support",
+    "neodesk roles create --label \"Night shift\" --copy-from operator"
+   ]
+  },
+  {
+   "name": "roles delete",
+   "summary": "Delete a custom role that nothing uses any more.",
+   "route": "DELETE /api/panel/roles/{role}",
+   "description": "A role that accounts, API keys or the LDAP, single sign-on, SAML or passkey settings still name is refused with what uses it. Built-in roles can't be deleted.",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name, like custom_helpdesk"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "destructive": true
+  },
+  {
    "name": "roles list",
    "summary": "List the roles with their levels. roles permissions <role> shows what a role may do.",
    "route": "GET /api/panel/roles",
@@ -6970,6 +7023,54 @@
    "examples": [
     "neodesk roles permissions operator"
    ]
+  },
+  {
+   "name": "roles update",
+   "summary": "Rename a custom role or change its description or permissions.",
+   "route": "PATCH /api/panel/roles/{role}",
+   "description": "--permissions replaces all of the role's permissions. When they change, every account with the role is signed out. The stable name stays. Built-in roles can't be renamed.",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name, like custom_helpdesk"
+    }
+   ],
+   "flags": [
+    {
+     "name": "label",
+     "in": "body",
+     "type": "string",
+     "help": "the new name the console shows"
+    },
+    {
+     "name": "description",
+     "in": "body",
+     "type": "string",
+     "help": "the new description"
+    },
+    {
+     "name": "permissions",
+     "in": "body",
+     "type": "list",
+     "help": "all permissions the role has from now on, comma separated"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions",
+   "examples": [
+    "neodesk roles update custom_helpdesk --label \"Helpdesk team\""
+   ]
+  },
+  {
+   "name": "roles uses",
+   "summary": "Show what still uses a custom role: accounts, API keys and sign-in settings.",
+   "route": "GET /api/panel/roles/{role}/uses",
+   "args": [
+    {
+     "name": "role",
+     "help": "The custom role's stable name"
+    }
+   ],
+   "permission": "the super_admin role, and a token with all of its account's permissions"
   },
   {
    "name": "scaling capacity",

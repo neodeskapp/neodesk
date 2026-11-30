@@ -1133,6 +1133,9 @@ func roleLevel(role string) int {
 	case "pro":
 		return 0
 	default:
+		if IsCustomRole(role) {
+			return CustomRoleLevel
+		}
 		return 0
 	}
 }
