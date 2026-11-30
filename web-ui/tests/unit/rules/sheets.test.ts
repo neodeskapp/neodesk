@@ -18,15 +18,18 @@ interface Call {
 	body: unknown;
 }
 let calls: Call[] = [];
+/** Answers to GET requests by path; anything else answers { success: true } */
+let answers: Record<string, unknown> = {};
 
 beforeEach(() => {
 	calls = [];
+	answers = {};
 	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
 		const url = new URL(input, location.origin);
 		const method = init.method ?? 'GET';
 		const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
 		calls.push({ method, path: url.pathname, body });
-		const data = { success: true };
+		const data = (method === 'GET' && answers[url.pathname]) || { success: true };
 		return {
 			ok: true,
 			status: 200,
@@ -115,6 +118,50 @@ describe('rule sheet', () => {
 		expect(scope).toBeTruthy();
 	});
 
+	test('a date field rule picks a date field the account sees and sends its key, the days and lte', async () => {
+		answers['/api/device-fields'] = {
+			success: true,
+			data: {
+				sees_restricted: false,
+				fields: [
+					{ id: 1, org_id: '', key: 'warranty_end', label: 'Warranty end', type: 'date', restricted: false },
+					{ id: 2, org_id: '', key: 'customer', label: 'Customer', type: 'text', restricted: false },
+					{ id: 3, org_id: '', key: 'lease_end', label: 'Lease end', type: 'date', restricted: true }
+				]
+			}
+		};
+		const user = userEvent.setup();
+		const onsaved = vi.fn();
+		render(RuleSheet, { rule: null, onclose: () => {}, onsaved });
+		const condition = screen.getByLabelText('automation.condition_type');
+		await user.selectOptions(condition, 'date_field_within');
+		expect(condition).toHaveAccessibleDescription(/Checked once a day/);
+		expect(screen.queryByLabelText('automation.condition_op')).toBeNull();
+		const field = screen.getByLabelText('Date field');
+		await vi.waitFor(() => expect(field).toBeEnabled());
+		// Date fields only, and no restricted field the account can't read
+		const options = [...field.querySelectorAll('option')].map((o) => o.value);
+		expect(options).toEqual(['', 'warranty_end']);
+		await user.type(screen.getByLabelText('automation.rule_name'), 'Warranty');
+		await user.type(screen.getByLabelText('Days ahead'), '30');
+		await user.click(screen.getByRole('button', { name: 'automation.create_rule' }));
+		expect(field).toHaveAttribute('aria-invalid', 'true');
+		expect(writes()).toEqual([]);
+		await user.selectOptions(field, 'warranty_end');
+		await user.click(screen.getByRole('button', { name: 'automation.create_rule' }));
+		await vi.waitFor(() => expect(onsaved).toHaveBeenCalled());
+		expect(writes()[0]).toMatchObject({
+			method: 'POST',
+			path: '/api/automation/rules',
+			body: {
+				condition_type: 'date_field_within',
+				condition_field: 'warranty_end',
+				condition_value: 30,
+				condition_op: 'lte'
+			}
+		});
+	});
+
 	test('editing a disabled rule keeps it disabled and sends PATCH', async () => {
 		const user = userEvent.setup();
 		const rule: AlertRule = {
@@ -129,6 +176,7 @@ describe('rule sheet', () => {
 			scope_device_id: '900100001',
 			cooldown_secs: 300,
 			notify_emails: '',
+			condition_field: null,
 			created_by: '',
 			created_at: ''
 		};

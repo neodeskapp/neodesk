@@ -37,8 +37,14 @@ export const CONDITION_TYPES = [
 	'disk_usage',
 	'offline_duration',
 	'idle_duration',
+	'date_field_within',
 	'custom'
 ] as const;
+
+/** The condition type of the rules that watch a date field of the devices */
+export const DATE_FIELD_TYPE = 'date_field_within';
+/** The most days ahead a date field rule looks */
+export const MAX_DATE_FIELD_DAYS = 3650;
 export const OPERATORS = ['gt', 'gte', 'lt', 'lte', 'eq', 'neq'] as const;
 export const SEVERITIES = ['info', 'warning', 'critical'] as const;
 export const COMMAND_TYPES = ['shell', 'powershell', 'script', 'restart_service', 'reboot'] as const;
@@ -64,9 +70,10 @@ export function commandTone(status: string): Tone {
 	return 'waiting';
 }
 
-/** The unit next to the threshold: seconds for durations, percent for usage, none for custom */
+/** The unit next to the threshold: seconds for durations, percent for usage, days for date fields, none for custom */
 export function unitKey(type: string): string | null {
 	if (type === 'custom') return null;
+	if (type === DATE_FIELD_TYPE) return 'customfields.alert_days_unit';
 	return /_duration$/.test(type) ? 'automation.unit_seconds' : 'automation.unit_percent';
 }
 
@@ -91,6 +98,11 @@ export function checkedWhenKey(type: string): { key: string; fallback: string } 
 			};
 		case 'offline_duration':
 			return { key: 'automation.checked_offline', fallback: 'Checked once a minute.' };
+		case DATE_FIELD_TYPE:
+			return {
+				key: 'customfields.alert_checked',
+				fallback: 'Checked once a day, and right after you save the rule. Each device alerts once per date.'
+			};
 		default:
 			return null;
 	}
@@ -112,6 +124,8 @@ export interface RuleValues {
 	enabled: boolean;
 	/** The mail addresses as typed: separated by commas or line breaks */
 	notify_emails: string;
+	/** The date field's key, for date_field_within rules */
+	condition_field: string;
 }
 
 export function ruleValues(r: AlertRule | null): RuleValues {
@@ -125,19 +139,22 @@ export function ruleValues(r: AlertRule | null): RuleValues {
 		scope_device_id: r?.scope_device_id ?? '',
 		// A new rule starts on
 		enabled: r ? r.enabled : true,
-		notify_emails: r?.notify_emails ?? ''
+		notify_emails: r?.notify_emails ?? '',
+		condition_field: r?.condition_field ?? ''
 	};
 }
 
 export type RuleCheck =
 	| { ok: true; body: RuleBody }
-	| { ok: false; field: 'name' | 'condition_value' }
+	| { ok: false; field: 'name' | 'condition_value' | 'condition_field' }
 	| { ok: false; field: 'notify_emails'; address: string };
 
 /**
  * The body to save, or the field to fix. A custom rule has no limit: its
- * stored value stays (or 0). The mail addresses go as notify_emails,
- * joined with ", "; the first one the server would refuse is named.
+ * stored value stays (or 0). A date field rule needs its field and a whole
+ * number of days from 0 to MAX_DATE_FIELD_DAYS; it compares with lte. The
+ * mail addresses go as notify_emails, joined with ", "; the first one the
+ * server would refuse is named.
  */
 export function ruleBody(v: RuleValues): RuleCheck {
 	const name = v.name.trim();
@@ -145,6 +162,10 @@ export function ruleBody(v: RuleValues): RuleCheck {
 	const n = v.condition_value;
 	const has = typeof n === 'number' && Number.isFinite(n);
 	if (v.condition_type !== 'custom' && !has) return { ok: false, field: 'condition_value' };
+	const date = v.condition_type === DATE_FIELD_TYPE;
+	if (date && !v.condition_field) return { ok: false, field: 'condition_field' };
+	if (date && !(Number.isInteger(n) && (n as number) >= 0 && (n as number) <= MAX_DATE_FIELD_DAYS))
+		return { ok: false, field: 'condition_value' };
 	const mail = checkAddresses(v.notify_emails);
 	if (!mail.ok) return { ok: false, field: 'notify_emails', address: mail.address };
 	return {
@@ -153,12 +174,13 @@ export function ruleBody(v: RuleValues): RuleCheck {
 			name,
 			description: v.description.trim(),
 			condition_type: v.condition_type,
-			condition_op: v.condition_op,
+			condition_op: date ? 'lte' : v.condition_op,
 			condition_value: has ? n : 0,
 			severity: v.severity,
 			scope_device_id: v.scope_device_id.trim() || null,
 			enabled: v.enabled,
-			notify_emails: mail.value
+			notify_emails: mail.value,
+			...(date ? { condition_field: v.condition_field } : {})
 		}
 	};
 }

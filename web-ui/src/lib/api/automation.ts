@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request } from './client.ts';
+import { api, request, wrapped } from './client.ts';
 import { listIn, Str, Bool } from './lists.ts';
 
 const enc = encodeURIComponent;
@@ -62,6 +62,8 @@ export const AlertRule = v.looseObject({
 	cooldown_secs: Num,
 	/** Mail addresses separated by commas; '' for none */
 	notify_emails: Str,
+	/** The key of the date field a date_field_within rule watches; null for other rules */
+	condition_field: NullableText,
 	created_by: Str,
 	created_at: Str,
 	/** The rule's last change; a rule off longer than 30 days gets a hint */
@@ -91,6 +93,8 @@ export interface RuleBody {
 	enabled: boolean;
 	/** Plain addresses joined with ", "; '' for none */
 	notify_emails: string;
+	/** The date field's key, for date_field_within rules only */
+	condition_field?: string;
 }
 
 const Created = v.looseObject({
@@ -178,6 +182,33 @@ export async function setQuietHours(id: string, body: QuietHoursBody): Promise<v
 /** Removes the rule's quiet hours; 404 when it has none */
 export async function clearQuietHours(id: string): Promise<void> {
 	await request(`/api/automation/rules/${enc(id)}/quiet-hours`, { method: 'DELETE' });
+}
+
+const DeviceField = v.looseObject({
+	id: Id,
+	org_id: Str,
+	key: Str,
+	label: Str,
+	type: Str,
+	restricted: Bool
+});
+export type DateField = v.InferOutput<typeof DeviceField>;
+
+const DeviceFieldList = wrapped(
+	v.looseObject({
+		fields: v.optional(v.nullable(v.array(DeviceField)), null),
+		sees_restricted: Bool
+	})
+);
+
+/**
+ * The date fields a date field rule can watch (GET /api/device-fields):
+ * the ones the account sees, without the restricted ones it only manages
+ * and can't read
+ */
+export async function listDateFields(signal?: AbortSignal): Promise<DateField[]> {
+	const out = await api(DeviceFieldList, '/api/device-fields', { signal });
+	return (out.fields ?? []).filter((f) => f.type === 'date' && (!f.restricted || out.sees_restricted));
 }
 
 export const Alert = v.looseObject({

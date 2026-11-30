@@ -59,6 +59,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		commandTone,
+		DATE_FIELD_TYPE,
 		isAcknowledged,
 		labelFor,
 		severityTone,
@@ -636,7 +637,8 @@
 		t,
 		'type',
 		r.condition_type
-	)}{#if r.condition_type !== 'custom'}<span class="cell-sub">{labelFor(t, 'op', r.condition_op)}</span
+	)}{#if r.condition_type === DATE_FIELD_TYPE}<span class="cell-sub mono">{r.condition_field ?? ''}</span
+		>{:else if r.condition_type !== 'custom'}<span class="cell-sub">{labelFor(t, 'op', r.condition_op)}</span
 		>{/if}{/snippet}
 {#snippet valueCell(r: AlertRule)}{#if r.condition_type === 'custom' || r.condition_value === null}<Empty
 		/>{:else}{formatNumber(r.condition_value)}{/if}{/snippet}
