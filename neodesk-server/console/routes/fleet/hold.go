@@ -22,9 +22,16 @@ var holdTypes = map[string]bool{"update": true, "install": true, "restart": true
 // task's start until its last device reported, plus the grace time. The
 // answer carries the window as maintenance_window.
 func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
+	plain := h.create("/fleet/tasks")
 	return func(w http.ResponseWriter, r *http.Request) {
 		body := spread(goapipath.RequestBody(r))
-		hold := goapi.Truthy(body.Get("hold_alerts"))
+		taskType, _ := body.Get("type").(string)
+		if !goapi.Truthy(body.Get("hold_alerts")) || !holdTypes[taskType] || d.Maintenance == nil {
+			// without the option the route is the plain create, answers
+			// included
+			plain(w, r)
+			return
+		}
 		body.Delete("hold_alerts")
 		creator := "admin"
 		if user := kit.User(r); user != nil && user.Username != "" {
@@ -33,15 +40,14 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 		body.Set("created_by", creator)
 		// the API server's task route
 		path := "/fleet/tasks"
-		resp, err := h.api.Request(r.Context(), http.MethodPost, path, goapi.Body(body))
+		resp, err := h.api.Request(r.Context(), http.MethodPost, path, goapipath.Body(body))
 		if err != nil {
-			status, data := goapipath.FailureOf(err, "Internal server error")
+			status, data := goapipath.FailureOf(err, "Go server unreachable")
 			goapipath.WriteJSON(w, r, status, data)
 			return
 		}
 		data := resp.Data()
-		taskType, _ := body.Get("type").(string)
-		if obj, ok := data.(*goapi.Object); ok && hold && holdTypes[taskType] && d.Maintenance != nil && resp.Status == http.StatusCreated {
+		if obj, ok := data.(*goapi.Object); ok && resp.Status == http.StatusCreated {
 			if win := h.openWindow(r, d, obj, body, creator); win != nil {
 				obj.Set("maintenance_window", win)
 			}
