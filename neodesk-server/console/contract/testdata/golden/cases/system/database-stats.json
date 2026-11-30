@@ -458,6 +458,18 @@
       },
       {
        "count": 0,
+       "name": "mailintake_mailboxes"
+      },
+      {
+       "count": 0,
+       "name": "mailintake_messages"
+      },
+      {
+       "count": 0,
+       "name": "mailintake_tickets"
+      },
+      {
+       "count": 0,
        "name": "network_checks"
       },
       {
