@@ -39066,7 +39066,7 @@
    "post": {
     "operationId": "deviceTokensCreate",
     "summary": "Make a device token (shown once)",
-    "description": "The answer holds the token, the only time it is shown. The console passes the call on to the server API. A refusal comes back with the server's status and {\"success\": false, \"error\": reason}; a call that got no answer is 502.",
+    "description": "The answer holds the token, the only time it is shown. The console passes the call on to the server API. A refusal comes back with the server's status and {\"success\": false, \"error\": reason}; a call that got no answer is 502. field_presets are the device field values every computer that joins with the token gets.",
     "tags": [
      "device-tokens"
     ],
@@ -39110,6 +39110,13 @@
          "org_id": {
           "type": "string",
           "description": "The organization a device that enrolls with it goes to; empty for none"
+         },
+         "field_presets": {
+          "type": "object",
+          "additionalProperties": {
+           "$ref": "#/components/schemas/DeviceFieldValue"
+          },
+          "description": "Device field values every computer that joins with the token gets, by key, for fields without a value on it; null or \"\" takes a preset away, a key left out keeps its preset. Each key must be a field the account sees, a field of an organization only on a token of that organization; needs device.fields_edit (403 device_field_forbidden). Checked before the token is made or changed (400 device_field_<reason>). Writes device_field_presets_changed to the audit log."
          }
         }
        }
@@ -39397,7 +39404,7 @@
    "put": {
     "operationId": "deviceTokensUpdate",
     "summary": "Change a device token",
-    "description": "Give only what changes: an empty name keeps the name, a note of \"\" clears the note, max_uses 0 lifts the limit (a rollout token keeps one from 1 to 100000). The console passes the call on to the server API. A refusal comes back with the server's status and {\"success\": false, \"error\": reason}; a call that got no answer is 502.",
+    "description": "Give only what changes: an empty name keeps the name, a note of \"\" clears the note, max_uses 0 lifts the limit (a rollout token keeps one from 1 to 100000). The console passes the call on to the server API. A refusal comes back with the server's status and {\"success\": false, \"error\": reason}; a call that got no answer is 502. field_presets are the device field values every computer that joins with the token gets.",
     "tags": [
      "device-tokens"
     ],
@@ -39438,6 +39445,13 @@
          "org_id": {
           "type": "string",
           "description": "The organization a device that enrolls with it goes to; empty for none"
+         },
+         "field_presets": {
+          "type": "object",
+          "additionalProperties": {
+           "$ref": "#/components/schemas/DeviceFieldValue"
+          },
+          "description": "Device field values every computer that joins with the token gets, by key, for fields without a value on it; null or \"\" takes a preset away, a key left out keeps its preset. Each key must be a field the account sees, a field of an organization only on a token of that organization; needs device.fields_edit (403 device_field_forbidden). Checked before the token is made or changed (400 device_field_<reason>). Writes device_field_presets_changed to the audit log."
          }
         }
        }
@@ -99513,6 +99527,379 @@
     "x-permission": "server.config",
     "x-command": "neodesk automation rule-quiet-hours-remove"
    }
+  },
+  "/api/device-fields/export": {
+   "get": {
+    "operationId": "deviceFieldsExport",
+    "summary": "Export device field values as CSV: id, then one column per field key (use --output)",
+    "description": "Every device the account sees (kept to those a filter keeps) and the fields it sees, with the values set on each device; a field's default is not written. A UTF-8 byte order mark, CRLF line ends. A text a spreadsheet would read as a formula gets a single quote in front; the import takes it off again.",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "f",
+      "in": "query",
+      "description": "A condition key:operator:value (eq, contains, min, max) or key:empty, key:notempty; repeat to combine",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true
+     },
+     {
+      "name": "keys",
+      "in": "query",
+      "description": "The fields to export, keys separated by commas or repeated (left out: every field the account sees)",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true
+     },
+     {
+      "name": "sep",
+      "in": "query",
+      "description": "The separator (left out: comma)",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "comma",
+        "semicolon"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The file device-fields-<YYYY-MM-DD>.csv",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A key or filter names no field the account sees (device_field_unknown_field), a filter is not valid (device_field_bad_filter), or the separator is unknown (device_field_bad_separator)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk device-fields export"
+   }
+  },
+  "/api/device-fields/import": {
+   "post": {
+    "operationId": "deviceFieldsImport",
+    "summary": "Import device field values from a CSV file; try it with dry_run first",
+    "description": "The file: id (or device_id), then one column per field key; a comma, a semicolon or a tab between cells; at most 2 MB and 10,000 lines. An empty cell leaves the value as it is, a cell with just - clears it, a choice field's several values are separated by ;. A dry run changes nothing and answers the plan. The import works the plan out again and sets what it lists, in one transaction: it refuses columns that are no field the account sees (device_field_unknown_field, the same for a field it may not see), lines with problems unless skip_bad_rows=true, and a plan_id that doesn't match (409 device_field_import_changed). One audit entry per changed value (a restricted field's without the values).",
+    "tags": [
+     "device-fields"
+    ],
+    "parameters": [
+     {
+      "name": "dry_run",
+      "in": "query",
+      "description": "true changes nothing and answers the plan",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      }
+     },
+     {
+      "name": "skip_bad_rows",
+      "in": "query",
+      "description": "true imports the lines without problems and leaves the others out",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      }
+     },
+     {
+      "name": "plan_id",
+      "in": "query",
+      "description": "The dry run's plan_id: the import refuses when its plan comes out different",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "dry_run": {
+          "type": "string",
+          "enum": [
+           "true"
+          ]
+         },
+         "skip_bad_rows": {
+          "type": "string",
+          "enum": [
+           "true"
+          ]
+         },
+         "plan_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      },
+      "text/csv": {
+       "schema": {
+        "type": "string"
+       }
+      },
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "csv": {
+          "type": "string"
+         },
+         "dry_run": {
+          "type": "boolean"
+         },
+         "skip_bad_rows": {
+          "type": "boolean"
+         },
+         "plan_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "csv"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The plan; after an import with what it changed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/DeviceFieldImportPlan"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The file can't be read (device_field_import_bad_csv with the line as count, device_field_import_no_id, device_field_import_empty, device_field_import_column_twice, device_field_import_too_many_rows, device_field_import_not_utf8, device_field_import_no_file), names a column that is no field the account sees (device_field_unknown_field), or has lines with problems (device_field_import_has_problems, with count)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The plan came out different from plan_id (device_field_import_changed)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The file is larger than 2 MB (device_field_import_too_large)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.fields_edit",
+    "x-command": "neodesk device-fields import"
+   }
+  },
+  "/api/panel/tokens/{id}/field-presets": {
+   "get": {
+    "operationId": "deviceTokensFieldPresets",
+    "summary": "Show the device field values a device token presets",
+    "description": "Only presets of fields the account sees. A computer that joins with the token gets each preset for a field without a value on it; a field of an organization only from a token of that organization.",
+    "tags": [
+     "device-tokens"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The device token ID",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The presets by key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "token_id": {
+             "type": "integer"
+            },
+            "field_presets": {
+             "type": "object",
+             "additionalProperties": {
+              "$ref": "#/components/schemas/DeviceFieldValue"
+             }
+            }
+           },
+           "required": [
+            "token_id",
+            "field_presets"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/ConsoleBadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "enrollment.manage",
+    "x-command": "neodesk device-tokens field-presets"
+   }
   }
  },
  "components": {
@@ -111418,6 +111805,162 @@
      "start_time",
      "end_time",
      "summary"
+    ]
+   },
+   "DeviceFieldImportPlan": {
+    "type": "object",
+    "description": "What an import does: per line what changes, what is wrong (the line is not imported) and required fields that stay empty. rows lists only lines with a change, a problem or a warning.",
+    "properties": {
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The field keys the file names"
+     },
+     "unknown_columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Columns that are no key of a field the account sees; a file with any is never imported"
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "line": {
+         "type": "integer",
+         "description": "The line in the file; the column names are line 1"
+        },
+        "device_id": {
+         "type": "string"
+        },
+        "changes": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "key": {
+            "type": "string"
+           },
+           "old": {
+            "type": "string"
+           },
+           "new": {
+            "type": "string",
+            "description": "Empty: the value is cleared"
+           }
+          }
+         }
+        },
+        "problems": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "key": {
+            "type": "string",
+            "description": "The field's key, empty for a problem of the line"
+           },
+           "code": {
+            "type": "string",
+            "description": "customfields.err_<code>: value_misfit, value_too_long, value_not_a_choice, required, device_not_found, import_no_device, import_device_twice, import_not_applicable; a warning is import_required_empty"
+           },
+           "value": {
+            "type": "string"
+           },
+           "error": {
+            "type": "string",
+            "description": "The text in the request's language"
+           }
+          },
+          "required": [
+           "key",
+           "code",
+           "error"
+          ]
+         }
+        },
+        "warnings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "key": {
+            "type": "string",
+            "description": "The field's key, empty for a problem of the line"
+           },
+           "code": {
+            "type": "string",
+            "description": "customfields.err_<code>: value_misfit, value_too_long, value_not_a_choice, required, device_not_found, import_no_device, import_device_twice, import_not_applicable; a warning is import_required_empty"
+           },
+           "value": {
+            "type": "string"
+           },
+           "error": {
+            "type": "string",
+            "description": "The text in the request's language"
+           }
+          },
+          "required": [
+           "key",
+           "code",
+           "error"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "lines": {
+      "type": "integer"
+     },
+     "changes": {
+      "type": "integer"
+     },
+     "bad_rows": {
+      "type": "integer"
+     },
+     "unchanged": {
+      "type": "integer"
+     },
+     "plan_id": {
+      "type": "string",
+      "description": "Names the plan; give it to the import to refuse when the plan came out different"
+     },
+     "dry_run": {
+      "type": "boolean"
+     },
+     "applied": {
+      "type": "boolean"
+     },
+     "changed": {
+      "type": "integer",
+      "description": "Values the import changed"
+     },
+     "skipped": {
+      "type": "integer",
+      "description": "Lines the import left out for their problems"
+     },
+     "limits": {
+      "type": "object",
+      "properties": {
+       "bytes": {
+        "type": "integer"
+       },
+       "rows": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "required": [
+     "columns",
+     "unknown_columns",
+     "rows",
+     "plan_id"
     ]
    }
   },
