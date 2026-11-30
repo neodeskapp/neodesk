@@ -1188,8 +1188,16 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	// push generic RustDesk config_options to an incoming-only client: those
 	// options can contain connection or lockdown settings that conflict with
 	// its signed profile. Connection mode itself is never placed here.
+	// The organization's update policy goes to every NeoDesk app: Desktop
+	// with its strategy, the Companion as a strategy of only these
+	// options (updatePolicyOptions)
+	updateOptions := s.updatePolicyOptions(deviceID)
 	strategyOptions := s.clientStrategyConfigOptions(deviceID)
-	if (body.ModifiedAt != serverModifiedAt || len(strategyOptions) > 0) && !s.withholdClientStrategy(deviceID, body, peer.DeviceType, envelopeVerified) {
+	for key, value := range updateOptions {
+		strategyOptions[key] = value
+	}
+	withheld := s.withholdClientStrategy(deviceID, body, peer.DeviceType, envelopeVerified)
+	if (body.ModifiedAt != serverModifiedAt || len(strategyOptions) > 0) && !withheld {
 		branding := s.loadBrandingConfig()
 		opts := mergeRustDeskStrategyOptions(
 			branding.Profiles.RustDesk.ConfigOptions,
@@ -1199,6 +1207,10 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 			resp["strategy"] = map[string]any{
 				"config_options": opts,
 			}
+		}
+	} else if withheld && len(updateOptions) > 0 {
+		resp["strategy"] = map[string]any{
+			"config_options": updateOptions,
 		}
 	}
 

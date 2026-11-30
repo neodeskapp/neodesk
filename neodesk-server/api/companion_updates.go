@@ -55,3 +55,41 @@ func (s *Server) companionUpdate(ctx context.Context, deviceID string, body clie
 		Bundle:   strings.TrimSpace(body.CompanionBundle),
 	})
 }
+
+// The options a NeoDesk app takes from the server for its updates (the
+// client's SERVER_MANAGED_OPTIONS): whether it installs updates by itself
+// (Y or N) and its update channel (stable or beta).
+const (
+	optionAllowAutoUpdate = "allow-auto-update"
+	optionUpdateChannel   = "update-channel"
+)
+
+// updatePolicyOptions turns the update policy of the device's organization
+// into those options: Install updates automatically into
+// allow-auto-update, Update channel Stable or Beta into update-channel.
+// The channel Development builds has no counterpart in the apps and is left
+// out, as is a setting the policy doesn't set; the app keeps its own value
+// then.
+func (s *Server) updatePolicyOptions(deviceID string) map[string]string {
+	out := map[string]string{}
+	if s == nil || s.db == nil {
+		return out
+	}
+	orgID, err := s.db.GetDeviceOrgID(deviceID)
+	if err != nil || orgID == "" {
+		return out
+	}
+	policies, _ := s.orgPoliciesOf(orgID)
+	update, _ := policies["update"].(map[string]interface{})
+	if auto, ok := update["auto_update"].(bool); ok {
+		if auto {
+			out[optionAllowAutoUpdate] = "Y"
+		} else {
+			out[optionAllowAutoUpdate] = "N"
+		}
+	}
+	if channel, ok := update["channel"].(string); ok && (channel == "stable" || channel == "beta") {
+		out[optionUpdateChannel] = channel
+	}
+	return out
+}

@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
 // An installed Companion learns of its update only in the sealed answer
@@ -71,5 +73,50 @@ func TestCompanionUpdateOnlyInTheSealedHeartbeat(t *testing.T) {
 		sealClientHeartbeat(t, srv, deviceID, priv, 4, identity("0.0.14"), responsePub)), responsePriv)
 	if _, has := sealed["companion_update"]; has {
 		t.Errorf("an update without the console: %v", sealed["companion_update"])
+	}
+}
+
+// The organization's update policy reaches its apps: Desktop gets it in
+// its strategy, the Companion, which gets no other strategy options, a
+// strategy of only these. Development builds and settings the policy
+// doesn't set are left out.
+func TestUpdatePolicyReachesTheApps(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	if err := srv.db.CreateOrganization(&db.Organization{ID: "org-up", Name: "Org Up", Slug: "org-up"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := srv.db.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-up", DeviceID: deviceID}); err != nil {
+		t.Fatal(err)
+	}
+	seq := uint64(0)
+	strategyOf := func(identity map[string]any) map[string]any {
+		seq++
+		sealed := openSealedHeartbeat(t, srv, postHeartbeat(t, srv, deviceID, deviceUUID,
+			sealClientHeartbeat(t, srv, deviceID, priv, seq, identity, responsePub)), responsePriv)
+		strategy, _ := sealed["strategy"].(map[string]any)
+		options, _ := strategy["config_options"].(map[string]any)
+		return options
+	}
+	companion := desktopIdentity(deviceID, deviceUUID, "normal")
+	companion["product_sku"] = "neodesk-companion"
+
+	if got := strategyOf(companion); got != nil {
+		t.Fatalf("a Companion without an update policy gets a strategy: %v", got)
+	}
+	if err := srv.db.SetOrgSetting("org-up", "policy_update", `{"auto_update":false,"channel":"beta"}`); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"allow-auto-update": "N", "update-channel": "beta"}
+	if got := strategyOf(companion); len(got) != 2 || got["allow-auto-update"] != "N" || got["update-channel"] != "beta" {
+		t.Errorf("Companion strategy %v, want %v", got, want)
+	}
+	if got := strategyOf(desktopIdentity(deviceID, deviceUUID, "normal")); got["allow-auto-update"] != "N" || got["update-channel"] != "beta" {
+		t.Errorf("Desktop strategy %v, want it to carry %v", got, want)
+	}
+	if err := srv.db.SetOrgSetting("org-up", "policy_update", `{"auto_update":true,"channel":"dev"}`); err != nil {
+		t.Fatal(err)
+	}
+	if got := strategyOf(companion); len(got) != 1 || got["allow-auto-update"] != "Y" {
+		t.Errorf("with Development builds: %v", got)
 	}
 }
