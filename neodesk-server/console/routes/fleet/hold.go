@@ -22,7 +22,9 @@ var holdTypes = map[string]bool{"update": true, "install": true, "restart": true
 // task's start until its last device reported, plus the grace time. The
 // answer carries the window as maintenance_window.
 func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
-	plain := h.create("/fleet/tasks")
+	// the API server's task route
+	path := "/fleet/tasks"
+	plain := h.create(path)
 	return func(w http.ResponseWriter, r *http.Request) {
 		body := spread(goapipath.RequestBody(r))
 		taskType, _ := body.Get("type").(string)
@@ -38,8 +40,6 @@ func (h *handlers) createTask(d *kit.Deps) http.HandlerFunc {
 			creator = user.Username
 		}
 		body.Set("created_by", creator)
-		// the API server's task route
-		path := "/fleet/tasks"
 		resp, err := h.api.Request(r.Context(), http.MethodPost, path, goapipath.Body(body))
 		if err != nil {
 			status, data := goapipath.FailureOf(err, "Go server unreachable")
