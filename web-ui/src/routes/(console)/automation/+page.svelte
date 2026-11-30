@@ -67,6 +67,7 @@
 		urlForTab,
 		type AutomationTab
 	} from '#lib/rules/automation.ts';
+	import { quietSummary } from '#lib/maintenance/quiet-hours.ts';
 	import {
 		snoozeQuestion,
 		snoozeStatus,
@@ -656,7 +657,9 @@
 			value={r.enabled}
 			on={t('automation.enabled')}
 			off={t('automation.disabled')}
-		/>{/if}{#if sz.muted}<span class="cell-sub">{sz.muted}</span>{/if}{/snippet}
+		/>{/if}{#if sz.muted}<span class="cell-sub">{sz.muted}</span>{/if}{#if r.quiet_hours}<span
+			class="cell-sub">{quietSummary(r.quiet_hours, t)}</span
+		>{/if}{/snippet}
 {#snippet ruleActionsCell(r: AlertRule)}{#if canEdit}<Button
 			size="sm"
 			onclick={() => (ruleSheet = { rule: r })}>{t('actions.edit')}</Button

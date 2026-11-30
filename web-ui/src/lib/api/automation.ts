@@ -27,6 +27,28 @@ const NullableText = v.pipe(
 	v.transform((s) => (s === null || s === '' ? null : String(s)))
 );
 
+/** A rule's quiet hours (routes/automation/quiet.go): alerts recorded, not sent, on those days and hours */
+export const QuietHours = v.looseObject({
+	/** mon, tue, ... sun: the days the quiet hours start on */
+	days: v.optional(
+		v.pipe(
+			v.nullable(v.array(v.string())),
+			v.transform((d) => d ?? [])
+		),
+		[]
+	),
+	/** HH:MM; an end at or before the start is on the next day */
+	start_time: Str,
+	end_time: Str,
+	/** '' for the server's */
+	time_zone: Str,
+	/** send: one summary when they end; drop: none */
+	summary: Str,
+	/** The lowest severity sent at once all the same; '' for none */
+	bypass_severity: Str
+});
+export type QuietHours = v.InferOutput<typeof QuietHours>;
+
 export const AlertRule = v.looseObject({
 	id: Id,
 	name: Str,
@@ -48,7 +70,9 @@ export const AlertRule = v.looseObject({
 	paused_until_ms: v.optional(Num),
 	paused_by: v.optional(Str),
 	/** How many devices the rule is muted for; absent or null for none */
-	muted_devices: v.optional(Num)
+	muted_devices: v.optional(Num),
+	/** The rule's quiet hours; absent when it has none */
+	quiet_hours: v.optional(v.nullable(QuietHours))
 });
 export type AlertRule = v.InferOutput<typeof AlertRule>;
 
@@ -135,6 +159,25 @@ export type Snooze = v.InferOutput<typeof Snooze>;
 /** The pauses and mutes that last, the ones that end first first */
 export async function listSnoozes(signal?: AbortSignal): Promise<Snooze[]> {
 	return api(listIn(Snooze, 'snoozes'), '/api/automation/snoozes', { signal });
+}
+
+export interface QuietHoursBody {
+	days: string[];
+	start_time: string;
+	end_time: string;
+	time_zone: string;
+	summary: 'send' | 'drop';
+	bypass_severity: string;
+}
+
+/** Sets the rule's quiet hours in place of the ones it has */
+export async function setQuietHours(id: string, body: QuietHoursBody): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/quiet-hours`, { method: 'PUT', body });
+}
+
+/** Removes the rule's quiet hours; 404 when it has none */
+export async function clearQuietHours(id: string): Promise<void> {
+	await request(`/api/automation/rules/${enc(id)}/quiet-hours`, { method: 'DELETE' });
 }
 
 export const Alert = v.looseObject({

@@ -124,7 +124,7 @@ func ForgetRule(ctx context.Context, db *store.DB, ruleID string) {
 func Router(db *store.DB) integrations.Router {
 	return func(ctx context.Context, ev integrations.Event) []string {
 		switch ev.Type {
-		case integrations.AlertRaised:
+		case integrations.AlertRaised, integrations.AlertSummary:
 			rule := str(ev.Data["rule_id"])
 			if rule == "" {
 				return nil

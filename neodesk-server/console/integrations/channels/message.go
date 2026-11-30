@@ -57,6 +57,7 @@ func (m Message) Footer() string {
 var english = map[string]string{
 	"channels.msg.alert_raised":           "Alert: {subject}",
 	"channels.msg.alert_acknowledged":     "Alert acknowledged: {subject}",
+	"channels.msg.alert_summary":          "Quiet hours over: {subject}",
 	"channels.msg.device_online":          "{device} is online",
 	"channels.msg.device_offline":         "{device} is offline",
 	"channels.msg.device_deleted":         "{device} was deleted",
@@ -142,6 +143,7 @@ func (w words) say(key string, pairs ...string) string {
 var titles = map[integrations.Type]string{
 	integrations.AlertRaised:          "alert_raised",
 	integrations.AlertAcknowledged:    "alert_acknowledged",
+	integrations.AlertSummary:         "alert_summary",
 	integrations.DeviceOnline:         "device_online",
 	integrations.DeviceOffline:        "device_offline",
 	integrations.DeviceDeleted:        "device_deleted",
@@ -268,6 +270,8 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		m.Text = str(data["message"])
 		deviceFact()
 		severity()
+	case integrations.AlertSummary:
+		m.Text = str(data["text"])
 	case integrations.AlertAcknowledged:
 		m.Text = str(data["message"])
 		deviceFact()

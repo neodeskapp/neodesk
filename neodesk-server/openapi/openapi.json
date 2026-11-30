@@ -99223,6 +99223,264 @@
     "x-permission": "server.config",
     "x-command": "neodesk automation snoozes"
    }
+  },
+  "/api/automation/rules/{id}/quiet-hours": {
+   "get": {
+    "operationId": "automationRuleQuietHours",
+    "summary": "Show the quiet hours of an alert rule",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The quiet hours, null for none",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "quiet_hours": {
+           "oneOf": [
+            {
+             "$ref": "#/components/schemas/QuietHours"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "required": [
+          "success"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-quiet-hours"
+   },
+   "put": {
+    "operationId": "automationRuleQuietHoursSet",
+    "summary": "Set the quiet hours of an alert rule",
+    "description": "In those hours the rule's alerts are recorded but not sent; when they end its recipients get one summary by mail and on its channels (alert.summary), unless summary is drop. Alerts of bypass_severity and above are sent at once. Writes alert_rule_quiet_hours_set.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "days": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "start_time": {
+          "type": "string"
+         },
+         "end_time": {
+          "type": "string",
+          "description": "At or before start_time is on the next day"
+         },
+         "time_zone": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string",
+          "enum": [
+           "send",
+           "drop"
+          ]
+         },
+         "bypass_severity": {
+          "type": "string",
+          "enum": [
+           "",
+           "info",
+           "warning",
+           "critical"
+          ]
+         }
+        },
+        "required": [
+         "days",
+         "start_time",
+         "end_time"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The quiet hours",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "quiet_hours": {
+           "$ref": "#/components/schemas/QuietHours"
+          }
+         },
+         "required": [
+          "success",
+          "quiet_hours"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A field is wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-quiet-hours-set"
+   },
+   "delete": {
+    "operationId": "automationRuleQuietHoursRemove",
+    "summary": "Remove the quiet hours of an alert rule",
+    "description": "Alerts recorded in them go out in the summary with the next sweep. Writes alert_rule_quiet_hours_removed.",
+    "tags": [
+     "automation"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The rule's ID, in digits",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutomationSuccess"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No such rule, or it has no quiet hours",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk automation rule-quiet-hours-remove"
+   }
   }
  },
  "components": {
@@ -111068,6 +111326,60 @@
       "minimum": 1
      }
     }
+   },
+   "QuietHours": {
+    "type": "object",
+    "description": "An alert rule's quiet hours: its alerts are recorded but not sent, and one summary goes out when they end.",
+    "properties": {
+     "rule_id": {
+      "type": "integer"
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "start_time": {
+      "type": "string"
+     },
+     "end_time": {
+      "type": "string",
+      "description": "At or before start_time is on the next day"
+     },
+     "time_zone": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string",
+      "enum": [
+       "send",
+       "drop"
+      ]
+     },
+     "bypass_severity": {
+      "type": "string",
+      "enum": [
+       "",
+       "info",
+       "warning",
+       "critical"
+      ]
+     },
+     "updated_by": {
+      "type": "string"
+     },
+     "updated_ms": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rule_id",
+     "days",
+     "start_time",
+     "end_time",
+     "summary"
+    ]
    }
   },
   "responses": {
