@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -15,8 +16,9 @@ import (
 )
 
 // Device groups: manual ones whose members are stored, tag groups whose
-// members are the devices with a tag, both with an optional list of the
-// accounts and user groups that may see them. The groups that carry a
+// members are the devices with a tag, field groups whose members are the
+// devices whose field values meet a filter (fieldgroups.go), all with an
+// optional list of the accounts and user groups that may see them. The groups that carry a
 // folder's access list are left to the folder routes.
 
 var groupGUIDPattern = regexp.MustCompile(`^[A-Za-z0-9_.:-]+$`)
@@ -44,7 +46,11 @@ func (h *handlers) deviceGroups(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Get device groups error:", err)
 		return
 	}
-	enriched := h.groups.EnrichGroups(r.Context(), groups, devices)
+	enriched, err := h.maskFieldFilters(r, h.groups.EnrichGroups(r.Context(), groups, devices))
+	if err != nil {
+		h.serverError(w, r, "Get device groups error:", err)
+		return
+	}
 	answer(w, r, http.StatusOK, withData{Success: true, Data: groupList{Groups: enriched, Total: len(enriched)}})
 }
 
@@ -107,6 +113,18 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "devices.group_tag_required")
 		return
 	}
+	var stored *goapi.Object
+	if payload.GUID != "" && validGroupGUID(payload.GUID) {
+		var err error
+		if stored, err = h.groups.DeviceGroupByGUID(ctx, payload.GUID); err != nil {
+			h.serverError(w, r, "Save device group error:", err)
+			return
+		}
+	}
+	if err := h.checkFieldFilter(r, &payload, stored); err != nil {
+		h.refuseField(w, r, err)
+		return
+	}
 	for _, guid := range payload.AllowedGroups {
 		if !validGroupGUID(guid) {
 			fail(w, r, http.StatusBadRequest, "devices.group_invalid")
@@ -123,7 +141,7 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if ok, err := h.groupSaveInScope(r, payload); err != nil || !ok {
+	if ok, err := h.groupSaveInScope(r, payload, stored); err != nil || !ok {
 		if err != nil {
 			h.serverError(w, r, "Save device group error:", err)
 			return
@@ -142,6 +160,20 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if goapi.Truthy(saved) {
+			if row, isRow := saved.(*goapi.Object); isRow && row != nil && isFieldGroupRow(row) {
+				// The API server answers with the filter as the caller sees it
+				// there; the mask starts from the stored one
+				fresh, err := h.groups.DeviceGroupByGUID(ctx, groupGUID(row))
+				if err == nil && fresh != nil {
+					row = row.Clone().Set("tag_filter", fresh.Get("tag_filter"))
+				}
+				masked, err := h.maskFieldFilters(r, []*goapi.Object{row})
+				if err != nil {
+					h.serverError(w, r, "Save device group error:", err)
+					return
+				}
+				saved = masked[0]
+			}
 			name, err := savedName(saved)
 			if err == nil {
 				err = h.d.LogAction(r, "device_group_saved", "Device group "+name+" saved")
@@ -182,6 +214,12 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		err = h.d.LogAction(r, "device_group_saved", "Device group "+name+" saved")
 	}
+	if err == nil {
+		var masked []*goapi.Object
+		if masked, err = h.maskFieldFilters(r, []*goapi.Object{group}); err == nil {
+			group = masked[0]
+		}
+	}
 	if err != nil {
 		h.serverError(w, r, "Save device group error:", err)
 		return
@@ -206,16 +244,10 @@ func (h *handlers) groupRights(r *http.Request, group *goapi.Object) (access.Gro
 // payload names none that is stored), and to change access lists when the
 // payload's lists differ from the stored ones (a new group has none), both
 // by access.GroupRightsForUser. An account whose device scope is limited
-// also makes no tag group: it neither turns a group into one nor changes
-// the tag of one, since either would widen its own scope.
-func (h *handlers) groupSaveInScope(r *http.Request, p devicegroups.GroupPayload) (bool, error) {
-	var stored *goapi.Object
-	if p.GUID != "" {
-		var err error
-		if stored, err = h.groups.DeviceGroupByGUID(r.Context(), p.GUID); err != nil {
-			return false, err
-		}
-	}
+// also makes no tag group or field group: it neither turns a group into
+// one nor changes the tag or the filter of one, since either would widen
+// its own scope. stored is the group the payload names, nil for a new one.
+func (h *handlers) groupSaveInScope(r *http.Request, p devicegroups.GroupPayload, stored *goapi.Object) (bool, error) {
 	rights, err := h.groupRights(r, stored)
 	if err != nil || !rights.Change {
 		return false, err
@@ -227,7 +259,7 @@ func (h *handlers) groupSaveInScope(r *http.Request, p devicegroups.GroupPayload
 	if !rights.ChangeAccess && (!sameEntries(p.AllowedUsers, was.AllowedUsers) || !sameEntries(p.AllowedGroups, was.AllowedGroups)) {
 		return false, nil
 	}
-	if rights.Limited && p.SourceType == "tag" && (was.SourceType != "tag" || p.TagFilter != was.TagFilter) {
+	if rights.Limited && (p.SourceType == "tag" || p.SourceType == devicefields.GroupSource) && (was.SourceType != p.SourceType || p.TagFilter != was.TagFilter) {
 		return false, nil
 	}
 	return true, nil
@@ -338,7 +370,8 @@ func (h *handlers) canSee(r *http.Request, device *goapi.Object, all []*goapi.Ob
 
 // memberships answers GET /api/devices/{id}/groups: the groups the
 // account may see, and those the device is in: the tag groups of its
-// tags, then the manual groups it is a stored member of.
+// tags, the field groups whose filter it meets, then the manual groups it
+// is a stored member of.
 func (h *handlers) memberships(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
@@ -367,6 +400,11 @@ func (h *handlers) memberships(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	groups := h.groups.EnrichGroups(ctx, visible, all)
+	byFields, err := h.fieldGroupsOf(r, groups, id)
+	if err != nil {
+		h.serverError(w, r, "Get device memberships error:", err)
+		return
+	}
 	tags := access.NormalizeTags(devicegroups.Plain(device.Get("tags")))
 	memberships := []*goapi.Object{}
 	in := map[string]bool{}
@@ -383,6 +421,10 @@ func (h *handlers) memberships(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	for _, group := range byFields {
+		memberships = append(memberships, group)
+		in[groupGUID(group)] = true
+	}
 	manual, err := h.groups.DeviceGroupsForPeer(ctx, id)
 	if err != nil {
 		h.serverError(w, r, "Get device memberships error:", err)
@@ -398,6 +440,13 @@ func (h *handlers) memberships(w http.ResponseWriter, r *http.Request) {
 			in[guid] = true
 		}
 	}
+	if groups, err = h.maskFieldFilters(r, groups); err == nil {
+		memberships, err = h.maskFieldFilters(r, memberships)
+	}
+	if err != nil {
+		h.serverError(w, r, "Get device memberships error:", err)
+		return
+	}
 	answer(w, r, http.StatusOK, withData{Success: true, Data: membershipList{Groups: groups, Memberships: memberships}})
 }
 
@@ -411,7 +460,7 @@ type membershipList struct {
 // account may see and leaves the other manual groups it may see; an empty
 // list takes it out of all of them. groupGuids that is missing or no list
 // is refused like an invalid guid. A device is in at most one manual
-// group; tag groups are not touched.
+// group; tag groups and field groups are not touched.
 func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
@@ -464,7 +513,7 @@ func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 	var manual []string
 	isManual := map[string]bool{}
 	for _, group := range groups {
-		if jsTextOf(or(devicegroups.Plain(group.Get("source_type")), "manual")) == "tag" {
+		if isDynamicGroupRow(group) {
 			continue
 		}
 		guid := groupGUID(group)

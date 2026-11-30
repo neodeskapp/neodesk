@@ -17,6 +17,7 @@ import (
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 )
 
 // GroupPayload is a submitted device group after normalising.
@@ -26,11 +27,20 @@ type GroupPayload struct {
 	// Name is at most 80 characters.
 	Name string
 	// SourceType is "tag" for a group whose members are the devices with a
-	// tag, else "manual".
+	// tag, "field" (devicefields.GroupSource) for one whose members are the
+	// devices whose field values meet its filter, else "manual".
 	SourceType string
-	// TagFilter is the tag of a "tag" group, at most 50 characters, and
-	// empty for a manual group.
+	// TagFilter is the tag of a "tag" group, at most 50 characters, the
+	// filter of a field group as it is stored (one condition per line),
+	// and empty for a manual group.
 	TagFilter string
+	// FieldFilter are the conditions of a field group, from field_filter
+	// (a list of key:op:value or of {key, op, value}, or text with one
+	// condition per line) or else tag_filter. The route checks them against
+	// the fields the account sees.
+	FieldFilter []devicefields.Condition
+	// FieldFilterErr is why the field filter could not be read.
+	FieldFilterErr error
 	// AllowedUsers and AllowedGroups are the access lists: usernames and
 	// user group guids.
 	AllowedUsers  []string
@@ -73,13 +83,29 @@ func AccessListTooLong(users, groups any) string {
 func NormalizeGroupPayload(body map[string]any) GroupPayload {
 	p := GroupPayload{SourceType: "manual"}
 	textMembers := []string{"name", "guid", "note", "team_id"}
-	if s, ok := body["source_type"].(string); ok && s == "tag" || body["dynamic"] == true {
+	if s, ok := body["source_type"].(string); ok && s == devicefields.GroupSource {
+		p.SourceType = devicefields.GroupSource
+		submitted, has := body["field_filter"]
+		if !has || submitted == nil {
+			submitted = body["tag_filter"]
+		}
+		conds, ok, err := devicefields.GroupFilterInput(submitted)
+		switch {
+		case !ok:
+			p.NotText = "field_filter"
+		case err != nil:
+			p.FieldFilterErr = err
+		default:
+			p.FieldFilter = conds
+			p.TagFilter = devicefields.GroupFilterText(conds)
+		}
+	} else if s, ok := body["source_type"].(string); ok && s == "tag" || body["dynamic"] == true {
 		p.SourceType = "tag"
 		p.TagFilter = cut(jsTrim(text(or(body["tag_filter"], body["tag"]))), 50)
 		textMembers = append(textMembers, "tag_filter", "tag")
 	}
 	for _, member := range textMembers {
-		if _, isText := body[member].(string); body[member] != nil && !isText {
+		if _, isText := body[member].(string); body[member] != nil && !isText && p.NotText == "" {
 			p.NotText = member
 			break
 		}

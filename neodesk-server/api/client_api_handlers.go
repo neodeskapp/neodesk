@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"io"
 	"log"
 	"net/http"
@@ -1278,7 +1279,8 @@ func (s *Server) clientStrategyConfigOptions(deviceID string) map[string]string 
 
 // strategyTargetsOf is what an access rule can name a device by besides
 // its own key: the device groups it is a member of (stored members of a
-// group, and the tag groups of its tags, as panelGroupPeerIDs counts them),
+// group, the tag groups of its tags and the field groups whose filter it
+// meets, as panelGroupPeerIDs counts them),
 // the assignment key of the account signed in on it, and that account's
 // user groups.
 func (s *Server) strategyTargetsOf(deviceID string) (deviceGroups map[string]bool, userKey string, userGroups map[string]bool) {
@@ -1291,10 +1293,13 @@ func (s *Server) strategyTargetsOf(deviceID string) (deviceGroups map[string]boo
 		}
 	}
 	p, err := s.db.GetPeer(deviceID)
-	if err == nil && p != nil && s.panelStore != nil && strings.TrimSpace(p.Tags) != "" {
+	if err == nil && p != nil && s.panelStore != nil {
 		if groups, err := s.panelStore.ListPanelDeviceGroups(); err == nil {
 			for _, g := range groups {
-				if filter := strings.TrimSpace(g.TagFilter); g.SourceType == "tag" && filter != "" && peerHasTag(p, filter) {
+				if filter := strings.TrimSpace(g.TagFilter); g.SourceType == "tag" && filter != "" && strings.TrimSpace(p.Tags) != "" && peerHasTag(p, filter) {
+					deviceGroups[g.GUID] = true
+				}
+				if g.SourceType == devicefields.GroupSource && len(s.fieldGroupMembers(context.Background(), g.TagFilter, []string{deviceID})) == 1 {
 					deviceGroups[g.GUID] = true
 				}
 			}

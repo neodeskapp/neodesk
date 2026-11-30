@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"log"
 	"net"
 	"net/http"
@@ -95,6 +96,9 @@ type Server struct {
 	// readiness says whether the pod takes traffic (SetReadiness); nil
 	// means always
 	readiness atomic.Pointer[func() (bool, string)]
+	// deviceFields are the console's device fields (SetDeviceFields), which
+	// field groups select by; nil until the console starts.
+	deviceFields atomic.Pointer[devicefields.Service]
 	// deviceRouting passes device requests to the instance that holds the
 	// device (SetDeviceRouting); nil keeps them here.
 	deviceRouting DeviceRouting

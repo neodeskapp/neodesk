@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -295,9 +296,14 @@ func newGUID() (string, error) {
 // isTag reports data.source_type === 'tag'.
 func isTag(v jsbind.Value) bool { return v.IsString() && v.Str() == "tag" }
 
+// isFieldGroup reports whether data.source_type is a field group's
+// (devicefields.GroupSource).
+func isFieldGroup(v jsbind.Value) bool { return v.IsString() && v.Str() == devicefields.GroupSource }
+
 // CreateDeviceGroup stores a device group and returns its row. Without a
-// guid it gets a random one; a kind other than "tag" is "manual", and only
-// a tag group keeps its tag filter.
+// guid it gets a random one; a kind other than "tag" and "field" is
+// "manual", and only a tag group keeps its tag filter and a field group
+// its field filter (in the same column).
 func (s *Service) CreateDeviceGroup(ctx context.Context, data GroupData) (*goapi.Object, error) {
 	guid := data.GUID
 	if !guid.Truthy() {
@@ -310,6 +316,9 @@ func (s *Service) CreateDeviceGroup(ctx context.Context, data GroupData) (*goapi
 	sourceType, tagFilter := jsbind.String("manual"), jsbind.String("")
 	if isTag(data.SourceType) {
 		sourceType, tagFilter = jsbind.String("tag"), data.TagFilter.Or(jsbind.String(""))
+	}
+	if isFieldGroup(data.SourceType) {
+		sourceType, tagFilter = jsbind.String(devicefields.GroupSource), data.TagFilter.Or(jsbind.String(""))
 	}
 	args, err := s.args(6, guid, data.Name, data.Note.Or(jsbind.String("")), data.TeamID.Or(jsbind.String("")), sourceType, tagFilter)
 	if err != nil {
@@ -331,8 +340,9 @@ func (s *Service) CreateDeviceGroup(ctx context.Context, data GroupData) (*goapi
 
 // UpdateDeviceGroup writes the fields of data that are not undefined and
 // returns the group's row; nil when no field was given or the group is
-// gone. A kind other than "tag" is "manual"; the tag filter is written
-// as text cut to 50 characters.
+// gone. A kind other than "tag" and "field" is "manual"; the tag filter
+// is written as text cut to 50 characters, a field group's filter to
+// devicefields.MaxGroupFilter.
 func (s *Service) UpdateDeviceGroup(ctx context.Context, guid string, data GroupData) (*goapi.Object, error) {
 	var sets []string
 	var values []jsbind.Value
@@ -354,6 +364,9 @@ func (s *Service) UpdateDeviceGroup(ctx context.Context, guid string, data Group
 		if isTag(data.SourceType) {
 			kind = jsbind.String("tag")
 		}
+		if isFieldGroup(data.SourceType) {
+			kind = jsbind.String(devicefields.GroupSource)
+		}
 		add("source_type", kind)
 	}
 	if !data.TagFilter.IsUndefined() {
@@ -361,7 +374,11 @@ func (s *Service) UpdateDeviceGroup(ctx context.Context, guid string, data Group
 		if data.TagFilter.Truthy() {
 			filter = data.TagFilter.ToString()
 		}
-		add("tag_filter", jsbind.String(cut(filter, 50)))
+		limit := 50
+		if isFieldGroup(data.SourceType) {
+			limit = devicefields.MaxGroupFilter
+		}
+		add("tag_filter", jsbind.String(cut(filter, limit)))
 	}
 	if len(sets) == 0 {
 		return nil, nil

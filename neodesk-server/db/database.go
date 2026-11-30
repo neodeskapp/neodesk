@@ -568,7 +568,7 @@ type DeviceGroup struct {
 	Name        string `json:"name"`
 	Note        string `json:"note"`
 	TeamID      string `json:"team_id"`
-	SourceType  string `json:"source_type"` // "manual" or "tag"
+	SourceType  string `json:"source_type"` // "manual", "tag" or "field"
 	TagFilter   string `json:"tag_filter"`
 	MemberCount int    `json:"member_count"`
 	CreatedAt   string `json:"created_at"`

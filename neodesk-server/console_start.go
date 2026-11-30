@@ -114,6 +114,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		return nil, err
 	}
 	setFeatures(srv.Deps().Access.ClientFeaturesOff)
+	// Field groups and fleet targets by device field select on the API
+	// server too (api/fieldgroups.go)
+	apiSrv.SetDeviceFields(srv.Deps().DeviceFields)
 	if clientAPI := srv.ClientAPI(); clientAPI != nil {
 		setAPIProxy(clientAPI.Handler())
 		// Outside callers on the API port get what the client API port

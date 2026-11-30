@@ -1,9 +1,12 @@
 package api
 
 import (
+	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"log"
 	"net/http"
+	"sort"
 	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
@@ -203,6 +206,16 @@ func (s *Server) panelGroupPeerIDs(g db.PanelDeviceGroup, peerByID map[string]*d
 			if peerHasTag(p, filter) {
 				add(id)
 			}
+		}
+	}
+	if g.SourceType == devicefields.GroupSource && g.TagFilter != "" {
+		candidates := make([]string, 0, len(peerByID))
+		for id := range peerByID {
+			candidates = append(candidates, id)
+		}
+		sort.Strings(candidates)
+		for _, id := range s.fieldGroupMembers(context.Background(), g.TagFilter, candidates) {
+			add(id)
 		}
 	}
 	return ids
