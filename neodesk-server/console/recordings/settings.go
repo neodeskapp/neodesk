@@ -150,19 +150,25 @@ func (s *Service) SaveSettings(ctx context.Context, c SettingsChange) error {
 	if c.S3SecretSet() && s.key == nil {
 		return &SettingsProblem{"s3_secret", "the recordings key can't be read, so the secret can't be saved"}
 	}
-	if c.Storage != nil {
-		if *c.Storage == "s3" {
-			cur, err := s.Settings(ctx)
-			if err != nil {
-				return err
-			}
+	// The bucket is checked when the change picks S3, and when it changes
+	// the bucket or its secret while S3 is the storage in use
+	if c.Storage != nil || c.S3 != nil || c.S3SecretSet() {
+		cur, err := s.Settings(ctx)
+		if err != nil {
+			return err
+		}
+		storage := cur.Storage
+		if c.Storage != nil {
+			storage = *c.Storage
+		}
+		if storage == "s3" {
 			cfg := cur.S3
 			if c.S3 != nil {
 				cfg = *c.S3
 			}
-			cfg.SecretKey = "set"
-			if !cur.S3SecretSet && !c.S3SecretSet() {
-				cfg.SecretKey = ""
+			cfg.SecretKey = ""
+			if c.S3SecretSet() && *c.S3Secret != "" || !c.S3SecretSet() && cur.S3SecretSet {
+				cfg.SecretKey = "set"
 			}
 			if missing := cfg.Check(); missing != "" {
 				return &SettingsProblem{"s3." + missing, "is missing or wrong"}
