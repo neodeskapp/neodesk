@@ -85,6 +85,14 @@ const PayloadVersion = 1
 type Device struct {
 	ID   string `json:"id"`
 	Name string `json:"name,omitempty"`
+	// Fields are the device's values of the fields admins defined, by key
+	// as JSON gives them ("customer": "Acme", "warranty_until":
+	// "2027-01-31"). Only webhooks and syslog targets with JSON get them,
+	// filled per target when it is delivered (fieldsFor): never a
+	// restricted field, and for a target of an organization only the
+	// fields of the server and of that organization. The queue never
+	// stores them.
+	Fields map[string]any `json:"fields,omitempty"`
 }
 
 // Event is something that happened, as integrations receive it. Emit

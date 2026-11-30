@@ -541,6 +541,8 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Logger: s.deps.Log.Child("INTEGRATIONS"),
 		// the name people gave the console (Branding), as the mails say it
 		ServerName: func() string { return brandmail.Of(s.deps.Branding).Name() },
+		// the field values a device's events carry (made further down)
+		Fields: func() *devicefields.Service { return s.deps.DeviceFields },
 	})
 	// The notification channels: Slack, Teams, Discord, ntfy, Gotify, Pushover
 	channels.Register(channels.Options{

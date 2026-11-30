@@ -187,7 +187,7 @@ func (p syslogPreset) Send(ctx context.Context, s *Service, t *Target, _ Opened,
 	if err != nil {
 		return Attempt{Err: err.Error(), Final: true}
 	}
-	msg, err := syslogMessage(s, t, st, deliveryID, ev)
+	msg, err := syslogMessage(ctx, s, t, st, deliveryID, ev)
 	if err != nil {
 		return Attempt{Err: err.Error(), Final: true}
 	}
@@ -271,7 +271,7 @@ func (k *syslogSink) DeliverBatch(ctx context.Context, targetID string, ds []*De
 		if ctx.Err() != nil {
 			return i, Attempt{Err: "stopped"}
 		}
-		msg, err := syslogMessage(k.s, t, st, ds[i].ID, ev)
+		msg, err := syslogMessage(ctx, k.s, t, st, ds[i].ID, ev)
 		if err != nil {
 			return i, Attempt{Err: err.Error(), Final: true}
 		}
@@ -440,8 +440,10 @@ func severityOf(t Type) int {
 }
 
 // syslogMessage is the RFC 5424 message of an event: header, no
-// structured data, and the payload as JSON or a CEF line.
-func syslogMessage(s *Service, t *Target, st SyslogSettings, deliveryID string, ev Event) ([]byte, error) {
+// structured data, and the payload as JSON or a CEF line. The JSON
+// carries the device's field values (fieldsFor); a CEF line has no place
+// for keys of its own and leaves them out.
+func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings, deliveryID string, ev Event) ([]byte, error) {
 	host := st.Hostname
 	name, base, version := "NeoDesk", "", ""
 	if s != nil {
@@ -459,6 +461,7 @@ func syslogMessage(s *Service, t *Target, st SyslogSettings, deliveryID string, 
 	case "cef":
 		body = []byte(cefLine(ev, version))
 	default:
+		ev = s.fieldsFor(ctx, t, ev)
 		var err error
 		body, err = json.Marshal(Payload{Version: PayloadVersion, DeliveryID: deliveryID, Event: ev, Server: ServerRef{Name: name, URL: base}})
 		if err != nil {
