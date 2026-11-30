@@ -3829,7 +3829,7 @@
     "provider_saml": "SAML",
     "erased_account": "Gelöschtes Konto",
     "can_user_personal_data": "Kann personenbezogene Daten von Benutzern exportieren und löschen",
-    "page_erase_consequence": "Das Konto geht, und der Name der Person wird aus den Einträgen entfernt, die bleiben. Gesperrte Aufzeichnungen (Legal Hold) verhindern es.",
+    "page_erase_consequence": "Das Konto wird gelöscht, und der Name der Person wird aus den Einträgen entfernt, die bleiben. Gesperrte Aufzeichnungen (Legal Hold) verhindern das.",
     "role_desc_custom": "Eine unter Rollen und Berechtigungen erstellte Rolle."
   },
   "folders": {
