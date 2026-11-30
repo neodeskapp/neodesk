@@ -180,7 +180,8 @@ func (h *handlers) devicePasswordRemove(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	path := h.devicePasswordAPI(r)
-	forget := r.URL.Query().Get("forget") == "1"
+	// The command line sends forget=true, the console's own page forget=1
+	forget, _ := strconv.ParseBool(r.URL.Query().Get("forget"))
 	if forget {
 		path += "?forget=1"
 	}
