@@ -12989,6 +12989,8 @@
     "type_text_hint": "En rad, högst {max} tecken.",
     "type_yesno": "Ja/nej",
     "type_yesno_hint": "Ja eller nej.",
-    "values_saved": "Fältvärdena har sparats."
+    "values_saved": "Fältvärdena har sparats.",
+    "add_title_server": "Lägg till ett serverfält",
+    "sheet_desc_server": "Ett fält som alla enheter på den här servern har. Personer med behörighet att redigera enhetsfält anger dess värden på enhetssidan."
   }
 }

@@ -12989,6 +12989,8 @@
     "type_text_hint": "Tek satır, en fazla {max} karakter.",
     "type_yesno": "Evet/hayır",
     "type_yesno_hint": "Evet veya hayır.",
-    "values_saved": "Alan değerleri kaydedildi."
+    "values_saved": "Alan değerleri kaydedildi.",
+    "add_title_server": "Sunucu alanı ekle",
+    "sheet_desc_server": "Bu sunucunun her cihazında bulunan bir alan. Cihaz alanlarını düzenleme iznine sahip kişiler değerlerini cihaz sayfasında ayarlar."
   }
 }

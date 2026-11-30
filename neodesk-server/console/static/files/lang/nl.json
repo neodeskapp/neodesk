@@ -12983,6 +12983,8 @@
     "type_text_hint": "Eén regel, maximaal {max} tekens.",
     "type_yesno": "Ja/nee",
     "type_yesno_hint": "Ja of nee.",
-    "values_saved": "Veldwaarden opgeslagen."
+    "values_saved": "Veldwaarden opgeslagen.",
+    "add_title_server": "Serverveld toevoegen",
+    "sheet_desc_server": "Een veld dat elk apparaat van deze server heeft. Mensen met het recht om apparaatvelden te bewerken, stellen de waarden in op de apparaatpagina."
   }
 }

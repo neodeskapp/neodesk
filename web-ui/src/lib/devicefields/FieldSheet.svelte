@@ -133,19 +133,29 @@
 
 	const typeOptions = $derived(FIELD_TYPES.map((x) => ({ value: x, label: typeName(x) })));
 	const title = $derived(
-		creating
-			? tf('customfields.add_title', 'Add a field to {scope}', { scope: scopeName })
-			: tf('customfields.edit_title', 'Change field {name}', { name: before?.label ?? '' })
+		!creating
+			? tf('customfields.edit_title', 'Change field {name}', { name: before?.label ?? '' })
+			: orgId
+				? tf('customfields.add_title', 'Add a field to {scope}', { scope: scopeName })
+				: tf('customfields.add_title_server', 'Add a server field')
+	);
+	const subtitle = $derived(
+		(before?.org_id ?? orgId)
+			? tf(
+					'customfields.sheet_desc',
+					'A field every device of {scope} has. People with the permission to edit device fields set its values on the device page.',
+					{ scope: scopeName }
+				)
+			: tf(
+					'customfields.sheet_desc_server',
+					'A field every device of this server has. People with the permission to edit device fields set its values on the device page.'
+				)
 	);
 </script>
 
 <Sheet
 	{title}
-	subtitle={tf(
-		'customfields.sheet_desc',
-		'A field every device of {scope} has. People with the permission to edit device fields set its values on the device page.',
-		{ scope: scopeName }
-	)}
+	{subtitle}
 	status={form.status.message}
 	statusTone={form.status.state === 'error' ? 'error' : 'neutral'}
 	class="device-field-sheet"

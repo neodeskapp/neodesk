@@ -12989,6 +12989,8 @@
     "type_text_hint": "Yksi rivi, enintään {max} merkkiä.",
     "type_yesno": "Kyllä/ei",
     "type_yesno_hint": "Kyllä tai ei.",
-    "values_saved": "Kenttien arvot tallennettu."
+    "values_saved": "Kenttien arvot tallennettu.",
+    "add_title_server": "Lisää palvelimen kenttä",
+    "sheet_desc_server": "Kenttä, joka on jokaisella tämän palvelimen laitteella. Käyttäjät, joilla on oikeus muokata laitekenttiä, asettavat sen arvot laitteen sivulla."
   }
 }

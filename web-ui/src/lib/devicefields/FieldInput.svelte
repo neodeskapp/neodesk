@@ -93,7 +93,7 @@
 		{required}
 		{disabled}
 		type="date"
-		width="short"
+		width="medium"
 		bind:value={() => text, (v) => (value = String(v ?? ''))}
 	/>
 {:else if field.type === 'link'}

@@ -12983,6 +12983,8 @@
     "type_text_hint": "Eine Zeile, höchstens {max} Zeichen.",
     "type_yesno": "Ja/Nein",
     "type_yesno_hint": "Ja oder Nein.",
-    "values_saved": "Feldwerte gespeichert."
+    "values_saved": "Feldwerte gespeichert.",
+    "add_title_server": "Serverfeld hinzufügen",
+    "sheet_desc_server": "Ein Feld, das jedes Gerät dieses Servers hat. Wer Gerätefelder bearbeiten darf, setzt seine Werte auf der Geräteseite."
   }
 }

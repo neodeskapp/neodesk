@@ -12983,6 +12983,8 @@
     "type_text_hint": "单行，最多 {max} 个字符。",
     "type_yesno": "是/否",
     "type_yesno_hint": "是或否。",
-    "values_saved": "已保存字段值。"
+    "values_saved": "已保存字段值。",
+    "add_title_server": "添加服务器字段",
+    "sheet_desc_server": "此服务器的每台设备都有的字段。拥有编辑设备字段权限的人员在设备页面设置其值。"
   }
 }

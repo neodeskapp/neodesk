@@ -12983,6 +12983,8 @@
     "type_text_hint": "Jeden wiersz, maksymalnie {max} znaków.",
     "type_yesno": "Tak/nie",
     "type_yesno_hint": "Tak lub nie.",
-    "values_saved": "Zapisano wartości pól."
+    "values_saved": "Zapisano wartości pól.",
+    "add_title_server": "Dodaj pole serwera",
+    "sheet_desc_server": "Pole, które ma każde urządzenie na tym serwerze. Osoby z uprawnieniem do edytowania pól urządzeń ustawiają jego wartości na stronie urządzenia."
   }
 }

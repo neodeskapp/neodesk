@@ -12983,6 +12983,8 @@
     "type_text_hint": "Uma linha, no máximo {max} caracteres.",
     "type_yesno": "Sim/não",
     "type_yesno_hint": "Sim ou não.",
-    "values_saved": "Valores dos campos salvos."
+    "values_saved": "Valores dos campos salvos.",
+    "add_title_server": "Adicionar um campo do servidor",
+    "sheet_desc_server": "Um campo que todos os dispositivos deste servidor têm. Quem tem permissão para editar campos de dispositivo define os valores dele na página do dispositivo."
   }
 }

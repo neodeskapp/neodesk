@@ -12989,6 +12989,8 @@
     "type_text_hint": "Én linje, høyst {max} tegn.",
     "type_yesno": "Ja/nei",
     "type_yesno_hint": "Ja eller nei.",
-    "values_saved": "Feltverdiene er lagret."
+    "values_saved": "Feltverdiene er lagret.",
+    "add_title_server": "Legg til et serverfelt",
+    "sheet_desc_server": "Et felt som alle enheter på denne serveren har. Personer med tillatelse til å redigere enhetsfelt angir verdiene på enhetssiden."
   }
 }

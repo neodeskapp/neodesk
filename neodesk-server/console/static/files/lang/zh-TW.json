@@ -12987,6 +12987,8 @@
     "type_text_hint": "單行，最多 {max} 個字元。",
     "type_yesno": "是/否",
     "type_yesno_hint": "是或否。",
-    "values_saved": "已儲存欄位值。"
+    "values_saved": "已儲存欄位值。",
+    "add_title_server": "新增伺服器欄位",
+    "sheet_desc_server": "此伺服器的每台裝置都有的欄位。擁有編輯裝置欄位權限的人員在裝置頁面設定其值。"
   }
 }

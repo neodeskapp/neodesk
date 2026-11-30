@@ -12989,6 +12989,8 @@
     "type_text_hint": "Un rând, cel mult {max} caractere.",
     "type_yesno": "Da/nu",
     "type_yesno_hint": "Da sau nu.",
-    "values_saved": "Valorile câmpurilor au fost salvate."
+    "values_saved": "Valorile câmpurilor au fost salvate.",
+    "add_title_server": "Adaugă un câmp al serverului",
+    "sheet_desc_server": "Un câmp pe care îl au toate dispozitivele acestui server. Cei cu permisiunea de a edita câmpurile de dispozitiv îi setează valorile pe pagina dispozitivului."
   }
 }

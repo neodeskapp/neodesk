@@ -12989,6 +12989,8 @@
     "type_text_hint": "Một dòng, tối đa {max} ký tự.",
     "type_yesno": "Có/không",
     "type_yesno_hint": "Có hoặc không.",
-    "values_saved": "Đã lưu giá trị trường."
+    "values_saved": "Đã lưu giá trị trường.",
+    "add_title_server": "Thêm trường máy chủ",
+    "sheet_desc_server": "Trường mà mọi thiết bị của máy chủ này đều có. Người có quyền sửa trường thiết bị đặt giá trị của nó trên trang thiết bị."
   }
 }

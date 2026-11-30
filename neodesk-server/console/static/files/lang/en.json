@@ -12983,6 +12983,8 @@
         "type_text_hint": "One line, at most {max} characters.",
         "type_yesno": "Yes/no",
         "type_yesno_hint": "Yes or no.",
-        "values_saved": "Field values saved."
+        "values_saved": "Field values saved.",
+        "add_title_server": "Add a server field",
+        "sheet_desc_server": "A field every device of this server has. People with the permission to edit device fields set its values on the device page."
     }
 }

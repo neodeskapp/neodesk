@@ -12989,6 +12989,8 @@
     "type_text_hint": "Egy sor, legfeljebb {max} karakter.",
     "type_yesno": "Igen/nem",
     "type_yesno_hint": "Igen vagy nem.",
-    "values_saved": "Mezőértékek mentve."
+    "values_saved": "Mezőértékek mentve.",
+    "add_title_server": "Szervermező hozzáadása",
+    "sheet_desc_server": "Mező, amely a szerver minden eszközén megvan. Az eszközmezők szerkesztésére jogosultak az eszköz oldalán állítják be az értékeit."
   }
 }

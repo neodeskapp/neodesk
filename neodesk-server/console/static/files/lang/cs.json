@@ -12983,6 +12983,8 @@
     "type_text_hint": "Jeden řádek, nejvýše {max} znaků.",
     "type_yesno": "Ano/ne",
     "type_yesno_hint": "Ano nebo ne.",
-    "values_saved": "Hodnoty polí uloženy."
+    "values_saved": "Hodnoty polí uloženy.",
+    "add_title_server": "Přidat pole serveru",
+    "sheet_desc_server": "Pole, které má každé zařízení tohoto serveru. Lidé s oprávněním upravovat pole zařízení nastavují jeho hodnoty na stránce zařízení."
   }
 }

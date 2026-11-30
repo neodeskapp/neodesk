@@ -12989,6 +12989,8 @@
     "type_text_hint": "Satu baris, maksimal {max} karakter.",
     "type_yesno": "Ya/tidak",
     "type_yesno_hint": "Ya atau tidak.",
-    "values_saved": "Nilai kolom disimpan."
+    "values_saved": "Nilai kolom disimpan.",
+    "add_title_server": "Tambah kolom server",
+    "sheet_desc_server": "Kolom yang dimiliki setiap perangkat di server ini. Orang dengan izin mengedit kolom perangkat mengatur nilainya di halaman perangkat."
   }
 }

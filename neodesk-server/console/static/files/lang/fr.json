@@ -12987,6 +12987,8 @@
     "type_text_hint": "Une ligne, {max} caractères au maximum.",
     "type_yesno": "Oui/non",
     "type_yesno_hint": "Oui ou non.",
-    "values_saved": "Valeurs des champs enregistrées."
+    "values_saved": "Valeurs des champs enregistrées.",
+    "add_title_server": "Ajouter un champ du serveur",
+    "sheet_desc_server": "Un champ que chaque appareil de ce serveur possède. Les personnes autorisées à modifier les champs d'appareil définissent ses valeurs sur la page de l'appareil."
   }
 }
