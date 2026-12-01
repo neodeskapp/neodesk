@@ -68,6 +68,10 @@ func (w *Window) Grace() time.Duration {
 	return time.Duration(w.GraceMin) * time.Minute
 }
 
+// open reports whether the window has no end yet: the window of a fleet
+// task that runs until the task is done.
+func (w *Window) open() bool { return w.Schedule == Once && w.EndMS == 0 }
+
 // cut applies the end or extension of a run to it; ok is false for a run
 // that was ended before it began.
 func (w *Window) cut(r Run) (Run, bool) {
