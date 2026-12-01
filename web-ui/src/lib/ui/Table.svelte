@@ -529,7 +529,7 @@
 				{/if}
 			{:else}
 				{#if range.padTop > 0}
-					<tr class="spacer" aria-hidden="true"><td {colspan} style:height="{range.padTop}px"></td></tr>
+					<tr class="spacer" aria-hidden="true"><td style:height="{range.padTop}px"></td></tr>
 				{/if}
 				{#each windowEntries as { row, id }, i (id)}
 					{@const k = key(row)}
@@ -567,7 +567,7 @@
 					</tr>
 				{/each}
 				{#if range.padBottom > 0}
-					<tr class="spacer" aria-hidden="true"><td {colspan} style:height="{range.padBottom}px"></td></tr>
+					<tr class="spacer" aria-hidden="true"><td style:height="{range.padBottom}px"></td></tr>
 				{/if}
 			{/if}
 		</tbody>
@@ -659,7 +659,9 @@
 		cursor: pointer;
 	}
 
-	/* Spacers of a virtual table: exactly their set height */
+	/* Spacers of a virtual table: exactly their set height. Each has one
+	   cell: one spanning every column would give columns a page hides with
+	   CSS their width back in a table with fixed column widths. */
 	.data-table tr.spacer > td {
 		padding: 0;
 		border: 0;
