@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
@@ -163,6 +164,55 @@ func TestWindowsStayInsideTheDeviceScope(t *testing.T) {
 		}
 		if got := send(w, "viewer", "POST", "/api/maintenance/windows", window("Viewer", "D1")); got.Status != 403 {
 			t.Errorf("a viewer makes a window: %d %s", got.Status, got.Body)
+		}
+	})
+}
+
+// The device list's icon and the device page's banner name the window
+// that holds the device's alerts: of several, the one created first, as
+// the alert engine picks it (maintenance.Service.HoldFor).
+func TestHeldDevicesNameTheWindowThatHolds(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		create := func(name, scope string) string {
+			got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"`+name+`","scope":"`+scope+`","minutes":60}`)
+			if got.Status != 201 {
+				t.Fatalf("create %s: %d %s", name, got.Status, got.Body)
+			}
+			time.Sleep(5 * time.Millisecond) // each window its own creation time
+			return createdID(t, got.Body)
+		}
+		lab := create("Lab", "group:lab")
+		create("Reboot D1", "D1")
+		everything := create("Everything", "all")
+		create("Reboot D3", "D3")
+
+		got := send(w, "admin", "GET", "/api/maintenance/devices", "")
+		var out struct {
+			Data struct {
+				Devices map[string]struct {
+					WindowID string `json:"window_id"`
+				} `json:"devices"`
+				All *struct {
+					WindowID string `json:"window_id"`
+				} `json:"all"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
+			t.Fatalf("%s: %v", got.Body, err)
+		}
+		if d := out.Data.Devices["D1"]; d.WindowID != lab {
+			t.Errorf("D1 is held by Lab, made first: %s", got.Body)
+		}
+		if d := out.Data.Devices["D2"]; d.WindowID != lab {
+			t.Errorf("D2 is held by Lab: %s", got.Body)
+		}
+		// D3's own window came after the one for the whole server, which holds it
+		if d, ok := out.Data.Devices["D3"]; ok && d.WindowID != everything {
+			t.Errorf("D3 is held by Everything, made before Reboot D3: %s", got.Body)
+		}
+		if out.Data.All == nil || out.Data.All.WindowID != everything {
+			t.Errorf("all: %s", got.Body)
 		}
 	})
 }
