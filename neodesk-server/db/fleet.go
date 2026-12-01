@@ -657,9 +657,9 @@ func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 
 func (f *fleetStore) UpdateFleetTask(t *FleetTask) error {
 	t.UpdatedAt = f.stamp()
-	n, err := f.b.exec(`UPDATE fleet_tasks SET name = ?, type = ?, targets = ?, schedule_type = ?, schedule_value = ?, script = ?,
+	n, err := f.b.exec(`UPDATE fleet_tasks SET org_id = ?, name = ?, type = ?, targets = ?, schedule_type = ?, schedule_value = ?, script = ?,
 			retries = ?, timeout = ?, next_run = ?, updated_at = ? WHERE id = ?`,
-		t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
+		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
 		t.NextRun, t.UpdatedAt, t.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
