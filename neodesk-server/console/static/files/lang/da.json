@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Udeladte computere uden for dit område: {count}.",
     "device_password_org_title": "Enhedsadgangskoder",
     "device_password_org_desc": "Hvordan serveren vedligeholder de faste adgangskoder for organisationens computere. En mappes eller computers egen politik går forud.",
-    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)"
+    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)",
+    "os_details": "Fulde OS-detaljer"
   },
   "keys": {
     "title": "Servernøgler",
@@ -2377,7 +2378,9 @@
     "action_advanced_config_restart": "Genstart for avancerede indstillinger",
     "action_advanced_config_saved": "Avancerede indstillinger gemt",
     "action_alert_rule_created": "Advarselsregel oprettet",
+    "action_alert_rule_changed": "Advarselsregel ændret",
     "action_alert_rule_deleted": "Advarselsregel slettet",
+    "action_alert_acknowledged": "Advarsel bekræftet",
     "action_alert_rule_channels_changed": "Alarmreglens kanaler ændret",
     "action_api_login_banned_device": "Klientlogin fra en spærret enhed",
     "action_api_login_blocked": "Klientlogin blokeret",
@@ -2434,6 +2437,7 @@
     "action_chat_message_deleted": "Chatbesked slettet",
     "action_chat_assigned": "Chatsamtale tildelt",
     "action_chat_closed": "Chatsamtale afsluttet",
+    "action_chat_reopened": "Chatsamtale genåbnet",
     "action_chat_settings_changed": "Chatindstillinger ændret",
     "action_chat_team_created": "Chatteam oprettet",
     "action_chat_team_updated": "Chatteam ændret",
@@ -2478,6 +2482,8 @@
     "action_guest_session_opened": "Gæstesession åbnet",
     "action_help_request_created": "Anmodning om hjælp oprettet",
     "action_help_request_updated": "Anmodning om hjælp ændret",
+    "action_help_request_accepted": "Anmodning om hjælp accepteret",
+    "action_help_request_resolved": "Anmodning om hjælp løst",
     "action_invite_created": "Invitation oprettet",
     "action_invite_redeemed": "Invitation brugt",
     "action_invite_revoked": "Invitation tilbagekaldt",
@@ -2835,6 +2841,9 @@
     "action_device_fields_reordered": "Enhedsfelter sorteret om",
     "action_device_field_value_changed": "Værdi i enhedsfelt ændret",
     "action_device_field_presets_changed": "Forudindstillede enhedsfeltværdier ændret",
+    "action_server_attestation_started": "Kapacitetstest startet",
+    "action_server_attestation_aborted": "Kapacitetstest stoppet",
+    "action_server_attestation_badge_updated": "Kapacitetstestens badge ændret",
     "action_org_created": "Organisation oprettet",
     "action_org_changed": "Organisation gemt",
     "action_org_deleted": "Organisation slettet",
@@ -3938,7 +3947,11 @@
     "server_error_log": "Hvis det bliver ved, kan en administrator finde detaljerne i serverloggen.",
     "go_sign_in": "Gå til login-siden",
     "error_details": "Fejldetaljer",
-    "forbidden": "Du har ikke adgang til denne enhed."
+    "forbidden": "Du har ikke adgang til denne enhed.",
+    "network": "Serveren kunne ikke nås. Tjek din forbindelse, og prøv igen.",
+    "invalid_response": "Serveren sendte et svar, som konsollen ikke forventede.",
+    "request_failed": "Anmodningen mislykkedes (HTTP {status})",
+    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen."
   },
   "remote": {
     "title": "Fjernskrivebord",
@@ -9339,7 +9352,8 @@
     "root_readonly": "Kun læsning",
     "files_open_root": "Åbn {path}",
     "term_shell_missing": "Terminalen kan ikke starte: skallen {shell} er ikke installeret på denne maskine. Konsollens Docker-image indeholder den ikke. Brug docker exec på værten for at køre kommandoer der.",
-    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor."
+    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor.",
+    "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder."
   },
   "download": {
     "title": "Download NeoDesk",
@@ -10317,6 +10331,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10490,7 +10505,10 @@
     "controls": "Betjening",
     "mute": "Slå lyden fra",
     "unmute": "Slå lyden til",
+    "sound_off": "Lyd fra",
     "stop_recording": "Stop optagelse",
+    "recording": "Optager",
+    "input_blocked": "Input blokeret",
     "exit_fullscreen": "Afslut fuld skærm",
     "connect_failed": "Kunne ikke forbinde: {reason}",
     "frame_rate": "Billedhastighed",
@@ -13222,5 +13240,13 @@
     "alert_checked": "Tjekkes én gang om dagen og lige efter, at du gemmer reglen. Hver enhed advarer én gang pr. dato.",
     "alert_no_fields": "Der er endnu ingen datofelter, du kan se.",
     "alert_fields_failed": "Datofelterne kunne ikke indlæses."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prøv hvad som helst: dine ændringer bliver i denne browser, og intet sendes nogen steder hen.",
+    "reset": "Nulstil demo",
+    "get": "Hent NeoDesk",
+    "login_hint": "Dette er en demo. Klik på Log ind, der skal ikke bruges adgangskode. Intet, du ændrer, forlader din browser."
   }
 }

@@ -27,3 +27,20 @@ func TestRunIsRefusedWhileOneRuns(t *testing.T) {
 		t.Errorf("second abort = %s", got.Body)
 	}
 }
+
+// Starting a capacity test and stopping it write audit entries; a start
+// that is refused and a stop with no test running write none.
+func TestRunAndAbortAreAudited(t *testing.T) {
+	var logs []logged
+	h := testHandlers(newFakeSettings(), "NeoDesk", nil, false, &logs)
+	if got := call(h.abort, http.MethodPost, "{}"); got.Body != `{"success":true,"aborted":false}` {
+		t.Fatalf("abort without a test = %s", got.Body)
+	}
+	call(h.run, http.MethodPost, "{}")
+	call(h.run, http.MethodPost, "{}")
+	call(h.abort, http.MethodPost, "{}")
+	want := []logged{{"server_attestation_started", "Started the capacity test"}, {"server_attestation_aborted", "Stopped the capacity test"}}
+	if len(logs) != len(want) || logs[0] != want[0] || logs[1] != want[1] {
+		t.Errorf("audit = %+v, want %+v", logs, want)
+	}
+}

@@ -61,7 +61,7 @@ func (s *Server) handleSetServerKeyCheck(w http.ResponseWriter, r *http.Request)
 	}
 	s.cfg.SetServerKeyCheck(*req.Enforced)
 	if s.auditLog != nil {
-		s.auditLog.Log("server_key_check_changed", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("server_key_check_changed", s.eventActor(r), "server_key_check", map[string]string{
 			"enforced": strconv.FormatBool(*req.Enforced),
 		})
 	}

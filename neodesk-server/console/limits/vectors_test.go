@@ -311,8 +311,10 @@ func TestConsoleLimitersAgainstNode(t *testing.T) {
 // intendedWAN are the recorded steps of the client API port that Go
 // answers otherwise than Node on purpose, with Go's status: the JSON rule
 // reads the media type of a POST in any letter case, and application/json
-// elsewhere in the header counts for nothing (BUGS M7).
+// elsewhere in the header counts for nothing (BUGS M7); the sign-in poll
+// counts against a limiter of its own, so its RateLimit headers differ.
 var intendedWAN = map[string]int{
+	"wan-35":  http.StatusOK,                   // GET /api/oidc/auth-query
 	"wan-412": http.StatusOK,                   // APPLICATION/JSON
 	"wan-414": http.StatusUnsupportedMediaType, // text/plain; x=application/json
 	"wan-416": http.StatusUnsupportedMediaType, // application/jsonx

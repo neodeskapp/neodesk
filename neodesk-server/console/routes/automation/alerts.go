@@ -65,7 +65,7 @@ func (h *handlers) acknowledge(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Alert not found")
 		return
 	}
-	found, err := acknowledgeAlert(r.Context(), h.db, id, username)
+	found, changed, err := acknowledgeAlert(r.Context(), h.db, id, username)
 	if err != nil {
 		h.serverError(w, r, "Ack error", err)
 		return
@@ -75,6 +75,9 @@ func (h *handlers) acknowledge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.log.Info("Alert #" + r.PathValue("id") + " acknowledged by " + username)
+	if changed {
+		h.auditAcknowledged(r, id.ToString())
+	}
 	h.emitAcknowledged(r, r.PathValue("id"), username)
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
 }
@@ -100,4 +103,21 @@ func (h *handlers) emitAcknowledged(r *http.Request, id, username string) {
 		ev.Device, ev.Link = &integrations.Device{ID: device}, integrations.DeviceLink(device)
 	}
 	h.d.Integrations.Emit(r.Context(), ev)
+}
+
+// auditAcknowledged writes the audit entry of an alert's first
+// acknowledgement: the alert, its rule and its device.
+func (h *handlers) auditAcknowledged(r *http.Request, id string) {
+	var device string
+	var ruleName sql.NullString
+	_ = h.db.QueryRow(r.Context(), `SELECT COALESCE(a.device_id, ''), r.name FROM alert_history a
+		LEFT JOIN alert_rules r ON r.id = a.rule_id WHERE a.id = ?`, id).Scan(&device, &ruleName)
+	details := "Alert #" + id
+	if ruleName.String != "" {
+		details += " of rule " + ruleName.String
+	}
+	if device != "" {
+		details += ", device " + device
+	}
+	_ = h.d.LogAction(r, "alert_acknowledged", details)
 }

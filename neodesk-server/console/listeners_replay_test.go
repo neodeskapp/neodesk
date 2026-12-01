@@ -761,6 +761,7 @@ func knownProxyMode(t *testing.T) map[string]func(t *testing.T, got []reply, clo
 		}
 	}
 	addRegisterLimit(t, known, local)
+	addSignInPollLimit(t, known, oracleScenarioNamed(t, "proxy"))
 	return known
 }
 
@@ -791,6 +792,40 @@ func addRegisterLimit(t *testing.T, known map[string]func(t *testing.T, got []re
 			want[i].header.Set("Ratelimit-Policy", "20;w=60")
 		}
 		known[id] = func(_ *testing.T, got []reply, _ bool) string {
+			return compareReplies(want, withoutRemaining(got))
+		}
+	}
+}
+
+// addSignInPollLimit makes the recording's GET /api/oidc/auth-query known
+// differences: the desktop app polls it every second during a browser
+// sign-in, so it counts against a limiter of its own, 180 a minute, where
+// Node's answer had the headers of the 60 for everything. What remains of
+// the budget is not compared.
+func addSignInPollLimit(t *testing.T, known map[string]func(t *testing.T, got []reply, closed bool) string, recording oracleScenario) {
+	t.Helper()
+	trust, err := httpx.ParseTrustProxy(recording.Env["TRUST_PROXY"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range recording.Exchanges {
+		if len(e.Parts) == 0 || !strings.HasPrefix(string(e.Parts[0].bytes()), "GET /api/oidc/auth-query") {
+			continue
+		}
+		if _, ok := known[e.ID]; ok {
+			continue
+		}
+		raw, _ := base64.StdEncoding.DecodeString(e.Got)
+		want := withoutRemaining(parseReplies(raw, methodOf(e.Parts)))
+		for i := range want {
+			if want[i].header.Get("Ratelimit-Limit") != "" {
+				want[i].header.Set("Ratelimit-Limit", "180")
+				want[i].header.Set("Ratelimit-Policy", "180;w=60")
+			}
+		}
+		parts := e.Parts
+		known[e.ID] = func(t *testing.T, got []reply, _ bool) string {
+			forwardedAs(t, want, parts, trust)
 			return compareReplies(want, withoutRemaining(got))
 		}
 	}
@@ -871,6 +906,7 @@ func TestClientAPILocalModeAgainstNode(t *testing.T) {
 			known[id] = check
 		}
 		addRegisterLimit(t, known, scenario)
+		addSignInPollLimit(t, known, scenario)
 		res := g.replayExchanges(t, scenario, known)
 		checkReplay(t, "legacy", res)
 		if res.same < 500 || res.routed < 100 {

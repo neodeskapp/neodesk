@@ -584,6 +584,7 @@
 								invalid={f.invalid}
 								disabled={!canEdit}
 								label={t('client_branding.accent_color')}
+								fallback={previewPalette.accentBlue}
 								bind:value={() => text('colors.accentBlue'), (c) => setValue('colors.accentBlue', c)}
 							/>
 							{#if accentDiffers && !draft.isChanged('colors.accentBlue')}<p

@@ -737,6 +737,7 @@
 												invalid={f.invalid}
 												disabled={!canEdit}
 												label={t(`settings.appearance.${labelKey}`)}
+												fallback={previewPalette[key]}
 												bind:value={() => String(values[field] ?? ''), (c) => setValue(field, c)}
 											/>
 										{/snippet}

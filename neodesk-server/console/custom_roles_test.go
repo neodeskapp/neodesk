@@ -141,6 +141,38 @@ func TestCustomRolePermissionsAreEnforced(t *testing.T) {
 	}
 }
 
+// TestCustomRoleRefusesAFixedPermission: a custom role gives no role, so
+// it creates and deletes no account. A change or a new role whose list
+// names user.create is refused with 400 and changes nothing, where it
+// was answered 200 and dropped, with "nothing changed" in the audit log.
+// A copied role still leaves its fixed permissions out.
+func TestCustomRoleRefusesAFixedPermission(t *testing.T) {
+	w, _ := roleWorld(t)
+	admin := w.agent().signIn("super_admin")
+	name := createRole(t, admin, `{"label":"Helpdesk","permissions":["user.view"]}`)
+
+	res := admin.patch("/api/panel/roles/"+name, `{"permissions":["user.view","user.create"]}`)
+	if res.status != 400 || !strings.Contains(res.body, "user.create is fixed for the role "+name) {
+		t.Errorf("change with user.create: %d %s, want 400 naming user.create", res.status, res.body)
+	}
+	res = admin.post("/api/panel/roles", `{"label":"Onboarding","permissions":["user.view","user.delete"]}`)
+	if res.status != 400 || !strings.Contains(res.body, "user.delete is fixed") {
+		t.Errorf("new role with user.delete: %d %s, want 400 naming user.delete", res.status, res.body)
+	}
+	if res := admin.get("/api/panel/roles"); strings.Contains(res.body, "Onboarding") {
+		t.Error("the refused role Onboarding was made")
+	}
+	rows := strings.Join(w.auditRows(), "\n")
+	if strings.Contains(rows, "nothing changed") {
+		t.Errorf("a refused change was audited:\n%s", rows)
+	}
+
+	copied := createRole(t, admin, `{"label":"Admins copy","copy_from":"global_admin"}`)
+	if res := admin.get("/api/panel/roles"); !strings.Contains(res.body, copied) {
+		t.Errorf("copy of global_admin missing: %s", res.body)
+	}
+}
+
 // TestGiveRuleHoldsForCustomRoles: a Global admin may give a custom role
 // only while it holds every permission of the role. A role with
 // server.config, which Global admin lacks, is refused, one within its

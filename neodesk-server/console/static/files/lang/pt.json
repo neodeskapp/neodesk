@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Computadores fora do seu âmbito excluídos: {count}.",
     "device_password_org_title": "Senhas dos dispositivos",
     "device_password_org_desc": "Como o servidor mantém as senhas permanentes dos computadores desta organização. A política própria de uma pasta ou computador prevalece.",
-    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)"
+    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
+    "os_details": "Detalhes completos do sistema operativo"
   },
   "keys": {
     "title": "Chaves do servidor",
@@ -2371,7 +2372,9 @@
     "action_advanced_config_restart": "Reinício para as definições avançadas",
     "action_advanced_config_saved": "Definições avançadas guardadas",
     "action_alert_rule_created": "Regra de alarme criada",
+    "action_alert_rule_changed": "Regra de alarme alterada",
     "action_alert_rule_deleted": "Regra de alarme eliminada",
+    "action_alert_acknowledged": "Alerta confirmado",
     "action_alert_rule_channels_changed": "Canais da regra de alerta alterados",
     "action_api_login_banned_device": "Início de sessão do cliente a partir de um dispositivo banido",
     "action_api_login_blocked": "Início de sessão do cliente bloqueado",
@@ -2428,6 +2431,7 @@
     "action_chat_message_deleted": "Mensagem de chat excluída",
     "action_chat_assigned": "Conversa de chat atribuída",
     "action_chat_closed": "Conversa de chat encerrada",
+    "action_chat_reopened": "Conversa de chat reaberta",
     "action_chat_settings_changed": "Configurações do chat alteradas",
     "action_chat_team_created": "Equipe do chat criada",
     "action_chat_team_updated": "Equipe do chat alterada",
@@ -2472,6 +2476,8 @@
     "action_guest_session_opened": "Sessão de convidado iniciada",
     "action_help_request_created": "Pedido de ajuda criado",
     "action_help_request_updated": "Pedido de ajuda alterado",
+    "action_help_request_accepted": "Pedido de ajuda aceite",
+    "action_help_request_resolved": "Pedido de ajuda resolvido",
     "action_invite_created": "Convite criado",
     "action_invite_redeemed": "Convite utilizado",
     "action_invite_revoked": "Convite revogado",
@@ -2829,6 +2835,9 @@
     "action_device_fields_reordered": "Campos de dispositivo reordenados",
     "action_device_field_value_changed": "Valor de um campo de dispositivo alterado",
     "action_device_field_presets_changed": "Valores predefinidos de campos de dispositivo alterados",
+    "action_server_attestation_started": "Teste de capacidade iniciado",
+    "action_server_attestation_aborted": "Teste de capacidade interrompido",
+    "action_server_attestation_badge_updated": "Selo do teste de capacidade alterado",
     "action_org_created": "Organização criada",
     "action_org_changed": "Organização guardada",
     "action_org_deleted": "Organização excluída",
@@ -3932,7 +3941,11 @@
     "server_error_log": "Se continuar acontecendo, um administrador encontra os detalhes no log do servidor.",
     "go_sign_in": "Ir para a página de entrada",
     "error_details": "Detalhes do erro",
-    "forbidden": "Não tem acesso a este dispositivo."
+    "forbidden": "Não tem acesso a este dispositivo.",
+    "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+    "invalid_response": "O servidor enviou uma resposta que a consola não esperava.",
+    "request_failed": "O pedido falhou (HTTP {status})",
+    "page_out_of_date": "Esta página está desatualizada. Recarregue-a e tente novamente."
   },
   "remote": {
     "title": "Ambiente de trabalho remoto",
@@ -9333,7 +9346,8 @@
     "root_readonly": "Só de leitura",
     "files_open_root": "Abrir {path}",
     "term_shell_missing": "O terminal não pode iniciar: o shell {shell} não está instalado nesta máquina. A imagem Docker da consola não o inclui. Para executar comandos ali, use docker exec no anfitrião.",
-    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo."
+    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo.",
+    "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor."
   },
   "download": {
     "title": "Transferir o NeoDesk",
@@ -10311,6 +10325,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10484,7 +10499,10 @@
     "controls": "Controles",
     "mute": "Silenciar som",
     "unmute": "Ativar som",
+    "sound_off": "Som desligado",
     "stop_recording": "Parar gravação",
+    "recording": "A gravar",
+    "input_blocked": "Entrada bloqueada",
     "exit_fullscreen": "Sair da tela cheia",
     "connect_failed": "Não foi possível conectar: {reason}",
     "frame_rate": "Taxa de quadros",
@@ -13216,5 +13234,13 @@
     "alert_checked": "Verificada uma vez por dia e logo depois de salvar a regra. Cada dispositivo alerta uma vez por data.",
     "alert_no_fields": "Ainda não há campos de data que você possa ver.",
     "alert_fields_failed": "Não foi possível carregar os campos de data."
+  },
+  "demo": {
+    "label": "Demonstração",
+    "banner": "Demonstração do NeoDesk",
+    "banner_detail": "Experimente tudo: as suas alterações ficam neste navegador e nada é enviado para lado nenhum.",
+    "reset": "Repor demonstração",
+    "get": "Obter o NeoDesk",
+    "login_hint": "Isto é uma demonstração. Clique em Entrar, não é preciso palavra-passe. Nada do que alterar sai do seu navegador."
   }
 }

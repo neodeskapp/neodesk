@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Utelatte datamaskiner utenfor ditt område: {count}.",
     "device_password_org_title": "Enhetspassord",
     "device_password_org_desc": "Hvordan serveren vedlikeholder de faste passordene for organisasjonens datamaskiner. En mappes eller datamaskins egen policy går foran.",
-    "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)"
+    "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)",
+    "os_details": "Alle OS-detaljer"
   },
   "keys": {
     "title": "Servernøkler",
@@ -2377,7 +2378,9 @@
     "action_advanced_config_restart": "Omstart for avanserte innstillinger",
     "action_advanced_config_saved": "Avanserte innstillinger lagret",
     "action_alert_rule_created": "Varselregel opprettet",
+    "action_alert_rule_changed": "Varselregel endret",
     "action_alert_rule_deleted": "Varselregel slettet",
+    "action_alert_acknowledged": "Varsel bekreftet",
     "action_alert_rule_channels_changed": "Varselregelens kanaler endret",
     "action_api_login_banned_device": "Klientpålogging fra en utestengt enhet",
     "action_api_login_blocked": "Klientpålogging blokkert",
@@ -2434,6 +2437,7 @@
     "action_chat_message_deleted": "Chatmelding slettet",
     "action_chat_assigned": "Chatsamtale tildelt",
     "action_chat_closed": "Chatsamtale avsluttet",
+    "action_chat_reopened": "Chatsamtale gjenåpnet",
     "action_chat_settings_changed": "Chatinnstillinger endret",
     "action_chat_team_created": "Chatteam opprettet",
     "action_chat_team_updated": "Chatteam endret",
@@ -2478,6 +2482,8 @@
     "action_guest_session_opened": "Gjesteøkt startet",
     "action_help_request_created": "Hjelpeforespørsel opprettet",
     "action_help_request_updated": "Hjelpeforespørsel endret",
+    "action_help_request_accepted": "Hjelpeforespørsel godtatt",
+    "action_help_request_resolved": "Hjelpeforespørsel løst",
     "action_invite_created": "Invitasjon opprettet",
     "action_invite_redeemed": "Invitasjon brukt",
     "action_invite_revoked": "Invitasjon tilbakekalt",
@@ -2835,6 +2841,9 @@
     "action_device_fields_reordered": "Enhetsfelt sortert på nytt",
     "action_device_field_value_changed": "Verdi i enhetsfelt endret",
     "action_device_field_presets_changed": "Forhåndsinnstilte enhetsfeltverdier endret",
+    "action_server_attestation_started": "Kapasitetstest startet",
+    "action_server_attestation_aborted": "Kapasitetstest stoppet",
+    "action_server_attestation_badge_updated": "Merket for kapasitetstesten endret",
     "action_org_created": "Organisasjon opprettet",
     "action_org_changed": "Organisasjon lagret",
     "action_org_deleted": "Organisasjon slettet",
@@ -3938,7 +3947,11 @@
     "server_error_log": "Hvis det fortsetter, finner en administrator detaljene i serverloggen.",
     "go_sign_in": "Gå til påloggingssiden",
     "error_details": "Feildetaljer",
-    "forbidden": "Du har ikke tilgang til denne enheten."
+    "forbidden": "Du har ikke tilgang til denne enheten.",
+    "network": "Får ikke kontakt med serveren. Sjekk tilkoblingen og prøv igjen.",
+    "invalid_response": "Serveren sendte et svar konsollen ikke forventet.",
+    "request_failed": "Forespørselen mislyktes (HTTP {status})",
+    "page_out_of_date": "Siden er utdatert. Last den inn på nytt og prøv igjen."
   },
   "remote": {
     "title": "Eksternt skrivebord",
@@ -9339,7 +9352,8 @@
     "root_readonly": "Kun lesing",
     "files_open_root": "Åpne {path}",
     "term_shell_missing": "Terminalen kan ikke starte: skallet {shell} er ikke installert på denne maskinen. Konsollens Docker-image inneholder det ikke. Bruk docker exec på verten for å kjøre kommandoer der.",
-    "term_shell_ended": "Skallet avsluttet rett etter start (kode {code}). Utdataene i terminalen kan forklare hvorfor."
+    "term_shell_ended": "Skallet avsluttet rett etter start (kode {code}). Utdataene i terminalen kan forklare hvorfor.",
+    "files_super_admin_only": "Bare en superadministrator kan åpne filer her, fordi disse mappene inneholder serverens nøkler og hemmeligheter."
   },
   "download": {
     "title": "Last ned NeoDesk",
@@ -10317,6 +10331,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10490,7 +10505,10 @@
     "controls": "Kontroller",
     "mute": "Slå av lyd",
     "unmute": "Slå på lyd",
+    "sound_off": "Lyd av",
     "stop_recording": "Stopp opptak",
+    "recording": "Tar opp",
+    "input_blocked": "Inndata blokkert",
     "exit_fullscreen": "Avslutt fullskjerm",
     "connect_failed": "Kunne ikke koble til: {reason}",
     "frame_rate": "Bildefrekvens",
@@ -13222,5 +13240,13 @@
     "alert_checked": "Sjekkes én gang om dagen og rett etter at du lagrer regelen. Hver enhet varsler én gang per dato.",
     "alert_no_fields": "Det finnes ingen datofelt du kan se ennå.",
     "alert_fields_failed": "Datofeltene kunne ikke lastes inn."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prøv hva du vil: endringene blir i denne nettleseren, og ingenting sendes noe sted.",
+    "reset": "Tilbakestill demo",
+    "get": "Skaff deg NeoDesk",
+    "login_hint": "Dette er en demo. Klikk på Logg på, du trenger ikke passord. Ingenting du endrer, forlater nettleseren din."
   }
 }

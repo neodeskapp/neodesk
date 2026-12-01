@@ -88,8 +88,13 @@ func (h *handlers) openWindow(r *http.Request, d *kit.Deps, created, body *goapi
 	if name == "" {
 		name = "#" + id
 	}
+	// A window's name has up to 120 characters, also after "Fleet task "
+	name = "Fleet task " + name
+	if r := []rune(name); len(r) > 120 {
+		name = string(r[:119]) + "…"
+	}
 	win := &maintenance.Window{
-		Name: "Fleet task " + name, Scope: strings.Join(devices, "\n"), Schedule: maintenance.Once,
+		Name: name, Scope: strings.Join(devices, "\n"), Schedule: maintenance.Once,
 		StartMS: start.UnixMilli(), GraceMin: maintenance.DefaultGraceMin, Days: []string{},
 		Source: maintenance.SourceFleetTask, FleetTaskID: id,
 		CreatedBy: creator, CreatedByID: kit.UserID(r), CreatedMS: now.UnixMilli(), UpdatedMS: now.UnixMilli(),

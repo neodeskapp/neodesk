@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Kihagyott, hatókörén kívüli számítógépek: {count}.",
     "device_password_org_title": "Eszközjelszavak",
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
-    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)"
+    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
+    "os_details": "Az operációs rendszer összes adata"
   },
   "keys": {
     "title": "Szerverkulcsok",
@@ -2377,7 +2378,9 @@
     "action_advanced_config_restart": "Újraindítás a speciális beállítások miatt",
     "action_advanced_config_saved": "Speciális beállítások mentve",
     "action_alert_rule_created": "Riasztási szabály létrehozva",
+    "action_alert_rule_changed": "Riasztási szabály módosítva",
     "action_alert_rule_deleted": "Riasztási szabály törölve",
+    "action_alert_acknowledged": "Riasztás nyugtázva",
     "action_alert_rule_channels_changed": "A riasztási szabály csatornái módosítva",
     "action_api_login_banned_device": "Kliensbejelentkezés tiltott eszközről",
     "action_api_login_blocked": "Kliensbejelentkezés letiltva",
@@ -2434,6 +2437,7 @@
     "action_chat_message_deleted": "Csevegőüzenet törölve",
     "action_chat_assigned": "Csevegés kiosztva",
     "action_chat_closed": "Csevegés lezárva",
+    "action_chat_reopened": "Csevegés újranyitva",
     "action_chat_settings_changed": "Csevegési beállítások módosítva",
     "action_chat_team_created": "Csevegőcsapat létrehozva",
     "action_chat_team_updated": "Csevegőcsapat módosítva",
@@ -2478,6 +2482,8 @@
     "action_guest_session_opened": "Vendégmunkamenet megnyitva",
     "action_help_request_created": "Segítségkérés létrehozva",
     "action_help_request_updated": "Segítségkérés módosítva",
+    "action_help_request_accepted": "Segítségkérés elfogadva",
+    "action_help_request_resolved": "Segítségkérés megoldva",
     "action_invite_created": "Meghívó létrehozva",
     "action_invite_redeemed": "Meghívó felhasználva",
     "action_invite_revoked": "Meghívó visszavonva",
@@ -2835,6 +2841,9 @@
     "action_device_fields_reordered": "Eszközmezők átrendezve",
     "action_device_field_value_changed": "Eszközmező értéke módosítva",
     "action_device_field_presets_changed": "Eszközmezők előbeállításai módosítva",
+    "action_server_attestation_started": "Kapacitásteszt elindítva",
+    "action_server_attestation_aborted": "Kapacitásteszt leállítva",
+    "action_server_attestation_badge_updated": "Kapacitásteszt jelvénye módosítva",
     "action_org_created": "Szervezet létrehozva",
     "action_org_changed": "Szervezet mentve",
     "action_org_deleted": "Szervezet törölve",
@@ -3938,7 +3947,11 @@
     "server_error_log": "Ha ez ismétlődik, egy rendszergazda a szervernaplóban megtalálja a részleteket.",
     "go_sign_in": "Ugrás a bejelentkezési oldalra",
     "error_details": "Hiba részletei",
-    "forbidden": "Ehhez az eszközhöz nincs hozzáférése."
+    "forbidden": "Ehhez az eszközhöz nincs hozzáférése.",
+    "network": "A szerver nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "invalid_response": "A szerver olyan választ küldött, amelyre a konzol nem számított.",
+    "request_failed": "A kérés sikertelen (HTTP {status})",
+    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra."
   },
   "remote": {
     "title": "Távoli asztal",
@@ -9339,7 +9352,8 @@
     "root_readonly": "Csak olvasható",
     "files_open_root": "{path} megnyitása",
     "term_shell_missing": "A terminál nem indul el: a(z) {shell} shell nincs telepítve ezen a gépen. A konzol Docker-képe nem tartalmazza. Parancsok futtatásához használja a docker exec parancsot a gazdagépen.",
-    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát."
+    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát.",
+    "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák."
   },
   "download": {
     "title": "A NeoDesk letöltése",
@@ -10317,6 +10331,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10490,7 +10505,10 @@
     "controls": "Vezérlők",
     "mute": "Hang némítása",
     "unmute": "Hang bekapcsolása",
+    "sound_off": "Hang kikapcsolva",
     "stop_recording": "Felvétel leállítása",
+    "recording": "Felvétel folyamatban",
+    "input_blocked": "Bevitel letiltva",
     "exit_fullscreen": "Kilépés a teljes képernyőből",
     "connect_failed": "Nem sikerült csatlakozni: {reason}",
     "frame_rate": "Képkockasebesség",
@@ -13222,5 +13240,13 @@
     "alert_checked": "Naponta egyszer ellenőrizzük, és rögtön a szabály mentése után. Minden eszköz dátumonként egyszer riaszt.",
     "alert_no_fields": "Még nincs olyan dátummező, amelyet láthatsz.",
     "alert_fields_failed": "A dátummezőket nem sikerült betölteni."
+  },
+  "demo": {
+    "label": "Demó",
+    "banner": "NeoDesk demó",
+    "banner_detail": "Próbáljon ki bármit: a módosítások ebben a böngészőben maradnak, és semmi nem kerül elküldésre.",
+    "reset": "Demó visszaállítása",
+    "get": "NeoDesk beszerzése",
+    "login_hint": "Ez egy demó. Kattintson a Bejelentkezés gombra, jelszó nem kell. Semmi, amit módosít, nem hagyja el a böngészőt."
   }
 }

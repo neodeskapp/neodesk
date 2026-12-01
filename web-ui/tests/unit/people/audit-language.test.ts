@@ -18,7 +18,7 @@ const read = (code: string) => JSON.parse(fs.readFileSync(path.join(langDir, `${
 /** The audit actions the server writes: the first text argument of its audit calls */
 function serverActions(): Set<string> {
 	const patterns = [
-		/\b(?:audit|Audit|auditAs|auditAction|LogAction)\((?:\s*[^,()"\n]+,){0,2}\s*"([a-z][a-z0-9_.]*)"/g,
+		/\b(?:audit|Audit|auditAs|auditAction|LogAction|logAction)\((?:\s*[^,()"\n]+,){0,2}\s*"([a-z][a-z0-9_.]*)"/g,
 		/auditLog\.Log\(\s*"([a-z0-9_.]+)"/g,
 		/audit\.Action\(\s*"([a-z0-9_.]+)"\)/g,
 		/\bAction\w*\s+Action\s*=\s*"([a-z0-9_.]+)"/g,

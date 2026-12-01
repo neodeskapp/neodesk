@@ -926,7 +926,8 @@
     "device_password_bulk_outside": "الحواسيب المستبعدة خارج نطاقك: {count}.",
     "device_password_org_title": "كلمات مرور الأجهزة",
     "device_password_org_desc": "كيف يدير الخادم كلمات المرور الدائمة لحواسيب هذه المؤسسة. سياسة المجلد أو الحاسوب الخاصة تتقدم على هذه.",
-    "strategy_perm_privacy_mode": "وضع الخصوصية (إخفاء الشاشة المحلية)"
+    "strategy_perm_privacy_mode": "وضع الخصوصية (إخفاء الشاشة المحلية)",
+    "os_details": "تفاصيل نظام التشغيل الكاملة"
   },
   "keys": {
     "title": "مفاتيح الخادم",
@@ -2378,7 +2379,9 @@
     "action_advanced_config_restart": "إعادة تشغيل لتطبيق الإعدادات المتقدمة",
     "action_advanced_config_saved": "تم حفظ الإعدادات المتقدمة",
     "action_alert_rule_created": "تم إنشاء قاعدة تنبيه",
+    "action_alert_rule_changed": "تم تغيير قاعدة تنبيه",
     "action_alert_rule_deleted": "تم حذف قاعدة تنبيه",
+    "action_alert_acknowledged": "تم تأكيد تنبيه",
     "action_alert_rule_channels_changed": "تم تغيير قنوات قاعدة التنبيه",
     "action_api_login_banned_device": "تسجيل دخول عميل من جهاز محظور",
     "action_api_login_blocked": "تم حظر تسجيل دخول عميل",
@@ -2435,6 +2438,7 @@
     "action_chat_message_deleted": "تم حذف رسالة محادثة",
     "action_chat_assigned": "تم إسناد محادثة",
     "action_chat_closed": "تم إغلاق محادثة",
+    "action_chat_reopened": "تمت إعادة فتح محادثة",
     "action_chat_settings_changed": "تم تغيير إعدادات المحادثة",
     "action_chat_team_created": "تم إنشاء فريق محادثة",
     "action_chat_team_updated": "تم تغيير فريق محادثة",
@@ -2479,6 +2483,8 @@
     "action_guest_session_opened": "تم فتح جلسة ضيف",
     "action_help_request_created": "تم إنشاء طلب مساعدة",
     "action_help_request_updated": "تم تغيير طلب مساعدة",
+    "action_help_request_accepted": "تم قبول طلب مساعدة",
+    "action_help_request_resolved": "تم حل طلب مساعدة",
     "action_invite_created": "تم إنشاء دعوة",
     "action_invite_redeemed": "تم استخدام دعوة",
     "action_invite_revoked": "تم إبطال دعوة",
@@ -2836,6 +2842,9 @@
     "action_device_fields_reordered": "تمت إعادة ترتيب حقول الأجهزة",
     "action_device_field_value_changed": "تم تغيير قيمة حقل جهاز",
     "action_device_field_presets_changed": "تم تغيير القيم المعدّة مسبقًا لحقول الأجهزة",
+    "action_server_attestation_started": "بدأ اختبار السعة",
+    "action_server_attestation_aborted": "تم إيقاف اختبار السعة",
+    "action_server_attestation_badge_updated": "تم تغيير شارة اختبار السعة",
     "action_org_created": "تم إنشاء المؤسسة",
     "action_org_changed": "تم حفظ المؤسسة",
     "action_org_deleted": "تم حذف المؤسسة",
@@ -3939,7 +3948,11 @@
     "server_error_log": "إذا تكرر ذلك، يمكن للمسؤول العثور على التفاصيل في سجل الخادم.",
     "go_sign_in": "الانتقال إلى صفحة تسجيل الدخول",
     "error_details": "تفاصيل الخطأ",
-    "forbidden": "ليست لديك صلاحية الوصول إلى هذا الجهاز."
+    "forbidden": "ليست لديك صلاحية الوصول إلى هذا الجهاز.",
+    "network": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
+    "invalid_response": "أرسل الخادم ردًا لم تتوقعه وحدة التحكم.",
+    "request_failed": "فشل الطلب (HTTP {status})",
+    "page_out_of_date": "هذه الصفحة لم تعد محدّثة. أعد تحميلها وحاول مرة أخرى."
   },
   "remote": {
     "title": "سطح المكتب البعيد",
@@ -9340,7 +9353,8 @@
     "root_readonly": "للقراءة فقط",
     "files_open_root": "فتح {path}",
     "term_shell_missing": "لا يمكن تشغيل الطرفية: الصدفة {shell} غير مثبتة على هذا الجهاز. صورة Docker الخاصة بوحدة التحكم لا تتضمنها. لتشغيل الأوامر هناك، استخدم docker exec على المضيف.",
-    "term_shell_ended": "انتهت الصدفة مباشرة بعد بدئها (الرمز {code}). قد يوضح الإخراج في الطرفية السبب."
+    "term_shell_ended": "انتهت الصدفة مباشرة بعد بدئها (الرمز {code}). قد يوضح الإخراج في الطرفية السبب.",
+    "files_super_admin_only": "يمكن للمسؤول الأعلى فقط فتح الملفات هنا، لأن هذه المجلدات تحتوي على مفاتيح الخادم وأسراره."
   },
   "download": {
     "title": "تنزيل NeoDesk",
@@ -10318,6 +10332,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10491,7 +10506,10 @@
     "controls": "عناصر التحكم",
     "mute": "كتم الصوت",
     "unmute": "تشغيل الصوت",
+    "sound_off": "الصوت مغلق",
     "stop_recording": "إيقاف التسجيل",
+    "recording": "جارٍ التسجيل",
+    "input_blocked": "الإدخال محظور",
     "exit_fullscreen": "الخروج من ملء الشاشة",
     "connect_failed": "تعذر الاتصال: {reason}",
     "frame_rate": "معدل الإطارات",
@@ -13223,5 +13241,13 @@
     "alert_checked": "يُفحص مرة في اليوم وبعد حفظ القاعدة مباشرة. ينبّه كل جهاز مرة واحدة لكل تاريخ.",
     "alert_no_fields": "لا توجد حقول تاريخ يمكنك رؤيتها بعد.",
     "alert_fields_failed": "تعذّر تحميل حقول التاريخ."
+  },
+  "demo": {
+    "label": "عرض تجريبي",
+    "banner": "عرض NeoDesk التجريبي",
+    "banner_detail": "جرّب أي شيء: تبقى تغييراتك في هذا المتصفح ولا يُرسل أي شيء إلى أي مكان.",
+    "reset": "إعادة تعيين العرض التجريبي",
+    "get": "احصل على NeoDesk",
+    "login_hint": "هذا عرض تجريبي. انقر على تسجيل الدخول، لا حاجة إلى كلمة مرور. لا يغادر أي شيء تغيّره متصفحك."
   }
 }

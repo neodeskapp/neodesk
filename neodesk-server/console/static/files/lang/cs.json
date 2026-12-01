@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Vynechané počítače mimo váš rozsah: {count}.",
     "device_password_org_title": "Hesla zařízení",
     "device_password_org_desc": "Jak server spravuje trvalá hesla počítačů této organizace. Vlastní zásada složky nebo počítače má přednost.",
-    "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)"
+    "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)",
+    "os_details": "Úplné údaje o systému"
   },
   "keys": {
     "title": "Klíče serveru",
@@ -2371,7 +2372,9 @@
     "action_advanced_config_restart": "Restart kvůli pokročilým nastavením",
     "action_advanced_config_saved": "Pokročilá nastavení uložena",
     "action_alert_rule_created": "Pravidlo upozornění vytvořeno",
+    "action_alert_rule_changed": "Pravidlo upozornění změněno",
     "action_alert_rule_deleted": "Pravidlo upozornění smazáno",
+    "action_alert_acknowledged": "Upozornění potvrzeno",
     "action_alert_rule_channels_changed": "Kanály pravidla upozornění změněny",
     "action_api_login_banned_device": "Přihlášení klienta ze zablokovaného zařízení",
     "action_api_login_blocked": "Přihlášení klienta zablokováno",
@@ -2428,6 +2431,7 @@
     "action_chat_message_deleted": "Zpráva chatu smazána",
     "action_chat_assigned": "Konverzace chatu přidělena",
     "action_chat_closed": "Konverzace chatu uzavřena",
+    "action_chat_reopened": "Konverzace chatu znovu otevřena",
     "action_chat_settings_changed": "Nastavení chatu změněno",
     "action_chat_team_created": "Tým chatu vytvořen",
     "action_chat_team_updated": "Tým chatu změněn",
@@ -2472,6 +2476,8 @@
     "action_guest_session_opened": "Relace hosta zahájena",
     "action_help_request_created": "Žádost o pomoc vytvořena",
     "action_help_request_updated": "Žádost o pomoc změněna",
+    "action_help_request_accepted": "Žádost o pomoc přijata",
+    "action_help_request_resolved": "Žádost o pomoc vyřešena",
     "action_invite_created": "Pozvánka vytvořena",
     "action_invite_redeemed": "Pozvánka použita",
     "action_invite_revoked": "Pozvánka odvolána",
@@ -2829,6 +2835,9 @@
     "action_device_fields_reordered": "Pořadí polí zařízení změněno",
     "action_device_field_value_changed": "Hodnota pole zařízení změněna",
     "action_device_field_presets_changed": "Přednastavené hodnoty polí zařízení změněny",
+    "action_server_attestation_started": "Test kapacity spuštěn",
+    "action_server_attestation_aborted": "Test kapacity zastaven",
+    "action_server_attestation_badge_updated": "Odznak testu kapacity změněn",
     "action_org_created": "Organizace vytvořena",
     "action_org_changed": "Organizace uložena",
     "action_org_deleted": "Organizace smazána",
@@ -3932,7 +3941,11 @@
     "server_error_log": "Pokud se to opakuje, administrátor najde podrobnosti v protokolu serveru.",
     "go_sign_in": "Přejít na přihlášení",
     "error_details": "Podrobnosti chyby",
-    "forbidden": "K tomuto zařízení nemáte přístup."
+    "forbidden": "K tomuto zařízení nemáte přístup.",
+    "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
+    "invalid_response": "Server poslal odpověď, kterou konzole nečekala.",
+    "request_failed": "Požadavek selhal (HTTP {status})",
+    "page_out_of_date": "Tato stránka už není aktuální. Načtěte ji znovu a zkuste to znovu."
   },
   "remote": {
     "title": "Vzdálená plocha",
@@ -9333,7 +9346,8 @@
     "root_readonly": "Jen pro čtení",
     "files_open_root": "Otevřít {path}",
     "term_shell_missing": "Terminál nelze spustit: shell {shell} není na tomto počítači nainstalován. Obraz Dockeru konzole ho neobsahuje. Pro spouštění příkazů použijte na hostiteli docker exec.",
-    "term_shell_ended": "Shell skončil hned po spuštění (kód {code}). Výstup v terminálu může uvádět důvod."
+    "term_shell_ended": "Shell skončil hned po spuštění (kód {code}). Výstup v terminálu může uvádět důvod.",
+    "files_super_admin_only": "Soubory zde může otevřít jen super administrátor, protože tyto složky obsahují klíče a tajné údaje serveru."
   },
   "download": {
     "title": "Stáhnout NeoDesk",
@@ -10311,6 +10325,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10484,7 +10499,10 @@
     "controls": "Ovládání",
     "mute": "Vypnout zvuk",
     "unmute": "Zapnout zvuk",
+    "sound_off": "Zvuk vypnut",
     "stop_recording": "Zastavit nahrávání",
+    "recording": "Nahrává se",
+    "input_blocked": "Vstup zablokován",
     "exit_fullscreen": "Ukončit celou obrazovku",
     "connect_failed": "Nelze se připojit: {reason}",
     "frame_rate": "Snímková frekvence",
@@ -13216,5 +13234,13 @@
     "alert_checked": "Kontroluje se jednou denně a hned po uložení pravidla. Každé zařízení upozorní jednou pro každé datum.",
     "alert_no_fields": "Zatím tu nejsou žádná pole s datem, která můžete vidět.",
     "alert_fields_failed": "Pole s datem se nepodařilo načíst."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Vyzkoušejte cokoli: změny zůstanou v tomto prohlížeči a nic se nikam neodesílá.",
+    "reset": "Obnovit demo",
+    "get": "Získat NeoDesk",
+    "login_hint": "Toto je demo. Klikněte na Přihlášení, heslo není potřeba. Nic, co změníte, neopustí váš prohlížeč."
   }
 }

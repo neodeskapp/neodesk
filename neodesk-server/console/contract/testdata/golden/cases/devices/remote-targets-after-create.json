@@ -117,8 +117,168 @@
   },
   {
    "roles": [
-    "global_admin",
-    "super_admin",
+    "global_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": [
+     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
+    ],
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    {
+     "path": "data.targets[*].created_at",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "data.targets[*].id",
+     "pattern": "^[9aA+/_=-]{35}$"
+    },
+    {
+     "path": "data.targets[*].updated_at",
+     "format": "9999-99-99A99:99:99A"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "targets": [
+       {
+        "created_at": "<volatile>",
+        "created_by": "e2e_global_admin",
+        "credential_mode": "prompt",
+        "device_type": "vnc",
+        "display_name": "Contract VNC",
+        "enabled": false,
+        "groups": [],
+        "host": "vnc.example.invalid",
+        "hostname": "Contract VNC",
+        "id": "<volatile>",
+        "last_online": "",
+        "name": "Contract VNC",
+        "note": "vnc.example.invalid:5900",
+        "online": false,
+        "os": "",
+        "platform": "",
+        "port": 5900,
+        "protocol": "vnc",
+        "remote_protocol": "vnc",
+        "remote_target": true,
+        "soft_deleted": true,
+        "status": "DISABLED",
+        "tls_mode": "preferred",
+        "updated_at": "<volatile>",
+        "username": "contract-user"
+       }
+      ],
+      "total": 1
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
+    "super_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": [
+     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
+    ],
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    {
+     "path": "data.targets[*].created_at",
+     "format": "9999-99-99A99:99:99A"
+    },
+    {
+     "path": "data.targets[*].id",
+     "pattern": "^[9aA+/_=-]{35}$"
+    },
+    {
+     "path": "data.targets[*].updated_at",
+     "format": "9999-99-99A99:99:99A"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "data": {
+      "targets": [
+       {
+        "created_at": "<volatile>",
+        "created_by": "e2e_super_admin",
+        "credential_mode": "prompt",
+        "device_type": "vnc",
+        "display_name": "Contract VNC",
+        "enabled": false,
+        "groups": [],
+        "host": "vnc.example.invalid",
+        "hostname": "Contract VNC",
+        "id": "<volatile>",
+        "last_online": "",
+        "name": "Contract VNC",
+        "note": "vnc.example.invalid:5900",
+        "online": false,
+        "os": "",
+        "platform": "",
+        "port": 5900,
+        "protocol": "vnc",
+        "remote_protocol": "vnc",
+        "remote_target": true,
+        "soft_deleted": true,
+        "status": "DISABLED",
+        "tls_mode": "preferred",
+        "updated_at": "<volatile>",
+        "username": "contract-user"
+       }
+      ],
+      "total": 1
+     },
+     "success": true
+    }
+   }
+  },
+  {
+   "roles": [
     "admin"
    ],
    "status": 200,
@@ -166,7 +326,7 @@
       "targets": [
        {
         "created_at": "<volatile>",
-        "created_by": "apikey:console-bridge",
+        "created_by": "e2e_admin",
         "credential_mode": "prompt",
         "device_type": "vnc",
         "display_name": "Contract VNC",

@@ -13,6 +13,7 @@
  */
 
 import * as v from 'valibot';
+import { tf } from '#lib/i18n/i18n.svelte.ts';
 
 export class ApiError extends Error {
 	readonly status: number;
@@ -60,12 +61,25 @@ export interface RequestOptions {
 	activity?: boolean;
 }
 
-/** Messages the client itself writes; set from the strings once they load. */
+/** Messages the client itself writes, in the console language (English until the strings load) */
 export const clientMessages = {
-	permission: "You don't have permission to do this. Ask an administrator.",
-	network: 'Could not reach the server. Check your connection and try again.',
-	invalid: 'The server sent an answer the console did not expect.',
-	failed: 'Request failed (HTTP {status})'
+	get permission(): string {
+		return tf('errors.no_permission', "You don't have permission to do this. Ask an administrator.");
+	},
+	get network(): string {
+		return tf('errors.network', 'Could not reach the server. Check your connection and try again.');
+	},
+	get invalid(): string {
+		return tf('errors.invalid_response', 'The server sent an answer the console did not expect.');
+	},
+	/** The server refused the page's CSRF token: the session changed since the page loaded */
+	get stale(): string {
+		return tf('errors.page_out_of_date', 'This page is out of date. Reload it and try again.');
+	},
+	/** Has {status} for the code */
+	get failed(): string {
+		return tf('errors.request_failed', 'Request failed (HTTP {status})');
+	}
 };
 
 let csrfToken = '';
@@ -138,6 +152,12 @@ function errorMessage(
 		permission = m?.[1]?.trim() ?? null;
 		message = clientMessages.permission;
 	}
+	// The server's generic answers, which carry no code, in the console language
+	// (one with the hint about cookies of an earlier HTTPS setup keeps that hint)
+	if (status === 403 && /^Invalid CSRF token\. Please refresh the page and try again\.$/.test(message))
+		message = clientMessages.stale;
+	else if (message === 'Not Found') message = tf('errors.not_found', 'Not found');
+	else if (message === 'Internal Server Error') message = tf('errors.server_error', 'Server error');
 	if (!message) message = clientMessages.failed.replace('{status}', String(status));
 	return { message, code, permission };
 }
