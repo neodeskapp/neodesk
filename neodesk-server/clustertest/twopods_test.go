@@ -23,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/testports"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/signal"
@@ -58,31 +59,8 @@ type pod struct {
 // listeners need (signal-1 .. signal+3) are free.
 func freeBlock(t *testing.T) int {
 	t.Helper()
-	for range 50 {
-		var b [2]byte
-		_, _ = rand.Read(b[:])
-		base := 30000 + (int(b[0])<<8|int(b[1]))%20000
-		ok := true
-		for p := base - 1; p <= base+3 && ok; p++ {
-			ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
-			if err != nil {
-				ok = false
-				continue
-			}
-			ln.Close()
-			u, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: p})
-			if err != nil {
-				ok = false
-				continue
-			}
-			u.Close()
-		}
-		if ok {
-			return base
-		}
-	}
-	t.Fatal("no free port block")
-	return 0
+	offsets := []int{-1, 0, 1, 2, 3}
+	return testports.Block(t, offsets, offsets)
 }
 
 type fixture struct {
@@ -185,12 +163,7 @@ func (f *fixture) startPod(t *testing.T, name string) *pod {
 
 func freePortTCP(t *testing.T) int {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ln.Close()
-	return ln.Addr().(*net.TCPAddr).Port
+	return testports.Block(t, []int{0}, nil)
 }
 
 // fakePeer is a RustDesk client on one UDP socket.

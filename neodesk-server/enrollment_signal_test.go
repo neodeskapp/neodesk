@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"fmt"
 	"net"
 	"testing"
@@ -14,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/testports"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	sigServer "github.com/neodeskapp/neodesk/neodesk-server/signal"
 )
@@ -22,31 +22,8 @@ import (
 // port (two above) are free on 127.0.0.1 too.
 func freeSignalPort(t *testing.T) int {
 	t.Helper()
-	for range 50 {
-		var b [2]byte
-		_, _ = rand.Read(b[:])
-		base := 30000 + (int(b[0])<<8|int(b[1]))%20000
-		ok := true
-		for p := base - 1; p <= base+3 && ok; p++ {
-			ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
-			if err != nil {
-				ok = false
-				continue
-			}
-			ln.Close()
-			u, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: p})
-			if err != nil {
-				ok = false
-				continue
-			}
-			u.Close()
-		}
-		if ok {
-			return base
-		}
-	}
-	t.Fatal("no free port block")
-	return 0
+	offsets := []int{-1, 0, 1, 2, 3}
+	return testports.Block(t, offsets, offsets)
 }
 
 // registerOverUDP registers id with the signal server at port as a stock
