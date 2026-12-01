@@ -13,6 +13,7 @@ import {
 	BoolLike,
 	Text
 } from '../../src/lib/api/client.ts';
+import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
 
 type Call = { url: string; init: RequestInit };
 let calls: Call[];
@@ -227,5 +228,40 @@ describe('Sign in as', () => {
 		});
 		expect(ended).toHaveBeenCalledOnce();
 		expect(signIn).not.toHaveBeenCalled();
+	});
+});
+
+describe('messages the client writes', () => {
+	afterEach(() => setStrings('en', 'ltr', {}));
+
+	test('follow the console language, also after a switch', async () => {
+		setStrings('de', 'ltr', {
+			errors: {
+				network: 'Der Server ist nicht erreichbar.',
+				request_failed: 'Anfrage fehlgeschlagen (HTTP {status})'
+			}
+		});
+		replies.push(() => Promise.reject(new TypeError('Failed to fetch')));
+		const err = await request('/api/x', { method: 'POST' }).catch((e: unknown) => e);
+		expect((err as ApiError).message).toBe('Der Server ist nicht erreichbar.');
+		expect(clientMessages.failed).toBe('Anfrage fehlgeschlagen (HTTP {status})');
+		setStrings('fr', 'ltr', { errors: { network: 'Le serveur est injoignable.' } });
+		expect(clientMessages.network).toBe('Le serveur est injoignable.');
+		// The server's generic answers without a code read in the console language too
+		setStrings('de', 'ltr', {
+			errors: { page_out_of_date: 'Diese Seite ist nicht mehr aktuell.', not_found: 'Nicht gefunden' }
+		});
+		replies.push(() =>
+			json({ success: false, error: 'Invalid CSRF token. Please refresh the page and try again.' }, 403)
+		);
+		await expect(request('/api/x', { method: 'POST' })).rejects.toMatchObject({
+			status: 403,
+			message: 'Diese Seite ist nicht mehr aktuell.'
+		});
+		replies.push(() => json({ success: false, error: 'Not Found' }, 404));
+		await expect(request('/api/x', { method: 'POST' })).rejects.toMatchObject({ message: 'Nicht gefunden' });
+		// Before any strings load, English
+		setStrings('en', 'ltr', {});
+		expect(clientMessages.network).toBe('Could not reach the server. Check your connection and try again.');
 	});
 });
