@@ -136,7 +136,7 @@ func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
 		}
 		name := safeName(goapi.Dig(asset, "name"))
 		sha := jsString(goapi.Dig(asset, "sha256"), "")
-		if name == "" || !reSHA256.MatchString(sha) {
+		if name == "" || !reSHA256.MatchString(sha) || reservedNames[name] {
 			return Imported{}, errors.New("generic_agent_release_asset_invalid")
 		}
 		source, err := find(name)
@@ -176,6 +176,14 @@ func (s *Service) ImportLatest(ctx context.Context) (Imported, error) {
 	for _, file := range files {
 		target := filepath.Join(staging, file.name)
 		if err := os.WriteFile(target, file.body, 0o640); err != nil {
+			return Imported{}, fsError(err, "open", target, "")
+		}
+	}
+	// The manifest as it was signed and its signature, which installed
+	// Companions check before they take an update from this server
+	for name, body := range map[string][]byte{SignedManifestFile: manifestFile.body, SignatureFile: signatureFile.body} {
+		target := filepath.Join(staging, name)
+		if err := os.WriteFile(target, body, 0o640); err != nil {
 			return Imported{}, fsError(err, "open", target, "")
 		}
 	}
