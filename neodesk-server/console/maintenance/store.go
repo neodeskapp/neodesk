@@ -68,6 +68,10 @@ func (w *Window) Grace() time.Duration {
 	return time.Duration(w.GraceMin) * time.Minute
 }
 
+// open reports whether the window has no end yet: the window of a fleet
+// task that runs until the task is done.
+func (w *Window) open() bool { return w.Schedule == Once && w.EndMS == 0 }
+
 // cut applies the end or extension of a run to it; ok is false for a run
 // that was ended before it began.
 func (w *Window) cut(r Run) (Run, bool) {
@@ -78,6 +82,25 @@ func (w *Window) cut(r Run) (Run, bool) {
 		}
 	}
 	return r, true
+}
+
+// runs are the window's runs that overlap from..to, each with its end or
+// extension applied. A run extended past its own end is found also when
+// that end lies before from.
+func (w *Window) runs(zone *time.Location, from, to time.Time) []Run {
+	look := from
+	if w.CutFromMS != 0 && w.CutToMS > from.UnixMilli() {
+		if start := time.UnixMilli(w.CutFromMS).Add(-time.Millisecond); start.Before(look) {
+			look = start
+		}
+	}
+	var out []Run
+	for _, r := range w.ScheduleIn(zone).Runs(look, to) {
+		if r, ok := w.cut(r); ok && r.End.After(from) {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 const windowColumns = `id, name, note, scope, schedule, start_ms, end_ms, days, start_time, duration_min, cron,

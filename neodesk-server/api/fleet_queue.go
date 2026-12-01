@@ -185,14 +185,18 @@ func parseFleetTime(value string) (time.Time, error) {
 // one fleet.run command per device. A device that has not finished an
 // earlier run of the task is left out, so a schedule does not pile up
 // commands for an offline device. nextRun is the schedule's next time.
-func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string) (queued int, skipped []string, err error) {
+// targets are the devices a request resolved with what its caller sees;
+// nil resolves the task's text again, held to the task's organization.
+func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, targets *fleetTargets) (queued int, skipped []string, err error) {
 	fleet := s.db.Fleet()
-	targets, terr := s.resolveFleetTargets(nil, task.Targets)
-	if terr != nil {
-		// Nothing runs; a schedule still moves on to its next time
-		task.NextRun = nextRun
-		_ = fleet.UpdateFleetTask(task)
-		return 0, nil, fmt.Errorf("%s", terr.message)
+	if targets == nil {
+		var terr *fleetTargetError
+		if targets, terr = s.resolveFleetTargets(nil, task.Targets, fleetTargetOptions{org: task.OrgID}); terr != nil {
+			// Nothing runs; a schedule still moves on to its next time
+			task.NextRun = nextRun
+			_ = fleet.UpdateFleetTask(task)
+			return 0, nil, fmt.Errorf("%s", terr.message)
+		}
 	}
 	batch, err := fleet.StartFleetTaskBatch(task.ID, nextRun)
 	if err != nil {
@@ -700,7 +704,7 @@ func (s *Server) runDueFleetTasks(now time.Time) {
 		if task.ScheduleType == "cron" {
 			next, _ = fleetNextRun("cron", task.ScheduleValue, now)
 		}
-		if _, _, err := s.runFleetTask(fmt.Sprintf("schedule:%s", task.CreatedBy), task, next); err != nil {
+		if _, _, err := s.runFleetTask(fmt.Sprintf("schedule:%s", task.CreatedBy), task, next, nil); err != nil {
 			log.Printf("[fleet] scheduled task %d: %v", task.ID, err)
 		}
 	}

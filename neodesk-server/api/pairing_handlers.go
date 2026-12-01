@@ -406,7 +406,7 @@ func (s *Server) handleDeletePairingCode(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if s.auditLog != nil {
-		s.auditLog.Log("pairing_code_revoked", s.eventActor(r), getUsernameFromCtx(r), map[string]string{"id": id})
+		s.auditLog.Log("pairing_code_revoked", s.eventActor(r), id, map[string]string{"id": id})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "id": id})
 }

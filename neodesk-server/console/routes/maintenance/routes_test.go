@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
@@ -167,6 +169,55 @@ func TestWindowsStayInsideTheDeviceScope(t *testing.T) {
 	})
 }
 
+// The device list's icon and the device page's banner name the window
+// that holds the device's alerts: of several, the one created first, as
+// the alert engine picks it (maintenance.Service.HoldFor).
+func TestHeldDevicesNameTheWindowThatHolds(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		create := func(name, scope string) string {
+			got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"`+name+`","scope":"`+scope+`","minutes":60}`)
+			if got.Status != 201 {
+				t.Fatalf("create %s: %d %s", name, got.Status, got.Body)
+			}
+			time.Sleep(5 * time.Millisecond) // each window its own creation time
+			return createdID(t, got.Body)
+		}
+		lab := create("Lab", "group:lab")
+		create("Reboot D1", "D1")
+		everything := create("Everything", "all")
+		create("Reboot D3", "D3")
+
+		got := send(w, "admin", "GET", "/api/maintenance/devices", "")
+		var out struct {
+			Data struct {
+				Devices map[string]struct {
+					WindowID string `json:"window_id"`
+				} `json:"devices"`
+				All *struct {
+					WindowID string `json:"window_id"`
+				} `json:"all"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
+			t.Fatalf("%s: %v", got.Body, err)
+		}
+		if d := out.Data.Devices["D1"]; d.WindowID != lab {
+			t.Errorf("D1 is held by Lab, made first: %s", got.Body)
+		}
+		if d := out.Data.Devices["D2"]; d.WindowID != lab {
+			t.Errorf("D2 is held by Lab: %s", got.Body)
+		}
+		// D3's own window came after the one for the whole server, which holds it
+		if d, ok := out.Data.Devices["D3"]; ok && d.WindowID != everything {
+			t.Errorf("D3 is held by Everything, made before Reboot D3: %s", got.Body)
+		}
+		if out.Data.All == nil || out.Data.All.WindowID != everything {
+			t.Errorf("all: %s", got.Body)
+		}
+	})
+}
+
 // Ending a running window early and extending it change its run, with an
 // audit entry each.
 func TestEndAndExtend(t *testing.T) {
@@ -190,6 +241,97 @@ func TestEndAndExtend(t *testing.T) {
 		for _, want := range []string{"maintenance_window_created", "maintenance_window_started", "maintenance_window_extended", "maintenance_window_ended_early", "maintenance_window_ended"} {
 			if !strings.Contains(actions, `"`+want+`"`) {
 				t.Errorf("audit %s, want %s", actions, want)
+			}
+		}
+	})
+}
+
+// A window that runs once and is over before it is saved is refused: it
+// would hold nothing and only announce an end. A window that ended can
+// still be renamed with its end as it was.
+func TestAWindowThatIsAlreadyOverIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		now := time.Now()
+		ms := func(d time.Duration) string { return strconv.FormatInt(now.Add(d).UnixMilli(), 10) }
+		past := `{"name":"Yesterday","scope":"D1","schedule":"once","start_ms":` + ms(-3*time.Hour) + `,"end_ms":` + ms(-2*time.Hour) + `}`
+		if got := send(w, "admin", "POST", "/api/maintenance/windows", past); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_schedule"`) {
+			t.Errorf("a window that ended two hours ago: %d %s, want 400 maintenance_schedule", got.Status, got.Body)
+		}
+		if actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%'", nil); strings.Contains(actions, "maintenance_window") {
+			t.Errorf("audit after the refusal: %s", actions)
+		}
+		running := `{"name":"Now","scope":"D1","schedule":"once","start_ms":` + ms(-time.Hour) + `,"end_ms":` + ms(time.Hour) + `}`
+		got := send(w, "admin", "POST", "/api/maintenance/windows", running)
+		if got.Status != 201 {
+			t.Fatalf("a window that started an hour ago: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 200 {
+			t.Fatalf("end: %d %s", got.Status, got.Body)
+		}
+		got = send(w, "admin", "GET", "/api/maintenance/windows/"+id, "")
+		var out struct {
+			Data struct {
+				Window struct {
+					StartMS int64 `json:"start_ms"`
+					EndMS   int64 `json:"end_ms"`
+				} `json:"window"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
+			t.Fatal(err)
+		}
+		rename := `{"name":"Now, renamed","schedule":"once","start_ms":` + strconv.FormatInt(out.Data.Window.StartMS, 10) +
+			`,"end_ms":` + strconv.FormatInt(out.Data.Window.EndMS, 10) + `}`
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, rename); got.Status != 200 {
+			t.Errorf("rename the ended window with its end as it was: %d %s", got.Status, got.Body)
+		}
+		moved := `{"end_ms":` + ms(-30*time.Minute) + `}`
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, moved); got.Status != 400 {
+			t.Errorf("move the end into the past: %d %s, want 400", got.Status, got.Body)
+		}
+	})
+}
+
+// "all" mixed with devices or groups is refused with 400, on a new window
+// and on a change, instead of failing when the devices are read.
+func TestAllMixedWithDevicesIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for _, scope := range []string{"all, D1", `D1\nALL`, "group:lab all"} {
+			got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Mixed","scope":"`+scope+`","minutes":30}`)
+			if got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+				t.Errorf("scope %q: %d %s, want 400 maintenance_scope_all", scope, got.Status, got.Body)
+			}
+		}
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"One","scope":"D1","minutes":30}`)
+		if got.Status != 201 {
+			t.Fatalf("create: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, `{"devices":["D1","all"]}`); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+			t.Errorf("change to D1 and all: %d %s, want 400 maintenance_scope_all", got.Status, got.Body)
+		}
+	})
+}
+
+// A refused window says what is wrong: the day that is no weekday, the
+// member of the wrong type; only a body that is no JSON object says so.
+func TestRefusalsNameWhatIsWrong(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for _, c := range []struct{ body, want string }{
+			{`{"name":"x","scope":"D1","schedule":"weekly","days":["mon","xyz"],"start_time":"22:00","duration_min":60}`,
+				`{"success":false,"error":"\"xyz\" is no day of the week","code":"maintenance_schedule"}`},
+			{`{"name":"x","scope":"D1","minutes":1.5}`,
+				`{"success":false,"error":"The member minutes has the wrong type","code":"maintenance_body"}`},
+			{`{"name":"x","scope":["D1"],"minutes":5}`,
+				`{"success":false,"error":"The member scope has the wrong type","code":"maintenance_body"}`},
+			{`[1,2]`, `{"success":false,"error":"The request needs a JSON object","code":"maintenance_body"}`},
+		} {
+			if got := send(w, "admin", "POST", "/api/maintenance/windows", c.body); got.Status != 400 || got.Body != c.want {
+				t.Errorf("%s: %d %s, want 400 %s", c.body, got.Status, got.Body, c.want)
 			}
 		}
 	})

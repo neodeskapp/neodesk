@@ -132,6 +132,25 @@ describe('controls', () => {
 		await userEvent.type(hex, '#abc');
 		expect(swatch.value).toBe('#aabbcc');
 	});
+
+	test('ColorField: an empty value shows the colour that applies, not black', async () => {
+		render(ColorField, {
+			value: '',
+			fallback: '#58A6FF',
+			label: 'Accent colour',
+			hexLabel: 'Accent colour as hex'
+		});
+		const hex = screen.getByRole('textbox', { name: 'Accent colour as hex' });
+		const swatch = screen.getByLabelText('Accent colour') as HTMLInputElement;
+		expect(swatch.value).toBe('#58a6ff');
+		expect(hex).toHaveValue('');
+		expect(hex).toHaveAttribute('placeholder', '#58a6ff');
+		// a value of its own wins; clearing it goes back to the fallback
+		await userEvent.type(hex, '#123456');
+		expect(swatch.value).toBe('#123456');
+		await userEvent.clear(hex);
+		expect(swatch.value).toBe('#58a6ff');
+	});
 });
 
 describe('ShowWhen', () => {

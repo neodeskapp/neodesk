@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Kapsamınız dışında kalan atlanan bilgisayarlar: {count}.",
     "device_password_org_title": "Cihaz parolaları",
     "device_password_org_desc": "Sunucunun bu kuruluşun bilgisayarlarının kalıcı parolalarını nasıl yönettiği. Bir klasörün veya bilgisayarın kendi ilkesi önceliklidir.",
-    "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)"
+    "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)",
+    "os_details": "Tüm işletim sistemi ayrıntıları"
   },
   "keys": {
     "title": "Sunucu Anahtarları",
@@ -2436,6 +2437,7 @@
     "action_chat_message_deleted": "Sohbet mesajı silindi",
     "action_chat_assigned": "Sohbet konuşması atandı",
     "action_chat_closed": "Sohbet konuşması kapatıldı",
+    "action_chat_reopened": "Sohbet konuşması yeniden açıldı",
     "action_chat_settings_changed": "Sohbet ayarları değiştirildi",
     "action_chat_team_created": "Sohbet ekibi oluşturuldu",
     "action_chat_team_updated": "Sohbet ekibi değiştirildi",
@@ -2480,6 +2482,8 @@
     "action_guest_session_opened": "Misafir oturumu açıldı",
     "action_help_request_created": "Yardım isteği oluşturuldu",
     "action_help_request_updated": "Yardım isteği değiştirildi",
+    "action_help_request_accepted": "Yardım isteği kabul edildi",
+    "action_help_request_resolved": "Yardım isteği çözüldü",
     "action_invite_created": "Davet oluşturuldu",
     "action_invite_redeemed": "Davet kullanıldı",
     "action_invite_revoked": "Davet iptal edildi",
@@ -3923,7 +3927,11 @@
     "server_error_log": "Bu tekrarlanırsa bir yönetici ayrıntıları sunucu günlüğünde bulabilir.",
     "go_sign_in": "Oturum açma sayfasına git",
     "error_details": "Hata ayrıntıları",
-    "forbidden": "Bu cihaza erişiminiz yok."
+    "forbidden": "Bu cihaza erişiminiz yok.",
+    "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+    "invalid_response": "Sunucu, konsolun beklemediği bir yanıt gönderdi.",
+    "request_failed": "İstek başarısız oldu (HTTP {status})",
+    "page_out_of_date": "Bu sayfa güncel değil. Sayfayı yeniden yükleyip tekrar deneyin."
   },
   "remote": {
     "title": "Uzak Masaüstü",
@@ -9324,7 +9332,8 @@
     "root_readonly": "Salt okunur",
     "files_open_root": "{path} aç",
     "term_shell_missing": "Terminal başlatılamıyor: {shell} kabuğu bu makinede kurulu değil. Konsolun Docker imajı bunu içermiyor. Orada komut çalıştırmak için ana makinede docker exec kullanın.",
-    "term_shell_ended": "Kabuk başlar başlamaz kapandı (kod {code}). Terminaldeki çıktı nedenini gösterebilir."
+    "term_shell_ended": "Kabuk başlar başlamaz kapandı (kod {code}). Terminaldeki çıktı nedenini gösterebilir.",
+    "files_super_admin_only": "Burada yalnızca süper yönetici dosya açabilir, çünkü bu klasörler sunucunun anahtarlarını ve gizli bilgilerini içerir."
   },
   "download": {
     "title": "NeoDesk'i indirin",
@@ -10302,6 +10311,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10475,7 +10485,10 @@
     "controls": "Denetimler",
     "mute": "Sesi kapat",
     "unmute": "Sesi aç",
+    "sound_off": "Ses kapalı",
     "stop_recording": "Kaydı durdur",
+    "recording": "Kaydediliyor",
+    "input_blocked": "Giriş engellendi",
     "exit_fullscreen": "Tam ekrandan çık",
     "connect_failed": "Bağlanılamadı: {reason}",
     "frame_rate": "Kare hızı",
@@ -13207,5 +13220,13 @@
     "alert_checked": "Günde bir kez ve kuralı kaydettikten hemen sonra kontrol edilir. Her cihaz her tarih için bir kez uyarır.",
     "alert_no_fields": "Henüz görebileceğiniz bir tarih alanı yok.",
     "alert_fields_failed": "Tarih alanları yüklenemedi."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk demosu",
+    "banner_detail": "İstediğinizi deneyin: değişiklikleriniz bu tarayıcıda kalır ve hiçbir yere gönderilmez.",
+    "reset": "Demoyu sıfırla",
+    "get": "NeoDesk'i edinin",
+    "login_hint": "Bu bir demodur. Oturum aç'a tıklayın, parola gerekmez. Değiştirdiğiniz hiçbir şey tarayıcınızdan çıkmaz."
   }
 }

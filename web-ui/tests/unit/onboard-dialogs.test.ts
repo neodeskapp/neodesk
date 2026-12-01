@@ -56,6 +56,13 @@ describe('session states', () => {
 		expect(stateKey({ status: 'allowed', ended_by: '', password_ready: false })).toBe(
 			'onboard.support.state_allowed_wait'
 		);
+		// Cancel the link ends a waiting session as expired, by the supporter
+		expect(stateKey({ status: 'expired', ended_by: 'supporter', password_ready: false })).toBe(
+			'onboard.support.state_cancelled'
+		);
+		expect(stateKey({ status: 'expired', ended_by: '', password_ready: false })).toBe(
+			'onboard.support.state_expired'
+		);
 	});
 
 	test('the desktop link carries the password, the viewer path never does', () => {

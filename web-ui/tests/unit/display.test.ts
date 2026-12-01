@@ -88,6 +88,9 @@ describe('platform, version, icons', () => {
 		expect(shortPlatform('Ubuntu 24.04')).toBe('Ubuntu 24.04');
 		expect(shortPlatform('Android 14')).toBe('Android 14');
 		expect(shortPlatform('Linux')).toBe('Linux');
+		// A note in brackets after the kernel version is no distribution name
+		expect(shortPlatform('Linux 6.6 (Raspberry Pi)')).toBe('Linux 6.6');
+		expect(shortPlatform('raspbian / Linux 6.6 (Raspberry Pi) - 12')).toBe('Linux 6.6');
 		expect(shortPlatform('')).toBe('');
 		expect(shortPlatform(null)).toBe('');
 	});

@@ -323,7 +323,9 @@ func keyFree(ctx context.Context, q querier, orgID, key string, except int64) er
 		return err
 	}
 	if n > 0 {
-		return refuse(http.StatusConflict, "key_taken", "Another field has the key %s", key)
+		ref := refuse(http.StatusConflict, "key_taken", "Another field has the key %s", key)
+		ref.Key = key
+		return ref
 	}
 	return nil
 }

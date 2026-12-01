@@ -512,6 +512,7 @@ func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 	}
 	var manual []string
 	isManual := map[string]bool{}
+	nameOf := map[string]string{}
 	for _, group := range groups {
 		if isDynamicGroupRow(group) {
 			continue
@@ -519,6 +520,7 @@ func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 		guid := groupGUID(group)
 		manual = append(manual, guid)
 		isManual[guid] = true
+		nameOf[guid] = jsTextOf(devicegroups.Plain(group.Get("name")))
 	}
 	selected := []string{}
 	picked := map[string]bool{}
@@ -557,7 +559,15 @@ func (h *handlers) setMemberships(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := h.d.LogAction(r, "device_group_membership_updated", "Device "+id+" groups set to ["+strings.Join(selected, ", ")+"]"); err != nil {
+	// The audit entry names the groups as people know them; a group
+	// without a name keeps its guid
+	names := make([]string, len(selected))
+	for i, guid := range selected {
+		if names[i] = nameOf[guid]; names[i] == "" {
+			names[i] = guid
+		}
+	}
+	if err := h.d.LogAction(r, "device_group_membership_updated", "Device "+id+" groups set to ["+strings.Join(names, ", ")+"]"); err != nil {
 		h.serverError(w, r, "Update device memberships error:", err)
 		return
 	}

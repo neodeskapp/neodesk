@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "आपके दायरे से बाहर छोड़े गए कंप्यूटर: {count}।",
     "device_password_org_title": "डिवाइस पासवर्ड",
     "device_password_org_desc": "सर्वर इस संगठन के कंप्यूटरों के स्थायी पासवर्ड कैसे बनाए रखता है। किसी फ़ोल्डर या कंप्यूटर की अपनी नीति को प्राथमिकता मिलती है।",
-    "strategy_perm_privacy_mode": "गोपनीयता मोड (स्थानीय स्क्रीन काली करें)"
+    "strategy_perm_privacy_mode": "गोपनीयता मोड (स्थानीय स्क्रीन काली करें)",
+    "os_details": "OS का पूरा विवरण"
   },
   "keys": {
     "title": "सर्वर कुंजी",
@@ -2436,6 +2437,7 @@
     "action_chat_message_deleted": "चैट संदेश हटाया गया",
     "action_chat_assigned": "चैट बातचीत सौंपी गई",
     "action_chat_closed": "चैट बातचीत बंद की गई",
+    "action_chat_reopened": "चैट बातचीत फिर से खोली गई",
     "action_chat_settings_changed": "चैट सेटिंग बदली गई",
     "action_chat_team_created": "चैट टीम बनाई गई",
     "action_chat_team_updated": "चैट टीम बदली गई",
@@ -2480,6 +2482,8 @@
     "action_guest_session_opened": "अतिथि सत्र खुला",
     "action_help_request_created": "सहायता अनुरोध बनाया गया",
     "action_help_request_updated": "सहायता अनुरोध बदला गया",
+    "action_help_request_accepted": "सहायता अनुरोध स्वीकार किया गया",
+    "action_help_request_resolved": "सहायता अनुरोध हल किया गया",
     "action_invite_created": "आमंत्रण बनाया गया",
     "action_invite_redeemed": "आमंत्रण का उपयोग किया गया",
     "action_invite_revoked": "आमंत्रण रद्द किया गया",
@@ -3923,7 +3927,11 @@
     "server_error_log": "अगर ऐसा बार-बार होता है, तो व्यवस्थापक सर्वर लॉग में विवरण देख सकता है।",
     "go_sign_in": "साइन-इन पेज पर जाएँ",
     "error_details": "त्रुटि का विवरण",
-    "forbidden": "आपके पास इस डिवाइस तक पहुँच नहीं है।"
+    "forbidden": "आपके पास इस डिवाइस तक पहुँच नहीं है।",
+    "network": "सर्वर तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
+    "invalid_response": "सर्वर ने ऐसा उत्तर भेजा जिसकी कंसोल को उम्मीद नहीं थी।",
+    "request_failed": "अनुरोध विफल रहा (HTTP {status})",
+    "page_out_of_date": "यह पेज पुराना हो गया है। इसे फिर से लोड करें और दोबारा कोशिश करें।"
   },
   "remote": {
     "title": "दूरवर्ती डेस्कटॉप",
@@ -9324,7 +9332,8 @@
     "root_readonly": "केवल पढ़ने के लिए",
     "files_open_root": "{path} खोलें",
     "term_shell_missing": "टर्मिनल शुरू नहीं हो सकता: शेल {shell} इस मशीन पर इंस्टॉल नहीं है। कंसोल की Docker इमेज में यह शामिल नहीं है। वहाँ कमांड चलाने के लिए होस्ट पर docker exec का उपयोग करें।",
-    "term_shell_ended": "शेल शुरू होते ही बंद हो गया (कोड {code})। टर्मिनल का आउटपुट कारण बता सकता है।"
+    "term_shell_ended": "शेल शुरू होते ही बंद हो गया (कोड {code})। टर्मिनल का आउटपुट कारण बता सकता है।",
+    "files_super_admin_only": "यहाँ फ़ाइलें केवल सुपर व्यवस्थापक खोल सकता है, क्योंकि इन फ़ोल्डरों में सर्वर की कुंजियाँ और गुप्त जानकारी है।"
   },
   "download": {
     "title": "NeoDesk डाउनलोड करें",
@@ -10302,6 +10311,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10475,7 +10485,10 @@
     "controls": "नियंत्रण",
     "mute": "आवाज़ बंद करें",
     "unmute": "आवाज़ चालू करें",
+    "sound_off": "ध्वनि बंद",
     "stop_recording": "रिकॉर्डिंग रोकें",
+    "recording": "रिकॉर्डिंग जारी",
+    "input_blocked": "इनपुट अवरुद्ध",
     "exit_fullscreen": "फ़ुल स्क्रीन से बाहर निकलें",
     "connect_failed": "कनेक्ट नहीं हो सका: {reason}",
     "frame_rate": "फ़्रेम दर",
@@ -13207,5 +13220,13 @@
     "alert_checked": "दिन में एक बार और नियम सहेजने के ठीक बाद जाँचा जाता है। हर डिवाइस हर तारीख के लिए एक बार अलर्ट देता है।",
     "alert_no_fields": "अभी कोई ऐसा तारीख फ़ील्ड नहीं है जिसे आप देख सकें।",
     "alert_fields_failed": "तारीख फ़ील्ड लोड नहीं हो सके।"
+  },
+  "demo": {
+    "label": "डेमो",
+    "banner": "NeoDesk डेमो",
+    "banner_detail": "कुछ भी आज़माएँ: आपके बदलाव इसी ब्राउज़र में रहते हैं और कुछ भी कहीं नहीं भेजा जाता।",
+    "reset": "डेमो रीसेट करें",
+    "get": "NeoDesk पाएँ",
+    "login_hint": "यह एक डेमो है। साइन इन करें पर क्लिक करें, पासवर्ड की ज़रूरत नहीं है। आप जो भी बदलते हैं, वह आपके ब्राउज़र से बाहर नहीं जाता।"
   }
 }

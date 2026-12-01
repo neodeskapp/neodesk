@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "超出你范围而跳过的计算机：{count}。",
     "device_password_org_title": "设备密码",
     "device_password_org_desc": "服务器如何维护此组织中计算机的永久密码。文件夹或计算机自己的策略优先。",
-    "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)"
+    "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)",
+    "os_details": "完整系统信息"
   },
   "keys": {
     "title": "服务器密钥",
@@ -2430,6 +2431,7 @@
     "action_chat_message_deleted": "已删除聊天消息",
     "action_chat_assigned": "已分配聊天会话",
     "action_chat_closed": "已结束聊天会话",
+    "action_chat_reopened": "已重新打开聊天会话",
     "action_chat_settings_changed": "已更改聊天设置",
     "action_chat_team_created": "聊天团队已创建",
     "action_chat_team_updated": "聊天团队已更改",
@@ -2474,6 +2476,8 @@
     "action_guest_session_opened": "访客会话已打开",
     "action_help_request_created": "求助请求已创建",
     "action_help_request_updated": "求助请求已更改",
+    "action_help_request_accepted": "求助请求已接受",
+    "action_help_request_resolved": "求助请求已解决",
     "action_invite_created": "邀请已创建",
     "action_invite_redeemed": "邀请已使用",
     "action_invite_revoked": "邀请已撤销",
@@ -3917,7 +3921,11 @@
     "server_error_log": "如果问题持续出现，管理员可以在服务器日志中查看详细信息。",
     "go_sign_in": "前往登录页面",
     "error_details": "错误详情",
-    "forbidden": "您没有访问此设备的权限。"
+    "forbidden": "您没有访问此设备的权限。",
+    "network": "无法连接到服务器。请检查网络连接后重试。",
+    "invalid_response": "服务器返回了控制台未预期的响应。",
+    "request_failed": "请求失败 (HTTP {status})",
+    "page_out_of_date": "此页面已过时。请重新加载后重试。"
   },
   "remote": {
     "title": "远程桌面",
@@ -9318,7 +9326,8 @@
     "root_readonly": "只读",
     "files_open_root": "打开 {path}",
     "term_shell_missing": "终端无法启动：此机器未安装 shell {shell}。控制台的 Docker 镜像不包含它。要在其中运行命令，请在主机上使用 docker exec。",
-    "term_shell_ended": "shell 启动后立即结束（代码 {code}）。终端中的输出可能说明原因。"
+    "term_shell_ended": "shell 启动后立即结束（代码 {code}）。终端中的输出可能说明原因。",
+    "files_super_admin_only": "只有超级管理员可以在此打开文件，因为这些文件夹存放着服务器的密钥和机密。"
   },
   "download": {
     "title": "下载 NeoDesk",
@@ -10296,6 +10305,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10469,7 +10479,10 @@
     "controls": "控制",
     "mute": "静音",
     "unmute": "开启声音",
+    "sound_off": "声音已关闭",
     "stop_recording": "停止录制",
+    "recording": "正在录制",
+    "input_blocked": "输入已阻止",
     "exit_fullscreen": "退出全屏",
     "connect_failed": "无法连接：{reason}",
     "frame_rate": "帧率",
@@ -13201,5 +13214,13 @@
     "alert_checked": "每天检查一次，保存规则后也会立即检查。每台设备每个日期只提醒一次。",
     "alert_no_fields": "还没有你能看到的日期字段。",
     "alert_fields_failed": "无法加载日期字段。"
+  },
+  "demo": {
+    "label": "演示",
+    "banner": "NeoDesk 演示",
+    "banner_detail": "随意尝试：你的更改只保存在此浏览器中，不会发送到任何地方。",
+    "reset": "重置演示",
+    "get": "获取 NeoDesk",
+    "login_hint": "这是一个演示。点击登录即可，无需密码。你所做的任何更改都不会离开你的浏览器。"
   }
 }

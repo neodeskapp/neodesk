@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Máy tính ngoài phạm vi của bạn bị bỏ qua: {count}.",
     "device_password_org_title": "Mật khẩu thiết bị",
     "device_password_org_desc": "Cách máy chủ duy trì mật khẩu cố định của các máy tính thuộc tổ chức này. Chính sách riêng của thư mục hoặc máy tính được ưu tiên.",
-    "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)"
+    "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)",
+    "os_details": "Chi tiết hệ điều hành đầy đủ"
   },
   "keys": {
     "title": "Khóa máy chủ",
@@ -2436,6 +2437,7 @@
     "action_chat_message_deleted": "Đã xóa tin nhắn trò chuyện",
     "action_chat_assigned": "Đã giao cuộc trò chuyện",
     "action_chat_closed": "Đã đóng cuộc trò chuyện",
+    "action_chat_reopened": "Đã mở lại cuộc trò chuyện",
     "action_chat_settings_changed": "Đã đổi cài đặt trò chuyện",
     "action_chat_team_created": "Đã tạo đội trò chuyện",
     "action_chat_team_updated": "Đã thay đổi đội trò chuyện",
@@ -2480,6 +2482,8 @@
     "action_guest_session_opened": "Đã mở phiên khách",
     "action_help_request_created": "Đã tạo yêu cầu trợ giúp",
     "action_help_request_updated": "Đã thay đổi yêu cầu trợ giúp",
+    "action_help_request_accepted": "Đã nhận yêu cầu trợ giúp",
+    "action_help_request_resolved": "Đã giải quyết yêu cầu trợ giúp",
     "action_invite_created": "Đã tạo lời mời",
     "action_invite_redeemed": "Đã dùng lời mời",
     "action_invite_revoked": "Đã thu hồi lời mời",
@@ -3923,7 +3927,11 @@
     "server_error_log": "Nếu lỗi tiếp tục xảy ra, quản trị viên có thể xem chi tiết trong nhật ký máy chủ.",
     "go_sign_in": "Đến trang đăng nhập",
     "error_details": "Chi tiết lỗi",
-    "forbidden": "Bạn không có quyền truy cập thiết bị này."
+    "forbidden": "Bạn không có quyền truy cập thiết bị này.",
+    "network": "Không kết nối được máy chủ. Hãy kiểm tra kết nối rồi thử lại.",
+    "invalid_response": "Máy chủ gửi một phản hồi mà bảng điều khiển không mong đợi.",
+    "request_failed": "Yêu cầu thất bại (HTTP {status})",
+    "page_out_of_date": "Trang này đã cũ. Hãy tải lại trang rồi thử lại."
   },
   "remote": {
     "title": "Máy tính để bàn từ xa",
@@ -9324,7 +9332,8 @@
     "root_readonly": "Chỉ đọc",
     "files_open_root": "Mở {path}",
     "term_shell_missing": "Không thể mở terminal: shell {shell} chưa được cài trên máy này. Ảnh Docker của bảng điều khiển không có shell này. Để chạy lệnh ở đó, hãy dùng docker exec trên máy chủ.",
-    "term_shell_ended": "Shell đã dừng ngay sau khi khởi động (mã {code}). Kết quả trong terminal có thể cho biết lý do."
+    "term_shell_ended": "Shell đã dừng ngay sau khi khởi động (mã {code}). Kết quả trong terminal có thể cho biết lý do.",
+    "files_super_admin_only": "Chỉ quản trị viên cấp cao mới mở được tệp ở đây, vì các thư mục này chứa khóa và bí mật của máy chủ."
   },
   "download": {
     "title": "Tải xuống NeoDesk",
@@ -10302,6 +10311,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10475,7 +10485,10 @@
     "controls": "Điều khiển",
     "mute": "Tắt tiếng",
     "unmute": "Bật tiếng",
+    "sound_off": "Đã tắt âm thanh",
     "stop_recording": "Dừng ghi",
+    "recording": "Đang ghi",
+    "input_blocked": "Đã chặn nhập liệu",
     "exit_fullscreen": "Thoát toàn màn hình",
     "connect_failed": "Không thể kết nối: {reason}",
     "frame_rate": "Tốc độ khung hình",
@@ -13207,5 +13220,13 @@
     "alert_checked": "Được kiểm tra mỗi ngày một lần và ngay sau khi bạn lưu quy tắc. Mỗi thiết bị cảnh báo một lần cho mỗi ngày.",
     "alert_no_fields": "Chưa có trường ngày nào mà bạn có thể xem.",
     "alert_fields_failed": "Không tải được các trường ngày."
+  },
+  "demo": {
+    "label": "Bản demo",
+    "banner": "Bản demo NeoDesk",
+    "banner_detail": "Thử bất cứ điều gì: các thay đổi của bạn chỉ nằm trong trình duyệt này và không gửi đi đâu cả.",
+    "reset": "Đặt lại bản demo",
+    "get": "Tải NeoDesk",
+    "login_hint": "Đây là bản demo. Nhấp Đăng nhập, không cần mật khẩu. Không thay đổi nào của bạn rời khỏi trình duyệt."
   }
 }

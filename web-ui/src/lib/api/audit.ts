@@ -34,9 +34,32 @@ export const AuditRow = v.looseObject({
 });
 export type AuditRow = v.InferOutput<typeof AuditRow>;
 
-/** What people did in this console, newest first */
-export function listAuditLog(limit = 2000, signal?: AbortSignal): Promise<AuditRow[]> {
-	return api(wrapped(v.array(AuditRow)), '/api/settings/audit', { query: { limit }, signal });
+/** The most entries the server answers in one call */
+const AUDIT_PAGE = 500;
+
+/**
+ * What people did in this console, newest first: up to limit entries,
+ * read AUDIT_PAGE at a time until a call answers fewer. An entry that
+ * moved to the next call because new ones came in meanwhile is kept once.
+ */
+export async function listAuditLog(limit = 2000, signal?: AbortSignal): Promise<AuditRow[]> {
+	const rows: AuditRow[] = [];
+	const seen = new Set<string>();
+	for (let offset = 0; offset < limit; offset += AUDIT_PAGE) {
+		const size = Math.min(AUDIT_PAGE, limit - offset);
+		const page = await api(wrapped(v.array(AuditRow)), '/api/settings/audit', {
+			query: { limit: size, offset },
+			signal
+		});
+		for (const row of page) {
+			const id = row.id === undefined ? null : String(row.id);
+			if (id !== null && seen.has(id)) continue;
+			if (id !== null) seen.add(id);
+			rows.push(row);
+		}
+		if (page.length < size) break;
+	}
+	return rows;
 }
 
 /* ── Server events (Go) ── */

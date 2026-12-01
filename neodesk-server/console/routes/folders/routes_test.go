@@ -183,6 +183,8 @@ func TestFolderRoutes(t *testing.T) {
 			"folder_created|Created folder:   Lab |127.0.0.1|1",
 			"folder_created|Created folder: Odd|127.0.0.1|1",
 			"devices_moved|Moved 2 device(s) to folder ID: 1|127.0.0.1|1",
+			"devices_moved|Moved device C to folder ID: 2|127.0.0.1|5",
+			"devices_moved|Moved device A to folder ID: 0|127.0.0.1|1",
 			"devices_moved|Moved 1 device(s) to folder ID: 0|127.0.0.1|1",
 			"folder_updated|Updated folder:  Lab 2 |127.0.0.1|1",
 			"folder_updated|Updated folder: Odd|127.0.0.1|1",
