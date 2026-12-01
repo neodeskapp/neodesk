@@ -621,6 +621,10 @@
 		.hr-table :global(th.col-message) {
 			min-width: 160px;
 		}
+		/* Accept, Connect, Chat and Mark resolved go on two lines rather than out of the column */
+		.hr-actions {
+			flex-wrap: wrap;
+		}
 	}
 
 	/* Phone: the message, then device, ID and age, then the status, and the
