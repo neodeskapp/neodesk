@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
@@ -163,7 +165,25 @@ func safeMethod(method string) bool {
 
 // ownAccount matches the console's routes that change one account by its
 // id: /api/users/{id} and below.
-var ownAccount = regexp.MustCompile(`^/api/users/([0-9]+)(/.*)?$`)
+var ownAccount = regexp.MustCompile(`^/api/users/([^/]+)(/.*)?$`)
+
+// routeUserID is the account id the users routes read from the {id}
+// segment of a path, as parseInt(id, 10) reads it: "02", "2x", "+2" and
+// "%32" are all 2. It is false for a segment without one ("me", "bulk").
+func routeUserID(segment string) (int64, bool) {
+	text, err := url.PathUnescape(segment)
+	if err != nil {
+		return 0, false
+	}
+	text = strings.TrimLeftFunc(text, func(c rune) bool { return unicode.IsSpace(c) || c == 0xfeff })
+	text = strings.TrimPrefix(text, "+")
+	end := 0
+	for end < len(text) && text[end] >= '0' && text[end] <= '9' {
+		end++
+	}
+	id, err := strconv.ParseInt(text[:end], 10, 64)
+	return id, err == nil
+}
 
 // deniedToTokens says why a route is never open to an API token, "" when
 // it is open: the account's own sign-in, password, second factor,
@@ -172,8 +192,10 @@ var ownAccount = regexp.MustCompile(`^/api/users/([0-9]+)(/.*)?$`)
 // full (the key no token rule limits). creator is the token's account.
 func deniedToTokens(r *http.Request, creator int64) string {
 	path := strings.ToLower(strings.TrimSuffix(httpx.RawPath(r), "/"))
-	if m := ownAccount.FindStringSubmatch(path); m != nil && !safeMethod(r.Method) && m[1] == strconv.FormatInt(creator, 10) {
-		return "API tokens cannot change their own account: its password, name, role or second factor"
+	if m := ownAccount.FindStringSubmatch(path); m != nil && !safeMethod(r.Method) {
+		if id, ok := routeUserID(m[1]); ok && id == creator {
+			return "API tokens cannot change their own account: its password, name, role or second factor"
+		}
 	}
 	switch {
 	case path == "/api/auth/verify" && safeMethod(r.Method):
