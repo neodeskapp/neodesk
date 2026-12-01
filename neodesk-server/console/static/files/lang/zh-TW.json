@@ -10233,7 +10233,8 @@
     "kind_generic": "通用",
     "kind_embedded": "內嵌",
     "version_unknown": "未知",
-    "versions_empty": "還沒有 Companion 聯絡過。"
+    "versions_empty": "還沒有 Companion 聯絡過。",
+    "auto_off_env": "此伺服器上已關閉：NEODESK_COMPANION_AUTO_IMPORT 設為 off。請手動匯入新版本。"
   },
   "pairing": {
     "title": "配對碼",

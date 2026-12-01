@@ -10235,7 +10235,8 @@
     "kind_generic": "Generisk",
     "kind_embedded": "Indbygget",
     "version_unknown": "ukendt",
-    "versions_empty": "Ingen Companion har meldt sig endnu."
+    "versions_empty": "Ingen Companion har meldt sig endnu.",
+    "auto_off_env": "Slået fra på denne server: NEODESK_COMPANION_AUTO_IMPORT er sat til off. Importér nye udgivelser manuelt."
   },
   "pairing": {
     "title": "Parringskode",

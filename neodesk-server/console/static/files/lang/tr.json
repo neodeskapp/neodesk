@@ -10235,7 +10235,8 @@
     "kind_generic": "Genel",
     "kind_embedded": "Gömülü",
     "version_unknown": "bilinmiyor",
-    "versions_empty": "Henüz hiçbir Companion bağlanmadı."
+    "versions_empty": "Henüz hiçbir Companion bağlanmadı.",
+    "auto_off_env": "Bu sunucuda kapalı: NEODESK_COMPANION_AUTO_IMPORT off olarak ayarlı. Yeni sürümleri elle içe aktar."
   },
   "pairing": {
     "title": "Eşleştirme kodu",

@@ -10229,7 +10229,8 @@
     "kind_generic": "Obecná",
     "kind_embedded": "Vestavěná",
     "version_unknown": "neznámá",
-    "versions_empty": "Zatím se neozvala žádná aplikace Companion."
+    "versions_empty": "Zatím se neozvala žádná aplikace Companion.",
+    "auto_off_env": "Na tomto serveru vypnuto: NEODESK_COMPANION_AUTO_IMPORT je nastaveno na off. Nová vydání importujte ručně."
   },
   "pairing": {
     "title": "Párovací kód",

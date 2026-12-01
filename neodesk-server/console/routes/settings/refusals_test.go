@@ -29,10 +29,10 @@ func TestAppearanceRefusalsInTheCallersLanguage(t *testing.T) {
 		for _, lang := range []struct{ query, theme, profile, fontType, imageType string }{
 			{"", `{"success":false,"error":"This is not an appearance file of the console."}`, `{"success":false,"error":"Enter a name for the appearance."}`,
 				`{"success":false,"error":"This is not a font file. Upload a .woff2 or .ttf file."}`,
-				`{"success":false,"error":"This is not a picture. Upload a PNG, JPG, GIF or WebP file."}`},
+				`{"success":false,"error":"Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."}`},
 			{"?lang=de", `{"success":false,"error":"Das ist keine Darstellungsdatei der Konsole."}`, `{"success":false,"error":"Gib einen Namen für die Darstellung ein."}`,
 				`{"success":false,"error":"Das ist keine Schriftdatei. Lade eine .woff2- oder .ttf-Datei hoch."}`,
-				`{"success":false,"error":"Das ist kein Bild. Lade eine PNG-, JPG-, GIF- oder WebP-Datei hoch."}`},
+				`{"success":false,"error":"Wähle eine Datei in einem dieser Formate: PNG, JPEG, GIF, WebP, SVG."}`},
 		} {
 			if res := admin.Do("POST", "/api/settings/branding/import"+lang.query, `{"type":"other"}`); res.Status != http.StatusBadRequest || res.Body != lang.theme {
 				t.Errorf("import %q: %d %s", lang.query, res.Status, res.Body)
@@ -74,6 +74,42 @@ func TestBrandingRefusalsInTheCallersLanguage(t *testing.T) {
 			}
 			if res := upload(t, admin, "/api/settings/branding/upload-logo?for=bgImageUrl&"+lang.query, logo); res.Status != http.StatusBadRequest || res.Body != lang.target {
 				t.Errorf("target %q: %d %s", lang.query, res.Status, res.Body)
+			}
+		}
+	})
+}
+
+// A picture of a type its setting does not take is refused with the types
+// that setting takes: the square icon refuses a JPEG naming PNG and SVG,
+// the logo's refusal names SVG, which it takes, and a background's names
+// every type a background takes.
+func TestPictureRefusalsNameTheTypesOfTheirSetting(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		scratch := t.TempDir()
+		w := routetest.New(t, routetest.Options{DB: db, Config: func(cfg *config.Config) {
+			cfg.LangDir = filepath.Join("..", "..", "static", "files", "lang")
+			cfg.TempDir = filepath.Join(scratch, "tmp")
+		}})
+		admin := w.As("admin")
+		jpeg := part{field: "logo", name: "photo.jpg", contentType: "image/jpeg", content: pngBytes}
+		webp := part{field: "logo", name: "photo.webp", contentType: "image/webp", content: pngBytes}
+		page := part{field: "logo", name: "page.png", contentType: "text/html", content: pngBytes}
+		bmp := part{field: "background", name: "a.bmp", contentType: "image/bmp", content: pngBytes}
+		for _, c := range []struct {
+			path string
+			file part
+			want string
+		}{
+			{"/api/settings/branding/upload-logo?for=iconUrl", jpeg, "Pick a file of one of these types: PNG, SVG."},
+			{"/api/settings/branding/upload-logo?for=mailLogoUrl", webp, "Pick a file of one of these types: PNG, JPEG, GIF."},
+			{"/api/settings/branding/upload-logo?for=logoDarkUrl", page, "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."},
+			{"/api/settings/branding/upload-background", bmp, "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG."},
+			// The language of the query stays for the requests after it
+			{"/api/settings/branding/upload-logo?for=iconUrl&lang=de", jpeg, "Wähle eine Datei in einem dieser Formate: PNG, SVG."},
+		} {
+			res := upload(t, admin, c.path, c.file)
+			if res.Status != http.StatusBadRequest || decode(t, res.Body)["error"] != c.want {
+				t.Errorf("%s %s: %d %s, want the error %q", c.path, c.file.contentType, res.Status, res.Body, c.want)
 			}
 		}
 	})

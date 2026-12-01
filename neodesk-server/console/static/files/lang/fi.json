@@ -10235,7 +10235,8 @@
     "kind_generic": "Yleinen",
     "kind_embedded": "Upotettu",
     "version_unknown": "tuntematon",
-    "versions_empty": "Yksikään Companion ei ole vielä ilmoittautunut."
+    "versions_empty": "Yksikään Companion ei ole vielä ilmoittautunut.",
+    "auto_off_env": "Pois päältä tällä palvelimella: NEODESK_COMPANION_AUTO_IMPORT on off. Tuo uudet julkaisut käsin."
   },
   "pairing": {
     "title": "Pariliitoskoodi",
