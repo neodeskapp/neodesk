@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
@@ -27,57 +26,28 @@ var (
 	testPublicKey = base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{3}, 32))
 )
 
-// recordedStep is a step of the recording with what this group's script
-// kept beside it: a binary body, and the headers and bytes of a download.
-type recordedStep struct {
-	replay.Step
-	BodyBase64 *string `json:"bodyBase64"`
-	Download   bool    `json:"download"`
-}
-
 type recording struct {
-	Dialect string         `json:"dialect"`
-	Steps   []recordedStep `json:"steps"`
+	Dialect string        `json:"dialect"`
+	Steps   []replay.Step `json:"steps"`
 }
-
-// buildIDs are the ids of build rows in an answer.
-var buildIDs = regexp.MustCompile(`"id":[0-9]+,"branding_hash"`)
-
-// hashes are the SHA-256 values in an answer: branding hashes and what is
-// named after them.
-var hashes = regexp.MustCompile(`[0-9a-f]{64}`)
 
 // renamed is Node's answer as the rename of the app changes it: the
-// default name NeoDesk Support Agent is NeoDesk Companion and the
-// template module's folder modules/neodesk-companion-generator. A profile
-// with the default name has another branding hash then, so where the name
-// changed, the hashes of both answers are compared by form only. It
-// reports whether the hashes are to be masked.
-func renamed(node string) (string, bool) {
-	out := strings.ReplaceAll(node, "modules/neodesk-support-generator", "modules/neodesk-companion-generator")
-	named := strings.ReplaceAll(out, "NeoDesk Support Agent", "NeoDesk Companion")
-	return named, named != out
+// default name NeoDesk Support Agent is NeoDesk Companion.
+func renamed(node string) string {
+	return strings.ReplaceAll(node, "NeoDesk Support Agent", "NeoDesk Companion")
 }
 
-// counter gives the bundle ids 000000000001, 000000000002, ... as the
-// recording's stub of crypto.randomBytes did.
-type counter struct{ n int }
-
-func (c *counter) Read(p []byte) (int, error) {
-	if len(p) != 6 {
-		return 0, os.ErrInvalid
-	}
-	c.n++
-	copy(p, []byte{0, 0, 0, 0, 0, byte(c.n)})
-	return 6, nil
-}
+// replayed are the recorded steps that still apply: the previews, the
+// defaults, the old address and the old toml generator. The rest of the
+// recording is of the download mode (a template module, bundles built
+// from it and its download portal), which is gone; the contract cases
+// and the tests below cover those routes now.
+var replayed = regexp.MustCompile(`^/api/generator/(preview|generate-config|config|defaults)$|^/generator$`)
 
 // TestNodeAnswers replays what the Node console's generator routes
-// answered (testdata/node_sqlite.json): the module installed from an
-// uploaded template archive, bundles created, changed, rebuilt, revoked
-// and deleted, the download portal with a ready build, previews, the old
-// toml generator. Every answer must match byte for byte; downloads also
-// in their headers. A step of fixes must give the fix's answer instead.
+// answered (testdata/node_sqlite.json) for the steps of replayed. Every
+// answer must match byte for byte. A step of fixes must give the fix's
+// answer instead.
 func TestNodeAnswers(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		raw, err := os.ReadFile(filepath.Join("testdata", "node_"+db.Dialect().String()+".json"))
@@ -92,33 +62,11 @@ func TestNodeAnswers(t *testing.T) {
 		if err := os.WriteFile(keyFile, []byte(testPublicKey+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		var dataDir string
 		w := replay.NewWorld(t, db, func(cfg *config.Config) {
 			cfg.APIURL = "http://desk.example.test:21114/api"
 			cfg.PubKeyPath = keyFile
-			cfg.CompanionArtifactDir = filepath.Join(cfg.DataDir, "agent-builds")
-			// the console is not started, so the worker job does not run
-			cfg.CompanionBuildWorker = true
-			dataDir = cfg.DataDir
 		})
 		deps := w.Server.Deps()
-		deps.Generator.UseRandom(&counter{})
-		if err := os.WriteFile(filepath.Join(dataDir, "custom-client-signing.seed"), []byte(testSeed+"\n"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		artifacts := filepath.Join(dataDir, "agent-builds")
-		if err := os.MkdirAll(artifacts, 0o755); err != nil {
-			t.Fatal(err)
-		}
-		artifact := filepath.Join(artifacts, "neodesk-support-win.zip")
-		if err := os.WriteFile(artifact, []byte("zip-content"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		when := time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)
-		if err := os.Chtimes(artifact, when, when); err != nil {
-			t.Fatal(err)
-		}
-		w.Vars["<ARTIFACTS>"] = artifacts
 		for _, row := range [][2]string{{"agentBgType", "color"}, {"agentBgColor", "#102030"}, {"agentShowPoweredBy", "false"}, {"appName", "Panel Name"}} {
 			if _, err := db.Exec(context.Background(), "INSERT INTO branding_config (key, value) VALUES (?, ?)", row[0], row[1]); err != nil {
 				t.Fatal(err)
@@ -131,103 +79,32 @@ func TestNodeAnswers(t *testing.T) {
 		deps.Branding.LoadBranding(context.Background())
 		deps.Branding.DeriveMode(context.Background())
 
-		scrub := func(s string) string { return replay.Normalize(strings.ReplaceAll(s, dataDir, "<DATA>")) }
-		if db.IsPostgres() {
-			// A changed bundle's builds were queued after the old route had
-			// answered, and on PostgreSQL two such queues could run at the
-			// same time: each insert takes the next number of the id
-			// sequence, also one that ends as an update, so the numbers of
-			// build rows depended on timing. Here the queue runs before the
-			// answer. The ids of build rows are compared by form only.
-			plain := scrub
-			scrub = func(s string) string { return buildIDs.ReplaceAllString(plain(s), `"id":<id>,"branding_hash"`) }
-		}
-		failed := 0
+		steps, failed := 0, 0
 		for i, step := range rec.Steps {
-			if step.SQL != "" {
-				if strings.HasPrefix(step.SQL, "SELECT") {
-					want, have := step.Rows, w.Rows(step.SQL, step.Params)
-					if named, mask := renamed(want); mask {
-						want, have = hashes.ReplaceAllString(named, "<hash>"), hashes.ReplaceAllString(have, "<hash>")
-					}
-					if have != want {
-						t.Errorf("step %d %q: %s\n node %s\n   go %s", i, step.Name, step.SQL, want, have)
-					}
-				} else {
-					w.Exec(step.SQL, step.Params)
-				}
+			if step.SQL != "" || !replayed.MatchString(step.Path) {
 				continue
 			}
-			req := replay.Request{Role: step.Role, Method: step.Method, Path: step.Path, Body: step.Body, Headers: step.Headers}
-			if step.BodyBase64 != nil {
-				b, err := base64.StdEncoding.DecodeString(*step.BodyBase64)
-				if err != nil {
-					t.Fatal(err)
-				}
-				req.Body = replay.Text(string(b))
-			}
-			got := w.Do(req)
-			if step.Download {
-				if problem := compareDownload(step, got); problem != "" {
-					failed++
-					t.Errorf("step %d %q: %s", i, step.Name, problem)
-				}
-				continue
-			}
-			status, want, have := step.Status, scrub(step.Answer), scrub(got.Body)
+			steps++
+			got := w.Do(replay.Request{Role: step.Role, Method: step.Method, Path: step.Path, Body: step.Body, Headers: step.Headers})
+			status, want, have := step.Status, replay.Normalize(step.Answer), replay.Normalize(got.Body)
 			if f, fixed := fixes[step.Name]; fixed {
 				status, want = f.status, f.answer
 			}
-			if named, mask := renamed(want); named != want {
-				want = named
-				if mask {
-					want, have = hashes.ReplaceAllString(want, "<hash>"), hashes.ReplaceAllString(have, "<hash>")
-				}
-			}
+			want = renamed(want)
 			if got.Status != status || want != have {
 				failed++
 				if failed <= 25 {
 					t.Errorf("step %d %q as %q\n want %d %s\n   go %d %s", i, step.Name, step.Role, status, want, got.Status, have)
 				}
-				continue
 			}
-			if cc, ok := step.Extra["cache-control"]; ok {
-				var want string
-				_ = json.Unmarshal(cc, &want)
-				if have := got.Header.Get("Cache-Control"); have != want {
-					t.Errorf("step %d %q: Cache-Control node %q, go %q", i, step.Name, want, have)
-				}
-			}
+		}
+		if steps < 40 {
+			t.Errorf("only %d steps replayed", steps)
 		}
 		if failed > 25 {
 			t.Errorf("%d more steps differ", failed-25)
 		}
 	})
-}
-
-// compareDownload compares the headers a download sends and its bytes.
-func compareDownload(step recordedStep, got replay.Answer) string {
-	if got.Status != step.Status {
-		return "status: node " + strconv.Itoa(step.Status) + ", go " + strconv.Itoa(got.Status)
-	}
-	var problems []string
-	for _, name := range []string{"content-type", "content-length", "content-disposition", "content-range", "accept-ranges", "etag", "last-modified"} {
-		want := ""
-		if raw, ok := step.Extra[name]; ok {
-			_ = json.Unmarshal(raw, &want)
-		}
-		if have := got.Header.Get(name); have != want {
-			problems = append(problems, name+": node "+want+", go "+have)
-		}
-	}
-	var body string
-	if raw, ok := step.Extra["bodyBase64"]; ok {
-		_ = json.Unmarshal(raw, &body)
-	}
-	if base64.StdEncoding.EncodeToString([]byte(got.Body)) != body {
-		problems = append(problems, "body differs")
-	}
-	return strings.Join(problems, "; ")
 }
 
 // TestGuards answers signed-out visitors and accounts without the admin
@@ -260,9 +137,7 @@ func TestGuards(t *testing.T) {
 // taken (BUGS GN1: the old route never answered).
 func TestSlugFromTheName(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		var dataDir string
-		w := replay.NewWorld(t, db, func(cfg *config.Config) { dataDir = cfg.DataDir })
-		ready(t, w, dataDir)
+		w := embeddedWorld(t, db)
 		for _, c := range []struct{ body, slug string }{
 			{`{"name":"Acme","branding":{"server_host":"h.example"}}`, "acme"},
 			{`{"name":"Acme","slug":"!!","branding":{"server_host":"h.example"}}`, "acme-2"},
@@ -299,40 +174,30 @@ func bundleSlug(t *testing.T, got replay.Answer) (slug, id string) {
 	return answer.Data.Bundle.Slug, answer.Data.Bundle.BundleID
 }
 
-// ready installs a module with a template tree from a recording's
-// archive, as the recorded steps do.
-func ready(t *testing.T, w *replay.World, dataDir string) {
+// embeddedWorld is a console in embedded mode whose builder is ready,
+// with a provider for the portable Linux and Windows x64 targets.
+func embeddedWorld(t *testing.T, db *store.DB) *replay.World {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("testdata", "node_sqlite.json"))
-	if err != nil {
+	t.Setenv("NEODESK_CLIENT_BUILD_COMMAND", "/opt/provider")
+	t.Setenv("NEODESK_CLIENT_PROVIDER_TARGETS_JSON", `[{"platform":"linux","arch":"x64"},{"platform":"windows","arch":"x64"}]`)
+	t.Setenv("NEODESK_CUSTOM_CLIENT_SIGNING_SEED", testSeed)
+	var dataDir string
+	w := replay.NewWorld(t, db, func(cfg *config.Config) {
+		cfg.GeneratorEmbedded = true
+		dataDir = cfg.DataDir
+	})
+	builder := filepath.Join(dataDir, "modules", "neodesk-client-builder")
+	if err := os.MkdirAll(filepath.Join(builder, "source"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	var rec recording
-	if err := json.Unmarshal(raw, &rec); err != nil {
+	if err := os.WriteFile(filepath.Join(builder, "source", "Cargo.toml"), []byte("[package]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dataDir, "custom-client-signing.seed"), []byte(testSeed+"\n"), 0o644); err != nil {
+	state := `{"termsAccepted":true,"installedCommit":"` + strings.Repeat("ab", 20) + `","status":"ready"}`
+	if err := os.WriteFile(filepath.Join(builder, "state.json"), []byte(state), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/generator/module/accept-terms", Body: replay.Text("{}")}); got.Status != 200 {
-		t.Fatal(got.Body)
-	}
-	for _, step := range rec.Steps {
-		if step.BodyBase64 == nil || !strings.Contains(step.Path, "install-local") {
-			continue
-		}
-		b, _ := base64.StdEncoding.DecodeString(*step.BodyBase64)
-		got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: step.Path, Body: replay.Text(string(b)), Headers: step.Headers})
-		if got.Status != 200 {
-			t.Fatalf("install: %d %s", got.Status, got.Body)
-		}
-		entries, _ := os.ReadDir(filepath.Join(dataDir, ".generator-uploads"))
-		if len(entries) != 0 {
-			t.Fatalf("uploads left: %v", entries)
-		}
-		return
-	}
-	t.Fatal("no install step in the recording")
+	return w
 }
 
 // TestChangedBundleWithoutSlugGetsOne gives a bundle that has no slug a
@@ -341,9 +206,7 @@ func ready(t *testing.T, w *replay.World, dataDir string) {
 // bundle's own slug counts as free for it.
 func TestChangedBundleWithoutSlugGetsOne(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		var dataDir string
-		w := replay.NewWorld(t, db, func(cfg *config.Config) { dataDir = cfg.DataDir })
-		ready(t, w, dataDir)
+		w := embeddedWorld(t, db)
 		w.Exec(`INSERT INTO agent_bundles (bundle_id, slug, name, branding, branding_hash) VALUES ('noslug00001', NULL, 'Old', '{"server_host":"h.example"}', 'h')`, nil)
 		w.Exec(`INSERT INTO agent_bundles (bundle_id, slug, name, branding, branding_hash) VALUES ('noslug00002', NULL, 'Old', '{"server_host":"h.example"}', 'h')`, nil)
 		for _, c := range []struct{ id, body, slug string }{
@@ -369,9 +232,7 @@ func TestChangedBundleWithoutSlugGetsOne(t *testing.T) {
 // through.
 func TestUpdateBundleWithNullProfile(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		var dataDir string
-		w := replay.NewWorld(t, db, func(cfg *config.Config) { dataDir = cfg.DataDir })
-		ready(t, w, dataDir)
+		w := embeddedWorld(t, db)
 		const hostRequired = `{"success":false,"error":"Validation failed","errors":["server_host_required"],"details":["server_host_required"]}`
 		for i, stored := range []string{"null", "[]", "5", `"text"`, "no json"} {
 			id := "nullbr0000" + strconv.Itoa(i)
@@ -393,9 +254,7 @@ func TestUpdateBundleWithNullProfile(t *testing.T) {
 // the change itself is saved (BUGS GN4: the answer said success).
 func TestUpdateAnswersAQueueFailure(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		var dataDir string
-		w := replay.NewWorld(t, db, func(cfg *config.Config) { dataDir = cfg.DataDir })
-		ready(t, w, dataDir)
+		w := embeddedWorld(t, db)
 		created := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/generator/bundles",
 			Body: replay.Text(`{"name":"Acme","slug":"acme","branding":{"server_host":"h.example"}}`)})
 		slug, id := bundleSlug(t, created)

@@ -211,8 +211,9 @@ type Config struct {
 	ComposePath string
 
 	// GeneratorEmbedded is NEODESK_CLIENT_GENERATOR_MODE=embedded (any
-	// letter case, space around it): the support generator builds the
-	// client from source instead of using the downloaded templates.
+	// letter case, space around it): the Companion generator builds the
+	// client from source with a bundle's settings inside. Any other value
+	// ("download" is the old default) builds nothing.
 	GeneratorEmbedded bool
 	// CompanionBuildWorker is false when AGENT_BUILD_WORKER is off.
 	CompanionBuildWorker bool

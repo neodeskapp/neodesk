@@ -6398,13 +6398,11 @@ CREDEOF
 # Build Functions
 #===============================================================================
 
-# Legacy source staging of the old Support Agent. The generator downloads
-# neodesk-client templates into data/modules/neodesk-companion-generator/
-# (neodesk-support-generator/ before the NeoDesk Companion rename, moved on
-# the first start). Kept as a no-op so older install/update call sites do
-# not fail.
+# Legacy source staging of the old Support Agent. Branded Companions are
+# built in embedded mode only, from the client source the console syncs
+# itself. Kept as a no-op so older install/update call sites do not fail.
 stage_support_agent_source() {
-    print_info "The NeoDesk Companion generator uses Client templates (module install); nothing to stage"
+    print_info "The NeoDesk Companion generator needs nothing staged"
     return 0
 }
 

@@ -55,9 +55,10 @@ type Options struct {
 	// ArtifactDir holds the finished installers (AGENT_ARTIFACT_DIR,
 	// default DataDir/agent-builds).
 	ArtifactDir string
-	// Embedded switches from the downloaded templates to builds of the
-	// client's source on this machine
-	// (NEODESK_CLIENT_GENERATOR_MODE=embedded; default "download").
+	// Embedded turns on builds of the client's source with a bundle's
+	// settings compiled in (NEODESK_CLIENT_GENERATOR_MODE=embedded).
+	// Without it the generator builds nothing: bundle builds answer
+	// embedded_builds_required.
 	Embedded bool
 	// WorkerEnabled is false with AGENT_BUILD_WORKER=off.
 	WorkerEnabled bool
@@ -96,14 +97,11 @@ type Options struct {
 }
 
 // Service is the NeoDesk Companion generator: bundle profiles, the
-// template module, the client builder and the build queue. It is safe
+// client builder and the build queue. It is safe
 // for concurrent use.
 type Service struct {
 	opts Options
 	env  map[string]string
-
-	installMu sync.Mutex
-	install   *flight
 
 	worker workerState
 

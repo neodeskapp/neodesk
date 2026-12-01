@@ -9,19 +9,14 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 )
 
-// The support client generator. A test instance runs in download mode
-// without templates and without a signing seed, so the generator is never
-// ready: creating, changing and rebuilding a bundle answer "not ready",
-// and there is no bundle for the download portal to show. Those paths,
-// the builds and the downloads are pinned by the tests of
-// console/routes/generator, which replay what the Node routes answered on
-// a database with bundles and a module with templates.
-//
-// The template download from GitHub (POST /api/generator/module/install)
-// is only sent while the terms are not accepted, where it stops before any
-// request leaves the console. The terms are accepted in the last turn
-// (admin), after the install cases of that turn; an instance keeps them
-// accepted afterwards, as the matrix leaves it too.
+// The NeoDesk Companion generator. A test instance is not in embedded
+// mode, and without it the generator builds nothing (#279: the download
+// mode, whose templates trusted no console's signing key, is gone):
+// installing the module, accepting its terms, creating, changing and
+// rebuilding a bundle answer 409 embedded_builds_required, the module
+// status says builds are unavailable, and there is no bundle for the
+// download portal to show. The builds, embedded mode and the portal are
+// pinned by the tests of console/routes/generator.
 func init() {
 	some := contract.Roles("signed-out", "viewer", "admin")
 	admins := contract.Roles("signed-out", "operator", "global_admin", "admin")
@@ -33,40 +28,20 @@ func init() {
 		contract.Case{Name: "old-address-head", Method: "HEAD", Path: "/generator", Roles: some},
 
 		contract.Case{Name: "module-status", Path: "/api/generator/module/status"},
-		contract.Case{Name: "install-before-terms", Method: "POST", Path: "/api/generator/module/install", Body: map[string]any{}},
+		contract.Case{Name: "install-without-embedded", Method: "POST", Path: "/api/generator/module/install", Body: map[string]any{}},
 		contract.Case{
-			Name: "install-before-terms-repo", Method: "POST", Path: "/api/generator/module/install",
+			Name: "install-without-embedded-repo", Method: "POST", Path: "/api/generator/module/install",
 			Body: map[string]any{"repo": "  example/repo ", "tag": "v1"}, Roles: admins,
 		},
 		contract.Case{
-			Name: "install-local-without-file", Method: "POST", Path: "/api/generator/module/install-local",
-			Body: map[string]any{"version": "1.0"}, Roles: admins,
-		},
-		contract.Case{
-			Name: "install-local-before-terms", Method: "POST", Path: "/api/generator/module/install-local",
+			Name: "install-local-without-embedded", Method: "POST", Path: "/api/generator/module/install-local",
 			Multipart: []contract.Part{
 				{Field: "version", Content: []byte("  2.0  ")},
 				{Field: "archive", FileName: "templates.tar.gz", ContentType: "application/gzip", Content: tarball},
 			},
 			Roles: admins,
 		},
-		contract.Case{
-			Name: "install-local-wrong-field", Method: "POST", Path: "/api/generator/module/install-local",
-			Multipart: []contract.Part{{Field: "file", FileName: "templates.tar.gz", ContentType: "application/gzip", Content: tarball}},
-			Roles:     admins,
-		},
-		contract.Case{
-			Name: "install-local-form-without-file", Method: "POST", Path: "/api/generator/module/install-local",
-			Multipart: []contract.Part{{Field: "version", Content: []byte("x")}}, Roles: admins,
-		},
 		contract.Case{Name: "accept-terms", Method: "POST", Path: "/api/generator/module/accept-terms", Body: map[string]any{}, Roles: last},
-		contract.Case{Name: "module-status-after-terms", Path: "/api/generator/module/status", Roles: last},
-		contract.Case{
-			Name: "install-local-without-seed", Method: "POST", Path: "/api/generator/module/install-local",
-			Multipart: []contract.Part{{Field: "archive", FileName: "ä b/../c.tar.gz", ContentType: "application/gzip", Content: tarball}},
-			Roles:     last,
-		},
-		contract.Case{Name: "module-status-after-failed-install", Path: "/api/generator/module/status", Roles: last},
 
 		contract.Case{Name: "bundles", Path: "/api/generator/bundles"},
 		contract.Case{Name: "bundles-with-revoked-and-legacy", Path: "/api/generator/bundles", Query: url.Values{"includeRevoked": {"1"}, "includeLegacy": {"1"}}, Roles: admins},
@@ -75,9 +50,9 @@ func init() {
 		contract.Case{Name: "bundle-unknown-escaped", Path: "/api/generator/bundles/a%2Fb", Roles: last},
 		contract.Case{Name: "defaults", Path: "/api/generator/defaults", Volatile: []string{"data.public_key"}},
 
-		contract.Case{Name: "create-not-ready", Method: "POST", Path: "/api/generator/bundles", Body: map[string]any{"name": "Acme", "branding": map[string]any{"server_host": "desk.example.com"}}},
-		contract.Case{Name: "create-not-ready-empty", Method: "POST", Path: "/api/generator/bundles", Body: map[string]any{}, Roles: admins},
-		contract.Case{Name: "update-not-ready", Method: "PUT", Path: "/api/generator/bundles/{nobody}", Body: map[string]any{"name": "Acme"}, Roles: admins},
+		contract.Case{Name: "create-without-embedded", Method: "POST", Path: "/api/generator/bundles", Body: map[string]any{"name": "Acme", "branding": map[string]any{"server_host": "desk.example.com"}}},
+		contract.Case{Name: "create-without-embedded-empty", Method: "POST", Path: "/api/generator/bundles", Body: map[string]any{}, Roles: admins},
+		contract.Case{Name: "update-without-embedded", Method: "PUT", Path: "/api/generator/bundles/{nobody}", Body: map[string]any{"name": "Acme"}, Roles: admins},
 		contract.Case{Name: "rebuild-unknown", Method: "POST", Path: "/api/generator/bundles/{nobody}/rebuild", Body: map[string]any{}, Roles: admins},
 		contract.Case{Name: "rebuild-platform-unknown", Method: "POST", Path: "/api/generator/bundles/{nobody}/rebuild/windows/x64/portable", Body: map[string]any{}, Roles: admins},
 		contract.Case{Name: "revoke-unknown", Method: "POST", Path: "/api/generator/bundles/{nobody}/revoke", Body: map[string]any{"revoked": false}, Roles: admins},

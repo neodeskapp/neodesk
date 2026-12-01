@@ -1,12 +1,9 @@
 package generator
 
 import (
-	"context"
 	"encoding/base64"
 	"encoding/json"
-	"path/filepath"
 	"regexp"
-	"strings"
 	"testing"
 
 	"unicode/utf8"
@@ -65,36 +62,6 @@ func FuzzValidateBranding(f *testing.F) {
 		}
 		if v.Valid != (len(v.Errors) == 0) || HashBranding(v.Normalized) != HashBranding(v.Normalized.Clone()) {
 			t.Fatal("validity or hash not stable")
-		}
-	})
-}
-
-// FuzzTemplateListing checks archive listings: a name with a ".." part,
-// an absolute path or a drive letter refuses the archive, others pass.
-func FuzzTemplateListing(f *testing.F) {
-	for _, s := range []string{"generator-templates/\ngenerator-templates/a", "../x", "/etc/passwd", "c:\\x", "a/./b", "a\\..\\b", "..."} {
-		f.Add(s)
-	}
-	f.Fuzz(func(t *testing.T, listing string) {
-		unpacked := false
-		runner := &fakeRunner{handle: func(c Command) (Result, error) {
-			if c.Args[0] == "-tzf" {
-				return Result{Stdout: listing}, nil
-			}
-			unpacked = true
-			return Result{}, nil
-		}}
-		s := New(Options{DataDir: t.TempDir(), Run: runner, Env: func() []string { return nil }})
-		err := s.extractTarGz(context.Background(), filepath.Join(t.TempDir(), "a.tar.gz"), t.TempDir())
-		bad := false
-		for _, line := range regexp.MustCompile(`\r?\n`).Split(listing, -1) {
-			entry := strings.ReplaceAll(line, `\`, "/")
-			if line != "" && (strings.HasPrefix(entry, "/") || regexp.MustCompile(`^[a-zA-Z]:`).MatchString(entry) || strings.Contains("/"+entry+"/", "/../")) {
-				bad = true
-			}
-		}
-		if bad != (err != nil) || bad == unpacked {
-			t.Fatalf("%q: error %v, unpacked %v", listing, err, unpacked)
 		}
 	})
 }
