@@ -309,6 +309,8 @@
 	.saml-form,
 	.saml-test {
 		display: grid;
+		/* A long address scrolls in its row instead of widening the page */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 		max-width: var(--measure);
 		margin-bottom: var(--space-5);
@@ -354,6 +356,7 @@
 	}
 	.saml-console-list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-1);
 		margin: 0;
 	}
