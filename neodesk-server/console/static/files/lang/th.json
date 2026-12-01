@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "ลบข้อความแชทแล้ว",
     "action_chat_assigned": "มอบหมายการสนทนาแชทแล้ว",
     "action_chat_closed": "ปิดการสนทนาแชทแล้ว",
+    "action_chat_reopened": "เปิดการสนทนาแชทอีกครั้งแล้ว",
     "action_chat_settings_changed": "เปลี่ยนการตั้งค่าแชทแล้ว",
     "action_chat_team_created": "สร้างทีมแชทแล้ว",
     "action_chat_team_updated": "เปลี่ยนทีมแชทแล้ว",

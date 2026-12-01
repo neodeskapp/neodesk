@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Chat-viesti poistettu",
     "action_chat_assigned": "Chat-keskustelu määritetty",
     "action_chat_closed": "Chat-keskustelu päätetty",
+    "action_chat_reopened": "Chat-keskustelu avattu uudelleen",
     "action_chat_settings_changed": "Chat-asetuksia muutettu",
     "action_chat_team_created": "Chat-tiimi luotu",
     "action_chat_team_updated": "Chat-tiimiä muutettu",

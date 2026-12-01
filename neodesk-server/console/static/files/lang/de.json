@@ -2429,6 +2429,7 @@
     "action_chat_message_deleted": "Chatnachricht gelöscht",
     "action_chat_assigned": "Chat-Unterhaltung zugewiesen",
     "action_chat_closed": "Chat-Unterhaltung abgeschlossen",
+    "action_chat_reopened": "Chat-Unterhaltung wieder geöffnet",
     "action_chat_settings_changed": "Chat-Einstellungen geändert",
     "action_chat_team_created": "Chat-Team erstellt",
     "action_chat_team_updated": "Chat-Team geändert",

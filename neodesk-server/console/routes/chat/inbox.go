@@ -570,11 +570,18 @@ func (h *inboxRoutes) resolveHelpRequests(r *http.Request, device string) int {
 	return n
 }
 
-// reopen answers POST /api/chat/conversations/{id}/reopen.
+// reopen answers POST /api/chat/conversations/{id}/reopen. Only a closed
+// conversation gets the line and the audit entry; an open one stays as
+// it is.
 func (h *inboxRoutes) reopen(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	c, ok := h.supportConversation(w, r)
 	if !ok {
+		return
+	}
+	people, _ := h.people(ctx)
+	if c.State == chatstore.StateOpen {
+		kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "conversation": conversationOut(c, people[c.AssigneeID].Name)})
 		return
 	}
 	c, err := h.store().Reopen(ctx, c.ID)
@@ -582,9 +589,9 @@ func (h *inboxRoutes) reopen(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	people, _ := h.people(ctx)
 	h.systemLine(ctx, c.ID, map[string]any{"event": "reopened", "by": people[kit.UserID(r)].Name})
 	h.changed(ctx, c)
+	h.hub.audit(ctx, &member{user: h.user(r)}, "chat_reopened", map[string]any{"conversation_id": c.ID})
 	kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "conversation": conversationOut(c, people[c.AssigneeID].Name)})
 }
 

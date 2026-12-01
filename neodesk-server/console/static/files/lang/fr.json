@@ -2433,6 +2433,7 @@
     "action_chat_message_deleted": "Message de chat supprimé",
     "action_chat_assigned": "Conversation de chat attribuée",
     "action_chat_closed": "Conversation de chat clôturée",
+    "action_chat_reopened": "Conversation de chat rouverte",
     "action_chat_settings_changed": "Paramètres du chat modifiés",
     "action_chat_team_created": "Équipe de chat créée",
     "action_chat_team_updated": "Équipe de chat modifiée",

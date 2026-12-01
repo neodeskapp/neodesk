@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Повідомлення чату видалено",
     "action_chat_assigned": "Розмову чату призначено",
     "action_chat_closed": "Розмову чату закрито",
+    "action_chat_reopened": "Розмову чату знову відкрито",
     "action_chat_settings_changed": "Налаштування чату змінено",
     "action_chat_team_created": "Команду чату створено",
     "action_chat_team_updated": "Команду чату змінено",

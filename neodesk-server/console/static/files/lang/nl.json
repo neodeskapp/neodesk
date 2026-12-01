@@ -2429,6 +2429,7 @@
     "action_chat_message_deleted": "Chatbericht verwijderd",
     "action_chat_assigned": "Chatgesprek toegewezen",
     "action_chat_closed": "Chatgesprek afgesloten",
+    "action_chat_reopened": "Chatgesprek heropend",
     "action_chat_settings_changed": "Chatinstellingen gewijzigd",
     "action_chat_team_created": "Chatteam aangemaakt",
     "action_chat_team_updated": "Chatteam gewijzigd",
