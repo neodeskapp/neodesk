@@ -159,6 +159,34 @@ describe('audit log', () => {
 	});
 });
 
+describe('the device of an audit entry', () => {
+	const deviceOf = (details: string) =>
+		toAuditEntries(
+			[
+				{
+					id: 1,
+					user_id: 1,
+					username: 'a',
+					action: 'x',
+					details,
+					ip_address: '',
+					created_at: '2026-12-01 10:00:00'
+				}
+			],
+			t
+		)[0]?.device;
+
+	test('an entry about several devices names the first', () => {
+		expect(deviceOf('Tenant Acme (3): devices 900100013, 900100014 assigned')).toBe('900100013');
+		expect(deviceOf('Tenant Acme (3): devices 900100013 assigned')).toBe('900100013');
+	});
+
+	test('a count of devices is no device', () => {
+		expect(deviceOf('Moved 3 devices to folder ID: 5')).toBe('');
+		expect(deviceOf('Device 900100019 banned')).toBe('900100019');
+	});
+});
+
 describe('server events and sessions', () => {
 	test('event details become one line, empty values left out', () => {
 		expect(formatDetails({ mode: 'all', version: '3.5', empty: '', nested: { a: 1 } })).toBe(
