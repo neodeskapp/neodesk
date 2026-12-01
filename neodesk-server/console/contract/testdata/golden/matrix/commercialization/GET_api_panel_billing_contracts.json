@@ -32,6 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "contracts[*].current_period_ym"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -67,6 +70,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatile": [
+    "contracts[*].current_period_ym"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -115,6 +121,10 @@
      "format": "9999-99-99A99:99:99A"
     },
     {
+     "path": "contracts[*].current_period_ym",
+     "format": "9999-99"
+    },
+    {
      "path": "contracts[*].id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
@@ -142,7 +152,7 @@
       {
        "created_at": "<volatile>",
        "currency": "EUR",
-       "current_period_ym": "2026-11",
+       "current_period_ym": "<volatile>",
        "hourly_rate": 0,
        "id": "<volatile>",
        "package_id": "<volatile>",
@@ -157,7 +167,7 @@
       {
        "created_at": "<volatile>",
        "currency": "EUR",
-       "current_period_ym": "2026-11",
+       "current_period_ym": "<volatile>",
        "hourly_rate": 0,
        "id": "<volatile>",
        "package_id": "<volatile>",
@@ -172,7 +182,7 @@
       {
        "created_at": "<volatile>",
        "currency": "EUR",
-       "current_period_ym": "2026-11",
+       "current_period_ym": "<volatile>",
        "hourly_rate": 0,
        "id": "<volatile>",
        "org_id": "<volatile>",
