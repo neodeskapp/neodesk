@@ -301,6 +301,10 @@ func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
 
 // apply writes the members of b into win and checks the result.
 func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creating bool) error {
+	endBefore := win.EndMS
+	if creating || win.Schedule != maintenance.Once {
+		endBefore = 0
+	}
 	if b.Name != nil {
 		win.Name = strings.TrimSpace(*b.Name)
 	}
@@ -391,6 +395,11 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 		win.Days, win.StartTime, win.DurationMin, win.Cron = []string{}, "", 0, ""
 		if win.EndMS == 0 && win.Source != maintenance.SourceFleetTask {
 			return bad("A window that runs once needs an end", "maintenance_schedule")
+		}
+		// A window that is over before it is saved would hold nothing and
+		// only announce an end; an end left as it was stays as it is
+		if win.EndMS != 0 && win.EndMS != endBefore && win.EndMS <= now.UnixMilli() {
+			return bad("The end has to be in the future", "maintenance_schedule")
 		}
 	case maintenance.Weekly:
 		win.StartMS, win.EndMS, win.Cron = 0, 0, ""
