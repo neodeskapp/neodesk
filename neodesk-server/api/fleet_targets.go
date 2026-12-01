@@ -185,6 +185,18 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "Name at most 500 devices or groups"}
 	}
 	groups := &fleetGroups{s: s}
+	// A text split at spaces that is, as a whole, a group's name (with or
+	// without group:) names that group: "All laptops" is one target
+	if len(tokens) > 1 && !strings.ContainsAny(text, ",;\n\r") {
+		whole := strings.TrimSpace(text)
+		name := whole
+		if kind, value, ok := strings.Cut(whole, ":"); ok && strings.EqualFold(kind, "group") {
+			name = strings.TrimSpace(value)
+		}
+		if groups.find(name) != nil {
+			tokens = []string{whole}
+		}
+	}
 	scopeOrg := ""
 	if r != nil {
 		scopeOrg = getOrgIDFromCtx(r)
