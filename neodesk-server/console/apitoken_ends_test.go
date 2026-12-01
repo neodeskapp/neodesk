@@ -24,8 +24,14 @@ func madeWorld(t *testing.T, db *store.DB) *world {
 	gdb := storetest.GoServer(t, db)
 	apiSrv := api.New(config.DefaultConfig(), gdb, peer.NewMap(), nil, "test")
 	w := newWorld(t, setup{db: db, api: apiSrv.InternalHandler()})
-	if _, err := db.Exec(context.Background(), `INSERT INTO organizations (id, name, slug) VALUES ('org-1', 'Org', 'org')`); err != nil {
-		t.Fatal(err)
+	for _, q := range []string{
+		`INSERT INTO organizations (id, name, slug) VALUES ('org-1', 'Org', 'org')`,
+		// The device the guest links are for: a link needs one that exists
+		`INSERT INTO peers (id) VALUES ('111222333')`,
+	} {
+		if _, err := db.Exec(context.Background(), q); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return w
 }
