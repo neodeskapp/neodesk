@@ -126,7 +126,9 @@ describe('audit log', () => {
 			user_id: 1,
 			username: 'anna',
 			action,
-			details: ''
+			details: '',
+			ip_address: '10.0.0.1',
+			created_at: '2026-11-09 10:00:00'
 		}));
 		const shown = filterAudit(toAuditEntries(rows, t), '', 'people').map((e) => e.action);
 		expect(shown).toEqual(actions);
