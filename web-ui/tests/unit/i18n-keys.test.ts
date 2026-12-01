@@ -46,12 +46,45 @@ function usedKeys(): Map<string, string> {
 }
 
 const used = usedKeys();
+
+/** Product, protocol and system names stay as they are in every language */
+const NAMES =
+	/NeoDesk|MeshAgent|MeshCentral|MeshID|RustDesk|Google Fonts|Wake-on-LAN|Windows|macOS|Linux|Docker|Base64|StartTLS|NameID|Entity ID|Assertion Consumer Service|Common Event Format/;
+
+/** Words German writes the same as English, as the console uses them */
+const SAME_IN_GERMAN = new Set(
+	`adapter alias app auto branding bucket chat claims client code codec compliance computer container cron
+	dashboards demo details display domain downloads emoji export facility firmware format gateway hardware hash
+	header host hostname images import info intel internet kernel layout link links live logo mail mails name
+	normal offline online operator optional organisation passkey pause payload person ping port ports position
+	region relay scopes server software status support system tag tags team teams terminal test text ticket
+	tickets token tokens tooltip touch touchpad transport updates version webhooks website workflow workflows
+	zoom mbit`.split(/\s+/)
+);
 const languages = fs.readdirSync(langDir).filter((f) => f.endsWith('.json'));
 
 describe('translation keys', () => {
 	test('the scan finds the console keys', () => {
 		expect(used.size).toBeGreaterThan(5000);
 		expect(used.get('common.cancel')).toBeDefined();
+	});
+
+	test('German translates every text the console uses, except words German shares', () => {
+		const en = JSON.parse(fs.readFileSync(path.join(langDir, 'en.json'), 'utf8')) as Tree;
+		const de = JSON.parse(fs.readFileSync(path.join(langDir, 'de.json'), 'utf8')) as Tree;
+		const text = (tree: Tree, key: string): string | undefined => {
+			let node: string | Tree | undefined = tree;
+			for (const part of key.split('.')) node = typeof node === 'object' ? node[part] : undefined;
+			return typeof node === 'string' ? node : undefined;
+		};
+		const english = [...used.keys()].filter((key) => {
+			const value = text(en, key);
+			if (value === undefined || text(de, key) !== value) return false;
+			if (NAMES.test(value)) return false;
+			const words = value.replace(/\{\w+\}/g, '').match(/\p{L}{3,}/gu) ?? [];
+			return words.some((w) => w !== w.toUpperCase() && !SAME_IN_GERMAN.has(w.toLowerCase()));
+		});
+		expect(english.map((key) => `${key}: ${text(en, key)}`)).toEqual([]);
 	});
 
 	test.each(languages)('%s has every key the console uses', (file) => {
