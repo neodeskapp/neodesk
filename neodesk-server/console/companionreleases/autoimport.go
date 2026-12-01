@@ -12,10 +12,10 @@ import (
 
 // The automatic import: the console imports the newest Companion release
 // by itself every AutoImportInterval, unless an admin paused it. Its state
-// is a JSON file in the release folder, which ListCached skips (it reads
-// folders only).
+// is a JSON file next to the release folder, not in it: the folder's
+// existence says whether a release was ever imported (CacheExists).
 const (
-	autoImportFile = "auto-import.json"
+	autoImportFile = "neodesk-companion-auto-import.json"
 	// AutoImportInterval is how often the import looks for a new release,
 	// as often as the client release cache asks GitHub.
 	AutoImportInterval = 6 * time.Hour
@@ -51,7 +51,7 @@ const (
 
 var stateMu sync.Mutex
 
-func (s *Service) statePath() string { return filepath.Join(s.root, autoImportFile) }
+func (s *Service) statePath() string { return filepath.Join(filepath.Dir(s.root), autoImportFile) }
 
 // AutoImport reads the automatic import's state; a missing or unreadable
 // file is the default state (running, never looked).
@@ -78,7 +78,7 @@ func (s *Service) updateState(change func(*AutoImportState)) (AutoImportState, e
 	if err != nil {
 		return state, err
 	}
-	if err := os.MkdirAll(s.root, 0o750); err != nil {
+	if err := os.MkdirAll(filepath.Dir(s.statePath()), 0o750); err != nil {
 		return state, err
 	}
 	tmp := s.statePath() + ".tmp"

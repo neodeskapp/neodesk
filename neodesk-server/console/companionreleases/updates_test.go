@@ -169,3 +169,18 @@ func TestRecordImport(t *testing.T) {
 		t.Errorf("state: %+v", got)
 	}
 }
+
+// Pausing before any import leaves the release folder alone: its existence
+// tells the portal that no release was ever imported.
+func TestPausingCreatesNoReleaseFolder(t *testing.T) {
+	s := New(Options{DataDir: t.TempDir()})
+	if _, err := s.SetPaused(true, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if s.CacheExists() {
+		t.Error("pausing created the release folder")
+	}
+	if !s.AutoImport().Paused {
+		t.Error("the pause is not kept")
+	}
+}
