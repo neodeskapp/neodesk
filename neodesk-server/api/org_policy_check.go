@@ -115,6 +115,10 @@ var policySettings = map[string]map[string]policyRule{
 		"allow_clipboard":     policySwitch,
 		"allow_audio":         policySwitch,
 		"allow_recording":     policySwitch,
+		// allow_printing false: the operator can't print from the device
+		// to their own printer; until it existed, allow_file_transfer
+		// false turned printing off too
+		"allow_printing": policySwitch,
 	},
 	"security": {
 		"require_2fa":              policySwitch,
