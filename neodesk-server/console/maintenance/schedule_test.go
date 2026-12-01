@@ -128,3 +128,32 @@ func TestScheduleCheck(t *testing.T) {
 		t.Errorf("days %v %v", days, err)
 	}
 }
+
+// A repeating window's run that was extended runs, holds and is listed
+// until its new end, also once its own end and grace time are past.
+func TestAnExtendedRepeatingRunLastsUntilItsNewEnd(t *testing.T) {
+	start := time.Date(2026, 8, 1, 10, 0, 0, 0, time.UTC) // a Saturday
+	for _, w := range []*Window{
+		{Schedule: Weekly, Days: []string{"sat"}, StartTime: "10:00", DurationMin: 60, GraceMin: 5},
+		{Schedule: Cron, Cron: "0 10 * * 6", DurationMin: 60, GraceMin: 5},
+	} {
+		// Extended at 10:50 by two hours: until 12:50
+		w.CutFromMS, w.CutToMS = start.UnixMilli(), start.Add(170*time.Minute).UnixMilli()
+		at := start.Add(150 * time.Minute) // 12:30
+		if r, ok := RunningAt(w, time.UTC, at); !ok || r.End.UnixMilli() != w.CutToMS {
+			t.Errorf("%s: the run extended to 12:50 runs at 12:30: %v %v", w.Schedule, r, ok)
+		}
+		if _, ok := HoldRun(w, time.UTC, at); !ok {
+			t.Errorf("%s: the run extended to 12:50 holds at 12:30", w.Schedule)
+		}
+		if _, ok := HoldRun(w, time.UTC, start.Add(172*time.Minute)); !ok {
+			t.Errorf("%s: 12:52 is in the grace time after 12:50", w.Schedule)
+		}
+		if _, ok := HoldRun(w, time.UTC, start.Add(176*time.Minute)); ok {
+			t.Errorf("%s: 12:56 is past the grace time", w.Schedule)
+		}
+		if r, ok := NextRun(w, time.UTC, at); !ok || !r.Start.Equal(start) {
+			t.Errorf("%s: the next run at 12:30 is the one that runs: %v %v", w.Schedule, r, ok)
+		}
+	}
+}

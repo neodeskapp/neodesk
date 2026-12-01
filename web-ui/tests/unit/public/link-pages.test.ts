@@ -72,3 +72,17 @@ test('invite: an unusable code moves focus to the heading; nothing around the fo
 	);
 	expect(document.querySelector('.invite-body')).not.toHaveAttribute('aria-live');
 });
+
+test('set-password: the link opened in a tab that already shows the page checks the new token', async () => {
+	links.available.mockResolvedValue(true);
+	links.lookup.mockResolvedValue({ username: 'carol', purpose: 'reset', expires_at: '2099-01-01T00:00:00Z' });
+	const Page = (await import('../../../src/routes/(public)/set-password/+page.svelte')).default;
+	render(Page);
+	await screen.findByRole('textbox', { name: /auth\.forgot_field/ });
+	// "Forgot password?" led here; the mail's link opens in the same tab
+	location.hash = '#tok-from-mail';
+	window.dispatchEvent(new HashChangeEvent('hashchange'));
+	await screen.findByRole('heading', { level: 1, name: 'password_link.page_title_reset' });
+	expect(links.lookup).toHaveBeenCalledWith('tok-from-mail');
+	expect(location.hash).toBe('');
+});
