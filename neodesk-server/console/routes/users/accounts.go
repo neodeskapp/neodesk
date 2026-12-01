@@ -665,14 +665,23 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 	}
 
 	id := user.ID.V
+	// The account's name in the entries below: the new one after a rename
+	name := user.username()
 	if renaming {
 		if err := h.rename(r, user, next); err != nil {
 			return nil, err
 		}
+		name = next
 	}
 	if role.Truthy() {
 		if err := updateRole(ctx, h.d.Store, id, role.Str()); err != nil {
 			return nil, err
+		}
+		// The same entry as a role given to several accounts (bulk.go)
+		if from, to := user.role(), role.Str(); from != to {
+			if err := h.d.LogAccountAction(r, id, "user_role_changed", "Changed the role of user "+name+" from "+from+" to "+to); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if password.Truthy() {
@@ -680,6 +689,10 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 			return nil, err
 		}
 		h.d.Authn.FirstPasswordReset(user.username())
+		// The same entry as POST /api/users/{id}/reset-password
+		if err := h.d.LogAccountAction(r, id, "password_reset", "Reset password for user: "+name); err != nil {
+			return nil, err
+		}
 	}
 	if given {
 		if _, err := h.d.DeviceGroups.SetUserGroupMemberships(ctx, id, groups); err != nil {

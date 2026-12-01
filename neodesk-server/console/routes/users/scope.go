@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
 
@@ -222,12 +223,48 @@ func (h *handlers) organizations(w http.ResponseWriter, r *http.Request) {
 }
 
 // assignOrganization answers POST /api/users/{id}/organizations by handing
-// the body to the API server.
+// the body to the API server. When the API server took it, the account
+// gets the audit entry the bulk assignment writes (bulk.go).
 func (h *handlers) assignOrganization(w http.ResponseWriter, r *http.Request) {
 	id, ok := h.apiUserID(w, r)
 	if !ok {
 		return
 	}
-	goapipath.ProxyToGo(h.d.GoAPI, w, r, http.MethodPost, goapipath.Fixed("/users/"+id+"/organizations"),
+	rec := &answerStatus{ResponseWriter: w}
+	goapipath.ProxyToGo(h.d.GoAPI, rec, r, http.MethodPost, goapipath.Fixed("/users/"+id+"/organizations"),
 		goapipath.Body(goapipath.RequestBody(r)))
+	if rec.status < 200 || rec.status >= 300 {
+		return
+	}
+	userID, _ := pathID(r)
+	user, err := accountByID(r.Context(), h.d.Store, userID)
+	if err != nil || user == nil {
+		h.log.Warn("Audit entry of an organization assignment not written:", err)
+		return
+	}
+	org, err := h.organizationOf(r, member(kit.Body(r), "org_id"))
+	if err != nil {
+		org = orgRef{Name: member(kit.Body(r), "org_id").Str()}
+	}
+	if err := h.d.LogAccountAction(r, user.ID.V, "user_org_assigned", "Added user "+user.username()+" to organization "+org.Name); err != nil {
+		h.log.Warn("Audit entry of an organization assignment not written:", err)
+	}
+}
+
+// answerStatus notes the status of the answer it passes on.
+type answerStatus struct {
+	http.ResponseWriter
+	status int
+}
+
+func (a *answerStatus) WriteHeader(status int) {
+	a.status = status
+	a.ResponseWriter.WriteHeader(status)
+}
+
+func (a *answerStatus) Write(b []byte) (int, error) {
+	if a.status == 0 {
+		a.status = http.StatusOK
+	}
+	return a.ResponseWriter.Write(b)
 }
