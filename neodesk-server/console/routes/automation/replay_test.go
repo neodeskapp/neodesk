@@ -62,6 +62,15 @@ func TestNodeAnswers(t *testing.T) {
 		if db.IsPostgres() {
 			rec.Seed = append(rec.Seed, nodeLimitColumn...)
 		}
+		// Node wrote no audit entry for a rule's change and an alert's
+		// acknowledgement; the console does (TestRuleChangeAndAcknowledgementAreAudited),
+		// so the audit log is compared without those
+		for i, step := range rec.Steps {
+			if step.Name == "the audit log" {
+				rec.Steps[i].SQL = strings.Replace(step.SQL, "FROM audit_log",
+					"FROM audit_log WHERE action NOT IN ('alert_rule_changed', 'alert_acknowledged')", 1)
+			}
+		}
 		w.Run(rec, panelFixes.Check(w, func(t *testing.T, step replay.Step, got replay.Answer) bool {
 			switch {
 			case step.Method == "GET" && step.Status == 200 && isCommandList(step.Path):
@@ -385,16 +394,16 @@ func TestPermissions(t *testing.T) {
 		want := `[{"id":1,"description":"changed"},{"id":3,"description":""}]` +
 			`[{"id":1,"acknowledged_by":"e2e_operator"}]` +
 			`[{"id":1,"device_id":"D1"},{"id":2,"device_id":"D1"}]` +
-			`[{"action":"alert_rule_created"},{"action":"alert_rule_deleted"},{"action":"remote_command_sent"}]`
+			`[{"action":"alert_rule_created"},{"action":"alert_rule_changed"},{"action":"alert_rule_deleted"},{"action":"alert_acknowledged"},{"action":"remote_command_sent"}]`
 		if after := state(w); after != want {
 			t.Errorf("after the requests that went through:\n     %s\nwant %s", after, want)
 		}
 	})
 }
 
-// A new rule, a deleted rule and a sent command are written to the audit
-// log with the account, the text the old console wrote and the client's
-// address. Nothing else the routes do is.
+// A new, changed and deleted rule, an alert's first acknowledgement and
+// a sent command are written to the audit log with the account, a text
+// and the client's address. Nothing else the routes do is.
 func TestTheAuditLog(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		seedOne(t, db)
@@ -416,7 +425,9 @@ func TestTheAuditLog(t *testing.T) {
 			}
 		}
 		want := `[{"user_id":1,"action":"alert_rule_created","details":"Rule:   Disk full ","ip_address":"203.0.113.7"},` +
+			`{"user_id":2,"action":"alert_rule_changed","details":"Rule #3: Disk nearly full, changed name","ip_address":"203.0.113.7"},` +
 			`{"user_id":2,"action":"alert_rule_deleted","details":"Rule #3: Disk nearly full","ip_address":"203.0.113.7"},` +
+			`{"user_id":1,"action":"alert_acknowledged","details":"Alert #1 of rule first, device D1","ip_address":"203.0.113.7"},` +
 			`{"user_id":1,"action":"remote_command_sent","details":"shell to D7","ip_address":"203.0.113.7"},` +
 			`{"user_id":2,"action":"remote_command_sent","details":"reboot to D8","ip_address":"203.0.113.7"}]`
 		if got := w.Rows("SELECT user_id, action, details, ip_address FROM audit_log ORDER BY id", nil); got != want {
