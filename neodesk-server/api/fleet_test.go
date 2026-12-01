@@ -217,6 +217,72 @@ func TestFleetTaskTargets(t *testing.T) {
 	}
 }
 
+// A task belongs to the organization of its devices. When an edit moves
+// it to another organization's devices, it moves with them: the first
+// organization's members no longer see it.
+func TestFleetTaskEditMovesItsOrganization(t *testing.T) {
+	srv, _ := fleetServer(t)
+	status, out := createTask(t, srv, map[string]any{"name": "Move", "type": "script", "script": "id", "targets": "PEERAAA1",
+		"schedule_type": "once", "schedule_value": "2099-01-01T10:00"})
+	if status != http.StatusCreated {
+		t.Fatalf("create: %d %v", status, out)
+	}
+	id := strconv.FormatInt(int64(out["id"].(float64)), 10)
+	status, text := asConsole(t, srv, http.MethodPut, "/api/fleet/tasks/"+id, `{"targets":"PEERCCC3"}`)
+	if status != http.StatusOK {
+		t.Fatalf("edit: %d %s", status, text)
+	}
+	if org := decode(t, text)["task"].(map[string]any)["org_id"]; org != "org-b" {
+		t.Errorf("the task moved to org-b's device and stays in %q", org)
+	}
+	scoped := Identity{Username: "orgop", Role: auth.RoleOperator, OrgID: "org-a"}
+	_, text = callAs(t, srv, scoped, http.MethodGet, "/api/fleet/tasks", "")
+	if tasks := decode(t, text)["tasks"].([]any); len(tasks) != 0 {
+		t.Errorf("org-a's operator still sees the task on org-b's device: %v", tasks)
+	}
+	if status, _ := callAs(t, srv, scoped, http.MethodGet, "/api/fleet/tasks/"+id, ""); status != http.StatusNotFound {
+		t.Errorf("org-a's operator loads the task: %d", status)
+	}
+}
+
+// A group whose name has a space is one target when it is the whole
+// text, with or without group:, as the hint asks for names separated by
+// commas. Several targets without commas still split at spaces.
+func TestFleetTaskTargetsGroupNameWithSpace(t *testing.T) {
+	srv, database := fleetServer(t)
+	if err := database.CreateDeviceGroup(&db.DeviceGroup{GUID: "g-laptops", Name: "All laptops", SourceType: "tag", TagFilter: "laptop"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.UpdatePeerTags("PEERBBB2", "laptop"); err != nil {
+		t.Fatal(err)
+	}
+	base := map[string]any{"name": "Laptops", "type": "script", "script": "id", "schedule_type": "once", "schedule_value": "2099-01-01T10:00"}
+	for targets, want := range map[string]string{
+		"All laptops":           "PEERBBB2",
+		"  all LAPTOPS ":        "PEERBBB2",
+		"group:All laptops":     "PEERBBB2",
+		"PEERAAA1 PEERCCC3":     "PEERAAA1,PEERCCC3",
+		"All laptops, PEERAAA1": "PEERBBB2,PEERAAA1",
+	} {
+		body := map[string]any{"targets": targets}
+		for k, v := range base {
+			body[k] = v
+		}
+		status, out := createTask(t, srv, body)
+		if status != http.StatusCreated {
+			t.Errorf("%q: %d %v", targets, status, out)
+			continue
+		}
+		var got []string
+		for _, d := range out["devices"].([]any) {
+			got = append(got, d.(string))
+		}
+		if strings.Join(got, ",") != want {
+			t.Errorf("%q resolved to %v, want %s", targets, got, want)
+		}
+	}
+}
+
 // A task runs only on devices its creator could name. A tag, group or
 // organization that also takes in devices the creator doesn't see brings
 // in none of them: not when the task starts right away, and not when its

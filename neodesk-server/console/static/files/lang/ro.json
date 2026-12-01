@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Computere din afara domeniului dvs. omise: {count}.",
     "device_password_org_title": "Parolele dispozitivelor",
     "device_password_org_desc": "Cum întreține serverul parolele permanente ale computerelor acestei organizații. Politica proprie a unui dosar sau computer are prioritate.",
-    "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)"
+    "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)",
+    "os_details": "Detalii complete despre sistem"
   },
   "keys": {
     "title": "Cheile serverului",
@@ -2377,7 +2378,9 @@
     "action_advanced_config_restart": "Repornire pentru setările avansate",
     "action_advanced_config_saved": "Setări avansate salvate",
     "action_alert_rule_created": "Regulă de alertă creată",
+    "action_alert_rule_changed": "Regulă de alertă modificată",
     "action_alert_rule_deleted": "Regulă de alertă ștearsă",
+    "action_alert_acknowledged": "Alertă confirmată",
     "action_alert_rule_channels_changed": "Canalele regulii de alertă au fost modificate",
     "action_api_login_banned_device": "Autentificare client de pe un dispozitiv blocat",
     "action_api_login_blocked": "Autentificare client blocată",
@@ -2434,6 +2437,7 @@
     "action_chat_message_deleted": "Mesaj de chat șters",
     "action_chat_assigned": "Conversație de chat atribuită",
     "action_chat_closed": "Conversație de chat încheiată",
+    "action_chat_reopened": "Conversație de chat redeschisă",
     "action_chat_settings_changed": "Setările chatului modificate",
     "action_chat_team_created": "Echipă de chat creată",
     "action_chat_team_updated": "Echipă de chat modificată",
@@ -2478,6 +2482,8 @@
     "action_guest_session_opened": "Sesiune de invitat pornită",
     "action_help_request_created": "Cerere de ajutor creată",
     "action_help_request_updated": "Cerere de ajutor modificată",
+    "action_help_request_accepted": "Cerere de ajutor acceptată",
+    "action_help_request_resolved": "Cerere de ajutor rezolvată",
     "action_invite_created": "Invitație creată",
     "action_invite_redeemed": "Invitație folosită",
     "action_invite_revoked": "Invitație revocată",
@@ -3924,7 +3930,11 @@
     "server_error_log": "Dacă se repetă, un administrator găsește detaliile în jurnalul serverului.",
     "go_sign_in": "Mergeți la pagina de conectare",
     "error_details": "Detaliile erorii",
-    "forbidden": "Nu aveți acces la acest dispozitiv."
+    "forbidden": "Nu aveți acces la acest dispozitiv.",
+    "network": "Serverul nu poate fi accesat. Verifică conexiunea și încearcă din nou.",
+    "invalid_response": "Serverul a trimis un răspuns pe care consola nu îl aștepta.",
+    "request_failed": "Cererea a eșuat (HTTP {status})",
+    "page_out_of_date": "Această pagină nu mai este actuală. Reîncarc-o și încearcă din nou."
   },
   "remote": {
     "title": "Desktop la distanță",
@@ -9325,7 +9335,8 @@
     "root_readonly": "Doar citire",
     "files_open_root": "Deschide {path}",
     "term_shell_missing": "Terminalul nu poate porni: shell-ul {shell} nu este instalat pe această mașină. Imaginea Docker a consolei nu îl include. Pentru a rula comenzi acolo, folosiți docker exec pe gazdă.",
-    "term_shell_ended": "Shell-ul s-a oprit imediat după pornire (cod {code}). Ieșirea din terminal poate arăta motivul."
+    "term_shell_ended": "Shell-ul s-a oprit imediat după pornire (cod {code}). Ieșirea din terminal poate arăta motivul.",
+    "files_super_admin_only": "Doar un super administrator poate deschide fișiere aici, deoarece aceste foldere conțin cheile și secretele serverului."
   },
   "download": {
     "title": "Descărcați NeoDesk",
@@ -10303,6 +10314,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10476,7 +10488,10 @@
     "controls": "Comenzi",
     "mute": "Oprește sunetul",
     "unmute": "Pornește sunetul",
+    "sound_off": "Sunet oprit",
     "stop_recording": "Oprește înregistrarea",
+    "recording": "Se înregistrează",
+    "input_blocked": "Intrare blocată",
     "exit_fullscreen": "Ieși din ecran complet",
     "connect_failed": "Nu s-a putut conecta: {reason}",
     "frame_rate": "Rată de cadre",
@@ -13208,5 +13223,13 @@
     "alert_checked": "Se verifică o dată pe zi și imediat după ce salvezi regula. Fiecare dispozitiv alertează o dată pentru fiecare dată.",
     "alert_no_fields": "Încă nu există câmpuri de dată pe care să le poți vedea.",
     "alert_fields_failed": "Câmpurile de dată nu au putut fi încărcate."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Încearcă orice: modificările rămân în acest browser și nimic nu este trimis nicăieri.",
+    "reset": "Resetează demo",
+    "get": "Obține NeoDesk",
+    "login_hint": "Aceasta este o demonstrație. Apasă Conectare, nu e nevoie de parolă. Nimic din ce schimbi nu părăsește browserul."
   }
 }

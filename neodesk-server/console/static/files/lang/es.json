@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Equipos fuera de su ámbito omitidos: {count}.",
     "device_password_org_title": "Contraseñas de dispositivos",
     "device_password_org_desc": "Cómo mantiene el servidor las contraseñas permanentes de los equipos de esta organización. La directiva propia de una carpeta o de un equipo tiene prioridad.",
-    "strategy_perm_privacy_mode": "Modo privacidad (oscurecer la pantalla local)"
+    "strategy_perm_privacy_mode": "Modo privacidad (oscurecer la pantalla local)",
+    "os_details": "Detalles completos del sistema operativo"
   },
   "keys": {
     "title": "Panel",
@@ -2371,7 +2372,9 @@
     "action_advanced_config_restart": "Reinicio por la configuración avanzada",
     "action_advanced_config_saved": "Configuración avanzada guardada",
     "action_alert_rule_created": "Regla de alerta creada",
+    "action_alert_rule_changed": "Regla de alerta cambiada",
     "action_alert_rule_deleted": "Regla de alerta eliminada",
+    "action_alert_acknowledged": "Alerta confirmada",
     "action_alert_rule_channels_changed": "Canales de la regla de alerta modificados",
     "action_api_login_banned_device": "Inicio de sesión de cliente desde un dispositivo bloqueado",
     "action_api_login_blocked": "Inicio de sesión de cliente bloqueado",
@@ -2428,6 +2431,7 @@
     "action_chat_message_deleted": "Mensaje de chat eliminado",
     "action_chat_assigned": "Conversación de chat asignada",
     "action_chat_closed": "Conversación de chat cerrada",
+    "action_chat_reopened": "Conversación de chat reabierta",
     "action_chat_settings_changed": "Ajustes del chat cambiados",
     "action_chat_team_created": "Equipo de chat creado",
     "action_chat_team_updated": "Equipo de chat cambiado",
@@ -2472,6 +2476,8 @@
     "action_guest_session_opened": "Sesión de invitado abierta",
     "action_help_request_created": "Solicitud de ayuda creada",
     "action_help_request_updated": "Solicitud de ayuda cambiada",
+    "action_help_request_accepted": "Solicitud de ayuda aceptada",
+    "action_help_request_resolved": "Solicitud de ayuda resuelta",
     "action_invite_created": "Invitación creada",
     "action_invite_redeemed": "Invitación usada",
     "action_invite_revoked": "Invitación revocada",
@@ -3918,7 +3924,11 @@
     "server_error_log": "Si sigue ocurriendo, un administrador puede ver los detalles en el registro del servidor.",
     "go_sign_in": "Ir a la página de inicio de sesión",
     "error_details": "Detalles del error",
-    "forbidden": "No tiene acceso a este dispositivo."
+    "forbidden": "No tiene acceso a este dispositivo.",
+    "network": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "invalid_response": "El servidor envió una respuesta que la consola no esperaba.",
+    "request_failed": "La solicitud falló (HTTP {status})",
+    "page_out_of_date": "Esta página está desactualizada. Recárgala e inténtalo de nuevo."
   },
   "remote": {
     "title": "Panel",
@@ -9319,7 +9329,8 @@
     "root_readonly": "Solo lectura",
     "files_open_root": "Abrir {path}",
     "term_shell_missing": "El terminal no puede iniciarse: el shell {shell} no está instalado en esta máquina. La imagen Docker de la consola no lo incluye. Para ejecutar comandos allí, use docker exec en el host.",
-    "term_shell_ended": "El shell terminó justo después de iniciarse (código {code}). La salida del terminal puede indicar el motivo."
+    "term_shell_ended": "El shell terminó justo después de iniciarse (código {code}). La salida del terminal puede indicar el motivo.",
+    "files_super_admin_only": "Solo un superadministrador puede abrir archivos aquí, porque estas carpetas contienen las claves y los secretos del servidor."
   },
   "download": {
     "title": "Descargar NeoDesk",
@@ -10297,6 +10308,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10470,7 +10482,10 @@
     "controls": "Controles",
     "mute": "Silenciar",
     "unmute": "Activar sonido",
+    "sound_off": "Sonido desactivado",
     "stop_recording": "Detener grabación",
+    "recording": "Grabando",
+    "input_blocked": "Entrada bloqueada",
     "exit_fullscreen": "Salir de pantalla completa",
     "connect_failed": "No se pudo conectar: {reason}",
     "frame_rate": "Velocidad de fotogramas",
@@ -13202,5 +13217,13 @@
     "alert_checked": "Se comprueba una vez al día y justo después de guardar la regla. Cada dispositivo avisa una vez por fecha.",
     "alert_no_fields": "Todavía no hay campos de fecha que puedas ver.",
     "alert_fields_failed": "No se pudieron cargar los campos de fecha."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo de NeoDesk",
+    "banner_detail": "Prueba lo que quieras: tus cambios se quedan en este navegador y no se envía nada a ninguna parte.",
+    "reset": "Restablecer demo",
+    "get": "Obtener NeoDesk",
+    "login_hint": "Esto es una demo. Haz clic en Iniciar sesión, no hace falta contraseña. Nada de lo que cambies sale de tu navegador."
   }
 }

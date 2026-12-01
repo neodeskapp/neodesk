@@ -1010,7 +1010,7 @@ func (s *Server) handleSetOrgPolicy(w http.ResponseWriter, r *http.Request) {
 
 	// Record audit
 	if s.auditLog != nil {
-		s.auditLog.Log("org_policy_changed", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("org_policy_changed", s.eventActor(r), orgID, map[string]string{
 			"org_id":   orgID,
 			"category": category,
 		})
@@ -1221,7 +1221,7 @@ func (s *Server) handleLinkUserToOrg(w http.ResponseWriter, r *http.Request) {
 
 	// Audit
 	if s.auditLog != nil {
-		s.auditLog.Log("org_user_linked", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("org_user_linked", s.eventActor(r), orgID, map[string]string{
 			"org_id":  orgID,
 			"user_id": fmt.Sprintf("%d", body.UserID),
 			"role":    db.OrgRoleUser,
@@ -1278,7 +1278,7 @@ func (s *Server) handleUnlinkUserFromOrg(w http.ResponseWriter, r *http.Request)
 
 	// Audit
 	if s.auditLog != nil {
-		s.auditLog.Log("org_user_unlinked", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("org_user_unlinked", s.eventActor(r), orgID, map[string]string{
 			"org_id":  orgID,
 			"user_id": userIDStr,
 		})
@@ -1433,7 +1433,7 @@ func (s *Server) handleAssignUserToOrg(w http.ResponseWriter, r *http.Request) {
 
 	// Audit
 	if s.auditLog != nil {
-		s.auditLog.Log("user_org_assigned", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("user_org_assigned", s.eventActor(r), orgID, map[string]string{
 			"user_id": userIDStr,
 			"org_id":  orgID,
 			"role":    db.OrgRoleUser,

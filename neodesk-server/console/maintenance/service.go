@@ -139,11 +139,7 @@ func (s *Service) Invalidate() {
 // run or in the grace time after it. ok is false when there is none.
 func HoldRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 	grace := w.Grace()
-	for _, r := range w.ScheduleIn(zone).Runs(t.Add(-grace), t.Add(time.Minute)) {
-		r, ok := w.cut(r)
-		if !ok {
-			continue
-		}
+	for _, r := range w.runs(zone, t.Add(-grace), t.Add(time.Minute)) {
 		if !t.Before(r.Start) && t.Before(r.End.Add(grace)) {
 			return r, true
 		}
@@ -153,9 +149,8 @@ func HoldRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 
 // RunningAt is the run of a window at t, without the grace time.
 func RunningAt(w *Window, zone *time.Location, t time.Time) (Run, bool) {
-	for _, r := range w.ScheduleIn(zone).Runs(t, t.Add(time.Minute)) {
-		r, ok := w.cut(r)
-		if ok && r.Contains(t) {
+	for _, r := range w.runs(zone, t, t.Add(time.Minute)) {
+		if r.Contains(t) {
 			return r, true
 		}
 	}
@@ -165,10 +160,8 @@ func RunningAt(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 // NextRun is the run of a window that runs at t or comes next, with its
 // end or extension applied.
 func NextRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
-	for _, r := range w.ScheduleIn(zone).Runs(t, t.AddDate(0, 0, 400)) {
-		if r, ok := w.cut(r); ok && r.End.After(t) {
-			return r, true
-		}
+	if runs := w.runs(zone, t, t.AddDate(0, 0, 400)); len(runs) > 0 {
+		return runs[0], true
 	}
 	return Run{}, false
 }
@@ -288,9 +281,8 @@ func (s *Service) Sweep(ctx context.Context) {
 	}
 	for _, w := range windows {
 		zone := s.ZoneOf(ctx, w)
-		for _, r := range w.ScheduleIn(zone).Runs(now.Add(-2*24*time.Hour), now.Add(time.Second)) {
-			r, ok := w.cut(r)
-			if !ok || r.Start.After(now) {
+		for _, r := range w.runs(zone, now.Add(-2*24*time.Hour), now.Add(time.Second)) {
+			if r.Start.After(now) {
 				continue
 			}
 			s.announce(ctx, w, r, now)
@@ -311,7 +303,11 @@ func (s *Service) announce(ctx context.Context, w *Window, r Run, now time.Time)
 		return
 	}
 	if n, _ := res.RowsAffected(); n == 1 && r.End.After(now) {
-		s.audit(ctx, "maintenance_window_started", "Window "+w.ID+": "+w.Name+", until "+r.End.UTC().Format(time.RFC3339))
+		until := "until " + r.End.UTC().Format(time.RFC3339)
+		if w.open() {
+			until = "until its fleet task is done"
+		}
+		s.audit(ctx, "maintenance_window_started", "Window "+w.ID+": "+w.Name+", "+until)
 		s.started(ctx, w, r)
 	}
 	if r.End.After(now) {
@@ -358,6 +354,10 @@ func (s *Service) emit(ctx context.Context, ty integrations.Type, w *Window, r R
 	data["window_id"], data["window_name"], data["note"] = w.ID, w.Name, w.Note
 	data["scope"], data["schedule"] = SplitScope(w.Scope), w.Schedule
 	data["start"], data["end"] = r.Start.UTC().Format(time.RFC3339), r.End.UTC().Format(time.RFC3339)
+	if w.open() {
+		// the window of a fleet task ends when the task is done: not known yet
+		data["end"] = nil
+	}
 	data["grace_minutes"] = w.GraceMin
 	if w.FleetTaskID != "" {
 		data["fleet_task_id"] = w.FleetTaskID

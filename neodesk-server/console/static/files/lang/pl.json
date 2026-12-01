@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Pominięte komputery spoza Twojego zakresu: {count}.",
     "device_password_org_title": "Hasła urządzeń",
     "device_password_org_desc": "Jak serwer utrzymuje stałe hasła komputerów tej organizacji. Własna zasada folderu lub komputera ma pierwszeństwo.",
-    "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)"
+    "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
+    "os_details": "Pełne dane systemu"
   },
   "keys": {
     "title": "Klucze serwera",
@@ -2371,7 +2372,9 @@
     "action_advanced_config_restart": "Ponowne uruchomienie dla ustawień zaawansowanych",
     "action_advanced_config_saved": "Zapisano ustawienia zaawansowane",
     "action_alert_rule_created": "Utworzono regułę alertu",
+    "action_alert_rule_changed": "Zmieniono regułę alertu",
     "action_alert_rule_deleted": "Usunięto regułę alertu",
+    "action_alert_acknowledged": "Potwierdzono alert",
     "action_alert_rule_channels_changed": "Zmieniono kanały reguły alertu",
     "action_api_login_banned_device": "Logowanie klienta z zablokowanego urządzenia",
     "action_api_login_blocked": "Zablokowano logowanie klienta",
@@ -2428,6 +2431,7 @@
     "action_chat_message_deleted": "Usunięto wiadomość czatu",
     "action_chat_assigned": "Przydzielono rozmowę czatu",
     "action_chat_closed": "Zamknięto rozmowę czatu",
+    "action_chat_reopened": "Ponownie otwarto rozmowę czatu",
     "action_chat_settings_changed": "Zmieniono ustawienia czatu",
     "action_chat_team_created": "Utworzono zespół czatu",
     "action_chat_team_updated": "Zmieniono zespół czatu",
@@ -2472,6 +2476,8 @@
     "action_guest_session_opened": "Rozpoczęto sesję gościa",
     "action_help_request_created": "Utworzono prośbę o pomoc",
     "action_help_request_updated": "Zmieniono prośbę o pomoc",
+    "action_help_request_accepted": "Przyjęto prośbę o pomoc",
+    "action_help_request_resolved": "Rozwiązano prośbę o pomoc",
     "action_invite_created": "Utworzono zaproszenie",
     "action_invite_redeemed": "Użyto zaproszenia",
     "action_invite_revoked": "Unieważniono zaproszenie",
@@ -3935,7 +3941,11 @@
     "server_error_log": "Jeśli to się powtarza, administrator znajdzie szczegóły w logu serwera.",
     "go_sign_in": "Przejdź do strony logowania",
     "error_details": "Szczegóły błędu",
-    "forbidden": "Nie masz dostępu do tego urządzenia."
+    "forbidden": "Nie masz dostępu do tego urządzenia.",
+    "network": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+    "invalid_response": "Serwer wysłał odpowiedź, której konsola się nie spodziewała.",
+    "request_failed": "Żądanie nie powiodło się (HTTP {status})",
+    "page_out_of_date": "Ta strona jest nieaktualna. Odśwież ją i spróbuj ponownie."
   },
   "remote": {
     "title": "Pulpit Zdalny",
@@ -9336,7 +9346,8 @@
     "root_readonly": "Tylko do odczytu",
     "files_open_root": "Otwórz {path}",
     "term_shell_missing": "Terminal nie może się uruchomić: powłoka {shell} nie jest zainstalowana na tym komputerze. Obraz Docker konsoli jej nie zawiera. Aby uruchamiać tam polecenia, użyj docker exec na hoście.",
-    "term_shell_ended": "Powłoka zakończyła się zaraz po uruchomieniu (kod {code}). Wyjście w terminalu może wskazać przyczynę."
+    "term_shell_ended": "Powłoka zakończyła się zaraz po uruchomieniu (kod {code}). Wyjście w terminalu może wskazać przyczynę.",
+    "files_super_admin_only": "Tylko superadministrator może tu otwierać pliki, ponieważ te foldery zawierają klucze i sekrety serwera."
   },
   "server_attestation": {
     "title": "Atest serwera",
@@ -10297,6 +10308,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10470,7 +10482,10 @@
     "controls": "Sterowanie",
     "mute": "Wycisz dźwięk",
     "unmute": "Włącz dźwięk",
+    "sound_off": "Dźwięk wyłączony",
     "stop_recording": "Zatrzymaj nagrywanie",
+    "recording": "Nagrywanie",
+    "input_blocked": "Wprowadzanie zablokowane",
     "exit_fullscreen": "Zamknij pełny ekran",
     "connect_failed": "Nie można połączyć: {reason}",
     "frame_rate": "Liczba klatek",
@@ -13202,5 +13217,13 @@
     "alert_checked": "Sprawdzana raz dziennie i zaraz po zapisaniu reguły. Każde urządzenie zgłasza alert raz na datę.",
     "alert_no_fields": "Nie ma jeszcze pól daty, które możesz zobaczyć.",
     "alert_fields_failed": "Nie udało się wczytać pól daty."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Wypróbuj wszystko: zmiany zostają w tej przeglądarce i nic nie jest nigdzie wysyłane.",
+    "reset": "Zresetuj demo",
+    "get": "Pobierz NeoDesk",
+    "login_hint": "To jest demo. Kliknij Zaloguj, hasło nie jest potrzebne. Nic, co zmienisz, nie opuszcza Twojej przeglądarki."
   }
 }

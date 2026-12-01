@@ -157,7 +157,7 @@ func (s *Server) handleRedeemOrgInvitation(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if s.auditLog != nil {
-		s.auditLog.Log("org_invitation_redeemed", s.remoteIP(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("org_invitation_redeemed", s.eventActor(r), org.ID, map[string]string{
 			"org_id":        org.ID,
 			"invitation_id": used.ID,
 			"username":      username,
@@ -202,7 +202,7 @@ func (s *Server) handleRevokeOrgInvitation(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if s.auditLog != nil {
-		s.auditLog.Log("org_invitation_revoked", s.remoteIP(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("org_invitation_revoked", s.eventActor(r), orgID, map[string]string{
 			"org_id":        orgID,
 			"invitation_id": inv.ID,
 		})

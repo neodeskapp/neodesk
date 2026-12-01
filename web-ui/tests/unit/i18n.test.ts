@@ -79,9 +79,31 @@ describe('dates', () => {
 		const now = Date.parse('2026-11-09T12:00:00Z');
 		expect(formatRelative('2026-11-09T11:59:30Z', '-', now)).toBe('just now');
 		expect(formatRelative('2026-11-09T11:55:00Z', '-', now)).toBe('5 minutes ago');
-		expect(formatRelative('2026-11-09T09:00:00Z', '-', now)).toBe('3h ago');
-		expect(formatRelative('2026-11-07T12:00:00Z', '-', now)).toBe('2d ago');
+		expect(formatRelative('2026-11-09T09:00:00Z', '-', now)).toBe('3 hours ago');
+		expect(formatRelative('2026-11-07T12:00:00Z', '-', now)).toBe('2 days ago');
 		expect(formatRelative('2026-10-01T12:00:00Z', '-', now)).toBe(formatDate('2026-10-01T12:00:00Z'));
+	});
+	test('relative time in the console language, with its plural forms', () => {
+		const now = Date.parse('2026-11-09T12:00:00Z');
+		setStrings('de', 'ltr', { time: { just_now: 'gerade eben', days_ago: 'Vor {count} Tag(en)' } });
+		expect(formatRelative('2026-11-09T11:59:30Z', '-', now)).toBe('gerade eben');
+		expect(formatRelative('2026-11-09T11:55:00Z', '-', now)).toBe('vor 5 Minuten');
+		expect(formatRelative('2026-11-08T12:00:00Z', '-', now)).toBe('vor 1 Tag');
+		expect(formatRelative('2026-11-07T12:00:00Z', '-', now)).toBe('vor 2 Tagen');
+		setStrings('pl', 'ltr', {});
+		expect(formatRelative('2026-11-07T12:00:00Z', '-', now)).toBe('2 dni temu');
+		expect(formatRelative('2026-11-04T12:00:00Z', '-', now)).toBe('5 dni temu');
+	});
+	test('a time ahead says in how long, not just now', () => {
+		const now = Date.parse('2026-11-09T12:00:00Z');
+		expect(formatRelative('2026-11-09T12:20:00Z', '-', now)).toBe('in 20 minutes');
+		expect(formatRelative('2026-11-11T12:00:00Z', '-', now)).toBe('in 2 days');
+		expect(formatRelative('2026-12-01T12:00:00Z', '-', now)).toBe(formatDate('2026-12-01T12:00:00Z'));
+	});
+	test('a language the browser has no formats for uses the strings', () => {
+		const now = Date.parse('2026-11-09T12:00:00Z');
+		setStrings('xx-nope', 'ltr', { time: { minutes_ago: '{count} min from the strings' } });
+		expect(formatRelative('2026-11-09T11:55:00Z', '-', now)).toBe('5 min from the strings');
 	});
 });
 

@@ -373,20 +373,21 @@ func (t jsonText) MarshalJSON() ([]byte, error) { return json.Marshal(string(t))
 
 // acknowledgeAlert marks the alert as acknowledged by username, now,
 // unless it is acknowledged already: the first acknowledgement stays.
-// found is false when no alert has the id.
-func acknowledgeAlert(ctx context.Context, db *store.DB, id jsbind.Value, username string) (found bool, err error) {
+// found is false when no alert has the id, changed when this call
+// acknowledged it.
+func acknowledgeAlert(ctx context.Context, db *store.DB, id jsbind.Value, username string) (found, changed bool, err error) {
 	var q query
 	q.add("UPDATE alert_history SET acknowledged = "+db.Pick("1", "TRUE")+", acknowledged_by = ?, acknowledged_at = "+store.NowSQL(db.Dialect())+
 		" WHERE id = ? AND "+db.Pick("COALESCE(acknowledged, 0) = 0", "NOT COALESCE(acknowledged, FALSE)"),
 		jsbind.String(username), id)
 	n, err := q.changed(ctx, db, "acknowledge alert "+id.ToString())
 	if err != nil || n > 0 {
-		return n > 0, err
+		return n > 0, n > 0, err
 	}
 	var exists query
 	exists.add("SELECT id FROM alert_history WHERE id = ?", id)
 	row, err := exists.row(ctx, db, "load alert "+id.ToString())
-	return row != nil, err
+	return row != nil, false, err
 }
 
 // newCommand is what a command for a device is made from.

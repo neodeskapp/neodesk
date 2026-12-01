@@ -532,7 +532,7 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 	}
 	resolved := 0
 	if body.ResolveHelpRequest {
-		resolved = h.resolveHelpRequests(ctx, c.ID)
+		resolved = h.resolveHelpRequests(r, c.ID)
 	}
 	h.systemLine(ctx, c.ID, map[string]any{"event": "closed", "by": name, "note": c.CloseNote})
 	h.changed(ctx, c)
@@ -541,8 +541,10 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 }
 
 // resolveHelpRequests resolves the device's open help requests through
-// the API server and returns how many.
-func (h *inboxRoutes) resolveHelpRequests(ctx context.Context, device string) int {
+// the API server and returns how many. Each goes to the audit log as the
+// Help requests page writes it, which also names who resolved it there.
+func (h *inboxRoutes) resolveHelpRequests(r *http.Request, device string) int {
+	ctx := r.Context()
 	n := 0
 	for _, status := range []string{"pending", "acknowledged"} {
 		resp, err := h.d.GoAPI.Get(ctx, "/help/requests", goapi.Query("device_id", device), goapi.Query("status", status))
@@ -556,19 +558,30 @@ func (h *inboxRoutes) resolveHelpRequests(ctx context.Context, device string) in
 			if id <= 0 {
 				continue
 			}
-			if _, err := h.d.GoAPI.Post(ctx, "/help/requests/"+strconv.FormatInt(int64(id), 10)+"/resolve", goapi.RawBody([]byte(`{}`))); err == nil {
+			number := strconv.FormatInt(int64(id), 10)
+			if _, err := h.d.GoAPI.Post(ctx, "/help/requests/"+number+"/resolve", goapi.RawBody([]byte(`{}`))); err == nil {
 				n++
+				if h.d.Audit != nil {
+					_ = h.d.Audit.Write(ctx, h.user(r).ID, "help_request_resolved", "Help request "+number+" resolved", kit.ClientIP(r))
+				}
 			}
 		}
 	}
 	return n
 }
 
-// reopen answers POST /api/chat/conversations/{id}/reopen.
+// reopen answers POST /api/chat/conversations/{id}/reopen. Only a closed
+// conversation gets the line and the audit entry; an open one stays as
+// it is.
 func (h *inboxRoutes) reopen(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	c, ok := h.supportConversation(w, r)
 	if !ok {
+		return
+	}
+	people, _ := h.people(ctx)
+	if c.State == chatstore.StateOpen {
+		kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "conversation": conversationOut(c, people[c.AssigneeID].Name)})
 		return
 	}
 	c, err := h.store().Reopen(ctx, c.ID)
@@ -576,9 +589,9 @@ func (h *inboxRoutes) reopen(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, err)
 		return
 	}
-	people, _ := h.people(ctx)
 	h.systemLine(ctx, c.ID, map[string]any{"event": "reopened", "by": people[kit.UserID(r)].Name})
 	h.changed(ctx, c)
+	h.hub.audit(ctx, &member{user: h.user(r)}, "chat_reopened", map[string]any{"conversation_id": c.ID})
 	kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "conversation": conversationOut(c, people[c.AssigneeID].Name)})
 }
 
@@ -598,6 +611,10 @@ func (h *inboxRoutes) link(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
 		return
 	}
+	if body.TicketID > 0 && !h.ticketReadable(ctx, h.user(r), body.TicketID) {
+		kit.Fail(w, r, http.StatusNotFound, "Ticket not found")
+		return
+	}
 	c, err := h.store().Link(ctx, c.ID, body.HelpRequestID, body.TicketID)
 	if err != nil {
 		h.fail(w, r, err)
@@ -605,6 +622,21 @@ func (h *inboxRoutes) link(w http.ResponseWriter, r *http.Request) {
 	}
 	h.changed(ctx, c)
 	kit.JSON(w, r, http.StatusOK, map[string]any{"success": true, "conversation": conversationOut(c, "")})
+}
+
+// ticketReadable reports whether the ticket exists and the account may
+// read it, as the ticket routes decide: a viewer only the tickets assigned
+// to it, an account with a device scope only the tickets of no device or
+// of a device it sees.
+func (h *inboxRoutes) ticketReadable(ctx context.Context, user *session.User, id int64) bool {
+	var device, assignee sql.NullString
+	if err := h.d.Store.QueryRow(ctx, `SELECT device_id, assigned_to FROM tickets WHERE id = ?`, id).Scan(&device, &assignee); err != nil {
+		return false
+	}
+	if user == nil || user.Role == "viewer" && assignee.String != user.Username {
+		return false
+	}
+	return device.String == "" || !h.hub.opts.Scope.viewOf(ctx, user).hides(device.String)
 }
 
 // summary answers GET /api/chat/summary: what the badges count. Support:

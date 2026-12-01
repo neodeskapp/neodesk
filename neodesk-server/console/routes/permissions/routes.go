@@ -169,10 +169,11 @@ func (h *handlers) deleteOverride(w http.ResponseWriter, r *http.Request) {
 		})
 }
 
-// change checks the two names, makes the call and answers. A name that
-// is no plain word answers 400, a call the API server refused its status
-// and reason, and an error the API server named in a good answer 400;
-// fallback stands in for a reason that is empty. A custom role is
+// change checks the two names, makes the call, writes the audit entry
+// and answers. A name that is no plain word answers 400, a call the API
+// server refused its status and reason, and an error the API server named
+// in a good answer 400; fallback stands in for a reason that is empty. A
+// custom role is
 // changed through changeCustom instead, with granted the change (nil
 // for a delete).
 func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permission, fallback string, granted *bool, call func(safeRole, safePermission string) *goapi.Object) {
@@ -211,5 +212,8 @@ func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permissi
 		return
 	}
 	h.access.InvalidateRole(safeRole)
+	if err := h.deps.LogAction(r, "role_permissions_changed", "Role "+safeRole+": "+describe([]batchChange{{permission: safePermission, granted: granted}})); err != nil {
+		h.log.Warn("Audit entry of a permission change failed:", err)
+	}
 	kit.JSON(w, r, http.StatusOK, result)
 }

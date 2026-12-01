@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Пропущено комп’ютерів поза вашою областю: {count}.",
     "device_password_org_title": "Паролі пристроїв",
     "device_password_org_desc": "Як сервер підтримує постійні паролі комп’ютерів цієї організації. Власна політика папки чи комп’ютера має перевагу.",
-    "strategy_perm_privacy_mode": "Режим конфіденційності (затемнити локальний екран)"
+    "strategy_perm_privacy_mode": "Режим конфіденційності (затемнити локальний екран)",
+    "os_details": "Повні відомості про ОС"
   },
   "keys": {
     "title": "Ключі сервера",
@@ -2377,7 +2378,9 @@
     "action_advanced_config_restart": "Перезапуск для розширених налаштувань",
     "action_advanced_config_saved": "Розширені налаштування збережено",
     "action_alert_rule_created": "Правило сповіщень створено",
+    "action_alert_rule_changed": "Правило сповіщень змінено",
     "action_alert_rule_deleted": "Правило сповіщень видалено",
+    "action_alert_acknowledged": "Сповіщення підтверджено",
     "action_alert_rule_channels_changed": "Канали правила сповіщень змінено",
     "action_api_login_banned_device": "Вхід клієнта із заблокованого пристрою",
     "action_api_login_blocked": "Вхід клієнта заблоковано",
@@ -2434,6 +2437,7 @@
     "action_chat_message_deleted": "Повідомлення чату видалено",
     "action_chat_assigned": "Розмову чату призначено",
     "action_chat_closed": "Розмову чату закрито",
+    "action_chat_reopened": "Розмову чату знову відкрито",
     "action_chat_settings_changed": "Налаштування чату змінено",
     "action_chat_team_created": "Команду чату створено",
     "action_chat_team_updated": "Команду чату змінено",
@@ -2478,6 +2482,8 @@
     "action_guest_session_opened": "Гостьовий сеанс відкрито",
     "action_help_request_created": "Запит на допомогу створено",
     "action_help_request_updated": "Запит на допомогу змінено",
+    "action_help_request_accepted": "Запит на допомогу прийнято",
+    "action_help_request_resolved": "Запит на допомогу вирішено",
     "action_invite_created": "Запрошення створено",
     "action_invite_redeemed": "Запрошення використано",
     "action_invite_revoked": "Запрошення відкликано",
@@ -3924,7 +3930,11 @@
     "server_error_log": "Якщо це повторюється, адміністратор знайде подробиці в журналі сервера.",
     "go_sign_in": "Перейти до сторінки входу",
     "error_details": "Подробиці помилки",
-    "forbidden": "У вас немає доступу до цього пристрою."
+    "forbidden": "У вас немає доступу до цього пристрою.",
+    "network": "Не вдалося зв'язатися із сервером. Перевірте з'єднання й спробуйте ще раз.",
+    "invalid_response": "Сервер надіслав відповідь, якої консоль не очікувала.",
+    "request_failed": "Запит не вдався (HTTP {status})",
+    "page_out_of_date": "Ця сторінка застаріла. Перезавантажте її та спробуйте ще раз."
   },
   "remote": {
     "title": "Віддалений робочий стіл",
@@ -9325,7 +9335,8 @@
     "root_readonly": "Лише читання",
     "files_open_root": "Відкрити {path}",
     "term_shell_missing": "Термінал не може запуститися: оболонку {shell} не встановлено на цьому комп'ютері. Образ Docker консолі її не містить. Щоб виконувати там команди, використайте docker exec на хості.",
-    "term_shell_ended": "Оболонка завершилася одразу після запуску (код {code}). Вивід у терміналі може пояснити причину."
+    "term_shell_ended": "Оболонка завершилася одразу після запуску (код {code}). Вивід у терміналі може пояснити причину.",
+    "files_super_admin_only": "Відкривати файли тут може лише суперадміністратор, бо ці папки містять ключі й секрети сервера."
   },
   "download": {
     "title": "Завантажити NeoDesk",
@@ -10303,6 +10314,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
@@ -10476,7 +10488,10 @@
     "controls": "Керування",
     "mute": "Вимкнути звук",
     "unmute": "Увімкнути звук",
+    "sound_off": "Звук вимкнено",
     "stop_recording": "Зупинити запис",
+    "recording": "Іде запис",
+    "input_blocked": "Введення заблоковано",
     "exit_fullscreen": "Вийти з повноекранного режиму",
     "connect_failed": "Не вдалося підключитися: {reason}",
     "frame_rate": "Частота кадрів",
@@ -13208,5 +13223,13 @@
     "alert_checked": "Перевіряється раз на день і одразу після збереження правила. Кожен пристрій сповіщає один раз для кожної дати.",
     "alert_no_fields": "Поки що немає полів дати, які ви можете бачити.",
     "alert_fields_failed": "Не вдалося завантажити поля дати."
+  },
+  "demo": {
+    "label": "Демо",
+    "banner": "Демо NeoDesk",
+    "banner_detail": "Пробуйте що завгодно: ваші зміни залишаються в цьому браузері й нікуди не надсилаються.",
+    "reset": "Скинути демо",
+    "get": "Отримати NeoDesk",
+    "login_hint": "Це демо. Натисніть Увійти, пароль не потрібен. Ніщо зі змін не залишає вашого браузера."
   }
 }

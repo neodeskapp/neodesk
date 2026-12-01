@@ -821,6 +821,33 @@ func FuzzFileBytes(f *testing.F) {
 	})
 }
 
+// A new ticket keeps its device as an edit does: the id without the white
+// space around it, null for an empty one, and an id longer than 64 is
+// refused. A padded id passed the device scope check trimmed but was
+// stored as sent, so a limited account lost sight of its own ticket.
+func TestANewTicketStoresItsDeviceTrimmed(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		g := newGroup(t, db)
+		device := func(id int) store.NullString {
+			var v store.NullString
+			if err := db.QueryRow(context.Background(), "SELECT device_id FROM tickets WHERE id = ?", id).Scan(&v); err != nil {
+				t.Fatal(err)
+			}
+			return v
+		}
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Padded","device_id":"  900100002 "}`), 201, "")
+		if got := device(1); !got.Valid || got.String != "900100002" {
+			t.Errorf("padded device stored as %+v", got)
+		}
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Blank","device_id":"   "}`), 201, "")
+		if got := device(2); got.Valid {
+			t.Errorf("blank device stored as %+v", got)
+		}
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Long","device_id":"`+strings.Repeat("d", 65)+`"}`), 400, `{"error":"Invalid device_id"}`)
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Longest","device_id":"`+strings.Repeat("d", 64)+`"}`), 201, "")
+	})
+}
+
 // The console's routes take a title of up to 200 characters, as the form
 // does: a longer one pushed the ticket's sheet out of shape.
 func TestATitleOver200CharactersIsRefused(t *testing.T) {

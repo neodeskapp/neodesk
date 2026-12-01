@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"encoding/base64"
+	"math"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -39,6 +40,11 @@ var vectorFixes = []vectorFix{
 
 	// A value that is no language gives way to the next source.
 	{"L4", "pick.json", pickWith(pickRules{loadedOnly: true, textOnly: true, skipUnknown: true})},
+
+	// A browser tag that names no console language finds the one it
+	// means: zh-Hant, zh-HK and zh-MO Traditional Chinese, no and nn
+	// Norwegian Bokmål, ZH-TW and DE the files' spelling.
+	{"i18n sweep", "pick.json", pickWith(pickRules{loadedOnly: true, textOnly: true, skipUnknown: true, regional: true})},
 
 	// A file that holds null is not loaded.
 	{"L5", "edge.json", nullFileNotInSnapshot},
@@ -793,6 +799,9 @@ type pickRules struct {
 	// skipUnknown: a value that is no language gives way to the next
 	// source instead of to the default language (L4).
 	skipUnknown bool
+	// regional: Accept-Language tags find the language they mean
+	// (regionalLanguage) before falling back to the part before the dash.
+	regional bool
 }
 
 // referencePick is the request language of one vector of pick.json,
@@ -844,7 +853,11 @@ func referencePick(b *Bundle, c any, rules pickRules, now time.Time) (lang, setC
 	if given(cookie) {
 		sources = append(sources, cookie)
 	}
-	if picked := acceptedLanguage(has, accept); picked != "" {
+	pick := nodeAcceptedLanguage
+	if rules.regional {
+		pick = acceptedLanguage
+	}
+	if picked := pick(has, accept); picked != "" {
 		sources = append(sources, picked)
 	}
 	lang = str(c, "def")
@@ -871,6 +884,45 @@ func referencePick(b *Bundle, c any, rules pickRules, now time.Time) (lang, setC
 		}
 	}
 	return lang, setCookie, ""
+}
+
+// nodeAcceptedLanguage is acceptedLanguage under Node's rules: the full
+// tag as written, then the part before the first dash.
+func nodeAcceptedLanguage(has func(string) bool, header string) string {
+	if header == "" {
+		return ""
+	}
+	var list []acceptEntry
+	for _, item := range strings.Split(latin1(header), ",") {
+		parts := strings.Split(jsTrim(item), ";")
+		raw := jsTrim(parts[0])
+		code, _, _ := strings.Cut(raw, "-")
+		q := 1.0
+		if len(parts) > 1 && parts[1] != "" {
+			q = math.NaN()
+			if _, value, found := strings.Cut(parts[1], "="); found {
+				value, _, _ = strings.Cut(value, "=")
+				q = parseFloat(value)
+			}
+		}
+		list = append(list, acceptEntry{raw, code, q})
+	}
+	v8Sort(list, func(a, b acceptEntry) float64 {
+		d := b.q - a.q
+		if math.IsNaN(d) {
+			return 0
+		}
+		return d
+	})
+	for _, e := range list {
+		if has(e.raw) {
+			return e.raw
+		}
+		if has(e.code) {
+			return e.code
+		}
+	}
+	return ""
 }
 
 // pickWith rewrites the vectors of pick.json to the answers under rules.

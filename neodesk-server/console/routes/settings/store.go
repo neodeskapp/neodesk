@@ -13,14 +13,14 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
-// auditLogs is getAuditLogs(limit): the newest entries of the audit log
-// with the name of the account and its display name (first and last
-// name, "" for none), as the JSON of the rows the drivers
-// returned. limit is bound as the driver bound the JavaScript number, so
-// a negative limit lists everything on SQLite and fails on PostgreSQL,
-// and a limit beyond 64 bits fails on both.
-func auditLogs(ctx context.Context, db *store.DB, limit float64) (json.RawMessage, error) {
-	args, err := jsbind.Args(db.Dialect(), 2, jsbind.Number(limit), jsbind.Number(0))
+// auditLogs is getAuditLogs(limit, offset): the newest entries of the
+// audit log after the offset newest, with the name of the account and its
+// display name (first and last name, "" for none), as the JSON of the
+// rows the drivers returned. limit is bound as the driver bound the
+// JavaScript number, so a negative limit lists everything on SQLite and
+// fails on PostgreSQL, and a limit beyond 64 bits fails on both.
+func auditLogs(ctx context.Context, db *store.DB, limit, offset float64) (json.RawMessage, error) {
+	args, err := jsbind.Args(db.Dialect(), 2, jsbind.Number(limit), jsbind.Number(offset))
 	if err != nil {
 		return nil, fmt.Errorf("bind the audit log limit: %w", err)
 	}

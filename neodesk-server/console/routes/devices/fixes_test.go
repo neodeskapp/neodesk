@@ -561,6 +561,35 @@ func TestMembershipIsOneWrite(t *testing.T) {
 	}
 }
 
+// TestMembershipAuditNamesTheGroup: the audit entry of a device's group
+// change names the group, not its guid, which nobody reading the log
+// knows; leaving every group says so with an empty list.
+func TestMembershipAuditNamesTheGroup(t *testing.T) {
+	db := storetest.Migrated(t)
+	w, api := world(t, db, nil, nil)
+	ctx := context.Background()
+	for _, q := range []string{
+		`DELETE FROM device_groups WHERE guid <> 'g-viewer'`,
+		`INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('g-b', 'Front desk', '', '', 'manual', '')`,
+		`DELETE FROM audit_log`,
+	} {
+		if _, err := db.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	api.On("PUT /api/panel/devices/A/device-group", 200, `{"device_id":"A","guid":"g-b"}`)
+	admin := w.As("admin")
+	for _, body := range []string{`{"groupGuids":["g-b"]}`, `{"groupGuids":[]}`} {
+		if got := admin.Do("PUT", "/api/devices/A/groups", body); got.Status != http.StatusOK {
+			t.Fatalf("%s: %d %s", body, got.Status, got.Body)
+		}
+	}
+	got := rows(t, db, `SELECT details FROM audit_log WHERE action = 'device_group_membership_updated' ORDER BY id`)
+	if want := `[{"details":"Device A groups set to [Front desk]"},{"details":"Device A groups set to []"}]`; got != want {
+		t.Errorf("audit entries: %s, want %s", got, want)
+	}
+}
+
 // TestCutsKeepWholeCharacters: a note, a user name and a display name
 // cut to their length stop before a character outside the Basic
 // Multilingual Plane that does not fit whole, so the server gets no
