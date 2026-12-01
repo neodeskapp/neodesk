@@ -106,7 +106,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "Folder name is required",
+     "error": "Name is required",
      "success": false
     }
    }

@@ -213,6 +213,11 @@ var fixedSteps = []fixedStep{
 	{"node", "146 GET /api/device-groups as viewer", "RV25"},
 	{"node", "147 GET /api/device-groups as guest_issuer", "RV25"},
 	{"node", `229 PUT /api/devices/A1001/groups {"groupGuids":["g-open","g-ops"]} as admin`, "RV25"},
+	// A group without a name is refused with "Name is required", the
+	// group sheet's text, not the folder's (sweep).
+	{"node", "201 POST /api/device-groups {} as admin", "sweep group name"},
+	{"node", `202 POST /api/device-groups {"name":"  "} as admin`, "sweep group name"},
+	{"node", "209 POST /api/device-groups [1] as admin", "sweep group name"},
 }
 
 // fixedStep is a step of a recording that the fix of a bug changed. The
