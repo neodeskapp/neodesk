@@ -19,21 +19,12 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ssrfguard"
 )
 
-// Requests to GitHub. The template module fetches from four GitHub hosts
-// only, over https, and follows up to eight redirects among them; the
-// client builder asks api.github.com and follows the redirects of an
-// artifact download over https to hosts the outbound guard lets through.
+// Requests to GitHub. The client builder asks api.github.com and follows
+// the redirects of an artifact download over https to hosts the outbound
+// guard lets through.
 // The token (NEODESK_GITHUB_TOKEN, else GITHUB_TOKEN) goes to
 // api.github.com only. Requests carry no Accept-Encoding, and nothing
 // here logs a token.
-
-// githubFetchHosts are the hosts the template module may fetch from.
-var githubFetchHosts = map[string]bool{
-	"api.github.com":                       true,
-	"github.com":                           true,
-	"objects.githubusercontent.com":        true,
-	"release-assets.githubusercontent.com": true,
-}
 
 // defaultTransport is http.DefaultTransport without transparent
 // compression, which would add Accept-Encoding to every request, and
@@ -59,55 +50,6 @@ func (s *Service) githubToken() string {
 		token = s.getenv("GITHUB_TOKEN")
 	}
 	return jsTrim(token)
-}
-
-// allowedFetch is a URL the template module may fetch: the host from the
-// list, the path and query as the URL parser wrote them, no port.
-type allowedFetch struct {
-	host, path, href string
-}
-
-func assertAllowedGithubFetchURL(raw string) (allowedFetch, error) {
-	u, ok := ssrfguard.ParseURL(raw)
-	if !ok {
-		return allowedFetch{}, codeError("invalid_github_fetch_url")
-	}
-	if u.Protocol != "https:" {
-		return allowedFetch{}, codeError("github_fetch_requires_https")
-	}
-	if u.Username != "" || u.Password != "" {
-		return allowedFetch{}, codeError("github_fetch_url_must_not_contain_credentials")
-	}
-	host := strings.ToLower(u.Hostname)
-	if !githubFetchHosts[host] {
-		return allowedFetch{}, codeError("github_fetch_host_not_allowed:" + u.Hostname)
-	}
-	p := u.Pathname
-	if p == "" {
-		p = "/"
-	}
-	p += u.Search
-	return allowedFetch{host: host, path: p, href: "https://" + host + p}, nil
-}
-
-// resolveLocation is new URL(location, base).href.
-func resolveLocation(location, base string) (string, error) {
-	if u, ok := ssrfguard.ParseURL(location); ok && u.Href != "" {
-		return u.Href, nil
-	}
-	b, err := url.Parse(base)
-	if err != nil {
-		return "", codeError("Invalid URL")
-	}
-	ref, err := url.Parse(location)
-	if err != nil {
-		return "", codeError("Invalid URL")
-	}
-	resolved := b.ResolveReference(ref).String()
-	if u, ok := ssrfguard.ParseURL(resolved); ok && u.Href != "" {
-		return u.Href, nil
-	}
-	return resolved, nil
 }
 
 // requestTarget builds the request for a URL whose path and query go out
@@ -177,89 +119,6 @@ func (it *idleTimeout) readAll(body io.Reader, limit int64) ([]byte, int64, erro
 			return nil, size, err
 		}
 	}
-}
-
-// githubGetBuffer is the template module's download: an allowed URL,
-// redirects followed among allowed URLs, 200 or an error that names the
-// status.
-func (s *Service) githubGetBuffer(ctx context.Context, rawURL, accept string) ([]byte, error) {
-	if accept == "" {
-		accept = "application/octet-stream, application/json"
-	}
-	target := rawURL
-	for redirects := 0; ; redirects++ {
-		if redirects > 8 {
-			return nil, codeError("too many redirects")
-		}
-		validated, err := assertAllowedGithubFetchURL(target)
-		if err != nil {
-			return nil, err
-		}
-		reqCtx, idle, stop := newIdleTimeout(ctx, 120*time.Second)
-		req, err := requestTarget(reqCtx, http.MethodGet, "https", validated.host, validated.path, nil)
-		if err != nil {
-			stop()
-			return nil, err
-		}
-		req.Header.Set("User-Agent", "NeoDesk-Console-Generator")
-		req.Header.Set("Accept", accept)
-		req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-		if token := s.githubToken(); token != "" && validated.host == "api.github.com" {
-			req.Header.Set("Authorization", "Bearer "+token)
-		}
-		resp, err := s.transport().RoundTrip(req)
-		if err != nil {
-			stop()
-			if idle.expired() {
-				return nil, codeError("download timeout")
-			}
-			return nil, networkError(err, validated.host, 443)
-		}
-		if resp.StatusCode >= 300 && resp.StatusCode < 400 && resp.Header.Get("Location") != "" {
-			_, _ = io.Copy(io.Discard, resp.Body)
-			resp.Body.Close()
-			stop()
-			next, err := resolveLocation(resp.Header.Get("Location"), validated.href)
-			if err != nil {
-				return nil, err
-			}
-			if _, err := assertAllowedGithubFetchURL(next); err != nil {
-				return nil, err
-			}
-			target = next
-			continue
-		}
-		if resp.StatusCode != http.StatusOK {
-			_, _ = io.Copy(io.Discard, resp.Body)
-			resp.Body.Close()
-			stop()
-			return nil, &CodedError{Message: fmt.Sprintf("HTTP %d for %s", resp.StatusCode, validated.href), StatusCode: resp.StatusCode}
-		}
-		body, _, err := idle.readAll(resp.Body, 0)
-		resp.Body.Close()
-		expired := idle.expired()
-		stop()
-		if err != nil {
-			if expired {
-				return nil, codeError("download timeout")
-			}
-			return nil, codeError("aborted")
-		}
-		return body, nil
-	}
-}
-
-// githubGetJSON fetches JSON for the template module.
-func (s *Service) githubGetJSON(ctx context.Context, rawURL string) (any, error) {
-	body, err := s.githubGetBuffer(ctx, rawURL, "application/vnd.github+json")
-	if err != nil {
-		return nil, err
-	}
-	v, err := parseJSON(decodeUTF8(body))
-	if err != nil {
-		return nil, syntaxError(decodeUTF8(body))
-	}
-	return v, nil
 }
 
 // syntaxError words a JSON.parse failure as V8 does for the start of the

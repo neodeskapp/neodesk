@@ -83,7 +83,7 @@
     "super_admin",
     "admin"
    ],
-   "status": 200,
+   "status": 409,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -107,16 +107,9 @@
    "body": {
     "kind": "json",
     "json": {
-     "data": {
-      "error": null,
-      "installedAt": null,
-      "installedVersion": null,
-      "manifestVersion": null,
-      "status": "not_installed",
-      "templateCount": 0,
-      "termsAccepted": true
-     },
-     "success": true
+     "code": "embedded_builds_required",
+     "error": "Branded Companions are built only in embedded mode (NEODESK_CLIENT_GENERATOR_MODE=embedded). Without it, give computers the NeoDesk Companion from Devices › Add computers.",
+     "success": false
     }
    }
   }
