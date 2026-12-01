@@ -22,6 +22,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/testports"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/agent"
@@ -119,56 +120,12 @@ func waitFor(t *testing.T, what string, within time.Duration, cond func() bool) 
 	}
 }
 
-var (
-	portsMu   sync.Mutex
-	portsUsed = map[int]bool{}
-)
-
 // freePorts finds a base port where base+each tcp offset (and base+each
 // udp offset) can be listened on, so a server that derives its other
 // ports from one setting (signal: -1, +2; relay: +2) can start.
 func freePorts(t *testing.T, tcp, udp []int) int {
 	t.Helper()
-	portsMu.Lock()
-	defer portsMu.Unlock()
-	for range 500 {
-		base := 20000 + mrand.IntN(40000)
-		if portsUsed[base] {
-			continue
-		}
-		var open []io.Closer
-		ok := true
-		for _, o := range tcp {
-			ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", base+o))
-			if err != nil {
-				ok = false
-				break
-			}
-			open = append(open, ln)
-		}
-		for _, o := range udp {
-			if !ok {
-				break
-			}
-			pc, err := net.ListenPacket("udp", fmt.Sprintf("127.0.0.1:%d", base+o))
-			if err != nil {
-				ok = false
-				break
-			}
-			open = append(open, pc)
-		}
-		for _, c := range open {
-			c.Close()
-		}
-		if ok {
-			for _, o := range append(append([]int{}, tcp...), udp...) {
-				portsUsed[base+o] = true
-			}
-			return base
-		}
-	}
-	t.Fatal("no free ports")
-	return 0
+	return testports.Block(t, tcp, udp)
 }
 
 // ---- central server ----
