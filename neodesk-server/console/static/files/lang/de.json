@@ -10292,6 +10292,7 @@
       "state_ended_customer": "Die Sitzung ist beendet: Die Person hat die App geschlossen.",
       "state_timeout": "Die Sitzung ist beendet: Die App antwortet nicht mehr.",
       "state_expired": "Der Link ist abgelaufen, ohne benutzt zu werden. Erstelle einen neuen Link, wenn die Person noch Hilfe braucht.",
+      "state_cancelled": "Du hast den Link zurückgezogen. Erstelle einen neuen Link, wenn die Person noch Hilfe braucht.",
       "close_hint": "Du kannst das schließen. Die Sitzung bleibt offen; du findest sie unter Hilfeanfragen.",
       "computer": "Computer",
       "system": "System",

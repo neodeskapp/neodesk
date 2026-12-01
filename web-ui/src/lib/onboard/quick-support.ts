@@ -35,7 +35,8 @@ export function stateKey(s: Pick<SupportSession, 'status' | 'ended_by' | 'passwo
 		case 'declined':
 			return 'onboard.support.state_declined';
 		case 'expired':
-			return 'onboard.support.state_expired';
+			// A link the supporter took back before anyone used it did not run out
+			return s.ended_by === 'supporter' ? 'onboard.support.state_cancelled' : 'onboard.support.state_expired';
 		default:
 			if (s.ended_by === 'refused') return 'onboard.support.state_refused';
 			return s.ended_by === 'timeout'
