@@ -78,7 +78,10 @@
    "roles": [
     "viewer",
     "operator",
-    "global_admin"
+    "global_admin",
+    "server_admin",
+    "super_admin",
+    "admin"
    ],
    "status": 200,
    "headers": {
@@ -116,23 +119,47 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[0].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[10].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[10].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[1].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[1].target",
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[2].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[2].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[3].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[3].target",
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[4].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[4].target",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
@@ -140,7 +167,15 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[5].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[6].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[6].target",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
@@ -148,11 +183,23 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[7].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[8].target",
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[9].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[9].target",
      "pattern": "^[9aA+/_=-]{36}$"
     }
    ],
@@ -169,7 +216,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -179,7 +226,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -189,7 +236,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -200,7 +247,7 @@
         "role": "user",
         "user_id": "4"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -210,7 +257,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -220,7 +267,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -230,7 +277,7 @@
         "category": "security",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -240,7 +287,7 @@
         "category": "features",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -250,7 +297,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -261,7 +308,7 @@
         "role": "user",
         "user_id": "3"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -272,7 +319,7 @@
         "role": "user",
         "user_id": "2"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -547,1579 +594,6 @@
       }
      ],
      "total": 41
-    }
-   }
-  },
-  {
-   "roles": [
-    "server_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
-    },
-    {
-     "path": "events[0].details.id",
-     "pattern": "^[9aA+/_=-]{16}$"
-    },
-    {
-     "path": "events[10].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[11].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[13].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[3].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[4].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[5].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[6].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[7].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[9].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "count": 44,
-     "enabled": true,
-     "events": [
-      {
-       "action": "pairing_code_created",
-       "actor": "e2e_global_admin",
-       "details": {
-        "id": "<volatile>",
-        "label": ""
-       },
-       "target": "e2e_global_admin",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_peer_credential_clear",
-       "actor": "e2e_global_admin",
-       "details": {
-        "action": "clear",
-        "actor": "apikey:console-bridge",
-        "org_id": "999999999"
-       },
-       "target": "999999999",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "branding_updated",
-       "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "4"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "security",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "features",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "3"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "2"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office"
-       },
-       "target": "900100031",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop"
-       },
-       "target": "900100028",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "legacy"
-       },
-       "target": "900100027",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,vm"
-       },
-       "target": "900100026",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100025",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100024",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100023",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100022",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100021",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100020",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100019",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100018",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100017",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100016",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux,critical"
-       },
-       "target": "900100015",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,storage"
-       },
-       "target": "900100014",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100013",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100012",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100011",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100010",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100009",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse"
-       },
-       "target": "900100008",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design,laptop"
-       },
-       "target": "900100007",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design"
-       },
-       "target": "900100006",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "vip"
-       },
-       "target": "900100005",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "finance"
-       },
-       "target": "900100004",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,finance"
-       },
-       "target": "900100003",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100002",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100001",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "server_start",
-       "actor": "system",
-       "details": {
-        "mode": "all",
-        "version": "<version>"
-       },
-       "timestamp": "<volatile>"
-      }
-     ],
-     "total": 44
-    }
-   }
-  },
-  {
-   "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
-    },
-    {
-     "path": "events[10].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[11].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[13].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[14].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[15].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[2].details.id",
-     "pattern": "^[9aA+/_=-]{16}$"
-    },
-    {
-     "path": "events[5].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[6].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[7].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[9].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "count": 46,
-     "enabled": true,
-     "events": [
-      {
-       "action": "config_changed",
-       "actor": "e2e_server_admin",
-       "target": "availability_history_retention_days",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "config_changed",
-       "actor": "e2e_server_admin",
-       "target": "availability_history_enabled",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "pairing_code_created",
-       "actor": "e2e_global_admin",
-       "details": {
-        "id": "<volatile>",
-        "label": ""
-       },
-       "target": "e2e_global_admin",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_peer_credential_clear",
-       "actor": "e2e_global_admin",
-       "details": {
-        "action": "clear",
-        "actor": "apikey:console-bridge",
-        "org_id": "999999999"
-       },
-       "target": "999999999",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "branding_updated",
-       "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "4"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "security",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "features",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "3"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "2"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office"
-       },
-       "target": "900100031",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop"
-       },
-       "target": "900100028",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "legacy"
-       },
-       "target": "900100027",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,vm"
-       },
-       "target": "900100026",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100025",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100024",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100023",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100022",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100021",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100020",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100019",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100018",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100017",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100016",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux,critical"
-       },
-       "target": "900100015",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,storage"
-       },
-       "target": "900100014",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100013",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100012",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100011",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100010",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100009",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse"
-       },
-       "target": "900100008",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design,laptop"
-       },
-       "target": "900100007",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design"
-       },
-       "target": "900100006",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "vip"
-       },
-       "target": "900100005",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "finance"
-       },
-       "target": "900100004",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,finance"
-       },
-       "target": "900100003",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100002",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100001",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "server_start",
-       "actor": "system",
-       "details": {
-        "mode": "all",
-        "version": "<version>"
-       },
-       "timestamp": "<volatile>"
-      }
-     ],
-     "total": 46
-    }
-   }
-  },
-  {
-   "roles": [
-    "admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
-    },
-    {
-     "path": "events[10].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[11].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[13].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[14].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[15].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[16].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[17].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[18].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[19].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[20].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[2].details.id",
-     "pattern": "^[9aA+/_=-]{16}$"
-    },
-    {
-     "path": "events[7].details.id",
-     "pattern": "^[9aA+/_=-]{16}$"
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "count": 50,
-     "enabled": true,
-     "events": [
-      {
-       "action": "config_changed",
-       "actor": "e2e_super_admin",
-       "target": "availability_history_retention_days",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "config_changed",
-       "actor": "e2e_super_admin",
-       "target": "availability_history_enabled",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "pairing_code_created",
-       "actor": "e2e_super_admin",
-       "details": {
-        "id": "<volatile>",
-        "label": ""
-       },
-       "target": "e2e_super_admin",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_peer_credential_clear",
-       "actor": "e2e_super_admin",
-       "details": {
-        "action": "clear",
-        "actor": "apikey:console-bridge",
-        "org_id": "999999999"
-       },
-       "target": "999999999",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "branding_updated",
-       "actor": "e2e_super_admin",
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "config_changed",
-       "actor": "e2e_server_admin",
-       "target": "availability_history_retention_days",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "config_changed",
-       "actor": "e2e_server_admin",
-       "target": "availability_history_enabled",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "pairing_code_created",
-       "actor": "e2e_global_admin",
-       "details": {
-        "id": "<volatile>",
-        "label": ""
-       },
-       "target": "e2e_global_admin",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_peer_credential_clear",
-       "actor": "e2e_global_admin",
-       "details": {
-        "action": "clear",
-        "actor": "apikey:console-bridge",
-        "org_id": "999999999"
-       },
-       "target": "999999999",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "branding_updated",
-       "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "4"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "update",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "network",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "security",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "features",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "actor": "admin",
-       "details": {
-        "category": "connection",
-        "org_id": "<volatile>"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "3"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "actor": "admin",
-       "details": {
-        "org_id": "<volatile>",
-        "role": "user",
-        "user_id": "2"
-       },
-       "target": "apikey:console-bridge",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office"
-       },
-       "target": "900100031",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop"
-       },
-       "target": "900100028",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "legacy"
-       },
-       "target": "900100027",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,vm"
-       },
-       "target": "900100026",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100025",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "lab,iot"
-       },
-       "target": "900100024",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100023",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "mobile"
-       },
-       "target": "900100022",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100021",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "kiosk"
-       },
-       "target": "900100020",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100019",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100018",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "laptop,sales"
-       },
-       "target": "900100017",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100016",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux,critical"
-       },
-       "target": "900100015",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,storage"
-       },
-       "target": "900100014",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100013",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "server,linux"
-       },
-       "target": "900100012",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100011",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100010",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse,scanner"
-       },
-       "target": "900100009",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "warehouse"
-       },
-       "target": "900100008",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design,laptop"
-       },
-       "target": "900100007",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "design"
-       },
-       "target": "900100006",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "vip"
-       },
-       "target": "900100005",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "finance"
-       },
-       "target": "900100004",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,finance"
-       },
-       "target": "900100003",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100002",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100001",
-       "timestamp": "<volatile>"
-      }
-     ],
-     "total": 51
     }
    }
   }
