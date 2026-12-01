@@ -111,6 +111,10 @@
    },
    "volatile": [
     {
+     "path": "events[*].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[*].timestamp",
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
     }
@@ -123,70 +127,70 @@
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_user_linked",
        "action_label": "org_user_linked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_user_linked",
        "action_label": "org_user_linked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       }
      ],
@@ -228,6 +232,34 @@
     {
      "path": "events[*].timestamp",
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
+    },
+    {
+     "path": "events[3].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[4].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[5].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[6].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[7].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[8].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[9].device_id",
+     "pattern": "^[9aA+/_=-]+$"
     }
    ],
    "body": {
@@ -252,56 +284,56 @@
        "action": "branding_updated",
        "action_label": "branding_updated",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "branding",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_user_linked",
        "action_label": "org_user_linked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       }
      ],
@@ -343,6 +375,26 @@
     {
      "path": "events[*].timestamp",
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
+    },
+    {
+     "path": "events[5].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[6].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[7].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[8].device_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[9].device_id",
+     "pattern": "^[9aA+/_=-]+$"
     }
    ],
    "body": {
@@ -381,42 +433,42 @@
        "action": "branding_updated",
        "action_label": "branding_updated",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "branding",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_user_linked",
        "action_label": "org_user_linked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       }
      ],
@@ -496,7 +548,7 @@
        "action": "branding_updated",
        "action_label": "branding_updated",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "branding",
        "timestamp": "<volatile>"
       },
       {
@@ -531,7 +583,7 @@
        "action": "branding_updated",
        "action_label": "branding_updated",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "branding",
        "timestamp": "<volatile>"
       }
      ],
