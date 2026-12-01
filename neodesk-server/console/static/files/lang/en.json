@@ -927,7 +927,8 @@
         "device_password_bulk_outside": "Computers outside your scope left out: {count}.",
         "device_password_org_title": "Device passwords",
         "device_password_org_desc": "How the server keeps the permanent passwords of this organization's computers. A folder's or computer's own policy wins over this one.",
-        "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)"
+        "strategy_perm_privacy_mode": "Privacy mode (black out the local screen)",
+        "os_details": "Full OS details"
     },
     "keys": {
         "title": "Server Keys",
@@ -2481,6 +2482,8 @@
         "action_guest_session_opened": "Guest session opened",
         "action_help_request_created": "Help request created",
         "action_help_request_updated": "Help request changed",
+        "action_help_request_accepted": "Help request accepted",
+        "action_help_request_resolved": "Help request resolved",
         "action_invite_created": "Invitation created",
         "action_invite_redeemed": "Invitation used",
         "action_invite_revoked": "Invitation revoked",
@@ -3941,7 +3944,11 @@
         "server_error_log": "If it keeps happening, an administrator can find the details in the server log.",
         "go_sign_in": "Go to the sign-in page",
         "error_details": "Error details",
-        "forbidden": "You don't have access to this device."
+        "forbidden": "You don't have access to this device.",
+        "network": "Could not reach the server. Check your connection and try again.",
+        "invalid_response": "The server sent an answer the console did not expect.",
+        "request_failed": "Request failed (HTTP {status})",
+        "page_out_of_date": "This page is out of date. Reload it and try again."
     },
     "remote": {
         "title": "Remote Desktop",
@@ -9407,7 +9414,8 @@
         "root_readonly": "Read only",
         "files_open_root": "Open {path}",
         "term_shell_missing": "The terminal can't start: the shell {shell} isn't installed on this machine. The console's Docker image doesn't include it. To run commands there, use docker exec on the host.",
-        "term_shell_ended": "The shell ended right after it started (code {code}). The output in the terminal may say why."
+        "term_shell_ended": "The shell ended right after it started (code {code}). The output in the terminal may say why.",
+        "files_super_admin_only": "Only a super admin can open files here, because these folders hold the server's keys and secrets."
     },
     "server_attestation": {
         "title": "Server Attestation",
@@ -10468,7 +10476,10 @@
         "controls": "Controls",
         "mute": "Mute sound",
         "unmute": "Turn sound on",
+        "sound_off": "Sound off",
         "stop_recording": "Stop recording",
+        "recording": "Recording",
+        "input_blocked": "Input blocked",
         "exit_fullscreen": "Exit full screen",
         "connect_failed": "Could not connect: {reason}",
         "frame_rate": "Frame rate",
@@ -13200,5 +13211,13 @@
         "alert_checked": "Checked once a day, and right after you save the rule. Each device alerts once per date.",
         "alert_no_fields": "There are no date fields you can see yet.",
         "alert_fields_failed": "The date fields couldn't be loaded."
+    },
+    "demo": {
+        "label": "Demo",
+        "banner": "NeoDesk demo",
+        "banner_detail": "Try anything: your changes stay in this browser and nothing is sent anywhere.",
+        "reset": "Reset demo",
+        "get": "Get NeoDesk",
+        "login_hint": "This is a demo. Click Sign in, no password needed. Nothing you change leaves your browser."
     }
 }

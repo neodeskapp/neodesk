@@ -82,22 +82,41 @@ function dateFormat(locale: string | undefined, options: Intl.DateTimeFormatOpti
 export function formatDate(value: unknown, format: Intl.DateTimeFormatOptions = {}, empty = '-'): string {
 	const date = parseDate(value);
 	if (!date) return empty;
-	return dateFormat(i18n.locale, { ...DEFAULT_DATE, ...format }).format(date);
+	// dateStyle and timeStyle can't be mixed with single fields: Intl throws, so they come alone
+	const styled = format.dateStyle !== undefined || format.timeStyle !== undefined;
+	return dateFormat(i18n.locale, styled ? format : { ...DEFAULT_DATE, ...format }).format(date);
 }
 
-/** "just now", "5 minutes ago" ... up to a week, then the date */
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+/**
+ * "just now", "5 minutes ago", "in 3 hours" ... up to a week either way,
+ * then the date. The browser words it for the console language, with that
+ * language's plural forms ("vor 1 Tag", "vor 2 Tagen"), and in full words
+ * so it also ends a sentence; a language the browser doesn't know uses the
+ * strings (past only).
+ */
 export function formatRelative(value: unknown, empty = '-', now: number = Date.now()): string {
 	const date = parseDate(value);
 	if (!date) return empty;
-	const seconds = Math.floor((now - date.getTime()) / 1000);
+	const ago = now - date.getTime();
+	const seconds = Math.floor(Math.abs(ago) / 1000);
 	const minutes = Math.floor(seconds / 60);
 	const hours = Math.floor(minutes / 60);
 	const days = Math.floor(hours / 24);
 	if (seconds < 60) return t('time.just_now');
-	if (minutes < 60) return t('time.minutes_ago', { count: minutes });
-	if (hours < 24) return t('time.hours_ago', { count: hours });
-	if (days < 7) return t('time.days_ago', { count: days });
-	return formatDate(date);
+	if (days >= 7) return formatDate(date);
+	const [count, unit]: [number, Intl.RelativeTimeFormatUnit] =
+		minutes < 60 ? [minutes, 'minute'] : hours < 24 ? [hours, 'hour'] : [days, 'day'];
+	const locale = i18n.locale;
+	if (!locale && ago > 0) return t(`time.${unit}s_ago`, { count });
+	const key = locale ?? '';
+	let fmt = relativeFormats.get(key);
+	if (!fmt) {
+		fmt = new Intl.RelativeTimeFormat(locale, { style: 'long' });
+		relativeFormats.set(key, fmt);
+	}
+	return fmt.format(ago > 0 ? -count : count, unit);
 }
 
 /* ── Numbers ───────────────────────────────────────────────────────── */

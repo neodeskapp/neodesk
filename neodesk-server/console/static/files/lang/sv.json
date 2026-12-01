@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Utelämnade datorer utanför ditt område: {count}.",
     "device_password_org_title": "Enhetslösenord",
     "device_password_org_desc": "Hur servern hanterar de permanenta lösenorden för organisationens datorer. En mapps eller dators egen policy går före.",
-    "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)"
+    "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)",
+    "os_details": "Fullständiga OS-uppgifter"
   },
   "keys": {
     "title": "Servernycklar",
@@ -2479,6 +2480,8 @@
     "action_guest_session_opened": "Gästsession startad",
     "action_help_request_created": "Hjälpförfrågan skapad",
     "action_help_request_updated": "Hjälpförfrågan ändrad",
+    "action_help_request_accepted": "Hjälpförfrågan accepterad",
+    "action_help_request_resolved": "Hjälpförfrågan löst",
     "action_invite_created": "Inbjudan skapad",
     "action_invite_redeemed": "Inbjudan använd",
     "action_invite_revoked": "Inbjudan återkallad",
@@ -3922,7 +3925,11 @@
     "server_error_log": "Om det fortsätter kan en administratör hitta detaljerna i serverloggen.",
     "go_sign_in": "Gå till inloggningssidan",
     "error_details": "Felinformation",
-    "forbidden": "Du har inte åtkomst till den här enheten."
+    "forbidden": "Du har inte åtkomst till den här enheten.",
+    "network": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
+    "invalid_response": "Servern skickade ett svar som konsolen inte väntade sig.",
+    "request_failed": "Begäran misslyckades (HTTP {status})",
+    "page_out_of_date": "Sidan är inaktuell. Läs in den igen och försök på nytt."
   },
   "remote": {
     "title": "Fjärrskrivbord",
@@ -9323,7 +9330,8 @@
     "root_readonly": "Endast läsning",
     "files_open_root": "Öppna {path}",
     "term_shell_missing": "Terminalen kan inte starta: skalet {shell} är inte installerat på den här datorn. Konsolens Docker-avbild innehåller det inte. Använd docker exec på värden för att köra kommandon där.",
-    "term_shell_ended": "Skalet avslutades direkt efter start (kod {code}). Utdata i terminalen kan visa varför."
+    "term_shell_ended": "Skalet avslutades direkt efter start (kod {code}). Utdata i terminalen kan visa varför.",
+    "files_super_admin_only": "Bara en superadministratör kan öppna filer här, eftersom de här mapparna innehåller serverns nycklar och hemligheter."
   },
   "download": {
     "title": "Ladda ner NeoDesk",
@@ -10474,7 +10482,10 @@
     "controls": "Kontroller",
     "mute": "Stäng av ljud",
     "unmute": "Slå på ljud",
+    "sound_off": "Ljud av",
     "stop_recording": "Stoppa inspelning",
+    "recording": "Spelar in",
+    "input_blocked": "Inmatning blockerad",
     "exit_fullscreen": "Avsluta helskärm",
     "connect_failed": "Kunde inte ansluta: {reason}",
     "frame_rate": "Bildfrekvens",
@@ -13206,5 +13217,13 @@
     "alert_checked": "Kontrolleras en gång om dagen och direkt när du sparar regeln. Varje enhet larmar en gång per datum.",
     "alert_no_fields": "Det finns inga datumfält som du kan se ännu.",
     "alert_fields_failed": "Datumfälten kunde inte läsas in."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prova vad du vill: dina ändringar stannar i den här webbläsaren och inget skickas någonstans.",
+    "reset": "Återställ demo",
+    "get": "Skaffa NeoDesk",
+    "login_hint": "Det här är en demo. Klicka på Logga in, inget lösenord behövs. Inget du ändrar lämnar din webbläsare."
   }
 }

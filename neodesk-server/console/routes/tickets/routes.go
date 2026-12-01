@@ -160,6 +160,11 @@ func (h *handlers) slaDue(priority string) string {
 	return store.ISOTime(due)
 }
 
+// maxTitle is the longest title a ticket takes from the console, in
+// characters as the form counts them (its field holds 200, as a mail's
+// title does).
+const maxTitle = 200
+
 // maxID is the largest id an id column holds: SERIAL on PostgreSQL.
 const maxID = 1<<31 - 1
 
@@ -340,6 +345,10 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Title is required")
 		return
 	}
+	if utf16Length(title) > maxTitle {
+		fail(w, r, http.StatusBadRequest, "Title is too long")
+		return
+	}
 	priority, category := jsbind.Of(body.Get("priority")), jsbind.Of(body.Get("category"))
 	if priority.Truthy() && !oneOf(priority, validPriorities) {
 		fail(w, r, http.StatusBadRequest, "Invalid priority. Valid: "+strings.Join(validPriorities, ", "))
@@ -352,7 +361,12 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if !h.textMembers(w, r, "description", "device_id", "assigned_to") {
 		return
 	}
-	if !h.deviceAllowed(w, r, jsbind.Of(body.Get("device_id"))) {
+	device := jsbind.Of(body.Get("device_id"))
+	if device.IsString() && utf16Length(jsbind.Trim(device.Str())) > 64 {
+		fail(w, r, http.StatusBadRequest, "Invalid device_id")
+		return
+	}
+	if !h.deviceAllowed(w, r, device) {
 		return
 	}
 	user := kit.User(r)
@@ -362,7 +376,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		Description: jsbind.Of(body.Get("description")).Or(jsbind.String("")),
 		Priority:    effective,
 		Category:    category.Or(jsbind.String("general")),
-		DeviceID:    jsbind.Of(body.Get("device_id")).Or(jsbind.Null),
+		DeviceID:    deviceValue(device),
 		CreatedBy:   jsbind.String(user.Username),
 		AssignedTo:  jsbind.Of(body.Get("assigned_to")).Or(jsbind.Null),
 		SLADueAt:    jsbind.String(h.slaDue(effective.Str())),
@@ -394,6 +408,18 @@ func (h *handlers) deviceAllowed(w http.ResponseWriter, r *http.Request, device 
 		return false
 	}
 	return true
+}
+
+// deviceValue is the device a ticket is about as it is stored: the id
+// without the white space around it, null for none or an empty one.
+func deviceValue(v jsbind.Value) jsbind.Value {
+	if !v.IsString() {
+		return jsbind.Null
+	}
+	if trimmed := jsbind.Trim(v.Str()); trimmed != "" {
+		return jsbind.String(trimmed)
+	}
+	return jsbind.Null
 }
 
 // textMembers checks that the members of the body are text, null or
@@ -497,8 +523,11 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A ticket keeps a title
-	if _, ok := text(jsbind.Of(body.Get("title"))); body.Has("title") && !ok {
+	if title, ok := text(jsbind.Of(body.Get("title"))); body.Has("title") && !ok {
 		fail(w, r, http.StatusBadRequest, "Title is required")
+		return
+	} else if utf16Length(title) > maxTitle {
+		fail(w, r, http.StatusBadRequest, "Title is too long")
 		return
 	}
 	if !h.textMembers(w, r, "description", "assigned_to") {
@@ -543,11 +572,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 				value = jsbind.String(due)
 			}
 		case "device_id":
-			if trimmed := jsbind.Trim(value.Str()); trimmed != "" {
-				value = jsbind.String(trimmed)
-			} else {
-				value = jsbind.Null
-			}
+			value = deviceValue(value)
 		}
 		changes = append(changes, change{column, value})
 	}

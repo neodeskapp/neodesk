@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "범위 밖이라 제외한 컴퓨터: {count}.",
     "device_password_org_title": "기기 비밀번호",
     "device_password_org_desc": "서버가 이 조직 컴퓨터의 고정 비밀번호를 관리하는 방식입니다. 폴더나 컴퓨터 자체 정책이 우선합니다.",
-    "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)"
+    "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)",
+    "os_details": "전체 OS 정보"
   },
   "keys": {
     "title": "서버 키",
@@ -2473,6 +2474,8 @@
     "action_guest_session_opened": "게스트 세션 시작됨",
     "action_help_request_created": "도움 요청 생성됨",
     "action_help_request_updated": "도움 요청 변경됨",
+    "action_help_request_accepted": "도움 요청 수락됨",
+    "action_help_request_resolved": "도움 요청 해결됨",
     "action_invite_created": "초대 생성됨",
     "action_invite_redeemed": "초대 사용됨",
     "action_invite_revoked": "초대 취소됨",
@@ -3916,7 +3919,11 @@
     "server_error_log": "계속 발생하면 관리자가 서버 로그에서 자세한 내용을 확인할 수 있습니다.",
     "go_sign_in": "로그인 페이지로 이동",
     "error_details": "오류 세부 정보",
-    "forbidden": "이 기기에 접근할 권한이 없습니다."
+    "forbidden": "이 기기에 접근할 권한이 없습니다.",
+    "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "invalid_response": "서버가 콘솔이 예상하지 못한 응답을 보냈습니다.",
+    "request_failed": "요청 실패 (HTTP {status})",
+    "page_out_of_date": "이 페이지는 최신 상태가 아닙니다. 새로고침한 후 다시 시도하세요."
   },
   "remote": {
     "title": "원격 데스크톱",
@@ -9317,7 +9324,8 @@
     "root_readonly": "읽기 전용",
     "files_open_root": "{path} 열기",
     "term_shell_missing": "터미널을 시작할 수 없습니다. 셸 {shell}이(가) 이 컴퓨터에 설치되어 있지 않습니다. 콘솔의 Docker 이미지에는 포함되어 있지 않습니다. 명령을 실행하려면 호스트에서 docker exec를 사용하세요.",
-    "term_shell_ended": "셸이 시작 직후 종료되었습니다(코드 {code}). 터미널 출력에 이유가 나올 수 있습니다."
+    "term_shell_ended": "셸이 시작 직후 종료되었습니다(코드 {code}). 터미널 출력에 이유가 나올 수 있습니다.",
+    "files_super_admin_only": "이 폴더에는 서버의 키와 비밀 정보가 있으므로 최고 관리자만 여기서 파일을 열 수 있습니다."
   },
   "download": {
     "title": "NeoDesk 다운로드",
@@ -10468,7 +10476,10 @@
     "controls": "제어",
     "mute": "소리 끄기",
     "unmute": "소리 켜기",
+    "sound_off": "소리 꺼짐",
     "stop_recording": "녹화 중지",
+    "recording": "녹화 중",
+    "input_blocked": "입력 차단됨",
     "exit_fullscreen": "전체 화면 종료",
     "connect_failed": "연결할 수 없습니다: {reason}",
     "frame_rate": "프레임 속도",
@@ -13200,5 +13211,13 @@
     "alert_checked": "하루에 한 번, 그리고 규칙을 저장한 직후에 확인합니다. 각 기기는 날짜마다 한 번 알림을 보냅니다.",
     "alert_no_fields": "아직 볼 수 있는 날짜 필드가 없습니다.",
     "alert_fields_failed": "날짜 필드를 불러오지 못했습니다."
+  },
+  "demo": {
+    "label": "데모",
+    "banner": "NeoDesk 데모",
+    "banner_detail": "무엇이든 해 보세요. 변경 사항은 이 브라우저에만 남고 어디로도 전송되지 않습니다.",
+    "reset": "데모 초기화",
+    "get": "NeoDesk 받기",
+    "login_hint": "데모입니다. 로그인을 클릭하세요. 비밀번호는 필요 없습니다. 변경한 내용은 브라우저 밖으로 나가지 않습니다."
   }
 }

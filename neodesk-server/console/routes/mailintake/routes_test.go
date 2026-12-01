@@ -175,3 +175,41 @@ func TestMailboxSettingsAreChecked(t *testing.T) {
 		t.Errorf("a mailbox on the LAN: %d %s", res.Status, res.Body)
 	}
 }
+
+// One folder of one account is read by one mailbox: a second mailbox for
+// it would open a second ticket for every mail. Another folder, another
+// account or another server is fine, and so is saving the mailbox itself.
+func TestAFolderIsReadByOneMailbox(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		a := routetest.New(t, routetest.Options{DB: db}).As("admin")
+		post := func(body map[string]any) routetest.Answer {
+			raw, _ := json.Marshal(body)
+			return a.Do("POST", base, string(raw))
+		}
+		mailbox := func(over map[string]any) map[string]any {
+			body := map[string]any{"name": "Support", "address": "support@example.org", "host": "imap.example.org", "username": "support", "password": "pw"}
+			for k, v := range over {
+				body[k] = v
+			}
+			return body
+		}
+		var first view
+		data(t, post(mailbox(nil)), &first)
+		for _, over := range []map[string]any{
+			{"name": "Again"},
+			{"name": "Shouting", "host": "IMAP.example.org", "username": "SUPPORT", "folder": "inbox"},
+		} {
+			if res := post(mailbox(over)); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"invalid_folder"`) {
+				t.Errorf("a second mailbox %v: %d %s", over, res.Status, res.Body)
+			}
+		}
+		var other view
+		data(t, post(mailbox(map[string]any{"name": "Sales", "folder": "Sales"})), &other)
+		data(t, post(mailbox(map[string]any{"name": "Billing", "username": "billing"})), nil)
+		// Saving a mailbox does not count itself; moving one onto another's folder does
+		data(t, a.Do("PATCH", base+"/"+first.ID, `{"name":"Support desk"}`), nil)
+		if res := a.Do("PATCH", base+"/"+other.ID, `{"folder":"INBOX"}`); res.Status != http.StatusBadRequest || !strings.Contains(res.Body, `"invalid_folder"`) {
+			t.Errorf("moving Sales onto the inbox: %d %s", res.Status, res.Body)
+		}
+	})
+}

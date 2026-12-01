@@ -923,7 +923,8 @@
     "device_password_bulk_outside": "Ordinateurs hors de votre périmètre ignorés : {count}.",
     "device_password_org_title": "Mots de passe des appareils",
     "device_password_org_desc": "Comment le serveur gère les mots de passe permanents des ordinateurs de cette organisation. La règle propre à un dossier ou à un ordinateur prime sur celle-ci.",
-    "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)"
+    "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)",
+    "os_details": "Détails complets du système"
   },
   "keys": {
     "title": "Clés du serveur",
@@ -2477,6 +2478,8 @@
     "action_guest_session_opened": "Session invité ouverte",
     "action_help_request_created": "Demande d'aide créée",
     "action_help_request_updated": "Demande d'aide modifiée",
+    "action_help_request_accepted": "Demande d'aide acceptée",
+    "action_help_request_resolved": "Demande d'aide résolue",
     "action_invite_created": "Invitation créée",
     "action_invite_redeemed": "Invitation utilisée",
     "action_invite_revoked": "Invitation révoquée",
@@ -3937,7 +3940,11 @@
     "server_error_log": "Si cela se reproduit, un administrateur trouvera les détails dans le journal du serveur.",
     "go_sign_in": "Aller à la page de connexion",
     "error_details": "Détails de l'erreur",
-    "forbidden": "Vous n’avez pas accès à cet appareil."
+    "forbidden": "Vous n’avez pas accès à cet appareil.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "invalid_response": "Le serveur a envoyé une réponse inattendue pour la console.",
+    "request_failed": "La requête a échoué (HTTP {status})",
+    "page_out_of_date": "Cette page n'est plus à jour. Rechargez-la et réessayez."
   },
   "remote": {
     "title": "Bureau à distance",
@@ -9338,7 +9345,8 @@
     "root_readonly": "Lecture seule",
     "files_open_root": "Ouvrir {path}",
     "term_shell_missing": "Le terminal ne peut pas démarrer : le shell {shell} n'est pas installé sur cette machine. L'image Docker de la console ne l'inclut pas. Pour y lancer des commandes, utilisez docker exec sur l'hôte.",
-    "term_shell_ended": "Le shell s'est arrêté juste après son démarrage (code {code}). La sortie du terminal peut en indiquer la raison."
+    "term_shell_ended": "Le shell s'est arrêté juste après son démarrage (code {code}). La sortie du terminal peut en indiquer la raison.",
+    "files_super_admin_only": "Seul un super administrateur peut ouvrir des fichiers ici, car ces dossiers contiennent les clés et les secrets du serveur."
   },
   "server_attestation": {
     "title": "Attestation du serveur",
@@ -10472,7 +10480,10 @@
     "controls": "Commandes",
     "mute": "Couper le son",
     "unmute": "Activer le son",
+    "sound_off": "Son coupé",
     "stop_recording": "Arrêter l'enregistrement",
+    "recording": "Enregistrement",
+    "input_blocked": "Saisie bloquée",
     "exit_fullscreen": "Quitter le plein écran",
     "connect_failed": "Connexion impossible : {reason}",
     "frame_rate": "Fréquence d'images",
@@ -13204,5 +13215,13 @@
     "alert_checked": "Vérifiée une fois par jour, et juste après l'enregistrement de la règle. Chaque appareil déclenche une alerte une fois par date.",
     "alert_no_fields": "Il n'y a encore aucun champ de date visible pour vous.",
     "alert_fields_failed": "Impossible de charger les champs de date."
+  },
+  "demo": {
+    "label": "Démo",
+    "banner": "Démo NeoDesk",
+    "banner_detail": "Essayez tout : vos modifications restent dans ce navigateur et rien n'est envoyé nulle part.",
+    "reset": "Réinitialiser la démo",
+    "get": "Obtenir NeoDesk",
+    "login_hint": "Ceci est une démo. Cliquez sur Connexion, aucun mot de passe n'est nécessaire. Rien de ce que vous modifiez ne quitte votre navigateur."
   }
 }

@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "範囲外のため除外したコンピューター: {count}。",
     "device_password_org_title": "デバイスのパスワード",
     "device_password_org_desc": "この組織のコンピューターの固定パスワードをサーバーがどう維持するか。フォルダーやコンピューター自身のポリシーが優先されます。",
-    "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)"
+    "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)",
+    "os_details": "OS の詳細をすべて表示"
   },
   "keys": {
     "title": "サーバーキー",
@@ -2473,6 +2474,8 @@
     "action_guest_session_opened": "ゲストセッションを開始",
     "action_help_request_created": "ヘルプリクエストを作成",
     "action_help_request_updated": "ヘルプリクエストを変更",
+    "action_help_request_accepted": "ヘルプリクエストを受け付け",
+    "action_help_request_resolved": "ヘルプリクエストを解決",
     "action_invite_created": "招待を作成",
     "action_invite_redeemed": "招待を使用",
     "action_invite_revoked": "招待を取り消し",
@@ -3916,7 +3919,11 @@
     "server_error_log": "繰り返し発生する場合は、管理者がサーバーログで詳細を確認できます。",
     "go_sign_in": "サインインページへ移動",
     "error_details": "エラーの詳細",
-    "forbidden": "このデバイスにアクセスする権限がありません。"
+    "forbidden": "このデバイスにアクセスする権限がありません。",
+    "network": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
+    "invalid_response": "サーバーからコンソールが想定していない応答が返されました。",
+    "request_failed": "リクエストに失敗しました (HTTP {status})",
+    "page_out_of_date": "このページは最新ではありません。再読み込みしてからもう一度お試しください。"
   },
   "remote": {
     "title": "リモートデスクトップ",
@@ -9317,7 +9324,8 @@
     "root_readonly": "読み取り専用",
     "files_open_root": "{path} を開く",
     "term_shell_missing": "ターミナルを起動できません。シェル {shell} がこのマシンにインストールされていません。コンソールの Docker イメージには含まれていません。コマンドを実行するには、ホストで docker exec を使ってください。",
-    "term_shell_ended": "シェルが起動直後に終了しました (コード {code})。ターミナルの出力に理由が表示されている場合があります。"
+    "term_shell_ended": "シェルが起動直後に終了しました (コード {code})。ターミナルの出力に理由が表示されている場合があります。",
+    "files_super_admin_only": "これらのフォルダーにはサーバーの鍵と機密情報が含まれるため、ここでファイルを開けるのはスーパー管理者だけです。"
   },
   "download": {
     "title": "NeoDesk をダウンロード",
@@ -10468,7 +10476,10 @@
     "controls": "操作",
     "mute": "消音",
     "unmute": "音声をオン",
+    "sound_off": "音声オフ",
     "stop_recording": "録画を停止",
+    "recording": "録画中",
+    "input_blocked": "入力ブロック中",
     "exit_fullscreen": "全画面を終了",
     "connect_failed": "接続できませんでした: {reason}",
     "frame_rate": "フレームレート",
@@ -13200,5 +13211,13 @@
     "alert_checked": "1 日に 1 回、およびルールの保存直後にチェックします。各デバイスは日付ごとに一度だけアラートを出します。",
     "alert_no_fields": "表示できる日付フィールドはまだありません。",
     "alert_fields_failed": "日付フィールドを読み込めませんでした。"
+  },
+  "demo": {
+    "label": "デモ",
+    "banner": "NeoDesk デモ",
+    "banner_detail": "自由に試せます。変更はこのブラウザーに残り、どこにも送信されません。",
+    "reset": "デモをリセット",
+    "get": "NeoDesk を入手",
+    "login_hint": "これはデモです。サインインをクリックしてください。パスワードは不要です。変更した内容がブラウザーの外に出ることはありません。"
   }
 }

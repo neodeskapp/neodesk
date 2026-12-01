@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Overgeslagen computers buiten uw bereik: {count}.",
     "device_password_org_title": "Apparaatwachtwoorden",
     "device_password_org_desc": "Hoe de server de vaste wachtwoorden van de computers van deze organisatie bijhoudt. Het eigen beleid van een map of computer gaat voor.",
-    "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)"
+    "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)",
+    "os_details": "Volledige OS-gegevens"
   },
   "keys": {
     "title": "Serversleutels",
@@ -2473,6 +2474,8 @@
     "action_guest_session_opened": "Gastsessie gestart",
     "action_help_request_created": "Hulpverzoek aangemaakt",
     "action_help_request_updated": "Hulpverzoek gewijzigd",
+    "action_help_request_accepted": "Hulpverzoek aangenomen",
+    "action_help_request_resolved": "Hulpverzoek opgelost",
     "action_invite_created": "Uitnodiging aangemaakt",
     "action_invite_redeemed": "Uitnodiging gebruikt",
     "action_invite_revoked": "Uitnodiging ingetrokken",
@@ -3916,7 +3919,11 @@
     "server_error_log": "Blijft het gebeuren, dan vindt een beheerder de details in het serverlogboek.",
     "go_sign_in": "Naar de aanmeldpagina",
     "error_details": "Foutdetails",
-    "forbidden": "U hebt geen toegang tot dit apparaat."
+    "forbidden": "U hebt geen toegang tot dit apparaat.",
+    "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+    "invalid_response": "De server stuurde een antwoord dat de console niet verwachtte.",
+    "request_failed": "Verzoek mislukt (HTTP {status})",
+    "page_out_of_date": "Deze pagina is verouderd. Laad hem opnieuw en probeer het nog eens."
   },
   "remote": {
     "title": "Extern bureaublad",
@@ -9317,7 +9324,8 @@
     "root_readonly": "Alleen lezen",
     "files_open_root": "{path} openen",
     "term_shell_missing": "De terminal kan niet starten: de shell {shell} is niet geïnstalleerd op deze machine. De Docker-image van de console bevat hem niet. Gebruik docker exec op de host om daar opdrachten uit te voeren.",
-    "term_shell_ended": "De shell stopte direct na het starten (code {code}). De uitvoer in de terminal kan de reden tonen."
+    "term_shell_ended": "De shell stopte direct na het starten (code {code}). De uitvoer in de terminal kan de reden tonen.",
+    "files_super_admin_only": "Alleen een superbeheerder kan hier bestanden openen, omdat deze mappen de sleutels en geheimen van de server bevatten."
   },
   "download": {
     "title": "NeoDesk downloaden",
@@ -10468,7 +10476,10 @@
     "controls": "Bediening",
     "mute": "Geluid dempen",
     "unmute": "Geluid aan",
+    "sound_off": "Geluid uit",
     "stop_recording": "Opname stoppen",
+    "recording": "Opname loopt",
+    "input_blocked": "Invoer geblokkeerd",
     "exit_fullscreen": "Volledig scherm sluiten",
     "connect_failed": "Kan geen verbinding maken: {reason}",
     "frame_rate": "Framerate",
@@ -13200,5 +13211,13 @@
     "alert_checked": "Wordt één keer per dag gecontroleerd en direct nadat je de regel opslaat. Elk apparaat meldt één keer per datum.",
     "alert_no_fields": "Er zijn nog geen datumvelden die je kunt zien.",
     "alert_fields_failed": "De datumvelden konden niet worden geladen."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Probeer alles uit: je wijzigingen blijven in deze browser en er wordt niets verstuurd.",
+    "reset": "Demo herstellen",
+    "get": "NeoDesk downloaden",
+    "login_hint": "Dit is een demo. Klik op Inloggen, een wachtwoord is niet nodig. Niets wat je wijzigt verlaat je browser."
   }
 }
