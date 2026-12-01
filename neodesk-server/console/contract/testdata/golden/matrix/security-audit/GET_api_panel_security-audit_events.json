@@ -743,7 +743,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1304,7 +1304,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1869,7 +1869,7 @@
        "actor": "e2e_super_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_super_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1908,7 +1908,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
