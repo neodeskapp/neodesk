@@ -44,18 +44,18 @@ func Register(d *kit.Deps) {
 	r.Get("/api/panel/org", h.pass("GET", fixed("/org"), false), auth, can("user.view"))
 	r.Post("/api/panel/org", h.create, auth, can("org.create"))
 	r.Get("/api/panel/org/{id}", h.pass("GET", orgPath(""), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}", h.pass("PUT", orgPath(""), true), auth, can("org.edit"))
+	r.Put("/api/panel/org/{id}", h.update, auth, can("org.edit"))
 	r.Delete("/api/panel/org/{id}", h.remove, auth, can("org.delete"))
 
 	// Users of an organization
 	r.Get("/api/panel/org/{id}/users", h.pass("GET", orgPath("/users"), false), auth, can("user.view"), can("org.manage_users"))
-	r.Post("/api/panel/org/{id}/users", h.pass("POST", orgPath("/users"), true), auth, can("org.manage_users"))
-	r.Put("/api/panel/org/{id}/users/{uid}", h.pass("PUT", orgItemPath("/users/", "uid", "userId"), true), auth, can("org.manage_users"))
-	r.Delete("/api/panel/org/{id}/users/{uid}", h.pass("DELETE", orgItemPath("/users/", "uid", "userId"), false), auth, can("org.manage_users"))
+	r.Post("/api/panel/org/{id}/users", h.createAccount, auth, can("org.manage_users"))
+	r.Put("/api/panel/org/{id}/users/{uid}", h.changeAccount, auth, can("org.manage_users"))
+	r.Delete("/api/panel/org/{id}/users/{uid}", h.deleteAccount, auth, can("org.manage_users"))
 
 	// Console accounts as members
 	r.Get("/api/panel/org/{id}/available-users", h.pass("GET", orgPath("/available-users"), false), auth, can("org.manage_users"))
-	r.Post("/api/panel/org/{id}/members", h.pass("POST", orgPath("/members"), true), auth, can("org.manage_users"))
+	r.Post("/api/panel/org/{id}/members", h.addMember, auth, can("org.manage_users"))
 	r.Delete("/api/panel/org/{id}/members/{userId}", h.removeMember, auth, can("org.manage_users"))
 
 	// Invitations, and the two routes of the page that redeems one
@@ -73,11 +73,11 @@ func Register(d *kit.Deps) {
 
 	// Settings
 	r.Get("/api/panel/org/{id}/settings", h.pass("GET", orgPath("/settings"), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}/settings", h.pass("PUT", orgPath("/settings"), true), auth, can("org.edit"))
+	r.Put("/api/panel/org/{id}/settings", h.saveSetting, auth, can("org.edit"))
 
 	// The shared address book
 	r.Get("/api/panel/org/{id}/address-book", h.pass("GET", orgPath("/address-book"), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}/address-book", h.pass("PUT", orgPath("/address-book"), true), auth, can("org.edit"))
+	r.Put("/api/panel/org/{id}/address-book", h.saveAddressBook, auth, can("org.edit"))
 
 	// The peer credential vault
 	r.Get("/api/panel/org/{id}/peer-credentials", h.listCredentials, auth, can("org.manage_devices"))
@@ -160,6 +160,13 @@ func invalid(w http.ResponseWriter, r *http.Request, err error) {
 // an answer) and body, or {"error":"Go server unreachable"} without one.
 // A path the API client refuses is such a failure.
 func (h *handlers) proxy(w http.ResponseWriter, r *http.Request, method, target string, withBody bool) {
+	h.write(w, r, method, target, withBody)
+}
+
+// write is proxy for a change: it reports the API server's answer and
+// whether the API server took the change (an answer with a 2xx status),
+// so that the route can write its audit entry.
+func (h *handlers) write(w http.ResponseWriter, r *http.Request, method, target string, withBody bool) (any, bool) {
 	var opts []goapi.CallOption
 	if withBody {
 		opts = append(opts, goapipath.Body(goapipath.RequestBody(r)))
@@ -168,7 +175,9 @@ func (h *handlers) proxy(w http.ResponseWriter, r *http.Request, method, target 
 	if err != nil {
 		status, data := goapipath.FailureOf(err, unreachable)
 		goapipath.WriteJSON(w, r, status, data)
-		return
+		return nil, false
 	}
-	goapipath.WriteJSON(w, r, resp.Status, resp.Data())
+	data := resp.Data()
+	goapipath.WriteJSON(w, r, resp.Status, data)
+	return data, resp.Status >= 200 && resp.Status < 300
 }

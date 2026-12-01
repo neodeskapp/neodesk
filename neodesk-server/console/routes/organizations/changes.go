@@ -1,0 +1,141 @@
+package organizations
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+)
+
+// The writes below pass the request on to the API server like pass and,
+// when the API server took it, write an audit entry that names the
+// organization and what changed. A refused write writes none.
+
+// update answers PUT /api/panel/org/{id}: the name, slug or other fields
+// of an organization.
+func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
+	target, err := orgPath("")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if answer, ok := h.write(w, r, http.MethodPut, target, true); ok {
+		h.audit(r, "org_changed", "Organization "+orgLabel(answer, r.PathValue("id"))+" saved")
+	}
+}
+
+// createAccount answers POST /api/panel/org/{id}/users: an account of the
+// organization, for its clients to sign in with.
+func (h *handlers) createAccount(w http.ResponseWriter, r *http.Request) {
+	target, err := orgPath("/users")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if answer, ok := h.write(w, r, http.MethodPost, target, true); ok {
+		h.audit(r, "org_account_created", "Organization "+r.PathValue("id")+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "username"))+" created")
+	}
+}
+
+// changeAccount answers PUT /api/panel/org/{id}/users/{uid}. The entry
+// names the fields the request changed, never their values.
+func (h *handlers) changeAccount(w http.ResponseWriter, r *http.Request) {
+	target, err := orgItemPath("/users/", "uid", "userId")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	answer, ok := h.write(w, r, http.MethodPut, target, true)
+	if !ok {
+		return
+	}
+	body := jsreq.Body(r)
+	var fields []string
+	for _, f := range []struct{ key, word string }{{"display_name", "display name"}, {"email", "email"}, {"password", "password"}} {
+		if jsreq.Prop(body, f.key) != nil {
+			fields = append(fields, f.word)
+		}
+	}
+	details := "Organization " + r.PathValue("id") + ": account " + accountLabel(answer, r.PathValue("uid")) + " changed"
+	if len(fields) > 0 {
+		details += " (" + strings.Join(fields, ", ") + ")"
+	}
+	h.audit(r, "org_account_changed", details)
+}
+
+// deleteAccount answers DELETE /api/panel/org/{id}/users/{uid}.
+func (h *handlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
+	target, err := orgItemPath("/users/", "uid", "userId")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if _, ok := h.write(w, r, http.MethodDelete, target, false); ok {
+		h.audit(r, "org_account_deleted", "Organization "+r.PathValue("id")+": account "+r.PathValue("uid")+" deleted")
+	}
+}
+
+// addMember answers POST /api/panel/org/{id}/members with {user_id}: a
+// console account joins the organization.
+func (h *handlers) addMember(w http.ResponseWriter, r *http.Request) {
+	target, err := orgPath("/members")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if answer, ok := h.write(w, r, http.MethodPost, target, true); ok {
+		h.audit(r, "org_user_linked", "Organization "+r.PathValue("id")+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "user_id"))+" added")
+	}
+}
+
+// saveSetting answers PUT /api/panel/org/{id}/settings with {key, value}.
+// The entry names the setting, not its value.
+func (h *handlers) saveSetting(w http.ResponseWriter, r *http.Request) {
+	target, err := orgPath("/settings")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if _, ok := h.write(w, r, http.MethodPut, target, true); ok {
+		h.audit(r, "org_settings_changed", "Organization "+r.PathValue("id")+": setting "+jsreq.StringOr(jsreq.Prop(jsreq.Body(r), "key"), "?")+" saved")
+	}
+}
+
+// saveAddressBook answers PUT /api/panel/org/{id}/address-book.
+func (h *handlers) saveAddressBook(w http.ResponseWriter, r *http.Request) {
+	target, err := orgPath("/address-book")(r)
+	if err != nil {
+		invalid(w, r, err)
+		return
+	}
+	if _, ok := h.write(w, r, http.MethodPut, target, true); ok {
+		h.audit(r, "org_address_book_changed", "Organization "+r.PathValue("id")+": shared address book saved")
+	}
+}
+
+// orgLabel is "Acme (o1)" for an answer with the organization's name, the
+// id alone otherwise.
+func orgLabel(answer any, id string) string {
+	if o, isObject := answer.(*goapi.Object); isObject && o != nil {
+		if name := jsbind.Trim(jsreq.StringOr(o.Get("name"), "")); name != "" {
+			return name + " (" + id + ")"
+		}
+	}
+	return id
+}
+
+// accountLabel is the username in the API server's answer, or what the
+// request named the account by.
+func accountLabel(answer any, given any) string {
+	if o, isObject := answer.(*goapi.Object); isObject && o != nil {
+		if name := jsbind.Trim(jsreq.StringOr(o.Get("username"), "")); name != "" {
+			return name
+		}
+	}
+	if given == nil {
+		return "?"
+	}
+	return jsreq.String(given)
+}
