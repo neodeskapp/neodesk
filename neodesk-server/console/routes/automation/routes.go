@@ -386,8 +386,30 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if date.isDate {
 		h.checkSoon(rule.text("id"))
 	}
+	h.auditChange(r, rule, changes, body.Has("condition_field"))
 	h.log.Info("Rule #" + rule.text("id") + " updated")
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
+}
+
+// auditChange writes the audit entry of a rule's change: its id, its name
+// after the change and the fields the request wrote. A change that wrote
+// nothing writes no entry.
+func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, field bool) {
+	name := rule.text("name")
+	var columns []string
+	for _, c := range changes {
+		if c.column == "name" {
+			name = c.value.Str()
+		}
+		columns = append(columns, c.column)
+	}
+	if field {
+		columns = append(columns, "condition_field")
+	}
+	if len(columns) == 0 {
+		return
+	}
+	_ = h.d.LogAction(r, "alert_rule_changed", "Rule #"+rule.text("id")+": "+name+", changed "+strings.Join(columns, ", "))
 }
 
 // deleteRule answers DELETE rules/{id}. The alerts of the rule go with it.
