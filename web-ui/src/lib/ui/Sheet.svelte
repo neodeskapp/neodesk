@@ -241,9 +241,13 @@
 	.sheet:focus {
 		outline: none;
 	}
+	/* A very long title scrolls inside the head, which takes at most 40% of
+	   the height, so the body and the footer stay on the screen */
 	.sheet > :global(.sheet-header) {
 		display: flex;
 		flex: none;
+		max-height: 40dvh;
+		overflow-y: auto;
 		align-items: flex-start;
 		gap: var(--space-3);
 		padding-block: var(--space-4);
