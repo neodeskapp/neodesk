@@ -178,13 +178,36 @@ func titleFrom(description string) string {
 	return line
 }
 
+// cutTitle keeps a computer's title within the console's maxTitle, as
+// the form counts it: a longer one ends in "…" at the limit. The person at
+// the computer can't shorten it, so the ticket is opened, not refused.
+func cutTitle(title string) string {
+	if utf16Length(title) <= maxTitle {
+		return title
+	}
+	n := 1 // the "…"
+	var b strings.Builder
+	for _, c := range title {
+		width := 1
+		if c > 0xFFFF {
+			width = 2
+		}
+		if n+width > maxTitle {
+			break
+		}
+		n += width
+		b.WriteRune(c)
+	}
+	return jsbind.Trim(b.String()) + "…"
+}
+
 // createFromAgent answers POST /api/tickets/nd with the body
 // {description?, title?, reporter?, os?, priority?, category?,
 // screenshot?: {name, type, data_b64}, files?: [{name, type, data_b64}]}:
 // a ticket about the token's device, opened by the person at the
 // computer (source "device"), made by "agent:<device id>" and assigned to
 // nobody. A ticket without a title takes the first line of its
-// description; one needs either. A priority or a category that is not one
+// description; one needs either. A title over maxTitle is cut (cutTitle). A priority or a category that is not one
 // of the known texts becomes medium or general. The screenshot and the
 // files (25 MB together) become the ticket's files, and computer-info.json
 // with what the server last stored about the computer joins them.
@@ -211,6 +234,7 @@ func (h *handlers) createFromAgent(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Title is required")
 		return
 	}
+	title = cutTitle(title)
 	reporter, ok := shortText(jsbind.Of(body.Get("reporter")), maxReporter)
 	if !ok {
 		fail(w, r, http.StatusBadRequest, "Invalid reporter")
