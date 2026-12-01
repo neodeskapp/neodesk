@@ -1,10 +1,8 @@
 package generator
 
 import (
-	"archive/tar"
 	"archive/zip"
 	"bytes"
-	"compress/gzip"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -66,94 +64,6 @@ func must(t *testing.T, err error) {
 	}
 }
 
-// installerValues reads the names a Windows installer script sets, by
-// variable: a name given in base64 decoded, the client's executable as
-// neodesk, the names it already read put into the text of the others.
-func installerValues(script string) map[string]string {
-	const fromBase64 = "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"
-	values := map[string]string{}
-	for _, line := range strings.Split(script, "\n") {
-		name, expr, ok := strings.Cut(line, " = ")
-		if !ok || !strings.HasPrefix(name, "$") || strings.Contains(name, " ") {
-			continue
-		}
-		if text, ok := strings.CutPrefix(expr, fromBase64); ok {
-			if raw, err := base64.StdEncoding.DecodeString(strings.TrimSuffix(text, "'))")); err == nil {
-				values[name] = string(raw)
-				continue
-			}
-		}
-		if expr == "[IO.Path]::GetFileNameWithoutExtension($app)" {
-			values[name] = "neodesk"
-			continue
-		}
-		values[name] = strings.NewReplacer("$clientName", values["$clientName"], "$appName", values["$appName"]).Replace(expr)
-	}
-	return values
-}
-
-// Whatever name the client has reaches the Windows installer whole, and
-// the script stays ASCII, which Windows PowerShell reads the same in any
-// code page (L293).
-func TestTheWindowsInstallerHasTheClientsName(t *testing.T) {
-	for name, want := range map[string]string{
-		"Acme":                              "Acme",
-		"Müller's \"Support\" $env:x `n 支持": "Müller's \"Support\" $env:x `n 支持",
-		"Line\nbreak'))":                    "Line\nbreak'))",
-		"":                                  "NeoDesk Companion",
-		// the default name before the rename builds under the new one
-		"NeoDesk Support Agent": "NeoDesk Companion",
-	} {
-		script := WindowsInstallerScript(InstallerOptions{InstallService: true, ClientName: name})
-		values := installerValues(script)
-		if values["$serviceName"] != want || !strings.HasSuffix(values["$startupShortcut"], `\Startup\`+want+` Tray.lnk"`) {
-			t.Errorf("%q: service %q, shortcut %s", name, values["$serviceName"], values["$startupShortcut"])
-		}
-		for i, r := range script {
-			if r > 127 {
-				t.Errorf("%q: the script has %q at %d", name, r, i)
-				break
-			}
-		}
-	}
-}
-
-// templateTree writes a complete template tree below root: the six
-// portable templates with binaries over 100 KB.
-func templateTree(t *testing.T, root string) {
-	t.Helper()
-	var templates []any
-	for _, name := range requiredTemplates {
-		dir := filepath.Join(root, name)
-		must(t, os.MkdirAll(dir, 0o755))
-		must(t, os.WriteFile(filepath.Join(dir, ".custom-txt-here"), []byte("marker\n"), 0o644))
-		binary := "neodesk"
-		if strings.HasPrefix(name, "windows") {
-			binary = "neodesk.exe"
-		}
-		must(t, os.WriteFile(filepath.Join(dir, binary), bytes.Repeat([]byte{1}, 110*1024), 0o755))
-		must(t, os.WriteFile(filepath.Join(root, name+".tar.gz"), []byte("archive"), 0o644))
-		platform, arch, _ := strings.Cut(name, "-")
-		templates = append(templates, goapi.NewObject("platform", platform, "arch", arch, "format", "portable", "template_path", name,
-			"binary_path", binary, "archive", name+".tar.gz", "sha256", strings.Repeat("a", 64)))
-	}
-	required := make([]any, len(requiredTemplates))
-	for i, r := range requiredTemplates {
-		required[i] = r
-	}
-	manifest := goapi.NewObject("schema_version", float64(2), "sku", "generator-templates", "version", "1.0.0",
-		"required_platforms", required, "templates", templates)
-	must(t, os.WriteFile(filepath.Join(root, "manifest.json"), []byte(stringify(manifest)), 0o644))
-}
-
-// readyModule makes the template module ready: templates, state, seed.
-func readyModule(t *testing.T, s *Service) {
-	t.Helper()
-	templateTree(t, s.TemplatesDir())
-	must(t, os.WriteFile(s.moduleStatePath(), []byte(`{"termsAccepted":true,"status":"ready"}`), 0o600))
-	must(t, os.WriteFile(s.SigningSeedPath(), []byte(testSeed+"\n"), 0o600))
-}
-
 // newBundle stores a bundle with a finalized profile, as the create route
 // does, and returns it.
 func newBundle(t *testing.T, s *Service, profile *goapi.Object, commit string) *Bundle {
@@ -193,140 +103,6 @@ func buildsByKey(t *testing.T, s *Service, hash string) map[string]*Build {
 		out[b.Key()] = b
 	}
 	return out
-}
-
-// TestTemplateBuilds builds every queued template build. The stage gets
-// the signed custom.txt of the bundle's profile and the installer
-// scripts, the marker goes; Windows is zipped, the rest packed by tar in
-// the work folder; each row ends ready with the artifact's name, size and
-// checksum. The Linux x64 build comes first: it is the host's.
-func TestTemplateBuilds(t *testing.T) {
-	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		ctx := context.Background()
-		runner := &fakeRunner{}
-		s := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: t.TempDir(), Run: runner, Env: func() []string { return nil }, GOOS: "linux", GOARCH: "amd64"})
-		readyModule(t, s)
-		profile := goapi.NewObject("company_name", "Acme", "server_host", "desk.example.com", "use_https", false,
-			"install_service", true, "relay_host", "relay.example.com")
-		bundle := newBundle(t, s, profile, "")
-		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
-
-		wantTxt, _, err := BuildAndSignCompanionCustomTxt(CustomTxtOptions{
-			AppName: "Acme", Host: "desk.example.com", Relay: "relay.example.com", API: "http://desk.example.com:21114",
-			Key: "PUBKEY", DisableSettings: true, DisableSettingsSet: true,
-		}, testSeed)
-		must(t, err)
-		var stages []string
-		runner.handle = func(c Command) (Result, error) {
-			if c.Name != "tar" || len(c.Args) != 3 || c.Args[0] != "-czf" {
-				return Result{}, errors.New("unexpected tool " + c.Name + " " + strings.Join(c.Args, " "))
-			}
-			stage := filepath.Join(c.Dir, c.Args[2])
-			stages = append(stages, stage)
-			got, err := os.ReadFile(filepath.Join(stage, "custom.txt"))
-			if err != nil || string(got) != wantTxt.Content {
-				t.Errorf("custom.txt of %s: %v %q", stage, err, got)
-			}
-			if exists(filepath.Join(stage, ".custom-txt-here")) {
-				t.Errorf("%s keeps the marker", stage)
-			}
-			platform := "linux"
-			if strings.Contains(stage, "macos") {
-				platform = "macos"
-			}
-			install, uninstall := UnixInstallerScripts(platform, InstallerOptions{InstallService: true})
-			gotInstall, _ := os.ReadFile(filepath.Join(stage, "install-neodesk-companion.sh"))
-			gotUninstall, _ := os.ReadFile(filepath.Join(stage, "uninstall-neodesk-companion.sh"))
-			if string(gotInstall) != install || string(gotUninstall) != uninstall {
-				t.Errorf("%s: installer scripts differ", stage)
-			}
-			return Result{}, os.WriteFile(c.Args[1], []byte("tgz:"+c.Args[2]), 0o644)
-		}
-		startWorker(s)
-		for i := 0; i < 6; i++ {
-			s.Tick(ctx)
-		}
-		if len(stages) != 4 || !strings.HasSuffix(stages[0], "neodesk-companion-linux-x64") {
-			t.Fatalf("tar ran for %v, the host's build first", stages)
-		}
-		builds := buildsByKey(t, s, bundle.BrandingHash)
-		for _, p := range Platforms {
-			if p.Format != "portable" {
-				continue
-			}
-			b := builds[p.Key()]
-			ext := "tar.gz"
-			if p.Platform == "windows" {
-				ext = "zip"
-			}
-			name := "neodesk-companion-" + bundle.BrandingHash[:12] + "-" + p.Platform + "-" + p.Arch + "." + ext
-			if b == nil || b.Status != "ready" || filepath.Base(b.ArtifactPath) != name || filepath.Dir(b.ArtifactPath) != s.ArtifactDir() {
-				t.Fatalf("%s: %+v", p.Key(), b)
-			}
-			data, err := os.ReadFile(b.ArtifactPath)
-			must(t, err)
-			sum := sha256.Sum256(data)
-			if b.ArtifactSHA256 != hex.EncodeToString(sum[:]) || b.Size() != float64(len(data)) {
-				t.Errorf("%s: checksum or size do not match the file", p.Key())
-			}
-			if p.Platform == "windows" {
-				zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-				must(t, err)
-				names := map[string]bool{}
-				var installer string
-				for _, f := range zr.File {
-					names[f.Name] = true
-					if strings.HasSuffix(f.Name, "/Install-NeoDesk.ps1") {
-						rc, err := f.Open()
-						must(t, err)
-						text, err := io.ReadAll(rc)
-						rc.Close()
-						must(t, err)
-						installer = string(text)
-					}
-				}
-				// The client takes its name from custom.txt and names its
-				// service and its tray shortcut after it (L293)
-				values := installerValues(installer)
-				if got := values["$serviceName"]; got != "Acme" {
-					t.Errorf("%s: the installer waits for the service %q, the client names it %q", p.Key(), got, "Acme")
-				}
-				if got := values["$startupShortcut"]; !strings.HasSuffix(got, `\Startup\Acme Tray.lnk"`) {
-					t.Errorf("%s: the installer removes the tray shortcut %s, the client names it Acme Tray.lnk", p.Key(), got)
-				}
-				root := "neodesk-companion-windows-" + p.Arch + "/"
-				for _, want := range []string{"custom.txt", "neodesk.exe", "Install-NeoDesk.ps1", "Uninstall-NeoDesk.ps1"} {
-					if !names[root+want] {
-						t.Errorf("%s: no %s in the zip: %v", p.Key(), want, names)
-					}
-				}
-				if names[root+".custom-txt-here"] {
-					t.Errorf("%s: the zip has the marker", p.Key())
-				}
-			}
-		}
-		if entries, _ := os.ReadDir(s.workRoot()); len(entries) != 0 {
-			t.Errorf("work folders left: %v", entries)
-		}
-	})
-}
-
-// TestTemplateBuildFails records the error of a failed build on its row.
-func TestTemplateBuildFails(t *testing.T) {
-	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		ctx := context.Background()
-		runner := &fakeRunner{handle: func(c Command) (Result, error) { return Result{Code: 2, Stderr: "  disk full \n"}, nil }}
-		s := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: t.TempDir(), Run: runner, Env: func() []string { return nil }, GOOS: "linux", GOARCH: "amd64"})
-		readyModule(t, s)
-		bundle := newBundle(t, s, goapi.NewObject("server_host", "h.example"), "")
-		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, []any{goapi.NewObject("platform", "linux")}, true))
-		startWorker(s)
-		s.Tick(ctx)
-		b := buildsByKey(t, s, bundle.BrandingHash)["linux/x64/portable"]
-		if b == nil || b.Status != "failed" || !strings.Contains(string(mustRaw(t, b)), `"error_message":"tar failed (2): disk full"`) {
-			t.Fatalf("row: %s", mustRaw(t, b))
-		}
-	})
 }
 
 func mustRaw(t *testing.T, b *Build) []byte {
@@ -487,131 +263,6 @@ func reply(status int, body []byte, headers ...string) *http.Response {
 		h.Set(headers[i], headers[i+1])
 	}
 	return &http.Response{StatusCode: status, Header: h, Body: io.NopCloser(bytes.NewReader(body))}
-}
-
-// templateArchive is a tar.gz of a complete template tree.
-func templateArchive(t *testing.T) []byte {
-	t.Helper()
-	src := filepath.Join(t.TempDir(), "generator-templates")
-	templateTree(t, src)
-	var buf bytes.Buffer
-	gz := gzip.NewWriter(&buf)
-	tw := tar.NewWriter(gz)
-	base := filepath.Dir(src)
-	must(t, filepath.Walk(src, func(p string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(base, p)
-		hdr, _ := tar.FileInfoHeader(info, "")
-		hdr.Name = filepath.ToSlash(rel)
-		if info.IsDir() {
-			hdr.Name += "/"
-		}
-		if err := tw.WriteHeader(hdr); err != nil {
-			return err
-		}
-		if info.Mode().IsRegular() {
-			data, _ := os.ReadFile(p)
-			_, err = tw.Write(data)
-		}
-		return err
-	}))
-	must(t, tw.Close())
-	must(t, gz.Close())
-	return buf.Bytes()
-}
-
-// TestInstallFromGitHub installs the templates of the newest release:
-// the release from the API, the archive through a redirect to GitHub's
-// file host, its SHA-256 from the asset's digest. Every request goes to
-// an allowed host over https with the headers and the token of the old
-// service and without Accept-Encoding. A redirect to another host, or a
-// wrong checksum, is an error recorded in the module's state.
-func TestInstallFromGitHub(t *testing.T) {
-	archive := templateArchive(t)
-	sum := sha256.Sum256(archive)
-	release := func(digest string) []byte {
-		return []byte(`{"tag_name":"v1.2.3","assets":[{"name":"generator-templates-1.2.3.tar.gz","digest":"` + digest +
-			`","browser_download_url":"https://github.com/neodeskapp/neodesk-client/releases/download/v1.2.3/generator-templates-1.2.3.tar.gz"}]}`)
-	}
-	for _, c := range []struct {
-		name     string
-		digest   string
-		location string
-		wantErr  string
-	}{
-		{"installs", "sha256:" + hex.EncodeToString(sum[:]), "https://objects.githubusercontent.com/x/archive", ""},
-		{"wrong checksum", "sha256:" + strings.Repeat("0", 64), "https://objects.githubusercontent.com/x/archive", "generator_archive_checksum_mismatch"},
-		{"redirect elsewhere", "sha256:" + hex.EncodeToString(sum[:]), "https://evil.example/archive", "github_fetch_host_not_allowed:evil.example"},
-		{"plain http", "sha256:" + hex.EncodeToString(sum[:]), "http://objects.githubusercontent.com/x", "github_fetch_requires_https"},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
-				switch {
-				case r.URL.Host == "api.github.com" && r.URL.Opaque == "//api.github.com/repos/neodeskapp/neodesk-client/releases/latest":
-					return reply(200, release(c.digest))
-				case r.URL.Host == "github.com":
-					return reply(302, nil, "Location", c.location)
-				case r.URL.Host == "objects.githubusercontent.com":
-					return reply(200, archive)
-				}
-				return nil
-			}}
-			env := []string{"NEODESK_GITHUB_TOKEN=made-up-token", "PATH=" + os.Getenv("PATH")}
-			s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return env }})
-			must(t, os.WriteFile(filepath.Join(s.opts.DataDir, signingSeedName), []byte(testSeed), 0o600))
-			if _, err := s.AcceptModuleTerms(); err != nil {
-				t.Fatal(err)
-			}
-			state, err := s.InstallFromGitHub(context.Background(), "", "")
-			current, _ := s.ModuleState()
-			if c.wantErr != "" {
-				if err == nil || err.Error() != c.wantErr || current.Get("status") != "error" || current.Get("error") != c.wantErr {
-					t.Fatalf("got %v, state %s", err, stringify(current))
-				}
-			} else {
-				if err != nil {
-					t.Fatal(err)
-				}
-				if state.Get("status") != "ready" || state.Get("installedVersion") != "1.2.3" || state.Get("templateCount") != float64(6) || !s.TemplatesExist() {
-					t.Fatalf("state %s", stringify(state))
-				}
-			}
-			for _, r := range gh.requests {
-				// the token goes to the API only, not to the file hosts (BUGS GN10)
-				token := ""
-				if r.URL.Host == "api.github.com" {
-					token = "Bearer made-up-token"
-				}
-				if r.URL.Scheme != "https" || r.Header.Get("User-Agent") != "NeoDesk-Console-Generator" || r.Header.Get("X-GitHub-Api-Version") != "2022-11-28" ||
-					r.Header.Get("Authorization") != token || r.Header.Get("Accept-Encoding") != "" {
-					t.Errorf("request %s: %v", r.URL, r.Header)
-				}
-				if !githubFetchHosts[r.URL.Host] {
-					t.Errorf("request to %s", r.URL.Host)
-				}
-			}
-			if entries, _ := os.ReadDir(s.ModuleDir()); len(entries) > 0 {
-				for _, e := range entries {
-					if strings.HasPrefix(e.Name(), ".tmp-install") {
-						t.Errorf("left %s", e.Name())
-					}
-				}
-			}
-		})
-	}
-}
-
-// TestInstallNeedsTerms refuses to download before the terms are
-// accepted, without a request.
-func TestInstallNeedsTerms(t *testing.T) {
-	gh := &fakeGitHub{answer: func(*http.Request) *http.Response { return nil }}
-	s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return nil }})
-	_, err := s.InstallFromGitHub(context.Background(), "", "")
-	if ErrorCode(err) != "terms_not_accepted" || len(gh.requests) != 0 {
-		t.Fatalf("got %v after %d requests", err, len(gh.requests))
-	}
 }
 
 // TestSyncSource clones the ref's commit with git and keeps the old
@@ -780,6 +431,21 @@ func TestArtifactPathSafe(t *testing.T) {
 	}
 }
 
+// queueCommit is the client commit of the queue tests' builder.
+var queueCommit = strings.Repeat("cd", 20)
+
+// queueService is an embedded generator whose provider builds the
+// portable Windows and Linux x64 targets, for the tests of the queue.
+func queueService(db *store.DB, dataDir string) *Service {
+	env := []string{
+		"NEODESK_CLIENT_BUILD_COMMAND=/opt/provider",
+		`NEODESK_CLIENT_PROVIDER_TARGETS_JSON=[{"platform":"windows","arch":"x64"},{"platform":"windows","arch":"arm64"},{"platform":"linux","arch":"x64"}]`,
+		"NEODESK_CUSTOM_CLIENT_SIGNING_SEED=" + testSeed,
+	}
+	return New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: dataDir, Embedded: true, Run: &fakeRunner{},
+		Env: func() []string { return env }, GOOS: "linux", GOARCH: "amd64"})
+}
+
 // TestTwoWorkersClaimARowOnce lets only one of two workers on one
 // database take a queued build that both read as queued; the other gets
 // the next one (BUGS GN5: both took it and built it).
@@ -787,10 +453,10 @@ func TestTwoWorkersClaimARowOnce(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
 		dataDir := t.TempDir()
-		a := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: dataDir, Env: func() []string { return nil }})
-		b := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: dataDir, Env: func() []string { return nil }})
-		readyModule(t, a)
-		bundle := newBundle(t, a, goapi.NewObject("server_host", "h.example"), "")
+		a := queueService(db, dataDir)
+		b := queueService(db, dataDir)
+		readyBuilder(t, a, queueCommit)
+		bundle := newBundle(t, a, goapi.NewObject("server_host", "h.example"), queueCommit)
 		must(t, a.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
 		seenByA, err := a.listPendingBuilds(ctx, 50)
 		must(t, err)
@@ -827,9 +493,9 @@ func TestTwoWorkersClaimARowOnce(t *testing.T) {
 func TestQueuedBuildsInTimeOrder(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
-		s := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: t.TempDir(), Env: func() []string { return nil }, GOOS: "linux", GOARCH: "amd64"})
-		readyModule(t, s)
-		bundle := newBundle(t, s, goapi.NewObject("server_host", "h.example"), "")
+		s := queueService(db, t.TempDir())
+		readyBuilder(t, s, queueCommit)
+		bundle := newBundle(t, s, goapi.NewObject("server_host", "h.example"), queueCommit)
 		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
 		for key, b := range buildsByKey(t, s, bundle.BrandingHash) {
 			if key != "windows/x64/portable" && key != "windows/arm64/portable" {
@@ -854,9 +520,9 @@ func TestQueuedBuildsInTimeOrder(t *testing.T) {
 func TestEnqueueKeepsFinishedBuilds(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
-		s := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: t.TempDir(), Env: func() []string { return nil }})
-		readyModule(t, s)
-		bundle := newBundle(t, s, goapi.NewObject("server_host", "h.example"), "")
+		s := queueService(db, t.TempDir())
+		readyBuilder(t, s, queueCommit)
+		bundle := newBundle(t, s, goapi.NewObject("server_host", "h.example"), queueCommit)
 		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
 		must(t, s.UpsertBuild(ctx, BuildUpdate{BrandingHash: bundle.BrandingHash, Platform: "linux", Arch: "x64", Format: "portable", Status: "ready", ArtifactPath: "/x", ArtifactSize: int64(5)}))
 		must(t, s.EnqueueBuildsForHash(ctx, bundle.BrandingHash, false, nil, false))
@@ -875,10 +541,10 @@ func TestEnqueueKeepsFinishedBuilds(t *testing.T) {
 func TestStoreRules(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
-		s := New(Options{DB: db, ServerInfo: fakeServerInfo{}, DataDir: t.TempDir(), Env: func() []string { return nil }})
-		readyModule(t, s)
-		live := newBundle(t, s, goapi.NewObject("server_host", "a.example"), "")
-		gone := newBundle(t, s, goapi.NewObject("server_host", "b.example"), "")
+		s := queueService(db, t.TempDir())
+		readyBuilder(t, s, queueCommit)
+		live := newBundle(t, s, goapi.NewObject("server_host", "a.example"), queueCommit)
+		gone := newBundle(t, s, goapi.NewObject("server_host", "b.example"), queueCommit)
 		if _, err := s.SetRevoked(ctx, gone.BundleID, true); err != nil {
 			t.Fatal(err)
 		}

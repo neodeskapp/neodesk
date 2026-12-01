@@ -15683,6 +15683,29 @@
        }
       }
      },
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
      "413": {
       "description": "The body is larger than 16 MB",
       "content": {
@@ -16053,6 +16076,29 @@
      "404": {
       "$ref": "#/components/responses/ConsoleNotFound"
      },
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
      "413": {
       "description": "The body is larger than 16 MB",
       "content": {
@@ -16244,6 +16290,29 @@
      "404": {
       "$ref": "#/components/responses/ConsoleNotFound"
      },
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
      "500": {
       "description": "A server error",
       "content": {
@@ -16368,6 +16437,29 @@
      },
      "404": {
       "$ref": "#/components/responses/ConsoleNotFound"
+     },
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
      },
      "500": {
       "description": "A server error",
@@ -16804,6 +16896,29 @@
        }
       }
      },
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
      "500": {
       "description": "A server error",
       "content": {
@@ -16831,7 +16946,7 @@
    "post": {
     "operationId": "generatorInstall",
     "summary": "Install the generator module",
-    "description": "Download mode fetches the templates of the newest client release, or of repo and tag. Embedded mode syncs the client source from repo and ref or tag, after making sure a signing key exists. It can take minutes and runs on when the caller stops waiting; module status shows the result. Admins only: super_admin, admin, global_admin or server_admin.",
+    "description": "Syncs the client source of embedded mode from repo and ref or tag, after making sure a signing key exists. It can take minutes and runs on when the caller stops waiting; module status shows the result. Without embedded mode it answers 409. Admins only: super_admin, admin, global_admin or server_admin.",
     "tags": [
      "generator"
     ],
@@ -16847,11 +16962,11 @@
          },
          "tag": {
           "type": "string",
-          "description": "The release tag"
+          "description": "The tag to sync, when ref is not given"
          },
          "ref": {
           "type": "string",
-          "description": "Embedded mode: the branch, tag or commit to sync"
+          "description": "The branch, tag or commit to sync"
          }
         }
        }
@@ -16882,7 +16997,7 @@
       }
      },
      "400": {
-      "description": "terms_not_accepted, or custom_client_signing_seed_required in embedded mode",
+      "description": "custom_client_signing_seed_required",
       "content": {
        "application/json": {
         "schema": {
@@ -16916,8 +17031,8 @@
        }
       }
      },
-     "404": {
-      "description": "no_release or no_template_asset",
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
       "content": {
        "application/json": {
         "schema": {
@@ -16929,7 +17044,8 @@
            "type": "object",
            "properties": {
             "code": {
-             "type": "string"
+             "type": "string",
+             "const": "embedded_builds_required"
             }
            }
           }
@@ -16998,61 +17114,15 @@
   "/api/generator/module/install-local": {
    "post": {
     "operationId": "generatorInstallLocal",
-    "summary": "Install the generator module from a local file",
-    "description": "Upload a template archive (up to 2 GB) as the multipart field archive, with an optional version field. Not in embedded mode. Admins only: super_admin, admin, global_admin or server_admin.",
+    "summary": "Install the generator module from a local file (removed)",
+    "description": "Took a template archive of the download mode, which is gone. The upload is not read: without embedded mode the route answers 409, in embedded mode 400 embedded_builder_requires_client_source_sync. Admins only: super_admin, admin, global_admin or server_admin.",
     "tags": [
      "generator"
     ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "multipart/form-data": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "archive": {
-          "type": "string",
-          "description": "The template archive",
-          "format": "binary"
-         },
-         "version": {
-          "type": "string",
-          "description": "Cut to 100 characters",
-          "default": "local"
-         }
-        },
-        "required": [
-         "archive"
-        ]
-       }
-      }
-     }
-    },
+    "deprecated": true,
     "responses": {
-     "200": {
-      "description": "Done",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "success": {
-           "const": true
-          },
-          "data": {
-           "type": "object",
-           "properties": {}
-          }
-         },
-         "required": [
-          "success"
-         ]
-        }
-       }
-      }
-     },
      "400": {
-      "description": "generator_archive_required, embedded_builder_requires_client_source_sync, or why the archive was refused",
+      "description": "embedded_builder_requires_client_source_sync",
       "content": {
        "application/json": {
         "schema": {
@@ -17086,8 +17156,31 @@
        }
       }
      },
-     "413": {
-      "description": "The archive is larger than 2 GB",
+     "409": {
+      "description": "embedded_builds_required: the server is not in embedded mode, so it builds no Companion",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/ConsoleError"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "string",
+             "const": "embedded_builds_required"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Every other answer is an error: the route installs nothing",
       "content": {
        "application/json": {
         "schema": {
@@ -17113,7 +17206,7 @@
    "get": {
     "operationId": "generatorStatus",
     "summary": "Show whether the generator module is installed",
-    "description": "In embedded mode the state of the client builder, else that of the template module. Admins only: super_admin, admin, global_admin or server_admin.",
+    "description": "In embedded mode the state of the client builder. Without it status is unavailable, buildsPossible false and code embedded_builds_required. Admins only: super_admin, admin, global_admin or server_admin.",
     "tags": [
      "generator"
     ],
@@ -17136,6 +17229,10 @@
             },
             "clientRepo": {
              "type": "string"
+            },
+            "code": {
+             "type": "string",
+             "description": "embedded_builds_required without embedded mode"
             },
             "error": {
              "type": [
@@ -17166,6 +17263,10 @@
               "string",
               "null"
              ]
+            },
+            "mode": {
+             "type": "string",
+             "description": "none without embedded mode"
             },
             "moduleDir": {
              "type": "string"

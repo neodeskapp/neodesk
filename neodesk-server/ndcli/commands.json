@@ -4240,14 +4240,13 @@
    "name": "generator install",
    "summary": "Install the generator module.",
    "route": "POST /api/generator/module/install",
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
+   "description": "In embedded mode it syncs the client source (repo, ref or tag); without embedded mode it answers 409 embedded_builds_required. Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
   },
   {
    "name": "generator install-local",
-   "summary": "Install the generator module from a local file.",
+   "summary": "Install the generator module from a local file (removed).",
    "route": "POST /api/generator/module/install-local",
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
-   "exec": true
+   "description": "Took a template archive of the download mode, which is gone. Answers 409 embedded_builds_required without embedded mode, 400 in it."
   },
   {
    "name": "generator platforms",

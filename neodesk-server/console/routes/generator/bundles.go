@@ -205,7 +205,6 @@ var buildErrorKeys = map[string]string{
 	"local_builder_no_supported_targets": "no_supported_targets",
 	"local_builder_toolchain_missing":    "toolchain_missing",
 	"neodesk_client_builder_not_ready":   "validation_failed",
-	"support_generator_module_not_ready": "validation_failed",
 }
 
 func buildErrorKey(code string) string {
@@ -242,15 +241,15 @@ func (h *handlers) sendBuildError(w http.ResponseWriter, r *http.Request, err er
 	kit.JSON(w, r, status, buildFailure{Error: kit.T(r, buildErrorKey(code), nil), Code: code, Details: details})
 }
 
-func (h *handlers) notReadyCode() string {
-	if h.gen.Embedded() {
-		return "neodesk_client_builder_not_ready"
-	}
-	return "module_not_ready"
-}
-
+// sendNotReady answers a build request the builder can't take: 409
+// embedded_builds_required without embedded mode, 400 while the embedded
+// builder is not ready.
 func (h *handlers) sendNotReady(w http.ResponseWriter, r *http.Request) {
-	code := h.notReadyCode()
+	if !h.gen.Embedded() {
+		kit.JSON(w, r, http.StatusConflict, buildFailure{Error: gen.EmbeddedBuildsRequiredMessage, Code: gen.EmbeddedBuildsRequired, Details: []string{}})
+		return
+	}
+	code := "neodesk_client_builder_not_ready"
 	kit.JSON(w, r, http.StatusBadRequest, buildFailure{Error: kit.T(r, buildErrorKey(code), nil), Code: code, Details: []string{}})
 }
 
@@ -314,8 +313,8 @@ func (h *handlers) resolveSlug(ctx context.Context, preferred, name, bundleID, e
 	return normalized, "", nil
 }
 
-// currentClientRevision is the client commit of embedded builds, "" in
-// download mode.
+// currentClientRevision is the client commit of embedded builds, ""
+// without embedded mode.
 func (h *handlers) currentClientRevision() (string, error) {
 	if !h.gen.Embedded() {
 		return "", nil
@@ -594,8 +593,12 @@ func (h *handlers) rebuildPlatform(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "rebuild platform", err)
 		return
 	}
+	if !ready && !h.gen.Embedded() {
+		h.embeddedRequired(w, r)
+		return
+	}
 	if !ready {
-		kit.JSON(w, r, http.StatusBadRequest, failure{Error: h.notReadyCode()})
+		kit.JSON(w, r, http.StatusBadRequest, failure{Error: "neodesk_client_builder_not_ready"})
 		return
 	}
 	hash := row.BrandingHash

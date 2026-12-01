@@ -7,7 +7,7 @@ purpose, its step goes into `fixes` in `fixes_test.go` with the row id.
 
 | File | What it holds | Replayed by |
 |---|---|---|
-| `node_sqlite.json`, `node_postgres.json` | the generator routes of `routes/generator.routes.js`, per database | `TestNodeAnswers` (`replay_test.go`) |
+| `node_sqlite.json`, `node_postgres.json` | the generator routes of `routes/generator.routes.js`, per database | `TestNodeAnswers` (`replay_test.go`), for the previews, the defaults, the old address and the toml generator only |
 
 ## What is recorded
 
@@ -41,3 +41,8 @@ of every form.
 
 The harness had the console's body parsers, language and no-store
 middleware, a session set from a header, and the route file.
+
+Most of the recording is of the download mode: a template module, bundles
+built from it and their download portal. That mode is gone (#279), so
+`TestNodeAnswers` replays only the steps that don't depend on it (the
+`replayed` pattern in `replay_test.go`) and skips the rest.
