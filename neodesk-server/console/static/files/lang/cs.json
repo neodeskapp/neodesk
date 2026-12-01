@@ -2428,6 +2428,7 @@
     "action_chat_message_deleted": "Zpráva chatu smazána",
     "action_chat_assigned": "Konverzace chatu přidělena",
     "action_chat_closed": "Konverzace chatu uzavřena",
+    "action_chat_reopened": "Konverzace chatu znovu otevřena",
     "action_chat_settings_changed": "Nastavení chatu změněno",
     "action_chat_team_created": "Tým chatu vytvořen",
     "action_chat_team_updated": "Tým chatu změněn",

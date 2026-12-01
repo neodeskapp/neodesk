@@ -2434,6 +2434,7 @@
     "action_chat_message_deleted": "Chatbesked slettet",
     "action_chat_assigned": "Chatsamtale tildelt",
     "action_chat_closed": "Chatsamtale afsluttet",
+    "action_chat_reopened": "Chatsamtale genåbnet",
     "action_chat_settings_changed": "Chatindstillinger ændret",
     "action_chat_team_created": "Chatteam oprettet",
     "action_chat_team_updated": "Chatteam ændret",

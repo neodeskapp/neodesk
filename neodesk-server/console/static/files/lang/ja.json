@@ -2428,6 +2428,7 @@
     "action_chat_message_deleted": "チャットメッセージを削除",
     "action_chat_assigned": "チャットの会話を割り当て",
     "action_chat_closed": "チャットの会話をクローズ",
+    "action_chat_reopened": "チャットの会話を再開",
     "action_chat_settings_changed": "チャットの設定を変更",
     "action_chat_team_created": "チャットのチームを作成",
     "action_chat_team_updated": "チャットのチームを変更",

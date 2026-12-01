@@ -147,3 +147,36 @@ func TestTeamListShowsOldMessagesToAdmins(t *testing.T) {
 		}
 	})
 }
+
+// TestReopeningWritesItsAuditEntryOnce: reopening a closed conversation
+// is in the audit log, as closing it is, and adds one "reopened" line;
+// reopening one that is open again changes nothing.
+func TestReopeningWritesItsAuditEntryOnce(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newInboxWorld(t, db)
+		if status, out := w.send("anna", "POST", "/api/chat/conversations/dev1/close", `{"note":"done"}`); status != 200 {
+			t.Fatalf("close: %d %v", status, out)
+		}
+		for i := 0; i < 2; i++ {
+			if status, out := w.send("anna", "POST", "/api/chat/conversations/dev1/reopen", `{}`); status != 200 || out["conversation"].(map[string]any)["state"] != "open" {
+				t.Fatalf("reopen %d: %d %v", i+1, status, out)
+			}
+		}
+		var reopened []auditEntry
+		for _, e := range w.auditLog {
+			if e.action == "chat_reopened" {
+				reopened = append(reopened, e)
+			}
+		}
+		if len(reopened) != 1 || reopened[0].by != scopeAccounts["anna"].ID || reopened[0].details["conversation_id"] != "dev1" {
+			t.Errorf("chat_reopened entries: %+v (all: %v)", reopened, w.audits)
+		}
+		var lines int
+		if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FROM chat_messages WHERE conversation_id = 'dev1' AND text LIKE '%"reopened"%'`).Scan(&lines); err != nil {
+			t.Fatal(err)
+		}
+		if lines != 1 {
+			t.Errorf("%d reopened lines in the thread, want 1", lines)
+		}
+	})
+}

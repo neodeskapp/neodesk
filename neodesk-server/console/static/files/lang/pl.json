@@ -2428,6 +2428,7 @@
     "action_chat_message_deleted": "Usunięto wiadomość czatu",
     "action_chat_assigned": "Przydzielono rozmowę czatu",
     "action_chat_closed": "Zamknięto rozmowę czatu",
+    "action_chat_reopened": "Ponownie otwarto rozmowę czatu",
     "action_chat_settings_changed": "Zmieniono ustawienia czatu",
     "action_chat_team_created": "Utworzono zespół czatu",
     "action_chat_team_updated": "Zmieniono zespół czatu",

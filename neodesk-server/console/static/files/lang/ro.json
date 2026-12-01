@@ -2434,6 +2434,7 @@
     "action_chat_message_deleted": "Mesaj de chat șters",
     "action_chat_assigned": "Conversație de chat atribuită",
     "action_chat_closed": "Conversație de chat încheiată",
+    "action_chat_reopened": "Conversație de chat redeschisă",
     "action_chat_settings_changed": "Setările chatului modificate",
     "action_chat_team_created": "Echipă de chat creată",
     "action_chat_team_updated": "Echipă de chat modificată",

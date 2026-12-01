@@ -2432,6 +2432,7 @@
     "action_chat_message_deleted": "已刪除聊天訊息",
     "action_chat_assigned": "已指派聊天對話",
     "action_chat_closed": "已結束聊天對話",
+    "action_chat_reopened": "已重新開啟聊天對話",
     "action_chat_settings_changed": "已變更聊天設定",
     "action_chat_team_created": "聊天團隊已建立",
     "action_chat_team_updated": "聊天團隊已變更",

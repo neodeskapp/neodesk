@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "تم حذف رسالة محادثة",
     "action_chat_assigned": "تم إسناد محادثة",
     "action_chat_closed": "تم إغلاق محادثة",
+    "action_chat_reopened": "تمت إعادة فتح محادثة",
     "action_chat_settings_changed": "تم تغيير إعدادات المحادثة",
     "action_chat_team_created": "تم إنشاء فريق محادثة",
     "action_chat_team_updated": "تم تغيير فريق محادثة",

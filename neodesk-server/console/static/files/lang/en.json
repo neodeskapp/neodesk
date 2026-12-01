@@ -2436,6 +2436,7 @@
         "action_chat_message_deleted": "Chat message deleted",
         "action_chat_assigned": "Chat conversation assigned",
         "action_chat_closed": "Chat conversation closed",
+        "action_chat_reopened": "Chat conversation reopened",
         "action_chat_settings_changed": "Chat settings changed",
         "action_chat_team_created": "Chat team created",
         "action_chat_team_updated": "Chat team changed",

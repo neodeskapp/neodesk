@@ -2428,6 +2428,7 @@
     "action_chat_message_deleted": "채팅 메시지 삭제됨",
     "action_chat_assigned": "채팅 대화 배정됨",
     "action_chat_closed": "채팅 대화 종료됨",
+    "action_chat_reopened": "채팅 대화 다시 열림",
     "action_chat_settings_changed": "채팅 설정 변경됨",
     "action_chat_team_created": "채팅 팀 생성됨",
     "action_chat_team_updated": "채팅 팀 변경됨",
