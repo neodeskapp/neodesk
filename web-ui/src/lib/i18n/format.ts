@@ -82,7 +82,9 @@ function dateFormat(locale: string | undefined, options: Intl.DateTimeFormatOpti
 export function formatDate(value: unknown, format: Intl.DateTimeFormatOptions = {}, empty = '-'): string {
 	const date = parseDate(value);
 	if (!date) return empty;
-	return dateFormat(i18n.locale, { ...DEFAULT_DATE, ...format }).format(date);
+	// dateStyle and timeStyle can't be mixed with single fields: Intl throws, so they come alone
+	const styled = format.dateStyle !== undefined || format.timeStyle !== undefined;
+	return dateFormat(i18n.locale, styled ? format : { ...DEFAULT_DATE, ...format }).format(date);
 }
 
 /** "just now", "5 minutes ago" ... up to a week, then the date */
