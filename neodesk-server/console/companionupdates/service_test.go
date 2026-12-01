@@ -269,3 +269,27 @@ func TestLatestTag(t *testing.T) {
 		t.Errorf("LatestTag = %s", got)
 	}
 }
+
+// The handler for the API port serves the same files at the same
+// addresses, GET only.
+func TestHandlerServesTheFiles(t *testing.T) {
+	s, _ := newService(t, nil)
+	release(t, s.Releases(), "companion-v0.0.15", true)
+	h := s.Handler()
+	for _, c := range []struct {
+		method, target string
+		want           int
+	}{
+		{http.MethodGet, GenericPath + "companion-v0.0.15/manifest.sig", 200},
+		{http.MethodGet, GenericPath + "companion-v0.0.15/NeoDesk-Companion-x64.msi", 200},
+		{http.MethodPost, GenericPath + "companion-v0.0.15/manifest.sig", http.StatusMethodNotAllowed},
+		{http.MethodGet, EmbeddedPath + "prof1/manifest.json", http.StatusNotFound},
+		{http.MethodGet, "/api/companion-update/other/x/manifest.json", http.StatusNotFound},
+	} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(c.method, c.target, nil))
+		if rec.Code != c.want {
+			t.Errorf("%s %s: %d, want %d", c.method, c.target, rec.Code, c.want)
+		}
+	}
+}

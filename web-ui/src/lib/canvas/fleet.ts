@@ -89,6 +89,18 @@ export function taskTargets(t: Pick<Task, 'targets' | 'device_id'>): string {
 	return t.targets || t.device_id;
 }
 
+/**
+ * Whether Retry has something to run again: a failed task with a device
+ * that failed or timed out. A device that answered "unsupported" can't do
+ * it on a second try either, and the server refuses a retry with only
+ * those. Without counts (an older API server) every failed task offers it.
+ */
+export function canRetry(t: Pick<Task, 'status' | 'counts'>): boolean {
+	if (t.status !== 'failed') return false;
+	if (!t.counts) return true;
+	return (t.counts.failed ?? 0) + (t.counts.timeout ?? 0) > 0;
+}
+
 /** Search in the task's name and devices (case-insensitive) */
 export function filterTasks(list: readonly Task[], query: string): Task[] {
 	const q = query.trim().toLowerCase();
