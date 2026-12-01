@@ -16,6 +16,7 @@
 	import { initTheme } from '#lib/state/theme.svelte.ts';
 	import { dropEarlySession, publicPage, startPublic } from './boot.svelte.ts';
 	import ErrorView from './ErrorView.svelte';
+	import { badgeState } from './badge.svelte.ts';
 
 	interface Props {
 		status: number;
@@ -66,6 +67,13 @@
 	// Inside the console the shell writes the document title: it names the error too
 	$effect(() => {
 		if (phase === 'console') setPageTitle(errorTitle);
+	});
+
+	// The layouts' "Powered by NeoDesk" badge is for pages outside the console
+	$effect(() => {
+		if (phase !== 'console') return;
+		badgeState.insideConsole = true;
+		return () => (badgeState.insideConsole = false);
 	});
 </script>
 
