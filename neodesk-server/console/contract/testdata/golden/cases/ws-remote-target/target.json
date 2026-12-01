@@ -61,7 +61,7 @@
     "json": {
      "data": {
       "created_at": "0001-01-01T00:00:00Z",
-      "created_by": "apikey:console-bridge",
+      "created_by": "e2e_admin",
       "credential_mode": "prompt",
       "enabled": true,
       "host": "vnc.example.invalid",
