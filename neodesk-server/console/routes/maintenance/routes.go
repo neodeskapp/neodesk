@@ -660,6 +660,11 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 	now := h.now()
 	out := map[string]heldDevice{}
 	var all *heldDevice
+	// Of several windows the one created first holds a device, as
+	// maintenance.Service.HoldFor decides: read them oldest first, and a
+	// device whose own window came after one for the whole server is left
+	// to "all"
+	sort.SliceStable(windows, func(i, j int) bool { return windows[i].CreatedMS < windows[j].CreatedMS })
 	for _, win := range windows {
 		zone := h.svc.ZoneOf(ctx, win)
 		run, holding := maintenance.HoldRun(win, zone, now)
@@ -675,6 +680,9 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 			if all == nil {
 				all = &held
 			}
+			continue
+		}
+		if all != nil {
 			continue
 		}
 		for _, d := range devices {
