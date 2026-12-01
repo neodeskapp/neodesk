@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Kihagyott, hatókörén kívüli számítógépek: {count}.",
     "device_password_org_title": "Eszközjelszavak",
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
-    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)"
+    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
+    "os_details": "Az operációs rendszer összes adata"
   },
   "keys": {
     "title": "Szerverkulcsok",
@@ -3921,7 +3922,11 @@
     "server_error_log": "Ha ez ismétlődik, egy rendszergazda a szervernaplóban megtalálja a részleteket.",
     "go_sign_in": "Ugrás a bejelentkezési oldalra",
     "error_details": "Hiba részletei",
-    "forbidden": "Ehhez az eszközhöz nincs hozzáférése."
+    "forbidden": "Ehhez az eszközhöz nincs hozzáférése.",
+    "network": "A szerver nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "invalid_response": "A szerver olyan választ küldött, amelyre a konzol nem számított.",
+    "request_failed": "A kérés sikertelen (HTTP {status})",
+    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra."
   },
   "remote": {
     "title": "Távoli asztal",
@@ -9322,7 +9327,8 @@
     "root_readonly": "Csak olvasható",
     "files_open_root": "{path} megnyitása",
     "term_shell_missing": "A terminál nem indul el: a(z) {shell} shell nincs telepítve ezen a gépen. A konzol Docker-képe nem tartalmazza. Parancsok futtatásához használja a docker exec parancsot a gazdagépen.",
-    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát."
+    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát.",
+    "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák."
   },
   "download": {
     "title": "A NeoDesk letöltése",
@@ -10473,7 +10479,10 @@
     "controls": "Vezérlők",
     "mute": "Hang némítása",
     "unmute": "Hang bekapcsolása",
+    "sound_off": "Hang kikapcsolva",
     "stop_recording": "Felvétel leállítása",
+    "recording": "Felvétel folyamatban",
+    "input_blocked": "Bevitel letiltva",
     "exit_fullscreen": "Kilépés a teljes képernyőből",
     "connect_failed": "Nem sikerült csatlakozni: {reason}",
     "frame_rate": "Képkockasebesség",
@@ -13205,5 +13214,13 @@
     "alert_checked": "Naponta egyszer ellenőrizzük, és rögtön a szabály mentése után. Minden eszköz dátumonként egyszer riaszt.",
     "alert_no_fields": "Még nincs olyan dátummező, amelyet láthatsz.",
     "alert_fields_failed": "A dátummezőket nem sikerült betölteni."
+  },
+  "demo": {
+    "label": "Demó",
+    "banner": "NeoDesk demó",
+    "banner_detail": "Próbáljon ki bármit: a módosítások ebben a böngészőben maradnak, és semmi nem kerül elküldésre.",
+    "reset": "Demó visszaállítása",
+    "get": "NeoDesk beszerzése",
+    "login_hint": "Ez egy demó. Kattintson a Bejelentkezés gombra, jelszó nem kell. Semmi, amit módosít, nem hagyja el a böngészőt."
   }
 }

@@ -1430,8 +1430,9 @@
 		.devices-table.is-long :global(th.col-id) {
 			width: 9.5rem;
 		}
+		/* The name keeps a share of the width; Tags takes what is left */
 		.devices-table.is-long :global(th.col-name) {
-			width: auto;
+			width: 24%;
 		}
 		.devices-table.is-long :global(th.col-type) {
 			width: 7rem;
@@ -1443,7 +1444,7 @@
 			width: 7rem;
 		}
 		.devices-table.is-long :global(th.col-tags) {
-			width: 22%;
+			width: auto;
 		}
 		.devices-table.is-long :global(th.col-actions) {
 			width: 3.5rem;
@@ -1475,11 +1476,21 @@
 			display: none;
 		}
 	}
+	/* A long list has fixed column widths: below this width the fixed columns
+	   and the name leave Tags no room, so it goes before the name is squeezed */
+	@container devlist (max-width: 1200px) {
+		.devices-table.is-long :global(.col-tags) {
+			display: none;
+		}
+	}
 	@container devlist (max-width: 780px) {
 		.devices-table :global(.col-tags) {
 			display: none;
 		}
 		.devices-table :global(:is(th, td).col-platform) {
+			width: auto;
+		}
+		.devices-table.is-long :global(th.col-name) {
 			width: auto;
 		}
 	}
