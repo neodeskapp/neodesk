@@ -261,7 +261,8 @@ func (h *handlers) ruleFor(ctx context.Context, t *target) (recordings.Resolved,
 }
 
 // policyForbids says the device's organization policy has "Allow session
-// recording" off.
+// recording" off. GET /api/peers/{id}/policy has the groups under
+// "policies" ({device_id, org_id, policies: {features: {...}}, shell}).
 func (h *handlers) policyForbids(ctx context.Context, deviceID string) bool {
 	if h.d.GoAPI == nil || strings.HasPrefix(deviceID, "rt_") {
 		return false
@@ -272,7 +273,7 @@ func (h *handlers) policyForbids(ctx context.Context, deviceID string) bool {
 	if err != nil {
 		return false
 	}
-	allowed, isBool := goapi.Dig(resp.Data(), "features", "allow_recording").(bool)
+	allowed, isBool := goapi.Dig(resp.Data(), "policies", "features", "allow_recording").(bool)
 	return isBool && !allowed
 }
 
