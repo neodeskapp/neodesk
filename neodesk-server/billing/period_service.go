@@ -9,6 +9,9 @@ import (
 )
 
 func (s *Service) nowUTC() time.Time {
+	if s.now != nil {
+		return s.now().UTC()
+	}
 	if s.clock != nil {
 		return s.clock.NowUTC()
 	}
