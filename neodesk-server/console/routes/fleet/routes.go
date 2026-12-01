@@ -16,11 +16,12 @@ import (
 
 type handlers struct {
 	api *goapi.Client
+	d   *kit.Deps
 }
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI}
+	h := &handlers{api: d.GoAPI, d: d}
 	r := d.Router
 	manage := []kit.Middleware{d.RequireAuth, d.RequirePermission("org.manage_devices")}
 
@@ -33,32 +34,34 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/panel/fleet/resources/{orgId}/{resourceId}", h.pass("DELETE", "/fleet/resources/{orgId}/{resourceId}"), manage...)
 
 	// Task scheduler
-	r.Get("/api/panel/fleet/tasks", h.list("/fleet/tasks",
+	// An account with a device scope sees and changes only the tasks,
+	// workflows and compliance rows of its devices (scope.go)
+	r.Get("/api/panel/fleet/tasks", h.scoped(h.list("/fleet/tasks",
 		filter{param: "orgId", key: "org_id", id: true},
 		filter{param: "status", key: "status"},
 		filter{param: "deviceId", key: "device_id", id: true},
-	), manage...)
-	r.Get("/api/panel/fleet/tasks/{taskId}", h.pass("GET", "/fleet/tasks/{taskId}"), manage...)
-	r.Post("/api/panel/fleet/tasks", h.createTask(d), manage...)
-	r.Put("/api/panel/fleet/tasks/{taskId}", h.passBody("PUT", "/fleet/tasks/{taskId}"), manage...)
-	r.Delete("/api/panel/fleet/tasks/{taskId}", h.pass("DELETE", "/fleet/tasks/{taskId}"), manage...)
-	r.Get("/api/panel/fleet/tasks/{taskId}/output", h.pass("GET", "/fleet/tasks/{taskId}/output"), manage...)
-	r.Post("/api/panel/fleet/tasks/{taskId}/retry", h.pass("POST", "/fleet/tasks/{taskId}/retry"), manage...)
+	), "tasks", h.keepTask), manage...)
+	r.Get("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}")), manage...)
+	r.Post("/api/panel/fleet/tasks", h.bodyTargets(h.createTask(d)), manage...)
+	r.Put("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.bodyTargets(h.passBody("PUT", "/fleet/tasks/{taskId}"))), manage...)
+	r.Delete("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("DELETE", "/fleet/tasks/{taskId}")), manage...)
+	r.Get("/api/panel/fleet/tasks/{taskId}/output", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}/output")), manage...)
+	r.Post("/api/panel/fleet/tasks/{taskId}/retry", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/retry")), manage...)
 
 	// Workflows
-	r.Get("/api/panel/fleet/workflows", h.pass("GET", "/fleet/workflows"), manage...)
-	r.Get("/api/panel/fleet/workflows/{workflowId}", h.pass("GET", "/fleet/workflows/{workflowId}"), manage...)
-	r.Post("/api/panel/fleet/workflows", h.create("/fleet/workflows"), manage...)
-	r.Put("/api/panel/fleet/workflows/{workflowId}", h.passBody("PUT", "/fleet/workflows/{workflowId}"), manage...)
-	r.Delete("/api/panel/fleet/workflows/{workflowId}", h.pass("DELETE", "/fleet/workflows/{workflowId}"), manage...)
-	r.Post("/api/panel/fleet/workflows/{workflowId}/execute", h.passBody("POST", "/fleet/workflows/{workflowId}/execute"), manage...)
-	r.Get("/api/panel/fleet/workflows/{workflowId}/history", h.pass("GET", "/fleet/workflows/{workflowId}/history"), manage...)
+	r.Get("/api/panel/fleet/workflows", h.scoped(h.pass("GET", "/fleet/workflows"), "workflows", h.keepWorkflow), manage...)
+	r.Get("/api/panel/fleet/workflows/{workflowId}", h.ownWorkflow(h.pass("GET", "/fleet/workflows/{workflowId}")), manage...)
+	r.Post("/api/panel/fleet/workflows", h.bodyWorkflow(h.create("/fleet/workflows")), manage...)
+	r.Put("/api/panel/fleet/workflows/{workflowId}", h.ownWorkflow(h.bodyWorkflow(h.passBody("PUT", "/fleet/workflows/{workflowId}"))), manage...)
+	r.Delete("/api/panel/fleet/workflows/{workflowId}", h.ownWorkflow(h.pass("DELETE", "/fleet/workflows/{workflowId}")), manage...)
+	r.Post("/api/panel/fleet/workflows/{workflowId}/execute", h.ownWorkflow(h.bodyWorkflow(h.passBody("POST", "/fleet/workflows/{workflowId}/execute"))), manage...)
+	r.Get("/api/panel/fleet/workflows/{workflowId}/history", h.ownWorkflow(h.pass("GET", "/fleet/workflows/{workflowId}/history")), manage...)
 
 	// Compliance
-	r.Get("/api/panel/fleet/compliance", h.list("/fleet/compliance", filter{param: "orgId", key: "org_id", id: true}), manage...)
-	r.Get("/api/panel/fleet/compliance/{deviceId}", h.pass("GET", "/fleet/compliance/{deviceId}"), manage...)
-	r.Post("/api/panel/fleet/compliance/{deviceId}/scan", h.pass("POST", "/fleet/compliance/{deviceId}/scan"), manage...)
-	r.Post("/api/panel/fleet/compliance/{deviceId}/remediate", h.passBody("POST", "/fleet/compliance/{deviceId}/remediate"), manage...)
+	r.Get("/api/panel/fleet/compliance", h.scoped(h.list("/fleet/compliance", filter{param: "orgId", key: "org_id", id: true}), "devices", keepDevice), manage...)
+	r.Get("/api/panel/fleet/compliance/{deviceId}", h.ownDevice(h.pass("GET", "/fleet/compliance/{deviceId}")), manage...)
+	r.Post("/api/panel/fleet/compliance/{deviceId}/scan", h.ownDevice(h.pass("POST", "/fleet/compliance/{deviceId}/scan")), manage...)
+	r.Post("/api/panel/fleet/compliance/{deviceId}/remediate", h.ownDevice(h.passBody("POST", "/fleet/compliance/{deviceId}/remediate")), manage...)
 
 	// Agents report back with their device token: the body goes on with
 	// the token's device as device_id, whatever the body named

@@ -1,0 +1,180 @@
+package fleet_test
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+)
+
+// scopeAPI stands in for the API server: devices D1 and D2, the tag lab
+// on both, task 1 on D1 and task 2 on tag:lab, workflow 7 started on D2,
+// and the compliance rows of both devices. It records the fleet calls
+// that change something.
+type scopeAPI struct {
+	mu      sync.Mutex
+	changes []string
+}
+
+func (a *scopeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	write := func(status int, body string) {
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, body)
+	}
+	path := strings.TrimPrefix(r.URL.Path, "/api")
+	if r.Method != http.MethodGet && path != "/fleet/targets/resolve" {
+		a.mu.Lock()
+		a.changes = append(a.changes, r.Method+" "+path)
+		a.mu.Unlock()
+	}
+	switch {
+	case path == "/peers":
+		write(200, `[{"id":"D1"},{"id":"D2"}]`)
+	case path == "/remote-targets":
+		write(200, `[]`)
+	case path == "/fleet/targets/resolve":
+		var body struct{ Targets string }
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		devices := map[string]string{"D1": `["D1"]`, "D2": `["D2"]`, "tag:lab": `["D1","D2"]`}[body.Targets]
+		if devices == "" {
+			write(400, `{"error":"Unknown devices or groups: `+body.Targets+`","code":"unknown_targets"}`)
+			return
+		}
+		write(200, `{"success":true,"devices":`+devices+`}`)
+	case path == "/fleet/tasks" && r.Method == http.MethodGet:
+		write(200, `{"success":true,"tasks":[{"id":1,"name":"Mine","targets":"D1"},{"id":2,"name":"Lab","targets":"tag:lab"}]}`)
+	case path == "/fleet/tasks" && r.Method == http.MethodPost:
+		write(201, `{"success":true,"id":3}`)
+	case strings.HasPrefix(path, "/fleet/tasks/1"):
+		write(200, `{"success":true,"task":{"id":1,"targets":"D1"},"runs":[],"output":"[D1] pending"}`)
+	case strings.HasPrefix(path, "/fleet/tasks/2"):
+		write(200, `{"success":true,"task":{"id":2,"targets":"tag:lab"},"runs":[],"output":"[D2] secret output"}`)
+	case path == "/fleet/workflows" && r.Method == http.MethodGet:
+		write(200, `{"success":true,"workflows":[{"id":7,"name":"Other"}]}`)
+	case strings.HasPrefix(path, "/fleet/workflows/7"):
+		write(200, `{"success":true,"data":{"id":7,"nodes":[{"id":"n1","type":"trigger_manual","config":{"targets":"D2"}}],"connections":[]}}`)
+	case strings.HasPrefix(path, "/fleet/workflows"):
+		write(200, `{"success":true,"output":"ran"}`)
+	case path == "/fleet/compliance":
+		write(200, `{"success":true,"devices":[{"id":"D1","device_id":"D1"},{"id":"D2","device_id":"D2"}]}`)
+	case strings.HasPrefix(path, "/fleet/compliance/"):
+		write(202, `{"success":true}`)
+	default:
+		write(404, `{"error":"not found"}`)
+	}
+}
+
+// TestFleetKeepsToTheDeviceScope: the console calls the API server as
+// itself, which sees every device, so an account with a limited device
+// scope is held to it here. The operator below was given D1 only: it
+// sees the task on D1 and not the one whose tag also takes in D2, makes
+// no task, workflow run or scan on D2, and reads nothing of D2. The admin
+// sees and does everything.
+func TestFleetKeepsToTheDeviceScope(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		api := &scopeAPI{}
+		restricted := func(cfg *config.Config) { cfg.DeviceScopeDefault = "restricted" }
+		w := replay.NewWorldWithAPI(t, db, restricted, nil, api)
+		if _, err := db.Exec(context.Background(), "INSERT INTO user_peer_grants (user_id, peer_id) VALUES (?, 'D1')", replay.Users["operator"].ID); err != nil {
+			t.Fatal(err)
+		}
+		do := func(role, method, path, body string) replay.Answer {
+			req := replay.Request{Role: role, Method: method, Path: path}
+			if body != "" {
+				req.Body = replay.Text(body)
+			}
+			return w.Do(req)
+		}
+		const outside = `{"error":"Device is outside your device scope"}`
+
+		if got := do("operator", "GET", "/api/panel/fleet/tasks", ""); got.Status != 200 || !strings.Contains(got.Body, `"Mine"`) || strings.Contains(got.Body, `"Lab"`) {
+			t.Errorf("the operator's task list: %d %s, want task 1 only", got.Status, got.Body)
+		}
+		if got := do("admin", "GET", "/api/panel/fleet/tasks", ""); !strings.Contains(got.Body, `"Lab"`) {
+			t.Errorf("the admin's task list: %d %s, want both tasks", got.Status, got.Body)
+		}
+		for _, c := range []struct{ method, path, body string }{
+			{"GET", "/api/panel/fleet/tasks/2", ""},
+			{"GET", "/api/panel/fleet/tasks/2/output", ""},
+			{"PUT", "/api/panel/fleet/tasks/2", `{"name":"x"}`},
+			{"DELETE", "/api/panel/fleet/tasks/2", ""},
+			{"POST", "/api/panel/fleet/tasks/2/retry", "{}"},
+		} {
+			if got := do("operator", c.method, c.path, c.body); got.Status != 404 || got.Body != `{"error":"Task not found"}` {
+				t.Errorf("%s %s as the operator: %d %s, want 404", c.method, c.path, got.Status, got.Body)
+			}
+		}
+		if got := do("operator", "GET", "/api/panel/fleet/tasks/1/output", ""); got.Status != 200 {
+			t.Errorf("the output of the operator's own task: %d %s", got.Status, got.Body)
+		}
+		for _, targets := range []string{"D2", "tag:lab"} {
+			if got := do("operator", "POST", "/api/panel/fleet/tasks", `{"name":"x","type":"script","script":"id","targets":"`+targets+`"}`); got.Status != 403 || got.Body != outside {
+				t.Errorf("the operator's task on %s: %d %s, want 403", targets, got.Status, got.Body)
+			}
+		}
+		if got := do("operator", "PUT", "/api/panel/fleet/tasks/1", `{"targets":"D2"}`); got.Status != 403 || got.Body != outside {
+			t.Errorf("the operator moves its task to D2: %d %s, want 403", got.Status, got.Body)
+		}
+		if got := do("operator", "POST", "/api/panel/fleet/tasks", `{"name":"x","type":"script","script":"id","targets":"D1"}`); got.Status != 201 {
+			t.Errorf("the operator's task on D1: %d %s", got.Status, got.Body)
+		}
+
+		if got := do("operator", "GET", "/api/panel/fleet/workflows", ""); got.Status != 200 || strings.Contains(got.Body, `"Other"`) {
+			t.Errorf("the operator's workflows: %d %s, want none", got.Status, got.Body)
+		}
+		for _, c := range []struct{ method, path string }{
+			{"GET", "/api/panel/fleet/workflows/7"}, {"POST", "/api/panel/fleet/workflows/7/execute"}, {"GET", "/api/panel/fleet/workflows/7/history"}, {"DELETE", "/api/panel/fleet/workflows/7"},
+		} {
+			body := ""
+			if c.method == "POST" {
+				body = "{}"
+			}
+			if got := do("operator", c.method, c.path, body); got.Status != 404 {
+				t.Errorf("%s %s as the operator: %d %s, want 404", c.method, c.path, got.Status, got.Body)
+			}
+		}
+		draft := `{"dry_run":false,"nodes":[{"id":"n1","type":"trigger_manual","config":{"targets":"D2"}},{"id":"n2","type":"action_script","config":{"script":"id"}}],"connections":[{"from":"n1","to":"n2"}]}`
+		for _, path := range []string{"/api/panel/fleet/workflows/draft/execute", "/api/panel/fleet/workflows"} {
+			if got := do("operator", "POST", path, draft); got.Status != 403 || got.Body != outside {
+				t.Errorf("POST %s on D2 as the operator: %d %s, want 403", path, got.Status, got.Body)
+			}
+		}
+
+		if got := do("operator", "GET", "/api/panel/fleet/compliance", ""); got.Status != 200 || !strings.Contains(got.Body, `"D1"`) || strings.Contains(got.Body, `"D2"`) {
+			t.Errorf("the operator's compliance list: %d %s, want D1 only", got.Status, got.Body)
+		}
+		for _, path := range []string{"/api/panel/fleet/compliance/D2/scan", "/api/panel/fleet/compliance/D2/remediate"} {
+			if got := do("operator", "POST", path, "{}"); got.Status != 403 || got.Body != outside {
+				t.Errorf("POST %s as the operator: %d %s, want 403", path, got.Status, got.Body)
+			}
+		}
+
+		api.mu.Lock()
+		changes := strings.Join(api.changes, ", ")
+		api.changes = nil
+		api.mu.Unlock()
+		if changes != "POST /fleet/tasks" {
+			t.Errorf("the operator's calls changed %q at the API server, want only its task on D1", changes)
+		}
+
+		// The admin goes straight on
+		for _, c := range []struct{ method, path, body string }{
+			{"DELETE", "/api/panel/fleet/tasks/2", ""},
+			{"POST", "/api/panel/fleet/workflows/draft/execute", draft},
+			{"POST", "/api/panel/fleet/compliance/D2/scan", "{}"},
+		} {
+			if got := do("admin", c.method, c.path, c.body); got.Status >= 300 {
+				t.Errorf("%s %s as the admin: %d %s", c.method, c.path, got.Status, got.Body)
+			}
+		}
+	})
+}
