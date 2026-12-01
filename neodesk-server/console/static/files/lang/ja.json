@@ -7325,7 +7325,7 @@
     "help_block_p2p": "これらのデバイスへの接続は 2 台のコンピューター間で直接行わず、必ずリレーサーバーを経由します。",
     "help_relays": "これらのデバイスへの接続は、サーバーのリレーがこの一覧にあればそれを、なければここの最初のものを使います。例: relay1.example.com:21117。",
     "help_ip_ranges": "IP アドレスまたは範囲を 1 行に 1 つ。例: 192.168.1.0/24。",
-    "help_auto_update": "NeoDesk Desktop と Windows にインストール済みの NeoDesk Companion が更新を自動でインストールします。",
+    "help_auto_update": "NeoDesk Desktop と Windows および macOS にインストール済みの NeoDesk Companion が更新を自動でインストールします。",
     "switch_on": "オン",
     "switch_off": "オフ",
     "no_rule_word": "ルールなし",

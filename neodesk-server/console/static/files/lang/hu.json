@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Az ezekhez az eszközökhöz menő kapcsolatok soha nem mennek közvetlenül a két számítógép között, csak továbbító szerveren át.",
     "help_relays": "Az ezekhez az eszközökhöz menő kapcsolatok a szerver továbbítóját használják, ha szerepel ebben a listában, különben az itteni elsőt. Például relay1.example.com:21117.",
     "help_ip_ranges": "IP-címek vagy tartományok, soronként egy, például 192.168.1.0/24.",
-    "help_auto_update": "A NeoDesk Desktop és a Windowsra telepített NeoDesk Companionok maguktól telepítik a frissítéseket.",
+    "help_auto_update": "A NeoDesk Desktop és a Windowsra és macOS-re telepített NeoDesk Companionok maguktól telepítik a frissítéseket.",
     "switch_on": "Be",
     "switch_off": "Ki",
     "no_rule_word": "nincs szabály",

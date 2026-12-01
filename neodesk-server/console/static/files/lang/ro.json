@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Conexiunile la aceste dispozitive nu merg niciodată direct între cele două computere, doar printr-un server de releu.",
     "help_relays": "Conexiunile la aceste dispozitive folosesc releul serverului dacă este în această listă, altfel primul de aici. De exemplu relay1.example.com:21117.",
     "help_ip_ranges": "Adrese IP sau intervale, câte unul pe rând, de exemplu 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop și aplicațiile NeoDesk Companion instalate pe Windows instalează singure actualizările.",
+    "help_auto_update": "NeoDesk Desktop și aplicațiile NeoDesk Companion instalate pe Windows și macOS instalează singure actualizările.",
     "switch_on": "Activat",
     "switch_off": "Dezactivat",
     "no_rule_word": "nicio regulă",

@@ -20,11 +20,10 @@ import (
 // installers are rows of agent_bundle_builds, one per platform, keyed by
 // the bundle's branding hash. Routes queue them; the worker takes one
 // queued row at a time, builds it and records the artifact below
-// ArtifactDir. In download mode a build copies a template and adds a
-// signed custom.txt; in embedded mode the client builder compiles every
-// available target at once with the signed configuration inside, and a
-// new generation becomes the one a bundle hands out only when all its
-// targets are ready.
+// ArtifactDir. The client builder compiles every available target at
+// once with the signed configuration inside, and a new generation becomes
+// the one a bundle hands out only when all its targets are ready. Without
+// embedded mode nothing is built, and builds left queued fail.
 //
 // A worker claims a queued row with one update that succeeds only while
 // the row is still queued (claimBuild), so two workers on one database
@@ -38,17 +37,11 @@ type workerState struct {
 	startupReady bool
 }
 
-// AvailablePlatforms are the installers this install can build now: in
-// download mode the portable ones with an installed template, in
-// embedded mode the provider's targets.
+// AvailablePlatforms are the installers this install can build now: the
+// provider's targets in embedded mode, none without it.
 func (s *Service) AvailablePlatforms() []Platform {
 	var out []Platform
 	if !s.opts.Embedded {
-		for _, p := range Platforms {
-			if p.Format == "portable" && s.ResolveTemplateDir(p.Platform, p.Arch) != "" {
-				out = append(out, p)
-			}
-		}
 		return out
 	}
 	supported := map[string]bool{}
@@ -78,7 +71,7 @@ type PlatformStatus struct {
 
 func (s *Service) platformStatusReason(p Platform, caps *goapi.Object) string {
 	if !s.opts.Embedded {
-		return "template_missing"
+		return EmbeddedBuildsRequired
 	}
 	targets, _ := caps.Get("targets").([]any)
 	if caps.Get("mode") == "remote" {
@@ -116,7 +109,7 @@ func (s *Service) PlatformCatalog() []PlatformStatus {
 	if s.opts.Embedded {
 		caps = s.BuildCapabilities()
 	} else {
-		caps = goapi.NewObject("mode", "legacy-template", "targets", nil, "toolchain", goapi.NewObject("ready", true, "missing", []any{}))
+		caps = goapi.NewObject("mode", "none", "targets", nil, "toolchain", goapi.NewObject("ready", false, "missing", []any{}))
 	}
 	available := map[string]bool{}
 	for _, p := range s.AvailablePlatforms() {
@@ -223,12 +216,12 @@ func buildError(code string, details []string) error {
 }
 
 // GeneratorReady reports whether builds can be queued: the client
-// builder in embedded mode, the template module in download mode.
+// builder in embedded mode; never without it.
 func (s *Service) GeneratorReady() (bool, error) {
 	if s.opts.Embedded {
 		return s.BuilderReadyErr()
 	}
-	return s.ModuleReady(nil)
+	return false, nil
 }
 
 // EnqueueBuildsForHash queues the builds of a hash for the platforms
@@ -238,26 +231,15 @@ func (s *Service) EnqueueBuildsForHash(ctx context.Context, brandingHash string,
 	if brandingHash == "" {
 		return errors.New("brandingHash required")
 	}
-	if s.opts.Embedded {
-		ready, err := s.BuilderReadyErr()
-		if err != nil {
-			return err
-		}
-		if !ready {
-			return buildError("neodesk_client_builder_not_ready", []string{})
-		}
-	} else {
-		ready, err := s.ModuleReady(nil)
-		if err != nil {
-			return err
-		}
-		if !ready {
-			return buildError("support_generator_module_not_ready", []string{})
-		}
-		if !s.TemplatesHaveBinaries() {
-			return errors.New("support_generator_templates_incomplete: installed templates have no NeoDesk desktop binaries. " +
-				"Publish a full Client release with generator-templates, then reinstall the module.")
-		}
+	if !s.opts.Embedded {
+		return ErrEmbeddedBuildsRequired
+	}
+	ready, err := s.BuilderReadyErr()
+	if err != nil {
+		return err
+	}
+	if !ready {
+		return buildError("neodesk_client_builder_not_ready", []string{})
 	}
 	selection := s.ValidatePlatformSelection(platforms, given)
 	if !selection.Valid {
@@ -388,11 +370,14 @@ func (s *Service) rebuildBundles(ctx context.Context, commit string, force bool,
 }
 
 // RequeuePlatformBuild queues one build again and drops its artifact.
-// The error text of a refusal is "missing_args" or
-// "unsupported_platform".
+// The error text of a refusal is "missing_args", embedded_builds_required
+// or "unsupported_platform".
 func (s *Service) RequeuePlatformBuild(ctx context.Context, brandingHash, platform, arch, format string) (string, error) {
 	if brandingHash == "" || platform == "" || arch == "" || format == "" {
 		return "missing_args", nil
+	}
+	if !s.opts.Embedded {
+		return EmbeddedBuildsRequired, nil
 	}
 	known, available := false, false
 	for _, p := range Platforms {
@@ -420,9 +405,6 @@ type WorkerStatus struct {
 	Kind               string           `json:"kind"`
 	Mode               string           `json:"mode"`
 	ClientBuilderReady bool             `json:"clientBuilderReady"`
-	ModuleReady        bool             `json:"moduleReady"`
-	TemplatesPresent   bool             `json:"templatesPresent"`
-	TemplatesDir       string           `json:"templatesDir"`
 	ArtifactRoot       string           `json:"artifactRoot"`
 	Platforms          []Platform       `json:"platforms"`
 	Capabilities       JSON             `json:"capabilities"`
@@ -435,31 +417,19 @@ type WorkerStatus struct {
 // BuildWorkerStatus says what the queue can do now and what this
 // console's worker is doing.
 func (s *Service) BuildWorkerStatus() WorkerStatus {
-	moduleReady, err := s.ModuleReady(nil)
-	templates := false
-	if err != nil {
-		moduleReady = false
-	} else {
-		templates = s.TemplatesExist()
-	}
 	st := WorkerStatus{
-		WorkerEnabled:    s.opts.WorkerEnabled,
-		Kind:             "client-template",
-		Mode:             "legacy-custom-txt",
-		ModuleReady:      moduleReady,
-		TemplatesPresent: templates,
-		TemplatesDir:     s.TemplatesDir(),
-		ArtifactRoot:     s.opts.ArtifactDir,
-		Platforms:        nonNilPlatforms(s.AvailablePlatforms()),
-		PlatformCatalog:  s.PlatformCatalog(),
+		WorkerEnabled:   s.opts.WorkerEnabled,
+		Kind:            "client-template",
+		Mode:            "none",
+		ArtifactRoot:    s.opts.ArtifactDir,
+		Platforms:       nonNilPlatforms(s.AvailablePlatforms()),
+		PlatformCatalog: s.PlatformCatalog(),
 	}
 	if s.opts.Embedded {
 		st.Mode = "embedded"
 		st.ClientBuilderReady = s.BuilderReady()
 		st.Capabilities = JSON{s.BuildCapabilities()}
 		st.BuildReady = truthy(s.BuildReadiness().Get("buildReady"))
-	} else {
-		st.BuildReady = moduleReady
 	}
 	s.worker.mu.Lock()
 	st.ActiveBuilds, st.StartupReady = s.worker.active, s.worker.startupReady
@@ -552,7 +522,11 @@ func (s *Service) recoverInterruptedBuilds(ctx context.Context) error {
 // then looks for a queued build every PollInterval and builds one at a
 // time, with Cooldown between two builds. It returns when ctx ends.
 func (s *Service) Run(ctx context.Context) {
-	s.opts.Logger.Info("[clientTemplateWorker] templates=" + s.TemplatesDir())
+	if removed, err := s.RemoveTemplates(); err != nil {
+		s.opts.Logger.Warn("[clientTemplateWorker] could not delete the old templates:", err.Error())
+	} else if removed {
+		s.opts.Logger.Info("[clientTemplateWorker] deleted the templates of the old download mode")
+	}
 	s.worker.mu.Lock()
 	s.worker.startupReady = false
 	s.worker.mu.Unlock()
@@ -681,6 +655,9 @@ func createdAt(b *Build) time.Time {
 }
 
 func (s *Service) claimNextBuild(ctx context.Context) (*claim, error) {
+	if !s.opts.Embedded {
+		return nil, s.failPendingBuilds(ctx)
+	}
 	ready, err := s.GeneratorReady()
 	if err != nil {
 		return nil, err
@@ -713,13 +690,6 @@ func (s *Service) claimNextBuild(ctx context.Context) (*claim, error) {
 			return nil, err
 		}
 		if bundle == nil {
-			continue
-		}
-		if !s.opts.Embedded && s.ResolveTemplateDir(row.Platform, row.Arch) == "" {
-			if err := s.UpsertBuild(ctx, BuildUpdate{BrandingHash: row.BrandingHash, Platform: row.Platform, Arch: row.Arch, Format: row.Format,
-				Status: "failed", ArtifactSize: int64(0), ErrorMessage: "template_missing:" + row.Platform + "/" + row.Arch}); err != nil {
-				return nil, err
-			}
 			continue
 		}
 		took, err := s.claimBuild(ctx, row)
@@ -770,7 +740,7 @@ func parseRowBranding(raw string) any {
 	return v
 }
 
-// buildAPIServer is the API address a template build's custom.txt names.
+// buildAPIServer is the API address a build's custom.txt names.
 func (s *Service) buildAPIServer(branding any) string {
 	if v := prop(branding, "api_server"); truthy(v) {
 		return jsTrim(jsString(v))
@@ -825,220 +795,22 @@ func (s *Service) buildCustomTxt(ctx context.Context, branding any, extras [][2]
 	return signed, err
 }
 
-func findDirEnding(root, suffix string) string {
-	stack := []string{root}
-	for len(stack) > 0 {
-		dir := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range entries {
-			if !e.IsDir() {
-				continue
-			}
-			full := filepath.Join(dir, e.Name())
-			if strings.HasSuffix(e.Name(), suffix) {
-				return full
-			}
-			stack = append(stack, full)
-		}
-	}
-	return ""
+func (s *Service) runOne(ctx context.Context, c *claim) error {
+	return s.runEmbeddedOne(ctx, c)
 }
 
-func findDirNamed(root, name string) string {
-	stack := []string{root}
-	for len(stack) > 0 {
-		dir := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range entries {
-			if !e.IsDir() {
-				continue
-			}
-			full := filepath.Join(dir, e.Name())
-			if e.Name() == name {
-				return full
-			}
-			stack = append(stack, full)
-		}
-	}
-	return ""
-}
-
-// customTxtTarget is the folder custom.txt goes into: on macOS the one
-// with the marker, else Contents/MacOS of the app; elsewhere the stage.
-func customTxtTarget(stageDir, platform string) string {
-	if strings.ToLower(platform) == "macos" {
-		if marker := findFile(stageDir, ".custom-txt-here"); marker != "" {
-			return filepath.Dir(marker)
-		}
-		if app := findDirEnding(stageDir, ".app"); app != "" {
-			if macos := filepath.Join(app, "Contents", "MacOS"); exists(macos) {
-				return macos
-			}
-		}
-		if dir := findDirNamed(stageDir, "MacOS"); dir != "" {
-			return dir
-		}
-	}
-	return stageDir
-}
-
-// templateHasBinary reports a client binary over 100 KB in the stage, or
-// an .app folder.
-func templateHasBinary(stageDir, platform string) bool {
-	if strings.ToLower(platform) == "macos" && findDirEnding(stageDir, ".app") != "" {
-		return true
-	}
-	names := map[string]bool{"neodesk.exe": true, "rustdesk.exe": true, "neodesk": true, "rustdesk": true}
-	stack := []string{stageDir}
-	for len(stack) > 0 {
-		dir := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range entries {
-			full := filepath.Join(dir, e.Name())
-			if e.IsDir() {
-				if strings.HasSuffix(e.Name(), ".app") {
-					return true
-				}
-				stack = append(stack, full)
-			} else if names[e.Name()] || names[strings.ToLower(e.Name())] {
-				if info, err := os.Stat(full); err == nil && info.Size() > 100*1024 {
-					return true
-				}
-			}
-		}
-	}
-	return false
-}
-
-func (s *Service) workRoot() string {
-	return filepath.Join(s.opts.DataDir, "build-cache", "support-templates")
-}
-
-// packArtifact packs the stage: a zip for Windows (or a .zip name), a
-// tar.gz with the stage as its one folder otherwise.
-func (s *Service) packArtifact(ctx context.Context, stageDir, outPath, platform string) error {
-	if err := os.MkdirAll(filepath.Dir(outPath), 0o777); err != nil {
-		return nodeFSError(err, "mkdir", filepath.Dir(outPath))
-	}
-	if exists(outPath) {
-		if err := os.Remove(outPath); err != nil {
-			return nodeFSError(err, "unlink", outPath)
-		}
-	}
-	if strings.ToLower(platform) == "windows" || strings.HasSuffix(outPath, ".zip") {
-		return writeFolderZip(stageDir, filepath.Base(stageDir), outPath)
-	}
-	res, err := s.opts.Run.Run(ctx, Command{Name: "tar", Args: []string{"-czf", outPath, filepath.Base(stageDir)}, Dir: filepath.Dir(stageDir)})
+// failPendingBuilds marks the builds still queued without embedded mode,
+// from the old download mode, as failed with embedded_builds_required.
+func (s *Service) failPendingBuilds(ctx context.Context) error {
+	pending, err := s.listPendingBuilds(ctx, 50)
 	if err != nil {
 		return err
 	}
-	if res.Code != 0 {
-		text := jsTrim(res.Stderr)
-		if text == "" {
-			text = "unknown"
-		}
-		return fmt.Errorf("tar failed (%s): %s", codeText(res.Code), text)
-	}
-	return nil
-}
-
-func (s *Service) runOne(ctx context.Context, c *claim) error {
-	if s.opts.Embedded {
-		return s.runEmbeddedOne(ctx, c)
-	}
-	row := c.build
-	key := row.Key()
-	start := s.opts.Now()
-	s.opts.Logger.Info("[clientTemplateWorker] build start hash=" + jsSlice(row.BrandingHash, 12) + " " + key)
-	workDir := filepath.Join(s.workRoot(), jsSlice(row.BrandingHash, 16)+"_"+row.Platform+"_"+row.Arch)
-	defer os.RemoveAll(workDir)
-	err := func() error {
-		_ = os.RemoveAll(workDir)
-		for _, dir := range []string{workDir, s.opts.ArtifactDir} {
-			if err := os.MkdirAll(dir, 0o777); err != nil {
-				return nodeFSError(err, "mkdir", dir)
-			}
-		}
-		templateDir := s.ResolveTemplateDir(row.Platform, row.Arch)
-		if templateDir == "" {
-			return errors.New("template_missing:" + key)
-		}
-		stageDir := filepath.Join(workDir, "neodesk-companion-"+row.Platform+"-"+row.Arch)
-		if err := copyTree(templateDir, stageDir); err != nil {
-			return err
-		}
-		if !templateHasBinary(stageDir, row.Platform) {
-			return errors.New("template_missing_binary:" + key + " — installed templates are a stub without neodesk.exe / binary. " +
-				"Publish a full NeoDesk-Client release (workflow neodesk-desktop-release.yml) " +
-				"with generator-templates containing desktop binaries, then reinstall the module.")
-		}
-		branding := parseRowBranding(c.bundle.Branding)
-		signed, err := s.BuildCustomTxtContent(ctx, branding)
-		if err != nil {
-			return err
-		}
-		injectDir := customTxtTarget(stageDir, row.Platform)
-		if err := os.MkdirAll(injectDir, 0o777); err != nil {
-			return nodeFSError(err, "mkdir", injectDir)
-		}
-		if err := os.WriteFile(filepath.Join(injectDir, "custom.txt"), []byte(signed.Content), 0o666); err != nil {
-			return nodeFSError(err, "open", filepath.Join(injectDir, "custom.txt"))
-		}
-		_ = os.Remove(filepath.Join(stageDir, ".custom-txt-here"))
-		if nested := findFile(stageDir, ".custom-txt-here"); nested != "" {
-			_ = os.Remove(nested)
-		}
-		installer := InstallerOptions{InstallService: truthy(prop(branding, "install_service")), Autostart: truthy(prop(branding, "autostart")),
-			ClientName: companionAppName(brandingAppName(branding))}
-		if row.Platform == "windows" {
-			err = writeWindowsInstallers(stageDir, installer)
-		} else {
-			err = writeUnixInstallers(stageDir, row.Platform, installer)
-		}
-		if err != nil {
-			return err
-		}
-		ext := "tar.gz"
-		if row.Platform == "windows" {
-			ext = "zip"
-		}
-		artifactPath := filepath.Join(s.opts.ArtifactDir, "neodesk-companion-"+jsSlice(row.BrandingHash, 12)+"-"+row.Platform+"-"+row.Arch+"."+ext)
-		if err := s.packArtifact(ctx, stageDir, artifactPath, row.Platform); err != nil {
-			return err
-		}
-		info, err := os.Stat(artifactPath)
-		if err != nil {
-			return nodeFSError(err, "stat", artifactPath)
-		}
-		sum, err := sha256File(artifactPath)
-		if err != nil {
-			return err
-		}
+	for _, row := range pending {
 		if err := s.UpsertBuild(ctx, BuildUpdate{BrandingHash: row.BrandingHash, Platform: row.Platform, Arch: row.Arch, Format: row.Format,
-			Status: "ready", ArtifactPath: artifactPath, ArtifactSize: info.Size(), ArtifactSHA256: sum}); err != nil {
+			Status: "failed", ArtifactSize: int64(0), ErrorMessage: EmbeddedBuildsRequired}); err != nil {
 			return err
 		}
-		s.opts.Logger.Info(fmt.Sprintf("[clientTemplateWorker] build ready %s signed=true (%.2f MB, %.1fs)", key,
-			float64(info.Size())/1024/1024, s.opts.Now().Sub(start).Seconds()))
-		return nil
-	}()
-	if err != nil {
-		msg := errorMessage(err)
-		s.opts.Logger.Error("[clientTemplateWorker] build FAILED " + key + ": " + msg)
-		return s.UpsertBuild(ctx, BuildUpdate{BrandingHash: row.BrandingHash, Platform: row.Platform, Arch: row.Arch, Format: row.Format,
-			Status: "failed", ArtifactSize: int64(0), ErrorMessage: jsSlice(msg, 2000)})
 	}
 	return nil
 }

@@ -7813,7 +7813,7 @@
       "help_allow_shell": "關閉：任何人都不能在這些無桌面裝置上開啟終端機。未設定則允許。",
       "help_allow_uninstall": "關：這些電腦上的使用者無法移除 NeoDesk。未設定則允許。",
       "help_audio": "工作階段期間操作員是否能聽到裝置的聲音。",
-      "help_auto_update": "NeoDesk Desktop 和 Windows 上已安裝的 NeoDesk Companion 會自行安裝更新。",
+      "help_auto_update": "NeoDesk Desktop 和 Windows 及 macOS 上已安裝的 NeoDesk Companion 會自行安裝更新。",
       "help_block_p2p": "與這些裝置的連線從不在兩台電腦之間直接建立，只透過中繼伺服器。",
       "help_clipboard": "複製的文字是否在兩台電腦之間傳遞。",
       "help_file_transfer": "操作員是否可以在裝置之間複製檔案。",

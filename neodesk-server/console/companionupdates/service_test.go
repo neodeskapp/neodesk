@@ -187,6 +187,38 @@ func TestServeGeneric(t *testing.T) {
 	}
 }
 
+// The tag "latest" serves the newest release that has its signed
+// manifest, and nothing without one.
+func TestServeGenericLatest(t *testing.T) {
+	s, _ := newService(t, nil)
+	get := func(name string) (int, string) {
+		rec := httptest.NewRecorder()
+		s.ServeGeneric(rec, httptest.NewRequest(http.MethodGet, GenericPath+LatestAlias+"/"+name, nil), LatestAlias, name)
+		body, _ := io.ReadAll(rec.Body)
+		return rec.Code, string(body)
+	}
+	if code, _ := get("manifest.json"); code != http.StatusNotFound {
+		t.Errorf("without releases: %d", code)
+	}
+	release(t, s.Releases(), "companion-v0.0.15", true)
+	release(t, s.Releases(), "companion-v0.0.14", true)
+	release(t, s.Releases(), "companion-v0.0.16", false)
+	if code, body := get("manifest.sig"); code != 200 || body != "signature of companion-v0.0.15\n" {
+		t.Errorf("signature: %d %q", code, body)
+	}
+	if code, body := get("NeoDesk-Companion-x64.msi"); code != 200 || body != "msi of companion-v0.0.15" {
+		t.Errorf("package: %d %q", code, body)
+	}
+	if code, _ := get("NeoDesk-Companion-x64.exe"); code != http.StatusNotFound {
+		t.Errorf("unlisted package: %d", code)
+	}
+	rec := httptest.NewRecorder()
+	s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, GenericPath+"latest/manifest.sig", nil))
+	if rec.Code != 200 {
+		t.Errorf("handler: %d", rec.Code)
+	}
+}
+
 // Profiles count as used for 90 days after a heartbeat of one of their
 // Companions.
 func TestRecentBundle(t *testing.T) {

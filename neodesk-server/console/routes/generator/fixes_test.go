@@ -13,8 +13,6 @@ type fix struct {
 // Go console answers otherwise, by the step's name.
 var fixes = map[string]fix{
 	// A colour given as a list is an invalid colour, not a TypeError.
-	"28 POST /api/generator/bundles": {bug: "GN2", status: 400,
-		answer: `{"success":false,"error":"Validation failed","errors":["primary_color_invalid"],"details":["primary_color_invalid"]}`},
 	"104 POST /api/generator/preview": {bug: "GN2", status: 200,
 		answer: `{"success":true,"data":{"valid":false,"errors":["accent_color_invalid"],"branding":{"app_name":"NeoDesk Support Agent",` +
 			`"company_name":"NeoDesk Support Agent","relay_host":"h.example:21117","api_server":"https://h.example:21114","api_port":"21114",` +
@@ -25,10 +23,6 @@ var fixes = map[string]fix{
 			`"capabilities":{"desktop":true,"files":true,"clipboard":true,"audio":true,"terminal":true,"restart":true},"default_lang":"en",` +
 			`"server_host":"h.example","use_https":true,"server":{"address":"https://h.example:21114","api_url":"https://h.example:21114",` +
 			`"public_key":"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM="}}},"errors":["accent_color_invalid"]}`},
-	// A change without a profile of a bundle whose stored profile is null
-	// starts from the default profile, which asks for the server's host.
-	"148 PUT /api/generator/bundles/nullbr00001": {bug: "GN3", status: 400,
-		answer: `{"success":false,"error":"Validation failed","errors":["server_host_required"],"details":["server_host_required"]}`},
 	// The relay of the rustdesk.toml: a port that is not valid gives way
 	// to the relay port, a URL's host and port are read after its scheme,
 	// and a relayPort that is no port from 1 to 65535 is the server's.

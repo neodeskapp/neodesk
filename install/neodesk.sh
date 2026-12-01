@@ -1,7 +1,7 @@
 #!/bin/bash
 #===============================================================================
 #
-#   NeoDesk Console Manager v3.7.114
+#   NeoDesk Console Manager v3.7.117
 #   All-in-One Interactive Tool for Linux
 #
 #   Features:
@@ -39,7 +39,7 @@
 set -e
 
 # Version
-VERSION="3.7.114"
+VERSION="3.7.117"
 # Bump when installer control-flow changes must apply mid-session after Update.
 NEODESK_SH_REVISION="20261125-console-port-3375-309"
 # Where people ask for help: the NeoDesk Discord
@@ -6398,13 +6398,11 @@ CREDEOF
 # Build Functions
 #===============================================================================
 
-# Legacy source staging of the old Support Agent. The generator downloads
-# neodesk-client templates into data/modules/neodesk-companion-generator/
-# (neodesk-support-generator/ before the NeoDesk Companion rename, moved on
-# the first start). Kept as a no-op so older install/update call sites do
-# not fail.
+# Legacy source staging of the old Support Agent. Branded Companions are
+# built in embedded mode only, from the client source the console syncs
+# itself. Kept as a no-op so older install/update call sites do not fail.
 stage_support_agent_source() {
-    print_info "The NeoDesk Companion generator uses Client templates (module install); nothing to stage"
+    print_info "The NeoDesk Companion generator needs nothing staged"
     return 0
 }
 

@@ -7761,7 +7761,7 @@
         "help_block_p2p": "Connections to these devices never go directly between the two computers, only through a relay server.",
         "help_relays": "Connections to these devices use the server's relay when it is in this list, else the first one here. For example relay1.example.com:21117.",
         "help_ip_ranges": "IP addresses or ranges, one per row, for example 192.168.1.0/24.",
-        "help_auto_update": "NeoDesk Desktop and installed NeoDesk Companions on Windows install updates by themselves.",
+        "help_auto_update": "NeoDesk Desktop and installed NeoDesk Companions on Windows and macOS install updates by themselves.",
         "switch_on": "On",
         "switch_off": "Off",
         "no_rule_word": "no rule",

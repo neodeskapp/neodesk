@@ -1,12 +1,11 @@
 {
- "id": "generator/install-before-terms-repo",
+ "id": "generator/install-local-without-embedded",
  "request": {
   "method": "POST",
-  "path": "/api/generator/module/install",
-  "body": {
-   "repo": "  example/repo ",
-   "tag": "v1"
-  }
+  "path": "/api/generator/module/install-local",
+  "notes": [
+   "multipart form: version, archive (file templates.tar.gz, 19 bytes)"
+  ]
  },
  "recordings": 2,
  "answers": [
@@ -81,7 +80,7 @@
     "global_admin",
     "admin"
    ],
-   "status": 400,
+   "status": 409,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -105,8 +104,8 @@
    "body": {
     "kind": "json",
     "json": {
-     "code": "terms_not_accepted",
-     "error": "Accept AGPL terms before installing the module",
+     "code": "embedded_builds_required",
+     "error": "Branded Companions are built only in embedded mode (NEODESK_CLIENT_GENERATOR_MODE=embedded). Without it, give computers the NeoDesk Companion from Devices › Add computers.",
      "success": false
     }
    }

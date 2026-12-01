@@ -191,14 +191,17 @@ type pendingAnswer struct {
 
 // download answers GET /api/d/{publicId}/download/{platform}/{arch}/{format}
 // with the installer as an attachment, and counts the download. Without
-// a ready build it is 503 build_pending.
+// a ready build it is 503 build_pending. An installer this console can't
+// build is 404 like an unknown bundle: without embedded mode that is
+// every one, so the builds of the old download mode, whose custom.txt no
+// client accepts, are not handed out.
 func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 	row, err := h.liveBundle(r)
 	if err != nil {
 		h.failBare(w, r, "download", err)
 		return
 	}
-	if row == nil {
+	if row == nil || !h.availableKeys()[r.PathValue("platform")+"/"+r.PathValue("arch")+"/"+r.PathValue("format")] {
 		h.notFoundBare(w, r)
 		return
 	}
