@@ -262,7 +262,7 @@ func (s *Server) serve(ctx context.Context, port int, label string, h http.Handl
 			limits = *s.net.limits
 		}
 		srv.IdleTimeout = limits.idle
-		srv.Handler = limits.deadlines.Wrap(h)
+		srv.Handler = keepAliveHint(limits.idle, limits.deadlines.Wrap(h))
 		// A path with a broken percent escape gets the console's 400, not
 		// net/http's own
 		ln = listen.BrokenEscapes(ln, s.brokenEscape(), srv.ReadHeaderTimeout)
@@ -274,6 +274,27 @@ func (s *Server) serve(ctx context.Context, port int, label string, h http.Handl
 		}
 	}()
 	return bound, nil
+}
+
+// keepAliveHint tells clients how long an idle connection stays open,
+// with "Keep-Alive: timeout=5" as Node sent it. Node's HTTP client, and
+// others that read the hint, then stop using an idle connection a second
+// before the server closes it. Without the hint they keep it as long as
+// the server does, and a request sent just as the server closes the
+// connection fails with ECONNRESET ("socket hang up"). An idle time below
+// two seconds gets no hint: Node would read "timeout=1" as no limit.
+func keepAliveHint(idle time.Duration, h http.Handler) http.Handler {
+	secs := int(idle / time.Second)
+	if secs < 2 {
+		return h
+	}
+	value := "timeout=" + strconv.Itoa(secs)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.ProtoAtLeast(1, 1) && !r.Close && r.Header.Get("Upgrade") == "" {
+			w.Header().Set("Keep-Alive", value)
+		}
+		h.ServeHTTP(w, r)
+	})
 }
 
 // closeListeners closes every listener and gives open requests ten
