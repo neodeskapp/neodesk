@@ -577,7 +577,7 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 	s.db.SetConfig("branding_revision", revision)
 
 	if s.auditLog != nil {
-		s.auditLog.Log("branding_updated", s.eventActor(r), getUsernameFromCtx(r), nil)
+		s.auditLog.Log("branding_updated", s.eventActor(r), "branding", nil)
 	}
 
 	// The answer is what is stored now, which is what the editor shows
