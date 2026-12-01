@@ -33,7 +33,7 @@ func (s *Server) handleListOrgPeerCredentials(w http.ResponseWriter, r *http.Req
 func (s *Server) handleSetOrgPeerCredential(w http.ResponseWriter, r *http.Request) {
 	orgID := r.PathValue("id")
 	peerID := strings.TrimSpace(r.PathValue("peerId"))
-	username := getUsernameFromCtx(r)
+	username := actorFromCtx(r)
 
 	if !peerIDRegexp.MatchString(peerID) {
 		http.Error(w, `{"error":"invalid peer id"}`, http.StatusBadRequest)
@@ -96,7 +96,7 @@ func (s *Server) handleSetOrgPeerCredential(w http.ResponseWriter, r *http.Reque
 func (s *Server) handleClearOrgPeerCredential(w http.ResponseWriter, r *http.Request) {
 	orgID := r.PathValue("id")
 	peerID := strings.TrimSpace(r.PathValue("peerId"))
-	username := getUsernameFromCtx(r)
+	username := actorFromCtx(r)
 	if !peerIDRegexp.MatchString(peerID) {
 		http.Error(w, `{"error":"invalid peer id"}`, http.StatusBadRequest)
 		return

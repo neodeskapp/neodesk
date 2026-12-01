@@ -135,7 +135,7 @@ func (s *Server) handleCreateRemoteTarget(w http.ResponseWriter, r *http.Request
 		TLSMode:         body.TLSMode,
 		CertFingerprint: body.CertFingerprint,
 		Enabled:         enabled,
-		CreatedBy:       getUsernameFromCtx(r),
+		CreatedBy:       actorFromCtx(r),
 	}
 	if err := s.db.CreateRemoteTarget(target); err != nil {
 		writeInternalError(w, err, "CreateRemoteTarget")
@@ -317,7 +317,7 @@ func (s *Server) handleSetRemoteTargetCredentials(w http.ResponseWriter, r *http
 	}
 	if s.auditLog != nil {
 		s.auditLog.Log(audit.Action("remote_target_credential_set"), s.eventActor(r), target.ID,
-			map[string]string{"actor": getUsernameFromCtx(r)})
+			map[string]string{"actor": actorFromCtx(r)})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status": "ok", "username": target.Username, "password_set": true,
@@ -344,7 +344,7 @@ func (s *Server) handleClearRemoteTargetCredentials(w http.ResponseWriter, r *ht
 	}
 	if s.auditLog != nil {
 		s.auditLog.Log(audit.Action("remote_target_credential_cleared"), s.eventActor(r), target.ID,
-			map[string]string{"actor": getUsernameFromCtx(r)})
+			map[string]string{"actor": actorFromCtx(r)})
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "credential_mode": "prompt"})
 }
@@ -378,7 +378,7 @@ func (s *Server) handleAcceptRemoteTargetCertificate(w http.ResponseWriter, r *h
 	}
 	if s.auditLog != nil {
 		s.auditLog.Log(audit.Action("remote_target_certificate_trusted"), s.eventActor(r), target.ID,
-			map[string]string{"actor": getUsernameFromCtx(r), "fingerprint": body.Fingerprint})
+			map[string]string{"actor": actorFromCtx(r), "fingerprint": body.Fingerprint})
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "fingerprint": body.Fingerprint})
 }

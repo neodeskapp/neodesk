@@ -492,7 +492,7 @@ func (s *Server) handleCDAPDelegateRevoke(w http.ResponseWriter, r *http.Request
 	}
 
 	if s.auditLog != nil {
-		s.auditLog.Log("cdap_delegation_revoked", s.eventActor(r), getUsernameFromCtx(r), map[string]string{
+		s.auditLog.Log("cdap_delegation_revoked", s.eventActor(r), id, map[string]string{
 			"delegation_id": id,
 		})
 	}

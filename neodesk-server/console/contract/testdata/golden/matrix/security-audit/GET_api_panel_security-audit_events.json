@@ -116,7 +116,15 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[0].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[10].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[10].target",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
@@ -124,11 +132,23 @@
      "pattern": "^[9aA+/_=-]+$"
     },
     {
+     "path": "events[1].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[2].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[2].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[3].details.org_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[3].target",
      "pattern": "^[9aA+/_=-]+$"
     },
     {
@@ -136,24 +156,48 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[4].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[5].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[5].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[6].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[6].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[7].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[7].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[8].details.org_id",
      "pattern": "^[9aA+/_=-]+$"
     },
     {
+     "path": "events[8].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[9].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[9].target",
+     "pattern": "^[9aA+/_=-]+$"
     }
    ],
    "body": {
@@ -169,7 +213,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -179,7 +223,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -189,7 +233,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -200,7 +244,7 @@
         "role": "user",
         "user_id": "4"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -210,7 +254,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -220,7 +264,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -230,7 +274,7 @@
         "category": "security",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -240,7 +284,7 @@
         "category": "features",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -250,7 +294,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -261,7 +305,7 @@
         "role": "user",
         "user_id": "3"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -272,7 +316,7 @@
         "role": "user",
         "user_id": "2"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -594,19 +638,39 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[10].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[11].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[11].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[12].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[12].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[13].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[13].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[3].details.org_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[3].target",
      "pattern": "^[9aA+/_=-]+$"
     },
     {
@@ -614,24 +678,48 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[4].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[5].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[5].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[6].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[6].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[7].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[7].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[8].details.org_id",
      "pattern": "^[9aA+/_=-]+$"
     },
     {
+     "path": "events[8].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[9].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[9].target",
+     "pattern": "^[9aA+/_=-]+$"
     }
    ],
    "body": {
@@ -655,7 +743,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -664,7 +752,7 @@
       {
        "action": "branding_updated",
        "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
+       "target": "branding",
        "timestamp": "<volatile>"
       },
       {
@@ -674,7 +762,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -684,7 +772,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -694,7 +782,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -705,7 +793,7 @@
         "role": "user",
         "user_id": "4"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -715,7 +803,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -725,7 +813,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -735,7 +823,7 @@
         "category": "security",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -745,7 +833,7 @@
         "category": "features",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -755,7 +843,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -766,7 +854,7 @@
         "role": "user",
         "user_id": "3"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -777,7 +865,7 @@
         "role": "user",
         "user_id": "2"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1095,24 +1183,48 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[10].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[11].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[11].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[12].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[12].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[13].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[13].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[14].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[14].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[15].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[15].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[2].details.id",
@@ -1123,20 +1235,40 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[5].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[6].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[6].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[7].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[7].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[8].details.org_id",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[8].target",
      "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[9].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[9].target",
+     "pattern": "^[9aA+/_=-]+$"
     }
    ],
    "body": {
@@ -1172,7 +1304,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1181,7 +1313,7 @@
       {
        "action": "branding_updated",
        "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
+       "target": "branding",
        "timestamp": "<volatile>"
       },
       {
@@ -1191,7 +1323,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1201,7 +1333,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1211,7 +1343,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1222,7 +1354,7 @@
         "role": "user",
         "user_id": "4"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1232,7 +1364,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1242,7 +1374,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1252,7 +1384,7 @@
         "category": "security",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1262,7 +1394,7 @@
         "category": "features",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1272,7 +1404,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1283,7 +1415,7 @@
         "role": "user",
         "user_id": "3"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1294,7 +1426,7 @@
         "role": "user",
         "user_id": "2"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1612,44 +1744,88 @@
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[10].target",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
      "path": "events[11].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[11].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[12].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[12].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[13].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[13].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[14].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[14].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[15].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[15].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[16].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[16].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[17].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[17].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[18].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[18].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[19].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
     },
     {
+     "path": "events[19].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
      "path": "events[20].details.org_id",
      "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[20].target",
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[2].details.id",
@@ -1693,7 +1869,7 @@
        "actor": "e2e_super_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_super_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1702,7 +1878,7 @@
       {
        "action": "branding_updated",
        "actor": "e2e_super_admin",
-       "target": "apikey:console-bridge",
+       "target": "branding",
        "timestamp": "<volatile>"
       },
       {
@@ -1732,7 +1908,7 @@
        "actor": "e2e_global_admin",
        "details": {
         "action": "clear",
-        "actor": "apikey:console-bridge",
+        "actor": "e2e_global_admin",
         "org_id": "999999999"
        },
        "target": "999999999",
@@ -1741,7 +1917,7 @@
       {
        "action": "branding_updated",
        "actor": "e2e_global_admin",
-       "target": "apikey:console-bridge",
+       "target": "branding",
        "timestamp": "<volatile>"
       },
       {
@@ -1751,7 +1927,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1761,7 +1937,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1771,7 +1947,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1782,7 +1958,7 @@
         "role": "user",
         "user_id": "4"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1792,7 +1968,7 @@
         "category": "update",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1802,7 +1978,7 @@
         "category": "network",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1812,7 +1988,7 @@
         "category": "security",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1822,7 +1998,7 @@
         "category": "features",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1832,7 +2008,7 @@
         "category": "connection",
         "org_id": "<volatile>"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1843,7 +2019,7 @@
         "role": "user",
         "user_id": "3"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
@@ -1854,7 +2030,7 @@
         "role": "user",
         "user_id": "2"
        },
-       "target": "apikey:console-bridge",
+       "target": "<volatile>",
        "timestamp": "<volatile>"
       },
       {

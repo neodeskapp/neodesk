@@ -577,7 +577,7 @@ func (s *Server) handleSaveBranding(w http.ResponseWriter, r *http.Request) {
 	s.db.SetConfig("branding_revision", revision)
 
 	if s.auditLog != nil {
-		s.auditLog.Log("branding_updated", s.eventActor(r), getUsernameFromCtx(r), nil)
+		s.auditLog.Log("branding_updated", s.eventActor(r), "branding", nil)
 	}
 
 	// The answer is what is stored now, which is what the editor shows
@@ -1690,7 +1690,7 @@ func (s *Server) handleApproveDevice(w http.ResponseWriter, r *http.Request) {
 	s.db.DeleteConfig(rejectedDevicePrefix + deviceID)
 	s.noteTokenAdmission(tokenOf(r), deviceID, admittedByApproval)
 
-	actor := getUsernameFromCtx(r)
+	actor := actorFromCtx(r)
 	s.storeEnrollmentDecision(enrollmentDecision{
 		DeviceID:   deviceID,
 		UUID:       pending.UUID,
@@ -1824,7 +1824,7 @@ func (s *Server) handleRejectDevice(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	actor := getUsernameFromCtx(r)
+	actor := actorFromCtx(r)
 	s.storeEnrollmentDecision(enrollmentDecision{
 		DeviceID:   deviceID,
 		UUID:       pending.UUID,
