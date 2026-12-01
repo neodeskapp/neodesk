@@ -1,6 +1,7 @@
 package tickets_test
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -90,6 +91,23 @@ var _ = ticketFixes.Add("TK2", map[string]replay.Fix{
 })
 
 // DV5: the title and the description of a device's ticket are text.
+// A computer's title over the console's 200 characters is cut there with
+// "…" instead of stored whole. Node's row is written back afterwards, so
+// the later steps that read the rows compare with what Node stored.
+var longComputerTitle = strings.Repeat("x", 300)
+
+var _ = deviceFixes.Add("sweep: computer title limit", map[string]replay.Fix{
+	` POST /api/tickets/nd {"title":"` + longComputerTitle + `"}`: {Status: 201, Has: []string{`"success":true`},
+		After: func(t *testing.T, w *replay.World, step replay.Step) {
+			cut := strings.Repeat("x", 199) + "…"
+			var n int
+			if err := w.DB.QueryRow(context.Background(), "SELECT COUNT(*) FROM tickets WHERE title = ?", cut).Scan(&n); err != nil || n != 1 {
+				t.Errorf("tickets with the cut title: %d %v, want 1", n, err)
+			}
+			w.Exec("UPDATE tickets SET title = ? WHERE title = ?", []any{longComputerTitle, cut})
+		}},
+})
+
 var _ = deviceFixes.Add("DV5", map[string]replay.Fix{
 	` POST /api/tickets/nd {"title":5}`:     {Status: 400, Answer: titleRequired},
 	` POST /api/tickets/nd {"title":true}`:  {Status: 400, Answer: titleRequired},
