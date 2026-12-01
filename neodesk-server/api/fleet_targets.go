@@ -140,6 +140,10 @@ type fleetTargetOptions struct {
 	// allowEmpty answers a text whose groups have no devices (yet) with
 	// no devices instead of refusing it.
 	allowEmpty bool
+	// org keeps only the devices of this organization, as a caller held
+	// to it would see them: a run of an organization's task without a
+	// request (its schedule) reaches no device of another one.
+	org string
 }
 
 // handleResolveFleetTargets answers POST /api/fleet/targets/resolve with
@@ -298,6 +302,10 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 			}
 			continue
 		}
+		org, _ := s.db.GetDeviceOrgID(p.id)
+		if opt.org != "" && org != opt.org {
+			continue
+		}
 		if !opt.keepCompanions && s.isCompanion(p.id) {
 			if p.explicit {
 				restricted = append(restricted, p.id)
@@ -307,7 +315,6 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 			continue
 		}
 		out.Devices = append(out.Devices, p.id)
-		org, _ := s.db.GetDeviceOrgID(p.id)
 		out.Orgs[org] = true
 	}
 	if len(unknown) > 0 {
