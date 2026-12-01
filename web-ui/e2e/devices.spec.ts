@@ -169,6 +169,51 @@ test.describe('device password', () => {
 	});
 });
 
+test.describe('long device names', () => {
+	test.use({ role: 'admin' });
+
+	test('the Saved toast after a rename breaks a long name inside the toast', async ({ page }) => {
+		await page.goto(`${UI}/devices`);
+		const { deviceId } = await context(page);
+		const rename = (name: string) =>
+			page.evaluate(
+				async ({ id, name }) => {
+					const boot = await (await fetch('/api/console/bootstrap', { credentials: 'same-origin' })).json();
+					const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, {
+						method: 'PATCH',
+						credentials: 'same-origin',
+						headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': boot.csrfToken },
+						body: JSON.stringify({ display_name: name })
+					});
+					return r.status;
+				},
+				{ id: deviceId, name }
+			);
+		const before = await page.evaluate(async (id) => {
+			const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+			return String((await r.json()).data?.display_name ?? '');
+		}, deviceId);
+		try {
+			await page.goto(`${UI}/devices?open=${deviceId}`);
+			const panel = page.getByRole('dialog');
+			await expect(panel.getByRole('tablist')).toBeVisible();
+			await panel.getByRole('button', { name: 'Edit', exact: true }).click();
+			await panel.getByLabel('Display name').fill('Ä'.repeat(40) + 'x'.repeat(80));
+			await panel.getByRole('button', { name: 'Save', exact: true }).click();
+			const toast = page.locator('.toast.success').filter({ hasText: 'Saved' });
+			await expect(toast).toBeVisible();
+			const box = await toast.boundingBox();
+			const title = await toast.locator('.toast-title').boundingBox();
+			const overflow = await toast.locator('.toast-title').evaluate((el) => el.scrollWidth - el.clientWidth);
+			expect(box && title).toBeTruthy();
+			expect(title!.x + title!.width).toBeLessThanOrEqual(box!.x + box!.width);
+			expect(overflow).toBeLessThanOrEqual(0);
+		} finally {
+			expect(await rename(before)).toBe(200);
+		}
+	});
+});
+
 test.describe('devices links', () => {
 	test.use({ role: 'operator' });
 

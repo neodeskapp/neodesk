@@ -42,6 +42,8 @@ type tfaSession struct {
 	clientUUID string
 	clientIP   string
 	createdAt  time.Time
+	// wrongCodes counts the wrong codes given for this session so far.
+	wrongCodes int
 }
 
 type clientHeartbeatRequest struct {
@@ -101,8 +103,9 @@ func classifyNeoDeskDevice(productSKU, connMode string) string {
 
 // tfaSessionStore holds the pending 2FA sessions in a KV (SetSharedKV), so
 // the second step can land on another instance than the first. A session
-// lives 5 minutes and is taken once. Each instance keeps at most 1000 of
-// its own at a time.
+// lives 5 minutes and is taken once; a wrong code puts it back, up to
+// tfaMaxWrongCodes times, so the person can type the code again as in the
+// web console. Each instance keeps at most 1000 of its own at a time.
 type tfaSessionStore struct {
 	kvHolder
 	cap *cluster.LocalCap
@@ -110,6 +113,10 @@ type tfaSessionStore struct {
 
 // tfaSessionLifetime is how long a pending 2FA session lives.
 const tfaSessionLifetime = 5 * time.Minute
+
+// tfaMaxWrongCodes is how many wrong codes a pending 2FA session takes
+// before it ends and the person signs in again.
+const tfaMaxWrongCodes = 5
 
 // tfaStored is a tfaSession as the KV holds it.
 type tfaStored struct {
@@ -120,6 +127,7 @@ type tfaStored struct {
 	ClientUUID string    `json:"client_uuid"`
 	ClientIP   string    `json:"client_ip"`
 	CreatedAt  time.Time `json:"created_at"`
+	WrongCodes int       `json:"wrong_codes,omitempty"`
 }
 
 func newTFASessionStore() *tfaSessionStore {
@@ -130,16 +138,17 @@ func tfaKey(secret string) string { return "tfa:" + secret }
 
 func (s *tfaSessionStore) put(secret string, sess *tfaSession) {
 	now := time.Now()
-	if !s.cap.Add(secret, now, sess.createdAt.Add(tfaSessionLifetime)) {
+	expires := sess.createdAt.Add(tfaSessionLifetime)
+	if !expires.After(now) || !s.cap.Add(secret, now, expires) {
 		return
 	}
 	raw, err := json.Marshal(tfaStored{
 		Username: sess.username, Role: sess.role, UserID: sess.userID,
 		ClientID: sess.clientID, ClientUUID: sess.clientUUID, ClientIP: sess.clientIP,
-		CreatedAt: sess.createdAt,
+		CreatedAt: sess.createdAt, WrongCodes: sess.wrongCodes,
 	})
 	if err == nil {
-		err = s.kv().Set(context.Background(), tfaKey(secret), string(raw), tfaSessionLifetime)
+		err = s.kv().Set(context.Background(), tfaKey(secret), string(raw), expires.Sub(now))
 	}
 	if err != nil {
 		s.cap.Remove(secret)
@@ -167,7 +176,16 @@ func (s *tfaSessionStore) take(secret string) *tfaSession {
 	return &tfaSession{
 		username: st.Username, role: st.Role, userID: st.UserID,
 		clientID: st.ClientID, clientUUID: st.ClientUUID, clientIP: st.ClientIP,
-		createdAt: st.CreatedAt,
+		createdAt: st.CreatedAt, wrongCodes: st.WrongCodes,
+	}
+}
+
+// wrongCode puts a session back after a wrong code, for the person to
+// try again, until it has taken tfaMaxWrongCodes of them.
+func (s *tfaSessionStore) wrongCode(secret string, sess *tfaSession) {
+	sess.wrongCodes++
+	if sess.wrongCodes < tfaMaxWrongCodes {
+		s.put(secret, sess)
 	}
 }
 
@@ -368,6 +386,7 @@ func (s *Server) handleClientTFAVerify(w http.ResponseWriter, clientIP, totpCode
 
 	// Validate TOTP code length (6 digits)
 	if len(totpCode) != 6 {
+		s.clientTFASessions.wrongCode(secret, sess)
 		s.twoFactorFailed(nil)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid verification code"})
 		return
@@ -388,6 +407,7 @@ func (s *Server) handleClientTFAVerify(w http.ResponseWriter, clientIP, totpCode
 			s.auditLog.Log(audit.ActionAuthLoginFailed, clientIP, sess.username,
 				map[string]string{"reason": "invalid_totp", "client_id": sess.clientID})
 		}
+		s.clientTFASessions.wrongCode(secret, sess)
 		s.twoFactorFailed(nil)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Invalid verification code"})
 		return

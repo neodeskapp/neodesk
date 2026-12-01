@@ -111,6 +111,7 @@
 	}
 	.toast-title {
 		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
 	.toast-message {
 		color: var(--text);
