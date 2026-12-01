@@ -41,6 +41,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			h.log.Warn("[org] default device group create failed:", jsbind.Message(err))
 		}
+		h.audit(r, "org_created", "Organization "+orgLabel(o, jsreq.String(o.Get("id")))+" created")
 	}
 	goapipath.WriteJSON(w, r, resp.Status, org)
 }
@@ -55,6 +56,8 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 		invalid(w, r, err)
 		return
 	}
+	// The name for the audit entry, while the organization is there
+	name := h.named(r)
 	resp, err := h.api.Request(r.Context(), http.MethodDelete, target)
 	if err != nil {
 		status, data := goapipath.FailureOf(err, unreachable)
@@ -66,6 +69,7 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 			h.log.Warn("[org] clearing the team of the organization's device groups failed:", jsbind.Message(err))
 		}
 	}
+	h.audit(r, "org_deleted", "Organization "+name+" deleted")
 	goapipath.WriteJSON(w, r, resp.Status, resp.Data())
 }
 
@@ -123,7 +127,9 @@ func (h *handlers) removeMember(w http.ResponseWriter, r *http.Request) {
 		invalid(w, r, err)
 		return
 	}
-	h.proxy(w, r, http.MethodDelete, org+"/members/"+segment, false)
+	if _, ok := h.write(w, r, http.MethodDelete, org+"/members/"+segment, false); ok {
+		h.audit(r, "org_user_unlinked", "Organization "+h.named(r)+": account "+member+" removed")
+	}
 }
 
 // linked is the answer of GET /api/panel/org/{id}/device-groups.
