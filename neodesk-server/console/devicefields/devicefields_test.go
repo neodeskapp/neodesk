@@ -317,6 +317,9 @@ func TestDefinitionRules(t *testing.T) {
 			_, err := s.Create(ctx, tc.in)
 			if r := devicefields.IsRefusal(err); r == nil || r.Code != tc.code {
 				t.Errorf("%s: %v", tc.code, err)
+			} else if tc.code == "key_taken" && r.Key != "customer" {
+				// the message names the key: "Another field already has the key {key}."
+				t.Errorf("key_taken names the key %q, want customer", r.Key)
 			}
 		}
 		for i := 1; i < devicefields.MaxFields; i++ {
