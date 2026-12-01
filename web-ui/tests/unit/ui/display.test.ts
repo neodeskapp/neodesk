@@ -131,7 +131,7 @@ describe('Time', () => {
 		const { container } = render(Time, { value: '2026-11-08 12:00:00' });
 		const time = container.querySelector('time')!;
 		expect(time).toHaveAttribute('datetime', '2026-11-08T12:00:00.000Z');
-		expect(time.firstChild?.textContent).toBe('3h ago');
+		expect(time.firstChild?.textContent).toBe('3 hours ago');
 		const full = time.getAttribute('title')!;
 		expect(full).toMatch(/2026/);
 		expect(time.querySelector('.sr-only')?.textContent).toBe(` (${full})`);
@@ -165,7 +165,7 @@ describe('Time', () => {
 		expect(time()).toBe('just now');
 		vi.advanceTimersByTime(61_000);
 		flushSync();
-		expect(time()).toBe('1m ago');
+		expect(time()).toBe('1 minute ago');
 	});
 	test('the clock pauses while the tab is hidden', () => {
 		vi.useFakeTimers({ now: NOW });
@@ -178,7 +178,7 @@ describe('Time', () => {
 		hidden.mockReturnValue(false);
 		document.dispatchEvent(new Event('visibilitychange'));
 		flushSync();
-		expect(time()).toBe('3m ago');
+		expect(time()).toBe('3 minutes ago');
 	});
 });
 
