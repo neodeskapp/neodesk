@@ -342,6 +342,19 @@
    "route": "GET /api/portal/installers"
   },
   {
+   "name": "companion auto-import",
+   "summary": "Show whether new NeoDesk Companion releases are imported automatically, and which versions Companions run.",
+   "route": "GET /api/companion-releases/auto-import",
+   "permission": "enrollment.manage"
+  },
+  {
+   "name": "companion auto-import-set",
+   "summary": "Pause or resume the automatic import of NeoDesk Companion releases.",
+   "route": "PUT /api/companion-releases/auto-import",
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "enrollment.manage"
+  },
+  {
    "name": "companion release-signing",
    "summary": "Show whether NeoDesk Companion releases are signed and checked.",
    "route": "GET /api/companion-releases/signing-status",

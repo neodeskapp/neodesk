@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/chat"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/clientbranding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/commercialization"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/companionupdate"
 	consoleroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/console"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/crossplatform"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/dashboard"
@@ -85,6 +86,7 @@ var (
 	}
 	clientAPISharedRoutes = []func(d *kit.Deps){
 		registration.ClientAPI, // routes/registration.routes.js at /api/nd (server.js startRustDeskApiServer)
+		companionupdate.ClientAPI,
 	}
 )
 

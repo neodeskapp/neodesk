@@ -10,6 +10,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -75,7 +76,71 @@ func (h *handlers) syncRelease(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = h.d.LogAction(r, "generic_agent_release_imported", "Imported NeoDesk Companion release "+imported.Tag)
+	h.releases.RecordImport(imported.Tag)
+	if h.d.CompanionUpdates != nil {
+		// Embedded profiles get their builds at the new tag, as after an
+		// automatic import
+		go h.d.CompanionUpdates.Rebuild(context.WithoutCancel(r.Context()), imported.Tag)
+	}
 	kit.JSON(w, r, http.StatusCreated, syncAnswer{Success: true, Tag: imported.Tag, Manifest: imported.Manifest})
+}
+
+type autoImportAnswer struct {
+	Success bool `json:"success"`
+	companionreleases.AutoImportState
+	// IntervalHours is how often the automatic import looks.
+	IntervalHours int `json:"interval_hours"`
+	// Offered is the release installed Companions update to: the newest
+	// one imported with its signed manifest, null for none.
+	Offered any `json:"offered"`
+	// Versions counts the Companions seen in the last 90 days by kind and
+	// version.
+	Versions []companionupdates.VersionCount `json:"versions"`
+}
+
+func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) autoImportAnswer {
+	answer := autoImportAnswer{Success: true, AutoImportState: state,
+		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{}}
+	if signed, ok := h.releases.LatestSigned(); ok {
+		answer.Offered = signed.Tag
+	}
+	if h.d.CompanionUpdates != nil {
+		answer.Versions = h.d.CompanionUpdates.Versions()
+	}
+	return answer
+}
+
+// autoImport answers GET /api/companion-releases/auto-import: whether the
+// automatic import runs, what it did last, the release Companions update
+// to and how many Companions run which version.
+func (h *handlers) autoImport(w http.ResponseWriter, r *http.Request) {
+	kit.JSON(w, r, http.StatusOK, h.autoImportAnswer(h.releases.AutoImport()))
+}
+
+// setAutoImport answers PUT /api/companion-releases/auto-import {paused}:
+// it pauses or resumes the automatic import. Importing by hand works
+// either way.
+func (h *handlers) setAutoImport(w http.ResponseWriter, r *http.Request) {
+	paused, ok := field(r, "paused").(bool)
+	if !ok {
+		fail(w, r, http.StatusBadRequest, "paused must be true or false")
+		return
+	}
+	user := ""
+	if u := kit.User(r); u != nil {
+		user = u.Username
+	}
+	state, err := h.releases.SetPaused(paused, user)
+	if err != nil {
+		h.d.WebUI.ServerError(w, r, err, http.StatusInternalServerError)
+		return
+	}
+	if paused {
+		_ = h.d.LogAction(r, "companion_auto_import_paused", "Paused the automatic import of NeoDesk Companion releases")
+	} else {
+		_ = h.d.LogAction(r, "companion_auto_import_resumed", "Resumed the automatic import of NeoDesk Companion releases")
+	}
+	kit.JSON(w, r, http.StatusOK, h.autoImportAnswer(state))
 }
 
 var reDeviceID = regexp.MustCompile(`^[A-Za-z0-9_.:-]{3,128}$`)
