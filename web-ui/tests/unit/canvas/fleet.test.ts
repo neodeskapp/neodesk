@@ -133,9 +133,9 @@ describe('tasks', () => {
 			'fetch',
 			vi.fn(async () => reply(200, { tasks: [{ id: 4, status: 'failed', counts: { unsupported: 1 } }] }))
 		);
-		const [one] = await listTasks('');
-		expect(one.counts).toEqual({ unsupported: 1 });
-		expect(canRetry(one)).toBe(false);
+		const list = await listTasks('');
+		expect(list[0]?.counts).toEqual({ unsupported: 1 });
+		expect(list.map(canRetry)).toEqual([false]);
 	});
 
 	test('retries and time limit: empty or invalid become 0 and 300', () => {
