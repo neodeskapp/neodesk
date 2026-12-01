@@ -10,7 +10,9 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -40,6 +42,13 @@ type auditEntry struct {
 
 func newInboxWorld(t *testing.T, db *store.DB) *inboxWorld {
 	t.Helper()
+	return newInboxWorldWith(t, db, nil)
+}
+
+// newInboxWorldWith is newInboxWorld with api as the API server (nil for
+// none) and the audit log on the test database.
+func newInboxWorldWith(t *testing.T, db *store.DB, api http.Handler) *inboxWorld {
+	t.Helper()
 	ctx := context.Background()
 	if err := chatstore.Ensure(ctx, db); err != nil {
 		t.Fatal(err)
@@ -55,6 +64,9 @@ func newInboxWorld(t *testing.T, db *store.DB) *inboxWorld {
 			w.auditLog = append(w.auditLog, auditEntry{by: by, action: action, details: details})
 		}})
 	d := &kit.Deps{Router: kit.NewRouter(), Store: db, Chat: st}
+	if api != nil {
+		d.GoAPI, d.Audit = goapi.New(api), auditlog.New(db)
+	}
 	registerInbox(d, hub).user = testUser
 	handler := middleware.Bodies(middleware.BodyOptions{})(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		r = kit.Begin(r, httpx.TrustProxy{}, nil)
@@ -145,6 +157,41 @@ func TestTeamListShowsOldMessagesToAdmins(t *testing.T) {
 		}
 		if status, _ := w.get("admin", "/api/chat/conversations/old:operator:ghost"); status != 200 {
 			t.Errorf("admin opening the old messages: %d", status)
+		}
+	})
+}
+
+// TestClosingResolvesHelpRequestsInTheAuditLog: Close with "resolve the
+// help request" resolves the computer's open request through the API
+// server and writes the same audit entry as Mark resolved on the Help
+// requests page, so the log and that page name who resolved it.
+func TestClosingResolvesHelpRequestsInTheAuditLog(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		var resolved []string
+		api := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			rw.Header().Set("Content-Type", "application/json")
+			switch {
+			case r.Method == "GET" && r.URL.Path == "/api/help/requests" && r.URL.Query().Get("status") == "pending":
+				_, _ = rw.Write([]byte(`{"requests":[{"id":7,"device_id":"dev1","status":"pending"}]}`))
+			case r.Method == "GET" && r.URL.Path == "/api/help/requests":
+				_, _ = rw.Write([]byte(`{"requests":[]}`))
+			case r.Method == "POST" && r.URL.Path == "/api/help/requests/7/resolve":
+				resolved = append(resolved, r.URL.Path)
+				_, _ = rw.Write([]byte(`{"id":7,"status":"resolved"}`))
+			default:
+				http.NotFound(rw, r)
+			}
+		})
+		w := newInboxWorldWith(t, db, api)
+		status, out := w.send("anna", "POST", "/api/chat/conversations/dev1/close", `{"note":"","resolve_help_request":true}`)
+		if status != 200 || out["help_requests_resolved"] != float64(1) || len(resolved) != 1 {
+			t.Fatalf("close: %d %v, resolved %v", status, out, resolved)
+		}
+		var by int64
+		var details string
+		err := db.QueryRow(context.Background(), `SELECT user_id, details FROM audit_log WHERE action = 'help_request_resolved'`).Scan(&by, &details)
+		if err != nil || by != scopeAccounts["anna"].ID || details != "Help request 7 resolved" {
+			t.Errorf("audit entry: %d %q (%v)", by, details, err)
 		}
 	})
 }

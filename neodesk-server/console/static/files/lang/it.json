@@ -2473,6 +2473,8 @@
     "action_guest_session_opened": "Sessione ospite aperta",
     "action_help_request_created": "Richiesta di aiuto creata",
     "action_help_request_updated": "Richiesta di aiuto modificata",
+    "action_help_request_accepted": "Richiesta di aiuto accettata",
+    "action_help_request_resolved": "Richiesta di aiuto risolta",
     "action_invite_created": "Invito creato",
     "action_invite_redeemed": "Invito usato",
     "action_invite_revoked": "Invito revocato",

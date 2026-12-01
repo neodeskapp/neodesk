@@ -2481,6 +2481,8 @@
         "action_guest_session_opened": "Guest session opened",
         "action_help_request_created": "Help request created",
         "action_help_request_updated": "Help request changed",
+        "action_help_request_accepted": "Help request accepted",
+        "action_help_request_resolved": "Help request resolved",
         "action_invite_created": "Invitation created",
         "action_invite_redeemed": "Invitation used",
         "action_invite_revoked": "Invitation revoked",

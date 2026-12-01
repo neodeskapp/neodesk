@@ -2473,6 +2473,8 @@
     "action_guest_session_opened": "Relace hosta zahájena",
     "action_help_request_created": "Žádost o pomoc vytvořena",
     "action_help_request_updated": "Žádost o pomoc změněna",
+    "action_help_request_accepted": "Žádost o pomoc přijata",
+    "action_help_request_resolved": "Žádost o pomoc vyřešena",
     "action_invite_created": "Pozvánka vytvořena",
     "action_invite_redeemed": "Pozvánka použita",
     "action_invite_revoked": "Pozvánka odvolána",

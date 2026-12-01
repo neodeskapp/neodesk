@@ -2480,6 +2480,8 @@
     "action_guest_session_opened": "تم فتح جلسة ضيف",
     "action_help_request_created": "تم إنشاء طلب مساعدة",
     "action_help_request_updated": "تم تغيير طلب مساعدة",
+    "action_help_request_accepted": "تم قبول طلب مساعدة",
+    "action_help_request_resolved": "تم حل طلب مساعدة",
     "action_invite_created": "تم إنشاء دعوة",
     "action_invite_redeemed": "تم استخدام دعوة",
     "action_invite_revoked": "تم إبطال دعوة",
