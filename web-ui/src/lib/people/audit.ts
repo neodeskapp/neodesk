@@ -61,9 +61,12 @@ const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
 		)
 };
 
-/** "Device 900100019 banned", "Approved enrollment for device 900200005", "Banned 900100028 (...)" */
+/**
+ * "Device 900100019 banned", "Approved enrollment for device 900200005",
+ * "Banned 900100028 (...)", and the first of "devices 900100013, 900100014 assigned"
+ */
 const DEVICE_RE =
-	/\b(?:device|Device|Banned|Unbanned|Deleted|Restored|Connected to)\s+([A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)\b/;
+	/\b(?:devices?|Devices?|Banned|Unbanned|Deleted|Restored|Connected to)\s+([A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)\b/;
 
 export interface AuditEntry {
 	key: string;
