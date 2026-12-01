@@ -9,7 +9,7 @@
 import * as v from 'valibot';
 import { Bootstrap, saveLanguage, type NavSection, type PanelAccess } from '#lib/api/console.ts';
 import { ApiError, clientMessages, setCsrfToken, setViewingAs } from '#lib/api/client.ts';
-import { setStrings, t, has, savedLanguage, switchLanguage } from '#lib/i18n/i18n.svelte.ts';
+import { setStrings, savedLanguage, switchLanguage } from '#lib/i18n/i18n.svelte.ts';
 import { applyAccountA11y, leaveAccountA11y } from '#lib/shell/a11y.svelte.ts';
 import { PREF, writePref } from '#lib/util/storage.ts';
 
@@ -130,12 +130,6 @@ export function applyBootstrap(boot: Bootstrap): void {
 	applyAccountA11y(boot.user.accessibility);
 }
 
-/** Copy the client's own messages from the loaded strings */
-function localiseClientMessages(): void {
-	if (has('errors.no_permission')) clientMessages.permission = t('errors.no_permission');
-	if (has('errors.network')) clientMessages.network = t('errors.network');
-}
-
 interface BootWindow {
 	__ND_BOOT__?: {
 		lang: string;
@@ -199,7 +193,6 @@ export async function startSession(): Promise<void> {
 		b.lang.available
 	);
 	applyBootstrap(b);
-	localiseClientMessages();
 	session.ready = true;
 	restoreLanguage(b);
 }

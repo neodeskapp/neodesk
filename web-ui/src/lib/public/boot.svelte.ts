@@ -6,8 +6,7 @@
  * request on these paths).
  */
 
-import { clientMessages } from '#lib/api/client.ts';
-import { has, setStrings, t } from '#lib/i18n/i18n.svelte.ts';
+import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { initTheme } from '#lib/state/theme.svelte.ts';
 
 type Palette = Record<string, string> | null;
@@ -60,8 +59,6 @@ export async function startPublic(): Promise<void> {
 		publicPage.failed = true;
 		return;
 	}
-	if (has('errors.no_permission')) clientMessages.permission = t('errors.no_permission');
-	if (has('errors.network')) clientMessages.network = t('errors.network');
 	publicPage.ready = true;
 }
 
