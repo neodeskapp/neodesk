@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -36,6 +37,11 @@ func readUpload(w http.ResponseWriter, r *http.Request, field string, limit int6
 		if message == "" {
 			message = "Upload failed"
 		}
+		var wrongType *wrongPictureType
+		if errors.As(err, &wrongType) {
+			kit.Fail(w, r, http.StatusBadRequest, wrongType.text(r))
+			return nil, false
+		}
 		kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, message))
 		return nil, false
 	}
@@ -46,11 +52,28 @@ func readUpload(w http.ResponseWriter, r *http.Request, field string, limit int6
 	return up, true
 }
 
+// wrongPictureType refuses a picture whose type the setting does not
+// take. Its text names the types the setting takes, in the caller's
+// language; a console without the texts answers "Invalid file type".
+type wrongPictureType struct {
+	types []string
+}
+
+func (e *wrongPictureType) Error() string { return "Invalid file type" }
+
+func (e *wrongPictureType) text(r *http.Request) string {
+	const key = "settings.brand.picture_type"
+	if text := kit.T(r, key, kit.Vars("types", strings.Join(e.types, ", "))); text != key && text != "" {
+		return text
+	}
+	return e.Error()
+}
+
 // acceptImage is the filter of the background uploads: the
 // content type the client named must be a picture type.
 func acceptImage(file *middleware.UploadedFile) error {
 	if !branding.AcceptImageUpload(file.MIMEType) {
-		return errors.New("Invalid file type")
+		return &wrongPictureType{types: branding.ImageUploadTypeNames()}
 	}
 	return nil
 }
@@ -87,7 +110,7 @@ func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 	}
 	accept := func(file *middleware.UploadedFile) error {
 		if !branding.AcceptPicture(target, file.MIMEType) {
-			return errors.New("Invalid file type")
+			return &wrongPictureType{types: branding.PictureTypeNames(target)}
 		}
 		return nil
 	}
