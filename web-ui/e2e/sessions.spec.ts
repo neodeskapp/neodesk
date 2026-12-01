@@ -49,19 +49,20 @@ async function signedInBrowser(browser: Browser, baseURL: string, username: stri
 }
 
 /**
- * Open a console page and land on the sign-in page. The browser may have
- * left for it already (a request noticed the ended session first): a page
- * opened now is told the same reason, so the check never depends on which
- * request was first.
+ * Open a console page in a new tab of the browser and land on the sign-in
+ * page. The browser's open page may be leaving for it by itself right then
+ * (a request noticed the ended session first), and a navigation started on
+ * a page that is navigating already can hang in Chromium: CI waited 87 s
+ * for one (run 46557076008). A new tab has nothing under way and is told
+ * the same reason, so the check never depends on which request was first.
+ * The goto ends at the commit, before the tab's own move to the sign-in
+ * page can cut it short.
  */
-async function openAPage(p: Page): Promise<void> {
-	// The browser's own move to the sign-in page can cut this navigation short;
-	// Chromium reports that as an interruption or as net::ERR_ABORTED, Firefox
-	// as NS_BINDING_ABORTED
-	await p.goto(`${UI}/devices`).catch((e: unknown) => {
-		if (!/interrupted by another navigation|net::ERR_ABORTED|NS_BINDING_ABORTED/.test(String(e))) throw e;
-	});
+async function openAPage(context: BrowserContext): Promise<Page> {
+	const p = await context.newPage();
+	await p.goto(`${UI}/devices`, { waitUntil: 'commit' });
 	await p.waitForURL(/\/login\?/);
+	return p;
 }
 
 async function stillSignedIn(context: BrowserContext): Promise<boolean> {
@@ -120,9 +121,9 @@ test('one account on two browsers: both stay signed in, and each can be signed o
 
 		// The second browser goes to the sign-in page at its next page and is
 		// told why, also when a poll or a closed socket noticed first
-		await openAPage(second.page);
+		const secondAgain = await openAPage(second.context);
 		// The notice's text, without its tone icon
-		await expect(second.page.getByRole('status').locator('.notice-body')).toHaveText(
+		await expect(secondAgain.getByRole('status').locator('.notice-body')).toHaveText(
 			'You were signed out from another device. Please sign in again.'
 		);
 		expect(await stillSignedIn(second.context)).toBe(false);
@@ -137,8 +138,8 @@ test('one account on two browsers: both stay signed in, and each can be signed o
 		await page.getByRole('dialog').last().getByRole('button', { name: 'Sign out everywhere' }).click();
 		await expect(userSheet.getByText(`${username} is not signed in anywhere.`)).toBeVisible();
 
-		await openAPage(a);
-		await expect(a.getByRole('status').locator('.notice-body')).toHaveText(
+		const firstAgain = await openAPage(first.context);
+		await expect(firstAgain.getByRole('status').locator('.notice-body')).toHaveText(
 			'An administrator signed you out. Please sign in again.'
 		);
 	} finally {

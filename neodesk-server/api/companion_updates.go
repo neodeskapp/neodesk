@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"net/http"
 	"strings"
 )
 
@@ -92,4 +93,19 @@ func (s *Server) updatePolicyOptions(deviceID string) map[string]string {
 		out[optionUpdateChannel] = channel
 	}
 	return out
+}
+
+// companionUpdatePrefix is where the update files are, below the API.
+const companionUpdatePrefix = "/api/companion-update/"
+
+// SetCompanionUpdateFiles names the handler of the update files (the
+// console's), which the API port serves to every caller: a Companion
+// whose API address is this port takes its update from here. nil serves
+// none.
+func (s *Server) SetCompanionUpdateFiles(h http.Handler) {
+	if h == nil {
+		s.companionFiles.Store(nil)
+		return
+	}
+	s.companionFiles.Store(&h)
 }

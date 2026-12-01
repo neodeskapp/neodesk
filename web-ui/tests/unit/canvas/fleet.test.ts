@@ -14,6 +14,7 @@ import {
 } from '../../../src/lib/api/fleet.ts';
 import {
 	addressFor,
+	canRetry,
 	checkKey,
 	complianceSummary,
 	onceToInput,
@@ -117,6 +118,24 @@ describe('tasks', () => {
 			field: 'schedule',
 			key: 'fleet.schedule_required'
 		});
+	});
+
+	test('Retry only for a failed task with a device that failed or timed out', () => {
+		expect(canRetry(task({ status: 'failed', counts: { failed: 1, unsupported: 2 } }))).toBe(true);
+		expect(canRetry(task({ status: 'failed', counts: { timeout: 1, success: 3 } }))).toBe(true);
+		expect(canRetry(task({ status: 'failed', counts: { unsupported: 2, success: 1 } }))).toBe(false);
+		expect(canRetry(task({ status: 'success', counts: { success: 1 } }))).toBe(false);
+		expect(canRetry(task({ status: 'failed' }))).toBe(true);
+	});
+
+	test('the task list keeps the run counts', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => reply(200, { tasks: [{ id: 4, status: 'failed', counts: { unsupported: 1 } }] }))
+		);
+		const list = await listTasks('');
+		expect(list[0]?.counts).toEqual({ unsupported: 1 });
+		expect(list.map(canRetry)).toEqual([false]);
 	});
 
 	test('retries and time limit: empty or invalid become 0 and 300', () => {
