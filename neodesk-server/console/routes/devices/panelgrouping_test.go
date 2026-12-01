@@ -203,3 +203,43 @@ func TestNodeOwnerKeepsTheWrites(t *testing.T) {
 		t.Errorf("calls to the panel grouping: %q", calls)
 	}
 }
+
+// A group without a name is refused with the text the group sheet shows
+// ("Name is required", in Spanish too), not the folder's, and a name over
+// 80 characters is refused instead of being cut, with either writer:
+// nothing is saved.
+func TestGroupNameRefusals(t *testing.T) {
+	for _, node := range []bool{false, true} {
+		a := &identityAPI{}
+		db := storetest.Migrated(t)
+		w := routetest.New(t, routetest.Options{DB: db, API: a, Env: raisedLimits, Config: func(cfg *config.Config) {
+			nodeLanguages(cfg)
+			cfg.PanelGroupingNode = node
+		}})
+		admin := w.As("admin")
+		for _, c := range []struct{ body, want string }{
+			{`{"name":"   "}`, `{"success":false,"error":"Name is required"}`},
+			{`{"name":"` + strings.Repeat("x", 81) + `"}`, `{"success":false,"error":"Use at most 80 characters."}`},
+			{`{"name":"` + strings.Repeat("😀", 41) + `"}`, `{"success":false,"error":"Use at most 80 characters."}`},
+		} {
+			if got := admin.Do("POST", "/api/device-groups", c.body); got.Status != http.StatusBadRequest || got.Body != c.want {
+				t.Errorf("node writer %v, %.30s: %d %s, want 400 %s", node, c.body, got.Status, got.Body, c.want)
+			}
+		}
+		if got := admin.Do("POST", "/api/device-groups", `{"name":"`+strings.Repeat("ä", 80)+`"}`); got.Status != http.StatusOK {
+			t.Errorf("node writer %v, 80 characters: %d %s, want it saved", node, got.Status, got.Body)
+		}
+		var rows int
+		if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FROM device_groups WHERE name LIKE 'x%' OR name LIKE '😀%' OR name = ''`).Scan(&rows); err != nil || rows != 0 {
+			t.Errorf("node writer %v: %d refused groups saved, %v", node, rows, err)
+		}
+		// The language of the query stays for the requests after it: last.
+		// Spanish said "folder name" here.
+		if got := admin.Do("POST", "/api/device-groups?lang=es", `{"name":""}`); got.Body != `{"success":false,"error":"El nombre es obligatorio"}` {
+			t.Errorf("node writer %v, Spanish: %d %s", node, got.Status, got.Body)
+		}
+		if calls := a.calls(); len(calls) > 1 {
+			t.Errorf("node writer %v: calls to the API server %q, want at most the one save", node, calls)
+		}
+	}
+}

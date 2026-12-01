@@ -88,8 +88,9 @@ func groupData(f devicegroups.GroupFields) devicegroups.GroupData {
 
 // saveDeviceGroup answers POST /api/device-groups: a group without guid
 // is created, one with a guid is changed; a name, guid, note, team id or
-// tag filter that is no text, and an access list of more than 100
-// accounts or user groups, are refused with 400. The API server writes
+// tag filter that is no text, an empty name or one over 80 characters,
+// and an access list of more than 100 accounts or user groups, are
+// refused with 400. The API server writes
 // it and answers with what it saved; with the console's own writer
 // (BACKEND_PANEL_GROUPING=node, or an API server that cannot take it),
 // allowed_users and allowed_groups replace the access lists when the body
@@ -106,7 +107,11 @@ func (h *handlers) saveDeviceGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if payload.Name == "" {
-		fail(w, r, http.StatusBadRequest, "folders.name_required")
+		fail(w, r, http.StatusBadRequest, "common.name_required")
+		return
+	}
+	if payload.NameTooLong {
+		fail(w, r, http.StatusBadRequest, "webhooks.problem_name_long")
 		return
 	}
 	if payload.SourceType == "tag" && payload.TagFilter == "" {

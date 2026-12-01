@@ -23,7 +23,7 @@
     "actions": "Acciones",
     "close": "Cerrar",
     "required": "Requerido",
-    "name_required": "El nombre de la carpeta es obligatorio",
+    "name_required": "El nombre es obligatorio",
     "active": "Activo",
     "inactive": "Inactivo",
     "invalid_json": "JSON no válido",
