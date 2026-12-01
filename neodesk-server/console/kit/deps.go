@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/avatars"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/csrf"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
@@ -145,6 +146,10 @@ type Deps struct {
 	// (services/agentBundleService.js, supportGeneratorModule.js,
 	// clientBuilderService.js, clientTemplateWorker.js).
 	Generator *generator.Service
+	// CompanionUpdates gives installed Companions their updates: the
+	// automatic release import, the heartbeat's answer and the update
+	// files (package console/companionupdates).
+	CompanionUpdates *companionupdates.Service
 	// Updater installs release binaries, keeps the update backups and
 	// reports what the install can do (services/updateService.js,
 	// lib/managementCapabilities.js).

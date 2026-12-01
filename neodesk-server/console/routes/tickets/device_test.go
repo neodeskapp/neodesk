@@ -348,5 +348,22 @@ func TestAComputersTicketIsChecked(t *testing.T) {
 		if title := decode(t, rec)["ticket"].(map[string]any)["title"]; title != strings.Repeat("a", 79)+"…" {
 			t.Errorf("title from a long description: %v", title)
 		}
+		// A title over the console's 200 characters is cut there, counted
+		// as the form counts (a character outside the BMP is two), and
+		// one at the limit is kept
+		for sent, want := range map[string]string{
+			strings.Repeat("t", 300):        strings.Repeat("t", 199) + "…",
+			strings.Repeat("t", 200):        strings.Repeat("t", 200),
+			strings.Repeat("😀", 150):        strings.Repeat("😀", 99) + "…",
+			strings.Repeat("t ", 150) + "x": strings.Repeat("t ", 99) + "t…",
+		} {
+			rec := g.device(tokenA, "POST", "/api/tickets/nd", `{"title":"`+sent+`"}`)
+			if rec.Code != 201 {
+				t.Fatalf("%d %s", rec.Code, rec.Body.String())
+			}
+			if title := decode(t, rec)["ticket"].(map[string]any)["title"]; title != want {
+				t.Errorf("title of %d characters stored as %v, want %q", len([]rune(sent)), title, want)
+			}
+		}
 	})
 }
