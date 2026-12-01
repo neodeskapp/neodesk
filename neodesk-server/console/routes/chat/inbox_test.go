@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -224,6 +225,52 @@ func TestClosingResolvesHelpRequestsInTheAuditLog(t *testing.T) {
 		err := db.QueryRow(context.Background(), `SELECT user_id, details FROM audit_log WHERE action = 'help_request_resolved'`).Scan(&by, &details)
 		if err != nil || by != scopeAccounts["anna"].ID || details != "Help request 7 resolved" {
 			t.Errorf("audit entry: %d %q (%v)", by, details, err)
+		}
+	})
+}
+
+// TestLinkTakesOnlyATicketTheAccountReads: a support conversation links
+// to a ticket that exists and that the account may read as the ticket
+// routes decide; any other ticket id is answered 404 and the
+// conversation keeps its link.
+func TestLinkTakesOnlyATicketTheAccountReads(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newInboxWorld(t, db)
+		ctx := context.Background()
+		for _, q := range []string{
+			`INSERT INTO tickets (id, title, device_id, created_by) VALUES (1, 'Printer', 'dev1', 'admin')`,
+			`INSERT INTO tickets (id, title, device_id, created_by) VALUES (2, 'Other device', 'dev2', 'admin')`,
+			`INSERT INTO tickets (id, title, created_by, assigned_to) VALUES (3, 'No device', 'admin', 'cleo')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatalf("%s: %v", q, err)
+			}
+		}
+		if _, err := w.st.Post(ctx, chatstore.Message{ConversationID: "dev1", From: chatstore.System(), Text: "hello"}, nil); err != nil {
+			t.Fatal(err)
+		}
+		link := func(who string, ticket int) (int, any) {
+			status, out := w.send(who, "POST", "/api/chat/conversations/dev1/link", `{"ticket_id":`+strconv.Itoa(ticket)+`}`)
+			conv, _ := out["conversation"].(map[string]any)
+			return status, conv["ticket_id"]
+		}
+		for _, c := range []struct {
+			who    string
+			ticket int
+			status int
+		}{
+			{"anna", 99, 404}, // no such ticket
+			{"anna", 2, 404},  // a device outside anna's scope
+			{"anna", 1, 200},
+			{"cleo", 1, 404}, // a viewer reads only the tickets assigned to it
+			{"cleo", 3, 200},
+		} {
+			if status, _ := link(c.who, c.ticket); status != c.status {
+				t.Errorf("%s links ticket %d: %d, want %d", c.who, c.ticket, status, c.status)
+			}
+		}
+		if c, err := w.st.Conversation(ctx, "dev1"); err != nil || c.TicketID != 3 {
+			t.Errorf("the conversation links ticket %d (%v), want 3", c.TicketID, err)
 		}
 	})
 }

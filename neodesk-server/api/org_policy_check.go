@@ -45,19 +45,21 @@ func policySwitch(value any) string {
 	return ""
 }
 
-// policyList checks a list of texts, each with entry; entry returns ""
-// for a good one.
+// policyList checks a list of texts, each with entry; entry returns true
+// for a good one. Entries are checked without the spaces around them and
+// kept that way in the list, so the stored entry is the one checked.
 func policyList(what string, entry func(string) bool) policyRule {
 	return func(value any) string {
 		items, ok := value.([]any)
 		if !ok {
 			return "must be a list of " + what
 		}
-		for _, item := range items {
+		for i, item := range items {
 			text, ok := item.(string)
 			if !ok || !entry(strings.TrimSpace(text)) {
 				return fmt.Sprintf("must be a list of %s; %s is not one", what, quotePolicyValue(item))
 			}
+			items[i] = strings.TrimSpace(text)
 		}
 		return ""
 	}
