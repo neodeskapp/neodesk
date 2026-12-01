@@ -187,7 +187,8 @@ export function shortPlatform(platform: string | null | undefined): string {
 	if (!s) return full;
 
 	// Linux: "Linux <VERSION_ID> <NAME>"; the version id is already the release
-	const linux = /^Linux\s+(\S+)\s+(.+)$/i.exec(s);
+	// ("Linux 6.6 (Raspberry Pi)" has a note in brackets there, no name)
+	const linux = /^Linux\s+(\S+)\s+([^(\s].*)$/i.exec(s);
 	if (linux) {
 		const [, version = '', rest = ''] = linux;
 		const name = rest.replace(/\s+GNU\/Linux$/i, '').trim();
