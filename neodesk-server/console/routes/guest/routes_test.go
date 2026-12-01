@@ -456,6 +456,14 @@ func TestCreateChecksTheTypes(t *testing.T) {
 			t.Errorf("%q: %d %s, calls %+v; want the API server to get %s", fields, rec.Code, rec.Body, calls, want)
 		}
 	}
+	// A label of the form's 120 characters at most, counted in characters
+	long := strings.Repeat("é", 120)
+	if rec, calls := post(`{"peer_ids":["dev-1"],"label":"` + long + `"}`); rec.Code != 201 || len(calls) != 1 {
+		t.Errorf("a label of 120 characters: %d %s", rec.Code, rec.Body)
+	}
+	if rec, calls := post(`{"peer_ids":["dev-1"],"label":"` + long + `x"}`); rec.Code != 400 || rec.Body.String() != `{"error":"Invalid label"}` || len(calls) != 0 {
+		t.Errorf("a label of 121 characters: %d %s, %d calls; want 400 Invalid label", rec.Code, rec.Body, len(calls))
+	}
 }
 
 // TestViewOnlyLinksOnlyForWatchableDevices: a view_only link is refused
@@ -540,6 +548,36 @@ func TestDeviceScopeOfTheAccount(t *testing.T) {
 	}
 	if code, body := post("admin", 1, `{"peer_ids":["dev-2"]}`); code != 201 {
 		t.Errorf("an admin: %d %s", code, body)
+	}
+}
+
+// TestALinkNeedsDevicesThatExist: an account without a device scope gets
+// no link for an id that is no device, which would open nothing; the
+// API server is not asked.
+func TestALinkNeedsDevicesThatExist(t *testing.T) {
+	devices := map[string]*goapi.Object{"dev-1": goapi.NewObject("id", "dev-1")}
+	w := &world{}
+	w.World = proxytest.NewWorld(t, func(d *kit.Deps) {
+		d.GuestAccess = guestaccess.New(guestaccess.Options{GoAPI: d.GoAPI})
+		register(d, func(context.Context, *access.ScopeUser, []access.Device) (deviceScope, error) {
+			return unlimited{}, nil
+		},
+			func(_ context.Context, id string) *goapi.Object { return devices[id] })
+	})
+	admin := &proxytest.Account{UserID: 1}
+	admin.User.Username, admin.User.Role = "e2e_admin", "admin"
+	created := &proxytest.Answer{Status: 201, Type: "application/json", Body: `{"id":"g1"}`}
+	post := func(body string) (int, int) {
+		rec, calls := w.Do(proxytest.Request{Method: "POST", Path: "/api/guest/access-links", Session: admin, Type: "application/json", Body: &body}, created)
+		return rec.Code, len(calls)
+	}
+	for _, ids := range []string{`"nobody"`, `"dev-1","nobody"`} {
+		if code, calls := post(`{"peer_ids":[` + ids + `]}`); code != 404 || calls != 0 {
+			t.Errorf("a link for %s: %d after %d calls, want 404 and none", ids, code, calls)
+		}
+	}
+	if code, calls := post(`{"peer_ids":["dev-1"]}`); code != 201 || calls != 1 {
+		t.Errorf("a link for dev-1: %d after %d calls", code, calls)
 	}
 }
 

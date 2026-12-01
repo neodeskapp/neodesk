@@ -5,6 +5,90 @@
 
 ---
 
+## [3.7.102] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.101] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.100] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.99] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.98] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.97] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.96] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.95] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.94] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.93] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.92] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.91] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.7.90] — 2026-12-01
 
 ### Changed
@@ -1354,3 +1438,15 @@ Second release candidate, and the first as NeoDesk.
 [3.7.88]: https://github.com/neodeskapp/neodesk/compare/v3.7.87...v3.7.88
 [3.7.89]: https://github.com/neodeskapp/neodesk/compare/v3.7.88...v3.7.89
 [3.7.90]: https://github.com/neodeskapp/neodesk/compare/v3.7.89...v3.7.90
+[3.7.91]: https://github.com/neodeskapp/neodesk/compare/v3.7.90...v3.7.91
+[3.7.92]: https://github.com/neodeskapp/neodesk/compare/v3.7.91...v3.7.92
+[3.7.93]: https://github.com/neodeskapp/neodesk/compare/v3.7.92...v3.7.93
+[3.7.94]: https://github.com/neodeskapp/neodesk/compare/v3.7.93...v3.7.94
+[3.7.95]: https://github.com/neodeskapp/neodesk/compare/v3.7.94...v3.7.95
+[3.7.96]: https://github.com/neodeskapp/neodesk/compare/v3.7.95...v3.7.96
+[3.7.97]: https://github.com/neodeskapp/neodesk/compare/v3.7.96...v3.7.97
+[3.7.98]: https://github.com/neodeskapp/neodesk/compare/v3.7.97...v3.7.98
+[3.7.99]: https://github.com/neodeskapp/neodesk/compare/v3.7.98...v3.7.99
+[3.7.100]: https://github.com/neodeskapp/neodesk/compare/v3.7.99...v3.7.100
+[3.7.101]: https://github.com/neodeskapp/neodesk/compare/v3.7.100...v3.7.101
+[3.7.102]: https://github.com/neodeskapp/neodesk/compare/v3.7.101...v3.7.102

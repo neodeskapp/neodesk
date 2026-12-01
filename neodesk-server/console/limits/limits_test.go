@@ -816,6 +816,14 @@ func TestClientAPIPathList(t *testing.T) {
 		{"POST", "/api/peer-key/abc", 405},
 		{"GET", "/api/peer-key/" + strings.Repeat("a", 33), 404},
 		{"GET", "/api/strategies/01234567-89AB-cdef-0123-456789abcdef/status", 200},
+		// the files installed Companions update from
+		{"GET", "/api/companion-update/generic/companion-v0.0.15/manifest.json", 200},
+		{"GET", "/api/companion-update/embedded/AbC123_x/neodesk-companion-0123456789ab-windows-x64.zip", 200},
+		{"POST", "/api/companion-update/generic/companion-v0.0.15/manifest.json", 405},
+		{"GET", "/api/companion-update/other/companion-v0.0.15/manifest.json", 404},
+		{"GET", "/api/companion-update/generic/../manifest.json", 404},
+		{"GET", "/api/companion-update/generic/.hidden/manifest.json", 404},
+		{"GET", "/api/companion-update/generic/companion-v0.0.15/a/manifest.json", 404},
 		{"HEAD", "/api/peers", 405},
 		{"DELETE", "/api/ab", 200},
 	}

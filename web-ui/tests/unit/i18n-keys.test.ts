@@ -53,7 +53,7 @@ const NAMES =
 
 /** Words German writes the same as English, as the console uses them */
 const SAME_IN_GERMAN = new Set(
-	`adapter alias app auto branding bucket chat claims client code codec compliance computer container cron
+	`adapter alias app auto branding bucket chat claims client code codec companions compliance computer container cron
 	dashboards demo details display domain downloads emoji export facility firmware format gateway hardware hash
 	header host hostname images import info intel internet kernel layout link links live logo mail mails name
 	normal offline online operator optional organisation passkey pause payload person ping port ports position
