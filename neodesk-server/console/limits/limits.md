@@ -120,11 +120,12 @@ counts against `API` and `Login`, and the client sees the headers of
 
 ## The client API port: `WANStack`
 
-All three count per address (`unknown` without one) in windows of 60 s.
+All four count per address (`unknown` without one) in windows of 60 s.
 
 | Node name | Maximum | Applies to | 429 body |
 |---|---|---|---|
-| `wanGlobalLimiter` | 60 | every request to a listed path | `{"error":"Too many requests"}` |
+| `wanGlobalLimiter` | 60 | every request to a listed path but `GET /api/oidc/auth-query` | `{"error":"Too many requests"}` |
+| `wanSignInPollLimiter` | 180 | `GET /api/oidc/auth-query`, which the desktop app asks every second during a browser sign-in | `{"error":"Too many requests"}` |
 | `wanAuditLimiter` | 20 | POST below `/api/audit/` | `{"error":"Audit rate limit exceeded"}` |
 | `wanLoginLimiter` | 5 | `/api/login`, `/api/logout` | `{"error":"Too many requests, please try again later"}` |
 

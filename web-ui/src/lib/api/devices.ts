@@ -5,6 +5,7 @@
  */
 
 import * as v from 'valibot';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
 import { api, request, wrapped, BoolLike, Text, Ok, ApiError, clientMessages } from './client.ts';
 import { SiteRef } from './sites.ts';
 
@@ -274,9 +275,21 @@ export const Folder = v.looseObject({
 });
 export type Folder = v.InferOutput<typeof Folder>;
 
+/**
+ * Names in the order people read them in the console's language: the
+ * server sorts by the bytes of the name, capitals before small letters and
+ * "Ärzte" after "zentrale"
+ */
+function byName(): (a: { name?: string }, b: { name?: string }) => number {
+	const collator = new Intl.Collator(i18n.locale, { numeric: true });
+	return (a, b) => collator.compare(a.name ?? '', b.name ?? '');
+}
+
+/** The folders, by their order and then by name */
 export async function listFolders(signal?: AbortSignal): Promise<Folder[]> {
 	const out = await api(wrapped(v.looseObject({ folders: v.array(Folder) })), '/api/folders', { signal });
-	return out.folders;
+	const names = byName();
+	return out.folders.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || names(a, b));
 }
 
 /**
@@ -333,7 +346,7 @@ export async function listDeviceGroups(signal?: AbortSignal): Promise<DeviceGrou
 	const out = await api(wrapped(v.looseObject({ groups: v.array(DeviceGroup) })), '/api/device-groups', {
 		signal
 	});
-	return out.groups;
+	return out.groups.sort(byName());
 }
 
 /* ── Calls the device list and the device panel share (lib/devices/actions.svelte.ts) ── */

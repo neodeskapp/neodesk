@@ -13,7 +13,7 @@ import (
 )
 
 // fleetAPI creates every task as task 42 for D1 and D2 and remembers the
-// body it got.
+// body it got; any targets resolve to D1 and D2.
 type fleetAPI struct{ got map[string]any }
 
 func (a *fleetAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -24,6 +24,10 @@ func (a *fleetAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(raw, &a.got)
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"success":true,"id":42,"devices":["D1","D2"],"queued":2,"skipped":[],"task":{"id":42}}`))
+		return
+	}
+	if r.Method == http.MethodPost && r.URL.Path == "/api/fleet/targets/resolve" {
+		_, _ = w.Write([]byte(`{"success":true,"devices":["D1","D2"]}`))
 		return
 	}
 	if r.Method == http.MethodGet && r.URL.Path == "/api/fleet/tasks/42" {
@@ -66,6 +70,29 @@ func TestAFleetTaskCanHoldTheAlertsOfItsDevices(t *testing.T) {
 		}
 		if n := w.Rows("SELECT COUNT(*) AS n FROM maintenance_windows", nil); !strings.Contains(n, `"n":1`) {
 			t.Errorf("windows after the others: %s", n)
+		}
+
+		// A task name near the limit of 120 characters still makes a window
+		// name within it, so the window can be changed later
+		long := strings.Repeat("N", 115)
+		got = create(`{"name":"` + long + `","type":"restart","targets":"D1","hold_alerts":true}`)
+		if got.Status != 201 {
+			t.Fatalf("a long name: %d %s", got.Status, got.Body)
+		}
+		var out struct {
+			Window struct {
+				ID   string `json:"id"`
+				Name string `json:"name"`
+			} `json:"maintenance_window"`
+		}
+		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
+			t.Fatal(err)
+		}
+		if name := out.Window.Name; len([]rune(name)) > 120 || !strings.HasPrefix(name, "Fleet task NNN") || !strings.HasSuffix(name, "…") {
+			t.Errorf("window name %q (%d characters), want at most 120 ending in …", name, len([]rune(name)))
+		}
+		if got := w.Do(replay.Request{Role: "admin", Method: "PATCH", Path: "/api/maintenance/windows/" + out.Window.ID, Body: replay.Text(`{"note":"checked"}`)}); got.Status != 200 {
+			t.Errorf("a note on the window of the long name: %d %s", got.Status, got.Body)
 		}
 	})
 }

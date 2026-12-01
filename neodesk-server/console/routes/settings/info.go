@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"math"
 	"net/http"
 	"runtime"
 	"time"
@@ -124,12 +125,15 @@ func (g *general) serverInfo(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// audit answers GET /api/settings/audit?limit=: the newest entries of the
-// audit log with the account's name, limit held between 1 and 500, 100
-// when it is no number or 0.
+// audit answers GET /api/settings/audit?limit=&offset=: the newest
+// entries of the audit log with the account's name, limit held between 1
+// and 500, 100 when it is no number or 0. offset skips that many of the
+// newest entries, so that a page can read past the first 500; it is 0
+// when it is no number or below 0.
 func (g *general) audit(w http.ResponseWriter, r *http.Request) {
 	limit := jsreq.ClampedInt(jsreq.Query(r, "limit"), 100, 1, 500)
-	logs, err := auditLogs(r.Context(), g.d.Store, limit)
+	offset := jsreq.ClampedInt(jsreq.Query(r, "offset"), 0, 0, math.MaxInt32)
+	logs, err := auditLogs(r.Context(), g.d.Store, limit, offset)
 	if err != nil {
 		g.serverError(w, r, "Get audit logs error", err)
 		return

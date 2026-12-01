@@ -46,13 +46,15 @@ func (q *QuietHours) Check() error {
 	if len(q.Days) == 0 {
 		return scheduleError("pick at least one day")
 	}
-	if _, _, err := ParseClock(q.StartTime); err != nil {
+	sh, sm, err := ParseClock(q.StartTime)
+	if err != nil {
 		return err
 	}
-	if _, _, err := ParseClock(q.EndTime); err != nil {
+	eh, em, err := ParseClock(q.EndTime)
+	if err != nil {
 		return err
 	}
-	if q.StartTime == q.EndTime {
+	if sh == eh && sm == em {
 		return scheduleError("the quiet hours need an end other than their start")
 	}
 	if q.Summary != SummarySend && q.Summary != SummaryDrop {

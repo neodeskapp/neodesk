@@ -85,8 +85,30 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 			problem["id"] != float64(id) || problem["reason"] != "changed" {
 			t.Fatalf("changed entry: %d %s", res.Status, res.Body)
 		}
-		if res := s.As("viewer").Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusForbidden {
-			t.Fatalf("viewer: %d %s", res.Status, res.Body)
+		if res := s.As("guest_issuer").Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusForbidden {
+			t.Fatalf("without audit.view: %d %s", res.Status, res.Body)
+		}
+	})
+}
+
+// TestEveryAuditReaderMayCheckTheChain: the check of the hash chain only
+// reads the audit log, so every role that reads it (audit.view) may run
+// it, also with read access to the security audit section alone, where
+// the panel guard refused the POST as a write. The retention stays a
+// change for server.config.
+func TestEveryAuditReaderMayCheckTheChain(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := chainedSite(t, db, nil)
+		for _, role := range []string{"viewer", "operator", "server_admin"} {
+			if res := s.As(role).Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusOK || !strings.Contains(res.Body, `"ok":true`) {
+				t.Errorf("check as %s: %d %s", role, res.Status, res.Body)
+			}
+		}
+		if res := s.As("viewer").Do(http.MethodPut, "/api/settings/audit/retention", `{"days":30}`); res.Status != http.StatusForbidden {
+			t.Errorf("retention as viewer: %d %s", res.Status, res.Body)
+		}
+		if res := s.As("guest_issuer").Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusForbidden {
+			t.Errorf("check without audit.view: %d %s", res.Status, res.Body)
 		}
 	})
 }

@@ -50,6 +50,9 @@ func (h *handlers) enrollmentApprove(w http.ResponseWriter, r *http.Request) {
 		failure(w, r, http.StatusBadRequest, problem)
 		return
 	}
+	if !h.folderOpen(w, r, field("folder_id")) {
+		return
+	}
 	result := h.d.GoAPI.ApproveEnrollment(r.Context(), deviceID, field("display_name"), syncMode, field("tags"))
 	var unassigned []string
 	if result.Bool("success") {

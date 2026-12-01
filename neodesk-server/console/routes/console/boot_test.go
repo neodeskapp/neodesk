@@ -42,11 +42,15 @@ const nodeA11y = `    // Accessibility panel settings: same key, defaults and li
     root.style.setProperty('--bd-a11y-visual-filter', filters.length ? filters.join(' ') : 'none');
 `
 
+// nodePublicPaths are the pages without a session in the Node recordings.
+const nodePublicPaths = `"publicPaths":["/login","/portal","/d","/remote"]`
+
 // The boot script is, byte for byte, the one the Node route sent for the
 // same boot values (testdata/bootscript.json, recorded from the Node
 // console, see testdata/README.md): the script itself, the values as
-// JSON.stringify wrote them, and every "<" escaped. One exception: the
-// accessibility settings are the new ones (nodeA11y).
+// JSON.stringify wrote them, and every "<" escaped. Two exceptions: the
+// accessibility settings are the new ones (nodeA11y), and publicPaths
+// lists more pages (nodePublicPaths).
 func TestBootScriptAsNodeSentIt(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "bootscript.json"))
 	if err != nil {
@@ -75,6 +79,15 @@ func TestBootScriptAsNodeSentIt(t *testing.T) {
 			t.Fatalf("vector %d: the recording has no accessibility part", i)
 		}
 		want := strings.Replace(v.Body, nodeA11y, bootScriptA11y, 1)
+		// The pages without a session are more than Node had
+		if strings.Count(want, nodePublicPaths) != 1 {
+			t.Fatalf("vector %d: the recording has no public paths", i)
+		}
+		paths, err := json.Marshal(publicPaths)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want = strings.Replace(want, nodePublicPaths, `"publicPaths":`+string(paths), 1)
 		if got := string(bootScriptBody(boot)); got != want {
 			t.Errorf("vector %d (%s): the script differs\n  node: ...%s\n    go: ...%s", i, v.Boot, tail(v.Body), tail(got))
 		}
@@ -86,4 +99,32 @@ func tail(s string) string {
 		return s[len(s)-400:]
 	}
 	return s
+}
+
+// Every page of the web app's (public) group works without a session, so
+// the boot script must not ask for one there: the request would fail with
+// 401 in the browser of everyone who opens an invite or a join link.
+func TestBootScriptSkipsTheSessionOnEveryPublicPage(t *testing.T) {
+	dir := filepath.Join("..", "..", "..", "..", "web-ui", "src", "routes", "(public)")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{}
+	for _, p := range publicPaths {
+		listed[p.(string)] = true
+	}
+	pages := 0
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		pages++
+		if !listed["/"+e.Name()] {
+			t.Errorf("publicPaths lacks /%s, a page of web-ui/src/routes/(public)", e.Name())
+		}
+	}
+	if pages < 5 {
+		t.Fatalf("only %d public pages in %s", pages, dir)
+	}
 }
