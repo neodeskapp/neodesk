@@ -119,3 +119,17 @@ func serveFile(w http.ResponseWriter, r *http.Request, name, path string) {
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	http.ServeContent(w, r, name, info.ModTime(), f)
 }
+
+// Handler serves the update files at their addresses below PathPrefix,
+// for a listener that has no route table of its own for them (the
+// server's API port, api.Server.SetCompanionUpdateFiles).
+func (s *Service) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET "+GenericPath+"{tag}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		s.ServeGeneric(w, r, r.PathValue("tag"), r.PathValue("name"))
+	})
+	mux.HandleFunc("GET "+EmbeddedPath+"{bundle}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		s.ServeEmbedded(w, r, r.PathValue("bundle"), r.PathValue("name"))
+	})
+	return mux
+}
