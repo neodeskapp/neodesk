@@ -215,7 +215,7 @@ func TestPickLanguageOrder(t *testing.T) {
 		{"header by q", "", "", "", "de;q=0.5, fr;q=0.9", "fr"},
 		{"equal q keeps the order", "", "", "", "xx, de;q=1, fr;q=1.0", "de"},
 		{"full tag before its language", "", "", "", "zh-TW", "zh-TW"},
-		{"the tag is case-sensitive", "", "", "", "zh-tw", "zh"},
+		{"a tag in other letter case finds its file", "", "", "", "zh-tw", "zh-TW"},
 		{"unknown header languages", "", "", "", "xx, yy;q=0.5", "en"},
 		{"q that cannot be read", "", "", "", "de;q=abc", "de"},
 	}
@@ -377,5 +377,35 @@ func TestV8SortLikeNode(t *testing.T) {
 	}
 	if long < 50 || unreadable < 30 {
 		t.Errorf("%d long lists, %d of them with unreadable values: too few", long, unreadable)
+	}
+}
+
+// A browser tag finds the console language it means: Hong Kong, Macau and
+// zh-Hant read Traditional Chinese, no and nn Norwegian Bokmål, and a tag
+// in other letter case its file.
+func TestAcceptLanguageFindsRegionalLanguage(t *testing.T) {
+	b, _ := loaded(t, copyDir(t, realLangDir), "en")
+	for accept, want := range map[string]string{
+		"zh-HK":                "zh-TW",
+		"zh-MO":                "zh-TW",
+		"zh-Hant":              "zh-TW",
+		"zh-Hant-TW":           "zh-TW",
+		"zh-Hant-HK,zh;q=0.9":  "zh-TW",
+		"zh-Hans-CN":           "zh",
+		"zh-CN,zh;q=0.9":       "zh",
+		"zh-TW":                "zh-TW",
+		"ZH-TW":                "zh-TW",
+		"no":                   "nb",
+		"nn-NO,en;q=0.5":       "nb",
+		"nb-NO":                "nb",
+		"DE":                   "de",
+		"de-AT,de;q=0.9":       "de",
+		"pt-BR":                "pt",
+		"xx-YY":                "en",
+		"constructor-x,de;q=0": "de",
+	} {
+		if got := PickLanguage(b.Has, "", "", "", accept, "en"); got != want {
+			t.Errorf("Accept-Language %q: %q, want %q", accept, got, want)
+		}
 	}
 }
