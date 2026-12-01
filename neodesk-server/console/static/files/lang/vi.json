@@ -5001,7 +5001,7 @@
     "no_commands": "Không có lệnh nào được gửi",
     "id_payload_required": "Cần có ID thiết bị và tải trọng",
     "no_commands_sent": "Chưa có lệnh nào được gửi",
-    "page_description": "Quy tắc cảnh báo tạo cảnh báo khi thiết bị báo mức dùng CPU, bộ nhớ hoặc ổ đĩa vượt giới hạn bạn đặt. Lệnh từ xa chạy trên thiết bị vào lần tới tác nhân của nó liên hệ với máy chủ.",
+    "page_description": "Quy tắc cảnh báo tạo cảnh báo khi thiết bị báo mức dùng CPU, bộ nhớ hoặc ổ đĩa vượt giới hạn bạn đặt, ngoại tuyến hoặc không hoạt động lâu hơn mức bạn cho phép, hoặc khi một trường ngày của thiết bị nằm trong số ngày bạn đặt. Lệnh từ xa chạy trên thiết bị vào lần tới tác nhân của nó liên hệ với máy chủ.",
     "rules_note": "Quy tắc tạo cảnh báo mỗi khi thiết bị báo giá trị vượt giới hạn, tối đa một lần mỗi 5 phút cho mỗi thiết bị.",
     "alerts_note": "Cảnh báo do quy tắc của bạn tạo và cảnh báo bảo mật về thiết bị mới, yêu cầu tham gia và đăng nhập thất bại lặp lại, mới nhất ở trên. Xác nhận cảnh báo khi đã có người xem.",
     "commands_note": "Lệnh chờ trên máy chủ cho đến khi tác nhân của thiết bị liên hệ, rồi chạy trên thiết bị. Kết quả hiện ở đây khi tác nhân gửi lại.",
