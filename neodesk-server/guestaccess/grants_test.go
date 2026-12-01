@@ -3,6 +3,7 @@ package guestaccess
 import (
 	"encoding/json"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -55,6 +56,23 @@ func TestCreateValidateRevoke(t *testing.T) {
 	}
 	if _, err := store.Validate(token, "DEV111"); err == nil {
 		t.Fatal("expected reject after revoke")
+	}
+}
+
+// TestLabelHasALimit: a label longer than the console's form takes is
+// refused and no link is made; one at the limit, counted in characters,
+// is kept.
+func TestLabelHasALimit(t *testing.T) {
+	store := newStore(t)
+	if _, _, err := store.Create([]string{"PEER01"}, "alice", 0, 30, false, strings.Repeat("é", MaxLabelLength+1), 0, ""); err == nil {
+		t.Error("a label over the limit was taken")
+	}
+	_, grant, err := store.Create([]string{"PEER01"}, "alice", 0, 30, false, strings.Repeat("é", MaxLabelLength), 0, "")
+	if err != nil || grant.Label != strings.Repeat("é", MaxLabelLength) {
+		t.Errorf("a label at the limit: %v %+v", err, grant)
+	}
+	if list, err := store.ListActive("", true); err != nil || len(list) != 1 {
+		t.Errorf("links after the refused one: %d, %v; want 1", len(list), err)
 	}
 }
 
