@@ -80,6 +80,25 @@ func (w *Window) cut(r Run) (Run, bool) {
 	return r, true
 }
 
+// runs are the window's runs that overlap from..to, each with its end or
+// extension applied. A run extended past its own end is found also when
+// that end lies before from.
+func (w *Window) runs(zone *time.Location, from, to time.Time) []Run {
+	look := from
+	if w.CutFromMS != 0 && w.CutToMS > from.UnixMilli() {
+		if start := time.UnixMilli(w.CutFromMS).Add(-time.Millisecond); start.Before(look) {
+			look = start
+		}
+	}
+	var out []Run
+	for _, r := range w.ScheduleIn(zone).Runs(look, to) {
+		if r, ok := w.cut(r); ok && r.End.After(from) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
 const windowColumns = `id, name, note, scope, schedule, start_ms, end_ms, days, start_time, duration_min, cron,
 	time_zone, grace_min, source, fleet_task_id, cut_from_ms, cut_to_ms, created_by, created_by_id, created_ms, updated_ms`
 

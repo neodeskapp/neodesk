@@ -24,8 +24,10 @@
 		poweredByShown,
 		routeCarriesBadge
 	} from './powered-by.ts';
+	import { badgeState } from './badge.svelte.ts';
 
-	const shown = $derived(poweredByShown() && routeCarriesBadge(page.route?.id));
+	// An error page that shows the console shell carries no badge (badge.svelte.ts)
+	const shown = $derived(poweredByShown() && routeCarriesBadge(page.route?.id) && !badgeState.insideConsole);
 	const src = $derived(
 		theme.shown === 'dark' ? asset('img/powered-by-on-dark.svg') : asset('img/powered-by-on-light.svg')
 	);

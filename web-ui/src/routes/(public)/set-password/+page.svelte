@@ -98,11 +98,31 @@
 		}
 	}
 
-	onMount(() => {
-		dropEarlySession();
+	/** The token after # in the address, kept for the tab and taken out of the address bar */
+	function takeFromAddress(): string {
 		const fromLink = linkToken(location.hash);
 		if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
 		if (fromLink) remember(fromLink);
+		return fromLink;
+	}
+
+	/*
+	 * The link opened in this tab while it already shows the page ("Forgot
+	 * password?", then the link from the mail): only the part after # changes,
+	 * so the page doesn't load again and checks the new token here
+	 */
+	function onHashChange() {
+		const fromLink = takeFromAddress();
+		if (fromLink && (fromLink !== token || phase !== 'form')) {
+			form.reset();
+			void check(fromLink);
+		}
+	}
+
+	onMount(() => {
+		dropEarlySession();
+		window.addEventListener('hashchange', onHashChange);
+		const fromLink = takeFromAddress();
 		const value = fromLink || stored();
 		void (async () => {
 			try {
@@ -116,6 +136,7 @@
 			if (value) await check(value);
 			else phase = (await passwordResetAvailable().catch(() => false)) ? 'request' : 'none';
 		})();
+		return () => window.removeEventListener('hashchange', onHashChange);
 	});
 
 	const ask = createForm({
