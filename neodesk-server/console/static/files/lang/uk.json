@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Змінено попередні значення полів пристроїв",
     "action_companion_auto_import_paused": "Автоматичний імпорт релізів NeoDesk Companion призупинено",
     "action_companion_auto_import_resumed": "Автоматичний імпорт релізів NeoDesk Companion відновлено",
-    "action_companion_embedded_rebuild": "Збірки вбудованого NeoDesk Companion поставлено в чергу"
+    "action_companion_embedded_rebuild": "Збірки вбудованого NeoDesk Companion поставлено в чергу",
+    "action_server_attestation_started": "Тест потужності запущено",
+    "action_server_attestation_aborted": "Тест потужності зупинено",
+    "action_server_attestation_badge_updated": "Значок тесту потужності змінено"
   },
   "generator": {
     "alpha_badge": "ALPHA",

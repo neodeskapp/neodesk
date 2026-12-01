@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "เปลี่ยนค่าที่ตั้งไว้ล่วงหน้าของฟิลด์อุปกรณ์แล้ว",
     "action_companion_auto_import_paused": "หยุดการนำเข้ารุ่น NeoDesk Companion อัตโนมัติชั่วคราว",
     "action_companion_auto_import_resumed": "กลับมานำเข้ารุ่น NeoDesk Companion อัตโนมัติ",
-    "action_companion_embedded_rebuild": "เข้าคิวสร้าง NeoDesk Companion แบบฝังแล้ว"
+    "action_companion_embedded_rebuild": "เข้าคิวสร้าง NeoDesk Companion แบบฝังแล้ว",
+    "action_server_attestation_started": "เริ่มทดสอบความจุแล้ว",
+    "action_server_attestation_aborted": "หยุดทดสอบความจุแล้ว",
+    "action_server_attestation_badge_updated": "เปลี่ยนตราทดสอบความจุแล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",

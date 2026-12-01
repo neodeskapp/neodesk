@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "Valores predefinidos de campos de dispositivo alterados",
     "action_companion_auto_import_paused": "Importação automática de releases do NeoDesk Companion em pausa",
     "action_companion_auto_import_resumed": "Importação automática de releases do NeoDesk Companion retomada",
-    "action_companion_embedded_rebuild": "Compilações integradas do NeoDesk Companion em fila"
+    "action_companion_embedded_rebuild": "Compilações integradas do NeoDesk Companion em fila",
+    "action_server_attestation_started": "Teste de capacidade iniciado",
+    "action_server_attestation_aborted": "Teste de capacidade interrompido",
+    "action_server_attestation_badge_updated": "Selo do teste de capacidade alterado"
   },
   "generator": {
     "alpha_badge": "ALPHA",

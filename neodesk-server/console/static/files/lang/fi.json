@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Laitekenttien esiasetuksia muutettu",
     "action_companion_auto_import_paused": "NeoDesk Companion -julkaisujen automaattinen tuonti keskeytetty",
     "action_companion_auto_import_resumed": "NeoDesk Companion -julkaisujen automaattista tuontia jatkettu",
-    "action_companion_embedded_rebuild": "Upotettujen NeoDesk Companion -koontien teko jonossa"
+    "action_companion_embedded_rebuild": "Upotettujen NeoDesk Companion -koontien teko jonossa",
+    "action_server_attestation_started": "Kapasiteettitesti käynnistetty",
+    "action_server_attestation_aborted": "Kapasiteettitesti pysäytetty",
+    "action_server_attestation_badge_updated": "Kapasiteettitestin merkkiä muutettu"
   },
   "generator": {
     "alpha_badge": "ALPHA",

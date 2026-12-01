@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "장치 필드 사전 설정 변경됨",
     "action_companion_auto_import_paused": "NeoDesk Companion 릴리스 자동 가져오기 일시 중지",
     "action_companion_auto_import_resumed": "NeoDesk Companion 릴리스 자동 가져오기 재개",
-    "action_companion_embedded_rebuild": "내장 NeoDesk Companion 빌드 대기열에 추가"
+    "action_companion_embedded_rebuild": "내장 NeoDesk Companion 빌드 대기열에 추가",
+    "action_server_attestation_started": "용량 테스트 시작됨",
+    "action_server_attestation_aborted": "용량 테스트 중지됨",
+    "action_server_attestation_badge_updated": "용량 테스트 배지 변경됨"
   },
   "generator": {
     "alpha_badge": "ALPHA",

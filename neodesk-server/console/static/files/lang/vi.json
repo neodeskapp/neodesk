@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Đã thay đổi giá trị đặt sẵn của trường thiết bị",
     "action_companion_auto_import_paused": "Đã tạm dừng nhập tự động bản phát hành NeoDesk Companion",
     "action_companion_auto_import_resumed": "Đã tiếp tục nhập tự động bản phát hành NeoDesk Companion",
-    "action_companion_embedded_rebuild": "Đã xếp hàng các bản dựng NeoDesk Companion nhúng"
+    "action_companion_embedded_rebuild": "Đã xếp hàng các bản dựng NeoDesk Companion nhúng",
+    "action_server_attestation_started": "Đã bắt đầu kiểm tra công suất",
+    "action_server_attestation_aborted": "Đã dừng kiểm tra công suất",
+    "action_server_attestation_badge_updated": "Đã thay đổi huy hiệu kiểm tra công suất"
   },
   "generator": {
     "alpha_badge": "ALPHA",

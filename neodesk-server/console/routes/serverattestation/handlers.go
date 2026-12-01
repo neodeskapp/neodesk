@@ -34,11 +34,15 @@ type started struct {
 }
 
 // run answers POST /api/server-attestation/run: it starts a capacity test
-// in the background, or answers 409 while one runs.
+// in the background, or answers 409 while one runs. A test that starts
+// writes an audit entry: it loads the server for minutes.
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	if !h.svc.Start() {
 		kit.Fail(w, r, http.StatusConflict, "Benchmark already running")
 		return
+	}
+	if err := h.logAction(r, "server_attestation_started", "Started the capacity test"); err != nil {
+		h.log.Warn("audit entry of a capacity test start failed:", err)
 	}
 	kit.JSON(w, r, http.StatusOK, started{Success: true, Started: true})
 }
@@ -49,9 +53,16 @@ type aborted struct {
 	Aborted bool `json:"aborted"`
 }
 
-// abort answers POST /api/server-attestation/abort.
+// abort answers POST /api/server-attestation/abort. Stopping a test that
+// runs writes an audit entry.
 func (h *handlers) abort(w http.ResponseWriter, r *http.Request) {
-	kit.JSON(w, r, http.StatusOK, aborted{Success: true, Aborted: h.svc.RequestAbort()})
+	stopped := h.svc.RequestAbort()
+	if stopped {
+		if err := h.logAction(r, "server_attestation_aborted", "Stopped the capacity test"); err != nil {
+			h.log.Warn("audit entry of a capacity test stop failed:", err)
+		}
+	}
+	kit.JSON(w, r, http.StatusOK, aborted{Success: true, Aborted: stopped})
 }
 
 // result answers GET /api/server-attestation/result with the stored

@@ -2845,7 +2845,10 @@
         "action_device_field_presets_changed": "Device field presets changed",
         "action_companion_auto_import_paused": "Automatic import of NeoDesk Companion releases paused",
         "action_companion_auto_import_resumed": "Automatic import of NeoDesk Companion releases resumed",
-        "action_companion_embedded_rebuild": "Embedded NeoDesk Companion builds queued"
+        "action_companion_embedded_rebuild": "Embedded NeoDesk Companion builds queued",
+        "action_server_attestation_started": "Capacity test started",
+        "action_server_attestation_aborted": "Capacity test stopped",
+        "action_server_attestation_badge_updated": "Sign-in page badge changed"
     },
     "generator": {
         "alpha_badge": "ALPHA",

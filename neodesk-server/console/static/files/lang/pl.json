@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "Zmieniono wstępne wartości pól urządzeń",
     "action_companion_auto_import_paused": "Wstrzymano automatyczny import wydań NeoDesk Companion",
     "action_companion_auto_import_resumed": "Wznowiono automatyczny import wydań NeoDesk Companion",
-    "action_companion_embedded_rebuild": "Zaplanowano kompilacje wbudowanych aplikacji NeoDesk Companion"
+    "action_companion_embedded_rebuild": "Zaplanowano kompilacje wbudowanych aplikacji NeoDesk Companion",
+    "action_server_attestation_started": "Uruchomiono test wydajności",
+    "action_server_attestation_aborted": "Zatrzymano test wydajności",
+    "action_server_attestation_badge_updated": "Zmieniono odznakę testu wydajności"
   },
   "generator": {
     "alpha_badge": "ALPHA",
