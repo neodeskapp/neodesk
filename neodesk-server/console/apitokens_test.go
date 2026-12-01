@@ -494,6 +494,11 @@ func TestATokenNeverChangesItsOwnAccount(t *testing.T) {
 	own := strconv.FormatInt(roleIDs["super_admin"], 10)
 	for _, c := range []struct{ method, path string }{
 		{"PATCH", "/api/users/" + own}, {"POST", "/api/users/" + own + "/reset-password"}, {"DELETE", "/api/users/" + own},
+		// The routes read the id as parseInt does: other spellings of it
+		// name the same account (%32 is "2", the id of super_admin)
+		{"POST", "/api/users/0" + own + "/reset-password"}, {"POST", "/api/users/" + own + "x/reset-password"},
+		{"POST", "/api/users/%3" + own + "/reset-password"}, {"POST", "/api/users/+" + own + "/reset-password"},
+		{"PATCH", "/api/users/00" + own},
 	} {
 		if res := w.bearer(full).do(c.method, c.path, `{"newPassword":"Other-pass-123"}`, "Content-Type", "application/json"); res.status != 403 || code(t, res) != "token_not_allowed" {
 			t.Errorf("%s %s: %d %s", c.method, c.path, res.status, res.body)
