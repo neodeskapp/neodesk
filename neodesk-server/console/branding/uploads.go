@@ -136,6 +136,36 @@ func PictureSetting(target string) bool {
 	return ok
 }
 
+// typeNames are the picture types by the names people know them by, in
+// the order a refusal lists them.
+var typeNames = []struct{ mime, name string }{
+	{"image/png", "PNG"}, {"image/jpeg", "JPEG"}, {"image/gif", "GIF"}, {"image/webp", "WebP"}, {"image/svg+xml", "SVG"},
+}
+
+// namesOf are the names of the content types accepted, in the order of
+// typeNames.
+func namesOf(accepted func(mimeType string) bool) []string {
+	var names []string
+	for _, t := range typeNames {
+		if accepted(t.mime) {
+			names = append(names, t.name)
+		}
+	}
+	return names
+}
+
+// PictureTypeNames are the names of the picture types the picture
+// setting target takes ("PNG", "SVG" for iconUrl), for a refusal.
+func PictureTypeNames(target string) []string {
+	return namesOf(func(mimeType string) bool { return AcceptPicture(target, mimeType) })
+}
+
+// ImageUploadTypeNames are the names of the picture types
+// AcceptImageUpload takes, for a refusal of a background.
+func ImageUploadTypeNames() []string {
+	return namesOf(AcceptImageUpload)
+}
+
 // AcceptPicture reports whether an upload of the content type mimeType,
 // as the client named it, may become the picture setting target.
 func AcceptPicture(target, mimeType string) bool {
