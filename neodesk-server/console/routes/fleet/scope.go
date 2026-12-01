@@ -215,10 +215,11 @@ func (h *handlers) ownDevice(next http.HandlerFunc) http.HandlerFunc {
 	})
 }
 
-// scoped answers a list route for an account with a device scope: the
-// API server's list under key, with only the entries keep says are the
-// account's. Without a limit the route is plain.
-func (h *handlers) scoped(plain http.HandlerFunc, key string, keep func(ctx context.Context, scope *access.DeviceScope, entry *goapi.Object) bool) http.HandlerFunc {
+// scoped is a list route (list, with path and filters): for an account
+// with a device scope it answers the API server's list under key with
+// only the entries keep says are the account's.
+func (h *handlers) scoped(key string, keep func(ctx context.Context, scope *access.DeviceScope, entry *goapi.Object) bool, path string, filters ...filter) http.HandlerFunc {
+	plain := h.list(path, filters...)
 	return func(w http.ResponseWriter, r *http.Request) {
 		scope, err := h.scope(r)
 		if err != nil {
@@ -229,55 +230,32 @@ func (h *handlers) scoped(plain http.HandlerFunc, key string, keep func(ctx cont
 			plain(w, r)
 			return
 		}
-		rec := &capture{header: http.Header{}}
-		plain(rec, r)
-		var data any
-		if rec.status >= 200 && rec.status < 300 {
-			data, _ = goapi.Parse(rec.body)
-		}
-		obj, _ := data.(*goapi.Object)
-		list, isList := obj.Get(key).([]any)
-		if obj == nil || !isList {
-			// A refusal or failure of the route goes out as it is
-			for name, values := range rec.header {
-				w.Header()[name] = values
-			}
-			w.WriteHeader(rec.status)
-			_, _ = w.Write(rec.body)
+		target, ok := listTarget(w, r, path, filters...)
+		if !ok {
 			return
 		}
+		resp, err := h.api.Get(r.Context(), target)
+		if err != nil {
+			status, data := goapipath.FailureOf(err, "Go server unreachable")
+			goapipath.WriteJSON(w, r, status, data)
+			return
+		}
+		data := resp.Data()
+		obj, _ := data.(*goapi.Object)
+		list, _ := obj.Get(key).([]any)
 		kept := make([]any, 0, len(list))
 		for _, entry := range list {
 			if e, ok := entry.(*goapi.Object); ok && keep(r.Context(), scope, e) {
 				kept = append(kept, e)
 			}
 		}
+		if obj == nil {
+			// No list to filter: none of it is shown
+			obj = goapi.NewObject("success", true)
+		}
 		obj.Set(key, kept)
-		goapipath.WriteJSON(w, r, rec.status, obj)
+		goapipath.WriteJSON(w, r, resp.Status, obj)
 	}
-}
-
-// capture keeps what a route answers, for scoped to filter.
-type capture struct {
-	header http.Header
-	status int
-	body   []byte
-}
-
-func (c *capture) Header() http.Header { return c.header }
-
-func (c *capture) WriteHeader(status int) {
-	if c.status == 0 {
-		c.status = status
-	}
-}
-
-func (c *capture) Write(p []byte) (int, error) {
-	if c.status == 0 {
-		c.status = http.StatusOK
-	}
-	c.body = append(c.body, p...)
-	return len(p), nil
 }
 
 // keepTask keeps a task of the list whose devices are in the scope.

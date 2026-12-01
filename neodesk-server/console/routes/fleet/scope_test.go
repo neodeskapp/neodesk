@@ -1,6 +1,7 @@
 package fleet_test
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
@@ -51,7 +52,8 @@ func (a *scopeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		write(200, `{"success":true,"devices":`+devices+`}`)
 	case path == "/fleet/tasks" && r.Method == http.MethodGet:
-		write(200, `{"success":true,"tasks":[{"id":1,"name":"Mine","targets":"D1"},{"id":2,"name":"Lab","targets":"tag:lab"}]}`)
+		// Long enough for the console to compress a whole list
+		write(200, `{"success":true,"tasks":[{"id":1,"name":"Mine","targets":"D1"},{"id":2,"name":"Lab","targets":"tag:lab","script":"`+strings.Repeat("x", 2000)+`"}]}`)
 	case path == "/fleet/tasks" && r.Method == http.MethodPost:
 		write(201, `{"success":true,"id":3}`)
 	case strings.HasPrefix(path, "/fleet/tasks/1"):
@@ -98,6 +100,18 @@ func TestFleetKeepsToTheDeviceScope(t *testing.T) {
 
 		if got := do("operator", "GET", "/api/panel/fleet/tasks", ""); got.Status != 200 || !strings.Contains(got.Body, `"Mine"`) || strings.Contains(got.Body, `"Lab"`) {
 			t.Errorf("the operator's task list: %d %s, want task 1 only", got.Status, got.Body)
+		}
+		// Also when the browser takes gzip, as every browser does
+		got := w.Do(replay.Request{Role: "operator", Path: "/api/panel/fleet/tasks", Headers: map[string]string{"Accept-Encoding": "gzip"}})
+		body := got.Body
+		if got.Header.Get("Content-Encoding") == "gzip" {
+			if zr, err := gzip.NewReader(strings.NewReader(body)); err == nil {
+				raw, _ := io.ReadAll(zr)
+				body = string(raw)
+			}
+		}
+		if got.Status != 200 || !strings.Contains(body, `"Mine"`) || strings.Contains(body, `"Lab"`) {
+			t.Errorf("the operator's task list with gzip: %d %.300s, want task 1 only", got.Status, body)
 		}
 		if got := do("admin", "GET", "/api/panel/fleet/tasks", ""); !strings.Contains(got.Body, `"Lab"`) {
 			t.Errorf("the admin's task list: %d %s, want both tasks", got.Status, got.Body)

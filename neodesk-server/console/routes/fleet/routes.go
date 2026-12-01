@@ -36,11 +36,11 @@ func Register(d *kit.Deps) {
 	// Task scheduler
 	// An account with a device scope sees and changes only the tasks,
 	// workflows and compliance rows of its devices (scope.go)
-	r.Get("/api/panel/fleet/tasks", h.scoped(h.list("/fleet/tasks",
+	r.Get("/api/panel/fleet/tasks", h.scoped("tasks", h.keepTask, "/fleet/tasks",
 		filter{param: "orgId", key: "org_id", id: true},
 		filter{param: "status", key: "status"},
 		filter{param: "deviceId", key: "device_id", id: true},
-	), "tasks", h.keepTask), manage...)
+	), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}")), manage...)
 	r.Post("/api/panel/fleet/tasks", h.bodyTargets(h.createTask(d)), manage...)
 	r.Put("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.bodyTargets(h.passBody("PUT", "/fleet/tasks/{taskId}"))), manage...)
@@ -49,7 +49,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/panel/fleet/tasks/{taskId}/retry", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/retry")), manage...)
 
 	// Workflows
-	r.Get("/api/panel/fleet/workflows", h.scoped(h.pass("GET", "/fleet/workflows"), "workflows", h.keepWorkflow), manage...)
+	r.Get("/api/panel/fleet/workflows", h.scoped("workflows", h.keepWorkflow, "/fleet/workflows"), manage...)
 	r.Get("/api/panel/fleet/workflows/{workflowId}", h.ownWorkflow(h.pass("GET", "/fleet/workflows/{workflowId}")), manage...)
 	r.Post("/api/panel/fleet/workflows", h.bodyWorkflow(h.create("/fleet/workflows")), manage...)
 	r.Put("/api/panel/fleet/workflows/{workflowId}", h.ownWorkflow(h.bodyWorkflow(h.passBody("PUT", "/fleet/workflows/{workflowId}"))), manage...)
@@ -58,7 +58,7 @@ func Register(d *kit.Deps) {
 	r.Get("/api/panel/fleet/workflows/{workflowId}/history", h.ownWorkflow(h.pass("GET", "/fleet/workflows/{workflowId}/history")), manage...)
 
 	// Compliance
-	r.Get("/api/panel/fleet/compliance", h.scoped(h.list("/fleet/compliance", filter{param: "orgId", key: "org_id", id: true}), "devices", keepDevice), manage...)
+	r.Get("/api/panel/fleet/compliance", h.scoped("devices", keepDevice, "/fleet/compliance", filter{param: "orgId", key: "org_id", id: true}), manage...)
 	r.Get("/api/panel/fleet/compliance/{deviceId}", h.ownDevice(h.pass("GET", "/fleet/compliance/{deviceId}")), manage...)
 	r.Post("/api/panel/fleet/compliance/{deviceId}/scan", h.ownDevice(h.pass("POST", "/fleet/compliance/{deviceId}/scan")), manage...)
 	r.Post("/api/panel/fleet/compliance/{deviceId}/remediate", h.ownDevice(h.passBody("POST", "/fleet/compliance/{deviceId}/remediate")), manage...)
@@ -158,38 +158,47 @@ type filter struct {
 
 const maxFilterLength = 64
 
-// list is a GET route that passes the filters of its query on. A filter
-// that is missing or empty is left out. A filter that is no single text
-// (orgId[]=a, orgId=a&orgId=b, orgId[x]=a), or no id where an id is
-// needed, is answered with 400 "Invalid <param>" before any call.
+// list is a GET route that passes the filters of its query on (see
+// listTarget).
 func (h *handlers) list(path string, filters ...filter) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var pairs []string
-		for _, f := range filters {
-			value := goapipath.Query(r, f.param)
-			if !value.Truthy() {
-				continue
-			}
-			text, ok := value.OneText()
-			if !ok {
-				kit.JSON(w, r, http.StatusBadRequest, goapipath.ErrorBody{Error: "Invalid " + f.param})
-				return
-			}
-			if f.id {
-				var err error
-				if text, err = goapipath.AssertSafeAPIID(text, f.param); err != nil {
-					kit.JSON(w, r, http.StatusBadRequest, goapipath.ErrorBody{Error: err.Error()})
-					return
-				}
-			} else {
-				text = goapipath.Slice(text, maxFilterLength)
-			}
-			pairs = append(pairs, f.key, text)
+		if target, ok := listTarget(w, r, path, filters...); ok {
+			goapipath.ProxyToGo(h.api, w, r, http.MethodGet, goapipath.Fixed(target))
 		}
-		target := path
-		if query := goapipath.FormEncode(pairs...); query != "" {
-			target += "?" + query
-		}
-		goapipath.ProxyToGo(h.api, w, r, http.MethodGet, goapipath.Fixed(target))
 	}
+}
+
+// listTarget is the API path of a list route with the filters of its
+// query. A filter that is missing or empty is left out. A filter that is
+// no single text (orgId[]=a, orgId=a&orgId=b, orgId[x]=a), or no id where
+// an id is needed, is answered with 400 "Invalid <param>", and ok is
+// false.
+func listTarget(w http.ResponseWriter, r *http.Request, path string, filters ...filter) (target string, ok bool) {
+	var pairs []string
+	for _, f := range filters {
+		value := goapipath.Query(r, f.param)
+		if !value.Truthy() {
+			continue
+		}
+		text, ok := value.OneText()
+		if !ok {
+			kit.JSON(w, r, http.StatusBadRequest, goapipath.ErrorBody{Error: "Invalid " + f.param})
+			return "", false
+		}
+		if f.id {
+			var err error
+			if text, err = goapipath.AssertSafeAPIID(text, f.param); err != nil {
+				kit.JSON(w, r, http.StatusBadRequest, goapipath.ErrorBody{Error: err.Error()})
+				return "", false
+			}
+		} else {
+			text = goapipath.Slice(text, maxFilterLength)
+		}
+		pairs = append(pairs, f.key, text)
+	}
+	target = path
+	if query := goapipath.FormEncode(pairs...); query != "" {
+		target += "?" + query
+	}
+	return target, true
 }
