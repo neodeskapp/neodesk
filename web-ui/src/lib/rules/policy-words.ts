@@ -20,6 +20,7 @@ export const FIELD_LABEL: Readonly<Record<string, string>> = {
 	'features.allow_clipboard': 'policies.allow_clipboard',
 	'features.allow_audio': 'policies.allow_audio',
 	'features.allow_recording': 'policies.allow_recording',
+	'features.allow_printing': 'policies.allow_printing',
 	'security.require_2fa': 'policies.require_2fa',
 	'security.password_min_length': 'policies.password_min_length',
 	'security.password_require_special': 'policies.password_require_special',
@@ -109,6 +110,51 @@ export function appliesWords(w: WhoApplies): string {
 		);
 	if (w.none.length)
 		out.push(tf('policies.applied_by_none_rest', "The other settings here aren't applied by any app yet."));
+	return out.join(' ');
+}
+
+/**
+ * The first releases of NeoDesk Desktop and NeoDesk Companion that apply
+ * the session features and the allowed IP ranges (FIRST_APPLIED); older
+ * ones apply only the rest of what whoApplies names.
+ */
+export const APPLIED_SINCE = { desktop: '1.6.0-rc.2', companion: '0.0.15' } as const;
+
+/** The settings the apps of APPLIED_SINCE were the first to apply */
+export const FIRST_APPLIED: ReadonlySet<string> = new Set([
+	'features.allow_file_transfer',
+	'features.allow_clipboard',
+	'features.allow_audio',
+	'features.allow_recording',
+	'features.allow_printing',
+	'network.ip_allowlist'
+]);
+
+/**
+ * Which apps apply a device group's settings at all, in words, beside
+ * appliesWords: from which version NeoDesk Desktop and NeoDesk Companion
+ * apply the settings of the group they were late to, and that the RustDesk
+ * apps apply no setting of a policy. "" for a group no app applies.
+ */
+export function clientWords(w: WhoApplies): string {
+	const applied = [...w.both, ...w.desktop, ...w.companion];
+	if (!applied.length) return '';
+	const out: string[] = [];
+	const late = applied.filter((f) => FIRST_APPLIED.has(f));
+	if (late.length)
+		out.push(
+			tf(
+				'policies.applied_since',
+				'NeoDesk Desktop applies {settings} from version {desktop} on, NeoDesk Companion from version {companion} on. Older versions ignore them.',
+				{ settings: fieldList(late), ...APPLIED_SINCE }
+			)
+		);
+	out.push(
+		tf(
+			'policies.stock_rustdesk',
+			"RustDesk apps from rustdesk.com don't read the policy, so a computer running one isn't held to these settings."
+		)
+	);
 	return out.join(' ');
 }
 

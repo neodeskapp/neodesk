@@ -34244,8 +34244,10 @@
              "type": "string",
              "enum": [
               "server",
-              "device"
-             ]
+              "device",
+              "server_and_device"
+             ],
+             "description": "Who applies the group: the server, the devices, or each some of its settings (the network group)"
             },
             "device_app_applies": {
              "type": "boolean",
@@ -34265,11 +34267,26 @@
              },
              "description": "The settings NeoDesk Companion applies"
             },
+            "headless_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings NeoDesk on a server without a desktop applies, with the server's shell check"
+            },
+            "server_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings the server applies itself"
+            },
             "timing": {
              "type": "string",
              "enum": [
               "server_minute",
-              "device_next_check"
+              "device_next_check",
+              "server_minute_and_device_next_check"
              ]
             },
             "fields": {
@@ -34338,8 +34355,10 @@
              "type": "string",
              "enum": [
               "server",
-              "device"
-             ]
+              "device",
+              "server_and_device"
+             ],
+             "description": "Who applies the group: the server, the devices, or each some of its settings (the network group)"
             },
             "device_app_applies": {
              "type": "boolean",
@@ -34359,11 +34378,26 @@
              },
              "description": "The settings NeoDesk Companion applies"
             },
+            "headless_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings NeoDesk on a server without a desktop applies, with the server's shell check"
+            },
+            "server_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings the server applies itself"
+            },
             "timing": {
              "type": "string",
              "enum": [
               "server_minute",
-              "device_next_check"
+              "device_next_check",
+              "server_minute_and_device_next_check"
              ]
             },
             "fields": {
@@ -34432,8 +34466,10 @@
              "type": "string",
              "enum": [
               "server",
-              "device"
-             ]
+              "device",
+              "server_and_device"
+             ],
+             "description": "Who applies the group: the server, the devices, or each some of its settings (the network group)"
             },
             "device_app_applies": {
              "type": "boolean",
@@ -34453,11 +34489,26 @@
              },
              "description": "The settings NeoDesk Companion applies"
             },
+            "headless_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings NeoDesk on a server without a desktop applies, with the server's shell check"
+            },
+            "server_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings the server applies itself"
+            },
             "timing": {
              "type": "string",
              "enum": [
               "server_minute",
-              "device_next_check"
+              "device_next_check",
+              "server_minute_and_device_next_check"
              ]
             },
             "fields": {
@@ -34526,8 +34577,10 @@
              "type": "string",
              "enum": [
               "server",
-              "device"
-             ]
+              "device",
+              "server_and_device"
+             ],
+             "description": "Who applies the group: the server, the devices, or each some of its settings (the network group)"
             },
             "device_app_applies": {
              "type": "boolean",
@@ -34547,11 +34600,26 @@
              },
              "description": "The settings NeoDesk Companion applies"
             },
+            "headless_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings NeoDesk on a server without a desktop applies, with the server's shell check"
+            },
+            "server_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings the server applies itself"
+            },
             "timing": {
              "type": "string",
              "enum": [
               "server_minute",
-              "device_next_check"
+              "device_next_check",
+              "server_minute_and_device_next_check"
              ]
             },
             "fields": {
@@ -34620,8 +34688,10 @@
              "type": "string",
              "enum": [
               "server",
-              "device"
-             ]
+              "device",
+              "server_and_device"
+             ],
+             "description": "Who applies the group: the server, the devices, or each some of its settings (the network group)"
             },
             "device_app_applies": {
              "type": "boolean",
@@ -34641,11 +34711,26 @@
              },
              "description": "The settings NeoDesk Companion applies"
             },
+            "headless_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings NeoDesk on a server without a desktop applies, with the server's shell check"
+            },
+            "server_applies": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The settings the server applies itself"
+            },
             "timing": {
              "type": "string",
              "enum": [
               "server_minute",
-              "device_next_check"
+              "device_next_check",
+              "server_minute_and_device_next_check"
              ]
             },
             "fields": {
