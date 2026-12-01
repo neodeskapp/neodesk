@@ -22,8 +22,9 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
 
-// maxUpload is the largest backup a restore takes, 200 MB.
-const maxUpload = 200 * 1024 * 1024
+// maxUpload is the largest backup a restore takes, 200 MB (a variable
+// so tests can lower it).
+var maxUpload int64 = 200 * 1024 * 1024
 
 type handlers struct {
 	d         *kit.Deps

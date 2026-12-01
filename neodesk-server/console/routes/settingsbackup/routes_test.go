@@ -21,6 +21,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/backup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -216,7 +217,8 @@ func TestRestore(t *testing.T) {
 				`{"success":false,"error":"Invalid backup file: missing or wrong _format field; Unsupported backup version: 3 (max supported: 1); Invalid backup file: missing console section"}`},
 			{"broken archive", post("backup", "b.tar.gz", archive[:len(archive)/2], nil), 400,
 				`{"success":false,"error":"Invalid backup archive: Not a valid gzip/tar archive: unexpected end of file"}`},
-			{"other field", post("file", "b.json", []byte("{}"), nil), 500, ""},
+			// a mistake of the browser was a 500 "Internal Server Error"
+			{"other field", post("file", "b.json", []byte("{}"), nil), 400, `{"success":false,"error":"backup.no_file"}`},
 			// an archive's name on a file that is no gzip file: it was read
 			// as a settings file and refused as "not valid JSON" (BUGS L408)
 			{"named an archive, not gzip", post("backup", "b.tar.gz", []byte(`{"_format":"neodesk-backup"}`), nil), 400,
@@ -228,6 +230,12 @@ func TestRestore(t *testing.T) {
 			if c.res.Status != c.status || (c.body != "" && c.res.Body != c.body) {
 				t.Errorf("%s: %d %s", c.name, c.res.Status, c.res.Body)
 			}
+		}
+		restoreLimit := settingsbackup.SetMaxUpload(16)
+		over := post("backup", "b.tar.gz", archive, nil)
+		restoreLimit()
+		if over.Status != 400 || over.Body != `{"success":false,"error":"customfields.err_import_too_large"}` {
+			t.Errorf("over the limit: %d %s", over.Status, over.Body)
 		}
 		var name string
 		if err := db.QueryRow(ctx, `SELECT name FROM folders`).Scan(&name); err != nil || name != "changed" {
