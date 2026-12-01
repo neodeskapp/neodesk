@@ -169,6 +169,51 @@ test.describe('device password', () => {
 	});
 });
 
+test.describe('long device names', () => {
+	test.use({ role: 'admin' });
+
+	test('the Saved toast after a rename breaks a long name inside the toast', async ({ page }) => {
+		await page.goto(`${UI}/devices`);
+		const { deviceId } = await context(page);
+		const rename = (name: string) =>
+			page.evaluate(
+				async ({ id, name }) => {
+					const boot = await (await fetch('/api/console/bootstrap', { credentials: 'same-origin' })).json();
+					const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, {
+						method: 'PATCH',
+						credentials: 'same-origin',
+						headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': boot.csrfToken },
+						body: JSON.stringify({ display_name: name })
+					});
+					return r.status;
+				},
+				{ id: deviceId, name }
+			);
+		const before = await page.evaluate(async (id) => {
+			const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+			return String((await r.json()).data?.display_name ?? '');
+		}, deviceId);
+		try {
+			await page.goto(`${UI}/devices?open=${deviceId}`);
+			const panel = page.getByRole('dialog');
+			await expect(panel.getByRole('tablist')).toBeVisible();
+			await panel.getByRole('button', { name: 'Edit', exact: true }).click();
+			await panel.getByLabel('Display name').fill('Ä'.repeat(40) + 'x'.repeat(80));
+			await panel.getByRole('button', { name: 'Save', exact: true }).click();
+			const toast = page.locator('.toast.success').filter({ hasText: 'Saved' });
+			await expect(toast).toBeVisible();
+			const box = await toast.boundingBox();
+			const title = await toast.locator('.toast-title').boundingBox();
+			const overflow = await toast.locator('.toast-title').evaluate((el) => el.scrollWidth - el.clientWidth);
+			expect(box && title).toBeTruthy();
+			expect(title!.x + title!.width).toBeLessThanOrEqual(box!.x + box!.width);
+			expect(overflow).toBeLessThanOrEqual(0);
+		} finally {
+			expect(await rename(before)).toBe(200);
+		}
+	});
+});
+
 test.describe('devices links', () => {
 	test.use({ role: 'operator' });
 
@@ -263,5 +308,34 @@ test.describe('device usage (L480)', () => {
 		await expect(
 			panel.getByText("This device's client doesn't send usage data", { exact: false })
 		).toBeVisible({ timeout: 20_000 });
+	});
+});
+
+test.describe('a long device list', () => {
+	test.use({ role: 'admin' });
+
+	test('keeps the name column readable at common laptop widths', async ({ page }) => {
+		// More than 200 devices switch the list to fixed column widths: the
+		// server's answer, its devices repeated under other IDs
+		await page.route(/\/api\/devices(\?|$)/, async (route) => {
+			const response = await route.fetch();
+			const body = await response.json();
+			const devices = (body.data?.devices ?? []) as Record<string, unknown>[];
+			const many = Array.from({ length: 300 }, (_, i) => {
+				const d = devices[i % devices.length]!;
+				return { ...d, id: `${d.id}${i}`, hostname: `long-list-host-${i}` };
+			});
+			await route.fulfill({ response, json: { ...body, data: { ...body.data, devices: many } } });
+		});
+		for (const width of [1366, 1440, 1600]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`${UI}/devices`);
+			const name = page.locator('.devices-table tbody tr[data-key] .device-name').first();
+			await expect(name).toBeVisible();
+			const cell = await page.locator('.devices-table thead th.col-name').boundingBox();
+			expect(cell?.width ?? 0, `name column at ${width} px`).toBeGreaterThanOrEqual(150);
+			// The header names fit their columns: Hostname isn't under Type
+			await page.getByRole('columnheader', { name: 'Hostname' }).getByRole('button').click({ trial: true });
+		}
 	});
 });

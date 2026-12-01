@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Vynechané počítače mimo váš rozsah: {count}.",
     "device_password_org_title": "Hesla zařízení",
     "device_password_org_desc": "Jak server spravuje trvalá hesla počítačů této organizace. Vlastní zásada složky nebo počítače má přednost.",
-    "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)"
+    "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)",
+    "os_details": "Úplné údaje o systému"
   },
   "keys": {
     "title": "Klíče serveru",
@@ -3917,7 +3918,11 @@
     "server_error_log": "Pokud se to opakuje, administrátor najde podrobnosti v protokolu serveru.",
     "go_sign_in": "Přejít na přihlášení",
     "error_details": "Podrobnosti chyby",
-    "forbidden": "K tomuto zařízení nemáte přístup."
+    "forbidden": "K tomuto zařízení nemáte přístup.",
+    "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
+    "invalid_response": "Server poslal odpověď, kterou konzole nečekala.",
+    "request_failed": "Požadavek selhal (HTTP {status})",
+    "page_out_of_date": "Tato stránka už není aktuální. Načtěte ji znovu a zkuste to znovu."
   },
   "remote": {
     "title": "Vzdálená plocha",
@@ -9318,7 +9323,8 @@
     "root_readonly": "Jen pro čtení",
     "files_open_root": "Otevřít {path}",
     "term_shell_missing": "Terminál nelze spustit: shell {shell} není na tomto počítači nainstalován. Obraz Dockeru konzole ho neobsahuje. Pro spouštění příkazů použijte na hostiteli docker exec.",
-    "term_shell_ended": "Shell skončil hned po spuštění (kód {code}). Výstup v terminálu může uvádět důvod."
+    "term_shell_ended": "Shell skončil hned po spuštění (kód {code}). Výstup v terminálu může uvádět důvod.",
+    "files_super_admin_only": "Soubory zde může otevřít jen super administrátor, protože tyto složky obsahují klíče a tajné údaje serveru."
   },
   "download": {
     "title": "Stáhnout NeoDesk",
@@ -10469,7 +10475,10 @@
     "controls": "Ovládání",
     "mute": "Vypnout zvuk",
     "unmute": "Zapnout zvuk",
+    "sound_off": "Zvuk vypnut",
     "stop_recording": "Zastavit nahrávání",
+    "recording": "Nahrává se",
+    "input_blocked": "Vstup zablokován",
     "exit_fullscreen": "Ukončit celou obrazovku",
     "connect_failed": "Nelze se připojit: {reason}",
     "frame_rate": "Snímková frekvence",
@@ -13201,5 +13210,13 @@
     "alert_checked": "Kontroluje se jednou denně a hned po uložení pravidla. Každé zařízení upozorní jednou pro každé datum.",
     "alert_no_fields": "Zatím tu nejsou žádná pole s datem, která můžete vidět.",
     "alert_fields_failed": "Pole s datem se nepodařilo načíst."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Vyzkoušejte cokoli: změny zůstanou v tomto prohlížeči a nic se nikam neodesílá.",
+    "reset": "Obnovit demo",
+    "get": "Získat NeoDesk",
+    "login_hint": "Toto je demo. Klikněte na Přihlášení, heslo není potřeba. Nic, co změníte, neopustí váš prohlížeč."
   }
 }

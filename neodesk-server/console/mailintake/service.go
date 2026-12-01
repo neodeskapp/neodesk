@@ -426,10 +426,38 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Mailbox, er
 	if _, err := s.apply(m, in); err != nil {
 		return nil, err
 	}
+	if err := s.notTwice(ctx, m); err != nil {
+		return nil, err
+	}
 	if err := insertMailbox(ctx, s.o.DB, m); err != nil {
 		return nil, err
 	}
 	return m, nil
+}
+
+// notTwice refuses a mailbox that reads the folder of an account another
+// mailbox already reads: each would open a ticket for the same mail, as
+// a mail is read once per mailbox.
+func (s *Service) notTwice(ctx context.Context, m *Mailbox) error {
+	all, err := listMailboxes(ctx, s.o.DB)
+	if err != nil {
+		return err
+	}
+	for _, other := range all {
+		if other.ID != m.ID && strings.EqualFold(other.Host, m.Host) && strings.EqualFold(other.Username, m.Username) && sameFolder(other.Folder, m.Folder) {
+			return invalid("folder", "Another mailbox ("+other.Name+") already reads this folder of this account.")
+		}
+	}
+	return nil
+}
+
+// sameFolder reports whether two folder names name one IMAP folder: INBOX
+// in any letter case, any other name as it is written.
+func sameFolder(a, b string) bool {
+	if strings.EqualFold(a, "INBOX") || strings.EqualFold(b, "INBOX") {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }
 
 // Update changes a mailbox and answers the changed fields' names.
@@ -444,6 +472,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Mailbox, []
 	}
 	if len(changed) == 0 {
 		return m, nil, nil
+	}
+	if err := s.notTwice(ctx, m); err != nil {
+		return nil, nil, err
 	}
 	m.UpdatedMS = s.o.Now().UnixMilli()
 	if err := updateMailbox(ctx, s.o.DB, m); err != nil {
