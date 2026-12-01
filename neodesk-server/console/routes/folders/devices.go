@@ -104,6 +104,7 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 // device goes into the folder, or out of its folder for null or no
 // folderId. A folderId that is no whole number (as a number or in
 // digits) is refused with 400, a folder closed to the account with 403.
+// The move goes into the audit log as devices_moved.
 func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	deviceID := r.PathValue("id")
@@ -143,6 +144,15 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err := h.groups.AssignDeviceToFolder(ctx, jsbind.String(deviceID), folder); err != nil {
+		h.serverError(w, r, "Assign device folder error:", err)
+		return
+	}
+	// Written like a move of several devices: folder ID 0 is out of its folder
+	target := "0"
+	if !folder.IsNull() && !folder.IsUndefined() {
+		target = folder.ToString()
+	}
+	if err := h.d.LogAction(r, "devices_moved", "Moved device "+deviceID+" to folder ID: "+target); err != nil {
 		h.serverError(w, r, "Assign device folder error:", err)
 		return
 	}
