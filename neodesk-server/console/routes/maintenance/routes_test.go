@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
@@ -191,6 +193,54 @@ func TestEndAndExtend(t *testing.T) {
 			if !strings.Contains(actions, `"`+want+`"`) {
 				t.Errorf("audit %s, want %s", actions, want)
 			}
+		}
+	})
+}
+
+// A window that runs once and is over before it is saved is refused: it
+// would hold nothing and only announce an end. A window that ended can
+// still be renamed with its end as it was.
+func TestAWindowThatIsAlreadyOverIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		now := time.Now()
+		ms := func(d time.Duration) string { return strconv.FormatInt(now.Add(d).UnixMilli(), 10) }
+		past := `{"name":"Yesterday","scope":"D1","schedule":"once","start_ms":` + ms(-3*time.Hour) + `,"end_ms":` + ms(-2*time.Hour) + `}`
+		if got := send(w, "admin", "POST", "/api/maintenance/windows", past); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_schedule"`) {
+			t.Errorf("a window that ended two hours ago: %d %s, want 400 maintenance_schedule", got.Status, got.Body)
+		}
+		if actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%'", nil); strings.Contains(actions, "maintenance_window") {
+			t.Errorf("audit after the refusal: %s", actions)
+		}
+		running := `{"name":"Now","scope":"D1","schedule":"once","start_ms":` + ms(-time.Hour) + `,"end_ms":` + ms(time.Hour) + `}`
+		got := send(w, "admin", "POST", "/api/maintenance/windows", running)
+		if got.Status != 201 {
+			t.Fatalf("a window that started an hour ago: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 200 {
+			t.Fatalf("end: %d %s", got.Status, got.Body)
+		}
+		got = send(w, "admin", "GET", "/api/maintenance/windows/"+id, "")
+		var out struct {
+			Data struct {
+				Window struct {
+					StartMS int64 `json:"start_ms"`
+					EndMS   int64 `json:"end_ms"`
+				} `json:"window"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(got.Body), &out); err != nil {
+			t.Fatal(err)
+		}
+		rename := `{"name":"Now, renamed","schedule":"once","start_ms":` + strconv.FormatInt(out.Data.Window.StartMS, 10) +
+			`,"end_ms":` + strconv.FormatInt(out.Data.Window.EndMS, 10) + `}`
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, rename); got.Status != 200 {
+			t.Errorf("rename the ended window with its end as it was: %d %s", got.Status, got.Body)
+		}
+		moved := `{"end_ms":` + ms(-30*time.Minute) + `}`
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, moved); got.Status != 400 {
+			t.Errorf("move the end into the past: %d %s, want 400", got.Status, got.Body)
 		}
 	})
 }
