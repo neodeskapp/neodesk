@@ -494,7 +494,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	// NEODESK_COMPANION_AUTO_IMPORT=off keeps the console from asking
 	// GitHub by itself (test instances, installations without internet);
 	// importing by hand still works
-	if cfg.CompanionAutoImport {
+	if envvar.SwitchOr(getenv("NEODESK_COMPANION_AUTO_IMPORT"), true) {
 		s.jobs.Add("companion release import", s.deps.CompanionUpdates.Run)
 	}
 	s.jobs.Add("companion versions", s.deps.CompanionUpdates.RunFlush)

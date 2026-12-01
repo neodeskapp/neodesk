@@ -22,7 +22,6 @@ func consoleSwitches() []consoleSwitch {
 		{"CONSOLE_DEBUG_ROUTING", func(c *Config) bool { return c.DebugRouting }, false},
 		{"DOCKER", func(c *Config) bool { return c.Docker }, false},
 		{"AGENT_BUILD_WORKER", func(c *Config) bool { return c.CompanionBuildWorker }, true},
-		{"NEODESK_COMPANION_AUTO_IMPORT", func(c *Config) bool { return c.CompanionAutoImport }, true},
 	}
 }
 

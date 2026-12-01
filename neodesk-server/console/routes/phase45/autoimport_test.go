@@ -98,9 +98,15 @@ func TestAutoImportPauseAndResume(t *testing.T) {
 // import doesn't run here, so the page doesn't promise a look every few
 // hours.
 func TestAutoImportOffByEnvironment(t *testing.T) {
-	for _, on := range []bool{true, false} {
+	for value, on := range map[string]bool{"": true, "on": true, "off": false, "0": false} {
+		getenv := func(name string) string {
+			if name == "NEODESK_COMPANION_AUTO_IMPORT" {
+				return value
+			}
+			return ""
+		}
 		h := &handlers{
-			d:        &kit.Deps{Config: &config.Config{CompanionAutoImport: on}},
+			d:        &kit.Deps{Config: &config.Config{Getenv: getenv}},
 			releases: companionreleases.New(companionreleases.Options{DataDir: t.TempDir()}),
 		}
 		rec := httptest.NewRecorder()
@@ -110,7 +116,7 @@ func TestAutoImportOffByEnvironment(t *testing.T) {
 			t.Fatalf("%d %s", rec.Code, rec.Body.String())
 		}
 		if answer["off"] != !on {
-			t.Errorf("auto import on=%v: off=%v", on, answer["off"])
+			t.Errorf("NEODESK_COMPANION_AUTO_IMPORT=%q: off=%v", value, answer["off"])
 		}
 	}
 }

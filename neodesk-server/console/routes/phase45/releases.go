@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 )
 
 type releaseList struct {
@@ -104,7 +105,7 @@ type autoImportAnswer struct {
 func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) autoImportAnswer {
 	answer := autoImportAnswer{Success: true, AutoImportState: state,
 		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{},
-		Off: h.d.Config != nil && !h.d.Config.CompanionAutoImport}
+		Off: h.autoImportOff()}
 	if signed, ok := h.releases.LatestSigned(); ok {
 		answer.Offered = signed.Tag
 	}
@@ -112,6 +113,15 @@ func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) aut
 		answer.Versions = h.d.CompanionUpdates.Versions()
 	}
 	return answer
+}
+
+// autoImportOff is NEODESK_COMPANION_AUTO_IMPORT=off, which keeps the
+// console from running the automatic import (console_start).
+func (h *handlers) autoImportOff() bool {
+	if h.d.Config == nil || h.d.Config.Getenv == nil {
+		return false
+	}
+	return !envvar.SwitchOr(h.d.Config.Getenv("NEODESK_COMPANION_AUTO_IMPORT"), true)
 }
 
 // autoImport answers GET /api/companion-releases/auto-import: whether the

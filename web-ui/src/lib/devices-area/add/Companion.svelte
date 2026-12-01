@@ -273,7 +273,9 @@
 							<dl class="facts companion-auto-facts" aria-live="polite">
 								<dt>{t('companion.auto_state_label')}</dt>
 								<dd class="companion-auto-state">
-									{#if auto.off}{t('companion.auto_off_env')}{:else if auto.paused}{pausedPre}{#if auto.paused_at}<Time
+									{#if auto.off}{t(
+											'companion.auto_off_env'
+										)}{:else if auto.paused}{pausedPre}{#if auto.paused_at}<Time
 												value={auto.paused_at}
 											/>{/if}{pausedPost}{:else}{t('companion.auto_on', { hours })}{/if}
 								</dd>

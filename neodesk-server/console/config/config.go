@@ -215,9 +215,6 @@ type Config struct {
 	// client from source with a bundle's settings inside. Any other value
 	// ("download" is the old default) builds nothing.
 	GeneratorEmbedded bool
-	// CompanionAutoImport is false when NEODESK_COMPANION_AUTO_IMPORT is
-	// off: the console doesn't look for new Companion releases by itself.
-	CompanionAutoImport bool
 	// CompanionBuildWorker is false when AGENT_BUILD_WORKER is off.
 	CompanionBuildWorker bool
 	// CompanionBuildPoll and CompanionBuildCooldown are AGENT_BUILD_POLL_MS
@@ -376,7 +373,6 @@ func load(getenv func(string) string, p probe) (*Config, error) {
 	cfg.EnvPath = filepath.Join(cfg.ConsoleDir, ".env")
 	cfg.ComposePath = filepath.Join(cfg.ConsoleDir, "..", "docker-compose.yml")
 	cfg.GeneratorEmbedded = strings.ToLower(strings.TrimSpace(orDefault(getenv("NEODESK_CLIENT_GENERATOR_MODE"), "download"))) == "embedded"
-	cfg.CompanionAutoImport = envvar.SwitchOr(getenv("NEODESK_COMPANION_AUTO_IMPORT"), true)
 	cfg.CompanionBuildWorker = envvar.SwitchOr(getenv("AGENT_BUILD_WORKER"), true)
 	cfg.CompanionBuildPoll = timerDelay(orDefault(getenv("AGENT_BUILD_POLL_MS"), "5000"))
 	if ms, ok := parseInt(orDefault(getenv("AGENT_BUILD_COOLDOWN_MS"), "1000")); ok && ms > 0 {
