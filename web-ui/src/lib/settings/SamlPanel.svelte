@@ -354,6 +354,8 @@
 	}
 	.saml-console-list {
 		display: grid;
+		/* The addresses shorten with an ellipsis instead of widening the page */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-1);
 		margin: 0;
 	}

@@ -25,6 +25,7 @@ const PAGES = [
 	'/users',
 	'/help-requests',
 	'/settings?tab=auth',
+	'/settings?tab=sso',
 	'/settings?tab=email',
 	'/devices/add',
 	'/security-audit',
