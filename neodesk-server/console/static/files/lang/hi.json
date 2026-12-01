@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "चैट संदेश हटाया गया",
     "action_chat_assigned": "चैट बातचीत सौंपी गई",
     "action_chat_closed": "चैट बातचीत बंद की गई",
+    "action_chat_reopened": "चैट बातचीत फिर से खोली गई",
     "action_chat_settings_changed": "चैट सेटिंग बदली गई",
     "action_chat_team_created": "चैट टीम बनाई गई",
     "action_chat_team_updated": "चैट टीम बदली गई",

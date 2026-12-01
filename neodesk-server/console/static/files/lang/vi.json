@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Đã xóa tin nhắn trò chuyện",
     "action_chat_assigned": "Đã giao cuộc trò chuyện",
     "action_chat_closed": "Đã đóng cuộc trò chuyện",
+    "action_chat_reopened": "Đã mở lại cuộc trò chuyện",
     "action_chat_settings_changed": "Đã đổi cài đặt trò chuyện",
     "action_chat_team_created": "Đã tạo đội trò chuyện",
     "action_chat_team_updated": "Đã thay đổi đội trò chuyện",

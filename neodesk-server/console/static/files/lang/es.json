@@ -2429,6 +2429,7 @@
     "action_chat_message_deleted": "Mensaje de chat eliminado",
     "action_chat_assigned": "Conversación de chat asignada",
     "action_chat_closed": "Conversación de chat cerrada",
+    "action_chat_reopened": "Conversación de chat reabierta",
     "action_chat_settings_changed": "Ajustes del chat cambiados",
     "action_chat_team_created": "Equipo de chat creado",
     "action_chat_team_updated": "Equipo de chat cambiado",

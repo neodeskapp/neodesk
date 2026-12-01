@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Csevegőüzenet törölve",
     "action_chat_assigned": "Csevegés kiosztva",
     "action_chat_closed": "Csevegés lezárva",
+    "action_chat_reopened": "Csevegés újranyitva",
     "action_chat_settings_changed": "Csevegési beállítások módosítva",
     "action_chat_team_created": "Csevegőcsapat létrehozva",
     "action_chat_team_updated": "Csevegőcsapat módosítva",

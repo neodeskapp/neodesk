@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Pesan obrolan dihapus",
     "action_chat_assigned": "Percakapan obrolan ditugaskan",
     "action_chat_closed": "Percakapan obrolan ditutup",
+    "action_chat_reopened": "Percakapan obrolan dibuka kembali",
     "action_chat_settings_changed": "Pengaturan obrolan diubah",
     "action_chat_team_created": "Tim obrolan dibuat",
     "action_chat_team_updated": "Tim obrolan diubah",

@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Sohbet mesajı silindi",
     "action_chat_assigned": "Sohbet konuşması atandı",
     "action_chat_closed": "Sohbet konuşması kapatıldı",
+    "action_chat_reopened": "Sohbet konuşması yeniden açıldı",
     "action_chat_settings_changed": "Sohbet ayarları değiştirildi",
     "action_chat_team_created": "Sohbet ekibi oluşturuldu",
     "action_chat_team_updated": "Sohbet ekibi değiştirildi",

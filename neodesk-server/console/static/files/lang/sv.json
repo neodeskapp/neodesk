@@ -2435,6 +2435,7 @@
     "action_chat_message_deleted": "Chattmeddelande borttaget",
     "action_chat_assigned": "Chattkonversation tilldelad",
     "action_chat_closed": "Chattkonversation avslutad",
+    "action_chat_reopened": "Chattkonversation återöppnad",
     "action_chat_settings_changed": "Chattinställningar ändrade",
     "action_chat_team_created": "Chatteam skapat",
     "action_chat_team_updated": "Chatteam ändrat",
