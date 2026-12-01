@@ -11,41 +11,59 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 )
 
+// sessionFeatures are the features group's settings the NeoDesk apps
+// apply to every remote session (neodesk-client, Desktop 1.6.0-rc.2 and
+// Companion 0.0.15): what is off is off for the operator whatever the
+// device's own settings or the operator's account say. Stock RustDesk
+// apps don't read the device policy and apply none of them.
+var sessionFeatures = []string{"allow_audio", "allow_clipboard", "allow_file_transfer", "allow_printing", "allow_recording"}
+
 // desktopAppApplies are the settings, per group, that the full NeoDesk
-// desktop app applies from GET /api/nd/device-policy since
-// neodesk-client#39: session approval and the accounts that may connect
-// without asking. It reads the policy only when it's enrolled with a
-// device token and talks to the API over HTTPS. It applies no other
-// setting.
+// desktop app applies from GET /api/nd/device-policy: session approval
+// and the accounts that may connect without asking since
+// neodesk-client#39, the session features and the allowed IP ranges
+// since Desktop 1.6.0-rc.2. It reads the policy only when it's enrolled
+// with a device token and talks to the API over HTTPS. It applies no
+// other setting.
 var desktopAppApplies = map[string][]string{
 	"connection": {"mode"},
+	"features":   sessionFeatures,
 	"security":   {"allowed_operators"},
+	"network":    {"ip_allowlist"},
 }
 
 // companionApplies are the settings, per group, that NeoDesk Companion
 // (installed with its MSI) applies from GET
 // /api/nd/device-policy: session approval and whether people at the
-// computer can remove the app since neodesk-client#28, and the accounts
+// computer can remove the app since neodesk-client#28, the accounts
 // that may connect without asking (A279), which the server's caller check
-// applies too. It checks every five minutes. It applies no other setting.
+// applies too, and the session features and the allowed IP ranges since
+// Companion 0.0.15. It checks every five minutes. It applies no other
+// setting.
 var companionApplies = map[string][]string{
 	"connection": {"mode"},
+	"features":   sessionFeatures,
 	"security":   {"allow_uninstall", "allowed_operators"},
+	"network":    {"ip_allowlist"},
 }
 
 // headlessApplies are the settings, per group, that NeoDesk on a server
 // without a desktop applies together with the server's shell check
 // (A281): whether its shell opens, how a caller gets in, and whether file
-// sessions are allowed.
+// sessions are allowed; and, as NeoDesk Desktop does, the allowed IP
+// ranges.
 var headlessApplies = map[string][]string{
 	"features": {"allow_file_transfer"},
 	"security": {"allow_shell", "shell_login"},
+	"network":  {"ip_allowlist"},
 }
 
-// serverGroups are the groups the server applies itself (package policy,
-// signal routing, with a cache of a minute): the device app has nothing
-// to do for them.
-var serverGroups = map[string]bool{"network": true}
+// serverApplies are the settings, per group, the server applies itself
+// (package policy, signal routing, with a cache of a minute): the device
+// app has nothing to do for them. Allowed IP ranges are the devices'
+// to apply: only the device sees the address of the computer that
+// connects, also on a direct connection that never reaches the server.
+var serverApplies = map[string][]string{"network": {"allowed_relay_servers", "block_direct_p2p"}}
 
 // serverSetting is a server-wide setting a policy field falls back to: the
 // translation key of its name and where in the console it is set.
@@ -63,16 +81,21 @@ var connectionStrategy = serverSetting{LabelKey: "settings.connection_mode_title
 // for each of its settings (api.PolicyFields) the stored value and where
 // the value in force comes from:
 //
-//	{<group>: {set, applied_by: "server"|"device", device_app_applies,
-//	  desktop_app_applies: [<field>...], receiver_applies: [<field>...],
-//	  headless_applies: [<field>...],
-//	  timing: "server_minute"|"device_next_check",
+//	{<group>: {set, applied_by: "server"|"device"|"server_and_device",
+//	  device_app_applies, desktop_app_applies: [<field>...],
+//	  receiver_applies: [<field>...], headless_applies: [<field>...],
+//	  server_applies: [<field>...],
+//	  timing: "server_minute"|"device_next_check"|"server_minute_and_device_next_check",
 //	  fields: {<field>: {value, source: "organization"|"server"|"none",
 //	    server_value?, server_setting?: {label_key, href}}}}}
 //
 // desktop_app_applies names the group's settings NeoDesk Desktop
 // applies (desktopAppApplies), receiver_applies those NeoDesk Companion
-// applies (companionApplies), [] for none. device_app_applies is whether
+// applies (companionApplies), server_applies those the server applies
+// itself (serverApplies), [] for none. applied_by and timing say the
+// same for the group: "server" when the server applies every setting,
+// "device" when it applies none, both otherwise (the network group, whose
+// IP ranges the devices apply). device_app_applies is whether
 // the desktop app applies every setting of the group, for consoles that
 // read only that. "none" is a setting without a rule:
 // each device keeps its own. Only
@@ -98,11 +121,14 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 	out := goapi.NewObject()
 	for _, group := range api.PolicyFields() {
 		values, _ := stored.Get(group.Group).(*goapi.Object)
-		appliedBy, timing := "device", "device_next_check"
 		desktop, companion := names(desktopAppApplies[group.Group]), names(companionApplies[group.Group])
-		headless := names(headlessApplies[group.Group])
-		if serverGroups[group.Group] {
-			appliedBy, timing, desktop, companion, headless = "server", "server_minute", []any{}, []any{}, []any{}
+		headless, server := names(headlessApplies[group.Group]), names(serverApplies[group.Group])
+		appliedBy, timing := "device", "device_next_check"
+		switch {
+		case len(server) == len(group.Fields):
+			appliedBy, timing = "server", "server_minute"
+		case len(server) > 0:
+			appliedBy, timing = "server_and_device", "server_minute_and_device_next_check"
 		}
 		whole := len(group.Fields) > 0 && len(desktop) == len(group.Fields)
 		fields := goapi.NewObject()
@@ -126,6 +152,7 @@ func (h *handlers) resolved(w http.ResponseWriter, r *http.Request) {
 			"desktop_app_applies", desktop,
 			"receiver_applies", companion,
 			"headless_applies", headless,
+			"server_applies", server,
 			"timing", timing,
 			"fields", fields,
 		))
