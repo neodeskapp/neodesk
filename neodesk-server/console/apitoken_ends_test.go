@@ -3,6 +3,7 @@ package console
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -73,10 +74,25 @@ func makeEverything(t *testing.T, a *agent, label string) made {
 	return out
 }
 
-// open reports which of the credentials of m still work, by kind.
+// open reports which of the credentials of m still work, by kind, and
+// fails the test when the support session and its code disagree.
 func (w *world) open(m made) map[string]bool {
 	w.t.Helper()
+	out, disagree := w.openNow(m)
+	if disagree != "" {
+		w.t.Error(disagree)
+	}
+	return out
+}
+
+// openNow is open that returns the disagreement of the support session
+// and its code instead of failing: while a token's end runs, the stored
+// code is gone before the console's session ends (right after the
+// commit), so a look in between sees one without the other.
+func (w *world) openNow(m made) (map[string]bool, string) {
+	w.t.Helper()
 	ctx := context.Background()
+	disagree := ""
 	out := map[string]bool{}
 	admin := w.agent().signIn("super_admin")
 
@@ -126,7 +142,7 @@ func (w *world) open(m made) map[string]bool {
 	rows.Close()
 	out["invite"], out["pairing code"] = codes["invite"], codes["pairing code"]
 	if out["support session"] != codes["support code"] {
-		w.t.Errorf("%s: the support session is open %v, its code %v", m.label, out["support session"], codes["support code"])
+		disagree = fmt.Sprintf("%s: the support session is open %v, its code %v", m.label, out["support session"], codes["support code"])
 	}
 
 	var unused int
@@ -134,7 +150,7 @@ func (w *world) open(m made) map[string]bool {
 		w.t.Fatal(err)
 	}
 	out["organization invitation"] = unused == 1
-	return out
+	return out, disagree
 }
 
 var madeKinds = []string{"guest link", "device token", "support session", "invite", "pairing code", "organization invitation"}
@@ -220,9 +236,11 @@ func testAnExpiredTokenEndsWhatItMade(t *testing.T, w *world) {
 		t.Fatal(err)
 	}
 	w.makeToken("super_admin", `{"name":"other","permissions":["audit.view"],"expires_in_days":1}`)
+	// The sweep runs on its own, so a look can land inside an end: the
+	// session and its code have to agree once everything ended
 	deadline := time.Now().Add(20 * time.Second)
 	for {
-		open := w.open(byToken)
+		open, _ := w.openNow(byToken)
 		ended := 0
 		for _, kind := range madeKinds {
 			if !open[kind] {
@@ -237,6 +255,7 @@ func testAnExpiredTokenEndsWhatItMade(t *testing.T, w *world) {
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
+	w.open(byToken)
 	want := "api_token_expired|API token short (ndt_" + id + "_…) of e2e_super_admin expired. Ended with it: 1 guest link, 1 device token, 1 support session, 1 invite, 1 pairing code, 1 organization invitation"
 	if audit := strings.Join(w.auditRows(), "\n"); !strings.Contains(audit, want) {
 		t.Errorf("no expiry entry with the counts, want %q:\n%s", want, audit)
