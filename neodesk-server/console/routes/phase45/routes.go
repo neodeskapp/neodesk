@@ -41,6 +41,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/companion-releases", h.listReleases, d.RequireAuth, manage)
 	r.Get("/api/companion-releases/signing-status", h.signingStatus, d.RequireAuth, manage)
 	r.Post("/api/companion-releases/sync", h.syncRelease, d.RequireAuth, manage)
+	r.Get("/api/companion-releases/auto-import", h.autoImport, d.RequireAuth, manage)
+	r.Put("/api/companion-releases/auto-import", h.setAutoImport, d.RequireAuth, manage)
 	r.Post("/api/companion-pairing/activate", h.activate, d.RequireAuth, approve)
 	r.Get(DownloadPrefix+"{tag}/{name}", h.download, d.Limits.FileAccess.Middleware)
 	// The address of the downloads before the rename, which download

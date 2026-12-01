@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -23,6 +24,10 @@ const MaxTTLMinutes = 24 * 60
 
 // DefaultTTLMinutes used when caller passes <= 0.
 const DefaultTTLMinutes = 60
+
+// MaxLabelLength is how many characters a link's label may have, as many
+// as the console's form takes.
+const MaxLabelLength = 120
 
 // UseLimitReached is the error of a link whose uses are all counted.
 const UseLimitReached = "guest link use limit reached"
@@ -134,6 +139,9 @@ func (s *Store) Create(peerIDs []string, createdBy string, createdByID int64, tt
 	peers, err := normalizePeerIDs(peerIDs)
 	if err != nil {
 		return "", nil, err
+	}
+	if utf8.RuneCountInString(strings.TrimSpace(label)) > MaxLabelLength {
+		return "", nil, fmt.Errorf("label can be at most %d characters long", MaxLabelLength)
 	}
 	if ttlMinutes <= 0 {
 		ttlMinutes = DefaultTTLMinutes

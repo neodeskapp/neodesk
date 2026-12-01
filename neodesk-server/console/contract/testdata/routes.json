@@ -908,6 +908,8 @@
   {"id":"DELETE /scim/v2/Groups/:id","method":"DELETE","path":"/scim/v2/Groups/:id","app":"console","group":"scim","csrf":"gate","file":"console/routes/scim/routes.go"},
   {"id":"POST /api/tickets/:id(\\d+)/reopen","method":"POST","path":"/api/tickets/:id(\\d+)/reopen","app":"console","group":"tickets","csrf":"gate","file":"console/routes/tickets/routes.go"},
   {"id":"PATCH /api/tickets/:id(\\d+)/comments/:cid(\\d+)","method":"PATCH","path":"/api/tickets/:id(\\d+)/comments/:cid(\\d+)","app":"console","group":"tickets","csrf":"gate","file":"console/routes/tickets/commentedit.go"},
-  {"id":"DELETE /api/tickets/:id(\\d+)/comments/:cid(\\d+)","method":"DELETE","path":"/api/tickets/:id(\\d+)/comments/:cid(\\d+)","app":"console","group":"tickets","csrf":"gate","file":"console/routes/tickets/commentedit.go"}
+  {"id":"DELETE /api/tickets/:id(\\d+)/comments/:cid(\\d+)","method":"DELETE","path":"/api/tickets/:id(\\d+)/comments/:cid(\\d+)","app":"console","group":"tickets","csrf":"gate","file":"console/routes/tickets/commentedit.go"},
+  {"id":"GET /api/companion-releases/auto-import","method":"GET","path":"/api/companion-releases/auto-import","app":"console","group":"phase4_5","csrf":"gate","file":"console/routes/phase45/releases.go"},
+  {"id":"PUT /api/companion-releases/auto-import","method":"PUT","path":"/api/companion-releases/auto-import","app":"console","group":"phase4_5","csrf":"gate","file":"console/routes/phase45/releases.go"}
  ]
 }

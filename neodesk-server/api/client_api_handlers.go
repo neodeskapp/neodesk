@@ -74,6 +74,13 @@ type clientHeartbeatRequest struct {
 	// only inside the signed envelope.
 	ShellUser string `json:"shell_user"`
 	ShellRoot bool   `json:"shell_root"`
+	// CompanionKind, CompanionVersion and CompanionBundle: an installed
+	// Companion that updates itself names its kind (generic or
+	// embedded), the Companion version it runs and, embedded, its
+	// profile. The answer carries companion_update (companion_updates.go).
+	CompanionKind    string `json:"companion_kind"`
+	CompanionVersion string `json:"companion_version"`
+	CompanionBundle  string `json:"companion_bundle"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -1181,8 +1188,16 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	// push generic RustDesk config_options to an incoming-only client: those
 	// options can contain connection or lockdown settings that conflict with
 	// its signed profile. Connection mode itself is never placed here.
+	// The organization's update policy goes to every NeoDesk app: Desktop
+	// with its strategy, the Companion as a strategy of only these
+	// options (updatePolicyOptions)
+	updateOptions := s.updatePolicyOptions(deviceID)
 	strategyOptions := s.clientStrategyConfigOptions(deviceID)
-	if (body.ModifiedAt != serverModifiedAt || len(strategyOptions) > 0) && !s.withholdClientStrategy(deviceID, body, peer.DeviceType, envelopeVerified) {
+	for key, value := range updateOptions {
+		strategyOptions[key] = value
+	}
+	withheld := s.withholdClientStrategy(deviceID, body, peer.DeviceType, envelopeVerified)
+	if (body.ModifiedAt != serverModifiedAt || len(strategyOptions) > 0) && !withheld {
 		branding := s.loadBrandingConfig()
 		opts := mergeRustDeskStrategyOptions(
 			branding.Profiles.RustDesk.ConfigOptions,
@@ -1192,6 +1207,18 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 			resp["strategy"] = map[string]any{
 				"config_options": opts,
 			}
+		}
+	} else if withheld && len(updateOptions) > 0 {
+		resp["strategy"] = map[string]any{
+			"config_options": updateOptions,
+		}
+	}
+
+	// An installed Companion learns of its update in the sealed answer
+	// to its verified heartbeat
+	if envelopeVerified {
+		if update := s.companionUpdate(r.Context(), deviceID, body); update != nil {
+			resp["companion_update"] = update
 		}
 	}
 

@@ -33,6 +33,9 @@ export AGENT_BUILD_WORKER=off
 # release of the client fork would otherwise reach the instance. GitHub
 # answers 404 for this tag, so the console says release_unavailable.
 export NEODESK_CLIENT_RELEASE_TAG=contract-no-release
+# No Companion release either: the console would import the newest one
+# from GitHub a minute after it starts, and the goldens expect none
+export NEODESK_COMPANION_AUTO_IMPORT=off
 # Test suites send everything from one address: no rate limit may stop them
 export RATE_LIMIT_MAX=1000000 PANEL_READ_RATE_LIMIT_MAX=1000000 WIDGET_RATE_LIMIT_MAX=1000000
 export LOGIN_RATE_LIMIT_MAX=1000000 UPLOAD_RATE_LIMIT_MAX=1000000 FILE_ACCESS_RATE_LIMIT_MAX=1000000

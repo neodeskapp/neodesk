@@ -83,6 +83,8 @@ var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}$`),
 	regexp.MustCompile(`(?i)^/api/strategies/[0-9a-f-]{36}/status$`),
 	regexp.MustCompile(`(?i)^/api/devices/[0-9a-f-]{36}/assign$`),
+	// the files installed Companions update from (companionupdates)
+	regexp.MustCompile(`^/api/companion-update/(generic|embedded)/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$`),
 }
 
 // wanBodyLimits are the largest request bodies in bytes, by path. Other
