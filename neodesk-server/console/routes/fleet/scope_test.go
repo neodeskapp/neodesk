@@ -163,6 +163,14 @@ func TestFleetKeepsToTheDeviceScope(t *testing.T) {
 			}
 		}
 
+		// A step that starts workflow 7 would run it on D2
+		chain := `{"dry_run":false,"nodes":[{"id":"n1","type":"trigger_manual","config":{"targets":"D1"}},{"id":"n2","type":"result_chain","config":{"workflow_id":"7"}}],"connections":[{"from":"n1","to":"n2"}]}`
+		for _, path := range []string{"/api/panel/fleet/workflows/draft/execute", "/api/panel/fleet/workflows"} {
+			if got := do("operator", "POST", path, chain); got.Status != 403 || got.Body != outside {
+				t.Errorf("POST %s starting workflow 7 as the operator: %d %s, want 403", path, got.Status, got.Body)
+			}
+		}
+
 		if got := do("operator", "GET", "/api/panel/fleet/compliance", ""); got.Status != 200 || !strings.Contains(got.Body, `"D1"`) || strings.Contains(got.Body, `"D2"`) {
 			t.Errorf("the operator's compliance list: %d %s, want D1 only", got.Status, got.Body)
 		}

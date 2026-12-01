@@ -83,12 +83,62 @@ func triggerTargets(nodes any) []string {
 	return out
 }
 
+// chainDepth is how many workflows deep a chain is followed; the API
+// server runs no longer one.
+const chainDepth = 4
+
+// chained are the IDs of the workflows a workflow's steps start.
+func chained(nodes any) []string {
+	list, _ := nodes.([]any)
+	var out []string
+	for _, n := range list {
+		node, _ := n.(*goapi.Object)
+		if node == nil || node.Str("type") != "result_chain" {
+			continue
+		}
+		config := node.Object("config")
+		if config == nil {
+			continue
+		}
+		id := strings.TrimSpace(config.Str("workflow_id"))
+		if number, ok := config.Number("workflow_id"); ok {
+			id = strconv.FormatInt(int64(number), 10)
+		}
+		if id != "" {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
 // coversWorkflow reports whether every trigger of a workflow's steps
-// names only devices in the scope. A workflow without triggers names no
-// device.
+// names only devices in the scope, and every workflow its steps start
+// does too: a started workflow runs on its own triggers' devices. A
+// started workflow that cannot be read counts as outside. A workflow
+// without triggers names no device.
 func (h *handlers) coversWorkflow(ctx context.Context, scope *access.DeviceScope, nodes any) bool {
+	return h.coversChain(ctx, scope, nodes, map[string]bool{}, chainDepth)
+}
+
+func (h *handlers) coversChain(ctx context.Context, scope *access.DeviceScope, nodes any, seen map[string]bool, depth int) bool {
 	for _, targets := range triggerTargets(nodes) {
 		if targets != "" && !h.covers(ctx, scope, targets) {
+			return false
+		}
+	}
+	for _, id := range chained(nodes) {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		if depth == 0 {
+			return false
+		}
+		obj := h.load(ctx, "/fleet/workflows/"+goapi.EncodeURIComponent(id))
+		if obj == nil || obj.Object("data") == nil {
+			return false
+		}
+		if !h.coversChain(ctx, scope, obj.Object("data").Get("nodes"), seen, depth-1) {
 			return false
 		}
 	}
