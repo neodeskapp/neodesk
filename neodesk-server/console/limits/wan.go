@@ -110,6 +110,10 @@ var wanBodyLimits = map[string]int64{
 
 const wanDefaultBodyLimit = 1024
 
+// wanSignInPollPath is where the desktop app asks every second whether a
+// browser sign-in was allowed.
+const wanSignInPollPath = "/api/oidc/auth-query"
+
 // WANOptions configure the client API port's stack.
 type WANOptions struct {
 	// ClientIP is the client's address (req.ip under TRUST_PROXY).
@@ -144,8 +148,9 @@ type wanMessage struct {
 //  3. A log line when the answer is out.
 //  4. The path list: 404 for a path that is not on it, 405 for a method
 //     the path does not take. Both without a body.
-//  5. Limiters per address and minute: 60 for everything, 20 for POST
-//     under /api/audit/, 5 for /api/login and /api/logout.
+//  5. Limiters per address and minute: 60 for everything but the sign-in
+//     poll, 180 for the sign-in poll (GET /api/oidc/auth-query), 20 for
+//     POST under /api/audit/, 5 for /api/login and /api/logout.
 //  6. POST needs the media type application/json (any letter case) in
 //     its Content-Type, or it gets 415.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
@@ -177,7 +182,14 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 		return "unknown"
 	}
 	const minute = 60 * 1000
-	global := New(Config{Name: "wanGlobalLimiter", WindowMs: minute, Max: 60, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now})
+	// The desktop app asks for the result of a browser sign-in every
+	// second until the person allowed it, next to its own calls; within
+	// the 60 of everything else it got 429 after about a minute.
+	isSignInPoll := func(r *http.Request) bool { return httpx.RawPath(r) == wanSignInPollPath }
+	global := New(Config{Name: "wanGlobalLimiter", WindowMs: minute, Max: 60, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) }})
+	signInPoll := New(Config{Name: "wanSignInPollLimiter", WindowMs: minute, Max: 180, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return !isSignInPoll(r) }})
 	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool {
 			return !strings.HasPrefix(httpx.RawPath(r), "/api/audit/") || r.Method != http.MethodPost
@@ -195,7 +207,7 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				w.WriteHeader(status)
 				return
 			}
-			for _, l := range []*Limiter{global, audit, login} {
+			for _, l := range []*Limiter{global, signInPoll, audit, login} {
 				if !l.allow(w, r, p) {
 					return
 				}
