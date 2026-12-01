@@ -5,6 +5,7 @@ import {
 	Device,
 	DeviceList,
 	issueDeviceToken,
+	listDeviceGroups,
 	listDevices,
 	listFolders
 } from '../../src/lib/api/devices.ts';
@@ -117,6 +118,36 @@ describe('folders on a PostgreSQL database the Go server created (ids as text)',
 			])
 		);
 		expect(devices.filter((d) => inFolder(d, folders[0]!.id)).map((d) => d.id)).toEqual(['a']);
+	});
+
+	test('folders and groups come in the order of their names as people read them', async () => {
+		// The server orders by the bytes of the name: capitals before small
+		// letters, and Ä after z
+		vi.stubGlobal('fetch', async () =>
+			answer({
+				folders: ['Lab', 'Office', 'x-ray', 'Ärzte', 'zentrale'].map((name, i) => ({
+					id: i + 1,
+					name,
+					sort_order: 0
+				}))
+			})
+		);
+		expect((await listFolders()).map((f) => f.name)).toEqual(['Ärzte', 'Lab', 'Office', 'x-ray', 'zentrale']);
+		vi.stubGlobal('fetch', async () =>
+			answer({
+				groups: ['Default', 'Support', 'all laptops', 'Ärzte'].map((name, i) => ({
+					id: i + 1,
+					guid: `g${i}`,
+					name
+				}))
+			})
+		);
+		expect((await listDeviceGroups()).map((g) => g.name)).toEqual([
+			'all laptops',
+			'Ärzte',
+			'Default',
+			'Support'
+		]);
 	});
 
 	test('the create answer with a text id is a folder, not a failure', async () => {
