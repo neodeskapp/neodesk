@@ -326,3 +326,16 @@ func TestSetAKeyOfTwoOrganizations(t *testing.T) {
 		}
 	}
 }
+
+// A key another field has is refused with the key in the message, in
+// English and in the account's language.
+func TestKeyTakenNamesTheKey(t *testing.T) {
+	w := newWorld(t, nil)
+	setup(t, w)
+	admin := w.As("super_admin")
+	got := admin.Do("POST", "/api/device-fields", `{"key":"customer","label":"Customer again","type":"text"}`)
+	if got.Status != 409 || !strings.Contains(got.Body, `"code":"device_field_key_taken"`) ||
+		!strings.Contains(got.Body, `"error":"Another field already has the key customer."`) || !strings.Contains(got.Body, `"key":"customer"`) {
+		t.Fatalf("a taken key: %d %s", got.Status, got.Body)
+	}
+}
