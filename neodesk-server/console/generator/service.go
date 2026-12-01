@@ -106,6 +106,10 @@ type Service struct {
 	install   *flight
 
 	worker workerState
+
+	// releaseTag is the newest imported Companion release (SetReleaseTag)
+	releaseTagMu sync.Mutex
+	releaseTag   func() string
 }
 
 // New returns a Service. It reads the build environment file once, as

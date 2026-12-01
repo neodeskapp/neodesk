@@ -55,6 +55,9 @@ const (
 	// LeaseMailIntake: reading the mailboxes of the mail intake
 	// (mailintake.Service.Run)
 	LeaseMailIntake = "mail-intake"
+	// LeaseCompanionImport: the automatic import of new Companion releases
+	// and the rebuild of embedded profiles it starts (companionupdates)
+	LeaseCompanionImport = "companion-import"
 	// LeaseAuditForward: turning new audit entries into integration
 	// events, in the order of the audit log's chain
 	// (integrations.Service.RunAuditFeed)
