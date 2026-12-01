@@ -142,6 +142,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	// for it: the releases it imported and the embedded builds it made
 	if updates := srv.Deps().CompanionUpdates; updates != nil {
 		apiSrv.SetCompanionUpdates(companionUpdateAnswer(updates))
+		apiSrv.SetCompanionUpdateFiles(updates.Handler())
 	}
 	// The desktop sign-in through the console sends the app to the
 	// console's page (DECISIONS A276)
@@ -155,6 +156,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetDevicePasswordEvents(nil)
 		apiSrv.SetEnrollmentPresets(nil)
 		apiSrv.SetCompanionUpdates(nil)
+		apiSrv.SetCompanionUpdateFiles(nil)
 		apiSrv.SetDeviceChat(nil)
 		apiSrv.SetOutsideHandler(nil)
 		setAPIProxy(apiSrv.ListenerHandler())
