@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Computadores fora do seu âmbito excluídos: {count}.",
     "device_password_org_title": "Senhas dos dispositivos",
     "device_password_org_desc": "Como o servidor mantém as senhas permanentes dos computadores desta organização. A política própria de uma pasta ou computador prevalece.",
-    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)"
+    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
+    "os_details": "Detalhes completos do sistema operativo"
   },
   "keys": {
     "title": "Chaves do servidor",
@@ -3915,7 +3916,10 @@
     "server_error_log": "Se continuar acontecendo, um administrador encontra os detalhes no log do servidor.",
     "go_sign_in": "Ir para a página de entrada",
     "error_details": "Detalhes do erro",
-    "forbidden": "Não tem acesso a este dispositivo."
+    "forbidden": "Não tem acesso a este dispositivo.",
+    "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+    "invalid_response": "O servidor enviou uma resposta que a consola não esperava.",
+    "request_failed": "O pedido falhou (HTTP {status})"
   },
   "remote": {
     "title": "Ambiente de trabalho remoto",
@@ -9316,7 +9320,8 @@
     "root_readonly": "Só de leitura",
     "files_open_root": "Abrir {path}",
     "term_shell_missing": "O terminal não pode iniciar: o shell {shell} não está instalado nesta máquina. A imagem Docker da consola não o inclui. Para executar comandos ali, use docker exec no anfitrião.",
-    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo."
+    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo.",
+    "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor."
   },
   "download": {
     "title": "Transferir o NeoDesk",
@@ -10467,7 +10472,10 @@
     "controls": "Controles",
     "mute": "Silenciar som",
     "unmute": "Ativar som",
+    "sound_off": "Som desligado",
     "stop_recording": "Parar gravação",
+    "recording": "A gravar",
+    "input_blocked": "Entrada bloqueada",
     "exit_fullscreen": "Sair da tela cheia",
     "connect_failed": "Não foi possível conectar: {reason}",
     "frame_rate": "Taxa de quadros",
@@ -13199,5 +13207,13 @@
     "alert_checked": "Verificada uma vez por dia e logo depois de salvar a regra. Cada dispositivo alerta uma vez por data.",
     "alert_no_fields": "Ainda não há campos de data que você possa ver.",
     "alert_fields_failed": "Não foi possível carregar os campos de data."
+  },
+  "demo": {
+    "label": "Demonstração",
+    "banner": "Demonstração do NeoDesk",
+    "banner_detail": "Experimente tudo: as suas alterações ficam neste navegador e nada é enviado para lado nenhum.",
+    "reset": "Repor demonstração",
+    "get": "Obter o NeoDesk",
+    "login_hint": "Isto é uma demonstração. Clique em Entrar, não é preciso palavra-passe. Nada do que alterar sai do seu navegador."
   }
 }

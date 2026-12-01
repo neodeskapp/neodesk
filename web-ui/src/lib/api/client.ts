@@ -13,6 +13,7 @@
  */
 
 import * as v from 'valibot';
+import { tf } from '#lib/i18n/i18n.svelte.ts';
 
 export class ApiError extends Error {
 	readonly status: number;
@@ -60,12 +61,21 @@ export interface RequestOptions {
 	activity?: boolean;
 }
 
-/** Messages the client itself writes; set from the strings once they load. */
+/** Messages the client itself writes, in the console language (English until the strings load) */
 export const clientMessages = {
-	permission: "You don't have permission to do this. Ask an administrator.",
-	network: 'Could not reach the server. Check your connection and try again.',
-	invalid: 'The server sent an answer the console did not expect.',
-	failed: 'Request failed (HTTP {status})'
+	get permission(): string {
+		return tf('errors.no_permission', "You don't have permission to do this. Ask an administrator.");
+	},
+	get network(): string {
+		return tf('errors.network', 'Could not reach the server. Check your connection and try again.');
+	},
+	get invalid(): string {
+		return tf('errors.invalid_response', 'The server sent an answer the console did not expect.');
+	},
+	/** Has {status} for the code */
+	get failed(): string {
+		return tf('errors.request_failed', 'Request failed (HTTP {status})');
+	}
 };
 
 let csrfToken = '';

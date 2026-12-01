@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Máy tính ngoài phạm vi của bạn bị bỏ qua: {count}.",
     "device_password_org_title": "Mật khẩu thiết bị",
     "device_password_org_desc": "Cách máy chủ duy trì mật khẩu cố định của các máy tính thuộc tổ chức này. Chính sách riêng của thư mục hoặc máy tính được ưu tiên.",
-    "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)"
+    "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)",
+    "os_details": "Chi tiết hệ điều hành đầy đủ"
   },
   "keys": {
     "title": "Khóa máy chủ",
@@ -3921,7 +3922,10 @@
     "server_error_log": "Nếu lỗi tiếp tục xảy ra, quản trị viên có thể xem chi tiết trong nhật ký máy chủ.",
     "go_sign_in": "Đến trang đăng nhập",
     "error_details": "Chi tiết lỗi",
-    "forbidden": "Bạn không có quyền truy cập thiết bị này."
+    "forbidden": "Bạn không có quyền truy cập thiết bị này.",
+    "network": "Không kết nối được máy chủ. Hãy kiểm tra kết nối rồi thử lại.",
+    "invalid_response": "Máy chủ gửi một phản hồi mà bảng điều khiển không mong đợi.",
+    "request_failed": "Yêu cầu thất bại (HTTP {status})"
   },
   "remote": {
     "title": "Máy tính để bàn từ xa",
@@ -9322,7 +9326,8 @@
     "root_readonly": "Chỉ đọc",
     "files_open_root": "Mở {path}",
     "term_shell_missing": "Không thể mở terminal: shell {shell} chưa được cài trên máy này. Ảnh Docker của bảng điều khiển không có shell này. Để chạy lệnh ở đó, hãy dùng docker exec trên máy chủ.",
-    "term_shell_ended": "Shell đã dừng ngay sau khi khởi động (mã {code}). Kết quả trong terminal có thể cho biết lý do."
+    "term_shell_ended": "Shell đã dừng ngay sau khi khởi động (mã {code}). Kết quả trong terminal có thể cho biết lý do.",
+    "files_super_admin_only": "Chỉ quản trị viên cấp cao mới mở được tệp ở đây, vì các thư mục này chứa khóa và bí mật của máy chủ."
   },
   "download": {
     "title": "Tải xuống NeoDesk",
@@ -10473,7 +10478,10 @@
     "controls": "Điều khiển",
     "mute": "Tắt tiếng",
     "unmute": "Bật tiếng",
+    "sound_off": "Đã tắt âm thanh",
     "stop_recording": "Dừng ghi",
+    "recording": "Đang ghi",
+    "input_blocked": "Đã chặn nhập liệu",
     "exit_fullscreen": "Thoát toàn màn hình",
     "connect_failed": "Không thể kết nối: {reason}",
     "frame_rate": "Tốc độ khung hình",
@@ -13205,5 +13213,13 @@
     "alert_checked": "Được kiểm tra mỗi ngày một lần và ngay sau khi bạn lưu quy tắc. Mỗi thiết bị cảnh báo một lần cho mỗi ngày.",
     "alert_no_fields": "Chưa có trường ngày nào mà bạn có thể xem.",
     "alert_fields_failed": "Không tải được các trường ngày."
+  },
+  "demo": {
+    "label": "Bản demo",
+    "banner": "Bản demo NeoDesk",
+    "banner_detail": "Thử bất cứ điều gì: các thay đổi của bạn chỉ nằm trong trình duyệt này và không gửi đi đâu cả.",
+    "reset": "Đặt lại bản demo",
+    "get": "Tải NeoDesk",
+    "login_hint": "Đây là bản demo. Nhấp Đăng nhập, không cần mật khẩu. Không thay đổi nào của bạn rời khỏi trình duyệt."
   }
 }

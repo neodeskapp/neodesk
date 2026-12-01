@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Ausgelassene Computer außerhalb deines Bereichs: {count}.",
     "device_password_org_title": "Gerätepasswörter",
     "device_password_org_desc": "Wie der Server die dauerhaften Passwörter der Computer dieser Organisation pflegt. Die eigene Richtlinie eines Ordners oder Computers hat Vorrang.",
-    "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)"
+    "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)",
+    "os_details": "Vollständige Systemangaben"
   },
   "keys": {
     "title": "Dashboard",
@@ -3915,7 +3916,10 @@
     "server_error_log": "Wenn das wieder passiert, findet ein Administrator die Einzelheiten im Serverprotokoll.",
     "go_sign_in": "Zur Anmeldung",
     "error_details": "Fehlerdetails",
-    "forbidden": "Du hast keinen Zugriff auf dieses Gerät."
+    "forbidden": "Du hast keinen Zugriff auf dieses Gerät.",
+    "network": "Der Server ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.",
+    "invalid_response": "Der Server hat eine Antwort geschickt, mit der die Konsole nicht gerechnet hat.",
+    "request_failed": "Anfrage fehlgeschlagen (HTTP {status})"
   },
   "remote": {
     "title": "Dashboard",
@@ -9316,7 +9320,8 @@
     "root_readonly": "Nur lesen",
     "files_open_root": "{path} öffnen",
     "term_shell_missing": "Das Terminal kann nicht starten: Die Shell {shell} ist auf diesem Rechner nicht installiert. Das Docker-Image der Konsole enthält sie nicht. Um dort Befehle auszuführen, verwende docker exec auf dem Host.",
-    "term_shell_ended": "Die Shell wurde direkt nach dem Start beendet (Code {code}). Die Ausgabe im Terminal nennt eventuell den Grund."
+    "term_shell_ended": "Die Shell wurde direkt nach dem Start beendet (Code {code}). Die Ausgabe im Terminal nennt eventuell den Grund.",
+    "files_super_admin_only": "Nur ein Super-Admin kann hier Dateien öffnen, weil diese Ordner die Schlüssel und Geheimnisse des Servers enthalten."
   },
   "download": {
     "title": "NeoDesk herunterladen",
@@ -10467,7 +10472,10 @@
     "controls": "Steuerung",
     "mute": "Ton aus",
     "unmute": "Ton an",
+    "sound_off": "Ton aus",
     "stop_recording": "Aufnahme beenden",
+    "recording": "Aufnahme läuft",
+    "input_blocked": "Eingabe gesperrt",
     "exit_fullscreen": "Vollbild beenden",
     "connect_failed": "Verbindung fehlgeschlagen: {reason}",
     "frame_rate": "Bildrate",
@@ -13199,5 +13207,13 @@
     "alert_checked": "Wird einmal am Tag geprüft und direkt nachdem du die Regel speicherst. Jedes Gerät meldet sich einmal pro Datum.",
     "alert_no_fields": "Es gibt noch keine Datumsfelder, die du sehen kannst.",
     "alert_fields_failed": "Die Datumsfelder konnten nicht geladen werden."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-Demo",
+    "banner_detail": "Probier alles aus: Deine Änderungen bleiben in diesem Browser, und nichts wird irgendwohin geschickt.",
+    "reset": "Demo zurücksetzen",
+    "get": "NeoDesk holen",
+    "login_hint": "Das ist eine Demo. Klick auf Anmelden, ein Passwort brauchst du nicht. Nichts, was du änderst, verlässt deinen Browser."
   }
 }
