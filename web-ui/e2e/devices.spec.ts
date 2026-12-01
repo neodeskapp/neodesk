@@ -177,7 +177,7 @@ test.describe('long device names', () => {
 		const { deviceId } = await context(page);
 		const rename = (name: string) =>
 			page.evaluate(
-				async ([id, name]) => {
+				async ({ id, name }) => {
 					const boot = await (await fetch('/api/console/bootstrap', { credentials: 'same-origin' })).json();
 					const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, {
 						method: 'PATCH',
@@ -187,7 +187,7 @@ test.describe('long device names', () => {
 					});
 					return r.status;
 				},
-				[deviceId, name]
+				{ id: deviceId, name }
 			);
 		const before = await page.evaluate(async (id) => {
 			const r = await fetch(`/api/devices/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
