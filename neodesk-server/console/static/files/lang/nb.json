@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Utelatte datamaskiner utenfor ditt område: {count}.",
     "device_password_org_title": "Enhetspassord",
     "device_password_org_desc": "Hvordan serveren vedlikeholder de faste passordene for organisasjonens datamaskiner. En mappes eller datamaskins egen policy går foran.",
-    "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)"
+    "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)",
+    "os_details": "Alle OS-detaljer"
   },
   "keys": {
     "title": "Servernøkler",
@@ -3923,7 +3924,11 @@
     "server_error_log": "Hvis det fortsetter, finner en administrator detaljene i serverloggen.",
     "go_sign_in": "Gå til påloggingssiden",
     "error_details": "Feildetaljer",
-    "forbidden": "Du har ikke tilgang til denne enheten."
+    "forbidden": "Du har ikke tilgang til denne enheten.",
+    "network": "Får ikke kontakt med serveren. Sjekk tilkoblingen og prøv igjen.",
+    "invalid_response": "Serveren sendte et svar konsollen ikke forventet.",
+    "request_failed": "Forespørselen mislyktes (HTTP {status})",
+    "page_out_of_date": "Siden er utdatert. Last den inn på nytt og prøv igjen."
   },
   "remote": {
     "title": "Eksternt skrivebord",
@@ -9324,7 +9329,8 @@
     "root_readonly": "Kun lesing",
     "files_open_root": "Åpne {path}",
     "term_shell_missing": "Terminalen kan ikke starte: skallet {shell} er ikke installert på denne maskinen. Konsollens Docker-image inneholder det ikke. Bruk docker exec på verten for å kjøre kommandoer der.",
-    "term_shell_ended": "Skallet avsluttet rett etter start (kode {code}). Utdataene i terminalen kan forklare hvorfor."
+    "term_shell_ended": "Skallet avsluttet rett etter start (kode {code}). Utdataene i terminalen kan forklare hvorfor.",
+    "files_super_admin_only": "Bare en superadministrator kan åpne filer her, fordi disse mappene inneholder serverens nøkler og hemmeligheter."
   },
   "download": {
     "title": "Last ned NeoDesk",
@@ -10475,7 +10481,10 @@
     "controls": "Kontroller",
     "mute": "Slå av lyd",
     "unmute": "Slå på lyd",
+    "sound_off": "Lyd av",
     "stop_recording": "Stopp opptak",
+    "recording": "Tar opp",
+    "input_blocked": "Inndata blokkert",
     "exit_fullscreen": "Avslutt fullskjerm",
     "connect_failed": "Kunne ikke koble til: {reason}",
     "frame_rate": "Bildefrekvens",
@@ -13207,5 +13216,13 @@
     "alert_checked": "Sjekkes én gang om dagen og rett etter at du lagrer regelen. Hver enhet varsler én gang per dato.",
     "alert_no_fields": "Det finnes ingen datofelt du kan se ennå.",
     "alert_fields_failed": "Datofeltene kunne ikke lastes inn."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prøv hva du vil: endringene blir i denne nettleseren, og ingenting sendes noe sted.",
+    "reset": "Tilbakestill demo",
+    "get": "Skaff deg NeoDesk",
+    "login_hint": "Dette er en demo. Klikk på Logg på, du trenger ikke passord. Ingenting du endrer, forlater nettleseren din."
   }
 }

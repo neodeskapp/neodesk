@@ -34,6 +34,26 @@ const has = (p: { permissions: string[]; superAdmin: boolean }, perm: string) =>
 const forbidden = (page: Page) =>
 	page.getByRole('heading', { level: 1, name: "You don't have access to this page" });
 
+// With the side column a 1280 px window leaves the list about 600 px: the
+// actions of a request (Accept, Connect, Chat, Mark resolved) stay inside
+// it instead of running out of the table, where the last one was cut off.
+test.describe('help requests in a 1280 px window', () => {
+	test.use({ role: 'operator', viewport: { width: 1280, height: 900 } });
+
+	test('every action button of a request is inside the list', async ({ page }) => {
+		await page.goto(`${UI}/help-requests`);
+		await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'All' }).click();
+		await expect(page.locator('.hr-table tbody tr[data-key]').first()).toBeVisible();
+		const out = await page.evaluate(() => {
+			const box = document.querySelector('.hr-table')!.getBoundingClientRect();
+			return [...document.querySelectorAll('.hr-table tbody tr[data-key] .hr-actions .btn')]
+				.filter((b) => b.getBoundingClientRect().right > box.right + 0.5)
+				.map((b) => (b as HTMLElement).innerText.trim());
+		});
+		expect(out).toEqual([]);
+	});
+});
+
 for (const role of ROLES) {
 	test.describe(`support pages as ${role}`, () => {
 		test.use({ role });

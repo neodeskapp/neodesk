@@ -3,6 +3,7 @@ package permissions_test
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
@@ -296,6 +297,39 @@ func TestAnUnknownRoleIsTheAPIServersRefusal(t *testing.T) {
 	} {
 		if got := admin.Do(tc.method, tc.target, tc.body); got.Status != tc.status || got.Body != tc.want {
 			t.Errorf("%s %s: %d %s, want %d %s", tc.method, tc.target, got.Status, got.Body, tc.status, tc.want)
+		}
+	}
+}
+
+// TestASingleChangeIsAudited: a permission set or put back to the default
+// through the single routes writes the same audit entry as the batch the
+// permissions page sends; a refused change writes none.
+func TestASingleChangeIsAudited(t *testing.T) {
+	api := routetest.NewAPI()
+	api.On("POST /api/role-permissions", 200, `{"status":"ok"}`)
+	api.On("DELETE /api/role-permissions/operator/device.delete", 200, `{"status":"ok"}`)
+	api.On("DELETE /api/role-permissions/admin/device.view", 400, `{"error":"Cannot override super admin permissions"}`)
+	w := routetest.New(t, routetest.Options{API: api})
+	admin := w.As("admin")
+	for _, tc := range []struct {
+		name, method, target, body, want string
+	}{
+		{"granted", "POST", "/api/panel/role-permissions", setBody, "role_permissions_changed|Role operator: device.delete granted|"},
+		{"taken away", "POST", "/api/panel/role-permissions", `{"role":" viewer","permission":"device.view","granted":false}`, "role_permissions_changed|Role viewer: device.view taken away|"},
+		{"back to the default", "DELETE", "/api/panel/role-permissions/operator/device.delete", "", "role_permissions_changed|Role operator: device.delete back to the default|"},
+		{"refused", "DELETE", "/api/panel/role-permissions/admin/device.view", "", ""},
+	} {
+		before := len(w.AuditRows())
+		admin.Do(tc.method, tc.target, tc.body)
+		rows := w.AuditRows()[before:]
+		if tc.want == "" {
+			if len(rows) != 0 {
+				t.Errorf("%s: audited %q", tc.name, rows)
+			}
+			continue
+		}
+		if len(rows) != 1 || !strings.HasPrefix(rows[0], tc.want) {
+			t.Errorf("%s: audit %q, want one entry starting %q", tc.name, rows, tc.want)
 		}
 	}
 }

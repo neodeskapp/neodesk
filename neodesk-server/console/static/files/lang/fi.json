@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Ohitetut tietokoneet alueesi ulkopuolelta: {count}.",
     "device_password_org_title": "Laitteiden salasanat",
     "device_password_org_desc": "Miten palvelin ylläpitää tämän organisaation tietokoneiden pysyviä salasanoja. Kansion tai tietokoneen oma käytäntö menee tämän edelle.",
-    "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)"
+    "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)",
+    "os_details": "Käyttöjärjestelmän kaikki tiedot"
   },
   "keys": {
     "title": "Palvelimen avaimet",
@@ -3923,7 +3924,11 @@
     "server_error_log": "Jos tämä toistuu, järjestelmänvalvoja löytää tiedot palvelimen lokista.",
     "go_sign_in": "Siirry kirjautumissivulle",
     "error_details": "Virheen tiedot",
-    "forbidden": "Sinulla ei ole pääsyä tähän laitteeseen."
+    "forbidden": "Sinulla ei ole pääsyä tähän laitteeseen.",
+    "network": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
+    "invalid_response": "Palvelin lähetti vastauksen, jota konsoli ei odottanut.",
+    "request_failed": "Pyyntö epäonnistui (HTTP {status})",
+    "page_out_of_date": "Tämä sivu ei ole enää ajan tasalla. Lataa se uudelleen ja yritä uudelleen."
   },
   "remote": {
     "title": "Etätyöpöytä",
@@ -9324,7 +9329,8 @@
     "root_readonly": "Vain luku",
     "files_open_root": "Avaa {path}",
     "term_shell_missing": "Pääte ei käynnisty: komentotulkkia {shell} ei ole asennettu tähän koneeseen. Konsolin Docker-kuva ei sisällä sitä. Suorita komennot isäntäkoneella komennolla docker exec.",
-    "term_shell_ended": "Komentotulkki päättyi heti käynnistyttyään (koodi {code}). Päätteen tuloste voi kertoa syyn."
+    "term_shell_ended": "Komentotulkki päättyi heti käynnistyttyään (koodi {code}). Päätteen tuloste voi kertoa syyn.",
+    "files_super_admin_only": "Vain pääkäyttäjä voi avata tiedostoja täällä, koska nämä kansiot sisältävät palvelimen avaimet ja salaisuudet."
   },
   "download": {
     "title": "Lataa NeoDesk",
@@ -10475,7 +10481,10 @@
     "controls": "Ohjaimet",
     "mute": "Mykistä ääni",
     "unmute": "Ota ääni käyttöön",
+    "sound_off": "Ääni pois",
     "stop_recording": "Lopeta tallennus",
+    "recording": "Tallennetaan",
+    "input_blocked": "Syöte estetty",
     "exit_fullscreen": "Poistu koko näytöstä",
     "connect_failed": "Yhteyttä ei voitu muodostaa: {reason}",
     "frame_rate": "Kuvataajuus",
@@ -13207,5 +13216,13 @@
     "alert_checked": "Tarkistetaan kerran päivässä ja heti, kun tallennat säännön. Jokainen laite hälyttää kerran kustakin päivämäärästä.",
     "alert_no_fields": "Näkyviä päivämääräkenttiä ei vielä ole.",
     "alert_fields_failed": "Päivämääräkenttiä ei voitu ladata."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Kokeile mitä tahansa: muutoksesi pysyvät tässä selaimessa, eikä mitään lähetetä minnekään.",
+    "reset": "Palauta demo",
+    "get": "Hanki NeoDesk",
+    "login_hint": "Tämä on demo. Valitse Kirjaudu sisään, salasanaa ei tarvita. Mikään muuttamasi ei poistu selaimestasi."
   }
 }

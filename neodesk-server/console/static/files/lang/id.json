@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Komputer di luar cakupan Anda yang dilewati: {count}.",
     "device_password_org_title": "Kata sandi perangkat",
     "device_password_org_desc": "Cara server mengelola kata sandi permanen komputer organisasi ini. Kebijakan milik folder atau komputer lebih diutamakan.",
-    "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)"
+    "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)",
+    "os_details": "Detail OS lengkap"
   },
   "keys": {
     "title": "Kunci Server",
@@ -3923,7 +3924,11 @@
     "server_error_log": "Jika terus terjadi, administrator dapat melihat detailnya di log server.",
     "go_sign_in": "Buka halaman masuk",
     "error_details": "Detail kesalahan",
-    "forbidden": "Anda tidak punya akses ke perangkat ini."
+    "forbidden": "Anda tidak punya akses ke perangkat ini.",
+    "network": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
+    "invalid_response": "Server mengirim jawaban yang tidak diharapkan konsol.",
+    "request_failed": "Permintaan gagal (HTTP {status})",
+    "page_out_of_date": "Halaman ini sudah usang. Muat ulang dan coba lagi."
   },
   "remote": {
     "title": "Desktop Jarak Jauh",
@@ -9324,7 +9329,8 @@
     "root_readonly": "Hanya baca",
     "files_open_root": "Buka {path}",
     "term_shell_missing": "Terminal tidak dapat dimulai: shell {shell} tidak terpasang di mesin ini. Image Docker konsol tidak menyertakannya. Untuk menjalankan perintah di sana, gunakan docker exec di host.",
-    "term_shell_ended": "Shell berhenti tepat setelah dimulai (kode {code}). Keluaran di terminal mungkin menjelaskan alasannya."
+    "term_shell_ended": "Shell berhenti tepat setelah dimulai (kode {code}). Keluaran di terminal mungkin menjelaskan alasannya.",
+    "files_super_admin_only": "Hanya super admin yang dapat membuka file di sini, karena folder ini berisi kunci dan rahasia server."
   },
   "download": {
     "title": "Unduh NeoDesk",
@@ -10475,7 +10481,10 @@
     "controls": "Kontrol",
     "mute": "Bisukan suara",
     "unmute": "Nyalakan suara",
+    "sound_off": "Suara mati",
     "stop_recording": "Hentikan rekaman",
+    "recording": "Merekam",
+    "input_blocked": "Input diblokir",
     "exit_fullscreen": "Keluar dari layar penuh",
     "connect_failed": "Tidak dapat terhubung: {reason}",
     "frame_rate": "Laju bingkai",
@@ -13207,5 +13216,13 @@
     "alert_checked": "Diperiksa sekali sehari dan tepat setelah aturan disimpan. Setiap perangkat memberi peringatan sekali per tanggal.",
     "alert_no_fields": "Belum ada kolom tanggal yang bisa Anda lihat.",
     "alert_fields_failed": "Kolom tanggal tidak dapat dimuat."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Coba apa saja: perubahan Anda tetap di browser ini dan tidak ada yang dikirim ke mana pun.",
+    "reset": "Atur ulang demo",
+    "get": "Dapatkan NeoDesk",
+    "login_hint": "Ini adalah demo. Klik Masuk, tidak perlu kata sandi. Tidak ada perubahan Anda yang keluar dari browser."
   }
 }

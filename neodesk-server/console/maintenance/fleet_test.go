@@ -2,6 +2,7 @@ package maintenance
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -28,6 +29,12 @@ func TestAFleetTaskWindowEndsWhenItsLastDeviceReported(t *testing.T) {
 		r.svc.o.Emit = func(_ context.Context, ev integrations.Event) {
 			mu.Lock()
 			events = append(events, ev)
+			mu.Unlock()
+		}
+		var audits []string
+		r.svc.o.Audit = func(_ context.Context, action, details string) {
+			mu.Lock()
+			audits = append(audits, action+" "+details)
 			mu.Unlock()
 		}
 		var doneAt time.Time
@@ -75,6 +82,17 @@ func TestAFleetTaskWindowEndsWhenItsLastDeviceReported(t *testing.T) {
 		if len(events) != 2 || events[0].Type != integrations.MaintenanceStarted || events[1].Type != integrations.MaintenanceEnded ||
 			events[1].Data["held_alerts"] != 1 || events[1].Data["fleet_task_id"] != "42" {
 			t.Fatalf("events %v %+v", types, events)
+		}
+		// The task's end wasn't known at the start: the start says none
+		// instead of the 24 hours after which an open window gives up
+		if end, ok := events[0].Data["end"]; !ok || end != nil {
+			t.Errorf("maintenance.started of the open window has the end %v, want null", end)
+		}
+		if events[1].Data["end"] != doneAt.UTC().Format(time.RFC3339) {
+			t.Errorf("maintenance.ended has the end %v, want %s", events[1].Data["end"], doneAt.UTC().Format(time.RFC3339))
+		}
+		if audit := strings.Join(audits, "\n"); !strings.Contains(audit, "maintenance_window_started Window mw_task: Fleet task Updates, until its fleet task is done") {
+			t.Errorf("audit of the start: %s", audit)
 		}
 	})
 }

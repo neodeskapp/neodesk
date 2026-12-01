@@ -140,6 +140,10 @@ type fleetTargetOptions struct {
 	// allowEmpty answers a text whose groups have no devices (yet) with
 	// no devices instead of refusing it.
 	allowEmpty bool
+	// org keeps only the devices of this organization, as a caller held
+	// to it would see them: a run of an organization's task without a
+	// request (its schedule) reaches no device of another one.
+	org string
 }
 
 // handleResolveFleetTargets answers POST /api/fleet/targets/resolve with
@@ -185,6 +189,18 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 		return nil, &fleetTargetError{status: http.StatusBadRequest, message: "Name at most 500 devices or groups"}
 	}
 	groups := &fleetGroups{s: s}
+	// A text split at spaces that is, as a whole, a group's name (with or
+	// without group:) names that group: "All laptops" is one target
+	if len(tokens) > 1 && !strings.ContainsAny(text, ",;\n\r") {
+		whole := strings.TrimSpace(text)
+		name := whole
+		if kind, value, ok := strings.Cut(whole, ":"); ok && strings.EqualFold(kind, "group") {
+			name = strings.TrimSpace(value)
+		}
+		if groups.find(name) != nil {
+			tokens = []string{whole}
+		}
+	}
 	scopeOrg := ""
 	if r != nil {
 		scopeOrg = getOrgIDFromCtx(r)
@@ -286,6 +302,10 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 			}
 			continue
 		}
+		org, _ := s.db.GetDeviceOrgID(p.id)
+		if opt.org != "" && org != opt.org {
+			continue
+		}
 		if !opt.keepCompanions && s.isCompanion(p.id) {
 			if p.explicit {
 				restricted = append(restricted, p.id)
@@ -295,7 +315,6 @@ func (s *Server) resolveFleetTargets(r *http.Request, text string, opts ...fleet
 			continue
 		}
 		out.Devices = append(out.Devices, p.id)
-		org, _ := s.db.GetDeviceOrgID(p.id)
 		out.Orgs[org] = true
 	}
 	if len(unknown) > 0 {

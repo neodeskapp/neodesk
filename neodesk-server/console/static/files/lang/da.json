@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Udeladte computere uden for dit område: {count}.",
     "device_password_org_title": "Enhedsadgangskoder",
     "device_password_org_desc": "Hvordan serveren vedligeholder de faste adgangskoder for organisationens computere. En mappes eller computers egen politik går forud.",
-    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)"
+    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)",
+    "os_details": "Fulde OS-detaljer"
   },
   "keys": {
     "title": "Servernøgler",
@@ -3923,7 +3924,11 @@
     "server_error_log": "Hvis det bliver ved, kan en administrator finde detaljerne i serverloggen.",
     "go_sign_in": "Gå til login-siden",
     "error_details": "Fejldetaljer",
-    "forbidden": "Du har ikke adgang til denne enhed."
+    "forbidden": "Du har ikke adgang til denne enhed.",
+    "network": "Serveren kunne ikke nås. Tjek din forbindelse, og prøv igen.",
+    "invalid_response": "Serveren sendte et svar, som konsollen ikke forventede.",
+    "request_failed": "Anmodningen mislykkedes (HTTP {status})",
+    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen."
   },
   "remote": {
     "title": "Fjernskrivebord",
@@ -9324,7 +9329,8 @@
     "root_readonly": "Kun læsning",
     "files_open_root": "Åbn {path}",
     "term_shell_missing": "Terminalen kan ikke starte: skallen {shell} er ikke installeret på denne maskine. Konsollens Docker-image indeholder den ikke. Brug docker exec på værten for at køre kommandoer der.",
-    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor."
+    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor.",
+    "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder."
   },
   "download": {
     "title": "Download NeoDesk",
@@ -10475,7 +10481,10 @@
     "controls": "Betjening",
     "mute": "Slå lyden fra",
     "unmute": "Slå lyden til",
+    "sound_off": "Lyd fra",
     "stop_recording": "Stop optagelse",
+    "recording": "Optager",
+    "input_blocked": "Input blokeret",
     "exit_fullscreen": "Afslut fuld skærm",
     "connect_failed": "Kunne ikke forbinde: {reason}",
     "frame_rate": "Billedhastighed",
@@ -13207,5 +13216,13 @@
     "alert_checked": "Tjekkes én gang om dagen og lige efter, at du gemmer reglen. Hver enhed advarer én gang pr. dato.",
     "alert_no_fields": "Der er endnu ingen datofelter, du kan se.",
     "alert_fields_failed": "Datofelterne kunne ikke indlæses."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prøv hvad som helst: dine ændringer bliver i denne browser, og intet sendes nogen steder hen.",
+    "reset": "Nulstil demo",
+    "get": "Hent NeoDesk",
+    "login_hint": "Dette er en demo. Klik på Log ind, der skal ikke bruges adgangskode. Intet, du ændrer, forlader din browser."
   }
 }

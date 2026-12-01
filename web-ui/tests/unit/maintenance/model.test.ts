@@ -97,13 +97,35 @@ describe('the run of a window in the list', () => {
 
 	test('repeating windows say how they repeat, in the console language', () => {
 		const weekly = win({ schedule: 'weekly', days: ['mon', 'sat'], start_time: '22:00', duration_min: 90 });
-		expect(scheduleText(weekly, t, 'en')).toBe(
+		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
 			'maintenance.schedule_weekly {"days":"Mon, Sat","time":"22:00","length":"1h 30m"}'
 		);
-		expect(scheduleText(weekly, t, 'de')).toMatch(/"days":"Mo\.?, Sa\.?"/);
+		expect(scheduleText(weekly, t, 'de', 'Europe/Berlin')).toMatch(/"days":"Mo\.?, Sa\.?"/);
 		const cron = win({ schedule: 'cron', cron: '0 22 * * 6', duration_min: 120 });
-		expect(scheduleText(cron, t, 'en')).toBe('maintenance.schedule_cron {"cron":"0 22 * * 6","length":"2h"}');
+		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
+			'maintenance.schedule_cron {"cron":"0 22 * * 6","length":"2h"}'
+		);
 		expect(scheduleText(win(), t)).toBe('');
+	});
+
+	test('a repeating window in another zone than the viewer names its zone after the time', () => {
+		const weekly = win({
+			schedule: 'weekly',
+			days: ['sat'],
+			start_time: '22:00',
+			duration_min: 60,
+			zone: 'Europe/Berlin'
+		});
+		expect(scheduleText(weekly, t, 'en', 'UTC')).toBe(
+			'maintenance.schedule_weekly {"days":"Sat","time":"22:00 (Europe/Berlin)","length":"1h"}'
+		);
+		expect(scheduleText(weekly, t, 'en', 'Europe/Berlin')).toBe(
+			'maintenance.schedule_weekly {"days":"Sat","time":"22:00","length":"1h"}'
+		);
+		const cron = win({ schedule: 'cron', cron: '30 2 * * *', duration_min: 30, zone: 'America/New_York' });
+		expect(scheduleText(cron, t, 'en', 'Europe/Berlin')).toBe(
+			'maintenance.schedule_cron {"cron":"30 2 * * * (America/New_York)","length":"30m"}'
+		);
 	});
 
 	test('devices: the whole server, or a count with the first targets', () => {
