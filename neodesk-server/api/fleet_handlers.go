@@ -612,7 +612,7 @@ func (s *Server) handleCreateFleetTask(w http.ResponseWriter, r *http.Request) {
 	queued, skipped := 0, targets.Skipped
 	if task.ScheduleType == "immediate" {
 		var err error
-		if queued, skipped, err = s.runFleetTask(s.eventActor(r), task, ""); err != nil {
+		if queued, skipped, err = s.runFleetTask(s.eventActor(r), task, "", targets); err != nil {
 			writeInternalError(w, err, "run fleet task")
 			return
 		}

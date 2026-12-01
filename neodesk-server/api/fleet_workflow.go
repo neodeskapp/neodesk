@@ -174,6 +174,9 @@ type wfPlan struct {
 	byKey    map[string]*wfAction
 	seen     map[int64]bool
 	orgID    string
+	// hold is the organization a run without a request is held to: the
+	// workflow's own, so its schedule reaches no other one's devices
+	hold string
 }
 
 func (p *wfPlan) say(depth int, format string, args ...any) {
@@ -223,7 +226,9 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 			p.problem(depth, "%s: set the devices it runs on", stepName(n))
 			continue
 		}
-		resolved, terr := p.s.resolveFleetTargets(p.r, targets)
+		// A scheduled run has no request: the workflow's organization
+		// holds it, as a caller held to it would be
+		resolved, terr := p.s.resolveFleetTargets(p.r, targets, fleetTargetOptions{org: p.hold})
 		if terr != nil {
 			p.problem(depth, "%s: %s", stepName(n), terr.message)
 			continue
@@ -611,6 +616,8 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 	}
 	if r != nil {
 		p.orgID = fleetOrgOf(r)
+	} else {
+		p.hold = wf.OrgID
 	}
 	if p.orgID == "" {
 		p.orgID = wf.OrgID
@@ -652,7 +659,7 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 			p.say(0, "Task #%d %q starts at %s.", task.ID, a.name, now.Add(time.Duration(a.delay)*time.Second).Format("15:04:05"))
 			continue
 		}
-		queued, _, err := s.runFleetTask(actor, task, "")
+		queued, _, err := s.runFleetTask(actor, task, "", nil)
 		if err != nil {
 			p.say(0, "Task #%d %q could not start: %v", task.ID, a.name, err)
 			continue
