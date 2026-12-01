@@ -5,6 +5,13 @@
 
 ---
 
+## [3.7.116] — 2026-12-01
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.7.115] — 2026-12-01
 
 ### Changed
@@ -1554,3 +1561,4 @@ Second release candidate, and the first as NeoDesk.
 [3.7.113]: https://github.com/neodeskapp/neodesk/compare/v3.7.112...v3.7.113
 [3.7.114]: https://github.com/neodeskapp/neodesk/compare/v3.7.113...v3.7.114
 [3.7.115]: https://github.com/neodeskapp/neodesk/compare/v3.7.114...v3.7.115
+[3.7.116]: https://github.com/neodeskapp/neodesk/compare/v3.7.115...v3.7.116
