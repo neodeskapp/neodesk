@@ -7013,6 +7013,7 @@
        "state_allowed_hint": "You don't need a password. The session ends when they click Stop or close the app.",
        "state_allowed_wait": "{computer} allowed access. The app has not handed over its password yet; you may be asked for it.",
        "state_asking": "The app is open on their computer. Waiting for them to click Allow.",
+       "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
        "state_declined": "They declined. Make a new link if they still need help.",
        "state_ended": "The session has ended.",
        "state_ended_customer": "The session has ended: they closed the app.",
