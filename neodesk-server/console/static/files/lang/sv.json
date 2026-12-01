@@ -10235,7 +10235,8 @@
     "kind_generic": "Allmän",
     "kind_embedded": "Inbyggd",
     "version_unknown": "okänd",
-    "versions_empty": "Ingen Companion har hört av sig än."
+    "versions_empty": "Ingen Companion har hört av sig än.",
+    "auto_off_env": "Av på den här servern: NEODESK_COMPANION_AUTO_IMPORT är satt till off. Importera nya versioner för hand."
   },
   "pairing": {
     "title": "Parkopplingskod",

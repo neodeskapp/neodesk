@@ -26,6 +26,7 @@ const STRINGS = {
 		auto_paused_done: 'Automatic import paused.',
 		auto_state_label: 'Automatic import',
 		auto_on: 'On, every {hours} hours',
+		auto_off_env: 'Off on this server: NEODESK_COMPANION_AUTO_IMPORT is off.',
 		auto_paused_by: 'Paused by {name}, {date}',
 		auto_paused_at: 'Paused, {date}',
 		auto_last_check: 'Last check',
@@ -140,6 +141,15 @@ describe('Automatic updates on the NeoDesk Companion tab', () => {
 		expect(box).not.toBeChecked();
 		expect(fact('Automatic import')).toMatch(/^Paused by anna, \S/);
 		expect(fact('Automatic import')).not.toContain('{date}');
+	});
+
+	test('an import the server turned off says so, not the interval, and the switch is off and greyed out', async () => {
+		state = { ...running, off: true };
+		render(Page);
+		const box = await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		expect(box).not.toBeChecked();
+		expect(box).toBeDisabled();
+		expect(fact('Automatic import')).toBe('Off on this server: NEODESK_COMPANION_AUTO_IMPORT is off.');
 	});
 
 	test('a failed check shows the error; nothing imported or offered yet says so', async () => {
