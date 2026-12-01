@@ -7325,7 +7325,7 @@
     "help_block_p2p": "이 장치들과의 연결은 두 컴퓨터 사이에서 직접 이루어지지 않고 항상 릴레이 서버를 거칩니다.",
     "help_relays": "이 장치들과의 연결은 서버의 릴레이가 이 목록에 있으면 그것을, 없으면 여기의 첫 번째 릴레이를 사용합니다. 예: relay1.example.com:21117.",
     "help_ip_ranges": "IP 주소나 범위, 한 줄에 하나. 예: 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop과 Windows에 설치된 NeoDesk Companion이 업데이트를 직접 설치합니다.",
+    "help_auto_update": "NeoDesk Desktop과 Windows 및 macOS에 설치된 NeoDesk Companion이 업데이트를 직접 설치합니다.",
     "switch_on": "켜짐",
     "switch_off": "꺼짐",
     "no_rule_word": "규칙 없음",

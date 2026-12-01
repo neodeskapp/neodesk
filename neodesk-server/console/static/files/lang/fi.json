@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Yhteydet näihin laitteisiin eivät koskaan kulje suoraan kahden tietokoneen välillä, vain välityspalvelimen kautta.",
     "help_relays": "Yhteydet näihin laitteisiin käyttävät palvelimen välitystä, kun se on tässä luettelossa, muuten tämän luettelon ensimmäistä. Esimerkiksi relay1.example.com:21117.",
     "help_ip_ranges": "IP-osoitteet tai -alueet, yksi riviä kohden, esimerkiksi 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop ja asennetut NeoDesk Companion -sovellukset Windowsissa asentavat päivitykset itse.",
+    "help_auto_update": "NeoDesk Desktop ja asennetut NeoDesk Companion -sovellukset Windowsissa ja macOS:ssä asentavat päivitykset itse.",
     "switch_on": "Päällä",
     "switch_off": "Pois",
     "no_rule_word": "ei sääntöä",

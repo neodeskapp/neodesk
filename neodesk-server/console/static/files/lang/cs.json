@@ -7325,7 +7325,7 @@
     "help_block_p2p": "Spojení s těmito zařízeními nikdy nejdou přímo mezi oběma počítači, jen přes přenosový server.",
     "help_relays": "Spojení s těmito zařízeními používají přenos serveru, pokud je v tomto seznamu, jinak první zde. Například relay1.example.com:21117.",
     "help_ip_ranges": "IP adresy nebo rozsahy, jeden na řádek, například 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop a nainstalované aplikace NeoDesk Companion ve Windows si samy instalují aktualizace.",
+    "help_auto_update": "NeoDesk Desktop a nainstalované aplikace NeoDesk Companion ve Windows a macOS si samy instalují aktualizace.",
     "switch_on": "Zapnuto",
     "switch_off": "Vypnuto",
     "no_rule_word": "žádné pravidlo",

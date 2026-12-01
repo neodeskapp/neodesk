@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Kết nối tới các thiết bị này không bao giờ đi trực tiếp giữa hai máy tính, chỉ qua máy chủ chuyển tiếp.",
     "help_relays": "Kết nối tới các thiết bị này dùng máy chủ chuyển tiếp của máy chủ nếu nó có trong danh sách này, nếu không thì dùng cái đầu tiên ở đây. Ví dụ relay1.example.com:21117.",
     "help_ip_ranges": "Địa chỉ IP hoặc dải, mỗi dòng một mục, ví dụ 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop và các NeoDesk Companion đã cài trên Windows tự cài cập nhật.",
+    "help_auto_update": "NeoDesk Desktop và các NeoDesk Companion đã cài trên Windows và macOS tự cài cập nhật.",
     "switch_on": "Bật",
     "switch_off": "Tắt",
     "no_rule_word": "không có quy tắc",

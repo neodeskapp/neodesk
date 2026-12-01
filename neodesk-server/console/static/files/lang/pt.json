@@ -7325,7 +7325,7 @@
     "help_block_p2p": "As ligações a estes dispositivos nunca vão diretamente entre os dois computadores, só através de um servidor de retransmissão.",
     "help_relays": "As ligações a estes dispositivos usam o servidor de retransmissão do servidor quando está nesta lista, senão o primeiro daqui. Por exemplo relay1.example.com:21117.",
     "help_ip_ranges": "Endereços IP ou intervalos, um por linha, por exemplo 192.168.1.0/24.",
-    "help_auto_update": "O NeoDesk Desktop e os NeoDesk Companion instalados no Windows instalam as atualizações sozinhos.",
+    "help_auto_update": "O NeoDesk Desktop e os NeoDesk Companion instalados no Windows e no macOS instalam as atualizações sozinhos.",
     "switch_on": "Ligado",
     "switch_off": "Desligado",
     "no_rule_word": "sem regra",

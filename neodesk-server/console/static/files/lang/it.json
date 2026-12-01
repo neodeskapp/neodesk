@@ -7325,7 +7325,7 @@
     "help_block_p2p": "Le connessioni a questi dispositivi non vanno mai direttamente tra i due computer, solo tramite un server di inoltro.",
     "help_relays": "Le connessioni a questi dispositivi usano l'inoltro del server se è in questo elenco, altrimenti il primo qui. Per esempio relay1.example.com:21117.",
     "help_ip_ranges": "Indirizzi IP o intervalli, uno per riga, per esempio 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop e i NeoDesk Companion installati su Windows installano gli aggiornamenti da soli.",
+    "help_auto_update": "NeoDesk Desktop e i NeoDesk Companion installati su Windows e macOS installano gli aggiornamenti da soli.",
     "switch_on": "Attivo",
     "switch_off": "Disattivo",
     "no_rule_word": "nessuna regola",
