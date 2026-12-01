@@ -44,9 +44,9 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, "Save branding", err)
 		return
 	}
-	switch updates.(type) {
-	case *branding.Object, []any:
-	default:
+	// The settings are an object; a list names no setting and would only
+	// be stored as a new revision and audited as a change
+	if _, isObject := updates.(*branding.Object); !isObject {
 		kit.Fail(w, r, http.StatusBadRequest, "Invalid branding data")
 		return
 	}

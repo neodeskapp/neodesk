@@ -375,7 +375,9 @@ func TestEmbeddedBuild(t *testing.T) {
 		seed, _ := base64.StdEncoding.DecodeString(testSeed)
 		wantKey := base64.StdEncoding.EncodeToString(ed25519.NewKeyFromSeed(seed).Public().(ed25519.PublicKey))
 		wantTxt, _, err := BuildAndSignCompanionCustomTxt(CustomTxtOptions{AppName: "Acme", Host: "desk.example.com", Relay: "desk.example.com",
-			API: "https://desk.example.com:21114", Key: "PUBKEY", DisableSettings: true, DisableSettingsSet: true}, testSeed)
+			API: "https://desk.example.com:21114", Key: "PUBKEY", DisableSettings: true, DisableSettingsSet: true,
+			// an embedded build names its profile (updates.go)
+			Extras: [][2]string{{ConfigCompanionBundle, bundle.BundleID}}}, testSeed)
 		must(t, err)
 		fail := false
 		runner.handle = func(c Command) (Result, error) {

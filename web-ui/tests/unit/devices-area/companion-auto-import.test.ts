@@ -1,0 +1,228 @@
+/**
+ * Add computers › NeoDesk Companion, Automatic updates: the state of the
+ * automatic import (running or paused, by whom), its last check and import,
+ * the release installed Companions update to, and how many Companions run
+ * which version. The switch pauses and resumes the import with a PUT of
+ * {paused}; Import latest release still imports while it is paused.
+ */
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn(), pushState: vi.fn(), replaceState: vi.fn() }));
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/app/devices/add?tab=companion') } }));
+
+import Page from '../../../src/lib/devices-area/add/Companion.svelte';
+import { session } from '../../../src/lib/state/session.svelte.ts';
+import { setStrings } from '../../../src/lib/i18n/i18n.svelte.ts';
+
+const STRINGS = {
+	companion: {
+		auto_title: 'Automatic updates',
+		auto_hint: 'Every {hours} hours the console looks for a new signed release.',
+		auto_switch: 'Import new releases automatically',
+		auto_resumed: 'Automatic import is on.',
+		auto_paused_done: 'Automatic import paused.',
+		auto_state_label: 'Automatic import',
+		auto_on: 'On, every {hours} hours',
+		auto_paused_by: 'Paused by {name}, {date}',
+		auto_paused_at: 'Paused, {date}',
+		auto_last_check: 'Last check',
+		auto_result_imported: 'imported a new release',
+		auto_result_up_to_date: 'no new release',
+		auto_result_failed: 'failed: {error}',
+		auto_never: 'Not yet',
+		auto_last_import: 'Last import',
+		auto_offered: 'Update for installed Companions',
+		auto_offered_none: 'None yet.',
+		versions_title: 'Installed Companions',
+		versions_hint: 'Companions that checked in during the last 90 days.',
+		versions_kind: 'Kind',
+		versions_version: 'Version',
+		versions_count: 'Companions',
+		kind_generic: 'Generic',
+		kind_embedded: 'Embedded',
+		version_unknown: 'unknown',
+		versions_empty: 'No Companion has checked in yet.',
+		sync_import: 'Import latest release',
+		sync_imported: 'Imported {{tag}}.'
+	}
+};
+
+type State = Record<string, unknown>;
+interface Call {
+	method: string;
+	path: string;
+	body: unknown;
+}
+let calls: Call[] = [];
+let state: State;
+let putFails = false;
+
+const json = (status: number, data: unknown) =>
+	new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+
+const running: State = {
+	success: true,
+	paused: false,
+	last_check: '2026-11-30T18:00:00.000Z',
+	last_result: 'up_to_date',
+	last_import: 'companion-v0.0.15',
+	last_import_at: '2026-11-29T12:00:00.000Z',
+	interval_hours: 6,
+	offered: 'companion-v0.0.15',
+	versions: [
+		{ kind: 'embedded', version: '0.0.14', count: 2 },
+		{ kind: 'generic', version: '0.0.15', count: 1234 },
+		{ kind: 'generic', version: '', count: 3 }
+	]
+};
+
+beforeEach(() => {
+	calls = [];
+	putFails = false;
+	state = { ...running };
+	setStrings('en', 'ltr', STRINGS as unknown as Parameters<typeof setStrings>[2]);
+	session.isSuperAdmin = false;
+	session.permissions = ['enrollment.manage'];
+	session.user = { id: 1, username: 'demo', role: 'admin', preferredLanguage: null, avatarVersion: null };
+	vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+		const url = new URL(input, location.origin);
+		const method = init.method ?? 'GET';
+		const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
+		calls.push({ method, path: url.pathname, body });
+		if (url.pathname === '/api/companion-releases/auto-import') {
+			if (method === 'PUT') {
+				if (putFails) return json(500, { success: false, error: 'disk full' });
+				const paused = (body as { paused: boolean }).paused;
+				state = paused
+					? { ...state, paused, paused_by: 'demo', paused_at: '2026-12-01T09:00:00.000Z' }
+					: { ...state, paused, paused_by: undefined, paused_at: undefined };
+			}
+			return json(200, state);
+		}
+		if (url.pathname === '/api/companion-releases/sync')
+			return json(201, { success: true, tag: 'companion-v0.0.16' });
+		if (url.pathname === '/api/companion-releases') return json(200, { success: true, releases: [] });
+		return json(200, { success: true });
+	});
+});
+
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+	setStrings('en', 'ltr', {});
+});
+
+const fact = (label: string) => {
+	const dt = screen.getAllByText(label).find((el) => el.tagName === 'DT');
+	return (dt?.nextElementSibling?.textContent ?? '').replace(/\s+/g, ' ').trim();
+};
+const puts = () => calls.filter((c) => c.method === 'PUT').map((c) => c.body);
+
+describe('Automatic updates on the NeoDesk Companion tab', () => {
+	test('a running import shows its interval, last check, last import and the offered release', async () => {
+		render(Page);
+		const box = await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		expect(box).toBeChecked();
+		expect(fact('Automatic import')).toBe('On, every 6 hours');
+		expect(fact('Last check')).toMatch(/, no new release$/);
+		expect(fact('Last import')).toMatch(/^companion-v0\.0\.15, \S/);
+		expect(fact('Update for installed Companions')).toContain('0.0.15');
+		expect(screen.getByText('Every 6 hours the console looks for a new signed release.')).toBeInTheDocument();
+	});
+
+	test('a paused import shows who paused it and the switch is off', async () => {
+		state = { ...running, paused: true, paused_by: 'anna', paused_at: '2026-11-30T08:00:00.000Z' };
+		render(Page);
+		const box = await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		expect(box).not.toBeChecked();
+		expect(fact('Automatic import')).toMatch(/^Paused by anna, \S/);
+		expect(fact('Automatic import')).not.toContain('{date}');
+	});
+
+	test('a failed check shows the error; nothing imported or offered yet says so', async () => {
+		state = {
+			success: true,
+			paused: false,
+			last_check: '2026-11-30T18:00:00.000Z',
+			last_result: 'failed',
+			last_error: 'GitHub answered 503',
+			interval_hours: 6,
+			offered: null,
+			versions: []
+		};
+		render(Page);
+		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		expect(fact('Last check')).toMatch(/, failed: GitHub answered 503$/);
+		expect(fact('Last import')).toBe('Not yet');
+		expect(fact('Update for installed Companions')).toBe('None yet.');
+		expect(screen.getByText('No Companion has checked in yet.')).toBeInTheDocument();
+		expect(screen.queryByRole('table')).toBeNull();
+	});
+
+	test('the versions table counts Companions per kind and version', async () => {
+		render(Page);
+		const table = await screen.findByRole('table', { name: 'Installed Companions' });
+		const rows = within(table)
+			.getAllByRole('row')
+			.map((r) => Array.from(r.querySelectorAll('th, td')).map((c) => c.textContent?.trim()));
+		expect(rows).toEqual([
+			['Kind', 'Version', 'Companions'],
+			['Embedded', '0.0.14', '2'],
+			['Generic', '0.0.15', '1,234'],
+			['Generic', 'unknown', '3']
+		]);
+	});
+
+	test('turning the switch off pauses with {paused: true}, on again resumes with {paused: false}', async () => {
+		const user = userEvent.setup();
+		render(Page);
+		const box = await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		await user.click(box);
+		await waitFor(() => expect(puts()).toEqual([{ paused: true }]));
+		await waitFor(() => expect(fact('Automatic import')).toMatch(/^Paused by demo, /));
+		expect(box).not.toBeChecked();
+		expect(screen.getByText('Automatic import paused.')).toBeInTheDocument();
+
+		await user.click(box);
+		await waitFor(() => expect(puts()).toEqual([{ paused: true }, { paused: false }]));
+		await waitFor(() => expect(fact('Automatic import')).toBe('On, every 6 hours'));
+		expect(box).toBeChecked();
+		expect(screen.getByText('Automatic import is on.')).toBeInTheDocument();
+	});
+
+	test('a failed pause turns the switch back on and says why', async () => {
+		putFails = true;
+		const user = userEvent.setup();
+		render(Page);
+		const box = await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		await user.click(box);
+		await waitFor(() => expect(puts()).toEqual([{ paused: true }]));
+		await waitFor(() => expect(box).toBeChecked());
+		expect(fact('Automatic import')).toBe('On, every 6 hours');
+		expect(document.querySelector('.companion-auto .form-status.is-error')?.textContent).not.toBe('');
+	});
+
+	test('Import latest release still imports while the automatic import is paused', async () => {
+		state = { ...running, paused: true, paused_by: 'anna', paused_at: '2026-11-30T08:00:00.000Z' };
+		const user = userEvent.setup();
+		render(Page);
+		await screen.findByRole('checkbox', { name: 'Import new releases automatically' });
+		await user.click(screen.getByRole('button', { name: 'Import latest release' }));
+		await waitFor(() => expect(screen.getByText('Imported companion-v0.0.16.')).toBeInTheDocument());
+		expect(calls.some((c) => c.method === 'POST' && c.path === '/api/companion-releases/sync')).toBe(true);
+		// The page reads the state again after the import
+		expect(
+			calls.filter((c) => c.method === 'GET' && c.path === '/api/companion-releases/auto-import').length
+		).toBe(2);
+	});
+
+	test('without enrollment.manage the section is not there and nothing is asked', async () => {
+		session.permissions = ['enrollment.approve'];
+		render(Page);
+		expect(screen.queryByRole('heading', { name: 'Automatic updates' })).toBeNull();
+		expect(calls.some((c) => c.path === '/api/companion-releases/auto-import')).toBe(false);
+	});
+});
