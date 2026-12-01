@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Udeladte computere uden for dit område: {count}.",
     "device_password_org_title": "Enhedsadgangskoder",
     "device_password_org_desc": "Hvordan serveren vedligeholder de faste adgangskoder for organisationens computere. En mappes eller computers egen politik går forud.",
-    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)"
+    "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)",
+    "os_details": "Fulde OS-detaljer"
   },
   "keys": {
     "title": "Servernøgler",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "Chatbesked slettet",
     "action_chat_assigned": "Chatsamtale tildelt",
     "action_chat_closed": "Chatsamtale afsluttet",
+    "action_chat_reopened": "Chatsamtale genåbnet",
     "action_chat_settings_changed": "Chatindstillinger ændret",
     "action_chat_team_created": "Chatteam oprettet",
     "action_chat_team_updated": "Chatteam ændret",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "Gæstesession åbnet",
     "action_help_request_created": "Anmodning om hjælp oprettet",
     "action_help_request_updated": "Anmodning om hjælp ændret",
+    "action_help_request_accepted": "Anmodning om hjælp accepteret",
+    "action_help_request_resolved": "Anmodning om hjælp løst",
     "action_invite_created": "Invitation oprettet",
     "action_invite_redeemed": "Invitation brugt",
     "action_invite_revoked": "Invitation tilbagekaldt",
@@ -3921,7 +3925,11 @@
     "server_error_log": "Hvis det bliver ved, kan en administrator finde detaljerne i serverloggen.",
     "go_sign_in": "Gå til login-siden",
     "error_details": "Fejldetaljer",
-    "forbidden": "Du har ikke adgang til denne enhed."
+    "forbidden": "Du har ikke adgang til denne enhed.",
+    "network": "Serveren kunne ikke nås. Tjek din forbindelse, og prøv igen.",
+    "invalid_response": "Serveren sendte et svar, som konsollen ikke forventede.",
+    "request_failed": "Anmodningen mislykkedes (HTTP {status})",
+    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen."
   },
   "remote": {
     "title": "Fjernskrivebord",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "Tillad Clipboard Sync",
     "allow_audio": "Tillad lydstreaming",
     "allow_recording": "Tillad sessionsoptagelse",
+    "allow_printing": "Tillad udskrivning på operatørens printer",
     "security_title": "Sikkerhedspolitik",
     "security_desc": "Håndhæv sikkerhedskrav til organisationsenheder",
     "require_2fa": "Kræv 2FA for uovervåget adgang",
@@ -7266,8 +7275,8 @@
     "save_button": "Gem politikker",
     "no_changes": "Intet er ændret.",
     "invalid_number": "{field}: indtast et helt tal fra {min} til {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} er ikke en IP-adresse eller et interval. Skriv én pr. linje, for eksempel 10.0.0.0/8.",
+    "invalid_relay": "{entry} er ikke en serveradresse. Skriv én pr. linje som værtsnavn eller adresse, med port om nødvendigt, for eksempel relay1.example.com:21117.",
     "discard_title": "Kassér ikke-gemte ændringer?",
     "discard_message": "Ændringerne i denne organisations politikker er ikke gemt endnu.",
     "discard_confirm": "Kassér ændringer",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "Om kopieret tekst flyttes mellem de to computere.",
     "help_audio": "Om operatøren hører enhedens lyd under en session.",
     "help_recording": "Om en session må optages.",
+    "help_printing": "Om operatøren må udskrive fra enheden på en printer ved sin egen computer. Kun Windows-enheder tilbyder det. At slå filoverførsel fra slår det ikke fra.",
     "help_2fa": "Ubemandet adgang til disse enheder kræver et ekstra login-trin.",
     "help_password_min": "Den korteste tilladte enhedsadgangskode, fra 6 til 128 tegn.",
     "help_password_special": "Enhedsadgangskoder skal indeholde et tegn som ! eller #.",
@@ -7313,6 +7323,7 @@
     "set_for_org": "Sat for denne organisation",
     "no_rule_here": "Ingen regel her",
     "effect_device_next": "Enheder får dette, næste gang de beder om deres politik.",
+    "effect_server_and_device": "Serveren anvender {server} på nye forbindelser inden for et minut. Enheder får {device}, næste gang de beder om deres politik.",
     "org_hint_only": "Politikker gælder kun for enheder i denne organisation.",
     "outside_orgs": "Enheder uden for alle organisationer får ingen politik.",
     "put_devices": "Sæt enheder ind i denne organisation",
@@ -7325,12 +7336,9 @@
     "add_relay": "Tilføj en relæserver",
     "add_range": "Tilføj et IP-område",
     "add_role": "Tilføj en rolle",
-    "ip_ranges_not_applied": "Intet anvender dette endnu: serveren gemmer områderne, men tjekker ikke forbindelser mod dem.",
     "remove_rule": "Fjern reglen",
     "filter": "Filtrer politikindstillinger",
     "not_applied_yet": "Hverken NeoDesk Desktop eller NeoDesk Companion anvender denne gruppe endnu. Den gemmes og gives videre til enheder, der spørger.",
-    "sound_today": "For at slå lyd fra i sessioner i dag skal du bruge en adgangsregel med Lyd fra under Enheder eller slå Lyd fra i en persons konsoladgang.",
-    "open_access_rules": "Åbn adgangsregler",
     "remove_group": "Fjern alle regler i denne gruppe",
     "row_not_applied": "Hverken NeoDesk Desktop eller NeoDesk Companion anvender dette endnu.",
     "not_set_word": "ikke angivet",
@@ -7338,9 +7346,9 @@
     "not_set_short": "Ikke angivet",
     "not_set_list": "Ikke angivet (ingen grænse)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Der er endnu ingen enhed i denne organisation, så disse politikker når ingen.",
+    "allow_uninstall": "Folk kan fjerne appen",
+    "help_allow_uninstall": "Fra: folk ved disse computere kan ikke fjerne NeoDesk. Ikke angivet tillader det.",
     "operator_n": "Konto {n}",
     "add_operator": "Tilføj en konto",
     "applied_by_both": "NeoDesk Desktop og NeoDesk Companion anvender {settings}, NeoDesk Desktop kun når den er tilmeldt og konsollen kører på HTTPS.",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "Hvordan en terminal- eller filsession på en enhed uden skrivebord kommer ind: med konsolkontoens tilladelse eller med enhedens adgangskode. Ikke angivet bruger konsolkontoen.",
     "shell_login_account": "Konsolkonto",
     "shell_login_device_password": "Enhedens adgangskode",
-    "applied_by_headless": "NeoDesk på servere uden skrivebord anvender {settings}."
+    "applied_by_headless": "NeoDesk på servere uden skrivebord anvender {settings}.",
+    "applied_since": "NeoDesk Desktop anvender {settings} fra version {desktop}, NeoDesk Companion fra version {companion}. Ældre versioner ignorerer dem.",
+    "stock_rustdesk": "RustDesk-apps fra rustdesk.com læser ikke politikken, så en computer med en sådan app er ikke bundet af disse indstillinger."
   },
   "attestation": {
     "title": "Enhedsattest",
@@ -9320,7 +9330,8 @@
     "root_readonly": "Kun læsning",
     "files_open_root": "Åbn {path}",
     "term_shell_missing": "Terminalen kan ikke starte: skallen {shell} er ikke installeret på denne maskine. Konsollens Docker-image indeholder den ikke. Brug docker exec på værten for at køre kommandoer der.",
-    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor."
+    "term_shell_ended": "Skallen stoppede lige efter start (kode {code}). Outputtet i terminalen kan forklare hvorfor.",
+    "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder."
   },
   "download": {
     "title": "Download NeoDesk",
@@ -10472,7 +10483,10 @@
     "controls": "Betjening",
     "mute": "Slå lyden fra",
     "unmute": "Slå lyden til",
+    "sound_off": "Lyd fra",
     "stop_recording": "Stop optagelse",
+    "recording": "Optager",
+    "input_blocked": "Input blokeret",
     "exit_fullscreen": "Afslut fuld skærm",
     "connect_failed": "Kunne ikke forbinde: {reason}",
     "frame_rate": "Billedhastighed",
@@ -13204,5 +13218,13 @@
     "alert_checked": "Tjekkes én gang om dagen og lige efter, at du gemmer reglen. Hver enhed advarer én gang pr. dato.",
     "alert_no_fields": "Der er endnu ingen datofelter, du kan se.",
     "alert_fields_failed": "Datofelterne kunne ikke indlæses."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Prøv hvad som helst: dine ændringer bliver i denne browser, og intet sendes nogen steder hen.",
+    "reset": "Nulstil demo",
+    "get": "Hent NeoDesk",
+    "login_hint": "Dette er en demo. Klik på Log ind, der skal ikke bruges adgangskode. Intet, du ændrer, forlader din browser."
   }
 }

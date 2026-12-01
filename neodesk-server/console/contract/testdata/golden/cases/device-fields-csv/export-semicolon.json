@@ -32,6 +32,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatileHeaders": [
+    "content-disposition"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -54,7 +57,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"device-fields-2026-11-30.csv\"",
+    "content-disposition": "attachment; filename=\"device-fields-2026-12-01.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -75,6 +78,9 @@
     "x-permitted-cross-domain-policies": "none",
     "x-xss-protection": "0"
    },
+   "volatileHeaders": [
+    "content-disposition"
+   ],
    "body": {
     "kind": "bytes",
     "type": "text/csv",

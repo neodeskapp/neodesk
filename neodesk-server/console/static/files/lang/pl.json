@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Pominięte komputery spoza Twojego zakresu: {count}.",
     "device_password_org_title": "Hasła urządzeń",
     "device_password_org_desc": "Jak serwer utrzymuje stałe hasła komputerów tej organizacji. Własna zasada folderu lub komputera ma pierwszeństwo.",
-    "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)"
+    "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
+    "os_details": "Pełne dane systemu"
   },
   "keys": {
     "title": "Klucze serwera",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "Usunięto wiadomość czatu",
     "action_chat_assigned": "Przydzielono rozmowę czatu",
     "action_chat_closed": "Zamknięto rozmowę czatu",
+    "action_chat_reopened": "Ponownie otwarto rozmowę czatu",
     "action_chat_settings_changed": "Zmieniono ustawienia czatu",
     "action_chat_team_created": "Utworzono zespół czatu",
     "action_chat_team_updated": "Zmieniono zespół czatu",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "Rozpoczęto sesję gościa",
     "action_help_request_created": "Utworzono prośbę o pomoc",
     "action_help_request_updated": "Zmieniono prośbę o pomoc",
+    "action_help_request_accepted": "Przyjęto prośbę o pomoc",
+    "action_help_request_resolved": "Rozwiązano prośbę o pomoc",
     "action_invite_created": "Utworzono zaproszenie",
     "action_invite_redeemed": "Użyto zaproszenia",
     "action_invite_revoked": "Unieważniono zaproszenie",
@@ -3932,7 +3936,11 @@
     "server_error_log": "Jeśli to się powtarza, administrator znajdzie szczegóły w logu serwera.",
     "go_sign_in": "Przejdź do strony logowania",
     "error_details": "Szczegóły błędu",
-    "forbidden": "Nie masz dostępu do tego urządzenia."
+    "forbidden": "Nie masz dostępu do tego urządzenia.",
+    "network": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+    "invalid_response": "Serwer wysłał odpowiedź, której konsola się nie spodziewała.",
+    "request_failed": "Żądanie nie powiodło się (HTTP {status})",
+    "page_out_of_date": "Ta strona jest nieaktualna. Odśwież ją i spróbuj ponownie."
   },
   "remote": {
     "title": "Pulpit Zdalny",
@@ -7587,6 +7595,7 @@
     "allow_clipboard": "Zezwól na synchronizację schowka",
     "allow_audio": "Zezwól na strumieniowanie dźwięku",
     "allow_recording": "Zezwól na nagrywanie sesji",
+    "allow_printing": "Zezwól na drukowanie na drukarce operatora",
     "security_title": "Polityka bezpieczeństwa",
     "security_desc": "Wymuszaj wymagania bezpieczeństwa dla urządzeń organizacji",
     "require_2fa": "Wymagaj 2FA dla dostępu bez obsługi",
@@ -7623,8 +7632,8 @@
     "save_button": "Zapisz zasady",
     "no_changes": "Nic się nie zmieniło.",
     "invalid_number": "{field}: wpisz liczbę całkowitą od {min} do {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} nie jest adresem IP ani zakresem. Wpisz jeden w wierszu, na przykład 10.0.0.0/8.",
+    "invalid_relay": "{entry} nie jest adresem serwera. Wpisz jeden w wierszu jako nazwę hosta lub adres, w razie potrzeby z portem, na przykład relay1.example.com:21117.",
     "discard_title": "Odrzucić niezapisane zmiany?",
     "discard_message": "Zmiany w zasadach tej organizacji nie zostały jeszcze zapisane.",
     "discard_confirm": "Odrzuć zmiany",
@@ -7643,6 +7652,7 @@
     "help_clipboard": "Czy skopiowany tekst przechodzi między dwoma komputerami.",
     "help_audio": "Czy operator słyszy dźwięk urządzenia podczas sesji.",
     "help_recording": "Czy sesję można nagrywać.",
+    "help_printing": "Czy operator może drukować z urządzenia na drukarce przy swoim komputerze. Oferują to tylko urządzenia z Windows. Wyłączenie przesyłania plików tego nie wyłącza.",
     "help_2fa": "Dostęp nienadzorowany do tych urządzeń wymaga drugiego kroku logowania.",
     "help_password_min": "Najkrótsze dozwolone hasło urządzenia, od 6 do 128 znaków.",
     "help_password_special": "Hasła urządzeń muszą zawierać znak taki jak ! lub #.",
@@ -7670,6 +7680,7 @@
     "set_for_org": "Ustawione dla tej organizacji",
     "no_rule_here": "Brak zasady tutaj",
     "effect_device_next": "Urządzenia dostaną to, gdy następnym razem poproszą o swoją politykę.",
+    "effect_server_and_device": "Serwer stosuje {server} do nowych połączeń w ciągu minuty. Urządzenia dostaną {device}, gdy następnym razem poproszą o swoją politykę.",
     "org_hint_only": "Polityki dotyczą tylko urządzeń w tej organizacji.",
     "outside_orgs": "Urządzenia spoza wszystkich organizacji nie dostają żadnej polityki.",
     "put_devices": "Dodaj urządzenia do tej organizacji",
@@ -7682,12 +7693,9 @@
     "add_relay": "Dodaj serwer przekaźnikowy",
     "add_range": "Dodaj zakres IP",
     "add_role": "Dodaj rolę",
-    "ip_ranges_not_applied": "Na razie nic tego nie stosuje: serwer zapisuje zakresy, ale nie sprawdza z nimi połączeń.",
     "remove_rule": "Usuń zasadę",
     "filter": "Filtruj ustawienia polityk",
     "not_applied_yet": "Ani NeoDesk Desktop, ani NeoDesk Companion nie stosują jeszcze tej grupy. Jest zapisywana i przekazywana urządzeniom, które o nią pytają.",
-    "sound_today": "Aby już teraz wyłączyć dźwięk w sesjach, użyj reguły dostępu z wyłączonym Dźwiękiem w Urządzenia albo wyłącz Dźwięk w dostępie do konsoli danej osoby.",
-    "open_access_rules": "Otwórz reguły dostępu",
     "remove_group": "Usuń wszystkie zasady tej grupy",
     "row_not_applied": "Ani NeoDesk Desktop, ani NeoDesk Companion jeszcze tego nie stosują.",
     "not_set_word": "nie ustawiono",
@@ -7695,9 +7703,9 @@
     "not_set_short": "Nie ustawiono",
     "not_set_list": "Nie ustawiono (bez limitu)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "W tej organizacji nie ma jeszcze żadnego urządzenia, więc te polityki nie docierają do żadnego.",
+    "allow_uninstall": "Użytkownicy mogą usunąć aplikację",
+    "help_allow_uninstall": "Wyłączone: użytkownicy tych komputerów nie mogą usunąć NeoDesk. Nieustawione na to pozwala.",
     "operator_n": "Konto {n}",
     "add_operator": "Dodaj konto",
     "applied_by_both": "NeoDesk Desktop i NeoDesk Companion stosują {settings}, NeoDesk Desktop tylko wtedy, gdy jest zarejestrowany, a konsola działa przez HTTPS.",
@@ -7710,7 +7718,9 @@
     "help_shell_login": "Jak sesja terminala lub plików na urządzeniu bez pulpitu uzyskuje dostęp: z uprawnieniem konta konsoli albo z hasłem urządzenia. Brak ustawienia używa konta konsoli.",
     "shell_login_account": "Konto konsoli",
     "shell_login_device_password": "Hasło urządzenia",
-    "applied_by_headless": "NeoDesk na serwerach bez pulpitu stosuje {settings}."
+    "applied_by_headless": "NeoDesk na serwerach bez pulpitu stosuje {settings}.",
+    "applied_since": "NeoDesk Desktop stosuje {settings} od wersji {desktop}, NeoDesk Companion od wersji {companion}. Starsze wersje je pomijają.",
+    "stock_rustdesk": "Aplikacje RustDesk z rustdesk.com nie czytają polityki, więc komputer z taką aplikacją nie podlega tym ustawieniom."
   },
   "attestation": {
     "title": "Atestacja urządzeń",
@@ -9331,7 +9341,8 @@
     "root_readonly": "Tylko do odczytu",
     "files_open_root": "Otwórz {path}",
     "term_shell_missing": "Terminal nie może się uruchomić: powłoka {shell} nie jest zainstalowana na tym komputerze. Obraz Docker konsoli jej nie zawiera. Aby uruchamiać tam polecenia, użyj docker exec na hoście.",
-    "term_shell_ended": "Powłoka zakończyła się zaraz po uruchomieniu (kod {code}). Wyjście w terminalu może wskazać przyczynę."
+    "term_shell_ended": "Powłoka zakończyła się zaraz po uruchomieniu (kod {code}). Wyjście w terminalu może wskazać przyczynę.",
+    "files_super_admin_only": "Tylko superadministrator może tu otwierać pliki, ponieważ te foldery zawierają klucze i sekrety serwera."
   },
   "server_attestation": {
     "title": "Atest serwera",
@@ -10466,7 +10477,10 @@
     "controls": "Sterowanie",
     "mute": "Wycisz dźwięk",
     "unmute": "Włącz dźwięk",
+    "sound_off": "Dźwięk wyłączony",
     "stop_recording": "Zatrzymaj nagrywanie",
+    "recording": "Nagrywanie",
+    "input_blocked": "Wprowadzanie zablokowane",
     "exit_fullscreen": "Zamknij pełny ekran",
     "connect_failed": "Nie można połączyć: {reason}",
     "frame_rate": "Liczba klatek",
@@ -13198,5 +13212,13 @@
     "alert_checked": "Sprawdzana raz dziennie i zaraz po zapisaniu reguły. Każde urządzenie zgłasza alert raz na datę.",
     "alert_no_fields": "Nie ma jeszcze pól daty, które możesz zobaczyć.",
     "alert_fields_failed": "Nie udało się wczytać pól daty."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Wypróbuj wszystko: zmiany zostają w tej przeglądarce i nic nie jest nigdzie wysyłane.",
+    "reset": "Zresetuj demo",
+    "get": "Pobierz NeoDesk",
+    "login_hint": "To jest demo. Kliknij Zaloguj, hasło nie jest potrzebne. Nic, co zmienisz, nie opuszcza Twojej przeglądarki."
   }
 }

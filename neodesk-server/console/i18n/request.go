@@ -313,11 +313,41 @@ func acceptedLanguage(has func(string) bool, header string) string {
 		if has(e.raw) {
 			return e.raw
 		}
+		if alt := regionalLanguage(e.raw); alt != "" && has(alt) {
+			return alt
+		}
 		if has(e.code) {
 			return e.code
 		}
 	}
 	return ""
+}
+
+// regionalLanguage is the console language a browser tag means when the
+// tag itself names none: Traditional Chinese for zh-Hant and the regions
+// that write it (zh-HK, zh-MO, zh-Hant-TW), Simplified for zh-Hans,
+// Norwegian Bokmål for no and nn, and the tag in the files' spelling
+// (ZH-TW, DE) otherwise. "" when there is nothing to add.
+func regionalLanguage(tag string) string {
+	parts := strings.Split(strings.ToLower(tag), "-")
+	lang, subtags := parts[0], parts[1:]
+	switch lang {
+	case "zh":
+		for _, s := range subtags {
+			switch s {
+			case "hant", "tw", "hk", "mo":
+				return "zh-TW"
+			case "hans", "cn", "sg":
+				return "zh"
+			}
+		}
+	case "no", "nn":
+		return "nb"
+	}
+	if len(subtags) == 1 && len(subtags[0]) == 2 {
+		return lang + "-" + strings.ToUpper(subtags[0])
+	}
+	return lang
 }
 
 // parseFloat is JavaScript's parseFloat: the longest prefix that reads as

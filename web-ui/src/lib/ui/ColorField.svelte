@@ -4,6 +4,9 @@
   `label` names the swatch. Inside a Field the hex field takes the Field's
   id, hint and error ({...f}); on its own it is named by `hexLabel`.
   A hex value that is not complete yet leaves the swatch where it was.
+  `fallback` is the colour that applies while the value is empty: the
+  swatch shows it and the hex field has it as its placeholder, so an empty
+  setting doesn't look black.
 -->
 <script lang="ts">
 	import Input from './Input.svelte';
@@ -16,6 +19,7 @@
 		describedby?: string | undefined;
 		invalid?: boolean;
 		disabled?: boolean;
+		fallback?: string;
 		class?: string;
 	}
 
@@ -27,6 +31,7 @@
 		describedby,
 		invalid = false,
 		disabled = false,
+		fallback = '',
 		class: cls = ''
 	}: Props = $props();
 
@@ -41,6 +46,7 @@
 	// The last complete value, so the swatch stays put while someone types
 	let lastValid = '#000000';
 	const swatch = $derived.by(() => {
+		if (!value.trim()) return normalise(fallback) ?? lastValid;
 		const n = normalise(value);
 		if (n) lastValid = n;
 		return lastValid;
@@ -65,6 +71,7 @@
 		spellcheck="false"
 		autocomplete="off"
 		maxlength={7}
+		placeholder={normalise(fallback) ?? undefined}
 		translate="no"
 	/>
 </div>

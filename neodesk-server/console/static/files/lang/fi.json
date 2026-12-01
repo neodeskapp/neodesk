@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Ohitetut tietokoneet alueesi ulkopuolelta: {count}.",
     "device_password_org_title": "Laitteiden salasanat",
     "device_password_org_desc": "Miten palvelin ylläpitää tämän organisaation tietokoneiden pysyviä salasanoja. Kansion tai tietokoneen oma käytäntö menee tämän edelle.",
-    "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)"
+    "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)",
+    "os_details": "Käyttöjärjestelmän kaikki tiedot"
   },
   "keys": {
     "title": "Palvelimen avaimet",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "Chat-viesti poistettu",
     "action_chat_assigned": "Chat-keskustelu määritetty",
     "action_chat_closed": "Chat-keskustelu päätetty",
+    "action_chat_reopened": "Chat-keskustelu avattu uudelleen",
     "action_chat_settings_changed": "Chat-asetuksia muutettu",
     "action_chat_team_created": "Chat-tiimi luotu",
     "action_chat_team_updated": "Chat-tiimiä muutettu",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "Vierasistunto avattu",
     "action_help_request_created": "Apupyyntö luotu",
     "action_help_request_updated": "Apupyyntöä muutettu",
+    "action_help_request_accepted": "Apupyyntö otettu vastaan",
+    "action_help_request_resolved": "Apupyyntö ratkaistu",
     "action_invite_created": "Kutsu luotu",
     "action_invite_redeemed": "Kutsu käytetty",
     "action_invite_revoked": "Kutsu peruttu",
@@ -3921,7 +3925,11 @@
     "server_error_log": "Jos tämä toistuu, järjestelmänvalvoja löytää tiedot palvelimen lokista.",
     "go_sign_in": "Siirry kirjautumissivulle",
     "error_details": "Virheen tiedot",
-    "forbidden": "Sinulla ei ole pääsyä tähän laitteeseen."
+    "forbidden": "Sinulla ei ole pääsyä tähän laitteeseen.",
+    "network": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
+    "invalid_response": "Palvelin lähetti vastauksen, jota konsoli ei odottanut.",
+    "request_failed": "Pyyntö epäonnistui (HTTP {status})",
+    "page_out_of_date": "Tämä sivu ei ole enää ajan tasalla. Lataa se uudelleen ja yritä uudelleen."
   },
   "remote": {
     "title": "Etätyöpöytä",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "Salli leikepöydän synkronointi",
     "allow_audio": "Salli äänen suoratoisto",
     "allow_recording": "Salli istunnon tallennus",
+    "allow_printing": "Salli tulostus operaattorin tulostimelle",
     "security_title": "Turvallisuuspolitiikka",
     "security_desc": "Täytä organisaation laitteiden suojausvaatimukset",
     "require_2fa": "Vaatii 2FA:n valvomattomaan käyttöön",
@@ -7266,8 +7275,8 @@
     "save_button": "Tallenna käytännöt",
     "no_changes": "Mikään ei muuttunut.",
     "invalid_number": "{field}: anna kokonaisluku väliltä {min}–{max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} ei ole IP-osoite eikä alue. Kirjoita yksi riville, esimerkiksi 10.0.0.0/8.",
+    "invalid_relay": "{entry} ei ole palvelimen osoite. Kirjoita yksi riville isäntänimenä tai osoitteena, tarvittaessa portin kanssa, esimerkiksi relay1.example.com:21117.",
     "discard_title": "Hylätäänkö tallentamattomat muutokset?",
     "discard_message": "Tämän organisaation käytäntöihin tehtyjä muutoksia ei ole vielä tallennettu.",
     "discard_confirm": "Hylkää muutokset",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "Siirtyykö kopioitu teksti kahden tietokoneen välillä.",
     "help_audio": "Kuuleeko operaattori laitteen äänen istunnon aikana.",
     "help_recording": "Saako istunnon tallentaa.",
+    "help_printing": "Saako operaattori tulostaa laitteelta oman tietokoneensa tulostimelle. Vain Windows-laitteet tarjoavat tämän. Tiedostonsiirron poistaminen käytöstä ei poista tätä.",
     "help_2fa": "Valvomaton pääsy näihin laitteisiin vaatii toisen kirjautumisvaiheen.",
     "help_password_min": "Lyhin sallittu laitesalasana, 6–128 merkkiä.",
     "help_password_special": "Laitesalasanoissa on oltava merkki, kuten ! tai #.",
@@ -7313,6 +7323,7 @@
     "set_for_org": "Asetettu tälle organisaatiolle",
     "no_rule_here": "Ei sääntöä tässä",
     "effect_device_next": "Laitteet saavat tämän, kun ne seuraavan kerran pyytävät käytäntöään.",
+    "effect_server_and_device": "Palvelin soveltaa asetuksia {server} uusiin yhteyksiin minuutin kuluessa. Laitteet saavat asetukset {device}, kun ne seuraavan kerran pyytävät käytäntöään.",
     "org_hint_only": "Käytännöt koskevat vain tämän organisaation laitteita.",
     "outside_orgs": "Laitteet, jotka eivät kuulu mihinkään organisaatioon, eivät saa käytäntöä.",
     "put_devices": "Lisää laitteita tähän organisaatioon",
@@ -7325,12 +7336,9 @@
     "add_relay": "Lisää välityspalvelin",
     "add_range": "Lisää IP-alue",
     "add_role": "Lisää rooli",
-    "ip_ranges_not_applied": "Mikään ei vielä sovella tätä: palvelin tallentaa alueet mutta ei tarkista yhteyksiä niitä vasten.",
     "remove_rule": "Poista sääntö",
     "filter": "Suodata käytäntöasetuksia",
     "not_applied_yet": "NeoDesk Desktop tai NeoDesk Companion ei vielä sovella tätä ryhmää. Se tallennetaan ja annetaan laitteille, jotka pyytävät sitä.",
-    "sound_today": "Jos haluat mykistää istunnot jo nyt, käytä käyttösääntöä, jossa Ääni on pois, kohdassa Laitteet, tai kytke Ääni pois henkilön konsolipääsystä.",
-    "open_access_rules": "Avaa käyttösäännöt",
     "remove_group": "Poista kaikki tämän ryhmän säännöt",
     "row_not_applied": "NeoDesk Desktop tai NeoDesk Companion ei vielä sovella tätä.",
     "not_set_word": "ei asetettu",
@@ -7338,9 +7346,9 @@
     "not_set_short": "Ei asetettu",
     "not_set_list": "Ei asetettu (ei rajoitusta)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Tässä organisaatiossa ei ole vielä yhtään laitetta, joten nämä käytännöt eivät koske yhtään.",
+    "allow_uninstall": "Käyttäjät voivat poistaa sovelluksen",
+    "help_allow_uninstall": "Pois: näiden tietokoneiden käyttäjät eivät voi poistaa NeoDeskiä. Asettamaton sallii sen.",
     "operator_n": "Tili {n}",
     "add_operator": "Lisää tili",
     "applied_by_both": "NeoDesk Desktop ja NeoDesk Companion soveltavat asetuksia {settings}, NeoDesk Desktop vain, kun se on rekisteröity ja konsoli käyttää HTTPS:ää.",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "Miten pääte- tai tiedostoistunto pääsee laitteeseen ilman työpöytää: konsolitilin oikeudella tai laitteen salasanalla. Asettamaton käyttää konsolitiliä.",
     "shell_login_account": "Konsolitili",
     "shell_login_device_password": "Laitteen salasana",
-    "applied_by_headless": "NeoDesk palvelimilla ilman työpöytää soveltaa asetuksia {settings}."
+    "applied_by_headless": "NeoDesk palvelimilla ilman työpöytää soveltaa asetuksia {settings}.",
+    "applied_since": "NeoDesk Desktop soveltaa asetuksia {settings} versiosta {desktop} alkaen, NeoDesk Companion versiosta {companion} alkaen. Vanhemmat versiot eivät huomioi niitä.",
+    "stock_rustdesk": "rustdesk.comin RustDesk-sovellukset eivät lue käytäntöä, joten niitä käyttävä tietokone ei noudata näitä asetuksia."
   },
   "attestation": {
     "title": "Laitteen todistus",
@@ -9320,7 +9330,8 @@
     "root_readonly": "Vain luku",
     "files_open_root": "Avaa {path}",
     "term_shell_missing": "Pääte ei käynnisty: komentotulkkia {shell} ei ole asennettu tähän koneeseen. Konsolin Docker-kuva ei sisällä sitä. Suorita komennot isäntäkoneella komennolla docker exec.",
-    "term_shell_ended": "Komentotulkki päättyi heti käynnistyttyään (koodi {code}). Päätteen tuloste voi kertoa syyn."
+    "term_shell_ended": "Komentotulkki päättyi heti käynnistyttyään (koodi {code}). Päätteen tuloste voi kertoa syyn.",
+    "files_super_admin_only": "Vain pääkäyttäjä voi avata tiedostoja täällä, koska nämä kansiot sisältävät palvelimen avaimet ja salaisuudet."
   },
   "download": {
     "title": "Lataa NeoDesk",
@@ -10472,7 +10483,10 @@
     "controls": "Ohjaimet",
     "mute": "Mykistä ääni",
     "unmute": "Ota ääni käyttöön",
+    "sound_off": "Ääni pois",
     "stop_recording": "Lopeta tallennus",
+    "recording": "Tallennetaan",
+    "input_blocked": "Syöte estetty",
     "exit_fullscreen": "Poistu koko näytöstä",
     "connect_failed": "Yhteyttä ei voitu muodostaa: {reason}",
     "frame_rate": "Kuvataajuus",
@@ -13204,5 +13218,13 @@
     "alert_checked": "Tarkistetaan kerran päivässä ja heti, kun tallennat säännön. Jokainen laite hälyttää kerran kustakin päivämäärästä.",
     "alert_no_fields": "Näkyviä päivämääräkenttiä ei vielä ole.",
     "alert_fields_failed": "Päivämääräkenttiä ei voitu ladata."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Kokeile mitä tahansa: muutoksesi pysyvät tässä selaimessa, eikä mitään lähetetä minnekään.",
+    "reset": "Palauta demo",
+    "get": "Hanki NeoDesk",
+    "login_hint": "Tämä on demo. Valitse Kirjaudu sisään, salasanaa ei tarvita. Mikään muuttamasi ei poistu selaimestasi."
   }
 }

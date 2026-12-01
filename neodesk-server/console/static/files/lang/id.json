@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Komputer di luar cakupan Anda yang dilewati: {count}.",
     "device_password_org_title": "Kata sandi perangkat",
     "device_password_org_desc": "Cara server mengelola kata sandi permanen komputer organisasi ini. Kebijakan milik folder atau komputer lebih diutamakan.",
-    "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)"
+    "strategy_perm_privacy_mode": "Modus Privasi (gelapkan layar lokal)",
+    "os_details": "Detail OS lengkap"
   },
   "keys": {
     "title": "Kunci Server",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "Pesan obrolan dihapus",
     "action_chat_assigned": "Percakapan obrolan ditugaskan",
     "action_chat_closed": "Percakapan obrolan ditutup",
+    "action_chat_reopened": "Percakapan obrolan dibuka kembali",
     "action_chat_settings_changed": "Pengaturan obrolan diubah",
     "action_chat_team_created": "Tim obrolan dibuat",
     "action_chat_team_updated": "Tim obrolan diubah",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "Sesi tamu dibuka",
     "action_help_request_created": "Permintaan bantuan dibuat",
     "action_help_request_updated": "Permintaan bantuan diubah",
+    "action_help_request_accepted": "Permintaan bantuan diterima",
+    "action_help_request_resolved": "Permintaan bantuan diselesaikan",
     "action_invite_created": "Undangan dibuat",
     "action_invite_redeemed": "Undangan digunakan",
     "action_invite_revoked": "Undangan dicabut",
@@ -3921,7 +3925,11 @@
     "server_error_log": "Jika terus terjadi, administrator dapat melihat detailnya di log server.",
     "go_sign_in": "Buka halaman masuk",
     "error_details": "Detail kesalahan",
-    "forbidden": "Anda tidak punya akses ke perangkat ini."
+    "forbidden": "Anda tidak punya akses ke perangkat ini.",
+    "network": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
+    "invalid_response": "Server mengirim jawaban yang tidak diharapkan konsol.",
+    "request_failed": "Permintaan gagal (HTTP {status})",
+    "page_out_of_date": "Halaman ini sudah usang. Muat ulang dan coba lagi."
   },
   "remote": {
     "title": "Desktop Jarak Jauh",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "Izinkan Sinkronisasi Papan Klip",
     "allow_audio": "Izinkan Streaming Audio",
     "allow_recording": "Izinkan Perekaman Sesi",
+    "allow_printing": "Izinkan mencetak ke printer operator",
     "security_title": "Kebijakan Keamanan",
     "security_desc": "Menerapkan persyaratan keamanan untuk perangkat organisasi",
     "require_2fa": "Memerlukan 2FA untuk Akses Tanpa Pengawasan",
@@ -7266,8 +7275,8 @@
     "save_button": "Simpan kebijakan",
     "no_changes": "Tidak ada yang berubah.",
     "invalid_number": "{field}: masukkan bilangan bulat dari {min} sampai {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} bukan alamat IP atau rentang. Tulis satu per baris, misalnya 10.0.0.0/8.",
+    "invalid_relay": "{entry} bukan alamat server. Tulis satu per baris sebagai nama host atau alamat, dengan port bila perlu, misalnya relay1.example.com:21117.",
     "discard_title": "Buang perubahan yang belum disimpan?",
     "discard_message": "Perubahan pada kebijakan organisasi ini belum disimpan.",
     "discard_confirm": "Buang perubahan",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "Apakah teks yang disalin berpindah antara kedua komputer.",
     "help_audio": "Apakah operator mendengar suara perangkat selama sesi.",
     "help_recording": "Apakah sesi boleh direkam.",
+    "help_printing": "Apakah operator boleh mencetak dari perangkat ke printer di komputernya sendiri. Hanya perangkat Windows yang menawarkannya. Mematikan transfer file tidak mematikannya.",
     "help_2fa": "Akses tanpa pengawasan ke perangkat ini memerlukan langkah masuk kedua.",
     "help_password_min": "Kata sandi perangkat terpendek yang diizinkan, dari 6 sampai 128 karakter.",
     "help_password_special": "Kata sandi perangkat harus berisi karakter seperti ! atau #.",
@@ -7313,6 +7323,7 @@
     "set_for_org": "Diatur untuk organisasi ini",
     "no_rule_here": "Tanpa aturan di sini",
     "effect_device_next": "Perangkat mendapat ini saat berikutnya meminta kebijakannya.",
+    "effect_server_and_device": "Server menerapkan {server} pada koneksi baru dalam satu menit. Perangkat mendapat {device} saat berikutnya meminta kebijakannya.",
     "org_hint_only": "Kebijakan hanya berlaku untuk perangkat di organisasi ini.",
     "outside_orgs": "Perangkat di luar organisasi mana pun tidak mendapat kebijakan.",
     "put_devices": "Masukkan perangkat ke organisasi ini",
@@ -7325,12 +7336,9 @@
     "add_relay": "Tambah server relai",
     "add_range": "Tambah rentang IP",
     "add_role": "Tambah peran",
-    "ip_ranges_not_applied": "Belum ada yang menerapkan ini: server menyimpan rentangnya tetapi tidak memeriksa koneksi terhadapnya.",
     "remove_rule": "Hapus aturan",
     "filter": "Filter pengaturan kebijakan",
     "not_applied_yet": "NeoDesk Desktop maupun NeoDesk Companion belum menerapkan grup ini. Grup ini disimpan dan diberikan ke perangkat yang memintanya.",
-    "sound_today": "Untuk mematikan suara dalam sesi sekarang juga, gunakan aturan akses dengan Suara nonaktif di Perangkat, atau matikan Suara di akses konsol seseorang.",
-    "open_access_rules": "Buka aturan akses",
     "remove_group": "Hapus semua aturan grup ini",
     "row_not_applied": "NeoDesk Desktop maupun NeoDesk Companion belum menerapkan ini.",
     "not_set_word": "tidak diatur",
@@ -7338,9 +7346,9 @@
     "not_set_short": "Tidak diatur",
     "not_set_list": "Tidak diatur (tanpa batas)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Belum ada perangkat di organisasi ini, jadi kebijakan ini tidak menjangkau satu pun.",
+    "allow_uninstall": "Orang dapat menghapus aplikasi",
+    "help_allow_uninstall": "Mati: orang di komputer ini tidak dapat menghapus NeoDesk. Tidak diatur mengizinkannya.",
     "operator_n": "Akun {n}",
     "add_operator": "Tambah akun",
     "applied_by_both": "NeoDesk Desktop dan NeoDesk Companion menerapkan {settings}, NeoDesk Desktop hanya saat sudah terdaftar dan konsol memakai HTTPS.",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "Cara sesi terminal atau file di perangkat tanpa desktop masuk: dengan izin akun konsol, atau dengan kata sandi perangkat. Tidak diatur memakai akun konsol.",
     "shell_login_account": "Akun konsol",
     "shell_login_device_password": "Kata sandi perangkat",
-    "applied_by_headless": "NeoDesk di server tanpa desktop menerapkan {settings}."
+    "applied_by_headless": "NeoDesk di server tanpa desktop menerapkan {settings}.",
+    "applied_since": "NeoDesk Desktop menerapkan {settings} mulai versi {desktop}, NeoDesk Companion mulai versi {companion}. Versi yang lebih lama mengabaikannya.",
+    "stock_rustdesk": "Aplikasi RustDesk dari rustdesk.com tidak membaca kebijakan, jadi komputer yang menjalankannya tidak terikat pada pengaturan ini."
   },
   "attestation": {
     "title": "Pengesahan Perangkat",
@@ -9320,7 +9330,8 @@
     "root_readonly": "Hanya baca",
     "files_open_root": "Buka {path}",
     "term_shell_missing": "Terminal tidak dapat dimulai: shell {shell} tidak terpasang di mesin ini. Image Docker konsol tidak menyertakannya. Untuk menjalankan perintah di sana, gunakan docker exec di host.",
-    "term_shell_ended": "Shell berhenti tepat setelah dimulai (kode {code}). Keluaran di terminal mungkin menjelaskan alasannya."
+    "term_shell_ended": "Shell berhenti tepat setelah dimulai (kode {code}). Keluaran di terminal mungkin menjelaskan alasannya.",
+    "files_super_admin_only": "Hanya super admin yang dapat membuka file di sini, karena folder ini berisi kunci dan rahasia server."
   },
   "download": {
     "title": "Unduh NeoDesk",
@@ -10472,7 +10483,10 @@
     "controls": "Kontrol",
     "mute": "Bisukan suara",
     "unmute": "Nyalakan suara",
+    "sound_off": "Suara mati",
     "stop_recording": "Hentikan rekaman",
+    "recording": "Merekam",
+    "input_blocked": "Input diblokir",
     "exit_fullscreen": "Keluar dari layar penuh",
     "connect_failed": "Tidak dapat terhubung: {reason}",
     "frame_rate": "Laju bingkai",
@@ -13204,5 +13218,13 @@
     "alert_checked": "Diperiksa sekali sehari dan tepat setelah aturan disimpan. Setiap perangkat memberi peringatan sekali per tanggal.",
     "alert_no_fields": "Belum ada kolom tanggal yang bisa Anda lihat.",
     "alert_fields_failed": "Kolom tanggal tidak dapat dimuat."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Coba apa saja: perubahan Anda tetap di browser ini dan tidak ada yang dikirim ke mana pun.",
+    "reset": "Atur ulang demo",
+    "get": "Dapatkan NeoDesk",
+    "login_hint": "Ini adalah demo. Klik Masuk, tidak perlu kata sandi. Tidak ada perubahan Anda yang keluar dari browser."
   }
 }

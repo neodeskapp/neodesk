@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "範囲外のため除外したコンピューター: {count}。",
     "device_password_org_title": "デバイスのパスワード",
     "device_password_org_desc": "この組織のコンピューターの固定パスワードをサーバーがどう維持するか。フォルダーやコンピューター自身のポリシーが優先されます。",
-    "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)"
+    "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)",
+    "os_details": "OS の詳細をすべて表示"
   },
   "keys": {
     "title": "サーバーキー",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "チャットメッセージを削除",
     "action_chat_assigned": "チャットの会話を割り当て",
     "action_chat_closed": "チャットの会話をクローズ",
+    "action_chat_reopened": "チャットの会話を再開",
     "action_chat_settings_changed": "チャットの設定を変更",
     "action_chat_team_created": "チャットのチームを作成",
     "action_chat_team_updated": "チャットのチームを変更",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "ゲストセッションを開始",
     "action_help_request_created": "ヘルプリクエストを作成",
     "action_help_request_updated": "ヘルプリクエストを変更",
+    "action_help_request_accepted": "ヘルプリクエストを受け付け",
+    "action_help_request_resolved": "ヘルプリクエストを解決",
     "action_invite_created": "招待を作成",
     "action_invite_redeemed": "招待を使用",
     "action_invite_revoked": "招待を取り消し",
@@ -3915,7 +3919,11 @@
     "server_error_log": "繰り返し発生する場合は、管理者がサーバーログで詳細を確認できます。",
     "go_sign_in": "サインインページへ移動",
     "error_details": "エラーの詳細",
-    "forbidden": "このデバイスにアクセスする権限がありません。"
+    "forbidden": "このデバイスにアクセスする権限がありません。",
+    "network": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
+    "invalid_response": "サーバーからコンソールが想定していない応答が返されました。",
+    "request_failed": "リクエストに失敗しました (HTTP {status})",
+    "page_out_of_date": "このページは最新ではありません。再読み込みしてからもう一度お試しください。"
   },
   "remote": {
     "title": "リモートデスクトップ",
@@ -7224,6 +7232,7 @@
     "allow_clipboard": "クリップボード同期を許可",
     "allow_audio": "オーディオストリーミングを許可",
     "allow_recording": "セッション録画を許可",
+    "allow_printing": "オペレーターのプリンターへの印刷を許可",
     "security_title": "セキュリティポリシー",
     "security_desc": "組織デバイスのセキュリティ要件を強制",
     "require_2fa": "無人アクセスに2FAを要求",
@@ -7260,8 +7269,8 @@
     "save_button": "ポリシーを保存",
     "no_changes": "変更はありません。",
     "invalid_number": "{field}: {min}～{max} の整数を入力してください。",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} は IP アドレスでも範囲でもありません。1 行に 1 つずつ書いてください。例: 10.0.0.0/8",
+    "invalid_relay": "{entry} はサーバーアドレスではありません。1 行に 1 つずつ、ホスト名またはアドレスで、必要ならポート付きで書いてください。例: relay1.example.com:21117",
     "discard_title": "保存していない変更を破棄しますか？",
     "discard_message": "この組織のポリシーへの変更はまだ保存されていません。",
     "discard_confirm": "変更を破棄",
@@ -7280,6 +7289,7 @@
     "help_clipboard": "コピーしたテキストを 2 台のコンピューター間でやり取りするかどうか。",
     "help_audio": "セッション中にオペレーターがデバイスの音を聞けるかどうか。",
     "help_recording": "セッションを録画できるかどうか。",
+    "help_printing": "オペレーターがデバイスから自分のコンピューターのプリンターに印刷できるかどうか。Windows デバイスのみが対応しています。ファイル転送をオフにしてもこれはオフになりません。",
     "help_2fa": "これらのデバイスへの無人アクセスには、2 段階目のサインインが必要です。",
     "help_password_min": "許可するデバイスパスワードの最短の長さ。6 から 128 文字。",
     "help_password_special": "デバイスパスワードには ! や # などの文字を含める必要があります。",
@@ -7307,6 +7317,7 @@
     "set_for_org": "この組織に設定",
     "no_rule_here": "ここにはルールなし",
     "effect_device_next": "デバイスは次にポリシーを問い合わせたときにこれを受け取ります。",
+    "effect_server_and_device": "サーバーは 1 分以内に新しい接続へ {server} を適用します。デバイスは次にポリシーを問い合わせたときに {device} を受け取ります。",
     "org_hint_only": "ポリシーはこの組織のデバイスにだけ適用されます。",
     "outside_orgs": "どの組織にも属さないデバイスにはポリシーは適用されません。",
     "put_devices": "この組織にデバイスを入れる",
@@ -7319,12 +7330,9 @@
     "add_relay": "リレーサーバーを追加",
     "add_range": "IP 範囲を追加",
     "add_role": "ロールを追加",
-    "ip_ranges_not_applied": "これを適用するものはまだありません: サーバーは範囲を保存しますが、接続をそれで確認しません。",
     "remove_rule": "ルールを削除",
     "filter": "ポリシーの設定を絞り込む",
     "not_applied_yet": "このグループを適用する NeoDesk Desktop も NeoDesk Companion もまだありません。保存され、問い合わせたデバイスに渡されます。",
-    "sound_today": "今すぐセッションの音をオフにするには、「デバイス」でサウンドをオフにしたアクセスルールを使うか、その人のコンソールアクセスでサウンドをオフにしてください。",
-    "open_access_rules": "アクセスルールを開く",
     "remove_group": "このグループのルールをすべて削除",
     "row_not_applied": "これを適用する NeoDesk Desktop も NeoDesk Companion もまだありません。",
     "not_set_word": "未設定",
@@ -7332,9 +7340,9 @@
     "not_set_short": "未設定",
     "not_set_list": "未設定（制限なし）",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "この組織にはまだデバイスがないため、これらのポリシーはどのデバイスにも適用されません。",
+    "allow_uninstall": "ユーザーがアプリを削除できる",
+    "help_allow_uninstall": "オフ: これらのコンピューターのユーザーは NeoDesk を削除できません。未設定なら削除できます。",
     "operator_n": "アカウント {n}",
     "add_operator": "アカウントを追加",
     "applied_by_both": "NeoDesk Desktop と NeoDesk Companion は {settings} を適用します。NeoDesk Desktop が適用するのは、登録済みでコンソールが HTTPS を使っている場合だけです。",
@@ -7347,7 +7355,9 @@
     "help_shell_login": "デスクトップのないデバイスでターミナルやファイルのセッションが入る方法: コンソールアカウントの権限、またはデバイスのパスワード。未設定ならコンソールアカウントを使います。",
     "shell_login_account": "コンソールアカウント",
     "shell_login_device_password": "デバイスのパスワード",
-    "applied_by_headless": "デスクトップのないサーバーの NeoDesk は {settings} を適用します。"
+    "applied_by_headless": "デスクトップのないサーバーの NeoDesk は {settings} を適用します。",
+    "applied_since": "NeoDesk Desktop はバージョン {desktop} から、NeoDesk Companion はバージョン {companion} から {settings} を適用します。それより古いバージョンは無視します。",
+    "stock_rustdesk": "rustdesk.com の RustDesk アプリはポリシーを読まないため、それを使うコンピューターはこれらの設定に従いません。"
   },
   "attestation": {
     "title": "デバイス証明",
@@ -9314,7 +9324,8 @@
     "root_readonly": "読み取り専用",
     "files_open_root": "{path} を開く",
     "term_shell_missing": "ターミナルを起動できません。シェル {shell} がこのマシンにインストールされていません。コンソールの Docker イメージには含まれていません。コマンドを実行するには、ホストで docker exec を使ってください。",
-    "term_shell_ended": "シェルが起動直後に終了しました (コード {code})。ターミナルの出力に理由が表示されている場合があります。"
+    "term_shell_ended": "シェルが起動直後に終了しました (コード {code})。ターミナルの出力に理由が表示されている場合があります。",
+    "files_super_admin_only": "これらのフォルダーにはサーバーの鍵と機密情報が含まれるため、ここでファイルを開けるのはスーパー管理者だけです。"
   },
   "download": {
     "title": "NeoDesk をダウンロード",
@@ -10466,7 +10477,10 @@
     "controls": "操作",
     "mute": "消音",
     "unmute": "音声をオン",
+    "sound_off": "音声オフ",
     "stop_recording": "録画を停止",
+    "recording": "録画中",
+    "input_blocked": "入力ブロック中",
     "exit_fullscreen": "全画面を終了",
     "connect_failed": "接続できませんでした: {reason}",
     "frame_rate": "フレームレート",
@@ -13198,5 +13212,13 @@
     "alert_checked": "1 日に 1 回、およびルールの保存直後にチェックします。各デバイスは日付ごとに一度だけアラートを出します。",
     "alert_no_fields": "表示できる日付フィールドはまだありません。",
     "alert_fields_failed": "日付フィールドを読み込めませんでした。"
+  },
+  "demo": {
+    "label": "デモ",
+    "banner": "NeoDesk デモ",
+    "banner_detail": "自由に試せます。変更はこのブラウザーに残り、どこにも送信されません。",
+    "reset": "デモをリセット",
+    "get": "NeoDesk を入手",
+    "login_hint": "これはデモです。サインインをクリックしてください。パスワードは不要です。変更した内容がブラウザーの外に出ることはありません。"
   }
 }

@@ -926,7 +926,8 @@
     "device_password_bulk_outside": "الحواسيب المستبعدة خارج نطاقك: {count}.",
     "device_password_org_title": "كلمات مرور الأجهزة",
     "device_password_org_desc": "كيف يدير الخادم كلمات المرور الدائمة لحواسيب هذه المؤسسة. سياسة المجلد أو الحاسوب الخاصة تتقدم على هذه.",
-    "strategy_perm_privacy_mode": "وضع الخصوصية (إخفاء الشاشة المحلية)"
+    "strategy_perm_privacy_mode": "وضع الخصوصية (إخفاء الشاشة المحلية)",
+    "os_details": "تفاصيل نظام التشغيل الكاملة"
   },
   "keys": {
     "title": "مفاتيح الخادم",
@@ -2435,6 +2436,7 @@
     "action_chat_message_deleted": "تم حذف رسالة محادثة",
     "action_chat_assigned": "تم إسناد محادثة",
     "action_chat_closed": "تم إغلاق محادثة",
+    "action_chat_reopened": "تمت إعادة فتح محادثة",
     "action_chat_settings_changed": "تم تغيير إعدادات المحادثة",
     "action_chat_team_created": "تم إنشاء فريق محادثة",
     "action_chat_team_updated": "تم تغيير فريق محادثة",
@@ -2479,6 +2481,8 @@
     "action_guest_session_opened": "تم فتح جلسة ضيف",
     "action_help_request_created": "تم إنشاء طلب مساعدة",
     "action_help_request_updated": "تم تغيير طلب مساعدة",
+    "action_help_request_accepted": "تم قبول طلب مساعدة",
+    "action_help_request_resolved": "تم حل طلب مساعدة",
     "action_invite_created": "تم إنشاء دعوة",
     "action_invite_redeemed": "تم استخدام دعوة",
     "action_invite_revoked": "تم إبطال دعوة",
@@ -3922,7 +3926,11 @@
     "server_error_log": "إذا تكرر ذلك، يمكن للمسؤول العثور على التفاصيل في سجل الخادم.",
     "go_sign_in": "الانتقال إلى صفحة تسجيل الدخول",
     "error_details": "تفاصيل الخطأ",
-    "forbidden": "ليست لديك صلاحية الوصول إلى هذا الجهاز."
+    "forbidden": "ليست لديك صلاحية الوصول إلى هذا الجهاز.",
+    "network": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
+    "invalid_response": "أرسل الخادم ردًا لم تتوقعه وحدة التحكم.",
+    "request_failed": "فشل الطلب (HTTP {status})",
+    "page_out_of_date": "هذه الصفحة لم تعد محدّثة. أعد تحميلها وحاول مرة أخرى."
   },
   "remote": {
     "title": "سطح المكتب البعيد",
@@ -7231,6 +7239,7 @@
     "allow_clipboard": "السماح بمزامنة الحافظة",
     "allow_audio": "السماح بتدفق الصوت",
     "allow_recording": "السماح بتسجيل الجلسة",
+    "allow_printing": "السماح بالطباعة على طابعة المشغّل",
     "security_title": "السياسة الأمنية",
     "security_desc": "فرض متطلبات الأمان لأجهزة المؤسسة",
     "require_2fa": "تتطلب 2FA للوصول غير المراقب",
@@ -7267,8 +7276,8 @@
     "save_button": "حفظ السياسات",
     "no_changes": "لم يتغير شيء.",
     "invalid_number": "{field}: أدخل عددًا صحيحًا من {min} إلى {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} ليس عنوان IP ولا نطاقًا. اكتب واحدًا في كل سطر، مثل 10.0.0.0/8.",
+    "invalid_relay": "{entry} ليس عنوان خادم. اكتب واحدًا في كل سطر كاسم مضيف أو عنوان، مع منفذ عند الحاجة، مثل relay1.example.com:21117.",
     "discard_title": "هل تريد تجاهل التغييرات غير المحفوظة؟",
     "discard_message": "لم تُحفظ بعد التغييرات على سياسات هذه المؤسسة.",
     "discard_confirm": "تجاهل التغييرات",
@@ -7287,6 +7296,7 @@
     "help_clipboard": "ما إذا كان النص المنسوخ ينتقل بين الكمبيوترين.",
     "help_audio": "ما إذا كان المشغّل يسمع صوت الجهاز أثناء الجلسة.",
     "help_recording": "ما إذا كان يمكن تسجيل الجلسة.",
+    "help_printing": "هل يمكن للمشغّل الطباعة من الجهاز على طابعة عند حاسوبه. لا تتيح ذلك إلا أجهزة Windows. إيقاف نقل الملفات لا يوقفه.",
     "help_2fa": "يحتاج الوصول غير المراقب إلى هذه الأجهزة خطوة تسجيل دخول ثانية.",
     "help_password_min": "أقصر كلمة مرور مسموحة للجهاز، من 6 إلى 128 حرفًا.",
     "help_password_special": "يجب أن تحتوي كلمات مرور الأجهزة على رمز مثل ! أو #.",
@@ -7314,6 +7324,7 @@
     "set_for_org": "مضبوط لهذه المؤسسة",
     "no_rule_here": "لا قاعدة هنا",
     "effect_device_next": "تحصل الأجهزة على هذا في المرة التالية التي تطلب فيها سياستها.",
+    "effect_server_and_device": "يطبّق الخادم {server} على الاتصالات الجديدة خلال دقيقة. تحصل الأجهزة على {device} في المرة التالية التي تطلب فيها سياستها.",
     "org_hint_only": "تسري السياسات فقط على الأجهزة في هذه المؤسسة.",
     "outside_orgs": "الأجهزة خارج أي مؤسسة لا تحصل على أي سياسة.",
     "put_devices": "وضع أجهزة في هذه المؤسسة",
@@ -7326,12 +7337,9 @@
     "add_relay": "إضافة خادم ترحيل",
     "add_range": "إضافة نطاق IP",
     "add_role": "إضافة دور",
-    "ip_ranges_not_applied": "لا شيء يطبّق هذا بعد: يخزّن الخادم النطاقات لكنه لا يتحقق من الاتصالات بها.",
     "remove_rule": "إزالة القاعدة",
     "filter": "تصفية إعدادات السياسات",
     "not_applied_yet": "لا يطبّق NeoDesk Desktop ولا NeoDesk Companion هذه المجموعة بعد. تُحفظ وتُسلَّم إلى الأجهزة التي تطلبها.",
-    "sound_today": "لإيقاف الصوت في الجلسات من الآن، استخدم قاعدة وصول مع إيقاف الصوت تحت الأجهزة، أو أوقف الصوت في وصول الشخص إلى وحدة التحكم.",
-    "open_access_rules": "فتح قواعد الوصول",
     "remove_group": "إزالة كل قواعد هذه المجموعة",
     "row_not_applied": "لا يطبّق NeoDesk Desktop ولا NeoDesk Companion هذا بعد.",
     "not_set_word": "غير محدد",
@@ -7339,9 +7347,9 @@
     "not_set_short": "غير محدد",
     "not_set_list": "غير محدد (بلا حد)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "لا يوجد أي جهاز في هذه المؤسسة بعد، لذا لا تصل هذه السياسات إلى أي جهاز.",
+    "allow_uninstall": "يمكن للأشخاص إزالة التطبيق",
+    "help_allow_uninstall": "إيقاف: لا يستطيع الأشخاص على هذه الحواسيب إزالة NeoDesk. عدم التعيين يسمح بذلك.",
     "operator_n": "الحساب {n}",
     "add_operator": "إضافة حساب",
     "applied_by_both": "يطبّق NeoDesk Desktop وNeoDesk Companion {settings}، وNeoDesk Desktop فقط عندما يكون مسجَّلًا وتعمل وحدة التحكم عبر HTTPS.",
@@ -7354,7 +7362,9 @@
     "help_shell_login": "كيف تدخل جلسة طرفية أو ملفات إلى جهاز بلا سطح مكتب: بإذن حساب وحدة التحكم أو بكلمة مرور الجهاز. عدم التعيين يستخدم حساب وحدة التحكم.",
     "shell_login_account": "حساب وحدة التحكم",
     "shell_login_device_password": "كلمة مرور الجهاز",
-    "applied_by_headless": "يطبّق NeoDesk على الخوادم بلا سطح مكتب {settings}."
+    "applied_by_headless": "يطبّق NeoDesk على الخوادم بلا سطح مكتب {settings}.",
+    "applied_since": "يطبّق NeoDesk Desktop {settings} بدءًا من الإصدار {desktop}، ويطبّقها NeoDesk Companion بدءًا من الإصدار {companion}. تتجاهلها الإصدارات الأقدم.",
+    "stock_rustdesk": "تطبيقات RustDesk من rustdesk.com لا تقرأ السياسة، لذا فإن الحاسوب الذي يشغّل أحدها لا يلتزم بهذه الإعدادات."
   },
   "attestation": {
     "title": "شهادة الجهاز",
@@ -9321,7 +9331,8 @@
     "root_readonly": "للقراءة فقط",
     "files_open_root": "فتح {path}",
     "term_shell_missing": "لا يمكن تشغيل الطرفية: الصدفة {shell} غير مثبتة على هذا الجهاز. صورة Docker الخاصة بوحدة التحكم لا تتضمنها. لتشغيل الأوامر هناك، استخدم docker exec على المضيف.",
-    "term_shell_ended": "انتهت الصدفة مباشرة بعد بدئها (الرمز {code}). قد يوضح الإخراج في الطرفية السبب."
+    "term_shell_ended": "انتهت الصدفة مباشرة بعد بدئها (الرمز {code}). قد يوضح الإخراج في الطرفية السبب.",
+    "files_super_admin_only": "يمكن للمسؤول الأعلى فقط فتح الملفات هنا، لأن هذه المجلدات تحتوي على مفاتيح الخادم وأسراره."
   },
   "download": {
     "title": "تنزيل NeoDesk",
@@ -10473,7 +10484,10 @@
     "controls": "عناصر التحكم",
     "mute": "كتم الصوت",
     "unmute": "تشغيل الصوت",
+    "sound_off": "الصوت مغلق",
     "stop_recording": "إيقاف التسجيل",
+    "recording": "جارٍ التسجيل",
+    "input_blocked": "الإدخال محظور",
     "exit_fullscreen": "الخروج من ملء الشاشة",
     "connect_failed": "تعذر الاتصال: {reason}",
     "frame_rate": "معدل الإطارات",
@@ -13205,5 +13219,13 @@
     "alert_checked": "يُفحص مرة في اليوم وبعد حفظ القاعدة مباشرة. ينبّه كل جهاز مرة واحدة لكل تاريخ.",
     "alert_no_fields": "لا توجد حقول تاريخ يمكنك رؤيتها بعد.",
     "alert_fields_failed": "تعذّر تحميل حقول التاريخ."
+  },
+  "demo": {
+    "label": "عرض تجريبي",
+    "banner": "عرض NeoDesk التجريبي",
+    "banner_detail": "جرّب أي شيء: تبقى تغييراتك في هذا المتصفح ولا يُرسل أي شيء إلى أي مكان.",
+    "reset": "إعادة تعيين العرض التجريبي",
+    "get": "احصل على NeoDesk",
+    "login_hint": "هذا عرض تجريبي. انقر على تسجيل الدخول، لا حاجة إلى كلمة مرور. لا يغادر أي شيء تغيّره متصفحك."
   }
 }

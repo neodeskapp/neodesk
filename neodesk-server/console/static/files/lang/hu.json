@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Kihagyott, hatókörén kívüli számítógépek: {count}.",
     "device_password_org_title": "Eszközjelszavak",
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
-    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)"
+    "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
+    "os_details": "Az operációs rendszer összes adata"
   },
   "keys": {
     "title": "Szerverkulcsok",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "Csevegőüzenet törölve",
     "action_chat_assigned": "Csevegés kiosztva",
     "action_chat_closed": "Csevegés lezárva",
+    "action_chat_reopened": "Csevegés újranyitva",
     "action_chat_settings_changed": "Csevegési beállítások módosítva",
     "action_chat_team_created": "Csevegőcsapat létrehozva",
     "action_chat_team_updated": "Csevegőcsapat módosítva",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "Vendégmunkamenet megnyitva",
     "action_help_request_created": "Segítségkérés létrehozva",
     "action_help_request_updated": "Segítségkérés módosítva",
+    "action_help_request_accepted": "Segítségkérés elfogadva",
+    "action_help_request_resolved": "Segítségkérés megoldva",
     "action_invite_created": "Meghívó létrehozva",
     "action_invite_redeemed": "Meghívó felhasználva",
     "action_invite_revoked": "Meghívó visszavonva",
@@ -3921,7 +3925,11 @@
     "server_error_log": "Ha ez ismétlődik, egy rendszergazda a szervernaplóban megtalálja a részleteket.",
     "go_sign_in": "Ugrás a bejelentkezési oldalra",
     "error_details": "Hiba részletei",
-    "forbidden": "Ehhez az eszközhöz nincs hozzáférése."
+    "forbidden": "Ehhez az eszközhöz nincs hozzáférése.",
+    "network": "A szerver nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "invalid_response": "A szerver olyan választ küldött, amelyre a konzol nem számított.",
+    "request_failed": "A kérés sikertelen (HTTP {status})",
+    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra."
   },
   "remote": {
     "title": "Távoli asztal",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "A vágólap szinkronizálásának engedélyezése",
     "allow_audio": "Audio Streaming engedélyezése",
     "allow_recording": "Munkamenet rögzítésének engedélyezése",
+    "allow_printing": "Nyomtatás engedélyezése az operátor nyomtatójára",
     "security_title": "Biztonsági politika",
     "security_desc": "A szervezeti eszközök biztonsági követelményeinek érvényesítése",
     "require_2fa": "2FA szükséges a felügyelet nélküli hozzáféréshez",
@@ -7266,8 +7275,8 @@
     "save_button": "Szabályzatok mentése",
     "no_changes": "Semmi nem változott.",
     "invalid_number": "{field}: adjon meg egy egész számot {min} és {max} között.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} nem IP-cím vagy tartomány. Soronként egyet írjon, például 10.0.0.0/8.",
+    "invalid_relay": "{entry} nem szervercím. Soronként egyet írjon gépnévként vagy címként, szükség esetén porttal, például relay1.example.com:21117.",
     "discard_title": "Elveti a nem mentett módosításokat?",
     "discard_message": "A szervezet szabályzatain végzett módosítások még nincsenek mentve.",
     "discard_confirm": "Módosítások elvetése",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "Átkerül-e a másolt szöveg a két számítógép között.",
     "help_audio": "Hallja-e az operátor az eszköz hangját munkamenet közben.",
     "help_recording": "Rögzíthető-e egy munkamenet.",
+    "help_printing": "Nyomtathat-e az operátor az eszközről a saját számítógépénél lévő nyomtatóra. Csak Windows-eszközök kínálják ezt. A fájlátvitel kikapcsolása ezt nem kapcsolja ki.",
     "help_2fa": "Az eszközökhöz való felügyelet nélküli hozzáféréshez második bejelentkezési lépés kell.",
     "help_password_min": "A legrövidebb engedélyezett eszközjelszó, 6 és 128 karakter között.",
     "help_password_special": "Az eszközjelszavaknak tartalmazniuk kell egy jelet, például ! vagy #.",
@@ -7313,6 +7323,7 @@
     "set_for_org": "Ehhez a szervezethez beállítva",
     "no_rule_here": "Itt nincs szabály",
     "effect_device_next": "Az eszközök akkor kapják meg, amikor legközelebb lekérik az irányelvüket.",
+    "effect_server_and_device": "A szerver egy percen belül alkalmazza az új kapcsolatokra ezeket: {server}. Az eszközök akkor kapják meg ezeket: {device}, amikor legközelebb lekérik az irányelvüket.",
     "org_hint_only": "Az irányelvek csak a szervezet eszközeire érvényesek.",
     "outside_orgs": "A szervezeten kívüli eszközök nem kapnak irányelvet.",
     "put_devices": "Eszközök felvétele ebbe a szervezetbe",
@@ -7325,12 +7336,9 @@
     "add_relay": "Továbbító szerver hozzáadása",
     "add_range": "IP-tartomány hozzáadása",
     "add_role": "Szerepkör hozzáadása",
-    "ip_ranges_not_applied": "Ezt még semmi sem alkalmazza: a szerver tárolja a tartományokat, de nem ellenőrzi velük a kapcsolatokat.",
     "remove_rule": "Szabály eltávolítása",
     "filter": "Irányelv-beállítások szűrése",
     "not_applied_yet": "Ezt a csoportot még sem a NeoDesk Desktop, sem a NeoDesk Companion nem alkalmazza. Mentődik, és megkapják az eszközök, amelyek lekérik.",
-    "sound_today": "Ha már most ki akarja kapcsolni a hangot a munkamenetekben, használjon az Eszközök alatt egy hozzáférési szabályt kikapcsolt Hanggal, vagy kapcsolja ki a Hangot egy személy konzolhozzáférésében.",
-    "open_access_rules": "Hozzáférési szabályok megnyitása",
     "remove_group": "A csoport minden szabályának eltávolítása",
     "row_not_applied": "Ezt még sem a NeoDesk Desktop, sem a NeoDesk Companion nem alkalmazza.",
     "not_set_word": "nincs beállítva",
@@ -7338,9 +7346,9 @@
     "not_set_short": "Nincs beállítva",
     "not_set_list": "Nincs beállítva (nincs korlát)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Ebben a szervezetben még nincs eszköz, így ezek az irányelvek egyet sem érnek el.",
+    "allow_uninstall": "A felhasználók eltávolíthatják az alkalmazást",
+    "help_allow_uninstall": "Ki: ezeknek a számítógépeknek a felhasználói nem távolíthatják el a NeoDesket. A nincs beállítva engedi.",
     "operator_n": "{n}. fiók",
     "add_operator": "Fiók hozzáadása",
     "applied_by_both": "A NeoDesk Desktop és a NeoDesk Companion is alkalmazza ezt: {settings}. A NeoDesk Desktop csak akkor, ha regisztrálva van, és a konzol HTTPS-en fut.",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "Hogyan jut be egy terminál- vagy fájlmunkamenet egy asztal nélküli eszközre: a konzolfiók engedélyével vagy az eszköz jelszavával. Ha nincs beállítva, a konzolfiókot használja.",
     "shell_login_account": "Konzolfiók",
     "shell_login_device_password": "Eszköz jelszava",
-    "applied_by_headless": "Az asztal nélküli szervereken futó NeoDesk alkalmazza ezeket: {settings}."
+    "applied_by_headless": "Az asztal nélküli szervereken futó NeoDesk alkalmazza ezeket: {settings}.",
+    "applied_since": "A NeoDesk Desktop a(z) {desktop} verziótól, a NeoDesk Companion a(z) {companion} verziótól alkalmazza ezeket: {settings}. A régebbi verziók figyelmen kívül hagyják őket.",
+    "stock_rustdesk": "A rustdesk.com RustDesk-alkalmazásai nem olvassák az irányelvet, így az ilyet futtató számítógépre nem vonatkoznak ezek a beállítások."
   },
   "attestation": {
     "title": "Eszköz tanúsítvány",
@@ -9320,7 +9330,8 @@
     "root_readonly": "Csak olvasható",
     "files_open_root": "{path} megnyitása",
     "term_shell_missing": "A terminál nem indul el: a(z) {shell} shell nincs telepítve ezen a gépen. A konzol Docker-képe nem tartalmazza. Parancsok futtatásához használja a docker exec parancsot a gazdagépen.",
-    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát."
+    "term_shell_ended": "A shell közvetlenül indulás után leállt ({code} kód). A terminál kimenete megmutathatja az okát.",
+    "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák."
   },
   "download": {
     "title": "A NeoDesk letöltése",
@@ -10472,7 +10483,10 @@
     "controls": "Vezérlők",
     "mute": "Hang némítása",
     "unmute": "Hang bekapcsolása",
+    "sound_off": "Hang kikapcsolva",
     "stop_recording": "Felvétel leállítása",
+    "recording": "Felvétel folyamatban",
+    "input_blocked": "Bevitel letiltva",
     "exit_fullscreen": "Kilépés a teljes képernyőből",
     "connect_failed": "Nem sikerült csatlakozni: {reason}",
     "frame_rate": "Képkockasebesség",
@@ -13204,5 +13218,13 @@
     "alert_checked": "Naponta egyszer ellenőrizzük, és rögtön a szabály mentése után. Minden eszköz dátumonként egyszer riaszt.",
     "alert_no_fields": "Még nincs olyan dátummező, amelyet láthatsz.",
     "alert_fields_failed": "A dátummezőket nem sikerült betölteni."
+  },
+  "demo": {
+    "label": "Demó",
+    "banner": "NeoDesk demó",
+    "banner_detail": "Próbáljon ki bármit: a módosítások ebben a böngészőben maradnak, és semmi nem kerül elküldésre.",
+    "reset": "Demó visszaállítása",
+    "get": "NeoDesk beszerzése",
+    "login_hint": "Ez egy demó. Kattintson a Bejelentkezés gombra, jelszó nem kell. Semmi, amit módosít, nem hagyja el a böngészőt."
   }
 }

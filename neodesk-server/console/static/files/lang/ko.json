@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "범위 밖이라 제외한 컴퓨터: {count}.",
     "device_password_org_title": "기기 비밀번호",
     "device_password_org_desc": "서버가 이 조직 컴퓨터의 고정 비밀번호를 관리하는 방식입니다. 폴더나 컴퓨터 자체 정책이 우선합니다.",
-    "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)"
+    "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)",
+    "os_details": "전체 OS 정보"
   },
   "keys": {
     "title": "서버 키",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "채팅 메시지 삭제됨",
     "action_chat_assigned": "채팅 대화 배정됨",
     "action_chat_closed": "채팅 대화 종료됨",
+    "action_chat_reopened": "채팅 대화 다시 열림",
     "action_chat_settings_changed": "채팅 설정 변경됨",
     "action_chat_team_created": "채팅 팀 생성됨",
     "action_chat_team_updated": "채팅 팀 변경됨",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "게스트 세션 시작됨",
     "action_help_request_created": "도움 요청 생성됨",
     "action_help_request_updated": "도움 요청 변경됨",
+    "action_help_request_accepted": "도움 요청 수락됨",
+    "action_help_request_resolved": "도움 요청 해결됨",
     "action_invite_created": "초대 생성됨",
     "action_invite_redeemed": "초대 사용됨",
     "action_invite_revoked": "초대 취소됨",
@@ -3915,7 +3919,11 @@
     "server_error_log": "계속 발생하면 관리자가 서버 로그에서 자세한 내용을 확인할 수 있습니다.",
     "go_sign_in": "로그인 페이지로 이동",
     "error_details": "오류 세부 정보",
-    "forbidden": "이 기기에 접근할 권한이 없습니다."
+    "forbidden": "이 기기에 접근할 권한이 없습니다.",
+    "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "invalid_response": "서버가 콘솔이 예상하지 못한 응답을 보냈습니다.",
+    "request_failed": "요청 실패 (HTTP {status})",
+    "page_out_of_date": "이 페이지는 최신 상태가 아닙니다. 새로고침한 후 다시 시도하세요."
   },
   "remote": {
     "title": "원격 데스크톱",
@@ -7224,6 +7232,7 @@
     "allow_clipboard": "클립보드 동기화 허용",
     "allow_audio": "오디오 스트리밍 허용",
     "allow_recording": "세션 녹화 허용",
+    "allow_printing": "운영자의 프린터로 인쇄 허용",
     "security_title": "보안 정책",
     "security_desc": "조직 장치에 보안 요구사항 적용",
     "require_2fa": "무인 액세스에 2FA 필요",
@@ -7260,8 +7269,8 @@
     "save_button": "정책 저장",
     "no_changes": "변경된 내용이 없습니다.",
     "invalid_number": "{field}: {min}에서 {max} 사이의 정수를 입력하세요.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry}은(는) IP 주소나 범위가 아닙니다. 한 줄에 하나씩 쓰세요. 예: 10.0.0.0/8",
+    "invalid_relay": "{entry}은(는) 서버 주소가 아닙니다. 한 줄에 하나씩 호스트 이름이나 주소로, 필요하면 포트와 함께 쓰세요. 예: relay1.example.com:21117",
     "discard_title": "저장하지 않은 변경 사항을 버릴까요?",
     "discard_message": "이 조직의 정책 변경 사항이 아직 저장되지 않았습니다.",
     "discard_confirm": "변경 사항 버리기",
@@ -7280,6 +7289,7 @@
     "help_clipboard": "복사한 텍스트가 두 컴퓨터 사이를 오가는지 여부.",
     "help_audio": "세션 중 운영자가 장치 소리를 듣는지 여부.",
     "help_recording": "세션을 녹화할 수 있는지 여부.",
+    "help_printing": "운영자가 장치에서 자신의 컴퓨터에 있는 프린터로 인쇄할 수 있는지 여부입니다. Windows 장치만 지원합니다. 파일 전송을 꺼도 이 기능은 꺼지지 않습니다.",
     "help_2fa": "이 장치들에 대한 무인 접근에는 두 번째 로그인 단계가 필요합니다.",
     "help_password_min": "허용되는 가장 짧은 장치 비밀번호. 6에서 128자.",
     "help_password_special": "장치 비밀번호에는 ! 또는 # 같은 문자가 있어야 합니다.",
@@ -7307,6 +7317,7 @@
     "set_for_org": "이 조직에 설정됨",
     "no_rule_here": "여기에는 규칙 없음",
     "effect_device_next": "장치는 다음에 정책을 요청할 때 이것을 받습니다.",
+    "effect_server_and_device": "서버는 1분 안에 새 연결에 {server}을(를) 적용합니다. 장치는 다음에 정책을 요청할 때 {device}을(를) 받습니다.",
     "org_hint_only": "정책은 이 조직의 장치에만 적용됩니다.",
     "outside_orgs": "어느 조직에도 속하지 않은 장치는 정책을 받지 않습니다.",
     "put_devices": "이 조직에 장치 넣기",
@@ -7319,12 +7330,9 @@
     "add_relay": "릴레이 서버 추가",
     "add_range": "IP 범위 추가",
     "add_role": "역할 추가",
-    "ip_ranges_not_applied": "아직 이것을 적용하는 것이 없습니다: 서버는 범위를 저장하지만 연결을 범위와 대조하지 않습니다.",
     "remove_rule": "규칙 제거",
     "filter": "정책 설정 필터",
     "not_applied_yet": "NeoDesk Desktop과 NeoDesk Companion 모두 아직 이 그룹을 적용하지 않습니다. 저장되어 요청하는 장치에 전달됩니다.",
-    "sound_today": "지금 바로 세션 소리를 끄려면 장치에서 소리를 끈 접근 규칙을 쓰거나, 그 사람의 콘솔 접근에서 소리를 끄세요.",
-    "open_access_rules": "접근 규칙 열기",
     "remove_group": "이 그룹의 규칙 모두 제거",
     "row_not_applied": "NeoDesk Desktop과 NeoDesk Companion 모두 아직 이를 적용하지 않습니다.",
     "not_set_word": "설정 안 함",
@@ -7332,9 +7340,9 @@
     "not_set_short": "설정 안 함",
     "not_set_list": "설정 안 함(제한 없음)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "이 조직에는 아직 장치가 없으므로 이 정책이 적용되는 장치가 없습니다.",
+    "allow_uninstall": "사용자가 앱을 제거할 수 있음",
+    "help_allow_uninstall": "끔: 이 컴퓨터의 사용자는 NeoDesk를 제거할 수 없습니다. 설정 안 함이면 허용됩니다.",
     "operator_n": "계정 {n}",
     "add_operator": "계정 추가",
     "applied_by_both": "NeoDesk Desktop과 NeoDesk Companion이 {settings}을(를) 적용합니다. NeoDesk Desktop은 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
@@ -7347,7 +7355,9 @@
     "help_shell_login": "데스크톱이 없는 장치에서 터미널 또는 파일 세션이 들어오는 방식: 콘솔 계정의 권한 또는 장치 암호. 설정하지 않으면 콘솔 계정을 사용합니다.",
     "shell_login_account": "콘솔 계정",
     "shell_login_device_password": "장치 암호",
-    "applied_by_headless": "데스크톱이 없는 서버의 NeoDesk가 {settings}을(를) 적용합니다."
+    "applied_by_headless": "데스크톱이 없는 서버의 NeoDesk가 {settings}을(를) 적용합니다.",
+    "applied_since": "NeoDesk Desktop은 버전 {desktop}부터, NeoDesk Companion은 버전 {companion}부터 {settings}을(를) 적용합니다. 이전 버전은 이를 무시합니다.",
+    "stock_rustdesk": "rustdesk.com의 RustDesk 앱은 정책을 읽지 않으므로, 이를 사용하는 컴퓨터에는 이 설정이 적용되지 않습니다."
   },
   "attestation": {
     "title": "장치 인증",
@@ -9314,7 +9324,8 @@
     "root_readonly": "읽기 전용",
     "files_open_root": "{path} 열기",
     "term_shell_missing": "터미널을 시작할 수 없습니다. 셸 {shell}이(가) 이 컴퓨터에 설치되어 있지 않습니다. 콘솔의 Docker 이미지에는 포함되어 있지 않습니다. 명령을 실행하려면 호스트에서 docker exec를 사용하세요.",
-    "term_shell_ended": "셸이 시작 직후 종료되었습니다(코드 {code}). 터미널 출력에 이유가 나올 수 있습니다."
+    "term_shell_ended": "셸이 시작 직후 종료되었습니다(코드 {code}). 터미널 출력에 이유가 나올 수 있습니다.",
+    "files_super_admin_only": "이 폴더에는 서버의 키와 비밀 정보가 있으므로 최고 관리자만 여기서 파일을 열 수 있습니다."
   },
   "download": {
     "title": "NeoDesk 다운로드",
@@ -10466,7 +10477,10 @@
     "controls": "제어",
     "mute": "소리 끄기",
     "unmute": "소리 켜기",
+    "sound_off": "소리 꺼짐",
     "stop_recording": "녹화 중지",
+    "recording": "녹화 중",
+    "input_blocked": "입력 차단됨",
     "exit_fullscreen": "전체 화면 종료",
     "connect_failed": "연결할 수 없습니다: {reason}",
     "frame_rate": "프레임 속도",
@@ -13198,5 +13212,13 @@
     "alert_checked": "하루에 한 번, 그리고 규칙을 저장한 직후에 확인합니다. 각 기기는 날짜마다 한 번 알림을 보냅니다.",
     "alert_no_fields": "아직 볼 수 있는 날짜 필드가 없습니다.",
     "alert_fields_failed": "날짜 필드를 불러오지 못했습니다."
+  },
+  "demo": {
+    "label": "데모",
+    "banner": "NeoDesk 데모",
+    "banner_detail": "무엇이든 해 보세요. 변경 사항은 이 브라우저에만 남고 어디로도 전송되지 않습니다.",
+    "reset": "데모 초기화",
+    "get": "NeoDesk 받기",
+    "login_hint": "데모입니다. 로그인을 클릭하세요. 비밀번호는 필요 없습니다. 변경한 내용은 브라우저 밖으로 나가지 않습니다."
   }
 }

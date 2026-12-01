@@ -308,6 +308,13 @@
 		text-align: start;
 		white-space: normal;
 	}
+	/* A name wraps in its column, also one long word, so the other columns
+	   and the row's actions stay on the screen */
+	.fleet-table :global(tbody th) {
+		min-width: 16ch;
+		max-width: 48ch;
+		overflow-wrap: anywhere;
+	}
 	@media (pointer: coarse) {
 		.fleet-table :global(.row-open) {
 			display: inline-flex;

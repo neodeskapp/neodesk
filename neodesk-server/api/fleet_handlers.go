@@ -612,7 +612,7 @@ func (s *Server) handleCreateFleetTask(w http.ResponseWriter, r *http.Request) {
 	queued, skipped := 0, targets.Skipped
 	if task.ScheduleType == "immediate" {
 		var err error
-		if queued, skipped, err = s.runFleetTask(s.eventActor(r), task, ""); err != nil {
+		if queued, skipped, err = s.runFleetTask(s.eventActor(r), task, "", targets); err != nil {
 			writeInternalError(w, err, "run fleet task")
 			return
 		}
@@ -658,8 +658,13 @@ func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if s.fleetTaskFrom(w, r, body, task) == nil {
+	targets := s.fleetTaskFrom(w, r, body, task)
+	if targets == nil {
 		return
+	}
+	// The task goes where its devices are now, as a new one would
+	if fleetOrgOf(r) == "" {
+		task.OrgID = targets.singleOrg()
 	}
 	if err := s.db.Fleet().UpdateFleetTask(task); err != nil {
 		writeInternalError(w, err, "update fleet task")

@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "Computere din afara domeniului dvs. omise: {count}.",
     "device_password_org_title": "Parolele dispozitivelor",
     "device_password_org_desc": "Cum întreține serverul parolele permanente ale computerelor acestei organizații. Politica proprie a unui dosar sau computer are prioritate.",
-    "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)"
+    "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)",
+    "os_details": "Detalii complete despre sistem"
   },
   "keys": {
     "title": "Cheile serverului",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "Mesaj de chat șters",
     "action_chat_assigned": "Conversație de chat atribuită",
     "action_chat_closed": "Conversație de chat încheiată",
+    "action_chat_reopened": "Conversație de chat redeschisă",
     "action_chat_settings_changed": "Setările chatului modificate",
     "action_chat_team_created": "Echipă de chat creată",
     "action_chat_team_updated": "Echipă de chat modificată",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "Sesiune de invitat pornită",
     "action_help_request_created": "Cerere de ajutor creată",
     "action_help_request_updated": "Cerere de ajutor modificată",
+    "action_help_request_accepted": "Cerere de ajutor acceptată",
+    "action_help_request_resolved": "Cerere de ajutor rezolvată",
     "action_invite_created": "Invitație creată",
     "action_invite_redeemed": "Invitație folosită",
     "action_invite_revoked": "Invitație revocată",
@@ -3921,7 +3925,11 @@
     "server_error_log": "Dacă se repetă, un administrator găsește detaliile în jurnalul serverului.",
     "go_sign_in": "Mergeți la pagina de conectare",
     "error_details": "Detaliile erorii",
-    "forbidden": "Nu aveți acces la acest dispozitiv."
+    "forbidden": "Nu aveți acces la acest dispozitiv.",
+    "network": "Serverul nu poate fi accesat. Verifică conexiunea și încearcă din nou.",
+    "invalid_response": "Serverul a trimis un răspuns pe care consola nu îl aștepta.",
+    "request_failed": "Cererea a eșuat (HTTP {status})",
+    "page_out_of_date": "Această pagină nu mai este actuală. Reîncarc-o și încearcă din nou."
   },
   "remote": {
     "title": "Desktop la distanță",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "Permite sincronizarea clipboard-ului",
     "allow_audio": "Permiteți redarea în flux audio",
     "allow_recording": "Permite înregistrarea sesiunii",
+    "allow_printing": "Permite tipărirea la imprimanta operatorului",
     "security_title": "Politica de securitate",
     "security_desc": "Aplicați cerințele de securitate pentru dispozitivele organizației",
     "require_2fa": "Necesită 2FA pentru acces nesupravegheat",
@@ -7266,8 +7275,8 @@
     "save_button": "Salvați politicile",
     "no_changes": "Nu s-a schimbat nimic.",
     "invalid_number": "{field}: introduceți un număr întreg de la {min} la {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} nu este o adresă IP sau un interval. Scrieți câte una pe rând, de exemplu 10.0.0.0/8.",
+    "invalid_relay": "{entry} nu este o adresă de server. Scrieți câte una pe rând ca nume de gazdă sau adresă, cu port dacă e nevoie, de exemplu relay1.example.com:21117.",
     "discard_title": "Renunțați la modificările nesalvate?",
     "discard_message": "Modificările politicilor acestei organizații nu sunt încă salvate.",
     "discard_confirm": "Renunțați la modificări",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "Dacă textul copiat trece între cele două computere.",
     "help_audio": "Dacă operatorul aude sunetul dispozitivului în timpul unei sesiuni.",
     "help_recording": "Dacă o sesiune poate fi înregistrată.",
+    "help_printing": "Dacă operatorul poate tipări de pe dispozitiv la o imprimantă de lângă propriul computer. Doar dispozitivele Windows oferă asta. Oprirea transferului de fișiere nu o oprește.",
     "help_2fa": "Accesul nesupravegheat la aceste dispozitive cere un al doilea pas de conectare.",
     "help_password_min": "Cea mai scurtă parolă de dispozitiv permisă, între 6 și 128 de caractere.",
     "help_password_special": "Parolele dispozitivelor trebuie să conțină un caracter precum ! sau #.",
@@ -7313,6 +7323,7 @@
     "set_for_org": "Setat pentru această organizație",
     "no_rule_here": "Nicio regulă aici",
     "effect_device_next": "Dispozitivele primesc asta data viitoare când își cer politica.",
+    "effect_server_and_device": "Serverul aplică {server} conexiunilor noi în cel mult un minut. Dispozitivele primesc {device} data viitoare când își cer politica.",
     "org_hint_only": "Politicile se aplică doar dispozitivelor din această organizație.",
     "outside_orgs": "Dispozitivele din afara oricărei organizații nu primesc nicio politică.",
     "put_devices": "Puneți dispozitive în această organizație",
@@ -7325,12 +7336,9 @@
     "add_relay": "Adăugați un server de releu",
     "add_range": "Adăugați un interval IP",
     "add_role": "Adăugați un rol",
-    "ip_ranges_not_applied": "Nimic nu aplică asta încă: serverul stochează intervalele, dar nu verifică conexiunile după ele.",
     "remove_rule": "Eliminați regula",
     "filter": "Filtrați setările politicilor",
     "not_applied_yet": "Nici NeoDesk Desktop, nici NeoDesk Companion nu aplică încă acest grup. Este salvat și transmis dispozitivelor care îl cer.",
-    "sound_today": "Pentru a opri sunetul în sesiuni de pe acum, folosiți o regulă de acces cu Sunet dezactivat în Dispozitive sau dezactivați Sunet în accesul la consolă al unei persoane.",
-    "open_access_rules": "Deschideți regulile de acces",
     "remove_group": "Eliminați toate regulile acestui grup",
     "row_not_applied": "Nici NeoDesk Desktop, nici NeoDesk Companion nu aplică încă acest lucru.",
     "not_set_word": "nesetat",
@@ -7338,9 +7346,9 @@
     "not_set_short": "Nesetat",
     "not_set_list": "Nesetat (fără limită)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Încă nu există niciun dispozitiv în această organizație, deci aceste politici nu ajung la niciunul.",
+    "allow_uninstall": "Oamenii pot elimina aplicația",
+    "help_allow_uninstall": "Oprit: oamenii de la aceste computere nu pot elimina NeoDesk. Nesetat permite asta.",
     "operator_n": "Contul {n}",
     "add_operator": "Adaugă un cont",
     "applied_by_both": "NeoDesk Desktop și NeoDesk Companion aplică {settings}, NeoDesk Desktop doar când este înregistrată și consola folosește HTTPS.",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "Cum intră o sesiune de terminal sau de fișiere pe un dispozitiv fără desktop: cu permisiunea contului din consolă sau cu parola dispozitivului. Nesetat folosește contul din consolă.",
     "shell_login_account": "Contul din consolă",
     "shell_login_device_password": "Parola dispozitivului",
-    "applied_by_headless": "NeoDesk pe serverele fără desktop aplică {settings}."
+    "applied_by_headless": "NeoDesk pe serverele fără desktop aplică {settings}.",
+    "applied_since": "NeoDesk Desktop aplică {settings} începând cu versiunea {desktop}, NeoDesk Companion începând cu versiunea {companion}. Versiunile mai vechi le ignoră.",
+    "stock_rustdesk": "Aplicațiile RustDesk de pe rustdesk.com nu citesc politica, deci un computer care folosește una nu respectă aceste setări."
   },
   "attestation": {
     "title": "Atestarea dispozitivului",
@@ -9320,7 +9330,8 @@
     "root_readonly": "Doar citire",
     "files_open_root": "Deschide {path}",
     "term_shell_missing": "Terminalul nu poate porni: shell-ul {shell} nu este instalat pe această mașină. Imaginea Docker a consolei nu îl include. Pentru a rula comenzi acolo, folosiți docker exec pe gazdă.",
-    "term_shell_ended": "Shell-ul s-a oprit imediat după pornire (cod {code}). Ieșirea din terminal poate arăta motivul."
+    "term_shell_ended": "Shell-ul s-a oprit imediat după pornire (cod {code}). Ieșirea din terminal poate arăta motivul.",
+    "files_super_admin_only": "Doar un super administrator poate deschide fișiere aici, deoarece aceste foldere conțin cheile și secretele serverului."
   },
   "download": {
     "title": "Descărcați NeoDesk",
@@ -10472,7 +10483,10 @@
     "controls": "Comenzi",
     "mute": "Oprește sunetul",
     "unmute": "Pornește sunetul",
+    "sound_off": "Sunet oprit",
     "stop_recording": "Oprește înregistrarea",
+    "recording": "Se înregistrează",
+    "input_blocked": "Intrare blocată",
     "exit_fullscreen": "Ieși din ecran complet",
     "connect_failed": "Nu s-a putut conecta: {reason}",
     "frame_rate": "Rată de cadre",
@@ -13204,5 +13218,13 @@
     "alert_checked": "Se verifică o dată pe zi și imediat după ce salvezi regula. Fiecare dispozitiv alertează o dată pentru fiecare dată.",
     "alert_no_fields": "Încă nu există câmpuri de dată pe care să le poți vedea.",
     "alert_fields_failed": "Câmpurile de dată nu au putut fi încărcate."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "Demo NeoDesk",
+    "banner_detail": "Încearcă orice: modificările rămân în acest browser și nimic nu este trimis nicăieri.",
+    "reset": "Resetează demo",
+    "get": "Obține NeoDesk",
+    "login_hint": "Aceasta este o demonstrație. Apasă Conectare, nu e nevoie de parolă. Nimic din ce schimbi nu părăsește browserul."
   }
 }

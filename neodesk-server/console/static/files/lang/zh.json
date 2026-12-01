@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "超出你范围而跳过的计算机：{count}。",
     "device_password_org_title": "设备密码",
     "device_password_org_desc": "服务器如何维护此组织中计算机的永久密码。文件夹或计算机自己的策略优先。",
-    "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)"
+    "strategy_perm_privacy_mode": "隐私模式 (遮蔽本地屏幕)",
+    "os_details": "完整系统信息"
   },
   "keys": {
     "title": "服务器密钥",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "已删除聊天消息",
     "action_chat_assigned": "已分配聊天会话",
     "action_chat_closed": "已结束聊天会话",
+    "action_chat_reopened": "已重新打开聊天会话",
     "action_chat_settings_changed": "已更改聊天设置",
     "action_chat_team_created": "聊天团队已创建",
     "action_chat_team_updated": "聊天团队已更改",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "访客会话已打开",
     "action_help_request_created": "求助请求已创建",
     "action_help_request_updated": "求助请求已更改",
+    "action_help_request_accepted": "求助请求已接受",
+    "action_help_request_resolved": "求助请求已解决",
     "action_invite_created": "邀请已创建",
     "action_invite_redeemed": "邀请已使用",
     "action_invite_revoked": "邀请已撤销",
@@ -3915,7 +3919,11 @@
     "server_error_log": "如果问题持续出现，管理员可以在服务器日志中查看详细信息。",
     "go_sign_in": "前往登录页面",
     "error_details": "错误详情",
-    "forbidden": "您没有访问此设备的权限。"
+    "forbidden": "您没有访问此设备的权限。",
+    "network": "无法连接到服务器。请检查网络连接后重试。",
+    "invalid_response": "服务器返回了控制台未预期的响应。",
+    "request_failed": "请求失败 (HTTP {status})",
+    "page_out_of_date": "此页面已过时。请重新加载后重试。"
   },
   "remote": {
     "title": "远程桌面",
@@ -7570,6 +7578,7 @@
     "allow_clipboard": "允许剪贴板同步",
     "allow_audio": "允许音频流",
     "allow_recording": "允许会话录制",
+    "allow_printing": "允许打印到操作员的打印机",
     "security_title": "安全策略",
     "security_desc": "为组织设备强制执行安全要求",
     "require_2fa": "无人值守访问需要2FA",
@@ -7606,8 +7615,8 @@
     "save_button": "保存策略",
     "no_changes": "没有任何更改。",
     "invalid_number": "{field}：请输入 {min} 到 {max} 之间的整数。",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} 不是 IP 地址或范围。每行写一个，例如 10.0.0.0/8。",
+    "invalid_relay": "{entry} 不是服务器地址。每行写一个主机名或地址，必要时带端口，例如 relay1.example.com:21117。",
     "discard_title": "放弃未保存的更改？",
     "discard_message": "对此组织策略的更改尚未保存。",
     "discard_confirm": "放弃更改",
@@ -7626,6 +7635,7 @@
     "help_clipboard": "复制的文本是否在两台计算机之间传递。",
     "help_audio": "会话期间操作员是否能听到设备的声音。",
     "help_recording": "会话是否可以录制。",
+    "help_printing": "操作员是否可以从设备打印到其自己电脑旁的打印机。只有 Windows 设备提供此功能。关闭文件传输不会关闭它。",
     "help_2fa": "对这些设备的无人值守访问需要第二步登录验证。",
     "help_password_min": "允许的最短设备密码，6 到 128 个字符。",
     "help_password_special": "设备密码必须包含 ! 或 # 之类的字符。",
@@ -7653,6 +7663,7 @@
     "set_for_org": "已为此组织设置",
     "no_rule_here": "此处无规则",
     "effect_device_next": "设备下次请求策略时获得此项。",
+    "effect_server_and_device": "服务器会在一分钟内将{server}应用于新连接。设备下次请求策略时获得{device}。",
     "org_hint_only": "策略只适用于此组织中的设备。",
     "outside_orgs": "不属于任何组织的设备不会获得策略。",
     "put_devices": "将设备放入此组织",
@@ -7665,12 +7676,9 @@
     "add_relay": "添加中继服务器",
     "add_range": "添加 IP 范围",
     "add_role": "添加角色",
-    "ip_ranges_not_applied": "目前还没有应用此项：服务器会存储这些范围，但不会据此检查连接。",
     "remove_rule": "删除规则",
     "filter": "筛选策略设置",
     "not_applied_yet": "NeoDesk Desktop 和 NeoDesk Companion 都还没有应用此分组。它会被保存，并交给请求它的设备。",
-    "sound_today": "如果现在就要关闭会话中的声音，请在“设备”下使用关闭了“声音”的访问规则，或在某人的控制台访问中关闭“声音”。",
-    "open_access_rules": "打开访问规则",
     "remove_group": "删除此分组的所有规则",
     "row_not_applied": "NeoDesk Desktop 和 NeoDesk Companion 都还没有应用此项。",
     "not_set_word": "未设置",
@@ -7678,9 +7686,9 @@
     "not_set_short": "未设置",
     "not_set_list": "未设置（不限制）",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "此组织中还没有设备，因此这些策略不会作用于任何设备。",
+    "allow_uninstall": "用户可以移除应用",
+    "help_allow_uninstall": "关：这些电脑上的用户无法移除 NeoDesk。未设置则允许。",
     "operator_n": "账号 {n}",
     "add_operator": "添加账号",
     "applied_by_both": "NeoDesk Desktop 和 NeoDesk Companion 会应用{settings}；NeoDesk Desktop 只有在已注册且控制台使用 HTTPS 时才会应用。",
@@ -7693,7 +7701,9 @@
     "help_shell_login": "无桌面设备上的终端或文件会话如何进入：凭控制台账户的权限，或凭设备密码。未设置则使用控制台账户。",
     "shell_login_account": "控制台账户",
     "shell_login_device_password": "设备密码",
-    "applied_by_headless": "无桌面服务器上的 NeoDesk 应用 {settings}。"
+    "applied_by_headless": "无桌面服务器上的 NeoDesk 应用 {settings}。",
+    "applied_since": "NeoDesk Desktop 从版本 {desktop} 起应用{settings}，NeoDesk Companion 从版本 {companion} 起应用。更早的版本会忽略它们。",
+    "stock_rustdesk": "rustdesk.com 的 RustDesk 应用不读取策略，因此运行此类应用的电脑不受这些设置约束。"
   },
   "attestation": {
     "title": "设备认证",
@@ -9314,7 +9324,8 @@
     "root_readonly": "只读",
     "files_open_root": "打开 {path}",
     "term_shell_missing": "终端无法启动：此机器未安装 shell {shell}。控制台的 Docker 镜像不包含它。要在其中运行命令，请在主机上使用 docker exec。",
-    "term_shell_ended": "shell 启动后立即结束（代码 {code}）。终端中的输出可能说明原因。"
+    "term_shell_ended": "shell 启动后立即结束（代码 {code}）。终端中的输出可能说明原因。",
+    "files_super_admin_only": "只有超级管理员可以在此打开文件，因为这些文件夹存放着服务器的密钥和机密。"
   },
   "download": {
     "title": "下载 NeoDesk",
@@ -10466,7 +10477,10 @@
     "controls": "控制",
     "mute": "静音",
     "unmute": "开启声音",
+    "sound_off": "声音已关闭",
     "stop_recording": "停止录制",
+    "recording": "正在录制",
+    "input_blocked": "输入已阻止",
     "exit_fullscreen": "退出全屏",
     "connect_failed": "无法连接：{reason}",
     "frame_rate": "帧率",
@@ -13198,5 +13212,13 @@
     "alert_checked": "每天检查一次，保存规则后也会立即检查。每台设备每个日期只提醒一次。",
     "alert_no_fields": "还没有你能看到的日期字段。",
     "alert_fields_failed": "无法加载日期字段。"
+  },
+  "demo": {
+    "label": "演示",
+    "banner": "NeoDesk 演示",
+    "banner_detail": "随意尝试：你的更改只保存在此浏览器中，不会发送到任何地方。",
+    "reset": "重置演示",
+    "get": "获取 NeoDesk",
+    "login_hint": "这是一个演示。点击登录即可，无需密码。你所做的任何更改都不会离开你的浏览器。"
   }
 }

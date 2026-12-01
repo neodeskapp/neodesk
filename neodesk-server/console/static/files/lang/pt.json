@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Computadores fora do seu âmbito excluídos: {count}.",
     "device_password_org_title": "Senhas dos dispositivos",
     "device_password_org_desc": "Como o servidor mantém as senhas permanentes dos computadores desta organização. A política própria de uma pasta ou computador prevalece.",
-    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)"
+    "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
+    "os_details": "Detalhes completos do sistema operativo"
   },
   "keys": {
     "title": "Chaves do servidor",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "Mensagem de chat excluída",
     "action_chat_assigned": "Conversa de chat atribuída",
     "action_chat_closed": "Conversa de chat encerrada",
+    "action_chat_reopened": "Conversa de chat reaberta",
     "action_chat_settings_changed": "Configurações do chat alteradas",
     "action_chat_team_created": "Equipe do chat criada",
     "action_chat_team_updated": "Equipe do chat alterada",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "Sessão de convidado iniciada",
     "action_help_request_created": "Pedido de ajuda criado",
     "action_help_request_updated": "Pedido de ajuda alterado",
+    "action_help_request_accepted": "Pedido de ajuda aceite",
+    "action_help_request_resolved": "Pedido de ajuda resolvido",
     "action_invite_created": "Convite criado",
     "action_invite_redeemed": "Convite utilizado",
     "action_invite_revoked": "Convite revogado",
@@ -3915,7 +3919,11 @@
     "server_error_log": "Se continuar acontecendo, um administrador encontra os detalhes no log do servidor.",
     "go_sign_in": "Ir para a página de entrada",
     "error_details": "Detalhes do erro",
-    "forbidden": "Não tem acesso a este dispositivo."
+    "forbidden": "Não tem acesso a este dispositivo.",
+    "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+    "invalid_response": "O servidor enviou uma resposta que a consola não esperava.",
+    "request_failed": "O pedido falhou (HTTP {status})",
+    "page_out_of_date": "Esta página está desatualizada. Recarregue-a e tente novamente."
   },
   "remote": {
     "title": "Ambiente de trabalho remoto",
@@ -7224,6 +7232,7 @@
     "allow_clipboard": "Permitir sincronização da área de transferência",
     "allow_audio": "Permitir transmissão de áudio",
     "allow_recording": "Permitir gravação de sessão",
+    "allow_printing": "Permitir imprimir na impressora do operador",
     "security_title": "Política de segurança",
     "security_desc": "Aplicar requisitos de segurança para dispositivos da organização",
     "require_2fa": "Exigir 2FA para acesso não assistido",
@@ -7260,8 +7269,8 @@
     "save_button": "Salvar políticas",
     "no_changes": "Nada mudou.",
     "invalid_number": "{field}: insira um número inteiro de {min} a {max}.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} não é um endereço IP nem um intervalo. Escreva um por linha, por exemplo 10.0.0.0/8.",
+    "invalid_relay": "{entry} não é um endereço de servidor. Escreva um por linha como nome de anfitrião ou endereço, com porta se for preciso, por exemplo relay1.example.com:21117.",
     "discard_title": "Descartar alterações não salvas?",
     "discard_message": "As alterações nas políticas desta organização ainda não foram salvas.",
     "discard_confirm": "Descartar alterações",
@@ -7280,6 +7289,7 @@
     "help_clipboard": "Se o texto copiado passa de um computador para o outro.",
     "help_audio": "Se o operador ouve o som do dispositivo durante uma sessão.",
     "help_recording": "Se uma sessão pode ser gravada.",
+    "help_printing": "Se o operador pode imprimir a partir do dispositivo numa impressora do seu próprio computador. Só os dispositivos Windows oferecem isto. Desligar a transferência de ficheiros não o desliga.",
     "help_2fa": "O acesso não assistido a estes dispositivos requer um segundo passo de início de sessão.",
     "help_password_min": "A palavra-passe de dispositivo mais curta permitida, de 6 a 128 caracteres.",
     "help_password_special": "As palavras-passe de dispositivo têm de conter um carácter como ! ou #.",
@@ -7307,6 +7317,7 @@
     "set_for_org": "Definido para esta organização",
     "no_rule_here": "Sem regra aqui",
     "effect_device_next": "Os dispositivos recebem isto da próxima vez que pedirem a política.",
+    "effect_server_and_device": "O servidor aplica {server} às novas conexões em até um minuto. Os dispositivos recebem {device} da próxima vez que pedirem a política.",
     "org_hint_only": "As políticas aplicam-se só aos dispositivos desta organização.",
     "outside_orgs": "Os dispositivos fora de qualquer organização não recebem nenhuma política.",
     "put_devices": "Colocar dispositivos nesta organização",
@@ -7319,12 +7330,9 @@
     "add_relay": "Adicionar um servidor de retransmissão",
     "add_range": "Adicionar um intervalo IP",
     "add_role": "Adicionar uma função",
-    "ip_ranges_not_applied": "Nada aplica isto ainda: o servidor guarda os intervalos mas não verifica as ligações com eles.",
     "remove_rule": "Remover a regra",
     "filter": "Filtrar definições de políticas",
     "not_applied_yet": "Nem o NeoDesk Desktop nem o NeoDesk Companion aplicam ainda este grupo. Fica guardado e é entregue aos dispositivos que o pedirem.",
-    "sound_today": "Para desligar o som nas sessões hoje, use uma regra de acesso com Som desligado em Dispositivos, ou desligue Som no acesso à consola de uma pessoa.",
-    "open_access_rules": "Abrir regras de acesso",
     "remove_group": "Remover todas as regras deste grupo",
     "row_not_applied": "Nem o NeoDesk Desktop nem o NeoDesk Companion aplicam isto ainda.",
     "not_set_word": "não definido",
@@ -7332,9 +7340,9 @@
     "not_set_short": "Não definido",
     "not_set_list": "Não definido (sem limite)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Ainda não há nenhum dispositivo nesta organização, por isso estas políticas não chegam a nenhum.",
+    "allow_uninstall": "As pessoas podem remover a app",
+    "help_allow_uninstall": "Desligado: as pessoas nestes computadores não podem remover o NeoDesk. Não definido permite-o.",
     "operator_n": "Conta {n}",
     "add_operator": "Adicionar uma conta",
     "applied_by_both": "O NeoDesk Desktop e o NeoDesk Companion aplicam {settings}, o NeoDesk Desktop só quando está registado e a consola usa HTTPS.",
@@ -7347,7 +7355,9 @@
     "help_shell_login": "Como uma sessão de terminal ou de arquivos entra em um dispositivo sem área de trabalho: com a permissão da conta do console ou com a senha do dispositivo. Não definido usa a conta do console.",
     "shell_login_account": "Conta do console",
     "shell_login_device_password": "Senha do dispositivo",
-    "applied_by_headless": "O NeoDesk em servidores sem área de trabalho aplica {settings}."
+    "applied_by_headless": "O NeoDesk em servidores sem área de trabalho aplica {settings}.",
+    "applied_since": "O NeoDesk Desktop aplica {settings} a partir da versão {desktop}, o NeoDesk Companion a partir da versão {companion}. As versões anteriores ignoram-nas.",
+    "stock_rustdesk": "As apps RustDesk de rustdesk.com não leem a política, por isso um computador que use uma não fica sujeito a estas definições."
   },
   "attestation": {
     "title": "Atestação de dispositivos",
@@ -9314,7 +9324,8 @@
     "root_readonly": "Só de leitura",
     "files_open_root": "Abrir {path}",
     "term_shell_missing": "O terminal não pode iniciar: o shell {shell} não está instalado nesta máquina. A imagem Docker da consola não o inclui. Para executar comandos ali, use docker exec no anfitrião.",
-    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo."
+    "term_shell_ended": "O shell terminou logo após iniciar (código {code}). A saída do terminal pode indicar o motivo.",
+    "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor."
   },
   "download": {
     "title": "Transferir o NeoDesk",
@@ -10466,7 +10477,10 @@
     "controls": "Controles",
     "mute": "Silenciar som",
     "unmute": "Ativar som",
+    "sound_off": "Som desligado",
     "stop_recording": "Parar gravação",
+    "recording": "A gravar",
+    "input_blocked": "Entrada bloqueada",
     "exit_fullscreen": "Sair da tela cheia",
     "connect_failed": "Não foi possível conectar: {reason}",
     "frame_rate": "Taxa de quadros",
@@ -13198,5 +13212,13 @@
     "alert_checked": "Verificada uma vez por dia e logo depois de salvar a regra. Cada dispositivo alerta uma vez por data.",
     "alert_no_fields": "Ainda não há campos de data que você possa ver.",
     "alert_fields_failed": "Não foi possível carregar os campos de data."
+  },
+  "demo": {
+    "label": "Demonstração",
+    "banner": "Demonstração do NeoDesk",
+    "banner_detail": "Experimente tudo: as suas alterações ficam neste navegador e nada é enviado para lado nenhum.",
+    "reset": "Repor demonstração",
+    "get": "Obter o NeoDesk",
+    "login_hint": "Isto é uma demonstração. Clique em Entrar, não é preciso palavra-passe. Nada do que alterar sai do seu navegador."
   }
 }

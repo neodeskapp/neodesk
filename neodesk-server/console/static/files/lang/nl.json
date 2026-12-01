@@ -919,7 +919,8 @@
     "device_password_bulk_outside": "Overgeslagen computers buiten uw bereik: {count}.",
     "device_password_org_title": "Apparaatwachtwoorden",
     "device_password_org_desc": "Hoe de server de vaste wachtwoorden van de computers van deze organisatie bijhoudt. Het eigen beleid van een map of computer gaat voor.",
-    "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)"
+    "strategy_perm_privacy_mode": "Privacymodus (lokaal scherm zwart maken)",
+    "os_details": "Volledige OS-gegevens"
   },
   "keys": {
     "title": "Serversleutels",
@@ -2428,6 +2429,7 @@
     "action_chat_message_deleted": "Chatbericht verwijderd",
     "action_chat_assigned": "Chatgesprek toegewezen",
     "action_chat_closed": "Chatgesprek afgesloten",
+    "action_chat_reopened": "Chatgesprek heropend",
     "action_chat_settings_changed": "Chatinstellingen gewijzigd",
     "action_chat_team_created": "Chatteam aangemaakt",
     "action_chat_team_updated": "Chatteam gewijzigd",
@@ -2472,6 +2474,8 @@
     "action_guest_session_opened": "Gastsessie gestart",
     "action_help_request_created": "Hulpverzoek aangemaakt",
     "action_help_request_updated": "Hulpverzoek gewijzigd",
+    "action_help_request_accepted": "Hulpverzoek aangenomen",
+    "action_help_request_resolved": "Hulpverzoek opgelost",
     "action_invite_created": "Uitnodiging aangemaakt",
     "action_invite_redeemed": "Uitnodiging gebruikt",
     "action_invite_revoked": "Uitnodiging ingetrokken",
@@ -3915,7 +3919,11 @@
     "server_error_log": "Blijft het gebeuren, dan vindt een beheerder de details in het serverlogboek.",
     "go_sign_in": "Naar de aanmeldpagina",
     "error_details": "Foutdetails",
-    "forbidden": "U hebt geen toegang tot dit apparaat."
+    "forbidden": "U hebt geen toegang tot dit apparaat.",
+    "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+    "invalid_response": "De server stuurde een antwoord dat de console niet verwachtte.",
+    "request_failed": "Verzoek mislukt (HTTP {status})",
+    "page_out_of_date": "Deze pagina is verouderd. Laad hem opnieuw en probeer het nog eens."
   },
   "remote": {
     "title": "Extern bureaublad",
@@ -7224,6 +7232,7 @@
     "allow_clipboard": "Klembord-synchronisatie toestaan",
     "allow_audio": "Audio-streaming toestaan",
     "allow_recording": "Sessieopname toestaan",
+    "allow_printing": "Afdrukken op de printer van de operator toestaan",
     "security_title": "Beveiligingsbeleid",
     "security_desc": "Beveiligingsvereisten afdwingen voor organisatieapparaten",
     "require_2fa": "2FA vereist voor onbegeleide toegang",
@@ -7260,8 +7269,8 @@
     "save_button": "Beleid opslaan",
     "no_changes": "Er is niets gewijzigd.",
     "invalid_number": "{field}: voer een geheel getal van {min} tot {max} in.",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} is geen IP-adres of bereik. Schrijf er één per regel, bijvoorbeeld 10.0.0.0/8.",
+    "invalid_relay": "{entry} is geen serveradres. Schrijf er één per regel als hostnaam of adres, zo nodig met poort, bijvoorbeeld relay1.example.com:21117.",
     "discard_title": "Niet-opgeslagen wijzigingen verwerpen?",
     "discard_message": "De wijzigingen in het beleid van deze organisatie zijn nog niet opgeslagen.",
     "discard_confirm": "Wijzigingen verwerpen",
@@ -7280,6 +7289,7 @@
     "help_clipboard": "Of gekopieerde tekst tussen de twee computers wordt doorgegeven.",
     "help_audio": "Of de operator tijdens een sessie het geluid van het apparaat hoort.",
     "help_recording": "Of een sessie mag worden opgenomen.",
+    "help_printing": "Of de operator vanaf het apparaat mag afdrukken op een printer bij zijn eigen computer. Alleen Windows-apparaten bieden dit. Bestandsoverdracht uitzetten zet dit niet uit.",
     "help_2fa": "Onbeheerde toegang tot deze apparaten vereist een tweede inlogstap.",
     "help_password_min": "Het kortste toegestane apparaatwachtwoord, van 6 tot 128 tekens.",
     "help_password_special": "Apparaatwachtwoorden moeten een teken als ! of # bevatten.",
@@ -7307,6 +7317,7 @@
     "set_for_org": "Ingesteld voor deze organisatie",
     "no_rule_here": "Hier geen regel",
     "effect_device_next": "Apparaten krijgen dit de volgende keer dat ze om hun beleid vragen.",
+    "effect_server_and_device": "De server past {server} binnen een minuut toe op nieuwe verbindingen. Apparaten krijgen {device} de volgende keer dat ze om hun beleid vragen.",
     "org_hint_only": "Beleid geldt alleen voor apparaten in deze organisatie.",
     "outside_orgs": "Apparaten buiten elke organisatie krijgen geen beleid.",
     "put_devices": "Apparaten in deze organisatie plaatsen",
@@ -7319,12 +7330,9 @@
     "add_relay": "Relayserver toevoegen",
     "add_range": "IP-bereik toevoegen",
     "add_role": "Rol toevoegen",
-    "ip_ranges_not_applied": "Nog niets past dit toe: de server slaat de bereiken op, maar controleert verbindingen er niet aan.",
     "remove_rule": "Regel verwijderen",
     "filter": "Beleidsinstellingen filteren",
     "not_applied_yet": "NeoDesk Desktop en NeoDesk Companion passen deze groep nog niet toe. Hij wordt opgeslagen en doorgegeven aan apparaten die erom vragen.",
-    "sound_today": "Om het geluid in sessies nu al uit te zetten, gebruikt u een toegangsregel met Geluid uit onder Apparaten, of zet u Geluid uit in iemands consoletoegang.",
-    "open_access_rules": "Toegangsregels openen",
     "remove_group": "Alle regels van deze groep verwijderen",
     "row_not_applied": "NeoDesk Desktop en NeoDesk Companion passen dit nog niet toe.",
     "not_set_word": "niet ingesteld",
@@ -7332,9 +7340,9 @@
     "not_set_short": "Niet ingesteld",
     "not_set_list": "Niet ingesteld (geen limiet)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "Er zit nog geen apparaat in deze organisatie, dus dit beleid bereikt er geen.",
+    "allow_uninstall": "Mensen kunnen de app verwijderen",
+    "help_allow_uninstall": "Uit: mensen op deze computers kunnen NeoDesk niet verwijderen. Niet ingesteld staat het toe.",
     "operator_n": "Account {n}",
     "add_operator": "Account toevoegen",
     "applied_by_both": "NeoDesk Desktop en NeoDesk Companion passen {settings} toe, NeoDesk Desktop alleen als hij is aangemeld en de console via HTTPS draait.",
@@ -7347,7 +7355,9 @@
     "help_shell_login": "Hoe een terminal- of bestandssessie op een apparaat zonder bureaublad binnenkomt: met de rechten van het consoleaccount of met het apparaatwachtwoord. Niet ingesteld gebruikt het consoleaccount.",
     "shell_login_account": "Consoleaccount",
     "shell_login_device_password": "Apparaatwachtwoord",
-    "applied_by_headless": "NeoDesk op servers zonder bureaublad past {settings} toe."
+    "applied_by_headless": "NeoDesk op servers zonder bureaublad past {settings} toe.",
+    "applied_since": "NeoDesk Desktop past {settings} toe vanaf versie {desktop}, NeoDesk Companion vanaf versie {companion}. Oudere versies negeren ze.",
+    "stock_rustdesk": "RustDesk-apps van rustdesk.com lezen het beleid niet, dus een computer met zo'n app houdt zich niet aan deze instellingen."
   },
   "attestation": {
     "title": "Apparaatattestatie",
@@ -9314,7 +9324,8 @@
     "root_readonly": "Alleen lezen",
     "files_open_root": "{path} openen",
     "term_shell_missing": "De terminal kan niet starten: de shell {shell} is niet geïnstalleerd op deze machine. De Docker-image van de console bevat hem niet. Gebruik docker exec op de host om daar opdrachten uit te voeren.",
-    "term_shell_ended": "De shell stopte direct na het starten (code {code}). De uitvoer in de terminal kan de reden tonen."
+    "term_shell_ended": "De shell stopte direct na het starten (code {code}). De uitvoer in de terminal kan de reden tonen.",
+    "files_super_admin_only": "Alleen een superbeheerder kan hier bestanden openen, omdat deze mappen de sleutels en geheimen van de server bevatten."
   },
   "download": {
     "title": "NeoDesk downloaden",
@@ -10466,7 +10477,10 @@
     "controls": "Bediening",
     "mute": "Geluid dempen",
     "unmute": "Geluid aan",
+    "sound_off": "Geluid uit",
     "stop_recording": "Opname stoppen",
+    "recording": "Opname loopt",
+    "input_blocked": "Invoer geblokkeerd",
     "exit_fullscreen": "Volledig scherm sluiten",
     "connect_failed": "Kan geen verbinding maken: {reason}",
     "frame_rate": "Framerate",
@@ -13198,5 +13212,13 @@
     "alert_checked": "Wordt één keer per dag gecontroleerd en direct nadat je de regel opslaat. Elk apparaat meldt één keer per datum.",
     "alert_no_fields": "Er zijn nog geen datumvelden die je kunt zien.",
     "alert_fields_failed": "De datumvelden konden niet worden geladen."
+  },
+  "demo": {
+    "label": "Demo",
+    "banner": "NeoDesk-demo",
+    "banner_detail": "Probeer alles uit: je wijzigingen blijven in deze browser en er wordt niets verstuurd.",
+    "reset": "Demo herstellen",
+    "get": "NeoDesk downloaden",
+    "login_hint": "Dit is een demo. Klik op Inloggen, een wachtwoord is niet nodig. Niets wat je wijzigt verlaat je browser."
   }
 }

@@ -89,7 +89,18 @@ const restoreTimeout = 30 * time.Minute
 func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 	upload, err := middleware.ParseUpload(r, middleware.UploadOptions{Field: "backup", MaxFileSize: maxUpload})
 	if err != nil {
-		h.d.WebUI.ServerError(w, r, err, 0)
+		// A file over the limit or in another field is the browser's
+		// mistake, not the server's: 400 with what to change
+		switch middleware.UploadErrorCode(err) {
+		case "":
+			h.d.WebUI.ServerError(w, r, err, 0)
+		case middleware.UploadFileTooLarge:
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "customfields.err_import_too_large", kit.Vars("count", maxUpload/(1024*1024))))
+		case middleware.UploadUnexpectedFile:
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "backup.no_file", nil))
+		default:
+			kit.Fail(w, r, http.StatusBadRequest, err.Error())
+		}
 		return
 	}
 	if upload.File == nil {

@@ -13,7 +13,7 @@
   server for nothing.
 -->
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import {
@@ -396,15 +396,36 @@
 	let alertMenuFor = $state<string | null>(null);
 	async function ack(a: Alert) {
 		acking = a.id;
+		let done = false;
 		try {
 			await acknowledgeAlert(a.id);
 			toast.success(t('automation.alert_acknowledged'));
 			await loadAlerts();
+			done = true;
 		} catch (err) {
 			toast.error(`${t('automation.ack_failed')} ${message(err)}`.trim());
 		} finally {
 			acking = null;
 		}
+		if (done) await focusAfterAck(a.id);
+	}
+
+	/**
+	 * The Acknowledge button is gone once the alert is acknowledged: the
+	 * keyboard stays in the list, on the next alert's Acknowledge, else on
+	 * the row's menu or its first button.
+	 */
+	async function focusAfterAck(id: string) {
+		await tick();
+		const rows = [...document.querySelectorAll<HTMLTableRowElement>('.alerts-table tbody tr[data-key]')];
+		const at = rows.findIndex((r) => r.dataset.key === id);
+		if (at < 0) return;
+		const next = rows.slice(at + 1).find((r) => r.querySelector('.ack-btn'));
+		const target =
+			next?.querySelector<HTMLElement>('.ack-btn') ??
+			rows[at]?.querySelector<HTMLElement>('td.actions button') ??
+			rows[at]?.querySelector<HTMLElement>('button');
+		target?.focus();
 	}
 
 	const openAlerts = $derived(alerts.filter((a) => !isAcknowledged(a)).length);
@@ -721,6 +742,7 @@
 		>{/if}{/snippet}
 {#snippet alertActionsCell(a: Alert)}{#if canEdit && !isAcknowledged(a)}<Button
 			size="sm"
+			class="ack-btn"
 			icon={ICONS.accept}
 			busy={acking === a.id}
 			onclick={() => void ack(a)}>{t('automation.acknowledge')}</Button
@@ -865,6 +887,7 @@
 							<ShareBar parts={alertShare} label={t('automation.alerts')} />
 						{/if}
 						<Table
+							class="alerts-table"
 							rows={alerts}
 							columns={alertColumns}
 							key={(a) => a.id}
@@ -1027,6 +1050,13 @@
 	}
 	.automation-page :global(td.col-time) {
 		white-space: nowrap;
+	}
+	/* A rule's or window's name and the text under it wrap in their column,
+	   also one long word, so the other columns stay on the screen */
+	.automation-page :global(tbody th.col-name) {
+		min-width: 16ch;
+		max-width: 48ch;
+		overflow-wrap: anywhere;
 	}
 	.automation-page :global(td.col-details) {
 		min-width: 20ch;

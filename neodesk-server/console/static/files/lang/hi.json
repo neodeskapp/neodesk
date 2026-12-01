@@ -925,7 +925,8 @@
     "device_password_bulk_outside": "आपके दायरे से बाहर छोड़े गए कंप्यूटर: {count}।",
     "device_password_org_title": "डिवाइस पासवर्ड",
     "device_password_org_desc": "सर्वर इस संगठन के कंप्यूटरों के स्थायी पासवर्ड कैसे बनाए रखता है। किसी फ़ोल्डर या कंप्यूटर की अपनी नीति को प्राथमिकता मिलती है।",
-    "strategy_perm_privacy_mode": "गोपनीयता मोड (स्थानीय स्क्रीन काली करें)"
+    "strategy_perm_privacy_mode": "गोपनीयता मोड (स्थानीय स्क्रीन काली करें)",
+    "os_details": "OS का पूरा विवरण"
   },
   "keys": {
     "title": "सर्वर कुंजी",
@@ -2434,6 +2435,7 @@
     "action_chat_message_deleted": "चैट संदेश हटाया गया",
     "action_chat_assigned": "चैट बातचीत सौंपी गई",
     "action_chat_closed": "चैट बातचीत बंद की गई",
+    "action_chat_reopened": "चैट बातचीत फिर से खोली गई",
     "action_chat_settings_changed": "चैट सेटिंग बदली गई",
     "action_chat_team_created": "चैट टीम बनाई गई",
     "action_chat_team_updated": "चैट टीम बदली गई",
@@ -2478,6 +2480,8 @@
     "action_guest_session_opened": "अतिथि सत्र खुला",
     "action_help_request_created": "सहायता अनुरोध बनाया गया",
     "action_help_request_updated": "सहायता अनुरोध बदला गया",
+    "action_help_request_accepted": "सहायता अनुरोध स्वीकार किया गया",
+    "action_help_request_resolved": "सहायता अनुरोध हल किया गया",
     "action_invite_created": "आमंत्रण बनाया गया",
     "action_invite_redeemed": "आमंत्रण का उपयोग किया गया",
     "action_invite_revoked": "आमंत्रण रद्द किया गया",
@@ -3921,7 +3925,11 @@
     "server_error_log": "अगर ऐसा बार-बार होता है, तो व्यवस्थापक सर्वर लॉग में विवरण देख सकता है।",
     "go_sign_in": "साइन-इन पेज पर जाएँ",
     "error_details": "त्रुटि का विवरण",
-    "forbidden": "आपके पास इस डिवाइस तक पहुँच नहीं है।"
+    "forbidden": "आपके पास इस डिवाइस तक पहुँच नहीं है।",
+    "network": "सर्वर तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
+    "invalid_response": "सर्वर ने ऐसा उत्तर भेजा जिसकी कंसोल को उम्मीद नहीं थी।",
+    "request_failed": "अनुरोध विफल रहा (HTTP {status})",
+    "page_out_of_date": "यह पेज पुराना हो गया है। इसे फिर से लोड करें और दोबारा कोशिश करें।"
   },
   "remote": {
     "title": "दूरवर्ती डेस्कटॉप",
@@ -7230,6 +7238,7 @@
     "allow_clipboard": "क्लिपबोर्ड सिंक की अनुमति दें",
     "allow_audio": "ऑडियो स्ट्रीमिंग की अनुमति दें",
     "allow_recording": "सत्र रिकॉर्डिंग की अनुमति दें",
+    "allow_printing": "ऑपरेटर के प्रिंटर पर प्रिंट करने की अनुमति दें",
     "security_title": "सुरक्षा नीति",
     "security_desc": "संगठन उपकरणों के लिए सुरक्षा आवश्यकताओं को लागू करें",
     "require_2fa": "बिना उपस्थिति वाली पहुंच के लिए 2FA की आवश्यकता है",
@@ -7266,8 +7275,8 @@
     "save_button": "नीतियाँ सहेजें",
     "no_changes": "कुछ नहीं बदला।",
     "invalid_number": "{field}: {min} से {max} तक की पूर्ण संख्या दर्ज करें।",
-    "invalid_ip_range": "{entry} is not an IP address or range. Write one per line, for example 10.0.0.0/8.",
-    "invalid_relay": "{entry} is not a server address. Write one per line as a host name or address, with a port if needed, for example relay1.example.com:21117.",
+    "invalid_ip_range": "{entry} कोई IP पता या रेंज नहीं है। हर पंक्ति में एक लिखें, जैसे 10.0.0.0/8।",
+    "invalid_relay": "{entry} कोई सर्वर पता नहीं है। हर पंक्ति में एक होस्ट नाम या पते के रूप में लिखें, ज़रूरत हो तो पोर्ट के साथ, जैसे relay1.example.com:21117।",
     "discard_title": "बिना सहेजे बदलाव छोड़ दें?",
     "discard_message": "इस संगठन की नीतियों में किए गए बदलाव अभी सहेजे नहीं गए हैं।",
     "discard_confirm": "बदलाव छोड़ें",
@@ -7286,6 +7295,7 @@
     "help_clipboard": "क्या कॉपी किया टेक्स्ट दोनों कंप्यूटरों के बीच जाता है।",
     "help_audio": "क्या सत्र के दौरान ऑपरेटर डिवाइस की आवाज़ सुनता है।",
     "help_recording": "क्या सत्र रिकॉर्ड किया जा सकता है।",
+    "help_printing": "क्या ऑपरेटर डिवाइस से अपने कंप्यूटर के पास वाले प्रिंटर पर प्रिंट कर सकता है। यह सिर्फ़ Windows डिवाइस देते हैं। फ़ाइल स्थानांतरण बंद करने से यह बंद नहीं होता।",
     "help_2fa": "इन डिवाइस तक बिना उपस्थिति वाली पहुंच के लिए दूसरा साइन-इन चरण चाहिए।",
     "help_password_min": "सबसे छोटा अनुमत डिवाइस पासवर्ड, 6 से 128 अक्षर।",
     "help_password_special": "डिवाइस पासवर्ड में ! या # जैसा कोई चिह्न होना चाहिए।",
@@ -7313,6 +7323,7 @@
     "set_for_org": "इस संगठन के लिए सेट",
     "no_rule_here": "यहाँ कोई नियम नहीं",
     "effect_device_next": "डिवाइस अगली बार अपनी नीति माँगने पर यह पाते हैं।",
+    "effect_server_and_device": "सर्वर एक मिनट के भीतर नए कनेक्शनों पर {server} लागू करता है। डिवाइस अगली बार अपनी नीति माँगने पर {device} पाते हैं।",
     "org_hint_only": "नीतियाँ केवल इस संगठन के डिवाइस पर लागू होती हैं।",
     "outside_orgs": "किसी संगठन से बाहर के डिवाइस को कोई नीति नहीं मिलती।",
     "put_devices": "इस संगठन में डिवाइस डालें",
@@ -7325,12 +7336,9 @@
     "add_relay": "रिले सर्वर जोड़ें",
     "add_range": "IP रेंज जोड़ें",
     "add_role": "भूमिका जोड़ें",
-    "ip_ranges_not_applied": "अभी इसे कुछ लागू नहीं करता: सर्वर रेंज सहेजता है पर कनेक्शन को उनसे नहीं जाँचता।",
     "remove_rule": "नियम हटाएँ",
     "filter": "नीति सेटिंग्स फ़िल्टर करें",
     "not_applied_yet": "अभी न NeoDesk Desktop और न NeoDesk Companion यह समूह लागू करता है। यह सहेजा जाता है और माँगने वाले डिवाइस को दिया जाता है।",
-    "sound_today": "आज ही सत्रों में आवाज़ बंद करने के लिए, उपकरण के नीचे ध्वनि बंद वाला एक्सेस नियम इस्तेमाल करें, या किसी व्यक्ति के कंसोल एक्सेस में ध्वनि बंद करें।",
-    "open_access_rules": "एक्सेस नियम खोलें",
     "remove_group": "इस समूह के सभी नियम हटाएँ",
     "row_not_applied": "अभी न NeoDesk Desktop और न NeoDesk Companion इसे लागू करता है।",
     "not_set_word": "सेट नहीं",
@@ -7338,9 +7346,9 @@
     "not_set_short": "सेट नहीं",
     "not_set_list": "सेट नहीं (कोई सीमा नहीं)",
     "server_value_short": "Server value",
-    "devices_none": "No device is in this organization yet, so these policies reach none.",
-    "allow_uninstall": "People can remove the app",
-    "help_allow_uninstall": "Off: people at these computers cannot remove NeoDesk. Not set allows it.",
+    "devices_none": "इस संगठन में अभी कोई डिवाइस नहीं है, इसलिए ये नीतियाँ किसी तक नहीं पहुँचतीं।",
+    "allow_uninstall": "लोग ऐप हटा सकते हैं",
+    "help_allow_uninstall": "बंद: इन कंप्यूटरों पर लोग NeoDesk नहीं हटा सकते। सेट नहीं होने पर इसकी अनुमति है।",
     "operator_n": "खाता {n}",
     "add_operator": "खाता जोड़ें",
     "applied_by_both": "NeoDesk Desktop और NeoDesk Companion {settings} लागू करते हैं, NeoDesk Desktop सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
@@ -7353,7 +7361,9 @@
     "help_shell_login": "बिना डेस्कटॉप वाले डिवाइस पर टर्मिनल या फ़ाइल सत्र कैसे प्रवेश करता है: कंसोल खाते की अनुमति से या डिवाइस पासवर्ड से। सेट न होने पर कंसोल खाता उपयोग होता है।",
     "shell_login_account": "कंसोल खाता",
     "shell_login_device_password": "डिवाइस पासवर्ड",
-    "applied_by_headless": "बिना डेस्कटॉप वाले सर्वर पर NeoDesk {settings} लागू करता है।"
+    "applied_by_headless": "बिना डेस्कटॉप वाले सर्वर पर NeoDesk {settings} लागू करता है।",
+    "applied_since": "NeoDesk Desktop संस्करण {desktop} से और NeoDesk Companion संस्करण {companion} से {settings} लागू करता है। पुराने संस्करण इन्हें अनदेखा करते हैं।",
+    "stock_rustdesk": "rustdesk.com के RustDesk ऐप नीति नहीं पढ़ते, इसलिए ऐसा ऐप चलाने वाला कंप्यूटर इन सेटिंग्स से बँधा नहीं होता।"
   },
   "attestation": {
     "title": "डिवाइस सत्यापन",
@@ -9320,7 +9330,8 @@
     "root_readonly": "केवल पढ़ने के लिए",
     "files_open_root": "{path} खोलें",
     "term_shell_missing": "टर्मिनल शुरू नहीं हो सकता: शेल {shell} इस मशीन पर इंस्टॉल नहीं है। कंसोल की Docker इमेज में यह शामिल नहीं है। वहाँ कमांड चलाने के लिए होस्ट पर docker exec का उपयोग करें।",
-    "term_shell_ended": "शेल शुरू होते ही बंद हो गया (कोड {code})। टर्मिनल का आउटपुट कारण बता सकता है।"
+    "term_shell_ended": "शेल शुरू होते ही बंद हो गया (कोड {code})। टर्मिनल का आउटपुट कारण बता सकता है।",
+    "files_super_admin_only": "यहाँ फ़ाइलें केवल सुपर व्यवस्थापक खोल सकता है, क्योंकि इन फ़ोल्डरों में सर्वर की कुंजियाँ और गुप्त जानकारी है।"
   },
   "download": {
     "title": "NeoDesk डाउनलोड करें",
@@ -10472,7 +10483,10 @@
     "controls": "नियंत्रण",
     "mute": "आवाज़ बंद करें",
     "unmute": "आवाज़ चालू करें",
+    "sound_off": "ध्वनि बंद",
     "stop_recording": "रिकॉर्डिंग रोकें",
+    "recording": "रिकॉर्डिंग जारी",
+    "input_blocked": "इनपुट अवरुद्ध",
     "exit_fullscreen": "फ़ुल स्क्रीन से बाहर निकलें",
     "connect_failed": "कनेक्ट नहीं हो सका: {reason}",
     "frame_rate": "फ़्रेम दर",
@@ -13204,5 +13218,13 @@
     "alert_checked": "दिन में एक बार और नियम सहेजने के ठीक बाद जाँचा जाता है। हर डिवाइस हर तारीख के लिए एक बार अलर्ट देता है।",
     "alert_no_fields": "अभी कोई ऐसा तारीख फ़ील्ड नहीं है जिसे आप देख सकें।",
     "alert_fields_failed": "तारीख फ़ील्ड लोड नहीं हो सके।"
+  },
+  "demo": {
+    "label": "डेमो",
+    "banner": "NeoDesk डेमो",
+    "banner_detail": "कुछ भी आज़माएँ: आपके बदलाव इसी ब्राउज़र में रहते हैं और कुछ भी कहीं नहीं भेजा जाता।",
+    "reset": "डेमो रीसेट करें",
+    "get": "NeoDesk पाएँ",
+    "login_hint": "यह एक डेमो है। साइन इन करें पर क्लिक करें, पासवर्ड की ज़रूरत नहीं है। आप जो भी बदलते हैं, वह आपके ब्राउज़र से बाहर नहीं जाता।"
   }
 }
