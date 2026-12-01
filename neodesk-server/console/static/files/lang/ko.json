@@ -2473,6 +2473,8 @@
     "action_guest_session_opened": "게스트 세션 시작됨",
     "action_help_request_created": "도움 요청 생성됨",
     "action_help_request_updated": "도움 요청 변경됨",
+    "action_help_request_accepted": "도움 요청 수락됨",
+    "action_help_request_resolved": "도움 요청 해결됨",
     "action_invite_created": "초대 생성됨",
     "action_invite_redeemed": "초대 사용됨",
     "action_invite_revoked": "초대 취소됨",

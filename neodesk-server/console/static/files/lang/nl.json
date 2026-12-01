@@ -2473,6 +2473,8 @@
     "action_guest_session_opened": "Gastsessie gestart",
     "action_help_request_created": "Hulpverzoek aangemaakt",
     "action_help_request_updated": "Hulpverzoek gewijzigd",
+    "action_help_request_accepted": "Hulpverzoek aangenomen",
+    "action_help_request_resolved": "Hulpverzoek opgelost",
     "action_invite_created": "Uitnodiging aangemaakt",
     "action_invite_redeemed": "Uitnodiging gebruikt",
     "action_invite_revoked": "Uitnodiging ingetrokken",

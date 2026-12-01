@@ -2479,6 +2479,8 @@
     "action_guest_session_opened": "Đã mở phiên khách",
     "action_help_request_created": "Đã tạo yêu cầu trợ giúp",
     "action_help_request_updated": "Đã thay đổi yêu cầu trợ giúp",
+    "action_help_request_accepted": "Đã nhận yêu cầu trợ giúp",
+    "action_help_request_resolved": "Đã giải quyết yêu cầu trợ giúp",
     "action_invite_created": "Đã tạo lời mời",
     "action_invite_redeemed": "Đã dùng lời mời",
     "action_invite_revoked": "Đã thu hồi lời mời",
