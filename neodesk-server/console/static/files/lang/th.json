@@ -7331,7 +7331,7 @@
     "help_block_p2p": "การเชื่อมต่อกับอุปกรณ์เหล่านี้ไม่เคยวิ่งตรงระหว่างคอมพิวเตอร์สองเครื่อง แต่ผ่านเซิร์ฟเวอร์รีเลย์เท่านั้น",
     "help_relays": "การเชื่อมต่อกับอุปกรณ์เหล่านี้ใช้รีเลย์ของเซิร์ฟเวอร์หากอยู่ในรายการนี้ มิฉะนั้นใช้รายการแรกที่นี่ เช่น relay1.example.com:21117",
     "help_ip_ranges": "ที่อยู่ IP หรือช่วง หนึ่งรายการต่อแถว เช่น 192.168.1.0/24",
-    "help_auto_update": "NeoDesk Desktop และ NeoDesk Companion ที่ติดตั้งบน Windows ติดตั้งอัปเดตเอง",
+    "help_auto_update": "NeoDesk Desktop และ NeoDesk Companion ที่ติดตั้งบน Windows และ macOS ติดตั้งอัปเดตเอง",
     "switch_on": "เปิด",
     "switch_off": "ปิด",
     "no_rule_word": "ไม่มีกฎ",

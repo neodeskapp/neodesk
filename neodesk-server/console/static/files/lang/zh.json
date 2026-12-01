@@ -7671,7 +7671,7 @@
     "help_block_p2p": "与这些设备的连接从不在两台计算机之间直接建立，只通过中继服务器。",
     "help_relays": "与这些设备的连接在服务器的中继位于此列表中时使用它，否则使用此处的第一个。例如 relay1.example.com:21117。",
     "help_ip_ranges": "IP 地址或范围，每行一个，例如 192.168.1.0/24。",
-    "help_auto_update": "NeoDesk Desktop 和 Windows 上已安装的 NeoDesk Companion 会自行安装更新。",
+    "help_auto_update": "NeoDesk Desktop 和 Windows 及 macOS 上已安装的 NeoDesk Companion 会自行安装更新。",
     "switch_on": "开启",
     "switch_off": "关闭",
     "no_rule_word": "无规则",
