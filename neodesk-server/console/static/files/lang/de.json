@@ -4995,7 +4995,7 @@
     "no_commands": "Keine Befehle gesendet",
     "id_payload_required": "Gib eine Geräte-ID und einen Befehl ein.",
     "no_commands_sent": "Noch keine Befehle gesendet",
-    "page_description": "Alarmregeln lösen einen Alarm aus, wenn ein Gerät eine CPU-, Speicher- oder Festplattenauslastung über einem von dir gesetzten Grenzwert meldet. Remote-Befehle laufen auf dem Gerät, sobald sich sein Agent das nächste Mal beim Server meldet.",
+    "page_description": "Alarmregeln lösen einen Alarm aus, wenn ein Gerät eine CPU-, Speicher- oder Festplattenauslastung über einem von dir gesetzten Grenzwert meldet, länger als erlaubt offline oder im Leerlauf ist oder eines seiner Datumsfelder in die von dir gesetzte Zahl von Tagen rückt. Remote-Befehle laufen auf dem Gerät, sobald sich sein Agent das nächste Mal beim Server meldet.",
     "rules_note": "Eine Regel löst einen Alarm aus, sobald ein Gerät einen Wert jenseits des Grenzwerts meldet, höchstens einmal alle 5 Minuten pro Gerät.",
     "alerts_note": "Alarme deiner Regeln und die Sicherheitswarnungen zu neuen Geräten, Beitrittsanfragen und wiederholt fehlgeschlagenen Anmeldungen, die neuesten zuerst. Bestätige einen Alarm, sobald sich jemand darum gekümmert hat.",
     "commands_note": "Ein Befehl wartet auf dem Server, bis sich der Agent des Geräts meldet, und läuft dann auf dem Gerät. Das Ergebnis erscheint hier, sobald der Agent es zurückmeldet.",

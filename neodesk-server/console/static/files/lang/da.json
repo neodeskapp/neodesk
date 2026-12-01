@@ -5001,7 +5001,7 @@
     "no_commands": "Ingen kommandoer sendt",
     "id_payload_required": "Enheds-id og nyttelast er påkrævet",
     "no_commands_sent": "Ingen kommandoer er blevet sendt endnu",
-    "page_description": "Advarselsregler opretter en advarsel, når en enhed melder CPU-, hukommelses- eller diskforbrug over en grænse, du fastsætter. Fjernkommandoer kører på enheden, næste gang dens agent melder sig hos serveren.",
+    "page_description": "Advarselsregler opretter en advarsel, når en enhed melder CPU-, hukommelses- eller diskforbrug over en grænse, du fastsætter, er offline eller inaktiv længere end du tillader, eller når et af dens datofelter er inden for det antal dage, du angiver. Fjernkommandoer kører på enheden, næste gang dens agent melder sig hos serveren.",
     "rules_note": "En regel opretter en advarsel, hver gang en enhed melder en værdi over grænsen, højst én gang hvert 5. minut pr. enhed.",
     "alerts_note": "Advarsler fra dine regler og sikkerhedsadvarslerne om nye enheder, anmodninger om tilslutning og gentagne mislykkede logins, nyeste først. Bekræft en advarsel, når nogen har set på den.",
     "commands_note": "En kommando venter på serveren, indtil enhedens agent melder sig, og kører derefter på enheden. Resultatet vises her, når agenten sender det.",

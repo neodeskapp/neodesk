@@ -70,3 +70,21 @@ func TestOpenVisibilitySaysListsHideTheirDevices(t *testing.T) {
 		t.Errorf("settings.general.scope_open_desc is %q", text)
 	}
 }
+
+// The automation page's description names every kind of alert rule: use
+// past a limit, offline or idle too long, and a date field that comes
+// close, in English and German (sweep).
+func TestAutomationDescriptionNamesEveryKindOfRule(t *testing.T) {
+	all := languageTexts(t)
+	for lang, words := range map[string][]string{
+		"en": {"CPU", "offline", "idle", "date field"},
+		"de": {"CPU", "offline", "Leerlauf", "Datumsfeld"},
+	} {
+		text := all[lang]["automation.page_description"]
+		for _, word := range words {
+			if !strings.Contains(text, word) {
+				t.Errorf("%s automation.page_description: %q, want it to name %q", lang, text, word)
+			}
+		}
+	}
+}

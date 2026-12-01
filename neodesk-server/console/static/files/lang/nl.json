@@ -4995,7 +4995,7 @@
     "no_commands": "Geen commando's verzonden",
     "id_payload_required": "Vul een apparaat-ID en een opdracht in.",
     "no_commands_sent": "Nog geen commando's verzonden",
-    "page_description": "Waarschuwingsregels maken een waarschuwing wanneer een apparaat CPU-, geheugen- of schijfgebruik boven een door u ingestelde grens meldt. Opdrachten op afstand worden op het apparaat uitgevoerd zodra de agent zich weer bij de server meldt.",
+    "page_description": "Waarschuwingsregels maken een waarschuwing wanneer een apparaat CPU-, geheugen- of schijfgebruik boven een door u ingestelde grens meldt, langer offline of inactief is dan u toestaat, of wanneer een van zijn datumvelden binnen het door u ingestelde aantal dagen komt. Opdrachten op afstand worden op het apparaat uitgevoerd zodra de agent zich weer bij de server meldt.",
     "rules_note": "Een regel maakt een waarschuwing telkens wanneer een apparaat een waarde voorbij de grens meldt, hooguit eens per 5 minuten per apparaat.",
     "alerts_note": "Waarschuwingen van uw regels en de beveiligingswaarschuwingen over nieuwe apparaten, deelnameverzoeken en herhaalde mislukte aanmeldingen, nieuwste eerst. Bevestig een waarschuwing zodra iemand ernaar heeft gekeken.",
     "commands_note": "Een opdracht wacht op de server tot de agent van het apparaat zich meldt en wordt dan op het apparaat uitgevoerd. Het resultaat verschijnt hier zodra de agent het terugstuurt.",

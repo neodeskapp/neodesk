@@ -5001,7 +5001,7 @@
     "no_commands": "Inga kommandon skickade",
     "id_payload_required": "Enhets-ID och nyttolast krävs",
     "no_commands_sent": "Inga kommandon har skickats ännu",
-    "page_description": "Larmregler skapar ett larm när en enhet rapporterar CPU-, minnes- eller diskanvändning över en gräns du anger. Fjärrkommandon körs på enheten nästa gång dess agent hör av sig till servern.",
+    "page_description": "Larmregler skapar ett larm när en enhet rapporterar CPU-, minnes- eller diskanvändning över en gräns du anger, är offline eller inaktiv längre än du tillåter, eller när ett av dess datumfält kommer inom det antal dagar du anger. Fjärrkommandon körs på enheten nästa gång dess agent hör av sig till servern.",
     "rules_note": "En regel skapar ett larm varje gång en enhet rapporterar ett värde över gränsen, högst en gång var 5:e minut per enhet.",
     "alerts_note": "Larm från dina regler och säkerhetslarmen om nya enheter, anslutningsförfrågningar och upprepade misslyckade inloggningar, nyaste först. Kvittera ett larm när någon har tittat på det.",
     "commands_note": "Ett kommando väntar på servern tills enhetens agent hör av sig och körs sedan på enheten. Resultatet visas här när agenten skickar det.",
