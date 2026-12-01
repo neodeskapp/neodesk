@@ -881,11 +881,20 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	runsURL := base + "/runs?event=workflow_dispatch&per_page=20"
 	deadline := s.opts.Now().Add(s.buildTimeout())
 	var run any
+	failures := 0
 	for s.opts.Now().Before(deadline) {
 		data, err := s.githubJSON(ctx, runsURL)
 		if err != nil {
-			return BuildResult{}, err
+			if failures++; failures >= pollFailures || !transientGithubError(ctx, err) {
+				return BuildResult{}, err
+			}
+			s.opts.Logger.Warn("[clientBuilderService] GitHub did not answer the run list, trying again:", err.Error())
+			if err := s.opts.Sleep(ctx, 10*time.Second); err != nil {
+				return BuildResult{}, err
+			}
+			continue
 		}
+		failures = 0
 		runs, _ := prop(data, "workflow_runs").([]any)
 		want := strings.ToLower(jsString(clientCommit))
 		for _, candidate := range runs {
@@ -907,10 +916,21 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	}
 	runID := jsString(prop(run, "id"))
 	runState := run
+	failures = 0
 	for s.opts.Now().Before(deadline) {
-		if runState, err = s.githubJSON(ctx, "https://api.github.com/repos/"+repo+"/actions/runs/"+runID); err != nil {
-			return BuildResult{}, err
+		state, err := s.githubJSON(ctx, "https://api.github.com/repos/"+repo+"/actions/runs/"+runID)
+		if err != nil {
+			if failures++; failures >= pollFailures || !transientGithubError(ctx, err) {
+				return BuildResult{}, err
+			}
+			s.opts.Logger.Warn("[clientBuilderService] GitHub did not answer the run's state, trying again:", err.Error())
+			if err := s.opts.Sleep(ctx, 10*time.Second); err != nil {
+				return BuildResult{}, err
+			}
+			continue
 		}
+		failures = 0
+		runState = state
 		if prop(runState, "status") == "completed" {
 			break
 		}
@@ -1067,3 +1087,27 @@ func isoNow(s *Service) string { return isoTimeOf(s.opts.Now()) }
 
 // isoTimeOf is Date.toISOString.
 func isoTimeOf(t time.Time) string { return store.ISOTime(t) }
+
+// pollFailures is how many polls of GitHub in a row may fail before a
+// build gives up: a run takes half an hour, and a moment without network
+// or a server error at GitHub is not the end of it.
+const pollFailures = 6
+
+// transientGithubError reports a failed poll worth another try: no
+// answer at all (a dropped connection, EOF), a timeout, or GitHub's own
+// server error or rate limit. A refusal (401, 403, 404) or an answer that
+// is no JSON ends the build at once, as does a cancelled build.
+func transientGithubError(ctx context.Context, err error) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	var coded *CodedError
+	if errors.As(err, &coded) {
+		return coded.StatusCode >= 500 || coded.StatusCode == http.StatusTooManyRequests
+	}
+	var code codeError
+	if errors.As(err, &code) {
+		return code == "github_request_timeout" || code == "aborted"
+	}
+	return true
+}
