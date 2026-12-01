@@ -10,10 +10,14 @@ import (
 )
 
 // publicPaths are the pages that work without a session; the boot script
-// starts no bootstrap request on them. "/remote" covers the remote client:
-// its viewer opens for guest links too and gets its data elsewhere, and
-// its dashboard asks for the bootstrap itself.
-var publicPaths = []any{"/login", "/portal", "/d", "/remote"}
+// starts no bootstrap request on them, which a visitor who is not signed
+// in would see fail with 401. "/remote" covers the remote client: its
+// viewer opens for guest links too and gets its data elsewhere, and its
+// dashboard asks for the bootstrap itself. The pages of the links people
+// get by mail or from a support person (set a password, confirm an email
+// address, join an organization, add a computer, quick support) need no
+// session either.
+var publicPaths = []any{"/login", "/portal", "/d", "/remote", "/set-password", "/confirm-email", "/invite", "/join", "/s"}
 
 // publicBoot is what the boot script and the bootstrap share and anyone
 // may know: the request language and its direction, the theme mode and

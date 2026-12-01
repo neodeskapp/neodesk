@@ -392,7 +392,7 @@ func TestBootScriptAnswer(t *testing.T) {
 			boot.Header.Get("Cache-Control") != "no-store" || boot.Header.Get("ETag") == "" {
 			t.Errorf("boot script: %d %v", boot.Status, boot.Header)
 		}
-		for _, part := range []string{`{"lang":"ar","dir":"rtl","themeMode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote"]});` + "\n"} {
+		for _, part := range []string{`{"lang":"ar","dir":"rtl","themeMode":"system","palettes":{"light":{`, `"brandingRevision":"0","poweredBy":false,"stringsUrl":"/api/console/strings/ar?v=`, `"publicPaths":["/login","/portal","/d","/remote","/set-password","/confirm-email","/invite","/join","/s"]});` + "\n"} {
 			if !strings.Contains(boot.Body, part) {
 				t.Errorf("boot script lacks %s:\n%s", part, tailOf(boot.Body))
 			}
