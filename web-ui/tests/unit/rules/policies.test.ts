@@ -15,7 +15,7 @@ import {
 	whoApplies,
 	writesFor
 } from '../../../src/lib/rules/policies.ts';
-import { appliesWords } from '../../../src/lib/rules/policy-words.ts';
+import { appliesWords, clientWords } from '../../../src/lib/rules/policy-words.ts';
 
 /** A resolved answer as the server gives it: every group, every field, nothing stored */
 function resolved(stored: Record<string, Record<string, unknown>> = {}): ResolvedPolicies {
@@ -79,7 +79,8 @@ describe('values from the policies in force', () => {
 			'features.allow_file_transfer',
 			'features.allow_clipboard',
 			'features.allow_audio',
-			'features.allow_recording'
+			'features.allow_recording',
+			'features.allow_printing'
 		]);
 		expect(groupFields('update')).toEqual(['update.auto_update', 'update.channel']);
 	});
@@ -214,9 +215,32 @@ describe('list entries (BUGS L395)', () => {
 });
 
 describe('which app applies which setting (neodesk-client#28, #39)', () => {
+	const FEATURES = [
+		'allow_audio',
+		'allow_clipboard',
+		'allow_file_transfer',
+		'allow_printing',
+		'allow_recording'
+	];
+
 	/** The answer as this server gives it: NeoDesk Desktop and NeoDesk Companion each apply some settings */
 	function applying(): ResolvedPolicies {
 		const r = resolved();
+		r.features = {
+			...r.features!,
+			device_app_applies: true,
+			desktop_app_applies: FEATURES,
+			receiver_applies: FEATURES,
+			headless_applies: ['allow_file_transfer']
+		};
+		r.network = {
+			...r.network!,
+			applied_by: 'server_and_device',
+			timing: 'server_minute_and_device_next_check',
+			desktop_app_applies: ['ip_allowlist'],
+			receiver_applies: ['ip_allowlist'],
+			server_applies: ['allowed_relay_servers', 'block_direct_p2p']
+		};
 		r.connection = { ...r.connection!, desktop_app_applies: ['mode'], receiver_applies: ['mode'] };
 		r.security = {
 			...r.security!,
@@ -224,18 +248,18 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			receiver_applies: ['allow_uninstall', 'allowed_operators'],
 			headless_applies: ['allow_shell', 'shell_login']
 		};
-		r.features = { ...r.features!, headless_applies: ['allow_file_transfer'] };
 		return r;
 	}
 
-	test('settings split by app, in page order; the server applies the network group', () => {
+	test('settings split by app, in page order; the server applies the routes of the network group, the apps its IP ranges', () => {
 		const r = applying();
 		expect(whoApplies('connection', r)).toEqual({
 			both: ['connection.mode'],
 			desktop: [],
 			companion: [],
 			headless: [],
-			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper']
+			none: ['connection.max_session_duration', 'connection.idle_lock_timeout', 'connection.wallpaper'],
+			server: []
 		});
 		expect(whoApplies('security', r)).toEqual({
 			both: ['security.allowed_operators'],
@@ -247,12 +271,31 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 				'security.password_min_length',
 				'security.password_require_special',
 				'security.password_max_age_days'
-			]
+			],
+			server: []
 		});
-		expect(whoApplies('features', r)?.none).toHaveLength(3);
+		expect(whoApplies('features', r)?.both).toEqual([
+			'features.allow_file_transfer',
+			'features.allow_clipboard',
+			'features.allow_audio',
+			'features.allow_recording',
+			'features.allow_printing'
+		]);
+		expect(whoApplies('features', r)?.none).toEqual([]);
 		expect(whoApplies('features', r)?.headless).toEqual(['features.allow_file_transfer']);
-		expect(whoApplies('network', r)).toBeNull();
+		expect(whoApplies('network', r)).toEqual({
+			both: ['network.ip_allowlist'],
+			desktop: [],
+			companion: [],
+			headless: [],
+			none: [],
+			server: ['network.block_direct_p2p', 'network.allowed_relay_servers']
+		});
 		expect(whoApplies('connection', null)).toBeNull();
+	});
+
+	test('a server from before server_applies: a network group the server applies has no app notice', () => {
+		expect(whoApplies('network', resolved())).toBeNull();
 	});
 
 	test('a server that only says device_app_applies: the desktop app applies the whole group', () => {
@@ -263,7 +306,8 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			desktop: ['update.auto_update', 'update.channel'],
 			companion: [],
 			headless: [],
-			none: []
+			none: [],
+			server: []
 		});
 	});
 
@@ -279,13 +323,33 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 		);
 		expect(appliesWords(whoApplies('features', r)!)).toBe(
-			'NeoDesk on servers without a desktop applies policies.allow_file_transfer. ' +
-				"The other settings here aren't applied by any app yet."
+			'NeoDesk Desktop and NeoDesk Companion apply policies.allow_file_transfer, policies.allow_clipboard, policies.allow_audio, policies.allow_recording, and policies.allow_printing, ' +
+				"NeoDesk Desktop only when it's enrolled and the console is on HTTPS. " +
+				'NeoDesk on servers without a desktop applies policies.allow_file_transfer.'
+		);
+		expect(appliesWords(whoApplies('network', r)!)).toBe(
+			"NeoDesk Desktop and NeoDesk Companion apply policies.ip_allowlist, NeoDesk Desktop only when it's enrolled and the console is on HTTPS."
 		);
 		expect(
 			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], companion: [], none: [] })
 		).toBe(
 			"Only NeoDesk Desktop applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
 		);
+	});
+
+	test('which apps apply a group: from which version for the settings they were late to; RustDesk apps none', () => {
+		const r = applying();
+		const stock =
+			"RustDesk apps from rustdesk.com don't read the policy, so a computer running one isn't held to these settings.";
+		expect(clientWords(whoApplies('connection', r)!)).toBe(stock);
+		expect(clientWords(whoApplies('features', r)!)).toBe(
+			'NeoDesk Desktop applies policies.allow_file_transfer, policies.allow_clipboard, policies.allow_audio, policies.allow_recording, and policies.allow_printing from version 1.6.0-rc.2 on, NeoDesk Companion from version 0.0.15 on. Older versions ignore them. ' +
+				stock
+		);
+		expect(clientWords(whoApplies('network', r)!)).toBe(
+			'NeoDesk Desktop applies policies.ip_allowlist from version 1.6.0-rc.2 on, NeoDesk Companion from version 0.0.15 on. Older versions ignore them. ' +
+				stock
+		);
+		expect(clientWords(whoApplies('update', r)!)).toBe('');
 	});
 });
