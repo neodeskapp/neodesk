@@ -70,7 +70,7 @@ async function tabTo(page: Page, target: Locator, max = 250): Promise<void> {
 
 const group = (page: Page, name: string) => page.locator(`#pol-${name}`);
 
-/** Before: no rule, the notice that says which apps apply Session approval, none on Network */
+/** Before: no rule, the notice that says which apps apply Session approval; Network says what the server applies and what the devices do */
 async function expectNoRuleYet(page: Page): Promise<void> {
 	const connection = group(page, 'connection');
 	await expect(page.getByLabel('Session approval', { exact: true })).toHaveValue('', LOAD);
@@ -86,7 +86,9 @@ async function expectNoRuleYet(page: Page): Promise<void> {
 	await expect(connection.getByText('Devices get this when they next ask for their policy.')).toHaveCount(1);
 	await expect(group(page, 'network').getByText(NOT_APPLIED)).toHaveCount(0);
 	await expect(
-		group(page, 'network').getByText('The server applies this to new connections within a minute.')
+		group(page, 'network').getByText(
+			'The server applies Always connect through a relay server and Allowed relay servers to new connections within a minute. Devices get Allowed IP ranges when they next ask for their policy.'
+		)
 	).toBeVisible();
 	// The control says it; no sentence under each row
 	await expect(page.getByLabel('Session approval', { exact: true }).locator('option:checked')).toHaveText(

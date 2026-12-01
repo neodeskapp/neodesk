@@ -50,9 +50,11 @@ type ConnectionCheckResult struct {
 
 // Service manages billable remote sessions.
 type Service struct {
-	db            db.Database
-	panel         PanelContext
-	clock         *timesync.Service
+	db    db.Database
+	panel PanelContext
+	clock *timesync.Service
+	// now replaces the clock in tests; nil uses clock, else the system's
+	now           func() time.Time
 	roundMin      int
 	requireReport bool
 
@@ -411,10 +413,7 @@ func (s *Service) tickActive() {
 }
 
 func (s *Service) updateActiveProgress(a *activeSession) {
-	now := time.Now().UTC()
-	if s.clock != nil {
-		now = s.clock.NowUTC()
-	}
+	now := s.nowUTC()
 	rawSecs := int(now.Sub(a.StartedAt).Seconds())
 	if rawSecs < 0 {
 		rawSecs = 0
