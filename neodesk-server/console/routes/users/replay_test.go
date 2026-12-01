@@ -243,8 +243,12 @@ func (p *replayer) run() {
 			query := step.SQL
 			if strings.Contains(query, "FROM audit_log") {
 				// A changed email address notes email_changed beside Node's
-				// user_updated (package emailchange)
-				query = strings.Replace(query, "WHERE action <> 'session_ip_change'", "WHERE action NOT IN ('session_ip_change', 'email_changed')", 1)
+				// user_updated (package emailchange); a role or password
+				// saved in the user sheet notes user_role_changed or
+				// password_reset ("Set a new password ...") beside it, and
+				// an organization assignment notes user_org_assigned
+				query = strings.Replace(query, "WHERE action <> 'session_ip_change'",
+					"WHERE action NOT IN ('session_ip_change', 'email_changed', 'user_role_changed', 'user_org_assigned') AND NOT (action = 'password_reset' AND details LIKE 'Set a new password%')", 1)
 			}
 			have := p.rows(query, step.Params)
 			if strings.Contains(step.SQL, "FROM audit_log") {
@@ -286,7 +290,7 @@ func (p *replayer) run() {
 			}
 			report("step %d %q: %s %s%s as %q\n   %s: %d %s\n     go: %d %s", i, step.Name, step.Method, step.Path, body, step.Role, label, status, want, got.Status, have)
 		}
-		if haveCalls := p.api.Calls(); !sameCalls(wantCalls, haveCalls) {
+		if haveCalls := withoutNameLookups(step, p.api.Calls()); !sameCalls(wantCalls, haveCalls) {
 			report("step %d %q: calls to the API server\n   node: %q\n     go: %q", i, step.Name, wantCalls, haveCalls)
 		}
 		p.nodeGUIDs(step)
@@ -366,6 +370,22 @@ func nodeCalls(calls []apiCall) []string {
 			line += " " + c.Body
 		}
 		out = append(out, line)
+	}
+	return out
+}
+
+// withoutNameLookups drops the organization reads of an organization
+// assignment: the Go console reads the organization's name for the audit
+// entry after the API server took the assignment, which Node didn't.
+func withoutNameLookups(step recordedStep, calls []string) []string {
+	if step.Method != http.MethodPost || !strings.HasSuffix(step.Path, "/organizations") {
+		return calls
+	}
+	var out []string
+	for _, c := range calls {
+		if !strings.HasPrefix(c, "GET /api/org/") {
+			out = append(out, c)
+		}
 	}
 	return out
 }

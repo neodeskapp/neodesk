@@ -9,10 +9,10 @@ import (
 )
 
 // TestUserSheetChangesSayWhatChanged: a new role or password saved
-// through PATCH /api/users/{id} (the user sheet) writes the entries a role
-// given to several accounts and a password reset write, about the account,
-// besides "Updated user". The same role again, or no password, writes
-// neither.
+// through PATCH /api/users/{id} (the user sheet) writes the actions a role
+// given to several accounts and a password reset write, about the
+// account, besides "Updated user". The same role again, or no password,
+// writes neither.
 func TestUserSheetChangesSayWhatChanged(t *testing.T) {
 	w, _ := mailWorld(t, true)
 	admin := w.As("admin")
@@ -36,7 +36,7 @@ func TestUserSheetChangesSayWhatChanged(t *testing.T) {
 	}
 	want := []string{
 		"user_role_changed|Changed the role of user dora from viewer to operator|" + adminID,
-		"password_reset|Reset password for user: dora|" + adminID,
+		"password_reset|Set a new password for user: dora|" + adminID,
 		"user_role_changed|Changed the role of user dora2 from operator to viewer|" + adminID,
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {

@@ -689,8 +689,8 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 			return nil, err
 		}
 		h.d.Authn.FirstPasswordReset(user.username())
-		// The same entry as POST /api/users/{id}/reset-password
-		if err := h.d.LogAccountAction(r, id, "password_reset", "Reset password for user: "+name); err != nil {
+		// The action of POST /api/users/{id}/reset-password
+		if err := h.d.LogAccountAction(r, id, "password_reset", "Set a new password for user: "+name); err != nil {
 			return nil, err
 		}
 	}

@@ -242,9 +242,14 @@ func (h *handlers) assignOrganization(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("Audit entry of an organization assignment not written:", err)
 		return
 	}
-	org, err := h.organizationOf(r, member(kit.Body(r), "org_id"))
+	given := member(kit.Body(r), "org_id")
+	org, err := h.organizationOf(r, given)
 	if err != nil {
-		org = orgRef{Name: member(kit.Body(r), "org_id").Str()}
+		// An id the name can't be read for stands for itself
+		org = orgRef{Name: "?"}
+		if !given.IsUndefined() && !given.IsNull() {
+			org.Name = given.ToString()
+		}
 	}
 	if err := h.d.LogAccountAction(r, user.ID.V, "user_org_assigned", "Added user "+user.username()+" to organization "+org.Name); err != nil {
 		h.log.Warn("Audit entry of an organization assignment not written:", err)
