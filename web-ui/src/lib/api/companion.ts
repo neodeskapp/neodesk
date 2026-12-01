@@ -72,6 +72,8 @@ export const AutoImport = v.looseObject({
 	last_import_at: v.optional(v.nullable(v.string()), ''),
 	last_error: v.optional(v.nullable(v.string()), ''),
 	interval_hours: v.optional(v.nullable(v.number()), 6),
+	/** NEODESK_COMPANION_AUTO_IMPORT=off: the import doesn't run on this server */
+	off: v.optional(v.nullable(v.boolean()), false),
 	offered: v.optional(v.nullable(v.string()), null),
 	versions: v.optional(v.nullable(v.array(CompanionVersionCount)), [])
 });

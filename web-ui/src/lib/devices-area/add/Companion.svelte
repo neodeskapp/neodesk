@@ -121,7 +121,7 @@
 
 	function showAuto(state: AutoImport) {
 		auto = state;
-		autoOn = !state.paused;
+		autoOn = !state.paused && !state.off;
 		autoError = null;
 	}
 
@@ -263,7 +263,7 @@
 								<Switch
 									label={t('companion.auto_switch')}
 									bind:checked={autoOn}
-									disabled={pausing}
+									disabled={pausing || !!auto.off}
 									class="companion-auto-switch"
 									onchange={(e) => void switchAuto(e.currentTarget.checked)}
 								/>
@@ -273,7 +273,7 @@
 							<dl class="facts companion-auto-facts" aria-live="polite">
 								<dt>{t('companion.auto_state_label')}</dt>
 								<dd class="companion-auto-state">
-									{#if auto.paused}{pausedPre}{#if auto.paused_at}<Time
+									{#if auto.off}{t('companion.auto_off_env')}{:else if auto.paused}{pausedPre}{#if auto.paused_at}<Time
 												value={auto.paused_at}
 											/>{/if}{pausedPost}{:else}{t('companion.auto_on', { hours })}{/if}
 								</dd>

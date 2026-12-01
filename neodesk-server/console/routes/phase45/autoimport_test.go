@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -91,4 +92,25 @@ func TestAutoImportPauseAndResume(t *testing.T) {
 			t.Errorf("offered: %v", got["offered"])
 		}
 	})
+}
+
+// With NEODESK_COMPANION_AUTO_IMPORT=off the answer says the automatic
+// import doesn't run here, so the page doesn't promise a look every few
+// hours.
+func TestAutoImportOffByEnvironment(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		h := &handlers{
+			d:        &kit.Deps{Config: &config.Config{CompanionAutoImport: on}},
+			releases: companionreleases.New(companionreleases.Options{DataDir: t.TempDir()}),
+		}
+		rec := httptest.NewRecorder()
+		h.autoImport(rec, httptest.NewRequest(http.MethodGet, "/api/companion-releases/auto-import", nil))
+		var answer map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &answer); err != nil || rec.Code != 200 {
+			t.Fatalf("%d %s", rec.Code, rec.Body.String())
+		}
+		if answer["off"] != !on {
+			t.Errorf("auto import on=%v: off=%v", on, answer["off"])
+		}
+	}
 }

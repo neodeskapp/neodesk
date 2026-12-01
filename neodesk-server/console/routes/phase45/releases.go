@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
@@ -22,7 +22,7 @@ import (
 )
 
 type releaseList struct {
-	Success  bool                    `json:"success"`
+	Success  bool                        `json:"success"`
 	Releases []companionreleases.Release `json:"releases"`
 }
 
@@ -90,6 +90,9 @@ type autoImportAnswer struct {
 	companionreleases.AutoImportState
 	// IntervalHours is how often the automatic import looks.
 	IntervalHours int `json:"interval_hours"`
+	// Off is true when NEODESK_COMPANION_AUTO_IMPORT=off keeps the
+	// automatic import from running on this server, paused or not.
+	Off bool `json:"off"`
 	// Offered is the release installed Companions update to: the newest
 	// one imported with its signed manifest, null for none.
 	Offered any `json:"offered"`
@@ -100,7 +103,8 @@ type autoImportAnswer struct {
 
 func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) autoImportAnswer {
 	answer := autoImportAnswer{Success: true, AutoImportState: state,
-		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{}}
+		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{},
+		Off: h.d.Config != nil && !h.d.Config.CompanionAutoImport}
 	if signed, ok := h.releases.LatestSigned(); ok {
 		answer.Offered = signed.Tag
 	}
