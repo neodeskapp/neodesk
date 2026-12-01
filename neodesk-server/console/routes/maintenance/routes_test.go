@@ -266,3 +266,24 @@ func TestAllMixedWithDevicesIsRefused(t *testing.T) {
 		}
 	})
 }
+
+// A refused window says what is wrong: the day that is no weekday, the
+// member of the wrong type; only a body that is no JSON object says so.
+func TestRefusalsNameWhatIsWrong(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for _, c := range []struct{ body, want string }{
+			{`{"name":"x","scope":"D1","schedule":"weekly","days":["mon","xyz"],"start_time":"22:00","duration_min":60}`,
+				`{"success":false,"error":"\"xyz\" is no day of the week","code":"maintenance_schedule"}`},
+			{`{"name":"x","scope":"D1","minutes":1.5}`,
+				`{"success":false,"error":"The member minutes has the wrong type","code":"maintenance_body"}`},
+			{`{"name":"x","scope":["D1"],"minutes":5}`,
+				`{"success":false,"error":"The member scope has the wrong type","code":"maintenance_body"}`},
+			{`[1,2]`, `{"success":false,"error":"The request needs a JSON object","code":"maintenance_body"}`},
+		} {
+			if got := send(w, "admin", "POST", "/api/maintenance/windows", c.body); got.Status != 400 || got.Body != c.want {
+				t.Errorf("%s: %d %s, want 400 %s", c.body, got.Status, got.Body, c.want)
+			}
+		}
+	})
+}

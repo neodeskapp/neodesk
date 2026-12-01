@@ -15,6 +15,7 @@ package maintenance
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -255,6 +256,23 @@ type body struct {
 	Source      *string  `json:"source"`
 }
 
+// bind reads the body of create and update and answers the refusal
+// itself: a member of the wrong type is named ("minutes" for 1.5), anything
+// else is no JSON object.
+func bind(w http.ResponseWriter, r *http.Request, b *body) bool {
+	err := kit.Bind(r, b)
+	if err == nil {
+		return true
+	}
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		kit.FailCode(w, r, http.StatusBadRequest, "The member "+wrong.Field+" has the wrong type", "maintenance_body")
+		return false
+	}
+	kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	return false
+}
+
 // refusal is a 4xx answer.
 type refusal struct {
 	status        int
@@ -331,7 +349,7 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 	if b.Days != nil {
 		days, err := maintenance.ParseDays(strings.Join(b.Days, ","))
 		if err != nil {
-			return bad(err.Error(), "maintenance_schedule")
+			return bad(strings.TrimPrefix(err.Error(), maintenance.ErrSchedule.Error()+": "), "maintenance_schedule")
 		}
 		win.Days = days
 	}
@@ -442,8 +460,7 @@ func describe(win *maintenance.Window) string {
 // entry "maintenance_window_created".
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	var b body
-	if err := kit.Bind(r, &b); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	if !bind(w, r, &b) {
 		return
 	}
 	now := h.now()
@@ -486,8 +503,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b body
-	if err := kit.Bind(r, &b); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	if !bind(w, r, &b) {
 		return
 	}
 	now := h.now()
