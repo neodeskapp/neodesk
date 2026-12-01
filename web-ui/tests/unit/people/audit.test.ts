@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import * as v from 'valibot';
 import { describe, expect, test } from 'vitest';
 import { listServerEvents, Overview, PanelSession } from '../../../src/lib/api/audit.ts';
@@ -107,6 +109,29 @@ describe('audit log', () => {
 		expect(ids('devices')).toEqual(['2']);
 		expect(ids('people')).toEqual(['5']);
 		expect(ids('settings')).toEqual(['4']);
+	});
+
+	test('the tenant and organization changes the server writes show under People', () => {
+		const routes = path.resolve(__dirname, '../../../../neodesk-server/console/routes');
+		const actions = ['tenants/routes.go', 'organizations/changes.go'].flatMap((file) =>
+			[...fs.readFileSync(path.join(routes, file), 'utf8').matchAll(/\baudit\(r, "([a-z_]+)"/g)].map(
+				(m) => m[1]!
+			)
+		);
+		expect(actions).toContain('tenant_created');
+		expect(actions).toContain('tenant_user_removed');
+		expect(actions).toContain('org_changed');
+		const rows = actions.map((action, i) => ({
+			id: i + 1,
+			user_id: 1,
+			username: 'anna',
+			action,
+			details: '',
+			ip_address: '10.0.0.1',
+			created_at: '2026-11-09 10:00:00'
+		}));
+		const shown = filterAudit(toAuditEntries(rows, t), '', 'people').map((e) => e.action);
+		expect(shown).toEqual(actions);
 	});
 
 	test('search covers who, action, its words, device, details and address', () => {

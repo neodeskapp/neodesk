@@ -185,9 +185,7 @@ func (s *Server) handlePanelDeviceGroupsSave(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name is required"})
 		return
 	}
-	if len(body.Name) > 80 {
-		body.Name = body.Name[:80]
-	}
+	body.Name = truncStr(body.Name, 80)
 	sourceType := "manual"
 	if body.SourceType == "tag" || body.SourceType == devicefields.GroupSource {
 		sourceType = body.SourceType

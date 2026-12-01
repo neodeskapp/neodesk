@@ -52,7 +52,7 @@ const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
 	devices: (a) =>
 		/^(device_|devices_|enrollment_|folder_|peer_|remote_|registration|unattended_|recording_)/.test(a),
 	people: (a) =>
-		/^(user_|role_|permission|group_|org_|organization_|invite|impersonation_|email_|password_|temporary_password|two_factor_|recovery_codes_)/.test(
+		/^(user_|role_|permission|group_|org_|organization_|tenant_|invite|impersonation_|email_|password_|temporary_password|two_factor_|recovery_codes_)/.test(
 			a
 		),
 	settings: (a) =>

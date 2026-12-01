@@ -103,6 +103,7 @@
     "kind": "json",
     "json": {
      "interval_hours": 6,
+     "off": true,
      "offered": null,
      "paused": false,
      "success": true,

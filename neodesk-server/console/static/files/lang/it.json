@@ -10229,7 +10229,8 @@
     "kind_generic": "Generico",
     "kind_embedded": "Integrato",
     "version_unknown": "sconosciuta",
-    "versions_empty": "Nessun Companion si è ancora collegato."
+    "versions_empty": "Nessun Companion si è ancora collegato.",
+    "auto_off_env": "Disattivata su questo server: NEODESK_COMPANION_AUTO_IMPORT è impostato su off. Importa le nuove versioni a mano."
   },
   "pairing": {
     "title": "Codice di abbinamento",
