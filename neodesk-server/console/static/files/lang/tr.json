@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Bu cihazlara bağlantılar hiçbir zaman iki bilgisayar arasında doğrudan gitmez, yalnızca bir aktarma sunucusu üzerinden.",
     "help_relays": "Bu cihazlara bağlantılar, bu listedeyse sunucunun aktarıcısını, değilse buradaki ilkini kullanır. Örneğin relay1.example.com:21117.",
     "help_ip_ranges": "IP adresleri veya aralıkları, satır başına bir tane, örneğin 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop ve Windows'a yüklü NeoDesk Companion'lar güncellemeleri kendileri yükler.",
+    "help_auto_update": "NeoDesk Desktop ve Windows'a ve macOS'e yüklü NeoDesk Companion'lar güncellemeleri kendileri yükler.",
     "switch_on": "Açık",
     "switch_off": "Kapalı",
     "no_rule_word": "kural yok",

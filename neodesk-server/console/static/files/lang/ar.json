@@ -7332,7 +7332,7 @@
     "help_block_p2p": "لا تمر الاتصالات بهذه الأجهزة مباشرة بين الكمبيوترين أبدًا، بل عبر خادم ترحيل فقط.",
     "help_relays": "تستخدم الاتصالات بهذه الأجهزة مرحّل الخادم إذا كان في هذه القائمة، وإلا فأول مرحّل هنا. مثلًا relay1.example.com:21117.",
     "help_ip_ranges": "عناوين IP أو نطاقات، واحد في كل سطر، مثلًا 192.168.1.0/24.",
-    "help_auto_update": "يثبّت NeoDesk Desktop وتطبيقات NeoDesk Companion المثبتة على Windows التحديثات بنفسها.",
+    "help_auto_update": "يثبّت NeoDesk Desktop وتطبيقات NeoDesk Companion المثبتة على Windows وmacOS التحديثات بنفسها.",
     "switch_on": "مفعّل",
     "switch_off": "متوقف",
     "no_rule_word": "لا قاعدة",

@@ -6,7 +6,13 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 )
+
+// LatestAlias is the tag of the newest generic release in the address of
+// its files (/api/companion-update/generic/latest/manifest.json).
+const LatestAlias = "latest"
 
 // The files of an update every kind has besides its packages.
 const (
@@ -20,12 +26,23 @@ const (
 // Everything else, and a release imported before the import kept the
 // signed manifest, is 404. Anyone may load these: the packages are the
 // public release's, and the app checks every byte against the signature.
+//
+// The tag LatestAlias stands for the newest release with its signed
+// manifest: the root service of a macOS Companion, which doesn't see the
+// heartbeat's answer, loads its updates from there.
 func (s *Service) ServeGeneric(w http.ResponseWriter, r *http.Request, tag, name string) {
-	signed, ok := s.opts.Releases.SignedRelease(tag)
+	var signed companionreleases.Signed
+	var ok bool
+	if tag == LatestAlias {
+		signed, ok = s.opts.Releases.LatestSigned()
+	} else {
+		signed, ok = s.opts.Releases.SignedRelease(tag)
+	}
 	if !ok {
 		http.NotFound(w, r)
 		return
 	}
+	tag = signed.Tag
 	switch name {
 	case manifestName:
 		serveBytes(w, r, name, "application/json", signed.Manifest)
