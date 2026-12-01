@@ -10237,7 +10237,8 @@
     "kind_generic": "Genérico",
     "kind_embedded": "Integrado",
     "version_unknown": "desconocida",
-    "versions_empty": "Ningún Companion se ha conectado todavía."
+    "versions_empty": "Ningún Companion se ha conectado todavía.",
+    "auto_off_env": "Desactivado en este servidor: NEODESK_COMPANION_AUTO_IMPORT está en off. Importa las nuevas versiones a mano."
   },
   "pairing": {
     "title": "Código de emparejamiento",

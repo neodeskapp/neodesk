@@ -10237,7 +10237,8 @@
     "kind_generic": "Ogólna",
     "kind_embedded": "Wbudowana",
     "version_unknown": "nieznana",
-    "versions_empty": "Żadna aplikacja Companion jeszcze się nie zgłosiła."
+    "versions_empty": "Żadna aplikacja Companion jeszcze się nie zgłosiła.",
+    "auto_off_env": "Wyłączony na tym serwerze: NEODESK_COMPANION_AUTO_IMPORT ma wartość off. Importuj nowe wydania ręcznie."
   },
   "pairing": {
     "title": "Kod parowania",

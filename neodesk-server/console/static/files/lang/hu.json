@@ -10243,7 +10243,8 @@
     "kind_generic": "Általános",
     "kind_embedded": "Beágyazott",
     "version_unknown": "ismeretlen",
-    "versions_empty": "Még egy Companion sem jelentkezett."
+    "versions_empty": "Még egy Companion sem jelentkezett.",
+    "auto_off_env": "Ezen a szerveren ki van kapcsolva: a NEODESK_COMPANION_AUTO_IMPORT értéke off. Az új kiadásokat kézzel importáld."
   },
   "pairing": {
     "title": "Párosítási kód",

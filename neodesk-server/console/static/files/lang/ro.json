@@ -10243,7 +10243,8 @@
     "kind_generic": "Generic",
     "kind_embedded": "Integrat",
     "version_unknown": "necunoscută",
-    "versions_empty": "Nicio aplicație Companion nu a raportat încă."
+    "versions_empty": "Nicio aplicație Companion nu a raportat încă.",
+    "auto_off_env": "Oprit pe acest server: NEODESK_COMPANION_AUTO_IMPORT este setat la off. Importă manual versiunile noi."
   },
   "pairing": {
     "title": "Cod de asociere",

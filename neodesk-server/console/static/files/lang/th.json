@@ -10243,7 +10243,8 @@
     "kind_generic": "ทั่วไป",
     "kind_embedded": "แบบฝัง",
     "version_unknown": "ไม่ทราบ",
-    "versions_empty": "ยังไม่มี Companion ติดต่อเข้ามา"
+    "versions_empty": "ยังไม่มี Companion ติดต่อเข้ามา",
+    "auto_off_env": "ปิดอยู่บนเซิร์ฟเวอร์นี้: ตั้งค่า NEODESK_COMPANION_AUTO_IMPORT เป็น off ให้นำเข้ารุ่นใหม่ด้วยตนเอง"
   },
   "pairing": {
     "title": "รหัสจับคู่",

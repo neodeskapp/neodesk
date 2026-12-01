@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -26,12 +27,12 @@ var (
 	alarmTypes = map[int]bool{0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true}
 )
 
-// truncStr trims a string to a maximum length (rune-safe enough for ASCII IDs).
+// truncStr cuts s to at most max characters, never inside a letter.
 func truncStr(s string, max int) string {
-	if len(s) > max {
-		return s[:max]
+	if utf8.RuneCountInString(s) <= max {
+		return s
 	}
-	return s
+	return string([]rune(s)[:max])
 }
 
 // coerceStr converts arbitrary JSON scalars (string or number) to a string,

@@ -10243,7 +10243,8 @@
     "kind_generic": "Umum",
     "kind_embedded": "Tertanam",
     "version_unknown": "tidak diketahui",
-    "versions_empty": "Belum ada Companion yang melapor."
+    "versions_empty": "Belum ada Companion yang melapor.",
+    "auto_off_env": "Mati di server ini: NEODESK_COMPANION_AUTO_IMPORT disetel ke off. Impor rilis baru secara manual."
   },
   "pairing": {
     "title": "Kode pemasangan",

@@ -10243,7 +10243,8 @@
     "kind_generic": "सामान्य",
     "kind_embedded": "एम्बेडेड",
     "version_unknown": "अज्ञात",
-    "versions_empty": "अभी तक किसी Companion ने संपर्क नहीं किया।"
+    "versions_empty": "अभी तक किसी Companion ने संपर्क नहीं किया।",
+    "auto_off_env": "इस सर्वर पर बंद: NEODESK_COMPANION_AUTO_IMPORT off पर सेट है। नई रिलीज़ हाथ से इम्पोर्ट करें।"
   },
   "pairing": {
     "title": "पेयरिंग कोड",

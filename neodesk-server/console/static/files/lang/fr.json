@@ -10241,7 +10241,8 @@
     "kind_generic": "Générique",
     "kind_embedded": "Intégré",
     "version_unknown": "inconnue",
-    "versions_empty": "Aucun Companion ne s'est encore signalé."
+    "versions_empty": "Aucun Companion ne s'est encore signalé.",
+    "auto_off_env": "Désactivé sur ce serveur : NEODESK_COMPANION_AUTO_IMPORT vaut off. Importez les nouvelles versions à la main."
   },
   "pairing": {
     "title": "Code d'appairage",

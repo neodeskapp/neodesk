@@ -10243,7 +10243,8 @@
     "kind_generic": "Загальний",
     "kind_embedded": "Вбудований",
     "version_unknown": "невідома",
-    "versions_empty": "Жоден Companion ще не виходив на зв’язок."
+    "versions_empty": "Жоден Companion ще не виходив на зв’язок.",
+    "auto_off_env": "Вимкнено на цьому сервері: NEODESK_COMPANION_AUTO_IMPORT має значення off. Імпортуйте нові випуски вручну."
   },
   "pairing": {
     "title": "Код сполучення",

@@ -10237,7 +10237,8 @@
     "kind_generic": "Algemeen",
     "kind_embedded": "Ingebouwd",
     "version_unknown": "onbekend",
-    "versions_empty": "Er heeft zich nog geen Companion gemeld."
+    "versions_empty": "Er heeft zich nog geen Companion gemeld.",
+    "auto_off_env": "Uit op deze server: NEODESK_COMPANION_AUTO_IMPORT staat op off. Importeer nieuwe releases handmatig."
   },
   "pairing": {
     "title": "Koppelcode",

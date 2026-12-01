@@ -10243,7 +10243,8 @@
     "kind_generic": "Chung",
     "kind_embedded": "Nhúng",
     "version_unknown": "không rõ",
-    "versions_empty": "Chưa có Companion nào kết nối."
+    "versions_empty": "Chưa có Companion nào kết nối.",
+    "auto_off_env": "Đã tắt trên máy chủ này: NEODESK_COMPANION_AUTO_IMPORT được đặt là off. Hãy nhập các bản phát hành mới thủ công."
   },
   "pairing": {
     "title": "Mã ghép nối",

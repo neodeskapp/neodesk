@@ -10237,7 +10237,8 @@
     "kind_generic": "通用",
     "kind_embedded": "嵌入式",
     "version_unknown": "未知",
-    "versions_empty": "还没有 Companion 联系过。"
+    "versions_empty": "还没有 Companion 联系过。",
+    "auto_off_env": "此服务器上已关闭：NEODESK_COMPANION_AUTO_IMPORT 设为 off。请手动导入新版本。"
   },
   "pairing": {
     "title": "配对码",

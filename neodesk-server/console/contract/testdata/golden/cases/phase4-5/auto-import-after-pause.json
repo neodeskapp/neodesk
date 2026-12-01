@@ -44,6 +44,7 @@
     "kind": "json",
     "json": {
      "interval_hours": 6,
+     "off": true,
      "offered": null,
      "paused": true,
      "paused_at": "<volatile>",
@@ -91,6 +92,7 @@
     "kind": "json",
     "json": {
      "interval_hours": 6,
+     "off": true,
      "offered": null,
      "paused": true,
      "paused_at": "<volatile>",

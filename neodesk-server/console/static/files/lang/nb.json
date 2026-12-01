@@ -10243,7 +10243,8 @@
     "kind_generic": "Generell",
     "kind_embedded": "Innebygd",
     "version_unknown": "ukjent",
-    "versions_empty": "Ingen Companion har meldt seg ennå."
+    "versions_empty": "Ingen Companion har meldt seg ennå.",
+    "auto_off_env": "Av på denne serveren: NEODESK_COMPANION_AUTO_IMPORT er satt til off. Importer nye utgivelser manuelt."
   },
   "pairing": {
     "title": "Sammenkoblingskode",

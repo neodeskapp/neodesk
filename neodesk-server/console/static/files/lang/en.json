@@ -10237,7 +10237,8 @@
         "kind_generic": "Generic",
         "kind_embedded": "Embedded",
         "version_unknown": "unknown",
-        "versions_empty": "No Companion has checked in yet."
+        "versions_empty": "No Companion has checked in yet.",
+        "auto_off_env": "Off on this server: NEODESK_COMPANION_AUTO_IMPORT is set to off. Import new releases by hand."
     },
     "pairing": {
         "title": "Pairing code",

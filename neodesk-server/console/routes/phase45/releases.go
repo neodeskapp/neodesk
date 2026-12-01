@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
@@ -19,10 +19,11 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 )
 
 type releaseList struct {
-	Success  bool                    `json:"success"`
+	Success  bool                        `json:"success"`
 	Releases []companionreleases.Release `json:"releases"`
 }
 
@@ -90,6 +91,9 @@ type autoImportAnswer struct {
 	companionreleases.AutoImportState
 	// IntervalHours is how often the automatic import looks.
 	IntervalHours int `json:"interval_hours"`
+	// Off is true when NEODESK_COMPANION_AUTO_IMPORT=off keeps the
+	// automatic import from running on this server, paused or not.
+	Off bool `json:"off"`
 	// Offered is the release installed Companions update to: the newest
 	// one imported with its signed manifest, null for none.
 	Offered any `json:"offered"`
@@ -100,7 +104,8 @@ type autoImportAnswer struct {
 
 func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) autoImportAnswer {
 	answer := autoImportAnswer{Success: true, AutoImportState: state,
-		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{}}
+		IntervalHours: int(companionreleases.AutoImportInterval.Hours()), Versions: []companionupdates.VersionCount{},
+		Off: h.autoImportOff()}
 	if signed, ok := h.releases.LatestSigned(); ok {
 		answer.Offered = signed.Tag
 	}
@@ -108,6 +113,15 @@ func (h *handlers) autoImportAnswer(state companionreleases.AutoImportState) aut
 		answer.Versions = h.d.CompanionUpdates.Versions()
 	}
 	return answer
+}
+
+// autoImportOff is NEODESK_COMPANION_AUTO_IMPORT=off, which keeps the
+// console from running the automatic import (console_start).
+func (h *handlers) autoImportOff() bool {
+	if h.d.Config == nil || h.d.Config.Getenv == nil {
+		return false
+	}
+	return !envvar.SwitchOr(h.d.Config.Getenv("NEODESK_COMPANION_AUTO_IMPORT"), true)
 }
 
 // autoImport answers GET /api/companion-releases/auto-import: whether the

@@ -10237,7 +10237,8 @@
     "kind_generic": "汎用",
     "kind_embedded": "埋め込み",
     "version_unknown": "不明",
-    "versions_empty": "まだ接続した Companion はありません。"
+    "versions_empty": "まだ接続した Companion はありません。",
+    "auto_off_env": "このサーバーではオフ: NEODESK_COMPANION_AUTO_IMPORT が off に設定されています。新しいリリースは手動でインポートしてください。"
   },
   "pairing": {
     "title": "ペアリングコード",
