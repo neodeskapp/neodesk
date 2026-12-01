@@ -310,3 +310,32 @@ test.describe('device usage (L480)', () => {
 		).toBeVisible({ timeout: 20_000 });
 	});
 });
+
+test.describe('a long device list', () => {
+	test.use({ role: 'admin' });
+
+	test('keeps the name column readable at common laptop widths', async ({ page }) => {
+		// More than 200 devices switch the list to fixed column widths: the
+		// server's answer, its devices repeated under other IDs
+		await page.route(/\/api\/devices(\?|$)/, async (route) => {
+			const response = await route.fetch();
+			const body = await response.json();
+			const devices = (body.data?.devices ?? []) as Record<string, unknown>[];
+			const many = Array.from({ length: 300 }, (_, i) => {
+				const d = devices[i % devices.length]!;
+				return { ...d, id: `${d.id}${i}`, hostname: `long-list-host-${i}` };
+			});
+			await route.fulfill({ response, json: { ...body, data: { ...body.data, devices: many } } });
+		});
+		for (const width of [1366, 1440, 1600]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`${UI}/devices`);
+			const name = page.locator('.devices-table tbody tr[data-key] .device-name').first();
+			await expect(name).toBeVisible();
+			const cell = await page.locator('.devices-table thead th.col-name').boundingBox();
+			expect(cell?.width ?? 0, `name column at ${width} px`).toBeGreaterThanOrEqual(150);
+			// The header names fit their columns: Hostname isn't under Type
+			await page.getByRole('columnheader', { name: 'Hostname' }).getByRole('button').click({ trial: true });
+		}
+	});
+});
