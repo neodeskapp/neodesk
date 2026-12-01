@@ -7688,7 +7688,7 @@
     "help_block_p2p": "Połączenia z tymi urządzeniami nigdy nie idą bezpośrednio między dwoma komputerami, tylko przez serwer przekaźnikowy.",
     "help_relays": "Połączenia z tymi urządzeniami używają przekaźnika serwera, jeśli jest na tej liście, a jeśli nie, pierwszego z listy. Na przykład relay1.example.com:21117.",
     "help_ip_ranges": "Adresy IP lub zakresy, jeden w wierszu, na przykład 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop i zainstalowane aplikacje NeoDesk Companion w systemie Windows same instalują aktualizacje.",
+    "help_auto_update": "NeoDesk Desktop i zainstalowane aplikacje NeoDesk Companion w systemach Windows i macOS same instalują aktualizacje.",
     "switch_on": "Włączone",
     "switch_off": "Wyłączone",
     "no_rule_word": "brak zasady",

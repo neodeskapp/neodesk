@@ -7331,7 +7331,7 @@
     "help_block_p2p": "इन डिवाइस से कनेक्शन कभी दोनों कंप्यूटरों के बीच सीधे नहीं जाते, केवल रिले सर्वर से होकर।",
     "help_relays": "इन डिवाइस से कनेक्शन सर्वर का रिले इस्तेमाल करते हैं अगर वह इस सूची में हो, नहीं तो यहाँ का पहला। उदाहरण के लिए relay1.example.com:21117।",
     "help_ip_ranges": "IP पते या रेंज, हर पंक्ति में एक, उदाहरण के लिए 192.168.1.0/24।",
-    "help_auto_update": "NeoDesk Desktop और Windows पर इंस्टॉल किए गए NeoDesk Companion अपडेट खुद इंस्टॉल करते हैं।",
+    "help_auto_update": "NeoDesk Desktop और Windows और macOS पर इंस्टॉल किए गए NeoDesk Companion अपडेट खुद इंस्टॉल करते हैं।",
     "switch_on": "चालू",
     "switch_off": "बंद",
     "no_rule_word": "कोई नियम नहीं",

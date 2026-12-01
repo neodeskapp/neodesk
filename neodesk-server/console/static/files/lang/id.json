@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Koneksi ke perangkat ini tidak pernah langsung antara kedua komputer, hanya lewat server relai.",
     "help_relays": "Koneksi ke perangkat ini memakai relai server jika ada di daftar ini, jika tidak yang pertama di sini. Misalnya relay1.example.com:21117.",
     "help_ip_ranges": "Alamat IP atau rentang, satu per baris, misalnya 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop dan NeoDesk Companion yang terpasang di Windows memasang pembaruan sendiri.",
+    "help_auto_update": "NeoDesk Desktop dan NeoDesk Companion yang terpasang di Windows dan macOS memasang pembaruan sendiri.",
     "switch_on": "Aktif",
     "switch_off": "Nonaktif",
     "no_rule_word": "tanpa aturan",

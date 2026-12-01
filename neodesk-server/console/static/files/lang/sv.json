@@ -7331,7 +7331,7 @@
     "help_block_p2p": "Anslutningar till de här enheterna går aldrig direkt mellan de två datorerna, bara genom en reläserver.",
     "help_relays": "Anslutningar till de här enheterna använder serverns relä när det finns i den här listan, annars det första här. Till exempel relay1.example.com:21117.",
     "help_ip_ranges": "IP-adresser eller intervall, en per rad, till exempel 192.168.1.0/24.",
-    "help_auto_update": "NeoDesk Desktop och installerade NeoDesk Companions på Windows installerar uppdateringar själva.",
+    "help_auto_update": "NeoDesk Desktop och installerade NeoDesk Companions på Windows och macOS installerar uppdateringar själva.",
     "switch_on": "På",
     "switch_off": "Av",
     "no_rule_word": "ingen regel",
