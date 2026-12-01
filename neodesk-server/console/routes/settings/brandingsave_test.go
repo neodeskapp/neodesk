@@ -96,9 +96,20 @@ func TestSaveBranding(t *testing.T) {
 		if got := decode(t, res.Body)["revision"]; got != w.Server.Deps().Branding.Revision() {
 			t.Errorf("revision %v, the service has %s", got, w.Server.Deps().Branding.Revision())
 		}
-		// a theme switch with another key, a list and an empty object are
-		// all a branding update
-		for _, body := range []string{`{"themeMode":"light","appName":"Saved"}`, `["themeMode"]`, `{}`} {
+		// a list names no setting: refused, with no new revision and no
+		// audit entry
+		for _, body := range []string{`["themeMode"]`, `[1,2]`, `[]`} {
+			before, revision := len(w.AuditRows()), w.Server.Deps().Branding.Revision()
+			if res := admin.Do("POST", "/api/settings/branding", body); res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid branding data"}` {
+				t.Errorf("%s: %d %s, want 400", body, res.Status, res.Body)
+			}
+			if rows := w.AuditRows(); len(rows) != before || w.Server.Deps().Branding.Revision() != revision {
+				t.Errorf("%s: audit %v, revision %s after %s", body, rows[before:], w.Server.Deps().Branding.Revision(), revision)
+			}
+		}
+		// a theme switch with another key and an empty object are both a
+		// branding update
+		for _, body := range []string{`{"themeMode":"light","appName":"Saved"}`, `{}`} {
 			before := len(w.AuditRows())
 			if res := admin.Do("POST", "/api/settings/branding", body); res.Status != http.StatusOK {
 				t.Errorf("%s: %d %s", body, res.Status, res.Body)
