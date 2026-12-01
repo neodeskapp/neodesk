@@ -199,6 +199,7 @@ func (s *smoke) run(o smokeOptions) (err error) {
 		"DEFAULT_ADMIN_PASSWORD=" + smokePassword,
 		"DOCKER=true",
 		"AGENT_BUILD_WORKER=off",
+		"NEODESK_COMPANION_AUTO_IMPORT=off",
 		"NEODESK_GITHUB_TOKEN=",
 		"PUID=10001",
 		"PGID=10001",
