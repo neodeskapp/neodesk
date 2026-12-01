@@ -77,6 +77,26 @@
     {
      "path": "events[*].timestamp",
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
+    },
+    {
+     "path": "events[0].device_id",
+     "pattern": "^[9aA+/_=-]{16}$"
+    },
+    {
+     "path": "events[1].device_id",
+     "pattern": "^[9aA+/_=-]{16}$"
+    },
+    {
+     "path": "events[2].device_id",
+     "pattern": "^[9aA+/_=-]{16}$"
+    },
+    {
+     "path": "events[3].device_id",
+     "pattern": "^[9aA+/_=-]{16}$"
+    },
+    {
+     "path": "events[4].device_id",
+     "pattern": "^[9aA+/_=-]{16}$"
     }
    ],
    "body": {
@@ -87,35 +107,35 @@
        "action": "pairing_code_revoked",
        "action_label": "pairing_code_revoked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "pairing_code_revoked",
        "action_label": "pairing_code_revoked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "pairing_code_revoked",
        "action_label": "pairing_code_revoked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "pairing_code_revoked",
        "action_label": "pairing_code_revoked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
        "action": "pairing_code_revoked",
        "action_label": "pairing_code_revoked",
        "details": "",
-       "device_id": "apikey:console-bridge",
+       "device_id": "<volatile>",
        "timestamp": "<volatile>"
       },
       {
