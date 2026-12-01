@@ -8,8 +8,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -275,6 +277,9 @@ func (h *handlers) approve(w http.ResponseWriter, r *http.Request) {
 		failure(w, r, http.StatusForbidden, kit.T(r, "errors.forbidden", nil))
 		return
 	}
+	if !h.folderOpen(w, r, jsreq.Prop(body, "folder_id")) {
+		return
+	}
 	if device != nil && jsreq.Prop(body, "confirm_existing_device") != true {
 		kit.JSON(w, r, http.StatusConflict, goapi.NewObject(
 			"success", false,
@@ -431,6 +436,47 @@ func splitHost(s string) (host, port string) {
 
 // assignFolder puts the device into the folder parseInt(folderID, 10)
 // names when that is a number above 0, and returns why it could not.
+// folderOpen reports whether an approval may put the device into the
+// folder of the body: no folder (what assignFolder leaves alone), or one
+// that is there and open to the approver for putting devices into it
+// (access.GroupRightsForUser), as an invite and a move ask. It answers
+// 404 for a folder that is not there, 403 for a closed one, and then
+// returns false.
+func (h *handlers) folderOpen(w http.ResponseWriter, r *http.Request, folderID any) bool {
+	n, ok := jsreq.ParseInt(folderID, 10)
+	if !ok || !(n > 0) {
+		return true
+	}
+	ctx := r.Context()
+	var folder *goapi.Object
+	var err error
+	if n <= math.MaxInt32 {
+		folder, err = h.d.DeviceGroups.FolderByID(ctx, jsbind.Number(n))
+	}
+	if err != nil {
+		h.serverError(w, r, "Approve registration error:", err)
+		return false
+	}
+	if folder == nil {
+		failure(w, r, http.StatusNotFound, kit.T(r, "folders.not_found", nil))
+		return false
+	}
+	group, err := h.d.Access.DeviceGroupByGUID(ctx, access.FolderGroupGUID(int64(n)))
+	var rights access.GroupRights
+	if err == nil {
+		rights, err = h.d.Access.GroupRightsForUser(ctx, devicegroups.ScopeUser(kit.User(r)), group)
+	}
+	if err != nil {
+		h.serverError(w, r, "Approve registration error:", err)
+		return false
+	}
+	if !rights.Change {
+		failure(w, r, http.StatusForbidden, kit.T(r, "errors.no_permission", nil))
+		return false
+	}
+	return true
+}
+
 func (h *handlers) assignFolder(r *http.Request, deviceID string, folderID any) error {
 	n, ok := jsreq.ParseInt(folderID, 10)
 	if !ok || !(n > 0) {

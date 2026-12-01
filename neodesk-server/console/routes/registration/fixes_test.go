@@ -328,3 +328,56 @@ func TestDeletingTheApproverEndsNoDeviceToken(t *testing.T) {
 		}
 	})
 }
+
+// An approval puts the device only into a folder that is there and open
+// to the approver, as an invite and a move do: a folder closed to a
+// limited approver is refused with 403 and an unknown folder with 404,
+// before anything is approved.
+func TestApprovalKeepsToTheApproversFolders(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		api := routetest.NewAPI().On("POST /api/enrollment/approve/DEV-E", http.StatusOK, `{"success":true,"device_id":"DEV-E"}`)
+		w := routetest.New(t, routetest.Options{DB: db, API: api, Roles: routetest.Overrides{"operator": {"enrollment.approve": true}}})
+		ctx := context.Background()
+		for _, stmt := range []string{
+			"INSERT INTO pending_registrations (id, device_id, status) VALUES (1, 'DEV-F', 'pending'), (2, 'DEV-G', 'pending')",
+			"INSERT INTO folders (id, name) VALUES (1, 'Closed'), (2, 'Open')",
+			// Folder 1 is open to the admin (user 1) alone
+			"INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('folder_1', 'Closed', 'NeoDesk folder access scope', '', 'manual', '')",
+			"INSERT INTO device_group_user_access (device_group_id, user_id) SELECT id, 1 FROM device_groups WHERE guid = 'folder_1'",
+		} {
+			if _, err := db.Exec(ctx, stmt); err != nil {
+				t.Fatalf("%s: %v", stmt, err)
+			}
+		}
+		operator := w.As("operator")
+		for _, tc := range []struct {
+			method, path, body string
+			status             int
+		}{
+			{http.MethodPut, "/api/registrations/1/approve", `{"folder_id":1}`, http.StatusForbidden},
+			{http.MethodPut, "/api/registrations/1/approve", `{"folder_id":99}`, http.StatusNotFound},
+			{http.MethodPost, "/api/enrollment/approve/DEV-E", `{"folder_id":1}`, http.StatusForbidden},
+			{http.MethodPost, "/api/enrollment/approve/DEV-E", `{"folder_id":"99"}`, http.StatusNotFound},
+		} {
+			if got := operator.Do(tc.method, tc.path, tc.body); got.Status != tc.status {
+				t.Errorf("%s %s %s: %d %s, want %d", tc.method, tc.path, tc.body, got.Status, got.Body, tc.status)
+			}
+		}
+		for _, call := range api.Calls() {
+			if strings.HasPrefix(call, "POST ") {
+				t.Errorf("the API server was asked to approve: %s", call)
+			}
+		}
+		var status string
+		if err := db.QueryRow(ctx, "SELECT status FROM pending_registrations WHERE id = 1").Scan(&status); err != nil || status != "pending" {
+			t.Errorf("the refused registration: %q %v", status, err)
+		}
+		// The folder open to the operator, and the closed one for the admin
+		if got := operator.Do(http.MethodPut, "/api/registrations/1/approve", `{"folder_id":2}`); got.Status != http.StatusOK {
+			t.Errorf("approval into the open folder: %d %s", got.Status, got.Body)
+		}
+		if got := w.As("admin").Do(http.MethodPut, "/api/registrations/2/approve", `{"folder_id":1}`); got.Status != http.StatusOK {
+			t.Errorf("the admin's approval into folder 1: %d %s", got.Status, got.Body)
+		}
+	})
+}

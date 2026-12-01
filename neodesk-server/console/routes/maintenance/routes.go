@@ -15,6 +15,7 @@ package maintenance
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -255,6 +256,23 @@ type body struct {
 	Source      *string  `json:"source"`
 }
 
+// bind reads the body of create and update and answers the refusal
+// itself: a member of the wrong type is named ("minutes" for 1.5), anything
+// else is no JSON object.
+func bind(w http.ResponseWriter, r *http.Request, b *body) bool {
+	err := kit.Bind(r, b)
+	if err == nil {
+		return true
+	}
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		kit.FailCode(w, r, http.StatusBadRequest, "The member "+wrong.Field+" has the wrong type", "maintenance_body")
+		return false
+	}
+	kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	return false
+}
+
 // refusal is a 4xx answer.
 type refusal struct {
 	status        int
@@ -283,6 +301,10 @@ func (h *handlers) refuse(w http.ResponseWriter, r *http.Request, err error) {
 
 // apply writes the members of b into win and checks the result.
 func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creating bool) error {
+	endBefore := win.EndMS
+	if creating || win.Schedule != maintenance.Once {
+		endBefore = 0
+	}
 	if b.Name != nil {
 		win.Name = strings.TrimSpace(*b.Name)
 	}
@@ -331,7 +353,7 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 	if b.Days != nil {
 		days, err := maintenance.ParseDays(strings.Join(b.Days, ","))
 		if err != nil {
-			return bad(err.Error(), "maintenance_schedule")
+			return bad(strings.TrimPrefix(err.Error(), maintenance.ErrSchedule.Error()+": "), "maintenance_schedule")
 		}
 		win.Days = days
 	}
@@ -373,6 +395,11 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 		win.Days, win.StartTime, win.DurationMin, win.Cron = []string{}, "", 0, ""
 		if win.EndMS == 0 && win.Source != maintenance.SourceFleetTask {
 			return bad("A window that runs once needs an end", "maintenance_schedule")
+		}
+		// A window that is over before it is saved would hold nothing and
+		// only announce an end; an end left as it was stays as it is
+		if win.EndMS != 0 && win.EndMS != endBefore && win.EndMS <= now.UnixMilli() {
+			return bad("The end has to be in the future", "maintenance_schedule")
 		}
 	case maintenance.Weekly:
 		win.StartMS, win.EndMS, win.Cron = 0, 0, ""
@@ -442,8 +469,7 @@ func describe(win *maintenance.Window) string {
 // entry "maintenance_window_created".
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	var b body
-	if err := kit.Bind(r, &b); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	if !bind(w, r, &b) {
 		return
 	}
 	now := h.now()
@@ -486,8 +512,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b body
-	if err := kit.Bind(r, &b); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	if !bind(w, r, &b) {
 		return
 	}
 	now := h.now()
@@ -660,6 +685,11 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 	now := h.now()
 	out := map[string]heldDevice{}
 	var all *heldDevice
+	// Of several windows the one created first holds a device, as
+	// maintenance.Service.HoldFor decides: read them oldest first, and a
+	// device whose own window came after one for the whole server is left
+	// to "all"
+	sort.SliceStable(windows, func(i, j int) bool { return windows[i].CreatedMS < windows[j].CreatedMS })
 	for _, win := range windows {
 		zone := h.svc.ZoneOf(ctx, win)
 		run, holding := maintenance.HoldRun(win, zone, now)
@@ -675,6 +705,9 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 			if all == nil {
 				all = &held
 			}
+			continue
+		}
+		if all != nil {
 			continue
 		}
 		for _, d := range devices {

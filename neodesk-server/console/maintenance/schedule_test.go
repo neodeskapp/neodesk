@@ -157,3 +157,24 @@ func TestAnExtendedRepeatingRunLastsUntilItsNewEnd(t *testing.T) {
 		}
 	}
 }
+
+// Quiet hours need an end other than their start, also when the two are
+// written differently ("8:00" and "08:00" are the same time): otherwise
+// they ran a whole day.
+func TestQuietHoursEndOtherThanStart(t *testing.T) {
+	for _, c := range []struct {
+		start, end string
+		ok         bool
+	}{
+		{"08:00", "08:00", false},
+		{"8:00", "08:00", false},
+		{"08:00", "8:00", false},
+		{"8:00", "08:30", true},
+		{"22:00", "07:00", true},
+	} {
+		q := &QuietHours{Days: []string{"mon"}, StartTime: c.start, EndTime: c.end, Summary: SummarySend}
+		if err := q.Check(); (err == nil) != c.ok {
+			t.Errorf("%s to %s: %v, want ok %v", c.start, c.end, err, c.ok)
+		}
+	}
+}
