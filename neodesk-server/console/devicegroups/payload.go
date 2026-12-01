@@ -24,8 +24,12 @@ import (
 type GroupPayload struct {
 	// GUID is at most 64 characters, empty when none was given.
 	GUID string
-	// Name is at most 80 characters.
+	// Name is at most MaxGroupName characters.
 	Name string
+	// NameTooLong is set when the submitted name, trimmed, was longer than
+	// MaxGroupName characters; Name holds its start. A route that refuses
+	// such a name says so instead of saving the cut one.
+	NameTooLong bool
 	// SourceType is "tag" for a group whose members are the devices with a
 	// tag, "field" (devicefields.GroupSource) for one whose members are the
 	// devices whose field values meet its filter, else "manual".
@@ -59,6 +63,10 @@ type GroupPayload struct {
 	// refuses such a group.
 	TooLong string
 }
+
+// MaxGroupName is the most characters (UTF-16 code units, as the browser
+// counts them) a device group's name holds.
+const MaxGroupName = 80
 
 // MaxAccessListEntries is the most usernames, and the most user groups, an
 // access list of a device group or a folder takes.
@@ -113,7 +121,9 @@ func NormalizeGroupPayload(body map[string]any) GroupPayload {
 	if truthy(body["guid"]) {
 		p.GUID = cut(jsTrim(jsString(body["guid"])), 64)
 	}
-	p.Name = cut(jsTrim(text(body["name"])), 80)
+	name := jsTrim(text(body["name"]))
+	p.Name = cut(name, MaxGroupName)
+	p.NameTooLong = p.Name != name
 	groups := or(or(body["allowed_groups"], body["allowed_user_groups"]), body["user_group_guids"])
 	p.AllowedUsers = access.NormalizeUsernames(body["allowed_users"])
 	p.AllowedGroups = access.NormalizeGroupGUIDs(groups)

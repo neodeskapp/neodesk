@@ -632,6 +632,27 @@
    ]
   }
  },
+ "201 POST /api/device-groups {} as admin": {
+  "bug": "sweep group name",
+  "answer": {
+   "status": 400,
+   "answer": "{\"success\":false,\"error\":\"Name is required\"}"
+  }
+ },
+ "202 POST /api/device-groups {\"name\":\"  \"} as admin": {
+  "bug": "sweep group name",
+  "answer": {
+   "status": 400,
+   "answer": "{\"success\":false,\"error\":\"Name is required\"}"
+  }
+ },
+ "209 POST /api/device-groups [1] as admin": {
+  "bug": "sweep group name",
+  "answer": {
+   "status": 400,
+   "answer": "{\"success\":false,\"error\":\"Name is required\"}"
+  }
+ },
  "21 GET /api/devices?sortBy=password&sortOrder=asc as admin": {
   "bug": "RV25",
   "answer": {
