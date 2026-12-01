@@ -72,6 +72,32 @@ func TestOrgPolicyIsCheckedBeforeItIsStored(t *testing.T) {
 	}
 }
 
+// TestPolicyListEntriesAreStoredAsChecked: list entries are checked
+// without the spaces around them, and stored that way, so a device
+// compares an operator name or an address without them.
+func TestPolicyListEntriesAreStoredAsChecked(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ category, body, want string }{
+		{"network", `{"allowed_relay_servers":[" relay.example.com:21117 "],"ip_allowlist":["\t10.0.0.0/8 "]}`,
+			`{"allowed_relay_servers":["relay.example.com:21117"],"ip_allowlist":["10.0.0.0/8"]}`},
+		{"security", `{"allowed_operators":["  admin ","op1"]}`, `{"allowed_operators":["admin","op1"]}`},
+	} {
+		if status, answer := asConsole(t, srv, http.MethodPut, "/api/org/org-a/policy/"+c.category, c.body); status != http.StatusOK {
+			t.Fatalf("%s %s: %d %s, want 200", c.category, c.body, status, answer)
+		}
+		stored, err := database.GetOrgSetting("org-a", "policy_"+c.category)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stored != c.want {
+			t.Errorf("%s: stored %s, want %s", c.category, stored, c.want)
+		}
+	}
+}
+
 // TestPolicyFieldsAreTheCheckedSettings: the field list the console's
 // resolved policies answer with is the list the check takes, per group in
 // the order of the categories and sorted within a group.
