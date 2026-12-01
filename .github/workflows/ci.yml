@@ -84,7 +84,10 @@ jobs:
           part() { if [ "$all" = true ] || has "$@"; then echo true; else echo false; fi; }
 
           go=$(part '^(neodesk-server/|\.github/test-times\.json$)')
-          web=$(part '^(web-ui/|neodesk-server/protos/)')
+          # The web app's unit tests read the server's source too (the pages
+          # its addresses lead to, its audit actions, its language files), so
+          # a change to the server runs them
+          web=$(part '^(web-ui/|neodesk-server/)')
           cdap=$(part '^(sdks/|bridges/|neodesk-server/cdap/)')
           # The console suite runs against the whole server, so any change
           # to what the server is made of runs it; tests of Go packages and
