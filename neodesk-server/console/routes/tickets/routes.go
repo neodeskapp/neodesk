@@ -352,7 +352,12 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if !h.textMembers(w, r, "description", "device_id", "assigned_to") {
 		return
 	}
-	if !h.deviceAllowed(w, r, jsbind.Of(body.Get("device_id"))) {
+	device := jsbind.Of(body.Get("device_id"))
+	if device.IsString() && utf16Length(jsbind.Trim(device.Str())) > 64 {
+		fail(w, r, http.StatusBadRequest, "Invalid device_id")
+		return
+	}
+	if !h.deviceAllowed(w, r, device) {
 		return
 	}
 	user := kit.User(r)
@@ -362,7 +367,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		Description: jsbind.Of(body.Get("description")).Or(jsbind.String("")),
 		Priority:    effective,
 		Category:    category.Or(jsbind.String("general")),
-		DeviceID:    jsbind.Of(body.Get("device_id")).Or(jsbind.Null),
+		DeviceID:    deviceValue(device),
 		CreatedBy:   jsbind.String(user.Username),
 		AssignedTo:  jsbind.Of(body.Get("assigned_to")).Or(jsbind.Null),
 		SLADueAt:    jsbind.String(h.slaDue(effective.Str())),
@@ -394,6 +399,18 @@ func (h *handlers) deviceAllowed(w http.ResponseWriter, r *http.Request, device 
 		return false
 	}
 	return true
+}
+
+// deviceValue is the device a ticket is about as it is stored: the id
+// without the white space around it, null for none or an empty one.
+func deviceValue(v jsbind.Value) jsbind.Value {
+	if !v.IsString() {
+		return jsbind.Null
+	}
+	if trimmed := jsbind.Trim(v.Str()); trimmed != "" {
+		return jsbind.String(trimmed)
+	}
+	return jsbind.Null
 }
 
 // textMembers checks that the members of the body are text, null or
@@ -543,11 +560,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 				value = jsbind.String(due)
 			}
 		case "device_id":
-			if trimmed := jsbind.Trim(value.Str()); trimmed != "" {
-				value = jsbind.String(trimmed)
-			} else {
-				value = jsbind.Null
-			}
+			value = deviceValue(value)
 		}
 		changes = append(changes, change{column, value})
 	}
