@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -302,8 +303,12 @@ func (h *handlers) apply(win *maintenance.Window, b body, now time.Time, creatin
 	if win.Scope == "" {
 		return bad("Name the devices, groups, organizations, tags or sites the window is for", "maintenance_scope_empty")
 	}
-	if len(maintenance.SplitScope(win.Scope)) > 500 {
+	parts := maintenance.SplitScope(win.Scope)
+	if len(parts) > 500 {
 		return bad("Name at most 500 devices or groups", "maintenance_scope_empty")
+	}
+	if len(parts) > 1 && slices.ContainsFunc(parts, func(p string) bool { return strings.EqualFold(p, maintenance.ScopeAll) }) {
+		return bad(`"all" stands for every device and can't be mixed with other devices or groups`, "maintenance_scope_all")
 	}
 	if b.Schedule != nil {
 		win.Schedule = *b.Schedule

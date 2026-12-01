@@ -46,6 +46,20 @@ var (
 	reWord      = regexp.MustCompile(`^[a-zA-Z]+$`)
 )
 
+// textLimits are the longest texts the branding form takes for its text
+// settings, in UTF-16 code units as the form's maxlength counts them. A
+// longer text through the API was stored as it came and showed in the
+// console's title, the mails and the desktop clients.
+var textLimits = map[string]int{
+	"appName":        50,
+	"appDescription": 120,
+	"logoText":       30,
+	"logoTextAccent": 30,
+	"footerText":     200,
+	"loginTitle":     80,
+	"loginSubtitle":  160,
+}
+
 // isCSSColor reports a colour the stylesheet can use as it is: #rgb,
 // #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla() with numbers,
 // or a colour name.
@@ -139,6 +153,10 @@ func CheckSettings(updates, current any) (problems []Problem) {
 		case !isSetting[key]:
 		case urlSettings[key]:
 			checkAddress(key, value)
+		case textLimits[key] > 0:
+			if text, ok := checkText(value); ok && len(units(text)) > textLimits[key] {
+				refuse(key, RefusedTooLong, "max", strconv.Itoa(textLimits[key]))
+			}
 		case key == "bgColor" || key == "loginBgColor" || key == "agentBgColor" || key == "rdclientBgColor" || key == "glassColor":
 			checkColor(key, value)
 		case colorSettings[key]:

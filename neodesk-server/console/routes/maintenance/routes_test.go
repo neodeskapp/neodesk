@@ -194,3 +194,25 @@ func TestEndAndExtend(t *testing.T) {
 		}
 	})
 }
+
+// "all" mixed with devices or groups is refused with 400, on a new window
+// and on a change, instead of failing when the devices are read.
+func TestAllMixedWithDevicesIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for _, scope := range []string{"all, D1", `D1\nALL`, "group:lab all"} {
+			got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Mixed","scope":"`+scope+`","minutes":30}`)
+			if got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+				t.Errorf("scope %q: %d %s, want 400 maintenance_scope_all", scope, got.Status, got.Body)
+			}
+		}
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"One","scope":"D1","minutes":30}`)
+		if got.Status != 201 {
+			t.Fatalf("create: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, `{"devices":["D1","all"]}`); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+			t.Errorf("change to D1 and all: %d %s, want 400 maintenance_scope_all", got.Status, got.Body)
+		}
+	})
+}

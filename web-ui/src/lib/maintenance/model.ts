@@ -102,20 +102,38 @@ export function dayName(day: string, locale = i18n.locale): string {
 	);
 }
 
-/** How a repeating window repeats; '' for one that runs once */
+/** The browser's time zone, the one the list shows times in */
+export function browserZone(): string {
+	try {
+		return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * How a repeating window repeats; '' for one that runs once. Its time of
+ * day is in the window's zone: when that is not the zone the list shows
+ * times in (viewerZone), the zone follows the time, so "at 22:00" next to
+ * a run shown as 21:00 doesn't read as a mistake.
+ */
 export function scheduleText(
-	w: Pick<MaintenanceWindow, 'schedule' | 'days' | 'start_time' | 'duration_min' | 'cron'>,
+	w: Pick<MaintenanceWindow, 'schedule' | 'days' | 'start_time' | 'duration_min' | 'cron'> &
+		Partial<Pick<MaintenanceWindow, 'zone'>>,
 	t: T,
-	locale = i18n.locale
+	locale = i18n.locale,
+	viewerZone = browserZone()
 ): string {
+	const inZone = (text: string) =>
+		w.zone && viewerZone && w.zone !== viewerZone ? `${text} (${w.zone})` : text;
 	if (w.schedule === 'weekly')
 		return t('maintenance.schedule_weekly', {
 			days: (w.days ?? []).map((d) => dayName(d, locale)).join(', '),
-			time: w.start_time,
+			time: inZone(w.start_time),
 			length: lengthText(w.duration_min)
 		});
 	if (w.schedule === 'cron')
-		return t('maintenance.schedule_cron', { cron: w.cron, length: lengthText(w.duration_min) });
+		return t('maintenance.schedule_cron', { cron: inZone(w.cron), length: lengthText(w.duration_min) });
 	return '';
 }
 
