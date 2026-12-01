@@ -89,17 +89,19 @@ export type ResolvedField = v.InferOutput<typeof ResolvedField>;
 export const ResolvedGroup = v.looseObject({
 	/** Anything stored for the group */
 	set: v.boolean(),
-	/** Who applies the group: the server itself, or the device that asks for its policy */
-	applied_by: v.picklist(['server', 'device']),
+	/** Who applies the group: the server itself, the device that asks for its policy, or each some of it */
+	applied_by: v.picklist(['server', 'device', 'server_and_device']),
 	/** NeoDesk Desktop applies every setting of the group */
 	device_app_applies: v.boolean(),
-	/** The group's settings NeoDesk Desktop applies (session approval, staff who may connect without asking) */
+	/** The group's settings NeoDesk Desktop applies (session approval, staff who may connect without asking, features, IP ranges) */
 	desktop_app_applies: v.optional(v.array(v.string()), []),
 	/** The group's settings NeoDesk Companion applies (those and removing the app) */
 	receiver_applies: v.optional(v.array(v.string()), []),
 	/** Settings NeoDesk on a server without a desktop applies, with the server's shell check */
 	headless_applies: v.optional(v.array(v.string()), []),
-	/** When a change takes effect: "server_minute" or "device_next_check" */
+	/** The group's settings the server applies itself (relay routes); [] from servers that only say applied_by */
+	server_applies: v.optional(v.array(v.string())),
+	/** When a change takes effect: "server_minute", "device_next_check" or "server_minute_and_device_next_check" */
 	timing: v.string(),
 	fields: v.record(v.string(), ResolvedField)
 });
