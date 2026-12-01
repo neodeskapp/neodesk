@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
@@ -683,4 +684,59 @@ func TestDownloadDialsCheckedAddresses(t *testing.T) {
 	conn, err := defaultTransport().(*http.Transport).DialContext(ctx, "tcp", "artifact.invalid:"+port)
 	must(t, err)
 	conn.Close()
+}
+
+// TestGithubActionsBuildOutlastsAMomentWithoutGitHub keeps waiting for
+// the run when a few polls get no answer or a server error: a build on
+// macOS failed after half an hour because one poll of the run's state
+// met a dropped connection (EOF). A refusal ends it at once, and so do
+// too many failures in a row.
+func TestGithubActionsBuildOutlastsAMomentWithoutGitHub(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		failures []int // per failed poll of the run: 0 is no answer, else the status
+		want     string
+	}{
+		{"no answer, then 502 and 429", []int{0, 502, 429}, "found"},
+		{"too many failures in a row", []int{0, 0, 0, 0, 0, 0}, "fail"},
+		{"a refusal", []int{404}, "fail"},
+	} {
+		polls, listed := 0, false
+		var mu sync.Mutex
+		gh := &fakeGitHub{answer: func(r *http.Request) *http.Response {
+			u := r.URL.String()
+			mu.Lock()
+			defer mu.Unlock()
+			switch {
+			case r.Method == http.MethodPost && strings.HasSuffix(u, "/dispatches"):
+				return reply(204, nil)
+			case strings.Contains(u, "/runs?event=workflow_dispatch"):
+				return reply(200, []byte(`{"workflow_runs":[{"id":7,"head_sha":"abc","created_at":"2999-01-01T00:00:00Z"}]}`))
+			case strings.HasSuffix(u, "/actions/runs/7"):
+				polls++
+				if polls <= len(c.failures) {
+					if c.failures[polls-1] == 0 {
+						return nil
+					}
+					return reply(c.failures[polls-1], []byte(`{}`))
+				}
+				return reply(200, []byte(`{"id":7,"status":"completed","conclusion":"success"}`))
+			case strings.Contains(u, "/actions/runs/7/artifacts"):
+				listed = true
+				return reply(200, []byte(`{"artifacts":[{"name":"neodesk-companion-gen1","archive_download_url":"https://api.github.com/artifact.zip"}]}`))
+			}
+			return reply(500, nil)
+		}}
+		s := New(Options{DataDir: t.TempDir(), HTTP: gh, Env: func() []string { return nil },
+			Sleep: func(context.Context, time.Duration) error { return nil }})
+		_, err := s.runGithubActionsBuild(context.Background(), goapi.NewObject("generationId", "gen1", "clientCommit", "abc"), "", t.TempDir())
+		// A build that waited the failures out goes on to the run's
+		// artifacts (whose download the fake does not serve)
+		if (c.want == "found") != listed {
+			t.Errorf("%s: %v after %d polls", c.name, err, polls)
+		}
+		if c.name == "a refusal" && polls != 1 {
+			t.Errorf("a refusal: %d polls, want 1", polls)
+		}
+	}
 }
