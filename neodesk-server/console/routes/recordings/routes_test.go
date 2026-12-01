@@ -45,7 +45,7 @@ func newWorld(t *testing.T, roles routetest.Overrides) *routetest.World {
 			}
 			return routetest.Reply{Status: 200, Body: body + `}`}
 		case c.Target == "/api/peers/PC3/policy":
-			return routetest.Reply{Status: 200, Body: `{"features":{"allow_recording":false}}`}
+			return routetest.Reply{Status: 200, Body: `{"device_id":"PC3","org_id":"org-3","policies":{"features":{"allow_recording":false},"security":{"allow_uninstall":true}},"shell":{"user":"","allowed":true,"login":"account","files_allowed":true}}`}
 		case strings.HasSuffix(c.Target, "/policy"):
 			return routetest.Reply{Status: 200, Body: `{}`}
 		case strings.HasPrefix(c.Target, "/api/peers/PC1"):
