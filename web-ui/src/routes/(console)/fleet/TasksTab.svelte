@@ -2,7 +2,8 @@
   Fleet > Tasks: one job on many devices, now or on a schedule. Search (name
   and devices, in the page) and a status filter (asks the server); Create
   task opens the form sheet. A click on a row shows the task's last run in
-  a sheet, device by device, with the output; Retry for failed tasks; the
+  a sheet, device by device, with the output; Retry for failed tasks that
+  have a failed or timed out device; the
   row menu has Output, Edit and Delete. Devices take a task when they next
   check in, so a run can wait for an offline device. With ?task_for=<id>
   (the device list's Create task) the form opens with that device.
@@ -20,6 +21,7 @@
 		type Task
 	} from '#lib/api/fleet.ts';
 	import {
+		canRetry,
 		filterTasks,
 		taskForFrom,
 		taskSchedule,
@@ -206,7 +208,7 @@
 
 {#snippet lastRunCell(x: Task)}<Time value={x.last_run} />{/snippet}
 
-{#snippet actionsCell(x: Task)}{#if canEdit && x.status === 'failed'}<Button
+{#snippet actionsCell(x: Task)}{#if canEdit && canRetry(x)}<Button
 			size="sm"
 			icon={ICONS.retry}
 			onclick={() => void retry(x)}>{t('fleet.task_retry')}</Button
@@ -284,7 +286,7 @@
 		onclose={() => (sheet = null)}
 	>
 		{#snippet actions()}
-			{#if canEdit && task.status === 'failed'}
+			{#if canEdit && canRetry(task)}
 				<Button icon={ICONS.retry} onclick={() => void retry(task)}>{t('fleet.task_retry')}</Button>
 			{/if}
 		{/snippet}

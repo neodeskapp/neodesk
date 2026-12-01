@@ -123,7 +123,9 @@ export const Task = v.looseObject({
 	payload: Str,
 	retries: OptNum,
 	timeout: OptNum,
-	next_run: Str
+	next_run: Str,
+	/** How many devices of the last run are in each state (list reads) */
+	counts: v.optional(v.nullable(v.record(v.string(), v.number())), null)
 });
 export type Task = v.InferOutput<typeof Task>;
 
