@@ -118,8 +118,9 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 		t.Fatal(err)
 	}
 	svc := NewService(database, nil, 1, true)
+	svc.now = clearOfMonthStart(time.Now())
 	_ = svc.EnsureContractPeriod(mustContract(t, database))
-	started := time.Now().UTC().Add(-2 * time.Hour)
+	started := svc.nowUTC().Add(-2 * time.Hour)
 	if err := database.CreateBillingSession(&db.BillingSession{ID: "s1", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r1",
 		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: started, Currency: "EUR"}); err != nil {
 		t.Fatal(err)
@@ -127,6 +128,20 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 	c := mustContract(t, database)
 	return svc, &activeSession{ID: "s1", ContractID: "c1", RelayUUID: "r1", StartedAt: started,
 		RemainingAtStart: c.RemainingMinutes, HourlyRate: 60, OverageRate: 90, Currency: "EUR", Phase: PhaseIncluded}
+}
+
+// clearOfMonthStart is a clock for sessions that started two hours ago:
+// the system's time, moved past the first two hours of the month when it
+// is in them, so the session doesn't cross the month boundary (where the
+// billing splits it into two rounded stretches).
+func clearOfMonthStart(now time.Time) func() time.Time {
+	now = now.UTC()
+	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	offset := time.Duration(0)
+	if clear := monthStart.Add(2*time.Hour + 5*time.Minute); now.Before(clear) {
+		offset = clear.Sub(now)
+	}
+	return func() time.Time { return time.Now().UTC().Add(offset) }
 }
 
 func mustContract(t *testing.T, database db.Database) *db.BillingContract {

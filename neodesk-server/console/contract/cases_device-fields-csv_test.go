@@ -20,6 +20,8 @@ import (
 // read of a token nothing has: a token made here would move the ids the
 // tokens groups' answers carry.
 func init() {
+	// The export's file name holds the day it was made
+	dated := []string{"content-disposition"}
 	csvFile := "id,contract_customer\r\n900100020,Acme\r\n900100021,-\r\n999999999,Nobody\r\n"
 	contract.Group("device-fields-csv",
 		contract.Case{
@@ -38,11 +40,11 @@ func init() {
 		},
 
 		// Export
-		contract.Case{Name: "export", Path: "/api/device-fields/export", Query: map[string][]string{"keys": {"contract_customer,contract_price"}}},
-		contract.Case{Name: "export-semicolon", Path: "/api/device-fields/export", Query: map[string][]string{"keys": {"contract_customer"}, "sep": {"semicolon"}}},
+		contract.Case{Name: "export", Path: "/api/device-fields/export", VolatileHeaders: dated, Query: map[string][]string{"keys": {"contract_customer,contract_price"}}},
+		contract.Case{Name: "export-semicolon", Path: "/api/device-fields/export", VolatileHeaders: dated, Query: map[string][]string{"keys": {"contract_customer"}, "sep": {"semicolon"}}},
 		contract.Case{Name: "export-unknown-key", Path: "/api/device-fields/export", Query: map[string][]string{"keys": {"nosuch"}}},
 		contract.Case{Name: "export-bad-separator", Path: "/api/device-fields/export", Query: map[string][]string{"sep": {"pipe"}}},
-		contract.Case{Name: "export-filter-restricted", Path: "/api/device-fields/export", Query: map[string][]string{"f": {"contract_price:min:1"}}},
+		contract.Case{Name: "export-filter-restricted", Path: "/api/device-fields/export", VolatileHeaders: dated, Query: map[string][]string{"f": {"contract_price:min:1"}}},
 
 		// Import
 		contract.Case{
@@ -76,7 +78,7 @@ func init() {
 			Name: "import-skip-bad-rows", Method: "POST", Path: "/api/device-fields/import",
 			Query: map[string][]string{"skip_bad_rows": {"true"}}, RawBody: csvFile, ContentType: "text/csv",
 		},
-		contract.Case{Name: "export-after-import", Path: "/api/device-fields/export", Query: map[string][]string{"keys": {"contract_customer"}}},
+		contract.Case{Name: "export-after-import", Path: "/api/device-fields/export", VolatileHeaders: dated, Query: map[string][]string{"keys": {"contract_customer"}}},
 
 		// Presets of enrollment tokens: refusals before any token is made
 		contract.Case{
