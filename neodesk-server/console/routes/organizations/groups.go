@@ -56,6 +56,8 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 		invalid(w, r, err)
 		return
 	}
+	// The name for the audit entry, while the organization is there
+	name := h.named(r)
 	resp, err := h.api.Request(r.Context(), http.MethodDelete, target)
 	if err != nil {
 		status, data := goapipath.FailureOf(err, unreachable)
@@ -67,7 +69,7 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 			h.log.Warn("[org] clearing the team of the organization's device groups failed:", jsbind.Message(err))
 		}
 	}
-	h.audit(r, "org_deleted", "Organization "+r.PathValue("id")+" deleted")
+	h.audit(r, "org_deleted", "Organization "+name+" deleted")
 	goapipath.WriteJSON(w, r, resp.Status, resp.Data())
 }
 
@@ -126,7 +128,7 @@ func (h *handlers) removeMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, ok := h.write(w, r, http.MethodDelete, org+"/members/"+segment, false); ok {
-		h.audit(r, "org_user_unlinked", "Organization "+r.PathValue("id")+": account "+member+" removed")
+		h.audit(r, "org_user_unlinked", "Organization "+h.named(r)+": account "+member+" removed")
 	}
 }
 

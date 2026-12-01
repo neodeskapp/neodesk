@@ -35,7 +35,7 @@ func (h *handlers) createAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if answer, ok := h.write(w, r, http.MethodPost, target, true); ok {
-		h.audit(r, "org_account_created", "Organization "+r.PathValue("id")+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "username"))+" created")
+		h.audit(r, "org_account_created", "Organization "+h.named(r)+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "username"))+" created")
 	}
 }
 
@@ -58,7 +58,7 @@ func (h *handlers) changeAccount(w http.ResponseWriter, r *http.Request) {
 			fields = append(fields, f.word)
 		}
 	}
-	details := "Organization " + r.PathValue("id") + ": account " + accountLabel(answer, r.PathValue("uid")) + " changed"
+	details := "Organization " + h.named(r) + ": account " + accountLabel(answer, r.PathValue("uid")) + " changed"
 	if len(fields) > 0 {
 		details += " (" + strings.Join(fields, ", ") + ")"
 	}
@@ -73,7 +73,7 @@ func (h *handlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, ok := h.write(w, r, http.MethodDelete, target, false); ok {
-		h.audit(r, "org_account_deleted", "Organization "+r.PathValue("id")+": account "+r.PathValue("uid")+" deleted")
+		h.audit(r, "org_account_deleted", "Organization "+h.named(r)+": account "+r.PathValue("uid")+" deleted")
 	}
 }
 
@@ -86,7 +86,7 @@ func (h *handlers) addMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if answer, ok := h.write(w, r, http.MethodPost, target, true); ok {
-		h.audit(r, "org_user_linked", "Organization "+r.PathValue("id")+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "user_id"))+" added")
+		h.audit(r, "org_user_linked", "Organization "+h.named(r)+": account "+accountLabel(answer, jsreq.Prop(jsreq.Body(r), "user_id"))+" added")
 	}
 }
 
@@ -99,7 +99,7 @@ func (h *handlers) saveSetting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, ok := h.write(w, r, http.MethodPut, target, true); ok {
-		h.audit(r, "org_settings_changed", "Organization "+r.PathValue("id")+": setting "+jsreq.StringOr(jsreq.Prop(jsreq.Body(r), "key"), "?")+" saved")
+		h.audit(r, "org_settings_changed", "Organization "+h.named(r)+": setting "+jsreq.StringOr(jsreq.Prop(jsreq.Body(r), "key"), "?")+" saved")
 	}
 }
 
@@ -111,8 +111,23 @@ func (h *handlers) saveAddressBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, ok := h.write(w, r, http.MethodPut, target, true); ok {
-		h.audit(r, "org_address_book_changed", "Organization "+r.PathValue("id")+": shared address book saved")
+		h.audit(r, "org_address_book_changed", "Organization "+h.named(r)+": shared address book saved")
 	}
+}
+
+// named is "Acme (o1)" for the organization of the path, as the API
+// server names it, or the id alone when it cannot be read.
+func (h *handlers) named(r *http.Request) string {
+	id := r.PathValue("id")
+	target, err := orgPath("")(r)
+	if err != nil {
+		return id
+	}
+	resp, err := h.api.Request(r.Context(), http.MethodGet, target)
+	if err != nil {
+		return id
+	}
+	return orgLabel(resp.Data(), id)
 }
 
 // orgLabel is "Acme (o1)" for an answer with the organization's name, the

@@ -9,7 +9,8 @@ import (
 )
 
 // TestChangesAreAudited: every change of an organization the API server
-// takes writes an audit entry that names the organization and what
+// takes writes an audit entry that names the organization (its name as
+// the API server has it, and its id) and what
 // changed, never a password or a setting's value; a refused change
 // writes none.
 func TestChangesAreAudited(t *testing.T) {
@@ -18,6 +19,7 @@ func TestChangesAreAudited(t *testing.T) {
 	admin := w.As("admin")
 	api.On("POST /api/org", http.StatusCreated, `{"id":"o1","name":" Acme ","slug":"acme"}`)
 	api.On("PUT /api/org/o1", http.StatusOK, `{"id":"o1","name":"Acme Ltd"}`)
+	api.On("GET /api/org/o1", http.StatusOK, `{"id":"o1","name":"Acme Ltd"}`)
 	api.On("POST /api/org/o1/users", http.StatusCreated, `{"id":"u7","username":"alice"}`)
 	api.On("PUT /api/org/o1/users/u7", http.StatusOK, `{"id":"u7","username":"alice"}`)
 	api.On("DELETE /api/org/o1/users/u7", http.StatusNoContent, ``)
@@ -56,16 +58,16 @@ func TestChangesAreAudited(t *testing.T) {
 	want := []string{
 		"org_created|Organization Acme (o1) created",
 		"org_changed|Organization Acme Ltd (o1) saved",
-		"org_account_created|Organization o1: account alice created",
-		"org_account_changed|Organization o1: account alice changed (email, password)",
-		"org_account_deleted|Organization o1: account u7 deleted",
-		"org_user_linked|Organization o1: account bob added",
-		"org_user_unlinked|Organization o1: account 5 removed",
-		"org_device_assigned|Organization o1: device 900100001 assigned",
-		"org_device_unassigned|Organization o1: device 900100001 removed",
-		"org_settings_changed|Organization o1: setting timezone saved",
-		"org_address_book_changed|Organization o1: shared address book saved",
-		"org_deleted|Organization o1 deleted",
+		"org_account_created|Organization Acme Ltd (o1): account alice created",
+		"org_account_changed|Organization Acme Ltd (o1): account alice changed (email, password)",
+		"org_account_deleted|Organization Acme Ltd (o1): account u7 deleted",
+		"org_user_linked|Organization Acme Ltd (o1): account bob added",
+		"org_user_unlinked|Organization Acme Ltd (o1): account 5 removed",
+		"org_device_assigned|Organization Acme Ltd (o1): device 900100001 assigned",
+		"org_device_unassigned|Organization Acme Ltd (o1): device 900100001 removed",
+		"org_settings_changed|Organization Acme Ltd (o1): setting timezone saved",
+		"org_address_book_changed|Organization Acme Ltd (o1): shared address book saved",
+		"org_deleted|Organization Acme Ltd (o1) deleted",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("audit entries:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
