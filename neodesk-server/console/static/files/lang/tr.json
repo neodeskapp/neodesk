@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Cihaz alanı silindi",
     "action_device_fields_reordered": "Cihaz alanları yeniden sıralandı",
     "action_device_field_value_changed": "Cihaz alanı değeri değiştirildi",
-    "action_device_field_presets_changed": "Cihaz alanı ön ayarları değiştirildi"
+    "action_device_field_presets_changed": "Cihaz alanı ön ayarları değiştirildi",
+    "action_server_attestation_started": "Kapasite testi başlatıldı",
+    "action_server_attestation_aborted": "Kapasite testi durduruldu",
+    "action_server_attestation_badge_updated": "Kapasite testi rozeti değiştirildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Поле пристрою видалено",
     "action_device_fields_reordered": "Порядок полів пристроїв змінено",
     "action_device_field_value_changed": "Значення поля пристрою змінено",
-    "action_device_field_presets_changed": "Змінено попередні значення полів пристроїв"
+    "action_device_field_presets_changed": "Змінено попередні значення полів пристроїв",
+    "action_server_attestation_started": "Тест потужності запущено",
+    "action_server_attestation_aborted": "Тест потужності зупинено",
+    "action_server_attestation_badge_updated": "Значок тесту потужності змінено"
   },
   "generator": {
     "alpha_badge": "ALPHA",

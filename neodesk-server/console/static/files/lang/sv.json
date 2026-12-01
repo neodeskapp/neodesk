@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Enhetsfält borttaget",
     "action_device_fields_reordered": "Enhetsfält omsorterade",
     "action_device_field_value_changed": "Värde i enhetsfält ändrat",
-    "action_device_field_presets_changed": "Förinställda enhetsfältvärden ändrade"
+    "action_device_field_presets_changed": "Förinställda enhetsfältvärden ändrade",
+    "action_server_attestation_started": "Kapacitetstest startat",
+    "action_server_attestation_aborted": "Kapacitetstest stoppat",
+    "action_server_attestation_badge_updated": "Kapacitetstestets märke ändrat"
   },
   "generator": {
     "alpha_badge": "ALPHA",

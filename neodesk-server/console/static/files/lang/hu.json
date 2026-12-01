@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Eszközmező törölve",
     "action_device_fields_reordered": "Eszközmezők átrendezve",
     "action_device_field_value_changed": "Eszközmező értéke módosítva",
-    "action_device_field_presets_changed": "Eszközmezők előbeállításai módosítva"
+    "action_device_field_presets_changed": "Eszközmezők előbeállításai módosítva",
+    "action_server_attestation_started": "Kapacitásteszt elindítva",
+    "action_server_attestation_aborted": "Kapacitásteszt leállítva",
+    "action_server_attestation_badge_updated": "Kapacitásteszt jelvénye módosítva"
   },
   "generator": {
     "alpha_badge": "ALPHA",

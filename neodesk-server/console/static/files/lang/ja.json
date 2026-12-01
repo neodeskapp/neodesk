@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "デバイスフィールドを削除しました",
     "action_device_fields_reordered": "デバイスフィールドを並べ替えました",
     "action_device_field_value_changed": "デバイスフィールドの値を変更しました",
-    "action_device_field_presets_changed": "デバイスフィールドのプリセットを変更しました"
+    "action_device_field_presets_changed": "デバイスフィールドのプリセットを変更しました",
+    "action_server_attestation_started": "容量テストを開始",
+    "action_server_attestation_aborted": "容量テストを中止",
+    "action_server_attestation_badge_updated": "容量テストのバッジを変更"
   },
   "generator": {
     "alpha_badge": "ALPHA",

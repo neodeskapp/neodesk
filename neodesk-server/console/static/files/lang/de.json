@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "Gerätefeld gelöscht",
     "action_device_fields_reordered": "Gerätefelder neu sortiert",
     "action_device_field_value_changed": "Wert eines Gerätefelds geändert",
-    "action_device_field_presets_changed": "Vorgaben für Gerätefelder geändert"
+    "action_device_field_presets_changed": "Vorgaben für Gerätefelder geändert",
+    "action_server_attestation_started": "Kapazitätstest gestartet",
+    "action_server_attestation_aborted": "Kapazitätstest abgebrochen",
+    "action_server_attestation_badge_updated": "Abzeichen auf der Anmeldeseite geändert"
   },
   "generator": {
     "alpha_badge": "ALPHA",

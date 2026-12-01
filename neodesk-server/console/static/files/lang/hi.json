@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "डिवाइस फ़ील्ड हटाया गया",
     "action_device_fields_reordered": "डिवाइस फ़ील्ड का क्रम बदला गया",
     "action_device_field_value_changed": "डिवाइस फ़ील्ड का मान बदला गया",
-    "action_device_field_presets_changed": "डिवाइस फ़ील्ड के पूर्वनिर्धारित मान बदले गए"
+    "action_device_field_presets_changed": "डिवाइस फ़ील्ड के पूर्वनिर्धारित मान बदले गए",
+    "action_server_attestation_started": "क्षमता परीक्षण शुरू किया गया",
+    "action_server_attestation_aborted": "क्षमता परीक्षण रोका गया",
+    "action_server_attestation_badge_updated": "क्षमता परीक्षण बैज बदला गया"
   },
   "generator": {
     "alpha_badge": "ALPHA",

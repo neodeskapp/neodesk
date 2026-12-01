@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "ลบฟิลด์อุปกรณ์แล้ว",
     "action_device_fields_reordered": "จัดลำดับฟิลด์อุปกรณ์ใหม่แล้ว",
     "action_device_field_value_changed": "เปลี่ยนค่าฟิลด์อุปกรณ์แล้ว",
-    "action_device_field_presets_changed": "เปลี่ยนค่าที่ตั้งไว้ล่วงหน้าของฟิลด์อุปกรณ์แล้ว"
+    "action_device_field_presets_changed": "เปลี่ยนค่าที่ตั้งไว้ล่วงหน้าของฟิลด์อุปกรณ์แล้ว",
+    "action_server_attestation_started": "เริ่มทดสอบความจุแล้ว",
+    "action_server_attestation_aborted": "หยุดทดสอบความจุแล้ว",
+    "action_server_attestation_badge_updated": "เปลี่ยนตราทดสอบความจุแล้ว"
   },
   "generator": {
     "alpha_badge": "ALPHA",

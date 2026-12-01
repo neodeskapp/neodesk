@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Câmp de dispozitiv șters",
     "action_device_fields_reordered": "Câmpuri de dispozitiv reordonate",
     "action_device_field_value_changed": "Valoarea unui câmp de dispozitiv modificată",
-    "action_device_field_presets_changed": "Valorile presetate ale câmpurilor de dispozitiv au fost modificate"
+    "action_device_field_presets_changed": "Valorile presetate ale câmpurilor de dispozitiv au fost modificate",
+    "action_server_attestation_started": "Test de capacitate pornit",
+    "action_server_attestation_aborted": "Test de capacitate oprit",
+    "action_server_attestation_badge_updated": "Insigna testului de capacitate modificată"
   },
   "generator": {
     "alpha_badge": "ALPHA",

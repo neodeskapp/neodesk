@@ -2832,7 +2832,10 @@
     "action_device_field_deleted": "已刪除裝置欄位",
     "action_device_fields_reordered": "已重新排序裝置欄位",
     "action_device_field_value_changed": "已變更裝置欄位值",
-    "action_device_field_presets_changed": "已變更裝置欄位預設值"
+    "action_device_field_presets_changed": "已變更裝置欄位預設值",
+    "action_server_attestation_started": "已開始容量測試",
+    "action_server_attestation_aborted": "已停止容量測試",
+    "action_server_attestation_badge_updated": "已變更容量測試徽章"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "Usunięto pole urządzenia",
     "action_device_fields_reordered": "Zmieniono kolejność pól urządzeń",
     "action_device_field_value_changed": "Zmieniono wartość pola urządzenia",
-    "action_device_field_presets_changed": "Zmieniono wstępne wartości pól urządzeń"
+    "action_device_field_presets_changed": "Zmieniono wstępne wartości pól urządzeń",
+    "action_server_attestation_started": "Uruchomiono test wydajności",
+    "action_server_attestation_aborted": "Zatrzymano test wydajności",
+    "action_server_attestation_badge_updated": "Zmieniono odznakę testu wydajności"
   },
   "generator": {
     "alpha_badge": "ALPHA",

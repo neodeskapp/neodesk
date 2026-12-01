@@ -2835,7 +2835,10 @@
     "action_device_field_deleted": "تم حذف حقل جهاز",
     "action_device_fields_reordered": "تمت إعادة ترتيب حقول الأجهزة",
     "action_device_field_value_changed": "تم تغيير قيمة حقل جهاز",
-    "action_device_field_presets_changed": "تم تغيير القيم المعدّة مسبقًا لحقول الأجهزة"
+    "action_device_field_presets_changed": "تم تغيير القيم المعدّة مسبقًا لحقول الأجهزة",
+    "action_server_attestation_started": "بدأ اختبار السعة",
+    "action_server_attestation_aborted": "تم إيقاف اختبار السعة",
+    "action_server_attestation_badge_updated": "تم تغيير شارة اختبار السعة"
   },
   "generator": {
     "alpha_badge": "ALPHA",

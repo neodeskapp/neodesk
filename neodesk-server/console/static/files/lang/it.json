@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "Campo dispositivo eliminato",
     "action_device_fields_reordered": "Campi dispositivo riordinati",
     "action_device_field_value_changed": "Valore di un campo dispositivo modificato",
-    "action_device_field_presets_changed": "Valori preimpostati dei campi dispositivo modificati"
+    "action_device_field_presets_changed": "Valori preimpostati dei campi dispositivo modificati",
+    "action_server_attestation_started": "Test di capacità avviato",
+    "action_server_attestation_aborted": "Test di capacità interrotto",
+    "action_server_attestation_badge_updated": "Badge del test di capacità modificato"
   },
   "generator": {
     "alpha_badge": "ALPHA",

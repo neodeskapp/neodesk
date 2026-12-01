@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Enhedsfelt slettet",
     "action_device_fields_reordered": "Enhedsfelter sorteret om",
     "action_device_field_value_changed": "Værdi i enhedsfelt ændret",
-    "action_device_field_presets_changed": "Forudindstillede enhedsfeltværdier ændret"
+    "action_device_field_presets_changed": "Forudindstillede enhedsfeltværdier ændret",
+    "action_server_attestation_started": "Kapacitetstest startet",
+    "action_server_attestation_aborted": "Kapacitetstest stoppet",
+    "action_server_attestation_badge_updated": "Kapacitetstestens badge ændret"
   },
   "generator": {
     "alpha_badge": "ALPHA",

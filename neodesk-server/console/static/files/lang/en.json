@@ -2836,7 +2836,10 @@
         "action_device_field_deleted": "Device field deleted",
         "action_device_fields_reordered": "Device fields reordered",
         "action_device_field_value_changed": "Device field value changed",
-        "action_device_field_presets_changed": "Device field presets changed"
+        "action_device_field_presets_changed": "Device field presets changed",
+        "action_server_attestation_started": "Capacity test started",
+        "action_server_attestation_aborted": "Capacity test stopped",
+        "action_server_attestation_badge_updated": "Sign-in page badge changed"
     },
     "generator": {
         "alpha_badge": "ALPHA",

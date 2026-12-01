@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Laitekenttä poistettu",
     "action_device_fields_reordered": "Laitekenttien järjestystä muutettu",
     "action_device_field_value_changed": "Laitekentän arvoa muutettu",
-    "action_device_field_presets_changed": "Laitekenttien esiasetuksia muutettu"
+    "action_device_field_presets_changed": "Laitekenttien esiasetuksia muutettu",
+    "action_server_attestation_started": "Kapasiteettitesti käynnistetty",
+    "action_server_attestation_aborted": "Kapasiteettitesti pysäytetty",
+    "action_server_attestation_badge_updated": "Kapasiteettitestin merkkiä muutettu"
   },
   "generator": {
     "alpha_badge": "ALPHA",

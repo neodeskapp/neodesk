@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "已删除设备字段",
     "action_device_fields_reordered": "已重新排序设备字段",
     "action_device_field_value_changed": "已更改设备字段值",
-    "action_device_field_presets_changed": "已更改设备字段预设值"
+    "action_device_field_presets_changed": "已更改设备字段预设值",
+    "action_server_attestation_started": "已开始容量测试",
+    "action_server_attestation_aborted": "已停止容量测试",
+    "action_server_attestation_badge_updated": "已更改容量测试徽章"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Kolom perangkat dihapus",
     "action_device_fields_reordered": "Kolom perangkat diurutkan ulang",
     "action_device_field_value_changed": "Nilai kolom perangkat diubah",
-    "action_device_field_presets_changed": "Nilai prasetel kolom perangkat diubah"
+    "action_device_field_presets_changed": "Nilai prasetel kolom perangkat diubah",
+    "action_server_attestation_started": "Uji kapasitas dimulai",
+    "action_server_attestation_aborted": "Uji kapasitas dihentikan",
+    "action_server_attestation_badge_updated": "Lencana uji kapasitas diubah"
   },
   "generator": {
     "alpha_badge": "ALPHA",

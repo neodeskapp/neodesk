@@ -2828,7 +2828,10 @@
     "action_device_field_deleted": "Apparaatveld verwijderd",
     "action_device_fields_reordered": "Apparaatvelden opnieuw geordend",
     "action_device_field_value_changed": "Waarde van een apparaatveld gewijzigd",
-    "action_device_field_presets_changed": "Vooraf ingestelde apparaatveldwaarden gewijzigd"
+    "action_device_field_presets_changed": "Vooraf ingestelde apparaatveldwaarden gewijzigd",
+    "action_server_attestation_started": "Capaciteitstest gestart",
+    "action_server_attestation_aborted": "Capaciteitstest gestopt",
+    "action_server_attestation_badge_updated": "Badge van capaciteitstest gewijzigd"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2832,7 +2832,10 @@
     "action_device_field_deleted": "Champ d'appareil supprimé",
     "action_device_fields_reordered": "Champs d'appareil réordonnés",
     "action_device_field_value_changed": "Valeur d'un champ d'appareil modifiée",
-    "action_device_field_presets_changed": "Valeurs prédéfinies des champs d'appareil modifiées"
+    "action_device_field_presets_changed": "Valeurs prédéfinies des champs d'appareil modifiées",
+    "action_server_attestation_started": "Test de capacité lancé",
+    "action_server_attestation_aborted": "Test de capacité arrêté",
+    "action_server_attestation_badge_updated": "Badge du test de capacité modifié"
   },
   "generator": {
     "alpha_badge": "ALPHA",

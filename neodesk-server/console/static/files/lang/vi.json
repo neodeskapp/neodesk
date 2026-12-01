@@ -2834,7 +2834,10 @@
     "action_device_field_deleted": "Đã xóa trường thiết bị",
     "action_device_fields_reordered": "Đã sắp xếp lại các trường thiết bị",
     "action_device_field_value_changed": "Đã thay đổi giá trị trường thiết bị",
-    "action_device_field_presets_changed": "Đã thay đổi giá trị đặt sẵn của trường thiết bị"
+    "action_device_field_presets_changed": "Đã thay đổi giá trị đặt sẵn của trường thiết bị",
+    "action_server_attestation_started": "Đã bắt đầu kiểm tra công suất",
+    "action_server_attestation_aborted": "Đã dừng kiểm tra công suất",
+    "action_server_attestation_badge_updated": "Đã thay đổi huy hiệu kiểm tra công suất"
   },
   "generator": {
     "alpha_badge": "ALPHA",
