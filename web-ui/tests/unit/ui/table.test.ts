@@ -400,6 +400,16 @@ describe('Table: long lists', () => {
 		expect(spacer.closest('tr')).toHaveAttribute('aria-hidden', 'true');
 	});
 
+	test('a spacer spans one column, so columns a page hides with CSS take no width', () => {
+		// In a table with fixed column widths, a spacer cell that spans every
+		// column made the hidden ones count again: the device list at 1280 px
+		// kept 115 px free for its hidden Type and Tags and squeezed the name
+		render(Table<Dev>, { ...base, rows: many(5000), columns: cols() });
+		const spacers = document.querySelectorAll<HTMLTableCellElement>('tbody tr.spacer td');
+		expect(spacers.length).toBeGreaterThan(0);
+		for (const td of spacers) expect(td.colSpan).toBe(1);
+	});
+
 	test('short lists render every row without aria-rowcount', () => {
 		render(Table<Dev>, { ...base, rows: many(150), columns: cols() });
 		expect(document.querySelectorAll('tbody tr[data-index]')).toHaveLength(150);
