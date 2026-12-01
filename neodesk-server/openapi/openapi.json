@@ -6418,6 +6418,254 @@
     "x-command": "neodesk companion releases"
    }
   },
+  "/api/companion-releases/auto-import": {
+   "get": {
+    "operationId": "companionAutoImport",
+    "summary": "Show the automatic import of NeoDesk Companion releases",
+    "description": "Whether the server imports new Companion releases by itself (every 6 hours), what the last look did, the release installed Companions update to, and how many Companions run which version.",
+    "tags": [
+     "companion"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "paused": {
+           "type": "boolean",
+           "description": "The automatic import is paused; importing by hand still works"
+          },
+          "paused_by": {
+           "type": "string"
+          },
+          "paused_at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "last_check": {
+           "type": "string",
+           "format": "date-time",
+           "description": "When the automatic import last asked GitHub"
+          },
+          "last_result": {
+           "type": "string",
+           "enum": [
+            "imported",
+            "up_to_date",
+            "failed"
+           ]
+          },
+          "last_import": {
+           "type": "string",
+           "description": "The tag of the release imported last, automatically or by hand"
+          },
+          "last_import_at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "last_error": {
+           "type": "string"
+          },
+          "interval_hours": {
+           "type": "integer",
+           "description": "How often the automatic import looks for a new release"
+          },
+          "offered": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "The release installed Companions update to: the newest one imported with its signed manifest"
+          },
+          "versions": {
+           "type": "array",
+           "description": "The Companions seen in the last 90 days, by kind and version",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "generic",
+               "embedded"
+              ]
+             },
+             "version": {
+              "type": "string"
+             },
+             "count": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "kind",
+             "version",
+             "count"
+            ]
+           }
+          }
+         },
+         "required": [
+          "success",
+          "paused",
+          "interval_hours",
+          "offered",
+          "versions"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "enrollment.manage",
+    "x-command": "neodesk companion auto-import"
+   },
+   "put": {
+    "operationId": "companionAutoImportSet",
+    "summary": "Pause or resume the automatic import of NeoDesk Companion releases",
+    "tags": [
+     "companion"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "paused": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "paused"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "paused": {
+           "type": "boolean",
+           "description": "The automatic import is paused; importing by hand still works"
+          },
+          "paused_by": {
+           "type": "string"
+          },
+          "paused_at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "last_check": {
+           "type": "string",
+           "format": "date-time",
+           "description": "When the automatic import last asked GitHub"
+          },
+          "last_result": {
+           "type": "string",
+           "enum": [
+            "imported",
+            "up_to_date",
+            "failed"
+           ]
+          },
+          "last_import": {
+           "type": "string",
+           "description": "The tag of the release imported last, automatically or by hand"
+          },
+          "last_import_at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "last_error": {
+           "type": "string"
+          },
+          "interval_hours": {
+           "type": "integer",
+           "description": "How often the automatic import looks for a new release"
+          },
+          "offered": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "The release installed Companions update to: the newest one imported with its signed manifest"
+          },
+          "versions": {
+           "type": "array",
+           "description": "The Companions seen in the last 90 days, by kind and version",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "generic",
+               "embedded"
+              ]
+             },
+             "version": {
+              "type": "string"
+             },
+             "count": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "kind",
+             "version",
+             "count"
+            ]
+           }
+          }
+         },
+         "required": [
+          "success",
+          "paused",
+          "interval_hours",
+          "offered",
+          "versions"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "400": {
+      "$ref": "#/components/responses/ConsoleBadRequest"
+     }
+    },
+    "x-permission": "enrollment.manage",
+    "x-command": "neodesk companion auto-import-set"
+   }
+  },
   "/api/companion-releases/signing-status": {
    "get": {
     "operationId": "companionReleaseSigning",

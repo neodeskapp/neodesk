@@ -22,6 +22,10 @@ import (
 // with releases in the cache. Pairing is sent for devices the API server
 // does not know, so no seeded device is renamed.
 //
+// The automatic import's state (GET and PUT
+// /api/companion-releases/auto-import) came after the Node console; its
+// cases are recorded from the Go console.
+//
 // A download address with a "." or ".." segment is left out: the Go
 // console's route table matches no such address, so the Node console
 // answers it while it runs behind Go (see the tests of
@@ -47,6 +51,9 @@ func init() {
 	}
 	activate := func(name string, body any) contract.Case {
 		return contract.Case{Name: name, Method: "POST", Path: "/api/companion-pairing/activate", Body: body, Roles: writers}
+	}
+	autoImport := func(name, method string, body any, roles []contract.Role) contract.Case {
+		return contract.Case{Name: name, Method: method, Path: "/api/companion-releases/auto-import", Body: body, Roles: roles}
 	}
 	toString := map[string]any{"toString": 1}
 
@@ -128,6 +135,28 @@ func init() {
 		// Releases of the generic agent, its downloads and the portal
 		contract.Case{Name: "releases", Path: "/api/companion-releases"},
 		contract.Case{Name: "signing-status", Path: "/api/companion-releases/signing-status"},
+		// The automatic import: off on a test instance
+		// (NEODESK_COMPANION_AUTO_IMPORT), so it has never looked. Each
+		// turn pauses it, reads it and resumes it, leaving it running.
+		autoImport("auto-import", "GET", nil, nil),
+		autoImport("auto-import-head", "HEAD", nil, some),
+		autoImport("auto-import-pause", "PUT", map[string]any{"paused": true}, nil),
+		autoImport("auto-import-after-pause", "GET", nil, writers),
+		autoImport("auto-import-pause-again", "PUT", map[string]any{"paused": true}, writers),
+		autoImport("auto-import-paused-as-text", "PUT", map[string]any{"paused": "yes"}, writers),
+		autoImport("auto-import-paused-as-number", "PUT", map[string]any{"paused": 1}, writers),
+		autoImport("auto-import-without-paused", "PUT", map[string]any{}, writers),
+		contract.Case{
+			Name: "auto-import-a-list", Method: "PUT", Path: "/api/companion-releases/auto-import",
+			RawBody: `[true]`, ContentType: "application/json", Roles: writers,
+		},
+		contract.Case{
+			Name: "auto-import-without-csrf-token", Method: "PUT", Path: "/api/companion-releases/auto-import",
+			Body: map[string]any{"paused": true}, NoCSRF: true, Roles: some,
+		},
+		autoImport("auto-import-resume", "PUT", map[string]any{"paused": false}, nil),
+		autoImport("auto-import-after-resume", "GET", nil, writers),
+		contract.Case{Name: "auto-import-other-spelling", Path: "/API/Companion-Releases/Auto-Import/", Roles: some},
 		contract.Case{Name: "download-unknown", Path: "/downloads/generic-agent/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "download-head", Method: "HEAD", Path: "/downloads/generic-agent/support-v1.0.0/agent.zip", Roles: some},
 		contract.Case{Name: "download-name-with-a-space", Path: "/downloads/generic-agent/support-v1.0.0/agent%20x.zip", Roles: some},
