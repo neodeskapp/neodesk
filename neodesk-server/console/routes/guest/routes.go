@@ -13,6 +13,7 @@ import (
 	"math"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
@@ -80,7 +81,8 @@ type failure struct {
 // text; ttl_minutes, label and max_uses are checked here (linkTypes). The
 // account must have all of the devices in its device scope, which is
 // computed over the devices with their folders and tags; for an account
-// with a limit an id that is no device is outside. A view_only link is
+// with a limit an id that is no device is outside, for any other account
+// it is not found. A view_only link is
 // refused unless every device is a mesh or CDAP device (watchable): a
 // RustDesk session cannot be kept to watching by the server.
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
@@ -132,6 +134,11 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+	}
+	if len(missing) > 0 {
+		// A link to an id that is no device opens nothing
+		kit.JSON(w, r, http.StatusNotFound, failure{Error: kit.T(r, "devices.not_found", nil)})
+		return
 	}
 
 	link := goapi.NewObject("peer_ids", peerIDs)
@@ -195,15 +202,20 @@ func (h *handlers) scopeDevices(ctx context.Context, ids []string) (devices []ac
 	return devices, missing
 }
 
+// maxLabel is how many characters a link's label may have: the form's
+// limit, and the API server's (guestaccess.MaxLabelLength).
+const maxLabel = 120
+
 // linkTypes checks the values of a new link the API server reads as
-// numbers and text: ttl_minutes a whole number from 1, label a text,
+// numbers and text: ttl_minutes a whole number from 1, label a text of
+// at most maxLabel characters,
 // max_uses a whole number from 0, each also missing or null. It returns
 // the message for the first value that is not, "" when all are good.
 func linkTypes(ttl, label, uses any) string {
 	if ttl != nil && !wholeNumber(ttl, 1) {
 		return "Invalid ttl_minutes"
 	}
-	if _, isText := label.(string); label != nil && !isText {
+	if text, isText := label.(string); label != nil && !isText || utf8.RuneCountInString(strings.TrimSpace(text)) > maxLabel {
 		return "Invalid label"
 	}
 	if uses != nil && !wholeNumber(uses, 0) {
