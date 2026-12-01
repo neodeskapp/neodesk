@@ -123,7 +123,7 @@
 			</Field>
 		{/if}
 		{#if editsAccess}
-			<Field label={t('devices.group_allowed_users')} hint={t('devices.group_allowed_users_hint')}>
+			<Field label={t('devices.group_allowed_users')} hint={t('folders.allowed_users_hint')}>
 				{#snippet children(f)}
 					<Input {...f} autocomplete="off" spellcheck="false" bind:value={form.values.allowedUsers} />
 				{/snippet}
@@ -150,7 +150,7 @@
 						<a href={link('/users#user-groups')}>{t('devices.manage_user_groups')}</a>
 					</p>
 				{/if}
-				<p class="hint" id="{uid}-ug-hint">{t('devices.group_allowed_user_groups_hint')}</p>
+				<p class="hint" id="{uid}-ug-hint">{t('folders.allowed_user_groups_hint')}</p>
 			</div>
 		{/if}
 		<FormStatus status={form.status} />
