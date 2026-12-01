@@ -46,7 +46,8 @@ export const FIELDS: Readonly<Record<Section, Readonly<Record<string, FieldKind>
 		allow_file_transfer: { kind: 'switch' },
 		allow_clipboard: { kind: 'switch' },
 		allow_audio: { kind: 'switch' },
-		allow_recording: { kind: 'switch' }
+		allow_recording: { kind: 'switch' },
+		allow_printing: { kind: 'switch' }
 	},
 	security: {
 		require_2fa: { kind: 'switch' },
@@ -113,22 +114,33 @@ export interface WhoApplies {
 	headless?: string[];
 	/** No app */
 	none: string[];
+	/** The server itself, not a device app */
+	server?: string[];
 }
 
 /**
- * Who applies the settings of a group the devices apply
- * (desktop_app_applies, receiver_applies); null for a group the server
- * applies or one not loaded. A server that only says device_app_applies
- * means the desktop app applies all of the group.
+ * Who applies the settings of a group the devices apply, wholly or in
+ * part (desktop_app_applies, receiver_applies, server_applies); null for a
+ * group the server applies whole or one not loaded. A server that only
+ * says device_app_applies means the desktop app applies all of the group;
+ * one without server_applies means the server applies a group whose
+ * applied_by is "server" whole and nothing of the others.
  */
 export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoApplies | null {
 	const g = r?.[group];
-	if (!g || g.applied_by !== 'device') return null;
-	const desktop = new Set(g.device_app_applies ? Object.keys(FIELDS[group]) : g.desktop_app_applies);
+	if (!g || g.applied_by === 'server') return null;
+	const all = Object.keys(FIELDS[group]);
+	const desktop = new Set(g.device_app_applies ? all : g.desktop_app_applies);
 	const companion = new Set(g.receiver_applies);
 	const headless = new Set(g.headless_applies);
-	const out: WhoApplies = { both: [], desktop: [], companion: [], headless: [], none: [] };
-	for (const name of Object.keys(FIELDS[group])) {
+	const server = new Set(g.server_applies ?? []);
+	const out: WhoApplies = { both: [], desktop: [], companion: [], headless: [], none: [], server: [] };
+	for (const name of all) {
+		const id = `${group}.${name}`;
+		if (server.has(name)) {
+			out.server?.push(id);
+			continue;
+		}
 		const by = desktop.has(name)
 			? companion.has(name)
 				? 'both'
@@ -136,7 +148,6 @@ export function whoApplies(group: Section, r: ResolvedPolicies | null): WhoAppli
 			: companion.has(name)
 				? 'companion'
 				: 'none';
-		const id = `${group}.${name}`;
 		// A setting only servers without a desktop apply is applied, not "by no app"
 		if (headless.has(name)) out.headless?.push(id);
 		if (by !== 'none' || !headless.has(name)) out[by].push(id);
