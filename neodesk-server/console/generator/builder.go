@@ -447,7 +447,7 @@ func (s *Service) SyncSource(ctx context.Context, repo, ref any, force bool) (Sy
 // generation of every live bundle. The bundles keep handing out their
 // current builds until the new ones are all ready.
 func (s *Service) SyncAndQueueRebuilds(ctx context.Context, force bool) (*goapi.Object, error) {
-	result, err := s.SyncSource(ctx, nil, nil, force)
+	result, err := s.syncRelease(ctx, s.defaultSyncRef(), force)
 	if err != nil {
 		return nil, err
 	}
@@ -847,21 +847,33 @@ func (s *Service) runGithubActionsBuild(ctx context.Context, request *goapi.Obje
 	if !truthy(targets) {
 		targets = []any{}
 	}
-	dispatch := goapi.NewObject(
-		"ref", or(prop(state, "ref"), defaultBuilderRef),
-		"inputs", goapi.NewObject(
+	inputs := func(withKey bool) *goapi.Object {
+		in := goapi.NewObject(
 			"generation_id", request.Get("generationId"),
 			"config_b64", request.Get("signed_config_b64"),
 			"client_commit", clientCommit,
 			"targets_json", stringify(targets),
-		),
-	)
+		)
+		// The console's public key, which the build checks the signed
+		// config with and compiles in. A workflow from before the input
+		// refuses it (422), and gets the dispatch without it.
+		if key := jsString(or(request.Get("signing_public_key"), "")); withKey && key != "" {
+			in.Set("signing_public_key", key)
+		}
+		return in
+	}
+	dispatch := func(withKey bool) *goapi.Object {
+		return goapi.NewObject("ref", or(prop(state, "ref"), defaultBuilderRef), "inputs", inputs(withKey))
+	}
 	base := "https://api.github.com/repos/" + repo + "/actions/workflows/" + workflow
-	_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch)
+	_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(true))
 	var coded *CodedError
+	if err != nil && errors.As(err, &coded) && coded.StatusCode == http.StatusUnprocessableEntity {
+		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(false))
+	}
 	if err != nil && fallback != "" && errors.As(err, &coded) && coded.StatusCode == http.StatusNotFound {
 		base = "https://api.github.com/repos/" + repo + "/actions/workflows/" + fallback
-		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch)
+		_, err = s.githubRequest(ctx, "POST", base+"/dispatches", dispatch(false))
 	}
 	if err != nil {
 		return BuildResult{}, err
