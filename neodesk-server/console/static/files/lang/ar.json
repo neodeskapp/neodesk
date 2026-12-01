@@ -10236,7 +10236,8 @@
     "kind_generic": "عام",
     "kind_embedded": "مضمّن",
     "version_unknown": "غير معروف",
-    "versions_empty": "لم يتصل أي Companion بعد."
+    "versions_empty": "لم يتصل أي Companion بعد.",
+    "auto_off_env": "متوقف على هذا الخادم: قيمة NEODESK_COMPANION_AUTO_IMPORT هي off. استورد الإصدارات الجديدة يدويًا."
   },
   "pairing": {
     "title": "رمز الاقتران",

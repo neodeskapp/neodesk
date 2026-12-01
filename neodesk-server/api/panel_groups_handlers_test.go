@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
@@ -469,5 +470,33 @@ func TestPanelDeviceManualGroup(t *testing.T) {
 	}
 	if got := members(); got != "PEER2 | " {
 		t.Errorf("members after taking PEER1 out: %q", got)
+	}
+}
+
+// Group and folder names are cut to 80 characters, not 80 bytes: a name
+// of letters beyond ASCII stays whole, and a cut never splits a letter
+// into broken UTF-8.
+func TestPanelNamesAreCutByCharacters(t *testing.T) {
+	_, base := panelGroupTestServer(t, 19937)
+	umlauts := strings.Repeat("ä", 50)
+	split := strings.Repeat("a", 79) + "äöü"
+	for _, c := range []struct{ name, want string }{
+		{umlauts, umlauts},
+		{split, strings.Repeat("a", 79) + "ä"},
+	} {
+		resp, body := doPanelJSON(t, http.MethodPost, base+"/api/panel/device-groups", map[string]any{"name": c.name})
+		if resp.StatusCode != http.StatusCreated || body["name"] != c.want {
+			t.Errorf("group %q: %d %v, want the name %q", c.name, resp.StatusCode, body["name"], c.want)
+		}
+		resp, body = doPanelJSON(t, http.MethodPost, base+"/api/panel/folders", map[string]any{"name": c.name})
+		if resp.StatusCode != http.StatusCreated || body["name"] != c.want {
+			t.Errorf("folder %q: %d %v, want the name %q", c.name, resp.StatusCode, body["name"], c.want)
+		}
+	}
+	_, body := doPanelJSON(t, http.MethodGet, base+"/api/panel/device-groups", nil)
+	for _, g := range body["groups"].([]any) {
+		if name, _ := g.(map[string]any)["name"].(string); !utf8.ValidString(name) || strings.ContainsRune(name, utf8.RuneError) {
+			t.Errorf("stored group name %q is broken UTF-8", name)
+		}
 	}
 }

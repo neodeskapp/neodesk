@@ -10229,7 +10229,8 @@
     "kind_generic": "Allgemein",
     "kind_embedded": "Eingebettet",
     "version_unknown": "unbekannt",
-    "versions_empty": "Noch hat sich kein Companion gemeldet."
+    "versions_empty": "Noch hat sich kein Companion gemeldet.",
+    "auto_off_env": "Aus auf diesem Server: NEODESK_COMPANION_AUTO_IMPORT steht auf off. Importiere neue Releases von Hand."
   },
   "pairing": {
     "title": "Kopplungscode",
