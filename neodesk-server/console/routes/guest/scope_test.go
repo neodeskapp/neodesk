@@ -82,8 +82,12 @@ func TestScopeReadsTheDevicesFolderAndTags(t *testing.T) {
 			if got := post("e2e_other", "operator", 6, `["dev-f","dev-t"]`); got != 201 {
 				t.Errorf("the operator the groups are open to: %d", got)
 			}
-			if got := post("e2e_admin", "admin", 1, `["dev-f","nope"]`); got != 201 {
+			if got := post("e2e_admin", "admin", 1, `["dev-f","dev-t"]`); got != 201 {
 				t.Errorf("admin: %d", got)
+			}
+			// An admin sees every device, and an id that is no device is not found
+			if got := post("e2e_admin", "admin", 1, `["dev-f","nope"]`); got != 404 {
+				t.Errorf("admin with an id that is no device: %d, want 404", got)
 			}
 		})
 	}
