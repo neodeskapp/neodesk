@@ -28,6 +28,17 @@
 	const uid = $props.id();
 	/** The colours the old console offered */
 	const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
+	/** What a screen reader says for each colour: its name, not its hex code */
+	const COLOR_NAMES: Record<string, () => string> = {
+		'#6366f1': () => t('folders.color_indigo'),
+		'#22c55e': () => t('folders.color_green'),
+		'#f59e0b': () => t('folders.color_amber'),
+		'#ef4444': () => t('folders.color_red'),
+		'#8b5cf6': () => t('folders.color_violet'),
+		'#06b6d4': () => t('folders.color_cyan'),
+		'#ec4899': () => t('folders.color_pink'),
+		'#64748b': () => t('folders.color_gray')
+	};
 
 	let userGroups = $state.raw<UserGroup[]>([]);
 	let groupsLoaded = $state(false);
@@ -110,7 +121,13 @@
 			<div class="swatches" role="radiogroup" aria-labelledby="{uid}-color">
 				{#each COLORS as c (c)}
 					<label class="swatch" style:--swatch={c}>
-						<input type="radio" name="{uid}-color" value={c} aria-label={c} bind:group={form.values.color} />
+						<input
+							type="radio"
+							name="{uid}-color"
+							value={c}
+							aria-label={COLOR_NAMES[c]?.() ?? c}
+							bind:group={form.values.color}
+						/>
 					</label>
 				{/each}
 			</div>

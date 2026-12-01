@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
 import { session } from '../../src/lib/state/session.svelte.ts';
@@ -47,6 +47,23 @@ describe('the folder dialog', () => {
 		);
 		expect(dialog).toHaveTextContent('Users in the selected user groups can access this folder.');
 		expect(dialog.textContent).not.toMatch(/\bgroup visible|device group\b/);
+	});
+
+	test('its colours are named by colour for screen readers, not by hex code', async () => {
+		const FolderDialog = (await import('../../src/routes/(console)/devices/FolderDialog.svelte')).default;
+		render(FolderDialog, { folder: null, onclose: () => {}, onsaved: () => {} });
+		const colours = within(await screen.findByRole('radiogroup', { name: 'Color' }));
+		expect(colours.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
+			'Indigo',
+			'Green',
+			'Amber',
+			'Red',
+			'Violet',
+			'Cyan',
+			'Pink',
+			'Gray'
+		]);
+		expect(colours.getByRole('radio', { name: 'Indigo' })).toBeChecked();
 	});
 });
 
