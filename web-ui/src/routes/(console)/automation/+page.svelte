@@ -1028,6 +1028,13 @@
 	.automation-page :global(td.col-time) {
 		white-space: nowrap;
 	}
+	/* A rule's or window's name and the text under it wrap in their column,
+	   also one long word, so the other columns stay on the screen */
+	.automation-page :global(tbody th.col-name) {
+		min-width: 16ch;
+		max-width: 48ch;
+		overflow-wrap: anywhere;
+	}
 	.automation-page :global(td.col-details) {
 		min-width: 20ch;
 		max-width: 48ch;
