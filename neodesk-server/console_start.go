@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionupdates"
 	consoleconfig "github.com/neodeskapp/neodesk/neodesk-server/console/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
@@ -137,6 +138,11 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	apiSrv.SetEnrollmentPresets(func(e api.EnrollmentPresets) {
 		srv.ApplyEnrollmentPresets(e.TokenID, e.TokenName, e.DeviceID, e.OrgID)
 	})
+	// An installed Companion's heartbeat gets the update the console has
+	// for it: the releases it imported and the embedded builds it made
+	if updates := srv.Deps().CompanionUpdates; updates != nil {
+		apiSrv.SetCompanionUpdates(companionUpdateAnswer(updates))
+	}
 	// The desktop sign-in through the console sends the app to the
 	// console's page (DECISIONS A276)
 	if mail := srv.Deps().Mail; mail != nil {
@@ -148,6 +154,7 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
 		apiSrv.SetEnrollmentPresets(nil)
+		apiSrv.SetCompanionUpdates(nil)
 		apiSrv.SetDeviceChat(nil)
 		apiSrv.SetOutsideHandler(nil)
 		setAPIProxy(apiSrv.ListenerHandler())
@@ -210,4 +217,16 @@ func openConsoleStore(cfg *config.Config, database db.Database) (*store.DB, erro
 		return nil, fmt.Errorf("console database: %w", err)
 	}
 	return sdb, nil
+}
+
+// companionUpdateAnswer hands a Companion's heartbeat to the console's
+// update service and its answer back to the API.
+func companionUpdateAnswer(updates *companionupdates.Service) func(context.Context, api.CompanionUpdateQuery) *api.CompanionUpdate {
+	return func(ctx context.Context, q api.CompanionUpdateQuery) *api.CompanionUpdate {
+		update := updates.Answer(ctx, companionupdates.Query{DeviceID: q.DeviceID, Kind: q.Kind, Version: q.Version, Bundle: q.Bundle})
+		if update == nil {
+			return nil
+		}
+		return &api.CompanionUpdate{Kind: update.Kind, Version: update.Version, Base: update.Base}
+	}
 }

@@ -29,6 +29,9 @@ type CustomTxtOptions struct {
 	// RelayPort gives the port of a relay address without one
 	// (serverinfo DefaultRelayPort). Nil means 21117.
 	RelayPort func() string
+	// Extras are more top-level keys with text values (an embedded
+	// build's companion-version and companion-bundle, updates.go).
+	Extras [][2]string
 }
 
 // The app's name when a profile gives none, and the one it had before
@@ -67,7 +70,7 @@ func BuildCompanionCustomTxt(o CustomTxtOptions) *goapi.Object {
 	} else if o.DisableSettings == true || o.DisableSettings == "Y" || o.DisableSettings == "y" {
 		disable = "Y"
 	}
-	return goapi.NewObject(
+	config := goapi.NewObject(
 		"app-name", companionAppName(o.AppName),
 		"conn-type", "incoming",
 		"disable-settings", disable,
@@ -80,6 +83,10 @@ func BuildCompanionCustomTxt(o CustomTxtOptions) *goapi.Object {
 			"hide-help-cards", "Y",
 		),
 	)
+	for _, extra := range o.Extras {
+		config.Set(extra[0], extra[1])
+	}
+	return config
 }
 
 // StableJSONBytes is the message that is signed: the JSON with its keys

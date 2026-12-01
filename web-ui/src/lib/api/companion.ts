@@ -46,3 +46,43 @@ export async function importLatest(): Promise<string> {
 export function installerCount(r: CompanionRelease): number {
 	return r.manifest?.assets?.length ?? 0;
 }
+
+/** How many Companions of a kind (generic, embedded) run a version; '' is no version reported */
+export const CompanionVersionCount = v.looseObject({
+	kind: v.optional(v.nullable(v.string()), ''),
+	version: v.optional(v.nullable(v.string()), ''),
+	count: v.optional(v.nullable(v.number()), 0)
+});
+export type CompanionVersionCount = v.InferOutput<typeof CompanionVersionCount>;
+
+/**
+ * The automatic import of new releases (GET and PUT
+ * /api/companion-releases/auto-import): whether it is paused, what its last
+ * look found, the release installed Companions update to (offered) and the
+ * versions of the Companions seen in the last 90 days.
+ */
+export const AutoImport = v.looseObject({
+	paused: v.optional(v.nullable(v.boolean()), false),
+	paused_by: v.optional(v.nullable(v.string()), ''),
+	paused_at: v.optional(v.nullable(v.string()), ''),
+	last_check: v.optional(v.nullable(v.string()), ''),
+	/** imported, up_to_date or failed */
+	last_result: v.optional(v.nullable(v.string()), ''),
+	last_import: v.optional(v.nullable(v.string()), ''),
+	last_import_at: v.optional(v.nullable(v.string()), ''),
+	last_error: v.optional(v.nullable(v.string()), ''),
+	interval_hours: v.optional(v.nullable(v.number()), 6),
+	offered: v.optional(v.nullable(v.string()), null),
+	versions: v.optional(v.nullable(v.array(CompanionVersionCount)), [])
+});
+export type AutoImport = v.InferOutput<typeof AutoImport>;
+
+/** The automatic import's state */
+export async function getAutoImport(signal?: AbortSignal): Promise<AutoImport> {
+	return api(AutoImport, '/api/companion-releases/auto-import', { signal });
+}
+
+/** Pause or resume the automatic import; importing by hand works either way */
+export async function setAutoImportPaused(paused: boolean): Promise<AutoImport> {
+	return api(AutoImport, '/api/companion-releases/auto-import', { method: 'PUT', body: { paused } });
+}

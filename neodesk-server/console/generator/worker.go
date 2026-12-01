@@ -337,16 +337,34 @@ func (s *Service) RebuildBundleByID(ctx context.Context, bundleID string, platfo
 // bundle hands out stays until the new one is complete.
 func (s *Service) RebuildAllForClientRevision(ctx context.Context, clientCommit string, force bool) (*goapi.Object, error) {
 	commit := jsTrim(clientCommit)
-	if !commitPattern.MatchString(commit) {
-		return nil, errors.New("neodesk_client_commit_invalid")
-	}
-	bundles, err := s.ListBundles(ctx, false)
+	queued, _, err := s.rebuildBundles(ctx, commit, force, nil)
 	if err != nil {
 		return nil, err
 	}
+	return goapi.NewObject("clientCommit", commit, "queued", queued), nil
+}
+
+// rebuildForCommit is RebuildAllForClientRevision for the bundles keep
+// takes; it returns their ids.
+func (s *Service) rebuildForCommit(ctx context.Context, commit string, force bool, keep func(*Bundle) bool) ([]string, error) {
+	_, ids, err := s.rebuildBundles(ctx, jsTrim(commit), force, keep)
+	return ids, err
+}
+
+// rebuildBundles prepares and queues a generation for commit of every live
+// bundle that keep takes (all of them when keep is nil).
+func (s *Service) rebuildBundles(ctx context.Context, commit string, force bool, keep func(*Bundle) bool) ([]any, []string, error) {
+	if !commitPattern.MatchString(commit) {
+		return nil, nil, errors.New("neodesk_client_commit_invalid")
+	}
+	bundles, err := s.ListBundles(ctx, false)
+	if err != nil {
+		return nil, nil, err
+	}
 	queued := []any{}
+	ids := []string{}
 	for _, b := range bundles {
-		if b.IsRevoked() {
+		if b.IsRevoked() || keep != nil && !keep(b) {
 			continue
 		}
 		fingerprint := b.ConfigFingerprint
@@ -358,14 +376,15 @@ func (s *Service) RebuildAllForClientRevision(ctx context.Context, clientCommit 
 			continue
 		}
 		if _, err := s.PrepareGeneration(ctx, b.BundleID, generation, fingerprint, commit); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if err := s.EnqueueBuildsForHash(ctx, generation, force, nil, false); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		queued = append(queued, goapi.NewObject("bundleId", b.BundleID, "configFingerprint", fingerprint, "brandingHash", generation))
+		ids = append(ids, b.BundleID)
 	}
-	return goapi.NewObject("clientCommit", commit, "queued", queued), nil
+	return queued, ids, nil
 }
 
 // RequeuePlatformBuild queues one build again and drops its artifact.
@@ -779,6 +798,11 @@ func brandingAppName(branding any) any {
 // BuildCustomTxtContent signs the custom.txt of a bundle's profile with
 // the install's seed.
 func (s *Service) BuildCustomTxtContent(ctx context.Context, branding any) (Signed, error) {
+	return s.buildCustomTxt(ctx, branding, nil)
+}
+
+// buildCustomTxt is BuildCustomTxtContent with more top-level keys.
+func (s *Service) buildCustomTxt(ctx context.Context, branding any, extras [][2]string) (Signed, error) {
 	if branding == nil {
 		return Signed{}, typeError("Cannot read properties of null (reading 'server_host')")
 	}
@@ -796,6 +820,7 @@ func (s *Service) BuildCustomTxtContent(ctx context.Context, branding any) (Sign
 		DisableSettings:    prop(branding, "disable_settings") != false,
 		DisableSettingsSet: true,
 		RelayPort:          s.relayPort,
+		Extras:             extras,
 	}, s.SigningSeed())
 	return signed, err
 }
@@ -1227,7 +1252,7 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 		if err := update(claimed, "building", "", int64(0), "", "", 0, "preparing"); err != nil {
 			return err
 		}
-		signed, err := s.BuildCustomTxtContent(ctx, parseRowBranding(c.bundle.Branding))
+		signed, err := s.buildCustomTxt(ctx, parseRowBranding(c.bundle.Branding), s.embeddedConfigExtras(c.bundle))
 		if err != nil {
 			return err
 		}
@@ -1262,6 +1287,7 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 			return nodeFSError(err, "mkdir", s.opts.ArtifactDir)
 		}
 		have := map[string]bool{}
+		var updateAssets []ManifestAsset
 		assets, _ := prop(manifest, "assets").([]any)
 		for _, a := range assets {
 			have[jsString(prop(a, "platform"))+"/"+jsString(prop(a, "arch"))+"/"+jsString(or(prop(a, "format"), "portable"))] = true
@@ -1298,6 +1324,11 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 			if err := update(p, "ready", artifactPath, info.Size(), sum, "", 100, "complete"); err != nil {
 				return err
 			}
+			updateAssets = append(updateAssets, ManifestAsset{Name: filepath.Base(artifactPath), Platform: p.Platform,
+				Arch: p.Arch, Format: p.Format, SHA256: sum, Size: info.Size()})
+		}
+		if err := s.writeEmbeddedManifest(c.bundle, generationID, updateAssets); err != nil {
+			return err
 		}
 		if err := s.promoteIfComplete(ctx, row.BrandingHash); err != nil {
 			return err
