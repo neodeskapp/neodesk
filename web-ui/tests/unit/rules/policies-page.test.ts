@@ -38,7 +38,7 @@ type Fields = Record<
 
 const GROUP_FIELDS: Record<string, string[]> = {
 	connection: ['idle_lock_timeout', 'max_session_duration', 'mode', 'wallpaper'],
-	features: ['allow_audio', 'allow_clipboard', 'allow_file_transfer', 'allow_recording'],
+	features: ['allow_audio', 'allow_clipboard', 'allow_file_transfer', 'allow_printing', 'allow_recording'],
 	security: [
 		'allow_uninstall',
 		'allowed_operators',
@@ -51,17 +51,24 @@ const GROUP_FIELDS: Record<string, string[]> = {
 	update: ['auto_update', 'channel']
 };
 
-/** What NeoDesk Companion applies, as the server says (neodesk-client#28) */
+/** What NeoDesk Companion applies, as the server says (neodesk-client#28, Companion 0.0.15) */
 const RECEIVER_APPLIES: Record<string, string[]> = {
 	connection: ['mode'],
-	security: ['allow_uninstall', 'allowed_operators']
+	features: GROUP_FIELDS.features!,
+	security: ['allow_uninstall', 'allowed_operators'],
+	network: ['ip_allowlist']
 };
 
-/** What NeoDesk Desktop applies, as the server says (neodesk-client#39) */
+/** What NeoDesk Desktop applies, as the server says (neodesk-client#39, Desktop 1.6.0-rc.2) */
 const DESKTOP_APPLIES: Record<string, string[]> = {
 	connection: ['mode'],
-	security: ['allowed_operators']
+	features: GROUP_FIELDS.features!,
+	security: ['allowed_operators'],
+	network: ['ip_allowlist']
 };
+
+/** What the server applies itself */
+const SERVER_APPLIES: Record<string, string[]> = { network: ['allowed_relay_servers', 'block_direct_p2p'] };
 
 /** The resolved answer for what the organization stored */
 function resolvedFor(stored: Record<string, Record<string, unknown>>, deviceAppApplies = false) {
@@ -84,13 +91,16 @@ function resolvedFor(stored: Record<string, Record<string, unknown>>, deviceAppA
 				}
 			};
 		}
+		const network = group === 'network';
 		out[group] = {
 			set: Object.keys(values).length > 0,
-			applied_by: group === 'network' ? 'server' : 'device',
-			device_app_applies: group === 'network' ? false : deviceAppApplies,
+			applied_by: network ? 'server_and_device' : 'device',
+			device_app_applies: network ? false : deviceAppApplies || group === 'features',
 			desktop_app_applies: DESKTOP_APPLIES[group] ?? [],
 			receiver_applies: RECEIVER_APPLIES[group] ?? [],
-			timing: group === 'network' ? 'server_minute' : 'device_next_check',
+			server_applies: SERVER_APPLIES[group] ?? [],
+			headless_applies: network ? ['ip_allowlist'] : [],
+			timing: network ? 'server_minute_and_device_next_check' : 'device_next_check',
 			fields
 		};
 	}
@@ -196,7 +206,7 @@ describe('policies page', () => {
 		await openPage();
 		const features = group('policies.features_title');
 		const radios = within(features).getAllByRole('radiogroup');
-		expect(radios).toHaveLength(4);
+		expect(radios).toHaveLength(5);
 		for (const r of radios) expect(within(r).getByRole('radio', { name: 'Not set' })).toBeChecked();
 		expect(screen.getByLabelText('policies.connection_mode')).toHaveValue('');
 		expect(
@@ -245,28 +255,73 @@ describe('policies page', () => {
 		expect(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
-	test('the device groups say once that no app applies them; the network group says when the server does', async () => {
+	test('a group no app applies says so once; the network group says what the server applies and what the devices do', async () => {
 		signIn('global_admin', EDITOR);
 		await openPage();
-		for (const g of ['features', 'update'])
-			expect(within(group(`policies.${g}_title`)).getAllByText(NOTICE)).toHaveLength(1);
+		expect(within(group('policies.update_title')).getAllByText(NOTICE)).toHaveLength(1);
+		expect(within(group('policies.features_title')).queryByText(NOTICE)).toBeNull();
 		const network = group('policies.network_title');
 		expect(within(network).queryByText(NOTICE)).toBeNull();
-		expect(within(network).getByText('policies.effect_server')).toBeInTheDocument();
-		// "Devices get this" would contradict the notice: no app gets it yet
-		for (const g of ['features', 'update'])
-			expect(
-				within(group(`policies.${g}_title`)).queryByText(
-					'Devices get this when they next ask for their policy.'
-				)
-			).toBeNull();
-		// Sound: the place that turns it off today
 		expect(
-			within(group('policies.features_title')).getByRole('link', { name: 'Open access rules' })
-		).toHaveAttribute('href', '/app/devices#access-rules');
+			within(network).getByText(
+				'The server applies policies.block_direct_p2p and policies.allowed_relays to new connections within a minute. Devices get policies.ip_allowlist when they next ask for their policy.'
+			)
+		).toBeInTheDocument();
+		expect(
+			within(network).getByText(
+				"NeoDesk Desktop and NeoDesk Companion apply policies.ip_allowlist, NeoDesk Desktop only when it's enrolled and the console is on HTTPS. NeoDesk on servers without a desktop applies policies.ip_allowlist."
+			)
+		).toBeInTheDocument();
+		// The IP ranges row no longer says nothing applies it
+		expect(document.getElementById('pol-network-ip-allowlist')).not.toHaveTextContent(
+			/Nothing applies this yet/
+		);
+		// "Devices get this" would contradict the notice: no app gets it yet
+		expect(
+			within(group('policies.update_title')).queryByText(
+				'Devices get this when they next ask for their policy.'
+			)
+		).toBeNull();
 		// Said on the group only, never again on each of its rows
 		expect(screen.queryByText('Neither NeoDesk Desktop nor NeoDesk Companion applies this yet.')).toBeNull();
-		expect(document.getElementById('pol-features-allow-audio')).not.toHaveTextContent(/applies this/);
+		expect(document.getElementById('pol-update-auto-update')).not.toHaveTextContent(/applies this/);
+	});
+
+	test('the features say both apps apply them, from which versions, and that RustDesk apps do not', async () => {
+		signIn('global_admin', EDITOR);
+		await openPage();
+		const features = group('policies.features_title');
+		expect(
+			within(features).getByText(
+				"NeoDesk Desktop and NeoDesk Companion apply policies.allow_file_transfer, policies.allow_clipboard, policies.allow_audio, policies.allow_recording, and policies.allow_printing, NeoDesk Desktop only when it's enrolled and the console is on HTTPS."
+			)
+		).toBeInTheDocument();
+		expect(
+			within(features).getByText(
+				/^NeoDesk Desktop applies .* from version 1\.6\.0-rc\.2 on, NeoDesk Companion from version 0\.0\.15 on\. Older versions ignore them\. RustDesk apps from rustdesk\.com don't read the policy/
+			)
+		).toBeInTheDocument();
+		expect(
+			within(features).getByText('Devices get this when they next ask for their policy.')
+		).toBeInTheDocument();
+		// The old pointer to access rules for sound is gone: the policy turns sound off itself
+		expect(within(features).queryByRole('link', { name: 'Open access rules' })).toBeNull();
+		// Printing has its own switch, which file transfer does not cover
+		expect(document.getElementById('pol-features-allow-printing')).toHaveTextContent(
+			"Turning off file transfer doesn't turn it off."
+		);
+	});
+
+	test('the groups apps apply say RustDesk apps from rustdesk.com do not', async () => {
+		signIn('global_admin', EDITOR);
+		await openPage();
+		for (const g of ['connection', 'features', 'security', 'network'])
+			expect(
+				within(group(`policies.${g}_title`)).getByText(
+					/RustDesk apps from rustdesk\.com don't read the policy/
+				)
+			).toBeInTheDocument();
+		expect(within(group('policies.update_title')).queryByText(/rustdesk\.com/)).toBeNull();
 	});
 
 	test('connection and security say which app applies which setting and that no app applies the rest', async () => {
@@ -295,7 +350,7 @@ describe('policies page', () => {
 			).toBeInTheDocument();
 		}
 		expect(
-			within(group('policies.features_title')).queryByText(/NeoDesk Companion apply|Only NeoDesk Companion/)
+			within(group('policies.update_title')).queryByText(/NeoDesk Companion apply|Only NeoDesk Companion/)
 		).toBeNull();
 	});
 
@@ -303,15 +358,15 @@ describe('policies page', () => {
 		signIn('global_admin', EDITOR);
 		deviceAppApplies = true;
 		await openPage();
-		const features = group('policies.features_title');
+		const update = group('policies.update_title');
 		expect(
-			within(features).getByText('Devices get this when they next ask for their policy.')
+			within(update).getByText('Devices get this when they next ask for their policy.')
 		).toBeInTheDocument();
 		expect(screen.queryByText(/applies this group yet/)).toBeNull();
-		expect(within(features).queryByText(/aren't applied by any app/)).toBeNull();
+		expect(within(update).queryByText(/aren't applied by any app/)).toBeNull();
 		expect(
-			within(features).getByText(
-				/^Only NeoDesk Desktop applies policies\.allow_file_transfer, policies\.allow_clipboard, policies\.allow_audio, and policies\.allow_recording, and only when/
+			within(update).getByText(
+				/^Only NeoDesk Desktop applies policies\.auto_update and policies\.update_channel, and only when/
 			)
 		).toBeInTheDocument();
 	});
