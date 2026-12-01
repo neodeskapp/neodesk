@@ -555,3 +555,67 @@ func TestDecodeClientAbPostBodyInvalidJSON(t *testing.T) {
 		t.Fatal("expected syntax error, not EOF")
 	}
 }
+
+// A wrong code in the app's code dialog can be typed again: the pending
+// sign-in stays until the right code, as in the web console, and ends
+// after tfaMaxWrongCodes wrong ones.
+func TestHandleClientLoginWrongTOTPCodeCanBeRetried(t *testing.T) {
+	database := testSetupDB(t)
+	defer database.Close()
+	createClientLoginTestUser(t, database, "admin", "correct-password", true)
+	user, err := database.GetUser("admin")
+	if err != nil || user == nil {
+		t.Fatalf("GetUser: %v", err)
+	}
+
+	srv := newClientLoginTestServer(database)
+	srv.loginLimiter = nil
+	signIn := func() string {
+		_, resp := postClientLogin(t, srv, map[string]any{
+			"username": "admin", "password": "correct-password", "type": "account", "id": "test", "uuid": "test",
+		})
+		secret, _ := resp["secret"].(string)
+		if secret == "" {
+			t.Fatalf("no 2FA challenge: %#v", resp)
+		}
+		return secret
+	}
+	code := func(secret, code string) (*httptest.ResponseRecorder, map[string]any) {
+		return postClientLogin(t, srv, map[string]any{
+			"verificationCode": code, "tfaCode": code, "secret": secret, "type": "email_code", "id": "test", "uuid": "test",
+		})
+	}
+	right, err := auth.ComputeTOTP(user.TOTPSecret, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := "000000"
+	if wrong == right {
+		wrong = "111111"
+	}
+
+	secret := signIn()
+	if rec, resp := code(secret, wrong); rec.Code != http.StatusUnauthorized || resp["error"] != "Invalid verification code" {
+		t.Fatalf("wrong code: %d %#v", rec.Code, resp)
+	}
+	if rec, resp := code(secret, "12345"); rec.Code != http.StatusUnauthorized || resp["error"] != "Invalid verification code" {
+		t.Fatalf("short code: %d %#v", rec.Code, resp)
+	}
+	rec, resp := code(secret, right)
+	if rec.Code != http.StatusOK || resp["type"] != "access_token" || resp["access_token"] == "" {
+		t.Fatalf("the right code after wrong ones: %d %#v", rec.Code, resp)
+	}
+	if rec, resp := code(secret, right); rec.Code != http.StatusUnauthorized || resp["error"] != "Invalid or expired TFA session" {
+		t.Fatalf("the finished sign-in took a code again: %d %#v", rec.Code, resp)
+	}
+
+	secret = signIn()
+	for i := 0; i < tfaMaxWrongCodes; i++ {
+		if rec, resp := code(secret, wrong); rec.Code != http.StatusUnauthorized || resp["error"] != "Invalid verification code" {
+			t.Fatalf("wrong code %d: %d %#v", i+1, rec.Code, resp)
+		}
+	}
+	if rec, resp := code(secret, right); rec.Code != http.StatusUnauthorized || resp["error"] != "Invalid or expired TFA session" {
+		t.Fatalf("the right code after %d wrong ones: %d %#v", tfaMaxWrongCodes, rec.Code, resp)
+	}
+}
