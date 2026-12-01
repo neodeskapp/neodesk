@@ -2841,7 +2841,10 @@
     "action_device_field_presets_changed": "已變更裝置欄位預設值",
     "action_companion_auto_import_paused": "NeoDesk Companion 發行版自動匯入已暫停",
     "action_companion_auto_import_resumed": "NeoDesk Companion 發行版自動匯入已恢復",
-    "action_companion_embedded_rebuild": "內嵌 NeoDesk Companion 建置已加入佇列"
+    "action_companion_embedded_rebuild": "內嵌 NeoDesk Companion 建置已加入佇列",
+    "action_server_attestation_started": "已開始容量測試",
+    "action_server_attestation_aborted": "已停止容量測試",
+    "action_server_attestation_badge_updated": "已變更容量測試徽章"
   },
   "generator": {
     "alpha_badge": "ALPHA",

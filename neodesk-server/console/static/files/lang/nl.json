@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "Vooraf ingestelde apparaatveldwaarden gewijzigd",
     "action_companion_auto_import_paused": "Automatisch importeren van NeoDesk Companion-releases gepauzeerd",
     "action_companion_auto_import_resumed": "Automatisch importeren van NeoDesk Companion-releases hervat",
-    "action_companion_embedded_rebuild": "Ingebouwde NeoDesk Companion-builds ingepland"
+    "action_companion_embedded_rebuild": "Ingebouwde NeoDesk Companion-builds ingepland",
+    "action_server_attestation_started": "Capaciteitstest gestart",
+    "action_server_attestation_aborted": "Capaciteitstest gestopt",
+    "action_server_attestation_badge_updated": "Badge van capaciteitstest gewijzigd"
   },
   "generator": {
     "alpha_badge": "ALPHA",

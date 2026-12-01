@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Valorile presetate ale câmpurilor de dispozitiv au fost modificate",
     "action_companion_auto_import_paused": "Importul automat al versiunilor NeoDesk Companion a fost întrerupt",
     "action_companion_auto_import_resumed": "Importul automat al versiunilor NeoDesk Companion a fost reluat",
-    "action_companion_embedded_rebuild": "Versiunile integrate NeoDesk Companion au fost puse la compilat"
+    "action_companion_embedded_rebuild": "Versiunile integrate NeoDesk Companion au fost puse la compilat",
+    "action_server_attestation_started": "Test de capacitate pornit",
+    "action_server_attestation_aborted": "Test de capacitate oprit",
+    "action_server_attestation_badge_updated": "Insigna testului de capacitate modificată"
   },
   "generator": {
     "alpha_badge": "ALPHA",

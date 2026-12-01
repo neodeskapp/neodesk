@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Förinställda enhetsfältvärden ändrade",
     "action_companion_auto_import_paused": "Automatisk import av NeoDesk Companion-releaser pausad",
     "action_companion_auto_import_resumed": "Automatisk import av NeoDesk Companion-releaser återupptagen",
-    "action_companion_embedded_rebuild": "Inbyggda NeoDesk Companion-byggen köade"
+    "action_companion_embedded_rebuild": "Inbyggda NeoDesk Companion-byggen köade",
+    "action_server_attestation_started": "Kapacitetstest startat",
+    "action_server_attestation_aborted": "Kapacitetstest stoppat",
+    "action_server_attestation_badge_updated": "Kapacitetstestets märke ändrat"
   },
   "generator": {
     "alpha_badge": "ALPHA",

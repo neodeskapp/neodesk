@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "Přednastavené hodnoty polí zařízení změněny",
     "action_companion_auto_import_paused": "Automatický import vydání NeoDesk Companion pozastaven",
     "action_companion_auto_import_resumed": "Automatický import vydání NeoDesk Companion obnoven",
-    "action_companion_embedded_rebuild": "Sestavení vestavěné aplikace NeoDesk Companion zařazena do fronty"
+    "action_companion_embedded_rebuild": "Sestavení vestavěné aplikace NeoDesk Companion zařazena do fronty",
+    "action_server_attestation_started": "Test kapacity spuštěn",
+    "action_server_attestation_aborted": "Test kapacity zastaven",
+    "action_server_attestation_badge_updated": "Odznak testu kapacity změněn"
   },
   "generator": {
     "alpha_badge": "ALPHA",

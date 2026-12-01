@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "デバイスフィールドのプリセットを変更しました",
     "action_companion_auto_import_paused": "NeoDesk Companion リリースの自動インポートを一時停止",
     "action_companion_auto_import_resumed": "NeoDesk Companion リリースの自動インポートを再開",
-    "action_companion_embedded_rebuild": "埋め込み NeoDesk Companion のビルドをキューに追加"
+    "action_companion_embedded_rebuild": "埋め込み NeoDesk Companion のビルドをキューに追加",
+    "action_server_attestation_started": "容量テストを開始",
+    "action_server_attestation_aborted": "容量テストを中止",
+    "action_server_attestation_badge_updated": "容量テストのバッジを変更"
   },
   "generator": {
     "alpha_badge": "ALPHA",

@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Cihaz alanı ön ayarları değiştirildi",
     "action_companion_auto_import_paused": "NeoDesk Companion sürümlerinin otomatik içe aktarılması duraklatıldı",
     "action_companion_auto_import_resumed": "NeoDesk Companion sürümlerinin otomatik içe aktarılması sürdürüldü",
-    "action_companion_embedded_rebuild": "Gömülü NeoDesk Companion derlemeleri sıraya alındı"
+    "action_companion_embedded_rebuild": "Gömülü NeoDesk Companion derlemeleri sıraya alındı",
+    "action_server_attestation_started": "Kapasite testi başlatıldı",
+    "action_server_attestation_aborted": "Kapasite testi durduruldu",
+    "action_server_attestation_badge_updated": "Kapasite testi rozeti değiştirildi"
   },
   "generator": {
     "alpha_badge": "ALPHA",

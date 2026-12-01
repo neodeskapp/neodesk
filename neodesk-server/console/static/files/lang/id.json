@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Nilai prasetel kolom perangkat diubah",
     "action_companion_auto_import_paused": "Impor otomatis rilis NeoDesk Companion dijeda",
     "action_companion_auto_import_resumed": "Impor otomatis rilis NeoDesk Companion dilanjutkan",
-    "action_companion_embedded_rebuild": "Build NeoDesk Companion tertanam dimasukkan ke antrean"
+    "action_companion_embedded_rebuild": "Build NeoDesk Companion tertanam dimasukkan ke antrean",
+    "action_server_attestation_started": "Uji kapasitas dimulai",
+    "action_server_attestation_aborted": "Uji kapasitas dihentikan",
+    "action_server_attestation_badge_updated": "Lencana uji kapasitas diubah"
   },
   "generator": {
     "alpha_badge": "ALPHA",

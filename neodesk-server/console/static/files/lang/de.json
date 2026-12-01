@@ -2837,7 +2837,10 @@
     "action_device_field_presets_changed": "Vorgaben für Gerätefelder geändert",
     "action_companion_auto_import_paused": "Automatischer Import von NeoDesk-Companion-Versionen pausiert",
     "action_companion_auto_import_resumed": "Automatischer Import von NeoDesk-Companion-Versionen fortgesetzt",
-    "action_companion_embedded_rebuild": "Eingebettete NeoDesk-Companion-Builds eingeplant"
+    "action_companion_embedded_rebuild": "Eingebettete NeoDesk-Companion-Builds eingeplant",
+    "action_server_attestation_started": "Kapazitätstest gestartet",
+    "action_server_attestation_aborted": "Kapazitätstest abgebrochen",
+    "action_server_attestation_badge_updated": "Abzeichen auf der Anmeldeseite geändert"
   },
   "generator": {
     "alpha_badge": "ALPHA",

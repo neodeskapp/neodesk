@@ -2844,7 +2844,10 @@
     "action_device_field_presets_changed": "تم تغيير القيم المعدّة مسبقًا لحقول الأجهزة",
     "action_companion_auto_import_paused": "تم إيقاف الاستيراد التلقائي لإصدارات NeoDesk Companion مؤقتًا",
     "action_companion_auto_import_resumed": "تم استئناف الاستيراد التلقائي لإصدارات NeoDesk Companion",
-    "action_companion_embedded_rebuild": "تمت جدولة بناء نسخ NeoDesk Companion المضمّنة"
+    "action_companion_embedded_rebuild": "تمت جدولة بناء نسخ NeoDesk Companion المضمّنة",
+    "action_server_attestation_started": "بدأ اختبار السعة",
+    "action_server_attestation_aborted": "تم إيقاف اختبار السعة",
+    "action_server_attestation_badge_updated": "تم تغيير شارة اختبار السعة"
   },
   "generator": {
     "alpha_badge": "ALPHA",

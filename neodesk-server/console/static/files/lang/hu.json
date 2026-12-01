@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "Eszközmezők előbeállításai módosítva",
     "action_companion_auto_import_paused": "NeoDesk Companion kiadások automatikus importálása szüneteltetve",
     "action_companion_auto_import_resumed": "NeoDesk Companion kiadások automatikus importálása folytatva",
-    "action_companion_embedded_rebuild": "Beágyazott NeoDesk Companion buildek sorba állítva"
+    "action_companion_embedded_rebuild": "Beágyazott NeoDesk Companion buildek sorba állítva",
+    "action_server_attestation_started": "Kapacitásteszt elindítva",
+    "action_server_attestation_aborted": "Kapacitásteszt leállítva",
+    "action_server_attestation_badge_updated": "Kapacitásteszt jelvénye módosítva"
   },
   "generator": {
     "alpha_badge": "ALPHA",

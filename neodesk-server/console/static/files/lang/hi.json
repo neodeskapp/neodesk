@@ -2843,7 +2843,10 @@
     "action_device_field_presets_changed": "डिवाइस फ़ील्ड के पूर्वनिर्धारित मान बदले गए",
     "action_companion_auto_import_paused": "NeoDesk Companion रिलीज़ का अपने आप इम्पोर्ट रोका गया",
     "action_companion_auto_import_resumed": "NeoDesk Companion रिलीज़ का अपने आप इम्पोर्ट फिर से शुरू किया गया",
-    "action_companion_embedded_rebuild": "एम्बेडेड NeoDesk Companion बिल्ड कतार में लगाए गए"
+    "action_companion_embedded_rebuild": "एम्बेडेड NeoDesk Companion बिल्ड कतार में लगाए गए",
+    "action_server_attestation_started": "क्षमता परीक्षण शुरू किया गया",
+    "action_server_attestation_aborted": "क्षमता परीक्षण रोका गया",
+    "action_server_attestation_badge_updated": "क्षमता परीक्षण बैज बदला गया"
   },
   "generator": {
     "alpha_badge": "ALPHA",
