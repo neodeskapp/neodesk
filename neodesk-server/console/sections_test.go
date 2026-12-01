@@ -81,6 +81,9 @@ func TestRoutesThatDeclareTheirSection(t *testing.T) {
 		"POST /api/chat/team/teams -> team-chat",
 		"POST /api/chat/upload -> no section",
 		"POST /api/network/targets/{id}/check -> toolkit",
+		// Checking the audit log's hash chain reads it: read access to the
+		// security audit section is enough, beside audit.view
+		"POST /api/settings/audit/verify -> security-audit at read",
 		// Sign in as: the users section at write (A274), so a row that
 		// leaves an admin's Users at read takes it away; the route itself
 		// also needs user.impersonate (only super admins by default) and

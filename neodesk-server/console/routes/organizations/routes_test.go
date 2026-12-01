@@ -142,11 +142,20 @@ func TestRemoveMember(t *testing.T) {
 		for _, id := range []string{"0x1", "1e0", "%201", "+5", "0005", "99", "someone", "-1", "1.5", "0"} {
 			admin.Do("DELETE", "/api/panel/org/o1/members/"+id, "")
 		}
-		calls(t, "unlink", api,
+		// Each removal also reads the organization's name for its audit entry
+		var unlinks []string
+		for _, call := range api.Calls() {
+			if call != "GET /api/org/o1" {
+				unlinks = append(unlinks, call)
+			}
+		}
+		if got, wanted := strings.Join(unlinks, " "), strings.Join([]string{
 			"DELETE /api/org/o1/members/1", "DELETE /api/org/o1/members/1", "DELETE /api/org/o1/members/1",
 			"DELETE /api/org/o1/members/5", "DELETE /api/org/o1/members/5", "DELETE /api/org/o1/members/99",
 			"DELETE /api/org/o1/members/someone", "DELETE /api/org/o1/members/-1", "DELETE /api/org/o1/members/1.5",
-			"DELETE /api/org/o1/members/0")
+			"DELETE /api/org/o1/members/0"}, " "); got != wanted {
+			t.Errorf("unlink: calls %s, want %s", got, wanted)
+		}
 		want(t, "an odd user id", admin.Do("DELETE", "/api/panel/org/o1/members/a$", ""), 400, `{"error":"Invalid userId"}`)
 		want(t, "an odd org id", admin.Do("DELETE", "/api/panel/org/o$/members/1", ""), 400, `{"error":"Invalid orgId"}`)
 		calls(t, "refused", api)

@@ -2,6 +2,7 @@ package organizations
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
@@ -20,10 +21,13 @@ func (h *handlers) assignDevice(w http.ResponseWriter, r *http.Request) {
 		invalid(w, r, err)
 		return
 	}
-	if id, isText := kit.Body(r).Get("device_id").Str(); isText && id != "" && !h.mayUse(w, r, id) {
+	id, isText := kit.Body(r).Get("device_id").Str()
+	if isText && id != "" && !h.mayUse(w, r, id) {
 		return
 	}
-	h.proxy(w, r, http.MethodPost, target, true)
+	if _, ok := h.write(w, r, http.MethodPost, target, true); ok {
+		h.audit(r, "org_device_assigned", "Organization "+h.named(r)+": device "+strings.TrimSpace(id)+" assigned")
+	}
 }
 
 // unassignDevice answers DELETE /api/panel/org/{id}/devices/{did}: a
@@ -37,7 +41,9 @@ func (h *handlers) unassignDevice(w http.ResponseWriter, r *http.Request) {
 	if !h.mayUse(w, r, r.PathValue("did")) {
 		return
 	}
-	h.proxy(w, r, http.MethodDelete, target, false)
+	if _, ok := h.write(w, r, http.MethodDelete, target, false); ok {
+		h.audit(r, "org_device_unassigned", "Organization "+h.named(r)+": device "+r.PathValue("did")+" removed")
+	}
 }
 
 // listDevices answers GET /api/panel/org/{id}/devices with the API

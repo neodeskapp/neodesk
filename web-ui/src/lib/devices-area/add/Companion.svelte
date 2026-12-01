@@ -1,18 +1,28 @@
 <!--
   Devices › Add computers › NeoDesk Companion (/devices/add?tab=companion;
   /agents, /generator and ?tab=agents before): the signed Companion release
-  this server serves on its download page, how to set the Companion up,
-  where people get it, and where its name and logo come from.
+  this server serves on its download page, the automatic import of new
+  releases and the versions installed Companions run, how to set the
+  Companion up, where people get it, and where its name and logo come from.
 
   The page needs one of the four admin roles (requireAdmin, DECISIONS R7).
-  Reading and importing the release need enrollment.manage; Pair with code
+  Reading and importing the release, and pausing the automatic import,
+  need enrollment.manage; Pair with code
   (the overview's pairing dialog) needs enrollment.approve; the branding
   link branding.edit.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { ApiError } from '#lib/api/client.ts';
-	import { importLatest, installerCount, listReleases, type CompanionRelease } from '#lib/api/companion.ts';
+	import {
+		getAutoImport,
+		importLatest,
+		installerCount,
+		listReleases,
+		setAutoImportPaused,
+		type AutoImport,
+		type CompanionRelease
+	} from '#lib/api/companion.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { fill, isAdminRole, releaseError } from '#lib/clients/companion.ts';
 	import { externalLinks } from '#lib/clients/links.ts';
@@ -30,6 +40,7 @@
 	import RowList from '#lib/ui/RowList.svelte';
 	import States from '#lib/ui/States.svelte';
 	import Steps from '#lib/ui/Steps.svelte';
+	import Switch from '#lib/ui/Switch.svelte';
 	import Time from '#lib/ui/Time.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import Version from '#lib/ui/Version.svelte';
@@ -59,15 +70,20 @@
 			loaded = true;
 			return;
 		}
-		try {
-			const list = await listReleases();
-			latest = list[0] ?? null;
-			loadError = null;
-		} catch (err) {
-			loadError = why(err);
-		} finally {
-			loaded = true;
-		}
+		await Promise.all([
+			(async () => {
+				try {
+					const list = await listReleases();
+					latest = list[0] ?? null;
+					loadError = null;
+				} catch (err) {
+					loadError = why(err);
+				} finally {
+					loaded = true;
+				}
+			})(),
+			loadAuto()
+		]);
 	}
 
 	let importing = $state(false);
@@ -91,6 +107,76 @@
 		}
 	}
 
+	/* ── Automatic import ── */
+
+	let auto = $state.raw<AutoImport | null>(null);
+	let autoError = $state<string | null>(null);
+	/** The switch: on while the automatic import runs */
+	let autoOn = $state(true);
+	let pausing = $state(false);
+	let autoStatus = $state<{ message: string; tone: 'neutral' | 'ok' | 'error' }>({
+		message: '',
+		tone: 'neutral'
+	});
+
+	function showAuto(state: AutoImport) {
+		auto = state;
+		autoOn = !state.paused;
+		autoError = null;
+	}
+
+	async function loadAuto(): Promise<void> {
+		try {
+			showAuto(await getAutoImport());
+		} catch (err) {
+			autoError = why(err);
+		}
+	}
+
+	async function switchAuto(on: boolean) {
+		if (pausing) return;
+		pausing = true;
+		autoStatus = { message: '', tone: 'neutral' };
+		try {
+			showAuto(await setAutoImportPaused(!on));
+			autoStatus = {
+				message: on ? t('companion.auto_resumed') : t('companion.auto_paused_done'),
+				tone: 'ok'
+			};
+		} catch (err) {
+			autoOn = !on;
+			autoStatus = { message: why(err), tone: 'error' };
+		} finally {
+			pausing = false;
+		}
+	}
+
+	const hours = $derived(formatNumber(auto?.interval_hours ?? 6));
+
+	/** What the last look of the automatic import found */
+	function resultText(state: AutoImport): string {
+		switch (state.last_result) {
+			case 'imported':
+				return t('companion.auto_result_imported');
+			case 'up_to_date':
+				return t('companion.auto_result_up_to_date');
+			case 'failed': {
+				const raw = state.last_error ?? '';
+				const error =
+					releaseError(raw, (k) => (has(k) ? t(k) : undefined), raw) || t('companion.request_failed');
+				return t('companion.auto_result_failed', { error });
+			}
+			default:
+				return '';
+		}
+	}
+
+	function kindLabel(kind: string | null): string {
+		if (kind === 'generic') return t('companion.kind_generic');
+		if (kind === 'embedded') return t('companion.kind_embedded');
+		return kind ?? '';
+	}
+
 	$effect(() => untrack(() => void load()));
 	$effect(() => onRefresh(() => void load()));
 
@@ -98,6 +184,14 @@
 	const portal = typeof location !== 'undefined' ? `${location.origin}/portal` : '/portal';
 
 	const [importedPre, importedPost] = $derived(around(t('companion.imported_on'), '{{date}}'));
+	const [pausedPre, pausedPost] = $derived(
+		around(
+			auto?.paused_by
+				? t('companion.auto_paused_by', { name: auto.paused_by })
+				: t('companion.auto_paused_at'),
+			'{date}'
+		)
+	);
 </script>
 
 {#snippet step4()}{@const [pre, post] = around(
@@ -154,6 +248,86 @@
 						</div>
 					{/if}
 				</section>
+
+				{#if canImport}
+					<section class="section companion-auto" aria-labelledby="companion-auto-title">
+						<div class="section-head"><h2 id="companion-auto-title">{t('companion.auto_title')}</h2></div>
+						<p class="section-note">{t('companion.auto_hint', { hours })}</p>
+
+						{#if autoError}
+							<States kind="error" message={autoError} onretry={() => void loadAuto()} />
+						{:else if !auto}
+							<States kind="loading" />
+						{:else}
+							<div class="form-actions">
+								<Switch
+									label={t('companion.auto_switch')}
+									bind:checked={autoOn}
+									disabled={pausing}
+									class="companion-auto-switch"
+									onchange={(e) => void switchAuto(e.currentTarget.checked)}
+								/>
+								<FormStatus message={autoStatus.message} tone={autoStatus.tone} />
+							</div>
+
+							<dl class="facts companion-auto-facts" aria-live="polite">
+								<dt>{t('companion.auto_state_label')}</dt>
+								<dd class="companion-auto-state">
+									{#if auto.paused}{pausedPre}{#if auto.paused_at}<Time
+												value={auto.paused_at}
+											/>{/if}{pausedPost}{:else}{t('companion.auto_on', { hours })}{/if}
+								</dd>
+								<dt>{t('companion.auto_last_check')}</dt>
+								<dd class="companion-auto-check">
+									{#if auto.last_check}<Time value={auto.last_check} />{#if resultText(auto)},
+											<span class={auto.last_result === 'failed' ? 'text-danger' : 'text-muted'}
+												>{resultText(auto)}</span
+											>{/if}{:else}<span class="text-muted">{t('companion.auto_never')}</span>{/if}
+								</dd>
+								<dt>{t('companion.auto_last_import')}</dt>
+								<dd class="companion-auto-import">
+									{#if auto.last_import}<Version version={auto.last_import} />{#if auto.last_import_at},
+											<span class="text-muted"><Time value={auto.last_import_at} /></span>{/if}{:else}<span
+											class="text-muted">{t('companion.auto_never')}</span
+										>{/if}
+								</dd>
+								<dt>{t('companion.auto_offered')}</dt>
+								<dd class="companion-auto-offered">
+									{#if auto.offered}<Version version={auto.offered} />{:else}<span class="text-muted"
+											>{t('companion.auto_offered_none')}</span
+										>{/if}
+								</dd>
+							</dl>
+
+							<h3 id="companion-versions-title">{t('companion.versions_title')}</h3>
+							<p class="section-note">{t('companion.versions_hint')}</p>
+							{#if auto.versions?.length}
+								<div class="table-scroll">
+									<table class="data-table companion-versions" aria-labelledby="companion-versions-title">
+										<thead>
+											<tr>
+												<th scope="col">{t('companion.versions_kind')}</th>
+												<th scope="col">{t('companion.versions_version')}</th>
+												<th scope="col" class="is-num">{t('companion.versions_count')}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{#each auto.versions as row, i (i)}
+												<tr>
+													<td>{kindLabel(row.kind)}</td>
+													<td><Version version={row.version} empty={t('companion.version_unknown')} /></td>
+													<td class="is-num">{formatNumber(row.count ?? 0)}</td>
+												</tr>
+											{/each}
+										</tbody>
+									</table>
+								</div>
+							{:else}
+								<p class="text-muted">{t('companion.versions_empty')}</p>
+							{/if}
+						{/if}
+					</section>
+				{/if}
 
 				<section class="section" aria-labelledby="companion-steps-title">
 					<div class="section-head"><h2 id="companion-steps-title">{t('companion.steps_title')}</h2></div>
@@ -214,9 +388,13 @@
 	/* Beside the side column; in one column (below 1200 px) as wide as the
 	   lists that follow from the side column */
 	@media (min-width: 1200px) {
-		.companion-release {
+		.companion-release,
+		.companion-auto-facts {
 			max-width: 880px;
 		}
+	}
+	.companion-auto h3 {
+		margin: var(--space-4) 0 0;
 	}
 	.companion-page :global(.steps) {
 		max-width: var(--measure);

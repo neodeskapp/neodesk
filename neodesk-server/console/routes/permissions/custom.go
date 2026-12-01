@@ -122,7 +122,8 @@ func checkDescription(text string) (string, error) {
 // name counts as the ones it stands for), each once, in the order of
 // auth.AllPermissions. Permissions the code fixes for a custom role (it
 // gives no role, so it creates and deletes no account) are left out: they
-// would have no effect.
+// would have no effect. A list the caller wrote is refused first when it
+// names one (fixedNamed); a copied role's are left out.
 func checkPermissions(role string, list []string) ([]string, error) {
 	fixed := map[string]bool{}
 	for _, f := range access.FixedPermissions(role) {
@@ -145,6 +146,24 @@ func checkPermissions(role string, list []string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// fixedNamed refuses a list that names a permission the code fixes for
+// the role, as the batch route does: storing it would change nothing, and
+// a 200 would tell the caller it did. Older names are not checked, since
+// one stands for several permissions; checkPermissions leaves the fixed
+// ones of them out.
+func fixedNamed(role string, list []string) error {
+	fixed := map[string]bool{}
+	for _, f := range access.FixedPermissions(role) {
+		fixed[f.Permission] = true
+	}
+	for _, p := range list {
+		if p = strings.TrimSpace(p); fixed[p] {
+			return errors.New(p + " is fixed for the role " + role + " and cannot be changed")
+		}
+	}
+	return nil
 }
 
 // slug is the part of a new role's name made from its label: lower case
@@ -327,6 +346,10 @@ func (h *handlers) createRole(w http.ResponseWriter, r *http.Request) {
 		}
 	case body.Permissions != nil:
 		wanted = *body.Permissions
+		if err := fixedNamed(name, wanted); err != nil {
+			kit.Fail(w, r, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
 	permissions, err := checkPermissions(name, wanted)
 	if err != nil {
@@ -428,6 +451,10 @@ func (h *handlers) updateRole(w http.ResponseWriter, r *http.Request) {
 	}
 	changed.Permissions = nil
 	if body.Permissions != nil {
+		if err = fixedNamed(role.Name, *body.Permissions); err != nil {
+			kit.Fail(w, r, http.StatusBadRequest, err.Error())
+			return
+		}
 		if changed.Permissions, err = checkPermissions(role.Name, *body.Permissions); err != nil {
 			kit.Fail(w, r, http.StatusBadRequest, err.Error())
 			return
