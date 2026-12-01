@@ -3919,7 +3919,8 @@
     "forbidden": "Non hai accesso a questo dispositivo.",
     "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "invalid_response": "Il server ha inviato una risposta che la console non si aspettava.",
-    "request_failed": "Richiesta non riuscita (HTTP {status})"
+    "request_failed": "Richiesta non riuscita (HTTP {status})",
+    "page_out_of_date": "Questa pagina non è più aggiornata. Ricaricala e riprova."
   },
   "remote": {
     "title": "Desktop remoto",

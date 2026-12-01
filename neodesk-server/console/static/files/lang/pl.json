@@ -3936,7 +3936,8 @@
     "forbidden": "Nie masz dostępu do tego urządzenia.",
     "network": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
     "invalid_response": "Serwer wysłał odpowiedź, której konsola się nie spodziewała.",
-    "request_failed": "Żądanie nie powiodło się (HTTP {status})"
+    "request_failed": "Żądanie nie powiodło się (HTTP {status})",
+    "page_out_of_date": "Ta strona jest nieaktualna. Odśwież ją i spróbuj ponownie."
   },
   "remote": {
     "title": "Pulpit Zdalny",

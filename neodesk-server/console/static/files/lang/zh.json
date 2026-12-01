@@ -3919,7 +3919,8 @@
     "forbidden": "您没有访问此设备的权限。",
     "network": "无法连接到服务器。请检查网络连接后重试。",
     "invalid_response": "服务器返回了控制台未预期的响应。",
-    "request_failed": "请求失败 (HTTP {status})"
+    "request_failed": "请求失败 (HTTP {status})",
+    "page_out_of_date": "此页面已过时。请重新加载后重试。"
   },
   "remote": {
     "title": "远程桌面",

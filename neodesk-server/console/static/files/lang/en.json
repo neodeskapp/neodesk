@@ -3944,7 +3944,8 @@
         "forbidden": "You don't have access to this device.",
         "network": "Could not reach the server. Check your connection and try again.",
         "invalid_response": "The server sent an answer the console did not expect.",
-        "request_failed": "Request failed (HTTP {status})"
+        "request_failed": "Request failed (HTTP {status})",
+        "page_out_of_date": "This page is out of date. Reload it and try again."
     },
     "remote": {
         "title": "Remote Desktop",

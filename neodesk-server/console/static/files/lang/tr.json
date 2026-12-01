@@ -3925,7 +3925,8 @@
     "forbidden": "Bu cihaza erişiminiz yok.",
     "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
     "invalid_response": "Sunucu, konsolun beklemediği bir yanıt gönderdi.",
-    "request_failed": "İstek başarısız oldu (HTTP {status})"
+    "request_failed": "İstek başarısız oldu (HTTP {status})",
+    "page_out_of_date": "Bu sayfa güncel değil. Sayfayı yeniden yükleyip tekrar deneyin."
   },
   "remote": {
     "title": "Uzak Masaüstü",

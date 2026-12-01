@@ -3925,7 +3925,8 @@
     "forbidden": "Anda tidak punya akses ke perangkat ini.",
     "network": "Tidak dapat menjangkau server. Periksa koneksi Anda dan coba lagi.",
     "invalid_response": "Server mengirim jawaban yang tidak diharapkan konsol.",
-    "request_failed": "Permintaan gagal (HTTP {status})"
+    "request_failed": "Permintaan gagal (HTTP {status})",
+    "page_out_of_date": "Halaman ini sudah usang. Muat ulang dan coba lagi."
   },
   "remote": {
     "title": "Desktop Jarak Jauh",

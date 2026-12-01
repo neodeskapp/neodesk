@@ -3940,7 +3940,8 @@
     "forbidden": "您沒有存取此設備的權限。",
     "network": "無法連線到伺服器。請檢查網路連線後再試一次。",
     "invalid_response": "伺服器傳回了主控台未預期的回應。",
-    "request_failed": "請求失敗 (HTTP {status})"
+    "request_failed": "請求失敗 (HTTP {status})",
+    "page_out_of_date": "此頁面已過時。請重新載入後再試一次。"
   },
   "remote": {
     "title": "遠程桌面",

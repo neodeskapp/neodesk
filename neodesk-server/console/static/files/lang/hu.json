@@ -3925,7 +3925,8 @@
     "forbidden": "Ehhez az eszközhöz nincs hozzáférése.",
     "network": "A szerver nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "invalid_response": "A szerver olyan választ küldött, amelyre a konzol nem számított.",
-    "request_failed": "A kérés sikertelen (HTTP {status})"
+    "request_failed": "A kérés sikertelen (HTTP {status})",
+    "page_out_of_date": "Ez az oldal elavult. Töltse be újra, és próbálja újra."
   },
   "remote": {
     "title": "Távoli asztal",

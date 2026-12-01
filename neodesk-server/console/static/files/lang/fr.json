@@ -3940,7 +3940,8 @@
     "forbidden": "Vous n’avez pas accès à cet appareil.",
     "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "invalid_response": "Le serveur a envoyé une réponse inattendue pour la console.",
-    "request_failed": "La requête a échoué (HTTP {status})"
+    "request_failed": "La requête a échoué (HTTP {status})",
+    "page_out_of_date": "Cette page n'est plus à jour. Rechargez-la et réessayez."
   },
   "remote": {
     "title": "Bureau à distance",

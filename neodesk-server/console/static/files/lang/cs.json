@@ -3919,7 +3919,8 @@
     "forbidden": "K tomuto zařízení nemáte přístup.",
     "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
     "invalid_response": "Server poslal odpověď, kterou konzole nečekala.",
-    "request_failed": "Požadavek selhal (HTTP {status})"
+    "request_failed": "Požadavek selhal (HTTP {status})",
+    "page_out_of_date": "Tato stránka už není aktuální. Načtěte ji znovu a zkuste to znovu."
   },
   "remote": {
     "title": "Vzdálená plocha",

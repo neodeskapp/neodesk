@@ -3919,7 +3919,8 @@
     "forbidden": "U hebt geen toegang tot dit apparaat.",
     "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     "invalid_response": "De server stuurde een antwoord dat de console niet verwachtte.",
-    "request_failed": "Verzoek mislukt (HTTP {status})"
+    "request_failed": "Verzoek mislukt (HTTP {status})",
+    "page_out_of_date": "Deze pagina is verouderd. Laad hem opnieuw en probeer het nog eens."
   },
   "remote": {
     "title": "Extern bureaublad",

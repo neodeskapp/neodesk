@@ -3925,7 +3925,8 @@
     "forbidden": "Bạn không có quyền truy cập thiết bị này.",
     "network": "Không kết nối được máy chủ. Hãy kiểm tra kết nối rồi thử lại.",
     "invalid_response": "Máy chủ gửi một phản hồi mà bảng điều khiển không mong đợi.",
-    "request_failed": "Yêu cầu thất bại (HTTP {status})"
+    "request_failed": "Yêu cầu thất bại (HTTP {status})",
+    "page_out_of_date": "Trang này đã cũ. Hãy tải lại trang rồi thử lại."
   },
   "remote": {
     "title": "Máy tính để bàn từ xa",

@@ -3925,7 +3925,8 @@
     "forbidden": "Nu aveți acces la acest dispozitiv.",
     "network": "Serverul nu poate fi accesat. Verifică conexiunea și încearcă din nou.",
     "invalid_response": "Serverul a trimis un răspuns pe care consola nu îl aștepta.",
-    "request_failed": "Cererea a eșuat (HTTP {status})"
+    "request_failed": "Cererea a eșuat (HTTP {status})",
+    "page_out_of_date": "Această pagină nu mai este actuală. Reîncarc-o și încearcă din nou."
   },
   "remote": {
     "title": "Desktop la distanță",

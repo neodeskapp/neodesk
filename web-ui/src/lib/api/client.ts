@@ -72,6 +72,10 @@ export const clientMessages = {
 	get invalid(): string {
 		return tf('errors.invalid_response', 'The server sent an answer the console did not expect.');
 	},
+	/** The server refused the page's CSRF token: the session changed since the page loaded */
+	get stale(): string {
+		return tf('errors.page_out_of_date', 'This page is out of date. Reload it and try again.');
+	},
 	/** Has {status} for the code */
 	get failed(): string {
 		return tf('errors.request_failed', 'Request failed (HTTP {status})');
@@ -148,6 +152,12 @@ function errorMessage(
 		permission = m?.[1]?.trim() ?? null;
 		message = clientMessages.permission;
 	}
+	// The server's generic answers, which carry no code, in the console language
+	// (one with the hint about cookies of an earlier HTTPS setup keeps that hint)
+	if (status === 403 && /^Invalid CSRF token\. Please refresh the page and try again\.$/.test(message))
+		message = clientMessages.stale;
+	else if (message === 'Not Found') message = tf('errors.not_found', 'Not found');
+	else if (message === 'Internal Server Error') message = tf('errors.server_error', 'Server error');
 	if (!message) message = clientMessages.failed.replace('{status}', String(status));
 	return { message, code, permission };
 }

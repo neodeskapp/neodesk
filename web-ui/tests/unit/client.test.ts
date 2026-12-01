@@ -247,6 +247,19 @@ describe('messages the client writes', () => {
 		expect(clientMessages.failed).toBe('Anfrage fehlgeschlagen (HTTP {status})');
 		setStrings('fr', 'ltr', { errors: { network: 'Le serveur est injoignable.' } });
 		expect(clientMessages.network).toBe('Le serveur est injoignable.');
+		// The server's generic answers without a code read in the console language too
+		setStrings('de', 'ltr', {
+			errors: { page_out_of_date: 'Diese Seite ist nicht mehr aktuell.', not_found: 'Nicht gefunden' }
+		});
+		replies.push(() =>
+			json({ success: false, error: 'Invalid CSRF token. Please refresh the page and try again.' }, 403)
+		);
+		await expect(request('/api/x', { method: 'POST' })).rejects.toMatchObject({
+			status: 403,
+			message: 'Diese Seite ist nicht mehr aktuell.'
+		});
+		replies.push(() => json({ success: false, error: 'Not Found' }, 404));
+		await expect(request('/api/x', { method: 'POST' })).rejects.toMatchObject({ message: 'Nicht gefunden' });
 		// Before any strings load, English
 		setStrings('en', 'ltr', {});
 		expect(clientMessages.network).toBe('Could not reach the server. Check your connection and try again.');

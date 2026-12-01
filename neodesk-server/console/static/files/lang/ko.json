@@ -3919,7 +3919,8 @@
     "forbidden": "이 기기에 접근할 권한이 없습니다.",
     "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "invalid_response": "서버가 콘솔이 예상하지 못한 응답을 보냈습니다.",
-    "request_failed": "요청 실패 (HTTP {status})"
+    "request_failed": "요청 실패 (HTTP {status})",
+    "page_out_of_date": "이 페이지는 최신 상태가 아닙니다. 새로고침한 후 다시 시도하세요."
   },
   "remote": {
     "title": "원격 데스크톱",

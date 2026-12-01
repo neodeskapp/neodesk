@@ -3925,7 +3925,8 @@
     "forbidden": "Du har ikke tilgang til denne enheten.",
     "network": "Får ikke kontakt med serveren. Sjekk tilkoblingen og prøv igjen.",
     "invalid_response": "Serveren sendte et svar konsollen ikke forventet.",
-    "request_failed": "Forespørselen mislyktes (HTTP {status})"
+    "request_failed": "Forespørselen mislyktes (HTTP {status})",
+    "page_out_of_date": "Siden er utdatert. Last den inn på nytt og prøv igjen."
   },
   "remote": {
     "title": "Eksternt skrivebord",

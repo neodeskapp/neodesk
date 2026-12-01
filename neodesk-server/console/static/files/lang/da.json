@@ -3925,7 +3925,8 @@
     "forbidden": "Du har ikke adgang til denne enhed.",
     "network": "Serveren kunne ikke nås. Tjek din forbindelse, og prøv igen.",
     "invalid_response": "Serveren sendte et svar, som konsollen ikke forventede.",
-    "request_failed": "Anmodningen mislykkedes (HTTP {status})"
+    "request_failed": "Anmodningen mislykkedes (HTTP {status})",
+    "page_out_of_date": "Siden er forældet. Genindlæs den, og prøv igen."
   },
   "remote": {
     "title": "Fjernskrivebord",

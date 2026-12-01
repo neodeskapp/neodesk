@@ -3925,7 +3925,8 @@
     "forbidden": "Sinulla ei ole pääsyä tähän laitteeseen.",
     "network": "Palvelimeen ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
     "invalid_response": "Palvelin lähetti vastauksen, jota konsoli ei odottanut.",
-    "request_failed": "Pyyntö epäonnistui (HTTP {status})"
+    "request_failed": "Pyyntö epäonnistui (HTTP {status})",
+    "page_out_of_date": "Tämä sivu ei ole enää ajan tasalla. Lataa se uudelleen ja yritä uudelleen."
   },
   "remote": {
     "title": "Etätyöpöytä",

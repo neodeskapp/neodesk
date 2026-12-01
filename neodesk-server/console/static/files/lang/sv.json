@@ -3925,7 +3925,8 @@
     "forbidden": "Du har inte åtkomst till den här enheten.",
     "network": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
     "invalid_response": "Servern skickade ett svar som konsolen inte väntade sig.",
-    "request_failed": "Begäran misslyckades (HTTP {status})"
+    "request_failed": "Begäran misslyckades (HTTP {status})",
+    "page_out_of_date": "Sidan är inaktuell. Läs in den igen och försök på nytt."
   },
   "remote": {
     "title": "Fjärrskrivbord",

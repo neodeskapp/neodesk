@@ -3919,7 +3919,8 @@
     "forbidden": "No tiene acceso a este dispositivo.",
     "network": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "invalid_response": "El servidor envió una respuesta que la consola no esperaba.",
-    "request_failed": "La solicitud falló (HTTP {status})"
+    "request_failed": "La solicitud falló (HTTP {status})",
+    "page_out_of_date": "Esta página está desactualizada. Recárgala e inténtalo de nuevo."
   },
   "remote": {
     "title": "Panel",
