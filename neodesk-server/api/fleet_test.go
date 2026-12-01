@@ -217,6 +217,58 @@ func TestFleetTaskTargets(t *testing.T) {
 	}
 }
 
+// A task runs only on devices its creator could name. A tag, group or
+// organization that also takes in devices the creator doesn't see brings
+// in none of them: not when the task starts right away, and not when its
+// schedule starts it later (without a request, so only the task's
+// organization holds it).
+func TestFleetTaskRunsOnlyWhereItsCreatorSees(t *testing.T) {
+	srv, database := fleetServer(t)
+	for _, device := range []string{"PEERAAA1", "PEERCCC3"} {
+		if err := database.UpdatePeerTags(device, "lab"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	scoped := Identity{Username: "orgop", Role: auth.RoleOperator, OrgID: "org-a"}
+	now := time.Now()
+	at := now.Add(time.Hour).UTC().Format(time.RFC3339)
+	for _, body := range []string{
+		`{"name":"Now","type":"script","targets":"tag:lab","script":"whoami"}`,
+		`{"name":"Later","type":"script","targets":"tag:lab","script":"whoami","schedule_type":"once","schedule_value":"` + at + `"}`,
+	} {
+		status, text := callAs(t, srv, scoped, http.MethodPost, "/api/fleet/tasks", body)
+		if status != http.StatusCreated {
+			t.Fatalf("create %s: %d %s", body, status, text)
+		}
+		if devices := decode(t, text)["devices"].([]any); len(devices) != 1 || devices[0] != "PEERAAA1" {
+			t.Errorf("%s resolved to %v, want PEERAAA1 only", body, devices)
+		}
+	}
+	srv.runDueFleetTasks(now.Add(2 * time.Hour))
+	if got := len(commandsNamed(t, database, "PEERAAA1", "fleet.run")); got != 2 {
+		t.Errorf("org-a's device got %d fleet.run commands, want 2 (the task now and the scheduled one)", got)
+	}
+	if got := commandsNamed(t, database, "PEERCCC3", "fleet.run"); len(got) != 0 {
+		t.Errorf("org-b's device got %d fleet.run commands from org-a's tasks", len(got))
+	}
+
+	// The same for a workflow's schedule
+	wf := `{"name":"Nightly","nodes":[
+		{"id":"n1","type":"trigger_schedule","config":{"targets":"tag:lab","cron":"* * * * *"}},
+		{"id":"n2","type":"action_script","config":{"script":"hostname","shell":"bash"}}
+	],"connections":[{"id":"c1","from":"n1","to":"n2"}]}`
+	if status, text := callAs(t, srv, scoped, http.MethodPost, "/api/fleet/workflows", wf); status != http.StatusCreated {
+		t.Fatalf("save workflow: %d %s", status, text)
+	}
+	srv.runScheduledWorkflows(now)
+	if got := len(commandsNamed(t, database, "PEERAAA1", "fleet.run")); got != 3 {
+		t.Errorf("org-a's device got %d fleet.run commands, want 3 with the workflow's", got)
+	}
+	if got := commandsNamed(t, database, "PEERCCC3", "fleet.run"); len(got) != 0 {
+		t.Errorf("org-b's device got %d fleet.run commands from org-a's workflow", len(got))
+	}
+}
+
 // Running a task queues one fleet.run per device and one run row each;
 // the devices' answers set the runs and the task's status. A "running"
 // answer keeps the command open and stops handing it out; a failed run

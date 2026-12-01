@@ -847,3 +847,18 @@ func TestANewTicketStoresItsDeviceTrimmed(t *testing.T) {
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Longest","device_id":"`+strings.Repeat("d", 64)+`"}`), 201, "")
 	})
 }
+
+// The console's routes take a title of up to 200 characters, as the form
+// does: a longer one pushed the ticket's sheet out of shape.
+func TestATitleOver200CharactersIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		g := newGroup(t, db)
+		tooLong := `{"error":"Title is too long"}`
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"`+strings.Repeat("t", 201)+`"}`), 400, tooLong)
+		// Counted as the browser counts: an emoji is two
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"`+strings.Repeat("💻", 101)+`"}`), 400, tooLong)
+		g.want(g.do("admin", "POST", "/api/tickets", `{"title":" `+strings.Repeat("t", 200)+` "}`), 201, "")
+		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"title":"`+strings.Repeat("u", 201)+`"}`), 400, tooLong)
+		g.want(g.do("admin", "PATCH", "/api/tickets/1", `{"title":"`+strings.Repeat("u", 200)+`"}`), 200, `{"success":true}`)
+	})
+}

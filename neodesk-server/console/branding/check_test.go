@@ -49,6 +49,11 @@ func TestCheckSettings(t *testing.T) {
 		{`{"loginSlides":[{},{},{},{},{},{},{},{},{},{},{}]}`, "loginSlides:slides"},
 		{`{"appearance":{"console":{"bgColor":"x;y"}}}`, "bgColor:color"},
 		{`{"appName":"any text <b>","footerText":"x","notASetting":"javascript:x"}`, ""},
+		// the form's maxlength, counted as the browser counts it (an emoji is two)
+		{`{"appName":"` + strings.Repeat("n", 51) + `","appDescription":"` + strings.Repeat("d", 120) + `","logoText":"` + strings.Repeat("🚀", 16) + `"}`,
+			"appName:too_long(50) logoText:too_long(30)"},
+		{`{"appearance":{"login":{"loginTitle":"` + strings.Repeat("t", 81) + `","loginSubtitle":"` + strings.Repeat("s", 160) + `"}},"footerText":"` + strings.Repeat("f", 201) + `","logoTextAccent":"` + strings.Repeat("a", 31) + `"}`,
+			"loginTitle:too_long(80) logoTextAccent:too_long(30) footerText:too_long(200)"},
 	} {
 		body, err := ParseJSON([]byte(c.body))
 		if err != nil {
