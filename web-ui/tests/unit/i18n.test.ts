@@ -66,6 +66,15 @@ describe('dates', () => {
 		expect(formatDate(null)).toBe('-');
 		expect(formatDate(null, {}, 'Never')).toBe('Never');
 	});
+	test('a date and time style comes alone, without the default fields (the guest page asks for one)', () => {
+		const when = '2026-11-08T17:05:28Z';
+		expect(formatDate(when, { dateStyle: 'medium', timeStyle: 'short' })).toBe(
+			new Date(when).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
+		);
+		expect(formatDate(when, { dateStyle: 'long' })).toBe(
+			new Date(when).toLocaleDateString('en', { dateStyle: 'long' })
+		);
+	});
 	test('relative time up to a week, then the date', () => {
 		const now = Date.parse('2026-11-09T12:00:00Z');
 		expect(formatRelative('2026-11-09T11:59:30Z', '-', now)).toBe('just now');

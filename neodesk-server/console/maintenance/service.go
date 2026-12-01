@@ -139,11 +139,7 @@ func (s *Service) Invalidate() {
 // run or in the grace time after it. ok is false when there is none.
 func HoldRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 	grace := w.Grace()
-	for _, r := range w.ScheduleIn(zone).Runs(t.Add(-grace), t.Add(time.Minute)) {
-		r, ok := w.cut(r)
-		if !ok {
-			continue
-		}
+	for _, r := range w.runs(zone, t.Add(-grace), t.Add(time.Minute)) {
 		if !t.Before(r.Start) && t.Before(r.End.Add(grace)) {
 			return r, true
 		}
@@ -153,9 +149,8 @@ func HoldRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 
 // RunningAt is the run of a window at t, without the grace time.
 func RunningAt(w *Window, zone *time.Location, t time.Time) (Run, bool) {
-	for _, r := range w.ScheduleIn(zone).Runs(t, t.Add(time.Minute)) {
-		r, ok := w.cut(r)
-		if ok && r.Contains(t) {
+	for _, r := range w.runs(zone, t, t.Add(time.Minute)) {
+		if r.Contains(t) {
 			return r, true
 		}
 	}
@@ -165,10 +160,8 @@ func RunningAt(w *Window, zone *time.Location, t time.Time) (Run, bool) {
 // NextRun is the run of a window that runs at t or comes next, with its
 // end or extension applied.
 func NextRun(w *Window, zone *time.Location, t time.Time) (Run, bool) {
-	for _, r := range w.ScheduleIn(zone).Runs(t, t.AddDate(0, 0, 400)) {
-		if r, ok := w.cut(r); ok && r.End.After(t) {
-			return r, true
-		}
+	if runs := w.runs(zone, t, t.AddDate(0, 0, 400)); len(runs) > 0 {
+		return runs[0], true
 	}
 	return Run{}, false
 }
@@ -288,9 +281,8 @@ func (s *Service) Sweep(ctx context.Context) {
 	}
 	for _, w := range windows {
 		zone := s.ZoneOf(ctx, w)
-		for _, r := range w.ScheduleIn(zone).Runs(now.Add(-2*24*time.Hour), now.Add(time.Second)) {
-			r, ok := w.cut(r)
-			if !ok || r.Start.After(now) {
+		for _, r := range w.runs(zone, now.Add(-2*24*time.Hour), now.Add(time.Second)) {
+			if r.Start.After(now) {
 				continue
 			}
 			s.announce(ctx, w, r, now)

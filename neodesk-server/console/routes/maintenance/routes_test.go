@@ -168,34 +168,6 @@ func TestWindowsStayInsideTheDeviceScope(t *testing.T) {
 	})
 }
 
-// Ending a running window early and extending it change its run, with an
-// audit entry each.
-func TestEndAndExtend(t *testing.T) {
-	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		w := newWorld(t, db)
-		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Reboots","scope":"D1","minutes":30,"grace_min":5}`)
-		if got.Status != 201 {
-			t.Fatalf("create: %d %s", got.Status, got.Body)
-		}
-		id := createdID(t, got.Body)
-		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/extend", `{"minutes":30}`); got.Status != 200 || !strings.Contains(got.Body, `"state":"running"`) {
-			t.Fatalf("extend: %d %s", got.Status, got.Body)
-		}
-		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 200 || !strings.Contains(got.Body, `"state":"grace"`) {
-			t.Fatalf("end: %d %s", got.Status, got.Body)
-		}
-		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 409 {
-			t.Errorf("end again: %d %s", got.Status, got.Body)
-		}
-		actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%' ORDER BY id", nil)
-		for _, want := range []string{"maintenance_window_created", "maintenance_window_started", "maintenance_window_extended", "maintenance_window_ended_early", "maintenance_window_ended"} {
-			if !strings.Contains(actions, `"`+want+`"`) {
-				t.Errorf("audit %s, want %s", actions, want)
-			}
-		}
-	})
-}
-
 // The device list's icon and the device page's banner name the window
 // that holds the device's alerts: of several, the one created first, as
 // the alert engine picks it (maintenance.Service.HoldFor).
@@ -241,6 +213,56 @@ func TestHeldDevicesNameTheWindowThatHolds(t *testing.T) {
 		}
 		if out.Data.All == nil || out.Data.All.WindowID != everything {
 			t.Errorf("all: %s", got.Body)
+		}
+	})
+}
+
+// Ending a running window early and extending it change its run, with an
+// audit entry each.
+func TestEndAndExtend(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Reboots","scope":"D1","minutes":30,"grace_min":5}`)
+		if got.Status != 201 {
+			t.Fatalf("create: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/extend", `{"minutes":30}`); got.Status != 200 || !strings.Contains(got.Body, `"state":"running"`) {
+			t.Fatalf("extend: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 200 || !strings.Contains(got.Body, `"state":"grace"`) {
+			t.Fatalf("end: %d %s", got.Status, got.Body)
+		}
+		if got := send(w, "admin", "POST", "/api/maintenance/windows/"+id+"/end", "{}"); got.Status != 409 {
+			t.Errorf("end again: %d %s", got.Status, got.Body)
+		}
+		actions := w.Rows("SELECT action FROM audit_log WHERE action LIKE 'maintenance_%' ORDER BY id", nil)
+		for _, want := range []string{"maintenance_window_created", "maintenance_window_started", "maintenance_window_extended", "maintenance_window_ended_early", "maintenance_window_ended"} {
+			if !strings.Contains(actions, `"`+want+`"`) {
+				t.Errorf("audit %s, want %s", actions, want)
+			}
+		}
+	})
+}
+
+// "all" mixed with devices or groups is refused with 400, on a new window
+// and on a change, instead of failing when the devices are read.
+func TestAllMixedWithDevicesIsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		for _, scope := range []string{"all, D1", `D1\nALL`, "group:lab all"} {
+			got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"Mixed","scope":"`+scope+`","minutes":30}`)
+			if got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+				t.Errorf("scope %q: %d %s, want 400 maintenance_scope_all", scope, got.Status, got.Body)
+			}
+		}
+		got := send(w, "admin", "POST", "/api/maintenance/windows", `{"name":"One","scope":"D1","minutes":30}`)
+		if got.Status != 201 {
+			t.Fatalf("create: %d %s", got.Status, got.Body)
+		}
+		id := createdID(t, got.Body)
+		if got := send(w, "admin", "PATCH", "/api/maintenance/windows/"+id, `{"devices":["D1","all"]}`); got.Status != 400 || !strings.Contains(got.Body, `"code":"maintenance_scope_all"`) {
+			t.Errorf("change to D1 and all: %d %s, want 400 maintenance_scope_all", got.Status, got.Body)
 		}
 	})
 }
