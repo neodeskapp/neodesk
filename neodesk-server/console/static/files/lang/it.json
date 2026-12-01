@@ -4995,7 +4995,7 @@
     "no_commands": "Nessun comando inviato",
     "id_payload_required": "Inserisci un ID dispositivo e un comando.",
     "no_commands_sent": "Nessun comando ancora inviato",
-    "page_description": "Le regole di avviso generano un avviso quando un dispositivo segnala un uso di CPU, memoria o disco oltre un limite che imposti. I comandi remoti vengono eseguiti sul dispositivo la prossima volta che il suo agente contatta il server.",
+    "page_description": "Le regole di avviso generano un avviso quando un dispositivo segnala un uso di CPU, memoria o disco oltre un limite che imposti, resta offline o inattivo più a lungo di quanto consenti, o quando uno dei suoi campi data rientra nei giorni che imposti. I comandi remoti vengono eseguiti sul dispositivo la prossima volta che il suo agente contatta il server.",
     "rules_note": "Una regola genera un avviso ogni volta che un dispositivo segnala un valore oltre il limite, al massimo una volta ogni 5 minuti per dispositivo.",
     "alerts_note": "Avvisi generati dalle tue regole e avvisi di sicurezza su nuovi dispositivi, richieste di adesione e accessi non riusciti ripetuti, dal più recente. Conferma un avviso quando qualcuno l'ha esaminato.",
     "commands_note": "Un comando resta in attesa sul server finché l'agente del dispositivo non si collega, poi viene eseguito sul dispositivo. Il risultato compare qui quando l'agente lo invia.",

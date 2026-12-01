@@ -5073,7 +5073,7 @@
         "no_commands": "No commands sent",
         "id_payload_required": "Enter a device ID and a command.",
         "no_commands_sent": "No commands have been sent yet",
-        "page_description": "Alert rules raise an alert when a device reports CPU, memory or disk use past a limit you set. Remote commands run on a device the next time its agent checks in with the server.",
+        "page_description": "Alert rules raise an alert when a device reports CPU, memory or disk use past a limit you set, stays offline or idle for longer than you allow, or when one of its date fields comes within the days you set. Remote commands run on a device the next time its agent checks in with the server.",
         "rules_note": "A rule raises an alert each time a device reports a value past its limit, at most once every 5 minutes per device.",
         "alerts_note": "Alerts raised by your rules and by the security alerts for new devices, join requests and repeated failed sign-ins, newest first. Acknowledge an alert once someone has looked at it.",
         "commands_note": "A command waits on the server until the device's agent checks in, then runs on the device. The result shows here when the agent reports back.",

@@ -5001,7 +5001,7 @@
     "no_commands": "Nu au fost trimise comenzi",
     "id_payload_required": "ID-ul dispozitivului și sarcina utilă sunt necesare",
     "no_commands_sent": "Nu au fost trimise încă comenzi",
-    "page_description": "Regulile de alertă creează o alertă când un dispozitiv raportează o utilizare a procesorului, memoriei sau discului peste limita setată de dumneavoastră. Comenzile la distanță rulează pe dispozitiv data viitoare când agentul său contactează serverul.",
+    "page_description": "Regulile de alertă creează o alertă când un dispozitiv raportează o utilizare a procesorului, memoriei sau discului peste limita setată de dumneavoastră, rămâne offline sau inactiv mai mult decât permiteți ori când unul dintre câmpurile sale de dată ajunge în numărul de zile setat. Comenzile la distanță rulează pe dispozitiv data viitoare când agentul său contactează serverul.",
     "rules_note": "O regulă creează o alertă de fiecare dată când un dispozitiv raportează o valoare peste limită, cel mult o dată la 5 minute pentru fiecare dispozitiv.",
     "alerts_note": "Alertele create de regulile dumneavoastră și alertele de securitate despre dispozitive noi, cereri de alăturare și autentificări eșuate repetate, cele mai noi primele. Confirmați o alertă după ce cineva a verificat-o.",
     "commands_note": "O comandă așteaptă pe server până când agentul dispozitivului se conectează, apoi rulează pe dispozitiv. Rezultatul apare aici când agentul îl trimite.",
