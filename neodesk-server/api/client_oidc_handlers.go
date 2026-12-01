@@ -321,6 +321,19 @@ func (s *Server) finishClientOIDCCallback(w http.ResponseWriter, r *http.Request
 		s.writeClientOIDCResultPage(w, false, clientOIDCErrorMessage(errCode))
 		return
 	}
+	// The client's own single sign-on can't ask for a second factor of
+	// NeoDesk: an account that must give one signs in with NeoDesk instead
+	if s.singleSignOnFactorDue(user, auth.SignInOIDC) {
+		s.oidcProvider.FailClientPending(result.State)
+		if s.auditLog != nil {
+			s.auditLog.Log(audit.ActionAuthLoginFailed, s.signInIP(r), user.Username, map[string]string{
+				"method": "oidc_client_callback",
+				"reason": "a second factor of NeoDesk is required",
+			})
+		}
+		s.writeClientOIDCResultPage(w, false, singleSignOnFactorMessage)
+		return
+	}
 
 	if !s.oidcProvider.CompleteClientPending(result.State, user.ID, user.Username, user.Role) {
 		log.Printf("[OIDC] client pending missing for state after auth (user=%s)", user.Username)

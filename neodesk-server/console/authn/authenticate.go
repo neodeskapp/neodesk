@@ -84,8 +84,9 @@ type User struct {
 	// due.
 	TOTPRequired bool
 	// TOTPSetupRequired says the sign-in is not finished either: two-factor
-	// sign-in is mandatory (TwoFactorRequired) and this local account has
-	// none, so it sets it up first. It is not part of the JSON.
+	// sign-in is mandatory (TwoFactorRequired, the account's own rule or
+	// the rule by role and organization) and this account has none, so it
+	// sets it up first. It is not part of the JSON.
 	TOTPSetupRequired bool
 	// PasswordChangeRequired says the local account must choose a new
 	// password before it gets a session (an admin required it, or gave it
@@ -433,16 +434,18 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 			return Outcome{}, err
 		}
 		result.PasswordChangeRequired = policy.MustChangePassword
-		if !result.TOTPRequired {
-			required := policy.TwoFactorRequired
-			if !required {
-				if required, err = s.TwoFactorRequired(ctx); err != nil {
-					return Outcome{}, err
-				}
-			}
-			// The passkey the role asks for is the second factor then
-			result.TOTPSetupRequired = required && !result.PasskeySetupRequired
+	}
+	// A local or directory account without a second factor sets one up
+	// where a rule requires it: the switch (local accounts), its own rule,
+	// or the rule by role and organization unless the directory is trusted
+	// to ask for one itself
+	if !result.TOTPRequired {
+		required, err := s.twoFactorRequiredOf(ctx, user, signInMethodOfAccount(user))
+		if err != nil {
+			return Outcome{}, err
 		}
+		// The passkey the role asks for is the second factor then
+		result.TOTPSetupRequired = required && !result.PasskeySetupRequired
 	}
 	if !result.TOTPRequired && !result.TOTPSetupRequired && !result.PasswordChangeRequired && !result.PasskeySetupRequired {
 		if err := touchLastLogin(ctx, s.db, user.ID.V); err != nil {
@@ -479,8 +482,8 @@ func (s *Service) finish(ctx context.Context, user *Account, accept *goAccept) (
 // credentials were accepted, plainly otherwise. So is a disabled account,
 // with FailureAccountDisabled. The outcome's user has
 // TOTPRequired set when the second factor is due, TOTPSetupRequired
-// when two-factor sign-in is mandatory (for every local account, or for
-// this one) and the local account has none yet, and
+// when two-factor sign-in is mandatory (for every local account, for this
+// one, or for its role or organization) and the account has none yet, and
 // PasswordChangeRequired when the local account must choose a new
 // password first; only otherwise is the sign-in noted on the row
 // (last_login).

@@ -74,7 +74,7 @@ func (u CustomRoleUses) InUse() bool {
 
 // roleSettingKeys are the server_config keys that hold one role, and
 // roleMapKeys those that hold a group to role map. passkeyRolesKey holds a
-// JSON list of roles.
+// JSON list of roles, auth.TwoFactorPolicyKey a rule with one.
 var (
 	roleSettingKeys = []string{"ldap.default_role", "oidc.default_role", "saml.default_role"}
 	roleMapKeys     = []string{"ldap.group_role_map", "oidc.group_role_map", "saml.group_role_map"}
@@ -117,6 +117,13 @@ func settingsNaming(role string, value func(key string) (string, error)) ([]stri
 				break
 			}
 		}
+	}
+	// The roles two-factor sign-in is required of
+	if v, err = value(auth.TwoFactorPolicyKey); err != nil {
+		return nil, err
+	}
+	if v != "" && auth.ParseTwoFactorPolicy(v).Covers(role, nil) {
+		out = append(out, auth.TwoFactorPolicyKey)
 	}
 	return out, nil
 }

@@ -361,7 +361,7 @@ func (h *handlers) resetTwoFactor(w http.ResponseWriter, r *http.Request) {
 		failKey(w, r, http.StatusBadRequest, "users.two_factor_none")
 		return
 	}
-	again, err := h.d.Authn.TwoFactorDue(r.Context(), user.ID.V, isLocalAccount(user))
+	again, err := h.d.Authn.TwoFactorDue(r.Context(), user.ID.V)
 	if err == nil {
 		err = h.clearTwoFactor(r, user, again)
 	}
@@ -454,13 +454,15 @@ type signInState struct {
 	// MustChangePassword: the next sign-in asks for a new password.
 	MustChangePassword bool `json:"must_change_password"`
 	// TwoFactorRequired is the account's own rule; TwoFactorState is
-	// "on", "off" or "required" (required, by the account's rule or the
-	// server's switch, and not set up yet).
+	// "on", "off" or "required" (required, by the account's rule, the
+	// server's switch or the rule by role and organization, and neither the
+	// app nor a passkey set up yet).
 	TwoFactorRequired bool   `json:"two_factor_required"`
 	TwoFactorState    string `json:"two_factor_state"`
 	// TwoFactorDue says a policy requires two-factor sign-in of the
-	// account (its rule, or the switch for a local account): a reset makes
-	// it set it up again rather than turning it off.
+	// account (its rule, the switch for a local account, or the rule by
+	// role and organization): a reset makes it set it up again rather
+	// than turning it off.
 	TwoFactorDue bool `json:"two_factor_due"`
 	// PasswordResetUntil is until when a reset link sent by mail works.
 	PasswordResetUntil *string `json:"password_reset_until"`
@@ -468,12 +470,15 @@ type signInState struct {
 
 // signInFacts is what signInStateOf needs, read once for the list.
 type signInFacts struct {
-	locks    map[string][]authn.Lock
-	policies map[int64]authn.AccountPolicy
-	resets   map[int64]time.Time
-	// everyone says the server-wide switch requires two-factor sign-in
-	// of local accounts
-	everyone bool
+	locks  map[string][]authn.Lock
+	resets map[int64]time.Time
+	// rules are the rules that require two-factor sign-in: the switch for
+	// local accounts, each account's own rule and the rule by role and
+	// organization
+	rules authn.TwoFactorRules
+	// passkeys are the passkeys of each account that has one: a passkey
+	// meets those rules as well as the app
+	passkeys map[int64]int
 }
 
 func (h *handlers) readSignInFacts(r *http.Request) (signInFacts, error) {
@@ -483,13 +488,13 @@ func (h *handlers) readSignInFacts(r *http.Request) (signInFacts, error) {
 	if f.locks, err = h.d.Authn.AccountLocks(ctx); err != nil {
 		return f, err
 	}
-	if f.policies, err = h.d.Authn.AccountPolicies(ctx); err != nil {
-		return f, err
-	}
 	if f.resets, err = h.links.Resets(ctx); err != nil {
 		return f, err
 	}
-	f.everyone, err = h.d.Authn.TwoFactorRequired(ctx)
+	if f.rules, err = h.d.Authn.ReadTwoFactorRules(ctx); err != nil {
+		return f, err
+	}
+	f.passkeys, err = passkeys.New(h.d.Store, nil).Counts(ctx)
 	return f, err
 }
 
@@ -502,15 +507,19 @@ func (f signInFacts) of(a *account) signInState {
 		out.Locked = true
 		out.LockedUntil = &out.Locks[0].Until
 	}
-	policy := f.policies[a.ID.V]
+	policy := f.rules.Accounts[a.ID.V]
 	local := isLocalAccount(a)
+	provider, _ := providerOf(a)
 	out.MustChangePassword = local && policy.MustChangePassword
 	out.TwoFactorRequired = local && policy.TwoFactorRequired
-	out.TwoFactorDue = local && (policy.TwoFactorRequired || f.everyone)
+	// Directory and single sign-on accounts too: the rule by role and
+	// organization covers them, unless their identity provider is trusted
+	out.TwoFactorDue = f.rules.DueFor(a.ID.V, a.role(), provider)
 	switch {
 	case totpOn(a.TOTPEnabled):
 		out.TwoFactorState = "on"
-	case local && (policy.TwoFactorRequired || f.everyone):
+	case out.TwoFactorDue && f.passkeys[a.ID.V] == 0:
+		// A passkey is the second factor of an account without the app
 		out.TwoFactorState = "required"
 	}
 	if until, ok := f.resets[a.ID.V]; ok {

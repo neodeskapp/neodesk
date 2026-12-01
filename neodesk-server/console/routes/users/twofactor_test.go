@@ -206,3 +206,68 @@ func TestResetMailInTheRecipientsLanguage(t *testing.T) {
 		t.Errorf("subject without a preferred language %q", m.Subject)
 	}
 }
+
+// The rule of two-factor sign-in by role and organization shows in the
+// users list for local and single sign-on accounts alike: an account it
+// covers is due and, without a second factor, "required"; an account of
+// an identity provider the admin trusts is not.
+func TestTwoFactorRuleInTheList(t *testing.T) {
+	w, _ := mailWorld(t, true)
+	admin := w.As("admin")
+	ctx := context.Background()
+	local := makeAccount(t, w, admin, "fred", "")
+	sso := makeAccount(t, w, admin, "olga", "")
+	if _, err := w.DB.Exec(ctx, `UPDATE users SET auth_provider = 'oidc' WHERE id = ?`, sso); err != nil {
+		t.Fatal(err)
+	}
+	before := listedAs(t, admin, "fred")
+	setPolicy := func(policy string) {
+		t.Helper()
+		for _, q := range []string{
+			`CREATE TABLE IF NOT EXISTS server_config (key TEXT PRIMARY KEY, value TEXT)`,
+			`DELETE FROM server_config WHERE key = 'two_factor_policy'`,
+		} {
+			if _, err := w.DB.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := w.DB.Exec(ctx, `INSERT INTO server_config (key, value) VALUES ('two_factor_policy', ?)`, policy); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var accountRole string
+	if err := w.DB.QueryRow(ctx, `SELECT role FROM users WHERE id = ?`, local).Scan(&accountRole); err != nil {
+		t.Fatal(err)
+	}
+	if before.TwoFactorDue {
+		t.Fatalf("before: %+v", before)
+	}
+	setPolicy(`{"roles":["` + accountRole + `"]}`)
+	for _, name := range []string{"fred", "olga"} {
+		if s := listedAs(t, admin, name); !s.TwoFactorDue || s.TwoFactorState != "required" {
+			t.Errorf("%s under the rule: %+v", name, s)
+		}
+	}
+	setPolicy(`{"roles":["` + accountRole + `"],"trusted_providers":["oidc"]}`)
+	if s := listedAs(t, admin, "olga"); s.TwoFactorDue || s.TwoFactorState != "off" {
+		t.Errorf("trusted provider: %+v", s)
+	}
+	if s := listedAs(t, admin, "fred"); !s.TwoFactorDue {
+		t.Errorf("local account with a trusted provider: %+v", s)
+	}
+	// A passkey meets the rule: nothing is left to set up
+	for _, q := range []string{
+		`CREATE TABLE IF NOT EXISTS passkey_credentials (id INTEGER PRIMARY KEY, user_id BIGINT NOT NULL, credential_id TEXT NOT NULL UNIQUE,
+			rp_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', record TEXT NOT NULL, passwordless INTEGER NOT NULL DEFAULT 0, created_ms BIGINT NOT NULL, last_used_ms BIGINT)`,
+	} {
+		if _, err := w.DB.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := w.DB.Exec(ctx, `INSERT INTO passkey_credentials (user_id, credential_id, rp_id, record, created_ms) VALUES (?, 'cred-fred', 'localhost', '{}', 1)`, local); err != nil {
+		t.Fatal(err)
+	}
+	if s := listedAs(t, admin, "fred"); !s.TwoFactorDue || s.TwoFactorState == "required" {
+		t.Errorf("an account with a passkey: %+v", s)
+	}
+}

@@ -40,16 +40,29 @@ func (h *handlers) beginRequiredSetup(w http.ResponseWriter, r *http.Request, us
 // holdForSetup is beginRequiredSetup for an account's id and the user
 // JSON the session keeps of it.
 func (h *handlers) holdForSetup(w http.ResponseWriter, r *http.Request, id, user any, meta session.Meta) {
-	sess := kit.Session(r)
-	if err := sess.Regenerate(); err != nil {
+	if err := h.keepForSetup(kit.Session(r), id, user, meta); err != nil {
 		h.sessionFailure(w, r, "Session regeneration error (2FA set-up):", err)
 		return
+	}
+	kit.JSON(w, r, http.StatusOK, setupDue{Success: true, TOTPSetupRequired: true})
+}
+
+// keepForSetup puts the account into a new session that waits for the
+// set-up of its second factor. A single sign-on the session holds for the
+// account stays held (sso.go).
+func (h *handlers) keepForSetup(sess *session.Session, id, user any, meta session.Meta) error {
+	carry, held := heldSSO(sess)
+	if err := sess.Regenerate(); err != nil {
+		return err
 	}
 	sess.Set(pendingSetupUserID, id)
 	sess.Set(pendingSetupUser, user)
 	sess.Set(pendingMeta, meta)
 	sess.Set(pendingSetupSince, h.now().UnixMilli())
-	kit.JSON(w, r, http.StatusOK, setupDue{Success: true, TOTPSetupRequired: true})
+	if held {
+		sess.Set(pendingSSO, carry)
+	}
+	return nil
 }
 
 type setupDue struct {

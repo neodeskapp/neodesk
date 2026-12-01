@@ -161,17 +161,20 @@ func (s *Service) ForgetAccount(ctx context.Context, userID int64) error {
 }
 
 // TwoFactorDue reports whether two-factor sign-in is required of the
-// account: by the server-wide switch for a local account, or by its own
-// rule.
-func (s *Service) TwoFactorDue(ctx context.Context, userID int64, local bool) (bool, error) {
-	policy, err := s.AccountPolicy(ctx, userID)
-	if err != nil || policy.TwoFactorRequired {
-		return policy.TwoFactorRequired, err
+// account, whichever way it signs in: by the server-wide switch for a
+// local account, by its own rule, or by the rule by role and organization
+// (TwoFactorRules.DueFor). A reset of its second factor makes such an
+// account set one up again.
+func (s *Service) TwoFactorDue(ctx context.Context, userID int64) (bool, error) {
+	user, err := getUserByID(ctx, s.db, userID)
+	if err != nil || user == nil {
+		return false, err
 	}
-	if !local {
-		return false, nil
+	rules, err := s.ReadTwoFactorRules(ctx)
+	if err != nil {
+		return false, err
 	}
-	return s.TwoFactorRequired(ctx)
+	return rules.DueFor(user.ID.V, user.Role.String, user.AuthProvider.String), nil
 }
 
 // knownBrowserLife is how long a browser stays known without a sign-in.

@@ -71,7 +71,9 @@ export const SignInResult = v.looseObject({
 	 * the app's code and a recovery code then.
 	 */
 	methods: v.optional(v.array(v.string())),
-	redirect: v.optional(v.string())
+	redirect: v.optional(v.string()),
+	/** GET /api/auth/pending: the single sign-on the step follows ("oidc", "saml") */
+	singleSignOn: v.optional(v.string())
 });
 export type SignInResult = v.InferOutput<typeof SignInResult>;
 
@@ -85,6 +87,16 @@ export interface PasswordSignIn {
 
 export function signIn(body: PasswordSignIn): Promise<SignInResult> {
 	return api(SignInResult, '/api/auth/login', { method: 'POST', body, allowAnonymous: true });
+}
+
+/**
+ * GET /api/auth/pending: the step the session's sign-in waits for, as the
+ * password step would have answered it. A single sign-on whose account
+ * must still give a second factor of NeoDesk (or set one up) goes on here
+ * (?continue=1). Nothing pending answers 400 with the sentence to show.
+ */
+export function getPendingSignIn(signal?: AbortSignal): Promise<SignInResult> {
+	return api(SignInResult, '/api/auth/pending', { signal, allowAnonymous: true });
 }
 
 export type TotpSignIn = ({ code: string } | { recoveryCode: string }) & {

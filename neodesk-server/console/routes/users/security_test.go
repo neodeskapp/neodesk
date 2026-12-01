@@ -28,6 +28,7 @@ type listed struct {
 	MustChangePassword bool    `json:"must_change_password"`
 	TwoFactorRequired  bool    `json:"two_factor_required"`
 	TwoFactorState     string  `json:"two_factor_state"`
+	TwoFactorDue       bool    `json:"two_factor_due"`
 	PasswordResetUntil *string `json:"password_reset_until"`
 }
 

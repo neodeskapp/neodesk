@@ -168,7 +168,7 @@ func (h *handlers) requiredPassword(w http.ResponseWriter, r *http.Request) {
 		meta = h.clientMeta(r, body)
 	}
 	endPendingChange(sess)
-	setupDue, err := h.authn.TwoFactorDue(ctx, who.id, !authn.IsExternalAccount(current))
+	setupDue, err := h.authn.TwoFactorDue(ctx, who.id)
 	if err != nil {
 		h.serverError(w, r, "Password change error:", err)
 		return

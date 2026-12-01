@@ -2,6 +2,8 @@ package api
 
 import (
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -178,4 +180,110 @@ func mustUserID(t *testing.T, database db.Database, name string) int64 {
 		t.Fatalf("user %s: %v", name, err)
 	}
 	return u.ID
+}
+
+// TestTwoFactorRuleByRoleAndOrganizationAtTheAPI: the rule that requires
+// two-factor sign-in of a role's accounts and an organization's members
+// holds at the API's sign-in and the desktop client's as at the web
+// console: an account it covers that has no second factor is refused, one
+// it doesn't cover is not. It covers directory accounts too, unless the
+// admin trusts the directory to ask for a second factor itself; single
+// sign-on accounts don't sign in here with a password.
+func TestTwoFactorRuleByRoleAndOrganizationAtTheAPI(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	srv.SetJWTManager(auth.NewJWTManager("two-factor-rule-test-secret", time.Hour))
+	for _, u := range []struct{ name, role string }{{"sam", auth.RoleOperator}, {"vic", auth.RoleViewer}, {"mia", auth.RoleViewer}} {
+		if err := database.CreateUser(&db.User{Username: u.name, PasswordHash: mustHash(t, u.name+"-pass-1"), Role: u.role}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Alpha", Slug: "alpha", CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.LinkUserToOrg("org-a", mustUserID(t, database, "mia"), "member"); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.SetConfig(auth.TwoFactorPolicyKey, `{"roles":["operator"],"organizations":["org-a"]}`); err != nil {
+		t.Fatal(err)
+	}
+	const due = `{"code":"totp_setup_required","error":"Two-factor sign-in is required for this account. Sign in to the web console once to set it up."}`
+	for _, c := range []struct {
+		name   string
+		status int
+	}{{"sam", http.StatusForbidden}, {"mia", http.StatusForbidden}, {"vic", http.StatusOK}} {
+		status, body := listenerCall(t, srv, http.MethodPost, "/api/auth/login", `{"username":"`+c.name+`","password":"`+c.name+`-pass-1"}`, nil)
+		if status != c.status || (c.status == http.StatusForbidden && body != due) {
+			t.Errorf("API sign-in of %s: %d %s", c.name, status, body)
+		}
+		status, body = listenerCall(t, srv, http.MethodPost, "/api/login", `{"username":"`+c.name+`","password":"`+c.name+`-pass-1","id":"DEV`+c.name+`1","uuid":"uuid-`+c.name+`"}`, nil)
+		if status != c.status || (c.status == http.StatusForbidden && body != due) {
+			t.Errorf("client sign-in of %s: %d %s", c.name, status, body)
+		}
+	}
+	dir := &db.User{Username: "dir", Role: auth.RoleOperator, AuthProvider: db.AuthProviderLDAP}
+	if !srv.twoFactorSetupDue(dir) {
+		t.Error("the rule leaves a directory account of its role alone")
+	}
+	if srv.twoFactorSetupDue(&db.User{Username: "sso", Role: auth.RoleOperator, AuthProvider: db.AuthProviderOIDC}) {
+		t.Error("a single sign-on account is refused a password sign-in it has not")
+	}
+	if err := database.SetConfig(auth.TwoFactorPolicyKey, `{"roles":["operator"],"trusted_providers":["ldap"]}`); err != nil {
+		t.Fatal(err)
+	}
+	if srv.twoFactorSetupDue(dir) {
+		t.Error("a trusted directory's account is held to the rule")
+	}
+}
+
+// TestClientSingleSignOnUnderTheTwoFactorRule: the RustDesk client's own
+// single sign-on can't ask for a second factor of NeoDesk, so an account
+// the rule by role and organization covers gets no session from it and is
+// told to sign in with NeoDesk, unless the admin trusts the identity
+// provider to ask for a second factor. A role that must use a passkey is
+// refused the same way.
+func TestClientSingleSignOnUnderTheTwoFactorRule(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	srv.SetJWTManager(auth.NewJWTManager("client-sso-rule-test-secret", time.Hour))
+	user := &db.User{Username: "sso-sam", PasswordHash: "x", Role: auth.RoleOperator, AuthProvider: db.AuthProviderOIDC}
+	if err := database.CreateUser(user); err != nil {
+		t.Fatal(err)
+	}
+	p := auth.NewOIDCProvider(&auth.OIDCConfig{Enabled: true, ClientID: "c", AuthorizationURL: "https://idp.example.com/a", RedirectURL: "http://localhost/cb"})
+	t.Cleanup(p.Close)
+	srv.oidcProvider = p
+	signIn := func(device string) (page string, status int, poll string) {
+		t.Helper()
+		_, code, err := p.BuildClientAuthURL(device, "uuid-"+device, auth.ClientDeviceInfo{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		srv.finishClientOIDCCallback(rec, httptest.NewRequest(http.MethodGet, "/api/oidc/callback", nil),
+			&auth.OIDCResult{Authenticated: true, Username: "sso-sam", Role: auth.RoleOperator, State: code, Flow: auth.OIDCFlowClient},
+			&auth.OIDCConfig{AllowSignup: true})
+		status, poll = listenerCall(t, srv, http.MethodGet, "/api/oidc/auth-query?code="+code+"&id="+device+"&uuid=uuid-"+device, "", nil)
+		return rec.Body.String(), status, poll
+	}
+	if _, status, poll := signIn("DEVSSO1"); status != http.StatusOK || !strings.Contains(poll, `"access_token"`) {
+		t.Fatalf("without the rule: %d %s", status, poll)
+	}
+	if err := database.SetConfig(auth.TwoFactorPolicyKey, `{"roles":["operator"]}`); err != nil {
+		t.Fatal(err)
+	}
+	page, _, poll := signIn("DEVSSO2")
+	if !strings.Contains(page, "Sign in with NeoDesk") || strings.Contains(poll, `"access_token"`) {
+		t.Errorf("under the rule: page %q, poll %s", page, poll)
+	}
+	if err := database.SetConfig(auth.TwoFactorPolicyKey, `{"roles":["operator"],"trusted_providers":["oidc"]}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, status, poll := signIn("DEVSSO3"); status != http.StatusOK || !strings.Contains(poll, `"access_token"`) {
+		t.Errorf("trusted provider: %d %s", status, poll)
+	}
+	if err := database.SetConfig(configPasskeyRoles, `["operator"]`); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, poll := signIn("DEVSSO4"); strings.Contains(poll, `"access_token"`) {
+		t.Errorf("a role that must use a passkey: %s", poll)
+	}
 }

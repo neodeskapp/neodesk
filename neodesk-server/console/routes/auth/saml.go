@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -238,12 +239,26 @@ func (h *handlers) samlACS(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("[SAML] Profile not updated:", err.Error())
 	}
 	who := newAccount(user.ID, user.Username, user.Role, user.PreferredLanguage)
-	sess := kit.Session(r)
-	if err := sess.Regenerate(); err != nil {
-		h.log.Error("SAML session error:", err)
+	back := "/"
+	if kept.Return != "" {
+		back = kept.Return
+	}
+	// Two-factor sign-in required of the account, and the identity
+	// provider not trusted to have asked for it: a factor of NeoDesk first
+	step, err := h.ssoStepDue(r, who.id, auth.SignInSAML)
+	if err != nil {
+		h.log.Error("SAML second factor check error:", err)
 		kit.Redirect(w, r, samlFailed)
 		return
 	}
+	if step != "" {
+		if err := h.holdSSO(w, r, who, meta, step, ssoCarry{UserID: who.id, Method: auth.SignInSAML}, back); err != nil {
+			h.log.Error("SAML session error:", err)
+			kit.Redirect(w, r, samlFailed)
+		}
+		return
+	}
+	sess := kit.Session(r)
 	est, err := h.establish(r, who, meta)
 	if err != nil {
 		h.log.Error("SAML session establish error:", err)
@@ -261,10 +276,6 @@ func (h *handlers) samlACS(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		h.log.Error("SAML post-auth bookkeeping error:", err)
-	}
-	back := "/"
-	if kept.Return != "" {
-		back = kept.Return
 	}
 	kit.Redirect(w, r, back)
 }

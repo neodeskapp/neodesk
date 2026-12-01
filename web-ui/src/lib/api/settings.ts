@@ -352,16 +352,51 @@ export function disableTotp(proof: { password: string } | { code: string }) {
 	return api(Ok, '/api/auth/totp/disable', { method: 'POST', body: proof });
 }
 
-/** Settings › Sign-in: whether every local account must have two-factor sign-in */
-export async function getTwoFactorPolicy(signal?: AbortSignal): Promise<boolean> {
-	const out = await api(wrapped(v.looseObject({ required: BoolLike })), '/api/settings/two-factor', {
-		signal
-	});
-	return out.required === true;
+/**
+ * Settings › Sign-in › two-factor sign-in: the switch for every local
+ * account, and the rule by role and organization for local, directory and
+ * single sign-on accounts alike, with the identity providers trusted to
+ * ask for a second factor themselves. Servers before the rule send only
+ * the switch: the lists are empty then.
+ */
+export const TwoFactorPolicy = v.looseObject({
+	required: v.optional(BoolLike, false),
+	roles: v.optional(v.nullable(v.array(v.string())), []),
+	organizations: v.optional(v.nullable(v.array(v.string())), []),
+	trusted_providers: v.optional(v.nullable(v.array(v.string())), []),
+	/** The organizations the rule can name */
+	organization_choices: v.optional(
+		v.nullable(v.array(v.looseObject({ id: v.string(), name: v.optional(v.string(), '') }))),
+		[]
+	)
+});
+export interface TwoFactorRule {
+	required: boolean;
+	roles: string[];
+	organizations: string[];
+	trusted_providers: string[];
+	organization_choices: { id: string; name: string }[];
 }
 
-export function saveTwoFactorPolicy(required: boolean) {
-	return api(Ok, '/api/settings/two-factor', { method: 'PUT', body: { required } });
+export async function getTwoFactorPolicy(signal?: AbortSignal): Promise<TwoFactorRule> {
+	const out = await api(wrapped(TwoFactorPolicy), '/api/settings/two-factor', { signal });
+	return {
+		required: out.required === true,
+		roles: out.roles ?? [],
+		organizations: out.organizations ?? [],
+		trusted_providers: out.trusted_providers ?? [],
+		organization_choices: (out.organization_choices ?? []).map((o) => ({ id: o.id, name: o.name || o.id }))
+	};
+}
+
+/** The values left out stay as they are */
+export function saveTwoFactorPolicy(body: {
+	required?: boolean;
+	roles?: string[];
+	organizations?: string[];
+	trusted_providers?: string[];
+}) {
+	return api(Ok, '/api/settings/two-factor', { method: 'PUT', body });
 }
 
 /** Settings › Sign-in › Passkeys: sign-in without a password, and the roles that must use a passkey */

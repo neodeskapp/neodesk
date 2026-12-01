@@ -11028,6 +11028,50 @@
    ]
   },
   {
+   "name": "settings two-factor",
+   "summary": "Show who must sign in with a second factor: every local account, roles, organizations, and the identity providers trusted to ask for one.",
+   "description": "required is the switch for every local account. roles and organizations (ids) make two-factor sign-in mandatory for those roles' accounts and those organizations' members, local, directory (LDAP) and single sign-on (OIDC, SAML) accounts alike. trusted_providers are the identity providers whose sign-ins count as two-factor without a NeoDesk factor. organization_choices lists the organizations by id and name.",
+   "route": "GET /api/settings/two-factor",
+   "permission": "server.config"
+  },
+  {
+   "name": "settings two-factor-set",
+   "summary": "Require two-factor sign-in of every local account, of roles or of organizations, and set the identity providers trusted to ask for it.",
+   "description": "Flags you leave out keep their value. Accounts the rule covers that have no second factor set one up (the authenticator app or a passkey) at their next sign-in to the web console; until then, the API and the desktop client's password sign-in refuse them. Directory and single sign-on accounts meet the rule with a NeoDesk factor too, unless their provider is in --trusted-providers. The change is noted in the audit log. Needs a full token.",
+   "route": "PUT /api/settings/two-factor",
+   "flags": [
+    {
+     "name": "required",
+     "in": "body",
+     "type": "bool",
+     "help": "every local account must use two-factor sign-in"
+    },
+    {
+     "name": "roles",
+     "in": "body",
+     "type": "list",
+     "help": "roles that must use two-factor sign-in, comma separated: super_admin, server_admin, global_admin, operator, viewer, guest_issuer or a custom role (empty: none)"
+    },
+    {
+     "name": "organizations",
+     "in": "body",
+     "type": "list",
+     "help": "ids of the organizations whose members must use two-factor sign-in, comma separated (empty: none; settings two-factor lists them)"
+    },
+    {
+     "name": "trusted-providers",
+     "in": "body",
+     "type": "list",
+     "field": "trusted_providers",
+     "help": "identity providers trusted to ask for a second factor themselves, comma separated: oidc, saml, ldap (empty: none)"
+    }
+   ],
+   "permission": "server.config",
+   "examples": [
+    "neodesk settings two-factor-set --roles super_admin,server_admin --trusted-providers saml"
+   ]
+  },
+  {
    "name": "users passkeys",
    "summary": "List an account's passkeys and security keys.",
    "description": "Names, when each was added and last used, and whether it is synced. users reset-two-factor removes them with the rest of the account's second factor.",
@@ -12126,6 +12170,10 @@
    "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
   {
+   "route": "GET /api/auth/pending",
+   "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
+  },
+  {
    "route": "GET /api/auth/totp/status",
    "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
@@ -12552,10 +12600,6 @@
   {
    "route": "GET /api/settings/themes",
    "reason": "What the web console loads for its own pages and layout."
-  },
-  {
-   "route": "GET /api/settings/two-factor",
-   "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
   {
    "route": "GET /api/software",
@@ -13272,10 +13316,6 @@
   {
    "route": "PUT /api/recordings/{id}/upload/{pos}",
    "reason": "The browser viewer starts its recording here while it records a session; use the console."
-  },
-  {
-   "route": "PUT /api/settings/two-factor",
-   "reason": "Signing in and out, second factors, passwords and sessions happen in the browser; API tokens cannot use them."
   },
   {
    "route": "PUT /api/strategies/{guid}/status",

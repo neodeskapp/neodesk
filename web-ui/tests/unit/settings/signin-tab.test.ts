@@ -148,6 +148,43 @@ describe('the sign-in rules, one save', () => {
 });
 
 describe('One session per account', () => {
+	test('two-factor sign-in by role, organization and trusted provider: the ticks are sent, the switch is not', async () => {
+		const server = routes({
+			[`GET ${TWO_FACTOR}`]: {
+				required: true,
+				roles: ['super_admin'],
+				organizations: ['org-b'],
+				trusted_providers: [],
+				organization_choices: [
+					{ id: 'org-a', name: 'Alpha' },
+					{ id: 'org-b', name: 'Bravo' }
+				]
+			}
+		});
+		render(SignInTab);
+		const bravo = await screen.findByRole('checkbox', { name: 'Bravo' });
+		expect(bravo).toBeChecked();
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Alpha' }));
+		const roles = document.getElementById('two-factor-roles')!;
+		const operator = [...roles.querySelectorAll<HTMLInputElement>('input[type=checkbox]')].find(
+			(i) => i.value === 'operator'
+		)!;
+		await userEvent.click(operator);
+		await userEvent.click(screen.getByRole('checkbox', { name: 'SAML' }));
+		await save();
+		await vi.waitFor(() =>
+			expect(server.sent('PUT', TWO_FACTOR)).toEqual([
+				{ roles: ['super_admin', 'operator'], organizations: ['org-a', 'org-b'], trusted_providers: ['saml'] }
+			])
+		);
+	}, 30_000);
+
+	test('without organizations the row says there are none', async () => {
+		routes();
+		render(SignInTab);
+		expect(await screen.findByText('There are no organizations yet.')).toBeInTheDocument();
+	});
+
 	test('the switch saves with the others', async () => {
 		const server = routes();
 		render(SignInTab);

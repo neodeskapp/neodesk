@@ -122,6 +122,9 @@ func newAccount(id store.Int64String, username string, role, language store.Null
 // values have: an id is text where the users table has 64-bit ids, and a
 // role can be null.
 //
+// A single sign-on the session held while it waited for a second step
+// (sso.go) goes into the new session when it is the same account's.
+//
 // A request from outside the console network restriction gets no session
 // (errOutsideNetwork): the routes refuse it before, this is the last check.
 func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (session.Established, error) {
@@ -132,6 +135,8 @@ func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (s
 		return session.Established{}, err
 	}
 	sess := kit.Session(r)
+	// A single sign-on that waited for its second factor ends here
+	carry, held := heldSSO(sess)
 	if err := sess.Regenerate(); err != nil {
 		return session.Established{}, fmt.Errorf("regenerate the session: %w", err)
 	}
@@ -144,6 +149,9 @@ func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (s
 		sess.Set("userId", who.ID)
 	}
 	sess.Set("user", sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage})
+	if held && carry.UserID == who.id {
+		applySSO(sess, carry)
+	}
 	return est, nil
 }
 

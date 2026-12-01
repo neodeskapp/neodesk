@@ -592,7 +592,8 @@ func (h *handlers) signOutRole(ctx context.Context, role string) (int, error) {
 
 // usesAnswer is what still names a role, with the sign-in settings by the
 // part of Settings they are in: "ldap", "oidc", "saml" (SAML, and SCIM,
-// which makes accounts with SAML's default role) and "passkeys".
+// which makes accounts with SAML's default role), "passkeys" and
+// "two_factor" (the roles two-factor sign-in is required of).
 type usesAnswer struct {
 	Accounts int      `json:"accounts"`
 	APIKeys  int      `json:"api_keys"`
@@ -605,8 +606,11 @@ func usesOf(u db.CustomRoleUses) usesAnswer {
 	seen := map[string]bool{}
 	for _, key := range u.Settings {
 		part := strings.SplitN(key, ".", 2)[0]
-		if key == "passkey_required_roles" {
+		switch key {
+		case "passkey_required_roles":
 			part = "passkeys"
+		case "two_factor_policy":
+			part = "two_factor"
 		}
 		if !seen[part] {
 			seen[part] = true
@@ -632,7 +636,7 @@ func usesWords(u usesAnswer) string {
 	if u.APIKeys > 0 {
 		parts = append(parts, plural(u.APIKeys, "API key", "API keys"))
 	}
-	names := map[string]string{"ldap": "LDAP", "oidc": "single sign-on (OIDC)", "saml": "SAML and SCIM", "passkeys": "passkey sign-in"}
+	names := map[string]string{"ldap": "LDAP", "oidc": "single sign-on (OIDC)", "saml": "SAML and SCIM", "passkeys": "passkey sign-in", "two_factor": "two-factor sign-in"}
 	for _, s := range u.Settings {
 		parts = append(parts, "the "+names[s]+" settings")
 	}

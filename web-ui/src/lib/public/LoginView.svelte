@@ -22,6 +22,12 @@
   use); a role an admin requires a passkey of adds one before the sign-in
   ends.
 
+  ?continue=1: a single sign-on (OIDC, SAML) whose account must still give
+  a second factor of NeoDesk, or set one up (the app or a passkey) where
+  two-factor sign-in or a passkey is required of it, goes on here: the
+  page asks the server for the step (GET /api/auth/pending) and shows it.
+  A mandatory set-up offers a passkey next to the app.
+
   SAML: a button to the identity provider when it is on. While a super
   admin has turned password sign-in off (A286), the password form is not
   shown: single sign-on and passkeys sign in.
@@ -38,6 +44,7 @@
 		enableRequiredTotp,
 		getLoginPage,
 		getOidcStatus,
+		getPendingSignIn,
 		oidcStartUrl,
 		setupRequiredTotp,
 		signIn,
@@ -158,6 +165,7 @@
 
 	onMount(() => {
 		if (query.oidcError) error = oidcErrorText(query.oidcError);
+		if (query.continueSignIn) void continueSignIn();
 		// The old page's autofocus: the username first, the password when the link filled the name
 		(username ? passwordInput : usernameInput)?.focus();
 		if (compact) return;
@@ -183,6 +191,19 @@
 			});
 		return () => ctrl.abort();
 	});
+
+	/** A single sign-on goes on with the step its session waits for */
+	async function continueSignIn() {
+		busy = true;
+		try {
+			const res = await getPendingSignIn();
+			busy = false;
+			await nextStep(res);
+		} catch (err) {
+			busy = false;
+			error = signInErrorText(err, 'auth.totp_session_expired');
+		}
+	}
 
 	function done(redirect: string | undefined) {
 		// The server checked ?return= too; the page follows only a path it also accepts
@@ -276,9 +297,18 @@
 
 	async function submitPasskeySetup(e: SubmitEvent) {
 		e.preventDefault();
+		await registerPasskey(passkeyName.trim() || t('account.passkey_default_name'));
+	}
+
+	/**
+	 * Adds a passkey during the sign-in: the one a role requires, or a
+	 * mandatory second factor in place of the app; the first one brings
+	 * recovery codes
+	 */
+	async function registerPasskey(name: string) {
 		if (busy) return;
 		error = '';
-		const name = passkeyName.trim() || t('account.passkey_default_name');
+		missing = null;
 		busy = true;
 		try {
 			const res = await addPasskey(name, {
@@ -675,6 +705,15 @@
 						{/snippet}
 					</Field>
 					<Button type="submit" variant="primary" block {busy}>{t('auth.totp_verify')}</Button>
+					{#if canPasskey}
+						<!-- A passkey meets the rule as well as the app -->
+						<Button
+							block
+							icon="password"
+							onclick={() => void registerPasskey(t('account.passkey_default_name'))}
+							>{tf('auth.totp_setup_use_passkey', 'Add a passkey instead')}</Button
+						>
+					{/if}
 					<p class="totp-links">
 						<Button variant="link" onclick={() => void backToPassword()}
 							>{t('auth.totp_back_to_login')}</Button

@@ -179,7 +179,9 @@ func (h *handlers) passkeyListRoute(w http.ResponseWriter, r *http.Request) {
 }
 
 // registrant is the account that adds a passkey: the signed-in one, or
-// the one whose sign-in waits for the passkey its role requires.
+// the one whose sign-in waits for the passkey its role requires, or for
+// the set-up of the second factor that two-factor sign-in requires (a
+// passkey is one).
 func (h *handlers) registrant(r *http.Request) (who account, pending bool, ok bool) {
 	if id := kit.UserID(r); id != 0 {
 		u := kit.Session(r).User()
@@ -188,7 +190,12 @@ func (h *handlers) registrant(r *http.Request) (who account, pending bool, ok bo
 		}
 		return account{id: id, username: u.Username}, false, true
 	}
-	who, ok = h.pendingPasskeySetup(kit.Session(r))
+	sess := kit.Session(r)
+	if who, ok = h.pendingPasskeySetup(sess); ok {
+		return who, true, true
+	}
+	// A passkey meets mandatory two-factor sign-in as well as the app
+	who, ok = h.pendingSetup(sess)
 	return who, true, ok
 }
 
@@ -369,6 +376,7 @@ func (h *handlers) passkeyRegister(w http.ResponseWriter, r *http.Request) {
 		meta = h.clientMeta(r, kit.Body(r))
 	}
 	endPasskeySetup(sess)
+	endPendingSetup(sess)
 	est, err := h.establish(r, who, meta)
 	replaced := len(est.Ended)
 	if err != nil {
@@ -674,16 +682,29 @@ type passkeySetupDue struct {
 // holdForPasskeySetup puts the account into a new session that waits for
 // the passkey its role requires, and answers with passkeySetupRequired.
 func (h *handlers) holdForPasskeySetup(w http.ResponseWriter, r *http.Request, who account, meta session.Meta) {
-	sess := kit.Session(r)
-	if err := sess.Regenerate(); err != nil {
+	if err := h.keepForPasskeySetup(kit.Session(r), who, meta); err != nil {
 		h.sessionFailure(w, r, "Session regeneration error (passkey set-up):", err)
 		return
+	}
+	kit.JSON(w, r, http.StatusOK, passkeySetupDue{Success: true, PasskeySetupRequired: true})
+}
+
+// keepForPasskeySetup puts the account into a new session that waits for
+// the passkey its role requires. A single sign-on the session holds for
+// the account stays held (sso.go).
+func (h *handlers) keepForPasskeySetup(sess *session.Session, who account, meta session.Meta) error {
+	carry, held := heldSSO(sess)
+	if err := sess.Regenerate(); err != nil {
+		return err
 	}
 	sess.Set(passkeySetupUserID, who.ID)
 	sess.Set(passkeySetupUser, sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage})
 	sess.Set(pendingMeta, meta)
 	sess.Set(passkeySetupSince, h.now().UnixMilli())
-	kit.JSON(w, r, http.StatusOK, passkeySetupDue{Success: true, PasskeySetupRequired: true})
+	if held {
+		sess.Set(pendingSSO, carry)
+	}
+	return nil
 }
 
 // pendingPasskeySetup is the account a session waits for the passkey of,

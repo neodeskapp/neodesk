@@ -119,3 +119,53 @@ describe('mandatory two-factor sign-in (A153)', () => {
 		expect(go).toHaveBeenCalledWith('/tickets');
 	}, 30_000);
 });
+
+describe('a single sign-on that must still give a second factor of NeoDesk', () => {
+	test('?continue=1 asks the server for the step and sets up two-factor sign-in, without starting SSO again', async () => {
+		reply('/api/auth/oidc/status', { body: { enabled: true, prefer_sso: true, local_bypass: false } });
+		reply('/api/auth/pending', { body: { success: true, totpSetupRequired: true, singleSignOn: 'oidc' } });
+		reply('/api/auth/totp/required/setup', {
+			body: { success: true, qrCode: 'data:image/png;base64,AAAA', secret: 'GEZDGNBVGY3TQOJQ' }
+		});
+		reply('/api/auth/totp/required/enable', {
+			body: { success: true, redirect: '/devices', recoveryCodes: ['AAAA-BBBB'] }
+		});
+		const go = vi.fn();
+		render(LoginView, { page: page(), query: readLoginQuery('?continue=1&return=%2Fdevices'), go });
+		expect(
+			await screen.findByRole('heading', { name: 'auth.totp_setup_required_title' })
+		).toBeInTheDocument();
+		expect(screen.queryByLabelText('auth.password')).not.toBeInTheDocument();
+		await userEvent.type(screen.getByLabelText('auth.totp_code'), '123456');
+		expect(posted('/api/auth/totp/required/enable')).toEqual([{ code: '123456', return: '/devices' }]);
+		await userEvent.click(await screen.findByRole('button', { name: 'settings.signin.recovery_saved' }));
+		expect(go).toHaveBeenCalledWith('/devices');
+		expect(go).not.toHaveBeenCalledWith(expect.stringContaining('/api/auth/oidc/authorize'), true);
+	}, 30_000);
+
+	test('?continue=1 asks for the code of an account that has two-factor sign-in', async () => {
+		reply('/api/auth/oidc/status', { body: { enabled: false } });
+		reply('/api/auth/pending', {
+			body: { success: true, totpRequired: true, methods: ['totp', 'recovery'], singleSignOn: 'saml' }
+		});
+		reply('/api/auth/totp/verify', { body: { success: true, redirect: '/' } });
+		const go = vi.fn();
+		render(LoginView, { page: page(), query: readLoginQuery('?continue=1'), go });
+		await userEvent.type(await screen.findByLabelText('auth.totp_code'), '654321');
+		expect(posted('/api/auth/totp/verify')).toEqual([
+			{ code: '654321', clientFingerprint: expect.any(String) }
+		]);
+		await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/'));
+	}, 30_000);
+
+	test('a wait that is over says so and leaves the password form', async () => {
+		reply('/api/auth/oidc/status', { body: { enabled: false } });
+		reply('/api/auth/pending', {
+			status: 400,
+			body: { success: false, error: 'Session expired. Sign in again.' }
+		});
+		render(LoginView, { page: page(), query: readLoginQuery('?continue=1'), go: vi.fn() });
+		expect(await screen.findByRole('alert')).toHaveTextContent('Session expired. Sign in again.');
+		expect(screen.getByLabelText('auth.password')).toBeInTheDocument();
+	}, 30_000);
+});

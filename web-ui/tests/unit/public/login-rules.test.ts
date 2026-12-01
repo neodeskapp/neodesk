@@ -61,7 +61,8 @@ describe('the address', () => {
 			ssoFailed: true,
 			autoLaunch: false,
 			desktop: true,
-			username: ''
+			username: '',
+			continueSignIn: false
 		});
 		expect(readLoginQuery('')).toEqual({
 			returnPath: null,
@@ -71,7 +72,8 @@ describe('the address', () => {
 			ssoFailed: false,
 			autoLaunch: true,
 			desktop: false,
-			username: ''
+			username: '',
+			continueSignIn: false
 		});
 	});
 
@@ -135,6 +137,9 @@ describe('Prefer SSO', () => {
 		expect(autoStartsSso(on, readLoginQuery('?error=something_else'))).toBe(false);
 		expect(autoStartsSso({ ...on, local_bypass: true }, q)).toBe(false);
 		expect(autoStartsSso(on, readLoginQuery('?desktop=1'))).toBe(false);
+		// A single sign-on that waits for its second factor on this page
+		expect(readLoginQuery('?continue=1').continueSignIn).toBe(true);
+		expect(autoStartsSso(on, readLoginQuery('?continue=1'))).toBe(false);
 		expect(autoStartsSso({ ...on, prefer_sso: false }, q)).toBe(false);
 		expect(autoStartsSso({ ...on, enabled: false }, q)).toBe(false);
 	});

@@ -11,6 +11,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/authn"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
@@ -264,7 +265,10 @@ func (h *handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
 // username_collision, a disabled account with account_disabled. A pro
 // account gets 403 with the text of the password sign-in and no session.
 //
-// No second factor is asked for here.
+// Where two-factor sign-in is required of the account and the admin does
+// not trust the identity provider to ask for it, or the account's role
+// must use a passkey, the sign-in is not finished: the browser goes on to
+// the sign-in page for that step (sso.go).
 func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	code, _ := queryText(r, "code")
 	if code == "" {
@@ -342,6 +346,22 @@ func (h *handlers) oidcSession(w http.ResponseWriter, r *http.Request) {
 	}
 	who := newAccount(user.ID, user.Username, sessionRole, user.PreferredLanguage)
 	meta := h.sessions.ClientMeta(r, "")
+	// Two-factor sign-in required of the account, and the identity
+	// provider not trusted to have asked for it: a factor of NeoDesk first
+	step, err := h.ssoStepDue(r, who.id, auth.SignInOIDC)
+	if err != nil {
+		h.log.Error("OIDC second factor check error:", err)
+		kit.Redirect(w, r, oidcFailed)
+		return
+	}
+	if step != "" {
+		carry := ssoCarry{UserID: who.id, Method: auth.SignInOIDC, GoToken: mustJSON(data.Get("token")), Username: who.Username, Role: who.Role}
+		if err := h.holdSSO(w, r, who, meta, step, carry, returnTo); err != nil {
+			h.log.Error("OIDC session error:", err)
+			kit.Redirect(w, r, oidcFailed)
+		}
+		return
+	}
 	est, err := h.establish(r, who, meta)
 	replaced := len(est.Ended)
 	if err != nil {

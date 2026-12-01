@@ -53906,6 +53906,207 @@
     "x-command": "neodesk settings passkeys-set"
    }
   },
+  "/api/settings/two-factor": {
+   "get": {
+    "operationId": "settingsTwoFactor",
+    "summary": "Show who must sign in with a second factor",
+    "description": "required is the switch for every local account. roles and organizations make two-factor sign-in mandatory for those roles' accounts and those organizations' members, local, directory and single sign-on accounts alike, unless their identity provider is in trusted_providers. An account meets it with the authenticator app or a passkey of NeoDesk. organization_choices lists the organizations the rule can name.",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "required": {
+             "type": "boolean",
+             "description": "Every local account must use two-factor sign-in"
+            },
+            "roles": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The roles whose accounts must use two-factor sign-in: super_admin, server_admin, global_admin, operator, viewer, guest_issuer or a custom role's stable name; local, directory (LDAP) and single sign-on (OIDC, SAML) accounts alike"
+            },
+            "organizations": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The ids of the organizations whose members must use two-factor sign-in; organizations that were deleted are left out"
+            },
+            "trusted_providers": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "The identity providers trusted to ask for a second factor themselves: oidc, saml, ldap. A sign-in through one of them meets the rule without a second factor of NeoDesk"
+            },
+            "organization_choices": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "name": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "id",
+               "name"
+              ]
+             },
+             "description": "The organizations, by name"
+            }
+           },
+           "required": [
+            "required",
+            "roles",
+            "organizations",
+            "trusted_providers",
+            "organization_choices"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "x-command": "neodesk settings two-factor"
+   },
+   "put": {
+    "operationId": "settingsTwoFactorSet",
+    "summary": "Require two-factor sign-in of every local account, of roles or of organizations, and set the identity providers trusted to ask for it",
+    "description": "Give one or more fields; the others keep their value. Accounts the rule covers that have no second factor set one up (the authenticator app or a passkey) at their next sign-in to the console; the server API's sign-in refuses them until then. An unknown role, provider or organization is refused (code invalid_value, unknown_organization). Logs the change in the audit log. Needs a full token.",
+    "tags": [
+     "settings"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "required": {
+          "type": "boolean",
+          "description": "Whether every local account must use two-factor sign-in"
+         },
+         "roles": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The roles whose accounts must use two-factor sign-in: super_admin, server_admin, global_admin, operator, viewer, guest_issuer or a custom role's stable name; local, directory (LDAP) and single sign-on (OIDC, SAML) accounts alike; an empty list for none. Repeats are dropped"
+         },
+         "organizations": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The ids of the organizations whose members must use two-factor sign-in; an empty list for none"
+         },
+         "trusted_providers": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The identity providers trusted to ask for a second factor themselves: oidc, saml, ldap. A sign-in through one of them meets the rule without a second factor of NeoDesk; an empty list for none"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleSuccess"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No field is in the body, a value has the wrong type, or a role or identity provider does not exist (code invalid_value), or an organization does not exist (code unknown_organization)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "The server API did not save the settings",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": false
+          },
+          "error": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "success",
+          "error"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk settings two-factor-set"
+   }
+  },
   "/api/settings/password-signin": {
    "get": {
     "operationId": "settingsPasswordSignin",

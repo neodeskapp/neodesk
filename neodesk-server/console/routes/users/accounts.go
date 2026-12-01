@@ -864,7 +864,7 @@ func totpOffOf(r *http.Request, body middleware.JSONObject, user *account) (off 
 // account's sessions end and its access tokens are revoked, and the audit
 // log names the account.
 func (h *handlers) turnOffTOTP(r *http.Request, user *account) error {
-	again, err := h.d.Authn.TwoFactorDue(r.Context(), user.ID.V, isLocalAccount(user))
+	again, err := h.d.Authn.TwoFactorDue(r.Context(), user.ID.V)
 	if err != nil {
 		return err
 	}

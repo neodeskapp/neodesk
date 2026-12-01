@@ -38,6 +38,14 @@ export interface LoginQuery {
 	 * username has, or longer than 200, is left out.
 	 */
 	username: string;
+	/**
+	 * ?continue=1: a single sign-on (OIDC, SAML) let the person through and
+	 * the session waits for a step on this page (the second factor, or the
+	 * set-up of one that two-factor sign-in or a passkey rule requires). The
+	 * page asks the server which (GET /api/auth/pending) and never starts
+	 * single sign-on by itself meanwhile.
+	 */
+	continueSignIn: boolean;
 }
 
 /** ?username= as the field takes it: trimmed, printable, at most 200 characters; '' otherwise */
@@ -82,7 +90,8 @@ export function readLoginQuery(search: string): LoginQuery {
 		ssoFailed: error !== null,
 		autoLaunch: q.get('autoLaunch') !== '0',
 		desktop: q.get('desktop') === '1',
-		username: usernameFromQuery(q.get('username'))
+		username: usernameFromQuery(q.get('username')),
+		continueSignIn: q.get('continue') === '1'
 	};
 }
 
@@ -105,8 +114,9 @@ export function withoutNotices(href: string): URL {
  * "Prefer SSO": go straight to the identity provider, unless the address
  * says ?autoLaunch=0, a single sign-on just failed (any ?error=, so a
  * refusal never sends the person round in a loop), the visitor is on the
- * local network (the server says so), or it is the compact desktop sign-in
- * (which never offered single sign-on).
+ * local network (the server says so), it is the compact desktop sign-in
+ * (which never offered single sign-on), or a single sign-on is being
+ * finished on this page (?continue=1).
  */
 export function autoStartsSso(status: OidcStatus, query: LoginQuery): boolean {
 	return (
@@ -115,7 +125,8 @@ export function autoStartsSso(status: OidcStatus, query: LoginQuery): boolean {
 		!status.local_bypass &&
 		query.autoLaunch &&
 		!query.ssoFailed &&
-		!query.desktop
+		!query.desktop &&
+		!query.continueSignIn
 	);
 }
 

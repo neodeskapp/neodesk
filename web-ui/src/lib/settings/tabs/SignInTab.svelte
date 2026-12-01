@@ -1,6 +1,8 @@
 <!--
   Settings › Sign-in (server.config): how long RustDesk apps stay signed
-  in, whether every console account needs two-factor sign-in, passkeys
+  in, who needs two-factor sign-in (every local account; the accounts of
+  roles and the members of organizations, local, directory and single
+  sign-on alike; the identity providers trusted to ask for it), passkeys
   (sign-in without a password, the roles that must use one), one
   session per account, the mail about Sign in as, disabling accounts that
   don't sign in, and the security notices people get by mail about their
@@ -75,6 +77,12 @@
 		sliding: boolean;
 		max_days: number | null;
 		two_factor_required: boolean;
+		/** The roles two-factor sign-in is required of, comma-separated in the order of passkeyRoles */
+		two_factor_roles: string;
+		/** The organizations (ids) whose members must use it, comma-separated in the order of the choices */
+		two_factor_orgs: string;
+		/** The identity providers trusted to ask for a second factor, comma-separated */
+		two_factor_trusted: string;
 		passkey_signin: boolean;
 		/** The roles that must sign in with a passkey, comma-separated in the order of passkeyRoles */
 		passkey_roles: string;
@@ -113,7 +121,7 @@
 	const NOTICES = ['new_signin', 'password_changed', 'two_factor_changed', 'email_changed'] as const;
 	const PARTS: Record<Part, readonly string[]> = {
 		sessions: ['expiry_days', 'sliding', 'max_days'],
-		two_factor: ['two_factor_required'],
+		two_factor: ['two_factor_required', 'two_factor_roles', 'two_factor_orgs', 'two_factor_trusted'],
 		passkeys: ['passkey_signin', 'passkey_roles'],
 		single_session: ['single_session'],
 		allow_from: ['allow_from'],
@@ -147,12 +155,36 @@
 		rolesOf(v)
 			.map((r) => roleLabel(r, t))
 			.join(', ') || t('settings.passkey_roles_none');
+	/** The identity providers the rule can trust, in the order shown */
+	const PROVIDERS = ['oidc', 'saml', 'ldap'] as const;
+	const providerLabel = (p: string) =>
+		p === 'oidc'
+			? tf('settings.signin.two_factor_provider_oidc', 'OpenID Connect (OIDC)')
+			: p === 'saml'
+				? tf('settings.signin.two_factor_provider_saml', 'SAML')
+				: tf('settings.signin.two_factor_provider_ldap', 'Directory (LDAP)');
+	/** The organizations the rule can name, by id */
+	let organizations = $state.raw<{ id: string; name: string }[]>([]);
+	const orgName = (id: string) => organizations.find((o) => o.id === id)?.name ?? id;
+	/** A list kept in the order of its choices */
+	const inOrder = (order: readonly string[], chosen: Iterable<string>) => {
+		const set = new Set(chosen);
+		return order.filter((x) => set.has(x)).join(',');
+	};
+	/** The list with the value ticked or not */
+	const toggled = (list: unknown, value: string, on: boolean) => {
+		const rest = rolesOf(list).filter((x) => x !== value);
+		return on ? [...rest, value] : rest;
+	};
 	const draft = new SettingsDraft<Values>(
 		{
 			expiry_days: 7,
 			sliding: true,
 			max_days: 30,
 			two_factor_required: false,
+			two_factor_roles: '',
+			two_factor_orgs: '',
+			two_factor_trusted: '',
 			passkey_signin: true,
 			passkey_roles: '',
 			single_session: false,
@@ -170,6 +202,24 @@
 			sliding: { label: t('settings.client_sessions_sliding'), format: onOff },
 			max_days: { label: t('settings.client_sessions_max_days') },
 			two_factor_required: { label: t('settings.signin.require_2fa'), format: onOff },
+			two_factor_roles: {
+				label: tf('settings.signin.two_factor_roles', 'Roles that must use two-factor sign-in'),
+				format: roleList
+			},
+			two_factor_orgs: {
+				label: tf(
+					'settings.signin.two_factor_orgs',
+					'Organizations whose members must use two-factor sign-in'
+				),
+				format: (v) => rolesOf(v).map(orgName).join(', ') || t('settings.passkey_roles_none')
+			},
+			two_factor_trusted: {
+				label: tf(
+					'settings.signin.two_factor_trusted',
+					'Identity providers trusted to ask for a second factor'
+				),
+				format: (v) => rolesOf(v).map(providerLabel).join(', ') || t('settings.passkey_roles_none')
+			},
 			passkey_signin: { label: t('settings.passkey_signin'), format: onOff },
 			passkey_roles: { label: t('settings.passkey_roles'), format: roleList },
 			single_session: { label: t('settings.signin.single_session'), format: onOff },
@@ -243,11 +293,18 @@
 					: null;
 			inactive = inactiveRule;
 			allowFrom = networks;
+			organizations = twoFactor.organization_choices;
 			draft.load({
 				expiry_days: Number(sessions.expiry_days ?? 7),
 				sliding: sessions.sliding !== false,
 				max_days: Number(sessions.max_days ?? 30),
-				two_factor_required: twoFactor,
+				two_factor_required: twoFactor.required,
+				two_factor_roles: inOrder(passkeyRoles(twoFactor.roles), twoFactor.roles),
+				two_factor_orgs: inOrder(
+					organizations.map((o) => o.id),
+					twoFactor.organizations
+				),
+				two_factor_trusted: inOrder(PROVIDERS, twoFactor.trusted_providers),
 				passkey_signin: passkeys.signin,
 				passkey_roles: passkeyRoles(passkeys.required_roles)
 					.filter((r) => passkeys.required_roles.includes(r))
@@ -270,14 +327,28 @@
 		}
 	}
 
-	async function savePart(part: Part, values: Values) {
+	/**
+	 * The values of the two-factor rule among the changed fields (the
+	 * server keeps what the body leaves out): Save sends the changes, Undo
+	 * the values they had
+	 */
+	function twoFactorChanges(values: Values, changed: ReadonlySet<string>) {
+		return {
+			...(changed.has('two_factor_required') ? { required: values.two_factor_required } : {}),
+			...(changed.has('two_factor_roles') ? { roles: rolesOf(values.two_factor_roles) } : {}),
+			...(changed.has('two_factor_orgs') ? { organizations: rolesOf(values.two_factor_orgs) } : {}),
+			...(changed.has('two_factor_trusted') ? { trusted_providers: rolesOf(values.two_factor_trusted) } : {})
+		};
+	}
+
+	async function savePart(part: Part, values: Values, changed: ReadonlySet<string>) {
 		if (part === 'sessions')
 			await saveClientSessions({
 				expiry_days: Number(values.expiry_days),
 				sliding: values.sliding,
 				max_days: Number(values.max_days)
 			});
-		else if (part === 'two_factor') await saveTwoFactorPolicy(values.two_factor_required);
+		else if (part === 'two_factor') await saveTwoFactorPolicy(twoFactorChanges(values, changed));
 		else if (part === 'passkeys')
 			await savePasskeyPolicy({
 				signin: values.passkey_signin,
@@ -316,7 +387,8 @@
 			return;
 		}
 		const values = $state.snapshot(draft.values) as Values;
-		await saveAndConfirm(draft, () => saveInParts(parts, PARTS, title, (p) => savePart(p, values)), {
+		const changed = new Set(draft.changes.map((c) => c.field));
+		await saveAndConfirm(draft, () => saveInParts(parts, PARTS, title, (p) => savePart(p, values, changed)), {
 			undo,
 			reload: loadForm
 		});
@@ -329,7 +401,8 @@
 			...Object.fromEntries(changes.map((c) => [c.field, c.fromValue]))
 		} as Values;
 		const parts = partsWithChanges(changes, PARTS, ORDER);
-		await saveInParts(parts, PARTS, title, (p) => savePart(p, back));
+		const changed = new Set(changes.map((c) => c.field));
+		await saveInParts(parts, PARTS, title, (p) => savePart(p, back, changed));
 	}
 
 	$effect(() => {
@@ -517,6 +590,116 @@
 					onchange={(on) => draft.set('two_factor_required', on)}
 					{...sourceRow(draft, 'two_factor_required', src('two_factor.required'))}
 				/>
+				<SettingRow
+					id="two-factor-roles"
+					label={tf('settings.signin.two_factor_roles', 'Roles that must use two-factor sign-in')}
+					help={tf(
+						'settings.signin.two_factor_roles_hint',
+						'Accounts of these roles sign in with a second factor: the authenticator app or a passkey. This covers local, directory (LDAP) and single sign-on accounts; those without one set one up at their next sign-in.'
+					)}
+					group
+					terms={['2FA', 'MFA', 'TOTP', 'SSO']}
+					{...sourceRow(draft, 'two_factor_roles', NO_SOURCE)}
+				>
+					{#snippet control(f)}
+						<div id={f.id}>
+							<ChoiceList
+								type="checkbox"
+								name="two_factor_roles"
+								labelledby={f.labelledby}
+								describedby={f.describedby}
+								selected={rolesOf(v.two_factor_roles)}
+								onchange={(role, on) => {
+									const now = toggled(v.two_factor_roles, role, on);
+									draft.set('two_factor_roles', inOrder(passkeyRoles([...now]), now));
+								}}
+								choices={passkeyRoles(rolesOf(v.two_factor_roles)).map((r) => ({
+									id: `two-factor-role-${r}`,
+									value: r,
+									title: roleLabel(r, t)
+								}))}
+							/>
+						</div>
+					{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="two-factor-orgs"
+					label={tf(
+						'settings.signin.two_factor_orgs',
+						'Organizations whose members must use two-factor sign-in'
+					)}
+					help={organizations.length
+						? tf(
+								'settings.signin.two_factor_orgs_hint',
+								'The same rule for every account that is a member of one of these organizations.'
+							)
+						: tf('settings.signin.two_factor_orgs_empty', 'There are no organizations yet.')}
+					group
+					terms={['2FA', 'MFA', 'organization']}
+					{...sourceRow(draft, 'two_factor_orgs', NO_SOURCE)}
+				>
+					{#snippet control(f)}
+						<div id={f.id}>
+							{#if organizations.length}
+								<ChoiceList
+									type="checkbox"
+									name="two_factor_orgs"
+									labelledby={f.labelledby}
+									describedby={f.describedby}
+									selected={rolesOf(v.two_factor_orgs)}
+									onchange={(org, on) => {
+										const now = toggled(v.two_factor_orgs, org, on);
+										draft.set(
+											'two_factor_orgs',
+											inOrder(
+												organizations.map((o) => o.id),
+												now
+											)
+										);
+									}}
+									choices={organizations.map((o) => ({
+										id: `two-factor-org-${o.id}`,
+										value: o.id,
+										title: o.name
+									}))}
+								/>
+							{/if}
+						</div>
+					{/snippet}
+				</SettingRow>
+				<SettingRow
+					id="two-factor-trusted"
+					label={tf(
+						'settings.signin.two_factor_trusted',
+						'Identity providers trusted to ask for a second factor'
+					)}
+					help={tf(
+						'settings.signin.two_factor_trusted_hint',
+						'A sign-in through one of these meets the two rules above without a second factor of NeoDesk. Pick a provider only if it asks everyone for a second factor itself.'
+					)}
+					group
+					terms={['2FA', 'MFA', 'OIDC', 'SAML', 'LDAP', 'identity provider']}
+					{...sourceRow(draft, 'two_factor_trusted', NO_SOURCE)}
+				>
+					{#snippet control(f)}
+						<div id={f.id}>
+							<ChoiceList
+								type="checkbox"
+								name="two_factor_trusted"
+								labelledby={f.labelledby}
+								describedby={f.describedby}
+								selected={rolesOf(v.two_factor_trusted)}
+								onchange={(p, on) =>
+									draft.set('two_factor_trusted', inOrder(PROVIDERS, toggled(v.two_factor_trusted, p, on)))}
+								choices={PROVIDERS.map((p) => ({
+									id: `two-factor-trusted-${p}`,
+									value: p,
+									title: providerLabel(p)
+								}))}
+							/>
+						</div>
+					{/snippet}
+				</SettingRow>
 				<SettingRow
 					id="passkey-signin"
 					label={t('settings.passkey_signin')}
