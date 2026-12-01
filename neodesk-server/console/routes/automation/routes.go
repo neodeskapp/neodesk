@@ -386,20 +386,24 @@ func (h *handlers) updateRule(w http.ResponseWriter, r *http.Request) {
 	if date.isDate {
 		h.checkSoon(rule.text("id"))
 	}
-	h.auditChange(r, rule, changes, body.Has("condition_field"))
+	h.auditChange(r, rule, changes, date.key != date.storedKey)
 	h.log.Info("Rule #" + rule.text("id") + " updated")
 	kit.JSON(w, r, http.StatusOK, done{Success: true})
 }
 
 // auditChange writes the audit entry of a rule's change: its id, its name
-// after the change and the fields the request wrote. A change that wrote
-// nothing writes no entry.
+// after the change and the fields whose value changed (the rule sheet
+// sends every field on each save). A change that changed nothing writes
+// no entry.
 func (h *handlers) auditChange(r *http.Request, rule *record, changes []change, field bool) {
 	name := rule.text("name")
 	var columns []string
 	for _, c := range changes {
 		if c.column == "name" {
 			name = c.value.Str()
+		}
+		if was := rule.number(c.column); was.IsNull() == c.value.IsNull() && was.ToString() == c.value.ToString() {
+			continue
 		}
 		columns = append(columns, c.column)
 	}

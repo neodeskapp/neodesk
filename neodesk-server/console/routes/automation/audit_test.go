@@ -32,12 +32,26 @@ func TestRuleChangeAndAcknowledgementAreAudited(t *testing.T) {
 			t.Errorf("audit after the change: %s, want %s", got, want)
 		}
 
+		// The rule sheet sends every field on each save: only what changed is named
+		if got := w.Do(replay.Request{Role: "admin", Method: "PATCH", Path: "/api/automation/rules/1", Body: replay.Text(`{"name":"renamed","enabled":false,"cooldown_secs":600,"severity":"critical"}`)}); got.Status != 200 {
+			t.Fatalf("second change: %d %s", got.Status, got.Body)
+		}
+		if got := w.Do(replay.Request{Role: "admin", Method: "PATCH", Path: "/api/automation/rules/1", Body: replay.Text(`{"name":"renamed","enabled":false}`)}); got.Status != 200 {
+			t.Fatalf("a save without a change: %d %s", got.Status, got.Body)
+		}
+		want = `[{"action":"alert_rule_changed","details":"Rule #1: renamed, changed name, cooldown_secs, enabled"},` +
+			`{"action":"alert_rule_changed","details":"Rule #1: renamed, changed severity"}]`
+		if got := w.Rows(audit, nil); got != want {
+			t.Errorf("audit after saving again: %s, want %s", got, want)
+		}
+
 		for i := 0; i < 2; i++ {
 			if got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/alerts/1/ack", Body: replay.Text(`{}`)}); got.Status != 200 {
 				t.Fatalf("acknowledge: %d %s", got.Status, got.Body)
 			}
 		}
 		want = `[{"action":"alert_rule_changed","details":"Rule #1: renamed, changed name, cooldown_secs, enabled"},` +
+			`{"action":"alert_rule_changed","details":"Rule #1: renamed, changed severity"},` +
 			`{"action":"alert_acknowledged","details":"Alert #1 of rule renamed, device D1"}]`
 		if got := w.Rows(audit, nil); got != want {
 			t.Errorf("audit after acknowledging twice: %s, want %s", got, want)
