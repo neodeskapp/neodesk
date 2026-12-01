@@ -37,7 +37,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+     "error": "Pick a file of one of these types: PNG, JPEG, GIF, WebP, SVG.",
      "success": false
     }
    }
