@@ -1690,7 +1690,7 @@ func (s *Server) handleApproveDevice(w http.ResponseWriter, r *http.Request) {
 	s.db.DeleteConfig(rejectedDevicePrefix + deviceID)
 	s.noteTokenAdmission(tokenOf(r), deviceID, admittedByApproval)
 
-	actor := getUsernameFromCtx(r)
+	actor := actorFromCtx(r)
 	s.storeEnrollmentDecision(enrollmentDecision{
 		DeviceID:   deviceID,
 		UUID:       pending.UUID,
@@ -1824,7 +1824,7 @@ func (s *Server) handleRejectDevice(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	actor := getUsernameFromCtx(r)
+	actor := actorFromCtx(r)
 	s.storeEnrollmentDecision(enrollmentDecision{
 		DeviceID:   deviceID,
 		UUID:       pending.UUID,
