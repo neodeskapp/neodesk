@@ -156,3 +156,22 @@ func TestTextsPromiseNoFlowRunsAndNoKeyPage(t *testing.T) {
 		t.Errorf("security_audit.fix_api_key_age: %q, want it to send the reader to the server's API", text)
 	}
 }
+
+// German translates the short weekday names and the user management texts
+// that were left in English, and the user management's title names the
+// users instead of saying "Dashboard".
+func TestGermanTranslatesTheWeekdaysAndTheUserTexts(t *testing.T) {
+	all := languageTexts(t)
+	english, german := all["en"], all["de"]
+	for _, key := range []string{
+		"time.day_mon", "time.day_tue", "time.day_wed", "time.day_thu", "time.day_fri", "time.day_sat", "time.day_sun",
+		"users.title", "users.role_hint",
+	} {
+		if german[key] == "" || german[key] == english[key] {
+			t.Errorf("de %s: %q, want a German text", key, german[key])
+		}
+	}
+	if !strings.Contains(german["users.title"], "Benutzer") {
+		t.Errorf("de users.title: %q, want it to name the users (Benutzer)", german["users.title"])
+	}
+}
