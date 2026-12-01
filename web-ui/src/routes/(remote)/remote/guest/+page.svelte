@@ -92,7 +92,12 @@
 		{#if info && !info.success}
 			<div class="page-head">
 				<h1>{tf('guest_access.invalid_title', 'Invalid guest link')}</h1>
-				<p class="page-description">{info.error}</p>
+				<!-- A refused link in the page's language: the API server's own reason is English -->
+				<p class="page-description">
+					{info.code === 'invalid'
+						? tf('guest_access.expired', 'This guest link is invalid or expired.')
+						: info.error}
+				</p>
 			</div>
 		{:else}
 			<div class="page-head">
