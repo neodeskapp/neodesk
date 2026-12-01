@@ -173,3 +173,32 @@ func (b *syncBuffer) String() string {
 	defer b.mu.Unlock()
 	return b.buf.String()
 }
+
+// TestConsoleListenerHintsItsIdleTime: the console's answers say how long
+// an idle connection stays open ("Keep-Alive: timeout=5", as Node said),
+// and a client that sends its next request a second before that time
+// gets an answer on the same connection. Without the hint Node's HTTP
+// client (Playwright's request client among them) keeps an idle
+// connection 5 seconds too, and a request sent as the server closes it
+// fails with "socket hang up".
+func TestConsoleListenerHintsItsIdleTime(t *testing.T) {
+	db := storetest.Migrated(t)
+	g, err := newGoStack(t, db, oracleScenarioNamed(t, "proxy"), makeTestCerts(t), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keep := "GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n"
+	if got, _, _ := timedExchange(t, g.ports["console"], []string{keep}, 0, 7*time.Second); !strings.Contains(got, "\r\nKeep-Alive: timeout=5\r\n") {
+		t.Errorf("no Keep-Alive hint of 5 seconds: %.300q", got)
+	}
+
+	limits := &consoleLimits{idle: 2 * time.Second, deadlines: defaultConsoleLimits().deadlines}
+	g, err = newGoStackWith(t, db, oracleScenarioNamed(t, "proxy"), makeTestCerts(t), nil, func(s *Server) { s.net.limits = limits })
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _, _ := timedExchange(t, g.ports["console"], []string{keep, keep}, time.Second, 4*time.Second)
+	if strings.Count(got, "HTTP/1.1 200 ") != 2 || strings.Count(got, "\r\nKeep-Alive: timeout=2\r\n") != 2 {
+		t.Errorf("two requests a second apart on one connection, with a hint of 2 seconds: %.600q", got)
+	}
+}
