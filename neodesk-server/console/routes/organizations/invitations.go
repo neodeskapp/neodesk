@@ -189,7 +189,7 @@ func (h *handlers) revokeInvitation(w http.ResponseWriter, r *http.Request) {
 	goapipath.WriteJSON(w, r, resp.Status, resp.Data())
 }
 
-// audit writes an entry of the invitation routes; a failure is logged.
+// audit writes an audit entry of the routes; a failure is logged.
 func (h *handlers) audit(r *http.Request, action, details string) {
 	if h.logAction == nil {
 		return

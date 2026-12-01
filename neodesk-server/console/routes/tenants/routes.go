@@ -33,11 +33,17 @@ type handlers struct {
 	db  *store.DB
 	api *goapi.Client
 	log *kit.Logger
+	// logAction writes the audit log (kit.Deps.LogAction); nil writes
+	// nothing.
+	logAction func(r *http.Request, action, details string) error
 }
 
 // Register adds the group's routes below the mount (/api/tenants).
 func Register(d *kit.Deps) {
 	h := &handlers{db: d.Store, api: d.GoAPI, log: d.Log.Child("Tenants")}
+	if d.Audit != nil {
+		h.logAction = d.LogAction
+	}
 	r := d.Router
 	r.Get("/", h.list, d.RequireAuth, requireAdmin)
 	r.Get("/{id}", h.get, d.RequireAuth, requireAdmin)
@@ -198,6 +204,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, "Failed to create tenant")
 		return
 	}
+	h.audit(r, "tenant_created", "Tenant "+t.Name+" ("+t.ID.Value().ToString()+") created")
 	kit.JSON(w, r, http.StatusCreated, t)
 }
 
@@ -303,6 +310,17 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, "Failed to update tenant")
 		return
 	}
+	if updated != nil {
+		var columns []string
+		for _, c := range h.changes(r) {
+			columns = append(columns, c.column)
+		}
+		details := "Tenant " + updated.Name + " (" + id.ToString() + ") saved"
+		if len(columns) > 0 {
+			details += ": " + strings.Join(columns, ", ")
+		}
+		h.audit(r, "tenant_changed", details)
+	}
 	kit.JSON(w, r, http.StatusOK, updated)
 }
 
@@ -341,6 +359,10 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	name := id.ToString()
+	if t, err := tenantByID(r.Context(), h.db, id); err == nil && t != nil {
+		name = t.Name + " (" + name + ")"
+	}
 	ok, err := deleteTenant(r.Context(), h.db, id)
 	if err != nil {
 		h.log.Error("DELETE /:id error:", err)
@@ -351,6 +373,7 @@ func (h *handlers) remove(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Tenant not found")
 		return
 	}
+	h.audit(r, "tenant_deleted", "Tenant "+name+" deleted")
 	kit.JSON(w, r, http.StatusOK, done{OK: true})
 }
 
@@ -439,6 +462,9 @@ func (h *handlers) assignDevices(w http.ResponseWriter, r *http.Request) {
 			count++
 		}
 	}
+	if count > 0 {
+		h.audit(r, "tenant_devices_assigned", "Tenant "+t.Name+" ("+id.ToString()+"): devices "+strings.Join(ids, ", ")+" assigned")
+	}
 	kit.JSON(w, r, http.StatusOK, assigned{OK: true, Assigned: count})
 }
 
@@ -489,6 +515,7 @@ func (h *handlers) removeDevice(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Assignment not found")
 		return
 	}
+	h.audit(r, "tenant_device_removed", "Tenant "+id.ToString()+": device "+r.PathValue("deviceId")+" removed")
 	kit.JSON(w, r, http.StatusOK, done{OK: true})
 }
 
@@ -546,6 +573,7 @@ func (h *handlers) assignUser(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusInternalServerError, "Failed to assign user")
 		return
 	}
+	h.audit(r, "tenant_user_assigned", "Tenant "+t.Name+" ("+id.ToString()+"): account "+userID.ToString()+" assigned")
 	kit.JSON(w, r, http.StatusOK, done{OK: true})
 }
 
@@ -569,6 +597,7 @@ func (h *handlers) removeUser(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusNotFound, "Assignment not found")
 		return
 	}
+	h.audit(r, "tenant_user_removed", "Tenant "+id.ToString()+": account "+userID.ToString()+" removed")
 	kit.JSON(w, r, http.StatusOK, done{OK: true})
 }
 
@@ -625,4 +654,14 @@ func (h *handlers) stats(w http.ResponseWriter, r *http.Request) {
 		TotalUsers:    len(users),
 		MaxDevices:    maxDevices,
 	})
+}
+
+// audit writes an audit entry of a change; a failure is logged.
+func (h *handlers) audit(r *http.Request, action, details string) {
+	if h.logAction == nil {
+		return
+	}
+	if err := h.logAction(r, action, details); err != nil {
+		h.log.Error("Audit entry not written:", err)
+	}
 }
