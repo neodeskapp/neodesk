@@ -532,7 +532,7 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 	}
 	resolved := 0
 	if body.ResolveHelpRequest {
-		resolved = h.resolveHelpRequests(ctx, c.ID)
+		resolved = h.resolveHelpRequests(r, c.ID)
 	}
 	h.systemLine(ctx, c.ID, map[string]any{"event": "closed", "by": name, "note": c.CloseNote})
 	h.changed(ctx, c)
@@ -541,8 +541,10 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 }
 
 // resolveHelpRequests resolves the device's open help requests through
-// the API server and returns how many.
-func (h *inboxRoutes) resolveHelpRequests(ctx context.Context, device string) int {
+// the API server and returns how many. Each goes to the audit log as the
+// Help requests page writes it, which also names who resolved it there.
+func (h *inboxRoutes) resolveHelpRequests(r *http.Request, device string) int {
+	ctx := r.Context()
 	n := 0
 	for _, status := range []string{"pending", "acknowledged"} {
 		resp, err := h.d.GoAPI.Get(ctx, "/help/requests", goapi.Query("device_id", device), goapi.Query("status", status))
@@ -556,8 +558,12 @@ func (h *inboxRoutes) resolveHelpRequests(ctx context.Context, device string) in
 			if id <= 0 {
 				continue
 			}
-			if _, err := h.d.GoAPI.Post(ctx, "/help/requests/"+strconv.FormatInt(int64(id), 10)+"/resolve", goapi.RawBody([]byte(`{}`))); err == nil {
+			number := strconv.FormatInt(int64(id), 10)
+			if _, err := h.d.GoAPI.Post(ctx, "/help/requests/"+number+"/resolve", goapi.RawBody([]byte(`{}`))); err == nil {
 				n++
+				if h.d.Audit != nil {
+					_ = h.d.Audit.Write(ctx, h.user(r).ID, "help_request_resolved", "Help request "+number+" resolved", kit.ClientIP(r))
+				}
 			}
 		}
 	}

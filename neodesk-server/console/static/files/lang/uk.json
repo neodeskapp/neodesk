@@ -2478,6 +2478,8 @@
     "action_guest_session_opened": "Гостьовий сеанс відкрито",
     "action_help_request_created": "Запит на допомогу створено",
     "action_help_request_updated": "Запит на допомогу змінено",
+    "action_help_request_accepted": "Запит на допомогу прийнято",
+    "action_help_request_resolved": "Запит на допомогу вирішено",
     "action_invite_created": "Запрошення створено",
     "action_invite_redeemed": "Запрошення використано",
     "action_invite_revoked": "Запрошення відкликано",

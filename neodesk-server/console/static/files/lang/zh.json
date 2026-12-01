@@ -2472,6 +2472,8 @@
     "action_guest_session_opened": "访客会话已打开",
     "action_help_request_created": "求助请求已创建",
     "action_help_request_updated": "求助请求已更改",
+    "action_help_request_accepted": "求助请求已接受",
+    "action_help_request_resolved": "求助请求已解决",
     "action_invite_created": "邀请已创建",
     "action_invite_redeemed": "邀请已使用",
     "action_invite_revoked": "邀请已撤销",

@@ -2478,6 +2478,8 @@
     "action_guest_session_opened": "Gjesteøkt startet",
     "action_help_request_created": "Hjelpeforespørsel opprettet",
     "action_help_request_updated": "Hjelpeforespørsel endret",
+    "action_help_request_accepted": "Hjelpeforespørsel godtatt",
+    "action_help_request_resolved": "Hjelpeforespørsel løst",
     "action_invite_created": "Invitasjon opprettet",
     "action_invite_redeemed": "Invitasjon brukt",
     "action_invite_revoked": "Invitasjon tilbakekalt",

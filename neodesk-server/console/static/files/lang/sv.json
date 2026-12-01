@@ -2478,6 +2478,8 @@
     "action_guest_session_opened": "Gästsession startad",
     "action_help_request_created": "Hjälpförfrågan skapad",
     "action_help_request_updated": "Hjälpförfrågan ändrad",
+    "action_help_request_accepted": "Hjälpförfrågan accepterad",
+    "action_help_request_resolved": "Hjälpförfrågan löst",
     "action_invite_created": "Inbjudan skapad",
     "action_invite_redeemed": "Inbjudan använd",
     "action_invite_revoked": "Inbjudan återkallad",

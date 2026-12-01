@@ -2478,6 +2478,8 @@
     "action_guest_session_opened": "Sesi tamu dibuka",
     "action_help_request_created": "Permintaan bantuan dibuat",
     "action_help_request_updated": "Permintaan bantuan diubah",
+    "action_help_request_accepted": "Permintaan bantuan diterima",
+    "action_help_request_resolved": "Permintaan bantuan diselesaikan",
     "action_invite_created": "Undangan dibuat",
     "action_invite_redeemed": "Undangan digunakan",
     "action_invite_revoked": "Undangan dicabut",

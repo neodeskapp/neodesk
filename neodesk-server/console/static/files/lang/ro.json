@@ -2478,6 +2478,8 @@
     "action_guest_session_opened": "Sesiune de invitat pornită",
     "action_help_request_created": "Cerere de ajutor creată",
     "action_help_request_updated": "Cerere de ajutor modificată",
+    "action_help_request_accepted": "Cerere de ajutor acceptată",
+    "action_help_request_resolved": "Cerere de ajutor rezolvată",
     "action_invite_created": "Invitație creată",
     "action_invite_redeemed": "Invitație folosită",
     "action_invite_revoked": "Invitație revocată",
