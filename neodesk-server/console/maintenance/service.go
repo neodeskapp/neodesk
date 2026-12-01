@@ -303,7 +303,11 @@ func (s *Service) announce(ctx context.Context, w *Window, r Run, now time.Time)
 		return
 	}
 	if n, _ := res.RowsAffected(); n == 1 && r.End.After(now) {
-		s.audit(ctx, "maintenance_window_started", "Window "+w.ID+": "+w.Name+", until "+r.End.UTC().Format(time.RFC3339))
+		until := "until " + r.End.UTC().Format(time.RFC3339)
+		if w.open() {
+			until = "until its fleet task is done"
+		}
+		s.audit(ctx, "maintenance_window_started", "Window "+w.ID+": "+w.Name+", "+until)
 		s.started(ctx, w, r)
 	}
 	if r.End.After(now) {
@@ -350,6 +354,10 @@ func (s *Service) emit(ctx context.Context, ty integrations.Type, w *Window, r R
 	data["window_id"], data["window_name"], data["note"] = w.ID, w.Name, w.Note
 	data["scope"], data["schedule"] = SplitScope(w.Scope), w.Schedule
 	data["start"], data["end"] = r.Start.UTC().Format(time.RFC3339), r.End.UTC().Format(time.RFC3339)
+	if w.open() {
+		// the window of a fleet task ends when the task is done: not known yet
+		data["end"] = nil
+	}
 	data["grace_minutes"] = w.GraceMin
 	if w.FleetTaskID != "" {
 		data["fleet_task_id"] = w.FleetTaskID
