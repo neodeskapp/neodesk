@@ -10339,6 +10339,7 @@
       "state_ended_customer": "The session has ended: they closed the app.",
       "state_timeout": "The session has ended: the app stopped answering.",
       "state_expired": "The link expired before anyone used it. Make a new link if the person still needs help.",
+      "state_cancelled": "You cancelled the link. Make a new link if the person still needs help.",
       "close_hint": "You can close this. The session stays open; find it under Help requests.",
       "computer": "Computer",
       "system": "System",
