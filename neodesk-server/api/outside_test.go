@@ -215,3 +215,32 @@ func TestMetricsTokenKeepsTheMetricsRoutes(t *testing.T) {
 		}
 	}
 }
+
+// The update files of installed Companions come from the console's handler
+// for every caller on the API port: this machine too, which otherwise gets
+// the whole API, which has no such route, and also without a client API
+// port in the process (Docker), where the API port is the client port.
+func TestCompanionUpdateFilesForEveryCaller(t *testing.T) {
+	files := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Header().Set("X-Answer", "files") })
+	target := "/api/companion-update/generic/companion-v0.0.15/manifest.json"
+	limited := outsideServer(t, config.DefaultConfig())
+	plain := New(config.DefaultConfig(), nil, peer.NewMap(), nil, "1.0.0-test")
+	for _, s := range []*Server{limited, plain} {
+		if got := gateResult(t, s, "GET", target, "127.0.0.1:40000", nil); got == "files" {
+			t.Fatalf("files answered before the console named its handler")
+		}
+		s.SetCompanionUpdateFiles(files)
+		for _, remote := range []string{"127.0.0.1:40000", "203.0.113.9:40000"} {
+			if got := gateResult(t, s, "GET", target, remote, nil); got != "files" {
+				t.Errorf("%s: %s", remote, got)
+			}
+		}
+		if got := gateResult(t, s, "GET", "/api/peers", "127.0.0.1:40000", nil); got != "api" {
+			t.Errorf("another path from this machine: %s", got)
+		}
+		s.SetCompanionUpdateFiles(nil)
+		if got := gateResult(t, s, "GET", target, "127.0.0.1:40000", nil); got == "files" {
+			t.Errorf("files answered after the console went away")
+		}
+	}
+}

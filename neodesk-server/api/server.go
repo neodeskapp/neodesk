@@ -204,6 +204,9 @@ type Server struct {
 	// companionUpdates answers an installed Companion's heartbeat with its
 	// update (SetCompanionUpdates)
 	companionUpdates atomic.Pointer[func(context.Context, CompanionUpdateQuery) *CompanionUpdate]
+	// companionFiles serves the update files on the API port
+	// (SetCompanionUpdateFiles)
+	companionFiles atomic.Pointer[http.Handler]
 	// nodeLive finds the sessions of relay nodes (SetNodeLive)
 	nodeLive atomic.Pointer[func(uuid string) (relay.LivePair, bool)]
 	// consoleLogins are the desktop sign-ins through the web console
