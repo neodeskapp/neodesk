@@ -137,8 +137,9 @@ type dateUpdate struct {
 	// wasDate: before it
 	isDate, wasDate bool
 	id              int64
-	// key is the field key the rule watches after the change
-	key string
+	// key is the field key the rule watches after the change, storedKey
+	// the one it watched before
+	key, storedKey string
 }
 
 // dateChange checks what a change does to a rule's date field and answers
@@ -164,7 +165,7 @@ func (h *handlers) dateChange(w http.ResponseWriter, r *http.Request, rule *reco
 		h.serverError(w, r, "Rule update error", err)
 		return u, false
 	}
-	u.key = stored
+	u.key, u.storedKey = stored, stored
 	changed := !u.wasDate || !has
 	if body.Has("condition_field") {
 		key, ok := fieldKeyOf(body)
