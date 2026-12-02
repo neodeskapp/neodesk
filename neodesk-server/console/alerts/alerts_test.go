@@ -80,6 +80,8 @@ func sweepDevices() []*goapi.Object {
 		device("id", "banned", "online", false, "banned", true, "last_online", "2026-11-01T00:00:00Z"),
 		device("id", "gone", "online", false, "soft_deleted", true, "last_online", "2026-11-01T00:00:00Z"),
 		device("id", "never", "online", false, "last_online", ""),
+		// Paused: its person stopped accepting connections, it is on (#465)
+		device("id", "paused", "online", false, "paused", true, "last_online", "2026-11-09T10:00:00Z"),
 	}
 }
 

@@ -314,6 +314,23 @@ describe('a failure says what happened, why and what to do (L556)', () => {
 		expect(devicesApi.unblockDevice).toHaveBeenCalledWith('828416401');
 	});
 
+	test('a paused computer is named as paused, not offline (#465)', async () => {
+		devicesApi.getDeviceReach.mockResolvedValueOnce({
+			reason: 'device_paused',
+			last_online: '',
+			can_unblock: true
+		});
+		const { s, c } = setup();
+		c.emit('error', 'Connection refused: Device offline', { reason: 'device_offline' });
+		await vi.waitFor(() =>
+			expect(s.statusText).toBe("desktop-3mu2dcg doesn't accept connections right now.")
+		);
+		expect(s.whyText).toMatch(/chose Stop accepting connections/);
+		expect(s.actions).toContain('reconnect');
+		expect(s.actions).not.toContain('unblock');
+		shown(s);
+	});
+
 	test('a computer that really has not registered stays offline', async () => {
 		const { s, c } = setup();
 		c.emit('error', 'Connection refused: Device offline', { reason: 'device_offline' });

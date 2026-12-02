@@ -9,9 +9,9 @@ import (
 // reachAnswer is why a session to the device can or cannot start.
 type reachAnswer struct {
 	Success bool `json:"success"`
-	// Reason is the server's: online, device_offline, device_unknown,
-	// device_revoked, device_blocked, device_banned, device_removed or
-	// key_changed
+	// Reason is the server's: online, device_offline, device_paused,
+	// device_unknown, device_revoked, device_blocked, device_banned,
+	// device_removed or key_changed
 	Reason     string `json:"reason"`
 	LastOnline string `json:"last_online"`
 	// CanUnblock: this account may unblock a revoked or blocked ID

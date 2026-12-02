@@ -1443,7 +1443,7 @@ export class Viewer {
 			// "online" or the same reason: the first reason stays. A computer that did not
 			// answer changes only for a cause that keeps it from answering
 			const known = isReason(r.reason) && r.reason !== shown ? r.reason : null;
-			const keeps = ['device_revoked', 'device_blocked', 'key_changed', 'device_banned'];
+			const keeps = ['device_revoked', 'device_blocked', 'key_changed', 'device_banned', 'device_paused'];
 			const next = shown === 'no_answer' ? (known && keeps.includes(known) ? known : null) : known;
 			if (next) this.showFailure(s, next, true);
 		} catch {

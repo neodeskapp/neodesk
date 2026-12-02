@@ -5083,7 +5083,7 @@
     "checked_usage": "Geprüft bei jeder Auslastungsmeldung eines Geräts.",
     "checked_disk": "Geprüft, wenn ein Gerät sein Inventar schickt.",
     "checked_idle": "Geprüft bei jeder Aktivitätsmeldung eines Geräts.",
-    "checked_offline": "Einmal pro Minute geprüft.",
+    "checked_offline": "Einmal pro Minute geprüft. Ein pausierter Computer zählt nicht als offline: Er ist an und nimmt nur keine Verbindungen an.",
     "type_date_field_within": "Datumsfeld"
   },
   "file_transfer": {
@@ -10989,6 +10989,11 @@
       "what": "{name} ist offline.",
       "why": "Er hat sich schon eine Weile nicht beim Server gemeldet.",
       "todo": "Schalte ihn ein oder wecke ihn auf und prüfe, ob NeoDesk darauf läuft. Verbinde dich dann neu."
+    },
+    "device_paused": {
+      "what": "{name} nimmt gerade keine Verbindungen an.",
+      "why": "Die Person am Computer hat in NeoDesk „Keine Verbindungen mehr annehmen“ gewählt. Der Computer ist an und meldet sich beim Server.",
+      "todo": "Bitte sie, in NeoDesk „Verbindungen annehmen“ zu wählen, und verbinde dich dann neu."
     },
     "device_unknown": {
       "what": "Der Server kennt {name} nicht.",
