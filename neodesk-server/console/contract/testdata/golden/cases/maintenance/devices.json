@@ -144,7 +144,10 @@
       "all": null,
       "devices": {
        "900100001": {
+        "can_end": true,
+        "can_extend": true,
         "grace": false,
+        "grace_min": 15,
         "until_ms": 0,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
@@ -205,7 +208,10 @@
       "all": {},
       "devices": {
        "900100001": {
+        "can_end": true,
+        "can_extend": true,
         "grace": false,
+        "grace_min": 15,
         "until_ms": 0,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
