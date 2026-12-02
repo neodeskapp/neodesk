@@ -667,11 +667,12 @@ var knownClientAPI = map[string]func(t *testing.T, got []reply, closed bool) str
 	// The address book entry API (#407) put /api/ab/tags/{guid} on the
 	// path list, for POST only, where Node had no such path: GET is 405,
 	// and a POST passes the path list and its limits, to the API server in
-	// proxy mode (200, its echo) or to no route in local mode (404)
+	// proxy mode (200, its echo) or to the console's own route in local
+	// mode, which asks for a sign-in (401, #486)
 	"other GET /api/ab/tags/x": statusIs(http.StatusMethodNotAllowed),
 	"other POST /api/ab/tags/x": func(_ *testing.T, got []reply, _ bool) string {
-		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusNotFound) {
-			return fmt.Sprintf("want one answer 200 (proxy) or 404 (local), got %v", statuses(got))
+		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
+			return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
 		}
 		return ""
 	},

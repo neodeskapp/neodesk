@@ -156,6 +156,9 @@ type Options struct {
 	// there without a store of its own: sites and relay nodes
 	// (kit.Deps.Sites). nil leaves those routes without data.
 	Data db.Database
+	// DeviceVault is the key file of the device secrets, which seals the
+	// passwords of shared address books' entries; nil stores none.
+	DeviceVault addressbooks.Vault
 	// updaterOptions changes the updater's options before it is built:
 	// tests give it a GitHub and a binary of their own.
 	updaterOptions func(*updater.Options)
@@ -395,7 +398,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Clustered:    opts.Clustered,
 		KV:           kvOrMemory(opts.KV),
 		Sites:        sitedata.New(opts.Data),
-		AddressBooks: addressbooks.New(opts.Data),
+		AddressBooks: addressbooks.New(opts.Data).WithVault(opts.DeviceVault),
 	}
 	s.deps.ServerInfo = serverinfo.New(serverinfo.Options{
 		PubKeyPath: cfg.PubKeyPath,
