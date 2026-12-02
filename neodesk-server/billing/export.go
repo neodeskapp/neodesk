@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
@@ -175,7 +177,11 @@ func WriteReportsPDF(rows []ReportExportRow, labels PDFLabels, reader humanize.R
 			if !ok {
 				digits = 2
 			}
-			row(labels.Amount, reader.Money(r.AmountMinor, r.Currency, digits))
+			amount := reader.Money(r.AmountMinor, r.Currency, digits)
+			if labels.RTL {
+				amount = isolateLatin(amount)
+			}
+			row(labels.Amount, amount)
 		}
 		category := r.Category
 		if labels.CategoryName != nil && category != "" {
@@ -188,6 +194,34 @@ func WriteReportsPDF(rows []ReportExportRow, labels PDFLabels, reader humanize.R
 		row(labels.Summary, r.Summary)
 	}
 	return doc.Bytes()
+}
+
+// isolateLatin puts every word of s that holds a Latin letter in a
+// left-to-right isolate (LRI ... PDI): in a right-to-left line Intl's
+// "JP¥" or "US$" would otherwise show as "¥JP" or "$US", the currency
+// sign drawn on the far side of its letters. Words are split at spaces,
+// no-break spaces included.
+func isolateLatin(s string) string {
+	var b strings.Builder
+	word := func(w string) {
+		for _, r := range w {
+			if unicode.Is(unicode.Latin, r) {
+				b.WriteString("\u2066" + w + "\u2069")
+				return
+			}
+		}
+		b.WriteString(w)
+	}
+	start := 0
+	for i, r := range s {
+		if unicode.IsSpace(r) {
+			word(s[start:i])
+			b.WriteRune(r)
+			start = i + utf8.RuneLen(r)
+		}
+	}
+	word(s[start:])
+	return b.String()
 }
 
 // BuildReportExportRows joins reports with session billing data.

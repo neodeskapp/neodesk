@@ -269,3 +269,26 @@ func TestReportsPDFRightToLeft(t *testing.T) {
 		t.Errorf("the right-to-left title starts at x %.0f, on the left half of the page", x)
 	}
 }
+
+// TestArabicAmountsKeepTheirSymbol: Intl writes 1500 yen for ar-EG as
+// RLM "١٬٥٠٠" NBSP "JP¥"; drawn as it is, a right-to-left line shows
+// "¥JP ١٬٥٠٠" (Chromium does the same). The PDF isolates the Latin symbol
+// so it reads "JP¥", left of the number as Intl places it.
+func TestArabicAmountsKeepTheirSymbol(t *testing.T) {
+	labels := germanLabels()
+	labels.Language, labels.RTL = "ar", true
+	reader := humanize.New(humanize.Prefs{Language: "ar", AcceptLanguage: "ar-EG"})
+	rows := []ReportExportRow{{SessionID: "s1", AmountMinor: 1500, Currency: "JPY", CreatedAt: time.Date(2026, 12, 2, 13, 3, 0, 0, time.UTC)}}
+	pdf, err := WriteReportsPDF(rows, labels, reader, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts, _ := pdfTexts(t, pdf)
+	want := strings.Replace(reader.Money(1500, "JPY", 0), "JP¥", "\u2066JP¥\u2069", 1)
+	if !slices.Contains(texts, want) {
+		t.Errorf("the amount is not %q:\n%q", want, texts)
+	}
+	if got := isolateLatin("\u200f١٬٢٣٤٫٥٠\u00a0US$ und €"); got != "\u200f١٬٢٣٤٫٥٠\u00a0\u2066US$\u2069 \u2066und\u2069 €" {
+		t.Errorf("isolateLatin: %q", got)
+	}
+}
