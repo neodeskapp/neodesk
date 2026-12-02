@@ -643,6 +643,7 @@
   {"id":"GET /api/settings/branding","method":"GET","path":"/api/settings/branding","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
   {"id":"POST /api/settings/branding","method":"POST","path":"/api/settings/branding","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
   {"id":"GET /api/settings/branding/backgrounds","method":"GET","path":"/api/settings/branding/backgrounds","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
+  {"id":"DELETE /api/settings/branding/backgrounds/:name","method":"DELETE","path":"/api/settings/branding/backgrounds/:name","app":"console","group":"settings","csrf":"gate","file":"console/routes/settings/routes.go"},
   {"id":"GET /api/settings/branding/export","method":"GET","path":"/api/settings/branding/export","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
   {"id":"POST /api/settings/branding/import","method":"POST","path":"/api/settings/branding/import","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
   {"id":"GET /api/settings/branding/profiles","method":"GET","path":"/api/settings/branding/profiles","app":"console","group":"settings","csrf":"gate","file":"routes/settings.routes.js"},
