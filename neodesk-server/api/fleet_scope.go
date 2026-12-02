@@ -26,6 +26,14 @@ type FleetScope func(ctx context.Context, account string) (allowed func(deviceID
 // exists: none of its devices are reached.
 var ErrFleetAccountGone = errors.New("no such account")
 
+// ErrFleetAccountDisabled is an account that may not sign in, and
+// ErrFleetAccountNoFleet one whose role no longer has org.manage_devices:
+// their tasks and workflows reach no device either (#522).
+var (
+	ErrFleetAccountDisabled = errors.New("account disabled")
+	ErrFleetAccountNoFleet  = errors.New("account without org.manage_devices")
+)
+
 // fleetSchedulePrefix starts the actor of a run a schedule started.
 const fleetSchedulePrefix = "schedule:"
 
@@ -94,12 +102,18 @@ func (s *Server) fleetDeviceScope(account string) (allowed func(string) bool, er
 
 // fleetOutsideScope is the scope of account for a run: the devices it
 // may reach (nil for all) and the reason a device outside it is left
-// out. An account that no longer exists reaches none.
+// out. An account that no longer exists, is disabled or may no longer
+// manage devices reaches none.
 func (s *Server) fleetOutsideScope(account string) (allowed func(string) bool, reason string, err error) {
 	allowed, err = s.fleetDeviceScope(account)
+	none := func(string) bool { return false }
 	switch {
 	case errors.Is(err, ErrFleetAccountGone):
-		return func(string) bool { return false }, fmt.Sprintf("the account %q it runs for no longer exists", account), nil
+		return none, fmt.Sprintf("the account %q it runs for no longer exists", account), nil
+	case errors.Is(err, ErrFleetAccountDisabled):
+		return none, fmt.Sprintf("the account %q it runs for is disabled", account), nil
+	case errors.Is(err, ErrFleetAccountNoFleet):
+		return none, fmt.Sprintf("the account %q it runs for may no longer manage devices (org.manage_devices)", account), nil
 	case err != nil:
 		return nil, "", fmt.Errorf("the device scope of %q cannot be read: %w", account, err)
 	}
