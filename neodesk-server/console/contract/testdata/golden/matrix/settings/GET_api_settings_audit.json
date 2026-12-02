@@ -2218,7 +2218,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 136,
+       "id": 135,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
@@ -2228,23 +2228,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 135,
+       "id": 134,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
       },
       {
        "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
-       "id": 134,
-       "ip_address": "<client-ip>",
-       "user_id": 9,
-       "username": "e2e_operator"
-      },
-      {
-       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3212,6 +3202,16 @@
        "ip_address": "127.0.0.1",
        "user_id": 1,
        "username": "admin"
+      },
+      {
+       "action": "device_tags_updated",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 36,
+       "ip_address": "127.0.0.1",
+       "user_id": 1,
+       "username": "admin"
       }
      ],
      "success": true
@@ -3264,7 +3264,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 147,
+       "id": 146,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
@@ -3274,7 +3274,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 146,
+       "id": 145,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
@@ -3284,7 +3284,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 145,
+       "id": 144,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -3294,7 +3294,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 144,
+       "id": 143,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
@@ -3304,23 +3304,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 143,
-       "ip_address": "<client-ip>",
-       "user_id": 8,
-       "username": "e2e_global_admin"
-      },
-      {
-       "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 142,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
       },
       {
-       "action": "pairing_code_created",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3330,7 +3320,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_account_deleted",
+       "action": "pairing_code_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3340,7 +3330,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_device_unassigned",
+       "action": "org_account_deleted",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3350,7 +3340,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_address_book_changed",
+       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3360,7 +3350,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "clipboard.set",
+       "action": "org_address_book_changed",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3370,7 +3360,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login",
+       "action": "clipboard.set",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -3380,27 +3370,27 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 135,
+       "ip_address": "<client-ip>",
+       "user_id": 8,
+       "username": "e2e_global_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 134,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
       },
       {
        "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
-       "id": 134,
-       "ip_address": "<client-ip>",
-       "user_id": 9,
-       "username": "e2e_operator"
-      },
-      {
-       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4258,6 +4248,16 @@
        "ip_address": "127.0.0.1",
        "user_id": 1,
        "username": "admin"
+      },
+      {
+       "action": "devices_moved",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 47,
+       "ip_address": "127.0.0.1",
+       "user_id": 1,
+       "username": "admin"
       }
      ],
      "success": true
@@ -4310,7 +4310,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 152,
+       "id": 151,
        "ip_address": "<client-ip>",
        "user_id": 6,
        "username": "e2e_super_admin"
@@ -4320,7 +4320,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 151,
+       "id": 150,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -4330,7 +4330,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 150,
+       "id": 149,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
@@ -4340,23 +4340,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 149,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 148,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
       },
       {
-       "action": "server_file_read_refused",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4366,7 +4356,7 @@
        "username": "e2e_server_admin"
       },
       {
-       "action": "login",
+       "action": "server_file_read_refused",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4376,11 +4366,21 @@
        "username": "e2e_server_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 145,
+       "ip_address": "<client-ip>",
+       "user_id": 7,
+       "username": "e2e_server_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 144,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -4390,7 +4390,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 144,
+       "id": 143,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
@@ -4400,23 +4400,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 143,
-       "ip_address": "<client-ip>",
-       "user_id": 8,
-       "username": "e2e_global_admin"
-      },
-      {
-       "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 142,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
       },
       {
-       "action": "pairing_code_created",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4426,7 +4416,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_account_deleted",
+       "action": "pairing_code_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4436,7 +4426,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_device_unassigned",
+       "action": "org_account_deleted",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4446,7 +4436,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_address_book_changed",
+       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4456,7 +4446,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "clipboard.set",
+       "action": "org_address_book_changed",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4466,7 +4456,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login",
+       "action": "clipboard.set",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -4476,27 +4466,27 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 135,
+       "ip_address": "<client-ip>",
+       "user_id": 8,
+       "username": "e2e_global_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 134,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
       },
       {
        "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
-       "id": 134,
-       "ip_address": "<client-ip>",
-       "user_id": 9,
-       "username": "e2e_operator"
-      },
-      {
-       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5304,6 +5294,16 @@
        "ip_address": "127.0.0.1",
        "user_id": 1,
        "username": "admin"
+      },
+      {
+       "action": "device_tags_updated",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 52,
+       "ip_address": "127.0.0.1",
+       "user_id": 1,
+       "username": "admin"
       }
      ],
      "success": true
@@ -5356,7 +5356,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 166,
+       "id": 165,
        "ip_address": "<client-ip>",
        "user_id": 5,
        "username": "e2e_admin"
@@ -5366,23 +5366,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 165,
+       "id": 164,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
       },
       {
        "action": "enrollment_settings_changed",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
-       "id": 164,
-       "ip_address": "<client-ip>",
-       "user_id": 6,
-       "username": "e2e_super_admin"
-      },
-      {
-       "action": "branding_reset",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5392,7 +5382,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "branding_update",
+       "action": "branding_reset",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5402,7 +5392,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "backup_created",
+       "action": "branding_update",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5412,7 +5402,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "availability_history_updated",
+       "action": "backup_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5422,7 +5412,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "profile_updated",
+       "action": "availability_history_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5432,7 +5422,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "pairing_code_created",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5442,7 +5432,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "org_account_deleted",
+       "action": "pairing_code_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5452,7 +5442,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "org_device_unassigned",
+       "action": "org_account_deleted",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5462,7 +5452,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "org_address_book_changed",
+       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5472,7 +5462,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "clipboard.set",
+       "action": "org_address_book_changed",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5482,7 +5472,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "backup_created",
+       "action": "clipboard.set",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5492,7 +5482,7 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "login",
+       "action": "backup_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5502,11 +5492,21 @@
        "username": "e2e_super_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 151,
+       "ip_address": "<client-ip>",
+       "user_id": 6,
+       "username": "e2e_super_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 150,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -5516,7 +5516,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 150,
+       "id": 149,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
@@ -5526,23 +5526,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 149,
-       "ip_address": "<client-ip>",
-       "user_id": 7,
-       "username": "e2e_server_admin"
-      },
-      {
-       "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 148,
        "ip_address": "<client-ip>",
        "user_id": 7,
        "username": "e2e_server_admin"
       },
       {
-       "action": "server_file_read_refused",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5552,7 +5542,7 @@
        "username": "e2e_server_admin"
       },
       {
-       "action": "login",
+       "action": "server_file_read_refused",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5562,11 +5552,21 @@
        "username": "e2e_server_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 145,
+       "ip_address": "<client-ip>",
+       "user_id": 7,
+       "username": "e2e_server_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 144,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
@@ -5576,7 +5576,7 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 144,
+       "id": 143,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
@@ -5586,23 +5586,13 @@
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
-       "id": 143,
-       "ip_address": "<client-ip>",
-       "user_id": 8,
-       "username": "e2e_global_admin"
-      },
-      {
-       "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
        "id": 142,
        "ip_address": "<client-ip>",
        "user_id": 8,
        "username": "e2e_global_admin"
       },
       {
-       "action": "pairing_code_created",
+       "action": "profile_updated",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5612,7 +5602,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_account_deleted",
+       "action": "pairing_code_created",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5622,7 +5612,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_device_unassigned",
+       "action": "org_account_deleted",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5632,7 +5622,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "org_address_book_changed",
+       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5642,7 +5632,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "clipboard.set",
+       "action": "org_address_book_changed",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5652,7 +5642,7 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login",
+       "action": "clipboard.set",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -5662,27 +5652,27 @@
        "username": "e2e_global_admin"
       },
       {
-       "action": "login_failed",
+       "action": "login",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
        "id": 135,
+       "ip_address": "<client-ip>",
+       "user_id": 8,
+       "username": "e2e_global_admin"
+      },
+      {
+       "action": "login_failed",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 134,
        "ip_address": "<client-ip>",
        "user_id": null,
        "username": null
       },
       {
        "action": "profile_updated",
-       "created_at": "<volatile>",
-       "details": "<volatile>",
-       "display_name": "",
-       "id": 134,
-       "ip_address": "<client-ip>",
-       "user_id": 9,
-       "username": "e2e_operator"
-      },
-      {
-       "action": "org_device_unassigned",
        "created_at": "<volatile>",
        "details": "<volatile>",
        "display_name": "",
@@ -6347,6 +6337,16 @@
        "details": "<volatile>",
        "display_name": "",
        "id": 67,
+       "ip_address": "127.0.0.1",
+       "user_id": 1,
+       "username": "admin"
+      },
+      {
+       "action": "devices_moved",
+       "created_at": "<volatile>",
+       "details": "<volatile>",
+       "display_name": "",
+       "id": 66,
        "ip_address": "127.0.0.1",
        "user_id": 1,
        "username": "admin"
