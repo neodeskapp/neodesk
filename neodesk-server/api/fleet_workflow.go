@@ -966,7 +966,7 @@ func (s *Server) runScheduledWorkflows(now time.Time) {
 				continue
 			}
 			sched, err := cron.Parse(n.Config["cron"])
-			if err != nil || !sched.Matches(local) {
+			if err != nil || !sched.Due(local) {
 				continue
 			}
 			key := strconv.FormatInt(wf.ID, 10) + "/" + n.ID

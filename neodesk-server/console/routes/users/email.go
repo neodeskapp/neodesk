@@ -213,8 +213,10 @@ func (h *handlers) ownEmail(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// changeOwnEmail answers POST /api/users/me/email {email}: the new address
-// gets a link that confirms it (package emailchange).
+// changeOwnEmail answers POST /api/users/me/email {email, password} (or
+// {email, code}): after the person proved again that it is them
+// (Changer.Reconfirm), the new address gets a link that confirms it
+// (package emailchange).
 func (h *handlers) changeOwnEmail(w http.ResponseWriter, r *http.Request) {
 	user := h.ownAccount(w, r)
 	if user == nil {
@@ -227,7 +229,9 @@ func (h *handlers) changeOwnEmail(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	if _, err := h.changer().Request(r, targetOf(user), textOf(normalized), true); err != nil {
+	changer := h.changer()
+	changer.Reconfirm = true
+	if _, err := changer.Request(r, targetOf(user), textOf(normalized), true); err != nil {
 		h.changeFailed(w, r, err)
 		return
 	}

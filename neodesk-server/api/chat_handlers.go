@@ -263,7 +263,7 @@ func (s *Server) chatPeerOnline(p *db.Peer) bool {
 	if s.peers != nil && s.peers.IsOnline(p.ID, config.RegTimeout) {
 		return true
 	}
-	if !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= config.RegTimeout {
+	if heartbeatSaysOnline(p) {
 		return true
 	}
 	ctx := context.Background()
@@ -387,9 +387,12 @@ func (s *Server) handleChatCreateGroup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The creator decides who may delete the group, so a caller other
-	// than the console creates it as itself.
+	// than the console creates it as itself. The console names the
+	// creator; without one it is the person the console acts for.
 	if !arrivedInternally(r) {
 		body.CreatedBy = getUsernameFromCtx(r)
+	} else if strings.TrimSpace(body.CreatedBy) == "" {
+		body.CreatedBy = actorFromCtx(r)
 	}
 
 	g := &db.ChatGroup{

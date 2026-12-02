@@ -152,7 +152,7 @@ func TestPictureUploads(t *testing.T) {
 		}
 		for _, c := range cases {
 			for i, contentType := range c.taken {
-				res := upload(t, admin, path(c.target), part{field: "logo", name: "x.bin", contentType: contentType, content: pngBytes})
+				res := upload(t, admin, path(c.target), part{field: "logo", name: "x.bin", contentType: contentType, content: pictures[contentType]})
 				url, _ := decode(t, res.Body)["url"].(string)
 				if res.Status != http.StatusOK || !strings.HasPrefix(url, "/uploads/logo-") || !strings.HasSuffix(url, c.takenExtensions[i]) {
 					t.Errorf("%s, %s: %d %s", c.target, contentType, res.Status, res.Body)

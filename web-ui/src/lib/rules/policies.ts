@@ -66,7 +66,7 @@ export const FIELDS: Readonly<Record<Section, Readonly<Record<string, FieldKind>
 	},
 	update: {
 		auto_update: { kind: 'switch' },
-		channel: { kind: 'choice', options: ['stable', 'beta', 'dev'] }
+		channel: { kind: 'choice', options: ['stable', 'beta'] }
 	}
 };
 

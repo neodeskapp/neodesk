@@ -1180,7 +1180,7 @@ func TestGetSetDelete(t *testing.T) {
 		if !s.Get("pendingTotpUserId", &id) || !s.Get("pendingTotpUser", &user) || !s.Get("pendingClientMeta", &meta) {
 			t.Error("a stored field was not found")
 		}
-		if id != 7 || user != (pending{7, "alice", true}) || meta != (Meta{"1.2.3.4", "UA <1>", "fp_12345678"}) {
+		if id != 7 || user != (pending{7, "alice", true}) || meta != (Meta{"1.2.3.4", "UA <1>", "fp_12345678", false}) {
 			t.Errorf("got %d, %+v, %+v", id, user, meta)
 		}
 		if s.Get("missing", &text) || s.Get("pendingTotpUser", &text) || s.Get("cookie", &text) {
@@ -1263,7 +1263,7 @@ func TestClientMeta(t *testing.T) {
 	r.Header.Set("X-Forwarded-For", "203.0.113.9, ::ffff:198.51.100.7")
 	r.Header.Set("User-Agent", " Caf\xe9/1.0 ")
 	r.Header.Set("X-Client-Fingerprint", "fp_from_header")
-	if got, want := f.m.ClientMeta(r, ""), (Meta{"198.51.100.7", "Café/1.0", "fp_from_header"}); got != want {
+	if got, want := f.m.ClientMeta(r, ""), (Meta{"198.51.100.7", "Café/1.0", "fp_from_header", false}); got != want {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
 	if got := f.m.ClientMeta(r, "fp_from_body").Fingerprint; got != "fp_from_body" {

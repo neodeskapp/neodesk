@@ -94,7 +94,8 @@ var ErrNoAccount = errors.New("no account and sign-up is off")
 // A user without a local row gets one with provider "oidc", the given role
 // (else "viewer") and an unusable password. An existing single sign-on row
 // gets the role (else it keeps its own). A row of another provider is
-// never taken over: the error is ErrUsernameCollision. A disabled account
+// never taken over: the error is ErrUsernameCollision, as for a name
+// another account has in another letter case. A disabled account
 // changes nothing: the error is ErrAccountDisabled. A failure to create or
 // to update is logged, and the row is returned as it then is; the account
 // is nil when there is still none.
@@ -121,7 +122,10 @@ func (s *Service) OIDCUser(ctx context.Context, username, role string) (*Account
 		if newRole == "" {
 			newRole = "viewer"
 		}
-		if err := createUser(ctx, s.db, username, hash, newRole, providerOIDC); err != nil {
+		if err := createUser(ctx, s.db, username, hash, newRole, providerOIDC); errors.Is(err, ErrUsernameCollision) {
+			s.log.Info(fmt.Sprintf("[OIDC] Login blocked: '%s' differs from another account's name only in letter case", logName(username)))
+			return nil, ErrUsernameCollision
+		} else if err != nil {
 			s.log.Error("[OIDC] Failed to auto-provision local user", username, err.Error())
 		}
 		return getUserByUsername(ctx, s.db, username)

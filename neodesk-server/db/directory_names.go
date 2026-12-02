@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sort"
 	"strings"
 )
 
@@ -29,13 +30,18 @@ func directoryName(name string) string {
 // A name that another account has in that form already, or that two
 // accounts would share, stays as it is and is named in the log, for an
 // admin to rename or delete one of them; so does one the rename refuses.
-// Running it again changes nothing.
+// Running it again changes nothing. Afterwards every set of accounts whose
+// names differ only in letter case is named in the log as well
+// (caseOnlyNames): a server refuses such a name now, an older one made
+// them.
 func lowerCaseDirectoryAccounts(accounts []accountName, rename func(id int64, name string) error) error {
 	holders := map[string]int{}
 	for _, a := range accounts {
 		holders[directoryName(a.name)]++
 	}
-	for _, a := range accounts {
+	names := make([]string, len(accounts))
+	for i, a := range accounts {
+		names[i] = a.name
 		want := directoryName(a.name)
 		if !strings.EqualFold(strings.TrimSpace(a.provider), AuthProviderLDAP) || want == a.name {
 			continue
@@ -48,13 +54,44 @@ func lowerCaseDirectoryAccounts(accounts []accountName, rename func(id int64, na
 		switch {
 		case err == nil:
 			log.Printf("[db] directory account %q renamed to %q, the name its directory signs it in under", a.name, want)
+			names[i] = want
 		case errors.Is(err, ErrUsernameTaken), errors.Is(err, ErrInvalidUsername):
 			log.Printf("[db] WARN: directory account %q keeps its name: %q cannot be used (%v). Rename or delete it", a.name, want, err)
 		default:
 			return fmt.Errorf("db: rename directory account %d: %w", a.id, err)
 		}
 	}
+	for _, group := range caseOnlyNames(names) {
+		log.Printf("[db] WARN: the accounts %s differ only in letter case and look like one person in the lists and the audit log. Rename or delete all but one of them", strings.Join(quoted(group), ", "))
+	}
 	return nil
+}
+
+// caseOnlyNames are the sets of names that differ only in letter case,
+// each sorted, in the order of their lower-case form.
+func caseOnlyNames(names []string) [][]string {
+	byLower := map[string][]string{}
+	for _, name := range names {
+		key := strings.ToLower(name)
+		byLower[key] = append(byLower[key], name)
+	}
+	var out [][]string
+	for _, group := range byLower {
+		if len(group) > 1 {
+			sort.Strings(group)
+			out = append(out, group)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i][0]) < strings.ToLower(out[j][0]) })
+	return out
+}
+
+func quoted(names []string) []string {
+	out := make([]string, len(names))
+	for i, name := range names {
+		out[i] = fmt.Sprintf("%q", name)
+	}
+	return out
 }
 
 // lowerCaseDirectoryAccounts runs the directory name migration on SQLite.
