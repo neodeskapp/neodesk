@@ -39,7 +39,7 @@
    },
    "volatile": [
     {
-     "path": "attachments[0].size",
+     "path": "attachments[0].size_bytes",
      "integer": true
     },
     {

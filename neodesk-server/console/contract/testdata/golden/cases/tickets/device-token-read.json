@@ -35,7 +35,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "attachments[0].size"
+    "attachments[0].size_bytes"
    ],
    "body": {
     "kind": "json",
@@ -74,7 +74,7 @@
    },
    "volatile": [
     {
-     "path": "attachments[0].size",
+     "path": "attachments[0].size_bytes",
      "integer": true
     },
     {
