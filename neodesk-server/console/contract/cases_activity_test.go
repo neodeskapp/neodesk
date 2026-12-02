@@ -28,7 +28,7 @@ func init() {
 	session := func(list string) []string {
 		return []string{
 			list + "[*].id", "~" + list + "[*].app_name", "~" + list + "[*].window_title", "~" + list + "[*].category",
-			list + "[*].started_at", list + "[*].ended_at", list + "[*].duration_secs", list + "[*].created_at",
+			"%" + list + "[*].started_at", "%" + list + "[*].ended_at", list + "[*].duration_secs", "%" + list + "[*].created_at",
 		}
 	}
 	// Every session and every summary of a device: how many there are

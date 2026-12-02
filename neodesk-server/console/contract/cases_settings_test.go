@@ -357,7 +357,7 @@ func init() {
 			// A file the editor lists in the checkout that the one image of
 			// A32 removed: a listed file that is missing and cannot be made
 			// answers 404
-			Volatile: []string{"data.content", "data.size", "data.mtime"},
+			Volatile: []string{"data.content", "data.size", "%data.mtime"},
 		},
 		contract.Case{
 			Name: "advanced-write-unknown", Method: "PUT", Path: "/api/settings/advanced/files/no-such-file",

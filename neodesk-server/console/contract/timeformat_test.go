@@ -52,7 +52,9 @@ var timeNames = map[string]bool{
 	"last_login": true, "last_used": true, "last_online": true,
 	"last_heartbeat": true, "first_seen": true, "generated": true,
 	"not_after": true, "not_before": true, "valid_from": true,
-	"valid_until": true, "since_time": true,
+	"valid_until": true, "since_time": true, "lastseen": true,
+	"lastlogin": true, "started": true, "finished": true,
+	"deadline": true, "cert_modified": true, "last_check": true,
 	// Instants named as durations: what these are is a time.
 	"created_ms": true, "updated_ms": true, "until_ms": true,
 	"paused_until_ms": true,
@@ -67,6 +69,8 @@ func isTimeName(name string) bool {
 	case strings.HasSuffix(lower, "_at"), strings.HasSuffix(lower, "_time"), strings.HasSuffix(lower, "_date"):
 		return true
 	case len(name) > 2 && strings.HasSuffix(name, "At") && !strings.HasSuffix(name, "Format"):
+		return true
+	case len(name) > 4 && strings.HasSuffix(name, "Date"):
 		return true
 	}
 	return false
@@ -97,7 +101,7 @@ var timeExceptions = []timeException{
 	{`GET /ws/chat(-operator)?/[^?]*(\?token=[^&]*)?`, "server_time", chatV1},
 	{`GET /ws/remote-viewer/.*`, "ts", "the remote agent's own frame clock, relayed as the agent sent it"},
 	{`POST /api/toolkit/jwt-decode`, "date", "the decoded expiry of any token, years past 9999 too, as JavaScript writes them"},
-	{`GET /api/(nd/)?inventory/.*`, "installed_at", "the install date the device reports for a program, a date alone"},
+	{`(?i:GET /api/(nd/)?inventory/.*)`, "installed_at", "the install date the device reports for a program, a date alone"},
 	{`[A-Z]+ /api/maintenance/windows.*`, "start_time", `a weekly window's wall clock (HH:MM), "" for a window that is not weekly: no instant`},
 }
 
@@ -161,6 +165,9 @@ func markProblem(field string, mark VolatileMark) string {
 	}
 	if timeClass.MatchString(class) && class != isoMillisClass {
 		return fmt.Sprintf("recorded as %q, want %s", class, isoMillisClass)
+	}
+	if class == "" && !mark.Integer && !mark.Elements && !mark.AnyOrder && isTimeName(field) {
+		return "a bare volatile mark, which lets any value pass: record again so the mark has the time's format (null too where it was null)"
 	}
 	if mark.Integer && isTimeName(field) && !strings.HasSuffix(strings.ToLower(field), "_ms") {
 		return "recorded as a number, want 2026-12-02T14:03:05.123Z"
@@ -397,6 +404,10 @@ func TestTimeProblemsFindEveryShape(t *testing.T) {
 		"note":        "2026-12-02 14:03:05 UTC",
 		"installed":   "2026-12-02 14:03",
 		"day_at":      "2026-12-02",
+		"lastSeen":    float64(1764684185000),
+		"started":     float64(1764684185),
+		"deadline":    "2026-12-02 14:03:05",
+		"backupDate":  "2026-12-02T14:03:05Z",
 	}
 	for field, value := range bad {
 		if timeProblem(field, value) == "" {
@@ -428,6 +439,12 @@ func TestTimeProblemsFindEveryShape(t *testing.T) {
 	}
 	if markProblem("error", VolatileMark{Path: "error", Format: "aaaa aaaa, aaaa 9999-99-99A99:99:99.999A"}) != "" {
 		t.Error("a volatile text that names a time inside fails")
+	}
+	if markProblem("banned_at", VolatileMark{Path: "devices[*].banned_at"}) == "" {
+		t.Error("a bare volatile mark at a time passes: the replay takes any value there")
+	}
+	if markProblem("banned_at", VolatileMark{Path: "devices[*].banned_at", Format: isoMillisClass, Nullable: true}) != "" {
+		t.Error("a time in the API's shape that may be null fails")
 	}
 	if markProblem("created_at", VolatileMark{Path: "created_at", Format: isoMillisClass}) != "" {
 		t.Error("a volatile time in the API's shape fails")

@@ -27,23 +27,23 @@ func init() {
 			Name: "setup-field", Method: "POST", Path: "/api/device-fields", As: "admin",
 			Body:     map[string]any{"key": "contract_customer", "label": "Contract customer", "type": "text"},
 			Capture:  map[string]string{"customer": "data.field.id"},
-			Volatile: []string{"data.field.id", "data.field.created_ms", "data.field.updated_ms", "data.field.position"},
+			Volatile: []string{"data.field.id", "%data.field.created_at", "%data.field.updated_at", "data.field.position"},
 		},
 		contract.Case{
 			Name: "setup-restricted", Method: "POST", Path: "/api/device-fields", As: "admin",
 			Body:     map[string]any{"key": "contract_secret", "label": "Contract code", "type": "text", "restricted": true},
 			Capture:  map[string]string{"secret": "data.field.id"},
-			Volatile: []string{"data.field.id", "data.field.created_ms", "data.field.updated_ms", "data.field.position"},
+			Volatile: []string{"data.field.id", "%data.field.created_at", "%data.field.updated_at", "data.field.position"},
 		},
 		contract.Case{
 			Name: "setup-values-18", Method: "PUT", Path: "/api/devices/900100018/fields", As: "admin",
 			Body:     map[string]any{"values": map[string]any{"contract_customer": "Acme Contract", "contract_secret": "zebra-77"}},
-			Volatile: []string{"data.fields[*].id", "data.fields[*].created_ms", "data.fields[*].updated_ms", "data.fields[*].position"},
+			Volatile: []string{"data.fields[*].id", "%data.fields[*].created_at", "%data.fields[*].updated_at", "data.fields[*].position"},
 		},
 		contract.Case{
 			Name: "setup-values-19", Method: "PUT", Path: "/api/devices/900100019/fields", As: "admin",
 			Body:     map[string]any{"values": map[string]any{"contract_customer": "Beta Contract"}},
-			Volatile: []string{"data.fields[*].id", "data.fields[*].created_ms", "data.fields[*].updated_ms", "data.fields[*].position"},
+			Volatile: []string{"data.fields[*].id", "%data.fields[*].created_at", "%data.fields[*].updated_at", "data.fields[*].position"},
 		},
 
 		list("list-with-fields", "sortBy=id&sortOrder=asc"),

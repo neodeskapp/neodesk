@@ -167,6 +167,19 @@ func describeBody(b Body) string {
 // compareJSON walks want and got together and adds what differs to diffs.
 func compareJSON(p path, want, got any, at volatileAt, diffs *[]Diff) {
 	where := "body " + p.String()
+	if at.isValue() && at.nullable() {
+		// A value that may be null is null or fits the format, whichever
+		// of the two the golden kept
+		if _, isString := got.(string); got == nil || isString {
+			for _, mark := range at.marks() {
+				if expected, ok := formatProblem(mark, got); !ok {
+					*diffs = append(*diffs, Diff{Where: where, What: "format of a volatile value", Want: expected + " or null", Got: showAt(p, got)})
+					break
+				}
+			}
+			return
+		}
+	}
 	wantType, gotType := jsonType(want), jsonType(got)
 	if wantType != gotType {
 		gotText := gotType

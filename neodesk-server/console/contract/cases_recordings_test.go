@@ -22,8 +22,8 @@ func init() {
 		c.NoCSRF, c.NoCookies, c.Roles = true, true, signedOut
 		return c
 	}
-	recording := []string{"~data.recording.id", "~data.recording.started_ms", "~data.recording.last_ms",
-		"~data.recording.ended_ms", "~data.recording.session_id", "~data.recording.duration_ms"}
+	recording := []string{"~data.recording.id", "%data.recording.started_at", "%data.recording.last_data_at",
+		"%data.recording.ended_at", "~data.recording.session_id", "~data.recording.duration_ms"}
 	file := "incoming_900100001_20261129090000000_display0_vp9.webm"
 
 	contract.Group("recordings",
@@ -49,8 +49,8 @@ func init() {
 		contract.Case{Name: "get", Path: "/api/recordings/{rec}", Volatile: recording},
 		contract.Case{
 			Name: "list", Path: "/api/recordings", Query: map[string][]string{"device_id": {"900100001"}, "limit": {"1"}},
-			Volatile: []string{"~data.recordings[*].id", "~data.recordings[*].started_ms", "~data.recordings[*].last_ms",
-				"~data.recordings[*].ended_ms", "~data.recordings[*].session_id", "~data.recordings[*].duration_ms", "~data.total"},
+			Volatile: []string{"~data.recordings[*].id", "%data.recordings[*].started_at", "%data.recordings[*].last_data_at",
+				"%data.recordings[*].ended_at", "~data.recordings[*].session_id", "~data.recordings[*].duration_ms", "~data.total"},
 		},
 		contract.Case{Name: "list-bad-date", Path: "/api/recordings", Query: map[string][]string{"from": {"yesterday"}}},
 		contract.Case{Name: "media", Path: "/api/recordings/{rec}/media", VolatileHeaders: []string{"Last-Modified"}},
@@ -60,17 +60,17 @@ func init() {
 		contract.Case{Name: "cleanup", Method: "DELETE", Path: "/api/recordings/{rec}", As: "admin"},
 		contract.Case{Name: "unknown", Path: "/api/recordings/0123456789abcdef0123456789abcdef"},
 
-		contract.Case{Name: "rules", Path: "/api/recordings/rules", Volatile: []string{"~data.rules[*].updated_ms"}},
+		contract.Case{Name: "rules", Path: "/api/recordings/rules", Volatile: []string{"%data.rules[*].updated_at"}},
 		contract.Case{
 			Name: "rule-set", Method: "PUT", Path: "/api/recordings/rules",
 			Body:     map[string]any{"scope": "device", "scope_id": "contract-device", "mode": "always"},
-			Volatile: []string{"~data.rules[*].updated_ms"},
+			Volatile: []string{"%data.rules[*].updated_at"},
 		},
 		contract.Case{Name: "rule-set-bad-mode", Method: "PUT", Path: "/api/recordings/rules", Body: map[string]any{"scope": "device", "scope_id": "contract-device", "mode": "sometimes"}},
 		contract.Case{
 			Name: "rule-delete", Method: "DELETE", Path: "/api/recordings/rules/device",
 			Query:    map[string][]string{"scope_id": {"contract-device"}},
-			Volatile: []string{"~data.rules[*].updated_ms"},
+			Volatile: []string{"%data.rules[*].updated_at"},
 		},
 
 		contract.Case{
@@ -119,7 +119,7 @@ func init() {
 			Body:          map[string]any{"peer_ids": []any{"900100001"}, "ttl_minutes": 5, "record": true},
 			Capture:       map[string]string{"glink": "id"},
 			CaptureSecret: map[string]string{"gtoken": "token"},
-			Volatile:      []string{"~id", "~expires_at", "~token_prefix", "~path"},
+			Volatile:      []string{"~id", "%expires_at", "~token_prefix", "~path"},
 		},
 		contract.Case{Name: "guest-rule", Path: "/api/recordings/guest/rule", Roles: signedOut,
 			Query: map[string][]string{"device_id": {"900100001"}, "guest": {"{secret:gtoken}"}}},

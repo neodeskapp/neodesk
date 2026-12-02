@@ -32,6 +32,10 @@ type VolatileMark struct {
 	// Integer says every number at the path was a whole number in the
 	// recordings. A number there must be whole.
 	Integer bool `json:"integer,omitempty"`
+	// Nullable says a value at the path was null in a recording where
+	// another had a string of Format or Pattern: a value there must be
+	// null or of that format.
+	Nullable bool `json:"nullable,omitempty"`
 	// AnyOrder marks an array whose elements come in no fixed order. Its
 	// value is not volatile: it must hold the same elements, compared
 	// after sorting both sides. Set by hand with the prefix AnyOrder.
@@ -51,7 +55,7 @@ type VolatileMark struct {
 func (m VolatileMark) MarshalJSON() ([]byte, error) {
 	type plain VolatileMark
 	var value any = plain(m)
-	if m.Format == "" && m.Pattern == "" && !m.Integer && !m.AnyOrder && !m.Elements && !m.Optional {
+	if m.Format == "" && m.Pattern == "" && !m.Integer && !m.Nullable && !m.AnyOrder && !m.Elements && !m.Optional {
 		value = m.Path
 	}
 	return marshalPlain(value)
@@ -407,8 +411,9 @@ func wordPattern(classes []string) string {
 }
 
 // deriveMark works out what stays checked at a volatile path from the
-// values the recordings have there: the format when all are strings, whole
-// numbers when all are numbers. bodies are the decoded bodies of every
+// values the recordings have there: the format when all are strings, the
+// format and null when the others are null, whole numbers when all are
+// numbers. bodies are the decoded bodies of every
 // recording of the answer, for every role that got the same status: the
 // more samples, the less a format depends on chance.
 func deriveMark(text string, bodies ...any) VolatileMark {
@@ -425,9 +430,11 @@ func deriveMark(text string, bodies ...any) VolatileMark {
 		return mark
 	}
 	var texts []string
-	integers := 0
+	integers, nulls := 0, 0
 	for _, value := range values {
 		switch v := value.(type) {
+		case nil:
+			nulls++
 		case string:
 			texts = append(texts, v)
 		case json.Number:
@@ -439,6 +446,9 @@ func deriveMark(text string, bodies ...any) VolatileMark {
 	switch {
 	case len(texts) == len(values):
 		mark.Format, mark.Pattern = deriveFormat(texts)
+	case len(texts) > 0 && len(texts)+nulls == len(values):
+		mark.Format, mark.Pattern = deriveFormat(texts)
+		mark.Nullable = mark.Format != "" || mark.Pattern != ""
 	case integers == len(values):
 		mark.Integer = true
 	}

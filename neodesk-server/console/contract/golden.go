@@ -156,18 +156,44 @@ const AnyOrder = "@"
 // either side; where it is there, its value is volatile.
 const Optional = "?"
 
+// Instant starts a path set by hand of an API time that may be null, like
+// a device's last report that no recording has: the mark has the format of
+// an API time and takes null, whatever the recordings held. After Optional
+// it makes a key that may be missing an API time where it is there.
+const Instant = "%"
+
+// asInstant gives a mark the format of an API time that may be null.
+func asInstant(mark VolatileMark) VolatileMark {
+	mark.Format, mark.Pattern, mark.Integer, mark.Nullable = apiTimeClass, "", false, true
+	return mark
+}
+
+// apiTimeClass is the class of an API time, 2026-12-02T14:03:05.123Z.
+const apiTimeClass = "9999-99-99A99:99:99.999A"
+
 // handMarks splits the marks set by hand into their paths and the set of
-// those that are free in format.
+// those that are free in format or API times.
 func handMarks(marks []string) (paths []string, free map[string]bool) {
-	free = map[string]bool{}
+	paths, free, _ = handMarkKinds(marks)
+	return paths, free
+}
+
+// handMarkKinds is handMarks with the set of the paths of API times too.
+func handMarkKinds(marks []string) (paths []string, free, instant map[string]bool) {
+	free, instant = map[string]bool{}, map[string]bool{}
 	for _, mark := range marks {
 		text := strings.TrimPrefix(mark, FreeForm)
 		if text != mark {
 			free[text] = true
+		} else if rest, ok := strings.CutPrefix(mark, Optional+Instant); ok {
+			text = Optional + rest
+			instant[text] = true
+		} else if text = strings.TrimPrefix(mark, Instant); text != mark {
+			instant[text] = true
 		}
 		paths = append(paths, text)
 	}
-	return sortedCopy(paths), free
+	return sortedCopy(paths), free, instant
 }
 
 // build turns a first recording into a golden: roles with the same answer
@@ -214,7 +240,7 @@ func (rec *recording) merge(first *Golden, now time.Time) (golden *Golden, probl
 	}
 	pairs := map[Role]pair{}
 	samples := map[int][]any{}
-	byHand, free := handMarks(rec.Volatile)
+	byHand, free, instant := handMarkKinds(rec.Volatile)
 	roles := sortRoles(roleKeys(rec.Answers))
 	for _, role := range roles {
 		second := rec.Answers[role]
@@ -260,8 +286,13 @@ func (rec *recording) merge(first *Golden, now time.Time) (golden *Golden, probl
 			mark, isSettled := settled[text]
 			if strings.HasPrefix(text, AnyOrder) || strings.HasPrefix(text, Optional) {
 				mark = plainMarks([]string{text})[0]
+				if instant[text] {
+					mark = asInstant(mark)
+				}
 			} else if free[text] {
 				mark = VolatileMark{Path: text}
+			} else if instant[text] {
+				mark = asInstant(VolatileMark{Path: text})
 			} else if !isSettled {
 				key := fmt.Sprintf("%d %s", p.before.Status, text)
 				if _, done := derived[key]; !done {
@@ -463,7 +494,7 @@ func marshalPlain(value any) ([]byte, error) {
 // recording again. A mark that is free in format takes the format off a
 // recorded mark for the same path.
 func withHandMarks(want GoldenAnswer, volatile, volatileHeaders []string) GoldenAnswer {
-	paths, free := handMarks(volatile)
+	paths, free, instant := handMarkKinds(volatile)
 	if len(paths) > 0 {
 		marks := append([]VolatileMark(nil), want.Volatile...)
 		known := map[string]int{}
@@ -473,6 +504,10 @@ func withHandMarks(want GoldenAnswer, volatile, volatileHeaders []string) Golden
 		for _, p := range paths {
 			i, ok := known[p]
 			switch {
+			case instant[p] && !ok:
+				marks = append(marks, asInstant(plainMarks([]string{p})[0]))
+			case instant[p]:
+				marks[i] = asInstant(marks[i])
 			case !ok:
 				marks = append(marks, plainMarks([]string{p})[0])
 			case free[p]:

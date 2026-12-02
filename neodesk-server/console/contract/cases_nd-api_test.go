@@ -176,7 +176,7 @@ func init() {
 		dev(contract.Case{Name: "operator-devices-basic", Path: "/api/nd/operator/devices", Headers: basic}),
 		dev(contract.Case{
 			Name: "operator-devices", Path: "/api/nd/operator/devices", Headers: operator,
-			Volatile: []string{"~devices[*].online", "~devices[*].last_online"},
+			Volatile: []string{"~devices[*].online", "%devices[*].last_online"},
 		}),
 		dev(contract.Case{Name: "operator-devices-with-a-device-token", Path: "/api/nd/operator/devices", Headers: device}),
 		dev(contract.Case{Name: "operator-help-requests", Path: "/api/nd/help-requests", Headers: operator}),
