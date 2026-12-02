@@ -19,7 +19,8 @@
 	import OrgDialog from '#lib/people/OrgDialog.svelte';
 	import { eachLimited } from '#lib/people/users.ts';
 	import { reloadWhileShown } from '#lib/state/live.ts';
-	import { can } from '#lib/state/session.svelte.ts';
+	import { isAdminRole } from '#lib/rules/access.ts';
+	import { can, session } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -238,7 +239,9 @@
 				loadingText={t('organizations.loading_list')}
 				error={loadError}
 				onretry={() => void load()}
-				emptyText={t('organizations.empty_list')}
+				emptyText={isAdminRole(session.user?.role)
+					? t('organizations.empty_list')
+					: t('users.page_orgs_none')}
 			/>
 		</div>
 	</section>

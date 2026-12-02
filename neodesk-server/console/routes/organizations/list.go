@@ -12,9 +12,9 @@ import (
 
 // list answers GET /api/panel/org: the API server's organizations, which
 // the console sees all of, held to the ones the signed-in account may
-// reach, by the API server's own rule (requireOrgMembership): an admin,
-// super admin or global admin every one, any other account those it is
-// a member of (org_users). The rest of the answer goes out as the API
+// reach: a server-level role (admin, super admin, server admin, global
+// admin) every one, any other account those it is a member of
+// (org_users). The rest of the answer goes out as the API
 // server gave it.
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.api.Get(r.Context(), "/org")
@@ -25,7 +25,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	data := resp.Data()
 	user := kit.User(r)
-	if user != nil && (auth.IsSuperAdminRole(user.Role) || user.Role == auth.RoleGlobalAdmin) {
+	if user != nil && auth.IsServerLevel(user.Role) {
 		goapipath.WriteJSON(w, r, resp.Status, data)
 		return
 	}

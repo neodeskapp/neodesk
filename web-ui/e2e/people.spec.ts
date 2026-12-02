@@ -277,6 +277,16 @@ for (const role of ROLES) {
 				can('org.create') ? 1 : 0
 			);
 			const rows = page.locator('.org-table tbody tr[data-index]');
+			// The list holds the organizations the account may reach (#523): every
+			// one for the server-level roles, the memberships of anyone else
+			const listed = (await (await page.request.get('/api/panel/org')).json()) as {
+				organizations: unknown[];
+			};
+			if (!listed.organizations.length) {
+				await expect(page.getByText('Not a member of any organization.')).toBeVisible();
+				await expectNoAxeViolations(page);
+				return;
+			}
 			await expect(rows.first()).toBeVisible();
 			await expect(rows.first().getByRole('button', { name: /Actions for/ })).toHaveCount(
 				can('org.edit') || can('org.delete') ? 1 : 0

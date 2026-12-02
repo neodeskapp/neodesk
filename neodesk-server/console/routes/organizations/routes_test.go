@@ -380,8 +380,8 @@ func TestPeerCredentialsFollowTheDeviceScope(t *testing.T) {
 
 // The console sees every organization, so the list keeps to the ones the
 // signed-in account may reach, as the API server would: an operator its
-// memberships (none after it leaves), an admin and a global admin all of
-// them (#523).
+// memberships (none after it leaves), the server-level roles all of them
+// (#523).
 func TestListKeepsToTheAccountsOrganizations(t *testing.T) {
 	storetest.Each(t, func(t *testing.T, db *store.DB) {
 		db = storetest.Prepare(t, db, storetest.GoServerFirst)
@@ -393,7 +393,7 @@ func TestListKeepsToTheAccountsOrganizations(t *testing.T) {
 		want(t, "the operator's list", w.As("operator").Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
 		exec(t, db, `DELETE FROM org_users WHERE id = 'ou-1'`)
 		want(t, "the operator's list with no membership", w.As("operator").Do("GET", "/api/panel/org", ""), 200, `{"organizations":[]}`)
-		for _, role := range []string{"admin", "global_admin"} {
+		for _, role := range []string{"admin", "super_admin", "server_admin", "global_admin"} {
 			want(t, role+"'s list", w.As(role).Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"},{"id":"o2","name":"Two"}]}`)
 		}
 	})
