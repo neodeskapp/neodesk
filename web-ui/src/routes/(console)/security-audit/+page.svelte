@@ -9,7 +9,8 @@
   (?tab=overview, hardening, vulnerabilities) lead there (lib/redirects.ts).
 
   URL: ?tab=audit|events|forwarding follows the open tab; on the audit log
-  ?q= and ?type= fill the search and the filter and follow them.
+  ?q=, ?type=, ?from= and ?to= fill the search, the filter and the date
+  range and follow them.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -22,7 +23,7 @@
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
-	import AuditLogTab from './AuditLogTab.svelte';
+	import AuditLogTab, { type AuditFilters } from './AuditLogTab.svelte';
 	import EventsTab from './EventsTab.svelte';
 	import ForwardingTab from './ForwardingTab.svelte';
 
@@ -30,8 +31,13 @@
 	const params = untrack(() => page.url.searchParams);
 
 	let tab = $state<AuditTab>(auditTab(params.get('tab')));
-	let q = $state(params.get('q') ?? '');
-	let type = $state(params.get('type') ?? '');
+	const AUDIT_PARAMS = ['q', 'type', 'from', 'to'] as const;
+	let filters = $state.raw<AuditFilters>({
+		q: params.get('q') ?? '',
+		type: params.get('type') ?? '',
+		from: params.get('from') ?? '',
+		to: params.get('to') ?? ''
+	});
 	/** Tabs opened once stay mounted (hidden), so going back does not load again */
 	const opened = new SvelteSet<AuditTab>([untrack(() => tab)]);
 	/** Bumped by Refresh: the open tab mounts again and loads */
@@ -40,10 +46,10 @@
 	function writeUrl() {
 		const url = new URL(location.href);
 		url.searchParams.set('tab', tab);
-		if (tab === 'audit' && q) url.searchParams.set('q', q);
-		else url.searchParams.delete('q');
-		if (tab === 'audit' && type) url.searchParams.set('type', type);
-		else url.searchParams.delete('type');
+		for (const name of AUDIT_PARAMS) {
+			if (tab === 'audit' && filters[name]) url.searchParams.set(name, filters[name]);
+			else url.searchParams.delete(name);
+		}
 		// This page's own address with another tab or search
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		replaceState(url, page.state);
@@ -51,10 +57,7 @@
 
 	function pick(id: string) {
 		tab = auditTab(id);
-		if (tab !== 'audit') {
-			q = '';
-			type = '';
-		}
+		if (tab !== 'audit') filters = { q: '', type: '', from: '', to: '' };
 		opened.add(tab);
 		writeUrl();
 	}
@@ -91,11 +94,9 @@
 							{#if opened.has('audit')}
 								<div hidden={current !== 'audit'}>
 									<AuditLogTab
-										{q}
-										{type}
-										onfilter={(nq, nt) => {
-											q = nq;
-											type = nt;
+										{filters}
+										onfilter={(next) => {
+											filters = next;
 											writeUrl();
 										}}
 									/>

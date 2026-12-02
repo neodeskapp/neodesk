@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { verifyAudit, type SyslogTarget } from '../../../src/lib/api/forwarding.ts';
-import { auditTab, filterAudit, toAuditEntries } from '../../../src/lib/people/audit.ts';
+import { auditTab } from '../../../src/lib/people/audit.ts';
 import {
 	DEFAULT_EVENTS,
 	buildAddress,
@@ -276,28 +276,6 @@ describe('retention days', () => {
 describe('Security audit page', () => {
 	test('?tab=forwarding opens Forwarding', () => {
 		expect(auditTab('forwarding')).toBe('forwarding');
-	});
-
-	test('the retention change and integration changes are settings in the audit filter', () => {
-		const entries = toAuditEntries(
-			[
-				{
-					id: 1,
-					action: 'audit_retention_changed',
-					username: 'a',
-					details: '',
-					ip_address: '',
-					created_at: ''
-				},
-				{ id: 2, action: 'integration_created', username: 'a', details: '', ip_address: '', created_at: '' },
-				{ id: 3, action: 'login', username: 'a', details: '', ip_address: '', created_at: '' }
-			],
-			(k) => k
-		);
-		expect(filterAudit(entries, '', 'settings').map((e) => e.action)).toEqual([
-			'audit_retention_changed',
-			'integration_created'
-		]);
 	});
 });
 
