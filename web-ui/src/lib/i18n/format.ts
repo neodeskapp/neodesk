@@ -8,9 +8,16 @@ import { i18n, t } from './i18n.svelte.ts';
 /* ── Dates ─────────────────────────────────────────────────────────── */
 
 /**
- * API timestamp to Date, or null when there is no real date. SQLite writes
- * "2026-11-08 17:05:28" (UTC, no zone); those are read as UTC. Empty values,
- * 0 and Go's zero time count as no date.
+ * The forms of time text parseDate reads: an API timestamp (RFC 3339 with a
+ * zone, "2026-12-02T14:03:05.123Z") or a date alone ("2026-12-02").
+ */
+const TIME_TEXT = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/i;
+
+/**
+ * API timestamp to Date, or null when there is no real date. The API sends
+ * RFC 3339 with a zone and null for an unset time; text without a zone is
+ * not read, because a browser would take it as local time. A number is
+ * milliseconds, as Date.now() gives them.
  */
 export function parseDate(value: unknown): Date | null {
 	if (value === null || value === undefined || value === '' || value === 0) return null;
@@ -18,9 +25,8 @@ export function parseDate(value: unknown): Date | null {
 	if (value instanceof Date) date = value;
 	else if (typeof value === 'number') date = new Date(value);
 	else {
-		let text = String(value).trim();
-		if (!text) return null;
-		if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(text)) text = text.replace(' ', 'T') + 'Z';
+		const text = String(value).trim();
+		if (!TIME_TEXT.test(text)) return null;
 		date = new Date(text);
 	}
 	if (isNaN(date.getTime()) || date.getUTCFullYear() < 1971) return null;

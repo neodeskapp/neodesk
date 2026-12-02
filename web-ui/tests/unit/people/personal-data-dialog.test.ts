@@ -61,7 +61,7 @@ const held = {
 	id: 'aa11aa11',
 	device_id: '900100001',
 	device_name: 'Front desk',
-	started_ms: 1700000000000,
+	started_at: 1700000000000,
 	reason: 'Case 42',
 	by: 'boss'
 };
@@ -129,7 +129,10 @@ describe('Erase account', () => {
 
 	test('a hold the erasure meets shows the same list', async () => {
 		api.erase.mockRejectedValue(
-			new ApiError('held', 409, { code: 'personal_data_held', data: { success: false, held: [held] } })
+			new ApiError('held', 409, {
+				code: 'personal_data_held',
+				data: { success: false, held: [{ ...held, started_at: '2023-11-14T22:13:20.000Z' }] }
+			})
 		);
 		open('erase');
 		await typePassword();

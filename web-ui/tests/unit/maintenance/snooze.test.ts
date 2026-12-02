@@ -18,12 +18,12 @@ describe('pause a rule until a time', () => {
 describe('rules off for more than 30 days', () => {
 	const now = new Date('2026-11-30T12:00:00Z');
 	test('a rule off since October gets the hint, one off since last week not', () => {
-		expect(longOff({ enabled: false, updated_at: '2026-10-20 08:00:00' }, now)).toBe(true);
+		expect(longOff({ enabled: false, updated_at: '2026-10-20T08:00:00.000Z' }, now)).toBe(true);
 		expect(longOff({ enabled: false, updated_at: '2026-11-25T08:00:00.000Z' }, now)).toBe(false);
 	});
 	test('a rule that is on, or only paused, gets none', () => {
-		expect(longOff({ enabled: true, updated_at: '2026-01-01 08:00:00' }, now)).toBe(false);
-		expect(longOff({ enabled: false, updated_at: '2026-01-01 08:00:00', paused_until_ms: 1 }, now)).toBe(
+		expect(longOff({ enabled: true, updated_at: '2026-01-01T08:00:00.000Z' }, now)).toBe(false);
+		expect(longOff({ enabled: false, updated_at: '2026-01-01T08:00:00.000Z', pause_ends_at: 1 }, now)).toBe(
 			false
 		);
 	});

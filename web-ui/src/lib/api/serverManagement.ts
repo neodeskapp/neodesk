@@ -8,7 +8,7 @@
  */
 
 import * as v from 'valibot';
-import { api } from './client.ts';
+import { api, TimeMsOr0 } from './client.ts';
 
 /* Fields that are always there in the output, whatever the server leaves out */
 const Str = v.pipe(
@@ -57,7 +57,7 @@ export function getServerInfo(signal?: AbortSignal) {
 	return api(ServerInfo, '/api/server-management/info', { signal });
 }
 
-const Sample = v.looseObject({ ts: v.number(), cpu: Num, mem: Num });
+const Sample = v.looseObject({ at: TimeMsOr0, cpu: Num, mem: Num });
 export type Sample = v.InferOutput<typeof Sample>;
 
 const Disk = v.looseObject({ mount: Str, fs: Str, size: Num, total: Num, used: Num });

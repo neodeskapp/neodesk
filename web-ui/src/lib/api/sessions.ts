@@ -6,12 +6,7 @@
  */
 
 import * as v from 'valibot';
-import { api, wrapped, NumLike, Ok, Text } from './client.ts';
-
-const Millis = v.pipe(
-	v.optional(v.nullable(NumLike), 0),
-	v.transform((n) => n ?? 0)
-);
+import { api, wrapped, Ok, Text, TimeMsOr0 } from './client.ts';
 
 export const SignedInDevice = v.looseObject({
 	id: v.string(),
@@ -20,8 +15,8 @@ export const SignedInDevice = v.looseObject({
 	system: Text,
 	ipAddress: Text,
 	userAgent: Text,
-	createdAt: Millis,
-	lastActivityAt: Millis
+	createdAt: TimeMsOr0,
+	lastActivityAt: TimeMsOr0
 });
 export type SignedInDevice = v.InferOutput<typeof SignedInDevice>;
 

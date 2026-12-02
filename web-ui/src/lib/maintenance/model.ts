@@ -64,23 +64,23 @@ function sameDay(a: number, b: number): boolean {
  * the same day) before it, "Over" when no run is left.
  */
 export function runText(
-	w: Pick<MaintenanceWindow, 'state' | 'run_start_ms' | 'run_end_ms' | 'grace_min'>,
+	w: Pick<MaintenanceWindow, 'state' | 'run_starts_at' | 'run_ends_at' | 'grace_min'>,
 	t: T,
 	now = Date.now(),
 	fmt: Fmt = fmtTime
 ): string {
 	switch (w.state) {
 		case 'running':
-			if (!w.run_end_ms) return t('maintenance.run_open');
-			return t('maintenance.run_until', { time: fmt(w.run_end_ms, sameDay(now, w.run_end_ms)) });
+			if (!w.run_ends_at) return t('maintenance.run_open');
+			return t('maintenance.run_until', { time: fmt(w.run_ends_at, sameDay(now, w.run_ends_at)) });
 		case 'grace': {
-			const end = w.run_end_ms + w.grace_min * 60_000;
+			const end = w.run_ends_at + w.grace_min * 60_000;
 			return t('maintenance.run_grace_until', { time: fmt(end, sameDay(now, end)) });
 		}
 		case 'upcoming':
 			return t('maintenance.run_from_to', {
-				start: fmt(w.run_start_ms),
-				end: fmt(w.run_end_ms, sameDay(w.run_start_ms, w.run_end_ms))
+				start: fmt(w.run_starts_at),
+				end: fmt(w.run_ends_at, sameDay(w.run_starts_at, w.run_ends_at))
 			});
 		default:
 			return t('maintenance.run_over');
@@ -166,7 +166,7 @@ export function listed(windows: readonly MaintenanceWindow[]): MaintenanceWindow
 		.slice()
 		.sort(
 			(a, b) =>
-				rank[a.state] - rank[b.state] || (a.state === 'upcoming' ? a.run_start_ms - b.run_start_ms : 0)
+				rank[a.state] - rank[b.state] || (a.state === 'upcoming' ? a.run_starts_at - b.run_starts_at : 0)
 		);
 }
 
@@ -175,9 +175,11 @@ export function canEnd(w: Pick<MaintenanceWindow, 'state' | 'can_edit'>): boolea
 	return w.can_edit && w.state === 'running';
 }
 
-export function canExtend(w: Pick<MaintenanceWindow, 'state' | 'can_edit' | 'schedule' | 'end_ms'>): boolean {
+export function canExtend(
+	w: Pick<MaintenanceWindow, 'state' | 'can_edit' | 'schedule' | 'ends_at'>
+): boolean {
 	if (!w.can_edit || (w.state !== 'running' && w.state !== 'grace')) return false;
-	return !(w.schedule === 'once' && w.end_ms === 0);
+	return !(w.schedule === 'once' && w.ends_at === 0);
 }
 
 /* ── Time zones ── */
@@ -290,8 +292,8 @@ export function windowValues(
 		note: w?.note ?? '',
 		kind,
 		minutes: 60,
-		start: zonedLocal(w?.schedule === 'once' && w.start_ms ? w.start_ms : nextHour, zone),
-		end: zonedLocal(w?.schedule === 'once' && w.end_ms ? w.end_ms : nextHour + 2 * hour, zone),
+		start: zonedLocal(w?.schedule === 'once' && w.starts_at ? w.starts_at : nextHour, zone),
+		end: zonedLocal(w?.schedule === 'once' && w.ends_at ? w.ends_at : nextHour + 2 * hour, zone),
 		days: w?.schedule === 'weekly' ? [...(w.days ?? [])] : ['sat'],
 		start_time: w?.schedule === 'weekly' && w.start_time ? w.start_time : '22:00',
 		duration_min: w && w.schedule !== 'once' && w.duration_min ? w.duration_min : 120,
@@ -356,7 +358,11 @@ export function windowBody(v: WindowValues, opts: { serverZone: string; keepTime
 			if (end === null) return fail('end', 'required');
 			if (end <= start) return fail('end', 'order');
 			if (end - start > MAX_ONCE_MS) return fail('end', 'range');
-			Object.assign(body, { schedule: 'once', start_ms: start, end_ms: end });
+			Object.assign(body, {
+				schedule: 'once',
+				starts_at: new Date(start).toISOString(),
+				ends_at: new Date(end).toISOString()
+			});
 			break;
 		}
 		case 'weekly':
@@ -389,7 +395,7 @@ export function heldFor(id: string, held: HeldDevices | null): HeldDevice | null
 
 /** The tooltip of the icon and the banner on the device: which window holds its alerts, until when */
 export function heldText(h: HeldDevice, t: T, now = Date.now(), fmt: Fmt = fmtTime): string {
-	const time = fmt(h.until_ms, sameDay(now, h.until_ms));
+	const time = fmt(h.ends_at, sameDay(now, h.ends_at));
 	return h.grace
 		? t('maintenance.held_grace', { name: h.window_name, time })
 		: t('maintenance.held_until', { name: h.window_name, time });

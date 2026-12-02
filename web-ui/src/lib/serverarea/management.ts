@@ -81,7 +81,7 @@ export function diskShare(d: { size?: number | null; total?: number | null; used
  * Only the samples taken without a break up to now: older ones belong to
  * an earlier visit and would make the time axis lie. At most the last 60.
  */
-export function recentRun<T extends Pick<Sample, 'ts'>>(
+export function recentRun<T extends Pick<Sample, 'at'>>(
 	history: readonly T[],
 	gapMs = 10_000,
 	max = 60
@@ -91,7 +91,7 @@ export function recentRun<T extends Pick<Sample, 'ts'>>(
 		const s = history[i];
 		if (!s) continue;
 		const newest = out[0];
-		if (newest && newest.ts - s.ts > gapMs) break;
+		if (newest && newest.at - s.at > gapMs) break;
 		out.unshift(s);
 	}
 	return out.slice(-max);
@@ -115,10 +115,10 @@ export function historyChart(history: readonly Sample[]): HistoryChart | null {
 	const cpu = run.map((s) => Math.round(Number(s.cpu) || 0));
 	const mem = run.map((s) => Math.round(Number(s.mem) || 0));
 	const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-	const first = run[0]?.ts ?? 0;
-	const last = run[run.length - 1]?.ts ?? 0;
+	const first = run[0]?.at ?? 0;
+	const last = run[run.length - 1]?.at ?? 0;
 	return {
-		times: run.map((s) => s.ts),
+		times: run.map((s) => s.at),
 		cpu,
 		mem,
 		spanSeconds: Math.max(1, Math.round((last - first) / 1000)),

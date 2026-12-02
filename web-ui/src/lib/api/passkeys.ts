@@ -6,7 +6,7 @@
  */
 
 import * as v from 'valibot';
-import { api, Ok } from './client';
+import { api, Ok, TimeMsOr0 } from './client';
 import { SignInResult } from './signin';
 
 /** Whether this page can use passkeys at all: a browser with WebAuthn, on a secure page */
@@ -153,8 +153,8 @@ export const Passkey = v.looseObject({
 	rp_id: v.string(),
 	passwordless: v.boolean(),
 	synced: v.boolean(),
-	created_at: v.number(),
-	last_used_at: v.optional(v.number(), 0)
+	created_at: TimeMsOr0,
+	last_used_at: TimeMsOr0
 });
 export type Passkey = v.InferOutput<typeof Passkey>;
 

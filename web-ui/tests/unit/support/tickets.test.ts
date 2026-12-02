@@ -240,8 +240,8 @@ describe('overdue and counts', () => {
 	});
 
 	test('tickets older than a week show a date', () => {
-		expect(createdIsOld('2026-11-01 10:00:00', NOW)).toBe(true);
-		expect(createdIsOld('2026-11-08 10:00:00', NOW)).toBe(false);
+		expect(createdIsOld('2026-11-01T10:00:00Z', NOW)).toBe(true);
+		expect(createdIsOld('2026-11-08T10:00:00Z', NOW)).toBe(false);
 		expect(createdIsOld('', NOW)).toBe(false);
 	});
 });

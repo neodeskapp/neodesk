@@ -24,8 +24,8 @@
 		tone={deliveryTone(delivery.status)}
 		label={deliveryStatusLabel(delivery.status)}
 	/>{/snippet}
-{#snippet whenValue()}<Time value={delivery.updated_ms || delivery.created_ms} />{/snippet}
-{#snippet nextValue()}<Time value={delivery.next_ms} />{/snippet}
+{#snippet whenValue()}<Time value={delivery.updated_at || delivery.created_at} />{/snippet}
+{#snippet nextValue()}<Time value={delivery.next_attempt_at} />{/snippet}
 
 <Facts
 	label={tf('webhooks.delivery', 'Delivery')}
@@ -42,7 +42,7 @@
 			empty: tf('webhooks.delivery_no_answer', 'No answer')
 		},
 		{ label: tf('webhooks.delivery_when', 'Last attempt'), value: whenValue },
-		...(delivery.status === 'pending' && delivery.next_ms
+		...(delivery.status === 'pending' && delivery.next_attempt_at
 			? [{ label: tf('webhooks.delivery_next', 'Next attempt'), value: nextValue }]
 			: []),
 		{

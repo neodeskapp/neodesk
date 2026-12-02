@@ -58,13 +58,14 @@ describe('names and systems', () => {
 });
 
 describe('updated', () => {
-	test('the collection time, else the last time seen, in each form the server sends', () => {
+	test('the collection time, else the last time seen, as RFC 3339 with a zone', () => {
 		const at = (o: Record<string, unknown>) => updatedAt(row(o))?.toISOString() ?? null;
-		expect(at({ last_seen: '2026-11-21 10:00:00' })).toBe('2026-11-21T10:00:00.000Z');
+		// the API writes no time without a zone, and such text is no time
+		expect(at({ last_seen: '2026-11-21 10:00:00' })).toBeNull();
 		expect(at({ last_seen: '2026-11-21T10:00:00Z' })).toBe('2026-11-21T10:00:00.000Z');
 		expect(at({ last_seen: '2026-11-21T10:00:00.123456Z' })).toBe('2026-11-21T10:00:00.123Z');
 		expect(at({ last_seen: '2026-11-21T11:00:00+01:00' })).toBe('2026-11-21T10:00:00.000Z');
-		expect(at({ collected_at: '2026-11-21T09:00:00.000Z', last_seen: '2026-11-21 10:00:00' })).toBe(
+		expect(at({ collected_at: '2026-11-21T09:00:00.000Z', last_seen: '2026-11-21T10:00:00.000Z' })).toBe(
 			'2026-11-21T09:00:00.000Z'
 		);
 		expect(at({})).toBeNull();

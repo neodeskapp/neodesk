@@ -46,8 +46,8 @@ const base = {
 	disabled_reason: '',
 	notice: '',
 	failures: 0,
-	last_success_ms: 0,
-	last_failure_ms: 0
+	last_success_at: null,
+	last_failure_at: null
 };
 const hook = {
 	...base,

@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request, wrapped } from './client.ts';
+import { api, request, TimeMs, TimeMsOr0, wrapped } from './client.ts';
 import { listIn, Str, Bool } from './lists.ts';
 
 const enc = encodeURIComponent;
@@ -69,7 +69,7 @@ export const AlertRule = v.looseObject({
 	/** The rule's last change; a rule off longer than 30 days gets a hint */
 	updated_at: v.optional(Str),
 	/** Set while the rule is paused: when the pause ends, and who paused it */
-	paused_until_ms: v.optional(Num),
+	pause_ends_at: v.optional(TimeMs),
 	paused_by: v.optional(Str),
 	/** How many devices the rule is muted for; absent or null for none */
 	muted_devices: v.optional(Num),
@@ -119,7 +119,7 @@ export async function deleteRule(id: string): Promise<void> {
 
 /** The end of a pause or mute, as the server takes it */
 export interface SnoozeEnd {
-	until_ms: number;
+	ends_at: string;
 }
 
 /** Pauses the rule until then; a paused rule gets the new end */
@@ -153,9 +153,9 @@ export const Snooze = v.looseObject({
 	rule_id: Id,
 	/** '' when the whole rule is paused, else the device it is muted for */
 	device_id: Str,
-	until_ms: Num,
+	ends_at: TimeMsOr0,
 	created_by: Str,
-	created_ms: Num,
+	created_at: TimeMsOr0,
 	rule_name: Str
 });
 export type Snooze = v.InferOutput<typeof Snooze>;

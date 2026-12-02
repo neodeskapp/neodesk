@@ -79,7 +79,7 @@ export const SamlTest = v.nullable(
 	v.looseObject({
 		ok: v.boolean(),
 		error: v.optional(v.string(), ''),
-		at: v.number(),
+		at: v.nullable(v.string()),
 		identity: v.optional(
 			v.nullable(
 				v.looseObject({

@@ -145,9 +145,9 @@ describe('values', () => {
 		expect(thisMonth(new Date(2026, 0, 5))).toBe('2026-01');
 	});
 	test('an end on the start day', () => {
-		expect(sameDay('2026-11-07T10:00:00', '2026-11-07T12:00:00')).toBe(true);
-		expect(sameDay('2026-11-07T10:00:00', '2026-11-09T09:00:00')).toBe(false);
-		expect(sameDay('2026-11-07T10:00:00', '')).toBe(false);
+		expect(sameDay('2026-11-07T10:00:00Z', '2026-11-07T12:00:00Z')).toBe(true);
+		expect(sameDay('2026-11-07T10:00:00Z', '2026-11-09T09:00:00Z')).toBe(false);
+		expect(sameDay('2026-11-07T10:00:00Z', '')).toBe(false);
 	});
 });
 

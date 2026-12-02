@@ -128,7 +128,7 @@ describe('Time', () => {
 
 	test('recent: relative text, the full date in the title and for screen readers', () => {
 		vi.useFakeTimers({ now: NOW });
-		const { container } = render(Time, { value: '2026-11-08 12:00:00' });
+		const { container } = render(Time, { value: '2026-11-08T12:00:00Z' });
 		const time = container.querySelector('time')!;
 		expect(time).toHaveAttribute('datetime', '2026-11-08T12:00:00.000Z');
 		expect(time.firstChild?.textContent).toBe('3 hours ago');
@@ -138,7 +138,7 @@ describe('Time', () => {
 	});
 	test('relative={false} shows the date itself without a repeat for screen readers', () => {
 		vi.useFakeTimers({ now: NOW });
-		const { container } = render(Time, { value: '2026-11-08 12:00:00', relative: false });
+		const { container } = render(Time, { value: '2026-11-08T12:00:00Z', relative: false });
 		const time = container.querySelector('time')!;
 		expect(time.textContent).toBe(time.getAttribute('title'));
 		expect(time.textContent).toMatch(/2026/);
@@ -147,7 +147,7 @@ describe('Time', () => {
 	test('format changes the shown date', () => {
 		vi.useFakeTimers({ now: NOW });
 		const { container } = render(Time, {
-			value: '2026-11-08 12:00:00',
+			value: '2026-11-08T12:00:00Z',
 			relative: false,
 			format: { hour: undefined, minute: undefined }
 		});

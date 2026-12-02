@@ -1,7 +1,7 @@
 /** /api/console/*: what the console needs before it can render (routes/console.routes.js) */
 
 import * as v from 'valibot';
-import { api, request } from './client';
+import { api, request, TimeMsOr0 } from './client';
 
 export const NavPage = v.object({
 	page: v.string(),
@@ -107,10 +107,10 @@ export const Bootstrap = v.object({
 			v.object({
 				adminUsername: v.string(),
 				reason: v.string(),
-				startedAt: v.number(),
-				expiresAt: v.number(),
+				startedAt: TimeMsOr0,
+				expiresAt: TimeMsOr0,
 				canExtend: v.boolean(),
-				serverNow: v.number(),
+				serverNow: TimeMsOr0,
 				/** The admin's first and last name, else the username (older servers send none) */
 				adminDisplayName: v.optional(v.string())
 			})

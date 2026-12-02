@@ -7,7 +7,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request, wrapped, BoolLike, Text, NumLike } from '#lib/api/client.ts';
+import { api, request, wrapped, BoolLike, Text, NumLike, TimeMs } from '#lib/api/client.ts';
 import type { Bootstrap } from '#lib/api/console.ts';
 
 /* ── Notifications: GET /api/nd/notifications, POST .../:id/read, POST .../read-all ── */
@@ -127,12 +127,12 @@ const OptionalNum = v.optional(v.nullable(NumLike));
 export const SessionInfo = v.looseObject({
 	session: v.optional(
 		v.looseObject({
-			lastActivityAt: OptionalNum,
+			lastActivityAt: TimeMs,
 			idleTimeoutMs: OptionalNum,
 			maxAgeMs: OptionalNum,
 			warnBeforeMs: OptionalNum,
-			absoluteExpiresAt: OptionalNum,
-			serverNow: OptionalNum
+			absoluteExpiresAt: TimeMs,
+			serverNow: TimeMs
 		})
 	)
 });

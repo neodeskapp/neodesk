@@ -156,12 +156,12 @@
 	/>{/snippet}
 
 {#snippet successCell(x: Target)}<Time
-		value={x.last_success_ms}
+		value={x.last_success_at}
 		empty={tf('webhooks.never', 'Never')}
 	/>{/snippet}
 
 {#snippet failureCell(x: Target)}<Time
-		value={x.last_failure_ms}
+		value={x.last_failure_at}
 		empty={tf('webhooks.never', 'Never')}
 	/>{/snippet}
 

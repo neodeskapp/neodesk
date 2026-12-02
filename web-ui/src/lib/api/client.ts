@@ -13,6 +13,7 @@
  */
 
 import * as v from 'valibot';
+import { parseDate } from '#lib/i18n/format.ts';
 import { tf } from '#lib/i18n/i18n.svelte.ts';
 
 export class ApiError extends Error {
@@ -279,6 +280,22 @@ export function wrapped<S extends v.GenericSchema>(inner: S): v.GenericSchema<un
 		v.transform((o) => o.data as v.InferOutput<S>)
 	);
 }
+
+/**
+ * An API timestamp (RFC 3339 UTC, "2026-12-02T14:03:05.123Z", or null) as
+ * milliseconds since 1970, null when unset, for code that does arithmetic
+ * with it.
+ */
+export const TimeMs = v.pipe(
+	v.optional(v.nullable(v.string()), null),
+	v.transform((s) => parseDate(s)?.getTime() ?? null)
+);
+
+/** TimeMs with 0 for an unset time */
+export const TimeMsOr0 = v.pipe(
+	TimeMs,
+	v.transform((n) => n ?? 0)
+);
 
 /** A value the server writes as a number or a numeric string */
 export const NumLike = v.pipe(

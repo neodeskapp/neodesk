@@ -67,18 +67,18 @@ describe('server states', () => {
 });
 
 describe('history chart', () => {
-	const at = (s: number, cpu = 10, mem = 20) => ({ ts: s * 1000, cpu, mem });
+	const at = (s: number, cpu = 10, mem = 20) => ({ at: s * 1000, cpu, mem });
 
 	test('only the samples without a break up to now', () => {
 		const run = recentRun([at(0), at(2), at(40), at(42), at(44)]);
-		expect(run.map((s) => s.ts / 1000)).toEqual([40, 42, 44]);
+		expect(run.map((s) => s.at / 1000)).toEqual([40, 42, 44]);
 	});
 
 	test('at most the last 60 samples', () => {
 		const list = Array.from({ length: 90 }, (_, i) => at(i * 2));
 		const run = recentRun(list);
 		expect(run).toHaveLength(60);
-		expect(run[0]?.ts).toBe(30 * 2000);
+		expect(run[0]?.at).toBe(30 * 2000);
 	});
 
 	test('no chart until there are two samples; averages and peaks over the run', () => {

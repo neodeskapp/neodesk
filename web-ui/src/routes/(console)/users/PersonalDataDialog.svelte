@@ -216,7 +216,7 @@
 			{#each held as h (h.id)}
 				<li>
 					<span class="pd-held-device">{h.device_name || h.device_id}</span>
-					<span class="pd-held-when"><Time value={h.started_ms} relative={false} /></span>
+					<span class="pd-held-when"><Time value={h.started_at} relative={false} /></span>
 					<span class="pd-held-reason"
 						>{h.reason
 							? t('personal_data.held_reason', { reason: h.reason, by: h.by || '?' })

@@ -8,7 +8,7 @@
  */
 
 import * as v from 'valibot';
-import { api, request } from './client.ts';
+import { api, request, Text } from './client.ts';
 
 const enc = encodeURIComponent;
 
@@ -18,7 +18,7 @@ export const PasswordPolicy = v.looseObject({
 	generate: v.optional(v.boolean(), false),
 	rotate_days: v.optional(v.number(), 0),
 	rotate_after_session: v.optional(v.boolean(), false),
-	updated_at: v.optional(v.string(), ''),
+	updated_at: Text,
 	updated_by: v.optional(v.string(), '')
 });
 export type PasswordPolicy = v.InferOutput<typeof PasswordPolicy>;
@@ -34,10 +34,10 @@ export const DevicePasswordStatus = v.looseObject({
 	state_reason: v.optional(v.string(), ''),
 	source: v.optional(v.string(), ''),
 	reason: v.optional(v.string(), ''),
-	set_at: v.optional(v.string(), ''),
+	set_at: Text,
 	set_by: v.optional(v.string(), ''),
-	applied_at: v.optional(v.string(), ''),
-	changed_at: v.optional(v.string(), ''),
+	applied_at: Text,
+	changed_at: Text,
 	/** capable, needs_update (an older NeoDesk) or stock (a RustDesk client) */
 	client: v.optional(v.string(), ''),
 	policy: v.optional(v.nullable(PasswordPolicy), null),
