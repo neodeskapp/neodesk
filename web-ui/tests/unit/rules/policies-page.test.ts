@@ -381,7 +381,7 @@ describe('policies page', () => {
 		expect(within(update).queryByText(/aren't applied by any app/)).toBeNull();
 		expect(
 			within(update).getByText(
-				/^Only NeoDesk Desktop applies policies\.auto_update and policies\.update_channel, and only when/
+				/^Only NeoDesk Desktop applies policies\.auto_update and policies\.update_channel\.$/
 			)
 		).toBeInTheDocument();
 	});
