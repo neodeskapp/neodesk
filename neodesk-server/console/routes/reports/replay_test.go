@@ -452,16 +452,24 @@ func heldAndQuiet(answer string) string {
 			end = closingBracket(rest, plain+len(`"recent_alerts":`))
 			counts = `,"held_alerts":0,"quiet_alerts":0`
 		}
-		if end < 0 || end+1 >= len(rest) || rest[end] != ']' || rest[end+1] != '}' {
+		if end < 0 {
 			break
 		}
 		out.WriteString(rest[:end+1])
-		out.WriteString(counts)
+		if end+1 < len(rest) && rest[end+1] == '}' {
+			out.WriteString(counts)
+		}
 		rest = rest[end+1:]
 	}
 	out.WriteString(rest)
-	return out.String()
+	answer = out.String()
+	// A payload PostgreSQL keeps as jsonb, whose keys go by length, then
+	// by their bytes
+	return jsonbCounts.ReplaceAllString(answer, `"payload":{"held_alerts":0,"total_rules":$1,"active_rules":$2,"quiet_alerts":0,"total_alerts":$3,"recent_alerts"`)
 }
+
+// jsonbCounts is the start of an alert report's payload kept as jsonb.
+var jsonbCounts = regexp.MustCompile(`"payload":\{"total_rules":(\d+),"active_rules":(\d+),"total_alerts":(\d+),"recent_alerts"`)
 
 // closingBracket is the index of the "]" that closes the JSON list that
 // starts at open, or -1.
