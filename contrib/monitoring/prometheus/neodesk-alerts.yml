@@ -144,15 +144,15 @@ groups:
           process_resident_memory_bytes{job=~"neodesk.*"}
             > 1.5 * (process_resident_memory_bytes{job=~"neodesk.*"} offset 6h)
           and
-          process_resident_memory_bytes{job=~"neodesk.*"} > 1073741824
+          process_resident_memory_bytes{job=~"neodesk.*"} > 1000000000
         for: 30m
         labels:
           severity: warning
         annotations:
           summary: "NeoDesk memory keeps growing on {{ $labels.instance }}"
           description: >-
-            {{ $labels.instance }} uses {{ $value | humanize1024 }}B of RAM, more
-            than 1 GiB and over 50% more than 6 hours ago. If it keeps growing
+            {{ $labels.instance }} uses {{ $value | humanize }}B of RAM, more
+            than 1 GB and over 50% more than 6 hours ago. If it keeps growing
             without more devices or sessions, report it with the runtime
             dashboard attached.
 

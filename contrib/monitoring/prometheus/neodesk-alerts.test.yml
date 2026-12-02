@@ -158,7 +158,7 @@ tests:
               description: "The bandwidth limit slowed relay sessions on relay-fra:21130 2 times per second for the last 10 minutes. Raise the limit, add a relay node, or check for a single session using the whole line."
 
   # RSS doubles to 2 GB within 6 hours: fires. Tripling from 100 MB to
-  # 300 MB stays under 1 GiB: does not.
+  # 300 MB stays under 1 GB: does not.
   - interval: 1m
     input_series:
       - series: 'process_resident_memory_bytes{job="neodesk-server", instance="neodesk:21121"}'
@@ -178,7 +178,7 @@ tests:
               instance: neodesk:21121
             exp_annotations:
               summary: "NeoDesk memory keeps growing on neodesk:21121"
-              description: "neodesk:21121 uses 1.863GiB of RAM, more than 1 GiB and over 50% more than 6 hours ago. If it keeps growing without more devices or sessions, report it with the runtime dashboard attached."
+              description: "neodesk:21121 uses 2GB of RAM, more than 1 GB and over 50% more than 6 hours ago. If it keeps growing without more devices or sessions, report it with the runtime dashboard attached."
 
   # Jobs that keep failing fire after 30 minutes, one alert per job. A job
   # that recovers does not fire.

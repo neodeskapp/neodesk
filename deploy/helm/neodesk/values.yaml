@@ -256,7 +256,7 @@ metrics:
     # hours reaches that within 4 hours. Needs metrics.runtime.
     memoryGrowth:
       ratio: 0.5
-      minBytes: 1073741824
+      minBytes: 1000000000
       limitBytes: 0
       for: 30m
     # NeoDeskJobFailing: the last run of a background job failed.

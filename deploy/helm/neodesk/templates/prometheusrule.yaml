@@ -101,7 +101,7 @@ spec:
             severity: warning
           annotations:
             summary: "NeoDesk memory on {{ "{{ $labels.instance }}" }} keeps growing"
-            description: "{{ "{{ $labels.instance }}" }} uses {{ "{{ $value | humanize1024 }}" }}B of memory, {{ mulf $mem.ratio 100 }}% more than 6 hours before{{ if $mem.limitBytes }}, or at this rate it reaches {{ int64 $mem.limitBytes }} bytes within 4 hours{{ end }}."
+            description: "{{ "{{ $labels.instance }}" }} uses {{ "{{ $value | humanize }}" }}B of memory, {{ mulf $mem.ratio 100 }}% more than 6 hours before{{ if $mem.limitBytes }}, or at this rate it reaches {{ int64 $mem.limitBytes }} bytes within 4 hours{{ end }}."
         - alert: NeoDeskJobFailing
           expr: |
             neodesk_job_last_run_success{ {{- $s -}} } == 0
