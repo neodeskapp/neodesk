@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -215,5 +217,53 @@ func TestOwnAddressBookThroughTheEntryAPI(t *testing.T) {
 	}
 	if data, _ := database.GetAddressBook("ab_out", "legacy"); strings.Contains(data, "X1") {
 		t.Errorf("another account's write landed: %s", data)
+	}
+}
+
+// A device's system information with RustDesk's preset address book
+// options puts it into the named shared book only while the book lets
+// devices add themselves; otherwise the preset is ignored (#487).
+func TestSysinfoPresetJoinsOnlyBooksThatTakeDevices(t *testing.T) {
+	srv, database, guid := sharedABFixture(t)
+	if err := database.UpsertPeer(&db.Peer{ID: "JOINER01", UUID: "machine-j", Hostname: "till"}); err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	sysinfo := func() string {
+		calls++
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/api/sysinfo", strings.NewReader(`{"id":"JOINER01","uuid":"machine-j","hostname":"till",`+
+			`"preset-address-book-name":"team","preset-address-book-tag":"Tills","preset-address-book-alias":"Till 1","preset-address-book-password":"till-pw"}`))
+		req.RemoteAddr = fmt.Sprintf("198.51.100.%d:1234", calls)
+		srv.handleClientSysinfo(rec, req)
+		return rec.Body.String()
+	}
+	entries := func() []map[string]any {
+		b, err := database.GetSharedAddressBook(guid)
+		if err != nil || b == nil {
+			t.Fatal(err)
+		}
+		return addressbooks.Parse(b.Data).Peers()
+	}
+
+	if got := sysinfo(); got != "SYSINFO_UPDATED" {
+		t.Fatalf("sysinfo: %q", got)
+	}
+	if e := entries(); len(e) != 0 {
+		t.Fatalf("a book that doesn't take devices got %+v", e)
+	}
+	if err := database.SetSharedAddressBookSelfJoin(guid, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := sysinfo(); got != "SYSINFO_UPDATED" {
+		t.Fatalf("sysinfo: %q", got)
+	}
+	e := entries()
+	if len(e) != 1 || e[0]["id"] != "JOINER01" || e[0]["alias"] != "Till 1" || e[0][addressbooks.SealedKey] == nil {
+		t.Fatalf("entries after the preset: %+v", e)
+	}
+	got := abListAs(t, srv, "ab_owner", auth.RoleOperator, "/api/ab/peers?ab="+guid)
+	if got.Total != 1 || got.Data[0]["password"] != "till-pw" {
+		t.Errorf("the owner reads %+v, want the preset password", got)
 	}
 }

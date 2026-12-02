@@ -10,6 +10,10 @@
 // server-level roles see, change and delete every book, and give books
 // whose owner was deleted a new one.
 //
+// A book takes devices that add themselves with RustDesk's preset address
+// book options only while "Devices may add themselves" (self_join) is on;
+// it is off for a new book, and those who manage the book turn it on.
+//
 // Members are picked from the accounts the editor may see: every account
 // for the server-level roles, else the accounts of its organizations, or
 // the accounts of no organization when it belongs to none.
@@ -139,6 +143,7 @@ type bookJSON struct {
 	Entries   int          `json:"entries"`
 	Members   []memberJSON `json:"members"`
 	Rule      int          `json:"rule"`
+	SelfJoin  bool         `json:"self_join"`
 	Manage    bool         `json:"manage"`
 	Remove    bool         `json:"remove"`
 	CreatedAt time.Time    `json:"created_at"`
@@ -167,7 +172,7 @@ func (n *names) of(id int64) string {
 
 func (h *handlers) answer(book *db.SharedAddressBook, m may, nm *names) (bookJSON, error) {
 	out := bookJSON{GUID: book.GUID, Name: book.Name, Note: book.Note, Members: []memberJSON{},
-		Entries: len(abook.Parse(book.Data).Peers()), Rule: m.rule, Manage: m.manage, Remove: m.remove,
+		Entries: len(abook.Parse(book.Data).Peers()), Rule: m.rule, SelfJoin: book.SelfJoin, Manage: m.manage, Remove: m.remove,
 		CreatedAt: book.CreatedAt, UpdatedAt: book.UpdatedAt}
 	if name := nm.of(book.OwnerID); name != "" {
 		out.Owner = &accountJSON{ID: book.OwnerID, Username: name}
@@ -303,6 +308,9 @@ func (h *handlers) accounts(w http.ResponseWriter, r *http.Request) {
 type bookBody struct {
 	Name *string `json:"name"`
 	Note *string `json:"note"`
+	// SelfJoin lets devices add themselves with RustDesk's preset address
+	// book options
+	SelfJoin *bool `json:"self_join"`
 }
 
 // checked reads and checks a name and note; it answers 400 and reports
@@ -357,6 +365,13 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, r, "Create address book error:", err)
 		return
 	}
+	if body.SelfJoin != nil && *body.SelfJoin {
+		if err := h.svc.DB().SetSharedAddressBookSelfJoin(book.GUID, true); err != nil {
+			h.serverError(w, r, "Create address book error:", err)
+			return
+		}
+		book.SelfJoin = true
+	}
 	h.audit(r, "address_book_created", fmt.Sprintf("Created shared address book %s (%s)", book.Name, book.GUID))
 	m, _ := h.mayFor(book, uid, role)
 	out, err := h.answer(book, m, &names{db: h.svc.DB(), seen: map[int64]string{}})
@@ -401,7 +416,15 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, r, "Update address book error:", err)
 		return
 	}
-	h.audit(r, "address_book_updated", fmt.Sprintf("Changed shared address book %s (%s): name %s", book.Name, book.GUID, name))
+	selfJoin := book.SelfJoin
+	if body.SelfJoin != nil && *body.SelfJoin != book.SelfJoin {
+		if err := h.svc.DB().SetSharedAddressBookSelfJoin(book.GUID, *body.SelfJoin); err != nil {
+			h.writeError(w, r, "Update address book error:", err)
+			return
+		}
+		selfJoin = *body.SelfJoin
+	}
+	h.audit(r, "address_book_updated", fmt.Sprintf("Changed shared address book %s (%s): name %s, devices may add themselves %v", book.Name, book.GUID, name, selfJoin))
 	h.send(w, r, book.GUID, m)
 }
 

@@ -12,10 +12,13 @@ import (
 // counts the writes of Data; SaveSharedAddressBookData writes only over
 // the revision it read.
 type SharedAddressBook struct {
-	GUID      string    `json:"guid"`
-	Name      string    `json:"name"`
-	Note      string    `json:"note"`
-	OwnerID   int64     `json:"owner_id"`
+	GUID    string `json:"guid"`
+	Name    string `json:"name"`
+	Note    string `json:"note"`
+	OwnerID int64  `json:"owner_id"`
+	// SelfJoin lets a device add itself to the book with RustDesk's preset
+	// address book options; off unless the owner turns it on.
+	SelfJoin  bool      `json:"self_join"`
 	Data      string    `json:"-"`
 	Rev       int64     `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
@@ -62,7 +65,8 @@ var sqliteSharedAddressBookSchema = []string{
 		data TEXT NOT NULL DEFAULT '{}',
 		rev INTEGER NOT NULL DEFAULT 0,
 		created_at TEXT NOT NULL DEFAULT (datetime('now')),
-		updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+		updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+		self_join INTEGER NOT NULL DEFAULT 0
 	)`,
 	`CREATE UNIQUE INDEX IF NOT EXISTS idx_shared_address_books_name ON shared_address_books(LOWER(name))`,
 	`CREATE TABLE IF NOT EXISTS shared_address_book_members (
@@ -83,7 +87,8 @@ var postgresSharedAddressBookSchema = []string{
 		data       TEXT NOT NULL DEFAULT '{}',
 		rev        BIGINT NOT NULL DEFAULT 0,
 		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-		updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+		self_join  BOOLEAN NOT NULL DEFAULT FALSE
 	)`,
 	`CREATE UNIQUE INDEX IF NOT EXISTS idx_shared_address_books_name ON shared_address_books(LOWER(name))`,
 	`CREATE TABLE IF NOT EXISTS shared_address_book_members (

@@ -142,8 +142,37 @@ func TestClientAPICountsAuditPostsPerDevice(t *testing.T) {
 		}
 	}
 	// A post without a device ID counts per address
-	noID := func() *http.Request { return deviceRequest("POST", "/api/audit/conn", "198.51.100.12", `{"conn_id":1}`, "") }
+	noID := func() *http.Request {
+		return deviceRequest("POST", "/api/audit/conn", "198.51.100.12", `{"conn_id":1}`, "")
+	}
 	if s := statuses(h, 21, noID); indexOf(s, 429) != 20 {
 		t.Errorf("no device: first 429 at %d, want 20", indexOf(s, 429))
+	}
+}
+
+// The Companions of an office behind one address all fetch their update
+// after start-up: the files count in a budget of their own per address
+// (wanCompanionUpdates), not in the address's 60, and leave those 60 to
+// the address's other calls (#500).
+func TestClientAPICompanionUpdatesHaveTheirOwnBudget(t *testing.T) {
+	c := &clock{}
+	h := wanHandler(WANOptions{Now: c.now}, func(http.ResponseWriter, *http.Request) {})
+	const office = "203.0.113.13"
+	files := []string{"manifest.json", "manifest.sig", "NeoDesk-Companion.msi"}
+	n := 0
+	download := func() *http.Request {
+		f := files[n%len(files)]
+		n++
+		return deviceRequest("GET", "/api/companion-update/generic/companion-v0.0.15/"+f, office, "", "")
+	}
+	// Fifty Companions, three files each
+	if s := statuses(h, 150, download); count(s, 200) != 150 {
+		t.Fatalf("downloads: %v", s)
+	}
+	if s := statuses(h, 60, func() *http.Request { return deviceRequest("GET", "/api/peers", office, "", "") }); count(s, 200) != 60 {
+		t.Errorf("the address's own 60 after the downloads: %v", s)
+	}
+	if s := statuses(h, wanCompanionUpdates-150+1, download); indexOf(s, 429) != wanCompanionUpdates-150 {
+		t.Errorf("first 429 of the downloads at %d, want %d", indexOf(s, 429), wanCompanionUpdates-150)
 	}
 }

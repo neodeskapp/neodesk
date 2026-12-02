@@ -1,5 +1,6 @@
 <!--
-  New shared address book, or edit one: name and note, and for an account
+  New shared address book, or edit one: name, note, whether devices may
+  add themselves, and for an account
   that manages every book also the owner (a book whose owner was deleted
   gets a new one here). A short form, so a centred dialog.
 -->
@@ -14,6 +15,7 @@
 	} from '#lib/api/address-books.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
@@ -46,13 +48,14 @@
 		initial: untrack(() => ({
 			name: book?.name ?? '',
 			note: book?.note ?? '',
+			selfJoin: book?.self_join ?? false,
 			owner: book?.owner ? String(book.owner.id) : ''
 		})),
 		validate: (v) => ({ name: v.name.trim() ? undefined : t('address_books.name_required') }),
 		submit: async (v) => {
 			let saved = book
-				? await updateBook(book.guid, { name: v.name.trim(), note: v.note.trim() })
-				: await createBook({ name: v.name.trim(), note: v.note.trim() });
+				? await updateBook(book.guid, { name: v.name.trim(), note: v.note.trim(), self_join: v.selfJoin })
+				: await createBook({ name: v.name.trim(), note: v.note.trim(), self_join: v.selfJoin });
 			if (book && choosesOwner && v.owner && v.owner !== String(book.owner?.id ?? '')) {
 				saved = await saveMembers(
 					book.guid,
@@ -90,6 +93,11 @@
 				<Textarea {...f} maxlength={500} rows={3} bind:value={form.values.note} />
 			{/snippet}
 		</Field>
+		<Checkbox
+			label={t('address_books.self_join')}
+			hint={t('address_books.self_join_hint')}
+			bind:checked={form.values.selfJoin}
+		/>
 		{#if choosesOwner}
 			<Field label={t('address_books.owner')} hint={t('address_books.owner_hint')} width="medium">
 				{#snippet children(f)}

@@ -11,11 +11,11 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const pgSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, created_at, updated_at`
+const pgSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, self_join, created_at, updated_at`
 
 func scanPgSharedAddressBook(row pgx.Row) (*SharedAddressBook, error) {
 	b := &SharedAddressBook{}
-	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &b.CreatedAt, &b.UpdatedAt); err != nil {
+	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &b.SelfJoin, &b.CreatedAt, &b.UpdatedAt); err != nil {
 		return nil, err
 	}
 	b.CreatedAt = b.CreatedAt.UTC()
@@ -127,6 +127,36 @@ func (pg *PostgresDB) UpdateSharedAddressBook(guid, name, note string) error {
 		return fmt.Errorf("db: update shared address book: %w", err)
 	}
 	return nil
+}
+
+// SetSharedAddressBookSelfJoin turns on or off that devices may add
+// themselves to a book.
+func (pg *PostgresDB) SetSharedAddressBookSelfJoin(guid string, on bool) error {
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	tag, err := pg.pool.Exec(ctx, `UPDATE shared_address_books SET self_join = $1, updated_at = NOW() WHERE guid = $2`, on, guid)
+	if err != nil {
+		return fmt.Errorf("db: set shared address book self join: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrSharedAddressBookNotFound
+	}
+	return nil
+}
+
+// GetSharedAddressBookByName returns the book with the name in any letter
+// case, or nil when there is none.
+func (pg *PostgresDB) GetSharedAddressBookByName(name string) (*SharedAddressBook, error) {
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	b, err := scanPgSharedAddressBook(pg.pool.QueryRow(ctx, `SELECT `+pgSharedAddressBookColumns+` FROM shared_address_books WHERE LOWER(name) = LOWER($1)`, name))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("db: get shared address book by name: %w", err)
+	}
+	return b, nil
 }
 
 // SetSharedAddressBookOwner gives a book another owner, who then is no
