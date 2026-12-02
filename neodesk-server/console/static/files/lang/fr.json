@@ -8070,6 +8070,13 @@
       "title": "Temps facturé",
       "default_currency": "Devise des nouveaux forfaits",
       "default_currency_hint": "La devise avec laquelle démarre un nouveau forfait. Les attributions et les sessions d'un forfait sont facturées dans sa devise."
+    },
+    "pdf": {
+      "title": "Rapports d’intervention",
+      "created": "Créé le",
+      "time_zone": "Fuseau horaire",
+      "amount": "Montant",
+      "empty": "Aucun rapport d’intervention."
     }
   },
   "remote_dashboard": {

@@ -1,14 +1,17 @@
 package billing
 
 import (
-	"bytes"
+	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
+	"github.com/neodeskapp/neodesk/neodesk-server/pdfdoc"
 )
 
 // ReportExportRow is a flattened work report for export.
@@ -73,109 +76,118 @@ func WriteSessionsCSV(rows []SessionExportRow) ([]byte, error) {
 	return exportfile.CSV([]string{"id", "org_id", "device_id", "operator_id", "status", "billing_phase", "billed_minutes", "amount_overage", "currency", "started_at", "ended_at"}, lines)
 }
 
-// WriteReportsPDF writes a minimal text PDF with report lines.
-func WriteReportsPDF(rows []ReportExportRow, title string) []byte {
-	var lines []string
-	lines = append(lines, title)
-	lines = append(lines, fmt.Sprintf("Generated: %s", time.Now().UTC().Format(time.RFC3339)))
-	lines = append(lines, "")
-	for i, r := range rows {
-		lines = append(lines, fmt.Sprintf("#%d  Session: %s", i+1, r.SessionID))
-		lines = append(lines, fmt.Sprintf("Device: %s  Org: %s  Operator: %s", r.DeviceID, r.OrgID, r.OperatorID))
-		lines = append(lines, fmt.Sprintf("Time: %s  Billed: %d min  Amount: %s %s", r.CreatedAt.Format(time.RFC3339), r.BilledMin, money.Format(r.AmountMinor, r.Currency), r.Currency))
-		if r.Category != "" {
-			lines = append(lines, "Category: "+r.Category)
-		}
-		if r.TicketRef != "" {
-			lines = append(lines, "Ticket: "+r.TicketRef)
-		}
-		lines = append(lines, "Summary: "+sanitizePDFText(r.Summary))
-		lines = append(lines, "")
+// ReadReportsCSV reads a work reports CSV as WriteReportsCSV writes it.
+func ReadReportsCSV(data []byte) ([]ReportExportRow, error) {
+	records, err := exportfile.Read(data, ',')
+	if err != nil {
+		return nil, err
 	}
-	return simpleTextPDF(lines)
+	if len(records) == 0 {
+		return nil, errors.New("work reports CSV without a header")
+	}
+	col := map[string]int{}
+	for i, name := range records[0] {
+		col[name] = i
+	}
+	for _, name := range ReportsCSVHeader {
+		if _, ok := col[name]; !ok {
+			return nil, fmt.Errorf("work reports CSV without the column %s", name)
+		}
+	}
+	rows := make([]ReportExportRow, 0, len(records)-1)
+	for n, rec := range records[1:] {
+		cell := func(name string) string {
+			if i := col[name]; i < len(rec) {
+				return rec[i]
+			}
+			return ""
+		}
+		row := ReportExportRow{
+			SessionID: exportfile.UnText(cell("session_id")), DeviceID: exportfile.UnText(cell("device_id")),
+			OrgID: exportfile.UnText(cell("org_id")), OperatorID: exportfile.UnText(cell("operator_id")),
+			Summary: exportfile.UnText(cell("summary")), Category: exportfile.UnText(cell("category")),
+			TicketRef: exportfile.UnText(cell("ticket_ref")), Currency: exportfile.UnText(cell("currency")),
+		}
+		if row.BilledMin, err = strconv.Atoi(cell("billed_minutes")); err != nil {
+			return nil, fmt.Errorf("line %d: billed_minutes: %w", n+2, err)
+		}
+		if row.Currency != "" {
+			if row.AmountMinor, err = money.Parse(cell("amount"), row.Currency); err != nil {
+				return nil, fmt.Errorf("line %d: amount: %w", n+2, err)
+			}
+		}
+		if row.CreatedAt, err = exportfile.ParseTime(cell("created_at")); err != nil {
+			return nil, fmt.Errorf("line %d: created_at: %w", n+2, err)
+		}
+		rows = append(rows, row)
+	}
+	return rows, nil
 }
 
-func sanitizePDFText(s string) string {
-	s = strings.ReplaceAll(s, "\r", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	return strings.TrimSpace(s)
+// PDFLabels are the texts of the work reports PDF in the reader's
+// language.
+type PDFLabels struct {
+	// Language is the text's language ("de", "ar").
+	Language string
+	// RTL lays the document out right to left.
+	RTL bool
+	Title, Created, TimeZone, Session, Device, Organization, Operator, Time,
+	Billed, Amount, Category, Ticket, Summary, None string
+	// CategoryName is the name of a report category ("software"); nil or
+	// "" keeps the category as it is.
+	CategoryName func(category string) string
 }
 
-// Text layout of simpleTextPDF: lines from the top of a US Letter page down
-// to its bottom margin, 14 points apart.
-const (
-	pdfTextTop    = 770
-	pdfTextBottom = 40
-	pdfLeading    = 14
-	pdfPageLines  = (pdfTextTop-pdfTextBottom)/pdfLeading + 1
-)
+// pdfLabelWidth is the width of the label column of the PDF, in points.
+const pdfLabelWidth = 130
 
-// simpleTextPDF builds a minimal valid PDF 1.4 document with Helvetica text,
-// with as many pages as the lines need.
-func simpleTextPDF(lines []string) []byte {
-	var pages []string
-	for start := 0; start == 0 || start < len(lines); start += pdfPageLines {
-		end := min(start+pdfPageLines, len(lines))
-		var content strings.Builder
-		content.WriteString("BT\n/F1 10 Tf\n")
-		y := pdfTextTop
-		for _, line := range lines[start:end] {
-			content.WriteString(fmt.Sprintf("1 0 0 1 40 %d Tm (%s) Tj\n", y, escapePDFString(line)))
-			y -= pdfLeading
+// WriteReportsPDF writes work reports as a PDF for reader: labels from
+// labels, dates, durations and amounts in the reader's formats, on the
+// reader's paper (A4, or US Letter in the US and Canada). now is when it
+// is made.
+func WriteReportsPDF(rows []ReportExportRow, labels PDFLabels, reader humanize.Reader, now time.Time) ([]byte, error) {
+	doc, err := pdfdoc.New(pdfdoc.Options{Paper: reader.PaperSize(), Language: labels.Language, RTL: labels.RTL, Title: labels.Title})
+	if err != nil {
+		return nil, err
+	}
+	doc.Paragraph(labels.Title, 18, pdfdoc.Black, 8)
+	doc.Row(labels.Created, reader.DateTime(now), pdfLabelWidth, 10)
+	doc.Row(labels.TimeZone, reader.Zone().String(), pdfLabelWidth, 10)
+	if len(rows) == 0 {
+		doc.Rule(8)
+		doc.Paragraph(labels.None, 10, pdfdoc.Black, 0)
+	}
+	for _, r := range rows {
+		doc.Rule(8)
+		row := func(label, value string) {
+			if value = strings.TrimSpace(value); value != "" {
+				doc.Row(label, value, pdfLabelWidth, 10)
+			}
 		}
-		content.WriteString("ET\n")
-		pages = append(pages, content.String())
+		row(labels.Session, r.SessionID)
+		row(labels.Time, reader.DateTime(r.CreatedAt))
+		row(labels.Device, r.DeviceID)
+		row(labels.Organization, r.OrgID)
+		row(labels.Operator, r.OperatorID)
+		if r.Currency != "" {
+			row(labels.Billed, reader.Duration(time.Duration(r.BilledMin)*time.Minute))
+			digits, ok := money.Digits(r.Currency)
+			if !ok {
+				digits = 2
+			}
+			row(labels.Amount, reader.Money(r.AmountMinor, r.Currency, digits))
+		}
+		category := r.Category
+		if labels.CategoryName != nil && category != "" {
+			if name := labels.CategoryName(category); name != "" {
+				category = name
+			}
+		}
+		row(labels.Category, category)
+		row(labels.Ticket, r.TicketRef)
+		row(labels.Summary, r.Summary)
 	}
-
-	// Objects: 1 catalog, 2 page tree, 3 font, then a page and its content
-	// stream for each page.
-	pageObj := func(i int) int { return 4 + 2*i }
-	kids := make([]string, len(pages))
-	for i := range pages {
-		kids[i] = fmt.Sprintf("%d 0 R", pageObj(i))
-	}
-
-	var buf bytes.Buffer
-	w := func(s string) { buf.WriteString(s) }
-	w("%PDF-1.4\n")
-	offs := []int{0}
-	offs = append(offs, buf.Len())
-	w("1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n")
-	offs = append(offs, buf.Len())
-	w(fmt.Sprintf("2 0 obj<< /Type /Pages /Kids [%s] /Count %d >>endobj\n", strings.Join(kids, " "), len(pages)))
-	offs = append(offs, buf.Len())
-	w("3 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n")
-	for i, stream := range pages {
-		offs = append(offs, buf.Len())
-		w(fmt.Sprintf("%d 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>endobj\n",
-			pageObj(i), pageObj(i)+1))
-		offs = append(offs, buf.Len())
-		w(fmt.Sprintf("%d 0 obj<< /Length %d >>stream\n%s\nendstream\nendobj\n", pageObj(i)+1, len(stream), stream))
-	}
-	xref := buf.Len()
-	w("xref\n")
-	w(fmt.Sprintf("0 %d\n", len(offs)))
-	w("0000000000 65535 f \n")
-	for i := 1; i < len(offs); i++ {
-		w(fmt.Sprintf("%010d 00000 n \n", offs[i]))
-	}
-	w(fmt.Sprintf("trailer<< /Size %d /Root 1 0 R >>\n", len(offs)))
-	w(fmt.Sprintf("startxref\n%d\n%%EOF\n", xref))
-	return buf.Bytes()
-}
-
-// escapePDFString cuts s to 200 characters and escapes it for a PDF literal
-// string. Cutting first keeps every escape whole.
-func escapePDFString(s string) string {
-	r := []rune(s)
-	if len(r) > 200 {
-		r = r[:200]
-	}
-	s = string(r)
-	s = strings.ReplaceAll(s, `\`, `\\`)
-	s = strings.ReplaceAll(s, `(`, `\(`)
-	s = strings.ReplaceAll(s, `)`, `\)`)
-	return s
+	return doc.Bytes()
 }
 
 // BuildReportExportRows joins reports with session billing data.

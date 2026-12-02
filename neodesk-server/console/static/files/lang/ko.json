@@ -8066,6 +8066,13 @@
       "title": "청구 시간",
       "default_currency": "새 패키지의 통화",
       "default_currency_hint": "새 패키지가 처음 갖는 통화입니다. 패키지의 할당과 세션은 그 패키지의 통화로 청구됩니다."
+    },
+    "pdf": {
+      "title": "작업 보고서",
+      "created": "작성 시각",
+      "time_zone": "시간대",
+      "amount": "금액",
+      "empty": "작업 보고서가 없습니다."
     }
   },
   "remote_dashboard": {

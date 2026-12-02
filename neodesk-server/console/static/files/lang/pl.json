@@ -8162,6 +8162,13 @@
       "title": "Czas rozliczony",
       "default_currency": "Waluta nowych pakietów",
       "default_currency_hint": "Waluta, z którą startuje nowy pakiet. Przypisania i sesje pakietu są rozliczane w jego walucie."
+    },
+    "pdf": {
+      "title": "Raporty z pracy",
+      "created": "Utworzono",
+      "time_zone": "Strefa czasowa",
+      "amount": "Kwota",
+      "empty": "Brak raportów z pracy."
     }
   },
   "remote_dashboard": {

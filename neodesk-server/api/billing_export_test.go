@@ -24,7 +24,6 @@ func TestBillingExportNamesTheBillingDay(t *testing.T) {
 	for path, want := range map[string]string{
 		"/api/billing/sessions/export?format=csv": `attachment; filename="billing-sessions-2026-03-15.csv"`,
 		"/api/billing/reports/export?format=csv":  `attachment; filename="billing-reports-2026-03-15.csv"`,
-		"/api/billing/reports/export?format=pdf":  `attachment; filename="billing-reports-2026-03-15.pdf"`,
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		req.RemoteAddr = "127.0.0.1:50000"
@@ -65,7 +64,7 @@ func TestBillingExportsKeepToTheNamedDevices(t *testing.T) {
 		}
 		return rec.Body.String()
 	}
-	for _, path := range []string{"/api/billing/sessions/export?format=csv", "/api/billing/reports/export?format=csv", "/api/billing/reports/export?format=pdf"} {
+	for _, path := range []string{"/api/billing/sessions/export?format=csv", "/api/billing/reports/export?format=csv"} {
 		all := get(path)
 		if !strings.Contains(all, "sess-one") || !strings.Contains(all, "sess-two") {
 			t.Errorf("%s without device_ids: %q, want both sessions", path, all)
@@ -77,6 +76,22 @@ func TestBillingExportsKeepToTheNamedDevices(t *testing.T) {
 		none := get(path + "&device_ids=")
 		if strings.Contains(none, "sess-one") || strings.Contains(none, "sess-two") {
 			t.Errorf("%s for no device: %q, want no session", path, none)
+		}
+	}
+}
+
+// TestBillingReportsExportIsCSVAlone: the API writes the CSV; the PDF is
+// the console's, in its reader's language and formats.
+func TestBillingReportsExportIsCSVAlone(t *testing.T) {
+	srv, _ := newInternalServer(t, nil)
+	for format, want := range map[string]int{"csv": http.StatusOK, "": http.StatusOK, "pdf": http.StatusBadRequest, "xml": http.StatusBadRequest} {
+		req := httptest.NewRequest(http.MethodGet, "/api/billing/reports/export?format="+format, nil)
+		req.RemoteAddr = "127.0.0.1:50000"
+		req = req.WithContext(WithIdentity(req.Context(), consoleBridge))
+		rec := httptest.NewRecorder()
+		srv.InternalHandler().ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Errorf("format %q: %d %s, want %d", format, rec.Code, rec.Body.String(), want)
 		}
 	}
 }

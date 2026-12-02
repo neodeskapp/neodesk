@@ -8070,6 +8070,13 @@
       "title": "計費時數",
       "default_currency": "新方案的貨幣",
       "default_currency_hint": "新方案預設的貨幣。方案的指派與工作階段都以該方案的貨幣計費。"
+    },
+    "pdf": {
+      "title": "工作報告",
+      "created": "建立時間",
+      "time_zone": "時區",
+      "amount": "金額",
+      "empty": "沒有工作報告。"
     }
   },
   "remote_dashboard": {

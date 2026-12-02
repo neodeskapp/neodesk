@@ -8072,6 +8072,13 @@
       "title": "Faturalanan süre",
       "default_currency": "Yeni paketlerin para birimi",
       "default_currency_hint": "Yeni bir paketin başladığı para birimi. Bir paketin atamaları ve oturumları paketin para biriminde faturalandırılır."
+    },
+    "pdf": {
+      "title": "İş raporları",
+      "created": "Oluşturulma",
+      "time_zone": "Saat dilimi",
+      "amount": "Tutar",
+      "empty": "İş raporu yok."
     }
   },
   "remote_dashboard": {

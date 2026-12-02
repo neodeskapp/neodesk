@@ -27886,7 +27886,7 @@
    "get": {
     "operationId": "billingReportsExport",
     "summary": "Export billing work reports as CSV or PDF (use --output)",
-    "description": "The console passes the call on to the server API and answers with what it said, errors as {\"error\": \"...\"}. Holds up to 5000 reports, each with its session.",
+    "description": "With format=csv the console passes the call on to the server API and answers with what it said, errors as {\"error\": \"...\"}. With format=pdf the console makes the PDF from the server API's CSV: labels in the request's language, dates, durations and amounts in the formats of the account (its time zone, the browser's region), A4, or US Letter for a reader in the US or Canada. Holds up to 5000 reports, each with its session. The CSV is UTF-8 with a byte order mark, comma separated with CRLF line ends; times are RFC 3339 UTC with milliseconds, amounts decimal strings in the currency's major unit with the currency in the next column.",
     "tags": [
      "billing"
     ],
@@ -27922,7 +27922,7 @@
     ],
     "responses": {
      "200": {
-      "description": "The file billing-reports-YYYYMMDD.csv or .pdf, dated in the billing time zone",
+      "description": "The file billing-reports-YYYY-MM-DD.csv or .pdf, dated in the server's time zone",
       "content": {
        "text/csv": {
         "schema": {
@@ -28204,7 +28204,7 @@
    "get": {
     "operationId": "billingSessionsExport",
     "summary": "Export billed sessions as CSV (use --output)",
-    "description": "The console passes the call on to the server API and answers with what it said, errors as {\"error\": \"...\"}. Holds up to 5000 sessions, newest first.",
+    "description": "The console passes the call on to the server API and answers with what it said, errors as {\"error\": \"...\"}. Holds up to 5000 sessions, newest first. The CSV is UTF-8 with a byte order mark, comma separated with CRLF line ends; times are RFC 3339 UTC with milliseconds, amounts decimal strings in the currency's major unit with the currency in the next column.",
     "tags": [
      "billing"
     ],
@@ -28240,7 +28240,7 @@
     ],
     "responses": {
      "200": {
-      "description": "The file billing-sessions-YYYYMMDD.csv, dated in the billing time zone",
+      "description": "The file billing-sessions-YYYY-MM-DD.csv, dated in the server's time zone",
       "content": {
        "text/csv": {
         "schema": {
@@ -74292,8 +74292,8 @@
    ],
    "get": {
     "operationId": "serverGetBillingReportsExport",
-    "summary": "Export work reports as CSV or PDF",
-    "description": "Holds up to 5000 reports, each with its session.",
+    "summary": "Export work reports as CSV",
+    "description": "Holds up to 5000 reports, each with its session. The PDF is the console's (GET /api/panel/billing/reports/export?format=pdf). The CSV is UTF-8 with a byte order mark, comma separated with CRLF line ends; times are RFC 3339 UTC with milliseconds, amounts decimal strings in the currency's major unit with the currency in the next column.",
     "tags": [
      "server billing"
     ],
@@ -74304,8 +74304,7 @@
       "schema": {
        "type": "string",
        "enum": [
-        "csv",
-        "pdf"
+        "csv"
        ],
        "default": "csv"
       }
@@ -74329,15 +74328,9 @@
     ],
     "responses": {
      "200": {
-      "description": "The file billing-reports-YYYYMMDD.csv or .pdf, dated in the billing time zone",
+      "description": "The file billing-reports-YYYY-MM-DD.csv, dated in the server's time zone",
       "content": {
        "text/csv": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       },
-       "application/pdf": {
         "schema": {
          "type": "string",
          "format": "binary"
@@ -74346,7 +74339,7 @@
       }
      },
      "400": {
-      "description": "format is not csv or pdf (format must be csv or pdf)",
+      "description": "format is not csv (format must be csv)",
       "content": {
        "application/json": {
         "schema": {
@@ -74686,7 +74679,7 @@
    "get": {
     "operationId": "serverGetBillingSessionsExport",
     "summary": "Export billed sessions as CSV",
-    "description": "Holds up to 5000 sessions, newest first.",
+    "description": "Holds up to 5000 sessions, newest first. The CSV is UTF-8 with a byte order mark, comma separated with CRLF line ends; times are RFC 3339 UTC with milliseconds, amounts decimal strings in the currency's major unit with the currency in the next column.",
     "tags": [
      "server billing"
     ],
@@ -74722,7 +74715,7 @@
     ],
     "responses": {
      "200": {
-      "description": "The file billing-sessions-YYYYMMDD.csv, dated in the billing time zone",
+      "description": "The file billing-sessions-YYYY-MM-DD.csv, dated in the server's time zone",
       "content": {
        "text/csv": {
         "schema": {

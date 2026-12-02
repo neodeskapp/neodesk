@@ -8121,6 +8121,13 @@
             "title": "Billed time",
             "default_currency": "Currency of new packages",
             "default_currency_hint": "The currency a new package starts with. A package’s assignments and sessions bill in its currency."
+        },
+        "pdf": {
+            "title": "Work reports",
+            "created": "Created",
+            "time_zone": "Time zone",
+            "amount": "Amount",
+            "empty": "No work reports."
         }
     },
     "viewer_login": {

@@ -496,11 +496,19 @@ func exportDevices(r *http.Request) map[string]bool {
 	return keep
 }
 
-// GET /api/billing/reports/export?format=csv|pdf&org_id=&device_ids=
+// GET /api/billing/reports/export?format=csv&org_id=&device_ids=
+//
+// The API writes the CSV alone. The PDF is the console's
+// (/api/panel/billing/reports/export?format=pdf): it is in its reader's
+// language and formats, which the console knows.
 func (s *Server) handleExportBillingReports(w http.ResponseWriter, r *http.Request) {
 	format := strings.ToLower(r.URL.Query().Get("format"))
 	if format == "" {
 		format = "csv"
+	}
+	if format != "csv" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format must be csv"})
+		return
 	}
 	orgID := r.URL.Query().Get("org_id")
 	reports, err := s.db.ListBillingWorkReports(orgID, 5000)
@@ -527,24 +535,14 @@ func (s *Server) handleExportBillingReports(w http.ResponseWriter, r *http.Reque
 		}
 		rows = kept
 	}
-	switch format {
-	case "csv":
-		data, err := billing.WriteReportsCSV(rows)
-		if err != nil {
-			writeInternalError(w, err, "WriteReportsCSV")
-			return
-		}
-		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+exportfile.Name("billing-reports", "csv", s.now())+`"`)
-		w.Write(data)
-	case "pdf":
-		data := billing.WriteReportsPDF(rows, "NeoDesk — Work Reports")
-		w.Header().Set("Content-Type", "application/pdf")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+exportfile.Name("billing-reports", "pdf", s.now())+`"`)
-		w.Write(data)
-	default:
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format must be csv or pdf"})
+	data, err := billing.WriteReportsCSV(rows)
+	if err != nil {
+		writeInternalError(w, err, "WriteReportsCSV")
+		return
 	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+exportfile.Name("billing-reports", "csv", s.now())+`"`)
+	w.Write(data)
 }
 
 // GET /api/billing/sessions/export?format=csv&org_id=&device_ids=

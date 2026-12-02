@@ -52,7 +52,8 @@ func TestBillingKeepsToTheDeviceScope(t *testing.T) {
 	api.On("GET /api/billing/sessions/export?format=csv", 200, "id,device_id\ns1,a")
 	api.On("GET /api/billing/reports/export?format=csv", 200, "id,session_id\n1,s1")
 	api.On("GET /api/billing/sessions/export?format=csv&device_ids=b", 200, "id,device_id\ns2,b")
-	api.On("GET /api/billing/reports/export?format=pdf&device_ids=b", 200, "%PDF report of s2")
+	api.On("GET /api/billing/reports/export?format=csv&device_ids=b", 200, "\xef\xbb\xbfsession_id,device_id,org_id,operator_id,summary,category,ticket_ref,billed_minutes,amount,currency,created_at\r\n"+
+		"s2,b,,e2e_operator,Fixed it,,,15,12.50,EUR,2026-12-02T10:00:00.000Z\r\n")
 	w := routetest.New(t, routetest.Options{API: api, Roles: routetest.Overrides{"operator": {"billing.export": true}}})
 	for _, statement := range []string{
 		"INSERT INTO device_groups (id, guid, name) VALUES (90, 'closed', 'Closed')",
@@ -97,7 +98,6 @@ func TestBillingKeepsToTheDeviceScope(t *testing.T) {
 		{"POST", "/api/panel/billing/sessions/s6/report", 200, `{"ok":"true"}`, "POST /api/billing/sessions/s6/report"},
 		{"POST", "/api/panel/billing/sessions/s7/report", 403, `{"success":false,"error":"errors.forbidden"}`, ""},
 		{"GET", "/api/panel/billing/sessions/export?format=csv", 200, "id,device_id\ns2,b", "GET /api/billing/sessions/export?format=csv&device_ids=b"},
-		{"GET", "/api/panel/billing/reports/export?format=pdf&device_ids=a", 200, "%PDF report of s2", "GET /api/billing/reports/export?format=pdf&device_ids=b"},
 	} {
 		body := ""
 		if c.method == "POST" {
@@ -121,6 +121,15 @@ func TestBillingKeepsToTheDeviceScope(t *testing.T) {
 		if (c.called == "") != (len(passed) == 0) || (c.called != "" && !slices.ContainsFunc(passed, func(call string) bool { return strings.HasPrefix(call, c.called) })) {
 			t.Errorf("%s %s as the operator: the API server got %q, want %q", c.method, c.path, passed, c.called)
 		}
+	}
+	// the PDF is the console's, made from the CSV of the account's devices
+	api.Calls()
+	if got := operator.Do("GET", "/api/panel/billing/reports/export?format=pdf&device_ids=a", ""); got.Status != 200 ||
+		got.Header.Get("Content-Type") != "application/pdf" || !strings.HasPrefix(got.Body, "%PDF-") {
+		t.Errorf("the PDF as the operator: %d %s %.40q", got.Status, got.Header.Get("Content-Type"), got.Body)
+	}
+	if calls := api.Calls(); !slices.Contains(calls, "GET /api/billing/reports/export?format=csv&device_ids=b") {
+		t.Errorf("the PDF as the operator: the API server got %q", calls)
 	}
 	for path, want := range map[string]string{
 		"/api/panel/billing/sessions":                   sessions,

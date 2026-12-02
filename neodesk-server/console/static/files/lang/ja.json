@@ -8066,6 +8066,13 @@
       "title": "課金時間",
       "default_currency": "新しいパッケージの通貨",
       "default_currency_hint": "新しいパッケージの初期の通貨です。パッケージの割り当てとセッションは、そのパッケージの通貨で請求されます。"
+    },
+    "pdf": {
+      "title": "作業報告",
+      "created": "作成日時",
+      "time_zone": "タイムゾーン",
+      "amount": "金額",
+      "empty": "作業報告はありません。"
     }
   },
   "remote_dashboard": {

@@ -8066,6 +8066,13 @@
       "title": "Abgerechnete Zeit",
       "default_currency": "Währung neuer Pakete",
       "default_currency_hint": "Die Währung, mit der ein neues Paket startet. Zuweisungen und Sitzungen eines Pakets werden in seiner Währung abgerechnet."
+    },
+    "pdf": {
+      "title": "Arbeitsberichte",
+      "created": "Erstellt",
+      "time_zone": "Zeitzone",
+      "amount": "Betrag",
+      "empty": "Keine Arbeitsberichte."
     }
   },
   "remote_dashboard": {

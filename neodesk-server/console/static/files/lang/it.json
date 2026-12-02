@@ -8066,6 +8066,13 @@
       "title": "Tempo fatturato",
       "default_currency": "Valuta dei nuovi pacchetti",
       "default_currency_hint": "La valuta con cui parte un nuovo pacchetto. Le assegnazioni e le sessioni di un pacchetto si fatturano nella sua valuta."
+    },
+    "pdf": {
+      "title": "Rapporti di lavoro",
+      "created": "Creato il",
+      "time_zone": "Fuso orario",
+      "amount": "Importo",
+      "empty": "Nessun rapporto di lavoro."
     }
   },
   "remote_dashboard": {

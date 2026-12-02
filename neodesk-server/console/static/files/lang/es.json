@@ -8066,6 +8066,13 @@
       "title": "Tiempo facturado",
       "default_currency": "Moneda de paquetes nuevos",
       "default_currency_hint": "La moneda con la que empieza un paquete nuevo. Las asignaciones y sesiones de un paquete se facturan en su moneda."
+    },
+    "pdf": {
+      "title": "Informes de trabajo",
+      "created": "Creado",
+      "time_zone": "Zona horaria",
+      "amount": "Importe",
+      "empty": "No hay informes de trabajo."
     }
   },
   "remote_dashboard": {

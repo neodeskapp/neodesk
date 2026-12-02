@@ -1,11 +1,18 @@
 package billing
 
 import (
+	"bytes"
 	"encoding/csv"
 	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/pdfdoc/pdftest"
 )
 
 func TestWriteReportsCSV(t *testing.T) {
@@ -101,75 +108,164 @@ func TestSessionsCSVKeepsFormulasAsText(t *testing.T) {
 	}
 }
 
-func TestSimpleTextPDF(t *testing.T) {
-	pdf := simpleTextPDF([]string{"NeoDesk billing report", "Line 2"})
-	if len(pdf) < 100 || pdf[0] != '%' {
-		t.Fatal("invalid pdf header")
+func TestReadReportsCSVReadsWhatWriteWrites(t *testing.T) {
+	in := []ReportExportRow{{
+		SessionID: "s1", DeviceID: "dev", OrgID: "=org", OperatorID: "'=op", Summary: "two\nlines, \"quoted\"", Category: "software",
+		TicketRef: "T-1", BilledMin: 75, AmountMinor: 123450, Currency: "EUR", CreatedAt: time.Date(2026, 12, 2, 14, 3, 5, 123e6, time.UTC),
+	}, {SessionID: "s2", AmountMinor: 1235, Currency: "JPY", CreatedAt: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)}}
+	data, err := WriteReportsCSV(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := ReadReportsCSV(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out) != len(in) {
+		t.Fatalf("%d rows back, want %d", len(out), len(in))
+	}
+	for i := range in {
+		if fmt.Sprint(out[i]) != fmt.Sprint(in[i]) {
+			t.Errorf("row %d back as %+v, want %+v", i, out[i], in[i])
+		}
 	}
 }
 
-func TestEscapePDFString(t *testing.T) {
-	got := escapePDFString(`test (parens) and \ backslash`)
-	if got == "" {
-		t.Fatal("empty")
+// pdfTexts are the texts a PDF holds for search and copy and its
+// content streams, unpacked.
+func pdfTexts(t *testing.T, pdf []byte) (texts []string, content string) {
+	t.Helper()
+	content, err := pdftest.Content(pdf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if texts, err = pdftest.Texts(pdf); err != nil {
+		t.Fatal(err)
+	}
+	return texts, content
+}
+
+func germanLabels() PDFLabels {
+	return PDFLabels{Language: "de", Title: "Arbeitsberichte", Created: "Erstellt", TimeZone: "Zeitzone", Session: "Sitzung",
+		Device: "Gerät", Organization: "Organisation", Operator: "Techniker", Time: "Zeit", Billed: "Abgerechnet",
+		Amount: "Betrag", Category: "Kategorie", Ticket: "Ticket", Summary: "Durchgeführte Arbeiten", None: "Keine Arbeitsberichte"}
+}
+
+func japaneseLabels() PDFLabels {
+	return PDFLabels{Language: "ja", Title: "作業レポート", Created: "作成日時", TimeZone: "タイムゾーン", Session: "セッション",
+		Device: "デバイス", Organization: "組織", Operator: "オペレーター", Time: "日時", Billed: "請求時間",
+		Amount: "金額", Category: "カテゴリ", Ticket: "チケット", Summary: "作業内容", None: "作業レポートはありません"}
+}
+
+func TestReportsPDFEmbedsItsFontAndShowsEveryLabel(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := []ReportExportRow{{
+		SessionID: "s1", DeviceID: "123456789", OperatorID: "anna", Summary: "Drucker neu eingerichtet", Category: "hardware",
+		BilledMin: 75, AmountMinor: 123450, Currency: "EUR", CreatedAt: time.Date(2026, 12, 2, 13, 3, 0, 0, time.UTC),
+	}}
+	now := time.Date(2026, 12, 2, 14, 0, 0, 0, time.UTC)
+	for _, c := range []struct {
+		labels PDFLabels
+		reader humanize.Reader
+		want   []string
+	}{
+		{germanLabels(), humanize.New(humanize.Prefs{Language: "de", Zone: berlin}),
+			[]string{"Arbeitsberichte", "Gerät", "Durchgeführte Arbeiten", "02.12.2026, 14:03", "1 Std., 15 Min.", "1.234,50 €", "Europe/Berlin"}},
+		{japaneseLabels(), humanize.New(humanize.Prefs{Language: "ja", Zone: berlin}),
+			[]string{"作業レポート", "デバイス", "作業内容", "2026/12/02 14:03", "1.234,50 €"}},
+	} {
+		pdf, err := WriteReportsPDF(rows, c.labels, c.reader, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		texts, content := pdfTexts(t, pdf)
+		all := strings.Join(texts, "\n")
+		for _, w := range c.want {
+			if w == "1 Std., 15 Min." {
+				w = c.reader.Duration(75 * time.Minute)
+			}
+			if w == "1.234,50 €" {
+				w = c.reader.Money(123450, "EUR", 2)
+			}
+			if !strings.Contains(all, w) {
+				t.Errorf("%s: the PDF lacks %q:\n%s", c.labels.Language, w, all)
+			}
+		}
+		if strings.ContainsAny(all, "?\uFFFD") {
+			t.Errorf("%s: a text has a question mark or a replacement character:\n%s", c.labels.Language, all)
+		}
+		if strings.Contains(content, "<0000> Tj") {
+			t.Errorf("%s: a character is drawn as the empty box of a font that lacks it", c.labels.Language)
+		}
+		if !bytes.Contains(pdf, []byte("/Subtype /CIDFontType2")) || !bytes.Contains(pdf, []byte("/FontFile2 ")) || bytes.Contains(pdf, []byte("/Helvetica")) {
+			t.Errorf("%s: the PDF does not embed its font", c.labels.Language)
+		}
+		if strings.Contains(c.labels.Title, "—") || bytes.Contains(pdf, []byte("\xe2\x80\x94")) {
+			t.Errorf("%s: an em dash in the PDF", c.labels.Language)
+		}
+	}
+}
+
+func TestReportsPDFPaper(t *testing.T) {
+	for lang, box := range map[string]string{"en-US": "/MediaBox [0 0 612.00 792.00]", "en-GB": "/MediaBox [0 0 595.28 841.89]", "de": "/MediaBox [0 0 595.28 841.89]"} {
+		reader := humanize.New(humanize.Prefs{Language: "en", AcceptLanguage: lang})
+		if lang == "de" {
+			reader = humanize.New(humanize.Prefs{Language: "de"})
+		}
+		pdf, err := WriteReportsPDF(nil, germanLabels(), reader, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Contains(pdf, []byte(box)) {
+			t.Errorf("%s: no %s", lang, box)
+		}
+		if texts, _ := pdfTexts(t, pdf); !slices.Contains(texts, "Keine Arbeitsberichte") {
+			t.Errorf("%s: an empty export does not say so: %q", lang, texts)
+		}
 	}
 }
 
 func TestReportsPDFHoldsEveryReport(t *testing.T) {
 	var rows []ReportExportRow
-	for i := 1; i <= 30; i++ {
+	for i := 1; i <= 40; i++ {
 		rows = append(rows, ReportExportRow{
 			SessionID: fmt.Sprintf("session-%02d", i), DeviceID: "dev", Summary: "Fixed it",
 			CreatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 		})
 	}
-	pdf := string(WriteReportsPDF(rows, "Work reports"))
+	pdf, err := WriteReportsPDF(rows, germanLabels(), humanize.New(humanize.Prefs{Language: "de"}), time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts, _ := pdfTexts(t, pdf)
 	for _, r := range rows {
-		if !strings.Contains(pdf, "Session: "+r.SessionID+")") {
+		if !slices.Contains(texts, r.SessionID) {
 			t.Fatalf("%s is missing from the PDF", r.SessionID)
 		}
 	}
-	pages := strings.Count(pdf, "/Type /Page ")
-	if pages < 2 || !strings.Contains(pdf, fmt.Sprintf("/Count %d", pages)) {
-		t.Fatalf("%d page objects, page tree: %q", pages, pdf[:200])
-	}
-	if !strings.Contains(pdf, fmt.Sprintf("/Size %d", 4+2*pages)) {
-		t.Fatalf("trailer does not count the %d pages' objects", pages)
+	pages := bytes.Count(pdf, []byte("/Type /Page "))
+	if pages < 2 || !bytes.Contains(pdf, []byte(fmt.Sprintf("/Count %d", pages))) {
+		t.Fatalf("%d page objects for 40 reports", pages)
 	}
 }
 
-// unescapePDFString reverses escapePDFString and reports whether s is a
-// complete literal string body: no bracket without its backslash, no lone
-// backslash at the end.
-func unescapePDFString(s string) (string, bool) {
-	var out strings.Builder
-	for i := 0; i < len(s); i++ {
-		switch s[i] {
-		case '(', ')':
-			return "", false
-		case '\\':
-			if i+1 == len(s) {
-				return "", false
-			}
-			i++
-		}
-		out.WriteByte(s[i])
+func TestReportsPDFRightToLeft(t *testing.T) {
+	labels := germanLabels()
+	labels.Language, labels.RTL, labels.Title = "ar", true, "تقارير العمل"
+	pdf, err := WriteReportsPDF(nil, labels, humanize.New(humanize.Prefs{Language: "ar"}), time.Now())
+	if err != nil {
+		t.Fatal(err)
 	}
-	return out.String(), true
-}
-
-func TestEscapePDFStringCutsBeforeEscaping(t *testing.T) {
-	for _, line := range []string{
-		strings.Repeat("a", 199) + `\b`,
-		strings.Repeat("a", 199) + "(b",
-		strings.Repeat(`)`, 250),
-	} {
-		got, ok := unescapePDFString(escapePDFString(line))
-		if !ok {
-			t.Fatalf("escapePDFString(%q...) is not a complete literal string", line[195:])
-		}
-		if want := line[:200]; got != want {
-			t.Fatalf("line kept as %q..., want its first 200 characters", got[190:])
-		}
+	texts, content := pdfTexts(t, pdf)
+	if !slices.Contains(texts, "تقارير العمل") || strings.Contains(content, "<0000> Tj") {
+		t.Fatalf("the Arabic title is not in the PDF: %q", texts)
+	}
+	// the title ends at the right margin: its last glyph sits far right
+	first := regexp.MustCompile(`1 0 0 1 ([0-9.]+) [0-9.]+ Tm`).FindStringSubmatch(content)
+	if x, _ := strconv.ParseFloat(first[1], 64); x < 300 {
+		t.Errorf("the right-to-left title starts at x %.0f, on the left half of the page", x)
 	}
 }
