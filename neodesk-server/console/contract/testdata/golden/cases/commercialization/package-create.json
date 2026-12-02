@@ -8,7 +8,7 @@
    "description": "Created by the contract cases",
    "included_minutes": 90,
    "name": "  Contract test package ",
-   "overage_rate": 12.345,
+   "overage_rate_minor": 1235,
    "rounding_minutes": 15
   }
  },
@@ -89,7 +89,7 @@
      "id": "<volatile>",
      "included_minutes": 90,
      "name": "Contract test package",
-     "overage_rate": 12.345,
+     "overage_rate_minor": 1235,
      "rounding_minutes": 15,
      "updated_at": "0001-01-01T00:00:00Z"
     }

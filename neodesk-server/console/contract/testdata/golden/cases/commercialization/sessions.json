@@ -142,8 +142,8 @@
     "json": {
      "sessions": [
       {
-       "amount_included": 0,
-       "amount_overage": 0,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 0,
        "billed_minutes": 0,
        "billing_phase": "included",
        "clock_offset_ms_at_start": 0,
@@ -167,8 +167,8 @@
        "updated_at": "<volatile>"
       },
       {
-       "amount_included": 0,
-       "amount_overage": 45,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 4500,
        "billed_minutes": 90,
        "billing_phase": "overage",
        "clock_offset_ms_at_start": 0,
@@ -193,8 +193,8 @@
        "updated_at": "<volatile>"
       },
       {
-       "amount_included": 0,
-       "amount_overage": 0,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 0,
        "billed_minutes": 60,
        "billing_phase": "included",
        "clock_offset_ms_at_start": 0,
@@ -288,8 +288,8 @@
     "json": {
      "sessions": [
       {
-       "amount_included": 0,
-       "amount_overage": 0,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 0,
        "billed_minutes": 0,
        "billing_phase": "included",
        "clock_offset_ms_at_start": 0,
@@ -313,8 +313,8 @@
        "updated_at": "<volatile>"
       },
       {
-       "amount_included": 0,
-       "amount_overage": 45,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 4500,
        "billed_minutes": 90,
        "billing_phase": "overage",
        "clock_offset_ms_at_start": 0,
@@ -339,8 +339,8 @@
        "updated_at": "<volatile>"
       },
       {
-       "amount_included": 0,
-       "amount_overage": 0,
+       "amount_included_minor": 0,
+       "amount_overage_minor": 0,
        "billed_minutes": 60,
        "billing_phase": "included",
        "clock_offset_ms_at_start": 0,
