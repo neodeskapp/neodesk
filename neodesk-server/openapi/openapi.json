@@ -47966,7 +47966,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "audit.view",
+    "x-permission": "audit.view and audit.verify",
     "x-command": "neodesk audit verify"
    }
   },

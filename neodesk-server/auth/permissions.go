@@ -144,6 +144,11 @@ const (
 	// and global admins hold it.
 	PermDeviceFieldsEdit       = "device.fields_edit"
 	PermDeviceFieldsRestricted = "device.fields_restricted"
+
+	// PermAuditVerify runs the check of the audit log's hash chain
+	// (POST /api/settings/audit/verify), which also needs audit.view. The
+	// admin roles hold it: super admins, server admins and global admins.
+	PermAuditVerify = "audit.verify"
 )
 
 // AllPermissions is the complete list of permission strings for validation.
@@ -170,6 +175,7 @@ var AllPermissions = []string{
 	PermDeviceShell,
 	PermRecordingHold,
 	PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
+	PermAuditVerify,
 }
 
 // DefaultRolePermissions maps each built-in role to its default set of permissions.
@@ -196,7 +202,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermUserView,   // read-only
 		PermDeviceView, // read-only
 		PermRemoteTargetView,
-		PermAuditView,
+		PermAuditView, PermAuditVerify,
 		PermMetricsView,
 		PermEnrollmentManage,
 	}),
@@ -221,6 +227,7 @@ var DefaultRolePermissions = map[string]map[string]bool{
 		PermRecordingView, PermRecordingDownload, PermRecordingDelete, PermRecordingManage,
 		PermDeviceShell,
 		PermDeviceFieldsEdit, PermDeviceFieldsRestricted,
+		PermAuditVerify,
 	}),
 
 	RoleOperator: buildPermMap([]string{
