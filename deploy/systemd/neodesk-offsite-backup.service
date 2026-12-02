@@ -1,0 +1,19 @@
+[Unit]
+Description=NeoDesk encrypted off-site backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=neodesk
+Group=neodesk
+WorkingDirectory=/opt/neodesk
+Environment=NEODESK_ENV_FILE=/opt/neodesk/.env
+Environment=XDG_CACHE_HOME=/var/cache/neodesk-offsite
+EnvironmentFile=-/etc/neodesk/offsite-source.env
+ExecStart=/opt/neodesk/neodesk-server backup --offsite /etc/neodesk/offsite.json
+StateDirectory=neodesk-offsite
+CacheDirectory=neodesk-offsite
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true

@@ -41,14 +41,22 @@ func copySQLite(ctx context.Context, db *store.DB) ([]byte, error) {
 	}
 	defer os.RemoveAll(dir)
 	path := filepath.Join(dir, "db.sqlite3")
-	if _, err := db.Exec(ctx, `VACUUM INTO ?`, path); err != nil {
-		return nil, fmt.Errorf("copy the database: %w", err)
+	if err := CopySQLiteTo(ctx, db, path); err != nil {
+		return nil, err
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read the database copy: %w", err)
 	}
 	return data, nil
+}
+
+// CopySQLiteTo writes a consistent SQLite snapshot to a new file.
+func CopySQLiteTo(ctx context.Context, db *store.DB, path string) error {
+	if _, err := db.Exec(ctx, `VACUUM INTO ?`, path); err != nil {
+		return fmt.Errorf("copy the database: %w", err)
+	}
+	return nil
 }
 
 // sqliteHeader starts every SQLite database file.
