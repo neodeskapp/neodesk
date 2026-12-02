@@ -23,6 +23,10 @@ func fakeFleetScope(asked *[]string) FleetScope {
 			return func(id string) bool { return id == "PEERAAA1" }, nil
 		case "bob":
 			return nil, nil
+		case "dave":
+			return nil, ErrFleetAccountDisabled
+		case "erin":
+			return nil, ErrFleetAccountNoFleet
 		}
 		return nil, ErrFleetAccountGone
 	}
@@ -194,5 +198,49 @@ func TestFleetSchedulerWaitsForTheConsole(t *testing.T) {
 	srv.fleetTick(next)
 	if got := commandsNamed(t, database, "PEERAAA1", fleetRunCommand); len(got) != 1 {
 		t.Errorf("with the scopes the round queued %d commands, want 1", len(got))
+	}
+}
+
+// A disabled account, and one that may no longer manage devices, reach
+// no device: the task's runs and the workflow's history say why (#522).
+func TestFleetScheduleStopsForAnAccountWithoutFleet(t *testing.T) {
+	srv, database := fleetServer(t)
+	var asked []string
+	srv.SetFleetScope(fakeFleetScope(&asked))
+	for account, why := range map[string]string{
+		"dave": `the account "dave" it runs for is disabled`,
+		"erin": `the account "erin" it runs for may no longer manage devices`,
+	} {
+		status, out := createTask(t, srv, map[string]any{"name": "Nightly " + account, "type": "script", "script": "id", "targets": "PEERAAA1",
+			"schedule_type": "cron", "schedule_value": "* * * * *", "created_by": account})
+		if status != http.StatusCreated {
+			t.Fatalf("create: %d %v", status, out)
+		}
+		taskID := int64(out["id"].(float64))
+		task, _ := database.Fleet().GetFleetTask(taskID)
+		next, _ := time.Parse(time.RFC3339, task.NextRun)
+		srv.runDueFleetTasks(next)
+		runs, _ := database.Fleet().ListFleetRuns(taskID, 0)
+		if len(runs) != 1 || runs[0].Status != db.FleetRunSkipped || !strings.Contains(runs[0].Output, why) {
+			t.Errorf("%s's task: %+v, want a skipped run saying %q", account, runs, why)
+		}
+
+		wf := `{"name":"Nightly ` + account + `","created_by":"` + account + `","nodes":[
+			{"id":"n1","type":"trigger_schedule","config":{"targets":"PEERAAA1","cron":"* * * * *"}},
+			{"id":"n2","type":"action_script","config":{"script":"hostname","shell":"bash"}}
+		],"connections":[{"id":"c1","from":"n1","to":"n2"}]}`
+		status, text := asConsole(t, srv, http.MethodPost, "/api/fleet/workflows", wf)
+		if status != http.StatusCreated {
+			t.Fatalf("save: %d %s", status, text)
+		}
+		id := strconv.FormatInt(int64(decode(t, text)["id"].(float64)), 10)
+		srv.runScheduledWorkflows(time.Now())
+		_, text = asConsole(t, srv, http.MethodGet, "/api/fleet/workflows/"+id+"/history", "")
+		if !strings.Contains(text, "Left out, "+strings.ReplaceAll(why, `"`, `\"`)) {
+			t.Errorf("%s's workflow history: %s", account, text)
+		}
+	}
+	if got := commandsNamed(t, database, "PEERAAA1", fleetRunCommand); len(got) != 0 {
+		t.Errorf("the device got %d commands from accounts without Fleet", len(got))
 	}
 }
