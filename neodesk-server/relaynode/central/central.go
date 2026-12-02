@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/relay"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/hub"
@@ -130,7 +131,7 @@ func (g *Glue) CreateRelayNode(n *hub.Node) error {
 	err := g.DB.CreateRelayNode(&db.RelayNode{
 		ID: n.ID, SiteID: n.SiteID, Name: n.Name, PublicKey: n.PublicKey,
 		LANAddr: g.nodeAddr(n.ID, n.LanAddr), PublicAddr: g.nodeAddr(n.ID, n.PublicAddr), Version: n.Version,
-		CreatedAt: n.CreatedAt, LastSeen: &n.CreatedAt,
+		CreatedAt: httpx.TimeOf(n.CreatedAt), LastSeen: httpx.TimePtr(&n.CreatedAt),
 	})
 	if err == nil {
 		g.Sites.Invalidate()
@@ -168,7 +169,7 @@ func toHubNode(n *db.RelayNode) *hub.Node {
 	return &hub.Node{
 		ID: n.ID, SiteID: n.SiteID, Name: n.Name, PublicKey: n.PublicKey,
 		LanAddr: n.LANAddr, PublicAddr: n.PublicAddr, Version: n.Version,
-		CreatedAt: n.CreatedAt, Revoked: n.Revoked(),
+		CreatedAt: n.CreatedAt.Time, Revoked: n.Revoked(),
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/serverinfo"
 	"github.com/neodeskapp/neodesk/neodesk-server/relaynode/wire"
@@ -33,7 +34,7 @@ type tokenAnswer struct {
 	// Command is the one-line Linux install (Commands.Linux).
 	Command   string        `json:"command"`
 	Commands  tokenCommands `json:"commands"`
-	ExpiresAt time.Time     `json:"expires_at"`
+	ExpiresAt httpx.Time    `json:"expires_at"`
 }
 
 type tokenCommands struct {
@@ -164,12 +165,12 @@ func (h *handlers) renameNode(w http.ResponseWriter, r *http.Request) {
 
 // reachJSON is one probe result.
 type reachJSON struct {
-	From      string    `json:"from"`
-	To        string    `json:"to"`
-	Via       string    `json:"via"`
-	OK        bool      `json:"ok"`
-	RTTMs     int       `json:"rtt_ms"`
-	CheckedAt time.Time `json:"checked_at"`
+	From      string     `json:"from"`
+	To        string     `json:"to"`
+	Via       string     `json:"via"`
+	OK        bool       `json:"ok"`
+	RTTMs     int        `json:"rtt_ms"`
+	CheckedAt httpx.Time `json:"checked_at"`
 }
 
 // reachability answers GET /api/sites/reachability: the last probe

@@ -37,12 +37,8 @@ func jsonOf(t *testing.T, v any) string {
 	return string(raw)
 }
 
-// The form a stored time and an id take in JSON, by database and by who
-// made the table.
-var (
-	sqliteTime = `"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d"`
-	isoTime    = `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
-)
+// The form a time takes in JSON.
+var isoTime = `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
 
 func idForm(db *store.DB, origin storetest.Origin, id string) string {
 	if db.IsPostgres() && origin == storetest.GoServerFirst {
@@ -54,11 +50,10 @@ func idForm(db *store.DB, origin storetest.Origin, id string) string {
 // idPattern matches an id in the form idForm gives, whatever its number.
 func idPattern(db *store.DB, origin storetest.Origin) string { return idForm(db, origin, `\d+`) }
 
-func timeForm(db *store.DB) string {
-	if db.IsPostgres() {
-		return isoTime
-	}
-	return sqliteTime
+// timeForm is the form of a time in an answer: the API's, on both
+// databases.
+func timeForm(*store.DB) string {
+	return isoTime
 }
 
 func TestFolders(t *testing.T) {

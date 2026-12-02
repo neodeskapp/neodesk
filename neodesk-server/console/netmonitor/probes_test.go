@@ -975,10 +975,10 @@ func TestNodeCheckTarget(t *testing.T) {
 			}
 			checkedAt, ok := after.LastCheckAt.Instant()
 			if !ok || checkedAt.Before(started.Add(-time.Second)) || checkedAt.After(time.Now().Add(time.Second)) {
-				t.Errorf("%s: last_check_at %s is not the time of the check", name, after.LastCheckAt.String())
+				t.Errorf("%s: last_check_at %s is not the time of the check", name, after.LastCheckAt.Text())
 			}
-			if !db.IsPostgres() && !isoMillis.MatchString(after.LastCheckAt.String()) {
-				t.Errorf("%s: last_check_at %q, want the form of toISOString", name, after.LastCheckAt.String())
+			if !db.IsPostgres() && !isoMillis.MatchString(after.LastCheckAt.Text()) {
+				t.Errorf("%s: last_check_at %q, want the form of toISOString", name, after.LastCheckAt.Text())
 			}
 			if after.UpdatedAt.IsNull() {
 				t.Errorf("%s: updated_at is not set", name)

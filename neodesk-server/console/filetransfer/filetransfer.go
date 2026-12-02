@@ -209,8 +209,8 @@ func (t *Transfer) MarshalJSON() ([]byte, error) {
 	o.Set("totalChunks", t.TotalChunks)
 	o.Set("chunksReceived", float64(t.ChunksReceived))
 	o.Set("createdBy", t.CreatedBy)
-	o.Set("createdAt", float64(t.CreatedAt))
-	o.Set("updatedAt", float64(t.UpdatedAt))
+	o.Set("createdAt", httpx.ISOTime(time.UnixMilli(t.CreatedAt)))
+	o.Set("updatedAt", httpx.ISOTime(time.UnixMilli(t.UpdatedAt)))
 	return marshal(o)
 }
 

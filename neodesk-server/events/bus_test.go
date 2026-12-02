@@ -3,6 +3,8 @@ package events
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func TestSubscribeAndPublish(t *testing.T) {
@@ -112,7 +114,7 @@ func TestSlowSubscriberDropsEvents(t *testing.T) {
 func TestMarshalEvent(t *testing.T) {
 	evt := Event{
 		Type:      EventPeerOnline,
-		Timestamp: time.Now(),
+		Timestamp: httpx.TimeOf(time.Now()),
 		Data:      map[string]string{"id": "TEST"},
 	}
 	data := MarshalEvent(evt)

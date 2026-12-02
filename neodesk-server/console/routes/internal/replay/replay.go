@@ -25,6 +25,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	serverdb "github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -401,6 +402,11 @@ func Load(t *testing.T, db *store.DB, name string) Recording {
 		}
 		rec.Seed = append(rec.Seed, Seed{SQL: "UPDATE access_tokens SET token_kind = 'device'"})
 	}
+	// The formats standard: Node's answers with their times as the API
+	// writes them now
+	for i := range rec.Steps {
+		rec.Steps[i].Answer = APITimes(rec.Steps[i].Answer)
+	}
 	return rec
 }
 
@@ -455,6 +461,9 @@ var (
 	nowSQLite   = regexp.MustCompile(`"20[2-9][0-9]-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}"`)
 	nowPostgres = regexp.MustCompile(`"20[2-9][0-9]-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z"`)
 )
+
+// APITimes is storetest.APITimes: Node's times as the API writes them now.
+func APITimes(body string) string { return storetest.APITimes(body) }
 
 // Normalize replaces the times of the run in a JSON text by a mark for
 // their form.

@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -62,7 +63,7 @@ func alert() integrations.Payload {
 		Version: integrations.PayloadVersion, DeliveryID: "dlv_1",
 		Server: integrations.ServerRef{Name: "Fernhill Desk", URL: "https://desk.example"},
 		Event: integrations.Event{
-			ID: "evt_1", Type: integrations.AlertRaised, OccurredAt: time.Date(2026, 12, 3, 0, 12, 0, 0, time.UTC),
+			ID: "evt_1", Type: integrations.AlertRaised, OccurredAt: httpx.TimeOf(time.Date(2026, 12, 3, 0, 12, 0, 0, time.UTC)),
 			Device: &integrations.Device{ID: "123456789", Name: "PC-7"}, Subject: "CPU above 90 %",
 			Link: "https://desk.example/devices?open=123456789",
 			Data: map[string]any{

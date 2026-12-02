@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -313,7 +314,7 @@ func numberOf(v middleware.Value, max float64, fraction bool) (jsbind.Value, boo
 // for anything else.
 func timeOf(v middleware.Value) (jsbind.Value, bool) {
 	if !v.Truthy() {
-		return jsbind.String(store.ISOTime(time.Now())), true
+		return jsbind.String(httpx.ISOTime(time.Now())), true
 	}
 	text, isText := v.Str()
 	if !isText {

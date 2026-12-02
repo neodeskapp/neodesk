@@ -11,6 +11,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -76,7 +77,7 @@ func TestActorIsRecordedAsCreatorAndHandler(t *testing.T) {
 	}
 
 	session := &db.BillingSession{ID: "bs-actor", DeviceID: "PEERAAA1", OperatorID: "apikey:console-bridge", Transport: "relay",
-		Status: billing.StatusPendingReport, BillingPhase: "included", StartedAt: time.Now().Add(-time.Hour), Currency: "EUR"}
+		Status: billing.StatusPendingReport, BillingPhase: "included", StartedAt: httpx.TimeOf(time.Now().Add(-time.Hour)), Currency: "EUR"}
 	if err := database.CreateBillingSession(session); err != nil {
 		t.Fatal(err)
 	}

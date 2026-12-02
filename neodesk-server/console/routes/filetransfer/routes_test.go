@@ -39,7 +39,7 @@ var (
 	transferID = regexp.MustCompile(`[0-9a-fA-F]{32}`)
 	recordID   = regexp.MustCompile(`"id":"([0-9a-f]{32})"`)
 	tempPath   = regexp.MustCompile(`"tempPath":"[^"]*[/\\]([0-9a-f]{32}_[^"/\\]*)"`)
-	stamps     = regexp.MustCompile(`"(createdAt|updatedAt)":[0-9]+`)
+	stamps     = regexp.MustCompile(`"(createdAt|updatedAt)":(?:[0-9]+|"[^"]*")`)
 )
 
 type world struct {

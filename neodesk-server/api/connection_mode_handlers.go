@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/policy/unattended"
 )
@@ -278,7 +279,7 @@ func (s *Server) processConnectionModeAck(deviceID string, body clientHeartbeatR
 // wireTime is a unix time as the device protocol writes times: RFC 3339
 // in UTC with milliseconds.
 func wireTime(unix int64) string {
-	return time.Unix(unix, 0).UTC().Format("2006-01-02T15:04:05.000Z")
+	return httpx.ISOTime(time.Unix(unix, 0))
 }
 
 func connectionModeWire(command *db.ConnectionModeCommand) map[string]any {

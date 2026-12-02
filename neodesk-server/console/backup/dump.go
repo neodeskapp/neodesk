@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -374,7 +375,7 @@ func postgresValueJSON(v any) ([]byte, error) {
 // microseconds after the milliseconds when it has any, so a restore
 // brings the time back whole.
 func dumpTime(t time.Time) string {
-	iso := store.ISOTime(t)
+	iso := httpx.ISOTime(t)
 	micro := t.Nanosecond() / 1000 % 1000
 	if micro == 0 {
 		return iso

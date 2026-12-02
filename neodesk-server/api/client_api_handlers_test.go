@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -391,7 +392,7 @@ func TestHandleClientAddressBookMergesOrgSharedBook(t *testing.T) {
 	defer database.Close()
 
 	if err := database.CreateOrganization(&db.Organization{
-		ID: "org-shared", Name: "Shared Org", Slug: "shared-org", CreatedAt: time.Now().UTC(),
+		ID: "org-shared", Name: "Shared Org", Slug: "shared-org", CreatedAt: httpx.TimeOf(time.Now().UTC()),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -439,14 +440,14 @@ func TestHandleClientAddressBookScopesOrgPeersByACL(t *testing.T) {
 	now := time.Now().UTC()
 	for _, id := range []string{"ALLOW1", "DENY1"} {
 		if err := database.UpsertPeer(&db.Peer{
-			ID: id, UUID: "uuid-" + id, Hostname: id, Status: "ONLINE", LastOnline: now,
+			ID: id, UUID: "uuid-" + id, Hostname: id, Status: "ONLINE", LastOnline: httpx.TimeOf(now),
 		}); err != nil {
 			t.Fatal(err)
 		}
 	}
 
 	if err := database.CreateOrganization(&db.Organization{
-		ID: "org-acl", Name: "ACL Org", Slug: "acl-org", CreatedAt: now,
+		ID: "org-acl", Name: "ACL Org", Slug: "acl-org", CreatedAt: httpx.TimeOf(now),
 	}); err != nil {
 		t.Fatal(err)
 	}

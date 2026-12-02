@@ -2,7 +2,8 @@ package integrations
 
 import (
 	"encoding/json"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Type names an event. The names are part of the webhook payload and stay
@@ -103,9 +104,9 @@ type Device struct {
 // Event is something that happened, as integrations receive it. Emit
 // fills ID and OccurredAt when they are empty.
 type Event struct {
-	ID         string    `json:"id"`
-	Type       Type      `json:"type"`
-	OccurredAt time.Time `json:"occurred_at"`
+	ID         string     `json:"id"`
+	Type       Type       `json:"type"`
+	OccurredAt httpx.Time `json:"occurred_at"`
 	// OrganizationID is the organization the event belongs to, when it is
 	// known; the device's organization is looked up when it is empty.
 	OrganizationID string  `json:"organization_id,omitempty"`

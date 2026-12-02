@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // An account may be signed in on several browsers at once (DECISIONS
@@ -127,12 +129,23 @@ type Device struct {
 	IPAddress string `json:"ipAddress"`
 	UserAgent string `json:"userAgent"`
 	// CreatedAt (the sign-in), LastActivityAt and ExpiresAt are in
-	// milliseconds.
-	CreatedAt      int64 `json:"createdAt"`
-	LastActivityAt int64 `json:"lastActivityAt"`
-	ExpiresAt      int64 `json:"expiresAt"`
+	// milliseconds; the JSON has them as API times (MarshalJSON).
+	CreatedAt      int64 `json:"-"`
+	LastActivityAt int64 `json:"-"`
+	ExpiresAt      int64 `json:"-"`
 
 	sid string
+}
+
+// MarshalJSON writes the device with its times as API times.
+func (d Device) MarshalJSON() ([]byte, error) {
+	type plain Device
+	return httpx.Marshal(struct {
+		plain
+		CreatedAt      httpx.Time `json:"createdAt"`
+		LastActivityAt httpx.Time `json:"lastActivityAt"`
+		ExpiresAt      httpx.Time `json:"expiresAt"`
+	}{plain(d), httpx.UnixMilliTime(d.CreatedAt), httpx.UnixMilliTime(d.LastActivityAt), httpx.UnixMilliTime(d.ExpiresAt)})
 }
 
 // Describe is the device in plain words for the audit log: "Firefox on

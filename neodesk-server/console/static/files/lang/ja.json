@@ -11604,6 +11604,7 @@
     "invalid_value_for": "{field} の値が無効です",
     "jwt_decode_failed": "JWT をデコードできませんでした: {error}",
     "unsupported_shell": "サポートされていないシェルです。使用可能: {shells}",
-    "input_too_large": "入力が大きすぎます (最大 {size})"
+    "input_too_large": "入力が大きすぎます (最大 {size})",
+    "time_format": "{member} はタイムゾーン付きの RFC 3339 形式の時刻にしてください (例: {example})"
   }
 }

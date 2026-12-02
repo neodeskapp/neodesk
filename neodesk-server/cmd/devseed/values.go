@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -64,7 +65,7 @@ func (s stamp) sqlite() any {
 func sqliteText(ms float64) string { return jsDate(ms).Format("2006-01-02 15:04:05") }
 
 // isoText is the time as toISOString writes it.
-func isoText(ms float64) string { return store.ISOTime(jsDate(ms)) }
+func isoText(ms float64) string { return httpx.ISOTime(jsDate(ms)) }
 
 // flag is a yes or no column: 0 or 1 on SQLite, true or false in a
 // PostgreSQL boolean column.

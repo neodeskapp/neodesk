@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/sessiongrant"
 )
 
@@ -176,7 +177,7 @@ func (g *Gateway) StartDesktopSession(ctx context.Context, browserConn *websocke
 	msg := &Message{
 		Type:      "desktop_start",
 		ID:        sessionID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 
@@ -290,7 +291,7 @@ func (g *Gateway) RelayDesktopInput(ctx context.Context, sessionID string, input
 	payloadData, _ := json.Marshal(input)
 	msg := &Message{
 		Type:      "desktop_input",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 
@@ -320,7 +321,7 @@ func (g *Gateway) RelayDesktopControl(ctx context.Context, sessionID, controlTyp
 	payloadData, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "desktop_control",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 	return ds.deviceConn.WriteMessage(ctx, msg)
@@ -342,7 +343,7 @@ func (g *Gateway) RelayDesktopResize(ctx context.Context, sessionID string, widt
 	payloadData, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "desktop_resize",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 
@@ -442,7 +443,7 @@ func (g *Gateway) EndDesktopSession(ctx context.Context, sessionID, reason strin
 	data, _ := json.Marshal(endPayload)
 	msg := &Message{
 		Type:      "desktop_end",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	_ = ds.deviceConn.WriteMessage(ctx, msg)

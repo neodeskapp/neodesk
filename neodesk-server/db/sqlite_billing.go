@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
@@ -35,14 +36,14 @@ func scanBillingSession(row scanner) (*BillingSession, error) {
 	if err != nil {
 		return nil, err
 	}
-	sess.StartedAt = parseSQLiteTime(startedAt.String)
+	sess.StartedAt = httpx.TimeOf(parseSQLiteTime(startedAt.String))
 	if endedAt.Valid && endedAt.String != "" {
 		t := parseSQLiteTime(endedAt.String)
-		sess.EndedAt = &t
+		sess.EndedAt = httpx.TimePtr(&t)
 	}
 	sess.ClockSyncedAtStart = clockSynced != 0
-	sess.CreatedAt = parseSQLiteTime(createdAt.String)
-	sess.UpdatedAt = parseSQLiteTime(updatedAt.String)
+	sess.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
+	sess.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 	return &sess, nil
 }
 
@@ -83,8 +84,8 @@ func (s *SQLiteDB) GetBillingPackage(id string) (*BillingPackage, error) {
 		return nil, err
 	}
 	p.Rules = decodeRuleOverrides(rules)
-	p.CreatedAt = parseSQLiteTime(createdAt.String)
-	p.UpdatedAt = parseSQLiteTime(updatedAt.String)
+	p.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
+	p.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 	return &p, nil
 }
 
@@ -107,8 +108,8 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 			return nil, err
 		}
 		p.Rules = decodeRuleOverrides(rules)
-		p.CreatedAt = parseSQLiteTime(createdAt.String)
-		p.UpdatedAt = parseSQLiteTime(updatedAt.String)
+		p.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
+		p.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 		out = append(out, &p)
 	}
 	return out, rows.Err()
@@ -148,7 +149,7 @@ func (s *SQLiteDB) CreateBillingContract(c *BillingContract) error {
 		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate_minor, hourly_rate_minor, valid_from, valid_until, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
 		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, nullInt64(c.OverageRateMinor), c.HourlyRateMinor,
-		formatSQLiteTimePtr(c.ValidFrom), formatSQLiteTimePtr(c.ValidUntil),
+		formatSQLiteTimePtr(c.ValidFrom.Std()), formatSQLiteTimePtr(c.ValidUntil.Std()),
 	)
 	return err
 }
@@ -222,14 +223,14 @@ func (s *SQLiteDB) queryBillingContract(where string, args ...any) (*BillingCont
 	}
 	if validFrom.Valid {
 		t := parseSQLiteTime(validFrom.String)
-		c.ValidFrom = &t
+		c.ValidFrom = httpx.TimePtr(&t)
 	}
 	if validUntil.Valid {
 		t := parseSQLiteTime(validUntil.String)
-		c.ValidUntil = &t
+		c.ValidUntil = httpx.TimePtr(&t)
 	}
-	c.CreatedAt = parseSQLiteTime(createdAt.String)
-	c.UpdatedAt = parseSQLiteTime(updatedAt.String)
+	c.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
+	c.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 	c.FillLegacyOrgFields()
 	return &c, nil
 }
@@ -289,14 +290,14 @@ func (s *SQLiteDB) ListBillingContracts(filter BillingContractFilter) ([]*Billin
 		}
 		if validFrom.Valid {
 			t := parseSQLiteTime(validFrom.String)
-			c.ValidFrom = &t
+			c.ValidFrom = httpx.TimePtr(&t)
 		}
 		if validUntil.Valid {
 			t := parseSQLiteTime(validUntil.String)
-			c.ValidUntil = &t
+			c.ValidUntil = httpx.TimePtr(&t)
 		}
-		c.CreatedAt = parseSQLiteTime(createdAt.String)
-		c.UpdatedAt = parseSQLiteTime(updatedAt.String)
+		c.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
+		c.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 		c.FillLegacyOrgFields()
 		out = append(out, &c)
 	}
@@ -313,7 +314,7 @@ func (s *SQLiteDB) UpdateBillingContract(c *BillingContract) error {
 	_, err := s.db.Exec(
 		`UPDATE billing_contracts SET status=?, remaining_minutes=?, overage_rate_minor=?, hourly_rate_minor=?, valid_from=?, valid_until=?, current_period_ym=?, updated_at=datetime('now') WHERE id=?`,
 		c.Status, c.RemainingMinutes, nullInt64(c.OverageRateMinor), c.HourlyRateMinor,
-		formatSQLiteTimePtr(c.ValidFrom), formatSQLiteTimePtr(c.ValidUntil), c.CurrentPeriodYM, c.ID,
+		formatSQLiteTimePtr(c.ValidFrom.Std()), formatSQLiteTimePtr(c.ValidUntil.Std()), c.CurrentPeriodYM, c.ID,
 	)
 	return err
 }
@@ -483,7 +484,7 @@ func (s *SQLiteDB) ListBillingLedger(sessionID string) ([]*BillingSessionLedger,
 		if err := rows.Scan(&e.ID, &e.SessionID, &e.EventType, &e.Details, &createdAt); err != nil {
 			return nil, err
 		}
-		e.CreatedAt = parseSQLiteTime(createdAt.String)
+		e.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
 		out = append(out, &e)
 	}
 	return out, rows.Err()
@@ -516,7 +517,7 @@ func (s *SQLiteDB) GetBillingWorkReportBySession(sessionID string) (*BillingWork
 	if err != nil {
 		return nil, err
 	}
-	r.CreatedAt = parseSQLiteTime(createdAt.String)
+	r.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
 	return &r, nil
 }
 
@@ -547,7 +548,7 @@ func (s *SQLiteDB) ListBillingWorkReports(orgID string, limit int) ([]*BillingWo
 		if err := rows.Scan(&r.ID, &r.SessionID, &r.OperatorID, &r.Summary, &r.Category, &r.TicketRef, &createdAt); err != nil {
 			return nil, err
 		}
-		r.CreatedAt = parseSQLiteTime(createdAt.String)
+		r.CreatedAt = httpx.TimeOf(parseSQLiteTime(createdAt.String))
 		out = append(out, &r)
 	}
 	return out, rows.Err()
@@ -607,7 +608,7 @@ func (s *SQLiteDB) GetBillingPeriodTotal(contractID, periodYM string) (*BillingP
 	if err != nil {
 		return nil, err
 	}
-	t.UpdatedAt = parseSQLiteTime(updatedAt.String)
+	t.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 	return &t, nil
 }
 
@@ -645,7 +646,7 @@ func scanBillingPeriodTotalsSQLite(rows *sql.Rows) ([]*BillingPeriodTotal, error
 		if err := rows.Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverageMinor, &t.Currency, &t.IncludedLimitSnapshot, &updatedAt); err != nil {
 			return nil, err
 		}
-		t.UpdatedAt = parseSQLiteTime(updatedAt.String)
+		t.UpdatedAt = httpx.TimeOf(parseSQLiteTime(updatedAt.String))
 		out = append(out, &t)
 	}
 	return out, rows.Err()

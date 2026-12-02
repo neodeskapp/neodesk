@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func newTestDB(t *testing.T) *SQLiteDB {
@@ -61,7 +63,7 @@ func TestUpsertAndGetPeer(t *testing.T) {
 		Version:    "1.2.3",
 		Status:     "ONLINE",
 		NATType:    1,
-		LastOnline: time.Now().Truncate(time.Second),
+		LastOnline: httpx.TimeOf(time.Now().Truncate(time.Second)),
 	}
 
 	if err := db.UpsertPeer(peer); err != nil {
@@ -869,7 +871,7 @@ func TestListUsersToleratesNullLastLogin(t *testing.T) {
 	if err != nil || got == nil {
 		t.Fatalf("GetUserByID: user=%v err=%v", got, err)
 	}
-	if got.LastLogin != "" {
+	if !got.LastLogin.IsZero() {
 		t.Errorf("LastLogin: got %q, want empty string after COALESCE", got.LastLogin)
 	}
 	if got.TOTPSecret != "" {
@@ -889,7 +891,7 @@ func TestDeleteUserClearsOrgLinks(t *testing.T) {
 		ID:        "org-292",
 		Name:      "Org 292",
 		Slug:      "org-292",
-		CreatedAt: time.Now().UTC(),
+		CreatedAt: httpx.TimeOf(time.Now().UTC()),
 	}
 	if err := db.CreateOrganization(org); err != nil {
 		t.Fatalf("CreateOrganization: %v", err)

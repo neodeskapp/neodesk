@@ -17,6 +17,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
@@ -89,9 +90,9 @@ func scopeOf(d *kit.Deps) scopeFunc {
 }
 
 type answer struct {
-	Success     bool        `json:"success"`
-	Data        *collection `json:"data"`
-	GeneratedAt int64       `json:"generatedAt"`
+	Success     bool            `json:"success"`
+	Data        *collection     `json:"data"`
+	GeneratedAt httpx.MilliTime `json:"generatedAt"`
 }
 
 // trends answers GET /api/reports/trends?days=14. days is cut to 1 to 90;
@@ -110,7 +111,7 @@ func (h *handlers) trends(w http.ResponseWriter, r *http.Request) {
 		kit.Fail(w, r, http.StatusBadGateway, kit.T(r, "errors.server_error", nil))
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: entry.data.visibleTo(scope), GeneratedAt: entry.at})
+	kit.JSON(w, r, http.StatusOK, answer{Success: true, Data: entry.data.visibleTo(scope), GeneratedAt: httpx.MilliTime(entry.at)})
 }
 
 // daysOf is Math.min(90, Math.max(1, parseInt(days, 10) || 14)).

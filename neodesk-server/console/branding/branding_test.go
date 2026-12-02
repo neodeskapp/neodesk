@@ -1062,10 +1062,8 @@ func TestProfiles(t *testing.T) {
 		if list[0].Name != "Default" || list[1].Name != strings.Repeat("n", 80) || len(list[1].Description.String) != 200 || list[0].IsActive.True() {
 			t.Errorf("list: %s", clip(Stringify([]any{list[0], list[1]})))
 		}
-		timeForm := `"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d"`
-		if db.IsPostgres() {
-			timeForm = `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
-		}
+		// The same on both databases: the API's form of a time
+		timeForm := `"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"`
 		if got := Stringify(list[0]); !regexp.MustCompile(`^\{"id":2,"name":"Default","description":"","is_active":0,"created_at":` + timeForm + `,"updated_at":` + timeForm + `\}$`).MatchString(got) {
 			t.Errorf("a profile in JSON: %s", got)
 		}

@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
@@ -292,13 +293,13 @@ func (s *Server) handleUpdateBillingContract(w http.ResponseWriter, r *http.Requ
 	if raw, ok := patch["valid_from"]; ok {
 		var t *time.Time
 		if err := json.Unmarshal(raw, &t); err == nil {
-			existing.ValidFrom = t
+			existing.ValidFrom = httpx.TimePtr(t)
 		}
 	}
 	if raw, ok := patch["valid_until"]; ok {
 		var t *time.Time
 		if err := json.Unmarshal(raw, &t); err == nil {
-			existing.ValidUntil = t
+			existing.ValidUntil = httpx.TimePtr(t)
 		}
 	}
 	if err := s.db.UpdateBillingContract(existing); err != nil {
@@ -574,8 +575,8 @@ func (s *Server) handleExportBillingSessions(w http.ResponseWriter, r *http.Requ
 			BilledMinutes:      sess.BilledMinutes,
 			AmountOverageMinor: sess.AmountOverageMinor,
 			Currency:           sess.Currency,
-			StartedAt:          sess.StartedAt,
-			EndedAt:            sess.EndedAt,
+			StartedAt:          sess.StartedAt.Time,
+			EndedAt:            sess.EndedAt.Std(),
 		})
 	}
 	data, err := billing.WriteSessionsCSV(exportRows)

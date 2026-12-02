@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
@@ -63,7 +64,7 @@ func (s *Server) targetPaused(id string) bool {
 	if err != nil || p == nil {
 		return false
 	}
-	return p.Status == "PAUSED" && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= pausedWindow
+	return p.Status == "PAUSED" && !p.LastOnline.IsZero() && time.Since(p.LastOnline.Time) <= pausedWindow
 }
 
 // punchHoleOfflineOrPaused answers a punch to a target that is not on the
@@ -3410,7 +3411,7 @@ func (s *Server) recordConnectionSession(raddr *net.UDPAddr, initiatorID, target
 		Transport: transport,
 		RelayUUID: strings.TrimSpace(relayUUID),
 		Source:    "signal",
-		StartedAt: time.Now().UTC(),
+		StartedAt: httpx.TimeOf(time.Now().UTC()),
 	}
 	if raddr != nil {
 		sess.PeerIP = raddr.IP.String()
@@ -3909,7 +3910,7 @@ func (s *Server) closePendingEnrollmentInOpenMode(peerID, clientIP string) {
 	}
 	decision.Status = "approved"
 	decision.Banned = false
-	decision.DecidedAt = time.Now().UTC().Format(time.RFC3339)
+	decision.DecidedAt = httpx.ISOTime(time.Now())
 	if data, err := json.Marshal(decision); err == nil {
 		if err := s.db.SetConfig("enrollment_decision_"+peerID, string(data)); err != nil {
 			log.Printf("[signal] Enrollment: could not save the open mode approval of %s: %v", peerID, err)
@@ -4096,7 +4097,7 @@ func (s *Server) recordPendingEnrollment(peerID, clientIP string, meta pendingEn
 		Platform:  meta.Platform,
 		Version:   meta.Version,
 		IP:        clientIP,
-		CreatedAt: time.Now().UTC().Format(time.RFC3339),
+		CreatedAt: httpx.ISOTime(time.Now()),
 	}
 	data, err := json.Marshal(info)
 	if err != nil {

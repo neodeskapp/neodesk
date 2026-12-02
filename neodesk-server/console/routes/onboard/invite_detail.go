@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 )
@@ -14,14 +15,14 @@ import (
 // inviteDevice is a computer that joined with an invite, as the invite
 // sheet's steps start from it.
 type inviteDevice struct {
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	Hostname   string `json:"hostname"`
-	Platform   string `json:"platform"`
-	FolderID   *int64 `json:"folder_id"`
-	FolderName string `json:"folder_name"`
-	Online     bool   `json:"online"`
-	JoinedAt   string `json:"joined_at"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Hostname   string     `json:"hostname"`
+	Platform   string     `json:"platform"`
+	FolderID   *int64     `json:"folder_id"`
+	FolderName string     `json:"folder_name"`
+	Online     bool       `json:"online"`
+	JoinedAt   httpx.Time `json:"joined_at"`
 	// DeviceType is what the computer runs as its NeoDesk reports it:
 	// "neodesk-support" for the Companion, "neodesk" for NeoDesk
 	// Desktop, "" until it says
@@ -31,10 +32,10 @@ type inviteDevice struct {
 // inviteRefusal is the last computer an invite's join refused. KeyRequest
 // says its new key waits for an administrator (Approve new key).
 type inviteRefusal struct {
-	DeviceID   string `json:"device_id"`
-	Reason     string `json:"reason"`
-	At         string `json:"at"`
-	KeyRequest bool   `json:"key_request"`
+	DeviceID   string     `json:"device_id"`
+	Reason     string     `json:"reason"`
+	At         httpx.Time `json:"at"`
+	KeyRequest bool       `json:"key_request"`
 }
 
 // inviteDetail is GET /api/onboard/invites/{id}.
@@ -85,7 +86,7 @@ func (h *handlers) getInvite(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if state.Refused != nil {
-		refused := &inviteRefusal{DeviceID: state.Refused.DeviceID, Reason: state.Refused.Reason, At: state.Refused.At}
+		refused := &inviteRefusal{DeviceID: state.Refused.DeviceID, Reason: state.Refused.Reason, At: httpx.StoredTime(state.Refused.At)}
 		if refused.Reason == "key_changed" {
 			if refused.KeyRequest, err = h.codes.HasKeyRequest(ctx, refused.DeviceID); err != nil {
 				h.serverError(w, r, "Read key request:", err)
@@ -100,7 +101,7 @@ func (h *handlers) getInvite(w http.ResponseWriter, r *http.Request) {
 // joinedDevice reads a joined computer from the device table; ok is false
 // for one that is gone since.
 func (h *handlers) joinedDevice(ctx context.Context, joined onboard.Joined) (inviteDevice, bool, error) {
-	d := inviteDevice{ID: joined.DeviceID, JoinedAt: joined.JoinedAt}
+	d := inviteDevice{ID: joined.DeviceID, JoinedAt: httpx.StoredTime(joined.JoinedAt)}
 	if h.d.Store == nil {
 		return d, false, nil
 	}

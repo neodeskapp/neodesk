@@ -29,6 +29,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -334,8 +336,8 @@ func (s *Server) handleCreatePairingCode(w http.ResponseWriter, r *http.Request)
 	record := &pairingRecord{
 		ID:        hash[:16],
 		Label:     label,
-		CreatedAt: now.Format(time.RFC3339),
-		ExpiresAt: now.Add(pairingCodeTTL).Format(time.RFC3339),
+		CreatedAt: httpx.ISOTime(now),
+		ExpiresAt: httpx.ISOTime(now.Add(pairingCodeTTL)),
 		CreatedBy: actorFromCtx(r),
 		UsesLeft:  pairingCodeMaxUses,
 

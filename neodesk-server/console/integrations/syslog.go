@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // A syslog target sends events to a SIEM or log server as RFC 5424
@@ -301,7 +303,7 @@ func (k *syslogSink) conn(ctx context.Context, t *Target, st SyslogSettings) (*s
 		}
 	}
 	c := k.conns[t.ID]
-	if c != nil && (c.version != t.Updated || !c.alive()) {
+	if c != nil && (c.version != int64(t.Updated) || !c.alive()) {
 		c.Close()
 		delete(k.conns, t.ID)
 		c = nil
@@ -350,7 +352,7 @@ func dialSyslog(ctx context.Context, g *Guard, t *Target, st SyslogSettings) (*s
 	if err != nil {
 		return nil, fmt.Errorf("can't connect: %s", cleanDialError(err))
 	}
-	c := &syslogConn{raw: raw, w: raw, stream: network == "tcp", version: t.Updated, used: time.Now()}
+	c := &syslogConn{raw: raw, w: raw, stream: network == "tcp", version: int64(t.Updated), used: time.Now()}
 	if scheme == "tls" {
 		host, _, _ := net.SplitHostPort(addr)
 		cfg := &tls.Config{MinVersion: tls.VersionTLS12, ServerName: host}
@@ -454,7 +456,7 @@ func syslogMessage(ctx context.Context, s *Service, t *Target, st SyslogSettings
 	}
 	at := ev.OccurredAt
 	if at.IsZero() {
-		at = time.Now()
+		at = httpx.TimeOf(time.Now())
 	}
 	var body []byte
 	switch st.Format {

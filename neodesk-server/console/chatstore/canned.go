@@ -6,16 +6,18 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Canned is a canned reply: shared (OwnerID 0), which accounts with
 // chat.canned_manage keep, or an account's own.
 type Canned struct {
-	ID        int64  `json:"id"`
-	OwnerID   int64  `json:"owner_id"`
-	Title     string `json:"title"`
-	Body      string `json:"body"`
-	UpdatedMs int64  `json:"updated_at"`
+	ID        int64           `json:"id"`
+	OwnerID   int64           `json:"owner_id"`
+	Title     string          `json:"title"`
+	Body      string          `json:"body"`
+	UpdatedMs httpx.MilliTime `json:"updated_at"`
 }
 
 // Shared reports whether every account sees the reply.

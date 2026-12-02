@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/sqliteuri"
 	_ "modernc.org/sqlite"
 )
@@ -1045,10 +1046,10 @@ func (s *SQLiteDB) GetPeer(id string) (*Peer, error) {
 		return nil, fmt.Errorf("db: GetPeer(%q): %w", id, err)
 	}
 
-	p.LastOnline = parseTime(lastOnline)
-	p.CreatedAt = parseTime(createdAt)
-	p.BannedAt = parseTimePtr(bannedAt)
-	p.DeletedAt = parseTimePtr(deletedAt)
+	p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+	p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+	p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+	p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 
 	return p, nil
 }
@@ -1116,10 +1117,10 @@ func (s *SQLiteDB) GetPeersByIDs(ids []string) (map[string]*Peer, error) {
 		); err != nil {
 			return nil, fmt.Errorf("db: GetPeersByIDs scan: %w", err)
 		}
-		p.LastOnline = parseTime(lastOnline)
-		p.CreatedAt = parseTime(createdAt)
-		p.BannedAt = parseTimePtr(bannedAt)
-		p.DeletedAt = parseTimePtr(deletedAt)
+		p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+		p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+		p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+		p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 		out[p.ID] = p
 	}
 	if err := rows.Err(); err != nil {
@@ -1178,7 +1179,7 @@ func (s *SQLiteDB) UpsertPeer(p *Peer) error {
 		   soft_deleted/deleted_at on conflict. Restoration is now an explicit
 		   operation — see RestorePeer. */
 		p.ID, p.UUID, p.PK, p.IP, p.User, p.Hostname, p.OS, p.Version,
-		p.Status, p.NATType, formatTime(p.LastOnline),
+		p.Status, p.NATType, formatTime(p.LastOnline.Time),
 		p.Disabled, p.Note, p.Tags, p.HeartbeatSeq,
 		p.DeviceType, p.LinkedPeerID, p.DisplayName,
 	)
@@ -1301,10 +1302,10 @@ func (s *SQLiteDB) ListPeers(includeDeleted bool) ([]*Peer, error) {
 		); err != nil {
 			return nil, fmt.Errorf("db: ListPeers scan: %w", err)
 		}
-		p.LastOnline = parseTime(lastOnline)
-		p.CreatedAt = parseTime(createdAt)
-		p.BannedAt = parseTimePtr(bannedAt)
-		p.DeletedAt = parseTimePtr(deletedAt)
+		p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+		p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+		p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+		p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 		peers = append(peers, p)
 	}
 	return peers, rows.Err()
@@ -1355,10 +1356,10 @@ func (s *SQLiteDB) ListPeersPaginated(includeDeleted bool, limit, offset int) ([
 		); err != nil {
 			return nil, 0, fmt.Errorf("db: ListPeersPaginated scan: %w", err)
 		}
-		p.LastOnline = parseTime(lastOnline)
-		p.CreatedAt = parseTime(createdAt)
-		p.BannedAt = parseTimePtr(bannedAt)
-		p.DeletedAt = parseTimePtr(deletedAt)
+		p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+		p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+		p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+		p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 		peers = append(peers, p)
 	}
 	return peers, total, rows.Err()
@@ -1553,9 +1554,9 @@ func (s *SQLiteDB) GetPeerAvailabilityEvents(peerID string, from, to time.Time) 
 			return nil, err
 		}
 		if t, err := time.ParseInLocation("2006-01-02 15:04:05", created, time.UTC); err == nil {
-			ev.CreatedAt = t
+			ev.CreatedAt = httpx.TimeOf(t)
 		} else if t, err := time.Parse(time.RFC3339, created); err == nil {
-			ev.CreatedAt = t.UTC()
+			ev.CreatedAt = httpx.TimeOf(t.UTC())
 		}
 		out = append(out, ev)
 	}
@@ -1599,7 +1600,7 @@ func (s *SQLiteDB) StartPeerConnectionSession(sess *PeerConnectionSession) (int6
 
 	now := time.Now().UTC()
 	if sess.StartedAt.IsZero() {
-		sess.StartedAt = now
+		sess.StartedAt = httpx.TimeOf(now)
 	}
 	if sess.Source == "" {
 		sess.Source = "signal"
@@ -1731,11 +1732,11 @@ func (s *SQLiteDB) ListPeerConnectionSessions(hostID string, limit int) ([]*Peer
 			return nil, err
 		}
 		if started.Valid {
-			sess.StartedAt = parseSQLiteDateTime(started.String)
+			sess.StartedAt = httpx.TimeOf(parseSQLiteDateTime(started.String))
 		}
 		if ended.Valid && ended.String != "" {
 			t := parseSQLiteDateTime(ended.String)
-			sess.EndedAt = &t
+			sess.EndedAt = httpx.TimePtr(&t)
 		}
 		sess.FillDerived()
 		out = append(out, sess)
@@ -2036,7 +2037,7 @@ func (s *SQLiteDB) GetIDChangeHistory(id string) ([]*IDChangeHistory, error) {
 		if err := rows.Scan(&h.OldID, &h.NewID, &changedAt, &h.Reason); err != nil {
 			return nil, err
 		}
-		h.ChangedAt, _ = time.Parse("2006-01-02 15:04:05", changedAt)
+		h.ChangedAt = httpx.StoredTime(changedAt)
 		history = append(history, h)
 	}
 	return history, rows.Err()
@@ -2118,10 +2119,10 @@ func (s *SQLiteDB) GetLinkedPeers(id string) ([]*Peer, error) {
 		); err != nil {
 			return nil, fmt.Errorf("db: GetLinkedPeers scan: %w", err)
 		}
-		p.LastOnline = parseTime(lastOnline)
-		p.CreatedAt = parseTime(createdAt)
-		p.BannedAt = parseTimePtr(bannedAt)
-		p.DeletedAt = parseTimePtr(deletedAt)
+		p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+		p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+		p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+		p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 		peers = append(peers, p)
 	}
 	return peers, rows.Err()
@@ -2259,10 +2260,10 @@ func (s *SQLiteDB) ListPeersByTag(tag string) ([]*Peer, error) {
 		); err != nil {
 			return nil, fmt.Errorf("db: ListPeersByTag scan: %w", err)
 		}
-		p.LastOnline = parseTime(lastOnline)
-		p.CreatedAt = parseTime(createdAt)
-		p.BannedAt = parseTimePtr(bannedAt)
-		p.DeletedAt = parseTimePtr(deletedAt)
+		p.LastOnline = httpx.TimeOf(parseTime(lastOnline))
+		p.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+		p.BannedAt = httpx.TimePtr(parseTimePtr(bannedAt))
+		p.DeletedAt = httpx.TimePtr(parseTimePtr(deletedAt))
 		peers = append(peers, p)
 	}
 	return peers, rows.Err()
@@ -2576,7 +2577,7 @@ func (s *SQLiteDB) CreateAPIKey(k *APIKey) error {
 	defer s.mu.Unlock()
 	res, err := s.db.Exec(`INSERT INTO api_keys (key_hash, key_prefix, name, role, expires_at)
 		VALUES (?, ?, ?, ?, ?)`,
-		k.KeyHash, k.KeyPrefix, k.Name, k.Role, k.ExpiresAt)
+		k.KeyHash, k.KeyPrefix, k.Name, k.Role, sqliteText(k.ExpiresAt))
 	if err != nil {
 		return fmt.Errorf("db: CreateAPIKey: %w", err)
 	}
@@ -2755,11 +2756,11 @@ func parseDeviceTokenTime(ns sql.NullString) *time.Time {
 // setDeviceTokenTimes fills the times of a scanned device token row.
 func setDeviceTokenTimes(t *DeviceToken, createdAt, expiresAt, revokedAt, lastUsedAt sql.NullString) {
 	if tm := parseDeviceTokenTime(createdAt); tm != nil {
-		t.CreatedAt = *tm
+		t.CreatedAt = httpx.TimeOf(*tm)
 	}
-	t.ExpiresAt = parseDeviceTokenTime(expiresAt)
-	t.RevokedAt = parseDeviceTokenTime(revokedAt)
-	t.LastUsedAt = parseDeviceTokenTime(lastUsedAt)
+	t.ExpiresAt = httpx.TimePtr(parseDeviceTokenTime(expiresAt))
+	t.RevokedAt = httpx.TimePtr(parseDeviceTokenTime(revokedAt))
+	t.LastUsedAt = httpx.TimePtr(parseDeviceTokenTime(lastUsedAt))
 }
 
 // ListDeviceTokens returns all device tokens.
@@ -2860,7 +2861,7 @@ func (s *SQLiteDB) ValidateToken(tokenHash string) (*DeviceToken, error) {
 	}
 
 	// Check expiration
-	if t.ExpiresAt != nil && time.Now().After(*t.ExpiresAt) {
+	if t.ExpiresAt != nil && time.Now().After(t.ExpiresAt.Time) {
 		// Mark as expired if not already
 		s.mu.Lock()
 		s.db.Exec(`UPDATE device_tokens SET status='expired' WHERE id=? AND status NOT IN ('revoked', 'expired')`, t.ID)
@@ -2989,7 +2990,7 @@ func (s *SQLiteDB) GetPeerMetrics(peerID string, limit int) ([]*PeerMetric, erro
 		}
 		m.CPU, m.Memory, m.Disk = nullFloat(cpu), nullFloat(memory), nullFloat(disk)
 		m.NetRx, m.NetTx = nullFloat(rx), nullFloat(tx)
-		m.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
+		m.CreatedAt = httpx.StoredTime(createdAt)
 		metrics = append(metrics, &m)
 	}
 	return metrics, nil
@@ -3049,7 +3050,7 @@ func (s *SQLiteDB) SaveTelemetrySnapshot(snapshot *TelemetrySnapshot) error {
 			collected_at = excluded.collected_at,
 			received_at = datetime('now')`,
 		snapshot.DeviceID, snapshot.Kind, snapshot.SampleID, snapshot.Status,
-		snapshot.Payload, snapshot.CollectedAt)
+		snapshot.Payload, rfc3339NanoText(snapshot.CollectedAt))
 	return err
 }
 
@@ -3083,7 +3084,7 @@ func (s *SQLiteDB) QueueTelemetryCommand(command *TelemetryCommand) (int64, erro
 		INSERT INTO device_telemetry_commands
 			(device_id, command, args, status, expires_at)
 		VALUES (?, ?, ?, 'pending', ?)`,
-		command.DeviceID, command.Command, command.Args, command.ExpiresAt)
+		command.DeviceID, command.Command, command.Args, sqliteText(command.ExpiresAt))
 	if err != nil {
 		return 0, err
 	}
@@ -3120,7 +3121,7 @@ func (s *SQLiteDB) GetPendingTelemetryCommands(deviceID string, limit int) ([]*T
 			return nil, err
 		}
 		if completedAt.Valid {
-			command.CompletedAt = completedAt.String
+			command.CompletedAt = httpx.StoredTime(completedAt.String)
 		}
 		commands = append(commands, command)
 	}
@@ -3234,7 +3235,7 @@ func (s *SQLiteDB) GetChatHistory(conversationID string, limit int) ([]*ChatMess
 		if err := rows.Scan(&m.ID, &m.ConversationID, &m.FromID, &m.FromName, &m.ToID, &m.Text, &m.Read, &createdAt); err != nil {
 			return nil, err
 		}
-		m.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
+		m.CreatedAt = httpx.StoredTime(createdAt)
 		msgs = append(msgs, &m)
 	}
 	// Reverse so oldest is first
@@ -3271,7 +3272,7 @@ func (s *SQLiteDB) GetChatHistoryBefore(conversationID string, beforeID int64, l
 		if err := rows.Scan(&m.ID, &m.ConversationID, &m.FromID, &m.FromName, &m.ToID, &m.Text, &m.Read, &createdAt); err != nil {
 			return nil, err
 		}
-		m.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
+		m.CreatedAt = httpx.StoredTime(createdAt)
 		msgs = append(msgs, &m)
 	}
 	for i, j := 0, len(msgs)-1; i < j; i, j = i+1, j-1 {
@@ -3372,7 +3373,7 @@ func (s *SQLiteDB) GetChatGroup(id string) (*ChatGroup, error) {
 	if err != nil {
 		return nil, err
 	}
-	g.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
+	g.CreatedAt = httpx.StoredTime(createdAt)
 	return &g, nil
 }
 
@@ -3403,7 +3404,7 @@ func (s *SQLiteDB) ListChatGroups(memberID string) ([]*ChatGroup, error) {
 		if err := rows.Scan(&g.ID, &g.Name, &g.Members, &g.CreatedBy, &createdAt); err != nil {
 			return nil, err
 		}
-		g.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt)
+		g.CreatedAt = httpx.StoredTime(createdAt)
 		if chatGroupHasMember(g.Members, memberID) {
 			groups = append(groups, &g)
 		}
@@ -3481,7 +3482,7 @@ func (s *SQLiteDB) SaveAccessPolicy(p *AccessPolicy) error {
 			updated_by = excluded.updated_by`,
 		p.PeerID, p.UnattendedEnabled, p.PasswordHash,
 		p.ScheduleEnabled, p.ScheduleDays, p.ScheduleStartTime, p.ScheduleEndTime,
-		p.ScheduleTimezone, p.AllowedOperators, p.UpdatedAt, p.UpdatedBy)
+		p.ScheduleTimezone, p.AllowedOperators, rfc3339Text(p.UpdatedAt), p.UpdatedBy)
 	return err
 }
 
@@ -3612,18 +3613,18 @@ func (s *SQLiteDB) ListPeersForOrg(orgID string, includeDeleted bool) ([]*Peer, 
 			return nil, err
 		}
 		if lastOnline.Valid {
-			p.LastOnline, _ = time.Parse("2006-01-02 15:04:05", lastOnline.String)
+			p.LastOnline = httpx.StoredTime(lastOnline.String)
 		}
 		if createdAt.Valid {
-			p.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt.String)
+			p.CreatedAt = httpx.StoredTime(createdAt.String)
 		}
 		if bannedAt.Valid {
 			t, _ := time.Parse("2006-01-02 15:04:05", bannedAt.String)
-			p.BannedAt = &t
+			p.BannedAt = httpx.TimePtr(&t)
 		}
 		if deletedAt.Valid {
 			t, _ := time.Parse("2006-01-02 15:04:05", deletedAt.String)
-			p.DeletedAt = &t
+			p.DeletedAt = httpx.TimePtr(&t)
 		}
 		peers = append(peers, p)
 	}
@@ -3676,18 +3677,18 @@ func (s *SQLiteDB) ListPeersForOrgPaginated(orgID string, includeDeleted bool, l
 			return nil, 0, err
 		}
 		if lastOnline.Valid {
-			p.LastOnline, _ = time.Parse("2006-01-02 15:04:05", lastOnline.String)
+			p.LastOnline = httpx.StoredTime(lastOnline.String)
 		}
 		if createdAt.Valid {
-			p.CreatedAt, _ = time.Parse("2006-01-02 15:04:05", createdAt.String)
+			p.CreatedAt = httpx.StoredTime(createdAt.String)
 		}
 		if bannedAt.Valid {
 			t, _ := time.Parse("2006-01-02 15:04:05", bannedAt.String)
-			p.BannedAt = &t
+			p.BannedAt = httpx.TimePtr(&t)
 		}
 		if deletedAt.Valid {
 			t, _ := time.Parse("2006-01-02 15:04:05", deletedAt.String)
-			p.DeletedAt = &t
+			p.DeletedAt = httpx.TimePtr(&t)
 		}
 		peers = append(peers, p)
 	}

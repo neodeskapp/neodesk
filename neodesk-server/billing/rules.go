@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
@@ -190,8 +191,8 @@ func (s *Service) rulesForContract(contractID string) Rules {
 
 // Pause is a stretch of a session without input. To is nil while it runs.
 type Pause struct {
-	From time.Time  `json:"from"`
-	To   *time.Time `json:"to,omitempty"`
+	From httpx.Time  `json:"from"`
+	To   *httpx.Time `json:"to,omitempty"`
 }
 
 // pausesFromLedger reads the pauses of a session out of its ledger.
@@ -214,12 +215,12 @@ func pausesFromLedger(entries []*db.BillingSessionLedger) []Pause {
 			if err1 != nil || err2 != nil || !t.After(f) {
 				continue
 			}
-			out = append(out, Pause{From: f, To: &t})
+			out = append(out, Pause{From: httpx.TimeOf(f), To: httpx.TimePtr(&t)})
 			open = nil
 		}
 	}
 	if open != nil {
-		out = append(out, Pause{From: *open})
+		out = append(out, Pause{From: httpx.TimeOf(*open)})
 	}
 	return out
 }
@@ -235,16 +236,16 @@ func unbilledSeconds(pauses []Pause, from, to, asOf time.Time, r Rules) int {
 	for _, p := range pauses {
 		end := asOf
 		if p.To != nil {
-			end = *p.To
+			end = p.To.Time
 		}
-		if end.Sub(p.From) < threshold {
+		if end.Sub(p.From.Time) < threshold {
 			continue
 		}
 		start := p.From
 		if r.IdleBillThreshold {
-			start = start.Add(threshold)
+			start = httpx.TimeOf(start.Add(threshold))
 		}
-		lo, hi := maxTime(start, from), minTime(end, to)
+		lo, hi := maxTime(start.Time, from), minTime(end, to)
 		if hi.After(lo) {
 			total += hi.Sub(lo)
 		}
@@ -300,8 +301,8 @@ func (s *Service) RecordActivity(deviceID, peerID, relayUUID, state string, idle
 	}
 	now := s.nowUTC()
 	from := now.Add(-time.Duration(idleSeconds) * time.Second)
-	if from.Before(sess.StartedAt) {
-		from = sess.StartedAt
+	if from.Before(sess.StartedAt.Time) {
+		from = sess.StartedAt.Time
 	}
 	entries, err := s.db.ListBillingLedger(sess.ID)
 	if err != nil {
@@ -322,7 +323,7 @@ func (s *Service) RecordActivity(deviceID, peerID, relayUUID, state string, idle
 		})
 	case "active":
 		if open != nil {
-			from = open.From
+			from = open.From.Time
 		}
 		if !now.After(from) {
 			return true, nil
@@ -371,12 +372,12 @@ func (s *Service) closeOpenPause(sessionID string, pauses []Pause, end time.Time
 	if n == 0 || pauses[n-1].To != nil {
 		return pauses
 	}
-	if end.After(pauses[n-1].From) {
+	if end.After(pauses[n-1].From.Time) {
 		_ = s.db.InsertBillingLedgerEntry(&db.BillingSessionLedger{
 			SessionID: sessionID, EventType: LedgerPause,
 			Details: pauses[n-1].From.Format(time.RFC3339Nano) + "|" + end.Format(time.RFC3339Nano),
 		})
-		pauses[n-1].To = &end
+		pauses[n-1].To = httpx.TimePtr(&end)
 		return pauses
 	}
 	return pauses[:n-1]
@@ -393,10 +394,10 @@ func (s *Service) sessionPauses(sessionID string) []Pause {
 
 // SessionPause is a pause as the session sheet shows it.
 type SessionPause struct {
-	From            time.Time  `json:"from"`
-	To              *time.Time `json:"to,omitempty"`
-	Seconds         int        `json:"seconds"`
-	UnbilledSeconds int        `json:"unbilled_seconds"`
+	From            httpx.Time  `json:"from"`
+	To              *httpx.Time `json:"to,omitempty"`
+	Seconds         int         `json:"seconds"`
+	UnbilledSeconds int         `json:"unbilled_seconds"`
 }
 
 // SessionBreakdown is what a session's ledger says about its billing:
@@ -433,16 +434,16 @@ func (s *Service) Breakdown(sess *db.BillingSession) SessionBreakdown {
 	}
 	end := s.nowUTC()
 	if sess.EndedAt != nil {
-		end = *sess.EndedAt
+		end = sess.EndedAt.Time
 	}
 	r := s.rulesForContract(sess.ContractID)
 	for _, p := range pausesFromLedger(entries) {
 		pe := end
 		if p.To != nil {
-			pe = *p.To
+			pe = p.To.Time
 		}
-		sp := SessionPause{From: p.From, To: p.To, Seconds: int(pe.Sub(p.From).Seconds())}
-		sp.UnbilledSeconds = unbilledSeconds([]Pause{p}, sess.StartedAt, end, end, r)
+		sp := SessionPause{From: p.From, To: p.To, Seconds: int(pe.Sub(p.From.Time).Seconds())}
+		sp.UnbilledSeconds = unbilledSeconds([]Pause{p}, sess.StartedAt.Time, end, end, r)
 		out.Pauses = append(out.Pauses, sp)
 	}
 	if !recorded && sess.EndedAt == nil {

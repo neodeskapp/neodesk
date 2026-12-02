@@ -14,6 +14,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -246,7 +247,7 @@ func TestDeployRefusesTokensThatDontWork(t *testing.T) {
 		"none":            "",
 		"unknown":         "not-a-token",
 		"revoked":         addDeployToken(t, srv, func(tok *db.DeviceToken) { tok.Status = db.TokenStatusRevoked }),
-		"expired":         addDeployToken(t, srv, func(tok *db.DeviceToken) { tok.ExpiresAt = &past }),
+		"expired":         addDeployToken(t, srv, func(tok *db.DeviceToken) { tok.ExpiresAt = httpx.TimePtr(&past) }),
 		"used up":         addDeployToken(t, srv, func(tok *db.DeviceToken) { tok.UseCount = 1 }),
 		"bound elsewhere": addDeployToken(t, srv, func(tok *db.DeviceToken) { tok.Status = db.TokenStatusActive; tok.PeerID = "OTHER0001" }),
 	}

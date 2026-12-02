@@ -205,8 +205,8 @@ func TestOracleStore(t *testing.T) {
 						plain.UpdatedAtType, format = "date", isoTime
 					}
 					got = plain
-					if !format.MatchString(a.UpdatedAt.String()) {
-						t.Errorf("%s: updated_at is %q", what, a.UpdatedAt.String())
+					if !format.MatchString(a.UpdatedAt.Text()) {
+						t.Errorf("%s: updated_at is %q", what, a.UpdatedAt.Text())
 					}
 					// The scenario's own time is not compared
 					var recorded map[string]json.RawMessage

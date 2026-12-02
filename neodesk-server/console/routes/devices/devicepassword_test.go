@@ -14,6 +14,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -207,7 +208,7 @@ func TestDevicePasswordRemoveForgetsWithEitherSpelling(t *testing.T) {
 		admin := w.As("super_admin")
 		identity := `{"product_sku":"neodesk-desktop","capabilities":["` + devicevault.PasswordCapability + `"]}`
 		if err := gdb.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: "SIGNC1", Kind: db.VerifiedIdentityKind, Status: "ok",
-			Payload: identity, CollectedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {
+			Payload: identity, CollectedAt: httpx.TimeOf(time.Now())}); err != nil {
 			t.Fatal(err)
 		}
 		set := func() {

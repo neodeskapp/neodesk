@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/sessiongrant"
 )
@@ -131,7 +132,7 @@ func (s *Server) handleIssueSupportSessionGrant(w http.ResponseWriter, r *http.R
 	}
 	writeJSON(w, http.StatusOK, supportSessionGrantResponse{
 		Grant:     grant,
-		ExpiresAt: now.Add(ttl).Format(time.RFC3339),
+		ExpiresAt: httpx.ISOTime(now.Add(ttl)),
 		PublicKey: s.keyPair.PublicKeyBase64(),
 	})
 }

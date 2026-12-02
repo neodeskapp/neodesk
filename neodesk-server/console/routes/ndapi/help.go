@@ -91,7 +91,7 @@ func normalizeHelpRequest(v any, now float64) (*helpItem, error) {
 	}
 	item.Set("accepted_by", acceptedBy)
 	item.Set("resolved_by", resolvedBy)
-	item.Set("created_at", created)
+	item.Set("created_at", isoTime(created))
 	return &helpItem{obj: item, id: id, created: created}, nil
 }
 

@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -25,7 +26,7 @@ func TestAssignUserToOrgAcceptsNumericOrgID(t *testing.T) {
 		ID:        "42",
 		Name:      "Acme",
 		Slug:      "acme",
-		CreatedAt: time.Now().UTC(),
+		CreatedAt: httpx.TimeOf(time.Now().UTC()),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +75,7 @@ func TestAssignUserToOrgAcceptsNumericOrgID(t *testing.T) {
 // not as a server error; a known organization works as before (BUGS C5).
 func TestOrgPolicyAndInviteOfAnUnknownOrgAre404(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
@@ -99,8 +100,8 @@ func TestOrgPolicyAndInviteOfAnUnknownOrgAre404(t *testing.T) {
 func TestListOrganizationsSuperAdminSeesAll(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	for _, org := range []*db.Organization{
-		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()},
-		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: time.Now().UTC()},
+		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: httpx.TimeOf(time.Now().UTC())},
 	} {
 		if err := database.CreateOrganization(org); err != nil {
 			t.Fatal(err)
@@ -145,8 +146,8 @@ func TestListUserOrganizationsIncludesMembershipShape(t *testing.T) {
 	defer database.Close()
 
 	orgs := []db.Organization{
-		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()},
-		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: time.Now().UTC()},
+		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: httpx.TimeOf(time.Now().UTC())},
 	}
 	for i := range orgs {
 		if err := database.CreateOrganization(&orgs[i]); err != nil {

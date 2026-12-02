@@ -20,6 +20,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -2213,7 +2214,7 @@ func timeNowUnixMilli() int64 {
 }
 
 func timeNowISO() string {
-	return time.Now().UTC().Format(time.RFC3339)
+	return httpx.ISOTime(time.Now())
 }
 
 // normalizeEnrollmentTags cleans a comma-separated tag list: trims whitespace,

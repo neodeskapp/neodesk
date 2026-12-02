@@ -408,7 +408,7 @@ func contentType(rec *recordings.Recording) string {
 
 // fileName is the name a download gets.
 func fileName(rec *recordings.Recording) string {
-	started := time.UnixMilli(rec.StartedMS).UTC().Format("20060102-150405")
+	started := time.UnixMilli(int64(rec.StartedMS)).UTC().Format("20060102-150405")
 	device := strings.Map(func(c rune) rune {
 		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' {
 			return c
@@ -431,7 +431,7 @@ func (h *handlers) serve(w http.ResponseWriter, r *http.Request, rec *recordings
 	if attachment {
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName(rec)}))
 	}
-	http.ServeContent(w, r, "", time.UnixMilli(rec.LastMS), rd)
+	http.ServeContent(w, r, "", time.UnixMilli(int64(rec.LastMS)), rd)
 }
 
 // media answers GET /api/recordings/{id}/media: the file to play, with

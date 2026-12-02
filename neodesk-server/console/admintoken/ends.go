@@ -32,6 +32,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -509,7 +510,7 @@ func (s *Service) walkMade(ctx context.Context, q store.Querier, want map[string
 			}
 		case strings.HasPrefix(r.key, supportSessionPrefix):
 			if end {
-				stamp := now.UTC().Format(time.RFC3339)
+				stamp := httpx.ISOTime(now)
 				if err := endRow(ctx, q, r, func(f map[string]json.RawMessage) {
 					status := "ended"
 					var current string

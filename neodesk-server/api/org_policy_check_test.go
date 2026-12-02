@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -16,7 +17,7 @@ import (
 // setting, and the stored group stays as it was (BUGS L395).
 func TestOrgPolicyIsCheckedBeforeItIsStored(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	good := map[string]string{
@@ -78,7 +79,7 @@ func TestOrgPolicyIsCheckedBeforeItIsStored(t *testing.T) {
 // compares an operator name or an address without them.
 func TestPolicyListEntriesAreStoredAsChecked(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct{ category, body, want string }{

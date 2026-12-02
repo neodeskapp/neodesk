@@ -20,12 +20,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"io"
 	"log"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
@@ -137,14 +139,14 @@ const tfaMaxWrongCodes = 5
 
 // tfaStored is a tfaSession as the KV holds it.
 type tfaStored struct {
-	Username   string    `json:"username"`
-	Role       string    `json:"role"`
-	UserID     int64     `json:"user_id"`
-	ClientID   string    `json:"client_id"`
-	ClientUUID string    `json:"client_uuid"`
-	ClientIP   string    `json:"client_ip"`
-	CreatedAt  time.Time `json:"created_at"`
-	WrongCodes int       `json:"wrong_codes,omitempty"`
+	Username   string     `json:"username"`
+	Role       string     `json:"role"`
+	UserID     int64      `json:"user_id"`
+	ClientID   string     `json:"client_id"`
+	ClientUUID string     `json:"client_uuid"`
+	ClientIP   string     `json:"client_ip"`
+	CreatedAt  httpx.Time `json:"created_at"`
+	WrongCodes int        `json:"wrong_codes,omitempty"`
 }
 
 func newTFASessionStore() *tfaSessionStore {
@@ -162,7 +164,7 @@ func (s *tfaSessionStore) put(secret string, sess *tfaSession) {
 	raw, err := json.Marshal(tfaStored{
 		Username: sess.username, Role: sess.role, UserID: sess.userID,
 		ClientID: sess.clientID, ClientUUID: sess.clientUUID, ClientIP: sess.clientIP,
-		CreatedAt: sess.createdAt, WrongCodes: sess.wrongCodes,
+		CreatedAt: httpx.TimeOf(sess.createdAt), WrongCodes: sess.wrongCodes,
 	})
 	if err == nil {
 		err = s.kv().Set(context.Background(), tfaKey(secret), string(raw), expires.Sub(now))
@@ -187,13 +189,13 @@ func (s *tfaSessionStore) take(secret string) *tfaSession {
 	if json.Unmarshal([]byte(raw), &st) != nil {
 		return nil
 	}
-	if time.Since(st.CreatedAt) > tfaSessionLifetime {
+	if time.Since(st.CreatedAt.Time) > tfaSessionLifetime {
 		return nil // expired
 	}
 	return &tfaSession{
 		username: st.Username, role: st.Role, userID: st.UserID,
 		clientID: st.ClientID, clientUUID: st.ClientUUID, clientIP: st.ClientIP,
-		createdAt: st.CreatedAt, wrongCodes: st.WrongCodes,
+		createdAt: st.CreatedAt.Time, wrongCodes: st.WrongCodes,
 	}
 }
 

@@ -323,7 +323,7 @@ func TestANewTicketGetsItsDueTime(t *testing.T) {
 			SLA string `json:"sla_due_at"`
 		}
 		_ = json.Unmarshal(g.do("admin", "GET", "/api/tickets/1", "").Body.Bytes(), &detail)
-		want := store.ISOTime(now.Add(8 * time.Hour))
+		want := httpx.ISOTime(now.Add(8 * time.Hour))
 		if serverzone.Name() != "UTC" {
 			want = g.h.slaDue("high")
 		}

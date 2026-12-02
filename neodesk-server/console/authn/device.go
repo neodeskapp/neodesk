@@ -266,7 +266,7 @@ var (
 // (UTC), a date alone is midnight UTC, and text that is no time
 // means the token does not expire.
 func enrollmentExpiry(value store.Time, zone *time.Location) (time.Time, bool) {
-	text := value.String()
+	text := value.Text()
 	if value.IsNull() || text == "" {
 		return time.Time{}, false
 	}

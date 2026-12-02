@@ -11604,6 +11604,7 @@
     "invalid_value_for": "Ungültiger Wert für {field}",
     "jwt_decode_failed": "JWT konnte nicht dekodiert werden: {error}",
     "unsupported_shell": "Nicht unterstützte Shell. Erlaubt: {shells}",
-    "input_too_large": "Eingabe zu groß (max. {size})"
+    "input_too_large": "Eingabe zu groß (max. {size})",
+    "time_format": "{member} muss eine Zeit in RFC 3339 mit Zeitzone sein, zum Beispiel {example}"
   }
 }

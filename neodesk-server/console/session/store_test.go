@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -679,11 +680,11 @@ func TestList(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The BIGINT columns have always gone out as text on PostgreSQL
-		created := fmt.Sprintf(db.Pick("%d", `"%d"`), now-1000)
+		// The times are API times, the same on both databases
+		created := `"` + httpx.ISOTime(time.UnixMilli(now-1000)) + `"`
 		want := fmt.Sprintf(`{"id":%q,"current":true,"username":"user80","ipAddress":"198.51.100.20","userAgent":"Agent/2.0",`+
-			`"clientFingerprint":"fp_abcdef12","createdAt":%s,"lastActivityAt":%s,"endedAt":null,"endReason":null,"active":true,"expiresAt":%d}`,
-			Handle("second"), created, created, list[0].ExpiresAt)
+			`"clientFingerprint":"fp_abcdef12","createdAt":%s,"lastActivityAt":%s,"endedAt":null,"endReason":null,"active":true,"expiresAt":%q}`,
+			Handle("second"), created, created, httpx.ISOTime(time.UnixMilli(list[0].ExpiresAt)))
 		if string(raw) != want {
 			t.Fatalf("JSON:\n got %s\nwant %s", raw, want)
 		}
@@ -701,7 +702,7 @@ func TestList(t *testing.T) {
 		}
 		raw, _ = json.Marshal(last)
 		want = fmt.Sprintf(`{"id":%q,"current":false,"username":null,"ipAddress":null,"userAgent":null,"clientFingerprint":null,`+
-			`"createdAt":null,"lastActivityAt":null,"endedAt":null,"endReason":null,"active":true,"expiresAt":%d}`, Handle("first"), last.ExpiresAt)
+			`"createdAt":null,"lastActivityAt":null,"endedAt":null,"endReason":null,"active":true,"expiresAt":%q}`, Handle("first"), httpx.ISOTime(time.UnixMilli(last.ExpiresAt)))
 		if string(raw) != want {
 			t.Fatalf("JSON:\n got %s\nwant %s", raw, want)
 		}

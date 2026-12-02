@@ -1,10 +1,13 @@
 package db
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -39,32 +42,48 @@ var (
 
 // ConnectionModePolicy is the server's memory of the mode requested for one device.
 type ConnectionModePolicy struct {
-	DeviceID        string `json:"device_id"`
-	DeviceUUID      string `json:"device_uuid"`
-	DesiredMode     string `json:"desired_mode"`
-	EffectiveMode   string `json:"effective_mode"`
-	Revision        int64  `json:"revision"`
-	ActiveCommandID string `json:"active_command_id,omitempty"`
-	UpdatedAt       string `json:"updated_at,omitempty"`
+	DeviceID        string     `json:"device_id"`
+	DeviceUUID      string     `json:"device_uuid"`
+	DesiredMode     string     `json:"desired_mode"`
+	EffectiveMode   string     `json:"effective_mode"`
+	Revision        int64      `json:"revision"`
+	ActiveCommandID string     `json:"active_command_id,omitempty"`
+	UpdatedAt       httpx.Time `json:"updated_at,omitempty"`
 }
 
 // ConnectionModeCommand is one idempotent mode change addressed to a device.
 type ConnectionModeCommand struct {
-	CommandID      string `json:"command_id"`
-	DeviceID       string `json:"device_id"`
-	DeviceUUID     string `json:"device_uuid"`
-	Revision       int64  `json:"revision"`
-	Mode           string `json:"mode"`
-	Reason         string `json:"reason"`
-	OperatorID     string `json:"operator_id"`
-	OperatorName   string `json:"operator_name,omitempty"`
-	PreviousMode   string `json:"previous_mode"`
-	IssuedAt       int64  `json:"issued_at"`
-	ExpiresAt      int64  `json:"expires_at"`
+	CommandID    string `json:"command_id"`
+	DeviceID     string `json:"device_id"`
+	DeviceUUID   string `json:"device_uuid"`
+	Revision     int64  `json:"revision"`
+	Mode         string `json:"mode"`
+	Reason       string `json:"reason"`
+	OperatorID   string `json:"operator_id"`
+	OperatorName string `json:"operator_name,omitempty"`
+	PreviousMode string `json:"previous_mode"`
+	// IssuedAt, ExpiresAt, AcknowledgedAt and DeliveredAt are Unix
+	// seconds, 0 for none; JSON has them as API times (MarshalJSON).
+	IssuedAt       int64  `json:"-"`
+	ExpiresAt      int64  `json:"-"`
 	Status         string `json:"status"`
 	RejectionCode  string `json:"rejection_code,omitempty"`
-	AcknowledgedAt int64  `json:"acknowledged_at,omitempty"`
-	DeliveredAt    int64  `json:"delivered_at,omitempty"`
+	AcknowledgedAt int64  `json:"-"`
+	DeliveredAt    int64  `json:"-"`
+}
+
+// MarshalJSON writes the command for the management API, its times as
+// API times, null for none. The device gets the command in its own form
+// (connectionModeWire in package api).
+func (c ConnectionModeCommand) MarshalJSON() ([]byte, error) {
+	type plain ConnectionModeCommand
+	return json.Marshal(struct {
+		plain
+		IssuedAt       httpx.Time `json:"issued_at"`
+		ExpiresAt      httpx.Time `json:"expires_at"`
+		AcknowledgedAt httpx.Time `json:"acknowledged_at"`
+		DeliveredAt    httpx.Time `json:"delivered_at"`
+	}{plain(c), httpx.UnixTime(c.IssuedAt), httpx.UnixTime(c.ExpiresAt), httpx.UnixTime(c.AcknowledgedAt), httpx.UnixTime(c.DeliveredAt)})
 }
 
 // ConnectionModeIssue is an operator request to change one device's mode.

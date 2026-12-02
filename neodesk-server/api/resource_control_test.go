@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -54,7 +55,7 @@ func TestDeviceResourceRules(t *testing.T) {
 	srv, _ := newInternalServer(t, nil)
 
 	status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", "")
-	if status != http.StatusOK || body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":""}` {
+	if status != http.StatusOK || body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":null}` {
 		t.Fatalf("before any rule: %d %s", status, body)
 	}
 
@@ -153,7 +154,7 @@ func TestDeviceResourceRulesRefuse(t *testing.T) {
 // (#384).
 func TestDefaultResourceRules(t *testing.T) {
 	srv, _ := newInternalServer(t, nil)
-	if status, body := asConsole(t, srv, http.MethodGet, "/api/org/default/resource-policy", ""); status != http.StatusOK || body != `{"policy":null,"updated_at":""}` {
+	if status, body := asConsole(t, srv, http.MethodGet, "/api/org/default/resource-policy", ""); status != http.StatusOK || body != `{"policy":null,"updated_at":null}` {
 		t.Fatalf("before any default: %d %s", status, body)
 	}
 	asConsole(t, srv, http.MethodPut, "/api/org/default/resource-policy", `{"usb":{"storage_policy":"blocked"},"disks":{"readonly":true}}`)
@@ -163,10 +164,14 @@ func TestDefaultResourceRules(t *testing.T) {
 	}
 	_, body = asConsole(t, srv, http.MethodGet, "/api/org/default/resource-policy", "")
 	var got struct {
-		Policy map[string]json.RawMessage `json:"policy"`
+		Policy    map[string]json.RawMessage `json:"policy"`
+		UpdatedAt string                     `json:"updated_at"`
 	}
 	if err := json.Unmarshal([]byte(body), &got); err != nil {
 		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got.UpdatedAt) {
+		t.Errorf("updated_at is %q, want an API time like 2026-12-02T14:03:05.123Z", got.UpdatedAt)
 	}
 	if len(got.Policy) != 1 || string(got.Policy["disks"]) != `{"readonly":true,"encryption_required":false,"smart_monitoring":false,"hidden_partitions":[]}` {
 		t.Errorf("after a replace: %s", body)
@@ -299,7 +304,9 @@ func TestResourceComplianceReports(t *testing.T) {
 		t.Fatalf("before any report: %v %s", c, devices)
 	}
 
-	report("PEERAAA1", `{"updated_at":"2026-12-01T10:00:00Z","kinds":{"usb":{"state":"compliant"}}}`)
+	// PEERAAA1 echoes updated_at as the answer gives it now, PEERBBB2 as
+	// older servers gave it: both name the rules as stored
+	report("PEERAAA1", `{"updated_at":"2026-12-01T10:00:00.000Z","kinds":{"usb":{"state":"compliant"}}}`)
 	report("PEERBBB2", `{"updated_at":"2026-12-01T11:00:00Z","kinds":{"usb":{"state":"compliant"},"optical":{"state":"unsupported","detail":"no optical drive control on macOS"}}}`)
 	// A report on rules older than the ones the device follows now
 	report("PEERCCC3", `{"updated_at":"2026-12-01T09:00:00Z","kinds":{"usb":{"state":"compliant"}}}`)
@@ -359,7 +366,7 @@ func TestResourceReportRefused(t *testing.T) {
 	}
 	// A report on rules the device follows doesn't change them
 	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/report", `{"updated_at":"","kinds":{"usb":{"state":"compliant"}}}`)
-	if status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", ""); body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":""}` {
+	if status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", ""); body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":null}` {
 		t.Errorf("rules after a report: %d %s", status, body)
 	}
 }

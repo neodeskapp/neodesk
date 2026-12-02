@@ -359,6 +359,9 @@ func (s *Service) AllPeers(ctx context.Context) ([]*goapi.Object, error) {
 		dest := make([]any, len(types))
 		for i, t := range types {
 			dest[i] = peerColumn(t.DatabaseTypeName())
+			if store.IsTimeColumnOf(t.Name(), t.DatabaseTypeName()) {
+				dest[i] = new(store.Time)
+			}
 		}
 		if err := rows.Scan(dest...); err != nil {
 			return nil, fmt.Errorf("load devices: %w", err)

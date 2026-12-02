@@ -10,6 +10,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/stepup"
 )
@@ -208,10 +209,10 @@ func (h *handlers) devicePasswordRemove(w http.ResponseWriter, r *http.Request) 
 
 // revealAnswer is the answer of a reveal.
 type revealAnswer struct {
-	Success  bool   `json:"success"`
-	Password string `json:"password"`
-	State    string `json:"state"`
-	SetAt    string `json:"set_at"`
+	Success  bool       `json:"success"`
+	Password string     `json:"password"`
+	State    string     `json:"state"`
+	SetAt    httpx.Time `json:"set_at"`
 	// HideAfter is how long the console shows it, in seconds
 	HideAfter int `json:"hide_after"`
 }

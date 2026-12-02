@@ -49,7 +49,14 @@ func SelectRows(ctx context.Context, q store.Querier, local *time.Location, quer
 		}
 		row := goapi.NewObject()
 		for i, name := range names {
-			row.Set(name, fromDriver(q.Dialect(), typeNames[i], values[i], local))
+			v := fromDriver(q.Dialect(), typeNames[i], values[i], local)
+			if s, isText := v.(string); isText && q.Dialect() == store.SQLite && store.IsTimeColumn(name) {
+				// SQLite keeps a time as text: the instant, as on PostgreSQL
+				if t, ok := store.ParseTime(s); ok {
+					v = Date{T: t}
+				}
+			}
+			row.Set(name, v)
 		}
 		out = append(out, row)
 	}

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reportschedule"
@@ -119,7 +120,7 @@ func (h *handlers) nextOf(ctx context.Context, id int64, s *Schedule) (nextRun, 
 	if !due {
 		slot = s.timing().NextSlot(h.now(), h.location())
 	}
-	at := store.ISOTime(slot)
+	at := httpx.ISOTime(slot)
 	next.At = &at
 	return next, nil
 }
@@ -306,7 +307,7 @@ func (h *handlers) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	}
 	user := kit.User(r)
 	s.Owner, s.OwnerID = user.Username, user.ID
-	s.ChangedAt = store.ISOTime(h.now())
+	s.ChangedAt = httpx.ISOTime(h.now())
 	if old != nil && old.ChangedAt != "" && old.Enabled == s.Enabled && old.timing() == s.timing() {
 		// a save of the recipients keeps the next run where it was
 		s.ChangedAt = old.ChangedAt
@@ -399,7 +400,7 @@ func (h *handlers) sendSchedule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	from, to := s.timing().Period(now, h.location())
-	kit.JSON(w, r, http.StatusOK, sentNow{OK: true, Sent: sent, From: store.ISOTime(from), To: store.ISOTime(to)})
+	kit.JSON(w, r, http.StatusOK, sentNow{OK: true, Sent: sent, From: httpx.ISOTime(from), To: httpx.ISOTime(to)})
 }
 
 // scheduleRow is a schedule in the list.

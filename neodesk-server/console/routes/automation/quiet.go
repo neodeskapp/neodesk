@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -67,7 +68,7 @@ func (h *handlers) setQuietHours(w http.ResponseWriter, r *http.Request) {
 		summary = maintenance.SummarySend
 	}
 	qh := &maintenance.QuietHours{RuleID: id, Days: days, StartTime: strings.TrimSpace(b.StartTime), EndTime: strings.TrimSpace(b.EndTime),
-		TimeZone: zone, Summary: summary, BypassSeverity: b.BypassSeverity, UpdatedMS: time.Now().UnixMilli()}
+		TimeZone: zone, Summary: summary, BypassSeverity: b.BypassSeverity, UpdatedMS: httpx.MilliTime(time.Now().UnixMilli())}
 	if user := kit.User(r); user != nil {
 		qh.UpdatedBy = user.Username
 	}

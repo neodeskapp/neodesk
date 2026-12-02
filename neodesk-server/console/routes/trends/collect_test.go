@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
 // scenario is one entry of testdata/trends.json: answers of the API client
@@ -277,6 +278,7 @@ func TestCollectMatchesNode(t *testing.T) {
 				`"end":null}]`, `"end":null},{"start":1794279600000,"end":null}]`, 1),
 				`"devicesChecked":500`, `"devicesChecked":503`, 1))
 		}
+		node = json.RawMessage(apiTrends(string(node)))
 		if a, b := anyOrder(t, encoded), anyOrder(t, node); a != b {
 			t.Errorf("%s:\n got %s\nNode %s", sc.Name, a, b)
 		}
@@ -476,4 +478,14 @@ func TestACollectionOutlivesTheRequestThatStartedIt(t *testing.T) {
 	if entry := <-second; entry == nil || len(entry.data.Sessions) != 1 {
 		t.Errorf("the request that waited got %+v", entry)
 	}
+}
+
+// apiTrends is Node's trends with the times as the API writes them now
+// (the formats standard): RFC 3339 UTC in started_at, ended_at,
+// created_at, updated_at and since, where Node wrote Unix milliseconds in
+// start, end, created, updated and since.
+func apiTrends(node string) string {
+	node = strings.NewReplacer(`"start":`, `"started_at":`, `"end":`, `"ended_at":`,
+		`"created":`, `"created_at":`, `"updated":`, `"updated_at":`).Replace(node)
+	return storetest.MillisTimes(node, "started_at", "ended_at", "created_at", "updated_at", "since")
 }

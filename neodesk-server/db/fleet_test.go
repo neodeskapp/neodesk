@@ -6,13 +6,15 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func queueTestCommand(t *testing.T, store Database, deviceID, command string, expires time.Time) int64 {
 	t.Helper()
 	id, err := store.QueueTelemetryCommand(&TelemetryCommand{
 		DeviceID: deviceID, Command: command, Args: `{}`,
-		ExpiresAt: expires.UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(expires),
 	})
 	if err != nil {
 		t.Fatal(err)

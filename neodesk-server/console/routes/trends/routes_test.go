@@ -15,21 +15,34 @@ import (
 type answer struct {
 	Success bool `json:"success"`
 	Data    struct {
-		Days     int   `json:"days"`
-		Since    int64 `json:"since"`
+		Days     int    `json:"days"`
+		Since    millis `json:"since"`
 		Sessions []struct {
-			Start int64  `json:"start"`
-			End   *int64 `json:"end"`
+			Start millis  `json:"started_at"`
+			End   *millis `json:"ended_at"`
 		} `json:"sessions"`
 		Help []struct {
-			Created *int64 `json:"created"`
-			Updated *int64 `json:"updated"`
-			Status  string `json:"status"`
+			Created *millis `json:"created_at"`
+			Updated *millis `json:"updated_at"`
+			Status  string  `json:"status"`
 		} `json:"help"`
 		DevicesChecked int `json:"devicesChecked"`
 		DevicesTotal   int `json:"devicesTotal"`
 	} `json:"data"`
-	GeneratedAt int64 `json:"generatedAt"`
+	GeneratedAt millis `json:"generatedAt"`
+}
+
+// millis reads an API time as Unix milliseconds.
+
+type millis int64
+
+func (m *millis) UnmarshalJSON(b []byte) error {
+	var at time.Time
+	if err := json.Unmarshal(b, &at); err != nil {
+		return err
+	}
+	*m = millis(at.UnixMilli())
+	return nil
 }
 
 func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
@@ -84,9 +97,9 @@ func TestTrends(t *testing.T) {
 		t.Fatalf("the API server was asked for accounts that may not read: %v", calls)
 	}
 
-	before := time.Now().UnixMilli()
+	before := millis(time.Now().UnixMilli())
 	got := w.As("viewer").Do("GET", "/api/reports/trends", "")
-	after := time.Now().UnixMilli()
+	after := millis(time.Now().UnixMilli())
 	if got.Status != 200 {
 		t.Fatalf("viewer: %d %s", got.Status, got.Body)
 	}
@@ -102,11 +115,11 @@ func TestTrends(t *testing.T) {
 		t.Errorf("generatedAt %d (asked between %d and %d), since %d", first.GeneratedAt, before, after, data.Since)
 	}
 	// Session 2 is too old, and the device of the last one is not listed
-	if len(data.Sessions) != 2 || data.Sessions[0].Start != started.UnixMilli() || data.Sessions[0].End == nil || *data.Sessions[0].End != ended.UnixMilli() ||
-		data.Sessions[1].Start != ended.UnixMilli() || data.Sessions[1].End != nil {
+	if len(data.Sessions) != 2 || data.Sessions[0].Start != millis(started.UnixMilli()) || data.Sessions[0].End == nil || *data.Sessions[0].End != millis(ended.UnixMilli()) ||
+		data.Sessions[1].Start != millis(ended.UnixMilli()) || data.Sessions[1].End != nil {
 		t.Errorf("sessions: %s", got.Body)
 	}
-	if len(data.Help) != 1 || data.Help[0].Status != "pending" || data.Help[0].Created == nil || *data.Help[0].Created != started.UnixMilli() {
+	if len(data.Help) != 1 || data.Help[0].Status != "pending" || data.Help[0].Created == nil || *data.Help[0].Created != millis(started.UnixMilli()) {
 		t.Errorf("help: %s", got.Body)
 	}
 	calls := api.Calls()
@@ -212,7 +225,7 @@ func TestTrendsCountOnlyDevicesInScope(t *testing.T) {
 	starts := func(a answer) []int64 {
 		var out []int64
 		for _, s := range a.Data.Sessions {
-			out = append(out, (s.Start-started.UnixMilli())/60000)
+			out = append(out, int64(s.Start-millis(started.UnixMilli()))/60000)
 		}
 		return out
 	}

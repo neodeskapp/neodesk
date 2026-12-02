@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	consolemail "github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -228,20 +229,13 @@ type View struct {
 	Confirm   bool   `json:"confirm"`
 	Priority  string `json:"priority"`
 	Category  string `json:"category"`
-	// LastPollAt and LastOKAt are "" before the first poll.
-	LastPollAt string `json:"last_poll_at"`
-	LastOKAt   string `json:"last_ok_at"`
-	LastError  string `json:"last_error"`
-	CreatedBy  string `json:"created_by"`
-	CreatedAt  string `json:"created_at"`
-	UpdatedAt  string `json:"updated_at"`
-}
-
-func stamp(ms int64) string {
-	if ms == 0 {
-		return ""
-	}
-	return time.UnixMilli(ms).UTC().Format(time.RFC3339)
+	// LastPollAt and LastOKAt are null before the first poll.
+	LastPollAt httpx.MilliTime `json:"last_poll_at"`
+	LastOKAt   httpx.MilliTime `json:"last_ok_at"`
+	LastError  string          `json:"last_error"`
+	CreatedBy  string          `json:"created_by"`
+	CreatedAt  httpx.MilliTime `json:"created_at"`
+	UpdatedAt  httpx.MilliTime `json:"updated_at"`
 }
 
 // ViewOf is the mailbox as it is answered.
@@ -249,9 +243,9 @@ func ViewOf(m *Mailbox) View {
 	return View{
 		ID: m.ID, Name: m.Name, Address: m.Address, Host: m.Host, Port: m.Port, Security: m.Security, TLSVerify: m.TLSVerify,
 		Username: m.Username, Password: integrations.Masked(m.PasswordSealed), Folder: m.Folder, Enabled: m.Enabled,
-		Confirm: m.Confirm, Priority: m.Priority, Category: m.Category, LastPollAt: stamp(m.LastPollMS),
-		LastOKAt: stamp(m.LastOKMS), LastError: m.LastError, CreatedBy: m.CreatedBy, CreatedAt: stamp(m.CreatedMS),
-		UpdatedAt: stamp(m.UpdatedMS),
+		Confirm: m.Confirm, Priority: m.Priority, Category: m.Category, LastPollAt: httpx.MilliTime(m.LastPollMS),
+		LastOKAt: httpx.MilliTime(m.LastOKMS), LastError: m.LastError, CreatedBy: m.CreatedBy, CreatedAt: httpx.MilliTime(m.CreatedMS),
+		UpdatedAt: httpx.MilliTime(m.UpdatedMS),
 	}
 }
 

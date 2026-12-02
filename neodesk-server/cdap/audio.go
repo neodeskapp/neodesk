@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // AudioSession represents an active audio stream between a browser and device.
@@ -115,7 +116,7 @@ func (g *Gateway) StartAudioSession(ctx context.Context, browserConn *websocket.
 	msg := &Message{
 		Type:      "audio_start",
 		ID:        sessionID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 
@@ -190,7 +191,7 @@ func (g *Gateway) RelayAudioInput(ctx context.Context, sessionID string, codec, 
 	payloadData, _ := json.Marshal(payload)
 	msg := &Message{
 		Type:      "audio_input",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 
@@ -215,7 +216,7 @@ func (g *Gateway) EndAudioSession(ctx context.Context, sessionID, reason string)
 	data, _ := json.Marshal(endPayload)
 	msg := &Message{
 		Type:      "audio_end",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   data,
 	}
 	as.deviceConn.WriteMessage(ctx, msg)

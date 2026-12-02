@@ -13,6 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -492,11 +493,11 @@ func (s *Store) Delete(ctx context.Context, id int64, actor Party, admin bool) (
 
 // Change is a step of a message's trail: an edit or the deletion.
 type Change struct {
-	Action         string       `json:"action"`
-	Actor          Party        `json:"actor"`
-	OldText        string       `json:"old_text"`
-	OldAttachments []Attachment `json:"old_attachments,omitempty"`
-	AtMs           int64        `json:"at"`
+	Action         string          `json:"action"`
+	Actor          Party           `json:"actor"`
+	OldText        string          `json:"old_text"`
+	OldAttachments []Attachment    `json:"old_attachments,omitempty"`
+	AtMs           httpx.MilliTime `json:"at"`
 }
 
 // Trail returns the edits and the deletion of a message, oldest first.

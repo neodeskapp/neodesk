@@ -36,6 +36,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 )
@@ -500,11 +501,11 @@ func (h *handlers) deviceOfPath(r *http.Request) (string, error) {
 // value, and the value the device has (the stored one, else the default).
 type deviceField struct {
 	*devicefields.Field
-	Value    any   `json:"value"`
-	Stored   bool  `json:"stored"`
-	Updated  int64 `json:"updated_ms,omitempty"`
-	CanEdit  bool  `json:"can_edit"`
-	Personal bool  `json:"personal"`
+	Value    any             `json:"value"`
+	Stored   bool            `json:"stored"`
+	Updated  httpx.MilliTime `json:"updated_at,omitempty"`
+	CanEdit  bool            `json:"can_edit"`
+	Personal bool            `json:"personal"`
 }
 
 // deviceFields are the fields of one device the viewer sees, in order.
@@ -529,7 +530,7 @@ func (h *handlers) deviceFields(ctx context.Context, v *devicefields.Viewer, id 
 	for _, f := range fields {
 		df := deviceField{Field: f, Value: f.Value(f.DefaultStored()), CanEdit: v.Edit, Personal: f.Personal}
 		if s, ok := stored[id][f.ID]; ok {
-			df.Value, df.Stored, df.Updated = f.Value(s.Value), true, s.UpdatedMS
+			df.Value, df.Stored, df.Updated = f.Value(s.Value), true, httpx.MilliTime(s.UpdatedMS)
 		}
 		out = append(out, df)
 	}

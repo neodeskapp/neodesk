@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const sqliteSiteColumns = `id, org_id, name, vpn_group, created_at`
@@ -18,7 +19,7 @@ func scanSQLiteSite(row interface{ Scan(...any) error }) (*Site, error) {
 	if err := row.Scan(&s.ID, &s.OrgID, &s.Name, &s.VPNGroup, &created); err != nil {
 		return nil, err
 	}
-	s.CreatedAt = parseSQLiteDateTime(created)
+	s.CreatedAt = httpx.TimeOf(parseSQLiteDateTime(created))
 	return s, nil
 }
 
@@ -69,11 +70,11 @@ func (s *SQLiteDB) CreateSite(site *Site) error {
 	if site.ID == "" {
 		site.ID = uuid.NewString()
 	}
-	site.CreatedAt = orNow(site.CreatedAt)
+	site.CreatedAt = httpx.TimeOf(orNow(site.CreatedAt.Time))
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(`INSERT INTO sites (id, org_id, name, vpn_group, created_at) VALUES (?, ?, ?, ?, ?)`,
-		site.ID, site.OrgID, site.Name, site.VPNGroup, sqliteSiteTime(site.CreatedAt))
+		site.ID, site.OrgID, site.Name, site.VPNGroup, sqliteSiteTime(site.CreatedAt.Time))
 	if err != nil {
 		return fmt.Errorf("db: create site: %w", err)
 	}
@@ -193,9 +194,9 @@ func scanSQLiteRelayNode(row interface{ Scan(...any) error }) (*RelayNode, error
 		&lastSeen, &created, &revoked); err != nil {
 		return nil, err
 	}
-	n.CreatedAt = parseSQLiteDateTime(created)
-	n.LastSeen = sqliteNullTime(lastSeen)
-	n.RevokedAt = sqliteNullTime(revoked)
+	n.CreatedAt = httpx.TimeOf(parseSQLiteDateTime(created))
+	n.LastSeen = httpx.TimePtr(sqliteNullTime(lastSeen))
+	n.RevokedAt = httpx.TimePtr(sqliteNullTime(revoked))
 	return n, nil
 }
 
@@ -263,19 +264,19 @@ func (s *SQLiteDB) CreateRelayNode(n *RelayNode) error {
 	if n.ID == "" {
 		n.ID = uuid.NewString()
 	}
-	n.CreatedAt = orNow(n.CreatedAt)
+	n.CreatedAt = httpx.TimeOf(orNow(n.CreatedAt.Time))
 	var lastSeen, revoked any
 	if n.LastSeen != nil {
-		lastSeen = sqliteSiteTime(*n.LastSeen)
+		lastSeen = sqliteSiteTime(n.LastSeen.Time)
 	}
 	if n.RevokedAt != nil {
-		revoked = sqliteSiteTime(*n.RevokedAt)
+		revoked = sqliteSiteTime(n.RevokedAt.Time)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(`INSERT INTO relay_nodes (`+sqliteRelayNodeColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		n.ID, n.SiteID, n.Name, n.PublicKey, n.LANAddr, n.PublicAddr, n.Version,
-		lastSeen, sqliteSiteTime(n.CreatedAt), revoked)
+		lastSeen, sqliteSiteTime(n.CreatedAt.Time), revoked)
 	if err != nil {
 		return fmt.Errorf("db: create relay node: %w", err)
 	}
@@ -318,12 +319,12 @@ func (s *SQLiteDB) RevokeRelayNode(id string, at time.Time) error {
 // CreateSiteEnrollmentToken stores a new token; a zero CreatedAt gets the
 // current time.
 func (s *SQLiteDB) CreateSiteEnrollmentToken(t *SiteEnrollmentToken) error {
-	t.CreatedAt = orNow(t.CreatedAt)
+	t.CreatedAt = httpx.TimeOf(orNow(t.CreatedAt.Time))
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(`INSERT INTO site_enrollment_tokens (token_hash, site_id, created_by, created_at, expires_at)
 		VALUES (?, ?, ?, ?, ?)`,
-		t.TokenHash, t.SiteID, t.CreatedBy, sqliteSiteTime(t.CreatedAt), sqliteSiteTime(t.ExpiresAt))
+		t.TokenHash, t.SiteID, t.CreatedBy, sqliteSiteTime(t.CreatedAt.Time), sqliteSiteTime(t.ExpiresAt.Time))
 	if err != nil {
 		return fmt.Errorf("db: create site enrollment token: %w", err)
 	}
@@ -339,9 +340,9 @@ func scanSQLiteSiteToken(row interface{ Scan(...any) error }) (*SiteEnrollmentTo
 	if err := row.Scan(&t.TokenHash, &t.SiteID, &t.CreatedBy, &created, &expires, &used, &t.UsedByNode); err != nil {
 		return nil, err
 	}
-	t.CreatedAt = parseSQLiteDateTime(created)
-	t.ExpiresAt = parseSQLiteDateTime(expires)
-	t.UsedAt = sqliteNullTime(used)
+	t.CreatedAt = httpx.TimeOf(parseSQLiteDateTime(created))
+	t.ExpiresAt = httpx.TimeOf(parseSQLiteDateTime(expires))
+	t.UsedAt = httpx.TimePtr(sqliteNullTime(used))
 	return t, nil
 }
 
@@ -447,14 +448,14 @@ func (s *SQLiteDB) ListSitePins() ([]SitePin, error) {
 // UpsertSiteReachability stores a probe result, replacing the one of the
 // same nodes and way; a zero CheckedAt gets the current time.
 func (s *SQLiteDB) UpsertSiteReachability(r *SiteReachability) error {
-	r.CheckedAt = orNow(r.CheckedAt)
+	r.CheckedAt = httpx.TimeOf(orNow(r.CheckedAt.Time))
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(`INSERT INTO site_reachability (from_node, to_node, via, ok, rtt_ms, checked_at)
 		VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT (from_node, to_node, via) DO UPDATE SET
 			ok = excluded.ok, rtt_ms = excluded.rtt_ms, checked_at = excluded.checked_at`,
-		r.FromNode, r.ToNode, r.Via, r.OK, r.RTTMs, sqliteSiteTime(r.CheckedAt))
+		r.FromNode, r.ToNode, r.Via, r.OK, r.RTTMs, sqliteSiteTime(r.CheckedAt.Time))
 	if err != nil {
 		return fmt.Errorf("db: upsert site reachability: %w", err)
 	}
@@ -478,7 +479,7 @@ func (s *SQLiteDB) ListSiteReachability() ([]SiteReachability, error) {
 		if err := rows.Scan(&r.FromNode, &r.ToNode, &r.Via, &r.OK, &r.RTTMs, &checked); err != nil {
 			return nil, fmt.Errorf("db: list site reachability: %w", err)
 		}
-		r.CheckedAt = parseSQLiteDateTime(checked)
+		r.CheckedAt = httpx.TimeOf(parseSQLiteDateTime(checked))
 		out = append(out, r)
 	}
 	return out, rows.Err()

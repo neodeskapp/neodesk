@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -22,7 +23,7 @@ func (w *world) newHeadless(t *testing.T, device, shellUser string) *receiver {
 	}
 	identity := `{"product_sku":"neodesk-headless","conn_mode":"","capabilities":null,"schema":0,"shell_user":"` + shellUser + `"}`
 	if err := w.gdb.SaveTelemetrySnapshot(&db.TelemetrySnapshot{DeviceID: device, Kind: db.VerifiedIdentityKind, Status: "ok",
-		CollectedAt: time.Now().UTC().Format(time.RFC3339), Payload: identity}); err != nil {
+		CollectedAt: httpx.TimeOf(time.Now()), Payload: identity}); err != nil {
 		t.Fatalf("identity: %v", err)
 	}
 	token, err := w.deps.Authn.IssueDeviceToken(context.Background(), device, "test")

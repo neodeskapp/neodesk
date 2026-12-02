@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"fmt"
 	"slices"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The modes of a rule.
@@ -48,13 +50,13 @@ const MaxRetentionDays = 3650
 // server and an organization the retention in days (nil: the wider
 // rule's).
 type Rule struct {
-	Scope         string `json:"scope"`
-	ScopeID       string `json:"scope_id"`
-	Mode          string `json:"mode"`
-	Watermark     string `json:"watermark"`
-	RetentionDays *int64 `json:"retention_days"`
-	UpdatedMS     int64  `json:"updated_ms"`
-	UpdatedBy     string `json:"updated_by"`
+	Scope         string          `json:"scope"`
+	ScopeID       string          `json:"scope_id"`
+	Mode          string          `json:"mode"`
+	Watermark     string          `json:"watermark"`
+	RetentionDays *int64          `json:"retention_days"`
+	UpdatedMS     httpx.MilliTime `json:"updated_at"`
+	UpdatedBy     string          `json:"updated_by"`
 }
 
 // ValidMode says a mode is one of the three; "" (no mode, only a

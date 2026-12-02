@@ -44,6 +44,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -163,7 +164,7 @@ func (s *Server) handleCreateOrg(w http.ResponseWriter, r *http.Request) {
 		Slug:      body.Slug,
 		LogoURL:   body.LogoURL,
 		Settings:  body.Settings,
-		CreatedAt: time.Now().UTC(),
+		CreatedAt: httpx.TimeOf(time.Now().UTC()),
 	}
 
 	if err := s.db.CreateOrganization(org); err != nil {
@@ -402,7 +403,7 @@ func (s *Server) handleCreateOrgUser(w http.ResponseWriter, r *http.Request) {
 		Email:        body.Email,
 		PasswordHash: hash,
 		Role:         db.OrgRoleUser,
-		CreatedAt:    time.Now().UTC(),
+		CreatedAt:    httpx.TimeOf(time.Now().UTC()),
 	}
 
 	if err := s.db.CreateOrgUser(user); err != nil {
@@ -657,7 +658,7 @@ func (s *Server) handleCreateOrgInvitation(w http.ResponseWriter, r *http.Reques
 		Token:     invitationHash(token),
 		Email:     body.Email,
 		Role:      db.OrgRoleUser,
-		ExpiresAt: time.Now().UTC().Add(time.Duration(body.ExpiresIn) * time.Hour),
+		ExpiresAt: httpx.TimeOf(time.Now().UTC().Add(time.Duration(body.ExpiresIn) * time.Hour)),
 
 		CreatedByToken: tokenOf(r),
 	}
@@ -1336,15 +1337,15 @@ func (s *Server) handleListUserOrganizations(w http.ResponseWriter, r *http.Requ
 	}
 
 	type userOrgView struct {
-		ID        string    `json:"id"`
-		OrgID     string    `json:"org_id"`
-		Name      string    `json:"name"`
-		OrgName   string    `json:"org_name"`
-		Slug      string    `json:"slug"`
-		LogoURL   string    `json:"logo_url,omitempty"`
-		Settings  string    `json:"settings,omitempty"`
-		Role      string    `json:"role,omitempty"`
-		CreatedAt time.Time `json:"created_at"`
+		ID        string     `json:"id"`
+		OrgID     string     `json:"org_id"`
+		Name      string     `json:"name"`
+		OrgName   string     `json:"org_name"`
+		Slug      string     `json:"slug"`
+		LogoURL   string     `json:"logo_url,omitempty"`
+		Settings  string     `json:"settings,omitempty"`
+		Role      string     `json:"role,omitempty"`
+		CreatedAt httpx.Time `json:"created_at"`
 	}
 
 	views := make([]userOrgView, 0, len(orgs))

@@ -11604,6 +11604,7 @@
     "invalid_value_for": "{field}의 값이 잘못되었습니다",
     "jwt_decode_failed": "JWT를 디코딩하지 못했습니다: {error}",
     "unsupported_shell": "지원되지 않는 셸입니다. 허용: {shells}",
-    "input_too_large": "입력이 너무 큽니다(최대 {size})"
+    "input_too_large": "입력이 너무 큽니다(최대 {size})",
+    "time_format": "{member}은(는) 시간대가 포함된 RFC 3339 형식의 시간이어야 합니다(예: {example})"
   }
 }

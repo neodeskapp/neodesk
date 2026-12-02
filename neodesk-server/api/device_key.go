@@ -23,9 +23,9 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const deviceKeyRequestPrefix = "device_key_request_"
@@ -56,7 +56,7 @@ func (s *Server) storeDeviceKeyRequest(req *EnrollmentRequest, ip string) {
 	}
 	data, err := json.Marshal(deviceKeyRequest{
 		PublicKey: key, Hostname: req.Hostname, Platform: req.Platform, Version: req.Version,
-		IP: ip, RequestedAt: s.now().UTC().Format(time.RFC3339),
+		IP: ip, RequestedAt: httpx.ISOTime(s.now()),
 	})
 	if err != nil {
 		return

@@ -77,15 +77,15 @@ type verified struct {
 }
 
 type verifiedSession struct {
-	CreatedAt         *float64        `json:"createdAt"`
-	LastActivityAt    *float64        `json:"lastActivityAt"`
+	CreatedAt         httpx.Time      `json:"createdAt"`
+	LastActivityAt    httpx.Time      `json:"lastActivityAt"`
 	LoginIP           json.RawMessage `json:"loginIp"`
 	IdleTimeoutMs     int64           `json:"idleTimeoutMs"`
 	MaxAgeMs          int64           `json:"maxAgeMs"`
 	WarnBeforeMs      int64           `json:"warnBeforeMs"`
-	IdleExpiresAt     *float64        `json:"idleExpiresAt"`
-	AbsoluteExpiresAt *float64        `json:"absoluteExpiresAt"`
-	ServerNow         int64           `json:"serverNow"`
+	IdleExpiresAt     httpx.Time      `json:"idleExpiresAt"`
+	AbsoluteExpiresAt httpx.Time      `json:"absoluteExpiresAt"`
+	ServerNow         httpx.Time      `json:"serverNow"`
 }
 
 // verify answers GET /api/auth/verify: the session's user and when the
@@ -94,26 +94,30 @@ func (h *handlers) verify(w http.ResponseWriter, r *http.Request) {
 	sess := kit.Session(r)
 	policy := sess.Policy()
 	answer := verified{Success: true, Session: verifiedSession{
-		CreatedAt:      sessionTime(sess, "createdAt"),
-		LastActivityAt: sessionTime(sess, "lastActivityAt"),
-		IdleTimeoutMs:  policy.IdleTimeoutMs,
-		MaxAgeMs:       policy.MaxAgeMs,
-		WarnBeforeMs:   policy.WarnBeforeMs,
-		ServerNow:      h.now().UnixMilli(),
+		IdleTimeoutMs: policy.IdleTimeoutMs,
+		MaxAgeMs:      policy.MaxAgeMs,
+		WarnBeforeMs:  policy.WarnBeforeMs,
+		ServerNow:     httpx.TimeOf(h.now()),
 	}}
+	created, lastActivity := sessionTime(sess, "createdAt"), sessionTime(sess, "lastActivityAt")
 	sess.Get("user", &answer.User)
 	if sess.Get("loginIp", &answer.Session.LoginIP); !jsonTruthy(answer.Session.LoginIP) {
 		answer.Session.LoginIP = nil
 	}
-	if at := answer.Session.LastActivityAt; at != nil {
-		end := *at + float64(policy.IdleTimeoutMs)
-		answer.Session.IdleExpiresAt = &end
+	if at := lastActivity; at != nil {
+		answer.Session.LastActivityAt = msTime(*at)
+		answer.Session.IdleExpiresAt = msTime(*at + float64(policy.IdleTimeoutMs))
 	}
-	if at := answer.Session.CreatedAt; at != nil {
-		end := *at + float64(policy.MaxAgeMs)
-		answer.Session.AbsoluteExpiresAt = &end
+	if at := created; at != nil {
+		answer.Session.CreatedAt = msTime(*at)
+		answer.Session.AbsoluteExpiresAt = msTime(*at + float64(policy.MaxAgeMs))
 	}
 	kit.JSON(w, r, http.StatusOK, answer)
+}
+
+// msTime is a session time in milliseconds as an API time.
+func msTime(ms float64) httpx.Time {
+	return httpx.UnixMilliTime(int64(ms))
 }
 
 // sessionTime is Number(session[key]) || null: a time of the session in

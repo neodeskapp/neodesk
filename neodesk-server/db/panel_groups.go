@@ -13,16 +13,20 @@ package db
 // already used the shorter name with a different return type — the two
 // interfaces coexist on purpose while the RustDesk sync path is unchanged.
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+)
 
 // Folder is a panel folder chip (the device list's left rail).
 type Folder struct {
-	ID        int64  `json:"id"`
-	Name      string `json:"name"`
-	Color     string `json:"color"`
-	Icon      string `json:"icon"`
-	SortOrder int    `json:"sort_order"`
-	CreatedAt string `json:"created_at"`
+	ID        int64      `json:"id"`
+	Name      string     `json:"name"`
+	Color     string     `json:"color"`
+	Icon      string     `json:"icon"`
+	SortOrder int        `json:"sort_order"`
+	CreatedAt httpx.Time `json:"created_at"`
 }
 
 // DeviceGroupACL is who may see the devices of a group. An empty ACL means

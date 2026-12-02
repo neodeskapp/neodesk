@@ -19,7 +19,7 @@ const (
 	// sqliteTimeForm is what datetime('now') writes, the form of almost
 	// every time column.
 	sqliteTimeForm = "2006-01-02 15:04:05"
-	// isoTimeForm is JavaScript's toISOString, store.ISOTime.
+	// isoTimeForm is JavaScript's toISOString, httpx.ISOTime.
 	isoTimeForm = "2006-01-02T15:04:05.000Z"
 	// millisTimeForm is store.DateTimeMillis, the expiry form of tokens
 	// and lockouts.

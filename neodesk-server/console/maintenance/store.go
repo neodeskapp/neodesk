@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -21,14 +22,14 @@ type Window struct {
 	// Scope is the devices the window holds alerts for, as a fleet task
 	// names its targets (device ids, group names, org:, group:, tag:),
 	// plus site:<id>; "all" is every device of the server.
-	Scope       string   `json:"scope"`
-	Schedule    string   `json:"schedule"`
-	StartMS     int64    `json:"start_ms"`
-	EndMS       int64    `json:"end_ms"`
-	Days        []string `json:"days"`
-	StartTime   string   `json:"start_time"`
-	DurationMin int      `json:"duration_min"`
-	Cron        string   `json:"cron"`
+	Scope       string          `json:"scope"`
+	Schedule    string          `json:"schedule"`
+	StartMS     httpx.MilliTime `json:"starts_at"`
+	EndMS       httpx.MilliTime `json:"ends_at"`
+	Days        []string        `json:"days"`
+	StartTime   string          `json:"start_time"`
+	DurationMin int             `json:"duration_min"`
+	Cron        string          `json:"cron"`
 	// TimeZone is the window's own zone, "" for the server's.
 	TimeZone    string `json:"time_zone"`
 	GraceMin    int    `json:"grace_min"`
@@ -36,12 +37,12 @@ type Window struct {
 	FleetTaskID string `json:"fleet_task_id"`
 	// CutFromMS and CutToMS end the run that started at CutFromMS at
 	// CutToMS instead: earlier when it was ended, later when extended.
-	CutFromMS   int64  `json:"-"`
-	CutToMS     int64  `json:"-"`
-	CreatedBy   string `json:"created_by"`
-	CreatedByID int64  `json:"-"`
-	CreatedMS   int64  `json:"created_ms"`
-	UpdatedMS   int64  `json:"updated_ms"`
+	CutFromMS   int64           `json:"-"`
+	CutToMS     int64           `json:"-"`
+	CreatedBy   string          `json:"created_by"`
+	CreatedByID int64           `json:"-"`
+	CreatedMS   httpx.MilliTime `json:"created_at"`
+	UpdatedMS   httpx.MilliTime `json:"updated_at"`
 }
 
 // The sources of a window.
@@ -59,7 +60,7 @@ func (w *Window) WholeServer() bool { return strings.EqualFold(strings.TrimSpace
 
 // ScheduleIn is the window's schedule with the zone its times are read in.
 func (w *Window) ScheduleIn(zone *time.Location) Schedule {
-	return Schedule{Kind: w.Schedule, StartMS: w.StartMS, EndMS: w.EndMS, Days: w.Days,
+	return Schedule{Kind: w.Schedule, StartMS: int64(w.StartMS), EndMS: int64(w.EndMS), Days: w.Days,
 		StartTime: w.StartTime, DurationMin: w.DurationMin, Cron: w.Cron, Zone: zone}
 }
 

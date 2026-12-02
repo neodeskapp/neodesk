@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -290,7 +291,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*Field, error) {
 			return refuse(http.StatusConflict, "too_many_fields", "There are %d fields already, the most there can be", MaxFields)
 		}
 		f.Position = last + 1
-		f.CreatedMS = s.nowMS()
+		f.CreatedMS = httpx.MilliTime(s.nowMS())
 		f.UpdatedMS = f.CreatedMS
 		choices, _ := json.Marshal(f.Choices)
 		id, err := tx.Insert(ctx, `INSERT INTO device_field_defs (org_id, field_key, label, type, help, default_value, required, restricted, personal, multiple, choices, next_choice, position, created_ms, updated_ms)
@@ -396,7 +397,7 @@ func (s *Service) Update(ctx context.Context, id int64, in Input) (*Change, erro
 		if err := convertPresets(ctx, tx, before, &after); err != nil {
 			return err
 		}
-		after.UpdatedMS = s.nowMS()
+		after.UpdatedMS = httpx.MilliTime(s.nowMS())
 		choices, _ := json.Marshal(after.Choices)
 		if _, err := tx.Exec(ctx, `UPDATE device_field_defs SET label = ?, type = ?, help = ?, default_value = ?, required = ?, restricted = ?, personal = ?, multiple = ?,
 			choices = ?, next_choice = ?, updated_ms = ? WHERE id = ?`,

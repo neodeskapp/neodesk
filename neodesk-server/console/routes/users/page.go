@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -190,7 +190,7 @@ func (h *handlers) pageAccountOf(r *http.Request, user *account) (*pageAccount, 
 		return nil, err
 	}
 	if inv, ok := invites[id]; ok && !user.signedIn() {
-		out.Invite = &pageInvite{ExpiresAt: inv.ExpiresAt.Format(time.RFC3339), Expired: inv.Expired}
+		out.Invite = &pageInvite{ExpiresAt: httpx.ISOTime(inv.ExpiresAt), Expired: inv.Expired}
 	}
 	if out.Permissions, err = h.effectivePermissions(ctx, user.role()); err != nil {
 		return nil, err

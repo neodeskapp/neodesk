@@ -20,6 +20,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
@@ -600,7 +601,7 @@ func (g *Gateway) SendCommand(ctx context.Context, deviceID string, cmd *Command
 	return dc.WriteMessage(ctx, &Message{
 		Type:      "command",
 		ID:        cmd.ID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   cmd.Payload,
 	})
 }
@@ -626,7 +627,7 @@ func (g *Gateway) SendChatToDevice(ctx context.Context, deviceID, fromID, fromNa
 
 	return dc.WriteMessage(ctx, &Message{
 		Type:      "chat_message",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	})
 }

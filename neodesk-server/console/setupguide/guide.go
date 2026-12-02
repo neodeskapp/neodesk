@@ -42,6 +42,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -165,7 +166,7 @@ func (s *Service) Begin(ctx context.Context) error {
 	if err != nil || id == 0 {
 		return err
 	}
-	install := installState{FirstAdmin: id, StartedAt: store.ISOTime(s.o.Now())}
+	install := installState{FirstAdmin: id, StartedAt: httpx.ISOTime(s.o.Now())}
 	if err := s.write(ctx, installKey, install); err != nil {
 		return err
 	}
@@ -297,7 +298,7 @@ func (s *Service) seen(ctx context.Context, key string, look func(ctx context.Co
 	if err != nil || !happened {
 		return false, err
 	}
-	return true, s.write(ctx, key, store.ISOTime(s.o.Now()))
+	return true, s.write(ctx, key, httpx.ISOTime(s.o.Now()))
 }
 
 // sessionSeen looks for a remote session: one the signal server saw

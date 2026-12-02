@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // InvalidError is a refusal of a target's settings; the message is for
@@ -101,7 +103,7 @@ func (s *Service) Create(ctx context.Context, in Input, by string) (*Target, str
 	}
 	now := ms(s.o.Now())
 	t := &Target{ID: newID(), Kind: in.Kind, Events: []Type{}, Settings: map[string]any{}, Enabled: true,
-		CreatedBy: by, Created: now, Updated: now}
+		CreatedBy: by, Created: httpx.MilliTime(now), Updated: httpx.MilliTime(now)}
 	if in.Kind == KindWebhook && (in.Secret == nil || *in.Secret == "" || Keep(*in.Secret)) {
 		secret := RandomSecret()
 		in.Secret = &secret
@@ -142,7 +144,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*Target, []s
 	if in.Enabled != nil && !*in.Enabled {
 		t.DisabledReason = ""
 	}
-	t.Updated = ms(s.o.Now())
+	t.Updated = httpx.MilliTime(ms(s.o.Now()))
 	if err := updateTarget(ctx, s.o.DB, t); err != nil {
 		return nil, nil, err
 	}

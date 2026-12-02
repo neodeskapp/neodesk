@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reportschedule"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -220,7 +221,7 @@ func lastRunSlot(ctx context.Context, db *store.DB, id int64) (time.Time, error)
 // the one that did. Of several instances that find the same slot due, one
 // gets true. ISO times in UTC compare as text in the order of time.
 func claimSlot(ctx context.Context, db *store.DB, id int64, slot time.Time) (bool, error) {
-	key, value := settingKey(runKeyPrefix, id), store.ISOTime(slot)
+	key, value := settingKey(runKeyPrefix, id), httpx.ISOTime(slot)
 	moved, err := db.Exec(ctx, db.Pick(
 		`UPDATE settings SET value = ?, updated_at = datetime('now') WHERE key = ? AND value < ?`,
 		`UPDATE settings SET value = ?, updated_at = NOW() WHERE key = ? AND value < ?`), value, key, value)

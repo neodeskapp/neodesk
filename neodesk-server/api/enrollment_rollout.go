@@ -53,7 +53,7 @@ func (s *Server) rolloutRefusal(tokenHash string) string {
 	switch {
 	case tok.Status == db.TokenStatusRevoked:
 		return rolloutTokenRevoked
-	case tok.Status == db.TokenStatusExpired || tok.ExpiresAt != nil && !time.Now().Before(*tok.ExpiresAt):
+	case tok.Status == db.TokenStatusExpired || tok.ExpiresAt != nil && !time.Now().Before(tok.ExpiresAt.Time):
 		return rolloutTokenExpired
 	case tok.UseCount >= tok.MaxUses:
 		return rolloutTokenUsedUp

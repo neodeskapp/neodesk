@@ -479,7 +479,7 @@ func TestWhatANewRuleAndANewCommandAreAnsweredWith(t *testing.T) {
 			Body: replay.Text(`{"name":" Types ","condition_type":"custom","description":"text","condition_value":12.5,"severity":"fatal","scope_device_id":"D7","cooldown_secs":900,"notify_emails":"","enabled":"0"}`)})
 		read := w.Do(replay.Request{Role: "admin", Path: "/api/automation/rules/1"})
 		want := db.Pick(
-			`{"id":1,"name":"Types","description":"text","enabled":0,"condition_type":"custom","condition_op":"gt","condition_value":12.5,"severity":"warning","scope_device_id":"D7","cooldown_secs":900,"notify_emails":"","created_by":"e2e_admin","created_at":"<now, SQLite form>","updated_at":"<now, SQLite form>"}`,
+			`{"id":1,"name":"Types","description":"text","enabled":0,"condition_type":"custom","condition_op":"gt","condition_value":12.5,"severity":"warning","scope_device_id":"D7","cooldown_secs":900,"notify_emails":"","created_by":"e2e_admin","created_at":"<now, ISO form>","updated_at":"<now, ISO form>"}`,
 			`{"id":1,"name":"Types","description":"text","enabled":false,"condition_type":"custom","condition_op":"gt","condition_value":12.5,"severity":"warning","scope_device_id":"D7","cooldown_secs":900,"notify_emails":"","created_by":"e2e_admin","created_at":"<now, ISO form>","updated_at":"<now, ISO form>"}`)
 		if have := replay.Normalize(read.Body); read.Status != 200 || have != want {
 			t.Errorf("the rule read back: %d %s\nwant 200 %s", read.Status, have, want)
@@ -491,7 +491,7 @@ func TestWhatANewRuleAndANewCommandAreAnsweredWith(t *testing.T) {
 		created = w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/automation/commands", Body: replay.Text(`{"device_id":"D7","payload":"  uptime "}`)})
 		read = w.Do(replay.Request{Role: "admin", Path: "/api/automation/commands/1"})
 		want = db.Pick(
-			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, SQLite form>","executed_at":null,"completed_at":null}`,
+			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null}`,
 			`{"id":1,"device_id":"D7","command_type":"shell","payload":"uptime","status":"pending","result":null,"created_by":"e2e_admin","created_at":"<now, ISO form>","executed_at":null,"completed_at":null}`)
 		if have := replay.Normalize(read.Body); read.Status != 200 || have != want {
 			t.Errorf("the command read back: %d %s\nwant 200 %s", read.Status, have, want)

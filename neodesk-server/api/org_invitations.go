@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -53,7 +54,7 @@ func (s *Server) openInvitation(code string) (*db.OrgInvitation, *db.Organizatio
 	if err != nil || inv == nil {
 		return nil, nil, err
 	}
-	if inv.UsedAt != nil || !time.Now().Before(inv.ExpiresAt) {
+	if inv.UsedAt != nil || !time.Now().Before(inv.ExpiresAt.Time) {
 		return nil, nil, nil
 	}
 	org, err := s.db.GetOrganization(inv.OrgID)
@@ -141,7 +142,7 @@ func (s *Server) handleRedeemOrgInvitation(w http.ResponseWriter, r *http.Reques
 		Email:        inv.Email,
 		PasswordHash: hash,
 		Role:         db.OrgRoleUser,
-		CreatedAt:    time.Now().UTC(),
+		CreatedAt:    httpx.TimeOf(time.Now().UTC()),
 	}
 	used, err := s.db.RedeemOrgInvitation(invitationHash(strings.ToLower(strings.TrimSpace(body.Token))), user)
 	switch {

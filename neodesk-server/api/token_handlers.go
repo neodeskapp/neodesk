@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -51,22 +52,22 @@ type DeviceTokenRequest struct {
 // DeviceTokenResponse is the JSON response for a device token.
 // Note: The plain token is only returned once upon creation.
 type DeviceTokenResponse struct {
-	ID          int64      `json:"id"`
-	Token       string     `json:"token,omitempty"` // Plain token (only on create)
-	TokenPrefix string     `json:"token_prefix"`    // First 8 chars for display
-	Name        string     `json:"name"`
-	PeerID      string     `json:"peer_id,omitempty"`
-	Status      string     `json:"status"`
-	MaxUses     int        `json:"max_uses"`
-	UseCount    int        `json:"use_count"`
-	CreatedAt   time.Time  `json:"created_at"`
-	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
-	RevokedAt   *time.Time `json:"revoked_at,omitempty"`
-	LastUsedAt  *time.Time `json:"last_used_at,omitempty"`
-	CreatedBy   string     `json:"created_by,omitempty"`
-	Note        string     `json:"note,omitempty"`
-	FolderID    int64      `json:"folder_id,omitempty"`
-	OrgID       string     `json:"org_id,omitempty"`
+	ID          int64       `json:"id"`
+	Token       string      `json:"token,omitempty"` // Plain token (only on create)
+	TokenPrefix string      `json:"token_prefix"`    // First 8 chars for display
+	Name        string      `json:"name"`
+	PeerID      string      `json:"peer_id,omitempty"`
+	Status      string      `json:"status"`
+	MaxUses     int         `json:"max_uses"`
+	UseCount    int         `json:"use_count"`
+	CreatedAt   httpx.Time  `json:"created_at"`
+	ExpiresAt   *httpx.Time `json:"expires_at,omitempty"`
+	RevokedAt   *httpx.Time `json:"revoked_at,omitempty"`
+	LastUsedAt  *httpx.Time `json:"last_used_at,omitempty"`
+	CreatedBy   string      `json:"created_by,omitempty"`
+	Note        string      `json:"note,omitempty"`
+	FolderID    int64       `json:"folder_id,omitempty"`
+	OrgID       string      `json:"org_id,omitempty"`
 	// Kind is "rollout" for a token of many computers, left out for a
 	// token of one computer: max_uses is then the number of computers
 	// that may join and use_count the number that joined.
@@ -232,7 +233,7 @@ func (s *Server) handleCreateDeviceToken(w http.ResponseWriter, r *http.Request)
 		Status:    db.TokenStatusPending,
 		MaxUses:   req.MaxUses,
 		UseCount:  0,
-		ExpiresAt: expiresAt,
+		ExpiresAt: httpx.TimePtr(expiresAt),
 		CreatedBy: creator,
 		Note:      req.Note,
 		FolderID:  req.FolderID,
@@ -476,7 +477,7 @@ func (s *Server) handleBulkGenerateTokens(w http.ResponseWriter, r *http.Request
 			Status:    db.TokenStatusPending,
 			MaxUses:   req.MaxUses,
 			UseCount:  0,
-			ExpiresAt: expiresAt,
+			ExpiresAt: httpx.TimePtr(expiresAt),
 			CreatedBy: creator,
 			FolderID:  req.FolderID,
 			OrgID:     req.OrgID,

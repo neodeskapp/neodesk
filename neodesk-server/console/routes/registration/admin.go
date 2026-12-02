@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicegroups"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
@@ -334,7 +335,7 @@ func (h *handlers) approve(w http.ResponseWriter, r *http.Request) {
 			"platform", reg.Get("platform"),
 			"status", "approved",
 		),
-		"timestamp", float64(h.now().UnixMilli()),
+		"timestamp", httpx.ISOTime(h.now()),
 	))
 	h.audit(r, "registration_approved", "Approved registration for device "+jsreq.String(reg.Get("device_id"))+" ("+jsreq.String(reg.Get("hostname"))+")")
 	if len(unassigned) > 0 {

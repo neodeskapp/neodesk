@@ -4,9 +4,11 @@ import (
 	"regexp"
 	"strings"
 	"sync/atomic"
+	"time"
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 )
 
@@ -137,7 +139,7 @@ func (s *Service) signalMessage(deviceID string, binary bool, data []byte) strin
 	typ, _ := msg.Get("type").(string)
 	switch typ {
 	case "heartbeat":
-		reply, _ := stringify(goapi.NewObject("type", "heartbeat_ack", "ts", float64(s.nowMillis())))
+		reply, _ := stringify(goapi.NewObject("type", "heartbeat_ack", "at", httpx.ISOTime(time.UnixMilli(s.nowMillis()))))
 		return reply
 	case "relay_accept":
 		id, ok := msg.Get("session_id").(string)

@@ -233,7 +233,7 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		server = "NeoDesk"
 	}
 	reader := humanize.ForAccount(humanize.Account{Language: w.lang, Zone: loc})
-	m := Message{Server: server, Link: ev.Link, When: reader.DateTimeZone(ev.OccurredAt)}
+	m := Message{Server: server, Link: ev.Link, When: reader.DateTimeZone(ev.OccurredAt.Time)}
 	if m.Link != "" {
 		m.LinkLabel = w.say("channels.msg.open", "server", server)
 	}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -49,7 +50,7 @@ func TestAccountRoutesKeepThePasswordRule(t *testing.T) {
 		t.Error("the refused password was stored")
 	}
 
-	if err := database.CreateOrganization(&db.Organization{ID: "org-rule", Name: "Rule", Slug: "rule", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-rule", Name: "Rule", Slug: "rule", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	if status, body := call(http.MethodPost, "/api/org/org-rule/users", `{"username":"org_short","password":"sixsix7"}`); status != http.StatusBadRequest || body != tooShort {
@@ -58,7 +59,7 @@ func TestAccountRoutesKeepThePasswordRule(t *testing.T) {
 	if u, _ := database.GetOrgUserByUsername("org-rule", "org_short"); u != nil {
 		t.Error("the organization account with a 7-character password was created")
 	}
-	orgUser := &db.OrgUser{ID: "ou-rule", OrgID: "org-rule", Username: "org_ok", Role: "user", PasswordHash: mustHash(t, "org-pass-1"), CreatedAt: time.Now().UTC()}
+	orgUser := &db.OrgUser{ID: "ou-rule", OrgID: "org-rule", Username: "org_ok", Role: "user", PasswordHash: mustHash(t, "org-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())}
 	if err := database.CreateOrgUser(orgUser); err != nil {
 		t.Fatal(err)
 	}

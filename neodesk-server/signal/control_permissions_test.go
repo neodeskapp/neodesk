@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
@@ -33,8 +34,8 @@ func signedInController(t *testing.T, database db.Database, name string) (int64,
 	if err := database.CreateClientSession(&db.ClientSession{
 		TokenHash: hex.EncodeToString(sum[:]),
 		UserID:    user.ID,
-		ExpiresAt: time.Now().UTC().Add(24 * time.Hour).Format("2006-01-02 15:04:05"),
-		CreatedAt: time.Now().UTC().Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(24 * time.Hour)),
+		CreatedAt: httpx.TimeOf(time.Now()),
 	}); err != nil {
 		t.Fatalf("CreateClientSession: %v", err)
 	}

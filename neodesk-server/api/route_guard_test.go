@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/metrics"
 )
@@ -23,12 +24,12 @@ func TestRoutesAskAPermission(t *testing.T) {
 	addTestAPIKey(t, database, proKey, "pro-key", auth.RolePro)
 	addTestAPIKey(t, database, issuerKey, "issuer-key", auth.RoleGuestIssuer)
 	addTestAPIKey(t, database, orgAdminKey, "org-admin-key", auth.RoleOperator)
-	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	for _, u := range []*db.OrgUser{
-		{ID: "ou-1", OrgID: "org-a", Username: "apikey:operator-key", Role: db.OrgRoleUser, PasswordHash: "x", CreatedAt: time.Now().UTC()},
-		{ID: "ou-2", OrgID: "org-a", Username: "apikey:org-admin-key", Role: db.OrgRoleAdmin, PasswordHash: "x", CreatedAt: time.Now().UTC()},
+		{ID: "ou-1", OrgID: "org-a", Username: "apikey:operator-key", Role: db.OrgRoleUser, PasswordHash: "x", CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "ou-2", OrgID: "org-a", Username: "apikey:org-admin-key", Role: db.OrgRoleAdmin, PasswordHash: "x", CreatedAt: httpx.TimeOf(time.Now().UTC())},
 	} {
 		if err := database.CreateOrgUser(u); err != nil {
 			t.Fatal(err)

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -36,10 +37,10 @@ func orgSignIn(t *testing.T, srv *Server, org, username, password string) (int, 
 func TestOrganizationAccountPasswordRule(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	srv.SetJWTManager(auth.NewJWTManager("org-password-test-secret", time.Hour))
-	if err := database.CreateOrganization(&db.Organization{ID: "org-p", Name: "Passwords", Slug: "passwords", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-p", Name: "Passwords", Slug: "passwords", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-bcrypt", OrgID: "org-p", Username: "older", Role: db.OrgRoleUser, PasswordHash: mustHash(t, "older-pass-1"), CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-bcrypt", OrgID: "org-p", Username: "older", Role: db.OrgRoleUser, PasswordHash: mustHash(t, "older-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -154,10 +155,10 @@ var orgTokenReads = []string{
 func TestWhatAnOrganizationSignInReads(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	srv.SetJWTManager(auth.NewJWTManager("org-reach-test-secret", time.Hour))
-	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrganization(&db.Organization{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
-	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-1", OrgID: "org-a", Username: "member", Role: db.OrgRoleUser, PasswordHash: mustHash(t, "member-pass-1"), CreatedAt: time.Now().UTC()}); err != nil {
+	if err := database.CreateOrgUser(&db.OrgUser{ID: "ou-1", OrgID: "org-a", Username: "member", Role: db.OrgRoleUser, PasswordHash: mustHash(t, "member-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 		t.Fatal(err)
 	}
 	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-a", DeviceID: "PEERAAA1"}); err != nil {

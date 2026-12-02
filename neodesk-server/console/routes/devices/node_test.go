@@ -66,6 +66,9 @@ type fakeAPI struct {
 	calls    []string
 }
 
+// unsetDeviceTimes are a device's times Node answered as "" when unset.
+var unsetDeviceTimes = regexp.MustCompile(`"(created_at|last_online)":""`)
+
 func (a *fakeAPI) step(override map[string]reply) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -239,7 +242,13 @@ func TestNodeAnswers(t *testing.T) {
 				answers[key] = fixedAnswer{Status: got.Status, Answer: normalize(got.Body), Calls: normalizeAll(calls)}
 				continue
 			}
-			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(sincePrivacyRule(sinceFO1(step.Answer)))) &&
+			// The formats standard: what the console reads from its own
+			// tables has the API's times; what it passes on from the
+			// stand-in API server is as that sent it, but a device's unset
+			// created_at and last_online, which are null
+			nodeAnswer := unsetDeviceTimes.ReplaceAllString(sincePrivacyRule(sinceFO1(step.Answer)), `"$1":null`)
+			same := got.Status == step.Status && (step.StatusOnly || normalize(got.Body) == normalize(nodeAnswer) ||
+				normalize(got.Body) == normalize(storetest.SQLiteTimes(nodeAnswer))) &&
 				normalize(strings.Join(calls, "\n")) == normalize(strings.Join(step.Extra.Calls, "\n"))
 			if same {
 				continue

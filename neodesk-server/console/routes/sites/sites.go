@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -23,7 +23,7 @@ type siteJSON struct {
 	OrgID     string        `json:"org_id"`
 	OrgName   string        `json:"org_name"`
 	VPNGroup  string        `json:"vpn_group"`
-	CreatedAt time.Time     `json:"created_at"`
+	CreatedAt httpx.Time    `json:"created_at"`
 	Networks  []networkJSON `json:"networks"`
 	Nodes     []nodeJSON    `json:"nodes"`
 	// Devices is how many devices the account may see are at the site.
@@ -37,23 +37,23 @@ type networkJSON struct {
 
 // nodeJSON is a relay node in the answers.
 type nodeJSON struct {
-	ID             string     `json:"id"`
-	Name           string     `json:"name"`
-	SiteID         string     `json:"site_id"`
-	Online         bool       `json:"online"`
-	Version        string     `json:"version"`
-	LastSeen       *time.Time `json:"last_seen"`
-	CreatedAt      time.Time  `json:"created_at"`
-	LANAddr        string     `json:"lan_addr"`
-	PublicAddr     string     `json:"public_addr"`
-	ActiveSessions int        `json:"active_sessions"`
-	BytesUp        int64      `json:"bytes_up"`
-	BytesDown      int64      `json:"bytes_down"`
+	ID             string      `json:"id"`
+	Name           string      `json:"name"`
+	SiteID         string      `json:"site_id"`
+	Online         bool        `json:"online"`
+	Version        string      `json:"version"`
+	LastSeen       *httpx.Time `json:"last_seen"`
+	CreatedAt      httpx.Time  `json:"created_at"`
+	LANAddr        string      `json:"lan_addr"`
+	PublicAddr     string      `json:"public_addr"`
+	ActiveSessions int         `json:"active_sessions"`
+	BytesUp        int64       `json:"bytes_up"`
+	BytesDown      int64       `json:"bytes_down"`
 	// ForwardedDevices is how many devices reach the server through the
 	// node now (sites without internet access)
-	ForwardedDevices int        `json:"forwarded_devices"`
-	Revoked          bool       `json:"revoked"`
-	RevokedAt        *time.Time `json:"revoked_at"`
+	ForwardedDevices int         `json:"forwarded_devices"`
+	Revoked          bool        `json:"revoked"`
+	RevokedAt        *httpx.Time `json:"revoked_at"`
 }
 
 func (h *handlers) nodeOf(n db.RelayNode) nodeJSON {

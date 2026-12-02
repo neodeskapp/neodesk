@@ -46,6 +46,7 @@ import (
 	"github.com/crewjam/saml/samlsp"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -212,8 +213,8 @@ type IdP struct {
 
 // Certificate is a signing certificate of the identity provider.
 type Certificate struct {
-	Subject  string    `json:"subject"`
-	NotAfter time.Time `json:"not_after"`
+	Subject  string     `json:"subject"`
+	NotAfter httpx.Time `json:"not_after"`
 }
 
 // ParseMetadata checks the metadata of an identity provider: valid XML
@@ -246,7 +247,7 @@ func ParseMetadata(data []byte) (*crewjam.EntityDescriptor, IdP, error) {
 				if err != nil {
 					return nil, IdP{}, fmt.Errorf("%w: a signing certificate does not parse: %v", ErrBadMetadata, err)
 				}
-				info.Certificates = append(info.Certificates, Certificate{Subject: cert.Subject.String(), NotAfter: cert.NotAfter.UTC()})
+				info.Certificates = append(info.Certificates, Certificate{Subject: cert.Subject.String(), NotAfter: httpx.TimeOf(cert.NotAfter.UTC())})
 			}
 		}
 	}
@@ -577,10 +578,10 @@ const TestWindow = 30 * time.Minute
 
 // TestResult is what the settings page shows of an administrator's test.
 type TestResult struct {
-	OK    bool      `json:"ok"`
-	Error string    `json:"error,omitempty"`
-	At    int64     `json:"at"`
-	Who   *Identity `json:"identity,omitempty"`
+	OK    bool            `json:"ok"`
+	Error string          `json:"error,omitempty"`
+	At    httpx.MilliTime `json:"at"`
+	Who   *Identity       `json:"identity,omitempty"`
 }
 
 func testKey(userID int64) string   { return "saml-test:" + strconv.FormatInt(userID, 10) }
@@ -592,7 +593,7 @@ func (s *Service) KeepTest(ctx context.Context, userID int64, id *Identity, fail
 	if userID == 0 {
 		return nil
 	}
-	res := TestResult{OK: failure == nil, At: s.now().UnixMilli(), Who: id}
+	res := TestResult{OK: failure == nil, At: httpx.MilliTime(s.now().UnixMilli()), Who: id}
 	if failure != nil {
 		res.Error = failure.Error()
 	}
@@ -604,7 +605,7 @@ func (s *Service) KeepTest(ctx context.Context, userID int64, id *Identity, fail
 		return err
 	}
 	if failure == nil {
-		return s.kv.Set(ctx, testOKKey(userID), strconv.FormatInt(res.At, 10), TestWindow)
+		return s.kv.Set(ctx, testOKKey(userID), strconv.FormatInt(int64(res.At), 10), TestWindow)
 	}
 	return nil
 }

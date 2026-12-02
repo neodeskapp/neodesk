@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -186,7 +187,7 @@ func TestRolloutTokenExpiryAndRevoke(t *testing.T) {
 		expiring, expiringToken := f.rolloutToken(t, 10, 0, "")
 		row := f.tokenRow(t, expiring)
 		past := time.Now().Add(-time.Minute)
-		row.ExpiresAt = &past
+		row.ExpiresAt = httpx.TimePtr(&past)
 		if err := f.srv.db.UpdateDeviceToken(row); err != nil {
 			t.Fatal(err)
 		}

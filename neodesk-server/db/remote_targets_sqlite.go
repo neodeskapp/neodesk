@@ -3,6 +3,8 @@ package db
 import (
 	"database/sql"
 	"fmt"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func scanRemoteTarget(row interface{ Scan(...any) error }) (*RemoteTarget, error) {
@@ -20,9 +22,9 @@ func scanRemoteTarget(row interface{ Scan(...any) error }) (*RemoteTarget, error
 	if err != nil {
 		return nil, err
 	}
-	target.LastTestAt = parseTimePtr(lastTestAt)
-	target.CreatedAt = parseTime(createdAt)
-	target.UpdatedAt = parseTime(updatedAt)
+	target.LastTestAt = httpx.TimePtr(parseTimePtr(lastTestAt))
+	target.CreatedAt = httpx.TimeOf(parseTime(createdAt))
+	target.UpdatedAt = httpx.TimeOf(parseTime(updatedAt))
 	return target, nil
 }
 
@@ -44,7 +46,7 @@ func (s *SQLiteDB) CreateRemoteTarget(target *RemoteTarget) error {
 		target.ID, target.OrgID, target.Name, target.Protocol, target.Platform,
 		target.Host, target.Port, target.Username, target.CredentialMode,
 		target.CredentialCiphertext, target.CredentialNonce, target.CredentialKeyID,
-		target.TLSMode, target.CertFingerprint, target.Enabled, formatSQLiteTimePtr(target.LastTestAt),
+		target.TLSMode, target.CertFingerprint, target.Enabled, formatSQLiteTimePtr(target.LastTestAt.Std()),
 		target.LastTestStatus, target.LastTestError, target.CreatedBy,
 	)
 	return err
@@ -104,7 +106,7 @@ func (s *SQLiteDB) UpdateRemoteTarget(target *RemoteTarget) error {
 		target.OrgID, target.Name, target.Protocol, target.Platform, target.Host,
 		target.Port, target.Username, target.CredentialMode,
 		target.CredentialCiphertext, target.CredentialNonce, target.CredentialKeyID,
-		target.TLSMode, target.CertFingerprint, target.Enabled, formatSQLiteTimePtr(target.LastTestAt),
+		target.TLSMode, target.CertFingerprint, target.Enabled, formatSQLiteTimePtr(target.LastTestAt.Std()),
 		target.LastTestStatus, target.LastTestError, target.ID,
 	)
 	return err

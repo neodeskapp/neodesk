@@ -14,7 +14,7 @@ func TestServerKeyCheckSetting(t *testing.T) {
 	s := newSite(t, nil, nil, nil)
 	admin := s.As("admin")
 	s.API.On("GET /api/server-key-check", http.StatusOK, `{"enforced":false,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00Z"}`)
-	if res := admin.Do("GET", "/api/settings/server-key-check", ""); res.Body != `{"success":true,"data":{"enforced":false,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00Z"}}` {
+	if res := admin.Do("GET", "/api/settings/server-key-check", ""); res.Body != `{"success":true,"data":{"enforced":false,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00.000Z"}}` {
 		t.Errorf("get: %d %s", res.Status, res.Body)
 	}
 	s.API.Calls()
@@ -27,7 +27,7 @@ func TestServerKeyCheckSetting(t *testing.T) {
 		t.Errorf("refused saves wrote: %q", calls)
 	}
 	s.API.On("PUT /api/server-key-check", http.StatusOK, `{"enforced":true,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00Z"}`)
-	if res := admin.Do("PUT", "/api/settings/server-key-check", `{"enforced":true}`); res.Body != `{"success":true,"data":{"enforced":true,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00Z"}}` {
+	if res := admin.Do("PUT", "/api/settings/server-key-check", `{"enforced":true}`); res.Body != `{"success":true,"data":{"enforced":true,"devices_without_key":3,"counting_since":"2026-11-22T10:00:00.000Z"}}` {
 		t.Errorf("save: %d %s", res.Status, res.Body)
 	}
 	if calls := s.API.Calls(); !slices.Contains(calls, `PUT /api/server-key-check {"enforced":true}`) {

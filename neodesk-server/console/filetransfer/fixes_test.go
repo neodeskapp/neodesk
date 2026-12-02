@@ -12,6 +12,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // The bug fixes of BUGS.md that change what the vectors recorded from
@@ -53,7 +56,34 @@ type rewrite struct {
 }
 
 // globalRewrites are the fixes that change every step alike.
-var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath, decimalSizeLimit}
+var globalRewrites = []func() rewrite{leftoversGoAtBoot, noTempPath, decimalSizeLimit, apiTimes}
+
+// recordTime is a time of a record in Node's answers, Unix milliseconds.
+var recordTime = regexp.MustCompile(`"(createdAt|updatedAt)":(\d+)`)
+
+// apiTimes: a record's createdAt and updatedAt are API times, RFC 3339
+// UTC with milliseconds (the formats standard), where Node wrote Unix
+// milliseconds.
+func apiTimes() rewrite {
+	to := func(s string) string {
+		return recordTime.ReplaceAllStringFunc(s, func(m string) string {
+			parts := recordTime.FindStringSubmatch(m)
+			ms, _ := strconv.ParseInt(parts[2], 10, 64)
+			return `"` + parts[1] + `":"` + httpx.ISOTime(time.UnixMilli(ms)) + `"`
+		})
+	}
+	return rewrite{bug: "formats", change: func(_ vectorStep, want *answer) bool {
+		changed := false
+		if want.out != nil && recordTime.MatchString(*want.out) {
+			out := to(*want.out)
+			want.out, changed = &out, true
+		}
+		if all := to(want.all); all != want.all {
+			want.all, changed = all, true
+		}
+		return changed
+	}}
+}
 
 // decimalSizeLimit: the largest transfer is 4 GB, 4,000,000,000 bytes
 // (formats standard), where Node's was 4 GiB. A transfer Node made above

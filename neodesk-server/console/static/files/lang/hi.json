@@ -11610,6 +11610,7 @@
     "invalid_value_for": "{field} के लिए अमान्य मान",
     "jwt_decode_failed": "JWT डिकोड नहीं किया जा सका: {error}",
     "unsupported_shell": "असमर्थित शेल। अनुमत: {shells}",
-    "input_too_large": "इनपुट बहुत बड़ा है (अधिकतम {size})"
+    "input_too_large": "इनपुट बहुत बड़ा है (अधिकतम {size})",
+    "time_format": "{member} समय क्षेत्र सहित RFC 3339 में समय होना चाहिए, जैसे {example}"
   }
 }

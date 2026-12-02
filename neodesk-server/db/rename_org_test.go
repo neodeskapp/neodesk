@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestRenameUserOrgAccounts: renaming a server account renames its own
@@ -15,8 +17,8 @@ import (
 func TestRenameUserOrgAccounts(t *testing.T) {
 	freshStores(t, func(t *testing.T, database Database) {
 		for _, org := range []*Organization{
-			{ID: "rv75-linked", Name: "Linked", Slug: "rv75-linked", Settings: "{}", CreatedAt: time.Now()},
-			{ID: "rv75-other", Name: "Other", Slug: "rv75-other", Settings: "{}", CreatedAt: time.Now()},
+			{ID: "rv75-linked", Name: "Linked", Slug: "rv75-linked", Settings: "{}", CreatedAt: httpx.TimeOf(time.Now())},
+			{ID: "rv75-other", Name: "Other", Slug: "rv75-other", Settings: "{}", CreatedAt: httpx.TimeOf(time.Now())},
 		} {
 			if err := database.CreateOrganization(org); err != nil {
 				t.Fatal(err)
@@ -31,9 +33,9 @@ func TestRenameUserOrgAccounts(t *testing.T) {
 		}
 		for _, own := range []*OrgUser{
 			// The other organization's own account with the same name
-			{ID: "rv75-own-dave", OrgID: "rv75-other", Username: "rv75dave", PasswordHash: "own", Role: "user", CreatedAt: time.Now()},
+			{ID: "rv75-own-dave", OrgID: "rv75-other", Username: "rv75dave", PasswordHash: "own", Role: "user", CreatedAt: httpx.TimeOf(time.Now())},
 			// A member of the linked organization
-			{ID: "rv75-own-erin", OrgID: "rv75-linked", Username: "rv75erin", PasswordHash: "own", Role: "user", CreatedAt: time.Now()},
+			{ID: "rv75-own-erin", OrgID: "rv75-linked", Username: "rv75erin", PasswordHash: "own", Role: "user", CreatedAt: httpx.TimeOf(time.Now())},
 		} {
 			if err := database.CreateOrgUser(own); err != nil {
 				t.Fatal(err)

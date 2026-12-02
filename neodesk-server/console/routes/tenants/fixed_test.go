@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
 // tenantFixes are the steps of testdata/node_*.json that the bug fixes
@@ -656,7 +657,7 @@ func stepsCheck(db *store.DB) (check replay.Check, done func(t *testing.T)) {
 			return false
 		}
 		seen[prefix+step.Name] = true
-		if got.Status != f.Status || replay.Normalize(got.Body) != replay.Normalize(f.Answer) {
+		if got.Status != f.Status || replay.Normalize(got.Body) != replay.Normalize(storetest.APITimes(f.Answer)) {
 			t.Errorf("%s (%s)\n   fix: %d %s\n    go: %d %s", step.Name, f.Bug, f.Status, f.Answer, got.Status, got.Body)
 		}
 		return true

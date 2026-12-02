@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 func TestTelemetrySnapshotsAndCommands(t *testing.T) {
@@ -14,7 +16,7 @@ func TestTelemetrySnapshotsAndCommands(t *testing.T) {
 		SampleID:    "sample-1",
 		Status:      "ok",
 		Payload:     `{"cpu_percent":12.5}`,
-		CollectedAt: time.Now().UTC().Format(time.RFC3339),
+		CollectedAt: httpx.TimeOf(time.Now()),
 	})
 	if err != nil {
 		t.Fatalf("SaveTelemetrySnapshot: %v", err)
@@ -32,7 +34,7 @@ func TestTelemetrySnapshotsAndCommands(t *testing.T) {
 		DeviceID:  "TEL123",
 		Command:   "collect.metrics",
 		Args:      `{}`,
-		ExpiresAt: time.Now().UTC().Add(time.Minute).Format("2006-01-02 15:04:05"),
+		ExpiresAt: httpx.TimeOf(time.Now().Add(time.Minute)),
 	})
 	if err != nil {
 		t.Fatalf("QueueTelemetryCommand: %v", err)
@@ -65,7 +67,7 @@ func TestCompleteTelemetryCommandOnlyForItsDevice(t *testing.T) {
 			DeviceID:  "TELOWN01",
 			Command:   "collect.metrics",
 			Args:      `{}`,
-			ExpiresAt: time.Now().UTC().Add(time.Minute).Format("2006-01-02 15:04:05"),
+			ExpiresAt: httpx.TimeOf(time.Now().Add(time.Minute)),
 		})
 		if err != nil {
 			t.Fatal(err)

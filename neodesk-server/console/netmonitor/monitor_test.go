@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
@@ -244,7 +245,7 @@ func TestCheckAll(t *testing.T) {
 		now := time.Now()
 		m := New(Options{Store: db, Now: func() time.Time { return now }})
 		m.interval = 30000
-		ago := func(d time.Duration) string { return store.ISOTime(now.Add(-d)) }
+		ago := func(d time.Duration) string { return httpx.ISOTime(now.Add(-d)) }
 		rows := []struct {
 			name     string
 			interval int

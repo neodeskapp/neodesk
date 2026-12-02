@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Message is the top-level CDAP protocol envelope.
@@ -263,7 +264,7 @@ func sendError(ctx context.Context, conn *websocket.Conn, code int, message stri
 	payload, _ := json.Marshal(ErrorPayload{Code: code, Message: message})
 	msg := Message{
 		Type:      "error",
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payload,
 	}
 	data, _ := json.Marshal(msg)
@@ -278,7 +279,7 @@ func sendMessage(ctx context.Context, conn *websocket.Conn, msgType string, payl
 	}
 	msg := Message{
 		Type:      msgType,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 		Payload:   payloadData,
 	}
 	data, err := json.Marshal(msg)

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/lifecycle"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
@@ -75,7 +76,7 @@ func (h *handlers) setExpiry(r *http.Request, user *account, at time.Time) error
 // account.
 func withLife(out *listedAccount, st lifecycle.State, now time.Time) {
 	if !st.ExpiresAt.IsZero() {
-		out.ExpiresAt = st.ExpiresAt.Format(time.RFC3339)
+		out.ExpiresAt = httpx.ISOTime(st.ExpiresAt)
 		out.Expired = !st.ExpiredAt.IsZero() || !now.Before(st.ExpiresAt)
 	}
 	out.InactiveExempt = st.InactiveExempt

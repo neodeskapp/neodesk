@@ -11,6 +11,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -89,7 +90,7 @@ func (g *Gateway) handleRegister(ctx context.Context, dc *DeviceConn) error {
 		LinkedPeerID: rp.Manifest.Device.LinkedPeerID,
 		Tags:         tags,
 		User:         dc.Username,
-		LastOnline:   time.Now(),
+		LastOnline:   httpx.TimeOf(time.Now()),
 		OS:           rp.Manifest.Bridge.Protocol,
 		Version:      rp.Manifest.Bridge.Version,
 	}
@@ -125,7 +126,7 @@ func (g *Gateway) handleRegister(ctx context.Context, dc *DeviceConn) error {
 	// Send registration confirmation
 	result := map[string]any{
 		"device_id":   dc.ID,
-		"server_time": time.Now().UTC().Format(time.RFC3339),
+		"server_time": httpx.ISOTime(time.Now()),
 	}
 	if err := sendMessage(ctx, dc.conn, "registered", result); err != nil {
 		return fmt.Errorf("send registered: %w", err)
@@ -209,7 +210,7 @@ func (g *Gateway) handleHeartbeat(ctx context.Context, dc *DeviceConn, msg *Mess
 
 	// Respond with server ping
 	sendMessage(ctx, dc.conn, "ping", map[string]any{
-		"server_time": time.Now().UTC().Format(time.RFC3339),
+		"server_time": httpx.ISOTime(time.Now()),
 	})
 }
 
@@ -536,7 +537,7 @@ func (g *Gateway) handleTokenRefresh(ctx context.Context, dc *DeviceConn, msg *M
 
 	sendMessage(ctx, dc.conn, "token_refreshed", map[string]any{
 		"token":      newToken,
-		"expires_at": dc.TokenExpiry.UTC().Format(time.RFC3339),
+		"expires_at": httpx.ISOTime(dc.TokenExpiry),
 	})
 }
 

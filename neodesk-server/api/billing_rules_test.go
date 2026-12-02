@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -80,7 +81,7 @@ func TestBillingActivityRoute(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := database.CreateBillingSession(&db.BillingSession{ID: "bs-run", DeviceID: "PEERAAA1", OperatorID: "OP1", RelayUUID: "relay-run", Transport: "rustdesk",
-		Status: billing.StatusActive, BillingPhase: billing.PhaseIncluded, StartedAt: time.Now().Add(-time.Hour), Currency: "EUR"}); err != nil {
+		Status: billing.StatusActive, BillingPhase: billing.PhaseIncluded, StartedAt: httpx.TimeOf(time.Now().Add(-time.Hour)), Currency: "EUR"}); err != nil {
 		t.Fatal(err)
 	}
 	status, body := listenerCall(t, srv, http.MethodPost, "/api/billing/activity", `{"id":"PEERAAA1","uuid":"dXVpZC1h","peer_id":"OP1","relay_uuid":"relay-run","state":"idle","idle_seconds":120}`, nil)

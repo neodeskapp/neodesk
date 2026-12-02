@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
 )
@@ -19,7 +20,7 @@ func adminPolicy(id string) *db.AccessPolicy {
 	return &db.AccessPolicy{
 		PeerID: id, UnattendedEnabled: true, ScheduleEnabled: true, ScheduleDays: "mon,tue,wed,thu,fri",
 		ScheduleStartTime: "08:00", ScheduleEndTime: "18:00", ScheduleTimezone: "Europe/Berlin",
-		AllowedOperators: "anna,ben", UpdatedBy: "admin", UpdatedAt: "2026-11-01T10:00:00Z",
+		AllowedOperators: "anna,ben", UpdatedBy: "admin", UpdatedAt: httpx.StoredTime("2026-11-01T10:00:00Z"),
 	}
 }
 
@@ -126,8 +127,8 @@ func TestSaveAccessPolicyRecordsTheAccountAndTime(t *testing.T) {
 	if got.UpdatedBy != "alice" {
 		t.Errorf("updated_by %q, want the account alice", got.UpdatedBy)
 	}
-	at, err := time.Parse(time.RFC3339, got.UpdatedAt)
-	if err != nil || at.Before(before.Truncate(time.Second)) {
+	at := got.UpdatedAt.Time
+	if at.Before(before.Truncate(time.Second)) {
 		t.Errorf("updated_at %q (%v), want the time of the save", got.UpdatedAt, err)
 	}
 

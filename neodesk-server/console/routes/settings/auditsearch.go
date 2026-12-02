@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
@@ -300,7 +301,7 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 			g.log.Error("Export audit logs error:", err)
 			break
 		}
-		when := at.String()
+		when := at.Text()
 		if t, ok := at.Instant(); ok {
 			when = exportfile.Time(t)
 		}
@@ -331,10 +332,10 @@ func (f auditFilter) exportDetails(n int) string {
 		filters = append(filters, "kind "+f.kind)
 	}
 	if !f.from.IsZero() {
-		filters = append(filters, "from "+store.ISOTime(f.from))
+		filters = append(filters, "from "+httpx.ISOTime(f.from))
 	}
 	if !f.to.IsZero() {
-		filters = append(filters, "to "+store.ISOTime(f.to))
+		filters = append(filters, "to "+httpx.ISOTime(f.to))
 	}
 	if len(filters) > 0 {
 		details += " (" + strings.Join(filters, ", ") + ")"

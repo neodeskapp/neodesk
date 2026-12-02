@@ -27,6 +27,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -314,7 +315,7 @@ func (s *Server) handleNdMgmt(w http.ResponseWriter, r *http.Request) {
 	welcome := ndMgmtMessage{
 		Type:      "welcome",
 		DeviceID:  deviceID,
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
+		Timestamp: httpx.ISOTime(time.Now()),
 	}
 	_ = wsjson.Write(ctx, conn, welcome)
 
@@ -352,7 +353,7 @@ func (s *ndMgmtSession) readLoop(srv *Server) {
 			// Respond with pong
 			pong := ndMgmtMessage{
 				Type:      "pong",
-				Timestamp: time.Now().UTC().Format(time.RFC3339),
+				Timestamp: httpx.ISOTime(time.Now()),
 			}
 			select {
 			case s.SendCh <- pong:
@@ -384,7 +385,7 @@ func (s *ndMgmtSession) writeLoop() {
 
 		case msg := <-s.SendCh:
 			if msg.Timestamp == "" {
-				msg.Timestamp = time.Now().UTC().Format(time.RFC3339)
+				msg.Timestamp = httpx.ISOTime(time.Now())
 			}
 			if err := wsjson.Write(s.Ctx, s.Conn, msg); err != nil {
 				return
@@ -394,7 +395,7 @@ func (s *ndMgmtSession) writeLoop() {
 			// Server-side keepalive ping
 			ping := ndMgmtMessage{
 				Type:      "ping",
-				Timestamp: time.Now().UTC().Format(time.RFC3339),
+				Timestamp: httpx.ISOTime(time.Now()),
 			}
 			if err := wsjson.Write(s.Ctx, s.Conn, ping); err != nil {
 				return

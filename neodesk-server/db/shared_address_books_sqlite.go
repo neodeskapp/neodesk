@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const sqliteSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, self_join, created_at, updated_at`
@@ -18,8 +19,8 @@ func scanSQLiteSharedAddressBook(row interface{ Scan(...any) error }) (*SharedAd
 	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &b.SelfJoin, &created, &updated); err != nil {
 		return nil, err
 	}
-	b.CreatedAt = parseSQLiteDateTime(created)
-	b.UpdatedAt = parseSQLiteDateTime(updated)
+	b.CreatedAt = httpx.TimeOf(parseSQLiteDateTime(created))
+	b.UpdatedAt = httpx.TimeOf(parseSQLiteDateTime(updated))
 	return b, nil
 }
 
@@ -75,7 +76,7 @@ func (s *SQLiteDB) CreateSharedAddressBook(b *SharedAddressBook) error {
 	if strings.TrimSpace(b.Data) == "" {
 		b.Data = "{}"
 	}
-	b.CreatedAt = orNow(b.CreatedAt)
+	b.CreatedAt = httpx.TimeOf(orNow(b.CreatedAt.Time))
 	b.UpdatedAt = b.CreatedAt
 	b.Rev = 0
 	s.mu.Lock()
@@ -91,7 +92,7 @@ func (s *SQLiteDB) CreateSharedAddressBook(b *SharedAddressBook) error {
 		return ErrSharedAddressBookNameTaken
 	}
 	if _, err := tx.Exec(`INSERT INTO shared_address_books (guid, name, note, owner_id, data, rev, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
-		b.GUID, b.Name, b.Note, b.OwnerID, b.Data, sqliteSiteTime(b.CreatedAt), sqliteSiteTime(b.UpdatedAt)); err != nil {
+		b.GUID, b.Name, b.Note, b.OwnerID, b.Data, sqliteSiteTime(b.CreatedAt.Time), sqliteSiteTime(b.UpdatedAt.Time)); err != nil {
 		return fmt.Errorf("db: create shared address book: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

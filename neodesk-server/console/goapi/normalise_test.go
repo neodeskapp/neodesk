@@ -35,7 +35,7 @@ func TestNormalisePeerShape(t *testing.T) {
 
 	// Nothing but an id: every field is there with its default.
 	wantEmpty := `{"id":"X","hostname":"","display_name":"","username":"","platform":"","os":"","version":"","ip":"","note":"",` +
-		`"online":false,"signal_ready":false,"banned":false,"no_signal":false,"created_at":"","last_online":"","ban_reason":"",` +
+		`"online":false,"signal_ready":false,"banned":false,"no_signal":false,"created_at":null,"last_online":null,"ban_reason":"",` +
 		`"banned_at":null,"folder_id":null,"tags":[],"status_tier":"offline","uuid":"","nat_type":0,"disabled":false,` +
 		`"soft_deleted":false,"deleted_at":null,"device_type":"rustdesk","client_type":"rustdesk","cdap_connected":false,` +
 		`"mesh_connected":false,"mesh_node_id":"","linked_peer_id":""}`
@@ -146,7 +146,7 @@ func TestNormaliseRemoteTarget(t *testing.T) {
 		{"disabled", `{"enabled":false}`, map[string]string{"soft_deleted": "true", "status": `"DISABLED"`}},
 		{"no name", `{"host":"h.example"}`, map[string]string{"hostname": `"h.example"`, "display_name": `"h.example"`, "note": `"h.example:"`}},
 		{"nothing", `{}`, map[string]string{"id": `""`, "hostname": `""`, "platform": `""`, "os": `""`, "device_type": `""`,
-			"last_online": `""`, "note": `""`, "status": `"OFFLINE"`, "soft_deleted": "false", "remote_target": "true"}},
+			"last_online": `null`, "note": `""`, "status": `"OFFLINE"`, "soft_deleted": "false", "remote_target": "true"}},
 		{"numeric id", `{"id":12}`, map[string]string{"id": `"12"`}},
 		{"null", `null`, map[string]string{"id": `""`, "status": `"OFFLINE"`}},
 	}

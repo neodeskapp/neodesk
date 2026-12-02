@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 )
 
@@ -112,31 +113,31 @@ type NetAddress struct {
 // Sample is one entry of the history: when, the processor and the memory
 // in percent.
 type Sample struct {
-	TS  int64 `json:"ts"`
-	CPU Num   `json:"cpu"`
-	Mem Num   `json:"mem"`
+	TS  httpx.MilliTime `json:"at"`
+	CPU Num             `json:"cpu"`
+	Mem Num             `json:"mem"`
 }
 
 // Snapshot is what GET /api/server-management/resources answers, in the
 // order of its keys.
 type Snapshot struct {
-	TS          int64        `json:"ts"`
-	CPU         Num          `json:"cpu"`
-	Mem         Memory       `json:"mem"`
-	Swap        Swap         `json:"swap"`
-	Load        []Num        `json:"load"`
-	Uptime      Num          `json:"uptime"`
-	NodeUptime  Num          `json:"nodeUptime"`
-	CPUCount    int          `json:"cpuCount"`
-	CPUModel    string       `json:"cpuModel"`
-	Platform    string       `json:"platform"`
-	Arch        string       `json:"arch"`
-	Hostname    string       `json:"hostname"`
-	Release     string       `json:"release"`
-	NodeVersion string       `json:"nodeVersion"`
-	Disks       []Disk       `json:"disks"`
-	Network     []NetAddress `json:"network"`
-	History     []Sample     `json:"history"`
+	TS          httpx.MilliTime `json:"at"`
+	CPU         Num             `json:"cpu"`
+	Mem         Memory          `json:"mem"`
+	Swap        Swap            `json:"swap"`
+	Load        []Num           `json:"load"`
+	Uptime      Num             `json:"uptime"`
+	NodeUptime  Num             `json:"nodeUptime"`
+	CPUCount    int             `json:"cpuCount"`
+	CPUModel    string          `json:"cpuModel"`
+	Platform    string          `json:"platform"`
+	Arch        string          `json:"arch"`
+	Hostname    string          `json:"hostname"`
+	Release     string          `json:"release"`
+	NodeVersion string          `json:"nodeVersion"`
+	Disks       []Disk          `json:"disks"`
+	Network     []NetAddress    `json:"network"`
+	History     []Sample        `json:"history"`
 }
 
 // Snapshot reads the machine. started is when the process started, for
@@ -148,7 +149,7 @@ func (h *Host) Snapshot(started time.Time) Snapshot {
 	cpu := cpuPercent(h.last, in.cpus)
 	h.last = in.cpus
 	snap := Snapshot{
-		TS:  now.UnixMilli(),
+		TS:  httpx.MilliTime(now.UnixMilli()),
 		CPU: Num(jsRound(cpu*10) / 10),
 		Mem: Memory{
 			Total: Num(in.memTotal), Free: Num(in.free), Used: Num(in.memTotal - in.free),

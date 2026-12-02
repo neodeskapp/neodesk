@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -17,15 +18,15 @@ const PersistedConfigKey = "timesync_config"
 
 // Status is the last known clock synchronization state.
 type Status struct {
-	Synced        bool      `json:"synced"`
-	OffsetMS      int64     `json:"offset_ms"`
-	LastCheckAt   time.Time `json:"last_check_at"`
-	NTPServer     string    `json:"ntp_server,omitempty"`
-	Stratum       uint8     `json:"stratum,omitempty"`
-	MaxSkewMS     int64     `json:"max_skew_ms"`
-	RequireSync   bool      `json:"require_sync_for_billing"`
-	LastError     string    `json:"last_error,omitempty"`
-	OSClockSynced *bool     `json:"os_clock_synced,omitempty"`
+	Synced        bool       `json:"synced"`
+	OffsetMS      int64      `json:"offset_ms"`
+	LastCheckAt   httpx.Time `json:"last_check_at"`
+	NTPServer     string     `json:"ntp_server,omitempty"`
+	Stratum       uint8      `json:"stratum,omitempty"`
+	MaxSkewMS     int64      `json:"max_skew_ms"`
+	RequireSync   bool       `json:"require_sync_for_billing"`
+	LastError     string     `json:"last_error,omitempty"`
+	OSClockSynced *bool      `json:"os_clock_synced,omitempty"`
 }
 
 // Config controls periodic NTP checks.
@@ -174,7 +175,7 @@ func (s *Service) CheckNow() Status {
 	}
 
 	st := Status{
-		LastCheckAt: time.Now().UTC(),
+		LastCheckAt: httpx.TimeOf(time.Now().UTC()),
 		MaxSkewMS:   maxSkew.Milliseconds(),
 		RequireSync: requireSync,
 	}

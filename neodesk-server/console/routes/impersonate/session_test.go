@@ -168,25 +168,25 @@ func TestExtendOnceAndExpiry(t *testing.T) {
 	a := start(t, w, "super_admin", idOperator)
 	var status struct {
 		Data struct {
-			StartedAt int64 `json:"started_at"`
-			ExpiresAt int64 `json:"expires_at"`
-			CanExtend bool  `json:"can_extend"`
+			StartedAt time.Time `json:"started_at"`
+			ExpiresAt time.Time `json:"expires_at"`
+			CanExtend bool      `json:"can_extend"`
 		} `json:"data"`
 	}
 	_ = json.Unmarshal([]byte(a.Do("GET", "/api/impersonation", "").Body), &status)
-	if status.Data.ExpiresAt-status.Data.StartedAt != 15*60*1000 || !status.Data.CanExtend {
+	if status.Data.ExpiresAt.Sub(status.Data.StartedAt) != 15*time.Minute || !status.Data.CanExtend {
 		t.Fatalf("status: %+v", status.Data)
 	}
 	res := a.Do("POST", "/api/impersonation/extend", "{}")
 	_ = json.Unmarshal([]byte(res.Body), &status)
-	if res.Status != 200 || status.Data.ExpiresAt-status.Data.StartedAt != 30*60*1000 || status.Data.CanExtend {
+	if res.Status != 200 || status.Data.ExpiresAt.Sub(status.Data.StartedAt) != 30*time.Minute || status.Data.CanExtend {
 		t.Fatalf("extend: %d %s", res.Status, res.Body)
 	}
 	if res := a.Do("POST", "/api/impersonation/extend", "{}"); res.Status != http.StatusConflict || code(t, res) != "impersonation_extended_once" {
 		t.Fatalf("extend twice: %d %s", res.Status, res.Body)
 	}
 	// the audit log names the end in the server's time zone
-	until := humanize.System(berlin).DateTimeZone(time.UnixMilli(status.Data.ExpiresAt))
+	until := humanize.System(berlin).DateTimeZone(status.Data.ExpiresAt)
 	if got := auditAbout(t, w, idOperator); !slices.ContainsFunc(got, func(entry string) bool {
 		return strings.HasPrefix(entry, "impersonation_extended|") && strings.Contains(entry, " until "+until+" for: ")
 	}) {

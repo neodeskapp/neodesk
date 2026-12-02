@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/peervault"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -36,7 +37,7 @@ func TestInjectOrgPeerCredentialsIntoAB(t *testing.T) {
 	database := testSetupDB(t)
 	defer database.Close()
 
-	org := &db.Organization{ID: "org-vault", Name: "Vault Org", Slug: "vault-org", CreatedAt: time.Now().UTC()}
+	org := &db.Organization{ID: "org-vault", Name: "Vault Org", Slug: "vault-org", CreatedAt: httpx.TimeOf(time.Now().UTC())}
 	if err := database.CreateOrganization(org); err != nil {
 		t.Fatal(err)
 	}

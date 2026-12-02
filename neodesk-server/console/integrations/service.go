@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/devicefields"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
@@ -282,9 +283,9 @@ func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 		ev.ID = "evt_" + orderedID()
 	}
 	if ev.OccurredAt.IsZero() {
-		ev.OccurredAt = s.o.Now()
+		ev.OccurredAt = httpx.TimeOf(s.o.Now())
 	}
-	ev.OccurredAt = ev.OccurredAt.UTC()
+	ev.OccurredAt = httpx.TimeOf(ev.OccurredAt.UTC())
 	if ev.Device != nil {
 		// the field values are filled per target as the event goes out
 		d := *ev.Device
@@ -320,7 +321,7 @@ func (s *Service) emit(ctx context.Context, ev Event) (Event, error) {
 	}
 	_, err = s.o.DB.Exec(ctx, `INSERT INTO integration_events (id, type, occurred_ms, org_id, device_id, body, dedupe_key, state, created_ms)
 		VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?) ON CONFLICT DO NOTHING`,
-		ev.ID, string(ev.Type), ms(ev.OccurredAt), ev.OrganizationID, deviceID, string(body), key, ms(s.o.Now()))
+		ev.ID, string(ev.Type), ms(ev.OccurredAt.Time), ev.OrganizationID, deviceID, string(body), key, ms(s.o.Now()))
 	if err != nil {
 		return ev, err
 	}
@@ -574,7 +575,7 @@ func (s *Service) record(ctx context.Context, d *Delivery, a Attempt, k Sink) {
 		if a.RetryAfter > wait {
 			wait = min(a.RetryAfter, backoffCap)
 		}
-		d.Next = ms(now.Add(wait))
+		d.Next = httpx.MilliTime(ms(now.Add(wait)))
 	}
 	if _, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET status = ?, attempts = ?, next_ms = ?, locked_until_ms = 0,
 		locked_by = '', last_status = ?, last_error = ?, response_excerpt = ?, duration_ms = ?, updated_ms = ? WHERE id = ?`,
@@ -665,7 +666,7 @@ func (s *Service) Redeliver(ctx context.Context, id string) (*Delivery, error) {
 		now := ms(s.o.Now())
 		_, err := s.o.DB.Exec(ctx, `UPDATE integration_deliveries SET next_ms = ?, updated_ms = ? WHERE id = ? AND status = 'pending'`, now, now, id)
 		s.poke()
-		d.Next = now
+		d.Next = httpx.MilliTime(now)
 		return d, err
 	}
 	now := ms(s.o.Now())

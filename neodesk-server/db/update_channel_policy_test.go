@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // TestDevelopmentUpdateChannelIsDropped: an update policy that chose
@@ -14,7 +16,7 @@ func TestDevelopmentUpdateChannelIsDropped(t *testing.T) {
 		suffix := strings.ReplaceAll(t.Name(), "/", "-")
 		dev, beta := "i379-dev-"+suffix, "i379-beta-"+suffix
 		for _, id := range []string{dev, beta} {
-			if err := database.CreateOrganization(&Organization{ID: id, Name: id, Slug: id, Settings: "{}", CreatedAt: time.Now().UTC()}); err != nil {
+			if err := database.CreateOrganization(&Organization{ID: id, Name: id, Slug: id, Settings: "{}", CreatedAt: httpx.TimeOf(time.Now().UTC())}); err != nil {
 				t.Fatal(err)
 			}
 		}

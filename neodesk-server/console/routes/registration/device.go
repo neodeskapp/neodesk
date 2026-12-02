@@ -6,6 +6,7 @@ import (
 	"regexp"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/registrations"
@@ -97,7 +98,7 @@ func (h *handlers) registerRequest(w http.ResponseWriter, r *http.Request) {
 				"ip", row.Get("ip_address"),
 				"created_at", orValue(row.Get("created_at"), row.Get("updated_at")),
 			),
-			"timestamp", float64(h.now().UnixMilli()),
+			"timestamp", httpx.ISOTime(h.now()),
 		))
 	}
 	kit.JSON(w, r, http.StatusOK, goapi.NewObject("success", true, "status", row.Get("status"), "id", row.Get("id")))

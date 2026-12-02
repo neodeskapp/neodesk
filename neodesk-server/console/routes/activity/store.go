@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
@@ -90,10 +91,10 @@ func (q *query) between(fromColumn, toColumn string, s span) {
 		if from.Before(s.from) {
 			from = from.Add(time.Millisecond)
 		}
-		q.add(" AND "+fromColumn+" >= ?", jsbind.String(store.ISOTime(from)))
+		q.add(" AND "+fromColumn+" >= ?", jsbind.String(httpx.ISOTime(from)))
 	}
 	if s.hasTo {
-		q.add(" AND "+toColumn+" <= ?", jsbind.String(store.ISOTime(s.to.Truncate(time.Millisecond))))
+		q.add(" AND "+toColumn+" <= ?", jsbind.String(httpx.ISOTime(s.to.Truncate(time.Millisecond))))
 	}
 }
 
@@ -122,6 +123,9 @@ func (q *query) run(ctx context.Context, db *store.DB, doing string) ([]record, 
 		values := make([]any, len(columns))
 		for i := range values {
 			values[i] = new(jsbind.Cell)
+			if store.IsTimeColumnOf(columns[i], types[i].DatabaseTypeName()) {
+				values[i] = new(store.Time)
+			}
 			if !db.IsPostgres() {
 				continue
 			}

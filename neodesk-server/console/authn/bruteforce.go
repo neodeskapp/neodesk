@@ -131,7 +131,7 @@ func attemptTime(stored store.Time, postgres bool) (time.Time, bool) {
 		instant, ok := stored.Instant()
 		return instant.Truncate(time.Millisecond), ok
 	}
-	text := stored.String()
+	text := stored.Text()
 	if !attemptText.MatchString(text) {
 		return time.Time{}, false
 	}

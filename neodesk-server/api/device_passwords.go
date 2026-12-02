@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
@@ -148,18 +149,18 @@ func (s *Server) devicePasswordRoutes(mux *http.ServeMux) {
 
 // devicePasswordStatus is what the reads show: never the password.
 type devicePasswordStatus struct {
-	Available   bool   `json:"available"`
-	Set         bool   `json:"set"`
-	Op          string `json:"op"`
-	State       string `json:"state"`
-	StateReason string `json:"state_reason"`
-	Source      string `json:"source"`
-	Reason      string `json:"reason"`
-	SetAt       string `json:"set_at"`
-	SetBy       string `json:"set_by"`
-	AppliedAt   string `json:"applied_at"`
-	ChangedAt   string `json:"changed_at"`
-	DeliveredAt string `json:"delivered_at"`
+	Available   bool       `json:"available"`
+	Set         bool       `json:"set"`
+	Op          string     `json:"op"`
+	State       string     `json:"state"`
+	StateReason string     `json:"state_reason"`
+	Source      string     `json:"source"`
+	Reason      string     `json:"reason"`
+	SetAt       httpx.Time `json:"set_at"`
+	SetBy       string     `json:"set_by"`
+	AppliedAt   httpx.Time `json:"applied_at"`
+	ChangedAt   httpx.Time `json:"changed_at"`
+	DeliveredAt httpx.Time `json:"delivered_at"`
 	// Client is capable, needs_update (a NeoDesk too old to take it) or
 	// stock (a RustDesk client, which can't)
 	Client string `json:"client"`
@@ -168,13 +169,13 @@ type devicePasswordStatus struct {
 }
 
 type devicePasswordPolicyWire struct {
-	TargetType         string `json:"target_type"`
-	TargetID           string `json:"target_id"`
-	Generate           bool   `json:"generate"`
-	RotateDays         int    `json:"rotate_days"`
-	RotateAfterSession bool   `json:"rotate_after_session"`
-	UpdatedAt          string `json:"updated_at,omitempty"`
-	UpdatedBy          string `json:"updated_by,omitempty"`
+	TargetType         string     `json:"target_type"`
+	TargetID           string     `json:"target_id"`
+	Generate           bool       `json:"generate"`
+	RotateDays         int        `json:"rotate_days"`
+	RotateAfterSession bool       `json:"rotate_after_session"`
+	UpdatedAt          httpx.Time `json:"updated_at,omitempty"`
+	UpdatedBy          string     `json:"updated_by,omitempty"`
 }
 
 func policyWire(p *db.DevicePasswordPolicy) *devicePasswordPolicyWire {
@@ -182,7 +183,7 @@ func policyWire(p *db.DevicePasswordPolicy) *devicePasswordPolicyWire {
 		return nil
 	}
 	return &devicePasswordPolicyWire{TargetType: p.TargetType, TargetID: p.TargetID, Generate: p.Generate,
-		RotateDays: p.RotateDays, RotateAfterSession: p.RotateAfterSession, UpdatedAt: p.UpdatedAt, UpdatedBy: p.UpdatedBy}
+		RotateDays: p.RotateDays, RotateAfterSession: p.RotateAfterSession, UpdatedAt: httpx.StoredTime(p.UpdatedAt), UpdatedBy: p.UpdatedBy}
 }
 
 // devicePasswordClient is what the device's client can do with a device
@@ -216,8 +217,8 @@ func (s *Server) devicePasswordStatusOf(deviceID string, row *db.DevicePassword)
 	}
 	st.Set = row.Op == db.DevicePasswordOpSet
 	st.Op, st.State, st.StateReason = row.Op, row.State, row.StateReason
-	st.Source, st.Reason, st.SetAt, st.SetBy = row.Source, row.Reason, row.SetAt, row.SetBy
-	st.AppliedAt, st.ChangedAt, st.DeliveredAt = row.AppliedAt, row.ChangedAt, row.DeliveredAt
+	st.Source, st.Reason, st.SetAt, st.SetBy = row.Source, row.Reason, httpx.StoredTime(row.SetAt), row.SetBy
+	st.AppliedAt, st.ChangedAt, st.DeliveredAt = httpx.StoredTime(row.AppliedAt), httpx.StoredTime(row.ChangedAt), httpx.StoredTime(row.DeliveredAt)
 	return st
 }
 

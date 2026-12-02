@@ -43,7 +43,7 @@ func TestTurningTheServerKeyCheckOnRefusesKeylessRequests(t *testing.T) {
 	check.Note("OLDPC0001")
 
 	status, answer := serverKeyCheckCall(t, srv, http.MethodGet, "")
-	if status != http.StatusOK || answer.Enforced || answer.DevicesWithoutKey != 1 || answer.CountingSince == "" {
+	if status != http.StatusOK || answer.Enforced || answer.DevicesWithoutKey != 1 || answer.CountingSince.IsZero() {
 		t.Fatalf("GET = %d %+v, want off with one device", status, answer)
 	}
 	if check.Refuse("") {

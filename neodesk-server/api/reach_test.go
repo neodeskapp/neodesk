@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
 	"testing"
 	"time"
 
@@ -65,6 +66,17 @@ func TestReachNamesTheRealCause(t *testing.T) {
 		_ = json.Unmarshal([]byte(raw), &out)
 		if status != http.StatusOK || out.Reason != want {
 			t.Errorf("%s: %d %s, want reason %s", id, status, raw, want)
+		}
+	}
+
+	// last_online is an API time, null for a device never seen
+	for id, want := range map[string]*regexp.Regexp{
+		"700000001": regexp.MustCompile(`"last_online":"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"`),
+		"700000003": regexp.MustCompile(`"last_online":null`),
+		"700000099": regexp.MustCompile(`"last_online":null`),
+	} {
+		if _, raw := asConsole(t, srv, http.MethodGet, "/api/peers/"+id+"/reach", ""); !want.MatchString(raw) {
+			t.Errorf("%s: %s, want last_online matching %s", id, raw, want)
 		}
 	}
 }

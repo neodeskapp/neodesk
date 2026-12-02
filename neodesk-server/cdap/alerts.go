@@ -10,19 +10,20 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
 
 // AlertState tracks whether an individual alert is currently firing.
 type AlertState struct {
-	AlertID   string    `json:"alert_id"`
-	DeviceID  string    `json:"device_id"`
-	Label     string    `json:"label"`
-	Severity  string    `json:"severity"` // critical, warning, info
-	Message   string    `json:"message"`
-	Firing    bool      `json:"firing"`
-	FiredAt   time.Time `json:"fired_at,omitempty"`
-	ClearedAt time.Time `json:"cleared_at,omitempty"`
+	AlertID   string     `json:"alert_id"`
+	DeviceID  string     `json:"device_id"`
+	Label     string     `json:"label"`
+	Severity  string     `json:"severity"` // critical, warning, info
+	Message   string     `json:"message"`
+	Firing    bool       `json:"firing"`
+	FiredAt   httpx.Time `json:"fired_at,omitempty"`
+	ClearedAt httpx.Time `json:"cleared_at,omitempty"`
 }
 
 // AlertEngine evaluates AlertDef conditions against widget state and
@@ -71,7 +72,7 @@ func (ae *AlertEngine) Evaluate(deviceID string, manifest *Manifest, widgetState
 				Severity: alert.Severity,
 				Message:  interpolateMessage(alert.Message, widgetState),
 				Firing:   true,
-				FiredAt:  time.Now(),
+				FiredAt:  httpx.TimeOf(time.Now()),
 			}
 			deviceAlerts[alert.ID] = state
 
@@ -83,7 +84,7 @@ func (ae *AlertEngine) Evaluate(deviceID string, manifest *Manifest, widgetState
 		} else if !firing && existing != nil && existing.Firing {
 			// Alert cleared
 			existing.Firing = false
-			existing.ClearedAt = time.Now()
+			existing.ClearedAt = httpx.TimeOf(time.Now())
 
 			log.Printf("[cdap] %s: alert CLEARED %s", deviceID, alert.ID)
 
@@ -101,7 +102,7 @@ func (ae *AlertEngine) RemoveDevice(deviceID string) {
 		for _, state := range alerts {
 			if state.Firing {
 				state.Firing = false
-				state.ClearedAt = time.Now()
+				state.ClearedAt = httpx.TimeOf(time.Now())
 				ae.publishAlertEvent(state, "cdap_alert_cleared")
 			}
 		}

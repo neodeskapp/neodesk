@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 const (
@@ -61,7 +62,7 @@ func (s *Server) handleCompanionAdmissionCreate(w http.ResponseWriter, r *http.R
 		onboardFail(w, http.StatusInternalServerError, "admission_failed")
 		return
 	}
-	expires := s.clock().Add(CompanionAdmissionLifetime).UTC().Format(time.RFC3339)
+	expires := httpx.ISOTime(s.clock().Add(CompanionAdmissionLifetime))
 	data, _ := json.Marshal(companionAdmission{Session: body.Session, ExpiresAt: expires})
 	if err := s.db.SetConfig(companionAdmissionPrefix+hashToken(secret), string(data)); err != nil {
 		onboardFail(w, http.StatusInternalServerError, "store_failed")

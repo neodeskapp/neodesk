@@ -3,6 +3,8 @@ package db
 import (
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // A running session has no ended_at (NULL). Listing and reading it must work,
@@ -14,12 +16,12 @@ func TestSQLiteBillingSessionsListRunningSession(t *testing.T) {
 
 	running := &BillingSession{
 		ID: "sess-running", OrgID: "org-1", DeviceID: "dev-1",
-		Status: "active", BillingPhase: "included", Currency: "EUR", StartedAt: started,
+		Status: "active", BillingPhase: "included", Currency: "EUR", StartedAt: httpx.TimeOf(started),
 	}
 	closed := &BillingSession{
 		ID: "sess-closed", OrgID: "org-1", DeviceID: "dev-2",
 		Status: "closed", BillingPhase: "included", Currency: "EUR",
-		StartedAt: started.Add(-time.Hour), EndedAt: &ended,
+		StartedAt: httpx.TimeOf(started.Add(-time.Hour)), EndedAt: httpx.TimePtr(&ended),
 	}
 	for _, s := range []*BillingSession{running, closed} {
 		if err := db.CreateBillingSession(s); err != nil {

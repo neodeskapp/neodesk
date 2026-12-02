@@ -15,12 +15,15 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws/wstest"
 )
@@ -558,7 +561,7 @@ func TestNodeScenarios(t *testing.T) {
 					p.quiet()
 				}
 				got := p.take()
-				if hasResult && compactJSON(result) != compactJSON(string(nodeResult)) {
+				if hasResult && compactJSON(result) != compactJSON(apiNode(string(nodeResult))) {
 					t.Errorf("step %d %s: result\n node: %s\n   go: %s", i, st.Call, nodeResult, result)
 				}
 				want := map[string][]string{}
@@ -567,7 +570,7 @@ func TestNodeScenarios(t *testing.T) {
 					if err := json.Unmarshal(raw, &e); err != nil {
 						t.Fatal(err)
 					}
-					want[e.Socket] = append(want[e.Socket], e.key())
+					want[e.Socket] = append(want[e.Socket], apiNode(e.key()))
 				}
 				have := map[string][]string{}
 				for _, e := range got {
@@ -706,4 +709,23 @@ func TestFixesNameRecordedSteps(t *testing.T) {
 		}
 		seen[key] = true
 	}
+}
+
+// nodeAck is the time of a heartbeat_ack as Node wrote it: "ts", Unix
+// milliseconds.
+var nodeAck = regexp.MustCompile(`\\?"ts\\?":(\d+)`)
+
+// apiNode is a result or frame of Node with its times as the API writes
+// them now (the formats standard): createdAt and created_at in RFC 3339
+// UTC with milliseconds, and a heartbeat_ack's "ts" as "at".
+func apiNode(s string) string {
+	s = nodeAck.ReplaceAllStringFunc(s, func(m string) string {
+		ms, _ := strconv.ParseInt(nodeAck.FindStringSubmatch(m)[1], 10, 64)
+		q := `"`
+		if strings.HasPrefix(m, `\`) {
+			q = `\"`
+		}
+		return q + "at" + q + ":" + q + httpx.ISOTime(time.UnixMilli(ms)) + q
+	})
+	return storetest.MillisTimes(s, "createdAt", "created_at")
 }

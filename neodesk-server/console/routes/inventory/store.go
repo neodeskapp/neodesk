@@ -27,13 +27,10 @@ type inventory struct {
 	unreadable error
 }
 
-// timeDest is where a time column is read into: on SQLite whatever the
-// column holds, on PostgreSQL the instant, which goes out in ISO form.
-func timeDest(db *store.DB) any {
-	if db.IsPostgres() {
-		return new(store.Time)
-	}
-	return new(jsbind.Cell)
+// timeDest is where a time column is read into: the instant, which goes
+// out as the API writes times on both databases.
+func timeDest(*store.DB) any {
+	return new(store.Time)
 }
 
 // parseDocument reads a hardware or software column as the old console

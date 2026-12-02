@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
@@ -320,7 +321,7 @@ func copyOnSQLite(ctx context.Context, db *store.DB, id string) (bool, error) {
 		user.Value().Or(empty),
 		flag(status.Value().IsString() && status.Value().Str() == "ONLINE"),
 		lastOnline.Value().Or(jsbind.Null),
-		createdAt.Value().Or(jsbind.String(store.ISOTime(time.Now()))),
+		createdAt.Value().Or(jsbind.String(httpx.ISOTime(time.Now()))),
 		flag(banned.Value().Truthy()),
 		bannedAt.Value().Or(jsbind.Null),
 		banReason.Value().Or(empty),

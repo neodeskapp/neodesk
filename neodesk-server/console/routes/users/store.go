@@ -36,7 +36,7 @@ const accountColumns = `id, username, role, auth_provider, created_at, last_logi
 // did, the server's own SQLite schema leaves last_login empty and the
 // console's schema leaves it NULL.
 func (a *account) signedIn() bool {
-	return !a.LastLogin.IsNull() && a.LastLogin.String() != ""
+	return !a.LastLogin.IsNull() && a.LastLogin.Text() != ""
 }
 
 // username is the account's username as text, "" for none.

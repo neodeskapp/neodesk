@@ -10,6 +10,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 )
 
@@ -20,12 +21,12 @@ import (
 // session ran, which devices were read and which were listed, so that
 // visibleTo can cut it to the devices of an account.
 type collection struct {
-	Days           int            `json:"days"`
-	Since          int64          `json:"since"`
-	Sessions       []sessionSpan  `json:"sessions"`
-	Help           []helpActivity `json:"help"`
-	DevicesChecked int            `json:"devicesChecked"`
-	DevicesTotal   int            `json:"devicesTotal"`
+	Days           int             `json:"days"`
+	Since          httpx.MilliTime `json:"since"`
+	Sessions       []sessionSpan   `json:"sessions"`
+	Help           []helpActivity  `json:"help"`
+	DevicesChecked int             `json:"devicesChecked"`
+	DevicesTotal   int             `json:"devicesTotal"`
 
 	// reporters holds, for each session, the device it ran on
 	reporters [][]string
@@ -66,16 +67,16 @@ func (c *collection) visibleTo(scope *access.DeviceScope) *collection {
 // sessionSpan is one remote session. End is null while it runs, and when
 // its end cannot be read as a time.
 type sessionSpan struct {
-	Start int64  `json:"start"`
-	End   *int64 `json:"end"`
+	Start httpx.MilliTime  `json:"started_at"`
+	End   *httpx.MilliTime `json:"ended_at"`
 }
 
 // helpActivity is one help request that was made or changed in the
 // period. A time that cannot be read is null.
 type helpActivity struct {
-	Created *int64 `json:"created"`
-	Updated *int64 `json:"updated"`
-	Status  string `json:"status"`
+	Created *httpx.MilliTime `json:"created_at"`
+	Updated *httpx.MilliTime `json:"updated_at"`
+	Status  string           `json:"status"`
 }
 
 // errShape is an answer of the API client that the collection cannot walk:
@@ -133,7 +134,7 @@ func collect(ctx context.Context, api source, stored sessionSource, days int, no
 			return cmp.Compare(b.ID, a.ID)
 		})
 		for _, s := range list {
-			sessions = append(sessions, sessionSpan{Start: s.Start, End: s.End})
+			sessions = append(sessions, sessionSpan{Start: httpx.MilliTime(s.Start), End: (*httpx.MilliTime)(s.End)})
 			reporters = append(reporters, []string{id})
 		}
 	}
@@ -155,16 +156,16 @@ func collect(ctx context.Context, api source, stored sessionSource, days int, no
 		}
 		entry := helpActivity{Status: jsreq.StringOr(r.Get("status"), "")}
 		if hasCreated {
-			entry.Created = &created
+			entry.Created = (*httpx.MilliTime)(&created)
 		}
 		if hasUpdated {
-			entry.Updated = &updated
+			entry.Updated = (*httpx.MilliTime)(&updated)
 		}
 		help = append(help, entry)
 	}
 
 	return &collection{
-		Days: days, Since: since, Sessions: sessions, Help: help,
+		Days: days, Since: httpx.MilliTime(since), Sessions: sessions, Help: help,
 		DevicesChecked: len(ids), DevicesTotal: len(peers),
 		reporters: reporters, checked: ids, listed: listed,
 	}, nil

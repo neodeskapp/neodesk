@@ -2,7 +2,8 @@ package db
 
 import (
 	"errors"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // SharedAddressBook is an address book that several accounts use: its
@@ -18,11 +19,11 @@ type SharedAddressBook struct {
 	OwnerID int64  `json:"owner_id"`
 	// SelfJoin lets a device add itself to the book with RustDesk's preset
 	// address book options; off unless the owner turns it on.
-	SelfJoin  bool      `json:"self_join"`
-	Data      string    `json:"-"`
-	Rev       int64     `json:"-"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	SelfJoin  bool       `json:"self_join"`
+	Data      string     `json:"-"`
+	Rev       int64      `json:"-"`
+	CreatedAt httpx.Time `json:"created_at"`
+	UpdatedAt httpx.Time `json:"updated_at"`
 }
 
 // The rules of a member of a shared address book, as the apps number

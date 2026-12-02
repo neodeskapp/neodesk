@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // run is one capacity test.
@@ -97,7 +98,7 @@ func (r *run) loadTest(ctx context.Context) (*branding.Object, error) {
 			m := s.collectMetrics(ctx)
 			total, signal, pairs, rate, attempts := r.counts()
 			step := branding.NewObject()
-			step.Set("ts", float64(m.ts))
+			step.Set("at", httpx.ISOTime(time.UnixMilli(m.ts)))
 			step.Set("connections", float64(total))
 			step.Set("signalConnections", float64(signal))
 			step.Set("relaySessions", float64(pairs))

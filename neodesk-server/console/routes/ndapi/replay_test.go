@@ -312,8 +312,14 @@ func compare(step recordedStep, want, have outcome) []string {
 		}
 		return diffs
 	}
-	if have.Status != want.Status || normalize(have.Answer) != normalize(want.Answer) {
-		diffs = append(diffs, fmt.Sprintf("\n   node: %d %s\n     go: %d %s", want.Status, normalize(want.Answer), have.Status, normalize(have.Answer)))
+	// Node's times as the API writes them now (the formats standard)
+	wantAnswer := storetest.APITimes(want.Answer)
+	if strings.HasPrefix(step.Path, "/api/nd/help-requests") {
+		// Node answered a help request's created_at in milliseconds
+		wantAnswer = storetest.MillisTimes(wantAnswer, "created_at")
+	}
+	if have.Status != want.Status || normalize(have.Answer) != normalize(wantAnswer) {
+		diffs = append(diffs, fmt.Sprintf("\n   node: %d %s\n     go: %d %s", want.Status, normalize(wantAnswer), have.Status, normalize(have.Answer)))
 	}
 	for name, value := range want.Header {
 		if have.Header[name] != value {
@@ -854,12 +860,12 @@ func (p *replayer) rows(query string, params []any) string {
 }
 
 var (
-	serverTime  = regexp.MustCompile(`"server_time":[0-9]{13}`)
+	serverTime  = regexp.MustCompile(`"server_time":(?:[0-9]{13}|"<now, ISO form>")`)
 	uuidText    = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}`)
 	hexToken    = regexp.MustCompile(`[0-9a-f]{64}`)
-	createdAt   = regexp.MustCompile(`"(created_at|createdAt)":1[7-9][0-9]{11}`)
+	createdAt   = regexp.MustCompile(`"(created_at|createdAt)":(?:1[7-9][0-9]{11}|"<now, ISO form>")`)
 	dateText    = regexp.MustCompile(`[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{2} 20[2-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} GMT[+-][0-9]{4} \([^)]*\)`)
-	openSession = regexp.MustCompile(`"ended_at":"","duration_secs":[0-9]+`)
+	openSession = regexp.MustCompile(`"ended_at":(?:""|null),"duration_secs":[0-9]+`)
 )
 
 // normalize replaces what differs from run to run: the times the
@@ -873,5 +879,5 @@ func normalize(s string) string {
 	s = hexToken.ReplaceAllString(s, "<token>")
 	s = createdAt.ReplaceAllString(s, `"$1":"<now>"`)
 	s = dateText.ReplaceAllString(s, "<now, Date text>")
-	return openSession.ReplaceAllString(s, `"ended_at":"","duration_secs":"<open>"`)
+	return openSession.ReplaceAllString(s, `"ended_at":null,"duration_secs":"<open>"`)
 }

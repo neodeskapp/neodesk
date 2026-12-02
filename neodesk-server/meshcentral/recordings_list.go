@@ -4,7 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // MeshRecording describes a server-side mesh session capture file.
@@ -45,7 +46,7 @@ func ListMeshRecordings(dataDir string) ([]MeshRecording, error) {
 			ID:        e.Name(),
 			Filename:  e.Name(),
 			Size:      info.Size(),
-			Modified:  info.ModTime().Format(time.RFC3339),
+			Modified:  httpx.ISOTime(info.ModTime()),
 			Transport: "mesh",
 		}
 		parts := strings.SplitN(e.Name(), "_", 3)

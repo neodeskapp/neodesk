@@ -11608,6 +11608,7 @@
     "invalid_value_for": "{field} 的值無效",
     "jwt_decode_failed": "無法解碼 JWT：{error}",
     "unsupported_shell": "不支援的 shell。允許：{shells}",
-    "input_too_large": "輸入太大（最大 {size}）"
+    "input_too_large": "輸入太大（最大 {size}）",
+    "time_format": "{member} 必須是含時區的 RFC 3339 時間，例如 {example}"
   }
 }

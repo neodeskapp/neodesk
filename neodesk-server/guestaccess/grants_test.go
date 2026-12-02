@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -82,7 +83,7 @@ func TestExpiry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
-	grant.ExpiresAt = time.Now().UTC().Add(-time.Minute)
+	grant.ExpiresAt = httpx.TimeOf(time.Now().UTC().Add(-time.Minute))
 	b, err := json.Marshal(grant)
 	if err != nil {
 		t.Fatal(err)

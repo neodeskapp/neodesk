@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/replay"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -197,7 +198,7 @@ func TestTypeMustBeTheNameOfAReport(t *testing.T) {
 
 // TestActivityRangeMustBeTimes: from and to are read as times (BUGS.md
 // RP5). A date alone as to covers that whole day, an offset counts, and
-// anything that is no date or time is 400 in every route. A from and a to
+// anything that is no date or time with a zone is 400 in every route. A from and a to
 // that are not true set no bound, so the report covers the year before
 // now (RV96). The filters of a report are from and to; device_id and
 // limit, which no report reads, are left out.
@@ -216,7 +217,7 @@ func TestActivityRangeMustBeTimes(t *testing.T) {
 			`{"type":"activity","to":"2019-11-30T23:59:59.999Z"}`:                                              `"daily_reports":1,"total_active_secs":100,`,
 			`{"type":"activity","from":"2019-11-30T11:00:00+01:00","to":"2019-12-31"}`:                         `"daily_reports":2,"total_active_secs":150,`,
 			`{"type":"activity","from":"2019-11-30T11:00:01+01:00","to":"2019-12-31"}`:                         `"daily_reports":1,"total_active_secs":50,`,
-			`{"type":"activity","from":"2019-12-01 10:00:00","to":"2019-12-01"}`:                               `"daily_reports":1,"total_active_secs":50,`,
+			`{"type":"activity","from":"2019-12-01T10:00:00Z","to":"2019-12-01"}`:                              `"daily_reports":1,"total_active_secs":50,`,
 			`{"type":"activity","from":0,"to":""}`:                                                             `"daily_reports":1,"total_active_secs":7,`,
 			`{"type":"tickets","from":"2019-11-01","to":"2019-11-30T23:59:59.999Z","device_id":"x","limit":5}`: `"filters":{"from":"2019-11-01","to":"2019-11-30T23:59:59.999Z"},`,
 			`{"type":"devices","device_id":{"a":1},"limit":[1]}`:                                               `"filters":{},`,
@@ -225,10 +226,11 @@ func TestActivityRangeMustBeTimes(t *testing.T) {
 				t.Errorf("%s: %d %s\nwant %s", body, got.Status, got.Body, want)
 			}
 		}
-		for _, bad := range []string{`"garbage"`, `"2019-11"`, `"2019"`, `"2019-02-30"`, `5`, `true`, `["2019-11-01"]`, `{"a":1}`} {
+		// A time without a zone is no time either (the formats standard)
+		for _, bad := range []string{`"garbage"`, `"2019-11"`, `"2019"`, `"2019-02-30"`, `5`, `true`, `["2019-11-01"]`, `{"a":1}`, `"2019-12-01 10:00:00"`} {
 			for _, name := range []string{"from", "to"} {
 				body := `{"type":"activity","` + name + `":` + bad + `}`
-				answer := `{"error":"` + name + ` must be a date or a time"}`
+				answer := `{"error":"` + (&reports.RangeError{Name: name}).Error() + `"}`
 				for _, path := range []string{"/api/reports/generate", "/api/reports/generate/csv", "/api/reports/save"} {
 					if got := admin.Do("POST", path, body); got.Status != 400 || got.Body != answer {
 						t.Errorf("%s %s: %d %s", path, body, got.Status, got.Body)

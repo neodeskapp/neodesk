@@ -39,11 +39,10 @@ func shape(s string) string {
 	return isoNow.ReplaceAllString(s, `"<iso time>"`)
 }
 
-func nowForm(db *store.DB) string {
-	if db.IsPostgres() {
-		return `"<iso time>"`
-	}
-	return `"<sqlite time>"`
+// nowForm is the form of a time of the run: the API's, on both
+// databases.
+func nowForm(*store.DB) string {
+	return `"<iso time>"`
 }
 
 // TestCreateApproveRejectDelete walks a registration through the

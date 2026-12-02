@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -82,6 +83,9 @@ func readRows(ctx context.Context, q store.Querier, query string, args ...any) (
 		dest := make([]any, len(types))
 		for i, t := range types {
 			dest[i] = columnValue(q.Dialect(), t.DatabaseTypeName())
+			if store.IsTimeColumnOf(t.Name(), t.DatabaseTypeName()) {
+				dest[i] = new(store.Time)
+			}
 		}
 		if err := rows.Scan(dest...); err != nil {
 			return nil, err
@@ -319,7 +323,7 @@ func (s *clientStore) copyPeer(ctx context.Context, id string) error {
                                 is_deleted = 0,
                                 tags = COALESCE(NULLIF(excluded.tags, ''), tags)
                         `, g.id, orDriver(g.uuid, ""), orDriver(g.pk, nil), stringify(info), orDriver(g.ip, ""), orDriver(g.user, ""),
-		onlineFlag, orDriver(g.lastOnline, nil), orDriver(g.createdAt, store.ISOTime(s.now())), bannedFlag, orDriver(g.bannedAt, nil), orDriver(g.banReason, ""), orDriver(g.tags, ""))
+		onlineFlag, orDriver(g.lastOnline, nil), orDriver(g.createdAt, httpx.ISOTime(s.now())), bannedFlag, orDriver(g.bannedAt, nil), orDriver(g.banReason, ""), orDriver(g.tags, ""))
 	return err
 }
 
@@ -793,7 +797,7 @@ func (s *clientStore) sysinfoUpdatedAt(ctx context.Context, id string) (at time.
 		at, ok = updated.Instant()
 		return at, true, ok, nil
 	}
-	at, ok = parseDate(updated.String())
+	at, ok = parseDate(updated.Text())
 	return at, true, ok, nil
 }
 

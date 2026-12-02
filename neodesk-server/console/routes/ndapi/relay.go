@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ndrelay"
@@ -17,7 +18,7 @@ import (
 
 type heartbeatAnswer struct {
 	Success            bool              `json:"success"`
-	ServerTime         int64             `json:"server_time"`
+	ServerTime         httpx.Time        `json:"server_time"`
 	PendingConnections []ndrelay.Pending `json:"pending_connections"`
 }
 
@@ -38,7 +39,7 @@ func (h *handlers) heartbeat(w http.ResponseWriter, r *http.Request) {
 	if id.IsString() {
 		pending = h.d.Relay.PendingFor(id.Str())
 	}
-	kit.JSON(w, r, http.StatusOK, heartbeatAnswer{Success: true, ServerTime: h.now().UnixMilli(), PendingConnections: pending})
+	kit.JSON(w, r, http.StatusOK, heartbeatAnswer{Success: true, ServerTime: httpx.TimeOf(h.now()), PendingConnections: pending})
 }
 
 type connectAnswer struct {

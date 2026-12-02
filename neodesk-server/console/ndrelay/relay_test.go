@@ -368,7 +368,7 @@ func FuzzSignalMessage(f *testing.F) {
 		text := strings.ReplaceAll(string(data), `"s"`, `"`+id+`"`)
 		svc.pending["r"] = &pendingRequest{done: make(chan requestResult, 1), timer: realClock{}.AfterFunc(time.Hour, func() {})}
 		reply := svc.signalMessage("dev1", binary, []byte(text))
-		if reply != "" && !strings.HasPrefix(reply, `{"type":"heartbeat_ack","ts":`) && !strings.HasPrefix(reply, `{"type":"relay_ready","session_id":"`+id+`",`) {
+		if reply != "" && !strings.HasPrefix(reply, `{"type":"heartbeat_ack","at":`) && !strings.HasPrefix(reply, `{"type":"relay_ready","session_id":"`+id+`",`) {
 			t.Fatalf("%q answered %q", text, reply)
 		}
 		if p := svc.pending["r"]; p != nil {

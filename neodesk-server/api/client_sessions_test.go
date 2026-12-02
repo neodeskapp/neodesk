@@ -180,7 +180,7 @@ func TestClientSessionSlidingExtendsExpiry(t *testing.T) {
 	if after == nil {
 		t.Fatal("session missing after touch")
 	}
-	if after.ExpiresAt <= before.ExpiresAt {
+	if !after.ExpiresAt.After(before.ExpiresAt.Time) {
 		t.Fatalf("expected sliding expiry to extend session: before=%s after=%s", before.ExpiresAt, after.ExpiresAt)
 	}
 }

@@ -26,7 +26,7 @@ func TestPauseResumeAndMute(t *testing.T) {
 		if got := do("POST", "/api/automation/rules/7/pause", `{"minutes":60}`); got.Status != 200 {
 			t.Fatalf("pause: %d %s", got.Status, got.Body)
 		}
-		if got := do("GET", "/api/automation/rules", ""); !strings.Contains(got.Body, `"paused_until_ms":`) || !strings.Contains(got.Body, `"paused_by":"e2e_admin"`) {
+		if got := do("GET", "/api/automation/rules", ""); !strings.Contains(got.Body, `"pause_ends_at":"`) || !strings.Contains(got.Body, `"paused_by":"e2e_admin"`) {
 			t.Errorf("rules after the pause: %s", got.Body)
 		}
 		if got := do("POST", "/api/automation/rules/7/pause", `{"minutes":0}`); got.Status != 400 {
@@ -41,7 +41,7 @@ func TestPauseResumeAndMute(t *testing.T) {
 		if got := do("DELETE", "/api/automation/rules/7/pause", ""); got.Status != 409 {
 			t.Errorf("resume again: %d %s", got.Status, got.Body)
 		}
-		if got := do("GET", "/api/automation/rules", ""); strings.Contains(got.Body, `paused_until_ms`) {
+		if got := do("GET", "/api/automation/rules", ""); strings.Contains(got.Body, `pause_ends_at`) {
 			t.Errorf("rules after the resume: %s", got.Body)
 		}
 		if got := do("POST", "/api/automation/rules/7/mute", `{"device_id":"D1","minutes":240}`); got.Status != 200 {

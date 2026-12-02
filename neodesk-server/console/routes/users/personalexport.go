@@ -435,7 +435,7 @@ func (h *handlers) exportRecordings(ctx context.Context, p person) (any, error) 
 	}
 	for _, r := range list {
 		out = append(out, exportedRecording{ID: r.ID, DeviceID: r.DeviceID, DeviceName: r.DeviceName, SessionID: r.SessionID,
-			Kind: r.Kind, Source: r.Source, Mode: r.Mode, State: r.State, StartedMS: r.StartedMS, EndedMS: r.EndedMS,
+			Kind: r.Kind, Source: r.Source, Mode: r.Mode, State: r.State, StartedMS: int64(r.StartedMS), EndedMS: (*int64)(r.EndedMS),
 			DurationMS: r.DurationMS, Size: r.Size, EndReason: r.EndReason, Held: r.Held, HoldReason: r.HoldReason})
 	}
 	return out, nil

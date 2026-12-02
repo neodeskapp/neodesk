@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -25,7 +26,7 @@ func startAmountSession(t *testing.T, database db.Database, currency string, inc
 	_ = svc.EnsureContractPeriod(mustContract(t, database))
 	svc.now = func() time.Time { return now }
 	if err := database.CreateBillingSession(&db.BillingSession{ID: "s1", ContractID: "c1", DeviceID: "DEV1", OperatorID: "OP1", RelayUUID: "r1",
-		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: started, Currency: currency}); err != nil {
+		Transport: "rustdesk", Status: StatusActive, BillingPhase: PhaseIncluded, StartedAt: httpx.TimeOf(started), Currency: currency}); err != nil {
 		t.Fatal(err)
 	}
 	c := mustContract(t, database)

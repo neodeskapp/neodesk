@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
@@ -24,7 +25,7 @@ func scanBillingSessionPG(row pgScanner) (*BillingSession, error) {
 	if err != nil {
 		return nil, err
 	}
-	sess.EndedAt = endedAt
+	sess.EndedAt = httpx.TimePtr(endedAt)
 	return &sess, nil
 }
 
@@ -164,8 +165,8 @@ func (pg *PostgresDB) queryBillingContract(where string, args ...any) (*BillingC
 		return nil, err
 	}
 	c.OverageRateMinor = overage
-	c.ValidFrom = validFrom
-	c.ValidUntil = validUntil
+	c.ValidFrom = httpx.TimePtr(validFrom)
+	c.ValidUntil = httpx.TimePtr(validUntil)
 	c.FillLegacyOrgFields()
 	return &c, nil
 }
@@ -230,8 +231,8 @@ func (pg *PostgresDB) ListBillingContracts(filter BillingContractFilter) ([]*Bil
 			return nil, err
 		}
 		c.OverageRateMinor = overage
-		c.ValidFrom = validFrom
-		c.ValidUntil = validUntil
+		c.ValidFrom = httpx.TimePtr(validFrom)
+		c.ValidUntil = httpx.TimePtr(validUntil)
 		c.FillLegacyOrgFields()
 		out = append(out, &c)
 	}

@@ -297,7 +297,7 @@ func TestDeliverySignsRetriesWithBackoffAndLogs(t *testing.T) {
 			!strings.Contains(ds[0].ResponseExcerpt, "Internal Server Error") {
 			t.Fatalf("after one failure: %+v", ds[0])
 		}
-		if ds[0].Next != ms(c.now().Add(30*time.Second)) {
+		if int64(ds[0].Next) != ms(c.now().Add(30*time.Second)) {
 			t.Fatalf("next attempt at %d, want 30 s later", ds[0].Next)
 		}
 		// not due yet: nothing is sent
@@ -312,7 +312,7 @@ func TestDeliverySignsRetriesWithBackoffAndLogs(t *testing.T) {
 			t.Fatalf("%d requests after the backoff", rcv.count())
 		}
 		ds, _ = s.Deliveries(ctx, tg.ID, 10)
-		if ds[0].Next != ms(c.now().Add(time.Minute)) {
+		if int64(ds[0].Next) != ms(c.now().Add(time.Minute)) {
 			t.Fatal("the second wait is not a minute")
 		}
 		c.add(time.Minute)

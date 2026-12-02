@@ -15,11 +15,13 @@
 package tickets
 
 import (
-	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"net/http"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
@@ -159,7 +161,7 @@ func (h *handlers) slaDue(priority string) string {
 	zone := serverzone.Location()
 	now := h.now().In(zone)
 	due := time.Date(now.Year(), now.Month(), now.Day(), now.Hour()+hours, now.Minute(), now.Second(), now.Nanosecond(), zone)
-	return store.ISOTime(due)
+	return httpx.ISOTime(due)
 }
 
 // maxTitle is the longest title a ticket takes from the console, in
@@ -465,7 +467,7 @@ func dueTime(v jsbind.Value) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	return store.ISOTime(t), true
+	return httpx.ISOTime(t), true
 }
 
 type ticketDetail struct {

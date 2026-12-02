@@ -9,11 +9,11 @@ import (
 )
 
 type heldRecording struct {
-	ID         string `json:"id"`
-	Held       bool   `json:"held"`
-	HoldMS     *int64 `json:"hold_ms"`
-	HoldReason string `json:"hold_reason"`
-	HoldBy     string `json:"hold_by"`
+	ID         string  `json:"id"`
+	Held       bool    `json:"held"`
+	HoldMS     *string `json:"held_at"`
+	HoldReason string  `json:"hold_reason"`
+	HoldBy     string  `json:"hold_by"`
 }
 
 func heldOf(t *testing.T, a routetest.Answer) heldRecording {

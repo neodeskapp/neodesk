@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // PostgresDB implements the Database interface using PostgreSQL via pgx/v5.
@@ -996,10 +997,10 @@ func scanPeer(row pgx.Row) (*Peer, error) {
 	}
 
 	if lastOnline != nil {
-		p.LastOnline = *lastOnline
+		p.LastOnline = httpx.TimeOf(*lastOnline)
 	}
-	p.BannedAt = bannedAt
-	p.DeletedAt = deletedAt
+	p.BannedAt = httpx.TimePtr(bannedAt)
+	p.DeletedAt = httpx.TimePtr(deletedAt)
 
 	return p, nil
 }
@@ -1078,7 +1079,7 @@ func (pg *PostgresDB) GetPeerByUUID(uuid string) (*Peer, error) {
 func (pg *PostgresDB) UpsertPeer(p *Peer) error {
 	var lastOnline *time.Time
 	if !p.LastOnline.IsZero() {
-		lastOnline = &p.LastOnline
+		lastOnline = &p.LastOnline.Time
 	}
 
 	_, err := pg.pool.Exec(pg.ctx, `
@@ -1433,7 +1434,7 @@ func (pg *PostgresDB) StartPeerConnectionSession(sess *PeerConnectionSession) (i
 
 	now := time.Now().UTC()
 	if sess.StartedAt.IsZero() {
-		sess.StartedAt = now
+		sess.StartedAt = httpx.TimeOf(now)
 	}
 	if sess.Source == "" {
 		sess.Source = "signal"
@@ -1540,7 +1541,7 @@ func (pg *PostgresDB) ListPeerConnectionSessions(hostID string, limit int) ([]*P
 		); err != nil {
 			return nil, err
 		}
-		sess.EndedAt = ended
+		sess.EndedAt = httpx.TimePtr(ended)
 		sess.FillDerived()
 		out = append(out, sess)
 	}
@@ -2035,10 +2036,10 @@ func scanUser(row pgx.Row) (*User, error) {
 	}
 
 	if createdAt != nil {
-		u.CreatedAt = createdAt.UTC().Format("2006-01-02 15:04:05")
+		u.CreatedAt = httpx.TimeOf(*createdAt)
 	}
 	if lastLogin != nil {
-		u.LastLogin = lastLogin.UTC().Format("2006-01-02 15:04:05")
+		u.LastLogin = httpx.TimeOf(*lastLogin)
 	}
 	if recoveryCodes != nil {
 		u.TOTPRecoveryCodes = *recoveryCodes
@@ -2293,11 +2294,8 @@ func (pg *PostgresDB) UserCount() (int, error) {
 // CreateAPIKey inserts a new API key and sets k.ID.
 func (pg *PostgresDB) CreateAPIKey(k *APIKey) error {
 	var expiresAt *time.Time
-	if k.ExpiresAt != "" {
-		t, err := time.Parse("2006-01-02 15:04:05", k.ExpiresAt)
-		if err == nil {
-			expiresAt = &t
-		}
+	if !k.ExpiresAt.IsZero() {
+		expiresAt = k.ExpiresAt.Std()
 	}
 
 	err := pg.pool.QueryRow(pg.ctx,
@@ -2326,13 +2324,13 @@ func scanAPIKey(row pgx.Row) (*APIKey, error) {
 	}
 
 	if createdAt != nil {
-		k.CreatedAt = createdAt.UTC().Format("2006-01-02 15:04:05")
+		k.CreatedAt = httpx.TimeOf(*createdAt)
 	}
 	if expiresAt != nil {
-		k.ExpiresAt = expiresAt.UTC().Format("2006-01-02 15:04:05")
+		k.ExpiresAt = httpx.TimeOf(*expiresAt)
 	}
 	if lastUsed != nil {
-		k.LastUsed = lastUsed.UTC().Format("2006-01-02 15:04:05")
+		k.LastUsed = httpx.TimeOf(*lastUsed)
 	}
 
 	return k, nil
@@ -2390,7 +2388,7 @@ func (pg *PostgresDB) TouchAPIKey(id int64) error {
 func (pg *PostgresDB) CreateDeviceToken(t *DeviceToken) error {
 	var expiresAt *time.Time
 	if t.ExpiresAt != nil {
-		expiresAt = t.ExpiresAt
+		expiresAt = t.ExpiresAt.Std()
 	}
 
 	err := pg.pool.QueryRow(pg.ctx, `
@@ -2462,9 +2460,9 @@ func (pg *PostgresDB) getDeviceTokenByQuery(query string, args ...interface{}) (
 		return nil, err
 	}
 
-	t.ExpiresAt = expiresAt
-	t.RevokedAt = revokedAt
-	t.LastUsedAt = lastUsedAt
+	t.ExpiresAt = httpx.TimePtr(expiresAt)
+	t.RevokedAt = httpx.TimePtr(revokedAt)
+	t.LastUsedAt = httpx.TimePtr(lastUsedAt)
 	return t, nil
 }
 
@@ -2495,9 +2493,9 @@ func (pg *PostgresDB) ListDeviceTokens(includeRevoked bool) ([]*DeviceToken, err
 			return nil, err
 		}
 
-		t.ExpiresAt = expiresAt
-		t.RevokedAt = revokedAt
-		t.LastUsedAt = lastUsedAt
+		t.ExpiresAt = httpx.TimePtr(expiresAt)
+		t.RevokedAt = httpx.TimePtr(revokedAt)
+		t.LastUsedAt = httpx.TimePtr(lastUsedAt)
 		tokens = append(tokens, t)
 	}
 	return tokens, rows.Err()
@@ -2551,7 +2549,7 @@ func (pg *PostgresDB) ValidateToken(tokenHash string) (*DeviceToken, error) {
 	}
 
 	// Check expiration
-	if t.ExpiresAt != nil && time.Now().After(*t.ExpiresAt) {
+	if t.ExpiresAt != nil && time.Now().After(t.ExpiresAt.Time) {
 		// Mark as expired if not already
 		pg.pool.Exec(pg.ctx,
 			`UPDATE device_tokens SET status='expired' WHERE id=$1 AND status NOT IN ('revoked', 'expired')`, t.ID)
@@ -3123,7 +3121,7 @@ func (pg *PostgresDB) GetAccessPolicy(peerID string) (*AccessPolicy, error) {
 	if err != nil {
 		return nil, err
 	}
-	p.UpdatedAt = updatedAt.Format(time.RFC3339)
+	p.UpdatedAt = httpx.TimeOf(updatedAt)
 	p.PasswordSet = p.PasswordHash != ""
 	return &p, nil
 }

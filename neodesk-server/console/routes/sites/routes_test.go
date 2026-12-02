@@ -14,6 +14,7 @@ import (
 
 	serverconfig "github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/config"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	pb "github.com/neodeskapp/neodesk/neodesk-server/proto"
@@ -51,12 +52,12 @@ func newWorld(t *testing.T, env ...string) *world {
 		t.Fatal(err)
 	}
 	for _, o := range []db.Organization{{ID: "org-north", Name: "North", Slug: "north"}, {ID: "org-south", Name: "South", Slug: "south"}} {
-		o.CreatedAt = time.Now()
+		o.CreatedAt = httpx.TimeOf(time.Now())
 		if err := data.CreateOrganization(&o); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := data.CreateOrgUser(&db.OrgUser{ID: "ou-1", OrgID: "org-north", ServerUserID: routetest.RoleIDs["operator"], Username: "e2e_operator", Role: db.OrgRoleAdmin, CreatedAt: time.Now()}); err != nil {
+	if err := data.CreateOrgUser(&db.OrgUser{ID: "ou-1", OrgID: "org-north", ServerUserID: routetest.RoleIDs["operator"], Username: "e2e_operator", Role: db.OrgRoleAdmin, CreatedAt: httpx.TimeOf(time.Now())}); err != nil {
 		t.Fatal(err)
 	}
 	api := routetest.NewAPI()
@@ -404,7 +405,7 @@ func TestAnOrganizationAdminSeesAndChangesOnlyItsSites(t *testing.T) {
 	south := create(t, admin, `{"name":"South plant","org_id":"org-south"}`)
 	create(t, admin, `{"name":"North plant","org_id":"org-north"}`)
 	create(t, admin, `{"name":"Unassigned"}`)
-	node := db.RelayNode{ID: "node-south", SiteID: south.ID, Name: "south-1", PublicKey: "key-south", CreatedAt: time.Now()}
+	node := db.RelayNode{ID: "node-south", SiteID: south.ID, Name: "south-1", PublicKey: "key-south", CreatedAt: httpx.TimeOf(time.Now())}
 	if err := w.data.CreateRelayNode(&node); err != nil {
 		t.Fatal(err)
 	}
@@ -429,11 +430,11 @@ func TestAnOrganizationAdminSeesAndChangesOnlyItsSites(t *testing.T) {
 	want(t, "create without an organization", orgAdmin.Do("POST", "/api/sites", `{"name":"x","org_id":""}`), 400, `{"success":false,"error":"Pick an organization you belong to."}`)
 
 	// Probe results between the other organization's nodes stay hidden
-	node2 := db.RelayNode{ID: "node-south-2", SiteID: south.ID, Name: "south-2", PublicKey: "key-south-2", CreatedAt: time.Now()}
+	node2 := db.RelayNode{ID: "node-south-2", SiteID: south.ID, Name: "south-2", PublicKey: "key-south-2", CreatedAt: httpx.TimeOf(time.Now())}
 	if err := w.data.CreateRelayNode(&node2); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.data.UpsertSiteReachability(&db.SiteReachability{FromNode: "node-south", ToNode: "node-south-2", Via: "public", OK: true, RTTMs: 4, CheckedAt: time.Now()}); err != nil {
+	if err := w.data.UpsertSiteReachability(&db.SiteReachability{FromNode: "node-south", ToNode: "node-south-2", Via: "public", OK: true, RTTMs: 4, CheckedAt: httpx.TimeOf(time.Now())}); err != nil {
 		t.Fatal(err)
 	}
 	want(t, "reachability", orgAdmin.Do("GET", "/api/sites/reachability", ""), 200, `{"success":true,"data":{"results":[]}}`)
@@ -515,7 +516,7 @@ func TestSessionsNameTheirRelay(t *testing.T) {
 	w := newWorld(t)
 	admin := w.As("admin")
 	office := create(t, admin, `{"name":"Office"}`)
-	node := db.RelayNode{ID: "node-1", SiteID: office.ID, Name: "rack-1", PublicKey: "key-1", CreatedAt: time.Now()}
+	node := db.RelayNode{ID: "node-1", SiteID: office.ID, Name: "rack-1", PublicKey: "key-1", CreatedAt: httpx.TimeOf(time.Now())}
 	if err := w.data.CreateRelayNode(&node); err != nil {
 		t.Fatal(err)
 	}

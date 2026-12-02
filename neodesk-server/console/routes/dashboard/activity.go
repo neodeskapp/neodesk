@@ -126,7 +126,7 @@ func consoleEvent(row auditRow) *goapi.Object {
 		"device_id", "",
 		"details", details,
 	)
-	if row.CreatedAt.String() != "" {
+	if row.CreatedAt.JSONText() != "" {
 		event.Set("timestamp", row.CreatedAt)
 	}
 	return event

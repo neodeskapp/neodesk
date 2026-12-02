@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 )
@@ -29,7 +30,7 @@ func (g *Gateway) registerAgent(ac *AgentConn) (string, error) {
 		Status:     "ONLINE",
 		IP:         ac.clientIP,
 		DeviceType: "mesh_agent",
-		LastOnline: time.Now(),
+		LastOnline: httpx.TimeOf(time.Now()),
 		OS:         "mesh",
 		Version:    g.assets.Version,
 	}

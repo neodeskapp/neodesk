@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passwordlinks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 )
@@ -56,7 +57,7 @@ func (h *handlers) sendResetLink(w http.ResponseWriter, r *http.Request) {
 	answer(w, r, http.StatusOK, struct {
 		Success bool `json:"success"`
 		Data    any  `json:"data"`
-	}{true, map[string]string{"expires_at": expires.UTC().Format(time.RFC3339)}})
+	}{true, map[string]string{"expires_at": httpx.ISOTime(expires)}})
 }
 
 // addressOf is the account's email address, trimmed; "" for none.

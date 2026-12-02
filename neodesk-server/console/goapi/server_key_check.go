@@ -3,6 +3,8 @@ package goapi
 import (
 	"context"
 	"net/http"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ServerKeyCheck is the answer of GET and PUT /api/server-key-check:
@@ -10,9 +12,9 @@ import (
 // and how many devices connected without it since CountingSince
 // (RFC 3339, "" when the server counts nothing).
 type ServerKeyCheck struct {
-	Enforced          bool   `json:"enforced"`
-	DevicesWithoutKey int    `json:"devices_without_key"`
-	CountingSince     string `json:"counting_since"`
+	Enforced          bool       `json:"enforced"`
+	DevicesWithoutKey int        `json:"devices_without_key"`
+	CountingSince     httpx.Time `json:"counting_since"`
 }
 
 // GetServerKeyCheck calls GET /api/server-key-check.

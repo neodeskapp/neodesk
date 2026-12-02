@@ -1030,14 +1030,15 @@ func (r *replay) run(i int, step oracleStep) {
 			if n >= len(step.Rows) || eventType != step.Rows[n][0] || eventID != step.Rows[n][1] || recipient != step.Rows[n][2] {
 				t.Fatalf("log row %d: %q %q %q, Node: %q", n, eventType, eventID, recipient, step.Rows)
 			}
-			// SQLite: the text of datetime('now'). PostgreSQL: a time.
-			form := `^"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}"$`
+			// Node read SQLite's text of datetime('now') and a PostgreSQL
+			// time; the column reads as the API writes times on both
+			// (the formats standard).
+			form := `^"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"$`
 			if r.db.IsPostgres() {
-				form = `^"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"$`
 				if !strings.HasPrefix(step.SentAt[n], `{"$date":`) {
 					t.Fatalf("Node read sent_at as %s", step.SentAt[n])
 				}
-			} else if !regexp.MustCompile(form).MatchString(step.SentAt[n]) {
+			} else if !regexp.MustCompile(`^"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}"$`).MatchString(step.SentAt[n]) {
 				t.Fatalf("Node read sent_at as %s", step.SentAt[n])
 			}
 			if got := marshal(t, sentAt); !regexp.MustCompile(form).MatchString(got) {

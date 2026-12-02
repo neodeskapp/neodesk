@@ -111,7 +111,15 @@ func TestPeerSyncAgainstNode(t *testing.T) {
 			default:
 				t.Fatalf("step %d: unknown op %s", i, step.Op)
 			}
-			if step.Result == nil || got != *step.Result {
+			want := ""
+			if step.Result != nil {
+				want = *step.Result
+				if step.Op != "rows" {
+					// Node's times as the API writes them now (the formats standard)
+					want = storetest.APITimes(want)
+				}
+			}
+			if step.Result == nil || got != want {
 				t.Errorf("step %d %s:\n got %s\nwant %v", i, step.Op, got, *step.Result)
 			}
 		}

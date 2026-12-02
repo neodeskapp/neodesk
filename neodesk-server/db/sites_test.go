@@ -5,6 +5,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // siteTime is a time both databases store exactly (whole seconds, UTC).
@@ -18,9 +20,9 @@ func siteTime(s string) time.Time {
 
 func TestSiteCreateListUpdate(t *testing.T) {
 	freshStores(t, func(t *testing.T, store Database) {
-		older := &Site{OrgID: "org-a", Name: "Berlin", VPNGroup: "wan", CreatedAt: siteTime("2026-01-01T10:00:00Z")}
-		newer := &Site{OrgID: "org-a", Name: "Hamburg", CreatedAt: siteTime("2026-01-02T10:00:00Z")}
-		noOrg := &Site{Name: "Lab", CreatedAt: siteTime("2026-01-03T10:00:00Z")}
+		older := &Site{OrgID: "org-a", Name: "Berlin", VPNGroup: "wan", CreatedAt: httpx.TimeOf(siteTime("2026-01-01T10:00:00Z"))}
+		newer := &Site{OrgID: "org-a", Name: "Hamburg", CreatedAt: httpx.TimeOf(siteTime("2026-01-02T10:00:00Z"))}
+		noOrg := &Site{Name: "Lab", CreatedAt: httpx.TimeOf(siteTime("2026-01-03T10:00:00Z"))}
 		for _, s := range []*Site{newer, older, noOrg} {
 			if err := store.CreateSite(s); err != nil {
 				t.Fatal(err)
@@ -34,7 +36,7 @@ func TestSiteCreateListUpdate(t *testing.T) {
 		if err != nil || len(got) != 2 || got[0].ID != older.ID || got[1].ID != newer.ID {
 			t.Fatalf("org-a sites %+v %v; want Berlin then Hamburg", got, err)
 		}
-		if got[0].VPNGroup != "wan" || got[0].OrgID != "org-a" || !got[0].CreatedAt.Equal(older.CreatedAt) {
+		if got[0].VPNGroup != "wan" || got[0].OrgID != "org-a" || !got[0].CreatedAt.Equal(older.CreatedAt.Time) {
 			t.Errorf("Berlin read back as %+v", got[0])
 		}
 		if got, err := store.ListSites("", false); err != nil || len(got) != 1 || got[0].ID != noOrg.ID {
@@ -110,8 +112,8 @@ func TestRelayNodeLifecycle(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		n1 := &RelayNode{SiteID: a.ID, Name: "rack 1", PublicKey: "key-1", LANAddr: "10.1.0.5:21117", CreatedAt: siteTime("2026-02-01T00:00:00Z")}
-		n2 := &RelayNode{SiteID: b.ID, Name: "rack 2", PublicKey: "key-2", CreatedAt: siteTime("2026-02-02T00:00:00Z")}
+		n1 := &RelayNode{SiteID: a.ID, Name: "rack 1", PublicKey: "key-1", LANAddr: "10.1.0.5:21117", CreatedAt: httpx.TimeOf(siteTime("2026-02-01T00:00:00Z"))}
+		n2 := &RelayNode{SiteID: b.ID, Name: "rack 2", PublicKey: "key-2", CreatedAt: httpx.TimeOf(siteTime("2026-02-02T00:00:00Z"))}
 		for _, n := range []*RelayNode{n1, n2} {
 			if err := store.CreateRelayNode(n); err != nil {
 				t.Fatal(err)
@@ -196,7 +198,7 @@ func TestDeleteSiteCascadesToNodesTokensPinsAndReachability(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err := store.CreateSiteEnrollmentToken(&SiteEnrollmentToken{TokenHash: "hash-" + name, SiteID: s.ID,
-				ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+				ExpiresAt: httpx.TimeOf(time.Now().Add(time.Hour))}); err != nil {
 				t.Fatal(err)
 			}
 			if err := store.SetSitePin(SitePinDevice, "DEV-"+name, s.ID); err != nil {
@@ -265,7 +267,7 @@ func TestSiteEnrollmentTokenSingleUse(t *testing.T) {
 		}
 		created := siteTime("2026-03-01T08:00:00Z")
 		tok := &SiteEnrollmentToken{TokenHash: "abc123", SiteID: site.ID, CreatedBy: "admin",
-			CreatedAt: created, ExpiresAt: created.Add(24 * time.Hour)}
+			CreatedAt: httpx.TimeOf(created), ExpiresAt: httpx.TimeOf(created.Add(24 * time.Hour))}
 		if err := store.CreateSiteEnrollmentToken(tok); err != nil {
 			t.Fatal(err)
 		}
@@ -282,7 +284,7 @@ func TestSiteEnrollmentTokenSingleUse(t *testing.T) {
 			t.Errorf("unknown token: %v", err)
 		}
 		list, err := store.ListSiteEnrollmentTokens(site.ID)
-		if err != nil || len(list) != 1 || list[0].UsedByNode != "node-1" || !list[0].ExpiresAt.Equal(tok.ExpiresAt) {
+		if err != nil || len(list) != 1 || list[0].UsedByNode != "node-1" || !list[0].ExpiresAt.Equal(tok.ExpiresAt.Time) {
 			t.Errorf("tokens %+v %v; want the one used by node-1", list, err)
 		}
 	})
@@ -296,7 +298,7 @@ func TestSiteEnrollmentTokenExpiry(t *testing.T) {
 		}
 		expires := siteTime("2026-03-02T08:00:00Z")
 		for _, h := range []string{"late", "early"} {
-			if err := store.CreateSiteEnrollmentToken(&SiteEnrollmentToken{TokenHash: h, SiteID: site.ID, ExpiresAt: expires}); err != nil {
+			if err := store.CreateSiteEnrollmentToken(&SiteEnrollmentToken{TokenHash: h, SiteID: site.ID, ExpiresAt: httpx.TimeOf(expires)}); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -319,7 +321,7 @@ func TestSiteEnrollmentTokenConcurrentConsume(t *testing.T) {
 			t.Fatal(err)
 		}
 		if err := store.CreateSiteEnrollmentToken(&SiteEnrollmentToken{TokenHash: "race", SiteID: site.ID,
-			ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+			ExpiresAt: httpx.TimeOf(time.Now().Add(time.Hour))}); err != nil {
 			t.Fatal(err)
 		}
 		const tries = 8
@@ -390,14 +392,14 @@ func TestSitePinSetGetList(t *testing.T) {
 func TestSiteReachabilityUpsert(t *testing.T) {
 	freshStores(t, func(t *testing.T, store Database) {
 		at := siteTime("2026-04-01T00:00:00Z")
-		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "public", OK: true, RTTMs: 12, CheckedAt: at}); err != nil {
+		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "public", OK: true, RTTMs: 12, CheckedAt: httpx.TimeOf(at)}); err != nil {
 			t.Fatal(err)
 		}
 		later := at.Add(time.Minute)
-		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "public", OK: false, RTTMs: 0, CheckedAt: later}); err != nil {
+		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "public", OK: false, RTTMs: 0, CheckedAt: httpx.TimeOf(later)}); err != nil {
 			t.Fatal(err)
 		}
-		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "private", OK: true, RTTMs: 3, CheckedAt: at}); err != nil {
+		if err := store.UpsertSiteReachability(&SiteReachability{FromNode: "a", ToNode: "b", Via: "private", OK: true, RTTMs: 3, CheckedAt: httpx.TimeOf(at)}); err != nil {
 			t.Fatal(err)
 		}
 		got, err := store.ListSiteReachability()

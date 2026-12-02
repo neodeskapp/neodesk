@@ -15,6 +15,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -253,6 +254,19 @@ func restricts(p *db.ResourcePolicy) bool {
 	return resourceRuleJSON(rule) != resourceRuleJSON(allowAll)
 }
 
+// samePolicyVersion reports whether the updated_at a device echoed in
+// its report names the rules as stored: the same text, or the same
+// instant, since the answer gives the stored time as an API time and
+// older clients echo the whole-second form they got before.
+func samePolicyVersion(echoed, stored string) bool {
+	if echoed == stored {
+		return true
+	}
+	a, okA := httpx.ParseStoredTime(echoed)
+	b, okB := httpx.ParseStoredTime(stored)
+	return okA && okB && a.Equal(b)
+}
+
 // resourceRules turns stored rules into kind -> rule object, and the
 // latest change among them.
 func resourceRules(list []*db.ResourcePolicy) (map[string]json.RawMessage, string) {
@@ -340,7 +354,7 @@ func (s *Server) handleGetDeviceResources(w http.ResponseWriter, r *http.Request
 		"device_id":  p.ID,
 		"policy":     policyOrNull(rules),
 		"sources":    sources,
-		"updated_at": updated,
+		"updated_at": httpx.StoredTime(updated),
 	})
 }
 
@@ -434,7 +448,7 @@ func (s *Server) handleGetDefaultResources(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rules, updated := resourceRules(list)
-	writeJSON(w, http.StatusOK, map[string]any{"policy": policyOrNull(rules), "updated_at": updated})
+	writeJSON(w, http.StatusOK, map[string]any{"policy": policyOrNull(rules), "updated_at": httpx.StoredTime(updated)})
 }
 
 // handleSetDefaultResources answers PUT /api/org/default/resource-policy:
@@ -485,7 +499,7 @@ func (s *Server) handleSetDefaultResources(w http.ResponseWriter, r *http.Reques
 	}
 	stored, _ := s.db.ResourcePolicies(db.ResourceScopeDefault, "")
 	rules, updated := resourceRules(stored)
-	writeJSON(w, http.StatusOK, map[string]any{"success": true, "policy": policyOrNull(rules), "updated_at": updated})
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "policy": policyOrNull(rules), "updated_at": httpx.StoredTime(updated)})
 }
 
 // What a device reports per kind about the rule it follows: it follows
@@ -650,7 +664,7 @@ func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request
 			categories[kind].Enforced++
 			limited = true
 			rep, ok := reports[p.ID][kind]
-			if !ok || rep.PolicyUpdatedAt != updated {
+			if !ok || !samePolicyVersion(rep.PolicyUpdatedAt, updated) {
 				unreported = true
 				continue
 			}

@@ -189,7 +189,7 @@ func (s *Service) serverDBFile() string {
 func (s *Service) dbType() string { return s.o.Store.Dialect().String() }
 
 // isoNow is new Date().toISOString().
-func (s *Service) isoNow() string { return store.ISOTime(s.o.Now()) }
+func (s *Service) isoNow() string { return httpx.ISOTime(s.o.Now()) }
 
 // ---- Statistics ----
 

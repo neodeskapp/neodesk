@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // ---------------------------------------------------------------------------
@@ -343,7 +344,7 @@ func (pg *PostgresDB) RedeemOrgInvitation(tokenHash string, user *OrgUser) (*Org
 		return nil, err
 	}
 	now := time.Now().UTC()
-	if inv.UsedAt != nil || !now.Before(inv.ExpiresAt) {
+	if inv.UsedAt != nil || !now.Before(inv.ExpiresAt.Time) {
 		return nil, ErrInvitationNotOpen
 	}
 
@@ -369,7 +370,7 @@ func (pg *PostgresDB) RedeemOrgInvitation(tokenHash string, user *OrgUser) (*Org
 	if err := tx.Commit(pg.ctx); err != nil {
 		return nil, err
 	}
-	inv.UsedAt = &now
+	inv.UsedAt = httpx.TimePtr(&now)
 	return &inv, nil
 }
 
@@ -482,7 +483,7 @@ func (pg *PostgresDB) LinkUserToOrg(orgID string, userID int64, role string) (*O
 		ServerUserID: userID,
 		Username:     username,
 		Role:         role,
-		CreatedAt:    now,
+		CreatedAt:    httpx.TimeOf(now),
 	}, nil
 }
 
@@ -523,9 +524,9 @@ func (pg *PostgresDB) ListUsersNotInOrg(orgID string) ([]*User, error) {
 		if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.IsServerAdmin, &u.TOTPEnabled, &createdAt, &lastLogin); err != nil {
 			return nil, err
 		}
-		u.CreatedAt = createdAt.Format(time.RFC3339)
+		u.CreatedAt = httpx.TimeOf(createdAt)
 		if lastLogin != nil {
-			u.LastLogin = lastLogin.Format(time.RFC3339)
+			u.LastLogin = httpx.TimeOf(*lastLogin)
 		}
 		users = append(users, &u)
 	}

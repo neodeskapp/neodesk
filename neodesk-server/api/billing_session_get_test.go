@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -16,7 +17,7 @@ import (
 func TestGetBillingSessionByID(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	if err := database.CreateBillingSession(&db.BillingSession{ID: "bs-one", DeviceID: "PEERAAA1", OperatorID: "alice", Transport: "relay",
-		Status: billing.StatusPendingReport, BillingPhase: "included", StartedAt: time.Now().Add(-time.Hour), Currency: "EUR"}); err != nil {
+		Status: billing.StatusPendingReport, BillingPhase: "included", StartedAt: httpx.TimeOf(time.Now().Add(-time.Hour)), Currency: "EUR"}); err != nil {
 		t.Fatal(err)
 	}
 

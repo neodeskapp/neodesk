@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // tfaSession is a sign-in that waits for its second factor, with the
@@ -21,12 +22,12 @@ type tfaSession struct {
 
 // tfaStored is a tfaSession as the KV holds it.
 type tfaStored struct {
-	UserID     int64     `json:"user_id"`
-	Username   string    `json:"username"`
-	Role       string    `json:"role"`
-	ClientID   string    `json:"client_id"`
-	ClientUUID string    `json:"client_uuid"`
-	CreatedAt  time.Time `json:"created_at"`
+	UserID     int64      `json:"user_id"`
+	Username   string     `json:"username"`
+	Role       string     `json:"role"`
+	ClientID   string     `json:"client_id"`
+	ClientUUID string     `json:"client_uuid"`
+	CreatedAt  httpx.Time `json:"created_at"`
 }
 
 // tfaSessions holds the pending second steps of one listener
@@ -56,7 +57,7 @@ func tfaKey(secret string) string { return "console:rdtfa:" + secret }
 func (s *tfaSessions) add(secret string, session tfaSession) error {
 	raw, err := json.Marshal(tfaStored{
 		UserID: session.userID, Username: session.username, Role: session.role,
-		ClientID: session.clientID, ClientUUID: session.clientUUID, CreatedAt: session.createdAt,
+		ClientID: session.clientID, ClientUUID: session.clientUUID, CreatedAt: httpx.TimeOf(session.createdAt),
 	})
 	if err != nil {
 		return err
@@ -79,13 +80,13 @@ func (s *tfaSessions) get(secret any, now time.Time) (tfaSession, bool, error) {
 	if json.Unmarshal([]byte(raw), &st) != nil {
 		return tfaSession{}, false, nil
 	}
-	if now.Sub(st.CreatedAt) > tfaMaxAge {
+	if now.Sub(st.CreatedAt.Time) > tfaMaxAge {
 		_ = s.kv.Del(context.Background(), tfaKey(text))
 		return tfaSession{}, false, nil
 	}
 	return tfaSession{
 		userID: st.UserID, username: st.Username, role: st.Role,
-		clientID: st.ClientID, clientUUID: st.ClientUUID, createdAt: st.CreatedAt,
+		clientID: st.ClientID, clientUUID: st.ClientUUID, createdAt: st.CreatedAt.Time,
 	}, true, nil
 }
 

@@ -12,6 +12,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
@@ -55,17 +56,17 @@ func TestOrgTokenIsNoServerRole(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
 	srv.SetJWTManager(auth.NewJWTManager("org-token-test-secret", time.Hour))
 	for _, org := range []*db.Organization{
-		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: time.Now().UTC()},
-		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: time.Now().UTC()},
+		{ID: "org-a", Name: "Acme", Slug: "acme", CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "org-b", Name: "Beta", Slug: "beta", CreatedAt: httpx.TimeOf(time.Now().UTC())},
 	} {
 		if err := database.CreateOrganization(org); err != nil {
 			t.Fatal(err)
 		}
 	}
 	for _, u := range []*db.OrgUser{
-		{ID: "ou-1", OrgID: "org-a", Username: "orgboss", Role: "admin", PasswordHash: mustHash(t, "boss-pass-1"), CreatedAt: time.Now().UTC()},
-		{ID: "ou-2", OrgID: "org-a", Username: "victim", Role: "user", PasswordHash: mustHash(t, "victim-pass-1"), CreatedAt: time.Now().UTC()},
-		{ID: "ou-3", OrgID: "org-b", Username: "orgboss", Role: "user", PasswordHash: mustHash(t, "other-pass-1"), CreatedAt: time.Now().UTC()},
+		{ID: "ou-1", OrgID: "org-a", Username: "orgboss", Role: "admin", PasswordHash: mustHash(t, "boss-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "ou-2", OrgID: "org-a", Username: "victim", Role: "user", PasswordHash: mustHash(t, "victim-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())},
+		{ID: "ou-3", OrgID: "org-b", Username: "orgboss", Role: "user", PasswordHash: mustHash(t, "other-pass-1"), CreatedAt: httpx.TimeOf(time.Now().UTC())},
 	} {
 		if err := database.CreateOrgUser(u); err != nil {
 			t.Fatal(err)

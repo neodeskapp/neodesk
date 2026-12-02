@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
@@ -97,7 +98,12 @@ func readRows(ctx context.Context, q store.Querier, query string, args ...any) (
 		}
 		row := goapi.NewObject()
 		for i, name := range columnNames {
-			row.Set(name, native(cells[i]))
+			v := native(cells[i])
+			if text, isText := v.(string); isText && store.IsTimeColumn(name) {
+				// SQLite's text, as the API writes times
+				v = store.APIText(text)
+			}
+			row.Set(name, v)
 		}
 		out = append(out, row)
 	}
@@ -130,7 +136,7 @@ func native(v any) any {
 	case []byte:
 		return string(t)
 	case time.Time:
-		return store.ISOTime(t)
+		return httpx.ISOTime(t)
 	}
 	return nil
 }

@@ -34,6 +34,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 )
 
@@ -315,8 +316,8 @@ func (s *Server) handleOnboardCreate(w http.ResponseWriter, r *http.Request) {
 		Name:        clipBrandingField(strings.TrimSpace(body.Name), onboardNameMax),
 		FolderID:    body.FolderID,
 		Email:       strings.TrimSpace(body.Email),
-		CreatedAt:   now.Format(time.RFC3339),
-		ExpiresAt:   now.Add(ttl).Format(time.RFC3339),
+		CreatedAt:   httpx.ISOTime(now),
+		ExpiresAt:   httpx.ISOTime(now.Add(ttl)),
 		CreatedBy:   actorFromCtx(r),
 		CreatedByID: body.CreatedByID,
 		MaxUses:     body.MaxUses,

@@ -75,7 +75,7 @@ func TestPolicyColumnsHaveOneOrder(t *testing.T) {
 		w := replay.NewWorld(t, db, nil)
 		got := w.Do(replay.Request{Role: "admin", Method: "POST", Path: "/api/nd/policies", Body: replay.Text(`{"name":"old table","policy_type":"usb","scope":"all","rules":[{"b":1,"a":2}]}`)})
 		want := db.Pick(
-			`{"id":1,"name":"old table","description":"","policy_type":"usb","action":"log","scope":"all","enabled":1,"rules":[{"b":1,"a":2}],"created_at":"<now, SQLite form>","updated_at":"<now, SQLite form>"}`,
+			`{"id":1,"name":"old table","description":"","policy_type":"usb","action":"log","scope":"all","enabled":1,"rules":[{"b":1,"a":2}],"created_at":"<now, ISO form>","updated_at":"<now, ISO form>"}`,
 			`{"id":1,"name":"old table","description":"","policy_type":"usb","action":"log","scope":"all","enabled":true,"rules":[{"a":2,"b":1}],"created_at":"<now, ISO form>","updated_at":"<now, ISO form>"}`)
 		if have := replay.Normalize(got.Body); got.Status != 201 || have != want {
 			t.Errorf("create: %d %s\nwant 201 %s", got.Status, have, want)

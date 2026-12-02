@@ -23,7 +23,7 @@ func TestAPIKeyExpiryIsWrittenInUTC(t *testing.T) {
 	if err := json.Unmarshal([]byte(body), &key); status != http.StatusCreated || err != nil {
 		t.Fatalf("create a key: %d %s", status, body)
 	}
-	exp, err := time.Parse("2006-01-02 15:04:05", key.ExpiresAt)
+	exp, err := time.Parse(time.RFC3339, key.ExpiresAt)
 	if err != nil {
 		t.Fatalf("expires_at %q: %v", key.ExpiresAt, err)
 	}
