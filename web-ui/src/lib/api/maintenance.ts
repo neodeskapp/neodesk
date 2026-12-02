@@ -142,7 +142,13 @@ export const HeldDevice = v.looseObject({
 	/** The end of the run; the grace time follows */
 	until_ms: Int,
 	/** The run is over and the grace time runs */
-	grace: v.optional(v.boolean(), false)
+	grace: v.optional(v.boolean(), false),
+	/** The window's grace time in minutes */
+	grace_min: Int,
+	/** The account may end the run now (Manage devices, sees every device of the window) */
+	can_end: v.optional(v.boolean(), false),
+	/** The account may extend the run (not a fleet task's open window) */
+	can_extend: v.optional(v.boolean(), false)
 });
 export type HeldDevice = v.InferOutput<typeof HeldDevice>;
 

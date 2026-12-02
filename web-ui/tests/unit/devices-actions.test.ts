@@ -50,7 +50,9 @@ vi.mock('#lib/api/guest.ts', () => ({
 	createGuestLink: vi.fn(async () => ({ url: 'http://x/g', expiresAt: '' }))
 }));
 vi.mock('#lib/api/maintenance.ts', () => ({
-	createWindow: vi.fn(async () => ({ id: 'w1' }))
+	createWindow: vi.fn(async () => ({ id: 'w1' })),
+	endWindow: vi.fn(async () => ({ id: 'w1' })),
+	extendWindow: vi.fn(async () => ({ id: 'w1' }))
 }));
 vi.mock('#lib/ui/dialogs.svelte.ts', () => ({
 	confirm: vi.fn(async () => true),
@@ -513,6 +515,57 @@ describe('row menu', () => {
 		).resolves.toBe(true);
 		const props = vi.mocked(ask).mock.lastCall?.[1] as { devices: act.DeviceLike[] };
 		expect(props.devices.map((d) => d.id)).toEqual(['a']);
+	});
+
+	test('a held device offers End now and Extend as the server allows them', async () => {
+		as('device.view');
+		const held = (over: Partial<maintenanceApi.HeldDevice> = {}): maintenanceApi.HeldDevice => ({
+			window_id: 'mw_1',
+			window_name: 'Patch night',
+			until_ms: 0,
+			grace: false,
+			grace_min: 15,
+			can_end: true,
+			can_extend: true,
+			...over
+		});
+		const menu = (h: maintenanceApi.HeldDevice | null) =>
+			act
+				.deviceMenu(dev(), { held: h })
+				.flat()
+				.map((i) => i.id)
+				.filter((id) => id.startsWith('maintenance-'));
+		expect(menu(held())).toEqual([
+			'maintenance-end',
+			'maintenance-extend-30',
+			'maintenance-extend-60',
+			'maintenance-extend-120'
+		]);
+		expect(menu(held({ grace: true, can_end: false }))).toEqual([
+			'maintenance-extend-30',
+			'maintenance-extend-60',
+			'maintenance-extend-120'
+		]);
+		expect(menu(held({ can_end: false, can_extend: false }))).toEqual([]);
+		expect(menu(null)).toEqual([]);
+
+		const items = act.deviceMenu(dev(), { held: held() }).flat();
+		await items.find((i) => i.id === 'maintenance-end')!.run();
+		expect(confirm).toHaveBeenCalledTimes(1);
+		expect(maintenanceApi.endWindow).toHaveBeenCalledWith('mw_1');
+		await items.find((i) => i.id === 'maintenance-extend-60')!.run();
+		expect(maintenanceApi.extendWindow).toHaveBeenCalledWith('mw_1', 60);
+
+		// Without the server's yes nothing is asked or sent
+		vi.mocked(confirm).mockClear();
+		vi.mocked(maintenanceApi.endWindow).mockClear();
+		vi.mocked(maintenanceApi.extendWindow).mockClear();
+		const no = held({ can_end: false, can_extend: false });
+		await expect(act.endMaintenance(dev(), no)).resolves.toBe(false);
+		await expect(act.extendMaintenance(dev(), no, 30)).resolves.toBe(false);
+		expect(confirm).not.toHaveBeenCalled();
+		expect(maintenanceApi.endWindow).not.toHaveBeenCalled();
+		expect(maintenanceApi.extendWindow).not.toHaveBeenCalled();
 	});
 
 	test('no Start maintenance without org.manage_devices', async () => {
