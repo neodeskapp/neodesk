@@ -1,5 +1,6 @@
 /**
- * Your account › Email address: a new address is sent for confirmation,
+ * Your account › Email address: a new address asks for the password and
+ * is sent for confirmation,
  * the pending one shows with Send the link again and Cancel the change,
  * without the email settings there is no form but why and a link to them,
  * and a directory account gets no form.
@@ -48,9 +49,14 @@ describe('own email address', () => {
 		expect(screen.queryByText('users.email_pending')).toBeNull();
 		await userEvent.type(screen.getByLabelText('account.email_new'), 'new@example.com');
 		await userEvent.click(screen.getByRole('button', { name: 'account.email_change' }));
+		// The password confirms that it's the person
+		expect(await screen.findByText('auth.password_required')).toBeTruthy();
+		expect(sent).toEqual([]);
+		await userEvent.type(screen.getByLabelText('settings.current_password'), 'secret');
+		await userEvent.click(screen.getByRole('button', { name: 'account.email_change' }));
 		await screen.findByText('users.email_pending');
 		expect(sent).toEqual([
-			{ method: 'POST', path: '/api/users/me/email', body: { email: 'new@example.com' } }
+			{ method: 'POST', path: '/api/users/me/email', body: { email: 'new@example.com', password: 'secret' } }
 		]);
 		// The old address stays until the link is used
 		expect(screen.getByText('old@example.com')).toBeTruthy();
@@ -77,10 +83,32 @@ describe('own email address', () => {
 				)
 		);
 		await userEvent.type(screen.getByLabelText('account.email_new'), 'new@example.com');
+		await userEvent.type(screen.getByLabelText('settings.current_password'), 'secret');
 		await userEvent.click(screen.getByRole('button', { name: 'account.email_change' }));
 		expect(await screen.findByText('users.email_confirm_mail_failed')).toBeTruthy();
 		expect(screen.queryByText('English from the server')).toBeNull();
 		expect(screen.getByText('old@example.com')).toBeTruthy();
+	});
+
+	test('a wrong password shows on the password field and changes nothing', async () => {
+		own = { email: 'old@example.com', auth_provider: 'local', email_pending: null, mail_ready: true };
+		render(EmailAddress);
+		await screen.findByText('old@example.com');
+		vi.stubGlobal(
+			'fetch',
+			async () =>
+				new Response(
+					JSON.stringify({ success: false, error: 'Current password is incorrect', code: 'wrong_password' }),
+					{ status: 400, headers: { 'Content-Type': 'application/json' } }
+				)
+		);
+		await userEvent.type(screen.getByLabelText('account.email_new'), 'new@example.com');
+		await userEvent.type(screen.getByLabelText('settings.current_password'), 'wrong');
+		await userEvent.click(screen.getByRole('button', { name: 'account.email_change' }));
+		const field = screen.getByLabelText('settings.current_password');
+		await vi.waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
+		expect(screen.getByText('Current password is incorrect')).toBeTruthy();
+		expect(screen.queryByText('users.email_pending')).toBeNull();
 	});
 
 	test('a pending address can be sent again', async () => {

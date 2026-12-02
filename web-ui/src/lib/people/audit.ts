@@ -1,6 +1,6 @@
 /**
  * The audit log and the security checks without a DOM: the tabs and their URL names, the
- * audit log's filters and search, labels for action codes, the device a
+ * audit log's filters and search as the server reads them, labels for action codes, the device a
  * log line is about, event details as text, the browser a session used,
  * and the server events per day for the chart.
  *
@@ -9,7 +9,7 @@
  * formatDetails, hardeningText); any other text shows as written.
  */
 
-import type { AuditRow } from '#lib/api/audit.ts';
+import type { AuditQuery, AuditRow } from '#lib/api/audit.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -44,22 +44,6 @@ export type AuditFilter = (typeof AUDIT_FILTERS)[number];
 export function isAuditFilter(v: string | null | undefined): v is AuditFilter {
 	return !!v && (AUDIT_FILTERS as readonly string[]).includes(v);
 }
-
-const CATEGORY_TESTS: Record<AuditFilter, (action: string) => boolean> = {
-	bans: (a) => /(^|_)(un)?ban|banned|blocklist|ip_block/.test(a),
-	signins: (a) => /^(login|logout|auth_|session_|2fa_|password_)/.test(a),
-	failed: (a) => /(login|auth)(_login)?_failed/.test(a),
-	devices: (a) =>
-		/^(device_|devices_|enrollment_|folder_|peer_|remote_|registration|unattended_|recording_)/.test(a),
-	people: (a) =>
-		/^(user_|role_|permission|group_|org_|organization_|tenant_|invite|impersonation_|email_|password_|temporary_password|two_factor_|recovery_codes_)/.test(
-			a
-		),
-	settings: (a) =>
-		/^(settings|setting_|config|theme_|branding_|backup_|restore|server_|update|smtp|commercialization_|billing_|key_|token_|policy|audit_retention|integration_)/.test(
-			a
-		)
-};
 
 /**
  * "Device 900100019 banned", "Approved enrollment for device 900200005",
@@ -183,14 +167,20 @@ const FIELD = /^[A-Za-z][A-Za-z_]*=/;
  * An audit detail line in the console language: "User logged in; ip=10.0.0.5"
  * becomes "Angemeldet; Adresse: 10.0.0.5". The phrase at the start is
  * translated when it is one the server writes often, and each "key=value"
- * part gets its key's name; a line in any other form stays as written.
+ * part gets its key's name; a line in any other form stays as written. A
+ * value may hold "; " itself, as a browser's user agent does ("ua=Mozilla/5.0
+ * (X11; Linux x86_64)"): a part that is no "key=value" belongs to the value
+ * before it.
  */
 export function detailsText(details: string, t: T): string {
 	const parts = String(details ?? '').split('; ');
 	const head = parts[0] ?? '';
-	const tail = parts.slice(1);
-	if (!tail.every((p) => FIELD.test(p))) return details;
-	const fields = FIELD.test(head) ? parts : tail;
+	const fields: string[] = FIELD.test(head) ? [head] : [];
+	for (const p of parts.slice(1)) {
+		if (FIELD.test(p)) fields.push(p);
+		else if (fields.length) fields[fields.length - 1] += `; ${p}`;
+		else return details;
+	}
 	let first: string | null = FIELD.test(head) ? null : head;
 	if (first !== null) {
 		for (const [re, key] of DETAIL_PHRASES) {
@@ -227,19 +217,57 @@ export function toAuditEntries(rows: readonly AuditRow[], t: T): AuditEntry[] {
 	});
 }
 
-/** Entries of the chosen kind whose text contains the search */
-export function filterAudit(
-	entries: readonly AuditEntry[],
-	query: string,
-	type: AuditFilter | ''
-): AuditEntry[] {
-	const q = query.trim().toLowerCase();
-	const test = type ? CATEGORY_TESTS[type] : null;
-	return entries.filter((e) => {
-		if (test && !test(e.action.toLowerCase())) return false;
-		if (!q) return true;
-		return [e.who, e.action, e.label, e.device, e.details, e.raw, e.ip].join(' ').toLowerCase().includes(q);
-	});
+/** The search, the kind and the date range of the audit log page; dates as YYYY-MM-DD */
+export interface AuditSearch {
+	q: string;
+	type: AuditFilter | '';
+	from: string;
+	to: string;
+}
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Midnight at the start of a YYYY-MM-DD day in the browser's time zone, days later; null for no date */
+function localDay(date: string, days = 0): Date | null {
+	const m = DATE.exec(date);
+	if (!m) return null;
+	const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+	return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * The action codes whose label in the console language contains the
+ * search: the server only knows the codes and the English details, so the
+ * page names the codes a translated label matches. labels is the audit
+ * section of the strings ("action_login": "Angemeldet").
+ */
+export function labelledActions(q: string, labels: unknown): string[] {
+	const needle = q.trim().toLowerCase();
+	if (!needle || !labels || typeof labels !== 'object') return [];
+	const out: string[] = [];
+	for (const [key, label] of Object.entries(labels as Record<string, unknown>)) {
+		if (!key.startsWith('action_') || typeof label !== 'string') continue;
+		if (label.toLowerCase().includes(needle)) out.push(key.slice('action_'.length));
+	}
+	return out.slice(0, 500);
+}
+
+/**
+ * The audit log page's filters as the server reads them: the dates are
+ * whole days in the browser's time zone, from the first moment of from to
+ * the last of to.
+ */
+export function auditQuery(s: AuditSearch, labels: unknown): AuditQuery {
+	const q = s.q.trim();
+	const from = localDay(s.from);
+	const next = localDay(s.to, 1);
+	return {
+		q: q || undefined,
+		actions: q ? labelledActions(q, labels).join(',') || undefined : undefined,
+		type: s.type || undefined,
+		from: from?.toISOString(),
+		to: next ? new Date(next.getTime() - 1).toISOString() : undefined
+	};
 }
 
 /* ── Server events ── */

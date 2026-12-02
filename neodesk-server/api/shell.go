@@ -173,7 +173,8 @@ func (s *Server) handlePutPeerShell(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "root_not_allowed"})
 		return
 	}
-	if err := s.db.SetHeadlessShellUser(id, user, getUsernameFromCtx(r), time.Now().UTC().Format(time.RFC3339)); err != nil {
+	// Set by the person the console acts for, not the console's own key
+	if err := s.db.SetHeadlessShellUser(id, user, actorFromCtx(r), time.Now().UTC().Format(time.RFC3339)); err != nil {
 		log.Printf("[shell] set user of %s: %v", id, err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal"})
 		return

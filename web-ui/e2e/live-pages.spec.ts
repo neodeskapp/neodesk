@@ -9,7 +9,7 @@ import { UI } from './roles.ts';
  */
 
 const PAGES = [
-	{ name: 'Audit log', url: '/security-audit', api: '/api/settings/audit' },
+	{ name: 'Audit log', url: '/security-audit', api: '/api/settings/audit/search' },
 	{ name: 'Network monitoring', url: '/network', api: '/api/network/targets' },
 	{ name: 'Users', url: '/users', api: '/api/users' },
 	{ name: 'Organizations', url: '/organizations', api: '/api/panel/org' },

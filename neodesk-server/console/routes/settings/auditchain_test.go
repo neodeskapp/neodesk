@@ -91,24 +91,39 @@ func TestAuditVerifyAnswersTheFirstEntryThatDoesNotFit(t *testing.T) {
 	})
 }
 
-// TestEveryAuditReaderMayCheckTheChain: the check of the hash chain only
-// reads the audit log, so every role that reads it (audit.view) may run
-// it, also with read access to the security audit section alone, where
-// the panel guard refused the POST as a write. The retention stays a
-// change for server.config.
-func TestEveryAuditReaderMayCheckTheChain(t *testing.T) {
+// TestTheChainCheckIsForAdmins: the check of the hash chain has its own
+// permission, audit.verify, which the admin roles hold and the other
+// readers of the audit log don't, unless their role is given it. It also
+// needs audit.view. The guard lets the POST through with read access to
+// the security audit section. The retention stays a change for
+// server.config.
+func TestTheChainCheckIsForAdmins(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
-		s := chainedSite(t, db, nil)
-		for _, role := range []string{"viewer", "operator", "server_admin"} {
-			if res := s.As(role).Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusOK || !strings.Contains(res.Body, `"ok":true`) {
+		s := chainedSite(t, db, routetest.Overrides{
+			"operator":     {"audit.verify": true},
+			"server_admin": {"audit.view": false},
+		})
+		check := func(role string) routetest.Answer {
+			t.Helper()
+			return s.As(role).Do(http.MethodPost, "/api/settings/audit/verify", "{}")
+		}
+		for _, role := range []string{"super_admin", "admin", "global_admin", "operator"} {
+			if res := check(role); res.Status != http.StatusOK || !strings.Contains(res.Body, `"ok":true`) {
 				t.Errorf("check as %s: %d %s", role, res.Status, res.Body)
 			}
 		}
+		// viewer reads the audit log but may not check it; server_admin has
+		// audit.verify without audit.view here; guest_issuer has neither
+		for _, role := range []string{"viewer", "server_admin", "guest_issuer"} {
+			if res := check(role); res.Status != http.StatusForbidden {
+				t.Errorf("check as %s: %d %s", role, res.Status, res.Body)
+			}
+		}
+		if res := s.As("viewer").Do(http.MethodGet, "/api/settings/audit/retention", ""); res.Status != http.StatusOK {
+			t.Errorf("viewer reads the retention: %d %s", res.Status, res.Body)
+		}
 		if res := s.As("viewer").Do(http.MethodPut, "/api/settings/audit/retention", `{"days":30}`); res.Status != http.StatusForbidden {
 			t.Errorf("retention as viewer: %d %s", res.Status, res.Body)
-		}
-		if res := s.As("guest_issuer").Do(http.MethodPost, "/api/settings/audit/verify", "{}"); res.Status != http.StatusForbidden {
-			t.Errorf("check without audit.view: %d %s", res.Status, res.Body)
 		}
 	})
 }

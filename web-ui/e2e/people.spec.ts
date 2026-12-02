@@ -350,8 +350,10 @@ for (const role of ROLES) {
 		});
 
 		// Three tests: with axe at every step one would run past the 30 s test timeout
-		test('audit log and security checks: audit.view; ?tab=, ?q= and ?type= in the URL', async ({ page }) => {
-			await page.goto(`${UI}/security-audit?tab=audit&q=login&type=signins`);
+		test('audit log and security checks: audit.view; ?tab=, ?q=, ?type=, ?from= and ?to= in the URL', async ({
+			page
+		}) => {
+			await page.goto(`${UI}/security-audit?tab=audit&q=login&type=signins&from=2026-11-01&to=2026-11-30`);
 			const me = await who(page);
 			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
 			if (!can('audit.view')) {
@@ -360,12 +362,14 @@ for (const role of ROLES) {
 			}
 			await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
 			await expect(page.getByRole('searchbox')).toHaveValue('login');
+			await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-11-01');
+			await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-11-30');
 			await expectNoAxeViolations(page);
 			// Your own sessions are on Your account (account.spec.ts)
 			for (const [tab, name] of [['events', 'Server events']] as const) {
 				await page.getByRole('tab', { name }).click();
 				await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}`));
-				await expect(page).not.toHaveURL(/[?&]q=/);
+				await expect(page).not.toHaveURL(/[?&](q|from|to)=/);
 				await expectNoAxeViolations(page);
 			}
 			await expect(page.getByRole('tab', { name: 'Hardening' })).toHaveCount(0);
@@ -391,6 +395,23 @@ for (const role of ROLES) {
 			}
 			await expect(page.getByRole('heading', { level: 1, name: 'App usage' })).toBeVisible();
 			await expectNoAxeViolations(page);
+		});
+
+		test('audit log check: audit.verify, the admin roles only', async ({ page }) => {
+			await page.goto(`${UI}/security-audit?tab=forwarding`);
+			const me = await who(page);
+			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			if (!can('audit.view')) {
+				await expect(noAccess(page)).toBeVisible();
+				return;
+			}
+			await expect(page.getByRole('heading', { level: 2, name: 'Retention' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Check the audit log' })).toHaveCount(
+				can('audit.verify') ? 1 : 0
+			);
+			expect(await refused(page, me.csrf, 'POST', '/api/settings/audit/verify')).toBe(
+				can('audit.verify') ? 200 : 403
+			);
 		});
 
 		test('reports: audit.view; save only for super_admin, admin and global_admin', async ({ page }) => {

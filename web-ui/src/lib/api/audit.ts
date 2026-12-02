@@ -1,12 +1,12 @@
 /**
  * Security and audit (routes/security-audit.routes.js, the console audit
- * log in routes/settings.routes.js and the person's own sessions in
+ * log in routes/settings (search and export) and the person's own sessions in
  * routes/auth.routes.js). Everything here needs audit.view, except the own
  * sessions (any signed-in person).
  */
 
 import * as v from 'valibot';
-import { api, wrapped } from './client.ts';
+import { ApiError, api, clientMessages, wrapped } from './client.ts';
 
 const Str = v.pipe(
 	v.optional(v.nullable(v.union([v.string(), v.number()])), ''),
@@ -34,32 +34,70 @@ export const AuditRow = v.looseObject({
 });
 export type AuditRow = v.InferOutput<typeof AuditRow>;
 
-/** The most entries the server answers in one call */
-const AUDIT_PAGE = 500;
+/**
+ * The filters of the audit log page, as the server reads them
+ * (routes/settings/auditsearch.go): q searches the whole log, actions are
+ * codes whose label contains q, type is a kind, from and to are times
+ * (RFC 3339), both ends included.
+ */
+export interface AuditQuery {
+	q?: string;
+	actions?: string;
+	type?: string;
+	from?: string;
+	to?: string;
+}
+
+const AuditPage = v.looseObject({
+	entries: v.optional(v.nullable(v.array(AuditRow)), null),
+	total: v.optional(v.nullable(v.number()), null),
+	all: v.optional(v.nullable(v.number()), null)
+});
 
 /**
- * What people did in this console, newest first: up to limit entries,
- * read AUDIT_PAGE at a time until a call answers fewer. An entry that
- * moved to the next call because new ones came in meanwhile is kept once.
+ * A page of the entries that match, newest first, with how many match
+ * (total) and how many the log holds (all). The server answers at most
+ * 500 a call.
  */
-export async function listAuditLog(limit = 2000, signal?: AbortSignal): Promise<AuditRow[]> {
-	const rows: AuditRow[] = [];
-	const seen = new Set<string>();
-	for (let offset = 0; offset < limit; offset += AUDIT_PAGE) {
-		const size = Math.min(AUDIT_PAGE, limit - offset);
-		const page = await api(wrapped(v.array(AuditRow)), '/api/settings/audit', {
-			query: { limit: size, offset },
-			signal
+export async function searchAuditLog(
+	q: AuditQuery & { limit: number; offset: number },
+	signal?: AbortSignal
+): Promise<{ rows: AuditRow[]; total: number; all: number }> {
+	const out = await api(wrapped(AuditPage), '/api/settings/audit/search', { query: { ...q }, signal });
+	const rows = out.entries ?? [];
+	const total = out.total ?? rows.length;
+	return { rows, total, all: out.all ?? total };
+}
+
+/**
+ * Every entry that matches, as a CSV file. The name comes from
+ * Content-Disposition. Errors arrive as JSON.
+ */
+export async function exportAuditLog(q: AuditQuery): Promise<{ blob: Blob; filename: string }> {
+	const params = new URLSearchParams();
+	for (const [k, val] of Object.entries(q)) if (val) params.set(k, String(val));
+	const query = params.toString();
+	let res: Response;
+	try {
+		res = await fetch(`/api/settings/audit/export${query ? `?${query}` : ''}`, {
+			credentials: 'same-origin'
 		});
-		for (const row of page) {
-			const id = row.id === undefined ? null : String(row.id);
-			if (id !== null && seen.has(id)) continue;
-			if (id !== null) seen.add(id);
-			rows.push(row);
-		}
-		if (page.length < size) break;
+	} catch {
+		throw new ApiError(clientMessages.network, 0);
 	}
-	return rows;
+	if (!res.ok) {
+		let message = clientMessages.failed.replace('{status}', String(res.status));
+		try {
+			const body = (await res.json()) as { error?: unknown };
+			if (typeof body.error === 'string' && body.error) message = body.error;
+		} catch {
+			/* not JSON */
+		}
+		throw new ApiError(res.status === 403 ? clientMessages.permission : message, res.status);
+	}
+	const blob = await res.blob();
+	const match = (res.headers.get('Content-Disposition') ?? '').match(/filename="?([^";]+)"?/i);
+	return { blob, filename: match?.[1] || 'audit-log.csv' };
 }
 
 /* ── Server events (Go) ── */

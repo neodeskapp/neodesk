@@ -5,7 +5,8 @@
 
   Retention: GET /api/settings/audit/retention (audit.view), saved with
   PUT (server.config; read-only text without it). The check: POST
-  /api/settings/audit/verify (audit.view); a broken chain names the first
+  /api/settings/audit/verify (audit.verify, the admin roles; the part is
+  left out without it); a broken chain names the first
   entry that doesn't fit (the audit log's search can't find an entry by
   its id, so the entry is named, not linked). SIEM targets (server.config
   only): /api/integrations/targets?kind=syslog, edited in a side sheet,
@@ -67,6 +68,7 @@
 
 	const uid = $props.id();
 	const canConfig = can('server.config');
+	const canVerify = can('audit.verify');
 
 	const errorText = (err: unknown) =>
 		err instanceof Error && err.message ? err.message : t('auditforward.request_failed');
@@ -353,43 +355,45 @@
 		{/if}
 	</section>
 
-	<section class="section" id="audit-chain" aria-labelledby="{uid}-chain">
-		<h2 id="{uid}-chain">{t('auditforward.chain_title')}</h2>
-		<p class="section-note">{t('auditforward.chain_note')}</p>
-		<div class="chain-actions">
-			<Button icon={ICONS.compliance_scan} busy={checking} onclick={() => void check()}
-				>{checking ? t('auditforward.chain_checking') : t('auditforward.chain_check')}</Button
-			>
-		</div>
-		<div class="chain-result" aria-live="polite">
-			{#if checkError !== null}
-				<Notice tone="danger" message={t('auditforward.chain_failed', { reason: checkError })} />
-			{:else if report && report.ok}
-				<Notice
-					tone="ok"
-					message={report.checked
-						? t('auditforward.chain_whole', { count: report.checked })
-						: t('auditforward.chain_empty')}
-				/>
-				{#if report.head.hash}
-					<Facts
-						label={t('auditforward.chain_title')}
-						items={[
-							{ label: t('auditforward.chain_head_seq'), value: report.head.seq },
-							{ label: t('auditforward.chain_head_hash'), value: headHash }
-						]}
+	{#if canVerify}
+		<section class="section" id="audit-chain" aria-labelledby="{uid}-chain">
+			<h2 id="{uid}-chain">{t('auditforward.chain_title')}</h2>
+			<p class="section-note">{t('auditforward.chain_note')}</p>
+			<div class="chain-actions">
+				<Button icon={ICONS.compliance_scan} busy={checking} onclick={() => void check()}
+					>{checking ? t('auditforward.chain_checking') : t('auditforward.chain_check')}</Button
+				>
+			</div>
+			<div class="chain-result" aria-live="polite">
+				{#if checkError !== null}
+					<Notice tone="danger" message={t('auditforward.chain_failed', { reason: checkError })} />
+				{:else if report && report.ok}
+					<Notice
+						tone="ok"
+						message={report.checked
+							? t('auditforward.chain_whole', { count: report.checked })
+							: t('auditforward.chain_empty')}
 					/>
-					<p class="section-note">{t('auditforward.chain_head_note')}</p>
+					{#if report.head.hash}
+						<Facts
+							label={t('auditforward.chain_title')}
+							items={[
+								{ label: t('auditforward.chain_head_seq'), value: report.head.seq },
+								{ label: t('auditforward.chain_head_hash'), value: headHash }
+							]}
+						/>
+						<p class="section-note">{t('auditforward.chain_head_note')}</p>
+					{/if}
+				{:else if report && report.problem}
+					<Notice
+						tone="danger"
+						title={t('auditforward.chain_broken_title')}
+						message={problemText(report.problem, t)}
+					/>
 				{/if}
-			{:else if report && report.problem}
-				<Notice
-					tone="danger"
-					title={t('auditforward.chain_broken_title')}
-					message={problemText(report.problem, t)}
-				/>
-			{/if}
-		</div>
-	</section>
+			</div>
+		</section>
+	{/if}
 
 	{#if canConfig}
 		<section class="section" id="siem-targets" aria-labelledby="{uid}-siem" data-search-skip>
