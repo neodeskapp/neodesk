@@ -287,3 +287,15 @@ export function countDevices(
 export function lastSeenValue(d: DeviceLike): number | null {
 	return parseDate(d.last_online)?.getTime() ?? null;
 }
+
+/* ── Folders and device groups ── */
+
+/**
+ * The name is one that `names` has already, ignoring case and the spaces
+ * around it: a folder named like a device group (or the other way round)
+ * is hard to tell apart where both are named, so their forms warn.
+ */
+export function nameTaken(name: string, names: readonly string[]): boolean {
+	const key = name.trim().toLocaleLowerCase();
+	return key !== '' && names.some((n) => n.trim().toLocaleLowerCase() === key);
+}
