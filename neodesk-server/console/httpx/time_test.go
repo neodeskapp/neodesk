@@ -113,8 +113,10 @@ func TestTimeScan(t *testing.T) {
 			t.Errorf("%v scans as %v, %v; want zero", src, v, err)
 		}
 	}
+	// Text that is no time reads as unset, not as an error that fails
+	// the whole read
 	var v Time
-	if err := v.Scan("soon"); err == nil {
-		t.Error("text that is no time scans without an error")
+	if err := v.Scan("soon"); err != nil || !v.IsZero() {
+		t.Errorf("text that is no time scans as %v, %v; want zero", v, err)
 	}
 }

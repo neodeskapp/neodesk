@@ -164,15 +164,13 @@ func (t *Time) Scan(src any) error {
 	return fmt.Errorf("httpx: cannot scan %T into httpx.Time", src)
 }
 
+// scanText reads stored time text. Text that is no time, which older
+// releases stored as a client sent it, reads as unset, as store.Time and
+// StoredTime read it: one such row must not fail a whole read.
 func (t *Time) scanText(s string) error {
-	if s == "" {
-		return nil
+	if v, ok := ParseStoredTime(s); ok {
+		*t = Time{v}
 	}
-	v, ok := ParseStoredTime(s)
-	if !ok {
-		return fmt.Errorf("httpx: %q is no time", s)
-	}
-	*t = Time{v}
 	return nil
 }
 

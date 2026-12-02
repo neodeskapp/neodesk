@@ -94,3 +94,24 @@ func TestCompleteTelemetryCommandOnlyForItsDevice(t *testing.T) {
 		}
 	})
 }
+
+// A stored time that is no time reads as unset: a snapshot whose
+// collected_at holds what an old client sent still reads.
+func TestTelemetrySnapshotWithAnUnreadableTimeReads(t *testing.T) {
+	database := newTestDB(t)
+	if err := database.SaveTelemetrySnapshot(&TelemetrySnapshot{
+		DeviceID: "TEL124", Kind: "metrics", SampleID: "sample-1", Status: "ok", Payload: `{}`,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.db.Exec(`UPDATE device_telemetry_snapshots SET collected_at = 'last tuesday' WHERE device_id = 'TEL124'`); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, err := database.GetTelemetrySnapshot("TEL124", "metrics")
+	if err != nil || snapshot == nil {
+		t.Fatalf("GetTelemetrySnapshot: %v, %v", snapshot, err)
+	}
+	if !snapshot.CollectedAt.IsZero() || snapshot.ReceivedAt.IsZero() {
+		t.Errorf("collected %v, received %v; want unset and set", snapshot.CollectedAt, snapshot.ReceivedAt)
+	}
+}
