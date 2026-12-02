@@ -1343,7 +1343,7 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 	if _, err := tx.Exec(`DELETE FROM headless_devices WHERE device_id = ?`, id); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = ?`, id); err != nil {
+	if _, err := tx.Exec(`DELETE FROM resource_policies WHERE scope IN ('device', 'report') AND scope_id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -2008,6 +2008,10 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = ? AND EXISTS
 			(SELECT 1 FROM resource_policies WHERE scope = 'device' AND scope_id = ?)`, []any{newID, oldID}},
 		{`UPDATE resource_policies SET scope_id = ? WHERE scope = 'device' AND scope_id = ?`, []any{newID, oldID}},
+		// and what it last reported about them
+		{`DELETE FROM resource_policies WHERE scope = 'report' AND scope_id = ? AND EXISTS
+			(SELECT 1 FROM resource_policies WHERE scope = 'report' AND scope_id = ?)`, []any{newID, oldID}},
+		{`UPDATE resource_policies SET scope_id = ? WHERE scope = 'report' AND scope_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},

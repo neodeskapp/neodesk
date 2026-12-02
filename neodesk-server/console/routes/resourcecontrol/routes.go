@@ -1,8 +1,9 @@
 // Package resourcecontrol holds the console's routes for what a device
 // may use: USB, optical drives, monitors, disks and quotas, per device
-// and as the default of the organization, and the route devices fetch
-// their own policy from (GET /api/nd/resource-policy). The routes pass
-// their calls on to the API server.
+// and as the default of the organization, the route devices fetch their
+// own policy from (GET /api/nd/resource-policy) and the one they report
+// on it to (POST /api/nd/resource-policy/report). The routes pass their
+// calls on to the API server.
 package resourcecontrol
 
 import (
@@ -44,6 +45,7 @@ func Register(d *kit.Deps) {
 	r.Put("/api/panel/resource-control/org-policy", h.orgPolicy, config...)
 
 	r.Get("/api/nd/resource-policy", h.resourcePolicy, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
+	r.Post("/api/nd/resource-policy/report", h.report, d.RequireDeviceToken, d.RequireTokenDeviceMatch)
 }
 
 type noPolicy struct {
@@ -63,6 +65,14 @@ func (h *handlers) resourcePolicy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	goapipath.WriteJSON(w, r, http.StatusOK, resp.Data())
+}
+
+// report answers POST /api/nd/resource-policy/report: the token's device
+// says per kind whether it follows the rules it fetched, and the API
+// server keeps that (POST /api/devices/{id}/resources/report). The answer
+// is the API server's status and body.
+func (h *handlers) report(w http.ResponseWriter, r *http.Request) {
+	h.proxy(w, r, http.MethodPost, "/devices/"+goapi.EncodeURIComponent(kit.Device(r).DeviceID)+"/resources/report")
 }
 
 // proxy calls the API server and answers with its status and body; a PUT

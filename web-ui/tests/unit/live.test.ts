@@ -117,6 +117,32 @@ describe('Pause live updates (WCAG 2.2.2)', () => {
 		expect(liveUpdates.active).toBe(0);
 	});
 
+	test('Refresh while a load is still running waits for it and then loads again', async () => {
+		setLivePaused(true);
+		let finishFirst: () => void = () => {};
+		const fn = vi
+			.fn()
+			.mockImplementationOnce(() => new Promise<void>((r) => (finishFirst = r)))
+			.mockResolvedValue(undefined);
+		const stop = poll(fn, { every: 1000 });
+		try {
+			await vi.advanceTimersByTimeAsync(0);
+			expect(fn).toHaveBeenCalledTimes(1);
+			let refreshed = false;
+			const refresh = refreshNow().then(() => (refreshed = true));
+			await vi.advanceTimersByTimeAsync(0);
+			// The first load started before the click: Refresh waits for it
+			expect(fn).toHaveBeenCalledTimes(1);
+			expect(refreshed).toBe(false);
+			finishFirst();
+			await refresh;
+			expect(fn).toHaveBeenCalledTimes(2);
+		} finally {
+			finishFirst();
+			stop();
+		}
+	});
+
 	test('an essential poller keeps running, and is not one Refresh counts', async () => {
 		setLivePaused(true);
 		const fn = vi.fn().mockResolvedValue(undefined);

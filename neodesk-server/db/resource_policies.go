@@ -8,11 +8,14 @@ import "fmt"
 // "device" rows are one device's own rules (scope_id is its ID) and
 // follow an ID change and go with a hard delete; scope "default" rows
 // (scope_id "") are the server's default, which a device follows for
-// every kind it has no rule of its own for.
+// every kind it has no rule of its own for. Scope "report" rows are what
+// a device last reported about the rules it follows, one per kind
+// (scope_id is its ID); they follow the device like its own rules.
 
 const (
 	ResourceScopeDevice  = "device"
 	ResourceScopeDefault = "default"
+	ResourceScopeReport  = "report"
 )
 
 // ResourcePolicy is one kind of rule of a device or of the default.

@@ -19,8 +19,10 @@ import (
 // NeoDesk Companion applies (/api/nd/device-policy, A277) and its question
 // about an unattended caller (/api/nd/unattended/caller, A279), and the
 // same question of a device without a desktop (/api/nd/shell/caller,
-// A282), and its recording rule and recording upload
-// (/api/nd/recording-rule, /api/record). The API's
+// A282), its recording rule and recording upload
+// (/api/nd/recording-rule, /api/record), and its resource control rules
+// and the report on them (/api/nd/resource-policy and
+// /api/nd/resource-policy/report). The API's
 // listener hands exactly these requests to the console in this process,
 // before its own credential check, which knows no device tokens and
 // refused them with 401. The console checks them as on its own port: the
@@ -79,6 +81,10 @@ const (
 	// their recording rule and upload the recordings they make
 	deviceRecordingRule = "/api/nd/recording-rule"
 	deviceRecordUpload  = "/api/record"
+	// deviceResourcePolicy is where the apps read their resource control
+	// rules, and below it report whether they follow them
+	deviceResourcePolicy = "/api/nd/resource-policy"
+	deviceResourceReport = "/api/nd/resource-policy/report"
 )
 
 // deviceTicketUploadTime is how long reading a computer's new ticket or
@@ -137,7 +143,8 @@ func deviceChatRequest(r *http.Request) (chat, socket bool) {
 		return true, true
 	}
 	switch path {
-	case deviceChatFiles, deviceChatHelper, devicePolicy, deviceUnattended, deviceShellCaller, deviceRecordingRule, deviceRecordUpload:
+	case deviceChatFiles, deviceChatHelper, devicePolicy, deviceUnattended, deviceShellCaller, deviceRecordingRule, deviceRecordUpload,
+		deviceResourcePolicy, deviceResourceReport:
 		return true, false
 	}
 	if deviceTicketPath(path) {
