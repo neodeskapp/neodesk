@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "Redes permitidas limpas no servidor",
     "action_audit_retention_changed": "Retenção da auditoria alterada",
     "action_audit_verified": "Registo de auditoria verificado",
+    "action_audit_log_exported": "Registo de auditoria exportado",
     "action_login_second_factor": "Início de sessão à espera do segundo fator",
     "action_login_locked_out": "Bloqueado após inícios de sessão falhados",
     "action_report_schedule_saved": "Agendamento de relatório guardado",

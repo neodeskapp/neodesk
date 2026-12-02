@@ -2824,6 +2824,7 @@
     "action_console_allow_from_cleared": "Tilladte netværk ryddet på serveren",
     "action_audit_retention_changed": "Opbevaring af revisionsloggen ændret",
     "action_audit_verified": "Revisionsloggen tjekket",
+    "action_audit_log_exported": "Revisionsloggen eksporteret",
     "action_login_second_factor": "Login venter på andet trin",
     "action_login_locked_out": "Spærret efter mislykkede logins",
     "action_report_schedule_saved": "Rapporttidsplan gemt",

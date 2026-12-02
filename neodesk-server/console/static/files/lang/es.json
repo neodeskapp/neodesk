@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "Redes permitidas vaciadas en el servidor",
     "action_audit_retention_changed": "Retención de la auditoría cambiada",
     "action_audit_verified": "Registro de auditoría comprobado",
+    "action_audit_log_exported": "Registro de auditoría exportado",
     "action_login_second_factor": "Inicio de sesión esperando el segundo factor",
     "action_login_locked_out": "Bloqueado tras inicios de sesión fallidos",
     "action_report_schedule_saved": "Programación de informe guardada",

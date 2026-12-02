@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "Povolené sítě vymazány na serveru",
     "action_audit_retention_changed": "Doba uchování auditu změněna",
     "action_audit_verified": "Auditní protokol zkontrolován",
+    "action_audit_log_exported": "Auditní protokol exportován",
     "action_login_second_factor": "Přihlášení čeká na dvoufázové ověření",
     "action_login_locked_out": "Zablokováno po neúspěšných přihlášeních",
     "action_report_schedule_saved": "Plán reportu uložen",

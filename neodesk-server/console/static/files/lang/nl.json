@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "Toegestane netwerken gewist op de server",
     "action_audit_retention_changed": "Bewaartermijn van het auditlogboek gewijzigd",
     "action_audit_verified": "Auditlogboek gecontroleerd",
+    "action_audit_log_exported": "Auditlogboek geëxporteerd",
     "action_login_second_factor": "Aanmelding wacht op de tweede stap",
     "action_login_locked_out": "Geblokkeerd na mislukte aanmeldingen",
     "action_report_schedule_saved": "Rapportschema opgeslagen",

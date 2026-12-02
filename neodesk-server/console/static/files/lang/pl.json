@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "Wyczyszczono dozwolone sieci na serwerze",
     "action_audit_retention_changed": "Zmieniono okres przechowywania audytu",
     "action_audit_verified": "Sprawdzono dziennik audytu",
+    "action_audit_log_exported": "Wyeksportowano dziennik audytu",
     "action_login_second_factor": "Logowanie czeka na drugi składnik",
     "action_login_locked_out": "Zablokowano po nieudanych logowaniach",
     "action_report_schedule_saved": "Zapisano harmonogram raportu",

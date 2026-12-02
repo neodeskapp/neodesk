@@ -2824,6 +2824,7 @@
     "action_console_allow_from_cleared": "ล้างเครือข่ายที่อนุญาตบนเซิร์ฟเวอร์",
     "action_audit_retention_changed": "เปลี่ยนระยะเก็บบันทึกการตรวจสอบแล้ว",
     "action_audit_verified": "ตรวจสอบบันทึกการตรวจสอบแล้ว",
+    "action_audit_log_exported": "ส่งออกบันทึกการตรวจสอบแล้ว",
     "action_login_second_factor": "การลงชื่อเข้าใช้รอการยืนยันสองขั้นตอน",
     "action_login_locked_out": "ถูกล็อกหลังลงชื่อเข้าใช้ไม่สำเร็จ",
     "action_report_schedule_saved": "บันทึกกำหนดการรายงานแล้ว",

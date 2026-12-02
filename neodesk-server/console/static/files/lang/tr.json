@@ -2824,6 +2824,7 @@
     "action_console_allow_from_cleared": "İzin verilen ağlar sunucuda temizlendi",
     "action_audit_retention_changed": "Denetim saklama süresi değiştirildi",
     "action_audit_verified": "Denetim günlüğü kontrol edildi",
+    "action_audit_log_exported": "Denetim günlüğü dışa aktarıldı",
     "action_login_second_factor": "Oturum açma ikinci adımı bekliyor",
     "action_login_locked_out": "Başarısız oturum açmalardan sonra kilitlendi",
     "action_report_schedule_saved": "Rapor zamanlaması kaydedildi",

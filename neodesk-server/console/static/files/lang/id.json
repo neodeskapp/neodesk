@@ -2824,6 +2824,7 @@
     "action_console_allow_from_cleared": "Jaringan yang diizinkan dikosongkan di server",
     "action_audit_retention_changed": "Retensi audit diubah",
     "action_audit_verified": "Log audit diperiksa",
+    "action_audit_log_exported": "Log audit diekspor",
     "action_login_second_factor": "Upaya masuk menunggu langkah kedua",
     "action_login_locked_out": "Terkunci setelah gagal masuk",
     "action_report_schedule_saved": "Jadwal laporan disimpan",

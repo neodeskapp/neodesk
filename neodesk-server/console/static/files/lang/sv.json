@@ -2824,6 +2824,7 @@
     "action_console_allow_from_cleared": "Tillåtna nätverk rensade på servern",
     "action_audit_retention_changed": "Lagringstid för granskningsloggen ändrad",
     "action_audit_verified": "Granskningsloggen kontrollerad",
+    "action_audit_log_exported": "Granskningsloggen exporterad",
     "action_login_second_factor": "Inloggning väntar på andra steget",
     "action_login_locked_out": "Spärrad efter misslyckade inloggningar",
     "action_report_schedule_saved": "Rapportschema sparat",

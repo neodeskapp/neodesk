@@ -2818,6 +2818,7 @@
     "action_console_allow_from_cleared": "已在服务器上清除允许的网络",
     "action_audit_retention_changed": "审计日志保留期已更改",
     "action_audit_verified": "审计日志已检查",
+    "action_audit_log_exported": "审计日志已导出",
     "action_login_second_factor": "登录等待两步验证",
     "action_login_locked_out": "多次登录失败后被锁定",
     "action_report_schedule_saved": "报表发送计划已保存",
