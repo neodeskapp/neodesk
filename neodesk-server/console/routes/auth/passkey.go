@@ -389,7 +389,7 @@ func (h *handlers) passkeyRegister(w http.ResponseWriter, r *http.Request) {
 		h.sessionFailure(w, r, "Passkey post-auth bookkeeping error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, passkeySignedIn{signedIn: h.signedInAnswer(who, replaced, kit.Body(r)), RecoveryCodes: codes})
+	kit.JSON(w, r, http.StatusOK, passkeySignedIn{signedIn: h.signedInAnswer(r, who, replaced, kit.Body(r)), RecoveryCodes: codes})
 }
 
 // passkeyID reads the {id} of the path; 0 for one that is no id.

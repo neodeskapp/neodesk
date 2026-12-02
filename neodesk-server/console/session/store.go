@@ -57,6 +57,8 @@ func (t *table) ensureSchema(ctx context.Context) error {
 		// The account that opened the session to view the console as its
 		// user ("Sign in as"); NULL for the account's own sessions
 		{"impersonated_by", "INTEGER", "INTEGER"},
+		// Set for a session signed in with "Remember me" (Policy.For)
+		{"remembered", "INTEGER NOT NULL DEFAULT 0", "BOOLEAN NOT NULL DEFAULT FALSE"},
 	}
 	existing := map[string]bool{}
 	if !t.db.IsPostgres() {
@@ -113,8 +115,25 @@ func (t *table) sqlNow() string   { return t.db.Pick("datetime('now')", "NOW()")
 func (t *table) sqlTrue() string  { return t.db.Pick("1", "TRUE") }
 func (t *table) sqlFalse() string { return t.db.Pick("0", "FALSE") }
 
+func (t *table) sqlBool(b bool) string {
+	if b {
+		return t.sqlTrue()
+	}
+	return t.sqlFalse()
+}
+
 // sqlTime is the placeholder for an expires_at value given in milliseconds.
 func (t *table) sqlTime() string { return t.db.Pick("?", "to_timestamp(? / 1000.0)") }
+
+// sqlRemembered selects remembered as 1 or 0.
+func (t *table) sqlRemembered() string {
+	return t.db.Pick("CASE WHEN remembered = 1 THEN 1 ELSE 0 END", "CASE WHEN remembered THEN 1 ELSE 0 END")
+}
+
+// sqlIsRemembered is the condition of a row signed in with "Remember me".
+func (t *table) sqlIsRemembered() string {
+	return t.db.Pick("remembered = 1", "remembered")
+}
 
 // sqlActive selects is_active as 1 or 0.
 func (t *table) sqlActive() string {
@@ -131,6 +150,7 @@ type storedRow struct {
 	lastActivityAt int64
 	endReason      string
 	active         bool
+	remembered     bool
 }
 
 // expired says whether a row no longer carries a session, and why. The
@@ -143,6 +163,7 @@ func (t *table) expired(row storedRow, now int64) (bool, string) {
 		}
 		return true, ReasonRevoked
 	}
+	policy := t.policy.For(row.remembered)
 	created := row.createdAt
 	last := row.lastActivityAt
 	if last == 0 {
@@ -151,10 +172,10 @@ func (t *table) expired(row storedRow, now int64) (bool, string) {
 	if last == 0 {
 		last = now
 	}
-	if created != 0 && now-created > t.policy.MaxAgeMs {
+	if created != 0 && now-created > policy.MaxAgeMs {
 		return true, ReasonMaxAge
 	}
-	if last != 0 && now-last > t.policy.IdleTimeoutMs {
+	if last != 0 && now-last > policy.IdleTimeoutMs {
 		return true, ReasonIdle
 	}
 	if row.expiresAt <= now {
@@ -172,11 +193,11 @@ func (t *table) get(ctx context.Context, sid string) (text string, found bool, e
 	var row storedRow
 	var expires, created, last any
 	var reason sql.NullString
-	var active int64
+	var active, remembered int64
 	err = t.db.QueryRow(ctx,
-		`SELECT session_json, expires_at, created_at, last_activity_at, end_reason, `+t.sqlActive()+`
+		`SELECT session_json, expires_at, created_at, last_activity_at, end_reason, `+t.sqlActive()+`, `+t.sqlRemembered()+`
 		 FROM panel_sessions WHERE sid = ?`, sid,
-	).Scan(&row.json, &expires, &created, &last, &reason, &active)
+	).Scan(&row.json, &expires, &created, &last, &reason, &active, &remembered)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", false, "", "", nil
 	}
@@ -188,6 +209,7 @@ func (t *table) get(ctx context.Context, sid string) (text string, found bool, e
 	row.lastActivityAt = columnMillis(last)
 	row.endReason = reason.String
 	row.active = active == 1
+	row.remembered = remembered == 1
 
 	if past, why := t.expired(row, t.nowMs()); past {
 		if !row.active {
@@ -389,9 +411,10 @@ func (t *table) endSessions(ctx context.Context, userID int64, sids []string, ke
 // stay; the rest end with the reason "replaced" for a limit of one and
 // "limit" for more. A limit of 0 ends none. Sessions an admin opened to
 // view the console as the account (impersonated_by) don't count and stay.
-func (t *table) activate(ctx context.Context, sid string, userID int64, username string, meta Meta, at int64, limit int) ([]Device, error) {
+func (t *table) activate(ctx context.Context, sid string, userID int64, username string, meta Meta, at int64, limit int, remembered bool) ([]Device, error) {
 	now := t.nowMs()
-	expiresAt := min(at+t.policy.MaxAgeMs, now+t.policy.IdleTimeoutMs)
+	policy := t.policy.For(remembered)
+	expiresAt := min(at+policy.MaxAgeMs, now+policy.IdleTimeoutMs)
 	reason := ReasonLimit
 	if limit == 1 {
 		reason = ReasonReplaced
@@ -438,7 +461,7 @@ func (t *table) activate(ctx context.Context, sid string, userID int64, username
 			`UPDATE panel_sessions
 			 SET user_id = ?, username = ?, ip_address = ?, user_agent = ?, client_fingerprint = ?,
 			     created_at = ?, last_activity_at = ?, expires_at = `+t.sqlTime()+`,
-			     ended_at = NULL, end_reason = NULL, is_active = `+t.sqlTrue()+`, updated_at = `+t.sqlNow()+`
+			     ended_at = NULL, end_reason = NULL, is_active = `+t.sqlTrue()+`, remembered = `+t.sqlBool(remembered)+`, updated_at = `+t.sqlNow()+`
 			 WHERE sid = ?`,
 			userID, nullIfEmpty(username), nullIfEmpty(cleanIP(meta.IP)), nullIfEmpty(cleanUserAgent(meta.UserAgent)),
 			nullIfEmpty(cleanFingerprint(meta.Fingerprint)), at, at, expiresAt, sid)
@@ -462,20 +485,25 @@ const endedRowsKeptFor = 90 * 24 * time.Hour
 func (t *table) cleanup(ctx context.Context) error {
 	now := t.nowMs()
 	expired := t.db.Pick(`expires_at <= ?`, `expires_at <= NOW()`)
-	args := []any{now, now, t.policy.MaxAgeMs, ReasonMaxAge, ReasonIdle}
+	// A session signed in with "Remember me" has the lifetimes of
+	// Policy.For
+	long := t.policy.For(true)
+	maxAge := `(CASE WHEN ` + t.sqlIsRemembered() + ` THEN CAST(? AS BIGINT) ELSE CAST(? AS BIGINT) END)`
+	idle := maxAge
+	args := []any{now, now, long.MaxAgeMs, t.policy.MaxAgeMs, ReasonMaxAge, ReasonIdle}
 	if !t.db.IsPostgres() {
 		args = append(args, now)
 	}
-	args = append(args, now, t.policy.MaxAgeMs, now, t.policy.IdleTimeoutMs)
+	args = append(args, now, long.MaxAgeMs, t.policy.MaxAgeMs, now, long.IdleTimeoutMs, t.policy.IdleTimeoutMs)
 	_, err := t.db.Exec(ctx,
 		`UPDATE panel_sessions
 		 SET is_active = `+t.sqlFalse()+`, ended_at = COALESCE(ended_at, ?),
-		     end_reason = COALESCE(end_reason, CASE WHEN created_at IS NOT NULL AND ? - created_at > ? THEN ? ELSE ? END),
+		     end_reason = COALESCE(end_reason, CASE WHEN created_at IS NOT NULL AND ? - created_at > `+maxAge+` THEN ? ELSE ? END),
 		     updated_at = `+t.sqlNow()+`
 		 WHERE is_active = `+t.sqlTrue()+` AND (
 		     `+expired+`
-		     OR (created_at IS NOT NULL AND ? - created_at > ?)
-		     OR (last_activity_at IS NOT NULL AND ? - last_activity_at > ?)
+		     OR (created_at IS NOT NULL AND ? - created_at > `+maxAge+`)
+		     OR (last_activity_at IS NOT NULL AND ? - last_activity_at > `+idle+`)
 		 )`,
 		args...)
 	if err != nil {

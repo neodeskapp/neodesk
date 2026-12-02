@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
@@ -335,6 +336,45 @@ func TestLoginSignsIn(t *testing.T) {
 			t.Errorf("the new session is not signed in: %d %s", res.status, res.body)
 		}
 	})
+}
+
+// "Remember me" makes a session of 30 days: the answer, the session's
+// cookie and its row say so; without it the session is the usual one
+// (#401).
+func TestLoginRememberMe(t *testing.T) {
+	w := newWorld(t, nil, setup{})
+	w.addUser(user{name: "alice"})
+	const month = 30 * 24 * 60 * 60 * 1000
+	expires := func(res answer) time.Duration {
+		t.Helper()
+		for _, c := range (&http.Response{Header: res.header}).Cookies() {
+			if c.Name == "nd.sid" {
+				return time.Until(c.Expires)
+			}
+		}
+		t.Fatalf("no session cookie: %q", res.cookies())
+		return 0
+	}
+	a := w.agent()
+	res := a.post("/api/auth/login", `{"username":"alice","password":"`+password+`","remember":true}`)
+	want(t, "sign-in with Remember me", res, http.StatusOK,
+		`{"success":true,"user":{"username":"alice","role":"operator"},"redirect":"/","session":{"replacedPriorSessions":0,"idleTimeoutMs":2592000000,"maxAgeMs":2592000000}}`)
+	if left := expires(res); left < month*time.Millisecond-time.Hour || left > month*time.Millisecond+time.Hour {
+		t.Errorf("the cookie of a remembered session ends in %v", left)
+	}
+	if res := a.get("/api/auth/verify"); !strings.Contains(res.body, `"idleTimeoutMs":2592000000,"maxAgeMs":2592000000`) {
+		t.Errorf("verify of a remembered session: %s", res.body)
+	}
+	if got := w.int(`SELECT COUNT(*) FROM panel_sessions WHERE sid = ? AND remembered = `+w.db.Pick("1", "TRUE"), a.sessionID()); got != 1 {
+		t.Errorf("the row is not marked remembered")
+	}
+
+	b := w.agent()
+	res = b.post("/api/auth/login", `{"username":"alice","password":"`+password+`","remember":false}`)
+	want(t, "sign-in without Remember me", res, http.StatusOK, signedInAlice)
+	if left := expires(res); left > 31*time.Minute {
+		t.Errorf("the cookie of a usual session ends in %v", left)
+	}
 }
 
 func TestLoginRecordsTheClientAndTheWayBack(t *testing.T) {
