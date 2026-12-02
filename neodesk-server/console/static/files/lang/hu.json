@@ -4321,6 +4321,7 @@
     "no_rules_hint": "Még nincs riasztási szabály. Hozzon létre egy szabályt, hogy riasztást kapjon, ha egy eszköz átlép egy határt.",
     "no_alerts_hint": "Még nincs riasztás. Itt jelennek meg, amikor egy eszköz átlépi egy bekapcsolt szabály határát.",
     "no_alerts_filtered": "Nincs ilyen súlyosságú riasztás.",
+    "no_alerts_held_hidden": "A visszatartott riasztások rejtve vannak. A megjelenítésükhöz jelöld be a Visszatartott riasztások megjelenítése lehetőséget.",
     "no_commands_hint": "Még nem küldött parancsot. A Parancs küldése gombbal parancsot vagy szkriptet futtathat egy eszközön.",
     "rules_count_one": "{count} szabály",
     "rules_count_many": "{count} szabály",

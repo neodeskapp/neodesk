@@ -4321,6 +4321,7 @@
     "no_rules_hint": "Chưa có quy tắc cảnh báo. Tạo quy tắc để nhận cảnh báo khi thiết bị vượt giới hạn.",
     "no_alerts_hint": "Chưa có cảnh báo. Cảnh báo hiện ở đây khi thiết bị vượt giới hạn của một quy tắc đang bật.",
     "no_alerts_filtered": "Không có cảnh báo ở mức này.",
+    "no_alerts_held_hidden": "Cảnh báo bị giữ đang ẩn. Chọn Hiện cảnh báo bị giữ để xem.",
     "no_commands_hint": "Chưa gửi lệnh nào. Dùng Gửi lệnh để chạy lệnh hoặc script trên thiết bị.",
     "rules_count_one": "{count} quy tắc",
     "rules_count_many": "{count} quy tắc",

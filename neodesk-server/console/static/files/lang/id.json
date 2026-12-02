@@ -4321,6 +4321,7 @@
     "no_rules_hint": "Belum ada aturan peringatan. Buat aturan untuk mendapat peringatan saat perangkat melewati batas.",
     "no_alerts_hint": "Belum ada peringatan. Peringatan muncul di sini saat perangkat melewati batas aturan yang aktif.",
     "no_alerts_filtered": "Tidak ada peringatan dengan tingkat ini.",
+    "no_alerts_held_hidden": "Peringatan yang ditahan disembunyikan. Centang Tampilkan peringatan yang ditahan untuk melihatnya.",
     "no_commands_hint": "Belum ada perintah yang dikirim. Gunakan Kirim perintah untuk menjalankan perintah atau skrip di perangkat.",
     "rules_count_one": "{count} aturan",
     "rules_count_many": "{count} aturan",

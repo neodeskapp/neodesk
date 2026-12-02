@@ -4336,6 +4336,7 @@
     "no_rules_hint": "尚無警示規則。建立規則後，裝置超過上限時您會收到警示。",
     "no_alerts_hint": "尚無警示。裝置超過已啟用規則的上限時，警示會顯示在這裡。",
     "no_alerts_filtered": "沒有此嚴重程度的警示。",
+    "no_alerts_held_hidden": "暫扣的警示已隱藏。勾選「顯示暫扣的警示」即可查看。",
     "no_commands_hint": "尚未傳送任何命令。使用「傳送命令」在裝置上執行命令或指令碼。",
     "rules_count_one": "{count} 條規則",
     "rules_count_many": "{count} 條規則",

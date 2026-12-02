@@ -4340,6 +4340,7 @@
     "no_rules_hint": "Zatím žádná pravidla upozornění. Vytvořte pravidlo a dostanete upozornění, když zařízení překročí limit.",
     "no_alerts_hint": "Zatím žádná upozornění. Zobrazí se zde, když zařízení překročí limit zapnutého pravidla.",
     "no_alerts_filtered": "Žádná upozornění s touto závažností.",
+    "no_alerts_held_hidden": "Zadržená upozornění jsou skrytá. Zobrazíte je volbou Zobrazit zadržená upozornění.",
     "no_commands_hint": "Zatím nebyly odeslány žádné příkazy. Pomocí tlačítka Odeslat příkaz spustíte příkaz nebo skript na zařízení.",
     "rules_count_one": "{count} pravidlo",
     "rules_count_many": "Pravidla: {count}",

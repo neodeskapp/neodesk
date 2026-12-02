@@ -4315,6 +4315,7 @@
     "no_rules_hint": "Aún no hay reglas de alerta. Cree una regla para recibir una alerta cuando un dispositivo supere un límite.",
     "no_alerts_hint": "Aún no hay alertas. Aparecen aquí cuando un dispositivo supera el límite de una regla activada.",
     "no_alerts_filtered": "No hay alertas con esta gravedad.",
+    "no_alerts_held_hidden": "Las alertas retenidas están ocultas. Marca Mostrar alertas retenidas para verlas.",
     "no_commands_hint": "Aún no se han enviado comandos. Use Enviar comando para ejecutar un comando o script en un dispositivo.",
     "rules_count_one": "{count} regla",
     "rules_count_many": "{count} reglas",

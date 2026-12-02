@@ -4321,6 +4321,7 @@
     "no_rules_hint": "Henüz uyarı kuralı yok. Bir cihaz sınırı aştığında uyarı almak için kural oluşturun.",
     "no_alerts_hint": "Henüz uyarı yok. Bir cihaz etkin bir kuralın sınırını aştığında burada görünür.",
     "no_alerts_filtered": "Bu önem düzeyinde uyarı yok.",
+    "no_alerts_held_hidden": "Bekletilen uyarılar gizli. Görmek için Bekletilen uyarıları göster seçeneğini işaretleyin.",
     "no_commands_hint": "Henüz komut gönderilmedi. Bir cihazda komut veya betik çalıştırmak için Komut gönder'i kullanın.",
     "rules_count_one": "{count} kural",
     "rules_count_many": "{count} kural",

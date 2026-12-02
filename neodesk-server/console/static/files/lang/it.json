@@ -4315,6 +4315,7 @@
     "no_rules_hint": "Ancora nessuna regola di avviso. Crea una regola per ricevere un avviso quando un dispositivo supera un limite.",
     "no_alerts_hint": "Ancora nessun avviso. Compaiono qui quando un dispositivo supera il limite di una regola attiva.",
     "no_alerts_filtered": "Nessun avviso con questa gravità.",
+    "no_alerts_held_hidden": "Gli avvisi trattenuti sono nascosti. Seleziona Mostra avvisi trattenuti per vederli.",
     "no_commands_hint": "Nessun comando inviato. Usa Invia comando per eseguire un comando o uno script su un dispositivo.",
     "rules_count_one": "{count} regola",
     "rules_count_many": "{count} regole",

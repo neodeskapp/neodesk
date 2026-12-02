@@ -4346,6 +4346,7 @@
     "no_rules_hint": "Nu există încă reguli de alertă. Creați o regulă pentru a primi o alertă când un dispozitiv depășește o limită.",
     "no_alerts_hint": "Nu există încă alerte. Apar aici când un dispozitiv depășește limita unei reguli activate.",
     "no_alerts_filtered": "Nu există alerte cu această severitate.",
+    "no_alerts_held_hidden": "Alertele reținute sunt ascunse. Bifați Afișați alertele reținute pentru a le vedea.",
     "no_commands_hint": "Nu s-au trimis încă comenzi. Folosiți Trimite comanda pentru a rula o comandă sau un script pe un dispozitiv.",
     "rules_count_one": "{count} regulă",
     "rules_count_many": "{count} reguli",

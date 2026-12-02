@@ -4382,6 +4382,7 @@
         "no_rules_hint": "No alert rules yet. Create a rule to get an alert when a device crosses a limit.",
         "no_alerts_hint": "No alerts yet. They appear here when a device crosses the limit of an enabled rule.",
         "no_alerts_filtered": "No alerts with this severity.",
+        "no_alerts_held_hidden": "Held alerts are hidden. Check Show held alerts to list them.",
         "no_commands_hint": "No commands sent yet. Use Send command to run a command or script on a device.",
         "rules_count_one": "{count} rule",
         "rules_count_many": "{count} rules",
