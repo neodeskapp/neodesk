@@ -630,6 +630,10 @@
       },
       {
        "count": 0,
+       "name": "resource_policies"
+      },
+      {
+       "count": 0,
        "name": "role_permissions"
       },
       {
