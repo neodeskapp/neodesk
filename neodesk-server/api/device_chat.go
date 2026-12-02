@@ -19,7 +19,8 @@ import (
 // NeoDesk Companion applies (/api/nd/device-policy, A277) and its question
 // about an unattended caller (/api/nd/unattended/caller, A279), and the
 // same question of a device without a desktop (/api/nd/shell/caller,
-// A282). The API's
+// A282), and its recording rule and recording upload
+// (/api/nd/recording-rule, /api/record). The API's
 // listener hands exactly these requests to the console in this process,
 // before its own credential check, which knows no device tokens and
 // refused them with 401. The console checks them as on its own port: the
@@ -74,6 +75,10 @@ const (
 	// deviceShellCaller is where a device without a desktop asks whether
 	// the server vouches for a shell or file caller (A282)
 	deviceShellCaller = "/api/nd/shell/caller"
+	// deviceRecordingRule and deviceRecordUpload are where the apps read
+	// their recording rule and upload the recordings they make
+	deviceRecordingRule = "/api/nd/recording-rule"
+	deviceRecordUpload  = "/api/record"
 )
 
 // deviceTicketUploadTime is how long reading a computer's new ticket or
@@ -131,7 +136,11 @@ func deviceChatRequest(r *http.Request) (chat, socket bool) {
 	if rest, ok := strings.CutPrefix(path, deviceChatSocket); ok && oneSegment(rest) {
 		return true, true
 	}
-	if path == deviceChatFiles || path == deviceChatHelper || path == devicePolicy || path == deviceUnattended || path == deviceShellCaller || deviceTicketPath(path) {
+	switch path {
+	case deviceChatFiles, deviceChatHelper, devicePolicy, deviceUnattended, deviceShellCaller, deviceRecordingRule, deviceRecordUpload:
+		return true, false
+	}
+	if deviceTicketPath(path) {
 		return true, false
 	}
 	if rest, ok := strings.CutPrefix(path, deviceChatFiles+"/"); ok && oneSegment(rest) {
@@ -165,9 +174,9 @@ func (s *Server) deviceChatGate(next http.Handler) http.Handler {
 			// The listener's ReadTimeout set a deadline for reading the
 			// request; a socket lives on after it
 			_ = http.NewResponseController(w).SetReadDeadline(time.Time{})
-		} else if r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, deviceTickets) {
-			// A ticket or a reply with its files takes longer than the
-			// listener's ten seconds
+		} else if r.Method == http.MethodPost && (strings.HasPrefix(r.URL.Path, deviceTickets) || r.URL.Path == deviceRecordUpload) {
+			// A ticket or a reply with its files, or a part of a
+			// recording, takes longer than the listener's ten seconds
 			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(deviceTicketUploadTime))
 		}
 		(*h).ServeHTTP(w, r)
