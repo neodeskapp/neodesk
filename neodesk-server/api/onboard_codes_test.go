@@ -98,9 +98,7 @@ func TestOnboardCodesAreMadeWithTheirFields(t *testing.T) {
 			r.MaxUses != 3 || r.UsesLeft != 3 || r.CreatedByID != 42 || r.CreatedBy != consoleBridge.Username {
 			t.Fatalf("record %+v", r)
 		}
-		created, _ := time.Parse(time.RFC3339, r.CreatedAt)
-		expires, _ := time.Parse(time.RFC3339, r.ExpiresAt)
-		if got := expires.Sub(created); got != 7*24*time.Hour {
+		if got := r.ExpiresAt.Sub(r.CreatedAt.Time); got != 7*24*time.Hour {
 			t.Fatalf("lifetime %v", got)
 		}
 		// Only the hash is stored.
