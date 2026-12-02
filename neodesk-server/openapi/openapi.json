@@ -116511,11 +116511,11 @@
         ],
         "description": "any when not given"
        },
-       "brightness": {
+       "brightness_percent": {
         "type": "integer",
         "minimum": 0,
         "maximum": 100,
-        "description": "Percent; 0 and 100 are no limit"
+        "description": "0 and 100 are no limit"
        },
        "power_schedule": {
         "type": "string",
@@ -116549,29 +116549,29 @@
      "quotas": {
       "type": "object",
       "properties": {
-       "cpu_limit": {
+       "cpu_limit_percent": {
         "type": "integer",
         "minimum": 0,
         "maximum": 100,
-        "description": "Percent per user; 0 and 100 are no limit"
+        "description": "Per user; 0 and 100 are no limit"
        },
-       "ram_limit": {
+       "ram_limit_percent": {
         "type": "integer",
         "minimum": 0,
         "maximum": 100,
-        "description": "Percent per user; 0 and 100 are no limit"
+        "description": "Per user; 0 and 100 are no limit"
        },
-       "bandwidth_limit": {
+       "bandwidth_limit_bps": {
         "type": "integer",
         "minimum": 0,
-        "maximum": 100000,
-        "description": "Mbit/s; 0 is no limit"
+        "maximum": 100000000000,
+        "description": "Bits per second; 0 is no limit"
        },
-       "disk_quota": {
+       "disk_quota_bytes": {
         "type": "integer",
         "minimum": 0,
-        "maximum": 1048576,
-        "description": "GB per user; 0 is no limit"
+        "maximum": 1000000000000000,
+        "description": "Bytes per user, decimal (1 GB is 1,000,000,000 bytes); 0 is no limit"
        },
        "process_whitelist": {
         "type": "array",

@@ -118,24 +118,24 @@ describe('USB and drive access', () => {
 	test('a device without rules shows defaults that allow everything', () => {
 		const v = rcValuesFrom(null);
 		expect(v.usb).toEqual({ storage_policy: 'allowed', whitelist: [], audit_log: true });
-		expect(v.monitors.brightness).toBe(100);
+		expect(v.monitors.brightness_percent).toBe(100);
 		// No limit is an empty field, not a 0 the admin has to know about
 		expect(v.monitors.max_count).toBeNull();
 		expect(v.quotas).toMatchObject({
-			cpu_limit: 100,
-			ram_limit: 100,
-			bandwidth_limit: null,
-			disk_quota: null
+			cpu_limit_percent: 100,
+			ram_limit_percent: 100,
+			bandwidth_limit_mbit: null,
+			disk_quota_gb: null
 		});
 		// ...and goes back to the server as the 0 it stores for no limit
-		expect(rcBody('quotas', v)).toMatchObject({ bandwidth_limit: 0, disk_quota: 0 });
+		expect(rcBody('quotas', v)).toMatchObject({ bandwidth_limit_bps: 0, disk_quota_bytes: 0 });
 	});
 
 	test('saved rules are shown and saved back in the same shape', () => {
 		const saved = {
 			usb: { storage_policy: 'whitelist', whitelist: ['0781:5583', '046d:c52b'], audit_log: false },
 			disks: { readonly: true, hidden_partitions: ['D:', '/mnt/x'] },
-			quotas: { cpu_limit: 50, process_whitelist: ['chrome.exe'] }
+			quotas: { cpu_limit_percent: 50, process_whitelist: ['chrome.exe'] }
 		};
 		const v = rcValuesFrom(saved);
 		// One entry per row, no comma or line lists
@@ -149,28 +149,45 @@ describe('USB and drive access', () => {
 			hidden_partitions: ['D:', '/mnt/x']
 		});
 		expect(rcBody('quotas', v)).toEqual({
-			cpu_limit: 50,
-			ram_limit: 100,
-			bandwidth_limit: 0,
-			disk_quota: 0,
+			cpu_limit_percent: 50,
+			ram_limit_percent: 100,
+			bandwidth_limit_bps: 0,
+			disk_quota_bytes: 0,
 			process_whitelist: ['chrome.exe']
+		});
+	});
+
+	test('bandwidth is typed in Mbit/s and disk space in GB, and saved in bit/s and bytes', () => {
+		const v = rcValuesFrom({ quotas: { bandwidth_limit_bps: 20_000_000, disk_quota_bytes: 10_000_000_000 } });
+		expect(v.quotas.bandwidth_limit_mbit).toBe(20);
+		expect(v.quotas.disk_quota_gb).toBe(10);
+		v.quotas.bandwidth_limit_mbit = 100;
+		v.quotas.disk_quota_gb = 250;
+		expect(rcBody('quotas', v)).toMatchObject({
+			bandwidth_limit_bps: 100_000_000,
+			disk_quota_bytes: 250_000_000_000
+		});
+		// The names before the units were in them are not read
+		expect(rcValuesFrom({ quotas: { bandwidth_limit: 20, cpu_limit: 50 } }).quotas).toMatchObject({
+			bandwidth_limit_mbit: null,
+			cpu_limit_percent: 100
 		});
 	});
 
 	test('numbers: empty or negative fall back, fractions are cut', () => {
 		const v = rcValuesFrom(null);
 		v.monitors.max_count = null;
-		v.quotas.bandwidth_limit = -3;
-		v.quotas.disk_quota = 2.7;
+		v.quotas.bandwidth_limit_mbit = -3;
+		v.quotas.disk_quota_gb = 2.7;
 		expect(rcBody('monitors', v).max_count).toBe(0);
-		expect(rcBody('quotas', v)).toMatchObject({ bandwidth_limit: 0, disk_quota: 2 });
+		expect(rcBody('quotas', v)).toMatchObject({ bandwidth_limit_bps: 0, disk_quota_bytes: 2_000_000_000 });
 	});
 
 	test('only changed kinds of rules are saved', () => {
 		const loaded = rcValuesFrom(null);
 		const v = rcValuesFrom(null);
 		v.optical.policy = 'blocked';
-		v.quotas.cpu_limit = 80;
+		v.quotas.cpu_limit_percent = 80;
 		expect(changedCategories(v, loaded)).toEqual(['optical', 'quotas']);
 	});
 

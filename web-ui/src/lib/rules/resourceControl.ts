@@ -24,18 +24,19 @@ export const SAVE_LABEL: Readonly<Record<RcCategory, string>> = {
 export interface RcValues {
 	usb: { storage_policy: string; whitelist: string[]; audit_log: boolean };
 	optical: { policy: string; audit_log: boolean };
-	monitors: { max_count: number | null; resolution: string; brightness: number; power_schedule: string };
+	monitors: { max_count: number | null; resolution: string; brightness_percent: number; power_schedule: string };
 	disks: {
 		readonly: boolean;
 		encryption_required: boolean;
 		smart_monitoring: boolean;
 		hidden_partitions: string[];
 	};
+	/** The editor shows bandwidth in Mbit/s and disk space in GB; the API takes bit/s and bytes */
 	quotas: {
-		cpu_limit: number;
-		ram_limit: number;
-		bandwidth_limit: number | null;
-		disk_quota: number | null;
+		cpu_limit_percent: number;
+		ram_limit_percent: number;
+		bandwidth_limit_mbit: number | null;
+		disk_quota_gb: number | null;
 		process_whitelist: string[];
 	};
 }
@@ -51,6 +52,14 @@ const numOr = (x: unknown, d: number) => {
 };
 /** A limit where 0 or nothing means no limit: null, so the field is empty */
 const limit = (x: unknown) => numOr(x, 0) || null;
+/** The editor's units: 1 Mbit/s and 1 GB, decimal */
+const MBIT = 1_000_000;
+const GB = 1_000_000_000;
+/** A limit of the API in the editor's unit, null for no limit */
+const limitIn = (x: unknown, unit: number) => {
+	const n = limit(x);
+	return n === null ? null : n / unit;
+};
 
 export function rcValuesFrom(policy: Raw | null): RcValues {
 	const p = policy ?? {};
@@ -69,7 +78,7 @@ export function rcValuesFrom(policy: Raw | null): RcValues {
 		monitors: {
 			max_count: limit(monitors.max_count),
 			resolution: str(monitors.resolution, 'any'),
-			brightness: numOr(monitors.brightness, 100),
+			brightness_percent: numOr(monitors.brightness_percent, 100),
 			power_schedule: str(monitors.power_schedule, '')
 		},
 		disks: {
@@ -79,10 +88,10 @@ export function rcValuesFrom(policy: Raw | null): RcValues {
 			hidden_partitions: list(disks.hidden_partitions)
 		},
 		quotas: {
-			cpu_limit: numOr(quotas.cpu_limit, 100),
-			ram_limit: numOr(quotas.ram_limit, 100),
-			bandwidth_limit: limit(quotas.bandwidth_limit),
-			disk_quota: limit(quotas.disk_quota),
+			cpu_limit_percent: numOr(quotas.cpu_limit_percent, 100),
+			ram_limit_percent: numOr(quotas.ram_limit_percent, 100),
+			bandwidth_limit_mbit: limitIn(quotas.bandwidth_limit_bps, MBIT),
+			disk_quota_gb: limitIn(quotas.disk_quota_bytes, GB),
 			process_whitelist: list(quotas.process_whitelist)
 		}
 	};
@@ -110,7 +119,7 @@ export function rcBody(category: RcCategory, v: RcValues): Raw {
 			return {
 				max_count: int(v.monitors.max_count, 0),
 				resolution: v.monitors.resolution,
-				brightness: int(v.monitors.brightness, 100),
+				brightness_percent: int(v.monitors.brightness_percent, 100),
 				power_schedule: v.monitors.power_schedule.trim()
 			};
 		case 'disks':
@@ -122,10 +131,10 @@ export function rcBody(category: RcCategory, v: RcValues): Raw {
 			};
 		case 'quotas':
 			return {
-				cpu_limit: int(v.quotas.cpu_limit, 100),
-				ram_limit: int(v.quotas.ram_limit, 100),
-				bandwidth_limit: int(v.quotas.bandwidth_limit, 0),
-				disk_quota: int(v.quotas.disk_quota, 0),
+				cpu_limit_percent: int(v.quotas.cpu_limit_percent, 100),
+				ram_limit_percent: int(v.quotas.ram_limit_percent, 100),
+				bandwidth_limit_bps: int(v.quotas.bandwidth_limit_mbit, 0) * MBIT,
+				disk_quota_bytes: int(v.quotas.disk_quota_gb, 0) * GB,
 				process_whitelist: entries(v.quotas.process_whitelist)
 			};
 	}
