@@ -124,7 +124,7 @@ export async function listFleetOrgs(
 /* ── Tasks ── */
 
 export const TASK_TYPES = ['script', 'restart', 'update', 'install', 'file_deploy', 'registry'] as const;
-export const TASK_STATUSES = ['pending', 'running', 'success', 'failed'] as const;
+export const TASK_STATUSES = ['pending', 'running', 'success', 'failed', 'cancelled'] as const;
 
 export const Task = v.looseObject({
 	id: Id,
@@ -191,6 +191,16 @@ export function deleteTask(id: string) {
 
 export function retryTask(id: string) {
 	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/retry`, { method: 'POST' });
+}
+
+/** Run now: the task once on its devices, outside its schedule */
+export function runTask(id: string) {
+	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/run`, { method: 'POST' });
+}
+
+/** Cancel the task's open run: devices that haven't started it skip it */
+export function cancelTask(id: string) {
+	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/cancel`, { method: 'POST' });
 }
 
 /** A task's output text ('' when it has none yet) */

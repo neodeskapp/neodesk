@@ -122,6 +122,8 @@ func TestFleetKeepsToTheDeviceScope(t *testing.T) {
 			{"PUT", "/api/panel/fleet/tasks/2", `{"name":"x"}`},
 			{"DELETE", "/api/panel/fleet/tasks/2", ""},
 			{"POST", "/api/panel/fleet/tasks/2/retry", "{}"},
+			{"POST", "/api/panel/fleet/tasks/2/run", "{}"},
+			{"POST", "/api/panel/fleet/tasks/2/cancel", "{}"},
 		} {
 			if got := do("operator", c.method, c.path, c.body); got.Status != 404 || got.Body != `{"error":"Task not found"}` {
 				t.Errorf("%s %s as the operator: %d %s, want 404", c.method, c.path, got.Status, got.Body)
