@@ -592,9 +592,10 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 			tzName = cfg.BillingTimezone
 		}
 	}
-	loc := time.UTC
-	if l, err := time.LoadLocation(tzName); err == nil {
-		loc = l
+	loc, err := time.LoadLocation(tzName)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("invalid billing time zone %q", tzName)})
+		return
 	}
 	current := string(billing.PeriodYMAt(s.now(), loc))
 	if period == "" {

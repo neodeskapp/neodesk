@@ -50,3 +50,19 @@ func TestBillingPackagePreviewUsesTheServerClock(t *testing.T) {
 		t.Errorf("available_periods = %v, want 2025-04 first", out["available_periods"])
 	}
 }
+
+// TestBillingPackagePreviewRefusesAnInvalidZone: a billing zone that does
+// not load is an error, not a preview computed in UTC under the zone's
+// name.
+func TestBillingPackagePreviewRefusesAnInvalidZone(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	srv.SetTimeSyncService(timesync.NewService(database, timesync.Config{BillingTimezone: "Mars/Olympus_Mons"}))
+	previewPackage(t, database)
+	code, out := previewCall(t, srv, "/api/billing/packages/pkg-preview/preview?period=2025-03")
+	if code != http.StatusBadRequest {
+		t.Fatalf("preview with an invalid zone: %d %v, want 400", code, out)
+	}
+	if out["timezone"] != nil {
+		t.Errorf("the answer names the zone %v as if it applied", out["timezone"])
+	}
+}
