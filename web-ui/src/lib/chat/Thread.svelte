@@ -33,7 +33,7 @@
 	import { chat } from './client.svelte.ts';
 	import Composer from './Composer.svelte';
 	import { EMOJI_GROUPS, QUICK } from './emoji.ts';
-	import { dayKey, eventText, isMine, mayEdit, relativeDay, seen, startsRun, unreadIn } from './logic.ts';
+	import { dayKey, eventText, isMine, mayEdit, msOf, relativeDay, seen, startsRun, unreadIn } from './logic.ts';
 	import MessageBubble from './MessageBubble.svelte';
 	import type { Message } from './types.ts';
 
@@ -336,8 +336,8 @@
 			<div class="thread-inner" role="log" aria-live="off" aria-busy={!thread.loaded || loadingEarlier}>
 				{#each messages as m, i (m.id)}
 					{@const prev = messages[i - 1]}
-					{#if !prev || dayKey(prev.created_at) !== dayKey(m.created_at)}
-						<p class="thread-day"><span>{dayLabel(m.created_at)}</span></p>
+					{#if !prev || dayKey(msOf(prev.created_at)) !== dayKey(msOf(m.created_at))}
+						<p class="thread-day"><span>{dayLabel(msOf(m.created_at))}</span></p>
 					{/if}
 					<MessageBubble
 						msg={m}

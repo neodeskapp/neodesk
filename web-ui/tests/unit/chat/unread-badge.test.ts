@@ -11,7 +11,7 @@ const conv = {
 	kind: 'support',
 	state: 'open',
 	last_message_id: '1',
-	last_message_at: 0,
+	last_message_at: null,
 	last_message: null,
 	unread: 4,
 	device: {

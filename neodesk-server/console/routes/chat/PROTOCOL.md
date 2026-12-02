@@ -1,4 +1,4 @@
-# Chat protocol, version 2
+# Chat protocol, version 3
 
 The console's chat (A242) speaks JSON text frames on websockets. This file
 is everything a client needs to take part without reading the server's
@@ -6,8 +6,13 @@ code: the console's own web app, and NeoDesk Desktop's chat window
 on a computer. Sections marked "console only" can be skipped by
 NeoDesk Desktop.
 
+Version 3 replaced version 2 on 2 December 2026: its times are RFC 3339
+strings and its file sizes `size_bytes`; everything else stayed. A socket
+that asks for `v=2` is refused (see "Refused upgrades"), so a NeoDesk
+Desktop that speaks version 2 needs an update to chat with this server.
+
 Version 1 (the frames of `relay.go` and `frames.go`) stays as it was for
-sockets that don't ask for version 2. A message sent in one version
+sockets that don't ask for version 3. A message sent in one version
 reaches the sockets of the other (see "What older and other clients see").
 
 ## Contents
@@ -29,15 +34,15 @@ reaches the sockets of the other (see "What older and other clients see").
 
 | Who | Address |
 |---|---|
-| A computer's chat window | `ws(s)://<API server>/ws/chat/<device id>?v=2&token=<device token>`, or the same path at the console's address |
-| A console user (console only) | `wss://<console host>/ws/chat-operator/panel?v=2` |
+| A computer's chat window | `ws(s)://<API server>/ws/chat/<device id>?v=3&token=<device token>`, or the same path at the console's address |
+| A console user (console only) | `wss://<console host>/ws/chat-operator/panel?v=3` |
 
 A computer may use either of two addresses:
 
 - **The server's API port**, where it sends everything else (`/api/nd/...`,
   the heartbeat): its API server setting, or the API port next to the ID
   server (21121 by default). This is the address to use. The API port
-  answers only a computer's chat here: the socket of version 2 and the file
+  answers only a computer's chat here: the socket of version 3 and the file
   routes of section 8; nothing else of the console.
 - **The console's address** (`https://<console host>`), for a computer
   behind a proxy that sends it there. It answers the same.
@@ -64,17 +69,18 @@ account needs Support chat (`chat.support`) or Team chat (`chat.team`).
 |---|---|---|
 | 401 | a console socket without a signed-in session; a computer that reached an API port without chat (older servers only) | a console user: sign in again; a computer: no chat there, check again after some minutes |
 | 403 | wrong or revoked token, a token for another device, a foreign `Origin`, the id `panel` on `/ws/chat/`, an account without a chat permission | a computer: the token is refused; check again after some minutes, and at once with a new token |
-| 404 | a computer's socket on a server that has no chat of version 2 (also a server whose console is off), or without `v=2` on the API port; a console socket with `v=2` on a room other than `panel` | a computer: no chat on this server, check again after some minutes |
+| 404 | a computer's socket on a server that has no chat of version 3 (also a server whose console is off), or without `v=3` on the API port; a console socket with `v=3` on a room other than `panel` | a computer: no chat on this server, check again after some minutes |
 | 503 with `X-NeoDesk-Chat: starting` | the API port while the server starts or stops and its console isn't up yet | ask again after `Retry-After` seconds (5), with the usual backoff |
 | 503 with `X-NeoDesk-Chat: chat_off` | a computer's socket while an admin has "Chat with computers" off | no chat button; check again after `Retry-After` seconds (600) |
+| 503 with `X-NeoDesk-Chat: chat_off` and the code `update_required` | a socket that asks for `v=2`, the version before this one | a client of version 2 takes it as chat being off and asks again after `Retry-After` seconds (3600); the body says to update the app |
 | 429 | the token already has 4 chat sockets open | close old sockets; retry after 30 s |
 | 500 | the token could not be checked | retry with backoff |
 
-Without `v=2` the socket speaks version 1. Every open socket of a computer
-gets every frame of version 2; a second window doesn't push out the first.
+Without `v=3` the socket speaks version 1. Every open socket of a computer
+gets every frame of version 3; a second window doesn't push out the first.
 
 **Is there chat on this server?** An admin can turn "Chat with
-computers" off (on by default). Then a computer's socket of version 2 is
+computers" off (on by default). Then a computer's socket of version 3 is
 refused with this answer, and sockets already open are closed with code
 1008 and the reason `chat_off`:
 
@@ -91,17 +97,17 @@ The client shows no chat button and asks again after `Retry-After`
 seconds. Nothing else turns chat off for a computer: its socket doesn't
 depend on any account's permissions. What a computer can meet:
 
-- The upgrade succeeds and the first frame is `welcome` with `v: 2`: chat
+- The upgrade succeeds and the first frame is `welcome` with `v: 3`: chat
   works.
 - 503 with `chat_off`, or a close with 1008 `chat_off`: chat with
   computers is off; no chat button, ask again after some minutes.
 - The upgrade succeeds but the first frame is anything else (an older
-  server ignores `v=2` and speaks version 1, starting with `history` or
+  server ignores `v=3` and speaks version 1, starting with `history` or
   `contacts`): close the socket and treat it as no chat; check again after
   some minutes.
 - 503 with `starting`: the server is starting or stopping; ask again
   after `Retry-After` seconds (a few), not after minutes.
-- 404: no chat of version 2 on this server (or its console is off);
+- 404: no chat of version 3 on this server (or its console is off);
   check again after some minutes.
 - 401: an older server's API port, which had no chat; check again after
   some minutes.
@@ -117,7 +123,7 @@ depend on any account's permissions. What a computer can meet:
 
 **Staying reachable.** The console shows a computer as reachable for chat
 (the `device` frame's `chat_connected`, "The person sees your messages in
-NeoDesk Desktop now") only while at least one socket of version 2 of that
+NeoDesk Desktop now") only while at least one socket of version 3 of that
 computer is open. A client should hold the socket for as long as it runs,
 also while its chat window is closed, and ideally from a process that runs
 from login on (the service or the tray), so messages reach the person and
@@ -131,7 +137,9 @@ pings themselves; a client needs no frames of its own to stay connected.
 ## 2. Objects
 
 All ids are JSON strings, also where they look like numbers. Times are
-milliseconds since 1970 in UTC, as JSON numbers.
+RFC 3339 strings in UTC with milliseconds (`"2026-11-24T23:38:16.110Z"`),
+and an unset time is `null`. Sizes are bytes, in fields that end in
+`_bytes`.
 
 ### Party: who wrote, read or reacted
 
@@ -156,9 +164,9 @@ name), `system` the console itself.
   "reply_to": {"id": "405", "from_name": "reception-01", "preview": "The printer blinks orange", "deleted": false},
   "attachments": [
     {"id": "4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a", "name": "error.png", "type": "image/png",
-     "size": 48213, "width": 800, "height": 600, "url": "/api/chat/files/4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a"}
+     "size_bytes": 48213, "width": 800, "height": 600, "url": "/api/chat/files/4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a"}
   ],
-  "created_at": 1795563496110,
+  "created_at": "2026-11-24T23:38:16.110Z",
   "edited_at": null,
   "deleted": false,
   "reactions": {"👍": [{"kind": "device", "id": "900100001", "name": "reception-01"}]},
@@ -292,15 +300,15 @@ from a second viewer within 5 s is dropped.
 The first frame on every socket.
 
 ```json
-{"type": "welcome", "v": 2, "server_time": 1795563496110,
- "capabilities": ["v2", "reply", "edit", "delete", "attachments", "reactions", "read_marks", "typing", "presence", "inbox", "assign"],
+{"type": "welcome", "v": 3, "server_time": "2026-11-24T23:38:16.110Z",
+ "capabilities": ["v3", "reply", "edit", "delete", "attachments", "reactions", "read_marks", "typing", "presence", "inbox", "assign"],
  "device_id": "900100001", "name": "reception-01"}
 ```
 
 A console user gets `me` and `may` in place of `device_id` and `name`:
 
 ```json
-{"type": "welcome", "v": 2, "server_time": 1795563496110, "capabilities": ["v2", "..."],
+{"type": "welcome", "v": 3, "server_time": "2026-11-24T23:38:16.110Z", "capabilities": ["v3", "..."],
  "me": {"id": 7, "name": "Anna Weber", "username": "anna"},
  "may": {"support": true, "team": true, "assign": true, "delete_any": false}}
 ```
@@ -391,8 +399,8 @@ never send this frame.
 | Frame | Example |
 |---|---|
 | `presence` | `{"type":"presence","user_id":7,"status":"away"}` (`online`, `away`, `busy`, `offline`) |
-| `device` | `{"type":"device","device_id":"900100001","chat_connected":true}`: a chat window of version 2 opened or closed |
-| `conversation.updated` | `{"type":"conversation.updated","conversation":{"id":"900100001","kind":"support","state":"open","assignee_id":7,"assignee_name":"Anna Weber","last_message_id":"412","last_message_at":1795563496110,"waiting_since":1795563400000,"help_request_id":12}}` |
+| `device` | `{"type":"device","device_id":"900100001","chat_connected":true}`: a chat window of version 3 opened or closed |
+| `conversation.updated` | `{"type":"conversation.updated","conversation":{"id":"900100001","kind":"support","state":"open","assignee_id":7,"assignee_name":"Anna Weber","last_message_id":"412","last_message_at":"2026-11-24T23:38:16.110Z","waiting_since":"2026-11-24T23:36:40.000Z","help_request_id":12}}` |
 | `notice` | `{"type":"notice","code":"taken_over","conversation_id":"900100001","by":"Ben Kraus"}` |
 | `conversation.removed` | `{"type":"conversation.removed","conversation_id":"team:1a2b3c4d"}`: a team was deleted or the account is no longer in it; drop it |
 
@@ -430,7 +438,7 @@ frames.
 
 | What | Limit |
 |---|---|
-| One frame | 32768 bytes on a socket of version 2 (8192 on version 1); a larger one closes the socket with code 1009. A message of 4096 characters always fits |
+| One frame | 32768 bytes on a socket of version 3 (8192 on version 1); a larger one closes the socket with code 1009. A message of 4096 characters always fits |
 | Frames from a computer | 40 at once, then 4 a second; frames over that are dropped without an answer |
 | Text | 4096 characters (longer text is cut) |
 | Files per message | 10 |
@@ -474,7 +482,7 @@ Content-Type: multipart/form-data; boundary=...
 The answer:
 
 ```json
-{"success": true, "file_id": "4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a", "filename": "4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a.png", "size": 48213, "url": "/api/chat/files/4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a"}
+{"success": true, "file_id": "4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a", "filename": "4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a.png", "size_bytes": 48213, "url": "/api/chat/files/4f0c2b8e9d1a4c6b8e2f7a9c0d1e3f5a"}
 ```
 
 Then `send` with `attachments: ["<file_id>"]`. Pasted screenshots are
@@ -548,7 +556,7 @@ see lines of the system and never see the console's other conversations.
 
 ## 10. A computer's chat window, step by step
 
-1. Open `/ws/chat/<id>?v=2` with the device token. The server answers
+1. Open `/ws/chat/<id>?v=3` with the device token. The server answers
    `welcome`, then `history` (the newest 50 messages and the read marks),
    then `helper`.
 2. Show the messages as in section 9.
@@ -563,7 +571,7 @@ see lines of the system and never see the console's other conversations.
 ## 11. What older and other clients see
 
 - **Console pages and agents of version 1** (`/ws/chat-operator/<id>`,
-  `/ws/chat/<id>` without `v=2`) get messages of version 2 as frames of
+  `/ws/chat/<id>` without `v=3`) get messages of version 3 as frames of
   version 1 (`{"type":"message","from":"operator","from_name":...,"text":...}`),
   text only; files arrive as their name. Replies, edits, deletions and
   reactions don't reach them.

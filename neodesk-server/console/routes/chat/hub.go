@@ -24,16 +24,18 @@ const (
 	permAssign  = "chat.assign"
 )
 
-// Version2 is the protocol version of the hub's sockets.
-const Version2 = 2
+// Version3 is the protocol version of the hub's sockets. Version 2 had
+// its times in milliseconds and file sizes as size; its sockets are
+// refused (refuseOldVersion).
+const Version3 = 3
 
-// MaxFrameBytesV2 is the largest frame a socket of version 2 takes: a
+// MaxFrameBytesV3 is the largest frame a socket of version 3 takes: a
 // message of chatstore.MaxText characters fits whatever the characters
 // are (at most six bytes each in JSON). Version 1 keeps MaxTextBytes.
-const MaxFrameBytesV2 = 32 << 10
+const MaxFrameBytesV3 = 32 << 10
 
-// capabilities2 are what the welcome of version 2 says the server can do.
-var capabilities2 = []string{"v2", "reply", "edit", "delete", "attachments", "reactions", "read_marks", "typing", "presence", "inbox", "assign"}
+// capabilities3 are what the welcome of version 3 says the server can do.
+var capabilities3 = []string{"v3", "reply", "edit", "delete", "attachments", "reactions", "read_marks", "typing", "presence", "inbox", "assign"}
 
 // HubOptions configure the hub.
 type HubOptions struct {
@@ -150,14 +152,14 @@ func (h *Hub) serveOperator(u *ws.Upgrade, user *session.User) {
 	m.team = h.holds(ctx, user.Role, permTeam)
 	m.assign = h.holds(ctx, user.Role, permAssign)
 	m.admin = h.opts.IsAdmin(user.Role)
-	conn, ok := u.Accept(ws.AcceptOptions{MaxPayload: MaxFrameBytesV2})
+	conn, ok := u.Accept(ws.AcceptOptions{MaxPayload: MaxFrameBytesV3})
 	if !ok {
 		return
 	}
 	defer conn.Wait()
 	m.conn = conn
 	conn.SendText(frame("welcome", map[string]any{
-		"v": Version2, "capabilities": capabilities2, "server_time": time.Now().UnixMilli(),
+		"v": Version3, "capabilities": capabilities3, "server_time": wireTime(time.Now().UnixMilli()),
 		"me":  map[string]any{"id": user.ID, "name": m.name, "username": user.Username},
 		"may": map[string]bool{"support": m.support, "team": m.team, "assign": m.assign, "delete_any": m.admin},
 	}))
@@ -169,7 +171,7 @@ func (h *Hub) serveOperator(u *ws.Upgrade, user *session.User) {
 // serveDevice runs a device's socket of version 2 once the relay has
 // checked its token.
 func (h *Hub) serveDevice(u *ws.Upgrade, device, name, token string) {
-	conn, ok := u.Accept(ws.AcceptOptions{MaxPayload: MaxFrameBytesV2})
+	conn, ok := u.Accept(ws.AcceptOptions{MaxPayload: MaxFrameBytesV3})
 	if !ok {
 		return
 	}
@@ -177,7 +179,7 @@ func (h *Hub) serveDevice(u *ws.Upgrade, device, name, token string) {
 	m := &member{conn: conn, device: device, name: name, token: token}
 	ctx := conn.Context()
 	conn.SendText(frame("welcome", map[string]any{
-		"v": Version2, "capabilities": capabilities2, "server_time": time.Now().UnixMilli(),
+		"v": Version3, "capabilities": capabilities3, "server_time": wireTime(time.Now().UnixMilli()),
 		"device_id": device, "name": name,
 	}))
 	h.join(m)
@@ -414,26 +416,26 @@ func (h *Hub) ConversationChanged(ctx context.Context, c chatstore.Conversation,
 
 // wireConversation is a conversation's state on the wire.
 type wireConversation struct {
-	ID           string `json:"id"`
-	Kind         string `json:"kind"`
-	State        string `json:"state"`
-	Title        string `json:"title,omitempty"`
-	AssigneeID   int64  `json:"assignee_id,omitempty"`
-	AssigneeName string `json:"assignee_name,omitempty"`
-	LastMessage  string `json:"last_message_id"`
-	LastAt       int64  `json:"last_message_at"`
-	WaitingSince int64  `json:"waiting_since,omitempty"`
-	ClosedAt     int64  `json:"closed_at,omitempty"`
-	ClosedBy     string `json:"closed_by,omitempty"`
-	CloseNote    string `json:"close_note,omitempty"`
-	HelpRequest  int64  `json:"help_request_id,omitempty"`
-	Ticket       int64  `json:"ticket_id,omitempty"`
+	ID           string  `json:"id"`
+	Kind         string  `json:"kind"`
+	State        string  `json:"state"`
+	Title        string  `json:"title,omitempty"`
+	AssigneeID   int64   `json:"assignee_id,omitempty"`
+	AssigneeName string  `json:"assignee_name,omitempty"`
+	LastMessage  string  `json:"last_message_id"`
+	LastAt       *string `json:"last_message_at"`
+	WaitingSince string  `json:"waiting_since,omitempty"`
+	ClosedAt     string  `json:"closed_at,omitempty"`
+	ClosedBy     string  `json:"closed_by,omitempty"`
+	CloseNote    string  `json:"close_note,omitempty"`
+	HelpRequest  int64   `json:"help_request_id,omitempty"`
+	Ticket       int64   `json:"ticket_id,omitempty"`
 }
 
 func conversationOut(c chatstore.Conversation, assignee string) wireConversation {
 	return wireConversation{ID: c.ID, Kind: c.Kind, State: c.State, Title: c.Title, AssigneeID: c.AssigneeID, AssigneeName: assignee,
-		LastMessage: strconv.FormatInt(c.LastMessageID, 10), LastAt: c.LastMessageMs, WaitingSince: c.WaitingSinceMs,
-		ClosedAt: c.ClosedMs, ClosedBy: c.ClosedBy, CloseNote: c.CloseNote, HelpRequest: c.HelpRequestID, Ticket: c.TicketID}
+		LastMessage: strconv.FormatInt(c.LastMessageID, 10), LastAt: wireTimeOrNull(c.LastMessageMs), WaitingSince: wireTimeOrEmpty(c.WaitingSinceMs),
+		ClosedAt: wireTimeOrEmpty(c.ClosedMs), ClosedBy: c.ClosedBy, CloseNote: c.CloseNote, HelpRequest: c.HelpRequestID, Ticket: c.TicketID}
 }
 
 // sendHelper tells a device who helps its person: the assignee's name,
@@ -491,11 +493,29 @@ func (h *Hub) sendHistory(ctx context.Context, m *member, conv string, before in
 		"reads": reads, "more": more, "before": strconv.FormatInt(before, 10)}))
 }
 
-// wantsV2 reports whether an upgrade asks for version 2 (v=2 in the
+// wantsV3 reports whether an upgrade asks for version 3 (v=3 in the
 // query).
+func wantsV3(u *ws.Upgrade) bool {
+	v, _ := u.SearchParam("v")
+	return strings.TrimSpace(v) == "3"
+}
+
+// wantsV2 reports whether an upgrade asks for version 2, which this
+// server no longer speaks.
 func wantsV2(u *ws.Upgrade) bool {
 	v, _ := u.SearchParam("v")
 	return strings.TrimSpace(v) == "2"
+}
+
+// refuseOldVersion answers an upgrade of version 2: 503 with chat_off in
+// X-NeoDesk-Chat and Retry-After, which a client of version 2 takes as
+// chat being off for an hour (it logs the refusal), and a body that says
+// to update the app. A close frame after the upgrade would be neither
+// shown nor logged by those clients, and they would come back every 30 s.
+func refuseOldVersion(u *ws.Upgrade) {
+	body := `{"success":false,"error":"Update the app: this server speaks chat version 3","code":"update_required"}`
+	u.RefuseRaw("HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Type: application/json\r\n" +
+		"Content-Length: " + strconv.Itoa(len(body)) + "\r\nRetry-After: 3600\r\nX-NeoDesk-Chat: chat_off\r\n\r\n" + body)
 }
 
 // refuseNoHub refuses an upgrade of version 2 on a relay without a hub.

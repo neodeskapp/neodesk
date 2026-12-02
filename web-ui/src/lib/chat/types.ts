@@ -1,6 +1,7 @@
 /**
- * The chat of version 2 (A242) as the server sends it: messages, people,
- * computers and conversations. The socket is /ws/chat-operator/panel?v=2,
+ * The chat of version 3 as the server sends it: messages, people,
+ * computers and conversations. Times are RFC 3339 in UTC with
+ * milliseconds, sizes in bytes. The socket is /ws/chat-operator/panel?v=3,
  * the HTTP routes are under /api/chat (lib/chat/api.ts);
  * neodesk-server/console/routes/chat/PROTOCOL.md describes both.
  */
@@ -19,7 +20,7 @@ export interface Attachment {
 	id: string;
 	name: string;
 	type: string;
-	size: number;
+	size_bytes: number;
 	width?: number;
 	height?: number;
 	url: string;
@@ -47,9 +48,8 @@ export interface Message {
 	text: string;
 	reply_to: ReplyQuote | null;
 	attachments: Attachment[];
-	/** ms */
-	created_at: number;
-	edited_at: number | null;
+	created_at: string;
+	edited_at: string | null;
 	deleted: boolean;
 	reactions: Record<string, Party[]>;
 	client_id?: string;
@@ -73,9 +73,9 @@ export interface Conversation {
 	assignee_id?: number;
 	assignee_name?: string;
 	last_message_id: string;
-	last_message_at: number;
-	waiting_since?: number;
-	closed_at?: number;
+	last_message_at: string | null;
+	waiting_since?: string;
+	closed_at?: string;
 	closed_by?: string;
 	close_note?: string;
 	help_request_id?: number;
@@ -110,7 +110,7 @@ export interface LastMessage {
 	text: string;
 	from_kind: PartyKind;
 	from_name: string;
-	at: number;
+	at: string;
 	deleted?: boolean;
 	files?: number;
 	/** A line of the system, as JSON */

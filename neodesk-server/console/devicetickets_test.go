@@ -89,11 +89,11 @@ func TestComputersTicketsOnTheAPIPort(t *testing.T) {
 		t.Errorf("the other computer on the API port: %d %s", status, body)
 	}
 
-	mine, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil)
+	mine, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil)
 	if mine == nil {
 		t.Fatalf("the computer's socket: %d", status)
 	}
-	other, status := dialChat(t, apiAddr, "/ws/chat/"+otherDevice+"?v=2&token="+otherDeviceToken, nil)
+	other, status := dialChat(t, apiAddr, "/ws/chat/"+otherDevice+"?v=3&token="+otherDeviceToken, nil)
 	if other == nil {
 		t.Fatalf("the other computer's socket: %d", status)
 	}
@@ -159,7 +159,7 @@ func TestAComputerGetsNoOtherComputersChat(t *testing.T) {
 	apiAddr := strings.TrimPrefix(front.URL, "http://")
 	consoleAddr := strings.TrimPrefix(w.front.URL, "http://")
 
-	mine, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil)
+	mine, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil)
 	if mine == nil {
 		t.Fatalf("the computer's socket: %d", status)
 	}
@@ -172,14 +172,14 @@ func TestAComputerGetsNoOtherComputersChat(t *testing.T) {
 
 	// The other computer's token on this computer's socket path
 	for _, addr := range []string{apiAddr, consoleAddr} {
-		if c, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=2&token="+otherDeviceToken, nil); c != nil || status != http.StatusForbidden {
+		if c, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=3&token="+otherDeviceToken, nil); c != nil || status != http.StatusForbidden {
 			t.Errorf("the other token on %s: %d, want 403", addr, status)
 		}
-		if c, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=2", http.Header{"Authorization": {"Bearer " + otherDeviceToken}}); c != nil || status != http.StatusForbidden {
+		if c, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=3", http.Header{"Authorization": {"Bearer " + otherDeviceToken}}); c != nil || status != http.StatusForbidden {
 			t.Errorf("the other token as a bearer on %s: %d, want 403", addr, status)
 		}
 	}
-	other, status := dialChat(t, apiAddr, "/ws/chat/"+otherDevice+"?v=2&token="+otherDeviceToken, nil)
+	other, status := dialChat(t, apiAddr, "/ws/chat/"+otherDevice+"?v=3&token="+otherDeviceToken, nil)
 	if other == nil {
 		t.Fatalf("the other computer's socket: %d", status)
 	}
@@ -188,7 +188,7 @@ func TestAComputerGetsNoOtherComputersChat(t *testing.T) {
 	}
 	// An operator's answer to the first computer
 	admin := w.agent().signIn("admin")
-	inbox, status := dialChat(t, consoleAddr, "/ws/chat-operator/panel?v=2", http.Header{"Cookie": {admin.cookieHeader()}, "Origin": {"http://" + consoleAddr}})
+	inbox, status := dialChat(t, consoleAddr, "/ws/chat-operator/panel?v=3", http.Header{"Cookie": {admin.cookieHeader()}, "Origin": {"http://" + consoleAddr}})
 	if inbox == nil {
 		t.Fatalf("the console's socket: %d", status)
 	}

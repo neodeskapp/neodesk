@@ -82,7 +82,7 @@ function conversation(over: Partial<Conversation> = {}): Conversation {
 		kind: 'support',
 		state: 'open',
 		last_message_id: '0',
-		last_message_at: 0,
+		last_message_at: null,
 		...over
 	} as Conversation;
 }

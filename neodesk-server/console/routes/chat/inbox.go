@@ -201,7 +201,7 @@ type wireLast struct {
 	Text     string `json:"text"`
 	FromKind string `json:"from_kind"`
 	FromName string `json:"from_name"`
-	At       int64  `json:"at"`
+	At       string `json:"at"`
 	Deleted  bool   `json:"deleted,omitempty"`
 	Files    int    `json:"files,omitempty"`
 	Event    string `json:"event,omitempty"`
@@ -223,7 +223,7 @@ func (h *inboxRoutes) last(ctx context.Context, c chatstore.Conversation) *wireL
 	if err != nil {
 		return nil
 	}
-	out := &wireLast{Text: cutChars(m.Text, 160), FromKind: m.From.Kind, FromName: m.From.Name, At: m.CreatedMs,
+	out := &wireLast{Text: cutChars(m.Text, 160), FromKind: m.From.Kind, FromName: m.From.Name, At: wireTime(m.CreatedMs),
 		Deleted: m.Deleted(), Files: len(m.Attachments)}
 	if m.From.Kind == chatstore.KindSystem {
 		out.Text, out.Event = "", m.Text

@@ -103,15 +103,15 @@ func TestComputersChatOnTheAPIPort(t *testing.T) {
 	consoleAddr := strings.TrimPrefix(w.front.URL, "http://")
 
 	admin := w.agent().signIn("admin")
-	inbox, status := dialChat(t, consoleAddr, "/ws/chat-operator/panel?v=2", http.Header{"Cookie": {admin.cookieHeader()}, "Origin": {"http://" + consoleAddr}})
+	inbox, status := dialChat(t, consoleAddr, "/ws/chat-operator/panel?v=3", http.Header{"Cookie": {admin.cookieHeader()}, "Origin": {"http://" + consoleAddr}})
 	if inbox == nil {
 		t.Fatalf("the console's socket: %d", status)
 	}
-	computer, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil)
+	computer, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil)
 	if computer == nil {
 		t.Fatalf("the computer's socket on the API port: %d, want 101", status)
 	}
-	if !waitText(computer, `"type":"welcome"`, `"v":2`) {
+	if !waitText(computer, `"type":"welcome"`, `"v":3`) {
 		t.Fatalf("no welcome: %v", computer.Frames())
 	}
 	if err := computer.Text(`{"type":"send","text":"my printer stopped","client_id":"c1"}`); err != nil {
@@ -128,7 +128,7 @@ func TestComputersChatOnTheAPIPort(t *testing.T) {
 	}
 
 	// The bearer header works as on the console port
-	if c, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=2", http.Header{"Authorization": {"Bearer " + chatDeviceToken}}); c == nil {
+	if c, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=3", http.Header{"Authorization": {"Bearer " + chatDeviceToken}}); c == nil {
 		t.Errorf("the bearer header: %d", status)
 	}
 	// A wrong token, a token of another kind and none are refused alike
@@ -137,7 +137,7 @@ func TestComputersChatOnTheAPIPort(t *testing.T) {
 		"a wrong token":    {"Authorization": {"Bearer device-token-that-is-wrong"}},
 		"an account token": {"Authorization": {"Bearer adm_0123456789abcdef0123456789abcdef"}},
 	} {
-		if _, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=2", h); status != http.StatusForbidden {
+		if _, status := dialChat(t, apiAddr, "/ws/chat/"+chatDevice+"?v=3", h); status != http.StatusForbidden {
 			t.Errorf("%s: %d, want 403", name, status)
 		}
 	}
@@ -150,7 +150,7 @@ func TestComputersChatOffOnTheAPIPort(t *testing.T) {
 	if err := w.s.Deps().Chat.SetSetting(context.Background(), "computers", "0"); err != nil {
 		t.Fatal(err)
 	}
-	_, res, _ := wstest.Dial(strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil)
+	_, res, _ := wstest.Dial(strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil)
 	if res == nil || res.StatusCode != http.StatusServiceUnavailable || res.Header.Get("X-NeoDesk-Chat") != "chat_off" {
 		status := 0
 		if res != nil {
@@ -235,7 +235,7 @@ func TestOnlyTheComputersChatOnTheAPIPort(t *testing.T) {
 		}
 	}
 	addr := strings.TrimPrefix(front.URL, "http://")
-	if _, status := dialChat(t, addr, "/ws/chat-operator/panel?v=2", nil); status != http.StatusUnauthorized {
+	if _, status := dialChat(t, addr, "/ws/chat-operator/panel?v=3", nil); status != http.StatusUnauthorized {
 		t.Errorf("the console's socket on the API port: %d, want 401", status)
 	}
 	if _, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?token="+chatDeviceToken, nil); status != http.StatusNotFound {
@@ -243,13 +243,13 @@ func TestOnlyTheComputersChatOnTheAPIPort(t *testing.T) {
 	}
 	// While the console stops the computer asks again soon (L536)
 	apiSrv.SetDeviceChat(nil)
-	if _, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil); status != http.StatusServiceUnavailable {
+	if _, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil); status != http.StatusServiceUnavailable {
 		t.Errorf("while the console stops: %d, want 503", status)
 	}
 	// Without a console (CONSOLE_PORT=0, or a console that did not start)
 	// the computer learns that this server has no chat
 	apiSrv.NoDeviceChat()
-	if _, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil); status != http.StatusNotFound {
+	if _, status := dialChat(t, addr, "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil); status != http.StatusNotFound {
 		t.Errorf("without a console: %d, want 404", status)
 	}
 }
@@ -308,7 +308,7 @@ func TestComputersSeeTheirHelpersPicture(t *testing.T) {
 		}
 	}
 
-	computer, status := dialChat(t, strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=2&token="+chatDeviceToken, nil)
+	computer, status := dialChat(t, strings.TrimPrefix(front.URL, "http://"), "/ws/chat/"+chatDevice+"?v=3&token="+chatDeviceToken, nil)
 	if computer == nil {
 		t.Fatalf("the computer's socket: %d", status)
 	}

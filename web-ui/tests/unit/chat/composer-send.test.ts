@@ -19,7 +19,7 @@ const mine: Message = {
 	text: 'Old text',
 	reply_to: null,
 	attachments: [],
-	created_at: Date.UTC(2026, 10, 26, 9, 0),
+	created_at: new Date(Date.UTC(2026, 10, 26, 9, 0)).toISOString(),
 	edited_at: null,
 	deleted: false,
 	reactions: {}

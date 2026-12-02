@@ -14,6 +14,7 @@ import {
 	linkParts,
 	snippet,
 	mayEdit,
+	msOf,
 	pendingMessage,
 	seen,
 	startsRun,
@@ -30,6 +31,9 @@ const anna: Party = { kind: 'user', id: '5', name: 'Anna' };
 const ben: Party = { kind: 'user', id: '6', name: 'Ben' };
 const dev: Party = { kind: 'device', id: 'dev1', name: 'reception-01' };
 
+/** The tests' times count from noon UTC of a day, as the server writes them */
+const T0 = Date.UTC(2026, 10, 26, 12);
+
 function msg(id: string, from: Party, text = id, at = Number(id) * 1000): Message {
 	return {
 		id,
@@ -38,7 +42,7 @@ function msg(id: string, from: Party, text = id, at = Number(id) * 1000): Messag
 		text,
 		reply_to: null,
 		attachments: [],
-		created_at: at,
+		created_at: new Date(T0 + at).toISOString(),
 		edited_at: null,
 		deleted: false,
 		reactions: {}
@@ -55,6 +59,14 @@ const t = (key: string, vars?: Record<string, string | number>) =>
 			: ''
 	}`;
 
+describe('times of version 3', () => {
+	test('RFC 3339 times read as milliseconds, nothing as 0', () => {
+		expect(msOf('2026-11-26T12:00:01.250Z')).toBe(T0 + 1250);
+		expect(msOf(null)).toBe(0);
+		expect(msOf(undefined)).toBe(0);
+	});
+});
+
 describe('a thread as frames arrive', () => {
 	test('messages are kept in stored order, a changed one replaces its old copy', () => {
 		let th = emptyThread();
@@ -62,7 +74,7 @@ describe('a thread as frames arrive', () => {
 		th = withMessage(th, msg('1', dev));
 		th = withMessage(th, msg('2', anna));
 		expect(th.messages.map((m) => m.id)).toEqual(['1', '2', '3']);
-		th = withMessage(th, { ...msg('2', anna), text: 'edited', edited_at: 9 });
+		th = withMessage(th, { ...msg('2', anna), text: 'edited', edited_at: new Date(T0 + 9).toISOString() });
 		expect(th.messages.map((m) => m.text)).toEqual(['1', 'edited', '3']);
 	});
 
@@ -149,10 +161,10 @@ describe('who and when', () => {
 
 	test('my message is editable for 24 hours', () => {
 		const m = msg('1', anna, 'x', 0);
-		expect(mayEdit(m, { id: 5 }, EDIT_WINDOW - 1)).toBe(true);
-		expect(mayEdit(m, { id: 5 }, EDIT_WINDOW + 1)).toBe(false);
-		expect(mayEdit(m, { id: 6 }, 1)).toBe(false);
-		expect(mayEdit({ ...m, deleted: true }, { id: 5 }, 1)).toBe(false);
+		expect(mayEdit(m, { id: 5 }, T0 + EDIT_WINDOW - 1)).toBe(true);
+		expect(mayEdit(m, { id: 5 }, T0 + EDIT_WINDOW + 1)).toBe(false);
+		expect(mayEdit(m, { id: 6 }, T0 + 1)).toBe(false);
+		expect(mayEdit({ ...m, deleted: true }, { id: 5 }, T0 + 1)).toBe(false);
 	});
 });
 
