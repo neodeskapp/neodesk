@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=7d891190efca55f9"
+      "stringsUrl": "/api/console/strings/de?v=e5d0487e2f3f0208"
      },
      "nav": [
       {
@@ -873,6 +873,7 @@
       "chat.team",
       "cdap.view"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,
@@ -1483,7 +1484,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=7d891190efca55f9"
+      "stringsUrl": "/api/console/strings/de?v=e5d0487e2f3f0208"
      },
      "nav": [
       {
@@ -1857,6 +1858,7 @@
       "mesh.power",
       "device.fields_edit"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,
@@ -2467,7 +2469,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=7d891190efca55f9"
+      "stringsUrl": "/api/console/strings/de?v=e5d0487e2f3f0208"
      },
      "nav": [
       {
@@ -2928,6 +2930,7 @@
       "device.fields_restricted",
       "audit.verify"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,
@@ -3538,7 +3541,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=7d891190efca55f9"
+      "stringsUrl": "/api/console/strings/de?v=e5d0487e2f3f0208"
      },
      "nav": [
       {
@@ -4228,6 +4231,7 @@
       "device.fields_restricted",
       "audit.verify"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,

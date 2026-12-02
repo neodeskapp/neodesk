@@ -110,10 +110,10 @@
     "json": {
      "dockerMode": true,
      "settings": {
-      "billing_timezone": "UTC",
       "max_skew_ms": 2000,
       "ntp_servers": "pool.ntp.org",
       "require_synced_clock": false,
+      "server_timezone": "UTC",
       "trust_os_ntp": true
      },
      "success": true
