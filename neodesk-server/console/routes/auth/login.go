@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session/cookie"
@@ -144,7 +145,20 @@ func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (s
 		sess.Set("userId", who.ID)
 	}
 	sess.Set("user", sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage})
+	h.keepBrowserLanguage(r, who.id)
 	return est, nil
+}
+
+// keepBrowserLanguage notes the language the browser asks for at a
+// sign-in: the account's mails are written in it until the person picks a
+// language (people.MailLanguage). A failure is logged; the sign-in goes on.
+func (h *handlers) keepBrowserLanguage(r *http.Request, userID int64) {
+	if h.d.I18n == nil || h.d.I18n.Bundle == nil || h.d.Store == nil {
+		return
+	}
+	if err := people.SetBrowserLanguage(r.Context(), h.d.Store, userID, h.d.I18n.Bundle.BrowserLanguage(r)); err != nil {
+		h.log.Warn("Browser language:", err)
+	}
 }
 
 // auditEnded writes the audit entries of the sessions a sign-in ended:
@@ -203,8 +217,8 @@ type signedInPolicy struct {
 	MaxAgeMs              int64 `json:"maxAgeMs"`
 }
 
-func (h *handlers) signedInAnswer(who account, replaced int, body middleware.JSONObject) signedIn {
-	policy := h.sessions.Policy()
+func (h *handlers) signedInAnswer(r *http.Request, who account, replaced int, body middleware.JSONObject) signedIn {
+	policy := kit.Session(r).Policy()
 	return signedIn{
 		Success:  true,
 		User:     signedInUser{Username: who.Username, Role: who.Role},
@@ -221,7 +235,9 @@ func (h *handlers) sessionFailure(w http.ResponseWriter, r *http.Request, what s
 }
 
 // login answers POST /api/auth/login with the body {username, password,
-// return?, clientFingerprint? or fingerprint?}.
+// remember?, return?, clientFingerprint? or fingerprint?}. remember is
+// "Remember me": the session lasts the policy's RememberMs
+// (session.Policy.For) and its cookie outlives the browser.
 //
 // A user name that is not text is refused as a missing one (400). Before
 // the password is looked at, a lockout of the account and too many failed
@@ -231,6 +247,8 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	username, password := body.Get("username"), body.Get("password")
 	meta := h.clientMeta(r, body)
+	// "Remember me" lasts through the steps after the password
+	meta.Remember = body.Get("remember").Truthy()
 
 	name, nameIsText := username.Str()
 	if !nameIsText || !username.Truthy() || !password.Truthy() || tooLong(username) || tooLong(password) {
@@ -393,7 +411,7 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		h.sessionFailure(w, r, "Session establish error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(who, replaced, body))
+	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(r, who, replaced, body))
 }
 
 type secondFactorDue struct {
@@ -703,7 +721,7 @@ func (h *handlers) finishSecondFactor(w http.ResponseWriter, r *http.Request, wh
 		h.sessionFailure(w, r, "TOTP post-auth bookkeeping error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(who, replaced, body))
+	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(r, who, replaced, body))
 }
 
 // pendingInTime reports whether the password step of the waiting sign-in

@@ -39,6 +39,11 @@ func init() {
 	if err != nil {
 		panic(err)
 	}
+	// The uploads take a picture only as the type its bytes are (#397):
+	// a JPEG, a GIF and a WebP of a few bytes each.
+	jpeg := []byte("\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9")
+	gif := []byte("GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;")
+	webp := []byte("RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00\x2f\x00\x00\x00\x10\x07\x10\x11\x11\x88\x88\xfe\x07\x00")
 	svg := []byte(`<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script><rect width="4" height="4"/></svg>`)
 	// Two small fonts with the glyph "A", a TrueType one and the same as
 	// WOFF2, as the recorder of console/branding built them byte by byte
@@ -210,9 +215,11 @@ func init() {
 		// Logo uploads
 		contract.Case{Name: "upload-logo", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "logo.png", "image/png", png)}, Roles: editors},
 		contract.Case{Name: "upload-logo-svg", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "mark.SVG", "image/svg+xml", svg)}, Roles: admin},
-		contract.Case{Name: "upload-logo-no-extension", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "logo", "image/webp", png)}, Roles: admin},
-		contract.Case{Name: "upload-logo-type-with-parameter", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "a.gif", "image/gif; charset=x", png)}, Roles: admin},
+		contract.Case{Name: "upload-logo-no-extension", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "logo", "image/webp", webp)}, Roles: admin},
+		contract.Case{Name: "upload-logo-type-with-parameter", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "a.gif", "image/gif; charset=x", gif)}, Roles: admin},
 		contract.Case{Name: "upload-logo-wrong-type", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "page.png", "text/html", png)}, Roles: admin},
+		contract.Case{Name: "upload-logo-text-as-png", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "notes.png", "image/png", []byte("only text, no picture\n"))}, Roles: admin},
+		contract.Case{Name: "upload-logo-png-as-svg", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "mark.svg", "image/svg+xml", png)}, Roles: admin},
 		contract.Case{Name: "upload-logo-no-file", Method: "POST", Path: logo, Multipart: []contract.Part{field("note", "no file")}, Roles: admin},
 		contract.Case{Name: "upload-logo-other-field", Method: "POST", Path: logo, Multipart: []contract.Part{file("picture", "logo.png", "image/png", png)}, Roles: admin},
 		contract.Case{
@@ -220,7 +227,7 @@ func init() {
 			Multipart: []contract.Part{file("logo", "one.png", "image/png", png), file("logo", "two.png", "image/png", png)},
 		},
 		contract.Case{Name: "upload-logo-dots", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "..", "image/png", png)}, Roles: admin},
-		contract.Case{Name: "upload-logo-exact-size", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "exact.png", "image/png", bytes.Repeat([]byte("a"), 2<<20))}, Roles: admin},
+		contract.Case{Name: "upload-logo-exact-size", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "exact.png", "image/png", append(png[:8:8], bytes.Repeat([]byte("a"), 2<<20-8)...))}, Roles: admin},
 		contract.Case{Name: "upload-logo-too-large", Method: "POST", Path: logo, Multipart: []contract.Part{file("logo", "over.png", "image/png", bytes.Repeat([]byte("a"), 2<<20+1))}, Roles: admin},
 		contract.Case{Name: "upload-logo-json", Method: "POST", Path: logo, Body: map[string]any{}, Roles: admin},
 
@@ -231,7 +238,7 @@ func init() {
 		},
 		contract.Case{
 			Name: "upload-background-target-after-file", Method: "POST", Path: wall, Roles: admin,
-			Multipart: []contract.Part{file("background", "wall.jpeg", "image/jpeg", png), field("target", " loginBgImageUrl ")},
+			Multipart: []contract.Part{file("background", "wall.jpeg", "image/jpeg", jpeg), field("target", " loginBgImageUrl ")},
 		},
 		contract.Case{
 			Name: "upload-background-unknown-target", Method: "POST", Path: wall, Roles: admin,
@@ -241,7 +248,8 @@ func init() {
 			Name: "upload-background-inherited-target", Method: "POST", Path: wall, Roles: admin,
 			Multipart: []contract.Part{field("target", "constructor"), file("background", "wall.png", "image/png", png)},
 		},
-		contract.Case{Name: "upload-background-no-target", Method: "POST", Path: wall, Multipart: []contract.Part{file("background", "wall", "image/jpeg", png)}, Roles: admin},
+		contract.Case{Name: "upload-background-no-target", Method: "POST", Path: wall, Multipart: []contract.Part{file("background", "wall", "image/jpeg", jpeg)}, Roles: admin},
+		contract.Case{Name: "upload-background-png-as-jpeg", Method: "POST", Path: wall, Multipart: []contract.Part{file("background", "wall.jpg", "image/jpeg", png)}, Roles: admin},
 		contract.Case{Name: "upload-background-wrong-type", Method: "POST", Path: wall, Multipart: []contract.Part{file("background", "wall.bmp", "image/bmp", png)}, Roles: admin},
 		contract.Case{
 			Name: "upload-background-too-large", Method: "POST", Path: wall, Roles: admin,

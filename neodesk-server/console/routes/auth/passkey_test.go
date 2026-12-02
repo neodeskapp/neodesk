@@ -164,11 +164,27 @@ func TestPasskeySignIn(t *testing.T) {
 			t.Fatalf("another account removed it: %d %s", res.status, res.body)
 		}
 		_ = other
-		if res := a.do("DELETE", fmt.Sprintf("/api/auth/passkeys/%d", id), "", "X-CSRF-Token", a.csrf()); res.status != http.StatusOK {
+		// Removing it asks the password again, or a passkey in its place
+		remove := func(body string) answer {
+			return a.do("DELETE", fmt.Sprintf("/api/auth/passkeys/%d", id), body, "Content-Type", "application/json", "X-CSRF-Token", a.csrf())
+		}
+		want(t, "remove without the password", remove(""), http.StatusBadRequest,
+			`{"success":false,"error":"Password is required","code":"password_required"}`)
+		want(t, "remove with a wrong password", remove(`{"password":"nope"}`), http.StatusBadRequest,
+			`{"success":false,"error":"Current password is incorrect","code":"wrong_password"}`)
+		want(t, "remove with a made-up proof", remove(`{"code":"passkey:made-up"}`), http.StatusBadRequest,
+			`{"success":false,"error":"The passkey was not accepted. Try again, or use another way to sign in.","code":"wrong_code"}`)
+		if n := w.int(`SELECT COUNT(*) FROM passkey_credentials WHERE user_id = ?`, ada); n != 1 {
+			t.Fatalf("a refused removal took the passkey: %d left", n)
+		}
+		if res := remove(fmt.Sprintf(`{"password":%q}`, password)); res.status != http.StatusOK {
 			t.Fatalf("remove: %d %s", res.status, res.body)
 		}
 		if n := w.int(`SELECT COUNT(*) FROM passkey_credentials WHERE user_id = ?`, ada); n != 0 {
 			t.Fatalf("%d left", n)
+		}
+		if rows := w.audit(); !strings.HasPrefix(rows[len(rows)-1], "passkey_removed|Passkey removed: Work laptop|") {
+			t.Errorf("audit: %v", rows)
 		}
 		w.passkeyAgent().signIn("ada")
 	})
@@ -320,6 +336,58 @@ func TestPasskeyProof(t *testing.T) {
 		cred, _ := bobKey.Sign(o.PublicKey.Challenge, "console.example.com", passkeyOrigin)
 		if res := a.post("/api/auth/passkeys/confirm", fmt.Sprintf(`{"credential":%s}`, cred)); res.status != http.StatusBadRequest || !strings.Contains(res.body, "passkey_not_accepted") {
 			t.Fatalf("another key: %d %s", res.status, res.body)
+		}
+	})
+}
+
+// An account of single sign-on has no console password: it removes a
+// passkey after a confirmation with a passkey, and a proof works once.
+func TestPasskeyRemovalWithoutAPassword(t *testing.T) {
+	eachWorld(t, behindProxy, func(t *testing.T, w *world) {
+		// Signed in, the account turns into one of single sign-on
+		sso := w.addUser(user{name: "sso"})
+		a := w.passkeyAgent()
+		a.signIn("sso")
+		w.exec(`UPDATE users SET auth_provider = 'oidc' WHERE id = ?`, sso)
+		key := passkeytest.New(passkeyOrigin)
+		if res := addPasskey(t, a, key, "Laptop", `{}`); res.status != http.StatusOK {
+			t.Fatalf("add: %d %s", res.status, res.body)
+		}
+		addPasskey(t, a, passkeytest.New(passkeyOrigin), "Key", `{}`)
+		var list struct {
+			Data struct {
+				Passkeys []struct {
+					ID int64 `json:"id"`
+				} `json:"passkeys"`
+			} `json:"data"`
+		}
+		_ = json.Unmarshal([]byte(a.get("/api/auth/passkeys").body), &list)
+		if len(list.Data.Passkeys) != 2 {
+			t.Fatalf("list: %+v", list)
+		}
+		remove := func(id int64, body string) answer {
+			return a.do("DELETE", fmt.Sprintf("/api/auth/passkeys/%d", id), body, "Content-Type", "application/json", "X-CSRF-Token", a.csrf())
+		}
+		notAccepted := `{"success":false,"error":"The passkey was not accepted. Try again, or use another way to sign in.","code":"%s"}`
+		first, second := list.Data.Passkeys[0].ID, list.Data.Passkeys[1].ID
+		want(t, "without a confirmation", remove(first, ""), http.StatusBadRequest, fmt.Sprintf(notAccepted, "code_required"))
+		want(t, "a password is no confirmation", remove(first, fmt.Sprintf(`{"password":%q}`, password)), http.StatusBadRequest, fmt.Sprintf(notAccepted, "code_required"))
+		res := passkeyStep(t, a, key, "/api/auth/passkeys/confirm/options", "/api/auth/passkeys/confirm", "")
+		var out struct {
+			Data struct {
+				Proof string `json:"proof"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal([]byte(res.body), &out); res.status != http.StatusOK || err != nil {
+			t.Fatalf("confirm: %d %s", res.status, res.body)
+		}
+		body := fmt.Sprintf(`{"code":%q}`, out.Data.Proof)
+		if res := remove(first, body); res.status != http.StatusOK {
+			t.Fatalf("remove with the proof: %d %s", res.status, res.body)
+		}
+		want(t, "the proof again", remove(second, body), http.StatusBadRequest, fmt.Sprintf(notAccepted, "wrong_code"))
+		if n := w.int(`SELECT COUNT(*) FROM passkey_credentials WHERE user_id = ?`, sso); n != 1 {
+			t.Fatalf("%d left, want 1", n)
 		}
 	})
 }

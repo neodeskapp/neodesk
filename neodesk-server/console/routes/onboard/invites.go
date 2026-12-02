@@ -112,7 +112,8 @@ type invitesAnswer struct {
 }
 
 // listInvites answers GET /api/onboard/invites: the open invites of every
-// account, newest first.
+// account, newest first, without those into a folder closed to the
+// account (inviteFolderOpen).
 func (h *handlers) listInvites(w http.ResponseWriter, r *http.Request) {
 	codes, err := h.codes.List(r.Context(), onboard.KindJoin)
 	if err != nil {
@@ -120,7 +121,19 @@ func (h *handlers) listInvites(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := invitesAnswer{Success: true, Invites: []invite{}}
+	open := map[int64]bool{}
 	for _, c := range codes {
+		if c.FolderID > 0 {
+			if _, seen := open[c.FolderID]; !seen {
+				if open[c.FolderID], err = h.inviteFolderOpen(r, c.FolderID); err != nil {
+					h.serverError(w, r, "List invites:", err)
+					return
+				}
+			}
+			if !open[c.FolderID] {
+				continue
+			}
+		}
 		out.Invites = append(out.Invites, h.inviteOf(r.Context(), c))
 	}
 	kit.JSON(w, r, http.StatusOK, out)
@@ -172,23 +185,13 @@ func validEmail(s string) bool {
 	return err == nil && addr.Name == "" && addr.Address == s && strings.Contains(s, "@")
 }
 
-// mayUseFolder checks that the folder exists and is open to the account
-// for putting devices into it (access.GroupRightsForUser). It answers the
-// refusal and returns false.
-func (h *handlers) mayUseFolder(w http.ResponseWriter, r *http.Request, folderID int64) bool {
+// folderRights reads whether the folder is there and whether it is open
+// to the account for putting devices into it (access.GroupRightsForUser).
+func (h *handlers) folderRights(r *http.Request, folderID int64) (exists, open bool, err error) {
 	ctx := r.Context()
-	if h.d.DeviceGroups == nil || h.d.Access == nil {
-		fail(w, r, http.StatusBadRequest, "invalid_folder")
-		return false
-	}
 	folder, err := h.d.DeviceGroups.FolderByID(ctx, jsbind.Number(float64(folderID)))
-	if err != nil {
-		h.serverError(w, r, "Look up folder:", err)
-		return false
-	}
-	if folder == nil {
-		fail(w, r, http.StatusBadRequest, "invalid_folder")
-		return false
+	if err != nil || folder == nil {
+		return false, false, err
 	}
 	group, err := h.d.Access.DeviceGroupByGUID(ctx, access.FolderGroupGUID(folderID))
 	var rights access.GroupRights
@@ -196,14 +199,42 @@ func (h *handlers) mayUseFolder(w http.ResponseWriter, r *http.Request, folderID
 		rights, err = h.d.Access.GroupRightsForUser(ctx, devicegroups.ScopeUser(kit.User(r)), group)
 	}
 	if err != nil {
-		h.serverError(w, r, "Folder rights:", err)
+		return true, false, err
+	}
+	return true, rights.Change, nil
+}
+
+// mayUseFolder checks that the folder exists and is open to the account
+// for putting devices into it. It answers the refusal and returns false.
+func (h *handlers) mayUseFolder(w http.ResponseWriter, r *http.Request, folderID int64) bool {
+	if h.d.DeviceGroups == nil || h.d.Access == nil {
+		fail(w, r, http.StatusBadRequest, "invalid_folder")
 		return false
 	}
-	if !rights.Change {
+	exists, open, err := h.folderRights(r, folderID)
+	switch {
+	case err != nil:
+		h.serverError(w, r, "Folder rights:", err)
+		return false
+	case !exists:
+		fail(w, r, http.StatusBadRequest, "invalid_folder")
+		return false
+	case !open:
 		fail(w, r, http.StatusForbidden, "folder_forbidden")
 		return false
 	}
 	return true
+}
+
+// inviteFolderOpen reports whether the account may see and revoke an
+// invite into the folder: one it could make itself (mayUseFolder). An
+// invite into a folder deleted since joins into none, so it is open.
+func (h *handlers) inviteFolderOpen(r *http.Request, folderID int64) (bool, error) {
+	if folderID <= 0 || h.d.DeviceGroups == nil || h.d.Access == nil {
+		return true, nil
+	}
+	exists, open, err := h.folderRights(r, folderID)
+	return !exists || open, err
 }
 
 // createdAnswer is the answer to a new invite or session. The code is in
@@ -302,7 +333,8 @@ func (h *handlers) audit(r *http.Request, action, details string) {
 	}
 }
 
-// revokeInvite answers DELETE /api/onboard/invites/{id}.
+// revokeInvite answers DELETE /api/onboard/invites/{id}. An invite into a
+// folder closed to the account is not found (inviteFolderOpen).
 func (h *handlers) revokeInvite(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimSpace(r.PathValue("id"))
 	if !codeID(id) {
@@ -318,7 +350,12 @@ func (h *handlers) revokeInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	found := false
 	for _, c := range codes {
-		found = found || c.ID == id
+		if c.ID == id {
+			if found, err = h.inviteFolderOpen(r, c.FolderID); err != nil {
+				h.serverError(w, r, "Revoke invite:", err)
+				return
+			}
+		}
 	}
 	if !found {
 		fail(w, r, http.StatusNotFound, "not_found")

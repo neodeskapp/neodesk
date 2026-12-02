@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
@@ -501,6 +503,38 @@ func (e *Engine) alertHistory(ctx context.Context, f Filters) ([]*goapi.Object, 
 		return nil, fmt.Errorf("read the alert history: %w", err)
 	}
 	return rows, nil
+}
+
+// alertMark is what maintenance_alert_marks says about an alert that was
+// not sent: held by a maintenance window (kind "window") or recorded in
+// its rule's quiet hours (kind "quiet").
+type alertMark struct {
+	kind, windowID, windowName string
+}
+
+// alertMarks are the marks of the alerts, by the text of their id.
+func (e *Engine) alertMarks(ctx context.Context, history []*goapi.Object) (map[string]alertMark, error) {
+	marks := map[string]alertMark{}
+	var ids []any
+	for _, h := range history {
+		if id, err := strconv.ParseInt(e.clock.String(h.Get("id")), 10, 64); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return marks, nil
+	}
+	rows, err := e.rows(ctx, "SELECT alert_id, kind, window_id, window_name FROM maintenance_alert_marks WHERE alert_id IN (?"+
+		strings.Repeat(", ?", len(ids)-1)+")", ids...)
+	if err != nil {
+		return nil, fmt.Errorf("read the marks of the alerts: %w", err)
+	}
+	for _, row := range rows {
+		marks[e.clock.String(row.Get("alert_id"))] = alertMark{
+			kind: e.clock.String(row.Get("kind")), windowID: e.clock.String(row.Get("window_id")), windowName: e.clock.String(row.Get("window_name")),
+		}
+	}
+	return marks, nil
 }
 
 // networkTargets is getNetworkTargets() without filters, by name, with
