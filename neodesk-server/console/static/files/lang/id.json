@@ -284,7 +284,6 @@
     "devices_now_banned": "diblokir",
     "open_device_list": "Buka daftar perangkat",
     "open_server_status": "Buka status server",
-    "page_intro": "Hal yang perlu Anda perhatikan, kondisi perangkat Anda, dan nilai yang dibutuhkan klien RustDesk untuk terhubung.",
     "devices_total_line": "Total {total} perangkat.",
     "activate_companion_no_reader": "Browser ini tidak dapat membaca kode QR. Setujui perangkat di {link} sebagai gantinya.",
     "add_widget": "Tambah widget",
@@ -857,7 +856,6 @@
     "tab_branding": "Tampilan",
     "tab_backup": "Cadangan",
     "language": "Bahasa",
-    "change_password": "Ubah Kata Sandi",
     "current_password": "Kata Sandi Saat Ini",
     "new_password": "Kata Sandi Baru",
     "confirm_password": "Konfirmasi Kata Sandi",
@@ -975,7 +973,6 @@
     "connection_mode_restart_started": "Mulai ulang server dimulai",
     "connection_mode_not_configurable": "Mode koneksi tidak dapat diubah pada deployment ini (tidak ada unit systemd atau docker-compose)",
     "connection_mode_compose_error": "Tidak dapat menemukan bagian server environment di docker-compose.yml",
-    "advanced_title": "File konfigurasi",
     "advanced_warning": "File-file ini berisi rahasia (API key, kata sandi database, session secret). Edit hanya jika Anda memahami dampaknya. Sintaks yang salah dapat mencegah server dari starting.",
     "advanced_files_label": "File",
     "advanced_select_file": "Pilih file dari daftar untuk melihat atau mengedit isinya.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Peringatan keamanan: gagal masuk"
     },
     "ui": {
-      "search_placeholder": "Cari pengaturan…",
-      "auth_sub_totp": "Autentikasi dua faktor"
+      "search_placeholder": "Cari pengaturan…"
     },
     "confirm": {
       "ldap_enable_title": "Aktifkan LDAP?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Akun dikeluarkan dari tenant"
   },
   "generator": {
-    "download_link_hint": "Bagikan tautan ini dengan pengguna akhir. Mereka akan melihat halaman unduhan bermerek. Tautan hex lama tetap berfungsi setelah Anda mengubah tautan pendek.",
     "errors": {
       "validation_failed": "Validasi gagal",
       "name_required": "Nama paket wajib diisi",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m yang lalu",
     "hours_ago": "{count}h yang lalu",
     "days_ago": "{count}d yang lalu",
-    "day_mon": "Sen",
-    "day_tue": "Sel",
-    "day_wed": "Rab",
-    "day_thu": "Kam",
-    "day_fri": "Jum",
-    "day_sat": "Sab",
-    "day_sun": "Min",
     "never": "Belum pernah"
   },
   "users": {
-    "title": "Manajemen Pengguna",
     "add_user": "Tambah pengguna",
     "edit_user": "Sunting Pengguna",
     "username": "Nama pengguna",
@@ -3533,9 +3520,6 @@
     "special_keys": "Tombol khusus",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Kontrol remote",
-    "phone_unsupported_title": "Desktop jarak jauh memerlukan layar lebih besar",
-    "phone_unsupported_body": "Gunakan tablet, foldable terbuka, atau desktop. Kelola perangkat tetap di konsol.",
-    "phone_unsupported_back_devices": "Kembali ke perangkat",
     "file_local": "Komputer lokal",
     "file_remote": "Komputer jarak jauh",
     "file_send": "Kirim",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "Font berhasil diunggah.",
     "font_local_empty": "Belum ada font yang diunduh.",
     "font_delete": "Hapus font",
-    "builtin_themes_hint": "Preset menerapkan paket warna lengkap (misalnya NeoDesk atau insolv Core Server). Preset terpisah dari pengalih cepat terang/gelap.",
     "readability_check": "Pemeriksaan keterbacaan",
     "readability_contrast": "Rasio kontras {item} ({ratio}) di bawah {minimum}:1",
     "readability_background": "{item} menggunakan {type} dengan overlay rendah; teks mungkin sulit dibaca.",
@@ -4060,7 +4043,6 @@
     "installed": "Diinstal",
     "no_programs_match": "Tidak ada program yang cocok dengan pencarian.",
     "loading_detail": "Memuat laporan…",
-    "detail_none": "Perangkat ini belum mengirim detail perangkat keras. Detail akan muncul setelah agen NeoDesk berjalan di perangkat ini.",
     "detail_failed": "Laporan tidak dapat dimuat.",
     "side_label": "Ringkasan semua perangkat",
     "os_title": "Sistem operasi",
@@ -4933,7 +4915,6 @@
     "no_file": "Tidak ada file cadangan yang dipilih",
     "invalid_json": "File cadangan tidak valid: JSON tidak valid",
     "invalid_format": "File cadangan tidak valid: bukan cadangan NeoDesk",
-    "schedule_title": "Cadangan penuh terjadwal",
     "schedule_interval_1h": "Setiap jam",
     "schedule_interval_6h": "Setiap 6 jam",
     "schedule_interval_12h": "Setiap 12 jam",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Setiap minggu",
     "schedule_retention": "Simpan cadangan terjadwal",
     "schedule_run_success": "Cadangan dibuat dan divalidasi",
-    "smb_host": "Host SMB",
-    "smb_test_success": "Koneksi SMB berhasil",
     "stat_database": "Engine database",
     "stat_keys": "Server keys disertakan",
     "stat_env": "File environment",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "Gambar wallpaper tidak dipasang di server ini."
   },
   "desktop_login": {
-    "network_error": "Tidak dapat menghubungi server. Periksa koneksi Anda lalu coba lagi.",
-    "accounts_title": "Pilih akun Anda"
+    "network_error": "Tidak dapat menghubungi server. Periksa koneksi Anda lalu coba lagi."
   },
   "tokens": {
     "title": "Token Perangkat",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Seseorang",
     "upload_failed": "Gagal mengunggah",
     "uploading": "Mengunggah…",
-    "mail_subject": "{app}: {name} menunggu jawaban",
     "old_messages": "Pesan lama",
     "old_messages_hint": "Dari obrolan sebelum versi ini. Hanya admin yang melihatnya, dan tidak ada yang bisa menulis di sini.",
     "found_messages": "Pesan",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Pantau kesehatan disk (S.M.A.R.T.)",
     "disks_smart_hint": "Perangkat melaporkan peringatan tentang disk yang mulai rusak.",
     "disks_hidden_label": "Partisi tersembunyi",
-    "disks_hidden_hint_new": "Huruf drive atau titik mount, dipisahkan koma. Partisi ini tersembunyi bagi orang di perangkat.",
     "save_disks": "Simpan aturan disk",
     "quotas_note": "Batas untuk setiap pengguna di perangkat.",
     "quotas_cpu_label": "Batas CPU",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "Terminal tidak dapat dimuat. Muat ulang halaman lalu coba lagi.",
     "files_up": "Naik satu tingkat",
     "files_go": "Buka",
-    "files_mkdir": "Folder baru",
     "files_name": "Nama",
     "files_size": "Ukuran",
     "files_perms": "Izin",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} folder, {files} file",
     "files_link": "Tautan",
     "file_content": "Isi file",
-    "file_save": "Simpan file",
     "file_meta_text": "{size}, teks.",
     "file_meta_binary": "{size}, file biner. Hanya baca.",
     "file_meta_truncated": "Hanya 256 KB pertama yang ditampilkan, jadi file ini hanya baca di sini.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Memuat folder…",
     "files_roots_none": "Konsol tidak melaporkan folder apa pun. Konsol mulai di /.",
     "files_roots_error": "Daftar folder tidak dapat dimuat. Daftar file mulai di /.",
-    "root_writable": "File dapat diubah di sini",
     "files_super_admin_only": "Hanya super admin yang dapat membuka file di sini, karena folder ini berisi kunci dan rahasia server."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Profil merek klien",
     "hint": "NeoDesk Desktop dan NeoDesk Companion memakai semua yang ada di halaman ini. Klien RustDesk biasa hanya mendapat nama perusahaan.",
     "company_name": "Nama perusahaan",
     "support_contact": "Kontak dukungan",
@@ -8345,29 +8317,14 @@
     "website": "Situs web",
     "accent_color": "Warna aksen",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG, atau WebP, maksimal 512 KiB.",
-    "clear_logo": "Hapus logo",
-    "preview_neodesk": "Pratinjau NeoDesk",
-    "preview_rustdesk": "Subset RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "RustDesk standar tidak memanggil /api/branding — opsi ini masuk ke strategy.config_options.",
-    "revision": "Revisi",
-    "saved": "Tersimpan",
     "save_failed": "Tidak bisa menyimpan. Perubahan Anda masih ada di sini.",
     "load_failed": "Tidak bisa memuat branding klien.",
-    "logo_too_large": "Ukuran logo maksimal 512 KiB.",
-    "logo_invalid": "Gunakan gambar PNG, JPEG, atau WebP.",
     "page_description": "Nama, detail kontak, warna, dan logo yang ditampilkan NeoDesk Desktop dan NeoDesk Companion kepada penggunanya.",
     "contact_title": "Perusahaan dan kontak",
     "contact_note": "Ditampilkan di klien agar pengguna tahu siapa yang membantu mereka dan cara menghubungi Anda.",
-    "company_hint": "Biarkan NeoDesk untuk memakai nama bawaan. Nama lain juga akan sampai ke klien RustDesk biasa.",
     "support_hint": "Orang atau tim yang bisa dimintai bantuan, misalnya layanan bantuan TI.",
-    "look_title": "Warna dan logo",
-    "accent_hint": "Dipakai untuk tombol dan sorotan di klien. Masukkan nilai hex seperti #4f6ef7.",
     "accent_invalid": "Warna aksen harus berupa nilai hex seperti #4f6ef7.",
-    "logo_preview_alt": "Logo saat ini",
-    "no_logo": "Tidak ada logo. Klien menampilkan logo NeoDesk.",
     "effect": "Klien menerapkan perubahan saat berikutnya menghubungi server.",
-    "save": "Simpan branding klien",
     "last_saved": "Terakhir disimpan {date}",
     "preview_title": "Pratinjau",
     "preview_note": "Kira-kira seperti ini klien menampilkan nilai tersebut. Pratinjau mengikuti formulir saat Anda mengetik.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Buat kode dan kode itu muncul di sini, cukup besar untuk dibacakan."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Siapkan dukungan jarak jauh dari {server}",
-      "invite_heading": "Siapkan dukungan jarak jauh di komputer Anda",
-      "invite_intro": "{sender} dari {server} mengundang Anda memasang NeoDesk Desktop di komputer Anda. Setelah itu {server} dapat membantu Anda di sana.",
-      "invite_steps": "Buka tautan ini di komputer yang ingin Anda siapkan:",
-      "invite_button": "Siapkan komputer ini",
-      "invite_expires": "Berlaku sampai {expires}.",
-      "invite_code": "Sudah punya NeoDesk Desktop? Buka Pengaturan, Server, Gabung ke server, lalu masukkan kode ini:",
-      "support_subject": "{sender} dari {server} ingin membantu Anda",
-      "support_heading": "Sesi dukungan Anda sudah siap",
-      "support_intro": "{sender} dari {server} ingin membantu Anda.",
-      "support_steps": "Buka tautan ini di komputer yang perlu dibantu. Unduh NeoDesk Companion, buka, lalu klik Izinkan. Tidak ada yang dipasang.",
-      "support_button": "Mulai sesi dukungan",
-      "support_expires": "Tautan ini berlaku sekali, sampai {expires}.",
-      "footer": "Dikirim oleh {host} untuk {server}. Jika Anda tidak menunggu email ini, abaikan saja.",
-      "welcome_subject": "{sender} mengundang Anda ke {server}",
-      "welcome_lead": "Siapkan NeoDesk Desktop di komputer Anda. Hanya butuh beberapa menit.",
-      "welcome_button": "Siapkan NeoDesk Desktop",
-      "welcome_step_1": "Unduh dan buka NeoDesk Desktop.",
-      "welcome_step_2": "Klik Instal.",
-      "welcome_step_3": "Selesai: mulai sekarang dukungan {company} dapat membantu Anda, dan Anda melihat saat seseorang terhubung.",
-      "welcome_link": "Jika tombol tidak berfungsi, buka tautan ini di komputer:"
-    },
     "invite": {
       "button": "Tambah komputer",
       "title": "Tambah komputer",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "Alamat email Anda sedang diubah",
-    "notice_lead": "Alamat email akun Anda {username} di {server} sedang diubah menjadi {email}. Alamat berubah setelah alamat baru dikonfirmasi.",
     "unusable": "Tautan ini tidak berlaku lagi. Tautan sudah dipakai, kedaluwarsa, atau perubahan dibatalkan. Ubah alamat lagi di Akun Anda untuk mendapat tautan baru.",
     "page_title": "Konfirmasi alamat email Anda",
     "page_intro": "Pakai {email} sebagai alamat email akun Anda {username}?",
@@ -10004,7 +9937,6 @@
     "col_via": "Melalui",
     "col_result": "Hasil",
     "col_checked": "Diperiksa",
-    "col_relay": "Relay",
     "no_networks": "Tidak ada jaringan",
     "no_nodes_short": "Tidak ada",
     "nodes_online": "{online} of {total} online",

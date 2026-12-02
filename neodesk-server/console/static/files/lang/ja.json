@@ -278,7 +278,6 @@
     "devices_now_banned": "禁止",
     "open_device_list": "デバイス一覧を開く",
     "open_server_status": "サーバーの状態を開く",
-    "page_intro": "対応が必要なこと、デバイスの状態、RustDesk クライアントの接続に必要な値を表示します。",
     "devices_total_line": "合計 {total} 台のデバイス。",
     "activate_companion_no_reader": "このブラウザーは QR コードを読み取れません。代わりに {link} でデバイスを承認してください。",
     "add_widget": "ウィジェットを追加",
@@ -851,7 +850,6 @@
     "tab_branding": "外観",
     "tab_backup": "バックアップ",
     "language": "言語",
-    "change_password": "パスワードの変更",
     "current_password": "現在のパスワード",
     "new_password": "新しいパスワード",
     "confirm_password": "パスワードの確認",
@@ -969,7 +967,6 @@
     "connection_mode_restart_started": "サーバーの再起動を開始しました",
     "connection_mode_not_configurable": "このデプロイでは接続モードを変更できません（systemd ユニットまたは docker-compose が見つかりません）",
     "connection_mode_compose_error": "docker-compose.yml にサーバー環境セクションが見つかりません",
-    "advanced_title": "設定ファイル",
     "advanced_warning": "これらのファイルには機密情報（API キー、データベースパスワード、セッションシークレット）が含まれています。影響を理解した上でのみ編集してください。構文エラーによりサーバーが起動しなくなる場合があります。",
     "advanced_files_label": "ファイル",
     "advanced_select_file": "リストからファイルを選択して内容を表示または編集します。",
@@ -1123,8 +1120,7 @@
       "preview_kind_security_alert_failed_signin": "セキュリティアラート: サインインの失敗"
     },
     "ui": {
-      "search_placeholder": "設定を検索…",
-      "auth_sub_totp": "二要素認証"
+      "search_placeholder": "設定を検索…"
     },
     "confirm": {
       "ldap_enable_title": "LDAP を有効にしますか？",
@@ -2549,7 +2545,6 @@
     "action_tenant_user_removed": "アカウントをテナントから削除"
   },
   "generator": {
-    "download_link_hint": "このリンクをエンド ユーザーと共有します。ブランドのダウンロード ページが表示されます。 短いリンクを変更しても、古い hex リンクは引き続き利用できます。",
     "errors": {
       "validation_failed": "検証に失敗しました",
       "name_required": "バンドル名は必須です",
@@ -2641,17 +2636,9 @@
     "minutes_ago": "{count}分前",
     "hours_ago": "{count}時間前",
     "days_ago": "{count}d 日前",
-    "day_mon": "月",
-    "day_tue": "火",
-    "day_wed": "水",
-    "day_thu": "木",
-    "day_fri": "金",
-    "day_sat": "土",
-    "day_sun": "日",
     "never": "なし"
   },
   "users": {
-    "title": "ユーザー管理",
     "add_user": "ユーザーを追加",
     "edit_user": "ユーザーの編集",
     "username": "ユーザー名",
@@ -3527,9 +3514,6 @@
     "special_keys": "特殊キー",
     "special_print_screen": "Print Screen キー",
     "mobile_toolbar": "リモート操作",
-    "phone_unsupported_title": "リモートデスクトップには大きな画面が必要です",
-    "phone_unsupported_body": "タブレット、開いた折りたたみ端末、またはデスクトップをご利用ください。デバイス管理はコンソールで利用できます。",
-    "phone_unsupported_back_devices": "デバイスに戻る",
     "file_local": "ローカル PC",
     "file_remote": "リモート PC",
     "file_send": "送信",
@@ -3748,7 +3732,6 @@
     "font_upload_success": "フォントをアップロードしました。",
     "font_local_empty": "ダウンロード済みのフォントはまだありません。",
     "font_delete": "フォントを削除",
-    "builtin_themes_hint": "プリセットは完全なカラーパック（NeoDesk、insolv Core Server など）を適用します。クイック明暗切り替えとは別の機能です。",
     "readability_check": "可読性チェック",
     "readability_contrast": "{item} のコントラスト比 ({ratio}) は {minimum}:1 未満です",
     "readability_background": "{item} はオーバーレイが弱い {type} を使用しているため、テキストが読みにくい可能性があります。",
@@ -4054,7 +4037,6 @@
     "installed": "インストール日",
     "no_programs_match": "検索に一致するプログラムはありません。",
     "loading_detail": "レポートを読み込んでいます…",
-    "detail_none": "このデバイスからはまだハードウェアの詳細が送信されていません。NeoDesk エージェントが実行されると表示されます。",
     "detail_failed": "レポートを読み込めませんでした。",
     "side_label": "全デバイスの概要",
     "os_title": "オペレーティングシステム",
@@ -4927,7 +4909,6 @@
     "no_file": "バックアップ ファイルが選択されていません",
     "invalid_json": "無効なバックアップ ファイル: 無効な JSON",
     "invalid_format": "無効なバックアップ ファイル: NeoDesk バックアップではありません",
-    "schedule_title": "スケジュールされた完全バックアップ",
     "schedule_interval_1h": "毎時",
     "schedule_interval_6h": "6時間ごと",
     "schedule_interval_12h": "12時間ごと",
@@ -4935,8 +4916,6 @@
     "schedule_interval_weekly": "毎週",
     "schedule_retention": "保持する定期バックアップ",
     "schedule_run_success": "バックアップを作成して検証しました",
-    "smb_host": "SMBホスト",
-    "smb_test_success": "SMB接続に成功しました",
     "stat_database": "データベースエンジン",
     "stat_keys": "サーバーキー含む",
     "stat_env": "環境設定ファイル",
@@ -5077,8 +5056,7 @@
     "wp_unavailable": "このサーバーには壁紙画像がインストールされていません。"
   },
   "desktop_login": {
-    "network_error": "サーバーに接続できませんでした。接続を確認してもう一度お試しください。",
-    "accounts_title": "アカウントを選択"
+    "network_error": "サーバーに接続できませんでした。接続を確認してもう一度お試しください。"
   },
   "tokens": {
     "title": "デバイストークン",
@@ -5705,7 +5683,6 @@
     "unknown_person": "不明なユーザー",
     "upload_failed": "アップロードに失敗しました",
     "uploading": "アップロード中…",
-    "mail_subject": "{app}: {name} が返信を待っています",
     "old_messages": "以前のメッセージ",
     "old_messages_hint": "このバージョンより前のチャットのメッセージです。管理者だけが表示でき、ここには誰も書き込めません。",
     "found_messages": "メッセージ",
@@ -6888,7 +6865,6 @@
     "disks_smart_label": "ディスクの状態を監視 (S.M.A.R.T.)",
     "disks_smart_hint": "故障しかけたディスクの警告をデバイスが報告します。",
     "disks_hidden_label": "非表示のパーティション",
-    "disks_hidden_hint_new": "ドライブ文字またはマウントポイントをカンマ区切りで入力します。デバイスの利用者には表示されません。",
     "save_disks": "ディスクのルールを保存",
     "quotas_note": "デバイスの各ユーザーに対する制限。",
     "quotas_cpu_label": "CPU の上限",
@@ -7602,7 +7578,6 @@
     "term_lib_failed": "ターミナルを読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
     "files_up": "一つ上のレベルへ",
     "files_go": "開く",
-    "files_mkdir": "新しいフォルダー",
     "files_name": "名前",
     "files_size": "サイズ",
     "files_perms": "権限",
@@ -7659,7 +7634,6 @@
     "files_count": "フォルダー {folders} 個、ファイル {files} 個",
     "files_link": "リンク",
     "file_content": "ファイルの内容",
-    "file_save": "ファイルを保存",
     "file_meta_text": "{size}、テキスト。",
     "file_meta_binary": "{size}、バイナリーファイル。読み取り専用で表示しています。",
     "file_meta_truncated": "先頭の 256 KB だけを表示しているため、ここでは読み取り専用です。",
@@ -7687,7 +7661,6 @@
     "files_roots_loading": "フォルダーを読み込んでいます…",
     "files_roots_none": "コンソールからフォルダーが報告されていません。/ から始まります。",
     "files_roots_error": "フォルダーの一覧を読み込めませんでした。ファイル一覧は / から始まります。",
-    "root_writable": "ここではファイルを変更できます",
     "files_super_admin_only": "これらのフォルダーにはサーバーの鍵と機密情報が含まれるため、ここでファイルを開けるのはスーパー管理者だけです。"
   },
   "download": {
@@ -8330,7 +8303,6 @@
     }
   },
   "client_branding": {
-    "form_title": "クライアントブランディングのプロファイル",
     "hint": "NeoDesk Desktop と NeoDesk Companion は、このページのすべての設定を使います。通常の RustDesk クライアントには会社名だけが届きます。",
     "company_name": "会社名",
     "support_contact": "サポート窓口",
@@ -8339,29 +8311,14 @@
     "website": "Web サイト",
     "accent_color": "アクセントカラー",
     "logo": "ロゴ",
-    "logo_hint": "PNG、JPEG、WebP、512 KiB まで。",
-    "clear_logo": "ロゴを削除",
-    "preview_neodesk": "NeoDesk のプレビュー",
-    "preview_rustdesk": "RustDesk のサブセット (ハートビート)",
-    "preview_rustdesk_hint": "標準の RustDesk は /api/branding を呼び出しません — これらのオプションは strategy.config_options に入ります。",
-    "revision": "リビジョン",
-    "saved": "保存しました",
     "save_failed": "保存できませんでした。変更内容はそのまま残っています。",
     "load_failed": "クライアントのブランドを読み込めませんでした。",
-    "logo_too_large": "ロゴは 512 KiB 以下にしてください。",
-    "logo_invalid": "PNG、JPEG、WebP の画像を使ってください。",
     "page_description": "NeoDesk Desktop と NeoDesk Companion が利用者に表示する名前、連絡先、色、ロゴです。",
     "contact_title": "会社と連絡先",
     "contact_note": "クライアントに表示され、誰が手伝っているのか、どう連絡すればよいのかが利用者に分かります。",
-    "company_hint": "既定の名前のままにする場合は NeoDesk のままにしてください。ほかの名前にすると、通常の RustDesk クライアントにも表示されます。",
     "support_hint": "助けを求められる人やチームです。例: IT サービスデスク",
-    "look_title": "色とロゴ",
-    "accent_hint": "クライアントのボタンや強調表示に使います。#4f6ef7 のような 16 進数の値を入力してください。",
     "accent_invalid": "アクセントカラーは #4f6ef7 のような 16 進数の値にしてください。",
-    "logo_preview_alt": "現在のロゴ",
-    "no_logo": "ロゴはありません。クライアントには NeoDesk のロゴが表示されます。",
     "effect": "クライアントは、次にサーバーと通信したときに変更を反映します。",
-    "save": "クライアントのブランドを保存",
     "last_saved": "最終保存: {date}",
     "preview_title": "プレビュー",
     "preview_note": "クライアントがこれらの値をおおよそどう表示するかを示します。入力に合わせて更新されます。",
@@ -8490,29 +8447,6 @@
     "code_empty": "コードを作成すると、読み上げやすい大きさでここに表示されます。"
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "{server} からのリモートサポートを設定してください",
-      "invite_heading": "お使いのコンピューターでリモートサポートを設定してください",
-      "invite_intro": "{server} の {sender} から、お使いのコンピューターに NeoDesk Desktop を設定するよう招待が届いています。設定すると、{server} がそのコンピューターでサポートできるようになります。",
-      "invite_steps": "設定したいコンピューターでこのリンクを開いてください:",
-      "invite_button": "このコンピューターを設定",
-      "invite_expires": "{expires} まで有効です。",
-      "invite_code": "NeoDesk Desktop をお持ちですか?設定、サーバー、サーバーに参加を開き、このコードを入力してください:",
-      "support_subject": "{server} の {sender} がサポートを申し出ています",
-      "support_heading": "サポートセッションの準備ができました",
-      "support_intro": "{server} の {sender} があなたをサポートしたいと考えています。",
-      "support_steps": "サポートが必要なコンピューターでこのリンクを開いてください。NeoDesk Companion をダウンロードして開き、許可をクリックします。何もインストールされません。",
-      "support_button": "サポートセッションを開始",
-      "support_expires": "このリンクは {expires} まで、1 回だけ使えます。",
-      "footer": "{server} のために {host} から送信されました。心当たりがない場合は、このメールを無視してください。",
-      "welcome_subject": "{sender} さんが {server} にあなたを招待しました",
-      "welcome_lead": "お使いのコンピューターに NeoDesk Desktop をセットアップしてください。数分で終わります。",
-      "welcome_button": "NeoDesk Desktop をセットアップ",
-      "welcome_step_1": "NeoDesk Desktop をダウンロードして開きます。",
-      "welcome_step_2": "[インストール] をクリックします。",
-      "welcome_step_3": "完了: これからは {company} のサポートが対応でき、誰かが接続したときはあなたにもわかります。",
-      "welcome_link": "ボタンが機能しない場合は、このリンクをコンピューターで開いてください:"
-    },
     "invite": {
       "button": "コンピューターを追加",
       "title": "コンピューターを追加",
@@ -9361,7 +9295,6 @@
   },
   "email_change": {
     "notice_heading": "メールアドレスが変更されようとしています",
-    "notice_lead": "{server} のアカウント {username} のメールアドレスが {email} に変更されようとしています。新しいアドレスが確認されると変更されます。",
     "unusable": "このリンクはもう使えません。使用済みか、期限切れか、変更が取り消されました。新しいリンクを受け取るには、「アカウント」ページでもう一度アドレスを変更してください。",
     "page_title": "メールアドレスの確認",
     "page_intro": "{email} をアカウント {username} のメールアドレスとして使いますか？",
@@ -9998,7 +9931,6 @@
     "col_via": "経路",
     "col_result": "結果",
     "col_checked": "確認日時",
-    "col_relay": "リレー",
     "no_networks": "ネットワークなし",
     "no_nodes_short": "なし",
     "nodes_online": "{total} 台中 {online} 台がオンライン",

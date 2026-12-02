@@ -284,7 +284,6 @@
     "devices_now_banned": "tiltva",
     "open_device_list": "Eszközlista megnyitása",
     "open_server_status": "Szerver állapotának megnyitása",
-    "page_intro": "Mi igényli a figyelmét, hogyan állnak az eszközei, és milyen értékekre van szükségük a RustDesk-klienseknek a csatlakozáshoz.",
     "devices_total_line": "Összesen {total} eszköz.",
     "activate_companion_no_reader": "Ez a böngésző nem tud QR-kódot olvasni. Hagyja jóvá az eszközt inkább itt: {link}.",
     "add_widget": "Widget hozzáadása",
@@ -857,7 +856,6 @@
     "tab_branding": "Megjelenés",
     "tab_backup": "Biztonsági mentés",
     "language": "Nyelv",
-    "change_password": "Jelszó módosítása",
     "current_password": "Jelenlegi jelszó",
     "new_password": "Új jelszó",
     "confirm_password": "Jelszó megerősítése",
@@ -973,7 +971,6 @@
     "connection_mode_saved": "Kapcsolati mód mentve",
     "connection_mode_restart_started": "Szerver újraindítása megkezdve",
     "connection_mode_not_configurable": "A kapcsolati mód nem módosítható ezen a telepítésen",
-    "advanced_title": "Konfigurációs fájlok",
     "advanced_warning": "Ezek a fájlok titkokat tartalmaznak. Csak akkor szerkessze, ha tudja mit csinál.",
     "advanced_files_label": "Fájlok",
     "advanced_select_file": "Válasszon fájlt a listából a tartalom megtekintéséhez vagy szerkesztéséhez.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Biztonsági riasztás: sikertelen bejelentkezések"
     },
     "ui": {
-      "search_placeholder": "Keresés a beállításokban…",
-      "auth_sub_totp": "Kétlépcsős hitelesítés"
+      "search_placeholder": "Keresés a beállításokban…"
     },
     "confirm": {
       "ldap_enable_title": "Engedélyezi az LDAP-t?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Fiók eltávolítva a bérlőtől"
   },
   "generator": {
-    "download_link_hint": "Oszd meg ezt a linket a végfelhasználókkal. Egy márkás letöltési oldalt fognak látni. A régi hex linkek továbbra is működnek a rövid link módosítása után.",
     "errors": {
       "validation_failed": "Az érvényesítés sikertelen",
       "name_required": "A csomagnév megadása kötelező",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m ezelőtt",
     "hours_ago": "{count}h ezelőtt",
     "days_ago": "{count}d ezelőtt",
-    "day_mon": "H",
-    "day_tue": "K",
-    "day_wed": "Sze",
-    "day_thu": "Cs",
-    "day_fri": "P",
-    "day_sat": "Szo",
-    "day_sun": "V",
     "never": "Soha"
   },
   "users": {
-    "title": "Felhasználókezelés",
     "add_user": "Felhasználó hozzáadása",
     "edit_user": "Felhasználó szerkesztése",
     "username": "Felhasználónév",
@@ -3533,9 +3520,6 @@
     "special_keys": "Speciális billentyűk",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Távoli vezérlés",
-    "phone_unsupported_title": "A távoli asztal nagyobb képernyőt igényel",
-    "phone_unsupported_body": "Használjon tabletet, kinyitott foldot vagy asztali gépet. Az eszközkezelés továbbra is elérhető a konzolon.",
-    "phone_unsupported_back_devices": "Vissza az eszközökhöz",
     "file_local": "Helyi számítógép",
     "file_remote": "Távoli számítógép",
     "file_send": "Küldés",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "A betűtípus sikeresen feltöltve.",
     "font_local_empty": "Még nincs letöltött betűtípus.",
     "font_delete": "Betűtípus eltávolítása",
-    "builtin_themes_hint": "A készletek teljes színpalettát alkalmaznak (például NeoDesk vagy insolv Core Server). Elkülönülnek a gyors világos/sötét kapcsolótól.",
     "readability_check": "Olvashatósági ellenőrzés",
     "readability_contrast": "A(z) {item} kontrasztaránya ({ratio}) kisebb, mint {minimum}:1",
     "readability_background": "A(z) {item} {type} típust használ alacsony fedéssel; a szöveg nehezen olvasható lehet.",
@@ -4060,7 +4043,6 @@
     "installed": "Telepítve",
     "no_programs_match": "Egyik program sem felel meg a keresésnek.",
     "loading_detail": "Jelentés betöltése…",
-    "detail_none": "Ez az eszköz még nem küldött hardveradatokat. Akkor jelennek meg, amikor fut rajta a NeoDesk-ügynök.",
     "detail_failed": "A jelentést nem sikerült betölteni.",
     "side_label": "Az összes eszköz összesítése",
     "os_title": "Operációs rendszerek",
@@ -4933,7 +4915,6 @@
     "no_file": "Nincs kiválasztva biztonsági mentési fájl",
     "invalid_json": "Érvénytelen biztonsági mentési fájl: nem érvényes JSON",
     "invalid_format": "Érvénytelen biztonsági mentési fájl: nem NeoDesk biztonsági másolat",
-    "schedule_title": "Ütemezett teljes mentés",
     "schedule_interval_1h": "Óránként",
     "schedule_interval_6h": "6 óránként",
     "schedule_interval_12h": "12 óránként",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Hetente",
     "schedule_retention": "Megőrzött ütemezett mentések",
     "schedule_run_success": "A mentés létrejött és ellenőrizve",
-    "smb_host": "SMB-gazdagép",
-    "smb_test_success": "Az SMB-kapcsolat sikeres",
     "stat_database": "Adatbázismotor",
     "stat_keys": "Szerverkulcsok belefoglalva",
     "stat_env": "Környezeti fájl",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "A háttérképek nincsenek telepítve erre a szerverre."
   },
   "desktop_login": {
-    "network_error": "Nem sikerült elérni a szervert. Ellenőrizze a kapcsolatot, és próbálja újra.",
-    "accounts_title": "Válassza ki a fiókját"
+    "network_error": "Nem sikerült elérni a szervert. Ellenőrizze a kapcsolatot, és próbálja újra."
   },
   "tokens": {
     "title": "Eszköztokenek",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Valaki",
     "upload_failed": "A feltöltés nem sikerült",
     "uploading": "Feltöltés…",
-    "mail_subject": "{app}: {name} válaszra vár",
     "old_messages": "Régi üzenetek",
     "old_messages_hint": "Az ez előtti verzió csevegéséből. Csak a rendszergazdák látják, és ide senki sem írhat.",
     "found_messages": "Üzenetek",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Lemezállapot figyelése (S.M.A.R.T.)",
     "disks_smart_hint": "Az eszköz jelenti a meghibásodó lemezekre vonatkozó figyelmeztetéseket.",
     "disks_hidden_label": "Rejtett partíciók",
-    "disks_hidden_hint_new": "Meghajtóbetűjelek vagy csatolási pontok vesszővel elválasztva. Az eszköz használói nem látják őket.",
     "save_disks": "Lemezszabályok mentése",
     "quotas_note": "Korlátok az eszköz minden felhasználójára.",
     "quotas_cpu_label": "Processzorkorlát",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "A terminált nem sikerült betölteni. Töltse újra az oldalt, és próbálja újra.",
     "files_up": "Egy szinttel feljebb",
     "files_go": "Megnyitás",
-    "files_mkdir": "Új mappa",
     "files_name": "Név",
     "files_size": "Méret",
     "files_perms": "Jogosultságok",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} mappa, {files} fájl",
     "files_link": "Hivatkozás",
     "file_content": "Fájl tartalma",
-    "file_save": "Fájl mentése",
     "file_meta_text": "{size}, szöveg.",
     "file_meta_binary": "{size}, bináris fájl. Csak olvasható.",
     "file_meta_truncated": "Csak az első 256 KB látszik, ezért itt a fájl csak olvasható.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Mappák betöltése…",
     "files_roots_none": "A konzol nem jelzett mappát. A / mappában indul.",
     "files_roots_error": "A mappák listája nem tölthető be. A fájllista a / mappában indul.",
-    "root_writable": "Itt a fájlok módosíthatók",
     "files_super_admin_only": "Itt csak szuper rendszergazda nyithat meg fájlokat, mert ezek a mappák a szerver kulcsait és titkait tartalmazzák."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Kliensarculati profil",
     "hint": "A NeoDesk Desktop és a NeoDesk Companion az oldal minden beállítását használja. A sima RustDesk-kliensek csak a cégnevet kapják meg.",
     "company_name": "Cégnév",
     "support_contact": "Támogatási kapcsolattartó",
@@ -8345,29 +8317,14 @@
     "website": "Weboldal",
     "accent_color": "Kiemelőszín",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG vagy WebP, legfeljebb 512 KiB.",
-    "clear_logo": "Logó eltávolítása",
-    "preview_neodesk": "NeoDesk előnézet",
-    "preview_rustdesk": "RustDesk részhalmaz (életjel)",
-    "preview_rustdesk_hint": "A gyári RustDesk nem hívja a /api/branding végpontot — ezek a beállítások a strategy.config_options-ba kerülnek.",
-    "revision": "Változat",
-    "saved": "Mentve",
     "save_failed": "A mentés nem sikerült. A módosításai még megvannak.",
     "load_failed": "Nem sikerült betölteni a kliens arculatát.",
-    "logo_too_large": "A logó legfeljebb 512 KiB lehet.",
-    "logo_invalid": "PNG, JPEG vagy WebP képet használjon.",
     "page_description": "A név, az elérhetőségek, a szín és a logó, amelyet a NeoDesk Desktop és a NeoDesk Companion a felhasználóinak mutat.",
     "contact_title": "Cég és kapcsolat",
     "contact_note": "A kliensben jelenik meg, hogy a felhasználók tudják, ki segít nekik, és hogyan érhetik el Önt.",
-    "company_hint": "Hagyja meg a NeoDesk nevet, ha az alapértelmezett nevet szeretné. Minden más név a sima RustDesk-kliensekhez is eljut.",
     "support_hint": "Egy személy vagy csapat, akitől segítséget lehet kérni, például az IT ügyfélszolgálat.",
-    "look_title": "Szín és logó",
-    "accent_hint": "A kliens gombjaihoz és kiemeléseihez. Adjon meg egy hexa értéket, például: #4f6ef7.",
     "accent_invalid": "A kiemelőszínnek hexa értéknek kell lennie, például: #4f6ef7.",
-    "logo_preview_alt": "Jelenlegi logó",
-    "no_logo": "Nincs logó. A kliens a NeoDesk logóját mutatja.",
     "effect": "A kliensek akkor veszik át a változásokat, amikor legközelebb jelentkeznek a szervernél.",
-    "save": "Kliensarculat mentése",
     "last_saved": "Utoljára mentve: {date}",
     "preview_title": "Előnézet",
     "preview_note": "Nagyjából így jeleníti meg a kliens ezeket az értékeket. Az előnézet gépelés közben követi az űrlapot.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Hozzon létre egy kódot, és itt jelenik meg, elég nagyban ahhoz, hogy felolvassa."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Távoli támogatás beállítása innen: {server}",
-      "invite_heading": "Távoli támogatás beállítása a számítógépén",
-      "invite_intro": "{sender} ({server}) meghívja, hogy állítsa be a NeoDesk Desktopot a számítógépén. Ezután a(z) {server} segíteni tud Önnek rajta.",
-      "invite_steps": "Nyissa meg ezt a linket azon a számítógépen, amelyet be szeretne állítani:",
-      "invite_button": "Számítógép beállítása",
-      "invite_expires": "{expires}-ig működik.",
-      "invite_code": "Már megvan a NeoDesk Desktop? Nyisd meg a Beállítások, Szerver, Csatlakozás szerverhez menüt, és írd be ezt a kódot:",
-      "support_subject": "{sender} ({server}) segíteni szeretne neked",
-      "support_heading": "A támogatási munkameneted kész",
-      "support_intro": "{sender} ({server}) segíteni szeretne neked.",
-      "support_steps": "Nyisd meg ezt a linket azon a számítógépen, amelyhez segítség kell. Töltsd le a NeoDesk Companion alkalmazást, nyisd meg, és kattints az Engedélyezés gombra. Semmi sem települ.",
-      "support_button": "A támogatási munkamenet indítása",
-      "support_expires": "A link egyszer működik, {expires}-ig.",
-      "footer": "Küldte: {host}, a(z) {server} nevében. Ha nem vártad ezt a levelet, figyelmen kívül hagyhatod.",
-      "welcome_subject": "{sender} meghívta Önt ide: {server}",
-      "welcome_lead": "Állítsa be a NeoDesk Desktop alkalmazást a számítógépén. Néhány percig tart.",
-      "welcome_button": "NeoDesk Desktop beállítása",
-      "welcome_step_1": "Töltse le és nyissa meg a NeoDesk Desktop alkalmazást.",
-      "welcome_step_2": "Kattintson a Telepítés gombra.",
-      "welcome_step_3": "Kész: a(z) {company} ügyfélszolgálata mostantól segíthet Önnek, és látja, ha valaki csatlakozik.",
-      "welcome_link": "Ha a gomb nem működik, nyissa meg ezt a linket a számítógépen:"
-    },
     "invite": {
       "button": "Számítógép hozzáadása",
       "title": "Számítógép hozzáadása",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "Az e-mail-címe módosul",
-    "notice_lead": "A(z) {username} fiókja e-mail-címe itt: {server} erre módosul: {email}. A módosítás az új cím megerősítése után lép érvénybe.",
     "unusable": "Ez a link már nem működik. Felhasználták, lejárt, vagy a módosítást visszavonták. Módosítsa újra a címet a Fiókja oldalon, hogy új linket kapjon.",
     "page_title": "Erősítse meg az e-mail-címét",
     "page_intro": "Legyen a(z) {email} a(z) {username} fiókja e-mail-címe?",
@@ -10004,7 +9937,6 @@
     "col_via": "Ezen át",
     "col_result": "Eredmény",
     "col_checked": "Ellenőrizve",
-    "col_relay": "Relay",
     "no_networks": "Nincsenek hálózatok",
     "no_nodes_short": "Nincs",
     "nodes_online": "{online} of {total} online",

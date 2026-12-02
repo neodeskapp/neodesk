@@ -284,7 +284,6 @@
     "devices_now_banned": "ถูกแบน",
     "open_device_list": "เปิดรายการอุปกรณ์",
     "open_server_status": "เปิดสถานะเซิร์ฟเวอร์",
-    "page_intro": "สิ่งที่ต้องให้คุณดูแล สถานะของอุปกรณ์ของคุณ และค่าที่ไคลเอนต์ RustDesk ต้องใช้ในการเชื่อมต่อ",
     "devices_total_line": "อุปกรณ์ทั้งหมด {total} เครื่อง",
     "activate_companion_no_reader": "เบราว์เซอร์นี้อ่านรหัส QR ไม่ได้ ให้อนุมัติอุปกรณ์ที่ {link} แทน",
     "add_widget": "เพิ่มวิดเจ็ต",
@@ -857,7 +856,6 @@
     "tab_branding": "ลักษณะที่ปรากฏ",
     "tab_backup": "สำรองข้อมูล",
     "language": "ภาษา",
-    "change_password": "เปลี่ยนรหัสผ่าน",
     "current_password": "รหัสผ่านปัจจุบัน",
     "new_password": "รหัสผ่านใหม่",
     "confirm_password": "ยืนยันรหัสผ่าน",
@@ -975,7 +973,6 @@
     "connection_mode_restart_started": "เริ่มรีสตาร์ทเซิร์ฟเวอร์แล้ว",
     "connection_mode_not_configurable": "ไม่สามารถเปลี่ยนโหมดการเชื่อมต่อในการติดตั้งนี้ (ไม่พบ systemd unit หรือ docker-compose)",
     "connection_mode_compose_error": "ไม่พบส่วน server environment ใน docker-compose.yml",
-    "advanced_title": "ไฟล์การกำหนดค่า",
     "advanced_warning": "ไฟล์เหล่านี้มีข้อมูลความลับ (API key, รหัสผ่านฐานข้อมูล, session secret) แก้ไขเฉพาะเมื่อเข้าใจผลกระทบ ไวยากรณ์ผิดพลาดอาจทำให้เซิร์ฟเวอร์ไม่สามารถเริ่มต้นได้",
     "advanced_files_label": "ไฟล์",
     "advanced_select_file": "เลือกไฟล์จากรายการเพื่อดูหรือแก้ไขเนื้อหา",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "การแจ้งเตือนความปลอดภัย: การลงชื่อเข้าใช้ที่ล้มเหลว"
     },
     "ui": {
-      "search_placeholder": "ค้นหาการตั้งค่า…",
-      "auth_sub_totp": "การยืนยันตัวตนสองขั้นตอน"
+      "search_placeholder": "ค้นหาการตั้งค่า…"
     },
     "confirm": {
       "ldap_enable_title": "เปิดใช้งาน LDAP หรือไม่?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "นำบัญชีออกจากผู้เช่าแล้ว"
   },
   "generator": {
-    "download_link_hint": "แชร์ลิงก์นี้กับผู้ใช้ปลายทาง พวกเขาจะเห็นหน้าดาวน์โหลดที่มีแบรนด์ ลิงก์ hex เก่ายังใช้งานได้หลังเปลี่ยนลิงก์สั้น",
     "errors": {
       "validation_failed": "การตรวจสอบความถูกต้องล้มเหลว",
       "name_required": "ต้องระบุชื่อชุดรวม",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m ที่แล้ว",
     "hours_ago": "{count}h ที่แล้ว",
     "days_ago": "{count}d ที่แล้ว",
-    "day_mon": "จ.",
-    "day_tue": "อ.",
-    "day_wed": "พ.",
-    "day_thu": "พฤ.",
-    "day_fri": "ศ.",
-    "day_sat": "ส.",
-    "day_sun": "อา.",
     "never": "ไม่เคย"
   },
   "users": {
-    "title": "การจัดการผู้ใช้",
     "add_user": "เพิ่มผู้ใช้",
     "edit_user": "แก้ไขผู้ใช้",
     "username": "ชื่อผู้ใช้",
@@ -3533,9 +3520,6 @@
     "special_keys": "ปุ่มพิเศษ",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "ควบคุมระยะไกล",
-    "phone_unsupported_title": "เดสก์ท็อpระยะไกลต้องใช้หน้าจอที่ใหญ่กว่า",
-    "phone_unsupported_body": "ใช้แท็บเล็ต foldable ที่เปิด หรือเดสก์ท็อป จัดการอุปกรณ์ได้ใน console",
-    "phone_unsupported_back_devices": "กลับไปยังอุปกรณ์",
     "file_local": "คอมพิวเตอร์ในเครื่อง",
     "file_remote": "คอมพิวเตอร์ระยะไกล",
     "file_send": "ส่ง",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "อัปโหลดแบบอักษรสำเร็จ",
     "font_local_empty": "ยังไม่มีแบบอักษรที่ดาวน์โหลด",
     "font_delete": "นำแบบอักษรออก",
-    "builtin_themes_hint": "พรีเซ็ตจะใช้ชุดสีแบบเต็ม (เช่น NeoDesk หรือ insolv Core Server) และแยกจากปุ่มสลับโหมดสว่าง/มืดแบบด่วน",
     "readability_check": "ตรวจสอบความสามารถในการอ่าน",
     "readability_contrast": "อัตราส่วนคอนทราสต์ของ {item} ({ratio}) ต่ำกว่า {minimum}:1",
     "readability_background": "{item} ใช้ {type} ที่มีโอเวอร์เลย์ต่ำ ทำให้ข้อความอ่านได้ยาก",
@@ -4060,7 +4043,6 @@
     "installed": "ติดตั้งเมื่อ",
     "no_programs_match": "ไม่มีโปรแกรมที่ตรงกับการค้นหา",
     "loading_detail": "กำลังโหลดรายงาน…",
-    "detail_none": "อุปกรณ์นี้ยังไม่ได้ส่งรายละเอียดฮาร์ดแวร์ ข้อมูลจะแสดงเมื่อเอเจนต์ NeoDesk ทำงานบนอุปกรณ์นี้",
     "detail_failed": "โหลดรายงานไม่ได้",
     "side_label": "สรุปอุปกรณ์ทั้งหมด",
     "os_title": "ระบบปฏิบัติการ",
@@ -4933,7 +4915,6 @@
     "no_file": "ไม่ได้เลือกไฟล์สำรอง",
     "invalid_json": "ไฟล์สำรองไม่ถูกต้อง: JSON ไม่ถูกต้อง",
     "invalid_format": "ไฟล์สำรองไม่ถูกต้อง: ไม่ใช่ข้อมูลสำรอง NeoDesk",
-    "schedule_title": "การสำรองข้อมูลเต็มรูปแบบตามกำหนดเวลา",
     "schedule_interval_1h": "ทุกชั่วโมง",
     "schedule_interval_6h": "ทุก 6 ชั่วโมง",
     "schedule_interval_12h": "ทุก 12 ชั่วโมง",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "ทุกสัปดาห์",
     "schedule_retention": "เก็บข้อมูลสำรองตามกำหนดเวลา",
     "schedule_run_success": "สร้างและตรวจสอบข้อมูลสำรองแล้ว",
-    "smb_host": "โฮสต์ SMB",
-    "smb_test_success": "เชื่อมต่อ SMB สำเร็จ",
     "stat_database": "เอ็นจิน Database",
     "stat_keys": "รวม Server keys",
     "stat_env": "ไฟล์ Environment",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "ภาพวอลเปเปอร์ไม่ได้ถูกติดตั้งบนเซิร์ฟเวอร์นี้"
   },
   "desktop_login": {
-    "network_error": "ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-    "accounts_title": "เลือกบัญชีของคุณ"
+    "network_error": "ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
   },
   "tokens": {
     "title": "โทเค็นอุปกรณ์",
@@ -5711,7 +5689,6 @@
     "unknown_person": "ใครบางคน",
     "upload_failed": "อัปโหลดไม่สำเร็จ",
     "uploading": "กำลังอัปโหลด…",
-    "mail_subject": "{app}: {name} กำลังรอคำตอบ",
     "old_messages": "ข้อความเก่า",
     "old_messages_hint": "จากแชทก่อนเวอร์ชันนี้ เฉพาะผู้ดูแลระบบเท่านั้นที่เห็น และไม่มีใครเขียนที่นี่ได้",
     "found_messages": "ข้อความ",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "เฝ้าดูสุขภาพดิสก์ (S.M.A.R.T.)",
     "disks_smart_hint": "อุปกรณ์จะรายงานคำเตือนเกี่ยวกับดิสก์ที่กำลังเสีย",
     "disks_hidden_label": "พาร์ทิชันที่ซ่อน",
-    "disks_hidden_hint_new": "อักษรไดรฟ์หรือจุดเมานต์ คั่นด้วยจุลภาค ผู้ใช้บนอุปกรณ์จะมองไม่เห็น",
     "save_disks": "บันทึกกฎดิสก์",
     "quotas_note": "ขีดจำกัดสำหรับผู้ใช้แต่ละคนบนอุปกรณ์",
     "quotas_cpu_label": "ขีดจำกัด CPU",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "โหลดเทอร์มินัลไม่ได้ โหลดหน้าใหม่แล้วลองอีกครั้ง",
     "files_up": "ขึ้นมาหนึ่งระดับ",
     "files_go": "เปิด",
-    "files_mkdir": "โฟลเดอร์ใหม่",
     "files_name": "ชื่อ",
     "files_size": "ขนาด",
     "files_perms": "สิทธิ์",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} โฟลเดอร์, {files} ไฟล์",
     "files_link": "ลิงก์",
     "file_content": "เนื้อหาไฟล์",
-    "file_save": "บันทึกไฟล์",
     "file_meta_text": "{size} ข้อความ",
     "file_meta_binary": "{size} ไฟล์ไบนารี แสดงแบบอ่านอย่างเดียว",
     "file_meta_truncated": "แสดงเพียง 256 KB แรก ไฟล์จึงเป็นแบบอ่านอย่างเดียวที่นี่",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "กำลังโหลดโฟลเดอร์…",
     "files_roots_none": "คอนโซลไม่ได้ระบุโฟลเดอร์ใด จะเริ่มที่ /",
     "files_roots_error": "โหลดรายการโฟลเดอร์ไม่ได้ รายการไฟล์จะเริ่มที่ /",
-    "root_writable": "แก้ไขไฟล์ที่นี่ได้",
     "files_super_admin_only": "เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดไฟล์ที่นี่ได้ เพราะโฟลเดอร์เหล่านี้เก็บคีย์และข้อมูลลับของเซิร์ฟเวอร์"
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "โปรไฟล์แบรนด์ของไคลเอนต์",
     "hint": "NeoDesk Desktop และ NeoDesk Companion ใช้ทุกอย่างในหน้านี้ ไคลเอนต์ RustDesk ทั่วไปได้รับเฉพาะชื่อบริษัท",
     "company_name": "ชื่อบริษัท",
     "support_contact": "ผู้ติดต่อฝ่ายสนับสนุน",
@@ -8345,29 +8317,14 @@
     "website": "เว็บไซต์",
     "accent_color": "สีเน้น",
     "logo": "โลโก้",
-    "logo_hint": "PNG, JPEG หรือ WebP ไม่เกิน 512 KiB",
-    "clear_logo": "ลบโลโก้",
-    "preview_neodesk": "ตัวอย่าง NeoDesk",
-    "preview_rustdesk": "ส่วนย่อยของ RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "RustDesk ทั่วไปไม่เรียก /api/branding — ตัวเลือกเหล่านี้อยู่ใน strategy.config_options",
-    "revision": "รุ่นแก้ไข",
-    "saved": "บันทึกแล้ว",
     "save_failed": "บันทึกไม่สำเร็จ การเปลี่ยนแปลงของคุณยังอยู่",
     "load_failed": "โหลดแบรนด์ของไคลเอนต์ไม่ได้",
-    "logo_too_large": "โลโก้ต้องมีขนาดไม่เกิน 512 KiB",
-    "logo_invalid": "ใช้รูปภาพ PNG, JPEG หรือ WebP",
     "page_description": "ชื่อ รายละเอียดการติดต่อ สี และโลโก้ที่ NeoDesk Desktop และ NeoDesk Companion แสดงต่อผู้ใช้",
     "contact_title": "บริษัทและการติดต่อ",
     "contact_note": "แสดงในไคลเอนต์ เพื่อให้ผู้ใช้รู้ว่าใครกำลังช่วยเหลือและติดต่อคุณได้อย่างไร",
-    "company_hint": "ปล่อยเป็น NeoDesk ไว้หากต้องการใช้ชื่อเริ่มต้น ชื่ออื่นจะส่งไปถึงไคลเอนต์ RustDesk ทั่วไปด้วย",
     "support_hint": "บุคคลหรือทีมที่ขอความช่วยเหลือได้ เช่น ฝ่ายบริการไอที",
-    "look_title": "สีและโลโก้",
-    "accent_hint": "ใช้กับปุ่มและส่วนที่เน้นในไคลเอนต์ ป้อนค่า hex เช่น #4f6ef7",
     "accent_invalid": "สีเน้นต้องเป็นค่า hex เช่น #4f6ef7",
-    "logo_preview_alt": "โลโก้ปัจจุบัน",
-    "no_logo": "ไม่มีโลโก้ ไคลเอนต์จะแสดงโลโก้ NeoDesk",
     "effect": "ไคลเอนต์จะรับการเปลี่ยนแปลงเมื่อติดต่อเซิร์ฟเวอร์ครั้งถัดไป",
-    "save": "บันทึกแบรนด์ของไคลเอนต์",
     "last_saved": "บันทึกล่าสุด {date}",
     "preview_title": "ตัวอย่าง",
     "preview_note": "ไคลเอนต์แสดงค่าเหล่านี้โดยประมาณแบบนี้ ตัวอย่างจะเปลี่ยนตามที่คุณพิมพ์ในแบบฟอร์ม",
@@ -8496,29 +8453,6 @@
     "code_empty": "สร้างรหัสแล้วรหัสจะแสดงที่นี่ในขนาดใหญ่พอให้อ่านออกเสียงได้"
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "ตั้งค่าการสนับสนุนระยะไกลจาก {server}",
-      "invite_heading": "ตั้งค่าการสนับสนุนระยะไกลบนคอมพิวเตอร์ของคุณ",
-      "invite_intro": "{sender} จาก {server} เชิญคุณตั้งค่า NeoDesk Desktop บนคอมพิวเตอร์ของคุณ จากนั้น {server} จะช่วยเหลือคุณบนเครื่องนั้นได้",
-      "invite_steps": "เปิดลิงก์นี้บนคอมพิวเตอร์ที่คุณต้องการตั้งค่า:",
-      "invite_button": "ตั้งค่าคอมพิวเตอร์เครื่องนี้",
-      "invite_expires": "ใช้ได้ถึง {expires}",
-      "invite_code": "มี NeoDesk Desktop อยู่แล้วใช่ไหม เปิด การตั้งค่า, เซิร์ฟเวอร์, เข้าร่วมเซิร์ฟเวอร์ แล้วป้อนรหัสนี้:",
-      "support_subject": "{sender} จาก {server} ต้องการช่วยเหลือคุณ",
-      "support_heading": "เซสชันการช่วยเหลือของคุณพร้อมแล้ว",
-      "support_intro": "{sender} จาก {server} ต้องการช่วยเหลือคุณ",
-      "support_steps": "เปิดลิงก์นี้บนคอมพิวเตอร์ที่คุณต้องการความช่วยเหลือ ดาวน์โหลด NeoDesk Companion เปิดแอป แล้วคลิก อนุญาต ไม่มีการติดตั้งสิ่งใด",
-      "support_button": "เริ่มเซสชันการช่วยเหลือ",
-      "support_expires": "ลิงก์ใช้ได้ครั้งเดียว ถึง {expires}",
-      "footer": "ส่งโดย {host} ในนามของ {server} หากคุณไม่ได้คาดว่าจะได้รับอีเมลนี้ คุณไม่ต้องสนใจได้",
-      "welcome_subject": "{sender} เชิญคุณเข้าร่วม {server}",
-      "welcome_lead": "ตั้งค่า NeoDesk Desktop บนคอมพิวเตอร์ของคุณ ใช้เวลาเพียงไม่กี่นาที",
-      "welcome_button": "ตั้งค่า NeoDesk Desktop",
-      "welcome_step_1": "ดาวน์โหลดและเปิด NeoDesk Desktop",
-      "welcome_step_2": "คลิก ติดตั้ง",
-      "welcome_step_3": "เสร็จแล้ว: ฝ่ายซัพพอร์ตของ {company} ช่วยเหลือคุณได้ตั้งแต่นี้ไป และคุณจะเห็นเมื่อมีคนเชื่อมต่อ",
-      "welcome_link": "หากปุ่มใช้งานไม่ได้ ให้เปิดลิงก์นี้บนคอมพิวเตอร์:"
-    },
     "invite": {
       "button": "เพิ่มคอมพิวเตอร์",
       "title": "เพิ่มคอมพิวเตอร์",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "กำลังเปลี่ยนที่อยู่อีเมลของคุณ",
-    "notice_lead": "ที่อยู่อีเมลของบัญชี {username} บน {server} กำลังเปลี่ยนเป็น {email} จะเปลี่ยนเมื่อยืนยันที่อยู่ใหม่แล้ว",
     "unusable": "ลิงก์นี้ใช้ไม่ได้แล้ว อาจถูกใช้ไปแล้ว หมดอายุ หรือการเปลี่ยนแปลงถูกยกเลิก เปลี่ยนที่อยู่อีกครั้งที่บัญชีของคุณเพื่อรับลิงก์ใหม่",
     "page_title": "ยืนยันที่อยู่อีเมลของคุณ",
     "page_intro": "ใช้ {email} เป็นที่อยู่อีเมลของบัญชี {username} หรือไม่",
@@ -10004,7 +9937,6 @@
     "col_via": "ผ่าน",
     "col_result": "ผลลัพธ์",
     "col_checked": "ตรวจสอบเมื่อ",
-    "col_relay": "รีเลย์",
     "no_networks": "ไม่มีเครือข่าย",
     "no_nodes_short": "ไม่มี",
     "nodes_online": "ออนไลน์ {online} จาก {total}",

@@ -285,7 +285,6 @@
     "devices_now_banned": "محظور",
     "open_device_list": "فتح قائمة الأجهزة",
     "open_server_status": "فتح حالة الخادم",
-    "page_intro": "ما يحتاج إلى انتباهك، وحالة أجهزتك، والقيم التي يحتاجها عملاء RustDesk للاتصال.",
     "devices_total_line": "إجمالي الأجهزة: {total}.",
     "activate_companion_no_reader": "لا يستطيع هذا المتصفح قراءة رموز QR. وافق على الجهاز من {link} بدلاً من ذلك.",
     "add_widget": "إضافة أداة",
@@ -864,7 +863,6 @@
     "tab_branding": "المظهر",
     "tab_backup": "النسخ الاحتياطي",
     "language": "لغة",
-    "change_password": "تغيير كلمة المرور",
     "current_password": "كلمة المرور الحالية",
     "new_password": "كلمة المرور الجديدة",
     "confirm_password": "تأكيد كلمة المرور",
@@ -982,7 +980,6 @@
     "connection_mode_restart_started": "بدأت إعادة تشغيل الخادم",
     "connection_mode_not_configurable": "لا يمكن تغيير وضع الاتصال في هذا النشر (لم يُعثر على وحدة systemd أو docker-compose)",
     "connection_mode_compose_error": "تعذر العثور على قسم بيئة الخادم في docker-compose.yml",
-    "advanced_title": "ملفات التكوين",
     "advanced_warning": "تحتوي هذه الملفات على أسرار (مفاتيح API، كلمات مرور قاعدة البيانات، أسرار الجلسة). قم بالتعديل فقط إذا كنت تفهم التأثير. قد يمنع وجود أخطاء في بناء الجملة الخادمَ من البدء.",
     "advanced_files_label": "الملفات",
     "advanced_select_file": "حدد ملفًا من القائمة لعرض محتواه أو تعديله.",
@@ -1136,8 +1133,7 @@
       "preview_kind_security_alert_failed_signin": "تنبيه أمني: تسجيلات دخول فاشلة"
     },
     "ui": {
-      "search_placeholder": "البحث في الإعدادات…",
-      "auth_sub_totp": "المصادقة الثنائية"
+      "search_placeholder": "البحث في الإعدادات…"
     },
     "confirm": {
       "ldap_enable_title": "تفعيل LDAP؟",
@@ -2562,7 +2558,6 @@
     "action_tenant_user_removed": "تمت إزالة حساب من المستأجر"
   },
   "generator": {
-    "download_link_hint": "شارك هذا الرابط مع المستخدمين النهائيين. ستظهر لهم صفحة تنزيل ذات علامة تجارية. روابط hex القديمة تظل تعمل بعد تغيير الرابط القصير.",
     "errors": {
       "validation_failed": "فشل التحقق من الصحة",
       "name_required": "اسم الحزمة مطلوب",
@@ -2654,17 +2649,9 @@
     "minutes_ago": "{count}m مضت",
     "hours_ago": "{count}h منذ",
     "days_ago": "{count}d منذ",
-    "day_mon": "إثنين",
-    "day_tue": "ثلاثاء",
-    "day_wed": "أربعاء",
-    "day_thu": "خميس",
-    "day_fri": "جمعة",
-    "day_sat": "سبت",
-    "day_sun": "أحد",
     "never": "أبدًا"
   },
   "users": {
-    "title": "إدارة المستخدم",
     "add_user": "إضافة مستخدم",
     "edit_user": "تحرير المستخدم",
     "username": "اسم المستخدم",
@@ -3614,9 +3601,6 @@
     "special_keys": "مفاتيح خاصة",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "تحكم عن بُعد",
-    "phone_unsupported_title": "سطح المكتب البعيد يتطلب شاشة أكبر",
-    "phone_unsupported_body": "استخدم جهاز لوحي أو foldable مفتوح أو سطح مكتب. إدارة الأجهزة متاحة في وحدة التحكم.",
-    "phone_unsupported_back_devices": "العودة إلى الأجهزة",
     "file_local": "الكمبيوتر المحلي",
     "file_remote": "الكمبيوتر البعيد",
     "file_send": "إرسال",
@@ -3841,7 +3825,6 @@
     "font_upload_success": "تم رفع الخط بنجاح.",
     "font_local_empty": "لم يتم تنزيل أي خطوط بعد.",
     "font_delete": "إزالة الخط",
-    "builtin_themes_hint": "تطبّق الإعدادات المسبقة حزمة ألوان كاملة (مثل NeoDesk وinsolv Core Server). وهي منفصلة عن مفتاح التبديل السريع بين الفاتح والداكن.",
     "readability_check": "فحص قابلية القراءة",
     "readability_contrast": "نسبة تباين {item} ({ratio}) أقل من {minimum}:1",
     "readability_background": "يستخدم {item} نوع {type} مع تعتيم منخفض؛ قد يصعب قراءة النص.",
@@ -4153,7 +4136,6 @@
     "installed": "تاريخ التثبيت",
     "no_programs_match": "لا يوجد برنامج يطابق البحث.",
     "loading_detail": "جارٍ تحميل التقرير…",
-    "detail_none": "لم يرسل هذا الجهاز تفاصيل العتاد بعد. ستظهر بمجرد تشغيل وكيل NeoDesk عليه.",
     "detail_failed": "تعذّر تحميل التقرير.",
     "side_label": "ملخص لكل الأجهزة",
     "os_title": "أنظمة التشغيل",
@@ -5056,7 +5038,6 @@
     "no_file": "لم يتم تحديد ملف النسخ الاحتياطي",
     "invalid_json": "ملف النسخ الاحتياطي غير صالح: JSON غير صالح",
     "invalid_format": "ملف النسخ الاحتياطي غير صالح: ليس نسخة احتياطية NeoDesk",
-    "schedule_title": "نسخة احتياطية كاملة مجدولة",
     "schedule_interval_1h": "كل ساعة",
     "schedule_interval_6h": "كل 6 ساعات",
     "schedule_interval_12h": "كل 12 ساعة",
@@ -5064,8 +5045,6 @@
     "schedule_interval_weekly": "كل أسبوع",
     "schedule_retention": "عدد النسخ المجدولة المحفوظة",
     "schedule_run_success": "تم إنشاء النسخة والتحقق منها",
-    "smb_host": "مضيف SMB",
-    "smb_test_success": "نجح اتصال SMB",
     "stat_database": "محرك قاعدة البيانات",
     "stat_keys": "مفاتيح الخادم مضمَّنة",
     "stat_env": "ملف البيئة",
@@ -5206,8 +5185,7 @@
     "wp_unavailable": "لم يتم تثبيت صور الخلفية على هذا الخادم."
   },
   "desktop_login": {
-    "network_error": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
-    "accounts_title": "اختر حسابك"
+    "network_error": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى."
   },
   "tokens": {
     "title": "رموز الجهاز",
@@ -5864,7 +5842,6 @@
     "unknown_person": "شخص ما",
     "upload_failed": "فشل الرفع",
     "uploading": "جارٍ الرفع…",
-    "mail_subject": "{app}: {name} ينتظر ردًا",
     "old_messages": "رسائل قديمة",
     "old_messages_hint": "من المحادثة قبل هذا الإصدار. يراها المسؤولون فقط، ولا يمكن لأحد الكتابة هنا.",
     "found_messages": "الرسائل",
@@ -7056,7 +7033,6 @@
     "disks_smart_label": "مراقبة سلامة الأقراص (S.M.A.R.T.)",
     "disks_smart_hint": "يبلّغ الجهاز عن تحذيرات الأقراص المعطوبة.",
     "disks_hidden_label": "الأقسام المخفية",
-    "disks_hidden_hint_new": "أحرف محركات الأقراص أو نقاط التحميل مفصولة بفواصل. تكون مخفية عن الأشخاص على الجهاز.",
     "save_disks": "حفظ قواعد الأقراص",
     "quotas_note": "حدود لكل مستخدم على الجهاز.",
     "quotas_cpu_label": "حد المعالج",
@@ -7770,7 +7746,6 @@
     "term_lib_failed": "تعذّر تحميل الطرفية. أعد تحميل الصفحة وحاول مرة أخرى.",
     "files_up": "أعلى مستوى واحد",
     "files_go": "فتح",
-    "files_mkdir": "مجلد جديد",
     "files_name": "الاسم",
     "files_size": "الحجم",
     "files_perms": "الأذونات",
@@ -7827,7 +7802,6 @@
     "files_count": "{folders} مجلدات، {files} ملفات",
     "files_link": "رابط",
     "file_content": "محتوى الملف",
-    "file_save": "حفظ الملف",
     "file_meta_text": "{size}، نص.",
     "file_meta_binary": "{size}، ملف ثنائي. يُعرض للقراءة فقط.",
     "file_meta_truncated": "تُعرض أول 256 كيلوبايت فقط، لذا الملف للقراءة فقط هنا.",
@@ -7855,7 +7829,6 @@
     "files_roots_loading": "جارٍ تحميل المجلدات…",
     "files_roots_none": "لم تُبلغ وحدة التحكم عن أي مجلدات. تبدأ من /.",
     "files_roots_error": "تعذّر تحميل قائمة المجلدات. تبدأ قائمة الملفات من /.",
-    "root_writable": "يمكن تغيير الملفات هنا",
     "files_super_admin_only": "يمكن للمسؤول الأعلى فقط فتح الملفات هنا، لأن هذه المجلدات تحتوي على مفاتيح الخادم وأسراره."
   },
   "download": {
@@ -8498,7 +8471,6 @@
     }
   },
   "client_branding": {
-    "form_title": "ملف العلامة التجارية للعميل",
     "hint": "يستخدم NeoDesk Desktop وNeoDesk Companion كل ما في هذه الصفحة. أما عملاء RustDesk العاديون فيحصلون على اسم الشركة فقط.",
     "company_name": "اسم الشركة",
     "support_contact": "جهة الدعم",
@@ -8507,29 +8479,14 @@
     "website": "الموقع الإلكتروني",
     "accent_color": "لون التمييز",
     "logo": "الشعار",
-    "logo_hint": "PNG أو JPEG أو WebP، حتى 512 KiB.",
-    "clear_logo": "إزالة الشعار",
-    "preview_neodesk": "معاينة NeoDesk",
-    "preview_rustdesk": "مجموعة RustDesk الفرعية (heartbeat)",
-    "preview_rustdesk_hint": "لا يستدعي RustDesk الأصلي ‎/api/branding — تدخل هذه الخيارات في strategy.config_options.",
-    "revision": "المراجعة",
-    "saved": "تم الحفظ",
     "save_failed": "تعذّر الحفظ. تغييراتك لا تزال هنا.",
     "load_failed": "تعذّر تحميل علامة العميل.",
-    "logo_too_large": "يجب ألا يتجاوز حجم الشعار 512 KiB.",
-    "logo_invalid": "استخدم صورة PNG أو JPEG أو WebP.",
     "page_description": "الاسم وبيانات الاتصال واللون والشعار التي يعرضها NeoDesk Desktop وNeoDesk Companion للأشخاص الذين يستخدمونهما.",
     "contact_title": "الشركة وبيانات الاتصال",
     "contact_note": "تظهر في العميل ليعرف المستخدمون من يساعدهم وكيف يتواصلون معك.",
-    "company_hint": "اترك NeoDesk للإبقاء على الاسم الافتراضي. أي اسم آخر يصل أيضًا إلى عملاء RustDesk العاديين.",
     "support_hint": "شخص أو فريق يمكن طلب المساعدة منه، مثل مكتب خدمة تقنية المعلومات.",
-    "look_title": "اللون والشعار",
-    "accent_hint": "يُستخدم للأزرار والعناصر المميزة في العميل. أدخل قيمة hex مثل #4f6ef7.",
     "accent_invalid": "يجب أن يكون لون التمييز قيمة hex مثل #4f6ef7.",
-    "logo_preview_alt": "الشعار الحالي",
-    "no_logo": "لا يوجد شعار. يعرض العميل شعار NeoDesk.",
     "effect": "تحصل العملاء على التغييرات في المرة التالية التي تتصل فيها بالخادم.",
-    "save": "حفظ علامة العميل",
     "last_saved": "آخر حفظ {date}",
     "preview_title": "معاينة",
     "preview_note": "هكذا تقريبًا يعرض العميل هذه القيم. تتغير المعاينة أثناء الكتابة في النموذج.",
@@ -8658,29 +8615,6 @@
     "code_empty": "أنشئ رمزًا وسيظهر هنا بحجم كبير يكفي لقراءته بصوت عالٍ."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "إعداد الدعم عن بُعد من {server}",
-      "invite_heading": "أعدّ الدعم عن بُعد على جهاز الكمبيوتر",
-      "invite_intro": "يدعوك {sender} من {server} إلى إعداد NeoDesk Desktop على جهاز الكمبيوتر. بعدها يستطيع {server} مساعدتك عليه.",
-      "invite_steps": "افتح هذا الرابط على الكمبيوتر الذي تريد إعداده:",
-      "invite_button": "إعداد هذا الكمبيوتر",
-      "invite_expires": "يعمل حتى {expires}.",
-      "invite_code": "هل لديك NeoDesk Desktop بالفعل؟ افتح الإعدادات، ثم الخادم، ثم الانضمام إلى خادم، وأدخل هذا الرمز:",
-      "support_subject": "{sender} من {server} يريد مساعدتك",
-      "support_heading": "جلسة الدعم جاهزة",
-      "support_intro": "{sender} من {server} يريد مساعدتك.",
-      "support_steps": "افتح هذا الرابط على الكمبيوتر الذي تحتاج المساعدة فيه. نزّل NeoDesk Companion وافتحه وانقر على سماح. لا يُثبَّت أي شيء.",
-      "support_button": "ابدأ جلسة الدعم",
-      "support_expires": "يعمل الرابط مرة واحدة، حتى {expires}.",
-      "footer": "أرسله {host} نيابة عن {server}. إذا لم تكن تتوقع هذه الرسالة، يمكنك تجاهلها.",
-      "welcome_subject": "دعاك {sender} إلى {server}",
-      "welcome_lead": "قم بإعداد NeoDesk Desktop على الكمبيوتر الخاص بك. يستغرق ذلك بضع دقائق.",
-      "welcome_button": "إعداد NeoDesk Desktop",
-      "welcome_step_1": "نزّل NeoDesk Desktop وافتحه.",
-      "welcome_step_2": "انقر على تثبيت.",
-      "welcome_step_3": "تم: يمكن لفريق دعم {company} مساعدتك من الآن، وسترى عندما يتصل أحد.",
-      "welcome_link": "إذا لم يعمل الزر، فافتح هذا الرابط على الكمبيوتر:"
-    },
     "invite": {
       "button": "إضافة كمبيوتر",
       "title": "إضافة كمبيوتر",
@@ -9535,7 +9469,6 @@
   },
   "email_change": {
     "notice_heading": "يجري تغيير عنوان بريدك الإلكتروني",
-    "notice_lead": "يجري تغيير عنوان البريد الإلكتروني لحسابك {username} على {server} إلى {email}. يتغير بعد تأكيد العنوان الجديد.",
     "unusable": "لم يعد هذا الرابط يعمل. استُخدم، أو انتهت صلاحيته، أو أُلغي التغيير. غيّر العنوان مرة أخرى في حسابك للحصول على رابط جديد.",
     "page_title": "أكّد عنوان بريدك الإلكتروني",
     "page_intro": "هل تريد استخدام {email} عنوانًا للبريد الإلكتروني لحسابك {username}؟",
@@ -10179,7 +10112,6 @@
     "col_via": "عبر",
     "col_result": "النتيجة",
     "col_checked": "وقت الفحص",
-    "col_relay": "الترحيل",
     "no_networks": "لا شبكات",
     "no_nodes_short": "لا شيء",
     "nodes_online": "{online} من {total} متصلة",

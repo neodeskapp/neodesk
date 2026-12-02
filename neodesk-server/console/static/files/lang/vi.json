@@ -284,7 +284,6 @@
     "devices_now_banned": "bị cấm",
     "open_device_list": "Mở danh sách thiết bị",
     "open_server_status": "Mở trạng thái máy chủ",
-    "page_intro": "Những việc cần bạn chú ý, tình trạng các thiết bị của bạn và các giá trị mà client RustDesk cần để kết nối.",
     "devices_total_line": "Tổng cộng {total} thiết bị.",
     "activate_companion_no_reader": "Trình duyệt này không đọc được mã QR. Hãy duyệt thiết bị trong {link}.",
     "add_widget": "Thêm tiện ích",
@@ -857,7 +856,6 @@
     "tab_branding": "Giao diện",
     "tab_backup": "Sao lưu",
     "language": "Ngôn ngữ",
-    "change_password": "Thay đổi mật khẩu",
     "current_password": "Mật khẩu hiện tại",
     "new_password": "Mật khẩu mới",
     "confirm_password": "Xác nhận mật khẩu",
@@ -975,7 +973,6 @@
     "connection_mode_restart_started": "Đã bắt đầu khởi động lại máy chủ",
     "connection_mode_not_configurable": "Không thể thay đổi chế độ kết nối trên triển khai này (không tìm thấy systemd unit hoặc docker-compose)",
     "connection_mode_compose_error": "Không tìm thấy phần server environment trong docker-compose.yml",
-    "advanced_title": "Tệp cấu hình",
     "advanced_warning": "Các tệp này chứa thông tin bí mật (API key, mật khẩu cơ sở dữ liệu, session secret). Chỉ chỉnh sửa khi bạn hiểu rõ tác động. Cú pháp sai có thể khiến máy chủ không khởi động được.",
     "advanced_files_label": "Tệp",
     "advanced_select_file": "Chọn tệp từ danh sách để xem hoặc chỉnh sửa nội dung.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Cảnh báo bảo mật: đăng nhập thất bại"
     },
     "ui": {
-      "search_placeholder": "Tìm kiếm cài đặt…",
-      "auth_sub_totp": "Xác thực hai yếu tố"
+      "search_placeholder": "Tìm kiếm cài đặt…"
     },
     "confirm": {
       "ldap_enable_title": "Bật LDAP?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Đã gỡ tài khoản khỏi đối tượng thuê"
   },
   "generator": {
-    "download_link_hint": "Chia sẻ liên kết này với người dùng cuối. Họ sẽ thấy một trang tải xuống có thương hiệu. Liên kết hex cũ vẫn hoạt động sau khi bạn đổi liên kết ngắn.",
     "errors": {
       "validation_failed": "Xác thực không thành công",
       "name_required": "Tên gói là bắt buộc",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m trước đây",
     "hours_ago": "{count}h trước",
     "days_ago": "{count}d trước",
-    "day_mon": "T2",
-    "day_tue": "T3",
-    "day_wed": "T4",
-    "day_thu": "T5",
-    "day_fri": "T6",
-    "day_sat": "T7",
-    "day_sun": "CN",
     "never": "Chưa bao giờ"
   },
   "users": {
-    "title": "Quản lý người dùng",
     "add_user": "Thêm người dùng",
     "edit_user": "Chỉnh sửa người dùng",
     "username": "Tên người dùng",
@@ -3533,9 +3520,6 @@
     "special_keys": "Phím đặc biệt",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Điều khiển từ xa",
-    "phone_unsupported_title": "Máy tính từ xa cần màn hình lớn hơn",
-    "phone_unsupported_body": "Dùng máy tính bảng, foldable mở hoặc desktop. Quản lý thiết bị vẫn ở console.",
-    "phone_unsupported_back_devices": "Quay lại thiết bị",
     "file_local": "Máy tính cục bộ",
     "file_remote": "Máy tính từ xa",
     "file_send": "Gửi",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "Đã tải lên phông chữ thành công.",
     "font_local_empty": "Chưa có phông chữ nào được tải xuống.",
     "font_delete": "Gỡ phông chữ",
-    "builtin_themes_hint": "Preset áp dụng một bộ màu đầy đủ (ví dụ NeoDesk hoặc insolv Core Server). Chúng tách biệt với nút chuyển nhanh giữa sáng và tối.",
     "readability_check": "Kiểm tra khả năng đọc",
     "readability_contrast": "Độ tương phản của {item} ({ratio}) thấp hơn {minimum}:1",
     "readability_background": "{item} dùng {type} với lớp phủ thấp; văn bản có thể khó đọc.",
@@ -4060,7 +4043,6 @@
     "installed": "Ngày cài đặt",
     "no_programs_match": "Không có chương trình nào khớp với tìm kiếm.",
     "loading_detail": "Đang tải báo cáo…",
-    "detail_none": "Thiết bị này chưa gửi thông tin chi tiết về phần cứng. Thông tin sẽ xuất hiện khi tác tử NeoDesk chạy trên thiết bị.",
     "detail_failed": "Không thể tải báo cáo.",
     "side_label": "Tóm tắt tất cả thiết bị",
     "os_title": "Hệ điều hành",
@@ -4933,7 +4915,6 @@
     "no_file": "Không có tập tin sao lưu nào được chọn",
     "invalid_json": "Tệp sao lưu không hợp lệ: JSON không hợp lệ",
     "invalid_format": "Tệp sao lưu không hợp lệ: không phải là bản sao lưu NeoDesk",
-    "schedule_title": "Sao lưu đầy đủ theo lịch",
     "schedule_interval_1h": "Mỗi giờ",
     "schedule_interval_6h": "Mỗi 6 giờ",
     "schedule_interval_12h": "Mỗi 12 giờ",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Mỗi tuần",
     "schedule_retention": "Giữ bản sao lưu theo lịch",
     "schedule_run_success": "Đã tạo và xác thực bản sao lưu",
-    "smb_host": "Máy chủ SMB",
-    "smb_test_success": "Kết nối SMB thành công",
     "stat_database": "Engine cơ sở dữ liệu",
     "stat_keys": "Đã bao gồm server keys",
     "stat_env": "Tệp environment",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "Hình nền không được cài đặt trên máy chủ này."
   },
   "desktop_login": {
-    "network_error": "Không thể kết nối tới máy chủ. Hãy kiểm tra kết nối rồi thử lại.",
-    "accounts_title": "Chọn tài khoản của bạn"
+    "network_error": "Không thể kết nối tới máy chủ. Hãy kiểm tra kết nối rồi thử lại."
   },
   "tokens": {
     "title": "Mã thông báo thiết bị",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Ai đó",
     "upload_failed": "Tải lên thất bại",
     "uploading": "Đang tải lên…",
-    "mail_subject": "{app}: {name} đang chờ trả lời",
     "old_messages": "Tin nhắn cũ",
     "old_messages_hint": "Từ trò chuyện trước phiên bản này. Chỉ quản trị viên thấy, và không ai có thể viết ở đây.",
     "found_messages": "Tin nhắn",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Theo dõi tình trạng ổ đĩa (S.M.A.R.T.)",
     "disks_smart_hint": "Thiết bị báo cáo cảnh báo về ổ đĩa sắp hỏng.",
     "disks_hidden_label": "Phân vùng ẩn",
-    "disks_hidden_hint_new": "Ký tự ổ đĩa hoặc điểm gắn kết, cách nhau bằng dấu phẩy. Người dùng trên thiết bị không thấy chúng.",
     "save_disks": "Lưu quy tắc ổ đĩa",
     "quotas_note": "Giới hạn cho từng người dùng trên thiết bị.",
     "quotas_cpu_label": "Giới hạn CPU",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "Không tải được terminal. Hãy tải lại trang rồi thử lại.",
     "files_up": "Lên một cấp",
     "files_go": "Mở",
-    "files_mkdir": "Thư mục mới",
     "files_name": "Tên",
     "files_size": "Kích thước",
     "files_perms": "Quyền",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} thư mục, {files} tệp",
     "files_link": "Liên kết",
     "file_content": "Nội dung tệp",
-    "file_save": "Lưu tệp",
     "file_meta_text": "{size}, văn bản.",
     "file_meta_binary": "{size}, tệp nhị phân. Chỉ đọc.",
     "file_meta_truncated": "Chỉ hiện 256 KB đầu, nên ở đây tệp chỉ đọc.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Đang tải thư mục…",
     "files_roots_none": "Bảng điều khiển không báo thư mục nào. Bắt đầu ở /.",
     "files_roots_error": "Không tải được danh sách thư mục. Danh sách tệp bắt đầu ở /.",
-    "root_writable": "Có thể thay đổi tệp ở đây",
     "files_super_admin_only": "Chỉ quản trị viên cấp cao mới mở được tệp ở đây, vì các thư mục này chứa khóa và bí mật của máy chủ."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Hồ sơ thương hiệu máy khách",
     "hint": "NeoDesk Desktop và NeoDesk Companion dùng mọi thứ trên trang này. Ứng dụng khách RustDesk gốc chỉ nhận tên công ty.",
     "company_name": "Tên công ty",
     "support_contact": "Liên hệ hỗ trợ",
@@ -8345,29 +8317,14 @@
     "website": "Trang web",
     "accent_color": "Màu nhấn",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG hoặc WebP, tối đa 512 KiB.",
-    "clear_logo": "Xóa logo",
-    "preview_neodesk": "Xem trước NeoDesk",
-    "preview_rustdesk": "Tập con RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "RustDesk gốc không gọi /api/branding — các tùy chọn này nằm trong strategy.config_options.",
-    "revision": "Bản sửa đổi",
-    "saved": "Đã lưu",
     "save_failed": "Không lưu được. Các thay đổi của bạn vẫn còn ở đây.",
     "load_failed": "Không tải được thương hiệu ứng dụng khách.",
-    "logo_too_large": "Logo phải nhỏ hơn hoặc bằng 512 KiB.",
-    "logo_invalid": "Hãy dùng ảnh PNG, JPEG hoặc WebP.",
     "page_description": "Tên, thông tin liên hệ, màu sắc và logo mà NeoDesk Desktop và NeoDesk Companion hiển thị cho người dùng.",
     "contact_title": "Công ty và liên hệ",
     "contact_note": "Hiển thị trong ứng dụng khách để mọi người biết ai đang giúp họ và cách liên hệ với bạn.",
-    "company_hint": "Để nguyên NeoDesk nếu muốn giữ tên mặc định. Mọi tên khác cũng sẽ tới ứng dụng khách RustDesk gốc.",
     "support_hint": "Một người hoặc nhóm để nhờ giúp đỡ, ví dụ bộ phận hỗ trợ IT.",
-    "look_title": "Màu và logo",
-    "accent_hint": "Dùng cho nút và phần làm nổi bật trong ứng dụng khách. Nhập giá trị hex như #4f6ef7.",
     "accent_invalid": "Màu nhấn phải là giá trị hex như #4f6ef7.",
-    "logo_preview_alt": "Logo hiện tại",
-    "no_logo": "Chưa có logo. Ứng dụng khách hiển thị logo NeoDesk.",
     "effect": "Ứng dụng khách nhận thay đổi vào lần kết nối tiếp theo với máy chủ.",
-    "save": "Lưu thương hiệu ứng dụng khách",
     "last_saved": "Lưu lần cuối {date}",
     "preview_title": "Xem trước",
     "preview_note": "Đại khái ứng dụng hiển thị các giá trị này như sau. Bản xem trước thay đổi theo những gì bạn nhập.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Tạo mã và mã sẽ hiện ở đây đủ lớn để đọc to."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Thiết lập hỗ trợ từ xa từ {server}",
-      "invite_heading": "Thiết lập hỗ trợ từ xa trên máy tính của bạn",
-      "invite_intro": "{sender} từ {server} mời bạn thiết lập NeoDesk Desktop trên máy tính. Sau đó {server} có thể hỗ trợ bạn trên máy đó.",
-      "invite_steps": "Mở liên kết này trên máy tính bạn muốn thiết lập:",
-      "invite_button": "Thiết lập máy tính này",
-      "invite_expires": "Có hiệu lực đến {expires}.",
-      "invite_code": "Đã có NeoDesk Desktop? Mở Cài đặt, Máy chủ, Tham gia máy chủ và nhập mã này:",
-      "support_subject": "{sender} từ {server} muốn giúp bạn",
-      "support_heading": "Phiên hỗ trợ của bạn đã sẵn sàng",
-      "support_intro": "{sender} từ {server} muốn giúp bạn.",
-      "support_steps": "Mở liên kết này trên máy tính bạn cần được giúp. Tải NeoDesk Companion, mở nó và bấm Cho phép. Không có gì được cài đặt.",
-      "support_button": "Bắt đầu phiên hỗ trợ",
-      "support_expires": "Liên kết dùng được một lần, đến {expires}.",
-      "footer": "Gửi bởi {host} cho {server}. Nếu bạn không chờ email này, bạn có thể bỏ qua.",
-      "welcome_subject": "{sender} đã mời bạn tham gia {server}",
-      "welcome_lead": "Thiết lập NeoDesk Desktop trên máy tính của bạn. Chỉ mất vài phút.",
-      "welcome_button": "Thiết lập NeoDesk Desktop",
-      "welcome_step_1": "Tải xuống và mở NeoDesk Desktop.",
-      "welcome_step_2": "Nhấp vào Cài đặt.",
-      "welcome_step_3": "Xong: từ giờ bộ phận hỗ trợ của {company} có thể giúp bạn, và bạn sẽ thấy khi có người kết nối.",
-      "welcome_link": "Nếu nút không hoạt động, hãy mở liên kết này trên máy tính:"
-    },
     "invite": {
       "button": "Thêm máy tính",
       "title": "Thêm máy tính",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "Địa chỉ email của bạn đang được thay đổi",
-    "notice_lead": "Địa chỉ email của tài khoản {username} trên {server} đang được đổi thành {email}. Nó sẽ đổi khi địa chỉ mới được xác nhận.",
     "unusable": "Liên kết này không còn hoạt động. Nó đã được dùng, đã hết hạn, hoặc thay đổi đã bị hủy. Hãy đổi lại địa chỉ trong Tài khoản của bạn để nhận liên kết mới.",
     "page_title": "Xác nhận địa chỉ email của bạn",
     "page_intro": "Dùng {email} làm địa chỉ email của tài khoản {username}?",
@@ -10004,7 +9937,6 @@
     "col_via": "Qua",
     "col_result": "Kết quả",
     "col_checked": "Đã kiểm tra",
-    "col_relay": "Relay",
     "no_networks": "Không có mạng",
     "no_nodes_short": "Không có",
     "nodes_online": "{online} of {total} online",

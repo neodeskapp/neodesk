@@ -284,7 +284,6 @@
     "devices_now_banned": "spärrade",
     "open_device_list": "Öppna enhetslistan",
     "open_server_status": "Öppna serverstatus",
-    "page_intro": "Vad som behöver din uppmärksamhet, hur dina enheter mår och vilka värden RustDesk-klienter behöver för att ansluta.",
     "devices_total_line": "{total} enheter totalt.",
     "activate_companion_no_reader": "Den här webbläsaren kan inte läsa QR-koder. Godkänn enheten under {link} i stället.",
     "add_widget": "Lägg till widget",
@@ -857,7 +856,6 @@
     "tab_branding": "Utseende",
     "tab_backup": "Säkerhetskopia",
     "language": "Språk",
-    "change_password": "Ändra lösenord",
     "current_password": "Aktuellt lösenord",
     "new_password": "Nytt lösenord",
     "confirm_password": "Bekräfta lösenord",
@@ -973,7 +971,6 @@
     "connection_mode_saved": "Anslutningsläge sparat",
     "connection_mode_restart_started": "Serveromstart påbörjad",
     "connection_mode_not_configurable": "Anslutningsläget kan inte ändras på den här installationen",
-    "advanced_title": "Konfigurationsfiler",
     "advanced_warning": "Dessa filer innehåller hemligheter. Redigera bara om du vet vad du gör.",
     "advanced_files_label": "Filer",
     "advanced_select_file": "Välj en fil från listan för att visa eller redigera dess innehåll.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Säkerhetslarm: misslyckade inloggningar"
     },
     "ui": {
-      "search_placeholder": "Sök i inställningar…",
-      "auth_sub_totp": "Tvåfaktorsautentisering"
+      "search_placeholder": "Sök i inställningar…"
     },
     "confirm": {
       "ldap_enable_title": "Aktivera LDAP?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Konto borttaget från klient"
   },
   "generator": {
-    "download_link_hint": "Dela denna länk med slutanvändare. De kommer att se en nedladdningssida med varumärke. Gamla hex-länkar fungerar fortfarande efter att du ändrat den korta länken.",
     "errors": {
       "validation_failed": "Validering misslyckades",
       "name_required": "Paketens namn krävs",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m sedan",
     "hours_ago": "{count}h sedan",
     "days_ago": "{count}d sedan",
-    "day_mon": "mån",
-    "day_tue": "tis",
-    "day_wed": "ons",
-    "day_thu": "tors",
-    "day_fri": "fre",
-    "day_sat": "lör",
-    "day_sun": "sön",
     "never": "Aldrig"
   },
   "users": {
-    "title": "Användarhantering",
     "add_user": "Lägg till användare",
     "edit_user": "Redigera användare",
     "username": "Användarnamn",
@@ -3533,9 +3520,6 @@
     "special_keys": "Specialtangenter",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Fjärrstyrning",
-    "phone_unsupported_title": "Fjärrskrivbord kräver större skärm",
-    "phone_unsupported_body": "Använd surfplatta, uppfälld foldable eller desktop. Enhetshantering finns kvar i konsolen.",
-    "phone_unsupported_back_devices": "Tillbaka till enheter",
     "file_local": "Lokal dator",
     "file_remote": "Fjärrdator",
     "file_send": "Skicka",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "Teckensnittet har laddats upp.",
     "font_local_empty": "Inga teckensnitt har laddats ned än.",
     "font_delete": "Ta bort teckensnitt",
-    "builtin_themes_hint": "Förinställningar använder en komplett färgpalett (till exempel NeoDesk eller insolv Core Server). De är separata från snabbväxlingen mellan ljust och mörkt.",
     "readability_check": "Läsbarhetskontroll",
     "readability_contrast": "Kontrasten för {item} ({ratio}) är under {minimum}:1",
     "readability_background": "{item} använder {type} med ett svagt överlägg; texten kan vara svår att läsa.",
@@ -4060,7 +4043,6 @@
     "installed": "Installerat",
     "no_programs_match": "Inget program matchar sökningen.",
     "loading_detail": "Läser in rapporten…",
-    "detail_none": "Den här enheten har inte skickat maskinvaruinformation än. Den visas när NeoDesk-agenten körs på enheten.",
     "detail_failed": "Det gick inte att läsa in rapporten.",
     "side_label": "Sammanfattning av alla enheter",
     "os_title": "Operativsystem",
@@ -4933,7 +4915,6 @@
     "no_file": "Ingen säkerhetskopia har valts",
     "invalid_json": "Ogiltig säkerhetskopia: ogiltig JSON",
     "invalid_format": "Ogiltig säkerhetskopia: inte en NeoDesk säkerhetskopia",
-    "schedule_title": "Schemalagd fullständig säkerhetskopia",
     "schedule_interval_1h": "Varje timme",
     "schedule_interval_6h": "Var 6:e timme",
     "schedule_interval_12h": "Var 12:e timme",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Varje vecka",
     "schedule_retention": "Behåll schemalagda säkerhetskopior",
     "schedule_run_success": "Säkerhetskopia skapad och validerad",
-    "smb_host": "SMB-värd",
-    "smb_test_success": "SMB-anslutningen lyckades",
     "stat_database": "Databasmotor",
     "stat_keys": "Servernycklar inkluderade",
     "stat_env": "Miljöfil",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "Bakgrundsbilder är inte installerade på denna server."
   },
   "desktop_login": {
-    "network_error": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
-    "accounts_title": "Välj ditt konto"
+    "network_error": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen."
   },
   "tokens": {
     "title": "Enhetstokens",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Någon",
     "upload_failed": "Uppladdningen misslyckades",
     "uploading": "Laddar upp…",
-    "mail_subject": "{app}: {name} väntar på svar",
     "old_messages": "Gamla meddelanden",
     "old_messages_hint": "Från chatten före den här versionen. Bara administratörer ser dem, och ingen kan skriva här.",
     "found_messages": "Meddelanden",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Bevaka diskarnas hälsa (S.M.A.R.T.)",
     "disks_smart_hint": "Enheten rapporterar varningar om diskar som håller på att gå sönder.",
     "disks_hidden_label": "Dolda partitioner",
-    "disks_hidden_hint_new": "Enhetsbokstäver eller monteringspunkter, åtskilda med kommatecken. De döljs för personer på enheten.",
     "save_disks": "Spara diskregler",
     "quotas_note": "Gränser för varje användare på enheten.",
     "quotas_cpu_label": "Processorgräns",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "Det gick inte att läsa in terminalen. Läs in sidan igen och försök på nytt.",
     "files_up": "Upp en nivå",
     "files_go": "Öppna",
-    "files_mkdir": "Ny mapp",
     "files_name": "Namn",
     "files_size": "Storlek",
     "files_perms": "Behörigheter",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} mappar, {files} filer",
     "files_link": "Länk",
     "file_content": "Filinnehåll",
-    "file_save": "Spara fil",
     "file_meta_text": "{size}, text.",
     "file_meta_binary": "{size}, binärfil. Skrivskyddad.",
     "file_meta_truncated": "Bara de första 256 kB visas, så filen är skrivskyddad här.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Läser in mappar…",
     "files_roots_none": "Konsolen angav inga mappar. Den börjar i /.",
     "files_roots_error": "Det gick inte att läsa in listan över mappar. Fillistan börjar i /.",
-    "root_writable": "Filer kan ändras här",
     "files_super_admin_only": "Bara en superadministratör kan öppna filer här, eftersom de här mapparna innehåller serverns nycklar och hemligheter."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Varumärkesprofil för klient",
     "hint": "NeoDesk Desktop och NeoDesk Companion använder allt på den här sidan. Vanliga RustDesk-klienter får bara företagsnamnet.",
     "company_name": "Företagsnamn",
     "support_contact": "Supportkontakt",
@@ -8345,29 +8317,14 @@
     "website": "Webbplats",
     "accent_color": "Accentfärg",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG eller WebP, högst 512 KiB.",
-    "clear_logo": "Ta bort logotyp",
-    "preview_neodesk": "Förhandsvisning av NeoDesk",
-    "preview_rustdesk": "RustDesk-delmängd (heartbeat)",
-    "preview_rustdesk_hint": "Vanliga RustDesk anropar inte /api/branding — de här alternativen hamnar i strategy.config_options.",
-    "revision": "Revision",
-    "saved": "Sparat",
     "save_failed": "Det gick inte att spara. Dina ändringar finns kvar.",
     "load_failed": "Det gick inte att läsa in klientens varumärke.",
-    "logo_too_large": "Logotypen får vara högst 512 KiB.",
-    "logo_invalid": "Använd en PNG-, JPEG- eller WebP-bild.",
     "page_description": "Namnet, kontaktuppgifterna, färgen och logotypen som NeoDesk Desktop och NeoDesk Companion visar för dem som använder dem.",
     "contact_title": "Företag och kontakt",
     "contact_note": "Visas i klienten så att användarna vet vem som hjälper dem och hur de når dig.",
-    "company_hint": "Låt NeoDesk stå kvar för att behålla standardnamnet. Alla andra namn når även vanliga RustDesk-klienter.",
     "support_hint": "En person eller ett team att be om hjälp, till exempel IT-supporten.",
-    "look_title": "Färg och logotyp",
-    "accent_hint": "Används för knappar och markeringar i klienten. Ange ett hexvärde som #4f6ef7.",
     "accent_invalid": "Accentfärgen måste vara ett hexvärde som #4f6ef7.",
-    "logo_preview_alt": "Nuvarande logotyp",
-    "no_logo": "Ingen logotyp. Klienten visar NeoDesk-logotypen.",
     "effect": "Klienterna får ändringarna nästa gång de hör av sig till servern.",
-    "save": "Spara klientens varumärke",
     "last_saved": "Senast sparat {date}",
     "preview_title": "Förhandsvisning",
     "preview_note": "Ungefär så visar klienten dessa värden. Förhandsvisningen följer formuläret medan du skriver.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Skapa en kod så visas den här, stor nog att läsa upp."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Konfigurera fjärrsupport från {server}",
-      "invite_heading": "Konfigurera fjärrsupport på din dator",
-      "invite_intro": "{sender} från {server} bjuder in dig att installera NeoDesk Desktop på din dator. {server} kan sedan hjälpa dig på den.",
-      "invite_steps": "Öppna den här länken på datorn du vill konfigurera:",
-      "invite_button": "Konfigurera den här datorn",
-      "invite_expires": "Den fungerar till {expires}.",
-      "invite_code": "Har du redan NeoDesk Desktop? Öppna Inställningar, Server, Anslut till en server och ange den här koden:",
-      "support_subject": "{sender} från {server} vill hjälpa dig",
-      "support_heading": "Din supportsession är klar",
-      "support_intro": "{sender} från {server} vill hjälpa dig.",
-      "support_steps": "Öppna den här länken på datorn du behöver hjälp med. Ladda ner NeoDesk Companion, öppna den och klicka på Tillåt. Inget installeras.",
-      "support_button": "Starta supportsessionen",
-      "support_expires": "Länken fungerar en gång, till {expires}.",
-      "footer": "Skickat av {host} för {server}. Om du inte väntade dig det här mejlet kan du strunta i det.",
-      "welcome_subject": "{sender} har bjudit in dig till {server}",
-      "welcome_lead": "Konfigurera NeoDesk Desktop på din dator. Det tar några minuter.",
-      "welcome_button": "Konfigurera NeoDesk Desktop",
-      "welcome_step_1": "Ladda ner och öppna NeoDesk Desktop.",
-      "welcome_step_2": "Klicka på Installera.",
-      "welcome_step_3": "Klart: supporten hos {company} kan hjälpa dig från och med nu, och du ser när någon ansluter.",
-      "welcome_link": "Om knappen inte fungerar öppnar du den här länken på datorn:"
-    },
     "invite": {
       "button": "Lägg till en dator",
       "title": "Lägg till en dator",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "Din e-postadress håller på att ändras",
-    "notice_lead": "E-postadressen för ditt konto {username} på {server} ändras till {email}. Den ändras när den nya adressen har bekräftats.",
     "unusable": "Länken fungerar inte längre. Den har använts, gått ut, eller så avbröts ändringen. Byt adress igen under Ditt konto för att få en ny länk.",
     "page_title": "Bekräfta din e-postadress",
     "page_intro": "Använda {email} som e-postadress för ditt konto {username}?",
@@ -10004,7 +9937,6 @@
     "col_via": "Via",
     "col_result": "Resultat",
     "col_checked": "Kontrollerad",
-    "col_relay": "Relay",
     "no_networks": "Inga nätverk",
     "no_nodes_short": "Inga",
     "nodes_online": "{online} of {total} online",

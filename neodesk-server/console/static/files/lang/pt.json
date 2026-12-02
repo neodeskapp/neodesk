@@ -278,7 +278,6 @@
     "devices_now_banned": "banidos",
     "open_device_list": "Abrir a lista de dispositivos",
     "open_server_status": "Abrir o estado do servidor",
-    "page_intro": "O que precisa da sua atenção, como estão os seus dispositivos e os valores de que os clientes RustDesk precisam para se conectar.",
     "devices_total_line": "{total} dispositivos no total.",
     "activate_companion_no_reader": "Este navegador não consegue ler códigos QR. Aprove o dispositivo em {link}.",
     "add_widget": "Adicionar widget",
@@ -851,7 +850,6 @@
     "tab_branding": "Aparência",
     "tab_backup": "Cópias de segurança",
     "language": "Idioma",
-    "change_password": "Alterar palavra-passe",
     "current_password": "Palavra-passe atual",
     "new_password": "Nova palavra-passe",
     "confirm_password": "Confirmar palavra-passe",
@@ -969,7 +967,6 @@
     "connection_mode_restart_started": "Reinício do servidor iniciado",
     "connection_mode_not_configurable": "Não é possível alterar o modo de ligação nesta instalação (não foi encontrada nenhuma unidade systemd nem docker-compose)",
     "connection_mode_compose_error": "Não foi possível encontrar a secção de ambiente do servidor em docker-compose.yml",
-    "advanced_title": "Ficheiros de configuração",
     "advanced_warning": "Estes ficheiros contêm segredos (chaves API, palavras-passe da base de dados, segredos de sessão). Edite-os apenas se souber o que está a fazer. Uma sintaxe incorreta pode impedir o arranque do servidor.",
     "advanced_files_label": "Ficheiros",
     "advanced_select_file": "Selecione um ficheiro da lista para ver ou editar o seu conteúdo.",
@@ -1123,8 +1120,7 @@
       "preview_kind_security_alert_failed_signin": "Alerta de segurança: inícios de sessão falhados"
     },
     "ui": {
-      "search_placeholder": "Pesquisar configurações…",
-      "auth_sub_totp": "Autenticação de dois fatores"
+      "search_placeholder": "Pesquisar configurações…"
     },
     "confirm": {
       "ldap_enable_title": "Ativar o LDAP?",
@@ -2549,7 +2545,6 @@
     "action_tenant_user_removed": "Conta removida do inquilino"
   },
   "generator": {
-    "download_link_hint": "Compartilhe este link com usuários finais. Eles verão uma página de download com sua marca. Links hex antigos continuam funcionando após alterar o link curto.",
     "errors": {
       "validation_failed": "Falha na validação",
       "name_required": "O nome do pacote é obrigatório",
@@ -2641,17 +2636,9 @@
     "minutes_ago": "há {count} minuto(s)",
     "hours_ago": "há {count} hora(s)",
     "days_ago": "há {count} dia(s)",
-    "day_mon": "Seg",
-    "day_tue": "Ter",
-    "day_wed": "Qua",
-    "day_thu": "Qui",
-    "day_fri": "Sex",
-    "day_sat": "Sáb",
-    "day_sun": "Dom",
     "never": "Nunca"
   },
   "users": {
-    "title": "Gestão de utilizadores",
     "add_user": "Adicionar utilizador",
     "edit_user": "Editar utilizador",
     "username": "Nome de utilizador",
@@ -3527,9 +3514,6 @@
     "special_keys": "Teclas especiais",
     "special_print_screen": "Imprimir ecrã",
     "mobile_toolbar": "Controles remotos",
-    "phone_unsupported_title": "Área de trabalho remota requer ecrã maior",
-    "phone_unsupported_body": "Use tablet, foldable aberto ou desktop. A gestão de dispositivos continua na consola.",
-    "phone_unsupported_back_devices": "Voltar aos dispositivos",
     "file_local": "Computador local",
     "file_remote": "Computador remoto",
     "file_send": "Enviar",
@@ -3748,7 +3732,6 @@
     "font_upload_success": "Fonte enviada com sucesso.",
     "font_local_empty": "Nenhuma fonte baixada ainda.",
     "font_delete": "Remover fonte",
-    "builtin_themes_hint": "As predefinições aplicam uma paleta completa (por exemplo, NeoDesk ou insolv Core Server). São independentes da troca rápida entre claro e escuro.",
     "readability_check": "Verificação de legibilidade",
     "readability_contrast": "O contraste de {item} ({ratio}) é inferior a {minimum}:1",
     "readability_background": "{item} usa {type} com uma sobreposição baixa; o texto pode ser difícil de ler.",
@@ -4054,7 +4037,6 @@
     "installed": "Instalado",
     "no_programs_match": "Nenhum programa corresponde à pesquisa.",
     "loading_detail": "Carregando o relatório…",
-    "detail_none": "Este dispositivo ainda não enviou detalhes de hardware. Eles aparecem assim que o agente NeoDesk for executado nele.",
     "detail_failed": "Não foi possível carregar o relatório.",
     "side_label": "Resumo de todos os dispositivos",
     "os_title": "Sistemas operacionais",
@@ -4927,7 +4909,6 @@
     "no_file": "Nenhum ficheiro de backup selecionado",
     "invalid_json": "Ficheiro de backup inválido: JSON inválido",
     "invalid_format": "Ficheiro de backup inválido: não é um backup NeoDesk",
-    "schedule_title": "Backup completo agendado",
     "schedule_interval_1h": "A cada hora",
     "schedule_interval_6h": "A cada 6 horas",
     "schedule_interval_12h": "A cada 12 horas",
@@ -4935,8 +4916,6 @@
     "schedule_interval_weekly": "Todas as semanas",
     "schedule_retention": "Manter cópias agendadas",
     "schedule_run_success": "Backup criado e validado",
-    "smb_host": "Host SMB",
-    "smb_test_success": "Ligação SMB bem-sucedida",
     "stat_database": "Motor de base de dados",
     "stat_keys": "Chaves do servidor incluídas",
     "stat_env": "Ficheiro de ambiente",
@@ -5077,8 +5056,7 @@
     "wp_unavailable": "Papéis de parede indisponíveis"
   },
   "desktop_login": {
-    "network_error": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente.",
-    "accounts_title": "Escolha a sua conta"
+    "network_error": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
   },
   "tokens": {
     "title": "Tokens de acesso",
@@ -5705,7 +5683,6 @@
     "unknown_person": "Alguém",
     "upload_failed": "Falha ao enviar o arquivo",
     "uploading": "Enviando arquivo…",
-    "mail_subject": "{app}: {name} está aguardando uma resposta",
     "old_messages": "Mensagens antigas",
     "old_messages_hint": "Do chat anterior a esta versão. Só os administradores as veem, e ninguém pode escrever aqui.",
     "found_messages": "Mensagens",
@@ -6888,7 +6865,6 @@
     "disks_smart_label": "Vigiar a saúde dos discos (S.M.A.R.T.)",
     "disks_smart_hint": "O dispositivo informa avisos sobre discos com falha.",
     "disks_hidden_label": "Partições ocultas",
-    "disks_hidden_hint_new": "Letras de unidade ou pontos de montagem, separados por vírgulas. Ficam ocultos para as pessoas no dispositivo.",
     "save_disks": "Salvar regras de discos",
     "quotas_note": "Limites para cada usuário do dispositivo.",
     "quotas_cpu_label": "Limite de CPU",
@@ -7602,7 +7578,6 @@
     "term_lib_failed": "Não foi possível carregar o terminal. Recarregue a página e tente novamente.",
     "files_up": "Subir um nível",
     "files_go": "Abrir",
-    "files_mkdir": "Nova pasta",
     "files_name": "Nome",
     "files_size": "Tamanho",
     "files_perms": "Permissões",
@@ -7659,7 +7634,6 @@
     "files_count": "{folders} pastas, {files} ficheiros",
     "files_link": "Ligação",
     "file_content": "Conteúdo do ficheiro",
-    "file_save": "Guardar ficheiro",
     "file_meta_text": "{size}, texto.",
     "file_meta_binary": "{size}, ficheiro binário. Só de leitura.",
     "file_meta_truncated": "Só são mostrados os primeiros 256 KB, por isso aqui o ficheiro é só de leitura.",
@@ -7687,7 +7661,6 @@
     "files_roots_loading": "A carregar pastas…",
     "files_roots_none": "A consola não indicou nenhuma pasta. Começa em /.",
     "files_roots_error": "Não foi possível carregar a lista de pastas. A lista de ficheiros começa em /.",
-    "root_writable": "Aqui é possível alterar ficheiros",
     "files_super_admin_only": "Só um superadministrador pode abrir ficheiros aqui, porque estas pastas contêm as chaves e os segredos do servidor."
   },
   "download": {
@@ -8330,7 +8303,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Perfil de marca do cliente",
     "hint": "O NeoDesk Desktop e o NeoDesk Companion usam tudo o que está nesta página. Os clientes RustDesk normais só recebem o nome da empresa.",
     "company_name": "Nome da empresa",
     "support_contact": "Contacto de suporte",
@@ -8339,29 +8311,14 @@
     "website": "Site",
     "accent_color": "Cor de destaque",
     "logo": "Logótipo",
-    "logo_hint": "PNG, JPEG ou WebP, até 512 KiB.",
-    "clear_logo": "Remover logótipo",
-    "preview_neodesk": "Pré-visualização do NeoDesk",
-    "preview_rustdesk": "Subconjunto do RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "O RustDesk padrão não chama /api/branding — estas opções vão em strategy.config_options.",
-    "revision": "Revisão",
-    "saved": "Guardado",
     "save_failed": "Não foi possível guardar. As suas alterações continuam aqui.",
     "load_failed": "Não foi possível carregar a marca do cliente.",
-    "logo_too_large": "O logótipo tem de ter 512 KiB ou menos.",
-    "logo_invalid": "Use uma imagem PNG, JPEG ou WebP.",
     "page_description": "O nome, os contactos, a cor e o logótipo que o NeoDesk Desktop e o NeoDesk Companion mostram a quem os usa.",
     "contact_title": "Empresa e contacto",
     "contact_note": "Aparece no cliente para que as pessoas saibam quem as está a ajudar e como contactá-lo.",
-    "company_hint": "Deixe NeoDesk para manter o nome predefinido. Qualquer outro nome chega também aos clientes RustDesk normais.",
     "support_hint": "Uma pessoa ou equipa a quem pedir ajuda, por exemplo o suporte de TI.",
-    "look_title": "Cor e logótipo",
-    "accent_hint": "Usada nos botões e destaques do cliente. Introduza um valor hexadecimal como #4f6ef7.",
     "accent_invalid": "A cor de destaque tem de ser um valor hexadecimal como #4f6ef7.",
-    "logo_preview_alt": "Logótipo atual",
-    "no_logo": "Sem logótipo. O cliente mostra o logótipo NeoDesk.",
     "effect": "Os clientes aplicam as alterações da próxima vez que contactarem o servidor.",
-    "save": "Guardar a marca do cliente",
     "last_saved": "Guardado pela última vez a {date}",
     "preview_title": "Pré-visualização",
     "preview_note": "Aproximadamente como o cliente mostra estes valores. A pré-visualização acompanha o formulário enquanto escreve.",
@@ -8490,29 +8447,6 @@
     "code_empty": "Crie um código e ele aparece aqui, grande o suficiente para ser lido em voz alta."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Configure o suporte remoto de {server}",
-      "invite_heading": "Configure o suporte remoto no seu computador",
-      "invite_intro": "{sender} de {server} convida-o a instalar o NeoDesk Desktop no seu computador. Depois, {server} pode ajudá-lo nele.",
-      "invite_steps": "Abra esta ligação no computador que quer configurar:",
-      "invite_button": "Configurar este computador",
-      "invite_expires": "Funciona até {expires}.",
-      "invite_code": "Já tem o NeoDesk Desktop? Abra Definições, Servidor, Juntar-se a um servidor e introduza este código:",
-      "support_subject": "{sender} de {server} quer ajudá-lo",
-      "support_heading": "A sua sessão de suporte está pronta",
-      "support_intro": "{sender} de {server} quer ajudá-lo.",
-      "support_steps": "Abra esta ligação no computador com que precisa de ajuda. Transfira o NeoDesk Companion, abra-o e clique em Permitir. Nada é instalado.",
-      "support_button": "Iniciar a sessão de suporte",
-      "support_expires": "A ligação funciona uma vez, até {expires}.",
-      "footer": "Enviado por {host} para {server}. Se não esperava este e-mail, pode ignorá-lo.",
-      "welcome_subject": "{sender} enviou um convite para {server}",
-      "welcome_lead": "Configure o NeoDesk Desktop no seu computador. Leva poucos minutos.",
-      "welcome_button": "Configurar o NeoDesk Desktop",
-      "welcome_step_1": "Faça o download e abra o NeoDesk Desktop.",
-      "welcome_step_2": "Clique em Instalar.",
-      "welcome_step_3": "Pronto: a partir de agora, o suporte de {company} pode ajudar, e verá quando alguém se conectar.",
-      "welcome_link": "Se o botão não funcionar, abra este link no computador:"
-    },
     "invite": {
       "button": "Adicionar um computador",
       "title": "Adicionar um computador",
@@ -9361,7 +9295,6 @@
   },
   "email_change": {
     "notice_heading": "O seu endereço de email está a ser alterado",
-    "notice_lead": "O endereço de email da sua conta {username} em {server} está a ser alterado para {email}. Muda assim que o novo endereço for confirmado.",
     "unusable": "Esta ligação já não funciona. Foi usada, expirou ou a alteração foi cancelada. Altere de novo o endereço em A sua conta para receber uma nova ligação.",
     "page_title": "Confirme o seu endereço de email",
     "page_intro": "Usar {email} como endereço de email da sua conta {username}?",
@@ -9998,7 +9931,6 @@
     "col_via": "Via",
     "col_result": "Resultado",
     "col_checked": "Verificado",
-    "col_relay": "Relay",
     "no_networks": "Sem redes",
     "no_nodes_short": "Nenhum",
     "nodes_online": "{online} of {total} online",

@@ -278,7 +278,6 @@
     "devices_now_banned": "已封禁",
     "open_device_list": "打开设备列表",
     "open_server_status": "打开服务器状态",
-    "page_intro": "需要您处理的事项、设备的状态，以及 RustDesk 客户端连接所需的值。",
     "devices_total_line": "共 {total} 台设备。",
     "activate_companion_no_reader": "此浏览器无法读取二维码。请改在 {link} 中批准设备。",
     "add_widget": "添加小组件",
@@ -936,7 +935,6 @@
     "oidc_test_failed": "发现失败",
     "oidc_issuer_required": "测试发现需要发行者 URL",
     "language": "语言",
-    "change_password": "修改密码",
     "current_password": "当前密码",
     "new_password": "新密码",
     "confirm_password": "确认密码",
@@ -969,7 +967,6 @@
     "connection_mode_restart_started": "服务器重启已启动",
     "connection_mode_not_configurable": "此部署无法更改连接模式（未找到 systemd 单元或 docker-compose）",
     "connection_mode_compose_error": "在 docker-compose.yml 中找不到服务器环境节",
-    "advanced_title": "配置文件",
     "advanced_warning": "这些文件包含机密（API 密钥、数据库密码、会话密钥）。仅在清楚操作影响时进行编辑。语法错误可能导致服务器无法启动。",
     "advanced_files_label": "文件",
     "advanced_select_file": "从列表中选择文件以查看或编辑其内容。",
@@ -1123,8 +1120,7 @@
       "preview_kind_security_alert_failed_signin": "安全警报：登录失败"
     },
     "ui": {
-      "search_placeholder": "搜索设置…",
-      "auth_sub_totp": "双因素身份验证"
+      "search_placeholder": "搜索设置…"
     },
     "confirm": {
       "ldap_enable_title": "启用 LDAP？",
@@ -2549,7 +2545,6 @@
     "action_tenant_user_removed": "账号已移出租户"
   },
   "generator": {
-    "download_link_hint": "将此链接分享给最终用户。他们会看到带品牌标识的下载页面。 更改短链接后，旧的 hex 链接仍然有效。",
     "errors": {
       "validation_failed": "验证失败",
       "name_required": "必须填写安装包名称",
@@ -2641,17 +2636,9 @@
     "minutes_ago": "{count}分钟前",
     "hours_ago": "{count}小时前",
     "days_ago": "{count}天前",
-    "day_mon": "周一",
-    "day_tue": "周二",
-    "day_wed": "周三",
-    "day_thu": "周四",
-    "day_fri": "周五",
-    "day_sat": "周六",
-    "day_sun": "周日",
     "never": "从未"
   },
   "users": {
-    "title": "用户管理",
     "add_user": "添加用户",
     "edit_user": "编辑用户",
     "username": "用户名",
@@ -3527,9 +3514,6 @@
     "special_keys": "特殊键",
     "special_print_screen": "Print Screen 键",
     "mobile_toolbar": "远程控制",
-    "phone_unsupported_title": "远程桌面需要更大的屏幕",
-    "phone_unsupported_body": "请使用平板、展开的折叠屏或桌面设备。仍可在控制台管理设备。",
-    "phone_unsupported_back_devices": "返回设备",
     "file_local": "本地计算机",
     "file_remote": "远程计算机",
     "file_send": "发送",
@@ -3748,7 +3732,6 @@
     "font_upload_success": "字体上传成功。",
     "font_local_empty": "尚未下载任何字体。",
     "font_delete": "移除字体",
-    "builtin_themes_hint": "预设会应用完整的配色方案（例如 NeoDesk 或 insolv Core Server），与快速明暗切换不同。",
     "readability_check": "可读性检查",
     "readability_contrast": "{item} 的对比度（{ratio}）低于 {minimum}:1",
     "readability_background": "{item} 使用低覆盖度的 {type}，文字可能难以阅读。",
@@ -4054,7 +4037,6 @@
     "installed": "安装日期",
     "no_programs_match": "没有与搜索匹配的程序。",
     "loading_detail": "正在加载报告…",
-    "detail_none": "此设备尚未发送硬件详细信息。设备运行 NeoDesk 代理后即会显示。",
     "detail_failed": "无法加载报告。",
     "side_label": "所有设备概览",
     "os_title": "操作系统",
@@ -4931,16 +4913,13 @@
     "no_file": "未选择备份文件",
     "invalid_json": "无效的备份文件：不是有效的 JSON",
     "invalid_format": "无效的备份文件：不是 NeoDesk 备份",
-    "schedule_title": "计划的完整备份",
     "schedule_interval_1h": "每小时",
     "schedule_interval_6h": "每 6 小时",
     "schedule_interval_12h": "每 12 小时",
     "schedule_interval_24h": "每 24 小时",
     "schedule_interval_weekly": "每周",
     "schedule_retention": "保留计划备份",
-    "schedule_run_success": "备份已创建并验证",
-    "smb_host": "SMB 主机",
-    "smb_test_success": "SMB 连接成功"
+    "schedule_run_success": "备份已创建并验证"
   },
   "cdap": {
     "device_detail": "IoT 设备",
@@ -5090,8 +5069,7 @@
     "wp_unavailable": "此服务器上未安装壁纸图片。"
   },
   "desktop_login": {
-    "network_error": "无法连接到服务器。请检查网络连接后重试。",
-    "accounts_title": "选择您的账号"
+    "network_error": "无法连接到服务器。请检查网络连接后重试。"
   },
   "permissions": {
     "title": "权限管理",
@@ -6048,7 +6026,6 @@
     "unknown_person": "某人",
     "upload_failed": "上传失败",
     "uploading": "正在上传…",
-    "mail_subject": "{app}：{name} 正在等待回复",
     "old_messages": "旧消息",
     "old_messages_hint": "来自此版本之前的聊天。只有管理员可以看到，任何人都不能在此发言。",
     "found_messages": "消息",
@@ -7231,7 +7208,6 @@
     "disks_smart_label": "监视磁盘健康 (S.M.A.R.T.)",
     "disks_smart_hint": "设备会报告磁盘即将损坏的警告。",
     "disks_hidden_label": "隐藏的分区",
-    "disks_hidden_hint_new": "驱动器号或挂载点，用逗号分隔。设备上的用户看不到它们。",
     "save_disks": "保存磁盘规则",
     "quotas_note": "设备上每个用户的限制。",
     "quotas_cpu_label": "CPU 限制",
@@ -7602,7 +7578,6 @@
     "term_lib_failed": "无法加载终端。请重新加载页面后重试。",
     "files_up": "上一级",
     "files_go": "打开",
-    "files_mkdir": "新建文件夹",
     "files_name": "名称",
     "files_size": "大小",
     "files_perms": "权限",
@@ -7659,7 +7634,6 @@
     "files_count": "{folders} 个文件夹，{files} 个文件",
     "files_link": "链接",
     "file_content": "文件内容",
-    "file_save": "保存文件",
     "file_meta_text": "{size}，文本。",
     "file_meta_binary": "{size}，二进制文件。只读显示。",
     "file_meta_truncated": "只显示前 256 KB，因此这里的文件是只读的。",
@@ -7687,7 +7661,6 @@
     "files_roots_loading": "正在加载文件夹…",
     "files_roots_none": "控制台没有报告任何文件夹，将从 / 开始。",
     "files_roots_error": "无法加载文件夹列表。文件列表从 / 开始。",
-    "root_writable": "可在此更改文件",
     "files_super_admin_only": "只有超级管理员可以在此打开文件，因为这些文件夹存放着服务器的密钥和机密。"
   },
   "download": {
@@ -8330,7 +8303,6 @@
     }
   },
   "client_branding": {
-    "form_title": "客户端品牌配置文件",
     "hint": "NeoDesk Desktop 和 NeoDesk Companion 会使用此页面上的所有内容。普通 RustDesk 客户端只会收到公司名称。",
     "company_name": "公司名称",
     "support_contact": "支持联系人",
@@ -8339,29 +8311,14 @@
     "website": "网站",
     "accent_color": "强调色",
     "logo": "标志",
-    "logo_hint": "PNG、JPEG 或 WebP，最大 512 KiB。",
-    "clear_logo": "移除徽标",
-    "preview_neodesk": "NeoDesk 预览",
-    "preview_rustdesk": "RustDesk 子集（心跳）",
-    "preview_rustdesk_hint": "原版 RustDesk 不会调用 /api/branding — 这些选项会写入 strategy.config_options。",
-    "revision": "修订版本",
-    "saved": "已保存",
     "save_failed": "保存失败。您的更改仍然保留在这里。",
     "load_failed": "无法加载客户端品牌。",
-    "logo_too_large": "徽标不能超过 512 KiB。",
-    "logo_invalid": "请使用 PNG、JPEG 或 WebP 图片。",
     "page_description": "NeoDesk Desktop 和 NeoDesk Companion 向使用者显示的名称、联系方式、颜色和徽标。",
     "contact_title": "公司和联系方式",
     "contact_note": "显示在客户端中，让用户知道谁在帮助他们，以及如何联系您。",
-    "company_hint": "保留 NeoDesk 即使用默认名称。其他任何名称也会显示在普通 RustDesk 客户端中。",
     "support_hint": "可以求助的人或团队，例如 IT 服务台。",
-    "look_title": "颜色和徽标",
-    "accent_hint": "用于客户端中的按钮和突出显示。请输入十六进制值，例如 #4f6ef7。",
     "accent_invalid": "强调色必须是十六进制值，例如 #4f6ef7。",
-    "logo_preview_alt": "当前徽标",
-    "no_logo": "没有徽标。客户端显示 NeoDesk 徽标。",
     "effect": "客户端下次连接服务器时会应用更改。",
-    "save": "保存客户端品牌",
     "last_saved": "上次保存于 {date}",
     "preview_title": "预览",
     "preview_note": "客户端大致会这样显示这些值。预览会随您在表单中的输入而更新。",
@@ -8490,29 +8447,6 @@
     "code_empty": "创建代码后，会在这里以便于朗读的大字显示。"
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "设置来自 {server} 的远程支持",
-      "invite_heading": "在您的电脑上设置远程支持",
-      "invite_intro": "{server} 的 {sender} 邀请您在电脑上设置 NeoDesk Desktop。之后 {server} 就可以在这台电脑上为您提供帮助。",
-      "invite_steps": "请在要设置的电脑上打开此链接：",
-      "invite_button": "设置这台电脑",
-      "invite_expires": "有效期至 {expires}。",
-      "invite_code": "已经装了 NeoDesk Desktop?打开“设置”、“服务器”、“加入服务器”,然后输入这个代码:",
-      "support_subject": "{server} 的 {sender} 想帮助你",
-      "support_heading": "你的支持会话已准备好",
-      "support_intro": "{server} 的 {sender} 想帮助你。",
-      "support_steps": "在需要帮助的电脑上打开这个链接。下载 NeoDesk Companion ,打开它并点击“允许”。不会安装任何东西。",
-      "support_button": "开始支持会话",
-      "support_expires": "链接只能用一次,有效期至 {expires}。",
-      "footer": "由 {host} 代表 {server} 发送。如果你没有预料到这封邮件,可以忽略它。",
-      "welcome_subject": "{sender} 邀请您加入 {server}",
-      "welcome_lead": "在您的电脑上设置 NeoDesk Desktop。只需几分钟。",
-      "welcome_button": "设置 NeoDesk Desktop",
-      "welcome_step_1": "下载并打开 NeoDesk Desktop。",
-      "welcome_step_2": "点击“安装”。",
-      "welcome_step_3": "完成：从现在起，{company} 的支持人员可以为您提供帮助，有人连接时您也能看到。",
-      "welcome_link": "如果按钮无效，请在电脑上打开此链接："
-    },
     "invite": {
       "button": "添加电脑",
       "title": "添加电脑",
@@ -9361,7 +9295,6 @@
   },
   "email_change": {
     "notice_heading": "您的电子邮件地址正在更改",
-    "notice_lead": "您在 {server} 上的账户 {username} 的电子邮件地址正在更改为 {email}。新地址确认后即会更改。",
     "unusable": "此链接已失效。它已被使用、已过期，或更改已取消。请在“您的账户”中重新更改地址以获取新链接。",
     "page_title": "确认您的电子邮件地址",
     "page_intro": "将 {email} 用作账户 {username} 的电子邮件地址？",
@@ -9998,7 +9931,6 @@
     "col_via": "途径",
     "col_result": "结果",
     "col_checked": "检查时间",
-    "col_relay": "中继",
     "no_networks": "无网络",
     "no_nodes_short": "无",
     "nodes_online": "{total} 个中 {online} 个在线",

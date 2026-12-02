@@ -278,7 +278,6 @@
     "devices_now_banned": "zablokováno",
     "open_device_list": "Otevřít seznam zařízení",
     "open_server_status": "Otevřít stav serveru",
-    "page_intro": "Co vyžaduje vaši pozornost, jak se daří vašim zařízením a jaké hodnoty potřebují klienti RustDesk k připojení.",
     "devices_total_line": "Celkem zařízení: {total}.",
     "activate_companion_no_reader": "Tento prohlížeč neumí číst QR kódy. Schvalte zařízení místo toho v sekci {link}.",
     "add_widget": "Přidat widget",
@@ -853,7 +852,6 @@
     "tab_branding": "Vzhled",
     "tab_backup": "Záloha",
     "language": "Jazyk",
-    "change_password": "Změnit heslo",
     "current_password": "Současné heslo",
     "new_password": "Nové heslo",
     "confirm_password": "Potvrdit heslo",
@@ -971,7 +969,6 @@
     "connection_mode_restart_started": "Restart serveru zahájen",
     "connection_mode_not_configurable": "Režim připojení nelze na této instalaci změnit (nenalezena jednotka systemd ani docker-compose)",
     "connection_mode_compose_error": "V souboru docker-compose.yml nebyla nalezena sekce prostředí serveru",
-    "advanced_title": "Konfigurační soubory",
     "advanced_warning": "Tyto soubory obsahují tajné údaje (klíče API, hesla k databázi, tajné klíče relací). Upravujte je, jen když víte, co děláte. Chybná syntaxe může zabránit spuštění serveru.",
     "advanced_files_label": "Soubory",
     "advanced_select_file": "Vyberte soubor ze seznamu a zobrazte nebo upravte jeho obsah.",
@@ -1125,8 +1122,7 @@
       "preview_kind_security_alert_failed_signin": "Bezpečnostní upozornění: neúspěšná přihlášení"
     },
     "ui": {
-      "search_placeholder": "Hledat v nastavení…",
-      "auth_sub_totp": "Dvoufaktorové ověřování"
+      "search_placeholder": "Hledat v nastavení…"
     },
     "confirm": {
       "ldap_enable_title": "Povolit LDAP?",
@@ -2551,7 +2547,6 @@
     "action_tenant_user_removed": "Účet odebrán tenantovi"
   },
   "generator": {
-    "download_link_hint": "Sdílejte tento odkaz s uživateli — zobrazí se jim brandovaná stránka stažení. Staré hex odkazy nadále fungují i po změně krátkého odkazu.",
     "errors": {
       "validation_failed": "Ověření se nezdařilo",
       "name_required": "Název balíčku je povinný",
@@ -2643,17 +2638,9 @@
     "minutes_ago": "před {count}m",
     "hours_ago": "před {count}h",
     "days_ago": "před {count}d",
-    "day_mon": "Po",
-    "day_tue": "Út",
-    "day_wed": "St",
-    "day_thu": "Čt",
-    "day_fri": "Pá",
-    "day_sat": "So",
-    "day_sun": "Ne",
     "never": "Nikdy"
   },
   "users": {
-    "title": "Správa uživatelů",
     "add_user": "Přidat uživatele",
     "edit_user": "Upravit uživatele",
     "username": "Uživatelské jméno",
@@ -3550,9 +3537,6 @@
     "special_keys": "Speciální klávesy",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Vzdálené ovládání",
-    "phone_unsupported_title": "Vzdálená plocha vyžaduje větší obrazovku",
-    "phone_unsupported_body": "Použijte tablet, rozložený fold nebo desktop. Správa zařízení zůstává v konzoli.",
-    "phone_unsupported_back_devices": "Zpět na zařízení",
     "file_local": "Místní počítač",
     "file_remote": "Vzdálený počítač",
     "file_send": "Odeslat",
@@ -3771,7 +3755,6 @@
     "font_upload_success": "Písmo bylo úspěšně nahráno.",
     "font_local_empty": "Zatím nebyla stažena žádná písma.",
     "font_delete": "Odebrat písmo",
-    "builtin_themes_hint": "Předvolby použijí celou sadu barev (např. NeoDesk, insolv Core Server). Jsou oddělené od rychlého přepínače světlý/tmavý.",
     "readability_check": "Kontrola čitelnosti",
     "readability_contrast": "Kontrast {item} ({ratio}) je nižší než {minimum}:1",
     "readability_background": "{item} používá {type} s nízkým překrytím; text může být špatně čitelný.",
@@ -4079,7 +4062,6 @@
     "installed": "Nainstalováno",
     "no_programs_match": "Hledání neodpovídá žádný program.",
     "loading_detail": "Načítání hlášení…",
-    "detail_none": "Toto zařízení zatím neodeslalo podrobnosti o hardwaru. Zobrazí se, jakmile na něm poběží agent NeoDesk.",
     "detail_failed": "Hlášení se nepodařilo načíst.",
     "side_label": "Souhrn všech zařízení",
     "os_title": "Operační systémy",
@@ -4962,7 +4944,6 @@
     "no_file": "Nebyl vybrán žádný záložní soubor",
     "invalid_json": "Neplatný záložní soubor: nejedná se o validní JSON",
     "invalid_format": "Neplatný záložní soubor: nejedná se o zálohu NeoDesk",
-    "schedule_title": "Plánovaná úplná záloha",
     "schedule_interval_1h": "Každou hodinu",
     "schedule_interval_6h": "Každých 6 hodin",
     "schedule_interval_12h": "Každých 12 hodin",
@@ -4970,8 +4951,6 @@
     "schedule_interval_weekly": "Každý týden",
     "schedule_retention": "Ponechat plánované zálohy",
     "schedule_run_success": "Záloha vytvořena a ověřena",
-    "smb_host": "Hostitel SMB",
-    "smb_test_success": "Připojení SMB bylo úspěšné",
     "stat_database": "Silnik databáze",
     "stat_keys": "Klucze servera w kopii",
     "stat_env": "Soubor prostředí",
@@ -5112,8 +5091,7 @@
     "wp_unavailable": "Obrázky tapet nejsou na tomto serveru nainstalovány."
   },
   "desktop_login": {
-    "network_error": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
-    "accounts_title": "Vyberte svůj účet"
+    "network_error": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu."
   },
   "tokens": {
     "title": "Tokeny zařízení",
@@ -5750,7 +5728,6 @@
     "unknown_person": "Někdo",
     "upload_failed": "Nahrání se nezdařilo",
     "uploading": "Nahrávání…",
-    "mail_subject": "{app}: {name} čeká na odpověď",
     "old_messages": "Staré zprávy",
     "old_messages_hint": "Z chatu před touto verzí. Vidí je jen správci a nikdo sem nemůže psát.",
     "found_messages": "Zprávy",
@@ -6936,7 +6913,6 @@
     "disks_smart_label": "Sledovat stav disků (S.M.A.R.T.)",
     "disks_smart_hint": "Zařízení hlásí varování o selhávajících discích.",
     "disks_hidden_label": "Skryté oddíly",
-    "disks_hidden_hint_new": "Písmena jednotek nebo přípojné body oddělené čárkami. Lidé na zařízení je nevidí.",
     "save_disks": "Uložit pravidla disků",
     "quotas_note": "Limity pro každého uživatele zařízení.",
     "quotas_cpu_label": "Limit procesoru",
@@ -7650,7 +7626,6 @@
     "term_lib_failed": "Terminál se nepodařilo načíst. Načtěte stránku znovu a zkuste to znovu.",
     "files_up": "O úroveň výš",
     "files_go": "Otevřít",
-    "files_mkdir": "Nová složka",
     "files_name": "Název",
     "files_size": "Velikost",
     "files_perms": "Oprávnění",
@@ -7707,7 +7682,6 @@
     "files_count": "Složky: {folders}, soubory: {files}",
     "files_link": "Odkaz",
     "file_content": "Obsah souboru",
-    "file_save": "Uložit soubor",
     "file_meta_text": "{size}, text.",
     "file_meta_binary": "{size}, binární soubor. Jen pro čtení.",
     "file_meta_truncated": "Zobrazuje se jen prvních 256 KB, proto je soubor zde jen pro čtení.",
@@ -7735,7 +7709,6 @@
     "files_roots_loading": "Načítání složek…",
     "files_roots_none": "Konzole neohlásila žádné složky. Začíná v /.",
     "files_roots_error": "Seznam složek se nepodařilo načíst. Seznam souborů začíná v /.",
-    "root_writable": "Soubory zde lze měnit",
     "files_super_admin_only": "Soubory zde může otevřít jen super administrátor, protože tyto složky obsahují klíče a tajné údaje serveru."
   },
   "download": {
@@ -8378,7 +8351,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Profil brandingu klienta",
     "hint": "NeoDesk Desktop a NeoDesk Companion používají vše na této stránce. Běžní klienti RustDesk dostanou jen název firmy.",
     "company_name": "Název firmy",
     "support_contact": "Kontakt na podporu",
@@ -8387,29 +8359,14 @@
     "website": "Web",
     "accent_color": "Barva zvýraznění",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG nebo WebP, nejvýše 512 KiB.",
-    "clear_logo": "Odebrat logo",
-    "preview_neodesk": "Náhled NeoDesk",
-    "preview_rustdesk": "Podmnožina RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "Běžný RustDesk nevolá /api/branding — tyto volby patří do strategy.config_options.",
-    "revision": "Revize",
-    "saved": "Uloženo",
     "save_failed": "Uložení se nepodařilo. Vaše změny tu stále jsou.",
     "load_failed": "Vzhled klienta se nepodařilo načíst.",
-    "logo_too_large": "Logo může mít nejvýše 512 KiB.",
-    "logo_invalid": "Použijte obrázek PNG, JPEG nebo WebP.",
     "page_description": "Název, kontaktní údaje, barva a logo, které NeoDesk Desktop a NeoDesk Companion ukazují lidem, kteří je používají.",
     "contact_title": "Firma a kontakt",
     "contact_note": "Zobrazuje se v klientovi, aby lidé věděli, kdo jim pomáhá a jak vás zastihnou.",
-    "company_hint": "Ponechte NeoDesk, pokud chcete zachovat výchozí název. Jakýkoli jiný název se dostane i do běžných klientů RustDesk.",
     "support_hint": "Osoba nebo tým, na který se lidé mohou obrátit o pomoc, například IT helpdesk.",
-    "look_title": "Barva a logo",
-    "accent_hint": "Používá se pro tlačítka a zvýraznění v klientovi. Zadejte hex hodnotu, například #4f6ef7.",
     "accent_invalid": "Barva zvýraznění musí být hex hodnota, například #4f6ef7.",
-    "logo_preview_alt": "Aktuální logo",
-    "no_logo": "Žádné logo. Klient zobrazuje logo NeoDesk.",
     "effect": "Klienti převezmou změny, až se příště ozvou serveru.",
-    "save": "Uložit vzhled klienta",
     "last_saved": "Naposledy uloženo {date}",
     "preview_title": "Náhled",
     "preview_note": "Přibližně takto klient tyto hodnoty zobrazí. Náhled se mění podle toho, co píšete do formuláře.",
@@ -8538,29 +8495,6 @@
     "code_empty": "Vytvořte kód a zobrazí se zde dost velký na to, aby se dal přečíst nahlas."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Nastavte si vzdálenou podporu od {server}",
-      "invite_heading": "Nastavte si na svém počítači vzdálenou podporu",
-      "invite_intro": "{sender} ze {server} vás zve, abyste si na svém počítači nastavili NeoDesk Desktop. {server} vám na něm pak může pomáhat.",
-      "invite_steps": "Otevřete tento odkaz na počítači, který chcete nastavit:",
-      "invite_button": "Nastavit tento počítač",
-      "invite_expires": "Funguje do {expires}.",
-      "invite_code": "Už máte NeoDesk Desktop? Otevřete Nastavení, Server, Připojit k serveru a zadejte tento kód:",
-      "support_subject": "{sender} ze {server} vám chce pomoci",
-      "support_heading": "Vaše relace podpory je připravena",
-      "support_intro": "{sender} ze {server} vám chce pomoci.",
-      "support_steps": "Otevřete tento odkaz na počítači, se kterým potřebujete pomoct. Stáhněte aplikaci NeoDesk Companion, otevřete ji a klikněte na Povolit. Nic se neinstaluje.",
-      "support_button": "Zahájit relaci podpory",
-      "support_expires": "Odkaz funguje jednou, do {expires}.",
-      "footer": "Odesláno z {host} pro {server}. Pokud jste tento e-mail nečekali, můžete ho ignorovat.",
-      "welcome_subject": "{sender} vás zve na {server}",
-      "welcome_lead": "Nastavte si NeoDesk Desktop na svém počítači. Zabere to pár minut.",
-      "welcome_button": "Nastavit NeoDesk Desktop",
-      "welcome_step_1": "Stáhněte a otevřete NeoDesk Desktop.",
-      "welcome_step_2": "Klikněte na Instalovat.",
-      "welcome_step_3": "Hotovo: podpora společnosti {company} vám od teď může pomáhat a uvidíte, když se někdo připojí.",
-      "welcome_link": "Pokud tlačítko nefunguje, otevřete tento odkaz na počítači:"
-    },
     "invite": {
       "button": "Přidat počítač",
       "title": "Přidat počítač",
@@ -9411,7 +9345,6 @@
   },
   "email_change": {
     "notice_heading": "Vaše e-mailová adresa se mění",
-    "notice_lead": "E-mailová adresa vašeho účtu {username} na {server} se mění na {email}. Změní se, jakmile bude nová adresa potvrzena.",
     "unusable": "Tento odkaz už nefunguje. Byl použit, vypršel, nebo byla změna zrušena. Pro nový odkaz změňte adresu znovu na stránce Váš účet.",
     "page_title": "Potvrďte svou e-mailovou adresu",
     "page_intro": "Použít {email} jako e-mailovou adresu vašeho účtu {username}?",
@@ -10050,7 +9983,6 @@
     "col_via": "Přes",
     "col_result": "Výsledek",
     "col_checked": "Zkontrolováno",
-    "col_relay": "Relay",
     "no_networks": "Žádné sítě",
     "no_nodes_short": "Žádné",
     "nodes_online": "{online} of {total} online",

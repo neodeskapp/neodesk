@@ -284,7 +284,6 @@
     "devices_now_banned": "spærret",
     "open_device_list": "Åbn enhedslisten",
     "open_server_status": "Åbn serverstatus",
-    "page_intro": "Hvad der kræver din opmærksomhed, hvordan dine enheder har det, og hvilke værdier RustDesk-klienter skal bruge for at forbinde.",
     "devices_total_line": "{total} enheder i alt.",
     "activate_companion_no_reader": "Denne browser kan ikke læse QR-koder. Godkend enheden under {link} i stedet.",
     "add_widget": "Tilføj widget",
@@ -857,7 +856,6 @@
     "tab_branding": "Udseende",
     "tab_backup": "Sikkerhedskopi",
     "language": "Sprog",
-    "change_password": "Skift adgangskode",
     "current_password": "Nuværende adgangskode",
     "new_password": "Ny adgangskode",
     "confirm_password": "Bekræft adgangskode",
@@ -973,7 +971,6 @@
     "connection_mode_saved": "Forbindelsestilstand gemt",
     "connection_mode_restart_started": "Servergenstart påbegyndt",
     "connection_mode_not_configurable": "Forbindelsestilstand kan ikke ændres på denne installation",
-    "advanced_title": "Konfigurationsfiler",
     "advanced_warning": "Disse filer indeholder hemmeligheder. Rediger kun, hvis du ved, hvad du laver.",
     "advanced_files_label": "Filer",
     "advanced_select_file": "Vælg en fil fra listen for at se eller redigere indholdet.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Sikkerhedsadvarsel: mislykkede logins"
     },
     "ui": {
-      "search_placeholder": "Søg i indstillinger…",
-      "auth_sub_totp": "Tofaktor-godkendelse"
+      "search_placeholder": "Søg i indstillinger…"
     },
     "confirm": {
       "ldap_enable_title": "Aktivér LDAP?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Konto fjernet fra lejer"
   },
   "generator": {
-    "download_link_hint": "Del dette link med slutbrugere. De vil se en mærkevare-downloadside. Gamle hex-links virker stadig efter ændring af det korte link.",
     "errors": {
       "validation_failed": "Validering mislykkedes",
       "name_required": "Bundens navn er påkrævet",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count}m siden",
     "hours_ago": "{count}h siden",
     "days_ago": "{count}d siden",
-    "day_mon": "man",
-    "day_tue": "tir",
-    "day_wed": "ons",
-    "day_thu": "tor",
-    "day_fri": "fre",
-    "day_sat": "lør",
-    "day_sun": "søn",
     "never": "Aldrig"
   },
   "users": {
-    "title": "Brugerstyring",
     "add_user": "Tilføj bruger",
     "edit_user": "Rediger bruger",
     "username": "Brugernavn",
@@ -3533,9 +3520,6 @@
     "special_keys": "Specialtaster",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Fjernbetjening",
-    "phone_unsupported_title": "Fjernskrivebord kræver en større skærm",
-    "phone_unsupported_body": "Brug tablet, foldet foldbar eller desktop. Enhedsstyring er stadig i konsollen.",
-    "phone_unsupported_back_devices": "Tilbage til enheder",
     "file_local": "Lokal computer",
     "file_remote": "Fjerncomputer",
     "file_send": "Send",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "Skrifttypen blev uploadet.",
     "font_local_empty": "Der er endnu ingen downloadede skrifttyper.",
     "font_delete": "Fjern skrifttype",
-    "builtin_themes_hint": "Forudindstillinger anvender en hel farvepakke (f.eks. NeoDesk, insolv Core Server). De er adskilt fra den hurtige lys/mørk-kontakt.",
     "readability_check": "Kontrol af læsbarhed",
     "readability_contrast": "{item}-kontrasten ({ratio}) er under {minimum}:1",
     "readability_background": "{item} bruger {type} med en lav overlejring; teksten kan være svær at læse.",
@@ -4060,7 +4043,6 @@
     "installed": "Installeret",
     "no_programs_match": "Ingen programmer matcher søgningen.",
     "loading_detail": "Indlæser rapporten…",
-    "detail_none": "Denne enhed har ikke sendt hardwareoplysninger endnu. De vises, når NeoDesk-agenten kører på den.",
     "detail_failed": "Rapporten kunne ikke indlæses.",
     "side_label": "Oversigt over alle enheder",
     "os_title": "Styresystemer",
@@ -4933,7 +4915,6 @@
     "no_file": "Ingen backupfil valgt",
     "invalid_json": "Ugyldig backupfil: ikke gyldig JSON",
     "invalid_format": "Ugyldig backupfil: ikke en NeoDesk backup",
-    "schedule_title": "Planlagt fuld backup",
     "schedule_interval_1h": "Hver time",
     "schedule_interval_6h": "Hver 6. time",
     "schedule_interval_12h": "Hver 12. time",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Hver uge",
     "schedule_retention": "Behold planlagte sikkerhedskopier",
     "schedule_run_success": "Backup oprettet og valideret",
-    "smb_host": "SMB-vært",
-    "smb_test_success": "SMB-forbindelse lykkedes",
     "stat_database": "Databasemotor",
     "stat_keys": "Servernøgler inkluderet",
     "stat_env": "Miljøfil",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "Tapetbilleder er ikke installeret på denne server."
   },
   "desktop_login": {
-    "network_error": "Kunne ikke få forbindelse til serveren. Kontrollér din forbindelse, og prøv igen.",
-    "accounts_title": "Vælg din konto"
+    "network_error": "Kunne ikke få forbindelse til serveren. Kontrollér din forbindelse, og prøv igen."
   },
   "tokens": {
     "title": "Enhedstokens",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Nogen",
     "upload_failed": "Upload mislykkedes",
     "uploading": "Uploader…",
-    "mail_subject": "{app}: {name} venter på et svar",
     "old_messages": "Gamle beskeder",
     "old_messages_hint": "Fra chatten før denne version. Kun administratorer ser dem, og ingen kan skrive her.",
     "found_messages": "Beskeder",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Overvåg diskenes tilstand (S.M.A.R.T.)",
     "disks_smart_hint": "Enheden rapporterer advarsler om diske, der svigter.",
     "disks_hidden_label": "Skjulte partitioner",
-    "disks_hidden_hint_new": "Drevbogstaver eller monteringspunkter adskilt af kommaer. De er skjult for personer på enheden.",
     "save_disks": "Gem diskregler",
     "quotas_note": "Grænser for hver bruger på enheden.",
     "quotas_cpu_label": "CPU-grænse",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "Terminalen kunne ikke indlæses. Genindlæs siden, og prøv igen.",
     "files_up": "Et niveau op",
     "files_go": "Åbn",
-    "files_mkdir": "Ny mappe",
     "files_name": "Navn",
     "files_size": "Størrelse",
     "files_perms": "Rettigheder",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} mapper, {files} filer",
     "files_link": "Link",
     "file_content": "Filindhold",
-    "file_save": "Gem fil",
     "file_meta_text": "{size}, tekst.",
     "file_meta_binary": "{size}, binær fil. Vises skrivebeskyttet.",
     "file_meta_truncated": "Kun de første 256 KB vises, så filen er skrivebeskyttet her.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Indlæser mapper…",
     "files_roots_none": "Konsollen har ikke angivet nogen mapper. Den starter i /.",
     "files_roots_error": "Listen over mapper kunne ikke indlæses. Fillisten starter i /.",
-    "root_writable": "Filer kan ændres her",
     "files_super_admin_only": "Kun en superadministrator kan åbne filer her, fordi disse mapper indeholder serverens nøgler og hemmeligheder."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Brandingprofil for klienten",
     "hint": "NeoDesk Desktop og NeoDesk Companion bruger alt på denne side. Almindelige RustDesk-klienter får kun firmanavnet.",
     "company_name": "Firmanavn",
     "support_contact": "Supportkontakt",
@@ -8345,29 +8317,14 @@
     "website": "Websted",
     "accent_color": "Accentfarve",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG eller WebP, op til 512 KiB.",
-    "clear_logo": "Fjern logo",
-    "preview_neodesk": "Forhåndsvisning af NeoDesk",
-    "preview_rustdesk": "RustDesk-delmængde (heartbeat)",
-    "preview_rustdesk_hint": "Almindelig RustDesk kalder ikke /api/branding — disse indstillinger hører til i strategy.config_options.",
-    "revision": "Revision",
-    "saved": "Gemt",
     "save_failed": "Kunne ikke gemme. Dine ændringer er der stadig.",
     "load_failed": "Kunne ikke indlæse klientbrandingen.",
-    "logo_too_large": "Logoet må højst være 512 KiB.",
-    "logo_invalid": "Brug et PNG-, JPEG- eller WebP-billede.",
     "page_description": "Navnet, kontaktoplysningerne, farven og logoet, som NeoDesk Desktop og NeoDesk Companion viser dem, der bruger dem.",
     "contact_title": "Firma og kontakt",
     "contact_note": "Vises i klienten, så brugerne ved, hvem der hjælper dem, og hvordan de kontakter dig.",
-    "company_hint": "Lad NeoDesk stå for at beholde standardnavnet. Alle andre navne når også almindelige RustDesk-klienter.",
     "support_hint": "En person eller et team, man kan bede om hjælp, for eksempel IT-servicedesken.",
-    "look_title": "Farve og logo",
-    "accent_hint": "Bruges til knapper og fremhævninger i klienten. Indtast en hex-værdi som #4f6ef7.",
     "accent_invalid": "Accentfarven skal være en hex-værdi som #4f6ef7.",
-    "logo_preview_alt": "Nuværende logo",
-    "no_logo": "Intet logo. Klienten viser NeoDesk-logoet.",
     "effect": "Klienterne får ændringerne, næste gang de kontakter serveren.",
-    "save": "Gem klientbranding",
     "last_saved": "Sidst gemt {date}",
     "preview_title": "Forhåndsvisning",
     "preview_note": "Sådan viser klienten omtrent disse værdier. Forhåndsvisningen følger formularen, mens du skriver.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Opret en kode, så vises den her, stor nok til at læse højt."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Opsæt fjernsupport fra {server}",
-      "invite_heading": "Opsæt fjernsupport på din computer",
-      "invite_intro": "{sender} fra {server} inviterer dig til at installere NeoDesk Desktop på din computer. {server} kan derefter hjælpe dig på den.",
-      "invite_steps": "Åbn dette link på den computer, du vil sætte op:",
-      "invite_button": "Opsæt denne computer",
-      "invite_expires": "Det virker indtil {expires}.",
-      "invite_code": "Har du allerede NeoDesk Desktop? Åbn Indstillinger, Server, Tilslut en server, og indtast denne kode:",
-      "support_subject": "{sender} fra {server} vil gerne hjælpe dig",
-      "support_heading": "Din supportsession er klar",
-      "support_intro": "{sender} fra {server} vil gerne hjælpe dig.",
-      "support_steps": "Åbn dette link på den computer, du har brug for hjælp med. Hent NeoDesk Companion, åbn den og klik på Tillad. Intet bliver installeret.",
-      "support_button": "Start supportsessionen",
-      "support_expires": "Linket virker én gang, indtil {expires}.",
-      "footer": "Sendt af {host} for {server}. Hvis du ikke ventede denne e-mail, kan du se bort fra den.",
-      "welcome_subject": "{sender} har inviteret dig til {server}",
-      "welcome_lead": "Konfigurer NeoDesk Desktop på din computer. Det tager et par minutter.",
-      "welcome_button": "Konfigurer NeoDesk Desktop",
-      "welcome_step_1": "Download og åbn NeoDesk Desktop.",
-      "welcome_step_2": "Klik på Installér.",
-      "welcome_step_3": "Færdig: supporten hos {company} kan hjælpe dig fra nu af, og du kan se, når nogen opretter forbindelse.",
-      "welcome_link": "Hvis knappen ikke virker, så åbn dette link på computeren:"
-    },
     "invite": {
       "button": "Tilføj en computer",
       "title": "Tilføj en computer",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "Din e-mailadresse bliver ændret",
-    "notice_lead": "E-mailadressen for din konto {username} på {server} bliver ændret til {email}. Den ændres, når den nye adresse er bekræftet.",
     "unusable": "Dette link virker ikke længere. Det er brugt, udløbet, eller ændringen blev annulleret. Skift adressen igen under Din konto for at få et nyt link.",
     "page_title": "Bekræft din e-mailadresse",
     "page_intro": "Vil du bruge {email} som e-mailadresse for din konto {username}?",
@@ -10004,7 +9937,6 @@
     "col_via": "Via",
     "col_result": "Resultat",
     "col_checked": "Kontrolleret",
-    "col_relay": "Relay",
     "no_networks": "Ingen netværk",
     "no_nodes_short": "Ingen",
     "nodes_online": "{online} of {total} online",

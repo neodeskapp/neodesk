@@ -278,7 +278,6 @@
     "devices_now_banned": "zablokowane",
     "open_device_list": "Otwórz listę urządzeń",
     "open_server_status": "Otwórz stan serwera",
-    "page_intro": "Co wymaga Twojej uwagi, w jakim stanie są Twoje urządzenia i jakich wartości klienci RustDesk potrzebują do połączenia.",
     "devices_total_line": "Łącznie urządzeń: {total}.",
     "activate_companion_no_reader": "Ta przeglądarka nie odczytuje kodów QR. Zatwierdź urządzenie w sekcji {link}.",
     "add_widget": "Dodaj widżet",
@@ -864,7 +863,6 @@
     "connection_mode_restart_started": "Restart serwera zainicjowany",
     "connection_mode_not_configurable": "Nie można zmienić trybu na tym wdrożeniu (brak unit systemd lub docker-compose)",
     "connection_mode_compose_error": "Nie znaleziono sekcji environment serwera w docker-compose.yml",
-    "advanced_title": "Pliki konfiguracyjne",
     "advanced_warning": "Te pliki zawierają dane wrażliwe (klucze API, hasła do bazy, sekrety sesji). Edytuj tylko, jeśli wiesz, co robisz. Błędna składnia może uniemożliwić start serwera.",
     "advanced_files_label": "Pliki",
     "advanced_select_file": "Wybierz plik z listy, aby wyświetlić lub edytować jego zawartość.",
@@ -999,7 +997,6 @@
     "oidc_test_failed": "Odkrywanie nie powiodło się",
     "oidc_issuer_required": "URL wystawcy jest wymagany do testu odkrywania",
     "language": "Język",
-    "change_password": "Zmiana hasła",
     "current_password": "Obecne hasło",
     "new_password": "Nowe hasło",
     "confirm_password": "Potwierdź hasło",
@@ -1127,8 +1124,7 @@
       "preview_kind_security_alert_failed_signin": "Alert bezpieczeństwa: nieudane logowania"
     },
     "ui": {
-      "search_placeholder": "Szukaj w ustawieniach…",
-      "auth_sub_totp": "Uwierzytelnianie dwuskładnikowe"
+      "search_placeholder": "Szukaj w ustawieniach…"
     },
     "confirm": {
       "ldap_enable_title": "Włączyć LDAP?",
@@ -2553,7 +2549,6 @@
     "action_tenant_user_removed": "Usunięto konto z dzierżawcy"
   },
   "generator": {
-    "download_link_hint": "Udostępnij ten link użytkownikom — zobaczą oznakowaną stronę pobierania. Stare linki z losowym ID nadal działają po zmianie krótkiego linku.",
     "errors": {
       "validation_failed": "Walidacja nie powiodła się",
       "name_required": "Nazwa pakietu jest wymagana",
@@ -2662,17 +2657,9 @@
     "minutes_ago": "{count}m temu",
     "hours_ago": "{count}h temu",
     "days_ago": "{count}d temu",
-    "day_mon": "Pon",
-    "day_tue": "Wt",
-    "day_wed": "Śr",
-    "day_thu": "Czw",
-    "day_fri": "Pt",
-    "day_sat": "Sob",
-    "day_sun": "Ndz",
     "never": "Nigdy"
   },
   "users": {
-    "title": "Zarządzanie użytkownikami",
     "add_user": "Dodaj użytkownika",
     "edit_user": "Edytuj użytkownika",
     "username": "Nazwa użytkownika",
@@ -3590,9 +3577,6 @@
     "special_keys": "Klawisze specjalne",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Sterowanie zdalne",
-    "phone_unsupported_title": "Pulpit zdalny wymaga większego ekranu",
-    "phone_unsupported_body": "Użyj tabletu, rozłożonego folda lub komputera, aby zdalnie sterować urządzeniami. Zarządzanie urządzeniami nadal działa w konsoli.",
-    "phone_unsupported_back_devices": "Wróć do urządzeń",
     "file_local": "Komputer lokalny",
     "file_remote": "Komputer zdalny",
     "file_send": "Wyślij",
@@ -3811,7 +3795,6 @@
     "font_upload_success": "Czcionka wgrana.",
     "font_local_empty": "Brak pobranych czcionek.",
     "font_delete": "Usuń czcionkę",
-    "builtin_themes_hint": "Presety stosują pełną paletę (np. NeoDesk, insolv Core Server). To osobna rzecz od szybkiego przełącznika jasny/ciemny.",
     "readability_check": "Kontrola czytelności",
     "readability_contrast": "{item}: kontrast ({ratio}) jest niższy niż {minimum}:1",
     "readability_background": "{item} używa {type} z niskim przyciemnieniem; tekst może być trudny do odczytania.",
@@ -4121,7 +4104,6 @@
     "installed": "Zainstalowano",
     "no_programs_match": "Żaden program nie pasuje do wyszukiwania.",
     "loading_detail": "Wczytywanie raportu…",
-    "detail_none": "To urządzenie nie przesłało jeszcze szczegółów sprzętu. Pojawią się, gdy zostanie na nim uruchomiony agent NeoDesk.",
     "detail_failed": "Nie udało się wczytać raportu.",
     "side_label": "Podsumowanie wszystkich urządzeń",
     "os_title": "Systemy operacyjne",
@@ -5018,16 +5000,13 @@
     "no_file": "Nie wybrano pliku kopii zapasowej",
     "invalid_json": "Nieprawidłowy plik kopii: nie jest poprawnym JSON",
     "invalid_format": "Nieprawidłowy plik kopii: to nie jest kopia NeoDesk",
-    "schedule_title": "Cykliczna pełna kopia zapasowa",
     "schedule_interval_1h": "Co godzinę",
     "schedule_interval_6h": "Co 6 godzin",
     "schedule_interval_12h": "Co 12 godzin",
     "schedule_interval_24h": "Co 24 godziny",
     "schedule_interval_weekly": "Co tydzień",
     "schedule_retention": "Zachowaj zaplanowane kopie",
-    "schedule_run_success": "Kopia utworzona i zwalidowana",
-    "smb_host": "Host SMB",
-    "smb_test_success": "Połączenie SMB działa"
+    "schedule_run_success": "Kopia utworzona i zwalidowana"
   },
   "cdap": {
     "device_detail": "Urządzenie IoT",
@@ -5177,8 +5156,7 @@
     "wp_unavailable": "Obrazy tapet nie są zainstalowane na tym serwerze."
   },
   "desktop_login": {
-    "network_error": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.",
-    "accounts_title": "Wybierz swoje konto"
+    "network_error": "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie."
   },
   "permissions": {
     "title": "Uprawnienia",
@@ -6155,7 +6133,6 @@
     "unknown_person": "Ktoś",
     "upload_failed": "Przesyłanie nie powiodło się",
     "uploading": "Przesyłanie…",
-    "mail_subject": "{app}: {name} czeka na odpowiedź",
     "old_messages": "Stare wiadomości",
     "old_messages_hint": "Z czatu sprzed tej wersji. Widzą je tylko administratorzy i nikt nie może tu pisać.",
     "found_messages": "Wiadomości",
@@ -7344,7 +7321,6 @@
     "disks_smart_label": "Monitoruj stan dysków (S.M.A.R.T.)",
     "disks_smart_hint": "Urządzenie zgłasza ostrzeżenia o psujących się dyskach.",
     "disks_hidden_label": "Ukryte partycje",
-    "disks_hidden_hint_new": "Litery dysków lub punkty montowania oddzielone przecinkami. Są ukryte przed osobami na urządzeniu.",
     "save_disks": "Zapisz reguły dysków",
     "quotas_note": "Limity dla każdego użytkownika urządzenia.",
     "quotas_cpu_label": "Limit procesora",
@@ -7715,7 +7691,6 @@
     "term_lib_failed": "Nie udało się wczytać terminala. Odśwież stronę i spróbuj ponownie.",
     "files_up": "Poziom wyżej",
     "files_go": "Otwórz",
-    "files_mkdir": "Nowy folder",
     "files_name": "Nazwa",
     "files_size": "Rozmiar",
     "files_perms": "Uprawnienia",
@@ -7772,7 +7747,6 @@
     "files_count": "Foldery: {folders}, pliki: {files}",
     "files_link": "Dowiązanie",
     "file_content": "Zawartość pliku",
-    "file_save": "Zapisz plik",
     "file_meta_text": "{size}, tekst.",
     "file_meta_binary": "{size}, plik binarny. Tylko do odczytu.",
     "file_meta_truncated": "Pokazano tylko pierwsze 256 KB, więc plik jest tutaj tylko do odczytu.",
@@ -7800,7 +7774,6 @@
     "files_roots_loading": "Wczytywanie folderów…",
     "files_roots_none": "Konsola nie zgłosiła żadnych folderów. Zaczyna w /.",
     "files_roots_error": "Nie udało się wczytać listy folderów. Lista plików zaczyna się w /.",
-    "root_writable": "Tutaj można zmieniać pliki",
     "files_super_admin_only": "Tylko superadministrator może tu otwierać pliki, ponieważ te foldery zawierają klucze i sekrety serwera."
   },
   "server_attestation": {
@@ -8426,7 +8399,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Profil Client Branding",
     "hint": "NeoDesk Desktop i NeoDesk Companion używają wszystkiego z tej strony. Zwykli klienci RustDesk dostają tylko nazwę firmy.",
     "company_name": "Nazwa firmy",
     "support_contact": "Kontakt wsparcia",
@@ -8435,29 +8407,14 @@
     "website": "Strona WWW",
     "accent_color": "Kolor akcentu",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG lub WebP, do 512 KiB.",
-    "clear_logo": "Usuń logo",
-    "preview_neodesk": "Podgląd NeoDesk",
-    "preview_rustdesk": "Podzbiór RustDesk (heartbeat)",
-    "preview_rustdesk_hint": "Stock RustDesk nie woła /api/branding — te opcje idą w strategy.config_options.",
-    "revision": "Rewizja",
-    "saved": "Zapisano",
     "save_failed": "Nie udało się zapisać. Twoje zmiany nadal tu są.",
     "load_failed": "Nie udało się wczytać wyglądu klienta.",
-    "logo_too_large": "Logo może mieć najwyżej 512 KiB.",
-    "logo_invalid": "Użyj obrazu PNG, JPEG lub WebP.",
     "page_description": "Nazwa, dane kontaktowe, kolor i logo, które NeoDesk Desktop i NeoDesk Companion pokazują swoim użytkownikom.",
     "contact_title": "Firma i kontakt",
     "contact_note": "Widoczne w kliencie, żeby użytkownicy wiedzieli, kto im pomaga i jak się z tobą skontaktować.",
-    "company_hint": "Zostaw NeoDesk, aby zachować domyślną nazwę. Każda inna nazwa trafia też do zwykłych klientów RustDesk.",
     "support_hint": "Osoba lub zespół, do którego można zwrócić się o pomoc, na przykład dział pomocy IT.",
-    "look_title": "Kolor i logo",
-    "accent_hint": "Używany dla przycisków i wyróżnień w kliencie. Wpisz wartość szesnastkową, na przykład #4f6ef7.",
     "accent_invalid": "Kolor akcentu musi być wartością szesnastkową, na przykład #4f6ef7.",
-    "logo_preview_alt": "Obecne logo",
-    "no_logo": "Brak logo. Klient pokazuje logo NeoDesk.",
     "effect": "Klienci przejmą zmiany, gdy następnym razem połączą się z serwerem.",
-    "save": "Zapisz wygląd klienta",
     "last_saved": "Ostatnio zapisano {date}",
     "preview_title": "Podgląd",
     "preview_note": "Mniej więcej tak klient pokazuje te wartości. Podgląd zmienia się w trakcie wpisywania.",
@@ -8586,29 +8543,6 @@
     "code_empty": "Utwórz kod, a pojawi się tutaj na tyle duży, by można go było odczytać na głos."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Skonfiguruj zdalną pomoc od {server}",
-      "invite_heading": "Skonfiguruj zdalną pomoc na swoim komputerze",
-      "invite_intro": "{sender} z {server} zaprasza Cię do skonfigurowania NeoDesk Desktop na Twoim komputerze. {server} będzie mógł wtedy pomagać Ci na nim.",
-      "invite_steps": "Otwórz ten link na komputerze, który chcesz skonfigurować:",
-      "invite_button": "Skonfiguruj ten komputer",
-      "invite_expires": "Działa do {expires}.",
-      "invite_code": "Masz już NeoDesk Desktop? Otwórz Ustawienia, Serwer, Dołącz do serwera i wpisz ten kod:",
-      "support_subject": "{sender} z {server} chce Ci pomóc",
-      "support_heading": "Twoja sesja pomocy jest gotowa",
-      "support_intro": "{sender} z {server} chce Ci pomóc.",
-      "support_steps": "Otwórz ten link na komputerze, przy którym potrzebujesz pomocy. Pobierz aplikację NeoDesk Companion, otwórz ją i kliknij Zezwól. Nic nie zostanie zainstalowane.",
-      "support_button": "Rozpocznij sesję pomocy",
-      "support_expires": "Link działa raz, do {expires}.",
-      "footer": "Wysłane przez {host} w imieniu {server}. Jeśli nie spodziewałeś się tej wiadomości, możesz ją zignorować.",
-      "welcome_subject": "{sender} zaprasza Cię do serwera {server}",
-      "welcome_lead": "Skonfiguruj NeoDesk Desktop na swoim komputerze. To zajmie kilka minut.",
-      "welcome_button": "Skonfiguruj NeoDesk Desktop",
-      "welcome_step_1": "Pobierz i otwórz NeoDesk Desktop.",
-      "welcome_step_2": "Kliknij Zainstaluj.",
-      "welcome_step_3": "Gotowe: od teraz wsparcie firmy {company} może Ci pomagać, a Ty widzisz, gdy ktoś się łączy.",
-      "welcome_link": "Jeśli przycisk nie działa, otwórz ten link na komputerze:"
-    },
     "invite": {
       "button": "Dodaj komputer",
       "title": "Dodaj komputer",
@@ -9461,7 +9395,6 @@
   },
   "email_change": {
     "notice_heading": "Twój adres e-mail jest zmieniany",
-    "notice_lead": "Adres e-mail Twojego konta {username} na {server} jest zmieniany na {email}. Zmieni się, gdy nowy adres zostanie potwierdzony.",
     "unusable": "Ten link już nie działa. Został użyty, wygasł albo zmiana została anulowana. Zmień adres ponownie na stronie Twoje konto, aby dostać nowy link.",
     "page_title": "Potwierdź swój adres e-mail",
     "page_intro": "Użyć {email} jako adresu e-mail Twojego konta {username}?",
@@ -10102,7 +10035,6 @@
     "col_via": "Przez",
     "col_result": "Wynik",
     "col_checked": "Sprawdzono",
-    "col_relay": "Relay",
     "no_networks": "Brak sieci",
     "no_nodes_short": "Brak",
     "nodes_online": "{online} of {total} online",

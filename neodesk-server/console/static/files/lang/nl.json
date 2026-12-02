@@ -278,7 +278,6 @@
     "devices_now_banned": "geblokkeerd",
     "open_device_list": "Apparatenlijst openen",
     "open_server_status": "Serverstatus openen",
-    "page_intro": "Wat uw aandacht nodig heeft, hoe het met uw apparaten gaat en welke waarden RustDesk-clients nodig hebben om verbinding te maken.",
     "devices_total_line": "{total} apparaten in totaal.",
     "activate_companion_no_reader": "Deze browser kan geen QR-codes lezen. Keur het apparaat in plaats daarvan goed onder {link}.",
     "add_widget": "Widget toevoegen",
@@ -851,7 +850,6 @@
     "tab_branding": "Weergave",
     "tab_backup": "Back-up",
     "language": "Taal",
-    "change_password": "Wachtwoord wijzigen",
     "current_password": "Huidig wachtwoord",
     "new_password": "Nieuw wachtwoord",
     "confirm_password": "Bevestig wachtwoord",
@@ -969,7 +967,6 @@
     "connection_mode_restart_started": "Herstart van de server gestart",
     "connection_mode_not_configurable": "De verbindingsmodus kan op deze installatie niet worden gewijzigd (geen systemd-unit of docker-compose gevonden)",
     "connection_mode_compose_error": "Omgevingssectie van de server niet gevonden in docker-compose.yml",
-    "advanced_title": "Configuratiebestanden",
     "advanced_warning": "Deze bestanden bevatten geheimen (API-sleutels, databasewachtwoorden, sessiegeheimen). Bewerk ze alleen als u weet wat u doet. Onjuiste syntaxis kan voorkomen dat de server start.",
     "advanced_files_label": "Bestanden",
     "advanced_select_file": "Kies een bestand uit de lijst om de inhoud te bekijken of te bewerken.",
@@ -1123,8 +1120,7 @@
       "preview_kind_security_alert_failed_signin": "Beveiligingswaarschuwing: mislukte aanmeldingen"
     },
     "ui": {
-      "search_placeholder": "Instellingen zoeken…",
-      "auth_sub_totp": "Tweefactorauthenticatie"
+      "search_placeholder": "Instellingen zoeken…"
     },
     "confirm": {
       "ldap_enable_title": "LDAP inschakelen?",
@@ -2549,7 +2545,6 @@
     "action_tenant_user_removed": "Account verwijderd van tenant"
   },
   "generator": {
-    "download_link_hint": "Deel deze link met eindgebruikers. Zij zien een downloadpagina met uw branding. Oude hex-links blijven werken nadat u de korte link wijzigt.",
     "errors": {
       "validation_failed": "Validatie mislukt",
       "name_required": "Pakketnaam is verplicht",
@@ -2641,17 +2636,9 @@
     "minutes_ago": "{count} minu(u)t(en) geleden",
     "hours_ago": "{count} u(u)r(en) geleden",
     "days_ago": "{count} dag(en) geleden",
-    "day_mon": "ma",
-    "day_tue": "di",
-    "day_wed": "wo",
-    "day_thu": "do",
-    "day_fri": "vr",
-    "day_sat": "za",
-    "day_sun": "zo",
     "never": "Nooit"
   },
   "users": {
-    "title": "Gebruikersbeheer",
     "add_user": "Gebruiker toevoegen",
     "edit_user": "Gebruiker bewerken",
     "username": "Gebruikersnaam",
@@ -3527,9 +3514,6 @@
     "special_keys": "Speciale toetsen",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Remote bediening",
-    "phone_unsupported_title": "Remote desktop vereist een groter scherm",
-    "phone_unsupported_body": "Gebruik tablet, opengeklapt foldable of desktop. Apparaatbeheer blijft in de console.",
-    "phone_unsupported_back_devices": "Terug naar apparaten",
     "file_local": "Lokale computer",
     "file_remote": "Externe computer",
     "file_send": "Verzenden",
@@ -3748,7 +3732,6 @@
     "font_upload_success": "Lettertype geüpload.",
     "font_local_empty": "Nog geen lettertypen gedownload.",
     "font_delete": "Lettertype verwijderen",
-    "builtin_themes_hint": "Voorinstellingen passen een volledig kleurenpakket toe (bijvoorbeeld NeoDesk of insolv Core Server). Ze staan los van de snelle licht/donker-schakelaar.",
     "readability_check": "Leesbaarheidscontrole",
     "readability_contrast": "Het contrast van {item} ({ratio}) is lager dan {minimum}:1",
     "readability_background": "{item} gebruikt {type} met een lage overlay; tekst kan moeilijk leesbaar zijn.",
@@ -4054,7 +4037,6 @@
     "installed": "Geïnstalleerd",
     "no_programs_match": "Geen programma komt overeen met de zoekopdracht.",
     "loading_detail": "Rapport laden…",
-    "detail_none": "Dit apparaat heeft nog geen hardwaregegevens verstuurd. Ze verschijnen zodra de NeoDesk-agent erop draait.",
     "detail_failed": "Het rapport kon niet worden geladen.",
     "side_label": "Overzicht van alle apparaten",
     "os_title": "Besturingssystemen",
@@ -4927,7 +4909,6 @@
     "no_file": "Geen back-upbestand geselecteerd",
     "invalid_json": "Ongeldig back-upbestand: ongeldig JSON",
     "invalid_format": "Ongeldig back-upbestand: is geen NeoDesk-back-up",
-    "schedule_title": "Geplande volledige back-up",
     "schedule_interval_1h": "Elk uur",
     "schedule_interval_6h": "Elke 6 uur",
     "schedule_interval_12h": "Elke 12 uur",
@@ -4935,8 +4916,6 @@
     "schedule_interval_weekly": "Elke week",
     "schedule_retention": "Geplande back-ups bewaren",
     "schedule_run_success": "Back-up gemaakt en gevalideerd",
-    "smb_host": "SMB-host",
-    "smb_test_success": "SMB-verbinding geslaagd",
     "stat_database": "Database-Engine",
     "stat_keys": "Serversleutels inbegrepen",
     "stat_env": "Omgevingsbestand",
@@ -5077,8 +5056,7 @@
     "wp_unavailable": "Achtergronden niet beschikbaar"
   },
   "desktop_login": {
-    "network_error": "De server is niet bereikbaar. Controleer uw verbinding en probeer het opnieuw.",
-    "accounts_title": "Kies uw account"
+    "network_error": "De server is niet bereikbaar. Controleer uw verbinding en probeer het opnieuw."
   },
   "tokens": {
     "title": "Toegangstokens",
@@ -5705,7 +5683,6 @@
     "unknown_person": "Iemand",
     "upload_failed": "Uploaden mislukt",
     "uploading": "Uploaden…",
-    "mail_subject": "{app}: {name} wacht op een antwoord",
     "old_messages": "Oude berichten",
     "old_messages_hint": "Uit de chat van vóór deze versie. Alleen beheerders zien ze en niemand kan hier schrijven.",
     "found_messages": "Berichten",
@@ -6888,7 +6865,6 @@
     "disks_smart_label": "Schijfgezondheid bewaken (S.M.A.R.T.)",
     "disks_smart_hint": "Het apparaat meldt waarschuwingen over falende schijven.",
     "disks_hidden_label": "Verborgen partities",
-    "disks_hidden_hint_new": "Stationsletters of koppelpunten, gescheiden door komma's. Ze zijn verborgen voor mensen op het apparaat.",
     "save_disks": "Schijfregels opslaan",
     "quotas_note": "Limieten voor elke gebruiker op het apparaat.",
     "quotas_cpu_label": "CPU-limiet",
@@ -7602,7 +7578,6 @@
     "term_lib_failed": "De terminal kon niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.",
     "files_up": "Omhoog",
     "files_go": "Openen",
-    "files_mkdir": "Nieuwe map",
     "files_name": "Naam",
     "files_size": "Grootte",
     "files_perms": "Rechten",
@@ -7659,7 +7634,6 @@
     "files_count": "{folders} mappen, {files} bestanden",
     "files_link": "Koppeling",
     "file_content": "Bestandsinhoud",
-    "file_save": "Bestand opslaan",
     "file_meta_text": "{size}, tekst.",
     "file_meta_binary": "{size}, binair bestand. Alleen-lezen.",
     "file_meta_truncated": "Alleen de eerste 256 KB wordt getoond, dus het bestand is hier alleen-lezen.",
@@ -7687,7 +7661,6 @@
     "files_roots_loading": "Mappen laden…",
     "files_roots_none": "De console heeft geen mappen doorgegeven. Hij begint in /.",
     "files_roots_error": "De lijst met mappen kon niet worden geladen. De bestandslijst begint in /.",
-    "root_writable": "Bestanden kunnen hier worden gewijzigd",
     "files_super_admin_only": "Alleen een superbeheerder kan hier bestanden openen, omdat deze mappen de sleutels en geheimen van de server bevatten."
   },
   "download": {
@@ -8330,7 +8303,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Clientbrandingprofiel",
     "hint": "NeoDesk Desktop en NeoDesk Companion gebruiken alles op deze pagina. Gewone RustDesk-clients krijgen alleen de bedrijfsnaam.",
     "company_name": "Bedrijfsnaam",
     "support_contact": "Ondersteuningscontact",
@@ -8339,29 +8311,14 @@
     "website": "Website",
     "accent_color": "Accentkleur",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG of WebP, maximaal 512 KiB.",
-    "clear_logo": "Logo verwijderen",
-    "preview_neodesk": "NeoDesk-voorbeeld",
-    "preview_rustdesk": "RustDesk-deelset (heartbeat)",
-    "preview_rustdesk_hint": "Standaard RustDesk roept /api/branding niet aan — deze opties horen in strategy.config_options.",
-    "revision": "Revisie",
-    "saved": "Opgeslagen",
     "save_failed": "Opslaan is niet gelukt. Uw wijzigingen staan er nog.",
     "load_failed": "De huisstijl van de client kon niet worden geladen.",
-    "logo_too_large": "Het logo mag maximaal 512 KiB groot zijn.",
-    "logo_invalid": "Gebruik een PNG-, JPEG- of WebP-afbeelding.",
     "page_description": "De naam, contactgegevens, kleur en het logo die NeoDesk Desktop en NeoDesk Companion tonen aan de mensen die ze gebruiken.",
     "contact_title": "Bedrijf en contact",
     "contact_note": "Wordt in de client getoond, zodat gebruikers weten wie hen helpt en hoe ze u bereiken.",
-    "company_hint": "Laat NeoDesk staan om de standaardnaam te houden. Elke andere naam komt ook bij gewone RustDesk-clients terecht.",
     "support_hint": "Een persoon of team bij wie men hulp kan vragen, bijvoorbeeld de IT-servicedesk.",
-    "look_title": "Kleur en logo",
-    "accent_hint": "Voor knoppen en markeringen in de client. Voer een hexwaarde in, zoals #4f6ef7.",
     "accent_invalid": "De accentkleur moet een hexwaarde zijn, zoals #4f6ef7.",
-    "logo_preview_alt": "Huidig logo",
-    "no_logo": "Geen logo. De client toont het NeoDesk-logo.",
     "effect": "Clients nemen wijzigingen over zodra ze zich de volgende keer bij de server melden.",
-    "save": "Huisstijl van de client opslaan",
     "last_saved": "Laatst opgeslagen op {date}",
     "preview_title": "Voorbeeld",
     "preview_note": "Ongeveer zo toont de client deze waarden. Het voorbeeld volgt het formulier terwijl u typt.",
@@ -8490,29 +8447,6 @@
     "code_empty": "Maak een code en die verschijnt hier, groot genoeg om voor te lezen."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Hulp op afstand instellen van {server}",
-      "invite_heading": "Hulp op afstand op uw computer instellen",
-      "invite_intro": "{sender} van {server} nodigt u uit om NeoDesk Desktop op uw computer te installeren. {server} kan u daarna op die computer helpen.",
-      "invite_steps": "Open deze link op de computer die u wilt instellen:",
-      "invite_button": "Deze computer instellen",
-      "invite_expires": "Hij werkt tot {expires}.",
-      "invite_code": "Heb je NeoDesk Desktop al? Open Instellingen, Server, Aan een server deelnemen, en voer deze code in:",
-      "support_subject": "{sender} van {server} wil je helpen",
-      "support_heading": "Je ondersteuningssessie staat klaar",
-      "support_intro": "{sender} van {server} wil je helpen.",
-      "support_steps": "Open deze link op de computer waarmee je hulp nodig hebt. Download NeoDesk Companion, open hem en klik op Toestaan. Er wordt niets geïnstalleerd.",
-      "support_button": "Start de ondersteuningssessie",
-      "support_expires": "De link werkt één keer, tot {expires}.",
-      "footer": "Verstuurd door {host} voor {server}. Verwachtte je deze e-mail niet, dan kun je hem negeren.",
-      "welcome_subject": "{sender} heeft u uitgenodigd voor {server}",
-      "welcome_lead": "Stel NeoDesk Desktop in op uw computer. Het duurt een paar minuten.",
-      "welcome_button": "NeoDesk Desktop instellen",
-      "welcome_step_1": "Download en open NeoDesk Desktop.",
-      "welcome_step_2": "Klik op Installeren.",
-      "welcome_step_3": "Klaar: de support van {company} kan u vanaf nu helpen, en u ziet wanneer iemand verbinding maakt.",
-      "welcome_link": "Als de knop niet werkt, open dan deze link op de computer:"
-    },
     "invite": {
       "button": "Computer toevoegen",
       "title": "Computer toevoegen",
@@ -9361,7 +9295,6 @@
   },
   "email_change": {
     "notice_heading": "Uw e-mailadres wordt gewijzigd",
-    "notice_lead": "Het e-mailadres van uw account {username} op {server} wordt gewijzigd in {email}. Het wijzigt zodra het nieuwe adres is bevestigd.",
     "unusable": "Deze link werkt niet meer. Hij is gebruikt, verlopen, of de wijziging is geannuleerd. Wijzig het adres opnieuw onder Uw account om een nieuwe link te krijgen.",
     "page_title": "Bevestig uw e-mailadres",
     "page_intro": "{email} gebruiken als e-mailadres van uw account {username}?",
@@ -9998,7 +9931,6 @@
     "col_via": "Via",
     "col_result": "Resultaat",
     "col_checked": "Gecontroleerd",
-    "col_relay": "Relay",
     "no_networks": "Geen netwerken",
     "no_nodes_short": "Geen",
     "nodes_online": "{online} of {total} online",

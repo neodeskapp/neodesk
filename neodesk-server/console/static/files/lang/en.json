@@ -286,7 +286,6 @@
         "devices_now_banned": "banned",
         "open_device_list": "Open the device list",
         "open_server_status": "Open server status",
-        "page_intro": "What needs your attention, how your devices are doing, and the values RustDesk clients need to connect.",
         "devices_total_line": "{total} devices in total.",
         "activate_companion_no_reader": "This browser can't read QR codes. Approve the device under {link} instead.",
         "add_widget": "Add widget",
@@ -930,7 +929,6 @@
         "public_endpoints_host_invalid_ip": "This is no valid IPv4 address. Each of its four numbers must be from 0 to 255.",
         "public_endpoints_save_title": "Save client addresses?",
         "public_endpoints_save_confirm": "New client setups, QR codes and install commands will use these addresses.",
-        "advanced_title": "Configuration files",
         "advanced_warning": "These files contain secrets (API keys, database passwords, session secrets). Only edit if you know what you are doing. Incorrect syntax can prevent the server from starting.",
         "advanced_files_label": "Files",
         "advanced_select_file": "Select a file from the list to view or edit its contents.",
@@ -1073,7 +1071,6 @@
         "oidc_test_failed": "Discovery failed",
         "oidc_issuer_required": "Issuer URL is required to test discovery",
         "language": "Language",
-        "change_password": "Password",
         "current_password": "Current password",
         "new_password": "New password",
         "confirm_password": "New password again",
@@ -1104,8 +1101,7 @@
         "totp_disabled_success": "Two-factor sign-in is off.",
         "tab_email": "Email",
         "ui": {
-            "search_placeholder": "Search settings…",
-            "auth_sub_totp": "Two-factor authentication"
+            "search_placeholder": "Search settings…"
         },
         "confirm": {
             "ldap_enable_title": "Enable LDAP?",
@@ -2557,7 +2553,6 @@
         "action_tenant_user_removed": "Account removed from tenant"
     },
     "generator": {
-        "download_link_hint": "Share this link with end users. They will see a branded download page. Old hex links keep working after you change the short link.",
         "errors": {
             "validation_failed": "Validation failed",
             "name_required": "Bundle name is required",
@@ -2666,17 +2661,9 @@
         "minutes_ago": "{count}m ago",
         "hours_ago": "{count}h ago",
         "days_ago": "{count}d ago",
-        "day_mon": "Mon",
-        "day_tue": "Tue",
-        "day_wed": "Wed",
-        "day_thu": "Thu",
-        "day_fri": "Fri",
-        "day_sat": "Sat",
-        "day_sun": "Sun",
         "never": "Never"
     },
     "users": {
-        "title": "User Management",
         "add_user": "Add user",
         "edit_user": "Edit User",
         "username": "Username",
@@ -3559,9 +3546,6 @@
         "special_keys": "Special keys",
         "special_print_screen": "Print Screen",
         "mobile_toolbar": "Remote controls",
-        "phone_unsupported_title": "Remote desktop requires a larger screen",
-        "phone_unsupported_body": "Use a tablet, unfolded foldable, or desktop to control devices remotely. You can still manage devices from the console.",
-        "phone_unsupported_back_devices": "Back to devices",
         "file_local": "Local computer",
         "file_remote": "Remote computer",
         "file_send": "Send",
@@ -3815,7 +3799,6 @@
         "custom_css_title": "Custom CSS",
         "custom_css_desc": "Advanced: inject custom CSS applied across the console and login page.",
         "custom_css_hint": "At most 20,000 characters. HTML tags, @import, expression(), behavior, -moz-binding, event attributes, and script and data addresses are not allowed.",
-        "builtin_themes_hint": "Presets apply a full color pack (e.g. NeoDesk, insolv Core Server). They are separate from the quick light/dark toggle.",
         "readability_check": "Readability check",
         "readability_contrast": "The contrast of {item} is {ratio}:1, below the {minimum}:1 it needs.",
         "readability_background": "{item} is {type} with little darkening. Text on it may be hard to read.",
@@ -4121,7 +4104,6 @@
         "installed": "Installed",
         "no_programs_match": "No program matches the search.",
         "loading_detail": "Loading the report…",
-        "detail_none": "This device has not sent hardware details yet. They appear once the NeoDesk agent runs on it.",
         "detail_failed": "Could not load the report.",
         "side_label": "Summary of all devices",
         "os_title": "Operating systems",
@@ -4998,16 +4980,13 @@
         "no_file": "No backup file selected",
         "invalid_json": "Invalid backup file: not valid JSON",
         "invalid_format": "Invalid backup file: not a NeoDesk backup",
-        "schedule_title": "Scheduled full backup",
         "schedule_interval_1h": "Every hour",
         "schedule_interval_6h": "Every 6 hours",
         "schedule_interval_12h": "Every 12 hours",
         "schedule_interval_24h": "Every 24 hours",
         "schedule_interval_weekly": "Every week",
         "schedule_retention": "Keep scheduled backups",
-        "schedule_run_success": "Backup created and validated",
-        "smb_host": "SMB host",
-        "smb_test_success": "SMB connection succeeded"
+        "schedule_run_success": "Backup created and validated"
     },
     "cdap": {
         "device_detail": "IoT device",
@@ -5157,8 +5136,7 @@
         "wp_unavailable": "Wallpaper images are not installed on this server."
     },
     "desktop_login": {
-        "network_error": "Could not reach the server. Check your connection and try again.",
-        "accounts_title": "Choose your account"
+        "network_error": "Could not reach the server. Check your connection and try again."
     },
     "permissions": {
         "title": "Permissions",
@@ -6115,7 +6093,6 @@
         "unknown_person": "Someone",
         "upload_failed": "Upload failed",
         "uploading": "Uploading…",
-        "mail_subject": "{app}: {name} is waiting for an answer",
         "old_messages": "Old messages",
         "old_messages_hint": "From the chat before this version. Only admins see them, and nobody can write here.",
         "found_messages": "Messages",
@@ -7303,7 +7280,6 @@
         "disks_smart_label": "Watch disk health (S.M.A.R.T.)",
         "disks_smart_hint": "The device reports warnings about failing disks.",
         "disks_hidden_label": "Hidden partitions",
-        "disks_hidden_hint_new": "Drive letters or mount points, separated by commas. They are hidden from people on the device.",
         "save_disks": "Save disk rules",
         "quotas_note": "Limits for each user on the device.",
         "quotas_cpu_label": "CPU limit",
@@ -7674,7 +7650,6 @@
         "term_lib_failed": "Could not load the terminal. Reload the page and try again.",
         "files_up": "Up one level",
         "files_go": "Open",
-        "files_mkdir": "New folder",
         "files_name": "Name",
         "files_size": "Size",
         "files_perms": "Permissions",
@@ -7731,7 +7706,6 @@
         "files_count": "{folders} folders, {files} files",
         "files_link": "Link",
         "file_content": "File content",
-        "file_save": "Save file",
         "file_meta_text": "{size}, text.",
         "file_meta_binary": "{size}, binary file. Shown read-only.",
         "file_meta_truncated": "Only the first 256 KB is shown, so the file is read-only here.",
@@ -7759,7 +7733,6 @@
         "files_roots_loading": "Loading folders…",
         "files_roots_none": "The console did not report any folders. It starts in /.",
         "files_roots_error": "Could not load the list of folders. The file list starts in /.",
-        "root_writable": "Files can be changed here",
         "files_super_admin_only": "Only a super admin can open files here, because these folders hold the server's keys and secrets."
     },
     "server_attestation": {
@@ -8330,7 +8303,6 @@
         }
     },
     "client_branding": {
-        "form_title": "Client Branding profile",
         "hint": "NeoDesk Desktop and NeoDesk Companion use everything on this page. Stock RustDesk clients only get the company name.",
         "company_name": "Company name",
         "support_contact": "Support contact",
@@ -8339,29 +8311,14 @@
         "website": "Website",
         "accent_color": "Accent color",
         "logo": "Logo",
-        "logo_hint": "PNG, JPEG or WebP, up to 512 KiB.",
-        "clear_logo": "Remove logo",
-        "preview_neodesk": "NeoDesk preview",
-        "preview_rustdesk": "RustDesk subset (heartbeat)",
-        "preview_rustdesk_hint": "Stock RustDesk does not call /api/branding — these options go in strategy.config_options.",
-        "revision": "Revision",
-        "saved": "Saved",
         "save_failed": "Could not save. Your changes are still here.",
         "load_failed": "Could not load the client branding.",
-        "logo_too_large": "The logo must be 512 KiB or smaller.",
-        "logo_invalid": "Use a PNG, JPEG or WebP image.",
         "page_description": "The name, contact details, color and logo that NeoDesk Desktop and NeoDesk Companion show to the people using them.",
         "contact_title": "Company and contact",
         "contact_note": "Shown in the client so people know who is helping them and how to reach you.",
-        "company_hint": "Leave it as NeoDesk to keep the default name. Any other name also reaches stock RustDesk clients.",
         "support_hint": "A person or team to ask for help, for example IT service desk.",
-        "look_title": "Color and logo",
-        "accent_hint": "Used for buttons and highlights in the client. Enter a hex value such as #4f6ef7.",
         "accent_invalid": "The accent color must be a hex value such as #4f6ef7.",
-        "logo_preview_alt": "Current logo",
-        "no_logo": "No logo. The client shows the NeoDesk logo.",
         "effect": "Clients pick up changes the next time they check in with the server.",
-        "save": "Save client branding",
         "last_saved": "Last saved {date}",
         "preview_title": "Preview",
         "preview_note": "Roughly how the client shows these values. It follows the form as you type.",
@@ -8490,29 +8447,6 @@
         "code_empty": "Create a code and it shows here, large enough to read out."
     },
     "onboard": {
-        "mail": {
-            "invite_subject": "Set up remote support from {server}",
-            "invite_heading": "Set up remote support on your computer",
-            "invite_intro": "{sender} from {server} invites you to set up NeoDesk Desktop on your computer. {server} can then help you on it.",
-            "invite_steps": "Open this link on the computer you want to set up:",
-            "invite_button": "Set up this computer",
-            "invite_expires": "It works until {expires}.",
-            "invite_code": "Already have NeoDesk Desktop? Open Settings, Server, Join a server, and enter this code:",
-            "support_subject": "{sender} from {server} wants to help you",
-            "support_heading": "Your support session is ready",
-            "support_intro": "{sender} from {server} wants to help you.",
-            "support_steps": "Open this link on the computer you need help with. Download NeoDesk Companion, open it and click Allow. Nothing gets installed.",
-            "support_button": "Start the support session",
-            "support_expires": "The link works once, until {expires}.",
-            "footer": "Sent by {host} for {server}. If you didn't expect this email, you can ignore it.",
-            "welcome_subject": "{sender} invited you to {server}",
-            "welcome_lead": "Set up NeoDesk Desktop on your computer. It takes a few minutes.",
-            "welcome_button": "Set up NeoDesk Desktop",
-            "welcome_step_1": "Download and open NeoDesk Desktop.",
-            "welcome_step_2": "Click Install.",
-            "welcome_step_3": "Done: {company}'s support can help you from now on, and you see when someone connects.",
-            "welcome_link": "If the button doesn't work, open this link on the computer:"
-        },
         "invite": {
             "button": "Add a computer",
             "title": "Add a computer",
@@ -9361,7 +9295,6 @@
     },
     "email_change": {
         "notice_heading": "Your email address is being changed",
-        "notice_lead": "The email address of your account {username} on {server} is being changed to {email}. It changes once the new address is confirmed.",
         "unusable": "This link doesn't work any more. It was used, it expired, or the change was cancelled. Change the address again under Your account to get a new link.",
         "page_title": "Confirm your email address",
         "page_intro": "Use {email} as the email address of your account {username}?",
@@ -9998,7 +9931,6 @@
         "col_via": "Over",
         "col_result": "Result",
         "col_checked": "Checked",
-        "col_relay": "Relay",
         "no_networks": "No networks",
         "no_nodes_short": "None",
         "nodes_online": "{online} of {total} online",

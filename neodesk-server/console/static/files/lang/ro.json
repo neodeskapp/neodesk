@@ -284,7 +284,6 @@
     "devices_now_banned": "blocate",
     "open_device_list": "Deschide lista de dispozitive",
     "open_server_status": "Deschide starea serverului",
-    "page_intro": "Ce necesită atenția dumneavoastră, cum funcționează dispozitivele și valorile de care clienții RustDesk au nevoie pentru conectare.",
     "devices_total_line": "{total} dispozitive în total.",
     "activate_companion_no_reader": "Acest browser nu poate citi coduri QR. Aprobați dispozitivul din {link}.",
     "add_widget": "Adaugă widget",
@@ -859,7 +858,6 @@
     "tab_branding": "Aspect",
     "tab_backup": "Copie de rezervă",
     "language": "Limba",
-    "change_password": "Schimbați parola",
     "current_password": "Parola curentă",
     "new_password": "Parolă nouă",
     "confirm_password": "Confirmați parola",
@@ -975,7 +973,6 @@
     "connection_mode_saved": "Mod de conexiune salvat",
     "connection_mode_restart_started": "Repornire server inițiată",
     "connection_mode_not_configurable": "Modul de conexiune nu este modificabil pe această instalare",
-    "advanced_title": "Fișiere de configurare",
     "advanced_warning": "Aceste fișiere conțin secrete. Editați numai dacă știți ce faceți.",
     "advanced_files_label": "Fișiere",
     "advanced_select_file": "Selectați un fișier din listă pentru a vizualiza sau edita conținutul.",
@@ -1131,8 +1128,7 @@
       "preview_kind_security_alert_failed_signin": "Alertă de securitate: autentificări eșuate"
     },
     "ui": {
-      "search_placeholder": "Căutați în setări…",
-      "auth_sub_totp": "Autentificare cu doi factori"
+      "search_placeholder": "Căutați în setări…"
     },
     "confirm": {
       "ldap_enable_title": "Activați LDAP?",
@@ -2557,7 +2553,6 @@
     "action_tenant_user_removed": "Cont eliminat de la chiriaș"
   },
   "generator": {
-    "download_link_hint": "Distribuiți acest link cu utilizatorii finali. Ei vor vedea o pagină de descărcare de marcă. Linkurile hex vechi funcționează în continuare după schimbarea linkului scurt.",
     "errors": {
       "validation_failed": "Validarea a eșuat",
       "name_required": "Numele pachetului este obligatoriu",
@@ -2649,17 +2644,9 @@
     "minutes_ago": "{count}m în urmă",
     "hours_ago": "{count}h în urmă",
     "days_ago": "{count}d în urmă",
-    "day_mon": "Lun",
-    "day_tue": "Mar",
-    "day_wed": "Mie",
-    "day_thu": "Joi",
-    "day_fri": "Vin",
-    "day_sat": "Sâm",
-    "day_sun": "Dum",
     "never": "Niciodată"
   },
   "users": {
-    "title": "Managementul utilizatorilor",
     "add_user": "Adaugă utilizator",
     "edit_user": "Editați utilizatorul",
     "username": "Nume de utilizator",
@@ -3556,9 +3543,6 @@
     "special_keys": "Taste speciale",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Control remote",
-    "phone_unsupported_title": "Desktopul remote necesită un ecran mai mare",
-    "phone_unsupported_body": "Folosiți tabletă, foldable desfăcut sau desktop. Gestionarea dispozitivelor rămâne în consolă.",
-    "phone_unsupported_back_devices": "Înapoi la dispozitive",
     "file_local": "Calculator local",
     "file_remote": "Calculator la distanță",
     "file_send": "Trimite",
@@ -3777,7 +3761,6 @@
     "font_upload_success": "Fontul a fost încărcat.",
     "font_local_empty": "Încă nu a fost descărcat niciun font.",
     "font_delete": "Eliminați fontul",
-    "builtin_themes_hint": "Presetările aplică o paletă completă (de exemplu NeoDesk sau insolv Core Server). Sunt separate de comutatorul rapid luminos/întunecat.",
     "readability_check": "Verificare lizibilitate",
     "readability_contrast": "Contrastul pentru {item} ({ratio}) este sub {minimum}:1",
     "readability_background": "{item} folosește {type} cu o suprapunere redusă; textul poate fi greu de citit.",
@@ -4085,7 +4068,6 @@
     "installed": "Instalat",
     "no_programs_match": "Niciun program nu corespunde căutării.",
     "loading_detail": "Se încarcă raportul…",
-    "detail_none": "Acest dispozitiv nu a trimis încă detalii hardware. Ele apar după ce agentul NeoDesk rulează pe el.",
     "detail_failed": "Raportul nu a putut fi încărcat.",
     "side_label": "Rezumatul tuturor dispozitivelor",
     "os_title": "Sisteme de operare",
@@ -4968,7 +4950,6 @@
     "no_file": "Nu a fost selectat niciun fișier de rezervă",
     "invalid_json": "Fișier de rezervă nevalid: JSON nu este valid",
     "invalid_format": "Fișier de rezervă nevalid: nu este o copie de rezervă NeoDesk",
-    "schedule_title": "Backup complet programat",
     "schedule_interval_1h": "În fiecare oră",
     "schedule_interval_6h": "La fiecare 6 ore",
     "schedule_interval_12h": "La fiecare 12 ore",
@@ -4976,8 +4957,6 @@
     "schedule_interval_weekly": "Săptămânal",
     "schedule_retention": "Păstrează copiile programate",
     "schedule_run_success": "Backup creat și validat",
-    "smb_host": "Gazdă SMB",
-    "smb_test_success": "Conexiunea SMB a reușit",
     "stat_database": "Motor de baze de date",
     "stat_keys": "Chei de server incluse",
     "stat_env": "Fișier de mediu",
@@ -5118,8 +5097,7 @@
     "wp_unavailable": "Imaginile de fundal nu sunt instalate pe acest server."
   },
   "desktop_login": {
-    "network_error": "Serverul nu poate fi accesat. Verificați conexiunea și încercați din nou.",
-    "accounts_title": "Alegeți contul"
+    "network_error": "Serverul nu poate fi accesat. Verificați conexiunea și încercați din nou."
   },
   "tokens": {
     "title": "Jetoane de dispozitiv",
@@ -5756,7 +5734,6 @@
     "unknown_person": "Cineva",
     "upload_failed": "Încărcarea a eșuat",
     "uploading": "Se încarcă…",
-    "mail_subject": "{app}: {name} așteaptă un răspuns",
     "old_messages": "Mesaje vechi",
     "old_messages_hint": "Din chatul de dinaintea acestei versiuni. Doar administratorii le văd și nimeni nu poate scrie aici.",
     "found_messages": "Mesaje",
@@ -6942,7 +6919,6 @@
     "disks_smart_label": "Urmăriți starea discurilor (S.M.A.R.T.)",
     "disks_smart_hint": "Dispozitivul raportează avertismente despre discurile care se defectează.",
     "disks_hidden_label": "Partiții ascunse",
-    "disks_hidden_hint_new": "Litere de unitate sau puncte de montare, separate prin virgule. Sunt ascunse persoanelor de pe dispozitiv.",
     "save_disks": "Salvați regulile discurilor",
     "quotas_note": "Limite pentru fiecare utilizator al dispozitivului.",
     "quotas_cpu_label": "Limită procesor",
@@ -7656,7 +7632,6 @@
     "term_lib_failed": "Terminalul nu a putut fi încărcat. Reîncărcați pagina și încercați din nou.",
     "files_up": "Sus cu un nivel",
     "files_go": "Deschide",
-    "files_mkdir": "Folder nou",
     "files_name": "Nume",
     "files_size": "Dimensiune",
     "files_perms": "Permisiuni",
@@ -7713,7 +7688,6 @@
     "files_count": "{folders} foldere, {files} fișiere",
     "files_link": "Legătură",
     "file_content": "Conținutul fișierului",
-    "file_save": "Salvează fișierul",
     "file_meta_text": "{size}, text.",
     "file_meta_binary": "{size}, fișier binar. Doar citire.",
     "file_meta_truncated": "Se afișează doar primii 256 KB, așa că aici fișierul este doar pentru citire.",
@@ -7741,7 +7715,6 @@
     "files_roots_loading": "Se încarcă folderele…",
     "files_roots_none": "Consola nu a raportat niciun folder. Pornește din /.",
     "files_roots_error": "Lista de foldere nu a putut fi încărcată. Lista de fișiere pornește din /.",
-    "root_writable": "Aici fișierele pot fi modificate",
     "files_super_admin_only": "Doar un super administrator poate deschide fișiere aici, deoarece aceste foldere conțin cheile și secretele serverului."
   },
   "download": {
@@ -8384,7 +8357,6 @@
     }
   },
   "client_branding": {
-    "form_title": "Profil de personalizare a clientului",
     "hint": "NeoDesk Desktop și NeoDesk Companion folosesc tot ce este pe această pagină. Clienții RustDesk obișnuiți primesc doar numele firmei.",
     "company_name": "Numele companiei",
     "support_contact": "Contact pentru asistență",
@@ -8393,29 +8365,14 @@
     "website": "Site web",
     "accent_color": "Culoare de accent",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG sau WebP, cel mult 512 KiB.",
-    "clear_logo": "Elimină logoul",
-    "preview_neodesk": "Previzualizare NeoDesk",
-    "preview_rustdesk": "Subset RustDesk (semnal de viață)",
-    "preview_rustdesk_hint": "RustDesk standard nu apelează /api/branding — aceste opțiuni intră în strategy.config_options.",
-    "revision": "Revizie",
-    "saved": "Salvat",
     "save_failed": "Nu s-a putut salva. Modificările dvs. sunt încă aici.",
     "load_failed": "Nu s-a putut încărca personalizarea clientului.",
-    "logo_too_large": "Logoul trebuie să aibă cel mult 512 KiB.",
-    "logo_invalid": "Folosiți o imagine PNG, JPEG sau WebP.",
     "page_description": "Numele, datele de contact, culoarea și sigla pe care NeoDesk Desktop și NeoDesk Companion le arată celor care le folosesc.",
     "contact_title": "Firmă și contact",
     "contact_note": "Apare în client, ca oamenii să știe cine îi ajută și cum vă pot contacta.",
-    "company_hint": "Lăsați NeoDesk ca să păstrați numele implicit. Orice alt nume ajunge și la clienții RustDesk obișnuiți.",
     "support_hint": "O persoană sau o echipă căreia i se poate cere ajutor, de exemplu serviciul de asistență IT.",
-    "look_title": "Culoare și logo",
-    "accent_hint": "Folosită pentru butoane și evidențieri în client. Introduceți o valoare hex, de exemplu #4f6ef7.",
     "accent_invalid": "Culoarea de accent trebuie să fie o valoare hex, de exemplu #4f6ef7.",
-    "logo_preview_alt": "Logoul actual",
-    "no_logo": "Fără logo. Clientul arată logoul NeoDesk.",
     "effect": "Clienții preiau modificările data viitoare când contactează serverul.",
-    "save": "Salvează personalizarea clientului",
     "last_saved": "Salvat ultima dată pe {date}",
     "preview_title": "Previzualizare",
     "preview_note": "Aproximativ așa afișează clientul aceste valori. Previzualizarea urmează formularul pe măsură ce scrieți.",
@@ -8544,29 +8501,6 @@
     "code_empty": "Creați un cod și va apărea aici, destul de mare ca să-l citiți cu voce tare."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "Configurați asistența la distanță de la {server}",
-      "invite_heading": "Configurați asistența la distanță pe computerul dumneavoastră",
-      "invite_intro": "{sender} de la {server} vă invită să instalați NeoDesk Desktop pe computerul dumneavoastră. Apoi {server} vă poate ajuta pe el.",
-      "invite_steps": "Deschideți acest link pe computerul pe care vreți să îl configurați:",
-      "invite_button": "Configurați acest computer",
-      "invite_expires": "Funcționează până la {expires}.",
-      "invite_code": "Ai deja NeoDesk Desktop? Deschide Setări, Server, Alătură-te unui server și introdu acest cod:",
-      "support_subject": "{sender} de la {server} vrea să te ajute",
-      "support_heading": "Sesiunea ta de asistență este gata",
-      "support_intro": "{sender} de la {server} vrea să te ajute.",
-      "support_steps": "Deschide acest link pe calculatorul la care ai nevoie de ajutor. Descarcă aplicația NeoDesk Companion, deschide-o și apasă Permite. Nu se instalează nimic.",
-      "support_button": "Pornește sesiunea de asistență",
-      "support_expires": "Linkul funcționează o singură dată, până la {expires}.",
-      "footer": "Trimis de {host} pentru {server}. Dacă nu te așteptai la acest e-mail, îl poți ignora.",
-      "welcome_subject": "{sender} v-a invitat pe {server}",
-      "welcome_lead": "Configurați NeoDesk Desktop pe computerul dvs. Durează câteva minute.",
-      "welcome_button": "Configurați NeoDesk Desktop",
-      "welcome_step_1": "Descărcați și deschideți NeoDesk Desktop.",
-      "welcome_step_2": "Faceți clic pe Instalare.",
-      "welcome_step_3": "Gata: asistența {company} vă poate ajuta de acum înainte, iar dvs. vedeți când se conectează cineva.",
-      "welcome_link": "Dacă butonul nu funcționează, deschideți acest link pe computer:"
-    },
     "invite": {
       "button": "Adăugați un computer",
       "title": "Adăugați un computer",
@@ -9417,7 +9351,6 @@
   },
   "email_change": {
     "notice_heading": "Adresa dumneavoastră de e-mail se schimbă",
-    "notice_lead": "Adresa de e-mail a contului dumneavoastră {username} de pe {server} se schimbă în {email}. Se schimbă după ce noua adresă este confirmată.",
     "unusable": "Acest link nu mai funcționează. A fost folosit, a expirat sau schimbarea a fost anulată. Schimbați din nou adresa la Contul dvs. pentru a primi un link nou.",
     "page_title": "Confirmați adresa de e-mail",
     "page_intro": "Folosiți {email} ca adresă de e-mail a contului {username}?",
@@ -10056,7 +9989,6 @@
     "col_via": "Prin",
     "col_result": "Rezultat",
     "col_checked": "Verificat",
-    "col_relay": "Relay",
     "no_networks": "Nicio rețea",
     "no_nodes_short": "Niciunul",
     "nodes_online": "{online} of {total} online",

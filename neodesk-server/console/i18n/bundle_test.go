@@ -577,10 +577,9 @@ func TestLanguageFilesKeepTheirPromises(t *testing.T) {
 	}
 	required := []string{
 		"meta.lang", "meta.name",
-		"settings.ui.auth_sub_totp", "backup.schedule_title", "backup.smb_test_success",
 		"mobile_nav.label", "mobile_nav.home", "mobile_nav.devices", "mobile_nav.remote", "mobile_nav.chat", "mobile_nav.more",
 		"remote.input_mode_touch", "remote.input_mode_touchpad", "remote.show_keyboard", "remote.special_keys",
-		"remote.phone_unsupported_title", "remote.phone_unsupported_body", "remote.phone_unsupported_back_devices",
+		"remote_viewer.phone_title", "remote_viewer.phone_body", "remote_viewer.phone_turn",
 	}
 	for _, name := range names {
 		code := strings.TrimSuffix(name, ".json")

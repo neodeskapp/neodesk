@@ -284,7 +284,6 @@
     "devices_now_banned": "yasaklı",
     "open_device_list": "Cihaz listesini aç",
     "open_server_status": "Sunucu durumunu aç",
-    "page_intro": "İlgilenmeniz gerekenler, cihazlarınızın durumu ve RustDesk istemcilerinin bağlanmak için ihtiyaç duyduğu değerler.",
     "devices_total_line": "Toplam {total} cihaz.",
     "activate_companion_no_reader": "Bu tarayıcı QR kodlarını okuyamıyor. Bunun yerine cihazı {link} bölümünden onaylayın.",
     "add_widget": "Widget ekle",
@@ -857,7 +856,6 @@
     "tab_branding": "Görünüm",
     "tab_backup": "Yedekleme",
     "language": "Dil",
-    "change_password": "Şifreyi Değiştir",
     "current_password": "Mevcut Şifre",
     "new_password": "Yeni Şifre",
     "confirm_password": "Şifreyi Onayla",
@@ -975,7 +973,6 @@
     "connection_mode_restart_started": "Sunucu yeniden başlatma başladı",
     "connection_mode_not_configurable": "Bu dağıtımda bağlantı modu değiştirilemiyor (systemd birimi veya docker-compose bulunamadı)",
     "connection_mode_compose_error": "docker-compose.yml dosyasında sunucu ortam bölümü bulunamadı",
-    "advanced_title": "Yapılandırma dosyaları",
     "advanced_warning": "Bu dosyalar gizli bilgiler içerir (API anahtarları, veritabanı şifreleri, oturum sırları). Yalnızca etkisini anlıyorsanız düzenleyin. Sözdizimi hataları sunucunun başlamasını engelleyebilir.",
     "advanced_files_label": "Dosyalar",
     "advanced_select_file": "İçeriğini görüntülemek veya düzenlemek için listeden bir dosya seçin.",
@@ -1129,8 +1126,7 @@
       "preview_kind_security_alert_failed_signin": "Güvenlik uyarısı: başarısız oturum açmalar"
     },
     "ui": {
-      "search_placeholder": "Ayarlarda ara…",
-      "auth_sub_totp": "İki faktörlü kimlik doğrulama"
+      "search_placeholder": "Ayarlarda ara…"
     },
     "confirm": {
       "ldap_enable_title": "LDAP etkinleştirilsin mi?",
@@ -2555,7 +2551,6 @@
     "action_tenant_user_removed": "Hesap kiracıdan çıkarıldı"
   },
   "generator": {
-    "download_link_hint": "Bu bağlantıyı son kullanıcılarla paylaşın. Markalı bir indirme sayfası görecekler. Kısa bağlantıyı değiştirdikten sonra eski hex bağlantılar çalışmaya devam eder.",
     "errors": {
       "validation_failed": "Doğrulama başarısız oldu",
       "name_required": "Paket adı gerekli",
@@ -2647,17 +2642,9 @@
     "minutes_ago": "{count} dk önce",
     "hours_ago": "{count}h önce",
     "days_ago": "{count} gün önce",
-    "day_mon": "Pzt",
-    "day_tue": "Sal",
-    "day_wed": "Çar",
-    "day_thu": "Per",
-    "day_fri": "Cum",
-    "day_sat": "Cmt",
-    "day_sun": "Paz",
     "never": "Hiç"
   },
   "users": {
-    "title": "Kullanıcı Yönetimi",
     "add_user": "Kullanıcı ekle",
     "edit_user": "Kullanıcıyı Düzenle",
     "username": "Kullanıcı adı",
@@ -3533,9 +3520,6 @@
     "special_keys": "Özel tuşlar",
     "special_print_screen": "Print Screen",
     "mobile_toolbar": "Uzak kontrol",
-    "phone_unsupported_title": "Uzak masaüstü daha büyük ekran gerektirir",
-    "phone_unsupported_body": "Tablet, açık katlanabilir veya masaüstü kullanın. Cihaz yönetimi konsolda devam eder.",
-    "phone_unsupported_back_devices": "Cihazlara dön",
     "file_local": "Yerel bilgisayar",
     "file_remote": "Uzak bilgisayar",
     "file_send": "Gönder",
@@ -3754,7 +3738,6 @@
     "font_upload_success": "Yazı tipi başarıyla yüklendi.",
     "font_local_empty": "Henüz indirilmiş yazı tipi yok.",
     "font_delete": "Yazı tipini kaldır",
-    "builtin_themes_hint": "Ön ayarlar tam bir renk paketi uygular (ör. NeoDesk veya insolv Core Server). Hızlı açık/koyu geçişinden ayrıdır.",
     "readability_check": "Okunabilirlik denetimi",
     "readability_contrast": "{item} kontrast oranı ({ratio}) {minimum}:1 değerinin altında",
     "readability_background": "{item}, düşük kaplama ile {type} kullanıyor; metin zor okunabilir.",
@@ -4060,7 +4043,6 @@
     "installed": "Yükleme tarihi",
     "no_programs_match": "Aramayla eşleşen program yok.",
     "loading_detail": "Rapor yükleniyor…",
-    "detail_none": "Bu cihaz henüz donanım ayrıntılarını göndermedi. NeoDesk aracısı cihazda çalıştığında görünürler.",
     "detail_failed": "Rapor yüklenemedi.",
     "side_label": "Tüm cihazların özeti",
     "os_title": "İşletim sistemleri",
@@ -4933,7 +4915,6 @@
     "no_file": "Yedekleme dosyası seçilmedi",
     "invalid_json": "Geçersiz yedekleme dosyası: geçerli değil JSON",
     "invalid_format": "Geçersiz yedekleme dosyası: NeoDesk yedeği değil",
-    "schedule_title": "Zamanlanmış tam yedekleme",
     "schedule_interval_1h": "Her saat",
     "schedule_interval_6h": "6 saatte bir",
     "schedule_interval_12h": "12 saatte bir",
@@ -4941,8 +4922,6 @@
     "schedule_interval_weekly": "Her hafta",
     "schedule_retention": "Saklanacak zamanlanmış yedekler",
     "schedule_run_success": "Yedek oluşturuldu ve doğrulandı",
-    "smb_host": "SMB ana bilgisayarı",
-    "smb_test_success": "SMB bağlantısı başarılı",
     "stat_database": "Veritabanı motoru",
     "stat_keys": "Sunucu anahtarları dahil",
     "stat_env": "Ortam dosyası",
@@ -5083,8 +5062,7 @@
     "wp_unavailable": "Duvar kağıdı resimleri bu sunucuda yüklü değil."
   },
   "desktop_login": {
-    "network_error": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-    "accounts_title": "Hesabınızı seçin"
+    "network_error": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "tokens": {
     "title": "Cihaz Jetonları",
@@ -5711,7 +5689,6 @@
     "unknown_person": "Biri",
     "upload_failed": "Yükleme başarısız",
     "uploading": "Yükleniyor…",
-    "mail_subject": "{app}: {name} yanıt bekliyor",
     "old_messages": "Eski mesajlar",
     "old_messages_hint": "Bu sürümden önceki sohbetten. Yalnızca yöneticiler görür ve buraya kimse yazamaz.",
     "found_messages": "Mesajlar",
@@ -6894,7 +6871,6 @@
     "disks_smart_label": "Disk sağlığını izle (S.M.A.R.T.)",
     "disks_smart_hint": "Cihaz arızalanan disklerle ilgili uyarıları bildirir.",
     "disks_hidden_label": "Gizli bölümler",
-    "disks_hidden_hint_new": "Virgülle ayrılmış sürücü harfleri veya bağlama noktaları. Cihazdaki kişilerden gizlenirler.",
     "save_disks": "Disk kurallarını kaydet",
     "quotas_note": "Cihazdaki her kullanıcı için sınırlar.",
     "quotas_cpu_label": "CPU sınırı",
@@ -7608,7 +7584,6 @@
     "term_lib_failed": "Terminal yüklenemedi. Sayfayı yeniden yükleyip tekrar deneyin.",
     "files_up": "Bir seviye yukarı",
     "files_go": "Aç",
-    "files_mkdir": "Yeni klasör",
     "files_name": "Ad",
     "files_size": "Boyut",
     "files_perms": "İzinler",
@@ -7665,7 +7640,6 @@
     "files_count": "{folders} klasör, {files} dosya",
     "files_link": "Bağlantı",
     "file_content": "Dosya içeriği",
-    "file_save": "Dosyayı kaydet",
     "file_meta_text": "{size}, metin.",
     "file_meta_binary": "{size}, ikili dosya. Salt okunur.",
     "file_meta_truncated": "Yalnızca ilk 256 KB gösterilir, bu yüzden dosya burada salt okunurdur.",
@@ -7693,7 +7667,6 @@
     "files_roots_loading": "Klasörler yükleniyor…",
     "files_roots_none": "Konsol hiçbir klasör bildirmedi. / konumunda başlar.",
     "files_roots_error": "Klasör listesi yüklenemedi. Dosya listesi / konumunda başlar.",
-    "root_writable": "Burada dosyalar değiştirilebilir",
     "files_super_admin_only": "Burada yalnızca süper yönetici dosya açabilir, çünkü bu klasörler sunucunun anahtarlarını ve gizli bilgilerini içerir."
   },
   "download": {
@@ -8336,7 +8309,6 @@
     }
   },
   "client_branding": {
-    "form_title": "İstemci marka profili",
     "hint": "NeoDesk Desktop ve NeoDesk Companion bu sayfadaki her şeyi kullanır. Standart RustDesk istemcileri yalnızca şirket adını alır.",
     "company_name": "Şirket adı",
     "support_contact": "Destek iletişimi",
@@ -8345,29 +8317,14 @@
     "website": "Web sitesi",
     "accent_color": "Vurgu rengi",
     "logo": "Logo",
-    "logo_hint": "PNG, JPEG veya WebP, en fazla 512 KiB.",
-    "clear_logo": "Logoyu kaldır",
-    "preview_neodesk": "NeoDesk önizlemesi",
-    "preview_rustdesk": "RustDesk alt kümesi (heartbeat)",
-    "preview_rustdesk_hint": "Standart RustDesk /api/branding çağırmaz — bu seçenekler strategy.config_options içine girer.",
-    "revision": "Revizyon",
-    "saved": "Kaydedildi",
     "save_failed": "Kaydedilemedi. Değişiklikleriniz hâlâ burada.",
     "load_failed": "İstemci markası yüklenemedi.",
-    "logo_too_large": "Logo en fazla 512 KiB olabilir.",
-    "logo_invalid": "PNG, JPEG veya WebP görseli kullanın.",
     "page_description": "NeoDesk Desktop ve NeoDesk Companion’ın kullanıcılarına gösterdiği ad, iletişim bilgileri, renk ve logo.",
     "contact_title": "Şirket ve iletişim",
     "contact_note": "İstemcide gösterilir, böylece kullanıcılar onlara kimin yardım ettiğini ve size nasıl ulaşacaklarını bilir.",
-    "company_hint": "Varsayılan adı korumak için NeoDesk olarak bırakın. Başka her ad standart RustDesk istemcilerine de ulaşır.",
     "support_hint": "Yardım istenebilecek bir kişi veya ekip, örneğin BT destek masası.",
-    "look_title": "Renk ve logo",
-    "accent_hint": "İstemcideki düğmeler ve vurgular için kullanılır. #4f6ef7 gibi bir hex değeri girin.",
     "accent_invalid": "Vurgu rengi #4f6ef7 gibi bir hex değeri olmalıdır.",
-    "logo_preview_alt": "Mevcut logo",
-    "no_logo": "Logo yok. İstemci NeoDesk logosunu gösterir.",
     "effect": "İstemciler değişiklikleri sunucuyla bir sonraki iletişimlerinde alır.",
-    "save": "İstemci markasını kaydet",
     "last_saved": "Son kayıt: {date}",
     "preview_title": "Önizleme",
     "preview_note": "İstemci bu değerleri yaklaşık olarak böyle gösterir. Önizleme siz yazdıkça formu izler.",
@@ -8496,29 +8453,6 @@
     "code_empty": "Bir kod oluşturun; burada sesli okunabilecek kadar büyük görünür."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "{server} üzerinden uzaktan desteği kurun",
-      "invite_heading": "Bilgisayarınızda uzaktan desteği kurun",
-      "invite_intro": "{server} üzerinden {sender} sizi bilgisayarınıza NeoDesk Desktop kurmaya davet ediyor. Ardından {server} size o bilgisayarda yardım edebilir.",
-      "invite_steps": "Bu bağlantıyı kurmak istediğiniz bilgisayarda açın:",
-      "invite_button": "Bu bilgisayarı kur",
-      "invite_expires": "{expires} tarihine kadar geçerlidir.",
-      "invite_code": "NeoDesk Desktop zaten var mı? Ayarlar, Sunucu, Bir sunucuya katıl'ı açın ve bu kodu girin:",
-      "support_subject": "{server} ekibinden {sender} size yardım etmek istiyor",
-      "support_heading": "Destek oturumunuz hazır",
-      "support_intro": "{server} ekibinden {sender} size yardım etmek istiyor.",
-      "support_steps": "Bu bağlantıyı yardıma ihtiyacınız olan bilgisayarda açın. NeoDesk Companion'ı indirin, açın ve İzin ver'e tıklayın. Hiçbir şey kurulmaz.",
-      "support_button": "Destek oturumunu başlat",
-      "support_expires": "Bağlantı bir kez, {expires} tarihine kadar çalışır.",
-      "footer": "{server} için {host} tarafından gönderildi. Bu e-postayı beklemiyorsanız yok sayabilirsiniz.",
-      "welcome_subject": "{sender} sizi {server} sunucusuna davet etti",
-      "welcome_lead": "NeoDesk Desktop'u bilgisayarınızda kurun. Birkaç dakika sürer.",
-      "welcome_button": "NeoDesk Desktop'u kur",
-      "welcome_step_1": "NeoDesk Desktop'u indirip açın.",
-      "welcome_step_2": "Yükle'ye tıklayın.",
-      "welcome_step_3": "Tamam: {company} desteği artık size yardımcı olabilir ve biri bağlandığında bunu görürsünüz.",
-      "welcome_link": "Düğme çalışmazsa bu bağlantıyı bilgisayarda açın:"
-    },
     "invite": {
       "button": "Bilgisayar ekle",
       "title": "Bilgisayar ekle",
@@ -9367,7 +9301,6 @@
   },
   "email_change": {
     "notice_heading": "E-posta adresiniz değiştiriliyor",
-    "notice_lead": "{server} üzerindeki {username} hesabınızın e-posta adresi {email} olarak değiştiriliyor. Yeni adres onaylandığında değişir.",
     "unusable": "Bu bağlantı artık çalışmıyor. Kullanıldı, süresi doldu veya değişiklik iptal edildi. Yeni bir bağlantı almak için adresi Hesabınız altında yeniden değiştirin.",
     "page_title": "E-posta adresinizi onaylayın",
     "page_intro": "{email}, {username} hesabınızın e-posta adresi olarak kullanılsın mı?",
@@ -10004,7 +9937,6 @@
     "col_via": "Üzerinden",
     "col_result": "Sonuç",
     "col_checked": "Denetlendi",
-    "col_relay": "Relay",
     "no_networks": "Ağ yok",
     "no_nodes_short": "Yok",
     "nodes_online": "{online} of {total} online",

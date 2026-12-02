@@ -278,7 +278,6 @@
     "devices_now_banned": "차단",
     "open_device_list": "장치 목록 열기",
     "open_server_status": "서버 상태 열기",
-    "page_intro": "확인이 필요한 항목, 장치 상태, RustDesk 클라이언트 연결에 필요한 값을 보여 줍니다.",
     "devices_total_line": "전체 장치 {total}대",
     "activate_companion_no_reader": "이 브라우저는 QR 코드를 읽을 수 없습니다. 대신 {link}에서 장치를 승인하세요.",
     "add_widget": "위젯 추가",
@@ -851,7 +850,6 @@
     "tab_branding": "모양",
     "tab_backup": "백업",
     "language": "언어",
-    "change_password": "비밀번호 변경",
     "current_password": "현재 비밀번호",
     "new_password": "새 비밀번호",
     "confirm_password": "비밀번호 확인",
@@ -969,7 +967,6 @@
     "connection_mode_restart_started": "서버 재시작이 시작되었습니다",
     "connection_mode_not_configurable": "이 배포에서는 연결 모드를 변경할 수 없습니다(systemd 유닛 또는 docker-compose를 찾을 수 없음)",
     "connection_mode_compose_error": "docker-compose.yml에서 서버 환경 섹션을 찾을 수 없습니다",
-    "advanced_title": "구성 파일",
     "advanced_warning": "이 파일에는 비밀 정보(API 키, 데이터베이스 비밀번호, 세션 시크릿)가 포함되어 있습니다. 영향을 이해한 경우에만 편집하세요. 잘못된 구문으로 인해 서버가 시작되지 않을 수 있습니다.",
     "advanced_files_label": "파일",
     "advanced_select_file": "목록에서 파일을 선택하여 내용을 보거나 편집합니다.",
@@ -1123,8 +1120,7 @@
       "preview_kind_security_alert_failed_signin": "보안 알림: 로그인 실패"
     },
     "ui": {
-      "search_placeholder": "설정 검색…",
-      "auth_sub_totp": "2단계 인증"
+      "search_placeholder": "설정 검색…"
     },
     "confirm": {
       "ldap_enable_title": "LDAP를 사용하시겠습니까?",
@@ -2549,7 +2545,6 @@
     "action_tenant_user_removed": "테넌트에서 계정 제거됨"
   },
   "generator": {
-    "download_link_hint": "이 링크를 최종 사용자와 공유하세요. 브랜드 다운로드 페이지가 표시됩니다. 짧은 링크를 변경해도 이전 hex 링크는 계속 작동합니다.",
     "errors": {
       "validation_failed": "검증 실패",
       "name_required": "번들 이름은 필수 항목입니다.",
@@ -2641,17 +2636,9 @@
     "minutes_ago": "{count}분 전",
     "hours_ago": "{count}h 전",
     "days_ago": "{count}일 전",
-    "day_mon": "월",
-    "day_tue": "화",
-    "day_wed": "수",
-    "day_thu": "목",
-    "day_fri": "금",
-    "day_sat": "토",
-    "day_sun": "일",
     "never": "없음"
   },
   "users": {
-    "title": "사용자 관리",
     "add_user": "사용자 추가",
     "edit_user": "사용자 편집",
     "username": "사용자 이름",
@@ -3527,9 +3514,6 @@
     "special_keys": "특수 키",
     "special_print_screen": "Print Screen 키",
     "mobile_toolbar": "원격 제어",
-    "phone_unsupported_title": "원격 데스크톱은 더 큰 화면이 필요합니다",
-    "phone_unsupported_body": "태블릿, 펼친 폴더블 또는 데스크톱을 사용하세요. 장치 관리는 콘솔에서 계속 가능합니다.",
-    "phone_unsupported_back_devices": "장치로 돌아가기",
     "file_local": "로컬 컴퓨터",
     "file_remote": "원격 컴퓨터",
     "file_send": "보내기",
@@ -3748,7 +3732,6 @@
     "font_upload_success": "글꼴을 업로드했습니다.",
     "font_local_empty": "아직 다운로드한 글꼴이 없습니다.",
     "font_delete": "글꼴 제거",
-    "builtin_themes_hint": "프리셋은 전체 색상 패키지(예: NeoDesk, insolv Core Server)를 적용합니다. 빠른 밝은/어두운 전환과는 별개입니다.",
     "readability_check": "가독성 검사",
     "readability_contrast": "{item} 대비({ratio})가 {minimum}:1보다 낮습니다",
     "readability_background": "{item}에서 오버레이가 약한 {type}을 사용하므로 텍스트가 읽기 어려울 수 있습니다.",
@@ -4054,7 +4037,6 @@
     "installed": "설치일",
     "no_programs_match": "검색과 일치하는 프로그램이 없습니다.",
     "loading_detail": "보고서를 불러오는 중…",
-    "detail_none": "이 장치는 아직 하드웨어 세부 정보를 보내지 않았습니다. NeoDesk 에이전트가 실행되면 표시됩니다.",
     "detail_failed": "보고서를 불러올 수 없습니다.",
     "side_label": "모든 기기 요약",
     "os_title": "운영 체제",
@@ -4927,7 +4909,6 @@
     "no_file": "선택한 백업 파일이 없습니다.",
     "invalid_json": "잘못된 백업 파일: JSON가 유효하지 않습니다.",
     "invalid_format": "잘못된 백업 파일: NeoDesk 백업이 아닙니다.",
-    "schedule_title": "예약된 전체 백업",
     "schedule_interval_1h": "매시간",
     "schedule_interval_6h": "6시간마다",
     "schedule_interval_12h": "12시간마다",
@@ -4935,8 +4916,6 @@
     "schedule_interval_weekly": "매주",
     "schedule_retention": "보관할 예약 백업",
     "schedule_run_success": "백업이 생성되고 검증되었습니다",
-    "smb_host": "SMB 호스트",
-    "smb_test_success": "SMB 연결 성공",
     "stat_database": "데이터베이스 엔진",
     "stat_keys": "서버 키 포함",
     "stat_env": "환경 파일",
@@ -5077,8 +5056,7 @@
     "wp_unavailable": "이 서버에는 배경화면 이미지가 설치되어 있지 않습니다."
   },
   "desktop_login": {
-    "network_error": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
-    "accounts_title": "계정 선택"
+    "network_error": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
   },
   "tokens": {
     "title": "장치 토큰",
@@ -5705,7 +5683,6 @@
     "unknown_person": "알 수 없는 사용자",
     "upload_failed": "업로드하지 못했습니다",
     "uploading": "업로드 중…",
-    "mail_subject": "{app}: {name}에서 답변을 기다리고 있습니다",
     "old_messages": "이전 메시지",
     "old_messages_hint": "이 버전 이전의 채팅 메시지입니다. 관리자만 볼 수 있으며 여기에는 아무도 쓸 수 없습니다.",
     "found_messages": "메시지",
@@ -6888,7 +6865,6 @@
     "disks_smart_label": "디스크 상태 감시(S.M.A.R.T.)",
     "disks_smart_hint": "장치가 고장 나는 디스크에 대한 경고를 보고합니다.",
     "disks_hidden_label": "숨긴 파티션",
-    "disks_hidden_hint_new": "드라이브 문자 또는 마운트 지점을 쉼표로 구분합니다. 장치 사용자에게는 보이지 않습니다.",
     "save_disks": "디스크 규칙 저장",
     "quotas_note": "장치의 각 사용자에 대한 제한.",
     "quotas_cpu_label": "CPU 제한",
@@ -7602,7 +7578,6 @@
     "term_lib_failed": "터미널을 불러오지 못했습니다. 페이지를 새로 고친 뒤 다시 시도하세요.",
     "files_up": "한 레벨 위로",
     "files_go": "열기",
-    "files_mkdir": "새 폴더",
     "files_name": "이름",
     "files_size": "크기",
     "files_perms": "권한",
@@ -7659,7 +7634,6 @@
     "files_count": "폴더 {folders}개, 파일 {files}개",
     "files_link": "링크",
     "file_content": "파일 내용",
-    "file_save": "파일 저장",
     "file_meta_text": "{size}, 텍스트.",
     "file_meta_binary": "{size}, 바이너리 파일. 읽기 전용으로 표시됩니다.",
     "file_meta_truncated": "처음 256KB만 표시되므로 여기서는 읽기 전용입니다.",
@@ -7687,7 +7661,6 @@
     "files_roots_loading": "폴더를 불러오는 중…",
     "files_roots_none": "콘솔이 알려준 폴더가 없습니다. / 에서 시작합니다.",
     "files_roots_error": "폴더 목록을 불러오지 못했습니다. 파일 목록은 / 에서 시작합니다.",
-    "root_writable": "여기서 파일을 변경할 수 있습니다",
     "files_super_admin_only": "이 폴더에는 서버의 키와 비밀 정보가 있으므로 최고 관리자만 여기서 파일을 열 수 있습니다."
   },
   "download": {
@@ -8330,7 +8303,6 @@
     }
   },
   "client_branding": {
-    "form_title": "클라이언트 브랜딩 프로필",
     "hint": "NeoDesk Desktop과 NeoDesk Companion은 이 페이지의 모든 설정을 사용합니다. 일반 RustDesk 클라이언트는 회사 이름만 받습니다.",
     "company_name": "회사 이름",
     "support_contact": "지원 담당자",
@@ -8339,29 +8311,14 @@
     "website": "웹사이트",
     "accent_color": "강조 색상",
     "logo": "로고",
-    "logo_hint": "PNG, JPEG 또는 WebP, 최대 512 KiB",
-    "clear_logo": "로고 제거",
-    "preview_neodesk": "NeoDesk 미리 보기",
-    "preview_rustdesk": "RustDesk 하위 집합(하트비트)",
-    "preview_rustdesk_hint": "기본 RustDesk는 /api/branding을 호출하지 않습니다 — 이 옵션은 strategy.config_options에 들어갑니다.",
-    "revision": "리비전",
-    "saved": "저장됨",
     "save_failed": "저장하지 못했습니다. 변경 내용은 그대로 남아 있습니다.",
     "load_failed": "클라이언트 브랜딩을 불러오지 못했습니다.",
-    "logo_too_large": "로고는 512 KiB 이하여야 합니다.",
-    "logo_invalid": "PNG, JPEG 또는 WebP 이미지를 사용하세요.",
     "page_description": "NeoDesk Desktop과 NeoDesk Companion이 사용자에게 보여 주는 이름, 연락처, 색상, 로고입니다.",
     "contact_title": "회사 및 연락처",
     "contact_note": "클라이언트에 표시되어 사용자가 누가 도와주는지, 어떻게 연락하면 되는지 알 수 있습니다.",
-    "company_hint": "기본 이름을 유지하려면 NeoDesk로 두세요. 다른 이름은 일반 RustDesk 클라이언트에도 전달됩니다.",
     "support_hint": "도움을 요청할 사람이나 팀입니다. 예: IT 서비스 데스크",
-    "look_title": "색상 및 로고",
-    "accent_hint": "클라이언트의 버튼과 강조 표시에 사용됩니다. #4f6ef7 같은 16진수 값을 입력하세요.",
     "accent_invalid": "강조 색상은 #4f6ef7 같은 16진수 값이어야 합니다.",
-    "logo_preview_alt": "현재 로고",
-    "no_logo": "로고가 없습니다. 클라이언트에 NeoDesk 로고가 표시됩니다.",
     "effect": "클라이언트는 다음에 서버에 접속할 때 변경 사항을 적용합니다.",
-    "save": "클라이언트 브랜딩 저장",
     "last_saved": "마지막 저장: {date}",
     "preview_title": "미리 보기",
     "preview_note": "클라이언트가 이 값을 대략 이렇게 표시합니다. 입력하는 대로 미리 보기가 바뀝니다.",
@@ -8490,29 +8447,6 @@
     "code_empty": "코드를 만들면 소리 내어 읽을 수 있을 만큼 크게 여기에 표시됩니다."
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "{server}의 원격 지원 설정하기",
-      "invite_heading": "컴퓨터에서 원격 지원 설정하기",
-      "invite_intro": "{server}의 {sender}님이 컴퓨터에 NeoDesk Desktop을 설정하도록 초대했습니다. 그러면 {server}이(가) 그 컴퓨터에서 도와드릴 수 있습니다.",
-      "invite_steps": "설정할 컴퓨터에서 이 링크를 여세요:",
-      "invite_button": "이 컴퓨터 설정",
-      "invite_expires": "{expires}까지 사용할 수 있습니다.",
-      "invite_code": "이미 NeoDesk Desktop이 있나요? 설정, 서버, 서버 참가를 열고 이 코드를 입력하세요:",
-      "support_subject": "{server}의 {sender}님이 도와드리려고 합니다",
-      "support_heading": "지원 세션이 준비되었습니다",
-      "support_intro": "{server}의 {sender}님이 도와드리려고 합니다.",
-      "support_steps": "도움이 필요한 컴퓨터에서 이 링크를 여세요. NeoDesk Companion을 내려받아 열고 허용을 클릭하세요. 아무것도 설치되지 않습니다.",
-      "support_button": "지원 세션 시작",
-      "support_expires": "이 링크는 {expires}까지 한 번 사용할 수 있습니다.",
-      "footer": "{server}을(를) 위해 {host}에서 보냈습니다. 예상하지 못한 메일이라면 무시해도 됩니다.",
-      "welcome_subject": "{sender}님이 {server}에 초대했습니다",
-      "welcome_lead": "컴퓨터에 NeoDesk Desktop을 설정하세요. 몇 분이면 됩니다.",
-      "welcome_button": "NeoDesk Desktop 설정",
-      "welcome_step_1": "NeoDesk Desktop을 다운로드하고 여세요.",
-      "welcome_step_2": "설치를 클릭하세요.",
-      "welcome_step_3": "완료: 이제부터 {company} 지원팀이 도와드릴 수 있으며, 누군가 연결하면 알 수 있습니다.",
-      "welcome_link": "버튼이 작동하지 않으면 컴퓨터에서 이 링크를 여세요:"
-    },
     "invite": {
       "button": "컴퓨터 추가",
       "title": "컴퓨터 추가",
@@ -9361,7 +9295,6 @@
   },
   "email_change": {
     "notice_heading": "이메일 주소가 변경되고 있습니다",
-    "notice_lead": "{server}의 계정 {username}의 이메일 주소가 {email}(으)로 변경되고 있습니다. 새 주소가 확인되면 변경됩니다.",
     "unusable": "이 링크는 더 이상 작동하지 않습니다. 이미 사용되었거나 만료되었거나 변경이 취소되었습니다. 새 링크를 받으려면 내 계정에서 주소를 다시 변경하세요.",
     "page_title": "이메일 주소 확인",
     "page_intro": "{email}을(를) 계정 {username}의 이메일 주소로 사용할까요?",
@@ -9998,7 +9931,6 @@
     "col_via": "경로",
     "col_result": "결과",
     "col_checked": "확인 시각",
-    "col_relay": "릴레이",
     "no_networks": "네트워크 없음",
     "no_nodes_short": "없음",
     "nodes_online": "{total}개 중 {online}개 온라인",

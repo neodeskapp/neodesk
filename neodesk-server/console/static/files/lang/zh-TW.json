@@ -282,7 +282,6 @@
     "devices_now_banned": "已封鎖",
     "open_device_list": "開啟裝置清單",
     "open_server_status": "開啟伺服器狀態",
-    "page_intro": "需要您處理的事項、裝置的狀態，以及 RustDesk 用戶端連線所需的值。",
     "devices_total_line": "共 {total} 台裝置。",
     "activate_companion_no_reader": "此瀏覽器無法讀取 QR 碼。請改在 {link} 中核准裝置。",
     "add_widget": "新增小組件",
@@ -864,7 +863,6 @@
     "connection_mode_restart_started": "服務器重啓已啓動",
     "connection_mode_not_configurable": "此部署無法更改連接模式（未找到 systemd 單元或 docker-compose）",
     "connection_mode_compose_error": "在 docker-compose.yml 中找不到服務器環境節",
-    "advanced_title": "配置文件",
     "advanced_warning": "這些文件包含機密（API 密鑰、數據庫密碼、會話密鑰）。僅在清楚操作影響時進行編輯。語法錯誤可能導致服務器無法啓動。",
     "advanced_files_label": "文件",
     "advanced_select_file": "從列表中選擇文件以查看或編輯其內容。",
@@ -999,7 +997,6 @@
     "oidc_test_failed": "發現失敗",
     "oidc_issuer_required": "測試發現需要發行者 URL",
     "language": "語言",
-    "change_password": "修改密碼",
     "current_password": "當前密碼",
     "new_password": "新密碼",
     "confirm_password": "確認密碼",
@@ -1127,8 +1124,7 @@
       "preview_kind_security_alert_failed_signin": "安全警示：登入失敗"
     },
     "ui": {
-      "search_placeholder": "搜尋設定…",
-      "auth_sub_totp": "雙因素驗證"
+      "search_placeholder": "搜尋設定…"
     },
     "confirm": {
       "ldap_enable_title": "要啟用 LDAP 嗎？",
@@ -2553,7 +2549,6 @@
     "action_tenant_user_removed": "帳戶已移出租戶"
   },
   "generator": {
-    "download_link_hint": "將此鏈接分享給最終用戶。他們會看到帶品牌標識的下載頁面。 更改短鏈接後，舊的 hex 鏈接仍然有效。",
     "errors": {
       "validation_failed": "驗證失敗",
       "name_required": "必須填寫安裝包名稱",
@@ -2662,17 +2657,9 @@
     "minutes_ago": "{count}分鐘前",
     "hours_ago": "{count}小時前",
     "days_ago": "{count}天前",
-    "day_mon": "週一",
-    "day_tue": "週二",
-    "day_wed": "週三",
-    "day_thu": "週四",
-    "day_fri": "週五",
-    "day_sat": "週六",
-    "day_sun": "週日",
     "never": "從未"
   },
   "users": {
-    "title": "用戶管理",
     "add_user": "新增使用者",
     "edit_user": "編輯用戶",
     "username": "用戶名",
@@ -3548,9 +3535,6 @@
     "special_keys": "特殊鍵",
     "special_print_screen": "Print Screen 鍵",
     "mobile_toolbar": "遠端控制",
-    "phone_unsupported_title": "遠端桌面需要更大的螢幕",
-    "phone_unsupported_body": "請使用平板、展開的折疊裝置或桌面。仍可在主控台管理裝置。",
-    "phone_unsupported_back_devices": "返回裝置",
     "file_local": "本機電腦",
     "file_remote": "遠端電腦",
     "file_send": "傳送",
@@ -3769,7 +3753,6 @@
     "font_upload_success": "字型上傳成功。",
     "font_local_empty": "尚未下載任何字型。",
     "font_delete": "移除字型",
-    "builtin_themes_hint": "預設會套用完整的色彩組合（例如 NeoDesk 或 insolv Core Server），與快速明暗切換不同。",
     "readability_check": "可讀性檢查",
     "readability_contrast": "{item} 的對比度（{ratio}）低於 {minimum}:1",
     "readability_background": "{item} 使用低覆蓋度的 {type}，文字可能難以閱讀。",
@@ -4075,7 +4058,6 @@
     "installed": "安裝日期",
     "no_programs_match": "沒有符合搜尋條件的程式。",
     "loading_detail": "正在載入報告…",
-    "detail_none": "此裝置尚未傳送硬體詳細資料。裝置執行 NeoDesk 代理程式後就會顯示。",
     "detail_failed": "無法載入報告。",
     "side_label": "所有裝置概覽",
     "os_title": "作業系統",
@@ -4952,16 +4934,13 @@
     "no_file": "未選擇備份文件",
     "invalid_json": "無效的備份文件：不是有效的 JSON",
     "invalid_format": "無效的備份文件：不是 NeoDesk 備份",
-    "schedule_title": "排程完整備份",
     "schedule_interval_1h": "每小時",
     "schedule_interval_6h": "每 6 小時",
     "schedule_interval_12h": "每 12 小時",
     "schedule_interval_24h": "每 24 小時",
     "schedule_interval_weekly": "每週",
     "schedule_retention": "保留排程備份",
-    "schedule_run_success": "已建立並驗證備份",
-    "smb_host": "SMB 主機",
-    "smb_test_success": "SMB 連線成功"
+    "schedule_run_success": "已建立並驗證備份"
   },
   "cdap": {
     "device_detail": "IoT 裝置",
@@ -5111,8 +5090,7 @@
     "wp_unavailable": "此服務器上未安裝壁紙圖片。"
   },
   "desktop_login": {
-    "network_error": "無法連線到伺服器。請檢查網路連線後再試一次。",
-    "accounts_title": "選擇您的帳號"
+    "network_error": "無法連線到伺服器。請檢查網路連線後再試一次。"
   },
   "permissions": {
     "title": "權限管理",
@@ -6069,7 +6047,6 @@
     "unknown_person": "某人",
     "upload_failed": "上傳失敗",
     "uploading": "正在上傳…",
-    "mail_subject": "{app}：{name} 正在等待回覆",
     "old_messages": "舊訊息",
     "old_messages_hint": "來自此版本之前的聊天。只有管理員可以看到，任何人都無法在此發言。",
     "found_messages": "訊息",
@@ -7252,7 +7229,6 @@
     "disks_smart_label": "監視磁碟健康 (S.M.A.R.T.)",
     "disks_smart_hint": "裝置會回報磁碟即將損壞的警告。",
     "disks_hidden_label": "隱藏的分割區",
-    "disks_hidden_hint_new": "磁碟機代號或掛載點，以逗號分隔。裝置上的使用者看不到它們。",
     "save_disks": "儲存磁碟規則",
     "quotas_note": "裝置上每位使用者的限制。",
     "quotas_cpu_label": "CPU 限制",
@@ -7623,7 +7599,6 @@
     "term_lib_failed": "無法載入終端機。請重新載入頁面後再試一次。",
     "files_up": "上一級",
     "files_go": "開啟",
-    "files_mkdir": "新增資料夾",
     "files_name": "名稱",
     "files_size": "大小",
     "files_perms": "權限",
@@ -7680,7 +7655,6 @@
     "files_count": "{folders} 個資料夾，{files} 個檔案",
     "files_link": "連結",
     "file_content": "檔案內容",
-    "file_save": "儲存檔案",
     "file_meta_text": "{size}，文字。",
     "file_meta_binary": "{size}，二進位檔案。僅供檢視。",
     "file_meta_truncated": "只顯示前 256 KB，因此這裡的檔案是唯讀的。",
@@ -7708,7 +7682,6 @@
     "files_roots_loading": "正在載入資料夾…",
     "files_roots_none": "主控台沒有回報任何資料夾，將從 / 開始。",
     "files_roots_error": "無法載入資料夾清單。檔案清單從 / 開始。",
-    "root_writable": "可在此變更檔案",
     "files_super_admin_only": "只有超級管理員可以在此開啟檔案，因為這些資料夾存放著伺服器的金鑰與機密。"
   },
   "server_attestation": {
@@ -8334,7 +8307,6 @@
     }
   },
   "client_branding": {
-    "form_title": "用戶端品牌設定檔",
     "hint": "NeoDesk Desktop 和 NeoDesk Companion 會使用此頁面上的所有內容。一般 RustDesk 用戶端只會收到公司名稱。",
     "company_name": "公司名稱",
     "support_contact": "支援聯絡人",
@@ -8343,29 +8315,14 @@
     "website": "網站",
     "accent_color": "強調色",
     "logo": "標誌",
-    "logo_hint": "PNG、JPEG 或 WebP，最大 512 KiB。",
-    "clear_logo": "移除標誌",
-    "preview_neodesk": "NeoDesk 預覽",
-    "preview_rustdesk": "RustDesk 子集（心跳）",
-    "preview_rustdesk_hint": "原版 RustDesk 不會呼叫 /api/branding — 這些選項會寫入 strategy.config_options。",
-    "revision": "修訂版本",
-    "saved": "已儲存",
     "save_failed": "無法儲存。您的變更仍保留在這裡。",
     "load_failed": "無法載入用戶端品牌。",
-    "logo_too_large": "標誌不能超過 512 KiB。",
-    "logo_invalid": "請使用 PNG、JPEG 或 WebP 圖片。",
     "page_description": "NeoDesk Desktop 和 NeoDesk Companion 向使用者顯示的名稱、聯絡資訊、顏色和標誌。",
     "contact_title": "公司和聯絡方式",
     "contact_note": "顯示在用戶端中，讓使用者知道是誰在協助他們，以及如何聯絡您。",
-    "company_hint": "保留 NeoDesk 即使用預設名稱。其他任何名稱也會顯示在一般 RustDesk 用戶端中。",
     "support_hint": "可以求助的人或團隊，例如 IT 服務台。",
-    "look_title": "顏色和標誌",
-    "accent_hint": "用於用戶端中的按鈕和醒目提示。請輸入十六進位值，例如 #4f6ef7。",
     "accent_invalid": "強調色必須是十六進位值，例如 #4f6ef7。",
-    "logo_preview_alt": "目前的標誌",
-    "no_logo": "沒有標誌。用戶端會顯示 NeoDesk 標誌。",
     "effect": "用戶端下次連線到伺服器時會套用變更。",
-    "save": "儲存用戶端品牌",
     "last_saved": "上次儲存於 {date}",
     "preview_title": "預覽",
     "preview_note": "用戶端大致會這樣顯示這些值。預覽會隨您在表單中的輸入而更新。",
@@ -8494,29 +8451,6 @@
     "code_empty": "建立代碼後，會在這裡以足以朗讀的大字顯示。"
   },
   "onboard": {
-    "mail": {
-      "invite_subject": "設定來自 {server} 的遠端支援",
-      "invite_heading": "在您的電腦上設定遠端支援",
-      "invite_intro": "{server} 的 {sender} 邀請您在電腦上設定 NeoDesk Desktop。之後 {server} 就可以在這台電腦上為您提供協助。",
-      "invite_steps": "請在要設定的電腦上開啟此連結：",
-      "invite_button": "設定這台電腦",
-      "invite_expires": "有效期限至 {expires}。",
-      "invite_code": "已經有 NeoDesk Desktop 了嗎?開啟「設定」、「伺服器」、「加入伺服器」,然後輸入這組代碼:",
-      "support_subject": "{server} 的 {sender} 想協助你",
-      "support_heading": "你的支援工作階段已準備就緒",
-      "support_intro": "{server} 的 {sender} 想協助你。",
-      "support_steps": "在需要協助的電腦上開啟這個連結。下載 NeoDesk Companion ,開啟後點選「允許」。不會安裝任何東西。",
-      "support_button": "開始支援工作階段",
-      "support_expires": "連結只能使用一次,有效期限至 {expires}。",
-      "footer": "由 {host} 代表 {server} 寄出。如果你沒有預期收到這封郵件,可以忽略它。",
-      "welcome_subject": "{sender} 邀請您加入 {server}",
-      "welcome_lead": "在您的電腦上設定 NeoDesk Desktop。只需幾分鐘。",
-      "welcome_button": "設定 NeoDesk Desktop",
-      "welcome_step_1": "下載並開啟 NeoDesk Desktop。",
-      "welcome_step_2": "按一下「安裝」。",
-      "welcome_step_3": "完成：從現在起，{company} 的支援人員可以協助您，有人連線時您也能看到。",
-      "welcome_link": "如果按鈕無法使用，請在電腦上開啟此連結："
-    },
     "invite": {
       "button": "新增電腦",
       "title": "新增電腦",
@@ -9365,7 +9299,6 @@
   },
   "email_change": {
     "notice_heading": "您的電子郵件地址正在變更",
-    "notice_lead": "您在 {server} 上的帳戶 {username} 的電子郵件地址正在變更為 {email}。新地址確認後即會變更。",
     "unusable": "此連結已失效。它已被使用、已過期，或變更已取消。請在「您的帳戶」中重新變更地址以取得新連結。",
     "page_title": "確認您的電子郵件地址",
     "page_intro": "要將 {email} 用作帳戶 {username} 的電子郵件地址嗎？",
@@ -10002,7 +9935,6 @@
     "col_via": "途徑",
     "col_result": "結果",
     "col_checked": "檢查時間",
-    "col_relay": "中繼",
     "no_networks": "無網路",
     "no_nodes_short": "無",
     "nodes_online": "{total} 個中 {online} 個上線",
