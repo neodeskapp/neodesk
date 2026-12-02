@@ -98418,6 +98418,17 @@
                },
                "grace": {
                 "type": "boolean"
+               },
+               "grace_min": {
+                "type": "integer"
+               },
+               "can_end": {
+                "type": "boolean",
+                "description": "The account may end the run now"
+               },
+               "can_extend": {
+                "type": "boolean",
+                "description": "The account may extend the run"
                }
               }
              }
