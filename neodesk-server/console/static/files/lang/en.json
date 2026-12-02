@@ -8894,8 +8894,6 @@
         "legend_not": "break a rule",
         "legend_none": "have no rules",
         "by_category": "By kind of rule",
-        "unavailable_note": "This server version can't store USB and drive rules yet. You can look through the options, but saving them fails until a server update adds it.",
-        "save_unavailable": "Could not save: this server version can't store these rules yet.",
         "device_facts_title": "This device",
         "fact_id": "Device ID",
         "tabs_save_hint": "Each kind of rule has its own Save button and is saved on its own.",
@@ -8911,7 +8909,14 @@
         "add_partition": "Add a partition",
         "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
         "program_n": "Allowed program {n}",
-        "add_program": "Add a program"
+        "add_program": "Add a program",
+        "default_rules": "Default rules",
+        "default_note": "Every device follows these for each kind of rule it has none of its own. Devices get them the next time their agent fetches their rules.",
+        "default_loading": "Loading the default rules…",
+        "default_load_failed": "Could not load the default rules: {error}",
+        "default_none": "No default rules are saved. The fields show the values that allow everything.",
+        "default_discard_message": "Changes you have not saved on the default rules will be lost.",
+        "from_default": "From the default rules. Saving a change here gives this device its own rule of this kind."
     },
     "sdk_studio": {
         "title": "SDK Studio",

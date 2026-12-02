@@ -8461,8 +8461,6 @@
     "legend_not": "bryter mot en regel",
     "legend_none": "har inga regler",
     "by_category": "Efter typ av regel",
-    "unavailable_note": "Den här serverversionen kan ännu inte spara regler för USB och enheter. Du kan titta igenom alternativen, men det går inte att spara dem förrän en serveruppdatering lägger till det.",
-    "save_unavailable": "Kunde inte spara: den här serverversionen kan ännu inte spara de här reglerna.",
     "device_facts_title": "Den här enheten",
     "fact_id": "Enhets-ID",
     "tabs_save_hint": "Varje typ av regel har en egen Spara-knapp och sparas för sig.",
@@ -8478,7 +8476,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Standardregler",
+    "default_note": "Varje enhet följer dessa för varje typ av regel som den inte har någon egen av. Enheterna får dem nästa gång deras agent hämtar reglerna.",
+    "default_loading": "Läser in standardreglerna…",
+    "default_load_failed": "Det gick inte att läsa in standardreglerna: {error}",
+    "default_none": "Inga standardregler är sparade. Fälten visar de värden som tillåter allt.",
+    "default_discard_message": "Ändringar i standardreglerna som du inte har sparat går förlorade.",
+    "from_default": "Från standardreglerna. Sparar du en ändring här får enheten en egen regel av den här typen."
   },
   "sdk_studio": {
     "title": "SDK Studio",

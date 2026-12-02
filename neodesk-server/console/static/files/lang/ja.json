@@ -8455,8 +8455,6 @@
     "legend_not": "ルール違反あり",
     "legend_none": "ルールなし",
     "by_category": "ルールの種類別",
-    "unavailable_note": "このバージョンのサーバーはまだ USB とドライブのルールを保存できません。オプションは確認できますが、サーバーの更新で対応するまで保存は失敗します。",
-    "save_unavailable": "保存できませんでした: このバージョンのサーバーはまだこれらのルールを保存できません。",
     "device_facts_title": "このデバイス",
     "fact_id": "デバイスID",
     "tabs_save_hint": "ルールの種類ごとに保存ボタンがあり、個別に保存されます。",
@@ -8472,7 +8470,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "既定のルール",
+    "default_note": "各デバイスは、独自のルールがない種類についてこのルールに従います。デバイスは、エージェントが次にルールを取得したときに受け取ります。",
+    "default_loading": "既定のルールを読み込んでいます…",
+    "default_load_failed": "既定のルールを読み込めませんでした: {error}",
+    "default_none": "既定のルールは保存されていません。各項目には、すべてを許可する値が表示されています。",
+    "default_discard_message": "既定のルールの保存していない変更は失われます。",
+    "from_default": "既定のルールから適用されています。ここで変更を保存すると、このデバイスにこの種類の独自ルールが作られます。"
   },
   "sdk_studio": {
     "title": "SDK Studio",
