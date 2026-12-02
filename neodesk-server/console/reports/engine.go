@@ -658,7 +658,8 @@ func (e *Engine) inventory(ctx context.Context, f Filters) (*goapi.Object, error
 	), nil
 }
 
-// alerts is generateAlertReport.
+// alerts is generateAlertReport, with the alerts that were not sent
+// marked and counted in held_alerts and quiet_alerts (#392).
 func (e *Engine) alerts(ctx context.Context, f Filters) (*goapi.Object, error) {
 	rules, err := e.alertRules(ctx)
 	if err != nil {
@@ -668,9 +669,28 @@ func (e *Engine) alerts(ctx context.Context, f Filters) (*goapi.Object, error) {
 	if err != nil {
 		history = nil
 	}
+	// An alert a maintenance window held or a rule's quiet hours kept
+	// back is marked as the alert history of Automation marks it, and
+	// counted apart besides the total
+	marks, err := e.alertMarks(ctx, history)
+	if err != nil {
+		marks = nil
+	}
 	perRule := newTally()
+	held, quiet := 0.0, 0.0
 	for _, h := range history {
 		perRule.add(e.clock.String(or(h.Get("rule_id"), true, "unknown")))
+		m, ok := marks[e.clock.String(h.Get("id"))]
+		switch {
+		case !ok:
+		case m.kind == "window":
+			held++
+			h.Set("held_by", m.windowName)
+			h.Set("held_window_id", m.windowID)
+		default:
+			quiet++
+			h.Set("quiet", true)
+		}
 	}
 	active := 0.0
 	for _, r := range rules {
@@ -686,5 +706,7 @@ func (e *Engine) alerts(ctx context.Context, f Filters) (*goapi.Object, error) {
 		"total_alerts", float64(len(history)),
 		"alerts_per_rule", perRule.counts,
 		"recent_alerts", objects(history, 20),
+		"held_alerts", held,
+		"quiet_alerts", quiet,
 	), nil
 }

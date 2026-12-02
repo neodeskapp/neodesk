@@ -151,9 +151,65 @@ func (s *Schedule) Matches(t time.Time) bool {
 	return has(s.month, int(t.Month())) && s.dayMatches(t) && has(s.hour, t.Hour()) && has(s.minute, t.Minute())
 }
 
-// Next is the first matching minute after t, in t's location; zero when
-// none comes within five years.
+// Due reports whether a run of s starts in the minute of t: the minute
+// matches, or it is where a time skipped by a clock change moved to (see
+// Next). Unlike Matches, it follows the clock changes of t's location.
+func (s *Schedule) Due(t time.Time) bool {
+	minute := t.Truncate(time.Minute)
+	return s.Next(minute.Add(-time.Minute)).Equal(minute)
+}
+
+// Next is the first run after t, in t's location; zero when none comes
+// within five years. A matching time that a clock change skips (02:30 on
+// the night the clocks go from 02:00 to 03:00) runs as far after the
+// change as it lies after the skipped time's start (03:30), as
+// time.Date places it.
 func (s *Schedule) Next(after time.Time) time.Time {
+	next := s.nextMatch(after)
+	limit := next
+	if limit.IsZero() {
+		limit = after.AddDate(5, 0, 0)
+	}
+	if moved := s.nextSkipped(after, limit); !moved.IsZero() && (next.IsZero() || moved.Before(next)) {
+		return moved
+	}
+	return next
+}
+
+// nextSkipped is the first matching time skipped by a clock change after
+// after and before limit, moved past the change; zero when there is none.
+func (s *Schedule) nextSkipped(after, limit time.Time) time.Time {
+	loc := after.Location()
+	// The change that began the zone of after can have moved times past it
+	end, next := after.ZoneBounds()
+	if end.IsZero() {
+		end = next
+	}
+	for !end.IsZero() && end.Before(limit) {
+		_, before := end.Add(-time.Second).Zone()
+		_, since := end.Zone()
+		if gap := time.Duration(since-before) * time.Second; gap > 0 {
+			// The wall times from the change in the old offset up to it in
+			// the new one never happen; check each of their minutes
+			wall := end.Add(time.Duration(before) * time.Second).UTC()
+			for m := time.Duration(0); m < gap; m += time.Minute {
+				w := wall.Add(m)
+				at := end.Add(m)
+				if !at.After(after) || !at.Before(limit) {
+					continue
+				}
+				if s.Matches(w) {
+					return at.In(loc)
+				}
+			}
+		}
+		_, end = end.ZoneBounds()
+	}
+	return time.Time{}
+}
+
+// nextMatch is the first minute after after whose wall time matches.
+func (s *Schedule) nextMatch(after time.Time) time.Time {
 	loc := after.Location()
 	t := after.Truncate(time.Minute).Add(time.Minute)
 	limit := after.AddDate(5, 0, 0)

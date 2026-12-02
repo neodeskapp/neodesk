@@ -13,7 +13,8 @@
 //
 // The mails use the console's branded layout (brandmail) with a plain
 // text part, in the recipient's language: their preferred language, else
-// the console's default. Each says what to do when it was not them.
+// the one their browser asked for at the last sign-in, else the console's
+// default. Each says what to do when it was not them.
 package securitymail
 
 import (
@@ -95,16 +96,18 @@ func (n *Notices) recipientOf(ctx context.Context, userID int64) (*recipient, er
 	if err != nil {
 		return nil, err
 	}
-	return &recipient{username: name.String, email: strings.TrimSpace(email.String), language: strings.TrimSpace(language.String),
+	return &recipient{username: name.String, email: strings.TrimSpace(email.String), language: people.MailLanguage(ctx, n.d.Store, userID, language.String),
 		zone: people.TimeZone(ctx, n.d.Store, userID)}, nil
 }
 
 // Language is the language a mail to the account is written in: its
-// preferred language when the console has it, else the console's default.
+// preferred language, else the one its browser asked for at sign-in
+// (people.MailLanguage), when the console has it, else the console's
+// default.
 func Language(ctx context.Context, d *kit.Deps, userID int64) string {
 	var language sql.NullString
 	_ = d.Store.QueryRow(ctx, `SELECT preferred_language FROM users WHERE id = ?`, userID).Scan(&language)
-	return languageOr(d, strings.TrimSpace(language.String))
+	return languageOr(d, people.MailLanguage(ctx, d.Store, userID, language.String))
 }
 
 func languageOr(d *kit.Deps, preferred string) string {
@@ -146,7 +149,8 @@ type notice struct {
 }
 
 // ReaderOf is how a mail to an account is written: the texts of its
-// preferred language (else the console's default), that language's code
+// preferred language (else its browser's, else the console's default),
+// that language's code
 // and the account's time zone (else the server's).
 func ReaderOf(ctx context.Context, d *kit.Deps, userID int64) (brandmail.Translate, string, *time.Location) {
 	lang := Language(ctx, d, userID)

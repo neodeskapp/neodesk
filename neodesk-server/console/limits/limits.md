@@ -120,14 +120,27 @@ counts against `API` and `Login`, and the client sees the headers of
 
 ## The client API port: `WANStack`
 
-All four count per address (`unknown` without one) in windows of 60 s.
+All count in windows of 60 s. `wanDeviceLimiter` counts per device and
+address, the others per address (`unknown` without one).
 
-| Node name | Maximum | Applies to | 429 body |
+A request names a device when its path is `/api/heartbeat`, `/api/sysinfo`
+or `/api/sysinfo_ver` and its JSON body has a device ID (`id`, else
+`uuid`), or when it carries a bearer token (`Authorization: Bearer ...`).
+Sign-in and enrollment paths (`/api/login`, `/api/logout`,
+`/api/login-options`, `/api/oidc/*`, `/api/auth/oidc/callback`,
+`/api/devices/register*`, `/api/devices/deploy`, `/api/pairing/*`,
+`/api/nd/register-*`, `/api/device-password/answer`) name none.
+
+| Name | Maximum | Applies to | 429 body |
 |---|---|---|---|
-| `wanGlobalLimiter` | 60 | every request to a listed path but `GET /api/oidc/auth-query` | `{"error":"Too many requests"}` |
+| `wanGlobalLimiter` | 60 | every request to a listed path that names no device, but `GET /api/oidc/auth-query` | `{"error":"Too many requests"}` |
+| `wanAddressCeiling` | 6000 | every request that names a device, all devices of the address together | `{"error":"Too many requests"}` |
+| `wanDeviceLimiter` | 60 | every request that names a device, per device and address | `{"error":"Too many requests"}` |
 | `wanSignInPollLimiter` | 180 | `GET /api/oidc/auth-query`, which the desktop app asks every second during a browser sign-in | `{"error":"Too many requests"}` |
 | `wanAuditLimiter` | 20 | POST below `/api/audit/` | `{"error":"Audit rate limit exceeded"}` |
 | `wanLoginLimiter` | 5 | `/api/login`, `/api/logout` | `{"error":"Too many requests, please try again later"}` |
 
 They run in this order, after the path list (a 404 or 405 is not counted)
-and before the JSON rule and the body limit.
+and before the JSON rule and the body limit. The body of a heartbeat or
+sysinfo call is read before them, to find the device; a body that is too
+large or broken names no device and is answered after them as before.
