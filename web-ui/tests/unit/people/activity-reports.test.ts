@@ -32,7 +32,10 @@ const t = (key: string, params?: Record<string, string | number>) => {
 		'reports.period_all': 'Period: all dates',
 		'reports.saved_by': 'Saved by {user} on {date}',
 		'reports.recent_audit_note': 'The latest {shown} of {total} entries.',
-		'network.status_down': 'Down'
+		'network.status_down': 'Down',
+		'maintenance.col_held': 'Held alerts',
+		'maintenance.quiet_badge': 'Quiet hours',
+		'maintenance.held_by': 'Held by {name}'
 	};
 	const s = strings[key] ?? key;
 	return s.replace(/\{(\w+)\}/g, (m, k: string) =>
@@ -120,6 +123,77 @@ describe('reports', () => {
 			{ kind: 'text', text: 'Windows' },
 			{ kind: 'text', text: 'Linux' }
 		]);
+	});
+
+	test('the alerts report counts held and quiet-hours alerts apart and marks them in the list', () => {
+		const alert = (id: number, extra: Record<string, unknown> = {}) => ({
+			id,
+			rule_id: 1,
+			message: `alert ${id}`,
+			triggered_at: '2026-11-09 10:00:00',
+			rule_name: 'Offline',
+			...extra
+		});
+		const blocks = reportBlocks(
+			'alerts',
+			{
+				total_rules: 1,
+				active_rules: 1,
+				total_alerts: 3,
+				alerts_per_rule: { 1: 3 },
+				recent_alerts: [
+					alert(3, { quiet: true }),
+					alert(2, { held_by: 'Patch night', held_window_id: 'w-7' }),
+					alert(1)
+				],
+				held_alerts: 1,
+				quiet_alerts: 1
+			},
+			t,
+			''
+		);
+		expect(blocks[0]).toEqual({
+			kind: 'facts',
+			items: [
+				['reports.field_total_rules', '1'],
+				['reports.field_active_rules', '1'],
+				['reports.field_total_alerts', '3'],
+				['Held alerts', '1'],
+				['Quiet hours', '1']
+			]
+		});
+		const table = (blocks[2] as Extract<Block, { kind: 'section' }>).blocks[0] as Extract<
+			Block,
+			{ kind: 'table' }
+		>;
+		expect(table.columns.map((c) => c.label)).toEqual([
+			'Id',
+			'Rule id',
+			'Message',
+			'Triggered at',
+			'Rule name',
+			'reports.status'
+		]);
+		expect(table.rows.map((r) => r[r.length - 1])).toEqual([
+			{ kind: 'tag', text: 'Quiet hours' },
+			{ kind: 'tag', text: 'Held by Patch night' },
+			{ kind: 'empty' }
+		]);
+	});
+
+	test('an alerts report without marks has no status column', () => {
+		const blocks = reportBlocks(
+			'alerts',
+			{ total_rules: 0, active_rules: 0, total_alerts: 1, alerts_per_rule: {}, recent_alerts: [{ id: 1 }] },
+			t,
+			''
+		);
+		expect((blocks[0] as Extract<Block, { kind: 'facts' }>).items).toHaveLength(3);
+		const table = (blocks[2] as Extract<Block, { kind: 'section' }>).blocks[0] as Extract<
+			Block,
+			{ kind: 'table' }
+		>;
+		expect(table.columns.map((c) => c.label)).toEqual(['Id']);
 	});
 
 	test('the security report links to the audit log and marks people and actions', () => {

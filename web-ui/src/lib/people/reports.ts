@@ -484,22 +484,48 @@ const RENDERERS: Record<string, Renderer> = {
 			)
 		];
 	},
-	alerts: (d, t) => [
-		{
-			kind: 'facts',
-			items: [
-				[t('reports.field_total_rules'), num(d.total_rules)],
-				[t('reports.field_active_rules'), num(d.active_rules)],
-				[t('reports.field_total_alerts'), num(d.total_alerts)]
-			]
-		},
-		section(
-			t('reports.alerts_per_rule'),
-			countTable(d.alerts_per_rule, t('reports.rule'), t('reports.alerts'), t)
-		),
-		section(t('reports.recent_alerts'), genericTable(arr(d.recent_alerts), t))
-	]
+	alerts: (d, t) => {
+		const facts: [string, string][] = [
+			[t('reports.field_total_rules'), num(d.total_rules)],
+			[t('reports.field_active_rules'), num(d.active_rules)],
+			[t('reports.field_total_alerts'), num(d.total_alerts)]
+		];
+		// Alerts a maintenance window held or quiet hours kept back, counted apart
+		if (d.held_alerts !== undefined) facts.push([t('maintenance.col_held'), num(d.held_alerts)]);
+		if (d.quiet_alerts !== undefined) facts.push([t('maintenance.quiet_badge'), num(d.quiet_alerts)]);
+		return [
+			{ kind: 'facts', items: facts },
+			section(
+				t('reports.alerts_per_rule'),
+				countTable(d.alerts_per_rule, t('reports.rule'), t('reports.alerts'), t)
+			),
+			section(t('reports.recent_alerts'), alertTable(arr(d.recent_alerts), t))
+		];
+	}
 };
+
+/** The recent alerts: the alert's columns, and a status column naming the
+ *  maintenance window that held an alert or its quiet hours, as Automation
+ *  marks them */
+function alertTable(rows: Record<string, unknown>[], t: T): Block {
+	const marked = rows.some((r) => r.held_by !== undefined || r.quiet !== undefined);
+	const plain = rows.map((r) =>
+		Object.fromEntries(Object.entries(r).filter(([k]) => !['held_by', 'held_window_id', 'quiet'].includes(k)))
+	);
+	const table = genericTable(plain, t);
+	if (!marked || table.kind !== 'table') return table;
+	return {
+		...table,
+		columns: [...table.columns, { label: t('reports.status') }],
+		rows: table.rows.map((cells, i): Cell[] => {
+			const r = rows[i];
+			if (r.held_by !== undefined)
+				return [...cells, { kind: 'tag', text: t('maintenance.held_by', { name: String(r.held_by ?? '') }) }];
+			if (r.quiet) return [...cells, { kind: 'tag', text: t('maintenance.quiet_badge') }];
+			return [...cells, { kind: 'empty' }];
+		})
+	};
+}
 
 /** Any other report: its scalars as facts, lists as tables, objects as facts */
 export function genericBlocks(data: Record<string, unknown>, t: T): Block[] {

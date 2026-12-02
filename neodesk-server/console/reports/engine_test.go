@@ -362,6 +362,26 @@ var _ = rewriteEngine("RP5", func(report string) string {
 	return string(Stringify(parsed))
 })
 
+// #392: the alert report counts the alerts that were not sent apart. The
+// recordings have no maintenance windows or quiet hours, so both are 0.
+var _ = rewriteEngine("#392", func(report string) string {
+	parsed, err := goapi.Parse([]byte(report))
+	if err != nil {
+		return report
+	}
+	o, isObject := parsed.(*goapi.Object)
+	if !isObject || o.Get("type") != "alerts" {
+		return report
+	}
+	data, isObject := o.Get("data").(*goapi.Object)
+	if !isObject || !data.Has("total_alerts") {
+		return report
+	}
+	data.Set("held_alerts", 0.0)
+	data.Set("quiet_alerts", 0.0)
+	return string(Stringify(parsed))
+})
+
 func rewriteEngine(bug string, rewrite func(report string) string) bool {
 	engineRewrites = append(engineRewrites, engineRewrite{bug: bug, rewrite: rewrite})
 	return true
@@ -886,4 +906,56 @@ func replayRecording(t *testing.T, db *store.DB, file string, used map[string]bo
 		t.Errorf("%s holds %d reports, expected more", file, reports)
 	}
 	t.Logf("%d reports and %d csv texts of %s compared", reports, len(rec.CSV), file)
+}
+
+// TestAlertReportMarksAlertsNotSent: an alert a maintenance window held
+// carries held_by and held_window_id, one recorded in quiet hours quiet,
+// in the list and in the CSV, and both are counted apart from the total
+// (#392).
+func TestAlertReportMarksAlertsNotSent(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		for _, q := range []string{
+			"INSERT INTO alert_rules (id, name, condition_type) VALUES (1, 'Offline', 'offline_duration')",
+			`INSERT INTO alert_history (id, rule_id, device_id, message, triggered_at) VALUES
+				(1, 1, 'D1', 'sent', '2026-11-01 10:00:00'), (2, 1, 'D2', 'held', '2026-11-01 11:00:00'),
+				(3, 1, 'D3', 'quiet', '2026-11-01 12:00:00')`,
+			`INSERT INTO maintenance_alert_marks (alert_id, kind, rule_id, device_id, window_id, window_name) VALUES
+				(2, 'window', 1, 'D2', 'w-7', 'Patch night'), (3, 'quiet', 1, 'D3', '', '')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		now := time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
+		e := New(Options{DB: db, Now: func() time.Time { return now }, Location: time.UTC})
+		report, err := e.Generate(ctx, jsbind.String("alerts"), Filters{From: jsbind.Undefined, To: jsbind.Undefined})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, _ := report.MarshalJSON()
+		for _, want := range []string{
+			`"total_alerts":3,`,
+			`"held_alerts":1,"quiet_alerts":1`,
+			`"rule_name":"Offline","quiet":true}`,
+			`"rule_name":"Offline","held_by":"Patch night","held_window_id":"w-7"}`,
+		} {
+			if !strings.Contains(string(got), want) {
+				t.Errorf("the report lacks %s:\n%s", want, got)
+			}
+		}
+		if strings.Count(string(got), `"held_by"`) != 1 || strings.Count(string(got), `"quiet":`) != 1 {
+			t.Errorf("an alert that was sent is marked:\n%s", got)
+		}
+		csv := e.ToCSV(report.CSVRows(jsbind.String("recent_alerts")))
+		lines := strings.Split(csv, "\n")
+		if len(lines) != 4 || !strings.HasSuffix(lines[0], ",rule_name,quiet,held_by,held_window_id") {
+			t.Fatalf("csv:\n%s", csv)
+		}
+		for i, want := range []string{",Offline,true,,", ",Offline,,Patch night,w-7", ",Offline,,,"} {
+			if !strings.HasSuffix(lines[i+1], want) {
+				t.Errorf("csv line %d is %q, want it to end in %q", i+1, lines[i+1], want)
+			}
+		}
+	})
 }

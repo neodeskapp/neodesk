@@ -415,6 +415,75 @@ var answerFixes = []answerFix{
 			return m[1] + ":" + strconv.Itoa(len(m[2]))
 		})
 	}},
+	{"#392", heldAndQuiet},
+}
+
+// heldAndQuiet is the #392 fix of an answer: the alert report counts the
+// alerts that were not sent apart, after its recent alerts, in the report,
+// in a saved report's payload and in the CSV of its totals. The recording
+// has no maintenance windows or quiet hours, so both counts are 0.
+func heldAndQuiet(answer string) string {
+	const header = "total_rules,active_rules,total_alerts\n"
+	if strings.HasPrefix(answer, header) && strings.Count(answer, "\n") == 1 {
+		return strings.Replace(answer, "\n", ",held_alerts,quiet_alerts\n", 1) + ",0,0"
+	}
+	var out strings.Builder
+	rest := answer
+	for {
+		plain := strings.Index(rest, `"recent_alerts":[`)
+		quoted := strings.Index(rest, `\"recent_alerts\":[`)
+		if plain < 0 && quoted < 0 {
+			break
+		}
+		var end int
+		var counts string
+		if quoted >= 0 && (plain < 0 || quoted < plain) {
+			// in a payload, a JSON text: the list and the payload end
+			// before the first quote that is not escaped
+			end = quoted + len(`\"recent_alerts\":[`)
+			for ; end < len(rest) && rest[end] != '"'; end++ {
+				if rest[end] == '\\' {
+					end++
+				}
+			}
+			end -= len("]}")
+			counts = `,\"held_alerts\":0,\"quiet_alerts\":0`
+		} else {
+			end = closingBracket(rest, plain+len(`"recent_alerts":`))
+			counts = `,"held_alerts":0,"quiet_alerts":0`
+		}
+		if end < 0 || end+1 >= len(rest) || rest[end] != ']' || rest[end+1] != '}' {
+			break
+		}
+		out.WriteString(rest[:end+1])
+		out.WriteString(counts)
+		rest = rest[end+1:]
+	}
+	out.WriteString(rest)
+	return out.String()
+}
+
+// closingBracket is the index of the "]" that closes the JSON list that
+// starts at open, or -1.
+func closingBracket(text string, open int) int {
+	depth, inText := 0, false
+	for i := open; i < len(text); i++ {
+		switch c := text[i]; {
+		case inText && c == '\\':
+			i++
+		case c == '"':
+			inText = !inText
+		case inText:
+		case c == '[' || c == '{':
+			depth++
+		case c == ']' || c == '}':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // withAnswerFixes is an answer after every answer fix.
