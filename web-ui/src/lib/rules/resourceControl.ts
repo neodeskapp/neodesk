@@ -160,15 +160,15 @@ export function filterRcDevices(list: readonly RcDevice[], query: string): RcDev
 /** What a device reports about a kind of rule: it follows it, in part, not, or it isn't supported on its system */
 const RULE_STATES = ['compliant', 'partial', 'noncompliant', 'unsupported'];
 
-/** "USB drives: followed, Disks: not supported on this system", or null when the device reports nothing */
-export function rulesSummary(resources: Raw | null, t: (key: string) => string): string | null {
+/** ["USB drives: followed", "Disks: not supported on this system"], or null when the device reports nothing */
+export function rulesSummary(resources: Raw | null, t: (key: string) => string): string[] | null {
 	if (!resources) return null;
 	const parts = RC_CATEGORIES.filter((k) => resources[k] && resources[k] !== 'na').map((k) => {
 		const s = String(resources[k]);
 		const state = RULE_STATES.includes(s) ? s : 'noncompliant';
 		return `${t(`resource_control.cat_${k}`)}: ${t(`resource_control.rule_state_${state}`)}`;
 	});
-	return parts.length ? parts.join(', ') : null;
+	return parts.length ? parts : null;
 }
 
 export interface ComplianceView {

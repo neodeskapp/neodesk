@@ -149,7 +149,10 @@
 		tone={isOnline(d) ? 'good' : 'neutral'}
 		label={t(isOnline(d) ? 'status.online' : 'status.offline')}
 	/>{/snippet}
-{#snippet rulesCell(d: RcDevice)}{@const s = rulesSummary(resourcesOf(d), t)}{#if s}{s}{:else}{t(
+{#snippet rulesCell(d: RcDevice)}{@const parts = rulesSummary(
+		resourcesOf(d),
+		t
+	)}{#if parts}{#each parts as part (part)}<span class="rule-state">{part}</span>{/each}{:else}{t(
 			'resource_control.rules_unknown'
 		)}{/if}{/snippet}
 {#snippet actionsCell(d: RcDevice)}<Button
@@ -161,7 +164,7 @@
 {#if !allowed}
 	<NoAccess />
 {:else}
-	<div class="page page-wide rc-page">
+	<div class="page page-wide rc-page" class:has-rules={anyRules}>
 		<div class="page-head">
 			<h1>{t('nav.resource_control')}</h1>
 			<div class="page-actions">
@@ -265,6 +268,10 @@
 		font-size: var(--text-sm);
 		font-weight: 400;
 	}
+	/* One kind of rule per line */
+	.rule-state {
+		display: block;
+	}
 	.rc-page :global(td.col-rules) {
 		color: var(--text-muted);
 	}
@@ -278,6 +285,21 @@
 		}
 		.rc-page .cell-sub.platform-sub {
 			display: block;
+		}
+	}
+	/* With the rules column the platform moves under the device name below
+	   wide screens too, so the rules keep a readable width */
+	@media (min-width: 641px) and (max-width: 1599px) {
+		.rc-page.has-rules :global(.col-platform) {
+			display: none;
+		}
+		.rc-page.has-rules .cell-sub.platform-sub {
+			display: block;
+		}
+	}
+	@media (min-width: 641px) {
+		.rc-page :global(td.col-rules) {
+			min-width: 14rem;
 		}
 	}
 </style>

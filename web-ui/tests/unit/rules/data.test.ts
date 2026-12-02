@@ -197,12 +197,14 @@ describe('USB and drive access', () => {
 		const t = (k: string) => k.split('.').pop() ?? k;
 		expect(rulesSummary(null, t)).toBeNull();
 		expect(rulesSummary({ usb: 'na' }, t)).toBeNull();
-		expect(rulesSummary({ usb: 'compliant', disks: 'broken' }, t)).toBe(
-			'cat_usb: rule_state_compliant, cat_disks: rule_state_noncompliant'
-		);
-		expect(rulesSummary({ optical: 'unsupported', quotas: 'partial' }, t)).toBe(
-			'cat_optical: rule_state_unsupported, cat_quotas: rule_state_partial'
-		);
+		expect(rulesSummary({ usb: 'compliant', disks: 'broken' }, t)).toEqual([
+			'cat_usb: rule_state_compliant',
+			'cat_disks: rule_state_noncompliant'
+		]);
+		expect(rulesSummary({ optical: 'unsupported', quotas: 'partial' }, t)).toEqual([
+			'cat_optical: rule_state_unsupported',
+			'cat_quotas: rule_state_partial'
+		]);
 	});
 
 	test('the summary counts the devices that have not reported and keeps what each device reported', () => {
