@@ -63,7 +63,7 @@ func TestResolvedPoliciesSayWhatIsInForce(t *testing.T) {
 				"block_direct_p2p":{"value":null,"source":"server","server_value":`+relay+`,
 					"server_setting":{"label_key":"settings.connection_mode_title","href":"/settings#connection-mode-section"}},
 				"ip_allowlist":{"value":["10.0.0.0/8"],"source":"organization"}}},
-			"update":{"set":false,"applied_by":"device","device_app_applies":false,"desktop_app_applies":[],"receiver_applies":[],"headless_applies":[],"server_applies":[],"timing":"device_next_check","fields":{
+			"update":{"set":false,"applied_by":"device","device_app_applies":true,"desktop_app_applies":["auto_update","channel"],"receiver_applies":["auto_update"],"headless_applies":[],"server_applies":[],"timing":"device_next_check","fields":{
 				"auto_update":`+none+`,"channel":`+none+`}}
 		}`)
 		if !reflect.DeepEqual(answer, want) {
