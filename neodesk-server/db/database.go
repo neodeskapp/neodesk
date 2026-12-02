@@ -1105,6 +1105,7 @@ type Database interface {
 	GetSharedAddressBook(guid string) (*SharedAddressBook, error)
 	CreateSharedAddressBook(b *SharedAddressBook) error
 	UpdateSharedAddressBook(guid, name, note string) error
+	SetSharedAddressBookOwner(guid string, ownerID int64) error
 	SaveSharedAddressBookData(guid, data string, rev int64) error
 	DeleteSharedAddressBook(guid string) error
 	ListSharedAddressBookMembers(guid string) ([]SharedAddressBookMember, error)
