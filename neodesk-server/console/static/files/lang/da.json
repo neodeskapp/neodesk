@@ -8487,8 +8487,6 @@
     "legend_not": "bryder en regel",
     "legend_none": "har ingen regler",
     "by_category": "Efter type regel",
-    "unavailable_note": "Denne serverversion kan endnu ikke gemme regler for USB og drev. Du kan se indstillingerne igennem, men det mislykkes at gemme dem, indtil en serveropdatering tilføjer det.",
-    "save_unavailable": "Kunne ikke gemme: denne serverversion kan endnu ikke gemme disse regler.",
     "device_facts_title": "Denne enhed",
     "fact_id": "Enheds-id",
     "tabs_save_hint": "Hver slags regel har sin egen Gem-knap og gemmes for sig.",
@@ -8504,7 +8502,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Standardregler",
+    "default_note": "Hver enhed følger disse for hver type regel, den ikke har sin egen af. Enhederne får dem, næste gang deres agent henter reglerne.",
+    "default_loading": "Indlæser standardreglerne…",
+    "default_load_failed": "Standardreglerne kunne ikke indlæses: {error}",
+    "default_none": "Der er ingen gemte standardregler. Felterne viser de værdier, der tillader alt.",
+    "default_discard_message": "Ændringer i standardreglerne, som du ikke har gemt, går tabt.",
+    "from_default": "Fra standardreglerne. Gemmer du en ændring her, får denne enhed sin egen regel af denne type."
   },
   "sdk_studio": {
     "title": "SDK Studio",

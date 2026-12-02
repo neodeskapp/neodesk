@@ -8481,8 +8481,6 @@
     "legend_not": "규칙 위반",
     "legend_none": "규칙 없음",
     "by_category": "규칙 유형별",
-    "unavailable_note": "이 서버 버전은 아직 USB 및 드라이브 규칙을 저장할 수 없습니다. 옵션은 살펴볼 수 있지만 서버 업데이트로 추가될 때까지 저장은 실패합니다.",
-    "save_unavailable": "저장하지 못했습니다: 이 서버 버전은 아직 이 규칙을 저장할 수 없습니다.",
     "device_facts_title": "이 장치",
     "fact_id": "장치 ID",
     "tabs_save_hint": "규칙 종류마다 저장 버튼이 따로 있으며 각각 저장됩니다.",
@@ -8498,7 +8496,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "기본 규칙",
+    "default_note": "각 기기는 자체 규칙이 없는 규칙 종류마다 이 규칙을 따릅니다. 기기는 에이전트가 다음에 규칙을 가져올 때 이를 받습니다.",
+    "default_loading": "기본 규칙을 불러오는 중…",
+    "default_load_failed": "기본 규칙을 불러오지 못했습니다: {error}",
+    "default_none": "저장된 기본 규칙이 없습니다. 필드에는 모두 허용하는 값이 표시됩니다.",
+    "default_discard_message": "기본 규칙에서 저장하지 않은 변경 사항은 사라집니다.",
+    "from_default": "기본 규칙에서 가져온 것입니다. 여기서 변경을 저장하면 이 기기에 이 종류의 자체 규칙이 생깁니다."
   },
   "sdk_studio": {
     "title": "SDK Studio",

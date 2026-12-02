@@ -8830,8 +8830,6 @@
     "legend_not": "违反规则",
     "legend_none": "无规则",
     "by_category": "按规则类型",
-    "unavailable_note": "此服务器版本还无法保存 USB 和驱动器规则。您可以浏览选项，但在服务器更新加入此功能之前，保存会失败。",
-    "save_unavailable": "无法保存：此服务器版本还无法保存这些规则。",
     "device_facts_title": "此设备",
     "fact_id": "设备 ID",
     "tabs_save_hint": "每种规则都有自己的保存按钮，会分别保存。",
@@ -8847,7 +8845,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "默认规则",
+    "default_note": "每台设备在没有自己规则的每类规则上遵循这些规则。设备会在其代理下次获取规则时收到它们。",
+    "default_loading": "正在加载默认规则…",
+    "default_load_failed": "无法加载默认规则：{error}",
+    "default_none": "尚未保存默认规则。各字段显示允许一切的值。",
+    "default_discard_message": "对默认规则未保存的更改将会丢失。",
+    "from_default": "来自默认规则。在此保存更改后，此设备将拥有自己的此类规则。"
   },
   "sdk_studio": {
     "title": "SDK Studio",

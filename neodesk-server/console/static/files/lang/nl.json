@@ -8481,8 +8481,6 @@
     "legend_not": "overtreden een regel",
     "legend_none": "hebben geen regels",
     "by_category": "Per soort regel",
-    "unavailable_note": "Deze serverversie kan nog geen regels voor USB en stations opslaan. U kunt de opties bekijken, maar opslaan mislukt tot een serverupdate dat toevoegt.",
-    "save_unavailable": "Opslaan mislukt: deze serverversie kan deze regels nog niet opslaan.",
     "device_facts_title": "Dit apparaat",
     "fact_id": "Apparaat-ID",
     "tabs_save_hint": "Elk soort regel heeft een eigen knop Opslaan en wordt apart opgeslagen.",
@@ -8498,7 +8496,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Standaardregels",
+    "default_note": "Elk apparaat volgt deze regels voor elk soort regel waarvoor het geen eigen regel heeft. Apparaten krijgen ze de volgende keer dat hun agent de regels ophaalt.",
+    "default_loading": "Standaardregels laden…",
+    "default_load_failed": "De standaardregels konden niet worden geladen: {error}",
+    "default_none": "Er zijn geen standaardregels opgeslagen. De velden tonen de waarden die alles toestaan.",
+    "default_discard_message": "Niet-opgeslagen wijzigingen aan de standaardregels gaan verloren.",
+    "from_default": "Uit de standaardregels. Als je hier een wijziging opslaat, krijgt dit apparaat een eigen regel van deze soort."
   },
   "sdk_studio": {
     "title": "SDK Studio",

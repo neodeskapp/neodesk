@@ -8487,8 +8487,6 @@
     "legend_not": "vi phạm một quy tắc",
     "legend_none": "không có quy tắc",
     "by_category": "Theo loại quy tắc",
-    "unavailable_note": "Phiên bản máy chủ này chưa lưu được quy tắc USB và ổ đĩa. Bạn có thể xem các tùy chọn, nhưng việc lưu sẽ thất bại cho đến khi bản cập nhật máy chủ bổ sung tính năng này.",
-    "save_unavailable": "Không lưu được: phiên bản máy chủ này chưa lưu được các quy tắc này.",
     "device_facts_title": "Thiết bị này",
     "fact_id": "ID thiết bị",
     "tabs_save_hint": "Mỗi loại quy tắc có nút Lưu riêng và được lưu riêng.",
@@ -8504,7 +8502,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Quy tắc mặc định",
+    "default_note": "Mỗi thiết bị tuân theo các quy tắc này cho từng loại quy tắc mà nó không có quy tắc riêng. Thiết bị nhận chúng vào lần tới agent của nó tải quy tắc.",
+    "default_loading": "Đang tải quy tắc mặc định…",
+    "default_load_failed": "Không tải được quy tắc mặc định: {error}",
+    "default_none": "Chưa lưu quy tắc mặc định nào. Các trường hiển thị giá trị cho phép mọi thứ.",
+    "default_discard_message": "Các thay đổi chưa lưu trên quy tắc mặc định sẽ bị mất.",
+    "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này."
   },
   "sdk_studio": {
     "title": "SDK Studio",

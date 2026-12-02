@@ -8487,8 +8487,6 @@
     "legend_not": "rikkovat sääntöä",
     "legend_none": "ei sääntöjä",
     "by_category": "Säännön tyypin mukaan",
-    "unavailable_note": "Tämä palvelinversio ei vielä pysty tallentamaan USB- ja asemasääntöjä. Voit katsoa asetuksia, mutta tallennus epäonnistuu, kunnes palvelinpäivitys lisää tämän.",
-    "save_unavailable": "Tallennus epäonnistui: tämä palvelinversio ei vielä pysty tallentamaan näitä sääntöjä.",
     "device_facts_title": "Tämä laite",
     "fact_id": "Laitteen tunnus",
     "tabs_save_hint": "Jokaisella sääntötyypillä on oma Tallenna-painike, ja se tallennetaan erikseen.",
@@ -8504,7 +8502,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Oletussäännöt",
+    "default_note": "Jokainen laite noudattaa näitä jokaisessa sääntölajissa, jossa sillä ei ole omaa sääntöä. Laitteet saavat ne, kun niiden agentti seuraavan kerran hakee säännöt.",
+    "default_loading": "Ladataan oletussääntöjä…",
+    "default_load_failed": "Oletussääntöjä ei voitu ladata: {error}",
+    "default_none": "Oletussääntöjä ei ole tallennettu. Kentät näyttävät arvot, jotka sallivat kaiken.",
+    "default_discard_message": "Oletussääntöihin tehdyt tallentamattomat muutokset menetetään.",
+    "from_default": "Oletussäännöistä. Kun tallennat muutoksen tässä, laite saa oman tämän lajin säännön."
   },
   "sdk_studio": {
     "title": "SDK Studio",
