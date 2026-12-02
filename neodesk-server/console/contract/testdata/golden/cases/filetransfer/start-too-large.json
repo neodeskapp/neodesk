@@ -7,7 +7,7 @@
    "device_id": "900100001",
    "direction": "upload",
    "filename": "a.iso",
-   "size": 4294967297
+   "size": 4000000001
   }
  },
  "recordings": 2,
@@ -71,7 +71,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "File too large: 4294967297 bytes (max 4294967296)"
+     "error": "File too large: 4000000001 bytes (max 4000000000)"
     }
    }
   }

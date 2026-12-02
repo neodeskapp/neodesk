@@ -7,7 +7,7 @@
    "device_id": "900100003",
    "direction": "download",
    "filename": "big.bin",
-   "size": 4294967296
+   "size": 4000000000
   }
  },
  "recordings": 2,
@@ -63,9 +63,9 @@
      "filename": "big.bin",
      "id": "<volatile>",
      "mimeType": "application/octet-stream",
-     "size": 4294967296,
+     "size": 4000000000,
      "status": "pending",
-     "totalChunks": 16384,
+     "totalChunks": 15259,
      "updatedAt": 0
     }
    }

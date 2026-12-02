@@ -51,7 +51,7 @@
     "json": {
      "data": {
       "mode": "always",
-      "piece_max": 16777216,
+      "piece_max": 16000000,
       "recording": {
        "device_id": "900100001",
        "device_name": "demo-reception-01",
