@@ -665,7 +665,6 @@
     "tag_deleting": "Suppression…",
     "group_billing_no_packages": "Il n'y a pas encore de forfait.",
     "group_billing_new_section": "Nouveau forfait",
-    "group_billing_currency_hint": "Code à trois lettres, par exemple EUR.",
     "group_billing_title": "Forfait d'assistance de {name}",
     "strategy_assign_filter": "Rechercher des appareils",
     "strategy_assign_filter_hint": "Saisissez une partie d'un ID ou d'un nom. Les appareils cochés restent cochés quand ils sont masqués.",
@@ -7953,7 +7952,6 @@
       "error_preview": "Impossible de charger l’aperçu du mois.",
       "error_settings": "Impossible de charger les paramètres de notification.",
       "name_required": "Saisissez un nom pour le forfait.",
-      "rate_required": "Saisissez un tarif de dépassement de 0 ou plus.",
       "no_end": "Sans date de fin",
       "remove_assignment": "Retirer l’attribution",
       "remove_assignment_title": "Retirer {package} de {name} ?",
@@ -8019,7 +8017,9 @@
       "preview_sheet_desc": "La part du temps inclus utilisée par le forfait dans un mois, et le temps facturé au-delà.",
       "save_failed": "Impossible d'enregistrer. Réessayez.",
       "error_targets": "Impossible de charger les groupes d'appareils : {error}",
-      "reports_description": "Les sessions qui attendent encore un rapport de travail, et le temps inclus utilisé par chaque attribution ce mois-ci. La facturation est une fonction récente qui peut encore changer."
+      "reports_description": "Les sessions qui attendent encore un rapport de travail, et le temps inclus utilisé par chaque attribution ce mois-ci. La facturation est une fonction récente qui peut encore changer.",
+      "currency_locked": "La devise ne peut pas changer tant que le forfait est attribué.",
+      "amount_invalid": "Saisissez un montant de 0 ou plus, par exemple {example}."
     },
     "rules": {
       "applied": "Règles appliquées",
@@ -8066,7 +8066,9 @@
       "seconds": "Secondes",
       "server": "Règle du serveur",
       "server_value": "Règle du serveur ({value})",
-      "title": "Temps facturé"
+      "title": "Temps facturé",
+      "default_currency": "Devise des nouveaux forfaits",
+      "default_currency_hint": "La devise avec laquelle démarre un nouveau forfait. Les attributions et les sessions d'un forfait sont facturées dans sa devise."
     }
   },
   "remote_dashboard": {

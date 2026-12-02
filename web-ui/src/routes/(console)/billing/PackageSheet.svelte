@@ -11,7 +11,12 @@
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		amountFromMinutes,
+		currencyOptions,
+		DEFAULT_CURRENCY,
 		minutesFromAmount,
+		moneyExample,
+		moneyInput,
+		parseMoney,
 		DEFAULT_ROUNDING_MINUTES,
 		ROUNDING_STEPS,
 		roundingChoice,
@@ -42,11 +47,16 @@
 
 	let {
 		pkg,
-		defaultCurrency,
+		assigned = false,
 		onclose,
 		onsaved
-	}: { pkg: BillingPackage | null; defaultCurrency: string; onclose: () => void; onsaved: () => void } =
-		$props();
+	}: {
+		pkg: BillingPackage | null;
+		/** The package has assignments: their rates are in its currency, which then stays */
+		assigned?: boolean;
+		onclose: () => void;
+		onsaved: () => void;
+	} = $props();
 
 	const uid = $props.id();
 
@@ -71,24 +81,24 @@
 			unit: amount.unit as 'hours' | 'minutes',
 			rounding: rounding.choice,
 			custom: rounding.custom,
-			overage: pkg ? String(pkg.overage_rate ?? 0) : '100',
-			currency: pkg?.currency || defaultCurrency || 'EUR'
+			overage: pkg ? moneyInput(pkg.overage_rate_minor ?? 0, pkg.currency) : '100',
+			currency: pkg?.currency || DEFAULT_CURRENCY
 		})),
-		validate: (v) => {
-			const rate = parseFloat(v.overage);
-			return {
-				...ownRuleErrors(v),
-				name: v.name.trim() ? undefined : t('commercialization.ui.name_required'),
-				overage: Number.isNaN(rate) || rate < 0 ? t('commercialization.ui.rate_required') : undefined
-			};
-		},
+		validate: (v) => ({
+			...ownRuleErrors(v),
+			name: v.name.trim() ? undefined : t('commercialization.ui.name_required'),
+			overage:
+				parseMoney(v.overage, v.currency) === null
+					? t('commercialization.ui.amount_invalid', { example: moneyExample(v.currency) })
+					: undefined
+		}),
 		submit: async (v) => {
 			const body = {
 				name: v.name.trim(),
 				description: v.description.trim(),
 				included_minutes: minutesFromAmount(v.amount, v.unit),
-				overage_rate: parseFloat(v.overage),
-				currency: v.currency.trim().toUpperCase() || 'EUR',
+				overage_rate_minor: parseMoney(v.overage, v.currency) ?? 0,
+				currency: v.currency,
 				rounding_minutes: roundingMinutes(v.rounding, v.custom),
 				rules: packageRulesBody(rulesOf(v))
 			};
@@ -125,11 +135,12 @@
 		getBillingRules(ctl.signal).then(
 			(rules) => {
 				server = rules;
-				// A new package starts with the server's rounding while it is untouched
+				// A new package starts with the server's rounding and currency while it is untouched
 				if (!pkg && !form.dirty) {
 					const start = roundingChoice(rules.default_rounding_minutes);
 					form.values.rounding = start.choice;
 					form.values.custom = start.custom;
+					form.values.currency = rules.default_currency || DEFAULT_CURRENCY;
 				}
 			},
 			() => {}
@@ -167,6 +178,7 @@
 		{ value: 'hours' as const, label: t('commercialization.packages.unit_hours') },
 		{ value: 'minutes' as const, label: t('commercialization.packages.unit_minutes') }
 	]);
+	const currencies = currencyOptions();
 	const roundingOptions = $derived([
 		...ROUNDING_STEPS.map((s) => ({ value: s as string, label: s })),
 		{ value: 'custom', label: t('commercialization.packages.rounding_custom') }
@@ -251,9 +263,8 @@
 							{...f}
 							describedby="{uid}-overage-hint"
 							width="medium"
-							type="number"
-							min={0}
-							step={0.01}
+							inputmode="decimal"
+							autocomplete="off"
 							required
 							bind:value={form.values.overage}
 						/>
@@ -261,20 +272,20 @@
 				</Field>
 				<Field label={t('commercialization.packages.currency')}>
 					{#snippet children(f)}
-						<Input
+						<Select
 							{...f}
 							describedby="{uid}-overage-hint"
-							width="short"
-							maxlength={8}
-							required
-							autocomplete="off"
-							spellcheck="false"
+							width="medium"
+							options={currencies}
+							disabled={!!pkg && assigned}
 							bind:value={form.values.currency}
 						/>
 					{/snippet}
 				</Field>
 			</div>
-			<p class="hint" id="{uid}-overage-hint">{t('commercialization.ui.overage_hint')}</p>
+			<p class="hint" id="{uid}-overage-hint">
+				{pkg && assigned ? t('commercialization.ui.currency_locked') : t('commercialization.ui.overage_hint')}
+			</p>
 		</FormSection>
 		<FormSection title={tf('commercialization.rules.package_title', 'Billing rules')}>
 			<p class="hint lead">

@@ -20,7 +20,7 @@
 		type Preview
 	} from '#lib/api/billing.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		filterContracts,
 		filterPackages,
@@ -257,8 +257,6 @@
 		{ value: 'active', label: t('commercialization.status.active') },
 		{ value: 'suspended', label: t('commercialization.status.suspended') }
 	]);
-
-	const money = (amount: unknown, currency: string) => formatMoney(amount, currency, i18n.locale);
 </script>
 
 {#snippet pkgName(p: BillingPackage)}
@@ -300,7 +298,7 @@
 	{/if}
 {/snippet}
 
-{#snippet pkgOverage(p: BillingPackage)}{money(p.overage_rate, p.currency)}{/snippet}
+{#snippet pkgOverage(p: BillingPackage)}{formatMoney(p.overage_rate_minor, p.currency)}{/snippet}
 
 {#snippet pkgActions(p: BillingPackage)}
 	<Button size="sm" class="pkg-preview" icon={ICONS.view} onclick={() => (previewFor = p)}
@@ -464,7 +462,7 @@
 {#if packageSheet}
 	<PackageSheet
 		pkg={packageSheet.pkg}
-		defaultCurrency={packages?.[0]?.currency || 'EUR'}
+		assigned={!!packageSheet.pkg && !!contracts?.some((c) => c.package_id === packageSheet?.pkg?.id)}
 		onclose={() => (packageSheet = null)}
 		onsaved={() => {
 			packageSheet = null;

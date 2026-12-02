@@ -30,7 +30,7 @@
 	import { HELP_REQUEST_OPENED, Subscriptions } from '#lib/channels/subscriptions.svelte.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
-	import { DEFAULT_ROUNDING_MINUTES } from '#lib/serverarea/billing.ts';
+	import { currencyOptions, DEFAULT_CURRENCY, DEFAULT_ROUNDING_MINUTES } from '#lib/serverarea/billing.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -74,7 +74,8 @@
 		'minimum_minutes',
 		'cap_minutes',
 		'require_work_report',
-		'default_rounding_minutes'
+		'default_rounding_minutes',
+		'default_currency'
 	] as const satisfies readonly RuleKey[];
 	const KEYS = [
 		'help_requests_enabled',
@@ -92,6 +93,7 @@
 			include_folder_in_subject: true,
 			channels: [],
 			default_rounding_minutes: DEFAULT_ROUNDING_MINUTES,
+			default_currency: DEFAULT_CURRENCY,
 			require_work_report: false,
 			free_seconds: 0,
 			minimum_minutes: 0,
@@ -109,6 +111,7 @@
 		}
 	);
 	$effect(() => draft.track());
+	const currencies = currencyOptions();
 
 	async function load() {
 		loaded = true;
@@ -362,6 +365,25 @@
 							'The rounding step a new package starts with. Each package keeps its own.'
 						)
 					)}
+					<SettingRow
+						id="billing-rule-default-currency"
+						label={ruleLabel('default_currency')}
+						help={t('commercialization.rules.default_currency_hint')}
+						disabled={!canManage}
+						changed={draft.isChanged('default_currency')}
+					>
+						{#snippet control(f)}
+							<Select
+								id={f.id}
+								describedby={f.describedby}
+								disabled={!canManage}
+								width="medium"
+								options={currencies}
+								value={draft.values.default_currency}
+								onchange={(e) => draft.set('default_currency', e.currentTarget.value)}
+							/>
+						{/snippet}
+					</SettingRow>
 				</SettingsGroup>
 				<SettingsGroup
 					id="billing-notifications"

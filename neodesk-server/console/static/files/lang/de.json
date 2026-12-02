@@ -661,7 +661,6 @@
     "tag_deleting": "Wird gelöscht…",
     "group_billing_no_packages": "Es gibt noch keine Pakete.",
     "group_billing_new_section": "Neues Paket",
-    "group_billing_currency_hint": "Dreibuchstabiger Code, zum Beispiel EUR.",
     "group_billing_title": "Supportpaket für {name}",
     "strategy_assign_filter": "Geräte suchen",
     "strategy_assign_filter_hint": "Gib einen Teil einer ID oder eines Namens ein. Angehakte Geräte bleiben angehakt, auch wenn sie ausgeblendet sind.",
@@ -7949,7 +7948,6 @@
       "error_preview": "Die Monatsvorschau konnte nicht geladen werden.",
       "error_settings": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
       "name_required": "Gib einen Namen für das Paket ein.",
-      "rate_required": "Gib einen Preis pro zusätzlicher Stunde von 0 oder mehr ein.",
       "no_end": "Ohne Enddatum",
       "remove_assignment": "Zuweisung entfernen",
       "remove_assignment_title": "{package} von {name} entfernen?",
@@ -8015,7 +8013,9 @@
       "preview_sheet_desc": "Wie viel der enthaltenen Zeit das Paket in einem Monat verbraucht hat und welche Zeit darüber hinaus abgerechnet wurde.",
       "save_failed": "Speichern fehlgeschlagen. Versuche es erneut.",
       "error_targets": "Die Gerätegruppen konnten nicht geladen werden: {error}",
-      "reports_description": "Sitzungen, die noch auf einen Arbeitsbericht warten, und wie viel enthaltene Zeit jede Zuordnung diesen Monat verbraucht hat. Die Abrechnung ist eine frühe Funktion und kann sich noch ändern."
+      "reports_description": "Sitzungen, die noch auf einen Arbeitsbericht warten, und wie viel enthaltene Zeit jede Zuordnung diesen Monat verbraucht hat. Die Abrechnung ist eine frühe Funktion und kann sich noch ändern.",
+      "currency_locked": "Die Währung lässt sich nicht ändern, solange das Paket zugewiesen ist.",
+      "amount_invalid": "Gib einen Betrag von 0 oder mehr ein, zum Beispiel {example}."
     },
     "rules": {
       "applied": "Angewandte Regeln",
@@ -8062,7 +8062,9 @@
       "seconds": "Sekunden",
       "server": "Serverregel",
       "server_value": "Serverregel ({value})",
-      "title": "Abgerechnete Zeit"
+      "title": "Abgerechnete Zeit",
+      "default_currency": "Währung neuer Pakete",
+      "default_currency_hint": "Die Währung, mit der ein neues Paket startet. Zuweisungen und Sitzungen eines Pakets werden in seiner Währung abgerechnet."
     }
   },
   "remote_dashboard": {

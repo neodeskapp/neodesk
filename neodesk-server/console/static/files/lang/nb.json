@@ -667,7 +667,6 @@
     "tag_deleting": "Sletter…",
     "group_billing_no_packages": "Det finnes ingen pakker ennå.",
     "group_billing_new_section": "Ny pakke",
-    "group_billing_currency_hint": "Kode på tre bokstaver, for eksempel EUR.",
     "group_billing_title": "Supportpakke for {name}",
     "strategy_assign_filter": "Finn enheter",
     "strategy_assign_filter_hint": "Skriv inn en del av en ID eller et navn. Avkryssede enheter forblir avkrysset når de er skjult.",
@@ -7955,7 +7954,6 @@
       "error_preview": "Kunne ikke laste inn månedsoversikten.",
       "error_settings": "Kunne ikke laste inn varselinnstillingene.",
       "name_required": "Skriv inn et navn på pakken.",
-      "rate_required": "Skriv inn en timepris for overforbruk på 0 eller mer.",
       "no_end": "Ingen sluttdato",
       "remove_assignment": "Fjern tildeling",
       "remove_assignment_title": "Fjerne {package} fra {name}?",
@@ -8021,7 +8019,9 @@
       "preview_sheet_desc": "Hvor mye av den inkluderte tiden pakken brukte i en måned, og tiden fakturert utover den.",
       "save_failed": "Kunne ikke lagre. Prøv igjen.",
       "error_targets": "Kunne ikke laste inn enhetsgruppene: {error}",
-      "reports_description": "Økter som fortsatt venter på en arbeidsrapport, og hvor mye inkludert tid hver tildeling har brukt denne måneden. Fakturering er en tidlig funksjon og kan fortsatt endres."
+      "reports_description": "Økter som fortsatt venter på en arbeidsrapport, og hvor mye inkludert tid hver tildeling har brukt denne måneden. Fakturering er en tidlig funksjon og kan fortsatt endres.",
+      "currency_locked": "Valutaen kan ikke endres mens pakken er tildelt.",
+      "amount_invalid": "Skriv inn et beløp på 0 eller mer, for eksempel {example}."
     },
     "rules": {
       "applied": "Brukte regler",
@@ -8068,7 +8068,9 @@
       "seconds": "Sekunder",
       "server": "Serverregel",
       "server_value": "Serverregel ({value})",
-      "title": "Fakturert tid"
+      "title": "Fakturert tid",
+      "default_currency": "Valuta for nye pakker",
+      "default_currency_hint": "Valutaen en ny pakke starter med. En pakkes tildelinger og økter faktureres i pakkens valuta."
     }
   },
   "remote_dashboard": {

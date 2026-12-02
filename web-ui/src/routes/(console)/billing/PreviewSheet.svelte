@@ -57,10 +57,7 @@
 					{ label: t('commercialization.preview.devices'), value: formatNumber(data.device_count || 0) },
 					{ label: t('commercialization.preview.used'), value: formatMinutes(data.included_minutes_used) },
 					{ label: t('commercialization.preview.remaining'), value: formatMinutes(data.remaining_minutes) },
-					{
-						label: t('commercialization.preview.overage'),
-						value: `${formatMinutes(data.overage_minutes)}, ${formatMoney(data.amount_overage, data.currency || pkg.currency, i18n.locale)}`
-					},
+					{ label: t('commercialization.preview.overage'), value: overage },
 					{
 						label: t('commercialization.preview.month_total'),
 						value: formatMinutes((data.included_minutes_used || 0) + (data.overage_minutes || 0))
@@ -69,7 +66,19 @@
 				]
 			: []
 	);
+
+	/** The month's overage amounts: one line per currency, never added up */
+	const totals = $derived(
+		data?.overage_totals?.length ? data.overage_totals : [{ currency: pkg.currency, amount_minor: 0 }]
+	);
 </script>
+
+{#snippet overage()}
+	<span class="line">{formatMinutes(data?.overage_minutes)}</span>
+	{#each totals as total (total.currency)}
+		<span class="line">{formatMoney(total.amount_minor, total.currency)}</span>
+	{/each}
+{/snippet}
 
 <Sheet
 	title={pkg.name || tf('commercialization.preview.title', 'Package preview')}
@@ -129,6 +138,9 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
+	}
+	.line {
+		display: block;
 	}
 	.hint {
 		margin: var(--space-4) 0 0;

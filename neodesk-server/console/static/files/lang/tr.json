@@ -667,7 +667,6 @@
     "tag_deleting": "Siliniyor…",
     "group_billing_no_packages": "Henüz paket yok.",
     "group_billing_new_section": "Yeni paket",
-    "group_billing_currency_hint": "Üç harfli kod, örneğin EUR.",
     "group_billing_title": "{name} için destek paketi",
     "strategy_assign_filter": "Cihaz bul",
     "strategy_assign_filter_hint": "Bir kimliğin ya da adın bir kısmını yazın. İşaretli cihazlar gizlendiğinde de işaretli kalır.",
@@ -7955,7 +7954,6 @@
       "error_preview": "Ay önizlemesi yüklenemedi.",
       "error_settings": "Bildirim ayarları yüklenemedi.",
       "name_required": "Paket için bir ad girin.",
-      "rate_required": "0 veya daha yüksek bir aşım ücreti girin.",
       "no_end": "Bitiş tarihi yok",
       "remove_assignment": "Atamayı kaldır",
       "remove_assignment_title": "{package}, {name} grubundan kaldırılsın mı?",
@@ -8021,7 +8019,9 @@
       "preview_sheet_desc": "Paketin bir ayda dahil süreden ne kadar kullandığı ve bunun dışında faturalanan süre.",
       "save_failed": "Kaydedilemedi. Yeniden deneyin.",
       "error_targets": "Cihaz grupları yüklenemedi: {error}",
-      "reports_description": "Hâlâ iş raporu bekleyen oturumlar ve her atamanın bu ay dahil süreden ne kadar kullandığı. Faturalandırma erken aşamada bir özelliktir ve değişebilir."
+      "reports_description": "Hâlâ iş raporu bekleyen oturumlar ve her atamanın bu ay dahil süreden ne kadar kullandığı. Faturalandırma erken aşamada bir özelliktir ve değişebilir.",
+      "currency_locked": "Paket atanmışken para birimi değiştirilemez.",
+      "amount_invalid": "0 veya daha yüksek bir tutar girin, örneğin {example}."
     },
     "rules": {
       "applied": "Uygulanan kurallar",
@@ -8068,7 +8068,9 @@
       "seconds": "Saniye",
       "server": "Sunucu kuralı",
       "server_value": "Sunucu kuralı ({value})",
-      "title": "Faturalanan süre"
+      "title": "Faturalanan süre",
+      "default_currency": "Yeni paketlerin para birimi",
+      "default_currency_hint": "Yeni bir paketin başladığı para birimi. Bir paketin atamaları ve oturumları paketin para biriminde faturalandırılır."
     }
   },
   "remote_dashboard": {

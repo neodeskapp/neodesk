@@ -7,6 +7,8 @@
 
 import type { BillingPackage, BillingSession, Contract, ContractBody } from '#lib/api/billing.ts';
 import { formatDuration, formatNumber, parseDate } from '#lib/i18n/format.ts';
+import { i18n } from '#lib/i18n/i18n.svelte.ts';
+import { CURRENCY_CODES, MINOR_DIGITS } from './currencies.ts';
 
 /* ── URL ── */
 
@@ -33,13 +35,102 @@ export function formatMinutes(m: unknown): string {
 	return formatDuration(n * 60, { largest: 'hour' });
 }
 
-export function formatMoney(amount: unknown, currency: string, locale?: string): string {
-	const n = Number(amount) || 0;
+/** The server's currency until the billing settings name another (money.DefaultCurrency) */
+export const DEFAULT_CURRENCY = 'EUR';
+
+/** The minor digits of an ISO 4217 code (JPY 0, EUR 2, BHD 3); 2 for a code the table lacks */
+export function minorDigits(currency: string): number {
+	return MINOR_DIGITS[currency] ?? 2;
+}
+
+/**
+ * An amount in minor units of currency (cents of EUR, yen of JPY) in the
+ * reader's format: "€1,234.50" (en-GB), "1.234,50 €" (de), "¥1,235" for
+ * JPY. The digits shown are the ones Intl gives the currency.
+ */
+export function formatMoney(amountMinor: number | null | undefined, currency: string): string {
+	const amount = (Number(amountMinor) || 0) / 10 ** minorDigits(currency);
 	try {
-		return new Intl.NumberFormat(locale, { style: 'currency', currency: currency || 'EUR' }).format(n);
+		return formatNumber(amount, { style: 'currency', currency });
 	} catch {
-		return `${n.toFixed(2)} ${currency || ''}`.trim();
+		const digits = minorDigits(currency);
+		return `${formatNumber(amount, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`;
 	}
+}
+
+/** The decimal and grouping signs of the console's number format */
+function separators(): { decimal: string; group: string } {
+	const parts = new Intl.NumberFormat(i18n.locale).formatToParts(12345.6);
+	return {
+		decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
+		group: parts.find((p) => p.type === 'group')?.value ?? ','
+	};
+}
+
+/** text with the characters a regular expression gives a meaning escaped */
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * An amount a person typed in their own format ("1.234,50" in de, "1,234.50"
+ * in en) as minor units of currency, without floats: null when it is not
+ * an amount of 0 or more, or has more decimals than the currency ("12.5"
+ * for JPY). The other common decimal sign counts too when it can't be
+ * grouping ("12.50" in de is 12,50; "1.250" stays 1250). Empty text is null.
+ */
+export function parseMoney(text: string, currency: string): number | null {
+	const { decimal, group } = separators();
+	const s = String(text ?? '').replace(/[\s\u00a0\u202f]/g, '');
+	if (!s) return null;
+	let whole = s;
+	let frac = '';
+	const other = decimal === ',' ? '.' : ',';
+	const at = s.lastIndexOf(decimal);
+	if (at >= 0) {
+		[whole, frac] = [s.slice(0, at), s.slice(at + 1)];
+	} else if (
+		s.indexOf(other) >= 0 &&
+		s.indexOf(other) === s.lastIndexOf(other) &&
+		!/^\d{3}$/.test(s.slice(s.indexOf(other) + 1))
+	) {
+		[whole, frac] = [s.slice(0, s.indexOf(other)), s.slice(s.indexOf(other) + 1)];
+	}
+	if ((at >= 0 || frac) && !/^\d+$/.test(frac)) return null;
+	const grouped = group.trim() ? new RegExp(`^\\d{1,3}(?:${escapeRe(group)}\\d{3})+$`) : null;
+	if (!/^\d+$/.test(whole) && !grouped?.test(whole)) return null;
+	const digits = minorDigits(currency);
+	if (frac.length > digits) return null;
+	const minor = Number(whole.replace(/\D/g, '') + frac.padEnd(digits, '0'));
+	return Number.isSafeInteger(minor) ? minor : null;
+}
+
+/** Minor units as the text of a money input in the console's format, without grouping: "12,50" (de) */
+export function moneyInput(amountMinor: number | null | undefined, currency: string): string {
+	if (amountMinor === null || amountMinor === undefined || !Number.isFinite(Number(amountMinor))) return '';
+	const digits = minorDigits(currency);
+	return formatNumber(Number(amountMinor) / 10 ** digits, {
+		useGrouping: false,
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits
+	});
+}
+
+/** An example amount for the hint of a money input: "12.50", "1200" */
+export function moneyExample(currency: string): string {
+	return moneyInput(minorDigits(currency) === 0 ? 1200 : 1250 * 10 ** (minorDigits(currency) - 2), currency);
+}
+
+/** The currencies to offer: ISO 4217 codes with their names in the console language */
+export function currencyOptions(): { value: string; label: string }[] {
+	let names: Intl.DisplayNames | null = null;
+	try {
+		names = new Intl.DisplayNames(i18n.locale, { type: 'currency' });
+	} catch {
+		names = null;
+	}
+	return CURRENCY_CODES.map((code) => {
+		const name = names?.of(code);
+		return { value: code, label: name && name !== code ? `${code} (${name})` : code };
+	});
 }
 
 /** "2026-11" as the month's name in the console language: "November 2026" */
@@ -173,21 +264,34 @@ export const VALIDITY_DAY: Intl.DateTimeFormatOptions = {
 	timeZone: 'UTC'
 };
 
-/** What a new assignment sends: empty optional fields are left out (the package's values apply) */
+/**
+ * Whether a rate field holds an amount the currency can take: empty
+ * passes (the package's value applies).
+ */
+export function rateValid(text: string, currency: string): boolean {
+	return text.trim() === '' || parseMoney(text, currency) !== null;
+}
+
+/**
+ * What a new assignment sends: empty optional fields are left out (the
+ * package's values apply). The rates are minor units of the package's
+ * currency, which the assignment takes.
+ */
 export function newContractBody(
 	v: AssignValues,
 	pkg: Pick<BillingPackage, 'currency'> | undefined
 ): ContractBody {
+	const currency = pkg?.currency || DEFAULT_CURRENCY;
 	const body: ContractBody = {
 		target_type: 'device_group',
 		target_key: v.targetKey,
-		package_id: v.packageId,
-		currency: pkg?.currency || 'EUR'
+		package_id: v.packageId
 	};
-	const hourly = parseFloat(v.hourlyRate);
+	const hourly = parseMoney(v.hourlyRate, currency);
+	const overage = parseMoney(v.overageRate, currency);
 	if (v.remaining !== '') body.remaining_minutes = parseInt(v.remaining, 10);
-	if (!Number.isNaN(hourly)) body.hourly_rate = hourly;
-	if (v.overageRate !== '') body.overage_rate = parseFloat(v.overageRate);
+	if (hourly !== null) body.hourly_rate_minor = hourly;
+	if (overage !== null) body.overage_rate_minor = overage;
 	if (v.validFrom) body.valid_from = `${v.validFrom}T00:00:00Z`;
 	if (v.validUntil) body.valid_until = `${v.validUntil}T23:59:59Z`;
 	return body;
@@ -197,16 +301,17 @@ export function newContractBody(
  * What an edit sends: the remaining minutes and the rates only when the
  * person changed them from `before` (the values the sheet loaded), so a
  * save does not write back minutes billed since the list was loaded; a
- * cleared overage rate is null (the package's rate). Empty dates clear them.
+ * cleared overage rate is null (the package's rate). Empty dates clear
+ * them. Rates are minor units of the assignment's currency.
  */
-export function contractPatch(v: AssignValues, before: AssignValues): ContractBody {
+export function contractPatch(v: AssignValues, before: AssignValues, currency: string): ContractBody {
 	const patch: ContractBody = {};
-	const hourly = parseFloat(v.hourlyRate);
+	const hourly = parseMoney(v.hourlyRate, currency);
 	if (v.remaining !== '' && v.remaining !== before.remaining)
 		patch.remaining_minutes = parseInt(v.remaining, 10);
-	if (!Number.isNaN(hourly) && v.hourlyRate !== before.hourlyRate) patch.hourly_rate = hourly;
+	if (hourly !== null && v.hourlyRate !== before.hourlyRate) patch.hourly_rate_minor = hourly;
 	if (v.overageRate !== before.overageRate)
-		patch.overage_rate = v.overageRate === '' ? null : parseFloat(v.overageRate);
+		patch.overage_rate_minor = v.overageRate.trim() === '' ? null : parseMoney(v.overageRate, currency);
 	patch.valid_from = v.validFrom ? `${v.validFrom}T00:00:00Z` : null;
 	patch.valid_until = v.validUntil ? `${v.validUntil}T23:59:59Z` : null;
 	return patch;
@@ -214,13 +319,12 @@ export function contractPatch(v: AssignValues, before: AssignValues): ContractBo
 
 /** The sheet's values for an assignment being edited */
 export function contractValues(c: Contract): AssignValues {
-	const num = (n: number | null) => (n === null || n === undefined ? '' : String(n));
 	return {
 		targetKey: c.target_key,
 		packageId: c.package_id,
 		remaining: String(c.remaining_minutes ?? 0),
-		hourlyRate: String(c.hourly_rate ?? 0),
-		overageRate: num(c.overage_rate),
+		hourlyRate: moneyInput(c.hourly_rate_minor ?? 0, c.currency),
+		overageRate: moneyInput(c.overage_rate_minor, c.currency),
 		validFrom: c.valid_from ? c.valid_from.slice(0, 10) : '',
 		validUntil: c.valid_until ? c.valid_until.slice(0, 10) : ''
 	};

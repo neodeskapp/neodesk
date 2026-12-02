@@ -17,7 +17,8 @@ const LABEL: Record<RuleKey, [string, string]> = {
 	minimum_minutes: ['commercialization.rules.minimum', 'Minimum charge'],
 	cap_minutes: ['commercialization.rules.cap', 'Cap per session'],
 	require_work_report: ['commercialization.rules.require_report', 'Work report required'],
-	default_rounding_minutes: ['commercialization.rules.default_rounding', 'Rounding of new packages']
+	default_rounding_minutes: ['commercialization.rules.default_rounding', 'Rounding of new packages'],
+	default_currency: ['commercialization.rules.default_currency', 'Currency of new packages']
 };
 
 export const ruleLabel = (k: RuleKey): string => tf(LABEL[k][0], LABEL[k][1]);
@@ -40,6 +41,8 @@ export function ruleFormat(k: RuleKey, v: unknown): string {
 		case 'idle_threshold_minutes':
 		case 'default_rounding_minutes':
 			return min(Number(v));
+		case 'default_currency':
+			return String(v ?? '');
 		default:
 			return Number(v) ? min(Number(v)) : off();
 	}

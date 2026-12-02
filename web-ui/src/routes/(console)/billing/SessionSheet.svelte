@@ -14,7 +14,7 @@
 		type WorkReport
 	} from '#lib/api/billing.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { i18n, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { formatMinutes, formatMoney, STATUS_TONE } from '#lib/serverarea/billing.ts';
 	import BooleanStatus from '#lib/ui/BooleanStatus.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -66,7 +66,7 @@
 	};
 	const ruleWords = (r: string) => (RULE_WORDS[r] ? tf(RULE_WORDS[r][0], RULE_WORDS[r][1]) : r);
 	const seconds = (n: unknown) => formatMinutes(Math.round((Number(n) || 0) / 60));
-	const money = (amount: unknown) => formatMoney(amount, s.currency, i18n.locale);
+	const money = (amountMinor: number | null) => formatMoney(amountMinor, s.currency);
 	const operator = $derived(s.operator_name || s.operator_id);
 
 	const facts = $derived.by(() => {
@@ -109,8 +109,8 @@
 			out.push(
 				{ label: t('commercialization.ui.included_used'), value: formatMinutes(s.included_minutes_used) },
 				{ label: t('commercialization.ui.overage_time'), value: formatMinutes(s.overage_minutes) },
-				{ label: t('commercialization.ui.amount_included'), value: money(s.amount_included) },
-				{ label: t('commercialization.ui.amount_overage'), value: money(s.amount_overage) }
+				{ label: t('commercialization.ui.amount_included'), value: money(s.amount_included_minor) },
+				{ label: t('commercialization.ui.amount_overage'), value: money(s.amount_overage_minor) }
 			);
 		return out;
 	});
