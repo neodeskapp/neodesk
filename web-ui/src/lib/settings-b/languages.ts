@@ -11,24 +11,23 @@ export const SHOW_LIMIT = 200;
 
 export type Tone = 'good' | 'waiting' | 'warning' | 'danger';
 
-/** Complete and reference good, review waiting, missing texts warning, unreadable danger */
-export function languageStatus(
-	lang: Pick<LanguageRow, 'error' | 'is_reference' | 'missing_keys' | 'needs_review'>
-): {
+type StatusFields = 'error' | 'is_reference' | 'missing_keys' | 'untranslated_keys' | 'needs_review';
+
+/** Complete and reference good, review waiting, missing or English texts warning, unreadable danger */
+export function languageStatus(lang: Pick<LanguageRow, StatusFields>): {
 	tone: Tone;
 	key: string;
 } {
 	if (lang.error) return { tone: 'danger', key: 'languages.status_error' };
 	if (lang.is_reference) return { tone: 'good', key: 'languages.status_reference' };
-	if ((lang.missing_keys ?? 0) > 0) return { tone: 'warning', key: 'languages.status_incomplete' };
+	if ((lang.missing_keys ?? 0) > 0 || (lang.untranslated_keys ?? 0) > 0)
+		return { tone: 'warning', key: 'languages.status_incomplete' };
 	if (lang.needs_review) return { tone: 'waiting', key: 'languages.status_review' };
 	return { tone: 'good', key: 'languages.status_complete' };
 }
 
 /** "Needs review" under another status (an incomplete language can need a review too) */
-export function showsReviewNote(
-	lang: Pick<LanguageRow, 'error' | 'is_reference' | 'missing_keys' | 'needs_review'>
-): boolean {
+export function showsReviewNote(lang: Pick<LanguageRow, StatusFields>): boolean {
 	return !!lang.needs_review && !lang.is_reference && languageStatus(lang).tone !== 'waiting';
 }
 
@@ -72,38 +71,49 @@ export interface TextRow {
 	en: string;
 	value: string;
 	missing: boolean;
+	/** The text is still the English one */
+	untranslated: boolean;
 }
 
 const isMeta = (key: string) => key === 'meta' || key.startsWith('meta.') || key.startsWith('_meta');
 
 /**
  * One row per English text: the language's text, or marked missing. The
- * merged texts fill missing keys with English, so the missing list decides.
+ * merged texts fill missing keys with English, so the missing list decides;
+ * its untranslated list marks the texts still in English.
  */
 export function buildRows(en: Texts, own: Texts | null, missing: Missing | null): TextRow[] {
 	const enMap = flatten(en);
 	const ownMap = own ? flatten(own) : enMap;
 	const missingList = missing?.missing ?? [];
 	const missingSet = new Set(missingList.map((m) => m.key));
+	const untranslated = new Set((missing?.untranslated ?? []).map((m) => m.key));
 	const rows: TextRow[] = [];
 	for (const [key, enValue] of enMap) {
 		if (isMeta(key)) continue;
 		const isMissing = missingSet.has(key);
-		rows.push({ key, en: enValue, value: isMissing ? '' : (ownMap.get(key) ?? ''), missing: isMissing });
+		rows.push({
+			key,
+			en: enValue,
+			value: isMissing ? '' : (ownMap.get(key) ?? ''),
+			missing: isMissing,
+			untranslated: !isMissing && untranslated.has(key)
+		});
 	}
 	for (const m of missingList) {
-		if (!enMap.has(m.key)) rows.push({ key: m.key, en: m.en_value ?? '', value: '', missing: true });
+		if (!enMap.has(m.key))
+			rows.push({ key: m.key, en: m.en_value ?? '', value: '', missing: true, untranslated: false });
 	}
 	return rows;
 }
 
 export type TextFilter = 'all' | 'missing';
 
-/** Key, English text or the language's text contain the search (any case) */
+/** Key, English text or the language's text contain the search (any case); 'missing' also keeps the texts still in English */
 export function filterRows(rows: readonly TextRow[], filter: TextFilter, query: string): TextRow[] {
 	const q = query.trim().toLowerCase();
 	return rows.filter((r) => {
-		if (filter === 'missing' && !r.missing) return false;
+		if (filter === 'missing' && !r.missing && !r.untranslated) return false;
 		if (!q) return true;
 		return (
 			r.key.toLowerCase().includes(q) || r.en.toLowerCase().includes(q) || r.value.toLowerCase().includes(q)
@@ -111,11 +121,11 @@ export function filterRows(rows: readonly TextRow[], filter: TextFilter, query: 
 	});
 }
 
-/** Missing texts per area (the first part of the key), most first */
+/** Missing texts and texts still in English per area (the first part of the key), most first */
 export function missingAreas(rows: readonly TextRow[]): { area: string; count: number }[] {
 	const counts = new Map<string, number>();
 	for (const r of rows) {
-		if (!r.missing) continue;
+		if (!r.missing && !r.untranslated) continue;
 		const area = r.key.split('.')[0] ?? r.key;
 		counts.set(area, (counts.get(area) ?? 0) + 1);
 	}

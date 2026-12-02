@@ -29,7 +29,15 @@ beforeEach(() => {
 			languages: [
 				{ code: 'en', name: 'English', native: 'English', coverage: 100, is_reference: true },
 				{ code: 'pl', name: 'Polish', native: 'Polski', coverage: 100, is_reference: true },
-				{ code: 'de', name: 'German', native: 'Deutsch', coverage: 100, needs_review: true, missing_keys: 0 }
+				{ code: 'de', name: 'German', native: 'Deutsch', coverage: 100, needs_review: true, missing_keys: 0 },
+				{
+					code: 'fr',
+					name: 'French',
+					native: 'Français',
+					coverage: 52,
+					missing_keys: 0,
+					untranslated_keys: 1150
+				}
 			],
 			refKeyCount: 10
 		};
@@ -90,4 +98,13 @@ test('the counts come first, the status words under the table they explain', asy
 	expect(before(count, note)).toBe(true);
 	expect(before(note, table)).toBe(true);
 	expect(before(table, legend)).toBe(true);
+});
+
+test('a language with every key but texts still in English is incomplete and says how many', async () => {
+	render(Page);
+	const row = (await screen.findByText('Français')).closest('tr')!;
+	expect(row.textContent).toContain('languages.status_incomplete');
+	expect(row.textContent).toContain('languages.untranslated_count');
+	const de = screen.getByText('Deutsch').closest('tr')!;
+	expect(de.textContent).not.toContain('languages.untranslated_count');
 });
