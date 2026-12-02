@@ -8503,7 +8503,9 @@
     "default_load_failed": "Regulile implicite nu au putut fi încărcate: {error}",
     "default_none": "Nu sunt salvate reguli implicite. Câmpurile arată valorile care permit totul.",
     "default_discard_message": "Modificările nesalvate ale regulilor implicite se vor pierde.",
-    "from_default": "Din regulile implicite. Dacă salvezi o modificare aici, acest dispozitiv primește propria regulă de acest tip."
+    "from_default": "Din regulile implicite. Dacă salvezi o modificare aici, acest dispozitiv primește propria regulă de acest tip.",
+    "use_default": "Folosește regulile implicite",
+    "own_rule": "Acest dispozitiv are propria regulă de acest tip."
   },
   "sdk_studio": {
     "title": "SDK Studio",

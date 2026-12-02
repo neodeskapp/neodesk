@@ -303,8 +303,9 @@ func (h *handlers) readAddressBook(abType string) http.HandlerFunc {
 // saveAddressBook answers POST /api/ab and POST /api/ab/personal. The data
 // is stored as the client sent it: a text as it is, anything else as its
 // JSON. The legacy book takes any data but none; the personal book
-// answers an empty probe (no data, null or "") with 404 and no body, as
-// RustDesk 1.4.7 expects of a server without one.
+// answers an empty probe (no data, null or "") with the own book's GUID,
+// which moves the apps to the entry by entry API (sharedab.go), as the
+// server's API does.
 func (h *handlers) saveAddressBook(abType string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user := h.tokenOrFail(w, r)
@@ -313,7 +314,7 @@ func (h *handlers) saveAddressBook(abType string) http.HandlerFunc {
 		}
 		data := member(kit.Body(r), "data")
 		if abType == "personal" && (isUndefined(data) || data == nil || data == "") {
-			w.WriteHeader(http.StatusNotFound)
+			h.ownBookProbe(w, r, user)
 			return
 		}
 		if !isUndefined(data) {

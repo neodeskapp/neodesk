@@ -8503,7 +8503,9 @@
     "default_load_failed": "Kunne ikke laste inn standardreglene: {error}",
     "default_none": "Ingen standardregler er lagret. Feltene viser verdiene som tillater alt.",
     "default_discard_message": "Endringer i standardreglene som du ikke har lagret, går tapt.",
-    "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen."
+    "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen.",
+    "use_default": "Bruk standardreglene",
+    "own_rule": "Denne enheten har en egen regel av denne typen."
   },
   "sdk_studio": {
     "title": "SDK Studio",

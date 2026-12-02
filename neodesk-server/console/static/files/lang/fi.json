@@ -8503,7 +8503,9 @@
     "default_load_failed": "Oletussääntöjä ei voitu ladata: {error}",
     "default_none": "Oletussääntöjä ei ole tallennettu. Kentät näyttävät arvot, jotka sallivat kaiken.",
     "default_discard_message": "Oletussääntöihin tehdyt tallentamattomat muutokset menetetään.",
-    "from_default": "Oletussäännöistä. Kun tallennat muutoksen tässä, laite saa oman tämän lajin säännön."
+    "from_default": "Oletussäännöistä. Kun tallennat muutoksen tässä, laite saa oman tämän lajin säännön.",
+    "use_default": "Käytä oletussääntöjä",
+    "own_rule": "Tällä laitteella on oma tämän lajin sääntö."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -96,7 +96,8 @@ func PersonalGUID(username string) string {
 
 // Service reads and changes shared books.
 type Service struct {
-	db db.Database
+	db    db.Database
+	vault Vault
 }
 
 // New returns the service on the server's database; nil for none.

@@ -8867,7 +8867,9 @@
     "default_load_failed": "無法載入預設規則：{error}",
     "default_none": "尚未儲存預設規則。各欄位顯示允許一切的值。",
     "default_discard_message": "對預設規則未儲存的變更將會遺失。",
-    "from_default": "來自預設規則。在此儲存變更後，此裝置將擁有自己的此類規則。"
+    "from_default": "來自預設規則。在此儲存變更後，此裝置將擁有自己的此類規則。",
+    "use_default": "使用預設規則",
+    "own_rule": "此裝置有自己的此類規則。"
   },
   "sdk_studio": {
     "title": "SDK Studio",

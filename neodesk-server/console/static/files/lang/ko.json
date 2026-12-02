@@ -8497,7 +8497,9 @@
     "default_load_failed": "기본 규칙을 불러오지 못했습니다: {error}",
     "default_none": "저장된 기본 규칙이 없습니다. 필드에는 모두 허용하는 값이 표시됩니다.",
     "default_discard_message": "기본 규칙에서 저장하지 않은 변경 사항은 사라집니다.",
-    "from_default": "기본 규칙에서 가져온 것입니다. 여기서 변경을 저장하면 이 기기에 이 종류의 자체 규칙이 생깁니다."
+    "from_default": "기본 규칙에서 가져온 것입니다. 여기서 변경을 저장하면 이 기기에 이 종류의 자체 규칙이 생깁니다.",
+    "use_default": "기본 규칙 사용",
+    "own_rule": "이 기기에는 이 종류의 자체 규칙이 있습니다."
   },
   "sdk_studio": {
     "title": "SDK Studio",
