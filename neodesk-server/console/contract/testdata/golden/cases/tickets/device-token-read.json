@@ -79,7 +79,7 @@
     },
     {
      "path": "ticket.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "ticket.sla_due_at",
@@ -87,7 +87,7 @@
     },
     {
      "path": "ticket.updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

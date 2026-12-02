@@ -39,7 +39,7 @@
    "volatile": [
     {
      "path": "messages[*].json.timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

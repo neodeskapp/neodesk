@@ -103,11 +103,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.hint",
@@ -119,11 +119,11 @@
     },
     {
      "path": "data.last_used_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.revoked_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -190,11 +190,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.hint",
@@ -206,11 +206,11 @@
     },
     {
      "path": "data.last_used_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.revoked_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -277,11 +277,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.hint",
@@ -293,11 +293,11 @@
     },
     {
      "path": "data.last_used_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.revoked_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -364,11 +364,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.hint",
@@ -380,11 +380,11 @@
     },
     {
      "path": "data.last_used_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.revoked_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

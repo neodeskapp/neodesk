@@ -32,11 +32,27 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "collected_at",
-    "received_at",
+    {
+     "path": "collected_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "received_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "software.apps[*].installed_at",
-    "telemetry.received_at",
-    "telemetry.timestamp"
+    {
+     "path": "telemetry.received_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "telemetry.timestamp",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -82,11 +98,13 @@
    "volatile": [
     {
      "path": "collected_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "received_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "software.apps[*].installed_at",
@@ -94,11 +112,13 @@
     },
     {
      "path": "telemetry.received_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "telemetry.timestamp",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     }
    ],
    "body": {

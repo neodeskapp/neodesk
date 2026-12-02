@@ -108,23 +108,23 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[8].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -169,7 +169,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -195,7 +195,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -221,7 +221,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -247,7 +247,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 5,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -273,7 +273,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 6,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -299,7 +299,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 7,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -325,7 +325,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 8,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -429,7 +429,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -484,24 +484,28 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.users[7].last_login",
+    {
+     "path": "data.users[7].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.users[8].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -546,7 +550,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -572,7 +576,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -598,7 +602,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -624,7 +628,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 5,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -650,7 +654,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 6,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -676,7 +680,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 7,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -806,7 +810,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -861,25 +865,33 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.users[6].last_login",
-    "data.users[7].last_login",
+    {
+     "path": "data.users[6].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[7].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.users[8].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -924,7 +936,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -950,7 +962,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -976,7 +988,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1002,7 +1014,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 5,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1028,7 +1040,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 6,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1184,7 +1196,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1239,26 +1251,38 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.users[5].last_login",
-    "data.users[6].last_login",
-    "data.users[7].last_login",
+    {
+     "path": "data.users[5].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[6].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[7].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.users[8].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -1303,7 +1327,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1329,7 +1353,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1355,7 +1379,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1381,7 +1405,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 5,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1563,7 +1587,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1618,27 +1642,43 @@
    "volatile": [
     {
      "path": "data.users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[0].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[10].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "data.users[4].last_login",
-    "data.users[5].last_login",
-    "data.users[6].last_login",
-    "data.users[7].last_login",
+    {
+     "path": "data.users[4].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[5].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[6].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.users[7].last_login",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.users[8].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.users[9].last_login",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -1683,7 +1723,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 2,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1709,7 +1749,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 3,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1735,7 +1775,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 4,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],
@@ -1943,7 +1983,7 @@
         "folder_ids": [],
         "has_avatar": false,
         "id": 12,
-        "last_login": "",
+        "last_login": null,
         "locked": false,
         "locked_until": null,
         "locks": [],

@@ -72,37 +72,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -146,37 +146,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -220,37 +220,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -294,37 +294,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -368,37 +368,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -442,37 +442,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,
@@ -516,37 +516,37 @@
    "volatile": [
     {
      "path": "session.absoluteExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.idleExpiresAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.lastActivityAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.serverNow",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
      "session": {
-      "absoluteExpiresAt": 0,
-      "createdAt": 0,
-      "idleExpiresAt": 0,
+      "absoluteExpiresAt": "<volatile>",
+      "createdAt": "<volatile>",
+      "idleExpiresAt": "<volatile>",
       "idleTimeoutMs": 1800000,
-      "lastActivityAt": 0,
+      "lastActivityAt": "<volatile>",
       "loginIp": "<client-ip>",
       "maxAgeMs": 86400000,
-      "serverNow": 0,
+      "serverNow": "<volatile>",
       "warnBeforeMs": 60000
      },
      "success": true,

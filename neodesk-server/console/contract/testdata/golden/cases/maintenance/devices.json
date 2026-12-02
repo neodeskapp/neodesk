@@ -34,7 +34,11 @@
    },
    "volatile": [
     "data.all",
-    "data.devices[*].until_ms",
+    {
+     "path": "data.devices[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.devices[*].window_id",
     "data.devices[*].window_name"
    ],
@@ -79,7 +83,11 @@
    },
    "volatile": [
     "data.all",
-    "data.devices[*].until_ms",
+    {
+     "path": "data.devices[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.devices[*].window_id",
     "data.devices[*].window_name"
    ],
@@ -126,14 +134,18 @@
    "volatile": [
     "data.all",
     {
-     "path": "data.devices[\"900100001\"].until_ms",
-     "integer": true
+     "path": "data.devices[\"900100001\"].ends_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[\"900100001\"].window_id",
      "pattern": "^[9aA+/_=-]{19}$"
     },
-    "data.devices[*].until_ms",
+    {
+     "path": "data.devices[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.devices[*].window_id",
     "data.devices[*].window_name"
    ],
@@ -146,9 +158,9 @@
        "900100001": {
         "can_end": true,
         "can_extend": true,
+        "ends_at": "<volatile>",
         "grace": false,
         "grace_min": 15,
-        "until_ms": 0,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
        }
@@ -190,14 +202,18 @@
    "volatile": [
     "data.all",
     {
-     "path": "data.devices[\"900100001\"].until_ms",
-     "integer": true
+     "path": "data.devices[\"900100001\"].ends_at",
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[\"900100001\"].window_id",
      "pattern": "^[9aA+/_=-]{19}$"
     },
-    "data.devices[*].until_ms",
+    {
+     "path": "data.devices[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.devices[*].window_id",
     "data.devices[*].window_name"
    ],
@@ -210,9 +226,9 @@
        "900100001": {
         "can_end": true,
         "can_extend": true,
+        "ends_at": "<volatile>",
         "grace": false,
         "grace_min": 15,
-        "until_ms": 0,
         "window_id": "<volatile>",
         "window_name": "Contract patch night"
        }

@@ -148,7 +148,7 @@
    "volatile": [
     {
      "path": "templates[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "templates[*].enrollment_token",
@@ -156,7 +156,7 @@
     },
     {
      "path": "templates[*].updated_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

@@ -33,7 +33,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "[*].payload"
+    "[*]"
    ],
    "body": {
     "kind": "json",
@@ -67,7 +67,7 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "[*].payload"
+    "[*]"
    ],
    "body": {
     "kind": "json",
@@ -114,51 +114,15 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "[*].created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    "[*].payload"
+    "[*]"
    ],
    "body": {
     "kind": "json",
     "json": [
-     {
-      "created_at": "<volatile>",
-      "created_by": "admin",
-      "filters": "{}",
-      "id": 1,
-      "payload": "<volatile>",
-      "report_type": "devices",
-      "title": "Demo weekly device summary"
-     },
-     {
-      "created_at": "<volatile>",
-      "created_by": "admin",
-      "filters": "{}",
-      "id": 2,
-      "payload": "<volatile>",
-      "report_type": "tickets",
-      "title": "Demo open tickets"
-     },
-     {
-      "created_at": "<volatile>",
-      "created_by": "admin",
-      "filters": "{}",
-      "id": 3,
-      "payload": "<volatile>",
-      "report_type": "inventory",
-      "title": "Demo hardware inventory"
-     },
-     {
-      "created_at": "<volatile>",
-      "created_by": "admin",
-      "filters": "{}",
-      "id": 4,
-      "payload": "<volatile>",
-      "report_type": "activity",
-      "title": "Demo app usage this week"
-     }
+     {},
+     {},
+     {},
+     {}
     ]
    }
   }

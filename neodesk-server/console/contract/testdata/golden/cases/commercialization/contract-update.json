@@ -11,7 +11,7 @@
    "valid_until": "2027-03-28T01:30:00Z"
   }
  },
- "recordings": 3,
+ "recordings": 2,
  "answers": [
   {
    "roles": [
@@ -74,10 +74,22 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "created_at",
-    "id",
-    "package_id",
-    "updated_at"
+    {
+     "path": "created_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "package_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "updated_at",
+     "format": "9999-99-99A99:99:99.999A"
+    }
    ],
    "body": {
     "kind": "json",
@@ -95,7 +107,7 @@
      "target_name": "demo-warehouse-scan-2",
      "target_type": "device",
      "updated_at": "<volatile>",
-     "valid_until": "2027-03-28T01:30:00Z"
+     "valid_until": "2027-03-28T01:30:00.000Z"
     }
    }
   }

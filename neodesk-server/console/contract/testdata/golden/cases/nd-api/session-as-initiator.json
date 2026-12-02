@@ -39,7 +39,7 @@
    "volatile": [
     {
      "path": "session.createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.sessionId",
@@ -50,7 +50,7 @@
     "kind": "json",
     "json": {
      "session": {
-      "createdAt": 0,
+      "createdAt": "<volatile>",
       "initiatorId": "900100001",
       "sessionId": "<volatile>",
       "status": "pending",

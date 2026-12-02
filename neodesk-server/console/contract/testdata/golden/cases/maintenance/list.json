@@ -36,14 +36,38 @@
     "data.server_zone",
     "data.total",
     "data.windows[*].can_edit",
+    {
+     "path": "data.windows[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].created_by",
-    "data.windows[*].created_ms",
-    "data.windows[*].end_ms",
+    {
+     "path": "data.windows[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].id",
-    "data.windows[*].run_end_ms",
-    "data.windows[*].run_start_ms",
-    "data.windows[*].start_ms",
-    "data.windows[*].updated_ms",
+    {
+     "path": "data.windows[*].run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].zone"
    ],
    "body": {
@@ -89,14 +113,38 @@
     "data.server_zone",
     "data.total",
     "data.windows[*].can_edit",
+    {
+     "path": "data.windows[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].created_by",
-    "data.windows[*].created_ms",
-    "data.windows[*].end_ms",
+    {
+     "path": "data.windows[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].id",
-    "data.windows[*].run_end_ms",
-    "data.windows[*].run_start_ms",
-    "data.windows[*].start_ms",
-    "data.windows[*].updated_ms",
+    {
+     "path": "data.windows[*].run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].zone"
    ],
    "body": {
@@ -144,14 +192,38 @@
     "data.server_zone",
     "data.total",
     "data.windows[*].can_edit",
+    {
+     "path": "data.windows[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].created_by",
-    "data.windows[*].created_ms",
-    "data.windows[*].end_ms",
+    {
+     "path": "data.windows[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].id",
-    "data.windows[*].run_end_ms",
-    "data.windows[*].run_start_ms",
-    "data.windows[*].start_ms",
-    "data.windows[*].updated_ms",
+    {
+     "path": "data.windows[*].run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].zone"
    ],
    "body": {
@@ -163,29 +235,29 @@
       "windows": [
        {
         "can_edit": false,
+        "created_at": "<volatile>",
         "created_by": "<volatile>",
-        "created_ms": 0,
         "cron": "",
         "days": [],
         "devices": 1,
         "duration_min": 0,
-        "end_ms": 0,
+        "ends_at": "<volatile>",
         "fleet_task_id": "",
         "grace_min": 15,
         "held": 0,
         "id": "<volatile>",
         "name": "Contract patch night",
         "note": "Windows updates",
-        "run_end_ms": 0,
-        "run_start_ms": 0,
+        "run_ends_at": "<volatile>",
+        "run_starts_at": "<volatile>",
         "schedule": "once",
         "scope": "900100001",
         "source": "",
-        "start_ms": 0,
         "start_time": "",
+        "starts_at": "<volatile>",
         "state": "running",
         "time_zone": "",
-        "updated_ms": 0,
+        "updated_at": "<volatile>",
         "zone": "<volatile>"
        }
       ]
@@ -202,6 +274,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -216,6 +289,7 @@
      "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
      "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
     ],
+    "vary": "Accept-Encoding",
     "x-content-type-options": "nosniff",
     "x-dns-prefetch-control": "off",
     "x-download-options": "noopen",
@@ -227,14 +301,38 @@
     "data.server_zone",
     "data.total",
     "data.windows[*].can_edit",
+    {
+     "path": "data.windows[*].created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].created_by",
-    "data.windows[*].created_ms",
-    "data.windows[*].end_ms",
+    {
+     "path": "data.windows[*].ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].id",
-    "data.windows[*].run_end_ms",
-    "data.windows[*].run_start_ms",
-    "data.windows[*].start_ms",
-    "data.windows[*].updated_ms",
+    {
+     "path": "data.windows[*].run_ends_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].run_starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].starts_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "data.windows[*].updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.windows[*].zone"
    ],
    "body": {
@@ -246,56 +344,56 @@
       "windows": [
        {
         "can_edit": false,
+        "created_at": "<volatile>",
         "created_by": "<volatile>",
-        "created_ms": 0,
         "cron": "",
         "days": [],
         "devices": -1,
         "duration_min": 0,
-        "end_ms": 0,
+        "ends_at": "<volatile>",
         "fleet_task_id": "",
         "grace_min": 15,
         "held": 0,
         "id": "<volatile>",
         "name": "Everything",
         "note": "",
-        "run_end_ms": 0,
-        "run_start_ms": 0,
+        "run_ends_at": "<volatile>",
+        "run_starts_at": "<volatile>",
         "schedule": "once",
         "scope": "all",
         "source": "",
-        "start_ms": 0,
         "start_time": "",
+        "starts_at": "<volatile>",
         "state": "running",
         "time_zone": "",
-        "updated_ms": 0,
+        "updated_at": "<volatile>",
         "zone": "<volatile>"
        },
        {
         "can_edit": false,
+        "created_at": "<volatile>",
         "created_by": "<volatile>",
-        "created_ms": 0,
         "cron": "",
         "days": [],
         "devices": 1,
         "duration_min": 0,
-        "end_ms": 0,
+        "ends_at": "<volatile>",
         "fleet_task_id": "",
         "grace_min": 15,
         "held": 0,
         "id": "<volatile>",
         "name": "Contract patch night",
         "note": "Windows updates",
-        "run_end_ms": 0,
-        "run_start_ms": 0,
+        "run_ends_at": "<volatile>",
+        "run_starts_at": "<volatile>",
         "schedule": "once",
         "scope": "900100001",
         "source": "",
-        "start_ms": 0,
         "start_time": "",
+        "starts_at": "<volatile>",
         "state": "running",
         "time_zone": "",
-        "updated_ms": 0,
+        "updated_at": "<volatile>",
         "zone": "<volatile>"
        }
       ]

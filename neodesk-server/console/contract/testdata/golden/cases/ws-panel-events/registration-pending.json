@@ -17,6 +17,9 @@
     "pro"
    ],
    "status": 401,
+   "volatile": [
+    "messages[*].json.registration.id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -32,6 +35,9 @@
     "server_admin"
    ],
    "status": 403,
+   "volatile": [
+    "messages[*].json.registration.id"
+   ],
    "body": {
     "kind": "json",
     "json": {
@@ -41,95 +47,20 @@
   },
   {
    "roles": [
-    "global_admin"
-   ],
-   "status": 101,
-   "volatile": [
-    {
-     "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    {
-     "path": "messages[*].json.timestamp",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "messages": [
-      {
-       "json": {
-        "registration": {
-         "created_at": "<volatile>",
-         "device_id": "contract-ws-lan",
-         "hostname": "lan-box",
-         "id": 9,
-         "ip": "<client-ip>",
-         "platform": "linux",
-         "source": "lan"
-        },
-        "timestamp": 0,
-        "type": "registration_pending"
-       },
-       "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "roles": [
-    "super_admin"
-   ],
-   "status": 101,
-   "volatile": [
-    {
-     "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
-    },
-    {
-     "path": "messages[*].json.timestamp",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "messages": [
-      {
-       "json": {
-        "registration": {
-         "created_at": "<volatile>",
-         "device_id": "contract-ws-lan",
-         "hostname": "lan-box",
-         "id": 11,
-         "ip": "<client-ip>",
-         "platform": "linux",
-         "source": "lan"
-        },
-        "timestamp": 0,
-        "type": "registration_pending"
-       },
-       "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "roles": [
+    "global_admin",
+    "super_admin",
     "admin"
    ],
    "status": 101,
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
+    "messages[*].json.registration.id",
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -142,12 +73,12 @@
          "created_at": "<volatile>",
          "device_id": "contract-ws-lan",
          "hostname": "lan-box",
-         "id": 12,
+         "id": 0,
          "ip": "<client-ip>",
          "platform": "linux",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"

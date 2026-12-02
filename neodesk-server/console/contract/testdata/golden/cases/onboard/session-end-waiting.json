@@ -103,15 +103,15 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.ended_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -122,7 +122,7 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_operator",
       "device_id": "",
@@ -136,7 +136,7 @@
       "name": "",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "expired"
      },
      "success": true
@@ -171,15 +171,15 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.ended_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -190,7 +190,7 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_global_admin",
       "device_id": "",
@@ -204,7 +204,7 @@
       "name": "",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "expired"
      },
      "success": true
@@ -239,15 +239,15 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.ended_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -258,7 +258,7 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_super_admin",
       "device_id": "",
@@ -272,7 +272,7 @@
       "name": "",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "expired"
      },
      "success": true
@@ -307,15 +307,15 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.ended_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -326,7 +326,7 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_admin",
       "device_id": "",
@@ -340,7 +340,7 @@
       "name": "",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "expired"
      },
      "success": true

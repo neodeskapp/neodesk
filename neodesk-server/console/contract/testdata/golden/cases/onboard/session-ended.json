@@ -110,11 +110,11 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -125,12 +125,12 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_operator",
       "device_id": "",
       "email": "",
-      "ended_at": "",
+      "ended_at": null,
       "ended_by": "",
       "expires_at": "<volatile>",
       "folder_id": null,
@@ -139,7 +139,7 @@
       "name": "Contract person",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "waiting"
      },
      "success": true
@@ -177,11 +177,11 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -192,12 +192,12 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_global_admin",
       "device_id": "",
       "email": "",
-      "ended_at": "",
+      "ended_at": null,
       "ended_by": "",
       "expires_at": "<volatile>",
       "folder_id": null,
@@ -206,7 +206,7 @@
       "name": "Contract person",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "waiting"
      },
      "success": true
@@ -244,11 +244,11 @@
    "volatile": [
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
@@ -259,12 +259,12 @@
     "kind": "json",
     "json": {
      "session": {
-      "consent_at": "",
+      "consent_at": null,
       "created_at": "<volatile>",
       "created_by": "e2e_super_admin",
       "device_id": "",
       "email": "",
-      "ended_at": "",
+      "ended_at": null,
       "ended_by": "",
       "expires_at": "<volatile>",
       "folder_id": null,
@@ -273,7 +273,7 @@
       "name": "Contract person",
       "password_ready": false,
       "platform": "",
-      "redeemed_at": "",
+      "redeemed_at": null,
       "status": "waiting"
      },
      "success": true
@@ -309,21 +309,33 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "session.consent_at",
+    {
+     "path": "session.consent_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "session.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
-    "session.ended_at",
+    {
+     "path": "session.ended_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "session.expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "session.id",
      "pattern": "^[9aA+/_=-]{16}$"
     },
-    "session.redeemed_at"
+    {
+     "path": "session.redeemed_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",

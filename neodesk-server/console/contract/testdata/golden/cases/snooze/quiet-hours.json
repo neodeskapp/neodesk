@@ -34,8 +34,12 @@
    },
    "volatile": [
     "quiet_hours.rule_id",
-    "quiet_hours.updated_by",
-    "quiet_hours.updated_ms"
+    {
+     "path": "quiet_hours.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    "quiet_hours.updated_by"
    ],
    "body": {
     "kind": "json",
@@ -75,8 +79,12 @@
    },
    "volatile": [
     "quiet_hours.rule_id",
-    "quiet_hours.updated_by",
-    "quiet_hours.updated_ms"
+    {
+     "path": "quiet_hours.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    "quiet_hours.updated_by"
    ],
    "body": {
     "kind": "json",
@@ -119,8 +127,12 @@
    },
    "volatile": [
     "quiet_hours.rule_id",
-    "quiet_hours.updated_by",
-    "quiet_hours.updated_ms"
+    {
+     "path": "quiet_hours.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    "quiet_hours.updated_by"
    ],
    "body": {
     "kind": "json",
@@ -136,8 +148,8 @@
       "start_time": "20:00",
       "summary": "send",
       "time_zone": "",
-      "updated_by": "<volatile>",
-      "updated_ms": 0
+      "updated_at": "<volatile>",
+      "updated_by": "<volatile>"
      },
      "success": true
     }

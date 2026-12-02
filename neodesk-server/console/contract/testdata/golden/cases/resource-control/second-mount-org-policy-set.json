@@ -106,7 +106,7 @@
     "json": {
      "policy": null,
      "success": true,
-     "updated_at": ""
+     "updated_at": null
     }
    }
   }

@@ -137,17 +137,17 @@
    "volatile": [
     {
      "path": "set_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "applied_at": "",
+     "applied_at": null,
      "available": true,
-     "changed_at": "",
+     "changed_at": null,
      "client": "stock",
-     "delivered_at": "",
+     "delivered_at": null,
      "op": "set",
      "policy": null,
      "reason": "manual",
@@ -188,17 +188,17 @@
    "volatile": [
     {
      "path": "set_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "applied_at": "",
+     "applied_at": null,
      "available": true,
-     "changed_at": "",
+     "changed_at": null,
      "client": "stock",
-     "delivered_at": "",
+     "delivered_at": null,
      "op": "set",
      "policy": null,
      "reason": "manual",

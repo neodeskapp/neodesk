@@ -49,8 +49,9 @@
    },
    "volatile": [
     {
-     "path": "data.field.created_ms",
-     "integer": true
+     "path": "data.field.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "data.field.id",
@@ -61,8 +62,9 @@
      "integer": true
     },
     {
-     "path": "data.field.updated_ms",
-     "integer": true
+     "path": "data.field.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     }
    ],
    "body": {
@@ -72,7 +74,7 @@
       "field": {
        "can_manage": true,
        "choices": [],
-       "created_ms": 0,
+       "created_at": "<volatile>",
        "default": null,
        "help": "",
        "id": 0,
@@ -85,7 +87,7 @@
        "required": false,
        "restricted": false,
        "type": "text",
-       "updated_ms": 0
+       "updated_at": "<volatile>"
       }
      },
      "success": true

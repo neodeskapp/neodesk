@@ -78,7 +78,7 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].id",
@@ -86,11 +86,11 @@
     },
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].guid",
@@ -232,7 +232,7 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].id",
@@ -240,11 +240,11 @@
     },
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[0].groups[*].guid",
@@ -256,7 +256,7 @@
     },
     {
      "path": "data.devices[2].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[2].groups[*].guid",
@@ -441,11 +441,11 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.devices[*].groups[*].guid",
@@ -458,7 +458,7 @@
     "data.devices[*].groups[*].team_id",
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

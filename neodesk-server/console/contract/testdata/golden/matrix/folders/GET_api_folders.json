@@ -78,7 +78,7 @@
    "volatile": [
     {
      "path": "data.folders[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

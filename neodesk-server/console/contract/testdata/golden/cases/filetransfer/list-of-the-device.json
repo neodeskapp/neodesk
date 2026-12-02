@@ -73,7 +73,7 @@
    "volatile": [
     {
      "path": "[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "[*].id",
@@ -81,7 +81,7 @@
     },
     {
      "path": "[*].updatedAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -90,7 +90,7 @@
      {
       "bytesTransferred": 0,
       "chunksReceived": 0,
-      "createdAt": 0,
+      "createdAt": "<volatile>",
       "createdBy": "e2e_operator",
       "deviceId": "900100001",
       "direction": "download",
@@ -100,7 +100,7 @@
       "size": 600000,
       "status": "pending",
       "totalChunks": 3,
-      "updatedAt": 0
+      "updatedAt": "<volatile>"
      }
     ]
    }
@@ -136,7 +136,7 @@
    "volatile": [
     {
      "path": "[*].createdAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "[*].id",
@@ -144,7 +144,7 @@
     },
     {
      "path": "[*].updatedAt",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -153,7 +153,7 @@
      {
       "bytesTransferred": 0,
       "chunksReceived": 0,
-      "createdAt": 0,
+      "createdAt": "<volatile>",
       "createdBy": "e2e_admin",
       "deviceId": "900100001",
       "direction": "download",
@@ -163,7 +163,7 @@
       "size": 600000,
       "status": "pending",
       "totalChunks": 3,
-      "updatedAt": 0
+      "updatedAt": "<volatile>"
      }
     ]
    }

@@ -37,6 +37,10 @@
    },
    "volatile": [
     "snapshot.arch",
+    {
+     "path": "snapshot.at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "snapshot.cpu",
     "snapshot.cpuCount",
     "snapshot.cpuModel",
@@ -55,7 +59,6 @@
     "snapshot.swap.free",
     "snapshot.swap.total",
     "snapshot.swap.used",
-    "snapshot.ts",
     "snapshot.uptime"
    ],
    "body": {
@@ -96,6 +99,10 @@
    },
    "volatile": [
     "snapshot.arch",
+    {
+     "path": "snapshot.at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "snapshot.cpu",
     "snapshot.cpuCount",
     "snapshot.cpuModel",
@@ -114,7 +121,6 @@
     "snapshot.swap.free",
     "snapshot.swap.total",
     "snapshot.swap.used",
-    "snapshot.ts",
     "snapshot.uptime"
    ],
    "body": {
@@ -158,6 +164,10 @@
    },
    "volatile": [
     "snapshot.arch",
+    {
+     "path": "snapshot.at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "snapshot.cpu",
     {
      "path": "snapshot.cpuCount",
@@ -197,10 +207,6 @@
      "path": "snapshot.swap.used",
      "integer": true
     },
-    {
-     "path": "snapshot.ts",
-     "integer": true
-    },
     "snapshot.uptime"
    ],
    "body": {
@@ -208,6 +214,7 @@
     "json": {
      "snapshot": {
       "arch": "<volatile>",
+      "at": "<volatile>",
       "cpu": 0,
       "cpuCount": 0,
       "cpuModel": "<volatile>",
@@ -237,7 +244,6 @@
        "total": 0,
        "used": 0
       },
-      "ts": 0,
       "uptime": 0
      },
      "success": true

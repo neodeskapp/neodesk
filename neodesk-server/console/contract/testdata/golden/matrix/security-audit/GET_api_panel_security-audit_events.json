@@ -109,7 +109,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[0].details.org_id",
@@ -627,7 +627,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[0].details.id",
@@ -1176,7 +1176,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[10].details.org_id",
@@ -1757,7 +1757,7 @@
    "volatile": [
     {
      "path": "events[*].timestamp",
-     "pattern": "^9999-99-99A99:99:99\\.9+A$"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "events[11].details.id",

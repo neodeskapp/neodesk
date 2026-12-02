@@ -143,7 +143,7 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.id",
@@ -151,7 +151,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -168,7 +168,7 @@
       "host": "vnc.example.invalid",
       "hostname": "Contract VNC",
       "id": "<volatile>",
-      "last_online": "",
+      "last_online": null,
       "name": "Contract VNC",
       "note": "vnc.example.invalid:5900",
       "online": false,
@@ -219,7 +219,7 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.id",
@@ -227,7 +227,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -244,7 +244,7 @@
       "host": "vnc.example.invalid",
       "hostname": "Contract VNC",
       "id": "<volatile>",
-      "last_online": "",
+      "last_online": null,
       "name": "Contract VNC",
       "note": "vnc.example.invalid:5900",
       "online": false,
@@ -295,7 +295,7 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.id",
@@ -303,7 +303,7 @@
     },
     {
      "path": "data.updated_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -320,7 +320,7 @@
       "host": "vnc.example.invalid",
       "hostname": "Contract VNC",
       "id": "<volatile>",
-      "last_online": "",
+      "last_online": null,
       "name": "Contract VNC",
       "note": "vnc.example.invalid:5900",
       "online": false,

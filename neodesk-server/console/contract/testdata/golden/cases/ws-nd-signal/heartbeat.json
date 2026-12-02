@@ -18,8 +18,8 @@
    "status": 101,
    "volatile": [
     {
-     "path": "messages[*].json.ts",
-     "integer": true
+     "path": "messages[*].json.at",
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -28,10 +28,10 @@
      "messages": [
       {
        "json": {
-        "ts": 0,
+        "at": "<volatile>",
         "type": "heartbeat_ack"
        },
-       "order": "type ts"
+       "order": "type at"
       }
      ]
     }

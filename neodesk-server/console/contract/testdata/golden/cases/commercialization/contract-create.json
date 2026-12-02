@@ -11,7 +11,7 @@
    "target_type": "device"
   }
  },
- "recordings": 3,
+ "recordings": 2,
  "answers": [
   {
    "roles": [
@@ -74,13 +74,27 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "id",
-    "package_id"
+    {
+     "path": "created_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
+    {
+     "path": "id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "package_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "updated_at",
+     "format": "9999-99-99A99:99:99.999A"
+    }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "created_at": "0001-01-01T00:00:00Z",
+     "created_at": "<volatile>",
      "currency": "USD",
      "hourly_rate_minor": 1999,
      "id": "<volatile>",
@@ -90,7 +104,7 @@
      "status": "active",
      "target_key": "900100010",
      "target_type": "device",
-     "updated_at": "0001-01-01T00:00:00Z"
+     "updated_at": "<volatile>"
     }
    }
   }

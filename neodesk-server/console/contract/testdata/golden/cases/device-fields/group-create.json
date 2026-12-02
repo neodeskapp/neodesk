@@ -51,7 +51,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.created_at",
+    {
+     "path": "data.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "data.guid",
     "data.id"
    ],

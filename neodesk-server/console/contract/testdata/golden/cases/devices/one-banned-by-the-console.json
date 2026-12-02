@@ -74,11 +74,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -174,11 +174,11 @@
    "volatile": [
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -274,14 +274,18 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.banned_at",
+    {
+     "path": "data.banned_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -378,14 +382,18 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.banned_at",
+    {
+     "path": "data.banned_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -482,14 +490,18 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "data.banned_at",
+    {
+     "path": "data.banned_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     {
      "path": "data.created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

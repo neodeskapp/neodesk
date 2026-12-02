@@ -38,13 +38,13 @@
    "volatile": [
     {
      "path": "modified_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "integer": true
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "modified_at": "<volatile>"
+     "modified_at": 0
     }
    }
   },
@@ -77,13 +77,13 @@
    "volatile": [
     {
      "path": "modified_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "integer": true
     }
    ],
    "body": {
     "kind": "json",
     "json": {
-     "modified_at": "<volatile>"
+     "modified_at": 0
     }
    }
   }

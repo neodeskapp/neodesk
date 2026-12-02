@@ -37,7 +37,11 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "devices[*].last_online",
+    {
+     "path": "devices[*].last_online",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "devices[*].online"
    ],
    "body": {

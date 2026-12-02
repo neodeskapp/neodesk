@@ -126,10 +126,22 @@
    },
    "volatile": [
     "data.recording.duration_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.ended_ms",
     "data.recording.id",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.last_ms",
     "data.recording.session_id",
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.started_ms"
    ],
    "body": {
@@ -142,24 +154,24 @@
        "duration_ms": 0,
        "encrypted": true,
        "end_reason": "",
-       "ended_ms": 0,
+       "ended_at": "<volatile>",
        "format": "cast",
        "guest_link": "",
        "held": false,
+       "held_at": null,
        "hold_by": "",
        "hold_by_id": null,
-       "hold_ms": null,
        "hold_reason": "",
        "id": "<volatile>",
        "kind": "terminal",
-       "last_ms": 0,
+       "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
        "org_id": "",
        "session_id": null,
        "size": 37,
        "source": "browser",
-       "started_ms": 0,
+       "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
        "stored": 70,
@@ -201,10 +213,22 @@
    },
    "volatile": [
     "data.recording.duration_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.ended_ms",
     "data.recording.id",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.last_ms",
     "data.recording.session_id",
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.started_ms"
    ],
    "body": {
@@ -217,24 +241,24 @@
        "duration_ms": 0,
        "encrypted": true,
        "end_reason": "",
-       "ended_ms": 0,
+       "ended_at": "<volatile>",
        "format": "cast",
        "guest_link": "",
        "held": false,
+       "held_at": null,
        "hold_by": "",
        "hold_by_id": null,
-       "hold_ms": null,
        "hold_reason": "",
        "id": "<volatile>",
        "kind": "terminal",
-       "last_ms": 0,
+       "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
        "org_id": "",
        "session_id": null,
        "size": 37,
        "source": "browser",
-       "started_ms": 0,
+       "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
        "stored": 70,
@@ -276,10 +300,22 @@
    },
    "volatile": [
     "data.recording.duration_ms",
+    {
+     "path": "data.recording.ended_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.ended_ms",
     "data.recording.id",
+    {
+     "path": "data.recording.last_data_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.last_ms",
     "data.recording.session_id",
+    {
+     "path": "data.recording.started_at",
+     "format": "9999-99-99A99:99:99.999A"
+    },
     "data.recording.started_ms"
    ],
    "body": {
@@ -292,24 +328,24 @@
        "duration_ms": 0,
        "encrypted": true,
        "end_reason": "",
-       "ended_ms": 0,
+       "ended_at": "<volatile>",
        "format": "cast",
        "guest_link": "",
        "held": false,
+       "held_at": null,
        "hold_by": "",
        "hold_by_id": null,
-       "hold_ms": null,
        "hold_reason": "",
        "id": "<volatile>",
        "kind": "terminal",
-       "last_ms": 0,
+       "last_data_at": "<volatile>",
        "mime": "",
        "mode": "on_request",
        "org_id": "",
        "session_id": null,
        "size": 37,
        "source": "browser",
-       "started_ms": 0,
+       "started_at": "<volatile>",
        "state": "finished",
        "storage": "folder",
        "stored": 70,

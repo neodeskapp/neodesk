@@ -145,7 +145,7 @@
    "volatile": [
     {
      "path": "invitations[*].expires_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "invitations[*].id",

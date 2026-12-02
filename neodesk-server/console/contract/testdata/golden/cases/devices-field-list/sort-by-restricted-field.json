@@ -80,12 +80,12 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data.devices[*].groups[*].id",
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -215,12 +215,12 @@
    "volatile": [
     {
      "path": "data.devices[*].created_at",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     },
     "data.devices[*].groups[*].id",
     {
      "path": "data.devices[*].last_online",
-     "format": "9999-99-99A99:99:99A"
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {

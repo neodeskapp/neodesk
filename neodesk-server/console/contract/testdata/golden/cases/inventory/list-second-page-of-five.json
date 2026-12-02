@@ -32,8 +32,16 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "devices[*].collected_at",
-    "devices[*].last_seen"
+    {
+     "path": "devices[*].collected_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
+    {
+     "path": "devices[*].last_seen",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -79,11 +87,13 @@
    "volatile": [
     {
      "path": "devices[*].collected_at",
-     "format": "9999-99-99A99:99:99.999A"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     },
     {
      "path": "devices[*].last_seen",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
     }
    ],
    "body": {

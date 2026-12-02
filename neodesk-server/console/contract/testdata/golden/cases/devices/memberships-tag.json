@@ -79,7 +79,7 @@
    "volatile": [
     {
      "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.groups[*].guid",
@@ -97,7 +97,7 @@
     },
     {
      "path": "data.memberships[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.memberships[*].guid",
@@ -267,7 +267,7 @@
    "volatile": [
     {
      "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.groups[*].guid",
@@ -285,7 +285,7 @@
     "data.groups[6].team_id",
     {
      "path": "data.memberships[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.memberships[*].guid",
@@ -472,7 +472,7 @@
    "volatile": [
     {
      "path": "data.groups[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.groups[*].guid",
@@ -490,7 +490,7 @@
     "data.groups[7].team_id",
     {
      "path": "data.memberships[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "data.memberships[*].guid",

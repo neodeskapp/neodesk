@@ -20,11 +20,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -42,7 +42,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -59,11 +59,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -81,7 +81,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -98,11 +98,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -120,7 +120,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -137,11 +137,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -159,7 +159,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -176,11 +176,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -198,7 +198,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -215,11 +215,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -237,7 +237,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -254,11 +254,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -276,7 +276,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -293,11 +293,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -315,7 +315,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"
@@ -332,11 +332,11 @@
    "volatile": [
     {
      "path": "messages[*].json.registration.created_at",
-     "format": "9999-99-99 99:99:99"
+     "format": "9999-99-99A99:99:99.999A"
     },
     {
      "path": "messages[*].json.timestamp",
-     "integer": true
+     "format": "9999-99-99A99:99:99.999A"
     }
    ],
    "body": {
@@ -354,7 +354,7 @@
          "platform": "Windows",
          "source": "lan"
         },
-        "timestamp": 0,
+        "timestamp": "<volatile>",
         "type": "registration_pending"
        },
        "order": "type registration{source id device_id hostname platform ip created_at} timestamp"

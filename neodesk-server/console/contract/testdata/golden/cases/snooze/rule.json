@@ -48,9 +48,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "rule.created_at",
+    {
+     "path": "rule.created_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    },
     "rule.id",
-    "rule.updated_at"
+    {
+     "path": "rule.updated_at",
+     "format": "9999-99-99A99:99:99.999A",
+     "nullable": true
+    }
    ],
    "body": {
     "kind": "json",
