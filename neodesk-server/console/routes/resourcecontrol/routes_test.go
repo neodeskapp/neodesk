@@ -66,6 +66,7 @@ func TestRegisteredRoutes(t *testing.T) {
 		"GET /api/panel/resource-control/org-policy",
 		"PUT /api/panel/resource-control/org-policy",
 		"GET /api/nd/resource-policy",
+		"POST /api/nd/resource-policy/report",
 	}
 	var want []string
 	for _, route := range routes {

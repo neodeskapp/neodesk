@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
+	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
 // Every resource control route asks server.config, as the console's
@@ -25,8 +26,8 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 			t.Errorf("%s does not check the device scope", pattern)
 		}
 	}
-	if n != 6 {
-		t.Errorf("%d resource control routes, want 6", n)
+	if n != 7 {
+		t.Errorf("%d resource control routes, want 7", n)
 	}
 
 	srv, _ := newInternalServer(t, nil)
@@ -35,6 +36,7 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 		{http.MethodGet, "/api/devices/PEERAAA1/resources", ""},
 		{http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"blocked"}`},
 		{http.MethodDelete, "/api/devices/PEERAAA1/resources/usb", ""},
+		{http.MethodPost, "/api/devices/PEERAAA1/resources/report", `{"updated_at":"","kinds":{}}`},
 		{http.MethodGet, "/api/org/default/resource-policy", ""},
 		{http.MethodPut, "/api/org/default/resource-policy", `{}`},
 		{http.MethodGet, "/api/org/default/resource-policy/compliance", ""},
@@ -249,5 +251,109 @@ func TestDeviceResourceRuleRemoved(t *testing.T) {
 		if status, body := asConsole(t, srv, http.MethodDelete, c.path, ""); status != c.status || decode(t, body)["error"] != c.error {
 			t.Errorf("DELETE %s: %d %s, want %d %q", c.path, status, body, c.status, c.error)
 		}
+	}
+}
+
+// Devices report per kind whether they follow the rules they fetched. The
+// summary counts the devices that follow all of them, break one (in part,
+// not at all, or not supported on their system), and those without a
+// report on the rules they follow now (#481).
+func TestResourceComplianceReports(t *testing.T) {
+	srv, database := fleetServer(t)
+	save := func(scope, id, kind, settings, at string) {
+		t.Helper()
+		if err := database.SaveResourcePolicy(&db.ResourcePolicy{Scope: scope, ScopeID: id, Kind: kind, Settings: settings, UpdatedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	report := func(id, body string) {
+		t.Helper()
+		if status, answer := asConsole(t, srv, http.MethodPost, "/api/devices/"+id+"/resources/report", body); status != http.StatusOK {
+			t.Fatalf("report of %s: %d %s", id, status, answer)
+		}
+	}
+	compliance := func() (map[string]any, string) {
+		t.Helper()
+		status, body := asConsole(t, srv, http.MethodGet, "/api/org/default/resource-policy/compliance", "")
+		if status != http.StatusOK {
+			t.Fatalf("compliance: %d %s", status, body)
+		}
+		c := decode(t, body)
+		devices, _ := json.Marshal(c["devices"])
+		return c, string(devices)
+	}
+	counts := func(c map[string]any) [5]any {
+		return [5]any{c["with_policy"], c["compliant"], c["non_compliant"], c["unreported"], c["compliance_rate"]}
+	}
+
+	save(db.ResourceScopeDefault, "", "usb", `{"storage_policy":"blocked","whitelist":[],"audit_log":true}`, "2026-12-01T10:00:00Z")
+	save(db.ResourceScopeDevice, "PEERBBB2", "optical", `{"policy":"blocked","audit_log":true}`, "2026-12-01T11:00:00Z")
+	c, devices := compliance()
+	if counts(c) != [5]any{3.0, 0.0, 0.0, 3.0, 0.0} || devices != `{}` {
+		t.Fatalf("before any report: %v %s", c, devices)
+	}
+
+	report("PEERAAA1", `{"updated_at":"2026-12-01T10:00:00Z","kinds":{"usb":{"state":"compliant"}}}`)
+	report("PEERBBB2", `{"updated_at":"2026-12-01T11:00:00Z","kinds":{"usb":{"state":"compliant"},"optical":{"state":"unsupported","detail":"no optical drive control on macOS"}}}`)
+	// A report on rules older than the ones the device follows now
+	report("PEERCCC3", `{"updated_at":"2026-12-01T09:00:00Z","kinds":{"usb":{"state":"compliant"}}}`)
+	c, devices = compliance()
+	if counts(c) != [5]any{3.0, 1.0, 1.0, 1.0, 33.0} {
+		t.Fatalf("after the reports: %v", c)
+	}
+	if devices != `{"PEERAAA1":{"usb":"compliant"},"PEERBBB2":{"optical":"unsupported","usb":"compliant"}}` {
+		t.Errorf("devices after the reports: %s", devices)
+	}
+
+	// A device that follows a rule only in part breaks it; a report
+	// replaces the one before
+	report("PEERAAA1", `{"updated_at":"2026-12-01T10:00:00Z","kinds":{"usb":{"state":"partial"}}}`)
+	c, _ = compliance()
+	if counts(c) != [5]any{3.0, 0.0, 2.0, 1.0, 0.0} {
+		t.Fatalf("after a partial report: %v", c)
+	}
+
+	// New default rules: no report is about them yet
+	save(db.ResourceScopeDefault, "", "usb", `{"storage_policy":"allowed","whitelist":[],"audit_log":true}`, "2026-12-01T12:00:00Z")
+	save(db.ResourceScopeDefault, "", "disks", `{"readonly":true,"encryption_required":false,"smart_monitoring":false,"hidden_partitions":[]}`, "2026-12-01T12:00:00Z")
+	c, devices = compliance()
+	if counts(c) != [5]any{3.0, 0.0, 0.0, 3.0, 0.0} || devices != `{}` {
+		t.Fatalf("after new default rules: %v %s", c, devices)
+	}
+	// A kind that no longer limits anything is not asked for
+	report("PEERCCC3", `{"updated_at":"2026-12-01T12:00:00Z","kinds":{"usb":{"state":"noncompliant"},"disks":{"state":"compliant"}}}`)
+	c, devices = compliance()
+	if counts(c) != [5]any{3.0, 1.0, 0.0, 2.0, 33.0} || devices != `{"PEERCCC3":{"disks":"compliant"}}` {
+		t.Fatalf("after a report on the new rules: %v %s", c, devices)
+	}
+}
+
+// A report names known kinds and states only, with a short detail; an
+// unknown device is 404 (#481).
+func TestResourceReportRefused(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	for _, body := range []string{
+		`[]`,
+		`{"updated_at":"x","kinds":{"printers":{"state":"compliant"}}}`,
+		`{"updated_at":"x","kinds":{"usb":{"state":"fine"}}}`,
+		`{"updated_at":"x","kinds":{"usb":{"state":"compliant","detail":"a\nb"}}}`,
+		`{"updated_at":"x","kinds":{"usb":{"state":"compliant","detail":"` + strings.Repeat("a", 201) + `"}}}`,
+		`{"updated_at":"` + strings.Repeat("1", 65) + `","kinds":{}}`,
+	} {
+		if status, answer := asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/report", body); status != http.StatusBadRequest {
+			t.Errorf("%s: %d %s, want 400", body, status, answer)
+		}
+	}
+	if status, answer := asConsole(t, srv, http.MethodPost, "/api/devices/NOSUCHPEER/resources/report", `{"updated_at":"","kinds":{}}`); status != http.StatusNotFound {
+		t.Errorf("unknown device: %d %s, want 404", status, answer)
+	}
+	list, err := database.ResourcePolicies(db.ResourceScopeReport, "PEERAAA1")
+	if err != nil || len(list) != 0 {
+		t.Errorf("refused reports stored %d rows (%v)", len(list), err)
+	}
+	// A report on rules the device follows doesn't change them
+	asConsole(t, srv, http.MethodPost, "/api/devices/PEERAAA1/resources/report", `{"updated_at":"","kinds":{"usb":{"state":"compliant"}}}`)
+	if status, body := asConsole(t, srv, http.MethodGet, "/api/devices/PEERAAA1/resources", ""); body != `{"device_id":"PEERAAA1","policy":null,"sources":{},"updated_at":""}` {
+		t.Errorf("rules after a report: %d %s", status, body)
 	}
 }

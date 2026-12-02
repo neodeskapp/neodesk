@@ -157,12 +157,15 @@ export function filterRcDevices(list: readonly RcDevice[], query: string): RcDev
 	return list.filter((d) => [d.id, d.hostname, d.platform].some((x) => x.toLowerCase().includes(q)));
 }
 
-/** "USB drives: followed, Disks: not followed", or null when the device reports nothing */
+/** What a device reports about a kind of rule: it follows it, in part, not, or it isn't supported on its system */
+const RULE_STATES = ['compliant', 'partial', 'noncompliant', 'unsupported'];
+
+/** "USB drives: followed, Disks: not supported on this system", or null when the device reports nothing */
 export function rulesSummary(resources: Raw | null, t: (key: string) => string): string | null {
 	if (!resources) return null;
 	const parts = RC_CATEGORIES.filter((k) => resources[k] && resources[k] !== 'na').map((k) => {
-		const s = resources[k];
-		const state = s === 'compliant' || s === 'partial' ? s : 'noncompliant';
+		const s = String(resources[k]);
+		const state = RULE_STATES.includes(s) ? s : 'noncompliant';
 		return `${t(`resource_control.cat_${k}`)}: ${t(`resource_control.rule_state_${state}`)}`;
 	});
 	return parts.length ? parts.join(', ') : null;
@@ -172,7 +175,11 @@ export interface ComplianceView {
 	total: number;
 	compliant: number;
 	nonCompliant: number;
+	/** Devices with rules that have not reported on the rules they follow now */
+	unreported: number;
 	none: number;
+	/** Per device id: the reported state of each kind of rule */
+	devices: Record<string, Raw>;
 	/** Per category: label key and the value text */
 	rows: { key: RcCategory | string; enforced: number; total: number; pct: number | null }[];
 }
@@ -195,7 +202,9 @@ export function complianceView(d: Compliance): ComplianceView {
 		total: d.total_devices,
 		compliant: d.compliant,
 		nonCompliant: Number(nonRaw) || 0,
+		unreported: Number(d.unreported) || 0,
 		none: d.no_policy,
+		devices: Object.fromEntries(Object.entries(obj(d.devices)).map(([id, s]) => [id, obj(s)])),
 		rows
 	};
 }

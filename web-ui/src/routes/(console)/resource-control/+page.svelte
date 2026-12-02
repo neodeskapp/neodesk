@@ -78,14 +78,22 @@
 	);
 
 	const shown = $derived(filterRcDevices(devices, query));
-	// The rules column only earns its place once some device reports its rules
-	const anyRules = $derived(devices.some((d) => d.resources && typeof d.resources === 'object'));
 	const view = $derived(compliance ? complianceView(compliance) : null);
+	/** What the device reported about its rules: in its row, else in the summary */
+	const resourcesOf = (d: RcDevice) =>
+		d.resources && typeof d.resources === 'object' ? d.resources : (view?.devices[d.id] ?? null);
+	// The rules column only earns its place once some device reports its rules
+	const anyRules = $derived(devices.some((d) => resourcesOf(d) !== null));
 	const shareParts = $derived(
 		view
 			? [
 					{ value: view.compliant, label: t('resource_control.legend_all'), tone: 'ok' as const },
 					{ value: view.nonCompliant, label: t('resource_control.legend_not'), tone: 'danger' as const },
+					{
+						value: view.unreported,
+						label: t('resource_control.legend_unreported'),
+						tone: 'warning' as const
+					},
 					{ value: view.none, label: t('resource_control.legend_none'), tone: 'muted' as const }
 				]
 			: []
@@ -141,7 +149,7 @@
 		tone={isOnline(d) ? 'good' : 'neutral'}
 		label={t(isOnline(d) ? 'status.online' : 'status.offline')}
 	/>{/snippet}
-{#snippet rulesCell(d: RcDevice)}{@const s = rulesSummary(d.resources, t)}{#if s}{s}{:else}{t(
+{#snippet rulesCell(d: RcDevice)}{@const s = rulesSummary(resourcesOf(d), t)}{#if s}{s}{:else}{t(
 			'resource_control.rules_unknown'
 		)}{/if}{/snippet}
 {#snippet actionsCell(d: RcDevice)}<Button

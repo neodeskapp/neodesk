@@ -200,6 +200,23 @@ describe('USB and drive access', () => {
 		expect(rulesSummary({ usb: 'compliant', disks: 'broken' }, t)).toBe(
 			'cat_usb: rule_state_compliant, cat_disks: rule_state_noncompliant'
 		);
+		expect(rulesSummary({ optical: 'unsupported', quotas: 'partial' }, t)).toBe(
+			'cat_optical: rule_state_unsupported, cat_quotas: rule_state_partial'
+		);
+	});
+
+	test('the summary counts the devices that have not reported and keeps what each device reported', () => {
+		const v = complianceView({
+			total_devices: 5,
+			compliant: 1,
+			non_compliant: 1,
+			unreported: 2,
+			no_policy: 1,
+			categories: {},
+			devices: { PC1: { usb: 'compliant' }, PC2: { optical: 'unsupported' }, PC3: 'nonsense' }
+		});
+		expect(v).toMatchObject({ compliant: 1, nonCompliant: 1, unreported: 2, none: 1 });
+		expect(v.devices).toEqual({ PC1: { usb: 'compliant' }, PC2: { optical: 'unsupported' }, PC3: {} });
 	});
 
 	test('the summary reads both category shapes and both spellings of non-compliant', () => {
