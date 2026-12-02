@@ -53,6 +53,7 @@ func Register(d *kit.Deps) {
 	r.Post("/api/settings/branding", h.saveBranding, d.RequireAuth, edit)
 	r.Post("/api/settings/branding/upload-logo", h.uploadLogo, d.RequireAuth, edit)
 	r.Get("/api/settings/branding/backgrounds", h.listBackgrounds, d.RequireAuth)
+	r.Delete("/api/settings/branding/backgrounds/{name}", h.deleteBackground, d.RequireAuth, edit)
 	r.Post("/api/settings/branding/upload-background", h.uploadBackground, d.RequireAuth, edit)
 	r.Post("/api/settings/branding/reset", h.resetBranding, d.RequireAuth, edit)
 	r.Get("/api/settings/branding/export", h.exportBranding, d.RequireAuth, edit)

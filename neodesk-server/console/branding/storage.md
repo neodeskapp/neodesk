@@ -245,6 +245,14 @@ the collation of the database on PostgreSQL.
 | Built-in palettes | `<console>/config/theme-palettes.json` | `PalettesFile` |
 | Default favicon | `<console>/public/favicon.svg` | `FaviconFile` |
 
+An uploaded picture stays until something removes it: a new logo
+replaces the old file of its setting (`RemovePreviousPicture`), Delete in
+the background library removes a background nothing uses
+(`DeleteBackground`), and Reset with "also delete uploaded pictures"
+removes every logo and background no saved profile uses
+(`RemoveUnusedPictures`). A picture is in use when the stored settings or
+a saved profile name `/uploads/<name>` anywhere (`PicturesInUse`).
+
 `<console>` is the folder of the Node console (`web-nodejs`). Fonts and
 the temporary folder sit in the program's folder, not in the data
 folder; an install that replaces the program folder on update loses its

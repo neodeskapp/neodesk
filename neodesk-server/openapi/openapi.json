@@ -48978,13 +48978,18 @@
              "updatedAt": {
               "type": "string",
               "format": "date-time"
+             },
+             "inUse": {
+              "type": "boolean",
+              "description": "Whether the stored settings or a saved profile use the picture. Such a picture cannot be deleted"
              }
             },
             "required": [
              "name",
              "url",
              "size",
-             "updatedAt"
+             "updatedAt",
+             "inUse"
             ]
            }
           }
@@ -49002,6 +49007,77 @@
      }
     },
     "x-command": "neodesk branding backgrounds"
+   }
+  },
+  "/api/settings/branding/backgrounds/{name}": {
+   "delete": {
+    "operationId": "brandingBackgroundDelete",
+    "summary": "Delete an uploaded background picture",
+    "description": "Deletes a background picture that neither the stored settings nor a saved profile use (inUse false in the list).",
+    "tags": [
+     "branding"
+    ],
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "description": "The file name, such as bg-<16 hex>.png",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Deleted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BrandingMessage"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No uploaded background of that name (\"Picture not found\")",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The settings or a saved profile use the picture (\"Picture is in use\")",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "branding.edit",
+    "x-command": "neodesk branding background-delete",
+    "x-destructive": true
    }
   },
   "/api/settings/branding/export": {
@@ -49576,7 +49652,7 @@
    "post": {
     "operationId": "brandingReset",
     "summary": "Go back to the built-in branding",
-    "description": "Deletes every stored setting, so the defaults apply.",
+    "description": "Deletes every stored setting, so the defaults apply. With removePictures true, the uploaded logos and background pictures that no saved profile uses are deleted too.",
     "tags": [
      "branding"
     ],
@@ -49609,7 +49685,23 @@
     ],
     "x-permission": "branding.edit",
     "x-command": "neodesk branding reset",
-    "x-destructive": true
+    "x-destructive": true,
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "removePictures": {
+          "type": "boolean",
+          "description": "Also delete the uploaded pictures no saved profile uses"
+         }
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/settings/client-sessions": {
