@@ -265,6 +265,9 @@ func main() {
 // the exit status once every part has stopped: updater.ExitRestart after a
 // restart request, 0 otherwise.
 func serverMain(stop <-chan struct{}) (exitCode int) {
+	// Until the configuration names the log's format and level, lines are
+	// text with their time in UTC
+	logging.Setup("text", "info")
 	// The env file gets the settings a new release added, as after the
 	// installers' update, also when the console's Updates page installed it
 	if !printsOnly(os.Args[1:]) {
