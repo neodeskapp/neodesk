@@ -18,9 +18,10 @@ import (
 // Every turn starts by switching the server to custom branding, so what
 // the cases save is in effect (a save alone never changes the branding
 // mode), and ends with the branding reset, its profiles and fonts deleted
-// and the mode back at NeoDesk. Two things stay after the group: the uploaded pictures (no
-// route deletes one; they are in the instance's DATA_DIR/uploads) and the
-// profile "Contract two", which admin applies in its turn (the active
+// and the mode back at NeoDesk. Two things stay after the group: the
+// uploaded pictures of the turns before admin's (admin's turn ends with a
+// reset that deletes the ones no profile uses; they are in the instance's
+// DATA_DIR/uploads) and the profile "Contract two", which admin applies in its turn (the active
 // profile cannot be deleted, and nothing makes it inactive again). Font
 // uploads go to the instance's DATA_DIR/fonts and are deleted by the
 // cases after them.
@@ -255,7 +256,21 @@ func init() {
 			Name: "upload-background-too-large", Method: "POST", Path: wall, Roles: admin,
 			Multipart: []contract.Part{file("background", "over.jpg", "image/jpeg", bytes.Repeat([]byte("a"), 8<<20+1))},
 		},
+		// The library: the list says which pictures are in use; one that
+		// nothing uses can be deleted (#409). Newest first: the upload
+		// without a target, then the one applied to the sign-in page.
+		contract.Case{
+			Name: "backgrounds-after-uploads", Path: "/api/settings/branding/backgrounds", Roles: admin,
+			Capture: map[string]string{"unused": "data[0].name", "inuse": "data[1].name"},
+		},
+		contract.Case{Name: "background-delete-in-use", Method: "DELETE", Path: "/api/settings/branding/backgrounds/{inuse}", Roles: admin},
+		contract.Case{Name: "background-delete", Method: "DELETE", Path: "/api/settings/branding/backgrounds/{unused}", Roles: admin},
+		contract.Case{Name: "background-delete-again", Method: "DELETE", Path: "/api/settings/branding/backgrounds/{unused}", Roles: admin},
+		contract.Case{Name: "background-delete-no-such-name", Method: "DELETE", Path: "/api/settings/branding/backgrounds/elsewhere.png", Roles: admin},
 		contract.Case{Name: "reset-after-uploads", Method: "POST", Path: reset, Body: map[string]any{}, As: "admin", Roles: editors},
+		// Reset can also delete the uploaded pictures no saved profile uses
+		contract.Case{Name: "reset-with-pictures", Method: "POST", Path: reset, Body: map[string]any{"removePictures": true}, Roles: admin},
+		contract.Case{Name: "backgrounds-after-reset-with-pictures", Path: "/api/settings/branding/backgrounds", Roles: admin},
 
 		// Fonts
 		contract.Case{
