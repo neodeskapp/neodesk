@@ -895,6 +895,9 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 			apiSrv.LimitOutside()
 			log.Printf("[api] Callers outside this machine and API_ALLOW_FROM get the client API on port %d, as on the console's client API port", cfg.APIPort)
 		}
+		// The console starts after the API server and gives the device
+		// scopes fleet runs keep to: until then nothing scheduled runs
+		apiSrv.HoldFleetSchedules()
 		if err := apiSrv.Start(ctx); err != nil {
 			logging.Fatalf("Failed to start API server: %v", err)
 		}

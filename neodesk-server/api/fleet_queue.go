@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
@@ -56,6 +57,9 @@ type fleetState struct {
 	// lease reports whether this instance runs the scheduler for the
 	// installation (SetFleetLease); nil always does
 	lease func() bool
+	// scope gives the device scope a run keeps to (fleet_scope.go); nil
+	// for a server without a console
+	scope atomic.Pointer[fleetScopeState]
 
 	stop     chan struct{}
 	stopOnce sync.Once
@@ -187,8 +191,19 @@ func parseFleetTime(value string) (time.Time, error) {
 // commands for an offline device. nextRun is the schedule's next time.
 // targets are the devices a request resolved with what its caller sees;
 // nil resolves the task's text again, held to the task's organization.
+// Every run keeps to the device scope of the task's account
+// (fleetAccount): a device outside it gets a skipped run that says why,
+// and no command.
 func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, targets *fleetTargets) (queued int, skipped []string, err error) {
 	fleet := s.db.Fleet()
+	account := fleetAccount(task.CreatedBy, task.UpdatedBy)
+	allowed, reason, serr := s.fleetOutsideScope(account)
+	if serr != nil {
+		// Nothing runs; a schedule still moves on to its next time
+		task.NextRun = nextRun
+		_ = fleet.UpdateFleetTask(task)
+		return 0, nil, serr
+	}
 	if targets == nil {
 		var terr *fleetTargetError
 		if targets, terr = s.resolveFleetTargets(nil, task.Targets, fleetTargetOptions{org: task.OrgID}); terr != nil {
@@ -209,9 +224,18 @@ func (s *Server) runFleetTask(actor string, task *db.FleetTask, nextRun string, 
 		busy[r.DeviceID] = true
 	}
 	skipped = append(skipped, targets.Skipped...)
+	devices, outside := splitByScope(targets.Devices, allowed)
 	s.fleet.mu.Lock()
 	defer s.fleet.mu.Unlock()
-	for _, device := range targets.Devices {
+	for _, device := range outside {
+		skipped = append(skipped, device)
+		run := &db.FleetRun{TaskID: task.ID, Batch: batch, DeviceID: device, Attempt: 1, Status: db.FleetRunSkipped,
+			Output: "Not run: " + reason + ".", FinishedAt: time.Now().UTC().Format(time.RFC3339)}
+		if err := fleet.CreateFleetRun(run); err != nil {
+			return queued, skipped, err
+		}
+	}
+	for _, device := range devices {
 		if busy[device] {
 			skipped = append(skipped, device)
 			continue
@@ -683,9 +707,16 @@ func (s *Server) fleetTick(now time.Time) {
 			log.Printf("[fleet] scheduler: %v", r)
 		}
 	}()
-	s.runDueFleetTasks(now)
+	// Until the console gives the device scopes, nothing scheduled runs:
+	// due tasks stay due for the next round
+	waits := s.fleetSchedulesWait()
+	if !waits {
+		s.runDueFleetTasks(now)
+	}
 	s.sweepStaleFleetRuns()
-	s.runScheduledWorkflows(now)
+	if !waits {
+		s.runScheduledWorkflows(now)
+	}
 	if now.Sub(s.fleet.complianceAt) >= time.Hour {
 		s.fleet.complianceAt = now
 		s.scheduleFleetScans(now)
