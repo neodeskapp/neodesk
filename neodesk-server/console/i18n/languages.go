@@ -243,9 +243,13 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 		if reference {
 			missing = 0
 		}
+		var rtl any = writtenRTL(code, meta)
+		if h.nodeDirection {
+			rtl = or(false, "rtl")
+		}
 		languages = append(languages, obj(
 			"code", code, "name", or(code, "name"), "native", or(code, "native_name", "name"), "flag", or("", "flag"),
-			"rtl", or(false, "rtl"), "needs_review", or(false, "needs_review"), "is_reference", reference,
+			"rtl", rtl, "needs_review", or(false, "needs_review"), "is_reference", reference,
 			"total_keys", float64(len(keys.order)), "missing_keys", float64(missing), "extra_keys", float64(extra),
 			"empty_keys", float64(empty), "coverage", coverage, "error", nil))
 		if !h.nodeCoverage {

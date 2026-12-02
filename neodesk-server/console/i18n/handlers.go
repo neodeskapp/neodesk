@@ -84,6 +84,10 @@ type Handlers struct {
 	// answers leave out the untranslated texts. Only the tests that replay
 	// the recorded answers of the Node console set it.
 	nodeCoverage bool
+	// nodeDirection gives the translations page's list the direction the
+	// Node console gave it: only the file's "rtl", left to right without
+	// it. Only the tests set it, to replay the recorded answers.
+	nodeDirection bool
 
 	stringsMu sync.Mutex
 	cache     map[string]*stringsEntry
