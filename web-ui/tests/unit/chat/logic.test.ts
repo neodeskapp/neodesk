@@ -181,17 +181,18 @@ describe('words', () => {
 	});
 
 	test('the last line of a row', () => {
-		expect(lastLine({ text: 'hi', from_kind: 'user', from_name: 'Anna', at: 1 }, t)).toBe('Anna: hi');
-		expect(lastLine({ text: 'hi', from_kind: 'device', from_name: 'pc', at: 1 }, t)).toBe('hi');
-		expect(lastLine({ text: '', from_kind: 'device', from_name: 'pc', at: 1, deleted: true }, t)).toBe(
+		const AT = '2026-11-26T12:00:00.000Z';
+		expect(lastLine({ text: 'hi', from_kind: 'user', from_name: 'Anna', at: AT }, t)).toBe('Anna: hi');
+		expect(lastLine({ text: 'hi', from_kind: 'device', from_name: 'pc', at: AT }, t)).toBe('hi');
+		expect(lastLine({ text: '', from_kind: 'device', from_name: 'pc', at: AT, deleted: true }, t)).toBe(
 			'chat.message_deleted'
 		);
-		expect(lastLine({ text: '', from_kind: 'device', from_name: 'pc', at: 1, files: 2 }, t)).toBe(
+		expect(lastLine({ text: '', from_kind: 'device', from_name: 'pc', at: AT, files: 2 }, t)).toBe(
 			'chat.files_count count=2'
 		);
 		expect(
 			lastLine(
-				{ text: '', from_kind: 'system', from_name: '', at: 1, event: '{"event":"taken","by":"Ben"}' },
+				{ text: '', from_kind: 'system', from_name: '', at: AT, event: '{"event":"taken","by":"Ben"}' },
 				t
 			)
 		).toBe('chat.event_taken by=Ben');

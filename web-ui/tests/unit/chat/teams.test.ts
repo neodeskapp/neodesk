@@ -28,7 +28,9 @@ function item(
 		last_message_id: said ? '1' : '0',
 		last_message_at: said ? '2026-11-26T09:00:00.000Z' : null,
 		people,
-		last_message: said ? { text: said, from_kind: 'user', from_name: people[0]!.name, at: 1 } : null,
+		last_message: said
+			? { text: said, from_kind: 'user', from_name: people[0]!.name, at: '2026-11-26T09:00:00.000Z' }
+			: null,
 		unread: 0
 	};
 }
