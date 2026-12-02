@@ -837,6 +837,10 @@ func (pg *PostgresDB) Migrate() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		`ALTER TABLE peer_connection_sessions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT ''`,
+		// fleet tasks and workflows: who changed them last, whose device
+		// scope their runs keep to (#382)
+		`ALTER TABLE fleet_tasks ADD COLUMN IF NOT EXISTS updated_by TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE fleet_workflows ADD COLUMN IF NOT EXISTS updated_by TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE peer_metrics ALTER COLUMN cpu_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN memory_usage DROP NOT NULL`,
 		`ALTER TABLE peer_metrics ALTER COLUMN disk_usage DROP NOT NULL`,
