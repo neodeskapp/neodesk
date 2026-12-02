@@ -6423,6 +6423,8 @@
     "add_operator": "添加账号",
     "applied_by_both": "NeoDesk Desktop 和 NeoDesk Companion 会应用{settings}；NeoDesk Desktop 只有在已注册且控制台使用 HTTPS 时才会应用。",
     "applied_by_desktop": "只有 NeoDesk Desktop 会应用{settings}，且只有在已注册且控制台使用 HTTPS 时才会应用。",
+    "applied_by_both_plain": "NeoDesk Desktop 和 NeoDesk Companion 会应用{settings}。",
+    "applied_by_desktop_plain": "只有 NeoDesk Desktop 会应用{settings}。",
     "applied_by_companion": "只有 NeoDesk Companion 会应用{settings}。",
     "applied_by_none_rest": "这里的其他设置还没有任何应用会应用。",
     "allow_shell": "无桌面设备上的 Shell",

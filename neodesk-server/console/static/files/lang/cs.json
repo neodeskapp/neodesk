@@ -6082,6 +6082,8 @@
     "add_operator": "Přidat účet",
     "applied_by_both": "NeoDesk Desktop i NeoDesk Companion uplatňují {settings}, NeoDesk Desktop jen tehdy, když je zaregistrovaný a konzole běží na HTTPS.",
     "applied_by_desktop": "{settings} uplatňuje jen NeoDesk Desktop, a to jen tehdy, když je zaregistrovaný a konzole běží na HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop i NeoDesk Companion uplatňují {settings}.",
+    "applied_by_desktop_plain": "{settings} uplatňuje jen NeoDesk Desktop.",
     "applied_by_companion": "{settings} uplatňuje jen NeoDesk Companion.",
     "applied_by_none_rest": "Ostatní nastavení tady zatím žádná aplikace neuplatňuje.",
     "allow_shell": "Shell na zařízeních bez plochy",

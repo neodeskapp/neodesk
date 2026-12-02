@@ -6086,6 +6086,8 @@
     "add_operator": "Lägg till ett konto",
     "applied_by_both": "NeoDesk Desktop och NeoDesk Companion tillämpar {settings}, NeoDesk Desktop bara när den är registrerad och konsolen körs över HTTPS.",
     "applied_by_desktop": "Bara NeoDesk Desktop tillämpar {settings}, och bara när den är registrerad och konsolen körs över HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop och NeoDesk Companion tillämpar {settings}.",
+    "applied_by_desktop_plain": "Bara NeoDesk Desktop tillämpar {settings}.",
     "applied_by_companion": "Bara NeoDesk Companion tillämpar {settings}.",
     "applied_by_none_rest": "De andra inställningarna här tillämpas inte av någon app ännu.",
     "allow_shell": "Skal på enheter utan skrivbord",

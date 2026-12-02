@@ -6086,6 +6086,8 @@
     "add_operator": "खाता जोड़ें",
     "applied_by_both": "NeoDesk Desktop और NeoDesk Companion {settings} लागू करते हैं, NeoDesk Desktop सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
     "applied_by_desktop": "सिर्फ़ NeoDesk Desktop {settings} लागू करता है, और सिर्फ़ तब जब वह नामांकित हो और कंसोल HTTPS पर हो।",
+    "applied_by_both_plain": "NeoDesk Desktop और NeoDesk Companion {settings} लागू करते हैं।",
+    "applied_by_desktop_plain": "सिर्फ़ NeoDesk Desktop {settings} लागू करता है।",
     "applied_by_companion": "सिर्फ़ NeoDesk Companion {settings} लागू करता है।",
     "applied_by_none_rest": "यहाँ की बाकी सेटिंग्स अभी कोई ऐप लागू नहीं करता।",
     "allow_shell": "बिना डेस्कटॉप वाले डिवाइस पर शेल",

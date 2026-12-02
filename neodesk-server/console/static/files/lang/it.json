@@ -6080,6 +6080,8 @@
     "add_operator": "Aggiungi un account",
     "applied_by_both": "NeoDesk Desktop e NeoDesk Companion applicano {settings}, NeoDesk Desktop solo quando è registrato e la console usa HTTPS.",
     "applied_by_desktop": "Solo NeoDesk Desktop applica {settings}, e solo quando è registrato e la console usa HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop e NeoDesk Companion applicano {settings}.",
+    "applied_by_desktop_plain": "Solo NeoDesk Desktop applica {settings}.",
     "applied_by_companion": "Solo NeoDesk Companion applica {settings}.",
     "applied_by_none_rest": "Le altre impostazioni qui non sono ancora applicate da nessuna app.",
     "allow_shell": "Shell sui dispositivi senza desktop",

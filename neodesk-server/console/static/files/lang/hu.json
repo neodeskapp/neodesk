@@ -6086,6 +6086,8 @@
     "add_operator": "Fiók hozzáadása",
     "applied_by_both": "A NeoDesk Desktop és a NeoDesk Companion is alkalmazza ezt: {settings}. A NeoDesk Desktop csak akkor, ha regisztrálva van, és a konzol HTTPS-en fut.",
     "applied_by_desktop": "Csak a NeoDesk Desktop alkalmazza ezt: {settings}, és csak akkor, ha regisztrálva van, és a konzol HTTPS-en fut.",
+    "applied_by_both_plain": "A NeoDesk Desktop és a NeoDesk Companion is alkalmazza ezt: {settings}.",
+    "applied_by_desktop_plain": "Csak a NeoDesk Desktop alkalmazza ezt: {settings}.",
     "applied_by_companion": "Csak a NeoDesk Companion alkalmazza ezt: {settings}.",
     "applied_by_none_rest": "Az itteni többi beállítást még egyik alkalmazás sem alkalmazza.",
     "allow_shell": "Parancssor asztal nélküli eszközökön",

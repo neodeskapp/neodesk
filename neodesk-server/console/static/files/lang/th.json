@@ -6086,6 +6086,8 @@
     "add_operator": "เพิ่มบัญชี",
     "applied_by_both": "NeoDesk Desktop และ NeoDesk Companion นำ {settings} ไปใช้ NeoDesk Desktop จะใช้เฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
     "applied_by_desktop": "มีเพียง NeoDesk Desktop ที่นำ {settings} ไปใช้ และเฉพาะเมื่อลงทะเบียนแล้วและคอนโซลใช้ HTTPS",
+    "applied_by_both_plain": "NeoDesk Desktop และ NeoDesk Companion นำ {settings} ไปใช้",
+    "applied_by_desktop_plain": "มีเพียง NeoDesk Desktop ที่นำ {settings} ไปใช้",
     "applied_by_companion": "มีเพียง NeoDesk Companion ที่นำ {settings} ไปใช้",
     "applied_by_none_rest": "การตั้งค่าอื่นที่นี่ยังไม่มีแอปใดนำไปใช้",
     "allow_shell": "เชลล์บนอุปกรณ์ที่ไม่มีเดสก์ท็อป",

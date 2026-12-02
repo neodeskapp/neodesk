@@ -6080,6 +6080,8 @@
     "add_operator": "Konto hinzufügen",
     "applied_by_both": "NeoDesk Desktop und NeoDesk Companion wenden {settings} an, NeoDesk Desktop nur, wenn es registriert ist und die Konsole über HTTPS läuft.",
     "applied_by_desktop": "Nur NeoDesk Desktop wendet {settings} an, und nur, wenn es registriert ist und die Konsole über HTTPS läuft.",
+    "applied_by_both_plain": "NeoDesk Desktop und NeoDesk Companion wenden {settings} an.",
+    "applied_by_desktop_plain": "Nur NeoDesk Desktop wendet {settings} an.",
     "applied_by_companion": "Nur NeoDesk Companion wendet {settings} an.",
     "applied_by_none_rest": "Die anderen Einstellungen hier wendet noch keine App an.",
     "allow_shell": "Shell auf Geräten ohne Desktop",
