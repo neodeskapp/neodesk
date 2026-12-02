@@ -28,14 +28,17 @@
   The device reloads every 15 s while the panel shows (not in a hidden
   tab) and whenever devicePanel.revision changes. With it, the panel asks
   whether a maintenance window holds the device's alerts now; a banner
-  under the header then names the window and until when.
+  under the header then names the window and until when, with End now and
+  Extend when the account may (Manage devices and every device of the
+  window in its scope, as the answer says).
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { getDevice, type DeviceDetail } from '#lib/api/devices.ts';
 	import { heldDevices, type HeldDevice } from '#lib/api/maintenance.ts';
-	import { heldFor, heldText } from '#lib/maintenance/model.ts';
+	import { EXTEND_MINUTES, heldFor, heldText, lengthText } from '#lib/maintenance/model.ts';
 	import { link } from '#lib/nav.ts';
+	import { ICONS } from '#lib/util/display.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { openChat } from '#lib/chat/panel.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
@@ -43,6 +46,8 @@
 	import { closeDevice, devicePanel } from '#lib/state/devicePanel.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
+	import MenuButton from '#lib/ui/MenuButton.svelte';
+	import MenuItem from '#lib/ui/MenuItem.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import Platform from '#lib/ui/Platform.svelte';
 	import Sheet, { type SheetParts } from '#lib/ui/Sheet.svelte';
@@ -52,7 +57,13 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 	import { createForm, type Form } from '#lib/ui/form.svelte.ts';
-	import { connectInBrowser, editRemoteTarget, openTerminal } from './actions.svelte.ts';
+	import {
+		connectInBrowser,
+		editRemoteTarget,
+		endMaintenance,
+		extendMaintenance,
+		openTerminal
+	} from './actions.svelte.ts';
 	import { deviceName } from './model.ts';
 	import { saveEdit } from './panel-actions.svelte.ts';
 	import { PanelData } from './panel-data.svelte.ts';
@@ -356,6 +367,29 @@
 								>{t('maintenance.open_windows')}</a
 							>{/if}
 					</p>
+					{#if device && (held.can_end || held.can_extend)}
+						{@const h = held}
+						{@const d = device}
+						<div class="dp-maintenance-actions">
+							{#if h.can_end}<Button
+									size="sm"
+									icon={ICONS.stop}
+									class="dp-maintenance-end"
+									onclick={() => void endMaintenance(d, h)}>{t('maintenance.end_now')}…</Button
+								>{/if}
+							{#if h.can_extend}<MenuButton
+									kebab
+									class="dp-maintenance-menu"
+									label={t('maintenance.window_actions', { name: h.window_name })}
+								>
+									{#each EXTEND_MINUTES as m (m)}
+										<MenuItem icon={ICONS.add} onselect={() => void extendMaintenance(d, h, m)}
+											>{t('maintenance.extend_by', { length: lengthText(m) })}</MenuItem
+										>
+									{/each}
+								</MenuButton>{/if}
+						</div>
+					{/if}
 				</Notice>
 			{/if}
 		</div>
@@ -513,6 +547,13 @@
 	}
 	.dp-header :global(.dp-maintenance p) {
 		margin: 0;
+	}
+	.dp-maintenance-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
 	}
 
 	/* Tabs stay put; only the open tab scrolls */

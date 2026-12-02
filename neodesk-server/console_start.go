@@ -50,6 +50,9 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 		if !running {
 			apiSrv.NoDeviceChat()
 			apiSrv.NoOutsideHandler()
+			// Fleet schedules run without device scopes, as before the
+			// console (main holds them until here)
+			apiSrv.NoFleetScope()
 		}
 	}()
 	ccfg, err := consoleconfig.LoadEnv()
@@ -149,8 +152,13 @@ func startConsole(ctx context.Context, cfg *config.Config, database db.Database,
 	if mail := srv.Deps().Mail; mail != nil {
 		apiSrv.SetConsoleAddress(mail.PanelBaseURLFor)
 	}
+	// Fleet tasks and workflows run within the device scope of their
+	// account (#382); the scheduler waited for this
+	apiSrv.SetFleetScope(srv.FleetScope)
 	running = true
 	return func() {
+		// A stopped console gives no scopes: nothing scheduled runs
+		apiSrv.HoldFleetSchedules()
 		apiSrv.SetConsoleAddress(nil)
 		apiSrv.SetRelayEnded(nil)
 		apiSrv.SetDevicePasswordEvents(nil)
