@@ -36438,6 +36438,26 @@
           "with_policy": {
            "type": "integer",
            "description": "Devices with a rule that limits something"
+          },
+          "unreported": {
+           "type": "integer",
+           "description": "Devices with rules that have not reported on the rules they follow now"
+          },
+          "devices": {
+           "type": "object",
+           "description": "Per device with a report on the rules it follows now: the state of each kind that limits something",
+           "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string",
+             "enum": [
+              "compliant",
+              "partial",
+              "noncompliant",
+              "unsupported"
+             ]
+            }
+           }
           }
          },
          "required": [
@@ -79707,6 +79727,174 @@
     ]
    }
   },
+  "/devices/{id}/resources/report": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostDeviceResourcesReport",
+    "summary": "Keep a device's report on the resource rules it follows",
+    "description": "What the device says per kind about the rules it fetched: it follows the rule (compliant), follows part of it (partial), doesn't follow it (noncompliant), or can't on its system (unsupported). Replaces the device's last report. A device sends it through the console's POST /api/nd/resource-policy/report.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "updated_at": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "updated_at of the rules the device applied, as GET /api/devices/{id}/resources answered it. A report counts only while it matches the rules the device follows now."
+         },
+         "kinds": {
+          "type": "object",
+          "propertyNames": {
+           "enum": [
+            "usb",
+            "optical",
+            "monitors",
+            "disks",
+            "quotas"
+           ]
+          },
+          "additionalProperties": {
+           "type": "object",
+           "properties": {
+            "state": {
+             "type": "string",
+             "enum": [
+              "compliant",
+              "partial",
+              "noncompliant",
+              "unsupported"
+             ]
+            },
+            "detail": {
+             "type": "string",
+             "maxLength": 200,
+             "description": "The device's word on it, such as why it can't follow the rule"
+            }
+           },
+           "required": [
+            "state"
+           ]
+          },
+          "description": "Per kind of rule"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "device_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "success",
+          "device_id"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is no report, names an unknown kind or state, or a detail is too long",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
   "/enrollment/approve/{id}": {
    "servers": [
     {
@@ -87484,7 +87672,7 @@
    "get": {
     "operationId": "serverGetResourceCompliance",
     "summary": "Count the devices with resource rules",
-    "description": "Of the devices the caller sees, how many follow a rule that limits something, their own or the default's. A rule that allows everything limits nothing. Devices don't report yet whether they follow their rules, so compliant, non_compliant and compliance_rate are 0.",
+    "description": "Of the devices the caller sees, how many follow a rule that limits something, their own or the default's. A rule that allows everything limits nothing. Of those, compliant follow every such rule by their last report, non_compliant break one (in part, not at all, or it isn't supported on their system), and unreported have not reported on the rules they follow now.",
     "tags": [
      "server resource control"
     ],
@@ -87511,8 +87699,13 @@
           "non_compliant": {
            "type": "integer"
           },
+          "unreported": {
+           "type": "integer",
+           "description": "Devices with rules that have not reported on the rules they follow now"
+          },
           "compliance_rate": {
-           "type": "integer"
+           "type": "integer",
+           "description": "compliant in percent of with_policy"
           },
           "categories": {
            "type": "object",
@@ -87598,6 +87791,22 @@
              ]
             }
            }
+          },
+          "devices": {
+           "type": "object",
+           "description": "Per device with a report on the rules it follows now: the state of each kind that limits something",
+           "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string",
+             "enum": [
+              "compliant",
+              "partial",
+              "noncompliant",
+              "unsupported"
+             ]
+            }
+           }
           }
          },
          "required": [
@@ -87606,8 +87815,10 @@
           "no_policy",
           "compliant",
           "non_compliant",
+          "unreported",
           "compliance_rate",
-          "categories"
+          "categories",
+          "devices"
          ]
         }
        }

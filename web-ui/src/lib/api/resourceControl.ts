@@ -42,8 +42,12 @@ export const Compliance = v.looseObject({
 	non_compliant: v.optional(v.nullable(v.union([v.number(), v.string()]))),
 	noncompliant: v.optional(v.nullable(v.union([v.number(), v.string()]))),
 	no_policy: Count,
+	/** Devices with rules that have not reported on the rules they follow now */
+	unreported: v.optional(v.nullable(v.union([v.number(), v.string()]))),
 	/** { usb: { enforced, total } }; older builds sent [{ key, pct }] */
-	categories: v.optional(v.unknown())
+	categories: v.optional(v.unknown()),
+	/** Per device id: the reported state of each kind of rule that limits something */
+	devices: v.optional(v.unknown())
 });
 export type Compliance = v.InferOutput<typeof Compliance>;
 
