@@ -91,6 +91,7 @@ func importAllTables(ctx context.Context, db *store.DB, dump any, now func() tim
 	if err := keepHeldRecordings(ctx, db, live, jobs); err != nil {
 		return res, err
 	}
+	billingInMinorUnits(jobs)
 
 	if db.IsPostgres() {
 		if err := replacePostgresTables(ctx, db, jobs, now); err != nil {

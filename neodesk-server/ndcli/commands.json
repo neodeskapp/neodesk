@@ -1159,25 +1159,6 @@
    "permission": "billing.view"
   },
   {
-   "name": "billing currencies",
-   "summary": "List currencies and their rates.",
-   "route": "GET /api/panel/billing/currencies",
-   "permission": "billing.view"
-  },
-  {
-   "name": "billing currency-set",
-   "summary": "Change a currency.",
-   "route": "PUT /api/panel/billing/currencies/{code}",
-   "args": [
-    {
-     "name": "code",
-     "help": "The language code, like de"
-    }
-   ],
-   "permission": "billing.manage",
-   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing."
-  },
-  {
    "name": "billing mail-settings",
    "summary": "Show the mail settings of help requests.",
    "route": "GET /api/panel/commercialization/email-config",

@@ -667,7 +667,6 @@
     "tag_deleting": "Törlés…",
     "group_billing_no_packages": "Még nincs csomag.",
     "group_billing_new_section": "Új csomag",
-    "group_billing_currency_hint": "Hárombetűs kód, például EUR.",
     "group_billing_title": "{name} támogatási csomagja",
     "strategy_assign_filter": "Eszközök keresése",
     "strategy_assign_filter_hint": "Írja be egy azonosító vagy név részét. A bejelölt eszközök elrejtve is bejelölve maradnak.",
@@ -7955,7 +7954,6 @@
       "error_preview": "A havi előnézetet nem sikerült betölteni.",
       "error_settings": "Az értesítési beállításokat nem sikerült betölteni.",
       "name_required": "Adjon nevet a csomagnak.",
-      "rate_required": "Adjon meg 0 vagy nagyobb túllépési díjat.",
       "no_end": "Nincs záró dátum",
       "remove_assignment": "Hozzárendelés eltávolítása",
       "remove_assignment_title": "Eltávolítja a(z) {package} csomagot innen: {name}?",
@@ -8021,7 +8019,9 @@
       "preview_sheet_desc": "Mennyit használt a csomag egy hónapban a benne foglalt időből, és az ezen felül számlázott idő.",
       "save_failed": "Nem sikerült menteni. Próbálja újra.",
       "error_targets": "Nem sikerült betölteni az eszközcsoportokat: {error}",
-      "reports_description": "Munkamenetek, amelyek még munkajelentésre várnak, és hogy az egyes hozzárendelések mennyit használtak fel e hónapban a benne foglalt időből. A számlázás korai funkció, és még változhat."
+      "reports_description": "Munkamenetek, amelyek még munkajelentésre várnak, és hogy az egyes hozzárendelések mennyit használtak fel e hónapban a benne foglalt időből. A számlázás korai funkció, és még változhat.",
+      "currency_locked": "A pénznem nem módosítható, amíg a csomag hozzá van rendelve.",
+      "amount_invalid": "Adjon meg 0 vagy nagyobb összeget, például {example}."
     },
     "rules": {
       "applied": "Alkalmazott szabályok",
@@ -8068,7 +8068,9 @@
       "seconds": "Másodperc",
       "server": "Szerverszabály",
       "server_value": "Szerverszabály ({value})",
-      "title": "Számlázott idő"
+      "title": "Számlázott idő",
+      "default_currency": "Új csomagok pénzneme",
+      "default_currency_hint": "A pénznem, amellyel egy új csomag indul. A csomag hozzárendeléseit és munkameneteit a csomag pénznemében számlázzuk."
     }
   },
   "remote_dashboard": {

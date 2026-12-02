@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // ReportExportRow is a flattened work report for export.
@@ -21,9 +22,10 @@ type ReportExportRow struct {
 	Category   string
 	TicketRef  string
 	BilledMin  int
-	Amount     float64
-	Currency   string
-	CreatedAt  time.Time
+	// AmountMinor is the session's amount in minor units of Currency
+	AmountMinor int64
+	Currency    string
+	CreatedAt   time.Time
 }
 
 // SessionExportRow is a flattened billing session for export.
@@ -35,10 +37,11 @@ type SessionExportRow struct {
 	Status        string
 	BillingPhase  string
 	BilledMinutes int
-	AmountOverage float64
-	Currency      string
-	StartedAt     time.Time
-	EndedAt       *time.Time
+	// AmountOverageMinor is in minor units of Currency
+	AmountOverageMinor int64
+	Currency           string
+	StartedAt          time.Time
+	EndedAt            *time.Time
 }
 
 // csvText makes a text cell safe to open in a spreadsheet: a cell that
@@ -60,7 +63,7 @@ func WriteReportsCSV(rows []ReportExportRow) ([]byte, error) {
 		_ = w.Write([]string{
 			csvText(r.SessionID), csvText(r.DeviceID), csvText(r.OrgID), csvText(r.OperatorID),
 			csvText(r.Summary), csvText(r.Category), csvText(r.TicketRef),
-			strconv.Itoa(r.BilledMin), fmt.Sprintf("%.2f", r.Amount), csvText(r.Currency), r.CreatedAt.Format(time.RFC3339),
+			strconv.Itoa(r.BilledMin), money.Format(r.AmountMinor, r.Currency), csvText(r.Currency), r.CreatedAt.Format(time.RFC3339),
 		})
 	}
 	w.Flush()
@@ -79,7 +82,7 @@ func WriteSessionsCSV(rows []SessionExportRow) ([]byte, error) {
 		}
 		_ = w.Write([]string{
 			csvText(r.ID), csvText(r.OrgID), csvText(r.DeviceID), csvText(r.OperatorID), csvText(r.Status), csvText(r.BillingPhase),
-			strconv.Itoa(r.BilledMinutes), fmt.Sprintf("%.2f", r.AmountOverage), csvText(r.Currency),
+			strconv.Itoa(r.BilledMinutes), money.Format(r.AmountOverageMinor, r.Currency), csvText(r.Currency),
 			r.StartedAt.Format(time.RFC3339), ended,
 		})
 	}
@@ -96,7 +99,7 @@ func WriteReportsPDF(rows []ReportExportRow, title string) []byte {
 	for i, r := range rows {
 		lines = append(lines, fmt.Sprintf("#%d  Session: %s", i+1, r.SessionID))
 		lines = append(lines, fmt.Sprintf("Device: %s  Org: %s  Operator: %s", r.DeviceID, r.OrgID, r.OperatorID))
-		lines = append(lines, fmt.Sprintf("Time: %s  Billed: %d min  Amount: %.2f %s", r.CreatedAt.Format(time.RFC3339), r.BilledMin, r.Amount, r.Currency))
+		lines = append(lines, fmt.Sprintf("Time: %s  Billed: %d min  Amount: %s %s", r.CreatedAt.Format(time.RFC3339), r.BilledMin, money.Format(r.AmountMinor, r.Currency), r.Currency))
 		if r.Category != "" {
 			lines = append(lines, "Category: "+r.Category)
 		}
@@ -208,7 +211,7 @@ func BuildReportExportRows(reports []*db.BillingWorkReport, sessions map[string]
 			row.DeviceID = sess.DeviceID
 			row.OrgID = sess.OrgID
 			row.BilledMin = sess.BilledMinutes
-			row.Amount = sess.AmountIncluded + sess.AmountOverage
+			row.AmountMinor = sess.AmountIncludedMinor + sess.AmountOverageMinor
 			row.Currency = sess.Currency
 		}
 		out = append(out, row)

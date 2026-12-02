@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"reflect"
 	"slices"
@@ -62,7 +63,31 @@ func loadOracle(t *testing.T) []oracleCase {
 	if len(data.Cases) == 0 {
 		t.Fatal("no cases in testdata/rows.json.gz")
 	}
+	for _, c := range data.Cases {
+		for _, r := range c.Rows {
+			switch r.Table {
+			case "billing_sessions":
+				inMinorUnits(r.Row, "amount_included", "amount_overage")
+			case "billing_period_totals":
+				inMinorUnits(r.Row, "amount_overage")
+			}
+		}
+	}
 	return data.Cases
+}
+
+// inMinorUnits renames the EUR amounts of a row the Node seed wrote, as
+// floats, to the columns of integer cents that took their place.
+func inMinorUnits(row map[string]any, cols ...string) {
+	for _, col := range cols {
+		v, ok := row[col]
+		if !ok {
+			continue
+		}
+		delete(row, col)
+		f, _ := v.(float64)
+		row[col+"_minor"] = math.Round(f * 100)
+	}
 }
 
 // oracleContracts are the contracts the recording gave the billing part.
@@ -84,7 +109,7 @@ func oracleBilling() (map[string]any, []contractTerms) {
 	for _, k := range oracleContracts {
 		orgIDs[k.org] = "org-" + k.org
 		made = append(made, contractTerms{Org: k.org, ID: k.id, Pkg: termsOf(map[string]any{
-			"id": k.pkg, "currency": "EUR", "included_minutes": k.included, "overage_rate": k.rate, "rounding_minutes": k.rounding,
+			"id": k.pkg, "currency": "EUR", "included_minutes": k.included, "overage_rate_minor": k.rate * 100, "rounding_minutes": k.rounding,
 		})})
 	}
 	return orgIDs, made
@@ -534,7 +559,7 @@ func builderRows(t *testing.T, d *demo) map[string]any {
 	for _, b := range rows {
 		add("billing_sessions", b.ID, b.OrgID, b.ContractID, b.Operator, b.Operator, b.DeviceID, b.DeviceName, b.RelayUUID,
 			"rustdesk", b.Status, b.Phase, b.StartedAt, b.EndedAt, b.RawSeconds, b.Billed, b.Included, b.Overage, 0.0,
-			b.Amount, b.Currency, b.CreatedAt, b.UpdatedAt)
+			float64(b.AmountMinor)/100, b.Currency, b.CreatedAt, b.UpdatedAt)
 	}
 	result := map[string]any{}
 	for table, rows := range out {

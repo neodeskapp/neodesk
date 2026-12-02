@@ -801,8 +801,6 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/billing/rules", s.requirePermission(auth.PermBillingView, s.handleGetBillingRules))
 	mux.HandleFunc("PUT /api/billing/rules", s.requirePermission(auth.PermBillingManage, s.handleSetBillingRules))
 	mux.HandleFunc("POST /api/billing/activity", s.rateLimitPublic(s.auditWriteLimiter, s.handleBillingActivity))
-	mux.HandleFunc("GET /api/billing/currencies", s.requirePermission(auth.PermBillingView, s.handleListBillingCurrencies))
-	mux.HandleFunc("PUT /api/billing/currencies/{code}", s.requirePermission(auth.PermBillingManage, s.handleUpsertBillingCurrency))
 
 	// Enrollment: the pending and history lists and the decisions ask enrollment.approve
 	mux.HandleFunc("GET /api/enrollment/pending", s.requirePermission(auth.PermEnrollmentApprove, s.handleListPendingDevices))

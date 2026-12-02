@@ -191,8 +191,8 @@ export const PendingBillingSession = v.looseObject({
 	device_id: v.optional(v.nullable(v.string())),
 	package_name: v.optional(v.nullable(v.string())),
 	billed_minutes: v.optional(v.nullable(v.number())),
-	amount_included: v.optional(v.nullable(v.number())),
-	amount_overage: v.optional(v.nullable(v.number())),
+	amount_included_minor: v.optional(v.nullable(v.number())),
+	amount_overage_minor: v.optional(v.nullable(v.number())),
 	currency: v.optional(v.nullable(v.string()))
 });
 export type PendingBillingSession = v.InferOutput<typeof PendingBillingSession>;

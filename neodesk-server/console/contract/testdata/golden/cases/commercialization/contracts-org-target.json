@@ -146,7 +146,7 @@
        "created_at": "<volatile>",
        "currency": "EUR",
        "current_period_ym": "<volatile>",
-       "hourly_rate": 0,
+       "hourly_rate_minor": 0,
        "id": "<volatile>",
        "org_id": "<volatile>",
        "org_name": "Demo Lab Collective",

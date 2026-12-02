@@ -17,6 +17,7 @@
 	import { onMount, tick } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { formatMinutes, formatMoney } from '#lib/serverarea/billing.ts';
 	import { showDetails, stepRows, type View } from '#lib/remote/states.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
@@ -331,7 +332,7 @@
 				{#if s.billing}
 					{@const b = s.billing}
 					{@const mins = b.session.billed_minutes ?? 0}
-					{@const amount = (b.session.amount_included ?? 0) + (b.session.amount_overage ?? 0)}
+					{@const amount = (b.session.amount_included_minor ?? 0) + (b.session.amount_overage_minor ?? 0)}
 					<div class="overlay-card-divider" aria-hidden="true"></div>
 					<form
 						class="overlay-card-billing"
@@ -347,7 +348,9 @@
 								: s.label}
 						</p>
 						<p class="billing-pane-hours">
-							{`${(mins / 60).toFixed(2)} h (${mins} min), ${amount.toFixed(2)} ${b.session.currency ?? ''}`.trim()}
+							{b.session.currency
+								? `${formatMinutes(mins)}, ${formatMoney(amount, b.session.currency)}`
+								: formatMinutes(mins)}
 						</p>
 						<label class="billing-pane-label" for="{uid}-summary"
 							>{tf('commercialization.report.summary', 'Work performed')}</label

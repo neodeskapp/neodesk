@@ -92,15 +92,14 @@
    "body": {
     "kind": "json",
     "json": {
-     "amount_overage": 0,
      "available_periods": [],
      "companies": [],
-     "currency": "EUR",
      "device_count": 0,
      "groups": null,
      "included_limit": 90,
      "included_minutes_used": 0,
      "overage_minutes": 0,
+     "overage_totals": [],
      "package": {
       "created_at": "<volatile>",
       "currency": "EUR",
@@ -108,7 +107,7 @@
       "id": "<volatile>",
       "included_minutes": 90,
       "name": "Contract test package",
-      "overage_rate": 12.345,
+      "overage_rate_minor": 1235,
       "rounding_minutes": 15,
       "updated_at": "<volatile>"
      },

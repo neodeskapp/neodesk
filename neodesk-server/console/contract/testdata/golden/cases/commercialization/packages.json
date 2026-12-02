@@ -132,7 +132,7 @@
        "id": "<volatile>",
        "included_minutes": 300,
        "name": "Demo Basic Support",
-       "overage_rate": 60,
+       "overage_rate_minor": 6000,
        "rounding_minutes": 15,
        "updated_at": "<volatile>"
       },
@@ -143,7 +143,7 @@
        "id": "<volatile>",
        "included_minutes": 1200,
        "name": "Demo Business Care",
-       "overage_rate": 48,
+       "overage_rate_minor": 4800,
        "rounding_minutes": 10,
        "updated_at": "<volatile>"
       },
@@ -154,7 +154,7 @@
        "id": "<volatile>",
        "included_minutes": 0,
        "name": "Demo Pay As You Go",
-       "overage_rate": 75,
+       "overage_rate_minor": 7500,
        "rounding_minutes": 5,
        "updated_at": "<volatile>"
       }

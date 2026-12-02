@@ -7,7 +7,7 @@
    "currency": "USD",
    "included_minutes": 120,
    "name": "Contract test package (renamed)",
-   "overage_rate": 0.1,
+   "overage_rate_minor": 10,
    "rounding_minutes": 30
   }
  },
@@ -87,7 +87,7 @@
      "id": "<volatile>",
      "included_minutes": 120,
      "name": "Contract test package (renamed)",
-     "overage_rate": 0.1,
+     "overage_rate_minor": 10,
      "rounding_minutes": 30,
      "updated_at": "0001-01-01T00:00:00Z"
     }

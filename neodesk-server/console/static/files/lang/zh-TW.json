@@ -665,7 +665,6 @@
     "tag_deleting": "正在刪除…",
     "group_billing_no_packages": "尚無方案。",
     "group_billing_new_section": "新方案",
-    "group_billing_currency_hint": "三個字母的代碼，例如 EUR。",
     "group_billing_title": "{name} 的支援方案",
     "strategy_assign_filter": "尋找裝置",
     "strategy_assign_filter_hint": "輸入 ID 或名稱的一部分。已勾選的裝置隱藏後仍維持勾選。",
@@ -7953,7 +7952,6 @@
       "error_preview": "無法載入月份預覽。",
       "error_settings": "無法載入通知設定。",
       "name_required": "請輸入方案名稱。",
-      "rate_required": "請輸入 0 以上的超額費率。",
       "no_end": "無結束日期",
       "remove_assignment": "移除指派",
       "remove_assignment_title": "要從 {name} 移除 {package} 嗎?",
@@ -8019,7 +8017,9 @@
       "preview_sheet_desc": "套件在某個月用掉多少包含時數，以及超出後計費的時數。",
       "save_failed": "無法儲存。請再試一次。",
       "error_targets": "無法載入裝置群組：{error}",
-      "reports_description": "仍在等待工作報告的工作階段，以及每項指派本月已使用的包含時數。計費是早期功能，可能還會變動。"
+      "reports_description": "仍在等待工作報告的工作階段，以及每項指派本月已使用的包含時數。計費是早期功能，可能還會變動。",
+      "currency_locked": "方案已指派時無法變更貨幣。",
+      "amount_invalid": "請輸入 0 以上的金額，例如 {example}。"
     },
     "rules": {
       "applied": "已套用的規則",
@@ -8066,7 +8066,9 @@
       "seconds": "秒",
       "server": "伺服器規則",
       "server_value": "伺服器規則（{value}）",
-      "title": "計費時數"
+      "title": "計費時數",
+      "default_currency": "新方案的貨幣",
+      "default_currency_hint": "新方案預設的貨幣。方案的指派與工作階段都以該方案的貨幣計費。"
     }
   },
   "remote_dashboard": {

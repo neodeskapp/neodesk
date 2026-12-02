@@ -4,9 +4,16 @@
   the package's minutes. The fields of whichever choice applies show.
 -->
 <script lang="ts">
-	import { assignPackageToGroup, createPackage, listPackages, type Package } from '#lib/api/billing.ts';
+	import {
+		assignPackageToGroup,
+		createPackage,
+		getBillingRules,
+		listPackages,
+		type Package
+	} from '#lib/api/billing.ts';
 	import type { DeviceGroup } from '#lib/api/devices.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { currencyOptions, DEFAULT_CURRENCY, moneyExample, parseMoney } from '#lib/serverarea/billing.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import States from '#lib/ui/States.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
@@ -37,10 +44,14 @@
 			description: '',
 			minutes: '600',
 			overage: '100',
-			currency: 'PLN'
+			currency: DEFAULT_CURRENCY
 		},
 		validate: (v) => ({
 			name: v.mode === 'new' && !v.name.trim() ? t('commercialization.packages.prompt_name') : undefined,
+			overage:
+				v.mode === 'new' && parseMoney(v.overage, v.currency) === null
+					? t('commercialization.ui.amount_invalid', { example: moneyExample(v.currency) })
+					: undefined,
 			packageId:
 				v.mode === 'existing' && !v.packageId ? t('commercialization.contracts.no_packages') : undefined
 		}),
@@ -51,8 +62,8 @@
 					name: v.name.trim(),
 					description: v.description.trim(),
 					included_minutes: parseInt(v.minutes, 10) || 600,
-					overage_rate: parseFloat(v.overage) || 0,
-					currency: (v.currency || 'PLN').trim().toUpperCase()
+					overage_rate_minor: parseMoney(v.overage, v.currency) ?? 0,
+					currency: v.currency
 				};
 				const key = JSON.stringify(input);
 				if (created?.input !== key) {
@@ -68,6 +79,18 @@
 			onclose();
 		}
 	});
+
+	// A new package starts in the server's currency while the form is untouched
+	$effect(() => {
+		getBillingRules().then(
+			(rules) => {
+				if (!form.dirty) form.values.currency = rules.default_currency || DEFAULT_CURRENCY;
+			},
+			() => {}
+		);
+	});
+
+	const currencies = currencyOptions();
 
 	$effect(() => {
 		listPackages().then(
@@ -145,32 +168,20 @@
 							/>
 						{/snippet}
 					</Field>
-					<Field label={t('commercialization.packages.overage_rate')}>
+					<Field label={t('commercialization.packages.overage_rate')} error={form.errors.overage}>
 						{#snippet children(f)}
 							<Input
 								{...f}
 								width="short"
-								type="number"
-								min={0}
-								step={0.01}
 								inputmode="decimal"
+								autocomplete="off"
 								bind:value={form.values.overage}
 							/>
 						{/snippet}
 					</Field>
-					<Field
-						label={t('commercialization.packages.currency')}
-						hint={tf('devices.group_billing_currency_hint', 'Three-letter code, for example EUR.')}
-					>
+					<Field label={t('commercialization.packages.currency')}>
 						{#snippet children(f)}
-							<Input
-								{...f}
-								width="short"
-								maxlength={8}
-								autocomplete="off"
-								spellcheck="false"
-								bind:value={form.values.currency}
-							/>
+							<Select {...f} width="medium" options={currencies} bind:value={form.values.currency} />
 						{/snippet}
 					</Field>
 				</FormSection>

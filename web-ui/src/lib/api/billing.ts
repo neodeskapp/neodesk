@@ -35,8 +35,10 @@ export interface PackageInput {
 	name: string;
 	description: string;
 	included_minutes: number;
-	overage_rate: number;
-	currency: string;
+	/** per hour, in minor units of currency */
+	overage_rate_minor: number;
+	/** ISO 4217; left out: the server's default currency */
+	currency?: string;
 }
 
 const IdText = v.pipe(v.union([v.string(), v.number()]), v.transform(String));
@@ -111,7 +113,8 @@ export const BillingPackage = v.looseObject({
 	description: Str,
 	included_minutes: Num,
 	rounding_minutes: Num,
-	overage_rate: Num,
+	/** per hour, in minor units of currency */
+	overage_rate_minor: Num,
 	currency: Str,
 	rules: v.optional(v.nullable(PackageRules), null)
 });
@@ -147,8 +150,8 @@ export const Preview = v.looseObject({
 	included_minutes_used: Num,
 	remaining_minutes: Num,
 	overage_minutes: Num,
-	amount_overage: Num,
-	currency: Str,
+	/** The month's overage amount, one entry per currency: never added across currencies */
+	overage_totals: v.optional(v.nullable(v.array(v.looseObject({ currency: Str, amount_minor: Num }))), []),
 	timezone: Str
 });
 export type Preview = v.InferOutput<typeof Preview>;
@@ -170,8 +173,10 @@ export const Contract = v.looseObject({
 	package_name: Str,
 	status: Str,
 	remaining_minutes: Num,
-	hourly_rate: Num,
-	overage_rate: Num,
+	/** per hour, in minor units of currency (the package's) */
+	hourly_rate_minor: Num,
+	/** null: the package's overage rate */
+	overage_rate_minor: Num,
 	currency: Str,
 	valid_from: Str,
 	valid_until: Str,
@@ -187,11 +192,10 @@ export interface ContractBody {
 	target_type?: string;
 	target_key?: string;
 	package_id?: string;
-	currency?: string;
 	status?: string;
 	remaining_minutes?: number;
-	hourly_rate?: number;
-	overage_rate?: number | null;
+	hourly_rate_minor?: number;
+	overage_rate_minor?: number | null;
 	valid_from?: string | null;
 	valid_until?: string | null;
 }
@@ -226,8 +230,9 @@ export const BillingSession = v.looseObject({
 	billed_minutes: Num,
 	included_minutes_used: Num,
 	overage_minutes: Num,
-	amount_included: Num,
-	amount_overage: Num,
+	/** minor units of currency */
+	amount_included_minor: Num,
+	amount_overage_minor: Num,
 	currency: Str,
 	clock_offset_ms_at_start: Num,
 	clock_synced_at_start: Bool
@@ -298,7 +303,9 @@ export async function sessionBreakdown(id: string, signal?: AbortSignal): Promis
 
 /** The server-wide billing rules (Billing settings) */
 export const BillingRules = v.object({
-	default_rounding_minutes: v.optional(v.number(), 10),
+	default_rounding_minutes: v.optional(v.number(), 1),
+	/** ISO 4217 code a new package takes when it names none */
+	default_currency: v.optional(v.string(), 'EUR'),
 	require_work_report: v.optional(v.boolean(), false),
 	free_seconds: v.optional(v.number(), 0),
 	minimum_minutes: v.optional(v.number(), 0),

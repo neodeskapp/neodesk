@@ -129,7 +129,12 @@ describe('billing answers', () => {
 
 	test('an assignment without dates or its own overage rate', () => {
 		const c = v.parse(Contract, { id: 'c1', status: 'active', remaining_minutes: 940 });
-		expect(c).toMatchObject({ valid_from: '', valid_until: '', overage_rate: null, remaining_minutes: 940 });
+		expect(c).toMatchObject({
+			valid_from: '',
+			valid_until: '',
+			overage_rate_minor: null,
+			remaining_minutes: 940
+		});
 	});
 
 	test('organizations under any of the names the server uses', async () => {

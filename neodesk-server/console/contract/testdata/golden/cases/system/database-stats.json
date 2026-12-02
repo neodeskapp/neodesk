@@ -226,10 +226,6 @@
       },
       {
        "count": 0,
-       "name": "billing_currencies"
-      },
-      {
-       "count": 0,
        "name": "billing_packages"
       },
       {

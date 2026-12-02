@@ -14,8 +14,11 @@
 		contractPatch,
 		contractValues,
 		datesInOrder,
+		DEFAULT_CURRENCY,
 		formatMinutes,
+		moneyExample,
 		newContractBody,
+		rateValid,
 		type AssignValues
 	} from '#lib/serverarea/billing.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -55,9 +58,13 @@
 		),
 		validate: (v) => {
 			const missing = t('commercialization.assign.missing_fields');
+			const cur = currencyOf(v.packageId);
+			const badRate = t('commercialization.ui.amount_invalid', { example: moneyExample(cur) });
 			return {
 				targetKey: !contract && !v.targetKey ? missing : undefined,
 				packageId: !contract && !v.packageId ? missing : undefined,
+				hourlyRate: rateValid(v.hourlyRate, cur) ? undefined : badRate,
+				overageRate: rateValid(v.overageRate, cur) ? undefined : badRate,
 				validUntil: datesInOrder(v.validFrom, v.validUntil)
 					? undefined
 					: t('commercialization.ui.dates_order')
@@ -65,7 +72,8 @@
 		},
 		submit: async (v) => {
 			try {
-				if (contract) await updateContract(contract.id, contractPatch(v, contractValues(contract)));
+				if (contract)
+					await updateContract(contract.id, contractPatch(v, contractValues(contract), contract.currency));
 				else
 					await createContract(
 						newContractBody(
@@ -109,6 +117,12 @@
 			? [{ value: contract.package_id, label: contract.package_name || contract.package_id }]
 			: packages.map((p) => ({ value: p.id, label: `${p.name} (${formatMinutes(p.included_minutes)})` }))
 	);
+	/** An assignment bills in its package's currency */
+	function currencyOf(packageId: string): string {
+		return (contract?.currency || packages.find((p) => p.id === packageId)?.currency) ?? DEFAULT_CURRENCY;
+	}
+	const currency = $derived(currencyOf(form.values.packageId));
+
 	const targetLabel = $derived(
 		contract
 			? tf(`commercialization.targets.${contract.target_type}`, contract.target_type)
@@ -172,24 +186,31 @@
 				{/snippet}
 			</Field>
 			<Field
-				label={t('commercialization.contracts.hourly_rate')}
+				label={`${t('commercialization.contracts.hourly_rate')} (${currency})`}
 				hint={t('commercialization.ui.hourly_rate_hint')}
-			>
-				{#snippet children(f)}
-					<Input {...f} width="short" type="number" min={0} step={0.01} bind:value={form.values.hourlyRate} />
-				{/snippet}
-			</Field>
-			<Field
-				label={t('commercialization.contracts.custom_overage')}
-				hint={t('commercialization.ui.overage_override_hint')}
+				error={form.errors.hourlyRate}
 			>
 				{#snippet children(f)}
 					<Input
 						{...f}
 						width="short"
-						type="number"
-						min={0}
-						step={0.01}
+						inputmode="decimal"
+						autocomplete="off"
+						bind:value={form.values.hourlyRate}
+					/>
+				{/snippet}
+			</Field>
+			<Field
+				label={`${t('commercialization.contracts.custom_overage')} (${currency})`}
+				hint={t('commercialization.ui.overage_override_hint')}
+				error={form.errors.overageRate}
+			>
+				{#snippet children(f)}
+					<Input
+						{...f}
+						width="short"
+						inputmode="decimal"
+						autocomplete="off"
 						bind:value={form.values.overageRate}
 					/>
 				{/snippet}

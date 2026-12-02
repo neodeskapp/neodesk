@@ -667,7 +667,6 @@
     "tag_deleting": "Poistetaan…",
     "group_billing_no_packages": "Paketteja ei vielä ole.",
     "group_billing_new_section": "Uusi paketti",
-    "group_billing_currency_hint": "Kolmikirjaiminen koodi, esimerkiksi EUR.",
     "group_billing_title": "Tukipaketti: {name}",
     "strategy_assign_filter": "Etsi laitteita",
     "strategy_assign_filter_hint": "Kirjoita osa tunnuksesta tai nimestä. Valitut laitteet pysyvät valittuina, vaikka ne piilotetaan.",
@@ -7955,7 +7954,6 @@
       "error_preview": "Kuukauden esikatselua ei voitu ladata.",
       "error_settings": "Ilmoitusasetuksia ei voitu ladata.",
       "name_required": "Anna paketille nimi.",
-      "rate_required": "Anna ylitystuntihinta, joka on 0 tai enemmän.",
       "no_end": "Ei päättymispäivää",
       "remove_assignment": "Poista määritys",
       "remove_assignment_title": "Poistetaanko {package} ryhmältä {name}?",
@@ -8021,7 +8019,9 @@
       "preview_sheet_desc": "Kuinka paljon sisältyvästä ajasta paketti käytti kuukaudessa ja sen yli laskutettu aika.",
       "save_failed": "Tallennus epäonnistui. Yritä uudelleen.",
       "error_targets": "Laiteryhmiä ei voitu ladata: {error}",
-      "reports_description": "Istunnot, jotka odottavat vielä työraporttia, ja kuinka paljon kunkin sopimuksen sisältämästä ajasta on käytetty tässä kuussa. Laskutus on varhainen ominaisuus ja voi vielä muuttua."
+      "reports_description": "Istunnot, jotka odottavat vielä työraporttia, ja kuinka paljon kunkin sopimuksen sisältämästä ajasta on käytetty tässä kuussa. Laskutus on varhainen ominaisuus ja voi vielä muuttua.",
+      "currency_locked": "Valuuttaa ei voi muuttaa, kun paketti on määritetty.",
+      "amount_invalid": "Anna summa, joka on 0 tai enemmän, esimerkiksi {example}."
     },
     "rules": {
       "applied": "Käytetyt säännöt",
@@ -8068,7 +8068,9 @@
       "seconds": "Sekunnit",
       "server": "Palvelimen sääntö",
       "server_value": "Palvelimen sääntö ({value})",
-      "title": "Laskutettu aika"
+      "title": "Laskutettu aika",
+      "default_currency": "Uusien pakettien valuutta",
+      "default_currency_hint": "Valuutta, jolla uusi paketti alkaa. Paketin määritykset ja istunnot laskutetaan sen valuutassa."
     }
   },
   "remote_dashboard": {

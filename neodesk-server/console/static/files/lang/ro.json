@@ -669,7 +669,6 @@
     "tag_deleting": "Se șterge…",
     "group_billing_no_packages": "Nu există încă pachete.",
     "group_billing_new_section": "Pachet nou",
-    "group_billing_currency_hint": "Cod din trei litere, de exemplu EUR.",
     "group_billing_title": "Pachet de asistență pentru {name}",
     "strategy_assign_filter": "Găsiți dispozitive",
     "strategy_assign_filter_hint": "Tastați o parte dintr-un ID sau nume. Dispozitivele bifate rămân bifate când sunt ascunse.",
@@ -8003,7 +8002,6 @@
       "error_preview": "Previzualizarea lunii nu a putut fi încărcată.",
       "error_settings": "Setările de notificare nu au putut fi încărcate.",
       "name_required": "Introdu un nume pentru pachet.",
-      "rate_required": "Introdu un tarif de depășire de 0 sau mai mult.",
       "no_end": "Fără dată de sfârșit",
       "remove_assignment": "Elimină atribuirea",
       "remove_assignment_title": "Elimini {package} de la {name}?",
@@ -8069,7 +8067,9 @@
       "preview_sheet_desc": "Cât din timpul inclus a folosit pachetul într-o lună și timpul facturat peste el.",
       "save_failed": "Nu s-a putut salva. Încercați din nou.",
       "error_targets": "Nu s-au putut încărca grupurile de dispozitive: {error}",
-      "reports_description": "Sesiunile care încă așteaptă un raport de lucru și cât timp inclus a folosit fiecare atribuire luna aceasta. Facturarea este o funcție timpurie și se poate încă schimba."
+      "reports_description": "Sesiunile care încă așteaptă un raport de lucru și cât timp inclus a folosit fiecare atribuire luna aceasta. Facturarea este o funcție timpurie și se poate încă schimba.",
+      "currency_locked": "Moneda nu se poate schimba cât timp pachetul este atribuit.",
+      "amount_invalid": "Introdu o sumă de 0 sau mai mult, de exemplu {example}."
     },
     "rules": {
       "applied": "Reguli aplicate",
@@ -8116,7 +8116,9 @@
       "seconds": "Secunde",
       "server": "Regula serverului",
       "server_value": "Regula serverului ({value})",
-      "title": "Timp facturat"
+      "title": "Timp facturat",
+      "default_currency": "Moneda pachetelor noi",
+      "default_currency_hint": "Moneda cu care pornește un pachet nou. Atribuirile și sesiunile unui pachet se facturează în moneda lui."
     }
   },
   "remote_dashboard": {

@@ -10,9 +10,8 @@ import (
 )
 
 // Commercialization: the server's clock and its time sync, billing
-// packages, contracts, sessions, work reports and their exports,
-// currencies, the help request mail settings and the SMTP status of the
-// billing page. Most routes pass the call on to the API server.
+// packages, contracts, sessions, work reports and their exports, the
+// help request mail settings and the SMTP status of the billing page. Most routes pass the call on to the API server.
 //
 // Who gets through: the panel access guard keeps everyone without
 // billing.view out of /api/panel/billing (server_admin too, although the
@@ -30,8 +29,8 @@ import (
 //     own test of a cancelled change.
 //   - POST /api/panel/billing/timesync/check makes the server ask the
 //     public NTP servers: only roles that are turned away send it.
-//   - A currency or a work report cannot be deleted once saved: only
-//     requests the API server refuses are sent.
+//   - A work report cannot be deleted once saved: only requests the API
+//     server refuses are sent.
 //
 // Packages and contracts are created and deleted in each turn. The email
 // settings are put back to their defaults at the end of a turn. The SMTP
@@ -142,9 +141,18 @@ func init() {
 			Name: "package-create", Method: "POST", Path: "/api/panel/billing/packages",
 			Body: map[string]any{
 				"name": "  Contract test package ", "description": "Created by the contract cases", "included_minutes": 90,
-				"rounding_minutes": 15, "overage_rate": 12.345, "currency": "EUR",
+				"rounding_minutes": 15, "overage_rate_minor": 1235, "currency": "EUR",
 			},
 			Roles: writers, Capture: map[string]string{"package": "id"},
+		},
+		// Money is integer minor units of an ISO 4217 currency
+		contract.Case{
+			Name: "package-create-unknown-currency", Method: "POST", Path: "/api/panel/billing/packages",
+			Body: map[string]any{"name": "Unknown currency", "currency": "XYZ"}, Roles: admin,
+		},
+		contract.Case{
+			Name: "package-create-float-rate", Method: "POST", Path: "/api/panel/billing/packages",
+			Body: map[string]any{"name": "Float rate", "overage_rate": 12.5, "currency": "EUR"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "package-create-without-name", Method: "POST", Path: "/api/panel/billing/packages",
@@ -191,7 +199,7 @@ func init() {
 			Name: "package-update", Method: "PUT", Path: "/api/panel/billing/packages/{package}",
 			Body: map[string]any{
 				"name": "Contract test package (renamed)", "included_minutes": 120, "rounding_minutes": 30,
-				"overage_rate": 0.1, "currency": "USD",
+				"overage_rate_minor": 10, "currency": "USD",
 			},
 			Roles: writers,
 		},
@@ -227,8 +235,8 @@ func init() {
 		contract.Case{
 			Name: "contract-create", Method: "POST", Path: "/api/panel/billing/contracts",
 			Body: map[string]any{
-				"target_type": "device", "target_key": "900100010", "package_id": "{package}", "currency": "EUR",
-				"hourly_rate": 19.99, "overage_rate": 2.5,
+				"target_type": "device", "target_key": "900100010", "package_id": "{package}",
+				"hourly_rate_minor": 1999, "overage_rate_minor": 250,
 			},
 			Roles: writers, Capture: map[string]string{"contract": "id"},
 		},
@@ -251,10 +259,15 @@ func init() {
 		contract.Case{
 			Name: "contract-update", Method: "PUT", Path: "/api/panel/billing/contracts/{contract}",
 			Body: map[string]any{
-				"status": "suspended", "remaining_minutes": 30, "overage_rate": 1.5, "hourly_rate": 0.333,
-				"currency": "PLN", "valid_until": "2027-03-28T01:30:00Z",
+				"status": "suspended", "remaining_minutes": 30, "overage_rate_minor": 150, "hourly_rate_minor": 33,
+				"valid_until": "2027-03-28T01:30:00Z",
 			},
 			Roles: writers,
+		},
+		// A contract bills in its package's currency
+		contract.Case{
+			Name: "contract-update-currency", Method: "PUT", Path: "/api/panel/billing/contracts/{contract}",
+			Body: map[string]any{"currency": "JPY"}, Roles: admin,
 		},
 		contract.Case{
 			Name: "contract-update-unknown", Method: "PUT", Path: "/api/panel/billing/contracts/no-such-contract",
@@ -351,21 +364,6 @@ func init() {
 		contract.Case{
 			Name: "report-without-csrf-token", Method: "POST", Path: "/api/panel/billing/sessions/demo-bs-009/report",
 			Body: map[string]any{"summary": "Done"}, NoCSRF: true, Roles: admin,
-		},
-
-		// Currencies: only saves the API server refuses
-		contract.Case{Name: "currencies", Path: "/api/panel/billing/currencies"},
-		contract.Case{
-			Name: "currency-list-body", Method: "PUT", Path: "/api/panel/billing/currencies/xts",
-			RawBody: `[]`, ContentType: "application/json", Roles: writers,
-		},
-		contract.Case{
-			Name: "currency-bad-code", Method: "PUT", Path: "/api/panel/billing/currencies/a%2Fb",
-			Body: map[string]any{"code": "XTS"}, Roles: admin,
-		},
-		contract.Case{
-			Name: "currency-without-csrf-token", Method: "PUT", Path: "/api/panel/billing/currencies/xts",
-			Body: map[string]any{"name": "Test"}, NoCSRF: true, Roles: admin,
 		},
 
 		// Help request mail settings

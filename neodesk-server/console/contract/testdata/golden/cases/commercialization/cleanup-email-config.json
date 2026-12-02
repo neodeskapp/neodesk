@@ -3,12 +3,17 @@
  "request": {
   "method": "PUT",
   "path": "/api/panel/commercialization/email-config",
-  "body": {},
+  "body": {
+   "fallback_alert_email": true,
+   "help_requests_enabled": true,
+   "include_folder_in_subject": true,
+   "notify_assigned_operators": true
+  },
   "notes": [
    "sent as admin in every role's turn"
   ]
  },
- "recordings": 2,
+ "recordings": 3,
  "answers": [
   {
    "roles": [

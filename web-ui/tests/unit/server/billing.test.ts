@@ -14,7 +14,10 @@ import {
 	formatMonth,
 	mergeEnded,
 	minutesFromAmount,
+	moneyInput,
 	newContractBody,
+	parseMoney,
+	rateValid,
 	opensSettings,
 	roundingChoice,
 	roundingMinutes,
@@ -26,6 +29,8 @@ import {
 	VALIDITY_DAY
 } from '../../../src/lib/serverarea/billing.ts';
 import { formatDate } from '../../../src/lib/i18n/format.ts';
+import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
+import { CURRENCY_CODES, MINOR_DIGITS } from '../../../src/lib/serverarea/currencies.ts';
 
 const contract = (over: Partial<Contract> = {}): Contract => ({
 	id: 'c1',
@@ -36,13 +41,79 @@ const contract = (over: Partial<Contract> = {}): Contract => ({
 	package_name: 'Basic',
 	status: 'active',
 	remaining_minutes: 100,
-	hourly_rate: 0,
-	overage_rate: null,
+	hourly_rate_minor: 0,
+	overage_rate_minor: null,
 	currency: 'EUR',
 	valid_from: '',
 	valid_until: '',
 	current_period_ym: '2026-11',
 	...over
+});
+
+describe('money in minor units', () => {
+	afterEach(() => {
+		i18n.lang = 'en';
+	});
+	const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
+	test("amounts take the currency's minor digits from the ISO 4217 table", () => {
+		expect(MINOR_DIGITS.EUR).toBe(2);
+		expect(MINOR_DIGITS.JPY).toBe(0);
+		expect(MINOR_DIGITS.BHD).toBe(3);
+		expect(CURRENCY_CODES).toContain('PLN');
+		expect(CURRENCY_CODES).not.toContain('XAU');
+	});
+	test("formatMoney shows minor units in the reader's format", () => {
+		i18n.lang = 'en';
+		expect(formatMoney(123450, 'EUR')).toBe('€1,234.50');
+		expect(formatMoney(1235, 'JPY')).toBe('¥1,235');
+		expect(plain(formatMoney(1234, 'BHD'))).toBe('BHD 1.234');
+		expect(formatMoney(5, 'EUR')).toBe('€0.05');
+		expect(formatMoney(null, 'EUR')).toBe('€0.00');
+		i18n.lang = 'de';
+		expect(plain(formatMoney(123450, 'EUR'))).toBe('1.234,50 €');
+		expect(plain(formatMoney(1235, 'JPY'))).toBe('1.235 ¥');
+	});
+	test("a code Intl refuses shows the number with the table's digits", () => {
+		i18n.lang = 'en';
+		expect(formatMoney(150, 'NOT-A-CODE')).toBe('1.50 NOT-A-CODE');
+	});
+	test("parseMoney reads the reader's format into minor units", () => {
+		i18n.lang = 'en';
+		expect(parseMoney('1,234.50', 'EUR')).toBe(123450);
+		expect(parseMoney('12.5', 'EUR')).toBe(1250);
+		expect(parseMoney('12', 'EUR')).toBe(1200);
+		expect(parseMoney('0', 'EUR')).toBe(0);
+		expect(parseMoney('1235', 'JPY')).toBe(1235);
+		expect(parseMoney('1.234', 'BHD')).toBe(1234);
+		expect(parseMoney('0.1', 'BHD')).toBe(100);
+		// More decimals than the currency has, negative, not a number, empty
+		expect(parseMoney('12.5', 'JPY')).toBeNull();
+		expect(parseMoney('1.005', 'EUR')).toBeNull();
+		expect(parseMoney('-1', 'EUR')).toBeNull();
+		expect(parseMoney('12.', 'EUR')).toBeNull();
+		expect(parseMoney('abc', 'EUR')).toBeNull();
+		expect(parseMoney('1,23,4', 'EUR')).toBeNull();
+		expect(parseMoney('', 'EUR')).toBeNull();
+		// A comma that can't be grouping is the decimal sign
+		expect(parseMoney('12,50', 'EUR')).toBe(1250);
+		i18n.lang = 'de';
+		expect(parseMoney('1.234,50', 'EUR')).toBe(123450);
+		expect(parseMoney('12,5', 'EUR')).toBe(1250);
+		expect(parseMoney('12.50', 'EUR')).toBe(1250);
+		expect(parseMoney('1.250', 'JPY')).toBe(1250);
+		expect(parseMoney('12,505', 'EUR')).toBeNull();
+	});
+	test('moneyInput gives the field its text back', () => {
+		i18n.lang = 'en';
+		expect(moneyInput(123450, 'EUR')).toBe('1234.50');
+		expect(moneyInput(1235, 'JPY')).toBe('1235');
+		expect(moneyInput(null, 'EUR')).toBe('');
+		i18n.lang = 'de';
+		expect(moneyInput(123450, 'EUR')).toBe('1234,50');
+		expect(parseMoney(moneyInput(123450, 'EUR'), 'EUR')).toBe(123450);
+		expect(rateValid('', 'EUR')).toBe(true);
+		expect(rateValid('1,5', 'JPY')).toBe(false);
+	});
 });
 
 describe('billing URL', () => {
@@ -68,9 +139,7 @@ describe('values', () => {
 		expect(formatMinutes(0)).toMatch(/^0\s?m/);
 		expect(formatMinutes(null)).toMatch(/^0\s?m/);
 	});
-	test('money and months', () => {
-		expect(formatMoney(45, 'EUR', 'en-US')).toBe('€45.00');
-		expect(formatMoney(1, 'NOT-A-CODE', 'en-US')).toBe('1.00 NOT-A-CODE');
+	test('months', () => {
 		expect(formatMonth('2026-11', 'en-US')).toBe('November 2026');
 		expect(formatMonth('garbage', 'en-US')).toBe('garbage');
 		expect(thisMonth(new Date(2026, 0, 5))).toBe('2026-01');
@@ -93,7 +162,9 @@ describe('package sheet', () => {
 	test('rounding: a listed step or a custom one', () => {
 		expect(roundingChoice(15)).toEqual({ choice: '15', custom: '15' });
 		expect(roundingChoice(7)).toEqual({ choice: 'custom', custom: '7' });
-		expect(roundingChoice(null).choice).toBe('10');
+		expect(roundingChoice(null).choice).toBe('1');
+		expect(roundingChoice(1)).toEqual({ choice: '1', custom: '15' });
+		expect(roundingMinutes('', '')).toBe(1);
 		expect(roundingMinutes('custom', '7')).toBe(7);
 		expect(roundingMinutes('custom', '')).toBe(15);
 		expect(roundingMinutes('30', '7')).toBe(30);
@@ -123,8 +194,7 @@ describe('assignments', () => {
 		expect(newContractBody(values(), { currency: 'CHF' })).toEqual({
 			target_type: 'device_group',
 			target_key: 'g1',
-			package_id: 'p1',
-			currency: 'CHF'
+			package_id: 'p1'
 		});
 		expect(
 			newContractBody(
@@ -141,36 +211,47 @@ describe('assignments', () => {
 			target_type: 'device_group',
 			target_key: 'g1',
 			package_id: 'p1',
-			currency: 'EUR',
 			remaining_minutes: 30,
-			hourly_rate: 0,
-			overage_rate: 12.5,
+			hourly_rate_minor: 0,
+			overage_rate_minor: 1250,
 			valid_from: '2026-11-01T00:00:00Z',
 			valid_until: '2026-12-31T23:59:59Z'
 		});
 	});
 	test('an edit sends the numbers that changed and clears empty dates', () => {
 		const before = values({ remaining: '600', hourlyRate: '0', overageRate: '9' });
-		expect(contractPatch(values({ remaining: '5', hourlyRate: '0', overageRate: '9' }), before)).toEqual({
+		expect(
+			contractPatch(values({ remaining: '5', hourlyRate: '0', overageRate: '9' }), before, 'EUR')
+		).toEqual({
 			remaining_minutes: 5,
 			valid_from: null,
 			valid_until: null
 		});
 	});
 	test('an edit of the end date alone leaves the remaining minutes and rates the list loaded alone', () => {
-		const loaded = contractValues(contract({ remaining_minutes: 600, hourly_rate: 50, overage_rate: 9 }));
-		expect(contractPatch({ ...loaded, validUntil: '2026-12-31' }, loaded)).toEqual({
+		const loaded = contractValues(
+			contract({ remaining_minutes: 600, hourly_rate_minor: 5000, overage_rate_minor: 900 })
+		);
+		expect(contractPatch({ ...loaded, validUntil: '2026-12-31' }, loaded, 'EUR')).toEqual({
 			valid_from: null,
 			valid_until: '2026-12-31T23:59:59Z'
 		});
 		// A cleared overage rate is sent as null, so the package's rate applies again
-		expect(contractPatch({ ...loaded, overageRate: '' }, loaded)).toMatchObject({ overage_rate: null });
+		expect(contractPatch({ ...loaded, overageRate: '' }, loaded, 'EUR')).toMatchObject({
+			overage_rate_minor: null
+		});
+		// A changed rate is sent in minor units of the assignment's currency
+		expect(contractPatch({ ...loaded, hourlyRate: '1500' }, loaded, 'JPY')).toMatchObject({
+			hourly_rate_minor: 1500
+		});
 	});
 	test('an assignment as sheet values', () => {
-		expect(contractValues(contract({ valid_from: '2026-11-01T00:00:00Z', overage_rate: 9 }))).toMatchObject({
+		expect(
+			contractValues(contract({ valid_from: '2026-11-01T00:00:00Z', overage_rate_minor: 900 }))
+		).toMatchObject({
 			remaining: '100',
-			hourlyRate: '0',
-			overageRate: '9',
+			hourlyRate: '0.00',
+			overageRate: '9.00',
 			validFrom: '2026-11-01',
 			validUntil: ''
 		});

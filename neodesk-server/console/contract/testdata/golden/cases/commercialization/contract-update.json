@@ -4,15 +4,14 @@
   "method": "PUT",
   "path": "/api/panel/billing/contracts/{contract}",
   "body": {
-   "currency": "PLN",
-   "hourly_rate": 0.333,
-   "overage_rate": 1.5,
+   "hourly_rate_minor": 33,
+   "overage_rate_minor": 150,
    "remaining_minutes": 30,
    "status": "suspended",
    "valid_until": "2027-03-28T01:30:00Z"
   }
  },
- "recordings": 2,
+ "recordings": 3,
  "answers": [
   {
    "roles": [
@@ -75,31 +74,19 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "created_at",
-     "format": "9999-99-99A99:99:99A"
-    },
-    {
-     "path": "id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "package_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "updated_at",
-     "format": "9999-99-99A99:99:99A"
-    }
+    "created_at",
+    "id",
+    "package_id",
+    "updated_at"
    ],
    "body": {
     "kind": "json",
     "json": {
      "created_at": "<volatile>",
-     "currency": "PLN",
-     "hourly_rate": 0.333,
+     "currency": "USD",
+     "hourly_rate_minor": 33,
      "id": "<volatile>",
-     "overage_rate": 1.5,
+     "overage_rate_minor": 150,
      "package_id": "<volatile>",
      "package_name": "Contract test package (renamed)",
      "remaining_minutes": 30,
