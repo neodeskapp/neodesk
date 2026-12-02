@@ -118,8 +118,8 @@ func TestFleetRoutesNeedManageDevices(t *testing.T) {
 			t.Errorf("%s does not check the organization", pattern)
 		}
 	}
-	if n != 25 {
-		t.Errorf("%d fleet routes, want 25 (every path the console passes on, and the targets the console resolves)", n)
+	if n != 27 {
+		t.Errorf("%d fleet routes, want 27 (every path the console passes on, and the targets the console resolves)", n)
 	}
 
 	srv, _ := fleetServer(t)

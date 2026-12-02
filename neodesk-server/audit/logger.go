@@ -70,6 +70,8 @@ const (
 	ActionFleetTaskChanged     Action = "fleet_task_changed"
 	ActionFleetTaskDeleted     Action = "fleet_task_deleted"
 	ActionFleetTaskRetried     Action = "fleet_task_retried"
+	ActionFleetTaskStarted     Action = "fleet_task_started"
+	ActionFleetTaskCancelled   Action = "fleet_task_cancelled"
 	ActionFleetResourceChanged Action = "fleet_resource_changed"
 	ActionFleetScanRequested   Action = "fleet_scan_requested"
 	ActionFleetWorkflowRun     Action = "fleet_workflow_run"

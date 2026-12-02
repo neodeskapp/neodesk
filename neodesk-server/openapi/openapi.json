@@ -30674,6 +30674,192 @@
     "x-command": "neodesk fleet task-retry"
    }
   },
+  "/api/panel/fleet/tasks/{taskId}/run": {
+   "post": {
+    "operationId": "fleetTaskRun",
+    "summary": "Run a fleet task now",
+    "description": "Starts the task once now on the devices it names, outside its schedule. Its schedule stays as it is. A device that is a NeoDesk Companion is left out.",
+    "tags": [
+     "fleet"
+    ],
+    "parameters": [
+     {
+      "name": "taskId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "The task's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "queued": {
+           "type": "integer",
+           "description": "How many devices got the task"
+          },
+          "skipped": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Devices left out: NeoDesk Companion devices, and devices that have not finished an earlier run"
+          },
+          "status": {
+           "type": "string",
+           "description": "The task's state now"
+          }
+         },
+         "required": [
+          "success",
+          "queued",
+          "skipped",
+          "status"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such task, or the caller does not see it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FleetAreaError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The task is still running",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FleetAreaError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk fleet task-run"
+   }
+  },
+  "/api/panel/fleet/tasks/{taskId}/cancel": {
+   "post": {
+    "operationId": "fleetTaskCancel",
+    "summary": "Cancel the run of a fleet task",
+    "description": "Cancels the open runs of the task's last run: a device that has not started it skips it, and the answer of a device that has is not taken. The runs and the task show as cancelled.",
+    "tags": [
+     "fleet"
+    ],
+    "parameters": [
+     {
+      "name": "taskId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "The task's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "cancelled": {
+           "type": "integer",
+           "description": "How many devices' runs were cancelled"
+          },
+          "status": {
+           "type": "string",
+           "description": "The task's state now: cancelled"
+          }
+         },
+         "required": [
+          "success",
+          "cancelled",
+          "status"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such task, or the caller does not see it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FleetAreaError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The task is not running",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FleetAreaError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk fleet task-cancel"
+   }
+  },
   "/api/panel/fleet/workflows": {
    "get": {
     "operationId": "fleetWorkflows",
@@ -81194,6 +81380,226 @@
      },
      "404": {
       "description": "There is no such task, or the caller does not see it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "org.manage_devices",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/fleet/tasks/{taskId}/run": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostFleetTasksTaskIdRun",
+    "summary": "Run a fleet task now",
+    "description": "Starts the task once now on the devices it names, outside its schedule. Its schedule stays as it is. A device that is a NeoDesk Companion is left out.",
+    "tags": [
+     "server fleet"
+    ],
+    "parameters": [
+     {
+      "name": "taskId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "The task's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "queued": {
+           "type": "integer",
+           "description": "How many devices got the task"
+          },
+          "skipped": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Devices left out: NeoDesk Companion devices, and devices that have not finished an earlier run"
+          },
+          "status": {
+           "type": "string",
+           "description": "The task's state now"
+          }
+         },
+         "required": [
+          "success",
+          "queued",
+          "skipped",
+          "status"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "404": {
+      "description": "There is no such task, or the caller does not see it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The task is still running",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "org.manage_devices",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/fleet/tasks/{taskId}/cancel": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostFleetTasksTaskIdCancel",
+    "summary": "Cancel the run of a fleet task",
+    "description": "Cancels the open runs of the task's last run: a device that has not started it skips it, and the answer of a device that has is not taken. The runs and the task show as cancelled.",
+    "tags": [
+     "server fleet"
+    ],
+    "parameters": [
+     {
+      "name": "taskId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "The task's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "cancelled": {
+           "type": "integer",
+           "description": "How many devices' runs were cancelled"
+          },
+          "status": {
+           "type": "string",
+           "description": "The task's state now: cancelled"
+          }
+         },
+         "required": [
+          "success",
+          "cancelled",
+          "status"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "404": {
+      "description": "There is no such task, or the caller does not see it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The task is not running",
       "content": {
        "application/json": {
         "schema": {
