@@ -348,6 +348,10 @@
    "description": "Fleet management on the server API: resources of organizations, tasks that run on devices, workflows and compliance scans. The console's Fleet page passes its calls on to these routes."
   },
   {
+   "name": "server resource control",
+   "description": "What devices may use: USB storage, optical drives, monitors, disks and usage limits, per device and as the server's default. The console's Resource control page passes its calls on to these routes."
+  },
+  {
    "name": "server guest links",
    "description": "Guest links on the server API: making, listing and revoking them, and the routes the guest page asks with the link's token."
   },
@@ -35475,7 +35479,7 @@
    "get": {
     "operationId": "resourceControlCompliance",
     "summary": "Show how many devices follow the resource policy",
-    "description": "Asks the server API, which has no such route yet; the answer is then all zeros.",
+    "description": "Asks the server API (GET /api/org/default/resource-policy/compliance); when that fails, the answer is all zeros.",
     "tags": [
      "resource-control"
     ],
@@ -35582,6 +35586,10 @@
              ]
             }
            }
+          },
+          "with_policy": {
+           "type": "integer",
+           "description": "Devices with a rule that limits something"
           }
          },
          "required": [
@@ -35688,7 +35696,7 @@
    "get": {
     "operationId": "resourceControlDefault",
     "summary": "Show the default resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (GET /api/org/default/resource-policy) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35708,16 +35716,6 @@
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
-     },
-     "404": {
-      "description": "The server API has no such route (error not found)",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
-        }
-       }
-      }
      }
     },
     "x-permission": "server.config",
@@ -35726,7 +35724,7 @@
    "put": {
     "operationId": "resourceControlDefaultSet",
     "summary": "Set the default resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (PUT /api/org/default/resource-policy) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35752,21 +35750,21 @@
        }
       }
      },
+     "400": {
+      "description": "The body is no valid rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
      "401": {
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
-     },
-     "404": {
-      "description": "The server API has no such route (error not found)",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
-        }
-       }
-      }
      }
     },
     "security": [
@@ -35786,7 +35784,7 @@
    "get": {
     "operationId": "resourceControlPolicy",
     "summary": "Show a device's resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (GET /api/devices/{id}/resources) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35829,11 +35827,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35847,7 +35845,7 @@
    "post": {
     "operationId": "resourceControlDisksSet",
     "summary": "Set a device's policy for disks",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/disks) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35885,11 +35883,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35901,11 +35899,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35928,7 +35926,7 @@
    "post": {
     "operationId": "resourceControlMonitorsSet",
     "summary": "Set a device's policy for monitors",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/monitors) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35966,11 +35964,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35982,11 +35980,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36009,7 +36007,7 @@
    "post": {
     "operationId": "resourceControlOpticalSet",
     "summary": "Set a device's policy for optical drives",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/optical) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36047,11 +36045,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36063,11 +36061,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36090,7 +36088,7 @@
    "post": {
     "operationId": "resourceControlQuotasSet",
     "summary": "Set a device's policy for disk quotas",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/quotas) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36128,11 +36126,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36144,11 +36142,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36171,7 +36169,7 @@
    "post": {
     "operationId": "resourceControlUsbSet",
     "summary": "Set a device's policy for USB devices",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/usb) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36209,11 +36207,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36225,11 +36223,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -76973,6 +76971,279 @@
     ]
    }
   },
+  "/devices/{id}/resources": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetDeviceResources",
+    "summary": "Show the resource rules a device follows",
+    "description": "The device's own rule of each kind, else the default's. A device fetches the same through the console's GET /api/nd/resource-policy.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "device_id": {
+           "type": "string"
+          },
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "description": "null when neither the device nor the default has a rule"
+          },
+          "sources": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string",
+            "enum": [
+             "device",
+             "default"
+            ]
+           },
+           "description": "Per kind, whose rule it is"
+          },
+          "updated_at": {
+           "type": "string",
+           "description": "When the latest of these rules was saved, RFC 3339; \"\" without rules"
+          }
+         },
+         "required": [
+          "device_id",
+          "policy",
+          "sources",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/devices/{id}/resources/{kind}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostDeviceResourcesKind",
+    "summary": "Set a device's resource rule of one kind",
+    "description": "Replaces the device's rule of that kind. The body has the fields of the kind in ResourceRules.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "usb",
+        "optical",
+        "monitors",
+        "disks",
+        "quotas"
+       ]
+      },
+      "description": "The kind of rule"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The rule: one of the objects of ResourceRules"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "device_id": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string"
+          },
+          "rule": {
+           "type": "object",
+           "description": "The rule as stored, with every field"
+          }
+         },
+         "required": [
+          "success",
+          "device_id",
+          "kind",
+          "rule"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is no JSON object, names a field the kind doesn't have, or a value is not valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device or kind of rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
   "/enrollment/approve/{id}": {
    "servers": [
     {
@@ -84333,6 +84604,340 @@
      }
     },
     "x-permission": "org.create",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/org/default/resource-policy": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetDefaultResourcePolicy",
+    "summary": "Show the default resource rules",
+    "description": "The rules a device follows for each kind it has no rule of its own for.",
+    "tags": [
+     "server resource control"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "description": "null when there is no default rule"
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "policy",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   },
+   "put": {
+    "operationId": "serverPutDefaultResourcePolicy",
+    "summary": "Set the default resource rules",
+    "description": "Replaces the whole default: a kind left out or null has no default rule afterwards.",
+    "tags": [
+     "server resource control"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResourceRules"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "success",
+          "policy",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is no JSON object, names an unknown kind, or a rule is not valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "413": {
+      "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/org/default/resource-policy/compliance": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetResourceCompliance",
+    "summary": "Count the devices with resource rules",
+    "description": "Of the devices the caller sees, how many follow a rule that limits something, their own or the default's. A rule that allows everything limits nothing. Devices don't report yet whether they follow their rules, so compliant, non_compliant and compliance_rate are 0.",
+    "tags": [
+     "server resource control"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total_devices": {
+           "type": "integer"
+          },
+          "with_policy": {
+           "type": "integer"
+          },
+          "no_policy": {
+           "type": "integer"
+          },
+          "compliant": {
+           "type": "integer"
+          },
+          "non_compliant": {
+           "type": "integer"
+          },
+          "compliance_rate": {
+           "type": "integer"
+          },
+          "categories": {
+           "type": "object",
+           "properties": {
+            "usb": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "optical": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "monitors": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "disks": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "quotas": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            }
+           }
+          }
+         },
+         "required": [
+          "total_devices",
+          "with_policy",
+          "no_policy",
+          "compliant",
+          "non_compliant",
+          "compliance_rate",
+          "categories"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
     "security": [
      {
       "serverApiKey": []
@@ -112945,6 +113550,147 @@
      "rows",
      "plan_id"
     ]
+   },
+   "ResourceRules": {
+    "type": "object",
+    "properties": {
+     "usb": {
+      "type": "object",
+      "properties": {
+       "storage_policy": {
+        "type": "string",
+        "enum": [
+         "allowed",
+         "blocked",
+         "whitelist"
+        ],
+        "description": "allowed when not given"
+       },
+       "whitelist": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "USB devices as vendor and product ID (0781:5583) that whitelist lets in; at most 256"
+       },
+       "audit_log": {
+        "type": "boolean",
+        "description": "true when not given"
+       }
+      },
+      "description": "USB storage"
+     },
+     "optical": {
+      "type": "object",
+      "properties": {
+       "policy": {
+        "type": "string",
+        "enum": [
+         "allowed",
+         "blocked"
+        ],
+        "description": "allowed when not given"
+       },
+       "audit_log": {
+        "type": "boolean",
+        "description": "true when not given"
+       }
+      },
+      "description": "CD, DVD and Blu-ray drives"
+     },
+     "monitors": {
+      "type": "object",
+      "properties": {
+       "max_count": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16,
+        "description": "0 is no limit"
+       },
+       "resolution": {
+        "type": "string",
+        "enum": [
+         "any",
+         "1920x1080",
+         "2560x1440",
+         "3840x2160"
+        ],
+        "description": "any when not given"
+       },
+       "brightness": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent; 0 and 100 are no limit"
+       },
+       "power_schedule": {
+        "type": "string",
+        "description": "\"\" or off:HH:MM-HH:MM"
+       }
+      },
+      "description": "The screens of the device"
+     },
+     "disks": {
+      "type": "object",
+      "properties": {
+       "readonly": {
+        "type": "boolean"
+       },
+       "encryption_required": {
+        "type": "boolean"
+       },
+       "smart_monitoring": {
+        "type": "boolean"
+       },
+       "hidden_partitions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Drive letters or mount points; at most 256"
+       }
+      },
+      "description": "Disks and partitions"
+     },
+     "quotas": {
+      "type": "object",
+      "properties": {
+       "cpu_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent per user; 0 and 100 are no limit"
+       },
+       "ram_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent per user; 0 and 100 are no limit"
+       },
+       "bandwidth_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000,
+        "description": "Mbit/s; 0 is no limit"
+       },
+       "disk_quota": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1048576,
+        "description": "GB per user; 0 is no limit"
+       },
+       "process_whitelist": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Programs a user may run; at most 256"
+       }
+      },
+      "description": "Usage limits per user"
+     }
+    },
+    "description": "Rules per kind. A rule names only its kind's fields; a field left out takes the value that allows everything. The server answers each rule with every field."
    }
   },
   "responses": {

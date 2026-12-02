@@ -199,6 +199,7 @@ var nameRefs = []nameRef{
 	{"org_peer_credentials", "updated_by"},
 	{"device_signin", "updated_by"},
 	{"headless_devices", "updated_by"},
+	{"resource_policies", "updated_by"},
 	{"remote_targets", "created_by"},
 	{"device_passwords", "set_by"},
 	{"device_password_policies", "updated_by"},
