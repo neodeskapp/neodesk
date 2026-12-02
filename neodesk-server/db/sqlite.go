@@ -754,6 +754,7 @@ func (s *SQLiteDB) migrateSchema() error {
 	}
 	statements = append(statements, fleetSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
 	statements = append(statements, sqliteSitesSchema...)
+	statements = append(statements, sqliteSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("INTEGER")...)
 
 	for _, stmt := range statements {
@@ -2574,6 +2575,13 @@ func (s *SQLiteDB) DeleteUser(id int64) error {
 	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = ?`, `DELETE FROM passkey_user_handles WHERE user_id = ?`} {
 		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
 			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
+	// Its shared address books: no rule on any, and the books it owned
+	// without owner (server-level accounts manage them)
+	for _, q := range []string{`DELETE FROM shared_address_book_members WHERE user_id = ?`, `UPDATE shared_address_books SET owner_id = 0 WHERE owner_id = ?`} {
+		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
 	_, err := s.db.Exec(`DELETE FROM users WHERE id=?`, id)

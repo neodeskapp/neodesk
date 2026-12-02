@@ -920,7 +920,8 @@
     "device_password_org_title": "Gerätepasswörter",
     "device_password_org_desc": "Wie der Server die dauerhaften Passwörter der Computer dieser Organisation pflegt. Die eigene Richtlinie eines Ordners oder Computers hat Vorrang.",
     "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)",
-    "os_details": "Vollständige Systemangaben"
+    "os_details": "Vollständige Systemangaben",
+    "group_name_used_by_folder": "Ein Ordner hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten."
   },
   "keys": {
     "title": "Dashboard",
@@ -3907,7 +3908,8 @@
     "all_devices": "Alle Geräte",
     "drag_hint": "Zieh Geräte in Ordner, um sie zu organisieren",
     "move_to": "Verschieben nach",
-    "toggle_sidebar": "Seitenleiste umschalten"
+    "toggle_sidebar": "Seitenleiste umschalten",
+    "name_used_by_group": "Eine Gerätegruppe hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten."
   },
   "errors": {
     "forbidden_title": "Du hast keinen Zugriff auf diese Seite",

@@ -926,7 +926,8 @@
     "device_password_org_title": "Laitteiden salasanat",
     "device_password_org_desc": "Miten palvelin ylläpitää tämän organisaation tietokoneiden pysyviä salasanoja. Kansion tai tietokoneen oma käytäntö menee tämän edelle.",
     "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)",
-    "os_details": "Käyttöjärjestelmän kaikki tiedot"
+    "os_details": "Käyttöjärjestelmän kaikki tiedot",
+    "group_name_used_by_folder": "Kansiolla on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan."
   },
   "keys": {
     "title": "Palvelimen avaimet",
@@ -3913,7 +3914,8 @@
     "all_devices": "Kaikki laitteet",
     "drag_hint": "Järjestä ne vetämällä laitteet kansioihin",
     "move_to": "Siirrä kohteeseen",
-    "toggle_sidebar": "Vaihda sivupalkki"
+    "toggle_sidebar": "Vaihda sivupalkki",
+    "name_used_by_group": "Laiteryhmällä on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan."
   },
   "errors": {
     "forbidden_title": "Sinulla ei ole pääsyä tälle sivulle",

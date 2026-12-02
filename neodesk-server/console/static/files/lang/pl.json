@@ -920,7 +920,8 @@
     "device_password_org_title": "Hasła urządzeń",
     "device_password_org_desc": "Jak serwer utrzymuje stałe hasła komputerów tej organizacji. Własna zasada folderu lub komputera ma pierwszeństwo.",
     "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
-    "os_details": "Pełne dane systemu"
+    "os_details": "Pełne dane systemu",
+    "group_name_used_by_folder": "Folder o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić."
   },
   "keys": {
     "title": "Klucze serwera",
@@ -3924,7 +3925,8 @@
     "all_devices": "Wszystkie urządzenia",
     "drag_hint": "Przeciągnij urządzenia do folderów, aby je zorganizować",
     "move_to": "Przenieś do",
-    "toggle_sidebar": "Zwiń/rozwiń panel"
+    "toggle_sidebar": "Zwiń/rozwiń panel",
+    "name_used_by_group": "Grupa urządzeń o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić."
   },
   "errors": {
     "forbidden_title": "Nie masz dostępu do tej strony",

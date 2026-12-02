@@ -920,7 +920,8 @@
     "device_password_org_title": "Hesla zařízení",
     "device_password_org_desc": "Jak server spravuje trvalá hesla počítačů této organizace. Vlastní zásada složky nebo počítače má přednost.",
     "strategy_perm_privacy_mode": "Režim soukromí (zatemnit místní obrazovku)",
-    "os_details": "Úplné údaje o systému"
+    "os_details": "Úplné údaje o systému",
+    "group_name_used_by_folder": "Složka s tímto názvem už existuje. Složky a skupiny se stejným názvem se špatně rozlišují."
   },
   "keys": {
     "title": "Klíče serveru",
@@ -3907,7 +3908,8 @@
     "all_devices": "Všechna zařízení",
     "drag_hint": "Přetahujte zařízení do složek pro lepší organizaci",
     "move_to": "Přesunout do",
-    "toggle_sidebar": "Zobrazit/skrýt boční panel"
+    "toggle_sidebar": "Zobrazit/skrýt boční panel",
+    "name_used_by_group": "Skupina zařízení s tímto názvem už existuje. Složky a skupiny se stejným názvem se špatně rozlišují."
   },
   "errors": {
     "forbidden_title": "K této stránce nemáte přístup",

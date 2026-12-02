@@ -926,7 +926,8 @@
     "device_password_org_title": "Parolele dispozitivelor",
     "device_password_org_desc": "Cum întreține serverul parolele permanente ale computerelor acestei organizații. Politica proprie a unui dosar sau computer are prioritate.",
     "strategy_perm_privacy_mode": "Modul de confidențialitate (întunecați ecranul local)",
-    "os_details": "Detalii complete despre sistem"
+    "os_details": "Detalii complete despre sistem",
+    "group_name_used_by_folder": "Există deja un dosar cu acest nume. Dosarele și grupurile cu același nume sunt greu de deosebit."
   },
   "keys": {
     "title": "Cheile serverului",
@@ -3913,7 +3914,8 @@
     "all_devices": "Toate Dispozitivele",
     "drag_hint": "Trageți dispozitivele în dosare pentru a le organiza",
     "move_to": "Mutați la",
-    "toggle_sidebar": "Comutați bara laterală"
+    "toggle_sidebar": "Comutați bara laterală",
+    "name_used_by_group": "Există deja un grup de dispozitive cu acest nume. Dosarele și grupurile cu același nume sunt greu de deosebit."
   },
   "errors": {
     "forbidden_title": "Nu aveți acces la această pagină",

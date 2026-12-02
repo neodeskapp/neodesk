@@ -330,8 +330,10 @@ func (h *handlers) handOver(r *http.Request, from, to *account) (handedOver, err
 
 // leftovers removes what still points at a deleted account and is not
 // handed over: its API tokens (revoked, which ends what they made), its
-// organization memberships, the failed sign-ins and lockout of its name,
-// an address book keyed by its name, and open tickets assigned to it.
+// organization memberships, its rules on shared address books (the books
+// it owned stay, without owner), the failed sign-ins and lockout of its
+// name, an address book keyed by its name, and open tickets assigned to
+// it.
 func (h *handlers) leftovers(r *http.Request, user *account) error {
 	ctx := r.Context()
 	if h.d.AdminTokens != nil {
@@ -353,6 +355,10 @@ func (h *handlers) leftovers(r *http.Request, user *account) error {
 		args  []any
 	}{
 		{`DELETE FROM org_users WHERE server_user_id = ? AND server_user_id > 0`, []any{user.ID.V}},
+		// No rule on a shared address book, and the books it owned without
+		// owner: an id SQLite hands out again must not inherit them
+		{`DELETE FROM shared_address_book_members WHERE user_id = ?`, []any{user.ID.V}},
+		{`UPDATE shared_address_books SET owner_id = 0 WHERE owner_id = ?`, []any{user.ID.V}},
 		{`DELETE FROM login_attempts WHERE username = ?`, []any{name}},
 		{`DELETE FROM account_lockouts WHERE username = ?`, []any{name}},
 		{`UPDATE tickets SET assigned_to = NULL WHERE assigned_to = ? AND ` + openTicket, []any{name}},

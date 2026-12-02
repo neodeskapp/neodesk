@@ -926,7 +926,8 @@
     "device_password_org_title": "Mật khẩu thiết bị",
     "device_password_org_desc": "Cách máy chủ duy trì mật khẩu cố định của các máy tính thuộc tổ chức này. Chính sách riêng của thư mục hoặc máy tính được ưu tiên.",
     "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)",
-    "os_details": "Chi tiết hệ điều hành đầy đủ"
+    "os_details": "Chi tiết hệ điều hành đầy đủ",
+    "group_name_used_by_folder": "Đã có một thư mục mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt."
   },
   "keys": {
     "title": "Khóa máy chủ",
@@ -3913,7 +3914,8 @@
     "all_devices": "Tất cả thiết bị",
     "drag_hint": "Kéo thiết bị vào thư mục để sắp xếp chúng",
     "move_to": "Di chuyển đến",
-    "toggle_sidebar": "Chuyển đổi thanh bên"
+    "toggle_sidebar": "Chuyển đổi thanh bên",
+    "name_used_by_group": "Đã có một nhóm thiết bị mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt."
   },
   "errors": {
     "forbidden_title": "Bạn không có quyền truy cập trang này",

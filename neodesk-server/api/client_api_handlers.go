@@ -27,6 +27,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
@@ -567,23 +568,12 @@ func (s *Server) handleClientAddressBook(w http.ResponseWriter, r *http.Request)
 
 	switch r.Method {
 	case http.MethodGet:
-		data, err := s.db.GetAddressBook(username, "legacy")
+		data, err := s.personalABView(r, username, role)
 		if err != nil {
 			log.Printf("[api] GetAddressBook error for %s: %v", username, err)
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Internal error"})
 			return
 		}
-		data = s.mergeOrgAddressBooksIntoAB(r, data)
-		data = s.injectOrgPeerCredentialsIntoAB(r, data)
-		if !auth.IsProRole(role) {
-			// Merge admin-set tags from peers table into AB (tag sync)
-			data = s.mergeAdminTagsIntoAB(data)
-			// RustDesk legacy AB reads tags from GET /api/ab (not /api/ab/tags).
-			data = s.syncServerTagsIntoAddressBook(data, r, username, role)
-		}
-		// Enforce device-group / folder ACL on Address Book peers (org merge + stale entries).
-		data = s.applyDeviceScopeToAddressBook(r, username, role, data)
-		data = normalizeAddressBookResponse(data)
 		writeJSON(w, http.StatusOK, map[string]any{"data": data, "licensed_devices": 0})
 
 	case http.MethodPost:
@@ -647,9 +637,11 @@ func (s *Server) handleClientAddressBookPersonal(w http.ResponseWriter, r *http.
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
 			return
 		}
-		// RustDesk 1.4.7 probes with an empty POST body; legacy servers return 404 (PR #14813).
+		// The apps ask for their own book's GUID with an empty POST body
+		// and then use the entry API (client_shared_ab.go) with it; a
+		// server without that API would answer 404 (RustDesk PR #14813).
 		if emptyBody || !abDataFieldPresent(body.Data) {
-			http.NotFound(w, r)
+			writeJSON(w, http.StatusOK, map[string]any{"guid": addressbooks.PersonalGUID(username)})
 			return
 		}
 		dataStr := normalizeAbDataField(body.Data)
