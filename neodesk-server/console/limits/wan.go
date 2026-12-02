@@ -83,6 +83,10 @@ var wanMethods = map[string][]string{
 	"/api/device-password/answer":        {"POST"},
 }
 
+// companionUpdatePrefix is where the files installed Companions update
+// from are (companionupdates).
+const companionUpdatePrefix = "/api/companion-update/"
+
 // wanPatterns are the paths with a parameter. They take GET only.
 var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`^/api/peer-key/[a-zA-Z0-9_-]{1,32}$`),
@@ -178,9 +182,15 @@ const wanSignInPollPath = "/api/oidc/auth-query"
 // Device IDs are the caller's word, so every address also has a ceiling
 // over all its devices, as on the API port (api heartbeatsPerAddress).
 const (
-	wanPerDevice       = 60
-	wanAddressCeiling  = 6000
-	wanDeviceIDMaxSize = 128
+	wanPerDevice      = 60
+	wanAddressCeiling = 6000
+	// wanCompanionUpdates is an address's budget for the files of
+	// Companion updates (manifest, signature, package: three or four a
+	// Companion), outside the 60: Companions name no device there, and
+	// those of an office behind one address check after start-up at
+	// about the same time (#500)
+	wanCompanionUpdates = 3000
+	wanDeviceIDMaxSize  = 128
 )
 
 // wanDeviceBodyPaths are the paths whose JSON body names the device (id,
@@ -272,9 +282,10 @@ type wanMessage struct {
 //  5. Limiters per minute: 60 per device for a request that names one
 //     (wanDeviceKey) with a ceiling of 6000 per address over all devices,
 //     else 60 per address; per address 180 for the sign-in poll (GET
-//     /api/oidc/auth-query), 5 for /api/login and /api/logout; 20 for
-//     POST under /api/audit/, per device where the post names one, else
-//     per address.
+//     /api/oidc/auth-query), 3000 for GET of Companion update files
+//     (wanCompanionUpdates, outside the 60), 5 for /api/login and
+//     /api/logout; 20 for POST under /api/audit/, per device where the
+//     post names one, else per address.
 //  6. POST needs the media type application/json (any letter case) in
 //     its Content-Type, or it gets 415.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
@@ -310,12 +321,19 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 	// second until the person allowed it, next to its own calls; within
 	// the 60 of everything else it got 429 after about a minute.
 	isSignInPoll := func(r *http.Request) bool { return httpx.RawPath(r) == wanSignInPollPath }
+	isCompanionUpdate := func(r *http.Request) bool {
+		return r.Method == http.MethodGet && strings.HasPrefix(httpx.RawPath(r), companionUpdatePrefix)
+	}
 	device := func(r *http.Request) string {
 		named, _ := r.Context().Value(wanDevice{}).(string)
 		return named
 	}
 	global := New(Config{Name: "wanGlobalLimiter", WindowMs: minute, Max: 60, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
-		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) || device(r) != "" }})
+		Skip: func(r *http.Request, _ string) bool {
+			return isSignInPoll(r) || isCompanionUpdate(r) || device(r) != ""
+		}})
+	companionUpdates := New(Config{Name: "wanCompanionUpdateLimiter", WindowMs: minute, Max: wanCompanionUpdates, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return !isCompanionUpdate(r) || device(r) != "" }})
 	ceiling := New(Config{Name: "wanAddressCeiling", WindowMs: minute, Max: wanAddressCeiling, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
 	isAddressBook := func(r *http.Request) bool { return wanAddressBookEntryAPI(httpx.RawPath(r)) }
@@ -373,7 +391,7 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 			if named := wanDeviceKey(r, p, whole); named != "" {
 				r = r.WithContext(context.WithValue(r.Context(), wanDevice{}, named))
 			}
-			for _, l := range []*Limiter{global, ceiling, perDevice, addressBook, signInPoll, audit, login} {
+			for _, l := range []*Limiter{global, companionUpdates, ceiling, perDevice, addressBook, signInPoll, audit, login} {
 				if !l.allow(w, r, p) {
 					return
 				}
