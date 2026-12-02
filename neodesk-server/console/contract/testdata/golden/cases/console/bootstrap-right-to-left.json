@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=b22a33386d436821"
+      "stringsUrl": "/api/console/strings/ar?v=93f3ada73985dc80"
      },
      "nav": [
       {
@@ -635,7 +635,7 @@
          "href": "/devices/add",
          "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
          "page": "devices-add",
-         "text": "Add computers"
+         "text": "إضافة أجهزة كمبيوتر"
         },
         {
          "core": false,
@@ -665,7 +665,7 @@
          "href": "/sites",
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
-         "text": "Sites"
+         "text": "المواقع"
         },
         {
          "core": false,
@@ -675,7 +675,7 @@
          "href": "/address-books",
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
-         "text": "Address books"
+         "text": "دفاتر العناوين"
         },
         {
          "core": false,
@@ -712,7 +712,7 @@
          "href": "/tickets",
          "keywords": "issues",
          "page": "tickets",
-         "text": "Tickets"
+         "text": "التذاكر"
         },
         {
          "core": true,
@@ -722,7 +722,7 @@
          "href": "/chat",
          "keywords": "messages",
          "page": "chat",
-         "text": "Chat"
+         "text": "الدردشة"
         }
        ],
        "text": "الدعم"
@@ -1483,7 +1483,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=b22a33386d436821"
+      "stringsUrl": "/api/console/strings/ar?v=93f3ada73985dc80"
      },
      "nav": [
       {
@@ -1528,7 +1528,7 @@
          "href": "/devices/add",
          "keywords": "add computers install join invite install links client setup keys device tokens pairing codes support agents",
          "page": "devices-add",
-         "text": "Add computers"
+         "text": "إضافة أجهزة كمبيوتر"
         },
         {
          "core": true,
@@ -1568,7 +1568,7 @@
          "href": "/sites",
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
-         "text": "Sites"
+         "text": "المواقع"
         },
         {
          "core": false,
@@ -1578,7 +1578,7 @@
          "href": "/address-books",
          "keywords": "address books shared contacts computers app members",
          "page": "address-books",
-         "text": "Address books"
+         "text": "دفاتر العناوين"
         },
         {
          "core": false,
@@ -1625,7 +1625,7 @@
          "href": "/help-requests/feedback",
          "keywords": "feedback quick support rating stars answers survey",
          "page": "quick-support-feedback",
-         "text": "Feedback"
+         "text": "الملاحظات"
         },
         {
          "core": true,
@@ -1635,7 +1635,7 @@
          "href": "/tickets",
          "keywords": "issues",
          "page": "tickets",
-         "text": "Tickets"
+         "text": "التذاكر"
         },
         {
          "core": true,
@@ -1645,7 +1645,7 @@
          "href": "/chat",
          "keywords": "messages",
          "page": "chat",
-         "text": "Chat"
+         "text": "الدردشة"
         },
         {
          "core": false,
@@ -1863,7 +1863,7 @@
          "href": "/server/updates",
          "keywords": "updates version upgrade channel",
          "page": "server-updates",
-         "text": "Updates"
+         "text": "التحديثات"
         },
         {
          "core": false,
@@ -1970,7 +1970,7 @@
          "href": "/settings?tab=email",
          "keywords": "email smtp mail",
          "page": "settings:email",
-         "text": "Email"
+         "text": "البريد الإلكتروني"
         },
         {
          "core": false,
@@ -2000,7 +2000,7 @@
          "href": "/settings?tab=quicksupport",
          "keywords": "quick support feedback form questions survey",
          "page": "settings:quicksupport",
-         "text": "Quick support"
+         "text": "الدعم السريع"
         },
         {
          "core": false,
