@@ -314,6 +314,17 @@ describe('device data', () => {
 		expect(s?.displays[0]).toEqual({ name: 'A', width: null, height: 1080 });
 	});
 
+	test('total memory: bytes from the hardware snapshot, GiB from the console', () => {
+		const fromSnapshot = sysinfoOf(
+			device({
+				telemetry: { snapshots: { hardware: { status: 'ok', data: { memory_bytes: 17_179_869_184, memory_gb: 99 } } } }
+			} as Partial<PanelDevice>)
+		);
+		expect(fromSnapshot?.memoryBytes).toBe(17_179_869_184);
+		const fromConsole = sysinfoOf(device({ sysinfo: { memory_gb: 16 } } as Partial<PanelDevice>));
+		expect(fromConsole?.memoryBytes).toBe(16 * 1024 ** 3);
+	});
+
 	test('inventory report: sizes, cores and programs sorted by name', () => {
 		const r = inventoryView({
 			hardware: {
@@ -338,11 +349,14 @@ describe('device data', () => {
 		expect(
 			processesOf({
 				processes: [
-					{ pid: 1, cpu: 1 },
-					{ pid: 2, cpu: 9 }
+					{ pid: 1, cpu_percent: 1, memory_bytes: 2_000_000 },
+					{ pid: 2, cpu_percent: 9, memory_bytes: 5_000_000 }
 				]
-			}).map((p) => p.pid)
-		).toEqual([2, 1]);
+			}).map((p) => [p.pid, p.memoryBytes])
+		).toEqual([
+			[2, 5_000_000],
+			[1, 2_000_000]
+		]);
 		expect(
 			activityOf([
 				{ name: 'a', seconds: 50 },
@@ -350,6 +364,7 @@ describe('device data', () => {
 			]).map((a) => a.share)
 		).toEqual([100, 50]);
 		expect(filesOf({ entries: [{ name: 'x', is_dir: true }] }, '/').entries[0]?.dir).toBe(true);
+		expect(filesOf({ entries: [{ name: 'a.txt', size_bytes: 11 }] }, '/').entries[0]?.size).toBe(11);
 	});
 
 	test('availability: before the first change the device was in its "from" state', () => {

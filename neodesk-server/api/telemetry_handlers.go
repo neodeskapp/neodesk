@@ -178,8 +178,9 @@ type telemetryMetrics struct {
 	Memory    *float64 `json:"memory_percent"`
 	Disk      *float64 `json:"disk_percent"`
 	Network   *struct {
-		Received    *float64 `json:"received_per_second"`
-		Transmitted *float64 `json:"transmitted_per_second"`
+		// Bits per second
+		Received    *float64 `json:"received_bps"`
+		Transmitted *float64 `json:"transmitted_bps"`
 	} `json:"network"`
 }
 
@@ -192,12 +193,15 @@ func percent(v *float64) *float64 {
 	return &p
 }
 
-// rate is a non-negative rate, or nil.
-func rate(v *float64) *float64 {
+// rate is a non-negative rate in bytes per second, as peer_metrics holds
+// it, from one in bits per second, or nil.
+func rate(bitsPerSecond *float64) *float64 {
+	v := bitsPerSecond
 	if v == nil || math.IsNaN(*v) || math.IsInf(*v, 0) || *v < 0 {
 		return nil
 	}
-	return v
+	bytes := *v / 8
+	return &bytes
 }
 
 // savePeerUsage adds the metrics of a telemetry heartbeat to the device's
