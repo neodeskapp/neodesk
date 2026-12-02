@@ -106450,16 +106450,22 @@
       "description": "\"0\" for none"
      },
      "last_message_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970; 0 for none"
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds; null for none"
      },
      "waiting_since": {
-      "type": "integer",
-      "description": "Milliseconds since 1970; since when the person at the computer waits for an answer; left out when nobody waits"
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds; since when the person at the computer waits for an answer; left out when nobody waits"
      },
      "closed_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970; left out while open"
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds; left out while open"
      },
      "closed_by": {
       "type": "string"
@@ -106552,8 +106558,9 @@
       "type": "string"
      },
      "at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970"
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds"
      },
      "deleted": {
       "type": "boolean",
@@ -106628,9 +106635,8 @@
          "type": "string",
          "description": "The media type"
         },
-        "size": {
-         "type": "integer",
-         "description": "Bytes"
+        "size_bytes": {
+         "type": "integer"
         },
         "width": {
          "type": "integer",
@@ -106655,15 +106661,17 @@
       }
      },
      "created_at": {
-      "type": "integer",
-      "description": "Milliseconds since 1970"
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds"
      },
      "edited_at": {
       "type": [
-       "integer",
+       "string",
        "null"
       ],
-      "description": "Milliseconds since 1970; null when never edited"
+      "format": "date-time",
+      "description": "RFC 3339 in UTC with milliseconds; null when never edited"
      },
      "deleted": {
       "type": "boolean"
