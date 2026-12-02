@@ -108,6 +108,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
 			'server.attestation',
 			'blocklist.edit',
 			'audit.view',
+			'audit.verify',
 			'metrics.view',
 			'branding.edit'
 		],

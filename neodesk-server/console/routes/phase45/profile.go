@@ -102,7 +102,8 @@ type partlySaved struct {
 // provider; a failed fetch does not fail the save. time_zone is an IANA
 // name the server knows, or "" or null for none; any other is refused
 // with time_zone_invalid before anything is written. Another email
-// address waits for its confirmation (package emailchange); when that is
+// address asks for the person's "password" (or "code") and then waits for
+// its confirmation (package emailchange); when that is
 // refused (no email settings, a mail server that doesn't take the mail)
 // the answer is the refusal with its status and code, and the other
 // fields stay saved: the answer then names them in saved, its text says
@@ -327,7 +328,7 @@ func (h *handlers) operatorInfo(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) changeEmail(r *http.Request, user *userRow, current, next string) (int, string, string) {
 	var provider sql.NullString
 	_ = h.d.Store.QueryRow(r.Context(), `SELECT auth_provider FROM users WHERE id = ?`, user.ID.V).Scan(&provider)
-	changer := &emailchange.Changer{D: h.d, Life: lifecycle.New(h.d.Store, nil), Links: passwordlinks.New(h.d.Store, nil)}
+	changer := &emailchange.Changer{D: h.d, Life: lifecycle.New(h.d.Store, nil), Links: passwordlinks.New(h.d.Store, nil), Reconfirm: true}
 	target := emailchange.Target{ID: user.ID.V, Username: cellText(user.Username), Email: current, Provider: provider.String}
 	_, err := changer.Request(r, target, next, true)
 	var refusal *emailchange.Refusal

@@ -116,6 +116,7 @@
       "all": [
        "agent.files",
        "agent.terminal",
+       "audit.verify",
        "audit.view",
        "billing.export",
        "billing.manage",
@@ -233,7 +234,8 @@
        "recording.manage",
        "device.shell",
        "device.fields_edit",
-       "device.fields_restricted"
+       "device.fields_restricted",
+       "audit.verify"
       ]
      },
      "success": true
@@ -277,6 +279,7 @@
       "all": [
        "agent.files",
        "agent.terminal",
+       "audit.verify",
        "audit.view",
        "billing.export",
        "billing.manage",
@@ -351,7 +354,8 @@
        "audit.view",
        "metrics.view",
        "blocklist.edit",
-       "enrollment.manage"
+       "enrollment.manage",
+       "audit.verify"
       ]
      },
      "success": true
@@ -396,6 +400,7 @@
       "all": [
        "agent.files",
        "agent.terminal",
+       "audit.verify",
        "audit.view",
        "billing.export",
        "billing.manage",
@@ -525,7 +530,8 @@
        "device.shell",
        "recording.hold",
        "device.fields_edit",
-       "device.fields_restricted"
+       "device.fields_restricted",
+       "audit.verify"
       ]
      },
      "success": true

@@ -7,11 +7,13 @@
   email settings nothing could confirm a new address: the part says so,
   with a link to the email settings for those who may open them, and has
   no form (the server refuses the change with email_change_needs_mail,
-  A272). A directory or single sign-on account gets its address from
-  there: the part says so and has no form.
+  A272). A new address asks for the account's password again, since
+  password links go to it. A directory or single sign-on account gets
+  its address from there: the part says so and has no form.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { ApiError } from '#lib/api/client.ts';
 	import {
 		cancelOwnEmailChange,
 		changeOwnEmail,
@@ -57,16 +59,22 @@
 	const external = $derived(!!current && current.auth_provider !== '' && current.auth_provider !== 'local');
 
 	const form = createForm({
-		initial: { email: '' },
+		initial: { email: '', password: '' },
 		validate: (v) => ({
 			email:
-				v.email.trim() && !/^[^\s@]+@[^\s@]+$/.test(v.email.trim()) ? t('users.invalid_email') : undefined
+				v.email.trim() && !/^[^\s@]+@[^\s@]+$/.test(v.email.trim()) ? t('users.invalid_email') : undefined,
+			// Taking the address away asks no password
+			password: v.email.trim() && !v.password ? t('auth.password_required') : undefined
 		}),
 		submit: async (v) => {
 			let next: OwnEmail;
 			try {
-				next = await changeOwnEmail(v.email.trim());
+				next = await changeOwnEmail(v.email.trim(), v.password);
 			} catch (err) {
+				// The password goes on its field
+				if (err instanceof ApiError && (err.code === 'password_required' || err.code === 'wrong_password')) {
+					throw new FormError(err.message, 'password');
+				}
 				// The text by the refusal's code (A274); the email settings went
 				// away since the page loaded: the part shows why and the way there
 				const refused = emailRefusal(err);
@@ -78,7 +86,7 @@
 			line = next.email_pending
 				? { message: t('users.email_change_sent_named', { email: next.email_pending.email }), tone: 'ok' }
 				: { message: t('ui_form.saved'), tone: 'ok' };
-			return { email: '' };
+			return { email: '', password: '' };
 		}
 	});
 
@@ -169,6 +177,16 @@
 							spellcheck="false"
 							bind:value={form.values.email}
 						/>
+					{/snippet}
+				</Field>
+				<Field
+					id="email-password"
+					label={t('settings.current_password')}
+					hint={t('account.passkey_password_hint')}
+					error={form.errors.password}
+				>
+					{#snippet children(f)}
+						<Input {...f} type="password" autocomplete="current-password" bind:value={form.values.password} />
 					{/snippet}
 				</Field>
 				<SaveBar {form} label={t('account.email_change')} />

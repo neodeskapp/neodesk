@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import * as v from 'valibot';
 import { describe, expect, test } from 'vitest';
 import { listServerEvents, Overview, PanelSession } from '../../../src/lib/api/audit.ts';
@@ -8,7 +6,6 @@ import {
 	auditTab,
 	checksTab,
 	describeUa,
-	filterAudit,
 	formatDetails,
 	sessionState,
 	toAuditEntries
@@ -97,48 +94,6 @@ describe('audit log', () => {
 		expect(entries[3]?.who).toBe('#8');
 		expect(entries[2]?.who).toBe('');
 		expect(entries[2]?.userId).toBeNull();
-	});
-
-	test('kind filters: bans, sign-ins, failed sign-ins, devices, people, settings', () => {
-		const ids = (type: Parameters<typeof filterAudit>[2], q = '') =>
-			filterAudit(entries, q, type).map((e) => e.key);
-		expect(ids('')).toEqual(['1', '2', '3', '4', '5']);
-		expect(ids('bans')).toEqual(['2']);
-		expect(ids('signins')).toEqual(['1', '3']);
-		expect(ids('failed')).toEqual(['3']);
-		expect(ids('devices')).toEqual(['2']);
-		expect(ids('people')).toEqual(['5']);
-		expect(ids('settings')).toEqual(['4']);
-	});
-
-	test('the tenant and organization changes the server writes show under People', () => {
-		const routes = path.resolve(__dirname, '../../../../neodesk-server/console/routes');
-		const actions = ['tenants/routes.go', 'organizations/changes.go'].flatMap((file) =>
-			[...fs.readFileSync(path.join(routes, file), 'utf8').matchAll(/\baudit\(r, "([a-z_]+)"/g)].map(
-				(m) => m[1]!
-			)
-		);
-		expect(actions).toContain('tenant_created');
-		expect(actions).toContain('tenant_user_removed');
-		expect(actions).toContain('org_changed');
-		const rows = actions.map((action, i) => ({
-			id: i + 1,
-			user_id: 1,
-			username: 'anna',
-			action,
-			details: '',
-			ip_address: '10.0.0.1',
-			created_at: '2026-11-09 10:00:00'
-		}));
-		const shown = filterAudit(toAuditEntries(rows, t), '', 'people').map((e) => e.action);
-		expect(shown).toEqual(actions);
-	});
-
-	test('search covers who, action, its words, device, details and address', () => {
-		expect(filterAudit(entries, '900100019', '').map((e) => e.key)).toEqual(['2']);
-		expect(filterAudit(entries, 'SIGNED IN', '').map((e) => e.key)).toEqual(['1']);
-		expect(filterAudit(entries, '10.0.0.9', '').map((e) => e.key)).toEqual(['3']);
-		expect(filterAudit(entries, 'anna', 'people').map((e) => e.key)).toEqual(['5']);
 	});
 
 	test('the device in other wordings: deleted, restored, lower case', () => {

@@ -26,6 +26,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/text/collate"
@@ -105,6 +106,12 @@ type Options struct {
 type Service struct {
 	opts Options
 	root string
+	// stateFile names the automatic import's state file, autoImportFile
+	// when empty.
+	stateFile string
+
+	officialOnce sync.Once
+	official     *Service
 }
 
 // New returns a Service.

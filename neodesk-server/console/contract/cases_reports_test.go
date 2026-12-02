@@ -24,6 +24,12 @@ import (
 // payloads of the seeded reports are marked by hand too. A role's turn
 // saves reports as admin, reads them as the role and deletes them as
 // admin.
+//
+// The alert report is read for a period long past. The security alerts
+// write a digest (an alert under a rule of their own, which the report
+// doesn't list) a few minutes after earlier groups registered devices or
+// failed to sign in, and whether it lands before this group depends on
+// how fast the run is (#412).
 func init() {
 	few := contract.Roles("signed-out", "guest_issuer", "viewer", "super_admin", "admin")
 	writers := contract.Roles("signed-out", "viewer", "super_admin", "admin")
@@ -53,7 +59,7 @@ func init() {
 		generate("tickets", map[string]any{"type": "tickets"}),
 		generate("network", map[string]any{"type": "network"}),
 		generate("inventory", map[string]any{"type": "inventory"}),
-		generate("alerts", map[string]any{"type": "alerts"}),
+		generate("alerts", map[string]any{"type": "alerts", "to": "2000-01-01"}),
 		generate("type-in-a-list", map[string]any{"type": []any{"tickets"}}),
 		generate("type-in-a-list-in-a-list", map[string]any{"type": []any{[]any{"inventory"}}}),
 		generate("type-missing", map[string]any{"from": "2026-01-01"}),
@@ -111,7 +117,7 @@ func init() {
 		csv("csv-section-no-list", map[string]any{"type": "tickets", "section": "stats"}),
 		csv("csv-section-missing", map[string]any{"type": "inventory", "section": "nope"}),
 		csv("csv-section-an-object-has", map[string]any{"type": "inventory", "section": "constructor"}),
-		csv("csv-alerts", map[string]any{"type": "alerts", "section": "recent_alerts"}),
+		csv("csv-alerts", map[string]any{"type": "alerts", "to": "2000-01-01", "section": "recent_alerts"}),
 		csv("csv-activity-long-ago", map[string]any{"type": "activity", "from": "2000-01-01", "to": "2000-01-02", "section": "top_applications"}),
 		csv("csv-type-missing", map[string]any{"section": "targets"}),
 		csv("csv-type-unknown", map[string]any{"type": "nope"}),

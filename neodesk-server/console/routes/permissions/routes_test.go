@@ -48,7 +48,8 @@ const requires = `{` +
 	`"device.shell":[{"permission":"device.view","reason":"devices_page"}],` +
 	`"recording.hold":[{"permission":"recording.view","reason":"recordings_page"}],` +
 	`"device.fields_edit":[{"permission":"device.view","reason":"devices_page"}],` +
-	`"device.fields_restricted":[{"permission":"device.view","reason":"devices_page"}]` +
+	`"device.fields_restricted":[{"permission":"device.view","reason":"devices_page"}],` +
+	`"audit.verify":[{"permission":"audit.view","reason":"audit_page"}]` +
 	`}`
 
 func TestGuards(t *testing.T) {
