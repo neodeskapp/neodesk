@@ -23,6 +23,8 @@ function keysOf(tree: Tree, prefix = '', out = new Set<string>()): Set<string> {
 /** The other keys of count texts (tn, pluralKey), the ones a language can give more forms */
 const counted = new Set<string>();
 
+const englishKeys = keysOf(JSON.parse(fs.readFileSync(path.join(langDir, 'en.json'), 'utf8')) as Tree);
+
 /** The literal keys of t(), tf(), tn() and pluralKey() calls, without comments (they hold made-up examples) */
 function usedKeys(): Map<string, string> {
 	const found = new Map<string, string>();
@@ -49,6 +51,16 @@ function usedKeys(): Map<string, string> {
 					for (const key of [m[2] ?? '', m[4] ?? '']) if (!found.has(key)) found.set(key, where);
 					counted.add(m[4] ?? '');
 				}
+				// pluralKey(`a.made_${kind}_one`, `a.made_${kind}_many`, n): every English key the other form fits
+				for (const m of code.matchAll(/\b(?:tn|pluralKey)\(\s*`[^`]+`\s*,\s*`([a-z][\w.${}-]*)`\s*,/g)) {
+					const pattern = new RegExp(
+						`^${(m[1] ?? '').replace(/\./g, '[.]').replace(/\$\{\w+\}/g, '[a-z0-9_]+')}$`
+					);
+					for (const key of englishKeys) if (pattern.test(key)) counted.add(key);
+				}
+				// checksKey('network.x', n) counts with pluralKey('network.x_one', 'network.x', n)
+				for (const m of code.matchAll(/\bchecksKey\(\s*(['"])([a-z][\w-]*(?:\.[\w-]+)+)\1\s*,/g))
+					counted.add(m[2] ?? '');
 			}
 		}
 	};
