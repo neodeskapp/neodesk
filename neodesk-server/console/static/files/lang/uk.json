@@ -5092,7 +5092,7 @@
     "checked_usage": "Checked with each usage report from a device.",
     "checked_disk": "Checked when a device sends its inventory.",
     "checked_idle": "Checked with each activity report from a device.",
-    "checked_offline": "Checked once a minute.",
+    "checked_offline": "Checked once a minute. A paused computer doesn't count as offline: it is on and only takes no connections.",
     "type_date_field_within": "Поле дати"
   },
   "file_transfer": {
@@ -10999,6 +10999,11 @@
       "what": "{name} is offline.",
       "why": "It has not checked in with the server for a while.",
       "todo": "Turn it on or wake it up, and check that NeoDesk runs on it. Then reconnect."
+    },
+    "device_paused": {
+      "what": "{name} doesn't accept connections right now.",
+      "why": "The person at the computer chose Stop accepting connections in NeoDesk. The computer is on and checks in with the server.",
+      "todo": "Ask them to choose Accept connections in NeoDesk, then reconnect."
     },
     "device_unknown": {
       "what": "The server does not know {name}.",

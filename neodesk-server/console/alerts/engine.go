@@ -590,9 +590,10 @@ func (e *Engine) EvaluateInBackground(fn func(ctx context.Context) error) {
 // PeriodicCheck is one offline sweep: every device that has been offline
 // for a while is checked against the offline_duration rules, with the
 // seconds since it was last seen. The device list is read only when such
-// a rule is on. Devices that are online, banned or deleted, RDP and VNC
-// targets, and devices never seen (no last_online, one that is no date,
-// or one before 1970) are left out.
+// a rule is on. Devices that are online, paused (their person stopped
+// accepting connections: they are on and check in, #465), banned or
+// deleted, RDP and VNC targets, and devices never seen (no last_online,
+// one that is no date, or one before 1970) are left out.
 //
 // The cooldown of an offline alert is at least as long as the device has
 // been offline, so one stretch offline raises one alert per rule.
@@ -625,7 +626,7 @@ func (e *Engine) PeriodicCheckAt(ctx context.Context, at time.Time) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if d == nil || !goapi.Truthy(d.Get("id")) || d.Bool("online") || d.Bool("banned") || d.Bool("soft_deleted") || d.Bool("remote_target") {
+		if d == nil || !goapi.Truthy(d.Get("id")) || d.Bool("online") || d.Bool("paused") || d.Bool("banned") || d.Bool("soft_deleted") || d.Bool("remote_target") {
 			continue
 		}
 		lastOnline := ""

@@ -91,7 +91,9 @@ describe('rule sheet', () => {
 		const condition = screen.getByLabelText('automation.condition_type');
 		expect(condition).toHaveAccessibleDescription('Checked with each usage report from a device.');
 		await user.selectOptions(condition, 'offline_duration');
-		expect(condition).toHaveAccessibleDescription('Checked once a minute.');
+		expect(condition).toHaveAccessibleDescription(
+			"Checked once a minute. A paused computer doesn't count as offline: it is on and only takes no connections."
+		);
 		await user.selectOptions(condition, 'custom');
 		expect(condition).toHaveAccessibleDescription(/raises no alerts by itself/);
 	});

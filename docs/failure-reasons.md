@@ -10,7 +10,7 @@ Where the codes come from:
 
 - The server: `GET /api/peers/{id}/reach` (and the console's
   `GET /api/devices/{id}/reach`) answers `online` or one of `device_offline`,
-  `device_unknown`, `device_revoked`, `device_blocked`, `device_banned`,
+  `device_paused` (its person stopped accepting connections), `device_unknown`, `device_revoked`, `device_blocked`, `device_banned`,
   `device_removed`, `key_changed`. A refused join or quick support device
   answers `{"error":"device_refused","reason":...}` with `device_revoked`,
   `device_blocked`, `device_banned`, `device_removed`, `device_rejected`,
@@ -48,6 +48,14 @@ code and the language files say the same.
 | what | {name} is offline. | {name} ist offline. |
 | why | It has not checked in with the server for a while. | Er hat sich schon eine Weile nicht beim Server gemeldet. |
 | todo | Turn it on or wake it up, and check that NeoDesk runs on it. Then reconnect. | Schalte ihn ein oder wecke ihn auf und prüfe, ob NeoDesk darauf läuft. Verbinde dich dann neu. |
+
+## `device_paused`
+
+| Part | English | German |
+| --- | --- | --- |
+| what | {name} doesn't accept connections right now. | {name} nimmt gerade keine Verbindungen an. |
+| why | The person at the computer chose Stop accepting connections in NeoDesk. The computer is on and checks in with the server. | Die Person am Computer hat in NeoDesk „Keine Verbindungen mehr annehmen“ gewählt. Der Computer ist an und meldet sich beim Server. |
+| todo | Ask them to choose Accept connections in NeoDesk, then reconnect. | Bitte sie, in NeoDesk „Verbindungen annehmen“ zu wählen, und verbinde dich dann neu. |
 
 ## `device_unknown`
 
