@@ -39,6 +39,9 @@ const (
 	// device scope of the account the task runs for. The run's output
 	// says why.
 	FleetRunSkipped = "skipped"
+	// FleetRunCancelled is a run someone cancelled before the device
+	// answered: the device skips it, or its answer is not taken.
+	FleetRunCancelled = "cancelled"
 )
 
 // FleetRunOutputMax is the most output a run keeps: the last 64 KiB.
@@ -788,9 +791,9 @@ func (f *fleetStore) StartFleetTaskBatch(id int64, nextRun string) (int, error) 
 
 // FleetTaskStatus is a task's status from the states of its last run:
 // pending while no device has started or finished, running while some
-// device has not finished, failed when a device failed, timed out or could
-// not run it, success when all succeeded. A task that has not run yet is
-// pending.
+// device has not finished, cancelled when the run was cancelled, failed
+// when a device failed, timed out or could not run it, success when all
+// succeeded. A task that has not run yet is pending.
 func FleetTaskStatus(counts map[string]int) string {
 	total, open := 0, 0
 	for status, n := range counts {
@@ -806,6 +809,8 @@ func FleetTaskStatus(counts map[string]int) string {
 		return FleetRunPending
 	case open > 0:
 		return FleetRunRunning
+	case counts[FleetRunCancelled] > 0:
+		return FleetRunCancelled
 	case counts[FleetRunFailed]+counts[FleetRunTimeout]+counts[FleetRunUnsupported]+counts[FleetRunSkipped] > 0:
 		return FleetRunFailed
 	default:
