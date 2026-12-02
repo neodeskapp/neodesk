@@ -121,7 +121,7 @@
 			label: t('device_detail.process_memory'),
 			cell: procMem,
 			align: 'num',
-			sortValue: (p) => p.memoryMb
+			sortValue: (p) => p.memoryBytes
 		},
 		...(editable
 			? [
@@ -175,7 +175,7 @@
 {#snippet procName(p: Process)}{#if p.name}{p.name}{:else}<Empty />{/if}{/snippet}
 {#snippet procUser(p: Process)}{#if p.user}{p.user}{:else}<Empty />{/if}{/snippet}
 {#snippet procCpu(p: Process)}{formatPercent(p.cpu, { digits: 1 })}{/snippet}
-{#snippet procMem(p: Process)}{formatBytes(p.memoryMb * 1024 * 1024)}{/snippet}
+{#snippet procMem(p: Process)}{formatBytes(p.memoryBytes)}{/snippet}
 {#snippet procActions(p: Process)}
 	{#if p.pid !== null}
 		<Button

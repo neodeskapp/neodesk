@@ -74,7 +74,7 @@
 					sys.cpuGhz && { label: t('device_detail.cpu_freq'), value: ghz(sys.cpuGhz) }
 				)
 	);
-	const memoryGb = $derived(sys?.memoryGb && sys.memoryGb > 0 ? formatBytes(sys.memoryGb * 1024 ** 3) : '');
+	const memoryGb = $derived(sys?.memoryBytes && sys.memoryBytes > 0 ? formatBytes(sys.memoryBytes) : '');
 </script>
 
 {#snippet readAgain()}

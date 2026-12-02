@@ -146,7 +146,11 @@ func (r *Relay) serveAgent(u *ws.Upgrade) {
 		u.Refuse(http.StatusForbidden)
 		return
 	}
-	if wantsV2(u) && r.opts.Hub != nil && !r.opts.Hub.ComputersOn(u.R.Context()) {
+	if wantsV2(u) {
+		refuseOldVersion(u)
+		return
+	}
+	if wantsV3(u) && r.opts.Hub != nil && !r.opts.Hub.ComputersOn(u.R.Context()) {
 		refuseChatOff(u)
 		return
 	}
@@ -156,7 +160,7 @@ func (r *Relay) serveAgent(u *ws.Upgrade) {
 		return
 	}
 	defer r.agentTokens.release(key)
-	if wantsV2(u) {
+	if wantsV3(u) {
 		if r.opts.Hub == nil {
 			refuseNoHub(u)
 			return
@@ -222,6 +226,10 @@ func (r *Relay) serveOperator(u *ws.Upgrade) {
 	}
 	defer r.operators.release(account)
 	if wantsV2(u) {
+		refuseOldVersion(u)
+		return
+	}
+	if wantsV3(u) {
 		if r.opts.Hub == nil || u.Param("id") != panelID || session.User() == nil {
 			refuseNoHub(u)
 			return

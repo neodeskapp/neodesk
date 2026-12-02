@@ -61,3 +61,35 @@ func TestCachedLiveViewAsksForANewOne(t *testing.T) {
 		})
 	}
 }
+
+// TestFileReadAsksInBytes: the console's file read reaches a NeoDesk
+// client as a files.read command whose offset and length name their unit.
+func TestFileReadAsksInBytes(t *testing.T) {
+	db := storetest.Migrated(t)
+	api := routetest.NewAPI()
+	api.Fallback = func(c routetest.Call) routetest.Reply {
+		switch {
+		case c.Method == "GET" && c.Target == "/api/peers/A1001":
+			return routetest.Reply{Status: 200, Body: `{"id":"A1001","hostname":"a","online":true}`}
+		case c.Method == "POST" && c.Target == "/api/peers/A1001/telemetry/command":
+			return routetest.Reply{Status: 200, Body: `{"status":"queued","id":7}`}
+		}
+		return routetest.Reply{Status: 404, Body: `{"error":"not found"}`}
+	}
+	w := routetest.New(t, routetest.Options{DB: db, API: api, Env: raisedLimits, Config: nodeLanguages})
+	api.Calls()
+	got := w.As("admin").Do("POST", "/api/devices/A1001/files/read", `{"path":"/etc/hostname","offset":3,"length":10}`)
+	if got.Status != http.StatusAccepted {
+		t.Fatalf("read: %d %s, want 202", got.Status, got.Body)
+	}
+	var queued string
+	for _, call := range api.Calls() {
+		if strings.HasPrefix(call, "POST /api/peers/A1001/telemetry/command") {
+			queued = call
+		}
+	}
+	if !strings.Contains(queued, `"offset_bytes":3`) || !strings.Contains(queued, `"length_bytes":10`) ||
+		strings.Contains(queued, `"offset":`) || strings.Contains(queued, `"length":`) {
+		t.Errorf("queued %q, want args offset_bytes 3 and length_bytes 10", queued)
+	}
+}

@@ -20,7 +20,7 @@ type uploaded struct {
 	Success  bool   `json:"success"`
 	FileID   string `json:"file_id"`
 	Filename string `json:"filename"`
-	Size     int64  `json:"size"`
+	Size     int64  `json:"size_bytes"`
 	URL      string `json:"url"`
 }
 

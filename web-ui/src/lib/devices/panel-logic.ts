@@ -398,7 +398,7 @@ export interface SysInfo {
 	cpuName: string;
 	cpuCores: number | null;
 	cpuGhz: number | null;
-	memoryGb: number | null;
+	memoryBytes: number | null;
 	displays: { name: string; width: number | null; height: number | null }[];
 	encoders: string[];
 	/** The hardware snapshot's read result when it isn't "ok" */
@@ -410,6 +410,10 @@ export function sysinfoOf(d: PanelDevice): SysInfo | null {
 	const hw = snapshot(d, 'hardware');
 	const raw = d.sysinfo ? obj(d.sysinfo) : hw ? hw.data : null;
 	if (!raw) return null;
+	// The console keeps the memory of the client's "16GB" text, in GiB; the
+	// client's hardware snapshot sends memory_bytes
+	const gib = num(raw.memory_gb);
+	const memoryBytes = d.sysinfo ? (gib === null ? null : gib * 1024 ** 3) : num(raw.memory_bytes);
 	const displays = parseJsonList(raw.displays_json ?? raw.displays).map((x, i) => {
 		const o = obj(x);
 		// Width and height come from the remote client: numbers only
@@ -433,7 +437,7 @@ export function sysinfoOf(d: PanelDevice): SysInfo | null {
 		cpuName: str(raw.cpu_name),
 		cpuCores: num(raw.cpu_cores),
 		cpuGhz: num(raw.cpu_freq_ghz),
-		memoryGb: num(raw.memory_gb),
+		memoryBytes,
 		displays,
 		encoders,
 		readStatus: hw && hw.status && hw.status !== 'ok' ? hw.status : ''
@@ -607,7 +611,7 @@ export interface Process {
 	name: string;
 	user: string;
 	cpu: number;
-	memoryMb: number;
+	memoryBytes: number;
 }
 
 /** Busiest first, at most 200 */
@@ -619,8 +623,8 @@ export function processesOf(data: unknown): Process[] {
 				pid: num(p.pid),
 				name: str(p.name),
 				user: str(p.user),
-				cpu: num(p.cpu) ?? 0,
-				memoryMb: num(p.memory_mb) ?? 0
+				cpu: num(p.cpu_percent) ?? 0,
+				memoryBytes: num(p.memory_bytes) ?? 0
 			};
 		})
 		.sort((a, b) => b.cpu - a.cpu)
@@ -699,7 +703,7 @@ export function filesOf(data: unknown, fallbackPath: string): Folder {
 			.slice(0, 1000)
 			.map((x) => {
 				const e = obj(x);
-				return { name: str(e.name), path: str(e.path), dir: !!e.is_dir, size: num(e.size) ?? 0 };
+				return { name: str(e.name), path: str(e.path), dir: !!e.is_dir, size: num(e.size_bytes) ?? 0 };
 			})
 	};
 }
@@ -913,6 +917,12 @@ export interface Load {
 	updatedAt: string;
 }
 
+/** Bytes per second from bits per second, null without a number */
+const bytesPerSecond = (bitsPerSecond: unknown) => {
+	const n = num(bitsPerSecond);
+	return n === null ? null : n / 8;
+};
+
 /** The time of a value, 0 when there is none */
 const timeOf = (v: string) => parseDate(v)?.getTime() ?? 0;
 
@@ -927,8 +937,9 @@ function snapshotLoad(d: PanelDevice): Load | null {
 		cpu: measured ? num(data.cpu_percent) : null,
 		memory: num(data.memory_percent),
 		disk: num(data.disk_percent),
-		netRx: num(network.received_per_second),
-		netTx: num(network.transmitted_per_second),
+		// The client sends bits per second; the panel shows bytes per second
+		netRx: bytesPerSecond(network.received_bps),
+		netTx: bytesPerSecond(network.transmitted_bps),
 		cpuUnmeasured: !measured && num(data.cpu_percent) !== null,
 		updatedAt: snap.collectedAt
 	};

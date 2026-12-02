@@ -113,7 +113,7 @@ type fleetRunArgs struct {
 	Type    string `json:"type"`
 	Script  string `json:"script"`
 	Shell   string `json:"shell"`
-	Timeout int    `json:"timeout"`
+	Timeout int    `json:"timeout_seconds"`
 }
 
 // fleetTimeout is the time limit the device gets: 10 to 3600 seconds.

@@ -88,7 +88,7 @@ type deviceFile struct {
 	ID        jsbind.Cell `json:"id"`
 	Name      string      `json:"name"`
 	Type      string      `json:"type"`
-	Size      jsbind.Cell `json:"size"`
+	Size      jsbind.Cell `json:"size_bytes"`
 	CommentID jsbind.Cell `json:"comment_id"`
 }
 

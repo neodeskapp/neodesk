@@ -125,6 +125,17 @@
    ]
   }
  },
+ "45 POST /api/devices/B1002/files/read {\"path\":\"/etc/hosts\"} as admin": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 202,
+   "answer": "{\"success\":true,\"pending\":true,\"data\":{\"pending\":true,\"command\":\"files.read\"}}",
+   "calls": [
+    "GET /api/peers/B1002",
+    "POST /api/peers/B1002/telemetry/command {\"command\":\"files.read\",\"args\":{\"path\":\"/etc/hosts\",\"offset_bytes\":0,\"length_bytes\":65536}}"
+   ]
+  }
+ },
  "55 GET /api/devices/A1001/services as admin agent {\"ok\":false,\"error\":\"agent_offline\"}": {
   "bug": "WS8",
   "answer": {
@@ -135,6 +146,110 @@
    ],
    "agent": [
     "{\"protocol_version\":1,\"type\":\"services.list\",\"request_id\":\"<id>\",\"payload\":null}"
+   ]
+  }
+ },
+ "65 POST /api/devices/A1001/files/read {\"path\":\"/a\",\"offset\":7,\"length\":9} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"/a\",\"offset_bytes\":7,\"length_bytes\":9}}"
+   ]
+  }
+ },
+ "66 POST /api/devices/A1001/files/read {} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":0,\"length_bytes\":65536}}"
+   ]
+  }
+ },
+ "67 POST /api/devices/A1001/files/read {\"offset\":-1,\"length\":1048577} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":0,\"length_bytes\":1048576}}"
+   ]
+  }
+ },
+ "68 POST /api/devices/A1001/files/read {\"offset\":\"12\",\"length\":\"0x10\"} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":12,\"length_bytes\":0}}"
+   ]
+  }
+ },
+ "69 POST /api/devices/A1001/files/read {\"offset\":\"abc\",\"length\":\" \"} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":0,\"length_bytes\":65536}}"
+   ]
+  }
+ },
+ "70 POST /api/devices/A1001/files/read {\"offset\":3.9,\"length\":-2.5} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":3,\"length_bytes\":0}}"
+   ]
+  }
+ },
+ "71 POST /api/devices/A1001/files/read {\"offset\":[1],\"length\":{\"a\":1}} as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":0,\"length_bytes\":65536}}"
+   ]
+  }
+ },
+ "73 POST /api/devices/A1001/files/read [1] as admin agent {\"ok\":true,\"data\":{\"content\":\"eA==\"}}": {
+  "bug": "formats part 6",
+  "answer": {
+   "status": 200,
+   "answer": "{\"success\":true,\"data\":{\"content\":\"eA==\"}}",
+   "calls": [
+    "GET /api/peers/A1001"
+   ],
+   "agent": [
+    "{\"protocol_version\":1,\"type\":\"files.read\",\"request_id\":\"<id>\",\"payload\":{\"path\":\"\",\"offset_bytes\":0,\"length_bytes\":65536}}"
    ]
   }
  }

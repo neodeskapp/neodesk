@@ -28,7 +28,7 @@ function msg(from: { id: string; name: string; kind?: 'user' | 'device' }, text:
 		text,
 		reply_to: null,
 		attachments: [],
-		created_at: Date.UTC(2026, 10, 26, 9, seq),
+		created_at: new Date(Date.UTC(2026, 10, 26, 9, seq)).toISOString(),
 		edited_at: null,
 		deleted: false,
 		reactions: {}

@@ -31,7 +31,7 @@ func TestAServerWithoutConsoleHasNoChat(t *testing.T) {
 	apiSrv := api.New(config.DefaultConfig(), database, peer.NewMap(), nil, "test")
 	ask := func() int {
 		rec := httptest.NewRecorder()
-		apiSrv.ListenerHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/ws/chat/900100001?v=2", nil))
+		apiSrv.ListenerHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/ws/chat/900100001?v=3", nil))
 		return rec.Code
 	}
 	if status := ask(); status != http.StatusServiceUnavailable {

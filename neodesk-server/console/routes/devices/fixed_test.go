@@ -90,6 +90,17 @@ var fixedSteps = []fixedStep{
 	{"node_agent", "151 GET /api/devices/C1003/processes as viewer", "L310"},
 	{"node_agent", "152 GET /api/devices/C1003/events as viewer", "L310"},
 	{"node_agent", "153 GET /api/devices/C1003/activity as viewer", "L310"},
+	// A file read reaches the agent with offset_bytes and length_bytes:
+	// the device protocol names its units (formats standard, part 6).
+	{"node_agent", `45 POST /api/devices/B1002/files/read {"path":"/etc/hosts"} as admin`, "formats part 6"},
+	{"node_agent", `65 POST /api/devices/A1001/files/read {"path":"/a","offset":7,"length":9} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `66 POST /api/devices/A1001/files/read {} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `67 POST /api/devices/A1001/files/read {"offset":-1,"length":1048577} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `68 POST /api/devices/A1001/files/read {"offset":"12","length":"0x10"} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `69 POST /api/devices/A1001/files/read {"offset":"abc","length":" "} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `70 POST /api/devices/A1001/files/read {"offset":3.9,"length":-2.5} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `71 POST /api/devices/A1001/files/read {"offset":[1],"length":{"a":1}} as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
+	{"node_agent", `73 POST /api/devices/A1001/files/read [1] as admin agent {"ok":true,"data":{"content":"eA=="}}`, "formats part 6"},
 	// The tag cut to 50 characters stops before the emoji that does not fit
 	// whole, where Node kept half of it.
 	{"node", `135 PUT /api/devices/A1001/tags {"tags":[" a ","",5,null,"b","  ","` + strings.Repeat("c", 60) + `","` + strings.Repeat("d😀", 30) + `"]} as admin`, "DGR2"},

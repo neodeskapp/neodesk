@@ -1,6 +1,6 @@
 /**
  * The console's chat in this tab (A242): one socket of version 2
- * (/ws/chat-operator/panel?v=2) shared by the chat page, the chat panel
+ * (/ws/chat-operator/panel?v=3) shared by the chat page, the chat panel
  * and the badges, the conversations' messages as they arrive, read marks,
  * typing, presence, unread counts, and the notifications (browser, sound,
  * tab title). The shell starts it for accounts with Support chat or Team
@@ -98,7 +98,7 @@ class ChatClient {
 		this.hooks = hooks;
 		if (this.sock) return;
 		this.status = 'connecting';
-		this.sock = socket('/ws/chat-operator/panel?v=2', {
+		this.sock = socket('/ws/chat-operator/panel?v=3', {
 			onmessage: (data) => this.handle(data),
 			onstatus: (s) => {
 				this.status = s;

@@ -3,8 +3,11 @@ package chat
 import (
 	"context"
 	"encoding/json"
+	"io"
+	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/chatstore"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -25,12 +28,12 @@ func hubRelay(t *testing.T, db *store.DB) (*testRelay, *chatstore.Store) {
 	return startRelay(t, RelayOptions{Scope: scope, Hub: hub}), st
 }
 
-// v2 opens a socket of version 2 and takes its welcome.
-func (tr *testRelay) v2(t *testing.T, who string) *testSocket {
+// v3 opens a socket of version 3 and takes its welcome.
+func (tr *testRelay) v3(t *testing.T, who string) *testSocket {
 	t.Helper()
-	path := "/ws/chat-operator/panel?v=2"
+	path := "/ws/chat-operator/panel?v=3"
 	if strings.HasPrefix(who, "dev") {
-		path = "/ws/chat/" + who + "?token=tok-" + who + "&v=2"
+		path = "/ws/chat/" + who + "?token=tok-" + who + "&v=3"
 	}
 	account := who
 	if strings.HasPrefix(who, "dev") {
@@ -41,8 +44,14 @@ func (tr *testRelay) v2(t *testing.T, who string) *testSocket {
 		t.Fatalf("%s: refused with %d", who, status)
 	}
 	got := s.takeAtLeast(1)
-	if !strings.Contains(got[0], `"type":"welcome"`) || !strings.Contains(got[0], `"v":2`) {
+	if !strings.Contains(got[0], `"type":"welcome"`) || !strings.Contains(got[0], `"v":3`) {
 		t.Fatalf("%s: first frames %q", who, got)
+	}
+	var welcome struct {
+		ServerTime string `json:"server_time"`
+	}
+	if json.Unmarshal([]byte(got[0]), &welcome) != nil || !isWireTime(welcome.ServerTime) {
+		t.Fatalf("%s: the welcome's server_time is not RFC 3339 with milliseconds: %s", who, got[0])
 	}
 	// What came after the welcome stays for the test to take
 	s.mu.Lock()
@@ -80,8 +89,8 @@ func textOf(f map[string]any) string {
 func TestSupportMessagesReachTheDeviceAndWhoSeesIt(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		relay, _ := hubRelay(t, db)
-		anna, ben, admin := relay.v2(t, "anna"), relay.v2(t, "ben"), relay.v2(t, "admin")
-		dev1 := relay.v2(t, "dev1")
+		anna, ben, admin := relay.v3(t, "anna"), relay.v3(t, "ben"), relay.v3(t, "admin")
+		dev1 := relay.v3(t, "dev1")
 		// dev1's empty history and its helper (nobody yet)
 		if got := frames(dev1.takeAtLeast(2), "history", "helper"); len(got) != 2 || got[1]["name"] != nil {
 			t.Fatalf("dev1 at the start: %v", got)
@@ -147,7 +156,7 @@ func TestDirectMessagesOfVersion2(t *testing.T) {
 		if _, err := st.Direct(context.Background(), 5, 6); err != nil {
 			t.Fatal(err)
 		}
-		anna, annaTab, ben, cleo, admin := relay.v2(t, "anna"), relay.v2(t, "anna"), relay.v2(t, "ben"), relay.v2(t, "cleo"), relay.v2(t, "admin")
+		anna, annaTab, ben, cleo, admin := relay.v3(t, "anna"), relay.v3(t, "anna"), relay.v3(t, "ben"), relay.v3(t, "cleo"), relay.v3(t, "admin")
 		for _, s := range []*testSocket{anna, annaTab, ben, cleo, admin} {
 			s.take()
 		}
@@ -201,7 +210,7 @@ func TestVersion1SocketsGetMessagesOfVersion2(t *testing.T) {
 		oldInbox := relay.open(t, "admin", "panel")
 		old.take()
 		oldInbox.take()
-		anna := relay.v2(t, "anna")
+		anna := relay.v3(t, "anna")
 		anna.send(t, `{"type":"send","conversation_id":"dev1","text":"hello from version 2"}`)
 		got := old.takeAtLeast(1)
 		if len(got) != 1 || !strings.Contains(got[0], `"type":"message","id":`) || !strings.Contains(got[0], `"from":"operator","from_name":"anna"`) ||
@@ -233,7 +242,7 @@ func TestOldMessagesAreForAdminsToRead(t *testing.T) {
 		if _, err := st.ImportLegacy(ctx); err != nil {
 			t.Fatal(err)
 		}
-		anna, admin := relay.v2(t, "anna"), relay.v2(t, "admin")
+		anna, admin := relay.v3(t, "anna"), relay.v3(t, "admin")
 		anna.take()
 		admin.take()
 
@@ -273,7 +282,7 @@ func asJSON(v any) string {
 func TestALongTextFitsAFrame(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		relay, _ := hubRelay(t, db)
-		dev1 := relay.v2(t, "dev1")
+		dev1 := relay.v3(t, "dev1")
 		dev1.take()
 		text := strings.Repeat("ü", chatstore.MaxText)
 		dev1.send(t, `{"type":"send","text":"`+text+`","client_id":"long"}`)
@@ -293,7 +302,7 @@ func TestErrorsNameTheirMessage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		dev1 := relay.v2(t, "dev1")
+		dev1 := relay.v3(t, "dev1")
 		dev1.take()
 		id := strings.TrimSpace(jsonNumber(m.ID))
 		dev1.send(t, `{"type":"edit","message_id":"`+id+`","text":"changed"}`)
@@ -314,7 +323,7 @@ func TestAReplyToFilesShowsTheFirstName(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		dev1 := relay.v2(t, "dev1")
+		dev1 := relay.v3(t, "dev1")
 		dev1.take()
 		dev1.send(t, `{"type":"send","text":"thanks","reply_to":"`+strings.TrimSpace(jsonNumber(files.ID))+`"}`)
 		got := frames(dev1.takeAtLeast(1), "message.new")
@@ -355,7 +364,7 @@ func TestAMessageThatReopensTellsEveryone(t *testing.T) {
 		if _, err := st.Close(ctx, "dev1", "admin", "fixed"); err != nil {
 			t.Fatal(err)
 		}
-		admin, dev1 := relay.v2(t, "admin"), relay.v2(t, "dev1")
+		admin, dev1 := relay.v3(t, "admin"), relay.v3(t, "dev1")
 		admin.take()
 		dev1.takeAtLeast(2)
 		dev1.take()
@@ -368,6 +377,58 @@ func TestAMessageThatReopensTellsEveryone(t *testing.T) {
 		helper := frames(dev1.takeType("helper"), "helper")
 		if len(helper) != 1 || helper[0]["state"] != "open" {
 			t.Errorf("the computer after its reopening message: %v", helper)
+		}
+	})
+}
+
+// isWireTime reports whether s is a time as the chat writes it: RFC 3339
+// in UTC with milliseconds, "2026-12-02T14:03:05.123Z".
+func isWireTime(s string) bool {
+	t, err := time.Parse(time.RFC3339, s)
+	return err == nil && len(s) == 24 && strings.HasSuffix(s, "Z") && s[19] == '.' && !t.IsZero()
+}
+
+// A socket of version 2 is refused before the upgrade, in the way its
+// clients take as chat being off for an hour, with a body that says to
+// update the app; a device socket and the console's alike.
+func TestVersion2IsRefused(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		relay, _ := hubRelay(t, db)
+		if s, status := relay.dial(t, "anna", "/ws/chat-operator/panel?v=2"); s != nil || status != http.StatusServiceUnavailable {
+			t.Errorf("the console's socket of version 2: %d, want 503", status)
+		}
+		conn, resp := dialRaw(t, relay.addr, "/ws/chat/dev1?token=tok-dev1&v=2")
+		if conn != nil || resp == nil || resp.StatusCode != http.StatusServiceUnavailable {
+			t.Fatalf("a device socket of version 2 was not refused with 503")
+		}
+		body, _ := io.ReadAll(resp.Body)
+		if resp.Header.Get("X-NeoDesk-Chat") != "chat_off" || resp.Header.Get("Retry-After") != "3600" ||
+			!strings.Contains(string(body), `"code":"update_required"`) || !strings.Contains(string(body), "Update the app") {
+			t.Errorf("the refusal: %d %v %s", resp.StatusCode, resp.Header, body)
+		}
+	})
+}
+
+// Messages carry their times as RFC 3339 and their files' sizes as
+// size_bytes; an unedited message has edited_at null.
+func TestMessagesOfVersion3NameTheirUnits(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		relay, _ := hubRelay(t, db)
+		anna := relay.v3(t, "anna")
+		anna.take()
+		dev1 := relay.v3(t, "dev1")
+		dev1.take()
+		dev1.send(t, `{"type":"send","text":"my printer stopped","client_id":"c1"}`)
+		got := frames(anna.takeType("message.new"), "message.new")
+		if len(got) != 1 {
+			t.Fatalf("anna got %v", got)
+		}
+		m := got[0]["message"].(map[string]any)
+		if at, _ := m["created_at"].(string); !isWireTime(at) {
+			t.Errorf("created_at = %#v, want RFC 3339 with milliseconds", m["created_at"])
+		}
+		if m["edited_at"] != nil {
+			t.Errorf("edited_at of an unedited message = %#v, want null", m["edited_at"])
 		}
 	})
 }

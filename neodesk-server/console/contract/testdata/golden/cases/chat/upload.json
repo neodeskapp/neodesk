@@ -125,7 +125,7 @@
     "json": {
      "file_id": "<volatile>",
      "filename": "<volatile>",
-     "size": 19,
+     "size_bytes": 19,
      "success": true,
      "url": "<volatile>"
     }

@@ -43,7 +43,7 @@ func TestTelemetryMetricsKeepAHistory(t *testing.T) {
 
 	send(1, map[string]any{
 		"cpu_percent": 37.5, "cpu_window_seconds": 60, "memory_percent": 41.25, "disk_percent": 22.5, "gpu_percent": nil,
-		"network": map[string]any{"received_bytes": 66000, "transmitted_bytes": 1800, "received_per_second": 1100, "transmitted_per_second": 30, "window_seconds": 60},
+		"network": map[string]any{"received_bytes": 66000, "transmitted_bytes": 1800, "received_bps": 8800, "transmitted_bps": 240, "window_seconds": 60},
 	}, "ok")
 	rows := history()
 	if len(rows) != 1 {

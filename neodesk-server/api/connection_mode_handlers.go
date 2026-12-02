@@ -275,6 +275,12 @@ func (s *Server) processConnectionModeAck(deviceID string, body clientHeartbeatR
 	}
 }
 
+// wireTime is a unix time as the device protocol writes times: RFC 3339
+// in UTC with milliseconds.
+func wireTime(unix int64) string {
+	return time.Unix(unix, 0).UTC().Format("2006-01-02T15:04:05.000Z")
+}
+
 func connectionModeWire(command *db.ConnectionModeCommand) map[string]any {
 	return map[string]any{
 		"command_id":  command.CommandID,
@@ -282,8 +288,8 @@ func connectionModeWire(command *db.ConnectionModeCommand) map[string]any {
 		"target_id":   command.DeviceID,
 		"target_uuid": command.DeviceUUID,
 		"mode":        command.Mode,
-		"issued_at":   command.IssuedAt,
-		"expires_at":  command.ExpiresAt,
+		"issued_at":   wireTime(command.IssuedAt),
+		"expires_at":  wireTime(command.ExpiresAt),
 		"reason":      command.Reason,
 	}
 }

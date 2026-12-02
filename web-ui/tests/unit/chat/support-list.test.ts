@@ -29,7 +29,7 @@ function conv(d: Device, more: Partial<InboxItem> = {}): InboxItem {
 		kind: 'support',
 		state: 'open',
 		last_message_id: '1',
-		last_message_at: 1,
+		last_message_at: '2026-11-26T09:00:00.000Z',
 		last_message: null,
 		unread: 0,
 		device: d,
@@ -113,7 +113,7 @@ describe('the Support list', () => {
 	});
 
 	test('"Waiting for someone" shows only while the computer waits for an answer', async () => {
-		open = [conv(reception, { waiting_since: 1 }), conv(lobby)];
+		open = [conv(reception, { waiting_since: '2026-11-26T09:00:00.000Z' }), conv(lobby)];
 		show();
 		const waiting = await screen.findByRole('button', { name: /reception-01/ });
 		expect(waiting).toHaveTextContent('Waiting for someone');

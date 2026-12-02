@@ -12,7 +12,7 @@ import (
 // A computer's support chat at the API port (L526). Computers send all
 // their calls to the server's API port (api-server, or the API port next
 // to the ID server), but the chat lives in the console: the chat socket of
-// version 2 (/ws/chat/<id>?v=2) and the computer's chat files
+// version 3 (/ws/chat/<id>?v=3) and the computer's chat files
 // (/api/chat/device/files, /api/chat/device/files/<id>) and the picture
 // of the person who helps (/api/chat/device/helper/picture), and the
 // computer's tickets (/api/tickets/nd and below, A277), the policy the
@@ -157,8 +157,9 @@ func deviceChatRequest(r *http.Request) (chat, socket bool) {
 }
 
 // deviceChatGate hands a computer's chat to the console and everything
-// else to next. The socket answers only for version 2: the chat of
-// version 1 never was on this port.
+// else to next. The socket answers only for version 3, and for version 2,
+// which the console refuses with a request to update the app: the chat
+// of version 1 never was on this port.
 func (s *Server) deviceChatGate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		chat, socket := deviceChatRequest(r)
@@ -167,7 +168,7 @@ func (s *Server) deviceChatGate(next http.Handler) http.Handler {
 			return
 		}
 		h := s.deviceChat.h.Load()
-		if socket && r.URL.Query().Get("v") != "2" || h == nil && s.deviceChat.none.Load() {
+		if v := r.URL.Query().Get("v"); socket && v != "3" && v != "2" || h == nil && s.deviceChat.none.Load() {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 			return
 		}
