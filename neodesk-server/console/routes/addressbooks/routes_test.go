@@ -149,7 +149,9 @@ func TestSharedAddressBooksFollowOwnersAndMembers(t *testing.T) {
 	if team.Name != "Front desk" || team.Note != "Reception PCs" || team.Owner == nil || team.Owner.Username != "e2e_operator" || team.Rule != 3 || !team.Manage || !team.Remove {
 		t.Fatalf("new book: %+v", team)
 	}
-	wantStatus(t, "a second book with the name", op.Do("POST", "/api/address-books", `{"name":"FRONT DESK"}`), 409)
+	if got := op.Do("POST", "/api/address-books", `{"name":"FRONT DESK"}`); got.Status != 409 || got.Body != `{"success":false,"error":"Another address book has this name."}` {
+		t.Errorf("a second book with the name: %d %s", got.Status, got.Body)
+	}
 
 	// The candidates of an operator in North are North's accounts
 	got := op.Do("GET", "/api/address-books/accounts", "")
