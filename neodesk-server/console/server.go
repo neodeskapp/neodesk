@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/admintoken"
@@ -390,10 +391,11 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 		Log:        kit.NewLogger(cfg.LogLevel, cfg.Production),
 		Jobs:       s.jobs,
 
-		Leases:    opts.Leases,
-		Clustered: opts.Clustered,
-		KV:        kvOrMemory(opts.KV),
-		Sites:     sitedata.New(opts.Data),
+		Leases:       opts.Leases,
+		Clustered:    opts.Clustered,
+		KV:           kvOrMemory(opts.KV),
+		Sites:        sitedata.New(opts.Data),
+		AddressBooks: addressbooks.New(opts.Data),
 	}
 	s.deps.ServerInfo = serverinfo.New(serverinfo.Options{
 		PubKeyPath: cfg.PubKeyPath,

@@ -14,7 +14,9 @@ import (
 // runs in (api.FleetScope): the devices the account sees now, by its
 // folders, device groups with an access list and grants. allowed is nil
 // for an account without a limit; a name that is no account answers
-// api.ErrFleetAccountGone. The API server asks before every run, a
+// api.ErrFleetAccountGone, a disabled account api.ErrFleetAccountDisabled
+// and one whose role lacks org.manage_devices api.ErrFleetAccountNoFleet.
+// The API server asks before every run, a
 // schedule's too, so a device that joins a group or tag later reaches
 // the task only when its account sees it.
 func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(deviceID string) bool, err error) {
@@ -34,6 +36,18 @@ func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(d
 	}
 	if a == nil || a.ID.V == 0 {
 		return nil, api.ErrFleetAccountGone
+	}
+	if a.Disabled.True() {
+		return nil, api.ErrFleetAccountDisabled
+	}
+	if s.deps.Access != nil {
+		ok, err := s.deps.Access.RoleHasEffectivePermission(ctx, a.Role.String, "org.manage_devices")
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, api.ErrFleetAccountNoFleet
+		}
 	}
 	user := &session.User{ID: a.ID.V, Username: a.Username, Role: a.Role.String}
 	scope, err := s.deps.DeviceGroups.LimitedScope(ctx, user, func() []*goapi.Object {
