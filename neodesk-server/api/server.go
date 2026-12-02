@@ -842,6 +842,8 @@ func (s *Server) routes() *http.ServeMux {
 	s.supportCallerRoutes(mux)
 	// Fleet tasks, resources, workflows and compliance (fleet_handlers.go)
 	s.fleetRoutes(mux)
+	// What devices may use (resource_control.go)
+	s.resourceControlRoutes(mux)
 
 	s.consoleLoginRoutes(mux)
 
