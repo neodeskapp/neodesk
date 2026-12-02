@@ -32,6 +32,8 @@ func (s *Server) fleetRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/fleet/tasks/{taskId}", s.requirePermission(auth.PermOrgManageDevices, s.handleDeleteFleetTask))
 	mux.HandleFunc("GET /api/fleet/tasks/{taskId}/output", s.requirePermission(auth.PermOrgManageDevices, s.handleFleetTaskOutput))
 	mux.HandleFunc("POST /api/fleet/tasks/{taskId}/retry", s.requirePermission(auth.PermOrgManageDevices, s.handleRetryFleetTask))
+	mux.HandleFunc("POST /api/fleet/tasks/{taskId}/run", s.requirePermission(auth.PermOrgManageDevices, s.handleRunFleetTask))
+	mux.HandleFunc("POST /api/fleet/tasks/{taskId}/cancel", s.requirePermission(auth.PermOrgManageDevices, s.handleCancelFleetTask))
 
 	// Workflows
 	mux.HandleFunc("GET /api/fleet/workflows", s.requirePermission(auth.PermOrgManageDevices, s.handleListFleetWorkflows))
@@ -795,6 +797,87 @@ func (s *Server) handleRetryFleetTask(w http.ResponseWriter, r *http.Request) {
 	s.auditFleet(r, audit.ActionFleetTaskRetried, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), map[string]string{
 		"devices_queued": strconv.Itoa(queued)}))
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "queued": queued, "status": status})
+}
+
+// handleRunFleetTask starts a task once now, outside its schedule, on the
+// devices its targets name for the caller now. Its schedule stays as it
+// is. A task whose last run is still open answers 409: cancel it first.
+func (s *Server) handleRunFleetTask(w http.ResponseWriter, r *http.Request) {
+	task := s.fleetTaskFor(w, r)
+	if task == nil {
+		return
+	}
+	fleet := s.db.Fleet()
+	open, err := fleet.ListOpenFleetRuns(task.ID)
+	if err != nil {
+		writeInternalError(w, err, "run fleet task")
+		return
+	}
+	if len(open) > 0 {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "The task is still running"})
+		return
+	}
+	targets, terr := s.resolveFleetTargets(r, task.Targets)
+	if terr != nil {
+		terr.write(w)
+		return
+	}
+	queued, skipped, err := s.runFleetTask(s.eventActor(r), task, task.NextRun, targets)
+	if err != nil {
+		writeInternalError(w, err, "run fleet task")
+		return
+	}
+	s.auditFleet(r, audit.ActionFleetTaskStarted, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), map[string]string{
+		"devices": strconv.Itoa(len(targets.Devices)), "devices_queued": strconv.Itoa(queued)}))
+	status, _ := fleet.RefreshFleetTaskStatus(task.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "queued": queued, "skipped": nonNil(skipped), "status": status})
+}
+
+// handleCancelFleetTask cancels the open runs of a task's last run: a
+// device that has not started it skips it, and the answer of one that
+// has is not taken. Each run shows as cancelled, and so does the task. A
+// task without an open run answers 409.
+func (s *Server) handleCancelFleetTask(w http.ResponseWriter, r *http.Request) {
+	task := s.fleetTaskFor(w, r)
+	if task == nil {
+		return
+	}
+	fleet := s.db.Fleet()
+	who := s.eventActor(r)
+	now := time.Now().UTC().Format(time.RFC3339)
+	s.fleet.mu.Lock()
+	open, err := fleet.ListOpenFleetRuns(task.ID)
+	cancelled := 0
+	if err == nil {
+		for _, run := range open {
+			if run.CommandID > 0 {
+				_ = s.db.CompleteTelemetryCommand(run.DeviceID, run.CommandID, db.FleetRunCancelled, "")
+			}
+			run.Status, run.FinishedAt = db.FleetRunCancelled, now
+			note := "Cancelled by " + who + "."
+			if out := strings.TrimRight(run.Output, "\n"); out != "" {
+				note = out + "\n" + note
+			}
+			run.Output = note
+			if err = fleet.UpdateFleetRun(run); err != nil {
+				break
+			}
+			cancelled++
+		}
+	}
+	s.fleet.mu.Unlock()
+	if err != nil {
+		writeInternalError(w, err, "cancel fleet task")
+		return
+	}
+	if cancelled == 0 {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "The task is not running"})
+		return
+	}
+	status, _ := fleet.RefreshFleetTaskStatus(task.ID)
+	s.auditFleet(r, audit.ActionFleetTaskCancelled, strconv.FormatInt(task.ID, 10), fleetTaskDetails(s.fleetTaskMasked(nil, task), map[string]string{
+		"devices_cancelled": strconv.Itoa(cancelled)}))
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "cancelled": cancelled, "status": status})
 }
 
 // ── Compliance ─────────────────────────────────────────────────────────
