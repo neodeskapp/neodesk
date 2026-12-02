@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/branding/upload-logo",
   "notes": [
-   "multipart form: logo (file logo, 70 bytes)"
+   "multipart form: logo (file logo, 34 bytes)"
   ]
  },
  "recordings": 2,
