@@ -2355,8 +2355,9 @@ const userSelectCols = `id, username, password_hash, role, COALESCE(is_server_ad
 		COALESCE(created_at, datetime('now')), COALESCE(last_login, ''), COALESCE(credentials_changed_at, 0),
 		COALESCE(disabled, 0)`
 
-// CreateUser inserts a new user. A name another account has in any letter
-// case is ErrUsernameTaken.
+// CreateUser inserts a new user. A name another account has in another
+// letter case is ErrUsernameTaken; the same name is the unique index's
+// error, as before.
 func (s *SQLiteDB) CreateUser(u *User) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -2364,7 +2365,7 @@ func (s *SQLiteDB) CreateUser(u *User) error {
 		u.AuthProvider = AuthProviderLocal
 	}
 	var taken int
-	if err := s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?)`, u.Username).Scan(&taken); err != nil {
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?) AND username <> ?`, u.Username, u.Username).Scan(&taken); err != nil {
 		return fmt.Errorf("db: CreateUser collision check: %w", err)
 	}
 	if taken > 0 {

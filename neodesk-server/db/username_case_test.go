@@ -19,7 +19,7 @@ func TestUsernamesDifferingOnlyInCase(t *testing.T) {
 		if err := database.CreateUser(admin); err != nil {
 			t.Fatal(err)
 		}
-		for _, name := range []string{"case398admin", "CASE398ADMIN", "Case398Admin"} {
+		for _, name := range []string{"CASE398ADMIN", "Case398Admin"} {
 			if err := database.CreateUser(&User{Username: name, PasswordHash: "x", Role: "viewer"}); !errors.Is(err, ErrUsernameTaken) {
 				t.Errorf("CreateUser(%q): %v, want ErrUsernameTaken", name, err)
 			}

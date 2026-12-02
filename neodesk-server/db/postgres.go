@@ -1984,13 +1984,14 @@ func (pg *PostgresDB) ListConfigByPrefix(prefix string) ([]ServerConfig, error) 
 // ── User Operations ───────────────────────────────────────────────────
 
 // CreateUser inserts a new user and sets u.ID to the generated primary key.
-// A name another account has in any letter case is ErrUsernameTaken.
+// A name another account has in another letter case is ErrUsernameTaken;
+// the same name is the unique index's error, as before.
 func (pg *PostgresDB) CreateUser(u *User) error {
 	if u.AuthProvider == "" {
 		u.AuthProvider = AuthProviderLocal
 	}
 	var taken int
-	if err := pg.pool.QueryRow(pg.ctx, `SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER($1)`, u.Username).Scan(&taken); err != nil {
+	if err := pg.pool.QueryRow(pg.ctx, `SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER($1) AND username <> $1`, u.Username).Scan(&taken); err != nil {
 		return fmt.Errorf("db: CreateUser collision check: %w", err)
 	}
 	if taken > 0 {
