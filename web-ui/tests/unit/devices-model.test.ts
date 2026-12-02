@@ -10,6 +10,7 @@ import {
 	searchText,
 	stateLabelKey,
 	stateTone,
+	tagSummary,
 	typeLabel,
 	type DeviceLike,
 	type Filters
@@ -210,5 +211,21 @@ describe('counts and sorting', () => {
 		];
 		const sorted = sortRows(rows, { sortValue: lastSeenValue, dir: 'desc' });
 		expect(ids(sorted)).toEqual(['c', 'a', 'b']);
+	});
+});
+
+describe('tags in a long list', () => {
+	test('the first tag and the others to count', () => {
+		expect(tagSummary(['office', 'finance', 'windows'])).toEqual({
+			first: 'office',
+			more: ['finance', 'windows']
+		});
+		expect(tagSummary(['lab'])).toEqual({ first: 'lab', more: [] });
+	});
+
+	test('blank tags are left out; none gives null', () => {
+		expect(tagSummary([' ', 'lab', ''])).toEqual({ first: 'lab', more: [] });
+		expect(tagSummary([])).toBeNull();
+		expect(tagSummary(null)).toBeNull();
 	});
 });
