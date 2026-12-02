@@ -28,12 +28,28 @@ var profileTable = []struct{ sqlite, postgres string }{
 		)`},
 }
 
-// Ensure creates the table when it is missing. Running it again changes
-// nothing.
+// Ensure creates the table when it is missing and adds the columns an
+// older table lacks. Running it again changes nothing.
 func Ensure(ctx context.Context, db *store.DB) error {
 	for _, t := range profileTable {
 		if _, err := db.Exec(ctx, db.Pick(t.sqlite, t.postgres)); err != nil {
 			return fmt.Errorf("account profile: %w", err)
+		}
+	}
+	if db.IsPostgres() {
+		_, err := db.Exec(ctx, `ALTER TABLE account_profile ADD COLUMN IF NOT EXISTS browser_language TEXT NOT NULL DEFAULT ''`)
+		if err != nil {
+			return fmt.Errorf("account profile: add browser_language: %w", err)
+		}
+		return nil
+	}
+	var n int
+	if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM pragma_table_info('account_profile') WHERE name = 'browser_language'`).Scan(&n); err != nil {
+		return fmt.Errorf("account profile: read columns: %w", err)
+	}
+	if n == 0 {
+		if _, err := db.Exec(ctx, `ALTER TABLE account_profile ADD COLUMN browser_language TEXT NOT NULL DEFAULT ''`); err != nil {
+			return fmt.Errorf("account profile: add browser_language: %w", err)
 		}
 	}
 	return nil

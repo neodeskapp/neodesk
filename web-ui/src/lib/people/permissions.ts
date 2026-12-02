@@ -14,7 +14,6 @@
 
 import type { Change } from '#lib/ui/settings/draft.svelte.ts';
 import type { PermissionNeed, RoleChange, RoleInfo, RoleOverride, RoleUses } from '#lib/api/roles.ts';
-import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -414,7 +413,7 @@ function groupSummary(
 export function roleUsesList(uses: RoleUses, t: T): string[] {
 	const out: string[] = [];
 	const count = (n: number, one: string, many: string) =>
-		t(pluralKey(`permissions.${one}`, `permissions.${many}`, n), { count: n });
+		n === 1 ? t(`permissions.${one}`) : t(`permissions.${many}`, { count: n });
 	if (uses.accounts > 0) out.push(count(uses.accounts, 'uses_accounts_one', 'uses_accounts'));
 	if (uses.api_keys > 0) out.push(count(uses.api_keys, 'uses_keys_one', 'uses_keys'));
 	// ldap, oidc, saml (with SCIM) and passkeys

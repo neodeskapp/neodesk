@@ -3,6 +3,9 @@ package limits
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"mime"
@@ -116,6 +119,69 @@ const wanDefaultBodyLimit = 1024
 // browser sign-in was allowed.
 const wanSignInPollPath = "/api/oidc/auth-query"
 
+// The client API port counts a request per device where it names one, so
+// that the computers of an office behind one address don't share one
+// budget (#406): a heartbeat or sysinfo call by the device ID in its body,
+// a call with a bearer token by that token, in both cases together with
+// the address, so that nobody uses up another device's budget by sending
+// its ID. Sign-in and enrollment name no device and count per address.
+// Device IDs are the caller's word, so every address also has a ceiling
+// over all its devices, as on the API port (api heartbeatsPerAddress).
+const (
+	wanPerDevice       = 60
+	wanAddressCeiling  = 6000
+	wanDeviceIDMaxSize = 128
+)
+
+// wanDeviceBodyPaths are the paths whose JSON body names the device (id,
+// else uuid).
+var wanDeviceBodyPaths = map[string]bool{"/api/heartbeat": true, "/api/sysinfo": true, "/api/sysinfo_ver": true}
+
+// wanAddressOnlyPaths are the sign-in and enrollment paths: they count per
+// address, also with a bearer token.
+var wanAddressOnlyPaths = map[string]bool{
+	"/api/login": true, "/api/logout": true, "/api/login-options": true,
+	"/api/oidc/auth": true, "/api/oidc/auth-query": true, "/api/oidc/callback": true, "/api/auth/oidc/callback": true,
+	"/api/devices/register": true, "/api/devices/register/status": true, "/api/devices/deploy": true,
+	"/api/pairing/redeem": true, "/api/pairing/config": true,
+	"/api/nd/register-request": true, "/api/nd/register-status": true,
+	"/api/device-password/answer": true,
+}
+
+var reWANDeviceID = regexp.MustCompile(`^[A-Za-z0-9_+/=-]+$`)
+
+// wanDeviceKey names the device a request counts against, "" for none.
+// body is the request's body when it was read whole, else nil.
+func wanDeviceKey(r *http.Request, p string, body []byte) string {
+	if wanAddressOnlyPaths[p] {
+		return ""
+	}
+	if wanDeviceBodyPaths[p] && body != nil {
+		var named struct {
+			ID   any `json:"id"`
+			UUID any `json:"uuid"`
+		}
+		if json.Unmarshal(body, &named) == nil {
+			for _, v := range []any{named.ID, named.UUID} {
+				if id, ok := v.(string); ok && id != "" && len(id) <= wanDeviceIDMaxSize && reWANDeviceID.MatchString(id) {
+					return "device|" + id
+				}
+			}
+		}
+	}
+	auth := r.Header.Get("Authorization")
+	if len(auth) > 7 && strings.EqualFold(auth[:7], "Bearer ") {
+		if token := strings.TrimSpace(auth[7:]); token != "" {
+			sum := sha256.Sum256([]byte(token))
+			return "token|" + hex.EncodeToString(sum[:16])
+		}
+	}
+	return ""
+}
+
+// wanDevice carries a request's device key to the limiters.
+type wanDevice struct{}
+
 // WANOptions configure the client API port's stack.
 type WANOptions struct {
 	// ClientIP is the client's address (req.ip under TRUST_PROXY).
@@ -150,9 +216,11 @@ type wanMessage struct {
 //  3. A log line when the answer is out.
 //  4. The path list: 404 for a path that is not on it, 405 for a method
 //     the path does not take. Both without a body.
-//  5. Limiters per address and minute: 60 for everything but the sign-in
-//     poll, 180 for the sign-in poll (GET /api/oidc/auth-query), 20 for
-//     POST under /api/audit/, 5 for /api/login and /api/logout.
+//  5. Limiters per minute: 60 per device for a request that names one
+//     (wanDeviceKey) with a ceiling of 6000 per address over all devices,
+//     else 60 per address; per address 180 for the sign-in poll (GET
+//     /api/oidc/auth-query), 20 for POST under /api/audit/, 5 for
+//     /api/login and /api/logout.
 //  6. POST needs the media type application/json (any letter case) in
 //     its Content-Type, or it gets 415.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
@@ -188,8 +256,17 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 	// second until the person allowed it, next to its own calls; within
 	// the 60 of everything else it got 429 after about a minute.
 	isSignInPoll := func(r *http.Request) bool { return httpx.RawPath(r) == wanSignInPollPath }
+	device := func(r *http.Request) string {
+		named, _ := r.Context().Value(wanDevice{}).(string)
+		return named
+	}
 	global := New(Config{Name: "wanGlobalLimiter", WindowMs: minute, Max: 60, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
-		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) }})
+		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) || device(r) != "" }})
+	ceiling := New(Config{Name: "wanAddressCeiling", WindowMs: minute, Max: wanAddressCeiling, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
+	perDevice := New(Config{Name: "wanDeviceLimiter", WindowMs: minute, Max: wanPerDevice, Message: wanMessage{"Too many requests"},
+		Key: func(r *http.Request) string { return device(r) + "|" + key(r) }, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
 	signInPoll := New(Config{Name: "wanSignInPollLimiter", WindowMs: minute, Max: 180, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return !isSignInPoll(r) }})
 	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Key: key, Now: opts.Now,
@@ -209,7 +286,27 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				w.WriteHeader(status)
 				return
 			}
-			for _, l := range []*Limiter{global, signInPoll, audit, login} {
+			limit, ok := wanBodyLimits[p]
+			if !ok {
+				limit = wanDefaultBodyLimit
+			}
+			// A body that names the device is read before the limiters
+			// count; its errors are answered after them, as for any body
+			var body []byte
+			var err error
+			read := false
+			if wanDeviceBodyPaths[p] && r.Method == http.MethodPost && isJSON(r.Header.Get("Content-Type")) {
+				body, err = io.ReadAll(io.LimitReader(r.Body, limit+1))
+				read = true
+			}
+			var whole []byte
+			if read && err == nil && int64(len(body)) <= limit {
+				whole = body
+			}
+			if named := wanDeviceKey(r, p, whole); named != "" {
+				r = r.WithContext(context.WithValue(r.Context(), wanDevice{}, named))
+			}
+			for _, l := range []*Limiter{global, ceiling, perDevice, signInPoll, audit, login} {
 				if !l.allow(w, r, p) {
 					return
 				}
@@ -218,11 +315,9 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				httpx.WriteJSON(w, r, http.StatusUnsupportedMediaType, wanMessage{"Content-Type must be application/json"})
 				return
 			}
-			limit, ok := wanBodyLimits[p]
-			if !ok {
-				limit = wanDefaultBodyLimit
+			if !read {
+				body, err = io.ReadAll(io.LimitReader(r.Body, limit+1))
 			}
-			body, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
 			if err != nil {
 				// The body did not arrive: in time (the listener's read
 				// deadline) it is 408, else the connection broke or the

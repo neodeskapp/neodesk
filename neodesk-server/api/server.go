@@ -1351,6 +1351,9 @@ func (s *Server) handleListPeers(w http.ResponseWriter, r *http.Request) {
 		// device_blocked); the signal server refuses it, so it is not
 		// online.
 		Blocked string `json:"blocked,omitempty"`
+		// Paused: the person stopped accepting connections on the
+		// computer, which still sends its paused heartbeats (peer_paused.go)
+		Paused bool `json:"paused,omitempty"`
 	}
 
 	result := make([]peerResponse, len(peers))
@@ -1365,7 +1368,7 @@ func (s *Server) handleListPeers(w http.ResponseWriter, r *http.Request) {
 		// NeoDesk clients may be reachable through the HTTP heartbeat API
 		// without a UDP/WebSocket signal entry. Use the recent DB heartbeat as
 		// the liveness source in that case.
-		if !liveOnline && !keyRefused && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= config.RegTimeout {
+		if !liveOnline && !keyRefused && heartbeatSaysOnline(p) {
 			liveOnline = true
 			liveStatus = peer.StatusOnline
 		}
@@ -1413,6 +1416,7 @@ func (s *Server) handleListPeers(w http.ResponseWriter, r *http.Request) {
 			MeshNodeID:    meshNodeID,
 			KeyRefused:    keyRefused,
 			Blocked:       blocked,
+			Paused:        !liveOnline && !keyRefused && blocked == "" && peerPaused(p),
 		}
 	}
 
@@ -1492,7 +1496,7 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 	if snap, ok := s.peers.GetSnapshot(p.ID, config.DegradedThreshold, config.CriticalThreshold); ok && !keyRefused {
 		liveStatus = snap.Status
 	}
-	if !liveOnline && !keyRefused && !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= config.RegTimeout {
+	if !liveOnline && !keyRefused && heartbeatSaysOnline(p) {
 		liveOnline = true
 		liveStatus = peer.StatusOnline
 	}
@@ -1535,6 +1539,7 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		MeshNodeID    string      `json:"mesh_node_id,omitempty"`
 		KeyRefused    bool        `json:"key_refused,omitempty"`
 		Blocked       string      `json:"blocked,omitempty"`
+		Paused        bool        `json:"paused,omitempty"`
 		// KeyRequest is a new key the device brought to an invite,
 		// which an administrator approves (device_key.go)
 		KeyRequest map[string]any `json:"key_request,omitempty"`
@@ -1559,6 +1564,7 @@ func (s *Server) handleGetPeer(w http.ResponseWriter, r *http.Request) {
 		MeshNodeID:    meshNodeID,
 		KeyRefused:    keyRefused,
 		Blocked:       blocked,
+		Paused:        !liveOnline && !keyRefused && blocked == "" && peerPaused(p),
 		KeyRequest:    s.keyRequestOf(p.ID),
 	})
 }

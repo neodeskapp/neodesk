@@ -161,7 +161,8 @@ var (
 	ErrPeerNotFound      = errors.New("db: peer not found")
 	ErrPeerIDExists      = errors.New("db: peer ID already exists")
 	ErrPeerIDSoftDeleted = errors.New("db: peer ID belongs to a deleted peer")
-	// ErrUsernameTaken is returned by RenameUser when the target name is in use.
+	// ErrUsernameTaken is returned by CreateUser and RenameUser when another
+	// account has the name, in any letter case.
 	ErrUsernameTaken = errors.New("db: username already exists")
 	// ErrInvitationNotOpen is RedeemOrgInvitation's answer for an
 	// invitation that does not exist, is used or has expired.

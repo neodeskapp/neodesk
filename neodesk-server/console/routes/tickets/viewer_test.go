@@ -18,6 +18,7 @@ import (
 func TestAViewerReadsOnlyItsOwnTickets(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		g := newGroup(t, db)
+		withUsers(t, db)
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Secret","description":"about C","device_id":"C","assigned_to":"e2e_operator"}`), 201, "")
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Mine","assigned_to":"e2e_viewer"}`), 201, "")
 		g.want(g.do("admin", "POST", "/api/tickets", `{"title":"Nobody's"}`), 201, "")

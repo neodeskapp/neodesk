@@ -244,10 +244,7 @@
 					'NeoDesk Desktop and installed NeoDesk Companions on Windows install updates by themselves.'
 				);
 			case 'update.channel':
-				return tf(
-					'policies.update_channel_hint',
-					"Which releases NeoDesk Desktop installs. The apps don't get Development builds."
-				);
+				return tf('policies.update_channel_hint', 'Which releases NeoDesk Desktop installs.');
 			default:
 				return '';
 		}

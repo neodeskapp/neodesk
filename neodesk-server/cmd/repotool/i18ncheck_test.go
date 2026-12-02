@@ -269,3 +269,27 @@ func TestLooksLikeEnglishFallback(t *testing.T) {
 		}
 	}
 }
+
+// A plural form a language adds to a count text ("x#few") is no key of its
+// own: Polish forms don't make English miss keys, and another language's
+// forms are no extra keys (#387).
+func TestI18nCheckLeavesOutPluralForms(t *testing.T) {
+	root := t.TempDir()
+	en := `{"a": {"x": "{count} rows"}}`
+	writeTree(t, root, map[string]string{
+		consoleLang + "en.json": en,
+		consoleLang + "pl.json": `{"a": {"x": "{count} wierszy", "x#few": "{count} wiersze", "x#many": "{count} wierszy"}}`,
+		consoleLang + "ar.json": `{"a": {"x": "{count} صف", "x#two": "صفان", "x#plenty": "?"}}`,
+	})
+	r := runCommand(i18nCheck, root, "--system", "console", "--json")
+	if r.code != 0 {
+		t.Errorf("exit %d, want 0: plural forms are no missing keys", r.code)
+	}
+	for _, want := range []string{`"baselineCount": 1,`, `"enMissingVsPL": [],`, `"extra": [
+          "a.x#plenty"
+        ],`} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("report lacks %s:\n%s", want, r.stdout)
+		}
+	}
+}
