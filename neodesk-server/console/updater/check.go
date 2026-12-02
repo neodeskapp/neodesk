@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 )
 
 // Component is one part of NeoDesk a changed file belongs to, as the
@@ -161,7 +163,7 @@ type CheckResult struct {
 	UpdateAvailable      bool                 `json:"updateAvailable"`
 	CommitsBehind        int                  `json:"commitsBehind"`
 	LatestMessage        string               `json:"latestMessage"`
-	LatestDate           string               `json:"latestDate"`
+	LatestDate           httpx.Time           `json:"latestDate"`
 	LatestAuthor         string               `json:"latestAuthor"`
 	Components           map[string]Component `json:"components"`
 	DockerShaUnknown     bool                 `json:"dockerShaUnknown,omitempty"`
@@ -193,7 +195,7 @@ func (s *Service) Check(ctx context.Context) (*CheckResult, error) {
 	local := s.opts.Commit
 	out := &CheckResult{
 		LocalVersion: s.opts.Version, LocalSHA: nullable(local), RemoteSHA: rel.Manifest.SHA,
-		LatestMessage: headline(firstNonEmpty(rel.Name, rel.Tag)), LatestDate: rel.PublishedAt, LatestAuthor: rel.Author,
+		LatestMessage: headline(firstNonEmpty(rel.Name, rel.Tag)), LatestDate: httpx.StoredTime(rel.PublishedAt), LatestAuthor: rel.Author,
 		Components: map[string]Component{}, LatestVersion: rel.Manifest.Version, ReleaseTag: rel.Tag, Signature: rel.Trust,
 		note: rel.Note,
 	}

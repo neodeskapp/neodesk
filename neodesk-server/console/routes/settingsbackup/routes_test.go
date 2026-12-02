@@ -228,6 +228,10 @@ func TestRestore(t *testing.T) {
 			{"snapshot, nothing chosen", post("backup", "b.json", []byte(`{"_format":"neodesk-backup","_version":1,"_created":null,"console":{}}`),
 				map[string]string{"restoreSettings": "false", "restoreBranding": "false", "restoreFolders": "false", "restoreGroups": "false", "restoreAddressBooks": "false"}), 200,
 				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","addressBooks"],"warnings":[],"backupDate":null}}`},
+			// the time the file names is answered as an API time
+			{"snapshot with its time", post("backup", "b.json", []byte(`{"_format":"neodesk-backup","_version":1,"_created":"2026-12-02T14:03:05Z","console":{}}`),
+				map[string]string{"restoreSettings": "false", "restoreBranding": "false", "restoreFolders": "false", "restoreGroups": "false", "restoreAddressBooks": "false"}), 200,
+				`{"success":true,"data":{"type":"config","restored":[],"skipped":["settings","branding","users","folders","groups","addressBooks"],"warnings":[],"backupDate":"2026-12-02T14:03:05.000Z"}}`},
 		} {
 			if c.res.Status != c.status || (c.body != "" && c.res.Body != c.body) {
 				t.Errorf("%s: %d %s", c.name, c.res.Status, c.res.Body)

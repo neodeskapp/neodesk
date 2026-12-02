@@ -180,9 +180,20 @@ func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
 	data.Set("restored", strings2any(result.Restored))
 	data.Set("skipped", strings2any(result.Skipped))
 	data.Set("warnings", strings2any(result.Warnings))
-	data.Set("backupDate", member(parsed, "_created"))
+	data.Set("backupDate", backupTime(member(parsed, "_created")))
 	data.Set("backupVersion", member(parsed, "_console_version"))
 	writeData(w, r, branding.Stringify(data))
+}
+
+// backupTime is the time a backup file says it was made as an API time,
+// nil when it names none that reads as a time.
+func backupTime(v any) any {
+	if text, ok := v.(string); ok {
+		if t, ok := httpx.ParseStoredTime(text); ok {
+			return httpx.ISOTime(t)
+		}
+	}
+	return nil
 }
 
 // audit writes the audit entry of a restore. The restore is done when it

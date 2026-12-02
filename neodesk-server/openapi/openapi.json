@@ -23630,8 +23630,12 @@
            "type": "boolean"
           },
           "cert_modified": {
-           "type": "string",
-           "description": "When the certificate file changed, RFC 3339; empty without the file"
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "When the certificate file changed, RFC 3339; empty without the file",
+           "format": "date-time"
           }
          },
          "description": "Only enabled when MeshCentral support is off"
@@ -56417,8 +56421,12 @@
              "description": "Full backups only: restart the server to finish"
             },
             "backupDate": {
-             "type": "string",
-             "description": "Settings snapshots only: when the snapshot was made"
+             "type": [
+              "string",
+              "null"
+             ],
+             "description": "Settings snapshots only: when the snapshot was made",
+             "format": "date-time"
             },
             "backupVersion": {
              "type": "string",
@@ -57934,7 +57942,11 @@
              "type": "string"
             },
             "latestDate": {
-             "type": "string"
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time"
             },
             "latestAuthor": {
              "type": "string"
@@ -86942,8 +86954,12 @@
            "type": "boolean"
           },
           "cert_modified": {
-           "type": "string",
-           "description": "When the certificate file changed, RFC 3339; empty without the file"
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "When the certificate file changed, RFC 3339; empty without the file",
+           "format": "date-time"
           }
          },
          "description": "Only enabled when MeshCentral support is off"
