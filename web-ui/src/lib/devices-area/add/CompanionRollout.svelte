@@ -256,6 +256,22 @@
 		font-weight: 600;
 		cursor: pointer;
 	}
+	.table-scroll {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	th,
+	td {
+		padding: var(--space-2) var(--space-3);
+		border-block-end: 1px solid var(--border);
+		text-align: start;
+	}
+	thead th {
+		color: var(--text-muted);
+	}
 	h3 {
 		margin: var(--space-4) 0 0;
 	}
