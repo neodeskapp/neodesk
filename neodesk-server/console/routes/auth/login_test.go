@@ -337,6 +337,35 @@ func TestLoginSignsIn(t *testing.T) {
 	})
 }
 
+// Each sign-in notes the language the browser asks for, which the
+// account's mails use until the person picks one (#389): the language
+// cookie, else Accept-Language. A browser that names none of the
+// console's languages leaves the last one.
+func TestLoginNotesTheBrowsersLanguage(t *testing.T) {
+	w := newWorld(t, nil, setup{})
+	alice := w.addUser(user{name: "alice"})
+	signIn := func(cookie string, header ...string) string {
+		t.Helper()
+		a := w.agent(header...)
+		if cookie != "" {
+			a.cookies["neodesk_lang"] = cookie
+		}
+		if res := a.post("/api/auth/login", login("alice", password)); res.status != http.StatusOK {
+			t.Fatalf("sign-in: %d %s", res.status, res.body)
+		}
+		return w.text(`SELECT browser_language FROM account_profile WHERE user_id = ?`, alice)
+	}
+	if got := signIn("", "Accept-Language", "de-DE,de;q=0.9,en;q=0.8"); got != "de" {
+		t.Errorf("after a German browser: %q", got)
+	}
+	if got := signIn("", "Accept-Language", "tlh"); got != "de" {
+		t.Errorf("after a browser without a known language: %q", got)
+	}
+	if got := signIn("fr", "Accept-Language", "de"); got != "fr" {
+		t.Errorf("after a browser with the language cookie: %q", got)
+	}
+}
+
 func TestLoginRecordsTheClientAndTheWayBack(t *testing.T) {
 	w := newWorld(t, nil, setup{})
 	alice := w.addUser(user{name: "alice", language: "de"})
