@@ -8,6 +8,8 @@ import {
 	listResources,
 	listTasks,
 	Resource,
+	cancelTask,
+	runTask,
 	Task,
 	taskOutput,
 	taskRuns
@@ -15,10 +17,12 @@ import {
 import {
 	addressFor,
 	canRetry,
+	canRunNow,
 	checkKey,
 	complianceSummary,
 	onceToInput,
 	onceToServer,
+	runOpen,
 	runStatusKey,
 	runTone,
 	scanned,
@@ -206,6 +210,39 @@ describe('compliance', () => {
 			'success',
 			'pending'
 		]);
+	});
+});
+
+describe('run now and cancel', () => {
+	test('Cancel while the last run is open, Run now once it is done (#381)', () => {
+		const open = [
+			task({ status: 'running', last_run: '2026-12-01T10:00:00Z' }),
+			task({ status: 'pending', last_run: '2026-12-01T10:00:00Z' })
+		];
+		const done = [
+			task({ status: 'pending' }),
+			task({ status: 'success', last_run: '2026-12-01T10:00:00Z' }),
+			task({ status: 'failed', last_run: '2026-12-01T10:00:00Z' }),
+			task({ status: 'cancelled', last_run: '2026-12-01T10:00:00Z' })
+		];
+		expect(open.map((x) => [runOpen(x), canRunNow(x)])).toEqual([
+			[true, false],
+			[true, false]
+		]);
+		expect(done.map((x) => [runOpen(x), canRunNow(x)])).toEqual(done.map(() => [false, true]));
+		expect(runStatusKey('cancelled')).toBe('fleet.status_cancelled');
+	});
+
+	test('they post to the run and cancel routes of the task', async () => {
+		const calls = vi.fn(async () => reply(200, { success: true }));
+		vi.stubGlobal('fetch', calls);
+		await runTask('7');
+		await cancelTask('a b');
+		const sent = calls.mock.calls.map((c) => {
+			const [url, init] = c as unknown as [string, RequestInit];
+			return `${init.method} ${new URL(String(url), 'http://x').pathname}`;
+		});
+		expect(sent).toEqual(['POST /api/panel/fleet/tasks/7/run', 'POST /api/panel/fleet/tasks/a%20b/cancel']);
 	});
 });
 

@@ -3940,6 +3940,32 @@
    "permission": "org.manage_devices"
   },
   {
+   "name": "fleet task-run",
+   "summary": "Run a fleet task now, outside its schedule.",
+   "route": "POST /api/panel/fleet/tasks/{taskId}/run",
+   "args": [
+    {
+     "name": "taskId",
+     "help": "The task id"
+    }
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "org.manage_devices"
+  },
+  {
+   "name": "fleet task-cancel",
+   "summary": "Cancel the run of a fleet task.",
+   "route": "POST /api/panel/fleet/tasks/{taskId}/cancel",
+   "args": [
+    {
+     "name": "taskId",
+     "help": "The task id"
+    }
+   ],
+   "description": "Give the request body with -f key=value (text), -F key=json (numbers, true or false, lists) or --data JSON (or --data @file.json). The answer to a wrong body names what is missing.",
+   "permission": "org.manage_devices"
+  },
+  {
    "name": "fleet task-set",
    "summary": "Change a fleet task.",
    "route": "PUT /api/panel/fleet/tasks/{taskId}",
@@ -12962,6 +12988,14 @@
   },
   {
    "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/retry",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/run",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "POST /api/nd/api/panel/fleet/tasks/{taskId}/cancel",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {

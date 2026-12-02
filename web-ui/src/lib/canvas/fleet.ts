@@ -101,6 +101,20 @@ export function canRetry(t: Pick<Task, 'status' | 'counts'>): boolean {
 	return (t.counts.failed ?? 0) + (t.counts.timeout ?? 0) > 0;
 }
 
+/**
+ * Whether the task's last run is still open: it is running, or it waits
+ * for its devices (pending after it ran). A task that never ran is
+ * pending without a last run.
+ */
+export function runOpen(t: Pick<Task, 'status' | 'last_run'>): boolean {
+	return t.status === 'running' || (t.status === 'pending' && !!t.last_run);
+}
+
+/** Run now starts a run only when the last one is done; Cancel stops an open one */
+export function canRunNow(t: Pick<Task, 'status' | 'last_run'>): boolean {
+	return !runOpen(t);
+}
+
 /** Search in the task's name and devices (case-insensitive) */
 export function filterTasks(list: readonly Task[], query: string): Task[] {
 	const q = query.trim().toLowerCase();
@@ -159,7 +173,7 @@ export function taskNumbers(retries: unknown, timeout: unknown): { retries: numb
 	return { retries: parseInt(String(retries), 10) || 0, timeout: parseInt(String(timeout), 10) || 300 };
 }
 
-const RUN_STATES = ['running', 'success', 'failed', 'timeout', 'unsupported'];
+const RUN_STATES = ['running', 'success', 'failed', 'timeout', 'unsupported', 'cancelled'];
 
 /** The label of a device's run: a pending run waits for its device */
 export function runStatusKey(status: string): string {

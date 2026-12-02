@@ -47,6 +47,8 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("DELETE", "/fleet/tasks/{taskId}")), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}/output", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}/output")), manage...)
 	r.Post("/api/panel/fleet/tasks/{taskId}/retry", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/retry")), manage...)
+	r.Post("/api/panel/fleet/tasks/{taskId}/run", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/run")), manage...)
+	r.Post("/api/panel/fleet/tasks/{taskId}/cancel", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/cancel")), manage...)
 
 	// Workflows
 	r.Get("/api/panel/fleet/workflows", h.scoped("workflows", h.keepWorkflow, "/fleet/workflows"), manage...)
