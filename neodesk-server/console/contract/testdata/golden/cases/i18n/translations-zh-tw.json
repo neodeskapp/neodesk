@@ -5965,6 +5965,8 @@
        "title": "語言管理",
        "total_languages": "語言總數",
        "try_again": "重試",
+       "untranslated_count": "{n} 條仍為英文",
+       "untranslated_text": "仍為英文",
        "view_missing": "查看缺失項"
       },
       "live": {
@@ -19384,6 +19386,8 @@
        "title": "語言管理",
        "total_languages": "語言總數",
        "try_again": "重試",
+       "untranslated_count": "{n} 條仍為英文",
+       "untranslated_text": "仍為英文",
        "view_missing": "查看缺失項"
       },
       "live": {

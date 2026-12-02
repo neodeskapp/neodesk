@@ -79,6 +79,12 @@ type Handlers struct {
 	// other instances of the installation read it again; nil for none.
 	OnChange func(code string)
 
+	// nodeCoverage counts on the translations page as the Node console
+	// did: a text the same as English counts as translated, and the
+	// answers leave out the untranslated texts. Only the tests that replay
+	// the recorded answers of the Node console set it.
+	nodeCoverage bool
+
 	stringsMu sync.Mutex
 	cache     map[string]*stringsEntry
 }
