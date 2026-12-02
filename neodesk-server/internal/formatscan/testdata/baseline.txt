@@ -1,0 +1,25 @@
+# Files that broke the formats rules before the scan existed, with the
+# rule they break ("path<TAB>rule"). Part 5b of the formats work moves them
+# onto package humanize and deletes their lines; nothing is added here.
+api/fleet_workflow.go	time-layout
+billing/export.go	itoa-text
+cmd/embed-webui/main.go	float-unit
+console/dashboards/dashboards.go	unit-text
+console/devicefields/csv.go	unit-text
+console/generator/localbuild.go	unit-text
+console/integrations/channels/message.go	itoa-text
+console/mail/message/message.go	time-layout
+console/mail/summary.go	itoa-text
+console/people/timezone.go	time-layout
+console/reports/jsvalue.go	time-layout
+console/routes/chat/mail.go	itoa-text
+console/routes/devicefields/csv.go	unit-text
+console/routes/impersonate/status.go	time-layout
+console/routes/reports/schedule_run.go	itoa-text
+console/routes/rustdeskapi/device.go	unit-text
+console/routes/settingsbackup/backup.go	unit-text
+console/routes/system/store.go	unit-text
+console/routes/users/expiry.go	time-layout
+console/routes/users/sweep.go	time-layout
+console/securityalerts/mail.go	itoa-text
+console/updater/preflight.go	unit-text

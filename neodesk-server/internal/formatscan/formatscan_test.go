@@ -1,0 +1,453 @@
+package formatscan
+
+import (
+	"bufio"
+	"bytes"
+	"flag"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+var update = flag.Bool("formatscan.update", false, "rewrite testdata/baseline.txt with today's findings (the list may only shrink)")
+
+// The rules. Each finding names one.
+const (
+	// A %.2f-style verb in a string that also holds a unit or a currency:
+	// fmt.Sprintf("%.1f MB", n), fmt.Sprintf("%.2f EUR", amount).
+	ruleFloatUnit = "float-unit"
+	// Size, rate or percent text built by hand: n + " MB",
+	// fmt.Sprintf("%d KB", n), fmt.Sprintf("%d%%", p).
+	ruleUnitText = "unit-text"
+	// strconv number formatting in a file that writes mail or PDF text.
+	ruleItoaText = "itoa-text"
+	// A time layout for people ("Jan 2, 2006", "15:04", "02.01.2006")
+	// passed to Format outside package humanize.
+	ruleTimeLayout = "time-layout"
+)
+
+// textFiles write mail and PDF text for people, where a number must come
+// from humanize. The mail layout (brandmail's render.go, pixel sizes in
+// HTML) is not text. CSV writers are not listed: CSV values are data,
+// written with "." and no grouping (STANDARD.md section 8).
+var textFiles = []string{
+	"billing/export.go",
+	"console/brandmail/when.go",
+	"console/integrations/channels/message.go",
+	"console/mail/notify.go",
+	"console/mail/summary.go",
+	"console/onboard/mail.go",
+	"console/passwordlinks/mail.go",
+	"console/routes/chat/mail.go",
+	"console/routes/impersonate/mail.go",
+	"console/routes/internal/accountmail/accountmail.go",
+	"console/routes/internal/emailchange/emailchange.go",
+	"console/routes/reports/schedule_run.go",
+	"console/routes/tickets/mail.go",
+	"console/routes/users/expiry.go",
+	"console/routes/users/inactive.go",
+	"console/routes/users/sweep.go",
+	"console/securityalerts/mail.go",
+	"console/securitymail/notices.go",
+	"console/securitymail/securitymail.go",
+}
+
+// skipped are directories the scan leaves out: the formatter itself,
+// test data and this guard.
+var skipped = map[string]bool{
+	"humanize":            true,
+	"internal/formatscan": true,
+}
+
+var (
+	floatVerb = regexp.MustCompile(`%[-+# 0]*(\d+|\*)?\.(\d+|\*)?f`)
+	unitWord  = `B|KB|kB|MB|GB|TB|KiB|MiB|GiB|TiB|bps|kbps|Kbps|Mbps|Gbps|kbit|Mbit|Gbit|kbit/s|Mbit/s|Gbit/s|B/s|kB/s|KB/s|MB/s|GB/s`
+	currency  = `EUR|USD|GBP|CHF|PLN|JPY|CNY|CAD|AUD|NZD|SEK|NOK|DKK|CZK|HUF|RON|TRY|UAH|INR|BRL|MXN|ZAR|SGD|HKD|KRW|AED|SAR|ILS|THB|IDR|VND|RUB`
+	// next to a float verb: a unit, a currency, ms, or a typed percent sign
+	unitOrMoney = regexp.MustCompile(`%%|€|£|¥|₹|₺|\$|zł|\b(?:` + unitWord + `|ms|` + currency + `)\b`)
+	// a number verb followed by a unit or a typed percent sign
+	numberThenUnit = regexp.MustCompile(`%[-+# 0]*\d*[dvsgf] ?(?:(?:` + unitWord + `)\b|%%)`)
+	// a string that starts with a unit, to be glued to a number
+	unitSuffix = regexp.MustCompile(`^(?: B\b| ?(?:KB|kB|MB|GB|TB|KiB|MiB|GiB|TiB|bps|kbps|Kbps|Mbps|Gbps|kbit/s|Mbit/s|Gbit/s|B/s|kB/s|KB/s|MB/s|GB/s)\b)`)
+)
+
+// peopleTimeConsts are the time package's layouts for people.
+var peopleTimeConsts = map[string]bool{
+	"Kitchen": true, "Stamp": true, "StampMilli": true, "StampMicro": true, "StampNano": true,
+	"ANSIC": true, "UnixDate": true, "RubyDate": true,
+}
+
+// peopleLayout reports whether a Go time layout writes a date or time the
+// way people read it. ISO dates ("2006-01-02", "20060102", RFC 3339)
+// and file name stamps are machine layouts.
+func peopleLayout(s string) bool {
+	names := regexp.MustCompile(`Jan|Mon|PM|pm|_2`).MatchString(s)
+	if names {
+		return true
+	}
+	// An ISO date with hours and minutes but no seconds is a time shown to
+	// people ("2006-01-02 15:04 UTC" in an audit sentence); with seconds it
+	// is SQLite's text.
+	if i := strings.Index(s, "2006-01-02 15:04"); i >= 0 && !strings.HasPrefix(s[i+len("2006-01-02 15:04"):], ":05") {
+		return true
+	}
+	if strings.Contains(s, "2006-01-02") || strings.Contains(s, "01-02T") || strings.Contains(s, "20060102") || strings.Contains(s, "150405") {
+		return false
+	}
+	for _, people := range []string{"02.01.2006", "2.1.2006", "01/02/2006", "02/01/2006", "1/2/2006", "2/1/2006", "01/02/06", "02.01.06", "15:04", "3:04", "03:04"} {
+		if strings.Contains(s, people) {
+			return true
+		}
+	}
+	return false
+}
+
+type finding struct {
+	path string
+	line int
+	rule string
+	text string
+}
+
+func (f finding) key() string { return f.path + "\t" + f.rule }
+
+// scanFile finds the rule breaks in one Go source file. path is relative
+// to the server module, with slashes.
+func scanFile(path string, src []byte) ([]finding, error) {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, path, src, parser.ParseComments)
+	if err != nil {
+		return nil, err
+	}
+	if ast.IsGenerated(file) {
+		return nil, nil
+	}
+	ok := map[int]bool{}
+	for _, group := range file.Comments {
+		for _, c := range group.List {
+			if strings.Contains(c.Text, "formatscan:ok") {
+				line := fset.Position(c.Pos()).Line
+				ok[line], ok[line+1] = true, true
+			}
+		}
+	}
+	var out []finding
+	add := func(n ast.Node, rule string) {
+		pos := fset.Position(n.Pos())
+		if ok[pos.Line] {
+			return
+		}
+		text := string(src[pos.Offset:fset.Position(n.End()).Offset])
+		if len(text) > 80 {
+			text = text[:80] + "..."
+		}
+		out = append(out, finding{path, pos.Line, rule, text})
+	}
+
+	strconvName := ""
+	for _, imp := range file.Imports {
+		if imp.Path.Value == `"strconv"` {
+			strconvName = "strconv"
+			if imp.Name != nil {
+				strconvName = imp.Name.Name
+			}
+		}
+	}
+	peopleText := false
+	for _, f := range textFiles {
+		if f == path {
+			peopleText = true
+		}
+	}
+
+	// String constants and variables by name, for layouts passed by name.
+	named := map[string]string{}
+	ast.Inspect(file, func(n ast.Node) bool {
+		spec, isSpec := n.(*ast.ValueSpec)
+		if !isSpec {
+			return true
+		}
+		for i, name := range spec.Names {
+			if i < len(spec.Values) {
+				if s, isString := stringLit(spec.Values[i]); isString {
+					named[name.Name] = s
+				}
+			}
+		}
+		return true
+	})
+
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.BasicLit:
+			s, isString := stringLit(n)
+			if !isString {
+				return true
+			}
+			// verbs become a space, so "%.2fms" reads as " ms"
+			if floatVerb.MatchString(s) && unitOrMoney.MatchString(floatVerb.ReplaceAllString(s, " ")) {
+				add(n, ruleFloatUnit)
+			} else if numberThenUnit.MatchString(s) {
+				add(n, ruleUnitText)
+			}
+		case *ast.BinaryExpr:
+			if n.Op != token.ADD {
+				return true
+			}
+			_, leftLit := stringLit(n.X)
+			right, rightLit := stringLit(n.Y)
+			if rightLit && !leftLit && unitSuffix.MatchString(right) {
+				add(n, ruleUnitText)
+			}
+		case *ast.CallExpr:
+			sel, isSel := n.Fun.(*ast.SelectorExpr)
+			if !isSel {
+				return true
+			}
+			if pkg, isIdent := sel.X.(*ast.Ident); isIdent && peopleText && strconvName != "" && pkg.Name == strconvName {
+				switch sel.Sel.Name {
+				case "Itoa", "FormatInt", "FormatUint", "FormatFloat", "AppendInt", "AppendUint", "AppendFloat":
+					add(n, ruleItoaText)
+				}
+			}
+			var layout ast.Expr
+			switch {
+			case sel.Sel.Name == "Format" && len(n.Args) == 1:
+				layout = n.Args[0]
+			case sel.Sel.Name == "AppendFormat" && len(n.Args) == 2:
+				layout = n.Args[1]
+			default:
+				return true
+			}
+			switch l := layout.(type) {
+			case *ast.BasicLit:
+				if s, _ := stringLit(l); peopleLayout(s) {
+					add(n, ruleTimeLayout)
+				}
+			case *ast.Ident:
+				if s, has := named[l.Name]; has && peopleLayout(s) {
+					add(n, ruleTimeLayout)
+				}
+			case *ast.SelectorExpr:
+				if pkg, isIdent := l.X.(*ast.Ident); isIdent && pkg.Name == "time" && peopleTimeConsts[l.Sel.Name] {
+					add(n, ruleTimeLayout)
+				}
+			}
+		}
+		return true
+	})
+	return out, nil
+}
+
+func stringLit(e ast.Expr) (string, bool) {
+	lit, isLit := e.(*ast.BasicLit)
+	if !isLit || lit.Kind != token.STRING {
+		return "", false
+	}
+	s, err := strconv.Unquote(lit.Value)
+	if err != nil {
+		return "", false
+	}
+	return s, true
+}
+
+// moduleRoot is the neodesk-server directory.
+func moduleRoot(t *testing.T) string {
+	t.Helper()
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "go.mod")); err != nil {
+		t.Fatalf("no go.mod in %s", root)
+	}
+	return root
+}
+
+// scanTree scans every non-test Go file of the server.
+func scanTree(t *testing.T, root string) []finding {
+	t.Helper()
+	var all []finding
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel := filepath.ToSlash(strings.TrimPrefix(strings.TrimPrefix(p, root), string(filepath.Separator)))
+		if d.IsDir() {
+			if skipped[rel] || d.Name() == "testdata" || d.Name() == "node_modules" || d.Name() == "vendor" || (strings.HasPrefix(d.Name(), ".") && rel != "") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(rel, ".go") || strings.HasSuffix(rel, "_test.go") {
+			return nil
+		}
+		src, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		found, err := scanFile(rel, src)
+		if err != nil {
+			return fmt.Errorf("%s: %w", rel, err)
+		}
+		all = append(all, found...)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return all
+}
+
+const baselinePath = "testdata/baseline.txt"
+
+const baselineHead = `# Files that broke the formats rules before the scan existed, with the
+# rule they break ("path<TAB>rule"). Part 5b of the formats work moves them
+# onto package humanize and deletes their lines; nothing is added here.
+`
+
+func readBaseline(t *testing.T) map[string]bool {
+	t.Helper()
+	f, err := os.Open(baselinePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	entries := map[string]bool{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := sc.Text()
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if entries[line] {
+			t.Errorf("baseline lists %q twice", line)
+		}
+		entries[line] = true
+	}
+	if err := sc.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return entries
+}
+
+// TestNoNewOffenders scans the server: every finding must be in the
+// baseline, and every baseline entry must still be a finding.
+func TestNoNewOffenders(t *testing.T) {
+	root := moduleRoot(t)
+	findings := scanTree(t, root)
+	found := map[string][]finding{}
+	for _, f := range findings {
+		found[f.key()] = append(found[f.key()], f)
+	}
+	if *update {
+		keys := make([]string, 0, len(found))
+		for k := range found {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		var b bytes.Buffer
+		b.WriteString(baselineHead)
+		for _, k := range keys {
+			b.WriteString(k + "\n")
+		}
+		if err := os.WriteFile(baselinePath, b.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	baseline := readBaseline(t)
+	keys := make([]string, 0, len(found))
+	for k := range found {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if baseline[k] {
+			continue
+		}
+		for _, f := range found[k] {
+			t.Errorf("%s:%d: %s: %s\n\tformat it with package humanize (or mark a machine value with a formatscan:ok comment)", f.path, f.line, f.rule, f.text)
+		}
+	}
+	for k := range baseline {
+		if _, still := found[k]; !still {
+			t.Errorf("baseline entry %q no longer offends: delete its line from %s", k, baselinePath)
+		}
+	}
+}
+
+// Every listed text file exists, so a rename doesn't drop it from the
+// itoa-text rule unnoticed.
+func TestTextFilesExist(t *testing.T) {
+	root := moduleRoot(t)
+	for _, f := range textFiles {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(f))); err != nil {
+			t.Errorf("text file %s: %v", f, err)
+		}
+	}
+}
+
+// TestRules plants each kind of bypass in a file and checks the scan
+// finds it, and that machine formats pass.
+func TestRules(t *testing.T) {
+	cases := []struct {
+		name, path, body string
+		want             []string
+	}{
+		{"money with %.2f", "billing/new.go", `x := fmt.Sprintf("%.2f EUR", amount)`, []string{ruleFloatUnit}},
+		{"size with %.1f", "x/new.go", `x := fmt.Sprintf("%.1f MB", n)`, []string{ruleFloatUnit}},
+		{"typed percent", "x/new.go", `x := fmt.Sprintf("%.0f%%", p)`, []string{ruleFloatUnit}},
+		{"milliseconds", "x/new.go", `x := fmt.Sprintf("took %6.2fms", d)`, []string{ruleFloatUnit}},
+		{"dollar", "x/new.go", `x := fmt.Sprintf("$%.2f", d)`, []string{ruleFloatUnit}},
+		{"KB with %d", "x/new.go", `x := fmt.Sprintf("%d KB", n)`, []string{ruleUnitText}},
+		{"percent with %d", "x/new.go", `x := fmt.Sprintf("%d%%", n)`, []string{ruleUnitText}},
+		{"glued unit", "x/new.go", `x := strconv.Itoa(n) + " MB"`, []string{ruleUnitText}},
+		{"glued rate", "x/new.go", `x := s + "Mbps"`, []string{ruleUnitText}},
+		{"glued bytes", "x/new.go", `x := s + " B"`, []string{ruleUnitText}},
+		{"Itoa in a mail", "console/mail/notify.go", `x := strconv.Itoa(n)`, []string{ruleItoaText}},
+		{"FormatFloat in the PDF", "billing/export.go", `x := strconv.FormatFloat(f, 'f', 2, 64)`, []string{ruleItoaText}},
+		{"US date", "x/new.go", `x := t.Format("Jan 2, 2006")`, []string{ruleTimeLayout}},
+		{"clock", "x/new.go", `x := t.Format("15:04")`, []string{ruleTimeLayout}},
+		{"German date", "x/new.go", `x := t.Format("02.01.2006 15:04")`, []string{ruleTimeLayout}},
+		{"layout by name", "x/new.go", "const layout = \"3:04 PM\"\n\tx := t.Format(layout)", []string{ruleTimeLayout}},
+		{"Kitchen", "x/new.go", `x := t.Format(time.Kitchen)`, []string{ruleTimeLayout}},
+		{"AppendFormat", "x/new.go", `x := t.AppendFormat(nil, "2 Jan 2006")`, []string{ruleTimeLayout}},
+		{"marked machine value", "x/new.go", `x := t.Format("15:04") // formatscan:ok stored as HH:MM`, nil},
+		{"Itoa outside text files", "x/new.go", `x := strconv.Itoa(n)`, nil},
+		{"RFC 3339", "x/new.go", `x := t.Format(time.RFC3339)`, nil},
+		{"ISO date", "x/new.go", `x := t.Format("2006-01-02")`, nil},
+		{"ISO without the year", "x/new.go", `x := t.Format("-01-02T15:04:05.000Z")`, nil},
+		{"byte counts in a log", "x/new.go", `x := fmt.Sprintf("got %d bytes", n)`, nil},
+		{"file name stamp", "x/new.go", `x := t.Format("20060102-150405")`, nil},
+		{"SQLite time", "x/new.go", `x := t.Format("2006-01-02 15:04:05")`, nil},
+		{"ISO date and clock for people", "x/new.go", `x := t.Format("2006-01-02 15:04")`, []string{ruleTimeLayout}},
+		{"float without unit", "x/new.go", `x := fmt.Sprintf("%.3f", f)`, nil},
+		{"unit without number", "x/new.go", `x := "max 25 MB"`, nil},
+		{"two literals", "x/new.go", `x := "25" + " MB"`, nil},
+		{"Parse is input", "x/new.go", `x, _ := time.Parse("15:04", s)`, nil},
+	}
+	for _, c := range cases {
+		src := "package x\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"time\"\n)\n\nfunc f() {\n\t" + c.body + "\n\t_ = x\n}\n"
+		found, err := scanFile(c.path, []byte(src))
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		var got []string
+		for _, f := range found {
+			got = append(got, f.rule)
+		}
+		if fmt.Sprint(got) != fmt.Sprint(c.want) {
+			t.Errorf("%s: found %v, want %v", c.name, got, c.want)
+		}
+	}
+}
