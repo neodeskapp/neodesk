@@ -47671,7 +47671,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "audit.verify",
+    "x-permission": "audit.view and audit.verify",
     "x-command": "neodesk audit verify"
    }
   },
