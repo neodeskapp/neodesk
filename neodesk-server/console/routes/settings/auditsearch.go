@@ -265,6 +265,8 @@ var auditCSVHeader = []string{"id", "time", "username", "name", "action", "detai
 // matches the filters, newest first, as a CSV file with a byte order mark
 // so that spreadsheets read it as UTF-8. Times are in UTC (RFC 3339), and
 // a text a spreadsheet would read as a formula starts with a single quote.
+// The export itself is an entry of the log (audit_log_exported), written
+// after the file, with how many entries went out and the filters.
 func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 	f, ok := readAuditFilterOr400(w, r)
 	if !ok {
@@ -291,6 +293,7 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 	c := csv.NewWriter(out)
 	c.UseCRLF = true
 	_ = c.Write(auditCSVHeader)
+	exported := 0
 	for rows.Next() {
 		var id int64
 		var at store.Time
@@ -305,12 +308,40 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = c.Write([]string{strconv.FormatInt(id, 10), when, csvText(username), csvText(fullName),
 			csvText(action), csvText(details), csvText(ip)})
+		exported++
 	}
 	if err := rows.Err(); err != nil {
 		g.log.Error("Export audit logs error:", err)
 	}
 	c.Flush()
 	_ = out.Flush()
+	_ = rows.Close()
+	if err := g.d.LogAction(r, "audit_log_exported", f.exportDetails(exported)); err != nil {
+		g.log.Error("Export audit logs error:", err)
+	}
+}
+
+// exportDetails are the details of an export's own entry: how many
+// entries went out and with which filters.
+func (f auditFilter) exportDetails(n int) string {
+	details := "Exported " + strconv.Itoa(n) + " audit log entries"
+	var filters []string
+	if f.q != "" {
+		filters = append(filters, "search "+strconv.Quote(f.q))
+	}
+	if f.kind != "" {
+		filters = append(filters, "kind "+f.kind)
+	}
+	if !f.from.IsZero() {
+		filters = append(filters, "from "+store.ISOTime(f.from))
+	}
+	if !f.to.IsZero() {
+		filters = append(filters, "to "+store.ISOTime(f.to))
+	}
+	if len(filters) > 0 {
+		details += " (" + strings.Join(filters, ", ") + ")"
+	}
+	return details
 }
 
 // csvText makes a text safe to open in a spreadsheet: one that starts
