@@ -214,3 +214,7 @@ func (t *Totals) List() []Total {
 	}
 	return append([]Total(nil), t.list...)
 }
+
+// DefaultRoundingMinutes is the billing rounding step, in minutes, of a
+// server and a package that set none.
+const DefaultRoundingMinutes = 1

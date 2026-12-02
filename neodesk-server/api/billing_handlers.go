@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"io"
 	"net/http"
 	"strconv"
@@ -744,7 +745,7 @@ func uniqueStrings(in []string) []string {
 // defaultRounding is the rounding a package gets when it names none.
 func (s *Server) defaultRounding() int {
 	if s.billing == nil {
-		return 10
+		return money.DefaultRoundingMinutes
 	}
 	return s.billing.ServerRules().DefaultRoundingMinutes
 }
@@ -752,7 +753,7 @@ func (s *Server) defaultRounding() int {
 // packageRulesValid answers 400 when the rules a package sets are out of
 // bounds.
 func (s *Server) packageRulesValid(w http.ResponseWriter, o *db.BillingRuleOverrides) bool {
-	server := billing.DefaultRules(10, false)
+	server := billing.DefaultRules(money.DefaultRoundingMinutes, false)
 	if s.billing != nil {
 		server = s.billing.ServerRules()
 	}

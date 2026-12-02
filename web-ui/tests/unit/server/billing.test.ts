@@ -93,7 +93,9 @@ describe('package sheet', () => {
 	test('rounding: a listed step or a custom one', () => {
 		expect(roundingChoice(15)).toEqual({ choice: '15', custom: '15' });
 		expect(roundingChoice(7)).toEqual({ choice: 'custom', custom: '7' });
-		expect(roundingChoice(null).choice).toBe('10');
+		expect(roundingChoice(null).choice).toBe('1');
+		expect(roundingChoice(1)).toEqual({ choice: '1', custom: '15' });
+		expect(roundingMinutes('', '')).toBe(1);
 		expect(roundingMinutes('custom', '7')).toBe(7);
 		expect(roundingMinutes('custom', '')).toBe(15);
 		expect(roundingMinutes('30', '7')).toBe(30);

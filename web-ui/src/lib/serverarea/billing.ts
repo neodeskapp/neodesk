@@ -119,18 +119,21 @@ export function minutesFromAmount(amount: string, unit: 'hours' | 'minutes'): nu
 	return Math.max(0, unit === 'hours' ? Math.round(n * 60) : Math.round(n));
 }
 
-export const ROUNDING_STEPS = ['5', '10', '15', '20', '30'] as const;
+export const ROUNDING_STEPS = ['1', '5', '10', '15', '20', '30'] as const;
+
+/** The rounding step of a package that names none (money.DefaultRoundingMinutes) */
+export const DEFAULT_ROUNDING_MINUTES = 1;
 
 /** A package's rounding as the select's choice, or "custom" with its value */
 export function roundingChoice(value: number | null | undefined): { choice: string; custom: string } {
-	const v = String(value || 10);
+	const v = String(value || DEFAULT_ROUNDING_MINUTES);
 	return (ROUNDING_STEPS as readonly string[]).includes(v)
 		? { choice: v, custom: '15' }
 		: { choice: 'custom', custom: v };
 }
 
 export function roundingMinutes(choice: string, custom: string): number {
-	return parseInt(choice === 'custom' ? custom || '15' : choice, 10) || 10;
+	return parseInt(choice === 'custom' ? custom || '15' : choice, 10) || DEFAULT_ROUNDING_MINUTES;
 }
 
 /* ── Assignments ── */

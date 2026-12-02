@@ -4,6 +4,7 @@ package config
 
 import (
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"log"
 	"math"
 	"net"
@@ -399,7 +400,7 @@ func DefaultConfig() *Config {
 		BillingMaxClockSkewMS:     2000,
 		BillingRequireSyncedClock: true,
 		BillingTrustOSNTP:         runtime.GOOS == "linux",
-		BillingRoundingMinutes:    1,
+		BillingRoundingMinutes:    money.DefaultRoundingMinutes,
 		BillingTimezone:           "", // empty → resolve from OS / UTC at use site
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"log"
 	"math"
 	"strings"
@@ -95,7 +96,7 @@ type activeSession struct {
 // NewService creates a billing service.
 func NewService(database db.Database, clock *timesync.Service, roundingMinutes int, requireWorkReport bool) *Service {
 	if roundingMinutes <= 0 {
-		roundingMinutes = 1
+		roundingMinutes = money.DefaultRoundingMinutes
 	}
 	return &Service{
 		db:            database,
@@ -575,7 +576,7 @@ func (s *Service) deviceName(id string) string {
 
 func roundUpMinutes(seconds, roundMin int) int {
 	if roundMin <= 0 {
-		roundMin = 1
+		roundMin = money.DefaultRoundingMinutes
 	}
 	mins := float64(seconds) / 60.0
 	return int(math.Ceil(mins/float64(roundMin))) * roundMin

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"strings"
 	"time"
 
@@ -66,7 +67,7 @@ type Rules struct {
 // report from the server's environment, everything else off.
 func DefaultRules(roundingMinutes int, requireReport bool) Rules {
 	if roundingMinutes <= 0 {
-		roundingMinutes = 10
+		roundingMinutes = money.DefaultRoundingMinutes
 	}
 	return Rules{
 		DefaultRoundingMinutes: roundingMinutes,

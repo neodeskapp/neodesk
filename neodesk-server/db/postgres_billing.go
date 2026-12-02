@@ -1,6 +1,7 @@
 package db
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"strings"
 	"time"
 )
@@ -28,7 +29,7 @@ func scanBillingSessionPG(row pgScanner) (*BillingSession, error) {
 
 func (pg *PostgresDB) CreateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := pg.pool.Exec(pg.ctx,
 		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
@@ -42,7 +43,7 @@ func (pg *PostgresDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	var p BillingPackage
 	var rules string
 	err := pg.pool.QueryRow(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, description, included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = $1`, id,
 	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
@@ -54,7 +55,7 @@ func (pg *PostgresDB) GetBillingPackage(id string) (*BillingPackage, error) {
 
 func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, description, included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`,
 	)
 	if err != nil {
@@ -77,7 +78,7 @@ func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 
 func (pg *PostgresDB) UpdateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := pg.pool.Exec(pg.ctx,
 		`UPDATE billing_packages SET name = $1, description = $2, included_minutes = $3, rounding_minutes = $4, overage_rate = $5, currency = $6, rules = $7, updated_at = NOW()

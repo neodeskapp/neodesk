@@ -30,6 +30,7 @@
 	import { HELP_REQUEST_OPENED, Subscriptions } from '#lib/channels/subscriptions.svelte.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
+	import { DEFAULT_ROUNDING_MINUTES } from '#lib/serverarea/billing.ts';
 	import { can, canWrite } from '#lib/state/session.svelte.ts';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -90,7 +91,7 @@
 			fallback_alert_email: true,
 			include_folder_in_subject: true,
 			channels: [],
-			default_rounding_minutes: 10,
+			default_rounding_minutes: DEFAULT_ROUNDING_MINUTES,
 			require_work_report: false,
 			free_seconds: 0,
 			minimum_minutes: 0,

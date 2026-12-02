@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"strings"
 	"time"
 )
@@ -57,7 +58,7 @@ func (s *SQLiteDB) CreateBillingPackage(p *BillingPackage) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := s.db.Exec(
 		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
@@ -74,7 +75,7 @@ func (s *SQLiteDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	var createdAt, updatedAt sql.NullString
 	var rules string
 	err := s.db.QueryRow(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = ?`, id,
 	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &createdAt, &updatedAt)
 	if err != nil {
@@ -90,7 +91,7 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	rows, err := s.db.Query(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`)
 	if err != nil {
 		return nil, err
@@ -116,7 +117,7 @@ func (s *SQLiteDB) UpdateBillingPackage(p *BillingPackage) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := s.db.Exec(
 		`UPDATE billing_packages SET name=?, description=?, included_minutes=?, rounding_minutes=?, overage_rate=?, currency=?, rules=?, updated_at=datetime('now') WHERE id=?`,

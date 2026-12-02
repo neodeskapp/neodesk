@@ -12,6 +12,7 @@
 	import {
 		amountFromMinutes,
 		minutesFromAmount,
+		DEFAULT_ROUNDING_MINUTES,
 		ROUNDING_STEPS,
 		roundingChoice,
 		roundingMinutes
@@ -52,7 +53,7 @@
 	// svelte-ignore state_referenced_locally
 	const amount = amountFromMinutes(pkg ? (pkg.included_minutes ?? 0) : 600);
 	// svelte-ignore state_referenced_locally
-	const rounding = roundingChoice(pkg ? pkg.rounding_minutes : 10);
+	const rounding = roundingChoice(pkg ? pkg.rounding_minutes : DEFAULT_ROUNDING_MINUTES);
 
 	/** The server's rules, for what "Server rule" means; null until loaded */
 	let server = $state<BillingRules | null>(null);
