@@ -6482,6 +6482,7 @@
     "load_failed": "Hilfeanfragen konnten nicht geladen werden.",
     "accept_failed": "Die Anfrage konnte nicht angenommen werden. Versuche es erneut.",
     "resolve_failed": "Die Anfrage konnte nicht als erledigt markiert werden. Versuche es erneut.",
+    "closed_meanwhile": "Diese Anfrage wurde inzwischen geschlossen.",
     "accepted_live": "Anfrage angenommen.",
     "resolved_live": "Anfrage als erledigt markiert.",
     "app_opening": "{app} wird geöffnet. Wenn nichts passiert, ist {app} hier nicht installiert; verbinde dich dann im Browser.",

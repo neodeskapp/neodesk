@@ -17972,7 +17972,7 @@
    "post": {
     "operationId": "helpRequestsAccept",
     "summary": "Take a help request",
-    "description": "Sets the request's status on the server API to acknowledged and writes an audit entry. A request about a device outside the account's device scope is not found. A request that has the status already stays as it is.",
+    "description": "Sets the request's status on the server API to acknowledged and writes an audit entry. A request about a device outside the account's device scope is not found. A request that has the status already stays as it is; one that is resolved or cancelled stays closed and answers 409 with the error closed.",
     "tags": [
      "help-requests"
     ],
@@ -18021,6 +18021,16 @@
      },
      "404": {
       "$ref": "#/components/responses/ConsoleNotFound"
+     },
+     "409": {
+      "description": "The request is resolved or cancelled",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
      },
      "502": {
       "description": "The server API failed",
@@ -81448,7 +81458,7 @@
    "post": {
     "operationId": "serverPostHelpRequestsIdAcknowledge",
     "summary": "Mark a help request as picked up",
-    "description": "Sets the status to acknowledged, records the caller as handled_by and tells the console. A request that has the status already keeps it and its handled_by.",
+    "description": "Sets the status to acknowledged, records the caller as handled_by and tells the console. A request that has the status already keeps it and its handled_by. A resolved or cancelled request stays closed and answers 409.",
     "tags": [
      "server help requests"
     ],
@@ -81503,6 +81513,16 @@
        "text/plain": {
         "schema": {
          "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The request is resolved or cancelled; error is closed and status its status",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HelpRequestClosed"
         }
        }
       }
@@ -106357,6 +106377,32 @@
      "status",
      "created_at",
      "updated_at"
+    ]
+   },
+   "HelpRequestClosed": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string",
+      "enum": [
+       "closed"
+      ]
+     },
+     "id": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "resolved",
+       "cancelled"
+      ]
+     }
+    },
+    "required": [
+     "error",
+     "id",
+     "status"
     ]
    },
    "HelpRequestStatusChange": {

@@ -6488,6 +6488,7 @@
     "load_failed": "Apupyyntöjä ei voitu ladata.",
     "accept_failed": "Pyyntöä ei voitu ottaa vastaan. Yritä uudelleen.",
     "resolve_failed": "Pyyntöä ei voitu merkitä ratkaistuksi. Yritä uudelleen.",
+    "closed_meanwhile": "Tämä pyyntö on sillä välin suljettu.",
     "accepted_live": "Pyyntö otettu vastaan.",
     "resolved_live": "Pyyntö merkitty ratkaistuksi.",
     "app_opening": "Avataan sovellusta {app}. Jos mitään ei tapahdu, sovellusta {app} ei ole asennettu tähän laitteeseen; muodosta yhteys selaimessa.",

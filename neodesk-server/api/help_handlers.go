@@ -234,6 +234,19 @@ func (s *Server) updateHelpRequestStatus(w http.ResponseWriter, r *http.Request,
 		return
 	}
 
+	// Accept on a request that is closed would open it again: a page that
+	// wasn't reloaded, or a second operator, gets 409 instead
+	if status == db.HelpStatusAcknowledged && helpRequestClosed(req.Status) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		json.NewEncoder(w).Encode(map[string]any{
+			"error":  "closed",
+			"id":     id,
+			"status": req.Status,
+		})
+		return
+	}
+
 	operator := actorFromCtx(r)
 	// A status the request has already is no change: the time of the last
 	// change stays, which is when a resolved request was resolved
@@ -270,6 +283,12 @@ func (s *Server) updateHelpRequestStatus(w http.ResponseWriter, r *http.Request,
 		"status":     status,
 		"handled_by": operator,
 	})
+}
+
+// helpRequestClosed reports whether a request with this status is closed:
+// resolved by an operator or cancelled by the device.
+func helpRequestClosed(status string) bool {
+	return status == db.HelpStatusResolved || status == db.HelpStatusCancelled
 }
 
 // parseHelpRequestID extracts a numeric ID from a path with the given prefix.
