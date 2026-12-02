@@ -442,7 +442,16 @@ for (const role of ROLES) {
 			await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
 			// Generating changes nothing: no "you can only view this page" over the Generate buttons
 			await expect(page.getByText('You can view this page but not change it.')).toHaveCount(0);
-			await page.getByRole('button', { name: 'Generate' }).first().click();
+			// The report is built on the server: under CI load its answer took more
+			// than the 5 s an expect waits (run 46919179558), so wait for it
+			const [generated] = await Promise.all([
+				page.waitForResponse(
+					(r) => new URL(r.url()).pathname === '/api/reports/generate' && r.request().method() === 'POST',
+					{ timeout: 30_000 }
+				),
+				page.getByRole('button', { name: 'Generate' }).first().click()
+			]);
+			expect(generated.ok()).toBe(true);
 			const preview = page.locator('.preview');
 			await expect(preview).toBeVisible();
 			const manages = ['admin', 'super_admin', 'global_admin'].includes(me.role);
