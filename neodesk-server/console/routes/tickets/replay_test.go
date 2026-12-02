@@ -104,10 +104,17 @@ func storedFiles(t *testing.T, w *replay.World) []string {
 //
 // The steps the bug fixes change are listed in ticketFixes (fixed_test.go)
 // with the Go console's answer.
+//
+// A ticket is assigned to an account (#396), and Node took any text: the
+// names its steps assign tickets to are accounts in the test's world, so
+// those steps store what Node stored.
 func TestNodeAnswers(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := replay.NewWorld(t, db, nil)
 		w.Vars["<UPLOADS>"] = uploads(w)
+		for i, name := range []string{"text", "5", "5.0", "1.5", "true", "one", `{"one"}`, `{"a","b"}`, "{}", `{"7"}`, "7", "7.0", `{"a":1}`} {
+			w.Exec("INSERT INTO users (id, username, password_hash, role) VALUES (?, ?, 'x', 'viewer')", []any{100 + i, name})
+		}
 		w.Answers = withoutReceiverMembers
 		defer ticketFixes.Unused(t, db)
 		w.Run(replay.Load(t, db, "node"), ticketFixes.Check(w, func(t *testing.T, step replay.Step, got replay.Answer) bool {

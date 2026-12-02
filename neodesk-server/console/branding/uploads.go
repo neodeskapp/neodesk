@@ -12,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/avatars"
 )
 
 // The size limits of uploads. A file may be exactly this long.
@@ -46,10 +48,23 @@ var imageExtensions = map[string]string{
 
 // AcceptImageUpload reports whether a logo or background upload has an
 // accepted content type: png, jpeg, gif, webp or svg+xml, as the client
-// named it. The content itself is not looked at.
+// named it. The content is looked at by PictureMatches.
 func AcceptImageUpload(mimeType string) bool {
 	_, ok := imageExtensions[mimeType]
 	return ok
+}
+
+// PictureMatches reports whether content is a picture of the type
+// mimeType: a PNG, JPEG, GIF or WebP by its first bytes
+// (avatars.SniffImageType), an SVG by being one SVG document
+// (SVGRemovals). The upload routes check it before StoreLogo or
+// StoreBackground, so a file is stored only as the picture it is.
+func PictureMatches(mimeType string, content []byte) bool {
+	if mimeType == "image/svg+xml" {
+		_, ok := SVGRemovals(string(content))
+		return ok
+	}
+	return mimeType != "" && avatars.SniffImageType(content) == mimeType
 }
 
 // AcceptFontUpload reports whether a font upload is accepted: a file name

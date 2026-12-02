@@ -137,6 +137,8 @@
 //	SESSION_IDLE_WARN_MS     1 minute
 //	SESSION_MAX_PER_USER     not set               When set, decides the sessions per account instead of Settings,
 //	                                               Sign-in (A239); not set: 10, or 1 with "One session per account".
+//	SESSION_REMEMBER_MAX_AGE 30 days               How long a sign-in with "Remember me" lasts, SESSION_MAX_AGE to
+//	                                               90 days; 0 turns "Remember me" off.
 //	RATE_LIMIT_WINDOW_MS     60000                 limits.NewSet lists the rate limit settings:
 //	RATE_LIMIT_MAX           100                   LOGIN_RATE_LIMIT_MAX, PANEL_READ_RATE_LIMIT_MAX,
 //	...                                            WIDGET_RATE_LIMIT_MAX, PANEL_PREFERENCE_RATE_LIMIT_MAX,
