@@ -104,6 +104,47 @@ func Check(ctx context.Context, svc *authn.Service, a *authn.Account, ip, passwo
 	return Result{OK: true}, nil
 }
 
+// Reconfirm checks the lighter proof a change of the account's own
+// sign-in asks for (removing a passkey, a new email address): the password
+// of a local account, or a second factor in its place, a passkey proof or
+// the authenticator app's code (authn.VerifyTOTPCode). An account of a
+// directory or single sign-on has no console password and gives the code.
+func Reconfirm(ctx context.Context, svc *authn.Service, a *authn.Account, ip, password, code string) (Result, error) {
+	switch {
+	case code == "" && authn.IsExternalAccount(a):
+		return Result{Reason: CodeRequired}, nil
+	case code == "" && password == "":
+		return Result{Reason: PasswordRequired}, nil
+	}
+	lockout, err := svc.CheckBruteForce(ctx, a.Username, ip)
+	if err != nil {
+		return Result{}, err
+	}
+	if lockout.Blocked {
+		return Result{Reason: Locked, RetryAfter: max(lockout.RetryAfter, 60)}, nil
+	}
+	if code != "" {
+		valid, err := svc.VerifyTOTPCode(ctx, a.ID.V, code)
+		if err != nil {
+			return Result{}, err
+		}
+		if !valid {
+			failed(ctx, svc, a, ip)
+			return Result{Reason: WrongCode}, nil
+		}
+		return Result{OK: true}, nil
+	}
+	valid, err := svc.VerifyPassword(ctx, password, a.PasswordHash.String)
+	if err != nil {
+		return Result{}, err
+	}
+	if !valid {
+		failed(ctx, svc, a, ip)
+		return Result{Reason: WrongPassword}, nil
+	}
+	return Result{OK: true}, nil
+}
+
 // failed counts a wrong password or code as a failed sign-in.
 func failed(ctx context.Context, svc *authn.Service, a *authn.Account, ip string) {
 	_ = svc.RecordAttempt(ctx, a.Username, ip, false)

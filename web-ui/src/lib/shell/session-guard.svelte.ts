@@ -40,6 +40,12 @@ const ACTIVITY = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', '
 export const END_WARN_MS = 5 * 60_000;
 /** Sessions that last this long or longer get no warning before their fixed end */
 export const LONG_SESSION_MS = 20 * 3_600_000;
+/**
+ * The longest wait setTimeout keeps (about 24.8 days); a longer one runs at
+ * once. "Remember me" gives idle times of up to 90 days, so a longer wait
+ * is taken in steps.
+ */
+export const MAX_TIMER_MS = 2 ** 31 - 1;
 
 export interface Policy {
 	idleTimeoutMs: number;
@@ -122,6 +128,10 @@ function schedule(): void {
 	clearTimers();
 	const idle = policy.idleTimeoutMs;
 	const untilWarn = Math.max(0, lastActivity + idle - policy.warnBeforeMs - Date.now());
+	if (untilWarn > MAX_TIMER_MS) {
+		warnTimer = setTimeout(schedule, MAX_TIMER_MS);
+		return;
+	}
 	warnTimer = setTimeout(() => {
 		guard.deadline = lastActivity + idle;
 		guard.warning = Math.max(1, Math.ceil((lastActivity + idle - Date.now()) / 1000));

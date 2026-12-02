@@ -1,7 +1,8 @@
 <!--
   Your account › Passkeys and security keys (#passkeys): the account's
   passkeys (routes/auth/passkey.go), added with the password (or, without
-  one, a recent sign-in), named, renamed and removed. A passkey is a
+  one, a recent sign-in), named, renamed and removed (with the password,
+  or for an account without one a confirmation with a passkey). A passkey is a
   second factor next to the authenticator app, and signs in without a
   password where the authenticator verifies the person. The first passkey
   of an account without a second factor brings recovery codes, shown once;
@@ -129,15 +130,37 @@
 	}
 
 	async function remove(id: number, label: string) {
-		const ok = await confirm({
-			title: t('account.passkey_remove_title', { name: label }),
-			message: t('account.passkey_remove_message'),
-			confirmLabel: t('account.passkey_remove'),
-			danger: true
-		});
-		if (!ok) return;
+		if (!list) return;
+		let proof: { password?: string; code?: string };
+		if (list.needs_password) {
+			const password = await prompt({
+				title: t('account.passkey_remove_title', { name: label }),
+				message: t('account.passkey_remove_message'),
+				label: t('settings.current_password'),
+				hint: t('account.passkey_password_hint'),
+				type: 'password',
+				required: true,
+				confirmLabel: t('account.passkey_remove')
+			});
+			if (password === null) return;
+			proof = { password };
+		} else {
+			const ok = await confirm({
+				title: t('account.passkey_remove_title', { name: label }),
+				message: t('account.passkey_remove_message'),
+				confirmLabel: t('account.passkey_remove'),
+				danger: true
+			});
+			if (!ok) return;
+			try {
+				proof = { code: await confirmWithPasskey() };
+			} catch (err) {
+				line = { message: errText(err, t('auth.passkey_not_accepted')), tone: 'error' };
+				return;
+			}
+		}
 		try {
-			await removePasskey(id);
+			await removePasskey(id, proof);
 			line = { message: t('account.passkey_removed'), tone: 'ok' };
 			await load();
 		} catch (err) {

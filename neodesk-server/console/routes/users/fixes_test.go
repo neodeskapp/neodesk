@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
 )
 
 // fix is a step of the recordings that the Go console answers otherwise
@@ -113,6 +114,7 @@ const (
 	roleAboveOwn     = `{"success":false,"error":"Cannot assign a role higher than your own"}`
 	invalidUsername  = `{"success":false,"error":"A username has 3 to 32 characters: letters, numbers and underscores only."}`
 	invalidRole      = `{"success":false,"error":"Invalid role"}`
+	usernameExists   = `{"success":false,"error":"Username already exists"}`
 	cannotDemoteSelf = `{"success":false,"error":"You cannot demote yourself"}`
 	invalidEmail     = `{"success":false,"error":"Enter a valid email address."}`
 	emailTooLong     = `{"success":false,"error":"An email address has at most 200 characters."}`
@@ -218,6 +220,13 @@ var fixes = map[string]fix{
 	// A rename answers the group's members, which Node counted as 0
 	// (L397)
 	"151 PATCH /api/panel/user-groups/%20ug-beta%20": {bug: "L397", answer: replaced(`"member_count":0`, `"member_count":1`)},
+	// A username another account has in another letter case (#398): Node
+	// made E2E_ADMIN next to e2e_admin and renamed an account to RN_FINAL
+	// next to rn_final
+	"198 POST /api/users":                        caseTaken(refusedCreate(usernameExists)),
+	"sqlite-go: 567 PATCH /api/users/{rnBeta}":   {bug: "#398", status: http.StatusConflict, answer: is(usernameExists), node: renamedLikeNode("RN_FINAL")},
+	"postgres: 558 PATCH /api/users/{rnBeta}":    {bug: "#398", status: http.StatusConflict, answer: is(usernameExists), node: renamedLikeNode("RN_FINAL")},
+	"postgres-go: 567 PATCH /api/users/{rnBeta}": {bug: "#398", status: http.StatusConflict, answer: is(usernameExists), node: renamedLikeNode("RN_FINAL")},
 	// Values the account routes stored or dropped without a word (L397)
 	"199 POST /api/users":                           refusedCreate(unknownUserGroup),
 	"204 POST /api/users":                           refusedCreate(unknownUserGroup),
@@ -483,6 +492,33 @@ func renamedTo(name string) func(n *nodeWrites) {
 		n.p.api.Calls()
 		n.exec(`DELETE FROM audit_log WHERE id = (SELECT MAX(id) FROM audit_log WHERE action = 'user_updated')`)
 		n.exec(`UPDATE users SET guid = ? WHERE CAST(id AS TEXT) = ?`, guid, id)
+	}
+}
+
+// caseTaken is a refused create of a name another account has in another
+// letter case (#398).
+func caseTaken(f fix) fix {
+	f.bug = "#398"
+	return f
+}
+
+// renamedLikeNode renames the step's account to the name with what keys
+// on it, as Node's request did past a name another account has in
+// another letter case, with the audit entries of a rename (#398).
+func renamedLikeNode(name string) func(n *nodeWrites) {
+	return func(n *nodeWrites) {
+		n.p.t.Helper()
+		target := n.p.fill(n.step.Path)
+		id, err := strconv.ParseInt(target[strings.LastIndex(target, "/")+1:], 10, 64)
+		if err != nil {
+			n.p.t.Fatalf("step %q: %v", n.step.Name, err)
+		}
+		old, err := users.RenameLikeNode(context.Background(), n.p.db, id, name)
+		if err != nil {
+			n.p.t.Fatalf("step %q, Node's rename: %v", n.step.Name, err)
+		}
+		n.audit("user_renamed", "Renamed user "+old+" -> "+name)
+		n.audit("user_updated", "Updated user: "+name)
 	}
 }
 

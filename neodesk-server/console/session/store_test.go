@@ -68,7 +68,7 @@ func wantSchema(db *store.DB) map[string]string {
 			"user_id": "integer", "username": "text", "ip_address": "text", "user_agent": "text",
 			"client_fingerprint": "text", "created_at": "bigint", "last_activity_at": "bigint",
 			"ended_at": "bigint", "end_reason": "text", "is_active": "boolean NOT NULL",
-			"impersonated_by": "integer",
+			"impersonated_by": "integer", "remembered": "boolean NOT NULL",
 		}
 	}
 	return map[string]string{
@@ -76,7 +76,7 @@ func wantSchema(db *store.DB) map[string]string {
 		"user_id": "INTEGER", "username": "TEXT", "ip_address": "TEXT", "user_agent": "TEXT",
 		"client_fingerprint": "TEXT", "created_at": "INTEGER", "last_activity_at": "INTEGER",
 		"ended_at": "INTEGER", "end_reason": "TEXT", "is_active": "INTEGER NOT NULL",
-		"impersonated_by": "INTEGER",
+		"impersonated_by": "INTEGER", "remembered": "INTEGER NOT NULL",
 	}
 }
 
@@ -383,7 +383,7 @@ func TestStoreEnd(t *testing.T) {
 func (f *fixture) login(sid string, userID, at int64) []string {
 	f.t.Helper()
 	f.mustSet(sid, f.rec(userID, at))
-	replaced, err := f.m.table.activate(ctx, sid, userID, fmt.Sprintf("user%d", userID), Meta{IP: "::ffff:198.51.100.20", UserAgent: " Agent/2.0 ", Fingerprint: "fp_abcdef12"}, at, f.m.policy.MaxSessionsPerUser)
+	replaced, err := f.m.table.activate(ctx, sid, userID, fmt.Sprintf("user%d", userID), Meta{IP: "::ffff:198.51.100.20", UserAgent: " Agent/2.0 ", Fingerprint: "fp_abcdef12"}, at, f.m.policy.MaxSessionsPerUser, false)
 	if err != nil {
 		f.t.Fatalf("activate %s: %v", sid, err)
 	}
@@ -533,7 +533,7 @@ func TestActivateRevivesItsOwnRow(t *testing.T) {
 		if err := f.m.table.markEnded(ctx, "sid", ReasonIdle); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := f.m.table.activate(ctx, "sid", 7, "alice", Meta{}, now, 1); err != nil {
+		if _, err := f.m.table.activate(ctx, "sid", 7, "alice", Meta{}, now, 1, false); err != nil {
 			t.Fatal(err)
 		}
 		row := f.row("sid")
@@ -553,7 +553,7 @@ func TestActivateExpiryNearTheAbsoluteEnd(t *testing.T) {
 		f.mustSet("sid", f.rec(7, now))
 		// Signed in almost a whole lifetime ago: the absolute end comes first
 		at := now - f.m.policy.MaxAgeMs + 5000
-		if _, err := f.m.table.activate(ctx, "sid", 7, "alice", Meta{}, at, 1); err != nil {
+		if _, err := f.m.table.activate(ctx, "sid", 7, "alice", Meta{}, at, 1, false); err != nil {
 			t.Fatal(err)
 		}
 		if row := f.row("sid"); row.expiresAt != now+5000 {

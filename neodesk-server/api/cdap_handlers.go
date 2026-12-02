@@ -431,7 +431,8 @@ func (s *Server) handleCDAPDelegateCreate(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	grantor := getUsernameFromCtx(r)
+	// The grantor is the person the console acts for, not its own key
+	grantor := actorFromCtx(r)
 	delegationID := fmt.Sprintf("dlg_%d", commandCounter.Add(1))
 
 	d := &cdap.Delegation{

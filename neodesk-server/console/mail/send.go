@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/message"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/smtpwire"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 )
 
 // Email is a mail for SendEmail: who gets it and what it says. The
@@ -143,7 +144,8 @@ type Reader struct {
 }
 
 // ReaderOf is the reader at an address: the account's preferred language
-// and time zone, empty for an address no account has.
+// (else the one its browser asked for at sign-in, people.MailLanguage) and
+// time zone, empty for an address no account has.
 func (s *Service) ReaderOf(ctx context.Context, addr string) Reader {
 	var r Reader
 	if s.opts.DB == nil || strings.TrimSpace(addr) == "" {
@@ -154,7 +156,7 @@ func (s *Service) ReaderOf(ctx context.Context, addr string) Reader {
 	if err := s.opts.DB.QueryRow(ctx, `SELECT id, preferred_language FROM users WHERE LOWER(email) = LOWER(?) ORDER BY id LIMIT 1`, strings.TrimSpace(addr)).Scan(&id, &lang); err != nil {
 		return r
 	}
-	r.Lang = strings.TrimSpace(lang.String)
+	r.Lang = people.MailLanguage(ctx, s.opts.DB, id, lang.String)
 	var zone sql.NullString
 	if err := s.opts.DB.QueryRow(ctx, `SELECT time_zone FROM account_profile WHERE user_id = ?`, id).Scan(&zone); err == nil {
 		r.Zone = strings.TrimSpace(zone.String)

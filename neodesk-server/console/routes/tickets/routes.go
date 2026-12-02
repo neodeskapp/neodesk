@@ -358,7 +358,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Invalid category. Valid: "+strings.Join(validCategories, ", "))
 		return
 	}
-	if !h.textMembers(w, r, "description", "device_id", "assigned_to") {
+	if !h.textMembers(w, r, "description", "device_id", "assigned_to") || !h.assigneeKnown(w, r, jsbind.Of(body.Get("assigned_to"))) {
 		return
 	}
 	device := jsbind.Of(body.Get("device_id"))
@@ -420,6 +420,25 @@ func deviceValue(v jsbind.Value) jsbind.Value {
 		return jsbind.String(trimmed)
 	}
 	return jsbind.Null
+}
+
+// assigneeKnown checks the account a ticket is assigned to: none (missing,
+// null or empty) or the username of an account. It answers 400 for a name
+// no account has and 500 for a failed lookup, and then reports false.
+func (h *handlers) assigneeKnown(w http.ResponseWriter, r *http.Request, v jsbind.Value) bool {
+	if !v.IsString() || v.Str() == "" {
+		return true
+	}
+	var n int
+	if err := h.db.QueryRow(r.Context(), `SELECT COUNT(*) FROM users WHERE username = ?`, v.Str()).Scan(&n); err != nil {
+		h.serverError(w, r, "Assignee lookup error", err)
+		return false
+	}
+	if n == 0 {
+		fail(w, r, http.StatusBadRequest, "Invalid assigned_to")
+		return false
+	}
+	return true
 }
 
 // textMembers checks that the members of the body are text, null or
@@ -494,9 +513,10 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 // update answers PATCH /api/tickets/{id}: every member of the body that
 // names one of title, description, status, priority, category,
 // assigned_to, sla_due_at and device_id is written, each checked: the
-// title is text that is not empty, description and assigned_to are text
-// or null, status, priority and category are each one of the known ones,
-// device_id is a device id, empty or null, and sla_due_at a time or null.
+// title is text that is not empty, description is text or null,
+// assigned_to is the username of an account, empty or null, status,
+// priority and category are each one of the known ones, device_id is a
+// device id, empty or null, and sla_due_at a time or null.
 func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 	t, err := h.ticketOf(r)
 	if err != nil {
@@ -530,7 +550,7 @@ func (h *handlers) update(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, "Title is too long")
 		return
 	}
-	if !h.textMembers(w, r, "description", "assigned_to") {
+	if !h.textMembers(w, r, "description", "assigned_to") || !h.assigneeKnown(w, r, jsbind.Of(body.Get("assigned_to"))) {
 		return
 	}
 	if !h.deviceAllowed(w, r, deviceID) {

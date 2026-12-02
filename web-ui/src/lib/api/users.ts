@@ -664,8 +664,9 @@ export function getOwnEmail(signal?: AbortSignal): Promise<OwnEmail> {
  * email_confirmation_not_sent; lib/account/email-refusal.ts). "" takes the
  * address away.
  */
-export function changeOwnEmail(email: string): Promise<OwnEmail> {
-	return api(wrapped(OwnEmail), '/api/users/me/email', { method: 'POST', body: { email } });
+/** A new address asks for the account's password again */
+export function changeOwnEmail(email: string, password: string): Promise<OwnEmail> {
+	return api(wrapped(OwnEmail), '/api/users/me/email', { method: 'POST', body: { email, password } });
 }
 
 export function cancelOwnEmailChange(): Promise<OwnEmail> {

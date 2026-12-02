@@ -145,7 +145,7 @@ var policySettings = map[string]map[string]policyRule{
 	},
 	"update": {
 		"auto_update": policySwitch,
-		"channel":     policyChoice("stable", "beta", "dev"),
+		"channel":     policyChoice("stable", "beta"),
 	},
 }
 
