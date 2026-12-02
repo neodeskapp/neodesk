@@ -295,6 +295,9 @@ func renameCascade(ctx context.Context, tx *store.Tx, booksByName bool, oldValue
 		// scope, found by its name (#382)
 		step{`UPDATE fleet_tasks SET created_by = ? WHERE created_by = ?`, []any{newName, oldName}},
 		step{`UPDATE fleet_tasks SET updated_by = ? WHERE updated_by = ?`, []any{newName, oldName}},
+		// and what a workflow's schedule did for it (#502)
+		step{`UPDATE fleet_tasks SET created_by = ? WHERE created_by = ?`, []any{fleetSchedulePrefix + newName, fleetSchedulePrefix + oldName}},
+		step{`UPDATE fleet_workflow_runs SET started_by = ? WHERE started_by = ?`, []any{fleetSchedulePrefix + newName, fleetSchedulePrefix + oldName}},
 		step{`UPDATE fleet_workflows SET created_by = ? WHERE created_by = ?`, []any{newName, oldName}},
 		step{`UPDATE fleet_workflows SET updated_by = ? WHERE updated_by = ?`, []any{newName, oldName}})
 	for _, step := range steps {
