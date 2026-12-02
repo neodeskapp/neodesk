@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/panel/resource-control/policies/:deviceId",
+ "id": "HEAD /api/reports/saved/:id",
  "request": {
   "method": "HEAD",
-  "path": "/api/panel/resource-control/policies/999999999"
+  "path": "/api/reports/saved/999999999"
  },
  "recordings": 2,
  "answers": [
@@ -38,10 +38,7 @@
   },
   {
    "roles": [
-    "guest_issuer",
-    "viewer",
-    "operator",
-    "global_admin"
+    "guest_issuer"
    ],
    "status": 403,
    "headers": {
@@ -69,6 +66,9 @@
   },
   {
    "roles": [
+    "viewer",
+    "operator",
+    "global_admin",
     "server_admin",
     "super_admin",
     "admin"

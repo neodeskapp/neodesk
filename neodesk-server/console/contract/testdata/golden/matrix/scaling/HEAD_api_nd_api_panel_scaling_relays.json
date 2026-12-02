@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/settings/updates/changes",
+ "id": "HEAD /api/nd/api/panel/scaling/relays",
  "request": {
   "method": "HEAD",
-  "path": "/api/settings/updates/changes"
+  "path": "/api/nd/api/panel/scaling/relays"
  },
  "recordings": 2,
  "answers": [
@@ -73,7 +73,7 @@
     "super_admin",
     "admin"
    ],
-   "status": 400,
+   "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",

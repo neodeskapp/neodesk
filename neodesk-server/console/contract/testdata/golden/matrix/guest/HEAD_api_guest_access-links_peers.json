@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/stats",
+ "id": "HEAD /api/guest/access-links/peers",
  "request": {
   "method": "HEAD",
-  "path": "/api/stats"
+  "path": "/api/guest/access-links/peers"
  },
  "recordings": 2,
  "answers": [
@@ -11,7 +11,7 @@
     "signed-out",
     "pro"
    ],
-   "status": 401,
+   "status": 400,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -46,7 +46,7 @@
     "super_admin",
     "admin"
    ],
-   "status": 200,
+   "status": 400,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",

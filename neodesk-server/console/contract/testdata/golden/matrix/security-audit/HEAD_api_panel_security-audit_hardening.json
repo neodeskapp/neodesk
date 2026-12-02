@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/nd/api/panel/fleet/workflows/:workflowId",
+ "id": "HEAD /api/panel/security-audit/hardening",
  "request": {
   "method": "HEAD",
-  "path": "/api/nd/api/panel/fleet/workflows/999999999"
+  "path": "/api/panel/security-audit/hardening"
  },
  "recordings": 2,
  "answers": [
@@ -38,9 +38,7 @@
   },
   {
    "roles": [
-    "guest_issuer",
-    "viewer",
-    "server_admin"
+    "guest_issuer"
    ],
    "status": 403,
    "headers": {
@@ -68,12 +66,14 @@
   },
   {
    "roles": [
+    "viewer",
     "operator",
     "global_admin",
+    "server_admin",
     "super_admin",
     "admin"
    ],
-   "status": 404,
+   "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",

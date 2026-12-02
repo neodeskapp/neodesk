@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/tenants/:id/devices",
+ "id": "HEAD /api/settings/oidc",
  "request": {
   "method": "HEAD",
-  "path": "/api/tenants/999999999/devices"
+  "path": "/api/settings/oidc"
  },
  "recordings": 2,
  "answers": [
@@ -41,20 +41,16 @@
     "guest_issuer",
     "viewer",
     "operator",
-    "server_admin"
+    "global_admin"
    ],
    "status": 403,
    "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
+    "cache-control": "no-store",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
     "etag": "<present>",
     "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
     "referrer-policy": "strict-origin-when-cross-origin",
     "set-cookie": [
      "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
@@ -73,7 +69,7 @@
   },
   {
    "roles": [
-    "global_admin",
+    "server_admin",
     "super_admin",
     "admin"
    ],

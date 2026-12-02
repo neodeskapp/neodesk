@@ -1,8 +1,8 @@
 {
- "id": "HEAD /api/tickets/stats",
+ "id": "HEAD /api/peer-key/:id",
  "request": {
   "method": "HEAD",
-  "path": "/api/tickets/stats"
+  "path": "/api/peer-key/999999999"
  },
  "recordings": 2,
  "answers": [
@@ -13,7 +13,7 @@
    ],
    "status": 401,
    "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
+    "cache-control": "no-store",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -46,9 +46,9 @@
     "super_admin",
     "admin"
    ],
-   "status": 200,
+   "status": 401,
    "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
+    "cache-control": "no-store",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
