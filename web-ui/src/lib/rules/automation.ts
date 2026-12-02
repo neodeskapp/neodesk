@@ -97,7 +97,11 @@ export function checkedWhenKey(type: string): { key: string; fallback: string } 
 				fallback: 'Checked with each activity report from a device.'
 			};
 		case 'offline_duration':
-			return { key: 'automation.checked_offline', fallback: 'Checked once a minute.' };
+			return {
+				key: 'automation.checked_offline',
+				fallback:
+					"Checked once a minute. A paused computer doesn't count as offline: it is on and only takes no connections."
+			};
 		case DATE_FIELD_TYPE:
 			return {
 				key: 'customfields.alert_checked',

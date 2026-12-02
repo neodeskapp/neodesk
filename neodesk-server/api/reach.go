@@ -15,6 +15,7 @@ import (
 const (
 	reachOnline     = "online"
 	reachOffline    = "device_offline"
+	reachPaused     = "device_paused"
 	reachUnknown    = "device_unknown"
 	reachRevoked    = "device_revoked"
 	reachBlocked    = "device_blocked"
@@ -46,6 +47,10 @@ func (s *Server) peerReach(id string) (reason, lastOnline string) {
 		return reachKeyChanged, lastOnline
 	case s.peers.IsOnline(id, config.RegTimeout):
 		return reachOnline, lastOnline
+	case peerPaused(p):
+		// Its person stopped accepting connections (peer_paused.go): it
+		// is on and checks in, so it is not offline
+		return reachPaused, lastOnline
 	}
 	return reachOffline, lastOnline
 }

@@ -14,8 +14,9 @@ import (
 
 // TestReachNamesTheRealCause: the console's viewer asks why a device it
 // could not find can't be reached. Offline is only a device that has not
-// registered; a revoked, blocked, banned, deleted or unknown ID and a
-// refused key each have their own reason (L550, L556).
+// registered; a revoked, blocked, banned, deleted or unknown ID, a
+// refused key and a paused computer each have their own reason (L550,
+// L556, #465).
 func TestReachNamesTheRealCause(t *testing.T) {
 	database := testSetupDB(t)
 	defer database.Close()
@@ -23,7 +24,7 @@ func TestReachNamesTheRealCause(t *testing.T) {
 	bl := security.NewBlocklist()
 	srv.SetBlocklist(bl)
 	for _, p := range []*db.Peer{
-		{ID: "700000001"}, {ID: "700000002"}, {ID: "700000003"}, {ID: "700000004"}, {ID: "700000005"},
+		{ID: "700000001"}, {ID: "700000002"}, {ID: "700000003"}, {ID: "700000004"}, {ID: "700000005"}, {ID: "700000006"},
 	} {
 		if err := database.UpsertPeer(p); err != nil {
 			t.Fatal(err)
@@ -45,6 +46,7 @@ func TestReachNamesTheRealCause(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv.peers.Put(&peer.Entry{ID: "700000005", LastReg: time.Now()})
+	srv.markPeerPaused("700000006", "10.0.0.6")
 
 	for id, want := range map[string]string{
 		"700000001": "device_offline", // a heartbeat, but not registered with the signal server
@@ -53,6 +55,7 @@ func TestReachNamesTheRealCause(t *testing.T) {
 		"700000003": "device_banned",
 		"700000004": "device_removed",
 		"700000005": "online",
+		"700000006": "device_paused", // its person paused connections (#465)
 		"700000099": "device_unknown",
 	} {
 		status, raw := asConsole(t, srv, http.MethodGet, "/api/peers/"+id+"/reach", "")
