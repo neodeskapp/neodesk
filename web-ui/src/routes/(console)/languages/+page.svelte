@@ -138,6 +138,7 @@
 			missing_keys: 0,
 			extra_keys: 0,
 			empty_keys: 0,
+			untranslated_keys: 0,
 			coverage: null,
 			error: null
 		}
@@ -151,7 +152,9 @@
 			const [en, own, missing] = await Promise.all([
 				getTexts('en'),
 				c === 'en' ? Promise.resolve(null) : getTexts(c),
-				c === 'en' ? Promise.resolve<Missing>({ missing: [] }) : getMissing(c).catch(() => null)
+				c === 'en'
+					? Promise.resolve<Missing>({ missing: [], untranslated: [] })
+					: getMissing(c).catch(() => null)
 			]);
 			if (req !== request) return;
 			detail = { code: c, rows: buildRows(en, own, missing), missingKnown: !!missing };
@@ -268,6 +271,9 @@
 {/snippet}
 {#snippet missingCell(l: LanguageRow)}
 	{#if l.is_reference}<Empty />{:else}{formatNumber(l.missing_keys)}{/if}
+	{#if (l.untranslated_keys ?? 0) > 0}<span class="cell-sub"
+			>{t('languages.untranslated_count', { n: formatNumber(l.untranslated_keys) })}</span
+		>{/if}
 	{#if (l.extra_keys ?? 0) > 0}<span class="cell-sub"
 			>{t('languages.extra_count', { n: formatNumber(l.extra_keys) })}</span
 		>{/if}
@@ -286,6 +292,9 @@
 {#snippet ownCell(r: TextRow)}
 	{#if r.missing}
 		<Status tone="warning" label={t('languages.missing_text')} />
+	{:else if r.untranslated}
+		<span lang="en" dir="ltr">{r.value}</span>
+		<span class="cell-sub"><Status tone="warning" label={t('languages.untranslated_text')} /></span>
 	{:else}
 		<span lang={code} dir={lang.rtl ? 'rtl' : 'ltr'}>{r.value}</span>
 	{/if}
@@ -301,7 +310,7 @@
 		<Meter value={cov} high={cov < 100 ? 0 : 101} full={101} text={`${cov} %`} />
 		<span class="cell-sub"
 			>{t('languages.summary_translated', {
-				done: formatNumber(Math.max(0, total - (lang.missing_keys ?? 0))),
+				done: formatNumber(Math.max(0, total - (lang.missing_keys ?? 0) - (lang.untranslated_keys ?? 0))),
 				total: formatNumber(total)
 			})}</span
 		>
@@ -310,6 +319,9 @@
 {#snippet missingFact()}
 	<span class="side-value">
 		<span>{formatNumber(lang.missing_keys)}</span>
+		{#if (lang.untranslated_keys ?? 0) > 0}<span class="cell-sub"
+				>{t('languages.untranslated_count', { n: formatNumber(lang.untranslated_keys) })}</span
+			>{/if}
 		{#if (lang.extra_keys ?? 0) > 0}<span class="cell-sub"
 				>{t('languages.extra_count', { n: formatNumber(lang.extra_keys) })}</span
 			>{/if}
@@ -455,7 +467,7 @@
 												{#snippet end()}
 													<Button
 														size="sm"
-														aria-label={t('languages.area_show', { area: a.area })}
+														aria-label={`${t('languages.show_texts')}: ${a.area}`}
 														onclick={() => showArea(a.area)}>{t('languages.show_texts')}</Button
 													>
 												{/snippet}

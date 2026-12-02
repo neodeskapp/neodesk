@@ -23,7 +23,7 @@
 		type DlpStats
 	} from '#lib/api/dataguard.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, pluralKey } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		actionLabel,
 		detailText,
@@ -292,7 +292,9 @@
 						</Toolbar>
 						{#if policiesLoaded && policies.length}
 							<CountLine
-								text={t(policies.length === 1 ? 'dataguard.policy_count_one' : 'dataguard.policy_count_many')}
+								text={t(
+									pluralKey('dataguard.policy_count_one', 'dataguard.policy_count_many', policies.length)
+								)}
 								values={{ count: policies.length, enabled: enabledCount }}
 							/>
 						{/if}
@@ -326,7 +328,7 @@
 						</Toolbar>
 						{#if stats && stats.total}
 							<CountLine
-								text={t(stats.total === 1 ? 'dataguard.event_count_one' : 'dataguard.event_count_many')}
+								text={t(pluralKey('dataguard.event_count_one', 'dataguard.event_count_many', stats.total))}
 								values={{ count: stats.total, blocked: stats.blocked, logged: stats.logged }}
 							/>
 							<ShareBar parts={eventShare} label={t('dataguard.tab_events')} />

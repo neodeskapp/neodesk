@@ -20,7 +20,10 @@ function keysOf(tree: Tree, prefix = '', out = new Set<string>()): Set<string> {
 	return out;
 }
 
-/** The literal keys of t('...') and tf('...') calls, without comments (they hold made-up examples) */
+/** The other keys of count texts (tn, pluralKey), the ones a language can give more forms */
+const counted = new Set<string>();
+
+/** The literal keys of t(), tf(), tn() and pluralKey() calls, without comments (they hold made-up examples) */
 function usedKeys(): Map<string, string> {
 	const found = new Map<string, string>();
 	const walk = (dir: string) => {
@@ -34,9 +37,17 @@ function usedKeys(): Map<string, string> {
 					.replace(/<!--[\s\S]*?-->/g, '')
 					.replace(/^\s*\/\/.*$/gm, '');
 				// A key the code completes ('x.status_' + s) is not a literal key
+				const where = path.relative(src, full).split(path.sep).join('/');
 				for (const m of code.matchAll(/\bt[f]?\(\s*(['"])([a-z][\w-]*(?:\.[\w-]+)+)\1\s*[,)]/g)) {
 					const key = m[2] ?? '';
-					if (!found.has(key)) found.set(key, path.relative(src, full).split(path.sep).join('/'));
+					if (!found.has(key)) found.set(key, where);
+				}
+				// tn('a.b_one', 'a.b', n) and pluralKey('a.b_one', 'a.b', n) name both forms
+				for (const m of code.matchAll(
+					/\b(?:tn|pluralKey)\(\s*(['"])([a-z][\w-]*(?:\.[\w-]+)+)\1\s*,\s*(['"])([a-z][\w-]*(?:\.[\w-]+)+)\3\s*,/g
+				)) {
+					for (const key of [m[2] ?? '', m[4] ?? '']) if (!found.has(key)) found.set(key, where);
+					counted.add(m[4] ?? '');
 				}
 			}
 		}
@@ -91,6 +102,21 @@ describe('translation keys', () => {
 		const keys = keysOf(JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')) as Tree);
 		expect([...keys].filter((key) => /\.module_/.test(key) && !used.has(key))).toEqual([]);
 	});
+
+	test.each(languages)(
+		'%s adds plural forms only to count texts, and only forms the language has',
+		(file) => {
+			const forms: string[] = new Intl.PluralRules(file.replace(/\.json$/, '')).resolvedOptions()
+				.pluralCategories;
+			const keys = keysOf(JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')) as Tree);
+			const wrong = [...keys].filter((key) => {
+				if (!key.includes('#')) return false;
+				const [base = '', form = ''] = key.split('#');
+				return !keys.has(base) || !counted.has(base) || form === 'other' || !forms.includes(form);
+			});
+			expect(wrong).toEqual([]);
+		}
+	);
 
 	test.each(languages)('%s has every key the console uses', (file) => {
 		const keys = keysOf(JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')) as Tree);

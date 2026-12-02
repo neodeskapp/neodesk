@@ -9,7 +9,8 @@
   asks first.
 
   The rules shown are the ones the device follows: its own, else the
-  server's default, and each kind that comes from the default says so.
+  server's default, and each kind that comes from the default says so. A
+  kind with the device's own rule can be handed back to the default.
   Without any, the fields show the defaults, which allow everything.
 
   Without a device the sheet edits the server's default rules instead: the
@@ -22,6 +23,7 @@
 		getDeviceRules,
 		saveDefaultRules,
 		saveDeviceRules,
+		useDefaultRule,
 		type RcDevice,
 		type RulesRead
 	} from '#lib/api/resourceControl.ts';
@@ -152,6 +154,30 @@
 			const reasons = [...new Set(failed.map((f) => f.msg))].join(' ');
 			status = `${reasons} ${t('policies.save_failed_groups', { groups: names })}`;
 			statusTone = 'error';
+		}
+	}
+
+	/** Drops the device's own rule of a kind; the kind then shows the default's */
+	let handing = $state<RcCategory | null>(null);
+	async function useDefault(c: RcCategory) {
+		if (!device || handing || saving || !canEdit) return;
+		handing = c;
+		status = t('ui_form.saving');
+		statusTone = 'neutral';
+		try {
+			const read = await useDefaultRule(device.id, c);
+			const v = rcValuesFrom(read.rules);
+			values[c] = v[c] as never;
+			loaded = { ...loaded, [c]: $state.snapshot(v[c]) };
+			stored = read.rules;
+			sources = read.sources;
+			status = t('ui_form.saved');
+			statusTone = 'ok';
+		} catch (err) {
+			status = t('resource_control.save_failed', { error: err instanceof Error ? err.message : '' });
+			statusTone = 'error';
+		} finally {
+			handing = null;
 		}
 	}
 
@@ -301,6 +327,17 @@
 					<FormSection title={t(`resource_control.cat_${id}`)}>
 						{#if device && sources[id] === 'default'}
 							<Notice message={t('resource_control.from_default')} />
+						{:else if device && sources[id] === 'device'}
+							<div class="own-rule">
+								<p class="note">{t('resource_control.own_rule')}</p>
+								{#if canEdit}<Button
+										size="sm"
+										aria-label="{t('resource_control.use_default')}: {t(`resource_control.cat_${id}`)}"
+										busy={handing === id}
+										disabled={saving || (handing !== null && handing !== id)}
+										onclick={() => void useDefault(id)}>{t('resource_control.use_default')}</Button
+									>{/if}
+							</div>
 						{/if}
 						{#if id === 'usb'}
 							<p class="note">{t('resource_control.usb_note')}</p>
@@ -529,6 +566,13 @@
 		max-width: var(--measure);
 		margin: 0;
 		color: var(--text-muted);
+	}
+	.own-rule {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
 	}
 	.field-effect {
 		margin: 0;

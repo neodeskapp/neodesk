@@ -8645,6 +8645,7 @@
     "status_error": "無法讀取檔案",
     "rtl": "從右到左",
     "extra_count": "英文中沒有的 {n} 段",
+    "untranslated_count": "{n} 條仍為英文",
     "show_texts": "顯示文字",
     "show_texts_for": "顯示 {language} 文字",
     "loading": "正在載入語言…",
@@ -8664,6 +8665,7 @@
     "col_key": "鍵",
     "col_english": "英文",
     "missing_text": "缺少",
+    "untranslated_text": "仍為英文",
     "detail_loading": "正在載入文字…",
     "detail_error": "無法載入文字。",
     "summary_title": "翻譯涵蓋率",
@@ -8866,7 +8868,9 @@
     "default_load_failed": "無法載入預設規則：{error}",
     "default_none": "尚未儲存預設規則。各欄位顯示允許一切的值。",
     "default_discard_message": "對預設規則未儲存的變更將會遺失。",
-    "from_default": "來自預設規則。在此儲存變更後，此裝置將擁有自己的此類規則。"
+    "from_default": "來自預設規則。在此儲存變更後，此裝置將擁有自己的此類規則。",
+    "use_default": "使用預設規則",
+    "own_rule": "此裝置有自己的此類規則。"
   },
   "sdk_studio": {
     "title": "SDK Studio",

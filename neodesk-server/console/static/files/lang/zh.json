@@ -8624,6 +8624,7 @@
     "status_error": "无法读取文件",
     "rtl": "从右到左",
     "extra_count": "英文中没有的 {n} 段",
+    "untranslated_count": "{n} 条仍为英文",
     "show_texts": "显示文字",
     "show_texts_for": "显示 {language} 文字",
     "loading": "正在加载语言…",
@@ -8643,6 +8644,7 @@
     "col_key": "键",
     "col_english": "英文",
     "missing_text": "缺少",
+    "untranslated_text": "仍为英文",
     "detail_loading": "正在加载文字…",
     "detail_error": "无法加载文字。",
     "summary_title": "翻译覆盖率",
@@ -8845,7 +8847,9 @@
     "default_load_failed": "无法加载默认规则：{error}",
     "default_none": "尚未保存默认规则。各字段显示允许一切的值。",
     "default_discard_message": "对默认规则未保存的更改将会丢失。",
-    "from_default": "来自默认规则。在此保存更改后，此设备将拥有自己的此类规则。"
+    "from_default": "来自默认规则。在此保存更改后，此设备将拥有自己的此类规则。",
+    "use_default": "使用默认规则",
+    "own_rule": "此设备有自己的此类规则。"
   },
   "sdk_studio": {
     "title": "SDK Studio",

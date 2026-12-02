@@ -8275,6 +8275,7 @@
     "status_error": "Datei nicht lesbar",
     "rtl": "Von rechts nach links",
     "extra_count": "{n} nicht im Englischen",
+    "untranslated_count": "{n} noch auf Englisch",
     "show_texts": "Texte anzeigen",
     "show_texts_for": "Texte in {language} anzeigen",
     "loading": "Sprachen werden geladen…",
@@ -8294,6 +8295,7 @@
     "col_key": "Schlüssel",
     "col_english": "Englisch",
     "missing_text": "Fehlt",
+    "untranslated_text": "Noch auf Englisch",
     "detail_loading": "Texte werden geladen…",
     "detail_error": "Die Texte konnten nicht geladen werden.",
     "summary_title": "Abdeckung",
@@ -8496,7 +8498,9 @@
     "default_load_failed": "Die Standardregeln konnten nicht geladen werden: {error}",
     "default_none": "Es sind keine Standardregeln gespeichert. Die Felder zeigen die Werte, die alles erlauben.",
     "default_discard_message": "Nicht gespeicherte Änderungen an den Standardregeln gehen verloren.",
-    "from_default": "Aus den Standardregeln. Wenn du hier eine Änderung speicherst, bekommt dieses Gerät eine eigene Regel dieser Art."
+    "from_default": "Aus den Standardregeln. Wenn du hier eine Änderung speicherst, bekommt dieses Gerät eine eigene Regel dieser Art.",
+    "use_default": "Standardregeln verwenden",
+    "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art."
   },
   "sdk_studio": {
     "title": "Dashboard",

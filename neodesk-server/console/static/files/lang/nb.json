@@ -8281,6 +8281,7 @@
     "status_error": "Filen kan ikke leses",
     "rtl": "Høyre til venstre",
     "extra_count": "{n} finnes ikke på engelsk",
+    "untranslated_count": "{n} fortsatt på engelsk",
     "show_texts": "Vis tekster",
     "show_texts_for": "Vis tekster på {language}",
     "loading": "Laster inn språk…",
@@ -8300,6 +8301,7 @@
     "col_key": "Nøkkel",
     "col_english": "Engelsk",
     "missing_text": "Mangler",
+    "untranslated_text": "Fortsatt på engelsk",
     "detail_loading": "Laster inn tekster…",
     "detail_error": "Kunne ikke laste inn tekstene.",
     "summary_title": "Dekning",
@@ -8502,7 +8504,9 @@
     "default_load_failed": "Kunne ikke laste inn standardreglene: {error}",
     "default_none": "Ingen standardregler er lagret. Feltene viser verdiene som tillater alt.",
     "default_discard_message": "Endringer i standardreglene som du ikke har lagret, går tapt.",
-    "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen."
+    "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen.",
+    "use_default": "Bruk standardreglene",
+    "own_rule": "Denne enheten har en egen regel av denne typen."
   },
   "sdk_studio": {
     "title": "SDK Studio",

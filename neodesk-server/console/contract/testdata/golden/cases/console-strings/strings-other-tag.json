@@ -5971,6 +5971,8 @@
       "title": "Dashboard",
       "total_languages": "Sprachen gesamt",
       "try_again": "Erneut versuchen",
+      "untranslated_count": "{n} noch auf Englisch",
+      "untranslated_text": "Noch auf Englisch",
       "view_missing": "Fehlende Einträge anzeigen"
      },
      "live": {
@@ -9228,6 +9230,7 @@
       "optical_note": "CD-, DVD- und Blu-ray-Laufwerke.",
       "optical_policy": "Richtlinie für optische Laufwerke",
       "optical_title": "Steuerung optischer Laufwerke",
+      "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art.",
       "page_description": "Erlaube oder sperre USB-Laufwerke, optische Laufwerke, zusätzliche Monitore und Festplattenzugriff pro Gerät und begrenze CPU, Arbeitsspeicher und Bandbreite. Ein Gerät erhält seine Regeln, wenn sein NeoDesk-Agent sie das nächste Mal vom Server abruft.",
       "policy_allowed": "Erlaubt",
       "policy_any": "Beliebig",
@@ -9299,6 +9302,7 @@
       "usb_title": "USB-Portsteuerung",
       "usb_whitelist": "Geräte auf der Positivliste (eines pro Zeile)",
       "usb_whitelist_hint": "VID:PID (z. B. 0781:5583)",
+      "use_default": "Standardregeln verwenden",
       "zero_no_limit": "0 bedeutet keine Begrenzung."
      },
      "scaling": {

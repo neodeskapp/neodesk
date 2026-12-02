@@ -8281,6 +8281,7 @@
     "status_error": "Filen kan ikke læses",
     "rtl": "Højre mod venstre",
     "extra_count": "{n} findes ikke på engelsk",
+    "untranslated_count": "{n} stadig på engelsk",
     "show_texts": "Vis tekster",
     "show_texts_for": "Vis tekster på {language}",
     "loading": "Indlæser sprog…",
@@ -8300,6 +8301,7 @@
     "col_key": "Nøgle",
     "col_english": "Engelsk",
     "missing_text": "Mangler",
+    "untranslated_text": "Stadig på engelsk",
     "detail_loading": "Indlæser tekster…",
     "detail_error": "Teksterne kunne ikke indlæses.",
     "summary_title": "Dækning",
@@ -8502,7 +8504,9 @@
     "default_load_failed": "Standardreglerne kunne ikke indlæses: {error}",
     "default_none": "Der er ingen gemte standardregler. Felterne viser de værdier, der tillader alt.",
     "default_discard_message": "Ændringer i standardreglerne, som du ikke har gemt, går tabt.",
-    "from_default": "Fra standardreglerne. Gemmer du en ændring her, får denne enhed sin egen regel af denne type."
+    "from_default": "Fra standardreglerne. Gemmer du en ændring her, får denne enhed sin egen regel af denne type.",
+    "use_default": "Brug standardreglerne",
+    "own_rule": "Denne enhed har sin egen regel af denne type."
   },
   "sdk_studio": {
     "title": "SDK Studio",

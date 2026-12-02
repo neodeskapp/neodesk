@@ -13,7 +13,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { listAttestation, setAttestationStatus, type AttestationRecord } from '#lib/api/attestation.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, pluralKey } from '#lib/i18n/i18n.svelte.ts';
 	import { isAdminRole } from '#lib/rules/access.ts';
 	import {
 		attStatus,
@@ -187,7 +187,7 @@
 				</div>
 			{:else}
 				<CountLine
-					text={t(records.length === 1 ? 'attestation.count_one' : 'attestation.count_many')}
+					text={t(pluralKey('attestation.count_one', 'attestation.count_many', records.length))}
 					values={{ count: records.length }}
 				/>
 				<ShareBar parts={share} label={t('nav.attestation')} />

@@ -8275,6 +8275,7 @@
     "status_error": "Bestand niet leesbaar",
     "rtl": "Van rechts naar links",
     "extra_count": "{n} niet in het Engels",
+    "untranslated_count": "{n} nog in het Engels",
     "show_texts": "Teksten tonen",
     "show_texts_for": "Teksten in {language} tonen",
     "loading": "Talen laden…",
@@ -8294,6 +8295,7 @@
     "col_key": "Sleutel",
     "col_english": "Engels",
     "missing_text": "Ontbreekt",
+    "untranslated_text": "Nog in het Engels",
     "detail_loading": "Teksten laden…",
     "detail_error": "De teksten konden niet worden geladen.",
     "summary_title": "Dekking",
@@ -8496,7 +8498,9 @@
     "default_load_failed": "De standaardregels konden niet worden geladen: {error}",
     "default_none": "Er zijn geen standaardregels opgeslagen. De velden tonen de waarden die alles toestaan.",
     "default_discard_message": "Niet-opgeslagen wijzigingen aan de standaardregels gaan verloren.",
-    "from_default": "Uit de standaardregels. Als je hier een wijziging opslaat, krijgt dit apparaat een eigen regel van deze soort."
+    "from_default": "Uit de standaardregels. Als je hier een wijziging opslaat, krijgt dit apparaat een eigen regel van deze soort.",
+    "use_default": "Standaardregels gebruiken",
+    "own_rule": "Dit apparaat heeft een eigen regel van deze soort."
   },
   "sdk_studio": {
     "title": "SDK Studio",

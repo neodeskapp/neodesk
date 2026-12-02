@@ -8645,6 +8645,7 @@
     "status_error": "Fichier illisible",
     "rtl": "De droite à gauche",
     "extra_count": "{n} absents de l'anglais",
+    "untranslated_count": "{n} encore en anglais",
     "show_texts": "Voir les textes",
     "show_texts_for": "Voir les textes en {language}",
     "loading": "Chargement des langues…",
@@ -8664,6 +8665,7 @@
     "col_key": "Clé",
     "col_english": "Anglais",
     "missing_text": "Manquant",
+    "untranslated_text": "Encore en anglais",
     "detail_loading": "Chargement des textes…",
     "detail_error": "Impossible de charger les textes.",
     "summary_title": "Couverture",
@@ -8866,7 +8868,9 @@
     "default_load_failed": "Impossible de charger les règles par défaut : {error}",
     "default_none": "Aucune règle par défaut n'est enregistrée. Les champs affichent les valeurs qui autorisent tout.",
     "default_discard_message": "Les modifications non enregistrées des règles par défaut seront perdues.",
-    "from_default": "Issu des règles par défaut. Enregistrer une modification ici donne à cet appareil sa propre règle de ce type."
+    "from_default": "Issu des règles par défaut. Enregistrer une modification ici donne à cet appareil sa propre règle de ce type.",
+    "use_default": "Utiliser les règles par défaut",
+    "own_rule": "Cet appareil a sa propre règle de ce type."
   },
   "sdk_studio": {
     "title": "SDK Studio",

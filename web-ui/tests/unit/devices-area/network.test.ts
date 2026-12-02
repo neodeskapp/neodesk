@@ -92,7 +92,7 @@ describe('count line', () => {
 			{ key: 'network.count_shown', params: { count: 2 } }
 		]);
 		expect(countLine([target({ last_status: 'up', last_rtt_ms: 4 })], false, 1)).toEqual([
-			{ key: 'network.count_one' },
+			{ key: 'network.count_one', params: { count: 1 } },
 			{ key: 'network.count_all_up' },
 			{ key: 'network.count_latency', params: { ms: 4 } }
 		]);

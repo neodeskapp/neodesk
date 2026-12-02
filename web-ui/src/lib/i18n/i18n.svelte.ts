@@ -86,10 +86,42 @@ export function has(key: string): boolean {
 	return lookup(i18n.strings, key) !== undefined;
 }
 
-/** The old console's plural helper: { one: '1 item', other: '{count} items' } */
-export function plural(count: number, forms: { one?: string; other: string }): string {
-	const form = count === 1 && forms.one !== undefined ? forms.one : forms.other;
-	return form.replace('{count}', new Intl.NumberFormat(i18n.locale).format(count));
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a cache, nothing renders from it
+const pluralRules = new Map<string, Intl.PluralRules>();
+
+/** The plural category of a count in the console language: 'one', 'few', 'many' ... ('other' when the browser doesn't know the language) */
+export function pluralCategory(count: number): Intl.LDMLPluralRule {
+	const locale = i18n.locale ?? 'en';
+	let rules = pluralRules.get(locale);
+	if (!rules) {
+		rules = new Intl.PluralRules(locale);
+		pluralRules.set(locale, rules);
+	}
+	return Number.isFinite(count) ? rules.select(count) : 'other';
+}
+
+/**
+ * The key of a count text in the language's plural form. one and other
+ * name the English forms; a language with more forms adds them after the
+ * other key ("users.count_many#few": "{count} użytkownicy"), picked with
+ * Intl.PluralRules. The one text serves every count of the one form when
+ * it holds {count} (Portuguese says "0 arquivo", Ukrainian "21 файл"),
+ * else only 1.
+ */
+export function pluralKey(one: string, other: string, count: number): string {
+	if (count === 1) return one;
+	const category = pluralCategory(count);
+	if (category === 'one' && lookup(i18n.strings, one)?.includes('{count}')) return one;
+	if (category !== 'other' && has(`${other}#${category}`)) return `${other}#${category}`;
+	return other;
+}
+
+/** A count text in the language's plural form (pluralKey), {count} in the console's number format unless params give it */
+export function tn(one: string, other: string, count: number, params?: Params): string {
+	return t(pluralKey(one, other, count), {
+		count: new Intl.NumberFormat(i18n.locale).format(count),
+		...params
+	});
 }
 
 export function setStrings(lang: string, dir: 'ltr' | 'rtl', strings: Strings, available?: Language[]): void {

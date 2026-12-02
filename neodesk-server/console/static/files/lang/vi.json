@@ -8281,6 +8281,7 @@
     "status_error": "Không đọc được tệp",
     "rtl": "Phải sang trái",
     "extra_count": "{n} không có trong tiếng Anh",
+    "untranslated_count": "{n} vẫn bằng tiếng Anh",
     "show_texts": "Xem văn bản",
     "show_texts_for": "Xem văn bản {language}",
     "loading": "Đang tải ngôn ngữ…",
@@ -8300,6 +8301,7 @@
     "col_key": "Khóa",
     "col_english": "Tiếng Anh",
     "missing_text": "Còn thiếu",
+    "untranslated_text": "Vẫn bằng tiếng Anh",
     "detail_loading": "Đang tải văn bản…",
     "detail_error": "Không tải được văn bản.",
     "summary_title": "Mức độ dịch",
@@ -8502,7 +8504,9 @@
     "default_load_failed": "Không tải được quy tắc mặc định: {error}",
     "default_none": "Chưa lưu quy tắc mặc định nào. Các trường hiển thị giá trị cho phép mọi thứ.",
     "default_discard_message": "Các thay đổi chưa lưu trên quy tắc mặc định sẽ bị mất.",
-    "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này."
+    "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này.",
+    "use_default": "Dùng quy tắc mặc định",
+    "own_rule": "Thiết bị này có quy tắc riêng thuộc loại này."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -472,7 +472,13 @@ describe('configuration files', () => {
 });
 
 describe('translations', () => {
-	const lang = { error: null, is_reference: false, missing_keys: 0, needs_review: false };
+	const lang = {
+		error: null,
+		is_reference: false,
+		missing_keys: 0,
+		untranslated_keys: 0,
+		needs_review: false
+	};
 
 	test('status tones', () => {
 		expect(languageStatus({ ...lang, error: 'bad json' })).toEqual({
@@ -484,6 +490,11 @@ describe('translations', () => {
 		);
 		expect(languageStatus({ ...lang, missing_keys: 2, needs_review: true }).tone).toBe('warning');
 		expect(languageStatus({ ...lang, needs_review: true }).tone).toBe('waiting');
+		// Every key there, but texts still in English: not complete
+		expect(languageStatus({ ...lang, untranslated_keys: 1150 })).toEqual({
+			tone: 'warning',
+			key: 'languages.status_incomplete'
+		});
 		expect(languageStatus(lang)).toEqual({ tone: 'good', key: 'languages.status_complete' });
 		expect(showsReviewNote({ ...lang, missing_keys: 2, needs_review: true })).toBe(true);
 		expect(showsReviewNote({ ...lang, needs_review: true })).toBe(false);
@@ -510,32 +521,44 @@ describe('translations', () => {
 			]
 		});
 		expect(rows).toEqual([
-			{ key: 'a.one', en: 'One', value: 'Eins', missing: false },
-			{ key: 'a.two', en: 'Two', value: '', missing: true },
-			{ key: 'b', en: 'Bee', value: 'Biene', missing: false },
-			{ key: 'c.new', en: 'New', value: '', missing: true }
+			{ key: 'a.one', en: 'One', value: 'Eins', missing: false, untranslated: false },
+			{ key: 'a.two', en: 'Two', value: '', missing: true, untranslated: false },
+			{ key: 'b', en: 'Bee', value: 'Biene', missing: false, untranslated: false },
+			{ key: 'c.new', en: 'New', value: '', missing: true, untranslated: false }
 		]);
 		// English: its own texts
 		expect(buildRows(en, null, null).map((r) => r.value)).toEqual(['One', 'Two', 'Bee']);
 	});
 
+	test('rows: a text still in English is marked as such', () => {
+		const en = { a: { one: 'One', two: 'Two' } };
+		const fr = { a: { one: 'Un', two: 'Two' } };
+		const rows = buildRows(en, fr, { missing: [], untranslated: [{ key: 'a.two', en_value: 'Two' }] });
+		expect(rows.map((r) => [r.key, r.value, r.missing, r.untranslated])).toEqual([
+			['a.one', 'Un', false, false],
+			['a.two', 'Two', false, true]
+		]);
+	});
+
 	test('search and filter, areas of missing texts', () => {
 		const rows = [
-			{ key: 'settings.a', en: 'Save', value: 'Speichern', missing: false },
-			{ key: 'settings.b', en: 'Close', value: '', missing: true },
-			{ key: 'devices.c', en: 'Ban', value: '', missing: true },
-			{ key: 'settings.d', en: 'Open', value: '', missing: true }
+			{ key: 'settings.a', en: 'Save', value: 'Speichern', missing: false, untranslated: false },
+			{ key: 'settings.b', en: 'Close', value: '', missing: true, untranslated: false },
+			{ key: 'devices.c', en: 'Ban', value: '', missing: true, untranslated: false },
+			{ key: 'settings.d', en: 'Open', value: '', missing: true, untranslated: false },
+			{ key: 'devices.e', en: 'Wake', value: 'Wake', missing: false, untranslated: true }
 		];
 		expect(filterRows(rows, 'all', 'SPEICH').map((r) => r.key)).toEqual(['settings.a']);
 		expect(filterRows(rows, 'missing', '').map((r) => r.key)).toEqual([
 			'settings.b',
 			'devices.c',
-			'settings.d'
+			'settings.d',
+			'devices.e'
 		]);
 		expect(filterRows(rows, 'missing', 'settings.').map((r) => r.key)).toEqual(['settings.b', 'settings.d']);
 		expect(missingAreas(rows)).toEqual([
-			{ area: 'settings', count: 2 },
-			{ area: 'devices', count: 1 }
+			{ area: 'devices', count: 2 },
+			{ area: 'settings', count: 2 }
 		]);
 	});
 });

@@ -8281,6 +8281,7 @@
     "status_error": "A fájl nem olvasható",
     "rtl": "Jobbról balra",
     "extra_count": "{n} nincs az angolban",
+    "untranslated_count": "{n} még angolul",
     "show_texts": "Szövegek",
     "show_texts_for": "Szövegek: {language}",
     "loading": "Nyelvek betöltése…",
@@ -8300,6 +8301,7 @@
     "col_key": "Kulcs",
     "col_english": "Angol",
     "missing_text": "Hiányzik",
+    "untranslated_text": "Még angolul",
     "detail_loading": "Szövegek betöltése…",
     "detail_error": "A szövegeket nem sikerült betölteni.",
     "summary_title": "Lefedettség",
@@ -8502,7 +8504,9 @@
     "default_load_failed": "Az alapértelmezett szabályok nem tölthetők be: {error}",
     "default_none": "Nincsenek mentett alapértelmezett szabályok. A mezők a mindent engedő értékeket mutatják.",
     "default_discard_message": "Az alapértelmezett szabályok nem mentett módosításai elvesznek.",
-    "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap."
+    "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap.",
+    "use_default": "Alapértelmezett szabályok használata",
+    "own_rule": "Ennek az eszköznek saját ilyen fajta szabálya van."
   },
   "sdk_studio": {
     "title": "SDK Studio",

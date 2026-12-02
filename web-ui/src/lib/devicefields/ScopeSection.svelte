@@ -18,8 +18,7 @@
 		type FieldDef,
 		type FieldList
 	} from '#lib/api/deviceFields.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import SettingsGroup from '#lib/ui/settings/SettingsGroup.svelte';
@@ -98,18 +97,7 @@
 		const ok = await confirm({
 			title: tf('customfields.delete_title', 'Delete field {name}?', { name: f.label }),
 			message: count
-				? plural(count, {
-						one: tf(
-							'customfields.delete_message_one',
-							"{count} device has a value of this field. The value is deleted with the field and can't be restored.",
-							{ count: formatNumber(count) }
-						),
-						other: tf(
-							'customfields.delete_message_many',
-							"{count} devices have a value of this field. The values are deleted with the field and can't be restored.",
-							{ count: formatNumber(count) }
-						)
-					})
+				? tn('customfields.delete_message_one', 'customfields.delete_message_many', count)
 				: tf('customfields.delete_message_none', 'No device has a value of this field yet.'),
 			confirmLabel: tf('customfields.delete', 'Delete field'),
 			confirmIcon: ICONS.delete,

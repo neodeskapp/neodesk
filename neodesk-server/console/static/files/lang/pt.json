@@ -8275,6 +8275,7 @@
     "status_error": "Não é possível ler o ficheiro",
     "rtl": "Da direita para a esquerda",
     "extra_count": "{n} não existem em inglês",
+    "untranslated_count": "{n} ainda em inglês",
     "show_texts": "Ver textos",
     "show_texts_for": "Ver textos em {language}",
     "loading": "A carregar idiomas…",
@@ -8294,6 +8295,7 @@
     "col_key": "Chave",
     "col_english": "Inglês",
     "missing_text": "Em falta",
+    "untranslated_text": "Ainda em inglês",
     "detail_loading": "A carregar textos…",
     "detail_error": "Não foi possível carregar os textos.",
     "summary_title": "Cobertura",
@@ -8496,7 +8498,9 @@
     "default_load_failed": "Não foi possível carregar as regras padrão: {error}",
     "default_none": "Não há regras padrão guardadas. Os campos mostram os valores que permitem tudo.",
     "default_discard_message": "As alterações não guardadas nas regras padrão serão perdidas.",
-    "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo."
+    "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo.",
+    "use_default": "Usar as regras padrão",
+    "own_rule": "Este dispositivo tem a sua própria regra deste tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -18,7 +18,7 @@
 		type ImportResult,
 		type ImportRow
 	} from '#lib/api/users.ts';
-	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { importTemplate, saveCsv, toCsv } from '#lib/people/userList.ts';
 	import { roleLabel } from '#lib/people/users.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -211,7 +211,7 @@
 	{#if phase === 'done'}
 		<div class="import-done" role="status">
 			<p class="lead">
-				{plural(created.length, { one: t('users.import_done_one'), other: t('users.import_done_many') })}
+				{tn('users.import_done_one', 'users.import_done_many', created.length)}
 			</p>
 			{#if created.length && mode === 'invite'}<p>{t('users.import_invites_sent')}</p>{/if}
 			{#if created.length && mode === 'none'}<Notice message={t('users.import_none_next')} />{/if}
@@ -311,10 +311,7 @@
 				busy={phase === 'running'}
 				disabled={phase !== 'preview' || !chosen.length}
 				onclick={() => void run()}
-				>{plural(chosen.length, {
-					one: t('users.import_run_one'),
-					other: t('users.import_run_many')
-				})}</Button
+				>{tn('users.import_run_one', 'users.import_run_many', chosen.length)}</Button
 			>
 		{/if}
 	{/snippet}

@@ -8275,6 +8275,7 @@
     "status_error": "File non leggibile",
     "rtl": "Da destra a sinistra",
     "extra_count": "{n} non presenti in inglese",
+    "untranslated_count": "{n} ancora in inglese",
     "show_texts": "Mostra testi",
     "show_texts_for": "Mostra testi in {language}",
     "loading": "Caricamento lingue…",
@@ -8294,6 +8295,7 @@
     "col_key": "Chiave",
     "col_english": "Inglese",
     "missing_text": "Mancante",
+    "untranslated_text": "Ancora in inglese",
     "detail_loading": "Caricamento testi…",
     "detail_error": "Impossibile caricare i testi.",
     "summary_title": "Copertura",
@@ -8496,7 +8498,9 @@
     "default_load_failed": "Impossibile caricare le regole predefinite: {error}",
     "default_none": "Non ci sono regole predefinite salvate. I campi mostrano i valori che consentono tutto.",
     "default_discard_message": "Le modifiche non salvate alle regole predefinite andranno perse.",
-    "from_default": "Dalle regole predefinite. Salvare una modifica qui dà a questo dispositivo una propria regola di questo tipo."
+    "from_default": "Dalle regole predefinite. Salvare una modifica qui dà a questo dispositivo una propria regola di questo tipo.",
+    "use_default": "Usa le regole predefinite",
+    "own_rule": "Questo dispositivo ha una propria regola di questo tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { getCompliance, listRcDevices, type Compliance, type RcDevice } from '#lib/api/resourceControl.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, pluralKey } from '#lib/i18n/i18n.svelte.ts';
 	import NoAccess from '#lib/shell/NoAccess.svelte';
 	import { complianceView, filterRcDevices, isOnline, rulesSummary } from '#lib/rules/resourceControl.ts';
 	import { onRefresh, setPageTitle } from '#lib/shell/page.svelte.ts';
@@ -175,7 +175,7 @@
 				{#if loaded && !failed && devices.length}
 					{#if shown.length === devices.length}
 						<CountLine
-							text={t(devices.length === 1 ? 'resource_control.count_one' : 'resource_control.count_many')}
+							text={t(pluralKey('resource_control.count_one', 'resource_control.count_many', devices.length))}
 							values={{ count: devices.length }}
 						/>
 					{:else}

@@ -32,22 +32,16 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
-	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 )
 
 // sharedABBodyLimit is the largest request body of an entry or tag change.
 const sharedABBodyLimit = 64 << 10
-
-// sharedABSealedKey holds a shared book entry's sealed password in the
-// stored data; it never leaves the server.
-const sharedABSealedKey = addressbooks.SealedKey
 
 // personalABLocks serialises the entry changes of one account's own book,
 // which is stored whole and has no revision.
@@ -72,7 +66,15 @@ func (s *Server) sharedABCaller(w http.ResponseWriter, r *http.Request) (usernam
 	return username, role, userID, true
 }
 
-func (s *Server) sharedABService() *addressbooks.Service { return addressbooks.New(s.db) }
+// sharedABService is the shared books on the server's database, with the
+// device secrets' key file for their passwords.
+func (s *Server) sharedABService() *addressbooks.Service {
+	svc := addressbooks.New(s.db)
+	if s.deviceVault != nil {
+		svc = svc.WithVault(s.deviceVault)
+	}
+	return svc
+}
 
 // abError answers a change the apps show as {"error":...}.
 func abError(w http.ResponseWriter, status int, msg string) {
@@ -106,7 +108,7 @@ func abChangeError(w http.ResponseWriter, err error) {
 		abError(w, http.StatusRequestEntityTooLarge, "Address book too large")
 	case errors.Is(err, addressbooks.ErrBusy):
 		abError(w, http.StatusConflict, "The address book is busy, try again")
-	case errors.Is(err, errNoOrgVault):
+	case errors.Is(err, errNoOrgVault), errors.Is(err, addressbooks.ErrNoVault):
 		abError(w, http.StatusServiceUnavailable, "The server cannot store passwords")
 	default:
 		log.Printf("[api] address book change: %v", err)
@@ -163,33 +165,8 @@ func (s *Server) handleClientABSharedProfiles(w http.ResponseWriter, r *http.Req
 		}
 		data = append(data, map[string]any{"guid": b.GUID, "name": b.Name, "owner": name, "note": b.Note, "rule": b.Rule})
 	}
-	from, to := abPage(r, len(data))
+	from, to := addressbooks.Page(r.URL.Query(), len(data))
 	writeJSON(w, http.StatusOK, map[string]any{"total": len(data), "data": data[from:to]})
-}
-
-// abPage is the slice of n items the query's current (from 1) and
-// pageSize (100 by default, at most 1000) ask for.
-func abPage(r *http.Request, n int) (from, to int) {
-	current, err := strconv.Atoi(r.URL.Query().Get("current"))
-	if err != nil || current < 1 {
-		current = 1
-	}
-	size, err := strconv.Atoi(r.URL.Query().Get("pageSize"))
-	if err != nil || size < 1 {
-		size = 100
-	}
-	if size > 1000 {
-		size = 1000
-	}
-	from = (current - 1) * size
-	if from > n || from < 0 {
-		from = n
-	}
-	to = from + size
-	if to > n {
-		to = n
-	}
-	return from, to
 }
 
 // personalABView is the account's own book as GET /api/ab shows it: the
@@ -259,82 +236,16 @@ func (b abBook) canWrite(w http.ResponseWriter) bool {
 // that holds device.connect and sees the device, and without the devices
 // of this server outside the caller's scope.
 func (s *Server) sharedABEntries(r *http.Request, username, role string, book *addressbooks.Shared) []map[string]any {
-	peers := addressbooks.Parse(book.Data).Peers()
-	mayConnect := s.roleHolds(role, auth.PermDeviceConnect)
-	for _, p := range peers {
-		sealed, _ := p[sharedABSealedKey].(map[string]any)
-		delete(p, sharedABSealedKey)
-		delete(p, "password")
-		delete(p, "hash")
-		if sealed == nil || !mayConnect {
-			continue
-		}
-		id := addressbooks.PeerID(p)
-		if visible, err := s.deviceVisible(r, id); err != nil || !visible {
-			continue
-		}
-		if plain, err := s.openSharedABPassword(book.GUID, id, sealed); err == nil && plain != "" {
-			p["password"] = plain
-		}
-	}
+	peers := s.sharedABService().EntriesFor(book, s.roleHolds(role, auth.PermDeviceConnect), func(id string) bool {
+		visible, err := s.deviceVisible(r, id)
+		return err == nil && visible
+	})
 	raw, err := json.Marshal(map[string]any{"peers": peers})
 	if err != nil {
 		return peers
 	}
 	scoped := addressbooks.Parse(s.applyDeviceScopeToAddressBook(r, username, role, string(raw)))
 	return scoped.Peers()
-}
-
-// sharedABField is the vault field of a shared book's password: one per
-// book and entry, so a sealed value does not open for another book.
-func sharedABField(guid string) string { return "shared-ab:" + guid }
-
-func (s *Server) sealSharedABPassword(guid, peerID, password string) (map[string]any, error) {
-	if s.deviceVault == nil {
-		return nil, errNoOrgVault
-	}
-	nonce, ciphertext, err := s.deviceVault.Seal(peerID, sharedABField(guid), password)
-	if err != nil {
-		return nil, err
-	}
-	return map[string]any{"nonce": nonce, "ciphertext": ciphertext, "key": devicevault.KeyID}, nil
-}
-
-func (s *Server) openSharedABPassword(guid, peerID string, sealed map[string]any) (string, error) {
-	if s.deviceVault == nil {
-		return "", errNoOrgVault
-	}
-	nonce, _ := sealed["nonce"].(string)
-	ciphertext, _ := sealed["ciphertext"].(string)
-	keyID, _ := sealed["key"].(string)
-	return s.deviceVault.Open(peerID, sharedABField(guid), nonce, ciphertext, keyID)
-}
-
-// sealEntryPassword moves the password of an entry a caller sent for a
-// shared book into its sealed field: an empty password removes it. The
-// hash of a password typed on a computer stays with that computer.
-func (s *Server) sealEntryPassword(guid string, p map[string]any) error {
-	delete(p, "hash")
-	delete(p, sharedABSealedKey)
-	pw, has := p["password"]
-	if !has {
-		return nil
-	}
-	delete(p, "password")
-	plain, _ := pw.(string)
-	if plain == "" {
-		p[sharedABSealedKey] = nil
-		return nil
-	}
-	if len(plain) > maxOrgPeerPasswordLen {
-		return addressbooks.ErrInvalidEntry
-	}
-	sealed, err := s.sealSharedABPassword(guid, addressbooks.PeerID(p), plain)
-	if err != nil {
-		return err
-	}
-	p[sharedABSealedKey] = sealed
-	return nil
 }
 
 // changePersonalAB edits the account's own stored book and copies the
@@ -397,7 +308,7 @@ func (s *Server) handleClientABPeers(w http.ResponseWriter, r *http.Request) {
 	} else {
 		peers = s.sharedABEntries(r, username, role, book.shared)
 	}
-	from, to := abPage(r, len(peers))
+	from, to := addressbooks.Page(r.URL.Query(), len(peers))
 	writeJSON(w, http.StatusOK, map[string]any{"total": len(peers), "data": peers[from:to]})
 }
 
@@ -442,7 +353,7 @@ func (s *Server) handleClientABPeerAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !book.personal {
-		if err := s.sealEntryPassword(book.shared.GUID, entry); err != nil {
+		if err := s.sharedABService().SealEntryPassword(book.shared.GUID, entry); err != nil {
 			abChangeError(w, err)
 			return
 		}
@@ -471,7 +382,7 @@ func (s *Server) handleClientABPeerUpdate(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if !book.personal {
-		if err := s.sealEntryPassword(book.shared.GUID, change); err != nil {
+		if err := s.sharedABService().SealEntryPassword(book.shared.GUID, change); err != nil {
 			abChangeError(w, err)
 			return
 		}

@@ -8275,6 +8275,7 @@
     "status_error": "No se puede leer el archivo",
     "rtl": "De derecha a izquierda",
     "extra_count": "{n} no están en inglés",
+    "untranslated_count": "{n} aún en inglés",
     "show_texts": "Ver textos",
     "show_texts_for": "Ver textos en {language}",
     "loading": "Cargando idiomas…",
@@ -8294,6 +8295,7 @@
     "col_key": "Clave",
     "col_english": "Inglés",
     "missing_text": "Falta",
+    "untranslated_text": "Aún en inglés",
     "detail_loading": "Cargando textos…",
     "detail_error": "No se pudieron cargar los textos.",
     "summary_title": "Cobertura",
@@ -8496,7 +8498,9 @@
     "default_load_failed": "No se pudieron cargar las reglas predeterminadas: {error}",
     "default_none": "No hay reglas predeterminadas guardadas. Los campos muestran los valores que lo permiten todo.",
     "default_discard_message": "Se perderán los cambios no guardados en las reglas predeterminadas.",
-    "from_default": "De las reglas predeterminadas. Guardar un cambio aquí da a este dispositivo su propia regla de este tipo."
+    "from_default": "De las reglas predeterminadas. Guardar un cambio aquí da a este dispositivo su propia regla de este tipo.",
+    "use_default": "Usar las reglas predeterminadas",
+    "own_rule": "Este dispositivo tiene su propia regla de este tipo."
   },
   "sdk_studio": {
     "title": "Panel",
