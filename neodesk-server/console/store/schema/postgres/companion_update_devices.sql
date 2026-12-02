@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS companion_update_devices (
     device_id TEXT PRIMARY KEY,
     identity TEXT NOT NULL,
-    cohort TEXT NOT NULL DEFAULT '' CHECK (cohort IN ('', 'pilot', 'production')),
+    cohort TEXT NOT NULL DEFAULT '',
     kind TEXT NOT NULL,
     bundle TEXT NOT NULL,
     version TEXT NOT NULL,

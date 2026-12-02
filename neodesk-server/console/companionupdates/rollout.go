@@ -280,7 +280,7 @@ func (s *Service) Rollout(ctx context.Context) (Rollout, error) {
 		if err != nil {
 			return err
 		}
-		out.Devices, err = s.rolloutDevices(ctx, tx, "AND (d.cohort <> '' OR d.seen_at > ?)", s.recentCutoff().UnixMilli())
+		out.Devices, err = s.rolloutDevices(ctx, tx, "AND d.cohort IN ('', 'pilot', 'production') AND (d.cohort <> '' OR d.seen_at > ?)", s.recentCutoff().UnixMilli())
 		return err
 	})
 	if err != nil {
