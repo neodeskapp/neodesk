@@ -5,7 +5,8 @@
  */
 
 import type { ApiToken, Made } from '#lib/api/apiTokens.ts';
-import { plural } from '#lib/i18n/i18n.svelte.ts';
+import { formatNumber } from '#lib/i18n/format.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 /** The roles that make and revoke API tokens (the server's admin roles) */
 export const TOKEN_ROLES: readonly string[] = ['super_admin', 'admin', 'global_admin', 'server_admin'];
@@ -99,7 +100,9 @@ const MADE_KINDS: readonly (keyof Made)[] = [
 export function madeList(made: Made, t: Translate): string {
 	return MADE_KINDS.filter((kind) => made[kind] > 0)
 		.map((kind) =>
-			plural(made[kind], { one: t(`api_tokens.made_${kind}_one`), other: t(`api_tokens.made_${kind}_many`) })
+			t(pluralKey(`api_tokens.made_${kind}_one`, `api_tokens.made_${kind}_many`, made[kind]), {
+				count: formatNumber(made[kind])
+			})
 		)
 		.join(', ');
 }

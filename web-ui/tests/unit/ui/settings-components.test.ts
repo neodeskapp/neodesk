@@ -7,12 +7,13 @@
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet, flushSync } from 'svelte';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/fx'), state: {} } }));
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), beforeNavigate: vi.fn(), replaceState: vi.fn() }));
 
+import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
 import SettingsFixture from './fixtures/SettingsFixture.svelte';
 import KeepRowFixture from './fixtures/KeepRowFixture.svelte';
 import SummaryPageFixture from './fixtures/SummaryPageFixture.svelte';
@@ -159,6 +160,8 @@ describe('a setting row', () => {
 
 describe('the filter', () => {
 	test('hides rows and groups that do not match, also by key, and says when nothing does', async () => {
+		i18n.strings = { settings_ui: { filter_one: '1 setting matches.', filter_n: '{count} settings match.' } };
+		onTestFinished(() => void (i18n.strings = {}));
 		render(SettingsFixture);
 		const field = screen.getByRole('searchbox', { name: 'Filter permissions' });
 		await userEvent.type(field, 'device.delete');

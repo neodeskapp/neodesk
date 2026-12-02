@@ -8,6 +8,7 @@ import type { InventoryRow } from '#lib/api/inventory.ts';
 import { parseDate } from '#lib/i18n/format.ts';
 import { platformId } from '#lib/util/display.ts';
 import type { Sentence } from './sentences.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 /** Disks and memory above this share count as almost full */
 export const FULL_PERCENT = 90;
@@ -82,9 +83,10 @@ export function countLine(
 	if (!rows.length) return [];
 	if (peerList) return [{ key: 'inventory.count_no_reports', params: { count: rows.length } }];
 	const out: Sentence[] = [
-		rows.length === 1
-			? { key: 'inventory.count_one' }
-			: { key: 'inventory.count_many', params: { count: rows.length } }
+		{
+			key: pluralKey('inventory.count_one', 'inventory.count_many', rows.length),
+			params: { count: rows.length }
+		}
 	];
 	const loads = rows.map((r) => r.cpu_usage).filter((v): v is number => v !== null);
 	if (loads.length) {

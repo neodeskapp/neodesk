@@ -591,14 +591,31 @@ func (b *Bundle) Validate(code string) Report {
 	return r
 }
 
-// allKeys flattens the texts into dot paths. An object adds the paths of
-// its members (none when it is empty); everything else is one path.
+// pluralForms are the plural categories a language adds to a count text
+// beyond its one and other forms (Intl.PluralRules).
+var pluralForms = map[string]bool{"zero": true, "one": true, "two": true, "few": true, "many": true}
+
+// PluralForm reports whether key is a form a language adds to a count
+// text, after the key of its other form: "count_many#few" holds the
+// Polish "{count} pliki" for 2 to 4. It is no key of its own: English has
+// none, and the translations page and the validation leave it out.
+func PluralForm(key string) bool {
+	_, form, ok := strings.Cut(key, "#")
+	return ok && pluralForms[form]
+}
+
+// allKeys flattens the texts into dot paths, without plural forms. An
+// object adds the paths of its members (none when it is empty);
+// everything else is one path.
 func allKeys(v any, prefix string) []string {
 	var keys []string
 	if !truthy(v) {
 		return keys
 	}
 	entries(v, func(key string, value any) {
+		if PluralForm(key) {
+			return
+		}
 		full := key
 		if prefix != "" {
 			full = prefix + "." + key

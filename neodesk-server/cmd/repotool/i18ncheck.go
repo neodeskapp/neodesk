@@ -227,8 +227,16 @@ type flatKeys struct {
 
 func (f *flatKeys) has(key string) bool { _, ok := f.values[key]; return ok }
 
-// flattenKeys turns nested objects into dotted keys; arrays and other
-// values are leaves, as their text.
+// pluralForm reports whether k is a plural form a language adds to a
+// count text after the key of its other form ("rows_other#few"). It is no
+// key of its own: English has none (console i18n.PluralForm).
+func pluralForm(k string) bool {
+	_, form, ok := strings.Cut(k, "#")
+	return ok && (form == "zero" || form == "one" || form == "two" || form == "few" || form == "many")
+}
+
+// flattenKeys turns nested objects into dotted keys, without plural forms;
+// arrays and other values are leaves, as their text.
 func flattenKeys(value any, prefix string, out *flatKeys) {
 	var keys []string
 	var get func(string) any
@@ -242,6 +250,9 @@ func flattenKeys(value any, prefix string, out *flatKeys) {
 		return
 	}
 	for _, k := range keys {
+		if pluralForm(k) {
+			continue
+		}
 		full := k
 		if prefix != "" {
 			full = prefix + "." + k

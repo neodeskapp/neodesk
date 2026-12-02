@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { formatBytes, formatDuration, formatPercent } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Facts, { type Fact } from '#lib/ui/Facts.svelte';
 	import Meter from '#lib/ui/Meter.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
@@ -45,9 +45,7 @@
 	const countText = $derived(
 		query.trim()
 			? t('inventory.programs_shown', { shown: apps.length, count: report.apps.length })
-			: report.apps.length === 1
-				? t('inventory.programs_one')
-				: t('inventory.programs_many', { count: report.apps.length })
+			: tn('inventory.programs_one', 'inventory.programs_many', report.apps.length)
 	);
 
 	const hardwareFacts = $derived<Fact[]>(
