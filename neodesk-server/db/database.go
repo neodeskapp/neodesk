@@ -919,6 +919,14 @@ type Database interface {
 	HeadlessShellUser(deviceID string) (string, error)
 	SetHeadlessShellUser(deviceID, user, by, at string) error
 	HeadlessShellUsers() (map[string]string, error)
+	// Resource control (resource_policies): the rules of a device
+	// (ResourceScopeDevice and its ID) or of the default
+	// (ResourceScopeDefault and ""), one per kind; every rule; one rule
+	// saved; and all of one scope replaced by list in one transaction
+	ResourcePolicies(scope, scopeID string) ([]*ResourcePolicy, error)
+	ListResourcePolicies() ([]*ResourcePolicy, error)
+	SaveResourcePolicy(p *ResourcePolicy) error
+	ReplaceResourcePolicies(scope, scopeID string, list []*ResourcePolicy) error
 	// MarkConnectionSessionKind sets kind and the account on the
 	// connection session of the relay uuid; with no row for it yet, it
 	// adds one for hostID (A284).

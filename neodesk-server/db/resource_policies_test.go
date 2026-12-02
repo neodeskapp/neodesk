@@ -1,0 +1,93 @@
+package db
+
+import (
+	"strings"
+	"testing"
+)
+
+func resourceKinds(t *testing.T, database Database, scope, id string) string {
+	t.Helper()
+	list, err := database.ResourcePolicies(scope, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, p := range list {
+		out = append(out, p.Kind+"="+p.Settings+" by "+p.UpdatedBy)
+	}
+	return strings.Join(out, "; ")
+}
+
+// TestResourcePoliciesFollowTheDevice (#384): a device's rules are saved
+// per kind and replaced in place, the default's are replaced as a whole,
+// a device's rules move with an ID change and go with a permanent delete,
+// and the default's stay, on SQLite and PostgreSQL.
+func TestResourcePoliciesFollowTheDevice(t *testing.T) {
+	freshStores(t, func(t *testing.T, database Database) {
+		for _, id := range []string{"RULES001", "RULES002", "RULES003"} {
+			if err := database.UpsertPeer(&Peer{ID: id, UUID: "u-" + id}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		save := func(id, kind, settings, by string) {
+			t.Helper()
+			if err := database.SaveResourcePolicy(&ResourcePolicy{Scope: ResourceScopeDevice, ScopeID: id, Kind: kind,
+				Settings: settings, UpdatedAt: "2026-12-02T10:00:00Z", UpdatedBy: by}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := resourceKinds(t, database, ResourceScopeDevice, "RULES001"); got != "" {
+			t.Fatalf("before a save: %q", got)
+		}
+		save("RULES001", "usb", `{"storage_policy":"allowed"}`, "admin")
+		save("RULES001", "usb", `{"storage_policy":"blocked"}`, "ops")
+		save("RULES001", "optical", `{"policy":"blocked"}`, "admin")
+		save("RULES002", "quotas", `{"cpu_limit":50}`, "admin")
+		save("RULES003", "disks", `{"readonly":true}`, "admin")
+		if got, want := resourceKinds(t, database, ResourceScopeDevice, "RULES001"),
+			`optical={"policy":"blocked"} by admin; usb={"storage_policy":"blocked"} by ops`; got != want {
+			t.Fatalf("after a replace: %q, want %q", got, want)
+		}
+
+		if err := database.ReplaceResourcePolicies(ResourceScopeDefault, "", []*ResourcePolicy{
+			{Kind: "usb", Settings: `{"storage_policy":"whitelist"}`, UpdatedBy: "admin"},
+			{Kind: "monitors", Settings: `{"max_count":2}`, UpdatedBy: "admin"},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := database.ReplaceResourcePolicies(ResourceScopeDefault, "", []*ResourcePolicy{
+			{Kind: "disks", Settings: `{"readonly":true}`, UpdatedBy: "ops"},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := resourceKinds(t, database, ResourceScopeDefault, ""), `disks={"readonly":true} by ops`; got != want {
+			t.Fatalf("the default after a replace: %q, want %q", got, want)
+		}
+
+		if err := database.HardDeletePeer("RULES002"); err != nil {
+			t.Fatal(err)
+		}
+		if got := resourceKinds(t, database, ResourceScopeDevice, "RULES002"); got != "" {
+			t.Errorf("a permanently deleted device keeps its rules %q", got)
+		}
+		if err := database.ChangePeerID("RULES003", "RULES009", "test"); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := resourceKinds(t, database, ResourceScopeDevice, "RULES009"), `disks={"readonly":true} by admin`; got != want {
+			t.Errorf("after an ID change the new ID has %q, want %q", got, want)
+		}
+		if got := resourceKinds(t, database, ResourceScopeDevice, "RULES003"); got != "" {
+			t.Errorf("after an ID change the old ID keeps %q", got)
+		}
+		all, err := database.ListResourcePolicies()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(all) != 4 {
+			t.Errorf("%d rules in all, want 4 (two of RULES001, one of RULES009, one default): %+v", len(all), all)
+		}
+		if got := resourceKinds(t, database, ResourceScopeDefault, ""); got == "" {
+			t.Error("a device's delete or ID change took the default's rules")
+		}
+	})
+}
