@@ -229,6 +229,13 @@ describe('policies page', () => {
 		);
 	});
 
+	test('the update channel offers Stable and Beta only, the channels the apps have (#379)', async () => {
+		signIn('global_admin', EDITOR);
+		await openPage();
+		const channel = screen.getByLabelText('policies.update_channel') as HTMLSelectElement;
+		expect([...channel.options].map((o) => o.value)).toEqual(['', 'stable', 'beta']);
+	});
+
 	test('the organization line counts its devices and says devices outside get no policy', async () => {
 		signIn('global_admin', EDITOR);
 		await openPage();
