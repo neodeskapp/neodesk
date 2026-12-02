@@ -2833,6 +2833,7 @@
     "action_console_allow_from_cleared": "Engedélyezett hálózatok törölve a szerveren",
     "action_audit_retention_changed": "Audit megőrzési ideje módosítva",
     "action_audit_verified": "Auditnapló ellenőrizve",
+    "action_audit_log_exported": "Auditnapló exportálva",
     "action_login_second_factor": "A bejelentkezés kétlépcsős azonosításra vár",
     "action_login_locked_out": "Zárolva sikertelen bejelentkezések után",
     "action_report_schedule_saved": "Jelentésütemezés mentve",

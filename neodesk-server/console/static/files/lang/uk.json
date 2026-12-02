@@ -2837,6 +2837,7 @@
     "action_console_allow_from_cleared": "Дозволені мережі очищено на сервері",
     "action_audit_retention_changed": "Термін зберігання аудиту змінено",
     "action_audit_verified": "Журнал аудиту перевірено",
+    "action_audit_log_exported": "Журнал аудиту експортовано",
     "action_login_second_factor": "Вхід очікує двоетапної перевірки",
     "action_login_locked_out": "Заблоковано після невдалих входів",
     "action_report_schedule_saved": "Розклад звіту збережено",

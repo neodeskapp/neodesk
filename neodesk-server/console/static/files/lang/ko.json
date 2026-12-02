@@ -2827,6 +2827,7 @@
     "action_console_allow_from_cleared": "서버에서 허용된 네트워크 비움",
     "action_audit_retention_changed": "감사 로그 보존 기간 변경됨",
     "action_audit_verified": "감사 로그 검사됨",
+    "action_audit_log_exported": "감사 로그 내보냄",
     "action_login_second_factor": "로그인이 2단계 인증을 기다리는 중",
     "action_login_locked_out": "로그인 실패로 잠김",
     "action_report_schedule_saved": "보고서 일정 저장됨",

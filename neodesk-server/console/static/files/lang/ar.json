@@ -2834,6 +2834,7 @@
     "action_console_allow_from_cleared": "تم مسح الشبكات المسموح بها على الخادم",
     "action_audit_retention_changed": "تم تغيير مدة الاحتفاظ بسجل التدقيق",
     "action_audit_verified": "تم فحص سجل التدقيق",
+    "action_audit_log_exported": "تم تصدير سجل التدقيق",
     "action_login_second_factor": "تسجيل دخول بانتظار الخطوة الثانية",
     "action_login_locked_out": "تم القفل بعد فشل تسجيلات الدخول",
     "action_report_schedule_saved": "تم حفظ جدول تقرير",

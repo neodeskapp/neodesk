@@ -2831,6 +2831,7 @@
     "action_console_allow_from_cleared": "已在伺服器上清除允許的網路",
     "action_audit_retention_changed": "稽核記錄保留期限已變更",
     "action_audit_verified": "稽核記錄已檢查",
+    "action_audit_log_exported": "稽核記錄已匯出",
     "action_login_second_factor": "登入等待兩步驟驗證",
     "action_login_locked_out": "多次登入失敗後遭鎖定",
     "action_report_schedule_saved": "報表排程已儲存",
