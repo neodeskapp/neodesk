@@ -4,6 +4,7 @@
   "method": "POST",
   "path": "/api/reports/generate",
   "body": {
+   "to": "2000-01-01",
    "type": "alerts"
   }
  },
@@ -83,7 +84,9 @@
       "total_alerts": 0,
       "total_rules": 0
      },
-     "filters": {},
+     "filters": {
+      "to": "2000-01-01"
+     },
      "generated_at": "<volatile>",
      "label": "Alert Report",
      "type": "alerts"
