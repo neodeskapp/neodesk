@@ -12,9 +12,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // auditSearchSite is a console whose audit log holds entries the tests
@@ -146,10 +148,15 @@ func TestAuditSearchCoversTheWholeLog(t *testing.T) {
 func TestAuditExportWritesTheFilteredEntries(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		s := auditSearchSite(t, db)
+		zone := otherDayZone(t)
+		day := time.Now().In(zone).Format(time.DateOnly)
 		res := s.As("admin").Do(http.MethodGet, "/api/settings/audit/export?from=2026-10-01&to=2026-10-31", "")
-		if res.Status != http.StatusOK || !strings.HasPrefix(res.Header.Get("Content-Type"), "text/csv") ||
-			!strings.Contains(res.Header.Get("Content-Disposition"), `filename="audit-log-`) {
+		if res.Status != http.StatusOK || !strings.HasPrefix(res.Header.Get("Content-Type"), "text/csv") {
 			t.Fatalf("%d %v", res.Status, res.Header)
+		}
+		// The day of the file name is today in the server's time zone
+		if got := res.Header.Get("Content-Disposition"); got != `attachment; filename="audit-log-`+day+`.csv"` {
+			t.Errorf("Content-Disposition %q, want the day %s", got, day)
 		}
 		if !strings.HasPrefix(res.Body, "\uFEFF") {
 			t.Errorf("no byte order mark: %q", res.Body[:20])
@@ -276,4 +283,21 @@ func TestAuditExportIsInTheLog(t *testing.T) {
 			t.Errorf("the unfiltered export's entry: %d %v", n, err)
 		}
 	})
+}
+
+// otherDayZone makes a zone whose date differs from UTC's right now the
+// server's time zone, and returns it: Kiritimati (UTC+14) from 10:00 UTC
+// on, Pago Pago (UTC-11) before.
+func otherDayZone(t *testing.T) *time.Location {
+	t.Helper()
+	name := "Pacific/Kiritimati"
+	if time.Now().UTC().Hour() < 10 {
+		name = "Pacific/Pago_Pago"
+	}
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(loc))
+	return loc
 }

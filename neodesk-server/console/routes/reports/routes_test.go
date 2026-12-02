@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // reads are the routes that need a session and audit.view.
@@ -544,12 +545,13 @@ func savedCount(t *testing.T, w *routetest.World) int {
 }
 
 // TestTheExportIsNamedAfterTheDay: the file name of a CSV export holds
-// the type and the day in UTC.
+// the type and the day in the server's time zone.
 func TestTheExportIsNamedAfterTheDay(t *testing.T) {
 	w := routetest.New(t, routetest.Options{})
-	before := time.Now().UTC().Format("2006-01-02")
+	zone := otherDayZone(t)
+	before := time.Now().In(zone).Format("2006-01-02")
 	got := w.As("admin").Do("POST", "/api/reports/generate/csv", `{"type":"inventory"}`)
-	after := time.Now().UTC().Format("2006-01-02")
+	after := time.Now().In(zone).Format("2006-01-02")
 	disposition := got.Header.Get("Content-Disposition")
 	if got.Status != 200 || got.Header.Get("Content-Type") != "text/csv; charset=utf-8" || got.Body != "total_inventoried,avg_ram_mb\n0,0" {
 		t.Fatalf("export: %d %q %q", got.Status, got.Header.Get("Content-Type"), got.Body)
@@ -571,4 +573,21 @@ func TestTheExportIsNamedAfterTheDay(t *testing.T) {
 		t.Errorf("a large export: %d, %d bytes, Content-Encoding %q, Vary %q, ETag %q",
 			got.Status, len(got.Body), got.Header.Get("Content-Encoding"), got.Header.Get("Vary"), got.Header.Get("ETag"))
 	}
+}
+
+// otherDayZone makes a zone whose date differs from UTC's right now the
+// server's time zone, and returns it: Kiritimati (UTC+14) from 10:00 UTC
+// on, Pago Pago (UTC-11) before.
+func otherDayZone(t *testing.T) *time.Location {
+	t.Helper()
+	name := "Pacific/Kiritimati"
+	if time.Now().UTC().Hour() < 10 {
+		name = "Pacific/Pago_Pago"
+	}
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(loc))
+	return loc
 }

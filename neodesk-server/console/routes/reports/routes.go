@@ -279,7 +279,7 @@ func (h *handlers) generateCSV(w http.ResponseWriter, r *http.Request) {
 	}
 	csv := h.engine.ToCSV(report.CSVRows(jsbind.Of(body.Get("section"))))
 	// The date of the export in UTC, as toISOString().slice(0, 10)
-	filename := "neodesk_" + report.Type.Str() + "_" + store.ISOTime(h.now())[:10] + ".csv"
+	filename := "neodesk_" + report.Type.Str() + "_" + h.now().In(h.location()).Format(time.DateOnly) + ".csv"
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	// res.send: an ETag, never compressed (only JSON answers are)
 	httpx.WriteBody(w, r, http.StatusOK, "text/csv; charset=utf-8", []byte(csv))

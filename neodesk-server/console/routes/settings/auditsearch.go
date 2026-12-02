@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The audit log page searches and exports the whole log on the server:
@@ -282,7 +283,7 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	name := "audit-log-" + time.Now().UTC().Format(time.DateOnly) + ".csv"
+	name := "audit-log-" + time.Now().In(serverzone.Location()).Format(time.DateOnly) + ".csv"
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
