@@ -3,11 +3,12 @@ package updater
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"os"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/managedconfig"
 )
@@ -316,8 +317,9 @@ func (s *Service) Preflight(ctx context.Context, remoteSHA string) Preflight {
 func (s *Service) diskIssue(out *Preflight, d Disk) {
 	switch {
 	case d.Sufficient != nil && !*d.Sufficient:
+		system := humanize.System(time.UTC)
 		out.Issues = append(out.Issues, "Insufficient free disk space under "+d.Path+": "+
-			strconv.FormatInt(*d.AvailableBytes>>20, 10)+" MiB available, "+strconv.FormatInt(d.MinimumFreeBytes>>20, 10)+" MiB required")
+			system.Bytes(*d.AvailableBytes)+" available, "+system.Bytes(d.MinimumFreeBytes)+" required")
 	case !d.Supported:
 		out.Warnings = append(out.Warnings, "Free disk-space check is unavailable on this platform")
 	}

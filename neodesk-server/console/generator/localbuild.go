@@ -3,9 +3,11 @@ package generator
 import (
 	"context"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 )
@@ -208,7 +210,8 @@ func (b *localBuilder) ensureBuildCapacity(ctx context.Context, outputDir string
 	minimum := minFreeMB(b.get("NEODESK_CLIENT_BUILD_MIN_FREE_MB"))
 	freeMB := free / (1024 * 1024)
 	if freeMB < minimum {
-		return codeError("local_builder_disk_space_insufficient:" + jsString(float64(freeMB)) + "MB<" + jsString(float64(minimum)) + "MB")
+		system := humanize.System(time.UTC)
+		return codeError("local_builder_disk_space_insufficient:" + system.Bytes(int64(free)) + "<" + system.Bytes(int64(minimum)<<20))
 	}
 	return nil
 }

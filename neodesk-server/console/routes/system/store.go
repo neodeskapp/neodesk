@@ -3,7 +3,7 @@ package system
 import (
 	"context"
 	"fmt"
-	"math"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -75,18 +76,15 @@ func (h *handlers) collectStats(ctx context.Context) (databaseStats, error) {
 			stats.Tables = append(stats.Tables, table)
 		}
 	}
+	// the size as people read it ("742 kB", "1.5 GB"), from the bytes on
+	// both databases
 	if h.db.IsPostgres() {
-		var size string
-		if err := h.db.QueryRow(ctx, "SELECT pg_size_pretty(pg_database_size(current_database())) AS size").Scan(&size); err == nil {
-			stats.Size = size
+		var size int64
+		if err := h.db.QueryRow(ctx, "SELECT pg_database_size(current_database())").Scan(&size); err == nil {
+			stats.Size = humanize.System(time.UTC).Bytes(size)
 		}
 	} else if info, err := os.Stat(h.o.DatabaseFile); err == nil {
-		kb := float64(info.Size()) / 1024
-		if kb > 1024 {
-			stats.Size = strconv.FormatFloat(kb/1024, 'f', 1, 64) + " MB"
-		} else {
-			stats.Size = strconv.FormatFloat(math.Floor(kb+0.5), 'f', 0, 64) + " KB"
-		}
+		stats.Size = humanize.System(time.UTC).Bytes(info.Size())
 	}
 	if entries, err := os.ReadDir(h.o.BackupDir); err == nil {
 		var files []string

@@ -19,9 +19,11 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/embedfs"
 )
@@ -57,11 +59,11 @@ func run(from, to, static string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("embed-webui: %d files (%.1f MB) from %s in %s\n", files, float64(size)/(1<<20), from, to)
+	fmt.Printf("embed-webui: %d files (%s) from %s in %s\n", files, humanize.System(time.UTC).Bytes(size), from, to)
 	files, size, err = embedfs.Stamp(static)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("embed-webui: the times of %d files (%.1f MB) in %s\n", files, float64(size)/(1<<20), static)
+	fmt.Printf("embed-webui: the times of %d files (%s) in %s\n", files, humanize.System(time.UTC).Bytes(size), static)
 	return nil
 }
