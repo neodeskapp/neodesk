@@ -246,7 +246,7 @@
 			case 'update.channel':
 				return tf(
 					'policies.update_channel_hint',
-					"Which releases NeoDesk Desktop installs. The apps don't get Development builds."
+					'Which releases NeoDesk Desktop installs.'
 				);
 			default:
 				return '';
