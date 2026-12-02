@@ -18,6 +18,12 @@ export default ts.config(
 			'src/lib/remote/client/generated/'
 		]
 	},
+	// A directive that turns off nothing is an error. svelte-kit sync must
+	// run before (npm run lint does): without the route types it writes to
+	// node_modules/$app, svelte/no-navigation-without-resolve takes every
+	// string for a resolved path, finds nothing and calls its directives
+	// unused (#513)
+	{ linterOptions: { reportUnusedDisableDirectives: 'error' } },
 	js.configs.recommended,
 	...ts.configs.strict,
 	...svelte.configs.recommended,
