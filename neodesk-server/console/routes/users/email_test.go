@@ -345,8 +345,10 @@ func TestRefusedAddressKeepsTheRestOfTheSave(t *testing.T) {
 		t.Errorf("time zone: %q %v", zone, err)
 	}
 
-	// Users: the own row and another account's, each with a field beside the address
-	refused("own row in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test","strategyGuid":""}`), rest, "strategyGuid")
+	// Users: the own row refuses the new address and saves nothing (#503);
+	// another account's keeps the field beside the address
+	expect(t, "own row in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test","strategyGuid":""}`),
+		400, `{"success":false,"error":"Change your own sign-in on Your account."}`)
 	refused("another account in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", viewerID), `{"email":"v2@example.test","inactive_exempt":true}`), rest, "inactive_exempt")
 	if _, target, _, found := auditAbout(t, w, "user_inactive_exempt_set"); !found || target != viewerID {
 		t.Errorf("the viewer was not exempted beside the refused address: %v %d", found, target)
