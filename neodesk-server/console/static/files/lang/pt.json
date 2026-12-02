@@ -8455,8 +8455,6 @@
     "legend_not": "violam uma regra",
     "legend_none": "não têm regras",
     "by_category": "Por tipo de regra",
-    "unavailable_note": "Esta versão do servidor ainda não consegue guardar regras de USB e unidades. Pode ver as opções, mas guardá-las falha até que uma atualização do servidor o adicione.",
-    "save_unavailable": "Não foi possível guardar: esta versão do servidor ainda não consegue guardar estas regras.",
     "device_facts_title": "Este dispositivo",
     "fact_id": "ID do dispositivo",
     "tabs_save_hint": "Cada tipo de regra tem o seu próprio botão Guardar e é guardado à parte.",
@@ -8472,7 +8470,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Regras padrão",
+    "default_note": "Cada dispositivo segue estas regras em cada tipo de regra para o qual não tem uma própria. Os dispositivos recebem-nas na próxima vez que o agente obtém as regras.",
+    "default_loading": "A carregar as regras padrão…",
+    "default_load_failed": "Não foi possível carregar as regras padrão: {error}",
+    "default_none": "Não há regras padrão guardadas. Os campos mostram os valores que permitem tudo.",
+    "default_discard_message": "As alterações não guardadas nas regras padrão serão perdidas.",
+    "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",
