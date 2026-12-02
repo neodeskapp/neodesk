@@ -8,6 +8,8 @@ import {
 	lastSeenValue,
 	NO_FILTERS,
 	searchText,
+	stateLabelKey,
+	stateTone,
 	typeLabel,
 	type DeviceLike,
 	type Filters
@@ -65,6 +67,14 @@ describe('device state', () => {
 		expect(deviceState(dev('1', { online: true }))).toBe('online');
 		expect(deviceState(dev('1', { no_signal: true }))).toBe('no_signal');
 		expect(deviceState(dev('1'))).toBe('offline');
+	});
+
+	test('a paused computer shows as paused, not offline (#433)', () => {
+		expect(deviceState(dev('1', { paused: true }))).toBe('paused');
+		expect(deviceState(dev('1', { paused: true, no_signal: true }))).toBe('paused');
+		expect(deviceState(dev('1', { paused: true, banned: true }))).toBe('banned');
+		expect(stateLabelKey('paused')).toBe('network.status_paused');
+		expect(stateTone('paused')).toBe('paused');
 	});
 
 	test('type labels: product names, translated words, unknown types capitalised', () => {

@@ -63,6 +63,12 @@ func TestNormalisePeerFields(t *testing.T) {
 		// The signal server refuses a blocked ID: no "no signal", the reason instead (L550)
 		{"recent but blocked", `{"last_online":"` + recent + `","blocked":"device_revoked"}`,
 			map[string]string{"no_signal": "false", "online": "false", "blocked": `"device_revoked"`}},
+		// The person stopped accepting connections: paused, not "no signal" (#433)
+		{"paused", `{"last_online":"` + recent + `","paused":true}`,
+			map[string]string{"paused": "true", "no_signal": "false", "online": "false"}},
+		{"recent, not paused", `{"last_online":"` + recent + `"}`, map[string]string{"paused": "null"}},
+		{"paused but online again", `{"live_online":true,"paused":true}`, map[string]string{"paused": "null", "online": "true"}},
+		{"paused but banned", `{"paused":true,"banned":true}`, map[string]string{"paused": "null", "banned": "true"}},
 		{"recent but banned", `{"last_online":"` + recent + `","banned":true}`, map[string]string{"no_signal": "false", "banned": "true"}},
 		{"recent agent on CDAP", `{"last_online":"` + recent + `","device_type":"os_agent","cdap_connected":true}`,
 			map[string]string{"no_signal": "false", "device_type": `"os_agent"`, "client_type": `"os_agent"`, "cdap_connected": "true"}},

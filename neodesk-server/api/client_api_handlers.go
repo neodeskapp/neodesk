@@ -81,6 +81,9 @@ type clientHeartbeatRequest struct {
 	CompanionKind    string `json:"companion_kind"`
 	CompanionVersion string `json:"companion_version"`
 	CompanionBundle  string `json:"companion_bundle"`
+	// Paused: the person stopped accepting connections on the computer.
+	// It counts only inside the signed envelope (peer_paused.go).
+	Paused bool `json:"paused"`
 }
 
 // classifyNeoDeskDevice is the device type of a NeoDesk app: the
@@ -1089,6 +1092,12 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if len(body.NeoDeskEnvelope) == 0 && banned() {
 		return
 	}
+	// Anyone who knows the id and uuid can send a plain heartbeat, so a
+	// plain one that says the computer is paused changes nothing
+	if len(body.NeoDeskEnvelope) == 0 && body.Paused {
+		writeJSON(w, http.StatusOK, map[string]any{"modified_at": s.clientBrandingModifiedAt()})
+		return
+	}
 	var responsePublicKey *[32]byte
 	envelopeVerified := false
 	if len(body.NeoDeskEnvelope) > 0 {
@@ -1115,6 +1124,12 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		responsePublicKey = opened.ResponsePublicKey
 		envelopeVerified = true
 		s.rememberSecureClientKey(deviceID, responsePublicKey)
+		// A paused computer reports only that, and gets no commands
+		if body.Paused {
+			s.markPeerPaused(deviceID, clientIP)
+			s.writeHeartbeatResponse(w, deviceID, map[string]any{"modified_at": s.clientBrandingModifiedAt()}, responsePublicKey)
+			return
+		}
 		s.rememberVerifiedIdentity(deviceID, body)
 		s.processConnectionModeAck(deviceID, body)
 		s.processDevicePasswordReport(deviceID, body.DevicePassword)
@@ -1172,8 +1187,10 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		"modified_at": serverModifiedAt,
 	}
 	// Commands carry their arguments, so they go out only in the sealed
-	// answer to a verified heartbeat.
+	// answer to a verified heartbeat. pause_report tells the app that
+	// this server takes its paused heartbeats (peer_paused.go).
 	if envelopeVerified {
+		resp["pause_report"] = true
 		if commands := s.telemetryCommandsForDevice(deviceID); len(commands) > 0 {
 			resp["telemetry_commands"] = commands
 		}

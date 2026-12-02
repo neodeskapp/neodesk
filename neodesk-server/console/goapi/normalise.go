@@ -25,8 +25,9 @@ const noSignalWindow = 5 * time.Minute
 //
 // device_type and client_type default to "rustdesk", missing texts become
 // "", banned_at, folder_id and deleted_at become null when empty, and
-// no_signal is true for a device that is offline, not banned and was seen
-// in the last five minutes. pk, status, status_text and the API server's
+// no_signal is true for a device that is offline, not banned, not paused
+// and was seen in the last five minutes; paused is set only for a paused
+// device. pk, status, status_text and the API server's
 // own platform are dropped. A null peer stays null.
 func NormalisePeer(peer any) any {
 	if o := normalisePeer(peer, time.Now()); o != nil {
@@ -48,6 +49,9 @@ func normalisePeer(peer any, now time.Time) *Object {
 	// refuses the ID, so its heartbeats are no sign of a missing signal
 	blocked := jsString(text("blocked"))
 	lastOnline := text("last_online")
+	// The person stopped accepting connections on the computer, which
+	// still tells the server so: paused, not offline or without signal
+	paused := !liveOnline && !banned && blocked == "" && Truthy(p("paused"))
 	deviceType := strings.ToLower(jsTrim(jsString(text("device_type"))))
 	if deviceType == "" {
 		deviceType = "rustdesk"
@@ -102,7 +106,7 @@ func normalisePeer(peer any, now time.Time) *Object {
 		"online", liveOnline,
 		"signal_ready", p("signal_ready") != false && liveOnline,
 		"banned", banned,
-		"no_signal", !liveOnline && !banned && blocked == "" && seenRecently(lastOnline, now) && !agentConnected,
+		"no_signal", !liveOnline && !banned && blocked == "" && !paused && seenRecently(lastOnline, now) && !agentConnected,
 		"created_at", text("created_at"),
 		"last_online", lastOnline,
 		"ban_reason", text("ban_reason"),
@@ -128,6 +132,9 @@ func normalisePeer(peer any, now time.Time) *Object {
 	}
 	if blocked != "" {
 		out.Set("blocked", blocked)
+	}
+	if paused {
+		out.Set("paused", true)
 	}
 	// A new key it brought to an invite, which an administrator approves
 	if req, ok := p("key_request").(*Object); ok {

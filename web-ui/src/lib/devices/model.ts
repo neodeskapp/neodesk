@@ -23,7 +23,7 @@ export const OFFER_ACCESS_POLICY = true;
 
 /* ── Status, name, type ── */
 
-export type DeviceState = 'deleted' | 'disabled' | 'banned' | 'online' | 'no_signal' | 'offline';
+export type DeviceState = 'deleted' | 'disabled' | 'banned' | 'online' | 'paused' | 'no_signal' | 'offline';
 
 /** A device's state as the list shows it: deleted, a switched-off target and banned win over online */
 export function deviceState(d: DeviceLike): DeviceState {
@@ -31,6 +31,7 @@ export function deviceState(d: DeviceLike): DeviceState {
 	if (d.disabled) return 'disabled';
 	if (d.banned) return 'banned';
 	if (d.online) return 'online';
+	if (d.paused) return 'paused';
 	if (d.no_signal) return 'no_signal';
 	return 'offline';
 }
@@ -44,6 +45,8 @@ export function stateTone(state: DeviceState): string {
 export function stateLabelKey(state: DeviceState): string {
 	if (state === 'deleted') return 'devices.deleted_badge';
 	if (state === 'disabled') return 'devices.remote_disabled_badge';
+	// The word the network page has for a paused relay
+	if (state === 'paused') return 'network.status_paused';
 	return `status.${state}`;
 }
 
