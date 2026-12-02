@@ -79,6 +79,10 @@ var subcommands = map[string]subcommand{
 		usage: backupUsage,
 		run:   runBackup,
 	},
+	"restore": {
+		usage: restoreUsage,
+		run:   runRestore,
+	},
 	"node": {
 		usage: nodeUsage,
 		run:   runNodeCommand,

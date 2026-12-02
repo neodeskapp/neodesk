@@ -22,7 +22,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 )
 
-const backupUsage = "backup [--out DIR] [--db DSN] [--recordings]  write the console's full backup, also while the server runs"
+const backupUsage = "backup [--out DIR] [--db DSN] [--recordings] | backup --offsite FILE [--db DSN]  write a local or encrypted off-site backup"
 
 // backupTimeout bounds a backup command: the dump, the SQLite copy and
 // the files.
@@ -41,9 +41,13 @@ func runBackup(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	out := flags.String("out", "", "the folder the archive goes into (default: scheduled-backups in DATA_DIR)")
 	dsn := flags.String("db", "", "the server's database, a SQLite file or a postgres:// URL (default: DATABASE_URL, else DB_PATH)")
 	withRecordings := flags.Bool("recordings", false, "also copy the session recordings and the recordings key into a folder beside the archive (they are left out by default)")
-	if err := flags.Parse(args); err != nil || flags.NArg() > 0 {
+	offsite := flags.String("offsite", "", "write the database, configuration, recordings and keys to two encrypted restic repositories")
+	if err := flags.Parse(args); err != nil || flags.NArg() > 0 || (*offsite != "" && (*out != "" || *withRecordings)) {
 		fmt.Fprintln(stderr, "Usage: neodesk-server "+backupUsage)
 		return 2
+	}
+	if *offsite != "" {
+		return runOffsiteBackup(*offsite, *dsn, stdout, stderr)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), backupTimeout)
 	defer cancel()

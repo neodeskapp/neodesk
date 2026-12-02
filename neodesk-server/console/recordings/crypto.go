@@ -58,16 +58,9 @@ func NewKey(raw []byte) (*Key, error) {
 // LoadOrCreateKey reads the key file at path, or makes one (mode 0600)
 // when there is none. The file holds the key in base64 on one line.
 func LoadOrCreateKey(path string) (*Key, error) {
-	data, err := os.ReadFile(path)
-	if err == nil {
-		raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(data)))
-		if err != nil {
-			return nil, fmt.Errorf("recordings: read %s: %w", path, err)
-		}
-		return NewKey(raw)
-	}
+	key, err := readKey(path)
 	if !errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("recordings: read %s: %w", path, err)
+		return key, err
 	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
@@ -90,6 +83,18 @@ func LoadOrCreateKey(path string) (*Key, error) {
 	}
 	if err := f.Close(); err != nil {
 		return nil, err
+	}
+	return NewKey(raw)
+}
+
+func readKey(path string) (*Key, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("recordings: read %s: %w", path, err)
+	}
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(data)))
+	if err != nil {
+		return nil, fmt.Errorf("recordings: read %s: %w", path, err)
 	}
 	return NewKey(raw)
 }
