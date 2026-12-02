@@ -40,7 +40,7 @@ func TestPassingOn(t *testing.T) {
 	admin, reader := w.As("admin"), w.As("operator")
 
 	api.On("GET /api/org", 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
-	want(t, "list", reader.Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
+	want(t, "list", admin.Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
 	api.On("GET /api/org/o1/settings", 200, `{"timezone":"UTC"}`)
 	want(t, "settings, as an operator", reader.Do("GET", "/api/panel/org/o1/settings", ""), 200, `{"timezone":"UTC"}`)
 	calls(t, "reads", api, "GET /api/org", "GET /api/org/o1/settings")
@@ -375,5 +375,26 @@ func TestPeerCredentialsFollowTheDeviceScope(t *testing.T) {
 		want(t, "set an open device's password", operator.Do("PUT", "/api/panel/org/o1/peer-credentials/B", `{"password":"x"}`), 200, `{"status":"ok"}`)
 		want(t, "clear an open device's password", operator.Do("DELETE", "/api/panel/org/o1/peer-credentials/B", ""), 200, `{"status":"ok"}`)
 		want(t, "the admin sets the closed device's password", admin.Do("PUT", "/api/panel/org/o1/peer-credentials/A", `{"password":"x"}`), 200, `{"status":"ok"}`)
+	})
+}
+
+// The console sees every organization, so the list keeps to the ones the
+// signed-in account may reach, as the API server would: an operator its
+// memberships (none after it leaves), an admin and a global admin all of
+// them (#523).
+func TestListKeepsToTheAccountsOrganizations(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		api := routetest.NewAPI()
+		w := routetest.New(t, routetest.Options{API: api, DB: db})
+		exec(t, db, `INSERT INTO organizations (id, name, slug) VALUES ('o1', 'One', 'one'), ('o2', 'Two', 'two')`)
+		exec(t, db, `INSERT INTO org_users (id, org_id, username, password_hash, role, server_user_id) VALUES ('ou-1', 'o1', 'e2e_operator', '', 'user', 5)`)
+		api.On("GET /api/org", 200, `{"organizations":[{"id":"o1","name":"One"},{"id":"o2","name":"Two"}]}`)
+		want(t, "the operator's list", w.As("operator").Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
+		exec(t, db, `DELETE FROM org_users WHERE id = 'ou-1'`)
+		want(t, "the operator's list with no membership", w.As("operator").Do("GET", "/api/panel/org", ""), 200, `{"organizations":[]}`)
+		for _, role := range []string{"admin", "global_admin"} {
+			want(t, role+"'s list", w.As(role).Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"},{"id":"o2","name":"Two"}]}`)
+		}
 	})
 }
