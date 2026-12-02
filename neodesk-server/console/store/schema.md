@@ -12,7 +12,7 @@ look in JSON as it did from Node.
 
 ## What Migrate does
 
-- It creates the 67 tables and their indexes when they are missing, from the
+- It creates the 68 tables and their indexes when they are missing, from the
   files in `schema/sqlite` and `schema/postgres` (one file per table): the
   55 tables of Node and the 12 the Go console added (see below).
   `panel_sessions` is not among them: the session package creates it.
@@ -49,7 +49,7 @@ process waits until the first is finished.
 
 Migrate logs through the `logging` package with the component `DB`:
 
-    [DB] Migration: created 67 tables: peer, device_inventory, ...
+    [DB] Migration: created 68 tables: peer, device_inventory, ...
     [DB] Migration: added users.first_name
     [DB] Migration: added the default row to user_groups
     [DB] Migration: hashed 3 access tokens
@@ -229,8 +229,8 @@ Values and presets go with their field (`ON DELETE CASCADE`, and the
 package deletes them itself, since SQLite enforces foreign keys only with
 the pragma).
 
-Two tables of the date field alert rules (package `console/alerts`) come
-last in both orders, `create alert_rule_fields` and then
+Two tables of the date field alert rules (package `console/alerts`) follow
+in both orders, `create alert_rule_fields` and then
 `create device_field_alerts`:
 
 - `alert_rule_fields` holds the field key an alert rule of the type
@@ -240,6 +240,11 @@ last in both orders, `create alert_rule_fields` and then
   `held` is 1 while a maintenance window held that alert and it wasn't
   sent yet. The rows go with their rule and their field, and with the
   device when it is deleted.
+
+`create companion_update_devices` follows in both orders. It holds each
+installed Companion's last authenticated update check-in and its optional
+Pilot or Production assignment, bound to the enrolled device's signing
+key. The groups' release pins are stored in `settings`.
 
 On PostgreSQL five groups of indexes are created apart from their tables, at
 the place Node created them:

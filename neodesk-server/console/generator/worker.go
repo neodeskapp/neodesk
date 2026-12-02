@@ -1099,7 +1099,11 @@ func (s *Service) runEmbeddedOne(ctx context.Context, c *claim) error {
 			updateAssets = append(updateAssets, ManifestAsset{Name: filepath.Base(artifactPath), Platform: p.Platform,
 				Arch: p.Arch, Format: p.Format, SHA256: sum, Size: info.Size()})
 		}
-		if err := s.writeEmbeddedManifest(c.bundle, generationID, updateAssets); err != nil {
+		protocol := 0
+		if prop(manifest, "rollout_protocol") == float64(1) {
+			protocol = 1
+		}
+		if err := s.writeEmbeddedManifest(c.bundle, generationID, updateAssets, protocol); err != nil {
 			return err
 		}
 		if err := s.promoteIfComplete(ctx, row.BrandingHash); err != nil {

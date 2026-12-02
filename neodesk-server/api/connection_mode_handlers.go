@@ -329,6 +329,7 @@ func (s *Server) writeHeartbeatResponse(w http.ResponseWriter, deviceID string, 
 	}
 	envelope, err := s.sealTelemetryResponse(deviceID, payload, *responseKey)
 	if err != nil {
+		delete(publicResp, "companion_update")
 		writeJSON(w, http.StatusOK, publicResp)
 		return
 	}

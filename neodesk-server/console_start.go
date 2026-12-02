@@ -234,10 +234,15 @@ func openConsoleStore(cfg *config.Config, database db.Database) (*store.DB, erro
 // update service and its answer back to the API.
 func companionUpdateAnswer(updates *companionupdates.Service) func(context.Context, api.CompanionUpdateQuery) *api.CompanionUpdate {
 	return func(ctx context.Context, q api.CompanionUpdateQuery) *api.CompanionUpdate {
-		update := updates.Answer(ctx, companionupdates.Query{DeviceID: q.DeviceID, Kind: q.Kind, Version: q.Version, Bundle: q.Bundle})
+		update := updates.Answer(ctx, companionupdates.Query{
+			DeviceID: q.DeviceID, Kind: q.Kind, Version: q.Version, Bundle: q.Bundle,
+			Identity: q.Identity, Platform: q.Platform, Arch: q.Arch, Format: q.Format, Protocol: q.Protocol,
+			FailedManifest: q.FailedManifest,
+		})
 		if update == nil {
 			return nil
 		}
-		return &api.CompanionUpdate{Kind: update.Kind, Version: update.Version, Base: update.Base}
+		return &api.CompanionUpdate{Kind: update.Kind, Version: update.Version, Base: update.Base,
+			From: update.From, Digest: update.Digest, Rollback: update.Rollback}
 	}
 }

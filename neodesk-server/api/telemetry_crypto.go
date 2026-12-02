@@ -40,6 +40,7 @@ type telemetryEnvelope struct {
 type openedTelemetryEnvelope struct {
 	Payload           json.RawMessage
 	ResponsePublicKey *[32]byte
+	DevicePublicKey   []byte
 }
 
 func (s *Server) rememberSecureClientKey(deviceID string, key *[32]byte) {
@@ -235,6 +236,7 @@ func (s *Server) openTelemetryEnvelope(deviceID string, raw json.RawMessage) (*o
 	return &openedTelemetryEnvelope{
 		Payload:           json.RawMessage(plaintext),
 		ResponsePublicKey: responsePublicKey,
+		DevicePublicKey:   peer.PK,
 	}, nil
 }
 
