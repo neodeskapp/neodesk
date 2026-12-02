@@ -137,7 +137,7 @@ const EN: Record<string, string> = {
 	'settings.general.endpoint_id_hint': 'Host name or IP address of the ID server',
 	'settings.server_info': 'Server information',
 	'settings.general.server_version': 'Server version',
-	'settings.change_password': 'Password',
+	'account.password': 'Password',
 	'settings.current_password': 'Current password',
 	'settings.ldap_title': 'LDAP / Active Directory',
 	'settings.ldap_host': 'Server address',
@@ -156,7 +156,7 @@ const ROWS: IndexRow[] = [
 		'server.config'
 	],
 	['general', 'go-server-version', 'settings.general.server_version', 'settings.server_info', [], ''],
-	['auth', 'current-password', 'settings.current_password', 'settings.change_password', [], ''],
+	['auth', 'current-password', 'settings.current_password', 'account.password', [], ''],
 	['auth', 'ldap-host', 'settings.ldap_host', 'settings.ldap_title', [], 'server.config'],
 	['auth', 'ldap-host', 'settings.ldap_host', 'settings.ldap_title', [], 'server.config'],
 	['branding', 'footer-text', 'branding.footer_text', 'branding.footer_title', [], ''],

@@ -43,7 +43,7 @@
      "languages": [
       {
        "code": "ar",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -54,12 +54,12 @@
        "native": "العربية",
        "needs_review": true,
        "rtl": true,
-       "total_keys": 11130,
-       "untranslated_keys": 1790
+       "total_keys": 11064,
+       "untranslated_keys": 0
       },
       {
        "code": "cs",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -70,12 +70,12 @@
        "native": "Čeština",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1619
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "da",
-       "coverage": 83,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -86,12 +86,12 @@
        "native": "Dansk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1836
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "de",
-       "coverage": 99,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -102,8 +102,8 @@
        "native": "Deutsch",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 67
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "en",
@@ -118,12 +118,12 @@
        "native": "English",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
+       "total_keys": 11059,
        "untranslated_keys": 0
       },
       {
        "code": "es",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -134,12 +134,12 @@
        "native": "Español",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1642
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "fi",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -150,12 +150,12 @@
        "native": "Suomi",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1768
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "fr",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -166,12 +166,12 @@
        "native": "Français",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1731
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "hi",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -182,12 +182,12 @@
        "native": "हिन्दी",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1822
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "hu",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -198,12 +198,12 @@
        "native": "Magyar",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1763
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "id",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -214,12 +214,12 @@
        "native": "Bahasa Indonesia",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1832
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "it",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -230,12 +230,12 @@
        "native": "Italiano",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1689
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "ja",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -246,12 +246,12 @@
        "native": "日本語",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1782
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "ko",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -262,12 +262,12 @@
        "native": "한국어",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1780
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "nb",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -278,12 +278,12 @@
        "native": "Norsk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1793
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "nl",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -294,12 +294,12 @@
        "native": "Nederlands",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1717
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "pl",
-       "coverage": 86,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -310,12 +310,12 @@
        "native": "Polski",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1548
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "pt",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -326,12 +326,12 @@
        "native": "Português",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1685
+       "total_keys": 11059,
+       "untranslated_keys": 0
       },
       {
        "code": "ro",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -342,12 +342,12 @@
        "native": "Română",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1786
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "sv",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -358,12 +358,12 @@
        "native": "Svenska",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1793
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "th",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -374,12 +374,12 @@
        "native": "ไทย",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1822
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "tr",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -390,12 +390,12 @@
        "native": "Türkçe",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1791
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "uk",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -406,12 +406,12 @@
        "native": "Українська",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1786
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "vi",
-       "coverage": 84,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -422,12 +422,12 @@
        "native": "Tiếng Việt",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1793
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "zh-TW",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -438,12 +438,12 @@
        "native": "繁體中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11129,
-       "untranslated_keys": 1639
+       "total_keys": 11063,
+       "untranslated_keys": 0
       },
       {
        "code": "zh",
-       "coverage": 85,
+       "coverage": 100,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -454,11 +454,11 @@
        "native": "中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 11125,
-       "untranslated_keys": 1639
+       "total_keys": 11059,
+       "untranslated_keys": 0
       }
      ],
-     "refKeyCount": 11125
+     "refKeyCount": 11059
     }
    }
   }
