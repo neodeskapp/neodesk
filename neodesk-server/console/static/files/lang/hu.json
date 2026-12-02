@@ -926,7 +926,8 @@
     "device_password_org_title": "Eszközjelszavak",
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
     "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
-    "os_details": "Az operációs rendszer összes adata"
+    "os_details": "Az operációs rendszer összes adata",
+    "group_name_used_by_folder": "Már van ilyen nevű mappa. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni."
   },
   "keys": {
     "title": "Szerverkulcsok",
@@ -3923,7 +3924,8 @@
     "all_devices": "Minden eszköz",
     "drag_hint": "A rendszerezéshez húzza az eszközöket mappákba",
     "move_to": "Áthelyezés ide",
-    "toggle_sidebar": "Oldalsáv váltása"
+    "toggle_sidebar": "Oldalsáv váltása",
+    "name_used_by_group": "Már van ilyen nevű eszközcsoport. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni."
   },
   "errors": {
     "forbidden_title": "Nincs hozzáférése ehhez az oldalhoz",

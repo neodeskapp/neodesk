@@ -926,7 +926,8 @@
     "device_password_org_title": "Cihaz parolaları",
     "device_password_org_desc": "Sunucunun bu kuruluşun bilgisayarlarının kalıcı parolalarını nasıl yönettiği. Bir klasörün veya bilgisayarın kendi ilkesi önceliklidir.",
     "strategy_perm_privacy_mode": "Gizlilik Modu (yerel ekranı karart)",
-    "os_details": "Tüm işletim sistemi ayrıntıları"
+    "os_details": "Tüm işletim sistemi ayrıntıları",
+    "group_name_used_by_folder": "Bu ada sahip bir klasör zaten var. Aynı ada sahip klasörler ve gruplar birbirinden zor ayırt edilir."
   },
   "keys": {
     "title": "Sunucu Anahtarları",
@@ -3923,7 +3924,8 @@
     "all_devices": "Tüm Cihazlar",
     "drag_hint": "Cihazları düzenlemek için klasörlere sürükleyin",
     "move_to": "Şuraya taşı:",
-    "toggle_sidebar": "Kenar çubuğunu aç/kapat"
+    "toggle_sidebar": "Kenar çubuğunu aç/kapat",
+    "name_used_by_group": "Bu ada sahip bir cihaz grubu zaten var. Aynı ada sahip klasörler ve gruplar birbirinden zor ayırt edilir."
   },
   "errors": {
     "forbidden_title": "Bu sayfaya erişiminiz yok",

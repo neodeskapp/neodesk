@@ -920,7 +920,8 @@
     "device_password_org_title": "기기 비밀번호",
     "device_password_org_desc": "서버가 이 조직 컴퓨터의 고정 비밀번호를 관리하는 방식입니다. 폴더나 컴퓨터 자체 정책이 우선합니다.",
     "strategy_perm_privacy_mode": "개인 정보 보호 모드 (로컬 화면 가리기)",
-    "os_details": "전체 OS 정보"
+    "os_details": "전체 OS 정보",
+    "group_name_used_by_folder": "이 이름의 폴더가 이미 있습니다. 이름이 같은 폴더와 그룹은 구별하기 어렵습니다."
   },
   "keys": {
     "title": "서버 키",
@@ -3917,7 +3918,8 @@
     "all_devices": "모든 장치",
     "drag_hint": "기기를 폴더로 드래그하여 정리하세요.",
     "move_to": "다음으로 이동",
-    "toggle_sidebar": "사이드바 전환"
+    "toggle_sidebar": "사이드바 전환",
+    "name_used_by_group": "이 이름의 장치 그룹이 이미 있습니다. 이름이 같은 폴더와 그룹은 구별하기 어렵습니다."
   },
   "errors": {
     "forbidden_title": "이 페이지에 대한 접근 권한이 없습니다",

@@ -920,7 +920,8 @@
     "device_password_org_title": "Senhas dos dispositivos",
     "device_password_org_desc": "Como o servidor mantém as senhas permanentes dos computadores desta organização. A política própria de uma pasta ou computador prevalece.",
     "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
-    "os_details": "Detalhes completos do sistema operativo"
+    "os_details": "Detalhes completos do sistema operativo",
+    "group_name_used_by_folder": "Já existe uma pasta com este nome. Pastas e grupos com o mesmo nome são difíceis de distinguir."
   },
   "keys": {
     "title": "Chaves do servidor",
@@ -3917,7 +3918,8 @@
     "all_devices": "Todos os dispositivos",
     "drag_hint": "Arraste dispositivos para as pastas para organizá-los",
     "move_to": "Mover para",
-    "toggle_sidebar": "Alternar barra lateral"
+    "toggle_sidebar": "Alternar barra lateral",
+    "name_used_by_group": "Já existe um grupo de dispositivos com este nome. Pastas e grupos com o mesmo nome são difíceis de distinguir."
   },
   "errors": {
     "forbidden_title": "Você não tem acesso a esta página",

@@ -926,7 +926,8 @@
     "device_password_org_title": "Enhetspassord",
     "device_password_org_desc": "Hvordan serveren vedlikeholder de faste passordene for organisasjonens datamaskiner. En mappes eller datamaskins egen policy går foran.",
     "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)",
-    "os_details": "Alle OS-detaljer"
+    "os_details": "Alle OS-detaljer",
+    "group_name_used_by_folder": "En mappe har allerede dette navnet. Mapper og grupper med samme navn er vanskelige å skille fra hverandre."
   },
   "keys": {
     "title": "Servernøkler",
@@ -3923,7 +3924,8 @@
     "all_devices": "Alle enheter",
     "drag_hint": "Dra enheter til mapper for å organisere dem",
     "move_to": "Flytt til",
-    "toggle_sidebar": "Bytt sidefelt"
+    "toggle_sidebar": "Bytt sidefelt",
+    "name_used_by_group": "En enhetsgruppe har allerede dette navnet. Mapper og grupper med samme navn er vanskelige å skille fra hverandre."
   },
   "errors": {
     "forbidden_title": "Du har ikke tilgang til denne siden",

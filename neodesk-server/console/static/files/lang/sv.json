@@ -926,7 +926,8 @@
     "device_password_org_title": "Enhetslösenord",
     "device_password_org_desc": "Hur servern hanterar de permanenta lösenorden för organisationens datorer. En mapps eller dators egen policy går före.",
     "strategy_perm_privacy_mode": "Sekretessläge (svärta den lokala skärmen)",
-    "os_details": "Fullständiga OS-uppgifter"
+    "os_details": "Fullständiga OS-uppgifter",
+    "group_name_used_by_folder": "En mapp har redan det här namnet. Mappar och grupper med samma namn är svåra att skilja åt."
   },
   "keys": {
     "title": "Servernycklar",
@@ -3923,7 +3924,8 @@
     "all_devices": "Alla enheter",
     "drag_hint": "Dra enheter till mappar för att organisera dem",
     "move_to": "Flytta till",
-    "toggle_sidebar": "Växla sidofältet"
+    "toggle_sidebar": "Växla sidofältet",
+    "name_used_by_group": "En enhetsgrupp har redan det här namnet. Mappar och grupper med samma namn är svåra att skilja åt."
   },
   "errors": {
     "forbidden_title": "Du har inte åtkomst till den här sidan",
