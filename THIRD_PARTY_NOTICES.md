@@ -90,6 +90,12 @@ projects closely, so that mails and SMTP conversations stay what they were:
   derived from the Unicode Character Database (Unicode 15.0 and 17.0),
   copyright Unicode, Inc., under the Unicode License v3.
 
+`neodesk-server/humanize/cldr.json` and `locales.json` hold date, number,
+currency, unit, list and plural data for the server's text for people. They
+are generated from the Unicode Common Locale Data Repository (CLDR 48.2,
+the `cldr-json` packages), copyright Unicode, Inc., under the Unicode
+License v3. The generator only reads those packages; none of them ships.
+
 `neodesk-server/console/alerts/jsdate.go` reads dates the way
 JavaScript's `Date.parse` does in Node.js. It follows the date parser of the
 V8 engine, copyright the V8 project authors, BSD 3-Clause License.
