@@ -21,8 +21,8 @@ func auckland(t *testing.T) *time.Location {
 	return loc
 }
 
-// A workflow's delayed task says when it starts with the date, the time
-// and the name of the server's time zone.
+// A workflow's delayed task says when it starts with the date and time in
+// the server's time zone and the zone's short name.
 func TestFleetDelayedTaskNamesItsStartInTheServerZone(t *testing.T) {
 	srv, _ := fleetServer(t)
 	auckland(t)
@@ -35,7 +35,7 @@ func TestFleetDelayedTaskNamesItsStartInTheServerZone(t *testing.T) {
 	if status != http.StatusOK {
 		t.Fatalf("execute: %d %s", status, body)
 	}
-	if want := "starts at 15 Mar 2026, 00:30:30 Pacific/Auckland."; !strings.Contains(body, want) {
+	if want := "starts at 15 Mar 2026, 00:30 NZDT."; !strings.Contains(body, want) {
 		t.Errorf("output %s\nwant it to say %q", body, want)
 	}
 }
@@ -74,5 +74,24 @@ func TestFleetScheduledWorkflowsUseTheServerZone(t *testing.T) {
 	srv.runScheduledWorkflows(time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC))
 	if got := len(commandsNamed(t, database, "PEERAAA1", "fleet.run")); got != 1 {
 		t.Fatalf("11:30 UTC (00:30 in Auckland) started %d runs, want 1", got)
+	}
+}
+
+// A time window that is closed says the time it checked, in the server's
+// time zone with the zone's short name.
+func TestFleetTimeWindowNamesTheTimeItChecked(t *testing.T) {
+	srv, _ := fleetServer(t)
+	auckland(t)
+	srv.now = func() time.Time { return time.Date(2026, 3, 14, 11, 29, 30, 0, time.UTC) }
+	status, body := asConsole(t, srv, http.MethodPost, "/api/fleet/workflows/draft/execute", `{"dry_run":true,
+		"nodes":[{"id":"n1","type":"trigger_manual","config":{"targets":"PEERAAA1"}},
+			{"id":"n2","type":"cond_time_window","config":{"start_time":"08:00","end_time":"17:00"}},
+			{"id":"n3","type":"action_script","config":{"script":"hostname","shell":"bash"}}],
+		"connections":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"}]}`)
+	if status != http.StatusOK {
+		t.Fatalf("execute: %d %s", status, body)
+	}
+	if want := "outside the time window now (15 Mar 2026, 00:29 NZDT)"; !strings.Contains(body, want) {
+		t.Errorf("output %s\nwant it to say %q", body, want)
 	}
 }
