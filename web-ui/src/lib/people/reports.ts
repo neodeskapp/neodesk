@@ -504,26 +504,27 @@ const RENDERERS: Record<string, Renderer> = {
 	}
 };
 
-/** The recent alerts: the alert's columns, and a status column naming the
- *  maintenance window that held an alert or its quiet hours, as Automation
- *  marks them */
+/** The recent alerts: the alert's columns, and after its severity a status
+ *  naming the maintenance window that held an alert or its quiet hours, as
+ *  Automation marks them */
 function alertTable(rows: Record<string, unknown>[], t: T): Block {
+	const marks = ['held_by', 'held_window_id', 'quiet'];
 	const marked = rows.some((r) => r.held_by !== undefined || r.quiet !== undefined);
-	const plain = rows.map((r) =>
-		Object.fromEntries(Object.entries(r).filter(([k]) => !['held_by', 'held_window_id', 'quiet'].includes(k)))
-	);
+	const plain = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !marks.includes(k))));
 	const table = genericTable(plain, t);
 	if (!marked || table.kind !== 'table') return table;
+	const keys = Object.keys(plain[0] ?? {});
+	const at = keys.includes('severity') ? keys.indexOf('severity') + 1 : keys.length;
+	const status = (r: Record<string, unknown>): Cell => {
+		if (r.held_by !== undefined)
+			return { kind: 'tag', text: t('maintenance.held_by', { name: String(r.held_by ?? '') }) };
+		if (r.quiet) return { kind: 'tag', text: t('maintenance.quiet_badge') };
+		return { kind: 'empty' };
+	};
 	return {
 		...table,
-		columns: [...table.columns, { label: t('reports.status') }],
-		rows: table.rows.map((cells, i): Cell[] => {
-			const r = rows[i];
-			if (r.held_by !== undefined)
-				return [...cells, { kind: 'tag', text: t('maintenance.held_by', { name: String(r.held_by ?? '') }) }];
-			if (r.quiet) return [...cells, { kind: 'tag', text: t('maintenance.quiet_badge') }];
-			return [...cells, { kind: 'empty' }];
-		})
+		columns: [...table.columns.slice(0, at), { label: t('reports.status') }, ...table.columns.slice(at)],
+		rows: table.rows.map((cells, i) => [...cells.slice(0, at), status(rows[i] ?? {}), ...cells.slice(at)])
 	};
 }
 

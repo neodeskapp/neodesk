@@ -129,6 +129,7 @@ describe('reports', () => {
 		const alert = (id: number, extra: Record<string, unknown> = {}) => ({
 			id,
 			rule_id: 1,
+			severity: 'warning',
 			message: `alert ${id}`,
 			triggered_at: '2026-11-09 10:00:00',
 			rule_name: 'Offline',
@@ -169,12 +170,13 @@ describe('reports', () => {
 		expect(table.columns.map((c) => c.label)).toEqual([
 			'Id',
 			'Rule id',
+			'Severity',
+			'reports.status',
 			'Message',
 			'Triggered at',
-			'Rule name',
-			'reports.status'
+			'Rule name'
 		]);
-		expect(table.rows.map((r) => r[r.length - 1])).toEqual([
+		expect(table.rows.map((r) => r[3])).toEqual([
 			{ kind: 'tag', text: 'Quiet hours' },
 			{ kind: 'tag', text: 'Held by Patch night' },
 			{ kind: 'empty' }
