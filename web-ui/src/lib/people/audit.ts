@@ -183,14 +183,20 @@ const FIELD = /^[A-Za-z][A-Za-z_]*=/;
  * An audit detail line in the console language: "User logged in; ip=10.0.0.5"
  * becomes "Angemeldet; Adresse: 10.0.0.5". The phrase at the start is
  * translated when it is one the server writes often, and each "key=value"
- * part gets its key's name; a line in any other form stays as written.
+ * part gets its key's name; a line in any other form stays as written. A
+ * value may hold "; " itself, as a browser's user agent does ("ua=Mozilla/5.0
+ * (X11; Linux x86_64)"): a part that is no "key=value" belongs to the value
+ * before it.
  */
 export function detailsText(details: string, t: T): string {
 	const parts = String(details ?? '').split('; ');
 	const head = parts[0] ?? '';
-	const tail = parts.slice(1);
-	if (!tail.every((p) => FIELD.test(p))) return details;
-	const fields = FIELD.test(head) ? parts : tail;
+	const fields: string[] = FIELD.test(head) ? [head] : [];
+	for (const p of parts.slice(1)) {
+		if (FIELD.test(p)) fields.push(p);
+		else if (fields.length) fields[fields.length - 1] += `; ${p}`;
+		else return details;
+	}
 	let first: string | null = FIELD.test(head) ? null : head;
 	if (first !== null) {
 		for (const [re, key] of DETAIL_PHRASES) {
