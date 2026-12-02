@@ -53,7 +53,10 @@ beforeEach(() => {
 		if (url.pathname === '/api/help/requests') {
 			lists++;
 			// Someone else resolved it after the first load
-			return json(200, { success: true, requests: [lists === 1 ? request('pending') : request('resolved', 'alice')] });
+			return json(200, {
+				success: true,
+				requests: [lists === 1 ? request('pending') : request('resolved', 'alice')]
+			});
 		}
 		if (init.method === 'POST' && url.pathname === '/api/help/requests/7/accept') {
 			accepts++;
