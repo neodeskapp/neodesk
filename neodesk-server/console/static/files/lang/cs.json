@@ -8114,6 +8114,13 @@
       "title": "Účtovaný čas",
       "default_currency": "Měna nových balíčků",
       "default_currency_hint": "Měna, se kterou nový balíček začíná. Přiřazení a relace balíčku se účtují v jeho měně."
+    },
+    "pdf": {
+      "title": "Pracovní výkazy",
+      "created": "Vytvořeno",
+      "time_zone": "Časové pásmo",
+      "amount": "Částka",
+      "empty": "Žádné pracovní výkazy."
     }
   },
   "remote_dashboard": {

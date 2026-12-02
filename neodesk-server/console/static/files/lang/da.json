@@ -8072,6 +8072,13 @@
       "title": "Faktureret tid",
       "default_currency": "Valuta for nye pakker",
       "default_currency_hint": "Den valuta, en ny pakke starter med. En pakkes tildelinger og sessioner afregnes i dens valuta."
+    },
+    "pdf": {
+      "title": "Arbejdsrapporter",
+      "created": "Oprettet",
+      "time_zone": "Tidszone",
+      "amount": "Beløb",
+      "empty": "Ingen arbejdsrapporter."
     }
   },
   "remote_dashboard": {

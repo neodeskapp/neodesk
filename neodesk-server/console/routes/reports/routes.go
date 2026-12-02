@@ -33,6 +33,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 )
 
 // scopeFunc is the device scope of an account, nil when it sees every
@@ -278,8 +279,7 @@ func (h *handlers) generateCSV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	csv := h.engine.ToCSV(report.CSVRows(jsbind.Of(body.Get("section"))))
-	// The date of the export in UTC, as toISOString().slice(0, 10)
-	filename := "neodesk_" + report.Type.Str() + "_" + h.now().In(h.location()).Format(time.DateOnly) + ".csv"
+	filename := exportfile.Name(reportFileName(report.Type.Str()), "csv", h.now())
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	// res.send: an ETag, never compressed (only JSON answers are)
 	httpx.WriteBody(w, r, http.StatusOK, "text/csv; charset=utf-8", []byte(csv))

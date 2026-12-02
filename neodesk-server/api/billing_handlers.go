@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
@@ -495,11 +496,19 @@ func exportDevices(r *http.Request) map[string]bool {
 	return keep
 }
 
-// GET /api/billing/reports/export?format=csv|pdf&org_id=&device_ids=
+// GET /api/billing/reports/export?format=csv&org_id=&device_ids=
+//
+// The API writes the CSV alone. The PDF is the console's
+// (/api/panel/billing/reports/export?format=pdf): it is in its reader's
+// language and formats, which the console knows.
 func (s *Server) handleExportBillingReports(w http.ResponseWriter, r *http.Request) {
 	format := strings.ToLower(r.URL.Query().Get("format"))
 	if format == "" {
 		format = "csv"
+	}
+	if format != "csv" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format must be csv"})
+		return
 	}
 	orgID := r.URL.Query().Get("org_id")
 	reports, err := s.db.ListBillingWorkReports(orgID, 5000)
@@ -526,26 +535,14 @@ func (s *Server) handleExportBillingReports(w http.ResponseWriter, r *http.Reque
 		}
 		rows = kept
 	}
-	stamp := s.exportStamp()
-
-	switch format {
-	case "csv":
-		data, err := billing.WriteReportsCSV(rows)
-		if err != nil {
-			writeInternalError(w, err, "WriteReportsCSV")
-			return
-		}
-		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="billing-reports-%s.csv"`, stamp))
-		w.Write(data)
-	case "pdf":
-		data := billing.WriteReportsPDF(rows, "NeoDesk — Work Reports")
-		w.Header().Set("Content-Type", "application/pdf")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="billing-reports-%s.pdf"`, stamp))
-		w.Write(data)
-	default:
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format must be csv or pdf"})
+	data, err := billing.WriteReportsCSV(rows)
+	if err != nil {
+		writeInternalError(w, err, "WriteReportsCSV")
+		return
 	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+exportfile.Name("billing-reports", "csv", s.now())+`"`)
+	w.Write(data)
 }
 
 // GET /api/billing/sessions/export?format=csv&org_id=&device_ids=
@@ -586,16 +583,9 @@ func (s *Server) handleExportBillingSessions(w http.ResponseWriter, r *http.Requ
 		writeInternalError(w, err, "WriteSessionsCSV")
 		return
 	}
-	stamp := s.exportStamp()
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="billing-sessions-%s.csv"`, stamp))
+	w.Header().Set("Content-Disposition", `attachment; filename="`+exportfile.Name("billing-sessions", "csv", s.now())+`"`)
 	w.Write(data)
-}
-
-// exportStamp is the day an export's file name carries: today in the
-// server's time zone, where the billing months begin and end.
-func (s *Server) exportStamp() string {
-	return s.now().In(serverzone.Location()).Format("20060102")
 }
 
 // GET /api/billing/packages/{id}/preview?period=YYYY-MM

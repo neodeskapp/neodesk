@@ -31,10 +31,6 @@ type Options struct {
 	// read and a time is written where a report counts values by their
 	// text. Default UTC, the zone the database keeps its times in.
 	Location *time.Location
-	// ZoneName names the zone of such a time, as JavaScript does in
-	// Date.toString ("Coordinated Universal Time"). Default
-	// DefaultZoneName.
-	ZoneName func(time.Time) string
 	// SyncPeers brings the console's device table up to date with the
 	// server's before the engine reads it (syncGoPeers in getAllPeers and
 	// getPeerStats). Default: the table is read as it is.
@@ -70,9 +66,6 @@ func New(opts Options) *Engine {
 	if opts.Location == nil {
 		opts.Location = time.UTC
 	}
-	if opts.ZoneName == nil {
-		opts.ZoneName = DefaultZoneName
-	}
 	if opts.SyncPeers == nil {
 		opts.SyncPeers = func(context.Context) {}
 	}
@@ -80,7 +73,7 @@ func New(opts Options) *Engine {
 		opts.MaxActivityRange = DefaultMaxActivityRange
 	}
 	return &Engine{
-		db: opts.DB, query: opts.DB, now: opts.Now, clock: clock{loc: opts.Location, zoneName: opts.ZoneName},
+		db: opts.DB, query: opts.DB, now: opts.Now, clock: clock{loc: opts.Location},
 		sync: opts.SyncPeers, maxActivity: opts.MaxActivityRange,
 	}
 }

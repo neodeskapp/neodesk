@@ -3,7 +3,6 @@ package settings
 import (
 	"bufio"
 	"context"
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -16,7 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
-	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 )
 
 // The audit log page searches and exports the whole log on the server:
@@ -283,16 +282,14 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	name := "audit-log-" + time.Now().In(serverzone.Location()).Format(time.DateOnly) + ".csv"
+	name := exportfile.Name("audit-log", "csv", time.Now())
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	out := bufio.NewWriter(w)
-	_, _ = out.WriteString("\uFEFF")
-	c := csv.NewWriter(out)
-	c.UseCRLF = true
+	c := exportfile.NewWriter(out)
 	_ = c.Write(auditCSVHeader)
 	exported := 0
 	for rows.Next() {
@@ -305,16 +302,16 @@ func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
 		}
 		when := at.String()
 		if t, ok := at.Instant(); ok {
-			when = store.ISOTime(t)
+			when = exportfile.Time(t)
 		}
-		_ = c.Write([]string{strconv.FormatInt(id, 10), when, csvText(username), csvText(fullName),
-			csvText(action), csvText(details), csvText(ip)})
+		_ = c.Write([]string{exportfile.Int(id), when, exportfile.Text(username), exportfile.Text(fullName),
+			exportfile.Text(action), exportfile.Text(details), exportfile.Text(ip)})
 		exported++
 	}
 	if err := rows.Err(); err != nil {
 		g.log.Error("Export audit logs error:", err)
 	}
-	c.Flush()
+	_ = c.Flush()
 	_ = out.Flush()
 	_ = rows.Close()
 	if err := g.d.LogAction(r, "audit_log_exported", f.exportDetails(exported)); err != nil {
@@ -343,14 +340,4 @@ func (f auditFilter) exportDetails(n int) string {
 		details += " (" + strings.Join(filters, ", ") + ")"
 	}
 	return details
-}
-
-// csvText makes a text safe to open in a spreadsheet: one that starts
-// with a character a spreadsheet reads as the start of a formula gets a
-// single quote in front.
-func csvText(s string) string {
-	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
-		return "'" + s
-	}
-	return s
 }

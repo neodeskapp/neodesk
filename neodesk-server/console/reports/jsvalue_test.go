@@ -59,24 +59,22 @@ func TestStringOfValues(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := clock{loc: berlin, zoneName: DefaultZoneName}
+	c := clock{loc: berlin}
 	for _, x := range []struct {
 		v    any
 		want string
 	}{
 		{nil, "null"}, {true, "true"}, {1e21, "1e+21"}, {-0.0, "0"}, {"x", "x"},
 		{[]any{1.0, nil, "a", []any{2.0, 3.0}}, "1,,a,2,3"}, {goapi.NewObject("a", 1.0), "[object Object]"},
-		{Date{T: time.Date(2026, 7, 4, 10, 0, 0, 0, time.UTC)}, "Sat Jul 04 2026 12:00:00 GMT+0200 (CEST)"},
-		{Date{T: time.Date(2026, 1, 4, 10, 0, 0, 0, time.UTC)}, "Sun Jan 04 2026 11:00:00 GMT+0100 (CET)"},
+		// a time is the ISO text of the JSON answers, in no zone of the
+		// process
+		{Date{T: time.Date(2026, 7, 4, 10, 0, 0, 0, time.UTC)}, "2026-07-04T10:00:00.000Z"},
+		{Date{T: time.Date(2026, 1, 4, 10, 0, 0, 5e8, berlin)}, "2026-01-04T09:00:00.500Z"},
 		{Buffer("hé"), "hé"}, {Buffer{0xff, 'a'}, "�a"},
 	} {
 		if got := c.String(x.v); got != x.want {
 			t.Errorf("String(%#v) = %q, want %q", x.v, got, x.want)
 		}
-	}
-	utc := clock{loc: time.UTC, zoneName: DefaultZoneName}
-	if got := utc.String(Date{T: time.Date(999, 12, 31, 23, 59, 59, 0, time.UTC)}); got != "Tue Dec 31 0999 23:59:59 GMT+0000 (Coordinated Universal Time)" {
-		t.Errorf("a date in UTC: %q", got)
 	}
 	for _, x := range []struct {
 		v    any
@@ -124,26 +122,6 @@ func TestDriverValues(t *testing.T) {
 	} {
 		if got := string(Stringify(fromDriver(c.dialect, c.typeName, c.in, local))); got != c.want {
 			t.Errorf("%s %s %#v: %s, want %s", c.dialect, c.typeName, c.in, got, c.want)
-		}
-	}
-}
-
-func TestDefaultZoneName(t *testing.T) {
-	berlin, err := time.LoadLocation("Europe/Berlin")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range []struct {
-		t    time.Time
-		want string
-	}{
-		{time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), "Coordinated Universal Time"},
-		{time.Date(2026, 1, 1, 0, 0, 0, 0, time.FixedZone("", 0)), "Coordinated Universal Time"},
-		{time.Date(2026, 1, 1, 0, 0, 0, 0, berlin), "CET"},
-		{time.Date(2026, 7, 1, 0, 0, 0, 0, berlin), "CEST"},
-	} {
-		if got := DefaultZoneName(c.t); got != c.want {
-			t.Errorf("%v: %q, want %q", c.t, got, c.want)
 		}
 	}
 }

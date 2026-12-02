@@ -8072,6 +8072,13 @@
       "title": "Waktu ditagih",
       "default_currency": "Mata uang paket baru",
       "default_currency_hint": "Mata uang awal untuk paket baru. Penetapan dan sesi sebuah paket ditagih dalam mata uangnya."
+    },
+    "pdf": {
+      "title": "Laporan kerja",
+      "created": "Dibuat",
+      "time_zone": "Zona waktu",
+      "amount": "Jumlah",
+      "empty": "Tidak ada laporan kerja."
     }
   },
   "remote_dashboard": {

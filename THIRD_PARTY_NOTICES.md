@@ -100,6 +100,25 @@ License v3. The generator only reads those packages; none of them ships.
 JavaScript's `Date.parse` does in Node.js. It follows the date parser of the
 V8 engine, copyright the V8 project authors, BSD 3-Clause License.
 
+The billing PDF (`neodesk-server/pdfdoc`) shapes and wraps its text with:
+
+- `github.com/go-text/typesetting`, copyright the go-text authors, BSD
+  3-Clause License (or the Unlicense). It brings in `golang.org/x/image`
+  (BSD 3-Clause License, copyright The Go Authors).
+
+It embeds these fonts, kept gzipped in `neodesk-server/pdfdoc/fonts/`, and
+writes the glyphs a document uses into the document:
+
+- Noto Sans, Noto Sans Arabic, Noto Sans Devanagari and Noto Sans Thai
+  (Regular), copyright 2022 The Noto Project Authors, SIL Open Font License
+  1.1. License text: `neodesk-server/pdfdoc/fonts/Noto-OFL.txt`.
+- Nanum Gothic (Regular), copyright 2010 NHN Corporation, SIL Open Font
+  License 1.1. License text:
+  `neodesk-server/pdfdoc/fonts/NanumGothic-OFL.txt`.
+- Droid Sans Fallback (DroidSansFallbackFull), copyright 2006 to 2010
+  Google Corp., Apache License 2.0. License text:
+  `neodesk-server/pdfdoc/fonts/DroidSansFallback-Apache-2.0.txt`.
+
 ## Web console code
 
 The Svelte console in `web-ui/` bundles these npm packages into the code the

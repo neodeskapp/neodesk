@@ -8120,6 +8120,13 @@
       "title": "Timp facturat",
       "default_currency": "Moneda pachetelor noi",
       "default_currency_hint": "Moneda cu care pornește un pachet nou. Atribuirile și sesiunile unui pachet se facturează în moneda lui."
+    },
+    "pdf": {
+      "title": "Rapoarte de lucru",
+      "created": "Creat la",
+      "time_zone": "Fus orar",
+      "amount": "Sumă",
+      "empty": "Nu există rapoarte de lucru."
     }
   },
   "remote_dashboard": {

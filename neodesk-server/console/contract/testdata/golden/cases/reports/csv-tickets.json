@@ -52,7 +52,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"neodesk_tickets_2026-11-19.csv\"",
+    "content-disposition": "attachment; filename=\"tickets-report-2026-12-02.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -77,9 +77,9 @@
    "body": {
     "kind": "bytes",
     "type": "text/csv",
-    "length": 15,
-    "sha256": "f8dc0a0e84d3dd0693723708c310dffbef99c9b01f2d9f59cef0a8d2153a2a03",
-    "head": "total_tickets\n9"
+    "length": 21,
+    "sha256": "76a77b41d5dc84914eb0ce60c56f8e53d880365fbabb0464986ee3a2601265a3",
+    "head": "﻿total_tickets\r\n9\r\n"
    }
   }
  ]

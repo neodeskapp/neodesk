@@ -8066,6 +8066,13 @@
       "title": "Gefactureerde tijd",
       "default_currency": "Valuta van nieuwe pakketten",
       "default_currency_hint": "De valuta waarmee een nieuw pakket begint. Toewijzingen en sessies van een pakket worden in de valuta van het pakket gefactureerd."
+    },
+    "pdf": {
+      "title": "Werkrapporten",
+      "created": "Gemaakt",
+      "time_zone": "Tijdzone",
+      "amount": "Bedrag",
+      "empty": "Geen werkrapporten."
     }
   },
   "remote_dashboard": {

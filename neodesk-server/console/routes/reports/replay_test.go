@@ -24,7 +24,10 @@ import (
 var (
 	isoNow    = regexp.MustCompile(`20[2-9][0-9]-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z`)
 	sqliteNow = regexp.MustCompile(`20[2-9][0-9]-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}`)
-	exportDay = regexp.MustCompile(`_(20[2-9][0-9]-[0-9]{2}-[0-9]{2})\.csv"$`)
+	exportDay = regexp.MustCompile(`-(20[2-9][0-9]-[0-9]{2}-[0-9]{2})\.csv"$`)
+	// nodeExport is the file name Node gave a report's CSV:
+	// neodesk_<type>_<day>.csv.
+	nodeExport = regexp.MustCompile(`filename="neodesk_([a-z0-9_-]*)_(20[2-9][0-9]-[0-9]{2}-[0-9]{2})\.csv"$`)
 )
 
 func normalize(s string) string {
@@ -45,6 +48,9 @@ func checkAnswers(used map[string]int) replay.Check {
 				used[f.bug]++
 				answer = rewritten
 			}
+		}
+		if step.Path == "/api/reports/generate/csv" && step.Status == 200 && answer != "" {
+			answer = asExportFile(answer)
 		}
 		return checkAnswer(t, step, answer, got)
 	}
@@ -69,6 +75,13 @@ func checkAnswer(t *testing.T, step replay.Step, answer string, got replay.Answe
 			}
 		}
 		have := got.Header.Get(name)
+		if name == "content-disposition" {
+			// formats: <type>-report-<day>.csv
+			want = nodeExport.ReplaceAllStringFunc(want, func(name string) string {
+				m := nodeExport.FindStringSubmatch(name)
+				return `filename="` + strings.ReplaceAll(m[1], "_", "-") + "-report-" + m[2] + `.csv"`
+			})
+		}
 		if name == "content-disposition" && have != "" {
 			if m := exportDay.FindStringSubmatch(have); m != nil {
 				today := time.Now().UTC()
@@ -76,13 +89,36 @@ func checkAnswer(t *testing.T, step replay.Step, answer string, got replay.Answe
 					t.Errorf("%s: the export is named after %s, today is %s", label, m[1], today.Format("2006-01-02"))
 				}
 			}
-			want, have = exportDay.ReplaceAllString(want, `_<day>.csv"`), exportDay.ReplaceAllString(have, `_<day>.csv"`)
+			want, have = exportDay.ReplaceAllString(want, `-<day>.csv"`), exportDay.ReplaceAllString(have, `-<day>.csv"`)
 		}
 		if want != have {
 			t.Errorf("%s: header %s\n   node: %q\n     go: %q", label, name, want, have)
 		}
 	}
 	return true
+}
+
+// asExportFile is a CSV as Node's toCsv wrote it ("\n" between lines)
+// in the shape of an export file (formats standard, package exportfile):
+// a byte order mark first and "\r\n" after every line. Line breaks in
+// quoted values stay as they are.
+func asExportFile(csv string) string {
+	var out strings.Builder
+	out.WriteString("\xef\xbb\xbf")
+	quoted := false
+	for i := 0; i < len(csv); i++ {
+		switch c := csv[i]; {
+		case c == '"':
+			quoted = !quoted
+			out.WriteByte(c)
+		case c == '\n' && !quoted:
+			out.WriteString("\r\n")
+		default:
+			out.WriteByte(c)
+		}
+	}
+	out.WriteString("\r\n")
+	return out.String()
 }
 
 // reportFixes are the steps of testdata/node_*.json that the bug fixes
@@ -226,7 +262,7 @@ func yearFixes(dialect string) map[string]replay.Fix {
 				fix = replay.Fix{Status: 200, Lacks: []string{"name", "Chrome"}}
 			} else {
 				header, _, _ := strings.Cut(step.Answer, "\n")
-				fix = replay.Fix{Status: 200, Answer: header + "\n0,0,0,0"}
+				fix = replay.Fix{Status: 200, Answer: asExportFile(header + "\n0,0,0,0")}
 			}
 		default:
 			continue
@@ -314,7 +350,7 @@ func csvFixes(dialect string) map[string]replay.Fix {
 		}
 		header, _, _ := strings.Cut(step.Answer, "\n")
 		steps[replay.FixKey(step)] = replay.Fix{
-			Dialect: dialect, Status: 200, Has: []string{header + "\n"}, Lacks: []string{"[object Object]", " GMT"},
+			Dialect: dialect, Status: 200, Has: []string{header + "\r\n"}, Lacks: []string{"[object Object]", " GMT"},
 			Headers: map[string]string{"Content-Type": "text/csv; charset=utf-8"},
 		}
 	}

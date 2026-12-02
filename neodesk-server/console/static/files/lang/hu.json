@@ -8072,6 +8072,13 @@
       "title": "Számlázott idő",
       "default_currency": "Új csomagok pénzneme",
       "default_currency_hint": "A pénznem, amellyel egy új csomag indul. A csomag hozzárendeléseit és munkameneteit a csomag pénznemében számlázzuk."
+    },
+    "pdf": {
+      "title": "Munkajelentések",
+      "created": "Létrehozva",
+      "time_zone": "Időzóna",
+      "amount": "Összeg",
+      "empty": "Nincsenek munkajelentések."
     }
   },
   "remote_dashboard": {

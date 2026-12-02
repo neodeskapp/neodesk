@@ -161,10 +161,9 @@ func bufferText(b Buffer) string {
 	return out.String()
 }
 
-// clock knows the time zone of the process, which String(date) uses.
+// clock knows the zone in which a PostgreSQL time without a zone is read.
 type clock struct {
-	loc      *time.Location
-	zoneName func(time.Time) string
+	loc *time.Location
 }
 
 // String is String(v).
@@ -189,7 +188,8 @@ func (c clock) String(v any) string {
 	case *goapi.Object:
 		return "[object Object]"
 	case Date:
-		return jsDateString(t.T.In(c.loc), c.zoneName)
+		// the ISO text of the JSON answers, never Date.toString's
+		return store.ISOTime(t.T)
 	case Buffer:
 		return bufferText(t)
 	}
@@ -216,31 +216,6 @@ func (c clock) Number(v any) float64 {
 		return float64(t.T.UnixMilli())
 	}
 	return jsbind.ParseNumber(c.String(v))
-}
-
-// jsDateString is Date.prototype.toString: "Tue Nov 10 2026 01:05:51
-// GMT+0100 (Central European Standard Time)". The name in brackets comes
-// from zoneName.
-func jsDateString(t time.Time, zoneName func(time.Time) string) string {
-	year := t.Year()
-	yearText := fmt.Sprintf("%04d", year)
-	if year < 0 {
-		yearText = fmt.Sprintf("-%06d", -year)
-	}
-	return t.Format("Mon Jan 02 ") + yearText + t.Format(" 15:04:05 GMT-0700") + " (" + zoneName(t) + ")"
-}
-
-// DefaultZoneName names the zone of t the way JavaScript does in a date,
-// as far as this program knows the names: UTC is "Coordinated Universal
-// Time", every other zone gets its abbreviation ("CET"), where
-// JavaScript prints a long name from its own data ("Central European
-// Standard Time").
-func DefaultZoneName(t time.Time) string {
-	name, offset := t.Zone()
-	if offset == 0 && (name == "UTC" || name == "") {
-		return "Coordinated Universal Time"
-	}
-	return name
 }
 
 // tally counts names, each name as its own key: constructor, __proto__

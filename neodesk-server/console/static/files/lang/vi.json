@@ -8072,6 +8072,13 @@
       "title": "Thời gian tính phí",
       "default_currency": "Tiền tệ cho gói mới",
       "default_currency_hint": "Tiền tệ mà gói mới bắt đầu. Lượt gán và phiên của một gói được tính tiền bằng tiền tệ của gói đó."
+    },
+    "pdf": {
+      "title": "Báo cáo công việc",
+      "created": "Ngày tạo",
+      "time_zone": "Múi giờ",
+      "amount": "Số tiền",
+      "empty": "Không có báo cáo công việc."
     }
   },
   "remote_dashboard": {

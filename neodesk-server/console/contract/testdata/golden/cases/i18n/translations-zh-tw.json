@@ -2401,6 +2401,13 @@
         "unit_minutes": "分鐘",
         "updated": "已更新套件"
        },
+       "pdf": {
+        "amount": "金額",
+        "created": "建立時間",
+        "empty": "沒有工作報告。",
+        "time_zone": "時區",
+        "title": "工作報告"
+       },
        "preview": {
         "company": "公司",
         "devices": "裝置",
@@ -14019,6 +14026,13 @@
         "unit_hours": "小時",
         "unit_minutes": "分鐘",
         "updated": "已更新套件"
+       },
+       "pdf": {
+        "amount": "金額",
+        "created": "建立時間",
+        "empty": "沒有工作報告。",
+        "time_zone": "時區",
+        "title": "工作報告"
        },
        "preview": {
         "company": "公司",

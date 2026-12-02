@@ -32,10 +32,16 @@ func parseBody(text string) (middleware.JSONObject, bool) {
 	return got, rec.Code == http.StatusOK
 }
 
-// csvFields splits CSV text as toCsv writes it back into lines of fields:
-// a field in quotes holds doubled quotes, commas and "\n"; lines end at a
-// "\n" outside quotes.
+// csvFields splits CSV text as ToCSV (or Node's toCsv) writes it back
+// into lines of fields: a byte order mark first is skipped, a field in
+// quotes holds doubled quotes, commas and line breaks; lines end at a
+// "\r\n" or "\n" outside quotes, and a line end after the last line
+// ends no line.
 func csvFields(text string) ([][]string, bool) {
+	text = strings.TrimPrefix(text, "\xef\xbb\xbf")
+	if t, ok := strings.CutSuffix(text, "\r\n"); ok {
+		text = t
+	}
 	lines := [][]string{{}}
 	var field strings.Builder
 	quoted, inQuotes := false, false
@@ -53,6 +59,8 @@ func csvFields(text string) ([][]string, bool) {
 			inQuotes, quoted = true, true
 		case c == '"':
 			return nil, false
+		case c == '\r' && i+1 < len(text) && text[i+1] == '\n':
+			// the line end of ToCSV
 		case c == ',' || c == '\n':
 			lines[len(lines)-1] = append(lines[len(lines)-1], field.String())
 			field.Reset()

@@ -8066,6 +8066,13 @@
       "title": "Tempo faturado",
       "default_currency": "Moeda de pacotes novos",
       "default_currency_hint": "A moeda com que um pacote novo começa. As atribuições e sessões de um pacote são faturadas na moeda dele."
+    },
+    "pdf": {
+      "title": "Relatórios de trabalho",
+      "created": "Criado em",
+      "time_zone": "Fuso horário",
+      "amount": "Valor",
+      "empty": "Não há relatórios de trabalho."
     }
   },
   "remote_dashboard": {

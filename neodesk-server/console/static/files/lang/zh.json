@@ -8066,6 +8066,13 @@
       "title": "计费时长",
       "default_currency": "新套餐的货币",
       "default_currency_hint": "新套餐默认的货币。套餐的分配和会话都按该套餐的货币计费。"
+    },
+    "pdf": {
+      "title": "工作报告",
+      "created": "创建时间",
+      "time_zone": "时区",
+      "amount": "金额",
+      "empty": "没有工作报告。"
     }
   },
   "remote_dashboard": {

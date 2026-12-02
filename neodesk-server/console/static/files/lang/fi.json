@@ -8072,6 +8072,13 @@
       "title": "Laskutettu aika",
       "default_currency": "Uusien pakettien valuutta",
       "default_currency_hint": "Valuutta, jolla uusi paketti alkaa. Paketin määritykset ja istunnot laskutetaan sen valuutassa."
+    },
+    "pdf": {
+      "title": "Työraportit",
+      "created": "Luotu",
+      "time_zone": "Aikavyöhyke",
+      "amount": "Summa",
+      "empty": "Ei työraportteja."
     }
   },
   "remote_dashboard": {
