@@ -670,6 +670,14 @@
       },
       {
        "count": 0,
+       "name": "shared_address_book_members"
+      },
+      {
+       "count": 0,
+       "name": "shared_address_books"
+      },
+      {
+       "count": 0,
        "name": "site_enrollment_tokens"
       },
       {

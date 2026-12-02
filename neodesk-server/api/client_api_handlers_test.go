@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
@@ -232,7 +233,7 @@ func withClientUser(r *http.Request, username, role string) *http.Request {
 	return r.WithContext(ctx)
 }
 
-func TestHandleClientAddressBookPersonalEmptyProbeReturns404(t *testing.T) {
+func TestHandleClientAddressBookPersonalEmptyProbeReturnsTheOwnBookGUID(t *testing.T) {
 	database := testSetupDB(t)
 	defer database.Close()
 
@@ -243,12 +244,13 @@ func TestHandleClientAddressBookPersonalEmptyProbeReturns404(t *testing.T) {
 
 	srv.handleClientAddressBookPersonal(rec, req)
 
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404; body = %s", rec.Code, rec.Body.String())
+	var got struct{ GUID string }
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.GUID != addressbooks.PersonalGUID("alice") {
+		t.Fatalf("status = %d, body = %s; want 200 with the own book's GUID", rec.Code, rec.Body.String())
 	}
 }
 
-func TestHandleClientAddressBookPersonalEmptyJSONProbeReturns404(t *testing.T) {
+func TestHandleClientAddressBookPersonalEmptyJSONProbeReturnsTheOwnBookGUID(t *testing.T) {
 	database := testSetupDB(t)
 	defer database.Close()
 
@@ -259,8 +261,9 @@ func TestHandleClientAddressBookPersonalEmptyJSONProbeReturns404(t *testing.T) {
 
 	srv.handleClientAddressBookPersonal(rec, req)
 
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404; body = %s", rec.Code, rec.Body.String())
+	var got struct{ GUID string }
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.GUID != addressbooks.PersonalGUID("alice") {
+		t.Fatalf("status = %d, body = %s; want 200 with the own book's GUID", rec.Code, rec.Body.String())
 	}
 }
 
