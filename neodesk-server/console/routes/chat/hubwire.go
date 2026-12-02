@@ -187,6 +187,7 @@ func (c *client) persistV2(store func(func(context.Context)), conversation jsjso
 	}
 	insert := APIInsert(c.relay.opts.API)
 	store(func(ctx context.Context) {
+		defer hub.ownPost()()
 		msg, err := hub.opts.Store.Post(ctx, chatstore.Message{ConversationID: conv, From: from, Text: msgText}, insert)
 		if err != nil {
 			logging.Logf("console", "WARN: [Chat] Failed to persist chat message: %v", err)
@@ -221,12 +222,18 @@ func (h *Hub) WatchEvents(ctx context.Context, events func(ctx context.Context, 
 		if id <= 0 {
 			continue
 		}
-		// The relay's own message finishes storing its details first
+		// The relay's own message finishes storing its details first: the
+		// event can come before the API server's answer to the relay, which
+		// a busy server sends late, so it waits for the relay's messages
+		// being stored too
 		go func() {
 			select {
 			case <-ctx.Done():
 				return
 			case <-time.After(750 * time.Millisecond):
+			}
+			if !h.ownPostsDone(ctx, ownPostWait) {
+				return
 			}
 			if h.seenRecently(id) {
 				return
@@ -241,6 +248,31 @@ func (h *Hub) WatchEvents(ctx context.Context, events func(ctx context.Context, 
 			h.Published(ctx, msg)
 		}()
 	}
+}
+
+// ownPostWait is how long the event of a message waits for the hub's own
+// messages being stored; then it is handed on.
+const ownPostWait = 30 * time.Second
+
+// ownPost notes a message the hub stores through the API server until the
+// function it returns is called, after the message was remembered.
+func (h *Hub) ownPost() func() {
+	h.storing.Add(1)
+	return func() { h.storing.Add(-1) }
+}
+
+// ownPostsDone waits until the hub stores none of its own messages, at
+// most wait; false when ctx ended.
+func (h *Hub) ownPostsDone(ctx context.Context, wait time.Duration) bool {
+	deadline := time.Now().Add(wait)
+	for h.storing.Load() > 0 && time.Now().Before(deadline) {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+	return true
 }
 
 // remember notes a message the hub handed on, so the event of its

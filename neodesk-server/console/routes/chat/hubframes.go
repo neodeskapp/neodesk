@@ -126,6 +126,7 @@ func (h *Hub) handle(ctx context.Context, m *member, f map[string]json.RawMessag
 // send stores and hands on a message. A console user's message to a
 // device goes through the API server, so an agent on CDAP gets it too.
 func (h *Hub) send(ctx context.Context, m *member, f map[string]json.RawMessage) {
+	defer h.ownPost()()
 	conv := conversationOf(m, f)
 	if !h.mayRead(ctx, m, conv) {
 		fail(m, "no_access", f)
