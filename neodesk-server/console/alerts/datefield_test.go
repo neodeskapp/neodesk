@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // dateWorld is a database the server set up first (org_devices exists),
@@ -437,6 +438,41 @@ func TestDateFieldAlertRowsGoWithTheirRuleAndField(t *testing.T) {
 		}
 		if n := rows("1=1"); n != 0 {
 			t.Fatalf("%d rows of a deleted field", n)
+		}
+	})
+}
+
+// Without a zone of its own the engine counts days in the server's time
+// zone: a date 0 days ahead is reached at 11:00 UTC on the day before,
+// which is already that day in Auckland.
+func TestDateFieldRuleCountsDaysInTheServerZone(t *testing.T) {
+	auckland, err := time.LoadLocation("Pacific/Auckland")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(auckland))
+	eachDateWorld(t, func(t *testing.T, w *dateWorld) {
+		// The engine as the console makes it, with no zone of its own
+		w.engine = New(Options{
+			DB: w.db, Mail: w.mailer, Logger: &logLines{}, DeviceFields: w.fields,
+			Devices: func(context.Context) ([]*goapi.Object, error) { return w.devices, nil },
+		})
+		until := w.field(devicefields.Input{Key: ptrTo("licence_end"), Label: ptrTo("Licence end"), Type: ptrTo("date")})
+		w.device("A")
+		w.set(until, "A", "2026-03-15")
+		w.rule("licence_end", 0, nil)
+		check := func(at time.Time) int {
+			n, err := w.engine.CheckDateFieldsAt(context.Background(), at, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			return n
+		}
+		if n := check(time.Date(2026, 3, 14, 10, 30, 0, 0, time.UTC)); n != 0 {
+			t.Fatalf("at 23:30 on 14 March in Auckland: %d alerts", n)
+		}
+		if n := check(time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC)); n != 1 {
+			t.Fatalf("at 00:30 on 15 March in Auckland: %d alerts, want 1", n)
 		}
 	})
 }

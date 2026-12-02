@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/webui"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // group is the ticket routes alone: the body parser, the session and the
@@ -286,9 +287,7 @@ func TestSLADueIsCountedOnTheLocalClock(t *testing.T) {
 	if err != nil {
 		t.Skip("no time zone data")
 	}
-	old := time.Local
-	time.Local = berlin
-	defer func() { time.Local = old }()
+	t.Cleanup(serverzone.Swap(berlin))
 
 	h := &handlers{}
 	for _, tt := range []struct {
@@ -325,7 +324,7 @@ func TestANewTicketGetsItsDueTime(t *testing.T) {
 		}
 		_ = json.Unmarshal(g.do("admin", "GET", "/api/tickets/1", "").Body.Bytes(), &detail)
 		want := store.ISOTime(now.Add(8 * time.Hour))
-		if time.Local != time.UTC && time.Local.String() != "UTC" {
+		if serverzone.Name() != "UTC" {
 			want = g.h.slaDue("high")
 		}
 		if detail.SLA != want {

@@ -76,7 +76,8 @@ func TestNormalisePeerFields(t *testing.T) {
 		{"recent mesh agent", `{"last_online":"` + recent + `","device_type":"mesh_agent","mesh_connected":true,"mesh_node_id":"n1"}`,
 			map[string]string{"no_signal": "false", "mesh_connected": "true", "mesh_node_id": `"n1"`}},
 		{"last online in milliseconds", `{"last_online":` + itoa(int(fixedNow.Add(-time.Minute).UnixMilli())) + `}`, map[string]string{"no_signal": "true"}},
-		{"last online without a zone", `{"last_online":"` + fixedNow.Add(-time.Minute).In(time.Local).Format("2006-01-02 15:04:05") + `"}`, map[string]string{"no_signal": "true"}},
+		// A time without a zone is UTC, as the database writes it
+		{"last online without a zone", `{"last_online":"` + fixedNow.Add(-time.Minute).UTC().Format("2006-01-02 15:04:05") + `"}`, map[string]string{"no_signal": "true"}},
 		{"last online that is no date", `{"last_online":"yesterday"}`, map[string]string{"no_signal": "false", "last_online": `"yesterday"`}},
 		{"device type is trimmed and lowered", `{"device_type":"  NeoDesk "}`, map[string]string{"device_type": `"neodesk"`}},
 		{"tags as a list", `{"tags":["a",1]}`, map[string]string{"tags": `["a",1]`}},
@@ -167,8 +168,9 @@ func TestJSDate(t *testing.T) {
 		}
 		return float64(parsed.UnixMilli())
 	}
+	// Text without a zone is UTC, whatever the zone of the process
 	local := func(s string) float64 {
-		parsed, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local)
+		parsed, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.UTC)
 		if err != nil {
 			t.Fatal(err)
 		}

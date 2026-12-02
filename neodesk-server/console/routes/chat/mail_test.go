@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 type sentMails struct{ list []mail.Email }
@@ -41,9 +42,7 @@ func texts(t *testing.T) *i18n.Bundle {
 // once per wait. 0 minutes sends nothing.
 func TestWaitMail(t *testing.T) {
 	// Times are in the server's zone when the account has none
-	old := time.Local
-	time.Local = time.UTC
-	defer func() { time.Local = old }()
+	t.Cleanup(serverzone.Swap(time.UTC))
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
 		if err := chatstore.Ensure(ctx, db); err != nil {
@@ -142,9 +141,7 @@ func TestWaitMail(t *testing.T) {
 // English.
 func TestWaitMailSpeaksTheRecipientsLanguage(t *testing.T) {
 	// Times are in the server's zone when the account has none
-	old := time.Local
-	time.Local = time.UTC
-	defer func() { time.Local = old }()
+	t.Cleanup(serverzone.Swap(time.UTC))
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		ctx := context.Background()
 		if err := chatstore.Ensure(ctx, db); err != nil {

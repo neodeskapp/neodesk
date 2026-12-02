@@ -357,7 +357,7 @@ func (h *handlers) sessionHistory(w http.ResponseWriter, r *http.Request) {
 // timestamp is toTimestamp of the route file for a time as text:
 // Date.parse of it, 0 when it cannot be read.
 func timestamp(s string) float64 {
-	if ms, ok := jsreq.ParseDate(s, time.Local); ok {
+	if ms, ok := jsreq.ParseDate(s, time.UTC); ok {
 		return float64(ms)
 	}
 	return 0

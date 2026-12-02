@@ -110,7 +110,7 @@ func (h *handlers) verifyProof(r *http.Request, deviceID string, publicKey any) 
 	if !deviceIDPattern(deviceID) {
 		return "invalid_device_id"
 	}
-	signedAt, ok := jsreq.ParseDate(timestamp, time.Local)
+	signedAt, ok := jsreq.ParseDate(timestamp, time.UTC)
 	if !ok {
 		return "invalid_timestamp"
 	}

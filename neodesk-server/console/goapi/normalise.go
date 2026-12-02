@@ -165,9 +165,9 @@ func seenRecently(lastOnline any, now time.Time) bool {
 	return float64(now.UnixMilli())-ms < float64(noSignalWindow.Milliseconds())
 }
 
-// zonedLayouts carry their own offset; localLayouts are read in the
-// server's time zone; dateLayouts are UTC. This is how JavaScript's Date
-// reads the same texts.
+// zonedLayouts carry their own offset; localLayouts and dateLayouts are
+// read in UTC, the zone stored times are in, whatever the zone of the
+// process.
 var (
 	zonedLayouts = []string{
 		"2006-01-02T15:04:05.999999999Z07:00",
@@ -203,7 +203,7 @@ func jsDate(v any) (float64, bool) {
 			}
 		}
 		for _, layout := range localLayouts {
-			if parsed, err := time.ParseInLocation(layout, s, time.Local); err == nil {
+			if parsed, err := time.ParseInLocation(layout, s, time.UTC); err == nil {
 				return float64(parsed.UnixMilli()), true
 			}
 		}

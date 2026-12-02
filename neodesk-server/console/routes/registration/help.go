@@ -238,7 +238,7 @@ func (h *handlers) helpRequests(w http.ResponseWriter, r *http.Request) {
 	now := float64(h.now().UnixMilli())
 	var items []*helpItem
 	for _, entry := range list {
-		item, err := normalizeHelpRequest(entry, now, time.Local)
+		item, err := normalizeHelpRequest(entry, now, time.UTC)
 		if err != nil {
 			h.serverError(w, r, "[help] List help requests error:", err)
 			return
@@ -293,7 +293,7 @@ func (h *handlers) helpActor(ctx context.Context, action, id string, createdMs f
 	name := ""
 	entry, err := latestAuditEntry(ctx, h.d.Store, action, helpAuditDetails(action, id))
 	if err == nil && entry != nil {
-		at := auditTimeMs(entry, time.Local)
+		at := auditTimeMs(entry, time.UTC)
 		if !(at < createdMs-60000) {
 			name = entry.username
 		}

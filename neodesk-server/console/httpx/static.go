@@ -665,11 +665,7 @@ func parseHTTPDate(value string) (int64, bool) {
 		return 0, false
 	}
 	for _, layout := range dateLayouts {
-		loc := time.Local
-		if layout == "2006-01-02" {
-			loc = time.UTC
-		}
-		t, err := time.ParseInLocation(layout, s, loc)
+		t, err := time.ParseInLocation(layout, s, time.UTC)
 		if err != nil {
 			continue
 		}

@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // A schedule with a time of day runs at that time in the server's time
@@ -95,13 +97,16 @@ func TestDailyAtATimeOfDay(t *testing.T) {
 }
 
 func TestTimeOfDayIsTheServersZone(t *testing.T) {
-	berlin := time.FixedZone("CET", 3600)
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
 	s, _, clk := newClockedService(t, berlin)
 	setClock(clk, at(t, time.UTC, "2026-11-10 10:00"))
 	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"02:00"}`)
 	wantNext(t, s, at(t, time.UTC, "2026-11-11 01:00"))
-	if got := s.TimeZone(); got != "CET" {
-		t.Errorf("time zone %q, want CET", got)
+	if got := s.TimeZone(); got != "Europe/Berlin" {
+		t.Errorf("time zone %q, want Europe/Berlin", got)
 	}
 }
 
@@ -174,5 +179,24 @@ func TestTimeOfDayValues(t *testing.T) {
 	}
 	if got := ConfigJSON(Config{IntervalHours: 24, RetentionCount: 7, DestinationType: "local", TimeOfDay: "02:00"}); !strings.Contains(got, `"timeOfDay":"02:00"`) {
 		t.Errorf("time of day missing: %s", got)
+	}
+}
+
+// Without a zone of its own the schedule reads its time of day in the
+// server's time zone: 00:30 in Auckland is 11:30 UTC the day before, and
+// the settings page names the zone.
+func TestTimeOfDayFollowsTheServerZone(t *testing.T) {
+	auckland, err := time.LoadLocation("Pacific/Auckland")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(auckland))
+	// The service as the console makes it, with no zone of its own
+	s, _, clk, _ := newTestService(t)
+	setClock(clk, at(t, time.UTC, "2026-03-14 10:00"))
+	mustSave(t, s, `{"enabled":true,"intervalHours":24,"timeOfDay":"00:30"}`)
+	wantNext(t, s, at(t, time.UTC, "2026-03-14 11:30"))
+	if got := s.TimeZone(); got != "Pacific/Auckland" {
+		t.Errorf("time zone %q, want Pacific/Auckland", got)
 	}
 }

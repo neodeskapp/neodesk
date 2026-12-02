@@ -15,6 +15,8 @@ import (
 
 	"golang.org/x/text/collate"
 	"golang.org/x/text/language"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // copyFile is fs.copyFile: the bytes and the mode.
@@ -227,10 +229,10 @@ func modeBits(m os.FileMode) uint32 {
 	return bits
 }
 
-// dosDateTime is adm-zip's fromDate2DOS: local time, two-second steps,
-// zero before 1980.
+// dosDateTime is adm-zip's fromDate2DOS: the clock reading in the
+// server's time zone, two-second steps, zero before 1980.
 func dosDateTime(t time.Time) (date, clock uint16) {
-	t = t.Local()
+	t = t.In(serverzone.Location())
 	if t.Year() <= 1979 {
 		return 0, 0
 	}

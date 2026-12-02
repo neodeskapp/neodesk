@@ -30,6 +30,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The switches in server_config, "true" or "false"; a missing one is on.
@@ -235,7 +236,7 @@ func buildNotice(t brandmail.Translate, lang string, zone *time.Location, userna
 
 // PreviewMails are the notices with made-up facts, for the mail previews.
 func PreviewMails(t brandmail.Translate, lang, username, base string, at time.Time) []brandmail.Mail {
-	host, zone := brandmail.HostOf(base), time.Local
+	host, zone := brandmail.HostOf(base), serverzone.Location()
 	return []brandmail.Mail{
 		buildNotice(t, lang, zone, username, host, base, signInNotice(SignIn{At: at, IP: "203.0.113.24", Browser: "Firefox on Windows"})),
 		buildNotice(t, lang, zone, username, host, base, passwordNotice(PasswordBySelf, at)),

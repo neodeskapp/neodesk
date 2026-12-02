@@ -22,7 +22,9 @@ type handlers struct {
 	sessions *session.Manager
 	getenv   func(string) string
 	now      func() time.Time
-	local    *time.Location
+	// local is the zone of times written without one: UTC, the zone the
+	// database keeps them in.
+	local *time.Location
 }
 
 // Register adds the group's routes.
@@ -36,7 +38,7 @@ func Register(d *kit.Deps) {
 		sessions: d.Sessions,
 		getenv:   getenv,
 		now:      time.Now,
-		local:    time.Local,
+		local:    time.UTC,
 	}
 	r := d.Router
 	view := d.RequirePermission("audit.view")

@@ -27,9 +27,9 @@ type Options struct {
 	DB *store.DB
 	// Now is the clock for generated_at. Default time.Now.
 	Now func() time.Time
-	// Location is the time zone of the process (TZ), in which a
-	// PostgreSQL time is written where a report counts values by their
-	// text. Default time.Local.
+	// Location is the zone in which a PostgreSQL time without a zone is
+	// read and a time is written where a report counts values by their
+	// text. Default UTC, the zone the database keeps its times in.
 	Location *time.Location
 	// ZoneName names the zone of such a time, as JavaScript does in
 	// Date.toString ("Coordinated Universal Time"). Default
@@ -68,7 +68,7 @@ func New(opts Options) *Engine {
 		opts.Now = time.Now
 	}
 	if opts.Location == nil {
-		opts.Location = time.Local
+		opts.Location = time.UTC
 	}
 	if opts.ZoneName == nil {
 		opts.ZoneName = DefaultZoneName

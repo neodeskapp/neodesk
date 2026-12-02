@@ -264,8 +264,7 @@ func (t *tally) addN(name string, n float64) {
 // fromDriver turns a value the Go driver read into the value the old
 // console's driver gave for the same column: better-sqlite3 on SQLite,
 // node-postgres on PostgreSQL. typeName is the column's type as the
-// driver names it; local is the zone of the process, which node-postgres
-// read times without a zone in.
+// driver names it; local is the zone times without a zone are read in.
 func fromDriver(dialect store.Dialect, typeName string, v any, local *time.Location) any {
 	typeName = strings.ToUpper(typeName)
 	if dialect == store.SQLite {

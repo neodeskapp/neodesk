@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -17,6 +18,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/accountmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The schedule routes, below /api/reports. Every one needs a session with
@@ -87,14 +89,18 @@ type scheduleAnswer struct {
 	Formats   []string `json:"formats"`
 }
 
-// timeZone names the server's time zone: its name when one is set
-// (Europe/Berlin), else the abbreviation in force now (UTC, CET).
+// timeZone names the server's time zone: "UTC", "Europe/Berlin".
 func (h *handlers) timeZone() string {
-	if name := h.loc.String(); name != "" && name != "Local" {
-		return name
+	return h.location().String()
+}
+
+// location is the zone a schedule's time of day and its periods are read
+// in: loc where a test sets one, else the server's time zone.
+func (h *handlers) location() *time.Location {
+	if h.loc != nil {
+		return h.loc
 	}
-	abbr, _ := h.now().In(h.loc).Zone()
-	return abbr
+	return serverzone.Location()
 }
 
 // nextOf is when the schedule runs next: a slot that is due now, else the
@@ -109,9 +115,9 @@ func (h *handlers) nextOf(ctx context.Context, id int64, s *Schedule) (nextRun, 
 		return next, err
 	}
 	since, _ := store.ParseTime(s.ChangedAt)
-	slot, due := s.timing().Due(h.now(), since, last, h.loc)
+	slot, due := s.timing().Due(h.now(), since, last, h.location())
 	if !due {
-		slot = s.timing().NextSlot(h.now(), h.loc)
+		slot = s.timing().NextSlot(h.now(), h.location())
 	}
 	at := store.ISOTime(slot)
 	next.At = &at
@@ -392,7 +398,7 @@ func (h *handlers) sendSchedule(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, http.StatusBadRequest, err.Error())
 		return
 	}
-	from, to := s.timing().Period(now, h.loc)
+	from, to := s.timing().Period(now, h.location())
 	kit.JSON(w, r, http.StatusOK, sentNow{OK: true, Sent: sent, From: store.ISOTime(from), To: store.ISOTime(to)})
 }
 

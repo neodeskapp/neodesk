@@ -27,12 +27,12 @@ type Service struct {
 // New returns a Service on the console's database and the API server's
 // client.
 func New(db *store.DB, api *goapi.Client) *Service {
-	return &Service{db: db, api: api, now: time.Now, loc: time.Local}
+	return &Service{db: db, api: api, now: time.Now, loc: time.UTC}
 }
 
 // WithClock returns a copy of the Service that reads the time from now and
-// takes a time written without a zone as a time in loc, as the old
-// console's process did with its own zone. For tests.
+// takes a time written without a zone as a time in loc (UTC outside
+// tests). For tests.
 func (s *Service) WithClock(now func() time.Time, loc *time.Location) *Service {
 	c := *s
 	c.now, c.loc = now, loc

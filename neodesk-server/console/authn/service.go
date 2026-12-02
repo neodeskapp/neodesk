@@ -262,8 +262,8 @@ type Service struct {
 	// windows says the process runs on Windows, which adds places to look
 	// for .admin_credentials.
 	windows bool
-	// zone is the time zone of the process, which one answer depends on
-	// (enrollmentExpiry).
+	// zone is the zone of a stored time written without one
+	// (enrollmentExpiry): UTC, the zone the database keeps times in.
 	zone *time.Location
 
 	mu sync.Mutex
@@ -296,7 +296,7 @@ func New(opts Options) (*Service, error) {
 		recoveryCost:   auth.RecoveryCodeCost,
 		dummy:          dummyHash,
 		windows:        runtime.GOOS == "windows",
-		zone:           time.Local,
+		zone:           time.UTC,
 		kv:             opts.KV,
 	}
 	if s.kv == nil {

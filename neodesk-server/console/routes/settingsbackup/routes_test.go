@@ -24,6 +24,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/settingsbackup"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 type world struct {
@@ -503,7 +504,7 @@ func contains(list []string, s string) bool {
 func TestSchedule(t *testing.T) {
 	w := newWorld(t, nil, nil)
 	admin := w.As("admin")
-	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; got != `{"success":true,"data":{"schedule":{"enabled":false,"intervalHours":24,"retentionCount":7,"destinationType":"local","destinationPath":""},"status":{"lastAttemptAt":null,"lastSuccessAt":null,"lastFile":null,"lastSha256":null,"lastValidation":null,"lastError":null},"next":{"at":null,"timeZone":`+strconv.Quote(serverZone())+`}}}` {
+	if got := admin.Do("GET", "/api/settings/backup/schedule", "").Body; got != `{"success":true,"data":{"schedule":{"enabled":false,"intervalHours":24,"retentionCount":7,"destinationType":"local","destinationPath":""},"status":{"lastAttemptAt":null,"lastSuccessAt":null,"lastFile":null,"lastSha256":null,"lastValidation":null,"lastError":null},"next":{"at":null,"timeZone":`+strconv.Quote(serverzone.Name())+`}}}` {
 		t.Errorf("default: %s", got)
 	}
 	dest := filepath.Join(w.DataDir, "scheduled-backups")
@@ -552,16 +553,6 @@ func TestSchedule(t *testing.T) {
 	}
 }
 
-// serverZone names the zone the server reads a time of day in, as the
-// schedule's answer does.
-func serverZone() string {
-	if name := time.Local.String(); name != "Local" {
-		return name
-	}
-	abbr, _ := time.Now().Zone()
-	return abbr
-}
-
 // A schedule with a time of day says when it runs next, in the server's
 // zone: "every day at 02:00" does not count from the save (task 3 of the
 // first-time admin).
@@ -592,9 +583,9 @@ func TestScheduleAtATimeOfDay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	local := next.In(time.Local)
+	local := next.In(serverzone.Location())
 	if got.Data.Schedule.TimeOfDay != "02:00" || local.Hour() != 2 || local.Minute() != 0 ||
-		!next.After(before) || next.Sub(before) > 25*time.Hour || got.Data.Next.TimeZone != serverZone() {
+		!next.After(before) || next.Sub(before) > 25*time.Hour || got.Data.Next.TimeZone != serverzone.Name() {
 		t.Errorf("next run %s (%s), want 02:00 within a day: %s", local, got.Data.Next.TimeZone, body)
 	}
 }

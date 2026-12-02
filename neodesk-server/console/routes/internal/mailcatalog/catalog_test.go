@@ -20,6 +20,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail/message"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // wire is a transport that builds each message as the SMTP transport
@@ -134,9 +135,8 @@ var automatic = map[string]bool{
 // with NeoDesk's brand and a custom one, sends it through the mail
 // service and checks the message as a mail client gets it.
 func TestEveryMail(t *testing.T) {
-	old := time.Local
-	time.Local = time.FixedZone("CET", 3600)
-	defer func() { time.Local = old }()
+	// The server in Central European time
+	t.Cleanup(serverzone.Swap(time.FixedZone("CET", 3600)))
 	ctx := context.Background()
 	bundle := i18n.New(filepath.Join("..", "..", "..", "static", "files", "lang"), "en")
 	bundle.Load()
@@ -237,7 +237,7 @@ func checkMail(t *testing.T, name, kind, lang string, brand brandmail.Branding, 
 	// Times the reader's way, never a bare UTC timestamp
 	if at, ok := dates[kind]; ok {
 		// a day ("3 December 2026") or a moment ("26 Nov 2026, 01:12 CET")
-		day, moment := brandmail.Date(at, lang, time.Local), brandmail.DateTime(at, lang, time.Local)
+		day, moment := brandmail.Date(at, lang, serverzone.Location()), brandmail.DateTime(at, lang, serverzone.Location())
 		if !strings.Contains(p.text, day) && !strings.Contains(p.text, moment) {
 			t.Errorf("%s: neither %q nor %q in the text part:\n%s", name, day, moment, p.text)
 		}

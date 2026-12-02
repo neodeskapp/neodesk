@@ -14,11 +14,11 @@ import (
 // object keeps the place of the first and the value of the last, as a
 // JavaScript row object did.
 //
-// local is the zone the old console read PostgreSQL times without a
-// zone in; nil is time.Local.
+// local is the zone PostgreSQL times without a zone are read in; nil is
+// UTC, the zone the database keeps its times in.
 func SelectRows(ctx context.Context, q store.Querier, local *time.Location, query string, args ...any) ([]*goapi.Object, error) {
 	if local == nil {
-		local = time.Local
+		local = time.UTC
 	}
 	rows, err := q.Query(ctx, query, args...)
 	if err != nil {

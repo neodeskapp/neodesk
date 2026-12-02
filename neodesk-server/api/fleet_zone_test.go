@@ -39,3 +39,40 @@ func TestFleetDelayedTaskNamesItsStartInTheServerZone(t *testing.T) {
 		t.Errorf("output %s\nwant it to say %q", body, want)
 	}
 }
+
+// A task's schedule runs on the server's time zone: a daily cron at
+// midnight runs at 11:00 UTC (midnight in Auckland), and a "once" time
+// written without a zone is a time in Auckland.
+func TestFleetSchedulesUseTheServerZone(t *testing.T) {
+	auckland(t)
+	now := time.Date(2026, 3, 14, 10, 30, 0, 0, time.UTC)
+	if next, err := fleetNextRun("cron", "0 0 * * *", now); err != nil || next != "2026-03-14T11:00:00Z" {
+		t.Errorf("cron at midnight runs next at %q (%v), want 2026-03-14T11:00:00Z", next, err)
+	}
+	if next, err := fleetNextRun("once", "2026-03-15 00:30", now); err != nil || next != "2026-03-14T11:30:00Z" {
+		t.Errorf("once at 2026-03-15 00:30 runs at %q (%v), want 2026-03-14T11:30:00Z", next, err)
+	}
+}
+
+// A workflow's schedule trigger matches the minute in the server's time
+// zone: "30 0 * * *" fires at 11:30 UTC, which is 00:30 in Auckland, and
+// not at 00:30 UTC.
+func TestFleetScheduledWorkflowsUseTheServerZone(t *testing.T) {
+	srv, database := fleetServer(t)
+	auckland(t)
+	wf := `{"name":"Nightly","nodes":[
+		{"id":"n1","type":"trigger_schedule","config":{"targets":"PEERAAA1","cron":"30 0 * * *"}},
+		{"id":"n2","type":"action_script","config":{"script":"hostname","shell":"bash"}}
+	],"connections":[{"id":"c1","from":"n1","to":"n2"}]}`
+	if status, text := asConsole(t, srv, http.MethodPost, "/api/fleet/workflows", wf); status != http.StatusCreated {
+		t.Fatalf("save workflow: %d %s", status, text)
+	}
+	srv.runScheduledWorkflows(time.Date(2026, 3, 14, 0, 30, 0, 0, time.UTC))
+	if got := len(commandsNamed(t, database, "PEERAAA1", "fleet.run")); got != 0 {
+		t.Fatalf("00:30 UTC (13:30 in Auckland) started %d runs", got)
+	}
+	srv.runScheduledWorkflows(time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC))
+	if got := len(commandsNamed(t, database, "PEERAAA1", "fleet.run")); got != 1 {
+		t.Fatalf("11:30 UTC (00:30 in Auckland) started %d runs, want 1", got)
+	}
+}

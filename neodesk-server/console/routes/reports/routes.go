@@ -51,8 +51,8 @@ type handlers struct {
 	outside outsideFunc
 	log     *kit.Logger
 	now     func() time.Time
-	// loc is the server's time zone, in which a schedule's time of day and
-	// its periods are read.
+	// loc is the zone in which a schedule's time of day and its periods are
+	// read; nil is the server's time zone (location).
 	loc *time.Location
 }
 
@@ -89,7 +89,7 @@ func newHandlers(d *kit.Deps) *handlers {
 		opts.SyncPeers = d.DeviceGroups.SyncServerPeers
 		scope, outside = scopeOf(d), outsideOf(d)
 	}
-	return &handlers{d: d, db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now, loc: time.Local}
+	return &handlers{d: d, db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now}
 }
 
 // scopeOf reads the scope over every device of the device layer, which

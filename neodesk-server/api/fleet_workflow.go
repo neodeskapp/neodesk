@@ -405,7 +405,7 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 			p.problem(depth, "%s: From and Until are times like 08:00", label)
 			return nil, delay, true
 		}
-		local := p.now.Add(time.Duration(delay) * time.Second).In(time.Local)
+		local := p.now.Add(time.Duration(delay) * time.Second).In(serverzone.Location())
 		minute := local.Hour()*60 + local.Minute()
 		inside := minute >= start && minute < end
 		if start > end {
@@ -421,7 +421,7 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 			inside = inside && dayOK
 		}
 		if !inside {
-			p.say(depth, "%s: outside the time window now (server time %s), the steps after it do not run", label, local.Format("Mon 15:04"))
+			p.say(depth, "%s: outside the time window now (%s %s), the steps after it do not run", label, local.Format("Mon 15:04"), serverzone.Name())
 			return nil, delay, true
 		}
 		p.say(depth, "%s: inside the time window", label)
@@ -967,13 +967,14 @@ func (s *Server) handleFleetWorkflowHistory(w http.ResponseWriter, r *http.Reque
 }
 
 // runScheduledWorkflows starts the branches of the schedule triggers whose
-// cron expression matches this minute (server time), once per minute.
+// cron expression matches this minute in the server's time zone, once
+// per minute.
 func (s *Server) runScheduledWorkflows(now time.Time) {
 	list, err := s.db.Fleet().ListFleetWorkflows("")
 	if err != nil {
 		return
 	}
-	local := now.In(time.Local)
+	local := now.In(serverzone.Location())
 	minute := local.Format("2006-01-02T15:04")
 	for _, wf := range list {
 		if !strings.Contains(wf.Nodes, "trigger_schedule") {

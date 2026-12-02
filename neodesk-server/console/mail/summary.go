@@ -8,6 +8,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // AlertSummary is what an alert rule recorded in its quiet hours, mailed
@@ -81,7 +82,7 @@ func (s *Service) SendAlertSummary(ctx context.Context, sum AlertSummary) (bool,
 		return false, nil
 	}
 	brand := s.Branding(ctx)
-	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: time.Local}
+	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()}
 	to, list, unreadable := recipients(jsbind.String(sum.NotifyEmails))
 	if unreadable != nil {
 		return s.sendBranded(ctx, Email{To: to, ToList: list, Mail: alertSummaryMail(sum, s.words(), facts)}, unreadable)

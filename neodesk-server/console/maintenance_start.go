@@ -13,7 +13,6 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
-	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // newMaintenance makes the maintenance windows' service: the devices of a
@@ -78,7 +77,6 @@ func (s *Server) newMaintenance(api *goapi.Client, lease func() bool) *maintenan
 	return maintenance.New(maintenance.Options{
 		DB:      d.Store,
 		Resolve: resolver.Resolve,
-		Zone:    func(context.Context) *time.Location { return serverzone.Location() },
 		Audit: func(ctx context.Context, action, details string) {
 			if d.Audit != nil {
 				_ = d.Audit.Write(ctx, 0, action, details, "")

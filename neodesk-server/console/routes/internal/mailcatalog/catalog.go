@@ -21,6 +21,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/users"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securityalerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // Kinds are the mails, in the order the settings list them. Each has the
@@ -55,7 +56,7 @@ var ErrUnknown = fmt.Errorf("no such mail")
 // Build is the sample of a mail kind in a language.
 func (s Source) Build(ctx context.Context, kind, lang string) (brandmail.Mail, error) {
 	t, code := s.Mail.Translator(lang)
-	zone := time.Local
+	zone := serverzone.Location()
 	branding := brandmail.Branding{Server: s.Server, Host: brandmail.HostOf(s.Base)}
 	user := s.Reader
 	if user == "" {

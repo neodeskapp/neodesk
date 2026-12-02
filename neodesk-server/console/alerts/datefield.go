@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // A rule of the type date_field_within watches a date field of the
@@ -141,6 +142,15 @@ func ValidDateFieldDays(v float64) bool {
 	return v >= 0 && v <= MaxDateFieldDays && v == math.Trunc(v)
 }
 
+// zone is the zone date field rules count days in: Options.Location, else
+// the server's time zone.
+func (e *Engine) zone() *time.Location {
+	if e.opts.Location != nil {
+		return e.opts.Location
+	}
+	return serverzone.Location()
+}
+
 // dayOf is the calendar day of t in loc as days since 1970.
 func dayOf(t time.Time, loc *time.Location) int64 {
 	y, m, d := t.In(loc).Date()
@@ -161,7 +171,7 @@ func (e *Engine) CheckDateFieldRule(ctx context.Context, ruleID string) (int, er
 
 // CheckDateFieldsAt checks the date field rules at the time at: only the
 // rule with the id ruleID, or all of them for "". Today is at's day in
-// the engine's time zone (Options.Location).
+// the server's time zone (or Options.Location).
 func (e *Engine) CheckDateFieldsAt(ctx context.Context, at time.Time, ruleID string) (int, error) {
 	rules := e.loadRules(ctx, RuleTypeDateField)
 	if ruleID != "" {
@@ -226,7 +236,7 @@ func (e *Engine) CheckDateFieldsAt(ctx context.Context, at time.Time, ruleID str
 		orgs = devicefields.DeviceOrgs(ctx, e.opts.DB, devices)
 	}
 
-	today := dayOf(at, e.opts.Location)
+	today := dayOf(at, e.zone())
 	raised := 0
 	for _, rule := range rules {
 		days, err := jsNumber(rule.ConditionValue)
@@ -465,7 +475,7 @@ func (e *Engine) dateFieldsOn(ctx context.Context, ticks <-chan time.Time) {
 		if e.opts.DateFieldsLease != nil && !e.opts.DateFieldsLease() {
 			continue
 		}
-		day := dayOf(now, e.opts.Location)
+		day := dayOf(now, e.zone())
 		// Once a day, and every tick while a maintenance window held a
 		// date: it goes out with the first tick after the window
 		if day == last && !e.heldDates(ctx) {

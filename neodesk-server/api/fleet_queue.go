@@ -13,6 +13,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/audit"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The fleet commands. They reach the device in the sealed heartbeat
@@ -165,7 +166,7 @@ func fleetNextRun(scheduleType, value string, now time.Time) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return sched.Next(now.In(time.Local)).UTC().Format(time.RFC3339), nil
+		return sched.Next(now.In(serverzone.Location())).UTC().Format(time.RFC3339), nil
 	}
 	return "", nil
 }
@@ -178,7 +179,7 @@ func parseFleetTime(value string) (time.Time, error) {
 		return t, nil
 	}
 	for _, layout := range []string{"2006-01-02T15:04", "2006-01-02T15:04:05", "2006-01-02 15:04", "2006-01-02 15:04:05"} {
-		if t, err := time.ParseInLocation(layout, value, time.Local); err == nil {
+		if t, err := time.ParseInLocation(layout, value, serverzone.Location()); err == nil {
 			return t, nil
 		}
 	}
