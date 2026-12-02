@@ -176,3 +176,35 @@ func TestClientAPICompanionUpdatesHaveTheirOwnBudget(t *testing.T) {
 		t.Errorf("first 429 of the downloads at %d, want %d", indexOf(s, 429), wanCompanionUpdates-150)
 	}
 }
+
+// The apps read their device policy, recording rule and resource rules
+// at the client API port and report on the resource rules there, with
+// their device token (#481). Before, the path list answered 404, so a
+// Companion on that port never got any of them.
+func TestClientAPITakesTheAppsDeviceRoutes(t *testing.T) {
+	h := wanHandler(WANOptions{Now: (&clock{}).now}, nil)
+	const ip, token = "203.0.113.10", "tok-device"
+	for _, path := range []string{"/api/nd/device-policy", "/api/nd/recording-rule", "/api/nd/resource-policy"} {
+		if rec := hit(h, deviceRequest("GET", path, ip, "", token)); rec.Code != 200 || rec.Body.String() != "reached 0" {
+			t.Errorf("GET %s: %d %s", path, rec.Code, rec.Body.String())
+		}
+		if rec := hit(h, deviceRequest("POST", path, ip, "{}", token)); rec.Code != 405 {
+			t.Errorf("POST %s: %d, want 405", path, rec.Code)
+		}
+	}
+	// A report with a detail of 200 characters for each of the five kinds
+	kinds := []string{}
+	for _, kind := range []string{"usb", "optical", "monitors", "disks", "quotas"} {
+		kinds = append(kinds, `"`+kind+`":{"state":"unsupported","detail":"`+strings.Repeat("x", 200)+`"}`)
+	}
+	report := `{"updated_at":"2026-12-02T10:00:00Z","kinds":{` + strings.Join(kinds, ",") + `}}`
+	if rec := hit(h, deviceRequest("POST", "/api/nd/resource-policy/report", ip, report, token)); rec.Code != 200 || rec.Body.String() != fmt.Sprintf("reached %d", len(report)) {
+		t.Errorf("POST the report (%d bytes): %d %s", len(report), rec.Code, rec.Body.String())
+	}
+	if rec := hit(h, deviceRequest("POST", "/api/nd/resource-policy/report", ip, `{"x":"`+strings.Repeat("x", 5000)+`"}`, token)); rec.Code != 413 {
+		t.Errorf("a report of 5 KB: %d, want 413", rec.Code)
+	}
+	if rec := hit(h, deviceRequest("GET", "/api/nd/resource-policy/report", ip, "", token)); rec.Code != 405 {
+		t.Errorf("GET the report: %d, want 405", rec.Code)
+	}
+}
