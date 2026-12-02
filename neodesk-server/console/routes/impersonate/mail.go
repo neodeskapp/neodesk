@@ -46,7 +46,8 @@ func (h *handlers) consoleBase() string {
 }
 
 // mailLanguage is the language of a mail to the account: its preferred
-// language when the console has it, else the console's default.
+// language (else its browser's, people.MailLanguage) when the console has
+// it, else the console's default.
 func mailLanguage(bundle *i18n.Bundle, preferred string) string {
 	if preferred != "" && bundle.Has(preferred) {
 		return preferred
@@ -113,7 +114,7 @@ func (h *handlers) notify(r *http.Request, admin, target *authn.Account, reason 
 	if to == "" {
 		return
 	}
-	m := buildNotice(h.d.I18n.Bundle, mailLanguage(h.d.I18n.Bundle, target.PreferredLanguage.String), noticeFacts{
+	m := buildNotice(h.d.I18n.Bundle, mailLanguage(h.d.I18n.Bundle, people.MailLanguage(ctx, h.d.Store, target.ID.V, target.PreferredLanguage.String)), noticeFacts{
 		Admin: h.displayName(ctx, admin), Username: target.Username, Reason: reason,
 		At: at, Zone: brandmail.Zone(people.TimeZone(ctx, h.d.Store, target.ID.V)), Base: h.consoleBase(),
 	})
