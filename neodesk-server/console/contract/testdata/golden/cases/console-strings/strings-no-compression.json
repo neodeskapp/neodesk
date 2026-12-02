@@ -5878,6 +5878,8 @@
       "title": "Dashboard",
       "total_languages": "Sprachen gesamt",
       "try_again": "Erneut versuchen",
+      "untranslated_count": "{n} noch auf Englisch",
+      "untranslated_text": "Noch auf Englisch",
       "view_missing": "Fehlende Einträge anzeigen"
      },
      "live": {
@@ -19180,6 +19182,8 @@
       "title": "Dashboard",
       "total_languages": "Sprachen gesamt",
       "try_again": "Erneut versuchen",
+      "untranslated_count": "{n} noch auf Englisch",
+      "untranslated_text": "Noch auf Englisch",
       "view_missing": "Fehlende Einträge anzeigen"
      },
      "live": {
