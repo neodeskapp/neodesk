@@ -199,13 +199,20 @@
        "device.shell",
        "recording.hold",
        "device.fields_edit",
-       "device.fields_restricted"
+       "device.fields_restricted",
+       "audit.verify"
       ],
       "requires": {
        "agent.files": [
         {
          "permission": "device.view",
          "reason": "devices_page"
+        }
+       ],
+       "audit.verify": [
+        {
+         "permission": "audit.view",
+         "reason": "audit_page"
         }
        ],
        "billing.export": [
@@ -393,6 +400,7 @@
         "permissions": [
          "agent.files",
          "agent.terminal",
+         "audit.verify",
          "audit.view",
          "billing.export",
          "billing.manage",
@@ -467,6 +475,7 @@
         "permissions": [
          "agent.files",
          "agent.terminal",
+         "audit.verify",
          "audit.view",
          "billing.export",
          "billing.manage",
@@ -542,6 +551,7 @@
         "level": 4,
         "name": "server_admin",
         "permissions": [
+         "audit.verify",
          "audit.view",
          "blocklist.edit",
          "device.view",
@@ -563,6 +573,7 @@
         "permissions": [
          "agent.files",
          "agent.terminal",
+         "audit.verify",
          "audit.view",
          "billing.export",
          "billing.manage",

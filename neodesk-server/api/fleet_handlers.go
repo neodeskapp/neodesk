@@ -142,6 +142,11 @@ func fleetCreator(r *http.Request, body fleetBody) string {
 	return actorFromCtx(r)
 }
 
+// fleetEditor is who changes something: the console's signed-in account,
+// other callers who they are. The task or workflow runs within that
+// account's device scope from then on (fleet_scope.go).
+func fleetEditor(r *http.Request) string { return actorFromCtx(r) }
+
 // fleetOrgOf is the organization a caller with an organization scope is
 // held to, "" for one without.
 func fleetOrgOf(r *http.Request) string { return getOrgIDFromCtx(r) }
@@ -666,6 +671,7 @@ func (s *Server) handleUpdateFleetTask(w http.ResponseWriter, r *http.Request) {
 	if fleetOrgOf(r) == "" {
 		task.OrgID = targets.singleOrg()
 	}
+	task.UpdatedBy = fleetEditor(r)
 	if err := s.db.Fleet().UpdateFleetTask(task); err != nil {
 		writeInternalError(w, err, "update fleet task")
 		return

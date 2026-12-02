@@ -175,7 +175,7 @@ func TestATokenGetsOnlyItsCreatorsPermissions(t *testing.T) {
 	}
 }
 
-const serverAdminAll = `["audit.view","blocklist.edit","device.view","enrollment.manage","metrics.view","remote_target.view","server.attestation","server.config","server.keys","user.view"]`
+const serverAdminAll = `["audit.verify","audit.view","blocklist.edit","device.view","enrollment.manage","metrics.view","remote_target.view","server.attestation","server.config","server.keys","user.view"]`
 
 // A token is read only as a Bearer header: not from the address, a cookie
 // or the API key header.

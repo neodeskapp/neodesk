@@ -13,7 +13,10 @@
   Maintenance: GET /api/maintenance/devices with each load says which
   devices a maintenance window holds now; those rows get an icon whose
   tooltip names the window and until when. Start maintenance (selected
-  devices, or a row's menu) opens a dialog for a window from now.
+  devices, or a row's menu) opens a dialog for a window from now. A held
+  row's menu offers End now and Extend when the answer allows them
+  (can_end, can_extend), so accounts with Manage devices that can't open
+  Automation can stop or lengthen a window they started.
 
   URL: ?open=<id> opens the panel and follows the open device (lib/devices/url.ts);
   ?search= fills the search; ?status=online|offline|banned|mesh_agent picks the status filter.
@@ -907,7 +910,7 @@
 		at={rowMenuFor === d.id ? rowMenuAt : null}
 		bind:open={() => rowMenuFor === d.id, (v) => setRowMenu(d.id, v)}
 	>
-		{#each deviceMenu(d, { knownTags }) as group, gi (gi)}
+		{#each deviceMenu(d, { knownTags, held: heldFor(d.id, maintenanceHeld) }) as group, gi (gi)}
 			{#if gi > 0}<MenuDivider />{/if}
 			{#each group as item (item.id)}
 				<MenuItem class="act-{item.id}" icon={item.icon} danger={item.danger} onselect={() => void item.run()}

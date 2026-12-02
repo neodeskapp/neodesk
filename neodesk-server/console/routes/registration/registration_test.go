@@ -649,15 +649,17 @@ func TestLostRaceIsRefused(t *testing.T) {
 
 // An accept or resolve of a request the API server does not have answers
 // 404, and one of an id it cannot read, or that the console does not send,
-// 400, each with the reason, where they answered 502. Any other failure of
-// the API server is still 502. Nothing is written to the audit log
-// (BUGS C5).
+// 400, each with the reason, where they answered 502. An accept of a
+// request that is resolved or cancelled answers 409 (#395). Any other
+// failure of the API server is still 502. Nothing is written to the audit
+// log (BUGS C5).
 func TestHelpActionOfAnUnknownRequest(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		api := routetest.NewAPI().
 			On("POST /api/help/requests/999999999/acknowledge", http.StatusNotFound, `{"error":"not found"}`).
 			On("POST /api/help/requests/999999999/resolve", http.StatusNotFound, `{"error":"not found"}`).
 			On("POST /api/help/requests/0/acknowledge", http.StatusBadRequest, `{"error":"invalid id"}`).
+			On("POST /api/help/requests/6/acknowledge", http.StatusConflict, `{"error":"closed","id":6,"status":"resolved"}`).
 			On("POST /api/help/requests/7/resolve", http.StatusInternalServerError, `{"error":"internal"}`).
 			On("POST /api/help/requests/8/acknowledge", http.StatusServiceUnavailable, ``)
 		w := routetest.New(t, routetest.Options{DB: db, API: api})
@@ -669,6 +671,7 @@ func TestHelpActionOfAnUnknownRequest(t *testing.T) {
 			{"/api/help/requests/999999999/accept", `{"success":false,"error":"not found"}`, 404},
 			{"/api/nd/api/help/requests/999999999/resolve", `{"success":false,"error":"not found"}`, 404},
 			{"/api/help/requests/0/accept", `{"success":false,"error":"invalid id"}`, 400},
+			{"/api/nd/api/help/requests/6/accept", `{"success":false,"error":"closed"}`, 409},
 			{"/api/help/requests/x%20y/resolve", `{"success":false,"error":"Invalid requestId"}`, 400},
 			{"/api/help/requests/7/resolve", `{"success":false,"error":"internal"}`, 502},
 			{"/api/help/requests/8/accept", `{"success":false,"error":"Request failed with status code 503"}`, 502},

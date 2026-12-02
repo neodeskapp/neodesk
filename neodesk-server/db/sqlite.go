@@ -810,6 +810,10 @@ func (s *SQLiteDB) migrateSchema() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		{"peer_connection_sessions", "kind", `ALTER TABLE peer_connection_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT ''`},
+		// fleet tasks and workflows: who changed them last, whose device
+		// scope their runs keep to (#382)
+		{"fleet_tasks", "updated_by", `ALTER TABLE fleet_tasks ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
+		{"fleet_workflows", "updated_by", `ALTER TABLE fleet_workflows ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
 	}
 
 	for _, m := range columnMigrations {
