@@ -65,7 +65,7 @@ export function stepText(id: StepId, name: string, transport: Transport): StepTe
 				now: tf('remote_viewer.now_accept', 'Waiting for {name} to answer.', p),
 				slow: tf(
 					'remote_viewer.slow_accept',
-					'{name} may be asleep, or someone has to accept the connection on the device. Ask them to click Accept.',
+					'{name} may be asleep, or someone has to accept the connection on the device. Ask them to click Allow.',
 					p
 				)
 			};

@@ -8634,7 +8634,7 @@
       "save_failed": "Não foi possível guardar. Tente novamente.",
       "reach_lead": "É assim que se conecta a {name}:",
       "reach_password": "Com a senha: alguém no computador define uma senha permanente no NeoDesk, em Configurações, Segurança. Digite-a ao se conectar.",
-      "reach_accept": "Sem senha: a pessoa no computador vê quem quer se conectar e clica em Aceitar.",
+      "reach_accept": "Sem senha: a pessoa no computador vê quem quer se conectar e clica em Permitir.",
       "test_lead": "Abra uma sessão para verificar se tudo funciona. O NeoDesk no computador pede à pessoa que lá está que aceite.",
       "test_start": "Iniciar sessão de teste",
       "test_offline": "{name} está offline. Ligue-o e aguarde até aparecer aqui como online.",
@@ -8761,7 +8761,7 @@
     "slow_route": "Isso demora quando o servidor relay está lento ou um firewall o bloqueia.",
     "step_accept": "Aguardar a resposta de {name}",
     "now_accept": "Aguardando a resposta de {name}.",
-    "slow_accept": "{name} pode estar em suspensão, ou alguém precisa aceitar a conexão no dispositivo. Peça para clicar em Aceitar.",
+    "slow_accept": "{name} pode estar em suspensão, ou alguém precisa aceitar a conexão no dispositivo. Peça para clicar em Permitir.",
     "step_signin": "Entrar, se o dispositivo pedir uma senha",
     "now_signin": "Entrando em {name}.",
     "slow_signin": "A entrada demora quando o dispositivo está ocupado.",
@@ -9075,7 +9075,7 @@
     "device_paused": {
       "what": "{name} não está a aceitar ligações neste momento.",
       "why": "A pessoa no computador escolheu Deixar de aceitar ligações no NeoDesk. O computador está ligado e contacta o servidor.",
-      "todo": "Peça-lhe que escolha Aceitar ligações no NeoDesk e volte a ligar-se."
+      "todo": "Peça-lhe que escolha Aceitar conexões no NeoDesk e volte a ligar-se."
     },
     "device_unknown": {
       "what": "O servidor não conhece {name}.",
