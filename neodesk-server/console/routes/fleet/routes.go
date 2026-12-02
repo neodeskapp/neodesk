@@ -27,11 +27,12 @@ func Register(d *kit.Deps) {
 
 	r.Get("/api/panel/fleet/availability", h.availability, manage...)
 
-	// Resource mapping
-	r.Get("/api/panel/fleet/resources/{orgId}", h.pass("GET", "/fleet/resources/{orgId}"), manage...)
-	r.Post("/api/panel/fleet/resources/{orgId}", h.passBody("POST", "/fleet/resources/{orgId}"), manage...)
-	r.Put("/api/panel/fleet/resources/{orgId}/{resourceId}", h.passBody("PUT", "/fleet/resources/{orgId}/{resourceId}"), manage...)
-	r.Delete("/api/panel/fleet/resources/{orgId}/{resourceId}", h.pass("DELETE", "/fleet/resources/{orgId}/{resourceId}"), manage...)
+	// Resource mapping, of the organizations the account is a member of
+	// (orgs.go)
+	r.Get("/api/panel/fleet/resources/{orgId}", h.memberOf("/fleet/resources/{orgId}", h.pass("GET", "/fleet/resources/{orgId}")), manage...)
+	r.Post("/api/panel/fleet/resources/{orgId}", h.memberOf("/fleet/resources/{orgId}", h.passBody("POST", "/fleet/resources/{orgId}")), manage...)
+	r.Put("/api/panel/fleet/resources/{orgId}/{resourceId}", h.memberOf("/fleet/resources/{orgId}/{resourceId}", h.passBody("PUT", "/fleet/resources/{orgId}/{resourceId}")), manage...)
+	r.Delete("/api/panel/fleet/resources/{orgId}/{resourceId}", h.memberOf("/fleet/resources/{orgId}/{resourceId}", h.pass("DELETE", "/fleet/resources/{orgId}/{resourceId}")), manage...)
 
 	// Task scheduler
 	// An account with a device scope sees and changes only the tasks,
