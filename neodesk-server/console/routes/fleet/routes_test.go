@@ -63,6 +63,7 @@ func TestRegisteredRoutes(t *testing.T) {
 	sort.Strings(got)
 	routes := []string{
 		"GET /api/panel/fleet/availability",
+		"GET /api/panel/fleet/organizations",
 		"GET /api/panel/fleet/resources/{orgId}",
 		"POST /api/panel/fleet/resources/{orgId}",
 		"PUT /api/panel/fleet/resources/{orgId}/{resourceId}",

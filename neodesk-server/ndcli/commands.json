@@ -3780,6 +3780,12 @@
    "permission": "org.manage_devices"
   },
   {
+   "name": "fleet organizations",
+   "summary": "List the organizations whose fleet resources you manage.",
+   "route": "GET /api/panel/fleet/organizations",
+   "permission": "org.manage_devices"
+  },
+  {
    "name": "fleet compliance",
    "summary": "List the compliance state of devices.",
    "route": "GET /api/panel/fleet/compliance",
@@ -12238,6 +12244,10 @@
   },
   {
    "route": "GET /api/nd/api/panel/fleet/availability",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "GET /api/nd/api/panel/fleet/organizations",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {

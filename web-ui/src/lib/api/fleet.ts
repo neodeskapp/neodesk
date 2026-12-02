@@ -13,6 +13,7 @@
 
 import * as v from 'valibot';
 import { api, ApiError, Ok, request } from './client.ts';
+import { Organization } from './orgs.ts';
 
 const enc = (s: string) => encodeURIComponent(s);
 
@@ -100,6 +101,11 @@ export function saveResource(orgId: string, id: string | null, body: ResourceInp
 
 export function deleteResource(orgId: string, id: string) {
 	return request(`/api/panel/fleet/resources/${enc(orgId)}/${enc(id)}`, { method: 'DELETE' });
+}
+
+/** The organizations whose resources the account manages: its own, every one for an admin */
+export function listFleetOrgs(signal?: AbortSignal): Promise<Organization[]> {
+	return api(listOf('organizations', Organization), '/api/panel/fleet/organizations', { signal });
 }
 
 /* ── Tasks ── */

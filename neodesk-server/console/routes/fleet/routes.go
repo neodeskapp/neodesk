@@ -26,6 +26,8 @@ func Register(d *kit.Deps) {
 	manage := []kit.Middleware{d.RequireAuth, d.RequirePermission("org.manage_devices")}
 
 	r.Get("/api/panel/fleet/availability", h.availability, manage...)
+	// The organizations whose resources the account manages (orgs.go)
+	r.Get("/api/panel/fleet/organizations", h.organizations, manage...)
 
 	// Resource mapping, of the organizations the account is a member of
 	// (orgs.go)

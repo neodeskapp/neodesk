@@ -2,6 +2,7 @@ package fleet_test
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"strings"
@@ -25,6 +26,10 @@ func (a *resourcesAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.calls = append(a.calls, r.Method+" "+r.URL.Path)
 	a.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
+	if r.URL.Path == "/api/org" {
+		_, _ = io.WriteString(w, `{"organizations":[{"id":"acme","name":"Acme"},{"id":"other","name":"Other"}]}`)
+		return
+	}
 	_, _ = io.WriteString(w, `{"success":true,"resources":[]}`)
 }
 
@@ -94,6 +99,22 @@ func TestFleetResourcesKeepToTheAccountsOrganizations(t *testing.T) {
 		}
 		if got := api.take(); strings.Count(got, "/fleet/resources/acme") != 4 || strings.Count(got, "/fleet/resources/other") != 2 || strings.Contains(got, "bad") {
 			t.Errorf("calls at the API server: %s", got)
+		}
+
+		// The fleet page offers the organizations the account may reach
+		for role, want := range map[string]string{"operator": `["acme"]`, "admin": `["acme","other"]`, "global_admin": `["acme","other"]`} {
+			got := do(role, "GET", "/api/panel/fleet/organizations", "")
+			var out struct {
+				Organizations []struct{ ID string } `json:"organizations"`
+			}
+			_ = json.Unmarshal([]byte(got.Body), &out)
+			ids := make([]string, len(out.Organizations))
+			for i, o := range out.Organizations {
+				ids[i] = `"` + o.ID + `"`
+			}
+			if got.Status != 200 || "["+strings.Join(ids, ",")+"]" != want {
+				t.Errorf("organizations as %s: %d %s, want %s", role, got.Status, got.Body, want)
+			}
 		}
 	})
 }

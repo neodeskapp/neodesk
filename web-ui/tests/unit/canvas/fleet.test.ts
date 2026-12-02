@@ -5,6 +5,7 @@ import {
 	ComplianceRow,
 	fleetAvailability,
 	isUnavailable,
+	listFleetOrgs,
 	listResources,
 	listTasks,
 	Resource,
@@ -228,6 +229,17 @@ describe('fleet API', () => {
 			vi.fn(async () => reply(200, { tasks: [{ id: 'x', name: null, retries: '2' }] }))
 		);
 		expect((await listTasks(''))[0]).toMatchObject({ id: 'x', name: '', retries: '2' });
+	});
+
+	test('the organizations come from the fleet route, which keeps to the account (#383)', async () => {
+		const calls = vi.fn(async () =>
+			reply(200, { success: true, organizations: [{ id: 'acme', name: 'Acme' }] })
+		);
+		vi.stubGlobal('fetch', calls);
+		expect((await listFleetOrgs()).map((o) => o.id)).toEqual(['acme']);
+		expect(String((calls.mock.calls[0] as unknown[] | undefined)?.[0])).toContain(
+			'/api/panel/fleet/organizations'
+		);
 	});
 
 	test('a 404 from Go means the server offers no fleet tasks', async () => {

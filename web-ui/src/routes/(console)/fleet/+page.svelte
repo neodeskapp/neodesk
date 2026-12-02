@@ -21,8 +21,8 @@
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { fleetAvailability } from '#lib/api/fleet.ts';
-	import { listOrgs, type Organization } from '#lib/api/orgs.ts';
+	import { fleetAvailability, listFleetOrgs } from '#lib/api/fleet.ts';
+	import type { Organization } from '#lib/api/orgs.ts';
 	import { FLEET_TABS, tabFrom, urlForTab, type FleetTab } from '#lib/canvas/fleet.ts';
 	import { WorkflowEditor } from '#lib/canvas/workflow-editor.svelte.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -79,7 +79,7 @@
 
 	function loadOrgs() {
 		orgsState = 'loading';
-		listOrgs().then(
+		listFleetOrgs().then(
 			(list) => {
 				orgs = list;
 				orgsState = 'ok';
