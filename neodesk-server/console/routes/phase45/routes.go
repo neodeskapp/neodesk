@@ -8,8 +8,8 @@ package phase45
 import (
 	"net/http"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
 
@@ -26,8 +26,8 @@ func Register(d *kit.Deps) {
 		getenv = func(string) string { return "" }
 	}
 	h := &handlers{
-		d:   d,
-		log: d.Log.Child("phase4_5"),
+		d:        d,
+		log:      d.Log.Child("phase4_5"),
 		releases: companionreleases.New(companionreleases.OptionsFrom(d.Config.DataDir, getenv)),
 	}
 	manage, approve := d.RequirePermission("enrollment.manage"), d.RequirePermission("enrollment.approve")
