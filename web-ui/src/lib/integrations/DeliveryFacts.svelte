@@ -5,6 +5,8 @@
   log show it.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
+	import { LIMITS } from '#lib/limits.ts';
 	import type { Delivery } from '#lib/api/integrations.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
@@ -54,7 +56,9 @@
 />
 {#if delivery.response_excerpt}
 	<CodeBlock
-		title={tf('webhooks.delivery_response', 'Answer (first 1 KB)')}
+		title={tf('webhooks.delivery_response', 'Answer (first {size})', {
+			size: formatBytes(LIMITS.webhookExcerptBytes)
+		})}
 		code={delivery.response_excerpt}
 	/>
 {/if}

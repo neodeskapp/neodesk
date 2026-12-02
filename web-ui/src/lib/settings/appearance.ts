@@ -4,6 +4,7 @@
  * populateBrandingForm / collectBrandingData), plus the preview's colour
  * helpers.
  */
+import { LIMITS } from '#lib/limits.ts';
 
 export const COLOR_GROUPS = [
 	{
@@ -516,7 +517,7 @@ export function fontStack(family: string): string {
 
 /** Logo and background checks the old page made before uploading */
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
-export const LOGO_MAX = 2 * 1024 * 1024;
+export const LOGO_MAX = LIMITS.brandingLogoBytes;
 
 /**
  * The pictures of the branding that upload through the logo's address
@@ -535,7 +536,7 @@ export const PICTURE_FIELDS = Object.keys(PICTURES) as PictureField[];
 /** The branding mode (console/branding/storage.md): NeoDesk's own, or the hoster's */
 export type BrandingMode = 'neodesk' | 'custom';
 export const BG_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
-export const BG_MAX = 8 * 1024 * 1024;
+export const BG_MAX = LIMITS.brandingBackgroundBytes;
 
 export function fileProblem(
 	file: { size: number; type: string },

@@ -229,7 +229,8 @@
 	let checking = $state(false);
 	let checkLine = $state('');
 
-	const GB = 1024 * 1024 * 1024;
+	// a cap typed in GB is decimal: 10 GB is 10,000,000,000 bytes
+	const GB = 1_000_000_000;
 
 	function fill(out: { settings: StorageSettings; usage: Usage }) {
 		settings = out.settings;

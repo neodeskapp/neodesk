@@ -229,7 +229,12 @@
 		if (fileInput) fileInput.value = '';
 		if (!file || !ticket) return;
 		if (file.size > MAX_ATTACHMENT_BYTES) {
-			say(tf('tickets.attach_too_large', 'This file is larger than 25 MB.'), 'error');
+			say(
+				tf('tickets.attach_too_large', 'This file is larger than {size}.', {
+					size: formatBytes(MAX_ATTACHMENT_BYTES)
+				}),
+				'error'
+			);
 			return;
 		}
 		busy = true;
@@ -468,7 +473,8 @@
 						{#if canEdit}<p class="hint" id="{uid}-att-hint">
 								{tf(
 									'tickets.attach_hint',
-									'Files up to 25 MB. Everyone who can see this ticket can download them.'
+									'Files up to {size}. Everyone who can see this ticket can download them.',
+									{ size: formatBytes(MAX_ATTACHMENT_BYTES) }
 								)}
 							</p>{/if}
 						{#if ticket.attachments.length}

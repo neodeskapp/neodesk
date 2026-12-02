@@ -1289,5 +1289,5 @@ export class RDProtocol {
 		};
 	}
 
-	static MAX_CLIPBOARD_IMAGE_BYTES = 8 * 1024 * 1024;
+	static MAX_CLIPBOARD_IMAGE_BYTES = 8_000_000;
 }

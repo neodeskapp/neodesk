@@ -11,6 +11,7 @@
   so the choices point at them.
 -->
 <script lang="ts">
+	import { formatBytes } from '#lib/i18n/format.ts';
 	import type { Snippet } from 'svelte';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import ColorField from '#lib/ui/ColorField.svelte';
@@ -101,7 +102,9 @@
 		if (problem) {
 			progress = {
 				state: 'error',
-				message: t(problem === 'size' ? 'branding.bg_image_too_large' : 'branding.bg_image_invalid_type'),
+				message: t(problem === 'size' ? 'branding.bg_image_too_large' : 'branding.bg_image_invalid_type', {
+					size: formatBytes(BG_MAX)
+				}),
 				percent: 0
 			};
 			if (picker) picker.value = '';
@@ -220,7 +223,7 @@
 		<SettingRow
 			id="{prefix}-image-file"
 			label={t('branding.bg_image_upload')}
-			help="{t('branding.bg_image_hint')} {tf(
+			help="{t('branding.bg_image_hint', { size: formatBytes(BG_MAX) })} {tf(
 				'settings.appearance.bg_upload_save',
 				'It is uploaded when you pick it and used once you save.'
 			)}"
