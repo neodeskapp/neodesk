@@ -680,6 +680,7 @@
     "tag_device_many": "zařízení",
     "tag_group_one": "dynamická skupina",
     "tag_group_many": "dynamických skupin",
+    "tag_group_many#few": "dynamické skupiny",
     "summary": "Zařízení: {count}, online: {online}",
     "tag_filter_note": "Zobrazit jen zařízení, která mají všechny zaškrtnuté štítky.",
     "tags_selected": "vybráno {count}",
@@ -3178,6 +3179,7 @@
     "no_orgs_short": "—",
     "org_count_one": "{count} organizace",
     "org_count_many": "{count} organizací",
+    "org_count_many#few": "{count} organizace",
     "all_orgs_assigned": "Uživatel je již členem každé organizace.",
     "user_groups": "Skupiny uživatelů",
     "user_groups_hint": "Skupiny uživatelů lze použít k udělení přístupu k vybraným skupinám zařízení.",
@@ -10738,6 +10740,7 @@
     "hint": "Napište stránku, nastavení, ID nebo název zařízení, případně osobu.",
     "no_results": "Nic nenalezeno. Zkuste méně nebo jiná slova.",
     "count": "{count} výsledků",
+    "count#few": "{count} výsledky",
     "keys": "Šipky pro pohyb, Enter otevře, Esc zavře.",
     "group_pages": "Stránky",
     "group_devices": "Zařízení",
@@ -10765,6 +10768,7 @@
     "columns": "Sloupce",
     "rows_one": "{count} řádek",
     "rows_other": "{count} řádků",
+    "rows_other#few": "{count} řádky",
     "sorted": "Seřazeno podle {column}, {direction}",
     "ascending": "vzestupně",
     "descending": "sestupně"
@@ -12561,7 +12565,8 @@
       "channels_hint": "Upozornění jde také do každého kanálu, který přijímá všechna upozornění, takže ty zde vybírat nemusíte.",
       "channels_failed": "Pravidlo je uložené, jeho kanály ne.",
       "addresses_one": "{count} adresa",
-      "addresses_many": "{count} adres"
+      "addresses_many": "{count} adres",
+      "addresses_many#few": "{count} adresy"
     },
     "flow": {
       "alert_hint": "Bez výběru jde upozornění do každého kanálu, který odebírá Upozornění pracovního postupu.",
