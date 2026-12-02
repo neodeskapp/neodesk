@@ -330,10 +330,14 @@ describe('which app applies which setting (neodesk-client#28, #39)', () => {
 		expect(appliesWords(whoApplies('network', r)!)).toBe(
 			"NeoDesk Desktop and NeoDesk Companion apply policies.ip_allowlist, NeoDesk Desktop only when it's enrolled and the console is on HTTPS."
 		);
+		// The update settings come with the heartbeat: no enrollment or HTTPS needed (#498)
 		expect(
 			appliesWords({ both: [], desktop: ['update.auto_update', 'update.channel'], companion: [], none: [] })
+		).toBe('Only NeoDesk Desktop applies policies.auto_update and policies.update_channel.');
+		expect(
+			appliesWords({ both: ['update.auto_update'], desktop: ['update.channel'], companion: [], none: [] })
 		).toBe(
-			"Only NeoDesk Desktop applies policies.auto_update and policies.update_channel, and only when it's enrolled and the console is on HTTPS."
+			'NeoDesk Desktop and NeoDesk Companion apply policies.auto_update. Only NeoDesk Desktop applies policies.update_channel.'
 		);
 	});
 

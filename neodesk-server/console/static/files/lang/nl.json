@@ -7379,6 +7379,8 @@
     "add_operator": "Account toevoegen",
     "applied_by_both": "NeoDesk Desktop en NeoDesk Companion passen {settings} toe, NeoDesk Desktop alleen als hij is aangemeld en de console via HTTPS draait.",
     "applied_by_desktop": "Alleen NeoDesk Desktop past {settings} toe, en alleen als hij is aangemeld en de console via HTTPS draait.",
+    "applied_by_both_plain": "NeoDesk Desktop en NeoDesk Companion passen {settings} toe.",
+    "applied_by_desktop_plain": "Alleen NeoDesk Desktop past {settings} toe.",
     "applied_by_companion": "Alleen NeoDesk Companion past {settings} toe.",
     "applied_by_none_rest": "De andere instellingen hier past nog geen app toe.",
     "allow_shell": "Shell op apparaten zonder bureaublad",

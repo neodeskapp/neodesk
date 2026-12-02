@@ -7385,6 +7385,8 @@
     "add_operator": "Hesap ekle",
     "applied_by_both": "NeoDesk Desktop ve NeoDesk Companion {settings} ayarını uygular; NeoDesk Desktop yalnızca kayıtlıysa ve konsol HTTPS kullanıyorsa.",
     "applied_by_desktop": "{settings} ayarını yalnızca NeoDesk Desktop uygular, o da yalnızca kayıtlıysa ve konsol HTTPS kullanıyorsa.",
+    "applied_by_both_plain": "NeoDesk Desktop ve NeoDesk Companion {settings} ayarını uygular.",
+    "applied_by_desktop_plain": "{settings} ayarını yalnızca NeoDesk Desktop uygular.",
     "applied_by_companion": "{settings} ayarını yalnızca NeoDesk Companion uygular.",
     "applied_by_none_rest": "Buradaki diğer ayarları henüz hiçbir uygulama uygulamıyor.",
     "allow_shell": "Masaüstü olmayan cihazlarda kabuk",

@@ -7385,6 +7385,8 @@
     "add_operator": "Lisää tili",
     "applied_by_both": "NeoDesk Desktop ja NeoDesk Companion soveltavat asetuksia {settings}, NeoDesk Desktop vain, kun se on rekisteröity ja konsoli käyttää HTTPS:ää.",
     "applied_by_desktop": "Vain NeoDesk Desktop soveltaa asetuksia {settings}, ja vain, kun se on rekisteröity ja konsoli käyttää HTTPS:ää.",
+    "applied_by_both_plain": "NeoDesk Desktop ja NeoDesk Companion soveltavat asetuksia {settings}.",
+    "applied_by_desktop_plain": "Vain NeoDesk Desktop soveltaa asetuksia {settings}.",
     "applied_by_companion": "Vain NeoDesk Companion soveltaa asetuksia {settings}.",
     "applied_by_none_rest": "Mikään sovellus ei vielä sovella muita tämän ryhmän asetuksia.",
     "allow_shell": "Komentotulkki laitteissa ilman työpöytää",

@@ -7389,6 +7389,8 @@
     "add_operator": "Додати обліковий запис",
     "applied_by_both": "NeoDesk Desktop і NeoDesk Companion застосовують {settings}, NeoDesk Desktop лише тоді, коли його зареєстровано і консоль працює через HTTPS.",
     "applied_by_desktop": "Лише NeoDesk Desktop застосовує {settings}, і лише тоді, коли його зареєстровано і консоль працює через HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop і NeoDesk Companion застосовують {settings}.",
+    "applied_by_desktop_plain": "Лише NeoDesk Desktop застосовує {settings}.",
     "applied_by_companion": "Лише NeoDesk Companion застосовує {settings}.",
     "applied_by_none_rest": "Інші налаштування тут ще не застосовує жоден застосунок.",
     "allow_shell": "Оболонка на пристроях без робочого столу",

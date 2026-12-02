@@ -7385,6 +7385,8 @@
     "add_operator": "Thêm tài khoản",
     "applied_by_both": "NeoDesk Desktop và NeoDesk Companion áp dụng {settings}, NeoDesk Desktop chỉ khi đã được đăng ký và bảng điều khiển chạy trên HTTPS.",
     "applied_by_desktop": "Chỉ NeoDesk Desktop áp dụng {settings}, và chỉ khi đã được đăng ký và bảng điều khiển chạy trên HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop và NeoDesk Companion áp dụng {settings}.",
+    "applied_by_desktop_plain": "Chỉ NeoDesk Desktop áp dụng {settings}.",
     "applied_by_companion": "Chỉ NeoDesk Companion áp dụng {settings}.",
     "applied_by_none_rest": "Các cài đặt khác ở đây chưa được ứng dụng nào áp dụng.",
     "allow_shell": "Shell trên thiết bị không có màn hình nền",
