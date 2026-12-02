@@ -1,0 +1,49 @@
+/**
+ * USB and drive access saves a device's rules on the server and shows them
+ * again when the device is opened later (#384). The rule is put back as it
+ * was at the end, so the rules pages' run sees the device unchanged.
+ */
+import { test, expect, expectNoAxeViolations } from './fixtures.ts';
+import { UI } from './roles.ts';
+
+const waitData = expect.configure({ timeout: 30_000 });
+
+test.use({ role: 'admin' });
+
+test('a saved USB rule is there when the device is opened again', async ({ page }) => {
+	await page.goto(`${UI}/resource-control`);
+	const rows = page.locator('tbody tr[data-key]');
+	await waitData(rows.first()).toBeVisible();
+	const row = rows.last();
+	const sheet = page.getByRole('dialog');
+
+	async function open() {
+		await row.locator('td').nth(1).click();
+		await expect(sheet).toBeVisible();
+		await waitData(sheet.locator('h3.form-section-title')).toHaveCount(5);
+		return sheet.getByLabel('USB storage', { exact: true });
+	}
+	async function save(value: string) {
+		const policy = await open();
+		await policy.selectOption(value);
+		await sheet.getByRole('button', { name: 'Save rules' }).click();
+		await waitData(sheet.getByText('Saved', { exact: true })).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+	}
+
+	const before = await (await open()).inputValue();
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	const other = before === 'blocked' ? 'allowed' : 'blocked';
+	await save(other);
+
+	await page.reload();
+	await waitData(rows.first()).toBeVisible();
+	await expect(await open()).toHaveValue(other);
+	await expectNoAxeViolations(page);
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+
+	await save(before);
+});
