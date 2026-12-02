@@ -7379,6 +7379,8 @@
     "add_operator": "アカウントを追加",
     "applied_by_both": "NeoDesk Desktop と NeoDesk Companion は {settings} を適用します。NeoDesk Desktop が適用するのは、登録済みでコンソールが HTTPS を使っている場合だけです。",
     "applied_by_desktop": "{settings} を適用するのは NeoDesk Desktop だけで、登録済みでコンソールが HTTPS を使っている場合に限ります。",
+    "applied_by_both_plain": "NeoDesk Desktop と NeoDesk Companion は {settings} を適用します。",
+    "applied_by_desktop_plain": "{settings} を適用するのは NeoDesk Desktop だけです。",
     "applied_by_companion": "{settings} を適用するのは NeoDesk Companion だけです。",
     "applied_by_none_rest": "ここにあるほかの設定は、まだどのアプリも適用しません。",
     "allow_shell": "デスクトップのないデバイスのシェル",

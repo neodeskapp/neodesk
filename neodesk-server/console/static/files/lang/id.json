@@ -7385,6 +7385,8 @@
     "add_operator": "Tambah akun",
     "applied_by_both": "NeoDesk Desktop dan NeoDesk Companion menerapkan {settings}, NeoDesk Desktop hanya saat sudah terdaftar dan konsol memakai HTTPS.",
     "applied_by_desktop": "Hanya NeoDesk Desktop yang menerapkan {settings}, dan hanya saat sudah terdaftar dan konsol memakai HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop dan NeoDesk Companion menerapkan {settings}.",
+    "applied_by_desktop_plain": "Hanya NeoDesk Desktop yang menerapkan {settings}.",
     "applied_by_companion": "Hanya NeoDesk Companion yang menerapkan {settings}.",
     "applied_by_none_rest": "Pengaturan lain di sini belum diterapkan oleh aplikasi mana pun.",
     "allow_shell": "Shell di perangkat tanpa desktop",

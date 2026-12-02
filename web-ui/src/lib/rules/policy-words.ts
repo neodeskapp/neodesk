@@ -66,10 +66,18 @@ export function fieldList(fields: readonly string[]): string {
 }
 
 /**
+ * The settings the apps take from their heartbeat's answer (the server's
+ * update options, api.updatePolicyOptions), not from the device policy:
+ * they need no enrollment and no HTTPS.
+ */
+export const HEARTBEAT_FIELDS: ReadonlySet<string> = new Set(['update.auto_update', 'update.channel']);
+
+/**
  * Which app applies which of a device group's settings, in words: the
  * settings both apps apply, those only one of them applies, then whether
  * any is left that no app applies. The desktop app reads its policy only
- * when it's enrolled and the console is on HTTPS, so its sentences say so.
+ * when it's enrolled and the console is on HTTPS, so its sentences say
+ * so, but for the settings of HEARTBEAT_FIELDS.
  */
 export function appliesWords(w: WhoApplies): string {
 	const headless = w.headless ?? [];
@@ -79,21 +87,39 @@ export function appliesWords(w: WhoApplies): string {
 			'Neither NeoDesk Desktop nor NeoDesk Companion applies this group yet. It is saved and handed to devices that ask.'
 		);
 	const out: string[] = [];
-	if (w.both.length)
+	// The update settings reach the apps with their heartbeat, not with the
+	// device policy, so they need no enrollment or HTTPS (#498)
+	const both = w.both.filter((f) => !HEARTBEAT_FIELDS.has(f));
+	const bothPlain = w.both.filter((f) => HEARTBEAT_FIELDS.has(f));
+	const desktop = w.desktop.filter((f) => !HEARTBEAT_FIELDS.has(f));
+	const desktopPlain = w.desktop.filter((f) => HEARTBEAT_FIELDS.has(f));
+	if (both.length)
 		out.push(
 			tf(
 				'policies.applied_by_both',
 				"NeoDesk Desktop and NeoDesk Companion apply {settings}, NeoDesk Desktop only when it's enrolled and the console is on HTTPS.",
-				{ settings: fieldList(w.both) }
+				{ settings: fieldList(both) }
 			)
 		);
-	if (w.desktop.length)
+	if (bothPlain.length)
+		out.push(
+			tf('policies.applied_by_both_plain', 'NeoDesk Desktop and NeoDesk Companion apply {settings}.', {
+				settings: fieldList(bothPlain)
+			})
+		);
+	if (desktop.length)
 		out.push(
 			tf(
 				'policies.applied_by_desktop',
 				"Only NeoDesk Desktop applies {settings}, and only when it's enrolled and the console is on HTTPS.",
-				{ settings: fieldList(w.desktop) }
+				{ settings: fieldList(desktop) }
 			)
+		);
+	if (desktopPlain.length)
+		out.push(
+			tf('policies.applied_by_desktop_plain', 'Only NeoDesk Desktop applies {settings}.', {
+				settings: fieldList(desktopPlain)
+			})
 		);
 	if (w.companion.length)
 		out.push(

@@ -7379,6 +7379,8 @@
     "add_operator": "계정 추가",
     "applied_by_both": "NeoDesk Desktop과 NeoDesk Companion이 {settings}을(를) 적용합니다. NeoDesk Desktop은 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
     "applied_by_desktop": "{settings}은(는) NeoDesk Desktop만 적용하며, 등록되어 있고 콘솔이 HTTPS를 사용할 때만 적용합니다.",
+    "applied_by_both_plain": "NeoDesk Desktop과 NeoDesk Companion이 {settings}을(를) 적용합니다.",
+    "applied_by_desktop_plain": "{settings}은(는) NeoDesk Desktop만 적용합니다.",
     "applied_by_companion": "{settings}은(는) NeoDesk Companion만 적용합니다.",
     "applied_by_none_rest": "여기의 다른 설정은 아직 어떤 앱도 적용하지 않습니다.",
     "allow_shell": "데스크톱이 없는 장치의 셸",
