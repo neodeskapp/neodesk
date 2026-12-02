@@ -1,9 +1,13 @@
 package onboard
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"net/url"
+	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/console/clientrelease"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/onboard"
 )
@@ -36,7 +40,7 @@ func (h *handlers) noScriptJoin(r *http.Request, code string) string {
 		InstallCommand: "curl -fsSL '" + c.Base() + "/join/" + code + "/install.sh' | sudo sh",
 		DeepLink:       c.DeepLink(onboard.KindJoin, code),
 	}
-	if offers, err := h.releases.Offers(r.Context(), onboard.KindJoin); err == nil {
+	if offers, err := h.pageOffers(r.Context(), onboard.KindJoin); err == nil {
 		for _, o := range offers {
 			q := url.Values{"os": {o.OS}, "arch": {o.Arch}, "format": {o.Format}}
 			facts.Downloads = append(facts.Downloads, onboard.NoScriptDownload{
@@ -49,4 +53,37 @@ func (h *handlers) noScriptJoin(r *http.Request, code string) string {
 	return onboard.NoScriptJoin(func(key string, vars map[string]any) string {
 		return kit.T(r, key, kit.Vars(flatten(vars)...))
 	}, facts)
+}
+
+// pageOfferWait is how long the invite page waits for the client release
+// before it goes out without its download links. Without a release at
+// hand the first page asks GitHub, which can take up to its 30 seconds
+// (#518); the question goes on in the background, and the next page has
+// the links. The web app asks for them itself.
+var pageOfferWait = 3 * time.Second
+
+// errReleaseSlow is a release that did not come within pageOfferWait.
+var errReleaseSlow = errors.New("the client release did not come in time")
+
+// pageOffers is releases.Offers for a page, given up after pageOfferWait.
+func (h *handlers) pageOffers(ctx context.Context, kind string) ([]clientrelease.Offer, error) {
+	type result struct {
+		offers []clientrelease.Offer
+		err    error
+	}
+	done := make(chan result, 1)
+	go func() {
+		offers, err := h.releases.Offers(context.WithoutCancel(ctx), kind)
+		done <- result{offers, err}
+	}()
+	timer := time.NewTimer(pageOfferWait)
+	defer timer.Stop()
+	select {
+	case got := <-done:
+		return got.offers, got.err
+	case <-timer.C:
+		return nil, errReleaseSlow
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
