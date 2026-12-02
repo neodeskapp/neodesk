@@ -317,7 +317,9 @@ describe('device data', () => {
 	test('total memory: bytes from the hardware snapshot, GiB from the console', () => {
 		const fromSnapshot = sysinfoOf(
 			device({
-				telemetry: { snapshots: { hardware: { status: 'ok', data: { memory_bytes: 17_179_869_184, memory_gb: 99 } } } }
+				telemetry: {
+					snapshots: { hardware: { status: 'ok', data: { memory_bytes: 17_179_869_184, memory_gb: 99 } } }
+				}
 			} as Partial<PanelDevice>)
 		);
 		expect(fromSnapshot?.memoryBytes).toBe(17_179_869_184);

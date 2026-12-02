@@ -33,7 +33,17 @@
 	import { chat } from './client.svelte.ts';
 	import Composer from './Composer.svelte';
 	import { EMOJI_GROUPS, QUICK } from './emoji.ts';
-	import { dayKey, eventText, isMine, mayEdit, msOf, relativeDay, seen, startsRun, unreadIn } from './logic.ts';
+	import {
+		dayKey,
+		eventText,
+		isMine,
+		mayEdit,
+		msOf,
+		relativeDay,
+		seen,
+		startsRun,
+		unreadIn
+	} from './logic.ts';
 	import MessageBubble from './MessageBubble.svelte';
 	import type { Message } from './types.ts';
 

@@ -24,7 +24,12 @@ export const SAVE_LABEL: Readonly<Record<RcCategory, string>> = {
 export interface RcValues {
 	usb: { storage_policy: string; whitelist: string[]; audit_log: boolean };
 	optical: { policy: string; audit_log: boolean };
-	monitors: { max_count: number | null; resolution: string; brightness_percent: number; power_schedule: string };
+	monitors: {
+		max_count: number | null;
+		resolution: string;
+		brightness_percent: number;
+		power_schedule: string;
+	};
 	disks: {
 		readonly: boolean;
 		encryption_required: boolean;
