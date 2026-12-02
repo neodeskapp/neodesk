@@ -667,7 +667,6 @@
     "tag_deleting": "Menghapus…",
     "group_billing_no_packages": "Belum ada paket.",
     "group_billing_new_section": "Paket baru",
-    "group_billing_currency_hint": "Kode tiga huruf, misalnya EUR.",
     "group_billing_title": "Paket dukungan untuk {name}",
     "strategy_assign_filter": "Cari perangkat",
     "strategy_assign_filter_hint": "Ketik sebagian ID atau nama. Perangkat yang dicentang tetap dicentang saat disembunyikan.",
@@ -7956,7 +7955,6 @@
       "error_preview": "Pratinjau bulan tidak dapat dimuat.",
       "error_settings": "Pengaturan notifikasi tidak dapat dimuat.",
       "name_required": "Masukkan nama untuk paket.",
-      "rate_required": "Masukkan tarif kelebihan 0 atau lebih.",
       "no_end": "Tanpa tanggal akhir",
       "remove_assignment": "Hapus penetapan",
       "remove_assignment_title": "Hapus {package} dari {name}?",
@@ -8022,7 +8020,9 @@
       "preview_sheet_desc": "Berapa banyak waktu termasuk yang dipakai paket dalam sebulan, dan waktu yang ditagih di luarnya.",
       "save_failed": "Tidak dapat menyimpan. Coba lagi.",
       "error_targets": "Tidak dapat memuat grup perangkat: {error}",
-      "reports_description": "Sesi yang masih menunggu laporan kerja, dan berapa banyak waktu yang termasuk yang dipakai setiap penugasan bulan ini. Penagihan adalah fitur awal dan masih dapat berubah."
+      "reports_description": "Sesi yang masih menunggu laporan kerja, dan berapa banyak waktu yang termasuk yang dipakai setiap penugasan bulan ini. Penagihan adalah fitur awal dan masih dapat berubah.",
+      "currency_locked": "Mata uang tidak dapat diubah selama paket ditetapkan.",
+      "amount_invalid": "Masukkan jumlah 0 atau lebih, misalnya {example}."
     },
     "rules": {
       "applied": "Aturan yang diterapkan",
@@ -8069,7 +8069,9 @@
       "seconds": "Detik",
       "server": "Aturan server",
       "server_value": "Aturan server ({value})",
-      "title": "Waktu ditagih"
+      "title": "Waktu ditagih",
+      "default_currency": "Mata uang paket baru",
+      "default_currency_hint": "Mata uang awal untuk paket baru. Penetapan dan sesi sebuah paket ditagih dalam mata uangnya."
     }
   },
   "remote_dashboard": {

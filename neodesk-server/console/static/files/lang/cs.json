@@ -663,7 +663,6 @@
     "tag_deleting": "Mazání…",
     "group_billing_no_packages": "Zatím nejsou žádné balíčky.",
     "group_billing_new_section": "Nový balíček",
-    "group_billing_currency_hint": "Třípísmenný kód, například EUR.",
     "group_billing_title": "Balíček podpory pro {name}",
     "strategy_assign_filter": "Najít zařízení",
     "strategy_assign_filter_hint": "Napište část ID nebo názvu. Zaškrtnutá zařízení zůstanou zaškrtnutá, i když jsou skrytá.",
@@ -7998,7 +7997,6 @@
       "error_preview": "Náhled měsíce se nepodařilo načíst.",
       "error_settings": "Nastavení upozornění se nepodařilo načíst.",
       "name_required": "Zadejte název balíčku.",
-      "rate_required": "Zadejte sazbu za překročení 0 nebo vyšší.",
       "no_end": "Bez data konce",
       "remove_assignment": "Odebrat přiřazení",
       "remove_assignment_title": "Odebrat {package} skupině {name}?",
@@ -8064,7 +8062,9 @@
       "preview_sheet_desc": "Kolik zahrnutého času balíček v měsíci využil a kolik času se účtovalo navíc.",
       "save_failed": "Uložení se nezdařilo. Zkuste to znovu.",
       "error_targets": "Skupiny zařízení se nepodařilo načíst: {error}",
-      "reports_description": "Relace, které ještě čekají na výkaz práce, a kolik zahrnutého času každé přiřazení tento měsíc spotřebovalo. Fakturace je raná funkce a může se ještě měnit."
+      "reports_description": "Relace, které ještě čekají na výkaz práce, a kolik zahrnutého času každé přiřazení tento měsíc spotřebovalo. Fakturace je raná funkce a může se ještě měnit.",
+      "currency_locked": "Měnu nelze změnit, dokud je balíček přiřazen.",
+      "amount_invalid": "Zadejte částku 0 nebo vyšší, například {example}."
     },
     "rules": {
       "applied": "Použitá pravidla",
@@ -8111,7 +8111,9 @@
       "seconds": "Sekundy",
       "server": "Pravidlo serveru",
       "server_value": "Pravidlo serveru ({value})",
-      "title": "Účtovaný čas"
+      "title": "Účtovaný čas",
+      "default_currency": "Měna nových balíčků",
+      "default_currency_hint": "Měna, se kterou nový balíček začíná. Přiřazení a relace balíčku se účtují v jeho měně."
     }
   },
   "remote_dashboard": {

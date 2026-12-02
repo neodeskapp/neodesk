@@ -4,15 +4,14 @@
   "method": "POST",
   "path": "/api/panel/billing/contracts",
   "body": {
-   "currency": "EUR",
-   "hourly_rate": 19.99,
-   "overage_rate": 2.5,
+   "hourly_rate_minor": 1999,
+   "overage_rate_minor": 250,
    "package_id": "{package}",
    "target_key": "900100010",
    "target_type": "device"
   }
  },
- "recordings": 2,
+ "recordings": 3,
  "answers": [
   {
    "roles": [
@@ -75,23 +74,17 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    {
-     "path": "id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "package_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    }
+    "id",
+    "package_id"
    ],
    "body": {
     "kind": "json",
     "json": {
      "created_at": "0001-01-01T00:00:00Z",
-     "currency": "EUR",
-     "hourly_rate": 19.99,
+     "currency": "USD",
+     "hourly_rate_minor": 1999,
      "id": "<volatile>",
-     "overage_rate": 2.5,
+     "overage_rate_minor": 250,
      "package_id": "<volatile>",
      "remaining_minutes": 120,
      "status": "active",

@@ -527,7 +527,7 @@ func (d *demo) seedBilling(ctx context.Context, c *consoleClient, orgIDs map[str
 		if !truthy(pkg) {
 			if pkg, err = c.api(ctx, http.MethodPost, "/api/panel/billing/packages", object{
 				{"name", p.Name}, {"description", p.Description}, {"included_minutes", p.IncludedMinutes},
-				{"overage_rate", p.OverageRate}, {"currency", p.Currency}, {"rounding_minutes", p.RoundingMinutes},
+				{"overage_rate_minor", float64(p.OverageRateMinor)}, {"currency", p.Currency}, {"rounding_minutes", p.RoundingMinutes},
 			}); err != nil {
 				return nil, err
 			}
@@ -567,7 +567,7 @@ func (d *demo) seedBilling(ctx context.Context, c *consoleClient, orgIDs map[str
 		if !truthy(found) {
 			if found, err = c.api(ctx, http.MethodPost, "/api/panel/billing/contracts", object{
 				{"target_type", k.Target}, {"target_key", targetKey}, {"package_id", prop(pkg, "id")}, {"status", k.Status},
-				{"currency", prop(pkg, "currency")}, {"hourly_rate", 0.0},
+				{"hourly_rate_minor", 0.0},
 			}); err != nil {
 				return nil, err
 			}

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // Enrollment mode constants for Dual Key System.
@@ -399,7 +400,7 @@ func DefaultConfig() *Config {
 		BillingMaxClockSkewMS:     2000,
 		BillingRequireSyncedClock: true,
 		BillingTrustOSNTP:         runtime.GOOS == "linux",
-		BillingRoundingMinutes:    1,
+		BillingRoundingMinutes:    money.DefaultRoundingMinutes,
 		BillingTimezone:           "", // empty → resolve from OS / UTC at use site
 	}
 }

@@ -661,7 +661,6 @@
     "tag_deleting": "削除しています…",
     "group_billing_no_packages": "パッケージはまだありません。",
     "group_billing_new_section": "新しいパッケージ",
-    "group_billing_currency_hint": "3 文字のコード（例: EUR）",
     "group_billing_title": "{name} のサポートパッケージ",
     "strategy_assign_filter": "デバイスを検索",
     "strategy_assign_filter_hint": "ID や名前の一部を入力します。チェックしたデバイスは非表示になってもチェックされたままです。",
@@ -7950,7 +7949,6 @@
       "error_preview": "月のプレビューを読み込めませんでした。",
       "error_settings": "通知設定を読み込めませんでした。",
       "name_required": "パッケージ名を入力してください。",
-      "rate_required": "0 以上の超過料金を入力してください。",
       "no_end": "終了日なし",
       "remove_assignment": "割り当てを解除",
       "remove_assignment_title": "{name} から {package} を解除しますか?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "1 か月にパッケージが使った含まれる時間と、それを超えて請求された時間です。",
       "save_failed": "保存できませんでした。もう一度お試しください。",
       "error_targets": "デバイスグループを読み込めませんでした: {error}",
-      "reports_description": "作業レポートを待っているセッションと、各割り当てが今月使った含まれる時間です。請求は初期段階の機能で、今後変わる可能性があります。"
+      "reports_description": "作業レポートを待っているセッションと、各割り当てが今月使った含まれる時間です。請求は初期段階の機能で、今後変わる可能性があります。",
+      "currency_locked": "パッケージが割り当てられている間は通貨を変更できません。",
+      "amount_invalid": "0 以上の金額を入力してください (例: {example})。"
     },
     "rules": {
       "applied": "適用されたルール",
@@ -8063,7 +8063,9 @@
       "seconds": "秒",
       "server": "サーバーのルール",
       "server_value": "サーバーのルール（{value}）",
-      "title": "課金時間"
+      "title": "課金時間",
+      "default_currency": "新しいパッケージの通貨",
+      "default_currency_hint": "新しいパッケージの初期の通貨です。パッケージの割り当てとセッションは、そのパッケージの通貨で請求されます。"
     }
   },
   "remote_dashboard": {

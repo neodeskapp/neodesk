@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // Times are milliseconds since 1970 as float64, computed in the order the
@@ -773,7 +775,8 @@ type pkgTerms struct {
 	Currency        any
 	IncludedMinutes float64
 	RoundingMinutes float64
-	OverageRate     float64
+	// OverageRateMinor is per hour in minor units of Currency
+	OverageRateMinor int64
 }
 
 // termsOf reads a package from the console's answer, as the seed used the
@@ -781,11 +784,11 @@ type pkgTerms struct {
 func termsOf(pkg any) pkgTerms {
 	rounding := or(prop(pkg, "rounding_minutes"), 10.0)
 	return pkgTerms{
-		ID:              prop(pkg, "id"),
-		Currency:        prop(pkg, "currency"),
-		IncludedMinutes: toNumber(prop(pkg, "included_minutes")),
-		RoundingMinutes: toNumber(rounding),
-		OverageRate:     toNumber(prop(pkg, "overage_rate")),
+		ID:               prop(pkg, "id"),
+		Currency:         prop(pkg, "currency"),
+		IncludedMinutes:  toNumber(prop(pkg, "included_minutes")),
+		RoundingMinutes:  toNumber(rounding),
+		OverageRateMinor: int64(toNumber(prop(pkg, "overage_rate_minor"))),
 	}
 }
 
@@ -798,7 +801,8 @@ type billingRow struct {
 	StartedAt                      stamp
 	EndedAt                        any // stamp, or "" for the running session
 	RawSeconds, Billed, Included   float64
-	Overage, Amount                float64
+	Overage                        float64
+	AmountMinor                    int64 // the overage amount, in minor units of Currency
 	Currency                       any
 	CreatedAt, UpdatedAt           stamp
 	Ledger                         []ledgerRow
@@ -841,14 +845,14 @@ func (d *demo) billingRows(orgIDs map[string]any, terms map[string]pkgTerms, con
 		included := jsMin(billed, left)
 		overage := billed - included
 		used[s.Org] = usedSoFar(used, s.Org) + included
-		amount := round(mul(mul(overage/60, pkg.OverageRate), 100)) / 100
+		amount := money.Amount(int(overage), pkg.OverageRateMinor)
 		relay := "demo-relay-bs-" + strconv.Itoa(i+1)
 		row := billingRow{
 			ID: id, Org: s.Org, OrgID: orgIDs[s.Org], ContractID: contractIDs[s.Org],
 			Operator: s.Operator, DeviceID: s.DeviceID, DeviceName: d.dev[s.DeviceID].Hostname,
 			RelayUUID: relay, Status: s.Status, Phase: "included",
 			StartedAt: stamp{started, sqlSeconds}, EndedAt: "",
-			Billed: billed, Included: included, Overage: overage, Amount: amount,
+			Billed: billed, Included: included, Overage: overage, AmountMinor: amount,
 			Currency: pkg.Currency, CreatedAt: stamp{started, sqlSeconds}, UpdatedAt: stamp{started, sqlSeconds},
 		}
 		if overage > 0 {

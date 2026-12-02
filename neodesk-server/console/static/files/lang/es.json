@@ -661,7 +661,6 @@
     "tag_deleting": "Eliminando…",
     "group_billing_no_packages": "Todavía no hay paquetes.",
     "group_billing_new_section": "Nuevo paquete",
-    "group_billing_currency_hint": "Código de tres letras, por ejemplo EUR.",
     "group_billing_title": "Paquete de soporte de {name}",
     "strategy_assign_filter": "Buscar dispositivos",
     "strategy_assign_filter_hint": "Escriba parte de un ID o nombre. Los dispositivos marcados siguen marcados aunque se oculten.",
@@ -7950,7 +7949,6 @@
       "error_preview": "No se pudo cargar la vista del mes.",
       "error_settings": "No se pudieron cargar los ajustes de avisos.",
       "name_required": "Escribe un nombre para el paquete.",
-      "rate_required": "Escribe una tarifa por exceso de 0 o más.",
       "no_end": "Sin fecha de fin",
       "remove_assignment": "Quitar asignación",
       "remove_assignment_title": "¿Quitar {package} de {name}?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "Cuánto del tiempo incluido usó el paquete en un mes y el tiempo facturado aparte.",
       "save_failed": "No se pudo guardar. Vuelva a intentarlo.",
       "error_targets": "No se pudieron cargar los grupos de dispositivos: {error}",
-      "reports_description": "Sesiones que aún esperan un informe de trabajo y cuánto tiempo incluido ha usado cada asignación este mes. La facturación es una función temprana y aún puede cambiar."
+      "reports_description": "Sesiones que aún esperan un informe de trabajo y cuánto tiempo incluido ha usado cada asignación este mes. La facturación es una función temprana y aún puede cambiar.",
+      "currency_locked": "La moneda no se puede cambiar mientras el paquete esté asignado.",
+      "amount_invalid": "Escribe un importe de 0 o más, por ejemplo {example}."
     },
     "rules": {
       "applied": "Reglas aplicadas",
@@ -8063,7 +8063,9 @@
       "seconds": "Segundos",
       "server": "Regla del servidor",
       "server_value": "Regla del servidor ({value})",
-      "title": "Tiempo facturado"
+      "title": "Tiempo facturado",
+      "default_currency": "Moneda de paquetes nuevos",
+      "default_currency_hint": "La moneda con la que empieza un paquete nuevo. Las asignaciones y sesiones de un paquete se facturan en su moneda."
     }
   },
   "remote_dashboard": {

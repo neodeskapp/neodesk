@@ -202,15 +202,15 @@ var organizations = []organization{
 type billingPackage struct {
 	Key, Name, Description string
 	IncludedMinutes        float64
-	OverageRate            float64
+	OverageRateMinor       int64 // per hour, in cents of Currency
 	Currency               string
 	RoundingMinutes        float64
 }
 
 var billingPackages = []billingPackage{
-	{"business", "Demo Business Care", "20 hours of remote support a month for small offices", 1200, 48, "EUR", 10},
-	{"basic", "Demo Basic Support", "5 hours a month, billed in 15 minute steps", 300, 60, "EUR", 15},
-	{"payg", "Demo Pay As You Go", "No included time, every session is billed", 0, 75, "EUR", 5},
+	{"business", "Demo Business Care", "20 hours of remote support a month for small offices", 1200, 4800, "EUR", 10},
+	{"basic", "Demo Basic Support", "5 hours a month, billed in 15 minute steps", 300, 6000, "EUR", 15},
+	{"payg", "Demo Pay As You Go", "No included time, every session is billed", 0, 7500, "EUR", 5},
 }
 
 // contract assigns a package to an organization ("org") or to the

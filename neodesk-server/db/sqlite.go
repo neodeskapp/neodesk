@@ -555,63 +555,13 @@ func (s *SQLiteDB) migrateSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_audit_alarms_type ON audit_alarms(alarm_type, created_at)`,
 
 		// Billing / commercialization module
-		`CREATE TABLE IF NOT EXISTS billing_packages (
-			id TEXT PRIMARY KEY,
-			name TEXT NOT NULL,
-			description TEXT DEFAULT '',
-			included_minutes INTEGER NOT NULL DEFAULT 0,
-			overage_rate REAL NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
-			created_at TEXT DEFAULT (datetime('now')),
-			updated_at TEXT DEFAULT (datetime('now'))
-		)`,
-		`CREATE TABLE IF NOT EXISTS billing_contracts (
-			id TEXT PRIMARY KEY,
-			target_type TEXT NOT NULL DEFAULT 'org',
-			target_key TEXT NOT NULL,
-			package_id TEXT NOT NULL,
-			status TEXT NOT NULL DEFAULT 'active',
-			remaining_minutes INTEGER NOT NULL DEFAULT 0,
-			overage_rate REAL,
-			hourly_rate REAL NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
-			valid_from TEXT,
-			valid_until TEXT,
-			created_at TEXT DEFAULT (datetime('now')),
-			updated_at TEXT DEFAULT (datetime('now')),
-			UNIQUE(target_type, target_key),
-			FOREIGN KEY (package_id) REFERENCES billing_packages(id)
-		)`,
-		`CREATE INDEX IF NOT EXISTS idx_billing_contracts_target ON billing_contracts(target_type, target_key)`,
-		`CREATE INDEX IF NOT EXISTS idx_billing_contracts_status ON billing_contracts(status)`,
-		`CREATE TABLE IF NOT EXISTS billing_sessions (
-			id TEXT PRIMARY KEY,
-			org_id TEXT NOT NULL,
-			contract_id TEXT NOT NULL DEFAULT '',
-			operator_id TEXT NOT NULL DEFAULT '',
-			operator_name TEXT NOT NULL DEFAULT '',
-			device_id TEXT NOT NULL,
-			device_name TEXT NOT NULL DEFAULT '',
-			relay_uuid TEXT NOT NULL DEFAULT '',
-			transport TEXT NOT NULL DEFAULT 'rustdesk',
-			status TEXT NOT NULL DEFAULT 'active',
-			billing_phase TEXT NOT NULL DEFAULT 'included',
-			started_at TEXT NOT NULL,
-			ended_at TEXT,
-			raw_seconds INTEGER NOT NULL DEFAULT 0,
-			billed_minutes INTEGER NOT NULL DEFAULT 0,
-			included_minutes_used INTEGER NOT NULL DEFAULT 0,
-			overage_minutes INTEGER NOT NULL DEFAULT 0,
-			amount_included REAL NOT NULL DEFAULT 0,
-			amount_overage REAL NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
-			clock_offset_ms_at_start INTEGER NOT NULL DEFAULT 0,
-			clock_synced_at_start INTEGER NOT NULL DEFAULT 1,
-			created_at TEXT DEFAULT (datetime('now')),
-			updated_at TEXT DEFAULT (datetime('now'))
-		)`,
-		`CREATE INDEX IF NOT EXISTS idx_billing_sessions_org ON billing_sessions(org_id, started_at)`,
-		`CREATE INDEX IF NOT EXISTS idx_billing_sessions_relay ON billing_sessions(relay_uuid)`,
+		sqliteBillingPackages,
+		sqliteBillingContracts,
+		sqliteBillingIndexes[0],
+		sqliteBillingIndexes[1],
+		sqliteBillingSessions,
+		sqliteBillingIndexes[2],
+		sqliteBillingIndexes[3],
 		`CREATE TABLE IF NOT EXISTS billing_session_ledger (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			session_id TEXT NOT NULL,
@@ -629,26 +579,9 @@ func (s *SQLiteDB) migrateSchema() error {
 			ticket_ref TEXT DEFAULT '',
 			created_at TEXT DEFAULT (datetime('now'))
 		)`,
-		`CREATE TABLE IF NOT EXISTS billing_currencies (
-			code TEXT PRIMARY KEY,
-			symbol TEXT NOT NULL DEFAULT '',
-			exchange_rate_to_base REAL NOT NULL DEFAULT 1
-		)`,
 		// Immutable per-month usage snapshots for commercialization package preview.
-		`CREATE TABLE IF NOT EXISTS billing_period_totals (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			contract_id TEXT NOT NULL,
-			package_id TEXT NOT NULL DEFAULT '',
-			period_ym TEXT NOT NULL,
-			timezone TEXT NOT NULL DEFAULT 'UTC',
-			included_minutes_used INTEGER NOT NULL DEFAULT 0,
-			overage_minutes INTEGER NOT NULL DEFAULT 0,
-			amount_overage REAL NOT NULL DEFAULT 0,
-			included_limit_snapshot INTEGER NOT NULL DEFAULT 0,
-			updated_at TEXT DEFAULT (datetime('now')),
-			UNIQUE(contract_id, period_ym)
-		)`,
-		`CREATE INDEX IF NOT EXISTS idx_billing_period_totals_pkg ON billing_period_totals(package_id, period_ym)`,
+		sqliteBillingPeriodTotals,
+		sqliteBillingIndexes[4],
 
 		// User/device groups + strategies (API-port consolidation Phase A)
 		`CREATE TABLE IF NOT EXISTS user_groups (
@@ -795,7 +728,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		// peers/users: Pro strategy assignment GUIDs
 		{"peers", "guid", `ALTER TABLE peers ADD COLUMN guid TEXT DEFAULT ''`},
 		{"users", "guid", `ALTER TABLE users ADD COLUMN guid TEXT DEFAULT ''`},
-		{"billing_packages", "rounding_minutes", `ALTER TABLE billing_packages ADD COLUMN rounding_minutes INTEGER NOT NULL DEFAULT 10`},
+		{"billing_packages", "rounding_minutes", `ALTER TABLE billing_packages ADD COLUMN rounding_minutes INTEGER NOT NULL DEFAULT 1`},
 		{"billing_packages", "rules", `ALTER TABLE billing_packages ADD COLUMN rules TEXT NOT NULL DEFAULT ''`},
 		{"billing_contracts", "current_period_ym", `ALTER TABLE billing_contracts ADD COLUMN current_period_ym TEXT NOT NULL DEFAULT ''`},
 		{"billing_period_totals", "included_limit_snapshot", `ALTER TABLE billing_period_totals ADD COLUMN included_limit_snapshot INTEGER NOT NULL DEFAULT 0`},
@@ -892,7 +825,7 @@ func (s *SQLiteDB) migrateSchema() error {
 		return fmt.Errorf("db: users credentials trigger: %w", err)
 	}
 
-	if err := s.migrateBillingOrgContracts(); err != nil {
+	if err := s.migrateBillingMinorUnits(); err != nil {
 		return err
 	}
 
@@ -1030,33 +963,6 @@ func (s *SQLiteDB) migrateUsersDropLegacyRoleCheck() error {
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("db: commit users role-check migration: %w", err)
-	}
-	return nil
-}
-
-// migrateBillingOrgContracts copies legacy billing_org_contracts rows into billing_contracts.
-func (s *SQLiteDB) migrateBillingOrgContracts() error {
-	var name string
-	err := s.db.QueryRow(
-		`SELECT name FROM sqlite_master WHERE type='table' AND name='billing_org_contracts'`,
-	).Scan(&name)
-	if err != nil {
-		return nil // table does not exist
-	}
-	var n int
-	if err := s.db.QueryRow(`SELECT COUNT(*) FROM billing_contracts`).Scan(&n); err != nil {
-		return fmt.Errorf("db: billing_contracts count: %w", err)
-	}
-	if n > 0 {
-		return nil
-	}
-	_, err = s.db.Exec(`
-		INSERT OR IGNORE INTO billing_contracts
-			(id, target_type, target_key, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at)
-		SELECT id, 'org', org_id, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at
-		FROM billing_org_contracts`)
-	if err != nil {
-		return fmt.Errorf("db: migrate billing_org_contracts: %w", err)
 	}
 	return nil
 }

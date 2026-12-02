@@ -665,7 +665,6 @@
     "tag_deleting": "Usuwanie…",
     "group_billing_no_packages": "Nie ma jeszcze pakietów.",
     "group_billing_new_section": "Nowy pakiet",
-    "group_billing_currency_hint": "Trzyliterowy kod, na przykład EUR.",
     "group_billing_title": "Pakiet wsparcia dla {name}",
     "strategy_assign_filter": "Znajdź urządzenia",
     "strategy_assign_filter_hint": "Wpisz część ID lub nazwy. Zaznaczone urządzenia pozostają zaznaczone, gdy są ukryte.",
@@ -8046,7 +8045,6 @@
       "error_preview": "Nie udało się wczytać podglądu miesiąca.",
       "error_settings": "Nie udało się wczytać ustawień powiadomień.",
       "name_required": "Wpisz nazwę pakietu.",
-      "rate_required": "Wpisz stawkę za nadwyżkę równą 0 lub większą.",
       "no_end": "Bez daty końcowej",
       "remove_assignment": "Usuń przypisanie",
       "remove_assignment_title": "Usunąć {package} z {name}?",
@@ -8112,7 +8110,9 @@
       "preview_sheet_desc": "Ile czasu w pakiecie wykorzystano w miesiącu i ile czasu rozliczono ponad niego.",
       "save_failed": "Nie udało się zapisać. Spróbuj ponownie.",
       "error_targets": "Nie udało się wczytać grup urządzeń: {error}",
-      "reports_description": "Sesje, które wciąż czekają na raport z pracy, i ile wliczonego czasu każde przypisanie zużyło w tym miesiącu. Rozliczenia to wczesna funkcja i mogą się jeszcze zmienić."
+      "reports_description": "Sesje, które wciąż czekają na raport z pracy, i ile wliczonego czasu każde przypisanie zużyło w tym miesiącu. Rozliczenia to wczesna funkcja i mogą się jeszcze zmienić.",
+      "currency_locked": "Waluty nie można zmienić, dopóki pakiet jest przypisany.",
+      "amount_invalid": "Wpisz kwotę równą 0 lub większą, na przykład {example}."
     },
     "rules": {
       "applied": "Zastosowane reguły",
@@ -8159,7 +8159,9 @@
       "seconds": "Sekundy",
       "server": "Reguła serwera",
       "server_value": "Reguła serwera ({value})",
-      "title": "Czas rozliczony"
+      "title": "Czas rozliczony",
+      "default_currency": "Waluta nowych pakietów",
+      "default_currency_hint": "Waluta, z którą startuje nowy pakiet. Przypisania i sesje pakietu są rozliczane w jego walucie."
     }
   },
   "remote_dashboard": {

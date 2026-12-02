@@ -667,7 +667,6 @@
     "tag_deleting": "Tar bort…",
     "group_billing_no_packages": "Det finns inga paket än.",
     "group_billing_new_section": "Nytt paket",
-    "group_billing_currency_hint": "Kod med tre bokstäver, till exempel EUR.",
     "group_billing_title": "Supportpaket för {name}",
     "strategy_assign_filter": "Hitta enheter",
     "strategy_assign_filter_hint": "Skriv en del av ett ID eller namn. Markerade enheter förblir markerade när de är dolda.",
@@ -7956,7 +7955,6 @@
       "error_preview": "Det gick inte att läsa in månadsöversikten.",
       "error_settings": "Det gick inte att läsa in aviseringsinställningarna.",
       "name_required": "Ange ett namn på paketet.",
-      "rate_required": "Ange ett timpris för överskridande på 0 eller mer.",
       "no_end": "Inget slutdatum",
       "remove_assignment": "Ta bort tilldelning",
       "remove_assignment_title": "Ta bort {package} från {name}?",
@@ -8022,7 +8020,9 @@
       "preview_sheet_desc": "Hur mycket av den inkluderade tiden paketet använde under en månad, och tiden som fakturerades utöver den.",
       "save_failed": "Det gick inte att spara. Försök igen.",
       "error_targets": "Det gick inte att läsa in enhetsgrupperna: {error}",
-      "reports_description": "Sessioner som fortfarande väntar på en arbetsrapport, och hur mycket inkluderad tid varje tilldelning har använt den här månaden. Fakturering är en tidig funktion och kan fortfarande ändras."
+      "reports_description": "Sessioner som fortfarande väntar på en arbetsrapport, och hur mycket inkluderad tid varje tilldelning har använt den här månaden. Fakturering är en tidig funktion och kan fortfarande ändras.",
+      "currency_locked": "Valutan kan inte ändras så länge paketet är tilldelat.",
+      "amount_invalid": "Ange ett belopp på 0 eller mer, till exempel {example}."
     },
     "rules": {
       "applied": "Tillämpade regler",
@@ -8069,7 +8069,9 @@
       "seconds": "Sekunder",
       "server": "Serverregel",
       "server_value": "Serverregel ({value})",
-      "title": "Fakturerad tid"
+      "title": "Fakturerad tid",
+      "default_currency": "Valuta för nya paket",
+      "default_currency_hint": "Valutan som ett nytt paket börjar med. Ett pakets tilldelningar och sessioner faktureras i paketets valuta."
     }
   },
   "remote_dashboard": {

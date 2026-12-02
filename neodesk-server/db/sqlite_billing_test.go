@@ -67,8 +67,8 @@ func TestSQLiteBillingNullableColumns(t *testing.T) {
 			t.Fatalf("%s: %v", q, err)
 		}
 	}
-	mustExec(`INSERT INTO billing_packages (id, name, description, included_minutes, overage_rate, currency, created_at, updated_at)
-		VALUES ('pkg-1', 'Basic', NULL, 60, 1.5, 'EUR', NULL, NULL)`)
+	mustExec(`INSERT INTO billing_packages (id, name, description, included_minutes, overage_rate_minor, currency, created_at, updated_at)
+		VALUES ('pkg-1', 'Basic', NULL, 60, 150, 'EUR', NULL, NULL)`)
 	mustExec(`INSERT INTO billing_session_ledger (session_id, event_type, details, created_at) VALUES ('s1', 'start', NULL, NULL)`)
 	mustExec(`INSERT INTO billing_sessions (id, org_id, device_id, started_at, created_at, updated_at) VALUES ('s1', 'org-1', 'dev-1', datetime('now'), NULL, NULL)`)
 	mustExec(`INSERT INTO billing_work_reports (session_id, summary, category, ticket_ref, created_at) VALUES ('s1', 'Fixed it', NULL, NULL, NULL)`)

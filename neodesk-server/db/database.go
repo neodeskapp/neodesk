@@ -1060,12 +1060,8 @@ type Database interface {
 	RevokeClientSessionsForDevice(userID int64, clientID, clientUUID string) error
 	CleanupExpiredClientSessions() (int64, error)
 
-	ListBillingCurrencies() ([]*BillingCurrency, error)
-	UpsertBillingCurrency(c *BillingCurrency) error
-	DeleteBillingCurrency(code string) error
-
 	UpsertBillingPeriodTotal(t *BillingPeriodTotal) error
-	AddBillingPeriodUsage(contractID, packageID, periodYM, timezone string, includedUsed, overageMin int, amountOverage float64, limitSnapshot int) error
+	AddBillingPeriodUsage(contractID, packageID, periodYM, timezone, currency string, includedUsed, overageMin int, amountOverageMinor int64, limitSnapshot int) error
 	GetBillingPeriodTotal(contractID, periodYM string) (*BillingPeriodTotal, error)
 	ListBillingPeriodTotalsByPackage(packageID string) ([]*BillingPeriodTotal, error)
 	ListBillingPeriodTotalsByContract(contractID string) ([]*BillingPeriodTotal, error)

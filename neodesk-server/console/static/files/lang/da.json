@@ -667,7 +667,6 @@
     "tag_deleting": "Sletter…",
     "group_billing_no_packages": "Der er ingen pakker endnu.",
     "group_billing_new_section": "Ny pakke",
-    "group_billing_currency_hint": "Kode på tre bogstaver, for eksempel EUR.",
     "group_billing_title": "Supportpakke for {name}",
     "strategy_assign_filter": "Find enheder",
     "strategy_assign_filter_hint": "Skriv en del af et id eller navn. Afkrydsede enheder forbliver afkrydsede, når de er skjult.",
@@ -7956,7 +7955,6 @@
       "error_preview": "Månedsoversigten kunne ikke indlæses.",
       "error_settings": "Indstillingerne for beskeder kunne ikke indlæses.",
       "name_required": "Angiv et navn til pakken.",
-      "rate_required": "Angiv en timepris for overforbrug på 0 eller mere.",
       "no_end": "Ingen slutdato",
       "remove_assignment": "Fjern tildeling",
       "remove_assignment_title": "Fjern {package} fra {name}?",
@@ -8022,7 +8020,9 @@
       "preview_sheet_desc": "Hvor meget af den inkluderede tid pakken brugte i en måned, og tiden faktureret ud over den.",
       "save_failed": "Kunne ikke gemme. Prøv igen.",
       "error_targets": "Kunne ikke indlæse enhedsgrupperne: {error}",
-      "reports_description": "Sessioner, der stadig venter på en arbejdsrapport, og hvor meget inkluderet tid hver tildeling har brugt denne måned. Fakturering er en tidlig funktion og kan stadig ændre sig."
+      "reports_description": "Sessioner, der stadig venter på en arbejdsrapport, og hvor meget inkluderet tid hver tildeling har brugt denne måned. Fakturering er en tidlig funktion og kan stadig ændre sig.",
+      "currency_locked": "Valutaen kan ikke ændres, mens pakken er tildelt.",
+      "amount_invalid": "Angiv et beløb på 0 eller mere, f.eks. {example}."
     },
     "rules": {
       "applied": "Anvendte regler",
@@ -8069,7 +8069,9 @@
       "seconds": "Sekunder",
       "server": "Serverregel",
       "server_value": "Serverregel ({value})",
-      "title": "Faktureret tid"
+      "title": "Faktureret tid",
+      "default_currency": "Valuta for nye pakker",
+      "default_currency_hint": "Den valuta, en ny pakke starter med. En pakkes tildelinger og sessioner afregnes i dens valuta."
     }
   },
   "remote_dashboard": {

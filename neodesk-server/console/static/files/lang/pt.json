@@ -661,7 +661,6 @@
     "tag_deleting": "Excluindo…",
     "group_billing_no_packages": "Ainda não há pacotes.",
     "group_billing_new_section": "Novo pacote",
-    "group_billing_currency_hint": "Código de três letras, por exemplo EUR.",
     "group_billing_title": "Pacote de suporte de {name}",
     "strategy_assign_filter": "Encontrar dispositivos",
     "strategy_assign_filter_hint": "Digite parte de um ID ou nome. Dispositivos marcados continuam marcados quando ocultos.",
@@ -7950,7 +7949,6 @@
       "error_preview": "Não foi possível carregar a pré-visualização do mês.",
       "error_settings": "Não foi possível carregar as definições de notificação.",
       "name_required": "Introduza um nome para o pacote.",
-      "rate_required": "Introduza uma tarifa de excedente de 0 ou mais.",
       "no_end": "Sem data de fim",
       "remove_assignment": "Remover atribuição",
       "remove_assignment_title": "Remover {package} de {name}?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "Quanto do tempo incluído o pacote usou num mês e o tempo faturado além dele.",
       "save_failed": "Não foi possível guardar. Tente novamente.",
       "error_targets": "Não foi possível carregar os grupos de dispositivos: {error}",
-      "reports_description": "Sessões que ainda aguardam um relatório de trabalho e quanto tempo incluído cada atribuição usou este mês. A faturação é uma funcionalidade recente e ainda pode mudar."
+      "reports_description": "Sessões que ainda aguardam um relatório de trabalho e quanto tempo incluído cada atribuição usou este mês. A faturação é uma funcionalidade recente e ainda pode mudar.",
+      "currency_locked": "A moeda não pode mudar enquanto o pacote estiver atribuído.",
+      "amount_invalid": "Introduza um valor de 0 ou mais, por exemplo {example}."
     },
     "rules": {
       "applied": "Regras aplicadas",
@@ -8063,7 +8063,9 @@
       "seconds": "Segundos",
       "server": "Regra do servidor",
       "server_value": "Regra do servidor ({value})",
-      "title": "Tempo faturado"
+      "title": "Tempo faturado",
+      "default_currency": "Moeda de pacotes novos",
+      "default_currency_hint": "A moeda com que um pacote novo começa. As atribuições e sessões de um pacote são faturadas na moeda dele."
     }
   },
   "remote_dashboard": {

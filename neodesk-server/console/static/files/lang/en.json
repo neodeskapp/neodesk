@@ -669,7 +669,6 @@
         "tag_deleting": "Deleting…",
         "group_billing_no_packages": "There are no packages yet.",
         "group_billing_new_section": "New package",
-        "group_billing_currency_hint": "Three-letter code, for example EUR.",
         "group_billing_title": "Support package for {name}",
         "strategy_assign_filter": "Find devices",
         "strategy_assign_filter_hint": "Type part of an ID or name. Ticked devices stay ticked when they are hidden.",
@@ -8005,7 +8004,6 @@
             "error_preview": "Could not load the month preview.",
             "error_settings": "Could not load the notification settings.",
             "name_required": "Enter a name for the package.",
-            "rate_required": "Enter an overage rate of 0 or more.",
             "no_end": "No end date",
             "remove_assignment": "Remove assignment",
             "remove_assignment_title": "Remove {package} from {name}?",
@@ -8071,7 +8069,9 @@
             "preview_sheet_desc": "How much of the included time the package used in a month, and the time billed beyond it.",
             "save_failed": "Could not save. Try again.",
             "error_targets": "Could not load the device groups: {error}",
-            "reports_description": "Sessions that still wait for a work report, and how much included time each assignment has used this month. Billing is an early feature and may still change."
+            "reports_description": "Sessions that still wait for a work report, and how much included time each assignment has used this month. Billing is an early feature and may still change.",
+            "currency_locked": "The currency can’t change while the package is assigned.",
+            "amount_invalid": "Enter an amount of 0 or more, like {example}."
         },
         "rules": {
             "applied": "Rules applied",
@@ -8118,7 +8118,9 @@
             "seconds": "Seconds",
             "server": "Server rule",
             "server_value": "Server rule ({value})",
-            "title": "Billed time"
+            "title": "Billed time",
+            "default_currency": "Currency of new packages",
+            "default_currency_hint": "The currency a new package starts with. A package’s assignments and sessions bill in its currency."
         }
     },
     "viewer_login": {

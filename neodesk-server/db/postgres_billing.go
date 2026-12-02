@@ -3,6 +3,8 @@ package db
 import (
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 type pgScanner interface {
@@ -16,7 +18,7 @@ func scanBillingSessionPG(row pgScanner) (*BillingSession, error) {
 		&sess.ID, &sess.OrgID, &sess.ContractID, &sess.OperatorID, &sess.OperatorName,
 		&sess.DeviceID, &sess.DeviceName, &sess.RelayUUID, &sess.Transport, &sess.Status,
 		&sess.BillingPhase, &sess.StartedAt, &endedAt, &sess.RawSeconds, &sess.BilledMinutes,
-		&sess.IncludedMinutesUsed, &sess.OverageMinutes, &sess.AmountIncluded, &sess.AmountOverage,
+		&sess.IncludedMinutesUsed, &sess.OverageMinutes, &sess.AmountIncludedMinor, &sess.AmountOverageMinor,
 		&sess.Currency, &sess.ClockOffsetMSAtStart, &sess.ClockSyncedAtStart, &sess.CreatedAt, &sess.UpdatedAt,
 	)
 	if err != nil {
@@ -28,12 +30,12 @@ func scanBillingSessionPG(row pgScanner) (*BillingSession, error) {
 
 func (pg *PostgresDB) CreateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
+		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, rules, created_at, updated_at)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())`,
-		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules),
+		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules),
 	)
 	return err
 }
@@ -42,9 +44,9 @@ func (pg *PostgresDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	var p BillingPackage
 	var rules string
 	err := pg.pool.QueryRow(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = $1`, id,
-	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt)
+	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRateMinor, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +56,7 @@ func (pg *PostgresDB) GetBillingPackage(id string) (*BillingPackage, error) {
 
 func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, name, description, included_minutes, COALESCE(rounding_minutes, 10), overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`,
 	)
 	if err != nil {
@@ -66,7 +68,7 @@ func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 	for rows.Next() {
 		var p BillingPackage
 		var rules string
-		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt); err != nil {
+		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRateMinor, &p.Currency, &rules, &p.CreatedAt, &p.UpdatedAt); err != nil {
 			return nil, err
 		}
 		p.Rules = decodeRuleOverrides(rules)
@@ -77,12 +79,12 @@ func (pg *PostgresDB) ListBillingPackages() ([]*BillingPackage, error) {
 
 func (pg *PostgresDB) UpdateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
-		p.RoundingMinutes = 10
+		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := pg.pool.Exec(pg.ctx,
-		`UPDATE billing_packages SET name = $1, description = $2, included_minutes = $3, rounding_minutes = $4, overage_rate = $5, currency = $6, rules = $7, updated_at = NOW()
+		`UPDATE billing_packages SET name = $1, description = $2, included_minutes = $3, rounding_minutes = $4, overage_rate_minor = $5, currency = $6, rules = $7, updated_at = NOW()
 		 WHERE id = $8`,
-		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
+		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
 	)
 	return err
 }
@@ -94,9 +96,9 @@ func (pg *PostgresDB) DeleteBillingPackage(id string) error {
 
 func (pg *PostgresDB) CreateBillingContract(c *BillingContract) error {
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW(), NOW())`,
-		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, c.OverageRate, c.HourlyRate, c.Currency,
+		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate_minor, hourly_rate_minor, valid_from, valid_until, created_at, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, c.OverageRateMinor, c.HourlyRateMinor,
 		c.ValidFrom, c.ValidUntil,
 	)
 	return err
@@ -144,24 +146,24 @@ const pgBillingContractTargetNameSQL = `
 		END, c.target_key)`
 
 func (pg *PostgresDB) queryBillingContract(where string, args ...any) (*BillingContract, error) {
-	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate,
-		c.hourly_rate, c.currency, c.valid_from, c.valid_until, c.created_at, c.updated_at,
+	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate_minor,
+		c.hourly_rate_minor, COALESCE(p.currency, ''), c.valid_from, c.valid_until, c.created_at, c.updated_at,
 		COALESCE(c.current_period_ym, ''), COALESCE(p.name, ''), ` + pgBillingContractTargetNameSQL + `
 		FROM billing_contracts c
 		LEFT JOIN billing_packages p ON p.id = c.package_id ` + where
 
 	var c BillingContract
-	var overage *float64
+	var overage *int64
 	var validFrom, validUntil *time.Time
 	err := pg.pool.QueryRow(pg.ctx, query, args...).Scan(
 		&c.ID, &c.TargetType, &c.TargetKey, &c.PackageID, &c.Status, &c.RemainingMinutes, &overage,
-		&c.HourlyRate, &c.Currency, &validFrom, &validUntil, &c.CreatedAt, &c.UpdatedAt,
+		&c.HourlyRateMinor, &c.Currency, &validFrom, &validUntil, &c.CreatedAt, &c.UpdatedAt,
 		&c.CurrentPeriodYM, &c.PackageName, &c.TargetName,
 	)
 	if err != nil {
 		return nil, err
 	}
-	c.OverageRate = overage
+	c.OverageRateMinor = overage
 	c.ValidFrom = validFrom
 	c.ValidUntil = validUntil
 	c.FillLegacyOrgFields()
@@ -199,8 +201,8 @@ func (pg *PostgresDB) ListBillingContracts(filter BillingContractFilter) ([]*Bil
 		idx++
 	}
 
-	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate,
-		c.hourly_rate, c.currency, c.valid_from, c.valid_until, c.created_at, c.updated_at,
+	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate_minor,
+		c.hourly_rate_minor, COALESCE(p.currency, ''), c.valid_from, c.valid_until, c.created_at, c.updated_at,
 		COALESCE(c.current_period_ym, ''), COALESCE(p.name, ''), ` + pgBillingContractTargetNameSQL + `
 		FROM billing_contracts c
 		LEFT JOIN billing_packages p ON p.id = c.package_id`
@@ -218,16 +220,16 @@ func (pg *PostgresDB) ListBillingContracts(filter BillingContractFilter) ([]*Bil
 	var out []*BillingContract
 	for rows.Next() {
 		var c BillingContract
-		var overage *float64
+		var overage *int64
 		var validFrom, validUntil *time.Time
 		if err := rows.Scan(
 			&c.ID, &c.TargetType, &c.TargetKey, &c.PackageID, &c.Status, &c.RemainingMinutes, &overage,
-			&c.HourlyRate, &c.Currency, &validFrom, &validUntil, &c.CreatedAt, &c.UpdatedAt,
+			&c.HourlyRateMinor, &c.Currency, &validFrom, &validUntil, &c.CreatedAt, &c.UpdatedAt,
 			&c.CurrentPeriodYM, &c.PackageName, &c.TargetName,
 		); err != nil {
 			return nil, err
 		}
-		c.OverageRate = overage
+		c.OverageRateMinor = overage
 		c.ValidFrom = validFrom
 		c.ValidUntil = validUntil
 		c.FillLegacyOrgFields()
@@ -242,9 +244,9 @@ func (pg *PostgresDB) ListBillingOrgContracts(filter BillingContractFilter) ([]*
 
 func (pg *PostgresDB) UpdateBillingContract(c *BillingContract) error {
 	_, err := pg.pool.Exec(pg.ctx,
-		`UPDATE billing_contracts SET status = $1, remaining_minutes = $2, overage_rate = $3, hourly_rate = $4, currency = $5,
-		 valid_from = $6, valid_until = $7, current_period_ym = $8, updated_at = NOW() WHERE id = $9`,
-		c.Status, c.RemainingMinutes, c.OverageRate, c.HourlyRate, c.Currency,
+		`UPDATE billing_contracts SET status = $1, remaining_minutes = $2, overage_rate_minor = $3, hourly_rate_minor = $4,
+		 valid_from = $5, valid_until = $6, current_period_ym = $7, updated_at = NOW() WHERE id = $8`,
+		c.Status, c.RemainingMinutes, c.OverageRateMinor, c.HourlyRateMinor,
 		c.ValidFrom, c.ValidUntil, c.CurrentPeriodYM, c.ID,
 	)
 	return err
@@ -287,7 +289,7 @@ func (pg *PostgresDB) CreateBillingSession(sess *BillingSession) error {
 		sess.DeviceID, sess.DeviceName, sess.RelayUUID, sess.Transport, sess.Status,
 		sess.BillingPhase, sess.StartedAt, sess.EndedAt,
 		sess.RawSeconds, sess.BilledMinutes, sess.IncludedMinutesUsed, sess.OverageMinutes,
-		sess.AmountIncluded, sess.AmountOverage, sess.Currency, sess.ClockOffsetMSAtStart, sess.ClockSyncedAtStart,
+		sess.AmountIncludedMinor, sess.AmountOverageMinor, sess.Currency, sess.ClockOffsetMSAtStart, sess.ClockSyncedAtStart,
 	)
 	return err
 }
@@ -308,10 +310,10 @@ func (pg *PostgresDB) GetBillingSessionByRelayUUID(relayUUID string) (*BillingSe
 func (pg *PostgresDB) UpdateBillingSession(sess *BillingSession) error {
 	_, err := pg.pool.Exec(pg.ctx,
 		`UPDATE billing_sessions SET status = $1, billing_phase = $2, ended_at = $3, raw_seconds = $4, billed_minutes = $5,
-		 included_minutes_used = $6, overage_minutes = $7, amount_included = $8, amount_overage = $9, updated_at = NOW()
+		 included_minutes_used = $6, overage_minutes = $7, amount_included_minor = $8, amount_overage_minor = $9, updated_at = NOW()
 		 WHERE id = $10`,
 		sess.Status, sess.BillingPhase, sess.EndedAt, sess.RawSeconds, sess.BilledMinutes,
-		sess.IncludedMinutesUsed, sess.OverageMinutes, sess.AmountIncluded, sess.AmountOverage, sess.ID,
+		sess.IncludedMinutesUsed, sess.OverageMinutes, sess.AmountIncludedMinor, sess.AmountOverageMinor, sess.ID,
 	)
 	return err
 }
@@ -456,70 +458,37 @@ func (pg *PostgresDB) ListBillingWorkReports(orgID string, limit int) ([]*Billin
 	return out, rows.Err()
 }
 
-func (pg *PostgresDB) ListBillingCurrencies() ([]*BillingCurrency, error) {
-	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT code, symbol, exchange_rate_to_base FROM billing_currencies ORDER BY code`,
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var out []*BillingCurrency
-	for rows.Next() {
-		var c BillingCurrency
-		if err := rows.Scan(&c.Code, &c.Symbol, &c.ExchangeRateToBase); err != nil {
-			return nil, err
-		}
-		out = append(out, &c)
-	}
-	return out, rows.Err()
-}
-
-func (pg *PostgresDB) UpsertBillingCurrency(c *BillingCurrency) error {
-	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_currencies (code, symbol, exchange_rate_to_base) VALUES ($1, $2, $3)
-		 ON CONFLICT (code) DO UPDATE SET symbol = EXCLUDED.symbol, exchange_rate_to_base = EXCLUDED.exchange_rate_to_base`,
-		c.Code, c.Symbol, c.ExchangeRateToBase,
-	)
-	return err
-}
-
-func (pg *PostgresDB) DeleteBillingCurrency(code string) error {
-	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM billing_currencies WHERE code = $1`, strings.ToUpper(code))
-	return err
-}
-
 func (pg *PostgresDB) UpsertBillingPeriodTotal(t *BillingPeriodTotal) error {
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, included_limit_snapshot, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
 		 ON CONFLICT (contract_id, period_ym) DO UPDATE SET
 		   package_id = EXCLUDED.package_id,
 		   timezone = EXCLUDED.timezone,
 		   included_minutes_used = EXCLUDED.included_minutes_used,
 		   overage_minutes = EXCLUDED.overage_minutes,
-		   amount_overage = EXCLUDED.amount_overage,
+		   amount_overage_minor = EXCLUDED.amount_overage_minor,
+		   currency = EXCLUDED.currency,
 		   included_limit_snapshot = CASE WHEN EXCLUDED.included_limit_snapshot > 0 THEN EXCLUDED.included_limit_snapshot ELSE billing_period_totals.included_limit_snapshot END,
 		   updated_at = NOW()`,
-		t.ContractID, t.PackageID, t.PeriodYM, t.Timezone, t.IncludedMinutesUsed, t.OverageMinutes, t.AmountOverage, t.IncludedLimitSnapshot,
+		t.ContractID, t.PackageID, t.PeriodYM, t.Timezone, t.IncludedMinutesUsed, t.OverageMinutes, t.AmountOverageMinor, t.Currency, t.IncludedLimitSnapshot,
 	)
 	return err
 }
 
-func (pg *PostgresDB) AddBillingPeriodUsage(contractID, packageID, periodYM, timezone string, includedUsed, overageMin int, amountOverage float64, limitSnapshot int) error {
+func (pg *PostgresDB) AddBillingPeriodUsage(contractID, packageID, periodYM, timezone, currency string, includedUsed, overageMin int, amountOverageMinor int64, limitSnapshot int) error {
 	_, err := pg.pool.Exec(pg.ctx,
-		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, included_limit_snapshot, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, currency, included_minutes_used, overage_minutes, amount_overage_minor, included_limit_snapshot, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
 		 ON CONFLICT (contract_id, period_ym) DO UPDATE SET
 		   package_id = EXCLUDED.package_id,
 		   timezone = EXCLUDED.timezone,
 		   included_minutes_used = billing_period_totals.included_minutes_used + EXCLUDED.included_minutes_used,
 		   overage_minutes = billing_period_totals.overage_minutes + EXCLUDED.overage_minutes,
-		   amount_overage = billing_period_totals.amount_overage + EXCLUDED.amount_overage,
+		   amount_overage_minor = billing_period_totals.amount_overage_minor + EXCLUDED.amount_overage_minor,
 		   included_limit_snapshot = CASE WHEN billing_period_totals.included_limit_snapshot > 0 THEN billing_period_totals.included_limit_snapshot ELSE EXCLUDED.included_limit_snapshot END,
 		   updated_at = NOW()`,
-		contractID, packageID, periodYM, timezone, includedUsed, overageMin, amountOverage, limitSnapshot,
+		contractID, packageID, periodYM, timezone, currency, includedUsed, overageMin, amountOverageMinor, limitSnapshot,
 	)
 	return err
 }
@@ -527,9 +496,9 @@ func (pg *PostgresDB) AddBillingPeriodUsage(contractID, packageID, periodYM, tim
 func (pg *PostgresDB) GetBillingPeriodTotal(contractID, periodYM string) (*BillingPeriodTotal, error) {
 	var t BillingPeriodTotal
 	err := pg.pool.QueryRow(pg.ctx,
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE contract_id = $1 AND period_ym = $2`, contractID, periodYM,
-	).Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverage, &t.IncludedLimitSnapshot, &t.UpdatedAt)
+	).Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverageMinor, &t.Currency, &t.IncludedLimitSnapshot, &t.UpdatedAt)
 	if err != nil {
 		if strings.Contains(err.Error(), "no rows") {
 			return nil, nil
@@ -541,7 +510,7 @@ func (pg *PostgresDB) GetBillingPeriodTotal(contractID, periodYM string) (*Billi
 
 func (pg *PostgresDB) ListBillingPeriodTotalsByPackage(packageID string) ([]*BillingPeriodTotal, error) {
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE package_id = $1 ORDER BY period_ym DESC`, packageID)
 	if err != nil {
 		return nil, err
@@ -552,7 +521,7 @@ func (pg *PostgresDB) ListBillingPeriodTotalsByPackage(packageID string) ([]*Bil
 
 func (pg *PostgresDB) ListBillingPeriodTotalsByContract(contractID string) ([]*BillingPeriodTotal, error) {
 	rows, err := pg.pool.Query(pg.ctx,
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE contract_id = $1 ORDER BY period_ym DESC`, contractID)
 	if err != nil {
 		return nil, err
@@ -569,7 +538,7 @@ func scanBillingPeriodTotalsPG(rows interface {
 	var out []*BillingPeriodTotal
 	for rows.Next() {
 		var t BillingPeriodTotal
-		if err := rows.Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverage, &t.IncludedLimitSnapshot, &t.UpdatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverageMinor, &t.Currency, &t.IncludedLimitSnapshot, &t.UpdatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, &t)

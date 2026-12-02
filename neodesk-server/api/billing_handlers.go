@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // SetBillingService attaches the billing engine.
@@ -35,9 +36,16 @@ func (s *Server) handleListBillingPackages(w http.ResponseWriter, r *http.Reques
 
 // POST /api/billing/packages
 func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	var body db.BillingPackage
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err == nil {
+		err = json.Unmarshal(raw, &body)
+	}
+	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	if !moneyFieldsValid(w, raw) {
 		return
 	}
 	body.Name = strings.TrimSpace(body.Name)
@@ -49,7 +57,10 @@ func (s *Server) handleCreateBillingPackage(w http.ResponseWriter, r *http.Reque
 		body.ID = uuid.New().String()
 	}
 	if body.Currency == "" {
-		body.Currency = "PLN"
+		body.Currency = s.defaultCurrency()
+	}
+	if !packageMoneyValid(w, &body) {
+		return
 	}
 	if body.RoundingMinutes <= 0 {
 		body.RoundingMinutes = s.defaultRounding()
@@ -77,13 +88,33 @@ func (s *Server) handleUpdateBillingPackage(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	body.ID = id
+	if !moneyFieldsValid(w, raw) {
+		return
+	}
+	old, _ := s.db.GetBillingPackage(id)
 	// A body without "rules" keeps the package's rules
 	var keys map[string]json.RawMessage
-	if json.Unmarshal(raw, &keys) == nil {
+	if json.Unmarshal(raw, &keys) == nil && old != nil {
 		if _, named := keys["rules"]; !named {
-			if old, err := s.db.GetBillingPackage(id); err == nil && old != nil {
-				body.Rules = old.Rules
-			}
+			body.Rules = old.Rules
+		}
+	}
+	// A body without a currency keeps the package's
+	if body.Currency == "" && old != nil {
+		body.Currency = old.Currency
+	}
+	if body.Currency == "" {
+		body.Currency = s.defaultCurrency()
+	}
+	if !packageMoneyValid(w, &body) {
+		return
+	}
+	// The rates of the package's contracts and the amounts of their
+	// sessions are in its currency
+	if old != nil && body.Currency != old.Currency {
+		if n, err := s.db.CountBillingContractsByPackage(id); err == nil && n > 0 {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "package has assignments: its currency cannot change"})
+			return
 		}
 	}
 	if !s.packageRulesValid(w, body.Rules) {
@@ -134,9 +165,16 @@ func (s *Server) handleListBillingContracts(w http.ResponseWriter, r *http.Reque
 
 // POST /api/billing/contracts
 func (s *Server) handleCreateBillingContract(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	var body db.BillingContract
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err == nil {
+		err = json.Unmarshal(raw, &body)
+	}
+	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	if !moneyFieldsValid(w, raw) {
 		return
 	}
 	if err := billing.NormalizeContractTarget(&body); err != nil {
@@ -153,13 +191,22 @@ func (s *Server) handleCreateBillingContract(w http.ResponseWriter, r *http.Requ
 	if body.Status == "" {
 		body.Status = billing.ContractActive
 	}
-	if body.Currency == "" {
-		body.Currency = "PLN"
+	pkg, err := s.db.GetBillingPackage(body.PackageID)
+	if err != nil || pkg == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "package not found"})
+		return
+	}
+	// A contract bills in its package's currency
+	if code, _ := money.Normalize(body.Currency); code != "" && code != pkg.Currency {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "currency comes from the package: " + pkg.Currency})
+		return
+	}
+	body.Currency = pkg.Currency
+	if !contractRatesValid(w, body.HourlyRateMinor, body.OverageRateMinor) {
+		return
 	}
 	if body.RemainingMinutes == 0 {
-		if pkg, err := s.db.GetBillingPackage(body.PackageID); err == nil && pkg != nil {
-			body.RemainingMinutes = pkg.IncludedMinutes
-		}
+		body.RemainingMinutes = pkg.IncludedMinutes
 	}
 	if existing, _ := s.db.GetActiveBillingContract(body.TargetType, body.TargetKey); existing != nil {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "assignment already exists for this target"})
@@ -189,9 +236,16 @@ func (s *Server) handleUpdateBillingContract(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "contract not found"})
 		return
 	}
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	var patch map[string]json.RawMessage
-	if err := json.NewDecoder(r.Body).Decode(&patch); err != nil {
+	if err == nil {
+		err = json.Unmarshal(raw, &patch)
+	}
+	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	if !moneyFieldsValid(w, raw) {
 		return
 	}
 	if raw, ok := patch["status"]; ok {
@@ -206,22 +260,31 @@ func (s *Server) handleUpdateBillingContract(w http.ResponseWriter, r *http.Requ
 			existing.RemainingMinutes = mins
 		}
 	}
-	if raw, ok := patch["overage_rate"]; ok {
-		var rate *float64
-		if err := json.Unmarshal(raw, &rate); err == nil {
-			existing.OverageRate = rate
+	if raw, ok := patch["overage_rate_minor"]; ok {
+		var rate *int64
+		if err := json.Unmarshal(raw, &rate); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "overage_rate_minor must be an integer or null"})
+			return
 		}
+		existing.OverageRateMinor = rate
 	}
-	if raw, ok := patch["hourly_rate"]; ok {
-		var rate float64
-		if err := json.Unmarshal(raw, &rate); err == nil {
-			existing.HourlyRate = rate
+	if raw, ok := patch["hourly_rate_minor"]; ok {
+		var rate int64
+		if err := json.Unmarshal(raw, &rate); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "hourly_rate_minor must be an integer"})
+			return
 		}
+		existing.HourlyRateMinor = rate
 	}
+	if !contractRatesValid(w, existing.HourlyRateMinor, existing.OverageRateMinor) {
+		return
+	}
+	// A contract bills in its package's currency
 	if raw, ok := patch["currency"]; ok {
 		var cur string
-		if err := json.Unmarshal(raw, &cur); err == nil && cur != "" {
-			existing.Currency = cur
+		if err := json.Unmarshal(raw, &cur); err != nil || strings.ToUpper(strings.TrimSpace(cur)) != existing.Currency {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "currency comes from the package: " + existing.Currency})
+			return
 		}
 	}
 	if raw, ok := patch["valid_from"]; ok {
@@ -374,38 +437,6 @@ func (s *Server) handleSubmitBillingReport(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, map[string]string{"ok": "true"})
 }
 
-// GET /api/billing/currencies
-func (s *Server) handleListBillingCurrencies(w http.ResponseWriter, r *http.Request) {
-	cur, err := s.db.ListBillingCurrencies()
-	if err != nil {
-		writeInternalError(w, err, "ListBillingCurrencies")
-		return
-	}
-	if cur == nil {
-		cur = []*db.BillingCurrency{}
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"currencies": cur})
-}
-
-// PUT /api/billing/currencies/{code}
-func (s *Server) handleUpsertBillingCurrency(w http.ResponseWriter, r *http.Request) {
-	var body db.BillingCurrency
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
-		return
-	}
-	body.Code = strings.ToUpper(r.PathValue("code"))
-	if body.Code == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "code required"})
-		return
-	}
-	if err := s.db.UpsertBillingCurrency(&body); err != nil {
-		writeInternalError(w, err, "UpsertBillingCurrency")
-		return
-	}
-	writeJSON(w, http.StatusOK, body)
-}
-
 // GET /api/billing/check?device_id=
 func (s *Server) handleBillingConnectionCheck(w http.ResponseWriter, r *http.Request) {
 	deviceID := r.URL.Query().Get("device_id")
@@ -536,17 +567,17 @@ func (s *Server) handleExportBillingSessions(w http.ResponseWriter, r *http.Requ
 			continue
 		}
 		exportRows = append(exportRows, billing.SessionExportRow{
-			ID:            sess.ID,
-			OrgID:         sess.OrgID,
-			DeviceID:      sess.DeviceID,
-			OperatorID:    sess.OperatorID,
-			Status:        sess.Status,
-			BillingPhase:  sess.BillingPhase,
-			BilledMinutes: sess.BilledMinutes,
-			AmountOverage: sess.AmountOverage,
-			Currency:      sess.Currency,
-			StartedAt:     sess.StartedAt,
-			EndedAt:       sess.EndedAt,
+			ID:                 sess.ID,
+			OrgID:              sess.OrgID,
+			DeviceID:           sess.DeviceID,
+			OperatorID:         sess.OperatorID,
+			Status:             sess.Status,
+			BillingPhase:       sess.BillingPhase,
+			BilledMinutes:      sess.BilledMinutes,
+			AmountOverageMinor: sess.AmountOverageMinor,
+			Currency:           sess.Currency,
+			StartedAt:          sess.StartedAt,
+			EndedAt:            sess.EndedAt,
 		})
 	}
 	data, err := billing.WriteSessionsCSV(exportRows)
@@ -592,12 +623,14 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 			tzName = cfg.BillingTimezone
 		}
 	}
-	loc := time.UTC
-	if l, err := time.LoadLocation(tzName); err == nil {
-		loc = l
+	loc, err := time.LoadLocation(tzName)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("invalid billing time zone %q", tzName)})
+		return
 	}
+	current := string(billing.PeriodYMAt(s.now(), loc))
 	if period == "" {
-		period = string(billing.PeriodYMAt(time.Now().UTC(), loc))
+		period = current
 	}
 
 	contracts, err := s.db.ListBillingContracts(db.BillingContractFilter{})
@@ -622,9 +655,9 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	deviceSet := map[string]struct{}{}
 	includedUsed := 0
 	overageMin := 0
-	amountOverage := 0.0
+	var overage money.Totals
 	limitSnapshot := pkg.IncludedMinutes
-	isCurrent := period == string(billing.PeriodYMAt(time.Now().UTC(), loc))
+	isCurrent := period == current
 
 	for _, c := range contracts {
 		if c.PackageID != id {
@@ -634,7 +667,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 		if pt != nil {
 			includedUsed += pt.IncludedMinutesUsed
 			overageMin += pt.OverageMinutes
-			amountOverage += pt.AmountOverage
+			overage.Add(pt.Currency, pt.AmountOverageMinor)
 			if pt.IncludedLimitSnapshot > 0 {
 				limitSnapshot = pt.IncludedLimitSnapshot
 			}
@@ -687,9 +720,8 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	periods, _ := s.db.ListBillingPeriodTotalsByPackage(id)
 	periodList := make([]string, 0, len(periods)+1)
 	seen := map[string]struct{}{}
-	cur := string(billing.PeriodYMAt(time.Now().UTC(), loc))
-	periodList = append(periodList, cur)
-	seen[cur] = struct{}{}
+	periodList = append(periodList, current)
+	seen[current] = struct{}{}
 	for _, p := range periods {
 		if _, ok := seen[p.PeriodYM]; ok {
 			continue
@@ -717,8 +749,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 		"included_minutes_used": includedUsed,
 		"remaining_minutes":     remaining,
 		"overage_minutes":       overageMin,
-		"amount_overage":        amountOverage,
-		"currency":              pkg.Currency,
+		"overage_totals":        overage.List(),
 		"available_periods":     periodList,
 	})
 }
@@ -740,10 +771,60 @@ func uniqueStrings(in []string) []string {
 	return out
 }
 
+// defaultCurrency is the currency a package gets when it names none: the
+// one of the billing settings.
+func (s *Server) defaultCurrency() string {
+	if s.billing == nil {
+		return money.DefaultCurrency
+	}
+	return s.billing.ServerRules().DefaultCurrency
+}
+
+// moneyFieldsValid answers 400 for a body that names money as a float:
+// amounts and rates are integer minor units in fields ending in _minor.
+func moneyFieldsValid(w http.ResponseWriter, raw []byte) bool {
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &keys) != nil {
+		return true
+	}
+	for _, name := range []string{"overage_rate", "hourly_rate"} {
+		if _, named := keys[name]; named {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": name + " is gone: send " + name + "_minor, an integer in minor units of the currency"})
+			return false
+		}
+	}
+	return true
+}
+
+// packageMoneyValid answers 400 for a package whose currency the ISO 4217
+// table lacks or whose rate is negative; it writes the code in upper case.
+func packageMoneyValid(w http.ResponseWriter, p *db.BillingPackage) bool {
+	code, ok := money.Normalize(p.Currency)
+	if !ok {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("unknown currency %q: use an ISO 4217 code", p.Currency)})
+		return false
+	}
+	p.Currency = code
+	if p.OverageRateMinor < 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "overage_rate_minor must not be negative"})
+		return false
+	}
+	return true
+}
+
+// contractRatesValid answers 400 for a negative rate.
+func contractRatesValid(w http.ResponseWriter, hourly int64, overage *int64) bool {
+	if hourly < 0 || (overage != nil && *overage < 0) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "rates must not be negative"})
+		return false
+	}
+	return true
+}
+
 // defaultRounding is the rounding a package gets when it names none.
 func (s *Server) defaultRounding() int {
 	if s.billing == nil {
-		return 10
+		return money.DefaultRoundingMinutes
 	}
 	return s.billing.ServerRules().DefaultRoundingMinutes
 }
@@ -751,7 +832,7 @@ func (s *Server) defaultRounding() int {
 // packageRulesValid answers 400 when the rules a package sets are out of
 // bounds.
 func (s *Server) packageRulesValid(w http.ResponseWriter, o *db.BillingRuleOverrides) bool {
-	server := billing.DefaultRules(10, false)
+	server := billing.DefaultRules(money.DefaultRoundingMinutes, false)
 	if s.billing != nil {
 		server = s.billing.ServerRules()
 	}
@@ -783,6 +864,7 @@ func (s *Server) handleSetBillingRules(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
+	rules.DefaultCurrency, _ = money.Normalize(rules.DefaultCurrency)
 	if err := s.billing.SaveServerRules(rules); err != nil {
 		if errors.Is(err, billing.ErrInvalidRules) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})

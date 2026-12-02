@@ -137,12 +137,12 @@
     "kind": "json",
     "json": {
      "created_at": "0001-01-01T00:00:00Z",
-     "currency": "",
+     "currency": "EUR",
      "id": "999999999",
      "included_minutes": 0,
      "name": "",
-     "overage_rate": 0,
-     "rounding_minutes": 10,
+     "overage_rate_minor": 0,
+     "rounding_minutes": 1,
      "updated_at": "0001-01-01T00:00:00Z"
     }
    }

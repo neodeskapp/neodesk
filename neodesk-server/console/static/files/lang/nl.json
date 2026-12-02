@@ -661,7 +661,6 @@
     "tag_deleting": "Verwijderen…",
     "group_billing_no_packages": "Er zijn nog geen pakketten.",
     "group_billing_new_section": "Nieuw pakket",
-    "group_billing_currency_hint": "Code van drie letters, bijvoorbeeld EUR.",
     "group_billing_title": "Ondersteuningspakket voor {name}",
     "strategy_assign_filter": "Apparaten zoeken",
     "strategy_assign_filter_hint": "Typ een deel van een ID of naam. Aangevinkte apparaten blijven aangevinkt als ze verborgen zijn.",
@@ -7950,7 +7949,6 @@
       "error_preview": "Het maandoverzicht kon niet worden geladen.",
       "error_settings": "De meldingsinstellingen konden niet worden geladen.",
       "name_required": "Voer een naam voor het pakket in.",
-      "rate_required": "Voer een overschrijdingstarief van 0 of meer in.",
       "no_end": "Geen einddatum",
       "remove_assignment": "Toewijzing verwijderen",
       "remove_assignment_title": "{package} verwijderen van {name}?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "Hoeveel van de inbegrepen tijd het pakket in een maand gebruikte, en de tijd die daarboven is gefactureerd.",
       "save_failed": "Opslaan is mislukt. Probeer het opnieuw.",
       "error_targets": "De apparaatgroepen konden niet worden geladen: {error}",
-      "reports_description": "Sessies die nog op een werkrapport wachten, en hoeveel inbegrepen tijd elke toewijzing deze maand heeft gebruikt. Facturering is een vroege functie en kan nog veranderen."
+      "reports_description": "Sessies die nog op een werkrapport wachten, en hoeveel inbegrepen tijd elke toewijzing deze maand heeft gebruikt. Facturering is een vroege functie en kan nog veranderen.",
+      "currency_locked": "De valuta kan niet veranderen zolang het pakket is toegewezen.",
+      "amount_invalid": "Voer een bedrag van 0 of meer in, bijvoorbeeld {example}."
     },
     "rules": {
       "applied": "Toegepaste regels",
@@ -8063,7 +8063,9 @@
       "seconds": "Seconden",
       "server": "Serverregel",
       "server_value": "Serverregel ({value})",
-      "title": "Gefactureerde tijd"
+      "title": "Gefactureerde tijd",
+      "default_currency": "Valuta van nieuwe pakketten",
+      "default_currency_hint": "De valuta waarmee een nieuw pakket begint. Toewijzingen en sessies van een pakket worden in de valuta van het pakket gefactureerd."
     }
   },
   "remote_dashboard": {

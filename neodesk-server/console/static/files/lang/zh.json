@@ -661,7 +661,6 @@
     "tag_deleting": "正在删除…",
     "group_billing_no_packages": "还没有套餐。",
     "group_billing_new_section": "新套餐",
-    "group_billing_currency_hint": "三个字母的代码，例如 EUR。",
     "group_billing_title": "{name} 的支持套餐",
     "strategy_assign_filter": "查找设备",
     "strategy_assign_filter_hint": "输入 ID 或名称的一部分。已勾选的设备隐藏后仍保持勾选。",
@@ -7950,7 +7949,6 @@
       "error_preview": "无法加载月份预览。",
       "error_settings": "无法加载通知设置。",
       "name_required": "请输入套餐名称。",
-      "rate_required": "请输入 0 或以上的超额费率。",
       "no_end": "无结束日期",
       "remove_assignment": "移除分配",
       "remove_assignment_title": "要从 {name} 移除 {package} 吗?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "套餐在某个月用掉了多少包含时长，以及超出后计费的时长。",
       "save_failed": "无法保存。请重试。",
       "error_targets": "无法加载设备组：{error}",
-      "reports_description": "仍在等待工作报告的会话，以及每项分配本月已使用的包含时长。计费是早期功能，可能还会变化。"
+      "reports_description": "仍在等待工作报告的会话，以及每项分配本月已使用的包含时长。计费是早期功能，可能还会变化。",
+      "currency_locked": "套餐已分配时无法更改货币。",
+      "amount_invalid": "请输入 0 或以上的金额，例如 {example}。"
     },
     "rules": {
       "applied": "已应用的规则",
@@ -8063,7 +8063,9 @@
       "seconds": "秒",
       "server": "服务器规则",
       "server_value": "服务器规则（{value}）",
-      "title": "计费时长"
+      "title": "计费时长",
+      "default_currency": "新套餐的货币",
+      "default_currency_hint": "新套餐默认的货币。套餐的分配和会话都按该套餐的货币计费。"
     }
   },
   "remote_dashboard": {

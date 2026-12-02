@@ -661,7 +661,6 @@
     "tag_deleting": "Eliminazione…",
     "group_billing_no_packages": "Non ci sono ancora pacchetti.",
     "group_billing_new_section": "Nuovo pacchetto",
-    "group_billing_currency_hint": "Codice di tre lettere, ad esempio EUR.",
     "group_billing_title": "Pacchetto di assistenza per {name}",
     "strategy_assign_filter": "Trova dispositivi",
     "strategy_assign_filter_hint": "Digita parte di un ID o di un nome. I dispositivi spuntati restano spuntati anche se nascosti.",
@@ -7950,7 +7949,6 @@
       "error_preview": "Impossibile caricare l’anteprima del mese.",
       "error_settings": "Impossibile caricare le impostazioni delle notifiche.",
       "name_required": "Inserisci un nome per il pacchetto.",
-      "rate_required": "Inserisci una tariffa di eccedenza pari a 0 o superiore.",
       "no_end": "Nessuna data di fine",
       "remove_assignment": "Rimuovi assegnazione",
       "remove_assignment_title": "Rimuovere {package} da {name}?",
@@ -8016,7 +8014,9 @@
       "preview_sheet_desc": "Quanto del tempo incluso il pacchetto ha usato in un mese e il tempo fatturato oltre.",
       "save_failed": "Impossibile salvare. Riprova.",
       "error_targets": "Impossibile caricare i gruppi di dispositivi: {error}",
-      "reports_description": "Le sessioni che attendono ancora un rapporto di lavoro e quanto tempo incluso ha usato ogni assegnazione questo mese. La fatturazione è una funzione recente e può ancora cambiare."
+      "reports_description": "Le sessioni che attendono ancora un rapporto di lavoro e quanto tempo incluso ha usato ogni assegnazione questo mese. La fatturazione è una funzione recente e può ancora cambiare.",
+      "currency_locked": "La valuta non può cambiare finché il pacchetto è assegnato.",
+      "amount_invalid": "Inserisci un importo pari a 0 o superiore, per esempio {example}."
     },
     "rules": {
       "applied": "Regole applicate",
@@ -8063,7 +8063,9 @@
       "seconds": "Secondi",
       "server": "Regola del server",
       "server_value": "Regola del server ({value})",
-      "title": "Tempo fatturato"
+      "title": "Tempo fatturato",
+      "default_currency": "Valuta dei nuovi pacchetti",
+      "default_currency_hint": "La valuta con cui parte un nuovo pacchetto. Le assegnazioni e le sessioni di un pacchetto si fatturano nella sua valuta."
     }
   },
   "remote_dashboard": {

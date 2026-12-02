@@ -4,7 +4,7 @@
   "method": "GET",
   "path": "/api/console/bootstrap"
  },
- "recordings": 2,
+ "recordings": 3,
  "answers": [
   {
    "roles": [
@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=746ebcdae49a8452"
+      "stringsUrl": "/api/console/strings/en?v=0f88abad74abf68f"
      },
      "nav": [
       {
@@ -1442,7 +1442,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=746ebcdae49a8452"
+      "stringsUrl": "/api/console/strings/en?v=0f88abad74abf68f"
      },
      "nav": [
       {
@@ -2325,7 +2325,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=746ebcdae49a8452"
+      "stringsUrl": "/api/console/strings/en?v=0f88abad74abf68f"
      },
      "nav": [
       {
@@ -3309,7 +3309,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=746ebcdae49a8452"
+      "stringsUrl": "/api/console/strings/en?v=0f88abad74abf68f"
      },
      "nav": [
       {

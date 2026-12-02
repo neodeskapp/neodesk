@@ -523,7 +523,7 @@ func (d *demo) seedBillingSessions(ctx context.Context, w *writer, orgIDs map[st
 				{"relay_uuid", r.RelayUUID}, {"transport", "rustdesk"}, {"status", r.Status}, {"billing_phase", r.Phase},
 				{"started_at", r.StartedAt}, {"ended_at", ended}, {"raw_seconds", r.RawSeconds},
 				{"billed_minutes", r.Billed}, {"included_minutes_used", r.Included}, {"overage_minutes", r.Overage},
-				{"amount_included", 0.0}, {"amount_overage", r.Amount}, {"currency", r.Currency},
+				{"amount_included_minor", 0.0}, {"amount_overage_minor", float64(r.AmountMinor)}, {"currency", r.Currency},
 				{"created_at", r.CreatedAt}, {"updated_at", r.UpdatedAt},
 			}, ""); err != nil {
 				return err
@@ -573,10 +573,10 @@ func (d *demo) seedBillingSessions(ctx context.Context, w *writer, orgIDs map[st
 			}
 			if err := w.insert(ctx, tx, "billing_period_totals", []col{
 				{"contract_id", c.ID}, {"package_id", c.Pkg.ID}, {"period_ym", period}, {"timezone", "UTC"},
-				{"included_minutes_used", inc}, {"overage_minutes", overMinutes}, {"amount_overage", overAmount},
-				{"included_limit_snapshot", c.Pkg.IncludedMinutes}, {"updated_at", now{}},
+				{"included_minutes_used", inc}, {"overage_minutes", overMinutes}, {"amount_overage_minor", float64(overAmount)},
+				{"currency", c.Pkg.Currency}, {"included_limit_snapshot", c.Pkg.IncludedMinutes}, {"updated_at", now{}},
 			}, `ON CONFLICT(contract_id, period_ym) DO UPDATE SET included_minutes_used = excluded.included_minutes_used,
-				overage_minutes = excluded.overage_minutes, amount_overage = excluded.amount_overage,
+				overage_minutes = excluded.overage_minutes, amount_overage_minor = excluded.amount_overage_minor, currency = excluded.currency,
 				included_limit_snapshot = excluded.included_limit_snapshot, updated_at = excluded.updated_at`); err != nil {
 				return err
 			}
@@ -590,13 +590,15 @@ func (d *demo) seedBillingSessions(ctx context.Context, w *writer, orgIDs map[st
 	return nil
 }
 
-// overageOf sums the overage of a contract's demo sessions, as numbers.
-func overageOf(ctx context.Context, q store.Querier, contractID any) (minutes, amount float64, err error) {
-	var m, a sql.NullFloat64
-	err = q.QueryRow(ctx, `SELECT COALESCE(SUM(overage_minutes), 0), COALESCE(SUM(amount_overage), 0)
+// overageOf sums the overage minutes and amounts (minor units) of a
+// contract's demo sessions.
+func overageOf(ctx context.Context, q store.Querier, contractID any) (minutes float64, amount int64, err error) {
+	var m sql.NullFloat64
+	var a sql.NullInt64
+	err = q.QueryRow(ctx, `SELECT COALESCE(SUM(overage_minutes), 0), COALESCE(SUM(amount_overage_minor), 0)
 		FROM billing_sessions WHERE contract_id = ? AND id LIKE 'demo-bs-%'`, contractID).Scan(&m, &a)
 	if err != nil {
 		return 0, 0, fmt.Errorf("sum the overage of contract %v: %w", contractID, err)
 	}
-	return m.Float64, a.Float64, nil
+	return m.Float64, a.Int64, nil
 }

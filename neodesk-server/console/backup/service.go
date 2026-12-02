@@ -819,7 +819,7 @@ func (s *Service) importDump(ctx context.Context, dump any, keep func(string) bo
 // device database puts back these, Console data every other table of the
 // dump: accounts, folders, groups and the rest the console keeps.
 var serverTables = map[string]bool{
-	"access_policies": true, "api_keys": true, "billing_contracts": true, "billing_currencies": true,
+	"access_policies": true, "api_keys": true, "billing_contracts": true,
 	"billing_packages": true, "billing_period_totals": true, "billing_session_ledger": true,
 	"billing_sessions": true, "billing_work_reports": true, "blocklist_entries": true, "chat_groups": true,
 	"chat_messages": true, "client_sessions": true, "device_connection_mode_commands": true,

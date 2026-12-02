@@ -60,7 +60,6 @@ var twoDots = map[string]string{
 	"PUT /api/panel/billing/contracts/a..b":        "contractId",
 	"DELETE /api/panel/billing/contracts/a..b":     "contractId",
 	"POST /api/panel/billing/sessions/a..b/report": "sessionId",
-	"PUT /api/panel/billing/currencies/a..b":       "currencyCode",
 }
 
 // fixed changes the vectors of twoDots into the answer the console gives
@@ -274,7 +273,7 @@ func replay(t *testing.T, keep func(proxytest.Vector) bool) {
 	from := templates(all)
 	var kept []proxytest.Vector
 	for _, v := range all {
-		if keep(v) {
+		if keep(v) && !removed(v) {
 			fixed(&v)
 			everyMember(&v)
 			othersReport(&v)
@@ -291,6 +290,13 @@ func replay(t *testing.T, keep func(proxytest.Vector) bool) {
 		t.Fatal(err)
 	}
 	proxytest.Replay(t, file, commercialization.Register)
+}
+
+// removed reports whether v calls a route the console no longer has: the
+// exchange rates of /api/panel/billing/currencies, which nothing used,
+// went when amounts became integer minor units of an ISO 4217 currency.
+func removed(v proxytest.Vector) bool {
+	return strings.HasPrefix(v.Request.Path, "/api/panel/billing/currencies")
 }
 
 func TestRegisteredRoutes(t *testing.T) {
@@ -327,8 +333,6 @@ func TestRegisteredRoutes(t *testing.T) {
 		"GET /api/panel/billing/sessions/{sessionId}",
 		"GET /api/panel/billing/rules",
 		"PUT /api/panel/billing/rules",
-		"GET /api/panel/billing/currencies",
-		"PUT /api/panel/billing/currencies/{currencyCode}",
 		"GET /api/panel/commercialization/email-config",
 		"PUT /api/panel/commercialization/email-config",
 		"GET /api/panel/commercialization/smtp-status",

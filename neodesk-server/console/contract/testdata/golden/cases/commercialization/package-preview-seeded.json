@@ -143,12 +143,10 @@
    "body": {
     "kind": "json",
     "json": {
-     "amount_overage": 0,
      "available_periods": [],
      "companies": [
       "Demo Harbor Logistics"
      ],
-     "currency": "EUR",
      "device_count": 5,
      "groups": [
       {
@@ -165,6 +163,7 @@
      "included_limit": 300,
      "included_minutes_used": 0,
      "overage_minutes": 0,
+     "overage_totals": [],
      "package": {
       "created_at": "<volatile>",
       "currency": "EUR",
@@ -172,7 +171,7 @@
       "id": "<volatile>",
       "included_minutes": 300,
       "name": "Demo Basic Support",
-      "overage_rate": 60,
+      "overage_rate_minor": 6000,
       "rounding_minutes": 15,
       "updated_at": "<volatile>"
      },

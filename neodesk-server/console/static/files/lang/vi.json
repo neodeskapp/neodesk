@@ -667,7 +667,6 @@
     "tag_deleting": "Đang xóa…",
     "group_billing_no_packages": "Chưa có gói nào.",
     "group_billing_new_section": "Gói mới",
-    "group_billing_currency_hint": "Mã ba chữ cái, ví dụ EUR.",
     "group_billing_title": "Gói hỗ trợ cho {name}",
     "strategy_assign_filter": "Tìm thiết bị",
     "strategy_assign_filter_hint": "Nhập một phần ID hoặc tên. Thiết bị đã chọn vẫn được chọn khi bị ẩn.",
@@ -7956,7 +7955,6 @@
       "error_preview": "Không tải được bản xem trước của tháng.",
       "error_settings": "Không tải được cài đặt thông báo.",
       "name_required": "Nhập tên cho gói.",
-      "rate_required": "Nhập giá vượt mức từ 0 trở lên.",
       "no_end": "Không có ngày kết thúc",
       "remove_assignment": "Gỡ lượt gán",
       "remove_assignment_title": "Gỡ {package} khỏi {name}?",
@@ -8022,7 +8020,9 @@
       "preview_sheet_desc": "Gói đã dùng bao nhiêu thời gian bao gồm trong một tháng, và thời gian bị tính phí vượt mức.",
       "save_failed": "Không lưu được. Hãy thử lại.",
       "error_targets": "Không tải được các nhóm thiết bị: {error}",
-      "reports_description": "Các phiên vẫn đang chờ báo cáo công việc, và mỗi lần gán đã dùng bao nhiêu thời gian được bao gồm trong tháng này. Thanh toán là tính năng mới và có thể còn thay đổi."
+      "reports_description": "Các phiên vẫn đang chờ báo cáo công việc, và mỗi lần gán đã dùng bao nhiêu thời gian được bao gồm trong tháng này. Thanh toán là tính năng mới và có thể còn thay đổi.",
+      "currency_locked": "Không thể đổi tiền tệ khi gói đang được gán.",
+      "amount_invalid": "Nhập số tiền từ 0 trở lên, ví dụ {example}."
     },
     "rules": {
       "applied": "Quy tắc đã áp dụng",
@@ -8069,7 +8069,9 @@
       "seconds": "Giây",
       "server": "Quy tắc máy chủ",
       "server_value": "Quy tắc máy chủ ({value})",
-      "title": "Thời gian tính phí"
+      "title": "Thời gian tính phí",
+      "default_currency": "Tiền tệ cho gói mới",
+      "default_currency_hint": "Tiền tệ mà gói mới bắt đầu. Lượt gán và phiên của một gói được tính tiền bằng tiền tệ của gói đó."
     }
   },
   "remote_dashboard": {

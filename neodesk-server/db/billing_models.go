@@ -16,13 +16,17 @@ const (
 
 // BillingPackage is a reusable support-hours template.
 type BillingPackage struct {
-	ID              string  `json:"id"`
-	Name            string  `json:"name"`
-	Description     string  `json:"description,omitempty"`
-	IncludedMinutes int     `json:"included_minutes"`
-	RoundingMinutes int     `json:"rounding_minutes"` // per-package billable minute rounding
-	OverageRate     float64 `json:"overage_rate"`     // per hour when included pool exhausted
-	Currency        string  `json:"currency"`
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Description     string `json:"description,omitempty"`
+	IncludedMinutes int    `json:"included_minutes"`
+	RoundingMinutes int    `json:"rounding_minutes"` // per-package billable minute rounding
+	// OverageRateMinor is the rate per hour, in minor units of Currency,
+	// once the included minutes are used up.
+	OverageRateMinor int64 `json:"overage_rate_minor"`
+	// Currency is the ISO 4217 code of the package, its contracts and
+	// their sessions.
+	Currency string `json:"currency"`
 	// Rules are the package's own billing rules; a rule left out takes the
 	// server-wide value (nil: the package takes all of them).
 	Rules     *BillingRuleOverrides `json:"rules,omitempty"`
@@ -75,21 +79,26 @@ func decodeRuleOverrides(s string) *BillingRuleOverrides {
 
 // BillingContract links a billing package to an org, group, folder, or device.
 type BillingContract struct {
-	ID               string     `json:"id"`
-	TargetType       string     `json:"target_type"`
-	TargetKey        string     `json:"target_key"`
-	PackageID        string     `json:"package_id"`
-	Status           string     `json:"status"` // active, suspended, expired
-	RemainingMinutes int        `json:"remaining_minutes"`
-	OverageRate      *float64   `json:"overage_rate,omitempty"`
-	HourlyRate       float64    `json:"hourly_rate"`
-	Currency         string     `json:"currency"`
-	ValidFrom        *time.Time `json:"valid_from,omitempty"`
-	ValidUntil       *time.Time `json:"valid_until,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
-	PackageName      string     `json:"package_name,omitempty"`
-	TargetName       string     `json:"target_name,omitempty"`
+	ID               string `json:"id"`
+	TargetType       string `json:"target_type"`
+	TargetKey        string `json:"target_key"`
+	PackageID        string `json:"package_id"`
+	Status           string `json:"status"` // active, suspended, expired
+	RemainingMinutes int    `json:"remaining_minutes"`
+	// OverageRateMinor is the contract's own overage rate per hour in
+	// minor units, nil for the package's.
+	OverageRateMinor *int64 `json:"overage_rate_minor,omitempty"`
+	// HourlyRateMinor is the rate per hour of the included minutes, in
+	// minor units.
+	HourlyRateMinor int64 `json:"hourly_rate_minor"`
+	// Currency is the package's: a contract has no currency of its own.
+	Currency    string     `json:"currency"`
+	ValidFrom   *time.Time `json:"valid_from,omitempty"`
+	ValidUntil  *time.Time `json:"valid_until,omitempty"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	PackageName string     `json:"package_name,omitempty"`
+	TargetName  string     `json:"target_name,omitempty"`
 	// CurrentPeriodYM is the billing month (YYYY-MM) that RemainingMinutes applies to.
 	CurrentPeriodYM string `json:"current_period_ym,omitempty"`
 	// Legacy JSON fields when target_type=org
@@ -132,8 +141,8 @@ type BillingSession struct {
 	BilledMinutes        int        `json:"billed_minutes"`
 	IncludedMinutesUsed  int        `json:"included_minutes_used"`
 	OverageMinutes       int        `json:"overage_minutes"`
-	AmountIncluded       float64    `json:"amount_included"`
-	AmountOverage        float64    `json:"amount_overage"`
+	AmountIncludedMinor  int64      `json:"amount_included_minor"`
+	AmountOverageMinor   int64      `json:"amount_overage_minor"`
 	Currency             string     `json:"currency"`
 	ClockOffsetMSAtStart int64      `json:"clock_offset_ms_at_start"`
 	ClockSyncedAtStart   bool       `json:"clock_synced_at_start"`
@@ -159,13 +168,6 @@ type BillingWorkReport struct {
 	Category   string    `json:"category,omitempty"`
 	TicketRef  string    `json:"ticket_ref,omitempty"`
 	CreatedAt  time.Time `json:"created_at"`
-}
-
-// BillingCurrency stores manual FX rates relative to server base currency.
-type BillingCurrency struct {
-	Code               string  `json:"code"`
-	Symbol             string  `json:"symbol"`
-	ExchangeRateToBase float64 `json:"exchange_rate_to_base"`
 }
 
 // BillingSessionFilter filters session listings.
