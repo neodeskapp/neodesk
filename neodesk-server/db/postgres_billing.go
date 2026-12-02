@@ -33,11 +33,11 @@ func (pg *PostgresDB) CreateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
 		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
-	_, err := pg.pool.Exec(pg.ctx,
+	err := pg.pool.QueryRow(pg.ctx,
 		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, rules, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())`,
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) RETURNING created_at, updated_at`,
 		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules),
-	)
+	).Scan(&p.CreatedAt, &p.UpdatedAt)
 	return err
 }
 
@@ -96,12 +96,12 @@ func (pg *PostgresDB) DeleteBillingPackage(id string) error {
 }
 
 func (pg *PostgresDB) CreateBillingContract(c *BillingContract) error {
-	_, err := pg.pool.Exec(pg.ctx,
+	err := pg.pool.QueryRow(pg.ctx,
 		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate_minor, hourly_rate_minor, valid_from, valid_until, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW()) RETURNING created_at, updated_at`,
 		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, c.OverageRateMinor, c.HourlyRateMinor,
 		c.ValidFrom, c.ValidUntil,
-	)
+	).Scan(&c.CreatedAt, &c.UpdatedAt)
 	return err
 }
 

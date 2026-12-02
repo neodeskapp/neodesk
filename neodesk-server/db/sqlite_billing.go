@@ -62,11 +62,18 @@ func (s *SQLiteDB) CreateBillingPackage(p *BillingPackage) error {
 	if p.RoundingMinutes <= 0 {
 		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
+	// The answer carries the times the row gets: now, in whole seconds as
+	// datetime('now') writes them
+	now := httpx.TimeOf(time.Now().Truncate(time.Second))
 	_, err := s.db.Exec(
 		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, rules, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules),
+		sqliteText(now), sqliteText(now),
 	)
+	if err == nil {
+		p.CreatedAt, p.UpdatedAt = now, now
+	}
 	return err
 }
 
@@ -145,12 +152,16 @@ func formatSQLiteTimePtr(t *time.Time) any {
 func (s *SQLiteDB) CreateBillingContract(c *BillingContract) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	now := httpx.TimeOf(time.Now().Truncate(time.Second))
 	_, err := s.db.Exec(
 		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate_minor, hourly_rate_minor, valid_from, valid_until, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, nullInt64(c.OverageRateMinor), c.HourlyRateMinor,
-		formatSQLiteTimePtr(c.ValidFrom.Std()), formatSQLiteTimePtr(c.ValidUntil.Std()),
+		formatSQLiteTimePtr(c.ValidFrom.Std()), formatSQLiteTimePtr(c.ValidUntil.Std()), sqliteText(now), sqliteText(now),
 	)
+	if err == nil {
+		c.CreatedAt, c.UpdatedAt = now, now
+	}
 	return err
 }
 
