@@ -211,8 +211,8 @@ export function renamePasskey(id: number, name: string): Promise<unknown> {
 	return api(Ok, `/api/auth/passkeys/${id}`, { method: 'PATCH', body: { name } });
 }
 
-export function removePasskey(id: number): Promise<unknown> {
-	return api(Ok, `/api/auth/passkeys/${id}`, { method: 'DELETE' });
+export function removePasskey(id: number, proof: { password?: string; code?: string }): Promise<unknown> {
+	return api(Ok, `/api/auth/passkeys/${id}`, { method: 'DELETE', body: proof });
 }
 
 /**
