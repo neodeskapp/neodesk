@@ -107112,8 +107112,7 @@
       "type": "string",
       "enum": [
        "stable",
-       "beta",
-       "dev"
+       "beta"
       ]
      }
     }

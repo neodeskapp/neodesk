@@ -86,6 +86,25 @@ func TestCronWindow(t *testing.T) {
 	}
 }
 
+// A cron window whose start falls into the hour the clocks skip runs
+// after the change, as a weekly window does (03:30 for 02:30).
+func TestCronWindowInTheSkippedHour(t *testing.T) {
+	zone := berlin(t)
+	cron := &Window{Schedule: Cron, Cron: "30 2 * * *", DurationMin: 30}
+	weekly := &Window{Schedule: Weekly, Days: []string{"sun"}, StartTime: "02:30", DurationMin: 30}
+	at := time.Date(2026, 3, 29, 3, 45, 0, 0, zone)
+	for name, w := range map[string]*Window{"cron": cron, "weekly": weekly} {
+		run, ok := RunningAt(w, zone, at)
+		if !ok {
+			t.Errorf("%s: 03:45 on 29 March is not in the window", name)
+			continue
+		}
+		if got := run.Start.In(zone).Format("15:04 MST"); got != "03:30 CEST" {
+			t.Errorf("%s: the run starts at %s", name, got)
+		}
+	}
+}
+
 // The grace time follows the end of a run; a cut ends a run early or
 // extends it.
 func TestGraceAndCut(t *testing.T) {

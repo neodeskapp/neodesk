@@ -1,6 +1,8 @@
 package api
 
 import (
+	"database/sql"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -18,10 +20,30 @@ import (
 // the lower-case account there (what the migration leaves and logs), the
 // lower-case one signs in (BUGS L128, DECISIONS A142).
 func TestDirectorySignInComparesNamesInLowerCase(t *testing.T) {
-	database := testSetupDB(t)
-	defer database.Close()
-	for _, name := range []string{"Alice", "Gina", "Bob", "bob", "Dan", "DAN"} {
+	path := filepath.Join(t.TempDir(), "test.db")
+	database, err := db.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { database.Close() })
+	if err := database.Migrate(); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Alice", "Gina", "Bob", "Dan"} {
 		createLDAPTestUser(t, database, name, auth.RoleViewer)
+	}
+	// Names that differ only in letter case, which only an older server
+	// made: CreateUser refuses them now (#398)
+	raw, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { raw.Close() })
+	for _, name := range []string{"bob", "DAN"} {
+		if _, err := raw.Exec(`INSERT INTO users (username, password_hash, role, auth_provider, totp_secret, totp_enabled, last_login) VALUES (?, 'x', ?, ?, '', 0, '')`,
+			name, auth.RoleViewer, db.AuthProviderLDAP); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := database.CreateUser(&db.User{Username: "Erin", PasswordHash: "hash", Role: auth.RoleAdmin, AuthProvider: db.AuthProviderLocal}); err != nil {
 		t.Fatal(err)

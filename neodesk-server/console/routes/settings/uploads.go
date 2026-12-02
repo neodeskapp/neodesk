@@ -78,6 +78,17 @@ func acceptImage(file *middleware.UploadedFile) error {
 	return nil
 }
 
+// isPicture refuses an upload whose bytes are not a picture of the type
+// the client named (branding.PictureMatches): a text file sent as
+// image/png is not stored.
+func isPicture(w http.ResponseWriter, r *http.Request, up *middleware.Upload) bool {
+	if branding.PictureMatches(up.File.MIMEType, up.File.Buffer) {
+		return true
+	}
+	kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, "Invalid file type"))
+	return false
+}
+
 // fields is req.body of an upload: its text fields as JavaScript values.
 func fields(up *middleware.Upload) (any, error) {
 	raw, err := up.Fields.MarshalJSON()
@@ -115,7 +126,7 @@ func (h *handlers) uploadLogo(w http.ResponseWriter, r *http.Request) {
 		return nil
 	}
 	up, ok := readUpload(w, r, "logo", branding.LogoMaxBytes, "File too large (max 2 MB)", accept)
-	if !ok {
+	if !ok || !isPicture(w, r, up) {
 		return
 	}
 	b := h.d.Branding
@@ -150,7 +161,7 @@ type backgroundAnswer struct {
 // backgrounds.
 func (h *handlers) uploadBackground(w http.ResponseWriter, r *http.Request) {
 	up, ok := readUpload(w, r, "background", branding.BackgroundMaxBytes, "File too large (max 8 MB)", acceptImage)
-	if !ok {
+	if !ok || !isPicture(w, r, up) {
 		return
 	}
 	b := h.d.Branding

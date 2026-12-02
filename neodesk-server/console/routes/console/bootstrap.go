@@ -124,7 +124,7 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 		Lang:          bootstrapLang{Code: lang.(string), Dir: dir.(string), StringsURL: stringsURL.(string), Available: languages},
 		Branding:      h.d.Branding.BootstrapBranding(h.appName),
 		Palettes:      palettes,
-		SessionPolicy: h.d.Sessions.Policy(),
+		SessionPolicy: kit.Session(r).Policy(),
 		CSRFToken:     kit.CSRFToken(r),
 		AppVersion:    h.appVersion,
 	}

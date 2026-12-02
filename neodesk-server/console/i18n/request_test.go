@@ -409,3 +409,28 @@ func TestAcceptLanguageFindsRegionalLanguage(t *testing.T) {
 		}
 	}
 }
+
+// The browser's language is the language cookie, else Accept-Language,
+// and "" when neither names a language of the console: never the default
+// and never the ?lang= of the address (#389).
+func TestBrowserLanguage(t *testing.T) {
+	b, _ := loaded(t, copyDir(t, realLangDir), "en")
+	for _, c := range []struct{ cookie, accept, query, want string }{
+		{"", "de-DE,de;q=0.9,en;q=0.8", "", "de"},
+		{"neodesk_lang=fr", "de-DE,de;q=0.9", "", "fr"},
+		{"neodesk_lang=xx", "pt-BR;q=0.5, ja", "", "ja"},
+		{"", "tlh, x-klingon", "", ""},
+		{"", "", "lang=de", ""},
+	} {
+		r, _ := http.NewRequest(http.MethodGet, "/api/auth/login?"+c.query, nil)
+		if c.cookie != "" {
+			r.Header.Set("Cookie", c.cookie)
+		}
+		if c.accept != "" {
+			r.Header.Set("Accept-Language", c.accept)
+		}
+		if got := b.BrowserLanguage(r); got != c.want {
+			t.Errorf("cookie %q, Accept-Language %q: %q, want %q", c.cookie, c.accept, got, c.want)
+		}
+	}
+}

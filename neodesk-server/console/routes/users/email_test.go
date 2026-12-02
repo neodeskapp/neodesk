@@ -64,6 +64,20 @@ func setColumn(t *testing.T, w *routetest.World, id int64, column, value string)
 	}
 }
 
+// myPassword is the password the tests give an account, so it can
+// confirm a change of its own address.
+const myPassword = "own password 1"
+
+// setPassword gives the account myPassword.
+func setPassword(t *testing.T, w *routetest.World, id int64) {
+	t.Helper()
+	hash, err := w.Server.Deps().Authn.HashPassword(context.Background(), myPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	setColumn(t, w, id, "password_hash", hash)
+}
+
 // langText is the text of a key in a language file of the console.
 func langText(t *testing.T, lang, key string) string {
 	t.Helper()
@@ -131,9 +145,10 @@ func TestEmailChangeWaitsForConfirmation(t *testing.T) {
 	}
 }
 
-// The person changes their own address on Your account the same way, and
-// can send the link again or cancel. Without the notice switch the old
-// address hears nothing. The confirmation is in the person's language.
+// The person changes their own address on Your account the same way, after
+// giving their password again, and can send the link again or cancel.
+// Without the notice switch the old address hears nothing. The
+// confirmation is in the person's language.
 func TestOwnEmailChange(t *testing.T) {
 	w, box := mailWorld(t, true)
 	if _, err := w.DB.Exec(context.Background(), `CREATE TABLE IF NOT EXISTS server_config (key TEXT PRIMARY KEY, value TEXT)`); err != nil {
@@ -145,9 +160,21 @@ func TestOwnEmailChange(t *testing.T) {
 	viewerID := routetest.RoleIDs["viewer"]
 	setColumn(t, w, viewerID, "email", "old@example.test")
 	setColumn(t, w, viewerID, "preferred_language", "de")
+	setPassword(t, w, viewerID)
 	viewer := w.As("viewer")
 
-	got := viewer.Do("POST", "/api/users/me/email", `{"email":"mine@example.test"}`)
+	// Without the password, or with a wrong one, nothing goes out
+	expectHas(t, "without the password", viewer.Do("POST", "/api/users/me/email", `{"email":"mine@example.test"}`), 400, `"code":"password_required"`)
+	expectHas(t, "with a wrong password", viewer.Do("POST", "/api/users/me/email", `{"email":"mine@example.test","password":"nope"}`), 400, `"code":"wrong_password"`)
+	expectHas(t, "profile without the password", viewer.Do("PUT", "/api/users/me/profile", `{"email":"mine@example.test"}`), 400, `"code":"password_required"`)
+	if n := box.count(); n != 0 || emailOf(t, w, viewerID) != "old@example.test" {
+		t.Fatalf("a change without the password: %d mails, address %q", n, emailOf(t, w, viewerID))
+	}
+	if _, _, _, found := auditAbout(t, w, "email_change_requested"); found {
+		t.Errorf("a change without the password was audited")
+	}
+
+	got := viewer.Do("POST", "/api/users/me/email", `{"email":"mine@example.test","password":"`+myPassword+`"}`)
 	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"email":"old@example.test"`) || !strings.Contains(got.Body, `"email_pending":{"email":"mine@example.test"`) {
 		t.Fatalf("own change: %d %s", got.Status, got.Body)
 	}
@@ -175,7 +202,7 @@ func TestOwnEmailChange(t *testing.T) {
 		t.Errorf("the address changed: %q", e)
 	}
 	// The profile route takes the same way
-	viewer.Do("PUT", "/api/users/me/profile", `{"email":"profile@example.test"}`)
+	viewer.Do("PUT", "/api/users/me/profile", `{"email":"profile@example.test","password":"`+myPassword+`"}`)
 	if e := emailOf(t, w, viewerID); e != "old@example.test" || len(box.mailTo("profile@example.test")) != 1 {
 		t.Errorf("the profile set the address at once: %q", e)
 	}
@@ -251,6 +278,7 @@ func TestOwnEmailChangeWithoutMailIsRefused(t *testing.T) {
 	}
 
 	expect(t, "profile with the same address", operator.Do("PUT", "/api/users/me/profile", `{"email":"op@example.test","phone":"556"}`), 200, "")
+	// Taking it away sends password links nowhere new: no password
 	expectHas(t, "take the address away", operator.Do("POST", "/api/users/me/email", `{"email":""}`), 200, `"email":""`)
 	if e := emailOf(t, w, operatorID); e != "" {
 		t.Errorf("after taking it away: %q", e)
@@ -293,16 +321,17 @@ func TestRefusedAddressKeepsTheRestOfTheSave(t *testing.T) {
 		}
 		return a
 	}
+	setPassword(t, w, operatorID)
 	operator, admin := w.As("operator"), w.As("admin")
 
-	got := operator.Do("POST", "/api/users/me/email", `{"email":"mine@example.test"}`)
+	got := operator.Do("POST", "/api/users/me/email", `{"email":"mine@example.test","password":"`+myPassword+`"}`)
 	refused("Your account", got, why)
 	if strings.Contains(got.Body, `"saved"`) {
 		t.Errorf("Your account names saved fields: %s", got.Body)
 	}
 
 	a := refused("operator profile", operator.Do("PUT", "/api/users/me/profile",
-		`{"email":"profile@example.test","phone":"555","time_zone":"Europe/Berlin","avatar_url":"http://127.0.0.1/x.png"}`),
+		`{"email":"profile@example.test","password":"`+myPassword+`","phone":"555","time_zone":"Europe/Berlin","avatar_url":"http://127.0.0.1/x.png"}`),
 		rest, "phone", "avatar_url", "time_zone")
 	if a.Avatar != "failed" || a.AvatarError != "fetch_failed" {
 		t.Errorf("the picture step after the refused address: %q %q", a.Avatar, a.AvatarError)
