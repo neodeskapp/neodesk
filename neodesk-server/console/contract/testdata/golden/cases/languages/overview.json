@@ -126,7 +126,7 @@
        "native": "العربية",
        "needs_review": true,
        "rtl": true,
-       "total_keys": 13003,
+       "total_keys": 13005,
        "untranslated_keys": 2242
       },
       {
@@ -142,7 +142,7 @@
        "native": "Čeština",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1744
       },
       {
@@ -158,7 +158,7 @@
        "native": "Dansk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2267
       },
       {
@@ -174,7 +174,7 @@
        "native": "Deutsch",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 231
       },
       {
@@ -190,7 +190,7 @@
        "native": "English",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 0
       },
       {
@@ -206,7 +206,7 @@
        "native": "Español",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1909
       },
       {
@@ -222,7 +222,7 @@
        "native": "Suomi",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2212
       },
       {
@@ -238,7 +238,7 @@
        "native": "Français",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2170
       },
       {
@@ -254,7 +254,7 @@
        "native": "हिन्दी",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2316
       },
       {
@@ -270,7 +270,7 @@
        "native": "Magyar",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2202
       },
       {
@@ -286,7 +286,7 @@
        "native": "Bahasa Indonesia",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2294
       },
       {
@@ -302,7 +302,7 @@
        "native": "Italiano",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1952
       },
       {
@@ -318,7 +318,7 @@
        "native": "日本語",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 2208
       },
       {
@@ -334,7 +334,7 @@
        "native": "한국어",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 2206
       },
       {
@@ -350,7 +350,7 @@
        "native": "Norsk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2223
       },
       {
@@ -366,7 +366,7 @@
        "native": "Nederlands",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1980
       },
       {
@@ -382,7 +382,7 @@
        "native": "Polski",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1596
       },
       {
@@ -398,7 +398,7 @@
        "native": "Português",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1947
       },
       {
@@ -414,7 +414,7 @@
        "native": "Română",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2230
       },
       {
@@ -430,7 +430,7 @@
        "native": "Svenska",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2222
       },
       {
@@ -446,7 +446,7 @@
        "native": "ไทย",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2316
       },
       {
@@ -462,7 +462,7 @@
        "native": "Türkçe",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2261
       },
       {
@@ -478,7 +478,7 @@
        "native": "Українська",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2246
       },
       {
@@ -494,7 +494,7 @@
        "native": "Tiếng Việt",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 2261
       },
       {
@@ -510,7 +510,7 @@
        "native": "繁體中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 13002,
+       "total_keys": 13004,
        "untranslated_keys": 1833
       },
       {
@@ -526,11 +526,11 @@
        "native": "中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12998,
+       "total_keys": 13000,
        "untranslated_keys": 1833
       }
      ],
-     "refKeyCount": 12998
+     "refKeyCount": 13000
     }
    }
   }
