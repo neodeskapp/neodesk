@@ -3,6 +3,8 @@ package users
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"strings"
 	"time"
 
@@ -146,7 +148,7 @@ func expire(ctx context.Context, d *kit.Deps, life *lifecycle.Store, a sweepAcco
 		if err := disableBySystem(ctx, d, a.ID); err != nil {
 			return err
 		}
-		details := fmt.Sprintf("User %s reached its end date (%s UTC) and was disabled", a.Username, st.ExpiresAt.Format("2006-01-02 15:04"))
+		details := fmt.Sprintf("User %s reached its end date (%s) and was disabled", a.Username, humanize.System(serverzone.Location()).DateTimeZone(st.ExpiresAt))
 		if err := d.Audit.WriteAbout(ctx, 0, a.ID, "user_expired", details, ""); err != nil {
 			return err
 		}

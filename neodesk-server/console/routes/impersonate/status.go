@@ -1,6 +1,8 @@
 package impersonate
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"net/http"
 	"strconv"
 	"time"
@@ -77,7 +79,7 @@ func (h *handlers) extend(w http.ResponseWriter, r *http.Request) {
 	kit.Session(r).SetImpersonation(*imp)
 	user := kit.User(r)
 	h.svc.Audit(r, imp.AdminID, user.ID, impersonation.ActionExtended,
-		"Viewing NeoDesk as "+user.Username+" until "+time.UnixMilli(imp.ExpiresAt).UTC().Format("15:04 UTC")+" for: "+imp.Reason)
+		"Viewing NeoDesk as "+user.Username+" until "+humanize.System(serverzone.Location()).DateTimeZone(time.UnixMilli(imp.ExpiresAt))+" for: "+imp.Reason)
 	h.answerStatus(w, r)
 }
 

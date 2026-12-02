@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,8 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The start opens a session of its own: the browser sees the console as
@@ -156,6 +159,11 @@ func TestStopReturnsToTheAdmin(t *testing.T) {
 // It lasts 15 minutes and can be made longer once, to 30 minutes from
 // the start; after that it ends at the next request.
 func TestExtendOnceAndExpiry(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(berlin))
 	w, _ := newWorld(t, options{})
 	a := start(t, w, "super_admin", idOperator)
 	var status struct {
@@ -176,6 +184,13 @@ func TestExtendOnceAndExpiry(t *testing.T) {
 	}
 	if res := a.Do("POST", "/api/impersonation/extend", "{}"); res.Status != http.StatusConflict || code(t, res) != "impersonation_extended_once" {
 		t.Fatalf("extend twice: %d %s", res.Status, res.Body)
+	}
+	// the audit log names the end in the server's time zone
+	until := humanize.System(berlin).DateTimeZone(time.UnixMilli(status.Data.ExpiresAt))
+	if got := auditAbout(t, w, idOperator); !slices.ContainsFunc(got, func(entry string) bool {
+		return strings.HasPrefix(entry, "impersonation_extended|") && strings.Contains(entry, " until "+until+" for: ")
+	}) {
+		t.Errorf("audit, want until %s: %v", until, got)
 	}
 	moveExpiry(t, w, idOperator, time.Now().Add(-time.Second))
 	if res := a.Do("GET", "/api/devices", ""); res.Status != http.StatusConflict || code(t, res) != "impersonation_ended" {

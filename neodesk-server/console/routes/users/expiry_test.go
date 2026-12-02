@@ -2,6 +2,7 @@ package users_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strconv"
 	"strings"
@@ -40,6 +41,12 @@ func auditCount(t *testing.T, w *routetest.World, action string) int {
 // the job disables the account once, ends its sessions and notes it with
 // no acting account; enabling it again takes the passed date away.
 func TestAccountEndDate(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(berlin))
+	system := humanize.System(berlin)
 	w := routetest.New(t, routetest.Options{})
 	admin := w.As("admin")
 	viewer := w.As("viewer")
@@ -56,7 +63,7 @@ func TestAccountEndDate(t *testing.T) {
 	if got.Status != http.StatusOK || !strings.Contains(got.Body, `"expires_at":"`+end.Format(time.RFC3339)+`"`) || strings.Contains(got.Body, `"expired":true`) {
 		t.Fatalf("set: %d %s", got.Status, got.Body)
 	}
-	if actor, target, details, found := auditAbout(t, w, "user_expiry_set"); !found || actor != routetest.RoleIDs["admin"] || target != viewerID || !strings.Contains(details, end.Format("2006-01-02")) {
+	if actor, target, details, found := auditAbout(t, w, "user_expiry_set"); !found || actor != routetest.RoleIDs["admin"] || target != viewerID || !strings.HasSuffix(details, " to "+system.DateTimeZone(end)) {
 		t.Errorf("audit: %v %d %d %q", found, actor, target, details)
 	}
 	if got := admin.Do("GET", "/api/users", ""); !strings.Contains(got.Body, `"expires_at":"`+end.Format(time.RFC3339)+`"`) {
@@ -78,8 +85,10 @@ func TestAccountEndDate(t *testing.T) {
 		t.Fatal("not disabled on the end date")
 	}
 	expect(t, "viewer's session", viewer.Do("GET", "/api/auth/verify", ""), 401, "")
-	if actor, target, _, found := auditAbout(t, w, "user_expired"); !found || actor != 0 || target != viewerID {
-		t.Errorf("audit of the end: %v actor %d target %d", found, actor, target)
+	// the end date in the server's time zone, named
+	if actor, target, details, found := auditAbout(t, w, "user_expired"); !found || actor != 0 || target != viewerID ||
+		!strings.Contains(details, "("+system.DateTimeZone(end)+")") {
+		t.Errorf("audit of the end: %v actor %d target %d %q", found, actor, target, details)
 	}
 	if err := users.Sweep(ctx, d, end.Add(time.Hour)); err != nil {
 		t.Fatal(err)
