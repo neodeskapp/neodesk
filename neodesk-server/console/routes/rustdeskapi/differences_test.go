@@ -21,6 +21,24 @@ import (
 // Look at their diff before a commit: only what the fixes change may
 // differ from Node's answer.
 var fixedSteps = []fixedStep{
+	// The apps' empty probe of POST /api/ab/personal gets the own book's
+	// GUID, so they use shared address books as with the server's API,
+	// where Node answered 404 (#486).
+	{"node", "55 POST /api/ab/personal", "#486"},
+	{"node", "57 POST /api/ab/personal", "#486"},
+	{"node", "59 POST /api/ab/personal", "#486"},
+	{"node", "128 POST /api/ab/personal", "#486"},
+	{"node", "130 POST /api/ab/personal", "#486"},
+	{"node", "132 POST /api/ab/personal", "#486"},
+	{"node", "201 POST /api/ab/personal", "#486"},
+	{"node", "203 POST /api/ab/personal", "#486"},
+	{"node", "205 POST /api/ab/personal", "#486"},
+	{"node", "274 POST /api/ab/personal", "#486"},
+	{"node", "276 POST /api/ab/personal", "#486"},
+	{"node", "278 POST /api/ab/personal", "#486"},
+	{"node", "347 POST /api/ab/personal", "#486"},
+	{"node", "349 POST /api/ab/personal", "#486"},
+	{"node", "351 POST /api/ab/personal", "#486"},
 	// A wrong code is refused and keeps the secret; the right code then
 	// signs in with it. The wrong code counts as a failed sign-in, so the
 	// ninth wrong password locks the account and the tenth is refused.

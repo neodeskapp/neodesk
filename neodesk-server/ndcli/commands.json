@@ -13806,6 +13806,50 @@
   {
    "route": "DELETE /api/nd/rules/{id}/quiet-hours",
    "reason": "Called by NeoDesk agents and clients with a device token, not by people."
+  },
+  {
+   "route": "DELETE /api/ab/peer/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "DELETE /api/ab/tag/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/peer/add/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/peers",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/settings",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/shared/profiles",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/tag/add/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "POST /api/ab/tags/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "PUT /api/ab/peer/update/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "PUT /api/ab/tag/rename/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
+  },
+  {
+   "route": "PUT /api/ab/tag/update/{guid}",
+   "reason": "The RustDesk client API: desktop clients call it with their own sign-in."
   }
  ]
 }
