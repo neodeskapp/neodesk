@@ -84,7 +84,6 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -99,7 +98,6 @@
      "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
      "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
     ],
-    "vary": "Accept-Encoding",
     "x-content-type-options": "nosniff",
     "x-dns-prefetch-control": "off",
     "x-download-options": "noopen",
@@ -121,17 +119,6 @@
     "kind": "json",
     "json": {
      "requests": [
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "5",
-       "message": "Contract: the printer",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
       {
        "accepted_by": "",
        "created_at": 0,
@@ -183,12 +170,14 @@
   },
   {
    "roles": [
-    "operator"
+    "operator",
+    "global_admin",
+    "super_admin",
+    "admin"
    ],
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -203,7 +192,6 @@
      "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
      "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
     ],
-    "vary": "Accept-Encoding",
     "x-content-type-options": "nosniff",
     "x-dns-prefetch-control": "off",
     "x-download-options": "noopen",
@@ -225,17 +213,6 @@
     "kind": "json",
     "json": {
      "requests": [
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "5",
-       "message": "Contract: the printer",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
       {
        "accepted_by": "",
        "created_at": 0,
@@ -255,318 +232,6 @@
        "id": "2",
        "message": "VPN keeps dropping since the update",
        "resolved_by": "e2e_viewer",
-       "status": "resolved",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100008",
-       "hostname": "demo-warehouse-pc",
-       "id": "3",
-       "message": "Label software crashes on start",
-       "resolved_by": "",
-       "status": "accepted",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100006",
-       "hostname": "demo-design-imac",
-       "id": "4",
-       "message": "Need a font installed",
-       "resolved_by": "demo_helpdesk",
-       "status": "resolved",
-       "updated_at": 0
-      }
-     ],
-     "success": true
-    }
-   }
-  },
-  {
-   "roles": [
-    "global_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "requests[*].created_at",
-     "integer": true
-    },
-    {
-     "path": "requests[*].updated_at",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "requests": [
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "5",
-       "message": "Contract: the printer",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "1",
-       "message": "Printer does not show up",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100017",
-       "hostname": "demo-sales-laptop-01",
-       "id": "2",
-       "message": "VPN keeps dropping since the update",
-       "resolved_by": "e2e_operator",
-       "status": "resolved",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100008",
-       "hostname": "demo-warehouse-pc",
-       "id": "3",
-       "message": "Label software crashes on start",
-       "resolved_by": "",
-       "status": "accepted",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100006",
-       "hostname": "demo-design-imac",
-       "id": "4",
-       "message": "Need a font installed",
-       "resolved_by": "demo_helpdesk",
-       "status": "resolved",
-       "updated_at": 0
-      }
-     ],
-     "success": true
-    }
-   }
-  },
-  {
-   "roles": [
-    "super_admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "requests[*].created_at",
-     "integer": true
-    },
-    {
-     "path": "requests[*].updated_at",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "requests": [
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "5",
-       "message": "Contract: the printer",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "1",
-       "message": "Printer does not show up",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100017",
-       "hostname": "demo-sales-laptop-01",
-       "id": "2",
-       "message": "VPN keeps dropping since the update",
-       "resolved_by": "e2e_global_admin",
-       "status": "resolved",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100008",
-       "hostname": "demo-warehouse-pc",
-       "id": "3",
-       "message": "Label software crashes on start",
-       "resolved_by": "",
-       "status": "accepted",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100006",
-       "hostname": "demo-design-imac",
-       "id": "4",
-       "message": "Need a font installed",
-       "resolved_by": "demo_helpdesk",
-       "status": "resolved",
-       "updated_at": 0
-      }
-     ],
-     "success": true
-    }
-   }
-  },
-  {
-   "roles": [
-    "admin"
-   ],
-   "status": 200,
-   "headers": {
-    "cache-control": "no-cache, no-store, must-revalidate",
-    "content-encoding": "gzip",
-    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
-    "content-type": "application/json; charset=utf-8",
-    "cross-origin-resource-policy": "same-origin",
-    "etag": "<present>",
-    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
-    "ratelimit-limit": "1000000",
-    "ratelimit-policy": "1000000;w=60",
-    "ratelimit-remaining": "<n>",
-    "ratelimit-reset": "<n>",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "set-cookie": [
-     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
-     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
-    ],
-    "vary": "Accept-Encoding",
-    "x-content-type-options": "nosniff",
-    "x-dns-prefetch-control": "off",
-    "x-download-options": "noopen",
-    "x-frame-options": "DENY",
-    "x-permitted-cross-domain-policies": "none",
-    "x-xss-protection": "0"
-   },
-   "volatile": [
-    {
-     "path": "requests[*].created_at",
-     "integer": true
-    },
-    {
-     "path": "requests[*].updated_at",
-     "integer": true
-    }
-   ],
-   "body": {
-    "kind": "json",
-    "json": {
-     "requests": [
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "5",
-       "message": "Contract: the printer",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100001",
-       "hostname": "demo-reception-01",
-       "id": "1",
-       "message": "Printer does not show up",
-       "resolved_by": "",
-       "status": "pending",
-       "updated_at": 0
-      },
-      {
-       "accepted_by": "",
-       "created_at": 0,
-       "device_id": "900100017",
-       "hostname": "demo-sales-laptop-01",
-       "id": "2",
-       "message": "VPN keeps dropping since the update",
-       "resolved_by": "e2e_super_admin",
        "status": "resolved",
        "updated_at": 0
       },
