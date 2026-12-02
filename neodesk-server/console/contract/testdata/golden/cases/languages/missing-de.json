@@ -86,6 +86,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "application/json; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -100,6 +101,7 @@
      "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
      "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
     ],
+    "vary": "Accept-Encoding",
     "x-content-type-options": "nosniff",
     "x-dns-prefetch-control": "off",
     "x-download-options": "noopen",
@@ -113,7 +115,933 @@
      "code": "de",
      "extra": [],
      "missing": [],
-     "total": 12767
+     "total": 12886,
+     "untranslated": [
+      {
+       "en_value": "Active",
+       "key": "common.active"
+      },
+      {
+       "en_value": "Tenants",
+       "key": "nav.tenants"
+      },
+      {
+       "en_value": "Remote",
+       "key": "mobile_nav.remote"
+      },
+      {
+       "en_value": "View audit log",
+       "key": "dashboard.view_audit_log"
+      },
+      {
+       "en_value": "Could not load recent activity",
+       "key": "dashboard.activity_load_error"
+      },
+      {
+       "en_value": "From env",
+       "key": "dashboard.client_host_env_badge"
+      },
+      {
+       "en_value": "Signal (TCP/UDP)",
+       "key": "dashboard.port_signal"
+      },
+      {
+       "en_value": "Desktop",
+       "key": "devices.filter_type_desktop"
+      },
+      {
+       "en_value": "IoT",
+       "key": "devices.filter_type_iot"
+      },
+      {
+       "en_value": "Agent",
+       "key": "devices.filter_type_agent"
+      },
+      {
+       "en_value": "Audit",
+       "key": "devices.tabs.audit"
+      },
+      {
+       "en_value": "Processor",
+       "key": "devices.hardware.cpu"
+      },
+      {
+       "en_value": "Memory",
+       "key": "devices.hardware.memory"
+      },
+      {
+       "en_value": "Disk",
+       "key": "devices.hardware.disk"
+      },
+      {
+       "en_value": "Uptime",
+       "key": "devices.hardware.uptime"
+      },
+      {
+       "en_value": "Controls what non-admin users see when no folder, group, or direct device grants exist.",
+       "key": "settings.device_scope_desc"
+      },
+      {
+       "en_value": "Open (legacy) — show all devices until ACL is configured",
+       "key": "settings.device_scope_open"
+      },
+      {
+       "en_value": "Save visibility default",
+       "key": "settings.device_scope_save"
+      },
+      {
+       "en_value": "Device visibility default saved",
+       "key": "settings.device_scope_saved"
+      },
+      {
+       "en_value": "Restricted mode is active. Ensure users have folder, group, or direct device grants or they will see an empty device list.",
+       "key": "settings.device_scope_restricted_warning"
+      },
+      {
+       "en_value": "Uptime",
+       "key": "settings.uptime"
+      },
+      {
+       "en_value": "Original",
+       "key": "settings.backend_original"
+      },
+      {
+       "en_value": "Information",
+       "key": "settings.appearance.color_info"
+      },
+      {
+       "en_value": "Downloads Client templates from GitHub and injects custom.txt. Appearance comes from Client Branding at runtime.",
+       "key": "generator.alpha_tooltip"
+      },
+      {
+       "en_value": "Support bundles",
+       "key": "generator.bundles_title"
+      },
+      {
+       "en_value": "New Support",
+       "key": "generator.new_bundle"
+      },
+      {
+       "en_value": "Select a Support bundle on the left or create a new one to begin.",
+       "key": "generator.empty_state"
+      },
+      {
+       "en_value": "Legacy",
+       "key": "generator.legacy_badge"
+      },
+      {
+       "en_value": "Add",
+       "key": "actions.add"
+      },
+      {
+       "en_value": "Administrator",
+       "key": "users.role_admin"
+      },
+      {
+       "en_value": "Enter device IDs separated by commas",
+       "key": "users.user_direct_devices_placeholder"
+      },
+      {
+       "en_value": "{count} devices visible",
+       "key": "users.effective_scope_count"
+      },
+      {
+       "en_value": "Loading folders...",
+       "key": "users.loading_folders"
+      },
+      {
+       "en_value": "Scope",
+       "key": "users.column_scope"
+      },
+      {
+       "en_value": "Use Viewer for read-only monitoring; Remote Operator for users who need to connect",
+       "key": "users.tip_viewer_role"
+      },
+      {
+       "en_value": "operator@example.com",
+       "key": "users.email_placeholder"
+      },
+      {
+       "en_value": "Audio",
+       "key": "users.access_feature_audio"
+      },
+      {
+       "en_value": "Monitor {{n}}",
+       "key": "remote.monitor_n"
+      },
+      {
+       "en_value": "Clear",
+       "key": "branding.font_clear"
+      },
+      {
+       "en_value": "Events",
+       "key": "device_detail.tab_events"
+      },
+      {
+       "en_value": "Activity",
+       "key": "device_detail.tab_activity"
+      },
+      {
+       "en_value": "Signal",
+       "key": "device_detail.availability_source_signal"
+      },
+      {
+       "en_value": "Heartbeat",
+       "key": "device_detail.availability_source_heartbeat"
+      },
+      {
+       "en_value": "Mesh",
+       "key": "device_detail.availability_source_mesh"
+      },
+      {
+       "en_value": "Admin",
+       "key": "device_detail.availability_source_admin"
+      },
+      {
+       "en_value": "Swap",
+       "key": "inventory.swap"
+      },
+      {
+       "en_value": "PowerShell",
+       "key": "automation.cmd_type_powershell"
+      },
+      {
+       "en_value": "Direction",
+       "key": "file_transfer.direction"
+      },
+      {
+       "en_value": "Targets",
+       "key": "network.tab_targets"
+      },
+      {
+       "en_value": "Tools",
+       "key": "network.tab_tools"
+      },
+      {
+       "en_value": "Avg Latency",
+       "key": "network.avg_latency"
+      },
+      {
+       "en_value": "Type",
+       "key": "network.type"
+      },
+      {
+       "en_value": "Latency",
+       "key": "network.latency"
+      },
+      {
+       "en_value": "Uptime",
+       "key": "network.uptime"
+      },
+      {
+       "en_value": "Filter",
+       "key": "dataguard.filter"
+      },
+      {
+       "en_value": "Violations",
+       "key": "dataguard.violations"
+      },
+      {
+       "en_value": "Blocked",
+       "key": "dataguard.blocked"
+      },
+      {
+       "en_value": "Active",
+       "key": "dataguard.active"
+      },
+      {
+       "en_value": "Slug",
+       "key": "tenants.slug"
+      },
+      {
+       "en_value": "Active",
+       "key": "tenants.active"
+      },
+      {
+       "en_value": "max",
+       "key": "tenants.max"
+      },
+      {
+       "en_value": "Approve",
+       "key": "registrations.enrollment_approve"
+      },
+      {
+       "en_value": "Reject",
+       "key": "registrations.enrollment_reject"
+      },
+      {
+       "en_value": "Standard",
+       "key": "registrations.reporting_standard"
+      },
+      {
+       "en_value": "Backend",
+       "key": "backup.stat_backend"
+      },
+      {
+       "en_value": "IoT",
+       "key": "cdap.type_iot"
+      },
+      {
+       "en_value": "just now",
+       "key": "notifications.just_now"
+      },
+      {
+       "en_value": "Pop Out",
+       "key": "desktop.pop_out_widget"
+      },
+      {
+       "en_value": "Pop In",
+       "key": "desktop.pop_in_widget"
+      },
+      {
+       "en_value": "Help",
+       "key": "desktop.help"
+      },
+      {
+       "en_value": "Clock",
+       "key": "desktop.widget_clock"
+      },
+      {
+       "en_value": "Notes",
+       "key": "desktop.widget_notes"
+      },
+      {
+       "en_value": "Web Embed",
+       "key": "desktop.widget_iframe"
+      },
+      {
+       "en_value": "Uptime",
+       "key": "desktop.widget_uptime"
+      },
+      {
+       "en_value": "Bandwidth",
+       "key": "desktop.widget_bandwidth"
+      },
+      {
+       "en_value": "Weather",
+       "key": "desktop.widget_weather"
+      },
+      {
+       "en_value": "World Clock",
+       "key": "desktop.widget_world_clock"
+      },
+      {
+       "en_value": "Bookmarks",
+       "key": "desktop.widget_bookmarks"
+      },
+      {
+       "en_value": "Alert Feed",
+       "key": "desktop.widget_alert_feed"
+      },
+      {
+       "en_value": "Total",
+       "key": "desktop.label_total"
+      },
+      {
+       "en_value": "Blocked",
+       "key": "desktop.label_blocked"
+      },
+      {
+       "en_value": "Banned",
+       "key": "desktop.label_banned"
+      },
+      {
+       "en_value": "Active",
+       "key": "desktop.label_active"
+      },
+      {
+       "en_value": "Service",
+       "key": "desktop.label_service"
+      },
+      {
+       "en_value": "Uptime:",
+       "key": "desktop.label_uptime_prefix"
+      },
+      {
+       "en_value": "Uptime",
+       "key": "desktop.label_uptime"
+      },
+      {
+       "en_value": "No activity",
+       "key": "desktop.label_no_activity"
+      },
+      {
+       "en_value": "No targets",
+       "key": "desktop.label_no_targets"
+      },
+      {
+       "en_value": "Unavailable",
+       "key": "desktop.label_unavailable"
+      },
+      {
+       "en_value": "In Progress",
+       "key": "desktop.label_in_progress"
+      },
+      {
+       "en_value": "Resolved",
+       "key": "desktop.label_resolved"
+      },
+      {
+       "en_value": "Metric",
+       "key": "desktop.label_metric"
+      },
+      {
+       "en_value": "Count",
+       "key": "desktop.label_count"
+      },
+      {
+       "en_value": "Throughput",
+       "key": "desktop.label_throughput"
+      },
+      {
+       "en_value": "Total Bytes",
+       "key": "desktop.label_total_bytes"
+      },
+      {
+       "en_value": "All",
+       "key": "desktop.label_all"
+      },
+      {
+       "en_value": "Ban",
+       "key": "desktop.label_ban"
+      },
+      {
+       "en_value": "Unban",
+       "key": "desktop.label_unban"
+      },
+      {
+       "en_value": "Connect",
+       "key": "desktop.label_connect"
+      },
+      {
+       "en_value": "Calendar",
+       "key": "desktop.widget_calendar"
+      },
+      {
+       "en_value": "Disk Usage",
+       "key": "desktop.widget_disk_usage"
+      },
+      {
+       "en_value": "Log Viewer",
+       "key": "desktop.widget_log_viewer"
+      },
+      {
+       "en_value": "Speed Test",
+       "key": "desktop.widget_speed_test"
+      },
+      {
+       "en_value": "Latency",
+       "key": "desktop.label_latency"
+      },
+      {
+       "en_value": "Run Test",
+       "key": "desktop.label_run_test"
+      },
+      {
+       "en_value": "Table",
+       "key": "desktop.label_table"
+      },
+      {
+       "en_value": "Rows",
+       "key": "desktop.label_rows"
+      },
+      {
+       "en_value": "Last Backup",
+       "key": "desktop.label_last_backup"
+      },
+      {
+       "en_value": "Run",
+       "key": "desktop.label_run"
+      },
+      {
+       "en_value": "Presets",
+       "key": "desktop.label_presets"
+      },
+      {
+       "en_value": "Load Preset",
+       "key": "desktop.label_load_preset"
+      },
+      {
+       "en_value": "Monitoring",
+       "key": "desktop.label_preset_monitoring"
+      },
+      {
+       "en_value": "Helpdesk",
+       "key": "desktop.label_preset_helpdesk"
+      },
+      {
+       "en_value": "Minimal",
+       "key": "desktop.label_preset_minimal"
+      },
+      {
+       "en_value": "Developer",
+       "key": "desktop.label_preset_developer"
+      },
+      {
+       "en_value": "Snap Layout",
+       "key": "desktop.label_snap_layout"
+      },
+      {
+       "en_value": "Zone Layout",
+       "key": "desktop.label_zone_layout"
+      },
+      {
+       "en_value": "3 Columns",
+       "key": "desktop.label_3col"
+      },
+      {
+       "en_value": "2×2 Grid",
+       "key": "desktop.label_2x2_grid"
+      },
+      {
+       "en_value": "Snap Left",
+       "key": "desktop.snap_left"
+      },
+      {
+       "en_value": "Snap Right",
+       "key": "desktop.snap_right"
+      },
+      {
+       "en_value": "Applications",
+       "key": "desktop.app_drawer"
+      },
+      {
+       "en_value": "Theme",
+       "key": "desktop.theme"
+      },
+      {
+       "en_value": "Sign in",
+       "key": "desktop_login.sign_in"
+      },
+      {
+       "en_value": "Verify",
+       "key": "desktop_login.verify"
+      },
+      {
+       "en_value": "Granted",
+       "key": "permissions.granted"
+      },
+      {
+       "en_value": "Overrides",
+       "key": "permissions.overrides"
+      },
+      {
+       "en_value": "Level",
+       "key": "permissions.level"
+      },
+      {
+       "en_value": "Full access",
+       "key": "permissions.super_admin_tag"
+      },
+      {
+       "en_value": "Custom",
+       "key": "permissions.custom"
+      },
+      {
+       "en_value": "Default",
+       "key": "permissions.default"
+      },
+      {
+       "en_value": "Super Admin",
+       "key": "permissions.locked_title"
+      },
+      {
+       "en_value": "Active",
+       "key": "tokens.active"
+      },
+      {
+       "en_value": "Pending",
+       "key": "help_request.pending"
+      },
+      {
+       "en_value": "Resolve",
+       "key": "help_request.resolve"
+      },
+      {
+       "en_value": "Administrator",
+       "key": "organizations.role_admin"
+      },
+      {
+       "en_value": "none",
+       "key": "organizations.none_available"
+      },
+      {
+       "en_value": "Quick theme",
+       "key": "theme.quick_theme"
+      },
+      {
+       "en_value": "Quick light/dark switch (also in the top bar). Full color presets are in the gallery above.",
+       "key": "theme.quick_vs_presets"
+      },
+      {
+       "en_value": "Filter menu",
+       "key": "ux35.filter_menu"
+      },
+      {
+       "en_value": "Search menu…",
+       "key": "ux35.filter_menu_placeholder"
+      },
+      {
+       "en_value": "Run",
+       "key": "toolkit.run"
+      },
+      {
+       "en_value": "Options",
+       "key": "toolkit.options"
+      },
+      {
+       "en_value": "Base64",
+       "key": "toolkit.base64_title"
+      },
+      {
+       "en_value": "Latency",
+       "key": "toolkit.latency"
+      },
+      {
+       "en_value": "days",
+       "key": "toolkit.days"
+      },
+      {
+       "en_value": "Entropy",
+       "key": "toolkit.entropy"
+      },
+      {
+       "en_value": "Valid",
+       "key": "toolkit.valid"
+      },
+      {
+       "en_value": "Beta",
+       "key": "policies.channel_beta"
+      },
+      {
+       "en_value": "Scan",
+       "key": "fleet.task_type_scan"
+      },
+      {
+       "en_value": "Timeout (s)",
+       "key": "fleet.task_timeout"
+      },
+      {
+       "en_value": "Schedule",
+       "key": "fleet.builder_node_trigger_schedule"
+      },
+      {
+       "en_value": "OS Check",
+       "key": "fleet.builder_node_cond_os"
+      },
+      {
+       "en_value": "Threshold",
+       "key": "fleet.builder_node_cond_threshold"
+      },
+      {
+       "en_value": "Time Window",
+       "key": "fleet.builder_node_cond_time_window"
+      },
+      {
+       "en_value": "Run Script",
+       "key": "fleet.builder_node_action_script"
+      },
+      {
+       "en_value": "Install SW",
+       "key": "fleet.builder_node_action_install"
+      },
+      {
+       "en_value": "Log Output",
+       "key": "fleet.builder_node_result_log"
+      },
+      {
+       "en_value": "Parse JSON",
+       "key": "fleet.builder_node_transform_parse"
+      },
+      {
+       "en_value": "Filter",
+       "key": "fleet.builder_node_transform_filter"
+      },
+      {
+       "en_value": "Delay",
+       "key": "fleet.builder_node_transform_delay"
+      },
+      {
+       "en_value": "Start",
+       "key": "fleet.node_triggers"
+      },
+      {
+       "en_value": "Filter",
+       "key": "fleet.node_filter"
+      },
+      {
+       "en_value": "Firewall",
+       "key": "fleet.check_firewall"
+      },
+      {
+       "en_value": "ChromeOS",
+       "key": "cross_platform.platform_chromeos"
+      },
+      {
+       "en_value": "Reference",
+       "key": "languages.badge_reference"
+      },
+      {
+       "en_value": "Complete",
+       "key": "languages.badge_complete"
+      },
+      {
+       "en_value": "coverage",
+       "key": "languages.coverage"
+      },
+      {
+       "en_value": "missing",
+       "key": "languages.missing"
+      },
+      {
+       "en_value": "extra",
+       "key": "languages.extra"
+      },
+      {
+       "en_value": "USB Control",
+       "key": "resource_control.tab_usb"
+      },
+      {
+       "en_value": "Monitors",
+       "key": "resource_control.tab_monitors"
+      },
+      {
+       "en_value": "Disk Access",
+       "key": "resource_control.tab_disks"
+      },
+      {
+       "en_value": "Optical",
+       "key": "resource_control.col_optical"
+      },
+      {
+       "en_value": "Monitors",
+       "key": "resource_control.col_monitors"
+      },
+      {
+       "en_value": "Disks",
+       "key": "resource_control.col_disks"
+      },
+      {
+       "en_value": "Quotas",
+       "key": "resource_control.col_quotas"
+      },
+      {
+       "en_value": "Compliant",
+       "key": "resource_control.stat_compliant"
+      },
+      {
+       "en_value": "Partial",
+       "key": "resource_control.stat_partial"
+      },
+      {
+       "en_value": "Non-Compliant",
+       "key": "resource_control.stat_noncompliant"
+      },
+      {
+       "en_value": "Partial",
+       "key": "resource_control.badge_partial"
+      },
+      {
+       "en_value": "Fail",
+       "key": "resource_control.badge_noncompliant"
+      },
+      {
+       "en_value": "CPU Limit",
+       "key": "resource_control.quotas_cpu"
+      },
+      {
+       "en_value": "RAM Limit",
+       "key": "resource_control.quotas_ram"
+      },
+      {
+       "en_value": "Debug",
+       "key": "sdk_studio.debug"
+      },
+      {
+       "en_value": "Code Mode",
+       "key": "sdk_studio.code_mode"
+      },
+      {
+       "en_value": "Toggle Grid",
+       "key": "sdk_studio.toggle_grid"
+      },
+      {
+       "en_value": "Inputs",
+       "key": "sdk_studio.inputs"
+      },
+      {
+       "en_value": "Outputs",
+       "key": "sdk_studio.outputs"
+      },
+      {
+       "en_value": "Modbus TCP",
+       "key": "sdk_studio.node_modbus_tcp"
+      },
+      {
+       "en_value": "Modbus RTU",
+       "key": "sdk_studio.node_modbus_rtu"
+      },
+      {
+       "en_value": "Filter",
+       "key": "sdk_studio.node_filter"
+      },
+      {
+       "en_value": "Apply now",
+       "key": "updates.prune_now"
+      },
+      {
+       "en_value": "Total size",
+       "key": "updates.total_size"
+      },
+      {
+       "en_value": "backup(s)",
+       "key": "updates.backups_count"
+      },
+      {
+       "en_value": "Skipped",
+       "key": "updates.skipped"
+      },
+      {
+       "en_value": "No release",
+       "key": "updates.no_release"
+      },
+      {
+       "en_value": "Confirmation",
+       "key": "updates.phase_confirm"
+      },
+      {
+       "en_value": "Backup",
+       "key": "updates.phase_backup"
+      },
+      {
+       "en_value": "Done",
+       "key": "updates.phase_done"
+      },
+      {
+       "en_value": "truncated",
+       "key": "server_mgmt.truncated"
+      },
+      {
+       "en_value": "full",
+       "key": "server_mgmt.full"
+      },
+      {
+       "en_value": "Run",
+       "key": "server_mgmt.svc_confirm"
+      },
+      {
+       "en_value": "Start",
+       "key": "server_mgmt.svc_start"
+      },
+      {
+       "en_value": "Bronze",
+       "key": "server_attestation.tier_bronze"
+      },
+      {
+       "en_value": "Obsidian",
+       "key": "server_attestation.tier_obsidian"
+      },
+      {
+       "en_value": "MeshCentral layer enabled",
+       "key": "mesh.enabled"
+      },
+      {
+       "en_value": "MeshCentral layer disabled",
+       "key": "mesh.disabled"
+      },
+      {
+       "en_value": "Server ID (for .msh)",
+       "key": "mesh.server_id"
+      },
+      {
+       "en_value": "Mesh agents online",
+       "key": "mesh.agents_online"
+      },
+      {
+       "en_value": "MeshAgent onboarding",
+       "key": "mesh.onboarding_title"
+      },
+      {
+       "en_value": "Download the .msh file, install MeshAgent on endpoints, and devices appear as mesh_agent in the device list.",
+       "key": "mesh.onboarding_body"
+      },
+      {
+       "en_value": "Save groups",
+       "key": "mesh.groups_save"
+      },
+      {
+       "en_value": "No mesh groups yet.",
+       "key": "mesh.groups_empty"
+      },
+      {
+       "en_value": "Mesh groups saved",
+       "key": "mesh.groups_saved"
+      },
+      {
+       "en_value": "Session recordings (server)",
+       "key": "mesh.recordings_title"
+      },
+      {
+       "en_value": "Mesh desktop sessions captured on the server (.mcrec). CDAP/RustDesk browser recordings stay local unless exported.",
+       "key": "mesh.recordings_desc"
+      },
+      {
+       "en_value": "No server recordings yet.",
+       "key": "mesh.recordings_empty"
+      },
+      {
+       "en_value": "Agent-server certificate not found. Back up mesh_agent_server.pem after agents connect.",
+       "key": "mesh.cert_missing"
+      },
+      {
+       "en_value": "Agent-server certificate present",
+       "key": "mesh.cert_ok"
+      },
+      {
+       "en_value": "Download the .msh file and set the mesh group name.",
+       "key": "mesh.onboarding_step_msh"
+      },
+      {
+       "en_value": "Install unmodified MeshAgent on endpoints using the .msh file.",
+       "key": "mesh.onboarding_step_install"
+      },
+      {
+       "en_value": "Confirm devices appear as mesh_agent and show online.",
+       "key": "mesh.onboarding_step_verify"
+      },
+      {
+       "en_value": "Client Branding profile",
+       "key": "client_branding.form_title"
+      },
+      {
+       "en_value": "NeoDesk preview",
+       "key": "client_branding.preview_neodesk"
+      },
+      {
+       "en_value": "RustDesk subset (heartbeat)",
+       "key": "client_branding.preview_rustdesk"
+      },
+      {
+       "en_value": "Stock RustDesk does not call /api/branding — these options go in strategy.config_options.",
+       "key": "client_branding.preview_rustdesk_hint"
+      },
+      {
+       "en_value": "Revision",
+       "key": "client_branding.revision"
+      },
+      {
+       "en_value": "Companions",
+       "key": "companion.versions_count"
+      },
+      {
+       "en_value": "Debian, Ubuntu",
+       "key": "headless.install_debian"
+      },
+      {
+       "en_value": "RHEL, Fedora, Rocky Linux, AlmaLinux",
+       "key": "headless.install_rhel"
+      }
+     ]
     }
    }
   }
