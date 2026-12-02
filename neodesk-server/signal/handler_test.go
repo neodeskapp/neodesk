@@ -1586,6 +1586,27 @@ func TestManagedPendingInitiatorCannotPunchHole(t *testing.T) {
 	}
 }
 
+// TestUnauthorizedPunchHoleSaysNotAuthorized: a caller that isn't an
+// authorized peer is told so ("Not authorized", which the apps show before
+// the failure code), not that the ID it asked for doesn't exist. A target
+// ID no device can have still doesn't exist.
+func TestUnauthorizedPunchHoleSaysNotAuthorized(t *testing.T) {
+	srv, database := newTestSignalServer(t, config.EnrollmentModeManaged)
+	putOnlinePeer(srv, "TGTPEND2", "203.0.113.61", 52000, peer.ConnUDP)
+	putOnlinePeer(srv, "PENDINIT2", "198.51.100.71", 51000, peer.ConnUDP)
+	if err := database.SetConfig("pending_device_PENDINIT2", `{"device_id":"PENDINIT2"}`); err != nil {
+		t.Fatalf("SetConfig: %v", err)
+	}
+	phr := srv.handlePunchHoleRequestTCP(&pb.PunchHoleRequest{Id: "TGTPEND2"}, udpAddr("198.51.100.71", 51000)).GetPunchHoleResponse()
+	if phr == nil || phr.OtherFailure != refuseInitiatorNotAuthorized || len(phr.SocketAddr) != 0 {
+		t.Fatalf("unauthorized caller: %+v, want other_failure %q", phr, refuseInitiatorNotAuthorized)
+	}
+	phr = srv.handlePunchHoleRequestTCP(&pb.PunchHoleRequest{Id: "no such id!"}, udpAddr("198.51.100.71", 51000)).GetPunchHoleResponse()
+	if phr == nil || phr.Failure != pb.PunchHoleResponse_ID_NOT_EXIST || phr.OtherFailure != "" {
+		t.Fatalf("invalid target id: %+v, want ID_NOT_EXIST alone", phr)
+	}
+}
+
 func TestManagedPendingInitiatorCannotRequestRelay(t *testing.T) {
 	srv, _ := newTestSignalServer(t, config.EnrollmentModeManaged)
 	putOnlinePeer(srv, "TGTPEND2", "203.0.113.61", 52000, peer.ConnTCP)

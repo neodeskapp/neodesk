@@ -1112,7 +1112,7 @@ func (s *Server) handlePunchHoleRequest(msg *pb.PunchHoleRequest, raddr *net.UDP
 	}
 	if !isValidPeerID(targetID) {
 		log.Printf("[signal] PunchHoleRequest from %s for invalid target id %q", raddr, targetID)
-		s.sendUDP(s.punchHoleUnauthorizedResponse(), raddr)
+		s.sendUDP(punchHoleInvalidIDResponse(), raddr)
 		return
 	}
 
@@ -1356,7 +1356,7 @@ func (s *Server) punchHoleRequestTCP(msg *pb.PunchHoleRequest, raddr *net.UDPAdd
 	}
 	if !isValidPeerID(targetID) {
 		log.Printf("[signal] PunchHoleRequest (TCP) from %s for invalid target id %q", raddr, targetID)
-		return s.punchHoleUnauthorizedResponse()
+		return punchHoleInvalidIDResponse()
 	}
 
 	log.Printf("[signal] PunchHoleRequest (TCP) from %s for target %s", raddr, targetID)
@@ -2760,8 +2760,25 @@ func (s *Server) peerIDForAddr(raddr *net.UDPAddr) string {
 }
 
 // punchHoleUnauthorizedResponse refuses outbound PunchHole when the initiator
-// is not an authorized peer.
+// is not an authorized peer. The apps show other_failure before the
+// failure code, so they say "Not authorized" (the console's viewer its
+// not_authorized text, server-refusals.json) instead of that the target's
+// ID doesn't exist, which it may well. The code stays ID_NOT_EXIST for
+// clients that read only that.
 func (s *Server) punchHoleUnauthorizedResponse() *pb.RendezvousMessage {
+	return &pb.RendezvousMessage{
+		Union: &pb.RendezvousMessage_PunchHoleResponse{
+			PunchHoleResponse: &pb.PunchHoleResponse{
+				Failure:      pb.PunchHoleResponse_ID_NOT_EXIST,
+				OtherFailure: refuseInitiatorNotAuthorized,
+			},
+		},
+	}
+}
+
+// punchHoleInvalidIDResponse answers a PunchHole for a target ID that no
+// device can have: it doesn't exist.
+func punchHoleInvalidIDResponse() *pb.RendezvousMessage {
 	return &pb.RendezvousMessage{
 		Union: &pb.RendezvousMessage_PunchHoleResponse{
 			PunchHoleResponse: &pb.PunchHoleResponse{
