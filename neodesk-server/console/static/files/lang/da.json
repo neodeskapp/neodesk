@@ -8527,7 +8527,7 @@
       "name_hint": "Vises under Enheder. Lad det stå tomt for at bruge computerens eget navn.",
       "folder": "Mappe",
       "no_folder": "Ikke tildelt",
-      "section": "Invite",
+      "section": "Invitation",
       "email": "Send til",
       "email_hint": "NeoDesk mailer linket til denne adresse. Lad det stå tomt for selv at kopiere linket.",
       "lifetime": "Virker i",
