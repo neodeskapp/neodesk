@@ -161,16 +161,21 @@ export function taskNumbers(retries: unknown, timeout: unknown): { retries: numb
 
 const RUN_STATES = ['running', 'success', 'failed', 'timeout', 'unsupported'];
 
-/** The label of a device's run: a pending run waits for its device */
+/**
+ * The label of a device's run: a pending run waits for its device. A
+ * skipped device was outside the device scope of the task's account (the
+ * run's output says why).
+ */
 export function runStatusKey(status: string): string {
 	if (RUN_STATES.includes(status)) return 'fleet.status_' + status;
+	if (status === 'skipped') return 'updates.step_skipped';
 	return 'fleet.run_waiting';
 }
 
 /** The tone of a device's run */
 export function runTone(status: string): string {
 	if (status === 'timeout') return 'failed';
-	if (status === 'unsupported') return 'warning';
+	if (status === 'unsupported' || status === 'skipped') return 'warning';
 	return status || 'pending';
 }
 
