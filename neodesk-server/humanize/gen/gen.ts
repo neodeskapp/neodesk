@@ -2,9 +2,10 @@
 // and ../locales.json (the Formats locales the console offers) from the
 // CLDR JSON packages pinned in package.json.
 //
-//   cd neodesk-server/humanize/gen && npm ci && node gen.mjs
+//   cd neodesk-server/humanize/gen && npm ci && node gen.ts
 //
-// Then run testdata/intl-vectors.mjs and `go test ./humanize`.
+// Node 22.18 or newer runs TypeScript as it is. Then run
+// ../testdata/intl-vectors.ts and `go test ./humanize`.
 //
 // Patterns are taken from CLDR as ICU (and so a browser's Intl) uses them.
 // Where Intl builds a pattern at run time (a 12-hour or 24-hour clock the
@@ -19,7 +20,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const nm = path.join(here, 'node_modules');
 const out = path.join(here, '..');
-const read = (p) => JSON.parse(fs.readFileSync(path.join(nm, p), 'utf8'));
+// The CLDR packages are plain JSON of many shapes: read as untyped data.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = any;
+const read = (p: string): Json => JSON.parse(fs.readFileSync(path.join(nm, p), 'utf8'));
 
 // ICU 78.3 (Node 22) reports CLDR 48.0 but carries the 48.2 data: pin
 // what matches it.
@@ -56,13 +60,13 @@ const LOCALES = [
 //
 // Regions that format exactly like an offered locale: Automatic resolves
 // them to it. The script checks that they still do.
-const ALIASES = {
+const ALIASES: Record<string, string> = {
 	'en-IE': 'en-GB', 'en-PH': 'en-US', 'de-LU': 'de-DE', 'de-BE': 'de-DE', 'fr-BE': 'fr-FR', 'fr-SN': 'fr-FR',
 	'nl-BE': 'nl-NL', 'ar-TN': 'ar-DZ', 'ar-KW': 'ar-SA', 'ar-QA': 'ar-SA', 'ar-IQ': 'ar-JO', 'ar-OM': 'ar-SA', 'ar-BH': 'ar-SA'
 };
 // A language's region when nothing names one (STANDARD.md section 1);
 // the others take CLDR's likely region.
-const DEFAULT_REGION = { en: 'en-GB', pt: 'pt-PT', zh: 'zh-CN', 'zh-TW': 'zh-TW' };
+const DEFAULT_REGION: Record<string, string> = { en: 'en-GB', pt: 'pt-PT', zh: 'zh-CN', 'zh-TW': 'zh-TW' };
 
 const likely = read('cldr-core/supplemental/likelySubtags.json').supplemental.likelySubtags;
 const calPrefs = read('cldr-core/supplemental/calendarPreferenceData.json').supplemental.calendarPreferenceData;
@@ -70,16 +74,22 @@ const numberingSystems = read('cldr-core/supplemental/numberingSystems.json').su
 const pluralRules = read('cldr-core/supplemental/plurals.json').supplemental['plurals-type-cardinal'];
 const dayPeriodRules = read('cldr-core/supplemental/dayPeriods.json').supplemental.dayPeriodRuleSet;
 const currencyData = read('cldr-core/supplemental/currencyData.json').supplemental.currencyData;
-const dateDirs = new Set(fs.readdirSync(path.join(nm, 'cldr-dates-full/main')));
+const dateDirs = new Set<string>(fs.readdirSync(path.join(nm, 'cldr-dates-full/main')));
 
 /* ── Locale tags ─────────────────────────────────────────────────── */
 
-function split(tag) {
-	const [l, ...rest] = tag.split('-');
+interface Subtags {
+	l: string;
+	s: string | undefined;
+	r: string | undefined;
+}
+
+function split(tag: string): Subtags {
+	const [l = '', ...rest] = tag.split('-');
 	return { l, s: rest.find((x) => /^[A-Z][a-z]{3}$/.test(x)), r: rest.find((x) => /^([A-Z]{2}|\d{3})$/.test(x)) };
 }
 
-function maximize(tag) {
+function maximize(tag: string): Subtags {
 	const t = split(tag);
 	const m = likely[tag] ?? (t.r && likely[`${t.l}-${t.r}`]) ?? (t.s && likely[`${t.l}-${t.s}`]) ?? likely[t.l];
 	const ml = split(m);
@@ -87,7 +97,7 @@ function maximize(tag) {
 }
 
 // The CLDR folder that holds a tag's data, the way ICU looks it up.
-function cldrDir(tag) {
+function cldrDir(tag: string): string {
 	const { l, s, r } = maximize(tag);
 	for (const c of [tag, `${l}-${s}-${r}`, `${l}-${r}`]) if (dateDirs.has(c)) return c;
 	if (dateDirs.has(`${l}-${s}`) && maximize(`${l}-${s}`).r === r) return `${l}-${s}`;
@@ -99,11 +109,21 @@ function cldrDir(tag) {
 /* ── Date patterns ───────────────────────────────────────────────── */
 
 // A pattern as fields ({f: 'y', n: 1}) and literals ({raw: "'at' "}).
-function tokens(p) {
-	const toks = [];
+interface Field {
+	f: string;
+	n: number;
+}
+type Token = Field | { raw: string };
+type Skeleton = Map<string, Field>;
+type Calendar = Json;
+
+const isField = (t: Token): t is Field => 'f' in t;
+
+function tokens(p: string): Token[] {
+	const toks: Token[] = [];
 	let i = 0;
 	while (i < p.length) {
-		const c = p[i];
+		const c = p.charAt(i);
 		if (/[A-Za-z]/.test(c)) {
 			let j = i;
 			while (p[j] === c) j++;
@@ -112,7 +132,7 @@ function tokens(p) {
 			continue;
 		}
 		let j = i;
-		while (j < p.length && !/[A-Za-z]/.test(p[j])) {
+		while (j < p.length && !/[A-Za-z]/.test(p.charAt(j))) {
 			if (p[j] === "'") {
 				j++;
 				while (j < p.length && p[j] !== "'") j++;
@@ -125,9 +145,9 @@ function tokens(p) {
 	return toks;
 }
 
-const untokens = (toks) => toks.map((t) => t.raw ?? t.f.repeat(t.n)).join('');
+const untokens = (toks: Token[]): string => toks.map((t) => (isField(t) ? t.f.repeat(t.n) : t.raw)).join('');
 
-const FIELD = {
+const FIELD: Record<string, string> = {
 	G: 'era', y: 'year', Y: 'year', u: 'year', r: 'year', M: 'month', L: 'month', d: 'day',
 	E: 'weekday', c: 'weekday', e: 'weekday', a: 'dayperiod', b: 'dayperiod', B: 'dayperiod',
 	h: 'hour', H: 'hour', K: 'hour', k: 'hour', m: 'minute', s: 'second',
@@ -135,11 +155,11 @@ const FIELD = {
 };
 const DATE_TYPES = new Set(['era', 'year', 'month', 'day', 'weekday']);
 
-const numeric = (x) => (FIELD[x.f] === 'month' || FIELD[x.f] === 'weekday' ? x.n < 3 : FIELD[x.f] !== 'era' && FIELD[x.f] !== 'dayperiod');
+const numeric = (x: Field): boolean => (FIELD[x.f] === 'month' || FIELD[x.f] === 'weekday' ? x.n < 3 : FIELD[x.f] !== 'era' && FIELD[x.f] !== 'dayperiod');
 
 // Subtype as ICU's DateTimePatternGenerator tells fields apart: text and
 // number months differ a lot, h/H/K/k and a/b/B a little.
-function subtype(x) {
+function subtype(x: Field): string | undefined {
 	const t = FIELD[x.f];
 	if (t === 'month') return x.n >= 3 ? 'text' : 'num';
 	if (t === 'hour' || t === 'dayperiod') return x.f;
@@ -149,17 +169,18 @@ function subtype(x) {
 // The skeleton of a pattern or availableFormats key: one entry per field
 // type. A 12-hour field without a day period gets the implicit "a", as
 // ICU adds it.
-function skeleton(p) {
-	const m = new Map();
+function skeleton(p: string): Skeleton {
+	const m: Skeleton = new Map();
 	for (const t of tokens(p)) {
-		if (t.f && FIELD[t.f] && !m.has(FIELD[t.f])) m.set(FIELD[t.f], { f: t.f, n: t.n });
+		const type = isField(t) ? FIELD[t.f] : undefined;
+		if (isField(t) && type && !m.has(type)) m.set(type, { f: t.f, n: t.n });
 	}
 	const h = m.get('hour');
 	if (h && (h.f === 'h' || h.f === 'K') && !m.has('dayperiod')) m.set('dayperiod', { f: 'a', n: 1 });
 	return m;
 }
 
-function distance(req, cand) {
+function distance(req: Skeleton, cand: Skeleton): number {
 	let d = 0;
 	for (const [type, r] of req) {
 		const c = cand.get(type);
@@ -175,11 +196,11 @@ function distance(req, cand) {
 // for): a field takes the requested length when the matched key's length
 // differs from it and both are numbers or both text; minutes and seconds
 // keep the pattern's length.
-function adjust(pattern, req, key) {
+function adjust(pattern: string, req: Skeleton, key: Skeleton): string {
 	return untokens(
-		tokens(pattern).map((t) => {
-			if (!t.f) return t;
-			const type = FIELD[t.f];
+		tokens(pattern).map((t): Token => {
+			if (!isField(t)) return t;
+			const type = FIELD[t.f] ?? '';
 			const r = req.get(type);
 			const k = key.get(type);
 			if (!r || !k || type === 'minute' || type === 'second' || type === 'dayperiod') return t;
@@ -192,22 +213,27 @@ function adjust(pattern, req, key) {
 // The patterns ICU's DateTimePatternGenerator chooses from: the locale's
 // date and time style patterns, then its availableFormats, which replace a
 // style pattern with the same skeleton.
-function candidates(cal) {
-	const byCanon = new Map();
-	const add = (skel, pattern) => byCanon.set(canon(skel), { key: skel, pattern });
+interface Candidate {
+	key: Skeleton;
+	pattern: string;
+}
+
+function candidates(cal: Calendar): Candidate[] {
+	const byCanon = new Map<string, Candidate>();
+	const add = (skel: Skeleton, pattern: string) => byCanon.set(canon(skel), { key: skel, pattern });
 	for (const p of [...Object.values(cal.dateFormats), ...Object.values(cal.timeFormats)]) {
 		if (typeof p === 'string') add(skeleton(p), p);
 	}
-	for (const [key, pattern] of Object.entries(cal.dateTimeFormats.availableFormats)) {
+	for (const [key, pattern] of Object.entries<string>(cal.dateTimeFormats.availableFormats)) {
 		if (!key.includes('-')) add(skeleton(key), pattern); // not -alt-ascii, -count-*
 	}
 	return [...byCanon.values()];
 }
 
-const canon = (skel) => [...skel.values()].map((x) => x.f.repeat(x.n)).sort().join('');
+const canon = (skel: Skeleton): string => [...skel.values()].map((x) => x.f.repeat(x.n)).sort().join('');
 
-function bestOne(req, cal) {
-	let best = null;
+function bestOne(req: Skeleton, cal: Calendar): string {
+	let best: Candidate | null = null;
 	let bestD = Infinity;
 	for (const c of candidates(cal)) {
 		const d = distance(req, c.key);
@@ -222,7 +248,7 @@ function bestOne(req, cal) {
 
 // ICU getBestPattern for a skeleton with date and time fields: each half
 // matched alone, joined with the dateTimeFormat its month width selects.
-function bestPattern(req, cal) {
+function bestPattern(req: Skeleton, cal: Calendar): string {
 	const date = new Map([...req].filter(([t]) => DATE_TYPES.has(t)));
 	const time = new Map([...req].filter(([t]) => !DATE_TYPES.has(t)));
 	if (!date.size) return bestOne(time, cal);
@@ -233,50 +259,53 @@ function bestPattern(req, cal) {
 }
 
 // ICU joins a date and a time with the "atTime" form of dateTimeFormat.
-const dateTimeGlue = (cal, style) => cal['dateTimeFormats-atTime']?.standard?.[style] ?? cal.dateTimeFormats[style];
+const dateTimeGlue = (cal: Calendar, style: string): string => cal['dateTimeFormats-atTime']?.standard?.[style] ?? cal.dateTimeFormats[style];
 
-const glue = (g, date, time) => g.replace('{1}', date).replace('{0}', time);
+const glue = (g: string, date: string, time: string): string => g.replace('{1}', date).replace('{0}', time);
 
-function hourCycleOf(pattern) {
-	const h = tokens(pattern).find((t) => t.f && FIELD[t.f] === 'hour');
-	return h ? { h: 'h12', H: 'h23', K: 'h11', k: 'h24' }[h.f] : null;
+const HOUR_CYCLES: Record<string, string> = { h: 'h12', H: 'h23', K: 'h11', k: 'h24' };
+
+function hourCycleOf(pattern: string): string | null {
+	const h = tokens(pattern).find((t): t is Field => isField(t) && FIELD[t.f] === 'hour');
+	return h ? (HOUR_CYCLES[h.f] ?? null) : null;
 }
 
 // What V8 does for timeStyle with an hourCycle option the locale's pattern
 // doesn't use: take the pattern's skeleton, switch its hour field, let the
 // pattern generator find the pattern, then force the hour character.
-function withHourCycle(pattern, hc, cal) {
+function withHourCycle(pattern: string, hc: 'h12' | 'h23', cal: Calendar): string {
 	if (hourCycleOf(pattern) === hc) return pattern;
 	const req = skeleton(pattern);
 	const hour = req.get('hour');
+	if (!hour) throw new Error(`no hour in ${pattern}`);
 	req.set('hour', { f: hc === 'h12' ? 'h' : 'H', n: hour.n });
 	if (hc === 'h23') req.delete('dayperiod');
 	else if (!req.has('dayperiod')) req.set('dayperiod', { f: 'a', n: 1 });
 	const best = bestPattern(req, cal);
-	return untokens(tokens(best).map((t) => (t.f && FIELD[t.f] === 'hour' ? { f: hc === 'h12' ? 'h' : 'H', n: t.n } : t)));
+	return untokens(tokens(best).map((t): Token => (isField(t) && FIELD[t.f] === 'hour' ? { f: hc === 'h12' ? 'h' : 'H', n: t.n } : t)));
 }
 
 /* ── One locale ──────────────────────────────────────────────────── */
 
-const activeCurrencies = new Set();
-for (const list of Object.values(currencyData.region)) {
+const activeCurrencies = new Set<string>();
+for (const list of Object.values<Json[]>(currencyData.region)) {
 	for (const entry of list) {
-		for (const [code, info] of Object.entries(entry)) {
+		for (const [code, info] of Object.entries<Json>(entry)) {
 			if (!info._to && info._tender !== 'false') activeCurrencies.add(code);
 		}
 	}
 }
 
-function pluralKey(dir, l, r) {
+function pluralKey(dir: string, l: string, r: string | undefined): string {
 	for (const k of [dir, `${l}-${r}`, l]) if (pluralRules[k]) return k;
 	throw new Error(`no plural rules for ${dir}`);
 }
 
-function stripSamples(rules) {
-	const outRules = {};
+function stripSamples(rules: Record<string, string>): Record<string, string> {
+	const outRules: Record<string, string> = {};
 	for (const [k, v] of Object.entries(rules)) {
 		const cat = k.replace('pluralRule-count-', '');
-		const rule = v.split('@')[0].trim();
+		const rule = (v.split('@')[0] ?? '').trim();
 		if (cat !== 'other') outRules[cat] = rule;
 	}
 	return outRules;
@@ -284,17 +313,22 @@ function stripSamples(rules) {
 
 // The flexible day period ("B") of each hour, with ICU's fallbacks: no
 // name, am or pm falls back to the plain day period ("a"), shown as "".
-function flexibleDayPeriods(l, names) {
+interface Flexible {
+	hours: string[];
+	noon: string;
+}
+
+function flexibleDayPeriods(l: string, names: Record<string, string>): Flexible | null {
 	const rules = dayPeriodRules[l];
 	if (!rules) return null;
-	const minutes = (s) => {
-		const [h, m] = s.split(':').map(Number);
+	const minutes = (s: string): number => {
+		const [h = 0, m = 0] = s.split(':').map(Number);
 		return h * 60 + m;
 	};
-	const hours = [];
+	const hours: string[] = [];
 	for (let h = 0; h < 24; h++) {
 		let name = '';
-		for (const [period, rule] of Object.entries(rules)) {
+		for (const [period, rule] of Object.entries<Json>(rules)) {
 			if (rule._at) continue;
 			const from = minutes(rule._from) / 60;
 			const before = minutes(rule._before) / 60;
@@ -306,17 +340,34 @@ function flexibleDayPeriods(l, names) {
 	return { hours, noon: rules.noon ? names.noon ?? '' : '' };
 }
 
-function locale(tag) {
+interface LocaleData {
+	cldr: string;
+	calendar: string;
+	patterns: Record<string, string | Record<string, string>>;
+	months: Record<string, string[]>;
+	am: string;
+	pm: string;
+	eras?: string[];
+	flexible?: Flexible;
+	number?: Record<string, string | number>;
+	symbols?: Record<string, string>;
+	currencyFormats?: Record<string, { pattern: string; decimal: string; group: string }>;
+	units?: Record<string, Record<string, string>>;
+	list?: Record<string, string>;
+	plural?: string;
+}
+
+function locale(tag: string): LocaleData {
 	const dir = cldrDir(tag);
 	const { l, r } = maximize(tag);
-	const calendar = (calPrefs[r] ?? calPrefs['001'])[0];
+	const calendar: string = (calPrefs[r ?? '001'] ?? calPrefs['001'])[0];
 	if (calendar !== 'gregorian' && calendar !== 'buddhist') throw new Error(`${tag}: calendar ${calendar} not supported`);
 	const calFile = calendar === 'gregorian' ? `cldr-dates-full/main/${dir}/ca-gregorian.json` : `cldr-cal-buddhist-full/main/${dir}/ca-buddhist.json`;
 	const cal = read(calFile).main[dir].dates.calendars[calendar];
 
-	const date = cal.dateFormats.medium;
-	const time = cal.timeFormats.short;
-	const timeSec = cal.timeFormats.medium;
+	const date: string = cal.dateFormats.medium;
+	const time: string = cal.timeFormats.short;
+	const timeSec: string = cal.timeFormats.medium;
 	const dateTime = glue(dateTimeGlue(cal, 'medium'), date, time);
 	const patterns = {
 		date,
@@ -327,36 +378,36 @@ function locale(tag) {
 		dateTime: { auto: dateTime, h12: withHourCycle(dateTime, 'h12', cal), h23: withHourCycle(dateTime, 'h23', cal) }
 	};
 	const all = [patterns.date, patterns.longDate, patterns.month, ...Object.values(patterns.time), ...Object.values(patterns.timeSec), ...Object.values(patterns.dateTime)];
-	const used = new Set(all.flatMap((p) => tokens(p).filter((t) => t.f).map((t) => (t.n >= 3 && 'ML'.includes(t.f) ? t.f + t.n : t.f))));
+	const used = new Set(all.flatMap((p) => tokens(p).filter(isField).map((t) => (t.n >= 3 && 'ML'.includes(t.f) ? t.f + t.n : t.f))));
 	for (const f of used) {
 		if (!/^(G|y|d|h|H|K|k|m|s|a|B|M|L|M3|M4|L3|L4)$/.test(f)) throw new Error(`${tag}: pattern field ${f} not supported`);
 	}
 
-	const months = {};
-	for (const [f, ctx] of [['M', 'format'], ['L', 'stand-alone']]) {
-		for (const [n, width] of [[3, 'abbreviated'], [4, 'wide']]) {
-			if (used.has(f + n)) months[f + n] = Object.values(cal.months[ctx][width]);
+	const months: Record<string, string[]> = {};
+	for (const [f, ctx] of [['M', 'format'], ['L', 'stand-alone']] as const) {
+		for (const [n, width] of [[3, 'abbreviated'], [4, 'wide']] as const) {
+			if (used.has(f + n)) months[f + n] = Object.values<string>(cal.months[ctx][width]);
 		}
 	}
 	const dp = cal.dayPeriods.format.abbreviated;
-	const data = { cldr: dir, calendar, patterns, months, am: dp.am, pm: dp.pm };
-	if (used.has('G')) data.eras = Object.values(cal.eras.eraAbbr);
+	const data: LocaleData = { cldr: dir, calendar, patterns, months, am: dp.am, pm: dp.pm };
+	if (used.has('G')) data.eras = Object.values<string>(cal.eras.eraAbbr);
 	if (used.has('B')) {
-		data.flexible = flexibleDayPeriods(l, dp);
-		if (!data.flexible) delete data.flexible;
+		const flexible = flexibleDayPeriods(l, dp);
+		if (flexible) data.flexible = flexible;
 	}
 
 	const numbers = read(`cldr-numbers-full/main/${dir}/numbers.json`).main[dir].numbers;
 	const ns = numbers.defaultNumberingSystem;
 	const sym = numbers[`symbols-numberSystem-${ns}`];
 	const cur = numbers[`currencyFormats-numberSystem-${ns}`];
-	for (const side of ['beforeCurrency', 'afterCurrency']) {
+	for (const side of ['beforeCurrency', 'afterCurrency'] as const) {
 		const s = cur.currencySpacing[side];
 		if (s.currencyMatch !== '[[:^S:]&[:^Z:]]' || s.surroundingMatch !== '[:digit:]' || s.insertBetween !== ' ') {
 			throw new Error(`${tag}: currency spacing ${JSON.stringify(s)} not supported`);
 		}
 	}
-	data.number = {
+	const number: Record<string, string | number> = {
 		digits: numberingSystems[ns]._digits,
 		decimal: sym.decimal,
 		group: sym.group,
@@ -367,36 +418,40 @@ function locale(tag) {
 		percent: numbers[`percentFormats-numberSystem-${ns}`].standard,
 		currency: cur.standard
 	};
-	if (sym.currencyDecimal) data.number.currencyDecimal = sym.currencyDecimal;
-	if (sym.currencyGroup) data.number.currencyGroup = sym.currencyGroup;
+	if (sym.currencyDecimal) number.currencyDecimal = sym.currencyDecimal;
+	if (sym.currencyGroup) number.currencyGroup = sym.currencyGroup;
+	data.number = number;
 
 	const currencies = read(`cldr-numbers-full/main/${dir}/currencies.json`).main[dir].numbers.currencies;
-	data.symbols = {};
-	data.currencyFormats = {};
+	const symbols: Record<string, string> = {};
+	const currencyFormats: NonNullable<LocaleData['currencyFormats']> = {};
+	data.symbols = symbols;
+	data.currencyFormats = currencyFormats;
 	for (const code of [...activeCurrencies].sort()) {
 		const c = currencies[code];
 		if (!c) continue;
-		if (c.symbol && c.symbol !== code) data.symbols[code] = c.symbol;
+		if (c.symbol && c.symbol !== code) symbols[code] = c.symbol;
 		if (c.pattern) {
 			// A currency's own pattern comes with its own separators. cldr-json
 			// leaves them out; ICU has those of the base language (en-150's
 			// EUR is written "€1,234.50" as in en, tr's TRY as in tr).
 			const base = read(`cldr-numbers-full/main/${l}/numbers.json`).main[l].numbers;
 			const baseSym = base[`symbols-numberSystem-${base.defaultNumberingSystem}`];
-			data.currencyFormats[code] = { pattern: c.pattern, decimal: c.decimal ?? baseSym.decimal, group: c.group ?? baseSym.group };
+			currencyFormats[code] = { pattern: c.pattern, decimal: c.decimal ?? baseSym.decimal, group: c.group ?? baseSym.group };
 		}
 	}
-	if (!Object.keys(data.currencyFormats).length) delete data.currencyFormats;
+	if (!Object.keys(currencyFormats).length) delete data.currencyFormats;
 
 	const units = read(`cldr-units-full/main/${dir}/units.json`).main[dir].units.short;
-	data.units = {};
+	const unitData: Record<string, Record<string, string>> = {};
+	data.units = unitData;
 	for (const [name, key] of [
 		['kilobyte', 'digital-kilobyte'], ['megabyte', 'digital-megabyte'], ['gigabyte', 'digital-gigabyte'], ['terabyte', 'digital-terabyte'],
 		['day', 'duration-day'], ['hour', 'duration-hour'], ['minute', 'duration-minute'], ['second', 'duration-second']
-	]) {
-		const u = {};
-		for (const [k, v] of Object.entries(units[key])) if (k.startsWith('unitPattern-count-')) u[k.slice('unitPattern-count-'.length)] = v;
-		data.units[name] = u;
+	] as const) {
+		const u: Record<string, string> = {};
+		for (const [k, v] of Object.entries<string>(units[key])) if (k.startsWith('unitPattern-count-')) u[k.slice('unitPattern-count-'.length)] = v;
+		unitData[name] = u;
 	}
 
 	data.list = read(`cldr-misc-full/main/${dir}/listPatterns.json`).main[dir].listPatterns['listPattern-type-standard'];
@@ -406,21 +461,24 @@ function locale(tag) {
 
 /* ── Output ──────────────────────────────────────────────────────── */
 
-const locales = {};
-const plurals = {};
+const locales: Record<string, LocaleData> = {};
+const plurals: Record<string, Record<string, string>> = {};
 for (const tag of LOCALES) {
 	const data = locale(tag);
-	plurals[data.plural] = stripSamples(pluralRules[data.plural]);
+	const key = data.plural ?? '';
+	plurals[key] = stripSamples(pluralRules[key]);
 	locales[tag] = data;
 }
 
 // A locale that formats exactly like another one is not worth a place in
 // the list: say so.
-const sameAs = (data) => {
+const sameAs = (data: LocaleData | undefined): string => {
+	if (!data) return '';
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { cldr, ...rest } = data;
 	return JSON.stringify(rest);
 };
-const seen = new Map();
+const seen = new Map<string, string>();
 for (const [tag, data] of Object.entries(locales)) {
 	const key = sameAs(data);
 	// ar-EG is Arabic's default region, so it stays although it formats
@@ -432,7 +490,7 @@ for (const [alias, tag] of Object.entries(ALIASES)) {
 	if (sameAs(locale(alias)) !== sameAs(locales[tag])) throw new Error(`${alias} no longer formats like ${tag}`);
 }
 
-const languages = {};
+const languages: Record<string, string> = {};
 for (const lang of LANGUAGES) {
 	const def = DEFAULT_REGION[lang] ?? (() => {
 		const m = maximize(lang);
@@ -442,11 +500,11 @@ for (const lang of LANGUAGES) {
 	languages[lang] = def;
 }
 for (const tag of LOCALES) {
-	const l = tag.split('-')[0];
+	const l = tag.split('-')[0] ?? '';
 	if (!LANGUAGES.includes(l)) throw new Error(`${tag}: ${l} is not a console language`);
 }
 
-const ordered = (obj) => Object.fromEntries(Object.keys(obj).sort().map((k) => [k, obj[k]]));
+const ordered = <T>(obj: Record<string, T>): Record<string, T> => Object.fromEntries(Object.keys(obj).sort().map((k) => [k, obj[k] as T]));
 const lines = [
 	'{',
 	`"cldr": ${JSON.stringify(CLDR_VERSION)},`,
@@ -467,7 +525,7 @@ const list = {
 	aliases: ALIASES,
 	locales: LOCALES.map((tag) => {
 		const { l, r } = maximize(tag);
-		return { tag, language: languageNames[l], region: territories[`${r}-alt-short`] ?? territories[r] };
+		return { tag, language: languageNames[l], region: territories[`${r}-alt-short`] ?? territories[r ?? ''] };
 	})
 };
 fs.writeFileSync(

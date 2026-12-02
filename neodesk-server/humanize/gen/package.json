@@ -1,7 +1,7 @@
 {
   "name": "neodesk-humanize-gen",
   "private": true,
-  "description": "Generates humanize/cldr.json and humanize/locales.json from CLDR. Run: npm ci && node gen.mjs",
+  "description": "Generates humanize/cldr.json and humanize/locales.json from CLDR. Run: npm ci && node gen.ts",
   "type": "module",
   "dependencies": {
     "cldr-cal-buddhist-full": "48.2.0",

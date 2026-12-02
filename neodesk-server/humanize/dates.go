@@ -141,7 +141,7 @@ func (r Reader) formatIn(pattern string, t time.Time) string {
 		case 'B':
 			b.WriteString(d.flexibleDayPeriod(hour, hasMinute && t.Minute() != 0 || hasSecond && t.Second() != 0))
 		default:
-			// gen.mjs refuses patterns with other fields.
+			// gen.ts refuses patterns with other fields.
 			panic("humanize: pattern field " + string(c) + " in " + pattern)
 		}
 	}

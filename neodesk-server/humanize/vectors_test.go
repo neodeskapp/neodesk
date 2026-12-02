@@ -35,7 +35,7 @@ func loadVectors(t *testing.T) []vector {
 		t.Fatal(err)
 	}
 	if file.Meta.Data != CLDRVersion() {
-		t.Fatalf("vectors are for CLDR %s, the data is %s: run testdata/intl-vectors.mjs", file.Meta.Data, CLDRVersion())
+		t.Fatalf("vectors are for CLDR %s, the data is %s: run testdata/intl-vectors.ts", file.Meta.Data, CLDRVersion())
 	}
 	return file.Vectors
 }
@@ -108,7 +108,7 @@ func run(t *testing.T, v vector) string {
 }
 
 // TestIntlVectors checks every formatter in every Formats locale against
-// what Node's Intl wrote (testdata/intl-vectors.mjs). A vector with "go"
+// what Node's Intl wrote (testdata/intl-vectors.ts). A vector with "go"
 // is an accepted difference: Go must give exactly that.
 func TestIntlVectors(t *testing.T) {
 	vectors := loadVectors(t)

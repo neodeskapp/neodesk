@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// cldr.json and locales.json are written by gen/gen.mjs from the CLDR
+// cldr.json and locales.json are written by gen/gen.ts from the CLDR
 // version pinned in gen/package.json. Don't edit them by hand.
 var (
 	//go:embed cldr.json
