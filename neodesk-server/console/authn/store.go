@@ -98,12 +98,23 @@ func getUserByID(ctx context.Context, q store.Querier, id int64) (*Account, erro
 	return a, nil
 }
 
-// createUser adds an account. An empty provider is "local".
+// createUser adds an account. An empty provider is "local". A name
+// another account has in another letter case is ErrUsernameCollision:
+// "Admin" next to "admin" would look like the same person in the lists
+// and the audit log.
 func createUser(ctx context.Context, q store.Querier, username, passwordHash, role, provider string) error {
 	if provider == "" {
 		provider = providerLocal
 	}
-	_, err := q.Insert(ctx, `INSERT INTO users (username, password_hash, role, auth_provider) VALUES (?, ?, ?, ?)`,
+	var other string
+	err := q.QueryRow(ctx, `SELECT username FROM users WHERE LOWER(username) = LOWER(?) AND username <> ? LIMIT 1`, username, username).Scan(&other)
+	switch {
+	case err == nil:
+		return fmt.Errorf("create user %q next to %q: %w", username, other, ErrUsernameCollision)
+	case !errors.Is(err, sql.ErrNoRows):
+		return fmt.Errorf("create user: %w", err)
+	}
+	_, err = q.Insert(ctx, `INSERT INTO users (username, password_hash, role, auth_provider) VALUES (?, ?, ?, ?)`,
 		username, passwordHash, role, provider)
 	if err != nil {
 		return fmt.Errorf("create user: %w", err)

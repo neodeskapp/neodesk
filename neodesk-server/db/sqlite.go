@@ -2355,12 +2355,20 @@ const userSelectCols = `id, username, password_hash, role, COALESCE(is_server_ad
 		COALESCE(created_at, datetime('now')), COALESCE(last_login, ''), COALESCE(credentials_changed_at, 0),
 		COALESCE(disabled, 0)`
 
-// CreateUser inserts a new user.
+// CreateUser inserts a new user. A name another account has in any letter
+// case is ErrUsernameTaken.
 func (s *SQLiteDB) CreateUser(u *User) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if u.AuthProvider == "" {
 		u.AuthProvider = AuthProviderLocal
+	}
+	var taken int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?)`, u.Username).Scan(&taken); err != nil {
+		return fmt.Errorf("db: CreateUser collision check: %w", err)
+	}
+	if taken > 0 {
+		return ErrUsernameTaken
 	}
 	res, err := s.db.Exec(`INSERT INTO users (username, password_hash, role, auth_provider, totp_secret, totp_enabled, last_login)
 		VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -2469,7 +2477,7 @@ func (s *SQLiteDB) RenameUser(id int64, newUsername string) error {
 	}
 
 	var taken int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?`, newUsername, id).Scan(&taken); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER(?) AND id <> ?`, newUsername, id).Scan(&taken); err != nil {
 		return fmt.Errorf("db: RenameUser collision check: %w", err)
 	}
 	if taken > 0 {
