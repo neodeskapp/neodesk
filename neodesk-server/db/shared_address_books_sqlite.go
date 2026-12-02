@@ -10,12 +10,12 @@ import (
 	"github.com/google/uuid"
 )
 
-const sqliteSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, created_at, updated_at`
+const sqliteSharedAddressBookColumns = `guid, name, note, owner_id, data, rev, self_join, created_at, updated_at`
 
 func scanSQLiteSharedAddressBook(row interface{ Scan(...any) error }) (*SharedAddressBook, error) {
 	b := &SharedAddressBook{}
 	var created, updated string
-	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &created, &updated); err != nil {
+	if err := row.Scan(&b.GUID, &b.Name, &b.Note, &b.OwnerID, &b.Data, &b.Rev, &b.SelfJoin, &created, &updated); err != nil {
 		return nil, err
 	}
 	b.CreatedAt = parseSQLiteDateTime(created)
@@ -128,6 +128,36 @@ func (s *SQLiteDB) UpdateSharedAddressBook(guid, name, note string) error {
 		return fmt.Errorf("db: update shared address book: %w", err)
 	}
 	return nil
+}
+
+// SetSharedAddressBookSelfJoin turns on or off that devices may add
+// themselves to a book.
+func (s *SQLiteDB) SetSharedAddressBookSelfJoin(guid string, on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	res, err := s.db.Exec(`UPDATE shared_address_books SET self_join = ?, updated_at = ? WHERE guid = ?`, on, sqliteSiteTime(time.Now()), guid)
+	if err != nil {
+		return fmt.Errorf("db: set shared address book self join: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrSharedAddressBookNotFound
+	}
+	return nil
+}
+
+// GetSharedAddressBookByName returns the book with the name in any letter
+// case, or nil when there is none.
+func (s *SQLiteDB) GetSharedAddressBookByName(name string) (*SharedAddressBook, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	b, err := scanSQLiteSharedAddressBook(s.db.QueryRow(`SELECT `+sqliteSharedAddressBookColumns+` FROM shared_address_books WHERE LOWER(name) = LOWER(?)`, name))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("db: get shared address book by name: %w", err)
+	}
+	return b, nil
 }
 
 // SetSharedAddressBookOwner gives a book another owner, who then is no

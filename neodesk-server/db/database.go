@@ -1108,6 +1108,8 @@ type Database interface {
 	CreateSharedAddressBook(b *SharedAddressBook) error
 	UpdateSharedAddressBook(guid, name, note string) error
 	SetSharedAddressBookOwner(guid string, ownerID int64) error
+	SetSharedAddressBookSelfJoin(guid string, on bool) error
+	GetSharedAddressBookByName(name string) (*SharedAddressBook, error)
 	SaveSharedAddressBookData(guid, data string, rev int64) error
 	DeleteSharedAddressBook(guid string) error
 	ListSharedAddressBookMembers(guid string) ([]SharedAddressBookMember, error)

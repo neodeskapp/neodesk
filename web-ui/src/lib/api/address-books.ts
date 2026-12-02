@@ -51,6 +51,8 @@ export const SharedBook = v.looseObject({
 	members: listOf(BookMember),
 	/** The account's own rule: 3 owner, 0 none (it manages every book) */
 	rule: Num,
+	/** Devices may add themselves with RustDesk's preset address book options */
+	self_join: Bool,
 	manage: Bool,
 	remove: Bool,
 	created_at: Str,
@@ -79,6 +81,7 @@ export async function listBookAccounts(signal?: AbortSignal): Promise<BookAccoun
 export interface BookInput {
 	name?: string;
 	note?: string;
+	self_join?: boolean;
 }
 
 export function createBook(body: BookInput): Promise<SharedBook> {
