@@ -110,6 +110,10 @@ func TestTheDevicePolicyGoesToTheConsole(t *testing.T) {
 		"/api/record":                      true,
 		"/api/record/x":                    false,
 		"/api/recordings":                  false,
+		"/api/nd/resource-policy":          true,
+		"/api/nd/resource-policy/report":   true,
+		"/api/nd/resource-policy/x":        false,
+		"/api/nd/resource-policyx":         false,
 	} {
 		chat, socket := deviceChatRequest(httptest.NewRequest("GET", path, nil))
 		if chat != want || socket {
