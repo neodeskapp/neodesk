@@ -596,8 +596,9 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	if l, err := time.LoadLocation(tzName); err == nil {
 		loc = l
 	}
+	current := string(billing.PeriodYMAt(s.now(), loc))
 	if period == "" {
-		period = string(billing.PeriodYMAt(time.Now().UTC(), loc))
+		period = current
 	}
 
 	contracts, err := s.db.ListBillingContracts(db.BillingContractFilter{})
@@ -624,7 +625,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	overageMin := 0
 	amountOverage := 0.0
 	limitSnapshot := pkg.IncludedMinutes
-	isCurrent := period == string(billing.PeriodYMAt(time.Now().UTC(), loc))
+	isCurrent := period == current
 
 	for _, c := range contracts {
 		if c.PackageID != id {
@@ -687,9 +688,8 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	periods, _ := s.db.ListBillingPeriodTotalsByPackage(id)
 	periodList := make([]string, 0, len(periods)+1)
 	seen := map[string]struct{}{}
-	cur := string(billing.PeriodYMAt(time.Now().UTC(), loc))
-	periodList = append(periodList, cur)
-	seen[cur] = struct{}{}
+	periodList = append(periodList, current)
+	seen[current] = struct{}{}
 	for _, p := range periods {
 		if _, ok := seen[p.PeriodYM]; ok {
 			continue
