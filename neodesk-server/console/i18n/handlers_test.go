@@ -765,3 +765,94 @@ func TestBuiltInLanguagesAreNotChanged(t *testing.T) {
 		t.Errorf("files %v (before %v), audit %v", after, before, rec.audit)
 	}
 }
+
+// A plural form a language adds to a count text ("a#few") is no key of
+// its own (#387): the translations page answers as it does for the same
+// files without the forms. Polish, a reference language, gives no other
+// language a missing key with them, and no language counts one as a key
+// English lacks; a "#" that names no plural form is a key as before.
+func TestPluralFormsAreNoKeysOfTheirOwn(t *testing.T) {
+	write := func(files map[string]string) string {
+		dir := copyDir(t, "testdata/lang-upload")
+		for name, content := range files {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir
+	}
+	const plMeta, deMeta = `{"meta":{"lang":"pl","name":"Polish","native_name":"Polski"},`, `{"meta":{"lang":"de","name":"German","native_name":"Deutsch"},`
+	plain := write(map[string]string{
+		"pl.json": plMeta + `"a":"A-pl"}`,
+		"de.json": deMeta + `"a":"A-de","b":{"c":"C-de"},"a#plenty":"x"}`,
+	})
+	formed := write(map[string]string{
+		"pl.json": plMeta + `"a":"A-pl","a#few":"A-pl few","a#many":"A-pl many"}`,
+		"de.json": deMeta + `"a":"A-de","b":{"c":"C-de","c#zero":"none"},"a#plenty":"x"}`,
+	})
+	for _, code := range []string{"de", "pl"} {
+		wantOverview, wantMissing := panelAnswers(t, plain, code)
+		gotOverview, gotMissing := panelAnswers(t, formed, code)
+		if gotOverview.body != wantOverview.body {
+			t.Errorf("overview with plural forms %s, without %s", gotOverview.body, wantOverview.body)
+		}
+		if gotMissing.body != wantMissing.body {
+			t.Errorf("%s missing keys with plural forms %s, without %s", code, gotMissing.body, wantMissing.body)
+		}
+	}
+	overview, _ := panelAnswers(t, formed, "de")
+	if rows, _ := panelRows(t, overview.body); !strings.Contains(rows["de"], `"extra_keys":1,`) {
+		t.Errorf("German row %s, want the one extra key a#plenty", rows["de"])
+	}
+	b, _ := loaded(t, formed, "en")
+	for _, code := range []string{"de", "pl"} {
+		r := b.Validate(code)
+		if want := map[string]int{"de": 1, "pl": 0}[code]; len(r.Extra) != want {
+			t.Errorf("Validate(%s) extra %q, want %d", code, r.Extra, want)
+		}
+	}
+	if got := b.T("pl", "a#few", nil); got != "A-pl few" {
+		t.Errorf("T(pl, a#few) = %q: the console sends the forms", got)
+	}
+}
+
+// The translations page counts a text the same as English as not
+// translated (#390), except where the language writes it the same: no
+// word of three letters, capitals, product names, and the words of the
+// language's list ("Status" in German).
+func TestEnglishCopiesCountAsNotTranslated(t *testing.T) {
+	dir := copyDir(t, "testdata/lang-upload")
+	meta := func(code, name string) string {
+		return `{"meta":{"lang":"` + code + `","name":"` + name + `","native_name":"` + name + `"},`
+	}
+	for name, content := range map[string]string{
+		"en.json": meta("en", "English") + `"a":"Wake the computer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"de.json": meta("de", "German") + `"a":"Wake the computer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"pl.json": meta("pl", "Polish") + `"a":"Wybudź komputer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"ja.json": meta("ja", "Japanese") + `"a":"コンピューターを起動","b":{"c":"Status","d":"CPU {n}"}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	overview, missing := panelAnswers(t, dir, "de")
+	rows, total := panelRows(t, overview.body)
+	if total != 8 {
+		t.Fatalf("reference keys %v, want 8 (5 texts, 3 of meta)", total)
+	}
+	for code, want := range map[string]string{
+		// German: "Wake the computer" is English; Status is German too
+		"de": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":88,"error":null,"untranslated_keys":1}`,
+		// Japanese lacks two texts and has "Status" in English
+		"ja": `"missing_keys":2,"extra_keys":0,"empty_keys":0,"coverage":63,"error":null,"untranslated_keys":1}`,
+		"pl": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":100,"error":null,"untranslated_keys":0}`,
+		"en": `"coverage":100,"error":null,"untranslated_keys":0}`,
+	} {
+		if !strings.HasSuffix(rows[code], want) {
+			t.Errorf("%s row %s, want it to end %s", code, rows[code], want)
+		}
+	}
+	if want := `"untranslated":[{"key":"a","en_value":"Wake the computer"}]}`; !strings.HasSuffix(missing.body, want) {
+		t.Errorf("German missing keys %s, want them to end %s", missing.body, want)
+	}
+}

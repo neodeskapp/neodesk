@@ -6,6 +6,7 @@
 
 import type { CheckType, HistoryEntry, Target, TargetInput } from '#lib/api/network.ts';
 import type { Sentence } from './sentences.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 /** The intervals the form offers, in seconds */
 export const INTERVALS = [30, 60, 300, 600];
@@ -81,18 +82,19 @@ export function matches(t: Pick<Target, 'name' | 'host' | 'url'>, query: string)
 	return [t.name, t.host, t.url].some((v) => v.toLowerCase().includes(q));
 }
 
-/** The key of a "{count} checks" sentence: its _one form for a single check */
+/** The key of a "{count} checks" sentence in the language's plural form: its _one form for a single check */
 export function checksKey(key: string, count: number): string {
-	return count === 1 ? `${key}_one` : key;
+	return pluralKey(`${key}_one`, key, count);
 }
 
 /** "4 targets. 1 down. 2 not checked yet. Average response time 12 ms. 3 shown." */
 export function countLine(targets: Target[], searching: boolean, shown: number): Sentence[] {
 	if (!targets.length) return [];
 	const out: Sentence[] = [
-		targets.length === 1
-			? { key: 'network.count_one' }
-			: { key: 'network.count_many', params: { count: targets.length } }
+		{
+			key: pluralKey('network.count_one', 'network.count_many', targets.length),
+			params: { count: targets.length }
+		}
 	];
 	const active = targets.filter((t) => t.enabled);
 	const down = active.filter((t) => t.last_status === 'down').length;

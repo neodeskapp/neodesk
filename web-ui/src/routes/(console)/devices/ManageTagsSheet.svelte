@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { deleteTag, renameTag, type Device, type DeviceGroup } from '#lib/api/devices.ts';
-	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import { confirm, prompt } from '#lib/ui/dialogs.svelte.ts';
@@ -46,8 +46,8 @@
 	function meta(tag: string): string {
 		const n = deviceCount(tag);
 		const g = groupCount(tag);
-		const parts = [`${n} ${n === 1 ? t('devices.tag_device_one') : t('devices.tag_device_many')}`];
-		if (g > 0) parts.push(`${g} ${g === 1 ? t('devices.tag_group_one') : t('devices.tag_group_many')}`);
+		const parts = [`${n} ${tn('devices.tag_device_one', 'devices.tag_device_many', n)}`];
+		if (g > 0) parts.push(`${g} ${tn('devices.tag_group_one', 'devices.tag_group_many', g)}`);
 		return parts.join(', ');
 	}
 

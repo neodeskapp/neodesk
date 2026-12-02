@@ -104,6 +104,19 @@ var vectorFixes = []vectorFix{
 	{"L21", "real.json", textOnlyTranslations(realLangDir, "en")},
 	{"L21", "edge.json", textOnlyTranslations("testdata/lang-edge", "en")},
 	{"L21", "defaults.json", textOnlyTranslationsForEveryDefault},
+
+	// A plural form a language adds to a count text ("count_many#few") is
+	// no key of its own: the validation and the translations page answer
+	// as they do for the files without the forms.
+	{"#387", "real.json", pluralFormsNotValidated},
+	{"#387", "panel-real.json", pluralFormsNotOnThePanel},
+
+	// The translations page counts a text the same as English as not
+	// translated, unless the language writes it the same: the overview
+	// gives the count and a coverage without them, the missing keys list
+	// them. Each answer is the Node console's, with that counting added.
+	{"#390", "panel-edge.json", englishCopiesCounted(false)},
+	{"#390", "panel-real.json", englishCopiesCounted(true)},
 }
 
 // fixedVectors reads a file of vectors with every fix applied.
@@ -606,10 +619,20 @@ func panelFolder(t testing.TB, c any) string {
 	return dir
 }
 
-// panelAnswer is the answer to the vector's request on dir.
+// panelAnswer is the answer to the vector's request on dir, counting the
+// texts the same as English as the Node console did (#390 changes that).
 func panelAnswer(t testing.TB, dir string, c any) answer {
 	t.Helper()
+	return panelAnswerCounting(t, dir, c, true)
+}
+
+// panelAnswerCounting is the answer to the vector's request on dir, with
+// the texts the same as English counted as the Node console did (node) or
+// as not translated.
+func panelAnswerCounting(t testing.TB, dir string, c any, node bool) answer {
+	t.Helper()
 	h, _, _ := handlersFor(t, dir, time.Now())
+	h.nodeCoverage = node
 	srv := httptest.NewServer(routes(h))
 	defer srv.Close()
 	return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
@@ -942,6 +965,137 @@ func pickWith(rules pickRules) func(t testing.TB, file any) int {
 				langValue, throwsValue = nil, throws
 			}
 			if setAll(c, "lang", langValue, "throws", throwsValue, "setCookie", cookies) {
+				n++
+			}
+		}
+		return n
+	}
+}
+
+// --- plural forms (#387) ---
+
+// withoutPluralForms copies the real language files without the plural
+// forms (PluralForm) and reports whether any file had one.
+func withoutPluralForms(t testing.TB) (dir string, had bool) {
+	t.Helper()
+	dir = copyDir(t, realLangDir)
+	var strip func(v any) any
+	strip = func(v any) any {
+		o, ok := v.(*Object)
+		if !ok {
+			return v
+		}
+		out := NewObject()
+		for _, k := range o.Keys() {
+			if PluralForm(k) {
+				had = true
+				continue
+			}
+			inner, _ := o.Get(k)
+			out.Set(k, strip(inner))
+		}
+		return out
+	}
+	items, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range items {
+		path := filepath.Join(dir, item.Name())
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := parseJSON(string(raw))
+		if err != nil {
+			t.Fatalf("%s: %v", item.Name(), err)
+		}
+		if err := os.WriteFile(path, []byte(stringify(strip(data), "  ")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir, had
+}
+
+func pluralFormsNotValidated(t testing.TB, file any) int {
+	dir, had := withoutPluralForms(t)
+	if !had {
+		return 0
+	}
+	b, _ := loaded(t, dir, "en")
+	n := 0
+	validate := at(file, "validate").(*Object)
+	for _, code := range validate.Keys() {
+		w := at(validate, code)
+		got := stringify(b.Validate(code).Object(), "")
+		changed := false
+		if str(w, "text") != "" {
+			changed = setIf(w, "text", got)
+		} else {
+			changed = setIf(w, "sha", sha(got))
+		}
+		if changed {
+			n++
+		}
+	}
+	return n
+}
+
+func pluralFormsNotOnThePanel(t testing.TB, file any) int {
+	dir, had := withoutPluralForms(t)
+	if !had {
+		return 0
+	}
+	n := 0
+	for _, c := range list(file) {
+		if goMuxRedirects(str(c, "path")) || num(c, "status") != 200 {
+			continue
+		}
+		plain := panelAnswer(t, dir, c)
+		if plain.status == 200 && setAll(c, "bodySha", sha(plain.body), "bodyLen", float64(len(plain.body)), "etag", httpx.ETag([]byte(plain.body))) {
+			n++
+		}
+	}
+	return n
+}
+
+// --- texts the same as English (#390) ---
+
+// englishCopiesCounted rewrites the translations page's answers whose
+// only difference is the counting of the texts the same as English: what
+// the console answers counting them as Node did must be the vector, which
+// then becomes what it answers now. The vectors of panel-real.json are on
+// the real files and hold a hash of the body.
+func englishCopiesCounted(real bool) func(t testing.TB, file any) int {
+	return func(t testing.TB, file any) int {
+		n := 0
+		for _, c := range list(file) {
+			if goMuxRedirects(str(c, "path")) {
+				continue
+			}
+			var dir string
+			if real {
+				dir = copyDir(t, realLangDir)
+			} else {
+				dir = panelFolder(t, c)
+			}
+			node, now := panelAnswerCounting(t, dir, c, true), panelAnswerCounting(t, dir, c, false)
+			if node.status != int(num(c, "status")) || now.body == node.body {
+				continue
+			}
+			changed := false
+			if real {
+				if sha(node.body) != str(c, "bodySha") {
+					continue
+				}
+				changed = setAll(c, "bodySha", sha(now.body), "bodyLen", float64(len(now.body)), "etag", httpx.ETag([]byte(now.body)))
+			} else {
+				if node.body != str(c, "body") {
+					continue
+				}
+				changed = answerPanel(c, now.status, now.body)
+			}
+			if changed {
 				n++
 			}
 		}

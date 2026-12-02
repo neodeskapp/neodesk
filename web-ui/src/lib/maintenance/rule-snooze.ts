@@ -8,6 +8,7 @@
 
 import type { AlertRule, Snooze } from '#lib/api/automation.ts';
 import { longOff, SNOOZE_CHOICES, snoozeUntil, type SnoozeChoice } from './snooze.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -27,7 +28,7 @@ export function snoozeStatus(
 	const count = rule.muted_devices ?? 0;
 	const muted =
 		count > 0
-			? t(count === 1 ? 'maintenance.rule_muted_one' : 'maintenance.rule_muted_many', { count })
+			? t(pluralKey('maintenance.rule_muted_one', 'maintenance.rule_muted_many', count), { count })
 			: null;
 	return { paused, muted };
 }
