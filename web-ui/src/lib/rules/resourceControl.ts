@@ -131,6 +131,18 @@ export function rcBody(category: RcCategory, v: RcValues): Raw {
 	}
 }
 
+/**
+ * What PUT org-policy gets: the default is replaced as a whole, so it
+ * carries every kind the default has and every kind changed; a kind it
+ * has none of and nobody touched stays out, so it doesn't turn into a
+ * rule.
+ */
+export function defaultRulesBody(v: RcValues, stored: Raw | null, changed: readonly RcCategory[]): Raw {
+	const out: Raw = {};
+	for (const c of RC_CATEGORIES) if (stored?.[c] || changed.includes(c)) out[c] = rcBody(c, v);
+	return out;
+}
+
 export function changedCategories(v: RcValues, loaded: RcValues): RcCategory[] {
 	return RC_CATEGORIES.filter((c) => JSON.stringify(v[c]) !== JSON.stringify(loaded[c]));
 }
