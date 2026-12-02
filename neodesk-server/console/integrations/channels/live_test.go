@@ -95,7 +95,7 @@ func TestLiveNtfy(t *testing.T) {
 	if got.Event != "message" || got.Topic != topic || got.Title != "Alarm: CPU above 90 %" || got.Priority != 4 {
 		t.Errorf("stored as %s", raw)
 	}
-	if !strings.Contains(got.Message, "CPU is at 97 %") || !strings.Contains(got.Message, "Gerät: PC-7 (123456789)") || !strings.Contains(got.Message, "Fernhill Desk, 3. Dezember 2026, 01:12 Uhr CET") {
+	if !strings.Contains(got.Message, "CPU is at 97 %") || !strings.Contains(got.Message, "Gerät: PC-7 (123456789)") || !strings.Contains(got.Message, "Fernhill Desk, 03.12.2026, 01:12 CET") {
 		t.Errorf("message: %q", got.Message)
 	}
 	if got.Click != "https://desk.example/devices?open=123456789" || len(got.Actions) != 1 || got.Actions[0].Action != "view" || got.Actions[0].Label != "In Fernhill Desk öffnen" {

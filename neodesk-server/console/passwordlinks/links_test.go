@@ -148,7 +148,7 @@ func TestBuildMail(t *testing.T) {
 	}
 	built := brandmail.Render(m, b, "")
 	for _, part := range []string{built.Text, built.HTML} {
-		for _, want := range []string{"https://desk.example/set-password#tok", "ada", "2 December 2026, 12:00 UTC", "Grace Hopper made you an account on Acme Desk", "Choose your password"} {
+		for _, want := range []string{"https://desk.example/set-password#tok", "ada", "2 Dec 2026, 12:00 UTC", "Grace Hopper made you an account on Acme Desk", "Choose your password"} {
 			if !strings.Contains(part, want) {
 				t.Errorf("no %q in %s", want, part)
 			}

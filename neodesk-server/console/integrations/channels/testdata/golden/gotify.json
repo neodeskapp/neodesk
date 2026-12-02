@@ -10,7 +10,7 @@
         }
       }
     },
-    "message": "CPU is at 97 % \u003c!channel\u003e *now* [link](https://evil.example) @everyone\nDevice: PC-7 (123456789)\nSeverity: Critical\nFernhill Desk, 3 December 2026, 01:12 CET",
+    "message": "CPU is at 97 % \u003c!channel\u003e *now* [link](https://evil.example) @everyone\nDevice: PC-7 (123456789)\nSeverity: Critical\nFernhill Desk, 3 Dec 2026, 01:12 CET",
     "priority": 8,
     "title": "Alert: CPU above 90 %"
   },
