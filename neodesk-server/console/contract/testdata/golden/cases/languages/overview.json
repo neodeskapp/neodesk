@@ -126,12 +126,12 @@
        "native": "العربية",
        "needs_review": true,
        "rtl": true,
-       "total_keys": 12858,
+       "total_keys": 13001,
        "untranslated_keys": 2240
       },
       {
        "code": "cs",
-       "coverage": 86,
+       "coverage": 87,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -142,12 +142,12 @@
        "native": "Čeština",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1742
       },
       {
        "code": "da",
-       "coverage": 82,
+       "coverage": 83,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -158,7 +158,7 @@
        "native": "Dansk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2265
       },
       {
@@ -174,7 +174,7 @@
        "native": "Deutsch",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 231
       },
       {
@@ -190,7 +190,7 @@
        "native": "English",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 0
       },
       {
@@ -206,7 +206,7 @@
        "native": "Español",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1907
       },
       {
@@ -222,7 +222,7 @@
        "native": "Suomi",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2210
       },
       {
@@ -238,7 +238,7 @@
        "native": "Français",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2168
       },
       {
@@ -254,7 +254,7 @@
        "native": "हिन्दी",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2314
       },
       {
@@ -270,7 +270,7 @@
        "native": "Magyar",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2200
       },
       {
@@ -286,7 +286,7 @@
        "native": "Bahasa Indonesia",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2292
       },
       {
@@ -302,7 +302,7 @@
        "native": "Italiano",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1950
       },
       {
@@ -318,7 +318,7 @@
        "native": "日本語",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 2206
       },
       {
@@ -334,7 +334,7 @@
        "native": "한국어",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 2204
       },
       {
@@ -350,7 +350,7 @@
        "native": "Norsk",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2221
       },
       {
@@ -366,7 +366,7 @@
        "native": "Nederlands",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1978
       },
       {
@@ -382,7 +382,7 @@
        "native": "Polski",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1594
       },
       {
@@ -398,7 +398,7 @@
        "native": "Português",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1945
       },
       {
@@ -414,7 +414,7 @@
        "native": "Română",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2228
       },
       {
@@ -430,7 +430,7 @@
        "native": "Svenska",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2220
       },
       {
@@ -446,12 +446,12 @@
        "native": "ไทย",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2314
       },
       {
        "code": "tr",
-       "coverage": 82,
+       "coverage": 83,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -462,7 +462,7 @@
        "native": "Türkçe",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2259
       },
       {
@@ -478,12 +478,12 @@
        "native": "Українська",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2244
       },
       {
        "code": "vi",
-       "coverage": 82,
+       "coverage": 83,
        "empty_keys": 0,
        "error": null,
        "extra_keys": 0,
@@ -494,7 +494,7 @@
        "native": "Tiếng Việt",
        "needs_review": true,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 2259
       },
       {
@@ -510,7 +510,7 @@
        "native": "繁體中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12857,
+       "total_keys": 13000,
        "untranslated_keys": 1831
       },
       {
@@ -526,11 +526,11 @@
        "native": "中文",
        "needs_review": false,
        "rtl": false,
-       "total_keys": 12853,
+       "total_keys": 12996,
        "untranslated_keys": 1831
       }
      ],
-     "refKeyCount": 12853
+     "refKeyCount": 12996
     }
    }
   }
