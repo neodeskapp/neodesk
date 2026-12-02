@@ -11,6 +11,11 @@ export const FAILURE_TEXTS = {
 		why: 'It has not checked in with the server for a while.',
 		todo: 'Turn it on or wake it up, and check that NeoDesk runs on it. Then reconnect.'
 	},
+	device_paused: {
+		what: "{name} doesn't accept connections right now.",
+		why: 'The person at the computer chose Stop accepting connections in NeoDesk. The computer is on and checks in with the server.',
+		todo: 'Ask them to choose Accept connections in NeoDesk, then reconnect.'
+	},
 	device_unknown: {
 		what: 'The server does not know {name}.',
 		why: 'No computer with this ID is registered on this server.',
