@@ -2830,6 +2830,7 @@
     "action_console_allow_from_cleared": "Réseaux autorisés vidés sur le serveur",
     "action_audit_retention_changed": "Rétention de l'audit modifiée",
     "action_audit_verified": "Journal d'audit vérifié",
+    "action_audit_log_exported": "Journal d'audit exporté",
     "action_login_second_factor": "Connexion en attente du second facteur",
     "action_login_locked_out": "Verrouillé après des connexions échouées",
     "action_report_schedule_saved": "Planification de rapport enregistrée",

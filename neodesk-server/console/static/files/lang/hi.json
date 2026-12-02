@@ -2832,6 +2832,7 @@
     "action_console_allow_from_cleared": "सर्वर पर अनुमत नेटवर्क साफ़ किए गए",
     "action_audit_retention_changed": "ऑडिट रखने की अवधि बदली गई",
     "action_audit_verified": "ऑडिट लॉग जाँचा गया",
+    "action_audit_log_exported": "ऑडिट लॉग निर्यात किया गया",
     "action_login_second_factor": "साइन इन दूसरे चरण की प्रतीक्षा में",
     "action_login_locked_out": "विफल साइन इन के बाद लॉक किया गया",
     "action_report_schedule_saved": "रिपोर्ट शेड्यूल सहेजा गया",
