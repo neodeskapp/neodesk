@@ -37,6 +37,8 @@ func exec(t *testing.T, db *store.DB, query string, args ...any) {
 func TestPassingOn(t *testing.T) {
 	api := routetest.NewAPI()
 	w := routetest.New(t, routetest.Options{API: api})
+	memberOf(t, w.DB, "o1")
+	memberOf(t, w.DB, "org-42")
 	admin, reader := w.As("admin"), w.As("operator")
 
 	api.On("GET /api/org", 200, `{"organizations":[{"id":"o1","name":"One"}]}`)
@@ -168,6 +170,7 @@ func TestLinkedGroups(t *testing.T) {
 		api.On("GET /api/peers", 200, `{"peers":[{"id":"A","tags":"lab"},{"id":"B","tags":"office"}]}`)
 		api.Fallback = func(routetest.Call) routetest.Reply { return routetest.Reply{Status: 200, Body: `{"targets":[]}`} }
 		w := routetest.New(t, routetest.Options{DB: db, API: api})
+		memberOf(t, w.DB, "o1")
 		exec(t, db, `DELETE FROM device_groups`)
 		exec(t, db, `DELETE FROM user_groups`)
 		exec(t, db, `INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES
@@ -261,6 +264,7 @@ func TestReadingNeedsUserView(t *testing.T) {
 	api.On("GET /api/org", 200, `{"organizations":[]}`)
 	api.On("GET /api/org/o1/peer-credentials", 200, `{"credentials":[]}`)
 	w := routetest.New(t, routetest.Options{API: api})
+	memberOf(t, w.DB, "o1")
 	refused := `{"success":false,"error":"Panel access denied: organizations","code":"panel_access_denied"}`
 	for _, role := range []string{"viewer", "guest_issuer"} {
 		for _, path := range []string{"/api/panel/org", "/api/panel/org/o1", "/api/panel/org/o1/devices", "/api/panel/org/o1/settings",
@@ -305,6 +309,7 @@ func TestOrganizationDevicesFollowTheDeviceScope(t *testing.T) {
 		}
 		langs := func(cfg *config.Config) { cfg.LangDir = filepath.Join("..", "..", "static", "files", "lang") }
 		w := routetest.New(t, routetest.Options{DB: db, API: api, Config: langs})
+		memberOf(t, w.DB, "o1")
 		exec(t, db, `INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('g-admin', 'Admin only', '', '', 'manual', '')`)
 		exec(t, db, `INSERT INTO device_group_user_access (device_group_id, user_id) SELECT id, 1 FROM device_groups WHERE guid = 'g-admin'`)
 		exec(t, db, `INSERT INTO device_group_members (device_group_id, peer_id) SELECT id, 'A' FROM device_groups WHERE guid = 'g-admin'`)
@@ -355,6 +360,7 @@ func TestPeerCredentialsFollowTheDeviceScope(t *testing.T) {
 		langs := func(cfg *config.Config) { cfg.LangDir = filepath.Join("..", "..", "static", "files", "lang") }
 		// org.edit by an override, as no role with a limited scope has it
 		w := routetest.New(t, routetest.Options{DB: db, API: api, Config: langs, Roles: routetest.Overrides{"operator": {"org.edit": true}}})
+		memberOf(t, w.DB, "o1")
 		exec(t, db, `INSERT INTO device_groups (guid, name, note, team_id, source_type, tag_filter) VALUES ('g-admin', 'Admin only', '', '', 'manual', '')`)
 		exec(t, db, `INSERT INTO device_group_user_access (device_group_id, user_id) SELECT id, 1 FROM device_groups WHERE guid = 'g-admin'`)
 		exec(t, db, `INSERT INTO device_group_members (device_group_id, peer_id) SELECT id, 'A' FROM device_groups WHERE guid = 'g-admin'`)
@@ -397,4 +403,55 @@ func TestListKeepsToTheAccountsOrganizations(t *testing.T) {
 			want(t, role+"'s list", w.As(role).Do("GET", "/api/panel/org", ""), 200, `{"organizations":[{"id":"o1","name":"One"},{"id":"o2","name":"Two"}]}`)
 		}
 	})
+}
+
+// memberOf makes the operator (account 5) a member of org, as the
+// single-organization routes need (#529): org_users where the database
+// lacks it, and the organization where the table is there.
+func memberOf(t *testing.T, db *store.DB, org string) {
+	t.Helper()
+	ctx := context.Background()
+	exec(t, db, `CREATE TABLE IF NOT EXISTS org_users (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, username TEXT NOT NULL,
+		password_hash TEXT NOT NULL DEFAULT '', role TEXT DEFAULT 'user', server_user_id INTEGER DEFAULT 0)`)
+	if db.Shape().Table("organizations").Has("id") {
+		exec(t, db, `INSERT INTO organizations (id, name, slug) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`, org, org, org)
+	}
+	if _, err := db.Exec(ctx, `INSERT INTO org_users (id, org_id, username, password_hash, role, server_user_id) VALUES (?, ?, 'e2e_operator', '', 'user', 5)`, "member-"+org, org); err != nil {
+		t.Fatalf("membership in %s: %v", org, err)
+	}
+}
+
+// The routes of one organization reach only what the list shows: an
+// operator gets 404 for an organization it is not a member of, and
+// nothing reaches the API server; the server-level roles reach every
+// organization (#529).
+func TestOrganizationRoutesKeepToTheAccountsOrganizations(t *testing.T) {
+	api := routetest.NewAPI()
+	w := routetest.New(t, routetest.Options{API: api, Roles: routetest.Overrides{"operator": {"org.manage_users": true, "org.edit": true}}})
+	memberOf(t, w.DB, "o1")
+	operator := w.As("operator")
+	api.On("GET /api/org/o1", 200, `{"id":"o1"}`)
+	api.On("GET /api/org/o2", 200, `{"id":"o2"}`)
+	api.On("GET /api/org/o2/settings", 200, `{"timezone":"UTC"}`)
+	want(t, "the operator's own", operator.Do("GET", "/api/panel/org/o1", ""), 200, `{"id":"o1"}`)
+	api.Calls()
+	notFound := `{"error":"not found"}`
+	for _, c := range []struct{ method, path, body string }{
+		{"GET", "/api/panel/org/o2", ""},
+		{"GET", "/api/panel/org/o2/settings", ""},
+		{"GET", "/api/panel/org/o2/users", ""},
+		{"GET", "/api/panel/org/o2/address-book", ""},
+		{"GET", "/api/panel/org/o2/invitations", ""},
+		{"PUT", "/api/panel/org/o2/settings", `{"key":"timezone","value":"UTC"}`},
+		{"POST", "/api/panel/org/o2/invite", `{"email":"x@example.test"}`},
+		{"DELETE", "/api/panel/org/o2/members/7", ""},
+	} {
+		want(t, c.method+" "+c.path+" as a non-member", operator.Do(c.method, c.path, c.body), 404, notFound)
+	}
+	calls(t, "non-member calls", api)
+	for _, role := range []string{"admin", "super_admin", "server_admin", "global_admin"} {
+		if got := w.As(role).Do("GET", "/api/panel/org/o2", ""); got.Status != 200 {
+			t.Errorf("%s reads o2: %d %s", role, got.Status, got.Body)
+		}
+	}
 }
