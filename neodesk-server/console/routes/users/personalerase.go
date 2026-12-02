@@ -118,9 +118,9 @@ func anonymise(ctx context.Context, q store.Querier, p person) (erased, []string
 	if out.SignInMethods, err = forgetOwn(ctx, c, p); err != nil {
 		return out, nil, err
 	}
-	for _, ref := range nameRefs {
+	for _, ref := range allNameRefs() {
 		n, err := c.exec(ctx, ref.table, []string{ref.column},
-			`UPDATE `+ref.table+` SET `+ref.column+` = ? WHERE `+ref.column+` = ?`, erasedName, p.Username)
+			`UPDATE `+ref.table+` SET `+ref.column+` = ? WHERE `+ref.column+` = ?`, ref.value(erasedName), ref.value(p.Username))
 		if err != nil {
 			return out, nil, err
 		}

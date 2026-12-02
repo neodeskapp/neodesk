@@ -128,3 +128,38 @@ func TestRenameMovesFleetAccounts(t *testing.T) {
 		}
 	})
 }
+
+// What a fleet workflow's schedule did for the account names it as
+// "schedule:<name>": a rename moves that too, so the tasks it made still
+// run for the account (#502).
+func TestRenameMovesScheduleNames(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		ctx := context.Background()
+		id, err := db.Insert(ctx, `INSERT INTO users (username, password_hash, role) VALUES ('old_name', 'x', 'operator')`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, q := range []string{
+			`INSERT INTO fleet_tasks (name, created_by) VALUES ('delayed', 'schedule:old_name'), ('other', 'schedule:old_name2')`,
+			`INSERT INTO fleet_workflow_runs (workflow_id, started_by) VALUES (1, 'schedule:old_name')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if outcome, err := renameAccount(ctx, db, id, "new_name"); err != nil || outcome != renamed {
+			t.Fatalf("renameAccount = %v, %v", outcome, err)
+		}
+		for query, want := range map[string]string{
+			`SELECT created_by FROM fleet_tasks WHERE name = 'delayed'`:        "schedule:new_name",
+			`SELECT created_by FROM fleet_tasks WHERE name = 'other'`:          "schedule:old_name2",
+			`SELECT started_by FROM fleet_workflow_runs WHERE workflow_id = 1`: "schedule:new_name",
+		} {
+			var got string
+			if err := db.QueryRow(ctx, query).Scan(&got); err != nil || got != want {
+				t.Errorf("%s: %q, %v; want %q", query, got, err, want)
+			}
+		}
+	})
+}
