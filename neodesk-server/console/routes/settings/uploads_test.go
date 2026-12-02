@@ -227,7 +227,8 @@ func TestUploadBackground(t *testing.T) {
 		if got := lastAudit(t, w); got != "branding_bg_upload|Uploaded and applied background: "+name+" (loginBgImageUrl)|127.0.0.1|1" {
 			t.Errorf("audit: %s", got)
 		}
-		for _, target := range []string{"", "logoUrl", "bgType"} {
+		// without a target the picture is only stored, for a Save after it
+		for _, target := range []string{"", "  "} {
 			parts := []part{{field: "background", name: "wall", contentType: "image/png", content: pngBytes}}
 			if target != "" {
 				parts = append(parts, part{field: "target", content: []byte(target)})
@@ -242,16 +243,23 @@ func TestUploadBackground(t *testing.T) {
 				t.Errorf("target %q: audit %s", target, got)
 			}
 		}
-		// a name every object has is no target either (BUGS BR10)
-		for _, target := range []string{"constructor", "__proto__", "toString", "hasOwnProperty"} {
+		// any other target is refused before the picture is stored (#409),
+		// also a name every object has (BUGS BR10)
+		uploads := filepath.Join(w.DataDir, "uploads")
+		before := files(t, uploads)
+		auditBefore := len(w.AuditRows())
+		for _, target := range []string{"logoUrl", "bgType", "nope", "constructor", "__proto__", "toString", "hasOwnProperty"} {
 			res = upload(t, admin, "/api/settings/branding/upload-background",
 				part{field: "target", content: []byte(target)}, part{field: "background", name: "w.png", contentType: "image/png", content: pngBytes})
-			if answer := decode(t, res.Body); res.Status != http.StatusOK || answer["applied"] != false || answer["data"] != nil {
+			if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid upload target"}` {
 				t.Errorf("target %s: %d %s", target, res.Status, res.Body)
 			}
-			if got := lastAudit(t, w); !strings.HasPrefix(got, "branding_bg_upload|Uploaded background: bg-") {
-				t.Errorf("target %s: audit %s", target, got)
-			}
+		}
+		if got := files(t, uploads); strings.Join(got, ",") != strings.Join(before, ",") {
+			t.Errorf("uploads with an unknown target left files: %v, before %v", got, before)
+		}
+		if rows := w.AuditRows(); len(rows) != auditBefore {
+			t.Errorf("uploads with an unknown target were audited: %v", rows[auditBefore:])
 		}
 		if res := upload(t, admin, "/api/settings/branding/upload-background", part{field: "background", name: "big.jpg", contentType: "image/jpeg", content: bytes.Repeat([]byte("a"), branding.BackgroundMaxBytes+1)}); res.Body != `{"success":false,"error":"File too large (max 8 MB)"}` {
 			t.Errorf("too large: %d %s", res.Status, res.Body)
@@ -263,7 +271,8 @@ func TestUploadBackground(t *testing.T) {
 }
 
 // A target that cannot be made text leaves the old console's request
-// without an answer (BUGS BR15). Go answers 500; the picture is stored.
+// without an answer (BUGS BR15). Go answers 500 before the picture is
+// stored.
 func TestUploadBackgroundTargetWithoutText(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w := world(t, db)
@@ -273,13 +282,13 @@ func TestUploadBackgroundTargetWithoutText(t *testing.T) {
 		if res.Status != http.StatusInternalServerError {
 			t.Errorf("target without text: %d %s", res.Status, res.Body)
 		}
-		if got := files(t, filepath.Join(w.DataDir, "uploads")); len(got) != 1 || !strings.HasPrefix(got[0], "bg-") {
+		if got := files(t, filepath.Join(w.DataDir, "uploads")); len(got) != 0 {
 			t.Errorf("uploads: %v", got)
 		}
 		// a list is its items joined by commas, which is no target
 		res = upload(t, admin, "/api/settings/branding/upload-background",
 			part{field: "target", content: []byte("bgImageUrl")}, part{field: "target", content: []byte("x")}, part{field: "background", name: "w.png", contentType: "image/png", content: pngBytes})
-		if answer := decode(t, res.Body); res.Status != http.StatusOK || answer["applied"] != false {
+		if res.Status != http.StatusBadRequest || res.Body != `{"success":false,"error":"Invalid upload target"}` {
 			t.Errorf("a list: %d %s", res.Status, res.Body)
 		}
 	})
@@ -391,6 +400,8 @@ func TestUploadsLikeNode(t *testing.T) {
 		// after it (phantoms).
 		standIns := map[string]string{}
 		var phantoms []string
+		// the bytes of the last upload step
+		var lastContent []byte
 		refusedPictures := 0
 		defer func() {
 			if len(standIns) < 20 || refusedPictures < 1 {
@@ -403,7 +414,7 @@ func TestUploadsLikeNode(t *testing.T) {
 				t.Errorf("%d uploads stored under another name than Node's, the recording has more (BUGS I9)", renames)
 			}
 			if inheritedTargets < 3 {
-				t.Errorf("%d background uploads name a target every object has, the recording has more (BUGS BR10)", inheritedTargets)
+				t.Errorf("%d background uploads name a target that is none, the recording has more (BUGS BR10, #409)", inheritedTargets)
 			}
 			if fontsByBytes < 10 {
 				t.Errorf("%d font uploads are no font or named as another kind, the recording has more (BUGS BR4)", fontsByBytes)
@@ -450,6 +461,7 @@ func TestUploadsLikeNode(t *testing.T) {
 					mimeType, _ = branding.ToString(branding.Field(probe, "mimetype"))
 				}
 				original := content
+				lastContent = content
 				if field != "font" && !branding.PictureMatches(mimeType, content) {
 					if picture, ok := asPicture(mimeType, content); ok {
 						content = picture
@@ -526,6 +538,14 @@ func TestUploadsLikeNode(t *testing.T) {
 			wantBody, wantAudit, fixed := fixedUploadAnswer(entry)
 			if fixed {
 				inheritedTargets++
+				wantStatus = 400
+				recordedBody, _ := branding.Field(entry, "body").(string)
+				if url := reRecordedURL.FindStringSubmatch(recordedBody); url != nil {
+					phantoms = append(phantoms, "bg-<HEX>"+url[1]+" = "+fileText(lastContent))
+				}
+			}
+			if get("op") == "backgrounds" {
+				wantBody = withoutBackgrounds(wantBody, phantoms)
 			}
 			if byBytes != nil && byBytes.refused {
 				wantStatus, wantBody, wantAudit = 400, `{"success":false,"error":"Invalid font file type"}`, nil
@@ -649,26 +669,54 @@ var (
 	reRecordedURL   = regexp.MustCompile(`"url":"/uploads/(?:logo|bg)-<HEX>([^"]*)"`)
 )
 
-var reRecordedApplied = regexp.MustCompile(`^\{"success":true,"url":"(/uploads/(bg-<HEX>[^"]*))","applied":true,`)
-
 // ownTargets are the settings a background upload may name as its target.
 var ownTargets = map[string]bool{"bgImageUrl": true, "loginBgImageUrl": true, "agentBgImageUrl": true, "rdclientBgImageUrl": true}
 
 // fixedUploadAnswer is the answer and the audit entries Node recorded for
-// an upload step, as JSON texts, with the fixes of BUGS.md applied.
-// fixed says that a fix changed them: BR10, a background whose target is
-// named like something every object has ("constructor") is not applied.
+// an upload step, as JSON texts, with the fixes applied. fixed says that a
+// fix changed them: a background whose target names no background
+// setting, also one named like something every object has ("constructor",
+// BUGS BR10), is refused and not stored (#409). Node stored it, and
+// applied it for an inherited name.
 func fixedUploadAnswer(entry any) (body string, audit []string, fixed bool) {
 	body, _ = branding.Field(entry, "body").(string)
 	audit = lines2(branding.Field(entry, "audit"))
 	step := branding.Field(entry, "step")
 	target, isText := branding.Field(branding.Field(step, "fields"), "target").(string)
-	m := reRecordedApplied.FindStringSubmatch(body)
-	if !isText || m == nil || ownTargets[branding.Trim(target)] {
+	if !isText || reRecordedURL.FindStringSubmatch(body) == nil || branding.Trim(target) == "" || ownTargets[branding.Trim(target)] {
 		return body, audit, false
 	}
-	return `{"success":true,"url":"` + m[1] + `","applied":false,"data":null}`,
-		[]string{branding.Stringify([]any{"branding_bg_upload", "Uploaded background: " + m[2]})}, true
+	return `{"success":false,"error":"Invalid upload target"}`, nil, true
+}
+
+// withoutBackgrounds is a recorded background list without one picture
+// for each background of phantoms that the console refused: the first
+// item with its name (masked) and size.
+func withoutBackgrounds(list string, phantoms []string) string {
+	parsed, err := branding.ParseJSON([]byte(list))
+	items, ok := parsed.([]any)
+	if err != nil || !ok {
+		return list
+	}
+	for _, phantom := range phantoms {
+		name, text, _ := strings.Cut(phantom, " = ")
+		if !strings.HasPrefix(name, "bg-") {
+			continue
+		}
+		size := strings.Fields(text)[0]
+		if strings.HasPrefix(text, `"`) {
+			unquoted, _ := strconv.Unquote(text)
+			size = strconv.Itoa(len(unquoted))
+		}
+		for i, item := range items {
+			o, _ := item.(*branding.Object)
+			if o != nil && o.Text("name") == name && branding.Stringify(branding.Field(o, "size")) == size {
+				items = append(items[:i:i], items[i+1:]...)
+				break
+			}
+		}
+	}
+	return branding.Stringify(items)
 }
 
 // utf8NamedFonts are the font uploads of the recording whose file name is
@@ -895,7 +943,7 @@ func backgroundList(t *testing.T, body string) string {
 	}
 	var items []item
 	for _, v := range list {
-		o := v.(*branding.Object)
+		o := withoutKey(v.(*branding.Object), "inUse")
 		name := maskUploadNames(o.Text("name"))
 		o.Set("name", name)
 		o.Set("url", maskUploadNames(o.Text("url")))
@@ -915,6 +963,22 @@ func backgroundList(t *testing.T, body string) string {
 		out[i] = it.o
 	}
 	return branding.Stringify(out)
+}
+
+// withoutKey is o without key: the list of backgrounds without inUse,
+// which Node did not answer.
+func withoutKey(o *branding.Object, key string) *branding.Object {
+	parsed, _ := branding.ParseJSON([]byte(branding.Stringify(o)))
+	out := parsed.(*branding.Object)
+	fresh, _ := branding.ParseJSON([]byte("{}"))
+	clean := fresh.(*branding.Object)
+	for _, k := range out.Keys() {
+		if k != key {
+			value, _ := out.Get(k)
+			clean.Set(k, value)
+		}
+	}
+	return clean
 }
 
 // newerSettings are the settings the Node console never had (the logo for

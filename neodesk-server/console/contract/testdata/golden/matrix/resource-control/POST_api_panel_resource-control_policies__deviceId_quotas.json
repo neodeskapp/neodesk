@@ -104,7 +104,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "not found"
+     "error": "Device not found"
     }
    }
   }
