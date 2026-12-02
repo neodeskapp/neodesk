@@ -1297,16 +1297,16 @@ func (s *Server) handleListAPIKeys(w http.ResponseWriter, r *http.Request) {
 		KeyPrefix string `json:"key_prefix"`
 		Name      string `json:"name"`
 		Role      string `json:"role"`
-		CreatedAt string `json:"created_at"`
-		ExpiresAt string `json:"expires_at,omitempty"`
-		LastUsed  string `json:"last_used,omitempty"`
+		CreatedAt httpx.Time `json:"created_at"`
+		ExpiresAt httpx.Time `json:"expires_at"`
+		LastUsed  httpx.Time `json:"last_used"`
 	}
 
 	result := make([]keyView, len(keys))
 	for i, k := range keys {
 		result[i] = keyView{
 			ID: k.ID, KeyPrefix: k.KeyPrefix, Name: k.Name, Role: k.Role,
-			CreatedAt: k.CreatedAt.String(), ExpiresAt: k.ExpiresAt.String(), LastUsed: k.LastUsed.String(),
+			CreatedAt: k.CreatedAt, ExpiresAt: k.ExpiresAt, LastUsed: k.LastUsed,
 		}
 	}
 	writeJSON(w, http.StatusOK, result)
