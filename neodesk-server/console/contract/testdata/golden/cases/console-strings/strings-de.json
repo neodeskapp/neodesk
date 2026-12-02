@@ -1235,7 +1235,7 @@
       "alerts_subtitle": "Ausgelöste Alarme anzeigen und bestätigen",
       "checked_disk": "Geprüft, wenn ein Gerät sein Inventar schickt.",
       "checked_idle": "Geprüft bei jeder Aktivitätsmeldung eines Geräts.",
-      "checked_offline": "Einmal pro Minute geprüft.",
+      "checked_offline": "Einmal pro Minute geprüft. Ein pausierter Computer zählt nicht als offline: Er ist an und nimmt nur keine Verbindungen an.",
       "checked_usage": "Geprüft bei jeder Auslastungsmeldung eines Geräts.",
       "cmd_type_powershell": "PowerShell",
       "cmd_type_reboot": "Gerät neu starten",
@@ -4651,6 +4651,11 @@
        "todo": "Schalte ihn ein oder wecke ihn auf und prüfe, ob NeoDesk darauf läuft. Verbinde dich dann neu.",
        "what": "{name} ist offline.",
        "why": "Er hat sich schon eine Weile nicht beim Server gemeldet."
+      },
+      "device_paused": {
+       "todo": "Bitte sie, in NeoDesk „Verbindungen annehmen“ zu wählen, und verbinde dich dann neu.",
+       "what": "{name} nimmt gerade keine Verbindungen an.",
+       "why": "Die Person am Computer hat in NeoDesk „Keine Verbindungen mehr annehmen“ gewählt. Der Computer ist an und meldet sich beim Server."
       },
       "device_rejected": {
        "todo": "Bitte einen Administrator, ihn unter Computer hinzufügen zuzulassen, und versuche es dann noch einmal.",
@@ -14587,7 +14592,7 @@
       "alerts_subtitle": "Ausgelöste Alarme anzeigen und bestätigen",
       "checked_disk": "Geprüft, wenn ein Gerät sein Inventar schickt.",
       "checked_idle": "Geprüft bei jeder Aktivitätsmeldung eines Geräts.",
-      "checked_offline": "Einmal pro Minute geprüft.",
+      "checked_offline": "Einmal pro Minute geprüft. Ein pausierter Computer zählt nicht als offline: Er ist an und nimmt nur keine Verbindungen an.",
       "checked_usage": "Geprüft bei jeder Auslastungsmeldung eines Geräts.",
       "cmd_type_powershell": "PowerShell",
       "cmd_type_reboot": "Gerät neu starten",
@@ -18003,6 +18008,11 @@
        "todo": "Schalte ihn ein oder wecke ihn auf und prüfe, ob NeoDesk darauf läuft. Verbinde dich dann neu.",
        "what": "{name} ist offline.",
        "why": "Er hat sich schon eine Weile nicht beim Server gemeldet."
+      },
+      "device_paused": {
+       "todo": "Bitte sie, in NeoDesk „Verbindungen annehmen“ zu wählen, und verbinde dich dann neu.",
+       "what": "{name} nimmt gerade keine Verbindungen an.",
+       "why": "Die Person am Computer hat in NeoDesk „Keine Verbindungen mehr annehmen“ gewählt. Der Computer ist an und meldet sich beim Server."
       },
       "device_rejected": {
        "todo": "Bitte einen Administrator, ihn unter Computer hinzufügen zuzulassen, und versuche es dann noch einmal.",
