@@ -5,10 +5,12 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 )
 
 const nothing = `{"own":null,"shared":[],"canPublish":false}`
@@ -139,7 +141,7 @@ func TestRefusedLayouts(t *testing.T) {
 		{"too many hidden", "/api/dashboards", `{"boards":[],"hidden":[` + repeat(51, func(i int) string { return `"` + id(i) + `"` }) + `]}`, "more than 50 boards"},
 		{"bad hidden", "/api/dashboards", `{"boards":[],"hidden":["ok","Not ok"]}`, `the id "Not ok"`},
 		{"hidden not strings", "/api/dashboards", `{"boards":[],"hidden":[1]}`, "list of strings"},
-		{"body too large", "/api/dashboards", `{"boards":[],"active":"","hidden":[],"pad":"` + strings.Repeat("x", 256<<10) + `"}`, "larger than 256 KB"},
+		{"body too large", "/api/dashboards", `{"boards":[],"active":"","hidden":[],"pad":"` + strings.Repeat("x", 256<<10) + `"}`, "larger than " + humanize.System(time.UTC).Bytes(256<<10)},
 		{"shared unknown key", "/api/dashboards/shared", `{"boards":[],"active":""}`, `unknown key "active"`},
 		{"shared too many", "/api/dashboards/shared", `{"boards":[` + repeat(21, func(i int) string { return `{"id":"` + id(i) + `","name":"B","widgets":[]}` }) + `]}`, "more than 20 shared boards"},
 		{"shared two ids", "/api/dashboards/shared", `{"boards":[{"id":"b","name":"B","widgets":[]},{"id":"b","name":"C","widgets":[]}]}`, `two shared boards with the id "b"`},
