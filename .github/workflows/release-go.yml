@@ -238,7 +238,12 @@ jobs:
             gh release create dev "${files[@]}" --draft --prerelease --target "${GITHUB_SHA}" \
               --title "NeoDesk ${VERSION} (development build ${GITHUB_SHA::7})" \
               --notes "Development build of ${GITHUB_SHA}. The development update channel installs it."
-            ids=$(dev_drafts "and .target_commitish == \"${GITHUB_SHA}\"")
+            # The release list can lag behind a new draft for a while.
+            for wait in 0 5 10 20 30 45 60; do
+              sleep "${wait}"
+              ids=$(dev_drafts "and .target_commitish == \"${GITHUB_SHA}\"")
+              [ "$(echo "${ids}" | wc -w)" = 1 ] && break
+            done
             if [ "$(echo "${ids}" | wc -w)" != 1 ]; then
               echo "::error::expected one draft of dev at ${GITHUB_SHA}, found: ${ids:-none}"
               exit 1
