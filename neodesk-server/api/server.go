@@ -645,6 +645,18 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/ab/personal", s.handleClientAddressBookPersonal)
 	mux.HandleFunc("POST /api/ab/personal", s.handleClientAddressBookPersonal)
 	mux.HandleFunc("GET /api/ab/tags", s.handleClientAddressBookTags)
+	// The entry by entry address book API with shared books (client_shared_ab.go)
+	mux.HandleFunc("POST /api/ab/settings", s.handleClientABSettings)
+	mux.HandleFunc("POST /api/ab/shared/profiles", s.handleClientABSharedProfiles)
+	mux.HandleFunc("POST /api/ab/peers", s.handleClientABPeers)
+	mux.HandleFunc("POST /api/ab/tags/{guid}", s.handleClientABTags)
+	mux.HandleFunc("POST /api/ab/peer/add/{guid}", s.handleClientABPeerAdd)
+	mux.HandleFunc("PUT /api/ab/peer/update/{guid}", s.handleClientABPeerUpdate)
+	mux.HandleFunc("DELETE /api/ab/peer/{guid}", s.handleClientABPeerDelete)
+	mux.HandleFunc("POST /api/ab/tag/add/{guid}", s.handleClientABTagAdd)
+	mux.HandleFunc("PUT /api/ab/tag/rename/{guid}", s.handleClientABTagRename)
+	mux.HandleFunc("PUT /api/ab/tag/update/{guid}", s.handleClientABTagUpdate)
+	mux.HandleFunc("DELETE /api/ab/tag/{guid}", s.handleClientABTagDelete)
 
 	// RustDesk PRO group endpoint stubs — Flutter clients query these and expect
 	// the {total,data,msg} envelope; without them the device list never finishes
