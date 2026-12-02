@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 )
 
@@ -100,6 +101,18 @@ func Register(d *kit.Deps) {
 	r.Get("/api/audit", h.summary)
 	r.Post("/api/ab/personal", h.saveAddressBook("personal"))
 	r.Get("/api/ab/tags", h.addressBookTags)
+	// The entry by entry API with shared books (sharedab.go)
+	r.Post("/api/ab/settings", h.abSettings)
+	r.Post("/api/ab/shared/profiles", h.abSharedProfiles)
+	r.Post("/api/ab/peers", h.abPeers)
+	r.Post("/api/ab/tags/{guid}", h.abTags)
+	r.Post("/api/ab/peer/add/{guid}", h.abPeerAdd)
+	r.Put("/api/ab/peer/update/{guid}", h.abPeerUpdate)
+	r.Delete("/api/ab/peer/{guid}", h.abPeerDelete)
+	r.Post("/api/ab/tag/add/{guid}", h.abTagChange(func(d *addressbooks.Doc, b abTagBody) error { return d.AddTag(b.Name, b.Color) }))
+	r.Put("/api/ab/tag/rename/{guid}", h.abTagChange(func(d *addressbooks.Doc, b abTagBody) error { return d.RenameTag(b.Old, b.New) }))
+	r.Put("/api/ab/tag/update/{guid}", h.abTagChange(func(d *addressbooks.Doc, b abTagBody) error { return d.SetTagColor(b.Name, b.Color) }))
+	r.Delete("/api/ab/tag/{guid}", h.abTagDelete)
 	r.Post("/api/device-password/answer", h.devicePasswordAnswer, auth)
 	r.Get("/api/users", h.users, unlessBearer)
 	r.Get("/api/peers", h.peers, unlessBearer)

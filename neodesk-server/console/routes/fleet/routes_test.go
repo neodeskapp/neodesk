@@ -35,6 +35,16 @@ var fixes = slices.Concat(proxytest.Fixes("FL4",
 	// The body goes to the API server with every member, also __proto__,
 	// constructor and prototype.
 	2796, 2797, 2798, 2799,
+), proxytest.Fixes("#383",
+	// The resources of an organization the operator is not a member of
+	// are refused with 403 before any call.
+	18, 25, 32, 39, 46, 53, 60, 67, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358,
+	359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375,
+	376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392,
+	393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409,
+	410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426,
+	427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443,
+	444, 445, 446, 447, 448, 449, 450, 451,
 ))
 
 // TestVectors replays what routes/fleet.routes.js of the Node console
@@ -53,6 +63,7 @@ func TestRegisteredRoutes(t *testing.T) {
 	sort.Strings(got)
 	routes := []string{
 		"GET /api/panel/fleet/availability",
+		"GET /api/panel/fleet/organizations",
 		"GET /api/panel/fleet/resources/{orgId}",
 		"POST /api/panel/fleet/resources/{orgId}",
 		"PUT /api/panel/fleet/resources/{orgId}/{resourceId}",
@@ -64,6 +75,8 @@ func TestRegisteredRoutes(t *testing.T) {
 		"DELETE /api/panel/fleet/tasks/{taskId}",
 		"GET /api/panel/fleet/tasks/{taskId}/output",
 		"POST /api/panel/fleet/tasks/{taskId}/retry",
+		"POST /api/panel/fleet/tasks/{taskId}/run",
+		"POST /api/panel/fleet/tasks/{taskId}/cancel",
 		"GET /api/panel/fleet/workflows",
 		"GET /api/panel/fleet/workflows/{workflowId}",
 		"POST /api/panel/fleet/workflows",

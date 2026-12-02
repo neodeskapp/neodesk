@@ -663,12 +663,20 @@ type heldDevice struct {
 	UntilMS int64 `json:"until_ms"`
 	// Grace says the run is over and the grace time runs.
 	Grace bool `json:"grace"`
+	// GraceMin is the window's grace time in minutes.
+	GraceMin int `json:"grace_min"`
+	// CanEnd and CanExtend say the account may end the run now or extend
+	// it, so the device list and the device page offer End and Extend to
+	// accounts that can't open the Automation page.
+	CanEnd    bool `json:"can_end"`
+	CanExtend bool `json:"can_extend"`
 }
 
 // devices answers GET /api/maintenance/devices?device_id=: the devices in
 // the account's scope that a window holds now, by id, for the icon in the
-// device list and the banner on the device page. A window for the whole
-// server holds every device, so it is answered as "all".
+// device list and the banner on the device page, with whether the account
+// may end or extend the window. A window for the whole server holds every
+// device, so it is answered as "all".
 func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	scope, err := h.scope(r)
@@ -696,10 +704,16 @@ func (h *handlers) devices(w http.ResponseWriter, r *http.Request) {
 		if !holding {
 			continue
 		}
-		held := heldDevice{WindowID: win.ID, WindowName: win.Name, UntilMS: run.End.UnixMilli(), Grace: !now.Before(run.End)}
+		held := heldDevice{WindowID: win.ID, WindowName: win.Name, UntilMS: run.End.UnixMilli(), Grace: !now.Before(run.End), GraceMin: win.GraceMin}
 		whole, devices, err := h.svc.Devices(ctx, win)
 		if err != nil {
 			continue
+		}
+		// End and Extend as the routes allow them: the account manages
+		// devices and sees every device of the window
+		if h.mayEdit(r, scope, win, whole) && visibleTo(scope, win, whole, devices, kit.UserID(r)) {
+			held.CanEnd = !held.Grace
+			held.CanExtend = win.Schedule != maintenance.Once || win.EndMS != 0
 		}
 		if whole {
 			if all == nil {

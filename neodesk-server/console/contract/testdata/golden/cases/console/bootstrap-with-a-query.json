@@ -631,7 +631,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=e607802e729e43ee"
+      "stringsUrl": "/api/console/strings/en?v=7d8064a2b21489e0"
      },
      "nav": [
       {
@@ -697,6 +697,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Sites"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Address books"
         },
         {
          "core": false,
@@ -1504,7 +1514,7 @@
       ],
       "code": "en",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/en?v=e607802e729e43ee"
+      "stringsUrl": "/api/console/strings/en?v=7d8064a2b21489e0"
      },
      "nav": [
       {
@@ -1590,6 +1600,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Sites"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Address books"
         },
         {
          "core": false,
@@ -2181,7 +2201,8 @@
       "device.password_view",
       "recording.hold",
       "device.fields_edit",
-      "device.fields_restricted"
+      "device.fields_restricted",
+      "audit.verify"
      ],
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,

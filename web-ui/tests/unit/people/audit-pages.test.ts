@@ -1,74 +1,121 @@
 /**
- * The audit log tab loads up to 2,000 entries, but the server answers at
- * most 500 a call: listAuditLog reads on with offset until it has them all
- * or a call answers fewer.
+ * The audit log tab searches on the server: the search, the kind and the
+ * date range go to /api/settings/audit/search a page at a time, and the
+ * export asks /api/settings/audit/export for the same entries.
  */
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { listAuditLog } from '../../../src/lib/api/audit.ts';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { exportAuditLog, searchAuditLog } from '../../../src/lib/api/audit.ts';
+import { auditQuery, labelledActions } from '../../../src/lib/people/audit.ts';
 
 let calls: string[];
-let total: number;
 
 beforeEach(() => {
 	calls = [];
-	total = 1234;
-	vi.stubGlobal('fetch', (url: string) => {
-		calls.push(url);
-		const q = new URL(url, 'http://x').searchParams;
-		const limit = Math.min(Number(q.get('limit')), 500);
-		const offset = Number(q.get('offset') ?? 0);
-		const ids = Array.from(
-			{ length: Math.max(0, Math.min(limit, total - offset)) },
-			(_, i) => total - offset - i
+	vi.stubGlobal('location', new URL('https://console.test/security-audit'));
+});
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+const labels = {
+	action_login: 'Angemeldet',
+	action_logout: 'Abgemeldet',
+	action_login_failed: 'Anmeldung fehlgeschlagen',
+	detail_logged_in: 'Angemeldet'
+};
+
+describe('the filters as the server reads them', () => {
+	test('codes whose label contains the search, details and other keys left out', () => {
+		expect(labelledActions('ANGEMELDET', labels)).toEqual(['login']);
+		expect(labelledActions('meld', labels)).toEqual(['login', 'logout', 'login_failed']);
+		expect(labelledActions('  ', labels)).toEqual([]);
+		expect(labelledActions('x', undefined)).toEqual([]);
+	});
+
+	test('dates are whole days in the browser time zone, both included', () => {
+		const q = auditQuery(
+			{ q: ' angemeldet ', type: 'signins', from: '2026-11-02', to: '2026-11-03' },
+			labels
 		);
-		const data = ids.map((id) => ({ id, action: 'settings_changed', details: `entry ${id}` }));
-		return Promise.resolve(
-			new Response(JSON.stringify({ success: true, data }), {
-				headers: { 'content-type': 'application/json' }
-			})
-		);
+		expect(q).toEqual({
+			q: 'angemeldet',
+			actions: 'login',
+			type: 'signins',
+			from: new Date(2026, 10, 2).toISOString(),
+			to: new Date(new Date(2026, 10, 4).getTime() - 1).toISOString()
+		});
+	});
+
+	test('no filters, no parameters; a date that is none is left out', () => {
+		expect(auditQuery({ q: '', type: '', from: 'soon', to: '' }, labels)).toEqual({
+			q: undefined,
+			actions: undefined,
+			type: undefined,
+			from: undefined,
+			to: undefined
+		});
 	});
 });
-afterEach(() => vi.unstubAllGlobals());
 
-test('reads past the first 500 entries until a call answers fewer', async () => {
-	const rows = await listAuditLog(2000);
-	expect(rows).toHaveLength(1234);
-	expect(rows[0]?.id).toBe(1234);
-	expect(rows.at(-1)?.id).toBe(1);
-	expect(calls.map((u) => new URL(u, 'http://x').search)).toEqual([
-		'?limit=500&offset=0',
-		'?limit=500&offset=500',
-		'?limit=500&offset=1000'
-	]);
-});
-
-test('stops at the limit', async () => {
-	total = 5000;
-	const rows = await listAuditLog(2000);
-	expect(rows).toHaveLength(2000);
-	expect(calls).toHaveLength(4);
-});
-
-test('keeps an entry once when new ones push it into the next call', async () => {
-	total = 700;
-	let first = true;
-	vi.stubGlobal('fetch', (url: string) => {
-		calls.push(url);
-		const offset = Number(new URL(url, 'http://x').searchParams.get('offset') ?? 0);
-		// Two entries came in after the first call: the second starts two entries early
-		const top = first ? 700 : 702 - offset;
-		first = false;
-		const n = Math.max(0, Math.min(500, top));
-		const data = Array.from({ length: n }, (_, i) => ({ id: top - i, action: 'a', details: '' }));
-		return Promise.resolve(
-			new Response(JSON.stringify({ success: true, data }), {
-				headers: { 'content-type': 'application/json' }
-			})
-		);
+describe('requests', () => {
+	test('a page of the matches with how many match', async () => {
+		vi.stubGlobal('fetch', (url: string) => {
+			calls.push(url);
+			const data = {
+				entries: [{ id: 7, action: 'login', details: 'User logged in', created_at: '2026-11-02 10:00:00' }],
+				total: 51,
+				all: 900
+			};
+			return Promise.resolve(
+				new Response(JSON.stringify({ success: true, data }), {
+					headers: { 'content-type': 'application/json' }
+				})
+			);
+		});
+		const page = await searchAuditLog({ q: 'anna', type: 'people', limit: 50, offset: 50 });
+		expect(page.total).toBe(51);
+		expect(page.all).toBe(900);
+		expect(page.rows.map((r) => r.id)).toEqual([7]);
+		const url = new URL(calls[0]!, 'https://console.test');
+		expect(url.pathname).toBe('/api/settings/audit/search');
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			q: 'anna',
+			type: 'people',
+			limit: '50',
+			offset: '50'
+		});
 	});
-	const rows = await listAuditLog(2000);
-	const ids = rows.map((r) => r.id);
-	expect(new Set(ids).size).toBe(ids.length);
-	expect(ids.at(-1)).toBe(1);
+
+	test('the export asks for the same filters and names the file as the server does', async () => {
+		vi.stubGlobal('fetch', (url: string) => {
+			calls.push(url);
+			return Promise.resolve(
+				new Response('\uFEFFid,time\r\n', {
+					headers: {
+						'content-type': 'text/csv; charset=utf-8',
+						'content-disposition': 'attachment; filename="audit-log-2026-12-02.csv"'
+					}
+				})
+			);
+		});
+		const { filename } = await exportAuditLog({
+			q: 'anna',
+			type: undefined,
+			from: '2026-11-01T23:00:00.000Z'
+		});
+		expect(filename).toBe('audit-log-2026-12-02.csv');
+		expect(calls).toEqual(['/api/settings/audit/export?q=anna&from=2026-11-01T23%3A00%3A00.000Z']);
+	});
+
+	test('a refused export says why', async () => {
+		vi.stubGlobal('fetch', () =>
+			Promise.resolve(
+				new Response(JSON.stringify({ success: false, error: 'Enter dates as YYYY-MM-DD.' }), {
+					status: 400,
+					headers: { 'content-type': 'application/json' }
+				})
+			)
+		);
+		await expect(exportAuditLog({ to: 'x' })).rejects.toThrow('Enter dates as YYYY-MM-DD.');
+	});
 });

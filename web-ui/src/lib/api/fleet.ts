@@ -13,6 +13,7 @@
 
 import * as v from 'valibot';
 import { api, ApiError, Ok, request } from './client.ts';
+import { Organization } from './orgs.ts';
 
 const enc = (s: string) => encodeURIComponent(s);
 
@@ -102,10 +103,28 @@ export function deleteResource(orgId: string, id: string) {
 	return request(`/api/panel/fleet/resources/${enc(orgId)}/${enc(id)}`, { method: 'DELETE' });
 }
 
+/**
+ * The organizations whose resources the account manages: the ones it is a
+ * member of (limited), or every one for an admin
+ */
+export async function listFleetOrgs(
+	signal?: AbortSignal
+): Promise<{ organizations: Organization[]; limited: boolean }> {
+	const out = await api(
+		v.looseObject({
+			organizations: v.optional(v.array(Organization), []),
+			limited: v.optional(v.boolean(), false)
+		}),
+		'/api/panel/fleet/organizations',
+		{ signal }
+	);
+	return { organizations: out.organizations, limited: out.limited };
+}
+
 /* ── Tasks ── */
 
 export const TASK_TYPES = ['script', 'restart', 'update', 'install', 'file_deploy', 'registry'] as const;
-export const TASK_STATUSES = ['pending', 'running', 'success', 'failed'] as const;
+export const TASK_STATUSES = ['pending', 'running', 'success', 'failed', 'cancelled'] as const;
 
 export const Task = v.looseObject({
 	id: Id,
@@ -172,6 +191,16 @@ export function deleteTask(id: string) {
 
 export function retryTask(id: string) {
 	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/retry`, { method: 'POST' });
+}
+
+/** Run now: the task once on its devices, outside its schedule */
+export function runTask(id: string) {
+	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/run`, { method: 'POST' });
+}
+
+/** Cancel the task's open run: devices that haven't started it skip it */
+export function cancelTask(id: string) {
+	return api(Ok, `/api/panel/fleet/tasks/${enc(id)}/cancel`, { method: 'POST' });
 }
 
 /** A task's output text ('' when it has none yet) */

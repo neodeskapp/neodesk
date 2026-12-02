@@ -1,0 +1,63 @@
+package console
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/api"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+)
+
+// FleetScope is the device scope a fleet task or workflow of account
+// runs in (api.FleetScope): the devices the account sees now, by its
+// folders, device groups with an access list and grants. allowed is nil
+// for an account without a limit; a name that is no account answers
+// api.ErrFleetAccountGone, a disabled account api.ErrFleetAccountDisabled
+// and one whose role lacks org.manage_devices api.ErrFleetAccountNoFleet.
+// The API server asks before every run, a
+// schedule's too, so a device that joins a group or tag later reaches
+// the task only when its account sees it.
+func (s *Server) FleetScope(ctx context.Context, account string) (allowed func(deviceID string) bool, err error) {
+	if s.deps.DeviceGroups == nil {
+		return nil, nil
+	}
+	if s.deps.Authn == nil {
+		return nil, fmt.Errorf("the console has no accounts")
+	}
+	name := strings.TrimSpace(account)
+	if name == "" {
+		return nil, api.ErrFleetAccountGone
+	}
+	a, err := s.deps.Authn.UserByUsername(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	if a == nil || a.ID.V == 0 {
+		return nil, api.ErrFleetAccountGone
+	}
+	if a.Disabled.True() {
+		return nil, api.ErrFleetAccountDisabled
+	}
+	if s.deps.Access != nil {
+		ok, err := s.deps.Access.RoleHasEffectivePermission(ctx, a.Role.String, "org.manage_devices")
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, api.ErrFleetAccountNoFleet
+		}
+	}
+	user := &session.User{ID: a.ID.V, Username: a.Username, Role: a.Role.String}
+	scope, err := s.deps.DeviceGroups.LimitedScope(ctx, user, func() []*goapi.Object {
+		if s.deps.Backend == nil {
+			return nil
+		}
+		return s.deps.Backend.GetAllDevices(ctx, goapi.DeviceFilters{IncludeDeleted: true})
+	})
+	if err != nil || scope.Unlimited() {
+		return nil, err
+	}
+	return scope.Has, nil
+}

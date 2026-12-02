@@ -137,12 +137,22 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 			const unavailable = await page.locator('#fleet-unavailable').isVisible();
 
-			await page.getByRole('button', { name: 'Add resource' }).click();
-			const sheet = page.getByRole('dialog');
-			await expect(sheet.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible();
-			if (unavailable) await expect(sheet.getByRole('button', { name: 'Add resource' })).toBeDisabled();
-			await expectNoAxeViolations(page);
-			await page.keyboard.press('Escape');
+			// The page offers the organizations the account may reach (#383): an
+			// account that is a member of none gets no form, and says so
+			const reach = await page.evaluate(async () => {
+				const r = await fetch('/api/panel/fleet/organizations', { headers: { Accept: 'application/json' } });
+				return (await r.json()) as { organizations: unknown[]; limited: boolean };
+			});
+			if (reach.organizations.length) {
+				await page.getByRole('button', { name: 'Add resource' }).click();
+				const sheet = page.getByRole('dialog');
+				await expect(sheet.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible();
+				if (unavailable) await expect(sheet.getByRole('button', { name: 'Add resource' })).toBeDisabled();
+				await expectNoAxeViolations(page);
+				await page.keyboard.press('Escape');
+			} else if (reach.limited && !unavailable) {
+				await expect(page.getByText('Not a member of any organization.').first()).toBeVisible();
+			}
 
 			await page.getByRole('tab', { name: 'Tasks' }).click();
 			await expect(page).toHaveURL(/tab=tasks/);

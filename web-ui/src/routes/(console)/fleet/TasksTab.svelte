@@ -4,7 +4,8 @@
   task opens the form sheet. A click on a row shows the task's last run in
   a sheet, device by device, with the output; Retry for failed tasks that
   have a failed or timed out device; the
-  row menu has Output, Edit and Delete. Devices take a task when they next
+  row menu has Output, Run now (when the last run is done), Cancel run
+  (while it is open), Edit and Delete. Devices take a task when they next
   check in, so a run can wait for an offline device. With ?task_for=<id>
   (the device list's Create task) the form opens with that device.
 -->
@@ -13,15 +14,19 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import {
+		cancelTask,
 		deleteTask,
 		isUnavailable,
 		listTasks,
 		retryTask,
+		runTask,
 		TASK_STATUSES,
 		type Task
 	} from '#lib/api/fleet.ts';
 	import {
 		canRetry,
+		canRunNow,
+		runOpen,
 		filterTasks,
 		taskForFrom,
 		taskSchedule,
@@ -164,6 +169,36 @@
 		}
 	}
 
+	async function runNow(task: Task) {
+		try {
+			await runTask(task.id);
+			toast.success(t('fleet.task_started', { name: task.name || task.id }));
+			void load();
+		} catch (err) {
+			toast.error(t('fleet.run_now_failed', { error: message(err) }));
+		}
+	}
+
+	async function cancelRun(task: Task) {
+		const name = task.name || task.id;
+		const ok = await confirm({
+			title: t('fleet.cancel_run_title'),
+			message: t('fleet.cancel_run_message', { name }),
+			confirmLabel: t('fleet.cancel_run'),
+			cancelLabel: t('fleet.keep_running'),
+			confirmIcon: ICONS.stop,
+			danger: true
+		});
+		if (!ok) return;
+		try {
+			await cancelTask(task.id);
+			toast.success(t('fleet.run_cancelled', { name }));
+			void load();
+		} catch (err) {
+			toast.error(t('fleet.cancel_run_failed', { error: message(err) }));
+		}
+	}
+
 	const statusKey = (s: string) =>
 		(TASK_STATUSES as readonly string[]).includes(s) ? `fleet.status_${s}` : null;
 	const typeKey = (x: string) =>
@@ -221,6 +256,14 @@
 			>{t('fleet.show_output')}</MenuItem
 		>
 		{#if canEdit}
+			{#if canRunNow(x)}
+				<MenuItem icon={ICONS.run} onselect={() => void runNow(x)}>{t('fleet.run_now')}</MenuItem>
+			{/if}
+			{#if runOpen(x)}
+				<MenuItem icon={ICONS.stop} onselect={() => void cancelRun(x)}
+					>{t('fleet.cancel_run_ellipsis')}</MenuItem
+				>
+			{/if}
 			<MenuItem icon={ICONS.edit} onselect={() => (sheet = { kind: 'form', task: x })}
 				>{t('fleet.edit')}</MenuItem
 			>

@@ -630,6 +630,10 @@
       },
       {
        "count": 0,
+       "name": "resource_policies"
+      },
+      {
+       "count": 0,
        "name": "role_permissions"
       },
       {
@@ -663,6 +667,14 @@
       {
        "count": 0,
        "name": "settings"
+      },
+      {
+       "count": 0,
+       "name": "shared_address_book_members"
+      },
+      {
+       "count": 0,
+       "name": "shared_address_books"
       },
       {
        "count": 0,

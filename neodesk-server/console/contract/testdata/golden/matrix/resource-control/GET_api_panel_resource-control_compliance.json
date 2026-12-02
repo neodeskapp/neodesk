@@ -113,30 +113,31 @@
      "categories": {
       "disks": {
        "enforced": 0,
-       "total": 0
+       "total": 30
       },
       "monitors": {
        "enforced": 0,
-       "total": 0
+       "total": 30
       },
       "optical": {
        "enforced": 0,
-       "total": 0
+       "total": 30
       },
       "quotas": {
        "enforced": 0,
-       "total": 0
+       "total": 30
       },
       "usb": {
        "enforced": 0,
-       "total": 0
+       "total": 30
       }
      },
      "compliance_rate": 0,
      "compliant": 0,
-     "no_policy": 0,
+     "no_policy": 30,
      "non_compliant": 0,
-     "total_devices": 0
+     "total_devices": 30,
+     "with_policy": 0
     }
    }
   }

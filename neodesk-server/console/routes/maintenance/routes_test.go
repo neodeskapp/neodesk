@@ -218,6 +218,81 @@ func TestHeldDevicesNameTheWindowThatHolds(t *testing.T) {
 	})
 }
 
+// The held devices say whether the account may end or extend the window,
+// so the device list and the device page offer End and Extend to accounts
+// with Manage devices that can't open the Automation page: only for
+// windows whose devices the account all sees, End only while the run is
+// on, Extend not for a fleet task's open window.
+func TestHeldDevicesSayWhoMayEndAndExtend(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w := newWorld(t, db)
+		create := func(role, name, scope string) string {
+			got := send(w, role, "POST", "/api/maintenance/windows", `{"name":"`+name+`","scope":"`+scope+`","minutes":60,"grace_min":15}`)
+			if got.Status != 201 {
+				t.Fatalf("create %s: %d %s", name, got.Status, got.Body)
+			}
+			time.Sleep(5 * time.Millisecond)
+			return createdID(t, got.Body)
+		}
+		type held struct {
+			WindowID  string `json:"window_id"`
+			Grace     bool   `json:"grace"`
+			GraceMin  int    `json:"grace_min"`
+			CanEnd    bool   `json:"can_end"`
+			CanExtend bool   `json:"can_extend"`
+		}
+		read := func(role string) map[string]held {
+			t.Helper()
+			got := send(w, role, "GET", "/api/maintenance/devices", "")
+			var out struct {
+				Data struct {
+					Devices map[string]held `json:"devices"`
+				} `json:"data"`
+			}
+			if err := json.Unmarshal([]byte(got.Body), &out); err != nil || got.Status != 200 {
+				t.Fatalf("held devices as %s: %d %s", role, got.Status, got.Body)
+			}
+			return out.Data.Devices
+		}
+
+		mine := create("operator", "Mine", "D1")
+		if d := read("operator")["D1"]; d.WindowID != mine || !d.CanEnd || !d.CanExtend || d.GraceMin != 15 {
+			t.Errorf("the operator's own window on D1: %+v, want End and Extend with 15 min grace", d)
+		}
+		// A viewer who sees D1 learns that it is held, without End or Extend
+		if _, err := db.Exec(context.Background(), "INSERT INTO user_peer_grants (user_id, peer_id) VALUES (?, 'D1')", replay.Users["viewer"].ID); err != nil {
+			t.Fatal(err)
+		}
+		if d := read("viewer")["D1"]; d.WindowID != mine || d.CanEnd || d.CanExtend {
+			t.Errorf("a viewer: %+v, want the window without End or Extend", d)
+		}
+		if d := read("admin")["D1"]; !d.CanEnd || !d.CanExtend {
+			t.Errorf("the admin: %+v, want End and Extend", d)
+		}
+
+		// Ended: the grace time runs, Extend stays
+		if got := send(w, "operator", "POST", "/api/maintenance/windows/"+mine+"/end", "{}"); got.Status != 200 {
+			t.Fatalf("end: %d %s", got.Status, got.Body)
+		}
+		if d := read("operator")["D1"]; !d.Grace || d.CanEnd || !d.CanExtend {
+			t.Errorf("in its grace time: %+v, want Extend alone", d)
+		}
+		if got := send(w, "operator", "DELETE", "/api/maintenance/windows/"+mine, ""); got.Status != 200 {
+			t.Fatalf("delete: %d %s", got.Status, got.Body)
+		}
+
+		// A window that also covers a device the operator can't see: the
+		// operator sees D1 held, but the routes answer 404, so no End
+		create("admin", "Office", "D1, D2")
+		if d := read("operator")["D1"]; d.WindowID == "" || d.CanEnd || d.CanExtend {
+			t.Errorf("a window with devices outside the operator's scope: %+v, want neither End nor Extend", d)
+		}
+		if d := read("admin")["D2"]; !d.CanEnd || !d.CanExtend {
+			t.Errorf("the same window for the admin: %+v, want End and Extend", d)
+		}
+	})
+}
+
 // Ending a running window early and extending it change its run, with an
 // audit entry each.
 func TestEndAndExtend(t *testing.T) {

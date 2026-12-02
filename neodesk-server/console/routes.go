@@ -5,6 +5,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	accessibilityroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/accessibility"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/activity"
+	addressbookroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/apitokens"
 	authroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/automation"
@@ -191,6 +192,7 @@ func registerRoutes(d *kit.Deps, backups *backup.Service) {
 	mailintakeroutes.Register(d)              // the mailboxes that open tickets from mails
 	devicelogin.Register(d)                   // NeoDesk Desktop's sign-in through the console (Allow page)
 	sitesroutes.Register(d)                   // sites and relay nodes; after the device group, whose scope check guards /api/devices/{id}/site
+	addressbookroutes.Register(d)             // shared address books, their members and rules
 	recordingroutes.Register(d)               // recordings kept on the server: upload, list, play, rules, storage
 	scimroutes.Register(d)                    // SCIM 2.0 provisioning at /scim/v2, for SCIM tokens
 	maintenanceroutes.Register(d)             // maintenance windows that hold the alerts of their devices

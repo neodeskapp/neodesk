@@ -167,6 +167,24 @@ func getBrandingProfile(ctx context.Context, q store.Querier, id int64) (p profi
 	return p, true, nil
 }
 
+// listBrandingProfileData reads the stored settings of every profile.
+func listBrandingProfileData(ctx context.Context, q store.Querier) ([]string, error) {
+	rows, err := q.Query(ctx, "SELECT data FROM branding_profiles")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var data []byte
+		if err := rows.Scan(&data); err != nil {
+			return nil, err
+		}
+		out = append(out, decodeUTF8(data))
+	}
+	return out, rows.Err()
+}
+
 // checkProfileID refuses, on PostgreSQL, an id the integer column cannot
 // hold, with the message the database gave for it.
 func checkProfileID(q store.Querier, id int64) error {

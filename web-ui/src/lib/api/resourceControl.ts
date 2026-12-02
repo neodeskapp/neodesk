@@ -3,9 +3,10 @@
  * the summary of how many devices follow their rules, and one device's rules
  * per category. All need server.config.
  *
- * The Go server has no /devices/{id}/resources endpoint yet (BUGS.md P5):
- * reading a device's rules answers 404 and saving fails with 404. The
- * summary falls back to zeros.
+ * A device's rules are the ones it follows: its own of each kind, else the
+ * server's default. The answer is {"device_id", "policy", "sources"}, with
+ * policy null while neither has a rule. The default rules are read and
+ * replaced as a whole on org-policy.
  */
 
 import * as v from 'valibot';
@@ -59,25 +60,33 @@ export async function getCompliance(signal?: AbortSignal): Promise<Compliance> {
 	return api(ComplianceAnswer, '/api/panel/resource-control/compliance', { signal });
 }
 
+/** A rules answer: the rules by kind (null when there are none) and, for a device, where each kind comes from */
+export interface RulesRead {
+	rules: Record<string, unknown> | null;
+	/** Per kind: "device" for the device's own rule, "default" for the server's default */
+	sources: Record<string, string>;
+}
+
 const RulesAnswer = v.pipe(
 	v.unknown(),
-	v.transform((o): Record<string, unknown> => {
-		if (!o || typeof o !== 'object') return {};
+	v.transform((o): RulesRead => {
+		if (!o || typeof o !== 'object') return { rules: {}, sources: {} };
 		const r = o as Record<string, unknown>;
+		const src = r.sources && typeof r.sources === 'object' ? (r.sources as Record<string, unknown>) : {};
+		const sources = Object.fromEntries(Object.entries(src).map(([k, x]) => [k, String(x)]));
+		// {"policy": null}: no rules
+		if ('policy' in r && r.policy === null) return { rules: null, sources };
 		const inner = r.data ?? r.policy;
-		return inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : r;
+		return { rules: inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : r, sources };
 	})
 );
 
-/** A device's saved rules by category, or null when none are saved (404) */
-export async function getDeviceRules(
-	id: string,
-	signal?: AbortSignal
-): Promise<Record<string, unknown> | null> {
+/** The rules a device follows by kind, null when it has none (policy null, or 404) */
+export async function getDeviceRules(id: string, signal?: AbortSignal): Promise<RulesRead> {
 	try {
 		return await api(RulesAnswer, `/api/panel/resource-control/policies/${enc(id)}`, { signal });
 	} catch (err) {
-		if (err instanceof ApiError && err.status === 404) return null;
+		if (err instanceof ApiError && err.status === 404) return { rules: null, sources: {} };
 		throw err;
 	}
 }
@@ -88,4 +97,21 @@ export async function saveDeviceRules(
 	body: Record<string, unknown>
 ): Promise<void> {
 	await request(`/api/panel/resource-control/policies/${enc(id)}/${enc(category)}`, { method: 'POST', body });
+}
+
+/** Drops the device's own rule of one kind, so it follows the default's again; answers the rules it follows then */
+export async function useDefaultRule(id: string, category: string): Promise<RulesRead> {
+	return api(RulesAnswer, `/api/panel/resource-control/policies/${enc(id)}/${enc(category)}`, {
+		method: 'DELETE'
+	});
+}
+
+/** The server's default rules by kind, which every device follows for a kind it has no rule of its own */
+export async function getDefaultRules(signal?: AbortSignal): Promise<RulesRead> {
+	return api(RulesAnswer, '/api/panel/resource-control/org-policy', { signal });
+}
+
+/** Replaces the whole default: a kind left out has no default rule afterwards. Answers the stored rules. */
+export async function saveDefaultRules(body: Record<string, unknown>): Promise<RulesRead> {
+	return api(RulesAnswer, '/api/panel/resource-control/org-policy', { method: 'PUT', body });
 }

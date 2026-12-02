@@ -61,6 +61,7 @@ func TestRegisteredRoutes(t *testing.T) {
 		"POST /api/panel/resource-control/policies/{deviceId}/monitors",
 		"POST /api/panel/resource-control/policies/{deviceId}/disks",
 		"POST /api/panel/resource-control/policies/{deviceId}/quotas",
+		"DELETE /api/panel/resource-control/policies/{deviceId}/{kind}",
 		"GET /api/panel/resource-control/compliance",
 		"GET /api/panel/resource-control/org-policy",
 		"PUT /api/panel/resource-control/org-policy",
@@ -122,6 +123,33 @@ func TestDevicesWhenTheAPIFails(t *testing.T) {
 		rec, _ := w.Do(proxytest.Request{Path: "/api/panel/resource-control/devices", Session: configAccount()}, failure)
 		if rec.Code != 502 || rec.Body.String() != `{"error":"Failed to reach Go server"}` {
 			t.Errorf("API answers %+v: %d %s, want 502", failure, rec.Code, rec.Body)
+		}
+	}
+}
+
+// TestUseTheDefault: DELETE on a kind of a device's rules goes to the API
+// server's DELETE of that kind and answers what it says; an unknown kind
+// and an unsafe device id are refused before any call (#519).
+func TestUseTheDefault(t *testing.T) {
+	w := proxytest.NewWorld(t, register)
+	rules := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"device_id":"PC1","policy":null,"sources":{},"updated_at":""}`}
+	rec, calls := w.Do(proxytest.Request{Method: "DELETE", Path: "/api/panel/resource-control/policies/PC1/usb", Session: configAccount()}, rules)
+	if rec.Code != 200 || rec.Body.String() != rules.Body {
+		t.Errorf("DELETE usb: %d %s", rec.Code, rec.Body)
+	}
+	if len(calls) != 1 || calls[0].Method != "DELETE" || calls[0].URL != "/api/devices/PC1/resources/usb" {
+		t.Errorf("calls %+v, want one DELETE /api/devices/PC1/resources/usb", calls)
+	}
+	for _, c := range []struct {
+		path   string
+		status int
+	}{
+		{"/api/panel/resource-control/policies/PC1/printers", 404},
+		{"/api/panel/resource-control/policies/..%2F..%2Fpeers/usb", 400},
+	} {
+		rec, calls := w.Do(proxytest.Request{Method: "DELETE", Path: c.path, Session: configAccount()}, rules)
+		if rec.Code != c.status || len(calls) != 0 {
+			t.Errorf("DELETE %s: %d %s with %d calls, want %d and none", c.path, rec.Code, rec.Body, len(calls), c.status)
 		}
 	}
 }
