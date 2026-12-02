@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -190,8 +191,7 @@ type Total struct {
 	AmountMinor int64  `json:"amount_minor"`
 }
 
-// Totals adds amounts per currency and never across currencies. Add
-// keeps the order in which the currencies first came.
+// Totals adds amounts per currency and never across currencies.
 type Totals struct {
 	list []Total
 }
@@ -207,12 +207,11 @@ func (t *Totals) Add(currency string, amount int64) {
 	t.list = append(t.list, Total{Currency: currency, AmountMinor: amount})
 }
 
-// List is one line per currency, an empty list for none.
+// List is one line per currency, sorted by code; an empty list for none.
 func (t *Totals) List() []Total {
-	if t.list == nil {
-		return []Total{}
-	}
-	return append([]Total(nil), t.list...)
+	out := append([]Total{}, t.list...)
+	sort.Slice(out, func(i, j int) bool { return out[i].Currency < out[j].Currency })
+	return out
 }
 
 // DefaultRoundingMinutes is the billing rounding step, in minutes, of a

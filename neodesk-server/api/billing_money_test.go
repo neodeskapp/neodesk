@@ -26,7 +26,7 @@ func TestBillingCurrencyComesFromTheSettings(t *testing.T) {
 	if status, body := asConsole(t, srv, http.MethodPost, "/api/billing/packages", `{"id":"p2","name":"Yen"}`); status != http.StatusCreated || !strings.Contains(body, `"currency":"JPY"`) {
 		t.Errorf("package after the default changed: %d %s, want JPY", status, body)
 	}
-	for _, bad := range []string{`{"default_currency":"PLNX"}`, `{"default_currency":""}`, `{"default_currency":"XAU"}`} {
+	for _, bad := range []string{`{"default_currency":"ZZZ"}`, `{"default_currency":""}`, `{"default_currency":"XAU"}`} {
 		if status, body := asConsole(t, srv, http.MethodPut, "/api/billing/rules", bad); status != http.StatusBadRequest {
 			t.Errorf("PUT %s: %d %s, want 400", bad, status, body)
 		}

@@ -66,3 +66,36 @@ func TestBillingPackagePreviewRefusesAnInvalidZone(t *testing.T) {
 		t.Errorf("the answer names the zone %v as if it applied", out["timezone"])
 	}
 }
+
+// TestBillingPackagePreviewKeepsCurrenciesApart: a month whose totals are
+// in more than one currency (a total kept from before the package's
+// currency changed) shows one line per currency and never adds them up.
+func TestBillingPackagePreviewKeepsCurrenciesApart(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	previewPackage(t, database)
+	for _, c := range []struct{ id, target string }{{"c-one", "PEERAAA1"}, {"c-two", "PEERBBB2"}, {"c-three", "ORG3"}} {
+		if err := database.CreateBillingContract(&db.BillingContract{ID: c.id, TargetType: db.BillingTargetDevice, TargetKey: c.target, PackageID: "pkg-preview", Status: "active"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, pt := range []db.BillingPeriodTotal{
+		{ContractID: "c-one", PackageID: "pkg-preview", PeriodYM: "2025-03", Timezone: "UTC", OverageMinutes: 10, AmountOverageMinor: 1250, Currency: "EUR"},
+		{ContractID: "c-two", PackageID: "pkg-preview", PeriodYM: "2025-03", Timezone: "UTC", OverageMinutes: 5, AmountOverageMinor: 300, Currency: "JPY"},
+		{ContractID: "c-three", PackageID: "pkg-preview", PeriodYM: "2025-03", Timezone: "UTC", OverageMinutes: 2, AmountOverageMinor: 50, Currency: "EUR"},
+	} {
+		if err := database.UpsertBillingPeriodTotal(&pt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, out := previewCall(t, srv, "/api/billing/packages/pkg-preview/preview?period=2025-03")
+	if code != http.StatusOK {
+		t.Fatalf("preview: %d %v", code, out)
+	}
+	raw, _ := json.Marshal(out["overage_totals"])
+	if want := `[{"amount_minor":1300,"currency":"EUR"},{"amount_minor":300,"currency":"JPY"}]`; string(raw) != want {
+		t.Errorf("overage_totals = %s, want %s", raw, want)
+	}
+	if v, ok := out["amount_overage_minor"]; ok {
+		t.Errorf("the answer still adds up the currencies: amount_overage_minor %v", v)
+	}
+}

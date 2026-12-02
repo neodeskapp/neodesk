@@ -655,7 +655,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	deviceSet := map[string]struct{}{}
 	includedUsed := 0
 	overageMin := 0
-	var amountOverage int64
+	var overage money.Totals
 	limitSnapshot := pkg.IncludedMinutes
 	isCurrent := period == current
 
@@ -667,7 +667,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 		if pt != nil {
 			includedUsed += pt.IncludedMinutesUsed
 			overageMin += pt.OverageMinutes
-			amountOverage += pt.AmountOverageMinor
+			overage.Add(pt.Currency, pt.AmountOverageMinor)
 			if pt.IncludedLimitSnapshot > 0 {
 				limitSnapshot = pt.IncludedLimitSnapshot
 			}
@@ -749,8 +749,7 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 		"included_minutes_used": includedUsed,
 		"remaining_minutes":     remaining,
 		"overage_minutes":       overageMin,
-		"amount_overage_minor":  amountOverage,
-		"currency":              pkg.Currency,
+		"overage_totals":        overage.List(),
 		"available_periods":     periodList,
 	})
 }

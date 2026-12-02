@@ -161,8 +161,8 @@ func TestTotalsNeverMixCurrencies(t *testing.T) {
 	if got := tot.List(); got == nil || len(got) != 0 {
 		t.Fatalf("empty totals = %#v", got)
 	}
-	tot.Add("EUR", 150)
 	tot.Add("JPY", 300)
+	tot.Add("EUR", 150)
 	tot.Add("EUR", 50)
 	got := tot.List()
 	want := []Total{{"EUR", 200}, {"JPY", 300}}

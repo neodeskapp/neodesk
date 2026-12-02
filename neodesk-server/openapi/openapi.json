@@ -105488,12 +105488,12 @@
      "overage_minutes": {
       "type": "integer"
      },
-     "amount_overage_minor": {
-      "type": "integer",
-      "description": "The overage amount of the month, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
-     },
-     "currency": {
-      "type": "string"
+     "overage_totals": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MoneyTotal"
+      },
+      "description": "The month's overage amount, one entry per currency, sorted by code: amounts in different currencies are never added up. Empty when nothing was billed beyond the included minutes."
      },
      "available_periods": {
       "type": "array",
@@ -116425,6 +116425,24 @@
      "remove",
      "created_at",
      "updated_at"
+    ]
+   },
+   "MoneyTotal": {
+    "type": "object",
+    "description": "A sum of amounts in one currency.",
+    "properties": {
+     "currency": {
+      "type": "string",
+      "description": "ISO 4217 code"
+     },
+     "amount_minor": {
+      "type": "integer",
+      "description": "The sum in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
+     }
+    },
+    "required": [
+     "currency",
+     "amount_minor"
     ]
    }
   },
