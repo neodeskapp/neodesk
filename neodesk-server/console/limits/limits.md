@@ -136,10 +136,11 @@ Sign-in and enrollment paths (`/api/login`, `/api/logout`,
 
 | Name | Maximum | Applies to | 429 body |
 |---|---|---|---|
-| `wanGlobalLimiter` | 60 | every request to a listed path that names no device, but `GET /api/oidc/auth-query` | `{"error":"Too many requests"}` |
+| `wanGlobalLimiter` | 60 | every request to a listed path that names no device, but `GET /api/oidc/auth-query` and the Companion update files | `{"error":"Too many requests"}` |
 | `wanAddressCeiling` | 6000 | every request that names a device, all devices of the address together | `{"error":"Too many requests"}` |
 | `wanDeviceLimiter` | 60 | every request that names a device, per device and address, but the address book entry API | `{"error":"Too many requests"}` |
 | `wanAddressBookLimiter` | 600 | the address book entry API (`/api/ab/settings`, `/api/ab/shared/profiles`, `/api/ab/peers` and the paths with a book's GUID) with a bearer token, per device and address: the apps send one request per entry or tag they change | `{"error":"Too many requests"}` |
+| `wanCompanionUpdateLimiter` | 3000 | `GET /api/companion-update/...` (an update's manifest, signature and package) that names no device, per address and outside the 60: installed Companions name no device there, and those behind one office address check at about the same time after start-up | `{"error":"Too many requests"}` |
 | `wanSignInPollLimiter` | 180 | `GET /api/oidc/auth-query`, which the desktop app asks every second during a browser sign-in | `{"error":"Too many requests"}` |
 | `wanAuditLimiter` | 20 | POST below `/api/audit/`, per device and address when it names a device | `{"error":"Audit rate limit exceeded"}` |
 | `wanLoginLimiter` | 5 | `/api/login`, `/api/logout` | `{"error":"Too many requests, please try again later"}` |
