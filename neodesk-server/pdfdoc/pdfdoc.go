@@ -22,6 +22,7 @@ import (
 	"github.com/go-text/typesetting/language"
 	"github.com/go-text/typesetting/shaping"
 	"golang.org/x/image/math/fixed"
+	xbidi "golang.org/x/text/unicode/bidi"
 )
 
 // Paper sizes in points (1/72 inch).
@@ -61,7 +62,6 @@ type Doc struct {
 	used      []map[uint16]bool
 	toUnicode []map[uint16]string
 	lang      language.Language
-	dir       di.Direction
 	shaper    shaping.HarfbuzzShaper
 	segmenter shaping.Segmenter
 	wrapper   shaping.LineWrapper
@@ -82,10 +82,7 @@ func New(opts Options) (*Doc, error) {
 	d := &Doc{
 		opts: opts, fonts: fonts, width: size[0], height: size[1], margin: 56,
 		used: make([]map[uint16]bool, len(fonts)), toUnicode: make([]map[uint16]string, len(fonts)),
-		lang: language.NewLanguage(opts.Language), dir: di.DirectionLTR, missing: map[rune]bool{},
-	}
-	if opts.RTL {
-		d.dir = di.DirectionRTL
+		lang: language.NewLanguage(opts.Language), missing: map[rune]bool{},
 	}
 	for i := range fonts {
 		d.used[i], d.toUnicode[i] = map[uint16]bool{}, map[uint16]string{}
@@ -120,16 +117,20 @@ func (d *Doc) lines(text string, size, width float64) []line {
 			out = append(out, line{})
 			continue
 		}
+		// each paragraph takes the direction of its first strong
+		// character, left to right without one (dir="auto"): an ID or a
+		// Latin sentence in an Arabic page keeps its order
+		dir := firstStrong(runes)
 		input := shaping.Input{
-			Text: runes, RunStart: 0, RunEnd: len(runes), Direction: d.dir,
+			Text: runes, RunStart: 0, RunEnd: len(runes), Direction: dir,
 			Size: fixed.Int26_6(size * 64), Language: d.lang,
 		}
 		var shaped []shaping.Output
 		for _, run := range d.segmenter.Split(input, d.fonts) {
 			shaped = append(shaped, d.shaper.Shape(run))
 		}
-		levels := d.levels(runes)
-		wrapped, _ := d.wrapper.WrapParagraphF(shaping.WrapConfig{Direction: d.dir}, fixed.Int26_6(width*64), runes, shaping.NewSliceIterator(shaped))
+		levels := d.levels(runes, dir)
+		wrapped, _ := d.wrapper.WrapParagraphF(shaping.WrapConfig{Direction: dir}, fixed.Int26_6(width*64), runes, shaping.NewSliceIterator(shaped))
 		for _, l := range wrapped {
 			runs := visualOrder(l, levels)
 			var advance fixed.Int26_6
@@ -146,11 +147,41 @@ func (d *Doc) lines(text string, size, width float64) []line {
 	return out
 }
 
+// firstStrong is the direction of a paragraph by its first strong
+// character outside isolates (Unicode bidi rules P2 and P3), left to right
+// when it has none.
+func firstStrong(runes []rune) di.Direction {
+	isolates := 0
+	for _, r := range runes {
+		switch r {
+		case '\u2066', '\u2067', '\u2068': // LRI, RLI, FSI
+			isolates++
+			continue
+		case '\u2069': // PDI
+			if isolates > 0 {
+				isolates--
+			}
+			continue
+		}
+		if isolates > 0 {
+			continue
+		}
+		props, _ := xbidi.LookupRune(r)
+		switch props.Class() {
+		case xbidi.L:
+			return di.DirectionLTR
+		case xbidi.R, xbidi.AL:
+			return di.DirectionRTL
+		}
+	}
+	return di.DirectionLTR
+}
+
 // levels are the bidi embedding levels of the runes of a paragraph in
-// the document's direction.
-func (d *Doc) levels(runes []rune) []bidi.Level {
+// direction dir.
+func (d *Doc) levels(runes []rune, dir di.Direction) []bidi.Level {
 	def := bidi.LeftToRight
-	if d.opts.RTL {
+	if dir == di.DirectionRTL {
 		def = bidi.RightToLeft
 	}
 	out := make([]bidi.Level, len(runes))
