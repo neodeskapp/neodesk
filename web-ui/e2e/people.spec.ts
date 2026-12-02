@@ -117,7 +117,12 @@ for (const role of ROLES) {
 			await page.goto(`${UI}/users/999999`);
 			// The error line is on the page; screen readers hear it through the announcer
 			await expect(page.locator('main .state.is-error')).toContainText("doesn't exist");
+			// The search in the address fills the box and narrows the list. The
+			// page is up before the test leaves it: Firefox cancels the requests and
+			// imports of a page left while it starts, and the page hears of them
 			await page.goto(`${UI}/users?search=e2e_viewer`);
+			await expect(page.getByRole('searchbox', { name: 'Search users' })).toHaveValue('e2e_viewer');
+			await expect(rows).toHaveCount(1);
 
 			if (!can('user.create')) expect(await refused(page, me.csrf, 'POST', '/api/users')).toBe(403);
 			if (!can('user.edit')) expect(await refused(page, me.csrf, 'POST', '/api/panel/user-groups')).toBe(403);
