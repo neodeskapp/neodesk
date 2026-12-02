@@ -783,6 +783,7 @@ func (pg *PostgresDB) Migrate() error {
 	}
 	statements = append(statements, fleetSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
 	statements = append(statements, postgresSitesSchema...)
+	statements = append(statements, postgresSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("BIGINT")...)
 
 	for _, stmt := range statements {
@@ -2243,6 +2244,13 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = $1`, `DELETE FROM passkey_user_handles WHERE user_id = $1`} {
 		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
 			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
+	// Its shared address books: no rule on any, and the books it owned
+	// without owner (server-level accounts manage them)
+	for _, q := range []string{`DELETE FROM shared_address_book_members WHERE user_id = $1`, `UPDATE shared_address_books SET owner_id = 0 WHERE owner_id = $1`} {
+		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)

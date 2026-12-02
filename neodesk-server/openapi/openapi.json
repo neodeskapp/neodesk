@@ -69428,7 +69428,7 @@
    "post": {
     "operationId": "serverPostAbPersonal",
     "summary": "Replace the account's personal address book",
-    "description": "An empty body, or one without data, answers 404 (RustDesk clients probe this way for a legacy server). For an account with device.edit, the tags of its entries are copied onto the devices in its scope.",
+    "description": "An empty body, or one without data, answers the GUID of the account's own book for the entry by entry API (/ab/peers and the routes after it); it is the book GET and POST /ab read and write. For an account with device.edit, the tags of its entries are copied onto the devices in its scope.",
     "tags": [
      "server client api"
     ],
@@ -69452,12 +69452,17 @@
     },
     "responses": {
      "200": {
-      "description": "Saved",
+      "description": "Saved, or for an empty body the own book's GUID",
       "content": {
        "application/json": {
         "schema": {
          "type": "object",
-         "properties": {}
+         "properties": {
+          "guid": {
+           "type": "string",
+           "description": "Only for an empty body"
+          }
+         }
         }
        }
       }
@@ -69478,16 +69483,6 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ServerError"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "The body has no data (plain text 404 page not found)",
-      "content": {
-       "text/plain": {
-        "schema": {
-         "type": "string"
         }
        }
       }
@@ -69560,6 +69555,1332 @@
      },
      "401": {
       "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/settings": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbSettings",
+    "summary": "Read the address book limits",
+    "description": "The most entries of one book; 0 is no limit besides the size of 512 KB.",
+    "tags": [
+     "server client api"
+    ],
+    "responses": {
+     "200": {
+      "description": "The limits",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "max_peer_one_ab": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/shared/profiles": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbSharedProfiles",
+    "summary": "List the shared address books the account uses",
+    "description": "The shared books the account owns (rule 3) or is a member of, with its rule: 1 read, 2 read/write, 3 full control.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "current",
+      "in": "query",
+      "description": "The page, from 1",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "description": "Items per page, at most 1000",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The books",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "guid": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "owner": {
+              "type": "string"
+             },
+             "note": {
+              "type": "string"
+             },
+             "rule": {
+              "type": "integer",
+              "enum": [
+               1,
+               2,
+               3
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peers": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbPeers",
+    "summary": "List the entries of an address book",
+    "description": "A shared book's passwords are in the entries only for a caller that holds device.connect and sees the device; devices of this server outside the caller's scope are left out.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "ab",
+      "in": "query",
+      "required": true,
+      "description": "The book's GUID",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "current",
+      "in": "query",
+      "description": "The page, from 1",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "description": "Items per page, at most 1000",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The entries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "id"
+            ],
+            "properties": {
+             "id": {
+              "type": "string",
+              "description": "The device's ID, at most 64 characters"
+             },
+             "alias": {
+              "type": "string"
+             },
+             "note": {
+              "type": "string"
+             },
+             "tags": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "description": "At most 20, each at most 50 characters"
+             },
+             "password": {
+              "type": "string",
+              "description": "Shared books only: the password members with device.connect get; empty removes it"
+             },
+             "hash": {
+              "type": "string",
+              "description": "Own book only: the hash of a password the computer remembers"
+             },
+             "username": {
+              "type": "string"
+             },
+             "hostname": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tags/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbTagsOfBook",
+    "summary": "List the tags of an address book",
+    "description": "The book's tags with their colours.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The tags",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "color": {
+            "type": "integer",
+            "description": "ARGB colour"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/add/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbPeerAdd",
+    "summary": "Add an entry to an address book",
+    "description": "Needs read/write or full control on a shared book. 409 when the book has the ID already.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The device's ID, at most 64 characters"
+         },
+         "alias": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 20, each at most 50 characters"
+         },
+         "password": {
+          "type": "string",
+          "description": "Shared books only: the password members with device.connect get; empty removes it"
+         },
+         "hash": {
+          "type": "string",
+          "description": "Own book only: the hash of a password the computer remembers"
+         },
+         "username": {
+          "type": "string"
+         },
+         "hostname": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has this ID already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The book would be larger than 512 KB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "A password was sent and the server has no key to seal it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/update/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbPeerUpdate",
+    "summary": "Change an entry of an address book",
+    "description": "Sets the fields sent on the entry with the ID. Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The device's ID, at most 64 characters"
+         },
+         "alias": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 20, each at most 50 characters"
+         },
+         "password": {
+          "type": "string",
+          "description": "Shared books only: the password members with device.connect get; empty removes it"
+         },
+         "hash": {
+          "type": "string",
+          "description": "Own book only: the hash of a password the computer remembers"
+         },
+         "username": {
+          "type": "string"
+         },
+         "hostname": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The book would be larger than 512 KB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "A password was sent and the server has no key to seal it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "delete": {
+    "operationId": "serverDeleteAbPeers",
+    "summary": "Remove entries from an address book",
+    "description": "The body lists the IDs to remove. Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/add/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbTagAdd",
+    "summary": "Add a tag to an address book",
+    "description": "Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "integer",
+          "description": "ARGB colour"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has this tag already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/rename/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbTagRename",
+    "summary": "Rename a tag of an address book",
+    "description": "Renames the tag on the entries too.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "old": {
+          "type": "string"
+         },
+         "new": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has the new name already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/update/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbTagUpdate",
+    "summary": "Change the colour of a tag",
+    "description": "Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "integer",
+          "description": "ARGB colour"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "delete": {
+    "operationId": "serverDeleteAbTags",
+    "summary": "Remove tags from an address book",
+    "description": "The body lists the tags to remove; they are taken off the entries too.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
       "content": {
        "application/json": {
         "schema": {

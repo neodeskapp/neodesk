@@ -120,9 +120,10 @@ counts against `API` and `Login`, and the client sees the headers of
 
 ## The client API port: `WANStack`
 
-All count in windows of 60 s. `wanDeviceLimiter` counts per device and
-address, `wanAuditLimiter` too for a post that names a device, the others
-per address (`unknown` without one).
+All count in windows of 60 s. `wanDeviceLimiter` and
+`wanAddressBookLimiter` count per device and address, `wanAuditLimiter`
+too for a post that names a device, the others per address (`unknown`
+without one).
 
 A request names a device when its path is `/api/heartbeat`, `/api/sysinfo`,
 `/api/sysinfo_ver` or `/api/audit/conn`, `/api/audit/file`,
@@ -137,7 +138,8 @@ Sign-in and enrollment paths (`/api/login`, `/api/logout`,
 |---|---|---|---|
 | `wanGlobalLimiter` | 60 | every request to a listed path that names no device, but `GET /api/oidc/auth-query` | `{"error":"Too many requests"}` |
 | `wanAddressCeiling` | 6000 | every request that names a device, all devices of the address together | `{"error":"Too many requests"}` |
-| `wanDeviceLimiter` | 60 | every request that names a device, per device and address | `{"error":"Too many requests"}` |
+| `wanDeviceLimiter` | 60 | every request that names a device, per device and address, but the address book entry API | `{"error":"Too many requests"}` |
+| `wanAddressBookLimiter` | 600 | the address book entry API (`/api/ab/settings`, `/api/ab/shared/profiles`, `/api/ab/peers` and the paths with a book's GUID) with a bearer token, per device and address: the apps send one request per entry or tag they change | `{"error":"Too many requests"}` |
 | `wanSignInPollLimiter` | 180 | `GET /api/oidc/auth-query`, which the desktop app asks every second during a browser sign-in | `{"error":"Too many requests"}` |
 | `wanAuditLimiter` | 20 | POST below `/api/audit/`, per device and address when it names a device | `{"error":"Audit rate limit exceeded"}` |
 | `wanLoginLimiter` | 5 | `/api/login`, `/api/logout` | `{"error":"Too many requests, please try again later"}` |
