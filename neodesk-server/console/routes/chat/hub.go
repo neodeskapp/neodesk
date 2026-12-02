@@ -79,6 +79,9 @@ type Hub struct {
 	// recent are the messages handed on in the last minute (hubwire.go)
 	recentMu sync.Mutex
 	recent   map[int64]time.Time
+	// storing counts the messages the hub is storing through the API
+	// server right now (ownPost): their ids are not in recent yet
+	storing atomic.Int64
 	// sessionLines are the lines from sessions of the last seconds
 	sessionLines map[string]time.Time
 }
