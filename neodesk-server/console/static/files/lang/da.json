@@ -6490,6 +6490,7 @@
     "load_failed": "Hjælpeanmodningerne kunne ikke indlæses.",
     "accept_failed": "Anmodningen kunne ikke accepteres. Prøv igen.",
     "resolve_failed": "Anmodningen kunne ikke markeres som løst. Prøv igen.",
+    "closed_meanwhile": "Denne anmodning er blevet lukket i mellemtiden.",
     "accepted_live": "Anmodning accepteret.",
     "resolved_live": "Anmodning markeret som løst.",
     "app_opening": "Åbner {app}. Hvis der ikke sker noget, er {app} ikke installeret her; opret i stedet forbindelse i browseren.",

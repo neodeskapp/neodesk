@@ -6490,6 +6490,7 @@
     "load_failed": "Kunne ikke laste inn hjelpeforespørsler.",
     "accept_failed": "Kunne ikke godta forespørselen. Prøv igjen.",
     "resolve_failed": "Kunne ikke merke forespørselen som løst. Prøv igjen.",
+    "closed_meanwhile": "Denne forespørselen er lukket i mellomtiden.",
     "accepted_live": "Forespørsel godtatt.",
     "resolved_live": "Forespørsel merket som løst.",
     "app_opening": "Åpner {app}. Hvis ingenting skjer, er ikke {app} installert her; koble til i nettleseren i stedet.",

@@ -204,12 +204,15 @@ describe('compliance', () => {
 		expect(runStatusKey('pending')).toBe('fleet.run_waiting');
 		expect(runStatusKey('timeout')).toBe('fleet.status_timeout');
 		expect(runStatusKey('success')).toBe('fleet.status_success');
-		expect([runTone('timeout'), runTone('unsupported'), runTone('success'), runTone('')]).toEqual([
-			'failed',
-			'warning',
-			'success',
-			'pending'
-		]);
+		// A device outside the device scope of the task's account (#382)
+		expect(runStatusKey('skipped')).toBe('updates.step_skipped');
+		expect([
+			runTone('timeout'),
+			runTone('unsupported'),
+			runTone('skipped'),
+			runTone('success'),
+			runTone('')
+		]).toEqual(['failed', 'warning', 'warning', 'success', 'pending']);
 	});
 });
 
