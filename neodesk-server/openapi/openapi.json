@@ -947,6 +947,10 @@
          "note": {
           "type": "string",
           "maxLength": 500
+         },
+         "self_join": {
+          "type": "boolean",
+          "description": "Let devices add themselves with RustDesk's preset address book options; needs full control of the book"
          }
         },
         "required": [
@@ -1217,6 +1221,10 @@
          "note": {
           "type": "string",
           "maxLength": 500
+         },
+         "self_join": {
+          "type": "boolean",
+          "description": "Let devices add themselves with RustDesk's preset address book options; needs full control of the book"
          }
         }
        }
@@ -116437,6 +116445,10 @@
       ],
       "description": "The account's own rule: 3 for the owner, 0 when it only manages every book"
      },
+     "self_join": {
+      "type": "boolean",
+      "description": "Whether devices may add themselves with RustDesk's preset address book options (preset-address-book-name); off for a new book"
+     },
      "manage": {
       "type": "boolean",
       "description": "Whether the account may rename the book and change its members"
@@ -116462,6 +116474,7 @@
      "entries",
      "members",
      "rule",
+     "self_join",
      "manage",
      "remove",
      "created_at",

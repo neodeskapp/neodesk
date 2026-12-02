@@ -1469,6 +1469,12 @@ func (s *Server) handleClientSysinfo(w http.ResponseWriter, r *http.Request) {
 		// PlatformAdditions: "nd_signin": 1 says the device's NeoDesk opens
 		// sealed sign-ins (noteSealedSigninReport)
 		PlatformAdditions json.RawMessage `json:"platform_additions"`
+		// RustDesk's preset address book options (#487)
+		PresetBook     string `json:"preset-address-book-name"`
+		PresetTag      string `json:"preset-address-book-tag"`
+		PresetAlias    string `json:"preset-address-book-alias"`
+		PresetPassword string `json:"preset-address-book-password"`
+		PresetNote     string `json:"preset-address-book-note"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		w.Header().Set("Content-Type", "text/plain")
@@ -1538,6 +1544,10 @@ func (s *Server) handleClientSysinfo(w http.ResponseWriter, r *http.Request) {
 		"version":  version,
 	})
 	s.noteSealedSigninReport(deviceID, body.PlatformAdditions)
+	s.sharedABService().JoinPresetLogged(deviceID, addressbooks.Preset{Book: body.PresetBook, Tag: body.PresetTag,
+		Alias: body.PresetAlias, Password: body.PresetPassword, Note: body.PresetNote}, func(format string, args ...any) {
+		log.Printf("[api] "+format, args...)
+	})
 
 	w.Header().Set("Content-Type", "text/plain")
 	w.Write([]byte("SYSINFO_UPDATED")) //nolint:errcheck

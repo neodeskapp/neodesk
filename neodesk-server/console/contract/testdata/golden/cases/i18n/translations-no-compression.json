@@ -331,6 +331,8 @@
        "rule_of": "Zugriff von {name}",
        "rule_read": "Nur lesen",
        "rule_read_write": "Lesen und schreiben",
+       "self_join": "Geräte dürfen sich selbst hinzufügen",
+       "self_join_hint": "Ein Gerät, das mit den Optionen für ein voreingestelltes Adressbuch von RustDesk installiert wurde und dieses Adressbuch nennt, fügt sich selbst hinzu, mit dem voreingestellten Tag, Alias, Notiz und Passwort. Lass es aus, wenn du keine solchen Installer verteilst.",
        "unavailable": "Geteilte Adressbücher brauchen die Datenbank des Servers, und diese Konsole hat keinen Zugriff darauf."
       },
       "api_tokens": {
