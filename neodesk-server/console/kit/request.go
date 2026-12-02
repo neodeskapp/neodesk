@@ -2,7 +2,9 @@ package kit
 
 import (
 	"context"
+	"io/fs"
 	"net/http"
+	"sync"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/csrf"
@@ -10,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/static"
 )
 
 type requestKey struct{}
@@ -145,19 +148,45 @@ func Lang(r *http.Request) string {
 	return ""
 }
 
+// builtInLanguages are the language files built into the server, for T
+// on a request that Begin prepared without a bundle (route tests).
+var builtInLanguages = sync.OnceValue(func() *i18n.Bundle {
+	tree, err := static.Files()
+	if err != nil {
+		return nil
+	}
+	dir, err := fs.Sub(tree, "lang")
+	if err != nil {
+		return nil
+	}
+	b := i18n.New("lang", "en")
+	b.FS = dir
+	b.Logf = func(string, ...any) {}
+	b.Load()
+	return b
+})
+
 // T is req.t(key, vars): the text for key in the request language, with
 // the default language and then the key itself as fallbacks. In the early
-// stage it uses the default language.
+// stage it uses the default language. A request Begin prepared without a
+// bundle gets the English text of the language files built into the
+// server.
 func T(r *http.Request, key string, vars i18n.Vars) string {
 	info := infoOf(r)
-	if info == nil || info.bundle == nil {
+	if info == nil {
 		return key
+	}
+	bundle := info.bundle
+	if bundle == nil {
+		if bundle = builtInLanguages(); bundle == nil {
+			return key
+		}
 	}
 	lang := info.lang
 	if lang == "" {
-		lang = info.bundle.DefaultLang
+		lang = bundle.DefaultLang
 	}
-	return info.bundle.T(lang, key, vars)
+	return bundle.T(lang, key, vars)
 }
 
 // Vars builds the placeholder values for T from name, value pairs:
