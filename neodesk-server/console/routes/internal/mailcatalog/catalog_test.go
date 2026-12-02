@@ -236,9 +236,10 @@ func checkMail(t *testing.T, name, kind, lang string, brand brandmail.Branding, 
 	}
 	// Times the reader's way, never a bare UTC timestamp
 	if at, ok := dates[kind]; ok {
-		day := brandmail.Date(at, lang, time.Local)
-		if !strings.Contains(p.text, day) {
-			t.Errorf("%s: no %q in the text part:\n%s", name, day, p.text)
+		// a day ("3 December 2026") or a moment ("26 Nov 2026, 01:12 CET")
+		day, moment := brandmail.Date(at, lang, time.Local), brandmail.DateTime(at, lang, time.Local)
+		if !strings.Contains(p.text, day) && !strings.Contains(p.text, moment) {
+			t.Errorf("%s: neither %q nor %q in the text part:\n%s", name, day, moment, p.text)
 		}
 	}
 	if regexp.MustCompile(`\d{4}-\d{2}-\d{2} \d{2}:\d{2}`).MatchString(p.text) {

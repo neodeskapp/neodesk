@@ -230,7 +230,7 @@ func TestMessageSpeaksTheChannelsLanguageAndZone(t *testing.T) {
 	if de.Title != "Alarm: CPU above 90 %" {
 		t.Errorf("German title: %q", de.Title)
 	}
-	if de.When != "3. Dezember 2026, 01:12 Uhr CET" {
+	if de.When != "03.12.2026, 01:12 CET" {
 		t.Errorf("Berlin time: %q", de.When)
 	}
 	if de.LinkLabel != "In Fernhill Desk öffnen" {
@@ -240,12 +240,12 @@ func TestMessageSpeaksTheChannelsLanguageAndZone(t *testing.T) {
 		t.Errorf("German facts: %#v", de.Facts)
 	}
 	en := o.Compose(&integrations.Target{Name: "Ops", Settings: map[string]any{"language": "en", "time_zone": "America/New_York"}}, alert())
-	if en.Title != "Alert: CPU above 90 %" || en.When != "2 December 2026, 19:12 EST" {
+	if en.Title != "Alert: CPU above 90 %" || en.When != "2 Dec 2026, 19:12 EST" {
 		t.Errorf("English in New York: %q, %q", en.Title, en.When)
 	}
 	// no language and zone: the console's default language, the server's zone
 	def := o.Compose(&integrations.Target{Name: "Ops", Settings: map[string]any{}}, alert())
-	if def.Title != en.Title || def.When != "3 December 2026, 00:12 UTC" {
+	if def.Title != en.Title || def.When != "3 Dec 2026, 00:12 UTC" {
 		t.Errorf("defaults: %q, %q", def.Title, def.When)
 	}
 	// a language that was removed from the console after the channel was made

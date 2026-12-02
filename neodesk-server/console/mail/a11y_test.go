@@ -85,7 +85,7 @@ func TestAlertMail(t *testing.T) {
 	for _, re := range []string{
 		`^<!DOCTYPE html><html lang="en" dir="ltr"`, `<h1 [^>]*>High CPU on 123456789</h1>`,
 		`<th scope="row"[^>]*>Severity</th><td [^>]*>Critical</td>`,
-		`<th scope="row"[^>]*>Triggered</th><td [^>]*>26 November 2026, 11:15 CET</td>`,
+		`<th scope="row"[^>]*>Triggered</th><td [^>]*>26 Nov 2026, 11:15 CET</td>`,
 		`<th scope="row"[^>]*>Condition</th><td [^>]*>CPU use \(%\) Greater than 90</td>`,
 		`<a class="nd-on nd-btn-a" href="https://console.example.org/devices\?open=123456789"[^>]*>Open the device</a>`,
 		`nd-preheader[^>]*>Critical on 123456789: CPU usage 97% for 10 minutes`,
@@ -94,7 +94,7 @@ func TestAlertMail(t *testing.T) {
 			t.Errorf("the alert mail has no %s:\n%s", re, html)
 		}
 	}
-	for _, want := range []string{"Severity: Critical", "Triggered: 26 November 2026, 11:15 CET", "CPU above 90 percent", "Open the device:\nhttps://console.example.org/devices?open=123456789"} {
+	for _, want := range []string{"Severity: Critical", "Triggered: 26 Nov 2026, 11:15 CET", "CPU above 90 percent", "Open the device:\nhttps://console.example.org/devices?open=123456789"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the text part has no %q:\n%s", want, text)
 		}

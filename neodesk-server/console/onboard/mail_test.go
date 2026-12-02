@@ -32,14 +32,14 @@ func TestTheInviteSaysWhoInvitesAndUntilWhen(t *testing.T) {
 	if m.Steps[2] != "Done. Acme Desk can help you when you ask, and you always see when someone connects." {
 		t.Errorf("step 3 %q", m.Steps[2])
 	}
-	if got := strings.Join(m.Details, " "); got != "The link and the code work until 3 December 2026, 01:12 CET." {
+	if got := strings.Join(m.Details, " "); got != "The link and the code work until 3 Dec 2026, 01:12 CET." {
 		t.Errorf("details %q", got)
 	}
 	if m.ReplyTo != "linus@acme.example" || m.Automatic {
 		t.Errorf("reply to %q, automatic %v", m.ReplyTo, m.Automatic)
 	}
 	de := BuildMail(inLanguage(t, "de"), welcomeFacts("de"))
-	if got := strings.Join(de.Details, " "); got != "Link und Code gelten bis 3. Dezember 2026, 01:12 Uhr CET." {
+	if got := strings.Join(de.Details, " "); got != "Link und Code gelten bis 03.12.2026, 01:12 CET." {
 		t.Errorf("German details %q", got)
 	}
 }

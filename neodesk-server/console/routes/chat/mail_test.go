@@ -88,7 +88,7 @@ func TestWaitMail(t *testing.T) {
 		if strings.Join(m.To, ",") != "anna@example.test" {
 			t.Errorf("to %v, want anna only (admin has chat mails off, ben doesn't see dev1, cleo may not assign)", m.To)
 		}
-		if m.Mail.Subject != "dev1 is waiting for an answer in the chat" || !strings.Contains(built.Text, "since 25 November 2026, 09:40 UTC") ||
+		if m.Mail.Subject != "dev1 is waiting for an answer in the chat" || !strings.Contains(built.Text, "since 25 Nov 2026, 09:40 UTC") ||
 			!strings.Contains(built.Text, "My printer stopped printing this morning and now it blinks red and orange and sh…") ||
 			strings.Contains(built.Text, "E-42") || !strings.Contains(built.Text, "https://console.example/chat?c=dev1") {
 			t.Errorf("mail: %s\n%s", m.Mail.Subject, built.Text)
@@ -178,13 +178,13 @@ func TestWaitMailSpeaksTheRecipientsLanguage(t *testing.T) {
 			t.Fatalf("%d mails, want one per language: %q", len(sent.list), byTo)
 		}
 		de := byTo["anna@example.test"]
-		for _, want := range []string{"dev1 wartet im Chat auf eine Antwort", "seit 25. November 2026, 09:40 Uhr UTC", "Der Drucker blinkt", "https://console.example/chat?c=dev1"} {
+		for _, want := range []string{"dev1 wartet im Chat auf eine Antwort", "seit 25.11.2026, 09:40 UTC", "Der Drucker blinkt", "https://console.example/chat?c=dev1"} {
 			if !strings.Contains(de, want) {
 				t.Errorf("anna's mail has no %q:\n%s", want, de)
 			}
 		}
 		en := byTo["admin@example.test"]
-		for _, want := range []string{"dev1 is waiting for an answer in the chat", "since 25 November 2026, 09:40 UTC", "Der Drucker blinkt"} {
+		for _, want := range []string{"dev1 is waiting for an answer in the chat", "since 25 Nov 2026, 09:40 UTC", "Der Drucker blinkt"} {
 			if !strings.Contains(en, want) {
 				t.Errorf("admin's mail has no %q:\n%s", want, en)
 			}
