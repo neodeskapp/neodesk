@@ -8462,8 +8462,6 @@
     "legend_not": "încalcă o regulă",
     "legend_none": "nu au reguli",
     "by_category": "După tipul regulii",
-    "unavailable_note": "Această versiune de server nu poate încă salva reguli pentru USB și unități. Puteți parcurge opțiunile, dar salvarea eșuează până când o actualizare a serverului adaugă acest lucru.",
-    "save_unavailable": "Nu s-a putut salva: această versiune de server nu poate încă salva aceste reguli.",
     "device_facts_title": "Acest dispozitiv",
     "fact_id": "ID dispozitiv",
     "tabs_save_hint": "Fiecare tip de regulă are propriul buton Salvare și se salvează separat.",
@@ -8479,7 +8477,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Reguli implicite",
+    "default_note": "Fiecare dispozitiv urmează aceste reguli pentru fiecare tip de regulă pentru care nu are una proprie. Dispozitivele le primesc data viitoare când agentul lor preia regulile.",
+    "default_loading": "Se încarcă regulile implicite…",
+    "default_load_failed": "Regulile implicite nu au putut fi încărcate: {error}",
+    "default_none": "Nu sunt salvate reguli implicite. Câmpurile arată valorile care permit totul.",
+    "default_discard_message": "Modificările nesalvate ale regulilor implicite se vor pierde.",
+    "from_default": "Din regulile implicite. Dacă salvezi o modificare aici, acest dispozitiv primește propria regulă de acest tip."
   },
   "sdk_studio": {
     "title": "SDK Studio",

@@ -8826,8 +8826,6 @@
     "legend_not": "enfreignent une règle",
     "legend_none": "n'ont aucune règle",
     "by_category": "Par type de règle",
-    "unavailable_note": "Cette version du serveur ne peut pas encore enregistrer les règles USB et lecteurs. Vous pouvez parcourir les options, mais l'enregistrement échoue jusqu'à ce qu'une mise à jour du serveur l'ajoute.",
-    "save_unavailable": "Enregistrement impossible : cette version du serveur ne peut pas encore enregistrer ces règles.",
     "device_facts_title": "Cet appareil",
     "fact_id": "ID de l'appareil",
     "tabs_save_hint": "Chaque type de règle a son propre bouton Enregistrer et s'enregistre séparément.",
@@ -8843,7 +8841,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Règles par défaut",
+    "default_note": "Chaque appareil suit ces règles pour chaque type de règle dont il n'a pas de règle propre. Les appareils les reçoivent la prochaine fois que leur agent récupère leurs règles.",
+    "default_loading": "Chargement des règles par défaut…",
+    "default_load_failed": "Impossible de charger les règles par défaut : {error}",
+    "default_none": "Aucune règle par défaut n'est enregistrée. Les champs affichent les valeurs qui autorisent tout.",
+    "default_discard_message": "Les modifications non enregistrées des règles par défaut seront perdues.",
+    "from_default": "Issu des règles par défaut. Enregistrer une modification ici donne à cet appareil sa propre règle de ce type."
   },
   "sdk_studio": {
     "title": "SDK Studio",

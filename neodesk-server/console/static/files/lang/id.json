@@ -8462,8 +8462,6 @@
     "legend_not": "melanggar aturan",
     "legend_none": "tidak punya aturan",
     "by_category": "Menurut jenis aturan",
-    "unavailable_note": "Versi server ini belum bisa menyimpan aturan USB dan drive. Anda bisa melihat opsinya, tetapi penyimpanan gagal sampai pembaruan server menambahkannya.",
-    "save_unavailable": "Tidak bisa menyimpan: versi server ini belum bisa menyimpan aturan ini.",
     "device_facts_title": "Perangkat ini",
     "fact_id": "ID perangkat",
     "tabs_save_hint": "Setiap jenis aturan punya tombol Simpan sendiri dan disimpan terpisah.",
@@ -8479,7 +8477,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Aturan bawaan",
+    "default_note": "Setiap perangkat mengikuti aturan ini untuk setiap jenis aturan yang tidak memiliki aturan sendiri. Perangkat menerimanya saat agennya mengambil aturan berikutnya.",
+    "default_loading": "Memuat aturan bawaan…",
+    "default_load_failed": "Tidak dapat memuat aturan bawaan: {error}",
+    "default_none": "Tidak ada aturan bawaan yang disimpan. Kolom menampilkan nilai yang mengizinkan semuanya.",
+    "default_discard_message": "Perubahan pada aturan bawaan yang belum disimpan akan hilang.",
+    "from_default": "Dari aturan bawaan. Menyimpan perubahan di sini memberi perangkat ini aturan sendiri untuk jenis ini."
   },
   "sdk_studio": {
     "title": "SDK Studio",

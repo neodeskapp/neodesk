@@ -9,16 +9,27 @@
   asks first.
 
   The rules shown are the ones the device follows: its own, else the
-  server's default. Without any, the fields show the defaults, which allow
-  everything.
+  server's default, and each kind that comes from the default says so.
+  Without any, the fields show the defaults, which allow everything.
+
+  Without a device the sheet edits the server's default rules instead: the
+  same fields, saved together in one call that replaces the default.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { getDeviceRules, saveDeviceRules, type RcDevice } from '#lib/api/resourceControl.ts';
+	import {
+		getDefaultRules,
+		getDeviceRules,
+		saveDefaultRules,
+		saveDeviceRules,
+		type RcDevice,
+		type RulesRead
+	} from '#lib/api/resourceControl.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
 	import {
 		changedCategories,
+		defaultRulesBody,
 		isOnline,
 		RC_CATEGORIES,
 		rcBody,
@@ -32,6 +43,7 @@
 	import FormSection from '#lib/ui/FormSection.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Platform from '#lib/ui/Platform.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
@@ -42,10 +54,11 @@
 	import ValueCopy from '#lib/ui/ValueCopy.svelte';
 	import { confirm } from '#lib/ui/dialogs.svelte.ts';
 
-	let { device, onclose }: { device: RcDevice; onclose: () => void } = $props();
+	/** device null: the server's default rules */
+	let { device, onclose }: { device: RcDevice | null; onclose: () => void } = $props();
 
 	const uid = $props.id();
-	const name = $derived(device.hostname || device.id);
+	const name = $derived(device ? device.hostname || device.id : '');
 	/** Saving rules needs Resource control at write; at read the sheet only shows them */
 	const canEdit = $derived(canWrite('server.config'));
 
@@ -53,19 +66,27 @@
 	let loaded = $state.raw<RcValues>(rcValuesFrom(null));
 	let phase = $state<'loading' | 'none' | 'ready' | 'error'>('loading');
 	let loadError = $state('');
+	/** The stored rules as read (the default's kinds decide what its save sends) */
+	let stored = $state.raw<Record<string, unknown> | null>(null);
+	/** Per kind of a device's rules: "default" when the default's rule applies */
+	let sources = $state.raw<Record<string, string>>({});
+
+	function take(read: RulesRead) {
+		const v = rcValuesFrom(read.rules);
+		values = v;
+		loaded = $state.snapshot(v) as RcValues;
+		stored = read.rules;
+		sources = read.sources;
+		phase = read.rules ? 'ready' : 'none';
+	}
 
 	$effect(() => {
-		const id = device.id;
+		const id = device?.id ?? null;
 		const ctrl = new AbortController();
 		untrack(() => {
 			phase = 'loading';
-			getDeviceRules(id, ctrl.signal).then(
-				(rules) => {
-					const v = rcValuesFrom(rules);
-					values = v;
-					loaded = $state.snapshot(v) as RcValues;
-					phase = rules ? 'ready' : 'none';
-				},
+			(id === null ? getDefaultRules(ctrl.signal) : getDeviceRules(id, ctrl.signal)).then(
+				take,
 				(err: unknown) => {
 					if (err instanceof DOMException && err.name === 'AbortError') return;
 					loadError = err instanceof Error ? err.message : '';
@@ -94,18 +115,34 @@
 		status = t('ui_form.saving');
 		statusTone = 'neutral';
 		const snapshot = $state.snapshot(values) as RcValues;
+		if (!device) {
+			try {
+				take(await saveDefaultRules(defaultRulesBody(snapshot, stored, cats)));
+				status = t('ui_form.saved');
+				statusTone = 'ok';
+			} catch (err) {
+				status = t('resource_control.save_failed', { error: err instanceof Error ? err.message : '' });
+				statusTone = 'error';
+			} finally {
+				saving = false;
+			}
+			return;
+		}
 		const next = $state.snapshot(loaded) as RcValues;
+		const nextSources = { ...sources };
 		const failed: { cat: RcCategory; msg: string }[] = [];
 		for (const c of cats) {
 			try {
 				await saveDeviceRules(device.id, c, rcBody(c, snapshot));
 				(next as Record<RcCategory, unknown>)[c] = snapshot[c];
+				nextSources[c] = 'device';
 			} catch (err) {
 				const msg = t('resource_control.save_failed', { error: err instanceof Error ? err.message : '' });
 				failed.push({ cat: c, msg });
 			}
 		}
 		loaded = next;
+		sources = nextSources;
 		saving = false;
 		if (!failed.length) {
 			status = t('ui_form.saved');
@@ -122,7 +159,7 @@
 		if (!changed.length) return true;
 		return confirm({
 			title: t('resource_control.discard_title'),
-			message: t('resource_control.discard_message'),
+			message: t(device ? 'resource_control.discard_message' : 'resource_control.default_discard_message'),
 			confirmLabel: t('resource_control.discard_confirm'),
 			danger: true
 		});
@@ -152,12 +189,15 @@
 	]);
 </script>
 
-{#snippet idFact()}<ValueCopy value={device.id} label={t('resource_control.fact_id')} />{/snippet}
-{#snippet platformFact()}<Platform platform={device.platform} />{/snippet}
-{#snippet statusFact()}<Status
-		tone={isOnline(device) ? 'good' : 'neutral'}
-		label={t(isOnline(device) ? 'status.online' : 'status.offline')}
-	/>{/snippet}
+{#snippet idFact()}{#if device}<ValueCopy
+			value={device.id}
+			label={t('resource_control.fact_id')}
+		/>{/if}{/snippet}
+{#snippet platformFact()}{#if device}<Platform platform={device.platform} />{/if}{/snippet}
+{#snippet statusFact()}{#if device}<Status
+			tone={isOnline(device) ? 'good' : 'neutral'}
+			label={t(isOnline(device) ? 'status.online' : 'status.offline')}
+		/>{/if}{/snippet}
 
 {#snippet range(id: string, label: string, hint: string, get: () => number, set: (n: number) => void)}
 	<div class="form-group">
@@ -224,11 +264,13 @@
 {/snippet}
 
 <Sheet
-	title={t('resource_control.editor_title', { name })}
-	subtitle={tf(
-		'resource_control.save_all_hint',
-		'Save stores every kind of rule you changed. Each kind is saved on its own.'
-	)}
+	title={device ? t('resource_control.editor_title', { name }) : t('resource_control.default_rules')}
+	subtitle={device
+		? tf(
+				'resource_control.save_all_hint',
+				'Save stores every kind of rule you changed. Each kind is saved on its own.'
+			)
+		: t('resource_control.default_note')}
 	wide
 	status={status || (changed.length ? t('ui_form.unsaved') : '')}
 	statusTone={status ? statusTone : 'neutral'}
@@ -236,17 +278,30 @@
 	{onclose}
 >
 	<div class="rc-editor">
-		<Facts items={facts} />
+		{#if device}<Facts items={facts} />{/if}
 		{#if phase === 'loading'}
-			<States kind="loading" message={t('resource_control.editor_loading')} />
+			<States
+				kind="loading"
+				message={t(device ? 'resource_control.editor_loading' : 'resource_control.default_loading')}
+			/>
 		{:else if phase === 'error'}
-			<States kind="error" message={t('resource_control.editor_load_failed', { error: loadError })} />
+			<States
+				kind="error"
+				message={t(device ? 'resource_control.editor_load_failed' : 'resource_control.default_load_failed', {
+					error: loadError
+				})}
+			/>
 		{:else}
-			{#if phase === 'none'}<p class="note">{t('resource_control.editor_none')}</p>{/if}
+			{#if phase === 'none'}<p class="note">
+					{t(device ? 'resource_control.editor_none' : 'resource_control.default_none')}
+				</p>{/if}
 			<form id="{uid}-form" onsubmit={save} novalidate>
 				<!-- Every kind of rule in one form, each under its own heading -->
 				{#each RC_CATEGORIES as id (id)}
 					<FormSection title={t(`resource_control.cat_${id}`)}>
+						{#if device && sources[id] === 'default'}
+							<Notice message={t('resource_control.from_default')} />
+						{/if}
 						{#if id === 'usb'}
 							<p class="note">{t('resource_control.usb_note')}</p>
 							<Field
@@ -407,7 +462,7 @@
 						{/if}
 					</FormSection>
 				{/each}
-				<p class="field-effect">{t('resource_control.effect_next_fetch')}</p>
+				{#if device}<p class="field-effect">{t('resource_control.effect_next_fetch')}</p>{/if}
 			</form>
 		{/if}
 	</div>
