@@ -42,6 +42,8 @@ func Register(d *kit.Deps) {
 	r.Get("/api/settings/availability-history", g.getAvailabilityHistory, d.RequireAuth, server)
 	r.Post("/api/settings/availability-history", g.setAvailabilityHistory, d.RequireAuth, server)
 	r.Get("/api/settings/audit", g.audit, d.RequireAuth, d.RequirePermission("audit.view"))
+	r.Get("/api/settings/audit/search", g.auditSearch, d.RequireAuth, d.RequirePermission("audit.view"))
+	r.Get("/api/settings/audit/export", g.auditExport, d.RequireAuth, d.RequirePermission("audit.view"))
 	r.Get("/api/settings/audit/retention", g.getAuditRetention, d.RequireAuth, d.RequirePermission("audit.view"))
 	r.Put("/api/settings/audit/retention", g.setAuditRetention, d.RequireAuth, server)
 	// Checking the hash chain reads the audit log: everyone who reads it may
