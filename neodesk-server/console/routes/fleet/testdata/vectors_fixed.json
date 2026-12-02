@@ -1,5 +1,1013 @@
 [
  {
+  "vector": 18,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 25,
+  "bug": "#383",
+  "request": "GET /api/nd/api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 32,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 39,
+  "bug": "#383",
+  "request": "POST /api/nd/api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 46,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 53,
+  "bug": "#383",
+  "request": "PUT /api/nd/api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 60,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 67,
+  "bug": "#383",
+  "request": "DELETE /api/nd/api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 348,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 349,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 350,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 351,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 352,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 353,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 354,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 355,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 356,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 357,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 358,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 359,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 360,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 361,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 362,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 363,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 364,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 365,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 366,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 367,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 368,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 369,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 370,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 371,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 372,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 373,
+  "bug": "#383",
+  "request": "GET /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 374,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 375,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 376,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 377,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 378,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 379,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 380,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 381,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 382,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 383,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 384,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 385,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 386,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 387,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 388,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 389,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 390,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 391,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 392,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 393,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 394,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 395,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 396,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 397,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 398,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 399,
+  "bug": "#383",
+  "request": "POST /api/panel/fleet/resources/acme",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 400,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 401,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 402,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 403,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 404,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 405,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 406,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 407,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 408,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 409,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 410,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 411,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 412,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 413,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 414,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 415,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 416,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 417,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 418,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 419,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 420,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 421,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 422,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 423,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 424,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 425,
+  "bug": "#383",
+  "request": "PUT /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 426,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 427,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 428,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 429,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 430,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 431,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 432,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 433,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 434,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 435,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 436,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 437,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 438,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 439,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 440,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 441,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 442,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 443,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 444,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 445,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 446,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 447,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 448,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 449,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 450,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
+  "vector": 451,
+  "bug": "#383",
+  "request": "DELETE /api/panel/fleet/resources/acme/res-1",
+  "status": 403,
+  "type": "application/json; charset=utf-8",
+  "body": "{\"error\":\"Not a member of this organization\"}",
+  "calls": []
+ },
+ {
   "vector": 921,
   "bug": "FL4",
   "request": "GET /api/panel/fleet/resources/a..b",

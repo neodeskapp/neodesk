@@ -28961,6 +28961,56 @@
     "x-command": "neodesk fleet availability"
    }
   },
+  "/api/panel/fleet/organizations": {
+   "get": {
+    "operationId": "fleetOrganizations",
+    "summary": "List the organizations whose fleet resources you manage",
+    "description": "The organizations of the server API that the account may reach under Fleet, Resources: every one for an admin, super admin or global admin, the ones it is a member of for any other account (limited).",
+    "tags": [
+     "fleet"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "organizations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Organization"
+           }
+          },
+          "limited": {
+           "type": "boolean",
+           "description": "The list holds only the organizations the account is a member of"
+          }
+         },
+         "required": [
+          "success",
+          "organizations",
+          "limited"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk fleet organizations"
+   }
+  },
   "/api/panel/fleet/compliance": {
    "get": {
     "operationId": "fleetCompliance",
