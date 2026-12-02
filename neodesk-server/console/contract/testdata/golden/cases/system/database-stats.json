@@ -310,6 +310,10 @@
       },
       {
        "count": 0,
+       "name": "companion_update_devices"
+      },
+      {
+       "count": 0,
        "name": "custom_roles"
       },
       {
