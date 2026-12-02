@@ -129,6 +129,33 @@ func (pg *PostgresDB) UpdateSharedAddressBook(guid, name, note string) error {
 	return nil
 }
 
+// SetSharedAddressBookOwner gives a book another owner, who then is no
+// member of it any more. ErrSharedAddressBookNotFound when there is no
+// such book.
+func (pg *PostgresDB) SetSharedAddressBookOwner(guid string, ownerID int64) error {
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	tx, err := pg.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	tag, err := tx.Exec(ctx, `UPDATE shared_address_books SET owner_id = $1, updated_at = NOW() WHERE guid = $2`, ownerID, guid)
+	if err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrSharedAddressBookNotFound
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM shared_address_book_members WHERE guid = $1 AND user_id = $2`, guid, ownerID); err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	return nil
+}
+
 // SaveSharedAddressBookData replaces the data of a book whose revision is
 // still rev and counts the revision up. ErrSharedAddressBookChanged when
 // another write came first, ErrSharedAddressBookNotFound when the book is

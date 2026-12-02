@@ -21,6 +21,7 @@ const CONSOLE: Record<string, string> = {
 	'/(console)': '/',
 	'/(console)/account': '/account',
 	'/(console)/activity': '/activity',
+	'/(console)/address-books': '/address-books',
 	'/(console)/attestation': '/attestation',
 	'/(console)/authorize-device/[id]': '/authorize-device/no-such-request',
 	'/(console)/automation': '/automation',
