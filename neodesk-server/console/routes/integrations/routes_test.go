@@ -228,7 +228,7 @@ func TestTicketChangesAreQueued(t *testing.T) {
 		if r := a.Do("POST", "/api/tickets/"+id+"/comments", `{"body":"Looking at it","is_internal":true}`); r.Status != http.StatusCreated {
 			t.Fatalf("comment: %d %s", r.Status, r.Body)
 		}
-		if r := a.Do("PATCH", "/api/tickets/"+id, `{"assigned_to":"admin"}`); r.Status != http.StatusOK {
+		if r := a.Do("PATCH", "/api/tickets/"+id, `{"assigned_to":"e2e_admin"}`); r.Status != http.StatusOK {
 			t.Fatalf("assign: %d %s", r.Status, r.Body)
 		}
 		if r := a.Do("PATCH", "/api/tickets/"+id, `{"status":"closed"}`); r.Status != http.StatusOK {

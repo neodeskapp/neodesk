@@ -258,18 +258,6 @@ var _ = ticketFixes.Add("reopen", map[string]replay.Fix{
 		)},
 })
 
-// #396: a ticket is assigned to an account. Node stored any text; the
-// After adds an account of that name for the time of the resend, so the
-// steps after it see Node's ticket.
-var _ = ticketFixes.Add("#396", map[string]replay.Fix{
-	`admin POST /api/tickets {"title":"Ticket 29","assigned_to":"text"}`: {Status: 400, Answer: invalidAssignee, After: func(t *testing.T, w *replay.World, step replay.Step) {
-		t.Helper()
-		w.Exec("INSERT INTO users (username, password_hash, role) VALUES ('text', 'x', 'viewer')", nil)
-		replay.Resend(`{"title":"Ticket 29","assigned_to":"text"}`)(t, w, step)
-		w.Exec("DELETE FROM users WHERE username = 'text'", nil)
-	}},
-})
-
 // TK3: a change checks status and priority whenever they are there.
 var _ = ticketFixes.Add("TK3", map[string]replay.Fix{
 	`admin PATCH /api/tickets/2 {"status":""}`:     {Status: 400, Answer: invalidStatus, After: set("status", "", "")},
