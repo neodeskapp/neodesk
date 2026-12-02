@@ -149,7 +149,7 @@ func (s *Service) Answer(ctx context.Context, q Query) *Update {
 	var version, base string
 	switch q.Kind {
 	case KindGeneric:
-		signed, ok := s.opts.Releases.LatestSigned()
+		signed, ok := s.opts.Releases.Updates().LatestSigned()
 		if !ok {
 			return nil
 		}
@@ -301,8 +301,11 @@ func (s *Service) Run(ctx context.Context) {
 }
 
 // Look runs one look of the automatic import and, after an import, the
-// rebuild of the embedded profiles. It returns the tag it imported.
+// rebuild of the embedded profiles. It returns the tag it imported. A
+// server with a release key of its own also imports the official release
+// generic Companions update to (companionreleases.ImportOfficial).
 func (s *Service) Look(ctx context.Context) string {
+	s.lookOfficial(ctx)
 	imported, _, err := s.opts.Releases.ImportIfDue(ctx)
 	if err != nil {
 		if s.opts.Log != nil {
@@ -321,6 +324,25 @@ func (s *Service) Look(ctx context.Context) string {
 	}
 	s.Rebuild(ctx, imported.Tag)
 	return imported.Tag
+}
+
+// lookOfficial imports the newest official release on a server with a
+// release key of its own.
+func (s *Service) lookOfficial(ctx context.Context) {
+	imported, err := s.opts.Releases.ImportOfficial(ctx, true)
+	switch {
+	case err != nil:
+		if s.opts.Log != nil {
+			s.opts.Log.Warn("Official Companion release import failed:", err.Error())
+		}
+	case imported != nil:
+		if s.opts.Log != nil {
+			s.opts.Log.Info("Imported official NeoDesk Companion release " + imported.Tag + " for the updates of generic Companions")
+		}
+		if s.opts.Audit != nil {
+			s.opts.Audit(ctx, "generic_agent_release_imported", "Imported official NeoDesk Companion release "+imported.Tag+" automatically, for the updates of generic Companions")
+		}
+	}
 }
 
 // Rebuild queues the embedded profiles' builds at a release's tag (embedded
