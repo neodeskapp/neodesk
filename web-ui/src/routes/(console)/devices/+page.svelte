@@ -18,6 +18,11 @@
   (can_end, can_extend), so accounts with Manage devices that can't open
   Automation can stop or lengthen a window they started.
 
+  A list of more than 200 devices (LONG) draws only the rows on screen,
+  each one line high, with fixed column widths. Its Tags column is narrow:
+  the first tag and "+N" for the others, whose names the count's tooltip
+  lists.
+
   URL: ?open=<id> opens the panel and follows the open device (lib/devices/url.ts);
   ?search= fills the search; ?status=online|offline|banned|mesh_agent picks the status filter.
   Device fields (lib/devices/fields.ts) stay in the address as they change: ?fc= the field
@@ -61,6 +66,7 @@
 	import { yesNoWords } from '#lib/devicefields/words.ts';
 	import { link } from '#lib/nav.ts';
 	import { heldFor, heldText } from '#lib/maintenance/model.ts';
+	import { formatNumber } from '#lib/i18n/format.ts';
 	import * as act from '#lib/devices/actions.svelte.ts';
 	import { deviceChanges, deviceMenu, devicesChanged } from '#lib/devices/actions.svelte.ts';
 	import { preloadDialogs } from '#lib/devices/ask.svelte.ts';
@@ -77,6 +83,7 @@
 		searchText,
 		stateLabelKey,
 		stateTone,
+		tagSummary,
 		typeLabel,
 		type Filters,
 		type Scope,
@@ -901,7 +908,12 @@
 		title={s === 'no_signal' ? t('devices.no_signal_tooltip') : undefined}
 	/>{/snippet}
 
-{#snippet tagsCell(d: Device)}<span class="tags-cell"><TagSet tags={d.tags} /></span>{/snippet}
+{#snippet tagsCell(d: Device)}{#if long}{@const s = tagSummary(d.tags)}<span class="tags-cell tags-short"
+			>{#if s}<Tag label={s.first} />{#if s.more.length}<Tag
+						label="+{formatNumber(s.more.length)}"
+						title={s.more.join(', ')}
+					/>{/if}{:else}<Empty />{/if}</span
+		>{:else}<span class="tags-cell"><TagSet tags={d.tags} /></span>{/if}{/snippet}
 {#snippet siteCell(d: Device)}{#if d.site}{d.site.name}{:else}<Empty />{/if}{/snippet}
 
 {#snippet actionsCell(d: Device)}<MenuButton
@@ -1433,9 +1445,9 @@
 		.devices-table.is-long :global(th.col-id) {
 			width: 9.5rem;
 		}
-		/* The name keeps a share of the width; Tags takes what is left */
+		/* The name takes what is left; Tags is narrow, one tag and a count */
 		.devices-table.is-long :global(th.col-name) {
-			width: 24%;
+			width: auto;
 		}
 		.devices-table.is-long :global(th.col-type) {
 			width: 7rem;
@@ -1447,7 +1459,11 @@
 			width: 7rem;
 		}
 		.devices-table.is-long :global(th.col-tags) {
-			width: auto;
+			width: 8.5rem;
+		}
+		/* The count's tooltip may leave the cell; the first tag is cut with "…" */
+		.devices-table.is-long :global(td.col-tags) {
+			overflow: visible;
 		}
 		.devices-table.is-long :global(th.col-actions) {
 			width: 3.5rem;
@@ -1467,9 +1483,17 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.devices-table.is-long .tags-cell :global(.tag-set) {
-		flex-wrap: nowrap;
-		overflow: hidden;
+	.tags-short {
+		display: flex;
+		gap: var(--space-1);
+		align-items: center;
+	}
+	.tags-short > :global(.tag:first-child) {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+	.tags-short > :global(.tag + .tag) {
+		flex: none;
 	}
 
 	/* ── The table adapts to the width of the list, not the window ── */
@@ -1479,9 +1503,25 @@
 			display: none;
 		}
 	}
-	/* A long list has fixed column widths: below this width the fixed columns
-	   and the name leave Tags no room, so it goes before the name is squeezed */
-	@container devlist (max-width: 1200px) {
+	/* A long list has fixed column widths: below this width they leave the
+	   name too little room, so Type goes (its filter stays), ID and Platform
+	   narrow (cut with "…") and Tags keeps a column for one tag and its count */
+	@container devlist (min-width: 781px) and (max-width: 1200px) {
+		.devices-table.is-long :global(.col-type) {
+			display: none;
+		}
+		.devices-table.is-long :global(th.col-id) {
+			width: 8.5rem;
+		}
+		.devices-table.is-long :global(th.col-platform) {
+			width: 8.5rem;
+		}
+		.devices-table.is-long :global(th.col-tags) {
+			width: 7rem;
+		}
+	}
+	/* Narrower still, Tags goes before the name is squeezed */
+	@container devlist (max-width: 830px) {
 		.devices-table.is-long :global(.col-tags) {
 			display: none;
 		}

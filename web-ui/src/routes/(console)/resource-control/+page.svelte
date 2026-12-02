@@ -4,9 +4,6 @@
   and a device's rules in a sheet (a click anywhere on its row, or Edit
   rules).
 
-  The server can't store these rules yet (BUGS.md P5); the notice under the
-  heading says so, and every option stays.
-
   Who: server.config (the page route and every API call).
 -->
 <script lang="ts">
@@ -20,7 +17,6 @@
 	import Button from '#lib/ui/Button.svelte';
 	import CountLine from '#lib/ui/CountLine.svelte';
 	import Facts from '#lib/ui/Facts.svelte';
-	import Notice from '#lib/ui/Notice.svelte';
 	import Platform from '#lib/ui/Platform.svelte';
 	import ReadOnlyHint from '#lib/ui/ReadOnlyHint.svelte';
 	import SearchField from '#lib/ui/SearchField.svelte';
@@ -162,8 +158,6 @@
 		</div>
 		<ReadOnlyHint writes={['server.config']} />
 
-		<Notice tone="warning" class="rc-gap" message={t('resource_control.unavailable_note')} />
-
 		<div class="page-cols">
 			<section class="page-main section" aria-labelledby="rc-list-title">
 				<h2 id="rc-list-title" class="sr-only">{t('resource_control.devices_title')}</h2>
@@ -249,9 +243,6 @@
 	}
 	.by-category {
 		margin: var(--space-2) 0 0;
-	}
-	.rc-page :global(.rc-gap) {
-		max-width: var(--measure);
 	}
 	.rc-page :global(.cell-sub) {
 		display: block;

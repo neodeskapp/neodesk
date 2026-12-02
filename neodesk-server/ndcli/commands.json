@@ -1421,6 +1421,19 @@
    "route": "GET /api/panel/billing/clock/detect-timezone"
   },
   {
+   "name": "branding background-delete",
+   "summary": "Delete an uploaded background picture that no setting or saved profile uses.",
+   "route": "DELETE /api/settings/branding/backgrounds/{name}",
+   "args": [
+    {
+     "name": "name",
+     "help": "The file name (see branding backgrounds)"
+    }
+   ],
+   "permission": "branding.edit",
+   "destructive": true
+  },
+  {
    "name": "branding backgrounds",
    "summary": "List the background pictures.",
    "route": "GET /api/settings/branding/backgrounds"
@@ -3890,6 +3903,12 @@
    "name": "fleet availability",
    "summary": "Show whether the fleet tools are on.",
    "route": "GET /api/panel/fleet/availability",
+   "permission": "org.manage_devices"
+  },
+  {
+   "name": "fleet organizations",
+   "summary": "List the organizations whose fleet resources you manage.",
+   "route": "GET /api/panel/fleet/organizations",
    "permission": "org.manage_devices"
   },
   {
@@ -12351,6 +12370,10 @@
   },
   {
    "route": "GET /api/nd/api/panel/fleet/availability",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "GET /api/nd/api/panel/fleet/organizations",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {

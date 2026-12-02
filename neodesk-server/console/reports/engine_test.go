@@ -959,3 +959,38 @@ func TestAlertReportMarksAlertsNotSent(t *testing.T) {
 		}
 	})
 }
+
+// TestAlertReportLeavesOutSecurityDigests: the security alerts' digests
+// are neither in the report's rules nor in its history, totals and alerts
+// per rule, so every rule the report counts alerts for is one it lists
+// (#468).
+func TestAlertReportLeavesOutSecurityDigests(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		ctx := context.Background()
+		for _, q := range []string{
+			"INSERT INTO alert_rules (id, name, condition_type) VALUES (1, 'Offline', 'offline_duration'), (2, 'New devices', 'security_new_device'), (3, 'Failed sign-ins', 'security_failed_signin')",
+			`INSERT INTO alert_history (id, rule_id, device_id, message, triggered_at) VALUES
+				(1, 1, 'D1', 'offline', '2026-11-01 10:00:00'), (2, 2, NULL, 'digest', '2026-11-01 11:00:00'),
+				(3, 3, NULL, 'digest', '2026-11-01 12:00:00')`,
+		} {
+			if _, err := db.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		now := time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
+		e := New(Options{DB: db, Now: func() time.Time { return now }, Location: time.UTC})
+		report, err := e.Generate(ctx, jsbind.String("alerts"), Filters{From: jsbind.Undefined, To: jsbind.Undefined})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, _ := report.MarshalJSON()
+		for _, want := range []string{`"total_rules":1,`, `"total_alerts":1,`, `"alerts_per_rule":{"1":1}`} {
+			if !strings.Contains(string(got), want) {
+				t.Errorf("the report lacks %s:\n%s", want, got)
+			}
+		}
+		if strings.Contains(string(got), "digest") {
+			t.Errorf("the report holds a security digest:\n%s", got)
+		}
+	})
+}
