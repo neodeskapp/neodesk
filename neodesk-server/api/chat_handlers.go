@@ -263,7 +263,7 @@ func (s *Server) chatPeerOnline(p *db.Peer) bool {
 	if s.peers != nil && s.peers.IsOnline(p.ID, config.RegTimeout) {
 		return true
 	}
-	if !p.LastOnline.IsZero() && time.Since(p.LastOnline) <= config.RegTimeout {
+	if heartbeatSaysOnline(p) {
 		return true
 	}
 	ctx := context.Background()
