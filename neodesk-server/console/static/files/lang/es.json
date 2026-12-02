@@ -8455,8 +8455,6 @@
     "legend_not": "incumplen una regla",
     "legend_none": "no tienen reglas",
     "by_category": "Por tipo de regla",
-    "unavailable_note": "Esta versión del servidor todavía no puede guardar reglas de USB y unidades. Puedes revisar las opciones, pero guardarlas falla hasta que una actualización del servidor lo añada.",
-    "save_unavailable": "No se pudo guardar: esta versión del servidor todavía no puede guardar estas reglas.",
     "device_facts_title": "Este dispositivo",
     "fact_id": "ID del dispositivo",
     "tabs_save_hint": "Cada tipo de regla tiene su propio botón Guardar y se guarda por separado.",
@@ -8472,7 +8470,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Reglas predeterminadas",
+    "default_note": "Cada dispositivo sigue estas reglas en cada tipo de regla para el que no tiene una propia. Los dispositivos las reciben la próxima vez que su agente obtiene sus reglas.",
+    "default_loading": "Cargando las reglas predeterminadas…",
+    "default_load_failed": "No se pudieron cargar las reglas predeterminadas: {error}",
+    "default_none": "No hay reglas predeterminadas guardadas. Los campos muestran los valores que lo permiten todo.",
+    "default_discard_message": "Se perderán los cambios no guardados en las reglas predeterminadas.",
+    "from_default": "De las reglas predeterminadas. Guardar un cambio aquí da a este dispositivo su propia regla de este tipo."
   },
   "sdk_studio": {
     "title": "Panel",

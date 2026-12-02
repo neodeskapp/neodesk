@@ -1,8 +1,9 @@
 <!--
   USB and drive access (/resource-control). The device list with a search,
   "Rules followed" beside it (a share bar and the numbers per kind of rule),
-  and a device's rules in a sheet (a click anywhere on its row, or Edit
-  rules).
+  a device's rules in a sheet (a click anywhere on its row, or Edit
+  rules), and the server's default rules in the same sheet (Default
+  rules), which every device follows for a kind it has no rule of its own.
 
   Who: server.config (the page route and every API call).
 -->
@@ -38,6 +39,7 @@
 	let complianceState = $state<'loading' | 'ready' | 'error'>('loading');
 	let query = $state('');
 	let open = $state.raw<RcDevice | null>(null);
+	let defaultOpen = $state(false);
 
 	async function loadDevices() {
 		try {
@@ -154,6 +156,9 @@
 	<div class="page page-wide rc-page">
 		<div class="page-head">
 			<h1>{t('nav.resource_control')}</h1>
+			<div class="page-actions">
+				<Button onclick={() => (defaultOpen = true)}>{t('resource_control.default_rules')}</Button>
+			</div>
 			<p class="page-description">{t('resource_control.page_description')}</p>
 		</div>
 		<ReadOnlyHint writes={['server.config']} />
@@ -225,6 +230,8 @@
 
 {#if open}
 	<RulesSheet device={open} onclose={() => (open = null)} />
+{:else if defaultOpen}
+	<RulesSheet device={null} onclose={() => (defaultOpen = false)} />
 {/if}
 
 <style>

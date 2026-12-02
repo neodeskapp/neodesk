@@ -8455,8 +8455,6 @@
     "legend_not": "violano una regola",
     "legend_none": "non hanno regole",
     "by_category": "Per tipo di regola",
-    "unavailable_note": "Questa versione del server non può ancora salvare le regole per USB e unità. Puoi consultare le opzioni, ma il salvataggio non riesce finché un aggiornamento del server non lo aggiunge.",
-    "save_unavailable": "Impossibile salvare: questa versione del server non può ancora salvare queste regole.",
     "device_facts_title": "Questo dispositivo",
     "fact_id": "ID dispositivo",
     "tabs_save_hint": "Ogni tipo di regola ha il suo pulsante Salva e viene salvato a parte.",
@@ -8472,7 +8470,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Regole predefinite",
+    "default_note": "Ogni dispositivo segue queste regole per ogni tipo di regola di cui non ne ha una propria. I dispositivi le ricevono la prossima volta che il loro agente scarica le regole.",
+    "default_loading": "Caricamento delle regole predefinite…",
+    "default_load_failed": "Impossibile caricare le regole predefinite: {error}",
+    "default_none": "Non ci sono regole predefinite salvate. I campi mostrano i valori che consentono tutto.",
+    "default_discard_message": "Le modifiche non salvate alle regole predefinite andranno perse.",
+    "from_default": "Dalle regole predefinite. Salvare una modifica qui dà a questo dispositivo una propria regola di questo tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",
