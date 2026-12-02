@@ -32,6 +32,7 @@ var resourceKinds = []string{"usb", "optical", "monitors", "disks", "quotas"}
 func (s *Server) resourceControlRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/devices/{id}/resources", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleGetDeviceResources)))
 	mux.HandleFunc("POST /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleSetDeviceResource)))
+	mux.HandleFunc("DELETE /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeleteDeviceResource)))
 	mux.HandleFunc("GET /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleGetDefaultResources))
 	mux.HandleFunc("PUT /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleSetDefaultResources))
 	mux.HandleFunc("GET /api/org/default/resource-policy/compliance", s.requirePermission(auth.PermServerConfig, s.handleResourceCompliance))
@@ -378,6 +379,36 @@ func (s *Server) handleSetDeviceResource(w http.ResponseWriter, r *http.Request)
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "device_id": p.ID, "kind": kind, "rule": json.RawMessage(settings)})
+}
+
+// handleDeleteDeviceResource answers DELETE
+// /api/devices/{id}/resources/{kind}: the device's own rule of that kind
+// goes, so the device follows the default's again. Answers the rules the
+// device follows afterwards, as the GET does; a device without its own
+// rule of the kind is answered the same, with nothing written to the
+// audit log.
+func (s *Server) handleDeleteDeviceResource(w http.ResponseWriter, r *http.Request) {
+	kind := r.PathValue("kind")
+	if !slices.Contains(resourceKinds, kind) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Unknown kind of rule"})
+		return
+	}
+	p := s.resourceDevice(w, r)
+	if p == nil {
+		return
+	}
+	removed, err := s.db.DeleteResourcePolicy(db.ResourceScopeDevice, p.ID, kind)
+	if err != nil {
+		writeInternalError(w, err, "remove resource rule")
+		return
+	}
+	if removed && s.auditLog != nil {
+		s.auditLog.Log(audit.ActionPeerUpdated, s.eventActor(r), p.ID, map[string]string{
+			"action": "resource_policy_removed",
+			"kind":   kind,
+		})
+	}
+	s.handleGetDeviceResources(w, r)
 }
 
 // handleGetDefaultResources answers GET /api/org/default/resource-policy:

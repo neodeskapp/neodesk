@@ -922,10 +922,12 @@ type Database interface {
 	// Resource control (resource_policies): the rules of a device
 	// (ResourceScopeDevice and its ID) or of the default
 	// (ResourceScopeDefault and ""), one per kind; every rule; one rule
-	// saved; and all of one scope replaced by list in one transaction
+	// saved; one kind removed; and all of one scope replaced by list in
+	// one transaction
 	ResourcePolicies(scope, scopeID string) ([]*ResourcePolicy, error)
 	ListResourcePolicies() ([]*ResourcePolicy, error)
 	SaveResourcePolicy(p *ResourcePolicy) error
+	DeleteResourcePolicy(scope, scopeID, kind string) (bool, error)
 	ReplaceResourcePolicies(scope, scopeID string, list []*ResourcePolicy) error
 	// MarkConnectionSessionKind sets kind and the account on the
 	// connection session of the relay uuid; with no row for it yet, it

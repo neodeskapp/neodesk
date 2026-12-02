@@ -8866,7 +8866,9 @@
     "default_load_failed": "Impossible de charger les règles par défaut : {error}",
     "default_none": "Aucune règle par défaut n'est enregistrée. Les champs affichent les valeurs qui autorisent tout.",
     "default_discard_message": "Les modifications non enregistrées des règles par défaut seront perdues.",
-    "from_default": "Issu des règles par défaut. Enregistrer une modification ici donne à cet appareil sa propre règle de ce type."
+    "from_default": "Issu des règles par défaut. Enregistrer une modification ici donne à cet appareil sa propre règle de ce type.",
+    "use_default": "Utiliser les règles par défaut",
+    "own_rule": "Cet appareil a sa propre règle de ce type."
   },
   "sdk_studio": {
     "title": "SDK Studio",
