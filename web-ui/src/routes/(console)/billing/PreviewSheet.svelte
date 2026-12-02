@@ -74,10 +74,12 @@
 </script>
 
 {#snippet overage()}
-	<span class="line">{formatMinutes(data?.overage_minutes)}</span>
-	{#each totals as total (total.currency)}
-		<span class="line">{formatMoney(total.amount_minor, total.currency)}</span>
-	{/each}
+	<div class="lines">
+		<span>{formatMinutes(data?.overage_minutes)}</span>
+		{#each totals as total (total.currency)}
+			<span>{formatMoney(total.amount_minor, total.currency)}</span>
+		{/each}
+	</div>
 {/snippet}
 
 <Sheet
@@ -139,8 +141,11 @@
 		align-items: center;
 		gap: var(--space-2);
 	}
-	.line {
-		display: block;
+	/* The overage: its time, then each currency's amount on a line of its own */
+	.lines {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
 	}
 	.hint {
 		margin: var(--space-4) 0 0;
