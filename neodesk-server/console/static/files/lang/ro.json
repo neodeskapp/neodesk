@@ -7384,6 +7384,8 @@
     "add_operator": "Adaugă un cont",
     "applied_by_both": "NeoDesk Desktop și NeoDesk Companion aplică {settings}, NeoDesk Desktop doar când este înregistrată și consola folosește HTTPS.",
     "applied_by_desktop": "Doar NeoDesk Desktop aplică {settings}, și doar când este înregistrată și consola folosește HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop și NeoDesk Companion aplică {settings}.",
+    "applied_by_desktop_plain": "Doar NeoDesk Desktop aplică {settings}.",
     "applied_by_companion": "Doar NeoDesk Companion aplică {settings}.",
     "applied_by_none_rest": "Celelalte setări de aici nu sunt aplicate încă de nicio aplicație.",
     "allow_shell": "Shell pe dispozitive fără desktop",

@@ -7384,6 +7384,8 @@
     "add_operator": "Legg til en konto",
     "applied_by_both": "NeoDesk Desktop og NeoDesk Companion bruker {settings}, NeoDesk Desktop bare når den er registrert og konsollen kjører på HTTPS.",
     "applied_by_desktop": "Bare NeoDesk Desktop bruker {settings}, og bare når den er registrert og konsollen kjører på HTTPS.",
+    "applied_by_both_plain": "NeoDesk Desktop og NeoDesk Companion bruker {settings}.",
+    "applied_by_desktop_plain": "Bare NeoDesk Desktop bruker {settings}.",
     "applied_by_companion": "Bare NeoDesk Companion bruker {settings}.",
     "applied_by_none_rest": "De andre innstillingene her brukes ikke av noen app ennå.",
     "allow_shell": "Skall på enheter uten skrivebord",

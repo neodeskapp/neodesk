@@ -7397,6 +7397,8 @@
     "add_operator": "إضافة حساب",
     "applied_by_both": "يطبّق NeoDesk Desktop وNeoDesk Companion {settings}، وNeoDesk Desktop فقط عندما يكون مسجَّلًا وتعمل وحدة التحكم عبر HTTPS.",
     "applied_by_desktop": "NeoDesk Desktop وحده يطبّق {settings}، وفقط عندما يكون مسجَّلًا وتعمل وحدة التحكم عبر HTTPS.",
+    "applied_by_both_plain": "يطبّق NeoDesk Desktop وNeoDesk Companion {settings}.",
+    "applied_by_desktop_plain": "NeoDesk Desktop وحده يطبّق {settings}.",
     "applied_by_companion": "NeoDesk Companion وحده يطبّق {settings}.",
     "applied_by_none_rest": "لا يطبّق أي تطبيق الإعدادات الأخرى هنا بعد.",
     "allow_shell": "واجهة الأوامر على الأجهزة بلا سطح مكتب",
