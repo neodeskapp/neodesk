@@ -235,20 +235,18 @@ jobs:
               gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
             done
             gh release delete dev --cleanup-tag --yes || true
-            gh release create dev "${files[@]}" --draft --prerelease --target "${GITHUB_SHA}" \
-              --title "NeoDesk ${VERSION} (development build ${GITHUB_SHA::7})" \
-              --notes "Development build of ${GITHUB_SHA}. The development update channel installs it."
-            # The release list can lag behind a new draft for a while.
-            for wait in 0 5 10 20 30 45 60; do
-              sleep "${wait}"
-              ids=$(dev_drafts "and .target_commitish == \"${GITHUB_SHA}\"")
-              [ "$(echo "${ids}" | wc -w)" = 1 ] && break
+            # The new draft is published by the id it was made with: the
+            # release list can leave a fresh draft out for minutes.
+            id=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name=dev -f target_commitish="${GITHUB_SHA}" -F draft=true -F prerelease=true \
+              -f name="NeoDesk ${VERSION} (development build ${GITHUB_SHA::7})" \
+              -f body="Development build of ${GITHUB_SHA}. The development update channel installs it." \
+              --jq .id)
+            for f in "${files[@]}"; do
+              gh api -X POST "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${id}/assets?name=$(basename "${f}")" \
+                -H "Content-Type: application/octet-stream" --input "${f}" >/dev/null
             done
-            if [ "$(echo "${ids}" | wc -w)" != 1 ]; then
-              echo "::error::expected one draft of dev at ${GITHUB_SHA}, found: ${ids:-none}"
-              exit 1
-            fi
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${ids}" -F draft=false -F prerelease=true >/dev/null
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${id}" -F draft=false -F prerelease=true >/dev/null
           elif gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${files[@]}" --clobber
           elif [ "${PRERELEASE}" = true ]; then
