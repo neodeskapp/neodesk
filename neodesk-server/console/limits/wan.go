@@ -134,8 +134,11 @@ const (
 )
 
 // wanDeviceBodyPaths are the paths whose JSON body names the device (id,
-// else uuid).
-var wanDeviceBodyPaths = map[string]bool{"/api/heartbeat": true, "/api/sysinfo": true, "/api/sysinfo_ver": true}
+// else uuid): the heartbeat, sysinfo and the apps' audit posts.
+var wanDeviceBodyPaths = map[string]bool{
+	"/api/heartbeat": true, "/api/sysinfo": true, "/api/sysinfo_ver": true,
+	"/api/audit/conn": true, "/api/audit/file": true, "/api/audit/alarm": true,
+}
 
 // wanAddressOnlyPaths are the sign-in and enrollment paths: they count per
 // address, also with a bearer token.
@@ -219,8 +222,9 @@ type wanMessage struct {
 //  5. Limiters per minute: 60 per device for a request that names one
 //     (wanDeviceKey) with a ceiling of 6000 per address over all devices,
 //     else 60 per address; per address 180 for the sign-in poll (GET
-//     /api/oidc/auth-query), 20 for POST under /api/audit/, 5 for
-//     /api/login and /api/logout.
+//     /api/oidc/auth-query), 5 for /api/login and /api/logout; 20 for
+//     POST under /api/audit/, per device where the post names one, else
+//     per address.
 //  6. POST needs the media type application/json (any letter case) in
 //     its Content-Type, or it gets 415.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
@@ -269,7 +273,13 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
 	signInPoll := New(Config{Name: "wanSignInPollLimiter", WindowMs: minute, Max: 180, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return !isSignInPoll(r) }})
-	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Key: key, Now: opts.Now,
+	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Now: opts.Now,
+		Key: func(r *http.Request) string {
+			if named := device(r); named != "" {
+				return named + "|" + key(r)
+			}
+			return key(r)
+		},
 		Skip: func(r *http.Request, _ string) bool {
 			return !strings.HasPrefix(httpx.RawPath(r), "/api/audit/") || r.Method != http.MethodPost
 		}})

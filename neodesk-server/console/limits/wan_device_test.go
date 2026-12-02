@@ -111,3 +111,39 @@ func TestClientAPIAddressCeiling(t *testing.T) {
 		t.Errorf("another address: %d", rec.Code)
 	}
 }
+
+// The apps' audit posts name their device too: each computer behind one
+// address gets its own 20 a minute, and one with a full budget doesn't
+// keep the others' sessions out of the audit log.
+func TestClientAPICountsAuditPostsPerDevice(t *testing.T) {
+	c := &clock{}
+	h := wanHandler(WANOptions{Now: c.now}, func(http.ResponseWriter, *http.Request) {})
+	const office = "203.0.113.12"
+	audit := func(path, id string) func() *http.Request {
+		return func() *http.Request {
+			return deviceRequest("POST", path, office, `{"id":"`+id+`","uuid":"dXVpZA==","conn_id":1}`, "")
+		}
+	}
+	// One computer gets 20 a minute over the three audit paths
+	for i, path := range []string{"/api/audit/conn", "/api/audit/file", "/api/audit/alarm", "/api/audit/conn"} {
+		s := statuses(h, 5, audit(path, "123456780"))
+		if count(s, 200) != 5 {
+			t.Fatalf("post %d to %s: %v", i, path, s)
+		}
+	}
+	rec := hit(h, audit("/api/audit/file", "123456780")())
+	if rec.Code != 429 || rec.Body.String() != `{"error":"Audit rate limit exceeded"}` {
+		t.Errorf("21st post: %d %s", rec.Code, rec.Body.String())
+	}
+	// Five more computers of the same office each still get their 20
+	for i := 1; i <= 5; i++ {
+		if s := statuses(h, 20, audit("/api/audit/conn", fmt.Sprint("12345678", i))); count(s, 200) != 20 {
+			t.Errorf("computer %d: %v", i, s)
+		}
+	}
+	// A post without a device ID counts per address
+	noID := func() *http.Request { return deviceRequest("POST", "/api/audit/conn", "198.51.100.12", `{"conn_id":1}`, "") }
+	if s := statuses(h, 21, noID); indexOf(s, 429) != 20 {
+		t.Errorf("no device: first 429 at %d, want 20", indexOf(s, 429))
+	}
+}

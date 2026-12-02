@@ -121,10 +121,12 @@ counts against `API` and `Login`, and the client sees the headers of
 ## The client API port: `WANStack`
 
 All count in windows of 60 s. `wanDeviceLimiter` counts per device and
-address, the others per address (`unknown` without one).
+address, `wanAuditLimiter` too for a post that names a device, the others
+per address (`unknown` without one).
 
-A request names a device when its path is `/api/heartbeat`, `/api/sysinfo`
-or `/api/sysinfo_ver` and its JSON body has a device ID (`id`, else
+A request names a device when its path is `/api/heartbeat`, `/api/sysinfo`,
+`/api/sysinfo_ver` or `/api/audit/conn`, `/api/audit/file`,
+`/api/audit/alarm` and its JSON body has a device ID (`id`, else
 `uuid`), or when it carries a bearer token (`Authorization: Bearer ...`).
 Sign-in and enrollment paths (`/api/login`, `/api/logout`,
 `/api/login-options`, `/api/oidc/*`, `/api/auth/oidc/callback`,
@@ -137,10 +139,10 @@ Sign-in and enrollment paths (`/api/login`, `/api/logout`,
 | `wanAddressCeiling` | 6000 | every request that names a device, all devices of the address together | `{"error":"Too many requests"}` |
 | `wanDeviceLimiter` | 60 | every request that names a device, per device and address | `{"error":"Too many requests"}` |
 | `wanSignInPollLimiter` | 180 | `GET /api/oidc/auth-query`, which the desktop app asks every second during a browser sign-in | `{"error":"Too many requests"}` |
-| `wanAuditLimiter` | 20 | POST below `/api/audit/` | `{"error":"Audit rate limit exceeded"}` |
+| `wanAuditLimiter` | 20 | POST below `/api/audit/`, per device and address when it names a device | `{"error":"Audit rate limit exceeded"}` |
 | `wanLoginLimiter` | 5 | `/api/login`, `/api/logout` | `{"error":"Too many requests, please try again later"}` |
 
 They run in this order, after the path list (a 404 or 405 is not counted)
-and before the JSON rule and the body limit. The body of a heartbeat or
-sysinfo call is read before them, to find the device; a body that is too
+and before the JSON rule and the body limit. The body of a heartbeat,
+sysinfo call or audit post is read before them, to find the device; a body that is too
 large or broken names no device and is answered after them as before.
