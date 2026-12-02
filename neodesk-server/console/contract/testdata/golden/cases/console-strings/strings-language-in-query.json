@@ -452,6 +452,7 @@
       "action_api_token_write": "Änderung über ein API-Token",
       "action_apikey_created": "API-Schlüssel erstellt",
       "action_apikey_revoked": "API-Schlüssel widerrufen",
+      "action_audit_log_exported": "Audit-Protokoll exportiert",
       "action_audit_retention_changed": "Aufbewahrung des Audit-Protokolls geändert",
       "action_audit_verified": "Audit-Protokoll geprüft",
       "action_auth_login": "Angemeldet",
