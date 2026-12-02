@@ -44,6 +44,7 @@
 	import Time from '#lib/ui/Time.svelte';
 	import ValueField from '#lib/ui/ValueField.svelte';
 	import Version from '#lib/ui/Version.svelte';
+	import CompanionRollout from './CompanionRollout.svelte';
 
 	const GITHUB_RELEASES = 'https://github.com/neodeskapp/neodesk-client/releases';
 	const allowed = isAdminRole(session.user?.role);
@@ -329,6 +330,10 @@
 							{/if}
 						{/if}
 					</section>
+				{/if}
+
+				{#if canImport}
+					<CompanionRollout />
 				{/if}
 
 				<section class="section" aria-labelledby="companion-steps-title">

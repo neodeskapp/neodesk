@@ -47,7 +47,9 @@ const STRINGS = {
 		version_unknown: 'unknown',
 		versions_empty: 'No Companion has checked in yet.',
 		sync_import: 'Import latest release',
-		sync_imported: 'Imported {{tag}}.'
+		sync_imported: 'Imported {{tag}}.',
+		rollout_title: 'Companion update groups',
+		rollout_pilot: 'Pilot'
 	}
 };
 
@@ -106,6 +108,12 @@ beforeEach(() => {
 		if (url.pathname === '/api/companion-releases/sync')
 			return json(201, { success: true, tag: 'companion-v0.0.16' });
 		if (url.pathname === '/api/companion-releases') return json(200, { success: true, releases: [] });
+		if (url.pathname === '/api/companion-releases/rollout')
+			return json(200, {
+				groups: [{ name: 'pilot', tag: '', version: '', rollback_from: '', rollback_tags: [], results: {} }],
+				devices: [],
+				releases: []
+			});
 		return json(200, { success: true });
 	});
 });
@@ -121,6 +129,17 @@ const fact = (label: string) => {
 	return (dt?.nextElementSibling?.textContent ?? '').replace(/\s+/g, ' ').trim();
 };
 const puts = () => calls.filter((c) => c.method === 'PUT').map((c) => c.body);
+
+test('opening Companion update groups fetches the group results on the first toggle', async () => {
+	render(Page);
+	const details = screen.getByText('Companion update groups').closest('details')!;
+	const requested = () => calls.some((c) => c.path === '/api/companion-releases/rollout');
+	expect(requested()).toBe(false);
+	details.open = true;
+	details.dispatchEvent(new Event('toggle'));
+	expect(requested()).toBe(true);
+	expect(await screen.findByRole('rowheader', { name: 'Pilot' })).toBeVisible();
+});
 
 describe('Automatic updates on the NeoDesk Companion tab', () => {
 	test('a running import shows its interval, last check, last import and the offered release', async () => {
