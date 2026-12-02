@@ -6,10 +6,10 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/contract"
 )
 
-// Resource control. The API server has no resource policies: a call that
-// gets there comes back as 404 {"error":"not found"}, and the compliance
-// summary falls back to zeros. The device list comes from the API
-// server's devices.
+// Resource control. The API server keeps the rules (#384): a device's
+// rules are read and saved per kind, the default is read and replaced as
+// a whole, and the compliance summary counts the devices with rules. The
+// device list comes from the API server's devices.
 func init() {
 	const device = "/api/panel/resource-control/policies/900100001"
 	usb := map[string]any{"mode": "allowlist", "allowed": []map[string]string{{"vendor": "046d", "product": "c52b"}}}

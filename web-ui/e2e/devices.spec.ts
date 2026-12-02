@@ -338,4 +338,44 @@ test.describe('a long device list', () => {
 			await page.getByRole('columnheader', { name: 'Hostname' }).getByRole('button').click({ trial: true });
 		}
 	});
+
+	test('shows the first tag and a count in a narrow Tags column at laptop widths', async ({ page }) => {
+		await page.route(/\/api\/devices(\?|$)/, async (route) => {
+			const response = await route.fetch();
+			const body = await response.json();
+			const devices = (body.data?.devices ?? []) as Record<string, unknown>[];
+			const many = Array.from({ length: 300 }, (_, i) => {
+				const d = devices[i % devices.length]!;
+				return {
+					...d,
+					id: String(900200000 + i),
+					hostname: `long-list-host-${i}`,
+					display_name: '',
+					tags: ['office', 'finance', 'windows']
+				};
+			});
+			await route.fulfill({ response, json: { ...body, data: { ...body.data, devices: many } } });
+		});
+		for (const width of [1366, 1440, 1600, 1920]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`${UI}/devices`);
+			const row = page.locator('.devices-table tbody tr[data-key]').first();
+			await expect(row.locator('.device-name')).toBeVisible();
+			await expect(page.locator('.devices-table thead th.col-tags'), `Tags at ${width} px`).toBeVisible();
+			const name = await page.locator('.devices-table thead th.col-name').boundingBox();
+			expect(name?.width ?? 0, `name column at ${width} px`).toBeGreaterThanOrEqual(150);
+			const cell = row.locator('td.col-tags');
+			await expect(cell.locator('.tag-text')).toHaveText(['office', '+2']);
+			// The count names the other tags; its tooltip isn't cut off by the cell
+			await cell.locator('.tag', { hasText: '+2' }).hover();
+			const tip = cell.getByRole('tooltip');
+			await expect(tip).toHaveText('finance, windows');
+			const box = (await tip.boundingBox())!;
+			const hit = await page.evaluate(
+				([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role=tooltip]') !== null,
+				[box.x + box.width / 2, box.y + box.height - 2]
+			);
+			expect(hit, `tooltip shows whole at ${width} px`).toBe(true);
+		}
+	});
 });

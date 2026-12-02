@@ -90,3 +90,41 @@ func TestRenameWithAddressBooksKeyedByID(t *testing.T) {
 		}
 	})
 }
+
+// Fleet tasks and workflows run within the device scope of the account
+// that made or last changed them, found by its name: a rename takes them
+// along, so they neither stop nor pass to a new account of the old name
+// (#382).
+func TestRenameMovesFleetAccounts(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		db = storetest.Prepare(t, db, storetest.GoServerFirst)
+		ctx := context.Background()
+		exec := func(query string, args ...any) {
+			t.Helper()
+			if _, err := db.Exec(ctx, query, args...); err != nil {
+				t.Fatalf("%s: %v", query, err)
+			}
+		}
+		id, err := db.Insert(ctx, `INSERT INTO users (username, password_hash, role) VALUES ('old_name', 'x', 'operator')`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exec(`INSERT INTO fleet_tasks (name, created_by, updated_by) VALUES ('made', 'old_name', ''), ('changed', 'someone', 'old_name')`)
+		exec(`INSERT INTO fleet_workflows (name, created_by, updated_by) VALUES ('made', 'old_name', ''), ('changed', 'someone', 'old_name')`)
+
+		if outcome, err := renameAccount(ctx, db, id, "new_name"); err != nil || outcome != renamed {
+			t.Fatalf("renameAccount = %v, %v", outcome, err)
+		}
+		for _, table := range []string{"fleet_tasks", "fleet_workflows"} {
+			for name, want := range map[string]string{"made": "new_name|", "changed": "someone|new_name"} {
+				var by, updated string
+				if err := db.QueryRow(ctx, `SELECT created_by, updated_by FROM `+table+` WHERE name = ?`, name).Scan(&by, &updated); err != nil {
+					t.Fatal(err)
+				}
+				if got := by + "|" + updated; got != want {
+					t.Errorf("%s %q: created_by|updated_by = %q, want %q", table, name, got, want)
+				}
+			}
+		}
+	})
+}

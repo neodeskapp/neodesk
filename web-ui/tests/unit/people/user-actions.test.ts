@@ -79,7 +79,7 @@ describe('the actions on an account', () => {
 	test('your own account: no disable, delete, Sign in as, message or security rules', () => {
 		expect(
 			shape(userActionGroups(account({ id: 1, role: 'super_admin' }), ADMIN, { ...FACTS, teamChat: true }))
-		).toEqual(['account: edit copy_link', 'access: orgs access', 'security: reset_password sessions']);
+		).toEqual(['account: edit copy_link', 'access: orgs access', 'security: sessions']);
 	});
 
 	test('an account above your own: nothing that changes it', () => {

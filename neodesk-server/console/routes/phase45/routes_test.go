@@ -110,7 +110,9 @@ func TestActivateKeepsToTheDeviceScope(t *testing.T) {
 			t.Fatalf("assign: %d %s", res.Status, res.Body)
 		}
 		api.Calls()
-		activate := func(body string) routetest.Answer { return operator.Do("POST", "/api/companion-pairing/activate", body) }
+		activate := func(body string) routetest.Answer {
+			return operator.Do("POST", "/api/companion-pairing/activate", body)
+		}
 		noDevice := `{"success":false,"error":"You don't have access to this device."}`
 		noFolder := `{"success":false,"error":"You don't have permission to do this. Ask an administrator."}`
 

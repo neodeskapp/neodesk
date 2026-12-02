@@ -177,6 +177,10 @@ type wfPlan struct {
 	// hold is the organization a run without a request is held to: the
 	// workflow's own, so its schedule reaches no other one's devices
 	hold string
+	// allowed are the devices in the device scope of the account the run
+	// is for (nil for all), outside why the others are left out
+	allowed func(string) bool
+	outside string
 }
 
 func (p *wfPlan) say(depth int, format string, args ...any) {
@@ -242,14 +246,18 @@ func (p *wfPlan) planGraph(name string, g *wfGraph, onlyTrigger string, depth in
 		case "trigger_event":
 			p.say(depth, "%s: events are not watched yet; a run starts this branch now", stepName(n))
 		}
-		p.say(depth, "%s: %s", stepName(n), countDevices(resolved.Devices))
+		devices, outside := splitByScope(resolved.Devices, p.allowed)
+		p.say(depth, "%s: %s", stepName(n), countDevices(devices))
 		if len(resolved.Skipped) > 0 {
 			p.say(depth+1, "Left out, NeoDesk Companion takes no fleet tasks: %s", strings.Join(resolved.Skipped, ", "))
+		}
+		if len(outside) > 0 {
+			p.say(depth+1, "Left out, %s: %s", p.outside, strings.Join(outside, ", "))
 		}
 		if p.orgID == "" {
 			p.orgID = resolved.singleOrg()
 		}
-		p.walk(name, g, n, resolved.Devices, 0, depth+1, map[string]bool{n.ID: true})
+		p.walk(name, g, n, devices, 0, depth+1, map[string]bool{n.ID: true})
 	}
 	if triggers == 0 && onlyTrigger == "" {
 		p.problem(depth, "%s has no trigger to start from", name)
@@ -607,10 +615,19 @@ func (p *wfPlan) addAction(name string, n *wfNode, variant, taskType, script str
 }
 
 // runWorkflow plans the workflow and, unless dry, makes and starts its
-// tasks. It returns the output text, the task ids and the problems.
+// tasks. It returns the output text, the task ids and the problems. The
+// run keeps to the device scope of actor ("schedule:<account>" for a
+// schedule's run), workflows it starts included.
 func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow, g *wfGraph, onlyTrigger string, dry bool) (string, []int64, []string) {
 	now := time.Now()
 	p := &wfPlan{s: s, r: r, now: now, byKey: map[string]*wfAction{}, seen: map[int64]bool{}}
+	allowed, outside, err := s.fleetOutsideScope(fleetAccount(actor, ""))
+	if err != nil {
+		p.problem(0, "%v", err)
+		p.say(0, "Nothing started because of the problems above.")
+		return strings.Join(p.lines, "\n"), nil, p.problems
+	}
+	p.allowed, p.outside = allowed, outside
 	if wf.ID > 0 {
 		p.seen[wf.ID] = true
 	}
@@ -853,6 +870,7 @@ func (s *Server) handleUpdateFleetWorkflow(w http.ResponseWriter, r *http.Reques
 	if !s.saveWorkflowFrom(w, body, wf) {
 		return
 	}
+	wf.UpdatedBy = fleetEditor(r)
 	if err := s.db.Fleet().UpdateFleetWorkflow(wf); err != nil {
 		writeInternalError(w, err, "update fleet workflow")
 		return
@@ -977,7 +995,7 @@ func (s *Server) runScheduledWorkflows(now time.Time) {
 			if done {
 				continue
 			}
-			actor := "schedule:" + wf.CreatedBy
+			actor := fleetSchedulePrefix + fleetAccount(wf.CreatedBy, wf.UpdatedBy)
 			output, ids, problems := s.runWorkflow(nil, actor, wf, g, n.ID, false)
 			status := "ok"
 			if len(problems) > 0 {

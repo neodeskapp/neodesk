@@ -287,6 +287,57 @@ describe('loading and polling', () => {
 	});
 });
 
+describe('maintenance banner', () => {
+	const held = (over: Record<string, unknown> = {}) => ({
+		success: true,
+		data: {
+			devices: {
+				[ID]: {
+					window_id: 'mw_1',
+					window_name: 'Patch night',
+					until_ms: Date.now() + 3_600_000,
+					grace: false,
+					grace_min: 15,
+					can_end: true,
+					can_extend: true,
+					...over
+				}
+			},
+			all: null
+		}
+	});
+
+	test('End now and Extend when the server allows them; End posts to the window', async () => {
+		session.isSuperAdmin = false;
+		session.permissions = ['device.view', 'org.manage_devices'];
+		serve(baseDevice());
+		routes['GET /api/maintenance/devices'] = () => held();
+		routes['POST /api/maintenance/windows/mw_1/end'] = () => ({
+			success: true,
+			data: { window: { id: 'mw_1' } }
+		});
+		await openPanel();
+		const end = await screen.findByRole('button', { name: 'maintenance.end_now…' });
+		expect(screen.getByRole('button', { name: 'maintenance.window_actions' })).toBeInTheDocument();
+		await userEvent.click(end);
+		await userEvent.click(await screen.findByRole('button', { name: 'maintenance.end_now' }));
+		await waitFor(() =>
+			expect(calls.some((c) => c.method === 'POST' && c.path === '/api/maintenance/windows/mw_1/end')).toBe(
+				true
+			)
+		);
+	});
+
+	test('the banner alone when the server says no', async () => {
+		serve(baseDevice());
+		routes['GET /api/maintenance/devices'] = () => held({ can_end: false, can_extend: false });
+		await openPanel();
+		await waitFor(() => expect(document.querySelector('.dp-maintenance')).not.toBeNull());
+		expect(screen.queryByRole('button', { name: 'maintenance.end_now…' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'maintenance.window_actions' })).toBeNull();
+	});
+});
+
 describe('permissions per role', () => {
 	test('viewer: no Edit, no Connect, no Actions tab, note as text', async () => {
 		session.isSuperAdmin = false;

@@ -565,6 +565,52 @@
    ]
   },
   {
+   "name": "audit export",
+   "summary": "Export the audit log entries that match a search as CSV (use --output).",
+   "description": "Every entry that matches, newest first: id, time (UTC), username, name, action, details and address. A text a spreadsheet would read as a formula gets a single quote in front.",
+   "route": "GET /api/settings/audit/export",
+   "permission": "audit.view",
+   "flags": [
+    {
+     "name": "search",
+     "field": "q",
+     "in": "query",
+     "type": "string",
+     "help": "text in the username or name, the action, the details or the address, any case"
+    },
+    {
+     "name": "type",
+     "in": "query",
+     "type": "string",
+     "enum": [
+      "bans",
+      "signins",
+      "failed",
+      "devices",
+      "people",
+      "settings"
+     ],
+     "help": "only entries of this kind (left out: every kind)"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "the first day (2026-11-29, a UTC day) or time (RFC 3339) to include"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "the last day (2026-11-30, a UTC day) or time (RFC 3339) to include"
+    }
+   ],
+   "examples": [
+    "neodesk audit export --output audit.csv",
+    "neodesk audit export --type signins --from 2026-11-01 --output sign-ins.csv"
+   ]
+  },
+  {
    "name": "audit hardening",
    "summary": "Show the hardening checks of this server.",
    "route": "GET /api/panel/security-audit/hardening",
@@ -632,11 +678,78 @@
    ]
   },
   {
+   "name": "audit search",
+   "summary": "Search the whole audit log by text, kind and date range, newest first.",
+   "description": "Searches every entry the log keeps, not only the newest. The answer says how many entries match (total) and how many the log holds (all). Times are UTC.",
+   "route": "GET /api/settings/audit/search",
+   "permission": "audit.view",
+   "flags": [
+    {
+     "name": "search",
+     "field": "q",
+     "in": "query",
+     "type": "string",
+     "help": "text in the username or name, the action, the details or the address, any case"
+    },
+    {
+     "name": "type",
+     "in": "query",
+     "type": "string",
+     "enum": [
+      "bans",
+      "signins",
+      "failed",
+      "devices",
+      "people",
+      "settings"
+     ],
+     "help": "only entries of this kind (left out: every kind)"
+    },
+    {
+     "name": "from",
+     "in": "query",
+     "type": "string",
+     "help": "the first day (2026-11-29, a UTC day) or time (RFC 3339) to include"
+    },
+    {
+     "name": "to",
+     "in": "query",
+     "type": "string",
+     "help": "the last day (2026-11-30, a UTC day) or time (RFC 3339) to include"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "type": "int",
+     "help": "how many entries, 1 to 500 (default 50)"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "type": "int",
+     "help": "skip this many"
+    }
+   ],
+   "rows": "data.entries",
+   "columns": [
+    "id",
+    "created_at",
+    "username",
+    "action",
+    "details",
+    "ip_address"
+   ],
+   "examples": [
+    "neodesk audit search --search anna --from 2026-11-01 --to 2026-11-30",
+    "neodesk audit search --type failed --limit 500 --json"
+   ]
+  },
+  {
    "name": "audit verify",
    "summary": "Check the audit log's hash chain and name the first entry that doesn't fit.",
    "description": "Every audit entry stores a hash over its content and the hash of the entry before it. The check walks the chain from the oldest entry retention left; it ends with an error naming the first entry that was changed, or that follows a removed one. Each check writes an audit entry.",
    "route": "POST /api/settings/audit/verify",
-   "permission": "audit.view",
+   "permission": "audit.view and audit.verify",
    "examples": [
     "neodesk audit verify",
     "neodesk audit verify --json"
@@ -1306,6 +1419,19 @@
    "name": "billing timezone",
    "summary": "Show the server's time zone as the billing clock sees it.",
    "route": "GET /api/panel/billing/clock/detect-timezone"
+  },
+  {
+   "name": "branding background-delete",
+   "summary": "Delete an uploaded background picture that no setting or saved profile uses.",
+   "route": "DELETE /api/settings/branding/backgrounds/{name}",
+   "args": [
+    {
+     "name": "name",
+     "help": "The file name (see branding backgrounds)"
+    }
+   ],
+   "permission": "branding.edit",
+   "destructive": true
   },
   {
    "name": "branding backgrounds",
@@ -3777,6 +3903,12 @@
    "name": "fleet availability",
    "summary": "Show whether the fleet tools are on.",
    "route": "GET /api/panel/fleet/availability",
+   "permission": "org.manage_devices"
+  },
+  {
+   "name": "fleet organizations",
+   "summary": "List the organizations whose fleet resources you manage.",
+   "route": "GET /api/panel/fleet/organizations",
    "permission": "org.manage_devices"
   },
   {
@@ -12238,6 +12370,10 @@
   },
   {
    "route": "GET /api/nd/api/panel/fleet/availability",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "GET /api/nd/api/panel/fleet/organizations",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {

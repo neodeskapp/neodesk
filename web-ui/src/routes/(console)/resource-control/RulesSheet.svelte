@@ -8,12 +8,12 @@
   endpoint, and names the ones that failed; closing with unsaved changes
   asks first.
 
-  The server can't store these rules yet (BUGS.md P5): loading answers 404,
-  which shows the defaults, and saving fails with a sentence that says why.
+  The rules shown are the ones the device follows: its own, else the
+  server's default. Without any, the fields show the defaults, which allow
+  everything.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { ApiError } from '#lib/api/client.ts';
 	import { getDeviceRules, saveDeviceRules, type RcDevice } from '#lib/api/resourceControl.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { canWrite } from '#lib/state/session.svelte.ts';
@@ -101,11 +101,7 @@
 				await saveDeviceRules(device.id, c, rcBody(c, snapshot));
 				(next as Record<RcCategory, unknown>)[c] = snapshot[c];
 			} catch (err) {
-				// The server answers 404 while it has no place to store these rules
-				const msg =
-					err instanceof ApiError && err.status === 404
-						? t('resource_control.save_unavailable')
-						: t('resource_control.save_failed', { error: err instanceof Error ? err.message : '' });
+				const msg = t('resource_control.save_failed', { error: err instanceof Error ? err.message : '' });
 				failed.push({ cat: c, msg });
 			}
 		}

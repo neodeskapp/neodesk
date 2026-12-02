@@ -3,9 +3,9 @@
  * the summary of how many devices follow their rules, and one device's rules
  * per category. All need server.config.
  *
- * The Go server has no /devices/{id}/resources endpoint yet (BUGS.md P5):
- * reading a device's rules answers 404 and saving fails with 404. The
- * summary falls back to zeros.
+ * A device's rules are the ones it follows: its own of each kind, else the
+ * server's default. The answer is {"device_id", "policy", "sources"}, with
+ * policy null while neither has a rule.
  */
 
 import * as v from 'valibot';
@@ -61,15 +61,17 @@ export async function getCompliance(signal?: AbortSignal): Promise<Compliance> {
 
 const RulesAnswer = v.pipe(
 	v.unknown(),
-	v.transform((o): Record<string, unknown> => {
+	v.transform((o): Record<string, unknown> | null => {
 		if (!o || typeof o !== 'object') return {};
 		const r = o as Record<string, unknown>;
+		// {"policy": null}: no rules
+		if ('policy' in r && r.policy === null) return null;
 		const inner = r.data ?? r.policy;
 		return inner && typeof inner === 'object' ? (inner as Record<string, unknown>) : r;
 	})
 );
 
-/** A device's saved rules by category, or null when none are saved (404) */
+/** The rules a device follows by category, or null when it has none (policy null, or 404) */
 export async function getDeviceRules(
 	id: string,
 	signal?: AbortSignal

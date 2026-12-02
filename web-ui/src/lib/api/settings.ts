@@ -599,11 +599,21 @@ export async function uploadLogo(
 	return out.url;
 }
 
-export const BackgroundImage = v.looseObject({ name: Text, url: Text });
+export const BackgroundImage = v.looseObject({
+	name: Text,
+	url: Text,
+	/** The stored settings or a saved appearance use it: it can't be deleted */
+	inUse: v.optional(v.boolean(), false)
+});
 export type BackgroundImage = v.InferOutput<typeof BackgroundImage>;
 
 export function listBackgrounds(signal?: AbortSignal): Promise<BackgroundImage[]> {
 	return api(wrapped(v.array(BackgroundImage)), '/api/settings/branding/backgrounds', { signal });
+}
+
+/** Delete an uploaded background picture that nothing uses */
+export function deleteBackground(name: string) {
+	return api(Ok, `/api/settings/branding/backgrounds/${enc(name)}`, { method: 'DELETE' });
 }
 
 export const UploadedBackground = v.looseObject({
@@ -663,8 +673,12 @@ export function uploadBackground(
 	});
 }
 
-export function resetBranding() {
-	return api(Ok, '/api/settings/branding/reset', { method: 'POST' });
+/** Reset the appearance; with removePictures also delete the uploaded pictures no saved appearance uses */
+export function resetBranding(removePictures = false) {
+	return api(Ok, '/api/settings/branding/reset', {
+		method: 'POST',
+		...(removePictures ? { body: { removePictures: true } } : {})
+	});
 }
 
 /** The appearance as a theme file (neodesk-theme.json) */

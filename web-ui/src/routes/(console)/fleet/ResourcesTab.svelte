@@ -39,6 +39,8 @@
 		unavailable: boolean;
 		orgs: Organization[];
 		orgsState: 'loading' | 'ok' | 'failed';
+		/** orgs holds only the account's own organizations */
+		orgsLimited?: boolean;
 		onreloadorgs: () => void;
 		org: string;
 		type: string;
@@ -49,6 +51,7 @@
 		unavailable = $bindable(),
 		orgs,
 		orgsState,
+		orgsLimited = false,
 		onreloadorgs,
 		org = $bindable(),
 		type = $bindable()
@@ -108,9 +111,12 @@
 		...RESOURCE_TYPES.map((x) => ({ value: x as string, label: t(`fleet.type_${x}`) }))
 	]);
 
+	/** No organization to offer: none exist, or the account is a member of none */
+	const noOrgs = () => (orgsLimited ? t('users.page_orgs_none') : t('fleet.no_orgs'));
+
 	const emptyText = $derived.by(() => {
 		if (unavailable) return t('fleet.unavailable_table');
-		if (!org) return orgs.length ? t('fleet.choose_org') : t('fleet.no_orgs');
+		if (!org) return orgs.length ? t('fleet.choose_org') : noOrgs();
 		return type && list.length ? t('fleet.no_resources_type') : t('fleet.no_resources');
 	});
 	const tableError = $derived(orgsState === 'failed' ? t('fleet.orgs_failed') : error);
@@ -123,7 +129,7 @@
 
 	function add() {
 		if (!org) {
-			toast.error(orgs.length ? t('fleet.choose_org') : t('fleet.no_orgs'));
+			toast.error(orgs.length ? t('fleet.choose_org') : noOrgs());
 			return;
 		}
 		sheet = { resource: null };

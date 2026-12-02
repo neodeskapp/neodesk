@@ -331,18 +331,21 @@ func (h *handlers) helpResolve(w http.ResponseWriter, r *http.Request) {
 }
 
 // helpRefusals are the failures of an accept or resolve that are about the
-// request's id, with the status they answer: the API server's reasons for
-// a request it does not have and for an id it cannot read, and the
-// client's for an id it does not send. The client's answer holds the
-// reason only, so the reason tells them apart.
+// request, with the status they answer: the API server's reasons for a
+// request it does not have, for an id it cannot read and for an accept of
+// a request that is resolved or cancelled, and the client's for an id it
+// does not send. The client's answer holds the reason only, so the reason
+// tells them apart.
 var helpRefusals = map[string]int{
 	"not found":         http.StatusNotFound,
 	"invalid id":        http.StatusBadRequest,
+	"closed":            http.StatusConflict,
 	"Invalid requestId": http.StatusBadRequest,
 }
 
 // helpAction asks the API server to accept or resolve a request; 404 or
-// 400 with the reason when the id names no request, 502 with its error
+// 400 with the reason when the id names no request, 409 "closed" for an
+// accept of a request that is resolved or cancelled, 502 with its error
 // when it fails otherwise. A request about a device outside the account's
 // scope answers 404 as one that is not there, before the API server is
 // asked to change it. The console writes its own audit entry and

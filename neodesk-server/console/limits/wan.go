@@ -65,6 +65,9 @@ var wanMethods = map[string][]string{
 	"/api/ab":                            {"*"},
 	"/api/ab/personal":                   {"*"},
 	"/api/ab/tags":                       {"GET"},
+	"/api/ab/settings":                   {"POST"},
+	"/api/ab/shared/profiles":            {"POST"},
+	"/api/ab/peers":                      {"POST"},
 	"/api/users":                         {"GET"},
 	"/api/software":                      {"GET"},
 	"/api/software/client-download-link": {"GET"},
@@ -88,6 +91,53 @@ var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)^/api/devices/[0-9a-f-]{36}/assign$`),
 	// the files installed Companions update from (companionupdates)
 	regexp.MustCompile(`^/api/companion-update/(generic|embedded)/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$`),
+}
+
+// wanAddressBookPatterns are the paths of the address book API that name
+// a book (client_shared_ab.go in package api), with the methods each
+// takes. Their bodies are an entry, a tag or a list of either, at most
+// wanAddressBookBodyLimit bytes.
+var wanAddressBookPatterns = []struct {
+	pattern *regexp.Regexp
+	method  string
+}{
+	{regexp.MustCompile(`^/api/ab/tags/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/peer/add/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/peer/update/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/peer/[A-Za-z0-9-]{1,64}$`), http.MethodDelete},
+	{regexp.MustCompile(`^/api/ab/tag/add/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/tag/rename/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/tag/update/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/tag/[A-Za-z0-9-]{1,64}$`), http.MethodDelete},
+}
+
+const wanAddressBookBodyLimit = 65536
+
+// wanAddressBookPerDevice is the budget of one signed-in app for the
+// address book entry API a minute. The apps send one request per entry
+// and tag they change (adding 50 computers is 50 requests), so these calls
+// count apart from the app's other calls and their 60.
+const wanAddressBookPerDevice = 600
+
+// wanAddressBookEntryAPI reports a path of the address book entry API.
+func wanAddressBookEntryAPI(p string) bool {
+	switch p {
+	case "/api/ab/settings", "/api/ab/shared/profiles", "/api/ab/peers":
+		return true
+	}
+	_, book := wanAddressBookPath(p)
+	return book
+}
+
+// wanAddressBookPath reports a path of wanAddressBookPatterns and the
+// method it takes.
+func wanAddressBookPath(p string) (string, bool) {
+	for _, ab := range wanAddressBookPatterns {
+		if ab.pattern.MatchString(p) {
+			return ab.method, true
+		}
+	}
+	return "", false
 }
 
 // wanBodyLimits are the largest request bodies in bytes, by path. Other
@@ -134,8 +184,11 @@ const (
 )
 
 // wanDeviceBodyPaths are the paths whose JSON body names the device (id,
-// else uuid).
-var wanDeviceBodyPaths = map[string]bool{"/api/heartbeat": true, "/api/sysinfo": true, "/api/sysinfo_ver": true}
+// else uuid): the heartbeat, sysinfo and the apps' audit posts.
+var wanDeviceBodyPaths = map[string]bool{
+	"/api/heartbeat": true, "/api/sysinfo": true, "/api/sysinfo_ver": true,
+	"/api/audit/conn": true, "/api/audit/file": true, "/api/audit/alarm": true,
+}
 
 // wanAddressOnlyPaths are the sign-in and enrollment paths: they count per
 // address, also with a bearer token.
@@ -219,8 +272,9 @@ type wanMessage struct {
 //  5. Limiters per minute: 60 per device for a request that names one
 //     (wanDeviceKey) with a ceiling of 6000 per address over all devices,
 //     else 60 per address; per address 180 for the sign-in poll (GET
-//     /api/oidc/auth-query), 20 for POST under /api/audit/, 5 for
-//     /api/login and /api/logout.
+//     /api/oidc/auth-query), 5 for /api/login and /api/logout; 20 for
+//     POST under /api/audit/, per device where the post names one, else
+//     per address.
 //  6. POST needs the media type application/json (any letter case) in
 //     its Content-Type, or it gets 415.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
@@ -264,12 +318,22 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) || device(r) != "" }})
 	ceiling := New(Config{Name: "wanAddressCeiling", WindowMs: minute, Max: wanAddressCeiling, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
+	isAddressBook := func(r *http.Request) bool { return wanAddressBookEntryAPI(httpx.RawPath(r)) }
 	perDevice := New(Config{Name: "wanDeviceLimiter", WindowMs: minute, Max: wanPerDevice, Message: wanMessage{"Too many requests"},
 		Key: func(r *http.Request) string { return device(r) + "|" + key(r) }, Now: opts.Now,
-		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" || isAddressBook(r) }})
+	addressBook := New(Config{Name: "wanAddressBookLimiter", WindowMs: minute, Max: wanAddressBookPerDevice, Message: wanMessage{"Too many requests"},
+		Key: func(r *http.Request) string { return device(r) + "|" + key(r) }, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" || !isAddressBook(r) }})
 	signInPoll := New(Config{Name: "wanSignInPollLimiter", WindowMs: minute, Max: 180, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return !isSignInPoll(r) }})
-	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Key: key, Now: opts.Now,
+	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Now: opts.Now,
+		Key: func(r *http.Request) string {
+			if named := device(r); named != "" {
+				return named + "|" + key(r)
+			}
+			return key(r)
+		},
 		Skip: func(r *http.Request, _ string) bool {
 			return !strings.HasPrefix(httpx.RawPath(r), "/api/audit/") || r.Method != http.MethodPost
 		}})
@@ -287,6 +351,9 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				return
 			}
 			limit, ok := wanBodyLimits[p]
+			if _, book := wanAddressBookPath(p); book {
+				limit, ok = wanAddressBookBodyLimit, true
+			}
 			if !ok {
 				limit = wanDefaultBodyLimit
 			}
@@ -306,7 +373,7 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 			if named := wanDeviceKey(r, p, whole); named != "" {
 				r = r.WithContext(context.WithValue(r.Context(), wanDevice{}, named))
 			}
-			for _, l := range []*Limiter{global, ceiling, perDevice, signInPoll, audit, login} {
+			for _, l := range []*Limiter{global, ceiling, perDevice, addressBook, signInPoll, audit, login} {
 				if !l.allow(w, r, p) {
 					return
 				}
@@ -428,6 +495,12 @@ func isJSON(contentType string) bool {
 func wanPathStatus(p, method string) int {
 	methods, listed := wanMethods[p]
 	if !listed {
+		if want, book := wanAddressBookPath(p); book {
+			if method != want && method != http.MethodOptions {
+				return http.StatusMethodNotAllowed
+			}
+			return 0
+		}
 		for _, pattern := range wanPatterns {
 			if pattern.MatchString(p) {
 				if method != http.MethodGet && method != http.MethodOptions {

@@ -842,6 +842,11 @@ var serverTables = map[string]bool{
 	// Device passwords set from the console, sealed with the device vault
 	// key file, and their policies
 	"device_passwords": true, "device_password_policies": true,
+	// What devices may use (resource control)
+	"resource_policies": true,
+	// Shared address books with their members; their entries' passwords
+	// are sealed with the device vault key file too
+	"shared_address_books": true, "shared_address_book_members": true,
 }
 
 // dumpHasServerTables reports whether a dump holds any of the server's own

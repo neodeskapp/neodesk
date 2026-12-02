@@ -463,6 +463,17 @@ func (s *SQLiteDB) migrateSchema() error {
 			updated_at TEXT NOT NULL DEFAULT '',
 			updated_by TEXT NOT NULL DEFAULT ''
 		)`,
+		// What a device may use (resource control): one row per kind of
+		// rule, of a device (scope device) or the default (scope default)
+		`CREATE TABLE IF NOT EXISTS resource_policies (
+			scope TEXT NOT NULL,
+			scope_id TEXT NOT NULL DEFAULT '',
+			kind TEXT NOT NULL,
+			settings TEXT NOT NULL DEFAULT '{}',
+			updated_at TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (scope, scope_id, kind)
+		)`,
 		`CREATE TABLE IF NOT EXISTS access_policies (
 			peer_id TEXT PRIMARY KEY,
 			unattended_enabled INTEGER DEFAULT 0,
@@ -743,6 +754,7 @@ func (s *SQLiteDB) migrateSchema() error {
 	}
 	statements = append(statements, fleetSchema("INTEGER PRIMARY KEY AUTOINCREMENT", "INTEGER")...)
 	statements = append(statements, sqliteSitesSchema...)
+	statements = append(statements, sqliteSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("INTEGER")...)
 
 	for _, stmt := range statements {
@@ -810,6 +822,10 @@ func (s *SQLiteDB) migrateSchema() error {
 		// peer_connection_sessions: "terminal" or "files" for a session a
 		// device without a desktop let in (A284), "" for the others
 		{"peer_connection_sessions", "kind", `ALTER TABLE peer_connection_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT ''`},
+		// fleet tasks and workflows: who changed them last, whose device
+		// scope their runs keep to (#382)
+		{"fleet_tasks", "updated_by", `ALTER TABLE fleet_tasks ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
+		{"fleet_workflows", "updated_by", `ALTER TABLE fleet_workflows ADD COLUMN updated_by TEXT NOT NULL DEFAULT ''`},
 	}
 
 	for _, m := range columnMigrations {
@@ -1323,6 +1339,9 @@ func (s *SQLiteDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM headless_devices WHERE device_id = ?`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -1983,6 +2002,10 @@ func (s *SQLiteDB) cascadePeerIDInTx(tx *sql.Tx, oldID, newID string) error {
 		{`DELETE FROM headless_devices WHERE device_id = ? AND EXISTS
 			(SELECT 1 FROM headless_devices WHERE device_id = ?)`, []any{newID, oldID}},
 		{`UPDATE headless_devices SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
+		// So do its resource rules
+		{`DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = ? AND EXISTS
+			(SELECT 1 FROM resource_policies WHERE scope = 'device' AND scope_id = ?)`, []any{newID, oldID}},
+		{`UPDATE resource_policies SET scope_id = ? WHERE scope = 'device' AND scope_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = ? WHERE device_id = ?`, []any{newID, oldID}},
@@ -2552,6 +2575,13 @@ func (s *SQLiteDB) DeleteUser(id int64) error {
 	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = ?`, `DELETE FROM passkey_user_handles WHERE user_id = ?`} {
 		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
 			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
+	// Its shared address books: no rule on any, and the books it owned
+	// without owner (server-level accounts manage them)
+	for _, q := range []string{`DELETE FROM shared_address_book_members WHERE user_id = ?`, `UPDATE shared_address_books SET owner_id = 0 WHERE owner_id = ?`} {
+		if _, err := s.db.Exec(q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
 	_, err := s.db.Exec(`DELETE FROM users WHERE id=?`, id)

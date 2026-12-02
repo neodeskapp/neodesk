@@ -348,6 +348,10 @@
    "description": "Fleet management on the server API: resources of organizations, tasks that run on devices, workflows and compliance scans. The console's Fleet page passes its calls on to these routes."
   },
   {
+   "name": "server resource control",
+   "description": "What devices may use: USB storage, optical drives, monitors, disks and usage limits, per device and as the server's default. The console's Resource control page passes its calls on to these routes."
+  },
+  {
    "name": "server guest links",
    "description": "Guest links on the server API: making, listing and revoking them, and the routes the guest page asks with the link's token."
   },
@@ -17972,7 +17976,7 @@
    "post": {
     "operationId": "helpRequestsAccept",
     "summary": "Take a help request",
-    "description": "Sets the request's status on the server API to acknowledged and writes an audit entry. A request about a device outside the account's device scope is not found. A request that has the status already stays as it is.",
+    "description": "Sets the request's status on the server API to acknowledged and writes an audit entry. A request about a device outside the account's device scope is not found. A request that has the status already stays as it is; one that is resolved or cancelled stays closed and answers 409 with the error closed.",
     "tags": [
      "help-requests"
     ],
@@ -18021,6 +18025,16 @@
      },
      "404": {
       "$ref": "#/components/responses/ConsoleNotFound"
+     },
+     "409": {
+      "description": "The request is resolved or cancelled",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
      },
      "502": {
       "description": "The server API failed",
@@ -28951,6 +28965,56 @@
     "x-command": "neodesk fleet availability"
    }
   },
+  "/api/panel/fleet/organizations": {
+   "get": {
+    "operationId": "fleetOrganizations",
+    "summary": "List the organizations whose fleet resources you manage",
+    "description": "The organizations of the server API that the account may reach under Fleet, Resources: every one for an admin, super admin or global admin, the ones it is a member of for any other account (limited).",
+    "tags": [
+     "fleet"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "organizations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Organization"
+           }
+          },
+          "limited": {
+           "type": "boolean",
+           "description": "The list holds only the organizations the account is a member of"
+          }
+         },
+         "required": [
+          "success",
+          "organizations",
+          "limited"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     }
+    },
+    "x-permission": "org.manage_devices",
+    "x-command": "neodesk fleet organizations"
+   }
+  },
   "/api/panel/fleet/compliance": {
    "get": {
     "operationId": "fleetCompliance",
@@ -35465,7 +35529,7 @@
    "get": {
     "operationId": "resourceControlCompliance",
     "summary": "Show how many devices follow the resource policy",
-    "description": "Asks the server API, which has no such route yet; the answer is then all zeros.",
+    "description": "Asks the server API (GET /api/org/default/resource-policy/compliance); when that fails, the answer is all zeros.",
     "tags": [
      "resource-control"
     ],
@@ -35572,6 +35636,10 @@
              ]
             }
            }
+          },
+          "with_policy": {
+           "type": "integer",
+           "description": "Devices with a rule that limits something"
           }
          },
          "required": [
@@ -35678,7 +35746,7 @@
    "get": {
     "operationId": "resourceControlDefault",
     "summary": "Show the default resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (GET /api/org/default/resource-policy) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35698,16 +35766,6 @@
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
-     },
-     "404": {
-      "description": "The server API has no such route (error not found)",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
-        }
-       }
-      }
      }
     },
     "x-permission": "server.config",
@@ -35716,7 +35774,7 @@
    "put": {
     "operationId": "resourceControlDefaultSet",
     "summary": "Set the default resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (PUT /api/org/default/resource-policy) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35742,21 +35800,21 @@
        }
       }
      },
+     "400": {
+      "description": "The body is no valid rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
      "401": {
       "$ref": "#/components/responses/ConsoleUnauthorized"
      },
      "403": {
       "$ref": "#/components/responses/ConsoleForbidden"
-     },
-     "404": {
-      "description": "The server API has no such route (error not found)",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
-        }
-       }
-      }
      }
     },
     "security": [
@@ -35776,7 +35834,7 @@
    "get": {
     "operationId": "resourceControlPolicy",
     "summary": "Show a device's resource policy",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (GET /api/devices/{id}/resources) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35819,11 +35877,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35837,7 +35895,7 @@
    "post": {
     "operationId": "resourceControlDisksSet",
     "summary": "Set a device's policy for disks",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/disks) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35875,11 +35933,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35891,11 +35949,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35918,7 +35976,7 @@
    "post": {
     "operationId": "resourceControlMonitorsSet",
     "summary": "Set a device's policy for monitors",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/monitors) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -35956,11 +36014,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35972,11 +36030,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -35999,7 +36057,7 @@
    "post": {
     "operationId": "resourceControlOpticalSet",
     "summary": "Set a device's policy for optical drives",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/optical) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36037,11 +36095,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36053,11 +36111,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36080,7 +36138,7 @@
    "post": {
     "operationId": "resourceControlQuotasSet",
     "summary": "Set a device's policy for disk quotas",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/quotas) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36118,11 +36176,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36134,11 +36192,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36161,7 +36219,7 @@
    "post": {
     "operationId": "resourceControlUsbSet",
     "summary": "Set a device's policy for USB devices",
-    "description": "The console passes the call on to the server API, which has no resource policy routes yet, so it answers 404 with the error \"not found\".",
+    "description": "The console passes the call on to the server API (POST /api/devices/{id}/resources/usb) and answers with its status and body.",
     "tags": [
      "resource-control"
     ],
@@ -36199,11 +36257,11 @@
       }
      },
      "400": {
-      "description": "The device ID is not valid",
+      "description": "The body is no valid rule",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -36215,11 +36273,11 @@
       "$ref": "#/components/responses/ConsoleForbidden"
      },
      "404": {
-      "description": "The server API has no such route (error not found)",
+      "description": "There is no such device (error \"Device not found\")",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/FleetAreaError"
+         "$ref": "#/components/schemas/ServerError"
         }
        }
       }
@@ -47439,6 +47497,301 @@
     "x-command": "neodesk audit list"
    }
   },
+  "/api/settings/audit/search": {
+   "get": {
+    "operationId": "auditSearch",
+    "summary": "Search the whole audit log by text, kind and date range, newest first",
+    "description": "Searches every entry the log keeps. total is how many entries match, all how many the log holds.",
+    "tags": [
+     "audit"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Text in the account's username or name, the action code (also with spaces for underscores), the details or the address, any case",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actions",
+      "in": "query",
+      "description": "Action codes, separated by commas, that match as well when q is given (the console sends the codes whose label in its language contains q)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "description": "Only entries of this kind; any other value keeps every kind",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "bans",
+        "signins",
+        "failed",
+        "devices",
+        "people",
+        "settings"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "description": "The first time to include: RFC 3339, or a date for the start of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "description": "The last time to include: RFC 3339, or a date for the end of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "default": 50
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "entries": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "user_id": {
+                "type": [
+                 "integer",
+                 "null"
+                ]
+               },
+               "action": {
+                "type": "string"
+               },
+               "details": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "ip_address": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "created_at": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "username": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "display_name": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               }
+              }
+             }
+            },
+            "total": {
+             "type": "integer"
+            },
+            "all": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "entries",
+            "total",
+            "all"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "from or to is no date or time (audit_bad_date)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "audit.view",
+    "x-command": "neodesk audit search"
+   }
+  },
+  "/api/settings/audit/export": {
+   "get": {
+    "operationId": "auditExport",
+    "summary": "Export the audit log entries that match a search as CSV (use --output)",
+    "description": "Every entry that matches, newest first, with the columns id, time (UTC, RFC 3339), username, name, action, details and ip_address. A UTF-8 byte order mark, CRLF line ends. A text a spreadsheet would read as a formula gets a single quote in front.",
+    "tags": [
+     "audit"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Text in the account's username or name, the action code (also with spaces for underscores), the details or the address, any case",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actions",
+      "in": "query",
+      "description": "Action codes, separated by commas, that match as well when q is given (the console sends the codes whose label in its language contains q)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "description": "Only entries of this kind; any other value keeps every kind",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "bans",
+        "signins",
+        "failed",
+        "devices",
+        "people",
+        "settings"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "description": "The first time to include: RFC 3339, or a date for the start of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "description": "The last time to include: RFC 3339, or a date for the end of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The file audit-log-<YYYY-MM-DD>.csv",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "from or to is no date or time (audit_bad_date)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "audit.view",
+    "x-command": "neodesk audit export"
+   }
+  },
   "/api/settings/audit/retention": {
    "get": {
     "operationId": "auditRetention",
@@ -47671,7 +48024,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "audit.view",
+    "x-permission": "audit.view and audit.verify",
     "x-command": "neodesk audit verify"
    }
   },
@@ -48978,13 +49331,18 @@
              "updatedAt": {
               "type": "string",
               "format": "date-time"
+             },
+             "inUse": {
+              "type": "boolean",
+              "description": "Whether the stored settings or a saved profile use the picture. Such a picture cannot be deleted"
              }
             },
             "required": [
              "name",
              "url",
              "size",
-             "updatedAt"
+             "updatedAt",
+             "inUse"
             ]
            }
           }
@@ -49002,6 +49360,77 @@
      }
     },
     "x-command": "neodesk branding backgrounds"
+   }
+  },
+  "/api/settings/branding/backgrounds/{name}": {
+   "delete": {
+    "operationId": "brandingBackgroundDelete",
+    "summary": "Delete an uploaded background picture",
+    "description": "Deletes a background picture that neither the stored settings nor a saved profile use (inUse false in the list).",
+    "tags": [
+     "branding"
+    ],
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "description": "The file name, such as bg-<16 hex>.png",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Deleted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BrandingMessage"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "No uploaded background of that name (\"Picture not found\")",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The settings or a saved profile use the picture (\"Picture is in use\")",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "branding.edit",
+    "x-command": "neodesk branding background-delete",
+    "x-destructive": true
    }
   },
   "/api/settings/branding/export": {
@@ -49576,7 +50005,7 @@
    "post": {
     "operationId": "brandingReset",
     "summary": "Go back to the built-in branding",
-    "description": "Deletes every stored setting, so the defaults apply.",
+    "description": "Deletes every stored setting, so the defaults apply. With removePictures true, the uploaded logos and background pictures that no saved profile uses are deleted too.",
     "tags": [
      "branding"
     ],
@@ -49609,7 +50038,23 @@
     ],
     "x-permission": "branding.edit",
     "x-command": "neodesk branding reset",
-    "x-destructive": true
+    "x-destructive": true,
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "removePictures": {
+          "type": "boolean",
+          "description": "Also delete the uploaded pictures no saved profile uses"
+         }
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/settings/client-sessions": {
@@ -68797,7 +69242,7 @@
    "post": {
     "operationId": "serverPostAbPersonal",
     "summary": "Replace the account's personal address book",
-    "description": "An empty body, or one without data, answers 404 (RustDesk clients probe this way for a legacy server). For an account with device.edit, the tags of its entries are copied onto the devices in its scope.",
+    "description": "An empty body, or one without data, answers the GUID of the account's own book for the entry by entry API (/ab/peers and the routes after it); it is the book GET and POST /ab read and write. For an account with device.edit, the tags of its entries are copied onto the devices in its scope.",
     "tags": [
      "server client api"
     ],
@@ -68821,12 +69266,17 @@
     },
     "responses": {
      "200": {
-      "description": "Saved",
+      "description": "Saved, or for an empty body the own book's GUID",
       "content": {
        "application/json": {
         "schema": {
          "type": "object",
-         "properties": {}
+         "properties": {
+          "guid": {
+           "type": "string",
+           "description": "Only for an empty body"
+          }
+         }
         }
        }
       }
@@ -68847,16 +69297,6 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ServerError"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "The body has no data (plain text 404 page not found)",
-      "content": {
-       "text/plain": {
-        "schema": {
-         "type": "string"
         }
        }
       }
@@ -68929,6 +69369,1332 @@
      },
      "401": {
       "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/settings": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbSettings",
+    "summary": "Read the address book limits",
+    "description": "The most entries of one book; 0 is no limit besides the size of 512 KB.",
+    "tags": [
+     "server client api"
+    ],
+    "responses": {
+     "200": {
+      "description": "The limits",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "max_peer_one_ab": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/shared/profiles": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbSharedProfiles",
+    "summary": "List the shared address books the account uses",
+    "description": "The shared books the account owns (rule 3) or is a member of, with its rule: 1 read, 2 read/write, 3 full control.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "current",
+      "in": "query",
+      "description": "The page, from 1",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "description": "Items per page, at most 1000",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The books",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "guid": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "owner": {
+              "type": "string"
+             },
+             "note": {
+              "type": "string"
+             },
+             "rule": {
+              "type": "integer",
+              "enum": [
+               1,
+               2,
+               3
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peers": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbPeers",
+    "summary": "List the entries of an address book",
+    "description": "A shared book's passwords are in the entries only for a caller that holds device.connect and sees the device; devices of this server outside the caller's scope are left out.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "ab",
+      "in": "query",
+      "required": true,
+      "description": "The book's GUID",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "current",
+      "in": "query",
+      "description": "The page, from 1",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      }
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "description": "Items per page, at most 1000",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The entries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "id"
+            ],
+            "properties": {
+             "id": {
+              "type": "string",
+              "description": "The device's ID, at most 64 characters"
+             },
+             "alias": {
+              "type": "string"
+             },
+             "note": {
+              "type": "string"
+             },
+             "tags": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "description": "At most 20, each at most 50 characters"
+             },
+             "password": {
+              "type": "string",
+              "description": "Shared books only: the password members with device.connect get; empty removes it"
+             },
+             "hash": {
+              "type": "string",
+              "description": "Own book only: the hash of a password the computer remembers"
+             },
+             "username": {
+              "type": "string"
+             },
+             "hostname": {
+              "type": "string"
+             },
+             "platform": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": true
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tags/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbTagsOfBook",
+    "summary": "List the tags of an address book",
+    "description": "The book's tags with their colours.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The tags",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "color": {
+            "type": "integer",
+            "description": "ARGB colour"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/add/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbPeerAdd",
+    "summary": "Add an entry to an address book",
+    "description": "Needs read/write or full control on a shared book. 409 when the book has the ID already.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The device's ID, at most 64 characters"
+         },
+         "alias": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 20, each at most 50 characters"
+         },
+         "password": {
+          "type": "string",
+          "description": "Shared books only: the password members with device.connect get; empty removes it"
+         },
+         "hash": {
+          "type": "string",
+          "description": "Own book only: the hash of a password the computer remembers"
+         },
+         "username": {
+          "type": "string"
+         },
+         "hostname": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has this ID already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The book would be larger than 512 KB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "A password was sent and the server has no key to seal it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/update/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbPeerUpdate",
+    "summary": "Change an entry of an address book",
+    "description": "Sets the fields sent on the entry with the ID. Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The device's ID, at most 64 characters"
+         },
+         "alias": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 20, each at most 50 characters"
+         },
+         "password": {
+          "type": "string",
+          "description": "Shared books only: the password members with device.connect get; empty removes it"
+         },
+         "hash": {
+          "type": "string",
+          "description": "Own book only: the hash of a password the computer remembers"
+         },
+         "username": {
+          "type": "string"
+         },
+         "hostname": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The book would be larger than 512 KB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "A password was sent and the server has no key to seal it",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/peer/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "delete": {
+    "operationId": "serverDeleteAbPeers",
+    "summary": "Remove entries from an address book",
+    "description": "The body lists the IDs to remove. Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/add/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostAbTagAdd",
+    "summary": "Add a tag to an address book",
+    "description": "Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "integer",
+          "description": "ARGB colour"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has this tag already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/rename/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbTagRename",
+    "summary": "Rename a tag of an address book",
+    "description": "Renames the tag on the entries too.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "old": {
+          "type": "string"
+         },
+         "new": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The book has the new name already",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/update/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "put": {
+    "operationId": "serverPutAbTagUpdate",
+    "summary": "Change the colour of a tag",
+    "description": "Needs read/write or full control on a shared book.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "integer",
+          "description": "ARGB colour"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "clientToken": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/ab/tag/{guid}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "delete": {
+    "operationId": "serverDeleteAbTags",
+    "summary": "Remove tags from an address book",
+    "description": "The body lists the tags to remove; they are taken off the entries too.",
+    "tags": [
+     "server client api"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "description": "The book: a shared book's GUID or the account's own book's GUID from POST /ab/personal",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Changed; the body is empty"
+     },
+     "400": {
+      "description": "The body is not valid JSON or the entry or tag is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No signed-in account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The account may only read this book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such book, or the account is not its owner or a member",
       "content": {
        "application/json": {
         "schema": {
@@ -76668,6 +78434,279 @@
     ]
    }
   },
+  "/devices/{id}/resources": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetDeviceResources",
+    "summary": "Show the resource rules a device follows",
+    "description": "The device's own rule of each kind, else the default's. A device fetches the same through the console's GET /api/nd/resource-policy.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "device_id": {
+           "type": "string"
+          },
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "description": "null when neither the device nor the default has a rule"
+          },
+          "sources": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string",
+            "enum": [
+             "device",
+             "default"
+            ]
+           },
+           "description": "Per kind, whose rule it is"
+          },
+          "updated_at": {
+           "type": "string",
+           "description": "When the latest of these rules was saved, RFC 3339; \"\" without rules"
+          }
+         },
+         "required": [
+          "device_id",
+          "policy",
+          "sources",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/devices/{id}/resources/{kind}": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "post": {
+    "operationId": "serverPostDeviceResourcesKind",
+    "summary": "Set a device's resource rule of one kind",
+    "description": "Replaces the device's rule of that kind. The body has the fields of the kind in ResourceRules.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "usb",
+        "optical",
+        "monitors",
+        "disks",
+        "quotas"
+       ]
+      },
+      "description": "The kind of rule"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "The rule: one of the objects of ResourceRules"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "device_id": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string"
+          },
+          "rule": {
+           "type": "object",
+           "description": "The rule as stored, with every field"
+          }
+         },
+         "required": [
+          "success",
+          "device_id",
+          "kind",
+          "rule"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is no JSON object, names a field the kind doesn't have, or a value is not valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device or kind of rule",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
   "/enrollment/approve/{id}": {
    "servers": [
     {
@@ -81153,7 +83192,7 @@
    "post": {
     "operationId": "serverPostHelpRequestsIdAcknowledge",
     "summary": "Mark a help request as picked up",
-    "description": "Sets the status to acknowledged, records the caller as handled_by and tells the console. A request that has the status already keeps it and its handled_by.",
+    "description": "Sets the status to acknowledged, records the caller as handled_by and tells the console. A request that has the status already keeps it and its handled_by. A resolved or cancelled request stays closed and answers 409.",
     "tags": [
      "server help requests"
     ],
@@ -81208,6 +83247,16 @@
        "text/plain": {
         "schema": {
          "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The request is resolved or cancelled; error is closed and status its status",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HelpRequestClosed"
         }
        }
       }
@@ -84018,6 +86067,340 @@
      }
     },
     "x-permission": "org.create",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/org/default/resource-policy": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetDefaultResourcePolicy",
+    "summary": "Show the default resource rules",
+    "description": "The rules a device follows for each kind it has no rule of its own for.",
+    "tags": [
+     "server resource control"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "description": "null when there is no default rule"
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "policy",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   },
+   "put": {
+    "operationId": "serverPutDefaultResourcePolicy",
+    "summary": "Set the default resource rules",
+    "description": "Replaces the whole default: a kind left out or null has no default rule afterwards.",
+    "tags": [
+     "server resource control"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResourceRules"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "success",
+          "policy",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The body is no JSON object, names an unknown kind, or a rule is not valid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     },
+     "413": {
+      "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   }
+  },
+  "/org/default/resource-policy/compliance": {
+   "servers": [
+    {
+     "url": "{scheme}://{host}:21114/api",
+     "description": "The server API",
+     "variables": {
+      "scheme": {
+       "default": "http",
+       "enum": [
+        "http",
+        "https"
+       ]
+      },
+      "host": {
+       "default": "localhost",
+       "description": "The server's address; 21121 in place of 21114 in Docker"
+      }
+     }
+    }
+   ],
+   "get": {
+    "operationId": "serverGetResourceCompliance",
+    "summary": "Count the devices with resource rules",
+    "description": "Of the devices the caller sees, how many follow a rule that limits something, their own or the default's. A rule that allows everything limits nothing. Devices don't report yet whether they follow their rules, so compliant, non_compliant and compliance_rate are 0.",
+    "tags": [
+     "server resource control"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total_devices": {
+           "type": "integer"
+          },
+          "with_policy": {
+           "type": "integer"
+          },
+          "no_policy": {
+           "type": "integer"
+          },
+          "compliant": {
+           "type": "integer"
+          },
+          "non_compliant": {
+           "type": "integer"
+          },
+          "compliance_rate": {
+           "type": "integer"
+          },
+          "categories": {
+           "type": "object",
+           "properties": {
+            "usb": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "optical": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "monitors": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "disks": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            },
+            "quotas": {
+             "type": "object",
+             "properties": {
+              "enforced": {
+               "type": "integer",
+               "description": "Devices with a rule of this kind that limits something"
+              },
+              "total": {
+               "type": "integer"
+              }
+             },
+             "required": [
+              "enforced",
+              "total"
+             ]
+            }
+           }
+          }
+         },
+         "required": [
+          "total_devices",
+          "with_policy",
+          "no_policy",
+          "compliant",
+          "non_compliant",
+          "compliance_rate",
+          "categories"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ServerForbidden"
+     }
+    },
+    "x-permission": "server.config",
     "security": [
      {
       "serverApiKey": []
@@ -98103,6 +100486,17 @@
                },
                "grace": {
                 "type": "boolean"
+               },
+               "grace_min": {
+                "type": "integer"
+               },
+               "can_end": {
+                "type": "boolean",
+                "description": "The account may end the run now"
+               },
+               "can_extend": {
+                "type": "boolean",
+                "description": "The account may extend the run"
                }
               }
              }
@@ -106064,6 +108458,32 @@
      "updated_at"
     ]
    },
+   "HelpRequestClosed": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string",
+      "enum": [
+       "closed"
+      ]
+     },
+     "id": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "resolved",
+       "cancelled"
+      ]
+     }
+    },
+    "required": [
+     "error",
+     "id",
+     "status"
+    ]
+   },
    "HelpRequestStatusChange": {
     "type": "object",
     "properties": {
@@ -112593,6 +115013,147 @@
      "rows",
      "plan_id"
     ]
+   },
+   "ResourceRules": {
+    "type": "object",
+    "properties": {
+     "usb": {
+      "type": "object",
+      "properties": {
+       "storage_policy": {
+        "type": "string",
+        "enum": [
+         "allowed",
+         "blocked",
+         "whitelist"
+        ],
+        "description": "allowed when not given"
+       },
+       "whitelist": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "USB devices as vendor and product ID (0781:5583) that whitelist lets in; at most 256"
+       },
+       "audit_log": {
+        "type": "boolean",
+        "description": "true when not given"
+       }
+      },
+      "description": "USB storage"
+     },
+     "optical": {
+      "type": "object",
+      "properties": {
+       "policy": {
+        "type": "string",
+        "enum": [
+         "allowed",
+         "blocked"
+        ],
+        "description": "allowed when not given"
+       },
+       "audit_log": {
+        "type": "boolean",
+        "description": "true when not given"
+       }
+      },
+      "description": "CD, DVD and Blu-ray drives"
+     },
+     "monitors": {
+      "type": "object",
+      "properties": {
+       "max_count": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16,
+        "description": "0 is no limit"
+       },
+       "resolution": {
+        "type": "string",
+        "enum": [
+         "any",
+         "1920x1080",
+         "2560x1440",
+         "3840x2160"
+        ],
+        "description": "any when not given"
+       },
+       "brightness": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent; 0 and 100 are no limit"
+       },
+       "power_schedule": {
+        "type": "string",
+        "description": "\"\" or off:HH:MM-HH:MM"
+       }
+      },
+      "description": "The screens of the device"
+     },
+     "disks": {
+      "type": "object",
+      "properties": {
+       "readonly": {
+        "type": "boolean"
+       },
+       "encryption_required": {
+        "type": "boolean"
+       },
+       "smart_monitoring": {
+        "type": "boolean"
+       },
+       "hidden_partitions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Drive letters or mount points; at most 256"
+       }
+      },
+      "description": "Disks and partitions"
+     },
+     "quotas": {
+      "type": "object",
+      "properties": {
+       "cpu_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent per user; 0 and 100 are no limit"
+       },
+       "ram_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Percent per user; 0 and 100 are no limit"
+       },
+       "bandwidth_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000,
+        "description": "Mbit/s; 0 is no limit"
+       },
+       "disk_quota": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1048576,
+        "description": "GB per user; 0 is no limit"
+       },
+       "process_whitelist": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Programs a user may run; at most 256"
+       }
+      },
+      "description": "Usage limits per user"
+     }
+    },
+    "description": "Rules per kind. A rule names only its kind's fields; a field left out takes the value that allows everything. The server answers each rule with every field."
    }
   },
   "responses": {
