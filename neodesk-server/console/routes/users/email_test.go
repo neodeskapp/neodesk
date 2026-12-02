@@ -235,9 +235,9 @@ func TestEmailChangeRefusalsAndWithoutMail(t *testing.T) {
 }
 
 // A272: without mail settings nothing can confirm a new address, so a
-// person can't change their own: Your account, the operator profile and
-// the admin's own row in Users all refuse with email_change_needs_mail and
-// leave the address. Taking it away still works, and so does a profile
+// person can't change their own: Your account and the operator profile
+// refuse with email_change_needs_mail and leave the address; the admin's
+// own row in Users refuses any change of the address (#503). Taking it away still works, and so does a profile
 // save that keeps the address.
 func TestOwnEmailChangeWithoutMailIsRefused(t *testing.T) {
 	w, box := mailWorld(t, false)
@@ -261,7 +261,8 @@ func TestOwnEmailChangeWithoutMailIsRefused(t *testing.T) {
 
 	refused("Your account", operator.Do("POST", "/api/users/me/email", `{"email":"mine@example.test"}`))
 	refused("operator profile", operator.Do("PUT", "/api/users/me/profile", `{"email":"profile@example.test","phone":"555"}`))
-	refused("own row in Users", w.As("admin").Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test"}`))
+	expect(t, "own row in Users", w.As("admin").Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test"}`),
+		400, `{"success":false,"error":"Change your own sign-in on Your account."}`)
 	if e := emailOf(t, w, operatorID); e != "op@example.test" {
 		t.Errorf("the operator's address changed: %q", e)
 	}
