@@ -122,16 +122,19 @@ func TestResetCanRemoveUploadedPictures(t *testing.T) {
 		w := world(t, db)
 		admin := w.As("admin")
 		uploads := filepath.Join(w.DataDir, "uploads")
-		res := upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "logo.png", contentType: "image/png", content: pngBytes})
-		logo := strings.TrimPrefix(decode(t, res.Body)["url"].(string), "/uploads/")
-		admin.Do("POST", "/api/settings/branding", `{"logoType":"image","logoUrl":"/uploads/`+logo+`"}`)
-		applied := uploadedBackground(t, admin, "bgImageUrl")
-		unused := uploadedBackground(t, admin, "")
+		// a profile that keeps one wallpaper, saved before the rest
 		inProfile := uploadedBackground(t, admin, "")
 		admin.Do("POST", "/api/settings/branding", `{"loginBgImageUrl":"/uploads/`+inProfile+`","loginBgType":"image"}`)
 		if res := admin.Do("POST", "/api/settings/branding/profiles", `{"name":"Keeps a wallpaper"}`); res.Status != http.StatusOK {
 			t.Fatalf("profile: %d %s", res.Status, res.Body)
 		}
+		admin.Do("POST", "/api/settings/branding", `{"loginBgImageUrl":"","loginBgType":"default"}`)
+		// pictures the settings use until the reset, and one nothing uses
+		res := upload(t, admin, "/api/settings/branding/upload-logo", part{field: "logo", name: "logo.png", contentType: "image/png", content: pngBytes})
+		logo := strings.TrimPrefix(decode(t, res.Body)["url"].(string), "/uploads/")
+		admin.Do("POST", "/api/settings/branding", `{"logoType":"image","logoUrl":"/uploads/`+logo+`"}`)
+		applied := uploadedBackground(t, admin, "bgImageUrl")
+		unused := uploadedBackground(t, admin, "")
 		if err := os.WriteFile(filepath.Join(uploads, "elsewhere.png"), pngBytes, 0o644); err != nil {
 			t.Fatal(err)
 		}
