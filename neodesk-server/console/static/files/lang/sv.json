@@ -4320,6 +4320,7 @@
     "no_rules_hint": "Inga larmregler ännu. Skapa en regel för att få ett larm när en enhet passerar en gräns.",
     "no_alerts_hint": "Inga larm ännu. De visas här när en enhet passerar gränsen i en aktiverad regel.",
     "no_alerts_filtered": "Inga larm med denna allvarlighetsgrad.",
+    "no_alerts_held_hidden": "Kvarhållna larm är dolda. Markera Visa kvarhållna larm för att se dem.",
     "no_commands_hint": "Inga kommandon skickade ännu. Använd Skicka kommando för att köra ett kommando eller skript på en enhet.",
     "rules_count_one": "{count} regel",
     "rules_count_many": "{count} regler",

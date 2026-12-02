@@ -4381,6 +4381,7 @@
     "no_rules_hint": "Brak reguł alertów. Utwórz regułę, aby dostać alert, gdy urządzenie przekroczy limit.",
     "no_alerts_hint": "Brak alertów. Pojawią się tutaj, gdy urządzenie przekroczy limit włączonej reguły.",
     "no_alerts_filtered": "Brak alertów o tej ważności.",
+    "no_alerts_held_hidden": "Wstrzymane alerty są ukryte. Zaznacz Pokaż wstrzymane alerty, aby je zobaczyć.",
     "no_commands_hint": "Nie wysłano jeszcze poleceń. Użyj przycisku Wyślij polecenie, aby uruchomić polecenie lub skrypt na urządzeniu.",
     "rules_count_one": "{count} reguła",
     "rules_count_many": "Reguły: {count}",

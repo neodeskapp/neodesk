@@ -4335,6 +4335,7 @@
     "no_rules_hint": "Aucune règle d'alerte pour l'instant. Créez une règle pour recevoir une alerte quand un appareil dépasse une limite.",
     "no_alerts_hint": "Aucune alerte pour l'instant. Elles s'affichent ici quand un appareil dépasse la limite d'une règle activée.",
     "no_alerts_filtered": "Aucune alerte de cette sévérité.",
+    "no_alerts_held_hidden": "Les alertes retenues sont masquées. Cochez Afficher les alertes retenues pour les voir.",
     "no_commands_hint": "Aucune commande envoyée pour l'instant. Utilisez Envoyer la commande pour exécuter une commande ou un script sur un appareil.",
     "rules_count_one": "{count} règle",
     "rules_count_many": "{count} règles",

@@ -4314,6 +4314,7 @@
     "no_rules_hint": "Noch keine Alarmregeln. Erstelle eine Regel, um einen Alarm zu erhalten, wenn ein Gerät einen Grenzwert überschreitet.",
     "no_alerts_hint": "Noch keine Alarme. Sie erscheinen hier, wenn ein Gerät den Grenzwert einer aktivierten Regel überschreitet.",
     "no_alerts_filtered": "Keine Alarme mit diesem Schweregrad.",
+    "no_alerts_held_hidden": "Zurückgehaltene Alarme sind ausgeblendet. Aktiviere Zurückgehaltene Alarme zeigen, um sie aufzulisten.",
     "no_commands_hint": "Noch keine Befehle gesendet. Mit „Befehl senden“ führst du einen Befehl oder ein Skript auf einem Gerät aus.",
     "rules_count_one": "{count} Regel",
     "rules_count_many": "{count} Regeln",

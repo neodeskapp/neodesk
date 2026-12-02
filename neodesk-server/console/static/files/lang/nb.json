@@ -4320,6 +4320,7 @@
     "no_rules_hint": "Ingen varselregler ennå. Opprett en regel for å få et varsel når en enhet går over en grense.",
     "no_alerts_hint": "Ingen varsler ennå. De vises her når en enhet går over grensen i en aktivert regel.",
     "no_alerts_filtered": "Ingen varsler med denne alvorlighetsgraden.",
+    "no_alerts_held_hidden": "Tilbakeholdte varsler er skjult. Kryss av for Vis tilbakeholdte varsler for å se dem.",
     "no_commands_hint": "Ingen kommandoer sendt ennå. Bruk Send kommando for å kjøre en kommando eller et skript på en enhet.",
     "rules_count_one": "{count} regel",
     "rules_count_many": "{count} regler",

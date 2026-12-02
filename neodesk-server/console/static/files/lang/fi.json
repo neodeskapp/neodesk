@@ -4320,6 +4320,7 @@
     "no_rules_hint": "Ei vielä hälytyssääntöjä. Luo sääntö, niin saat hälytyksen, kun laite ylittää rajan.",
     "no_alerts_hint": "Ei vielä hälytyksiä. Ne näkyvät täällä, kun laite ylittää käytössä olevan säännön rajan.",
     "no_alerts_filtered": "Ei hälytyksiä tällä vakavuudella.",
+    "no_alerts_held_hidden": "Pidätetyt hälytykset on piilotettu. Näet ne valitsemalla Näytä pidätetyt hälytykset.",
     "no_commands_hint": "Komentoja ei ole vielä lähetetty. Suorita komento tai skripti laitteella valitsemalla Lähetä komento.",
     "rules_count_one": "{count} sääntö",
     "rules_count_many": "{count} sääntöä",

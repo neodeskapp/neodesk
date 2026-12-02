@@ -4320,6 +4320,7 @@
     "no_rules_hint": "Ingen advarselsregler endnu. Opret en regel for at få en advarsel, når en enhed overskrider en grænse.",
     "no_alerts_hint": "Ingen advarsler endnu. De vises her, når en enhed overskrider grænsen i en aktiveret regel.",
     "no_alerts_filtered": "Ingen advarsler med denne alvorlighed.",
+    "no_alerts_held_hidden": "Tilbageholdte advarsler er skjult. Sæt hak i Vis tilbageholdte advarsler for at se dem.",
     "no_commands_hint": "Ingen kommandoer sendt endnu. Brug Send kommando for at køre en kommando eller et script på en enhed.",
     "rules_count_one": "{count} regel",
     "rules_count_many": "{count} regler",

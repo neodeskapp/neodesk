@@ -18,6 +18,8 @@ import { dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
 
 const NOW = Date.now();
 let requests: URL[] = [];
+/** The server's alerts: one open and one held (default), only the held one, or none */
+let alertsHeld: 'some' | 'all' | 'none' = 'some';
 
 const window1 = {
 	id: 'w1',
@@ -51,6 +53,19 @@ function answer(url: URL): unknown {
 				}
 			};
 		case '/api/automation/alerts':
+			if (alertsHeld !== 'some') {
+				const held = {
+					id: 2,
+					rule_name: 'Offline',
+					device_id: 'dev-2',
+					severity: 'warning',
+					message: 'gone',
+					held_by: 'Patch night',
+					held_window_id: 'w1'
+				};
+				const asked = url.searchParams.get('held');
+				return { alerts: alertsHeld === 'all' && (asked === 'include' || asked === 'only') ? [held] : [] };
+			}
 			return {
 				alerts: [
 					{ id: 1, rule_name: 'Offline', device_id: 'dev-1', severity: 'warning', message: 'gone' },
@@ -93,6 +108,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	alertsHeld = 'some';
 	cleanup();
 	dismissAll();
 	vi.unstubAllGlobals();
@@ -147,5 +163,25 @@ describe('held alerts', () => {
 			expect(requests.filter((u) => u.searchParams.get('held') === 'include').length).toBe(1)
 		);
 		expect(await screen.findByText('maintenance.held_by')).toBeVisible();
+	});
+
+	test('an empty list says when the held alerts it leaves out are there', async () => {
+		alertsHeld = 'all';
+		signIn(['server.config', 'device.view']);
+		pageState.url = new URL('http://localhost/app/automation?tab=alerts');
+		render(Page);
+		expect(await screen.findByText('automation.no_alerts_held_hidden')).toBeVisible();
+		expect(screen.queryByText('automation.no_alerts_hint')).toBeNull();
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'maintenance.show_held' }));
+		expect(await screen.findByText('maintenance.held_by')).toBeVisible();
+	});
+
+	test('without held alerts the empty list says there are none yet', async () => {
+		alertsHeld = 'none';
+		signIn(['server.config', 'device.view']);
+		pageState.url = new URL('http://localhost/app/automation?tab=alerts');
+		render(Page);
+		expect(await screen.findByText('automation.no_alerts_hint')).toBeVisible();
+		expect(screen.queryByText('automation.no_alerts_held_hidden')).toBeNull();
 	});
 });

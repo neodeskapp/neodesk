@@ -4314,6 +4314,7 @@
     "no_rules_hint": "Nog geen waarschuwingsregels. Maak een regel om een waarschuwing te krijgen wanneer een apparaat een grens overschrijdt.",
     "no_alerts_hint": "Nog geen waarschuwingen. Ze verschijnen hier wanneer een apparaat de grens van een ingeschakelde regel overschrijdt.",
     "no_alerts_filtered": "Geen waarschuwingen met deze ernst.",
+    "no_alerts_held_hidden": "Vastgehouden waarschuwingen zijn verborgen. Vink Vastgehouden waarschuwingen tonen aan om ze te zien.",
     "no_commands_hint": "Nog geen opdrachten verzonden. Gebruik Opdracht verzenden om een opdracht of script op een apparaat uit te voeren.",
     "rules_count_one": "{count} regel",
     "rules_count_many": "{count} regels",
