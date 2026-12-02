@@ -12,8 +12,10 @@
   administrator role sees all devices, so the choices say they have no
   effect.
 
-  A new address the server refuses (no email settings for your own, a
-  mail server that doesn't take the confirmation) leaves the other changes
+  Your own row sets no password and keeps the address read-only: both
+  change on Your account, which asks for the current password.
+  A new address the server refuses (a mail server that doesn't take the
+  confirmation) leaves the other changes
   saved: the status line says so and why (lib/account/email-refusal.ts),
   with the way to the email settings for who may open them, and closing
   the sheet then loads the list again.
@@ -285,10 +287,10 @@
 			? t('users.email_hint')
 			: !isLocal
 				? t('users.email_from_provider_hint', { provider: providerLabel(provider) })
-				: mailReady
-					? t('users.email_hint_confirm')
-					: self
-						? t('users.email_change_needs_mail')
+				: self
+					? t('users.security_own')
+					: mailReady
+						? t('users.email_hint_confirm')
 						: t('users.email_hint_no_mail')
 	);
 
@@ -336,7 +338,9 @@
 					<p>{t('users.lock_hint')}</p>
 				</Notice>
 			{/if}
-			{#if isLocal}
+			{#if isLocal && self}
+				<!-- No new password: the address's hint says where it changes -->
+			{:else if isLocal}
 				<PasswordField
 					label={t('users.new_password')}
 					hint={t('users.password_leave_empty')}
@@ -419,7 +423,7 @@
 						width="host"
 						autocomplete="off"
 						spellcheck="false"
-						readonly={editing && !isLocal}
+						readonly={editing && (!isLocal || self)}
 						bind:value={form.values.email}
 					/>
 				{/snippet}

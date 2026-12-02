@@ -181,15 +181,15 @@ func TestRoleChangeEndsTheAccountsSessions(t *testing.T) {
 			t.Errorf("end reasons of the account's sessions: %v, want revoked", reasons)
 		}
 
-		// A reset of one's own password keeps the session that made it and
-		// ends the others
+		// One's own password changes on Your account, not here (#503): the
+		// reset is refused and ends no session
 		other := w.As("admin")
-		expect(t, "own reset", admin.Do("POST", "/api/users/1/reset-password", `{"newPassword":"Fourth-Pass-4!"}`, "X-Forwarded-For", "10.1.0.3"), 200, "")
-		if got := admin.Do("GET", "/api/auth/verify", ""); got.Status != http.StatusOK {
-			t.Errorf("the own reset ended its own session: %d %s", got.Status, got.Body)
-		}
-		if got := other.Do("GET", "/api/auth/verify", ""); got.Status != http.StatusUnauthorized {
-			t.Errorf("the own reset left another session of the account: %d %s", got.Status, got.Body)
+		expect(t, "own reset", admin.Do("POST", "/api/users/1/reset-password", `{"newPassword":"Fourth-Pass-4!"}`, "X-Forwarded-For", "10.1.0.3"),
+			400, `{"success":false,"error":"users.security_own"}`)
+		for _, a := range []*routetest.Agent{admin, other} {
+			if got := a.Do("GET", "/api/auth/verify", ""); got.Status != http.StatusOK {
+				t.Errorf("the refused own reset ended a session: %d %s", got.Status, got.Body)
+			}
 		}
 	})
 }
