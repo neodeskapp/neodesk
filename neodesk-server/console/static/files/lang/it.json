@@ -920,7 +920,8 @@
     "device_password_org_title": "Password dei dispositivi",
     "device_password_org_desc": "Come il server gestisce le password permanenti dei computer di questa organizzazione. Il criterio di una cartella o di un computer prevale su questo.",
     "strategy_perm_privacy_mode": "Modalità privacy (oscura lo schermo locale)",
-    "os_details": "Dettagli completi del sistema operativo"
+    "os_details": "Dettagli completi del sistema operativo",
+    "group_name_used_by_folder": "Esiste già una cartella con questo nome. Cartelle e gruppi con lo stesso nome sono difficili da distinguere."
   },
   "keys": {
     "title": "Chiavi del server",
@@ -3928,7 +3929,8 @@
     "all_devices": "Tutti i dispositivi",
     "drag_hint": "Trascina i dispositivi nelle cartelle per organizzarli",
     "move_to": "Sposta in",
-    "toggle_sidebar": "Attiva/disattiva barra laterale"
+    "toggle_sidebar": "Attiva/disattiva barra laterale",
+    "name_used_by_group": "Esiste già un gruppo di dispositivi con questo nome. Cartelle e gruppi con lo stesso nome sono difficili da distinguere."
   },
   "errors": {
     "forbidden_title": "Non ha accesso a questa pagina",

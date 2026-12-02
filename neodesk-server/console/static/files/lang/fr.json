@@ -924,7 +924,8 @@
     "device_password_org_title": "Mots de passe des appareils",
     "device_password_org_desc": "Comment le serveur gère les mots de passe permanents des ordinateurs de cette organisation. La règle propre à un dossier ou à un ordinateur prime sur celle-ci.",
     "strategy_perm_privacy_mode": "Mode confidentialité (masquer l'écran local)",
-    "os_details": "Détails complets du système"
+    "os_details": "Détails complets du système",
+    "group_name_used_by_folder": "Un dossier porte déjà ce nom. Des dossiers et des groupes du même nom sont difficiles à distinguer."
   },
   "keys": {
     "title": "Clés du serveur",
@@ -3949,7 +3950,8 @@
     "all_devices": "Tous les appareils",
     "drag_hint": "Glissez les appareils dans les dossiers pour les organiser",
     "move_to": "Déplacer vers",
-    "toggle_sidebar": "Basculer la barre latérale"
+    "toggle_sidebar": "Basculer la barre latérale",
+    "name_used_by_group": "Un groupe d'appareils porte déjà ce nom. Des dossiers et des groupes du même nom sont difficiles à distinguer."
   },
   "errors": {
     "forbidden_title": "Vous n'avez pas accès à cette page",
