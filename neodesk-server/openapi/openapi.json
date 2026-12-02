@@ -36296,6 +36296,92 @@
     "x-command": "neodesk resource-control usb-set"
    }
   },
+  "/api/panel/resource-control/policies/{deviceId}/{kind}": {
+   "delete": {
+    "operationId": "resourceControlUseDefault",
+    "summary": "Hand one kind of a device's rules back to the default",
+    "description": "The console passes the call on to the server API (DELETE /api/devices/{id}/resources/{kind}) and answers with its status and body: the rules the device follows afterwards.",
+    "tags": [
+     "resource-control"
+    ],
+    "parameters": [
+     {
+      "name": "deviceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "usb",
+        "optical",
+        "monitors",
+        "disks",
+        "quotas"
+       ]
+      },
+      "description": "The kind of rule"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "The server API's answer, passed on as it is"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The device ID can't go into a path",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such device (error \"Device not found\") or kind of rule (error \"Unknown kind of rule\")",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "server.config",
+    "x-command": "neodesk resource-control use-default"
+   }
+  },
   "/api/panel/role-permissions": {
    "get": {
     "operationId": "rolesOverrides",
@@ -78687,6 +78773,122 @@
      },
      "413": {
       "description": "The body is larger than 64 KiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "server.config",
+    "security": [
+     {
+      "serverApiKey": []
+     },
+     {
+      "serverSignIn": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "serverDeleteDeviceResourcesKind",
+    "summary": "Hand one kind of a device's resource rules back to the default",
+    "description": "Removes the device's own rule of that kind, so it follows the server's default rule of the kind again (or none). Answers the rules the device follows afterwards, as GET /api/devices/{id}/resources does. A device without its own rule of the kind gets the same answer, and nothing goes to the audit log.",
+    "tags": [
+     "server resource control"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The device's ID"
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "usb",
+        "optical",
+        "monitors",
+        "disks",
+        "quotas"
+       ]
+      },
+      "description": "The kind of rule"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "device_id": {
+           "type": "string"
+          },
+          "policy": {
+           "anyOf": [
+            {
+             "$ref": "#/components/schemas/ResourceRules"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "description": "null when neither the device nor the default has a rule"
+          },
+          "sources": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string",
+            "enum": [
+             "device",
+             "default"
+            ]
+           },
+           "description": "Per kind, whose rule it is"
+          },
+          "updated_at": {
+           "type": "string",
+           "description": "When the latest of these rules was saved, RFC 3339; \"\" without rules"
+          }
+         },
+         "required": [
+          "device_id",
+          "policy",
+          "sources",
+          "updated_at"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ServerUnauthorized"
+     },
+     "403": {
+      "description": "The account may not do this, or the device is not in the caller's organization or scope",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerError"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such device or kind of rule",
       "content": {
        "application/json": {
         "schema": {

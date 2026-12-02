@@ -7227,6 +7227,22 @@
    "permission": "server.config"
   },
   {
+   "name": "resource-control use-default",
+   "summary": "Hand one kind of a device's rules back to the default rules.",
+   "route": "DELETE /api/panel/resource-control/policies/{deviceId}/{kind}",
+   "args": [
+    {
+     "name": "deviceId",
+     "help": "The device ID"
+    },
+    {
+     "name": "kind",
+     "help": "usb, optical, monitors, disks or quotas"
+    }
+   ],
+   "permission": "server.config"
+  },
+  {
    "name": "restart advanced",
    "summary": "Restart after a change to an advanced settings file.",
    "route": "POST /api/settings/advanced/restart",
@@ -12162,6 +12178,10 @@
   },
   {
    "route": "DELETE /api/nd/api/panel/policies/{orgId}/update",
+   "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
+  },
+  {
+   "route": "DELETE /api/nd/api/panel/resource-control/policies/{deviceId}/{kind}",
    "reason": "The same route at the /api/nd address the old console also served; the command line uses the main address."
   },
   {

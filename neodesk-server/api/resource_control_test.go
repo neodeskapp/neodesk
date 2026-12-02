@@ -25,8 +25,8 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 			t.Errorf("%s does not check the device scope", pattern)
 		}
 	}
-	if n != 5 {
-		t.Errorf("%d resource control routes, want 5", n)
+	if n != 6 {
+		t.Errorf("%d resource control routes, want 6", n)
 	}
 
 	srv, _ := newInternalServer(t, nil)
@@ -34,6 +34,7 @@ func TestResourceControlRoutesNeedServerConfig(t *testing.T) {
 	for _, call := range [][3]string{
 		{http.MethodGet, "/api/devices/PEERAAA1/resources", ""},
 		{http.MethodPost, "/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"blocked"}`},
+		{http.MethodDelete, "/api/devices/PEERAAA1/resources/usb", ""},
 		{http.MethodGet, "/api/org/default/resource-policy", ""},
 		{http.MethodPut, "/api/org/default/resource-policy", `{}`},
 		{http.MethodGet, "/api/org/default/resource-policy/compliance", ""},
@@ -201,5 +202,52 @@ func TestResourceCompliance(t *testing.T) {
 	// PEERBBB2's own optical rule allows everything and wins over the default
 	if c["with_policy"] != 2.0 || c["no_policy"] != 1.0 || category(c, "optical") != `{"enforced":2,"total":3}` {
 		t.Fatalf("with a default: %v", c)
+	}
+}
+
+// Removing a device's own rule of one kind hands that kind back to the
+// default; its other kinds stay (#519).
+func TestDeviceResourceRuleRemoved(t *testing.T) {
+	srv, database := newInternalServer(t, nil)
+	for _, call := range [][2]string{
+		{"/api/devices/PEERAAA1/resources/usb", `{"storage_policy":"allowed"}`},
+		{"/api/devices/PEERAAA1/resources/optical", `{"policy":"blocked"}`},
+	} {
+		if status, body := asConsole(t, srv, http.MethodPost, call[0], call[1]); status != http.StatusOK {
+			t.Fatalf("save %s: %d %s", call[0], status, body)
+		}
+	}
+	if status, body := asConsole(t, srv, http.MethodPut, "/api/org/default/resource-policy", `{"usb":{"storage_policy":"blocked"}}`); status != http.StatusOK {
+		t.Fatalf("save the default: %d %s", status, body)
+	}
+
+	status, body := asConsole(t, srv, http.MethodDelete, "/api/devices/PEERAAA1/resources/usb", "")
+	if status != http.StatusOK {
+		t.Fatalf("remove usb: %d %s", status, body)
+	}
+	if !strings.Contains(body, `"usb":{"storage_policy":"blocked","whitelist":[],"audit_log":true}`) ||
+		!strings.Contains(body, `"sources":{"optical":"device","usb":"default"}`) {
+		t.Errorf("after removing usb the device follows %s, want the default's usb and its own optical", body)
+	}
+	list, err := database.ResourcePolicies("device", "PEERAAA1")
+	if err != nil || len(list) != 1 || list[0].Kind != "optical" {
+		t.Errorf("the device keeps %d rules (%v), want its optical one", len(list), err)
+	}
+
+	// Again: nothing to remove, the same answer
+	if status, body := asConsole(t, srv, http.MethodDelete, "/api/devices/PEERAAA1/resources/usb", ""); status != http.StatusOK || !strings.Contains(body, `"usb":"default"`) {
+		t.Errorf("removing it again: %d %s", status, body)
+	}
+	for _, c := range []struct {
+		path   string
+		status int
+		error  string
+	}{
+		{"/api/devices/PEERAAA1/resources/printers", 404, "Unknown kind of rule"},
+		{"/api/devices/NOSUCH01/resources/usb", 404, "Device not found"},
+	} {
+		if status, body := asConsole(t, srv, http.MethodDelete, c.path, ""); status != c.status || decode(t, body)["error"] != c.error {
+			t.Errorf("DELETE %s: %d %s, want %d %q", c.path, status, body, c.status, c.error)
+		}
 	}
 }

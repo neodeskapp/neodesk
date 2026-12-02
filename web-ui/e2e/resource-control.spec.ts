@@ -95,3 +95,47 @@ test('the default rules are saved and a device without its own rule follows them
 
 	await saveDefault(before);
 });
+
+test('a device hands its own rule of a kind back to the default (#519)', async ({ page }) => {
+	await page.goto(`${UI}/resource-control`);
+	const rows = page.locator('tbody tr[data-key]');
+	await waitData(rows.first()).toBeVisible();
+	const row = rows.nth(1);
+	const sheet = page.getByRole('dialog');
+	const disks = sheet.getByRole('region', { name: 'Disks' });
+	const readonly = disks.getByRole('checkbox', { name: 'Make disks read-only' });
+	const useDefault = sheet.getByRole('button', { name: 'Use the default rules: Disks' });
+
+	async function open() {
+		await row.locator('td').nth(1).click();
+		await expect(sheet).toBeVisible();
+		await waitData(sheet.locator('h3.form-section-title')).toHaveCount(5);
+	}
+	async function close() {
+		await page.keyboard.press('Escape');
+		await expect(sheet).toBeHidden();
+	}
+
+	await open();
+	// The device gets a disk rule of its own that differs from what it followed
+	const before = await readonly.isChecked();
+	await readonly.setChecked(!before);
+	await sheet.getByRole('button', { name: 'Save rules' }).click();
+	await waitData(sheet.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(disks.getByText('This device has its own rule of this kind.')).toBeVisible();
+
+	await useDefault.click();
+	await waitData(disks.getByText('This device has its own rule of this kind.')).toHaveCount(0);
+	await expect(readonly).toBeChecked({ checked: before });
+	await expect(useDefault).toHaveCount(0);
+	await close();
+
+	await page.reload();
+	await waitData(rows.first()).toBeVisible();
+	await open();
+	await expect(disks.getByText('This device has its own rule of this kind.')).toHaveCount(0);
+	await expect(useDefault).toHaveCount(0);
+	await expect(readonly).toBeChecked({ checked: before });
+	await expectNoAxeViolations(page);
+	await close();
+});

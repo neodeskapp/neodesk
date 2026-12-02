@@ -79,6 +79,17 @@ func (s *SQLiteDB) SaveResourcePolicy(p *ResourcePolicy) error {
 	return err
 }
 
+func (s *SQLiteDB) DeleteResourcePolicy(scope, scopeID, kind string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	res, err := s.db.Exec(`DELETE FROM resource_policies WHERE scope = ? AND scope_id = ? AND kind = ?`, scope, scopeID, kind)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 func (s *SQLiteDB) ReplaceResourcePolicies(scope, scopeID string, list []*ResourcePolicy) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -130,6 +141,16 @@ func (pg *PostgresDB) SaveResourcePolicy(p *ResourcePolicy) error {
 			updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by`,
 		p.Scope, p.ScopeID, p.Kind, p.Settings, p.UpdatedAt, p.UpdatedBy)
 	return err
+}
+
+func (pg *PostgresDB) DeleteResourcePolicy(scope, scopeID, kind string) (bool, error) {
+	ctx, cancel := pg.opCtx()
+	defer cancel()
+	tag, err := pg.pool.Exec(ctx, `DELETE FROM resource_policies WHERE scope = $1 AND scope_id = $2 AND kind = $3`, scope, scopeID, kind)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() > 0, nil
 }
 
 func (pg *PostgresDB) ReplaceResourcePolicies(scope, scopeID string, list []*ResourcePolicy) error {
