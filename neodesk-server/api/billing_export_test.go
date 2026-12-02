@@ -22,9 +22,9 @@ func TestBillingExportNamesTheBillingDay(t *testing.T) {
 	t.Cleanup(serverzone.Swap(auckland))
 	srv.now = func() time.Time { return time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC) }
 	for path, want := range map[string]string{
-		"/api/billing/sessions/export?format=csv": `attachment; filename="billing-sessions-20260315.csv"`,
-		"/api/billing/reports/export?format=csv":  `attachment; filename="billing-reports-20260315.csv"`,
-		"/api/billing/reports/export?format=pdf":  `attachment; filename="billing-reports-20260315.pdf"`,
+		"/api/billing/sessions/export?format=csv": `attachment; filename="billing-sessions-2026-03-15.csv"`,
+		"/api/billing/reports/export?format=csv":  `attachment; filename="billing-reports-2026-03-15.csv"`,
+		"/api/billing/reports/export?format=pdf":  `attachment; filename="billing-reports-2026-03-15.pdf"`,
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		req.RemoteAddr = "127.0.0.1:50000"

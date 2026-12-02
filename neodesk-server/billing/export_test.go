@@ -10,19 +10,49 @@ import (
 
 func TestWriteReportsCSV(t *testing.T) {
 	data, err := WriteReportsCSV([]ReportExportRow{{
-		SessionID: "s1", DeviceID: "dev", Summary: "Fixed issue", CreatedAt: time.Now().UTC(),
+		SessionID: "s1", DeviceID: "dev", Summary: "Fixed issue", BilledMin: 75,
+		AmountMinor: 123450, Currency: "EUR", CreatedAt: time.Date(2026, 12, 2, 14, 3, 5, 123456789, time.FixedZone("CET", 3600)),
+	}, {
+		SessionID: "s2", AmountMinor: 1235, Currency: "JPY", CreatedAt: time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC),
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(data) == 0 || data[0] != 's' {
-		t.Fatalf("unexpected csv: %q", string(data[:20]))
+	if !strings.HasPrefix(string(data), "\xef\xbb\xbfsession_id,") || !strings.Contains(string(data), "\r\n") {
+		t.Fatalf("not a CSV with a byte order mark and CRLF: %q", data)
+	}
+	rows := readCSV(t, data)
+	if len(rows) != 3 {
+		t.Fatalf("%d lines, want 3: %q", len(rows), rows)
+	}
+	col := map[string]int{}
+	for i, name := range rows[0] {
+		col[name] = i
+	}
+	for i, want := range []struct{ minutes, amount, currency, at string }{
+		{"75", "1234.50", "EUR", "2026-12-02T13:03:05.123Z"},
+		{"0", "1235", "JPY", "2026-12-02T00:00:00.000Z"},
+	} {
+		row := rows[i+1]
+		if row[col["billed_minutes"]] != want.minutes || row[col["amount"]] != want.amount || row[col["currency"]] != want.currency {
+			t.Errorf("row %d = %q, want %s minutes, %s %s", i+1, row, want.minutes, want.amount, want.currency)
+		}
+		at, err := time.Parse(time.RFC3339Nano, row[col["created_at"]])
+		if err != nil || row[col["created_at"]] != want.at || at.Location() != time.UTC {
+			t.Errorf("row %d created_at = %q, want %q", i+1, row[col["created_at"]], want.at)
+		}
 	}
 }
 
+// readCSV parses an export as a spreadsheet would: the byte order mark
+// stripped, then encoding/csv.
 func readCSV(t *testing.T, data []byte) [][]string {
 	t.Helper()
-	records, err := csv.NewReader(strings.NewReader(string(data))).ReadAll()
+	text, ok := strings.CutPrefix(string(data), "\xef\xbb\xbf")
+	if !ok {
+		t.Fatalf("no byte order mark: %q", data)
+	}
+	records, err := csv.NewReader(strings.NewReader(text)).ReadAll()
 	if err != nil {
 		t.Fatalf("read csv: %v", err)
 	}
@@ -43,8 +73,9 @@ func TestReportsCSVKeepsFormulasAsText(t *testing.T) {
 	}
 	rows := readCSV(t, data)
 	want := [][]string{
-		{"s1", "dev", "org", "'@op", `'=HYPERLINK("http://x","y")`, "'+cmd", "'-1+2", "0", "-5.00", "EUR", "2026-01-02T03:04:05Z"},
-		{"s2", "", "", "", "'\tcalc", "'\rx", "T-1 = done", "0", "0.00", "", "2026-01-02T03:04:05Z"},
+		{"s1", "dev", "org", "'@op", `'=HYPERLINK("http://x","y")`, "'+cmd", "'-1+2", "0", "-5.00", "EUR", "2026-01-02T03:04:05.000Z"},
+		// CRLF line ends: a lone carriage return in a cell is dropped
+		{"s2", "", "", "", "'\tcalc", "'x", "T-1 = done", "0", "0.00", "", "2026-01-02T03:04:05.000Z"},
 	}
 	for i, w := range want {
 		got := rows[i+1]
@@ -65,7 +96,7 @@ func TestSessionsCSVKeepsFormulasAsText(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := readCSV(t, data)
-	want := []string{"'=1+1", "'+org", "'-dev", "'@op", "ended", "overage", "3", "-1.50", "EUR", "2026-01-02T03:00:00Z", "2026-01-02T04:00:00Z"}
+	want := []string{"'=1+1", "'+org", "'-dev", "'@op", "ended", "overage", "3", "-1.50", "EUR", "2026-01-02T03:00:00.000Z", "2026-01-02T04:00:00.000Z"}
 	if strings.Join(rows[1], "|") != strings.Join(want, "|") {
 		t.Errorf("row = %q, want %q", rows[1], want)
 	}

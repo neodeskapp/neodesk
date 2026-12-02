@@ -2,13 +2,12 @@ package billing
 
 import (
 	"bytes"
-	"encoding/csv"
 	"fmt"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
@@ -44,50 +43,34 @@ type SessionExportRow struct {
 	EndedAt            *time.Time
 }
 
-// csvText makes a text cell safe to open in a spreadsheet: a cell that
-// starts with a character a spreadsheet reads as the start of a formula
-// gets a single quote in front, so it shows as text.
-func csvText(s string) string {
-	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
-		return "'" + s
-	}
-	return s
-}
+// ReportsCSVHeader are the columns of the work reports CSV.
+var ReportsCSVHeader = []string{"session_id", "device_id", "org_id", "operator_id", "summary", "category", "ticket_ref", "billed_minutes", "amount", "currency", "created_at"}
 
-// WriteReportsCSV writes work reports as CSV bytes.
+// WriteReportsCSV writes work reports as a CSV file (package exportfile).
 func WriteReportsCSV(rows []ReportExportRow) ([]byte, error) {
-	var buf bytes.Buffer
-	w := csv.NewWriter(&buf)
-	_ = w.Write([]string{"session_id", "device_id", "org_id", "operator_id", "summary", "category", "ticket_ref", "billed_minutes", "amount", "currency", "created_at"})
+	lines := make([][]string, 0, len(rows))
 	for _, r := range rows {
-		_ = w.Write([]string{
-			csvText(r.SessionID), csvText(r.DeviceID), csvText(r.OrgID), csvText(r.OperatorID),
-			csvText(r.Summary), csvText(r.Category), csvText(r.TicketRef),
-			strconv.Itoa(r.BilledMin), money.Format(r.AmountMinor, r.Currency), csvText(r.Currency), r.CreatedAt.Format(time.RFC3339),
+		lines = append(lines, []string{
+			exportfile.Text(r.SessionID), exportfile.Text(r.DeviceID), exportfile.Text(r.OrgID), exportfile.Text(r.OperatorID),
+			exportfile.Text(r.Summary), exportfile.Text(r.Category), exportfile.Text(r.TicketRef),
+			exportfile.Int(int64(r.BilledMin)), exportfile.Amount(r.AmountMinor, r.Currency), exportfile.Text(r.Currency), exportfile.Time(r.CreatedAt),
 		})
 	}
-	w.Flush()
-	return buf.Bytes(), w.Error()
+	return exportfile.CSV(ReportsCSVHeader, lines)
 }
 
-// WriteSessionsCSV writes billing sessions as CSV bytes.
+// WriteSessionsCSV writes billing sessions as a CSV file (package
+// exportfile).
 func WriteSessionsCSV(rows []SessionExportRow) ([]byte, error) {
-	var buf bytes.Buffer
-	w := csv.NewWriter(&buf)
-	_ = w.Write([]string{"id", "org_id", "device_id", "operator_id", "status", "billing_phase", "billed_minutes", "amount_overage", "currency", "started_at", "ended_at"})
+	lines := make([][]string, 0, len(rows))
 	for _, r := range rows {
-		ended := ""
-		if r.EndedAt != nil {
-			ended = r.EndedAt.Format(time.RFC3339)
-		}
-		_ = w.Write([]string{
-			csvText(r.ID), csvText(r.OrgID), csvText(r.DeviceID), csvText(r.OperatorID), csvText(r.Status), csvText(r.BillingPhase),
-			strconv.Itoa(r.BilledMinutes), money.Format(r.AmountOverageMinor, r.Currency), csvText(r.Currency),
-			r.StartedAt.Format(time.RFC3339), ended,
+		lines = append(lines, []string{
+			exportfile.Text(r.ID), exportfile.Text(r.OrgID), exportfile.Text(r.DeviceID), exportfile.Text(r.OperatorID), exportfile.Text(r.Status), exportfile.Text(r.BillingPhase),
+			exportfile.Int(int64(r.BilledMinutes)), exportfile.Amount(r.AmountOverageMinor, r.Currency), exportfile.Text(r.Currency),
+			exportfile.Time(r.StartedAt), exportfile.TimeOf(r.EndedAt),
 		})
 	}
-	w.Flush()
-	return buf.Bytes(), w.Error()
+	return exportfile.CSV([]string{"id", "org_id", "device_id", "operator_id", "status", "billing_phase", "billed_minutes", "amount_overage", "currency", "started_at", "ended_at"}, lines)
 }
 
 // WriteReportsPDF writes a minimal text PDF with report lines.
