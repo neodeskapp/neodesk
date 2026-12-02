@@ -26,12 +26,15 @@ func Register(d *kit.Deps) {
 	manage := []kit.Middleware{d.RequireAuth, d.RequirePermission("org.manage_devices")}
 
 	r.Get("/api/panel/fleet/availability", h.availability, manage...)
+	// The organizations whose resources the account manages (orgs.go)
+	r.Get("/api/panel/fleet/organizations", h.organizations, manage...)
 
-	// Resource mapping
-	r.Get("/api/panel/fleet/resources/{orgId}", h.pass("GET", "/fleet/resources/{orgId}"), manage...)
-	r.Post("/api/panel/fleet/resources/{orgId}", h.passBody("POST", "/fleet/resources/{orgId}"), manage...)
-	r.Put("/api/panel/fleet/resources/{orgId}/{resourceId}", h.passBody("PUT", "/fleet/resources/{orgId}/{resourceId}"), manage...)
-	r.Delete("/api/panel/fleet/resources/{orgId}/{resourceId}", h.pass("DELETE", "/fleet/resources/{orgId}/{resourceId}"), manage...)
+	// Resource mapping, of the organizations the account is a member of
+	// (orgs.go)
+	r.Get("/api/panel/fleet/resources/{orgId}", h.memberOf("/fleet/resources/{orgId}", h.pass("GET", "/fleet/resources/{orgId}")), manage...)
+	r.Post("/api/panel/fleet/resources/{orgId}", h.memberOf("/fleet/resources/{orgId}", h.passBody("POST", "/fleet/resources/{orgId}")), manage...)
+	r.Put("/api/panel/fleet/resources/{orgId}/{resourceId}", h.memberOf("/fleet/resources/{orgId}/{resourceId}", h.passBody("PUT", "/fleet/resources/{orgId}/{resourceId}")), manage...)
+	r.Delete("/api/panel/fleet/resources/{orgId}/{resourceId}", h.memberOf("/fleet/resources/{orgId}/{resourceId}", h.pass("DELETE", "/fleet/resources/{orgId}/{resourceId}")), manage...)
 
 	// Task scheduler
 	// An account with a device scope sees and changes only the tasks,
@@ -47,6 +50,8 @@ func Register(d *kit.Deps) {
 	r.Delete("/api/panel/fleet/tasks/{taskId}", h.ownTask(h.pass("DELETE", "/fleet/tasks/{taskId}")), manage...)
 	r.Get("/api/panel/fleet/tasks/{taskId}/output", h.ownTask(h.pass("GET", "/fleet/tasks/{taskId}/output")), manage...)
 	r.Post("/api/panel/fleet/tasks/{taskId}/retry", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/retry")), manage...)
+	r.Post("/api/panel/fleet/tasks/{taskId}/run", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/run")), manage...)
+	r.Post("/api/panel/fleet/tasks/{taskId}/cancel", h.ownTask(h.pass("POST", "/fleet/tasks/{taskId}/cancel")), manage...)
 
 	// Workflows
 	r.Get("/api/panel/fleet/workflows", h.scoped("workflows", h.keepWorkflow, "/fleet/workflows"), manage...)

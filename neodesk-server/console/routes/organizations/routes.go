@@ -18,6 +18,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 type handlers struct {
@@ -25,6 +26,8 @@ type handlers struct {
 	groups  *devicegroups.Service
 	backend *goapi.Backend
 	log     *kit.Logger
+	// store holds the memberships the list keeps to (list.go)
+	store *store.DB
 	// logAction writes the audit log (kit.Deps.LogAction); nil writes
 	// nothing.
 	logAction func(r *http.Request, action, details string) error
@@ -32,7 +35,7 @@ type handlers struct {
 
 // Register adds the group's routes.
 func Register(d *kit.Deps) {
-	h := &handlers{api: d.GoAPI, groups: d.DeviceGroups, backend: d.Backend, log: d.Log}
+	h := &handlers{api: d.GoAPI, groups: d.DeviceGroups, backend: d.Backend, log: d.Log, store: d.Store}
 	if d.Audit != nil {
 		h.logAction = d.LogAction
 	}
@@ -41,7 +44,7 @@ func Register(d *kit.Deps) {
 	can := d.RequirePermission
 
 	// Organizations
-	r.Get("/api/panel/org", h.pass("GET", fixed("/org"), false), auth, can("user.view"))
+	r.Get("/api/panel/org", h.list, auth, can("user.view"))
 	r.Post("/api/panel/org", h.create, auth, can("org.create"))
 	r.Get("/api/panel/org/{id}", h.pass("GET", orgPath(""), false), auth, can("user.view"))
 	r.Put("/api/panel/org/{id}", h.update, auth, can("org.edit"))

@@ -82,7 +82,11 @@ const isMeta = (key: string) => key === 'meta' || key.startsWith('meta.') || key
  * merged texts fill missing keys with English, so the missing list decides;
  * its untranslated list marks the texts still in English.
  */
-export function buildRows(en: Texts, own: Texts | null, missing: Missing | null): TextRow[] {
+export function buildRows(
+	en: Texts,
+	own: Texts | null,
+	missing: (Pick<Missing, 'missing'> & Partial<Pick<Missing, 'untranslated'>>) | null
+): TextRow[] {
 	const enMap = flatten(en);
 	const ownMap = own ? flatten(own) : enMap;
 	const missingList = missing?.missing ?? [];

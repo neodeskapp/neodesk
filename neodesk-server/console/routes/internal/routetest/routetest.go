@@ -12,6 +12,7 @@ package routetest
 import (
 	"context"
 	"encoding/json"
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -59,6 +60,9 @@ type Options struct {
 	// Data is the server's database (console.Options.Data); nil gives the
 	// console none.
 	Data db.Database
+	// DeviceVault seals the passwords of shared address books' entries
+	// (console.Options.DeviceVault); nil stores none.
+	DeviceVault addressbooks.Vault
 	// MetricsSettings are the server's metrics settings
 	// (console.Options.MetricsSettings); nil gives the console none.
 	MetricsSettings *kit.MetricsSettings
@@ -164,7 +168,7 @@ func New(t *testing.T, o Options) *World {
 	if api == nil {
 		api = http.NotFoundHandler()
 	}
-	s, err := console.New(ctx, console.Options{Config: cfg, Store: db, API: api, Roles: o.Roles, Data: o.Data, MetricsSettings: o.MetricsSettings})
+	s, err := console.New(ctx, console.Options{Config: cfg, Store: db, API: api, Roles: o.Roles, Data: o.Data, DeviceVault: o.DeviceVault, MetricsSettings: o.MetricsSettings})
 	if err != nil {
 		t.Fatalf("console.New: %v", err)
 	}

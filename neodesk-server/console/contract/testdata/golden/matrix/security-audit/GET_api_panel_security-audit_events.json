@@ -125,7 +125,7 @@
     },
     {
      "path": "events[10].target",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[1].details.org_id",
@@ -145,7 +145,7 @@
     },
     {
      "path": "events[3].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[3].target",
@@ -161,7 +161,7 @@
     },
     {
      "path": "events[5].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[5].target",
@@ -185,7 +185,7 @@
     },
     {
      "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[8].target",
@@ -639,7 +639,7 @@
     },
     {
      "path": "events[10].target",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[11].details.org_id",
@@ -651,7 +651,7 @@
     },
     {
      "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[12].target",
@@ -667,7 +667,7 @@
     },
     {
      "path": "events[3].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[3].target",
@@ -683,7 +683,7 @@
     },
     {
      "path": "events[5].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[5].target",
@@ -707,7 +707,7 @@
     },
     {
      "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[8].target",
@@ -1184,7 +1184,7 @@
     },
     {
      "path": "events[10].target",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[11].details.org_id",
@@ -1196,7 +1196,7 @@
     },
     {
      "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
+     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[12].target",
@@ -1227,24 +1227,24 @@
      "pattern": "^[9aA+/_=-]+$"
     },
     {
-     "path": "events[2].details.id",
+     "path": "events[16].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[16].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[17].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[17].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[4].details.id",
      "pattern": "^[9aA+/_=-]{16}$"
-    },
-    {
-     "path": "events[5].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[5].target",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[6].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[6].target",
-     "pattern": "^[9aA+/_=-]+$"
     },
     {
      "path": "events[7].details.org_id",
@@ -1256,7 +1256,7 @@
     },
     {
      "path": "events[8].details.org_id",
-     "pattern": "^[9aA+/_=-]+$"
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
      "path": "events[8].target",
@@ -1274,7 +1274,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "count": 46,
+     "count": 48,
      "enabled": true,
      "events": [
       {
@@ -1287,6 +1287,26 @@
        "action": "config_changed",
        "actor": "e2e_server_admin",
        "target": "availability_history_enabled",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_server_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_server_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
        "timestamp": "<volatile>"
       },
       {
@@ -1700,7 +1720,7 @@
        "timestamp": "<volatile>"
       }
      ],
-     "total": 46
+     "total": 48
     }
    }
   },
@@ -1740,36 +1760,8 @@
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
     },
     {
-     "path": "events[10].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[10].target",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[11].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[11].target",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[12].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[12].target",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[13].details.org_id",
-     "pattern": "^[9aA+/_=-]{36}$"
-    },
-    {
-     "path": "events[13].target",
-     "pattern": "^[9aA+/_=-]+$"
+     "path": "events[11].details.id",
+     "pattern": "^[9aA+/_=-]{16}$"
     },
     {
      "path": "events[14].details.org_id",
@@ -1828,11 +1820,39 @@
      "pattern": "^[9aA+/_=-]+$"
     },
     {
-     "path": "events[2].details.id",
-     "pattern": "^[9aA+/_=-]{16}$"
+     "path": "events[21].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
     },
     {
-     "path": "events[7].details.id",
+     "path": "events[21].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[22].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[22].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[23].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[23].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[24].details.org_id",
+     "pattern": "^[9aA+/_=-]{36}$"
+    },
+    {
+     "path": "events[24].target",
+     "pattern": "^[9aA+/_=-]+$"
+    },
+    {
+     "path": "events[4].details.id",
      "pattern": "^[9aA+/_=-]{16}$"
     }
    ],
@@ -1852,6 +1872,26 @@
        "action": "config_changed",
        "actor": "e2e_super_admin",
        "target": "availability_history_enabled",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_super_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_super_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
        "timestamp": "<volatile>"
       },
       {
@@ -1891,6 +1931,26 @@
        "action": "config_changed",
        "actor": "e2e_server_admin",
        "target": "availability_history_enabled",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_server_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "actor": "e2e_server_admin",
+       "details": {
+        "action": "default_resource_policy_updated",
+        "kinds": ""
+       },
+       "target": "resource_policy",
        "timestamp": "<volatile>"
       },
       {
@@ -2257,45 +2317,9 @@
        },
        "target": "900100005",
        "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "finance"
-       },
-       "target": "900100004",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,finance"
-       },
-       "target": "900100003",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100002",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "peer_tags_updated",
-       "actor": "admin",
-       "details": {
-        "tags": "office,ground-floor"
-       },
-       "target": "900100001",
-       "timestamp": "<volatile>"
       }
      ],
-     "total": 51
+     "total": 55
     }
    }
   }

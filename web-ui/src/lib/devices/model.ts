@@ -290,3 +290,30 @@ export function countDevices(
 export function lastSeenValue(d: DeviceLike): number | null {
 	return parseDate(d.last_online)?.getTime() ?? null;
 }
+
+/* ── Tags in a long list ── */
+
+/**
+ * A long list's Tags cell, one line in a narrow column: the first tag and
+ * the others to count ("+2"), whose names its tooltip lists. Blank tags
+ * are left out; no tags gives null.
+ */
+export function tagSummary(
+	tags: readonly string[] | null | undefined
+): { first: string; more: string[] } | null {
+	const list = (tags ?? []).map((x) => x.trim()).filter(Boolean);
+	const [first, ...more] = list;
+	return first === undefined ? null : { first, more };
+}
+
+/* ── Folders and device groups ── */
+
+/**
+ * The name is one that `names` has already, ignoring case and the spaces
+ * around it: a folder named like a device group (or the other way round)
+ * is hard to tell apart where both are named, so their forms warn.
+ */
+export function nameTaken(name: string, names: readonly string[]): boolean {
+	const key = name.trim().toLocaleLowerCase();
+	return key !== '' && names.some((n) => n.trim().toLocaleLowerCase() === key);
+}

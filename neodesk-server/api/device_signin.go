@@ -12,6 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/crypto/devicevault"
@@ -62,6 +63,15 @@ func (s *Server) InitDeviceVault(dir string) error {
 	}
 	s.deviceVault = v
 	return nil
+}
+
+// DeviceVault is the key file of the device secrets, nil when it could
+// not be loaded. The returned interface is nil then too.
+func (s *Server) DeviceVault() addressbooks.Vault {
+	if s.deviceVault == nil {
+		return nil
+	}
+	return s.deviceVault
 }
 
 // signinUses remembers the sessions that used a saved sign-in: one use per

@@ -664,6 +664,18 @@ func firstBody(rs []reply) string {
 // knownClientAPI are the exchanges of the client API port where Go
 // answers otherwise than Node on purpose.
 var knownClientAPI = map[string]func(t *testing.T, got []reply, closed bool) string{
+	// The address book entry API (#407) put /api/ab/tags/{guid} on the
+	// path list, for POST only, where Node had no such path: GET is 405,
+	// and a POST passes the path list and its limits, to the API server in
+	// proxy mode (200, its echo) or to the console's own route in local
+	// mode, which asks for a sign-in (401, #486)
+	"other GET /api/ab/tags/x": statusIs(http.StatusMethodNotAllowed),
+	"other POST /api/ab/tags/x": func(_ *testing.T, got []reply, _ bool) string {
+		if len(got) != 1 || (got[0].status != http.StatusOK && got[0].status != http.StatusUnauthorized) {
+			return fmt.Sprintf("want one answer 200 (proxy) or 401 (local), got %v", statuses(got))
+		}
+		return ""
+	},
 	// The request line names another host: Node's forward went there
 	// (BUGS LS2); Go's goes to the API server it is set up with
 	"absolute form elsewhere": answersFromUpstream,

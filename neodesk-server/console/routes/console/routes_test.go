@@ -299,7 +299,7 @@ func TestBootstrap(t *testing.T) {
 		}
 
 		admin := decode(t, w.As("admin").Do("GET", "/api/console/bootstrap", "").Body)
-		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 62 {
+		if admin["isSuperAdmin"] != true || len(admin["permissions"].([]any)) != 63 {
 			t.Errorf("admin: isSuperAdmin %v, %d permissions", admin["isSuperAdmin"], len(admin["permissions"].([]any)))
 		}
 	})
@@ -422,6 +422,8 @@ var (
 		"settings:brand": "L494", "devices-add": "L494", "agents": "L494", "pairing": "L494", "activate-agent": "L494",
 		// Sites and their relay nodes, which Node never had
 		"sites": "sites",
+		// Shared address books, which Node never had
+		"address-books": "address books",
 		// Recordings kept on the server: the page and its settings tab
 		"recordings": "recordings", "settings:recordings": "recordings",
 		// Outgoing webhooks and notification channels
@@ -507,14 +509,15 @@ func withoutFixed(part string, raw json.RawMessage) json.RawMessage {
 		// and chat.canned_manage now; the chat's own tests pin them. Node had
 		// no user.security, user.impersonate and user.personal_data either
 		// (user management of 26 Nov 2026) and no recording permissions (recordings kept on the
-		// server, 29 Nov 2026); TestBootstrap counts them
+		// server, 29 Nov 2026), nor audit.verify (the hash chain check, 2 Dec
+		// 2026); TestBootstrap counts them
 		var list []string
 		if json.Unmarshal(raw, &list) != nil {
 			return raw
 		}
 		kept := []string{}
 		for _, p := range list {
-			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") {
+			if !strings.HasPrefix(p, "chat.") && !strings.HasPrefix(p, "recording.") && p != "user.security" && p != "user.impersonate" && p != "user.personal_data" && !strings.HasPrefix(p, "device.fields_") && p != "audit.verify" {
 				kept = append(kept, p)
 			}
 		}

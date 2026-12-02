@@ -181,6 +181,33 @@ func (c *columns) exec(ctx context.Context, table string, need []string, query s
 // erasedName in their place.
 type nameRef struct{ table, column string }
 
+// prefixedRef is a nameRef whose column holds the name after a prefix
+// ("schedule:<name>" for what a fleet schedule did for the account); the
+// erasure keeps the prefix.
+type prefixedRef struct {
+	nameRef
+	prefix string
+}
+
+// value is what the column holds for the name.
+func (r prefixedRef) value(name string) string { return r.prefix + name }
+
+// scheduleRefs are the columns that name the account a fleet workflow's
+// schedule ran for (#502).
+var scheduleRefs = []prefixedRef{
+	{nameRef{"fleet_tasks", "created_by"}, fleetSchedulePrefix},
+	{nameRef{"fleet_workflow_runs", "started_by"}, fleetSchedulePrefix},
+}
+
+// allNameRefs are nameRefs without a prefix, then scheduleRefs.
+func allNameRefs() []prefixedRef {
+	out := make([]prefixedRef, 0, len(nameRefs)+len(scheduleRefs))
+	for _, ref := range nameRefs {
+		out = append(out, prefixedRef{nameRef: ref})
+	}
+	return append(out, scheduleRefs...)
+}
+
 // nameRefs are the columns besides tickets, chat, sessions and the audit
 // log that name an account by its username. Tables and columns a
 // database lacks are passed over.
@@ -199,11 +226,14 @@ var nameRefs = []nameRef{
 	{"org_peer_credentials", "updated_by"},
 	{"device_signin", "updated_by"},
 	{"headless_devices", "updated_by"},
+	{"resource_policies", "updated_by"},
 	{"remote_targets", "created_by"},
 	{"device_passwords", "set_by"},
 	{"device_password_policies", "updated_by"},
 	{"fleet_tasks", "created_by"},
+	{"fleet_tasks", "updated_by"},
 	{"fleet_workflows", "created_by"},
+	{"fleet_workflows", "updated_by"},
 	{"fleet_workflow_runs", "started_by"},
 	{"site_enrollment_tokens", "created_by"},
 	{"integration_targets", "created_by"},
@@ -215,6 +245,10 @@ var nameRefs = []nameRef{
 	{"server_events", "actor"},
 	{"server_events", "target"},
 }
+
+// fleetSchedulePrefix starts the name of the account a fleet schedule
+// ran for (api.fleetSchedulePrefix).
+const fleetSchedulePrefix = "schedule:"
 
 // erasedName stands in the records that stay for an erased account's
 // name. The console shows it in the viewer's language

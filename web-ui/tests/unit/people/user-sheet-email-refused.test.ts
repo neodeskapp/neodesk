@@ -77,7 +77,7 @@ async function saveWithAddress(address: string) {
 }
 
 describe('edit user, a refused address', () => {
-	test('your own row without email settings: the rest is saved, why, and the way to the settings', async () => {
+	test('an address refused for lack of email settings: the rest is saved, why, and the way to the settings', async () => {
 		refusal = {
 			status: 409,
 			body: {
@@ -87,7 +87,10 @@ describe('edit user, a refused address', () => {
 				saved: ['groupGuids']
 			}
 		};
-		const { onsaved, onclose } = sheet({ id: 1, username: 'root', email: 'root@example.com' }, false);
+		const { onsaved, onclose } = sheet(
+			{ id: 7, username: 'carol', role: 'viewer', email: 'c@example.com' },
+			false
+		);
 		await saveWithAddress('new@example.com');
 		expect(
 			await screen.findByText('Other changes saved, the address not. Needs the email settings.')
@@ -109,7 +112,7 @@ describe('edit user, a refused address', () => {
 			status: 409,
 			body: { success: false, error: 'x', code: 'email_change_needs_mail', saved: ['groupGuids'] }
 		};
-		sheet({ id: 1, username: 'root', email: 'root@example.com' }, false);
+		sheet({ id: 7, username: 'carol', role: 'viewer', email: 'c@example.com' }, false);
 		await saveWithAddress('new@example.com');
 		await screen.findByText('Other changes saved, the address not. Needs the email settings.');
 		expect(screen.queryByRole('link', { name: 'account.email_settings_link' })).toBeNull();
@@ -147,5 +150,20 @@ describe('edit user, a refused address', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'actions.cancel' }));
 		expect(onclose).toHaveBeenCalledTimes(1);
 		expect(onsaved).not.toHaveBeenCalled();
+	});
+});
+
+describe('edit user, your own row', () => {
+	test('no new password and a read-only address: they change on Your account', async () => {
+		sheet({ id: 1, username: 'root', email: 'root@example.com' }, true);
+		expect(screen.queryByLabelText('users.new_password')).toBeNull();
+		expect(screen.getByLabelText('users.email').hasAttribute('readonly')).toBe(true);
+		expect(screen.getAllByText('users.security_own').length).toBeGreaterThan(0);
+	});
+
+	test("another account's row keeps both", async () => {
+		sheet({ id: 7, username: 'carol', role: 'viewer', email: 'c@example.com' }, true);
+		expect(screen.getByLabelText('users.new_password')).toBeTruthy();
+		expect(screen.getByLabelText('users.email').hasAttribute('readonly')).toBe(false);
 	});
 });

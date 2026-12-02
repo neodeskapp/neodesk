@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
@@ -81,14 +82,48 @@ func (h *handlers) getAppearance(w http.ResponseWriter, r *http.Request) {
 }
 
 // listBackgrounds answers GET /api/settings/branding/backgrounds: the
-// uploaded background pictures, newest first.
+// uploaded background pictures, newest first, each with inUse: whether
+// the stored settings or a saved profile use it (such a picture cannot be
+// deleted).
 func (h *handlers) listBackgrounds(w http.ResponseWriter, r *http.Request) {
 	list, err := h.d.Branding.ListBackgrounds()
 	if err != nil {
 		h.serverError(w, r, "List branding backgrounds", err)
 		return
 	}
+	used, err := h.d.Branding.PicturesInUse(r.Context())
+	if err != nil {
+		h.serverError(w, r, "List branding backgrounds", err)
+		return
+	}
+	for _, item := range list {
+		if o, ok := item.(*branding.Object); ok {
+			o.Set("inUse", used[o.Text("name")])
+		}
+	}
 	kit.OK(w, r, list)
+}
+
+// deleteBackground answers DELETE /api/settings/branding/backgrounds/{name}:
+// the uploaded background picture goes when nothing uses it
+// (branding.DeleteBackground). 404 for a name that is no such picture,
+// 409 for one the settings or a saved profile use.
+func (h *handlers) deleteBackground(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	err := h.d.Branding.DeleteBackground(r.Context(), name)
+	switch {
+	case errors.Is(err, branding.ErrPictureNotFound):
+		kit.Fail(w, r, http.StatusNotFound, inCallersLanguage(r, branding.ErrPictureNotFound.Error()))
+		return
+	case errors.Is(err, branding.ErrPictureInUse):
+		kit.Fail(w, r, http.StatusConflict, inCallersLanguage(r, branding.ErrPictureInUse.Error()))
+		return
+	case err != nil:
+		h.serverError(w, r, "Delete branding background", err)
+		return
+	}
+	_ = h.d.LogAction(r, "branding_bg_delete", "Deleted background: "+name)
+	kit.JSON(w, r, http.StatusOK, messageAnswer{Success: true, Message: "Background deleted"})
 }
 
 // listProfiles answers GET /api/settings/branding/profiles: the saved

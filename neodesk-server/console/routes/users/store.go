@@ -262,7 +262,8 @@ func renameAccount(ctx context.Context, db *store.DB, id int64, newName string) 
 // its address books when booksByName says address_books is keyed by name
 // (a stale book under the new name goes first; a table keyed by the
 // account's id needs nothing), its organization memberships, the strategy
-// assignments made for the name, and its sign-in attempts. A lockout of
+// assignments made for the name, its sign-in attempts, and the fleet
+// tasks and workflows it made or changed last. A lockout of
 // the new name is removed. Both names are trimmed first; nothing happens
 // when one is empty or they are the same. A table the database does not
 // have is skipped.
@@ -289,7 +290,16 @@ func renameCascade(ctx context.Context, tx *store.Tx, booksByName bool, oldValue
 		step{`UPDATE org_users SET username = ? WHERE username = ?`, []any{newName, oldName}},
 		step{`UPDATE strategy_assignments SET target_key = ? WHERE target_key = ? AND target_type = 'user'`, []any{newName, oldName}},
 		step{`DELETE FROM account_lockouts WHERE username = ?`, []any{newName}},
-		step{`UPDATE login_attempts SET username = ? WHERE username = ?`, []any{newName, oldName}})
+		step{`UPDATE login_attempts SET username = ? WHERE username = ?`, []any{newName, oldName}},
+		// fleet tasks and workflows run within their account's device
+		// scope, found by its name (#382)
+		step{`UPDATE fleet_tasks SET created_by = ? WHERE created_by = ?`, []any{newName, oldName}},
+		step{`UPDATE fleet_tasks SET updated_by = ? WHERE updated_by = ?`, []any{newName, oldName}},
+		// and what a workflow's schedule did for it (#502)
+		step{`UPDATE fleet_tasks SET created_by = ? WHERE created_by = ?`, []any{fleetSchedulePrefix + newName, fleetSchedulePrefix + oldName}},
+		step{`UPDATE fleet_workflow_runs SET started_by = ? WHERE started_by = ?`, []any{fleetSchedulePrefix + newName, fleetSchedulePrefix + oldName}},
+		step{`UPDATE fleet_workflows SET created_by = ? WHERE created_by = ?`, []any{newName, oldName}},
+		step{`UPDATE fleet_workflows SET updated_by = ? WHERE updated_by = ?`, []any{newName, oldName}})
 	for _, step := range steps {
 		if err := cascadeStep(ctx, tx, step.query, step.args...); err != nil {
 			return err

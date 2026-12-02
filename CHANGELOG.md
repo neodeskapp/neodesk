@@ -5,6 +5,209 @@
 
 ---
 
+## [3.7.163] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.162] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.161] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.160] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.159] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.158] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.157] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.156] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.155] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.154] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.153] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.152] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.151] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.150] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.149] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.148] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.147] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.146] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.145] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.144] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.143] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.142] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.141] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.140] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.139] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.138] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.137] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.136] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
+## [3.7.135] — 2026-12-02
+
+### Changed
+- _(none yet)_
+
+---
+
 ## [3.7.134] — 2026-12-02
 
 ### Changed
@@ -1706,3 +1909,32 @@ Second release candidate, and the first as NeoDesk.
 [3.7.132]: https://github.com/neodeskapp/neodesk/compare/v3.7.131...v3.7.132
 [3.7.133]: https://github.com/neodeskapp/neodesk/compare/v3.7.132...v3.7.133
 [3.7.134]: https://github.com/neodeskapp/neodesk/compare/v3.7.133...v3.7.134
+[3.7.135]: https://github.com/neodeskapp/neodesk/compare/v3.7.134...v3.7.135
+[3.7.136]: https://github.com/neodeskapp/neodesk/compare/v3.7.135...v3.7.136
+[3.7.137]: https://github.com/neodeskapp/neodesk/compare/v3.7.136...v3.7.137
+[3.7.138]: https://github.com/neodeskapp/neodesk/compare/v3.7.137...v3.7.138
+[3.7.139]: https://github.com/neodeskapp/neodesk/compare/v3.7.138...v3.7.139
+[3.7.140]: https://github.com/neodeskapp/neodesk/compare/v3.7.139...v3.7.140
+[3.7.141]: https://github.com/neodeskapp/neodesk/compare/v3.7.140...v3.7.141
+[3.7.142]: https://github.com/neodeskapp/neodesk/compare/v3.7.141...v3.7.142
+[3.7.143]: https://github.com/neodeskapp/neodesk/compare/v3.7.142...v3.7.143
+[3.7.144]: https://github.com/neodeskapp/neodesk/compare/v3.7.143...v3.7.144
+[3.7.145]: https://github.com/neodeskapp/neodesk/compare/v3.7.144...v3.7.145
+[3.7.146]: https://github.com/neodeskapp/neodesk/compare/v3.7.145...v3.7.146
+[3.7.147]: https://github.com/neodeskapp/neodesk/compare/v3.7.146...v3.7.147
+[3.7.148]: https://github.com/neodeskapp/neodesk/compare/v3.7.147...v3.7.148
+[3.7.149]: https://github.com/neodeskapp/neodesk/compare/v3.7.148...v3.7.149
+[3.7.150]: https://github.com/neodeskapp/neodesk/compare/v3.7.149...v3.7.150
+[3.7.151]: https://github.com/neodeskapp/neodesk/compare/v3.7.150...v3.7.151
+[3.7.152]: https://github.com/neodeskapp/neodesk/compare/v3.7.151...v3.7.152
+[3.7.153]: https://github.com/neodeskapp/neodesk/compare/v3.7.152...v3.7.153
+[3.7.154]: https://github.com/neodeskapp/neodesk/compare/v3.7.153...v3.7.154
+[3.7.155]: https://github.com/neodeskapp/neodesk/compare/v3.7.154...v3.7.155
+[3.7.156]: https://github.com/neodeskapp/neodesk/compare/v3.7.155...v3.7.156
+[3.7.157]: https://github.com/neodeskapp/neodesk/compare/v3.7.156...v3.7.157
+[3.7.158]: https://github.com/neodeskapp/neodesk/compare/v3.7.157...v3.7.158
+[3.7.159]: https://github.com/neodeskapp/neodesk/compare/v3.7.158...v3.7.159
+[3.7.160]: https://github.com/neodeskapp/neodesk/compare/v3.7.159...v3.7.160
+[3.7.161]: https://github.com/neodeskapp/neodesk/compare/v3.7.160...v3.7.161
+[3.7.162]: https://github.com/neodeskapp/neodesk/compare/v3.7.161...v3.7.162
+[3.7.163]: https://github.com/neodeskapp/neodesk/compare/v3.7.162...v3.7.163

@@ -35,6 +35,13 @@ const (
 	FleetRunFailed      = "failed"
 	FleetRunTimeout     = "timeout"
 	FleetRunUnsupported = "unsupported"
+	// FleetRunSkipped is a device the run left out: it is outside the
+	// device scope of the account the task runs for. The run's output
+	// says why.
+	FleetRunSkipped = "skipped"
+	// FleetRunCancelled is a run someone cancelled before the device
+	// answered: the device skips it, or its answer is not taken.
+	FleetRunCancelled = "cancelled"
 )
 
 // FleetRunOutputMax is the most output a run keeps: the last 64 KiB.
@@ -116,6 +123,10 @@ type FleetTask struct {
 	UpdatedAt     string `json:"updated_at"`
 	LastRun       string `json:"last_run"`
 	NextRun       string `json:"next_run"`
+	// UpdatedBy is who changed the task last, "" when nobody has since it
+	// was made. The task runs within that account's device scope, else
+	// within its creator's.
+	UpdatedBy string `json:"-"`
 	// Batch counts the task's runs: its runs on the devices carry the
 	// number of the run they belong to.
 	Batch      int   `json:"batch"`
@@ -164,6 +175,9 @@ type FleetWorkflow struct {
 	CreatedBy   string `json:"created_by"`
 	CreatedAt   string `json:"created_at"`
 	UpdatedAt   string `json:"updated_at"`
+	// UpdatedBy is who changed the workflow last ("" for nobody yet), as
+	// on a task
+	UpdatedBy string `json:"-"`
 }
 
 // FleetWorkflowRun is one execution (or dry run) of a workflow.
@@ -304,6 +318,7 @@ func fleetSchema(serial, bigint string) []string {
 			timeout ` + bigint + ` NOT NULL DEFAULT 300,
 			status TEXT NOT NULL DEFAULT 'pending',
 			created_by TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT '',
 			created_at TEXT NOT NULL DEFAULT '',
 			updated_at TEXT NOT NULL DEFAULT '',
 			last_run TEXT NOT NULL DEFAULT '',
@@ -336,6 +351,7 @@ func fleetSchema(serial, bigint string) []string {
 			nodes TEXT NOT NULL DEFAULT '[]',
 			connections TEXT NOT NULL DEFAULT '[]',
 			created_by TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT '',
 			created_at TEXT NOT NULL DEFAULT '',
 			updated_at TEXT NOT NULL DEFAULT ''
 		)`,
@@ -629,13 +645,13 @@ func (f *fleetStore) SaveFleetResourcesResult(deviceID string, commandID int64, 
 // ── Tasks ──────────────────────────────────────────────────────────────
 
 const fleetTaskColumns = `id, org_id, name, type, targets, schedule_type, schedule_value, script, retries, timeout,
-	status, created_by, created_at, updated_at, last_run, next_run, batch, workflow_id`
+	status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id`
 
 func scanFleetTask(scan func(dest ...any) error) (*FleetTask, error) {
 	t := &FleetTask{}
 	var retries, timeout, batch int64
 	err := scan(&t.ID, &t.OrgID, &t.Name, &t.Type, &t.Targets, &t.ScheduleType, &t.ScheduleValue, &t.Script,
-		&retries, &timeout, &t.Status, &t.CreatedBy, &t.CreatedAt, &t.UpdatedAt, &t.LastRun, &t.NextRun, &batch, &t.WorkflowID)
+		&retries, &timeout, &t.Status, &t.CreatedBy, &t.UpdatedBy, &t.CreatedAt, &t.UpdatedAt, &t.LastRun, &t.NextRun, &batch, &t.WorkflowID)
 	t.Retries, t.Timeout, t.Batch = int(retries), int(timeout), int(batch)
 	return t, err
 }
@@ -647,10 +663,10 @@ func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 		t.Status = FleetRunPending
 	}
 	id, err := f.b.insert(`INSERT INTO fleet_tasks (org_id, name, type, targets, schedule_type, schedule_value, script, retries, timeout,
-			status, created_by, created_at, updated_at, last_run, next_run, batch, workflow_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0, ?) RETURNING id`,
+			status, created_by, updated_by, created_at, updated_at, last_run, next_run, batch, workflow_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0, ?) RETURNING id`,
 		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
-		t.Status, t.CreatedBy, now, now, t.NextRun, t.WorkflowID)
+		t.Status, t.CreatedBy, t.UpdatedBy, now, now, t.NextRun, t.WorkflowID)
 	t.ID = id
 	return err
 }
@@ -658,9 +674,9 @@ func (f *fleetStore) CreateFleetTask(t *FleetTask) error {
 func (f *fleetStore) UpdateFleetTask(t *FleetTask) error {
 	t.UpdatedAt = f.stamp()
 	n, err := f.b.exec(`UPDATE fleet_tasks SET org_id = ?, name = ?, type = ?, targets = ?, schedule_type = ?, schedule_value = ?, script = ?,
-			retries = ?, timeout = ?, next_run = ?, updated_at = ? WHERE id = ?`,
+			retries = ?, timeout = ?, next_run = ?, updated_by = ?, updated_at = ? WHERE id = ?`,
 		t.OrgID, t.Name, t.Type, t.Targets, t.ScheduleType, t.ScheduleValue, t.Script, int64(t.Retries), int64(t.Timeout),
-		t.NextRun, t.UpdatedAt, t.ID)
+		t.NextRun, t.UpdatedBy, t.UpdatedAt, t.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}
@@ -775,9 +791,9 @@ func (f *fleetStore) StartFleetTaskBatch(id int64, nextRun string) (int, error) 
 
 // FleetTaskStatus is a task's status from the states of its last run:
 // pending while no device has started or finished, running while some
-// device has not finished, failed when a device failed, timed out or could
-// not run it, success when all succeeded. A task that has not run yet is
-// pending.
+// device has not finished, cancelled when the run was cancelled, failed
+// when a device failed, timed out or could not run it, success when all
+// succeeded. A task that has not run yet is pending.
 func FleetTaskStatus(counts map[string]int) string {
 	total, open := 0, 0
 	for status, n := range counts {
@@ -793,7 +809,9 @@ func FleetTaskStatus(counts map[string]int) string {
 		return FleetRunPending
 	case open > 0:
 		return FleetRunRunning
-	case counts[FleetRunFailed]+counts[FleetRunTimeout]+counts[FleetRunUnsupported] > 0:
+	case counts[FleetRunCancelled] > 0:
+		return FleetRunCancelled
+	case counts[FleetRunFailed]+counts[FleetRunTimeout]+counts[FleetRunUnsupported]+counts[FleetRunSkipped] > 0:
 		return FleetRunFailed
 	default:
 		return FleetRunSuccess
@@ -958,27 +976,27 @@ func prefixed(prefix, columns string) string {
 
 // ── Workflows ──────────────────────────────────────────────────────────
 
-const fleetWorkflowColumns = `id, org_id, name, nodes, connections, created_by, created_at, updated_at`
+const fleetWorkflowColumns = `id, org_id, name, nodes, connections, created_by, updated_by, created_at, updated_at`
 
 func scanFleetWorkflow(scan func(dest ...any) error) (*FleetWorkflow, error) {
 	w := &FleetWorkflow{}
-	err := scan(&w.ID, &w.OrgID, &w.Name, &w.Nodes, &w.Connections, &w.CreatedBy, &w.CreatedAt, &w.UpdatedAt)
+	err := scan(&w.ID, &w.OrgID, &w.Name, &w.Nodes, &w.Connections, &w.CreatedBy, &w.UpdatedBy, &w.CreatedAt, &w.UpdatedAt)
 	return w, err
 }
 
 func (f *fleetStore) CreateFleetWorkflow(w *FleetWorkflow) error {
 	now := f.stamp()
 	w.CreatedAt, w.UpdatedAt = now, now
-	id, err := f.b.insert(`INSERT INTO fleet_workflows (org_id, name, nodes, connections, created_by, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`, w.OrgID, w.Name, w.Nodes, w.Connections, w.CreatedBy, now, now)
+	id, err := f.b.insert(`INSERT INTO fleet_workflows (org_id, name, nodes, connections, created_by, updated_by, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`, w.OrgID, w.Name, w.Nodes, w.Connections, w.CreatedBy, w.UpdatedBy, now, now)
 	w.ID = id
 	return err
 }
 
 func (f *fleetStore) UpdateFleetWorkflow(w *FleetWorkflow) error {
 	w.UpdatedAt = f.stamp()
-	n, err := f.b.exec(`UPDATE fleet_workflows SET name = ?, nodes = ?, connections = ?, updated_at = ? WHERE id = ?`,
-		w.Name, w.Nodes, w.Connections, w.UpdatedAt, w.ID)
+	n, err := f.b.exec(`UPDATE fleet_workflows SET name = ?, nodes = ?, connections = ?, updated_by = ?, updated_at = ? WHERE id = ?`,
+		w.Name, w.Nodes, w.Connections, w.UpdatedBy, w.UpdatedAt, w.ID)
 	if err == nil && n == 0 {
 		err = ErrFleetNotFound
 	}

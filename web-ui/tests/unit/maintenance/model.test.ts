@@ -278,7 +278,17 @@ describe('the body of the window sheet', () => {
 
 describe('the device list', () => {
 	const held = {
-		devices: { 'dev-1': { window_id: 'w1', window_name: 'Patch night', until_ms: NOW + HOUR, grace: false } },
+		devices: {
+			'dev-1': {
+				window_id: 'w1',
+				window_name: 'Patch night',
+				until_ms: NOW + HOUR,
+				grace: false,
+				grace_min: 15,
+				can_end: false,
+				can_extend: false
+			}
+		},
 		all: null
 	};
 
@@ -289,7 +299,15 @@ describe('the device list', () => {
 	});
 
 	test('a window for the whole server marks every row, a device window first', () => {
-		const all = { window_id: 'w9', window_name: 'Datacenter move', until_ms: NOW, grace: true };
+		const all = {
+			window_id: 'w9',
+			window_name: 'Datacenter move',
+			until_ms: NOW,
+			grace: true,
+			grace_min: 15,
+			can_end: false,
+			can_extend: false
+		};
 		expect(heldFor('dev-2', { ...held, all })?.window_name).toBe('Datacenter move');
 		expect(heldFor('dev-1', { ...held, all })?.window_name).toBe('Patch night');
 	});

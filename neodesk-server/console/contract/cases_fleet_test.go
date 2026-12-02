@@ -84,6 +84,10 @@ func init() {
 		contract.Case{Name: "task-output-bad-id", Path: "/api/panel/fleet/tasks/bad%20id/output"},
 		contract.Case{Name: "task-retry", Method: "POST", Path: "/api/panel/fleet/tasks/task-1/retry", Body: map[string]any{}},
 		contract.Case{Name: "task-retry-bad-id", Method: "POST", Path: "/api/panel/fleet/tasks/bad%20id/retry", Body: map[string]any{}},
+		contract.Case{Name: "task-run", Method: "POST", Path: "/api/panel/fleet/tasks/task-1/run", Body: map[string]any{}},
+		contract.Case{Name: "task-run-bad-id", Method: "POST", Path: "/api/panel/fleet/tasks/bad%20id/run", Body: map[string]any{}},
+		contract.Case{Name: "task-cancel", Method: "POST", Path: "/api/panel/fleet/tasks/task-1/cancel", Body: map[string]any{}},
+		contract.Case{Name: "task-cancel-bad-id", Method: "POST", Path: "/api/panel/fleet/tasks/bad%20id/cancel", Body: map[string]any{}},
 
 		// Workflows
 		contract.Case{Name: "workflows", Path: "/api/panel/fleet/workflows"},

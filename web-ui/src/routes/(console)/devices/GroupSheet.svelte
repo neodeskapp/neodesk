@@ -3,7 +3,9 @@
   tag, or by their device field values), and who may see it. The tag field
   shows only for a tag group, the conditions only for a field group. A
   field group whose filter names fields the account doesn't see keeps its
-  filter: the conditions show read-only, with how many are hidden.
+  filter: the conditions show read-only, with how many are hidden. A name
+  a folder has already gets a warning under the field; saving it is still
+  allowed.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -15,6 +17,7 @@
 		type DeviceField
 	} from '#lib/api/deviceFieldPicker.ts';
 	import { saveDeviceGroup, type DeviceGroup } from '#lib/api/devices.ts';
+	import { nameTaken } from '#lib/devices/model.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
 	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
@@ -35,9 +38,17 @@
 	let {
 		group,
 		tags,
+		folderNames = [],
 		onclose,
 		onsaved
-	}: { group: DeviceGroup | null; tags: string[]; onclose: () => void; onsaved: () => void } = $props();
+	}: {
+		group: DeviceGroup | null;
+		tags: string[];
+		/** The folders' names, for the warning about a name both use */
+		folderNames?: readonly string[];
+		onclose: () => void;
+		onsaved: () => void;
+	} = $props();
 
 	const uid = $props.id();
 	let userGroups = $state.raw<UserGroup[]>([]);
@@ -100,6 +111,8 @@
 		}
 	});
 
+	const nameClash = $derived(nameTaken(form.values.name, folderNames));
+
 	function toggleGroup(guid: string, on: boolean) {
 		const v = form.values;
 		v.allowedGroups = on
@@ -124,6 +137,14 @@
 				<Input {...f} width="medium" maxlength={80} required bind:value={form.values.name} />
 			{/snippet}
 		</Field>
+		{#if nameClash}
+			<Notice
+				tone="warning"
+				class="name-clash"
+				role="status"
+				message={t('devices.group_name_used_by_folder')}
+			/>
+		{/if}
 		<FormSection title={tf('devices.group_section_members', 'Members')}>
 			<ChoiceList
 				label={t('customfields.group_kind')}
@@ -236,6 +257,10 @@
 </Sheet>
 
 <style>
+	/* The warning belongs to the name field above it */
+	form :global(.name-clash) {
+		margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+	}
 	.block {
 		display: flex;
 		flex-direction: column;

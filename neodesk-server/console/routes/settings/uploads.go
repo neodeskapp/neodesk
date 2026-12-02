@@ -157,20 +157,15 @@ type backgroundAnswer struct {
 // text field "target", the setting that takes it (bgImageUrl,
 // loginBgImageUrl, agentBgImageUrl or rdclientBgImageUrl). With a known
 // target the picture becomes that background at once and the answer
-// carries the saved settings; old pictures stay, as one may serve several
-// backgrounds.
+// carries the saved settings. Without a target the picture is only
+// stored (the settings page saves it with the next Save); any other
+// target is refused before anything is stored, with 400 "Invalid upload
+// target". Old pictures stay, as one may serve several backgrounds.
 func (h *handlers) uploadBackground(w http.ResponseWriter, r *http.Request) {
 	up, ok := readUpload(w, r, "background", branding.BackgroundMaxBytes, "File too large (max 8 MB)", acceptImage)
 	if !ok || !isPicture(w, r, up) {
 		return
 	}
-	b := h.d.Branding
-	stored, err := b.StoreBackground(up.File.MIMEType, bytes.NewReader(up.File.Buffer))
-	if err != nil {
-		failMessage(w, r, http.StatusBadRequest, err, "Upload failed")
-		return
-	}
-	url := "/uploads/" + stored
 	// A target that cannot be made text and a failed save left the old
 	// console's request without an answer (BUGS BR15): 500 here.
 	form, err := fields(up)
@@ -183,6 +178,17 @@ func (h *handlers) uploadBackground(w http.ResponseWriter, r *http.Request) {
 		h.d.WebUI.ServerError(w, r, err, http.StatusInternalServerError)
 		return
 	}
+	if target != "" && !branding.BackgroundTarget(target) {
+		kit.Fail(w, r, http.StatusBadRequest, inCallersLanguage(r, "Invalid upload target"))
+		return
+	}
+	b := h.d.Branding
+	stored, err := b.StoreBackground(up.File.MIMEType, bytes.NewReader(up.File.Buffer))
+	if err != nil {
+		failMessage(w, r, http.StatusBadRequest, err, "Upload failed")
+		return
+	}
+	url := "/uploads/" + stored
 	saved, applied, err := b.ApplyBackground(r.Context(), target, url)
 	if err != nil {
 		h.d.WebUI.ServerError(w, r, err, http.StatusInternalServerError)
