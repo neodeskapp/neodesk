@@ -157,7 +157,8 @@ test.describe('Pause live updates', () => {
 		});
 		await page.getByRole('button', { name: 'Refresh' }).click();
 		await expect.poll(() => loads.length).toBeGreaterThan(0);
-		await expect(page.getByText(/^Last updated /)).toBeVisible();
+		// The line on the page; the announcer says the same for screen readers
+		await expect(page.locator('#main-content').getByText(/^Last updated /)).toBeVisible();
 	});
 
 	test('the devices list has its own line, and only one', async ({ page }) => {

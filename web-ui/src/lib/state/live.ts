@@ -45,7 +45,7 @@ export function poll(fn: () => Promise<unknown>, opts: PollOptions): () => void 
 	const maxBackoff = opts.maxBackoff ?? Math.max(opts.every * 8, 60_000);
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let stopped = false;
-	let running = false;
+	let running: Promise<void> | null = null;
 	let failures = 0;
 	const pausable = !opts.essential;
 	const paused = () => pausable && liveUpdates.paused;
@@ -57,17 +57,23 @@ export function poll(fn: () => Promise<unknown>, opts: PollOptions): () => void 
 		timer = setTimeout(run, ms);
 	};
 
-	async function load(): Promise<void> {
-		running = true;
-		try {
-			await fn();
-			failures = 0;
-			if (pausable) markUpdated();
-		} catch {
-			failures++;
-		} finally {
-			running = false;
-		}
+	function load(): Promise<void> {
+		let done = false;
+		const p = (async () => {
+			try {
+				await fn();
+				failures = 0;
+				if (pausable) markUpdated();
+			} catch {
+				failures++;
+			} finally {
+				done = true;
+				running = null;
+			}
+		})();
+		// fn can throw before its first await, and then p has already settled
+		if (!done) running = p;
+		return p;
 	}
 
 	async function run() {
@@ -88,8 +94,11 @@ export function poll(fn: () => Promise<unknown>, opts: PollOptions): () => void 
 
 	const unregister = pausable
 		? registerPoller({
+				// A load that is still running started before the click: wait for
+				// it, then load again, so the data is newer than the Refresh
 				refresh: async () => {
-					if (stopped || running) return;
+					while (running) await running;
+					if (stopped) return;
 					await load();
 				},
 				resume: () => {
