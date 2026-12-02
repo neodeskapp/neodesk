@@ -8834,8 +8834,6 @@
     "legend_not": "łamią regułę",
     "legend_none": "nie mają reguł",
     "by_category": "Według rodzaju reguły",
-    "unavailable_note": "Ta wersja serwera nie potrafi jeszcze zapisywać reguł USB i dysków. Możesz przejrzeć opcje, ale zapis się nie uda, dopóki nie doda tego aktualizacja serwera.",
-    "save_unavailable": "Nie można zapisać: ta wersja serwera nie potrafi jeszcze zapisywać tych reguł.",
     "device_facts_title": "To urządzenie",
     "fact_id": "ID urządzenia",
     "tabs_save_hint": "Każdy rodzaj reguły ma własny przycisk Zapisz i zapisuje się osobno.",
@@ -8851,7 +8849,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Reguły domyślne",
+    "default_note": "Każde urządzenie stosuje te reguły dla każdego rodzaju reguły, dla którego nie ma własnej. Urządzenia otrzymują je, gdy ich agent następnym razem pobierze reguły.",
+    "default_loading": "Wczytywanie reguł domyślnych…",
+    "default_load_failed": "Nie udało się wczytać reguł domyślnych: {error}",
+    "default_none": "Nie zapisano reguł domyślnych. Pola pokazują wartości, które na wszystko pozwalają.",
+    "default_discard_message": "Niezapisane zmiany w regułach domyślnych zostaną utracone.",
+    "from_default": "Z reguł domyślnych. Zapisanie tu zmiany daje temu urządzeniu własną regułę tego rodzaju."
   },
   "sdk_studio": {
     "title": "SDK Studio",

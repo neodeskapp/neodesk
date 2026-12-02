@@ -8474,8 +8474,6 @@
     "legend_not": "megszeg egy szabályt",
     "legend_none": "nincs szabálya",
     "by_category": "Szabálytípus szerint",
-    "unavailable_note": "Ez a szerververzió még nem tudja tárolni az USB- és meghajtószabályokat. Átnézheti a beállításokat, de a mentés sikertelen lesz, amíg egy szerverfrissítés ezt nem pótolja.",
-    "save_unavailable": "Nem sikerült menteni: ez a szerververzió még nem tudja tárolni ezeket a szabályokat.",
     "device_facts_title": "Ez az eszköz",
     "fact_id": "Eszközazonosító",
     "tabs_save_hint": "Minden szabálytípusnak saját Mentés gombja van, és külön mentődik.",
@@ -8491,7 +8489,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Alapértelmezett szabályok",
+    "default_note": "Minden eszköz ezeket követi minden olyan szabályfajtánál, amelyhez nincs saját szabálya. Az eszközök akkor kapják meg, amikor az ügynökük legközelebb lekéri a szabályokat.",
+    "default_loading": "Alapértelmezett szabályok betöltése…",
+    "default_load_failed": "Az alapértelmezett szabályok nem tölthetők be: {error}",
+    "default_none": "Nincsenek mentett alapértelmezett szabályok. A mezők a mindent engedő értékeket mutatják.",
+    "default_discard_message": "Az alapértelmezett szabályok nem mentett módosításai elvesznek.",
+    "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap."
   },
   "sdk_studio": {
     "title": "SDK Studio",

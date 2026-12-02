@@ -8474,8 +8474,6 @@
     "legend_not": "bryter en regel",
     "legend_none": "har ingen regler",
     "by_category": "Etter type regel",
-    "unavailable_note": "Denne serverversjonen kan ennå ikke lagre regler for USB og stasjoner. Du kan se gjennom alternativene, men lagring mislykkes til en serveroppdatering legger det til.",
-    "save_unavailable": "Kunne ikke lagre: denne serverversjonen kan ennå ikke lagre disse reglene.",
     "device_facts_title": "Denne enheten",
     "fact_id": "Enhets-ID",
     "tabs_save_hint": "Hver type regel har sin egen Lagre-knapp og lagres for seg.",
@@ -8491,7 +8489,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Standardregler",
+    "default_note": "Hver enhet følger disse for hver type regel den ikke har en egen av. Enhetene får dem neste gang agenten deres henter reglene.",
+    "default_loading": "Laster inn standardreglene…",
+    "default_load_failed": "Kunne ikke laste inn standardreglene: {error}",
+    "default_none": "Ingen standardregler er lagret. Feltene viser verdiene som tillater alt.",
+    "default_discard_message": "Endringer i standardreglene som du ikke har lagret, går tapt.",
+    "from_default": "Fra standardreglene. Lagrer du en endring her, får denne enheten en egen regel av denne typen."
   },
   "sdk_studio": {
     "title": "SDK Studio",

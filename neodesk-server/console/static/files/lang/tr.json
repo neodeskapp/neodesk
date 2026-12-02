@@ -8474,8 +8474,6 @@
     "legend_not": "bir kuralı ihlal ediyor",
     "legend_none": "kuralı yok",
     "by_category": "Kural türüne göre",
-    "unavailable_note": "Bu sunucu sürümü USB ve sürücü kurallarını henüz kaydedemiyor. Seçeneklere göz atabilirsiniz, ancak bir sunucu güncellemesi bunu ekleyene kadar kaydetme başarısız olur.",
-    "save_unavailable": "Kaydedilemedi: bu sunucu sürümü bu kuralları henüz kaydedemiyor.",
     "device_facts_title": "Bu cihaz",
     "fact_id": "Cihaz kimliği",
     "tabs_save_hint": "Her kural türünün kendi Kaydet düğmesi vardır ve ayrı kaydedilir.",
@@ -8491,7 +8489,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "Varsayılan kurallar",
+    "default_note": "Her cihaz, kendine ait kuralı olmayan her kural türünde bunlara uyar. Cihazlar bunları, ajanları kuralları bir sonraki alışında alır.",
+    "default_loading": "Varsayılan kurallar yükleniyor…",
+    "default_load_failed": "Varsayılan kurallar yüklenemedi: {error}",
+    "default_none": "Kayıtlı varsayılan kural yok. Alanlar her şeye izin veren değerleri gösterir.",
+    "default_discard_message": "Varsayılan kurallarda kaydedilmemiş değişiklikler kaybolacak.",
+    "from_default": "Varsayılan kurallardan. Burada bir değişikliği kaydetmek bu cihaza bu türden kendi kuralını verir."
   },
   "sdk_studio": {
     "title": "SDK Studio",

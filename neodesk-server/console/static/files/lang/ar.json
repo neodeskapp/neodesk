@@ -8475,8 +8475,6 @@
     "legend_not": "تخالف قاعدة",
     "legend_none": "بلا قواعد",
     "by_category": "حسب نوع القاعدة",
-    "unavailable_note": "لا يستطيع إصدار الخادم هذا حفظ قواعد USB ومحركات الأقراص بعد. يمكنك تصفح الخيارات، لكن الحفظ سيفشل حتى يضيف تحديث للخادم هذه الميزة.",
-    "save_unavailable": "تعذر الحفظ: لا يستطيع إصدار الخادم هذا حفظ هذه القواعد بعد.",
     "device_facts_title": "هذا الجهاز",
     "fact_id": "معرف الجهاز",
     "tabs_save_hint": "لكل نوع من القواعد زر حفظ خاص به ويُحفظ بمفرده.",
@@ -8492,7 +8490,14 @@
     "add_partition": "Add a partition",
     "quotas_programs_hint_rows": "One program per row, for example chrome.exe.",
     "program_n": "Allowed program {n}",
-    "add_program": "Add a program"
+    "add_program": "Add a program",
+    "default_rules": "القواعد الافتراضية",
+    "default_note": "يتبع كل جهاز هذه القواعد في كل نوع من القواعد ليس له فيه قاعدة خاصة به. تحصل الأجهزة عليها في المرة التالية التي يجلب فيها الوكيل قواعدها.",
+    "default_loading": "جارٍ تحميل القواعد الافتراضية…",
+    "default_load_failed": "تعذّر تحميل القواعد الافتراضية: {error}",
+    "default_none": "لا توجد قواعد افتراضية محفوظة. تعرض الحقول القيم التي تسمح بكل شيء.",
+    "default_discard_message": "ستُفقد التغييرات غير المحفوظة على القواعد الافتراضية.",
+    "from_default": "من القواعد الافتراضية. حفظ تغيير هنا يمنح هذا الجهاز قاعدة خاصة به من هذا النوع."
   },
   "sdk_studio": {
     "title": "SDK Studio",
