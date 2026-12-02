@@ -86,6 +86,9 @@ func TestContractTakesThePackagesCurrency(t *testing.T) {
 	if status, body := asConsole(t, srv, http.MethodGet, "/api/billing/contracts", ""); status != http.StatusOK || !strings.Contains(body, `"currency":"JPY"`) {
 		t.Errorf("contract list: %d %s, want the package's JPY", status, body)
 	}
+	if status, body := asConsole(t, srv, http.MethodPut, "/api/billing/contracts/c1", `{"currency":"jpy"}`); status != http.StatusOK {
+		t.Errorf("contract update naming its own currency: %d %s, want 200", status, body)
+	}
 	if status, body := asConsole(t, srv, http.MethodPut, "/api/billing/contracts/c1", `{"currency":"EUR"}`); status != http.StatusBadRequest {
 		t.Errorf("contract update to EUR: %d %s, want 400", status, body)
 	}

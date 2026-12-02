@@ -197,7 +197,7 @@ func (s *Server) handleCreateBillingContract(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	// A contract bills in its package's currency
-	if body.Currency != "" && body.Currency != pkg.Currency {
+	if code, _ := money.Normalize(body.Currency); code != "" && code != pkg.Currency {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "currency comes from the package: " + pkg.Currency})
 		return
 	}
@@ -282,7 +282,7 @@ func (s *Server) handleUpdateBillingContract(w http.ResponseWriter, r *http.Requ
 	// A contract bills in its package's currency
 	if raw, ok := patch["currency"]; ok {
 		var cur string
-		if err := json.Unmarshal(raw, &cur); err != nil || cur != existing.Currency {
+		if err := json.Unmarshal(raw, &cur); err != nil || strings.ToUpper(strings.TrimSpace(cur)) != existing.Currency {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "currency comes from the package: " + existing.Currency})
 			return
 		}
