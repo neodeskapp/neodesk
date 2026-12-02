@@ -119,4 +119,19 @@ func TestUpdatePolicyReachesTheApps(t *testing.T) {
 	if got := strategyOf(companion); len(got) != 1 || got["allow-auto-update"] != "Y" {
 		t.Errorf("with Development builds: %v", got)
 	}
+	// The apps hand a setting back to the device when a sealed answer no
+	// longer carries it (the client's apply_strategy_options), so a
+	// cleared policy must leave both options out of every sealed answer
+	if err := srv.db.SetOrgSetting("org-up", "policy_update", `{}`); err != nil {
+		t.Fatal(err)
+	}
+	for _, identity := range []map[string]any{companion, desktopIdentity(deviceID, deviceUUID, "normal")} {
+		got := strategyOf(identity)
+		if _, ok := got["allow-auto-update"]; ok {
+			t.Errorf("cleared policy still sends allow-auto-update: %v", got)
+		}
+		if _, ok := got["update-channel"]; ok {
+			t.Errorf("cleared policy still sends update-channel: %v", got)
+		}
+	}
 }
