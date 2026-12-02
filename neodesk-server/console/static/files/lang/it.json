@@ -6481,6 +6481,7 @@
     "load_failed": "Impossibile caricare le richieste di aiuto.",
     "accept_failed": "Impossibile accettare la richiesta. Riprovi.",
     "resolve_failed": "Impossibile segnare la richiesta come risolta. Riprovi.",
+    "closed_meanwhile": "Questa richiesta è stata chiusa nel frattempo.",
     "accepted_live": "Richiesta accettata.",
     "resolved_live": "Richiesta segnata come risolta.",
     "app_opening": "Apertura di {app}. Se non succede nulla, {app} non è installato qui; si connetta invece dal browser.",

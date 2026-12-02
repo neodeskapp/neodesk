@@ -6487,6 +6487,7 @@
     "load_failed": "Cererile de ajutor nu au putut fi încărcate.",
     "accept_failed": "Cererea nu a putut fi acceptată. Încercați din nou.",
     "resolve_failed": "Cererea nu a putut fi marcată ca rezolvată. Încercați din nou.",
+    "closed_meanwhile": "Această solicitare a fost închisă între timp.",
     "accepted_live": "Cerere acceptată.",
     "resolved_live": "Cerere marcată ca rezolvată.",
     "app_opening": "Se deschide {app}. Dacă nu se întâmplă nimic, {app} nu este instalat aici; conectați-vă în schimb din browser.",

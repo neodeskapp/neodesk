@@ -6481,6 +6481,7 @@
     "load_failed": "No se pudieron cargar las solicitudes de ayuda.",
     "accept_failed": "No se pudo aceptar la solicitud. Inténtelo de nuevo.",
     "resolve_failed": "No se pudo marcar la solicitud como resuelta. Inténtelo de nuevo.",
+    "closed_meanwhile": "Esta solicitud se cerró mientras tanto.",
     "accepted_live": "Solicitud aceptada.",
     "resolved_live": "Solicitud marcada como resuelta.",
     "app_opening": "Abriendo {app}. Si no ocurre nada, {app} no está instalado en este equipo; conéctese desde el navegador.",

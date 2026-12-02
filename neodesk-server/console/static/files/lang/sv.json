@@ -6487,6 +6487,7 @@
     "load_failed": "Det gick inte att läsa in hjälpförfrågningar.",
     "accept_failed": "Det gick inte att acceptera förfrågan. Försök igen.",
     "resolve_failed": "Det gick inte att markera förfrågan som löst. Försök igen.",
+    "closed_meanwhile": "Den här förfrågan har stängts under tiden.",
     "accepted_live": "Förfrågan har accepterats.",
     "resolved_live": "Förfrågan har markerats som löst.",
     "app_opening": "Öppnar {app}. Om inget händer är {app} inte installerat här; anslut i webbläsaren i stället.",
