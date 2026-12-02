@@ -92,7 +92,7 @@ type verifiedSession struct {
 // session ends, for the web app's idle warning.
 func (h *handlers) verify(w http.ResponseWriter, r *http.Request) {
 	sess := kit.Session(r)
-	policy := h.sessions.Policy()
+	policy := sess.Policy()
 	answer := verified{Success: true, Session: verifiedSession{
 		CreatedAt:      sessionTime(sess, "createdAt"),
 		LastActivityAt: sessionTime(sess, "lastActivityAt"),

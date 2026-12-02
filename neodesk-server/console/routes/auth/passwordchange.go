@@ -224,5 +224,5 @@ func (h *handlers) finishSignIn(w http.ResponseWriter, r *http.Request, who acco
 		h.sessionFailure(w, r, "Session bookkeeping error:", err)
 		return
 	}
-	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(who, replaced, body))
+	kit.JSON(w, r, http.StatusOK, h.signedInAnswer(r, who, replaced, body))
 }
