@@ -2,7 +2,7 @@ package mail
 
 import (
 	"context"
-	"strconv"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"strings"
 	"time"
 
@@ -36,12 +36,13 @@ const maxSummaryLines = 50
 // and the number of alerts in the subject, one line per alert (time,
 // device, message), a button to the alerts.
 func alertSummaryMail(sum AlertSummary, w mailWords, f AlertFacts) brandmail.Mail {
-	count := strconv.Itoa(len(sum.Items))
+	reader := humanize.ForAccount(humanize.Account{Language: w.lang, Zone: f.Zone})
+	count := reader.Int(int64(len(sum.Items)))
 	vars := []string{"rule", sum.RuleName, "count", count, "server", f.Server}
 	var lines []string
 	for i, it := range sum.Items {
 		if i == maxSummaryLines {
-			lines = append(lines, w.say("maintenance.summary_mail.more", "count", strconv.Itoa(len(sum.Items)-maxSummaryLines)))
+			lines = append(lines, w.say("maintenance.summary_mail.more", "count", reader.Int(int64(len(sum.Items)-maxSummaryLines))))
 			break
 		}
 		when := it.TriggeredAt
