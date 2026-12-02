@@ -125,7 +125,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"billing-reports-20261202.csv\"",
+    "content-disposition": "attachment; filename=\"billing-reports-2026-12-02.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -153,9 +153,9 @@
    "body": {
     "kind": "bytes",
     "type": "text/csv",
-    "length": 110,
-    "sha256": "514e54c7b5faea1ce6b6d67d6cd63fffd91a8423cab54da6dee1209eca03e876",
-    "head": "session_id,device_id,org_id,operator_id,summary,category,ticket_ref,billed_minutes,amount,currency,created_at\n"
+    "length": 114,
+    "sha256": "d38297b028b2ff49db3cac7b26b8f79452f8505e47484de229bcf3849a9beede",
+    "head": "﻿session_id,device_id,org_id,operator_id,summary,category,ticket_ref,billed_minutes,amount,currency,created_at\r\n"
    }
   }
  ]

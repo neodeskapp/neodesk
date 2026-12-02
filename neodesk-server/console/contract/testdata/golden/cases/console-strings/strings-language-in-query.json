@@ -2406,6 +2406,13 @@
        "unit_minutes": "Minuten",
        "updated": "Paket gespeichert"
       },
+      "pdf": {
+       "amount": "Betrag",
+       "created": "Erstellt",
+       "empty": "Keine Arbeitsberichte.",
+       "time_zone": "Zeitzone",
+       "title": "Arbeitsberichte"
+      },
       "preview": {
        "company": "Firma",
        "devices": "Geräte",

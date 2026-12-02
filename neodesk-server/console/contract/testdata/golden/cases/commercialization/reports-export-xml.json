@@ -140,7 +140,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "format must be csv or pdf"
+     "error": "format must be csv"
     }
    }
   }

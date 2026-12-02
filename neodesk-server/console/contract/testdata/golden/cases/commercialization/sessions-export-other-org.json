@@ -125,7 +125,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"billing-sessions-20261202.csv\"",
+    "content-disposition": "attachment; filename=\"billing-sessions-2026-12-02.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -153,9 +153,9 @@
    "body": {
     "kind": "bytes",
     "type": "text/csv",
-    "length": 112,
-    "sha256": "d8ae1c347c629d753fdee89b4f04188fa4d86b567a19d2fc8dbf4f09e4ff932b",
-    "head": "id,org_id,device_id,operator_id,status,billing_phase,billed_minutes,amount_overage,currency,started_at,ended_at\n"
+    "length": 116,
+    "sha256": "e875b22e8b7f4e96d4551f90596c71dbd5ee2c9f1dc366da1391383b4d24b304",
+    "head": "﻿id,org_id,device_id,operator_id,status,billing_phase,billed_minutes,amount_overage,currency,started_at,ended_at\r\n"
    }
   }
  ]

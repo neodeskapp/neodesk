@@ -53,7 +53,7 @@
    "status": 200,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
-    "content-disposition": "attachment; filename=\"neodesk_inventory_2026-11-19.csv\"",
+    "content-disposition": "attachment; filename=\"inventory-report-2026-12-02.csv\"",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
     "content-type": "text/csv; charset=utf-8",
     "cross-origin-resource-policy": "same-origin",
@@ -78,9 +78,9 @@
    "body": {
     "kind": "bytes",
     "type": "text/csv",
-    "length": 37,
-    "sha256": "dc691034aed160604ac005e633b5c3963cb7df5bc4f42c833212846500208608",
-    "head": "total_inventoried,avg_ram_mb\n14,37595"
+    "length": 43,
+    "sha256": "684bbda43ff70514d45d6aacc683c889a1e0ebdc22ec6500e3018e3f418a9365",
+    "head": "﻿total_inventoried,avg_ram_mb\r\n14,37595\r\n"
    }
   }
  ]
