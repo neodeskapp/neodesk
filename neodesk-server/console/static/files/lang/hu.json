@@ -8483,7 +8483,9 @@
     "default_load_failed": "Az alapértelmezett szabályok nem tölthetők be: {error}",
     "default_none": "Nincsenek mentett alapértelmezett szabályok. A mezők a mindent engedő értékeket mutatják.",
     "default_discard_message": "Az alapértelmezett szabályok nem mentett módosításai elvesznek.",
-    "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap."
+    "from_default": "Az alapértelmezett szabályokból. Ha itt mentesz egy módosítást, az eszköz saját ilyen fajta szabályt kap.",
+    "use_default": "Alapértelmezett szabályok használata",
+    "own_rule": "Ennek az eszköznek saját ilyen fajta szabálya van."
   },
   "sdk_studio": {
     "title": "SDK Studio",

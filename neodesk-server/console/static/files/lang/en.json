@@ -8916,7 +8916,9 @@
         "default_load_failed": "Could not load the default rules: {error}",
         "default_none": "No default rules are saved. The fields show the values that allow everything.",
         "default_discard_message": "Changes you have not saved on the default rules will be lost.",
-        "from_default": "From the default rules. Saving a change here gives this device its own rule of this kind."
+        "from_default": "From the default rules. Saving a change here gives this device its own rule of this kind.",
+        "use_default": "Use the default rules",
+        "own_rule": "This device has its own rule of this kind."
     },
     "sdk_studio": {
         "title": "SDK Studio",

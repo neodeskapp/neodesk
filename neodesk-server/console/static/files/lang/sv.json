@@ -8483,7 +8483,9 @@
     "default_load_failed": "Det gick inte att läsa in standardreglerna: {error}",
     "default_none": "Inga standardregler är sparade. Fälten visar de värden som tillåter allt.",
     "default_discard_message": "Ändringar i standardreglerna som du inte har sparat går förlorade.",
-    "from_default": "Från standardreglerna. Sparar du en ändring här får enheten en egen regel av den här typen."
+    "from_default": "Från standardreglerna. Sparar du en ändring här får enheten en egen regel av den här typen.",
+    "use_default": "Använd standardreglerna",
+    "own_rule": "Den här enheten har en egen regel av den här typen."
   },
   "sdk_studio": {
     "title": "SDK Studio",

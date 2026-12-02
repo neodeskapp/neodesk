@@ -8483,7 +8483,9 @@
     "default_load_failed": "Không tải được quy tắc mặc định: {error}",
     "default_none": "Chưa lưu quy tắc mặc định nào. Các trường hiển thị giá trị cho phép mọi thứ.",
     "default_discard_message": "Các thay đổi chưa lưu trên quy tắc mặc định sẽ bị mất.",
-    "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này."
+    "from_default": "Lấy từ quy tắc mặc định. Lưu thay đổi ở đây sẽ cho thiết bị này quy tắc riêng thuộc loại này.",
+    "use_default": "Dùng quy tắc mặc định",
+    "own_rule": "Thiết bị này có quy tắc riêng thuộc loại này."
   },
   "sdk_studio": {
     "title": "SDK Studio",

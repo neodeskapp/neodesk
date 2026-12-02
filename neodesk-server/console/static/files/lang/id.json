@@ -8483,7 +8483,9 @@
     "default_load_failed": "Tidak dapat memuat aturan bawaan: {error}",
     "default_none": "Tidak ada aturan bawaan yang disimpan. Kolom menampilkan nilai yang mengizinkan semuanya.",
     "default_discard_message": "Perubahan pada aturan bawaan yang belum disimpan akan hilang.",
-    "from_default": "Dari aturan bawaan. Menyimpan perubahan di sini memberi perangkat ini aturan sendiri untuk jenis ini."
+    "from_default": "Dari aturan bawaan. Menyimpan perubahan di sini memberi perangkat ini aturan sendiri untuk jenis ini.",
+    "use_default": "Gunakan aturan bawaan",
+    "own_rule": "Perangkat ini memiliki aturan sendiri untuk jenis ini."
   },
   "sdk_studio": {
     "title": "SDK Studio",

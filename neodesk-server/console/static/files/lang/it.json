@@ -8477,7 +8477,9 @@
     "default_load_failed": "Impossibile caricare le regole predefinite: {error}",
     "default_none": "Non ci sono regole predefinite salvate. I campi mostrano i valori che consentono tutto.",
     "default_discard_message": "Le modifiche non salvate alle regole predefinite andranno perse.",
-    "from_default": "Dalle regole predefinite. Salvare una modifica qui dà a questo dispositivo una propria regola di questo tipo."
+    "from_default": "Dalle regole predefinite. Salvare una modifica qui dà a questo dispositivo una propria regola di questo tipo.",
+    "use_default": "Usa le regole predefinite",
+    "own_rule": "Questo dispositivo ha una propria regola di questo tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",

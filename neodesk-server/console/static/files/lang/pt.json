@@ -8477,7 +8477,9 @@
     "default_load_failed": "Não foi possível carregar as regras padrão: {error}",
     "default_none": "Não há regras padrão guardadas. Os campos mostram os valores que permitem tudo.",
     "default_discard_message": "As alterações não guardadas nas regras padrão serão perdidas.",
-    "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo."
+    "from_default": "Das regras padrão. Guardar uma alteração aqui dá a este dispositivo a sua própria regra deste tipo.",
+    "use_default": "Usar as regras padrão",
+    "own_rule": "Este dispositivo tem a sua própria regra deste tipo."
   },
   "sdk_studio": {
     "title": "SDK Studio",

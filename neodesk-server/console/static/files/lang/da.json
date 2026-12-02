@@ -8483,7 +8483,9 @@
     "default_load_failed": "Standardreglerne kunne ikke indlæses: {error}",
     "default_none": "Der er ingen gemte standardregler. Felterne viser de værdier, der tillader alt.",
     "default_discard_message": "Ændringer i standardreglerne, som du ikke har gemt, går tabt.",
-    "from_default": "Fra standardreglerne. Gemmer du en ændring her, får denne enhed sin egen regel af denne type."
+    "from_default": "Fra standardreglerne. Gemmer du en ændring her, får denne enhed sin egen regel af denne type.",
+    "use_default": "Brug standardreglerne",
+    "own_rule": "Denne enhed har sin egen regel af denne type."
   },
   "sdk_studio": {
     "title": "SDK Studio",
