@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/passkeys"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/stepup"
 )
 
 // Passkeys and security keys (console/passkeys). The browser runs each
@@ -23,7 +24,8 @@ import (
 // address it was started for.
 //
 //   - Your account: list, add (with the password, or for an account
-//     without one a sign-in of the last ten minutes), rename, remove.
+//     without one a sign-in of the last ten minutes), rename, remove (with
+//     the password, or a passkey or the app's code: stepup.Reconfirm).
 //   - Sign-in without a user name or password: a passkey whose
 //     authenticator verified the person. An admin can turn it off.
 //   - The second step after the password, next to the app's code.
@@ -430,9 +432,11 @@ func (h *handlers) passkeyRename(w http.ResponseWriter, r *http.Request) {
 	kit.JSON(w, r, http.StatusOK, passkeyAnswer{Success: true, Data: p})
 }
 
-// passkeyRemove answers DELETE /api/auth/passkeys/{id}: a passkey of the
-// signed-in account goes. The last passkey of an account whose role must
-// use one stays (409): the account would have no way to sign in.
+// passkeyRemove answers DELETE /api/auth/passkeys/{id} with the body
+// {password} or {code}: a passkey of the signed-in account goes once the
+// person confirmed it is them (stepup.Reconfirm). The last passkey of an
+// account whose role must use one stays (409): the account would have no
+// way to sign in.
 func (h *handlers) passkeyRemove(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID := kit.UserID(r)
@@ -462,6 +466,12 @@ func (h *handlers) passkeyRemove(w http.ResponseWriter, r *http.Request) {
 			failPasskey(w, r, http.StatusConflict, "passkey_last_required", "auth.passkey_last_required")
 			return
 		}
+	}
+	if ok, err := stepup.Reconfirmed(w, r, h.authn, user); err != nil {
+		h.serverError(w, r, "Passkey remove error:", err)
+		return
+	} else if !ok {
+		return
 	}
 	p, err := store.Remove(ctx, userID, passkeyID(r))
 	if errors.Is(err, passkeys.ErrNotFound) {
