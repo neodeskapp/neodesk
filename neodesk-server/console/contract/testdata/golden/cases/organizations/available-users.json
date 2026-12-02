@@ -33,7 +33,10 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "users[*].last_login"
+    {
+     "path": "users[*].last_login",
+     "optional": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -70,7 +73,10 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "users[*].last_login"
+    {
+     "path": "users[*].last_login",
+     "optional": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -111,7 +117,10 @@
     "x-xss-protection": "0"
    },
    "volatile": [
-    "users[*].last_login"
+    {
+     "path": "users[*].last_login",
+     "optional": true
+    }
    ],
    "body": {
     "kind": "json",
@@ -123,7 +132,150 @@
   },
   {
    "roles": [
-    "global_admin",
+    "global_admin"
+   ],
+   "status": 200,
+   "headers": {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    "content-encoding": "gzip",
+    "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-resource-policy": "same-origin",
+    "etag": "<present>",
+    "permissions-policy": "geolocation=(), microphone=(self), camera=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()",
+    "ratelimit-limit": "1000000",
+    "ratelimit-policy": "1000000;w=60",
+    "ratelimit-remaining": "<n>",
+    "ratelimit-reset": "<n>",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "set-cookie": [
+     "__csrf_h=<value>; Path=/; HttpOnly; SameSite=Lax",
+     "nd.sid=<value>; Path=/; Expires=<date>; HttpOnly; SameSite=Lax"
+    ],
+    "vary": "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "DENY",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+   },
+   "volatile": [
+    {
+     "path": "users[*].last_login",
+     "optional": true
+    },
+    {
+     "path": "users[*].created_at",
+     "format": "9999-99-99 99:99:99"
+    }
+   ],
+   "body": {
+    "kind": "json",
+    "json": {
+     "users": [
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 1,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "admin",
+       "totp_enabled": false,
+       "username": "admin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 4,
+       "is_server_admin": false,
+       "role": "server_admin",
+       "totp_enabled": false,
+       "username": "demo_serveradmin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 5,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "admin",
+       "totp_enabled": false,
+       "username": "e2e_admin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 8,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "global_admin",
+       "totp_enabled": false,
+       "username": "e2e_global_admin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 11,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "guest_issuer",
+       "totp_enabled": false,
+       "username": "e2e_guest_issuer"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 9,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "operator",
+       "totp_enabled": false,
+       "username": "e2e_operator"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 12,
+       "is_server_admin": false,
+       "role": "pro",
+       "totp_enabled": false,
+       "username": "e2e_pro"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 7,
+       "is_server_admin": false,
+       "role": "server_admin",
+       "totp_enabled": false,
+       "username": "e2e_server_admin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 6,
+       "is_server_admin": false,
+       "role": "super_admin",
+       "totp_enabled": false,
+       "username": "e2e_super_admin"
+      },
+      {
+       "auth_provider": "",
+       "created_at": "<volatile>",
+       "id": 10,
+       "is_server_admin": false,
+       "last_login": "<volatile>",
+       "role": "viewer",
+       "totp_enabled": false,
+       "username": "e2e_viewer"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "roles": [
     "super_admin",
     "admin"
    ],
@@ -155,11 +307,11 @@
    },
    "volatile": [
     {
-     "path": "users[*].created_at",
-     "format": "9999-99-99 99:99:99"
+     "path": "users[*].last_login",
+     "optional": true
     },
     {
-     "path": "users[*].last_login",
+     "path": "users[*].created_at",
      "format": "9999-99-99 99:99:99"
     }
    ],
