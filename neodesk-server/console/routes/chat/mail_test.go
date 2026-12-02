@@ -28,7 +28,7 @@ func texts(t *testing.T) *i18n.Bundle {
 	t.Helper()
 	b := i18n.New("../../static/files/lang", "en")
 	b.Load()
-	if got := b.Translate("de", "chat.mail_subject", nil); got == "chat.mail_subject" {
+	if got := b.Translate("de", "mail.chat.subject", nil); got == "mail.chat.subject" {
 		t.Fatalf("no text for the mail: %q", got)
 	}
 	return b

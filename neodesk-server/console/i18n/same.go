@@ -6,29 +6,34 @@ import (
 )
 
 // The translations page counts a text a language has word for word as in
-// English as not translated yet (#390), unless the language writes it the
-// same: a text without a word of three letters or more, a word in
-// capitals (CPU, JSON, SAML), a product or protocol name, and the words
-// of the short lists below.
+// English (letter case aside) as not translated yet (#390), unless the
+// language writes it the same: a text without a word of three letters or
+// more, a word in capitals (CPU, JSON, SAML) or with a digit (x86,
+// Base64), a product or protocol name, an email address, and the words of
+// the lists below.
 
 var (
 	// placeholders are {name} and {{name}}.
 	placeholders = regexp.MustCompile(`\{\{?\w+\}?\}`)
 	// productNames are names that stay as they are in every language.
-	productNames = regexp.MustCompile(`NeoDesk(?: (?:Companion|Desktop|Viewer|Server|Console|Agent))?|RustDesk|MeshCentral|MeshAgent|MeshID|Google Fonts|Wake-on-LAN|Common Event Format|Assertion Consumer Service|Entity ID|NameID`)
-	// textWords are the words of a text, apostrophes and hyphens included.
-	textWords = regexp.MustCompile(`[\p{L}][\p{L}'’-]*`)
+	productNames = regexp.MustCompile(`NeoDesk(?: (?:Companion|Desktop|Viewer|Server|Console|Agent))?|RustDesk|MeshCentral|Mesh ?Agent|MeshID|Google Fonts|Wake-on-LAN|Common Event Format|Assertion Consumer Service|Entity ID|NameID|Windows Server|Rocky Linux|SDK Studio|Print Screen`)
+	// emailAddresses are example addresses such as operator@example.com.
+	emailAddresses = regexp.MustCompile(`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`)
+	// textWords are the words of a text, digits ("Base64"), apostrophes
+	// and hyphens included.
+	textWords = regexp.MustCompile(`[\p{L}][\p{L}\p{N}'’-]*`)
 )
 
 // namesEverywhere are names and loanwords every language writes as English.
 var namesEverywhere = wordSet(`windows macos linux android ios docker kubernetes slack discord telegram ntfy gotify
-	pushover syslog webhook webhooks base64 starttls cron`)
+	pushover syslog webhook webhooks base64 starttls cron mesh powershell chromeos modbus iot debian ubuntu rhel
+	fedora almalinux intel mbit facility bucket`)
 
 // latinLoanwords are the computing words the languages in Latin script
 // take over from English as they are.
 var latinLoanwords = wordSet(`chat ticket tickets token tokens host hostname port ports terminal script scripts
 	hardware software logo ping proxy shell kernel hash online offline server browser e-mail email website
-	codec firmware relay`)
+	codec firmware relay min emoji beta demo internet alias antivirus firewall touchpad payload zoom`)
 
 // latinScript are the languages written in Latin script.
 var latinScript = map[string]bool{"cs": true, "da": true, "de": true, "es": true, "fi": true, "fr": true,
@@ -38,27 +43,62 @@ var latinScript = map[string]bool{"cs": true, "da": true, "de": true, "es": true
 // sameInLanguage are further words a language writes as English does.
 var sameInLanguage = map[string]map[string]bool{
 	"de": wordSet(`adapter alias app auto branding bucket claims client code compliance computer container
-		dashboards demo details display domain downloads emoji export facility format gateway header images
-		import info intel internet layout link links live mail mails name normal operator optional organisation
-		passkey passkeys pause payload person position region scopes status support system tag tags team teams
-		test text tooltip touch touchpad transport updates version workflow workflows zoom mbit indigo cyan`),
+		dashboards demo details display domain downloads emoji export facility format gateway
+		header images import info intel internet layout link links live mail mails name normal
+		operator optional organisation passkey passkeys pause payload person position region
+		scopes status support system tag tags team teams test text tooltip touch touchpad
+		transport updates version workflow workflows zoom mbit indigo cyan admin administrator
+		agent audio backup bit bronze debug desktop filter heartbeat information obsidian
+		original remote scan sign-on signal single slug standard start`),
 	"fr": wordSet(`actions action description version type message messages session sessions options
-		conditions transport format source note notes total pages service minutes information code stable`),
+		conditions transport format source note notes total pages service minutes information
+		code stable administration agent architecture architectures audio bronze client
+		communication companions condition confirmation console conversations cyan danger date
+		direct documentation image images indigo info invitation invitations local machine
+		maintenance mobile mode normal notifications option organisation page pause pauses
+		performance phase portable position public question questions score services signal site
+		sites sources standard table test violet workflow workflows`),
 	"nl": wordSet(`status details type platform open tags processor operator account accounts filter
-		database transport camera code passkeys`),
-	"sv": wordSet(`status system version text type processor filter support info export format`),
+		database transport camera code passkeys adapter agent amber app auto client companions
+		compliance computer computers console container dashboard dashboards debounce desktop
+		direct downloads feedback gateway images indigo label link machine mailbox media metrics
+		node passkey printer protocol scan score slug subnet tag team teams test titanium
+		toolkit tooltip updates uptime violet workflow workflows`),
+	"sv": wordSet(`status system version text type processor filter support info export format adapter
+		agent app container cyan disk gateway indigo information live media obsidian operator
+		organisation period person policy position prefix process program region standard start
+		team test transport under`),
 	"da": wordSet(`status system type version platform start note tags processor filter support info
-		database details`),
-	"nb": wordSet(`status system type start filter info database format`),
+		database details adapter administration administrator agent app bit branding bronze
+		companions compliance computer container cyan dashboards debounce debug desktop disk for
+		format gateway header images indigo invitation layout link links live log mine node
+		normal obsidian organisation output pause person position printer program region scan
+		score send signal slug standard stop subnet tag team teams test transport upload violet
+		workflow workflows`),
+	"nb": wordSet(`status system type start filter info database format adapter administrator agent app
+		container cyan disk for full gateway gradient header indigo media mine node normal
+		obsidian pause person program region send signal slug standard team test transport`),
 	"pl": wordSet(`status system folder operator alert transport format administrator monitoring start auto
-		link`),
-	"cs": wordSet(`text server role monitoring interval`),
-	"ro": wordSet(`status folder text system operator general transport format`),
-	"id": wordSet(`status folder target system platform operator filter transport`),
-	"it": wordSet(`password account backup database`),
-	"es": wordSet(`general`),
-	"tr": wordSet(`platform`),
-	"hu": wordSet(`platform`),
+		link agent gradient program region separator tag test`),
+	"cs": wordSet(`text server role monitoring interval agent bearer disk docker-compose export heartbeat
+		import program test workflow yml`),
+	"ro": wordSet(`status folder text system operator general transport format administrator agent audio
+		client computer container desktop direct experimental generic gradient indigo link local
+		manual normal obsidian prefix program protocol separator standard test valid violet`),
+	"id": wordSet(`status folder target system platform operator filter transport admin administrator audio
+		bit data debounce debug disk display domain file format header info label log manual
+		media mode monospace node normal obsidian passkey platinum printer program sans-serif
+		serif slide subnet super tag titanium valid`),
+	"it": wordSet(`password account backup database app audio client computer console container debug
+		desktop directory file gateway header layout link log media output passkey report reset
+		slide standard system tag team tooltip workflow`),
+	"es": wordSet(`general actor audio color companions error experimental local manual normal`),
+	"tr": wordSet(`platform disk normal program test`),
+	"hu": wordSet(`platform adapter program`),
+	"ar": wordSet(`shell`),
+	"fi": wordSet(`indigo media`),
+	"hi": wordSet(`shell`),
+	"pt": wordSet(`app bronze companions debounce desktop experimental gateway link local manual normal`),
 }
 
 func wordSet(text string) map[string]bool {
@@ -72,13 +112,13 @@ func wordSet(text string) map[string]bool {
 // englishCopy reports whether value, a text of language lang, is the
 // English text english word for word and so not translated yet.
 func englishCopy(lang, value, english string) bool {
-	if lang == "en" || value != english {
+	if lang == "en" || !strings.EqualFold(value, english) {
 		return false
 	}
-	text := productNames.ReplaceAllString(placeholders.ReplaceAllString(value, ""), "")
+	text := productNames.ReplaceAllString(placeholders.ReplaceAllString(emailAddresses.ReplaceAllString(value, ""), ""), "")
 	own := sameInLanguage[lang]
 	for _, w := range textWords.FindAllString(text, -1) {
-		if len([]rune(w)) < 3 || strings.ToUpper(w) == w {
+		if len([]rune(w)) < 3 || strings.ToUpper(w) == w || strings.ContainsAny(w, "0123456789") {
 			continue
 		}
 		lower := strings.ToLower(w)
