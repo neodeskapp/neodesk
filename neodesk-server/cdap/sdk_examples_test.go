@@ -627,8 +627,8 @@ func TestSNMPBridge(t *testing.T) {
 	r.hasValue(id, "sys_name", "core-switch")
 	r.hasValue(id, "sys_uptime", "1d 00:00:00")
 	r.hasValue(id, "cpu_load", 25.0)
-	r.hasValue(id, "mem_total", "8.0 GB")
-	r.hasValue(id, "mem_avail", "2.0 GB")
+	r.hasValue(id, "mem_total", "8.6 GB")
+	r.hasValue(id, "mem_avail", "2.1 GB")
 	r.waitFor("a bulk update", func() bool { return r.proxy.sentType("bulk_update") })
 
 	r.sent("auth", "register", "bulk_update")

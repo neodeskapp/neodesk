@@ -37,13 +37,14 @@ def format_timeticks(value: int) -> str:
 
 
 def format_bytes_kb(value: int) -> str:
-    """Format kilobytes to human-readable string."""
-    kb = int(value)
-    if kb >= 1048576:
-        return f"{kb / 1048576:.1f} GB"
-    if kb >= 1024:
-        return f"{kb / 1024:.1f} MB"
-    return f"{kb} KB"
+    """Format a size SNMP gives in kilobytes of 1,024 bytes the way the
+    console writes sizes: decimal units (1 kB = 1,000 bytes), no decimals
+    for kB, at most one from MB up ("742 kB", "8.6 GB")."""
+    size = int(value) * 1024
+    for unit, step in (("TB", 1e12), ("GB", 1e9), ("MB", 1e6)):
+        if size >= step:
+            return f"{size / step:.1f}".removesuffix(".0") + " " + unit
+    return f"{round(size / 1000)} kB"
 
 
 def apply_transform(raw: Any, transform: str) -> Any:

@@ -255,7 +255,7 @@ class CDAPBridge:
         async with websockets.connect(
             self.server,
             subprotocols=[SUBPROTOCOL],
-            max_size=4 * 1024 * 1024,
+            max_size=4_000_000,
             open_timeout=30,
         ) as ws:
             self._ws = ws
