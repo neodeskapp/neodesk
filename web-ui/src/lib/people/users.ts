@@ -14,6 +14,7 @@ import {
 	type CustomRoleRef
 } from '#lib/state/custom-roles.svelte.ts';
 import { session } from '#lib/state/session.svelte.ts';
+import { pluralKey } from '#lib/i18n/i18n.svelte.ts';
 
 /**
  * Roles in the order the picker shows them. "admin" is the older name of
@@ -260,7 +261,7 @@ export function scopeText(scope: EffectiveScope | 'error' | undefined): ScopeTex
 	if (!scope.restricted) return { key: 'users.scope_all', muted: false };
 	if (scope.count === 0) return { key: 'users.scope_none', muted: false };
 	return {
-		key: scope.count === 1 ? 'users.scope_count_one' : 'users.scope_count_many',
+		key: pluralKey('users.scope_count_one', 'users.scope_count_many', scope.count),
 		params: { count: scope.count },
 		muted: false
 	};

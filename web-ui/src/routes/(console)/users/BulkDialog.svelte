@@ -11,7 +11,7 @@
 	import { untrack } from 'svelte';
 	import type { Organization } from '#lib/api/orgs.ts';
 	import { runBulk, type BulkKind, type BulkResult, type ConsoleUser } from '#lib/api/users.ts';
-	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { summarize, type BulkSummary } from '#lib/people/userList.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -178,14 +178,11 @@
 			<p class="text-muted">{t('users.bulk_checking')}</p>
 		{:else if phase === 'done' && result}
 			<p class="bulk-done">
-				{plural(result.changed.length, { one: t('users.bulk_done_one'), other: t('users.bulk_done_many') })}
+				{tn('users.bulk_done_one', 'users.bulk_done_many', result.changed.length)}
 			</p>
 			{#if result.unchanged.length}
 				<p class="text-muted">
-					{plural(result.unchanged.length, {
-						one: t('users.bulk_already_one'),
-						other: t('users.bulk_already_many')
-					})}
+					{tn('users.bulk_already_one', 'users.bulk_already_many', result.unchanged.length)}
 				</p>
 			{/if}
 			{@render reasons(t('users.bulk_left_out'), result.refused)}
@@ -193,10 +190,7 @@
 		{:else if preview}
 			{#if preview.changed.length}
 				<p class="bulk-changes">
-					{plural(preview.changed.length, {
-						one: t('users.bulk_changes_one'),
-						other: t('users.bulk_changes_many')
-					})}
+					{tn('users.bulk_changes_one', 'users.bulk_changes_many', preview.changed.length)}
 					<span class="text-muted">{names(preview.changed)}</span>
 				</p>
 			{:else}
@@ -204,10 +198,7 @@
 			{/if}
 			{#if preview.unchanged.length}
 				<p class="text-muted">
-					{plural(preview.unchanged.length, {
-						one: t('users.bulk_already_one'),
-						other: t('users.bulk_already_many')
-					})}
+					{tn('users.bulk_already_one', 'users.bulk_already_many', preview.unchanged.length)}
 				</p>
 			{/if}
 			{@render reasons(t('users.bulk_left_out'), [...preview.refused, ...preview.failed])}
@@ -225,10 +216,11 @@
 				busy={phase === 'running'}
 				disabled={phase !== 'preview' || !preview?.changed.length}
 				onclick={() => void run()}
-				>{plural(preview?.changed.length ?? 0, {
-					one: t(`users.bulk_${key}_confirm_one`),
-					other: t(`users.bulk_${key}_confirm_many`)
-				})}</Button
+				>{tn(
+					`users.bulk_${key}_confirm_one`,
+					`users.bulk_${key}_confirm_many`,
+					preview?.changed.length ?? 0
+				)}</Button
 			>
 		{/if}
 	{/snippet}

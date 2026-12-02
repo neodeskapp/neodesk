@@ -52,7 +52,7 @@
 		type StatusFilter
 	} from '#lib/clients/registrations.ts';
 	import { formatNumber, formatRelative } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { loadRegistrationCount, onPanelEvents } from '#lib/shell/live-events.svelte.ts';
 	import { onRefresh } from '#lib/shell/page.svelte.ts';
@@ -231,10 +231,7 @@
 		else {
 			const first = oldest(waiting);
 			const age = formatRelative(first?.asked_at, t('common.not_available'));
-			text =
-				waiting.length === 1
-					? t('registrations.count_one', { age })
-					: t('registrations.count_many', { count: formatNumber(waiting.length), age });
+			text = tn('registrations.count_one', 'registrations.count_many', waiting.length, { age });
 		}
 		if (search || filter !== 'pending')
 			text += ' ' + t('registrations.count_shown', { count: formatNumber(shown.length) });

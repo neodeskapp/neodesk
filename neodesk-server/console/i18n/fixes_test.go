@@ -104,6 +104,12 @@ var vectorFixes = []vectorFix{
 	{"L21", "real.json", textOnlyTranslations(realLangDir, "en")},
 	{"L21", "edge.json", textOnlyTranslations("testdata/lang-edge", "en")},
 	{"L21", "defaults.json", textOnlyTranslationsForEveryDefault},
+
+	// A plural form a language adds to a count text ("count_many#few") is
+	// no key of its own: the validation and the translations page answer
+	// as they do for the files without the forms.
+	{"#387", "real.json", pluralFormsNotValidated},
+	{"#387", "panel-real.json", pluralFormsNotOnThePanel},
 }
 
 // fixedVectors reads a file of vectors with every fix applied.
@@ -947,4 +953,91 @@ func pickWith(rules pickRules) func(t testing.TB, file any) int {
 		}
 		return n
 	}
+}
+
+// --- plural forms (#387) ---
+
+// withoutPluralForms copies the real language files without the plural
+// forms (PluralForm) and reports whether any file had one.
+func withoutPluralForms(t testing.TB) (dir string, had bool) {
+	t.Helper()
+	dir = copyDir(t, realLangDir)
+	var strip func(v any) any
+	strip = func(v any) any {
+		o, ok := v.(*Object)
+		if !ok {
+			return v
+		}
+		out := NewObject()
+		for _, k := range o.Keys() {
+			if PluralForm(k) {
+				had = true
+				continue
+			}
+			inner, _ := o.Get(k)
+			out.Set(k, strip(inner))
+		}
+		return out
+	}
+	items, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range items {
+		path := filepath.Join(dir, item.Name())
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := parseJSON(string(raw))
+		if err != nil {
+			t.Fatalf("%s: %v", item.Name(), err)
+		}
+		if err := os.WriteFile(path, []byte(stringify(strip(data), "  ")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir, had
+}
+
+func pluralFormsNotValidated(t testing.TB, file any) int {
+	dir, had := withoutPluralForms(t)
+	if !had {
+		return 0
+	}
+	b, _ := loaded(t, dir, "en")
+	n := 0
+	validate := at(file, "validate").(*Object)
+	for _, code := range validate.Keys() {
+		w := at(validate, code)
+		got := stringify(b.Validate(code).Object(), "")
+		changed := false
+		if str(w, "text") != "" {
+			changed = setIf(w, "text", got)
+		} else {
+			changed = setIf(w, "sha", sha(got))
+		}
+		if changed {
+			n++
+		}
+	}
+	return n
+}
+
+func pluralFormsNotOnThePanel(t testing.TB, file any) int {
+	dir, had := withoutPluralForms(t)
+	if !had {
+		return 0
+	}
+	n := 0
+	for _, c := range list(file) {
+		if goMuxRedirects(str(c, "path")) || num(c, "status") != 200 {
+			continue
+		}
+		plain := panelAnswer(t, dir, c)
+		if plain.status == 200 && setAll(c, "bodySha", sha(plain.body), "bodyLen", float64(len(plain.body)), "etag", httpx.ETag([]byte(plain.body))) {
+			n++
+		}
+	}
+	return n
 }

@@ -11,7 +11,7 @@
 	import { onMount } from 'svelte';
 	import { convertTags, tagPreview, type Limits, type TagGroup } from '#lib/api/deviceFields.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -89,11 +89,7 @@
 		}
 	}
 
-	const deviceCount = (n: number) =>
-		plural(n, {
-			one: tf('customfields.tags_devices_one', '{count} device', { count: formatNumber(n) }),
-			other: tf('customfields.tags_devices_many', '{count} devices', { count: formatNumber(n) })
-		});
+	const deviceCount = (n: number) => tn('customfields.tags_devices_one', 'customfields.tags_devices_many', n);
 	const deviceName = (d: { device_id: string; name: string }) =>
 		d.name ? `${d.name} (${d.device_id})` : d.device_id;
 </script>
@@ -220,10 +216,7 @@
 			{busy}
 			disabled={loading || !!loadError || !ticked}
 			onclick={() => void convert()}
-			>{plural(ticked, {
-				one: tf('customfields.tags_create_one', 'Create {count} field', { count: formatNumber(ticked) }),
-				other: tf('customfields.tags_create_many', 'Create {count} fields', { count: formatNumber(ticked) })
-			})}</Button
+			>{tn('customfields.tags_create_one', 'customfields.tags_create_many', ticked)}</Button
 		>
 	{/snippet}
 </Sheet>

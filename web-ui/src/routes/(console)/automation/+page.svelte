@@ -56,7 +56,7 @@
 	} from '#lib/maintenance/model.ts';
 	import { recipientSummary } from '#lib/channels/model.ts';
 	import { formatDate, formatNumber } from '#lib/i18n/format.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, pluralKey, tn } from '#lib/i18n/i18n.svelte.ts';
 	import {
 		commandTone,
 		DATE_FIELD_TYPE,
@@ -177,8 +177,7 @@
 
 	const recipientsOf = (r: AlertRule) =>
 		recipientSummary(r.notify_emails, ruleChannels[r.id] ?? [], channelNames, {
-			addresses: (count) =>
-				t(count === 1 ? 'channels.rules.addresses_one' : 'channels.rules.addresses_many', { count }),
+			addresses: (count) => tn('channels.rules.addresses_one', 'channels.rules.addresses_many', count),
 			deleted: t('channels.pick.deleted')
 		});
 
@@ -304,7 +303,7 @@
 	const enabledRules = $derived(rules.filter((r) => r.enabled).length);
 	// "3 rules, 2 enabled": two strings joined, the second with its own placeholder
 	const rulesCountText = $derived(
-		`${t(rules.length === 1 ? 'automation.rules_count_one' : 'automation.rules_count_many')}, ${t('automation.enabled_count').replace('{count}', '{enabled}')}`
+		`${t(pluralKey('automation.rules_count_one', 'automation.rules_count_many', rules.length))}, ${t('automation.enabled_count').replace('{count}', '{enabled}')}`
 	);
 
 	const ruleColumns = $derived<Column<AlertRule>[]>([
@@ -487,7 +486,7 @@
 
 	const waiting = $derived(commands.filter((c) => c.status === 'pending').length);
 	const commandsCountText = $derived(
-		`${t(commands.length === 1 ? 'automation.commands_count_one' : 'automation.commands_count_many')}, ${t('automation.waiting_count').replace('{count}', '{waiting}')}`
+		`${t(pluralKey('automation.commands_count_one', 'automation.commands_count_many', commands.length))}, ${t('automation.waiting_count').replace('{count}', '{waiting}')}`
 	);
 
 	const commandColumns = $derived<Column<Command>[]>([
@@ -881,7 +880,9 @@
 						</div>
 						{#if alertsLoaded && !alertsError && alerts.length}
 							<CountLine
-								text={t(alerts.length === 1 ? 'automation.alerts_count_one' : 'automation.alerts_count_many')}
+								text={t(
+									pluralKey('automation.alerts_count_one', 'automation.alerts_count_many', alerts.length)
+								)}
 								values={{ count: alerts.length }}
 							/>
 							<ShareBar parts={alertShare} label={t('automation.alerts')} />
@@ -912,7 +913,7 @@
 						{#if windowsLoaded && !windowsError && windows.length}
 							<CountLine
 								text={t(
-									windows.length === 1 ? 'maintenance.windows_count_one' : 'maintenance.windows_count_many'
+									pluralKey('maintenance.windows_count_one', 'maintenance.windows_count_many', windows.length)
 								)}
 								values={{ count: windows.length }}
 							/>

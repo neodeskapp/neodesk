@@ -21,7 +21,7 @@
 		type Separator
 	} from '#lib/api/deviceFieldTransfer.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
@@ -190,16 +190,10 @@
 	{#if phase === 'done' && result}
 		<div class="transfer-done" role="status">
 			<p class="lead">
-				{plural(result.changed, {
-					one: t('customfields.import_done_one'),
-					other: t('customfields.import_done_many')
-				})}
+				{tn('customfields.import_done_one', 'customfields.import_done_many', result.changed)}
 			</p>
 			{#if result.skipped}<p>
-					{plural(result.skipped, {
-						one: t('customfields.import_skipped_one'),
-						other: t('customfields.import_skipped_many')
-					})}
+					{tn('customfields.import_skipped_one', 'customfields.import_skipped_many', result.skipped)}
 				</p>{/if}
 		</div>
 	{:else}
@@ -282,10 +276,7 @@
 					busy={phase === 'running'}
 					disabled={phase !== 'preview' || blocked}
 					onclick={() => void run()}
-					>{plural(ready, {
-						one: t('customfields.import_run_one'),
-						other: t('customfields.import_run_many')
-					})}</Button
+					>{tn('customfields.import_run_one', 'customfields.import_run_many', ready)}</Button
 				>
 			{/if}
 		{/if}

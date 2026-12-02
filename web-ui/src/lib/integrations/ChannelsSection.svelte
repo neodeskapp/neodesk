@@ -19,8 +19,7 @@
 		type Delivery,
 		type Target
 	} from '#lib/api/integrations.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import MenuButton from '#lib/ui/MenuButton.svelte';
 	import MenuItem from '#lib/ui/MenuItem.svelte';
@@ -111,11 +110,7 @@
 		}
 	}
 
-	const more = (n: number) =>
-		plural(n, {
-			one: tf('channels.ui.events_more_one', 'and {count} more', { count: formatNumber(n) }),
-			other: tf('channels.ui.events_more_many', 'and {count} more', { count: formatNumber(n) })
-		});
+	const more = (n: number) => tn('channels.ui.events_more_one', 'channels.ui.events_more_many', n);
 
 	const columns = $derived<Column<Target>[]>([
 		{ id: 'name', label: tf('channels.ui.name', 'Name'), cell: nameCell, primary: true, class: 'col-name' },

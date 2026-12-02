@@ -61,7 +61,7 @@
 	import { listOrgs, type Organization } from '#lib/api/orgs.ts';
 	import type { BulkKind } from '#lib/api/users.ts';
 	import { formatDate } from '#lib/i18n/format.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import SessionsSheet from '#lib/people/SessionsSheet.svelte';
 	import UserActionMenuItems from '#lib/people/UserActionMenuItems.svelte';
@@ -902,9 +902,7 @@
 										values={{ shown: shown.length, count: users.length }}
 									/>
 								{:else}
-									<CountLine
-										text={plural(users.length, { one: t('users.count_one'), other: t('users.count_many') })}
-									/>
+									<CountLine text={tn('users.count_one', 'users.count_many', users.length)} />
 								{/if}
 							</span>
 							{#if shown.length}
@@ -968,10 +966,7 @@
 						{:else}
 							<RowList label={t('users.user_groups')}>
 								{#each groups as g (g.guid)}
-									{@const members = plural(g.member_count, {
-										one: t('users.members_one'),
-										other: t('users.members_many')
-									})}
+									{@const members = tn('users.members_one', 'users.members_many', g.member_count)}
 									{#snippet groupMenu()}<MenuButton
 											kebab
 											label={t('users.group_actions_for', { name: g.name || g.guid })}

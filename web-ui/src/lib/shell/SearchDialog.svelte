@@ -23,7 +23,7 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { listDevices } from '#lib/api/devices.ts';
-	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { mayMakeTokens } from '#lib/people/apiTokens.ts';
 	import { REVEAL_EVENT } from '#lib/settings/reveal-event.ts';
@@ -145,7 +145,7 @@
 				: t('search.hint')
 			: !results.length
 				? t('search.no_results_for', { query: query.trim() })
-				: plural(results.length, { one: t('search.count_one'), other: t('search.count') })
+				: tn('search.count_one', 'search.count', results.length)
 	);
 
 	/** The highlighted result, kept inside the list when results change */
