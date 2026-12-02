@@ -51,6 +51,7 @@
       "permissions": [
        "agent.files",
        "agent.terminal",
+       "audit.verify",
        "audit.view",
        "billing.export",
        "billing.manage",

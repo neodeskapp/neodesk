@@ -117,6 +117,9 @@ var permissionNeeds = map[string][]PermissionNeed{
 	// device.view; the Fields card and bulk edit are on All devices
 	auth.PermDeviceFieldsEdit:       {{auth.PermDeviceView, "devices_page"}},
 	auth.PermDeviceFieldsRestricted: {{auth.PermDeviceView, "devices_page"}},
+	// settings/routes.go: the hash chain check also asks audit.view, and
+	// its button is on the audit log page (Forwarding)
+	auth.PermAuditVerify: {{auth.PermAuditView, "audit_page"}},
 }
 
 // PermissionNeeds returns a copy of the table: for each permission that

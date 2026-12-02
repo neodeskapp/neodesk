@@ -25,6 +25,9 @@
  *                                only, not banned)
  *   startMaintenance(devices)    dialog: a maintenance window from now that holds the devices'
  *                                alerts (org.manage_devices, at write; not deleted, not RDP/VNC targets)
+ *   endMaintenance(d, held)      asks, then ends the run of the window that holds the device now; its grace
+ *                                time follows (held.can_end: Manage devices and every device of the window)
+ *   extendMaintenance(d, held, minutes)  the window that holds the device runs that much longer (held.can_extend)
  *   showDetails(d)               opens the device panel
  *   editDevice(d)                opens the device panel in edit mode (device.edit)
  *
@@ -67,9 +70,10 @@
  *   meshPower(d, action)         wake, sleep, reset, off (mesh.power)
  *
  * The row menu
- *   deviceMenu(d)                the menu items this user gets for this device, in groups,
+ *   deviceMenu(d, opts)          the menu items this user gets for this device, in groups,
  *                                each { id, label, icon, danger?, run }; the list's row menu
- *                                and right-click menu render it.
+ *                                and right-click menu render it. opts.held is the maintenance
+ *                                window that holds the device now, for End and Extend.
  *
  * Also: may.<action>(d) (the permission checks on their own, for showing a
  * button), devicesChanged(...ids) and deviceChanges.revision (what an
@@ -97,7 +101,7 @@ import { ask } from './ask.svelte.ts';
 import * as signinApi from '#lib/api/savedSignin.ts';
 import { OFFER_ACCESS_POLICY, deviceLabel, isHeadless, isMesh, watchable, type DeviceLike } from './model.ts';
 import { newTaskUrl } from '#lib/canvas/fleet.ts';
-import { refusalText } from '#lib/maintenance/model.ts';
+import { EXTEND_MINUTES, lengthText, refusalText } from '#lib/maintenance/model.ts';
 
 export type { DeviceLike } from './model.ts';
 
@@ -317,6 +321,51 @@ export async function startMaintenance(devices: readonly DeviceLike[]): Promise<
 		}
 	});
 	return done === true;
+}
+
+/**
+ * Ends the run of the maintenance window that holds the device now, after
+ * asking; its grace time follows. Accounts with Manage devices may do this
+ * here without opening the Automation page.
+ */
+export async function endMaintenance(d: DeviceLike, held: maintenanceApi.HeldDevice): Promise<boolean> {
+	if (!held.can_end) return false;
+	const ok = await confirm({
+		title: t('maintenance.end_confirm_title'),
+		message: t('maintenance.end_confirm', { name: held.window_name, grace: lengthText(held.grace_min) }),
+		confirmLabel: t('maintenance.end_now'),
+		confirmIcon: ICONS.stop
+	});
+	if (!ok) return false;
+	try {
+		await maintenanceApi.endWindow(held.window_id);
+	} catch (err) {
+		toast.error(refusalText(err, t, t('maintenance.action_failed')));
+		devicesChanged(d.id);
+		return false;
+	}
+	toast.success(t('maintenance.ended_toast', { name: held.window_name }));
+	devicesChanged(d.id);
+	return true;
+}
+
+/** The maintenance window that holds the device now runs that many minutes longer */
+export async function extendMaintenance(
+	d: DeviceLike,
+	held: maintenanceApi.HeldDevice,
+	minutes: number
+): Promise<boolean> {
+	if (!held.can_extend) return false;
+	try {
+		await maintenanceApi.extendWindow(held.window_id, minutes);
+	} catch (err) {
+		toast.error(refusalText(err, t, t('maintenance.action_failed')));
+		devicesChanged(d.id);
+		return false;
+	}
+	toast.success(t('maintenance.extended_toast', { name: held.window_name, length: lengthText(minutes) }));
+	devicesChanged(d.id);
+	return true;
 }
 
 export function showDetails(d: DeviceLike): void {
@@ -1061,7 +1110,10 @@ export interface MenuEntry {
  * and mesh items, the viewers, then details and changes, then delete.
  * Move to folder is new here (device.edit); the old list had only dragging.
  */
-export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] } = {}): MenuEntry[][] {
+export function deviceMenu(
+	d: DeviceLike,
+	opts: { knownTags?: readonly string[]; held?: maintenanceApi.HeldDevice | null } = {}
+): MenuEntry[][] {
 	const item = (id: string, label: string, icon: string, run: () => unknown, danger = false): MenuEntry => ({
 		id,
 		label,
@@ -1184,6 +1236,21 @@ export function deviceMenu(d: DeviceLike, opts: { knownTags?: readonly string[] 
 	if (may.runTask(d)) manage.push(item('run-task', t('fleet.create_task'), ICONS.run, () => runTask(d)));
 	if (may.maintenance(d))
 		manage.push(item('maintenance', t('maintenance.start_action'), 'build', () => startMaintenance([d])));
+	const held = opts.held;
+	if (held?.can_end)
+		manage.push(
+			item('maintenance-end', `${t('maintenance.end_now')}…`, ICONS.stop, () => endMaintenance(d, held))
+		);
+	if (held?.can_extend)
+		for (const m of EXTEND_MINUTES)
+			manage.push(
+				item(
+					`maintenance-extend-${m}`,
+					t('maintenance.extend_by', { length: lengthText(m) }),
+					ICONS.add,
+					() => extendMaintenance(d, held, m)
+				)
+			);
 	if (may.signin(d))
 		manage.push(item('signin', t('devices.signin_action'), ICONS.password, () => editSignin(d)));
 	if (may.devicePassword(d))
