@@ -27,12 +27,18 @@ async function bootstrap(page: Page): Promise<{ csrf: string; maxSessions: numbe
 	});
 }
 
-/** A request with the admin page's session, outside the page */
+/**
+ * A request with the admin page's session, outside the page. The console
+ * closes a keep-alive connection after 5 s of quiet, and a request sent on
+ * it just then meets a closed socket (ECONNRESET, before the server read
+ * anything): it goes again on a new one, as a browser's would.
+ */
 function send(page: Page, csrf: string, method: string, path: string, body?: unknown) {
 	return page.request.fetch(path, {
 		method,
 		headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-		data: body === undefined ? undefined : JSON.stringify(body)
+		data: body === undefined ? undefined : JSON.stringify(body),
+		maxRetries: 1
 	});
 }
 
