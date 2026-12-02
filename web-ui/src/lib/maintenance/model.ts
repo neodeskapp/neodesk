@@ -14,7 +14,7 @@ import type {
 	WindowState
 } from '#lib/api/maintenance.ts';
 import { formatDate, formatDuration } from '#lib/i18n/format.ts';
-import { i18n } from '#lib/i18n/i18n.svelte.ts';
+import { i18n, pluralKey } from '#lib/i18n/i18n.svelte.ts';
 import type { Tone } from '#lib/util/display.ts';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -148,7 +148,7 @@ export function scopeTargets(scope: string): string[] {
 /** "Whole server", or "3 devices" */
 export function devicesText(w: Pick<MaintenanceWindow, 'devices'>, t: T): string {
 	if (w.devices < 0) return t('maintenance.whole_server');
-	return t(w.devices === 1 ? 'maintenance.devices_one' : 'maintenance.devices_many', { count: w.devices });
+	return t(pluralKey('maintenance.devices_one', 'maintenance.devices_many', w.devices), { count: w.devices });
 }
 
 /** Up to `max` targets, then "+N" */

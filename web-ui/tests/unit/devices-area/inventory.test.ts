@@ -80,7 +80,7 @@ describe('count line', () => {
 			{ key: 'inventory.count_cpu', params: { cpu: 21 } }
 		]);
 		expect(countLine(rows.slice(2), false, true, 0)).toEqual([
-			{ key: 'inventory.count_one' },
+			{ key: 'inventory.count_one', params: { count: 1 } },
 			{ key: 'inventory.count_shown', params: { count: 0 } }
 		]);
 		expect(countLine([], false, false, 0)).toEqual([]);

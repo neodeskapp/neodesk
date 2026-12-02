@@ -17,7 +17,7 @@
 		saveFeedbackForm,
 		saveCompanionOffer
 	} from '#lib/api/feedback.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { can } from '#lib/state/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -61,10 +61,7 @@
 	const onOff = (v: unknown) => (v ? t('settings.side.on') : t('settings.side.off'));
 	const count = (v: unknown) => {
 		const n = Array.isArray(v) ? v.length : 0;
-		return plural(n, {
-			one: tf('quick_support_feedback.question_count_one', '{count} question', { count: n }),
-			other: tf('quick_support_feedback.question_count_many', '{count} questions', { count: n })
-		});
+		return tn('quick_support_feedback.question_count_one', 'quick_support_feedback.question_count_many', n);
 	};
 
 	const draft = new SettingsDraft<Values>(

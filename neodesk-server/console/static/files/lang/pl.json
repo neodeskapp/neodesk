@@ -679,8 +679,10 @@
     "unassign_tag": "Usuń z tego urządzenia",
     "tag_device_one": "urządzenie",
     "tag_device_many": "urządzeń",
+    "tag_device_many#few": "urządzenia",
     "tag_group_one": "grupa dynamiczna",
     "tag_group_many": "grup dynamicznych",
+    "tag_group_many#few": "grupy dynamiczne",
     "summary": "Urządzenia: {count}, online: {online}",
     "tag_filter_note": "Pokaż tylko urządzenia, które mają wszystkie zaznaczone tagi.",
     "tags_selected": "wybrano {count}",
@@ -3239,6 +3241,7 @@
     "no_orgs_short": "—",
     "org_count_one": "{count} organizacja",
     "org_count_many": "{count} organizacji",
+    "org_count_many#few": "{count} organizacje",
     "all_orgs_assigned": "Użytkownik jest już członkiem każdej organizacji.",
     "email": "E-mail",
     "email_placeholder": "operator@example.com",
@@ -10808,6 +10811,7 @@
     "columns": "Kolumny",
     "rows_one": "{count} wiersz",
     "rows_other": "{count} wierszy",
+    "rows_other#few": "{count} wiersze",
     "sorted": "Posortowano według: {column}, {direction}",
     "ascending": "rosnąco",
     "descending": "malejąco"
@@ -12604,7 +12608,9 @@
       "channels_hint": "Alert trafia też do każdego kanału, który odbiera wszystkie alerty, więc tych nie trzeba tu wybierać.",
       "channels_failed": "Reguła jest zapisana, jej kanały nie.",
       "addresses_one": "{count} adres",
-      "addresses_many": "{count} adresy"
+      "addresses_many": "{count} adresy",
+      "addresses_many#few": "{count} adresy",
+      "addresses_many#many": "{count} adresów"
     },
     "flow": {
       "alert_hint": "Bez wyboru alert trafia do każdego kanału, który subskrybuje Alert przepływu pracy.",

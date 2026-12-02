@@ -7,7 +7,7 @@
   typed. The field sits in a search landmark named like it.
 -->
 <script lang="ts">
-	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import { tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import SearchField from '../SearchField.svelte';
 	import type { SettingsFilter } from './filter.svelte.ts';
 
@@ -40,9 +40,11 @@
 	<p class="filter-result" aria-live="polite">
 		{#if none}{tf('settings_ui.filter_none', 'Nothing matches "{query}". Try fewer or other words.', {
 				query: filter.query.trim()
-			})}{:else if filter.active}{filter.shownCount === 1
-				? tf('settings_ui.filter_one', '1 setting matches.')
-				: tf('settings_ui.filter_n', '{count} settings match.', { count: filter.shownCount })}{/if}
+			})}{:else if filter.active}{tn(
+				'settings_ui.filter_one',
+				'settings_ui.filter_n',
+				filter.shownCount
+			)}{/if}
 	</p>
 </div>
 

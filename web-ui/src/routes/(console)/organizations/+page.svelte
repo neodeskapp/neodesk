@@ -13,7 +13,7 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import { deleteOrg, listOrgDevices, listOrgs, listOrgUsers, type Organization } from '#lib/api/orgs.ts';
 	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { go } from '#lib/people/go.ts';
 	import OrgDialog from '#lib/people/OrgDialog.svelte';
@@ -221,9 +221,7 @@
 		<h2 id="org-list-title" class="sr-only">{t('nav.organizations')}</h2>
 		<div class="count-row" aria-live="polite">
 			{#if loaded && !loadError && orgs.length}
-				<CountLine
-					text={plural(orgs.length, { one: t('users.org_count_one'), other: t('users.org_count_many') })}
-				/>
+				<CountLine text={tn('users.org_count_one', 'users.org_count_many', orgs.length)} />
 			{/if}
 		</div>
 		<div class="org-table">
