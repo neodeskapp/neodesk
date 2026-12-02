@@ -69,6 +69,16 @@ func (b *Bundle) RequestLanguage(r *http.Request, preferred string, now time.Tim
 	return sel
 }
 
+// BrowserLanguage is the language the browser asks the console for, left
+// aside any account: the language cookie (set when someone picks a
+// language on a page), else the Accept-Language header. "" when neither
+// names a language the console has.
+func (b *Bundle) BrowserLanguage(r *http.Request) string {
+	cookie := CookieLanguage(strings.Join(r.Header.Values("Cookie"), "; "))
+	accept := strings.Join(r.Header.Values("Accept-Language"), ", ")
+	return PickLanguage(b.Has, "", "", cookie, accept, "")
+}
+
 // LangCookie formats the Set-Cookie value for the language cookie in
 // Express's attribute order: one year, path /, readable by scripts,
 // SameSite=Lax, and Secure when secure is set.
