@@ -57,15 +57,13 @@ func TestSemicolon(t *testing.T) {
 
 func TestTextAndUnText(t *testing.T) {
 	for in, want := range map[string]string{
-		"=1+1": "'=1+1", "+x": "'+x", "-1": "'-1", "@a": "'@a", "\tx": "'\tx", "plain": "plain", "": "", "'=x": "'=x",
+		"=1+1": "'=1+1", "+x": "'+x", "-1": "'-1", "@a": "'@a", "\tx": "'\tx", "plain": "plain", "": "", "'=x": "''=x", "'plain": "'plain",
 	} {
 		if got := Text(in); got != want {
 			t.Errorf("Text(%q) = %q, want %q", in, got, want)
 		}
-		if in != "'=x" {
-			if back := UnText(Text(in)); back != in {
-				t.Errorf("UnText(Text(%q)) = %q", in, back)
-			}
+		if back := UnText(Text(in)); back != in {
+			t.Errorf("UnText(Text(%q)) = %q", in, back)
 		}
 	}
 }

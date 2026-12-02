@@ -116,24 +116,31 @@ func Read(data []byte, sep rune) ([][]string, error) {
 	return r.ReadAll()
 }
 
-// formulaStart holds the characters a spreadsheet reads as the start of a
-// formula when a cell begins with one.
-const formulaStart = "=+-@\t\r"
+// formulaStart reports whether s, after any single quotes, starts with a
+// character a spreadsheet reads as the start of a formula, and how many
+// single quotes come first.
+func formulaStart(s string) (quotes int, ok bool) {
+	for quotes < len(s) && s[quotes] == '\'' {
+		quotes++
+	}
+	return quotes, quotes < len(s) && strings.ContainsRune("=+-@\t\r", rune(s[quotes]))
+}
 
 // Text is a text cell a spreadsheet opens as text: a text that starts
-// with a character a spreadsheet reads as the start of a formula gets a
-// single quote in front.
+// with a character a spreadsheet reads as the start of a formula, after
+// any single quotes, gets a single quote in front. UnText takes it off
+// again, so every text survives the round trip.
 func Text(s string) string {
-	if s != "" && strings.ContainsRune(formulaStart, rune(s[0])) {
+	if _, ok := formulaStart(s); ok {
 		return "'" + s
 	}
 	return s
 }
 
 // UnText is the text a Text cell holds: the single quote Text put in
-// front of a formula character is taken away.
+// front is taken off.
 func UnText(cell string) string {
-	if len(cell) > 1 && cell[0] == '\'' && strings.ContainsRune(formulaStart, rune(cell[1])) {
+	if quotes, ok := formulaStart(cell); ok && quotes > 0 {
 		return cell[1:]
 	}
 	return cell

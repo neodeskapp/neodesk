@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 )
 
 // CSV files of values. The first line names the columns: id (the device
@@ -93,7 +95,7 @@ func ReadCSV(data []byte) (*Sheet, error) {
 	columnOf := make([]int, len(header))
 	seen := map[string]bool{}
 	for i, name := range header {
-		name = strings.TrimSpace(fromCell(name))
+		name = strings.TrimSpace(exportfile.UnText(name))
 		lower := strings.ToLower(name)
 		if idColumn < 0 && (lower == "id" || lower == "device_id") {
 			idColumn, columnOf[i] = i, -1
@@ -132,7 +134,7 @@ func ReadCSV(data []byte) (*Sheet, error) {
 				continue
 			}
 			if columnOf[i] < 0 {
-				row.DeviceID = strings.TrimSpace(fromCell(strings.TrimSpace(cell)))
+				row.DeviceID = strings.TrimSpace(exportfile.UnText(strings.TrimSpace(cell)))
 				continue
 			}
 			row.Cells[columnOf[i]] = cell
@@ -195,32 +197,6 @@ func separatorOf(text string) rune {
 	return best
 }
 
-// formulaStart reports whether s, after any single quotes, starts with a
-// character a spreadsheet reads as the start of a formula.
-func formulaStart(s string) (quotes int, ok bool) {
-	for quotes < len(s) && s[quotes] == '\'' {
-		quotes++
-	}
-	return quotes, quotes < len(s) && strings.ContainsRune("=+-@\t\r", rune(s[quotes]))
-}
-
-// toCell is a text as an export writes it: with a single quote in front
-// when a spreadsheet would read it as a formula.
-func toCell(s string) string {
-	if _, ok := formulaStart(s); ok {
-		return "'" + s
-	}
-	return s
-}
-
-// fromCell takes off the single quote toCell put in front.
-func fromCell(s string) string {
-	if quotes, ok := formulaStart(s); ok && quotes > 0 {
-		return s[1:]
-	}
-	return s
-}
-
 // ExportCell is a stored value as the export writes it: the text form
 // (Field.Text), safe to open in a spreadsheet. Numbers and dates keep
 // their sign and form.
@@ -230,7 +206,7 @@ func (f *Field) ExportCell(stored string) string {
 	case TypeNumber, TypeDate, TypeYesNo:
 		return text
 	}
-	return toCell(text)
+	return exportfile.Text(text)
 }
 
 // Separator is the separator of a CSV export: "," (the default) or ";"
@@ -251,12 +227,7 @@ func Separator(name string) (rune, error) {
 // are the devices' organizations; a field of an organization is empty on
 // devices outside it.
 func WriteCSV(w io.Writer, sep rune, fields []*Field, devices []string, stored map[string]map[int64]Stored, orgs map[string]map[string]bool) error {
-	if _, err := io.WriteString(w, "\xef\xbb\xbf"); err != nil {
-		return err
-	}
-	out := csv.NewWriter(w)
-	out.Comma = sep
-	out.UseCRLF = true
+	out := exportfile.NewWriterSep(w, sep)
 	record := make([]string, 0, len(fields)+1)
 	record = append(record, "id")
 	for _, f := range fields {
@@ -267,7 +238,7 @@ func WriteCSV(w io.Writer, sep rune, fields []*Field, devices []string, stored m
 	}
 	for _, id := range devices {
 		record = record[:0]
-		record = append(record, toCell(id))
+		record = append(record, exportfile.Text(id))
 		for _, f := range fields {
 			cell := ""
 			if s, ok := stored[id][f.ID]; ok && applies(f, orgs[id]) {
@@ -279,8 +250,7 @@ func WriteCSV(w io.Writer, sep rune, fields []*Field, devices []string, stored m
 			return err
 		}
 	}
-	out.Flush()
-	return out.Error()
+	return out.Flush()
 }
 
 // ImportChange is one value an import sets or clears: the text forms
@@ -422,7 +392,7 @@ func (s *Service) PlanImport(ctx context.Context, v *Viewer, sheet *Sheet, devic
 					continue
 				}
 			} else {
-				p, err = f.Parse(fromCell(trimmed))
+				p, err = f.Parse(exportfile.UnText(trimmed))
 				if err != nil {
 					ref := IsRefusal(err)
 					if ref == nil {
