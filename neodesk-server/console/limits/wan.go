@@ -65,6 +65,9 @@ var wanMethods = map[string][]string{
 	"/api/ab":                            {"*"},
 	"/api/ab/personal":                   {"*"},
 	"/api/ab/tags":                       {"GET"},
+	"/api/ab/settings":                   {"POST"},
+	"/api/ab/shared/profiles":            {"POST"},
+	"/api/ab/peers":                      {"POST"},
 	"/api/users":                         {"GET"},
 	"/api/software":                      {"GET"},
 	"/api/software/client-download-link": {"GET"},
@@ -88,6 +91,37 @@ var wanPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)^/api/devices/[0-9a-f-]{36}/assign$`),
 	// the files installed Companions update from (companionupdates)
 	regexp.MustCompile(`^/api/companion-update/(generic|embedded)/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$`),
+}
+
+// wanAddressBookPatterns are the paths of the address book API that name
+// a book (client_shared_ab.go in package api), with the methods each
+// takes. Their bodies are an entry, a tag or a list of either, at most
+// wanAddressBookBodyLimit bytes.
+var wanAddressBookPatterns = []struct {
+	pattern *regexp.Regexp
+	method  string
+}{
+	{regexp.MustCompile(`^/api/ab/tags/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/peer/add/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/peer/update/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/peer/[A-Za-z0-9-]{1,64}$`), http.MethodDelete},
+	{regexp.MustCompile(`^/api/ab/tag/add/[A-Za-z0-9-]{1,64}$`), http.MethodPost},
+	{regexp.MustCompile(`^/api/ab/tag/rename/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/tag/update/[A-Za-z0-9-]{1,64}$`), http.MethodPut},
+	{regexp.MustCompile(`^/api/ab/tag/[A-Za-z0-9-]{1,64}$`), http.MethodDelete},
+}
+
+const wanAddressBookBodyLimit = 65536
+
+// wanAddressBookPath reports a path of wanAddressBookPatterns and the
+// method it takes.
+func wanAddressBookPath(p string) (string, bool) {
+	for _, ab := range wanAddressBookPatterns {
+		if ab.pattern.MatchString(p) {
+			return ab.method, true
+		}
+	}
+	return "", false
 }
 
 // wanBodyLimits are the largest request bodies in bytes, by path. Other
@@ -297,6 +331,9 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				return
 			}
 			limit, ok := wanBodyLimits[p]
+			if _, book := wanAddressBookPath(p); book {
+				limit, ok = wanAddressBookBodyLimit, true
+			}
 			if !ok {
 				limit = wanDefaultBodyLimit
 			}
@@ -438,6 +475,12 @@ func isJSON(contentType string) bool {
 func wanPathStatus(p, method string) int {
 	methods, listed := wanMethods[p]
 	if !listed {
+		if want, book := wanAddressBookPath(p); book {
+			if method != want && method != http.MethodOptions {
+				return http.StatusMethodNotAllowed
+			}
+			return 0
+		}
 		for _, pattern := range wanPatterns {
 			if pattern.MatchString(p) {
 				if method != http.MethodGet && method != http.MethodOptions {

@@ -1098,4 +1098,17 @@ type Database interface {
 	UpsertSiteReachability(r *SiteReachability) error
 	ListSiteReachability() ([]SiteReachability, error)
 	SetConnectionSessionRelayVia(relayUUID, via string) error
+
+	// Shared address books (shared_address_books.go). GetSharedAddressBook
+	// returns nil when there is no such book.
+	ListSharedAddressBooks() ([]SharedAddressBook, error)
+	GetSharedAddressBook(guid string) (*SharedAddressBook, error)
+	CreateSharedAddressBook(b *SharedAddressBook) error
+	UpdateSharedAddressBook(guid, name, note string) error
+	SaveSharedAddressBookData(guid, data string, rev int64) error
+	DeleteSharedAddressBook(guid string) error
+	ListSharedAddressBookMembers(guid string) ([]SharedAddressBookMember, error)
+	ListSharedAddressBookMemberships(userID int64) ([]SharedAddressBookMember, error)
+	SetSharedAddressBookMembers(guid string, members []SharedAddressBookMember) error
+	DeleteSharedAddressBookMemberships(userID int64) error
 }
