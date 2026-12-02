@@ -920,7 +920,8 @@
     "device_password_org_title": "Hasła urządzeń",
     "device_password_org_desc": "Jak serwer utrzymuje stałe hasła komputerów tej organizacji. Własna zasada folderu lub komputera ma pierwszeństwo.",
     "strategy_perm_privacy_mode": "Tryb prywatności (wygaś lokalny ekran)",
-    "os_details": "Pełne dane systemu"
+    "os_details": "Pełne dane systemu",
+    "group_name_used_by_folder": "Folder o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić."
   },
   "keys": {
     "title": "Klucze serwera",
@@ -1726,6 +1727,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Tego obrazu nie ma już na serwerze.",
+      "refused_picture_in_use": "Ten obraz jest używany przez ustawienie lub zapisany wygląd, więc nie można go usunąć.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1746,8 +1749,15 @@
       "reset_confirm_title": "Przywrócić wygląd i branding?",
       "reset_confirm": "Wszyscy znów dostają wbudowany wygląd i nazwę. Twój motyw i kolory, czcionki, tła, własny CSS, nazwa i logo, stopka oraz ustawienia strony logowania i strony pobierania zostaną usunięte, a także niezapisane zmiany tutaj. Tego nie da się cofnąć. Zapisane wyglądy, przesłane obrazy i czcionki oraz branding aplikacji klienckiej zostają.",
       "reset_confirm_button": "Przywróć dla wszystkich",
+      "reset_pictures_row": "Zresetuj i usuń przesłane obrazy",
+      "reset_pictures_removes": "Resetuje wygląd i branding jak wyżej oraz usuwa przesłane na ten serwer loga i obrazy tła, których nie używa żaden zapisany wygląd.",
+      "reset_pictures_button": "Zresetuj i usuń obrazy…",
+      "reset_pictures_confirm": "Wszyscy znów zobaczą wbudowany wygląd i nazwę, a loga i obrazy tła, których nie używa żaden zapisany wygląd, zostaną usunięte z tego serwera. Niezapisane zmiany tutaj też znikną. Tej operacji nie można cofnąć. Zapisane wyglądy, czcionki i branding aplikacji klienckiej zostają.",
       "advanced": "Zaawansowane",
       "library_help": "Obrazy przesłane wcześniej na ten serwer. Wybierz jeden, aby go użyć.",
+      "library_delete_title": "Usunąć ten obraz?",
+      "library_delete_confirm": "{name} zostanie usunięty z tego serwera. Tej operacji nie można cofnąć.",
+      "library_deleted": "Obraz usunięty.",
       "filter": "Filtruj ustawienia wyglądu",
       "theme_default": "Domyślny motyw",
       "theme_default_help": "To, co widzą wszyscy, chyba że ktoś wybierze dla siebie jasny lub ciemny na górnym pasku.",
@@ -2397,6 +2407,7 @@
     "action_blocklist_reload": "Przeładowano listę blokad",
     "action_blocklist_remove": "Usunięto z listy blokad",
     "action_branding_bg_upload": "Przesłano obraz tła",
+    "action_branding_bg_delete": "Usunięto obraz tła",
     "action_branding_import": "Zaimportowano wygląd",
     "action_branding_logo_upload": "Przesłano logo",
     "action_branding_profile_apply": "Zastosowano profil wyglądu",
@@ -3935,7 +3946,8 @@
     "all_devices": "Wszystkie urządzenia",
     "drag_hint": "Przeciągnij urządzenia do folderów, aby je zorganizować",
     "move_to": "Przenieś do",
-    "toggle_sidebar": "Zwiń/rozwiń panel"
+    "toggle_sidebar": "Zwiń/rozwiń panel",
+    "name_used_by_group": "Grupa urządzeń o tej nazwie już istnieje. Foldery i grupy o tej samej nazwie trudno odróżnić."
   },
   "errors": {
     "forbidden_title": "Nie masz dostępu do tej strony",

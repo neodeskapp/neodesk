@@ -920,7 +920,8 @@
     "device_password_org_title": "Gerätepasswörter",
     "device_password_org_desc": "Wie der Server die dauerhaften Passwörter der Computer dieser Organisation pflegt. Die eigene Richtlinie eines Ordners oder Computers hat Vorrang.",
     "strategy_perm_privacy_mode": "Privatsphäre-Modus (lokalen Bildschirm schwärzen)",
-    "os_details": "Vollständige Systemangaben"
+    "os_details": "Vollständige Systemangaben",
+    "group_name_used_by_folder": "Ein Ordner hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten."
   },
   "keys": {
     "title": "Dashboard",
@@ -1726,6 +1727,8 @@
       "refused_theme_file": "Das ist keine Darstellungsdatei der Konsole.",
       "refused_font_file": "Das ist keine Schriftdatei. Lade eine .woff2- oder .ttf-Datei hoch.",
       "refused_image_file": "Das ist kein Bild. Lade eine PNG-, JPG-, GIF- oder WebP-Datei hoch.",
+      "refused_picture_missing": "Dieses Bild ist nicht mehr auf dem Server.",
+      "refused_picture_in_use": "Eine Einstellung oder ein gespeichertes Erscheinungsbild verwendet dieses Bild, deshalb lässt es sich nicht löschen.",
       "refused_profile_name": "Gib einen Namen für die Darstellung ein.",
       "refused_profile_taken": "Eine gespeicherte Darstellung mit diesem Namen gibt es schon.",
       "refused_active_profile": "Die verwendete Darstellung kann nicht gelöscht werden. Übernimm zuerst eine andere.",
@@ -1746,8 +1749,15 @@
       "reset_confirm_title": "Darstellung und Branding zurücksetzen?",
       "reset_confirm": "Alle sehen wieder das eingebaute Aussehen und den eingebauten Namen. Dein Design und deine Farben, Schriften, Hintergründe, eigenes CSS, Name und Logo, Fußzeile, Einstellungen der Anmeldeseite und der Downloadseite werden entfernt, ungespeicherte Änderungen hier ebenso. Das lässt sich nicht rückgängig machen. Gespeicherte Erscheinungsbilder, hochgeladene Bilder und Schriften und das Branding der Client-App bleiben.",
       "reset_confirm_button": "Für alle zurücksetzen",
+      "reset_pictures_row": "Zurücksetzen und hochgeladene Bilder löschen",
+      "reset_pictures_removes": "Setzt Darstellung und Branding wie oben zurück und löscht die auf diesen Server hochgeladenen Logos und Hintergrundbilder, die kein gespeichertes Erscheinungsbild verwendet.",
+      "reset_pictures_button": "Zurücksetzen und Bilder löschen…",
+      "reset_pictures_confirm": "Alle sehen wieder das eingebaute Aussehen und den eingebauten Namen, und die Logos und Hintergrundbilder, die kein gespeichertes Erscheinungsbild verwendet, werden von diesem Server gelöscht. Ungespeicherte Änderungen hier werden ebenfalls entfernt. Das lässt sich nicht rückgängig machen. Gespeicherte Erscheinungsbilder, Schriften und das Branding der Client-App bleiben.",
       "advanced": "Erweitert",
       "library_help": "Bilder, die schon auf diesen Server hochgeladen wurden. Wähl eins aus, um es zu verwenden.",
+      "library_delete_title": "Dieses Bild löschen?",
+      "library_delete_confirm": "{name} wird von diesem Server gelöscht. Das lässt sich nicht rückgängig machen.",
+      "library_deleted": "Bild gelöscht.",
       "filter": "Darstellungs-Einstellungen filtern",
       "theme_default": "Standard-Design",
       "theme_default_help": "Was alle sehen, solange sie oben in der Leiste nicht selbst hell oder dunkel wählen.",
@@ -2397,6 +2407,7 @@
     "action_blocklist_reload": "Sperrliste neu geladen",
     "action_blocklist_remove": "Von der Sperrliste entfernt",
     "action_branding_bg_upload": "Hintergrundbild hochgeladen",
+    "action_branding_bg_delete": "Hintergrundbild gelöscht",
     "action_branding_import": "Erscheinungsbild importiert",
     "action_branding_logo_upload": "Logo hochgeladen",
     "action_branding_profile_apply": "Erscheinungsprofil angewendet",
@@ -3918,7 +3929,8 @@
     "all_devices": "Alle Geräte",
     "drag_hint": "Zieh Geräte in Ordner, um sie zu organisieren",
     "move_to": "Verschieben nach",
-    "toggle_sidebar": "Seitenleiste umschalten"
+    "toggle_sidebar": "Seitenleiste umschalten",
+    "name_used_by_group": "Eine Gerätegruppe hat schon diesen Namen. Ordner und Gruppen mit gleichem Namen sind schwer auseinanderzuhalten."
   },
   "errors": {
     "forbidden_title": "Du hast keinen Zugriff auf diese Seite",

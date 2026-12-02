@@ -926,7 +926,8 @@
     "device_password_org_title": "Mật khẩu thiết bị",
     "device_password_org_desc": "Cách máy chủ duy trì mật khẩu cố định của các máy tính thuộc tổ chức này. Chính sách riêng của thư mục hoặc máy tính được ưu tiên.",
     "strategy_perm_privacy_mode": "Chế độ riêng tư (làm tối màn hình tại chỗ)",
-    "os_details": "Chi tiết hệ điều hành đầy đủ"
+    "os_details": "Chi tiết hệ điều hành đầy đủ",
+    "group_name_used_by_folder": "Đã có một thư mục mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt."
   },
   "keys": {
     "title": "Khóa máy chủ",
@@ -1732,6 +1733,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Hình ảnh này không còn trên máy chủ.",
+      "refused_picture_in_use": "Một cài đặt hoặc giao diện đã lưu đang dùng hình ảnh này nên không thể xóa.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1752,8 +1755,15 @@
       "reset_confirm_title": "Đặt lại giao diện và thương hiệu?",
       "reset_confirm": "Mọi người sẽ nhận lại giao diện và tên mặc định. Chủ đề và màu sắc, phông chữ, hình nền, CSS tùy chỉnh, tên và logo, chân trang cùng cài đặt trang đăng nhập và trang tải xuống của bạn sẽ bị xóa, cả các thay đổi chưa lưu ở đây. Không thể hoàn tác. Các giao diện đã lưu, hình ảnh và phông chữ đã tải lên cùng thương hiệu của ứng dụng máy khách vẫn giữ nguyên.",
       "reset_confirm_button": "Đặt lại cho mọi người",
+      "reset_pictures_row": "Đặt lại và xóa hình ảnh đã tải lên",
+      "reset_pictures_removes": "Đặt lại giao diện và thương hiệu như trên, đồng thời xóa logo và ảnh nền đã tải lên máy chủ này mà không giao diện đã lưu nào dùng.",
+      "reset_pictures_button": "Đặt lại và xóa hình ảnh…",
+      "reset_pictures_confirm": "Mọi người lại thấy giao diện và tên tích hợp sẵn, và logo cùng ảnh nền mà không giao diện đã lưu nào dùng sẽ bị xóa khỏi máy chủ này. Các thay đổi chưa lưu ở đây cũng bị bỏ. Không thể hoàn tác. Các giao diện đã lưu, phông chữ và thương hiệu của ứng dụng máy khách vẫn giữ nguyên.",
       "advanced": "Nâng cao",
       "library_help": "Hình ảnh đã tải lên máy chủ này trước đây. Chọn một hình để dùng.",
+      "library_delete_title": "Xóa hình ảnh này?",
+      "library_delete_confirm": "{name} sẽ bị xóa khỏi máy chủ này. Không thể hoàn tác.",
+      "library_deleted": "Đã xóa hình ảnh.",
       "filter": "Lọc cài đặt giao diện",
       "theme_default": "Chủ đề mặc định",
       "theme_default_help": "Những gì mọi người thấy, trừ khi ai đó tự chọn sáng hoặc tối trên thanh trên cùng.",
@@ -2403,6 +2413,7 @@
     "action_blocklist_reload": "Đã tải lại danh sách chặn",
     "action_blocklist_remove": "Đã gỡ khỏi danh sách chặn",
     "action_branding_bg_upload": "Đã tải lên ảnh nền",
+    "action_branding_bg_delete": "Đã xóa ảnh nền",
     "action_branding_import": "Đã nhập giao diện",
     "action_branding_logo_upload": "Đã tải lên logo",
     "action_branding_profile_apply": "Đã áp dụng hồ sơ giao diện",
@@ -3924,7 +3935,8 @@
     "all_devices": "Tất cả thiết bị",
     "drag_hint": "Kéo thiết bị vào thư mục để sắp xếp chúng",
     "move_to": "Di chuyển đến",
-    "toggle_sidebar": "Chuyển đổi thanh bên"
+    "toggle_sidebar": "Chuyển đổi thanh bên",
+    "name_used_by_group": "Đã có một nhóm thiết bị mang tên này. Thư mục và nhóm cùng tên rất khó phân biệt."
   },
   "errors": {
     "forbidden_title": "Bạn không có quyền truy cập trang này",

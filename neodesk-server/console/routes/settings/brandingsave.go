@@ -2,6 +2,7 @@ package settings
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/brandmode"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
@@ -169,15 +170,40 @@ type messageAnswer struct {
 	Message string `json:"message"`
 }
 
+type resetAnswer struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+	// Removed are the pictures deleted with removePictures
+	Removed []string `json:"removed,omitempty"`
+}
+
 // resetBranding answers POST /api/settings/branding/reset: every stored
-// setting is deleted, so the defaults apply.
+// setting is deleted, so the defaults apply. With removePictures true in
+// the body, the uploaded logos and backgrounds that no saved profile uses
+// are deleted too (branding.RemoveUnusedPictures); the answer names them
+// in removed.
 func (h *handlers) resetBranding(w http.ResponseWriter, r *http.Request) {
-	if err := h.d.Branding.ResetBranding(r.Context()); err != nil {
+	body, _ := requestBody(r)
+	removePictures := branding.Field(body, "removePictures") == true
+	b := h.d.Branding
+	if err := b.ResetBranding(r.Context()); err != nil {
 		h.serverError(w, r, "Reset branding", err)
 		return
 	}
-	_ = h.d.LogAction(r, "branding_reset", "Reset branding to defaults")
-	kit.JSON(w, r, http.StatusOK, messageAnswer{Success: true, Message: "Branding reset to defaults"})
+	answer := resetAnswer{Success: true, Message: "Branding reset to defaults"}
+	if !removePictures {
+		_ = h.d.LogAction(r, "branding_reset", "Reset branding to defaults")
+		kit.JSON(w, r, http.StatusOK, answer)
+		return
+	}
+	removed, err := b.RemoveUnusedPictures(r.Context())
+	_ = h.d.LogAction(r, "branding_reset", "Reset branding to defaults and deleted "+strconv.Itoa(len(removed))+" uploaded pictures")
+	if err != nil {
+		h.serverError(w, r, "Reset branding", err)
+		return
+	}
+	answer.Removed = removed
+	kit.JSON(w, r, http.StatusOK, answer)
 }
 
 // exportBranding answers GET /api/settings/branding/export: the current

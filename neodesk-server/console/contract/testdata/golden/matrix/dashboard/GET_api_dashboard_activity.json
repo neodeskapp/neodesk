@@ -377,14 +377,6 @@
      "pattern": "^9999-99-99A99:99:99\\.9+A$"
     },
     {
-     "path": "events[5].device_id",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
-     "path": "events[6].device_id",
-     "pattern": "^[9aA+/_=-]+$"
-    },
-    {
      "path": "events[7].device_id",
      "pattern": "^[9aA+/_=-]+$"
     },
@@ -413,6 +405,20 @@
        "action_label": "config_changed",
        "details": "",
        "device_id": "availability_history_enabled",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "action_label": "config_changed",
+       "details": "",
+       "device_id": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "action_label": "config_changed",
+       "details": "",
+       "device_id": "resource_policy",
        "timestamp": "<volatile>"
       },
       {
@@ -446,20 +452,6 @@
       {
        "action": "org_policy_changed",
        "action_label": "org_policy_changed",
-       "details": "",
-       "device_id": "<volatile>",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_policy_changed",
-       "action_label": "org_policy_changed",
-       "details": "",
-       "device_id": "<volatile>",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_user_linked",
-       "action_label": "org_user_linked",
        "details": "",
        "device_id": "<volatile>",
        "timestamp": "<volatile>"
@@ -531,6 +523,20 @@
        "timestamp": "<volatile>"
       },
       {
+       "action": "config_changed",
+       "action_label": "config_changed",
+       "details": "",
+       "device_id": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
+       "action": "config_changed",
+       "action_label": "config_changed",
+       "details": "",
+       "device_id": "resource_policy",
+       "timestamp": "<volatile>"
+      },
+      {
        "action": "pairing_code_created",
        "action_label": "pairing_code_created",
        "details": "",
@@ -566,24 +572,10 @@
        "timestamp": "<volatile>"
       },
       {
-       "action": "pairing_code_created",
-       "action_label": "pairing_code_created",
+       "action": "config_changed",
+       "action_label": "config_changed",
        "details": "",
-       "device_id": "e2e_global_admin",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "org_peer_credential_clear",
-       "action_label": "org_peer_credential_clear",
-       "details": "",
-       "device_id": "999999999",
-       "timestamp": "<volatile>"
-      },
-      {
-       "action": "branding_updated",
-       "action_label": "branding_updated",
-       "details": "",
-       "device_id": "branding",
+       "device_id": "resource_policy",
        "timestamp": "<volatile>"
       }
      ],

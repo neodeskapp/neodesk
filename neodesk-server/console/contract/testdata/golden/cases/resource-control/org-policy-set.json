@@ -90,7 +90,7 @@
     "super_admin",
     "admin"
    ],
-   "status": 404,
+   "status": 400,
    "headers": {
     "cache-control": "no-cache, no-store, must-revalidate",
     "content-security-policy": "default-src 'self';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' ws:;frame-src 'none';object-src 'none';worker-src 'self' blob:;base-uri 'self';form-action 'self';frame-ancestors 'none'",
@@ -114,7 +114,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "not found"
+     "error": "usb: unknown field \"allowed\""
     }
    }
   }

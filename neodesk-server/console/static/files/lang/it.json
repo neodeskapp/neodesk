@@ -920,7 +920,8 @@
     "device_password_org_title": "Password dei dispositivi",
     "device_password_org_desc": "Come il server gestisce le password permanenti dei computer di questa organizzazione. Il criterio di una cartella o di un computer prevale su questo.",
     "strategy_perm_privacy_mode": "Modalità privacy (oscura lo schermo locale)",
-    "os_details": "Dettagli completi del sistema operativo"
+    "os_details": "Dettagli completi del sistema operativo",
+    "group_name_used_by_folder": "Esiste già una cartella con questo nome. Cartelle e gruppi con lo stesso nome sono difficili da distinguere."
   },
   "keys": {
     "title": "Chiavi del server",
@@ -1726,6 +1727,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Questa immagine non è più sul server.",
+      "refused_picture_in_use": "Un'impostazione o un aspetto salvato usa questa immagine, quindi non si può eliminare.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1746,8 +1749,15 @@
       "reset_confirm_title": "Ripristinare aspetto e branding?",
       "reset_confirm": "Tutti tornano ad avere l'aspetto e il nome predefiniti. Il tuo tema e i colori, i font, gli sfondi, il CSS personalizzato, il nome e il logo, il piè di pagina e le impostazioni della pagina di accesso e della pagina di download vengono rimossi, e anche le modifiche non salvate qui. Non si può annullare. Gli aspetti salvati, le immagini e i font caricati e il branding dell'app client restano.",
       "reset_confirm_button": "Ripristina per tutti",
+      "reset_pictures_row": "Ripristina ed elimina le immagini caricate",
+      "reset_pictures_removes": "Ripristina aspetto e branding come sopra ed elimina i loghi e le immagini di sfondo caricati su questo server che nessun aspetto salvato usa.",
+      "reset_pictures_button": "Ripristina ed elimina immagini…",
+      "reset_pictures_confirm": "Tutti tornano a vedere l'aspetto e il nome predefiniti, e i loghi e le immagini di sfondo che nessun aspetto salvato usa vengono eliminati da questo server. Anche le modifiche non salvate qui vengono rimosse. L'operazione non si può annullare. Gli aspetti salvati, i font e il branding dell'app client restano.",
       "advanced": "Avanzate",
       "library_help": "Immagini caricate in precedenza su questo server. Scegline una per usarla.",
+      "library_delete_title": "Eliminare questa immagine?",
+      "library_delete_confirm": "{name} viene eliminata da questo server. L'operazione non si può annullare.",
+      "library_deleted": "Immagine eliminata.",
       "filter": "Filtra le impostazioni dell'aspetto",
       "theme_default": "Tema predefinito",
       "theme_default_help": "Quello che vedono tutti, a meno che qualcuno scelga chiaro o scuro per sé nella barra in alto.",
@@ -2397,6 +2407,7 @@
     "action_blocklist_reload": "Blocklist ricaricata",
     "action_blocklist_remove": "Rimosso dalla blocklist",
     "action_branding_bg_upload": "Immagine di sfondo caricata",
+    "action_branding_bg_delete": "Immagine di sfondo eliminata",
     "action_branding_import": "Aspetto importato",
     "action_branding_logo_upload": "Logo caricato",
     "action_branding_profile_apply": "Profilo di aspetto applicato",
@@ -3918,7 +3929,8 @@
     "all_devices": "Tutti i dispositivi",
     "drag_hint": "Trascina i dispositivi nelle cartelle per organizzarli",
     "move_to": "Sposta in",
-    "toggle_sidebar": "Attiva/disattiva barra laterale"
+    "toggle_sidebar": "Attiva/disattiva barra laterale",
+    "name_used_by_group": "Esiste già un gruppo di dispositivi con questo nome. Cartelle e gruppi con lo stesso nome sono difficili da distinguere."
   },
   "errors": {
     "forbidden_title": "Non ha accesso a questa pagina",

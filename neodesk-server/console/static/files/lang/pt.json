@@ -920,7 +920,8 @@
     "device_password_org_title": "Senhas dos dispositivos",
     "device_password_org_desc": "Como o servidor mantém as senhas permanentes dos computadores desta organização. A política própria de uma pasta ou computador prevalece.",
     "strategy_perm_privacy_mode": "Modo de privacidade (escurecer a tela local)",
-    "os_details": "Detalhes completos do sistema operativo"
+    "os_details": "Detalhes completos do sistema operativo",
+    "group_name_used_by_folder": "Já existe uma pasta com este nome. Pastas e grupos com o mesmo nome são difíceis de distinguir."
   },
   "keys": {
     "title": "Chaves do servidor",
@@ -1726,6 +1727,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Esta imagem já não está no servidor.",
+      "refused_picture_in_use": "Uma definição ou uma aparência guardada usa esta imagem, por isso não pode ser eliminada.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1746,8 +1749,15 @@
       "reset_confirm_title": "Repor a aparência e a marca?",
       "reset_confirm": "Todos voltam a ter o aspeto e o nome de origem. O seu tema e cores, tipos de letra, fundos, CSS personalizado, nome e logótipo, rodapé e as definições da página de início de sessão e da página de transferência são removidos, e também as alterações não guardadas aqui. Não é possível anular. As aparências guardadas, as imagens e os tipos de letra carregados e a marca da app cliente mantêm-se.",
       "reset_confirm_button": "Repor para todos",
+      "reset_pictures_row": "Repor e eliminar as imagens carregadas",
+      "reset_pictures_removes": "Repõe o aspeto e a marca como acima e elimina os logótipos e imagens de fundo carregados neste servidor que nenhuma aparência guardada usa.",
+      "reset_pictures_button": "Repor e eliminar imagens…",
+      "reset_pictures_confirm": "Todos voltam a ver o aspeto e o nome integrados, e os logótipos e imagens de fundo que nenhuma aparência guardada usa são eliminados deste servidor. As alterações não guardadas aqui também são removidas. Não é possível anular. As aparências guardadas, os tipos de letra e a marca da app cliente mantêm-se.",
       "advanced": "Avançado",
       "library_help": "Imagens carregadas antes neste servidor. Escolha uma para a usar.",
+      "library_delete_title": "Eliminar esta imagem?",
+      "library_delete_confirm": "{name} é eliminada deste servidor. Não é possível anular.",
+      "library_deleted": "Imagem eliminada.",
       "filter": "Filtrar definições de aparência",
       "theme_default": "Tema predefinido",
       "theme_default_help": "O que todos veem, a não ser que alguém escolha claro ou escuro para si na barra superior.",
@@ -2397,6 +2407,7 @@
     "action_blocklist_reload": "Lista de bloqueio recarregada",
     "action_blocklist_remove": "Removido da lista de bloqueio",
     "action_branding_bg_upload": "Imagem de fundo carregada",
+    "action_branding_bg_delete": "Imagem de fundo eliminada",
     "action_branding_import": "Aparência importada",
     "action_branding_logo_upload": "Logótipo carregado",
     "action_branding_profile_apply": "Perfil de aparência aplicado",
@@ -3918,7 +3929,8 @@
     "all_devices": "Todos os dispositivos",
     "drag_hint": "Arraste dispositivos para as pastas para organizá-los",
     "move_to": "Mover para",
-    "toggle_sidebar": "Alternar barra lateral"
+    "toggle_sidebar": "Alternar barra lateral",
+    "name_used_by_group": "Já existe um grupo de dispositivos com este nome. Pastas e grupos com o mesmo nome são difíceis de distinguir."
   },
   "errors": {
     "forbidden_title": "Você não tem acesso a esta página",

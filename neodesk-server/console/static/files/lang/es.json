@@ -920,7 +920,8 @@
     "device_password_org_title": "Contraseñas de dispositivos",
     "device_password_org_desc": "Cómo mantiene el servidor las contraseñas permanentes de los equipos de esta organización. La directiva propia de una carpeta o de un equipo tiene prioridad.",
     "strategy_perm_privacy_mode": "Modo privacidad (oscurecer la pantalla local)",
-    "os_details": "Detalles completos del sistema operativo"
+    "os_details": "Detalles completos del sistema operativo",
+    "group_name_used_by_folder": "Ya hay una carpeta con este nombre. Las carpetas y los grupos con el mismo nombre son difíciles de distinguir."
   },
   "keys": {
     "title": "Panel",
@@ -1726,6 +1727,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Esta imagen ya no está en el servidor.",
+      "refused_picture_in_use": "Un ajuste o una apariencia guardada usa esta imagen, así que no se puede eliminar.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1746,8 +1749,15 @@
       "reset_confirm_title": "¿Restablecer la apariencia y la marca?",
       "reset_confirm": "Todos vuelven a ver el aspecto y el nombre de serie. Se eliminan su tema y colores, fuentes, fondos, CSS personalizado, nombre y logotipo, pie de página y los ajustes de la página de inicio de sesión y de la página de descarga, y también los cambios sin guardar de aquí. No se puede deshacer. Las apariencias guardadas, las imágenes y fuentes subidas y la marca de la app cliente se mantienen.",
       "reset_confirm_button": "Restablecer para todos",
+      "reset_pictures_row": "Restablecer y eliminar las imágenes subidas",
+      "reset_pictures_removes": "Restablece la apariencia y la marca como arriba y elimina los logotipos e imágenes de fondo subidos a este servidor que ninguna apariencia guardada usa.",
+      "reset_pictures_button": "Restablecer y eliminar imágenes…",
+      "reset_pictures_confirm": "Todos vuelven a ver el aspecto y el nombre integrados, y los logotipos e imágenes de fondo que ninguna apariencia guardada usa se eliminan de este servidor. Los cambios sin guardar aquí también se quitan. No se puede deshacer. Las apariencias guardadas, las fuentes y la marca de la app cliente se mantienen.",
       "advanced": "Avanzado",
       "library_help": "Imágenes subidas antes a este servidor. Elija una para usarla.",
+      "library_delete_title": "¿Eliminar esta imagen?",
+      "library_delete_confirm": "{name} se elimina de este servidor. No se puede deshacer.",
+      "library_deleted": "Imagen eliminada.",
       "filter": "Filtrar ajustes de apariencia",
       "theme_default": "Tema predeterminado",
       "theme_default_help": "Lo que ven todos, salvo que alguien elija claro u oscuro para sí en la barra superior.",
@@ -2397,6 +2407,7 @@
     "action_blocklist_reload": "Lista de bloqueo recargada",
     "action_blocklist_remove": "Quitado de la lista de bloqueo",
     "action_branding_bg_upload": "Imagen de fondo subida",
+    "action_branding_bg_delete": "Imagen de fondo eliminada",
     "action_branding_import": "Apariencia importada",
     "action_branding_logo_upload": "Logotipo subido",
     "action_branding_profile_apply": "Perfil de apariencia aplicado",
@@ -3918,7 +3929,8 @@
     "all_devices": "Todos los dispositivos",
     "drag_hint": "Arrastre dispositivos a las carpetas para organizarlos",
     "move_to": "Mover a",
-    "toggle_sidebar": "Alternar barra lateral"
+    "toggle_sidebar": "Alternar barra lateral",
+    "name_used_by_group": "Ya hay un grupo de dispositivos con este nombre. Las carpetas y los grupos con el mismo nombre son difíciles de distinguir."
   },
   "errors": {
     "forbidden_title": "No tiene acceso a esta página",

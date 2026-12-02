@@ -926,7 +926,8 @@
     "device_password_org_title": "Laitteiden salasanat",
     "device_password_org_desc": "Miten palvelin ylläpitää tämän organisaation tietokoneiden pysyviä salasanoja. Kansion tai tietokoneen oma käytäntö menee tämän edelle.",
     "strategy_perm_privacy_mode": "Yksityisyystila (pimennä paikallinen näyttö)",
-    "os_details": "Käyttöjärjestelmän kaikki tiedot"
+    "os_details": "Käyttöjärjestelmän kaikki tiedot",
+    "group_name_used_by_folder": "Kansiolla on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan."
   },
   "keys": {
     "title": "Palvelimen avaimet",
@@ -1732,6 +1733,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Tätä kuvaa ei ole enää palvelimella.",
+      "refused_picture_in_use": "Jokin asetus tai tallennettu ulkoasu käyttää tätä kuvaa, joten sitä ei voi poistaa.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1752,8 +1755,15 @@
       "reset_confirm_title": "Palautetaanko ulkoasu ja brändäys?",
       "reset_confirm": "Kaikki saavat taas sisäänrakennetun ulkoasun ja nimen. Teemasi ja värisi, fontit, taustat, mukautettu CSS, nimi ja logo, alatunniste sekä kirjautumissivun ja lataussivun asetukset poistetaan, samoin tallentamattomat muutokset täällä. Tätä ei voi kumota. Tallennetut ulkoasut, ladatut kuvat ja fontit sekä asiakassovelluksen brändäys säilyvät.",
       "reset_confirm_button": "Palauta kaikille",
+      "reset_pictures_row": "Palauta ja poista ladatut kuvat",
+      "reset_pictures_removes": "Palauttaa ulkoasun ja brändäyksen kuten yllä ja poistaa tälle palvelimelle ladatut logot ja taustakuvat, joita mikään tallennettu ulkoasu ei käytä.",
+      "reset_pictures_button": "Palauta ja poista kuvat…",
+      "reset_pictures_confirm": "Kaikki saavat taas sisäänrakennetun ulkoasun ja nimen, ja logot ja taustakuvat, joita mikään tallennettu ulkoasu ei käytä, poistetaan tältä palvelimelta. Myös tallentamattomat muutokset tässä poistetaan. Tätä ei voi perua. Tallennetut ulkoasut, fontit ja asiakassovelluksen brändäys säilyvät.",
       "advanced": "Lisäasetukset",
       "library_help": "Tälle palvelimelle aiemmin ladatut kuvat. Valitse yksi käyttöön.",
+      "library_delete_title": "Poistetaanko tämä kuva?",
+      "library_delete_confirm": "{name} poistetaan tältä palvelimelta. Tätä ei voi perua.",
+      "library_deleted": "Kuva poistettu.",
       "filter": "Suodata ulkoasuasetuksia",
       "theme_default": "Oletusteema",
       "theme_default_help": "Mitä kaikki näkevät, elleivät he valitse itselleen vaaleaa tai tummaa yläpalkista.",
@@ -2403,6 +2413,7 @@
     "action_blocklist_reload": "Estolista ladattu uudelleen",
     "action_blocklist_remove": "Poistettu estolistalta",
     "action_branding_bg_upload": "Taustakuva ladattu",
+    "action_branding_bg_delete": "Taustakuva poistettu",
     "action_branding_import": "Ulkoasu tuotu",
     "action_branding_logo_upload": "Logo ladattu",
     "action_branding_profile_apply": "Ulkoasuprofiili otettu käyttöön",
@@ -3924,7 +3935,8 @@
     "all_devices": "Kaikki laitteet",
     "drag_hint": "Järjestä ne vetämällä laitteet kansioihin",
     "move_to": "Siirrä kohteeseen",
-    "toggle_sidebar": "Vaihda sivupalkki"
+    "toggle_sidebar": "Vaihda sivupalkki",
+    "name_used_by_group": "Laiteryhmällä on jo tämä nimi. Samannimisiä kansioita ja ryhmiä on vaikea erottaa toisistaan."
   },
   "errors": {
     "forbidden_title": "Sinulla ei ole pääsyä tälle sivulle",

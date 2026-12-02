@@ -18,6 +18,8 @@ var refusalKeys = map[string]string{
 	"Cannot delete the active profile": "settings.appearance.refused_active_profile",
 	"Invalid branding mode":            "settings.brand.refused_mode",
 	"Invalid upload target":            "settings.brand.refused_upload_target",
+	"Picture not found":                "settings.appearance.refused_picture_missing",
+	"Picture is in use":                "settings.appearance.refused_picture_in_use",
 }
 
 // inCallersLanguage is an English refusal of refusalKeys in the caller's

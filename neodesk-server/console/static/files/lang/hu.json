@@ -926,7 +926,8 @@
     "device_password_org_title": "Eszközjelszavak",
     "device_password_org_desc": "Hogyan kezeli a szerver a szervezet számítógépeinek állandó jelszavait. Egy mappa vagy számítógép saját szabálya ezt felülírja.",
     "strategy_perm_privacy_mode": "Adatvédelmi mód (a helyi képernyő elsötétítése)",
-    "os_details": "Az operációs rendszer összes adata"
+    "os_details": "Az operációs rendszer összes adata",
+    "group_name_used_by_folder": "Már van ilyen nevű mappa. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni."
   },
   "keys": {
     "title": "Szerverkulcsok",
@@ -1732,6 +1733,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Ez a kép már nincs a szerveren.",
+      "refused_picture_in_use": "Egy beállítás vagy egy mentett megjelenés használja ezt a képet, ezért nem törölhető.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1752,8 +1755,15 @@
       "reset_confirm_title": "Visszaállítja a megjelenést és az arculatot?",
       "reset_confirm": "Mindenki újra a beépített megjelenést és nevet kapja. A témája és színei, betűtípusai, hátterei, egyéni CSS-e, neve és logója, lábléce, valamint a bejelentkezési és a letöltési oldal beállításai törlődnek, és az itteni mentetlen módosítások is. Ez nem vonható vissza. A mentett megjelenések, a feltöltött képek és betűtípusok, valamint a kliensalkalmazás arculata megmaradnak.",
       "reset_confirm_button": "Visszaállítás mindenkinek",
+      "reset_pictures_row": "Visszaállítás és a feltöltött képek törlése",
+      "reset_pictures_removes": "A fentiek szerint visszaállítja a megjelenést és az arculatot, és törli az erre a szerverre feltöltött logókat és háttérképeket, amelyeket egyik mentett megjelenés sem használ.",
+      "reset_pictures_button": "Visszaállítás és képek törlése…",
+      "reset_pictures_confirm": "Mindenki újra a beépített megjelenést és nevet látja, és a szerverről törlődnek azok a logók és háttérképek, amelyeket egyik mentett megjelenés sem használ. Az itt nem mentett módosítások is elvesznek. Ez nem vonható vissza. A mentett megjelenések, a betűtípusok és a kliensalkalmazás arculata megmaradnak.",
       "advanced": "Speciális",
       "library_help": "Korábban erre a szerverre feltöltött képek. Válasszon egyet a használatához.",
+      "library_delete_title": "Törli ezt a képet?",
+      "library_delete_confirm": "A(z) {name} törlődik erről a szerverről. Ez nem vonható vissza.",
+      "library_deleted": "Kép törölve.",
       "filter": "Megjelenési beállítások szűrése",
       "theme_default": "Alapértelmezett téma",
       "theme_default_help": "Amit mindenki lát, hacsak valaki a felső sávban nem választ magának világosat vagy sötétet.",
@@ -2403,6 +2413,7 @@
     "action_blocklist_reload": "Tiltólista újratöltve",
     "action_blocklist_remove": "Tiltólistáról eltávolítva",
     "action_branding_bg_upload": "Háttérkép feltöltve",
+    "action_branding_bg_delete": "Háttérkép törölve",
     "action_branding_import": "Megjelenés importálva",
     "action_branding_logo_upload": "Logó feltöltve",
     "action_branding_profile_apply": "Megjelenési profil alkalmazva",
@@ -3924,7 +3935,8 @@
     "all_devices": "Minden eszköz",
     "drag_hint": "A rendszerezéshez húzza az eszközöket mappákba",
     "move_to": "Áthelyezés ide",
-    "toggle_sidebar": "Oldalsáv váltása"
+    "toggle_sidebar": "Oldalsáv váltása",
+    "name_used_by_group": "Már van ilyen nevű eszközcsoport. Az azonos nevű mappákat és csoportokat nehéz megkülönböztetni."
   },
   "errors": {
     "forbidden_title": "Nincs hozzáférése ehhez az oldalhoz",

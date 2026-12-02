@@ -28,6 +28,7 @@
 		applyProfile,
 		applyTheme as applyBuiltinTheme,
 		createProfile,
+		deleteBackground,
 		deleteFont,
 		deleteProfile,
 		duplicateProfile,
@@ -304,6 +305,41 @@
 		setValue('bgType', 'image');
 	}
 
+	/** A picture the saved settings, a saved appearance or the changes here use can't be deleted */
+	function mayDelete(item: BackgroundImage): boolean {
+		return canEdit && !item.inUse && !!item.url && !JSON.stringify(values).includes(item.url);
+	}
+
+	let deleting = $state('');
+
+	async function deleteLibraryPicture(item: BackgroundImage) {
+		const name = item.name || fileName(item.url ?? '');
+		const ok = await confirm({
+			title: tf('settings.appearance.library_delete_title', 'Delete this picture?'),
+			message: tf(
+				'settings.appearance.library_delete_confirm',
+				'{name} is deleted from this server. This cannot be undone.',
+				{
+					name
+				}
+			),
+			confirmLabel: t('actions.delete'),
+			confirmIcon: 'delete',
+			danger: true
+		});
+		if (!ok) return;
+		deleting = name;
+		try {
+			await deleteBackground(name);
+			toast.success(tf('settings.appearance.library_deleted', 'Picture deleted.'));
+		} catch (err) {
+			toast.error(errText(err));
+		} finally {
+			deleting = '';
+			void loadLibrary();
+		}
+	}
+
 	const fileName = (url: string) => url.split('/').pop() || url;
 
 	/* ── Custom CSS, behind Advanced ── */
@@ -473,28 +509,35 @@
 
 	/* ── Reset ── */
 
-	let resetting = $state(false);
+	let resetting = $state<'' | 'settings' | 'pictures'>('');
 
-	async function resetAll() {
+	/** Reset the appearance; with pictures also delete the uploaded pictures no saved appearance uses */
+	async function resetAll(pictures = false) {
 		const ok = await confirm({
 			title: tf('settings.appearance.reset_confirm_title', 'Reset the appearance and branding?'),
-			message: tf(
-				'settings.appearance.reset_confirm',
-				'Everyone gets the built-in look and name again. Your theme and colours, fonts, backgrounds, custom CSS, name and logo, footer, sign-in page and download page settings are removed, and unsaved changes here too. This cannot be undone. Saved appearances, uploaded pictures and fonts and the client app branding stay.'
-			),
+			message: pictures
+				? tf(
+						'settings.appearance.reset_pictures_confirm',
+						'Everyone gets the built-in look and name again, and the logos and background pictures that no saved appearance uses are deleted from this server. Unsaved changes here are removed too. This cannot be undone. Saved appearances, fonts and the client app branding stay.'
+					)
+				: tf(
+						'settings.appearance.reset_confirm',
+						'Everyone gets the built-in look and name again. Your theme and colours, fonts, backgrounds, custom CSS, name and logo, footer, sign-in page and download page settings are removed, and unsaved changes here too. This cannot be undone. Saved appearances, uploaded pictures and fonts and the client app branding stay.'
+					),
 			confirmLabel: tf('settings.appearance.reset_confirm_button', 'Reset for everyone'),
 			danger: true
 		});
 		if (!ok) return;
-		resetting = true;
+		resetting = pictures ? 'pictures' : 'settings';
 		try {
-			await resetBranding();
+			await resetBranding(pictures);
 			await form.reloadFromServer();
 			toast.success(t('branding.reset_success'));
 		} catch (err) {
 			toast.error(errText(err));
 		} finally {
-			resetting = false;
+			resetting = '';
+			if (pictures) void loadLibrary();
 		}
 	}
 
@@ -599,18 +642,31 @@
 				{:else if !library.length}
 					<p class="state">{t('desktop.wp_unavailable')}</p>
 				{:else}
-					{#each library as item (item.url)}
+					{#each library as item, i (item.url)}
 						{@const url = item.url ?? ''}
-						<button
-							type="button"
-							class={['library-item', v.bgImageUrl === url && 'active']}
-							aria-pressed={v.bgImageUrl === url}
-							disabled={!canEdit}
-							onclick={() => pickLibrary(url)}
-						>
-							<img class="library-thumb" src={url} alt="" loading="lazy" />
-							<span class="library-name">{item.name || fileName(url)}</span>
-						</button>
+						{@const nameId = `bg-library-name-${i}`}
+						<div class="library-tile">
+							<button
+								type="button"
+								class={['library-item', v.bgImageUrl === url && 'active']}
+								aria-pressed={v.bgImageUrl === url}
+								disabled={!canEdit}
+								onclick={() => pickLibrary(url)}
+							>
+								<img class="library-thumb" src={url} alt="" loading="lazy" />
+								<span class="library-name" id={nameId}>{item.name || fileName(url)}</span>
+							</button>
+							{#if mayDelete(item)}
+								<Button
+									size="sm"
+									variant="ghost"
+									icon="delete"
+									aria-describedby={nameId}
+									busy={deleting === (item.name || fileName(url))}
+									onclick={() => void deleteLibraryPicture(item)}>{t('actions.delete')}</Button
+								>
+							{/if}
+						</div>
 					{/each}
 				{/if}
 			</div>
@@ -1055,7 +1111,19 @@
 						),
 						action: t('settings.appearance.reset_button'),
 						onclick: () => void resetAll(),
-						busy: resetting
+						busy: resetting === 'settings',
+						disabled: resetting === 'pictures'
+					},
+					{
+						title: tf('settings.appearance.reset_pictures_row', 'Reset and delete uploaded pictures'),
+						consequence: tf(
+							'settings.appearance.reset_pictures_removes',
+							'Resets the appearance and branding as above, and deletes the logos and background pictures uploaded to this server that no saved appearance uses.'
+						),
+						action: tf('settings.appearance.reset_pictures_button', 'Reset and delete pictures…'),
+						onclick: () => void resetAll(true),
+						busy: resetting === 'pictures',
+						disabled: resetting === 'settings'
 					}
 				]}
 			/>
@@ -1194,6 +1262,12 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
 		gap: var(--space-2);
+	}
+	.library-tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-width: 0;
 	}
 	.library-item {
 		display: flex;

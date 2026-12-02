@@ -926,7 +926,8 @@
     "device_password_org_title": "Enhetspassord",
     "device_password_org_desc": "Hvordan serveren vedlikeholder de faste passordene for organisasjonens datamaskiner. En mappes eller datamaskins egen policy går foran.",
     "strategy_perm_privacy_mode": "Personvernmodus (gjør den lokale skjermen svart)",
-    "os_details": "Alle OS-detaljer"
+    "os_details": "Alle OS-detaljer",
+    "group_name_used_by_folder": "En mappe har allerede dette navnet. Mapper og grupper med samme navn er vanskelige å skille fra hverandre."
   },
   "keys": {
     "title": "Servernøkler",
@@ -1732,6 +1733,8 @@
       "refused_theme_file": "This is not an appearance file of the console.",
       "refused_font_file": "This is not a font file. Upload a .woff2 or .ttf file.",
       "refused_image_file": "This is not a picture. Upload a PNG, JPG, GIF or WebP file.",
+      "refused_picture_missing": "Dette bildet finnes ikke lenger på serveren.",
+      "refused_picture_in_use": "En innstilling eller et lagret utseende bruker dette bildet, så det kan ikke slettes.",
       "refused_profile_name": "Enter a name for the appearance.",
       "refused_profile_taken": "A saved appearance with this name exists already.",
       "refused_active_profile": "The appearance in use can't be deleted. Apply another one first.",
@@ -1752,8 +1755,15 @@
       "reset_confirm_title": "Tilbakestille utseende og merkevare?",
       "reset_confirm": "Alle får det innebygde utseendet og navnet igjen. Temaet og fargene dine, skrifttyper, bakgrunner, egendefinert CSS, navn og logo, bunntekst og innstillingene for påloggingssiden og nedlastingssiden fjernes, og også ulagrede endringer her. Dette kan ikke angres. Lagrede utseender, opplastede bilder og skrifttyper og merkevaren til klientappen blir værende.",
       "reset_confirm_button": "Tilbakestill for alle",
+      "reset_pictures_row": "Tilbakestill og slett opplastede bilder",
+      "reset_pictures_removes": "Tilbakestiller utseende og merkevare som over, og sletter logoer og bakgrunnsbilder som er lastet opp til denne serveren og som ikke brukes av noe lagret utseende.",
+      "reset_pictures_button": "Tilbakestill og slett bilder…",
+      "reset_pictures_confirm": "Alle får det innebygde utseendet og navnet igjen, og logoer og bakgrunnsbilder som ikke brukes av noe lagret utseende, slettes fra denne serveren. Ulagrede endringer her fjernes også. Dette kan ikke angres. Lagrede utseender, skrifttyper og merkevaren til klientappen blir værende.",
       "advanced": "Avansert",
       "library_help": "Bilder som er lastet opp til denne serveren tidligere. Velg ett for å bruke det.",
+      "library_delete_title": "Slette dette bildet?",
+      "library_delete_confirm": "{name} slettes fra denne serveren. Dette kan ikke angres.",
+      "library_deleted": "Bildet er slettet.",
       "filter": "Filtrer utseendeinnstillinger",
       "theme_default": "Standardtema",
       "theme_default_help": "Det alle ser, med mindre de velger lyst eller mørkt for seg selv i topplinjen.",
@@ -2403,6 +2413,7 @@
     "action_blocklist_reload": "Blokkeringsliste lastet inn på nytt",
     "action_blocklist_remove": "Fjernet fra blokkeringslisten",
     "action_branding_bg_upload": "Bakgrunnsbilde lastet opp",
+    "action_branding_bg_delete": "Bakgrunnsbilde slettet",
     "action_branding_import": "Utseende importert",
     "action_branding_logo_upload": "Logo lastet opp",
     "action_branding_profile_apply": "Utseendeprofil tatt i bruk",
@@ -3924,7 +3935,8 @@
     "all_devices": "Alle enheter",
     "drag_hint": "Dra enheter til mapper for å organisere dem",
     "move_to": "Flytt til",
-    "toggle_sidebar": "Bytt sidefelt"
+    "toggle_sidebar": "Bytt sidefelt",
+    "name_used_by_group": "En enhetsgruppe har allerede dette navnet. Mapper og grupper med samme navn er vanskelige å skille fra hverandre."
   },
   "errors": {
     "forbidden_title": "Du har ikke tilgang til denne siden",

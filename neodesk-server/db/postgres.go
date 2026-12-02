@@ -508,6 +508,17 @@ func (pg *PostgresDB) Migrate() error {
 			updated_at TEXT NOT NULL DEFAULT '',
 			updated_by TEXT NOT NULL DEFAULT ''
 		)`,
+		// What a device may use (resource control): one row per kind of
+		// rule, of a device (scope device) or the default (scope default)
+		`CREATE TABLE IF NOT EXISTS resource_policies (
+			scope      TEXT NOT NULL,
+			scope_id   TEXT NOT NULL DEFAULT '',
+			kind       TEXT NOT NULL,
+			settings   TEXT NOT NULL DEFAULT '{}',
+			updated_at TEXT NOT NULL DEFAULT '',
+			updated_by TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (scope, scope_id, kind)
+		)`,
 		`CREATE TABLE IF NOT EXISTS access_policies (
 			peer_id TEXT PRIMARY KEY,
 			unattended_enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -772,6 +783,7 @@ func (pg *PostgresDB) Migrate() error {
 	}
 	statements = append(statements, fleetSchema("BIGSERIAL PRIMARY KEY", "BIGINT")...)
 	statements = append(statements, postgresSitesSchema...)
+	statements = append(statements, postgresSharedAddressBookSchema...)
 	statements = append(statements, devicePasswordSchema("BIGINT")...)
 
 	for _, stmt := range statements {
@@ -1192,6 +1204,9 @@ func (pg *PostgresDB) HardDeletePeer(id string) error {
 		return err
 	}
 	if _, err := tx.Exec(pg.ctx, `DELETE FROM headless_devices WHERE device_id = $1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(pg.ctx, `DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = $1`, id); err != nil {
 		return err
 	}
 	return tx.Commit(pg.ctx)
@@ -1718,6 +1733,10 @@ func (pg *PostgresDB) cascadePeerIDInTx(ctx context.Context, tx pgx.Tx, oldID, n
 		{`DELETE FROM headless_devices WHERE device_id = $1 AND EXISTS
 			(SELECT 1 FROM headless_devices WHERE device_id = $2)`, []any{newID, oldID}},
 		{`UPDATE headless_devices SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
+		// So do its resource rules
+		{`DELETE FROM resource_policies WHERE scope = 'device' AND scope_id = $1 AND EXISTS
+			(SELECT 1 FROM resource_policies WHERE scope = 'device' AND scope_id = $2)`, []any{newID, oldID}},
+		{`UPDATE resource_policies SET scope_id = $1 WHERE scope = 'device' AND scope_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_snapshots SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE device_telemetry_commands SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
 		{`UPDATE fleet_task_runs SET device_id = $1 WHERE device_id = $2`, []any{newID, oldID}},
@@ -2225,6 +2244,13 @@ func (pg *PostgresDB) DeleteUser(id int64) error {
 	for _, q := range []string{`DELETE FROM passkey_credentials WHERE user_id = $1`, `DELETE FROM passkey_user_handles WHERE user_id = $1`} {
 		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
 			return fmt.Errorf("db: DeleteUser passkeys: %w", err)
+		}
+	}
+	// Its shared address books: no rule on any, and the books it owned
+	// without owner (server-level accounts manage them)
+	for _, q := range []string{`DELETE FROM shared_address_book_members WHERE user_id = $1`, `UPDATE shared_address_books SET owner_id = 0 WHERE owner_id = $1`} {
+		if _, err := pg.pool.Exec(pg.ctx, q, id); err != nil && !noRulesTable(err) {
+			return fmt.Errorf("db: DeleteUser shared address books: %w", err)
 		}
 	}
 	_, err := pg.pool.Exec(pg.ctx, `DELETE FROM users WHERE id = $1`, id)
