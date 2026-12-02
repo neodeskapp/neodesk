@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -584,6 +586,56 @@ func TestErasureKeepsFieldValuesWithoutTheAccount(t *testing.T) {
 		} {
 			if n := text(t, w.World, query); n != want {
 				t.Errorf("%s: %s, want %s", query, n, want)
+			}
+		}
+	})
+}
+
+// What a fleet workflow's schedule did for the account names it as
+// "schedule:<name>": the export counts those rows, and the erasure leaves
+// "schedule:Erased account" in their place, so no name stays and the
+// tasks no longer run for anyone (#502).
+func TestErasureTakesTheScheduleName(t *testing.T) {
+	storetest.Each(t, func(t *testing.T, db *store.DB) {
+		w := newPDWorld(t, routetest.Options{DB: storetest.Prepare(t, db, storetest.GoServerFirst)})
+		admin := w.As("admin")
+		others := func() int64 {
+			t.Helper()
+			got := admin.Do("GET", "/api/users/5/personal-data", "")
+			m := regexp.MustCompile(`"other_records":(\d+)`).FindStringSubmatch(got.Body)
+			if got.Status != http.StatusOK || m == nil {
+				t.Fatalf("personal data: %d %s", got.Status, got.Body)
+			}
+			n, _ := strconv.ParseInt(m[1], 10, 64)
+			return n
+		}
+		base := others()
+		exec(t, w.World, `INSERT INTO fleet_tasks (name, created_by) VALUES ('Delayed step', 'schedule:e2e_operator'), ('Other', 'schedule:e2e_operatorx')`)
+		exec(t, w.World, `INSERT INTO fleet_workflow_runs (workflow_id, started_by) VALUES (1, 'schedule:e2e_operator')`)
+		if n := others(); n != base+2 {
+			t.Errorf("the personal data counts %d other records, want %d with the two schedule rows", n, base+2)
+		}
+		if got := admin.Do("POST", "/api/users/5/erase", pdBody(pdPassword, "keep")); got.Status != http.StatusOK {
+			t.Fatalf("erase: %d %s", got.Status, got.Body)
+		}
+		ctx := context.Background()
+		count := func(query string) int64 {
+			t.Helper()
+			var n int64
+			if err := w.DB.QueryRow(ctx, query).Scan(&n); err != nil {
+				t.Fatalf("%s: %v", query, err)
+			}
+			return n
+		}
+		for query, want := range map[string]int64{
+			`SELECT COUNT(*) FROM fleet_tasks WHERE created_by = 'schedule:e2e_operator'`:           0,
+			`SELECT COUNT(*) FROM fleet_workflow_runs WHERE started_by = 'schedule:e2e_operator'`:   0,
+			`SELECT COUNT(*) FROM fleet_tasks WHERE created_by = 'schedule:Erased account'`:         1,
+			`SELECT COUNT(*) FROM fleet_workflow_runs WHERE started_by = 'schedule:Erased account'`: 1,
+			`SELECT COUNT(*) FROM fleet_tasks WHERE created_by = 'schedule:e2e_operatorx'`:          1,
+		} {
+			if n := count(query); n != want {
+				t.Errorf("%s: %d, want %d", query, n, want)
 			}
 		}
 	})

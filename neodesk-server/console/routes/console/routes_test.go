@@ -422,6 +422,8 @@ var (
 		"settings:brand": "L494", "devices-add": "L494", "agents": "L494", "pairing": "L494", "activate-agent": "L494",
 		// Sites and their relay nodes, which Node never had
 		"sites": "sites",
+		// Shared address books, which Node never had
+		"address-books": "address books",
 		// Recordings kept on the server: the page and its settings tab
 		"recordings": "recordings", "settings:recordings": "recordings",
 		// Outgoing webhooks and notification channels

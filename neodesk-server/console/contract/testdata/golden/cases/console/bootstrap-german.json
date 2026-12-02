@@ -600,7 +600,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=0ed4297f15797780"
+      "stringsUrl": "/api/console/strings/de?v=84bd2e8374dee32f"
      },
      "nav": [
       {
@@ -666,6 +666,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Standorte"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Adressbücher"
         },
         {
          "core": false,
@@ -1473,7 +1483,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=0ed4297f15797780"
+      "stringsUrl": "/api/console/strings/de?v=84bd2e8374dee32f"
      },
      "nav": [
       {
@@ -1549,6 +1559,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Standorte"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Adressbücher"
         },
         {
          "core": false,
@@ -2447,7 +2467,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=0ed4297f15797780"
+      "stringsUrl": "/api/console/strings/de?v=84bd2e8374dee32f"
      },
      "nav": [
       {
@@ -2533,6 +2553,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Standorte"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Adressbücher"
         },
         {
          "core": false,
@@ -3508,7 +3538,7 @@
       ],
       "code": "de",
       "dir": "ltr",
-      "stringsUrl": "/api/console/strings/de?v=0ed4297f15797780"
+      "stringsUrl": "/api/console/strings/de?v=84bd2e8374dee32f"
      },
      "nav": [
       {
@@ -3594,6 +3624,16 @@
          "keywords": "sites offices locations relay nodes networks",
          "page": "sites",
          "text": "Standorte"
+        },
+        {
+         "core": false,
+         "countId": null,
+         "external": false,
+         "group": "",
+         "href": "/address-books",
+         "keywords": "address books shared contacts computers app members",
+         "page": "address-books",
+         "text": "Adressbücher"
         },
         {
          "core": false,

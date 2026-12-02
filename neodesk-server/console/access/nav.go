@@ -95,6 +95,9 @@ var NavSections = []NavSection{
 		// Sites are per organization, so every account that sees devices
 		// reads its organizations' sites (routes/sites)
 		navPage("sites", "sites offices locations relay nodes networks", "/sites", "nav.sites", withPermission("device.view")),
+		// Shared address books: every account that sees devices sees the
+		// books it owns or is a member of (routes/addressbooks)
+		navPage("address-books", "address books shared contacts computers app members", "/address-books", "nav.address_books", withPermission("device.view")),
 		navPage("fleet", "fleet bulk tasks workflows compliance", "/fleet", "nav.fleet", withPermission("org.manage_devices")),
 		navPage("cdap", "cdap iot scada sensors gateway", "/cdap", "nav.cdap", withPermission("cdap.view")),
 	}},

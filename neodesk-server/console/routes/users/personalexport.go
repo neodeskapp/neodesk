@@ -555,8 +555,8 @@ type otherRecord struct {
 
 func (h *handlers) exportOther(ctx context.Context, c *columns, p person) (any, error) {
 	out := []otherRecord{}
-	for _, ref := range nameRefs {
-		n, err := c.count(ctx, ref.table, ref.column+` = ?`, []string{ref.column}, p.Username)
+	for _, ref := range allNameRefs() {
+		n, err := c.count(ctx, ref.table, ref.column+` = ?`, []string{ref.column}, ref.value(p.Username))
 		if err != nil {
 			return nil, err
 		}

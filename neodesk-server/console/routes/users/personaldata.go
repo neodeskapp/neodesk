@@ -286,8 +286,8 @@ func (h *handlers) erasureCounts(ctx context.Context, p person, recs int) (erasu
 		}
 		*q.into = n
 	}
-	for _, ref := range nameRefs {
-		n, err := c.count(ctx, ref.table, ref.column+` = ?`, []string{ref.column}, p.Username)
+	for _, ref := range allNameRefs() {
+		n, err := c.count(ctx, ref.table, ref.column+` = ?`, []string{ref.column}, ref.value(p.Username))
 		if err != nil {
 			return out, err
 		}
