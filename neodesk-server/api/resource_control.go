@@ -24,7 +24,9 @@ import (
 // device follows where it has no rule of its own. The console's Resource
 // control page reads and saves them through these routes, and a device
 // fetches its rules through the console's GET /api/nd/resource-policy,
-// which calls GET /api/devices/{id}/resources.
+// which calls GET /api/devices/{id}/resources, and reports per kind
+// whether it follows them through POST /api/nd/resource-policy/report,
+// which calls POST /api/devices/{id}/resources/report.
 
 // resourceKinds are the kinds of rule, in the order they are shown.
 var resourceKinds = []string{"usb", "optical", "monitors", "disks", "quotas"}
@@ -32,6 +34,7 @@ var resourceKinds = []string{"usb", "optical", "monitors", "disks", "quotas"}
 func (s *Server) resourceControlRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/devices/{id}/resources", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleGetDeviceResources)))
 	mux.HandleFunc("POST /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleSetDeviceResource)))
+	mux.HandleFunc("POST /api/devices/{id}/resources/report", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeviceResourceReport)))
 	mux.HandleFunc("DELETE /api/devices/{id}/resources/{kind}", s.requirePermission(auth.PermServerConfig, s.scopedDevice(s.handleDeleteDeviceResource)))
 	mux.HandleFunc("GET /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleGetDefaultResources))
 	mux.HandleFunc("PUT /api/org/default/resource-policy", s.requirePermission(auth.PermServerConfig, s.handleSetDefaultResources))
@@ -475,6 +478,81 @@ func (s *Server) handleSetDefaultResources(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "policy": policyOrNull(rules), "updated_at": updated})
 }
 
+// What a device reports per kind about the rule it follows: it follows
+// it, follows part of it, doesn't follow it, or can't on its system.
+var resourceReportStates = []string{"compliant", "partial", "noncompliant", "unsupported"}
+
+const maxResourceReportDetail = 200
+
+// resourceReport is one kind of a device's report as stored: the state,
+// the device's word on it, and the updated_at of the rules it applied.
+type resourceReport struct {
+	State           string `json:"state"`
+	Detail          string `json:"detail"`
+	PolicyUpdatedAt string `json:"policy_updated_at"`
+}
+
+// handleDeviceResourceReport answers POST
+// /api/devices/{id}/resources/report: what the device says about the
+// rules it fetched, {"updated_at": <the answer's updated_at>, "kinds":
+// {<kind>: {"state", "detail"}}}. It replaces the device's last report.
+// 400 for a body that is no such report, 404 for an unknown device.
+func (s *Server) handleDeviceResourceReport(w http.ResponseWriter, r *http.Request) {
+	p := s.resourceDevice(w, r)
+	if p == nil {
+		return
+	}
+	raw, ok := readResourceBody(w, r)
+	if !ok {
+		return
+	}
+	var body struct {
+		UpdatedAt string `json:"updated_at"`
+		Kinds     map[string]struct {
+			State  string `json:"state"`
+			Detail string `json:"detail"`
+		} `json:"kinds"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "The report needs a JSON object with updated_at and kinds"})
+		return
+	}
+	if len(body.UpdatedAt) > 64 || strings.ContainsFunc(body.UpdatedAt, unicode.IsControl) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "updated_at is not valid"})
+		return
+	}
+	for kind := range body.Kinds {
+		if !slices.Contains(resourceKinds, kind) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Unknown kind of rule " + kind})
+			return
+		}
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	var list []*db.ResourcePolicy
+	for _, kind := range resourceKinds {
+		k, ok := body.Kinds[kind]
+		if !ok {
+			continue
+		}
+		if !slices.Contains(resourceReportStates, k.State) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": kind + ": state must be one of " + strings.Join(resourceReportStates, ", ")})
+			return
+		}
+		detail := strings.TrimSpace(k.Detail)
+		if len([]rune(detail)) > maxResourceReportDetail || strings.ContainsFunc(detail, unicode.IsControl) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": kind + ": detail is not valid"})
+			return
+		}
+		settings, _ := json.Marshal(resourceReport{State: k.State, Detail: detail, PolicyUpdatedAt: body.UpdatedAt})
+		list = append(list, &db.ResourcePolicy{Kind: kind, Settings: string(settings), UpdatedAt: now})
+	}
+	if err := s.db.ReplaceResourcePolicies(db.ResourceScopeReport, p.ID, list); err != nil {
+		writeInternalError(w, err, "save resource report")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "device_id": p.ID})
+}
+
 type resourceCategory struct {
 	Enforced int `json:"enforced"`
 	Total    int `json:"total"`
@@ -484,9 +562,13 @@ type resourceCategory struct {
 // /api/org/default/resource-policy/compliance: of the devices the caller
 // sees, how many have a rule that limits something (with_policy) and how
 // many none (no_policy), and per kind how many have such a rule
-// (enforced) of how many (total). Devices don't report yet whether they
-// follow their rules, so compliant, non_compliant and compliance_rate are
-// 0.
+// (enforced) of how many (total). Of the devices with such rules,
+// compliant follow every one of them by their last report, non_compliant
+// break at least one (they follow it in part, not at all, or can't on
+// their system), and unreported have not reported on the rules they
+// follow now; compliance_rate is compliant in percent of with_policy.
+// devices holds, per device with a report on the rules it follows now,
+// the state of each kind that limits something.
 func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request) {
 	peers, err := s.db.ListPeers(false)
 	if err != nil {
@@ -504,46 +586,96 @@ func (s *Server) handleResourceCompliance(w http.ResponseWriter, r *http.Request
 		return
 	}
 	defaults := map[string]bool{}
+	var defaultRows []*db.ResourcePolicy
 	own := map[string]map[string]bool{}
+	ownRows := map[string][]*db.ResourcePolicy{}
+	reports := map[string]map[string]resourceReport{}
 	for _, p := range all {
 		switch p.Scope {
 		case db.ResourceScopeDefault:
 			defaults[p.Kind] = restricts(p)
+			defaultRows = append(defaultRows, p)
 		case db.ResourceScopeDevice:
 			if own[p.ScopeID] == nil {
 				own[p.ScopeID] = map[string]bool{}
 			}
 			own[p.ScopeID][p.Kind] = restricts(p)
+			ownRows[p.ScopeID] = append(ownRows[p.ScopeID], p)
+		case db.ResourceScopeReport:
+			var rep resourceReport
+			if json.Unmarshal([]byte(p.Settings), &rep) != nil {
+				continue
+			}
+			if reports[p.ScopeID] == nil {
+				reports[p.ScopeID] = map[string]resourceReport{}
+			}
+			reports[p.ScopeID][p.Kind] = rep
 		}
 	}
+	_, defaultsUpdated := resourceRules(defaultRows)
 	categories := map[string]*resourceCategory{}
 	for _, kind := range resourceKinds {
 		categories[kind] = &resourceCategory{Total: len(peers)}
 	}
-	withPolicy := 0
+	withPolicy, compliant, nonCompliant := 0, 0, 0
+	devices := map[string]map[string]string{}
 	for _, p := range peers {
-		limited := false
+		// The updated_at the device got with its rules
+		// (effectiveResources): a report on older rules says nothing
+		// about the ones it follows now
+		updated := defaultsUpdated
+		if _, ownUpdated := resourceRules(ownRows[p.ID]); ownUpdated > updated {
+			updated = ownUpdated
+		}
+		limited, unreported, broken := false, false, false
+		states := map[string]string{}
 		for _, kind := range resourceKinds {
 			on, ok := own[p.ID][kind]
 			if !ok {
 				on = defaults[kind]
 			}
-			if on {
-				categories[kind].Enforced++
-				limited = true
+			if !on {
+				continue
+			}
+			categories[kind].Enforced++
+			limited = true
+			rep, ok := reports[p.ID][kind]
+			if !ok || rep.PolicyUpdatedAt != updated {
+				unreported = true
+				continue
+			}
+			states[kind] = rep.State
+			if rep.State != "compliant" {
+				broken = true
 			}
 		}
-		if limited {
-			withPolicy++
+		if !limited {
+			continue
 		}
+		withPolicy++
+		if len(states) > 0 {
+			devices[p.ID] = states
+		}
+		switch {
+		case broken:
+			nonCompliant++
+		case !unreported:
+			compliant++
+		}
+	}
+	rate := 0
+	if withPolicy > 0 {
+		rate = (compliant*100 + withPolicy/2) / withPolicy
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"total_devices":   len(peers),
 		"with_policy":     withPolicy,
 		"no_policy":       len(peers) - withPolicy,
-		"compliant":       0,
-		"non_compliant":   0,
-		"compliance_rate": 0,
+		"compliant":       compliant,
+		"non_compliant":   nonCompliant,
+		"unreported":      withPolicy - compliant - nonCompliant,
+		"compliance_rate": rate,
 		"categories":      categories,
+		"devices":         devices,
 	})
 }

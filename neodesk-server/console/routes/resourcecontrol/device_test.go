@@ -85,3 +85,38 @@ func TestResourcePolicyIsTheTokensDevice(t *testing.T) {
 		}
 	}
 }
+
+// TestReportIsTheTokensDevice: a device's report on its rules goes to the
+// API server for the device the token is bound to, with its body, and
+// the answer is the API server's; without a token nothing is asked
+// (#481).
+func TestReportIsTheTokensDevice(t *testing.T) {
+	w := proxytest.NewWorld(t, withDevices(t))
+	saved := &proxytest.Answer{Status: 200, Type: "application/json", Body: `{"success":true,"device_id":"device-a"}`}
+	report := `{"updated_at":"2026-12-02T10:00:00Z","kinds":{"usb":{"state":"compliant"}}}`
+	for _, path := range []string{"/api/nd/resource-policy/report", "/api/nd/api/nd/resource-policy/report"} {
+		rec, calls := w.Do(proxytest.Request{Method: "POST", Path: path, Type: "application/json", Body: &report,
+			Headers: map[string]string{"Authorization": "Bearer tok-device-a", "X-Device-Id": "device-a"}}, saved)
+		if rec.Code != 200 || rec.Body.String() != saved.Body {
+			t.Errorf("POST %s: %d %s", path, rec.Code, rec.Body)
+		}
+		if len(calls) != 1 || calls[0].Method != "POST" || calls[0].URL != "/api/devices/device-a/resources/report" || calls[0].Body != report {
+			t.Errorf("POST %s asked %+v, want the report of device-a", path, calls)
+		}
+	}
+	refused := &proxytest.Answer{Status: 400, Type: "application/json", Body: `{"error":"usb: state must be one of compliant, partial, noncompliant, unsupported"}`}
+	rec, _ := w.Do(proxytest.Request{Method: "POST", Path: "/api/nd/resource-policy/report", Type: "application/json", Body: &report,
+		Headers: map[string]string{"Authorization": "Bearer tok-device-a"}}, refused)
+	if rec.Code != 400 || rec.Body.String() != refused.Body {
+		t.Errorf("a refused report: %d %s", rec.Code, rec.Body)
+	}
+	for _, headers := range []map[string]string{
+		{},
+		{"Authorization": "Bearer tok-device-a", "X-Device-Id": "device-b"},
+	} {
+		rec, calls := w.Do(proxytest.Request{Method: "POST", Path: "/api/nd/resource-policy/report", Type: "application/json", Body: &report, Headers: headers}, saved)
+		if rec.Code < 400 || len(calls) != 0 {
+			t.Errorf("POST with %v: %d %s after %+v, want a refusal and no call", headers, rec.Code, rec.Body, calls)
+		}
+	}
+}
