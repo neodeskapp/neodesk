@@ -27,7 +27,8 @@ import (
 // conversation; it quotes the first 80 characters of the waiting message
 // unless an admin turned that off. One mail per wait: an answer from the
 // console ends the wait. Each recipient reads it in the language of the
-// account (users.preferred_language), English without one; recipients of
+// account (users.preferred_language, else the language its browser asked
+// for at sign-in), English without one; recipients of
 // one language share a mail.
 
 // mailPreview is how many characters of the message the mail quotes.
@@ -166,7 +167,16 @@ func (h *Hub) accounts(ctx context.Context) ([]account, error) {
 		a.Role, a.Email, a.Lang = role.String, strings.TrimSpace(email.String), strings.TrimSpace(lang.String)
 		out = append(out, a)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	_ = rows.Close()
+	// An account that never picked a language reads the one its browser
+	// asked for at sign-in
+	for i := range out {
+		out[i].Lang = people.MailLanguage(ctx, db, out[i].ID, out[i].Lang)
+	}
+	return out, nil
 }
 
 // waitRecipients are the accounts a waiting conversation's mail goes to.

@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session/cookie"
@@ -144,7 +145,20 @@ func (h *handlers) establish(r *http.Request, who account, meta session.Meta) (s
 		sess.Set("userId", who.ID)
 	}
 	sess.Set("user", sessionUser{ID: who.ID, Username: who.Username, Role: who.Role, PreferredLanguage: who.PreferredLanguage})
+	h.keepBrowserLanguage(r, who.id)
 	return est, nil
+}
+
+// keepBrowserLanguage notes the language the browser asks for at a
+// sign-in: the account's mails are written in it until the person picks a
+// language (people.MailLanguage). A failure is logged; the sign-in goes on.
+func (h *handlers) keepBrowserLanguage(r *http.Request, userID int64) {
+	if h.d.I18n == nil || h.d.I18n.Bundle == nil || h.d.Store == nil {
+		return
+	}
+	if err := people.SetBrowserLanguage(r.Context(), h.d.Store, userID, h.d.I18n.Bundle.BrowserLanguage(r)); err != nil {
+		h.log.Warn("Browser language:", err)
+	}
 }
 
 // auditEnded writes the audit entries of the sessions a sign-in ended:
