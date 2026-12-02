@@ -51,7 +51,7 @@
 		type ResolvedPolicies
 	} from '#lib/api/policies.ts';
 	import { listRelays } from '#lib/api/scaling.ts';
-	import { t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import { isAdminRole } from '#lib/rules/access.ts';
 	import {
@@ -389,11 +389,7 @@
 			? ''
 			: deviceCount === 0
 				? tf('policies.devices_none', 'No device is in this organization yet, so these policies reach none.')
-				: deviceCount === 1
-					? tf('policies.devices_in_org_one', '1 device is in this organization.')
-					: tf('policies.devices_in_org', '{count} devices are in this organization.', {
-							count: deviceCount
-						})
+				: tn('policies.devices_in_org_one', 'policies.devices_in_org', deviceCount)
 	);
 
 	/* ── Writing ── */

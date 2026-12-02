@@ -6,11 +6,12 @@
  */
 import { render, screen, cleanup, within } from '@testing-library/svelte';
 import { createRawSnippet, flushSync, tick } from 'svelte';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import Announcer from '../../../src/lib/ui/Announcer.svelte';
 import ToastHost from '../../../src/lib/ui/ToastHost.svelte';
 import States from '../../../src/lib/ui/States.svelte';
 import Table from '../../../src/lib/ui/Table.svelte';
+import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
 import { announce, resetAnnouncer } from '../../../src/lib/ui/announce.svelte.ts';
 import type { Column } from '../../../src/lib/ui/table.ts';
 import { toast, dismissAll } from '../../../src/lib/ui/toasts.svelte.ts';
@@ -110,6 +111,8 @@ const nameCell = createRawSnippet<[Row]>((d) => ({ render: () => `<span>${d().na
 
 describe('tables', () => {
 	test('the end of loading is announced with the number of rows', async () => {
+		i18n.strings = { table: { rows_one: '{count} row', rows_other: '{count} rows' } };
+		onTestFinished(() => void (i18n.strings = {}));
 		render(Announcer);
 		const columns: Column<Row>[] = [{ id: 'name', label: 'Name', primary: true, cell: nameCell }];
 		const { rerender } = render(Table<Row>, {

@@ -10,7 +10,7 @@
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 const pageState = vi.hoisted(() => ({
 	url: new URL('http://localhost/app/policies/org-1'),
@@ -29,6 +29,7 @@ vi.mock('#lib/ui/dialogs.svelte.ts', () => ({ confirm }));
 
 import Page from '../../../src/routes/(console)/policies/[[orgId]]/+page.svelte';
 import { session } from '../../../src/lib/state/session.svelte.ts';
+import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
 import { dismissAll, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
 
 type Fields = Record<
@@ -230,6 +231,13 @@ describe('policies page', () => {
 	});
 
 	test('the organization line counts its devices and says devices outside get no policy', async () => {
+		i18n.strings = {
+			policies: {
+				devices_in_org_one: '1 device is in this organization.',
+				devices_in_org: '{count} devices are in this organization.'
+			}
+		};
+		onTestFinished(() => void (i18n.strings = {}));
 		signIn('global_admin', EDITOR);
 		await openPage();
 		await vi.waitFor(() =>

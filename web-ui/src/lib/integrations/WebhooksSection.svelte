@@ -19,8 +19,7 @@
 		type Delivery,
 		type Target
 	} from '#lib/api/integrations.ts';
-	import { formatNumber } from '#lib/i18n/format.ts';
-	import { plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import MenuButton from '#lib/ui/MenuButton.svelte';
 	import MenuItem from '#lib/ui/MenuItem.svelte';
@@ -131,11 +130,7 @@
 		}
 	}
 
-	const eventCount = (n: number) =>
-		plural(n, {
-			one: tf('webhooks.event_count_one', '{count} event', { count: formatNumber(n) }),
-			other: tf('webhooks.event_count_many', '{count} events', { count: formatNumber(n) })
-		});
+	const eventCount = (n: number) => tn('webhooks.event_count_one', 'webhooks.event_count_many', n);
 
 	const columns = $derived<Column<Target>[]>([
 		{ id: 'name', label: tf('webhooks.name', 'Name'), cell: nameCell, primary: true, class: 'col-name' },

@@ -3,7 +3,7 @@
   The numbers have the full text colour and tabular figures, the words are
   muted. Give the translated sentence with its placeholders and the numbers:
 
-    <CountLine text={plural('devices.count_line', n)} values={{ count: n, online }} />
+    <CountLine text={t(pluralKey('devices.count_line_one', 'devices.count_line', n))} values={{ count: n, online }} />
 
   where the string reads "{count} devices, {online} online". Numbers are
   formatted for the console language. Or pass your own markup as children

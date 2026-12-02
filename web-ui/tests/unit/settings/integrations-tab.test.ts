@@ -6,8 +6,9 @@
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { Reply, serve } from './serve.ts';
+import { i18n } from '../../../src/lib/i18n/i18n.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 
@@ -95,6 +96,10 @@ const channels = () => document.getElementById('channels-section')!;
 
 describe('the lists', () => {
 	test('webhooks and channels each list their own kind; the notice names the channel the server switched off', async () => {
+		i18n.strings = {
+			channels: { ui: { events_more_one: 'and {count} more', events_more_many: 'and {count} more' } }
+		};
+		onTestFinished(() => void (i18n.strings = {}));
 		routes();
 		render(IntegrationsTab);
 		const section = await vi.waitFor(() => {

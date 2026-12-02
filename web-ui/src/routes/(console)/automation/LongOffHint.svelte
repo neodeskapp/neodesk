@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import type { AlertRule } from '#lib/api/automation.ts';
-	import { t } from '#lib/i18n/i18n.svelte.ts';
+	import { tn } from '#lib/i18n/i18n.svelte.ts';
 	import { longOffRules } from '#lib/maintenance/rule-snooze.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -18,9 +18,7 @@
 {#if off.length}
 	<Notice class="long-off" data-testid="long-off-hint">
 		<p>
-			{t(off.length === 1 ? 'maintenance.rule_long_off_one' : 'maintenance.rule_long_off_many', {
-				count: off.length
-			})}
+			{tn('maintenance.rule_long_off_one', 'maintenance.rule_long_off_many', off.length)}
 		</p>
 		<ul class="long-off-list">
 			{#each off as r (r.id)}

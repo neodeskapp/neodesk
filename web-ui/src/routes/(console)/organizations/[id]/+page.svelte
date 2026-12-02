@@ -35,7 +35,7 @@
 		type OrgUserGroup,
 		type Organization
 	} from '#lib/api/orgs.ts';
-	import { i18n, t } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tn } from '#lib/i18n/i18n.svelte.ts';
 	import { link } from '#lib/nav.ts';
 	import OrgDialog from '#lib/people/OrgDialog.svelte';
 	import { openInvitations, orgContracts } from '#lib/people/orgs.ts';
@@ -235,24 +235,12 @@
 		if (pending) return '';
 		const parts: string[] = [];
 		if (members)
-			parts.push(
-				t(members.length === 1 ? 'organizations.users_count_one' : 'organizations.users_count_other', {
-					count: members.length
-				})
-			);
+			parts.push(tn('organizations.users_count_one', 'organizations.users_count_other', members.length));
 		if (devices)
-			parts.push(
-				t(devices.length === 1 ? 'organizations.devices_count_one' : 'organizations.devices_count_other', {
-					count: devices.length
-				})
-			);
+			parts.push(tn('organizations.devices_count_one', 'organizations.devices_count_other', devices.length));
 		if (invitations) {
 			const n = openInvitations(invitations);
-			parts.push(
-				t(n === 1 ? 'organizations.open_invitations_one' : 'organizations.open_invitations_other', {
-					count: n
-				})
-			);
+			parts.push(tn('organizations.open_invitations_one', 'organizations.open_invitations_other', n));
 		}
 		if (!parts.length) return '';
 		let list: string;

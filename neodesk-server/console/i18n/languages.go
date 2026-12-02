@@ -32,14 +32,15 @@ func (f *flatKeys) set(key, value string) {
 	f.values[key] = value
 }
 
-// flatten walks data. It fails for null, as Object.entries(null) does.
+// flatten walks data, leaving out plural forms (PluralForm). It fails for
+// null, as Object.entries(null) does.
 func flatten(data any, prefix string, out *flatKeys) error {
 	if data == nil {
 		return errNullFile
 	}
 	var failed error
 	entries(data, func(key string, value any) {
-		if failed != nil {
+		if failed != nil || PluralForm(key) {
 			return
 		}
 		full := key

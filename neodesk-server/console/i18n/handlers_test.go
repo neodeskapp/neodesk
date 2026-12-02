@@ -765,3 +765,53 @@ func TestBuiltInLanguagesAreNotChanged(t *testing.T) {
 		t.Errorf("files %v (before %v), audit %v", after, before, rec.audit)
 	}
 }
+
+// A plural form a language adds to a count text ("a#few") is no key of
+// its own (#387): the translations page answers as it does for the same
+// files without the forms. Polish, a reference language, gives no other
+// language a missing key with them, and no language counts one as a key
+// English lacks; a "#" that names no plural form is a key as before.
+func TestPluralFormsAreNoKeysOfTheirOwn(t *testing.T) {
+	write := func(files map[string]string) string {
+		dir := copyDir(t, "testdata/lang-upload")
+		for name, content := range files {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir
+	}
+	const plMeta, deMeta = `{"meta":{"lang":"pl","name":"Polish","native_name":"Polski"},`, `{"meta":{"lang":"de","name":"German","native_name":"Deutsch"},`
+	plain := write(map[string]string{
+		"pl.json": plMeta + `"a":"A-pl"}`,
+		"de.json": deMeta + `"a":"A-de","b":{"c":"C-de"},"a#plenty":"x"}`,
+	})
+	formed := write(map[string]string{
+		"pl.json": plMeta + `"a":"A-pl","a#few":"A-pl few","a#many":"A-pl many"}`,
+		"de.json": deMeta + `"a":"A-de","b":{"c":"C-de","c#zero":"none"},"a#plenty":"x"}`,
+	})
+	for _, code := range []string{"de", "pl"} {
+		wantOverview, wantMissing := panelAnswers(t, plain, code)
+		gotOverview, gotMissing := panelAnswers(t, formed, code)
+		if gotOverview.body != wantOverview.body {
+			t.Errorf("overview with plural forms %s, without %s", gotOverview.body, wantOverview.body)
+		}
+		if gotMissing.body != wantMissing.body {
+			t.Errorf("%s missing keys with plural forms %s, without %s", code, gotMissing.body, wantMissing.body)
+		}
+	}
+	overview, _ := panelAnswers(t, formed, "de")
+	if rows, _ := panelRows(t, overview.body); !strings.Contains(rows["de"], `"extra_keys":1,`) {
+		t.Errorf("German row %s, want the one extra key a#plenty", rows["de"])
+	}
+	b, _ := loaded(t, formed, "en")
+	for _, code := range []string{"de", "pl"} {
+		r := b.Validate(code)
+		if want := map[string]int{"de": 1, "pl": 0}[code]; len(r.Extra) != want {
+			t.Errorf("Validate(%s) extra %q, want %d", code, r.Extra, want)
+		}
+	}
+	if got := b.T("pl", "a#few", nil); got != "A-pl few" {
+		t.Errorf("T(pl, a#few) = %q: the console sends the forms", got)
+	}
+}

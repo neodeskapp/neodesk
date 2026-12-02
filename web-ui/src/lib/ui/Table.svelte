@@ -30,7 +30,7 @@
 <script lang="ts" generics="T">
 	import { tick, untrack, type Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
-	import { i18n, plural, t, tf } from '#lib/i18n/i18n.svelte.ts';
+	import { i18n, t, tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import Button from './Button.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import { announce } from './announce.svelte.ts';
@@ -135,13 +135,7 @@
 			if (wasLoading && !now) {
 				if (failed) announce(failed, { assertive: true });
 				else if (count === 0) announce(emptyText);
-				else
-					announce(
-						`${label}: ${plural(count, {
-							one: tf('table.rows_one', '{count} row'),
-							other: tf('table.rows_other', '{count} rows')
-						})}`
-					);
+				else announce(`${label}: ${tn('table.rows_one', 'table.rows_other', count)}`);
 			}
 			wasLoading = now;
 		});
