@@ -91,9 +91,6 @@ type recordedStep struct {
 // so must the rows written, the audit log, the calls to the API server
 // and the events on the panel socket.
 func TestNodeAnswers(t *testing.T) {
-	if _, offset := time.Now().Zone(); offset != 0 {
-		t.Fatal("the recordings were made in UTC: run the tests with TZ=UTC")
-	}
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		rec := loadRecording(t, "node_"+db.Dialect().String())
 		newReplayer(t, db, rec).run()

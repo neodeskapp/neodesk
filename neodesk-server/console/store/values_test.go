@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -52,24 +51,6 @@ func readValueVectors(t *testing.T, name string) valueVectors {
 		t.Fatalf("%s has %d cases", name, len(v.Cases))
 	}
 	return v
-}
-
-// processZone names the vector file for the time zone this process runs
-// in. PostgreSQL columns without a time zone are read in it.
-func processZone(t *testing.T) string {
-	t.Helper()
-	switch zone := os.Getenv("TZ"); zone {
-	case "", "UTC":
-		if _, offset := time.Now().Zone(); offset != 0 {
-			t.Skip("the local time zone is not UTC and TZ does not say which it is")
-		}
-		return "utc"
-	case "Europe/Berlin":
-		return "berlin"
-	default:
-		t.Skipf("no vectors for TZ=%s", zone)
-		return ""
-	}
 }
 
 // marshalJS encodes like the console's JSON answers must be encoded: no
@@ -120,7 +101,9 @@ func loadValueTable(t *testing.T, db *store.DB, v valueVectors) {
 func vectorsFor(t *testing.T, db *store.DB) valueVectors {
 	t.Helper()
 	if db.IsPostgres() {
-		return readValueVectors(t, "values-postgres-"+processZone(t)+".json")
+		// A PostgreSQL time without a zone is UTC, whatever the zone of
+		// the process, as the Node console gave it when it ran in UTC
+		return readValueVectors(t, "values-postgres-utc.json")
 	}
 	return readValueVectors(t, "values-sqlite.json")
 }

@@ -102,9 +102,6 @@ type recordedStep struct {
 // after the times of the run and the random ids and tokens, and so must
 // the rows written, the audit log and the calls to the API server.
 func TestNodeAnswers(t *testing.T) {
-	if _, offset := time.Now().Zone(); offset != 0 {
-		t.Fatal("the recordings were made in UTC: run the tests with TZ=UTC")
-	}
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		raw, err := os.ReadFile(filepath.Join("testdata", "node_"+db.Dialect().String()+".json"))
 		if err != nil {

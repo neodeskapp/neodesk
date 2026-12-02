@@ -410,9 +410,13 @@ jobs:
           echo "PostgreSQL did not come back"
           exit 1
 
+      # The PostgreSQL shards run in New York's time zone, the SQLite
+      # shards in UTC: nothing the server does may follow the zone of its
+      # process (SERVER_TIMEZONE is the server's zone).
       - name: go test
         env:
           NEODESK_TEST_POSTGRES_DSN: ${{ matrix.db == 'postgres' && 'postgres://neodesk@bdgo-testpg:5432/neodesk_test?sslmode=disable' || '' }}
+          TZ: ${{ matrix.db == 'postgres' && 'America/New_York' || 'UTC' }}
           SET: ${{ matrix.set }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ matrix.shards }}
