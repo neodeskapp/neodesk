@@ -33,6 +33,10 @@ const (
 	// A time layout for people ("Jan 2, 2006", "15:04", "02.01.2006")
 	// passed to Format outside package humanize.
 	ruleTimeLayout = "time-layout"
+	// A read of the zone of the process: time.Local or a .Local() call.
+	// The server schedules and counts days in the server's time zone
+	// (package serverzone) and keeps stored times in UTC.
+	ruleTimeLocal = "time-local"
 )
 
 // textFiles write mail and PDF text for people, where a number must come
@@ -154,12 +158,20 @@ func scanFile(path string, src []byte) ([]finding, error) {
 	}
 
 	strconvName := ""
+	timeNames := map[string]bool{}
 	for _, imp := range file.Imports {
 		if imp.Path.Value == `"strconv"` {
 			strconvName = "strconv"
 			if imp.Name != nil {
 				strconvName = imp.Name.Name
 			}
+		}
+		if imp.Path.Value == `"time"` {
+			name := "time"
+			if imp.Name != nil {
+				name = imp.Name.Name
+			}
+			timeNames[name] = true
 		}
 	}
 	peopleText := false
@@ -208,10 +220,17 @@ func scanFile(path string, src []byte) ([]finding, error) {
 			if rightLit && !leftLit && unitSuffix.MatchString(right) {
 				add(n, ruleUnitText)
 			}
+		case *ast.SelectorExpr:
+			if pkg, isIdent := n.X.(*ast.Ident); isIdent && timeNames[pkg.Name] && n.Sel.Name == "Local" {
+				add(n, ruleTimeLocal)
+			}
 		case *ast.CallExpr:
 			sel, isSel := n.Fun.(*ast.SelectorExpr)
 			if !isSel {
 				return true
+			}
+			if sel.Sel.Name == "Local" && len(n.Args) == 0 {
+				add(n, ruleTimeLocal)
 			}
 			if pkg, isIdent := sel.X.(*ast.Ident); isIdent && peopleText && strconvName != "" && pkg.Name == strconvName {
 				switch sel.Sel.Name {
@@ -376,7 +395,11 @@ func TestNoNewOffenders(t *testing.T) {
 			continue
 		}
 		for _, f := range found[k] {
-			t.Errorf("%s:%d: %s: %s\n\tformat it with package humanize (or mark a machine value with a formatscan:ok comment)", f.path, f.line, f.rule, f.text)
+			fix := "format it with package humanize (or mark a machine value with a formatscan:ok comment)"
+			if f.rule == ruleTimeLocal {
+				fix = "use serverzone.Location() for the server's days and schedules, time.UTC for stored times"
+			}
+			t.Errorf("%s:%d: %s: %s\n\t%s", f.path, f.line, f.rule, f.text, fix)
 		}
 	}
 	for k := range baseline {
@@ -435,6 +458,13 @@ func TestRules(t *testing.T) {
 		{"unit without number", "x/new.go", `x := "max 25 MB"`, nil},
 		{"two literals", "x/new.go", `x := "25" + " MB"`, nil},
 		{"Parse is input", "x/new.go", `x, _ := time.Parse("15:04", s)`, nil},
+		{"the process zone", "x/new.go", `x := time.Local`, []string{ruleTimeLocal}},
+		{"a time in the process zone", "x/new.go", `x := t.Local()`, []string{ruleTimeLocal}},
+		{"a clock in the process zone", "x/new.go", `x := time.Date(2026, 1, 2, 3, 4, 0, 0, time.Local)`, []string{ruleTimeLocal}},
+		{"the server zone", "x/new.go", `x := t.In(serverzone.Location())`, nil},
+		{"another package's Local", "x/new.go", `x := other.Local`, nil},
+		{"a Local with arguments", "x/new.go", `x := other.Local(1)`, nil},
+		{"Local in a comment", "x/new.go", `x := 1 // time.Local is never read`, nil},
 	}
 	for _, c := range cases {
 		src := "package x\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"time\"\n)\n\nfunc f() {\n\t" + c.body + "\n\t_ = x\n}\n"

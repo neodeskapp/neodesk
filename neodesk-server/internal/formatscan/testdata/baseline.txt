@@ -10,7 +10,6 @@ console/generator/localbuild.go	unit-text
 console/integrations/channels/message.go	itoa-text
 console/mail/message/message.go	time-layout
 console/mail/summary.go	itoa-text
-console/people/timezone.go	time-layout
 console/reports/jsvalue.go	time-layout
 console/routes/chat/mail.go	itoa-text
 console/routes/devicefields/csv.go	unit-text
