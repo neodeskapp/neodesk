@@ -6852,6 +6852,7 @@
     "load_failed": "Impossible de charger les demandes d'aide.",
     "accept_failed": "Impossible d'accepter la demande. Réessayez.",
     "resolve_failed": "Impossible de marquer la demande comme résolue. Réessayez.",
+    "closed_meanwhile": "Cette demande a été fermée entre-temps.",
     "accepted_live": "Demande acceptée.",
     "resolved_live": "Demande marquée comme résolue.",
     "app_opening": "Ouverture de {app}. Si rien ne se passe, {app} n'est pas installé ici ; connectez-vous plutôt dans le navigateur.",

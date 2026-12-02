@@ -6488,6 +6488,7 @@
     "load_failed": "Yardım istekleri yüklenemedi.",
     "accept_failed": "İstek kabul edilemedi. Tekrar deneyin.",
     "resolve_failed": "İstek çözüldü olarak işaretlenemedi. Tekrar deneyin.",
+    "closed_meanwhile": "Bu istek bu arada kapatıldı.",
     "accepted_live": "İstek kabul edildi.",
     "resolved_live": "İstek çözüldü olarak işaretlendi.",
     "app_opening": "{app} açılıyor. Hiçbir şey olmazsa {app} burada yüklü değildir; bunun yerine tarayıcıdan bağlanın.",

@@ -6488,6 +6488,7 @@
     "load_failed": "Nem sikerült betölteni a segítségkéréseket.",
     "accept_failed": "Nem sikerült elfogadni a kérést. Próbálja újra.",
     "resolve_failed": "Nem sikerült megoldottként jelölni a kérést. Próbálja újra.",
+    "closed_meanwhile": "Ezt a kérést időközben lezárták.",
     "accepted_live": "Kérés elfogadva.",
     "resolved_live": "Kérés megoldottként jelölve.",
     "app_opening": "A(z) {app} megnyitása. Ha semmi sem történik, a(z) {app} nincs telepítve ezen a gépen; csatlakozzon inkább a böngészőben.",
