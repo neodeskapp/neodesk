@@ -67,3 +67,24 @@ func TestStartNamesAccountsDifferingOnlyInCase(t *testing.T) {
 		t.Errorf("log:\n%s", text)
 	}
 }
+
+// createLegacyUser stores an account the way an older server could, past
+// CreateUser's refusal of a name another account has in another letter
+// case, and sets u.ID.
+func createLegacyUser(t *testing.T, store Database, u *User) {
+	t.Helper()
+	const insert = `INSERT INTO users (username, password_hash, role, auth_provider, totp_secret, totp_enabled) VALUES ($1, $2, $3, $4, '', false) RETURNING id`
+	var err error
+	switch s := store.(type) {
+	case *SQLiteDB:
+		err = s.db.QueryRow(strings.NewReplacer("$1", "?", "$2", "?", "$3", "?", "$4", "?", "false", "0").Replace(insert),
+			u.Username, u.PasswordHash, u.Role, u.AuthProvider).Scan(&u.ID)
+	case *PostgresDB:
+		err = s.pool.QueryRow(s.ctx, insert, u.Username, u.PasswordHash, u.Role, u.AuthProvider).Scan(&u.ID)
+	default:
+		t.Fatalf("no legacy insert for %T", store)
+	}
+	if err != nil {
+		t.Fatalf("create %q: %v", u.Username, err)
+	}
+}
