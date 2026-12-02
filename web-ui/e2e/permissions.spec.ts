@@ -28,14 +28,17 @@ async function batch(page: Page, changes: { permission: string; granted: boolean
 	const token = await csrf(page);
 	const r = await page.request.post('/api/panel/role-permissions/batch', {
 		headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-		data: JSON.stringify({ role: ROLE, changes })
+		data: JSON.stringify({ role: ROLE, changes }),
+		// A keep-alive connection the console closed after 5 s of quiet: send again (ECONNRESET)
+		maxRetries: 1
 	});
 	expect(r.status()).toBe(200);
 }
 
 async function has(page: Page): Promise<string[]> {
 	const r = await page.request.get(`/api/panel/roles/${ROLE}/permissions`, {
-		headers: { Accept: 'application/json' }
+		headers: { Accept: 'application/json' },
+		maxRetries: 1
 	});
 	return ((await r.json()).data?.permissions ?? []) as string[];
 }
