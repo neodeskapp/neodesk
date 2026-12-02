@@ -248,6 +248,15 @@ export async function listAlerts(severity: string, showHeld = false, signal?: Ab
 	});
 }
 
+/** Whether a maintenance window or quiet hours hold alerts of this severity (the list leaves them out) */
+export async function heldAlertsExist(severity: string, signal?: AbortSignal): Promise<boolean> {
+	const held = await api(listIn(Alert, 'alerts', 'data'), '/api/automation/alerts', {
+		query: { severity, held: 'only', limit: '1' },
+		signal
+	});
+	return held.length > 0;
+}
+
 export async function acknowledgeAlert(id: string): Promise<void> {
 	await request(`/api/automation/alerts/${enc(id)}/ack`, { method: 'POST' });
 }

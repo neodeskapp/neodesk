@@ -19,6 +19,7 @@
 	import {
 		acknowledgeAlert,
 		deleteRule,
+		heldAlertsExist,
 		listAlerts,
 		listCommands,
 		listRules,
@@ -364,14 +365,18 @@
 	let severity = $state('');
 	/** The alerts a maintenance window held are listed too (the server leaves them out by default) */
 	let showHeld = $state(false);
+	/** The list is empty only because the held alerts are left out */
+	let heldHidden = $state(false);
 	let alertSeq = 0;
 
 	async function loadAlerts() {
 		const mine = ++alertSeq;
 		try {
 			const list = await listAlerts(severity, showHeld);
+			const hidden = !list.length && !showHeld && (await heldAlertsExist(severity).catch(() => false));
 			if (mine !== alertSeq) return;
 			alerts = list;
+			heldHidden = hidden;
 			alertsError = null;
 		} catch (err) {
 			if (mine !== alertSeq) return;
@@ -897,7 +902,11 @@
 							loadingText={t('automation.loading_alerts')}
 							error={alertsError}
 							onretry={() => void loadAlerts()}
-							emptyText={severity ? t('automation.no_alerts_filtered') : t('automation.no_alerts_hint')}
+							emptyText={heldHidden
+								? t('automation.no_alerts_held_hidden')
+								: severity
+									? t('automation.no_alerts_filtered')
+									: t('automation.no_alerts_hint')}
 						/>
 					</div>
 				{:else if id === 'maintenance'}
