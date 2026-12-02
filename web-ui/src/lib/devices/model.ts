@@ -287,3 +287,18 @@ export function countDevices(
 export function lastSeenValue(d: DeviceLike): number | null {
 	return parseDate(d.last_online)?.getTime() ?? null;
 }
+
+/* ── Tags in a long list ── */
+
+/**
+ * A long list's Tags cell, one line in a narrow column: the first tag and
+ * the others to count ("+2"), whose names its tooltip lists. Blank tags
+ * are left out; no tags gives null.
+ */
+export function tagSummary(
+	tags: readonly string[] | null | undefined
+): { first: string; more: string[] } | null {
+	const list = (tags ?? []).map((x) => x.trim()).filter(Boolean);
+	const [first, ...more] = list;
+	return first === undefined ? null : { first, more };
+}
