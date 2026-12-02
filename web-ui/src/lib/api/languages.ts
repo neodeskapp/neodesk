@@ -24,6 +24,8 @@ export const LanguageRow = v.looseObject({
 	missing_keys: Count,
 	extra_keys: Count,
 	empty_keys: Count,
+	/** Texts the same as English that the language doesn't write so (not translated yet) */
+	untranslated_keys: Count,
 	coverage: v.optional(v.nullable(v.number()), null),
 	error: v.optional(v.nullable(v.string()), null)
 });
@@ -57,11 +59,13 @@ export function getTexts(code: string, signal?: AbortSignal) {
 }
 
 const Missing = v.looseObject({
-	missing: v.optional(v.array(v.looseObject({ key: v.string(), en_value: Text })), [])
+	missing: v.optional(v.array(v.looseObject({ key: v.string(), en_value: Text })), []),
+	/** The texts still the same as English */
+	untranslated: v.optional(v.array(v.looseObject({ key: v.string(), en_value: Text })), [])
 });
 export type Missing = v.InferOutput<typeof Missing>;
 
-/** The keys the language file lacks (the merged texts fill them with English) */
+/** The keys the language file lacks (the merged texts fill them with English), and its texts still in English */
 export function getMissing(code: string, signal?: AbortSignal) {
 	return api(Missing, `/api/panel/languages/${encodeURIComponent(code)}/missing`, { signal });
 }

@@ -815,3 +815,44 @@ func TestPluralFormsAreNoKeysOfTheirOwn(t *testing.T) {
 		t.Errorf("T(pl, a#few) = %q: the console sends the forms", got)
 	}
 }
+
+// The translations page counts a text the same as English as not
+// translated (#390), except where the language writes it the same: no
+// word of three letters, capitals, product names, and the words of the
+// language's list ("Status" in German).
+func TestEnglishCopiesCountAsNotTranslated(t *testing.T) {
+	dir := copyDir(t, "testdata/lang-upload")
+	meta := func(code, name string) string {
+		return `{"meta":{"lang":"` + code + `","name":"` + name + `","native_name":"` + name + `"},`
+	}
+	for name, content := range map[string]string{
+		"en.json": meta("en", "English") + `"a":"Wake the computer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"de.json": meta("de", "German") + `"a":"Wake the computer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"pl.json": meta("pl", "Polish") + `"a":"Wybudź komputer","b":{"c":"Status","d":"CPU {n}","e":"NeoDesk Companion","f":"OK"}}`,
+		"ja.json": meta("ja", "Japanese") + `"a":"コンピューターを起動","b":{"c":"Status","d":"CPU {n}"}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	overview, missing := panelAnswers(t, dir, "de")
+	rows, total := panelRows(t, overview.body)
+	if total != 8 {
+		t.Fatalf("reference keys %v, want 8 (5 texts, 3 of meta)", total)
+	}
+	for code, want := range map[string]string{
+		// German: "Wake the computer" is English; Status is German too
+		"de": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":88,"error":null,"untranslated_keys":1}`,
+		// Japanese lacks two texts and has "Status" in English
+		"ja": `"missing_keys":2,"extra_keys":0,"empty_keys":0,"coverage":63,"error":null,"untranslated_keys":1}`,
+		"pl": `"missing_keys":0,"extra_keys":0,"empty_keys":0,"coverage":100,"error":null,"untranslated_keys":0}`,
+		"en": `"coverage":100,"error":null,"untranslated_keys":0}`,
+	} {
+		if !strings.HasSuffix(rows[code], want) {
+			t.Errorf("%s row %s, want it to end %s", code, rows[code], want)
+		}
+	}
+	if want := `"untranslated":[{"key":"a","en_value":"Wake the computer"}]}`; !strings.HasSuffix(missing.body, want) {
+		t.Errorf("German missing keys %s, want them to end %s", missing.body, want)
+	}
+}

@@ -86,12 +86,26 @@ type references struct {
 	// keys are the keys of English, then the keys only Polish has.
 	keys []string
 	has  map[string]bool
+	// node counts a text the same as English as translated, as the Node
+	// console did (Handlers.nodeCoverage).
+	node bool
+}
+
+// englishCopy reports whether value, the text of key in language code, is
+// the English text and so not translated yet (englishCopy of same.go).
+func (refs *references) englishCopy(code, key, value string) bool {
+	en := refs.byCode["en"]
+	if refs.node || en == nil || isMetaKey(key) {
+		return false
+	}
+	english, ok := en.values[key]
+	return ok && value != "" && englishCopy(code, value, english)
 }
 
 // loadReferences reads English and Polish. A reference file that is
 // missing, broken or holds null counts with no keys.
 func (h *Handlers) loadReferences() *references {
-	refs := &references{byCode: map[string]*flatKeys{}, has: map[string]bool{}}
+	refs := &references{byCode: map[string]*flatKeys{}, has: map[string]bool{}, node: h.nodeCoverage}
 	for _, code := range []string{"en", "pl"} {
 		path := filepath.Join(h.Bundle.Dir, code+".json")
 		if err := h.Bundle.stat(path); err != nil {
@@ -145,7 +159,9 @@ func isMetaKey(key string) bool {
 }
 
 // PanelLanguages answers GET /api/panel/languages: every language file
-// with its key counts and coverage against the reference keys.
+// with its key counts and coverage against the reference keys. A text the
+// same as English counts as not translated (untranslated_keys), unless the
+// language writes it the same (englishCopy).
 func (h *Handlers) PanelLanguages(w http.ResponseWriter, r *http.Request) {
 	languages, total, err := h.panelLanguages()
 	if err != nil {
@@ -177,6 +193,9 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 				"code", code, "name", code, "native", code, "flag", "", "rtl", false, "needs_review", true,
 				"is_reference", reference, "total_keys", 0.0, "missing_keys", float64(total), "extra_keys", 0.0,
 				"empty_keys", 0.0, "coverage", 0.0, "error", message))
+			if !h.nodeCoverage {
+				languages[len(languages)-1].(*Object).Set("untranslated_keys", 0.0)
+			}
 		}
 		data, message, ok := h.Bundle.readJSONFile(filepath.Join(h.Bundle.Dir, file))
 		if !ok {
@@ -200,10 +219,12 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 			}
 			return fallback
 		}
-		missing, extra, empty := 0, 0, 0
+		missing, extra, empty, untranslated := 0, 0, 0, 0
 		for _, k := range refs.keys {
-			if _, ok := keys.values[k]; !ok {
+			if value, ok := keys.values[k]; !ok {
 				missing++
+			} else if refs.englishCopy(code, k, value) {
+				untranslated++
 			}
 		}
 		for _, k := range keys.order {
@@ -217,7 +238,7 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 		}
 		coverage := 100.0
 		if code != "en" {
-			coverage = jsRound(float64(total-missing) / float64(total) * 100)
+			coverage = jsRound(float64(total-missing-untranslated) / float64(total) * 100)
 		}
 		if reference {
 			missing = 0
@@ -227,6 +248,9 @@ func (h *Handlers) panelLanguages() ([]any, int, error) {
 			"rtl", or(false, "rtl"), "needs_review", or(false, "needs_review"), "is_reference", reference,
 			"total_keys", float64(len(keys.order)), "missing_keys", float64(missing), "extra_keys", float64(extra),
 			"empty_keys", float64(empty), "coverage", coverage, "error", nil))
+		if !h.nodeCoverage {
+			languages[len(languages)-1].(*Object).Set("untranslated_keys", float64(untranslated))
+		}
 	}
 	return languages, total, nil
 }
@@ -238,7 +262,8 @@ func jsRound(x float64) float64 {
 
 // PanelMissing answers GET /api/panel/languages/{code}/missing: the
 // reference keys a language file lacks, with their English and Polish
-// texts, and the keys only it has. A code that is not a language code
+// texts, the keys only it has, and the keys whose text is still the
+// English one (untranslated). A code that is not a language code
 // (ValidCode) is refused with 400.
 func (h *Handlers) PanelMissing(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
@@ -290,7 +315,17 @@ func (h *Handlers) panelMissing(code string) (*Object, int) {
 			extra = append(extra, k)
 		}
 	}
-	return obj("code", code, "missing", missing, "extra", extra, "total", float64(len(refs.keys))), http.StatusOK
+	answer := obj("code", code, "missing", missing, "extra", extra, "total", float64(len(refs.keys)))
+	if !h.nodeCoverage {
+		untranslated := []any{}
+		for _, k := range refs.keys {
+			if value, ok := keys.values[k]; ok && refs.englishCopy(code, k, value) {
+				untranslated = append(untranslated, obj("key", k, "en_value", value))
+			}
+		}
+		answer.Set("untranslated", untranslated)
+	}
+	return answer, http.StatusOK
 }
 
 // PanelFix answers POST /api/panel/languages/{code}/fix. Filling missing
