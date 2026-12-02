@@ -339,7 +339,7 @@
 				</Notice>
 			{/if}
 			{#if isLocal && self}
-				<p class="note">{t('users.security_own')}</p>
+				<!-- No new password: the address's hint says where it changes -->
 			{:else if isLocal}
 				<PasswordField
 					label={t('users.new_password')}
