@@ -13351,6 +13351,8 @@
     "no_owner": "No owner",
     "note": "Note",
     "note_hint": "The apps show it with the book.",
+    "self_join": "Devices may add themselves",
+    "self_join_hint": "A device installed with RustDesk's preset address book options naming this book adds itself to it, with the preset tag, alias, note and password. Leave it off unless you hand out such installers.",
     "no_note": "None",
     "created": "Created",
     "book_facts": "Details of {name}",

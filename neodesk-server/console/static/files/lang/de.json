@@ -13345,6 +13345,8 @@
     "no_owner": "Kein Besitzer",
     "note": "Notiz",
     "note_hint": "Die Apps zeigen sie mit dem Adressbuch an.",
+    "self_join": "Geräte dürfen sich selbst hinzufügen",
+    "self_join_hint": "Ein Gerät, das mit den Optionen für ein voreingestelltes Adressbuch von RustDesk installiert wurde und dieses Adressbuch nennt, fügt sich selbst hinzu, mit dem voreingestellten Tag, Alias, Notiz und Passwort. Lass es aus, wenn du keine solchen Installer verteilst.",
     "no_note": "Keine",
     "created": "Angelegt",
     "book_facts": "Details von {name}",

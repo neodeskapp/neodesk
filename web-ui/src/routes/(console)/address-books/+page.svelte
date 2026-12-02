@@ -236,6 +236,10 @@
 					{ label: t('address_books.note'), value: book.note, empty: t('address_books.no_note') },
 					{ label: t('address_books.col_entries'), value: formatNumber(book.entries) },
 					{ label: t('address_books.col_access'), value: t(ruleKey(book.rule)) },
+					{
+						label: t('address_books.self_join'),
+						value: book.self_join ? t('common.yes') : t('common.no')
+					},
 					{ label: t('address_books.created'), value: createdValue }
 				]
 			: []

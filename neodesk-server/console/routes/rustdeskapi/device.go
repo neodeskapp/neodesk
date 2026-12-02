@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/addressbooks"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
@@ -398,6 +399,11 @@ func (h *handlers) sysinfo(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	h.log.Info(fmt.Sprintf("[API:SYSINFO] PRO activated for %s: %s (%s) CPU: %s RAM: %sGB", id, si.hostname, si.platform, si.cpuName, strOr(si.memoryGB)))
+	// RustDesk's preset address book options (#487)
+	h.d.AddressBooks.JoinPresetLogged(id, addressbooks.PresetFrom(func(key string) string {
+		text, _ := member(body, key).(string)
+		return text
+	}), func(format string, args ...any) { h.ab.Info(fmt.Sprintf("[API:SYSINFO] "+format, args...)) })
 	plainText(w, r, "SYSINFO_UPDATED")
 }
 

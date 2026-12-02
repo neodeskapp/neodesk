@@ -237,3 +237,23 @@ func TestAdminGivesAnOwnerlessBookANewOwner(t *testing.T) {
 		t.Errorf("the new owner's list: %+v", mine.Data)
 	}
 }
+
+// "Devices may add themselves" is off for a new book; those who manage the
+// book turn it on, a read-only member can't (#487).
+func TestDevicesMayAddThemselvesIsTheManagersCall(t *testing.T) {
+	w := newWorld(t)
+	op, viewer := w.As("operator"), w.As("viewer")
+	b := book(t, op.Do("POST", "/api/address-books", `{"name":"Tills"}`))
+	if stored, _ := w.data.GetSharedAddressBook(b.GUID); stored == nil || stored.SelfJoin {
+		t.Fatalf("a new book: %+v, want devices kept out", stored)
+	}
+	book(t, op.Do("PUT", "/api/address-books/"+b.GUID+"/members", `{"members":[{"id":`+strconv.FormatInt(w.ids["viewer"], 10)+`,"rule":1}]}`))
+	wantStatus(t, "a read-only member turns it on", viewer.Do("PATCH", "/api/address-books/"+b.GUID, `{"self_join":true}`), 403)
+	got := op.Do("PATCH", "/api/address-books/"+b.GUID, `{"self_join":true}`)
+	if got.Status != 200 || !strings.Contains(got.Body, `"self_join":true`) {
+		t.Fatalf("the owner turns it on: %d %s", got.Status, got.Body)
+	}
+	if stored, _ := w.data.GetSharedAddressBook(b.GUID); stored == nil || !stored.SelfJoin || stored.Name != "Tills" {
+		t.Errorf("after turning it on: %+v", stored)
+	}
+}

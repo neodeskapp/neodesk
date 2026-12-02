@@ -55,7 +55,7 @@
        "needs_review": true,
        "rtl": true,
        "total_keys": 12860,
-       "untranslated_keys": 2240
+       "untranslated_keys": 2242
       },
       {
        "code": "cs",
@@ -71,7 +71,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1742
+       "untranslated_keys": 1744
       },
       {
        "code": "da",
@@ -87,7 +87,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2265
+       "untranslated_keys": 2267
       },
       {
        "code": "de",
@@ -135,7 +135,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1907
+       "untranslated_keys": 1909
       },
       {
        "code": "fi",
@@ -151,7 +151,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2210
+       "untranslated_keys": 2212
       },
       {
        "code": "fr",
@@ -167,7 +167,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2168
+       "untranslated_keys": 2170
       },
       {
        "code": "hi",
@@ -183,7 +183,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2314
+       "untranslated_keys": 2316
       },
       {
        "code": "hu",
@@ -199,7 +199,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2200
+       "untranslated_keys": 2202
       },
       {
        "code": "id",
@@ -215,7 +215,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2292
+       "untranslated_keys": 2294
       },
       {
        "code": "it",
@@ -231,7 +231,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1950
+       "untranslated_keys": 1952
       },
       {
        "code": "ja",
@@ -247,7 +247,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 2206
+       "untranslated_keys": 2208
       },
       {
        "code": "ko",
@@ -263,7 +263,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 2204
+       "untranslated_keys": 2206
       },
       {
        "code": "nb",
@@ -279,7 +279,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2221
+       "untranslated_keys": 2223
       },
       {
        "code": "nl",
@@ -295,7 +295,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1978
+       "untranslated_keys": 1980
       },
       {
        "code": "pl",
@@ -311,7 +311,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1594
+       "untranslated_keys": 1596
       },
       {
        "code": "pt",
@@ -327,7 +327,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1945
+       "untranslated_keys": 1947
       },
       {
        "code": "ro",
@@ -343,7 +343,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2228
+       "untranslated_keys": 2230
       },
       {
        "code": "sv",
@@ -359,7 +359,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2220
+       "untranslated_keys": 2222
       },
       {
        "code": "th",
@@ -375,7 +375,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2314
+       "untranslated_keys": 2316
       },
       {
        "code": "tr",
@@ -391,7 +391,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2259
+       "untranslated_keys": 2261
       },
       {
        "code": "uk",
@@ -407,7 +407,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2244
+       "untranslated_keys": 2246
       },
       {
        "code": "vi",
@@ -423,7 +423,7 @@
        "needs_review": true,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 2259
+       "untranslated_keys": 2261
       },
       {
        "code": "zh-TW",
@@ -439,7 +439,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12859,
-       "untranslated_keys": 1831
+       "untranslated_keys": 1833
       },
       {
        "code": "zh",
@@ -455,7 +455,7 @@
        "needs_review": false,
        "rtl": false,
        "total_keys": 12855,
-       "untranslated_keys": 1831
+       "untranslated_keys": 1833
       }
      ],
      "refKeyCount": 12855

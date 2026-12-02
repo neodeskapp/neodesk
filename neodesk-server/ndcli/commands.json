@@ -8882,6 +8882,13 @@
      "in": "body",
      "type": "string",
      "help": "a note the apps show with the book"
+    },
+    {
+     "name": "self-join",
+     "in": "body",
+     "type": "bool",
+     "field": "self_join",
+     "help": "let devices add themselves with RustDesk's preset address book options (left out: off for a new book, unchanged otherwise)"
     }
    ]
   },
@@ -8908,6 +8915,13 @@
      "in": "body",
      "type": "string",
      "help": "new note, empty for none"
+    },
+    {
+     "name": "self-join",
+     "in": "body",
+     "type": "bool",
+     "field": "self_join",
+     "help": "let devices add themselves with RustDesk's preset address book options (left out: off for a new book, unchanged otherwise)"
     }
    ]
   },

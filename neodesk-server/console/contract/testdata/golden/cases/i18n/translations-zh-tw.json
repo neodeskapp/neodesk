@@ -330,6 +330,8 @@
        "rule_of": "Access of {name}",
        "rule_read": "Read only",
        "rule_read_write": "Read and write",
+       "self_join": "Devices may add themselves",
+       "self_join_hint": "A device installed with RustDesk's preset address book options naming this book adds itself to it, with the preset tag, alias, note and password. Leave it off unless you hand out such installers.",
        "unavailable": "Shared address books need the server's database, and this console has no access to it."
       },
       "api_tokens": {
@@ -13758,6 +13760,8 @@
        "rule_of": "Access of {name}",
        "rule_read": "Read only",
        "rule_read_write": "Read and write",
+       "self_join": "Devices may add themselves",
+       "self_join_hint": "A device installed with RustDesk's preset address book options naming this book adds itself to it, with the preset tag, alias, note and password. Leave it off unless you hand out such installers.",
        "unavailable": "Shared address books need the server's database, and this console has no access to it."
       },
       "api_tokens": {
