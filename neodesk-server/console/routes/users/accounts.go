@@ -97,6 +97,30 @@ func (h *handlers) ownAccessUnchanged(r *http.Request, user *account, body middl
 	return nil
 }
 
+// ownSignInUnchanged refuses a change of the caller's own password or
+// email address on the Users page: those change on Your account, where
+// the current password is asked for. The address as it is may come
+// along, as the edit sheet sends it with every save.
+func ownSignInUnchanged(r *http.Request, user *account, password, email jsbind.Value) error {
+	if !isSessionAccount(r, user.ID.V) {
+		return nil
+	}
+	if password.Truthy() {
+		return sayKey(r, http.StatusBadRequest, "users.security_own")
+	}
+	if email.IsUndefined() {
+		return nil
+	}
+	given, err := normalizeEmail(email)
+	if err != nil {
+		return err
+	}
+	if textOf(given) != targetOf(user).Email {
+		return sayKey(r, http.StatusBadRequest, "users.security_own")
+	}
+	return nil
+}
+
 // refusedOr is err when a role check failed, else errRoleAboveOwn.
 func refusedOr(err error) error {
 	if err != nil {
@@ -591,6 +615,9 @@ func (h *handlers) updateAccount(r *http.Request, userID float64) (*listedAccoun
 	if err := h.ownAccessUnchanged(r, user, body); err != nil {
 		return nil, err
 	}
+	if err := ownSignInUnchanged(r, user, password, email); err != nil {
+		return nil, err
+	}
 	provider, err := providerOf(user)
 	if err != nil {
 		return nil, err
@@ -1039,6 +1066,11 @@ func (h *handlers) resetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if !ok {
 		sent(w, r, errRoleAboveOwn)
+		return
+	}
+	// One's own password changes on Your account, with the current one
+	if isSessionAccount(r, user.ID.V) {
+		failKey(w, r, http.StatusBadRequest, "users.security_own")
 		return
 	}
 	if d := externalPassword(r, user); d != nil {

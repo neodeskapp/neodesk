@@ -170,7 +170,9 @@ export function userActionGroups(
 		access.push(A('sign_in_as', 'act-sign-in-as', ICONS.view, 'users.sign_in_as_menu'));
 
 	const security: UserAction[] = [];
-	if (edit) security.push(A('reset_password', 'act-reset', ICONS.password, 'users.reset_password_menu'));
+	// Your own password changes on Your account, which asks for the current one
+	if (edit && !self)
+		security.push(A('reset_password', 'act-reset', ICONS.password, 'users.reset_password_menu'));
 	if (secure && local)
 		security.push(
 			u.must_change_password

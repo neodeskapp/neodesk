@@ -167,12 +167,12 @@ func refusedCreate(answer string) fix {
 	}}
 }
 
-// ownAddressNeedsMail is the admin's change of its own address on a
-// console without mail settings, which the Go console refuses (A272) and
-// Node stored with its audit entry.
+// ownAddressNeedsMail is the admin's change of its own address in Users,
+// which the Go console refuses (one's own address changes on Your
+// account, #503) and Node stored with its audit entry.
 func ownAddressNeedsMail() fix {
-	return fix{bug: "A272", status: http.StatusConflict,
-		answer: is(`{"success":false,"error":"users.email_change_needs_mail","code":"email_change_needs_mail"}`),
+	return fix{bug: "#503", status: http.StatusBadRequest,
+		answer: is(`{"success":false,"error":"users.security_own"}`),
 		node: func(n *nodeWrites) {
 			n.exec(`UPDATE users SET email = 'id@example.invalid' WHERE id = 1`)
 			n.audit("user_updated", "Updated user: e2e_admin")
