@@ -48,11 +48,12 @@ test.describe('acknowledging alerts with the keyboard', () => {
 
 			await page.goto(`${UI}/automation?tab=alerts`);
 			const table = page.getByRole('table', { name: 'Alert history' });
-			await expect(table.locator('tbody tr[data-key]').first()).toBeVisible();
-			// A maintenance window of another test may hold them: list the held ones too
+			// A maintenance window of another test may hold them all: list the
+			// held ones too before looking for rows
 			const held = page.getByRole('checkbox', { name: 'Show held alerts' });
 			await held.check();
 			await expect(held).toBeChecked();
+			await expect(table.locator('tbody tr[data-key]').first()).toBeVisible();
 			const buttons = table.getByRole('button', { name: 'Acknowledge' });
 			await expect(buttons.nth(1)).toBeVisible();
 			const first = buttons.first();
