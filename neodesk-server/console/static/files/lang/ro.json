@@ -2832,6 +2832,7 @@
     "action_console_allow_from_cleared": "Rețele permise golite pe server",
     "action_audit_retention_changed": "Păstrarea auditului modificată",
     "action_audit_verified": "Jurnal de audit verificat",
+    "action_audit_log_exported": "Jurnal de audit exportat",
     "action_login_second_factor": "Autentificare în așteptarea celui de-al doilea factor",
     "action_login_locked_out": "Blocat după autentificări eșuate",
     "action_report_schedule_saved": "Programarea raportului salvată",

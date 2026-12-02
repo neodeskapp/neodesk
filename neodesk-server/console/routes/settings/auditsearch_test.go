@@ -252,3 +252,28 @@ func TestAuditKindsTakeTheActionsTheServerWrites(t *testing.T) {
 		}
 	})
 }
+
+// TestAuditExportIsInTheLog: an export leaves an entry of its own, by the
+// account that made it, with how many entries went out and the filters,
+// and the file holds the entries from before it, not its own.
+func TestAuditExportIsInTheLog(t *testing.T) {
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		s := auditSearchSite(t, db)
+		res := s.As("admin").Do(http.MethodGet, "/api/settings/audit/export?from=2026-10-01&to=2026-10-31&q=x&type=people", "")
+		if res.Status != http.StatusOK || strings.Contains(res.Body, "audit_log_exported") {
+			t.Fatalf("%d %s", res.Status, res.Body)
+		}
+		var user, details string
+		if err := db.QueryRow(t.Context(), `SELECT COALESCE(u.username, ''), a.details FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.action = 'audit_log_exported'`).Scan(&user, &details); err != nil {
+			t.Fatalf("no entry of the export: %v", err)
+		}
+		if want := `Exported 0 audit log entries (search "x", kind people, from 2026-10-01T00:00:00.000Z, to 2026-10-31T23:59:59.999Z)`; user != "e2e_admin" || details != want {
+			t.Errorf("entry by %q: %q, want %q", user, details, want)
+		}
+		s.As("admin").Do(http.MethodGet, "/api/settings/audit/export", "")
+		var n int
+		if err := db.QueryRow(t.Context(), `SELECT COUNT(*) FROM audit_log WHERE action = 'audit_log_exported' AND details = 'Exported 606 audit log entries'`).Scan(&n); err != nil || n != 1 {
+			t.Errorf("the unfiltered export's entry: %d %v", n, err)
+		}
+	})
+}

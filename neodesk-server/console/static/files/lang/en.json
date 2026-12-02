@@ -2834,6 +2834,7 @@
         "action_console_allow_from_cleared": "Allowed networks cleared on the server",
         "action_audit_retention_changed": "Audit retention changed",
         "action_audit_verified": "Audit log checked",
+        "action_audit_log_exported": "Audit log exported",
         "action_login_second_factor": "Sign-in waiting for the second factor",
         "action_login_locked_out": "Locked out after failed sign-ins",
         "action_report_schedule_saved": "Report schedule saved",

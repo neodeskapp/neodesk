@@ -2826,6 +2826,7 @@
     "action_console_allow_from_cleared": "サーバーで許可するネットワークを消去",
     "action_audit_retention_changed": "監査ログの保持期間を変更",
     "action_audit_verified": "監査ログをチェック",
+    "action_audit_log_exported": "監査ログをエクスポート",
     "action_login_second_factor": "サインインが 2 段階認証を待機中",
     "action_login_locked_out": "サインインの失敗によりロックアウト",
     "action_report_schedule_saved": "レポートのスケジュールを保存",
