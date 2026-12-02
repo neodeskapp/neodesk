@@ -240,13 +240,13 @@ func TestDeviceFieldsInTheCSV(t *testing.T) {
 	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
 		w, _ := fieldsWorld(t, db, false)
 		got := w.As("super_admin").Do("POST", "/api/reports/generate/csv", `{"type":"devices","section":"devices","fields":["customer","tags"]}`)
-		lines := strings.Split(got.Body, "\n")
+		lines := strings.Split(strings.TrimSuffix(strings.TrimPrefix(got.Body, "\xef\xbb\xbf"), "\r\n"), "\r\n")
 		if got.Status != 200 || len(lines) != 5 || lines[0] != "id,hostname,platform,online,banned,field_customer,field_tags" ||
 			lines[1] != "PC1,One,Windows,true,false,Acme,Gold; Silver" || lines[2] != "PC2,Two,Linux,false,true,Zeta," {
 			t.Errorf("csv: %d %q", got.Status, got.Body)
 		}
 		got = w.As("super_admin").Do("POST", "/api/reports/generate/csv", `{"type":"devices","section":"groups","group_by":"customer"}`)
-		if got.Status != 200 || got.Body != "value,devices,online,offline,banned\nAcme,2,2,0,0\nZeta,1,0,1,1\n,1,0,1,0" {
+		if got.Status != 200 || got.Body != "\xef\xbb\xbfvalue,devices,online,offline,banned\r\nAcme,2,2,0,0\r\nZeta,1,0,1,1\r\n,1,0,1,0\r\n" {
 			t.Errorf("csv of the groups: %d %q", got.Status, got.Body)
 		}
 	})
@@ -282,13 +282,13 @@ func TestScheduledReportShowsWhatTheOwnerSees(t *testing.T) {
 			}
 			return string(mails[0].Attachments[0].Data)
 		}
-		if csv := file(slot); !strings.HasPrefix(csv, "id,hostname,platform,online,banned,field_customer,field_price\nPC1,One,Windows,true,false,Acme,120\nPC3,") {
+		if csv := file(slot); !strings.HasPrefix(csv, "\xef\xbb\xbfid,hostname,platform,online,banned,field_customer,field_price\r\nPC1,One,Windows,true,false,Acme,120\r\nPC3,") {
 			t.Errorf("file as the admin: %q", csv)
 		}
 		// the viewer has audit.view but not device.fields_restricted
 		setOwner(t, w, id, "viewer")
 		csv := file(slot.AddDate(0, 0, 1))
-		if !strings.HasPrefix(csv, "id,hostname,platform,online,banned,field_customer\nPC1,One,Windows,true,false,Acme\nPC3,") || strings.Contains(csv, "120") {
+		if !strings.HasPrefix(csv, "\xef\xbb\xbfid,hostname,platform,online,banned,field_customer\r\nPC1,One,Windows,true,false,Acme\r\nPC3,") || strings.Contains(csv, "120") {
 			t.Errorf("file as the viewer: %q", csv)
 		}
 	})

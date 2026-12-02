@@ -553,10 +553,10 @@ func TestTheExportIsNamedAfterTheDay(t *testing.T) {
 	got := w.As("admin").Do("POST", "/api/reports/generate/csv", `{"type":"inventory"}`)
 	after := time.Now().In(zone).Format("2006-01-02")
 	disposition := got.Header.Get("Content-Disposition")
-	if got.Status != 200 || got.Header.Get("Content-Type") != "text/csv; charset=utf-8" || got.Body != "total_inventoried,avg_ram_mb\n0,0" {
+	if got.Status != 200 || got.Header.Get("Content-Type") != "text/csv; charset=utf-8" || got.Body != "\xef\xbb\xbftotal_inventoried,avg_ram_mb\r\n0,0\r\n" {
 		t.Fatalf("export: %d %q %q", got.Status, got.Header.Get("Content-Type"), got.Body)
 	}
-	if disposition != `attachment; filename="neodesk_inventory_`+before+`.csv"` && disposition != `attachment; filename="neodesk_inventory_`+after+`.csv"` {
+	if disposition != `attachment; filename="inventory-report-`+before+`.csv"` && disposition != `attachment; filename="inventory-report-`+after+`.csv"` {
 		t.Errorf("Content-Disposition: %q", disposition)
 	}
 

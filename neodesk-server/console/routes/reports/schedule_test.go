@@ -231,8 +231,8 @@ func TestScheduleSendsTheReportOfThePeriod(t *testing.T) {
 			!strings.Contains(*plain.Text, "e2e_admin set up a schedule") {
 			t.Errorf("mail to the address: %q %s\n%s", plain.Subject, plain.Lang, *plain.Text)
 		}
-		if len(plain.Attachments) != 1 || plain.Attachments[0].Filename != "neodesk_devices_"+day+".csv" || plain.Attachments[0].ContentType != "text/csv" ||
-			!strings.HasPrefix(string(plain.Attachments[0].Data), "total_devices,") {
+		if len(plain.Attachments) != 1 || plain.Attachments[0].Filename != "devices-report-"+day+".csv" || plain.Attachments[0].ContentType != "text/csv" ||
+			!strings.HasPrefix(string(plain.Attachments[0].Data), "\xef\xbb\xbftotal_devices,") {
 			t.Errorf("attachment: %+v", plain.Attachments)
 		}
 		german := mails["viewer@example.test"][0]
@@ -332,7 +332,7 @@ func TestScheduleCatchesUpOneRun(t *testing.T) {
 	if len(mails) != 1 {
 		t.Fatalf("%d mails after the downtime", len(mails))
 	}
-	want := "neodesk_devices_" + slot.AddDate(0, 0, 4).Format(time.DateOnly) + ".csv"
+	want := "devices-report-" + slot.AddDate(0, 0, 4).Format(time.DateOnly) + ".csv"
 	if len(mails[0].Attachments) != 1 || mails[0].Attachments[0].Filename != want {
 		t.Errorf("the catch-up carries %+v, want %s", mails[0].Attachments, want)
 	}
@@ -364,7 +364,7 @@ func TestMonthlyScheduleSendsTheLastFullMonth(t *testing.T) {
 	mails := box.take()["extern@example.test"]
 	first := time.Date(slot.In(loc).Year(), slot.In(loc).Month()-1, 1, 0, 0, 0, 0, loc)
 	last := time.Date(slot.In(loc).Year(), slot.In(loc).Month(), 0, 0, 0, 0, 0, loc)
-	want := "neodesk_tickets_" + first.Format(time.DateOnly) + "_" + last.Format(time.DateOnly) + ".csv"
+	want := "tickets-report-" + first.Format(time.DateOnly) + "--" + last.Format(time.DateOnly) + ".csv"
 	if len(mails) != 1 || len(mails[0].Attachments) != 1 || mails[0].Attachments[0].Filename != want {
 		t.Fatalf("monthly mail: %+v, want %s", mails, want)
 	}
@@ -576,8 +576,8 @@ func TestRecipientsGetWhatTheOwnerMaySee(t *testing.T) {
 		if len(m.Attachments) != 1 {
 			t.Fatalf("mail without its file: %s", m.Subject)
 		}
-		lines := strings.Split(string(m.Attachments[0].Data), "\n")
-		if len(lines) != 2 || !strings.HasPrefix(lines[0], "total_devices,") {
+		lines := strings.Split(strings.TrimSuffix(string(m.Attachments[0].Data), "\r\n"), "\r\n")
+		if len(lines) != 2 || !strings.HasPrefix(lines[0], "\xef\xbb\xbftotal_devices,") {
 			t.Fatalf("file: %q", m.Attachments[0].Data)
 		}
 		total[strings.SplitN(m.Subject, ":", 2)[0]] = strings.SplitN(lines[1], ",", 2)[0]
@@ -773,7 +773,7 @@ func TestScheduleRunsInTheServerZone(t *testing.T) {
 		}
 		day := slot.In(auckland).AddDate(0, 0, -1).Format(time.DateOnly)
 		mails := box.take()["extern@example.test"]
-		if len(mails) != 1 || len(mails[0].Attachments) != 1 || mails[0].Attachments[0].Filename != "neodesk_devices_"+day+".csv" {
+		if len(mails) != 1 || len(mails[0].Attachments) != 1 || mails[0].Attachments[0].Filename != "devices-report-"+day+".csv" {
 			t.Errorf("mails %+v, want one with the report of %s", mails, day)
 		}
 	})

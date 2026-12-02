@@ -10,6 +10,7 @@
 package exportfile
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/csv"
 	"io"
@@ -34,10 +35,13 @@ const TimeLayout = "2006-01-02T15:04:05.000Z"
 const DateLayout = time.DateOnly
 
 // Writer writes one CSV: the byte order mark, then records with CRLF line
-// ends.
+// ends. A cell with the separator, a double quote, a carriage return or a
+// line feed is put in double quotes with its quotes doubled; the text of
+// a cell is never changed otherwise, so a line break in a cell stays what
+// it was.
 type Writer struct {
-	out     io.Writer
-	csv     *csv.Writer
+	out     *bufio.Writer
+	sep     rune
 	started bool
 	err     error
 }
@@ -48,10 +52,7 @@ func NewWriter(w io.Writer) *Writer { return NewWriterSep(w, ',') }
 // NewWriterSep is a Writer on w that separates cells with sep (',' or
 // ';').
 func NewWriterSep(w io.Writer, sep rune) *Writer {
-	c := csv.NewWriter(w)
-	c.Comma = sep
-	c.UseCRLF = true
-	return &Writer{out: w, csv: c}
+	return &Writer{out: bufio.NewWriter(w), sep: sep}
 }
 
 // Write writes one record, after the byte order mark when it is the
@@ -60,33 +61,39 @@ func (w *Writer) Write(record []string) error {
 	if w.err != nil {
 		return w.err
 	}
-	if !w.started {
-		w.started = true
-		if _, err := io.WriteString(w.out, BOM); err != nil {
-			w.err = err
-			return err
+	w.start()
+	for i, cell := range record {
+		if i > 0 {
+			w.out.WriteRune(w.sep)
+		}
+		if strings.ContainsRune(cell, w.sep) || strings.ContainsAny(cell, "\"\r\n") {
+			w.out.WriteByte('"')
+			w.out.WriteString(strings.ReplaceAll(cell, `"`, `""`))
+			w.out.WriteByte('"')
+		} else {
+			w.out.WriteString(cell)
 		}
 	}
-	if err := w.csv.Write(record); err != nil {
-		w.err = err
-	}
+	_, w.err = w.out.WriteString("\r\n")
 	return w.err
+}
+
+func (w *Writer) start() {
+	if !w.started {
+		w.started = true
+		w.out.WriteString(BOM)
+	}
 }
 
 // Flush writes what is buffered and returns the first error of any write.
 // A CSV without records is the byte order mark alone.
 func (w *Writer) Flush() error {
-	if w.err == nil && !w.started {
-		w.started = true
-		if _, err := io.WriteString(w.out, BOM); err != nil {
-			w.err = err
-		}
-	}
-	w.csv.Flush()
 	if w.err != nil {
 		return w.err
 	}
-	return w.csv.Error()
+	w.start()
+	w.err = w.out.Flush()
+	return w.err
 }
 
 // CSV is a whole CSV file of a header and rows, comma separated.
@@ -185,6 +192,17 @@ func Amount(minor int64, currency string) string { return money.Format(minor, cu
 // "csv" is "billing-reports-2026-12-02.csv").
 func Name(what, ext string, now time.Time) string {
 	return what + "-" + Day(now) + "." + ext
+}
+
+// PeriodName is the file name of an export that covers the days from
+// first to last in loc: "devices-report-2026-11-30.csv" for one day,
+// "tickets-report-2026-11-01--2026-11-30.csv" for more.
+func PeriodName(what, ext string, first, last time.Time, loc *time.Location) string {
+	from, to := first.In(loc).Format(DateLayout), last.In(loc).Format(DateLayout)
+	if from == to {
+		return what + "-" + from + "." + ext
+	}
+	return what + "-" + from + "--" + to + "." + ext
 }
 
 // Day is the day of now in the server's time zone, as a file name or a

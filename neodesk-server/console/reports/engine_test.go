@@ -48,18 +48,6 @@ type recording struct {
 	} `json:"csv"`
 }
 
-// zoneNames are the names JavaScript prints in a date for the zones of
-// the recordings.
-func zoneNames(t time.Time) string {
-	switch name, _ := t.Zone(); name {
-	case "CET":
-		return "Central European Standard Time"
-	case "CEST":
-		return "Central European Summer Time"
-	}
-	return DefaultZoneName(t)
-}
-
 // bodyOf reads a JSON body the way the console's body parser does.
 func bodyOf(t *testing.T, text string) middleware.JSONObject {
 	t.Helper()
@@ -667,7 +655,7 @@ func sameCSV(node, got string) error {
 	if len(nodeLines) != len(goLines) {
 		return fmt.Errorf("%d lines, node has %d", len(goLines), len(nodeLines))
 	}
-	c := clock{loc: time.UTC, zoneName: DefaultZoneName}
+	c := clock{loc: time.UTC}
 	for i, nodeLine := range nodeLines {
 		goLine := goLines[i]
 		if len(goLine) < len(nodeLine) {
@@ -714,9 +702,9 @@ func TestCSVQuotesCarriageReturnsAndWritesISOTimes(t *testing.T) {
 			"at", Date{T: time.Date(2019, 11, 26, 1, 25, 25, 500e6, time.UTC)}),
 		goapi.NewObject("a", "plain", "extra", true),
 	}
-	want := "a,list,obj,at,extra\n" +
-		"\"only\rcarriage\",\"[1,\"\"a,b\"\",null]\",\"{\"\"x\"\":1}\",2019-11-26T01:25:25.500Z,\n" +
-		"plain,,,,true"
+	want := "\xef\xbb\xbfa,list,obj,at,extra\r\n" +
+		"\"only\rcarriage\",\"[1,\"\"a,b\"\",null]\",\"{\"\"x\"\":1}\",2019-11-26T01:25:25.500Z,\r\n" +
+		"plain,,,,true\r\n"
 	if got := e.ToCSV(rows); got != want {
 		t.Errorf("csv:\n got %q\nwant %q", got, want)
 	}
@@ -735,12 +723,12 @@ func TestCSVKeepsFormulasAsText(t *testing.T) {
 		goapi.NewObject("name", "\tcmd", "n", "\r=1"),
 		goapi.NewObject("name", "plain = text", "n", "a-b"),
 	}
-	want := "name,n\n" +
-		`"'=HYPERLINK(""http://evil.example/x"",""open"")",-2` + "\n" +
-		"'+1,3\n" +
-		"'@SUM(1+1),'-2+3\n" +
-		"'\tcmd,\"'\r=1\"\n" +
-		"plain = text,a-b"
+	want := "\xef\xbb\xbfname,n\r\n" +
+		`"'=HYPERLINK(""http://evil.example/x"",""open"")",-2` + "\r\n" +
+		"'+1,3\r\n" +
+		"'@SUM(1+1),'-2+3\r\n" +
+		"'\tcmd,\"'\r=1\"\r\n" +
+		"plain = text,a-b\r\n"
 	if got := e.ToCSV(rows); got != want {
 		t.Errorf("csv:\n got %q\nwant %q", got, want)
 	}
@@ -811,7 +799,7 @@ func replayRecording(t *testing.T, db *store.DB, file string, used map[string]bo
 	}
 	// The activity of the recordings lies years before their time: the
 	// longest range covers it, as the old console had none (RV96)
-	e := New(Options{DB: db, Now: func() time.Time { return now }, Location: loc, ZoneName: zoneNames, MaxActivityRange: 50 * 366 * 24 * time.Hour})
+	e := New(Options{DB: db, Now: func() time.Time { return now }, Location: loc, MaxActivityRange: 50 * 366 * 24 * time.Hour})
 	ctx := context.Background()
 
 	if got, _ := json.Marshal(ListTypes()); string(got) != rec.Types {
@@ -948,7 +936,7 @@ func TestAlertReportMarksAlertsNotSent(t *testing.T) {
 			t.Errorf("an alert that was sent is marked:\n%s", got)
 		}
 		csv := e.ToCSV(report.CSVRows(jsbind.String("recent_alerts")))
-		lines := strings.Split(csv, "\n")
+		lines := strings.Split(strings.TrimSuffix(strings.TrimPrefix(csv, "\xef\xbb\xbf"), "\r\n"), "\r\n")
 		if len(lines) != 4 || !strings.HasSuffix(lines[0], ",rule_name,quiet,held_by,held_window_id") {
 			t.Fatalf("csv:\n%s", csv)
 		}

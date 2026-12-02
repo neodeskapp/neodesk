@@ -23,6 +23,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
 )
 
 // The job: every minute it sends the reports whose schedule is due, as the
@@ -206,7 +207,13 @@ func (h *handlers) csvOf(report *engine.Report) string {
 }
 
 // fileNamePart is what a report type gives a file name.
-var fileNamePart = regexp.MustCompile(`[^a-z0-9_-]+`)
+var fileNamePart = regexp.MustCompile(`[^a-z0-9-]+`)
+
+// reportFileName is the start of the file name of a report's CSV: its
+// type and "report" ("devices-report", "data-guard-report").
+func reportFileName(typ string) string {
+	return fileNamePart.ReplaceAllString(strings.ReplaceAll(strings.ToLower(typ), "_", "-"), "") + "-report"
+}
 
 // sendReport makes the saved report id for the period as the schedule's
 // owner sees it and mails it to the recipients, each in their language.
@@ -255,12 +262,8 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 	}
 	var files []mail.Attachment
 	if csv := h.csvOf(report); csv != "" {
-		firstDay, lastDay := from.In(h.location()).Format(time.DateOnly), to.Add(-time.Second).In(h.location()).Format(time.DateOnly)
-		name := "neodesk_" + fileNamePart.ReplaceAllString(strings.ToLower(typ), "") + "_" + firstDay
-		if lastDay != firstDay {
-			name += "_" + lastDay
-		}
-		files = []mail.Attachment{{Filename: name + ".csv", ContentType: "text/csv", Data: []byte(csv)}}
+		name := exportfile.PeriodName(reportFileName(typ), "csv", from, to.Add(-time.Second), h.location())
+		files = []mail.Attachment{{Filename: name, ContentType: "text/csv", Data: []byte(csv)}}
 	}
 
 	base := accountmail.Base(h.d, "")

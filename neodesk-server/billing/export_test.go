@@ -74,8 +74,7 @@ func TestReportsCSVKeepsFormulasAsText(t *testing.T) {
 	rows := readCSV(t, data)
 	want := [][]string{
 		{"s1", "dev", "org", "'@op", `'=HYPERLINK("http://x","y")`, "'+cmd", "'-1+2", "0", "-5.00", "EUR", "2026-01-02T03:04:05.000Z"},
-		// CRLF line ends: a lone carriage return in a cell is dropped
-		{"s2", "", "", "", "'\tcalc", "'x", "T-1 = done", "0", "0.00", "", "2026-01-02T03:04:05.000Z"},
+		{"s2", "", "", "", "'\tcalc", "'\rx", "T-1 = done", "0", "0.00", "", "2026-01-02T03:04:05.000Z"},
 	}
 	for i, w := range want {
 		got := rows[i+1]
