@@ -91,6 +91,9 @@ type Meta struct {
 	IP          string `json:"ip"`
 	UserAgent   string `json:"userAgent"`
 	Fingerprint string `json:"clientFingerprint"`
+	// Remember is "Remember me" on the sign-in page: the session lasts
+	// Policy.RememberMs (Policy.For).
+	Remember bool `json:"remember,omitempty"`
 }
 
 func (m *Manager) newSession(r *http.Request) (*Session, error) {
@@ -338,7 +341,12 @@ func (s *Session) EstablishWith(user User, meta Meta) (Established, error) {
 	s.data.set("loginIp", mustJSON(meta.IP))
 	s.data.set("loginUserAgent", mustJSON(meta.UserAgent))
 	s.data.set("clientFingerprint", mustJSON(meta.Fingerprint))
-	s.cookie.setMaxAge(now, min(s.m.policy.IdleTimeoutMs, s.m.policy.MaxAgeMs))
+	remembered := meta.Remember && s.m.policy.RememberMs > 0
+	if remembered {
+		s.data.set(rememberKey, mustJSON(true))
+	}
+	policy := s.policyLocked()
+	s.cookie.setMaxAge(now, min(policy.IdleTimeoutMs, policy.MaxAgeMs))
 
 	ctx, cancel := s.ctx()
 	defer cancel()
@@ -349,7 +357,7 @@ func (s *Session) EstablishWith(user User, meta Meta) (Established, error) {
 	if err := s.m.table.set(ctx, s.id, s.record(now)); err != nil {
 		return Established{}, err
 	}
-	ended, err := s.m.table.activate(ctx, s.id, user.ID, user.Username, meta, at, limit.Max)
+	ended, err := s.m.table.activate(ctx, s.id, user.ID, user.Username, meta, at, limit.Max, remembered)
 	if err != nil {
 		return Established{}, err
 	}
@@ -441,6 +449,22 @@ func (s *Session) record(now time.Time) record {
 	return rec
 }
 
+// rememberKey is the field of a session signed in with "Remember me".
+const rememberKey = "rememberMe"
+
+// policyLocked is the policy of this session (Policy.For); s.mu is held.
+func (s *Session) policyLocked() Policy {
+	return s.m.policy.For(!s.impersonating && s.data.truthy(rememberKey))
+}
+
+// Policy is how long this session lives: the policy in force, with the
+// lifetime of "Remember me" for a session signed in with it.
+func (s *Session) Policy() Policy {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.policyLocked()
+}
+
 // expiresAt is the row's expiry: the cookie's, or for a cookie without one
 // the earlier of the absolute end and the idle end.
 func (s *Session) expiresAt(nowMs int64) int64 {
@@ -451,7 +475,8 @@ func (s *Session) expiresAt(nowMs int64) int64 {
 	if created == 0 {
 		created = nowMs
 	}
-	return min(created+s.m.policy.MaxAgeMs, nowMs+s.m.policy.IdleTimeoutMs)
+	policy := s.policyLocked()
+	return min(created+policy.MaxAgeMs, nowMs+policy.IdleTimeoutMs)
 }
 
 // touchActivity checks a signed-in session against the absolute and the
@@ -470,7 +495,7 @@ func (s *Session) touchActivity(r *http.Request) (ok bool, reason string) {
 	if !s.data.truthy("createdAt") {
 		s.data.set("createdAt", mustJSON(createdAt))
 	}
-	policy := s.m.policy
+	policy := s.policyLocked()
 	if nowMs-createdAt > policy.MaxAgeMs {
 		return false, ReasonMaxAge
 	}

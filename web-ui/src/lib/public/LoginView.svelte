@@ -209,7 +209,7 @@
 			const res = await signIn({
 				username: name,
 				password,
-				...(compact ? {} : { remember }),
+				...(compact || page.rememberMeOff ? {} : { remember }),
 				clientFingerprint: fingerprint,
 				...(query.returnPath ? { return: query.returnPath } : {})
 			});
@@ -562,7 +562,7 @@
 							</div>
 						{/snippet}
 					</Field>
-					{#if !compact}
+					{#if !compact && !page.rememberMeOff}
 						<Checkbox
 							inline
 							class="remember-me"

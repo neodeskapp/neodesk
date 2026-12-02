@@ -12,7 +12,9 @@
 // change of one's own address is refused (A272) with the code NeedsMail,
 // so nobody moves their account to an address they haven't shown is
 // theirs. Taking the address away, or only changing its case, needs no
-// confirmation either. An account from a
+// confirmation either. Your account and the operator profile ask the
+// person's password (or a passkey or the app's code) before their own
+// new address (Changer.Reconfirm). An account from a
 // directory or single sign-on gets its address from there and is refused.
 //
 // Every change that takes effect ends the account's other sessions and
@@ -35,6 +37,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/accountmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/securitymail"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/stepup"
 )
 
 // NoticeKey is the server_config key of the switch for the notice to the
@@ -95,6 +98,30 @@ type Changer struct {
 	// proves the address.
 	Invited    func(ctx context.Context, t Target) (bool, error)
 	SendInvite func(r *http.Request, t Target, email string) error
+	// Reconfirm makes a new address of the account's own ask the person
+	// to prove again that it is them, with the "password" or "code" of the
+	// request's body (stepup.Reconfirm): password links go to the address.
+	// Taking the address away, or changing only its case, sends them
+	// nowhere new and asks nothing. A missing or wrong one is a Refusal
+	// with stepup's reason as its code.
+	Reconfirm bool
+}
+
+// reconfirm checks the request's password or code for the account.
+func (c *Changer) reconfirm(r *http.Request, t Target) error {
+	acct, err := c.D.Authn.UserByID(r.Context(), t.ID)
+	if err != nil {
+		return err
+	}
+	if acct == nil {
+		return errors.New("the account to change is gone")
+	}
+	res, err := stepup.ReconfirmRequest(r, c.D.Authn, acct)
+	if err != nil || res.OK {
+		return err
+	}
+	status, key := stepup.RefusalOf(res)
+	return &Refusal{Status: status, Code: res.Reason, Key: key}
 }
 
 // External reports whether the account signs in with a directory or
@@ -135,6 +162,11 @@ func (c *Changer) Request(r *http.Request, t Target, email string, self bool) (O
 	confirmable := email != "" && !strings.EqualFold(email, t.Email)
 	if self && confirmable && !ready {
 		return Outcome{}, &Refusal{Status: http.StatusConflict, Code: NeedsMail, Key: "users.email_change_needs_mail"}
+	}
+	if self && confirmable && c.Reconfirm {
+		if err := c.reconfirm(r, t); err != nil {
+			return Outcome{}, err
+		}
 	}
 	if !confirmable || !ready {
 		how := "without confirmation, the console can't send mail"

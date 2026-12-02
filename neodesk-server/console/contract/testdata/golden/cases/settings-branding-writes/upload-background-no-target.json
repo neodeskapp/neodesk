@@ -4,7 +4,7 @@
   "method": "POST",
   "path": "/api/settings/branding/upload-background",
   "notes": [
-   "multipart form: background (file wall, 70 bytes)"
+   "multipart form: background (file wall, 22 bytes)"
   ]
  },
  "recordings": 2,
