@@ -9154,6 +9154,7 @@
        "optical_note": "CD、DVD 和藍光光碟機。",
        "optical_policy": "光驅策略",
        "optical_title": "光驅控制",
+       "own_rule": "此裝置有自己的此類規則。",
        "page_description": "在每台裝置上允許或封鎖 USB 磁碟機、光碟機、額外螢幕和磁碟存取，並限制其 CPU、記憶體和頻寬。裝置的 NeoDesk 代理程式下次從伺服器取得規則時，裝置就會收到這些規則。",
        "policy_allowed": "允許",
        "policy_any": "不限",
@@ -9225,6 +9226,7 @@
        "usb_title": "USB 端口控制",
        "usb_whitelist": "白名單設備（每行一個）",
        "usb_whitelist_hint": "VID:PID（例如 0781:5583）",
+       "use_default": "使用預設規則",
        "zero_no_limit": "0 表示不限制。"
       },
       "scaling": {
@@ -22499,6 +22501,7 @@
        "optical_note": "CD、DVD 和藍光光碟機。",
        "optical_policy": "光驅策略",
        "optical_title": "光驅控制",
+       "own_rule": "此裝置有自己的此類規則。",
        "page_description": "在每台裝置上允許或封鎖 USB 磁碟機、光碟機、額外螢幕和磁碟存取，並限制其 CPU、記憶體和頻寬。裝置的 NeoDesk 代理程式下次從伺服器取得規則時，裝置就會收到這些規則。",
        "policy_allowed": "允許",
        "policy_any": "不限",
@@ -22570,6 +22573,7 @@
        "usb_title": "USB 端口控制",
        "usb_whitelist": "白名單設備（每行一個）",
        "usb_whitelist_hint": "VID:PID（例如 0781:5583）",
+       "use_default": "使用預設規則",
        "zero_no_limit": "0 表示不限制。"
       },
       "scaling": {
