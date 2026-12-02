@@ -113,8 +113,13 @@
      "code": "de",
      "extra": [],
      "missing": [],
-     "total": 11067,
-     "untranslated": []
+     "total": 11101,
+     "untranslated": [
+      {
+       "en_value": "Pilot",
+       "key": "companion.rollout_pilot"
+      }
+     ]
     }
    }
   }
