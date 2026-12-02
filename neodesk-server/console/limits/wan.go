@@ -113,6 +113,22 @@ var wanAddressBookPatterns = []struct {
 
 const wanAddressBookBodyLimit = 65536
 
+// wanAddressBookPerDevice is the budget of one signed-in app for the
+// address book entry API a minute. The apps send one request per entry
+// and tag they change (adding 50 computers is 50 requests), so these calls
+// count apart from the app's other calls and their 60.
+const wanAddressBookPerDevice = 600
+
+// wanAddressBookEntryAPI reports a path of the address book entry API.
+func wanAddressBookEntryAPI(p string) bool {
+	switch p {
+	case "/api/ab/settings", "/api/ab/shared/profiles", "/api/ab/peers":
+		return true
+	}
+	_, book := wanAddressBookPath(p)
+	return book
+}
+
 // wanAddressBookPath reports a path of wanAddressBookPatterns and the
 // method it takes.
 func wanAddressBookPath(p string) (string, bool) {
@@ -302,9 +318,13 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 		Skip: func(r *http.Request, _ string) bool { return isSignInPoll(r) || device(r) != "" }})
 	ceiling := New(Config{Name: "wanAddressCeiling", WindowMs: minute, Max: wanAddressCeiling, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
+	isAddressBook := func(r *http.Request) bool { return wanAddressBookEntryAPI(httpx.RawPath(r)) }
 	perDevice := New(Config{Name: "wanDeviceLimiter", WindowMs: minute, Max: wanPerDevice, Message: wanMessage{"Too many requests"},
 		Key: func(r *http.Request) string { return device(r) + "|" + key(r) }, Now: opts.Now,
-		Skip: func(r *http.Request, _ string) bool { return device(r) == "" }})
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" || isAddressBook(r) }})
+	addressBook := New(Config{Name: "wanAddressBookLimiter", WindowMs: minute, Max: wanAddressBookPerDevice, Message: wanMessage{"Too many requests"},
+		Key: func(r *http.Request) string { return device(r) + "|" + key(r) }, Now: opts.Now,
+		Skip: func(r *http.Request, _ string) bool { return device(r) == "" || !isAddressBook(r) }})
 	signInPoll := New(Config{Name: "wanSignInPollLimiter", WindowMs: minute, Max: 180, Message: wanMessage{"Too many requests"}, Key: key, Now: opts.Now,
 		Skip: func(r *http.Request, _ string) bool { return !isSignInPoll(r) }})
 	audit := New(Config{Name: "wanAuditLimiter", WindowMs: minute, Max: 20, Message: wanMessage{"Audit rate limit exceeded"}, Now: opts.Now,
@@ -353,7 +373,7 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 			if named := wanDeviceKey(r, p, whole); named != "" {
 				r = r.WithContext(context.WithValue(r.Context(), wanDevice{}, named))
 			}
-			for _, l := range []*Limiter{global, ceiling, perDevice, signInPoll, audit, login} {
+			for _, l := range []*Limiter{global, ceiling, perDevice, addressBook, signInPoll, audit, login} {
 				if !l.allow(w, r, p) {
 					return
 				}
