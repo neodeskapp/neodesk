@@ -93,6 +93,40 @@ func fieldsOf(t *testing.T, body string) map[string]any {
 	return m
 }
 
+// carriesPrice tells whether a payload holds the restricted price of A or
+// B, as a value or by its key. The delivery's and the event's ids are
+// random hex and may hold the digits 4711 or 4712 (as dlv_...-4712 did
+// in CI run 46788215885), so a value counts only as a JSON value.
+func carriesPrice(body string) bool {
+	for _, v := range []string{"4711", "4712"} {
+		for _, quoted := range []string{":" + v, `"` + v + `"`, "[" + v, "," + v} {
+			if strings.Contains(body, quoted) {
+				return true
+			}
+		}
+	}
+	return strings.Contains(body, `"price"`)
+}
+
+// carriesPrice finds the price only where it would be a value, not in a
+// random id.
+func TestCarriesPriceLooksAtValuesOnly(t *testing.T) {
+	ids := `{"version":1,"delivery_id":"dlv_01a23467-75a9-7d72-ba76-42081577457f","event":{"id":"evt_01a23467-75a6-70a5-acbf-6162ce9f4712","type":"device.offline","device":{"id":"A","fields":{"customer":"Acme"}}}}`
+	if carriesPrice(ids) {
+		t.Errorf("an id holding 4712 reads as the price: %s", ids)
+	}
+	for _, body := range []string{
+		`{"device":{"id":"A","fields":{"x":4711}}}`,
+		`{"device":{"id":"A","fields":{"x":"4712"}}}`,
+		`{"device":{"id":"A","fields":{"x":[1,4711]}}}`,
+		`{"device":{"id":"A","fields":{"price":1}}}`,
+	} {
+		if !carriesPrice(body) {
+			t.Errorf("the price in %s is missed", body)
+		}
+	}
+}
+
 // A webhook gets the device's field values; never a restricted one, an
 // organization's only on that organization's devices, and a webhook of an
 // organization never another organization's.
@@ -126,7 +160,7 @@ func TestWebhookPayloadCarriesTheDevicesFields(t *testing.T) {
 			t.Errorf("N carries %s", got["N"])
 		}
 		for id, body := range got {
-			if strings.Contains(body, "4711") || strings.Contains(body, "4712") || strings.Contains(body, `"price"`) {
+			if carriesPrice(body) {
 				t.Errorf("the restricted price of %s left the server: %s", id, body)
 			}
 		}
@@ -170,7 +204,7 @@ func TestSyslogJSONCarriesTheDevicesFields(t *testing.T) {
 		if f := fieldsOf(t, body); !reflect.DeepEqual(f, map[string]any{"customer": "Acme", "warranty_until": "2027-01-31", "site": "AcmeSiteBerlin"}) {
 			t.Errorf("the SIEM gets %v", f)
 		}
-		if strings.Contains(body, "4711") || strings.Contains(body, `"price"`) {
+		if carriesPrice(body) {
 			t.Errorf("the restricted price left the server: %s", body)
 		}
 	})
