@@ -2,7 +2,9 @@ package settings
 
 import (
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/advancedconfig"
@@ -39,7 +41,8 @@ var fileRefusals = []struct {
 func refuseFile(w http.ResponseWriter, r *http.Request, err error) bool {
 	for _, refusal := range fileRefusals {
 		if errors.Is(err, refusal.err) {
-			kit.Fail(w, r, refusal.status, kit.T(r, refusal.key, nil))
+			// the size limit as people read it, for the text that names it
+			kit.Fail(w, r, refusal.status, kit.T(r, refusal.key, kit.Vars("size", humanize.System(time.UTC).Bytes(advancedconfig.MaxBytes))))
 			return true
 		}
 	}

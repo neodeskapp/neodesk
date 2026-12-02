@@ -208,10 +208,10 @@ func (b *localBuilder) ensureBuildCapacity(ctx context.Context, outputDir string
 		}
 	}
 	minimum := minFreeMB(b.get("NEODESK_CLIENT_BUILD_MIN_FREE_MB"))
-	freeMB := free / (1024 * 1024)
-	if freeMB < minimum {
+	// MB as people type them: 1 MB is 1,000,000 bytes
+	if int64(free) < minimum*1_000_000 {
 		system := humanize.System(time.UTC)
-		return codeError("local_builder_disk_space_insufficient:" + system.Bytes(int64(free)) + "<" + system.Bytes(int64(minimum)<<20))
+		return codeError("local_builder_disk_space_insufficient:" + system.Bytes(int64(free)) + "<" + system.Bytes(minimum*1_000_000))
 	}
 	return nil
 }

@@ -294,8 +294,21 @@ func TestUploadLikeNode(t *testing.T) {
 		raw, _ := os.ReadFile(filepath.Join("testdata/lang-upload", f))
 		original[f] = string(raw)
 	}
+	// formats: the limits are 1 MB (1,000,000 bytes) where Node's were
+	// 1 MiB, so the steps at Node's limit are over it now and answer as
+	// the steps one byte over it did (TestUploadLimitsAreDecimal tests the
+	// limits of today)
+	overOf := map[string]string{"file exactly at the limit": "file one byte over the limit", "field value at the limit": "field value too long"}
+	byName := map[string]any{}
+	for _, c := range cases {
+		byName[str(c, "name")] = c
+	}
 	for _, c := range cases {
 		name := str(c, "name")
+		want := c
+		if over, ok := overOf[name]; ok {
+			want = byName[over]
+		}
 		dir := copyDir(t, "testdata/lang-upload")
 		h, rec, _ := handlersFor(t, dir, time.Now())
 		srv := httptest.NewServer(perRequest(h, routes(h)))
@@ -322,10 +335,10 @@ func TestUploadLikeNode(t *testing.T) {
 		got := do(t, srv.URL, "POST", "/api/i18n/upload", headers, reader, length)
 		srv.Close()
 
-		if got.status != int(num(c, "status")) || got.body != str(c, "body") {
-			t.Errorf("%s:\n got  %d %s\n want %v %s", name, got.status, short(got.body), num(c, "status"), short(str(c, "body")))
+		if got.status != int(num(want, "status")) || got.body != str(want, "body") {
+			t.Errorf("%s:\n got  %d %s\n want %v %s", name, got.status, short(got.body), num(want, "status"), short(str(want, "body")))
 		}
-		if g, w := got.header.Get("Content-Type"), str(c, "contentTypeOut"); g != w {
+		if g, w := got.header.Get("Content-Type"), str(want, "contentTypeOut"); g != w {
 			t.Errorf("%s: Content-Type %q, Node %q", name, g, w)
 		}
 		changed := map[string]string{}
@@ -336,7 +349,7 @@ func TestUploadLikeNode(t *testing.T) {
 			}
 		}
 		wantChanged := map[string]string{}
-		if o, ok := at(c, "changed").(*Object); ok {
+		if o, ok := at(want, "changed").(*Object); ok {
 			for _, k := range o.Keys() {
 				wantChanged[k] = str(o, k)
 			}
@@ -345,13 +358,13 @@ func TestUploadLikeNode(t *testing.T) {
 			t.Errorf("%s: files written %v, Node wrote %v", name, decodeAll(changed), decodeAll(wantChanged))
 		}
 		var wantAudit [][2]string
-		for _, a := range list(c, "audit") {
+		for _, a := range list(want, "audit") {
 			wantAudit = append(wantAudit, [2]string{str(a, "action"), str(a, "details")})
 		}
 		if !reflect.DeepEqual(rec.audit, wantAudit) {
 			t.Errorf("%s: audit %v, Node %v", name, rec.audit, wantAudit)
 		}
-		if g, w := stringify(h.Bundle.Available(), ""), str(c, "available"); g != w {
+		if g, w := stringify(h.Bundle.Available(), ""), str(want, "available"); g != w {
 			t.Errorf("%s: available languages after the upload\n got  %s\n want %s", name, g, w)
 		}
 	}
@@ -854,5 +867,23 @@ func TestEnglishCopiesCountAsNotTranslated(t *testing.T) {
 	}
 	if want := `"untranslated":[{"key":"a","en_value":"Wake the computer"}]}`; !strings.HasSuffix(missing.body, want) {
 		t.Errorf("German missing keys %s, want them to end %s", missing.body, want)
+	}
+}
+
+// A language file may take 1 MB, 1,000,000 bytes: one of exactly that
+// size is taken, one byte more is refused.
+func TestUploadLimitsAreDecimal(t *testing.T) {
+	for size, want := range map[int]int{1_000_000: 200, 1_000_001: 413} {
+		head := `{"_meta":{"code":"fr"},"pad":"`
+		file := head + strings.Repeat("x", size-len(head)-2) + `"}`
+		body := "--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"fr.json\"\r\nContent-Type: application/json\r\n\r\n" + file + "\r\n--B--\r\n"
+		dir := copyDir(t, "testdata/lang-upload")
+		h, _, _ := handlersFor(t, dir, time.Now())
+		srv := httptest.NewServer(perRequest(h, routes(h)))
+		got := do(t, srv.URL, "POST", "/api/i18n/upload", map[string]string{"X-User": "7", "Content-Type": "multipart/form-data; boundary=B"}, strings.NewReader(body), int64(len(body)))
+		srv.Close()
+		if got.status != want {
+			t.Errorf("a file of %d bytes: %d %s, want %d", len(file), got.status, short(got.body), want)
+		}
 	}
 }

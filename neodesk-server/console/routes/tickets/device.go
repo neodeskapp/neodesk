@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -146,7 +148,7 @@ func readUploads(w http.ResponseWriter, r *http.Request, screenshot, files jsbin
 			return nil, false
 		}
 		if total += len(data); total > maxAttachmentSize {
-			fail(w, r, http.StatusRequestEntityTooLarge, "Attachments too large. Max 25 MB")
+			fail(w, r, http.StatusRequestEntityTooLarge, "Attachments too large. Max "+humanize.System(time.UTC).Bytes(maxAttachmentSize))
 			return nil, false
 		}
 		out = append(out, upload{name: safeName(jsbind.Trim(name.Str())), mimetype: mimetype.Str(), data: data})

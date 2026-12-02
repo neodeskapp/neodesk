@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	telemetryMaxPayloadBytes = 512 * 1024
+	telemetryMaxPayloadBytes = 512_000
 	telemetryCommandTTL      = 10 * time.Minute
 )
 
@@ -142,7 +142,7 @@ func (s *Server) saveClientTelemetry(deviceID string, raw json.RawMessage) {
 			resultObject.Snapshot != nil {
 			s.saveDeviceSnapshot(deviceID, *resultObject.Snapshot)
 		}
-		resultJSON, err := telemetryJSON(result.Result, 256*1024)
+		resultJSON, err := telemetryJSON(result.Result, 256_000)
 		if err != nil {
 			resultJSON = `{"status":"error","code":"invalid_result"}`
 		}
@@ -363,7 +363,7 @@ func (s *Server) queueTelemetryCommand(w http.ResponseWriter, r *http.Request, c
 	if len(args) == 0 {
 		args = json.RawMessage(`{}`)
 	}
-	argsJSON, err := telemetryJSON(args, 32*1024)
+	argsJSON, err := telemetryJSON(args, 32_000)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid_command_args"})
 		return

@@ -50,7 +50,7 @@ const (
 	// with: 256 KB.
 	MaxChunkSize = 256 * 1024
 	// MaxFileSize is the largest file a transfer may announce: 4 GB.
-	MaxFileSize = 4 * 1024 * 1024 * 1024
+	MaxFileSize = 4_000_000_000
 	// TransferTimeout is how long an active transfer may go without a
 	// chunk before it fails.
 	TransferTimeout = 30 * time.Minute
@@ -290,7 +290,7 @@ var errMimeType = fmt.Errorf("mime_type must be text of at most %d characters", 
 // CreateTransfer starts a transfer and returns its record.
 //
 // Errors: "Invalid file size: <size>" for a size that is no number from 0
-// up, "File too large: <size> bytes (max 4294967296)" for a size above
+// up, "File too large: <size> bytes (max 4000000000)" for a size above
 // MaxFileSize, errMimeType for a type that is no text of at most
 // maxMimeType characters, ErrNotText for a size, a file name, a direction
 // or a device that has no text, the errors of package safepath, and

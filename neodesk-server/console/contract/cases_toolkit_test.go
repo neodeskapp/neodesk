@@ -31,7 +31,7 @@ func init() {
 		return strings.Join(parts, ".")
 	}
 	const header = `{"alg":"HS256","typ":"JWT"}`
-	megabyte := strings.Repeat("x", 1048576)
+	megabyte := strings.Repeat("x", 1_000_000)
 
 	contract.Group("toolkit",
 		// Hash

@@ -18,9 +18,9 @@ import (
 
 // The size limits of uploads. A file may be exactly this long.
 const (
-	LogoMaxBytes       = 2 * 1024 * 1024
-	BackgroundMaxBytes = 8 * 1024 * 1024
-	FontMaxBytes       = 5 * 1024 * 1024
+	LogoMaxBytes       = 2_000_000
+	BackgroundMaxBytes = 8_000_000
+	FontMaxBytes       = 5_000_000
 )
 
 // ErrFileTooLarge is returned for an upload that is longer than its limit.

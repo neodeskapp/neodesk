@@ -30,7 +30,7 @@ func Register(d *kit.Deps) {
 	r := d.Router
 	approve := d.RequirePermission("enrollment.approve")
 	// A new code's JSON is read after the checks, up to 4 KB
-	body := middleware.RouteJSON(middleware.BodyOptions{Limit: 4 << 10, OnError: func(w http.ResponseWriter, r *http.Request, status int, err error) {
+	body := middleware.RouteJSON(middleware.BodyOptions{Limit: 4_000, OnError: func(w http.ResponseWriter, r *http.Request, status int, err error) {
 		d.WebUI.ServerError(w, r, err, status)
 	}})
 	r.Get("/api/panel/pairing/host", h.host, d.RequireAuth, approve)

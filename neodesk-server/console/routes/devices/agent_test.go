@@ -178,9 +178,12 @@ func TestNodeAgentAnswers(t *testing.T) {
 			// that answer is the console's own and is pinned elsewhere, so
 			// only its status counts here.
 			sameBody := normalize(got.Body) == normalize(sinceFO1(step.Answer)) || strings.Contains(step.Answer, `"oracle":"error handler"`)
+			// formats: a file read takes 64 kB by default and 1 MB at most,
+			// decimal, where Node's were 64 KiB and 1 MiB
+			wantCalls, wantAgent := decimalReads(step.Extra.Calls), decimalReads(step.Extra.Agent)
 			same := got.Status == step.Status && sameBody &&
-				strings.Join(calls, "\n") == strings.Join(step.Extra.Calls, "\n") &&
-				normalize(strings.Join(sent, "\n")) == normalize(strings.Join(step.Extra.Agent, "\n"))
+				strings.Join(calls, "\n") == strings.Join(wantCalls, "\n") &&
+				normalize(strings.Join(sent, "\n")) == normalize(strings.Join(wantAgent, "\n"))
 			if same {
 				continue
 			}
@@ -221,4 +224,16 @@ func TestAgentRequestThatWouldEndNode(t *testing.T) {
 	if got := admin.Do(http.MethodGet, "/health", ""); got.Status != http.StatusOK {
 		t.Errorf("the console stopped answering: %d", got.Status)
 	}
+}
+
+// decimalReads are recorded calls with Node's binary read lengths written
+// as the decimal ones of today.
+func decimalReads(recorded []string) []string {
+	r := strings.NewReplacer(`length_bytes\":65536`, `length_bytes\":64000`, `length_bytes":65536`, `length_bytes":64000`,
+		`length_bytes\":1048576`, `length_bytes\":1000000`, `length_bytes":1048576`, `length_bytes":1000000`)
+	out := make([]string, len(recorded))
+	for i, c := range recorded {
+		out[i] = r.Replace(c)
+	}
+	return out
 }

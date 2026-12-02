@@ -53,7 +53,7 @@ import (
 )
 
 // MaxBytes is the largest file the editor reads or writes.
-const MaxBytes = 512 * 1024
+const MaxBytes = 512_000
 
 // The refusals of the editor. Their texts are the messages the old
 // console threw; the settings routes turn them into translated answers.

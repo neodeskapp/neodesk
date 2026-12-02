@@ -55,8 +55,8 @@ func init() {
 		start("start-without-direction", map[string]any{"device_id": "900100001", "filename": "a.txt"}, some...),
 		start("start-unknown-direction", map[string]any{"direction": "sideways", "device_id": "900100001", "filename": "a.txt"}, some...),
 		start("start-direction-as-list", map[string]any{"direction": []any{"upload"}, "device_id": "900100001", "filename": "a.txt"}, admin...),
-		start("start-too-large", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size": 4294967297}, some...),
-		start("start-too-large-as-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size": "4294967297 bytes"}, admin...),
+		start("start-too-large", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size": 4000000001}, some...),
+		start("start-too-large-as-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": "a.iso", "size": "4000000001 bytes"}, admin...),
 		start("start-filename-that-cannot-be-text", map[string]any{"direction": "upload", "device_id": "900100001", "filename": map[string]any{"toString": 1}}, ends...),
 		{
 			Name: "start-list-body", Method: "POST", Path: files + "/transfer",
@@ -143,7 +143,7 @@ func init() {
 		started("start-plain", map[string]any{"direction": "download", "device_id": "900100003", "filename": "plain"}, some...),
 		started("start-odd-values", map[string]any{"direction": "upload", "device_id": 5, "filename": []any{"a", "b c"}, "size": "12abc", "mime_type": map[string]any{"x": 1}}, some...),
 		started("start-size-below-zero", map[string]any{"direction": "upload", "device_id": "900100003", "filename": "/", "size": -5, "mime_type": 0}, admin...),
-		started("start-largest", map[string]any{"direction": "download", "device_id": "900100003", "filename": "big.bin", "size": 4294967296}, admin...),
+		started("start-largest", map[string]any{"direction": "download", "device_id": "900100003", "filename": "big.bin", "size": 4000000000}, admin...),
 		started("start-fraction", map[string]any{"direction": "download", "device_id": "900100003", "filename": "..", "size": 262144.5}, admin...),
 	}
 	for _, pair := range odd {

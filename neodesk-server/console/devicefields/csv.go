@@ -44,7 +44,7 @@ const ClearMarker = "-"
 // Limits of an import. They are in the docs.
 const (
 	// MaxImportBytes is the largest file.
-	MaxImportBytes = 2 << 20
+	MaxImportBytes = 2_000_000
 	// MaxImportRows is the most devices one file names.
 	MaxImportRows = 10000
 )

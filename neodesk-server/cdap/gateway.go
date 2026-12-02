@@ -311,7 +311,7 @@ func (g *Gateway) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	// continuous desktop frames (a 1280x720 q70 JPEG base64-encoded is
 	// ~150 KB). Allow up to 8 MB per CDAP message to support screen capture
 	// and bulk file payloads.
-	conn.SetReadLimit(8 * 1024 * 1024)
+	conn.SetReadLimit(8_000_000)
 
 	g.totalConns.Add(1)
 	g.activeConns.Add(1)

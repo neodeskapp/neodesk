@@ -3,7 +3,9 @@ package tickets
 import (
 	"context"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"strconv"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
@@ -152,7 +154,7 @@ func (m *Mail) Attach(ctx context.Context, ticket, comment int64, by string, f m
 		return errTicketGone
 	}
 	if len(f.Data) == 0 || len(f.Data) > maxAttachmentSize {
-		return errors.New("the file is empty or larger than 25 MB")
+		return errors.New("the file is empty or larger than " + humanize.System(time.UTC).Bytes(mailintake.MaxFileSize))
 	}
 	commentID := jsbind.Undefined
 	if comment > 0 {

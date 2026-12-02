@@ -183,13 +183,13 @@ type Disk struct {
 }
 
 // disk checks the free space at path against max(64 MiB,
-// UPDATE_MIN_FREE_MB or 512 MiB).
+// UPDATE_MIN_FREE_MB or 512 MB, decimal: 1 MB is 1,000,000 bytes).
 func (s *Service) disk(path string) Disk {
 	mb := 512
 	if n, ok := parseLeadingInt(s.getenv("UPDATE_MIN_FREE_MB")); ok && n != 0 {
 		mb = n
 	}
-	minimum := max(int64(64)<<20, int64(mb)<<20)
+	minimum := max(int64(64_000_000), int64(mb)*1_000_000)
 	d := Disk{MinimumFreeBytes: minimum, Path: path}
 	free, err := s.opts.FreeSpace(path)
 	if err != nil {

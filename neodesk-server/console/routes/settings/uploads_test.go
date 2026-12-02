@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf16"
@@ -439,7 +440,7 @@ func TestUploadsLikeNode(t *testing.T) {
 				} else {
 					size, _ := branding.Field(described, "size").(float64)
 					fill, _ := branding.Field(described, "fill").(float64)
-					content = bytes.Repeat([]byte{byte(fill)}, int(size))
+					content = bytes.Repeat([]byte{byte(fill)}, atDecimalLimit(get("kind"), int(size)))
 				}
 				route, field := map[string][2]string{
 					"logo":       {"/api/settings/branding/upload-logo", "logo"},
@@ -563,7 +564,7 @@ func TestUploadsLikeNode(t *testing.T) {
 			}
 			if wantBody != "" {
 				// the settings newer than the recording are left out (recordedOnly)
-				if got := maskUploadNames(reRevisionField.ReplaceAllLiteralString(recordedOnly(body), `"revision":"<REV>"`)); got != wantBody {
+				if got := maskUploadNames(reRevisionField.ReplaceAllLiteralString(recordedOnly(body), `"revision":"<REV>"`)); got != decimalListing(wantBody) {
 					t.Errorf("%s: body\n got  %s\n want %s", what, clipText(got), clipText(wantBody))
 				}
 			}
@@ -575,7 +576,7 @@ func TestUploadsLikeNode(t *testing.T) {
 			if strings.Join(audit, ",") != strings.Join(wantAudit, ",") {
 				t.Errorf("%s: audit %v, want %v", what, audit, wantAudit)
 			}
-			if got, want := strings.Join(treeWith(t, uploads, standIns), "\n"), strings.Join(without(lines(branding.Field(entry, "uploads")), phantoms), "\n"); got != want {
+			if got, want := strings.Join(treeWith(t, uploads, standIns), "\n"), decimalListing(strings.Join(without(lines(branding.Field(entry, "uploads")), phantoms), "\n")); got != want {
 				t.Errorf("%s: uploads folder\n got  %s\n want %s", what, clipText(got), clipText(want))
 			}
 			if got, want := maskUploadNames(w.Server.Deps().Branding.GetBranding().Text("logoUrl")), branding.Field(entry, "logoUrl"); got != want {
@@ -1024,3 +1025,31 @@ func withoutNewer(value any) any {
 	}
 	return value
 }
+
+// atDecimalLimit moves a recorded upload size next to Node's binary limit
+// (2 MiB for a logo, 8 MiB for a background, 5 MiB for a font) to the
+// same distance from the decimal limit of today (2 MB, 8 MB, 5 MB), so
+// the steps at the limit and one byte over it keep testing the limit.
+func atDecimalLimit(kind string, size int) int {
+	limits := map[string][2]int{"logo": {2 << 20, branding.LogoMaxBytes}, "background": {8 << 20, branding.BackgroundMaxBytes}, "font": {5 << 20, branding.FontMaxBytes}}
+	if l, ok := limits[kind]; ok && size >= l[0]-16 && size <= l[0]+16 {
+		return size - l[0] + l[1]
+	}
+	return size
+}
+
+// decimalListing is a recorded listing of the uploads folder with a file
+// of the letter a at Node's binary limit (the steps at the limit) written
+// as the file the decimal limit makes: its size and its SHA-256.
+func decimalListing(listing string) string { return decimalSizes().Replace(listing) }
+
+var decimalSizes = sync.OnceValue(func() *strings.Replacer {
+	var pairs []string
+	for _, l := range [][2]int{{2 << 20, branding.LogoMaxBytes}, {8 << 20, branding.BackgroundMaxBytes}, {5 << 20, branding.FontMaxBytes}} {
+		for _, d := range []int{0, 1, -1} {
+			oldSum, nowSum := sha256.Sum256(bytes.Repeat([]byte("a"), l[0]+d)), sha256.Sum256(bytes.Repeat([]byte("a"), l[1]+d))
+			pairs = append(pairs, hex.EncodeToString(oldSum[:]), hex.EncodeToString(nowSum[:]), strconv.Itoa(l[0]+d), strconv.Itoa(l[1]+d))
+		}
+	}
+	return strings.NewReplacer(pairs...)
+})

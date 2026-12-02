@@ -3,6 +3,7 @@ package servermgmt
 import (
 	"bytes"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"math"
 	"os"
@@ -17,9 +18,9 @@ import (
 // The file browser's limits.
 const (
 	// FileMaxBytes is the largest file the browser opens: 8 MiB.
-	FileMaxBytes = 8 * 1024 * 1024
+	FileMaxBytes = 8_000_000
 	// ReadPreviewBytes is how much of a file a read returns: 256 KiB.
-	ReadPreviewBytes = 256 * 1024
+	ReadPreviewBytes = 256_000
 )
 
 // The refusals of the file browser besides those of the folder check
@@ -27,7 +28,7 @@ const (
 var (
 	ErrNotDirectory   = errors.New("Not a directory")
 	ErrNotRegularFile = errors.New("Not a regular file")
-	ErrFileTooLarge   = errors.New("File too large for inline edit (>8 MB)")
+	ErrFileTooLarge   = errors.New("File too large for inline edit (>" + humanize.System(time.UTC).Bytes(FileMaxBytes) + ")")
 )
 
 // within checks a path the browser got against folders, the way

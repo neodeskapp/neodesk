@@ -28,7 +28,7 @@ const (
 	// preview routes: 16 MB, a logo of 10 MB as base64 in the branding.
 	GeneratorBodyLimit = 16 << 20
 	// PairingBodyLimit is the limit of POST /api/panel/pairing/codes.
-	PairingBodyLimit = 4 << 10
+	PairingBodyLimit = 4_000
 	// UIShellBodyLimit is the limit of POST /api/ui-shell.
 	UIShellBodyLimit = 2 << 10
 )

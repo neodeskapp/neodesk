@@ -11,7 +11,7 @@ import (
 func TestImportLimitIsADecimalSize(t *testing.T) {
 	_, err := ReadCSV(make([]byte, MaxImportBytes+1))
 	var r *Refusal
-	if !errors.As(err, &r) || !strings.Contains(r.English, "larger than 2.1 MB") {
+	if !errors.As(err, &r) || !strings.Contains(r.English, "larger than 2 MB") {
 		t.Errorf("refusal %#v", err)
 	}
 }

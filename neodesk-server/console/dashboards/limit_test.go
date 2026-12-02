@@ -9,7 +9,7 @@ import (
 // read, in decimal units.
 func TestTooLargeNamesTheLimit(t *testing.T) {
 	err := tooLarge(make([]byte, MaxBodyBytes+1))
-	if err == nil || !strings.Contains(err.Error(), "The layout is larger than 262 kB.") {
+	if err == nil || !strings.Contains(err.Error(), "The layout is larger than 256 kB.") {
 		t.Errorf("error %v", err)
 	}
 }

@@ -28,6 +28,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strings"
 	"sync"
@@ -37,7 +38,7 @@ import (
 )
 
 // MaxPiece is the largest piece an upload sends at once.
-const MaxPiece = 16 << 20
+const MaxPiece = 16_000_000
 
 // maxStoredPiece is the largest object a piece becomes on the storage.
 const maxStoredPiece = MaxPiece + 1024
@@ -151,7 +152,7 @@ var (
 	ErrPieceOrder = &Refusal{"recording_piece_order", http.StatusConflict,
 		"This piece doesn't follow the last piece the server has. Send the pieces from the size the server answers."}
 	ErrPieceSize = &Refusal{"recording_piece_too_large", http.StatusRequestEntityTooLarge,
-		"A piece can have at most 16 MB."}
+		"A piece can have at most " + humanize.System(time.UTC).Bytes(MaxPiece) + "."}
 	ErrNotYours = &Refusal{"recording_not_yours", http.StatusForbidden,
 		"Only the session that started this recording can add to it."}
 	ErrHeld = &Refusal{"recording_held", http.StatusConflict,

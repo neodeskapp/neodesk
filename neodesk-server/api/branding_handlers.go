@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"log"
 	"net/http"
 	"net/mail"
@@ -31,7 +32,7 @@ const (
 	brandingSchemaVersion = 1
 	brandingMaxFieldLen   = 256
 	brandingMaxWebsiteLen = 512
-	brandingMaxLogoBytes  = 512 * 1024
+	brandingMaxLogoBytes  = 512_000
 	// brandingMaxIconBytes is the largest icon, decoded. It is the logo's.
 	brandingMaxIconBytes = brandingMaxLogoBytes
 	// brandingMaxSaveBytes is the largest body of POST /api/branding: a
@@ -320,7 +321,7 @@ func validateBrandingLogo(logo *BrandingLogo) error {
 			}
 		}
 		if len(raw) == 0 || len(raw) > brandingMaxLogoBytes {
-			return fmt.Errorf("logo must be between 1 byte and 512 KiB")
+			return fmt.Errorf("logo must be between 1 byte and %s", humanize.System(time.UTC).Bytes(brandingMaxLogoBytes))
 		}
 		logo.URL = "" // prefer embedded payload when both present
 	}
@@ -365,7 +366,7 @@ func validateBrandingIcon(icon *BrandingIcon) error {
 		}
 	}
 	if len(raw) > brandingMaxIconBytes {
-		return fmt.Errorf("icon must be at most 512 KiB")
+		return fmt.Errorf("icon must be at most %s", humanize.System(time.UTC).Bytes(brandingMaxIconBytes))
 	}
 	if !bytes.HasPrefix(raw, pngSignature) {
 		return fmt.Errorf("icon must be a PNG file")

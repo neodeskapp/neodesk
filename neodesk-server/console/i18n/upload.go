@@ -21,8 +21,8 @@ const (
 	uploadFileField = "file"
 	uploadFileType  = "application/json"
 	// One byte more than allowed is read, so that the limit itself passes.
-	uploadFileLimit  = 1024*1024 + 1
-	uploadFieldLimit = 1024*1024 + 1
+	uploadFileLimit  = 1_000_000 + 1
+	uploadFieldLimit = 1_000_000 + 1
 	// The form has one file and a code field; the parser stops at the
 	// first part or text field over these.
 	uploadMaxParts  = 12

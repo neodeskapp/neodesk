@@ -3,9 +3,11 @@ package cdapstudio
 import (
 	"encoding/hex"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf16"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/access"
@@ -20,7 +22,7 @@ import (
 // limit of a request body. A flow sent as text cannot be longer; one sent
 // as a JSON value can, when its numbers grow as they are written out
 // again (1e20 is stored as 21 digits).
-const maxFlowBytes = middleware.DefaultBodyLimit
+const maxFlowBytes = 2_000_000
 
 // maxExportFlowBytes is the most bytes a flow may take in its export,
 // where it is written with two spaces per level: deep nesting makes that
@@ -35,10 +37,12 @@ func exportTooLarge(flow any) bool {
 }
 
 const (
-	notFound     = "Flow not found"
-	invalidJSON  = "Invalid flow JSON"
-	flowTooLarge = "Flow data too large (max 2MB)"
+	notFound    = "Flow not found"
+	invalidJSON = "Invalid flow JSON"
 )
+
+// flowTooLarge refuses a flow over maxFlowBytes.
+var flowTooLarge = "Flow data too large (max " + humanize.System(time.UTC).Bytes(maxFlowBytes) + ")"
 
 type flowList struct {
 	Success bool         `json:"success"`

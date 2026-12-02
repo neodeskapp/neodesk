@@ -355,7 +355,7 @@ func TestUploadSizeLimit(t *testing.T) {
 	w := newWorld(t)
 	atLimit := make([]byte, maxFileSize)
 	rec := w.upload("admin", part{"file", "big.bin", atLimit})
-	expect(t, "50 MB", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.bin","size_bytes":52428800,"url":"/api/chat/files/`+firstID+`"}`)
+	expect(t, "50 MB", rec, 200, `{"success":true,"file_id":"`+firstID+`","filename":"`+firstID+`.bin","size_bytes":50000000,"url":"/api/chat/files/`+firstID+`"}`)
 	if err := os.Remove(filepath.Join(w.dir, firstID+".bin")); err != nil {
 		t.Fatal(err)
 	}

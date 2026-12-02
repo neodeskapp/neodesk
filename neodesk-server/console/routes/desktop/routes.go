@@ -29,7 +29,7 @@ import (
 
 const (
 	// maxLayoutSize is the most a layout may measure as JSON text.
-	maxLayoutSize = 512 * 1024
+	maxLayoutSize = 512_000
 	maxWidgets    = 100
 )
 

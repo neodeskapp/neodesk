@@ -180,7 +180,7 @@ type DeviceConn struct {
 }
 
 // maxWidgetValueBytes is the most a widget value may take written as JSON.
-const maxWidgetValueBytes = 64 << 10
+const maxWidgetValueBytes = 64_000
 
 // keepWidgetValue stores a widget's value when the manifest has the widget
 // and the value is not over maxWidgetValueBytes, and reports whether it

@@ -101,11 +101,17 @@ func TestOracleImage(t *testing.T) {
 			// A picture padded with zero bytes to a size around the limit
 			body := append(append([]byte{}, onePixelPNG...), make([]byte, rec.PNGPaddedTo-len(onePixelPNG))...)
 			img, err := ParseDataURL("data:image/png;base64,"+base64.StdEncoding.EncodeToString(body), 0)
-			if codeOf(err) != deref(rec.Code) {
-				t.Errorf("a PNG of %d bytes: code %q, Node %q", rec.PNGPaddedTo, codeOf(err), deref(rec.Code))
+			code, length := deref(rec.Code), rec.Length
+			if rec.PNGPaddedTo > MaxAvatarBytes && code == "" {
+				// the limit is decimal, 512,000 bytes, where Node's was
+				// 524,288: a picture between the two is refused
+				code, length = "too_large", new(int)
 			}
-			if rec.Length != nil && len(img.Data) != *rec.Length {
-				t.Errorf("a PNG of %d bytes: %d bytes kept, Node %d", rec.PNGPaddedTo, len(img.Data), *rec.Length)
+			if codeOf(err) != code {
+				t.Errorf("a PNG of %d bytes: code %q, want %q (Node %q)", rec.PNGPaddedTo, codeOf(err), code, deref(rec.Code))
+			}
+			if length != nil && len(img.Data) != *length {
+				t.Errorf("a PNG of %d bytes: %d bytes kept, want %d", rec.PNGPaddedTo, len(img.Data), *length)
 			}
 			continue
 		}
@@ -305,6 +311,8 @@ func TestOracleFetch(t *testing.T) {
 }
 
 // The limits are the Node console's.
+// The time and redirect limits are Node's; the size is decimal, 512,000
+// bytes where Node's was 512 KiB.
 func TestLimitsAreTheOldOnes(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("testdata", "counts.json"))
 	if err != nil {
@@ -321,7 +329,7 @@ func TestLimitsAreTheOldOnes(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := counts.Constants
-	if c.MaxAvatarBytes != MaxAvatarBytes || c.FetchTimeoutMs != FetchTimeout.Milliseconds() || c.MaxRedirects != MaxRedirects {
+	if c.MaxAvatarBytes != 512<<10 || MaxAvatarBytes != 512_000 || c.FetchTimeoutMs != FetchTimeout.Milliseconds() || c.MaxRedirects != MaxRedirects {
 		t.Fatalf("Node: %+v; here %d bytes, %v, %d redirects", c, MaxAvatarBytes, FetchTimeout, MaxRedirects)
 	}
 }

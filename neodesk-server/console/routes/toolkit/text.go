@@ -7,6 +7,7 @@ import (
 	"crypto/sha512"
 	"encoding/base64"
 	"encoding/hex"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"hash"
 	"io"
 	"math"
@@ -19,7 +20,7 @@ import (
 )
 
 // maxText is the longest text a text tool takes, in UTF-16 units.
-const maxText = 1048576
+const maxText = 1_000_000
 
 // text reads body.text for a text tool and answers 400 when it is no
 // text or too long.
@@ -30,7 +31,7 @@ func (h *handlers) text(w http.ResponseWriter, r *http.Request) (string, bool) {
 		return "", false
 	}
 	if utf16Len(text) > maxText {
-		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.input_too_large_max_1_mb", nil))
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.input_too_large", kit.Vars("size", humanize.System(time.UTC).Bytes(maxText))))
 		return "", false
 	}
 	return text, true

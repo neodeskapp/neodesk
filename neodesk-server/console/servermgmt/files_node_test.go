@@ -56,7 +56,7 @@ func buildTree(t *testing.T, base string, tree [][]any) {
 				data, err = hex.DecodeString(extra["hex"].(string))
 			default:
 				rep := extra["repeat"].([]any)
-				data = []byte(strings.Repeat(rep[0].(string), int(rep[1].(float64))))
+				data = []byte(strings.Repeat(rep[0].(string), int(decimalSize(int64(rep[1].(float64))))))
 				if tail, ok := extra["tail"].(string); ok {
 					more, _ := hex.DecodeString(tail)
 					data = append(data, more...)
@@ -72,7 +72,7 @@ func buildTree(t *testing.T, base string, tree [][]any) {
 			err = os.Symlink(entry[2].(string), full)
 		case "sparse":
 			if err = os.WriteFile(full, nil, 0o666); err == nil {
-				err = os.Truncate(full, int64(entry[2].(float64)))
+				err = os.Truncate(full, decimalSize(int64(entry[2].(float64))))
 			}
 		case "fifo":
 			err = syscall.Mkfifo(full, 0o666)
@@ -295,7 +295,7 @@ func TestNodeFileVectors(t *testing.T) {
 			real := func(a any) string {
 				if m, ok := a.(map[string]any); ok {
 					rep := m["repeat"].([]any)
-					return strings.Repeat(rep[0].(string), int(rep[1].(float64)))
+					return strings.Repeat(rep[0].(string), int(decimalSize(int64(rep[1].(float64)))))
 				}
 				return strings.ReplaceAll(a.(string), "{B}", base)
 			}
@@ -377,4 +377,17 @@ func TestNodeFileVectors(t *testing.T) {
 	if steps < 140 {
 		t.Errorf("only %d steps replayed", steps)
 	}
+}
+
+// decimalSize moves a recorded file size next to one of Node's binary
+// limits (8 MiB to edit a file, 256 KiB of a preview) to the same
+// distance from the decimal limit of today (FileMaxBytes, 8 MB;
+// ReadPreviewBytes, 256 kB), so the steps at a limit keep testing it.
+func decimalSize(n int64) int64 {
+	for _, l := range [][2]int64{{8 << 20, FileMaxBytes}, {256 << 10, ReadPreviewBytes}} {
+		if n >= l[0]-16 && n <= l[0]+16 {
+			return n - l[0] + l[1]
+		}
+	}
+	return n
 }

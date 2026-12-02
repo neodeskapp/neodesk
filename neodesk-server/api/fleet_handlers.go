@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -17,6 +18,10 @@ import (
 
 // fleetRoutes are the fleet routes the console's Fleet page calls
 // (console/routes/fleet), and the two the console's agent routes pass on.
+
+// maxScriptBytes is the longest script a fleet task takes: 32 kB.
+const maxScriptBytes = 32_000
+
 func (s *Server) fleetRoutes(mux *http.ServeMux) {
 	// Resources of an organization
 	mux.HandleFunc("GET /api/fleet/resources/{orgId}", s.requirePermission(auth.PermOrgManageDevices, s.requireOrgMembership("orgId", s.handleListFleetResources)))
@@ -448,8 +453,8 @@ func (s *Server) fleetTaskFrom(w http.ResponseWriter, r *http.Request, body flee
 		problem = "Retries are 0 to 3"
 	case !okT || timeout < 10 || timeout > 3600:
 		problem = "The time limit is 10 to 3600 seconds"
-	case len(task.Script) > 32*1024:
-		problem = "The script is longer than 32 KiB"
+	case len(task.Script) > maxScriptBytes:
+		problem = "The script is longer than " + humanize.System(time.UTC).Bytes(maxScriptBytes)
 	case task.ScheduleType != "immediate" && task.ScheduleType != "once" && task.ScheduleType != "cron":
 		problem = "The schedule is immediate, once or cron"
 	case task.ScheduleType != "immediate" && task.ScheduleValue == "":
