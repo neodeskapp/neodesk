@@ -283,7 +283,7 @@ for (const role of ROLES) {
 				organizations: unknown[];
 			};
 			if (!listed.organizations.length) {
-				await expect(page.getByText('Not a member of any organization.')).toBeVisible();
+				await expect(page.locator('#main-content').getByText('Not a member of any organization.')).toBeVisible();
 				await expectNoAxeViolations(page);
 				return;
 			}

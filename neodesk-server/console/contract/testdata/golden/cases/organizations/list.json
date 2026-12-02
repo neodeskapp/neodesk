@@ -77,8 +77,7 @@
   },
   {
    "roles": [
-    "operator",
-    "server_admin"
+    "operator"
    ],
    "status": 200,
    "headers": {
@@ -114,6 +113,7 @@
   {
    "roles": [
     "global_admin",
+    "server_admin",
     "super_admin",
     "admin"
    ],
