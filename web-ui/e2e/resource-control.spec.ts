@@ -48,7 +48,9 @@ test('a saved USB rule is there when the device is opened again', async ({ page 
 	await save(before);
 });
 
-test('the default rules are saved and a device without its own rule follows them (#482)', async ({ page }) => {
+test('the default rules are saved and a device without its own rule follows them (#482)', async ({
+	page
+}) => {
 	await page.goto(`${UI}/resource-control`);
 	const rows = page.locator('tbody tr[data-key]');
 	await waitData(rows.first()).toBeVisible();
