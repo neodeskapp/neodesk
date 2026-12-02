@@ -59,6 +59,7 @@ vi.mock('#lib/api/settings-system.ts', async (orig) => ({
 
 import * as api from '../../../src/lib/api/settings-system.ts';
 import BackupTab from '../../../src/lib/settings/tabs/BackupTab.svelte';
+import { formatDate } from '../../../src/lib/i18n/format.ts';
 import { session } from '../../../src/lib/state/session.svelte.ts';
 
 const requests: string[] = [];
@@ -262,5 +263,40 @@ describe('Backups page', () => {
 			'btn-danger'
 		);
 		expect(steps[2]).toHaveAttribute('aria-current', 'step');
+	});
+
+	test("says when the next backup runs in the server's time zone, with its name", async () => {
+		// 13:00 UTC is 02:00 the next day in Auckland, whatever the browser's zone
+		const at = '2099-03-14T13:00:00.000Z';
+		session.serverTimeZone = 'Pacific/Auckland';
+		vi.mocked(api.getBackupSchedule).mockResolvedValueOnce({
+			schedule: {
+				enabled: true,
+				intervalHours: 24,
+				retentionCount: 7,
+				destinationType: 'local',
+				destinationPath: '',
+				timeOfDay: '02:00'
+			},
+			status: null,
+			next: { at, timeZone: 'Pacific/Auckland' }
+		} as Awaited<ReturnType<typeof api.getBackupSchedule>>);
+		render(BackupTab);
+		await ready();
+		const when = formatDate(at, {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit',
+			timeZone: 'Pacific/Auckland'
+		});
+		expect(when).toMatch(/\b02:00\b/);
+		await vi.waitFor(() =>
+			expect(document.body.textContent?.match(/The next backup runs on this schedule: [^.]*\./)?.[0]).toBe(
+				`The next backup runs on this schedule: ${when} Pacific/Auckland.`
+			)
+		);
+		session.serverTimeZone = 'UTC';
 	});
 });

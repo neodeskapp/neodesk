@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/auth"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
@@ -19,6 +20,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // fixtures is the copy of the old console's branding files the branding
@@ -223,7 +225,7 @@ func TestBootstrap(t *testing.T) {
 			t.Fatalf("viewer: %d, Cache-Control %q: %s", res.Status, res.Header.Get("Cache-Control"), res.Body)
 		}
 		keys := keyOrder(t, res.Body)
-		if keys != "success,user,permissions,access,isSuperAdmin,emergencyMode,nav,lang,branding,palettes,sessionPolicy,csrfToken,appVersion" {
+		if keys != "success,user,permissions,access,isSuperAdmin,emergencyMode,nav,lang,branding,palettes,sessionPolicy,csrfToken,appVersion,server_time_zone" {
 			t.Errorf("keys = %s", keys)
 		}
 		got := decode(t, res.Body)
@@ -243,6 +245,18 @@ func TestBootstrap(t *testing.T) {
 		}
 		if got["appVersion"] != "9.8.7" || got["emergencyMode"] != false || got["isSuperAdmin"] != false {
 			t.Errorf("appVersion %v, emergencyMode %v, isSuperAdmin %v", got["appVersion"], got["emergencyMode"], got["isSuperAdmin"])
+		}
+		// The server's time zone, which the pages name next to times the
+		// server schedules
+		if got["server_time_zone"] != "UTC" {
+			t.Errorf("server_time_zone = %v", got["server_time_zone"])
+		}
+		auckland, _ := time.LoadLocation("Pacific/Auckland")
+		restore := serverzone.Swap(auckland)
+		body := viewer.Do("GET", "/api/console/bootstrap", "").Body
+		restore()
+		if !strings.Contains(body, `"server_time_zone":"Pacific/Auckland"`) {
+			t.Errorf("no server_time_zone Pacific/Auckland in %.300s", body)
 		}
 		if token, _ := got["csrfToken"].(string); len(token) < 32 {
 			t.Errorf("csrfToken = %q", token)

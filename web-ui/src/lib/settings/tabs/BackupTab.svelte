@@ -218,7 +218,8 @@
 		{ value: 'local' as const, label: destinationLabel('local') },
 		{ value: 'path' as const, label: destinationLabel('path') }
 	]);
-	const zone = $derived(timeZone || tf('backups_page.server_zone', "the server's time zone"));
+	// The server's time zone: the backup schedule's answer, else the console's
+	const zone = $derived(timeZone || session.serverTimeZone);
 
 	const keepSourceLine = $derived.by((): ValueSource | null => {
 		if (draft.isChanged('updateKeep')) return null;
@@ -239,13 +240,15 @@
 	const next = $derived(nextBackup(savedSchedule, scheduleStatus, Date.now(), serverNext));
 	const nextWords = $derived(
 		next.kind === 'at'
-			? formatDate(next.at, {
+			? // In the server's zone, with its name: "Sun 15 Mar, 02:00 Pacific/Auckland"
+				`${formatDate(next.at, {
 					weekday: 'short',
 					day: 'numeric',
 					month: 'short',
 					hour: '2-digit',
-					minute: '2-digit'
-				})
+					minute: '2-digit',
+					timeZone: zone
+				})} ${zone}`
 			: next.kind === 'soon'
 				? t('settings.side.backup_soon')
 				: ''

@@ -38,7 +38,8 @@ const boot = {
 	palettes: { light: null, dark: null },
 	sessionPolicy: null,
 	csrfToken: 'token',
-	appVersion: '3.0.0'
+	appVersion: '3.0.0',
+	server_time_zone: 'UTC'
 };
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
