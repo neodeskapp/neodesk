@@ -926,7 +926,8 @@
     "device_password_org_title": "Enhedsadgangskoder",
     "device_password_org_desc": "Hvordan serveren vedligeholder de faste adgangskoder for organisationens computere. En mappes eller computers egen politik går forud.",
     "strategy_perm_privacy_mode": "Privatlivstilstand (gør den lokale skærm sort)",
-    "os_details": "Fulde OS-detaljer"
+    "os_details": "Fulde OS-detaljer",
+    "group_name_used_by_folder": "En mappe har allerede dette navn. Mapper og grupper med samme navn er svære at skelne fra hinanden."
   },
   "keys": {
     "title": "Servernøgler",
@@ -3934,7 +3935,8 @@
     "all_devices": "Alle enheder",
     "drag_hint": "Træk enheder til mapper for at organisere dem",
     "move_to": "Flyt til",
-    "toggle_sidebar": "Skift sidebjælke"
+    "toggle_sidebar": "Skift sidebjælke",
+    "name_used_by_group": "En enhedsgruppe har allerede dette navn. Mapper og grupper med samme navn er svære at skelne fra hinanden."
   },
   "errors": {
     "forbidden_title": "Du har ikke adgang til denne side",

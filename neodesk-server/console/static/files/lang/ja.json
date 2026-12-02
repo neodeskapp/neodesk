@@ -920,7 +920,8 @@
     "device_password_org_title": "デバイスのパスワード",
     "device_password_org_desc": "この組織のコンピューターの固定パスワードをサーバーがどう維持するか。フォルダーやコンピューター自身のポリシーが優先されます。",
     "strategy_perm_privacy_mode": "プライバシーモード (ローカルの画面を暗くする)",
-    "os_details": "OS の詳細をすべて表示"
+    "os_details": "OS の詳細をすべて表示",
+    "group_name_used_by_folder": "この名前のフォルダーがすでにあります。同じ名前のフォルダーとグループは区別しにくくなります。"
   },
   "keys": {
     "title": "サーバーキー",
@@ -3928,7 +3929,8 @@
     "all_devices": "すべてのデバイス",
     "drag_hint": "デバイスをフォルダにドラッグして整理します",
     "move_to": "に移動します",
-    "toggle_sidebar": "サイドバーの切り替え"
+    "toggle_sidebar": "サイドバーの切り替え",
+    "name_used_by_group": "この名前のデバイスグループがすでにあります。同じ名前のフォルダーとグループは区別しにくくなります。"
   },
   "errors": {
     "forbidden_title": "このページへのアクセス権がありません",

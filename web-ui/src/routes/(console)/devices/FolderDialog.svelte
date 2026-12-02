@@ -2,11 +2,13 @@
   New or edit a folder: name, colour, and who may see it (usernames and
   user groups; empty means everyone with device permissions), and on a
   server with sites the site its devices are pinned to. A short form, so a
-  centred dialog.
+  centred dialog. A name a device group has already gets a warning under
+  the field; saving it is still allowed.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createFolder, updateFolder, type Folder } from '#lib/api/devices.ts';
+	import { nameTaken } from '#lib/devices/model.ts';
 	import { listSites, setFolderSite, type Site } from '#lib/api/sites.ts';
 	import { listUserGroups, type UserGroup } from '#lib/api/users.ts';
 	import { t } from '#lib/i18n/i18n.svelte.ts';
@@ -18,12 +20,23 @@
 	import Field from '#lib/ui/Field.svelte';
 	import FormStatus from '#lib/ui/FormStatus.svelte';
 	import Input from '#lib/ui/Input.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import { createForm } from '#lib/ui/form.svelte.ts';
 	import { toast } from '#lib/ui/toasts.svelte.ts';
 
-	let { folder, onclose, onsaved }: { folder: Folder | null; onclose: () => void; onsaved: () => void } =
-		$props();
+	let {
+		folder,
+		groupNames = [],
+		onclose,
+		onsaved
+	}: {
+		folder: Folder | null;
+		/** The device groups' names, for the warning about a name both use */
+		groupNames?: readonly string[];
+		onclose: () => void;
+		onsaved: () => void;
+	} = $props();
 
 	const uid = $props.id();
 	/** The colours the old console offered */
@@ -101,6 +114,8 @@
 		}
 	});
 
+	const nameClash = $derived(nameTaken(form.values.name, groupNames));
+
 	function toggleGroup(guid: string, on: boolean) {
 		const v = form.values;
 		v.allowedGroups = on
@@ -116,6 +131,9 @@
 				<Input {...f} maxlength={50} required bind:value={form.values.name} />
 			{/snippet}
 		</Field>
+		{#if nameClash}
+			<Notice tone="warning" class="name-clash" role="status" message={t('folders.name_used_by_group')} />
+		{/if}
 		<div class="block">
 			<span class="label" id="{uid}-color">{t('folders.color')}</span>
 			<div class="swatches" role="radiogroup" aria-labelledby="{uid}-color">
@@ -179,6 +197,10 @@
 </Dialog>
 
 <style>
+	/* The warning belongs to the name field above it */
+	form :global(.name-clash) {
+		margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+	}
 	.block {
 		display: flex;
 		flex-direction: column;

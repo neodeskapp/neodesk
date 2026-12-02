@@ -305,3 +305,15 @@ export function tagSummary(
 	const [first, ...more] = list;
 	return first === undefined ? null : { first, more };
 }
+
+/* ── Folders and device groups ── */
+
+/**
+ * The name is one that `names` has already, ignoring case and the spaces
+ * around it: a folder named like a device group (or the other way round)
+ * is hard to tell apart where both are named, so their forms warn.
+ */
+export function nameTaken(name: string, names: readonly string[]): boolean {
+	const key = name.trim().toLocaleLowerCase();
+	return key !== '' && names.some((n) => n.trim().toLocaleLowerCase() === key);
+}
