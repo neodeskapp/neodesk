@@ -30,6 +30,9 @@ type loginPageAnswer struct {
 	Branding    *branding.Object `json:"branding"`
 	Languages   []*i18n.Object   `json:"languages"`
 	Attestation *branding.Object `json:"attestation"`
+	// RememberOff hides "Remember me" when SESSION_REMEMBER_MAX_AGE=0
+	// turned it off; left out while it is on.
+	RememberOff bool `json:"rememberMeOff,omitempty"`
 }
 
 // loginPage answers GET /api/auth/login-page: what the sign-in page shows
@@ -57,6 +60,7 @@ func (h *handlers) loginPage(w http.ResponseWriter, r *http.Request) {
 		Branding:    s.SignInBranding(),
 		Languages:   languages,
 		Attestation: badge,
+		RememberOff: h.d.Sessions.Policy().RememberMs == 0,
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	kit.JSON(w, r, http.StatusOK, answer)

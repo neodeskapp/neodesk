@@ -11,6 +11,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
 )
 
@@ -166,6 +167,38 @@ func TestMailsInTheReadersLanguage(t *testing.T) {
 	}
 	if !strings.HasPrefix(transport.sends[0].mail.Subject, "Alarm von NeoDesk:") {
 		t.Errorf("German subject %q", transport.sends[0].mail.Subject)
+	}
+
+	// An account that never picked a language gets the mail in the one its
+	// browser asked for at the last sign-in (#389); one that picked a
+	// language keeps it
+	ctx := context.Background()
+	if err := people.Ensure(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`INSERT INTO users (id, username, password_hash, role, email) VALUES (50, 'lea', 'x', 'admin', 'lea@example.org')`,
+		`INSERT INTO users (id, username, password_hash, role, email) VALUES (51, 'tom', 'x', 'admin', 'tom@example.org')`,
+	} {
+		if _, err := db.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var ops int64
+	if err := db.QueryRow(ctx, `SELECT id FROM users WHERE username = 'ops'`).Scan(&ops); err != nil {
+		t.Fatal(err)
+	}
+	for id, code := range map[int64]string{50: "de", 51: "", ops: "fr"} {
+		if err := people.SetBrowserLanguage(ctx, db, id, code); err != nil {
+			t.Fatal(err)
+		}
+	}
+	transport.sends = nil
+	if ok, err := s.SendAlertEmail(ctx, testAlert, testRule("lea@example.org, tom@example.org, ops@example.org")); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	if len(transport.sends) != 3 || transport.sends[0].mail.Lang != "de" || transport.sends[1].mail.Lang != "en" || transport.sends[2].mail.Lang != "de" {
+		t.Errorf("languages %+v", transport.sends)
 	}
 }
 

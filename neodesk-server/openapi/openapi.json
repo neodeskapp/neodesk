@@ -47625,6 +47625,301 @@
     "x-command": "neodesk audit list"
    }
   },
+  "/api/settings/audit/search": {
+   "get": {
+    "operationId": "auditSearch",
+    "summary": "Search the whole audit log by text, kind and date range, newest first",
+    "description": "Searches every entry the log keeps. total is how many entries match, all how many the log holds.",
+    "tags": [
+     "audit"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Text in the account's username or name, the action code (also with spaces for underscores), the details or the address, any case",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actions",
+      "in": "query",
+      "description": "Action codes, separated by commas, that match as well when q is given (the console sends the codes whose label in its language contains q)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "description": "Only entries of this kind; any other value keeps every kind",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "bans",
+        "signins",
+        "failed",
+        "devices",
+        "people",
+        "settings"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "description": "The first time to include: RFC 3339, or a date for the start of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "description": "The last time to include: RFC 3339, or a date for the end of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "default": 50
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "entries": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "user_id": {
+                "type": [
+                 "integer",
+                 "null"
+                ]
+               },
+               "action": {
+                "type": "string"
+               },
+               "details": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "ip_address": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "created_at": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "username": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               },
+               "display_name": {
+                "type": [
+                 "string",
+                 "null"
+                ]
+               }
+              }
+             }
+            },
+            "total": {
+             "type": "integer"
+            },
+            "all": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "entries",
+            "total",
+            "all"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "from or to is no date or time (audit_bad_date)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "audit.view",
+    "x-command": "neodesk audit search"
+   }
+  },
+  "/api/settings/audit/export": {
+   "get": {
+    "operationId": "auditExport",
+    "summary": "Export the audit log entries that match a search as CSV (use --output)",
+    "description": "Every entry that matches, newest first, with the columns id, time (UTC, RFC 3339), username, name, action, details and ip_address. A UTF-8 byte order mark, CRLF line ends. A text a spreadsheet would read as a formula gets a single quote in front.",
+    "tags": [
+     "audit"
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Text in the account's username or name, the action code (also with spaces for underscores), the details or the address, any case",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "actions",
+      "in": "query",
+      "description": "Action codes, separated by commas, that match as well when q is given (the console sends the codes whose label in its language contains q)",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "description": "Only entries of this kind; any other value keeps every kind",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "bans",
+        "signins",
+        "failed",
+        "devices",
+        "people",
+        "settings"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "description": "The first time to include: RFC 3339, or a date for the start of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "description": "The last time to include: RFC 3339, or a date for the end of that UTC day",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The file audit-log-<YYYY-MM-DD>.csv",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "from or to is no date or time (audit_bad_date)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "500": {
+      "description": "Something failed on the server (the text of errors.server_error)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "x-permission": "audit.view",
+    "x-command": "neodesk audit export"
+   }
+  },
   "/api/settings/audit/retention": {
    "get": {
     "operationId": "auditRetention",
@@ -47857,7 +48152,7 @@
       "csrfToken": []
      }
     ],
-    "x-permission": "audit.view",
+    "x-permission": "audit.view and audit.verify",
     "x-command": "neodesk audit verify"
    }
   },
@@ -107507,8 +107802,7 @@
       "type": "string",
       "enum": [
        "stable",
-       "beta",
-       "dev"
+       "beta"
       ]
      }
     }

@@ -325,3 +325,34 @@ func TestHandlerServesTheFiles(t *testing.T) {
 		}
 	}
 }
+
+// A server with a release key of its own offers generic Companions the
+// official releases, which their compiled-in key verifies, and serves
+// their files; never its own releases, also when those are newer (#377).
+func TestOwnKeyOffersTheOfficialRelease(t *testing.T) {
+	data := t.TempDir()
+	releases := companionreleases.New(companionreleases.Options{DataDir: data, PublicKey: "b3duIGtleSBvZiB0aGlzIHNlcnZlciwgMzIgYnl0ZXM="})
+	s := New(Options{Releases: releases, DataDir: data})
+	release(t, releases, "companion-v0.0.20", true)
+	release(t, releases.Updates(), "companion-v0.0.15", true)
+	got := s.Answer(context.Background(), Query{DeviceID: "1", Kind: KindGeneric, Version: "0.0.14"})
+	if got == nil || got.Version != "0.0.15" || got.Base != GenericPath+"companion-v0.0.15/" {
+		t.Errorf("answer: %+v", got)
+	}
+	for _, tag := range []string{"companion-v0.0.15", LatestAlias} {
+		rec := httptest.NewRecorder()
+		s.ServeGeneric(rec, httptest.NewRequest(http.MethodGet, GenericPath+tag+"/manifest.sig", nil), tag, "manifest.sig")
+		if rec.Code != 200 || rec.Body.String() != "signature of companion-v0.0.15\n" {
+			t.Errorf("%s/manifest.sig: %d %q", tag, rec.Code, rec.Body.String())
+		}
+	}
+	rec := httptest.NewRecorder()
+	s.ServeGeneric(rec, httptest.NewRequest(http.MethodGet, GenericPath+"companion-v0.0.20/manifest.sig", nil), "companion-v0.0.20", "manifest.sig")
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("own release served to generic Companions: %d", rec.Code)
+	}
+	// Embedded builds still follow the server's own releases
+	if got := s.LatestTag(); got != "companion-v0.0.20" {
+		t.Errorf("LatestTag = %s", got)
+	}
+}

@@ -50,6 +50,8 @@ export const Device = v.looseObject({
 	signal_ready: BoolLike,
 	banned: BoolLike,
 	no_signal: BoolLike,
+	/** The person stopped accepting connections on the computer, which still tells the server so */
+	paused: BoolLike,
 	created_at: Str,
 	last_online: Str,
 	ban_reason: Str,

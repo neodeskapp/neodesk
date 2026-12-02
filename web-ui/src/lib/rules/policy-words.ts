@@ -45,7 +45,6 @@ const CHOICE_LABEL: Readonly<Record<string, string>> = {
 	hide_always: 'policies.wallpaper_hide_always',
 	stable: 'policies.channel_stable',
 	beta: 'policies.channel_beta',
-	dev: 'policies.channel_dev',
 	account: 'policies.shell_login_account',
 	device_password: 'policies.shell_login_device_password'
 };

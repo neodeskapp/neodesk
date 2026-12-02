@@ -897,6 +897,9 @@ func (pg *PostgresDB) Migrate() error {
 	if err := pg.renameLegacyPermissions(); err != nil {
 		return err
 	}
+	if err := pg.dropDevelopmentUpdateChannel(); err != nil {
+		return err
+	}
 	// Directory accounts get the name their directory signs them in under
 	return pg.lowerCaseDirectoryAccounts()
 }
@@ -1984,9 +1987,18 @@ func (pg *PostgresDB) ListConfigByPrefix(prefix string) ([]ServerConfig, error) 
 // ── User Operations ───────────────────────────────────────────────────
 
 // CreateUser inserts a new user and sets u.ID to the generated primary key.
+// A name another account has in another letter case is ErrUsernameTaken;
+// the same name is the unique index's error, as before.
 func (pg *PostgresDB) CreateUser(u *User) error {
 	if u.AuthProvider == "" {
 		u.AuthProvider = AuthProviderLocal
+	}
+	var taken int
+	if err := pg.pool.QueryRow(pg.ctx, `SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER($1) AND username <> $1`, u.Username).Scan(&taken); err != nil {
+		return fmt.Errorf("db: CreateUser collision check: %w", err)
+	}
+	if taken > 0 {
+		return ErrUsernameTaken
 	}
 	err := pg.pool.QueryRow(pg.ctx,
 		`INSERT INTO users (username, password_hash, role, auth_provider, totp_secret, totp_enabled)
@@ -2130,7 +2142,7 @@ func (pg *PostgresDB) RenameUser(id int64, newUsername string) error {
 
 	var taken int
 	if err := tx.QueryRow(pg.ctx,
-		`SELECT COUNT(*) FROM users WHERE username = $1 AND id <> $2`, newUsername, id).Scan(&taken); err != nil {
+		`SELECT COUNT(*) FROM users WHERE LOWER(username) = LOWER($1) AND id <> $2`, newUsername, id).Scan(&taken); err != nil {
 		return fmt.Errorf("db: RenameUser collision check: %w", err)
 	}
 	if taken > 0 {

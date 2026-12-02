@@ -85,6 +85,15 @@ describe('in German', () => {
 		expect(detailsText('User logged in; ip=10.0.0.5; ua=Firefox/132.0; fingerprint=none', t)).toBe(
 			'Angemeldet; Adresse: 10.0.0.5; Browser: Firefox/132.0; Fingerabdruck: none'
 		);
+		// A browser's user agent holds "; " itself
+		expect(
+			detailsText(
+				'User logged in; ip=10.0.0.5; ua=Mozilla/5.0 (X11; Linux x86_64) Chrome/156.0; fingerprint=none',
+				t
+			)
+		).toBe(
+			'Angemeldet; Adresse: 10.0.0.5; Browser: Mozilla/5.0 (X11; Linux x86_64) Chrome/156.0; Fingerabdruck: none'
+		);
 		expect(detailsText('Approved enrollment for device 900200005 (mode: standard)', t)).toBe(
 			'Registrierung von Gerät 900200005 freigegeben (Modus: standard)'
 		);
@@ -109,6 +118,7 @@ describe('in German', () => {
 		);
 		// Anything else stays as the server wrote it
 		expect(detailsText('Language xx deleted', t)).toBe('Language xx deleted');
+		expect(detailsText('Moved a; b; c=1', t)).toBe('Moved a; b; c=1');
 	});
 
 	test('server event details', () => {

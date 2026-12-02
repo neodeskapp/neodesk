@@ -1,0 +1,324 @@
+package settings
+
+import (
+	"bufio"
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/reports"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+)
+
+// The audit log page searches and exports the whole log on the server:
+//
+//	GET /api/settings/audit/search   a page of the entries that match, with how many match
+//	GET /api/settings/audit/export   every entry that matches, as a CSV file
+//
+// Both take the same filters, all optional:
+//
+//   - q: text in the account's username or name, the action code (also
+//     with spaces for underscores), the details or the address, any case
+//   - actions: action codes, separated by commas, that also match q; the
+//     console sends the codes whose label in its language contains q
+//   - type: one of the kinds in auditKinds; any other value keeps all
+//   - from, to: RFC 3339 times, or dates (2026-11-29) of whole UTC days;
+//     both ends are included
+//
+// /api/settings/audit stays as the Node console answered it: the newest
+// entries without filters.
+
+// auditKinds are the kinds the audit log page filters by, each a list of
+// LIKE patterns on the action code in lower case (with ESCAPE '\'). An
+// entry is of a kind when its action matches one of them.
+var auditKinds = map[string][]string{
+	// "ban" or "unban" at the start or after an underscore, and every
+	// action about banned peers, the blocklist and blocked addresses
+	"bans":    {`ban%`, `unban%`, `%\_ban%`, `%\_unban%`, `%banned%`, `%blocklist%`, `%ip\_block%`},
+	"signins": prefixes("login", "logout", "auth_", "session_", "2fa_", "password_"),
+	"failed":  {`%login\_failed%`, `%auth\_failed%`},
+	"devices": prefixes("device_", "devices_", "enrollment_", "folder_", "peer_", "remote_",
+		"registration", "unattended_", "recording_"),
+	"people": prefixes("user_", "role_", "permission", "group_", "org_", "organization_", "tenant_",
+		"invite", "impersonation_", "email_", "password_", "temporary_password", "two_factor_",
+		"recovery_codes_"),
+	"settings": prefixes("settings", "setting_", "config", "theme_", "branding_", "backup_", "restore",
+		"server_", "update", "smtp", "commercialization_", "billing_", "key_", "token_", "policy",
+		"audit_retention", "integration_"),
+}
+
+func prefixes(starts ...string) []string {
+	out := make([]string, len(starts))
+	for i, s := range starts {
+		out[i] = store.EscapeLike(s) + "%"
+	}
+	return out
+}
+
+// actionCode is the form of an action code the actions filter takes.
+var actionCode = regexp.MustCompile(`^[a-z0-9_.-]{1,100}$`)
+
+// maxActions is how many codes the actions filter takes; more are left out.
+const maxActions = 500
+
+// auditFilter is the filters of a search or an export.
+type auditFilter struct {
+	q       string
+	actions []string
+	kind    string
+	from    time.Time
+	to      time.Time
+}
+
+// filtered reports whether the filter leaves out any entry.
+func (f auditFilter) filtered() bool {
+	return f.q != "" || f.kind != "" || !f.from.IsZero() || !f.to.IsZero()
+}
+
+// readAuditFilter reads the filters of the request; ok is false for a
+// from or to that is no time.
+func readAuditFilter(r *http.Request) (f auditFilter, ok bool) {
+	q := r.URL.Query()
+	f.q = strings.TrimSpace(q.Get("q"))
+	if f.q != "" {
+		for _, list := range q["actions"] {
+			for _, a := range strings.Split(list, ",") {
+				if a = strings.TrimSpace(a); actionCode.MatchString(a) && len(f.actions) < maxActions {
+					f.actions = append(f.actions, a)
+				}
+			}
+		}
+	}
+	if _, known := auditKinds[q.Get("type")]; known {
+		f.kind = q.Get("type")
+	}
+	if v := strings.TrimSpace(q.Get("from")); v != "" {
+		if f.from, ok = parseAuditTime(v, false); !ok {
+			return f, false
+		}
+	}
+	if v := strings.TrimSpace(q.Get("to")); v != "" {
+		if f.to, ok = parseAuditTime(v, true); !ok {
+			return f, false
+		}
+	}
+	return f, true
+}
+
+// parseAuditTime reads an RFC 3339 time or a date; a date is the start of
+// that UTC day, or with end its last millisecond.
+func parseAuditTime(v string, end bool) (time.Time, bool) {
+	if t, err := time.Parse(time.RFC3339Nano, v); err == nil {
+		return t.UTC(), true
+	}
+	if t, err := time.Parse(time.DateOnly, v); err == nil {
+		if end {
+			t = t.Add(24*time.Hour - time.Millisecond)
+		}
+		return t, true
+	}
+	return time.Time{}, false
+}
+
+// where is the WHERE clause of the filter on audit_log a joined with
+// users u, with its arguments; "" without filters.
+func (f auditFilter) where(db *store.DB) (string, []any) {
+	var conds []string
+	var args []any
+	like := func(expr, pattern string) string {
+		args = append(args, pattern)
+		return "LOWER(" + expr + `) LIKE ? ESCAPE '\'`
+	}
+	if f.q != "" {
+		pattern := "%" + store.EscapeLike(strings.ToLower(f.q)) + "%"
+		ors := []string{
+			like("u.username", pattern),
+			like(people.FullNameSQL("u"), pattern),
+			like("a.action", pattern),
+			like("REPLACE(a.action, '_', ' ')", pattern),
+			like("a.details", pattern),
+			like("a.ip_address", pattern),
+		}
+		if len(f.actions) > 0 {
+			ors = append(ors, "a.action IN ("+strings.TrimSuffix(strings.Repeat("?, ", len(f.actions)), ", ")+")")
+			for _, a := range f.actions {
+				args = append(args, a)
+			}
+		}
+		conds = append(conds, "("+strings.Join(ors, " OR ")+")")
+	}
+	if patterns := auditKinds[f.kind]; len(patterns) > 0 {
+		kind := make([]string, len(patterns))
+		for i, p := range patterns {
+			kind[i] = like("a.action", p)
+		}
+		conds = append(conds, "("+strings.Join(kind, " OR ")+")")
+	}
+	at := func(op string, t time.Time) string {
+		if db.IsPostgres() {
+			args = append(args, t.UTC().Format(time.RFC3339Nano))
+			return "a.created_at " + op + " CAST(? AS TIMESTAMPTZ)"
+		}
+		args = append(args, store.SQLiteTime(t))
+		return "datetime(a.created_at) " + op + " datetime(?)"
+	}
+	if !f.from.IsZero() {
+		conds = append(conds, at(">=", f.from))
+	}
+	if !f.to.IsZero() {
+		conds = append(conds, at("<=", f.to))
+	}
+	if len(conds) == 0 {
+		return "", nil
+	}
+	return " WHERE " + strings.Join(conds, " AND "), args
+}
+
+const auditFrom = ` FROM audit_log a LEFT JOIN users u ON a.user_id = u.id`
+
+// auditPage is the answer of a search.
+type auditPage struct {
+	// Entries are the matching entries of the page, newest first, in the
+	// form /api/settings/audit answers them.
+	Entries json.RawMessage `json:"entries"`
+	// Total is how many entries match, All how many the log holds.
+	Total int64 `json:"total"`
+	All   int64 `json:"all"`
+}
+
+// searchAudit is a page of the entries that match f, newest first.
+func searchAudit(ctx context.Context, db *store.DB, f auditFilter, limit, offset int) (*auditPage, error) {
+	where, args := f.where(db)
+	page := &auditPage{}
+	if err := db.QueryRow(ctx, `SELECT COUNT(*)`+auditFrom+where, args...).Scan(&page.Total); err != nil {
+		return nil, fmt.Errorf("count the audit log: %w", err)
+	}
+	page.All = page.Total
+	if f.filtered() {
+		if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM audit_log`).Scan(&page.All); err != nil {
+			return nil, fmt.Errorf("count the audit log: %w", err)
+		}
+	}
+	rows, err := reports.SelectRows(ctx, db, nil, `SELECT a.id, a.user_id, a.action, a.details, a.ip_address, a.created_at, u.username, `+
+		people.FullNameSQL("u")+` AS display_name`+auditFrom+where+` ORDER BY a.created_at DESC, a.id DESC LIMIT ? OFFSET ?`,
+		append(args, limit, offset)...)
+	if err != nil {
+		return nil, fmt.Errorf("read the audit log: %w", err)
+	}
+	list := make([]any, len(rows))
+	for i, row := range rows {
+		list[i] = row
+	}
+	page.Entries = reports.Stringify(list)
+	return page, nil
+}
+
+// readAuditFilterOr400 reads the filters, or answers 400 and returns false.
+func readAuditFilterOr400(w http.ResponseWriter, r *http.Request) (auditFilter, bool) {
+	f, ok := readAuditFilter(r)
+	if !ok {
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "recordings.err_bad_date", nil), "audit_bad_date")
+	}
+	return f, ok
+}
+
+// auditSearch answers GET /api/settings/audit/search: {entries, total,
+// all} for the filters, limit held between 1 and 500 (50 when it is no
+// number), offset at least 0.
+func (g *general) auditSearch(w http.ResponseWriter, r *http.Request) {
+	f, ok := readAuditFilterOr400(w, r)
+	if !ok {
+		return
+	}
+	limit := queryInt(r, "limit", 50, 1, 500)
+	offset := queryInt(r, "offset", 0, 0, 1<<31-1)
+	page, err := searchAudit(r.Context(), g.d.Store, f, limit, offset)
+	if err != nil {
+		g.serverError(w, r, "Search audit logs error", err)
+		return
+	}
+	kit.OK(w, r, page)
+}
+
+// queryInt is the whole number of ?name=, def when it is none, held
+// between low and high.
+func queryInt(r *http.Request, name string, def, low, high int) int {
+	n, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get(name)))
+	if err != nil {
+		return def
+	}
+	return min(max(n, low), high)
+}
+
+// auditCSVHeader is the first line of the export.
+var auditCSVHeader = []string{"id", "time", "username", "name", "action", "details", "ip_address"}
+
+// auditExport answers GET /api/settings/audit/export: every entry that
+// matches the filters, newest first, as a CSV file with a byte order mark
+// so that spreadsheets read it as UTF-8. Times are in UTC (RFC 3339), and
+// a text a spreadsheet would read as a formula starts with a single quote.
+func (g *general) auditExport(w http.ResponseWriter, r *http.Request) {
+	f, ok := readAuditFilterOr400(w, r)
+	if !ok {
+		return
+	}
+	db := g.d.Store
+	where, args := f.where(db)
+	rows, err := store.Select(r.Context(), db, `SELECT a.id, a.created_at, COALESCE(u.username, ''), `+
+		people.FullNameSQL("u")+`, a.action, COALESCE(a.details, ''), COALESCE(a.ip_address, '')`+auditFrom+where+
+		` ORDER BY a.created_at DESC, a.id DESC`, args...)
+	if err != nil {
+		g.serverError(w, r, "Export audit logs error", err)
+		return
+	}
+	defer rows.Close()
+	name := "audit-log-" + time.Now().UTC().Format(time.DateOnly) + ".csv"
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	out := bufio.NewWriter(w)
+	_, _ = out.WriteString("\uFEFF")
+	c := csv.NewWriter(out)
+	c.UseCRLF = true
+	_ = c.Write(auditCSVHeader)
+	for rows.Next() {
+		var id int64
+		var at store.Time
+		var username, fullName, action, details, ip string
+		if err := rows.Scan(&id, &at, &username, &fullName, &action, &details, &ip); err != nil {
+			g.log.Error("Export audit logs error:", err)
+			break
+		}
+		when := at.String()
+		if t, ok := at.Instant(); ok {
+			when = store.ISOTime(t)
+		}
+		_ = c.Write([]string{strconv.FormatInt(id, 10), when, csvText(username), csvText(fullName),
+			csvText(action), csvText(details), csvText(ip)})
+	}
+	if err := rows.Err(); err != nil {
+		g.log.Error("Export audit logs error:", err)
+	}
+	c.Flush()
+	_ = out.Flush()
+}
+
+// csvText makes a text safe to open in a spreadsheet: one that starts
+// with a character a spreadsheet reads as the start of a formula gets a
+// single quote in front.
+func csvText(s string) string {
+	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		return "'" + s
+	}
+	return s
+}

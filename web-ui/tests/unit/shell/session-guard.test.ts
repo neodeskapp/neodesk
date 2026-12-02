@@ -127,6 +127,18 @@ describe('session guard', () => {
 		expect(g.guard.warning).toBeNull();
 	});
 
+	test('a "Remember me" session of 30 days warns near its end, not at once (setTimeout keeps at most 24.8 days)', async () => {
+		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
+		const day = 24 * 3_600_000;
+		g.startGuard({ idleTimeoutMs: 30 * day, warnBeforeMs: 60_000, maxAgeMs: 30 * day });
+		await vi.advanceTimersByTimeAsync(1_000);
+		expect(g.guard.warning).toBeNull();
+		await vi.advanceTimersByTimeAsync(30 * day - 62_000);
+		expect(g.guard.warning).toBeNull();
+		await vi.advanceTimersByTimeAsync(2_000);
+		expect(g.guard.warning).toBe(60);
+	});
+
 	test('at the end of the idle time a failed check (502, network) signs nobody out and is tried again', async () => {
 		const g = await import('../../../src/lib/shell/session-guard.svelte.ts');
 		g.startGuard({ idleTimeoutMs: 120_000, warnBeforeMs: 30_000 });

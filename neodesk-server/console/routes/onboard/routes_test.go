@@ -97,7 +97,7 @@ func newWorld(t *testing.T, sdb *store.DB) *world {
 		Getenv:     func(key string) string { return env[key] },
 		TrustProxy: trust,
 	}
-	s, err := console.New(ctx, console.Options{Config: ccfg, Store: sdb, API: apiSrv.InternalHandler()})
+	s, err := console.New(ctx, console.Options{Config: ccfg, Store: sdb, API: apiSrv.InternalHandler(), Roles: gdb})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -265,6 +265,10 @@ describe('status', () => {
 			'devices.no_signal_tooltip'
 		);
 		expect(panelStatus(device({ online: false })).key).toBe('status.offline');
+		expect(panelStatus(device({ online: false, paused: true }))).toEqual({
+			tone: 'neutral',
+			key: 'network.status_paused'
+		});
 	});
 });
 

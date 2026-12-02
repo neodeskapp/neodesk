@@ -28,6 +28,22 @@ type Policy struct {
 	// it was not set or not a number. A value here decides over the
 	// setting.
 	MaxPerUserEnv string `json:"-"`
+	// RememberMs is how long a session lasts after a sign-in with
+	// "Remember me": its cookie outlives the browser, and the session ends
+	// that long after sign-in instead of after the idle timeout and the
+	// absolute lifetime. 0 turns "Remember me" off. It is never below
+	// MaxAgeMs.
+	RememberMs int64 `json:"-"`
+}
+
+// For is the policy of one session: the policy in force, or for a
+// session signed in with "Remember me" one whose idle timeout and
+// absolute lifetime are both RememberMs, while "Remember me" is on.
+func (p Policy) For(remembered bool) Policy {
+	if remembered && p.RememberMs > 0 {
+		p.IdleTimeoutMs, p.MaxAgeMs = p.RememberMs, p.RememberMs
+	}
+	return p
 }
 
 const (
@@ -41,6 +57,9 @@ const (
 	minWarnMs       = 15 * 1000
 	maxWarnMs       = 10 * 60 * 1000
 	maxMaxPerUser   = 1000
+	// "Remember me": 30 days unless set, at most 90 days
+	defaultRememberMs = 30 * 24 * 60 * 60 * 1000
+	maxRememberMs     = 90 * 24 * 60 * 60 * 1000
 )
 
 // DefaultMaxPerUser is how many sessions an account may have at once when
@@ -55,9 +74,11 @@ const DefaultMaxPerUser = 10
 //	SESSION_MAX_AGE        default 24 hours, 5 minutes to 7 days, never below the idle timeout
 //	SESSION_IDLE_WARN_MS   default 1 minute, 15 seconds to the idle timeout or 10 minutes
 //	SESSION_MAX_PER_USER   not set by default, 0 (no limit) to 1000
+//	SESSION_REMEMBER_MAX_AGE  default 30 days, SESSION_MAX_AGE to 90 days; 0 turns "Remember me" off
 //
-// The first three take the leading whole number of the value, and a value
-// without one, or one that is not above zero, gives the default.
+// The first three and SESSION_REMEMBER_MAX_AGE take the leading whole
+// number of the value, and a value without one, or one that is not above
+// zero, gives the default; SESSION_REMEMBER_MAX_AGE=0 is off.
 // SESSION_MAX_PER_USER must be digits only; empty or anything else counts
 // as not set, and then the account's limit is DefaultMaxPerUser, or 1 with
 // the setting "One session per account" (Manager.Limit).
@@ -73,6 +94,7 @@ func PolicyFromEnv(getenv func(string) string) Policy {
 		MaxAgeMs:           maxAge,
 		WarnBeforeMs:       warn,
 		MaxSessionsPerUser: DefaultMaxPerUser,
+		RememberMs:         rememberFromEnv(getenv("SESSION_REMEMBER_MAX_AGE"), maxAge),
 	}
 	raw := strings.Trim(getenv("SESSION_MAX_PER_USER"), jsWhitespace)
 	if n := digitsOnly(raw, -1); n >= 0 {
@@ -80,6 +102,16 @@ func PolicyFromEnv(getenv func(string) string) Policy {
 		p.MaxPerUserEnv = raw
 	}
 	return p
+}
+
+// rememberFromEnv reads SESSION_REMEMBER_MAX_AGE: 0 is off, anything else
+// is read as the other lifetimes and kept between the absolute lifetime
+// and 90 days.
+func rememberFromEnv(raw string, maxAge int64) int64 {
+	if digitsOnly(raw, -1) == 0 {
+		return 0
+	}
+	return clamp(leadingInt(raw, defaultRememberMs), maxAge, max(maxAge, maxRememberMs))
 }
 
 // CleanupInterval is how often ended sessions are swept: the idle timeout,
@@ -106,6 +138,9 @@ func (p Policy) normalized() Policy {
 	p.MaxAgeMs = max(p.IdleTimeoutMs, p.MaxAgeMs)
 	if p.WarnBeforeMs <= 0 {
 		p.WarnBeforeMs = def.WarnBeforeMs
+	}
+	if p.RememberMs > 0 {
+		p.RememberMs = max(p.MaxAgeMs, p.RememberMs)
 	}
 	if p.MaxSessionsPerUser < 0 {
 		p.MaxSessionsPerUser = def.MaxSessionsPerUser
