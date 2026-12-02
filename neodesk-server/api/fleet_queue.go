@@ -611,8 +611,9 @@ func (s *Server) fleetComplianceAnswer(deviceID string, commandID int64, status 
 
 // scheduleFleetScans queues a scan for each device of an organization
 // whose last scan is a day old or that never had one, unless a scan asked
-// for in the last day still waits for it.
-func (s *Server) scheduleFleetScans(now time.Time) int {
+// for in the last day still waits for it. With onlyNew it queues one only
+// for the devices that never had a scan asked for.
+func (s *Server) scheduleFleetScans(now time.Time, onlyNew bool) int {
 	devices, _, err := s.fleetOrgDevices("")
 	if err != nil || len(devices) == 0 {
 		return 0
@@ -624,6 +625,9 @@ func (s *Server) scheduleFleetScans(now time.Time) int {
 	queued := 0
 	for _, device := range devices {
 		if c := records[device]; c != nil {
+			if onlyNew {
+				continue
+			}
 			if last, err := time.Parse(time.RFC3339, c.LastScan); err == nil && now.Sub(last) < fleetComplianceEvery {
 				continue
 			}
@@ -717,9 +721,14 @@ func (s *Server) fleetTick(now time.Time) {
 	if !waits {
 		s.runScheduledWorkflows(now)
 	}
+	// Every hour the scans that are due; in between the devices that
+	// joined an organization since, so their first scan doesn't wait for
+	// the hour
 	if now.Sub(s.fleet.complianceAt) >= time.Hour {
 		s.fleet.complianceAt = now
-		s.scheduleFleetScans(now)
+		s.scheduleFleetScans(now, false)
+	} else {
+		s.scheduleFleetScans(now, true)
 	}
 }
 
