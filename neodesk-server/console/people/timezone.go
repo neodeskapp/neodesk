@@ -13,7 +13,8 @@ import (
 // The time zone of an account's person: an IANA name such as
 // Europe/Berlin, kept in the console's own table account_profile (the
 // signal server never reads it). An account without a row, or with an
-// empty name, has none: the mails to the person give times in UTC then.
+// empty name, has none: the mails to the person give times in the
+// server's time zone then (brandmail.Zone).
 // The person sets it on Your account; an admin who may change the account
 // sets it on the user's page.
 
@@ -125,16 +126,4 @@ func Forget(ctx context.Context, q store.Querier, userID int64) error {
 		return fmt.Errorf("account profile: forget %d: %w", userID, err)
 	}
 	return nil
-}
-
-// TimeIn formats t for a mail to a person in the zone: "2026-11-26 15:04"
-// and the zone's name, or UTC for none or a zone the server no longer
-// knows.
-func TimeIn(t time.Time, zone string) string {
-	if zone != "" {
-		if loc, err := time.LoadLocation(zone); err == nil {
-			return t.In(loc).Format("2006-01-02 15:04") + " " + zone
-		}
-	}
-	return t.UTC().Format("2006-01-02 15:04") + " UTC"
 }

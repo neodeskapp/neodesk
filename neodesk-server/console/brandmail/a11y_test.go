@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The mail says its language and direction on <html> and on the content
@@ -216,7 +218,7 @@ func TestDateTime(t *testing.T) {
 	if got := DateTime(at, "en", time.FixedZone("", 3*3600+1800)); got != "3 Dec 2026, 03:42 UTC+3:30" {
 		t.Errorf("a zone without a name: %q", got)
 	}
-	if Zone("No/Such_Zone") != time.Local || Zone("") != time.Local {
+	if Zone("No/Such_Zone") != serverzone.Location() || Zone("") != serverzone.Location() {
 		t.Error("an unknown zone isn't the server's")
 	}
 	if got := Date(at, "de", berlin); got != "3. Dezember 2026" {

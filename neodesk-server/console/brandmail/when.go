@@ -5,26 +5,28 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // Zone is where a reader's times are said: the account's time zone (an
-// IANA name such as "Europe/Berlin") when it has one that loads, else
-// the server's own (time.Local).
+// IANA name such as "Europe/Berlin") when it has one the server can load,
+// else the server's time zone (SERVER_TIMEZONE). An empty, unknown or
+// "Local" name gets the server's zone.
 func Zone(name string) *time.Location {
-	if name = strings.TrimSpace(name); name != "" {
-		if loc, err := time.LoadLocation(name); err == nil {
+	if strings.TrimSpace(name) != "" {
+		if loc, err := serverzone.Load(name); err == nil {
 			return loc
 		}
 	}
-	return time.Local
+	return serverzone.Location()
 }
 
 // reader is how a mail in lang writes times in loc: the Formats of the
 // language's default region (mails have no browser to ask) on its own
-// clock.
+// clock. A nil loc is the server's time zone.
 func reader(lang string, loc *time.Location) humanize.Reader {
 	if loc == nil {
-		loc = time.Local
+		loc = serverzone.Location()
 	}
 	return humanize.New(humanize.Prefs{Language: lang, Zone: loc})
 }
