@@ -81,7 +81,7 @@ type timeException struct {
 	Reason   string
 }
 
-const part6 = "device protocol, changes in part 6 with the client (DEVICE-PROTOCOL.md)"
+const chatV1 = "chat version 1, milliseconds as older agents and console pages read them"
 
 // timeExceptions are the fields of the device protocol that keep their
 // shape (DEVICE-PROTOCOL.md): stock RustDesk, signed values, and what
@@ -90,7 +90,11 @@ const part6 = "device protocol, changes in part 6 with the client (DEVICE-PROTOC
 var timeExceptions = []timeException{
 	{`POST /api/heartbeat`, "modified_at", "stock RustDesk heartbeat cursor, whole milliseconds"},
 	{`openapi /api/heartbeat`, "modified_at", "stock RustDesk heartbeat cursor, whole milliseconds"},
-	{`GET /ws/chat.*`, "*", part6 + ": chat WebSocket times are whole milliseconds"},
+	// A chat socket without v=3 speaks version 1, which keeps its frames
+	// for older agents and console pages (routes/chat/PROTOCOL.md,
+	// section 11); version 3 has the API's times
+	{`GET /ws/chat(-operator)?/[^?]*(\?token=[^&]*)?`, "timestamp", chatV1},
+	{`GET /ws/chat(-operator)?/[^?]*(\?token=[^&]*)?`, "server_time", chatV1},
 	{`GET /ws/remote-viewer/.*`, "ts", "the remote agent's own frame clock, relayed as the agent sent it"},
 	{`POST /api/toolkit/jwt-decode`, "date", "the decoded expiry of any token, years past 9999 too, as JavaScript writes them"},
 	{`GET /api/(nd/)?inventory/.*`, "installed_at", "the install date the device reports for a program, a date alone"},

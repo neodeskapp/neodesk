@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsjson"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/ws"
@@ -466,22 +467,24 @@ func (r *Relay) toPanel(ctx context.Context, subject string, except *ws.Conn, rm
 func (r *Relay) fallbackContacts(current string, v *view) []byte {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	contacts := [][]byte{supportContact(r.nowMillis())}
+	now := httpx.ISOTime(r.opts.Now())
+	contacts := [][]byte{supportContact(now)}
 	for _, id := range r.order {
 		rm := r.rooms[id]
 		if id == current || rm.agent == nil || !rm.agent.Open() || v.hides(id) {
 			continue
 		}
 		contacts = append(contacts, newObject().str("id", id).str("name", id).str("hostname", "").
-			boolean("online", true).num("last_seen", r.nowMillis()).num("unread", 0).str("avatar_color", "").json())
+			boolean("online", true).str("last_seen", now).num("unread", 0).str("avatar_color", "").json())
 	}
 	return array(contacts)
 }
 
-// supportContact is the contact an agent always has.
-func supportContact(now float64) []byte {
+// supportContact is the contact an agent always has, last seen now (an
+// API time).
+func supportContact(now string) []byte {
 	return newObject().str("id", "operator").str("name", "Support").str("hostname", "").boolean("online", true).
-		num("last_seen", now).num("unread", 0).str("avatar_color", "#4f6ef7").str("role", "operator").json()
+		str("last_seen", now).num("unread", 0).str("avatar_color", "#4f6ef7").str("role", "operator").json()
 }
 
 // --- Joining and leaving ---
@@ -507,7 +510,7 @@ func (r *Relay) agentJoins(c *client) {
 			c.send(newObject().str("type", "contacts").val("contacts", contacts))
 			return
 		}
-		c.send(newObject().str("type", "contacts").raw("contacts", array([][]byte{supportContact(r.nowMillis())})))
+		c.send(newObject().str("type", "contacts").raw("contacts", array([][]byte{supportContact(httpx.ISOTime(r.opts.Now()))})))
 	})
 	c.later(func(ctx context.Context) {
 		data, ok := loadGroups(ctx, r.opts.API, id)
