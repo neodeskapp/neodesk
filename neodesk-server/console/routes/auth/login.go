@@ -217,7 +217,7 @@ func (h *handlers) signedInAnswer(who account, replaced int, body middleware.JSO
 // whose bookkeeping failed: always in English.
 func (h *handlers) sessionFailure(w http.ResponseWriter, r *http.Request, what string, err error) {
 	h.log.Error(what, err)
-	kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 }
 
 // login answers POST /api/auth/login with the body {username, password,

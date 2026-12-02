@@ -73,7 +73,7 @@ func Register(d *kit.Deps) {
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
 	if h.d.Integrations == nil {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "Integrations are not available on this server.")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.integrations_not_available_server", nil))
 		return nil, false
 	}
 	return h.d.Integrations, true
@@ -113,7 +113,7 @@ func (h *handlers) input(w http.ResponseWriter, r *http.Request) (core.Input, bo
 		raw = []byte("{}")
 	}
 	if err := json.Unmarshal(raw, &in); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "The body is not a valid integration: "+err.Error())
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_integration", kit.Vars("error", err.Error())))
 		return in, false
 	}
 	return in, true
@@ -151,7 +151,7 @@ func (h *handlers) target(w http.ResponseWriter, r *http.Request) (*core.Service
 	}
 	t, err := s.Target(r.Context(), r.PathValue("id"))
 	if errors.Is(err, core.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Integration not found.")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
 		return nil, nil, false
 	}
 	if err != nil {
@@ -236,7 +236,7 @@ func (h *handlers) rotate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if t.Kind != core.KindWebhook {
-		kit.Fail(w, r, http.StatusBadRequest, "Only webhooks have a signing secret.")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.only_webhooks_have_signing_secret", nil))
 		return
 	}
 	secret, err := s.RotateSecret(r.Context(), t.ID)
@@ -268,7 +268,7 @@ func (h *handlers) delivery(w http.ResponseWriter, r *http.Request) {
 	}
 	d, ev, err := s.Delivery(r.Context(), r.PathValue("id"))
 	if errors.Is(err, core.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Delivery not found.")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.delivery_not_found", nil))
 		return
 	}
 	if err != nil {
@@ -285,7 +285,7 @@ func (h *handlers) redeliver(w http.ResponseWriter, r *http.Request) {
 	}
 	d, err := s.Redeliver(r.Context(), r.PathValue("id"))
 	if errors.Is(err, core.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Delivery not found.")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.delivery_not_found", nil))
 		return
 	}
 	if err != nil {
@@ -330,7 +330,7 @@ func (h *handlers) alertRule(w http.ResponseWriter, r *http.Request, s *core.Ser
 		err = s.DB().QueryRow(r.Context(), `SELECT name FROM alert_rules WHERE id = ?`, n).Scan(&name)
 	}
 	if err != nil || n <= 0 {
-		kit.Fail(w, r, http.StatusNotFound, "Rule not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.rule_not_found", nil))
 		return "", "", false
 	}
 	return strconv.Itoa(n), name, true
@@ -367,7 +367,7 @@ func (h *handlers) setRuleChannels(w http.ResponseWriter, r *http.Request) {
 	}
 	raw := middleware.BodyValue(r).Raw()
 	if err := json.Unmarshal(raw, &in); err != nil || in.Channels == nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "Send the channels as a list of their IDs: {\"channels\": [...]}.", "invalid_channels")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.send_channels_list_their_ids_channels", nil), "invalid_channels")
 		return
 	}
 	before, _ := channels.RuleChannels(r.Context(), s.DB(), id)
@@ -392,11 +392,11 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return true
 	}
 	if errors.Is(err, core.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Integration not found.")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.integration_not_found", nil))
 		return true
 	}
 	if errors.Is(err, core.ErrNoKey) {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "The server can't store secrets: its key file for integrations could not be loaded. See the server log.")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.server_cannot_store_secrets_key_file", nil))
 		return true
 	}
 	h.fail(w, r, err)

@@ -131,7 +131,7 @@ func (h *handlers) createProfile(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) updateProfile(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseProfileID(r)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid profile id")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_profile_id", nil))
 		return
 	}
 	fail := func(err error) { h.profileError(w, r, "Update branding profile", err) }
@@ -164,7 +164,7 @@ type appliedAnswer struct {
 func (h *handlers) applyProfile(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseProfileID(r)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid profile id")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_profile_id", nil))
 		return
 	}
 	b := h.d.Branding
@@ -174,7 +174,7 @@ func (h *handlers) applyProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !applied {
-		kit.Fail(w, r, http.StatusNotFound, "Profile not found or invalid")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.profile_not_found_invalid", nil))
 		return
 	}
 	_ = h.d.LogAction(r, "branding_profile_apply", "Applied profile #"+id.text)
@@ -186,7 +186,7 @@ func (h *handlers) applyProfile(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) duplicateProfile(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseProfileID(r)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid profile id")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_profile_id", nil))
 		return
 	}
 	fail := func(err error) { h.profileError(w, r, "Duplicate branding profile", err) }
@@ -212,7 +212,7 @@ func (h *handlers) duplicateProfile(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) deleteProfile(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseProfileID(r)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid profile id")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_profile_id", nil))
 		return
 	}
 	deleted, err := h.d.Branding.DeleteProfile(r.Context(), id.value)
@@ -221,7 +221,7 @@ func (h *handlers) deleteProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !deleted {
-		kit.Fail(w, r, http.StatusNotFound, "Profile not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.profile_not_found", nil))
 		return
 	}
 	_ = h.d.LogAction(r, "branding_profile_delete", "Deleted profile #"+id.text)

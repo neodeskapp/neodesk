@@ -101,12 +101,12 @@ type teamBody struct {
 // takes, someone without Team chat or a user group that doesn't exist.
 func (h *inboxRoutes) checkTeam(w http.ResponseWriter, r *http.Request, body *teamBody) bool {
 	if len(body.People) > 500 || len(body.Groups) > 100 {
-		kit.Fail(w, r, http.StatusBadRequest, "A team takes at most 500 people and 100 user groups")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.team_takes_at_most_500_people", nil))
 		return false
 	}
 	if body.People != nil {
 		if _, ok := h.teamMembers(r.Context(), body.People); !ok {
-			kit.Fail(w, r, http.StatusBadRequest, "You can't add one of these people")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.you_cannot_add_one_these_people", nil))
 			return false
 		}
 	}
@@ -118,7 +118,7 @@ func (h *inboxRoutes) checkTeam(w http.ResponseWriter, r *http.Request, body *te
 		}
 		for _, g := range body.Groups {
 			if !slices.ContainsFunc(known, func(k chatstore.TeamGroup) bool { return k.GUID == g }) {
-				kit.Fail(w, r, http.StatusBadRequest, "One of these user groups doesn't exist")
+				kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.one_these_user_groups_does_not", nil))
 				return false
 			}
 		}
@@ -131,7 +131,7 @@ func (h *inboxRoutes) newTeam(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var body teamBody
 	if err := kit.Bind(r, &body); err != nil || strings.TrimSpace(body.Title) == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "A team needs a name")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.team_needs_name", nil))
 		return
 	}
 	if !h.checkTeam(w, r, &body) {
@@ -154,12 +154,12 @@ func (h *inboxRoutes) editTeam(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
 	if chatstore.KindOf(id) != chatstore.ConvTeam {
-		kit.Fail(w, r, http.StatusNotFound, "Conversation not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.conversation_not_found", nil))
 		return
 	}
 	var body teamBody
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	if !h.checkTeam(w, r, &body) {

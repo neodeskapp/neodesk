@@ -130,7 +130,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	owner := user.ID
 	if r.URL.Query().Get("all") == "true" {
 		if !access.IsSuperAdminRole(user.Role) {
-			kit.Fail(w, r, http.StatusForbidden, "Only super admins can list every account's tokens")
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.only_super_admins_list_every_account", nil))
 			return
 		}
 		if !kit.RoleTrusted(r) {
@@ -141,7 +141,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	tokens, err := h.tokens.List(r.Context(), owner)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list the API tokens")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return
 	}
 	ids := make([]string, 0, len(tokens))
@@ -150,12 +150,12 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	}
 	open, err := h.tokens.OpenMade(r.Context(), ids)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list the API tokens")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return
 	}
 	letIn, err := h.tokens.Admissions(r.Context(), ids)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list the API tokens")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return
 	}
 	out := listData{Tokens: make([]tokenJSON, 0, len(tokens))}
@@ -199,7 +199,7 @@ type fieldFailure struct {
 // (RFC 3339), or a number of days from now.
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if admintoken.FromRequest(r) != nil {
-		kit.FailCode(w, r, http.StatusForbidden, "API tokens can only be made in the console, signed in with a password", "token_not_allowed")
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.api_tokens_only_made_console_signed", nil), "token_not_allowed")
 		return
 	}
 	var in createInput
@@ -226,7 +226,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 			kit.JSON(w, r, http.StatusBadRequest, fieldFailure{Error: bad.Message, Field: bad.Field})
 			return
 		}
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to make the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_make_api_token", nil))
 		return
 	}
 	access := "read and write"
@@ -317,7 +317,7 @@ type currentData struct {
 func (h *handlers) current(w http.ResponseWriter, r *http.Request) {
 	use := admintoken.FromRequest(r)
 	if use == nil {
-		kit.FailCode(w, r, http.StatusNotFound, "This request did not come with an API token", "no_token")
+		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.request_did_not_come_api_token", nil), "no_token")
 		return
 	}
 	ctx := kit.Access(r)
@@ -354,13 +354,13 @@ func (h *handlers) revoke(w http.ResponseWriter, r *http.Request) {
 	user := kit.User(r)
 	tok, err := h.tokens.Get(r.Context(), id)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to revoke the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_revoke_api_token", nil))
 		return
 	}
 	// Another account's token: super admins, and an API token of one only
 	// when it carries all of the account's permissions
 	if tok == nil || (tok.UserID != user.ID && !(access.IsSuperAdminRole(user.Role) && kit.RoleTrusted(r))) {
-		kit.Fail(w, r, http.StatusNotFound, "API token not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.api_token_not_found", nil))
 		return
 	}
 	if !tok.RevokedAt.IsZero() {
@@ -369,7 +369,7 @@ func (h *handlers) revoke(w http.ResponseWriter, r *http.Request) {
 	}
 	ending, err := h.tokens.Revoke(r.Context(), tok.ID, user.Username)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to revoke the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_revoke_api_token", nil))
 		return
 	}
 	if ending == nil || ending.Token == nil {

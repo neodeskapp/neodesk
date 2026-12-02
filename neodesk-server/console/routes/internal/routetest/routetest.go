@@ -17,6 +17,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -74,7 +75,8 @@ type World struct {
 }
 
 // languages are the language files of the test console: the texts the
-// route groups answer with, in English and German.
+// route groups answer with, in English and German. New adds the api_errors
+// section of the console's own files.
 var languages = map[string]string{
 	"en": `{"meta":{"lang":"en","name":"English","native_name":"English","direction":"ltr"},` +
 		`"errors":{"server_error":"Server error"},` +
@@ -82,6 +84,38 @@ var languages = map[string]string{
 	"de": `{"meta":{"lang":"de","name":"German","native_name":"Deutsch","direction":"ltr"},` +
 		`"errors":{"server_error":"Serverfehler"},` +
 		`"users":{"not_found":"Benutzer nicht gefunden","user_group_not_found":"Benutzergruppe nicht gefunden"}}`,
+}
+
+var (
+	apiErrorsOnce sync.Once
+	apiErrors     map[string]string
+)
+
+// apiErrorTexts are the api_errors sections of the console's English and
+// German language files, the texts of the route groups' error answers, as
+// JSON objects by language.
+func apiErrorTexts(t *testing.T) map[string]string {
+	apiErrorsOnce.Do(func() {
+		_, here, _, _ := runtime.Caller(0)
+		dir := filepath.Join(filepath.Dir(here), "..", "..", "..", "static", "files", "lang")
+		apiErrors = map[string]string{}
+		for code := range languages {
+			raw, err := os.ReadFile(filepath.Join(dir, code+".json"))
+			if err != nil {
+				continue
+			}
+			var texts struct {
+				APIErrors json.RawMessage `json:"api_errors"`
+			}
+			if json.Unmarshal(raw, &texts) == nil && len(texts.APIErrors) > 0 {
+				apiErrors[code] = string(texts.APIErrors)
+			}
+		}
+	})
+	if len(apiErrors) != len(languages) {
+		t.Fatal("routetest: the api_errors texts of the language files could not be read")
+	}
+	return apiErrors
 }
 
 // New builds a console and starts it on a local port.
@@ -106,7 +140,9 @@ func New(t *testing.T, o Options) *World {
 	if err := os.MkdirAll(langDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	errorTexts := apiErrorTexts(t)
 	for code, content := range languages {
+		content = strings.TrimSuffix(content, "}") + `,"api_errors":` + errorTexts[code] + "}"
 		if err := os.WriteFile(filepath.Join(langDir, code+".json"), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}

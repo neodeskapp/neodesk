@@ -128,7 +128,7 @@ func (h *handlers) serverError(w http.ResponseWriter, r *http.Request, what stri
 	if h.d.Log != nil {
 		h.d.Log.Child("Maintenance").Error(what+":", err)
 	}
-	kit.Fail(w, r, http.StatusInternalServerError, "Internal server error")
+	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.internal_server_error", nil))
 }
 
 // list answers GET /api/maintenance/windows?state=running|upcoming|over:
@@ -217,7 +217,7 @@ func (h *handlers) visible(w http.ResponseWriter, r *http.Request) (win *mainten
 			return win, all, devices, scope, true
 		}
 	}
-	kit.FailCode(w, r, http.StatusNotFound, "Maintenance window not found", "maintenance_not_found")
+	kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.maintenance_window_not_found", nil), "maintenance_not_found")
 	return nil, false, nil, nil, false
 }
 
@@ -266,10 +266,10 @@ func bind(w http.ResponseWriter, r *http.Request, b *body) bool {
 	}
 	var wrong *json.UnmarshalTypeError
 	if errors.As(err, &wrong) && wrong.Field != "" {
-		kit.FailCode(w, r, http.StatusBadRequest, "The member "+wrong.Field+" has the wrong type", "maintenance_body")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.member_wrong_type", kit.Vars("member", wrong.Field)), "maintenance_body")
 		return false
 	}
-	kit.FailCode(w, r, http.StatusBadRequest, "The request needs a JSON object", "maintenance_body")
+	kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.request_needs_json_object", nil), "maintenance_body")
 	return false
 }
 
@@ -578,7 +578,7 @@ func (h *handlers) end(w http.ResponseWriter, r *http.Request) {
 	zone := h.svc.ZoneOf(r.Context(), win)
 	run, running := maintenance.RunningAt(win, zone, now)
 	if !running {
-		kit.FailCode(w, r, http.StatusConflict, "The window is not running", "maintenance_not_running")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.window_not_running", nil), "maintenance_not_running")
 		return
 	}
 	if win.Schedule == maintenance.Once {
@@ -615,14 +615,14 @@ func (h *handlers) extend(w http.ResponseWriter, r *http.Request) {
 	}
 	var b extendBody
 	if err := kit.Bind(r, &b); err != nil || b.Minutes < 1 || b.Minutes > maintenance.MaxDurationMin {
-		kit.FailCode(w, r, http.StatusBadRequest, "Extend by 1 minute to 7 days", "maintenance_extend")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.extend_by_1_minute_7_days", nil), "maintenance_extend")
 		return
 	}
 	now := h.now()
 	zone := h.svc.ZoneOf(r.Context(), win)
 	run, holding := maintenance.HoldRun(win, zone, now)
 	if !holding {
-		kit.FailCode(w, r, http.StatusConflict, "The window is not running", "maintenance_not_running")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.window_not_running", nil), "maintenance_not_running")
 		return
 	}
 	end := run.End
@@ -633,12 +633,12 @@ func (h *handlers) extend(w http.ResponseWriter, r *http.Request) {
 	if win.Schedule == maintenance.Once {
 		if win.EndMS == 0 {
 			// the open window of a fleet task: it ends with the task
-			kit.FailCode(w, r, http.StatusConflict, "The window ends when its fleet task is done", "maintenance_open")
+			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.window_ends_when_fleet_task_done", nil), "maintenance_open")
 			return
 		}
 		win.EndMS = end.UnixMilli()
 		if time.Duration(win.EndMS-win.StartMS)*time.Millisecond > maintenance.MaxOnce {
-			kit.FailCode(w, r, http.StatusBadRequest, "A window can last at most 31 days", "maintenance_extend")
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.window_last_at_most_31_days", nil), "maintenance_extend")
 			return
 		}
 	} else {

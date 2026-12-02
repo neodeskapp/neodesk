@@ -236,7 +236,7 @@ func (h *handlers) control(w http.ResponseWriter, r *http.Request) {
 	var notStarted *servermgmt.StartError
 	if errors.As(err, &notStarted) {
 		h.log.Error("Service command could not be started:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Service command could not be started")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.service_command_could_not_started", nil))
 		return
 	}
 	if err != nil {

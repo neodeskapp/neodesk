@@ -76,11 +76,11 @@ func (h *inboxRoutes) store() *chatstore.Store { return h.d.Chat }
 
 func (h *inboxRoutes) fail(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, chatstore.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Conversation not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.conversation_not_found", nil))
 		return
 	}
 	if h.d.WebUI == nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Internal Server Error")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.internal_server_error_2", nil))
 		return
 	}
 	h.d.WebUI.ServerError(w, r, err, http.StatusInternalServerError)
@@ -346,7 +346,7 @@ func (h *inboxRoutes) conversation(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	user := h.user(r)
 	if !h.hub.MayRead(ctx, user, id) {
-		kit.Fail(w, r, http.StatusNotFound, "Conversation not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.conversation_not_found", nil))
 		return
 	}
 	c, err := h.store().Conversation(ctx, id)
@@ -410,7 +410,7 @@ func (h *inboxRoutes) conversation(w http.ResponseWriter, r *http.Request) {
 func (h *inboxRoutes) supportConversation(w http.ResponseWriter, r *http.Request) (chatstore.Conversation, bool) {
 	id := r.PathValue("id")
 	if chatstore.KindOf(id) != chatstore.ConvSupport || !h.hub.MayRead(r.Context(), h.user(r), id) {
-		kit.Fail(w, r, http.StatusNotFound, "Conversation not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.conversation_not_found", nil))
 		return chatstore.Conversation{}, false
 	}
 	c, err := h.store().Conversation(r.Context(), id)
@@ -448,7 +448,7 @@ func (h *inboxRoutes) changed(ctx context.Context, c chatstore.Conversation) {
 func (h *inboxRoutes) assign(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if !kit.Access(r).HasPermission(permAssign) {
-		kit.Fail(w, r, http.StatusForbidden, "Permission denied: "+permAssign)
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", permAssign)))
 		return
 	}
 	c, ok := h.supportConversation(w, r)
@@ -459,7 +459,7 @@ func (h *inboxRoutes) assign(w http.ResponseWriter, r *http.Request) {
 		AccountID int64 `json:"account_id"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "account_id must be a number")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.account_id_must_number", nil))
 		return
 	}
 	user := h.user(r)
@@ -471,7 +471,7 @@ func (h *inboxRoutes) assign(w http.ResponseWriter, r *http.Request) {
 	if body.AccountID != 0 {
 		p, known := people[body.AccountID]
 		if !known || !h.hub.MayRead(ctx, &session.User{ID: p.ID, Username: p.Username, Role: p.Role}, c.ID) {
-			kit.Fail(w, r, http.StatusBadRequest, "That person cannot see this computer")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.person_cannot_see_computer", nil))
 			return
 		}
 	}
@@ -512,7 +512,7 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 	}
 	user := h.user(r)
 	if c.AssigneeID != user.ID && !kit.Access(r).HasPermission(permAssign) {
-		kit.Fail(w, r, http.StatusForbidden, "Permission denied: "+permAssign)
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", permAssign)))
 		return
 	}
 	var body struct {
@@ -520,7 +520,7 @@ func (h *inboxRoutes) close(w http.ResponseWriter, r *http.Request) {
 		ResolveHelpRequest bool   `json:"resolve_help_request"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	people, _ := h.people(ctx)
@@ -608,11 +608,11 @@ func (h *inboxRoutes) link(w http.ResponseWriter, r *http.Request) {
 		HelpRequestID int64 `json:"help_request_id"`
 	}
 	if err := kit.Bind(r, &body); err != nil || body.TicketID < 0 || body.HelpRequestID < 0 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	if body.TicketID > 0 && !h.ticketReadable(ctx, h.user(r), body.TicketID) {
-		kit.Fail(w, r, http.StatusNotFound, "Ticket not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.ticket_not_found", nil))
 		return
 	}
 	c, err := h.store().Link(ctx, c.ID, body.HelpRequestID, body.TicketID)
@@ -800,7 +800,7 @@ func (h *inboxRoutes) direct(w http.ResponseWriter, r *http.Request) {
 		AccountID int64 `json:"account_id"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "account_id must be a number")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.account_id_must_number", nil))
 		return
 	}
 	people, err := h.people(ctx)
@@ -811,7 +811,7 @@ func (h *inboxRoutes) direct(w http.ResponseWriter, r *http.Request) {
 	p, ok := people[body.AccountID]
 	user := h.user(r)
 	if !ok || p.ID == user.ID || !h.mayTeam(ctx, p) {
-		kit.Fail(w, r, http.StatusBadRequest, "You can't write to that person")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.you_cannot_write_person", nil))
 		return
 	}
 	c, err := h.store().Direct(ctx, user.ID, p.ID)
@@ -831,12 +831,12 @@ func (h *inboxRoutes) newGroup(w http.ResponseWriter, r *http.Request) {
 		Members []int64 `json:"members"`
 	}
 	if err := kit.Bind(r, &body); err != nil || strings.TrimSpace(body.Title) == "" || len(body.Members) == 0 || len(body.Members) > 200 {
-		kit.Fail(w, r, http.StatusBadRequest, "A group needs a name and people")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.group_needs_name_people", nil))
 		return
 	}
 	members, ok := h.teamMembers(ctx, body.Members)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "You can't add one of these people")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.you_cannot_add_one_these_people", nil))
 		return
 	}
 	c, err := h.store().NewGroup(ctx, body.Title, kit.UserID(r), members)
@@ -854,7 +854,7 @@ func (h *inboxRoutes) editGroup(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
 	if chatstore.KindOf(id) != chatstore.ConvGroup || !h.hub.MayRead(ctx, h.user(r), id) {
-		kit.Fail(w, r, http.StatusNotFound, "Conversation not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.conversation_not_found", nil))
 		return
 	}
 	var body struct {
@@ -862,14 +862,14 @@ func (h *inboxRoutes) editGroup(w http.ResponseWriter, r *http.Request) {
 		Members []int64 `json:"members"`
 	}
 	if err := kit.Bind(r, &body); err != nil || len(body.Members) > 200 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	var members []int64
 	if body.Members != nil {
 		var ok bool
 		if members, ok = h.teamMembers(ctx, body.Members); !ok {
-			kit.Fail(w, r, http.StatusBadRequest, "You can't add one of these people")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.you_cannot_add_one_these_people", nil))
 			return
 		}
 	}
@@ -932,20 +932,20 @@ func (h *inboxRoutes) cannedAdd(w http.ResponseWriter, r *http.Request) {
 		Shared bool   `json:"shared"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	owner := kit.UserID(r)
 	if body.Shared {
 		if !kit.Access(r).HasPermission("chat.canned_manage") {
-			kit.Fail(w, r, http.StatusForbidden, "Permission denied: chat.canned_manage")
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", "chat.canned_manage")))
 			return
 		}
 		owner = 0
 	}
 	c, err := h.store().AddCanned(r.Context(), owner, kit.UserID(r), body.Title, body.Body)
 	if errors.Is(err, chatstore.ErrEmpty) {
-		kit.Fail(w, r, http.StatusBadRequest, "A canned reply needs a title and text")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.canned_reply_needs_title_text", nil))
 		return
 	}
 	if err != nil {
@@ -960,16 +960,16 @@ func (h *inboxRoutes) cannedAdd(w http.ResponseWriter, r *http.Request) {
 func (h *inboxRoutes) cannedMine(w http.ResponseWriter, r *http.Request) (chatstore.Canned, bool) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		kit.Fail(w, r, http.StatusNotFound, "Canned reply not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.canned_reply_not_found", nil))
 		return chatstore.Canned{}, false
 	}
 	c, err := h.store().CannedByID(r.Context(), id)
 	if err != nil || (!c.Shared() && c.OwnerID != kit.UserID(r)) {
-		kit.Fail(w, r, http.StatusNotFound, "Canned reply not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.canned_reply_not_found", nil))
 		return c, false
 	}
 	if c.Shared() && !kit.Access(r).HasPermission("chat.canned_manage") {
-		kit.Fail(w, r, http.StatusForbidden, "Permission denied: chat.canned_manage")
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", "chat.canned_manage")))
 		return c, false
 	}
 	return c, true
@@ -985,12 +985,12 @@ func (h *inboxRoutes) cannedEdit(w http.ResponseWriter, r *http.Request) {
 		Body  string `json:"body"`
 	}
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	c, err := h.store().UpdateCanned(r.Context(), c.ID, body.Title, body.Body)
 	if errors.Is(err, chatstore.ErrEmpty) {
-		kit.Fail(w, r, http.StatusBadRequest, "A canned reply needs a title and text")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.canned_reply_needs_title_text", nil))
 		return
 	}
 	if err != nil {
@@ -1086,7 +1086,7 @@ func (h *inboxRoutes) mySettings(w http.ResponseWriter, r *http.Request) {
 func (h *inboxRoutes) setMySettings(w http.ResponseWriter, r *http.Request) {
 	var body AccountSettings
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request", nil))
 		return
 	}
 	key := accountSettings + strconv.FormatInt(kit.UserID(r), 10)
@@ -1109,7 +1109,7 @@ func (h *inboxRoutes) setSettings(w http.ResponseWriter, r *http.Request) {
 		Computers *bool `json:"computers"`
 	}
 	if err := kit.Bind(r, &body); err != nil || body.MailAfterMinutes < 0 || body.MailAfterMinutes > 7*24*60 {
-		kit.Fail(w, r, http.StatusBadRequest, "mail_after_minutes must be between 0 and 10080")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.mail_after_minutes_must_between_0", nil))
 		return
 	}
 	ctx := r.Context()
@@ -1145,12 +1145,12 @@ func (h *inboxRoutes) trail(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		kit.Fail(w, r, http.StatusNotFound, "Message not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.message_not_found", nil))
 		return
 	}
 	msg, err := h.store().Get(ctx, id)
 	if err != nil || !h.hub.MayRead(ctx, h.user(r), msg.ConversationID) {
-		kit.Fail(w, r, http.StatusNotFound, "Message not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.message_not_found", nil))
 		return
 	}
 	list, err := h.store().Trail(ctx, id)

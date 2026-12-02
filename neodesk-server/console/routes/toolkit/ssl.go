@@ -97,14 +97,14 @@ func (h *handlers) ssl(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	host, ok := bodyText(body, "host")
 	if !ok || host == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "Host is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.host_required", nil))
 		return
 	}
 	target := cleanTarget(host)
 	if target == "" || utf16Len(target) > 253 || strings.ContainsFunc(target, func(c rune) bool {
 		return isJSSpace(c) || strings.ContainsRune("<>{}|\\^`", c)
 	}) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid hostname")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_hostname", nil))
 		return
 	}
 	checked, err := h.guard.CheckHost(r.Context(), target, ssrfguard.Options{AllowPrivate: true})
@@ -117,7 +117,7 @@ func (h *handlers) ssl(w http.ResponseWriter, r *http.Request) {
 		port = 443
 	}
 	if port < 1 || port > 65535 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid port")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_port", nil))
 		return
 	}
 

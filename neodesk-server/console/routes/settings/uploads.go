@@ -46,7 +46,7 @@ func readUpload(w http.ResponseWriter, r *http.Request, field string, limit int6
 		return nil, false
 	}
 	if up.File == nil {
-		kit.Fail(w, r, http.StatusBadRequest, "No file provided")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.no_file_provided", nil))
 		return nil, false
 	}
 	return up, true

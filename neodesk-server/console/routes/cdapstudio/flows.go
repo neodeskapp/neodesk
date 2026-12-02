@@ -221,7 +221,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	name, _ := trimmed(body.Get("name"))
 	if name == "" || units(name) > 100 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid flow name")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_flow_name", nil))
 		return
 	}
 	text, problem := flowText(body.Get("flow_json"))
@@ -434,7 +434,7 @@ func (h *handlers) importFlow(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	data := body.Get("flow")
 	if kind := data.Kind(); kind != middleware.KindObject && kind != middleware.KindArray {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid .bdflow format")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_bdflow_format", nil))
 		return
 	}
 	text, problem := flowText(data)

@@ -47,7 +47,7 @@ func (h *handlers) saveBranding(w http.ResponseWriter, r *http.Request) {
 	// The settings are an object; a list names no setting and would only
 	// be stored as a new revision and audited as a change
 	if _, isObject := updates.(*branding.Object); !isObject {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid branding data")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_branding_data", nil))
 		return
 	}
 	mode, setMode := "", false
@@ -221,18 +221,18 @@ func (h *handlers) applyTheme(w http.ResponseWriter, r *http.Request) {
 	result, err := h.d.Branding.ApplyTheme(r.Context(), id)
 	if err != nil {
 		h.log.Error("Apply theme error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to apply theme")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_apply_theme", nil))
 		return
 	}
 	switch result {
 	case branding.ThemeInvalidID:
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid theme id")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_theme_id", nil))
 		return
 	case branding.ThemeNotFound:
-		kit.Fail(w, r, http.StatusNotFound, "Theme not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.theme_not_found", nil))
 		return
 	case branding.ThemeInvalidFormat:
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid theme format")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_theme_format", nil))
 		return
 	}
 	_ = h.d.LogAction(r, "theme_apply", "Applied theme: "+id)
