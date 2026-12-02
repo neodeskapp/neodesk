@@ -397,6 +397,23 @@ for (const role of ROLES) {
 			await expectNoAxeViolations(page);
 		});
 
+		test('audit log check: audit.verify, the admin roles only', async ({ page }) => {
+			await page.goto(`${UI}/security-audit?tab=forwarding`);
+			const me = await who(page);
+			const can = (p: string) => me.isSuperAdmin || me.permissions.includes(p);
+			if (!can('audit.view')) {
+				await expect(noAccess(page)).toBeVisible();
+				return;
+			}
+			await expect(page.getByRole('heading', { level: 2, name: 'Retention' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Check the audit log' })).toHaveCount(
+				can('audit.verify') ? 1 : 0
+			);
+			expect(await refused(page, me.csrf, 'POST', '/api/settings/audit/verify')).toBe(
+				can('audit.verify') ? 200 : 403
+			);
+		});
+
 		test('reports: audit.view; save only for super_admin, admin and global_admin', async ({ page }) => {
 			await page.goto(`${UI}/reports`);
 			const me = await who(page);

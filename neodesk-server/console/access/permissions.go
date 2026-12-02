@@ -265,6 +265,8 @@ var LaterUIPermissions = []string{
 	// Device fields: the Fields card's edit, bulk edit, and the restricted
 	// fields
 	"device.fields_edit", "device.fields_restricted",
+	// The check of the audit log's hash chain on Forwarding
+	"audit.verify",
 }
 
 // GrantedConsolePermissions returns GrantedUIPermissions and then the
