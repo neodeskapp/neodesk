@@ -94,13 +94,12 @@ func New(t testing.TB) *Server {
 	t.Cleanup(func() { auditLogger.Close() })
 	auditLogger.Log(audit.ActionServerStart, "system", "", map[string]string{"version": Version, "mode": cfg.Mode})
 	timeSync := timesync.NewService(database, timesync.Config{
-		Servers:         cfg.GetNTPServers(),
-		Interval:        60 * time.Second,
-		QueryTimeout:    5 * time.Second,
-		MaxSkew:         time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
-		RequireSync:     cfg.BillingRequireSyncedClock,
-		TrustOSNTP:      cfg.BillingTrustOSNTP,
-		BillingTimezone: cfg.BillingTimezone,
+		Servers:      cfg.GetNTPServers(),
+		Interval:     60 * time.Second,
+		QueryTimeout: 5 * time.Second,
+		MaxSkew:      time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
+		RequireSync:  cfg.BillingRequireSyncedClock,
+		TrustOSNTP:   cfg.BillingTrustOSNTP,
 	})
 	billingSvc := billing.NewService(database, timeSync, cfg.BillingRoundingMinutes, cfg.BillingRequireWorkReport)
 

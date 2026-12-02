@@ -68,14 +68,14 @@ func clockWorld(t *testing.T) (*world, string) {
 // (BUGS SE8: Go had no rollback for "billing-clock").
 func TestBillingClockChangeIsCanceledThroughTheRestartRoutes(t *testing.T) {
 	w, envPath := clockWorld(t)
-	before := "PORT=5000\nNTP_SERVERS=old.example\nBILLING_MAX_CLOCK_SKEW_MS=1500\nBILLING_REQUIRE_SYNCED_CLOCK=0\nBILLING_TRUST_OS_NTP=0\nBILLING_TIMEZONE=Europe/Berlin\n"
+	before := "PORT=5000\nNTP_SERVERS=old.example\nBILLING_MAX_CLOCK_SKEW_MS=1500\nBILLING_REQUIRE_SYNCED_CLOCK=0\nBILLING_TRUST_OS_NTP=0\nSERVER_TIMEZONE=Europe/Berlin\n"
 	if err := os.WriteFile(envPath, []byte(before), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	a := w.agent().signIn("admin")
 
 	saved := a.do("PUT", "/api/panel/billing/clock/settings",
-		`{"ntp_servers":"new.example","max_skew_ms":3000,"require_synced_clock":true,"trust_os_ntp":true,"billing_timezone":"Asia/Tokyo"}`,
+		`{"ntp_servers":"new.example","max_skew_ms":3000,"require_synced_clock":true,"trust_os_ntp":true,"server_timezone":"Asia/Tokyo"}`,
 		"Content-Type", "application/json", "X-CSRF-Token", a.csrf())
 	if saved.status != http.StatusOK {
 		t.Fatalf("save: %d %s", saved.status, saved.body)
@@ -106,13 +106,13 @@ func TestBillingClockChangeIsCanceledThroughTheRestartRoutes(t *testing.T) {
 	}
 	content, _ := os.ReadFile(envPath)
 	for _, line := range []string{"NTP_SERVERS=old.example", "BILLING_MAX_CLOCK_SKEW_MS=1500", "BILLING_REQUIRE_SYNCED_CLOCK=0",
-		"BILLING_TRUST_OS_NTP=0", "BILLING_TIMEZONE=Europe/Berlin"} {
+		"BILLING_TRUST_OS_NTP=0", "SERVER_TIMEZONE=Europe/Berlin"} {
 		if !strings.Contains(string(content), line+"\n") {
 			t.Errorf("after the cancel the file lacks %q:\n%s", line, content)
 		}
 	}
 	read := a.get("/api/panel/billing/clock/settings")
-	want := `{"success":true,"settings":{"ntp_servers":"old.example","max_skew_ms":1500,"require_synced_clock":false,"trust_os_ntp":false,"billing_timezone":"Europe/Berlin"},"dockerMode":false}`
+	want := `{"success":true,"settings":{"ntp_servers":"old.example","max_skew_ms":1500,"require_synced_clock":false,"trust_os_ntp":false,"server_timezone":"Europe/Berlin"},"dockerMode":false}`
 	if read.body != want {
 		t.Errorf("after the cancel the settings read\n%s\nwant\n%s", read.body, want)
 	}

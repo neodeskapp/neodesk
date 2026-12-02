@@ -276,7 +276,7 @@ describe('SearchDialog: settings, things to do and recent searches', () => {
 		const option = within(group).getByRole('option', { name: /Time zone/ });
 		expect(option).toHaveTextContent('Settings, Time');
 		await user.click(option);
-		expect(goto).toHaveBeenCalledWith('/app/settings?tab=time#time-billing-timezone');
+		expect(goto).toHaveBeenCalledWith('/app/settings?tab=time#time-server-timezone');
 	});
 
 	test('arrows and Enter reach a setting below the pages', async () => {

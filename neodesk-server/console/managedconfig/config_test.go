@@ -31,7 +31,7 @@ func newFixture(t *testing.T) fixture {
 	}
 	env := map[string]string{"NEODESK_PATH": f.server, "DATA_DIR": f.data}
 	f.cfg = New(Options{
-		ConsoleDir: f.console, Getenv: func(k string) string { return env[k] }, Allowed: []string{"PORT", "SESSION_SECRET", "DB_PATH", "LOG_LEVEL", "TRUST_PROXY"},
+		ConsoleDir: f.console, Getenv: func(k string) string { return env[k] }, Allowed: []string{"PORT", "SESSION_SECRET", "DB_PATH", "LOG_LEVEL", "TRUST_PROXY", "SERVER_TIMEZONE"},
 		Now: func() time.Time { return time.Date(2026, 11, 18, 10, 20, 30, 456e6, time.UTC) }, PID: 9,
 	})
 	return f
@@ -75,6 +75,8 @@ func TestValidate(t *testing.T) {
 		{changes("DB_PATH", f.server+"-other/db"), "Path is outside NeoDesk roots for DB_PATH"},
 		{changes("LOG_LEVEL", "verbose"), "Invalid value for LOG_LEVEL"},
 		{changes("TRUST_PROXY", "maybe"), "Invalid boolean for TRUST_PROXY"},
+		{changes("SERVER_TIMEZONE", "Mars/Olympus"), "Invalid time zone for SERVER_TIMEZONE: use an IANA name such as Europe/Berlin"},
+		{changes("SERVER_TIMEZONE", "Local"), "Invalid time zone for SERVER_TIMEZONE: use an IANA name such as Europe/Berlin"},
 		{changes("PORT", nil), "Invalid value for PORT"},
 		{changes("PORT", []any{"1"}), "Invalid value for PORT"},
 		{nil, "No configuration changes supplied"},
@@ -86,6 +88,9 @@ func TestValidate(t *testing.T) {
 	}
 	if _, err := f.cfg.Validate(nil, false); err == nil || err.Error() != "Configuration changes must be an object" {
 		t.Errorf("not an object: %v", err)
+	}
+	if s, msg := validate(f.cfg, changes("SERVER_TIMEZONE", "Pacific/Auckland")); msg != "" || s[0].Value != "Pacific/Auckland" {
+		t.Errorf("server time zone: %v %s", s, msg)
 	}
 	ok, msg := validate(f.cfg, changes("DB_PATH", filepath.Join(f.server, "db_v2.sqlite3"), "PORT", 5000.0, "TRUST_PROXY", true, "LOG_LEVEL", "debug"))
 	if msg != "" || ok[1].Value != "5000" || ok[2].Value != "true" {
@@ -185,7 +190,7 @@ func TestEverySecretKeyOfTheAllowlistIsMasked(t *testing.T) {
 		"METRICS_HTTP", "METRICS_HTTP_BUCKETS", "METRICS_IP_ALLOWLIST", "METRICS_JOBS", "METRICS_LISTEN", "METRICS_PUBLIC",
 		"METRICS_RELAY", "METRICS_RENDEZVOUS", "METRICS_RUNTIME", "NODE_METRICS_PORT", "NODE_ENV", "NTP_SERVERS", "PANEL_PUBLIC_HOST", "PANEL_PUBLIC_URL", "PANEL_SIGNAL_PROXY_CIDRS",
 		"PANEL_TRUST_ALLOWED_HOSTS", "PORT", "PUBLIC_API_URL", "PUBLIC_RELAY_SERVER", "PUBLIC_SERVER_ID",
-		"PUB_KEY_PATH", "RUSTDESK_API_PROXY", "RUSTDESK_API_TLS", "RUSTDESK_DIR", "SERVER_BACKEND",
+		"PUB_KEY_PATH", "RUSTDESK_API_PROXY", "RUSTDESK_API_TLS", "RUSTDESK_DIR", "SERVER_BACKEND", "SERVER_TIMEZONE",
 		"SESSION_IDLE_TIMEOUT", "SESSION_IDLE_WARN_MS", "SESSION_MAX_AGE", "SESSION_MAX_PER_USER", "SESSION_REMEMBER_MAX_AGE", "SMTP_ALERT_EMAIL",
 		"SMTP_FROM", "SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_TLS_VERIFY", "SMTP_USER", "SSL_CA_PATH",
 		"SSL_CERT_PATH", "SSL_KEY_PATH", "STORE_ADMIN_CREDENTIALS", "TRUSTED_PROXIES", "TRUST_PROXY",

@@ -1,11 +1,11 @@
 package billing
 
 import (
-	"log"
 	"strconv"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 func (s *Service) nowUTC() time.Time {
@@ -18,29 +18,14 @@ func (s *Service) nowUTC() time.Time {
 	return time.Now().UTC()
 }
 
+// billingLocation is the zone billing months begin and end in: the
+// server's time zone.
 func (s *Service) billingLocation() *time.Location {
-	tz := ""
-	if s.clock != nil {
-		tz = s.clock.BillingTimezone()
-	}
-	if tz == "" {
-		return time.UTC
-	}
-	loc, err := time.LoadLocation(tz)
-	if err != nil {
-		log.Printf("[billing] invalid BILLING_TIMEZONE %q: %v — using UTC", tz, err)
-		return time.UTC
-	}
-	return loc
+	return serverzone.Location()
 }
 
 func (s *Service) billingTimezoneName() string {
-	if s.clock != nil {
-		if tz := s.clock.BillingTimezone(); tz != "" {
-			return tz
-		}
-	}
-	return "UTC"
+	return s.billingLocation().String()
 }
 
 // EnsureContractPeriod resets remaining_minutes at month start while keeping history

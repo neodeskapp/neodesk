@@ -6,7 +6,7 @@
 //
 // The settings live in the console's .env file (NTP_SERVERS,
 // BILLING_MAX_CLOCK_SKEW_MS, BILLING_REQUIRE_SYNCED_CLOCK,
-// BILLING_TRUST_OS_NTP, BILLING_TIMEZONE), which the server reads when it
+// BILLING_TRUST_OS_NTP, SERVER_TIMEZONE), which the server reads when it
 // starts: a save takes effect after a restart, and the restart
 // transaction can put the old values back (Service.Rollback). In the
 // Docker layout with one container for the console and one for the
@@ -33,24 +33,24 @@ import (
 // The defaults of the settings. trust_os_ntp defaults to true on Linux
 // and to false elsewhere (Options.Linux).
 const (
-	DefaultNTPServers      = "pool.ntp.org,time.google.com,time.cloudflare.com"
-	DefaultMaxSkewMS       = 2000
-	DefaultBillingTimezone = "UTC"
+	DefaultNTPServers     = "pool.ntp.org,time.google.com,time.cloudflare.com"
+	DefaultMaxSkewMS      = 2000
+	DefaultServerTimezone = "UTC"
 	// maxSkewLimit is the largest skew a save takes, in milliseconds.
 	maxSkewLimit = 600000
 )
 
 // The refusals of a save. Their texts are what the route answers.
 var (
-	ErrInvalidNTPServers      = errors.New("invalid_ntp_servers")
-	ErrInvalidMaxSkew         = errors.New("invalid_max_skew")
-	ErrInvalidBillingTimezone = errors.New("invalid_billing_timezone")
+	ErrInvalidNTPServers     = errors.New("invalid_ntp_servers")
+	ErrInvalidMaxSkew        = errors.New("invalid_max_skew")
+	ErrInvalidServerTimezone = errors.New("invalid_server_timezone")
 )
 
 // IsRefusal reports whether err is one of the three refusals of a save,
 // which the route answers with 400.
 func IsRefusal(err error) bool {
-	return errors.Is(err, ErrInvalidNTPServers) || errors.Is(err, ErrInvalidMaxSkew) || errors.Is(err, ErrInvalidBillingTimezone)
+	return errors.Is(err, ErrInvalidNTPServers) || errors.Is(err, ErrInvalidMaxSkew) || errors.Is(err, ErrInvalidServerTimezone)
 }
 
 // CommonTimezones are the zones the settings page offers in its list.
@@ -100,7 +100,7 @@ type Settings struct {
 	MaxSkewMS          float64 `json:"max_skew_ms"`
 	RequireSyncedClock bool    `json:"require_synced_clock"`
 	TrustOSNTP         bool    `json:"trust_os_ntp"`
-	BillingTimezone    string  `json:"billing_timezone"`
+	ServerTimezone     string  `json:"server_timezone"`
 }
 
 // Object is the settings as a JSON object, for a rollback descriptor.
@@ -110,7 +110,7 @@ func (s Settings) Object() *goapi.Object {
 		"max_skew_ms", s.MaxSkewMS,
 		"require_synced_clock", s.RequireSyncedClock,
 		"trust_os_ntp", s.TrustOSNTP,
-		"billing_timezone", s.BillingTimezone,
+		"server_timezone", s.ServerTimezone,
 	)
 }
 
@@ -166,19 +166,19 @@ func (s *Service) NormalizeSettings(raw any) (Settings, error) {
 			skew = DefaultMaxSkewMS
 		}
 	}
-	zone, err := textOr(member(raw, "billing_timezone"), DefaultBillingTimezone)
+	zone, err := textOr(member(raw, "server_timezone"), DefaultServerTimezone)
 	if err != nil {
 		return Settings{}, err
 	}
 	if zone = jsTrim(zone); zone == "" {
-		zone = DefaultBillingTimezone
+		zone = DefaultServerTimezone
 	}
 	return Settings{
 		NTPServers:         strings.Join(kept, ","),
 		MaxSkewMS:          skew,
 		RequireSyncedClock: flagOr(member(raw, "require_synced_clock"), true),
 		TrustOSNTP:         flagOr(member(raw, "trust_os_ntp"), s.opts.Linux),
-		BillingTimezone:    zone,
+		ServerTimezone:     zone,
 	}, nil
 }
 
@@ -208,8 +208,8 @@ func (s *Service) ValidateSettings(raw any) (Settings, error) {
 	if settings.MaxSkewMS < 1 || settings.MaxSkewMS > maxSkewLimit || settings.MaxSkewMS != math.Trunc(settings.MaxSkewMS) {
 		return Settings{}, ErrInvalidMaxSkew
 	}
-	if !IsValidIANATimezone(settings.BillingTimezone) {
-		return Settings{}, ErrInvalidBillingTimezone
+	if !IsValidIANATimezone(settings.ServerTimezone) {
+		return Settings{}, ErrInvalidServerTimezone
 	}
 	return settings, nil
 }

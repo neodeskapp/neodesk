@@ -4,18 +4,16 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
-	"github.com/neodeskapp/neodesk/neodesk-server/console/billingclock"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/maintenance"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // newMaintenance makes the maintenance windows' service: the devices of a
@@ -77,29 +75,10 @@ func (s *Server) newMaintenance(api *goapi.Client, lease func() bool) *maintenan
 			return out, true, nil
 		},
 	}
-	clock := billingclock.New(billingclock.Options{GoAPI: api, Linux: runtime.GOOS == "linux",
-		EnvPath: s.cfg.EnvPath, Docker: s.cfg.Docker, Getenv: s.cfg.Getenv})
-	var zoneMu sync.Mutex
-	var zone *time.Location
-	var zoneAt time.Time
-	serverZone := func(ctx context.Context) *time.Location {
-		zoneMu.Lock()
-		defer zoneMu.Unlock()
-		if zone != nil && time.Since(zoneAt) < time.Minute {
-			return zone
-		}
-		zone, zoneAt = time.UTC, time.Now()
-		if settings, err := clock.GetRuntimeClockSettings(ctx); err == nil && settings.BillingTimezone != "" {
-			if z, err := time.LoadLocation(settings.BillingTimezone); err == nil {
-				zone = z
-			}
-		}
-		return zone
-	}
 	return maintenance.New(maintenance.Options{
 		DB:      d.Store,
 		Resolve: resolver.Resolve,
-		Zone:    serverZone,
+		Zone:    func(context.Context) *time.Location { return serverzone.Location() },
 		Audit: func(ctx context.Context, action, details string) {
 			if d.Audit != nil {
 				_ = d.Audit.Write(ctx, 0, action, details, "")

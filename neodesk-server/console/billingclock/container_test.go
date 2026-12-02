@@ -19,7 +19,7 @@ func TestClockSettingsInAContainerGoToTheServer(t *testing.T) {
 	// A folder that isn't there: writing the file fails as /app/.env did
 	envPath := filepath.Join(t.TempDir(), "app", ".env")
 	stub := &apiStub{answer: &apiAnswer{Data: json.RawMessage(`{"config":{"ntp_servers":"time.example.org","max_skew_ms":1500,` +
-		`"require_synced_clock":false,"trust_os_ntp":true,"billing_timezone":"Europe/Berlin"},"status":{"synced":true}}`)}}
+		`"require_synced_clock":false,"trust_os_ntp":true,"server_timezone":"Europe/Berlin"},"status":{"synced":true}}`)}}
 	s := New(Options{
 		EnvPath:  envPath,
 		Docker:   true,
@@ -31,12 +31,12 @@ func TestClockSettingsInAContainerGoToTheServer(t *testing.T) {
 		t.Fatal("a console in a container does not save through the server")
 	}
 	body := goapi.NewObject("ntp_servers", "time.example.org", "max_skew_ms", 1500.0, "require_synced_clock", false,
-		"trust_os_ntp", true, "billing_timezone", "Europe/Berlin")
+		"trust_os_ntp", true, "server_timezone", "Europe/Berlin")
 	result, err := s.SaveClockSettings(context.Background(), body)
 	if err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if !result.DockerMode || result.Settings.BillingTimezone != "Europe/Berlin" || result.Settings.MaxSkewMS != 1500 {
+	if !result.DockerMode || result.Settings.ServerTimezone != "Europe/Berlin" || result.Settings.MaxSkewMS != 1500 {
 		t.Errorf("saved %+v", result)
 	}
 	if len(stub.calls) != 1 || stub.calls[0].Method != "PUT" || stub.calls[0].Path != "/timesync/config" {
@@ -48,12 +48,12 @@ func TestClockSettingsInAContainerGoToTheServer(t *testing.T) {
 
 	stub.calls = nil
 	stub.answer = &apiAnswer{Data: json.RawMessage(`{"ntp_servers":"time.example.org","max_skew_ms":1500,` +
-		`"require_synced_clock":false,"trust_os_ntp":true,"billing_timezone":"Europe/Berlin"}`)}
+		`"require_synced_clock":false,"trust_os_ntp":true,"server_timezone":"Europe/Berlin"}`)}
 	got, err := s.GetRuntimeClockSettings(context.Background())
 	if err != nil {
 		t.Fatalf("read: %v", err)
 	}
-	if got.NTPServers != "time.example.org" || got.MaxSkewMS != 1500 || got.RequireSyncedClock || got.BillingTimezone != "Europe/Berlin" {
+	if got.NTPServers != "time.example.org" || got.MaxSkewMS != 1500 || got.RequireSyncedClock || got.ServerTimezone != "Europe/Berlin" {
 		t.Errorf("read %+v, want what the server reports", got)
 	}
 	if len(stub.calls) != 1 || stub.calls[0].Method != "GET" || stub.calls[0].Path != "/timesync/config" {

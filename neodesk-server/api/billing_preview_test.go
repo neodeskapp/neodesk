@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
-	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // previewCall answers GET path on the internal handler as the console.
@@ -33,10 +33,14 @@ func previewPackage(t *testing.T, database db.Database) {
 
 // TestBillingPackagePreviewUsesTheServerClock: the month a preview shows
 // by default, and the first of the months it offers, is the server
-// clock's month in the billing zone, not the host's wall clock.
+// clock's month in the server's time zone, not the host's wall clock.
 func TestBillingPackagePreviewUsesTheServerClock(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	srv.SetTimeSyncService(timesync.NewService(database, timesync.Config{BillingTimezone: "Europe/Berlin"}))
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(berlin))
 	srv.now = func() time.Time { return time.Date(2025, 3, 31, 22, 30, 0, 0, time.UTC) }
 	previewPackage(t, database)
 	code, out := previewCall(t, srv, "/api/billing/packages/pkg-preview/preview")
@@ -48,22 +52,6 @@ func TestBillingPackagePreviewUsesTheServerClock(t *testing.T) {
 	}
 	if periods, _ := out["available_periods"].([]any); len(periods) == 0 || periods[0] != "2025-04" {
 		t.Errorf("available_periods = %v, want 2025-04 first", out["available_periods"])
-	}
-}
-
-// TestBillingPackagePreviewRefusesAnInvalidZone: a billing zone that does
-// not load is an error, not a preview computed in UTC under the zone's
-// name.
-func TestBillingPackagePreviewRefusesAnInvalidZone(t *testing.T) {
-	srv, database := newInternalServer(t, nil)
-	srv.SetTimeSyncService(timesync.NewService(database, timesync.Config{BillingTimezone: "Mars/Olympus_Mons"}))
-	previewPackage(t, database)
-	code, out := previewCall(t, srv, "/api/billing/packages/pkg-preview/preview?period=2025-03")
-	if code != http.StatusBadRequest {
-		t.Fatalf("preview with an invalid zone: %d %v, want 400", code, out)
-	}
-	if out["timezone"] != nil {
-		t.Errorf("the answer names the zone %v as if it applied", out["timezone"])
 	}
 }
 

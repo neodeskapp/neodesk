@@ -107,9 +107,9 @@ export function zoneNow(zone: string, locale: string | undefined, now: Date = ne
 
 /** Server error codes and the keys that say them as sentences */
 export const TIME_ERRORS: Readonly<
-	Record<string, { key: string; field: 'billing_timezone' | 'ntp_servers' | 'max_skew_ms' }>
+	Record<string, { key: string; field: 'server_timezone' | 'ntp_servers' | 'max_skew_ms' }>
 > = {
-	invalid_billing_timezone: { key: 'settings.time.error_timezone', field: 'billing_timezone' },
+	invalid_server_timezone: { key: 'settings.time.error_timezone', field: 'server_timezone' },
 	invalid_ntp_servers: { key: 'settings.time.error_servers', field: 'ntp_servers' },
 	invalid_max_skew: { key: 'settings.time.error_skew', field: 'max_skew_ms' }
 };
@@ -196,6 +196,6 @@ export function clockPayload(v: TimeValues) {
 		max_skew_ms: Number(v.max_skew_ms),
 		require_synced_clock: v.require_synced_clock,
 		trust_os_ntp: v.trust_os_ntp,
-		billing_timezone: chosenZone(v.custom, v.zone)
+		server_timezone: chosenZone(v.custom, v.zone)
 	};
 }

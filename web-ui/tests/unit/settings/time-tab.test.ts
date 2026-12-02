@@ -31,7 +31,7 @@ function routes() {
 				max_skew_ms: 2000,
 				require_synced_clock: true,
 				trust_os_ntp: true,
-				billing_timezone: 'Europe/Berlin'
+				server_timezone: 'Europe/Berlin'
 			},
 			dockerMode: false
 		}),
@@ -89,6 +89,6 @@ test('Reset puts the default servers in; Save asks about the restart and sends t
 	expect(confirm).toHaveBeenCalledTimes(1);
 	expect(server.sent('PUT', SETTINGS)[0]).toMatchObject({
 		ntp_servers: 'pool.ntp.org,time.google.com',
-		billing_timezone: 'Europe/Berlin'
+		server_timezone: 'Europe/Berlin'
 	});
 });

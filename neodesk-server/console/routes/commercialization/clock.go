@@ -52,7 +52,7 @@ type savedClock struct {
 
 // saveClockSettings answers PUT /api/panel/billing/clock/settings with
 // the body {ntp_servers, max_skew_ms, require_synced_clock,
-// trust_os_ntp, billing_timezone}; what is missing gets its default.
+// trust_os_ntp, server_timezone}; what is missing gets its default.
 // The settings take effect when the server restarts, so the save is a
 // change of the operator's restart transaction, which can put back the
 // settings from before (restartRequired). The file is written only once
@@ -63,11 +63,11 @@ type savedClock struct {
 //
 // A body with none of the settings answers 400 No settings to save; a
 // refused value answers 400 with invalid_ntp_servers, invalid_max_skew
-// or invalid_billing_timezone; anything else that fails answers 500 with
+// or invalid_server_timezone; anything else that fails answers 500 with
 // its message.
 func (h *handlers) saveClockSettings(w http.ResponseWriter, r *http.Request) {
 	body := jsreq.Body(r)
-	if refuseNothingToSave(w, r, body, "ntp_servers", "max_skew_ms", "require_synced_clock", "trust_os_ntp", "billing_timezone") {
+	if refuseNothingToSave(w, r, body, "ntp_servers", "max_skew_ms", "require_synced_clock", "trust_os_ntp", "server_timezone") {
 		return
 	}
 	previous, err := h.clock.GetRuntimeClockSettings(r.Context())

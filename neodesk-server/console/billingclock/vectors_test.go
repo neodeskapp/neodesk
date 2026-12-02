@@ -162,7 +162,7 @@ func TestHostZoneVectors(t *testing.T) {
 		if !IsValidIANATimezone(detected) {
 			// The server's loader cannot load Node's answer (BUGS CM2): TZ
 			// when it can load that, else UTC
-			detected = DefaultBillingTimezone
+			detected = DefaultServerTimezone
 			if v.TZ != nil && IsValidIANATimezone(*v.TZ) {
 				detected = jsTrim(*v.TZ)
 			}
@@ -393,7 +393,7 @@ func zoneFix(body any, validated *outcome) bool {
 	if validated.Error != nil || !refusedZone(body) {
 		return false
 	}
-	message := ErrInvalidBillingTimezone.Error()
+	message := ErrInvalidServerTimezone.Error()
 	validated.Value, validated.Error = nil, &message
 	return true
 }
@@ -405,7 +405,7 @@ func refusedZone(body any) bool {
 	if !ok {
 		return false
 	}
-	zone, ok := obj.Get("billing_timezone").(string)
+	zone, ok := obj.Get("server_timezone").(string)
 	return ok && jsTrim(zone) != "" && !loadsAsWritten(zone)
 }
 
@@ -499,8 +499,8 @@ func TestServiceVectors(t *testing.T) {
 // (BUGS.md RV95).
 func TestRollbackPutsBackWhatTheSaveChecksRefuse(t *testing.T) {
 	for _, old := range []string{
-		"BILLING_TIMEZONE=europe/berlin\n",
-		"BILLING_TIMEZONE=+01:00\n",
+		"SERVER_TIMEZONE=europe/berlin\n",
+		"SERVER_TIMEZONE=+01:00\n",
 		"BILLING_MAX_CLOCK_SKEW_MS=900000\n",
 		"NTP_SERVERS=ntp_1.example,pool.ntp.org\n",
 	} {
@@ -513,7 +513,7 @@ func TestRollbackPutsBackWhatTheSaveChecksRefuse(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: read: %v", old, err)
 		}
-		if _, err := s.SaveClockSettings(context.Background(), goapi.NewObject("billing_timezone", "Europe/Paris")); err != nil {
+		if _, err := s.SaveClockSettings(context.Background(), goapi.NewObject("server_timezone", "Europe/Paris")); err != nil {
 			t.Fatalf("%q: save: %v", old, err)
 		}
 		if err := s.Rollback(context.Background(), goapi.NewObject("type", "billing-clock", "settings", before.Object())); err != nil {
@@ -601,7 +601,7 @@ func TestSaveAndReadVectors(t *testing.T) {
 		if (sv.Result.Error == nil || len(sv.Calls) > 0) && refusedZone(parsed) {
 			// Node's checks took the settings; the zone the server's
 			// loader cannot load is refused before any call or write (CM2)
-			message := ErrInvalidBillingTimezone.Error()
+			message := ErrInvalidServerTimezone.Error()
 			sv.Result, sv.Calls, sv.After = outcome{Error: &message}, nil, "PORT=5000\n"
 			zones++
 		}

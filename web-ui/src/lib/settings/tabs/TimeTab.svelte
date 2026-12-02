@@ -1,5 +1,5 @@
 <!--
-  Settings › Time (server.config): the billing time zone and the clock
+  Settings › Time (server.config): the server's time zone and the clock
   synchronisation, as one draft with one save bar (PATTERN.md rule 1).
   The time servers are a list with a message per wrong entry; the
   expert options sit behind Advanced. Each row says where its value comes
@@ -110,7 +110,7 @@
 	const problems = $derived<Partial<Record<string, string>>>(timeProblems(v));
 
 	function toValues(s: ClockSettings | null | undefined): TimeValues {
-		const zone = s?.billing_timezone || 'UTC';
+		const zone = s?.server_timezone || 'UTC';
 		const inList = zones.includes(zone);
 		return {
 			zone: inList ? zone : 'UTC',
@@ -125,7 +125,7 @@
 
 	/** The saved values, with the saved zone added to the list when it is new */
 	function withZones(s: ClockSettings): TimeValues {
-		zones = zoneChoices(s.billing_timezone || 'UTC', common);
+		zones = zoneChoices(s.server_timezone || 'UTC', common);
 		const values = toValues(s);
 		if (values.custom) customOpen = true;
 		return values;
@@ -146,7 +146,7 @@
 					.catch(() => (sources = {}))
 			]);
 			dockerMode = !!data.dockerMode;
-			draft.load(withZones(data.settings ?? { ntp_servers: '', billing_timezone: 'UTC' }));
+			draft.load(withZones(data.settings ?? { ntp_servers: '', server_timezone: 'UTC' }));
 			refused = {};
 			loadError = '';
 			loaded = true;
@@ -166,7 +166,7 @@
 	}
 
 	/** An action that fills the field (unsaved); Save stores it */
-	async function useServerZone() {
+	async function useHostZone() {
 		detecting = true;
 		try {
 			const data = await detectTimezone();
@@ -237,7 +237,7 @@
 					const known = err instanceof ApiError ? TIME_ERRORS[err.message] : undefined;
 					if (known) {
 						const field =
-							known.field === 'billing_timezone' ? (values.custom.trim() ? 'custom' : 'zone') : known.field;
+							known.field === 'server_timezone' ? (values.custom.trim() ? 'custom' : 'zone') : known.field;
 						refused = { [field]: t(known.key) };
 						throw new Error(t(known.key), { cause: err });
 					}
@@ -268,8 +268,8 @@
 
 	const src = (field: string) => sourceInfo(sources[`clock.${field}`]);
 	const zoneSource = $derived.by(() => {
-		const info = src('billing_timezone');
-		// The default is the zone the server's system uses; resetting picks it in the list
+		const info = src('server_timezone');
+		// The default is UTC; resetting picks it in the list
 		return sourceRow(draft, 'zone', { ...info, hasDefault: info.hasDefault && !v.custom.trim() });
 	});
 
@@ -388,11 +388,11 @@
 				consequence={t('settings.time.billing_month_hint')}
 			>
 				<SettingRow
-					id="time-billing-timezone"
+					id="time-server-timezone"
 					label={t('settings.time.billing_timezone')}
 					help={zoneHint}
 					error={refused.zone ?? ''}
-					keyName="BILLING_TIMEZONE"
+					keyName="SERVER_TIMEZONE"
 					{...zoneSource}
 				>
 					{#snippet control(f)}
@@ -405,7 +405,7 @@
 								options={zoneOptions}
 								bind:value={() => v.zone, (z) => draft.set('zone', z ?? 'UTC')}
 							/>
-							<Button id="time-detect-timezone-btn" busy={detecting} onclick={useServerZone}
+							<Button id="time-detect-timezone-btn" busy={detecting} onclick={useHostZone}
 								>{t('settings.time.use_server_zone')}</Button
 							>
 						</div>
@@ -415,7 +415,7 @@
 				<div class="advanced" id="time-custom-zone">
 					<Disclosure title={t('settings.time.custom_zone_toggle')} level={3} bind:open={customOpen}>
 						<SettingRow
-							id="time-billing-timezone-custom"
+							id="time-server-timezone-custom"
 							label={t('settings.time.custom_zone_label')}
 							help={t('settings.time.custom_timezone_hint')}
 							error={refused.custom ?? ''}

@@ -172,7 +172,7 @@ export const TERMS: Readonly<Record<string, string>> = {
 	'email-mail-intake':
 		'tickets by email mail intake imap mailbox inbox support address helpdesk tickets per e-mail postfach posteingang support-adresse',
 	// Time
-	'time-billing-timezone': 'timezone tz zeitzone',
+	'time-server-timezone': 'timezone tz zeitzone',
 	'time-clock-ntp-servers': 'ntp clock sync zeitsynchronisation',
 	'time-clock-require-sync': 'billing abrechnung',
 	'time-clock-max-skew': 'skew drift abweichung',

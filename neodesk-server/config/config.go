@@ -19,6 +19,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // Enrollment mode constants for Dual Key System.
@@ -251,7 +252,9 @@ type Config struct {
 	BillingTrustOSNTP         bool   // Trust OS NTP (timedatectl) when direct queries fail
 	BillingRoundingMinutes    int    // Billable minute rounding (1, 10, 15)
 	BillingRequireWorkReport  bool   // Require technician report before session close
-	BillingTimezone           string // IANA timezone for billing month boundaries (e.g. Europe/Warsaw)
+	// ServerTimezone is SERVER_TIMEZONE, the IANA zone of everything the
+	// server schedules or groups by day (package serverzone); empty is UTC.
+	ServerTimezone string
 
 	connectionMu sync.RWMutex
 }
@@ -401,7 +404,6 @@ func DefaultConfig() *Config {
 		BillingRequireSyncedClock: true,
 		BillingTrustOSNTP:         runtime.GOOS == "linux",
 		BillingRoundingMinutes:    money.DefaultRoundingMinutes,
-		BillingTimezone:           "", // empty → resolve from OS / UTC at use site
 	}
 }
 
@@ -728,27 +730,19 @@ func (c *Config) LoadEnv() {
 		}
 	}
 	readSwitch("BILLING_REQUIRE_WORK_REPORT", &c.BillingRequireWorkReport)
+	if v, ok := os.LookupEnv(serverzone.EnvVar); ok {
+		c.ServerTimezone = strings.TrimSpace(v)
+	}
+	// BILLING_TIMEZONE is gone; a start that still has it says so
 	if v := strings.TrimSpace(os.Getenv("BILLING_TIMEZONE")); v != "" {
-		if _, err := time.LoadLocation(v); err == nil {
-			c.BillingTimezone = v
-		}
+		log.Printf("[config] WARN: BILLING_TIMEZONE=%s is not read: the server's time zone is %s (now %q)", v, serverzone.EnvVar, c.ServerTimezone)
 	}
 }
 
-// BillingLocation returns the IANA location used for monthly billing boundaries.
-// Falls back to the process local zone, then UTC.
-func (c *Config) BillingLocation() *time.Location {
-	if c != nil {
-		if tz := strings.TrimSpace(c.BillingTimezone); tz != "" {
-			if loc, err := time.LoadLocation(tz); err == nil {
-				return loc
-			}
-		}
-	}
-	if loc := time.Local; loc != nil {
-		return loc
-	}
-	return time.UTC
+// ServerLocation is the zone SERVER_TIMEZONE names, UTC when it is empty,
+// and an error for a name that is no time zone.
+func (c *Config) ServerLocation() (*time.Location, error) {
+	return serverzone.Load(c.ServerTimezone)
 }
 
 // ValidateAdminInterface rejects an enabled admin TCP listener without a

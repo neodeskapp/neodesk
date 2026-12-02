@@ -13,8 +13,8 @@ import (
 // saved settings pass the checks of a save.
 func FuzzSettings(f *testing.F) {
 	for _, seed := range []string{`{}`, `[]`, `null`, `{"ntp_servers":"a.example, b.example","max_skew_ms":"3000ms"}`,
-		`{"ntp_servers":["x",{"toString":1}]}`, `{"max_skew_ms":1e21,"billing_timezone":" europe/berlin "}`,
-		`{"billing_timezone":"+05:30","trust_os_ntp":null,"require_synced_clock":"0"}`, `{"ntp_servers":"fe80::1%eth0"}`} {
+		`{"ntp_servers":["x",{"toString":1}]}`, `{"max_skew_ms":1e21,"server_timezone":" europe/berlin "}`,
+		`{"server_timezone":"+05:30","trust_os_ntp":null,"require_synced_clock":"0"}`, `{"ntp_servers":"fe80::1%eth0"}`} {
 		f.Add(seed)
 	}
 	s := New(Options{Linux: true, HostZone: func() string { return "UTC" }, TZ: func() string { return "" }})
@@ -31,7 +31,7 @@ func FuzzSettings(f *testing.F) {
 		if err != nil || again != normalized {
 			t.Fatalf("%s: normalized %+v, again %+v (%v)", body, normalized, again, err)
 		}
-		if normalized.MaxSkewMS <= 0 || normalized.BillingTimezone == "" || strings.Contains(normalized.NTPServers, ",,") {
+		if normalized.MaxSkewMS <= 0 || normalized.ServerTimezone == "" || strings.Contains(normalized.NTPServers, ",,") {
 			t.Fatalf("%s: normalized to %+v", body, normalized)
 		}
 		valid, err := s.ValidateSettings(raw)
@@ -41,7 +41,7 @@ func FuzzSettings(f *testing.F) {
 			}
 			return
 		}
-		if valid.MaxSkewMS > maxSkewLimit || !IsValidIANATimezone(valid.BillingTimezone) {
+		if valid.MaxSkewMS > maxSkewLimit || !IsValidIANATimezone(valid.ServerTimezone) {
 			t.Fatalf("%s: validated %+v", body, valid)
 		}
 		for _, server := range strings.Split(valid.NTPServers, ",") {
@@ -80,7 +80,7 @@ func FuzzZone(f *testing.F) {
 // FuzzEnvFile reads .env text: no key is empty or holds "=", and the
 // settings read from a file that the package wrote are the ones written.
 func FuzzEnvFile(f *testing.F) {
-	for _, seed := range []string{"", "A=1\nB=2", " NTP_SERVERS = a.example \r\n#x\n=y", "BILLING_TIMEZONE=\u00a0UTC\u2028X=1", "\ufeffA=b=c"} {
+	for _, seed := range []string{"", "A=1\nB=2", " NTP_SERVERS = a.example \r\n#x\n=y", "SERVER_TIMEZONE=\u00a0UTC\u2028X=1", "\ufeffA=b=c"} {
 		f.Add(seed)
 	}
 	s := New(Options{Linux: true, HostZone: func() string { return "UTC" }, TZ: func() string { return "" }})

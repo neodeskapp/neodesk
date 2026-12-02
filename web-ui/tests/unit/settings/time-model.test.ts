@@ -45,7 +45,7 @@ describe('the checks of a save', () => {
 		expect(timeProblems({ ...ok, ntp_servers: ['ntp:123'] }).ntp_servers).toBeTruthy();
 		expect(timeProblems({ ...ok, max_skew_ms: 0 }).max_skew_ms).toBeTruthy();
 		expect(timeProblems({ ...ok, max_skew_ms: null }).max_skew_ms).toBeTruthy();
-		expect(clockPayload({ ...ok, custom: ' America/Bogota ' }).billing_timezone).toBe('America/Bogota');
-		expect(clockPayload(ok).billing_timezone).toBe('Europe/Berlin');
+		expect(clockPayload({ ...ok, custom: ' America/Bogota ' }).server_timezone).toBe('America/Bogota');
+		expect(clockPayload(ok).server_timezone).toBe('Europe/Berlin');
 	});
 });
