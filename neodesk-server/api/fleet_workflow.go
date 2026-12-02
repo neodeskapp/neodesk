@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The step types of the workflow builder (web-ui/src/lib/canvas/workflow.ts).
@@ -619,7 +620,7 @@ func (p *wfPlan) addAction(name string, n *wfNode, variant, taskType, script str
 // run keeps to the device scope of actor ("schedule:<account>" for a
 // schedule's run), workflows it starts included.
 func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow, g *wfGraph, onlyTrigger string, dry bool) (string, []int64, []string) {
-	now := time.Now()
+	now := s.now()
 	p := &wfPlan{s: s, r: r, now: now, byKey: map[string]*wfAction{}, seen: map[int64]bool{}}
 	allowed, outside, err := s.fleetOutsideScope(fleetAccount(actor, ""))
 	if err != nil {
@@ -673,7 +674,10 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		}
 		ids = append(ids, task.ID)
 		if a.delay > 0 {
-			p.say(0, "Task #%d %q starts at %s.", task.ID, a.name, now.Add(time.Duration(a.delay)*time.Second).Format("15:04:05"))
+			// The date, time and name of the server's time zone: "starts at
+			// 15 Mar 2026, 00:30:30 Pacific/Auckland."
+			starts := now.Add(time.Duration(a.delay) * time.Second).In(serverzone.Location())
+			p.say(0, "Task #%d %q starts at %s %s.", task.ID, a.name, starts.Format("2 Jan 2006, 15:04:05"), serverzone.Name())
 			continue
 		}
 		queued, _, err := s.runFleetTask(actor, task, "", nil)
