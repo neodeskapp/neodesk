@@ -235,9 +235,9 @@ func TestEmailChangeRefusalsAndWithoutMail(t *testing.T) {
 }
 
 // A272: without mail settings nothing can confirm a new address, so a
-// person can't change their own: Your account, the operator profile and
-// the admin's own row in Users all refuse with email_change_needs_mail and
-// leave the address. Taking it away still works, and so does a profile
+// person can't change their own: Your account and the operator profile
+// refuse with email_change_needs_mail and leave the address; the admin's
+// own row in Users refuses any change of the address (#503). Taking it away still works, and so does a profile
 // save that keeps the address.
 func TestOwnEmailChangeWithoutMailIsRefused(t *testing.T) {
 	w, box := mailWorld(t, false)
@@ -261,7 +261,8 @@ func TestOwnEmailChangeWithoutMailIsRefused(t *testing.T) {
 
 	refused("Your account", operator.Do("POST", "/api/users/me/email", `{"email":"mine@example.test"}`))
 	refused("operator profile", operator.Do("PUT", "/api/users/me/profile", `{"email":"profile@example.test","phone":"555"}`))
-	refused("own row in Users", w.As("admin").Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test"}`))
+	expect(t, "own row in Users", w.As("admin").Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test"}`),
+		400, `{"success":false,"error":"Change your own sign-in on Your account."}`)
 	if e := emailOf(t, w, operatorID); e != "op@example.test" {
 		t.Errorf("the operator's address changed: %q", e)
 	}
@@ -344,8 +345,10 @@ func TestRefusedAddressKeepsTheRestOfTheSave(t *testing.T) {
 		t.Errorf("time zone: %q %v", zone, err)
 	}
 
-	// Users: the own row and another account's, each with a field beside the address
-	refused("own row in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test","strategyGuid":""}`), rest, "strategyGuid")
+	// Users: the own row refuses the new address and saves nothing (#503);
+	// another account's keeps the field beside the address
+	expect(t, "own row in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", adminID), `{"email":"other@example.test","strategyGuid":""}`),
+		400, `{"success":false,"error":"Change your own sign-in on Your account."}`)
 	refused("another account in Users", admin.Do("PATCH", fmt.Sprintf("/api/users/%d", viewerID), `{"email":"v2@example.test","inactive_exempt":true}`), rest, "inactive_exempt")
 	if _, target, _, found := auditAbout(t, w, "user_inactive_exempt_set"); !found || target != viewerID {
 		t.Errorf("the viewer was not exempted beside the refused address: %v %d", found, target)
