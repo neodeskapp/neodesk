@@ -665,13 +665,13 @@ func TestFleetCompliance(t *testing.T) {
 	}
 
 	// The daily scan asks every device of an organization once
-	if n := srv.scheduleFleetScans(time.Now()); n != 2 {
+	if n := srv.scheduleFleetScans(time.Now(), false); n != 2 {
 		t.Errorf("the daily scan queued %d, want PEERBBB2 and PEERCCC3", n)
 	}
-	if n := srv.scheduleFleetScans(time.Now()); n != 0 {
+	if n := srv.scheduleFleetScans(time.Now(), false); n != 0 {
 		t.Errorf("a second daily round queued %d", n)
 	}
-	if n := srv.scheduleFleetScans(time.Now().Add(25 * time.Hour)); n != 3 {
+	if n := srv.scheduleFleetScans(time.Now().Add(25*time.Hour), false); n != 3 {
 		t.Errorf("a day later the round queued %d", n)
 	}
 }
@@ -786,7 +786,7 @@ func TestFleetAuditsActionsNotDevices(t *testing.T) {
 	}
 	before := count()
 
-	if n := srv.scheduleFleetScans(time.Now()); n != 3 {
+	if n := srv.scheduleFleetScans(time.Now(), false); n != 3 {
 		t.Fatalf("the daily scan queued %d", n)
 	}
 	srv.fleetTick(time.Now())
@@ -942,5 +942,39 @@ func TestResolveFleetTargetsForTheConsole(t *testing.T) {
 	srv.ListenerHandler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusForbidden && rec.Code != http.StatusUnauthorized {
 		t.Errorf("a caller from outside: %d", rec.Code)
+	}
+}
+
+// A device that joins an organization after the scheduler's hourly round
+// gets its first scan at the next round, not an hour later; the devices
+// already asked are not asked again before their day is over (#520).
+func TestFleetScanReachesANewOrganizationDeviceAtTheNextRound(t *testing.T) {
+	srv, database := fleetServer(t)
+	start := time.Now()
+	srv.fleetTick(start)
+	for _, device := range []string{"PEERAAA1", "PEERBBB2", "PEERCCC3"} {
+		if got := commandsNamed(t, database, device, fleetComplianceCommand); len(got) != 1 {
+			t.Fatalf("%s has %d scans after the first round", device, len(got))
+		}
+	}
+	if err := database.UpsertPeer(&db.Peer{ID: "PEERDDD4", Hostname: "host-d", OS: "Linux", Status: "OFFLINE"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := database.AssignDeviceToOrg(&db.OrgDevice{OrgID: "org-b", DeviceID: "PEERDDD4"}); err != nil {
+		t.Fatal(err)
+	}
+	srv.fleetTick(start.Add(fleetTick))
+	if got := commandsNamed(t, database, "PEERDDD4", fleetComplianceCommand); len(got) != 1 {
+		t.Errorf("the new device has %d scans 30 seconds later, want 1", len(got))
+	}
+	srv.fleetTick(start.Add(2 * fleetTick))
+	for _, device := range []string{"PEERAAA1", "PEERDDD4"} {
+		if got := commandsNamed(t, database, device, fleetComplianceCommand); len(got) != 1 {
+			t.Errorf("%s has %d scans after another round, want 1", device, len(got))
+		}
+	}
+	status, body := asConsole(t, srv, http.MethodGet, "/api/fleet/compliance?org_id=org-b", "")
+	if status != http.StatusOK || strings.Count(body, `"status":"pending"`) != 2 {
+		t.Errorf("org-b compliance: %d %s, want both devices pending", status, body)
 	}
 }
