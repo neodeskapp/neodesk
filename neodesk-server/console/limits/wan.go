@@ -81,6 +81,12 @@ var wanMethods = map[string][]string{
 	"/api/nd/register-request":           {"POST"},
 	"/api/nd/register-status":            {"GET"},
 	"/api/device-password/answer":        {"POST"},
+	// The apps' device policy, recording rule and resource rules, with
+	// their device token; the server's API hands them to the console
+	"/api/nd/device-policy":          {"GET"},
+	"/api/nd/recording-rule":         {"GET"},
+	"/api/nd/resource-policy":        {"GET"},
+	"/api/nd/resource-policy/report": {"POST"},
 }
 
 // companionUpdatePrefix is where the files installed Companions update
@@ -165,6 +171,8 @@ var wanBodyLimits = map[string]int64{
 	"/api/group":          2048,
 	"/api/group/get":      2048,
 	"/api/peers/list":     2048,
+	// a state and a detail of up to 200 characters per kind of rule
+	"/api/nd/resource-policy/report": 4096,
 }
 
 const wanDefaultBodyLimit = 1024
