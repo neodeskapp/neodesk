@@ -1,5 +1,6 @@
 {
 	"Target offline": "device_offline",
+	"The computer doesn't accept connections right now": "device_paused",
 	"Not authorized": "not_authorized",
 	"Billing suspended": "billing_blocked",
 	"Billing blocked": "billing_blocked",

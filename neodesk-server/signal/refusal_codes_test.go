@@ -21,7 +21,7 @@ func TestEveryRefusalHasAReasonCode(t *testing.T) {
 		t.Fatal(err)
 	}
 	refusals := []string{
-		refuseTargetOffline, refuseInitiatorNotAuthorized, refuseBillingSuspended, refuseBillingBlocked,
+		refuseTargetOffline, refuseTargetPaused, refuseInitiatorNotAuthorized, refuseBillingSuspended, refuseBillingBlocked,
 		refuseRelayTicketRejected, refuseRelayProtocolMismatch, quickSupportRefusal,
 	}
 	for _, r := range featureRefusals {
