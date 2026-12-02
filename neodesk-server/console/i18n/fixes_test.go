@@ -117,6 +117,11 @@ var vectorFixes = []vectorFix{
 	// them. Each answer is the Node console's, with that counting added.
 	{"#390", "panel-edge.json", englishCopiesCounted(false)},
 	{"#390", "panel-real.json", englishCopiesCounted(true)},
+
+	// The translations page's list says a language is written right to
+	// left as the console does: from the file's "direction" or "rtl", and
+	// without them from the language table.
+	{"list direction", "panel-edge.json", listDirectionLikeTheConsole},
 }
 
 // fixedVectors reads a file of vectors with every fix applied.
@@ -633,6 +638,7 @@ func panelAnswerCounting(t testing.TB, dir string, c any, node bool) answer {
 	t.Helper()
 	h, _, _ := handlersFor(t, dir, time.Now())
 	h.nodeCoverage = node
+	h.nodeDirection = true
 	srv := httptest.NewServer(routes(h))
 	defer srv.Close()
 	return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
@@ -1101,4 +1107,35 @@ func englishCopiesCounted(real bool) func(t testing.TB, file any) int {
 		}
 		return n
 	}
+}
+
+// --- the direction in the translations page's list ---
+
+// listDirectionLikeTheConsole rewrites the overviews whose only
+// difference is the direction of a language: what the console answers
+// with Node's reading of it must be the vector, which then becomes what
+// it answers now.
+func listDirectionLikeTheConsole(t testing.TB, file any) int {
+	n := 0
+	for _, c := range list(file) {
+		if !isOverview(c) {
+			continue
+		}
+		dir := panelFolder(t, c)
+		answerWith := func(node bool) answer {
+			h, _, _ := handlersFor(t, dir, time.Now())
+			h.nodeDirection = node
+			srv := httptest.NewServer(routes(h))
+			defer srv.Close()
+			return do(t, srv.URL, str(c, "method"), str(c, "path"), nil, nil, 0)
+		}
+		node, now := answerWith(true), answerWith(false)
+		if node.status != int(num(c, "status")) || node.body != str(c, "body") || now.body == node.body {
+			continue
+		}
+		if answerPanel(c, now.status, now.body) {
+			n++
+		}
+	}
+	return n
 }

@@ -34,6 +34,23 @@ func RTL(code string) bool {
 	return false
 }
 
+// writtenRTL reports whether a language file is written right to left.
+// The file's meta decides, as "direction": "rtl" or "ltr" or as the older
+// "rtl": true or false; a file that says neither is written as the table
+// has its language.
+func writtenRTL(code string, meta any) bool {
+	if v := property(meta, "rtl"); v != nil && v != undefined {
+		return truthy(v)
+	}
+	switch property(meta, "direction") {
+	case "rtl":
+		return true
+	case "ltr":
+		return false
+	}
+	return RTL(code)
+}
+
 // knownLanguage is one row of the table of languages the console loads.
 // A file whose code is not in the table is never loaded.
 type knownLanguage struct {
@@ -232,10 +249,7 @@ func (b *Bundle) loadLocked(root langRoot, code string) bool {
 		}
 		return fallback
 	}
-	rtl := known.rtl
-	if v := property(fileMeta, "rtl"); v != nil && v != undefined {
-		rtl = truthy(v)
-	}
+	rtl := writtenRTL(code, fileMeta)
 	entry := NewObject()
 	entry.Set("code", code)
 	entry.Set("name", or(known.name, "name"))
