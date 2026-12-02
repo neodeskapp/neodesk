@@ -135,7 +135,7 @@ func (h *handlers) retention(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) saveRetention(w http.ResponseWriter, r *http.Request) {
 	count, ok := jsreq.ParseInt(jsreq.Prop(jsreq.Body(r), "count"), 10)
 	if !ok || !finite(count) || count < 0 || count > 1000 {
-		kit.Fail(w, r, http.StatusBadRequest, "count must be an integer between 0 and 1000")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.count_must_integer_between_0_1000", nil))
 		return
 	}
 	text := jsbind.NumberString(count)

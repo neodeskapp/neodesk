@@ -66,7 +66,7 @@ var identityRefusals = map[error]string{
 func (h *handlers) saveIdentity(w http.ResponseWriter, r *http.Request) {
 	var id mail.Identity
 	if err := kit.Bind(r, &id); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "Invalid body", "invalid_body")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_body", nil), "invalid_body")
 		return
 	}
 	if _, err := h.d.Mail.SaveIdentity(r.Context(), id); err != nil {
@@ -76,7 +76,7 @@ func (h *handlers) saveIdentity(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.log.Error("Save the mail identity:", err.Error())
-		kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 		return
 	}
 	_ = h.d.LogAction(r, "mail_identity_saved", "Saved the sender and footer of the mails")
@@ -153,11 +153,11 @@ type previewAnswer struct {
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 	m, err := h.source(r).Build(r.Context(), r.PathValue("kind"), h.previewLang(r, r.URL.Query().Get("lang")))
 	if errors.Is(err, mailcatalog.ErrUnknown) {
-		kit.FailCode(w, r, http.StatusNotFound, "No such mail", "not_found")
+		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.no_such_mail", nil), "not_found")
 		return
 	}
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 		return
 	}
 	ctx := r.Context()
@@ -195,11 +195,11 @@ func (h *handlers) sendPreview(w http.ResponseWriter, r *http.Request) {
 	}
 	m, err := h.source(r).Build(r.Context(), r.PathValue("kind"), h.previewLang(r, body.Lang))
 	if errors.Is(err, mailcatalog.ErrUnknown) {
-		kit.FailCode(w, r, http.StatusNotFound, "No such mail", "not_found")
+		kit.FailCode(w, r, http.StatusNotFound, kit.T(r, "api_errors.no_such_mail", nil), "not_found")
 		return
 	}
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 		return
 	}
 	if h.d.Mail.LoadSMTPConfig(r.Context()) == nil {
@@ -241,11 +241,11 @@ func (h *handlers) resubscribe(w http.ResponseWriter, r *http.Request) {
 		Address string `json:"address"`
 	}
 	if err := kit.Bind(r, &body); err != nil || body.Address == "" {
-		kit.FailCode(w, r, http.StatusBadRequest, "Invalid body", "invalid_body")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_body", nil), "invalid_body")
 		return
 	}
 	if err := h.d.Mail.SetUnsubscribed(r.Context(), body.Kind, body.Address, false); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "Unknown notification", "invalid_kind")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.unknown_notification", nil), "invalid_kind")
 		return
 	}
 	_ = h.d.LogAction(r, "mail_resubscribed", "Turned "+body.Kind+" mails on again for an address")

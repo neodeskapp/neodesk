@@ -56,7 +56,7 @@ func refuseNothingToSave(w http.ResponseWriter, r *http.Request, body any, field
 			}
 		}
 	}
-	kit.Fail(w, r, http.StatusBadRequest, "No settings to save")
+	kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.no_settings_save", nil))
 	return true
 }
 

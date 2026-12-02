@@ -33,7 +33,7 @@ func (g *general) setServerKeyCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	enforced, ok := jsreq.Prop(body, "enforced").(bool)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "enforced must be true or false")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.enforced_must_true_false", nil))
 		return
 	}
 	check, err := g.d.GoAPI.SetServerKeyCheck(r.Context(), enforced)

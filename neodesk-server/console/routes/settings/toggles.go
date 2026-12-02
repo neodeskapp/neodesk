@@ -319,7 +319,7 @@ func (g *general) setEnrollment(w http.ResponseWriter, r *http.Request) {
 	}
 	if hasMode {
 		if mode != "open" && mode != "managed" && mode != "locked" {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid enrollment mode")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_enrollment_mode", nil))
 			return
 		}
 		if result := g.d.GoAPI.SetEnrollmentMode(r.Context(), mode); !goapi.Truthy(result.Get("success")) || result.Has("status") {

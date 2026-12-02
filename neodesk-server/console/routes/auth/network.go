@@ -66,7 +66,7 @@ func (h *handlers) answerOutside(w http.ResponseWriter, r *http.Request, method 
 		if page {
 			kit.Redirect(w, r, oidcFailed)
 		} else {
-			kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+			kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "errors.server_error", nil))
 		}
 		return
 	}

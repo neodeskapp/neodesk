@@ -151,7 +151,7 @@ func (h *handlers) setOverride(w http.ResponseWriter, r *http.Request) {
 	role, permission := jsreq.Prop(body, "role"), jsreq.Prop(body, "permission")
 	granted, isBool := jsreq.Prop(body, "granted").(bool)
 	if !goapi.Truthy(role) || !goapi.Truthy(permission) || !isBool {
-		kit.Fail(w, r, http.StatusBadRequest, "Missing required fields: role, permission, granted")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.missing_required_fields_role_permission_granted", nil))
 		return
 	}
 	h.change(w, r, jsreq.String(role), jsreq.String(permission), "Failed to set permission", &granted,
@@ -189,7 +189,7 @@ func (h *handlers) change(w http.ResponseWriter, r *http.Request, role, permissi
 	}
 	if auth.IsCustomRole(safeRole) {
 		if !auth.ValidPermission(safePermission) {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid permission")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_permission", nil))
 			return
 		}
 		h.changeCustom(w, r, safeRole, []batchChange{{permission: safePermission, granted: granted}}, false)

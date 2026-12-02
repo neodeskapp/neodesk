@@ -22,12 +22,12 @@ import (
 func (h *handlers) accountOf(w http.ResponseWriter, r *http.Request) (*access.PolicyUser, bool) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid user ID")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_user_id", nil))
 		return nil, false
 	}
 	user, err := h.d.Access.PolicyUserByID(r.Context(), id)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list the API tokens")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return nil, false
 	}
 	if user == nil {
@@ -46,7 +46,7 @@ func (h *handlers) accountTokens(w http.ResponseWriter, r *http.Request) {
 	}
 	tokens, err := h.tokens.List(r.Context(), user.ID)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list the API tokens")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_api_tokens", nil))
 		return
 	}
 	out := listData{Tokens: make([]tokenJSON, 0, len(tokens))}
@@ -68,11 +68,11 @@ func (h *handlers) revokeAccountToken(w http.ResponseWriter, r *http.Request) {
 	caller := kit.User(r)
 	may, err := h.d.Access.MayChangeAccount(r.Context(), kit.UserID(r), caller.Role, *user)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to revoke the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_revoke_api_token", nil))
 		return
 	}
 	if !may {
-		kit.Fail(w, r, http.StatusForbidden, "Cannot assign a role higher than your own")
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.cannot_assign_role_higher_than_your", nil))
 		return
 	}
 	id := strings.TrimSpace(r.PathValue("tokenId"))
@@ -82,11 +82,11 @@ func (h *handlers) revokeAccountToken(w http.ResponseWriter, r *http.Request) {
 	id = strings.TrimSuffix(strings.TrimPrefix(id, admintoken.Prefix), "_…")
 	tok, err := h.tokens.Get(r.Context(), id)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to revoke the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_revoke_api_token", nil))
 		return
 	}
 	if tok == nil || tok.UserID != user.ID {
-		kit.Fail(w, r, http.StatusNotFound, "API token not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.api_token_not_found", nil))
 		return
 	}
 	if !tok.RevokedAt.IsZero() {
@@ -95,7 +95,7 @@ func (h *handlers) revokeAccountToken(w http.ResponseWriter, r *http.Request) {
 	}
 	ending, err := h.tokens.Revoke(r.Context(), tok.ID, caller.Username)
 	if err != nil {
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to revoke the API token")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_revoke_api_token", nil))
 		return
 	}
 	if ending == nil || ending.Token == nil {

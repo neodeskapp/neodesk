@@ -56,12 +56,12 @@ type ownPicture struct {
 // sign-on again.
 func (h *handlers) upload(w http.ResponseWriter, r *http.Request) {
 	if r.ContentLength > avatarsvc.MaxAvatarBytes {
-		kit.FailCode(w, r, http.StatusRequestEntityTooLarge, "Picture is too large", "too_large")
+		kit.FailCode(w, r, http.StatusRequestEntityTooLarge, kit.T(r, "api_errors.picture_too_large", nil), "too_large")
 		return
 	}
 	data, err := io.ReadAll(io.LimitReader(r.Body, avatarsvc.MaxAvatarBytes+1))
 	if err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "The picture did not arrive", "empty")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.picture_did_not_arrive", nil), "empty")
 		return
 	}
 	declared := r.Header.Get("Content-Type")

@@ -36,14 +36,14 @@
 //		}
 //		// A call into the API server, as neodeskApi.getPeer(id) was
 //		if h.d.GoAPI.GetPeer(r.Context(), device) == nil {
-//			kit.Fail(w, r, http.StatusNotFound, "Device not found")
+//			kit.Fail(w, r, http.StatusNotFound, kit.T(r, "notes.device_not_found", nil))
 //			return
 //		}
 //		user := kit.User(r) // req.session.user; never nil behind RequireAuth
 //		id, err := insertNote(r.Context(), h.d.Store, device, user.Username, text)
 //		if err != nil {
 //			h.log.Error("Add note error:", err)
-//			kit.Fail(w, r, http.StatusInternalServerError, "Failed to add note")
+//			kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "notes.add_failed", nil))
 //			return
 //		}
 //		// db.logAction(req.session.userId, action, details, req.ip); this

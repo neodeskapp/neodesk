@@ -289,7 +289,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	if v := q.Get("session_id"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
 		if err != nil {
-			kit.FailCode(w, r, http.StatusBadRequest, "session_id must be a number", "recording_bad_session")
+			kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.session_id_must_number", nil), "recording_bad_session")
 			return
 		}
 		f.SessionID = &id
@@ -519,7 +519,7 @@ type ruleBody struct {
 func (h *handlers) setRule(w http.ResponseWriter, r *http.Request) {
 	var body ruleBody
 	if err := kit.Bind(r, &body); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "scope is missing", "recording_bad_setting")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.scope_missing", nil), "recording_bad_setting")
 		return
 	}
 	who := ""
@@ -553,11 +553,11 @@ func (h *handlers) setRule(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) deleteRule(w http.ResponseWriter, r *http.Request) {
 	scope, id := r.PathValue("scope"), strings.TrimSpace(r.URL.Query().Get("scope_id"))
 	if !recordings.ValidScope(scope) {
-		kit.FailCode(w, r, http.StatusBadRequest, "scope must be server, org, group or device", "recording_bad_setting")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.scope_must_server_org_group_device", nil), "recording_bad_setting")
 		return
 	}
 	if scope != recordings.ScopeServer && id == "" {
-		kit.FailCode(w, r, http.StatusBadRequest, "scope_id names the organization, group or device", "recording_bad_setting")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.scope_id_names_organization_group_device", nil), "recording_bad_setting")
 		return
 	}
 	if err := h.rec.DeleteRule(r.Context(), scope, id); err != nil {
@@ -590,7 +590,7 @@ func (h *handlers) storage(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) saveStorage(w http.ResponseWriter, r *http.Request) {
 	var c recordings.SettingsChange
 	if err := kit.Bind(r, &c); err != nil {
-		kit.FailCode(w, r, http.StatusBadRequest, "the body must be the settings as JSON", "recording_bad_setting")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.body_must_settings_json", nil), "recording_bad_setting")
 		return
 	}
 	if err := h.rec.SaveSettings(r.Context(), c); err != nil {

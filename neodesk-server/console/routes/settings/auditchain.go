@@ -37,7 +37,7 @@ func (g *general) setAuditRetention(w http.ResponseWriter, r *http.Request) {
 	given := jsreq.Prop(jsreq.Body(r), "days")
 	n, ok := wholeNumber(given)
 	if given == nil || !ok || n < 0 || n > auditlog.MaxRetentionDays {
-		kit.FailCode(w, r, http.StatusBadRequest, "Enter the days as a whole number from 0 to 3650 (0 keeps everything).", "invalid_days")
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.enter_days_whole_number_from_0", nil), "invalid_days")
 		return
 	}
 	days := int(n)
@@ -70,7 +70,7 @@ func retentionText(days int) string {
 func (g *general) verifyAudit(w http.ResponseWriter, r *http.Request) {
 	rep, err := auditlog.Verify(r.Context(), g.d.Store)
 	if errors.Is(err, auditlog.ErrNotChained) {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "The audit log of this server has no hash chain yet. Restart the server to add it.")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.audit_log_server_has_no_hash", nil))
 		return
 	}
 	if err != nil {
