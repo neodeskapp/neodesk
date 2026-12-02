@@ -2832,6 +2832,7 @@
     "action_console_allow_from_cleared": "Sallitut verkot tyhjennetty palvelimella",
     "action_audit_retention_changed": "Tarkastuslokin säilytysaikaa muutettu",
     "action_audit_verified": "Tarkastusloki tarkistettu",
+    "action_audit_log_exported": "Tarkastusloki viety",
     "action_login_second_factor": "Kirjautuminen odottaa kaksivaiheista vahvistusta",
     "action_login_locked_out": "Lukittu epäonnistuneiden kirjautumisten jälkeen",
     "action_report_schedule_saved": "Raportin ajastus tallennettu",

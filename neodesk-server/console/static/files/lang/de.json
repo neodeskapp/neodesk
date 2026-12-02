@@ -2826,6 +2826,7 @@
     "action_console_allow_from_cleared": "Erlaubte Netzwerke auf dem Server geleert",
     "action_audit_retention_changed": "Aufbewahrung des Audit-Protokolls geändert",
     "action_audit_verified": "Audit-Protokoll geprüft",
+    "action_audit_log_exported": "Audit-Protokoll exportiert",
     "action_login_second_factor": "Anmeldung wartet auf den zweiten Faktor",
     "action_login_locked_out": "Nach fehlgeschlagenen Anmeldungen gesperrt",
     "action_report_schedule_saved": "Berichtszeitplan gespeichert",

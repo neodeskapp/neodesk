@@ -2832,6 +2832,7 @@
     "action_console_allow_from_cleared": "Đã xóa mạng được phép trên máy chủ",
     "action_audit_retention_changed": "Đã thay đổi thời gian lưu giữ nhật ký kiểm tra",
     "action_audit_verified": "Đã xác minh nhật ký kiểm tra",
+    "action_audit_log_exported": "Đã xuất nhật ký kiểm tra",
     "action_login_second_factor": "Đăng nhập đang chờ bước thứ hai",
     "action_login_locked_out": "Bị khóa sau các lần đăng nhập thất bại",
     "action_report_schedule_saved": "Đã lưu lịch gửi báo cáo",

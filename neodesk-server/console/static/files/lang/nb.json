@@ -2832,6 +2832,7 @@
     "action_console_allow_from_cleared": "Tillatte nettverk tømt på serveren",
     "action_audit_retention_changed": "Oppbevaring av revisjonsloggen endret",
     "action_audit_verified": "Revisjonsloggen kontrollert",
+    "action_audit_log_exported": "Revisjonsloggen eksportert",
     "action_login_second_factor": "Pålogging venter på andre trinn",
     "action_login_locked_out": "Låst ute etter mislykkede pålogginger",
     "action_report_schedule_saved": "Rapporttidsplan lagret",

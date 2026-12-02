@@ -2826,6 +2826,7 @@
     "action_console_allow_from_cleared": "Reti consentite svuotate sul server",
     "action_audit_retention_changed": "Conservazione del registro di controllo modificata",
     "action_audit_verified": "Registro di controllo verificato",
+    "action_audit_log_exported": "Registro di controllo esportato",
     "action_login_second_factor": "Accesso in attesa del secondo fattore",
     "action_login_locked_out": "Bloccato dopo accessi non riusciti",
     "action_report_schedule_saved": "Pianificazione del report salvata",
