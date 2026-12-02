@@ -44,9 +44,10 @@ func Register(d *kit.Deps) {
 	r.Get("/api/settings/audit", g.audit, d.RequireAuth, d.RequirePermission("audit.view"))
 	r.Get("/api/settings/audit/retention", g.getAuditRetention, d.RequireAuth, d.RequirePermission("audit.view"))
 	r.Put("/api/settings/audit/retention", g.setAuditRetention, d.RequireAuth, server)
-	// Checking the hash chain reads the audit log: everyone who reads it may
-	// check it, also with read access to the security audit section alone
-	r.SectionLevel("security-audit", access.LevelRead).Post("/api/settings/audit/verify", g.verifyAudit, d.RequireAuth, d.RequirePermission("audit.view"))
+	// Checking the hash chain reads the audit log and has its own
+	// permission, which the admin roles hold; read access to the security
+	// audit section is enough for it
+	r.SectionLevel("security-audit", access.LevelRead).Post("/api/settings/audit/verify", g.verifyAudit, d.RequireAuth, d.RequirePermission("audit.view"), d.RequirePermission("audit.verify"))
 	edit := d.RequirePermission("branding.edit")
 	r.Get("/api/settings/branding", h.getBranding, d.RequireAuth)
 	r.Get("/api/settings/appearance", h.getAppearance, d.RequireAuth)
