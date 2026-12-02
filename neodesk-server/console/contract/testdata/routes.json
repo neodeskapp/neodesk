@@ -116,8 +116,6 @@
   {"id":"POST /api/panel/billing/contracts","method":"POST","path":"/api/panel/billing/contracts","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
   {"id":"PUT /api/panel/billing/contracts/:id","method":"PUT","path":"/api/panel/billing/contracts/:id","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
   {"id":"DELETE /api/panel/billing/contracts/:id","method":"DELETE","path":"/api/panel/billing/contracts/:id","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
-  {"id":"GET /api/panel/billing/currencies","method":"GET","path":"/api/panel/billing/currencies","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
-  {"id":"PUT /api/panel/billing/currencies/:code","method":"PUT","path":"/api/panel/billing/currencies/:code","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
   {"id":"GET /api/panel/billing/packages","method":"GET","path":"/api/panel/billing/packages","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
   {"id":"POST /api/panel/billing/packages","method":"POST","path":"/api/panel/billing/packages","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},
   {"id":"PUT /api/panel/billing/packages/:id","method":"PUT","path":"/api/panel/billing/packages/:id","app":"console","group":"commercialization","csrf":"gate","file":"routes/commercialization.routes.js"},

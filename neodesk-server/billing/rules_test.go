@@ -92,6 +92,9 @@ func TestRulesValidate(t *testing.T) {
 		func(r *Rules) { r.MinimumMinutes = 30; r.CapMinutes = 20 },
 		func(r *Rules) { r.IdleThresholdMinutes = 0 },
 		func(r *Rules) { r.CapMinutes = maxCap + 1 },
+		func(r *Rules) { r.DefaultCurrency = "" },
+		func(r *Rules) { r.DefaultCurrency = "eur" },
+		func(r *Rules) { r.DefaultCurrency = "XAU" },
 	}
 	for i, f := range bad {
 		r := ok
@@ -114,7 +117,7 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 		t.Fatal(err)
 	}
 	if err := database.CreateBillingContract(&db.BillingContract{ID: "c1", TargetType: db.BillingTargetDevice, TargetKey: "DEV1",
-		PackageID: "pkg", Status: ContractActive, RemainingMinutes: 600, HourlyRate: 60, Currency: "EUR"}); err != nil {
+		PackageID: "pkg", Status: ContractActive, RemainingMinutes: 600, HourlyRateMinor: 6000}); err != nil {
 		t.Fatal(err)
 	}
 	svc := NewService(database, nil, 1, true)
@@ -127,7 +130,7 @@ func newRulesService(t *testing.T, database db.Database, pkgRules *db.BillingRul
 	}
 	c := mustContract(t, database)
 	return svc, &activeSession{ID: "s1", ContractID: "c1", RelayUUID: "r1", StartedAt: started,
-		RemainingAtStart: c.RemainingMinutes, HourlyRate: 60, OverageRate: 90, Currency: "EUR", Phase: PhaseIncluded}
+		RemainingAtStart: c.RemainingMinutes, HourlyRate: 6000, OverageRate: 9000, Currency: "EUR", Phase: PhaseIncluded}
 }
 
 // clearOfMonthStart is a clock for sessions that started two hours ago:
@@ -180,9 +183,9 @@ func TestIdleTimeIsNotBilled(t *testing.T) {
 		wantMin   int
 		wantPause int
 	}{
-		{"whole stretch", Rules{DefaultRoundingMinutes: 1, IdleExclude: true, IdleThresholdMinutes: 2}, 105, 15 * 60},
-		{"past the threshold", Rules{DefaultRoundingMinutes: 1, IdleExclude: true, IdleThresholdMinutes: 2, IdleBillThreshold: true}, 107, 13 * 60},
-		{"off", Rules{DefaultRoundingMinutes: 1, IdleThresholdMinutes: 2}, 120, 0},
+		{"whole stretch", Rules{DefaultRoundingMinutes: 1, DefaultCurrency: "EUR", IdleExclude: true, IdleThresholdMinutes: 2}, 105, 15 * 60},
+		{"past the threshold", Rules{DefaultRoundingMinutes: 1, DefaultCurrency: "EUR", IdleExclude: true, IdleThresholdMinutes: 2, IdleBillThreshold: true}, 107, 13 * 60},
+		{"off", Rules{DefaultRoundingMinutes: 1, DefaultCurrency: "EUR", IdleThresholdMinutes: 2}, 120, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			eachDatabase(t, func(t *testing.T, database db.Database) {

@@ -45,24 +45,3 @@ func TestOverageSplit(t *testing.T) {
 	}
 	_ = time.Now()
 }
-
-func TestSessionAmountCalculation(t *testing.T) {
-	includedUsed := 5
-	overageMin := 7
-	hourlyRate := 120.0
-	overageRate := 180.0
-
-	amountIncluded := (float64(includedUsed) / 60.0) * hourlyRate
-	amountOverage := (float64(overageMin) / 60.0) * overageRate
-	total := amountIncluded + amountOverage
-
-	if amountIncluded != 10.0 {
-		t.Fatalf("amountIncluded=%v want 10", amountIncluded)
-	}
-	if amountOverage != 21.0 {
-		t.Fatalf("amountOverage=%v want 21", amountOverage)
-	}
-	if total != 31.0 {
-		t.Fatalf("total=%v want 31", total)
-	}
-}

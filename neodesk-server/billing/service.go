@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"log"
 	"math"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/neodeskapp/neodesk/neodesk-server/cluster"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
 
@@ -86,11 +86,12 @@ type activeSession struct {
 	RelayUUID        string
 	StartedAt        time.Time
 	RemainingAtStart int
-	OverageRate      float64
-	HourlyRate       float64
-	Currency         string
-	Phase            string
-	LastBilledMin    int
+	// OverageRate and HourlyRate are per hour in minor units of Currency
+	OverageRate   int64
+	HourlyRate    int64
+	Currency      string
+	Phase         string
+	LastBilledMin int
 }
 
 // NewService creates a billing service.
@@ -235,14 +236,6 @@ func (s *Service) PrepareRelay(relayUUID, deviceID, operatorID, operatorName str
 	if err != nil || contract == nil {
 		return nil
 	}
-	overage := contract.OverageRate
-	if overage == nil {
-		pkg, _ := s.db.GetBillingPackage(contract.PackageID)
-		if pkg != nil {
-			v := pkg.OverageRate
-			overage = &v
-		}
-	}
 	s.mu.Lock()
 	s.pending[relayUUID] = &pendingRelay{
 		OrgID:        check.OrgID,
@@ -322,11 +315,11 @@ func (s *Service) ActivateRelay(relayUUID string) {
 	if err != nil || contract == nil {
 		return
 	}
-	overageRate := contract.HourlyRate
-	if contract.OverageRate != nil {
-		overageRate = *contract.OverageRate
+	overageRate := contract.HourlyRateMinor
+	if contract.OverageRateMinor != nil {
+		overageRate = *contract.OverageRateMinor
 	} else if pkg, err := s.db.GetBillingPackage(contract.PackageID); err == nil && pkg != nil {
-		overageRate = pkg.OverageRate
+		overageRate = pkg.OverageRateMinor
 	}
 
 	now := s.nowUTC()
@@ -375,7 +368,7 @@ func (s *Service) ActivateRelay(relayUUID string) {
 		StartedAt:        now,
 		RemainingAtStart: contract.RemainingMinutes,
 		OverageRate:      overageRate,
-		HourlyRate:       contract.HourlyRate,
+		HourlyRate:       contract.HourlyRateMinor,
 		Currency:         meta.Currency,
 		Phase:            PhaseIncluded,
 	}
@@ -485,8 +478,6 @@ func (s *Service) finalizeSession(a *activeSession) {
 		phase = PhaseOverage
 	}
 
-	amountIncluded := (float64(includedUsed) / 60.0) * a.HourlyRate
-	amountOverage := (float64(overageMin) / 60.0) * a.OverageRate
 	status := StatusPendingReport
 	if !rules.RequireWorkReport || rule == RuleFree {
 		status = StatusClosed
@@ -498,12 +489,8 @@ func (s *Service) finalizeSession(a *activeSession) {
 	if sess.RawSeconds < 0 {
 		sess.RawSeconds = 0
 	}
-	sess.BilledMinutes += billedMin
-	sess.IncludedMinutesUsed += includedUsed
-	sess.OverageMinutes += overageMin
 	sess.BillingPhase = phase
-	sess.AmountIncluded += amountIncluded
-	sess.AmountOverage += amountOverage
+	periodOverage := addSessionUsage(sess, a, billedMin, includedUsed, overageMin)
 	sess.Status = status
 	_ = s.db.UpdateBillingSession(sess)
 	_ = s.db.InsertBillingLedgerEntry(&db.BillingSessionLedger{
@@ -528,7 +515,7 @@ func (s *Service) finalizeSession(a *activeSession) {
 		if pkg, _ := s.db.GetBillingPackage(contract.PackageID); pkg != nil {
 			limitSnap = pkg.IncludedMinutes
 		}
-		s.applyUsageToPeriod(contract.ID, contract.PackageID, a.StartedAt, now, includedUsed, overageMin, amountOverage, limitSnap)
+		s.applyUsageToPeriod(contract.ID, contract.PackageID, a.Currency, a.StartedAt, includedUsed, overageMin, periodOverage, limitSnap)
 	}
 }
 
@@ -572,6 +559,21 @@ func (s *Service) deviceName(id string) string {
 		return name
 	}
 	return strings.TrimSpace(p.Hostname)
+}
+
+// addSessionUsage adds a stretch of a session (the whole of it, or the
+// part in one billing month) to its minutes and works out its amounts
+// again from all its minutes, so a session's amount is rounded once. It
+// returns what the stretch adds to the overage amount, for the month's
+// total: the months of a session add up to its amount.
+func addSessionUsage(sess *db.BillingSession, a *activeSession, billedMin, includedUsed, overageMin int) int64 {
+	before := sess.AmountOverageMinor
+	sess.BilledMinutes += billedMin
+	sess.IncludedMinutesUsed += includedUsed
+	sess.OverageMinutes += overageMin
+	sess.AmountIncludedMinor = money.Amount(sess.IncludedMinutesUsed, a.HourlyRate)
+	sess.AmountOverageMinor = money.Amount(sess.OverageMinutes, a.OverageRate)
+	return sess.AmountOverageMinor - before
 }
 
 func roundUpMinutes(seconds, roundMin int) int {

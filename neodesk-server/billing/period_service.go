@@ -95,11 +95,12 @@ func (s *Service) EnsureContractPeriod(contract *db.BillingContract) error {
 	return s.db.UpdateBillingContract(contract)
 }
 
-func (s *Service) applyUsageToPeriod(contractID, packageID string, from, to time.Time, includedUsed, overageMin int, amountOverage float64, limitSnapshot int) {
+// applyUsageToPeriod adds a stretch of a session that began at from to the
+// total of its billing month, in the session's currency.
+func (s *Service) applyUsageToPeriod(contractID, packageID, currency string, from time.Time, includedUsed, overageMin int, amountOverageMinor int64, limitSnapshot int) {
 	loc := s.billingLocation()
 	period := string(PeriodYMAt(from, loc))
-	_ = s.db.AddBillingPeriodUsage(contractID, packageID, period, s.billingTimezoneName(), includedUsed, overageMin, amountOverage, limitSnapshot)
-	_ = to // reserved for multi-segment callers
+	_ = s.db.AddBillingPeriodUsage(contractID, packageID, period, s.billingTimezoneName(), currency, includedUsed, overageMin, amountOverageMinor, limitSnapshot)
 }
 
 // settleCrossingMonth splits active session usage at the billing-month boundary
@@ -136,7 +137,6 @@ func (s *Service) settleCrossingMonth(a *activeSession) {
 		if billedMin > a.RemainingAtStart {
 			overageMin = billedMin - a.RemainingAtStart
 		}
-		amountOverage := (float64(overageMin) / 60.0) * a.OverageRate
 
 		contract, err := s.db.GetBillingContract(a.ContractID)
 		packageID := ""
@@ -156,22 +156,18 @@ func (s *Service) settleCrossingMonth(a *activeSession) {
 			contract, _ = s.db.GetBillingContract(a.ContractID)
 		}
 
-		s.applyUsageToPeriod(a.ContractID, packageID, a.StartedAt, boundary, includedUsed, overageMin, amountOverage, limitSnap)
+		var periodOverage int64
+		if sess, err := s.db.GetBillingSession(a.ID); err == nil && sess != nil {
+			periodOverage = addSessionUsage(sess, a, billedMin, includedUsed, overageMin)
+			_ = s.db.UpdateBillingSession(sess)
+		}
+		s.applyUsageToPeriod(a.ContractID, packageID, a.Currency, a.StartedAt, includedUsed, overageMin, periodOverage, limitSnap)
 
 		_ = s.db.InsertBillingLedgerEntry(&db.BillingSessionLedger{
 			SessionID: a.ID,
 			EventType: "month_boundary",
 			Details:   string(PeriodYMAt(a.StartedAt, loc)) + "->" + string(PeriodYMAt(boundary, loc)),
 		})
-
-		if sess, err := s.db.GetBillingSession(a.ID); err == nil && sess != nil {
-			sess.BilledMinutes += billedMin
-			sess.IncludedMinutesUsed += includedUsed
-			sess.OverageMinutes += overageMin
-			sess.AmountOverage += amountOverage
-			sess.AmountIncluded += (float64(includedUsed) / 60.0) * a.HourlyRate
-			_ = s.db.UpdateBillingSession(sess)
-		}
 
 		a.StartedAt = boundary
 		a.LastBilledMin = 0

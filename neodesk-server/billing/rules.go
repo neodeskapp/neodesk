@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // RulesConfigKey is the server_config row of the server-wide billing rules.
@@ -42,10 +42,13 @@ const (
 )
 
 // Rules are the billing rules of the server. A package can set its own
-// for all but DefaultRoundingMinutes (db.BillingRuleOverrides).
+// for all but DefaultRoundingMinutes and DefaultCurrency
+// (db.BillingRuleOverrides).
 type Rules struct {
 	// DefaultRoundingMinutes is the rounding new packages start with.
 	DefaultRoundingMinutes int `json:"default_rounding_minutes"`
+	// DefaultCurrency is the ISO 4217 code of a package that names none.
+	DefaultCurrency string `json:"default_currency"`
 	// RequireWorkReport leaves a finished session waiting for a report.
 	RequireWorkReport bool `json:"require_work_report"`
 	// FreeSeconds: a session with less billable time is not billed (0: off).
@@ -71,6 +74,7 @@ func DefaultRules(roundingMinutes int, requireReport bool) Rules {
 	}
 	return Rules{
 		DefaultRoundingMinutes: roundingMinutes,
+		DefaultCurrency:        money.DefaultCurrency,
 		RequireWorkReport:      requireReport,
 		IdleThresholdMinutes:   2,
 	}
@@ -85,6 +89,9 @@ func invalid(rule string) error { return fmt.Errorf("%w: %s", ErrInvalidRules, r
 func (r Rules) Validate() error {
 	if r.DefaultRoundingMinutes < 1 || r.DefaultRoundingMinutes > maxRounding {
 		return invalid("default_rounding_minutes")
+	}
+	if !money.Valid(r.DefaultCurrency) {
+		return invalid("default_currency")
 	}
 	return validateCommon(r.FreeSeconds, r.MinimumMinutes, r.CapMinutes, r.IdleThresholdMinutes)
 }

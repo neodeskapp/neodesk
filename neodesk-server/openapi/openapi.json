@@ -341,7 +341,7 @@
   },
   {
    "name": "server billing",
-   "description": "Billing packages, contracts, billed sessions, work reports and currencies on the server API."
+   "description": "Billing packages, contracts, billed sessions and work reports on the server API."
   },
   {
    "name": "server strategies",
@@ -27178,17 +27178,22 @@
           "type": "integer",
           "description": "The package's included minutes when 0 or missing"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "A price per hour beyond the included minutes for this contract; the package's when missing"
+         "overage_rate_minor": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0,
+          "description": "The contract's own price per hour beyond the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD; null or left out: the package's"
          },
-         "hourly_rate": {
-          "type": "number"
+         "hourly_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour of the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "A contract bills in its package's currency: a currency other than the package's is refused with 400"
          },
          "valid_from": {
           "type": "string",
@@ -27360,19 +27365,22 @@
          "remaining_minutes": {
           "type": "integer"
          },
-         "overage_rate": {
+         "overage_rate_minor": {
           "type": [
-           "number",
+           "integer",
            "null"
           ],
-          "description": "null takes the contract's own rate away"
+          "minimum": 0,
+          "description": "The contract's own price per hour beyond the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD; null or left out: the package's"
          },
-         "hourly_rate": {
-          "type": "number"
+         "hourly_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour of the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
          },
          "currency": {
           "type": "string",
-          "description": "Kept when empty"
+          "description": "A contract bills in its package's currency: a currency other than the package's is refused with 400"
          },
          "valid_from": {
           "type": [
@@ -27446,123 +27454,6 @@
     "x-command": "neodesk billing contract-set"
    }
   },
-  "/api/panel/billing/currencies": {
-   "get": {
-    "operationId": "billingCurrencies",
-    "summary": "List currencies and their rates",
-    "tags": [
-     "billing"
-    ],
-    "responses": {
-     "200": {
-      "description": "Done",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "currencies": {
-           "type": "array",
-           "items": {
-            "$ref": "#/components/schemas/BillingCurrency"
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/ConsoleUnauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/ConsoleForbidden"
-     }
-    },
-    "x-permission": "billing.view",
-    "x-command": "neodesk billing currencies"
-   }
-  },
-  "/api/panel/billing/currencies/{currencyCode}": {
-   "put": {
-    "operationId": "billingCurrencySet",
-    "summary": "Add or change a currency",
-    "description": "The console passes the call on to the server API and answers with what it said, errors as {\"error\": \"...\"}. Adds the currency or replaces it.",
-    "tags": [
-     "billing"
-    ],
-    "parameters": [
-     {
-      "name": "currencyCode",
-      "in": "path",
-      "required": true,
-      "description": "The currency code; stored in capitals",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "description": "The code comes from the path. A field not in the body is stored empty or 0.",
-        "properties": {
-         "symbol": {
-          "type": "string"
-         },
-         "exchange_rate_to_base": {
-          "type": "number",
-          "description": "What one unit is worth in the server's base currency"
-         }
-        }
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "The currency as saved",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/BillingCurrency"
-        }
-       }
-      }
-     },
-     "400": {
-      "description": "The server API refused the request, or a path parameter has characters the console does not pass on",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ServerError"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/ConsoleUnauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/ConsoleForbidden"
-     }
-    },
-    "security": [
-     {
-      "apiToken": []
-     },
-     {
-      "consoleSession": [],
-      "csrfToken": []
-     }
-    ],
-    "x-permission": "billing.manage",
-    "x-command": "neodesk billing currency-set"
-   }
-  },
   "/api/panel/billing/packages": {
    "get": {
     "operationId": "billingPackages",
@@ -27629,14 +27520,14 @@
           "default": 10,
           "description": "Billing step in minutes; 10 when 0 or less"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "Price per hour beyond the included minutes"
+         "overage_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour once the included minutes are used up, in minor units of currency: cents of EUR, yen of JPY, fils of BHD. The float overage_rate of earlier versions is refused with 400."
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "ISO 4217 code in capitals (EUR, JPY, BHD); other codes are refused with 400. Left out: the default_currency of the billing rules (EUR unless set). It cannot change while the package has contracts (409)."
          },
          "id": {
           "type": "string",
@@ -27807,14 +27698,14 @@
           "default": 10,
           "description": "Billing step in minutes; 10 when 0 or less"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "Price per hour beyond the included minutes"
+         "overage_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour once the included minutes are used up, in minor units of currency: cents of EUR, yen of JPY, fils of BHD. The float overage_rate of earlier versions is refused with 400."
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "ISO 4217 code in capitals; left out: the package keeps its currency. It cannot change while the package has contracts (409)."
          }
         }
        }
@@ -73606,17 +73497,22 @@
           "type": "integer",
           "description": "The package's included minutes when 0 or missing"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "A price per hour beyond the included minutes for this contract; the package's when missing"
+         "overage_rate_minor": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0,
+          "description": "The contract's own price per hour beyond the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD; null or left out: the package's"
          },
-         "hourly_rate": {
-          "type": "number"
+         "hourly_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour of the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "A contract bills in its package's currency: a currency other than the package's is refused with 400"
          },
          "valid_from": {
           "type": "string",
@@ -73792,19 +73688,22 @@
          "remaining_minutes": {
           "type": "integer"
          },
-         "overage_rate": {
+         "overage_rate_minor": {
           "type": [
-           "number",
+           "integer",
            "null"
           ],
-          "description": "null takes the contract's own rate away"
+          "minimum": 0,
+          "description": "The contract's own price per hour beyond the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD; null or left out: the package's"
          },
-         "hourly_rate": {
-          "type": "number"
+         "hourly_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour of the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
          },
          "currency": {
           "type": "string",
-          "description": "Kept when empty"
+          "description": "A contract bills in its package's currency: a currency other than the package's is refused with 400"
          },
          "valid_from": {
           "type": [
@@ -73863,165 +73762,6 @@
         }
        }
       }
-     }
-    },
-    "x-permission": "billing.manage",
-    "security": [
-     {
-      "serverApiKey": []
-     },
-     {
-      "serverSignIn": []
-     }
-    ]
-   }
-  },
-  "/billing/currencies": {
-   "servers": [
-    {
-     "url": "{scheme}://{host}:21114/api",
-     "description": "The server API",
-     "variables": {
-      "scheme": {
-       "default": "http",
-       "enum": [
-        "http",
-        "https"
-       ]
-      },
-      "host": {
-       "default": "localhost",
-       "description": "The server's address; 21121 in place of 21114 in Docker"
-      }
-     }
-    }
-   ],
-   "get": {
-    "operationId": "serverGetBillingCurrencies",
-    "summary": "List currencies and their rates",
-    "tags": [
-     "server billing"
-    ],
-    "responses": {
-     "200": {
-      "description": "Done",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "currencies": {
-           "type": "array",
-           "items": {
-            "$ref": "#/components/schemas/BillingCurrency"
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/ServerUnauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/ServerForbidden"
-     }
-    },
-    "x-permission": "billing.view",
-    "security": [
-     {
-      "serverApiKey": []
-     },
-     {
-      "serverSignIn": []
-     }
-    ]
-   }
-  },
-  "/billing/currencies/{code}": {
-   "servers": [
-    {
-     "url": "{scheme}://{host}:21114/api",
-     "description": "The server API",
-     "variables": {
-      "scheme": {
-       "default": "http",
-       "enum": [
-        "http",
-        "https"
-       ]
-      },
-      "host": {
-       "default": "localhost",
-       "description": "The server's address; 21121 in place of 21114 in Docker"
-      }
-     }
-    }
-   ],
-   "put": {
-    "operationId": "serverPutBillingCurrenciesCode",
-    "summary": "Add or replace a currency",
-    "tags": [
-     "server billing"
-    ],
-    "parameters": [
-     {
-      "name": "code",
-      "in": "path",
-      "required": true,
-      "description": "The currency code; stored in capitals",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "description": "The code comes from the path. A field not in the body is stored empty or 0.",
-        "properties": {
-         "symbol": {
-          "type": "string"
-         },
-         "exchange_rate_to_base": {
-          "type": "number",
-          "description": "What one unit is worth in the server's base currency"
-         }
-        }
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "The currency as saved",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/BillingCurrency"
-        }
-       }
-      }
-     },
-     "400": {
-      "description": "The body is not JSON (invalid JSON)",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ServerError"
-        }
-       }
-      }
-     },
-     "401": {
-      "$ref": "#/components/responses/ServerUnauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/ServerForbidden"
      }
     },
     "x-permission": "billing.manage",
@@ -74126,14 +73866,14 @@
           "default": 10,
           "description": "Billing step in minutes; 10 when 0 or less"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "Price per hour beyond the included minutes"
+         "overage_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour once the included minutes are used up, in minor units of currency: cents of EUR, yen of JPY, fils of BHD. The float overage_rate of earlier versions is refused with 400."
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "ISO 4217 code in capitals (EUR, JPY, BHD); other codes are refused with 400. Left out: the default_currency of the billing rules (EUR unless set). It cannot change while the package has contracts (409)."
          },
          "id": {
           "type": "string",
@@ -74308,14 +74048,14 @@
           "default": 10,
           "description": "Billing step in minutes; 10 when 0 or less"
          },
-         "overage_rate": {
-          "type": "number",
-          "description": "Price per hour beyond the included minutes"
+         "overage_rate_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Price per hour once the included minutes are used up, in minor units of currency: cents of EUR, yen of JPY, fils of BHD. The float overage_rate of earlier versions is refused with 400."
          },
          "currency": {
           "type": "string",
-          "default": "PLN",
-          "description": "PLN when empty"
+          "description": "ISO 4217 code in capitals; left out: the package keeps its currency. It cannot change while the package has contracts (409)."
          }
         }
        }
@@ -105591,15 +105331,17 @@
       "type": "string",
       "description": "The billing month (YYYY-MM) remaining_minutes applies to; left out before the first session"
      },
-     "overage_rate": {
-      "type": "number",
-      "description": "Price per hour beyond the included minutes, where the contract sets its own; left out otherwise"
+     "overage_rate_minor": {
+      "type": "integer",
+      "description": "Price per hour beyond the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD, where the contract sets its own; left out otherwise"
      },
-     "hourly_rate": {
-      "type": "number"
+     "hourly_rate_minor": {
+      "type": "integer",
+      "description": "Price per hour of the included minutes, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
      },
      "currency": {
-      "type": "string"
+      "type": "string",
+      "description": "The package's ISO 4217 code"
      },
      "valid_from": {
       "type": "string",
@@ -105629,23 +105371,6 @@
      }
     }
    },
-   "BillingCurrency": {
-    "type": "object",
-    "description": "A currency with its exchange rate, set by hand.",
-    "properties": {
-     "code": {
-      "type": "string",
-      "description": "ISO code in capitals"
-     },
-     "symbol": {
-      "type": "string"
-     },
-     "exchange_rate_to_base": {
-      "type": "number",
-      "description": "What one unit is worth in the server's base currency"
-     }
-    }
-   },
    "BillingPackage": {
     "type": "object",
     "description": "A billing package: the support minutes a contract gets each month and the price beyond them.",
@@ -105668,12 +105393,13 @@
       "type": "integer",
       "description": "A session is billed in steps of this many minutes, rounded up"
      },
-     "overage_rate": {
-      "type": "number",
-      "description": "Price per hour once the included minutes are used up"
+     "overage_rate_minor": {
+      "type": "integer",
+      "description": "Price per hour once the included minutes are used up, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
      },
      "currency": {
-      "type": "string"
+      "type": "string",
+      "description": "ISO 4217 code; the package's contracts and their sessions bill in it"
      },
      "created_at": {
       "type": "string",
@@ -105762,8 +105488,9 @@
      "overage_minutes": {
       "type": "integer"
      },
-     "amount_overage": {
-      "type": "number"
+     "amount_overage_minor": {
+      "type": "integer",
+      "description": "The overage amount of the month, in minor units of currency: cents of EUR, yen of JPY, fils of BHD"
      },
      "currency": {
       "type": "string"
@@ -105851,14 +105578,17 @@
      "overage_minutes": {
       "type": "integer"
      },
-     "amount_included": {
-      "type": "number"
+     "amount_included_minor": {
+      "type": "integer",
+      "description": "The included minutes at the contract's hourly rate, in minor units of currency: cents of EUR, yen of JPY, fils of BHD, rounded half away from zero once for the session"
      },
-     "amount_overage": {
-      "type": "number"
+     "amount_overage_minor": {
+      "type": "integer",
+      "description": "The overage minutes at the overage rate, in minor units of currency: cents of EUR, yen of JPY, fils of BHD, rounded half away from zero once for the session"
      },
      "currency": {
-      "type": "string"
+      "type": "string",
+      "description": "ISO 4217 code of the contract's package when the session started"
      },
      "clock_offset_ms_at_start": {
       "type": "integer",
@@ -114971,6 +114701,10 @@
       "maximum": 240,
       "description": "The rounding step a new package starts with"
      },
+     "default_currency": {
+      "type": "string",
+      "description": "ISO 4217 code a new package takes when it names none; EUR unless set. Other codes are refused with 400."
+     },
      "require_work_report": {
       "type": "boolean",
       "description": "A finished session waits for the technician's work report"
@@ -115010,6 +114744,7 @@
     },
     "required": [
      "default_rounding_minutes",
+     "default_currency",
      "require_work_report",
      "free_seconds",
      "minimum_minutes",

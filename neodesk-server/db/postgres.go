@@ -584,8 +584,7 @@ func (pg *PostgresDB) Migrate() error {
 			name TEXT NOT NULL,
 			description TEXT NOT NULL DEFAULT '',
 			included_minutes INTEGER NOT NULL DEFAULT 0,
-			overage_rate DOUBLE PRECISION NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
+			currency TEXT NOT NULL DEFAULT 'EUR',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
@@ -596,9 +595,6 @@ func (pg *PostgresDB) Migrate() error {
 			package_id TEXT NOT NULL REFERENCES billing_packages(id),
 			status TEXT NOT NULL DEFAULT 'active',
 			remaining_minutes INTEGER NOT NULL DEFAULT 0,
-			overage_rate DOUBLE PRECISION,
-			hourly_rate DOUBLE PRECISION NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
 			valid_from TIMESTAMPTZ,
 			valid_until TIMESTAMPTZ,
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -625,9 +621,7 @@ func (pg *PostgresDB) Migrate() error {
 			billed_minutes INTEGER NOT NULL DEFAULT 0,
 			included_minutes_used INTEGER NOT NULL DEFAULT 0,
 			overage_minutes INTEGER NOT NULL DEFAULT 0,
-			amount_included DOUBLE PRECISION NOT NULL DEFAULT 0,
-			amount_overage DOUBLE PRECISION NOT NULL DEFAULT 0,
-			currency TEXT NOT NULL DEFAULT 'PLN',
+			currency TEXT NOT NULL DEFAULT 'EUR',
 			clock_offset_ms_at_start BIGINT NOT NULL DEFAULT 0,
 			clock_synced_at_start BOOLEAN NOT NULL DEFAULT TRUE,
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -652,11 +646,6 @@ func (pg *PostgresDB) Migrate() error {
 			ticket_ref TEXT NOT NULL DEFAULT '',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
-		`CREATE TABLE IF NOT EXISTS billing_currencies (
-			code TEXT PRIMARY KEY,
-			symbol TEXT NOT NULL DEFAULT '',
-			exchange_rate_to_base DOUBLE PRECISION NOT NULL DEFAULT 1
-		)`,
 		`CREATE TABLE IF NOT EXISTS billing_period_totals (
 			id BIGSERIAL PRIMARY KEY,
 			contract_id TEXT NOT NULL,
@@ -665,7 +654,6 @@ func (pg *PostgresDB) Migrate() error {
 			timezone TEXT NOT NULL DEFAULT 'UTC',
 			included_minutes_used INTEGER NOT NULL DEFAULT 0,
 			overage_minutes INTEGER NOT NULL DEFAULT 0,
-			amount_overage DOUBLE PRECISION NOT NULL DEFAULT 0,
 			included_limit_snapshot INTEGER NOT NULL DEFAULT 0,
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			UNIQUE(contract_id, period_ym)
@@ -821,10 +809,20 @@ func (pg *PostgresDB) Migrate() error {
 		// peers/users: Pro strategy assignment GUIDs
 		`ALTER TABLE peers ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE users ADD COLUMN IF NOT EXISTS guid TEXT NOT NULL DEFAULT ''`,
-		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rounding_minutes INTEGER NOT NULL DEFAULT 10`,
+		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rounding_minutes INTEGER NOT NULL DEFAULT 1`,
 		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS rules TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_contracts ADD COLUMN IF NOT EXISTS current_period_ym TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE billing_period_totals ADD COLUMN IF NOT EXISTS included_limit_snapshot INTEGER NOT NULL DEFAULT 0`,
+		// billing: amounts and rates in integer minor units of an ISO 4217
+		// currency; migrateBillingMinorUnits fills them from the float
+		// columns of an older database and drops those
+		`ALTER TABLE billing_packages ADD COLUMN IF NOT EXISTS overage_rate_minor BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE billing_contracts ADD COLUMN IF NOT EXISTS overage_rate_minor BIGINT`,
+		`ALTER TABLE billing_contracts ADD COLUMN IF NOT EXISTS hourly_rate_minor BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE billing_sessions ADD COLUMN IF NOT EXISTS amount_included_minor BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE billing_sessions ADD COLUMN IF NOT EXISTS amount_overage_minor BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE billing_period_totals ADD COLUMN IF NOT EXISTS amount_overage_minor BIGINT NOT NULL DEFAULT 0`,
+		`ALTER TABLE billing_period_totals ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'EUR'`,
 		// users: when the password or the second factor last changed
 		`ALTER TABLE users ADD COLUMN IF NOT EXISTS credentials_changed_at BIGINT`,
 		// users: an account that may not sign in (the console adds it too)
@@ -892,7 +890,7 @@ func (pg *PostgresDB) Migrate() error {
 		}
 	}
 
-	if err := pg.migrateBillingOrgContracts(); err != nil {
+	if err := pg.migrateBillingMinorUnits(); err != nil {
 		return err
 	}
 
@@ -952,36 +950,6 @@ var pgCredentialsChangedTrigger = []string{
 				FOR EACH ROW EXECUTE PROCEDURE users_credentials_changed();
 		END IF;
 	END $$`,
-}
-
-// migrateBillingOrgContracts copies legacy billing_org_contracts into billing_contracts.
-func (pg *PostgresDB) migrateBillingOrgContracts() error {
-	var exists bool
-	err := pg.pool.QueryRow(pg.ctx, `
-		SELECT EXISTS (
-			SELECT 1 FROM information_schema.tables
-			WHERE table_schema = current_schema() AND table_name = 'billing_org_contracts'
-		)`).Scan(&exists)
-	if err != nil || !exists {
-		return err
-	}
-	var n int
-	if err := pg.pool.QueryRow(pg.ctx, `SELECT COUNT(*) FROM billing_contracts`).Scan(&n); err != nil {
-		return fmt.Errorf("db: billing_contracts count: %w", err)
-	}
-	if n > 0 {
-		return nil
-	}
-	_, err = pg.pool.Exec(pg.ctx, `
-		INSERT INTO billing_contracts
-			(id, target_type, target_key, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at)
-		SELECT id, 'org', org_id, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at
-		FROM billing_org_contracts
-		ON CONFLICT (target_type, target_key) DO NOTHING`)
-	if err != nil {
-		return fmt.Errorf("db: migrate billing_org_contracts: %w", err)
-	}
-	return nil
 }
 
 // ── Peer Operations ───────────────────────────────────────────────────

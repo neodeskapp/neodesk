@@ -4,7 +4,6 @@ package config
 
 import (
 	"fmt"
-	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"log"
 	"math"
 	"net"
@@ -19,6 +18,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/envvar"
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 // Enrollment mode constants for Dual Key System.

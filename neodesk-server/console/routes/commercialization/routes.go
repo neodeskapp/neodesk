@@ -1,6 +1,6 @@
 // Package commercialization holds the routes of the billing pages: the
 // server's clock and its time sync, billing packages, contracts,
-// sessions, work reports and their exports, currencies, the help request
+// sessions, work reports and their exports, the help request
 // mail settings and the SMTP status. Most routes pass the call on to the
 // API server and answer with what it said, cut to the devices of an
 // account limited to some (see scope.go); the clock settings are the
@@ -70,8 +70,6 @@ func Register(d *kit.Deps) {
 	r.Post("/api/panel/billing/sessions/{sessionId}/report", h.reportInScope("/billing/sessions/{sessionId}/report"), auth, reports)
 	r.Get("/api/panel/billing/rules", h.pass("GET", "/billing/rules"), auth, view)
 	r.Put("/api/panel/billing/rules", h.passBody("PUT", "/billing/rules"), auth, manage)
-	r.Get("/api/panel/billing/currencies", h.pass("GET", "/billing/currencies"), auth, view)
-	r.Put("/api/panel/billing/currencies/{currencyCode}", h.passBody("PUT", "/billing/currencies/{currencyCode}"), auth, manage)
 
 	r.Get("/api/panel/commercialization/email-config", h.emailConfig, auth, view)
 	r.Put("/api/panel/commercialization/email-config", h.saveEmailConfig, auth, manage)

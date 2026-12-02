@@ -2,9 +2,10 @@ package db
 
 import (
 	"database/sql"
-	"github.com/neodeskapp/neodesk/neodesk-server/money"
 	"strings"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/money"
 )
 
 func parseSQLiteTime(s string) time.Time {
@@ -28,7 +29,7 @@ func scanBillingSession(row scanner) (*BillingSession, error) {
 		&sess.ID, &sess.OrgID, &sess.ContractID, &sess.OperatorID, &sess.OperatorName,
 		&sess.DeviceID, &sess.DeviceName, &sess.RelayUUID, &sess.Transport, &sess.Status,
 		&sess.BillingPhase, &startedAt, &endedAt, &sess.RawSeconds, &sess.BilledMinutes,
-		&sess.IncludedMinutesUsed, &sess.OverageMinutes, &sess.AmountIncluded, &sess.AmountOverage,
+		&sess.IncludedMinutesUsed, &sess.OverageMinutes, &sess.AmountIncludedMinor, &sess.AmountOverageMinor,
 		&sess.Currency, &sess.ClockOffsetMSAtStart, &clockSynced, &createdAt, &updatedAt,
 	)
 	if err != nil {
@@ -51,7 +52,7 @@ type scanner interface {
 
 const billingSessionCols = `id, org_id, contract_id, operator_id, operator_name, device_id, device_name,
 	relay_uuid, transport, status, billing_phase, started_at, ended_at, raw_seconds, billed_minutes,
-	included_minutes_used, overage_minutes, amount_included, amount_overage, currency,
+	included_minutes_used, overage_minutes, amount_included_minor, amount_overage_minor, currency,
 	clock_offset_ms_at_start, clock_synced_at_start, created_at, updated_at`
 
 func (s *SQLiteDB) CreateBillingPackage(p *BillingPackage) error {
@@ -61,9 +62,9 @@ func (s *SQLiteDB) CreateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := s.db.Exec(
-		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate, currency, rules, created_at, updated_at)
+		`INSERT INTO billing_packages (id, name, description, included_minutes, rounding_minutes, overage_rate_minor, currency, rules, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
-		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules),
+		p.ID, p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules),
 	)
 	return err
 }
@@ -75,9 +76,9 @@ func (s *SQLiteDB) GetBillingPackage(id string) (*BillingPackage, error) {
 	var createdAt, updatedAt sql.NullString
 	var rules string
 	err := s.db.QueryRow(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate_minor, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages WHERE id = ?`, id,
-	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &createdAt, &updatedAt)
+	).Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRateMinor, &p.Currency, &rules, &createdAt, &updatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +92,7 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	rows, err := s.db.Query(
-		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate, currency, COALESCE(rules, ''), created_at, updated_at
+		`SELECT id, name, COALESCE(description, ''), included_minutes, rounding_minutes, overage_rate_minor, currency, COALESCE(rules, ''), created_at, updated_at
 		 FROM billing_packages ORDER BY name`)
 	if err != nil {
 		return nil, err
@@ -102,7 +103,7 @@ func (s *SQLiteDB) ListBillingPackages() ([]*BillingPackage, error) {
 		var p BillingPackage
 		var createdAt, updatedAt sql.NullString
 		var rules string
-		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRate, &p.Currency, &rules, &createdAt, &updatedAt); err != nil {
+		if err := rows.Scan(&p.ID, &p.Name, &p.Description, &p.IncludedMinutes, &p.RoundingMinutes, &p.OverageRateMinor, &p.Currency, &rules, &createdAt, &updatedAt); err != nil {
 			return nil, err
 		}
 		p.Rules = decodeRuleOverrides(rules)
@@ -120,8 +121,8 @@ func (s *SQLiteDB) UpdateBillingPackage(p *BillingPackage) error {
 		p.RoundingMinutes = money.DefaultRoundingMinutes
 	}
 	_, err := s.db.Exec(
-		`UPDATE billing_packages SET name=?, description=?, included_minutes=?, rounding_minutes=?, overage_rate=?, currency=?, rules=?, updated_at=datetime('now') WHERE id=?`,
-		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRate, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
+		`UPDATE billing_packages SET name=?, description=?, included_minutes=?, rounding_minutes=?, overage_rate_minor=?, currency=?, rules=?, updated_at=datetime('now') WHERE id=?`,
+		p.Name, p.Description, p.IncludedMinutes, p.RoundingMinutes, p.OverageRateMinor, p.Currency, encodeRuleOverrides(p.Rules), p.ID,
 	)
 	return err
 }
@@ -143,14 +144,10 @@ func formatSQLiteTimePtr(t *time.Time) any {
 func (s *SQLiteDB) CreateBillingContract(c *BillingContract) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	var overage sql.NullFloat64
-	if c.OverageRate != nil {
-		overage = sql.NullFloat64{Float64: *c.OverageRate, Valid: true}
-	}
 	_, err := s.db.Exec(
-		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate, hourly_rate, currency, valid_from, valid_until, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
-		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, overage, c.HourlyRate, c.Currency,
+		`INSERT INTO billing_contracts (id, target_type, target_key, package_id, status, remaining_minutes, overage_rate_minor, hourly_rate_minor, valid_from, valid_until, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+		c.ID, c.TargetType, c.TargetKey, c.PackageID, c.Status, c.RemainingMinutes, nullInt64(c.OverageRateMinor), c.HourlyRateMinor,
 		formatSQLiteTimePtr(c.ValidFrom), formatSQLiteTimePtr(c.ValidUntil),
 	)
 	return err
@@ -202,26 +199,26 @@ const billingContractTargetNameSQL = `
 		END, c.target_key)`
 
 func (s *SQLiteDB) queryBillingContract(where string, args ...any) (*BillingContract, error) {
-	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate,
-		c.hourly_rate, c.currency, c.valid_from, c.valid_until, c.created_at, c.updated_at,
+	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate_minor,
+		c.hourly_rate_minor, COALESCE(p.currency, ''), c.valid_from, c.valid_until, c.created_at, c.updated_at,
 		COALESCE(c.current_period_ym, ''), COALESCE(p.name, ''), ` + billingContractTargetNameSQL + `
 		FROM billing_contracts c
 		LEFT JOIN billing_packages p ON p.id = c.package_id ` + where
 
 	var c BillingContract
-	var overage sql.NullFloat64
+	var overage sql.NullInt64
 	var validFrom, validUntil, createdAt, updatedAt sql.NullString
 	err := s.db.QueryRow(query, args...).Scan(
 		&c.ID, &c.TargetType, &c.TargetKey, &c.PackageID, &c.Status, &c.RemainingMinutes, &overage,
-		&c.HourlyRate, &c.Currency, &validFrom, &validUntil, &createdAt, &updatedAt,
+		&c.HourlyRateMinor, &c.Currency, &validFrom, &validUntil, &createdAt, &updatedAt,
 		&c.CurrentPeriodYM, &c.PackageName, &c.TargetName,
 	)
 	if err != nil {
 		return nil, err
 	}
 	if overage.Valid {
-		v := overage.Float64
-		c.OverageRate = &v
+		v := overage.Int64
+		c.OverageRateMinor = &v
 	}
 	if validFrom.Valid {
 		t := parseSQLiteTime(validFrom.String)
@@ -260,8 +257,8 @@ func (s *SQLiteDB) ListBillingContracts(filter BillingContractFilter) ([]*Billin
 		conds = append(conds, "c.status = ?")
 		args = append(args, filter.Status)
 	}
-	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate,
-		c.hourly_rate, c.currency, c.valid_from, c.valid_until, c.created_at, c.updated_at,
+	query := `SELECT c.id, c.target_type, c.target_key, c.package_id, c.status, c.remaining_minutes, c.overage_rate_minor,
+		c.hourly_rate_minor, COALESCE(p.currency, ''), c.valid_from, c.valid_until, c.created_at, c.updated_at,
 		COALESCE(c.current_period_ym, ''), COALESCE(p.name, ''), ` + billingContractTargetNameSQL + `
 		FROM billing_contracts c
 		LEFT JOIN billing_packages p ON p.id = c.package_id`
@@ -277,18 +274,18 @@ func (s *SQLiteDB) ListBillingContracts(filter BillingContractFilter) ([]*Billin
 	var out []*BillingContract
 	for rows.Next() {
 		var c BillingContract
-		var overage sql.NullFloat64
+		var overage sql.NullInt64
 		var validFrom, validUntil, createdAt, updatedAt sql.NullString
 		if err := rows.Scan(
 			&c.ID, &c.TargetType, &c.TargetKey, &c.PackageID, &c.Status, &c.RemainingMinutes, &overage,
-			&c.HourlyRate, &c.Currency, &validFrom, &validUntil, &createdAt, &updatedAt,
+			&c.HourlyRateMinor, &c.Currency, &validFrom, &validUntil, &createdAt, &updatedAt,
 			&c.CurrentPeriodYM, &c.PackageName, &c.TargetName,
 		); err != nil {
 			return nil, err
 		}
 		if overage.Valid {
-			v := overage.Float64
-			c.OverageRate = &v
+			v := overage.Int64
+			c.OverageRateMinor = &v
 		}
 		if validFrom.Valid {
 			t := parseSQLiteTime(validFrom.String)
@@ -313,13 +310,9 @@ func (s *SQLiteDB) ListBillingOrgContracts(filter BillingContractFilter) ([]*Bil
 func (s *SQLiteDB) UpdateBillingContract(c *BillingContract) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	var overage sql.NullFloat64
-	if c.OverageRate != nil {
-		overage = sql.NullFloat64{Float64: *c.OverageRate, Valid: true}
-	}
 	_, err := s.db.Exec(
-		`UPDATE billing_contracts SET status=?, remaining_minutes=?, overage_rate=?, hourly_rate=?, currency=?, valid_from=?, valid_until=?, current_period_ym=?, updated_at=datetime('now') WHERE id=?`,
-		c.Status, c.RemainingMinutes, overage, c.HourlyRate, c.Currency,
+		`UPDATE billing_contracts SET status=?, remaining_minutes=?, overage_rate_minor=?, hourly_rate_minor=?, valid_from=?, valid_until=?, current_period_ym=?, updated_at=datetime('now') WHERE id=?`,
+		c.Status, c.RemainingMinutes, nullInt64(c.OverageRateMinor), c.HourlyRateMinor,
 		formatSQLiteTimePtr(c.ValidFrom), formatSQLiteTimePtr(c.ValidUntil), c.CurrentPeriodYM, c.ID,
 	)
 	return err
@@ -378,7 +371,7 @@ func (s *SQLiteDB) CreateBillingSession(sess *BillingSession) error {
 		sess.DeviceID, sess.DeviceName, sess.RelayUUID, sess.Transport, sess.Status,
 		sess.BillingPhase, sess.StartedAt.UTC().Format("2006-01-02 15:04:05"), ended,
 		sess.RawSeconds, sess.BilledMinutes, sess.IncludedMinutesUsed, sess.OverageMinutes,
-		sess.AmountIncluded, sess.AmountOverage, sess.Currency, sess.ClockOffsetMSAtStart, synced,
+		sess.AmountIncludedMinor, sess.AmountOverageMinor, sess.Currency, sess.ClockOffsetMSAtStart, synced,
 		now, now,
 	)
 	return err
@@ -407,10 +400,10 @@ func (s *SQLiteDB) UpdateBillingSession(sess *BillingSession) error {
 	}
 	_, err := s.db.Exec(
 		`UPDATE billing_sessions SET status=?, billing_phase=?, ended_at=?, raw_seconds=?, billed_minutes=?,
-		 included_minutes_used=?, overage_minutes=?, amount_included=?, amount_overage=?, updated_at=datetime('now')
+		 included_minutes_used=?, overage_minutes=?, amount_included_minor=?, amount_overage_minor=?, updated_at=datetime('now')
 		 WHERE id=?`,
 		sess.Status, sess.BillingPhase, ended, sess.RawSeconds, sess.BilledMinutes,
-		sess.IncludedMinutesUsed, sess.OverageMinutes, sess.AmountIncluded, sess.AmountOverage, sess.ID,
+		sess.IncludedMinutesUsed, sess.OverageMinutes, sess.AmountIncludedMinor, sess.AmountOverageMinor, sess.ID,
 	)
 	return err
 }
@@ -560,77 +553,41 @@ func (s *SQLiteDB) ListBillingWorkReports(orgID string, limit int) ([]*BillingWo
 	return out, rows.Err()
 }
 
-func (s *SQLiteDB) ListBillingCurrencies() ([]*BillingCurrency, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	rows, err := s.db.Query(`SELECT code, symbol, exchange_rate_to_base FROM billing_currencies ORDER BY code`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []*BillingCurrency
-	for rows.Next() {
-		var c BillingCurrency
-		if err := rows.Scan(&c.Code, &c.Symbol, &c.ExchangeRateToBase); err != nil {
-			return nil, err
-		}
-		out = append(out, &c)
-	}
-	return out, rows.Err()
-}
-
-func (s *SQLiteDB) UpsertBillingCurrency(c *BillingCurrency) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	_, err := s.db.Exec(
-		`INSERT INTO billing_currencies (code, symbol, exchange_rate_to_base) VALUES (?, ?, ?)
-		 ON CONFLICT(code) DO UPDATE SET symbol=excluded.symbol, exchange_rate_to_base=excluded.exchange_rate_to_base`,
-		c.Code, c.Symbol, c.ExchangeRateToBase,
-	)
-	return err
-}
-
-func (s *SQLiteDB) DeleteBillingCurrency(code string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	_, err := s.db.Exec(`DELETE FROM billing_currencies WHERE code = ?`, strings.ToUpper(code))
-	return err
-}
-
 func (s *SQLiteDB) UpsertBillingPeriodTotal(t *BillingPeriodTotal) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(
-		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, included_limit_snapshot, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
 		 ON CONFLICT(contract_id, period_ym) DO UPDATE SET
 		   package_id=excluded.package_id,
 		   timezone=excluded.timezone,
 		   included_minutes_used=excluded.included_minutes_used,
 		   overage_minutes=excluded.overage_minutes,
-		   amount_overage=excluded.amount_overage,
+		   amount_overage_minor=excluded.amount_overage_minor,
+		   currency=excluded.currency,
 		   included_limit_snapshot=CASE WHEN excluded.included_limit_snapshot > 0 THEN excluded.included_limit_snapshot ELSE billing_period_totals.included_limit_snapshot END,
 		   updated_at=datetime('now')`,
-		t.ContractID, t.PackageID, t.PeriodYM, t.Timezone, t.IncludedMinutesUsed, t.OverageMinutes, t.AmountOverage, t.IncludedLimitSnapshot,
+		t.ContractID, t.PackageID, t.PeriodYM, t.Timezone, t.IncludedMinutesUsed, t.OverageMinutes, t.AmountOverageMinor, t.Currency, t.IncludedLimitSnapshot,
 	)
 	return err
 }
 
-func (s *SQLiteDB) AddBillingPeriodUsage(contractID, packageID, periodYM, timezone string, includedUsed, overageMin int, amountOverage float64, limitSnapshot int) error {
+func (s *SQLiteDB) AddBillingPeriodUsage(contractID, packageID, periodYM, timezone, currency string, includedUsed, overageMin int, amountOverageMinor int64, limitSnapshot int) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, err := s.db.Exec(
-		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, included_limit_snapshot, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+		`INSERT INTO billing_period_totals (contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
 		 ON CONFLICT(contract_id, period_ym) DO UPDATE SET
 		   package_id=excluded.package_id,
 		   timezone=excluded.timezone,
 		   included_minutes_used=billing_period_totals.included_minutes_used + excluded.included_minutes_used,
 		   overage_minutes=billing_period_totals.overage_minutes + excluded.overage_minutes,
-		   amount_overage=billing_period_totals.amount_overage + excluded.amount_overage,
+		   amount_overage_minor=billing_period_totals.amount_overage_minor + excluded.amount_overage_minor,
 		   included_limit_snapshot=CASE WHEN billing_period_totals.included_limit_snapshot > 0 THEN billing_period_totals.included_limit_snapshot ELSE excluded.included_limit_snapshot END,
 		   updated_at=datetime('now')`,
-		contractID, packageID, periodYM, timezone, includedUsed, overageMin, amountOverage, limitSnapshot,
+		contractID, packageID, periodYM, timezone, includedUsed, overageMin, amountOverageMinor, currency, limitSnapshot,
 	)
 	return err
 }
@@ -641,9 +598,9 @@ func (s *SQLiteDB) GetBillingPeriodTotal(contractID, periodYM string) (*BillingP
 	var t BillingPeriodTotal
 	var updatedAt sql.NullString
 	err := s.db.QueryRow(
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE contract_id = ? AND period_ym = ?`, contractID, periodYM,
-	).Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverage, &t.IncludedLimitSnapshot, &updatedAt)
+	).Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverageMinor, &t.Currency, &t.IncludedLimitSnapshot, &updatedAt)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -658,7 +615,7 @@ func (s *SQLiteDB) ListBillingPeriodTotalsByPackage(packageID string) ([]*Billin
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	rows, err := s.db.Query(
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE package_id = ? ORDER BY period_ym DESC`, packageID)
 	if err != nil {
 		return nil, err
@@ -671,7 +628,7 @@ func (s *SQLiteDB) ListBillingPeriodTotalsByContract(contractID string) ([]*Bill
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	rows, err := s.db.Query(
-		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage, COALESCE(included_limit_snapshot, 0), updated_at
+		`SELECT id, contract_id, package_id, period_ym, timezone, included_minutes_used, overage_minutes, amount_overage_minor, currency, included_limit_snapshot, updated_at
 		 FROM billing_period_totals WHERE contract_id = ? ORDER BY period_ym DESC`, contractID)
 	if err != nil {
 		return nil, err
@@ -685,11 +642,19 @@ func scanBillingPeriodTotalsSQLite(rows *sql.Rows) ([]*BillingPeriodTotal, error
 	for rows.Next() {
 		var t BillingPeriodTotal
 		var updatedAt sql.NullString
-		if err := rows.Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverage, &t.IncludedLimitSnapshot, &updatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.ContractID, &t.PackageID, &t.PeriodYM, &t.Timezone, &t.IncludedMinutesUsed, &t.OverageMinutes, &t.AmountOverageMinor, &t.Currency, &t.IncludedLimitSnapshot, &updatedAt); err != nil {
 			return nil, err
 		}
 		t.UpdatedAt = parseSQLiteTime(updatedAt.String)
 		out = append(out, &t)
 	}
 	return out, rows.Err()
+}
+
+// nullInt64 is v for a nullable column: NULL for nil.
+func nullInt64(v *int64) sql.NullInt64 {
+	if v == nil {
+		return sql.NullInt64{}
+	}
+	return sql.NullInt64{Int64: *v, Valid: true}
 }

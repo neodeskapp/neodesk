@@ -11,7 +11,7 @@ import (
 
 // The routes that pass a call on to the API server. A path parameter
 // goes into the API path only as goapipath.SafeSegment takes it, named
-// after the parameter (packageId, contractId, sessionId, currencyCode)
+// after the parameter (packageId, contractId, sessionId)
 // in the 400 answer of a value it refuses.
 
 // pass is a route that calls the API path built from pattern, without a

@@ -33,7 +33,7 @@ func TestReportsCSVKeepsFormulasAsText(t *testing.T) {
 	data, err := WriteReportsCSV([]ReportExportRow{{
 		SessionID: "s1", DeviceID: "dev", OrgID: "org", OperatorID: "@op",
 		Summary: `=HYPERLINK("http://x","y")`, Category: "+cmd", TicketRef: "-1+2",
-		Amount: -5, Currency: "EUR", CreatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+		AmountMinor: -500, Currency: "EUR", CreatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 	}, {
 		SessionID: "s2", Summary: "\tcalc", Category: "\rx", TicketRef: "T-1 = done",
 		CreatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
@@ -58,7 +58,7 @@ func TestSessionsCSVKeepsFormulasAsText(t *testing.T) {
 	ended := time.Date(2026, 1, 2, 4, 0, 0, 0, time.UTC)
 	data, err := WriteSessionsCSV([]SessionExportRow{{
 		ID: "=1+1", OrgID: "+org", DeviceID: "-dev", OperatorID: "@op", Status: "ended",
-		BillingPhase: "overage", BilledMinutes: 3, AmountOverage: -1.5, Currency: "EUR",
+		BillingPhase: "overage", BilledMinutes: 3, AmountOverageMinor: -150, Currency: "EUR",
 		StartedAt: time.Date(2026, 1, 2, 3, 0, 0, 0, time.UTC), EndedAt: &ended,
 	}})
 	if err != nil {

@@ -12,7 +12,8 @@ type BillingPeriodTotal struct {
 	Timezone              string    `json:"timezone"`
 	IncludedMinutesUsed   int       `json:"included_minutes_used"`
 	OverageMinutes        int       `json:"overage_minutes"`
-	AmountOverage         float64   `json:"amount_overage"`
+	AmountOverageMinor    int64     `json:"amount_overage_minor"`
+	Currency              string    `json:"currency"`
 	IncludedLimitSnapshot int       `json:"included_limit_snapshot"` // package/contract limit at period open
 	UpdatedAt             time.Time `json:"updated_at"`
 }
