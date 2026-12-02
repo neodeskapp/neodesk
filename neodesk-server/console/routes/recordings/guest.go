@@ -33,12 +33,12 @@ func (h *handlers) guestGrant(w http.ResponseWriter, r *http.Request, deviceID s
 		return nil, false
 	}
 	if h.d.GuestAccess == nil {
-		kit.FailCode(w, r, http.StatusUnauthorized, "A guest access link is required.", "guest_link_required")
+		kit.FailCode(w, r, http.StatusUnauthorized, kit.T(r, "api_errors.guest_access_link_required", nil), "guest_link_required")
 		return nil, false
 	}
 	grant, err := h.d.GuestAccess.AttachGrant(r.Context(), r, deviceID)
 	if err != nil || grant == nil || !guestaccess.PeerAllowed(grant.Data, deviceID) {
-		kit.FailCode(w, r, http.StatusUnauthorized, "A guest access link for this device is required.", "guest_link_required")
+		kit.FailCode(w, r, http.StatusUnauthorized, kit.T(r, "api_errors.guest_access_link_device_required", nil), "guest_link_required")
 		return nil, false
 	}
 	return grant, true

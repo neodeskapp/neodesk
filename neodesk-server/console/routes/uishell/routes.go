@@ -49,7 +49,7 @@ func (h *handlers) set(w http.ResponseWriter, r *http.Request) {
 	text, _ := kit.Body(r).String("shell")
 	shell, ok := normalize(text)
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Unsupported shell. Allowed: "+strings.Join(supported, ", "))
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.unsupported_shell", kit.Vars("shells", strings.Join(supported, ", "))))
 		return
 	}
 	kit.SetCookie(w, shellCookie, shell, kit.CookieOptions{MaxAge: cookieAge, SameSite: "lax", Secure: h.secure(r), Now: h.now()})

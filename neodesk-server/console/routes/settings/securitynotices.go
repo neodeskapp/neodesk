@@ -56,7 +56,7 @@ func (g *general) setSecurityNotices(w http.ResponseWriter, r *http.Request) {
 		}
 		on, isBool := obj.Get(f.field).(bool)
 		if !isBool {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid value for "+f.field)
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_value_for", kit.Vars("field", f.field)))
 			return
 		}
 		pairs = append(pairs, configPair{f.key, strconv.FormatBool(on)})

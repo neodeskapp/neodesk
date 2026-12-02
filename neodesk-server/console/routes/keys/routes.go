@@ -104,7 +104,7 @@ type apiKeyData struct {
 func (h *handlers) apiKey(w http.ResponseWriter, r *http.Request) {
 	show := serverinfo.QueryString(r, "show") == "true"
 	if show && !mayReadWholeKey(r) {
-		kit.Fail(w, r, http.StatusForbidden, "Permission denied: only a super admin can see the whole API key")
+		kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied_only_super_admin_see", nil))
 		return
 	}
 	key, _ := h.info.GetAPIKey(!show)

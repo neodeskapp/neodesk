@@ -174,7 +174,7 @@ func register(d *kit.Deps, backups *backup.Service, scheduled *scheduledbackup.S
 func onlySuperAdmins(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !access.IsSuperAdminRole(kit.Access(r).Role) {
-			kit.Fail(w, r, http.StatusForbidden, "Only a super admin can download, restore or send a full backup: it holds every secret of the server")
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.only_super_admin_download_restore_send", nil))
 			return
 		}
 		next.ServeHTTP(w, r)

@@ -26,7 +26,7 @@ type done struct {
 // failReport answers what the route's catch block answered.
 func (h *handlers) failReport(w http.ResponseWriter, r *http.Request, err error) {
 	h.log.Error("Upload error:", jsbind.Message(err))
-	kit.Fail(w, r, http.StatusInternalServerError, "Internal server error")
+	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.internal_server_error", nil))
 }
 
 // report answers POST activity with the body {device_id?, sessions?,
@@ -46,7 +46,7 @@ func (h *handlers) failReport(w http.ResponseWriter, r *http.Request, err error)
 func (h *handlers) report(w http.ResponseWriter, r *http.Request) {
 	device := kit.Device(r).DeviceID
 	if middleware.BodyValue(r).Kind() != middleware.KindObject {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid report")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_report", nil))
 		return
 	}
 	body := kit.Body(r)

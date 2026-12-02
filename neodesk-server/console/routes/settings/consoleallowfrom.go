@@ -75,7 +75,7 @@ func (g *general) setConsoleAllowFrom(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	body := kit.Body(r)
 	if !body.Has("allow_from") {
-		kit.Fail(w, r, http.StatusBadRequest, "No settings to save")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.no_settings_save", nil))
 		return
 	}
 	text, ok := allowFromText(body.Get("allow_from"))

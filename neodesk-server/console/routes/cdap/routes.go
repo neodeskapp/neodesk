@@ -201,7 +201,7 @@ func (h *handlers) command(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if terminal {
-			kit.Fail(w, r, http.StatusForbidden, "Permission denied: cdap.terminal")
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", "cdap.terminal")))
 			return
 		}
 	}
@@ -269,7 +269,7 @@ type toggleFailure struct {
 func (h *handlers) toggle(w http.ResponseWriter, r *http.Request) {
 	enabled, isBool := kit.Body(r).Get("enabled").Bool()
 	if !isBool {
-		kit.Fail(w, r, http.StatusBadRequest, "enabled must be a boolean")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.enabled_must_boolean", nil))
 		return
 	}
 	ctx := r.Context()
@@ -315,7 +315,7 @@ func (h *handlers) toggle(w http.ResponseWriter, r *http.Request) {
 		if refusal, isRefusal := err.(*restart.Error); isRefusal && refusal.StatusCode() == http.StatusConflict {
 			status = http.StatusConflict
 		}
-		kit.Fail(w, r, status, "Failed to toggle CDAP")
+		kit.Fail(w, r, status, kit.T(r, "api_errors.failed_toggle_cdap", nil))
 		return
 	}
 	kit.JSON(w, r, http.StatusOK, toggled{Success: true, Enabled: enabled, RestartRequired: true, Transaction: transaction})

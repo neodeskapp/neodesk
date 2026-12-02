@@ -55,7 +55,7 @@ func (h *handlers) deviceUpload(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) deviceDownload(w http.ResponseWriter, r *http.Request) {
 	id := lowerASCII(r.PathValue("fileId"))
 	if !isFileID(id) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid file ID")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_file_id", nil))
 		return
 	}
 	device := kit.Device(r).DeviceID
@@ -71,7 +71,7 @@ func (h *handlers) deviceDownload(w http.ResponseWriter, r *http.Request) {
 	}
 	allowed := name != "" && (links.device == device || slices.Contains(links.conversations, device))
 	if !allowed {
-		kit.Fail(w, r, http.StatusNotFound, "File not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.file_not_found", nil))
 		return
 	}
 	if r.URL.Query().Get("inline") == "1" && inlinePicture(name, links.meta) {
@@ -103,7 +103,7 @@ func (h *handlers) store(w http.ResponseWriter, r *http.Request, uploader func(r
 		return
 	}
 	if form.File == nil {
-		kit.Fail(w, r, http.StatusBadRequest, "No file provided")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.no_file_provided", nil))
 		return
 	}
 	name := form.File.Filename
@@ -187,7 +187,7 @@ func (h *handlers) storedName(file *middleware.UploadedFile) (string, error) {
 func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 	id := lowerASCII(r.PathValue("fileId"))
 	if !isFileID(id) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid file ID")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_file_id", nil))
 		return
 	}
 	name, err := findFile(h.dir, id)
@@ -203,7 +203,7 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !allowed {
-		kit.Fail(w, r, http.StatusNotFound, "File not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.file_not_found", nil))
 		return
 	}
 	if r.URL.Query().Get("inline") == "1" {

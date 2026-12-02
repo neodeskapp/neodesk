@@ -54,7 +54,7 @@ func Register(d *kit.Deps) {
 
 func (h *handlers) svc(w http.ResponseWriter, r *http.Request) (*core.Service, bool) {
 	if h.d.MailIntake == nil {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "The mail intake is not available on this server.")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.mail_intake_not_available_server", nil))
 		return nil, false
 	}
 	return h.d.MailIntake, true
@@ -84,7 +84,7 @@ func (h *handlers) input(w http.ResponseWriter, r *http.Request) (core.Input, bo
 		raw = []byte("{}")
 	}
 	if err := json.Unmarshal(raw, &in); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "The body is not a valid mailbox.")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.body_not_valid_mailbox", nil))
 		return in, false
 	}
 	return in, true
@@ -194,7 +194,7 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.Poll(r.Context(), m.ID)
 	if errors.Is(err, core.ErrBusy) {
-		kit.FailCode(w, r, http.StatusConflict, "The mailbox is being read right now.", "busy")
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.mailbox_being_read_right_now", nil), "busy")
 		return
 	}
 	_ = h.d.LogAction(r, "mail_intake_run", label(m))
@@ -235,11 +235,11 @@ func (h *handlers) refused(w http.ResponseWriter, r *http.Request, err error) bo
 		return true
 	}
 	if errors.Is(err, core.ErrNotFound) {
-		kit.Fail(w, r, http.StatusNotFound, "Mailbox not found.")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.mailbox_not_found", nil))
 		return true
 	}
 	if errors.Is(err, integrations.ErrNoKey) {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "The server can't store secrets: its key file for integrations could not be loaded. See the server log.")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.server_cannot_store_secrets_key_file", nil))
 		return true
 	}
 	h.fail(w, r, err)

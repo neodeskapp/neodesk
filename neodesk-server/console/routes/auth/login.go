@@ -231,8 +231,12 @@ func (h *handlers) signedInAnswer(r *http.Request, who account, replaced int, bo
 // whose bookkeeping failed: always in English.
 func (h *handlers) sessionFailure(w http.ResponseWriter, r *http.Request, what string, err error) {
 	h.log.Error(what, err)
-	kit.Fail(w, r, http.StatusInternalServerError, "Server error")
+	kit.Fail(w, r, http.StatusInternalServerError, sessionFailureText)
 }
+
+// sessionFailureText is the answer of sessionFailure, in English whatever
+// the request language.
+const sessionFailureText = "Server error"
 
 // login answers POST /api/auth/login with the body {username, password,
 // remember?, return?, clientFingerprint? or fingerprint?}. remember is

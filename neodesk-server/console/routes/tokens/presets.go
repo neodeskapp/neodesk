@@ -133,7 +133,7 @@ func (h *handlers) presets(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := strconv.ParseInt(id, 10, 64)
 	if err != nil || n <= 0 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid tokenId")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_tokenid", nil))
 		return
 	}
 	values := map[string]any{}

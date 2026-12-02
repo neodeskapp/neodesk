@@ -25,7 +25,7 @@ import (
 // mismatch is the answer for a request that names another device than
 // its token's.
 func mismatch(w http.ResponseWriter, r *http.Request) {
-	kit.Fail(w, r, http.StatusForbidden, "Device ID mismatch")
+	kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.device_id_mismatch", nil))
 }
 
 // member is req.body[name] as JSON.parse made it, undefined when the body
@@ -46,7 +46,7 @@ func member(r *http.Request, name string) (jsjson.Value, error) {
 // answered.
 func (h *handlers) failUpload(w http.ResponseWriter, r *http.Request, log *kit.Logger, err error) {
 	log.Error("Upload error:", jsbind.Message(err))
-	kit.Fail(w, r, http.StatusInternalServerError, "Internal server error")
+	kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.internal_server_error", nil))
 }
 
 type done struct {
@@ -81,13 +81,13 @@ func (h *handlers) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !hardware.Truthy() {
-		kit.Fail(w, r, http.StatusBadRequest, "Missing device_id or hardware")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.missing_device_id_hardware", nil))
 		return
 	}
 
 	collectedAt, ok := timeOf(kit.Body(r).Get("collected_at"))
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid collected_at")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_collected_at", nil))
 		return
 	}
 	for _, part := range []struct {
@@ -95,13 +95,13 @@ func (h *handlers) upload(w http.ResponseWriter, r *http.Request) {
 		value jsjson.Value
 	}{{"hardware", hardware}, {"software", software}} {
 		if !storable(part.value) {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid "+part.name)
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_named", kit.Vars("name", part.name)))
 			return
 		}
 	}
 	fullest, unread := fullestDisk(hardware.Get("disks"))
 	if len(unread) > 0 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid disks")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_disks", nil))
 		return
 	}
 	if err := upsertInventory(r.Context(), h.db, device, hardware, software, collectedAt); err != nil {
@@ -239,7 +239,7 @@ func (o *object) json() string {
 func (h *handlers) telemetry(w http.ResponseWriter, r *http.Request) {
 	device := kit.Device(r).DeviceID
 	if middleware.BodyValue(r).Kind() != middleware.KindObject {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid telemetry")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_telemetry", nil))
 		return
 	}
 	body := kit.Body(r)
@@ -256,14 +256,14 @@ func (h *handlers) telemetry(w http.ResponseWriter, r *http.Request) {
 	} {
 		value, ok := numberOf(body.Get(field.name), field.max, field.fraction)
 		if !ok {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid "+field.name)
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_named", kit.Vars("name", field.name)))
 			return
 		}
 		values[field.name] = value
 	}
 	timestamp, ok := timeOf(body.Get("timestamp"))
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid timestamp")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_timestamp", nil))
 		return
 	}
 	cpu, used, total := values["cpu_usage_percent"], values["memory_used_bytes"], values["memory_total_bytes"]

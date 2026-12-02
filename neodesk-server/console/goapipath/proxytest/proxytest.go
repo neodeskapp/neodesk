@@ -17,6 +17,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -26,6 +28,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/auditlog"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/limits"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
@@ -149,7 +152,7 @@ func NewWorld(t *testing.T, register func(d *kit.Deps)) *World {
 		}
 	})
 	w.steps = middleware.Bodies(middleware.BodyOptions{})(sessions.Middleware(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-		if !w.Deps.Router.Serve(rw, kit.Begin(r, httpx.TrustProxy{}, nil)) {
+		if !w.Deps.Router.Serve(rw, kit.Begin(r, httpx.TrustProxy{}, consoleLanguages())) {
 			httpx.WriteBody(rw, r, http.StatusNotFound, "text/plain; charset=utf-8", []byte("no route"))
 		}
 	})))
@@ -482,3 +485,32 @@ func describeAnswer(a *Answer) string {
 	text, _ := json.Marshal(a)
 	return string(text)
 }
+
+// consoleLanguages hold the api_errors texts of the console's English
+// language file, so the routes answer their errors in English as the
+// console does; every other key answers with itself, as without languages.
+var consoleLanguages = sync.OnceValue(func() *i18n.Bundle {
+	_, here, _, _ := runtime.Caller(0)
+	raw, err := os.ReadFile(filepath.Join(filepath.Dir(here), "..", "..", "static", "files", "lang", "en.json"))
+	if err != nil {
+		return nil
+	}
+	var texts struct {
+		APIErrors json.RawMessage `json:"api_errors"`
+	}
+	if json.Unmarshal(raw, &texts) != nil {
+		return nil
+	}
+	dir, err := os.MkdirTemp("", "proxytest-lang")
+	if err != nil {
+		return nil
+	}
+	content := `{"meta":{"lang":"en","name":"English","native_name":"English"},"api_errors":` + string(texts.APIErrors) + `}`
+	if os.WriteFile(filepath.Join(dir, "en.json"), []byte(content), 0o644) != nil {
+		return nil
+	}
+	b := i18n.New(dir, "en")
+	b.Logf = func(string, ...any) {}
+	b.Load()
+	return b
+})
