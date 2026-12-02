@@ -91,3 +91,36 @@ func TestResourcePoliciesFollowTheDevice(t *testing.T) {
 		}
 	})
 }
+
+// TestResourcePolicyDeleteOneKind (#519): removing one kind of a device's
+// rules leaves its other kinds, other devices and the default alone, and
+// says whether there was a rule, on SQLite and PostgreSQL.
+func TestResourcePolicyDeleteOneKind(t *testing.T) {
+	freshStores(t, func(t *testing.T, database Database) {
+		for _, p := range []*ResourcePolicy{
+			{Scope: ResourceScopeDevice, ScopeID: "RULES001", Kind: "usb", Settings: `{"u":1}`, UpdatedBy: "a"},
+			{Scope: ResourceScopeDevice, ScopeID: "RULES001", Kind: "disks", Settings: `{"d":1}`, UpdatedBy: "a"},
+			{Scope: ResourceScopeDevice, ScopeID: "RULES002", Kind: "usb", Settings: `{"u":2}`, UpdatedBy: "a"},
+			{Scope: ResourceScopeDefault, ScopeID: "", Kind: "usb", Settings: `{"u":0}`, UpdatedBy: "a"},
+		} {
+			if err := database.SaveResourcePolicy(p); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if removed, err := database.DeleteResourcePolicy(ResourceScopeDevice, "RULES001", "usb"); err != nil || !removed {
+			t.Fatalf("remove: %v %v, want true", removed, err)
+		}
+		if removed, err := database.DeleteResourcePolicy(ResourceScopeDevice, "RULES001", "usb"); err != nil || removed {
+			t.Errorf("remove again: %v %v, want false", removed, err)
+		}
+		if got, want := resourceKinds(t, database, ResourceScopeDevice, "RULES001"), `disks={"d":1} by a`; got != want {
+			t.Errorf("RULES001 keeps %q, want %q", got, want)
+		}
+		if got, want := resourceKinds(t, database, ResourceScopeDevice, "RULES002"), `usb={"u":2} by a`; got != want {
+			t.Errorf("RULES002 has %q, want %q", got, want)
+		}
+		if got, want := resourceKinds(t, database, ResourceScopeDefault, ""), `usb={"u":0} by a`; got != want {
+			t.Errorf("the default has %q, want %q", got, want)
+		}
+	})
+}

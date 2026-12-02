@@ -8496,7 +8496,9 @@
     "default_load_failed": "Die Standardregeln konnten nicht geladen werden: {error}",
     "default_none": "Es sind keine Standardregeln gespeichert. Die Felder zeigen die Werte, die alles erlauben.",
     "default_discard_message": "Nicht gespeicherte Änderungen an den Standardregeln gehen verloren.",
-    "from_default": "Aus den Standardregeln. Wenn du hier eine Änderung speicherst, bekommt dieses Gerät eine eigene Regel dieser Art."
+    "from_default": "Aus den Standardregeln. Wenn du hier eine Änderung speicherst, bekommt dieses Gerät eine eigene Regel dieser Art.",
+    "use_default": "Standardregeln verwenden",
+    "own_rule": "Dieses Gerät hat eine eigene Regel dieser Art."
   },
   "sdk_studio": {
     "title": "Dashboard",

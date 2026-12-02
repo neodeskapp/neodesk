@@ -8502,7 +8502,9 @@
     "default_load_failed": "Varsayılan kurallar yüklenemedi: {error}",
     "default_none": "Kayıtlı varsayılan kural yok. Alanlar her şeye izin veren değerleri gösterir.",
     "default_discard_message": "Varsayılan kurallarda kaydedilmemiş değişiklikler kaybolacak.",
-    "from_default": "Varsayılan kurallardan. Burada bir değişikliği kaydetmek bu cihaza bu türden kendi kuralını verir."
+    "from_default": "Varsayılan kurallardan. Burada bir değişikliği kaydetmek bu cihaza bu türden kendi kuralını verir.",
+    "use_default": "Varsayılan kuralları kullan",
+    "own_rule": "Bu cihazın bu türden kendi kuralı var."
   },
   "sdk_studio": {
     "title": "SDK Studio",
