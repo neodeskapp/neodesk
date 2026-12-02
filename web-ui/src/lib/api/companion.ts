@@ -88,3 +88,48 @@ export async function getAutoImport(signal?: AbortSignal): Promise<AutoImport> {
 export async function setAutoImportPaused(paused: boolean): Promise<AutoImport> {
 	return api(AutoImport, '/api/companion-releases/auto-import', { method: 'PUT', body: { paused } });
 }
+
+const UpdateGroup = v.picklist(['pilot', 'production', '']);
+export type UpdateGroup = v.InferOutput<typeof UpdateGroup>;
+
+const Rollout = v.object({
+	groups: v.array(
+		v.object({
+			name: UpdateGroup,
+			tag: v.string(),
+			version: v.string(),
+			rollback_from: v.string(),
+			rollback_tags: v.array(v.string()),
+			results: v.record(v.string(), v.number())
+		})
+	),
+	devices: v.array(
+		v.object({
+			device_id: v.string(),
+			group: UpdateGroup,
+			kind: v.string(),
+			version: v.string(),
+			platform: v.string(),
+			assignable: v.boolean(),
+			result: v.string(),
+			seen_at: v.string()
+		})
+	),
+	releases: v.array(v.string())
+});
+export type Rollout = v.InferOutput<typeof Rollout>;
+
+export type RolloutChange =
+	| { action: 'assign'; device_id: string; group: UpdateGroup }
+	| { action: 'pin' | 'rollback'; group: UpdateGroup; tag: string; expected_tag: string }
+	| { action: 'promote'; tag: string; expected_tag: string };
+
+const rolloutPath = '/api/companion-releases/rollout';
+
+export function getRollout(): Promise<Rollout> {
+	return api(Rollout, rolloutPath);
+}
+
+export function changeRollout(body: RolloutChange): Promise<Rollout> {
+	return api(Rollout, rolloutPath, { method: 'PUT', body });
+}

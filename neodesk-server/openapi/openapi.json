@@ -7282,6 +7282,54 @@
     "x-command": "neodesk companion auto-import-set"
    }
   },
+  "/api/companion-releases/rollout": {
+   "get": {
+    "operationId": "companionRollout",
+    "summary": "Show Companion update groups, signed release pins and device results",
+    "description": "Requires an administrator. Returns Pilot and Production targets, group result counts, device assignments and the available signed release tags.",
+    "tags": ["companion"],
+    "responses": {
+     "200": {"description": "Companion rollout state"},
+     "401": {"$ref": "#/components/responses/ConsoleUnauthorized"},
+     "403": {"$ref": "#/components/responses/ConsoleForbidden"}
+    },
+    "x-permission": "enrollment.manage",
+    "x-command": "neodesk companion rollout"
+   },
+   "put": {
+    "operationId": "companionRolloutSet",
+    "summary": "Assign, pin, promote or roll back a Companion update group",
+    "description": "Requires an administrator. Assign uses device_id and group (an empty string restores automatic updating). Pin and rollback use group, tag and expected_tag. Promote uses the pilot tag and the expected production tag. For an unpinned group use an empty expected_tag.",
+    "tags": ["companion"],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+         "action": {"enum": ["assign", "pin", "promote", "rollback"]},
+         "device_id": {"type": "string"},
+         "group": {"enum": ["", "pilot", "production"]},
+         "tag": {"type": "string"},
+         "expected_tag": {"type": "string"}
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {"description": "Updated Companion rollout state"},
+     "400": {"description": "Invalid action or missing parameters"},
+     "401": {"$ref": "#/components/responses/ConsoleUnauthorized"},
+     "403": {"$ref": "#/components/responses/ConsoleForbidden"},
+     "409": {"description": "The release, device, or group does not meet the action requirements"}
+    },
+    "x-permission": "enrollment.manage",
+    "x-command": "neodesk companion rollout-set"
+   }
+  },
   "/api/companion-releases/signing-status": {
    "get": {
     "operationId": "companionReleaseSigning",

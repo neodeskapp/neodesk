@@ -29,6 +29,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/generator"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 )
 
 // The kinds of installed Companion that get updates.
@@ -66,6 +67,7 @@ type Logger interface {
 type Options struct {
 	Releases  *companionreleases.Service
 	Generator *generator.Service
+	Store     *store.DB
 	// DataDir holds seenFile.
 	DataDir string
 	// Lease says whether this instance runs the automatic import (one of
@@ -123,29 +125,40 @@ func (s *Service) LatestTag() string {
 
 // Query is what a Companion's heartbeat says about it.
 type Query struct {
-	DeviceID string
-	Kind     string
-	Version  string
-	Bundle   string
+	DeviceID       string
+	Kind           string
+	Version        string
+	Bundle         string
+	Identity       string
+	Platform       string
+	Arch           string
+	Format         string
+	Protocol       int
+	FailedManifest string
 }
 
-// Update is the answer: the newest version the server has for the kind,
-// and the path of its files below the client API.
+// Update names the selected version and the path of its files below the
+// client API. Rollout offers also bind the manifest and starting version.
 type Update struct {
-	Kind    string `json:"kind"`
-	Version string `json:"version"`
-	Base    string `json:"base"`
+	Kind     string `json:"kind"`
+	Version  string `json:"version"`
+	Base     string `json:"base"`
+	From     string `json:"from,omitempty"`
+	Digest   string `json:"manifest_sha256,omitempty"`
+	Rollback bool   `json:"rollback,omitempty"`
 }
 
-// Answer notes the heartbeat and returns the update the Companion can
-// take: only for a kind that gets updates, only when the server has a
-// higher version than the one the Companion runs, and for an embedded
-// Companion only its own profile's build.
+// Answer records the heartbeat and selects an update. A group pin takes
+// precedence over the automatic higher-version selection. Embedded
+// Companions get builds of their own profile.
 func (s *Service) Answer(ctx context.Context, q Query) *Update {
 	if q.Kind != KindGeneric && q.Kind != KindEmbedded {
 		return nil
 	}
 	s.note(q)
+	if update, managed := s.rolloutAnswer(ctx, q); managed {
+		return update
+	}
 	var version, base string
 	switch q.Kind {
 	case KindGeneric:

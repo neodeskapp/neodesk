@@ -54,14 +54,15 @@ const (
 
 // EmbeddedManifest is what an embedded generation's update manifest says.
 type EmbeddedManifest struct {
-	SchemaVersion int             `json:"schema_version"`
-	SKU           string          `json:"sku"`
-	Kind          string          `json:"kind"`
-	Version       string          `json:"version"`
-	Bundle        string          `json:"bundle"`
-	Generation    string          `json:"generation"`
-	ClientCommit  string          `json:"client_commit,omitempty"`
-	Assets        []ManifestAsset `json:"assets"`
+	SchemaVersion   int             `json:"schema_version"`
+	SKU             string          `json:"sku"`
+	Kind            string          `json:"kind"`
+	Version         string          `json:"version"`
+	Bundle          string          `json:"bundle"`
+	Generation      string          `json:"generation"`
+	ClientCommit    string          `json:"client_commit,omitempty"`
+	RolloutProtocol int             `json:"rollout_protocol,omitempty"`
+	Assets          []ManifestAsset `json:"assets"`
 }
 
 // ManifestAsset is one file of an update manifest.
@@ -77,11 +78,12 @@ type ManifestAsset struct {
 // EmbeddedRelease is the update a profile's installed Companions get: its
 // manifest as signed, the signature, and where each file is.
 type EmbeddedRelease struct {
-	Bundle    string
-	Version   string
-	Manifest  []byte
-	Signature []byte
-	Files     map[string]string
+	Bundle     string
+	Version    string
+	Generation string
+	Manifest   []byte
+	Signature  []byte
+	Files      map[string]string
 }
 
 var versionsMu sync.Mutex
@@ -217,7 +219,7 @@ func (s *Service) RebuildForRelease(ctx context.Context, tag string, recent func
 // writeEmbeddedManifest writes and signs the update manifest of a
 // generation whose builds are ready. A build of no release's tag gets none:
 // its version is unknown, so no app could compare it.
-func (s *Service) writeEmbeddedManifest(b *Bundle, generation string, assets []ManifestAsset) error {
+func (s *Service) writeEmbeddedManifest(b *Bundle, generation string, assets []ManifestAsset, rolloutProtocol int) error {
 	version := s.CompanionVersionFor(b.ClientCommit.String)
 	if version == "" || len(assets) == 0 {
 		return nil
@@ -229,7 +231,7 @@ func (s *Service) writeEmbeddedManifest(b *Bundle, generation string, assets []M
 	manifest := EmbeddedManifest{
 		SchemaVersion: 1, SKU: EmbeddedManifestSKU, Kind: "embedded",
 		Version: version, Bundle: b.BundleID, Generation: generation,
-		ClientCommit: b.ClientCommit.String, Assets: assets,
+		ClientCommit: b.ClientCommit.String, Assets: assets, RolloutProtocol: rolloutProtocol,
 	}
 	body, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {
@@ -260,21 +262,88 @@ func (s *Service) EmbeddedUpdate(ctx context.Context, bundleID string) (Embedded
 		return EmbeddedRelease{}, false, err
 	}
 	generation := jsSlice(b.ActiveBuildHash(), 48)
-	if generation == "" || !reSafeFileName.MatchString(generation) {
+	release, ok := s.readEmbeddedUpdate(b.BundleID, generation)
+	return release, ok, nil
+}
+
+// EmbeddedUpdateGeneration looks up an immutable build of a live profile and
+// verifies that its update manifest was signed with this console's key.
+func (s *Service) EmbeddedUpdateGeneration(ctx context.Context, bundleID, generation string) (EmbeddedRelease, bool, error) {
+	b, err := s.GetBundle(ctx, bundleID)
+	if err != nil || b == nil || b.IsRevoked() {
+		return EmbeddedRelease{}, false, err
+	}
+	release, ok := s.readEmbeddedUpdate(bundleID, generation)
+	if !ok {
 		return EmbeddedRelease{}, false, nil
+	}
+	return release, s.verifyEmbeddedUpdate(release), nil
+}
+
+// EmbeddedUpdates returns signed generations for the named version of live
+// profiles. A rollout stores the selected generation for each profile.
+func (s *Service) EmbeddedUpdates(ctx context.Context, version string) (map[string]EmbeddedRelease, error) {
+	dir := filepath.Join(s.opts.ArtifactDir, updatesDirName)
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	bundles, err := s.ListBundles(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	active := make(map[string]string, len(bundles))
+	for _, b := range bundles {
+		active[b.BundleID] = jsSlice(b.ActiveBuildHash(), 48)
+	}
+	out := map[string]EmbeddedRelease{}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		release, ok := s.readEmbeddedUpdate("", entry.Name())
+		current, live := active[release.Bundle]
+		if !ok || !live || release.Version != version || len(release.Files) == 0 || !s.verifyEmbeddedUpdate(release) {
+			continue
+		}
+		if _, exists := out[release.Bundle]; !exists || release.Generation == current {
+			out[release.Bundle] = release
+		}
+	}
+	return out, nil
+}
+
+func (s *Service) verifyEmbeddedUpdate(release EmbeddedRelease) bool {
+	var manifest EmbeddedManifest
+	if json.Unmarshal(release.Manifest, &manifest) != nil || manifest.Generation != release.Generation {
+		return false
+	}
+	seed := decodeSigningSeed(s.SigningSeed())
+	signature, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(release.Signature)))
+	return seed != nil && err == nil && ed25519.Verify(ed25519.NewKeyFromSeed(seed).Public().(ed25519.PublicKey),
+		release.Manifest, signature)
+}
+
+func (s *Service) readEmbeddedUpdate(bundle, generation string) (EmbeddedRelease, bool) {
+	if generation == "" || !reSafeFileName.MatchString(generation) {
+		return EmbeddedRelease{}, false
 	}
 	dir := filepath.Join(s.opts.ArtifactDir, updatesDirName, generation)
 	body, err := os.ReadFile(filepath.Join(dir, UpdateManifestFile))
 	if err != nil {
-		return EmbeddedRelease{}, false, nil
+		return EmbeddedRelease{}, false
 	}
 	signature, err := os.ReadFile(filepath.Join(dir, UpdateSignatureFile))
 	if err != nil {
-		return EmbeddedRelease{}, false, nil
+		return EmbeddedRelease{}, false
 	}
 	var manifest EmbeddedManifest
-	if err := json.Unmarshal(body, &manifest); err != nil || manifest.Bundle != b.BundleID || manifest.Version == "" {
-		return EmbeddedRelease{}, false, nil
+	if err := json.Unmarshal(body, &manifest); err != nil || manifest.Bundle == "" ||
+		(bundle != "" && manifest.Bundle != bundle) || manifest.Version == "" {
+		return EmbeddedRelease{}, false
 	}
 	files := map[string]string{}
 	for _, a := range manifest.Assets {
@@ -286,5 +355,5 @@ func (s *Service) EmbeddedUpdate(ctx context.Context, bundleID string) (Embedded
 			files[a.Name] = path
 		}
 	}
-	return EmbeddedRelease{Bundle: b.BundleID, Version: manifest.Version, Manifest: body, Signature: signature, Files: files}, true, nil
+	return EmbeddedRelease{Bundle: manifest.Bundle, Version: manifest.Version, Generation: generation, Manifest: body, Signature: signature, Files: files}, true
 }

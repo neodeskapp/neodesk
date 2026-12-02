@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/companionreleases"
@@ -73,7 +74,12 @@ func (s *Service) ServeEmbedded(w http.ResponseWriter, r *http.Request, bundle, 
 		http.NotFound(w, r)
 		return
 	}
+	// A generation-qualified address serves the same manifest throughout
+	// a rollout even as the profile is rebuilt.
 	release, ok, err := s.opts.Generator.EmbeddedUpdate(r.Context(), bundle)
+	if separator := strings.LastIndexByte(bundle, '.'); separator > 0 && !ok && err == nil {
+		release, ok, err = s.opts.Generator.EmbeddedUpdateGeneration(r.Context(), bundle[:separator], bundle[separator+1:])
+	}
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return

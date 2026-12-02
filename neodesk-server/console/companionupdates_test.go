@@ -71,3 +71,29 @@ func TestAutomaticImportCanBeTurnedOff(t *testing.T) {
 		}
 	}
 }
+
+func TestCompanionRolloutRequiresAnAdmin(t *testing.T) {
+	w := newWorld(t, setup{})
+	const path = "/api/companion-releases/rollout"
+	const body = `{"action":"rollback","group":"production","tag":"companion-v0.0.14","expected_tag":"companion-v0.0.15"}`
+	for _, tc := range []struct {
+		role     string
+		get, put int
+	}{
+		{"", 401, 401},
+		{"operator", 403, 403},
+		{"admin", 200, 409},
+	} {
+		a := w.agent()
+		if tc.role != "" {
+			a.signIn(tc.role)
+		}
+		if res := a.get(path); res.status != tc.get {
+			t.Errorf("%q GET: %d %s", tc.role, res.status, res.body)
+		}
+		res := a.do(http.MethodPut, path, body, "Content-Type", "application/json", "X-CSRF-Token", a.csrf())
+		if res.status != tc.put {
+			t.Errorf("%q PUT: %d %s", tc.role, res.status, res.body)
+		}
+	}
+}

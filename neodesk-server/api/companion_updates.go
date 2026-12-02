@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/hex"
 	"net/http"
 	"strings"
 )
@@ -10,21 +11,30 @@ import (
 // says about it: its id, its kind (generic or embedded), the Companion
 // version it runs and, embedded, its profile.
 type CompanionUpdateQuery struct {
-	DeviceID string
-	Kind     string
-	Version  string
-	Bundle   string
+	DeviceID       string
+	Kind           string
+	Version        string
+	Bundle         string
+	Identity       string
+	Platform       string
+	Arch           string
+	Format         string
+	Protocol       int
+	FailedManifest string
 }
 
 // CompanionUpdate is the update a Companion can take: the kind, the
 // version, and the path below the client API where its manifest.json,
 // manifest.sig and packages are. The Companion checks all of them against
-// a key compiled into it and takes only a higher version, so the answer
-// only tells it where to look.
+// a key compiled into it. A rollout also binds the offer to its signed
+// manifest, and an authorized rollback names the exact starting version.
 type CompanionUpdate struct {
-	Kind    string `json:"kind"`
-	Version string `json:"version"`
-	Base    string `json:"base"`
+	Kind     string `json:"kind"`
+	Version  string `json:"version"`
+	Base     string `json:"base"`
+	From     string `json:"from,omitempty"`
+	Digest   string `json:"manifest_sha256,omitempty"`
+	Rollback bool   `json:"rollback,omitempty"`
 }
 
 // SetCompanionUpdates names who answers a Companion's heartbeat with its
@@ -40,7 +50,7 @@ func (s *Server) SetCompanionUpdates(fn func(context.Context, CompanionUpdateQue
 
 // companionUpdate is the update for the heartbeat body, nil when the
 // device names no kind or nobody answers.
-func (s *Server) companionUpdate(ctx context.Context, deviceID string, body clientHeartbeatRequest) *CompanionUpdate {
+func (s *Server) companionUpdate(ctx context.Context, deviceID string, deviceKey []byte, body clientHeartbeatRequest) *CompanionUpdate {
 	kind := strings.TrimSpace(body.CompanionKind)
 	if kind == "" {
 		return nil
@@ -50,11 +60,37 @@ func (s *Server) companionUpdate(ctx context.Context, deviceID string, body clie
 		return nil
 	}
 	return (*fn)(ctx, CompanionUpdateQuery{
-		DeviceID: deviceID,
-		Kind:     kind,
-		Version:  strings.TrimSpace(body.CompanionVersion),
-		Bundle:   strings.TrimSpace(body.CompanionBundle),
+		DeviceID:       deviceID,
+		Kind:           kind,
+		Version:        strings.TrimSpace(body.CompanionVersion),
+		Bundle:         strings.TrimSpace(body.CompanionBundle),
+		Identity:       hex.EncodeToString(deviceKey),
+		Platform:       body.CompanionPlatform,
+		Arch:           body.CompanionArch,
+		Format:         body.CompanionFormat,
+		Protocol:       body.CompanionRolloutProtocol,
+		FailedManifest: body.CompanionFailedManifest,
 	})
+}
+
+// A macOS root updater asks the device process to sign this read. The
+// request names a one-time response key held by root. It must not replace
+// the device's ordinary response key or deliver unrelated commands.
+func (s *Server) answerCompanionUpdateCheck(w http.ResponseWriter, r *http.Request, deviceID string, body clientHeartbeatRequest, opened *openedTelemetryEnvelope) {
+	if opened.ResponsePublicKey == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "response_key_required"})
+		return
+	}
+	payload := map[string]any{"companion_update_check": true}
+	if update := s.companionUpdate(r.Context(), deviceID, opened.DevicePublicKey, body); update != nil {
+		payload["companion_update"] = update
+	}
+	envelope, err := s.sealTelemetryResponse(deviceID, payload, *opened.ResponsePublicKey)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "companion_update_check_unavailable"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"neodesk_envelope": envelope})
 }
 
 // The options a NeoDesk app takes from the server for its updates (the

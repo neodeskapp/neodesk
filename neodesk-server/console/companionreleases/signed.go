@@ -1,9 +1,18 @@
 package companionreleases
 
 import (
+	"crypto/ed25519"
 	"os"
 	"path/filepath"
 )
+
+// VerifySigned checks a cached manifest with the same key as the importer.
+func (s *Service) VerifySigned(release Signed) bool {
+	key := decodeBase64(s.publicKey())
+	signature := decodeBase64(jsTrim(string(release.Signature)))
+	return len(key) == ed25519.PublicKeySize && len(signature) == ed25519.SignatureSize &&
+		ed25519.Verify(ed25519.PublicKey(key), release.Manifest, signature)
+}
 
 // The files the import writes next to a release's packages: the manifest
 // with release_tag and imported_at added (manifest.json), the manifest as

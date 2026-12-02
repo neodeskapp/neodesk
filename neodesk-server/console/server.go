@@ -486,6 +486,7 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	s.deps.CompanionUpdates = companionupdates.New(companionupdates.Options{
 		Releases:  companionreleases.New(companionreleases.OptionsFrom(cfg.DataDir, getenv)),
 		Generator: s.deps.Generator,
+		Store:     opts.Store,
 		DataDir:   cfg.DataDir,
 		Lease:     lease(kit.LeaseCompanionImport),
 		Log:       s.deps.Log.Child("COMPANION"),

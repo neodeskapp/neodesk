@@ -181,6 +181,10 @@ func (b *localBuilder) main(ctx context.Context, requestPath, sourceDir, outputD
 		"assets", assets,
 		"builder", "neodesk-local",
 	)
+	if protocol, err := os.ReadFile(filepath.Join(sourceDir, "res", "neodesk", "companion-rollout-protocol")); err == nil &&
+		strings.TrimSpace(string(protocol)) == "1" {
+		manifest.Set("rollout_protocol", float64(1))
+	}
 	if err := writeFileMode(filepath.Join(outputDir, "manifest.json"), []byte(dbText(stringifyIndent(manifest)+"\n")), 0o600); err != nil {
 		return err
 	}

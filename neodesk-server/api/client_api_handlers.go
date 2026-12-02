@@ -79,9 +79,15 @@ type clientHeartbeatRequest struct {
 	// Companion that updates itself names its kind (generic or
 	// embedded), the Companion version it runs and, embedded, its
 	// profile. The answer carries companion_update (companion_updates.go).
-	CompanionKind    string `json:"companion_kind"`
-	CompanionVersion string `json:"companion_version"`
-	CompanionBundle  string `json:"companion_bundle"`
+	CompanionKind            string `json:"companion_kind"`
+	CompanionVersion         string `json:"companion_version"`
+	CompanionBundle          string `json:"companion_bundle"`
+	CompanionPlatform        string `json:"companion_platform"`
+	CompanionArch            string `json:"companion_arch"`
+	CompanionFormat          string `json:"companion_format"`
+	CompanionRolloutProtocol int    `json:"companion_rollout_protocol"`
+	CompanionUpdateCheck     bool   `json:"companion_update_check"`
+	CompanionFailedManifest  string `json:"companion_failed_manifest"`
 	// Paused: the person stopped accepting connections on the computer.
 	// It counts only inside the signed envelope (peer_paused.go).
 	Paused bool `json:"paused"`
@@ -1091,6 +1097,7 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var responsePublicKey *[32]byte
+	var verifiedDeviceKey []byte
 	envelopeVerified := false
 	if len(body.NeoDeskEnvelope) > 0 {
 		opened, err := s.openTelemetryEnvelope(deviceID, body.NeoDeskEnvelope)
@@ -1114,7 +1121,12 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 		}
 		body = inner
 		responsePublicKey = opened.ResponsePublicKey
+		verifiedDeviceKey = opened.DevicePublicKey
 		envelopeVerified = true
+		if body.CompanionUpdateCheck {
+			s.answerCompanionUpdateCheck(w, r, deviceID, body, opened)
+			return
+		}
 		s.rememberSecureClientKey(deviceID, responsePublicKey)
 		// A paused computer reports only that, and gets no commands
 		if body.Paused {
@@ -1225,8 +1237,8 @@ func (s *Server) handleClientHeartbeat(w http.ResponseWriter, r *http.Request) {
 
 	// An installed Companion learns of its update in the sealed answer
 	// to its verified heartbeat
-	if envelopeVerified {
-		if update := s.companionUpdate(r.Context(), deviceID, body); update != nil {
+	if envelopeVerified && responsePublicKey != nil {
+		if update := s.companionUpdate(r.Context(), deviceID, verifiedDeviceKey, body); update != nil {
 			resp["companion_update"] = update
 		}
 	}

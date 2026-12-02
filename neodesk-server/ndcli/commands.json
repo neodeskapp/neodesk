@@ -359,6 +359,19 @@
    "permission": "enrollment.manage"
   },
   {
+   "name": "companion rollout",
+   "summary": "Show Companion update groups, signed release pins, and device results.",
+   "route": "GET /api/companion-releases/rollout",
+   "permission": "enrollment.manage"
+  },
+  {
+   "name": "companion rollout-set",
+   "summary": "Assign a Companion, pin a signed release, promote Pilot, or authorize a rollback.",
+   "route": "PUT /api/companion-releases/rollout",
+   "description": "Requires an administrator. Supply the action and its parameters as a JSON body.",
+   "permission": "enrollment.manage"
+  },
+  {
    "name": "companion release-signing",
    "summary": "Show whether NeoDesk Companion releases are signed and checked.",
    "route": "GET /api/companion-releases/signing-status",

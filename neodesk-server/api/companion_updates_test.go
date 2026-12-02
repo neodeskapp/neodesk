@@ -3,6 +3,8 @@ package api
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -48,7 +50,8 @@ func TestCompanionUpdateOnlyInTheSealedHeartbeat(t *testing.T) {
 	if string(got) != `{"base":"/api/companion-update/embedded/prof1/","kind":"embedded","version":"0.0.15"}` {
 		t.Fatalf("sealed companion_update: %s", got)
 	}
-	if len(asked) != 1 || asked[0] != (CompanionUpdateQuery{DeviceID: deviceID, Kind: "embedded", Version: "0.0.14", Bundle: "prof1"}) {
+	if len(asked) != 1 || asked[0] != (CompanionUpdateQuery{DeviceID: deviceID, Kind: "embedded", Version: "0.0.14", Bundle: "prof1",
+		Identity: hex.EncodeToString(priv.Public().(ed25519.PublicKey))}) {
 		t.Fatalf("asked %+v", asked)
 	}
 
@@ -73,6 +76,34 @@ func TestCompanionUpdateOnlyInTheSealedHeartbeat(t *testing.T) {
 		sealClientHeartbeat(t, srv, deviceID, priv, 4, identity("0.0.14"), responsePub)), responsePriv)
 	if _, has := sealed["companion_update"]; has {
 		t.Errorf("an update without the console: %v", sealed["companion_update"])
+	}
+}
+
+func TestCompanionRootUpdateCheckSealsOnlyTheDecision(t *testing.T) {
+	srv, deviceID, deviceUUID, priv, responsePub, responsePriv := newConnectionModeFixture(t)
+	var asked CompanionUpdateQuery
+	srv.SetCompanionUpdates(func(_ context.Context, q CompanionUpdateQuery) *CompanionUpdate {
+		asked = q
+		return &CompanionUpdate{Kind: "generic", Version: "0.0.14", Base: "/api/companion-update/generic/companion-v0.0.14/",
+			Rollback: true, From: q.Version, Digest: "digest"}
+	})
+	body := desktopIdentity(deviceID, deviceUUID, "normal")
+	body["companion_update_check"] = true
+	body["companion_kind"] = "generic"
+	body["companion_version"] = "0.0.15"
+	body["companion_platform"] = "macos"
+	body["companion_arch"] = "aarch64"
+	body["companion_format"] = "dmg"
+	body["companion_rollout_protocol"] = 1
+	outer := postHeartbeat(t, srv, deviceID, deviceUUID, sealClientHeartbeat(t, srv, deviceID, priv, 1, body, responsePub))
+	payload := openSealedHeartbeat(t, srv, outer, responsePriv)
+	update, ok := payload["companion_update"].(map[string]any)
+	if !ok || update["rollback"] != true || update["from"] != "0.0.15" || update["manifest_sha256"] != "digest" ||
+		len(payload) != 2 || payload["companion_update_check"] != true {
+		t.Fatalf("unexpected root decision: %+v", payload)
+	}
+	if asked.Platform != "macos" || asked.Arch != "aarch64" || asked.Protocol != 1 || asked.Format != "dmg" {
+		t.Fatalf("unexpected root update query: %+v", asked)
 	}
 }
 
