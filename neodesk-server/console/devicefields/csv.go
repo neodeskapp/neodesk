@@ -7,10 +7,12 @@ import (
 	"encoding/csv"
 	"encoding/hex"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/exportfile"
@@ -69,7 +71,7 @@ type SheetRow struct {
 // names it), import_bad_csv (Count is the line), import_too_many_rows.
 func ReadCSV(data []byte) (*Sheet, error) {
 	if len(data) > MaxImportBytes {
-		r := bad("import_too_large", "The file is larger than %d MB", MaxImportBytes>>20)
+		r := bad("import_too_large", "The file is larger than %s", humanize.System(time.UTC).Bytes(MaxImportBytes))
 		r.Status, r.Count = http.StatusRequestEntityTooLarge, MaxImportBytes>>20
 		return nil, r
 	}

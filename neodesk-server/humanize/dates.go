@@ -42,6 +42,13 @@ func (r Reader) DateTime(t time.Time) string {
 	return r.format(r.loc.Patterns.DateTime[r.cycle], t)
 }
 
+// DateTimeZone is DateTime with the short name of the zone (ZoneLabel),
+// for a time in a sentence: "2 Dec 2026, 14:03 CET",
+// "02.12.2026, 14:03 CET". The name is the same in every language.
+func (r Reader) DateTimeZone(t time.Time) string {
+	return r.DateTime(t) + " " + r.ZoneLabel(t)
+}
+
 // WallClock is a wall clock value stored as "HH:MM" (quiet hours, a
 // maintenance start) written the way Time writes a time of day: "8:00 AM"
 // for a 12-hour reader. It is no instant, so no zone applies. ok is false

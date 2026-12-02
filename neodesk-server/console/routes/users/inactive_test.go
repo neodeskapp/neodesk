@@ -2,7 +2,9 @@ package users_test
 
 import (
 	"context"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -70,8 +72,10 @@ func TestInactiveAccountsRule(t *testing.T) {
 	if !disabled(t, w, ids["operator"]) {
 		t.Error("the account without an address is not disabled")
 	}
-	if actor, target, _, found := auditAbout(t, w, "user_disabled_inactive"); !found || actor != 0 {
-		t.Errorf("audit: %v %d %d", found, actor, target)
+	// the operator's last sign-in, in the server's time zone (UTC here)
+	if actor, target, details, found := auditAbout(t, w, "user_disabled_inactive"); !found || actor != 0 ||
+		!strings.Contains(details, "last signed in "+humanize.System(time.UTC).DateTimeZone(old.Truncate(time.Second))+")") {
+		t.Errorf("audit: %v %d %d %q", found, actor, target, details)
 	}
 	for _, role := range []string{"guest_issuer", "pro"} {
 		if disabled(t, w, ids[role]) {

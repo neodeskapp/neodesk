@@ -215,7 +215,7 @@ func runWhoami(_ *Table, args []string, env *Env) int {
 		full = "yes"
 	}
 	fmt.Fprintf(env.Stdout, "Console:     %s\nAccount:     %s (%s)\nToken:       %s (%s), from %s\nAccess:      %s\nExpires:     %s\nPermissions: %s\nAll of the account's permissions: %s\n",
-		c.url, cell(acct["username"], 0), cell(acct["role"], 0), cell(tok["name"], 0), cell(tok["hint"], 0), c.tokenSource, access, cell(tok["expires_at"], 0), joinAny(perms), full)
+		c.url, cell(acct["username"], 0), cell(acct["role"], 0), cell(tok["name"], 0), cell(tok["hint"], 0), c.tokenSource, access, printerOf(env).cell("expires_at", tok["expires_at"], 0), joinAny(perms), full)
 	if list, _ := tok["allow_list"].([]any); len(list) > 0 {
 		fmt.Fprintf(env.Stdout, "Only from:   %s\n", joinAny(list))
 	}
@@ -288,7 +288,7 @@ func runConfig(_ *Table, args []string, env *Env) int {
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		fmt.Fprintf(env.Stdout, "%s: %s\n", k, cell(out[k], 0))
+		fmt.Fprintf(env.Stdout, "%s: %s\n", k, printerOf(env).cell(k, out[k], 0))
 	}
 	if loadErr != nil {
 		return ExitConfig

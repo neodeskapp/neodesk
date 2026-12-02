@@ -1,6 +1,7 @@
 package channels
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"strconv"
 	"strings"
 
@@ -190,6 +191,7 @@ func str(v any) string {
 	case string:
 		return strings.TrimSpace(x)
 	case float64:
+		// formatscan:ok IDs and codes as the event carries them; counts go through count
 		return strconv.FormatFloat(x, 'f', -1, 64)
 	case bool:
 		return strconv.FormatBool(x)
@@ -197,6 +199,15 @@ func str(v any) string {
 		return ""
 	}
 	return ""
+}
+
+// count is a number of an event's data as the reader writes numbers:
+// "1,234" in English, "1.234" in German.
+func count(reader humanize.Reader, v any) string {
+	if n, ok := v.(float64); ok {
+		return reader.Number(n, 0)
+	}
+	return str(v)
 }
 
 // oneLine is s on one line.
@@ -221,7 +232,8 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 	if server == "" {
 		server = "NeoDesk"
 	}
-	m := Message{Server: server, Link: ev.Link, When: brandmail.DateTime(ev.OccurredAt, w.lang, loc)}
+	reader := humanize.ForAccount(humanize.Account{Language: w.lang, Zone: loc})
+	m := Message{Server: server, Link: ev.Link, When: reader.DateTimeZone(ev.OccurredAt)}
 	if m.Link != "" {
 		m.LinkLabel = w.say("channels.msg.open", "server", server)
 	}
@@ -282,7 +294,7 @@ func (o Options) Compose(t *integrations.Target, p integrations.Payload) Message
 		m.Text = str(data["note"])
 		fact("devices", strings.Join(stringList(data["scope"]), ", "))
 		if ev.Type == integrations.MaintenanceEnded {
-			fact("held", str(data["held_alerts"]))
+			fact("held", count(reader, data["held_alerts"]))
 		}
 	case integrations.AlertAcknowledged:
 		m.Text = str(data["message"])

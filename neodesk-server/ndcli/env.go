@@ -63,6 +63,8 @@ type Env struct {
 	// Transport makes the HTTP requests; nil is the default one.
 	Transport http.RoundTripper
 	Now       func() time.Time
+	// Zone is where tables and records show times; nil is UTC.
+	Zone *time.Location
 	// Version is the binary's version, for --version and the User-Agent.
 	Version string
 	// Local are the server binary's own commands for `neodesk local`.
@@ -83,7 +85,9 @@ func OSEnv(version string, local map[string]LocalCommand) *Env {
 			b, err := term.ReadPassword(int(os.Stdin.Fd()))
 			return string(b), err
 		},
-		Now:     time.Now,
+		Now: time.Now,
+		// formatscan:ok the command line shows times in the zone of the machine it runs on
+		Zone:    time.Local,
 		Version: version,
 		Local:   local,
 	}

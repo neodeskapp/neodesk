@@ -28,7 +28,7 @@ func reader(lang string, loc *time.Location) humanize.Reader {
 	if loc == nil {
 		loc = serverzone.Location()
 	}
-	return humanize.New(humanize.Prefs{Language: lang, Zone: loc})
+	return humanize.ForAccount(humanize.Account{Language: lang, Zone: loc})
 }
 
 // Date is the day of t in loc as a long date in lang's default region:
@@ -41,6 +41,5 @@ func Date(t time.Time, lang string, loc *time.Location) string {
 // the zone's name: "3 Dec 2026, 01:12 CET", "03.12.2026, 01:12 CET". A
 // mail never shows a bare UTC timestamp; the zone is the reader's (Zone).
 func DateTime(t time.Time, lang string, loc *time.Location) string {
-	r := reader(lang, loc)
-	return r.DateTime(t) + " " + r.ZoneLabel(t)
+	return reader(lang, loc).DateTimeZone(t)
 }

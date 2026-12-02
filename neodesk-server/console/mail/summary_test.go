@@ -26,3 +26,18 @@ func TestAlertSummaryMailListsTheAlerts(t *testing.T) {
 		t.Errorf("link %q", m.Link)
 	}
 }
+
+// The counts of a summary are written as the reader's language writes
+// numbers: 1.302 in German.
+func TestAlertSummaryMailCountsInTheReadersNumbers(t *testing.T) {
+	w := (&Service{}).words()
+	w.lang = "de"
+	sum := AlertSummary{RuleName: "Offline", NotifyEmails: "ops@example.org"}
+	for i := 0; i < 1302; i++ {
+		sum.Items = append(sum.Items, AlertSummaryItem{DeviceID: "PC", Severity: "warning", Message: "Offline", TriggeredAt: "2026-12-01T23:00:00Z"})
+	}
+	m := alertSummaryMail(sum, w, AlertFacts{Server: "Fernhill", Zone: time.UTC})
+	if !strings.Contains(m.Subject, "1.302") || !strings.Contains(m.Details[len(m.Details)-1], "1.252") {
+		t.Errorf("subject %q, last line %q", m.Subject, m.Details[len(m.Details)-1])
+	}
+}

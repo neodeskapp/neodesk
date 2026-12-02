@@ -1,6 +1,8 @@
 package users
 
 import (
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"net/http"
 	"strings"
 	"time"
@@ -64,7 +66,7 @@ func (h *handlers) setExpiry(r *http.Request, user *account, at time.Time) error
 	}
 	details := "Removed the end date of user " + user.username()
 	if !at.IsZero() {
-		details = "Set the end date of user " + user.username() + " to " + at.Format("2006-01-02 15:04") + " UTC"
+		details = "Set the end date of user " + user.username() + " to " + humanize.System(serverzone.Location()).DateTimeZone(at)
 	}
 	return h.d.LogAccountAction(r, user.ID.V, "user_expiry_set", details)
 }

@@ -55,6 +55,7 @@ func RunWaitMail(ctx context.Context, d *kit.Deps) {
 		hub.onWaiting.Store(&waitingHook{fn: func(ctx context.Context, c chatstore.Conversation, preview string) {
 			d.Integrations.Emit(ctx, integrations.Event{
 				Type: integrations.ChatWaiting, Device: &integrations.Device{ID: c.ID}, Subject: preview,
+				// formatscan:ok the key that keeps one event per wait
 				Link: integrations.ChatLink(c.ID), Key: "chat.waiting:" + c.ID + ":" + strconv.FormatInt(c.WaitingSinceMs, 10),
 				Data: map[string]any{"conversation_id": c.ID, "waiting_since": time.UnixMilli(c.WaitingSinceMs).UTC().Format(time.RFC3339),
 					"message": preview, "assignee_id": c.AssigneeID},

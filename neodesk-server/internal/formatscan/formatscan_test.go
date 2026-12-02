@@ -33,6 +33,9 @@ const (
 	// A time layout for people ("Jan 2, 2006", "15:04", "02.01.2006")
 	// passed to Format outside package humanize.
 	ruleTimeLayout = "time-layout"
+	// A Go duration string for people: time.Since(t) or d.Round(time.Second)
+	// handed to a fmt or log print ("1m30s").
+	ruleDurationText = "duration-text"
 	// A read of the zone of the process: time.Local or a .Local() call.
 	// The server schedules and counts days in the server's time zone
 	// (package serverzone) and keeps stored times in UTC.
@@ -82,12 +85,22 @@ var (
 	numberThenUnit = regexp.MustCompile(`%[-+# 0]*\d*[dvsgf] ?(?:(?:` + unitWord + `)\b|%%)`)
 	// a string that starts with a unit, to be glued to a number
 	unitSuffix = regexp.MustCompile(`^(?: B\b| ?(?:KB|kB|MB|GB|TB|KiB|MiB|GiB|TiB|bps|kbps|Kbps|Mbps|Gbps|kbit/s|Mbit/s|Gbit/s|B/s|kB/s|KB/s|MB/s|GB/s)\b)`)
+	// a percent sign to be glued to a number written by strconv or fmt
+	// (a "%" glued to other text is a LIKE pattern)
+	percentSuffix = regexp.MustCompile(`^ ?%`)
 )
 
 // peopleTimeConsts are the time package's layouts for people.
 var peopleTimeConsts = map[string]bool{
 	"Kitchen": true, "Stamp": true, "StampMilli": true, "StampMicro": true, "StampNano": true,
 	"ANSIC": true, "UnixDate": true, "RubyDate": true,
+}
+
+// anyDateLayout reports whether a Go time layout writes a date or a time
+// of day at all; in a file that writes text for people even an ISO date
+// is text for people.
+func anyDateLayout(s string) bool {
+	return strings.Contains(s, "2006") || strings.Contains(s, "15:04") || strings.Contains(s, "Jan")
 }
 
 // peopleLayout reports whether a Go time layout writes a date or time the
@@ -219,6 +232,8 @@ func scanFile(path string, src []byte) ([]finding, error) {
 			right, rightLit := stringLit(n.Y)
 			if rightLit && !leftLit && unitSuffix.MatchString(right) {
 				add(n, ruleUnitText)
+			} else if rightLit && percentSuffix.MatchString(right) && numberCall(n.X, strconvName) {
+				add(n, ruleUnitText)
 			}
 		case *ast.SelectorExpr:
 			if pkg, isIdent := n.X.(*ast.Ident); isIdent && timeNames[pkg.Name] && n.Sel.Name == "Local" {
@@ -231,6 +246,13 @@ func scanFile(path string, src []byte) ([]finding, error) {
 			}
 			if sel.Sel.Name == "Local" && len(n.Args) == 0 {
 				add(n, ruleTimeLocal)
+			}
+			if pkg, isIdent := sel.X.(*ast.Ident); isIdent && durationText(path) && (pkg.Name == "fmt" || pkg.Name == "log") && (strings.Contains(sel.Sel.Name, "rint") || sel.Sel.Name == "Errorf") {
+				for _, arg := range n.Args {
+					if goDuration(arg, timeNames) {
+						add(arg, ruleDurationText)
+					}
+				}
 			}
 			if pkg, isIdent := sel.X.(*ast.Ident); isIdent && peopleText && strconvName != "" && pkg.Name == strconvName {
 				switch sel.Sel.Name {
@@ -247,13 +269,17 @@ func scanFile(path string, src []byte) ([]finding, error) {
 			default:
 				return true
 			}
+			forPeople := peopleLayout
+			if peopleText {
+				forPeople = func(s string) bool { return peopleLayout(s) || anyDateLayout(s) }
+			}
 			switch l := layout.(type) {
 			case *ast.BasicLit:
-				if s, _ := stringLit(l); peopleLayout(s) {
+				if s, _ := stringLit(l); forPeople(s) {
 					add(n, ruleTimeLayout)
 				}
 			case *ast.Ident:
-				if s, has := named[l.Name]; has && peopleLayout(s) {
+				if s, has := named[l.Name]; has && forPeople(s) {
 					add(n, ruleTimeLayout)
 				}
 			case *ast.SelectorExpr:
@@ -265,6 +291,57 @@ func scanFile(path string, src []byte) ([]finding, error) {
 		return true
 	})
 	return out, nil
+}
+
+// durationText reports whether a file writes text for people where a Go
+// duration string would show: mail and PDF text and the command lines.
+func durationText(path string) bool {
+	for _, f := range textFiles {
+		if f == path {
+			return true
+		}
+	}
+	return strings.HasPrefix(path, "ndcli/") || strings.HasPrefix(path, "cli/")
+}
+
+// numberCall reports whether e writes a number as text: a strconv
+// function or fmt.Sprint.
+func numberCall(e ast.Expr, strconvName string) bool {
+	call, isCall := e.(*ast.CallExpr)
+	if !isCall {
+		return false
+	}
+	sel, isSel := call.Fun.(*ast.SelectorExpr)
+	if !isSel {
+		return false
+	}
+	pkg, isIdent := sel.X.(*ast.Ident)
+	return isIdent && (strconvName != "" && pkg.Name == strconvName || pkg.Name == "fmt" && strings.HasPrefix(sel.Sel.Name, "Sprint"))
+}
+
+// goDuration reports whether e is a time.Duration that prints as Go
+// writes durations: time.Since(t), time.Until(t), or a .Round or
+// .Truncate to a time unit.
+func goDuration(e ast.Expr, timeNames map[string]bool) bool {
+	call, isCall := e.(*ast.CallExpr)
+	if !isCall {
+		return false
+	}
+	sel, isSel := call.Fun.(*ast.SelectorExpr)
+	if !isSel {
+		return false
+	}
+	if pkg, isIdent := sel.X.(*ast.Ident); isIdent && timeNames[pkg.Name] && (sel.Sel.Name == "Since" || sel.Sel.Name == "Until") {
+		return true
+	}
+	if (sel.Sel.Name == "Round" || sel.Sel.Name == "Truncate") && len(call.Args) == 1 {
+		if unit, isSel := call.Args[0].(*ast.SelectorExpr); isSel {
+			if pkg, isIdent := unit.X.(*ast.Ident); isIdent && timeNames[pkg.Name] {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func stringLit(e ast.Expr) (string, bool) {
@@ -465,6 +542,16 @@ func TestRules(t *testing.T) {
 		{"another package's Local", "x/new.go", `x := other.Local`, nil},
 		{"a Local with arguments", "x/new.go", `x := other.Local(1)`, nil},
 		{"Local in a comment", "x/new.go", `x := 1 // time.Local is never read`, nil},
+		{"glued percent", "x/new.go", `x := strconv.Itoa(n) + "%"`, []string{ruleUnitText}},
+		{"glued spaced percent", "x/new.go", `x := fmt.Sprint(n) + " %"`, []string{ruleUnitText}},
+		{"LIKE pattern", "x/new.go", `x := "%" + s + "%"`, nil},
+		{"ISO date in a mail", "console/mail/notify.go", `x := t.Format("2006-01-02")`, []string{ruleTimeLayout}},
+		{"RFC 3339 in a mail", "console/mail/notify.go", `x := t.Format(time.RFC3339)`, nil},
+		{"Go duration since", "ndcli/new.go", `x := fmt.Sprintf("took %s", time.Since(t))`, []string{ruleDurationText}},
+		{"rounded Go duration", "cli/new.go", `fmt.Printf("ready after %v", d.Round(time.Second))`, []string{ruleDurationText}},
+		{"Go duration in a mail", "console/mail/notify.go", `x := fmt.Sprintf("for %s", time.Until(t))`, []string{ruleDurationText}},
+		{"Go duration in a log line", "x/new.go", `log.Printf("ready after %s", time.Since(t))`, nil},
+		{"duration in milliseconds", "ndcli/new.go", `x := fmt.Sprintf("took %d ms", time.Since(t).Milliseconds())`, nil},
 	}
 	for _, c := range cases {
 		src := "package x\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"time\"\n)\n\nfunc f() {\n\t" + c.body + "\n\t_ = x\n}\n"

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"log"
 	"net/http"
 	"regexp"
@@ -421,7 +422,7 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 			inside = inside && dayOK
 		}
 		if !inside {
-			p.say(depth, "%s: outside the time window now (%s %s), the steps after it do not run", label, local.Format("Mon 15:04"), serverzone.Name())
+			p.say(depth, "%s: outside the time window now (%s), the steps after it do not run", label, humanize.System(serverzone.Location()).DateTimeZone(local))
 			return nil, delay, true
 		}
 		p.say(depth, "%s: inside the time window", label)
@@ -674,10 +675,10 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		}
 		ids = append(ids, task.ID)
 		if a.delay > 0 {
-			// The date, time and name of the server's time zone: "starts at
-			// 15 Mar 2026, 00:30:30 Pacific/Auckland."
-			starts := now.Add(time.Duration(a.delay) * time.Second).In(serverzone.Location())
-			p.say(0, "Task #%d %q starts at %s %s.", task.ID, a.name, starts.Format("2 Jan 2006, 15:04:05"), serverzone.Name())
+			// The date and time in the server's time zone, with the zone's
+			// short name: "starts at 15 Mar 2026, 00:30 NZDT."
+			starts := now.Add(time.Duration(a.delay) * time.Second)
+			p.say(0, "Task #%d %q starts at %s.", task.ID, a.name, humanize.System(serverzone.Location()).DateTimeZone(starts))
 			continue
 		}
 		queued, _, err := s.runFleetTask(actor, task, "", nil)

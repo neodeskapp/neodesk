@@ -398,6 +398,7 @@ func (h *handlers) sysinfo(w http.ResponseWriter, r *http.Request) {
 			h.log.Info(fmt.Sprintf("[API:SYSINFO] %s reports that its NeoDesk opens sealed sign-ins: no readable saved sign-in for it from now on", id))
 		}
 	}
+	// formatscan:ok a log line with the memory the client reports in GB
 	h.log.Info(fmt.Sprintf("[API:SYSINFO] PRO activated for %s: %s (%s) CPU: %s RAM: %sGB", id, si.hostname, si.platform, si.cpuName, strOr(si.memoryGB)))
 	// RustDesk's preset address book options (#487)
 	h.d.AddressBooks.JoinPresetLogged(id, addressbooks.PresetFrom(func(key string) string {

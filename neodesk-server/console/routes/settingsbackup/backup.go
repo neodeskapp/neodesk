@@ -3,6 +3,7 @@ package settingsbackup
 import (
 	"context"
 	"errors"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"net/http"
 	"strings"
 	"time"
@@ -40,8 +41,8 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		filename := "neodesk-config-" + store10(snapshot) + ".json"
-		size := backup.ToFixed(int64(backup.UTF16Len(string(text))), 1024, 1)
-		if err := h.d.LogAction(r, "backup_created", "Config snapshot downloaded ("+size+" KB)"); err != nil {
+		size := humanize.System(time.UTC).Bytes(int64(len(text)))
+		if err := h.d.LogAction(r, "backup_created", "Config snapshot downloaded ("+size+")"); err != nil {
 			h.log.Error("Backup download error:", err)
 			h.serverError(w, r)
 			return
@@ -58,8 +59,8 @@ func (h *handlers) download(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r)
 		return
 	}
-	size := backup.ToFixed(int64(len(archive)), 1024*1024, 2)
-	if err := h.d.LogAction(r, "backup_created", "Full backup downloaded ("+size+" MB)"); err != nil {
+	size := humanize.System(time.UTC).Bytes(int64(len(archive)))
+	if err := h.d.LogAction(r, "backup_created", "Full backup downloaded ("+size+")"); err != nil {
 		h.log.Error("Backup download error:", err)
 		h.serverError(w, r)
 		return

@@ -3,6 +3,8 @@ package users
 import (
 	"context"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"net/http"
 	"time"
 
@@ -107,11 +109,12 @@ func sweepInactive(ctx context.Context, d *kit.Deps, life *lifecycle.Store, acco
 		if err := disableBySystem(ctx, d, a.ID); err != nil {
 			return err
 		}
+		system := humanize.System(serverzone.Location())
 		when := "never signed in"
 		if !a.LastLogin.IsZero() {
-			when = "last signed in " + a.LastLogin.UTC().Format("2006-01-02")
+			when = "last signed in " + system.DateTimeZone(a.LastLogin)
 		}
-		details := fmt.Sprintf("Disabled user %s, which had not signed in for %d days (%s)", a.Username, days, when)
+		details := fmt.Sprintf("Disabled user %s, which had not signed in for %s days (%s)", a.Username, system.Int(int64(days)), when)
 		if err := d.Audit.WriteAbout(ctx, 0, a.ID, "user_disabled_inactive", details, ""); err != nil {
 			return err
 		}

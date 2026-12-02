@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 const testToken = "ndt_abcdefghijkm_" + "Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7Q7"
@@ -49,6 +50,10 @@ func newFake(t *testing.T) *fakeConsole {
 	return f
 }
 
+// cliZone is the zone of the machine runCLI's command line runs on; nil
+// is UTC.
+var cliZone *time.Location
+
 // runCLI runs the command line with an environment of its own.
 func runCLI(t *testing.T, env map[string]string, stdin string, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
@@ -60,6 +65,7 @@ func runCLI(t *testing.T, env map[string]string, stdin string, args ...string) (
 		UserConfigDir: func() (string, error) { return dir, nil },
 		Terminal:      func(any) bool { return false },
 		Version:       "test",
+		Zone:          cliZone,
 	}
 	code = Main(args, e)
 	return code, out.String(), errOut.String()
@@ -650,28 +656,39 @@ func TestHelpAndOutputFromTheAgentTest(t *testing.T) {
 	}
 }
 
-// The server writes most times as "2006-01-02 15:04:05" in UTC, without a
-// zone: tables and records say UTC after them, so nobody reads them as
-// local time. Times with a zone and other text stay as they are (L431).
-func TestTimesWithoutAZoneSayUTC(t *testing.T) {
+// Tables and records show times as people read them, in the zone of the
+// machine with the zone named: a time the server writes without a zone
+// ("2006-01-02 15:04:05") is in UTC, one with a zone is that instant
+// (L431). Text that only starts like a time stays, and --json writes the
+// server's values as they are.
+func TestTablesShowTimesInTheMachinesZone(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cliZone = berlin
+	t.Cleanup(func() { cliZone = nil })
 	f := newFake(t)
 	f.answer = func(r *http.Request) (int, string) {
 		if r.URL.Path == "/api/devices" {
 			return 200, `{"success":true,"data":{"devices":[{"id":"111","hostname":"front","last_online":"2026-11-24 10:55:31"},{"id":"222","hostname":"back","last_online":"2026-11-24T09:00:00.000Z"}],"total":2}}`
 		}
-		return 200, `{"success":true,"data":{"created_at":"2026-11-23 08:01:02","note":"2026-11-23 08:01:02 was a Monday"}}`
+		return 200, `{"success":true,"data":{"created_at":"2026-11-23 08:01:02","note":"2026-11-23 08:01:02 was a Monday","size_bytes":1500000,"uptime_seconds":7500,"cpu_percent":62.5,"rate_bps":12500000,"id":12345}}`
 	}
 	env := map[string]string{"NEODESK_URL": f.srv.URL, "NEODESK_TOKEN": testToken}
 	_, out, _ := runCLI(t, env, "", "devices", "list")
-	if !strings.Contains(out, "2026-11-24 10:55:31 UTC") || !strings.Contains(out, "2026-11-24T09:00:00.000Z") || strings.Contains(out, "000Z UTC") {
+	if !strings.Contains(out, "24 Nov 2026, 11:55 CET") || !strings.Contains(out, "24 Nov 2026, 10:00 CET") || strings.Contains(out, "UTC") {
 		t.Errorf("table:\n%s", out)
 	}
 	_, out, _ = runCLI(t, env, "", "dashboard", "stats")
-	if !strings.Contains(out, "created_at: 2026-11-23 08:01:02 UTC") || !strings.Contains(out, "note: 2026-11-23 08:01:02 was a Monday") {
-		t.Errorf("record:\n%s", out)
+	for _, want := range []string{"created_at: 23 Nov 2026, 09:01 CET", "note: 2026-11-23 08:01:02 was a Monday",
+		"size_bytes: 1.5 MB", "uptime_seconds: 2 hrs 5 mins", "cpu_percent: 62.5%", "rate_bps: 12.5 Mbit/s", "id: 12345"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("record lacks %q:\n%s", want, out)
+		}
 	}
 	_, out, _ = runCLI(t, env, "", "--json", "dashboard", "stats")
-	if strings.Contains(out, "UTC") {
-		t.Errorf("--json changed a time: %s", out)
+	if !strings.Contains(out, `"2026-11-23 08:01:02"`) || !strings.Contains(out, "1500000") || strings.Contains(out, "CET") {
+		t.Errorf("--json changed a value: %s", out)
 	}
 }

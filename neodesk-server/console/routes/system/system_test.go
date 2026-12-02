@@ -487,17 +487,18 @@ func TestCollectStats(t *testing.T) {
 			if stats.Type != "PostgreSQL" || plain.Count != "3" || !strings.Contains(stats.Size, "B") {
 				t.Errorf("type %q, count %#v, size %q", stats.Type, plain.Count, stats.Size)
 			}
-		} else if stats.Type != "SQLite" || plain.Count != int64(3) || listed["stats_plain"] != int64(3) || stats.Size != "1.5 MB" {
+		} else if stats.Type != "SQLite" || plain.Count != int64(3) || listed["stats_plain"] != int64(3) || stats.Size != "1.6 MB" {
 			t.Errorf("type %q, count %#v, listed %v, size %q", stats.Type, plain.Count, listed, stats.Size)
 		}
 		if stats.LastBackup != "2026-03-01T04:05:06.789Z" {
 			t.Errorf("last backup %q", stats.LastBackup)
 		}
 
-		// A small file is given in KB, and no backup folder means no time
+		// Sizes are decimal: 1.5 MiB reads 1.6 MB, 2,560 bytes 3 kB; no
+		// backup folder means no time
 		_ = os.WriteFile(file, make([]byte, 2560), 0o600)
 		h = newHandlers(kit.NewLogger("error", true), db, Options{DatabaseFile: file, BackupDir: filepath.Join(dir, "none")})
-		if stats, _ = h.collectStats(ctx); stats.LastBackup != "" || (!db.IsPostgres() && stats.Size != "3 KB") {
+		if stats, _ = h.collectStats(ctx); stats.LastBackup != "" || (!db.IsPostgres() && stats.Size != "3 kB") {
 			t.Errorf("small file: size %q, last backup %q", stats.Size, stats.LastBackup)
 		}
 	})

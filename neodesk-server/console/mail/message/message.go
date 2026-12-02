@@ -387,6 +387,13 @@ func messageIDHeader(id string) string {
 	return id
 }
 
+// RFC 5322's date-time, as the Date header of a mail carries it: a
+// machine value in English, never written for a reader.
+const (
+	headerDayMonth = "Mon, 02 Jan "
+	headerClock    = " 15:04:05 +0000"
+)
+
 // formatDate writes a time as the Date header has it: in UTC, with the
 // zone "+0000", like "Tue, 10 Nov 2026 19:25:17 +0000".
 func formatDate(t time.Time) string {
@@ -396,5 +403,6 @@ func formatDate(t time.Time) string {
 	if year < 0 {
 		sign, year = "-", -year
 	}
-	return t.Format("Mon, 02 Jan ") + sign + fmt.Sprintf("%04d", year) + t.Format(" 15:04:05 +0000")
+	// formatscan:ok the RFC 5322 Date header, a machine value
+	return t.Format(headerDayMonth) + sign + fmt.Sprintf("%04d", year) + t.Format(headerClock)
 }

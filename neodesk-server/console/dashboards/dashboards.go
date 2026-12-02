@@ -28,8 +28,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/neodeskapp/neodesk/neodesk-server/humanize"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
@@ -433,7 +435,7 @@ func (d decoder) shared(raw json.RawMessage) ([]Shared, error) {
 
 func tooLarge(raw []byte) error {
 	if len(raw) > MaxBodyBytes {
-		return invalid("The layout is larger than %d KB.", MaxBodyBytes>>10)
+		return invalid("The layout is larger than %s.", humanize.System(time.UTC).Bytes(MaxBodyBytes))
 	}
 	return nil
 }

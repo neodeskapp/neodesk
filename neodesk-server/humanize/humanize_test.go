@@ -190,3 +190,19 @@ func TestEdges(t *testing.T) {
 		}
 	}
 }
+
+func TestDateTimeZone(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 12, 2, 13, 3, 0, 0, time.UTC)
+	for lang, want := range map[string]string{"en": "2 Dec 2026, 14:03 CET", "de": "02.12.2026, 14:03 CET"} {
+		if got := New(Prefs{Language: lang, Zone: berlin}).DateTimeZone(at); got != want {
+			t.Errorf("%s: %q, want %q", lang, got, want)
+		}
+	}
+	if got := System(time.UTC).DateTimeZone(at); got != "2 Dec 2026, 13:03 UTC" {
+		t.Errorf("system: %q", got)
+	}
+}
