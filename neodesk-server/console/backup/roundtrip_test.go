@@ -602,6 +602,11 @@ func withoutShareLoginRow(rows []string) []string {
 	return out
 }
 
+// droppedServerTables are tables of the signal server that later versions
+// dropped: billing_currencies, the exchange rates nothing used, went when
+// money became integer minor units of an ISO 4217 currency.
+var droppedServerTables = map[string]bool{"billing_currencies": true}
+
 // Archives the Node console made, restored by Go: the database must hold
 // what the Node console's own restore put there, table by table, but for
 // refusedByNodeOnly and fixtureTables.
@@ -635,13 +640,17 @@ func TestNodeArchiveFixtures(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			server := 0
+			// Tables the server has since dropped come back nowhere
+			server, gone := 0, 0
 			for table := range want.Tables {
-				if serverTables[table] {
+				switch {
+				case serverTables[table]:
 					server++
+				case droppedServerTables[table]:
+					gone++
 				}
 			}
-			wantResult := withServerPart(t, resultOfGo(t, dialect, canonJSON(t, want.Result)), server)
+			wantResult := withServerPart(t, resultOfGo(t, dialect, canonJSON(t, want.Result)), server+gone)
 			if got := restoreResultJSON(r); got != wantResult {
 				t.Errorf("result %s, want %s", got, wantResult)
 			}
