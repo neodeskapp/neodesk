@@ -87,6 +87,8 @@ var wanMethods = map[string][]string{
 	"/api/nd/recording-rule":         {"GET"},
 	"/api/nd/resource-policy":        {"GET"},
 	"/api/nd/resource-policy/report": {"POST"},
+	// The recordings the apps make, in parts (wanRecordUpload)
+	"/api/record": {"POST"},
 }
 
 // companionUpdatePrefix is where the files installed Companions update
@@ -173,9 +175,26 @@ var wanBodyLimits = map[string]int64{
 	"/api/peers/list":     2048,
 	// a state and a detail of up to 200 characters per kind of rule
 	"/api/nd/resource-policy/report": 4096,
+	wanRecordUpload:                  wanRecordUploadLimit,
 }
 
 const wanDefaultBodyLimit = 1024
+
+// wanRecordUpload is where the apps upload the recordings they make:
+// ?type=new, part, tail, remove or unrecorded, a part's bytes as
+// application/octet-stream. As on the server's API port, a part may be
+// as large as the console takes one (recordings.MaxPiece) and the request
+// may take five minutes.
+const (
+	wanRecordUpload      = "/api/record"
+	wanRecordUploadLimit = 16 << 20
+	wanRecordUploadTime  = 5 * time.Minute
+)
+
+// isRecordUpload reports a recording upload.
+func isRecordUpload(r *http.Request) bool {
+	return r.Method == http.MethodPost && httpx.RawPath(r) == wanRecordUpload
+}
 
 // wanSignInPollPath is where the desktop app asks every second whether a
 // browser sign-in was allowed.
@@ -279,9 +298,10 @@ type wanMessage struct {
 // WANStack is what every request on the client API port passes, in this
 // order:
 //
-//  1. A timeout: a request not answered in time gets 408 while its body
-//     is still arriving, and once it has arrived whole is closed without
-//     an answer, or gets 504 with GatewayTimeout.
+//  1. A timeout (five minutes for a recording upload): a request not
+//     answered in time gets 408 while its body is still arriving, and
+//     once it has arrived whole is closed without an answer, or gets 504
+//     with GatewayTimeout.
 //  2. Headers: no caching, no framing, no content types to sniff, and the
 //     CORS headers for GET and POST. OPTIONS ends here with 204.
 //  3. A log line when the answer is out.
@@ -295,7 +315,7 @@ type wanMessage struct {
 //     /api/logout; 20 for POST under /api/audit/, per device where the
 //     post names one, else per address.
 //  6. POST needs the media type application/json (any letter case) in
-//     its Content-Type, or it gets 415.
+//     its Content-Type, or it gets 415; a recording upload carries bytes.
 //  7. The body limit: 1024 bytes, or the path's own. A larger body gets
 //     413 and the connection is closed. The body is read here and handed
 //     on whole. A body that stops before its end gets 408 when the
@@ -404,7 +424,7 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 					return
 				}
 			}
-			if r.Method == http.MethodPost && !isJSON(r.Header.Get("Content-Type")) {
+			if r.Method == http.MethodPost && !isJSON(r.Header.Get("Content-Type")) && !isRecordUpload(r) {
 				httpx.WriteJSON(w, r, http.StatusUnsupportedMediaType, wanMessage{"Content-Type must be application/json"})
 				return
 			}
@@ -481,7 +501,15 @@ func WANStack(opts WANOptions) func(http.Handler) http.Handler {
 				}()
 				inner.ServeHTTP(tw, r)
 			}()
-			timer := time.NewTimer(opts.Timeout)
+			timeout := opts.Timeout
+			if isRecordUpload(r) {
+				// The listener's read deadline is its ten seconds; a part
+				// of a recording takes longer. A writer that can't move it
+				// (a test's) has none.
+				timeout = wanRecordUploadTime
+				_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(wanRecordUploadTime))
+			}
+			timer := time.NewTimer(timeout)
 			defer timer.Stop()
 			select {
 			case <-done:

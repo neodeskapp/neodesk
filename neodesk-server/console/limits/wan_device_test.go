@@ -1,12 +1,16 @@
 package limits
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/console/recordings"
 )
 
 // deviceRequest is a request from ip with a JSON body and, when token is
@@ -206,5 +210,46 @@ func TestClientAPITakesTheAppsDeviceRoutes(t *testing.T) {
 	}
 	if rec := hit(h, deviceRequest("GET", "/api/nd/resource-policy/report", ip, "", token)); rec.Code != 405 {
 		t.Errorf("GET the report: %d, want 405", rec.Code)
+	}
+}
+
+// The apps upload their recordings at the client API port as the API port
+// takes them: parts of up to 16 MiB of application/octet-stream, with
+// five minutes for the request (#564).
+func TestClientAPITakesRecordingUploads(t *testing.T) {
+	slow := func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		time.Sleep(300 * time.Millisecond)
+		_, _ = fmt.Fprintf(w, "reached %d %s", len(body), r.Header.Get("Content-Type"))
+	}
+	// A request timeout far below the handler's time: other paths run out
+	h := wanHandler(WANOptions{Now: (&clock{}).now, Timeout: 50 * time.Millisecond, GatewayTimeout: true}, slow)
+	const ip, token = "203.0.113.10", "tok-device"
+	upload := func(target string, size int) *http.Request {
+		r := httptest.NewRequest("POST", target, bytes.NewReader(bytes.Repeat([]byte{7}, size)))
+		r.RemoteAddr = ip + ":40000"
+		r.Header.Set("Content-Type", "application/octet-stream")
+		r.Header.Set("Authorization", "Bearer "+token)
+		return r
+	}
+	const piece = 16 << 20
+	if wanRecordUploadLimit != recordings.MaxPiece {
+		t.Fatalf("the port takes parts of %d bytes, the console of %d", wanRecordUploadLimit, recordings.MaxPiece)
+	}
+	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16777216", piece)); rec.Code != 200 || rec.Body.String() != fmt.Sprintf("reached %d application/octet-stream", piece) {
+		t.Errorf("a part of 16 MiB: %d %.80s", rec.Code, rec.Body.String())
+	}
+	if rec := hit(h, upload("/api/record?type=new&file=a.webm", 0)); rec.Code != 200 {
+		t.Errorf("a new recording: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := hit(h, upload("/api/record?type=part&file=a.webm&offset=0&length=16777217", piece+1)); rec.Code != 413 {
+		t.Errorf("a part of 16 MiB and one byte: %d, want 413", rec.Code)
+	}
+	if rec := hit(h, deviceRequest("GET", "/api/record", ip, "", token)); rec.Code != 405 {
+		t.Errorf("GET /api/record: %d, want 405", rec.Code)
+	}
+	// The short timeout still holds for other paths
+	if rec := hit(h, deviceRequest("POST", "/api/heartbeat", ip, `{"id":"123"}`, "")); rec.Code != 504 {
+		t.Errorf("a heartbeat with the slow handler: %d, want 504", rec.Code)
 	}
 }
