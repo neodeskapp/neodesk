@@ -24,7 +24,7 @@ func (h *handlers) downloadFont(w http.ResponseWriter, r *http.Request) {
 	}
 	family, isText := branding.Field(body, "family").(string)
 	if !isText || family == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "Font family is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.font_family_required", nil))
 		return
 	}
 	weights := branding.Field(body, "weights")
@@ -53,7 +53,7 @@ type deletedAnswer struct {
 func (h *handlers) deleteFont(w http.ResponseWriter, r *http.Request) {
 	fail := func(err error) {
 		h.log.Error("Font delete error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to delete font")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_delete_font", nil))
 	}
 	family, err := branding.DecodeURIComponent(r.PathValue("family"))
 	if err != nil {

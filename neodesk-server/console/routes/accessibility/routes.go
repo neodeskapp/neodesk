@@ -45,7 +45,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	var change map[string]json.RawMessage
 	if err := kit.Bind(r, &change); err != nil || change == nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Send the settings as a JSON object")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.send_settings_json_object", nil))
 		return
 	}
 	ctx := r.Context()
@@ -59,7 +59,7 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	next, err := settings.Apply(current, change)
 	var invalid *settings.InvalidError
 	if errors.As(err, &invalid) {
-		kit.Fail(w, r, http.StatusBadRequest, "Unknown setting or value: "+invalid.Key)
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.unknown_setting_or_value", kit.Vars("name", invalid.Key)))
 		return
 	}
 	if err := settings.Save(ctx, h.d.Store, id, next); err != nil {

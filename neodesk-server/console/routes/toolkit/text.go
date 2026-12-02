@@ -26,11 +26,11 @@ const maxText = 1048576
 func (h *handlers) text(w http.ResponseWriter, r *http.Request) (string, bool) {
 	text, ok := bodyText(kit.Body(r), "text")
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "Text is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.text_required", nil))
 		return "", false
 	}
 	if utf16Len(text) > maxText {
-		kit.Fail(w, r, http.StatusBadRequest, "Input too large (max 1 MB)")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.input_too_large_max_1_mb", nil))
 		return "", false
 	}
 	return text, true
@@ -105,7 +105,7 @@ func (h *handlers) password(w http.ResponseWriter, r *http.Request) {
 		random := make([]byte, draw)
 		if _, err := io.ReadFull(h.random, random); err != nil {
 			h.log.Error("Password generator error:", err)
-			kit.Fail(w, r, http.StatusInternalServerError, "Internal Server Error")
+			kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.internal_server_error_2", nil))
 			return
 		}
 		for _, b := range random {
@@ -237,7 +237,7 @@ func (h *handlers) urlencode(w http.ResponseWriter, r *http.Request) {
 		result, ok = encodeURIComponent(text)
 	}
 	if !ok {
-		kit.Fail(w, r, http.StatusBadRequest, "URI malformed")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.uri_malformed", nil))
 		return
 	}
 	kit.OK(w, r, convertData{Result: jsText(result), Mode: back})
@@ -358,16 +358,16 @@ type jwtAnswer struct {
 func (h *handlers) jwtDecode(w http.ResponseWriter, r *http.Request) {
 	token, ok := bodyText(kit.Body(r), "token")
 	if !ok || token == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "Token is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.token_required", nil))
 		return
 	}
 	parts := strings.Split(token, ".")
 	if len(parts) < 2 {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid JWT format")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_jwt_format", nil))
 		return
 	}
 	refuse := func(message string) {
-		kit.Fail(w, r, http.StatusBadRequest, "Failed to decode JWT: "+message)
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.jwt_decode_failed", kit.Vars("error", message)))
 	}
 	var decoded [2]any
 	for i := range decoded {

@@ -54,7 +54,7 @@ func newSite(t *testing.T, o Options) *site {
 		}
 	})
 	steps := middleware.Bodies(middleware.BodyOptions{})(sessions.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !d.Router.Serve(w, kit.Begin(r, httpx.TrustProxy{}, nil)) {
+		if !d.Router.Serve(w, kit.Begin(r, httpx.TrustProxy{}, consoleLanguages())) {
 			http.NotFound(w, r)
 		}
 	})))

@@ -39,7 +39,7 @@
     "kind": "json",
     "json": {
      "code": "invalid_entry",
-     "error": "settings.signin.allow_from_not_text",
+     "error": "Send the addresses and ranges as text, one per line.",
      "success": false
     }
    }

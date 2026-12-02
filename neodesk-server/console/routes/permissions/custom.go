@@ -222,7 +222,7 @@ func findCustom(list []*db.CustomRole, name string) *db.CustomRole {
 // store answers 503 when the console runs without the server's database.
 func (h *handlers) store(w http.ResponseWriter, r *http.Request) db.CustomRoleStore {
 	if h.deps.CustomRoles == nil {
-		kit.Fail(w, r, http.StatusServiceUnavailable, "Custom roles are not available")
+		kit.Fail(w, r, http.StatusServiceUnavailable, kit.T(r, "api_errors.custom_roles_not_available", nil))
 	}
 	return h.deps.CustomRoles
 }
@@ -236,7 +236,7 @@ func (h *handlers) mayHold(w http.ResponseWriter, r *http.Request, permissions [
 		return false
 	}
 	if missing != "" {
-		kit.FailCode(w, r, http.StatusForbidden, "You can't give a role a permission you don't have: "+missing, codePermissionHeld)
+		kit.FailCode(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_not_held", kit.Vars("permissions", missing)), codePermissionHeld)
 		return false
 	}
 	return true
@@ -260,7 +260,7 @@ func callerName(r *http.Request) string {
 func readBody(w http.ResponseWriter, r *http.Request) (roleBody, bool) {
 	var body roleBody
 	if err := kit.Bind(r, &body); err != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid request body")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_request_body", nil))
 		return body, false
 	}
 	return body, true
@@ -290,7 +290,7 @@ func (h *handlers) createRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.Label == nil {
-		kit.Fail(w, r, http.StatusBadRequest, "A role needs a name")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.role_needs_name", nil))
 		return
 	}
 	label, err := checkLabel(*body.Label)
@@ -306,22 +306,22 @@ func (h *handlers) createRole(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if body.Permissions != nil && body.CopyFrom != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Give permissions or copy_from, not both")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.give_permissions_copy_from_not_both", nil))
 		return
 	}
 	existing, err := store.ListCustomRoles()
 	if err != nil {
 		h.log.Warn("Reading the custom roles failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to read the roles")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_read_roles", nil))
 		return
 	}
 	if len(existing) >= auth.MaxCustomRoles {
-		kit.FailCode(w, r, http.StatusConflict, fmt.Sprintf("A server can have at most %d custom roles", auth.MaxCustomRoles), codeRoleLimit)
+		kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.custom_role_limit", kit.Vars("count", auth.MaxCustomRoles)), codeRoleLimit)
 		return
 	}
 	for _, other := range existing {
 		if strings.EqualFold(other.Label, label) {
-			kit.FailCode(w, r, http.StatusConflict, "Another role has this name", codeRoleTaken)
+			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.another_role_has_name", nil), codeRoleTaken)
 			return
 		}
 	}
@@ -331,7 +331,7 @@ func (h *handlers) createRole(w http.ResponseWriter, r *http.Request) {
 	case body.CopyFrom != nil:
 		from, err := access.SafeAPIID(*body.CopyFrom, "role")
 		if err != nil || !auth.ValidRole(from) {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid role to copy")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_role_copy", nil))
 			return
 		}
 		for _, p := range auth.AllPermissions {
@@ -362,11 +362,11 @@ func (h *handlers) createRole(w http.ResponseWriter, r *http.Request) {
 	role := &db.CustomRole{Name: name, Label: label, Description: description, Permissions: permissions, CreatedBy: callerName(r)}
 	if err := store.CreateCustomRole(role); err != nil {
 		if errors.Is(err, db.ErrCustomRoleExists) {
-			kit.FailCode(w, r, http.StatusConflict, "Another role has this name", codeRoleTaken)
+			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.another_role_has_name", nil), codeRoleTaken)
 			return
 		}
 		h.log.Warn("Creating a custom role failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to create the role")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_create_role", nil))
 		return
 	}
 	h.reload(store, name)
@@ -397,18 +397,18 @@ func (h *handlers) customTarget(w http.ResponseWriter, r *http.Request, store db
 		return nil, false
 	}
 	if auth.IsBuiltInRole(name) {
-		kit.FailCode(w, r, http.StatusBadRequest, "Built-in roles can't be renamed or deleted", codeRoleBuiltIn)
+		kit.FailCode(w, r, http.StatusBadRequest, kit.T(r, "api_errors.built_roles_cannot_renamed_deleted", nil), codeRoleBuiltIn)
 		return nil, false
 	}
 	list, err := store.ListCustomRoles()
 	if err != nil {
 		h.log.Warn("Reading the custom roles failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to read the roles")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_read_roles", nil))
 		return nil, false
 	}
 	role := findCustom(list, name)
 	if role == nil {
-		kit.Fail(w, r, http.StatusNotFound, "Role not found")
+		kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.role_not_found", nil))
 		return nil, false
 	}
 	return role, true
@@ -428,7 +428,7 @@ func (h *handlers) updateRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.CopyFrom != nil {
-		kit.Fail(w, r, http.StatusBadRequest, "copy_from only works when a role is created")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.copy_from_only_works_when_role", nil))
 		return
 	}
 	role, ok := h.customTarget(w, r, store)
@@ -478,12 +478,12 @@ func (h *handlers) saveRole(w http.ResponseWriter, r *http.Request, store db.Cus
 	if err := store.UpdateCustomRole(changed); err != nil {
 		switch {
 		case errors.Is(err, db.ErrCustomRoleExists):
-			kit.FailCode(w, r, http.StatusConflict, "Another role has this name", codeRoleTaken)
+			kit.FailCode(w, r, http.StatusConflict, kit.T(r, "api_errors.another_role_has_name", nil), codeRoleTaken)
 		case errors.Is(err, db.ErrNoCustomRole):
-			kit.Fail(w, r, http.StatusNotFound, "Role not found")
+			kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.role_not_found", nil))
 		default:
 			h.log.Warn("Changing a custom role failed:", err)
-			kit.Fail(w, r, http.StatusInternalServerError, "Failed to change the role")
+			kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_change_role", nil))
 		}
 		return
 	}
@@ -652,7 +652,7 @@ func (h *handlers) roleUses(w http.ResponseWriter, r *http.Request) {
 	u, err := store.CustomRoleUses(role.Name)
 	if err != nil {
 		h.log.Warn("Counting the uses of a role failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to read where the role is used")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_read_where_role_used", nil))
 		return
 	}
 	kit.OK(w, r, usesOf(u))
@@ -675,7 +675,7 @@ func (h *handlers) deleteRole(w http.ResponseWriter, r *http.Request) {
 	u, err := store.CustomRoleUses(role.Name)
 	if err != nil {
 		h.log.Warn("Counting the uses of a role failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to read where the role is used")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_read_where_role_used", nil))
 		return
 	}
 	if uses := usesOf(u); uses.InUse {
@@ -690,11 +690,11 @@ func (h *handlers) deleteRole(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := store.DeleteCustomRole(role.Name); err != nil {
 		if errors.Is(err, db.ErrNoCustomRole) {
-			kit.Fail(w, r, http.StatusNotFound, "Role not found")
+			kit.Fail(w, r, http.StatusNotFound, kit.T(r, "api_errors.role_not_found", nil))
 			return
 		}
 		h.log.Warn("Deleting a custom role failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to delete the role")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_delete_role", nil))
 		return
 	}
 	h.reload(store, role.Name)
@@ -719,12 +719,12 @@ func (h *handlers) changeCustom(w http.ResponseWriter, r *http.Request, roleName
 	list, err := store.ListCustomRoles()
 	if err != nil {
 		h.log.Warn("Reading the custom roles failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to read role permissions")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_read_role_permissions", nil))
 		return true
 	}
 	role := findCustom(list, roleName)
 	if role == nil {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid role")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "users.invalid_role", nil))
 		return true
 	}
 	had := map[string]bool{}
@@ -761,7 +761,7 @@ func (h *handlers) changeCustom(w http.ResponseWriter, r *http.Request, roleName
 	changed.UpdatedBy = callerName(r)
 	if err := store.UpdateCustomRole(&changed); err != nil {
 		h.log.Warn("Changing a custom role failed:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to set permission")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_set_permission", nil))
 		return true
 	}
 	h.reload(store, role.Name)

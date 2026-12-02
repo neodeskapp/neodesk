@@ -43,13 +43,13 @@ func (h *handlers) wol(w http.ResponseWriter, r *http.Request) {
 	body := kit.Body(r)
 	mac, ok := bodyText(body, "mac")
 	if !ok || mac == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "MAC address is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.mac_address_required", nil))
 		return
 	}
 	// Upper case as JavaScript makes it: the ligature ff becomes FF
 	cleaned := strings.ToUpper(strings.NewReplacer(":", "", "-", "", "ﬀ", "FF").Replace(mac))
 	if !macPattern.MatchString(cleaned) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid MAC address format")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_mac_address_format", nil))
 		return
 	}
 	address := make([]byte, 6)
@@ -68,7 +68,7 @@ func (h *handlers) wol(w http.ResponseWriter, r *http.Request) {
 		broadcast = given
 	}
 	if !ssrfguard.IsIPv4(broadcast) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid broadcast address")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_broadcast_address", nil))
 		return
 	}
 	if _, err := ssrfguard.SafeHostname(broadcast, ssrfguard.Options{AllowPrivate: true}); err != nil {
@@ -166,12 +166,12 @@ func lowerDomain(s string) string {
 func (h *handlers) whois(w http.ResponseWriter, r *http.Request) {
 	domain, ok := bodyText(kit.Body(r), "domain")
 	if !ok || domain == "" {
-		kit.Fail(w, r, http.StatusBadRequest, "Domain is required")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.domain_required", nil))
 		return
 	}
 	clean := lowerDomain(cleanTarget(domain))
 	if clean == "" || len(clean) > 253 || !domainPattern.MatchString(clean) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid domain")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_domain", nil))
 		return
 	}
 	if _, err := h.guard.SafeResolvedHost(r.Context(), clean, ssrfguard.Options{AllowPrivate: true}); err != nil {

@@ -38,7 +38,7 @@ type started struct {
 // writes an audit entry: it loads the server for minutes.
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	if !h.svc.Start() {
-		kit.Fail(w, r, http.StatusConflict, "Benchmark already running")
+		kit.Fail(w, r, http.StatusConflict, kit.T(r, "api_errors.benchmark_already_running", nil))
 		return
 	}
 	if err := h.logAction(r, "server_attestation_started", "Started the capacity test"); err != nil {
@@ -102,7 +102,7 @@ func (h *handlers) saveBadgeConfig(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		object, isObject := body.(*branding.Object)
 		if !isObject || (!object.Has("badgeTitle") && !object.Has("tierLabels")) {
-			kit.Fail(w, r, http.StatusBadRequest, "Invalid badge configuration")
+			kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_badge_configuration", nil))
 			return
 		}
 	}

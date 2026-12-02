@@ -57,7 +57,7 @@ func TestNodeTextVectors(t *testing.T) {
 	h := newHandlers(kit.NewLogger("error", true), Options{Now: func() time.Time { return oracleNow }, Random: random})
 	routes := map[string]http.HandlerFunc{"hash": h.hash, "password": h.password, "base64": h.base64, "urlencode": h.urlencode, "jwt-decode": h.jwtDecode}
 	steps := middleware.Bodies(middleware.BodyOptions{})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		routes[strings.TrimPrefix(r.URL.Path, "/api/toolkit/")](w, kit.Begin(r, httpx.TrustProxy{}, nil))
+		routes[strings.TrimPrefix(r.URL.Path, "/api/toolkit/")](w, kit.Begin(r, httpx.TrustProxy{}, consoleLanguages()))
 	}))
 	post := func(route, body string) (int, string) {
 		rec := httptest.NewRecorder()

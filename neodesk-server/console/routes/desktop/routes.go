@@ -113,20 +113,20 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	widgets, wallpaper := object.Get("widgets"), object.Get("wallpaper")
 	hasWidgets := object.Has("widgets")
 	if !hasWidgets && !object.Has("wallpaper") {
-		kit.Fail(w, r, http.StatusBadRequest, "No settings to save")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.no_settings_save", nil))
 		return
 	}
 	if hasWidgets && !validWidgets(widgets) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid widget layout")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_widget_layout", nil))
 		return
 	}
 	payload := jsreq.Stringify(widgets)
 	if hasWidgets && jsreq.Length(payload) > maxLayoutSize {
-		kit.Fail(w, r, http.StatusRequestEntityTooLarge, "Layout too large")
+		kit.Fail(w, r, http.StatusRequestEntityTooLarge, kit.T(r, "api_errors.layout_too_large", nil))
 		return
 	}
 	if object.Has("wallpaper") && !validWallpaper(wallpaper) {
-		kit.Fail(w, r, http.StatusBadRequest, "Invalid wallpaper path")
+		kit.Fail(w, r, http.StatusBadRequest, kit.T(r, "api_errors.invalid_wallpaper_path", nil))
 		return
 	}
 
@@ -146,7 +146,7 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 		h.log.Warn("DB layout save failed, using file fallback:", err)
 		if err := h.writeFallback(user, widgets, wallpaper); err != nil {
 			h.log.Error("Save layout error:", err)
-			kit.Fail(w, r, http.StatusInternalServerError, "Failed to save layout")
+			kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_save_layout", nil))
 			return
 		}
 	} else if hasWidgets {
@@ -262,7 +262,7 @@ func (h *handlers) wallpapers(w http.ResponseWriter, r *http.Request) {
 	entries, err := os.ReadDir(h.wallpapersDir)
 	if err != nil {
 		h.log.Error("List wallpapers error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list wallpapers")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_wallpapers", nil))
 		return
 	}
 	var names []string

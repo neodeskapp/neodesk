@@ -161,7 +161,7 @@ func requireSession(next http.Handler) http.Handler {
 			return
 		}
 		if !kit.HasPermission(r, "audit.view") {
-			kit.Fail(w, r, http.StatusForbidden, "Permission denied: audit.view")
+			kit.Fail(w, r, http.StatusForbidden, kit.T(r, "api_errors.permission_denied", kit.Vars("permission", "audit.view")))
 			return
 		}
 		next.ServeHTTP(w, r)

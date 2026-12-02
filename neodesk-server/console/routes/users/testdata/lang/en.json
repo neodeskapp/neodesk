@@ -29,5 +29,12 @@
   "email_too_long": "An email address has at most 200 characters.",
   "password_required": "Enter a password.",
   "user_group_not_found": "User group not found"
+ },
+ "api_errors": {
+  "api_token_not_found": "API token not found",
+  "failed_list_api_tokens": "Failed to list the API tokens",
+  "failed_revoke_api_token": "Failed to revoke the API token",
+  "cannot_assign_role_higher_than_your": "Cannot assign a role higher than your own",
+  "invalid_user_id": "Invalid user ID"
  }
 }

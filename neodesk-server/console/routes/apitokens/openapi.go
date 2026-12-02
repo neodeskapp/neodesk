@@ -18,7 +18,7 @@ func (h *handlers) spec(w http.ResponseWriter, r *http.Request) {
 	data, err := openapi.JSON(h.d.Config.Version)
 	if err != nil {
 		logging.Logf("console", "ERROR: the OpenAPI description: %v", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "The API description could not be read")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.api_description_could_not_read", nil))
 		return
 	}
 	kit.JSON(w, r, http.StatusOK, json.RawMessage(data))

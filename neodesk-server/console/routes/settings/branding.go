@@ -142,7 +142,7 @@ func (h *handlers) listThemes(w http.ResponseWriter, r *http.Request) {
 	themes, err := h.d.Branding.ListThemes()
 	if err != nil {
 		h.log.Error("List themes error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list themes")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_themes", nil))
 		return
 	}
 	kit.OK(w, r, themes)
@@ -167,7 +167,7 @@ func (h *handlers) searchFonts(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		h.log.Error("Font search error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to search fonts")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_search_fonts", nil))
 		return
 	}
 	kit.OK(w, r, fonts)
@@ -202,7 +202,7 @@ func (h *handlers) localFonts(w http.ResponseWriter, r *http.Request) {
 	fonts, err := h.d.Branding.ListLocalFonts()
 	if err != nil {
 		h.log.Error("List local fonts error:", err)
-		kit.Fail(w, r, http.StatusInternalServerError, "Failed to list fonts")
+		kit.Fail(w, r, http.StatusInternalServerError, kit.T(r, "api_errors.failed_list_fonts", nil))
 		return
 	}
 	kit.OK(w, r, fonts)

@@ -11,10 +11,13 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/attestation"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/branding"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/httpx"
+	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 )
@@ -145,7 +148,8 @@ func call(h http.HandlerFunc, method, body string) answer {
 	} else {
 		reader = strings.NewReader("")
 	}
-	r := httptest.NewRequest(method, "/api/server-attestation/x", reader)
+	// The console's language files, so errors read as in the console
+	r := kit.Begin(httptest.NewRequest(method, "/api/server-attestation/x", reader), httpx.TrustProxy{}, consoleLanguages())
 	if body != "" {
 		r.Header.Set("Content-Type", "application/json")
 	}
@@ -320,3 +324,12 @@ func withoutTexts(body string) bool {
 	_, labels := fields["tierLabels"]
 	return !title && !labels
 }
+
+// consoleLanguages are the console's language files (kit.T answers with
+// the key without them).
+var consoleLanguages = sync.OnceValue(func() *i18n.Bundle {
+	b := i18n.New(filepath.Join("..", "..", "static", "files", "lang"), "en")
+	b.Logf = func(string, ...any) {}
+	b.Load()
+	return b
+})
