@@ -42,52 +42,54 @@ func Register(d *kit.Deps) {
 	r := d.Router
 	auth := d.RequireAuth
 	can := d.RequirePermission
+	// The routes of one organization reach only what the list shows (#529)
+	member := kit.Middleware(h.memberOnly)
 
 	// Organizations
 	r.Get("/api/panel/org", h.list, auth, can("user.view"))
 	r.Post("/api/panel/org", h.create, auth, can("org.create"))
-	r.Get("/api/panel/org/{id}", h.pass("GET", orgPath(""), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}", h.update, auth, can("org.edit"))
-	r.Delete("/api/panel/org/{id}", h.remove, auth, can("org.delete"))
+	r.Get("/api/panel/org/{id}", h.pass("GET", orgPath(""), false), auth, can("user.view"), member)
+	r.Put("/api/panel/org/{id}", h.update, auth, can("org.edit"), member)
+	r.Delete("/api/panel/org/{id}", h.remove, auth, can("org.delete"), member)
 
 	// Users of an organization
-	r.Get("/api/panel/org/{id}/users", h.pass("GET", orgPath("/users"), false), auth, can("user.view"), can("org.manage_users"))
-	r.Post("/api/panel/org/{id}/users", h.createAccount, auth, can("org.manage_users"))
-	r.Put("/api/panel/org/{id}/users/{uid}", h.changeAccount, auth, can("org.manage_users"))
-	r.Delete("/api/panel/org/{id}/users/{uid}", h.deleteAccount, auth, can("org.manage_users"))
+	r.Get("/api/panel/org/{id}/users", h.pass("GET", orgPath("/users"), false), auth, can("user.view"), can("org.manage_users"), member)
+	r.Post("/api/panel/org/{id}/users", h.createAccount, auth, can("org.manage_users"), member)
+	r.Put("/api/panel/org/{id}/users/{uid}", h.changeAccount, auth, can("org.manage_users"), member)
+	r.Delete("/api/panel/org/{id}/users/{uid}", h.deleteAccount, auth, can("org.manage_users"), member)
 
 	// Console accounts as members
-	r.Get("/api/panel/org/{id}/available-users", h.pass("GET", orgPath("/available-users"), false), auth, can("org.manage_users"))
-	r.Post("/api/panel/org/{id}/members", h.addMember, auth, can("org.manage_users"))
-	r.Delete("/api/panel/org/{id}/members/{userId}", h.removeMember, auth, can("org.manage_users"))
+	r.Get("/api/panel/org/{id}/available-users", h.pass("GET", orgPath("/available-users"), false), auth, can("org.manage_users"), member)
+	r.Post("/api/panel/org/{id}/members", h.addMember, auth, can("org.manage_users"), member)
+	r.Delete("/api/panel/org/{id}/members/{userId}", h.removeMember, auth, can("org.manage_users"), member)
 
 	// Invitations, and the two routes of the page that redeems one
 	// (invitations.go), which need no session
-	r.Post("/api/panel/org/{id}/invite", h.invite, auth, can("org.manage_users"))
-	r.Get("/api/panel/org/{id}/invitations", h.pass("GET", orgPath("/invitations"), false), auth, can("org.manage_users"))
-	r.Delete("/api/panel/org/{id}/invitations/{invId}", h.revokeInvitation, auth, can("org.manage_users"))
+	r.Post("/api/panel/org/{id}/invite", h.invite, auth, can("org.manage_users"), member)
+	r.Get("/api/panel/org/{id}/invitations", h.pass("GET", orgPath("/invitations"), false), auth, can("org.manage_users"), member)
+	r.Delete("/api/panel/org/{id}/invitations/{invId}", h.revokeInvitation, auth, can("org.manage_users"), member)
 	r.Post("/api/invitations/lookup", h.lookupInvitation, invitationLimit(d)...)
 	r.Post("/api/invitations/redeem", h.redeemInvitation, invitationLimit(d)...)
 
 	// Devices
-	r.Post("/api/panel/org/{id}/devices", h.assignDevice, auth, can("org.manage_devices"))
-	r.Get("/api/panel/org/{id}/devices", h.listDevices, auth, can("user.view"))
-	r.Delete("/api/panel/org/{id}/devices/{did}", h.unassignDevice, auth, can("org.manage_devices"))
+	r.Post("/api/panel/org/{id}/devices", h.assignDevice, auth, can("org.manage_devices"), member)
+	r.Get("/api/panel/org/{id}/devices", h.listDevices, auth, can("user.view"), member)
+	r.Delete("/api/panel/org/{id}/devices/{did}", h.unassignDevice, auth, can("org.manage_devices"), member)
 
 	// Settings
-	r.Get("/api/panel/org/{id}/settings", h.pass("GET", orgPath("/settings"), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}/settings", h.saveSetting, auth, can("org.edit"))
+	r.Get("/api/panel/org/{id}/settings", h.pass("GET", orgPath("/settings"), false), auth, can("user.view"), member)
+	r.Put("/api/panel/org/{id}/settings", h.saveSetting, auth, can("org.edit"), member)
 
 	// The shared address book
-	r.Get("/api/panel/org/{id}/address-book", h.pass("GET", orgPath("/address-book"), false), auth, can("user.view"))
-	r.Put("/api/panel/org/{id}/address-book", h.saveAddressBook, auth, can("org.edit"))
+	r.Get("/api/panel/org/{id}/address-book", h.pass("GET", orgPath("/address-book"), false), auth, can("user.view"), member)
+	r.Put("/api/panel/org/{id}/address-book", h.saveAddressBook, auth, can("org.edit"), member)
 
 	// The peer credential vault
-	r.Get("/api/panel/org/{id}/peer-credentials", h.listCredentials, auth, can("org.manage_devices"))
-	r.Put("/api/panel/org/{id}/peer-credentials/{peerId}", h.setCredential, auth, can("org.edit"))
-	r.Delete("/api/panel/org/{id}/peer-credentials/{peerId}", h.setCredential, auth, can("org.edit"))
+	r.Get("/api/panel/org/{id}/peer-credentials", h.listCredentials, auth, can("org.manage_devices"), member)
+	r.Put("/api/panel/org/{id}/peer-credentials/{peerId}", h.setCredential, auth, can("org.edit"), member)
+	r.Delete("/api/panel/org/{id}/peer-credentials/{peerId}", h.setCredential, auth, can("org.edit"), member)
 
-	r.Get("/api/panel/org/{id}/device-groups", h.deviceGroups, auth, can("user.view"))
+	r.Get("/api/panel/org/{id}/device-groups", h.deviceGroups, auth, can("user.view"), member)
 }
 
 // invitationLimit is the limit of the invitation page's routes; none for a
