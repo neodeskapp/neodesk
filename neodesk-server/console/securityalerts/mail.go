@@ -100,7 +100,7 @@ func (s *Service) mailDigest(ctx context.Context, d *digest) {
 			s.log.Warn("Security alert mail not sent:", err.Error())
 		}
 	}
-	s.log.Info("Security alert sent: " + d.kind + ", " + strconv.Itoa(len(d.items)) + " items")
+	s.log.Info("Security alert sent: " + d.kind + ", " + strconv.Itoa(len(d.items)) + " items") // formatscan:ok a log line, not the mail
 }
 
 // mailTexts are the keys below mail.security_alert of one kind's mail.

@@ -125,7 +125,7 @@ var errReportGone = errors.New("the saved report no longer exists")
 // not.
 func (h *handlers) runSchedule(ctx context.Context, id int64, s Schedule, slot time.Time, scheduled bool, audit func(action, details string) error) (int, error) {
 	from, to := s.timing().Period(slot, h.location())
-	title := "#" + strconv.FormatInt(id, 10)
+	title := "#" + strconv.FormatInt(id, 10) // formatscan:ok an ID, never grouped
 	sent, err := h.sendReport(ctx, id, s, from, to, &title)
 	if errors.Is(err, errReportGone) {
 		return 0, errors.Join(err, forgetSchedule(ctx, h.db, id))
@@ -357,7 +357,7 @@ func ScheduledReportMail(t brandmail.Translate, lang string, loc *time.Location,
 		Why:   t("mail.report.why", vars),
 	}
 	if base != "" {
-		m.Button, m.Link = t("mail.report.button", vars), base+"/reports?saved="+strconv.FormatInt(id, 10)
+		m.Button, m.Link = t("mail.report.button", vars), base+"/reports?saved="+strconv.FormatInt(id, 10) // formatscan:ok an ID in a link
 	}
 	return m
 }
