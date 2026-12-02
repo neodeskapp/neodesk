@@ -152,7 +152,9 @@
 			const [en, own, missing] = await Promise.all([
 				getTexts('en'),
 				c === 'en' ? Promise.resolve(null) : getTexts(c),
-				c === 'en' ? Promise.resolve<Missing>({ missing: [] }) : getMissing(c).catch(() => null)
+				c === 'en'
+					? Promise.resolve<Missing>({ missing: [], untranslated: [] })
+					: getMissing(c).catch(() => null)
 			]);
 			if (req !== request) return;
 			detail = { code: c, rows: buildRows(en, own, missing), missingKnown: !!missing };
@@ -465,7 +467,7 @@
 												{#snippet end()}
 													<Button
 														size="sm"
-														aria-label={t('languages.area_show', { area: a.area })}
+														aria-label={`${t('languages.show_texts')}: ${a.area}`}
 														onclick={() => showArea(a.area)}>{t('languages.show_texts')}</Button
 													>
 												{/snippet}
