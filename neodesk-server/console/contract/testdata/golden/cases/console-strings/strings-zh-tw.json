@@ -9740,7 +9740,7 @@
       "tab_time": "時間",
       "time": {
        "advanced_toggle": "進階",
-       "billing_month_hint": "此時區每月 1 日午夜關閉上一週期並開啟新週期。進行中的工作階段不會中斷。",
+       "billing_month_hint": "此時區的午夜開始新的一天，每月 1 日午夜開始新的計費週期。已開啟的工作階段不會中斷。",
        "billing_timezone": "時區",
        "billing_timezone_hint": "例如 Europe/Warsaw。影響月度用量與超額。",
        "commercialization_link": "開啟商業化 → 套餐",
@@ -9774,11 +9774,11 @@
        "servers_hint": "主機名稱或 IP 位址，以逗號分隔。NeoDesk 伺服器依此校正時鐘。",
        "servers_label": "時間伺服器",
        "sync_title": "時鐘同步",
-       "timezone_desc": "用於商業化月度邊界的全域 IANA 時區（超額於每月 1 日午夜歸零）。",
-       "timezone_title": "計費時區",
+       "timezone_desc": "伺服器排程或按天計算的所有項目所用的時區：計費週期、維護時段、報表、警示與備份。",
+       "timezone_title": "伺服器時區",
        "trust_os_hint": "無法連到時間伺服器時（例如在防火牆後），改用系統自身的同步狀態。",
        "trust_os_label": "信任作業系統的時鐘同步",
-       "use_server_zone": "使用伺服器的時區",
+       "use_server_zone": "使用作業系統的時區",
        "zone_now": "{offset}。當地現在是 {time}。",
        "zone_unknown": "{zone} 不是此瀏覽器認得的時區名稱。請檢查拼字，例如 Europe/Berlin。"
       },

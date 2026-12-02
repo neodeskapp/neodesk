@@ -33,12 +33,12 @@ test.describe('as an admin', () => {
 			await page.keyboard.press('ArrowDown');
 		await expect(box).toHaveAttribute('aria-activedescendant', id ?? '');
 		await page.keyboard.press('Enter');
-		await expect(page).toHaveURL(/\/settings\?tab=time#time-billing-timezone$/);
+		await expect(page).toHaveURL(/\/settings\?tab=time#time-server-timezone$/);
 		const found = page.locator('.is-found');
 		await expect(found).toBeVisible();
 		await expect(found).toBeInViewport();
 		await expect(
-			page.locator('.is-found:has(#time-billing-timezone), .is-found#time-billing-timezone')
+			page.locator('.is-found:has(#time-server-timezone), .is-found#time-server-timezone')
 		).toHaveCount(1);
 	});
 

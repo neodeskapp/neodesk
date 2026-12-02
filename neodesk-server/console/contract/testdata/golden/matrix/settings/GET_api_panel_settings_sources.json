@@ -137,11 +137,6 @@
        "locked": false,
        "value_source": "default"
       },
-      "clock.billing_timezone": {
-       "default": "UTC",
-       "locked": false,
-       "value_source": "stored"
-      },
       "clock.max_skew_ms": {
        "default": 2000,
        "locked": false,
@@ -154,6 +149,11 @@
       },
       "clock.require_synced_clock": {
        "default": true,
+       "locked": false,
+       "value_source": "stored"
+      },
+      "clock.server_timezone": {
+       "default": "UTC",
        "locked": false,
        "value_source": "stored"
       },
@@ -350,11 +350,6 @@
        "locked": false,
        "value_source": "default"
       },
-      "clock.billing_timezone": {
-       "default": "UTC",
-       "locked": false,
-       "value_source": "stored"
-      },
       "clock.max_skew_ms": {
        "default": 2000,
        "locked": false,
@@ -367,6 +362,11 @@
       },
       "clock.require_synced_clock": {
        "default": true,
+       "locked": false,
+       "value_source": "stored"
+      },
+      "clock.server_timezone": {
+       "default": "UTC",
        "locked": false,
        "value_source": "stored"
       },

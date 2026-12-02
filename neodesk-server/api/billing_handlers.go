@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/billing"
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/money"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // SetBillingService attaches the billing engine.
@@ -592,18 +593,9 @@ func (s *Server) handleExportBillingSessions(w http.ResponseWriter, r *http.Requ
 }
 
 // exportStamp is the day an export's file name carries: today in the
-// billing time zone, where the billing months begin and end; in UTC when
-// none is set or it does not load.
+// server's time zone, where the billing months begin and end.
 func (s *Server) exportStamp() string {
-	loc := time.UTC
-	if s.timeSync != nil {
-		if tz := s.timeSync.BillingTimezone(); tz != "" {
-			if l, err := time.LoadLocation(tz); err == nil {
-				loc = l
-			}
-		}
-	}
-	return s.now().In(loc).Format("20060102")
+	return s.now().In(serverzone.Location()).Format("20060102")
 }
 
 // GET /api/billing/packages/{id}/preview?period=YYYY-MM
@@ -617,17 +609,10 @@ func (s *Server) handleBillingPackagePreview(w http.ResponseWriter, r *http.Requ
 	}
 
 	period := strings.TrimSpace(r.URL.Query().Get("period"))
-	tzName := "UTC"
-	if s.timeSync != nil {
-		if cfg := s.timeSync.GetConfig(); cfg.BillingTimezone != "" {
-			tzName = cfg.BillingTimezone
-		}
-	}
-	loc, err := time.LoadLocation(tzName)
-	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("invalid billing time zone %q", tzName)})
-		return
-	}
+	// The server's time zone is always one that loads (SERVER_TIMEZONE is
+	// checked at start and on every save)
+	loc := serverzone.Location()
+	tzName := loc.String()
 	current := string(billing.PeriodYMAt(s.now(), loc))
 	if period == "" {
 		period = current

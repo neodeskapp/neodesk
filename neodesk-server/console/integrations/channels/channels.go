@@ -89,7 +89,8 @@ type Options struct {
 	Texts func() *i18n.Bundle
 	// Guard checks the addresses people enter; nil is the default guard.
 	Guard func() *integrations.Guard
-	// Local is the server's time zone; nil is time.Local.
+	// Local is the zone of a channel without its own; nil is the server's
+	// time zone.
 	Local *time.Location
 }
 

@@ -63,7 +63,7 @@ func decode(t *testing.T, body string) map[string]any {
 // before as its rollback, and the audit log has the save.
 func TestSaveClockSettings(t *testing.T) {
 	w, envPath, coordinator := clockWorld(t, false)
-	if err := os.WriteFile(envPath, []byte("PORT=5000\nBILLING_TIMEZONE=Europe/Berlin\n"), 0o600); err != nil {
+	if err := os.WriteFile(envPath, []byte("PORT=5000\nSERVER_TIMEZONE=Europe/Berlin\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	admin := account(1, "admin")
@@ -73,7 +73,7 @@ func TestSaveClockSettings(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, part := range []string{
-		`{"success":true,"settings":{"ntp_servers":"a.example,b.example","max_skew_ms":2500,"require_synced_clock":true,"trust_os_ntp":false,"billing_timezone":"UTC"},"serviceConfig":`,
+		`{"success":true,"settings":{"ntp_servers":"a.example,b.example","max_skew_ms":2500,"require_synced_clock":true,"trust_os_ntp":false,"server_timezone":"UTC"},"serviceConfig":`,
 		`,"status":null,"restart":null,"restartRequired":{"id":"`,
 		`"changes":[{"key":"billing-clock","label":"commercialization.clock.title"}]`,
 		`,"dockerMode":false}`,
@@ -83,13 +83,13 @@ func TestSaveClockSettings(t *testing.T) {
 		}
 	}
 	content, _ := os.ReadFile(envPath)
-	want := "PORT=5000\nBILLING_TIMEZONE=UTC\nNTP_SERVERS=a.example,b.example\nBILLING_MAX_CLOCK_SKEW_MS=2500\nBILLING_REQUIRE_SYNCED_CLOCK=1\nBILLING_TRUST_OS_NTP=0\n"
+	want := "PORT=5000\nSERVER_TIMEZONE=UTC\nNTP_SERVERS=a.example,b.example\nBILLING_MAX_CLOCK_SKEW_MS=2500\nBILLING_REQUIRE_SYNCED_CLOCK=1\nBILLING_TRUST_OS_NTP=0\n"
 	if string(content) != want {
 		t.Errorf("file\n%q\nwant\n%q", content, want)
 	}
 	state, _ := json.Marshal(coordinator.ReadState())
 	if !strings.Contains(string(state), `"rollback":{"type":"billing-clock","settings":{"ntp_servers":"pool.ntp.org,time.google.com,time.cloudflare.com","max_skew_ms":2000,"require_synced_clock":true,"trust_os_ntp":`) ||
-		!strings.Contains(string(state), `"billing_timezone":"Europe/Berlin"}}`) {
+		!strings.Contains(string(state), `"server_timezone":"Europe/Berlin"}}`) {
 		t.Errorf("the transaction does not hold the settings from before: %s", state)
 	}
 	var n int
@@ -122,11 +122,11 @@ func TestSaveClockSettings(t *testing.T) {
 func TestSaveClockSettingsRefusals(t *testing.T) {
 	w, envPath, coordinator := clockWorld(t, false)
 	for body, want := range map[string]string{
-		`{"ntp_servers":"bad host"}`:          `{"success":false,"error":"invalid_ntp_servers"}`,
-		`{"max_skew_ms":600001}`:              `{"success":false,"error":"invalid_max_skew"}`,
-		`{"billing_timezone":"Mars/Base"}`:    `{"success":false,"error":"invalid_billing_timezone"}`,
-		`{"max_skew_ms":{"toString":1}}`:      `{"success":false,"error":"Cannot convert object to primitive value"}`,
-		`{"billing_timezone":{"toString":1}}`: `{"success":false,"error":"Cannot convert object to primitive value"}`,
+		`{"ntp_servers":"bad host"}`:         `{"success":false,"error":"invalid_ntp_servers"}`,
+		`{"max_skew_ms":600001}`:             `{"success":false,"error":"invalid_max_skew"}`,
+		`{"server_timezone":"Mars/Base"}`:    `{"success":false,"error":"invalid_server_timezone"}`,
+		`{"max_skew_ms":{"toString":1}}`:     `{"success":false,"error":"Cannot convert object to primitive value"}`,
+		`{"server_timezone":{"toString":1}}`: `{"success":false,"error":"Cannot convert object to primitive value"}`,
 		// A body with none of the settings would save the defaults (BUGS C6)
 		`{}`:          `{"success":false,"error":"No settings to save"}`,
 		`{"other":1}`: `{"success":false,"error":"No settings to save"}`,
@@ -164,12 +164,12 @@ func TestSaveClockSettingsInDocker(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("save: %d %s", rec.Code, rec.Body)
 	}
-	want := `{"success":true,"settings":{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"billing_timezone":"UTC"},"serviceConfig":null,"status":{"synced":true},"restart":null,"restartRequired":null,"dockerMode":true}`
+	want := `{"success":true,"settings":{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"server_timezone":"UTC"},"serviceConfig":null,"status":{"synced":true},"restart":null,"restartRequired":null,"dockerMode":true}`
 	if rec.Body.String() != want {
 		t.Errorf("answer\n%s\nwant\n%s", rec.Body, want)
 	}
 	if len(calls) != 2 || calls[0].Method != "GET" || calls[1].Method != "PUT" || calls[1].URL != "/api/timesync/config" ||
-		calls[1].Body != `{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"billing_timezone":"UTC"}` {
+		calls[1].Body != `{"ntp_servers":"x.example","max_skew_ms":3500,"require_synced_clock":true,"trust_os_ntp":true,"server_timezone":"UTC"}` {
 		t.Errorf("calls %+v", calls)
 	}
 	if content, _ := os.ReadFile(envPath); !strings.Contains(string(content), "NTP_SERVERS=x.example") {

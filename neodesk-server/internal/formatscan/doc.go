@@ -1,8 +1,10 @@
 // Package formatscan holds the scan test that keeps the server's text for
 // people on the formats standard: values people read go through package
 // humanize, never through hand-made format strings (STANDARD.md in the
-// formats notes, section 9). The package has no code; its test walks the
-// server's non-test Go source.
+// formats notes, section 9), and nothing reads the zone of the process
+// (time.Local, .Local()): days and schedules are in the server's time
+// zone, package serverzone (section 3). The package has no code; its test
+// walks the server's non-test Go source.
 //
 // Findings that predate the guard are listed in testdata/baseline.txt by
 // file and rule. The test fails on any finding not in that list and on

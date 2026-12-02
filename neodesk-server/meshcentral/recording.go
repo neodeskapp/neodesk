@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // relayMeta tracks operator session options for a pending relay ID.
@@ -54,7 +56,7 @@ func openRelayRecorder(dataDir, peerID, relayID, sessionType string) (*relayReco
 	if err := os.MkdirAll(dir, 0750); err != nil {
 		return nil, "", err
 	}
-	name := fmtFilename(peerID, relayID, sessionType)
+	name := fmtFilename(peerID, relayID, sessionType, time.Now())
 	path := filepath.Join(dir, name)
 	if !pathWithinDir(dir, path) {
 		return nil, "", fmt.Errorf("invalid recording path")
@@ -66,8 +68,10 @@ func openRelayRecorder(dataDir, peerID, relayID, sessionType string) (*relayReco
 	return &relayRecorder{file: f}, path, nil
 }
 
-func fmtFilename(peerID, relayID, sessionType string) string {
-	ts := time.Now().Format("20060102-150405")
+// fmtFilename names a recording; the time in it is now in the server's
+// time zone.
+func fmtFilename(peerID, relayID, sessionType string, now time.Time) string {
+	ts := now.In(serverzone.Location()).Format("20060102-150405")
 	prefix := relayID
 	if len(prefix) > 8 {
 		prefix = prefix[:8]

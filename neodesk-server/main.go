@@ -43,6 +43,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/reload"
 	"github.com/neodeskapp/neodesk/neodesk-server/security"
 	"github.com/neodeskapp/neodesk/neodesk-server/serverkey"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	sigServer "github.com/neodeskapp/neodesk/neodesk-server/signal"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
@@ -66,7 +67,10 @@ type persistedTimeSyncConfig struct {
 	MaxSkewMS          int    `json:"max_skew_ms"`
 	RequireSyncedClock bool   `json:"require_synced_clock"`
 	TrustOSNTP         bool   `json:"trust_os_ntp"`
-	BillingTimezone    string `json:"billing_timezone"`
+	ServerTimezone     string `json:"server_timezone"`
+	// BillingTimezone is the zone an older version saved; it is not read,
+	// only named in a warning.
+	BillingTimezone string `json:"billing_timezone"`
 }
 
 // wsOriginNotices are the start's notes on the browser pages the
@@ -142,6 +146,17 @@ func applySavedCDAPEnabled(cfg *config.Config, database db.Database) {
 	cfg.CDAPEnabled = on
 }
 
+// applyServerZone makes the zone cfg names the server's time zone
+// (SERVER_TIMEZONE, or the one saved on the console's time settings).
+func applyServerZone(cfg *config.Config) error {
+	loc, err := cfg.ServerLocation()
+	if err != nil {
+		return err
+	}
+	serverzone.Set(loc)
+	return nil
+}
+
 func applyPersistedTimeSyncConfig(cfg *config.Config, database db.Database) {
 	raw, err := database.GetConfig(timesync.PersistedConfigKey)
 	if err != nil || strings.TrimSpace(raw) == "" {
@@ -162,10 +177,14 @@ func applyPersistedTimeSyncConfig(cfg *config.Config, database db.Database) {
 	cfg.BillingMaxClockSkewMS = persisted.MaxSkewMS
 	cfg.BillingRequireSyncedClock = persisted.RequireSyncedClock
 	cfg.BillingTrustOSNTP = persisted.TrustOSNTP
-	if tz := strings.TrimSpace(persisted.BillingTimezone); tz != "" {
-		if _, err := time.LoadLocation(tz); err == nil {
-			cfg.BillingTimezone = tz
+	if tz := strings.TrimSpace(persisted.ServerTimezone); tz != "" {
+		if _, err := serverzone.Load(tz); err == nil {
+			cfg.ServerTimezone = tz
+		} else {
+			log.Printf("WARN: Ignoring the saved server time zone: %v", err)
 		}
+	} else if strings.TrimSpace(persisted.BillingTimezone) != "" {
+		log.Printf("WARN: The saved time settings have a billing time zone (%s), which is not read: set the server time zone again on the console's time settings, or %s", persisted.BillingTimezone, serverzone.EnvVar)
 	}
 	log.Printf("Restored time-sync configuration from DB")
 }
@@ -246,6 +265,9 @@ func main() {
 // the exit status once every part has stopped: updater.ExitRestart after a
 // restart request, 0 otherwise.
 func serverMain(stop <-chan struct{}) (exitCode int) {
+	// Until the configuration names the log's format and level, lines are
+	// text with their time in UTC
+	logging.Setup("text", "info")
 	// The env file gets the settings a new release added, as after the
 	// installers' update, also when the console's Updates page installed it
 	if !printsOnly(os.Args[1:]) {
@@ -403,6 +425,10 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 	}
 	log.Printf("Server public key: %s", kp.PublicKeyBase64())
 	applyPersistedTimeSyncConfig(cfg, database)
+	if err := applyServerZone(cfg); err != nil {
+		logging.Fatalf("The start stops: %v", err)
+	}
+	log.Printf("Server time zone: %s", serverzone.Name())
 	applyPersistedConnectionSettings(cfg, database)
 	cdapBefore := cfg.CDAPEnabled
 	applySavedCDAPEnabled(cfg, database)
@@ -653,26 +679,24 @@ func serverMain(stop <-chan struct{}) (exitCode int) {
 
 	// Time sync + billing (commercialization module)
 	timeSyncSvc := timesync.NewService(database, timesync.Config{
-		Servers:         cfg.GetNTPServers(),
-		Interval:        60 * time.Second,
-		QueryTimeout:    5 * time.Second,
-		MaxSkew:         time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
-		RequireSync:     cfg.BillingRequireSyncedClock,
-		TrustOSNTP:      cfg.BillingTrustOSNTP,
-		BillingTimezone: cfg.BillingTimezone,
+		Servers:      cfg.GetNTPServers(),
+		Interval:     60 * time.Second,
+		QueryTimeout: 5 * time.Second,
+		MaxSkew:      time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
+		RequireSync:  cfg.BillingRequireSyncedClock,
+		TrustOSNTP:   cfg.BillingTrustOSNTP,
 	})
-	log.Printf("[timesync] NTP servers: %v (trust OS NTP when queries fail: %v; billing TZ: %s)",
-		cfg.GetNTPServers(), cfg.BillingTrustOSNTP, cfg.BillingLocation().String())
+	log.Printf("[timesync] NTP servers: %v (trust OS NTP when queries fail: %v)",
+		cfg.GetNTPServers(), cfg.BillingTrustOSNTP)
 	timeSyncSvc.Start(ctx)
 	defer timeSyncSvc.Stop()
 
 	reloadHandler.OnReload(func() error {
 		timeSyncSvc.ApplyConfig(timesync.Config{
-			Servers:         cfg.GetNTPServers(),
-			MaxSkew:         time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
-			RequireSync:     cfg.BillingRequireSyncedClock,
-			TrustOSNTP:      cfg.BillingTrustOSNTP,
-			BillingTimezone: cfg.BillingTimezone,
+			Servers:     cfg.GetNTPServers(),
+			MaxSkew:     time.Duration(cfg.BillingMaxClockSkewMS) * time.Millisecond,
+			RequireSync: cfg.BillingRequireSyncedClock,
+			TrustOSNTP:  cfg.BillingTrustOSNTP,
 		})
 		return nil
 	})
@@ -970,6 +994,9 @@ func reloadEnvConfig(cfg *config.Config, database db.Database) error {
 		log.Printf("[reload] WARN: reading the server key check: %v", keyErr)
 	}
 	applyPersistedTimeSyncConfig(cfg, database)
+	if zoneErr := applyServerZone(cfg); zoneErr != nil {
+		return zoneErr
+	}
 	applyPersistedConnectionSettings(cfg, database)
 	applySavedCDAPEnabled(cfg, database)
 	if err != nil {
@@ -1694,6 +1721,9 @@ func configure(fs *flag.FlagSet, args []string) (cfg *config.Config, showVersion
 
 	// The environment wins over the flags, TRUSTED_PROXIES included
 	cfg.LoadEnv()
+	if _, err := cfg.ServerLocation(); err != nil {
+		return nil, false, err
+	}
 	cfg.AuthDBPath = resolveAuthDBPath(cfg.AuthDBPath, cfg.DBPath)
 	cfg.WarnProxyTrustMisconfig()
 

@@ -69,7 +69,7 @@ func normalizeHelpRequest(v any, now float64) (*helpItem, error) {
 		if err != nil {
 			return nil, err
 		}
-		if ms, ok := jsreq.ParseDate(s, time.Local); ok {
+		if ms, ok := jsreq.ParseDate(s, time.UTC); ok {
 			created = float64(ms)
 		}
 	}

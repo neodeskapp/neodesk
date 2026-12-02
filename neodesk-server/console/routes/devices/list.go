@@ -14,6 +14,7 @@ import (
 	fieldroutes "github.com/neodeskapp/neodesk/neodesk-server/console/routes/devicefields"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/jsreq"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/sitedata"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // sortFields are the fields the list may be ordered by.
@@ -398,7 +399,7 @@ func viaAPI(w http.ResponseWriter, r *http.Request, result *goapi.Object) {
 
 // availability answers GET /api/devices/{id}/availability?day=&tz_offset=:
 // the online and offline changes the server saw on one day. Without
-// tz_offset the server's own offset from UTC is sent, as
+// tz_offset the offset of the server's time zone from UTC is sent, as
 // Date.getTimezoneOffset gives it.
 func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.found(w, r, "Get device availability error:"); !ok {
@@ -410,7 +411,7 @@ func (h *handlers) availability(w http.ResponseWriter, r *http.Request) {
 	}
 	tzOffset := jsreq.Query(r, "tz_offset")
 	if tzOffset == nil {
-		_, seconds := time.Now().Zone()
+		_, seconds := time.Now().In(serverzone.Location()).Zone()
 		tzOffset = float64(-seconds / 60)
 	}
 	viaAPI(w, r, h.api.GetPeerAvailability(r.Context(), r.PathValue("id"), day, tzOffset))

@@ -158,8 +158,8 @@ func driverColumnType(dialect Dialect, name string) ColumnType {
 //
 // On SQLite times are text and the JSON is that text, whatever format it
 // has. On PostgreSQL the JSON is the instant in UTC with milliseconds,
-// "2026-11-10T01:05:51.694Z". A PostgreSQL column without time zone is read
-// as local time of this process, as the console always did. NULL is null.
+// "2026-11-10T01:05:51.694Z". A PostgreSQL column without time zone holds
+// UTC and is read as UTC, whatever the zone of the process. NULL is null.
 type Time struct {
 	text    string
 	instant time.Time
@@ -199,8 +199,8 @@ func (t *Time) Scan(src any) error {
 			// The driver parsed the text of a column declared DATETIME.
 			t.state, t.text, t.instant = timeInstant, SQLiteTime(v), v
 		case col.typ == TypeTimestamp || col.typ == TypeDate:
-			local := LocalWallClock(v, time.Local)
-			t.state, t.text, t.instant = timeInstant, ISOTime(local), local
+			utc := LocalWallClock(v, time.UTC)
+			t.state, t.text, t.instant = timeInstant, ISOTime(utc), utc
 		default:
 			t.state, t.text, t.instant = timeInstant, ISOTime(v), v
 		}
@@ -250,7 +250,7 @@ func (t Time) MarshalJSON() ([]byte, error) {
 
 // LocalWallClock takes the date and clock reading of t and returns the
 // instant at which a clock in loc shows them. A PostgreSQL timestamp
-// without time zone was read this way, with the zone of the process.
+// without time zone is read this way, in UTC.
 func LocalWallClock(t time.Time, loc *time.Location) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), loc)
 }

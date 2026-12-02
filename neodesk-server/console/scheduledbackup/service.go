@@ -36,6 +36,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The setting keys and the limits of the schedule.
@@ -76,8 +77,8 @@ type Options struct {
 	Windows *bool
 	// Ticker gives the job its minute; nil is time.NewTicker.
 	Ticker func(d time.Duration) (<-chan time.Time, func())
-	// Location is the server's time zone, in which a time of day is read;
-	// nil is time.Local.
+	// Location is the zone a time of day is read in; nil is the server's
+	// time zone, read each time.
 	Location *time.Location
 	// Lease reports whether this instance runs the schedule of Run for the
 	// installation; a minute while it is false runs nothing. Nil always
@@ -102,9 +103,6 @@ func New(o Options) *Service {
 	if o.Windows == nil {
 		w := runtime.GOOS == "windows"
 		o.Windows = &w
-	}
-	if o.Location == nil {
-		o.Location = time.Local
 	}
 	if o.Ticker == nil {
 		o.Ticker = func(d time.Duration) (<-chan time.Time, func()) {
@@ -753,23 +751,28 @@ func (s *Service) nextRun(c Config, status any) time.Time {
 func (s *Service) slotAfter(t time.Time, timeOfDay string) time.Time {
 	hour, _ := strconv.Atoi(timeOfDay[:2])
 	minute, _ := strconv.Atoi(timeOfDay[3:])
-	local := t.In(s.o.Location)
-	slot := time.Date(local.Year(), local.Month(), local.Day(), hour, minute, 0, 0, s.o.Location)
+	zone := s.location()
+	local := t.In(zone)
+	slot := time.Date(local.Year(), local.Month(), local.Day(), hour, minute, 0, 0, zone)
 	for !slot.After(t) {
 		local = local.AddDate(0, 0, 1)
-		slot = time.Date(local.Year(), local.Month(), local.Day(), hour, minute, 0, 0, s.o.Location)
+		slot = time.Date(local.Year(), local.Month(), local.Day(), hour, minute, 0, 0, zone)
 	}
 	return slot
 }
 
-// TimeZone names the server's time zone: its name when one is set
-// (Europe/Berlin), else the abbreviation in force now (UTC, CET).
-func (s *Service) TimeZone() string {
-	if name := s.o.Location.String(); name != "" && name != "Local" {
-		return name
+// location is Options.Location, else the server's time zone.
+func (s *Service) location() *time.Location {
+	if s.o.Location != nil {
+		return s.o.Location
 	}
-	abbr, _ := s.o.Now().In(s.o.Location).Zone()
-	return abbr
+	return serverzone.Location()
+}
+
+// TimeZone names the zone a backup's time of day is read in: "UTC",
+// "Europe/Berlin".
+func (s *Service) TimeZone() string {
+	return s.location().String()
 }
 
 // parseDate is Date.parse(v || "") for the times this service writes.

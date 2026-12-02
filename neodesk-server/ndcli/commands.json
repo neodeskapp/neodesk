@@ -1110,11 +1110,11 @@
      "help": "count the clock as synced when no NTP server answers but the system says it is synced (left out: on for Linux, off elsewhere)"
     },
     {
-     "name": "billing-timezone",
+     "name": "server-timezone",
      "in": "body",
      "type": "string",
-     "field": "billing_timezone",
-     "help": "time zone of the billing months, a name like Europe/Berlin (left out: UTC)"
+     "field": "server_timezone",
+     "help": "the server's time zone, a name like Europe/Berlin (left out: UTC)"
     }
    ],
    "permission": "server.config"

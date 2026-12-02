@@ -4,6 +4,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 func TestSanitizePathSegment(t *testing.T) {
@@ -23,7 +26,7 @@ func TestSanitizePathSegment(t *testing.T) {
 }
 
 func TestFmtFilenameSanitizesSegments(t *testing.T) {
-	name := fmtFilename("../peer", "../../evil", "kvm/../x")
+	name := fmtFilename("../peer", "../../evil", "kvm/../x", time.Now())
 	if strings.Contains(name, "..") {
 		t.Fatalf("filename must not contain ..: %q", name)
 	}
@@ -59,5 +62,19 @@ func TestOpenRelayRecorderPathConfinement(t *testing.T) {
 	recordingsDir := filepath.Join(dir, "mesh-recordings")
 	if !pathWithinDir(recordingsDir, path) {
 		t.Fatalf("recording path escapes directory: %q", path)
+	}
+}
+
+// A recording's name carries its time in the server's time zone: 11:30
+// UTC on 14 March is 00:30 on 15 March in Auckland.
+func TestFmtFilenameUsesTheServerZone(t *testing.T) {
+	auckland, err := time.LoadLocation("Pacific/Auckland")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(auckland))
+	name := fmtFilename("peer", "relay123456", "kvm", time.Date(2026, 3, 14, 11, 30, 5, 0, time.UTC))
+	if want := "peer_kvm_20260315-003005_relay123.mcrec"; name != want {
+		t.Fatalf("fmtFilename = %q, want %q", name, want)
 	}
 }

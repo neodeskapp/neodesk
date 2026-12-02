@@ -12,6 +12,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/i18n"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/mail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The notice mail: the person viewed learns who viewed NeoDesk as them,
@@ -100,7 +101,7 @@ func buildNotice(bundle *i18n.Bundle, lang string, f noticeFacts) brandmail.Mail
 
 // PreviewNotice is the notice with made-up facts, for the mail previews.
 func PreviewNotice(bundle *i18n.Bundle, lang, base string, at time.Time) brandmail.Mail {
-	return buildNotice(bundle, lang, noticeFacts{Admin: "Jana Weber", Username: "mmueller", Reason: "Ticket 4711: printer settings", At: at, Zone: time.Local, Base: base})
+	return buildNotice(bundle, lang, noticeFacts{Admin: "Jana Weber", Username: "mmueller", Reason: "Ticket 4711: printer settings", At: at, Zone: serverzone.Location(), Base: base})
 }
 
 // notify sends the notice mail in the background, when it is on and the

@@ -40,6 +40,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -563,7 +564,7 @@ func createBackup(srcPath string) (string, error) {
 		return "", fmt.Errorf("backup: %s is not a regular file", srcPath)
 	}
 	ext := filepath.Ext(srcPath)
-	stem := fmt.Sprintf("%s_backup_%s", strings.TrimSuffix(srcPath, ext), time.Now().Format("20060102_150405"))
+	stem := fmt.Sprintf("%s_backup_%s", strings.TrimSuffix(srcPath, ext), time.Now().In(serverzone.Location()).Format("20060102_150405"))
 	// A second backup in the same second gets a number after the time.
 	var f *os.File
 	var backupPath string

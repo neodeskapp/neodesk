@@ -28,6 +28,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/kit"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/middleware"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 type handlers struct {
@@ -148,15 +149,16 @@ func oneOf(v jsbind.Value, texts []string) bool {
 var slaHours = map[string]int{"critical": 4, "high": 8, "medium": 24, "low": 72}
 
 // slaDue is the time a ticket of the priority is due, as the text the
-// route stored: the hours are added to the local clock reading, and the
-// result is written in UTC with milliseconds.
+// route stored: the hours are added to the clock reading in the server's
+// time zone, and the result is written in UTC with milliseconds.
 func (h *handlers) slaDue(priority string) string {
 	hours, known := slaHours[priority]
 	if !known {
 		hours = slaHours["medium"]
 	}
-	now := h.now().In(time.Local)
-	due := time.Date(now.Year(), now.Month(), now.Day(), now.Hour()+hours, now.Minute(), now.Second(), now.Nanosecond(), time.Local)
+	zone := serverzone.Location()
+	now := h.now().In(zone)
+	due := time.Date(now.Year(), now.Month(), now.Day(), now.Hour()+hours, now.Minute(), now.Second(), now.Nanosecond(), zone)
 	return store.ISOTime(due)
 }
 

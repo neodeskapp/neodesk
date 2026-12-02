@@ -54,7 +54,8 @@ describe('the console while viewing as someone', () => {
 		palettes: { light: null, dark: null },
 		sessionPolicy: null,
 		csrfToken: 't',
-		appVersion: '1'
+		appVersion: '1',
+		server_time_zone: 'UTC'
 	};
 
 	test('offers no write: the server refuses them all', () => {

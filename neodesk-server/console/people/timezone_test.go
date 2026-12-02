@@ -2,7 +2,6 @@ package people
 
 import (
 	"testing"
-	"time"
 )
 
 func TestCheckTimeZoneTakesOnlyNamesTheServerKnows(t *testing.T) {
@@ -15,18 +14,5 @@ func TestCheckTimeZoneTakesOnlyNamesTheServerKnows(t *testing.T) {
 		if _, err := CheckTimeZone(bad); err == nil {
 			t.Errorf("%q taken", bad)
 		}
-	}
-}
-
-func TestTimeInGivesTheZoneOrUTC(t *testing.T) {
-	at := time.Date(2026, 11, 26, 13, 5, 0, 0, time.UTC)
-	if got := TimeIn(at, "Europe/Berlin"); got != "2026-11-26 14:05 Europe/Berlin" {
-		t.Errorf("Berlin: %q", got)
-	}
-	if got := TimeIn(at, ""); got != "2026-11-26 13:05 UTC" {
-		t.Errorf("none: %q", got)
-	}
-	if got := TimeIn(at, "Mars/Olympus"); got != "2026-11-26 13:05 UTC" {
-		t.Errorf("unknown: %q", got)
 	}
 }

@@ -19,6 +19,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/reports"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // outbox stands in for the mail server: it keeps what was sent, or
@@ -739,6 +740,41 @@ func TestScheduleSaveBlamesTheServerForADatabaseError(t *testing.T) {
 		got := admin.Do("PUT", "/api/reports/saved/"+strconv.Itoa(id)+"/schedule", dailyAtEight)
 		if got.Status != 500 || strings.Contains(got.Body, "settings") {
 			t.Fatalf("save with the settings unreadable: %d %s", got.Status, got.Body)
+		}
+	})
+}
+
+// Without a zone of its own the job reads schedules in the server's time
+// zone: a daily report at 00:15 in Auckland runs at 11:15 UTC the day
+// before, covers Auckland's day before, and the page names the zone.
+func TestScheduleRunsInTheServerZone(t *testing.T) {
+	auckland, err := time.LoadLocation("Pacific/Auckland")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(auckland))
+	storetest.EachMigrated(t, func(t *testing.T, db *store.DB) {
+		w, box := scheduleWorld(t, db, nil, true)
+		admin := w.As("admin")
+		id := savedReport(t, admin, "devices", "Fleet")
+		setSchedule(t, admin, id, `{"frequency":"daily","time_of_day":"00:15","recipients":[{"email":"extern@example.test"}]}`)
+		if state := scheduleOf(t, admin, id); state.Next.TimeZone != "Pacific/Auckland" {
+			t.Errorf("the page names the zone %q, want Pacific/Auckland", state.Next.TimeZone)
+		}
+		slot := reportschedule.Timing{Frequency: reportschedule.Daily, TimeOfDay: "00:15"}.NextSlot(time.Now(), auckland)
+		if slot.UTC().Hour() != 11 || slot.UTC().Minute() != 15 {
+			t.Fatalf("slot %v is not 11:15 UTC", slot.UTC())
+		}
+		if ran := runDue(t, w, slot.Add(-time.Minute), nil); ran != 0 {
+			t.Fatalf("%d runs before 00:15 in Auckland", ran)
+		}
+		if ran := runDue(t, w, slot, nil); ran != 1 {
+			t.Fatalf("%d runs at 00:15 in Auckland", ran)
+		}
+		day := slot.In(auckland).AddDate(0, 0, -1).Format(time.DateOnly)
+		mails := box.take()["extern@example.test"]
+		if len(mails) != 1 || len(mails[0].Attachments) != 1 || mails[0].Attachments[0].Filename != "neodesk_devices_"+day+".csv" {
+			t.Errorf("mails %+v, want one with the report of %s", mails, day)
 		}
 	})
 }

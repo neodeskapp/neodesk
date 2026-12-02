@@ -10,6 +10,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/config"
 	"github.com/neodeskapp/neodesk/neodesk-server/peer"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
 
@@ -89,5 +90,42 @@ func TestSetTimeSyncConfigRejectsInvalidValues(t *testing.T) {
 
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+// A save of the time settings makes its zone the server's time zone at
+// once, and answers and stores it as server_timezone; a name that is no
+// time zone is refused and changes nothing.
+func TestSetTimeSyncConfigSetsTheServerZone(t *testing.T) {
+	srv, database := newTimeSyncTestServer(t)
+	t.Cleanup(serverzone.Swap(nil))
+	put := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPut, "/api/timesync/config", bytes.NewBufferString(body))
+		rec := httptest.NewRecorder()
+		srv.handleSetTimeSyncConfig(rec, req)
+		return rec
+	}
+	if rec := put(`{"ntp_servers":"pool.ntp.org","max_skew_ms":2000,"server_timezone":"Pacific/Auckland"}`); rec.Code != http.StatusOK ||
+		!bytes.Contains(rec.Body.Bytes(), []byte(`"server_timezone":"Pacific/Auckland"`)) {
+		t.Fatalf("save: %d %s", rec.Code, rec.Body.String())
+	}
+	if serverzone.Name() != "Pacific/Auckland" {
+		t.Fatalf("server zone %q after the save", serverzone.Name())
+	}
+	if raw, _ := database.GetConfig(timesync.PersistedConfigKey); !bytes.Contains([]byte(raw), []byte(`"server_timezone":"Pacific/Auckland"`)) {
+		t.Fatalf("stored %s", raw)
+	}
+	for _, bad := range []string{"Mars/Olympus", "Local"} {
+		if rec := put(`{"ntp_servers":"pool.ntp.org","max_skew_ms":2000,"server_timezone":"` + bad + `"}`); rec.Code != http.StatusBadRequest {
+			t.Fatalf("%s: %d %s", bad, rec.Code, rec.Body.String())
+		}
+	}
+	if serverzone.Name() != "Pacific/Auckland" {
+		t.Fatalf("server zone %q after refused saves", serverzone.Name())
+	}
+	rec := httptest.NewRecorder()
+	srv.handleGetTimeSyncConfig(rec, httptest.NewRequest(http.MethodGet, "/api/timesync/config", nil))
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"server_timezone":"Pacific/Auckland"`)) {
+		t.Fatalf("read: %s", rec.Body.String())
 	}
 }

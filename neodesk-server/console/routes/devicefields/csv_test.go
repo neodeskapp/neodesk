@@ -7,8 +7,10 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // storedValues reads every stored value as "device key value" lines,
@@ -221,7 +223,11 @@ func TestImportAndExportOfRestrictedFields(t *testing.T) {
 		t.Fatalf("the refused import changed values")
 	}
 
+	day := time.Now().In(otherDayZone(t)).Format(time.DateOnly)
 	export := operator.Do("GET", "/api/device-fields/export", "")
+	if got := export.Header.Get("Content-Disposition"); got != `attachment; filename="device-fields-`+day+`.csv"` {
+		t.Errorf("Content-Disposition %q, want today in the server's time zone (%s)", got, day)
+	}
 	if export.Status != 200 || strings.Contains(export.Body, "price") || strings.Contains(export.Body, "120") {
 		t.Fatalf("operator's export: %d %q", export.Status, export.Body)
 	}
@@ -292,4 +298,21 @@ func TestExportIsSafeInSpreadsheetsAndImportsBack(t *testing.T) {
 	if got := admin.Do("POST", "/api/device-fields/import?dry_run=true", big, "Content-Type", "text/csv"); got.Status != 413 || read(t, got).Code != "device_field_import_too_large" {
 		t.Errorf("a file over the limit: %d %.200s", got.Status, got.Body)
 	}
+}
+
+// otherDayZone makes a zone whose date differs from UTC's right now the
+// server's time zone, and returns it: Kiritimati (UTC+14) from 10:00 UTC
+// on, Pago Pago (UTC-11) before.
+func otherDayZone(t *testing.T) *time.Location {
+	t.Helper()
+	name := "Pacific/Kiritimati"
+	if time.Now().UTC().Hour() < 10 {
+		name = "Pacific/Pago_Pago"
+	}
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serverzone.Swap(loc))
+	return loc
 }

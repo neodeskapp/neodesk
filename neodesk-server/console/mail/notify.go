@@ -12,6 +12,7 @@ import (
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/brandmail"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // englishMailWords are the texts of the mails this package writes as
@@ -303,7 +304,7 @@ func recipients(v jsbind.Value) (to []string, list bool, err error) {
 // the console's own tables never cause one.
 func (s *Service) SendAlertEmail(ctx context.Context, alert Alert, rule AlertRule) (bool, error) {
 	brand := s.Branding(ctx)
-	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: time.Local}
+	facts := AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()}
 	first, err := alertMail(alert, rule, s.words(), facts)
 	if err != nil {
 		return false, err
@@ -334,7 +335,7 @@ func (s *Service) SendAlertEmail(ctx context.Context, alert Alert, rule AlertRul
 // AlertMail is an alert mail in a language, for the previews.
 func (s *Service) AlertMail(lang string, alert Alert, rule AlertRule) (brandmail.Mail, error) {
 	brand := s.brand()
-	return alertMail(alert, rule, s.wordsIn(lang), AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: time.Local})
+	return alertMail(alert, rule, s.wordsIn(lang), AlertFacts{Server: brand.Name(), Base: s.GetPanelBaseURL(), Zone: serverzone.Location()})
 }
 
 // HelpRequest is the help request a notification mail is about.

@@ -26903,7 +26903,7 @@
    "put": {
     "operationId": "billingClockSet",
     "summary": "Change the billing clock settings (they apply after a restart)",
-    "description": "A setting not in the body gets its default: ntp_servers pool.ntp.org,time.google.com,time.cloudflare.com, max_skew_ms 2000, require_synced_clock true, trust_os_ntp true on Linux, billing_timezone UTC. Outside Docker the settings go into the .env file and the server's service definition and apply after a restart: the save joins your restart transaction (restartRequired), which can put the old settings back. Where the server takes them at once (dockerMode) there is no restart.",
+    "description": "A setting not in the body gets its default: ntp_servers pool.ntp.org,time.google.com,time.cloudflare.com, max_skew_ms 2000, require_synced_clock true, trust_os_ntp true on Linux, server_timezone UTC. Outside Docker the settings go into the .env file and the server's service definition and apply after a restart: the save joins your restart transaction (restartRequired), which can put the old settings back. Where the server takes them at once (dockerMode) there is no restart.",
     "tags": [
      "billing"
     ],
@@ -26930,9 +26930,9 @@
          "trust_os_ntp": {
           "type": "boolean"
          },
-         "billing_timezone": {
+         "server_timezone": {
           "type": "string",
-          "description": "An IANA time zone"
+          "description": "The server's time zone (SERVER_TIMEZONE), an IANA name"
          }
         }
        }
@@ -27018,7 +27018,7 @@
       }
      },
      "400": {
-      "description": "No setting in the body (No settings to save), or a value is refused: invalid_ntp_servers, invalid_max_skew or invalid_billing_timezone",
+      "description": "No setting in the body (No settings to save), or a value is refused: invalid_ntp_servers, invalid_max_skew or invalid_server_timezone",
       "content": {
        "application/json": {
         "schema": {
@@ -98859,9 +98859,9 @@
           "type": "boolean",
           "description": "Whether the operating system's NTP sync counts"
          },
-         "billing_timezone": {
+         "server_timezone": {
           "type": "string",
-          "description": "The IANA time zone of billing months; missing or empty for the default"
+          "description": "The server's time zone (SERVER_TIMEZONE), an IANA name; missing or empty is UTC"
          }
         },
         "required": [
@@ -98894,7 +98894,7 @@
       }
      },
      "400": {
-      "description": "The body is not valid JSON, or a server name, max_skew_ms or billing_timezone is not valid",
+      "description": "The body is not valid JSON, or a server name, max_skew_ms or server_timezone is not valid",
       "content": {
        "application/json": {
         "schema": {
@@ -105192,9 +105192,9 @@
       "type": "boolean",
       "description": "Count the clock as in sync when the operating system syncs it"
      },
-     "billing_timezone": {
+     "server_timezone": {
       "type": "string",
-      "description": "IANA time zone where billing months begin and end"
+      "description": "The server's time zone (SERVER_TIMEZONE): billing months, reports, schedules and file names count their days in it"
      }
     }
    },
@@ -113293,9 +113293,9 @@
       "type": "boolean",
       "description": "Whether the operating system's NTP sync counts"
      },
-     "billing_timezone": {
+     "server_timezone": {
       "type": "string",
-      "description": "The IANA time zone of billing months; missing or empty for the default"
+      "description": "The server's time zone (SERVER_TIMEZONE), an IANA name; missing or empty is UTC"
      }
     }
    },

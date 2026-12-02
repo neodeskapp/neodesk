@@ -14,6 +14,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // bootstrapAnswer is the answer of GET /api/console/bootstrap, with the
@@ -32,6 +33,9 @@ type bootstrapAnswer struct {
 	SessionPolicy session.Policy               `json:"sessionPolicy"`
 	CSRFToken     string                       `json:"csrfToken"`
 	AppVersion    string                       `json:"appVersion"`
+	// ServerTimeZone is the server's time zone (SERVER_TIMEZONE), the
+	// zone of the times the server schedules: "UTC", "Europe/Berlin".
+	ServerTimeZone string `json:"server_time_zone"`
 	// Impersonation is there only while an admin views the console as the
 	// user: the web app shows the banner, and every write is refused.
 	Impersonation *bootstrapImpersonation `json:"impersonation,omitempty"`
@@ -116,17 +120,18 @@ func (h *handlers) bootstrap(w http.ResponseWriter, r *http.Request) {
 			RoleLabel:     customRoleLabel(user.Role),
 			AvatarVersion: h.d.Avatars.GetAvatarVersion(ctx, kit.UserID(r)),
 		},
-		Permissions:   c.GrantedConsolePermissions(),
-		Access:        access.AccessFor(c.Policy),
-		IsSuperAdmin:  superAdmin,
-		EmergencyMode: sessionFlag(kit.Session(r), "emergencyMode"),
-		Nav:           nav.Bootstrap(),
-		Lang:          bootstrapLang{Code: lang.(string), Dir: dir.(string), StringsURL: stringsURL.(string), Available: languages},
-		Branding:      h.d.Branding.BootstrapBranding(h.appName),
-		Palettes:      palettes,
-		SessionPolicy: kit.Session(r).Policy(),
-		CSRFToken:     kit.CSRFToken(r),
-		AppVersion:    h.appVersion,
+		Permissions:    c.GrantedConsolePermissions(),
+		Access:         access.AccessFor(c.Policy),
+		IsSuperAdmin:   superAdmin,
+		EmergencyMode:  sessionFlag(kit.Session(r), "emergencyMode"),
+		Nav:            nav.Bootstrap(),
+		Lang:           bootstrapLang{Code: lang.(string), Dir: dir.(string), StringsURL: stringsURL.(string), Available: languages},
+		Branding:       h.d.Branding.BootstrapBranding(h.appName),
+		Palettes:       palettes,
+		SessionPolicy:  kit.Session(r).Policy(),
+		CSRFToken:      kit.CSRFToken(r),
+		AppVersion:     h.appVersion,
+		ServerTimeZone: serverzone.Name(),
 	}
 	if user.PreferredLanguage != "" {
 		answer.User.PreferredLanguage = &user.PreferredLanguage

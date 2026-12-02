@@ -158,7 +158,7 @@ func (h *handlers) notifications(w http.ResponseWriter, r *http.Request) {
 		all = append(all, entry{obj: helpNotification(item, read), at: item.created})
 	}
 	for _, item := range h.registrationNotifications(r, read) {
-		at, _ := jsreq.ParseDate(jsreq.String(item.Get("created_at")), time.Local)
+		at, _ := jsreq.ParseDate(jsreq.String(item.Get("created_at")), time.UTC)
 		all = append(all, entry{obj: item, at: float64(at)})
 	}
 	ticketNotices, err := tickets.Notices(r, h.d)

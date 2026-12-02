@@ -55,7 +55,8 @@ func (h *handlers) runSchedules(ctx context.Context) {
 	}
 }
 
-// RunDue sends the reports whose schedule is due at now on a clock in loc,
+// RunDue sends the reports whose schedule is due at now on a clock in loc
+// (nil: the server's time zone),
 // and returns how many schedules ran and the first failure. It is what the
 // job does every minute.
 func RunDue(ctx context.Context, d *kit.Deps, now time.Time, loc *time.Location) (int, error) {
@@ -88,7 +89,7 @@ func (h *handlers) runDue(ctx context.Context) (ran int, first error) {
 			keep(err)
 			continue
 		}
-		slot, due := s.timing().Due(now, since, last, h.loc)
+		slot, due := s.timing().Due(now, since, last, h.location())
 		if !due {
 			continue
 		}
@@ -122,7 +123,7 @@ var errReportGone = errors.New("the saved report no longer exists")
 // off. It returns how many recipients got the mail, and why the others did
 // not.
 func (h *handlers) runSchedule(ctx context.Context, id int64, s Schedule, slot time.Time, scheduled bool, audit func(action, details string) error) (int, error) {
-	from, to := s.timing().Period(slot, h.loc)
+	from, to := s.timing().Period(slot, h.location())
 	title := "#" + strconv.FormatInt(id, 10)
 	sent, err := h.sendReport(ctx, id, s, from, to, &title)
 	if errors.Is(err, errReportGone) {
@@ -254,7 +255,7 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 	}
 	var files []mail.Attachment
 	if csv := h.csvOf(report); csv != "" {
-		firstDay, lastDay := from.In(h.loc).Format(time.DateOnly), to.Add(-time.Second).In(h.loc).Format(time.DateOnly)
+		firstDay, lastDay := from.In(h.location()).Format(time.DateOnly), to.Add(-time.Second).In(h.location()).Format(time.DateOnly)
 		name := "neodesk_" + fileNamePart.ReplaceAllString(strings.ToLower(typ), "") + "_" + firstDay
 		if lastDay != firstDay {
 			name += "_" + lastDay
@@ -276,7 +277,7 @@ func (h *handlers) sendReport(ctx context.Context, id int64, s Schedule, from, t
 		} else {
 			seen[key] = true
 		}
-		m := ScheduledReportMail(reader.t, reader.lang, h.loc, base, *title, owner.Username, id, from, to, len(files) > 0)
+		m := ScheduledReportMail(reader.t, reader.lang, h.location(), base, *title, owner.Username, id, from, to, len(files) > 0)
 		if err := h.d.Mail.SendWithFiles(ctx, reader.address, m, files); err != nil {
 			failed = append(failed, reader.address+": "+err.Error())
 			continue

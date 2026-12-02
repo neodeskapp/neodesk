@@ -15,6 +15,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
 	"github.com/neodeskapp/neodesk/neodesk-server/events"
 	"github.com/neodeskapp/neodesk/neodesk-server/internal/cron"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The step types of the workflow builder (web-ui/src/lib/canvas/workflow.ts).
@@ -404,7 +405,7 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 			p.problem(depth, "%s: From and Until are times like 08:00", label)
 			return nil, delay, true
 		}
-		local := p.now.Add(time.Duration(delay) * time.Second).In(time.Local)
+		local := p.now.Add(time.Duration(delay) * time.Second).In(serverzone.Location())
 		minute := local.Hour()*60 + local.Minute()
 		inside := minute >= start && minute < end
 		if start > end {
@@ -420,7 +421,7 @@ func (p *wfPlan) step(name string, n *wfNode, devices []string, delay, depth int
 			inside = inside && dayOK
 		}
 		if !inside {
-			p.say(depth, "%s: outside the time window now (server time %s), the steps after it do not run", label, local.Format("Mon 15:04"))
+			p.say(depth, "%s: outside the time window now (%s %s), the steps after it do not run", label, local.Format("Mon 15:04"), serverzone.Name())
 			return nil, delay, true
 		}
 		p.say(depth, "%s: inside the time window", label)
@@ -619,7 +620,7 @@ func (p *wfPlan) addAction(name string, n *wfNode, variant, taskType, script str
 // run keeps to the device scope of actor ("schedule:<account>" for a
 // schedule's run), workflows it starts included.
 func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow, g *wfGraph, onlyTrigger string, dry bool) (string, []int64, []string) {
-	now := time.Now()
+	now := s.now()
 	p := &wfPlan{s: s, r: r, now: now, byKey: map[string]*wfAction{}, seen: map[int64]bool{}}
 	allowed, outside, err := s.fleetOutsideScope(fleetAccount(actor, ""))
 	if err != nil {
@@ -673,7 +674,10 @@ func (s *Server) runWorkflow(r *http.Request, actor string, wf *db.FleetWorkflow
 		}
 		ids = append(ids, task.ID)
 		if a.delay > 0 {
-			p.say(0, "Task #%d %q starts at %s.", task.ID, a.name, now.Add(time.Duration(a.delay)*time.Second).Format("15:04:05"))
+			// The date, time and name of the server's time zone: "starts at
+			// 15 Mar 2026, 00:30:30 Pacific/Auckland."
+			starts := now.Add(time.Duration(a.delay) * time.Second).In(serverzone.Location())
+			p.say(0, "Task #%d %q starts at %s %s.", task.ID, a.name, starts.Format("2 Jan 2006, 15:04:05"), serverzone.Name())
 			continue
 		}
 		queued, _, err := s.runFleetTask(actor, task, "", nil)
@@ -963,13 +967,14 @@ func (s *Server) handleFleetWorkflowHistory(w http.ResponseWriter, r *http.Reque
 }
 
 // runScheduledWorkflows starts the branches of the schedule triggers whose
-// cron expression matches this minute (server time), once per minute.
+// cron expression matches this minute in the server's time zone, once
+// per minute.
 func (s *Server) runScheduledWorkflows(now time.Time) {
 	list, err := s.db.Fleet().ListFleetWorkflows("")
 	if err != nil {
 		return
 	}
-	local := now.In(time.Local)
+	local := now.In(serverzone.Location())
 	minute := local.Format("2006-01-02T15:04")
 	for _, wf := range list {
 		if !strings.Contains(wf.Nodes, "trigger_schedule") {

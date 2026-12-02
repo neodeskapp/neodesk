@@ -23,7 +23,6 @@ The value files came from pg 8.23.1 with pg-types 2.2.0 and
 better-sqlite3 13.0.3. `../schema.md` ("What the drivers return") sums
 them up next to what the Go drivers return.
 
-The value tests pick the PostgreSQL file by the time zone of the test
-process. For the Berlin file run them with `TZ=Europe/Berlin`:
-
-    DEV_DOCKER_ARGS="-e TZ=Europe/Berlin" tools/gotest.sh "./console/store/ -run 'TestValues|TestSelect|TestDriver' -count=1"
+The value tests use the UTC file for PostgreSQL in every time zone: the
+server reads a time without a zone as UTC, whatever the zone of its
+process. The Berlin file still checks LocalWallClock.

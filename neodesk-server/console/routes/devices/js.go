@@ -151,7 +151,7 @@ func parseStoredTime(v any) float64 {
 
 // isoMillis is Date.parse for the ISO forms: a date, or a date and time
 // with or without seconds and fraction and with a zone (Z or ±hh:mm); a
-// date and time without a zone is local time.
+// date and time without a zone is UTC, the zone stored times are in.
 func isoMillis(s string) float64 {
 	layouts := []string{
 		"2006-01-02T15:04:05.999999999Z07:00",
@@ -166,7 +166,7 @@ func isoMillis(s string) float64 {
 		return float64(t.UnixMilli())
 	}
 	for _, layout := range []string{"2006-01-02T15:04:05.999999999", "2006-01-02T15:04"} {
-		if t, err := time.ParseInLocation(layout, s, time.Local); err == nil {
+		if t, err := time.ParseInLocation(layout, s, time.UTC); err == nil {
 			return float64(t.UnixMilli())
 		}
 	}

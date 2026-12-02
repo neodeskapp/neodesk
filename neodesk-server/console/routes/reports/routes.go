@@ -51,8 +51,8 @@ type handlers struct {
 	outside outsideFunc
 	log     *kit.Logger
 	now     func() time.Time
-	// loc is the server's time zone, in which a schedule's time of day and
-	// its periods are read.
+	// loc is the zone in which a schedule's time of day and its periods are
+	// read; nil is the server's time zone (location).
 	loc *time.Location
 }
 
@@ -89,7 +89,7 @@ func newHandlers(d *kit.Deps) *handlers {
 		opts.SyncPeers = d.DeviceGroups.SyncServerPeers
 		scope, outside = scopeOf(d), outsideOf(d)
 	}
-	return &handlers{d: d, db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now, loc: time.Local}
+	return &handlers{d: d, db: d.Store, engine: engine.New(opts), scope: scope, outside: outside, log: d.Log.Child("Reports"), now: time.Now}
 }
 
 // scopeOf reads the scope over every device of the device layer, which
@@ -279,7 +279,7 @@ func (h *handlers) generateCSV(w http.ResponseWriter, r *http.Request) {
 	}
 	csv := h.engine.ToCSV(report.CSVRows(jsbind.Of(body.Get("section"))))
 	// The date of the export in UTC, as toISOString().slice(0, 10)
-	filename := "neodesk_" + report.Type.Str() + "_" + store.ISOTime(h.now())[:10] + ".csv"
+	filename := "neodesk_" + report.Type.Str() + "_" + h.now().In(h.location()).Format(time.DateOnly) + ".csv"
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	// res.send: an ETag, never compressed (only JSON answers are)
 	httpx.WriteBody(w, r, http.StatusOK, "text/csv; charset=utf-8", []byte(csv))

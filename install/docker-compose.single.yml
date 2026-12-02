@@ -126,6 +126,9 @@ services:
       - BILLING_MAX_CLOCK_SKEW_MS=${BILLING_MAX_CLOCK_SKEW_MS:-2000}
       - BILLING_REQUIRE_SYNCED_CLOCK=${BILLING_REQUIRE_SYNCED_CLOCK:-1}
       - BILLING_TRUST_OS_NTP=${BILLING_TRUST_OS_NTP:-Y}
+      # The server's time zone: billing periods, maintenance windows,
+      # reports, alerts and mail summaries count their days in it.
+      - SERVER_TIMEZONE=${SERVER_TIMEZONE:-UTC}
       # Panel folders/groups for RustDesk client (SQLite — same container as console).
       - AUTH_DB_PATH=/app/data/auth.db
       # Admin credentials (first run only; existing users are not overwritten).

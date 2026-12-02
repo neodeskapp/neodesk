@@ -262,8 +262,8 @@ var (
 )
 
 // enrollmentExpiry reads the expiry of an enrollment token. The signal
-// server writes it with a time zone. Text without one is a time in this
-// process's zone, a date alone is midnight UTC, and text that is no time
+// server writes it with a time zone. Text without one is a time in zone
+// (UTC), a date alone is midnight UTC, and text that is no time
 // means the token does not expire.
 func enrollmentExpiry(value store.Time, zone *time.Location) (time.Time, bool) {
 	text := value.String()

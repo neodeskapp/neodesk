@@ -16,6 +16,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/routes/internal/routetest"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // pageUser is what the user's page reads of GET /api/users/{id}.
@@ -274,7 +275,7 @@ func TestTheUsersPageRevokesTokens(t *testing.T) {
 }
 
 // The security notices give the time in the person's time zone, and in
-// UTC without one.
+// the server's time zone (UTC here) without one.
 func TestSecurityNoticesUseThePersonsTimeZone(t *testing.T) {
 	w, box := mailWorld(t, true)
 	admin := w.As("admin")
@@ -287,7 +288,7 @@ func TestSecurityNoticesUseThePersonsTimeZone(t *testing.T) {
 	if got := mailsTo(box, "ana@example.test", 500*time.Millisecond); len(got) != 1 || !strings.Contains(*got[0].Text, " JST") || strings.Contains(*got[0].Text, " UTC") {
 		t.Errorf("ana's mail: %q", textsOf(got))
 	}
-	if got := mailsTo(box, "bob@example.test", 500*time.Millisecond); len(got) != 1 || !strings.Contains(*got[0].Text, " "+time.Now().Format("MST")) || strings.Contains(*got[0].Text, " JST") {
+	if got := mailsTo(box, "bob@example.test", 500*time.Millisecond); len(got) != 1 || !strings.Contains(*got[0].Text, " "+time.Now().In(serverzone.Location()).Format("MST")) || strings.Contains(*got[0].Text, " JST") {
 		t.Errorf("bob mail: %q", textsOf(got))
 	}
 }

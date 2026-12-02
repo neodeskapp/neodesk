@@ -13,14 +13,13 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store/storetest"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // inCET runs the test with the server in Central European time.
 func inCET(t *testing.T) {
 	t.Helper()
-	old := time.Local
-	time.Local = time.FixedZone("CET", 3600)
-	t.Cleanup(func() { time.Local = old })
+	t.Cleanup(serverzone.Swap(time.FixedZone("CET", 3600)))
 }
 
 var testAlert = Alert{Severity: jsbind.String("critical"), DeviceID: jsbind.String("123456789"), Message: jsbind.String("CPU usage 97% for 10 minutes"), TriggeredAt: jsbind.String("2026-11-26T10:15:00.000Z")}

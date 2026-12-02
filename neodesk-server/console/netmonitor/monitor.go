@@ -444,7 +444,8 @@ func (m *Monitor) IsDue(target *Target, now time.Time) bool {
 }
 
 // The forms of a time JavaScript's Date reads from text: with a zone,
-// without one (local time), and a date alone (UTC).
+// without one, and a date alone. Text without a zone is UTC, the zone
+// stored times are in.
 var (
 	zonedTimes = []string{"2006-01-02T15:04:05.999999999Z07:00", "2006-01-02T15:04Z07:00", "2006-01-02 15:04:05.999999999Z07:00"}
 	localTimes = []string{"2006-01-02T15:04:05.999999999", "2006-01-02T15:04", "2006-01-02 15:04:05.999999999", "2006-01-02 15:04"}
@@ -460,7 +461,7 @@ func jsDate(text string) (time.Time, bool) {
 		}
 	}
 	for _, layout := range localTimes {
-		if t, err := time.ParseInLocation(layout, text, time.Local); err == nil {
+		if t, err := time.ParseInLocation(layout, text, time.UTC); err == nil {
 			return t, true
 		}
 	}

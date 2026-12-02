@@ -96,8 +96,9 @@ type Options struct {
 	// Now is the clock of the sweep. Nil means time.Now. The time of an
 	// alert is the database's.
 	Now func() time.Time
-	// Location is the time zone a last_online without a zone is read in.
-	// Nil means time.Local, the zone of the process, as in Node.
+	// Location is the zone in which date field rules count days. Nil
+	// means the server's time zone, read at each check. A last_online
+	// without a zone is UTC, the zone the database keeps times in.
 	Location *time.Location
 	// Logger takes what the engine logs. Nil logs through the logging
 	// package under "AlertEngine".
@@ -202,9 +203,6 @@ func New(opts Options) *Engine {
 	}
 	if e.base == nil {
 		e.base = context.Background()
-	}
-	if e.opts.Location == nil {
-		e.opts.Location = time.Local
 	}
 	if e.opts.MailTimeout <= 0 {
 		e.opts.MailTimeout = 10 * time.Minute
@@ -635,7 +633,7 @@ func (e *Engine) PeriodicCheckAt(ctx context.Context, at time.Time) error {
 				return err
 			}
 		}
-		last, ok := dateParse(lastOnline, e.opts.Location)
+		last, ok := dateParse(lastOnline, time.UTC)
 		// A time before 1970 is no time the device was seen: the API server
 		// sends Go's zero time for a device that was never online
 		if !ok || last < 0 {

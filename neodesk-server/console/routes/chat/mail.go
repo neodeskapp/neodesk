@@ -17,6 +17,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/people"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/session"
 	"github.com/neodeskapp/neodesk/neodesk-server/logging"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // The mail when nobody answers (A242 c): a person at a computer who has
@@ -252,8 +253,8 @@ func (h *Hub) waitMail(ctx context.Context, c chatstore.Conversation, server, la
 func PreviewWaitMail(t func(key string, vars map[string]any) string, lang, baseURL, server string, since time.Time) brandmail.Mail {
 	h := &Hub{}
 	c := chatstore.Conversation{ID: "123456789", WaitingSinceMs: since.UnixMilli()}
-	m := h.waitMail(context.Background(), c, server, lang, baseURL, false, t, time.Local)
-	vars := map[string]any{"name": "Reception PC", "id": c.ID, "time": brandmail.DateTime(since, lang, time.Local), "server": server}
+	m := h.waitMail(context.Background(), c, server, lang, baseURL, false, t, serverzone.Location())
+	vars := map[string]any{"name": "Reception PC", "id": c.ID, "time": brandmail.DateTime(since, lang, serverzone.Location()), "server": server}
 	m.Subject, m.Heading, m.Lead = t("mail.chat.subject", vars), t("mail.chat.heading", vars), t("mail.chat.lead", vars)
 	m.Quote, m.QuoteLabel, m.Preheader = "My printer stopped working after the update", t("mail.chat.quote_label", nil), "My printer stopped working after the update"
 	return m

@@ -94,6 +94,9 @@ services:
       - ALLOW_LEGACY_OUTBOUND=${ALLOW_LEGACY_OUTBOUND:-N}
       - ENROLLMENT_MODE=${ENROLLMENT_MODE:-}
       - ENROLLMENT_MODE_ENV_OVERRIDE=${ENROLLMENT_MODE_ENV_OVERRIDE:-}
+      # The server's time zone: billing periods, maintenance windows,
+      # reports, alerts and mail summaries count their days in it.
+      - SERVER_TIMEZONE=${SERVER_TIMEZONE:-UTC}
       - TZ=${TZ:-UTC}
     networks:
       lan:

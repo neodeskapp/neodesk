@@ -99,6 +99,8 @@ export const Bootstrap = v.object({
 	sessionPolicy: v.nullable(v.looseObject({})),
 	csrfToken: v.string(),
 	appVersion: v.string(),
+	/** The server's time zone (SERVER_TIMEZONE): schedules, backups and reports count their days in it */
+	server_time_zone: v.string(),
 	/* Only while an admin views the console as this account (Sign in as) */
 	impersonation: v.optional(
 		v.nullable(

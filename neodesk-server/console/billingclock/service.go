@@ -19,7 +19,7 @@ const (
 	keyMaxSkewMS          = "BILLING_MAX_CLOCK_SKEW_MS"
 	keyRequireSyncedClock = "BILLING_REQUIRE_SYNCED_CLOCK"
 	keyTrustOSNTP         = "BILLING_TRUST_OS_NTP"
-	keyBillingTimezone    = "BILLING_TIMEZONE"
+	keyServerTimezone     = "SERVER_TIMEZONE"
 )
 
 // apiConfigPath is where the server keeps the settings in the Docker
@@ -100,7 +100,7 @@ func (s *Service) DetectOSTimezone() string {
 	if tz := jsTrim(s.opts.TZ()); tz != "" && IsValidIANATimezone(tz) {
 		return tz
 	}
-	return DefaultBillingTimezone
+	return DefaultServerTimezone
 }
 
 // ParseEnvFile reads KEY=value lines: blank lines and lines that start
@@ -157,8 +157,8 @@ func boolToEnv(v bool) string {
 }
 
 // SettingsFromEnvContent is the settings the text of a .env file holds,
-// with the defaults for what it does not, and the machine's time zone
-// for a missing or empty BILLING_TIMEZONE.
+// with the defaults for what it does not: UTC for a missing or empty
+// SERVER_TIMEZONE.
 func (s *Service) SettingsFromEnvContent(content string) (Settings, error) {
 	env := ParseEnvFile(content)
 	d := s.Defaults()
@@ -173,23 +173,24 @@ func (s *Service) SettingsFromEnvContent(content string) (Settings, error) {
 	raw.Set("require_synced_clock", EnvToBool(required, has, d.RequireSyncedClock))
 	trust, has := env[keyTrustOSNTP]
 	raw.Set("trust_os_ntp", EnvToBool(trust, has, d.TrustOSNTP))
-	zone := env[keyBillingTimezone]
+	zone := env[keyServerTimezone]
 	if zone == "" {
-		zone = d.BillingTimezone
+		zone = d.ServerTimezone
 	}
-	raw.Set("billing_timezone", zone)
+	raw.Set("server_timezone", zone)
 	return s.NormalizeSettings(raw)
 }
 
 // Defaults are the settings where the .env file sets none: trust_os_ntp
-// is on on Linux, the time zone is the machine's.
+// is on on Linux, the time zone is UTC. The machine's zone is only a
+// suggestion (DetectOSTimezone): the server never follows it.
 func (s *Service) Defaults() Settings {
 	return Settings{
 		NTPServers:         DefaultNTPServers,
 		MaxSkewMS:          float64(DefaultMaxSkewMS),
 		RequireSyncedClock: true,
 		TrustOSNTP:         s.opts.Linux,
-		BillingTimezone:    s.DetectOSTimezone(),
+		ServerTimezone:     DefaultServerTimezone,
 	}
 }
 
@@ -200,7 +201,7 @@ var EnvVars = map[string]string{
 	"max_skew_ms":          keyMaxSkewMS,
 	"require_synced_clock": keyRequireSyncedClock,
 	"trust_os_ntp":         keyTrustOSNTP,
-	"billing_timezone":     keyBillingTimezone,
+	"server_timezone":      keyServerTimezone,
 }
 
 // SetInFile says which settings the .env file sets, by their names in
@@ -220,7 +221,7 @@ func (s *Service) SetInFile() (throughServer bool, set map[string]bool, err erro
 	for field, key := range EnvVars {
 		value, has := env[key]
 		switch key {
-		case keyNTPServers, keyMaxSkewMS, keyBillingTimezone:
+		case keyNTPServers, keyMaxSkewMS, keyServerTimezone:
 			set[field] = value != ""
 		default:
 			set[field] = has
@@ -277,11 +278,11 @@ func (s *Service) GetRuntimeClockSettings(ctx context.Context) (Settings, error)
 	if o, ok := remote.(*goapi.Object); ok && goapi.Truthy(remote) {
 		raw = o.Clone()
 	}
-	zone := member(remote, "billing_timezone")
+	zone := member(remote, "server_timezone")
 	if zone == Undefined || !goapi.Truthy(zone) {
-		zone = local.BillingTimezone
+		zone = local.ServerTimezone
 	}
-	raw.Set("billing_timezone", zone)
+	raw.Set("server_timezone", zone)
 	return s.NormalizeSettings(raw)
 }
 
@@ -297,7 +298,7 @@ func (s *Service) writeEnv(settings Settings) error {
 	content = serverinfo.UpsertEnvKey(content, keyMaxSkewMS, numberText(settings.MaxSkewMS))
 	content = serverinfo.UpsertEnvKey(content, keyRequireSyncedClock, boolToEnv(settings.RequireSyncedClock))
 	content = serverinfo.UpsertEnvKey(content, keyTrustOSNTP, boolToEnv(settings.TrustOSNTP))
-	content = serverinfo.UpsertEnvKey(content, keyBillingTimezone, settings.BillingTimezone)
+	content = serverinfo.UpsertEnvKey(content, keyServerTimezone, settings.ServerTimezone)
 	if err := os.WriteFile(s.opts.EnvPath, []byte(content), 0o600); err != nil {
 		return openError(err, s.opts.EnvPath)
 	}

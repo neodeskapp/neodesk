@@ -181,7 +181,7 @@ describe('English and German find the same setting', () => {
 	const first = (q: string, list: SearchSetting[]) => find(q, list)[0]?.id;
 
 	test.each([
-		['time zone', 'zeitzone', 'time-billing-timezone'],
+		['time zone', 'zeitzone', 'time-server-timezone'],
 		['new password', 'neues passwort', 'new-password'],
 		['require two-factor', 'zwei-faktor verlangen', 'require-two-factor'],
 		['smtp', 'mailserver', 'email-smtp-host'],
@@ -196,8 +196,8 @@ describe('English and German find the same setting', () => {
 	});
 
 	test('the other language works too, whatever the console shows', () => {
-		expect(find('zeitzone', inEn).map((r) => r.id)).toContain('time-billing-timezone');
-		expect(find('timezone', inDe).map((r) => r.id)).toContain('time-billing-timezone');
+		expect(find('zeitzone', inEn).map((r) => r.id)).toContain('time-server-timezone');
+		expect(find('timezone', inDe).map((r) => r.id)).toContain('time-server-timezone');
 		expect(find('2fa', inDe).map((r) => r.id)).toContain('two-factor');
 		expect(find('dunkel', inEn).map((r) => r.id)).toContain('theme-mode-selector');
 	});

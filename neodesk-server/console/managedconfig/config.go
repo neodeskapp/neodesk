@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/jsbind"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // Paths are the folders and files the management routes report and
@@ -323,6 +324,12 @@ func (c *Config) validateValue(key string, value any) (string, error) {
 	}
 	if booleanKeys[key] && !booleanWords[strings.ToLower(raw)] {
 		return "", invalid("Invalid boolean for %s", key)
+	}
+	// A zone the server cannot load would stop its next start
+	if key == serverzone.EnvVar {
+		if _, err := serverzone.Load(raw); err != nil {
+			return "", invalid("Invalid time zone for %s: use an IANA name such as Europe/Berlin", key)
+		}
 	}
 	return raw, nil
 }

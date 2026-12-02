@@ -8,16 +8,19 @@ import (
 	"time"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/db"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
 
 // TestBillingExportNamesTheBillingDay: an export's file name carries the
-// day in the billing time zone, where the billing months begin and end: at
-// 23:30 UTC it is already the next day in Berlin (BUGS CM4).
+// day in the server's time zone, where the billing months begin and end:
+// at 11:30 UTC it is already the next day in Auckland (BUGS CM4).
 func TestBillingExportNamesTheBillingDay(t *testing.T) {
 	srv, database := newInternalServer(t, nil)
-	srv.SetTimeSyncService(timesync.NewService(database, timesync.Config{BillingTimezone: "Europe/Berlin"}))
-	srv.now = func() time.Time { return time.Date(2026, 3, 14, 23, 30, 0, 0, time.UTC) }
+	srv.SetTimeSyncService(timesync.NewService(database, timesync.Config{}))
+	auckland, _ := time.LoadLocation("Pacific/Auckland")
+	t.Cleanup(serverzone.Swap(auckland))
+	srv.now = func() time.Time { return time.Date(2026, 3, 14, 11, 30, 0, 0, time.UTC) }
 	for path, want := range map[string]string{
 		"/api/billing/sessions/export?format=csv": `attachment; filename="billing-sessions-20260315.csv"`,
 		"/api/billing/reports/export?format=csv":  `attachment; filename="billing-reports-20260315.csv"`,

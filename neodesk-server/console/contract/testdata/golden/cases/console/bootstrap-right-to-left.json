@@ -600,7 +600,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=7e659ee73c12a60d"
+      "stringsUrl": "/api/console/strings/ar?v=cc61a4fed27208e1"
      },
      "nav": [
       {
@@ -873,6 +873,7 @@
       "chat.team",
       "cdap.view"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,
@@ -1483,7 +1484,7 @@
       ],
       "code": "ar",
       "dir": "rtl",
-      "stringsUrl": "/api/console/strings/ar?v=7e659ee73c12a60d"
+      "stringsUrl": "/api/console/strings/ar?v=cc61a4fed27208e1"
      },
      "nav": [
       {
@@ -2173,6 +2174,7 @@
       "device.fields_restricted",
       "audit.verify"
      ],
+     "server_time_zone": "UTC",
      "sessionPolicy": {
       "idleTimeoutMs": 1800000,
       "maxAgeMs": 86400000,

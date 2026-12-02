@@ -4,7 +4,7 @@
   "method": "PUT",
   "path": "/api/panel/billing/clock/settings",
   "body": {
-   "billing_timezone": "GMT+1"
+   "server_timezone": "GMT+1"
   }
  },
  "recordings": 2,
@@ -106,7 +106,7 @@
    "body": {
     "kind": "json",
     "json": {
-     "error": "invalid_billing_timezone",
+     "error": "invalid_server_timezone",
      "success": false
     }
    }

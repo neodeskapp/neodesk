@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 	"github.com/neodeskapp/neodesk/neodesk-server/timesync"
 )
 
@@ -19,7 +20,7 @@ type timeSyncConfigPayload struct {
 	MaxSkewMS          int    `json:"max_skew_ms"`
 	RequireSyncedClock bool   `json:"require_synced_clock"`
 	TrustOSNTP         bool   `json:"trust_os_ntp"`
-	BillingTimezone    string `json:"billing_timezone,omitempty"`
+	ServerTimezone     string `json:"server_timezone"`
 }
 
 func timeSyncConfigFromService(service *timesync.Service) timeSyncConfigPayload {
@@ -29,7 +30,7 @@ func timeSyncConfigFromService(service *timesync.Service) timeSyncConfigPayload 
 		MaxSkewMS:          int(cfg.MaxSkew.Milliseconds()),
 		RequireSyncedClock: cfg.RequireSync,
 		TrustOSNTP:         cfg.TrustOSNTP,
-		BillingTimezone:    strings.TrimSpace(cfg.BillingTimezone),
+		ServerTimezone:     serverzone.Name(),
 	}
 }
 
@@ -98,7 +99,7 @@ func (s *Server) handleGetTimeSyncConfig(w http.ResponseWriter, r *http.Request)
 // This endpoint is used by the panel in Docker image deployments, where the
 // console cannot access systemd or the host Docker daemon. The values are
 // persisted in the shared server database and applied without restarting the
-// Go process.
+// Go process, the server time zone (SERVER_TIMEZONE) included.
 func (s *Server) handleSetTimeSyncConfig(w http.ResponseWriter, r *http.Request) {
 	if s.timeSync == nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "timesync not configured"})
@@ -120,12 +121,10 @@ func (s *Server) handleSetTimeSyncConfig(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "max_skew_ms must be between 1 and 600000"})
 		return
 	}
-	billingTZ := strings.TrimSpace(body.BillingTimezone)
-	if billingTZ != "" {
-		if _, err := time.LoadLocation(billingTZ); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "billing_timezone must be a valid IANA timezone"})
-			return
-		}
+	zone, err := serverzone.Load(body.ServerTimezone)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "server_timezone must be an IANA time zone such as Europe/Berlin"})
+		return
 	}
 
 	next := timeSyncConfigPayload{
@@ -133,7 +132,7 @@ func (s *Server) handleSetTimeSyncConfig(w http.ResponseWriter, r *http.Request)
 		MaxSkewMS:          body.MaxSkewMS,
 		RequireSyncedClock: body.RequireSyncedClock,
 		TrustOSNTP:         body.TrustOSNTP,
-		BillingTimezone:    billingTZ,
+		ServerTimezone:     zone.String(),
 	}
 	encoded, err := json.Marshal(next)
 	if err != nil {
@@ -147,14 +146,14 @@ func (s *Server) handleSetTimeSyncConfig(w http.ResponseWriter, r *http.Request)
 
 	active := s.timeSync.GetConfig()
 	s.timeSync.ApplyConfig(timesync.Config{
-		Servers:         strings.Split(next.NTPServers, ","),
-		Interval:        active.Interval,
-		QueryTimeout:    active.QueryTimeout,
-		MaxSkew:         time.Duration(next.MaxSkewMS) * time.Millisecond,
-		RequireSync:     next.RequireSyncedClock,
-		TrustOSNTP:      next.TrustOSNTP,
-		BillingTimezone: next.BillingTimezone,
+		Servers:      strings.Split(next.NTPServers, ","),
+		Interval:     active.Interval,
+		QueryTimeout: active.QueryTimeout,
+		MaxSkew:      time.Duration(next.MaxSkewMS) * time.Millisecond,
+		RequireSync:  next.RequireSyncedClock,
+		TrustOSNTP:   next.TrustOSNTP,
 	})
+	serverzone.Set(zone)
 	status := s.timeSync.CheckNow()
 
 	if s.auditLog != nil {
@@ -163,7 +162,7 @@ func (s *Server) handleSetTimeSyncConfig(w http.ResponseWriter, r *http.Request)
 			"max_skew_ms":          strconv.Itoa(next.MaxSkewMS),
 			"require_synced_clock": strconv.FormatBool(next.RequireSyncedClock),
 			"trust_os_ntp":         strconv.FormatBool(next.TrustOSNTP),
-			"billing_timezone":     next.BillingTimezone,
+			"server_timezone":      next.ServerTimezone,
 		})
 	}
 

@@ -197,7 +197,7 @@ func toTime(v any) (int64, bool) {
 	if !zoned(text) {
 		text = strings.Replace(text, " ", "T", 1) + "Z"
 	}
-	return jsreq.ParseDate(text, time.Local)
+	return jsreq.ParseDate(text, time.UTC)
 }
 
 // zoned reports whether text has a "z" or "Z" anywhere or ends in an

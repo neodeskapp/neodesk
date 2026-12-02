@@ -261,7 +261,7 @@ var billingEnvKeys = []string{
 	"BILLING_MAX_CLOCK_SKEW_MS",
 	"BILLING_REQUIRE_SYNCED_CLOCK",
 	"BILLING_TRUST_OS_NTP",
-	"BILLING_TIMEZONE",
+	"SERVER_TIMEZONE",
 }
 
 // syncBillingEnv copies the billing clock keys of the console's .env

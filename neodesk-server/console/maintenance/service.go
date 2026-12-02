@@ -10,6 +10,7 @@ import (
 	"github.com/neodeskapp/neodesk/neodesk-server/console/alerts"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/integrations"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/store"
+	"github.com/neodeskapp/neodesk/neodesk-server/serverzone"
 )
 
 // Logger takes the lines the service logs.
@@ -24,7 +25,8 @@ type Options struct {
 	DB *store.DB
 	// Resolve names the devices of a scope that is not "all".
 	Resolve func(ctx context.Context, scope string) ([]string, error)
-	// Zone is the server's time zone (Settings, Time). Nil means UTC.
+	// Zone is the server's time zone. Nil means serverzone.Location(),
+	// SERVER_TIMEZONE or the zone saved on Settings, Time.
 	Zone func(ctx context.Context) *time.Location
 	// Now is the clock. Nil means time.Now.
 	Now func() time.Time
@@ -93,14 +95,15 @@ func (s *Service) audit(ctx context.Context, action, details string) {
 	}
 }
 
-// ServerZone is the server's time zone.
+// ServerZone is the server's time zone: Options.Zone where a test sets
+// one, else SERVER_TIMEZONE (package serverzone).
 func (s *Service) ServerZone(ctx context.Context) *time.Location {
 	if s.o.Zone != nil {
 		if z := s.o.Zone(ctx); z != nil {
 			return z
 		}
 	}
-	return time.UTC
+	return serverzone.Location()
 }
 
 // ZoneOf is the zone a window's times are read in: its own, else the

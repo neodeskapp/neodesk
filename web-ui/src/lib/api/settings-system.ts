@@ -558,7 +558,7 @@ export const ClockSettings = v.looseObject({
 	max_skew_ms: v.optional(v.nullable(NumLike)),
 	require_synced_clock: v.optional(v.nullable(v.boolean())),
 	trust_os_ntp: v.optional(v.nullable(v.boolean())),
-	billing_timezone: Text
+	server_timezone: Text
 });
 export type ClockSettings = v.InferOutput<typeof ClockSettings>;
 
@@ -583,7 +583,7 @@ export interface ClockInput {
 	max_skew_ms: number;
 	require_synced_clock: boolean;
 	trust_os_ntp: boolean;
-	billing_timezone: string;
+	server_timezone: string;
 }
 
 export function saveClockSettings(input: ClockInput) {

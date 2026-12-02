@@ -1,6 +1,8 @@
 // Package logging provides structured log formatting for NeoDesk server.
-// Supports "text" (default stdlib format) and "json" (structured JSON lines).
-// JSON format outputs one JSON object per line with timestamp, level, and message fields.
+// Supports "text" (one line per entry, starting with its time) and "json"
+// (structured JSON lines). JSON format outputs one JSON object per line
+// with timestamp, level, and message fields. Times are UTC, RFC 3339 with
+// milliseconds, in both.
 package logging
 
 import (
@@ -55,7 +57,7 @@ func (w *JSONWriter) Write(p []byte) (n int, err error) {
 	}
 
 	entry := jsonEntry{
-		Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
+		Timestamp: Timestamp(time.Now()),
 		Level:     "info",
 	}
 
@@ -167,10 +169,39 @@ func setupTo(w io.Writer, format string, level string) {
 		log.SetOutput(&levelFilter{minLevel: minLevel, inner: NewJSONWriter(w)})
 		log.SetFlags(0) // No stdlib prefix — JSONWriter handles timestamps
 	default:
-		// text format — use default stdlib logging with level filter
-		log.SetOutput(&levelFilter{minLevel: minLevel, inner: w})
-		log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
+		// The standard logger's own prefix is the local time of the
+		// process; the line gets a UTC time from stampWriter instead
+		log.SetOutput(&levelFilter{minLevel: minLevel, inner: &stampWriter{out: w}})
+		log.SetFlags(0)
 	}
+}
+
+// TimestampLayout is the time of a log line: RFC 3339 in UTC with
+// milliseconds, "2026-12-02T14:03:05.123Z", in text and JSON mode.
+const TimestampLayout = "2006-01-02T15:04:05.000Z07:00"
+
+// Timestamp is t as a log line writes it (TimestampLayout).
+func Timestamp(t time.Time) string {
+	return t.UTC().Format(TimestampLayout)
+}
+
+// stampWriter starts each line of the text log with its time.
+type stampWriter struct {
+	mu  sync.Mutex
+	out io.Writer
+}
+
+func (w *stampWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	line := make([]byte, 0, len(TimestampLayout)+1+len(p))
+	line = append(line, Timestamp(time.Now())...)
+	line = append(line, ' ')
+	line = append(line, p...)
+	if _, err := w.out.Write(line); err != nil {
+		return 0, err
+	}
+	return len(p), nil
 }
 
 // ParseLevel normalizes a log level string (error, warn, info, debug).
