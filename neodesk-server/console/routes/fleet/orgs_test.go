@@ -102,17 +102,22 @@ func TestFleetResourcesKeepToTheAccountsOrganizations(t *testing.T) {
 		}
 
 		// The fleet page offers the organizations the account may reach
-		for role, want := range map[string]string{"operator": `["acme"]`, "admin": `["acme","other"]`, "global_admin": `["acme","other"]`} {
+		for role, want := range map[string]string{"operator": `["acme"] limited`, "admin": `["acme","other"]`, "global_admin": `["acme","other"]`} {
 			got := do(role, "GET", "/api/panel/fleet/organizations", "")
 			var out struct {
 				Organizations []struct{ ID string } `json:"organizations"`
+				Limited       bool                  `json:"limited"`
 			}
 			_ = json.Unmarshal([]byte(got.Body), &out)
 			ids := make([]string, len(out.Organizations))
 			for i, o := range out.Organizations {
 				ids[i] = `"` + o.ID + `"`
 			}
-			if got.Status != 200 || "["+strings.Join(ids, ",")+"]" != want {
+			text := "[" + strings.Join(ids, ",") + "]"
+			if out.Limited {
+				text += " limited"
+			}
+			if got.Status != 200 || text != want {
 				t.Errorf("organizations as %s: %d %s, want %s", role, got.Status, got.Body, want)
 			}
 		}

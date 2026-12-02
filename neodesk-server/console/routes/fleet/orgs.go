@@ -39,9 +39,10 @@ func (h *handlers) mayReach(ctx context.Context, user *session.User, orgID strin
 
 // organizations answers GET /api/panel/fleet/organizations: the API
 // server's organizations whose resources the account may reach, under
-// "organizations" as GET /api/panel/org answers them. The fleet page
-// offers these, so it never asks for an organization's resources the
-// account would be refused.
+// "organizations" as GET /api/panel/org answers them, and limited true
+// when the list holds only the account's own. The fleet page offers
+// these, so it never asks for an organization's resources the account
+// would be refused.
 func (h *handlers) organizations(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.api.Get(r.Context(), "/org")
 	if err != nil {
@@ -66,7 +67,8 @@ func (h *handlers) organizations(w http.ResponseWriter, r *http.Request) {
 			kept = append(kept, org)
 		}
 	}
-	goapipath.WriteJSON(w, r, http.StatusOK, goapi.NewObject("success", true, "organizations", kept))
+	limited := user == nil || !(auth.IsSuperAdminRole(user.Role) || user.Role == auth.RoleGlobalAdmin)
+	goapipath.WriteJSON(w, r, http.StatusOK, goapi.NewObject("success", true, "organizations", kept, "limited", limited))
 }
 
 // memberOf lets a route of one organization's resources on for an

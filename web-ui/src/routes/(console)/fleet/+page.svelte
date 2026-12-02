@@ -76,12 +76,15 @@
 
 	let orgs = $state.raw<Organization[]>([]);
 	let orgsState = $state<'loading' | 'ok' | 'failed'>('loading');
+	/** The list holds only the organizations the account is a member of */
+	let orgsLimited = $state(false);
 
 	function loadOrgs() {
 		orgsState = 'loading';
 		listFleetOrgs().then(
-			(list) => {
-				orgs = list;
+			(out) => {
+				orgs = out.organizations;
+				orgsLimited = out.limited;
 				orgsState = 'ok';
 			},
 			() => {
@@ -138,6 +141,7 @@
 								bind:unavailable
 								{orgs}
 								{orgsState}
+								{orgsLimited}
 								onreloadorgs={loadOrgs}
 								bind:org={resOrg}
 								bind:type={resType}

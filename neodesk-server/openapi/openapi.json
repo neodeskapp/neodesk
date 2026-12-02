@@ -28955,7 +28955,7 @@
    "get": {
     "operationId": "fleetOrganizations",
     "summary": "List the organizations whose fleet resources you manage",
-    "description": "The organizations of the server API that the account may reach under Fleet, Resources: every one for an admin, super admin or global admin, the ones it is a member of for any other account.",
+    "description": "The organizations of the server API that the account may reach under Fleet, Resources: every one for an admin, super admin or global admin, the ones it is a member of for any other account (limited).",
     "tags": [
      "fleet"
     ],
@@ -28975,11 +28975,16 @@
            "items": {
             "$ref": "#/components/schemas/Organization"
            }
+          },
+          "limited": {
+           "type": "boolean",
+           "description": "The list holds only the organizations the account is a member of"
           }
          },
          "required": [
           "success",
-          "organizations"
+          "organizations",
+          "limited"
          ]
         }
        }

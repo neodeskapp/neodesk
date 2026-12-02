@@ -103,9 +103,22 @@ export function deleteResource(orgId: string, id: string) {
 	return request(`/api/panel/fleet/resources/${enc(orgId)}/${enc(id)}`, { method: 'DELETE' });
 }
 
-/** The organizations whose resources the account manages: its own, every one for an admin */
-export function listFleetOrgs(signal?: AbortSignal): Promise<Organization[]> {
-	return api(listOf('organizations', Organization), '/api/panel/fleet/organizations', { signal });
+/**
+ * The organizations whose resources the account manages: the ones it is a
+ * member of (limited), or every one for an admin
+ */
+export async function listFleetOrgs(
+	signal?: AbortSignal
+): Promise<{ organizations: Organization[]; limited: boolean }> {
+	const out = await api(
+		v.looseObject({
+			organizations: v.optional(v.array(Organization), []),
+			limited: v.optional(v.boolean(), false)
+		}),
+		'/api/panel/fleet/organizations',
+		{ signal }
+	);
+	return { organizations: out.organizations, limited: out.limited };
 }
 
 /* ── Tasks ── */
