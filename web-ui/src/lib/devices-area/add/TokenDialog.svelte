@@ -60,9 +60,13 @@
 	} = $props();
 
 	let places = $state<Places>({ folders: [], orgs: [] });
+	let placesLoading = $state(true);
 	onMount(() => {
 		const ctl = new AbortController();
-		void loadPlaces(ctl.signal).then((p) => (places = p));
+		void loadPlaces(ctl.signal).then((p) => {
+			places = p;
+			placesLoading = false;
+		});
 		return () => ctl.abort();
 	});
 	const folderChoices = $derived(folderOptions(places.folders, t('onboard.invite.no_folder')));
@@ -71,6 +75,7 @@
 	/** Device field presets: the text per key and the fields the block shows */
 	let presetValues = $state<Record<string, string>>({});
 	let presetShown = $state.raw<FieldDef[]>([]);
+	let presetsLoading = $state(false);
 
 	const editing = $derived(!!token);
 	/** An unlimited token (0) stays unlimited: the field keeps 0 and says what it means */
@@ -140,7 +145,8 @@
 </script>
 
 <Dialog title={editing ? t('tokens.edit') : t('tokens.create')} class="token-dialog" {onclose}>
-	<form id={form.id} onsubmit={form.onsubmit} novalidate>
+	<!-- Busy until the pickers that load are in: the form grows when they arrive -->
+	<form id={form.id} onsubmit={form.onsubmit} novalidate aria-busy={placesLoading || presetsLoading}>
 		{#if !editing}
 			<fieldset class="token-kind">
 				<legend id="token-kind-label">{t('tokens.kind')}</legend>
@@ -246,6 +252,7 @@
 			org={places.orgs.length ? keepKnown(form.values.org, orgChoices, '') : (token?.org_id ?? '')}
 			bind:values={presetValues}
 			bind:shown={presetShown}
+			bind:loading={presetsLoading}
 		/>
 		<FormStatus status={form.status} />
 	</form>

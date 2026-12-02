@@ -28,7 +28,8 @@
 		tokenId,
 		org,
 		values = $bindable({}),
-		shown = $bindable([])
+		shown = $bindable([]),
+		loading = $bindable(false)
 	}: {
 		/** The token being edited, null for a new one */
 		tokenId: string | null;
@@ -38,6 +39,8 @@
 		values?: Record<string, string>;
 		/** The fields shown, which the dialog sends */
 		shown?: FieldDef[];
+		/** The fields are still loading */
+		loading?: boolean;
 	} = $props();
 
 	let fields = $state.raw<FieldDef[]>([]);
@@ -45,6 +48,7 @@
 	onMount(() => {
 		if (!can('device.fields_edit')) return;
 		const ctl = new AbortController();
+		loading = true;
 		void (async () => {
 			try {
 				const [list, presets] = await Promise.all([
@@ -57,6 +61,8 @@
 				fields = list.fields;
 			} catch {
 				fields = [];
+			} finally {
+				loading = false;
 			}
 		})();
 		return () => ctl.abort();

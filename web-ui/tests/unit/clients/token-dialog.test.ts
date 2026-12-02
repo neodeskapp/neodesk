@@ -179,4 +179,26 @@ describe('token dialog', () => {
 			{ name: 'Lab PCs', max_uses: 1, note: '', folder_id: 4, org_id: 'org-9', expires_in: 0 }
 		]);
 	});
+	test('the form is busy until the folder and policy pickers are in', async () => {
+		let answerFolders: () => void = () => {};
+		vi.stubGlobal('fetch', async (input: string) => {
+			const json = (body: unknown) =>
+				new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+			if (String(input).startsWith('/api/folders')) {
+				await new Promise<void>((r) => (answerFolders = r));
+				return json({ success: true, data: { folders: [{ id: 4, name: 'Lab', color: '', icon: '' }] } });
+			}
+			if (String(input).startsWith('/api/panel/org'))
+				return json({ organizations: [{ id: 'org-9', name: 'Acme' }] });
+			return json({ success: true });
+		});
+		const { container } = render(TokenDialog, { token: null, onclose: () => {}, onsaved: () => {} });
+		const form = container.ownerDocument.querySelector('form')!;
+		expect(form).toHaveAttribute('aria-busy', 'true');
+		await new Promise((r) => setTimeout(r, 20));
+		expect(form).toHaveAttribute('aria-busy', 'true');
+		answerFolders();
+		await vi.waitFor(() => expect(form).toHaveAttribute('aria-busy', 'false'));
+		expect(screen.getByLabelText('onboard.invite.folder')).toBeInTheDocument();
+	});
 });

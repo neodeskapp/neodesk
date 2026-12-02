@@ -110,6 +110,9 @@ for (const role of ROLES) {
 			await page.locator('.act-create').click();
 			const dialog = page.getByRole('dialog');
 			await expect(dialog).toBeVisible();
+			// The folder and policy pickers arrive after the dialog opens and move
+			// its buttons: click once they are in
+			await expect(dialog.locator('form')).toHaveAttribute('aria-busy', 'false');
 			// Name is required: the dialog stays and says so
 			await dialog.locator('.token-save').click();
 			await expect(dialog.locator('[aria-invalid="true"]')).toBeFocused();
