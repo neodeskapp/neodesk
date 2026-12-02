@@ -71,14 +71,14 @@
        "comment_id": null,
        "id": 16,
        "name": "computer-info.json",
-       "size": 0,
+       "size_bytes": 0,
        "type": "application/json"
       },
       {
        "comment_id": 30,
        "id": 17,
        "name": "note.txt",
-       "size": 12,
+       "size_bytes": 12,
        "type": "text/plain"
       }
      ],

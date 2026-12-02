@@ -98,7 +98,7 @@
        "comment_id": null,
        "id": 16,
        "name": "computer-info.json",
-       "size": 0,
+       "size_bytes": 0,
        "type": "application/json"
       }
      ],
