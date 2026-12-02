@@ -244,6 +244,10 @@
    "description": "Sites with their networks and relay nodes, and pinning devices and folders to a site"
   },
   {
+   "name": "address-books",
+   "description": "Shared address books, their members and each member's rule"
+  },
+  {
    "name": "strategies",
    "description": "Strategies: settings pushed to desktop clients"
   },
@@ -838,6 +842,606 @@
     },
     "x-permission": "audit.view",
     "x-command": "neodesk activity top"
+   }
+  },
+  "/api/address-books": {
+   "get": {
+    "operationId": "addressBooksList",
+    "summary": "List shared address books",
+    "description": "The books the account owns or is a member of; every book for the server-level roles.",
+    "tags": [
+     "address-books"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "books": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/SharedAddressBook"
+             }
+            },
+            "can_create": {
+             "type": "boolean",
+             "description": "Whether the account may make books (device.edit)"
+            },
+            "manage_all": {
+             "type": "boolean",
+             "description": "Whether the account manages every book"
+            }
+           },
+           "required": [
+            "books",
+            "can_create",
+            "manage_all"
+           ]
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk address-books list"
+   },
+   "post": {
+    "operationId": "addressBooksCreate",
+    "summary": "Create a shared address book",
+    "description": "The account owns the new book.",
+    "tags": [
+     "address-books"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Not \"My address book\" or \"Legacy address book\", which the apps use for the account's own book"
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/SharedAddressBook"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The name or note is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "409": {
+      "description": "Another book has this name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.edit",
+    "x-command": "neodesk address-books create"
+   }
+  },
+  "/api/address-books/accounts": {
+   "get": {
+    "operationId": "addressBooksAccounts",
+    "summary": "List the accounts that can be members",
+    "description": "Every account for the server-level roles; else the accounts of the account's organizations, or of no organization when it belongs to none.",
+    "tags": [
+     "address-books"
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "username": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "username"
+            ]
+           }
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view",
+    "x-command": "neodesk address-books accounts"
+   }
+  },
+  "/api/address-books/{guid}": {
+   "delete": {
+    "operationId": "addressBooksDelete",
+    "summary": "Delete a shared address book",
+    "description": "Only the owner and the server-level roles delete a book. The apps lose it at their next refresh.",
+    "tags": [
+     "address-books"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's GUID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          }
+         },
+         "required": [
+          "success"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such book, or the account is neither its owner nor a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view, as the book's owner",
+    "x-command": "neodesk address-books delete",
+    "x-destructive": true
+   },
+   "patch": {
+    "operationId": "addressBooksUpdate",
+    "summary": "Rename a shared address book or change its note",
+    "description": "Needs full control of the book.",
+    "tags": [
+     "address-books"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's GUID"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Not \"My address book\" or \"Legacy address book\", which the apps use for the account's own book"
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         }
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/SharedAddressBook"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "The name or note is invalid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such book, or the account is neither its owner nor a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Another book has this name",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view, with full control of the book",
+    "x-command": "neodesk address-books update"
+   }
+  },
+  "/api/address-books/{guid}/members": {
+   "put": {
+    "operationId": "addressBooksMembersSet",
+    "summary": "Replace the members of a shared address book",
+    "description": "Needs full control of the book. A new member must be one of the accounts GET /api/address-books/accounts lists; members already there may stay. owner gives the book a new owner, for the server-level roles only.",
+    "tags": [
+     "address-books"
+    ],
+    "parameters": [
+     {
+      "name": "guid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's GUID"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "members": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "The account's ID"
+            },
+            "rule": {
+             "type": "integer",
+             "enum": [
+              1,
+              2,
+              3
+             ],
+             "description": "1 read only, 2 read and write, 3 full control"
+            }
+           },
+           "required": [
+            "id",
+            "rule"
+           ]
+          }
+         },
+         "owner": {
+          "type": "integer",
+          "description": "The account that owns the book from now on"
+         }
+        },
+        "required": [
+         "members"
+        ]
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "The book",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "const": true
+          },
+          "data": {
+           "$ref": "#/components/schemas/SharedAddressBook"
+          }
+         },
+         "required": [
+          "success",
+          "data"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "A member is unknown or outside the account's organizations, or a rule is not 1, 2 or 3",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/ConsoleUnauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/ConsoleForbidden"
+     },
+     "404": {
+      "description": "There is no such book, or the account is neither its owner nor a member",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Shared address books are not available on this server",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiToken": []
+     },
+     {
+      "consoleSession": [],
+      "csrfToken": []
+     }
+    ],
+    "x-permission": "device.view, with full control of the book",
+    "x-command": "neodesk address-books members-set"
    }
   },
   "/api/auth/verify": {
@@ -115560,6 +116164,107 @@
      }
     },
     "description": "Rules per kind. A rule names only its kind's fields; a field left out takes the value that allows everything. The server answers each rule with every field."
+   },
+   "SharedAddressBook": {
+    "type": "object",
+    "description": "A shared address book as the console shows it",
+    "properties": {
+     "guid": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "owner": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "username": {
+        "type": "string"
+       }
+      },
+      "description": "null when the owner's account was deleted"
+     },
+     "entries": {
+      "type": "integer",
+      "description": "How many devices the book lists"
+     },
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "username": {
+         "type": "string"
+        },
+        "rule": {
+         "type": "integer",
+         "enum": [
+          1,
+          2,
+          3
+         ],
+         "description": "1 read only, 2 read and write, 3 full control"
+        }
+       },
+       "required": [
+        "id",
+        "username",
+        "rule"
+       ]
+      }
+     },
+     "rule": {
+      "type": "integer",
+      "enum": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "description": "The account's own rule: 3 for the owner, 0 when it only manages every book"
+     },
+     "manage": {
+      "type": "boolean",
+      "description": "Whether the account may rename the book and change its members"
+     },
+     "remove": {
+      "type": "boolean",
+      "description": "Whether the account may delete the book"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "guid",
+     "name",
+     "note",
+     "owner",
+     "entries",
+     "members",
+     "rule",
+     "manage",
+     "remove",
+     "created_at",
+     "updated_at"
+    ]
    }
   },
   "responses": {

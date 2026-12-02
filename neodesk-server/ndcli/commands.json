@@ -225,6 +225,10 @@
    "summary": "Sites with their networks and relay nodes, and pinning devices and folders to a site"
   },
   {
+   "name": "address-books",
+   "summary": "Shared address books, their members and each member's rule"
+  },
+  {
    "name": "strategies",
    "summary": "Strategies: settings pushed to clients"
   },
@@ -8818,6 +8822,107 @@
      "field": "site_id"
     }
    ]
+  },
+  {
+   "name": "address-books list",
+   "summary": "List the shared address books you own or are a member of; every book for the server-level roles.",
+   "route": "GET /api/address-books",
+   "permission": "device.view",
+   "rows": "data.books",
+   "columns": [
+    "guid",
+    "name",
+    "entries",
+    "rule"
+   ],
+   "description": "--json shows the owner and the members with their rules (1 read only, 2 read and write, 3 full control)."
+  },
+  {
+   "name": "address-books accounts",
+   "summary": "List the accounts you can add as members.",
+   "route": "GET /api/address-books/accounts",
+   "permission": "device.view",
+   "rows": "data",
+   "columns": [
+    "id",
+    "username"
+   ]
+  },
+  {
+   "name": "address-books create",
+   "summary": "Create a shared address book that you own.",
+   "route": "POST /api/address-books",
+   "permission": "device.edit",
+   "flags": [
+    {
+     "name": "name",
+     "in": "body",
+     "type": "string",
+     "help": "the name, 1 to 100 characters",
+     "required": true
+    },
+    {
+     "name": "note",
+     "in": "body",
+     "type": "string",
+     "help": "a note the apps show with the book"
+    }
+   ]
+  },
+  {
+   "name": "address-books update",
+   "summary": "Rename a shared address book or change its note.",
+   "route": "PATCH /api/address-books/{guid}",
+   "args": [
+    {
+     "name": "guid",
+     "help": "The book's GUID (see address-books list)"
+    }
+   ],
+   "permission": "device.view, with full control of the book",
+   "flags": [
+    {
+     "name": "name",
+     "in": "body",
+     "type": "string",
+     "help": "new name"
+    },
+    {
+     "name": "note",
+     "in": "body",
+     "type": "string",
+     "help": "new note, empty for none"
+    }
+   ]
+  },
+  {
+   "name": "address-books members-set",
+   "summary": "Replace the members of a shared address book.",
+   "route": "PUT /api/address-books/{guid}/members",
+   "args": [
+    {
+     "name": "guid",
+     "help": "The book's GUID (see address-books list)"
+    }
+   ],
+   "permission": "device.view, with full control of the book",
+   "description": "Give the members with --data, each as {\"id\":<account ID>,\"rule\":1} with rule 1 read only, 2 read and write, 3 full control.",
+   "examples": [
+    "neodesk address-books members-set <guid> --data '{\"members\":[{\"id\":5,\"rule\":2}]}'"
+   ]
+  },
+  {
+   "name": "address-books delete",
+   "summary": "Delete a shared address book.",
+   "route": "DELETE /api/address-books/{guid}",
+   "args": [
+    {
+     "name": "guid",
+     "help": "The book's GUID (see address-books list)"
+    }
+   ],
+   "permission": "device.view, as the book's owner",
+   "destructive": true
   },
   {
    "name": "strategies assign",

@@ -130,6 +130,33 @@ func (s *SQLiteDB) UpdateSharedAddressBook(guid, name, note string) error {
 	return nil
 }
 
+// SetSharedAddressBookOwner gives a book another owner, who then is no
+// member of it any more. ErrSharedAddressBookNotFound when there is no
+// such book.
+func (s *SQLiteDB) SetSharedAddressBookOwner(guid string, ownerID int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.Exec(`UPDATE shared_address_books SET owner_id = ?, updated_at = ? WHERE guid = ?`, ownerID, sqliteSiteTime(time.Now()), guid)
+	if err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrSharedAddressBookNotFound
+	}
+	if _, err := tx.Exec(`DELETE FROM shared_address_book_members WHERE guid = ? AND user_id = ?`, guid, ownerID); err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("db: set shared address book owner: %w", err)
+	}
+	return nil
+}
+
 // SaveSharedAddressBookData replaces the data of a book whose revision is
 // still rev and counts the revision up. ErrSharedAddressBookChanged when
 // another write came first, ErrSharedAddressBookNotFound when the book is
