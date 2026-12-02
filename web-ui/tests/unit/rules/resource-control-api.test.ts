@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { getDefaultRules, getDeviceRules, saveDefaultRules } from '../../../src/lib/api/resourceControl.ts';
+import {
+	getDefaultRules,
+	getDeviceRules,
+	saveDefaultRules,
+	useDefaultRule
+} from '../../../src/lib/api/resourceControl.ts';
 import { defaultRulesBody, rcValuesFrom } from '../../../src/lib/rules/resourceControl.ts';
 
 function reply(status: number, body: unknown) {
@@ -85,5 +90,25 @@ describe('the default rules (#482)', () => {
 		expect(defaultRulesBody(v, null, ['optical'])).toEqual({
 			optical: { policy: 'blocked', audit_log: true }
 		});
+	});
+});
+
+describe('a kind handed back to the default (#519)', () => {
+	test('is one DELETE of that kind, and the rules the device follows then come back', async () => {
+		const fetch = vi.fn(async () =>
+			reply(200, {
+				device_id: 'PC 1',
+				policy: { usb: { storage_policy: 'blocked', whitelist: [], audit_log: true } },
+				sources: { usb: 'default' },
+				updated_at: ''
+			})
+		);
+		vi.stubGlobal('fetch', fetch);
+		const read = await useDefaultRule('PC 1', 'usb');
+		const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+		expect(url).toContain('/api/panel/resource-control/policies/PC%201/usb');
+		expect(init.method).toBe('DELETE');
+		expect(read.sources).toEqual({ usb: 'default' });
+		expect(rcValuesFrom(read.rules).usb.storage_policy).toBe('blocked');
 	});
 });

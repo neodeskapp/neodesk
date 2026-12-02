@@ -8845,7 +8845,9 @@
     "default_load_failed": "无法加载默认规则：{error}",
     "default_none": "尚未保存默认规则。各字段显示允许一切的值。",
     "default_discard_message": "对默认规则未保存的更改将会丢失。",
-    "from_default": "来自默认规则。在此保存更改后，此设备将拥有自己的此类规则。"
+    "from_default": "来自默认规则。在此保存更改后，此设备将拥有自己的此类规则。",
+    "use_default": "使用默认规则",
+    "own_rule": "此设备有自己的此类规则。"
   },
   "sdk_studio": {
     "title": "SDK Studio",

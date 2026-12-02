@@ -7,6 +7,7 @@ package resourcecontrol
 
 import (
 	"net/http"
+	"slices"
 
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapi"
 	"github.com/neodeskapp/neodesk/neodesk-server/console/goapipath"
@@ -37,6 +38,7 @@ func Register(d *kit.Deps) {
 	for _, kind := range kinds {
 		r.Post("/api/panel/resource-control/policies/{deviceId}/"+kind, h.devicePolicy(http.MethodPost, "/"+kind), config...)
 	}
+	r.Delete("/api/panel/resource-control/policies/{deviceId}/{kind}", h.useDefault, config...)
 	r.Get("/api/panel/resource-control/compliance", h.compliance, config...)
 	r.Get("/api/panel/resource-control/org-policy", h.orgPolicy, config...)
 	r.Put("/api/panel/resource-control/org-policy", h.orgPolicy, config...)
@@ -94,6 +96,25 @@ func (h *handlers) devicePolicy(method, suffix string) http.HandlerFunc {
 		}
 		h.proxy(w, r, method, "/devices/"+goapi.EncodeURIComponent(id)+"/resources"+suffix)
 	}
+}
+
+// useDefault answers DELETE
+// /api/panel/resource-control/policies/{deviceId}/{kind}: the device's
+// own rule of that kind goes, so it follows the default's again. The
+// answer is the API server's: the rules the device follows afterwards.
+// A kind that isn't one of kinds is 404 before any call.
+func (h *handlers) useDefault(w http.ResponseWriter, r *http.Request) {
+	id, err := goapipath.AssertSafeAPIID(r.PathValue("deviceId"), "deviceId")
+	if err != nil {
+		kit.JSON(w, r, http.StatusBadRequest, goapipath.ErrorBody{Error: err.Error()})
+		return
+	}
+	kind := r.PathValue("kind")
+	if !slices.Contains(kinds, kind) {
+		kit.JSON(w, r, http.StatusNotFound, goapipath.ErrorBody{Error: "Unknown kind of rule"})
+		return
+	}
+	h.proxy(w, r, http.MethodDelete, "/devices/"+goapi.EncodeURIComponent(id)+"/resources/"+kind)
 }
 
 // orgPolicy answers GET and PUT /api/panel/resource-control/org-policy:

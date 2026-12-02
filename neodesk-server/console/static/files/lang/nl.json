@@ -8496,7 +8496,9 @@
     "default_load_failed": "De standaardregels konden niet worden geladen: {error}",
     "default_none": "Er zijn geen standaardregels opgeslagen. De velden tonen de waarden die alles toestaan.",
     "default_discard_message": "Niet-opgeslagen wijzigingen aan de standaardregels gaan verloren.",
-    "from_default": "Uit de standaardregels. Als je hier een wijziging opslaat, krijgt dit apparaat een eigen regel van deze soort."
+    "from_default": "Uit de standaardregels. Als je hier een wijziging opslaat, krijgt dit apparaat een eigen regel van deze soort.",
+    "use_default": "Standaardregels gebruiken",
+    "own_rule": "Dit apparaat heeft een eigen regel van deze soort."
   },
   "sdk_studio": {
     "title": "SDK Studio",

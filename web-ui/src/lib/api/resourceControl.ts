@@ -99,6 +99,13 @@ export async function saveDeviceRules(
 	await request(`/api/panel/resource-control/policies/${enc(id)}/${enc(category)}`, { method: 'POST', body });
 }
 
+/** Drops the device's own rule of one kind, so it follows the default's again; answers the rules it follows then */
+export async function useDefaultRule(id: string, category: string): Promise<RulesRead> {
+	return api(RulesAnswer, `/api/panel/resource-control/policies/${enc(id)}/${enc(category)}`, {
+		method: 'DELETE'
+	});
+}
+
 /** The server's default rules by kind, which every device follows for a kind it has no rule of its own */
 export async function getDefaultRules(signal?: AbortSignal): Promise<RulesRead> {
 	return api(RulesAnswer, '/api/panel/resource-control/org-policy', { signal });

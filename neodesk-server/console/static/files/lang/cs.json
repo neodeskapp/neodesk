@@ -8498,7 +8498,9 @@
     "default_load_failed": "Výchozí pravidla se nepodařilo načíst: {error}",
     "default_none": "Nejsou uložena žádná výchozí pravidla. Pole ukazují hodnoty, které vše povolují.",
     "default_discard_message": "Neuložené změny výchozích pravidel budou ztraceny.",
-    "from_default": "Z výchozích pravidel. Uložením změny zde dostane toto zařízení vlastní pravidlo tohoto druhu."
+    "from_default": "Z výchozích pravidel. Uložením změny zde dostane toto zařízení vlastní pravidlo tohoto druhu.",
+    "use_default": "Použít výchozí pravidla",
+    "own_rule": "Toto zařízení má vlastní pravidlo tohoto druhu."
   },
   "sdk_studio": {
     "title": "SDK Studio",

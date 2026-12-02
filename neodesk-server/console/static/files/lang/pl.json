@@ -8865,7 +8865,9 @@
     "default_load_failed": "Nie udało się wczytać reguł domyślnych: {error}",
     "default_none": "Nie zapisano reguł domyślnych. Pola pokazują wartości, które na wszystko pozwalają.",
     "default_discard_message": "Niezapisane zmiany w regułach domyślnych zostaną utracone.",
-    "from_default": "Z reguł domyślnych. Zapisanie tu zmiany daje temu urządzeniu własną regułę tego rodzaju."
+    "from_default": "Z reguł domyślnych. Zapisanie tu zmiany daje temu urządzeniu własną regułę tego rodzaju.",
+    "use_default": "Użyj reguł domyślnych",
+    "own_rule": "To urządzenie ma własną regułę tego rodzaju."
   },
   "sdk_studio": {
     "title": "SDK Studio",
